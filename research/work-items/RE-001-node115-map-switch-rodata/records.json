@@ -1,0 +1,1329 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": [
+  "seqmap",
+  "dex"
+ ],
+ "metrics": {
+  "bytes": 54336,
+  "sections": 47,
+  "consumers": 47,
+  "cells": 13584,
+  "references": 130,
+  "bases": 122,
+  "wrong_with_first_base": 4522,
+  "small": 7,
+  "distinct_code_hashes": 24,
+  "multiple_bases": 40
+ },
+ "sections": [
+  {
+   "va": "0x4aeb48",
+   "size": 28,
+   "build": "seqmap",
+   "consumer": "0x188e100",
+   "length": 450,
+   "component": "foundation",
+   "dependency": "rust-core",
+   "symbol": "_ZN4core3ptr199drop_in_place$LT$core..result..Result$LT$alt_state_decode..exch..SeqMap$LT$alt_state_decode..User$C$alloc..vec..Vec$LT$alt_state_decode..records..SubAccount$GT$$GT$$C$rmp_serde..decode..Error$GT$$GT$17haf07857221f2ee66E",
+   "input_sha256": "74b8dfeb55ef2d1f3747223f4d75828394ab2c8fc32bc42a963783c28a25a3b3",
+   "refs": [
+    [
+     50,
+     0,
+     "488d0d0f0ac2fe"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x4aec98",
+   "size": 28,
+   "build": "seqmap",
+   "consumer": "0x188ed40",
+   "length": 450,
+   "component": "foundation",
+   "dependency": "rust-core",
+   "symbol": "_ZN4core3ptr198drop_in_place$LT$core..result..Result$LT$alt_state_decode..exch..SeqMap$LT$alt_state_decode..User$C$alloc..vec..Vec$LT$alt_state_decode..agents..ExtraAgent$GT$$GT$$C$rmp_serde..decode..Error$GT$$GT$17h3eb144e9920fc3b6E",
+   "input_sha256": "d608ec6e0f4ae581a5875414d1eee9ae9735340e26f5ff4c90e4022096c3d3ba",
+   "refs": [
+    [
+     50,
+     0,
+     "488d0d1fffc1fe"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x4af5e4",
+   "size": 28,
+   "build": "seqmap",
+   "consumer": "0x18950b0",
+   "length": 248,
+   "component": "foundation",
+   "dependency": "rust-core",
+   "symbol": "_ZN4core3ptr183drop_in_place$LT$core..result..Result$LT$alt_state_decode..exch..SeqMap$LT$alt_state_decode..exch..Outcome$C$alt_state_decode..exch..OutcomeSpec$GT$$C$rmp_serde..decode..Error$GT$$GT$17hef09f8fcf494d6d9E",
+   "input_sha256": "ec6fa04b194dfbfc99efd0dfd2e72323e11a3b2fbeb34a2ed49daec9cd2a8950",
+   "refs": [
+    [
+     43,
+     0,
+     "488d0d02a5c1fe"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x4b85b0",
+   "size": 1872,
+   "build": "seqmap",
+   "consumer": "0x18c1e80",
+   "length": 8286,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h4bf2d22d3b661a51E",
+   "input_sha256": "6e2f818f4b8a5c429ed7f763335e580f556f4631135a2acb4585f0c6c8425536",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0d8b66bffe"
+    ],
+    [
+     236,
+     900,
+     "488d15c169bffe"
+    ],
+    [
+     587,
+     972,
+     "488d3daa68bffe"
+    ]
+   ],
+   "secondary_cells": 243
+  },
+  {
+   "va": "0x4c9ee4",
+   "size": 992,
+   "build": "seqmap",
+   "consumer": "0x18faed0",
+   "length": 6451,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hc49fc2f9a6442919E",
+   "input_sha256": "28e20cdf2cd2f8e98bbaeb260537d1873f49f82fe59990f73fc77b609950d8c5",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0d6fefbcfe"
+    ],
+    [
+     236,
+     900,
+     "488d15a5f2bcfe"
+    ],
+    [
+     448,
+     972,
+     "488d0d19f2bcfe"
+    ]
+   ],
+   "secondary_cells": 23
+  },
+  {
+   "va": "0x4cb578",
+   "size": 1908,
+   "build": "seqmap",
+   "consumer": "0x18ff260",
+   "length": 14045,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h355d68756c54938eE",
+   "input_sha256": "7c53737b226f9d4054ceda4a94b0770e5e61af68d7ba88bedd5d970c818d3549",
+   "refs": [
+    [
+     163,
+     0,
+     "488d0d6ec2bcfe"
+    ],
+    [
+     241,
+     900,
+     "488d15a4c5bcfe"
+    ],
+    [
+     430,
+     1872,
+     "4c8d3db3c8bcfe"
+    ],
+    [
+     2364,
+     972,
+     "488d3da1bdbcfe"
+    ]
+   ],
+   "secondary_cells": 252
+  },
+  {
+   "va": "0x4d17ec",
+   "size": 1896,
+   "build": "seqmap",
+   "consumer": "0x1917dc0",
+   "length": 8963,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hd947022edf0c6ae2E",
+   "input_sha256": "012a20ad9fb3e8ab4a4f8ce25e6e199ad16d618b790350310f229c3b012c3303",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0d8799bbfe"
+    ],
+    [
+     236,
+     900,
+     "488d15bd9cbbfe"
+    ],
+    [
+     533,
+     972,
+     "488d3ddc9bbbfe"
+    ],
+    [
+     608,
+     1872,
+     "488d0d159fbbfe"
+    ]
+   ],
+   "secondary_cells": 249
+  },
+  {
+   "va": "0x4d2a70",
+   "size": 1872,
+   "build": "seqmap",
+   "consumer": "0x191bf90",
+   "length": 5377,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17ha9ae46017453a39eE",
+   "input_sha256": "f941ec0305273728a760b1b25a0ee4a2a5a225fda3de29bfa401cc43fd403a87",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0d3b6abbfe"
+    ],
+    [
+     236,
+     900,
+     "488d15716dbbfe"
+    ],
+    [
+     694,
+     972,
+     "488d3def6bbbfe"
+    ]
+   ],
+   "secondary_cells": 243
+  },
+  {
+   "va": "0x4db684",
+   "size": 1944,
+   "build": "dex",
+   "consumer": "0x193bac0",
+   "length": 5519,
+   "component": "dex-registry",
+   "dependency": null,
+   "symbol": "_RINvMsi_NtCs8l10HZpQVSy_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvNtCslCiO0WU4wqN_16alt_state_decode3dexs7_1__NtB1D_13Hip3StarStateNtNtCseXYk2ngBlok_10serde_core2de11Deserialize11deserialize9___VisitorEB1F_",
+   "input_sha256": "bfffb424fd175ad5257e1185b90d57a2ae0c1c1994880b577b34cf116ee3ac8f",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0d1ffbb9fe"
+    ],
+    [
+     236,
+     900,
+     "488d1555feb9fe"
+    ],
+    [
+     679,
+     972,
+     "4c8d05e2fcb9fe"
+    ],
+    [
+     890,
+     1872,
+     "488d3d93ffb9fe"
+    ]
+   ],
+   "secondary_cells": 261
+  },
+  {
+   "va": "0x505d4c",
+   "size": 1936,
+   "build": "seqmap",
+   "consumer": "0x19c7de0",
+   "length": 19727,
+   "component": "bridge",
+   "dependency": null,
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hd2e4913f85e023bdE",
+   "input_sha256": "09e463483a76bdc6f8c298f09307de9a56fcef6f5146c2885592ee54337b97dd",
+   "refs": [
+    [
+     148,
+     0,
+     "488d0dd1deb3fe"
+    ],
+    [
+     210,
+     900,
+     "488d1517e2b3fe"
+    ],
+    [
+     431,
+     1872,
+     "4c8d2d06e5b3fe"
+    ],
+    [
+     2351,
+     1872,
+     "4c8d2d86ddb3fe"
+    ],
+    [
+     2484,
+     972,
+     "488d3d7dd9b3fe"
+    ]
+   ],
+   "secondary_cells": 259
+  },
+  {
+   "va": "0x50f0bc",
+   "size": 1944,
+   "build": "seqmap",
+   "consumer": "0x19e9950",
+   "length": 5226,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h5c6a7d5074a9e05aE",
+   "input_sha256": "02672b78e1ea1f74d55d58e13ace84d903893af7cfb2d66cee794d0decee037a",
+   "refs": [
+    [
+     148,
+     0,
+     "488d0dd156b2fe"
+    ],
+    [
+     210,
+     900,
+     "488d15175ab2fe"
+    ],
+    [
+     742,
+     972,
+     "488d3d4b58b2fe"
+    ],
+    [
+     862,
+     1872,
+     "488d35575bb2fe"
+    ]
+   ],
+   "secondary_cells": 261
+  },
+  {
+   "va": "0x533da4",
+   "size": 1936,
+   "build": "dex",
+   "consumer": "0x1a568d0",
+   "length": 10063,
+   "component": "dex-registry",
+   "dependency": null,
+   "symbol": "_RINvMsi_NtCs8l10HZpQVSy_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXs0_NvXNvNtCslCiO0WU4wqN_16alt_state_decode3dexsb_1__NtB1J_10MainOrHip3NtNtCseXYk2ngBlok_10serde_core2de11Deserialize11deserializeNtB1E_9___VisitorNtB2L_7Visitor10visit_enum9___VisitorEB1L_",
+   "input_sha256": "7207526419e198c7eb363e1e83b7de5b28b32e5d6811d654bfec919c64a78c6b",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0d2fd4adfe"
+    ],
+    [
+     236,
+     900,
+     "488d1565d7adfe"
+    ],
+    [
+     1728,
+     972,
+     "488d3dd9d1adfe"
+    ],
+    [
+     1797,
+     1916,
+     "488d0d44d5adfe"
+    ],
+    [
+     3248,
+     1872,
+     "488d156dcfadfe"
+    ]
+   ],
+   "secondary_cells": 259
+  },
+  {
+   "va": "0x56282c",
+   "size": 1904,
+   "build": "dex",
+   "consumer": "0x1af49d0",
+   "length": 11959,
+   "component": "dex-registry",
+   "dependency": null,
+   "symbol": "_RINvMsi_NtCs8l10HZpQVSy_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvNtCslCiO0WU4wqN_16alt_state_decode3dexs4_1__NtB1D_10Hip3SchemaNtNtCseXYk2ngBlok_10serde_core2de11Deserialize11deserialize9___VisitorEB1F_",
+   "input_sha256": "9da437ac0ea9735d235e4d1f5cb25ecbf20ab96168cd38ab594bf9e1ecbc4cb1",
+   "refs": [
+    [
+     157,
+     0,
+     "488d0db8dda6fe"
+    ],
+    [
+     235,
+     900,
+     "488d15eee0a6fe"
+    ],
+    [
+     537,
+     972,
+     "488d3d08e0a6fe"
+    ],
+    [
+     598,
+     1872,
+     "488d0d4fe3a6fe"
+    ]
+   ],
+   "secondary_cells": 251
+  },
+  {
+   "va": "0x569574",
+   "size": 992,
+   "build": "seqmap",
+   "consumer": "0x1b0c560",
+   "length": 7913,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hd9b5c698b7b72121E",
+   "input_sha256": "5b20102844ae75ca663b6fa7ab82b63a8709f637049191ea0f5c5add1eed661b",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0d6fcfa5fe"
+    ],
+    [
+     236,
+     900,
+     "488d15a5d2a5fe"
+    ],
+    [
+     431,
+     972,
+     "488d1d2ad2a5fe"
+    ]
+   ],
+   "secondary_cells": 23
+  },
+  {
+   "va": "0x56ec74",
+   "size": 972,
+   "build": "seqmap",
+   "consumer": "0x1b22ea0",
+   "length": 6374,
+   "component": "foundation",
+   "dependency": null,
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hed4eadaedd7f9c2dE",
+   "input_sha256": "bab077f1b79999539e860e5203c7e93f2b4a5b5166ebc010072c17af53b0c3e6",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0d2fbda4fe"
+    ],
+    [
+     236,
+     900,
+     "488d1565c0a4fe"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x57e204",
+   "size": 972,
+   "build": "seqmap",
+   "consumer": "0x1b57560",
+   "length": 6374,
+   "component": "foundation",
+   "dependency": null,
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hed4eadaedd7f9c2dE",
+   "input_sha256": "bab077f1b79999539e860e5203c7e93f2b4a5b5166ebc010072c17af53b0c3e6",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0dff6ba2fe"
+    ],
+    [
+     236,
+     900,
+     "488d15356fa2fe"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x5d0904",
+   "size": 36,
+   "build": "seqmap",
+   "consumer": "0x1eab220",
+   "length": 8804,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h60a886ac83e994f1E",
+   "input_sha256": "f72636abaf67f930ce59651c02c00fb7b1adfd9e83268c26124787c773ff2680",
+   "refs": [
+    [
+     497,
+     0,
+     "488d0dec5472fe"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x6a2274",
+   "size": 972,
+   "build": "seqmap",
+   "consumer": "0x3124800",
+   "length": 4851,
+   "component": "foundation",
+   "dependency": null,
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h2a5f4cec81cc6d92E",
+   "input_sha256": "eec4e69d1ccef4974cda1ac64a3680ae1b54006775eb2f619989998c39f38892",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0dcfd957fd"
+    ],
+    [
+     236,
+     900,
+     "488d1505dd57fd"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x6a8fbc",
+   "size": 972,
+   "build": "seqmap",
+   "consumer": "0x3139540",
+   "length": 4851,
+   "component": "foundation",
+   "dependency": null,
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h2a5f4cec81cc6d92E",
+   "input_sha256": "eec4e69d1ccef4974cda1ac64a3680ae1b54006775eb2f619989998c39f38892",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0dd7f956fd"
+    ],
+    [
+     236,
+     900,
+     "488d150dfd56fd"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x6c4504",
+   "size": 972,
+   "build": "seqmap",
+   "consumer": "0x31942c0",
+   "length": 6374,
+   "component": "foundation",
+   "dependency": null,
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hed4eadaedd7f9c2dE",
+   "input_sha256": "bab077f1b79999539e860e5203c7e93f2b4a5b5166ebc010072c17af53b0c3e6",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0d9f0153fd"
+    ],
+    [
+     236,
+     900,
+     "488d15d50453fd"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x6c88f4",
+   "size": 972,
+   "build": "seqmap",
+   "consumer": "0x31a2bd0",
+   "length": 4851,
+   "component": "foundation",
+   "dependency": null,
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h2a5f4cec81cc6d92E",
+   "input_sha256": "eec4e69d1ccef4974cda1ac64a3680ae1b54006775eb2f619989998c39f38892",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0d7f5c52fd"
+    ],
+    [
+     236,
+     900,
+     "488d15b55f52fd"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x72e700",
+   "size": 1004,
+   "build": "seqmap",
+   "consumer": "0x32fd620",
+   "length": 9633,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17he12646f7f933fc4eE",
+   "input_sha256": "1157570e4bed4fd9ba79ac2023da5cd03093ac8f003b6fb6fed7e0486797da74",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0d3b1043fd"
+    ],
+    [
+     236,
+     900,
+     "488d15711343fd"
+    ],
+    [
+     399,
+     972,
+     "4c8d2d161343fd"
+    ],
+    [
+     522,
+     972,
+     "4c8d2d9b1243fd"
+    ],
+    [
+     1377,
+     972,
+     "4c8d2d440f43fd"
+    ],
+    [
+     1743,
+     972,
+     "4c8d2dd60d43fd"
+    ]
+   ],
+   "secondary_cells": 26
+  },
+  {
+   "va": "0x76527c",
+   "size": 1004,
+   "build": "seqmap",
+   "consumer": "0x33b2a30",
+   "length": 9633,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17he12646f7f933fc4eE",
+   "input_sha256": "1157570e4bed4fd9ba79ac2023da5cd03093ac8f003b6fb6fed7e0486797da74",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0da7273bfd"
+    ],
+    [
+     236,
+     900,
+     "488d15dd2a3bfd"
+    ],
+    [
+     399,
+     972,
+     "4c8d2d822a3bfd"
+    ],
+    [
+     522,
+     972,
+     "4c8d2d072a3bfd"
+    ],
+    [
+     1377,
+     972,
+     "4c8d2db0263bfd"
+    ],
+    [
+     1743,
+     972,
+     "4c8d2d42253bfd"
+    ]
+   ],
+   "secondary_cells": 26
+  },
+  {
+   "va": "0x7f0b34",
+   "size": 72,
+   "build": "seqmap",
+   "consumer": "0x47cf1a0",
+   "length": 1722,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$26deserialize_newtype_struct17h432fe3932381ad51E",
+   "input_sha256": "3a0989db4ea77e1d03528d5bddcb5deda66afdb5d9dc6a6bc7b6f5c3382ec65a",
+   "refs": [
+    [
+     389,
+     0,
+     "488d3d081802fc"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x7f49a8",
+   "size": 28,
+   "build": "seqmap",
+   "consumer": "0x48629b0",
+   "length": 450,
+   "component": "foundation",
+   "dependency": "rust-core",
+   "symbol": "_ZN4core3ptr199drop_in_place$LT$core..result..Result$LT$alt_state_decode..exch..SeqMap$LT$alt_state_decode..User$C$alloc..vec..Vec$LT$alt_state_decode..records..SubAccount$GT$$GT$$C$rmp_serde..decode..Error$GT$$GT$17haf07857221f2ee66E",
+   "input_sha256": "74b8dfeb55ef2d1f3747223f4d75828394ab2c8fc32bc42a963783c28a25a3b3",
+   "refs": [
+    [
+     50,
+     0,
+     "488d0dbf1ff9fb"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x7f4adc",
+   "size": 28,
+   "build": "seqmap",
+   "consumer": "0x4863550",
+   "length": 450,
+   "component": "foundation",
+   "dependency": "rust-core",
+   "symbol": "_ZN4core3ptr198drop_in_place$LT$core..result..Result$LT$alt_state_decode..exch..SeqMap$LT$alt_state_decode..User$C$alloc..vec..Vec$LT$alt_state_decode..agents..ExtraAgent$GT$$GT$$C$rmp_serde..decode..Error$GT$$GT$17h3eb144e9920fc3b6E",
+   "input_sha256": "d608ec6e0f4ae581a5875414d1eee9ae9735340e26f5ff4c90e4022096c3d3ba",
+   "refs": [
+    [
+     50,
+     0,
+     "488d0d5315f9fb"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x80fdac",
+   "size": 972,
+   "build": "seqmap",
+   "consumer": "0x48ce6a0",
+   "length": 2676,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17ha28e9f0fdde4f4a0E",
+   "input_sha256": "77d00cbe111f7163be75165cbbfab71c33e9ed501894150962ab654662fbface",
+   "refs": [
+    [
+     136,
+     0,
+     "488d0d7d16f4fb"
+    ],
+    [
+     202,
+     900,
+     "488d15bf19f4fb"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x8340c4",
+   "size": 972,
+   "build": "seqmap",
+   "consumer": "0x493f7c0",
+   "length": 2818,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hde9f90833d5f47faE",
+   "input_sha256": "9ca27bf1ac7e25d46beb3c83467cdd10e907671232c152d3425ca54185676567",
+   "refs": [
+    [
+     136,
+     0,
+     "488d0d7548effb"
+    ],
+    [
+     202,
+     900,
+     "488d15b74beffb"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x836a40",
+   "size": 972,
+   "build": "seqmap",
+   "consumer": "0x49467a0",
+   "length": 2126,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h4a89989bf4ca4390E",
+   "input_sha256": "c9fcc09ca63894f8ad3affe0dc05725a51a0f59084abe5fab09e651cb5290d76",
+   "refs": [
+    [
+     134,
+     0,
+     "488d0d1302effb"
+    ],
+    [
+     196,
+     900,
+     "488d155905effb"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x83ad98",
+   "size": 1944,
+   "build": "dex",
+   "consumer": "0x49545d0",
+   "length": 5519,
+   "component": "dex-registry",
+   "dependency": null,
+   "symbol": "_RINvMsi_NtCs8l10HZpQVSy_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvNtCslCiO0WU4wqN_16alt_state_decode3dexs7_1__NtB1D_13Hip3StarStateNtNtCseXYk2ngBlok_10serde_core2de11Deserialize11deserialize9___VisitorEB1F_",
+   "input_sha256": "bfffb424fd175ad5257e1185b90d57a2ae0c1c1994880b577b34cf116ee3ac8f",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0d2367eefb"
+    ],
+    [
+     236,
+     900,
+     "488d15596aeefb"
+    ],
+    [
+     679,
+     972,
+     "4c8d05e668eefb"
+    ],
+    [
+     890,
+     1872,
+     "488d3d976beefb"
+    ]
+   ],
+   "secondary_cells": 261
+  },
+  {
+   "va": "0x83bcc8",
+   "size": 1936,
+   "build": "dex",
+   "consumer": "0x4956f90",
+   "length": 10063,
+   "component": "dex-registry",
+   "dependency": null,
+   "symbol": "_RINvMsi_NtCs8l10HZpQVSy_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXs0_NvXNvNtCslCiO0WU4wqN_16alt_state_decode3dexsb_1__NtB1J_10MainOrHip3NtNtCseXYk2ngBlok_10serde_core2de11Deserialize11deserializeNtB1E_9___VisitorNtB2L_7Visitor10visit_enum9___VisitorEB1L_",
+   "input_sha256": "7207526419e198c7eb363e1e83b7de5b28b32e5d6811d654bfec919c64a78c6b",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0d934ceefb"
+    ],
+    [
+     236,
+     900,
+     "488d15c94feefb"
+    ],
+    [
+     1728,
+     972,
+     "488d3d3d4aeefb"
+    ],
+    [
+     1797,
+     1916,
+     "488d0da84deefb"
+    ],
+    [
+     3248,
+     1872,
+     "488d15d147eefb"
+    ]
+   ],
+   "secondary_cells": 259
+  },
+  {
+   "va": "0x858594",
+   "size": 1904,
+   "build": "dex",
+   "consumer": "0x49bca60",
+   "length": 11959,
+   "component": "dex-registry",
+   "dependency": null,
+   "symbol": "_RINvMsi_NtCs8l10HZpQVSy_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvNtCslCiO0WU4wqN_16alt_state_decode3dexs4_1__NtB1D_10Hip3SchemaNtNtCseXYk2ngBlok_10serde_core2de11Deserialize11deserialize9___VisitorEB1F_",
+   "input_sha256": "9da437ac0ea9735d235e4d1f5cb25ecbf20ab96168cd38ab594bf9e1ecbc4cb1",
+   "refs": [
+    [
+     157,
+     0,
+     "488d0d90bae9fb"
+    ],
+    [
+     235,
+     900,
+     "488d15c6bde9fb"
+    ],
+    [
+     537,
+     972,
+     "488d3de0bce9fb"
+    ],
+    [
+     598,
+     1872,
+     "488d0d27c0e9fb"
+    ]
+   ],
+   "secondary_cells": 251
+  },
+  {
+   "va": "0x85ccf0",
+   "size": 972,
+   "build": "seqmap",
+   "consumer": "0x49ce8a0",
+   "length": 2126,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h4a89989bf4ca4390E",
+   "input_sha256": "c9fcc09ca63894f8ad3affe0dc05725a51a0f59084abe5fab09e651cb5290d76",
+   "refs": [
+    [
+     134,
+     0,
+     "488d0dc3e3e8fb"
+    ],
+    [
+     196,
+     900,
+     "488d1509e7e8fb"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x86e884",
+   "size": 972,
+   "build": "seqmap",
+   "consumer": "0x4a0c190",
+   "length": 6374,
+   "component": "foundation",
+   "dependency": null,
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hed4eadaedd7f9c2dE",
+   "input_sha256": "bab077f1b79999539e860e5203c7e93f2b4a5b5166ebc010072c17af53b0c3e6",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0d4f26e6fb"
+    ],
+    [
+     236,
+     900,
+     "488d158529e6fb"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x8721bc",
+   "size": 972,
+   "build": "seqmap",
+   "consumer": "0x4a22720",
+   "length": 2031,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hb381776e589a7df2E",
+   "input_sha256": "d79aeb82122741a5df40c382155e3408d5e551aa45d842962dd693334318f922",
+   "refs": [
+    [
+     134,
+     0,
+     "488d0d0ffae4fb"
+    ],
+    [
+     196,
+     900,
+     "488d1555fde4fb"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x879b60",
+   "size": 972,
+   "build": "seqmap",
+   "consumer": "0x4a39620",
+   "length": 2818,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hde9f90833d5f47faE",
+   "input_sha256": "9ca27bf1ac7e25d46beb3c83467cdd10e907671232c152d3425ca54185676567",
+   "refs": [
+    [
+     136,
+     0,
+     "488d0db104e4fb"
+    ],
+    [
+     202,
+     900,
+     "488d15f307e4fb"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x87d6d8",
+   "size": 972,
+   "build": "seqmap",
+   "consumer": "0x4a44620",
+   "length": 2126,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h4a89989bf4ca4390E",
+   "input_sha256": "c9fcc09ca63894f8ad3affe0dc05725a51a0f59084abe5fab09e651cb5290d76",
+   "refs": [
+    [
+     134,
+     0,
+     "488d0d2b90e3fb"
+    ],
+    [
+     196,
+     900,
+     "488d157193e3fb"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x88be34",
+   "size": 972,
+   "build": "seqmap",
+   "consumer": "0x4a72c00",
+   "length": 2637,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h2af4ffbdfc964951E",
+   "input_sha256": "92a6fd246db7fcc8f7e48a27973e5af49537c399104aeaf76a14c9a4cf794380",
+   "refs": [
+    [
+     136,
+     0,
+     "488d0da591e1fb"
+    ],
+    [
+     198,
+     900,
+     "488d15eb94e1fb"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x88eb38",
+   "size": 972,
+   "build": "seqmap",
+   "consumer": "0x4a7d310",
+   "length": 2818,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hde9f90833d5f47faE",
+   "input_sha256": "9ca27bf1ac7e25d46beb3c83467cdd10e907671232c152d3425ca54185676567",
+   "refs": [
+    [
+     136,
+     0,
+     "488d0d9917e1fb"
+    ],
+    [
+     202,
+     900,
+     "488d15db1ae1fb"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x8918e0",
+   "size": 972,
+   "build": "seqmap",
+   "consumer": "0x4a879e0",
+   "length": 2126,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h4a89989bf4ca4390E",
+   "input_sha256": "c9fcc09ca63894f8ad3affe0dc05725a51a0f59084abe5fab09e651cb5290d76",
+   "refs": [
+    [
+     134,
+     0,
+     "488d0d739ee0fb"
+    ],
+    [
+     196,
+     900,
+     "488d15b9a1e0fb"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x8a0c18",
+   "size": 972,
+   "build": "seqmap",
+   "consumer": "0x4abb080",
+   "length": 2126,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h4a89989bf4ca4390E",
+   "input_sha256": "c9fcc09ca63894f8ad3affe0dc05725a51a0f59084abe5fab09e651cb5290d76",
+   "refs": [
+    [
+     134,
+     0,
+     "488d0d0b5bdefb"
+    ],
+    [
+     196,
+     900,
+     "488d15515edefb"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x8a67a4",
+   "size": 1908,
+   "build": "seqmap",
+   "consumer": "0x4acc910",
+   "length": 14045,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h355d68756c54938eE",
+   "input_sha256": "7c53737b226f9d4054ceda4a94b0770e5e61af68d7ba88bedd5d970c818d3549",
+   "refs": [
+    [
+     163,
+     0,
+     "488d0dea9dddfb"
+    ],
+    [
+     241,
+     900,
+     "488d1520a1ddfb"
+    ],
+    [
+     430,
+     1872,
+     "4c8d3d2fa4ddfb"
+    ],
+    [
+     2364,
+     972,
+     "488d3d1d99ddfb"
+    ]
+   ],
+   "secondary_cells": 252
+  },
+  {
+   "va": "0x8b18e8",
+   "size": 972,
+   "build": "seqmap",
+   "consumer": "0x4af3450",
+   "length": 2818,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hde9f90833d5f47faE",
+   "input_sha256": "9ca27bf1ac7e25d46beb3c83467cdd10e907671232c152d3425ca54185676567",
+   "refs": [
+    [
+     136,
+     0,
+     "488d0d09e4dbfb"
+    ],
+    [
+     202,
+     900,
+     "488d154be7dbfb"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x8b6074",
+   "size": 972,
+   "build": "seqmap",
+   "consumer": "0x4b00e60",
+   "length": 6374,
+   "component": "foundation",
+   "dependency": null,
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hed4eadaedd7f9c2dE",
+   "input_sha256": "bab077f1b79999539e860e5203c7e93f2b4a5b5166ebc010072c17af53b0c3e6",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0d6f51dbfb"
+    ],
+    [
+     236,
+     900,
+     "488d15a554dbfb"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x8b6440",
+   "size": 1944,
+   "build": "seqmap",
+   "consumer": "0x4b02750",
+   "length": 5226,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h5c6a7d5074a9e05aE",
+   "input_sha256": "02672b78e1ea1f74d55d58e13ace84d903893af7cfb2d66cee794d0decee037a",
+   "refs": [
+    [
+     148,
+     0,
+     "488d0d553cdbfb"
+    ],
+    [
+     210,
+     900,
+     "488d159b3fdbfb"
+    ],
+    [
+     742,
+     972,
+     "488d3dcf3ddbfb"
+    ],
+    [
+     862,
+     1872,
+     "488d35db40dbfb"
+    ]
+   ],
+   "secondary_cells": 261
+  },
+  {
+   "va": "0x905c70",
+   "size": 1872,
+   "build": "seqmap",
+   "consumer": "0x4c05860",
+   "length": 5377,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17ha9ae46017453a39eE",
+   "input_sha256": "f941ec0305273728a760b1b25a0ee4a2a5a225fda3de29bfa401cc43fd403a87",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0d6b03d0fb"
+    ],
+    [
+     236,
+     900,
+     "488d15a106d0fb"
+    ],
+    [
+     694,
+     972,
+     "488d3d1f05d0fb"
+    ]
+   ],
+   "secondary_cells": 243
+  },
+  {
+   "va": "0x90bb4c",
+   "size": 1936,
+   "build": "seqmap",
+   "consumer": "0x4c1a1e0",
+   "length": 19727,
+   "component": "bridge",
+   "dependency": null,
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hd2e4913f85e023bdE",
+   "input_sha256": "09e463483a76bdc6f8c298f09307de9a56fcef6f5146c2885592ee54337b97dd",
+   "refs": [
+    [
+     148,
+     0,
+     "488d0dd118cffb"
+    ],
+    [
+     210,
+     900,
+     "488d15171ccffb"
+    ],
+    [
+     431,
+     1872,
+     "4c8d2d061fcffb"
+    ],
+    [
+     2351,
+     1872,
+     "4c8d2d8617cffb"
+    ],
+    [
+     2484,
+     972,
+     "488d3d7d13cffb"
+    ]
+   ],
+   "secondary_cells": 259
+  }
+ ]
+}
