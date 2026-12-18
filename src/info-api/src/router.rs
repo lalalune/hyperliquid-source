@@ -317,6 +317,17 @@ impl InfoRequestRateLimiter {
 /// still be a non-empty zone id, and a zone on an IPv4 literal stays
 /// unparseable, so an invalid value still falls through as before.
 fn parse_cf_connecting_ip(text: &str) -> Option<IpAddr> {
+    // Some proxies carry the RFC 7239 quoted-string spelling into
+    // `cf-connecting-ip` (`"203.0.113.8"`, `"fe80::1%eth0"`): a
+    // bare parse rejects the quotes, so the header was ignored and
+    // the rate limiter charged the `x-forwarded-for` hop (or the
+    // socket peer) instead of the client Cloudflare named. Only a
+    // matched pair of quotes is stripped; an unmatched quote stays
+    // unparseable as before.
+    let text = text
+        .strip_prefix('"')
+        .and_then(|rest| rest.strip_suffix('"'))
+        .map_or(text, str::trim);
     if let Ok(ip) = text.parse::<IpAddr>() {
         return Some(ip);
     }
@@ -1022,6 +1033,39 @@ mod tests {
         // An empty or malformed zone, or a zone on an IPv4 literal,
         // is not a client: the x-forwarded-for hop still names it.
         for cf in ["fe80::1%", "fe80::1%bad zone", "203.0.113.8%eth0"] {
+            assert_eq!(
+                UserIp::from_headers(
+                    peer,
+                    [("cf-connecting-ip", cf), ("x-forwarded-for", "198.51.100.9")],
+                )
+                .ip(),
+                "198.51.100.9".parse::<IpAddr>().unwrap(),
+                "{cf}"
+            );
+        }
+    }
+
+    #[test]
+    fn quoted_cf_connecting_ip_names_the_client() {
+        let peer: IpAddr = "192.0.2.1".parse().unwrap();
+        for (cf, expected) in [
+            ("\"203.0.113.8\"", "203.0.113.8"),
+            ("\"fe80::1%eth0\"", "fe80::1"),
+            ("\"2001:db8::7\"", "2001:db8::7"),
+        ] {
+            assert_eq!(
+                UserIp::from_headers(
+                    peer,
+                    [("cf-connecting-ip", cf), ("x-forwarded-for", "198.51.100.9")],
+                )
+                .ip(),
+                expected.parse::<IpAddr>().unwrap(),
+                "{cf}"
+            );
+        }
+        // A quoted placeholder or an unmatched quote is not a
+        // client: the x-forwarded-for hop still names it.
+        for cf in ["\"unknown\"", "\"203.0.113.8"] {
             assert_eq!(
                 UserIp::from_headers(
                     peer,
