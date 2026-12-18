@@ -176,6 +176,40 @@ def test_native_width_exactness():
     assert dispatch_full(0, 0, True, 0, True, False, False)[0] == BLOCK_A
 
 
+def test_record_bits_and_emission_text_are_exact():
+    # The +0xd9 bits are bools: a truthy "false"/1 spelling must
+    # not take block B or skip a type-21 entry. Bits on unread
+    # arms stay unread (block A, and bit 7 when +0x28 == 2).
+    for fn in (lambda: dispatch_full(0, 0, 1, 1, 0, "false", False),
+               lambda: dispatch_full(0, 0, 1, 1, 0, 1, False),
+               lambda: dispatch_full(0, 0, 21, 1, 0, False, "false"),
+               lambda: serialize_map([entry(rec_d9_bit0="false")],
+                                     opts_plus04=1)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-bool record bit not refused")
+    assert dispatch_full(0, 0, 1, 0, 0, "false", "false")[0] == BLOCK_A
+    assert dispatch_full(0, 0, 21, 1, 2, False, "false")[0] == BLOCK_C
+    # Emission fields are exact text: a non-text name/value used
+    # to crash with TypeError, a lone surrogate has no byte
+    # spelling. An empty value still emits nothing unread.
+    for fn in (lambda: emit_entry("", "opt", 1, "; "),
+               lambda: emit_entry("", 1, "v", "; "),
+               lambda: emit_entry("", "opt", "\ud800", "; "),
+               lambda: serialize_map([entry(value=b"v")])):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-text emission field not refused")
+    assert emit_entry(1, 1, "", 1) == ""
+    assert serialize_map([entry(name="a", value="1")]) == (0, "a=1; ")
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
