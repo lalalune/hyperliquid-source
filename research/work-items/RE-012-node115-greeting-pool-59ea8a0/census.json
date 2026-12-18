@@ -1,0 +1,1866 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 94283936,
+      "end": 94284364,
+      "caller": 94290186,
+      "frame": {
+        "fde": 20577256,
+        "cie": 17028612,
+        "start": 94283936,
+        "end": 94284364,
+        "lsda": 4073400
+      },
+      "target_fde": "50000000e8253600b0ac6404ac01000004bf2b04ff410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020330010e38410e30420e28420e20420e18420e10410e08410e90010000",
+      "target_sha256": "70bb3955e6edd03c7fef41fa6fcc39510712f5462a0631690a4c8f29792398de",
+      "source_sha256": "a1682b018819fcb59bd2d10c4a1f599a50d4e357fc8861009ec5303701eaf616",
+      "source": {
+        "model": {
+          "role": "<Registry>::in_worker_cross::<<ThreadPool>::install<build::{closure#0}, Snapshot>::{closure#0}, Snapshot>",
+          "body": "554157415641554154534883ec584989d64989f44889fb49bdffffffffffffff7f488d8210010000488b9200010000488944243848c7442440000000004889542448c64424500148894c2408498d450248894424184c8b3e488bae80000000488d3500000000488d5424084c89e7e8000000004c31fd48ba0000000001000000498dbc2458010000f0834c24c0006690498b8424700100004885d075144889c14809d1f0490fb18c247001000075e1eb034889c189c8c1e8100fb7c94839c80f82bd0000004883fd020f92c239c80f95c04885c9740420c2747f488b4424404883f8037564488b442418f30f6f4424204a8d0c2849ffc54c39e8b801000000480f47c14883f801741b4883f802755a66480f7ec7660f70c0ee66480f7ec6ff15000000000f104c2410488b4424300f110bf30f7f4310488943204883c4585b415c415d415e415f5dc34c89f7488d742440ff1500000000eb8cbe01000000ff1500000000e971ffffff488d3d00000000488d1500000000be28000000ff1500000000488d3d00000000ff15000000000f0b4889c3488d7c2408e8000000004889dfe800000000ff1500000000",
+          "fields": [
+            {
+              "offset": 98,
+              "kind": 2,
+              "addend": -4,
+              "role": "<StackJob<SpinLatch, <Registry>::in_worker_cross<<ThreadPool>::install<build::{closure#0}, Snapshot>::{closure#0}, Snapshot>::{closure#0}, Snapshot> as Job>::execute"
+            },
+            {
+              "offset": 111,
+              "kind": 4,
+              "addend": -4,
+              "role": "Injector<T>::h0dfce7ce071c0e1c"
+            },
+            {
+              "offset": 288,
+              "kind": 9,
+              "addend": -4,
+              "role": "hdde8b60dcb3a2676"
+            },
+            {
+              "offset": 339,
+              "kind": 9,
+              "addend": -4,
+              "role": "h07898be4670926a1"
+            },
+            {
+              "offset": 352,
+              "kind": 9,
+              "addend": -4,
+              "role": "h46cc6c5fc9827994"
+            },
+            {
+              "offset": 364,
+              "kind": 2,
+              "addend": -4,
+              "bytes": "696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f6465"
+            },
+            {
+              "offset": 371,
+              "kind": 2,
+              "addend": -4,
+              "location": [
+                "rayon-core/src/job.rs",
+                230,
+                32
+              ]
+            },
+            {
+              "offset": 382,
+              "kind": 9,
+              "addend": -4,
+              "role": "panic"
+            },
+            {
+              "offset": 389,
+              "kind": 2,
+              "addend": -4,
+              "location": [
+                "rayon-core/src/sleep/counters.rs",
+                258,
+                9
+              ]
+            },
+            {
+              "offset": 395,
+              "kind": 9,
+              "addend": -4,
+              "role": "panic_const_sub_overflow"
+            },
+            {
+              "offset": 410,
+              "kind": 4,
+              "addend": -4,
+              "role": "drop_in_place::<StackJob<SpinLatch, <Registry>::in_worker_cross<<ThreadPool>::install<build::{closure#0}, Snapshot>::{closure#0}, Snapshot>::{closure#0}, Snapshot>>"
+            },
+            {
+              "offset": 418,
+              "kind": 4,
+              "addend": -4,
+              "role": "_Unwind_Resume"
+            },
+            {
+              "offset": 424,
+              "kind": 9,
+              "addend": -4,
+              "role": "panic_in_cleanup"
+            }
+          ]
+        },
+        "symbol": "_RINvMs4_NtCsh4nrSDhcWgD_10rayon_core8registryNtB6_8Registry15in_worker_crossNCINvMNtB8_11thread_poolNtB1i_10ThreadPool7installNCNvCsXXId2UFtzW_5probe5build0NtB24_8SnapshotE0B2u_EB24_",
+        "relocations": [
+          {
+            "offset": 98,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "symbol": "_RNvXs2_NtCsh4nrSDhcWgD_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvMs4_NtB7_8registryNtB1m_8Registry15in_worker_crossNCINvMNtB7_11thread_poolNtB2c_10ThreadPool7installNCNvCsXXId2UFtzW_5probe5build0NtB2Y_8SnapshotE0B3o_E0B3o_ENtB5_3Job7executeB2Y_"
+          },
+          {
+            "offset": 111,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_ZN15crossbeam_deque5deque17Injector$LT$T$GT$4push17h0dfce7ce071c0e1cE"
+          },
+          {
+            "offset": 288,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_ZN10rayon_core6unwind16resume_unwinding17hdde8b60dcb3a2676E"
+          },
+          {
+            "offset": 339,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_ZN10rayon_core8registry12WorkerThread15wait_until_cold17h07898be4670926a1E"
+          },
+          {
+            "offset": 352,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_ZN10rayon_core5sleep5Sleep16wake_any_threads17h46cc6c5fc9827994E"
+          },
+          {
+            "offset": 364,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "symbol": "anon.c32d743d92b68e579ed0a6c15638ec77.11.llvm.3953975109727607619"
+          },
+          {
+            "offset": 371,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "symbol": "anon.c32d743d92b68e579ed0a6c15638ec77.13.llvm.3953975109727607619"
+          },
+          {
+            "offset": 382,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+          },
+          {
+            "offset": 389,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "symbol": "anon.d95cf4beb090a75b926182d458fd89e6.1.llvm.4209583865583572933"
+          },
+          {
+            "offset": 395,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+          },
+          {
+            "offset": 410,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsh4nrSDhcWgD_10rayon_core3job8StackJobNtNtBL_5latch9SpinLatchNCINvMs4_NtBL_8registryNtB1U_8Registry15in_worker_crossNCINvMNtBL_11thread_poolNtB2K_10ThreadPool7installNCNvCsXXId2UFtzW_5probe5build0NtB3w_8SnapshotE0B3W_E0B3W_EEB3w_"
+          },
+          {
+            "offset": 418,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_Unwind_Resume"
+          },
+          {
+            "offset": 424,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+          }
+        ],
+        "fde": "500000002400000000000000ac0100000400000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020330010e38410e30420e28420e20420e18420e10410e08410e90010000",
+        "lsda": "ff9b2d01265f1491030073d6010000c9021b910300e4021e000082030d91030094030aa603019e030e00007f0000000000000000"
+      },
+      "comparison": {
+        "bytes": 428,
+        "raw_equal_bytes": 387,
+        "relocation_bytes": 52,
+        "non_relocation_bytes": 376,
+        "equal_non_relocation_bytes": 376,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          98,
+          99,
+          100,
+          101,
+          111,
+          112,
+          113,
+          288,
+          289,
+          290,
+          339,
+          340,
+          341,
+          352,
+          353,
+          354,
+          364,
+          365,
+          366,
+          367,
+          371,
+          372,
+          373,
+          382,
+          383,
+          384,
+          389,
+          390,
+          391,
+          395,
+          396,
+          397,
+          410,
+          411,
+          412,
+          418,
+          419,
+          420,
+          424,
+          425,
+          426
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": [
+        "0x5669160",
+        "0x5bbfe20",
+        "0x64e6ca0",
+        "0x64e6cb0",
+        "0x64e6ca8",
+        "0x928c8c",
+        "0x64a8868",
+        "0x64df730",
+        "0x64bd860",
+        "0x64df848",
+        "0x5a431b0",
+        "0x63f0a50",
+        "0x64df4c0"
+      ],
+      "edges": [
+        [
+          "<StackJob<SpinLatch, <Registry>::in_worker_cross<<ThreadPool>::install<build::{closure#0}, Snapshot>::{closure#0}, Snapshot>::{closure#0}, Snapshot> as Job>::execute",
+          90607968
+        ],
+        [
+          "Injector<T>::h0dfce7ce071c0e1c",
+          96206368
+        ],
+        [
+          "hdde8b60dcb3a2676",
+          105802912,
+          96201664
+        ],
+        [
+          "h07898be4670926a1",
+          105802928,
+          96189280
+        ],
+        [
+          "h46cc6c5fc9827994",
+          105802920,
+          96210320
+        ],
+        [
+          "rayon-core/src/job.rs",
+          105547880,
+          4438959,
+          59,
+          230,
+          32
+        ],
+        [
+          "panic",
+          105772848,
+          23596640
+        ],
+        [
+          "rayon-core/src/sleep/counters.rs",
+          105633888,
+          4393223,
+          70,
+          258,
+          9
+        ],
+        [
+          "panic_const_sub_overflow",
+          105773128,
+          23600704
+        ],
+        [
+          "drop_in_place::<StackJob<SpinLatch, <Registry>::in_worker_cross<<ThreadPool>::install<build::{closure#0}, Snapshot>::{closure#0}, Snapshot>::{closure#0}, Snapshot>>",
+          94646704
+        ],
+        [
+          "_Unwind_Resume",
+          104794704
+        ],
+        [
+          "panic_in_cleanup",
+          105772224,
+          23596203
+        ]
+      ]
+    },
+    {
+      "start": 82892032,
+      "end": 82892456,
+      "caller": 94290170,
+      "frame": {
+        "fde": 19965792,
+        "cie": 17028612,
+        "start": 82892032,
+        "end": 82892456,
+        "lsda": 3677180
+      },
+      "target_fde": "4400000060d12c00982dc003a8010000048b7407ff420e10420e18420e20420e28410e30440e7083068c058d048e038f020331010e30410e28420e20420e18420e10420e08410e70",
+      "target_sha256": "25fa1f4554b8b8e202f78c7b32edaea8fb14f03b9a24e122d9aaeea1850e6d5f",
+      "source_sha256": "624c554c3b365fa043e2c0c15365dd7df070e37b5d9f6d914e886aafb8a9d264",
+      "source": {
+        "model": {
+          "role": "<LocalKey<LockLatch>>::with::<<Registry>::in_worker_cold<<ThreadPool>::install<build::{closure#0}, Snapshot>::{closure#0}, Snapshot>::{closure#0}, Snapshot>",
+          "body": "4157415641554154534883ec404989ce4989d74889fb31ffff164885c00f842501000049bc010000000000008048894424084c897c24104c896424204d8b2e4d8bbe80000000488d3500000000488d5424084c89f7e8000000004d31ef48ba0000000001000000498dbe58010000f0834c24c0006666662e0f1f840000000000498b86700100004885d075134889c14809d1f0490fb18e7001000075e3eb034889c189c8c1e8100fb7c94839c80f82cb0000004983ff020f92c239c80f95c04885c9740820c20f8489000000488b7c2408ff1500000000488b442420f30f6f442428498d14044883c2fe498d4c24ff4839c8b901000000480f47ca4883f901741b4883f902755e66480f7ec7660f70c0ee66480f7ec6ff15000000004c39e074270f104c2418488b4424380f110bf30f7f4310488943204889d84883c4405b415c415d415e415fc3488d3d00000000ff1500000000be01000000ff1500000000e967ffffff488d3d00000000488d1500000000be28000000ff1500000000488d3d00000000ff15000000000f0b4889c3488d7c2408e8000000004889dfe800000000ff1500000000",
+          "fields": [
+            {
+              "offset": 73,
+              "kind": 2,
+              "addend": -4,
+              "role": "<StackJob<LatchRef<LockLatch>, <Registry>::in_worker_cold<<ThreadPool>::install<build::{closure#0}, Snapshot>::{closure#0}, Snapshot>::{closure#0}::{closure#0}, Snapshot> as Job>::execute"
+            },
+            {
+              "offset": 86,
+              "kind": 4,
+              "addend": -4,
+              "role": "Injector<T>::h0dfce7ce071c0e1c"
+            },
+            {
+              "offset": 211,
+              "kind": 9,
+              "addend": -4,
+              "role": "hdda14ff7ab8280a7"
+            },
+            {
+              "offset": 280,
+              "kind": 9,
+              "addend": -4,
+              "role": "hdde8b60dcb3a2676"
+            },
+            {
+              "offset": 331,
+              "kind": 2,
+              "addend": -4,
+              "location": [
+                "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+                479,
+                25
+              ]
+            },
+            {
+              "offset": 337,
+              "kind": 9,
+              "addend": -4,
+              "role": "panic_access_error"
+            },
+            {
+              "offset": 348,
+              "kind": 9,
+              "addend": -4,
+              "role": "h46cc6c5fc9827994"
+            },
+            {
+              "offset": 360,
+              "kind": 2,
+              "addend": -4,
+              "bytes": "696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f6465"
+            },
+            {
+              "offset": 367,
+              "kind": 2,
+              "addend": -4,
+              "location": [
+                "rayon-core/src/job.rs",
+                230,
+                32
+              ]
+            },
+            {
+              "offset": 378,
+              "kind": 9,
+              "addend": -4,
+              "role": "panic"
+            },
+            {
+              "offset": 385,
+              "kind": 2,
+              "addend": -4,
+              "location": [
+                "rayon-core/src/sleep/counters.rs",
+                258,
+                9
+              ]
+            },
+            {
+              "offset": 391,
+              "kind": 9,
+              "addend": -4,
+              "role": "panic_const_sub_overflow"
+            },
+            {
+              "offset": 406,
+              "kind": 4,
+              "addend": -4,
+              "role": "drop_in_place::<StackJob<LatchRef<LockLatch>, <Registry>::in_worker_cold<<ThreadPool>::install<build::{closure#0}, Snapshot>::{closure#0}, Snapshot>::{closure#0}::{closure#0}, Snapshot>>"
+            },
+            {
+              "offset": 414,
+              "kind": 4,
+              "addend": -4,
+              "role": "_Unwind_Resume"
+            },
+            {
+              "offset": 420,
+              "kind": 9,
+              "addend": -4,
+              "role": "panic_in_cleanup"
+            }
+          ]
+        },
+        "symbol": "_RINvMs2_NtNtCsjrHSEGnQ3l9_3std6thread5localINtB6_8LocalKeyNtNtCsh4nrSDhcWgD_10rayon_core5latch9LockLatchE4withNCINvMs4_NtBY_8registryNtB1T_8Registry14in_worker_coldNCINvMNtBY_11thread_poolNtB2I_10ThreadPool7installNCNvCsXXId2UFtzW_5probe5build0NtB3u_8SnapshotE0B3U_E0B3U_EB3u_",
+        "relocations": [
+          {
+            "offset": 73,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "symbol": "_RNvXs2_NtCsh4nrSDhcWgD_10rayon_core3jobINtB5_8StackJobINtNtB7_5latch8LatchRefNtBT_9LockLatchENCNCINvMs4_NtB7_8registryNtB1E_8Registry14in_worker_coldNCINvMNtB7_11thread_poolNtB2t_10ThreadPool7installNCNvCsXXId2UFtzW_5probe5build0NtB3f_8SnapshotE0B3F_E00B3F_ENtB5_3Job7executeB3f_"
+          },
+          {
+            "offset": 86,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_ZN15crossbeam_deque5deque17Injector$LT$T$GT$4push17h0dfce7ce071c0e1cE"
+          },
+          {
+            "offset": 211,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_ZN10rayon_core5latch9LockLatch14wait_and_reset17hdda14ff7ab8280a7E"
+          },
+          {
+            "offset": 280,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_ZN10rayon_core6unwind16resume_unwinding17hdde8b60dcb3a2676E"
+          },
+          {
+            "offset": 331,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "symbol": "anon.03c37639995e69746ab1160714cc2770.1.llvm.577026080022558000"
+          },
+          {
+            "offset": 337,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error"
+          },
+          {
+            "offset": 348,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_ZN10rayon_core5sleep5Sleep16wake_any_threads17h46cc6c5fc9827994E"
+          },
+          {
+            "offset": 360,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "symbol": "anon.c32d743d92b68e579ed0a6c15638ec77.11.llvm.3953975109727607619"
+          },
+          {
+            "offset": 367,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "symbol": "anon.c32d743d92b68e579ed0a6c15638ec77.13.llvm.3953975109727607619"
+          },
+          {
+            "offset": 378,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+          },
+          {
+            "offset": 385,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "symbol": "anon.d95cf4beb090a75b926182d458fd89e6.1.llvm.4209583865583572933"
+          },
+          {
+            "offset": 391,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+          },
+          {
+            "offset": 406,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsh4nrSDhcWgD_10rayon_core3job8StackJobINtNtBL_5latch8LatchRefNtB1r_9LockLatchENCNCINvMs4_NtBL_8registryNtB2d_8Registry14in_worker_coldNCINvMNtBL_11thread_poolNtB32_10ThreadPool7installNCNvCsXXId2UFtzW_5probe5build0NtB3O_8SnapshotE0B4e_E00B4e_EEB3O_.llvm.577026080022558000"
+          },
+          {
+            "offset": 414,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_Unwind_Resume"
+          },
+          {
+            "offset": 420,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+          }
+        ],
+        "fde": "440000002400000000000000a80100000400000000420e10420e18420e20420e28410e30440e7083068c058d048e038f020331010e30410e28420e20420e18420e10420e08410e70",
+        "lsda": "ff9b31012b004600004691018d0300d7017e0000d5020b8d0300e0021e0000fe020d8d030090030aa203019a030e00007f00000000000000"
+      },
+      "comparison": {
+        "bytes": 424,
+        "raw_equal_bytes": 367,
+        "relocation_bytes": 60,
+        "non_relocation_bytes": 364,
+        "equal_non_relocation_bytes": 364,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          73,
+          74,
+          75,
+          86,
+          87,
+          88,
+          211,
+          212,
+          213,
+          214,
+          280,
+          281,
+          282,
+          283,
+          331,
+          332,
+          333,
+          334,
+          337,
+          338,
+          339,
+          340,
+          348,
+          349,
+          350,
+          351,
+          360,
+          361,
+          362,
+          363,
+          367,
+          368,
+          369,
+          370,
+          378,
+          379,
+          380,
+          381,
+          385,
+          386,
+          387,
+          388,
+          391,
+          392,
+          393,
+          394,
+          406,
+          407,
+          408,
+          414,
+          415,
+          416,
+          417,
+          420,
+          421,
+          422,
+          423
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": [
+        "0x56615f0",
+        "0x5bbfe20",
+        "0x64e6cc0",
+        "0x64e6ca0",
+        "0x649f858",
+        "0x64e09a8",
+        "0x64e6ca8",
+        "0x928c8c",
+        "0x64a8868",
+        "0x64df730",
+        "0x64bd860",
+        "0x64df848",
+        "0x4f2f520",
+        "0x63f0a50",
+        "0x64df4c0"
+      ],
+      "edges": [
+        [
+          "<StackJob<LatchRef<LockLatch>, <Registry>::in_worker_cold<<ThreadPool>::install<build::{closure#0}, Snapshot>::{closure#0}, Snapshot>::{closure#0}::{closure#0}, Snapshot> as Job>::execute",
+          90576368
+        ],
+        [
+          "Injector<T>::h0dfce7ce071c0e1c",
+          96206368
+        ],
+        [
+          "hdda14ff7ab8280a7",
+          105802944,
+          96209728
+        ],
+        [
+          "hdde8b60dcb3a2676",
+          105802912,
+          96201664
+        ],
+        [
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs",
+          105511000,
+          4426086,
+          79,
+          479,
+          25
+        ],
+        [
+          "panic_access_error",
+          105777576,
+          97112512
+        ],
+        [
+          "h46cc6c5fc9827994",
+          105802920,
+          96210320
+        ],
+        [
+          "rayon-core/src/job.rs",
+          105547880,
+          4438959,
+          59,
+          230,
+          32
+        ],
+        [
+          "panic",
+          105772848,
+          23596640
+        ],
+        [
+          "rayon-core/src/sleep/counters.rs",
+          105633888,
+          4393223,
+          70,
+          258,
+          9
+        ],
+        [
+          "panic_const_sub_overflow",
+          105773128,
+          23600704
+        ],
+        [
+          "drop_in_place::<StackJob<LatchRef<LockLatch>, <Registry>::in_worker_cold<<ThreadPool>::install<build::{closure#0}, Snapshot>::{closure#0}, Snapshot>::{closure#0}::{closure#0}, Snapshot>>",
+          83031328
+        ],
+        [
+          "_Unwind_Resume",
+          104794704
+        ],
+        [
+          "panic_in_cleanup",
+          105772224,
+          23596203
+        ]
+      ]
+    },
+    {
+      "start": 94646704,
+      "end": 94646959,
+      "caller": 94284345,
+      "frame": {
+        "fde": 20595984,
+        "cie": 17028612,
+        "start": 94646704,
+        "end": 94646959,
+        "lsda": 4084996
+      },
+      "target_fde": "48000000106f360098ec6904ff00000004e30f04ff420e10420e18410e2083048e038f0202560e18420e10420e08460e207a0e18420e10420e08460e20410e18420e10420e08410e20000000",
+      "target_sha256": "51143c05662ca82706ad51ede069a39c911ea7d1fafe00051adb3cfc01c5b3f3",
+      "source_sha256": "232cff1ba6e4134eb2646f2e1cdc418da1db5e0f697263f132c59a8297641002",
+      "source": {
+        "model": {
+          "role": "drop_in_place::<StackJob<SpinLatch, <Registry>::in_worker_cross<<ThreadPool>::install<build::{closure#0}, Snapshot>::{closure#0}, Snapshot>::{closure#0}, Snapshot>>",
+          "body": "415741565349be0000000000000080488b5f104a8d0c3348ffc94c39f3b801000000480f47c14885c0747e4883f80175344989ff4883c708488b07f048ff087506ff15000000004c39f3745d4885db7458498b7f184889de31d25b415e415fff2500000000488b5f184c8b7f20498b074885c074054889dfffd0498b77084885f67426498b4710f3480fbcc831d24839f00f47d14883f8110f43d14889df5b415e415fff25000000005b415e415fc34989c6488d045d000000004885c07438498b7f184889de31d2eb274989c6498b77084885f67421498b4710f3480fbcc831d24839f00f47d14883f8110f43d14889dfff15000000004c89f7e800000000",
+          "fields": [
+            {
+              "offset": 67,
+              "kind": 9,
+              "addend": -4,
+              "role": "<Arc<Live>>::drop_slow"
+            },
+            {
+              "offset": 97,
+              "kind": 9,
+              "addend": -4,
+              "role": "_rjem_sdallocx"
+            },
+            {
+              "offset": 165,
+              "kind": 9,
+              "addend": -4,
+              "role": "_rjem_sdallocx"
+            },
+            {
+              "offset": 243,
+              "kind": 9,
+              "addend": -4,
+              "role": "_rjem_sdallocx"
+            },
+            {
+              "offset": 251,
+              "kind": 4,
+              "addend": -4,
+              "role": "_Unwind_Resume"
+            }
+          ]
+        },
+        "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsh4nrSDhcWgD_10rayon_core3job8StackJobNtNtBL_5latch9SpinLatchNCINvMs4_NtBL_8registryNtB1U_8Registry15in_worker_crossNCINvMNtBL_11thread_poolNtB2K_10ThreadPool7installNCNvCsXXId2UFtzW_5probe5build0NtB3w_8SnapshotE0B3W_E0B3W_EEB3w_",
+        "relocations": [
+          {
+            "offset": 67,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcNtCsXXId2UFtzW_5probe4LiveE9drop_slowBI_"
+          },
+          {
+            "offset": 97,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_rjem_sdallocx"
+          },
+          {
+            "offset": 165,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_rjem_sdallocx"
+          },
+          {
+            "offset": 243,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_rjem_sdallocx"
+          },
+          {
+            "offset": 251,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_Unwind_Resume"
+          }
+        ],
+        "fde": "48000000d000000000000000ff0000000400000000420e10420e18410e2083048e038f0202560e18420e10420e08460e207a0e18420e10420e08460e20410e18420e10420e08410e20000000",
+        "lsda": "ffff010f4106af01007505ca01007a8501000000"
+      },
+      "comparison": {
+        "bytes": 255,
+        "raw_equal_bytes": 240,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 235,
+        "equal_non_relocation_bytes": 235,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          67,
+          68,
+          69,
+          97,
+          98,
+          99,
+          165,
+          166,
+          167,
+          243,
+          244,
+          245,
+          251,
+          252,
+          253
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": [
+        "0x64e5be0",
+        "0x64df4a0",
+        "0x64df4a0",
+        "0x64df4a0",
+        "0x63f0a50"
+      ],
+      "edges": [
+        [
+          "<Arc<Live>>::drop_slow",
+          105798624,
+          94943456
+        ],
+        [
+          "_rjem_sdallocx",
+          105772192,
+          104193584
+        ],
+        [
+          "_rjem_sdallocx",
+          105772192,
+          104193584
+        ],
+        [
+          "_rjem_sdallocx",
+          105772192,
+          104193584
+        ],
+        [
+          "_Unwind_Resume",
+          104794704
+        ]
+      ]
+    }
+  ],
+  "unmatched": [
+    {
+      "start": 88362912,
+      "end": 88363666,
+      "frame": {
+        "fde": 20250840,
+        "cie": 17028612,
+        "start": 88362912,
+        "end": 88363666,
+        "lsda": 3836832
+      },
+      "target_sha256": "67d5d5d1d5171f57718ffa29390e07db773c4e2b7e50d1bd9112c70f87083ad7",
+      "source_sha256": "7ec1c7ff89a30e8c322bb9d4a32b69f725e21b96035eccafbd76985fd1414867",
+      "source": {
+        "role": "<ThreadPool>::install::<build::{closure#0}, Snapshot>::{closure#0}",
+        "body": "554157415641554154534881ec0010000048c70424000000004881ec980800004989f64989ff488d9e50040000bf01000000e80000000048894424388954241448c744241800000000488d7c2468488d5424184889deb901000000e800000000488b4424684889442430488b5c24704c8b642478488b84248000000048890424488b84248800000048894424280f108424900000000f294424504d8bb650040000498b6e28498db600120000488d7c24684c8b2d00000000ba1008000041ffd5498db6081b0000488dbc2478080000ba1008000041ffd54981c610240000488dbc2488100000ba100800004c89f641ffd5bf30180000ff15000000004885c00f840f0100004989c6488d742468ba301800004889c7ff1500000000488b442430488944247848899c24800000004c89a4248800000048c74424680100000048c74424700100000048b8030000000000008048898424900000004c89b424980000004889ac2410010000bfb0000000ff15000000004885c00f84b10000004889c3488d742468bab00000004889c7ff150000000048895c24088b050000000085c0488b1c240f8596000000bf01000000e800000000488944244089542448488b44243848894424188b44241489442420488d7c2468488d742440488d542418e800000000488b44240849895f08488b4c242849894f100f28442450410f1147184989074881c4981800005b415c415d415e415f5dc34989de488b5c2430bf08000000be30180000ff1500000000eb10bf08000000beb0000000ff15000000000f0b488d05000000004889442418488d4424184889442468488d3d00000000488d0d000000004c8d0500000000488d542468be01000000ff1500000000e92affffff4989c7488b442408f048ff087546488d7c2408ff1500000000488b3424eb39ff15000000004989c7488d7c2468e800000000488b3424eb20ff15000000004989c74885db740e4889de4c89f731d2ff1500000000488b34244885f6740d488b7c242831d2ff15000000004c89ffe800000000",
+        "operands": [
+          [
+            51,
+            4,
+            -4
+          ],
+          [
+            92,
+            4,
+            -4
+          ],
+          [
+            180,
+            9,
+            -4
+          ],
+          [
+            248,
+            9,
+            -4
+          ],
+          [
+            279,
+            9,
+            -4
+          ],
+          [
+            368,
+            9,
+            -4
+          ],
+          [
+            399,
+            9,
+            -4
+          ],
+          [
+            410,
+            2,
+            20
+          ],
+          [
+            432,
+            4,
+            -4
+          ],
+          [
+            479,
+            4,
+            -4
+          ],
+          [
+            552,
+            9,
+            -4
+          ],
+          [
+            570,
+            9,
+            -4
+          ],
+          [
+            579,
+            2,
+            -4
+          ],
+          [
+            601,
+            2,
+            20
+          ],
+          [
+            608,
+            2,
+            -4
+          ],
+          [
+            615,
+            2,
+            -4
+          ],
+          [
+            631,
+            9,
+            -4
+          ],
+          [
+            661,
+            9,
+            -4
+          ],
+          [
+            673,
+            9,
+            -4
+          ],
+          [
+            686,
+            4,
+            -4
+          ],
+          [
+            698,
+            9,
+            -4
+          ],
+          [
+            720,
+            9,
+            -4
+          ],
+          [
+            742,
+            9,
+            -4
+          ],
+          [
+            750,
+            4,
+            -4
+          ]
+        ]
+      },
+      "raw_diff": [
+        51,
+        52,
+        53,
+        59,
+        63,
+        68,
+        82,
+        92,
+        93,
+        94,
+        95,
+        105,
+        140,
+        180,
+        181,
+        182,
+        183,
+        248,
+        249,
+        250,
+        251,
+        257,
+        279,
+        280,
+        281,
+        282,
+        287,
+        368,
+        369,
+        370,
+        371,
+        377,
+        381,
+        383,
+        399,
+        400,
+        401,
+        402,
+        403,
+        405,
+        407,
+        410,
+        411,
+        412,
+        413,
+        416,
+        417,
+        418,
+        419,
+        420,
+        421,
+        422,
+        423,
+        426,
+        427,
+        428,
+        429,
+        430,
+        431,
+        432,
+        433,
+        434,
+        435,
+        436,
+        438,
+        440,
+        441,
+        442,
+        443,
+        444,
+        445,
+        446,
+        447,
+        448,
+        449,
+        450,
+        451,
+        454,
+        455,
+        458,
+        459,
+        460,
+        461,
+        462,
+        463,
+        464,
+        465,
+        466,
+        467,
+        468,
+        469,
+        470,
+        471,
+        472,
+        473,
+        474,
+        475,
+        476,
+        477,
+        478,
+        479,
+        480,
+        481,
+        482,
+        483,
+        484,
+        485,
+        486,
+        487,
+        488,
+        489,
+        490,
+        491,
+        492,
+        493,
+        494,
+        495,
+        496,
+        497,
+        498,
+        499,
+        500,
+        501,
+        502,
+        503,
+        504,
+        505,
+        506,
+        507,
+        508,
+        509,
+        510,
+        511,
+        512,
+        513,
+        514,
+        515,
+        516,
+        517,
+        518,
+        519,
+        520,
+        521,
+        522,
+        523,
+        524,
+        526,
+        527,
+        528,
+        529,
+        530,
+        531,
+        532,
+        533,
+        534,
+        535,
+        536,
+        537,
+        538,
+        539,
+        540,
+        541,
+        542,
+        545,
+        546,
+        547,
+        548,
+        549,
+        550,
+        551,
+        552,
+        553,
+        554,
+        556,
+        557,
+        558,
+        559,
+        563,
+        564,
+        565,
+        566,
+        567,
+        568,
+        569,
+        570,
+        571,
+        572,
+        573,
+        574,
+        575,
+        576,
+        577,
+        578,
+        579,
+        580,
+        581,
+        582,
+        584,
+        587,
+        589,
+        592,
+        594,
+        595,
+        596,
+        597,
+        598,
+        599,
+        600,
+        601,
+        602,
+        603,
+        604,
+        605,
+        606,
+        607,
+        608,
+        609,
+        610,
+        611,
+        612,
+        613,
+        614,
+        615,
+        616,
+        617,
+        618,
+        619,
+        620,
+        621,
+        622,
+        623,
+        624,
+        625,
+        626,
+        627,
+        628,
+        629,
+        630,
+        631,
+        632,
+        633,
+        634,
+        635,
+        636,
+        637,
+        638,
+        639,
+        640,
+        641,
+        642,
+        643,
+        644,
+        645,
+        646,
+        647,
+        648,
+        649,
+        651,
+        652,
+        653,
+        654,
+        655,
+        656,
+        657,
+        658,
+        659,
+        660,
+        661,
+        662,
+        663,
+        664,
+        665,
+        666,
+        667,
+        668,
+        669,
+        670,
+        671,
+        672,
+        673,
+        674,
+        675,
+        676,
+        677,
+        678,
+        679,
+        680,
+        681,
+        682,
+        683,
+        684,
+        685,
+        687,
+        688,
+        689,
+        690,
+        691,
+        692,
+        693,
+        694,
+        695,
+        696,
+        697,
+        698,
+        699,
+        700,
+        701,
+        702,
+        703,
+        704,
+        705,
+        706,
+        707,
+        708,
+        709,
+        710,
+        711,
+        712,
+        713,
+        714,
+        715,
+        716,
+        717,
+        718,
+        719,
+        720,
+        721,
+        722,
+        723,
+        724,
+        725,
+        726,
+        727,
+        728,
+        729,
+        730,
+        731,
+        732,
+        733,
+        734,
+        735,
+        736,
+        737,
+        742,
+        743,
+        744,
+        745,
+        750,
+        751,
+        752
+      ]
+    },
+    {
+      "start": 94289584,
+      "end": 94290423,
+      "frame": {
+        "fde": 20578248,
+        "cie": 17028612,
+        "start": 94289584,
+        "end": 94290423,
+        "lsda": 4073996
+      },
+      "target_sha256": "231932c123aea79d7c36ba1274d4e7fffadd471641e73a91252ba200f7179536",
+      "source_sha256": "19f66a791338571c5a431fc5efd467604b9ab547f220bf4e10e7552f72c53a64",
+      "source": {
+        "role": "<Registry>::in_worker::<<ThreadPool>::install<build::{closure#0}, Snapshot>::{closure#0}, Snapshot>",
+        "body": "554157415641554154534881ec0010000048c70424000000004881ec980800004989d64889f14989ff488b050000000064488b104885d20f8400020000488b82100100004883e8804839c80f8500020000498d9e50040000bf01000000e80000000048894424308954240c48c744241000000000488d7c2468488d5424104889deb901000000e800000000488b4424684889442428488b5c24704c8b642478488b84248000000048890424488b84248800000048894424200f108424900000000f294424504d8bb650040000498b6e28498db600120000488d7c24684c8b2d00000000ba1008000041ffd5498db6081b0000488dbc2478080000ba1008000041ffd54981c610240000488dbc2488100000ba100800004c89f641ffd5bf30180000ff15000000004885c00f84310100004989c6488d742468ba301800004889c7ff1500000000488b442428488944247848899c24800000004c89a4248800000048c74424680100000048c74424700100000048b8030000000000008048898424900000004c89b424980000004889ac2410010000bfb0000000ff15000000004885c00f84d30000004989c5488d742468bab00000004889c7ff15000000004c896c24388b050000000085c00f85bc000000bf01000000e800000000488944244089542448488b44243048894424108b44240c89442418488d7c2468488d742440488d542410e800000000488b042449894708488b442420498947100f28442450410f1147184d892f4c89f84881c4981800005b415c415d415e415f5dc3488d35000000004c89ff4c89f2e800000000ebd74c89ff4889ce4c89f1e800000000ebc74989dc488b5c2428bf08000000be30180000ff1500000000eb10bf08000000beb0000000ff15000000000f0b488d05000000004889442410488d4424104889442468488d3d00000000488d0d000000004c8d0500000000488d542468be01000000ff1500000000e904ffffff4989c7f049ff4d007511488d7c2438ff15000000004c8b3424eb3f4c8b3424eb39ff15000000004989c7488d7c2468e8000000004c8b3424eb20ff15000000004989c74885db4c8b3424740e4889de4c89e731d2ff15000000004d85f67410488b7c24204c89f631d2ff15000000004c89ffe800000000",
+        "operands": [
+          [
+            44,
+            22,
+            -4
+          ],
+          [
+            94,
+            4,
+            -4
+          ],
+          [
+            135,
+            4,
+            -4
+          ],
+          [
+            223,
+            9,
+            -4
+          ],
+          [
+            291,
+            9,
+            -4
+          ],
+          [
+            322,
+            9,
+            -4
+          ],
+          [
+            411,
+            9,
+            -4
+          ],
+          [
+            442,
+            9,
+            -4
+          ],
+          [
+            453,
+            2,
+            20
+          ],
+          [
+            471,
+            4,
+            -4
+          ],
+          [
+            518,
+            4,
+            -4
+          ],
+          [
+            576,
+            2,
+            -4
+          ],
+          [
+            587,
+            4,
+            -4
+          ],
+          [
+            603,
+            4,
+            -4
+          ],
+          [
+            629,
+            9,
+            -4
+          ],
+          [
+            647,
+            9,
+            -4
+          ],
+          [
+            656,
+            2,
+            -4
+          ],
+          [
+            678,
+            2,
+            20
+          ],
+          [
+            685,
+            2,
+            -4
+          ],
+          [
+            692,
+            2,
+            -4
+          ],
+          [
+            708,
+            9,
+            -4
+          ],
+          [
+            734,
+            9,
+            -4
+          ],
+          [
+            752,
+            9,
+            -4
+          ],
+          [
+            765,
+            4,
+            -4
+          ],
+          [
+            777,
+            9,
+            -4
+          ],
+          [
+            803,
+            9,
+            -4
+          ],
+          [
+            824,
+            9,
+            -4
+          ],
+          [
+            832,
+            4,
+            -4
+          ]
+        ]
+      },
+      "raw_diff": null
+    },
+    {
+      "start": 90607968,
+      "end": 90608603,
+      "frame": {
+        "fde": 20356060,
+        "cie": 17028612,
+        "start": 90607968,
+        "end": 90608603,
+        "lsda": 3920084
+      },
+      "target_sha256": "03b37d26a0ca26ed7941229dcf59891045cbbb0c278d28c3facb8b16dd7845fb",
+      "source_sha256": "22c3e994c85d177bb04b97e2408b5caf3a94ba672a54bd2b64e044df1a75994e",
+      "source": {
+        "role": "<StackJob<SpinLatch, <Registry>::in_worker_cross<<ThreadPool>::install<build::{closure#0}, Snapshot>::{closure#0}, Snapshot>::{closure#0}, Snapshot> as Job>::execute",
+        "body": "554156534883ec60488b3748c707000000004885f60f84d50000004889fb488b050000000064488338000f84a5000000488d7c2430e8000000000f284424300f294424100f284424400f294424204c8b742450488d7b08e8000000000f284424100f1143080f284424200f1143184c8973280fb66b48488b4330488b384080fd01750ff048ff070f8eb800000048897c2408488b7340b803000000488743384883f802750c4881c7d8010000e8000000004084ed7416488b442408f048ff08750b488d7c2408ff15000000004883c4605b415e5dc3488d3d00000000488d1500000000be36000000ff1500000000eb55488d3d00000000ff1500000000eb464084ed7436488b442408f048ff08752b488d7c2408ff1500000000eb1eff15000000000f284424100f1143080f284424200f1143184c897328eb00488d7c2407ff15000000000f0bff15000000004889c7ff1500000000488b0d00000000f048ff096448ff0c250000000064c60425000000000066480f6ec266480f6ec8660f6cc8660f7f4c24200f2805000000000f29442410e9bbfeffff",
+        "operands": [
+          [
+            33,
+            22,
+            -4
+          ],
+          [
+            54,
+            4,
+            -4
+          ],
+          [
+            88,
+            4,
+            -4
+          ],
+          [
+            173,
+            4,
+            -4
+          ],
+          [
+            200,
+            9,
+            -4
+          ],
+          [
+            216,
+            2,
+            -4
+          ],
+          [
+            223,
+            2,
+            -4
+          ],
+          [
+            234,
+            9,
+            -4
+          ],
+          [
+            243,
+            2,
+            -4
+          ],
+          [
+            249,
+            9,
+            -4
+          ],
+          [
+            278,
+            9,
+            -4
+          ],
+          [
+            286,
+            9,
+            -4
+          ],
+          [
+            321,
+            9,
+            -4
+          ],
+          [
+            329,
+            9,
+            -4
+          ],
+          [
+            338,
+            9,
+            -4
+          ],
+          [
+            345,
+            9,
+            -4
+          ],
+          [
+            358,
+            23,
+            0
+          ],
+          [
+            366,
+            23,
+            8
+          ],
+          [
+            394,
+            2,
+            -4
+          ]
+        ]
+      },
+      "raw_diff": null
+    },
+    {
+      "start": 90576368,
+      "end": 90576882,
+      "frame": {
+        "fde": 20351284,
+        "cie": 17028612,
+        "start": 90576368,
+        "end": 90576882,
+        "lsda": 3916880
+      },
+      "target_sha256": "ffa9e16f11bb848b83081d99b7e421be4f2060631cf938e910afa8ac44bf3c7e",
+      "source_sha256": "1ffa26203fe2c0caae3105920aba43fc906145400ea863eb2f32d94c0c252387",
+      "source": {
+        "role": "<StackJob<LatchRef<LockLatch>, <Registry>::in_worker_cold<<ThreadPool>::install<build::{closure#0}, Snapshot>::{closure#0}, Snapshot>::{closure#0}::{closure#0}, Snapshot> as Job>::execute",
+        "body": "5541574156534883ec68488b770848c74708000000004885f60f84060100004889fb488b050000000064488338000f84d3000000488d7c2440e8000000000f284424400f294424100f284424500f294424204c8b742460488d7b10e8000000000f284424100f1143100f284424200f1143204c897330488b1bb90100000031c0f00fb10b0f85ad0000004c8b3500000000498b0648d1e04885c00f85a500000031ed0fb6430484c00f85af000000c6430501488d7308f0ff43084531ffbfca000000ba81000000b9ffffff7f31c0ff15000000004084ed751648b8ffffffffffffff7f498b0e4885c10f85c300000044873b4183ff020f84920000004883c4685b415e415f5dc3488d3d00000000488d1500000000be36000000ff1500000000e9d9000000488d3d00000000ff1500000000e9c70000004889dfff1500000000e945ffffffff150000000089c54080f5010fb6430484c00f8451ffffff48895c243040886c2438488d3d00000000488d0d000000004c8d0500000000488d542430be2b000000ff1500000000eb70bfca0000004889deba81000000b90100000031c04883c4685b415e415f5dff2500000000ff150000000084c00f852fffffffc6430401e926ffffff0f284424100f1143100f284424200f1143204c897330eb12488d7c2430e800000000eb06ff1500000000488d7c240fff15000000000f0bff15000000004889c7ff1500000000488b0d00000000f048ff096448ff0c250000000064c60425000000000066480f6ec266480f6ec8660f6cc8660f7f4c24200f2805000000000f29442410e906feffff",
+        "operands": [
+          [
+            37,
+            22,
+            -4
+          ],
+          [
+            58,
+            4,
+            -4
+          ],
+          [
+            92,
+            4,
+            -4
+          ],
+          [
+            141,
+            9,
+            -4
+          ],
+          [
+            208,
+            9,
+            -4
+          ],
+          [
+            266,
+            2,
+            -4
+          ],
+          [
+            273,
+            2,
+            -4
+          ],
+          [
+            284,
+            9,
+            -4
+          ],
+          [
+            296,
+            2,
+            -4
+          ],
+          [
+            302,
+            9,
+            -4
+          ],
+          [
+            316,
+            9,
+            -4
+          ],
+          [
+            327,
+            9,
+            -4
+          ],
+          [
+            362,
+            2,
+            -4
+          ],
+          [
+            369,
+            2,
+            -4
+          ],
+          [
+            376,
+            2,
+            -4
+          ],
+          [
+            392,
+            9,
+            -4
+          ],
+          [
+            430,
+            9,
+            -4
+          ],
+          [
+            436,
+            9,
+            -4
+          ],
+          [
+            487,
+            4,
+            -4
+          ],
+          [
+            495,
+            9,
+            -4
+          ],
+          [
+            506,
+            9,
+            -4
+          ],
+          [
+            514,
+            9,
+            -4
+          ],
+          [
+            523,
+            9,
+            -4
+          ],
+          [
+            530,
+            9,
+            -4
+          ],
+          [
+            543,
+            23,
+            0
+          ],
+          [
+            551,
+            23,
+            8
+          ],
+          [
+            579,
+            2,
+            -4
+          ]
+        ]
+      },
+      "raw_diff": null
+    },
+    {
+      "start": 83031328,
+      "end": 83031587,
+      "frame": {
+        "fde": 19974624,
+        "cie": 17028612,
+        "start": 83031328,
+        "end": 83031587,
+        "lsda": 3686068
+      },
+      "target_sha256": "121708d27422c95aa231430ea51e4884524a2cbaad262fd078ba30e7d38462fc",
+      "source_sha256": "dce2de8522ec3e2ae0a446f2634030b6aee05993af0b450f30c192461a97c6cf",
+      "source": {
+        "role": "drop_in_place::<StackJob<LatchRef<LockLatch>, <Registry>::in_worker_cold<<ThreadPool>::install<build::{closure#0}, Snapshot>::{closure#0}, Snapshot>::{closure#0}::{closure#0}, Snapshot>>",
+        "body": "415741564154535049bf0000000000000080488b5f184a8d0c3b48ffc94c39fbb801000000480f47c14885c0747c4883f801752c4989fc4883c710488b07f048ff087506ff15000000004c39fb745b4885db7456498b7c24204889de31d2eb39488b5f204c8b7f28498b074885c074054889dfffd0498b77084885f6742c498b4710f3480fbcc831d24839f00f47d14883f8110f43d14889df4883c4085b415c415e415fff25000000004883c4085b415c415e415fc34989c64c39fb74154885db7410498b7c24204889de31d2ff15000000004c89f7e8000000004989c64889df4c89fee8000000004c89f7e800000000",
+        "operands": [
+          [
+            70,
+            9,
+            -4
+          ],
+          [
+            166,
+            9,
+            -4
+          ],
+          [
+            207,
+            9,
+            -4
+          ],
+          [
+            215,
+            4,
+            -4
+          ],
+          [
+            229,
+            4,
+            -4
+          ],
+          [
+            237,
+            4,
+            -4
+          ]
+        ]
+      },
+      "raw_diff": null
+    }
+  ]
+}

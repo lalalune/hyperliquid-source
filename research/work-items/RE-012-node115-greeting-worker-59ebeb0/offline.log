@@ -1,0 +1,26 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 0.33
+note: <unknown file>:0:0 inline (missed): '_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCsXXId2UFtzW_5probe4LiveEBI_' not inlined into '_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc4sync8ArcInnerNtCsXXId2UFtzW_5probe4LiveEEB1l_' because too costly to inline (cost=240, threshold=200)
+note: <unknown file>:0:0 inline (missed): '_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCsXXId2UFtzW_5probe4LiveEBI_' not inlined into '_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc4sync8ArcInnerNtCsXXId2UFtzW_5probe4LiveEEB1l_' because too costly to inline (cost=240, threshold=200)
+note: <unknown file>:0:0 inline (success): '_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCsXXId2UFtzW_5probe4LiveEBI_' inlined into '_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc4sync8ArcInnerNtCsXXId2UFtzW_5probe4LiveEEB1l_' with (cost=240, threshold=250)
+note: <unknown file>:0:0 inline (success): '_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCsXXId2UFtzW_5probe4LiveEBI_' inlined into '_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc4sync8ArcInnerNtCsXXId2UFtzW_5probe4LiveEEB1l_' with (cost=-14760, threshold=200)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two independent worker exports agree
+0x59ebeb0 750 / 839 raw, 28 fields, 724 unmasked, 64 LSDA, rejected 839 flips + 2 lengths
+default rejected 836 19f66a791338571c5a431fc5efd467604b9ab547f220bf4e10e7552f72c53a64
+single rejected 836 19f66a791338571c5a431fc5efd467604b9ab547f220bf4e10e7552f72c53a64
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x59ebeb0 750 / 839 raw, 28 fields, 724 unmasked, 64 LSDA, rejected 839 flips + 2 lengths
+default rejected 836 19f66a791338571c5a431fc5efd467604b9ab547f220bf4e10e7552f72c53a64
+single rejected 836 19f66a791338571c5a431fc5efd467604b9ab547f220bf4e10e7552f72c53a64
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 3.501s
+
+OK

@@ -1,0 +1,32 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 0.33
+Both jobs and the worker repeat across two builds
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Same build reproduces 613 placed worker bytes, counted separately
+0x4f35c20 216 / 236 raw, 5 fields, 216 unmasked, 16 LSDA, rejected 236 flips + 2 lengths
+0x5a574d0 221 / 236 raw, 5 fields, 216 unmasked, 16 LSDA, rejected 236 flips + 2 lengths
+Two identical 236-byte cleanup exports placed, no additional registration
+0x5660430 648 / 706 raw, 17 fields, 635 unmasked, 52 LSDA, rejected 706 flips + 2 lengths
+0x5660430 706 placed bytes, rejected default 544 and 15 wrong bindings
+0x566b2d0 764 / 831 raw, 20 fields, 748 unmasked, 64 LSDA, rejected 831 flips + 2 lengths
+0x566b2d0 831 placed bytes, rejected default 674 and 18 wrong bindings
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Same build reproduces 613 placed worker bytes, counted separately
+0x4f35c20 216 / 236 raw, 5 fields, 216 unmasked, 16 LSDA, rejected 236 flips + 2 lengths
+0x5a574d0 221 / 236 raw, 5 fields, 216 unmasked, 16 LSDA, rejected 236 flips + 2 lengths
+Two identical 236-byte cleanup exports placed, no additional registration
+0x5660430 648 / 706 raw, 17 fields, 635 unmasked, 52 LSDA, rejected 706 flips + 2 lengths
+0x5660430 706 placed bytes, rejected default 544 and 15 wrong bindings
+0x566b2d0 764 / 831 raw, 20 fields, 748 unmasked, 64 LSDA, rejected 831 flips + 2 lengths
+0x566b2d0 831 placed bytes, rejected default 674 and 18 wrong bindings
+..........................................
+----------------------------------------------------------------------
+Ran 42 tests in 2.827s
+
+OK

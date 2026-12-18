@@ -1,0 +1,31 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds per profile agree
+0x4fc0160 1676 / 1867 raw, 51 bound, 1663 unmasked, LSDA 128 extra CFI nops 0 rejected 1867 flips + 2 lengths
+0x4fc2330 1440 / 1585 raw, 39 bound, 1429 unmasked, LSDA 100 extra CFI nops 4 rejected 1585 flips + 2 lengths
+early 7e3e8d21f7e7a6d5f415770625cce582be72c5b4dfa47db63f2b3e6c55a07a45 1867
+Object differences [1038, 1039]
+array 77d8b5a625fea290027a67dc9fd44b395461ccc2bcc9bcc53a799c72e2630f15 1867
+Object differences [350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 368, 732, 733, 734, 735, 736, 737, 738, 739, 740, 741, 742, 743, 744, 745, 746, 747, 748, 750]
+acquire 05d1e9533f41649cc0d960341e4e11382300cbf66ed4d3c5ff6b227750a41789 1867
+Object differences []
+0x4fc0160 1676 / 1867 raw, 51 bound, 1663 unmasked, LSDA 128 extra CFI nops 0 rejected 1867 flips + 2 lengths
+late 05d1e9533f41649cc0d960341e4e11382300cbf66ed4d3c5ff6b227750a41789 1867
+Object differences []
+0x4fc0160 1676 / 1867 raw, 51 bound, 1663 unmasked, LSDA 128 extra CFI nops 0 rejected 1867 flips + 2 lengths
+tail 971a64486e00784923d14ea0da137cfeb337ad9d4d78947e2dffd2f21060c2ce 1578
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4fc0160 1676 / 1867 raw, 51 bound, 1663 unmasked, LSDA 128 extra CFI nops 0 rejected 1867 flips + 2 lengths
+0x4fc2330 1440 / 1585 raw, 39 bound, 1429 unmasked, LSDA 100 extra CFI nops 4 rejected 1585 flips + 2 lengths
+.....................................
+----------------------------------------------------------------------
+Ran 37 tests in 1.032s
+
+OK

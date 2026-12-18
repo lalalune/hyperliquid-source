@@ -1,0 +1,1348 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "slots": {
+    "105823856": 93726240,
+    "105772192": 104193584,
+    "105772320": 23600544,
+    "105772184": 21095012,
+    "105839144": 97179568
+  },
+  "records": [
+    {
+      "start": 93805920,
+      "end": 93806526,
+      "caller": 81443673,
+      "frame": {
+        "fde": 20524104,
+        "cie": 17028612,
+        "start": 93805920,
+        "end": 93806526,
+        "lsda": 4046372
+      },
+      "target_fde": "500000004856350010315e045e02000004cb9104ff410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860203f0010e38410e30420e28420e20420e18420e10410e08410ea0010000",
+      "target_sha256": "65acc9ce625db8b09cbd371c40e01fb560ca8ce4a6bd2a138797c950a3aa4a20",
+      "source_sha256": "25982179be0ab9fcb3a86978cdb83588efd2bf26ad080a2b9d9e776af8687c4f",
+      "source": {
+        "model": {
+          "role": "<MapVisitor<Key, usize> as Visitor>::visit_map::<MapAccess<StrRead>>",
+          "body": "554157415641554154534883ec6848893c2448897424408854244848c74424080000000048c744241008000000bb0800000031ed4c8d74242049bc0026000001000000eb2366662e0f1f840000000000488b5c24104889e848c1e0044c893c034c896c030848ffc548896c24184c89f7488d742440e800000000807c2420010f84f0000000807c2421010f851c0100004c8b6c24404c89f74c89eee800000000807c2420010f84ca000000448b7c2421498b4d20498b45284839c87333498b551848ffc048f7d90fb67402ff4883fe3a0f8789000000490fa3f4734449894528488d340148ffc648ffc04883fe0175d748c7442420030000004c89ef4c89f6e8000000004989c5b8010000004883f8017532eb666666662e0f1f8400000000004883fe3a75394885c00f84f8000000498945284c89efe8000000004989d54883f8017436483b6c24080f8506ffffff488d7c2408ff1500000000e9f1feffff48c7442420060000004c89ef4c89f6e800000000eb8f4c8b6c24284c8b34244d896e0848b80100000000000080498906488b7424084885f6745e488b7c241048c1e60431d2ff1500000000eb4b48bb0100000000000080488b44241848894424600f104424080f29442450488d7c2420488d742450e80000000048395c242074290f104424200f104c24304c8b3424410f114e10410f11064c89f04883c4685b415c415d415e415f5dc3488d3d00000000be0d000000e8000000004c8b34244989460849891eebd0488d3d00000000ff15000000000f0beb004889c3488b7424084885f67411488b7c241048c1e60431d2ff15000000004889dfe800000000",
+          "fields": [
+            {
+              "offset": 118,
+              "kind": 4,
+              "addend": -4,
+              "role": "<MapAccess<_> as MapAccess>::has_next_key::<StrRead>"
+            },
+            {
+              "offset": 156,
+              "kind": 4,
+              "addend": -4,
+              "role": "<&mut Deserializer<StrRead> as Deserializer>::deserialize_enum::<<Key as Deserialize>::__Visitor>"
+            },
+            {
+              "offset": 256,
+              "kind": 4,
+              "addend": -4,
+              "role": "<Deserializer<StrRead>>::peek_error"
+            },
+            {
+              "offset": 311,
+              "kind": 4,
+              "addend": -4,
+              "role": "<PhantomData<usize> as DeserializeSeed>::deserialize::<&mut Deserializer<StrRead>>"
+            },
+            {
+              "offset": 342,
+              "kind": 9,
+              "addend": -4,
+              "role": "<RawVec<(Key, usize)>>::grow_one"
+            },
+            {
+              "offset": 367,
+              "kind": 4,
+              "addend": -4,
+              "role": "<Deserializer<StrRead>>::peek_error"
+            },
+            {
+              "offset": 422,
+              "kind": 9,
+              "addend": -4,
+              "role": "sdallocx"
+            },
+            {
+              "offset": 469,
+              "kind": 4,
+              "addend": -4,
+              "role": "build::<Key, usize>"
+            },
+            {
+              "offset": 524,
+              "kind": 2,
+              "addend": -4,
+              "bytes": "6475706c6963617465206b6579"
+            },
+            {
+              "offset": 534,
+              "kind": 4,
+              "addend": -4,
+              "role": "<Error as Error>::custom::<&str>"
+            },
+            {
+              "offset": 554,
+              "kind": 2,
+              "addend": -4,
+              "location": [
+                "serde_json/src/read.rs",
+                597,
+                9
+              ]
+            },
+            {
+              "offset": 560,
+              "kind": 9,
+              "addend": -4,
+              "role": "panic_const_add_overflow"
+            },
+            {
+              "offset": 594,
+              "kind": 9,
+              "addend": -4,
+              "role": "sdallocx"
+            },
+            {
+              "offset": 602,
+              "kind": 4,
+              "addend": -4,
+              "role": "_Unwind_Resume"
+            }
+          ]
+        },
+        "symbol": "_RINvXNtCs5OV5AL4Cdro_9small_map2deINtB3_10MapVisitorNtCs5ksD9V7i5Hn_5pairs3KeyjENtNtCs1vbfiTrXLlj_10serde_core2de7Visitor9visit_mapINtNtCs4nTqEKPf1rG_10serde_json2de9MapAccessNtNtB2a_4read7StrReadEECs8Dso92vX92B_17json_small_map_w4",
+        "relocations": [
+          {
+            "offset": 118,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvNvXs9_NtCs4nTqEKPf1rG_10serde_json2deINtB8_9MapAccesspENtNtCs1vbfiTrXLlj_10serde_core2de9MapAccess13next_key_seed12has_next_keyNtNtBa_4read7StrReadECs8Dso92vX92B_17json_small_map_w4.llvm.9863613318881166475"
+          },
+          {
+            "offset": 156,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvXs5_NtCs4nTqEKPf1rG_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs1vbfiTrXLlj_10serde_core2de12Deserializer16deserialize_enumNtNvXNvCs5ksD9V7i5Hn_5pairs1__NtB2r_3KeyNtB1j_11Deserialize11deserialize9___VisitorECs8Dso92vX92B_17json_small_map_w4.llvm.15967204250399415907"
+          },
+          {
+            "offset": 256,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvMs3_NtCs4nTqEKPf1rG_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE10peek_errorCs8Dso92vX92B_17json_small_map_w4"
+          },
+          {
+            "offset": 311,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvXs3_NtCs1vbfiTrXLlj_10serde_core2deINtNtCsgEmfK2I1SDS_4core6marker11PhantomDatajENtB6_15DeserializeSeed11deserializeQINtNtCs4nTqEKPf1rG_10serde_json2de12DeserializerNtNtB20_4read7StrReadEECs8Dso92vX92B_17json_small_map_w4.llvm.9863613318881166475"
+          },
+          {
+            "offset": 342,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecTNtCs5ksD9V7i5Hn_5pairs3KeyjEE8grow_oneBP_"
+          },
+          {
+            "offset": 367,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvMs3_NtCs4nTqEKPf1rG_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE10peek_errorCs8Dso92vX92B_17json_small_map_w4"
+          },
+          {
+            "offset": 422,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "sdallocx"
+          },
+          {
+            "offset": 469,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvNtCs5OV5AL4Cdro_9small_map5build5buildNtCs5ksD9V7i5Hn_5pairs3KeyjECs8Dso92vX92B_17json_small_map_w4"
+          },
+          {
+            "offset": 524,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "symbol": "anon.39c7bc039aeb95a5e2e5a23ea5121615.1.llvm.15967204250399415907"
+          },
+          {
+            "offset": 534,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvXs6_NtCs4nTqEKPf1rG_10serde_json5errorNtB6_5ErrorNtNtCs1vbfiTrXLlj_10serde_core2de5Error6customReECs8Dso92vX92B_17json_small_map_w4"
+          },
+          {
+            "offset": 554,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "symbol": "anon.a023d95ec7c0beeb351863fd2c8ea0ef.31.llvm.9863613318881166475"
+          },
+          {
+            "offset": 560,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 594,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "sdallocx"
+          },
+          {
+            "offset": 602,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_Unwind_Resume"
+          }
+        ],
+        "fde": "50000000300f0000000000005e0200000400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860203f0010e38410e30420e28420e20420e18420e10410e08410ea0010000",
+        "lsda": "ffff01176d8602b80400f302b4010000a7040db60400b4042a000000"
+      },
+      "comparison": {
+        "bytes": 606,
+        "raw_equal_bytes": 557,
+        "relocation_bytes": 56,
+        "non_relocation_bytes": 550,
+        "equal_non_relocation_bytes": 550,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          118,
+          119,
+          120,
+          121,
+          156,
+          157,
+          158,
+          256,
+          257,
+          258,
+          259,
+          311,
+          312,
+          313,
+          314,
+          342,
+          343,
+          344,
+          367,
+          368,
+          369,
+          370,
+          422,
+          423,
+          424,
+          469,
+          470,
+          471,
+          472,
+          524,
+          525,
+          526,
+          527,
+          534,
+          535,
+          536,
+          537,
+          554,
+          555,
+          556,
+          560,
+          561,
+          562,
+          594,
+          595,
+          596,
+          602,
+          603,
+          604
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": [
+        "0x525c660",
+        "0x5ab1510",
+        "0x5259050",
+        "0x525a510",
+        "0x64ebe70",
+        "0x5259050",
+        "0x64df4a0",
+        "0x4dacc40",
+        "0x9385ec",
+        "0x4fb4000",
+        "0x64a41c8",
+        "0x64df520",
+        "0x64df4a0",
+        "0x63f0a50"
+      ],
+      "edges": [
+        [
+          "<MapAccess<_> as MapAccess>::has_next_key::<StrRead>",
+          86361696
+        ],
+        [
+          "<&mut Deserializer<StrRead> as Deserializer>::deserialize_enum::<<Key as Deserialize>::__Visitor>",
+          95098128
+        ],
+        [
+          "<Deserializer<StrRead>>::peek_error",
+          86347856
+        ],
+        [
+          "<PhantomData<usize> as DeserializeSeed>::deserialize::<&mut Deserializer<StrRead>>",
+          86353168
+        ],
+        [
+          "<RawVec<(Key, usize)>>::grow_one",
+          93726240
+        ],
+        [
+          "<Deserializer<StrRead>>::peek_error",
+          86347856
+        ],
+        [
+          "sdallocx",
+          104193584
+        ],
+        [
+          "build::<Key, usize>",
+          81448000
+        ],
+        [
+          "<Error as Error>::custom::<&str>",
+          83574784
+        ],
+        [
+          "panic_const_add_overflow",
+          23600544
+        ],
+        [
+          "sdallocx",
+          104193584
+        ],
+        [
+          "_Unwind_Resume",
+          104794704
+        ]
+      ]
+    },
+    {
+      "start": 93968512,
+      "end": 93968888,
+      "caller": 81443329,
+      "frame": {
+        "fde": 20539972,
+        "cie": 17028612,
+        "start": 93968512,
+        "end": 93968888,
+        "lsda": 4053748
+      },
+      "target_fde": "5000000044943500346e600478010000049f7004ff410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f038602031b010e38410e30420e28420e20420e18420e10410e08410ea0010000",
+      "target_sha256": "5e362aa08a7d795c3dbd7d90448032d2fca5da8574e6c2b1a65e8e6ea07e697d",
+      "source_sha256": "3ecb5430ac1a47ab1510e9da7e2a7b8af04324944cb7271c951aca8f5e191ae7",
+      "source": {
+        "model": {
+          "role": "<MapVisitor<Key, usize> as Visitor>::visit_seq::<SeqAccess<StrRead>>",
+          "body": "554157415641554154534883ec6848893c2448897424408854244848c74424080000000048c74424100800000041bd0800000031ed4c8d7c244041bc08000000eb1e66666666662e0f1f8400000000004b895c2cf84f89342c48ffc54983c51048896c2418488d7c24204c89fee800000000488b442420488b5c24284883f802742383f80175504c8b742430483b6c240875bd488d7c2408ff15000000004c8b642410ebab4c8b342449895e0848b80100000000000080498906488b7424084885f6745e488b7c241048c1e60431d2ff1500000000eb4b48bb0100000000000080488b44241848894424600f104424080f29442450488d7c2420488d742450e80000000048395c242074290f104424200f104c24304c8b3424410f114e10410f11064c89f04883c4685b415c415d415e415f5dc3488d3d00000000be0d000000e8000000004c8b34244989460849891eebd04889c3488b7424084885f67411488b7c241048c1e60431d2ff15000000004889dfe800000000",
+          "fields": [
+            {
+              "offset": 110,
+              "kind": 4,
+              "addend": -4,
+              "role": "<SeqAccess<StrRead> as SeqAccess>::next_element_seed::<PhantomData<(Key, usize)>>"
+            },
+            {
+              "offset": 154,
+              "kind": 9,
+              "addend": -4,
+              "role": "<RawVec<(Key, usize)>>::grow_one"
+            },
+            {
+              "offset": 209,
+              "kind": 9,
+              "addend": -4,
+              "role": "sdallocx"
+            },
+            {
+              "offset": 256,
+              "kind": 4,
+              "addend": -4,
+              "role": "build::<Key, usize>"
+            },
+            {
+              "offset": 311,
+              "kind": 2,
+              "addend": -4,
+              "bytes": "6475706c6963617465206b6579"
+            },
+            {
+              "offset": 321,
+              "kind": 4,
+              "addend": -4,
+              "role": "<Error as Error>::custom::<&str>"
+            },
+            {
+              "offset": 364,
+              "kind": 9,
+              "addend": -4,
+              "role": "sdallocx"
+            },
+            {
+              "offset": 372,
+              "kind": 4,
+              "addend": -4,
+              "role": "_Unwind_Resume"
+            }
+          ]
+        },
+        "symbol": "_RINvXNtCs5OV5AL4Cdro_9small_map2deINtB3_10MapVisitorNtCs5ksD9V7i5Hn_5pairs3KeyjENtNtCs1vbfiTrXLlj_10serde_core2de7Visitor9visit_seqINtNtCs4nTqEKPf1rG_10serde_json2de9SeqAccessNtNtB2a_4read7StrReadEECs8Dso92vX92B_17json_small_map_w4",
+        "relocations": [
+          {
+            "offset": 110,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvXs7_NtCs4nTqEKPf1rG_10serde_json2deINtB6_9SeqAccessNtNtB8_4read7StrReadENtNtCs1vbfiTrXLlj_10serde_core2de9SeqAccess17next_element_seedINtNtCsgEmfK2I1SDS_4core6marker11PhantomDataTNtCs5ksD9V7i5Hn_5pairs3KeyjEEECs8Dso92vX92B_17json_small_map_w4"
+          },
+          {
+            "offset": 154,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecTNtCs5ksD9V7i5Hn_5pairs3KeyjEE8grow_oneBP_"
+          },
+          {
+            "offset": 209,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "sdallocx"
+          },
+          {
+            "offset": 256,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvNtCs5OV5AL4Cdro_9small_map5build5buildNtCs5ksD9V7i5Hn_5pairs3KeyjECs8Dso92vX92B_17json_small_map_w4"
+          },
+          {
+            "offset": 311,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "symbol": "anon.39c7bc039aeb95a5e2e5a23ea5121615.1.llvm.15967204250399415907"
+          },
+          {
+            "offset": 321,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvXs6_NtCs4nTqEKPf1rG_10serde_json5errorNtB6_5ErrorNtNtCs1vbfiTrXLlj_10serde_core2de5Error6customReECs8Dso92vX92B_17json_small_map_w4"
+          },
+          {
+            "offset": 364,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "sdallocx"
+          },
+          {
+            "offset": 372,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_Unwind_Resume"
+          }
+        ],
+        "fde": "50000000840f000000000000780100000400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f038602031b010e38410e30420e28420e20420e18420e10410e08410ea0010000",
+        "lsda": "ffff010b6539d202009e01da01000000"
+      },
+      "comparison": {
+        "bytes": 376,
+        "raw_equal_bytes": 348,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 344,
+        "equal_non_relocation_bytes": 344,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          110,
+          111,
+          112,
+          113,
+          154,
+          155,
+          156,
+          209,
+          210,
+          211,
+          256,
+          257,
+          258,
+          259,
+          311,
+          312,
+          313,
+          314,
+          321,
+          322,
+          323,
+          324,
+          364,
+          365,
+          366,
+          372,
+          373,
+          374
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": [
+        "0x525cf50",
+        "0x64ebe70",
+        "0x64df4a0",
+        "0x4dacc40",
+        "0x9385ec",
+        "0x4fb4000",
+        "0x64df4a0",
+        "0x63f0a50"
+      ],
+      "edges": [
+        [
+          "<SeqAccess<StrRead> as SeqAccess>::next_element_seed::<PhantomData<(Key, usize)>>",
+          86363984
+        ],
+        [
+          "<RawVec<(Key, usize)>>::grow_one",
+          93726240
+        ],
+        [
+          "sdallocx",
+          104193584
+        ],
+        [
+          "build::<Key, usize>",
+          81448000
+        ],
+        [
+          "<Error as Error>::custom::<&str>",
+          83574784
+        ],
+        [
+          "sdallocx",
+          104193584
+        ],
+        [
+          "_Unwind_Resume",
+          104794704
+        ]
+      ]
+    },
+    {
+      "start": 93726240,
+      "end": 93726340,
+      "caller": null,
+      "frame": {
+        "fde": 16493888,
+        "cie": 13266648,
+        "start": 93726240,
+        "end": 93726340,
+        "lsda": null
+      },
+      "target_fde": "280000006c3e3100d8789a046400000000420e10410e18440e3083038e0202490e18410e10420e08410e3000",
+      "target_sha256": "f47d4c34699b1486156de23b7cc6043192e7e42994eed109d685f1103f981bdd",
+      "source_sha256": "2bee2f75a1004741dcefb95dbccc4f10a20103bd4517e8483ebc93860d09604b",
+      "source": {
+        "model": {
+          "role": "<RawVec<(Key, usize)>>::grow_one",
+          "body": "4156534883ec184889fb488b37488d04364883f80541be040000004c0f43f0488b57084889e741b80800000041b9100000004c89f1e800000000833c24017414488b442408488943084c89334883c4185b415ec3488b7c2408488b742410ff1500000000",
+          "fields": [
+            {
+              "offset": 54,
+              "kind": 4,
+              "addend": -4,
+              "role": "<RawVecInner>::finish_grow"
+            },
+            {
+              "offset": 96,
+              "kind": 9,
+              "addend": -4,
+              "role": "handle_error"
+            }
+          ]
+        },
+        "symbol": "_RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecTNtCs5ksD9V7i5Hn_5pairs3KeyjEE8grow_oneBP_",
+        "relocations": [
+          {
+            "offset": 54,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvMs4_NtCslNYArtu3iFV_5alloc7raw_vecNtB5_11RawVecInner11finish_growCs5ksD9V7i5Hn_5pairs.llvm.7092379352861212549"
+          },
+          {
+            "offset": 96,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+          }
+        ],
+        "fde": "2800000004010000000000006400000000420e10410e18440e3083038e0202490e18410e10420e08410e3000",
+        "lsda": ""
+      },
+      "comparison": {
+        "bytes": 100,
+        "raw_equal_bytes": 95,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 92,
+        "equal_non_relocation_bytes": 92,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          54,
+          55,
+          96,
+          97,
+          98
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": [
+        "0x5963650",
+        "0x64df498"
+      ],
+      "edges": [
+        [
+          "<RawVecInner>::finish_grow",
+          93730384
+        ],
+        [
+          "handle_error",
+          21095012
+        ]
+      ]
+    },
+    {
+      "start": 86363984,
+      "end": 86364761,
+      "caller": 93968621,
+      "frame": {
+        "fde": 20153688,
+        "cie": 17028612,
+        "start": 86363984,
+        "end": 86364761,
+        "lsda": 3785856
+      },
+      "target_fde": "4c00000058af2f00f049f2030903000004173f06ff410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f038602037e010e38410e30420e28420e20420e18420e10410e08410e70",
+      "target_sha256": "1d35ede08009c5f6a4659502e3b60da7ae2504d92fb90596f7bf921f655527e6",
+      "source_sha256": "d161f15b54ed0bfae1f3bf84940b7d73b1843c5e57fe2a7bb1ebb157b0c08031",
+      "source": {
+        "model": {
+          "role": "<SeqAccess<StrRead> as SeqAccess>::next_element_seed::<PhantomData<(Key, usize)>>",
+          "body": "554157415641554154534883ec384989f64889fb488d7c2410e800000000807c2410017515488b4424184889430848c70302000000e94b010000807c24110074614d8b36498b4e20498b46284839c87339498b561848ffc048f7d948be00260000010000000fb67c02ff4883ff20773e480fa3fe733849894628488d3c0148ffc748ffc04883ff0175db48c744241005000000488d7424104c89f7e800000000eb8848c70300000000e9d700000083ff5b0f859b01000041807e48007519410fb64e4984c90f84db010000fec941884e490f84940100004885c00f84b9010000498946284c89742428c644243001488d7c2410488d742428e800000000807c241001743b807c2411010f85e8000000488b742428488d7c2410e800000000807c241001741a8b6c2411488d7c2410488d742428e800000000807c24100175584c8b7c241841bc0100000041807e48007513410fb646493cff0f8455010000fec0418846494c89f7e8000000004d85e475514885c0755848c703010000004c897b084c896b104889d84883c4385b415c415d415e415f5dc3807c2411010f8581000000488b7c2428e8000000004989d7a801742b41bc0100000041807e48007491eba24885c00f85ae0000004c89f84889c74c89f6e800000000e94cfeffff4d89fd4531e44989ef41807e48000f845fffffffe96dffffff488d1500000000488d74240f31ffe8000000004989c741bc0100000041807e48000f8433ffffffe941ffffff488d150000000041bc01000000488d74240fbf01000000e8000000004989c741807e48000f8404ffffffe912ffffff488d1500000000488d74240f4c89f7e800000000e963ffffff48c744241018000000e91afeffff4989c44889c7e800000000be280000004c89e731d2ff1500000000e932ffffff488d3d00000000ff1500000000488d3d00000000ff1500000000488d3d00000000ff15000000000f0b4889c3be280000004c89e731d2ff15000000004889dfe8000000004889c34c89e74c89fee800000000eb0e4889c34c89e74c89fee8000000004889dfe800000000ff1500000000",
+          "fields": [
+            {
+              "offset": 26,
+              "kind": 4,
+              "addend": -4,
+              "role": "<SeqAccess<_> as SeqAccess>::has_next_element::<StrRead>"
+            },
+            {
+              "offset": 156,
+              "kind": 4,
+              "addend": -4,
+              "role": "<Deserializer<StrRead>>::peek_error"
+            },
+            {
+              "offset": 249,
+              "kind": 4,
+              "addend": -4,
+              "role": "<SeqAccess<_> as SeqAccess>::has_next_element::<StrRead>"
+            },
+            {
+              "offset": 282,
+              "kind": 4,
+              "addend": -4,
+              "role": "<&mut Deserializer<StrRead> as Deserializer>::deserialize_enum::<<Key as Deserialize>::__Visitor>"
+            },
+            {
+              "offset": 308,
+              "kind": 4,
+              "addend": -4,
+              "role": "<SeqAccess<_> as SeqAccess>::has_next_element::<StrRead>"
+            },
+            {
+              "offset": 360,
+              "kind": 4,
+              "addend": -4,
+              "role": "<Deserializer<StrRead>>::end_seq"
+            },
+            {
+              "offset": 424,
+              "kind": 4,
+              "addend": -4,
+              "role": "<PhantomData<usize> as DeserializeSeed>::deserialize::<&mut Deserializer<StrRead>>"
+            },
+            {
+              "offset": 469,
+              "kind": 4,
+              "addend": -4,
+              "role": "<Error>::fix_position::<<Deserializer<StrRead>>::fix_position::{closure#0}>"
+            },
+            {
+              "offset": 506,
+              "kind": 2,
+              "addend": -4,
+              "words": [
+                {
+                  "value": 0
+                },
+                {
+                  "value": 0
+                },
+                {
+                  "value": 1
+                },
+                {
+                  "role": "<<(_, _) as Deserialize>::TupleVisitor<Key, usize> as Expected>::fmt"
+                }
+              ]
+            },
+            {
+              "offset": 518,
+              "kind": 4,
+              "addend": -4,
+              "role": "<Error as Error>::invalid_length"
+            },
+            {
+              "offset": 550,
+              "kind": 2,
+              "addend": -4,
+              "words": [
+                {
+                  "value": 0
+                },
+                {
+                  "value": 0
+                },
+                {
+                  "value": 1
+                },
+                {
+                  "role": "<<(_, _) as Deserialize>::TupleVisitor<Key, usize> as Expected>::fmt"
+                }
+              ]
+            },
+            {
+              "offset": 571,
+              "kind": 4,
+              "addend": -4,
+              "role": "<Error as Error>::invalid_length"
+            },
+            {
+              "offset": 597,
+              "kind": 2,
+              "addend": -4,
+              "words": [
+                {
+                  "value": 0
+                },
+                {
+                  "value": 0
+                },
+                {
+                  "value": 1
+                },
+                {
+                  "role": "<<(_, _) as Deserialize>::TupleVisitor<Key, usize> as Expected>::fmt"
+                }
+              ]
+            },
+            {
+              "offset": 610,
+              "kind": 4,
+              "addend": -4,
+              "role": "<Deserializer<StrRead>>::peek_invalid_type"
+            },
+            {
+              "offset": 640,
+              "kind": 4,
+              "addend": -4,
+              "role": "drop_in_place::<ErrorCode>"
+            },
+            {
+              "offset": 656,
+              "kind": 9,
+              "addend": -4,
+              "role": "sdallocx"
+            },
+            {
+              "offset": 668,
+              "kind": 2,
+              "addend": -4,
+              "location": [
+                "serde_json/src/read.rs",
+                597,
+                9
+              ]
+            },
+            {
+              "offset": 674,
+              "kind": 9,
+              "addend": -4,
+              "role": "panic_const_add_overflow"
+            },
+            {
+              "offset": 681,
+              "kind": 2,
+              "addend": -4,
+              "location": [
+                "serde_json/src/de.rs",
+                1750,
+                17
+              ]
+            },
+            {
+              "offset": 687,
+              "kind": 9,
+              "addend": -4,
+              "role": "panic_const_sub_overflow"
+            },
+            {
+              "offset": 694,
+              "kind": 2,
+              "addend": -4,
+              "location": [
+                "serde_json/src/de.rs",
+                1750,
+                17
+              ]
+            },
+            {
+              "offset": 700,
+              "kind": 9,
+              "addend": -4,
+              "role": "panic_const_add_overflow"
+            },
+            {
+              "offset": 721,
+              "kind": 9,
+              "addend": -4,
+              "role": "sdallocx"
+            },
+            {
+              "offset": 729,
+              "kind": 4,
+              "addend": -4,
+              "role": "_Unwind_Resume"
+            },
+            {
+              "offset": 743,
+              "kind": 4,
+              "addend": -4,
+              "role": "drop_in_place::<Result<(Key, usize), Error>>"
+            },
+            {
+              "offset": 759,
+              "kind": 4,
+              "addend": -4,
+              "role": "drop_in_place::<Result<(Key, usize), Error>>"
+            },
+            {
+              "offset": 767,
+              "kind": 4,
+              "addend": -4,
+              "role": "_Unwind_Resume"
+            },
+            {
+              "offset": 773,
+              "kind": 9,
+              "addend": -4,
+              "role": "panic_in_cleanup"
+            }
+          ]
+        },
+        "symbol": "_RINvXs7_NtCs4nTqEKPf1rG_10serde_json2deINtB6_9SeqAccessNtNtB8_4read7StrReadENtNtCs1vbfiTrXLlj_10serde_core2de9SeqAccess17next_element_seedINtNtCsgEmfK2I1SDS_4core6marker11PhantomDataTNtCs5ksD9V7i5Hn_5pairs3KeyjEEECs8Dso92vX92B_17json_small_map_w4",
+        "relocations": [
+          {
+            "offset": 26,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvNvXs7_NtCs4nTqEKPf1rG_10serde_json2deINtB8_9SeqAccesspENtNtCs1vbfiTrXLlj_10serde_core2de9SeqAccess17next_element_seed16has_next_elementNtNtBa_4read7StrReadECs8Dso92vX92B_17json_small_map_w4.llvm.9863613318881166475"
+          },
+          {
+            "offset": 156,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvMs3_NtCs4nTqEKPf1rG_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE10peek_errorCs8Dso92vX92B_17json_small_map_w4"
+          },
+          {
+            "offset": 249,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvNvXs7_NtCs4nTqEKPf1rG_10serde_json2deINtB8_9SeqAccesspENtNtCs1vbfiTrXLlj_10serde_core2de9SeqAccess17next_element_seed16has_next_elementNtNtBa_4read7StrReadECs8Dso92vX92B_17json_small_map_w4.llvm.9863613318881166475"
+          },
+          {
+            "offset": 282,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvXs5_NtCs4nTqEKPf1rG_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs1vbfiTrXLlj_10serde_core2de12Deserializer16deserialize_enumNtNvXNvCs5ksD9V7i5Hn_5pairs1__NtB2r_3KeyNtB1j_11Deserialize11deserialize9___VisitorECs8Dso92vX92B_17json_small_map_w4.llvm.15967204250399415907"
+          },
+          {
+            "offset": 308,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvNvXs7_NtCs4nTqEKPf1rG_10serde_json2deINtB8_9SeqAccesspENtNtCs1vbfiTrXLlj_10serde_core2de9SeqAccess17next_element_seed16has_next_elementNtNtBa_4read7StrReadECs8Dso92vX92B_17json_small_map_w4.llvm.9863613318881166475"
+          },
+          {
+            "offset": 360,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvMs3_NtCs4nTqEKPf1rG_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE7end_seqCs8Dso92vX92B_17json_small_map_w4"
+          },
+          {
+            "offset": 424,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvXs3_NtCs1vbfiTrXLlj_10serde_core2deINtNtCsgEmfK2I1SDS_4core6marker11PhantomDatajENtB6_15DeserializeSeed11deserializeQINtNtCs4nTqEKPf1rG_10serde_json2de12DeserializerNtNtB20_4read7StrReadEECs8Dso92vX92B_17json_small_map_w4.llvm.9863613318881166475"
+          },
+          {
+            "offset": 469,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvMs0_NtCs4nTqEKPf1rG_10serde_json5errorNtB6_5Error12fix_positionNCNvMs3_NtB8_2deINtB1b_12DeserializerNtNtB8_4read7StrReadE12fix_position0ECs8Dso92vX92B_17json_small_map_w4"
+          },
+          {
+            "offset": 506,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "symbol": "anon.a023d95ec7c0beeb351863fd2c8ea0ef.3.llvm.9863613318881166475"
+          },
+          {
+            "offset": 518,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvYNtNtCs4nTqEKPf1rG_10serde_json5error5ErrorNtNtCs1vbfiTrXLlj_10serde_core2de5Error14invalid_lengthCs8Dso92vX92B_17json_small_map_w4"
+          },
+          {
+            "offset": 550,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "symbol": "anon.a023d95ec7c0beeb351863fd2c8ea0ef.3.llvm.9863613318881166475"
+          },
+          {
+            "offset": 571,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvYNtNtCs4nTqEKPf1rG_10serde_json5error5ErrorNtNtCs1vbfiTrXLlj_10serde_core2de5Error14invalid_lengthCs8Dso92vX92B_17json_small_map_w4"
+          },
+          {
+            "offset": 597,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "symbol": "anon.a023d95ec7c0beeb351863fd2c8ea0ef.3.llvm.9863613318881166475"
+          },
+          {
+            "offset": 610,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvMs3_NtCs4nTqEKPf1rG_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE17peek_invalid_typeCs8Dso92vX92B_17json_small_map_w4.llvm.9863613318881166475"
+          },
+          {
+            "offset": 640,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCs4nTqEKPf1rG_10serde_json5error9ErrorCodeECs8Dso92vX92B_17json_small_map_w4.llvm.9863613318881166475"
+          },
+          {
+            "offset": 656,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "sdallocx"
+          },
+          {
+            "offset": 668,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "symbol": "anon.a023d95ec7c0beeb351863fd2c8ea0ef.31.llvm.9863613318881166475"
+          },
+          {
+            "offset": 674,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 681,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "symbol": "anon.a023d95ec7c0beeb351863fd2c8ea0ef.12.llvm.9863613318881166475"
+          },
+          {
+            "offset": 687,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+          },
+          {
+            "offset": 694,
+            "width": 4,
+            "kind": 2,
+            "addend": -4,
+            "symbol": "anon.a023d95ec7c0beeb351863fd2c8ea0ef.12.llvm.9863613318881166475"
+          },
+          {
+            "offset": 700,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 721,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "sdallocx"
+          },
+          {
+            "offset": 729,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_Unwind_Resume"
+          },
+          {
+            "offset": 743,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6result6ResultTNtCs5ksD9V7i5Hn_5pairs3KeyjENtNtCs4nTqEKPf1rG_10serde_json5error5ErrorEECs8Dso92vX92B_17json_small_map_w4.llvm.9863613318881166475"
+          },
+          {
+            "offset": 759,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6result6ResultTNtCs5ksD9V7i5Hn_5pairs3KeyjENtNtCs4nTqEKPf1rG_10serde_json5error5ErrorEECs8Dso92vX92B_17json_small_map_w4.llvm.9863613318881166475"
+          },
+          {
+            "offset": 767,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_Unwind_Resume"
+          },
+          {
+            "offset": 773,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+          }
+        ],
+        "fde": "4c0000005010000000000000090300000400000000410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f038602037e010e38410e30420e28420e20420e18420e10410e08410e70",
+        "lsda": "ff9b39013200e4020000e40208ed0500ec028d020000f9040bc2050084052f0000b3050ddd0500c005200000e0051b830601fb050e00007f0000000000000000"
+      },
+      "comparison": {
+        "bytes": 777,
+        "raw_equal_bytes": 666,
+        "relocation_bytes": 112,
+        "non_relocation_bytes": 665,
+        "equal_non_relocation_bytes": 665,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          26,
+          27,
+          28,
+          29,
+          156,
+          157,
+          158,
+          159,
+          249,
+          250,
+          251,
+          252,
+          282,
+          283,
+          284,
+          308,
+          309,
+          310,
+          311,
+          360,
+          361,
+          362,
+          363,
+          424,
+          425,
+          426,
+          427,
+          469,
+          470,
+          471,
+          472,
+          506,
+          507,
+          508,
+          509,
+          518,
+          519,
+          520,
+          521,
+          550,
+          551,
+          552,
+          553,
+          571,
+          572,
+          573,
+          574,
+          597,
+          598,
+          599,
+          600,
+          610,
+          611,
+          612,
+          613,
+          640,
+          641,
+          642,
+          643,
+          656,
+          657,
+          658,
+          659,
+          668,
+          669,
+          670,
+          671,
+          674,
+          675,
+          676,
+          677,
+          681,
+          682,
+          683,
+          684,
+          687,
+          688,
+          689,
+          690,
+          694,
+          695,
+          696,
+          697,
+          700,
+          701,
+          702,
+          703,
+          721,
+          722,
+          723,
+          724,
+          729,
+          730,
+          731,
+          732,
+          743,
+          744,
+          745,
+          746,
+          759,
+          760,
+          761,
+          762,
+          767,
+          768,
+          769,
+          770,
+          773,
+          774,
+          775,
+          776
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": [
+        "0x525ca70",
+        "0x5259050",
+        "0x525ca70",
+        "0x5ab1510",
+        "0x525ca70",
+        "0x525a7b0",
+        "0x525a510",
+        "0x4effb80",
+        "0x64a40e8",
+        "0x4eff9e0",
+        "0x64a40e8",
+        "0x4eff9e0",
+        "0x64a40e8",
+        "0x525a070",
+        "0x525c020",
+        "0x64df4a0",
+        "0x64a41c8",
+        "0x64df520",
+        "0x64a4220",
+        "0x64df848",
+        "0x64a4220",
+        "0x64df520",
+        "0x64df4a0",
+        "0x63f0a50",
+        "0x525b4d0",
+        "0x525b4d0",
+        "0x63f0a50",
+        "0x64df4c0"
+      ],
+      "edges": [
+        [
+          "<<(_, _) as Deserialize>::TupleVisitor<Key, usize> as Expected>::fmt",
+          93592720
+        ],
+        [
+          "<<(_, _) as Deserialize>::TupleVisitor<Key, usize> as Expected>::fmt",
+          93592720
+        ],
+        [
+          "<<(_, _) as Deserialize>::TupleVisitor<Key, usize> as Expected>::fmt",
+          93592720
+        ],
+        [
+          "<SeqAccess<_> as SeqAccess>::has_next_element::<StrRead>",
+          86362736
+        ],
+        [
+          "<Deserializer<StrRead>>::peek_error",
+          86347856
+        ],
+        [
+          "<SeqAccess<_> as SeqAccess>::has_next_element::<StrRead>",
+          86362736
+        ],
+        [
+          "<&mut Deserializer<StrRead> as Deserializer>::deserialize_enum::<<Key as Deserialize>::__Visitor>",
+          95098128
+        ],
+        [
+          "<SeqAccess<_> as SeqAccess>::has_next_element::<StrRead>",
+          86362736
+        ],
+        [
+          "<Deserializer<StrRead>>::end_seq",
+          86353840
+        ],
+        [
+          "<PhantomData<usize> as DeserializeSeed>::deserialize::<&mut Deserializer<StrRead>>",
+          86353168
+        ],
+        [
+          "<Error>::fix_position::<<Deserializer<StrRead>>::fix_position::{closure#0}>",
+          82836352
+        ],
+        [
+          "<Error as Error>::invalid_length",
+          82835936
+        ],
+        [
+          "<Error as Error>::invalid_length",
+          82835936
+        ],
+        [
+          "<Deserializer<StrRead>>::peek_invalid_type",
+          86351984
+        ],
+        [
+          "drop_in_place::<ErrorCode>",
+          86360096
+        ],
+        [
+          "sdallocx",
+          104193584
+        ],
+        [
+          "panic_const_add_overflow",
+          23600544
+        ],
+        [
+          "panic_const_sub_overflow",
+          23600704
+        ],
+        [
+          "panic_const_add_overflow",
+          23600544
+        ],
+        [
+          "sdallocx",
+          104193584
+        ],
+        [
+          "_Unwind_Resume",
+          104794704
+        ],
+        [
+          "drop_in_place::<Result<(Key, usize), Error>>",
+          86357200
+        ],
+        [
+          "drop_in_place::<Result<(Key, usize), Error>>",
+          86357200
+        ],
+        [
+          "_Unwind_Resume",
+          104794704
+        ],
+        [
+          "panic_in_cleanup",
+          23596203
+        ]
+      ]
+    }
+  ]
+}

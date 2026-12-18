@@ -1,0 +1,33 @@
++ d=work/alert7
++ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ for x in a b
++ python3 -B work/alert7/census.py --build work/time7a --flag work/enable7a
+0x50dcaa0 803 / 889 raw, 24 bound, residual []
+0x50dad90 754 / 852 raw, 27 bound, residual []
+0x5258aa0 260 / 277 raw, 5 bound, residual []
+0x5258670 254 / 270 raw, 5 bound, residual []
+Rejected 2288 low-bit flips and 8 length changes
++ for x in a b
++ python3 -B work/alert7/census.py --build work/time7b --flag work/enable7b
+0x50dcaa0 803 / 889 raw, 24 bound, residual []
+0x50dad90 754 / 852 raw, 27 bound, residual []
+0x5258aa0 260 / 277 raw, 5 bound, residual []
+0x5258670 254 / 270 raw, 5 bound, residual []
+Rejected 2288 low-bit flips and 8 length changes
++ python3 -B work/alert7/census.py
+0x50dcaa0 803 / 889 raw, 24 bound, residual []
+0x50dad90 754 / 852 raw, 27 bound, residual []
+0x5258aa0 260 / 277 raw, 5 bound, residual []
+0x5258670 254 / 270 raw, 5 bound, residual []
+Rejected 2288 low-bit flips and 8 length changes
++ nm -SC work/default7/target/release/ip-config-reader
++ grep model::optional
+000000000005eb00 0000000000000355 T model::optional
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 36.084s
+
+OK
