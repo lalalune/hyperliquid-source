@@ -121,5 +121,6 @@ struct Holder2 {
 #[inline(never)]
 pub fn run(b: &[u8]) {
     use_it::<Holder>(b); let _ = std::hint::black_box(serde_json::from_slice::<Holder>(b).map(std::mem::forget));
+    use_it::<Vec<std::num::NonZeroI64>>(b); use_it::<BTreeMap<std::num::NonZeroI64, u64>>(b); use_it::<(std::num::NonZeroI64, u64)>(b);
     use_it::<Holder2>(b); let _ = std::hint::black_box(serde_json::from_slice::<Holder2>(b).map(std::mem::forget));
 }
