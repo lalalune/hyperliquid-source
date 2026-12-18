@@ -1,0 +1,368 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "windows": [
+    {
+      "id": "node115-i3915-book-user-iterator-58ef290",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "Book user primary ID iterator (0x58ef290)",
+      "start": 93254288,
+      "end": 93254889,
+      "target_body_sha256": "27790e6b61b45a133afcfc9b8885d000ef8ec25c4d87a96ecb274962c39945d2",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .text FDE and Rust 1.95.0 STT_FUNC, placements from memcmp GLOB_DAT, deque rebuild and cancellation selectors",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-book-user-iterator/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "27790e6b61b45a133afcfc9b8885d000ef8ec25c4d87a96ecb274962c39945d2"
+      },
+      "evidence": "research/work-items/RE-006-i3915-book-user-iterator/README.md",
+      "relocations": null
+    },
+    {
+      "id": "node115-i3915-book-user-iterator-58ef4f0",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "Book user primary ID iterator (0x58ef4f0)",
+      "start": 93254896,
+      "end": 93255497,
+      "target_body_sha256": "2134b0bb5fbbbf1e27b1dbd5eac9347f5bb92cbb76914304061c761f81363962",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .text FDE and Rust 1.95.0 STT_FUNC, placements from memcmp GLOB_DAT, deque rebuild and cancellation selectors",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-book-user-iterator/bodies.bin",
+        "encoding": "binary",
+        "offset": 601,
+        "body_sha256": "2134b0bb5fbbbf1e27b1dbd5eac9347f5bb92cbb76914304061c761f81363962"
+      },
+      "evidence": "research/work-items/RE-006-i3915-book-user-iterator/README.md",
+      "relocations": null
+    }
+  ],
+  "comparisons": [
+    {
+      "frame": {
+        "fde": 16467716,
+        "cie": 13266648,
+        "start": 93254288,
+        "end": 93254889,
+        "lsda": null
+      },
+      "placed_fde": "4c00000030d8300084ab93045902000000410e10420e18420e20420e28420e30410e38470ed00183078c068d058e048f0386020331020e38410e30420e28420e20420e18420e10410e08410ed0010000",
+      "differences": [
+        [
+          93,
+          0,
+          95
+        ],
+        [
+          94,
+          0,
+          8
+        ],
+        [
+          95,
+          0,
+          191
+        ],
+        [
+          263,
+          0,
+          53
+        ],
+        [
+          264,
+          0,
+          136
+        ],
+        [
+          265,
+          0,
+          240
+        ],
+        [
+          266,
+          0,
+          255
+        ],
+        [
+          466,
+          0,
+          122
+        ],
+        [
+          467,
+          0,
+          119
+        ],
+        [
+          468,
+          0,
+          165
+        ],
+        [
+          469,
+          0,
+          255
+        ]
+      ],
+      "placements": [
+        [
+          93,
+          9,
+          "memcmp",
+          105773904
+        ],
+        [
+          263,
+          4,
+          "16binary_search_by17h",
+          92240848
+        ],
+        [
+          466,
+          4,
+          "9from_iter17h",
+          87321568
+        ]
+      ],
+      "callers": [
+        [
+          95221344,
+          95221623,
+          "4c89e74889eae814fbe1ff488b83e0020000488b0048c784"
+        ]
+      ],
+      "selector": 93401712,
+      "collector_sha256": "644a103bce4483cc212a5f7e482360c8d96cbc5df03efc924ac20ff2aa61021e"
+    },
+    {
+      "frame": {
+        "fde": 16467796,
+        "cie": 13266648,
+        "start": 93254896,
+        "end": 93255497,
+        "lsda": null
+      },
+      "placed_fde": "4c00000080d8300094ad93045902000000410e10420e18420e20420e28420e30410e38470ed00183078c068d058e048f0386020331020e38410e30420e28420e20420e18420e10410e08410ed0010000",
+      "differences": [
+        [
+          93,
+          0,
+          255
+        ],
+        [
+          94,
+          0,
+          5
+        ],
+        [
+          95,
+          0,
+          191
+        ],
+        [
+          263,
+          0,
+          213
+        ],
+        [
+          264,
+          0,
+          133
+        ],
+        [
+          265,
+          0,
+          240
+        ],
+        [
+          266,
+          0,
+          255
+        ],
+        [
+          466,
+          0,
+          26
+        ],
+        [
+          467,
+          0,
+          121
+        ],
+        [
+          468,
+          0,
+          165
+        ],
+        [
+          469,
+          0,
+          255
+        ]
+      ],
+      "placements": [
+        [
+          93,
+          9,
+          "memcmp",
+          105773904
+        ],
+        [
+          263,
+          4,
+          "16binary_search_by17h",
+          92240848
+        ],
+        [
+          466,
+          4,
+          "9from_iter17h",
+          87322592
+        ]
+      ],
+      "callers": [
+        [
+          89739104,
+          89744358,
+          "4c89ee4889eae80591350083bc24500100000274b9488b84"
+        ],
+        [
+          89753840,
+          89759071,
+          "4c89ee4889eae88c57350083bc24f00000000274b9488b84"
+        ]
+      ],
+      "selector": 93401264,
+      "collector_sha256": "1517498c310dba2002aba7ef42ca04bdba6e8bebc59f5b943e6a8d9eee8f14c4"
+    }
+  ],
+  "fields": [
+    [
+      93,
+      9,
+      -4,
+      "memcmp"
+    ],
+    [
+      263,
+      4,
+      -4,
+      "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h6d203b34a76b00b9E"
+    ],
+    [
+      466,
+      4,
+      -4,
+      "_ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17h4cd7625d8227fe5fE"
+    ]
+  ],
+  "cie": "1400000000000000017a5200017810011b0c070890010000",
+  "fde": "4c0000001c000000000000005902000000410e10420e18420e20420e28420e30410e38470ed00183078c068d058e048f0386020331020e38410e30420e28420e20420e18420e10410e08410ed0010000",
+  "unplaced": "d05abee3b5129ccf63634e97a2cb7d078f139dd0cfbbc4b124bad578bf9de270",
+  "deque": {
+    "start": 92240848,
+    "fields": [
+      [
+        68,
+        9,
+        -4,
+        "memcmp"
+      ],
+      [
+        224,
+        9,
+        -4,
+        "memcmp"
+      ],
+      [
+        266,
+        9,
+        -4,
+        "memcmp"
+      ],
+      [
+        365,
+        9,
+        -4,
+        "memcmp"
+      ],
+      [
+        408,
+        9,
+        -4,
+        "memcmp"
+      ]
+    ],
+    "raw": "5541574156415541545350488b47184885c04989f7746c4c8b37488b6f1031c94c39f5490f43ce4829cd4929ee4989c44d29f47655488b7f08ba1400000048893c24ff150000000048984885c00f98c00f9fc128c10fb6c184c00f84550100003dff0000000f85c40000004983fc01488b0c240f85d40000004c89fe31ede9040100004531f631edeb064801e84989c6486bcd7048034f084929eeb8010000004d85f60f840c0100004531ed4983fe01744766666666662e0f1f8400000000004d89ec4c89f348d1eb4901dd496bfd704801cfba140000004c89fe4889cdff15000000004889e94c89fe85c04d0f4fec4929de4983fe0177c7496bc5704801c1ba140000004889cfff150000000085c07413c1e81f4901c54d89eeb801000000e99000000031c04d89eee986000000486bc570488b0c244801c14c89feb8010000004d85f60f855effffffeb6831ed904889eb4d89e549d1ed4c01ed486bfd704801cfba140000004c89feff1500000000488b0c244c89fe85c0480f4feb4d29ec4983fc0177c9486bc5704801c1ba140000004889cfff150000000085c0740889c1c1e91f4801cd85c0b8000000000f95c04901ee4c89f24883c4085b415c415d415e415f5dc3",
+    "target": "23fa8adf219061068f838935dd3c47870a5ff7ef9160f0fbcb49cb8c52bcad34"
+  },
+  "collector": {
+    "raw": "41574156534883ec704889fb0f1046400f294424600f10060f104e100f1056200f105e300f295c24500f295424400f294c24300f29442420488d7c2408488d742420e8000000004c8b7c24184d85ff743c4c8b742410b8010000004983ff017563488b4c2408498d04c64c897424204c8974242848894c24304889442438488d7424204889dfe800000000eb2a48c7030000000048c7431000000000488b7424084885f67411488b7c241048c1e60331d2ff15000000004889d84883c4705b415e415fc34983ff15735d4b8d04fe498d4e08ba08000000eb134c89f74889374883c1084883c2084839c1742c4c8b41f8488b314c39c673e74889d74d89043e4883ff0874d44d8b443ef04883c7f84c39c672e84c01f7ebc44c8b742410488b442418e93affffff488d5424074c89f74c89fee8000000004c89f8e922ffffff4889c3488b7424084885f6740f48c1e6034c89f731d2ff15000000004889dfe800000000",
+    "fields": [
+      [
+        67,
+        4,
+        -4,
+        "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17hfdf16b8cf965b97aE"
+      ],
+      [
+        135,
+        4,
+        -4,
+        "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$27bulk_build_from_sorted_iter17h30ec14b922d1ec53E"
+      ],
+      [
+        179,
+        9,
+        -4,
+        "_rjem_sdallocx"
+      ],
+      [
+        307,
+        4,
+        -4,
+        "_ZN4core5slice4sort6stable14driftsort_main17hb336739233489d5dE"
+      ],
+      [
+        343,
+        9,
+        -4,
+        "_rjem_sdallocx"
+      ],
+      [
+        351,
+        4,
+        -4,
+        "_Unwind_Resume"
+      ]
+    ]
+  },
+  "same_shape": {
+    "37620272": [
+      105773904,
+      38563488,
+      36418288
+    ],
+    "37620880": [
+      105773904,
+      38563488,
+      36418288
+    ],
+    "93254288": [
+      105773904,
+      92240848,
+      87321568
+    ],
+    "93254896": [
+      105773904,
+      92240848,
+      87322592
+    ]
+  }
+}
