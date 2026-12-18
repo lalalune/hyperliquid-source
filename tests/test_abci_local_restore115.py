@@ -297,5 +297,16 @@ class LocalStateRestoreTests(unittest.TestCase):
         self.assertTrue(any(row[0] == 'future' and row[6] for row in rows))
 
 
+class ExactBytesModelTests(unittest.TestCase):
+    def test_selected_suffix_requires_exact_bytes(self):
+        class FakeKey(bytes):
+            def __eq__(self, other):
+                return True
+        with self.assertRaises(ValueError):
+            subject.selected_suffix(FakeKey(b'not-the-cache-key'))
+        self.assertEqual(subject.selected_suffix(b'abci_state'), 'rmp')
+        self.assertEqual(subject.selected_suffix(b'abci_statX'), 'json')
+
+
 if __name__ == '__main__':
     unittest.main()
