@@ -267,6 +267,19 @@ class ScheduledCancelStudy(unittest.TestCase):
             with self.subTest(case=case), self.assertRaises(ValueError):
                 study.project_range(*case)
 
+    def test_field_events_requires_exact_key(self):
+        class FakeStr(str):
+            pass
+        self.assertEqual(study.field_events([('t', 1), ('n', 2)]), ('ok', 2, 1))
+        for bad in (FakeStr('t'), FakeStr('n'), b't'):
+            with self.subTest(key=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    study.field_events([(bad, 1)])
+        self.assertEqual(study.field_events([('t', 1), ('t', 2)]),
+                         ('duplicate-t', 0, 1))
+        with self.assertRaises(ValueError):
+            study.field_events([('x', 1)])
+
     def test_seen_flags_are_independent_of_default_values(self):
         self.assertEqual(study.field_events([]), ('ok', 0, 0))
         self.assertEqual(study.field_events([('t', 0), ('t', 1)])[0], 'duplicate-t')
