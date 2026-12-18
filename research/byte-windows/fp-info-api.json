@@ -14399,6 +14399,58 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-info-open-orders-2b7c4b0",
+      "component": "info-api",
+      "label": "openOrders and frontendOpenOrders DEX selection and frontend limit",
+      "target": "node115",
+      "start": 45597872,
+      "end": 45598281,
+      "target_body_sha256": "aa6d6a472e6df18affbc41df376b1c116d8233e0fbecb33743b479315471dc7e",
+      "evidence": "research/work-items/RE-012-info-open-orders-115/census.json",
+      "source_kind": "Independent Rust openOrders projection",
+      "boundary_basis": "Full #115 FDE, openOrders query chain, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-open-orders-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "2196b5db5bbd5d7694edfbd91d30f41e9b8eec892aebc0f90d92fca06735edff"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-open-orders-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-open-orders-229afe0",
+      "component": "info-api",
+      "label": "ALL_DEXS open order iteration, per-DEX projection and shared limit",
+      "target": "node115",
+      "start": 36286432,
+      "end": 36287076,
+      "target_body_sha256": "482054dfa1fbe520b477abd68ec2dae5f8c1b84de8f182098235c98ebae22cda",
+      "evidence": "research/work-items/RE-012-info-open-orders-115/census.json",
+      "source_kind": "Independent Rust openOrders projection",
+      "boundary_basis": "Full #115 FDE, openOrders query chain, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-open-orders-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 409,
+        "body_sha256": "57ca185ee6fe3cc387bfaabc39ead9ef5df6be781c4de6e48895d3f15b8553fb"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-open-orders-115/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
     }
   ]
 }
