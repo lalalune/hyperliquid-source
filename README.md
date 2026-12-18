@@ -82,10 +82,10 @@ masking linked addresses. Another 12.2 MB is not yet assigned to a module or a m
 | [Block execution and state](docs/COMPONENTS.md#abci) | **68%** | 2,117 of 2,350 | 1,144 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **67%** | 1,115 of 1,284 | 1,841 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **63%** | 145 of 165 | 260 KB |
-| [Info API](docs/COMPONENTS.md#info-api) | **43%** | 520 of 660 | 510 KB |
+| [Info API](docs/COMPONENTS.md#info-api) | **44%** | 529 of 657 | 510 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **42%** | 660 of 778 | 629 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **41%** | 709 of 1,048 | 2,298 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **32%** | 735 of 1,012 | 1,330 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **32%** | 735 of 1,010 | 1,330 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
