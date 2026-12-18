@@ -1,0 +1,147 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Linux x86_64 3.12.3 5.0.7 0.33
+bash work/querypacket/build.sh work/query9/clean1
+360e8dccd4566d97a17a63a1d6066e528382af3adfe294518406ac84d793e302  work/querypacket/query9.rs
+e5937055d8ad9f70126993851fb87fcb5668cd498f129d0b1a84a04614393b80  research/work-items/RE-001-node115-foundation-latency-status/src/main.rs
+1e6b730935ac37c4f3fc0eb81f3107f60adf88d9889fc6e8fe601cc9b1c97899  research/work-items/RE-001-node115-foundation-latency-status/Cargo.lock
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: unexpected `cfg` condition value: `bench`
+warning: `chrono` (lib) generated 1 warning
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 41.03s
+python3 -B work/querypacket/census.py work/query9/clean1
+RE-008 #3926 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5a71e20 0x5a71ed9 48 instructions
+0x5a71e73 add r14, 0x148
+0x5a71eae mov qword ptr [rsp + 0x48], r14
+0x5a71ec3 call 0x4d55380
+0x4d55380 0x4d554f6 88 instructions
+0x4d553c7 lea rsi, [rsp + 0x20]
+0x4d553cc call 0x5b72830
+0x5b72830 0x5b72b2e 168 instructions
+0x5b72847 lea rax, [rsi + 0x48]
+0x5b72886 cmp rcx, 3
+0x5b7288a jne 0x5b728d0
+0x5b72917 mov edi, 0xa0
+0x5b72a34 je 0x5b72a10
+0x5b72aa2 mov r8d, 0x28
+RELATIVE [('0x64b8cf0', '0x430c77'), ('0x64df480', '0x6355830'), ('0x64df498', '0x141e264'), ('0x64df4a0', '0x635de30')]
+callee 0x5138730 502 534 False
+callee 0x5a30130 908 1194 False
+callee 0x5963a10 142 142 True
+ten redirected calls pass the masked check and fail placement
+0x5b72830 766 bytes 40 in fields, mutations and truncation rejected
+local link 0x2ff30 + 0x24 -> 0x30230 502
+local link 0x2ff30 + 0x4a -> 0x2f820 908
+local link 0x2ff30 + 0x60 -> 0x30230 502
+local link 0x2ff30 + 0x1e4 -> 0x30230 502
+local link 0x2ff30 + 0x1f7 -> 0x2f820 908
+local link 0x2ff30 + 0x281 -> 0x2f760 142
+reserve 19 handle_error 0x64df498
+reserve 96 finish_grow 0x5963650
+reserve 138 handle_error 0x64df498
+borrow 764 bytes unaligned differences outside relocations
+wide 766 bytes 183 differences outside relocations
+{'bytes': 766, 'raw_equal_bytes': 730, 'relocation_bytes': 40, 'non_relocation_bytes': 726, 'equal_non_relocation_bytes': 726, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+bodies.bin d8e3526f9d4f5bb1598310d118ee2940ad522a435fad50c7dfec4938d6a3bb9a
+census.json bc1e8aeb91279a90be5e030d6a1294a22bedaf0992f516dd5d9a2c44c8d1f1ac
+bash work/querypacket/build.sh work/query9/clean2
+360e8dccd4566d97a17a63a1d6066e528382af3adfe294518406ac84d793e302  work/querypacket/query9.rs
+e5937055d8ad9f70126993851fb87fcb5668cd498f129d0b1a84a04614393b80  research/work-items/RE-001-node115-foundation-latency-status/src/main.rs
+1e6b730935ac37c4f3fc0eb81f3107f60adf88d9889fc6e8fe601cc9b1c97899  research/work-items/RE-001-node115-foundation-latency-status/Cargo.lock
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: unexpected `cfg` condition value: `bench`
+warning: `chrono` (lib) generated 1 warning
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 27.86s
+python3 -B work/querypacket/census.py work/query9/clean2
+RE-008 #3926 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5a71e20 0x5a71ed9 48 instructions
+0x5a71e73 add r14, 0x148
+0x5a71eae mov qword ptr [rsp + 0x48], r14
+0x5a71ec3 call 0x4d55380
+0x4d55380 0x4d554f6 88 instructions
+0x4d553c7 lea rsi, [rsp + 0x20]
+0x4d553cc call 0x5b72830
+0x5b72830 0x5b72b2e 168 instructions
+0x5b72847 lea rax, [rsi + 0x48]
+0x5b72886 cmp rcx, 3
+0x5b7288a jne 0x5b728d0
+0x5b72917 mov edi, 0xa0
+0x5b72a34 je 0x5b72a10
+0x5b72aa2 mov r8d, 0x28
+RELATIVE [('0x64b8cf0', '0x430c77'), ('0x64df480', '0x6355830'), ('0x64df498', '0x141e264'), ('0x64df4a0', '0x635de30')]
+callee 0x5138730 502 534 False
+callee 0x5a30130 908 1194 False
+callee 0x5963a10 142 142 True
+ten redirected calls pass the masked check and fail placement
+0x5b72830 766 bytes 40 in fields, mutations and truncation rejected
+local link 0x2ff30 + 0x24 -> 0x30230 502
+local link 0x2ff30 + 0x4a -> 0x2f820 908
+local link 0x2ff30 + 0x60 -> 0x30230 502
+local link 0x2ff30 + 0x1e4 -> 0x30230 502
+local link 0x2ff30 + 0x1f7 -> 0x2f820 908
+local link 0x2ff30 + 0x281 -> 0x2f760 142
+reserve 19 handle_error 0x64df498
+reserve 96 finish_grow 0x5963650
+reserve 138 handle_error 0x64df498
+borrow 764 bytes unaligned differences outside relocations
+wide 766 bytes 183 differences outside relocations
+{'bytes': 766, 'raw_equal_bytes': 730, 'relocation_bytes': 40, 'non_relocation_bytes': 726, 'equal_non_relocation_bytes': 726, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+bodies.bin d8e3526f9d4f5bb1598310d118ee2940ad522a435fad50c7dfec4938d6a3bb9a
+census.json bc1e8aeb91279a90be5e030d6a1294a22bedaf0992f516dd5d9a2c44c8d1f1ac
+python3 tools/unwind_compare_115.py work/query9/clean1/primary/query9.query9.80cd2c434dc4ed2f-cgu.05.rcgu.o spec_from_iter 5b72830
+symbol _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h6d33d743e89e3edeE
+code outside relocation fields True
+range equal
+cfa differs
+  compiled 0400000000410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f03860203a6020e38410e30420e28420e20420e18420e10410e08410ec002000000000000
+  target   0400000000410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f03860203a6020e38410e30420e28420e20420e18420e10410e08410ec0020000
+cie equal
+personality equal
+lsda equal
+types equal
+result padding
+exit 1
+python3 tools/unwind_compare_115.py work/query9/clean2/primary/query9.query9.80cd2c434dc4ed2f-cgu.05.rcgu.o spec_from_iter 5b72830
+symbol _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h6d33d743e89e3edeE
+code outside relocation fields True
+range equal
+cfa differs
+  compiled 0400000000410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f03860203a6020e38410e30420e28420e20420e18420e10410e08410ec002000000000000
+  target   0400000000410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f03860203a6020e38410e30420e28420e20420e18420e10410e08410ec0020000
+cie equal
+personality equal
+lsda equal
+types equal
+result padding
+exit 1
