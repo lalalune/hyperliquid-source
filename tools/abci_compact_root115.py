@@ -533,6 +533,8 @@ def track_projection(copies, gate_base, wrapper_base, callback_base, result_offs
 
 
 def queue_geometry(read, mask, block_group_offset):
+    if type(mask) is not int or type(block_group_offset) is not int:
+        raise ValueError('queue geometry must be exact int')
     lea, store = read(0x581a680, 4), read(0x581a688, 5)
     if lea[:3] != bytes.fromhex('488d04') or lea[3] & 0x3f != 0x1b:
         raise ValueError('queue index multiplication differs')
@@ -547,6 +549,8 @@ def queue_geometry(read, mask, block_group_offset):
 
 
 def work_queue_geometry(mask, stride, group_offset):
+    if any(type(v) is not int for v in (mask, stride, group_offset)):
+        raise ValueError('work queue geometry must be exact int')
     if mask < 0 or stride <= 0 or (mask + 1) * stride != group_offset:
         raise ValueError('work queue record geometry differs')
     return mask + 1, stride

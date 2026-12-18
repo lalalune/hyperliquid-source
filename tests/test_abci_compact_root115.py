@@ -368,6 +368,22 @@ class CompactRootEvidenceTests(unittest.TestCase):
             subject.track_projection(subject.selected_copies(self.read), 0xd0, 0xc8, 0x2b8,
                                      0x3f, 16, 'mix_first')
 
+    def test_queue_geometries_require_exact_int(self):
+        class FakeInt(int):
+            pass
+        read = lambda addr, n: (bytes([0x48, 0x8d, 0x04, 0x9b]) if addr == 0x581a680
+                                else bytes([0x48, 0x89, 0x4c, 0xc2, 0]))
+        self.assertEqual(subject.queue_geometry(read, 0x1f, 0x500), (32, 40))
+        for mask, offset in [(True, 80), (31.0, 0x500), (FakeInt(0x1f), 0x500),
+                             (0x1f, 1280.0), (0x1f, FakeInt(0x500))]:
+            with self.assertRaises(ValueError):
+                subject.queue_geometry(read, mask, offset)
+        self.assertEqual(subject.work_queue_geometry(0x1f, 0x58, 0xb00), (32, 88))
+        for args in [(True, 40, 80), (31.0, 88, 2816), (0x1f, 88.0, 0xb00),
+                     (0x1f, 0x58, 2816.0), (FakeInt(0x1f), 0x58, 0xb00)]:
+            with self.assertRaises(ValueError):
+                subject.work_queue_geometry(*args)
+
     def test_queue_geometry_and_negative_controls(self):
         self.assertEqual(subject.queue_geometry(self.read, 0x1f, 0x500), (32, 40))
         with self.assertRaises(ValueError):
