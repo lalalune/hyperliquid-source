@@ -138,7 +138,10 @@ impl UserIp {
         let mut cf_ip: Option<IpAddr> = None;
         let mut xff_ip: Option<IpAddr> = None;
         for (name, value) in headers {
-            if name.eq_ignore_ascii_case("cf-connecting-ip") {
+            // First valid value wins for both headers, as with a
+            // header map lookup: a later duplicate must not replace
+            // the client IP the rate limiter charges.
+            if name.eq_ignore_ascii_case("cf-connecting-ip") && cf_ip.is_none() {
                 if let Ok(ip) = value.trim().parse::<IpAddr>() {
                     cf_ip = Some(ip);
                 }
@@ -456,5 +459,38 @@ impl SnapshotGuardWord {
     pub const fn release(self) -> (Self, bool) {
         let should_wake = (self.0 & Self::WAKE_MASK) == Self::WAKE_MATCH;
         (Self(self.0.wrapping_sub(Self::READER_STEP)), should_wake)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn first_valid_cf_connecting_ip_wins_over_a_later_duplicate() {
+        let peer: IpAddr = "192.0.2.1".parse().unwrap();
+        let resolved = UserIp::from_headers(
+            peer,
+            [
+                ("cf-connecting-ip", "203.0.113.7"),
+                ("CF-Connecting-IP", "198.51.100.9"),
+                ("x-forwarded-for", "198.51.100.10"),
+            ],
+        );
+        assert_eq!(resolved.ip(), "203.0.113.7".parse::<IpAddr>().unwrap());
+    }
+
+    #[test]
+    fn invalid_first_cf_connecting_ip_still_falls_through() {
+        let peer: IpAddr = "192.0.2.1".parse().unwrap();
+        let resolved = UserIp::from_headers(
+            peer,
+            [
+                ("cf-connecting-ip", "not-an-ip"),
+                ("x-forwarded-for", "203.0.113.8, 198.51.100.9"),
+            ],
+        );
+        assert_eq!(resolved.ip(), "203.0.113.8".parse::<IpAddr>().unwrap());
+        assert_eq!(UserIp::from_headers(peer, []).ip(), peer);
     }
 }
