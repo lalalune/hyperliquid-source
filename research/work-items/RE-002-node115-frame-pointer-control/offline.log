@@ -1,0 +1,32 @@
+Analysis base: e66f5aacf687d343f684ca6aea66af015350463c
+Platform: Ubuntu 24.04 Linux x86-64
+Python: 3.12.3
+rustc: rustc 1.95.0 (59807616e 2026-04-14), LLVM 22.1.2
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+$ python3 research/work-items/RE-002-node115-frame-pointer-control/verify.py
+force-frame-pointers=no: 17/17 fixed bytes, one PC32 field, relocation-qualified
+force-frame-pointers=yes: 26-byte source versus 21-byte target FDE, rejected
+determinism: two fresh builds per setting, selected complete objects identical
+corruption: discriminant change rejected; four-byte PC32 mask control passed
+exit 0
+records.json sha256: e75cecdd7349ecfa3ac2c2aba4323251b837a7ddcebf6c236a0217c9bf560fa6
+
+$ python3 research/work-items/RE-002-node115-frame-pointer-control/verify.py --output work/frame-records-repeat.json
+exit 0
+$ cmp research/work-items/RE-002-node115-frame-pointer-control/records.json work/frame-records-repeat.json
+exit 0
+
+$ python3 research/work-items/RE-002-node115-frame-pointer-control/test_controls.py -v
+Ran 4 tests in 0.000s
+OK
+
+$ python3 research/work-items/RE-002-node115-build-plan/verify.py
+plan matches the artifact
+exit 0
+$ python3 research/work-items/RE-002-node115-build-plan/verify.py --control
+control: one byte of .comment flipped
+control result: FAILED AS REQUIRED
+exit 0
+
+No captured or compiled executable was run. All compiler outputs and the target were read as data.
