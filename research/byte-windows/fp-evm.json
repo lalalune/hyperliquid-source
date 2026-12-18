@@ -15971,6 +15971,33 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-evm-archive-rmp-5af60d0",
+      "target": "node115",
+      "component": "evm",
+      "label": "EVM BlockAndReceipts MessagePack via nested L1Map (0x5af60d0)",
+      "start": 95379664,
+      "end": 95380197,
+      "target_body_sha256": "df45efee46f08cb5ad02f7f71339714b970fe650e69847cbe689bf2173d6d71f",
+      "source": {
+        "path": "research/work-items/RE-011-evm-archive-rmp-5af60d0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 533,
+        "body_sha256": "ea39db2b804242f35657da7686e047a0f01489697fecd23de6fa332b4323378e"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+      "evidence": "research/work-items/RE-011-evm-archive-rmp-5af60d0/census.json",
+      "boundary_basis": "Complete #115 FDE, calls at 0x5828c54 and 0x5828d26, equal STT_FUNC and CFI",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-archive-rmp-5af60d0/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
