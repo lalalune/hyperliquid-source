@@ -31,6 +31,7 @@ start_va	window_id	old_component	old_dependency	new_component	new_dependency	old
 0x1af8db0	node115-alt-decode13-1af8db0	evm		foundation	vendored-crates	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::spot_evm::LogData as serde_core::de::Deserialize>::deserialize::__Visitor> (0x1af8db0)
 0x1ee7330	node115-state-json-readers-1ee7330	exchange		dex-registry		
 0x1f14120	node115-i3908-assets-json-w2a-1f14120	assets		risk		assets MarginTableSerde serde_json StrRead first decoder (0x1f14120)
+0x23c1930	node115-alt-action-deserialize-23c1930	action-wire		action-wire		Deserialize for Chain
 0x2420060	node115-fp-w4-2420060	staking		action-wire		staking ForceIncreaseEpochAction expecting (0x2420060)
 0x2420140	node115-fp-dbg-w1-fees-2420140	fees		action-wire		fees Visitor::expecting(struct StartFeeTrialAction) (0x2420140)
 0x2420510	node115-fp-w4-2420510	staking		action-wire		staking TokenDelegateAction expecting (0x2420510)
@@ -45,6 +46,8 @@ start_va	window_id	old_component	old_dependency	new_component	new_dependency	old
 0x25eb5b0	node115-fp-w3-exp-172-struct-variant-evmdbserde-noevmdb-25eb5b0	storage		evm		
 0x25eb7a0	node115-fp-dbg-w1-risk-25eb7a0	risk		action-wire		risk Visitor::expecting(struct LiquidateAction) (0x25eb7a0)
 0x25eb7c0	node115-fp-w3-exp-003-enum-evmdbserde-25eb7c0	storage		evm		
+0x268fe60	node115-alt-action-deserialize-268fe60	action-wire		constants		Deserialize for Chain
+0x2690710	node115-alt-action-deserialize-2690710	action-wire		exchange		Deserialize for Chain
 0x2773650	node115-fp-w3-exp-082-struct-netchildvaultpositionsaction-2773650	vaults		action-wire		
 0x27739d0	node115-fp-dbg-w1-risk-27739d0	risk		action-wire		risk Visitor::expecting(struct ValidatorL1UpdateReferenceOracleAction) (0x27739d0)
 0x268fe60	node115-alt-action-deserialize-268fe60	action-wire		constants		Deserialize for Chain
@@ -309,7 +312,7 @@ start_va	window_id	old_component	old_dependency	new_component	new_dependency	old
 0x5942750	node115-fp-w3-exp-167-struct-voteethfinalizedvalidatorsetupdateaction-5942750	bridge		action-wire		
 0x5942830	node115-fp-w3-exp-169-struct-votel1hashaction-5942830	abci		action-wire		
 0x5942850	node115-fp-w4-5942850	staking		action-wire		staking GovVoteAction expecting (0x5942850)
-0x5b09390	node115-risk-logdata-expecting-5b09390	risk		foundation	vendored-crates	LogData Expected::expecting (writes "struct LogData") (0x5b09390)
+0x5b09390	node115-risk-logdata-expecting-5b09390	risk		foundation	vendored-crates	"LogData Expected::expecting (writes ""struct LogData"") (0x5b09390)"
 0x14ca350	node115-i3925-b7-vaults-14ca350	vaults		foundation		vaults checked ratio helper (RE-007 i3925-b7 reconstruction; called from l1/src/vault/mod.rs:382:34)
 0x369a210	node115-i3925-vaults-amount-lookup-369a210	vaults		risk		Vault amount third address lookup with eager LazyLock fallback (0x369a210)
 0x3714110	node115-i3925-vaults-third-default-3714110	vaults		risk		Vault amount third-store fallback ThirdValue::default (0x3714110)
