@@ -5,38 +5,38 @@ We're rebuilding Hyperliquid's Linux x86-64 node, release #115, as open-source R
 <!-- BEGIN SWARM TRACKER -->
 ## Live completion tracker
 
-Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-18 04:26 UTC on [`a50dd31166`](https://github.com/lalalune/hyperliquid-source/commit/a50dd31166f4eebb053d4b6af8d4254abc81e783). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
+Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-18 05:16 UTC on [`dfabc3a623`](https://github.com/lalalune/hyperliquid-source/commit/dfabc3a62325d83dce4b686f29e3e5c32821d0de). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
 
 - **Acceptance gates: 70/92 (76.09%).** The open gate of every component is `identity`. 0/23 components are complete.
-- **Byte identity of #115 `.text`: 62,314,640/83,719,936 bytes raw-equal (74.432%)**, +328,698 bytes since the previous update. Compared bytes: 64,982,361 (77.619%).
-- Unwind starts with a comparison window: 123,299/135,313 (91.12%). Commits on `main` in the last hour: 193.
+- **Byte identity of #115 `.text`: 62,425,601/83,719,936 bytes raw-equal (74.565%)**, +110,961 bytes since the previous update. Compared bytes: 65,101,397 (77.761%).
+- Unwind starts with a comparison window: 123,466/135,313 (91.24%). Commits on `main` in the last hour: 100.
 
 Byte figures include open-source dependency windows; see the generated tables below for the first-party split. A raw-equal percentage over registered windows is not a full-component denominator.
 
 | Component | Gates | Gate % | Compared bytes | Raw-equal bytes | Raw-equal % | Raw-equal windows |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| foundation | 3/4 | 75% | 4,256,118 | 4,006,473 | 94.13% | 253/5,678 |
+| foundation | 3/4 | 75% | 4,277,610 | 4,026,477 | 94.13% | 253/5,707 |
 | serialization | 3/4 | 75% | 64,666 | 62,839 | 97.17% | 102/150 |
-| storage | 3/4 | 75% | 80,371 | 73,982 | 92.05% | 38/111 |
+| storage | 3/4 | 75% | 81,468 | 74,972 | 92.03% | 38/112 |
 | transport | 3/4 | 75% | 122,558 | 116,335 | 94.92% | 91/224 |
-| consensus | 3/4 | 75% | 262,159 | 242,100 | 92.35% | 170/656 |
+| consensus | 3/4 | 75% | 264,686 | 244,451 | 92.36% | 170/660 |
 | node-runtime | 3/4 | 75% | 405,411 | 379,097 | 93.51% | 169/723 |
-| abci | 3/4 | 75% | 770,837 | 730,090 | 94.71% | 511/2,114 |
-| action-wire | 3/4 | 75% | 3,673,862 | 3,388,053 | 92.22% | 716/3,917 |
+| abci | 3/4 | 75% | 771,637 | 730,836 | 94.71% | 511/2,116 |
+| action-wire | 3/4 | 75% | 3,688,757 | 3,401,478 | 92.21% | 716/3,934 |
 | action-dispatch | 3/4 | 75% | 639,434 | 622,245 | 97.31% | 29/626 |
 | exchange | 3/4 | 75% | 938,573 | 905,843 | 96.51% | 247/705 |
-| orderbook | 3/4 | 75% | 1,217,499 | 1,141,958 | 93.80% | 291/1,106 |
-| risk | 3/4 | 75% | 471,982 | 445,363 | 94.36% | 365/851 |
-| assets | 3/4 | 75% | 612,685 | 572,573 | 93.45% | 120/695 |
-| fees | 3/4 | 75% | 351,088 | 327,892 | 93.39% | 76/371 |
+| orderbook | 3/4 | 75% | 1,225,447 | 1,149,867 | 93.83% | 299/1,115 |
+| risk | 3/4 | 75% | 474,288 | 447,323 | 94.31% | 365/854 |
+| assets | 3/4 | 75% | 617,900 | 577,549 | 93.47% | 120/700 |
+| fees | 3/4 | 75% | 353,294 | 329,925 | 93.39% | 76/373 |
 | vaults | 3/4 | 75% | 248,403 | 234,027 | 94.21% | 125/248 |
-| bridge | 3/4 | 75% | 290,382 | 277,668 | 95.62% | 144/336 |
+| bridge | 3/4 | 75% | 290,163 | 277,452 | 95.62% | 144/335 |
 | evm | 3/4 | 75% | 768,453 | 729,492 | 94.93% | 168/484 |
-| staking | 3/4 | 75% | 903,531 | 868,412 | 96.11% | 344/716 |
+| staking | 3/4 | 75% | 916,610 | 880,361 | 96.05% | 345/725 |
 | dex-registry | 3/4 | 75% | 651,381 | 615,810 | 94.54% | 180/605 |
-| l1-shared | 3/4 | 75% | 625,277 | 594,183 | 95.03% | 49/555 |
-| info-api | 3/4 | 75% | 216,253 | 207,002 | 95.72% | 99/516 |
-| evm-rpc | 3/4 | 75% | 155,066 | 141,952 | 91.54% | 10/140 |
+| l1-shared | 3/4 | 75% | 626,961 | 595,754 | 95.02% | 49/556 |
+| info-api | 3/4 | 75% | 217,417 | 208,088 | 95.71% | 99/519 |
+| evm-rpc | 3/4 | 75% | 155,454 | 142,318 | 91.55% | 10/141 |
 | constants | 4/4 | 100% | 36,755 | 36,444 | 99.15% | 38/45 |
 
 <!-- END SWARM TRACKER -->
