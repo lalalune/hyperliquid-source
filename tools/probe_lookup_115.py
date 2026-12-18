@@ -63,6 +63,14 @@ def _exact(value, name, mask=MASK64):
     return value & mask
 
 
+def _is_null_pointer(value):
+    # A pointer slot is a qword: None or an exact integer wrapping
+    # to zero at 64 bits is the null pointer; opaque tokens and
+    # nonzero values stay live.
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 def _bytes_like(value, name):
     # A native byte buffer: str/list spellings never alias, and a
     # multi-byte-format memoryview is measured in underlying bytes.
@@ -224,11 +232,11 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
     # raw-mode byte only where this path reads it (a probe table
     # is present), so a refused spelling leaves outputs untouched.
     r9_first_byte = _exact(r9_first_byte, "r9 first byte", 0xFF)
-    if probe_table is not None:
+    if not _is_null_pointer(probe_table):
         raw_mode = _exact(raw_mode, "raw-mode byte", 0xFF)
     out82 = 0
     out81 = 0
-    member_resolved = member is not None
+    member_resolved = not _is_null_pointer(member)
     if member_resolved:
         if transform_result is not None and transform_result > out_max[0]:
             out_max[0] = transform_result
@@ -242,7 +250,7 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
     probe_len = probe_length(range_start, range_end, holder_adj)
     hit = None
     driver_called = False
-    if probe_table is None:
+    if _is_null_pointer(probe_table):
         driver_called = True
     elif raw_mode:
         hash32 = hash_fn(range_start, probe_len, SEED)

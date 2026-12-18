@@ -290,6 +290,23 @@ def test_hash_tail_bytes_sign_extended():
           m.hash115(b"abcd\x80", 397) == 0xB938D55A)
 
 
+def test_null_qword_member_and_table():
+    # A plain 0 / 2**64 member is the null member (key handling
+    # skipped, no epilogue release) and a plain 0 / 2**64 probe
+    # table is the null table at host +0xc60 (driver called).
+    for null in (0, 1 << 64):
+        res = m.scan(True, null, 0, 16, 0, [5], ["old"],
+                     ["p0", "p1", "pair"], 100, 116, 9,
+                     null, True, 0, False, None,
+                     lambda p, n, s: 0, lambda: (3, 1), 0)
+        check("null-qword member/table take the null arms",
+              res.return_value == 3
+              and "driver_called" in res.events
+              and "member_released" not in res.events
+              and res.out_max[0] == 5
+              and res.out_string[0] == "old")
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

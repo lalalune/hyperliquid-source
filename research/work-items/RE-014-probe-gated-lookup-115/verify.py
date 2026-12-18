@@ -94,7 +94,12 @@ def main():
             return fail("manifest mismatch for %s" % name)
     print("manifest ok (%d files)" % len(manifest))
     for name, (start, stop) in WINDOWS.items():
-        if objdump(start, stop) != (PACKET / name).read_text():
+        # The absolute input path occupies only the first header line.
+        # Verify its suffix and compare all file-format and instruction text.
+        expected = (PACKET / name).read_text()
+        header = expected.splitlines()[1].partition(":")[0]
+        if (not header.endswith("/work/hl-node-115.bin")
+                or objdump(start, stop) != expected.replace(header, str(BIN), 1)):
             return fail("excerpt regeneration mismatch for %s" % name)
     print("excerpts regenerate ok")
     for va, raw in SAMPLES + SELF_CHECK:
