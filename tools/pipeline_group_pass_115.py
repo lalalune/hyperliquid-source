@@ -62,11 +62,25 @@ class PipelineGroupPass:
     def __init__(self, count, f30, inline, heap, groups):
         self.count = count
         self.f30 = f30
+        # The stored vectors are lists of slots/entries: list()
+        # would walk a dict's keys or a string's characters (a
+        # string heap later handed its characters out as heap
+        # records) and silently consume a generator.
+        for name, value in (("inline", inline), ("heap", heap),
+                            ("groups", groups)):
+            if type(value) not in (list, tuple):
+                raise ValueError("%s must be a list" % name)
         self.inline = list(inline)
         self.heap = list(heap)
         self.groups = list(groups)
 
     def _check(self):
+        # Re-check the stored vectors before anything mutates, so
+        # a vector replaced after construction refuses instead of
+        # walking keys/characters mid-run.
+        for name in ("inline", "heap", "groups"):
+            if type(getattr(self, name)) is not list:
+                raise ValueError("%s must be a list" % name)
         self.count = _signed_dword(self.count, "count")
         if self.count < 0:
             raise ValueError("count must be a non-negative integer")
