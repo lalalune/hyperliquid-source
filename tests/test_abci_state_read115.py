@@ -348,5 +348,37 @@ class StateReadEvidence(unittest.TestCase):
             m.compare_old(b'not node 94', self.data)
 
 
+class ExactIntCursorTest(unittest.TestCase):
+    """The suffix cursor is a native offset: exact int, not subclass or bool."""
+
+    def test_exact_int_cursor_rejected_for_subclasses(self):
+        class Invented(int):
+            pass
+
+        mask = (1 << 9) | (1 << 10) | (1 << 13) | (1 << 32)
+        for bad in (Invented(1), True):
+            with self.assertRaises(ValueError):
+                m.suffix_step(b'!\r', bad, mask)
+        self.assertEqual(m.suffix_step(b'!\r', 1, mask), ('accept', 2))
+        self.assertEqual(m.suffix_step(b'', 0, mask), ('accept', 0))
+
+
+class ExactTypeDepthStepTest(unittest.TestCase):
+    """bypass is a native flag and depth a native byte: exact types only."""
+
+    def test_exact_types_rejected_for_aliases_and_subclasses(self):
+        class Invented(int):
+            pass
+
+        for bypass, depth in ((0, 1), (1, 1), (0.0, 1), (False, True),
+                              (False, Invented(2)), (False, 1.5)):
+            with self.assertRaises(ValueError):
+                m.depth_step(bypass, depth)
+        self.assertEqual(m.depth_step(True, 7), ('bypass', 7))
+        self.assertEqual(m.depth_step(False, 0), ('guard', 0))
+        self.assertEqual(m.depth_step(False, 1), ('error', 0))
+        self.assertEqual(m.depth_step(False, 2), ('enter', 1))
+
+
 if __name__ == '__main__':
     unittest.main()
