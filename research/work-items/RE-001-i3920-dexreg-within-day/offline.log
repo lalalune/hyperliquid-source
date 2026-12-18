@@ -1,0 +1,200 @@
+$ python3 research/work-items/RE-001-i3920-dexreg-within-day/verify.py
+RE-001-i3920-dexreg-within-day a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling chrono v0.4.38 (src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+   Compiling support v0.1.0 (research/work-items/RE-001-i3920-dexreg-within-day/support)
+warning: `chrono` (lib) generated 1 warning
+   Compiling node115-dexreg-within-day v0.1.0 (research/work-items/RE-001-i3920-dexreg-within-day)
+    Finished `release` profile [optimized] target(s) in 4.17s
+clean cargo +1.95.0 build --release --offline --locked
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling chrono v0.4.38 (src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+   Compiling support v0.1.0 (research/work-items/RE-001-i3920-dexreg-within-day/support)
+warning: `chrono` (lib) generated 1 warning
+   Compiling node115-dexreg-within-day v0.1.0 (research/work-items/RE-001-i3920-dexreg-within-day)
+    Finished `release` profile [optimized] target(s) in 4.59s
+rejected opcode +0 - difference outside relocation fields
+rejected target +100 - difference outside relocation fields
+rejected target +345 - difference outside relocation fields
+rejected short - extent
+rejected placed - unplaced field
+rejected missing relocation - relocation layout
+rejected other callee - source symbol at +39: std::time::Duration::from_secs_f64
+rejected other constant - constant bytes at +33
+rejected other MAX - NaiveDateTime::MAX bytes
+object 5541574156534883ec284889f38b476889442420488b47604889442418f20f100500000000ff150000000089d6b900ca9a3b48f7e14889c189f04801c14883d20048b8ffffffffffffff7f4839c1480f43c84885d2480f45c848bab394d626e80b2e114889c848f7e248c1ea1a69c200ca9a3b29c1488d74241c4c8d7424084c89f7ff1500000000488b44241048b908ac1c5a643bdfff4801c148ba105839b4c876beff4839d1766d48b9000000004057ffff4801c148ba81aefeff7faefeff4839d172518b6c2408448b7c240c8b7c241848b9572951cea0c8451848f7e94889d648c1ee3f48c1ea0d01d6ff150000000085c0742089442408896c240444893c244889e1488d542404418b0639030f9cc07429eb39c7442408000000004c8d3500000000488d0d00000000488d1500000000418b0639030f9cc075128b023943040f92c075088b013943080f92c04883c4285b415e415f5dc3
+target 5541574156534883ec284889f38b476889442420488b47604889442418f20f1005cb8887fcff1575fd8f0289d6b900ca9a3b48f7e14889c189f04801c14883d20048b8ffffffffffffff7f4839c1480f43c84885d2480f45c848bab394d626e80b2e114889c848f7e248c1ea1a69c200ca9a3b29c1488d74241c4c8d7424084c89f7ff1520fd8f02488b44241048b908ac1c5a643bdfff4801c148ba105839b4c876beff4839d1766d48b9000000004057ffff4801c148ba81aefeff7faefeff4839d172518b6c2408448b7c240c8b7c241848b9572951cea0c8451848f7e94889d648c1ee3f48c1ea0d01d6ff15def78f0285c0742089442408896c240444893c244889e1488d542404418b0639030f9cc07429eb39c7442408000000004c8d35db6688fc488d0ddc6688fc488d15d16688fc418b0639030f9cc075128b023943040f92c075088b013943080f92c04883c4285b415e415f5dc3
+{
+  "component": "dex-registry",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 62788048,
+  "end": 62788394,
+  "symbol": "within_day::within_day",
+  "source_sha256": "4e800c8774387efd65ddb026baf056505607feebfb26b232d5052189747ab36b",
+  "target_body_sha256": "30d56da443d3359c5a97cd7da9ffe15f746ff4f230c2f6fc6ddf85994e599247",
+  "raw_equal": 318,
+  "non_relocation_equal": 318,
+  "differing_offsets": [
+    33,
+    34,
+    35,
+    36,
+    39,
+    40,
+    41,
+    42,
+    132,
+    133,
+    134,
+    135,
+    238,
+    239,
+    240,
+    241,
+    289,
+    290,
+    291,
+    292,
+    296,
+    297,
+    298,
+    299,
+    303,
+    304,
+    305,
+    306
+  ],
+  "got_slot": 105806968,
+  "callers": [
+    46446377,
+    89852614,
+    89876422
+  ],
+  "caller_fdes": [
+    [
+      46429792,
+      46453481
+    ],
+    [
+      89836064,
+      89859867
+    ],
+    [
+      89859872,
+      89883675
+    ]
+  ],
+  "relocations": [
+    {
+      "offset": 33,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 39,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 132,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 238,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 289,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 296,
+      "width": 4,
+      "kind": 2,
+      "addend": 4
+    },
+    {
+      "offset": 303,
+      "width": 4,
+      "kind": 2,
+      "addend": 0
+    }
+  ],
+  "bindings": [
+    {
+      "offset": 33,
+      "source": "compiler data, 8 bytes",
+      "target": "constant 0x459ac0"
+    },
+    {
+      "offset": 39,
+      "source": "support::duration_from_secs",
+      "target": "GOT 0x64e0f70 -> RELATIVE 0x15ed960 (FDE start)"
+    },
+    {
+      "offset": 132,
+      "source": "<chrono::naive::time::NaiveTime>::overflowing_add_signed",
+      "target": "GOT 0x64e0f78 -> RELATIVE 0x162a9a0 (FDE start)"
+    },
+    {
+      "offset": 238,
+      "source": "<chrono::naive::date::NaiveDate>::add_days",
+      "target": "GOT 0x64e0aa0 -> RELATIVE 0x16290d0 (FDE start)"
+    },
+    {
+      "offset": 289,
+      "source": "compiler data, 12 bytes",
+      "target": "NaiveDateTime::MAX 0x4679d0 + 0"
+    },
+    {
+      "offset": 296,
+      "source": "compiler data, 12 bytes",
+      "target": "NaiveDateTime::MAX 0x4679d0 + 8"
+    },
+    {
+      "offset": 303,
+      "source": "compiler data, 12 bytes",
+      "target": "NaiveDateTime::MAX 0x4679d0 + 4"
+    }
+  ],
+  "data_hex": {
+    "33": "000000000018f540",
+    "289": "ded6ff7f7f510100ffc99a3b",
+    "296": "ded6ff7f7f510100ffc99a3b",
+    "303": "ded6ff7f7f510100ffc99a3b"
+  }
+}
+318/346 raw equal, 318/318 outside relocation fields
+$ python3 tests/test_dexreg_within_day_115.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.702s
+
+OK
+$ CARGO_TARGET_DIR=work/wd cargo +1.95.0 test --release --offline --locked --manifest-path research/work-items/RE-001-i3920-dexreg-within-day/Cargo.toml
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling chrono v0.4.38 (src/node115-base/vendor/chrono-0.4.38)
+   Compiling support v0.1.0 (research/work-items/RE-001-i3920-dexreg-within-day/support)
+   Compiling node115-dexreg-within-day v0.1.0 (research/work-items/RE-001-i3920-dexreg-within-day)
+    Finished `release` profile [optimized] target(s) in 4.86s
+     Running unittests main.rs (work/wd/release/deps/within_day-183d0792903eee2d)
+running 2 tests
+test tests::overflow_saturates_to_max ... ok
+test tests::one_day_window ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

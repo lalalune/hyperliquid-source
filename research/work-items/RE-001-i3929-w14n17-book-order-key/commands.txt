@@ -1,0 +1,18 @@
+All commands executed through ./run in the authorized private checkout.
+Read AGENTS.md CONTRIBUTING.md docs/SCOPE.md docs/PROGRESS.md header docs/TASKS.md docs/REA.md.
+git status --short --branch
+git switch -c codex/repair-w14n17 refs/remotes/coordinator/w14  # only after clean status
+make doctor verify
+python3 -B tools/run_tests.py tests --only test_first_party_serialize_wave2_census_115.py
+Inspect census.py, exact records at 0x23ccbc0, sibling README, materialized registry shards.
+Inspect existing work/index/node-115-fde.tsv (generation unnecessary).
+rg -n -i '23cd2b0' research/work-items --glob '*.md' --glob '*.tsv'
+Focused JSON search of same-destination-duplicates and residual-twin-classes: no selected-address record.
+Inspect research/templates/EVIDENCE.md and residual/vendored ownership leads.
+objdump -d -Mintel --start-address=0x23cd2b0 --stop-address=0x23cd2c1 artifacts/node/115/hl-node
+objdump -d -Mintel --start-address=0x17d0760 --stop-address=0x17d078d artifacts/node/115/hl-node
+Raw .text E8/E9 operand search followed by full FDE linear capstone decoding identifies two direct call sites; findings.json stores these.
+python3 -B research/work-items/RE-001-i3929-w14n17-book-order-key/replay.py
+make verify
+python3 -B tools/run_tests.py tests --only test_first_party_serialize_wave2_census_115.py
+git diff --check

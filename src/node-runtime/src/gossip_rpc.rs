@@ -31,7 +31,8 @@ pub use child::{
 
 pub const MAX_CLIENT_BLOCK_ROUNDS: u64 = 100;
 pub const CLIENT_BLOCK_CACHE_LIMIT: usize = 150_000;
-const REQUEST_LIMIT: u64 = 1_000;
+/// Maximum size of a gossip RPC request, before and after decompression.
+pub const REQUEST_LIMIT: u64 = 1_000;
 
 fn now_ms() -> u64 {
     unix_millis(&utc_now())
@@ -93,7 +94,7 @@ impl Counter {
 }
 
 #[derive(Debug)]
-pub(crate) struct GossipLimits {
+pub struct GossipLimits {
     ordinary: IpSemaphore,
     reserved: IpSemaphore,
     reserved_parent: Option<Ipv4Addr>,
@@ -124,6 +125,20 @@ impl GossipLimits {
         pool.try_acquire(ip.into()).map_err(|_| NodeError::PeerFull)
     }
 
+    /// Charge before taking a slot. Keep the permit for the whole RPC exchange.
+    pub fn admit_connection(&self, ip: Ipv4Addr) -> Result<IpSemaphorePermit, NodeError> {
+        // The outer counter drops the stream before decoding any request.
+        if self
+            .requests
+            .lock()
+            .unwrap()
+            .exceeds(ip, 1, 1_000, now_ms())
+        {
+            return Err(NodeError::PeerRateLimit);
+        }
+        self.try_permit(ip)
+    }
+
     pub(crate) fn receive(
         &self,
         listener: &TcpListener,
@@ -140,16 +155,7 @@ impl GossipLimits {
         let IpAddr::V4(ip) = addr.ip() else {
             return Err(rpc_error("gossip rpc requires IPv4"));
         };
-        // The outer counter drops the stream before decoding any request.
-        if self
-            .requests
-            .lock()
-            .unwrap()
-            .exceeds(ip, 1, 1_000, now_ms())
-        {
-            return Err(NodeError::PeerRateLimit);
-        }
-        let permit = self.try_permit(ip)?;
+        let permit = self.admit_connection(ip)?;
         let request = stream
             .recv_limited_bincode(REQUEST_LIMIT)
             .map_err(rpc_error)?;
@@ -187,7 +193,9 @@ impl GossipLimits {
         Ok(())
     }
 
-    pub(crate) fn range(
+    /// Charge an admissible inclusive span before consulting the retained bounds.
+    /// The bounds are the first parent round and the last available round.
+    pub fn range(
         &self,
         ip: Ipv4Addr,
         known_peer: bool,

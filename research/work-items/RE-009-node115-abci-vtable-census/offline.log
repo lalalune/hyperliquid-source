@@ -1,0 +1,28 @@
+$ git rev-parse --short HEAD
+4c52f0a9b3
+$ python3 -B research/work-items/RE-009-node115-abci-vtable-census/census.py --seeds
+seeds 2058
+$ python3 -B research/work-items/RE-009-node115-abci-vtable-census/census.py 
+seeds 2058
+tables with an abci slot 1356
+tables with every drop and method slot compared 1073
+uncompared slot targets 164 bytes 72969
+methods per table [(1, 112), (2, 1244)]
+tables with a drop function 714
+compared=yes components=abci tables=556
+compared=yes components=abci,rust-core tables=419
+compared=no components=abci tables=215
+compared=no components=abci,rust-core tables=53
+compared=yes components=abci,vendored-crates tables=37
+compared=yes components=abci,rust-alloc tables=24
+compared=yes components=abci,node-runtime tables=18
+compared=yes components=abci,foundation tables=17
+compared=no components=abci,rust-alloc tables=9
+compared=no components=abci,node-runtime tables=4
+compared=yes components=abci,action-wire tables=2
+compared=no components=abci,vendored-crates tables=1
+compared=no components=abci,vaults tables=1
+$ python3 -B research/work-items/RE-009-node115-abci-vtable-census/census.py --check
+tables 1356 equal
+$ python3 -B -c (method counts over every vtable-shaped table, capped at 12)
+[(1, 10419), (2, 1840), (3, 243), (4, 12), (5, 12), (6, 16), (7, 3), (8, 7), (12, 29)]

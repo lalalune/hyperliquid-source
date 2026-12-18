@@ -1,0 +1,41 @@
+{
+  "snapshot": "e1809c5c0c0feef690aaab3cecda7ae7914f8964",
+  "component": {
+    "id": "orderbook",
+    "patterns": [
+      "l1/book/*",
+      "l1/slab/*",
+      "l1/books.rs",
+      "l1/order_wire.rs"
+    ],
+    "implementation_paths": [
+      "src/node115-tif-name-codec",
+      "src/node115-post-broadcast-targets",
+      "src/node115-twap-tag4-cleanup",
+      "src/node115-level-change-record",
+      "src/node115-order-group-admission",
+      "src/node115-book-order-unlink",
+      "src/node115-mid-market-order-builder",
+      "src/node115-mid-market-plan",
+      "src/node115-order-ring-growth",
+      "src/node115-order-unlink-level",
+      "src/node115-priority-three",
+      "src/node115-twap-advance",
+      "src/node115-twap-finish",
+      "src/node115-twap-limit-price",
+      "src/node115-twap-quantity",
+      "src/node115-orderbook"
+    ]
+  },
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "catalogue_overlap": {
+    "start": "0x5b2fd20",
+    "end": "0x5b30155",
+    "overlapping_registered_windows": []
+  },
+  "scope": "New packet-local candidate; no registered implementation file modified. All byte-window shards searched for containing ranges; earlier drain-native excluded even though absent from this snapshot."
+}

@@ -1,0 +1,82 @@
+{
+  "candidate_length": 831,
+  "candidate_sha256": "a567305449365ca78c750702cc191de9401d042f4c453631257840501980de6a",
+  "comparison": "extent-mismatch",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "compiler_relocations": [
+    {
+      "addend": -4,
+      "offset": 53,
+      "symbol": "slice",
+      "type": 9
+    },
+    {
+      "addend": -4,
+      "offset": 140,
+      "symbol": "allocate",
+      "type": 9
+    },
+    {
+      "addend": -4,
+      "offset": 592,
+      "symbol": "grow",
+      "type": 9
+    },
+    {
+      "addend": -4,
+      "offset": 649,
+      "symbol": "release",
+      "type": 9
+    },
+    {
+      "addend": -4,
+      "offset": 678,
+      "symbol": "release",
+      "type": 9
+    },
+    {
+      "addend": -4,
+      "offset": 737,
+      "symbol": "allocation_error",
+      "type": 9
+    },
+    {
+      "addend": -4,
+      "offset": 771,
+      "symbol": "release",
+      "type": 9
+    },
+    {
+      "addend": -4,
+      "offset": 819,
+      "symbol": "release",
+      "type": 9
+    },
+    {
+      "addend": -4,
+      "offset": 827,
+      "symbol": "_Unwind_Resume",
+      "type": 4
+    }
+  ],
+  "flags": [
+    "--edition=2021",
+    "--crate-type=lib",
+    "--emit=obj",
+    "-Copt-level=3",
+    "-Cpanic=unwind"
+  ],
+  "masks": [],
+  "proposed_helper_bindings": {
+    "_Unwind_Resume": "0x63f0a50",
+    "allocate": "0x6355830",
+    "allocation_error": "0x141e264",
+    "grow": "0x5963a10",
+    "release": "0x635de30",
+    "slice": "0x5a31640"
+  },
+  "raw_equal": false,
+  "target_length": 1077,
+  "target_sha256": "cb58e917b9d3f709dfac73eeeb0d80cc7de0d8a470c4165045fd719cb8d1d335",
+  "two_build_bodies_and_relocations_equal": true
+}

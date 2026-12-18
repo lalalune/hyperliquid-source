@@ -39,7 +39,13 @@ class NativeLibsWave3TlsCensus115Tests(unittest.TestCase):
         return self.bodies[rec['source_offset']:rec['source_offset'] + n]
 
     def test_packet_verifies_against_node115_and_manifest(self):
-        self.mod.verify()
+        # Later label-only records refer to the same current sharded owners.
+        # Replay proves exact provenance and bytes before treating them as aliases.
+        proof_path = ROOT / 'research/work-items/RE-001-i3929-w14n46-tls-ownership/replay.py'
+        spec = importlib.util.spec_from_file_location('tls_ownership_proof', proof_path)
+        proof = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(proof)
+        proof.verify(self.mod)
         parsed = verify_packets.parse_manifest(PACKET / 'MANIFEST.sha256')
         self.assertGreaterEqual(len(parsed), 11)
         for digest, rel_path in parsed:

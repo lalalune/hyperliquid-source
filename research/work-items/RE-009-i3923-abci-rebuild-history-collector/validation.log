@@ -1,0 +1,49 @@
+Baseline: make doctor verify > work/w14-doctor-verify.log 2>&1
+Exit 0. Verified 10800 manifests and 79023 entries.
+Initial replay: comparator-control failure: last byte was inside final relocation field, so mask correctly accepted it. Control corrected to final CALL opcode offset 829. Original failure:
+Traceback (most recent call last):
+  File "<ROOT>/research/work-items/RE-009-i3923-abci-rebuild-history-collector/replay.py", line 169, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "<ROOT>/research/work-items/RE-009-i3923-abci-rebuild-history-collector/replay.py", line 121, in main
+    b=bytearray(native);b[i]^=1;assert not equal(c['body'],b,c['fields']);negative.append('unmasked byte '+str(i))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+Corrected replay: exit 0.
+{
+  "extent": 834,
+  "raw_equal": 804,
+  "equal_outside_relocations": 802,
+  "evaluated_placement_equal": 834,
+  "compiled_controls": {
+    "early-inline": {
+      "extent": 806,
+      "body_sha256": "4fe6171bf0713c5fea1182808117cf94d4e5fd7a501b041d27e8e3e19d773013",
+      "equal_except_fields": false,
+      "forward_bridge": true
+    },
+    "reverse-tree": {
+      "extent": 834,
+      "body_sha256": "99f767148263bb59651052bb3512b490c5344093f03a2f638e1e6f3248737ce0",
+      "equal_except_fields": true,
+      "forward_bridge": false
+    }
+  },
+  "tests_per_profile": 3,
+  "full_linked_identity": false
+}
+
+Isolated replays (each exit 0):
+(cd work/w14-layout-one && python3 research/work-items/RE-009-i3923-abci-rebuild-history-collector/replay.py)
+(cd work/w14-layout-two/deeper && python3 research/work-items/RE-009-i3923-abci-rebuild-history-collector/replay.py)
+Each layout contained only this packet and a copy of the authenticated target. All three compiler.hex hashes: 969b5474bd2ae6bcb54cce8eec8194832b3c6178829099911a88a806a1641592. All three comparison.json hashes: b4363dc757ede27c3c71ec794498f29e2ed89dedcbb9f4edf90672599ed02027.
+Final make verify > work/w14-final-verify.log 2>&1: exit 0.
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10801 evidence-packet manifests and 79036 entries (1 grandfathered rows reference no committed file).
+make doctor reports analysis_ready=true, exact_rebuild_ready=false. No full-node build identity is claimed. Full test suite and catalogue checks are assigned to coordinator.
+First staged diff check rejected trailing blank lines in alloc.rs, history.rs and tests.log (exit 2); no commit ran. Trimmed trailing blank lines and repeated replay/checks.
+After whitespace correction: root replay and both isolated replays exit 0. compiler.hex and comparison.json remain byte-identical to packet outputs in all three paths. Staged git diff --check passes.

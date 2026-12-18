@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-004-i3908-p02f-proposer-observer",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "1ae316032c7f356c0ba7939064ebd03baee2b14c418ccbf7ba84c1e4157166a3",
+ "windows": [
+  {
+   "id": "node115-fp-i3908-p02f-5945030",
+   "label": "consensus validator_set: LazyLock initializer of the proposer observer cell (parking_lot Mutex<Observer>, base observer constructor 0x1548bb0, sample Some(0.25)) (0x5945030)",
+   "component": "consensus",
+   "target": "node115",
+   "start": 93605936,
+   "end": 93606047,
+   "target_body_sha256": "279232a4a3a5a271a83fb165908e1779b87d69b31c18258631ead43715611368",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-p02f-proposer-observer/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "1ae316032c7f356c0ba7939064ebd03baee2b14c418ccbf7ba84c1e4157166a3"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-004-i3908-p02f-proposer-observer/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-p02f-proposer-observer/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 16,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".Lanon.845352dab538dda37471b48a3d5afdbb.0"
+   },
+   {
+    "offset": 29,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".LCPI3_0"
+   },
+   {
+    "offset": 45,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN18hl_i3908_p02f_base8Observer3new17he332e4fa7c90c2d7E"
+   },
+   {
+    "offset": 93,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "memcpy"
+   }
+  ]
+ ]
+}

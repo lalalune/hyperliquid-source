@@ -1,0 +1,635 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "inventory_fdes": 270,
+ "callees": 50,
+ "callee_bytes": 50823,
+ "by_owner": [
+  [
+   "lead",
+   "component:abci",
+   3
+  ],
+  [
+   "lead",
+   "component:assets",
+   6
+  ],
+  [
+   "lead",
+   "component:dex-registry",
+   2
+  ],
+  [
+   "lead",
+   "component:fees",
+   7
+  ],
+  [
+   "lead",
+   "component:risk",
+   1
+  ],
+  [
+   "lead",
+   "crate:rmp_serde",
+   2
+  ],
+  [
+   "lead",
+   "crate:serde_json",
+   11
+  ],
+  [
+   "lead",
+   "sysroot:std",
+   2
+  ],
+  [
+   "proved",
+   "component:risk",
+   2
+  ],
+  [
+   "proved",
+   "sysroot:core",
+   1
+  ],
+  [
+   "unknown",
+   "-",
+   13
+  ]
+ ],
+ "rows": [
+  {
+   "start": "0x226b810",
+   "bytes": 384,
+   "fees_callers": [
+    "0x2765730"
+   ],
+   "class": "lead",
+   "owner": "component:fees",
+   "rule": "callers-first-party",
+   "evidence": "all 4 callers"
+  },
+  {
+   "start": "0x24a5a00",
+   "bytes": 163,
+   "fees_callers": [
+    "0x273a730"
+   ],
+   "class": "unknown",
+   "owner": "",
+   "rule": "none",
+   "evidence": "no evidence of its own; its callers have different owners"
+  },
+  {
+   "start": "0x24a5ab0",
+   "bytes": 163,
+   "fees_callers": [
+    "0x2739fc0"
+   ],
+   "class": "lead",
+   "owner": "component:fees",
+   "rule": "callers-first-party",
+   "evidence": "all 1 callers"
+  },
+  {
+   "start": "0x24a5b60",
+   "bytes": 227,
+   "fees_callers": [
+    "0x2739570",
+    "0x273b200"
+   ],
+   "class": "unknown",
+   "owner": "",
+   "rule": "none",
+   "evidence": "no evidence of its own; its callers have different owners"
+  },
+  {
+   "start": "0x258e860",
+   "bytes": 169,
+   "fees_callers": [
+    "0x2765110",
+    "0x2765ac0"
+   ],
+   "class": "lead",
+   "owner": "crate:serde_json",
+   "rule": "library-location",
+   "evidence": "Locations of crate:serde_json"
+  },
+  {
+   "start": "0x2594b90",
+   "bytes": 322,
+   "fees_callers": [
+    "0x273ab80"
+   ],
+   "class": "lead",
+   "owner": "crate:serde_json",
+   "rule": "library-location",
+   "evidence": "Locations of crate:serde_json"
+  },
+  {
+   "start": "0x2745bb0",
+   "bytes": 607,
+   "fees_callers": [
+    "0x273ab80"
+   ],
+   "class": "lead",
+   "owner": "crate:serde_json",
+   "rule": "library-location",
+   "evidence": "Locations of crate:serde_json"
+  },
+  {
+   "start": "0x2745e10",
+   "bytes": 558,
+   "fees_callers": [
+    "0x273ab80"
+   ],
+   "class": "lead",
+   "owner": "crate:serde_json",
+   "rule": "library-location",
+   "evidence": "Locations of crate:serde_json"
+  },
+  {
+   "start": "0x277e390",
+   "bytes": 755,
+   "fees_callers": [
+    "0x2beafb0",
+    "0x2c59480"
+   ],
+   "class": "unknown",
+   "owner": "",
+   "rule": "none",
+   "evidence": "no evidence of its own; its callers have different owners"
+  },
+  {
+   "start": "0x282fe40",
+   "bytes": 410,
+   "fees_callers": [
+    "0x2739840"
+   ],
+   "class": "lead",
+   "owner": "component:abci",
+   "rule": "inventory",
+   "evidence": "only this inventory lists it"
+  },
+  {
+   "start": "0x2ec8740",
+   "bytes": 483,
+   "fees_callers": [
+    "0x2ed6f70"
+   ],
+   "class": "lead",
+   "owner": "crate:serde_json",
+   "rule": "library-location",
+   "evidence": "Locations of crate:serde_json"
+  },
+  {
+   "start": "0x38f2d80",
+   "bytes": 27,
+   "fees_callers": [
+    "0x3876290"
+   ],
+   "class": "lead",
+   "owner": "component:assets",
+   "rule": "callers-first-party",
+   "evidence": "all 1 callers"
+  },
+  {
+   "start": "0x3c003c0",
+   "bytes": 1085,
+   "fees_callers": [
+    "0x3c0e500"
+   ],
+   "class": "lead",
+   "owner": "component:risk",
+   "rule": "inventory",
+   "evidence": "only this inventory lists it"
+  },
+  {
+   "start": "0x3c11de0",
+   "bytes": 549,
+   "fees_callers": [
+    "0x3c0e500"
+   ],
+   "class": "lead",
+   "owner": "component:assets",
+   "rule": "inlined-location",
+   "evidence": "most Locations; they can be inlined"
+  },
+  {
+   "start": "0x3d0c310",
+   "bytes": 299,
+   "fees_callers": [
+    "0x3c18a80"
+   ],
+   "class": "proved",
+   "owner": "sysroot:core",
+   "rule": "drop-slot",
+   "evidence": "first slot of a vtable"
+  },
+  {
+   "start": "0x3d2c1d0",
+   "bytes": 193,
+   "fees_callers": [
+    "0x3c1cf50"
+   ],
+   "class": "lead",
+   "owner": "crate:serde_json",
+   "rule": "library-location",
+   "evidence": "Locations of crate:serde_json"
+  },
+  {
+   "start": "0x3d3b6c0",
+   "bytes": 1173,
+   "fees_callers": [
+    "0x36a1c20"
+   ],
+   "class": "lead",
+   "owner": "component:fees",
+   "rule": "callers-first-party",
+   "evidence": "all 1 callers"
+  },
+  {
+   "start": "0x3d4e560",
+   "bytes": 927,
+   "fees_callers": [
+    "0x3c0e500"
+   ],
+   "class": "proved",
+   "owner": "component:risk",
+   "rule": "own-location",
+   "evidence": "l1/src/spot_clearinghouse/cl_trait.rs:940"
+  },
+  {
+   "start": "0x3d517e0",
+   "bytes": 626,
+   "fees_callers": [
+    "0x36a3bf0",
+    "0x3c1e3a0"
+   ],
+   "class": "unknown",
+   "owner": "",
+   "rule": "none",
+   "evidence": "listed by several inventories: action-wire, l1-shared"
+  },
+  {
+   "start": "0x3d71740",
+   "bytes": 790,
+   "fees_callers": [
+    "0x54c5f30",
+    "0x54c64a0"
+   ],
+   "class": "unknown",
+   "owner": "",
+   "rule": "none",
+   "evidence": "no evidence of its own; its callers have different owners"
+  },
+  {
+   "start": "0x4144720",
+   "bytes": 2575,
+   "fees_callers": [
+    "0x3d35c40"
+   ],
+   "class": "lead",
+   "owner": "crate:rmp_serde",
+   "rule": "library-location",
+   "evidence": "Locations of crate:rmp_serde"
+  },
+  {
+   "start": "0x4199450",
+   "bytes": 486,
+   "fees_callers": [
+    "0x36a3760",
+    "0x36a3bf0",
+    "0x36a44d0",
+    "0x36a5100"
+   ],
+   "class": "unknown",
+   "owner": "",
+   "rule": "none",
+   "evidence": "no evidence of its own; its callers have different owners"
+  },
+  {
+   "start": "0x419fe50",
+   "bytes": 1314,
+   "fees_callers": [
+    "0x36a3bf0",
+    "0x36a44d0"
+   ],
+   "class": "unknown",
+   "owner": "",
+   "rule": "none",
+   "evidence": "no evidence of its own; its callers have different owners"
+  },
+  {
+   "start": "0x41a6090",
+   "bytes": 708,
+   "fees_callers": [
+    "0x36a38a0"
+   ],
+   "class": "lead",
+   "owner": "component:fees",
+   "rule": "callers-first-party",
+   "evidence": "all 3 callers"
+  },
+  {
+   "start": "0x42020f0",
+   "bytes": 869,
+   "fees_callers": [
+    "0x44859a0"
+   ],
+   "class": "lead",
+   "owner": "component:assets",
+   "rule": "inlined-location",
+   "evidence": "most Locations; they can be inlined"
+  },
+  {
+   "start": "0x4472010",
+   "bytes": 2946,
+   "fees_callers": [
+    "0x44859a0"
+   ],
+   "class": "proved",
+   "owner": "component:risk",
+   "rule": "own-location",
+   "evidence": "l1/src/clearinghouse/clearinghouse.rs:1545"
+  },
+  {
+   "start": "0x455c290",
+   "bytes": 627,
+   "fees_callers": [
+    "0x3c17590",
+    "0x3c193d0"
+   ],
+   "class": "lead",
+   "owner": "component:fees",
+   "rule": "callers-first-party",
+   "evidence": "all 2 callers"
+  },
+  {
+   "start": "0x457cbf0",
+   "bytes": 188,
+   "fees_callers": [
+    "0x36a58d0"
+   ],
+   "class": "lead",
+   "owner": "component:fees",
+   "rule": "callers-first-party",
+   "evidence": "all 1 callers"
+  },
+  {
+   "start": "0x464f440",
+   "bytes": 1719,
+   "fees_callers": [
+    "0x3c1cf50"
+   ],
+   "class": "lead",
+   "owner": "crate:serde_json",
+   "rule": "library-location",
+   "evidence": "Locations of crate:serde_json"
+  },
+  {
+   "start": "0x4667920",
+   "bytes": 169,
+   "fees_callers": [
+    "0x36a3dc0",
+    "0x36a4860"
+   ],
+   "class": "lead",
+   "owner": "crate:serde_json",
+   "rule": "library-location",
+   "evidence": "Locations of crate:serde_json"
+  },
+  {
+   "start": "0x4dbfd70",
+   "bytes": 275,
+   "fees_callers": [
+    "0x54c6f10",
+    "0x54c7b10"
+   ],
+   "class": "lead",
+   "owner": "component:assets",
+   "rule": "callers-first-party",
+   "evidence": "all 2 callers"
+  },
+  {
+   "start": "0x4e38270",
+   "bytes": 1115,
+   "fees_callers": [
+    "0x547aa70"
+   ],
+   "class": "unknown",
+   "owner": "",
+   "rule": "none",
+   "evidence": "no evidence of its own; its callers have different owners"
+  },
+  {
+   "start": "0x4e386d0",
+   "bytes": 2193,
+   "fees_callers": [
+    "0x547a880"
+   ],
+   "class": "unknown",
+   "owner": "",
+   "rule": "none",
+   "evidence": "no evidence of its own; its callers have different owners"
+  },
+  {
+   "start": "0x5078020",
+   "bytes": 169,
+   "fees_callers": [
+    "0x5496540",
+    "0x5496d10",
+    "0x5497eb0",
+    "0x5499f70"
+   ],
+   "class": "lead",
+   "owner": "crate:serde_json",
+   "rule": "library-location",
+   "evidence": "Locations of crate:serde_json"
+  },
+  {
+   "start": "0x50793a0",
+   "bytes": 229,
+   "fees_callers": [
+    "0x5499f70"
+   ],
+   "class": "lead",
+   "owner": "crate:serde_json",
+   "rule": "library-location",
+   "evidence": "Locations of crate:serde_json"
+  },
+  {
+   "start": "0x50f0280",
+   "bytes": 755,
+   "fees_callers": [
+    "0x54c2af0",
+    "0x54c4510"
+   ],
+   "class": "unknown",
+   "owner": "",
+   "rule": "none",
+   "evidence": "no evidence of its own; its callers have different owners"
+  },
+  {
+   "start": "0x5185200",
+   "bytes": 630,
+   "fees_callers": [
+    "0x54c6c90"
+   ],
+   "class": "lead",
+   "owner": "sysroot:std",
+   "rule": "library-location",
+   "evidence": "Locations of sysroot:std"
+  },
+  {
+   "start": "0x5185480",
+   "bytes": 630,
+   "fees_callers": [
+    "0x54c6a10"
+   ],
+   "class": "lead",
+   "owner": "sysroot:std",
+   "rule": "library-location",
+   "evidence": "Locations of sysroot:std"
+  },
+  {
+   "start": "0x5289e40",
+   "bytes": 2799,
+   "fees_callers": [
+    "0x56744b0"
+   ],
+   "class": "lead",
+   "owner": "crate:rmp_serde",
+   "rule": "library-location",
+   "evidence": "Locations of crate:rmp_serde"
+  },
+  {
+   "start": "0x52f6ef0",
+   "bytes": 772,
+   "fees_callers": [
+    "0x54961f0",
+    "0x5497ae0",
+    "0x5499a20"
+   ],
+   "class": "lead",
+   "owner": "component:fees",
+   "rule": "callers-first-party",
+   "evidence": "all 3 callers"
+  },
+  {
+   "start": "0x52f88e0",
+   "bytes": 676,
+   "fees_callers": [
+    "0x5496770",
+    "0x54981f0",
+    "0x549a430"
+   ],
+   "class": "unknown",
+   "owner": "",
+   "rule": "none",
+   "evidence": "no evidence of its own; its callers have different owners"
+  },
+  {
+   "start": "0x54df920",
+   "bytes": 2739,
+   "fees_callers": [
+    "0x54c6c90"
+   ],
+   "class": "lead",
+   "owner": "component:dex-registry",
+   "rule": "inlined-location",
+   "evidence": "most Locations; they can be inlined"
+  },
+  {
+   "start": "0x54e03e0",
+   "bytes": 2776,
+   "fees_callers": [
+    "0x54c6a10"
+   ],
+   "class": "lead",
+   "owner": "component:dex-registry",
+   "rule": "inlined-location",
+   "evidence": "most Locations; they can be inlined"
+  },
+  {
+   "start": "0x5671f40",
+   "bytes": 240,
+   "fees_callers": [
+    "0x5496d10"
+   ],
+   "class": "lead",
+   "owner": "crate:serde_json",
+   "rule": "library-location",
+   "evidence": "Locations of crate:serde_json"
+  },
+  {
+   "start": "0x58dd1e0",
+   "bytes": 2522,
+   "fees_callers": [
+    "0x54c6a10"
+   ],
+   "class": "lead",
+   "owner": "component:assets",
+   "rule": "inlined-location",
+   "evidence": "most Locations; they can be inlined"
+  },
+  {
+   "start": "0x58ddbc0",
+   "bytes": 2522,
+   "fees_callers": [
+    "0x54c6c90"
+   ],
+   "class": "lead",
+   "owner": "component:assets",
+   "rule": "inlined-location",
+   "evidence": "most Locations; they can be inlined"
+  },
+  {
+   "start": "0x593be40",
+   "bytes": 3206,
+   "fees_callers": [
+    "0x54c6a10"
+   ],
+   "class": "unknown",
+   "owner": "",
+   "rule": "none",
+   "evidence": "no evidence of its own; its callers have different owners"
+  },
+  {
+   "start": "0x593cad0",
+   "bytes": 3206,
+   "fees_callers": [
+    "0x54c6c90"
+   ],
+   "class": "unknown",
+   "owner": "",
+   "rule": "none",
+   "evidence": "no evidence of its own; its callers have different owners"
+  },
+  {
+   "start": "0x5b33240",
+   "bytes": 929,
+   "fees_callers": [
+    "0x54c6f10"
+   ],
+   "class": "lead",
+   "owner": "component:abci",
+   "rule": "inventory",
+   "evidence": "only this inventory lists it"
+  },
+  {
+   "start": "0x5b33d50",
+   "bytes": 929,
+   "fees_callers": [
+    "0x54c7b10"
+   ],
+   "class": "lead",
+   "owner": "component:abci",
+   "rule": "inventory",
+   "evidence": "only this inventory lists it"
+  }
+ ]
+}

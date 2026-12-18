@@ -1,0 +1,60 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Copyright (C) 2024 Free Software Foundation, Inc.
+This program is free software; you may redistribute it under the terms of
+the GNU General Public License version 3 or (at your option) any later version.
+This program has absolutely no warranty.
+Python 3.12.3
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x17a46a0 8 ce7c9f2135d1d0655b9b8d4f8d43058c1e6a551f4626aafff96ec80456cfe627
+FDE 0x17a6930 221 584c51fb44824bfe10b6562422c44c54d9254d2a6883ccc9182109024d914209
+FDE 0x17aad90 293 eb060bde248460509028bb6248ac187f98c580467fc65c3abb377d2425edcf88
+FDE 0x17a4570 304 c439648c5f1dda34d78b4eb37d0b80b2b9d87fd478265337a39b0470ae62c0ff
+vtable 0x641b588 [0, 8, 8, 24790688]
+vtable 0x641b530 [0, 8, 8, 24790384]
+callback complete raw 488b3fe9e8660000
+0x17a46a0 mov rdi, qword ptr [rdi]
+0x17a46a3 jmp 0x17aad90
+target helper: eight entry calls, final byte offset 7
+warning: struct `View` is never constructed
+  --> /home/user/jobs/8/research/work-items/RE-001-i11387-w14n43-h2-ping-debug/probe.rs:17:8
+   |
+17 | struct View<'a>(&'a [u8;8]);
+   |        ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+PASS complete callback with resolved PLT32; no masks: 488b3fe9e8660000
+helper raw mismatch retained 236 293 fb731c4297493293f587d34d94a0068000ef35c42e67bbe5ac377e60c185ee87 eb060bde248460509028bb6248ac187f98c580467fc65c3abb377d2425edcf88
+compiled alternative extra_reference 11 488b07488b38e900000000
+REJECT extra_reference
+compiled alternative no_reference 5 e900000000
+REJECT no_reference
+Traceback (most recent call last):
+  File "/home/user/jobs/8/research/work-items/RE-001-i11387-w14n43-h2-ping-debug/replay.py", line 115, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/user/jobs/8/research/work-items/RE-001-i11387-w14n43-h2-ping-debug/replay.py", line 97, in main
+    b,rr=obj_symbol(ob,name);print('compiled alternative',name,len(b),b.hex())
+         ^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/8/research/work-items/RE-001-i11387-w14n43-h2-ping-debug/replay.py", line 36, in obj_symbol
+    dest=sy.get_symbol(r['r_info_sym']);ds=elf.get_section(dest['st_shndx'])
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/.local/lib/python3.12/site-packages/elftools/elf/elffile.py", line 167, in get_section
+    section_header = self._get_section_header(n)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/.local/lib/python3.12/site-packages/elftools/elf/elffile.py", line 710, in _get_section_header
+    stream_pos = self._section_offset(n)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/.local/lib/python3.12/site-packages/elftools/elf/elffile.py", line 683, in _section_offset
+    return self['e_shoff'] + n * shentsize
+           ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+TypeError: unsupported operand type(s) for +: 'int' and 'str'

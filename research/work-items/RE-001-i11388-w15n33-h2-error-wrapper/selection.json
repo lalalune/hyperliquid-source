@@ -1,0 +1,34 @@
+{
+  "base_commit": "1f0f5564caf627047973d7736eff1c40ec380767",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "task": "RE-001 #11388 #3929",
+  "registry_overlap": [],
+  "focused_fde_record": {
+    "start_va": "0x1734ac0",
+    "end_va": "0x1734c56",
+    "size": "406",
+    "section": ".text",
+    "fde_va": "0x107d774",
+    "cie_va": "0x103d604",
+    "lsda_va": "0x19b470",
+    "unwind_index": "7389"
+  },
+  "focused_panic_records": [
+    {
+      "loc_va": "0x640dee8",
+      "str_va": "0x43992b",
+      "str_len": 41,
+      "file": "src/proto/h2/client.rs",
+      "line": 161,
+      "col": 33,
+      "xref_sites": [
+        {
+          "site_va": "0x1734c27",
+          "fde_start": "0x1734ac0",
+          "fde_end": "0x1734c56"
+        }
+      ]
+    }
+  ],
+  "prior_search": "Only inventories, caller tables, private-forks provenance and a census offline log mention this address; no prior independent reconstruction packet found. No mutable whole-registry hash is used."
+}

@@ -1,0 +1,269 @@
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000276a2d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35de160>:
+ 276a2d0:	41 57                	push   r15
+ 276a2d2:	41 56                	push   r14
+ 276a2d4:	41 55                	push   r13
+ 276a2d6:	41 54                	push   r12
+ 276a2d8:	53                   	push   rbx
+ 276a2d9:	48 83 ec 30          	sub    rsp,0x30
+ 276a2dd:	49 89 d6             	mov    r14,rdx
+ 276a2e0:	49 89 f7             	mov    r15,rsi
+ 276a2e3:	48 89 fb             	mov    rbx,rdi
+ 276a2e6:	49 bd 04 00 00 00 00 	movabs r13,0x8000000000000004
+ 276a2ed:	00 00 80
+ 276a2f0:	80 7a 0b 00          	cmp    BYTE PTR [rdx+0xb],0x0
+ 276a2f4:	74 36                	je     276a32c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35de104>
+ 276a2f6:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 276a2fb:	4c 89 f6             	mov    rsi,r14
+ 276a2fe:	ba 0d 00 00 00       	mov    edx,0xd
+ 276a303:	e8 68 d3 e7 ff       	call   25e7670 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3760dc0>
+ 276a308:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 276a30d:	48 83 f8 02          	cmp    rax,0x2
+ 276a311:	74 36                	je     276a349 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35de0e7>
+ 276a313:	48 8b 4c 24 10       	mov    rcx,QWORD PTR [rsp+0x10]
+ 276a318:	49 83 c5 fc          	add    r13,0xfffffffffffffffc
+ 276a31c:	4c 89 2b             	mov    QWORD PTR [rbx],r13
+ 276a31f:	48 89 43 08          	mov    QWORD PTR [rbx+0x8],rax
+ 276a323:	48 89 4b 10          	mov    QWORD PTR [rbx+0x10],rcx
+ 276a327:	e9 cd 03 00 00       	jmp    276a6f9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd37>
+ 276a32c:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 276a331:	4c 89 f6             	mov    rsi,r14
+ 276a334:	ba 0d 00 00 00       	mov    edx,0xd
+ 276a339:	e8 02 d6 e7 ff       	call   25e7940 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3760af0>
+ 276a33e:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 276a343:	48 83 f8 02          	cmp    rax,0x2
+ 276a347:	75 ca                	jne    276a313 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35de11d>
+ 276a349:	4d 8b 67 10          	mov    r12,QWORD PTR [r15+0x10]
+ 276a34d:	41 80 7e 0b 01       	cmp    BYTE PTR [r14+0xb],0x1
+ 276a352:	75 1e                	jne    276a372 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35de0be>
+ 276a354:	48 8d 35 17 c3 e8 fd 	lea    rsi,[rip+0xfffffffffde8c317]        # 5f6672 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5751dbe>
+ 276a35b:	ba 0f 00 00 00       	mov    edx,0xf
+ 276a360:	4c 89 f7             	mov    rdi,r14
+ 276a363:	e8 e8 e3 e7 ff       	call   25e8750 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x375fce0>
+ 276a368:	48 83 f8 02          	cmp    rax,0x2
+ 276a36c:	0f 85 78 03 00 00    	jne    276a6ea <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd46>
+ 276a372:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 276a377:	4c 89 f6             	mov    rsi,r14
+ 276a37a:	4c 89 e2             	mov    rdx,r12
+ 276a37d:	e8 ee f8 e7 ff       	call   25e9c70 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x375e7c0>
+ 276a382:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 276a387:	48 83 f8 02          	cmp    rax,0x2
+ 276a38b:	0f 85 54 03 00 00    	jne    276a6e5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd4b>
+ 276a391:	41 80 7e 0b 00       	cmp    BYTE PTR [r14+0xb],0x0
+ 276a396:	74 47                	je     276a3df <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35de051>
+ 276a398:	48 8d 35 e1 ed ce fd 	lea    rsi,[rip+0xfffffffffdceede1]        # 459180 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58ef2b0>
+ 276a39f:	ba 08 00 00 00       	mov    edx,0x8
+ 276a3a4:	4c 89 f7             	mov    rdi,r14
+ 276a3a7:	e8 a4 e3 e7 ff       	call   25e8750 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x375fce0>
+ 276a3ac:	48 83 f8 02          	cmp    rax,0x2
+ 276a3b0:	0f 85 34 03 00 00    	jne    276a6ea <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd46>
+ 276a3b6:	41 80 7e 0b 00       	cmp    BYTE PTR [r14+0xb],0x0
+ 276a3bb:	74 22                	je     276a3df <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35de051>
+ 276a3bd:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 276a3c2:	4c 89 f6             	mov    rsi,r14
+ 276a3c5:	ba 02 00 00 00       	mov    edx,0x2
+ 276a3ca:	e8 a1 d2 e7 ff       	call   25e7670 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3760dc0>
+ 276a3cf:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 276a3d4:	48 83 f8 02          	cmp    rax,0x2
+ 276a3d8:	74 26                	je     276a400 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35de030>
+ 276a3da:	e9 06 03 00 00       	jmp    276a6e5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd4b>
+ 276a3df:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 276a3e4:	4c 89 f6             	mov    rsi,r14
+ 276a3e7:	ba 02 00 00 00       	mov    edx,0x2
+ 276a3ec:	e8 4f d5 e7 ff       	call   25e7940 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3760af0>
+ 276a3f1:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 276a3f6:	48 83 f8 02          	cmp    rax,0x2
+ 276a3fa:	0f 85 e5 02 00 00    	jne    276a6e5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd4b>
+ 276a400:	4d 8b 67 18          	mov    r12,QWORD PTR [r15+0x18]
+ 276a404:	41 80 7e 0b 01       	cmp    BYTE PTR [r14+0xb],0x1
+ 276a409:	75 1e                	jne    276a429 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35de007>
+ 276a40b:	48 8d 35 f0 c8 e8 fd 	lea    rsi,[rip+0xfffffffffde8c8f0]        # 5f6d02 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x575172e>
+ 276a412:	ba 07 00 00 00       	mov    edx,0x7
+ 276a417:	4c 89 f7             	mov    rdi,r14
+ 276a41a:	e8 31 e3 e7 ff       	call   25e8750 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x375fce0>
+ 276a41f:	48 83 f8 02          	cmp    rax,0x2
+ 276a423:	0f 85 c1 02 00 00    	jne    276a6ea <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd46>
+ 276a429:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 276a42e:	4c 89 f6             	mov    rsi,r14
+ 276a431:	4c 89 e2             	mov    rdx,r12
+ 276a434:	e8 37 f8 e7 ff       	call   25e9c70 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x375e7c0>
+ 276a439:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 276a43e:	48 83 f8 02          	cmp    rax,0x2
+ 276a442:	0f 85 9d 02 00 00    	jne    276a6e5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd4b>
+ 276a448:	41 80 7e 0b 01       	cmp    BYTE PTR [r14+0xb],0x1
+ 276a44d:	75 1e                	jne    276a46d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddfc3>
+ 276a44f:	48 8d 35 3f c2 e8 fd 	lea    rsi,[rip+0xfffffffffde8c23f]        # 5f6695 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5751d9b>
+ 276a456:	ba 05 00 00 00       	mov    edx,0x5
+ 276a45b:	4c 89 f7             	mov    rdi,r14
+ 276a45e:	e8 ed e2 e7 ff       	call   25e8750 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x375fce0>
+ 276a463:	48 83 f8 02          	cmp    rax,0x2
+ 276a467:	0f 85 7d 02 00 00    	jne    276a6ea <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd46>
+ 276a46d:	49 8b 57 20          	mov    rdx,QWORD PTR [r15+0x20]
+ 276a471:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 276a476:	4c 89 f6             	mov    rsi,r14
+ 276a479:	e8 f2 f7 e7 ff       	call   25e9c70 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x375e7c0>
+ 276a47e:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 276a483:	48 83 f8 02          	cmp    rax,0x2
+ 276a487:	0f 85 58 02 00 00    	jne    276a6e5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd4b>
+ 276a48d:	4d 8b 67 28          	mov    r12,QWORD PTR [r15+0x28]
+ 276a491:	41 80 7e 0b 01       	cmp    BYTE PTR [r14+0xb],0x1
+ 276a496:	75 1e                	jne    276a4b6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddf7a>
+ 276a498:	48 8d 35 f0 c1 e8 fd 	lea    rsi,[rip+0xfffffffffde8c1f0]        # 5f668f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5751da1>
+ 276a49f:	ba 06 00 00 00       	mov    edx,0x6
+ 276a4a4:	4c 89 f7             	mov    rdi,r14
+ 276a4a7:	e8 a4 e2 e7 ff       	call   25e8750 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x375fce0>
+ 276a4ac:	48 83 f8 02          	cmp    rax,0x2
+ 276a4b0:	0f 85 34 02 00 00    	jne    276a6ea <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd46>
+ 276a4b6:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 276a4bb:	4c 89 f6             	mov    rsi,r14
+ 276a4be:	4c 89 e2             	mov    rdx,r12
+ 276a4c1:	e8 aa f7 e7 ff       	call   25e9c70 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x375e7c0>
+ 276a4c6:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 276a4cb:	48 83 f8 02          	cmp    rax,0x2
+ 276a4cf:	0f 85 10 02 00 00    	jne    276a6e5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd4b>
+ 276a4d5:	41 80 7e 0b 00       	cmp    BYTE PTR [r14+0xb],0x0
+ 276a4da:	74 1a                	je     276a4f6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddf3a>
+ 276a4dc:	48 8d 35 95 f7 ce fd 	lea    rsi,[rip+0xfffffffffdcef795]        # 459c78 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58ee7b8>
+ 276a4e3:	ba 08 00 00 00       	mov    edx,0x8
+ 276a4e8:	4c 89 f7             	mov    rdi,r14
+ 276a4eb:	e8 60 e2 e7 ff       	call   25e8750 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x375fce0>
+ 276a4f0:	48 83 f8 02          	cmp    rax,0x2
+ 276a4f4:	75 40                	jne    276a536 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddefa>
+ 276a4f6:	41 83 3f 01          	cmp    DWORD PTR [r15],0x1
+ 276a4fa:	75 26                	jne    276a522 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddf0e>
+ 276a4fc:	49 8b 57 08          	mov    rdx,QWORD PTR [r15+0x8]
+ 276a500:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 276a505:	4c 89 f6             	mov    rsi,r14
+ 276a508:	e8 63 f7 e7 ff       	call   25e9c70 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x375e7c0>
+ 276a50d:	48 8b 44 24 20       	mov    rax,QWORD PTR [rsp+0x20]
+ 276a512:	48 83 f8 02          	cmp    rax,0x2
+ 276a516:	75 36                	jne    276a54e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddee2>
+ 276a518:	4c 89 6c 24 08       	mov    QWORD PTR [rsp+0x8],r13
+ 276a51d:	4c 89 e8             	mov    rax,r13
+ 276a520:	eb 44                	jmp    276a566 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddeca>
+ 276a522:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 276a527:	4c 89 f6             	mov    rsi,r14
+ 276a52a:	e8 f1 fe af ff       	call   226a420 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3ade010>
+ 276a52f:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 276a534:	eb 30                	jmp    276a566 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddeca>
+ 276a536:	49 83 c5 fc          	add    r13,0xfffffffffffffffc
+ 276a53a:	4c 89 6c 24 08       	mov    QWORD PTR [rsp+0x8],r13
+ 276a53f:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 276a544:	48 89 54 24 18       	mov    QWORD PTR [rsp+0x18],rdx
+ 276a549:	e9 bc 01 00 00       	jmp    276a70a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd26>
+ 276a54e:	48 8b 4c 24 28       	mov    rcx,QWORD PTR [rsp+0x28]
+ 276a553:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 276a558:	48 89 4c 24 18       	mov    QWORD PTR [rsp+0x18],rcx
+ 276a55d:	49 8d 45 fc          	lea    rax,[r13-0x4]
+ 276a561:	48 89 44 24 08       	mov    QWORD PTR [rsp+0x8],rax
+ 276a566:	4c 39 e8             	cmp    rax,r13
+ 276a569:	0f 85 9b 01 00 00    	jne    276a70a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd26>
+ 276a56f:	41 80 7e 0b 01       	cmp    BYTE PTR [r14+0xb],0x1
+ 276a574:	75 1e                	jne    276a594 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35dde9c>
+ 276a576:	48 8d 35 18 c1 e8 fd 	lea    rsi,[rip+0xfffffffffde8c118]        # 5f6695 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5751d9b>
+ 276a57d:	ba 05 00 00 00       	mov    edx,0x5
+ 276a582:	4c 89 f7             	mov    rdi,r14
+ 276a585:	e8 c6 e1 e7 ff       	call   25e8750 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x375fce0>
+ 276a58a:	48 83 f8 02          	cmp    rax,0x2
+ 276a58e:	0f 85 56 01 00 00    	jne    276a6ea <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd46>
+ 276a594:	49 8b 57 30          	mov    rdx,QWORD PTR [r15+0x30]
+ 276a598:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 276a59d:	4c 89 f6             	mov    rsi,r14
+ 276a5a0:	e8 cb f6 e7 ff       	call   25e9c70 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x375e7c0>
+ 276a5a5:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 276a5aa:	48 83 f8 02          	cmp    rax,0x2
+ 276a5ae:	0f 85 31 01 00 00    	jne    276a6e5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd4b>
+ 276a5b4:	4d 8d 47 60          	lea    r8,[r15+0x60]
+ 276a5b8:	48 8d 15 cd f8 ce fd 	lea    rdx,[rip+0xfffffffffdcef8cd]        # 459e8c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58ee5a4>
+ 276a5bf:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 276a5c4:	b9 04 00 00 00       	mov    ecx,0x4
+ 276a5c9:	4c 89 f6             	mov    rsi,r14
+ 276a5cc:	e8 9f 4b 0c 00       	call   282f170 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35192c0>
+ 276a5d1:	4c 39 6c 24 08       	cmp    QWORD PTR [rsp+0x8],r13
+ 276a5d6:	0f 85 4a 01 00 00    	jne    276a726 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd0a>
+ 276a5dc:	4d 8d 47 6c          	lea    r8,[r15+0x6c]
+ 276a5e0:	48 8d 15 b3 c0 e8 fd 	lea    rdx,[rip+0xfffffffffde8c0b3]        # 5f669a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5751d96>
+ 276a5e7:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 276a5ec:	b9 09 00 00 00       	mov    ecx,0x9
+ 276a5f1:	4c 89 f6             	mov    rsi,r14
+ 276a5f4:	e8 77 4b 0c 00       	call   282f170 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35192c0>
+ 276a5f9:	4c 39 6c 24 08       	cmp    QWORD PTR [rsp+0x8],r13
+ 276a5fe:	0f 85 22 01 00 00    	jne    276a726 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd0a>
+ 276a604:	4d 8b 47 38          	mov    r8,QWORD PTR [r15+0x38]
+ 276a608:	48 8d 15 29 e8 ce fd 	lea    rdx,[rip+0xfffffffffdcee829]        # 458e38 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58ef5f8>
+ 276a60f:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 276a614:	b9 08 00 00 00       	mov    ecx,0x8
+ 276a619:	4c 89 f6             	mov    rsi,r14
+ 276a61c:	e8 1f 53 0c 00       	call   282f940 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3518af0>
+ 276a621:	4c 39 6c 24 08       	cmp    QWORD PTR [rsp+0x8],r13
+ 276a626:	0f 85 fa 00 00 00    	jne    276a726 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd0a>
+ 276a62c:	4d 8b 47 40          	mov    r8,QWORD PTR [r15+0x40]
+ 276a630:	48 8d 15 f9 f0 ce fd 	lea    rdx,[rip+0xfffffffffdcef0f9]        # 459730 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58eed00>
+ 276a637:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 276a63c:	b9 08 00 00 00       	mov    ecx,0x8
+ 276a641:	4c 89 f6             	mov    rsi,r14
+ 276a644:	e8 f7 52 0c 00       	call   282f940 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3518af0>
+ 276a649:	4c 39 6c 24 08       	cmp    QWORD PTR [rsp+0x8],r13
+ 276a64e:	0f 85 d2 00 00 00    	jne    276a726 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd0a>
+ 276a654:	4d 8b 47 48          	mov    r8,QWORD PTR [r15+0x48]
+ 276a658:	48 8d 15 44 c0 e8 fd 	lea    rdx,[rip+0xfffffffffde8c044]        # 5f66a3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5751d8d>
+ 276a65f:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 276a664:	b9 0c 00 00 00       	mov    ecx,0xc
+ 276a669:	4c 89 f6             	mov    rsi,r14
+ 276a66c:	e8 cf 52 0c 00       	call   282f940 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3518af0>
+ 276a671:	4c 39 6c 24 08       	cmp    QWORD PTR [rsp+0x8],r13
+ 276a676:	0f 85 aa 00 00 00    	jne    276a726 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd0a>
+ 276a67c:	49 8b 57 50          	mov    rdx,QWORD PTR [r15+0x50]
+ 276a680:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 276a685:	4c 89 f6             	mov    rsi,r14
+ 276a688:	e8 43 49 0c 00       	call   282efd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3519460>
+ 276a68d:	4c 39 6c 24 08       	cmp    QWORD PTR [rsp+0x8],r13
+ 276a692:	0f 85 8e 00 00 00    	jne    276a726 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd0a>
+ 276a698:	45 8b 47 78          	mov    r8d,DWORD PTR [r15+0x78]
+ 276a69c:	48 8d 15 1d a3 ce fd 	lea    rdx,[rip+0xfffffffffdcea31d]        # 4549c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58f3a70>
+ 276a6a3:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 276a6a8:	b9 10 00 00 00       	mov    ecx,0x10
+ 276a6ad:	4c 89 f6             	mov    rsi,r14
+ 276a6b0:	e8 1b 4c 0c 00       	call   282f2d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3519160>
+ 276a6b5:	4c 39 6c 24 08       	cmp    QWORD PTR [rsp+0x8],r13
+ 276a6ba:	75 6a                	jne    276a726 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd0a>
+ 276a6bc:	4d 8b 47 58          	mov    r8,QWORD PTR [r15+0x58]
+ 276a6c0:	48 8d 15 f4 bf e8 fd 	lea    rdx,[rip+0xfffffffffde8bff4]        # 5f66bb <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5751d75>
+ 276a6c7:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 276a6cc:	b9 03 00 00 00       	mov    ecx,0x3
+ 276a6d1:	4c 89 f6             	mov    rsi,r14
+ 276a6d4:	e8 67 54 0c 00       	call   282fb40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35188f0>
+ 276a6d9:	4c 39 6c 24 08       	cmp    QWORD PTR [rsp+0x8],r13
+ 276a6de:	75 46                	jne    276a726 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd0a>
+ 276a6e0:	4c 89 2b             	mov    QWORD PTR [rbx],r13
+ 276a6e3:	eb 14                	jmp    276a6f9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd37>
+ 276a6e5:	48 8b 54 24 10       	mov    rdx,QWORD PTR [rsp+0x10]
+ 276a6ea:	49 83 c5 fc          	add    r13,0xfffffffffffffffc
+ 276a6ee:	4c 89 2b             	mov    QWORD PTR [rbx],r13
+ 276a6f1:	48 89 43 08          	mov    QWORD PTR [rbx+0x8],rax
+ 276a6f5:	48 89 53 10          	mov    QWORD PTR [rbx+0x10],rdx
+ 276a6f9:	48 89 d8             	mov    rax,rbx
+ 276a6fc:	48 83 c4 30          	add    rsp,0x30
+ 276a700:	5b                   	pop    rbx
+ 276a701:	41 5c                	pop    r12
+ 276a703:	41 5d                	pop    r13
+ 276a705:	41 5e                	pop    r14
+ 276a707:	41 5f                	pop    r15
+ 276a709:	c3                   	ret
+ 276a70a:	48 8b 44 24 18       	mov    rax,QWORD PTR [rsp+0x18]
+ 276a70f:	48 89 43 10          	mov    QWORD PTR [rbx+0x10],rax
+ 276a713:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 276a718:	48 89 03             	mov    QWORD PTR [rbx],rax
+ 276a71b:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+ 276a720:	48 89 43 08          	mov    QWORD PTR [rbx+0x8],rax
+ 276a724:	eb d3                	jmp    276a6f9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd37>
+ 276a726:	48 8b 44 24 18       	mov    rax,QWORD PTR [rsp+0x18]
+ 276a72b:	48 89 43 10          	mov    QWORD PTR [rbx+0x10],rax
+ 276a72f:	0f 10 44 24 08       	movups xmm0,XMMWORD PTR [rsp+0x8]
+ 276a734:	0f 11 03             	movups XMMWORD PTR [rbx],xmm0
+ 276a737:	eb c0                	jmp    276a6f9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35ddd37>

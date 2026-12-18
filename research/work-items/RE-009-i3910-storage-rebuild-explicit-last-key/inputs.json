@@ -1,0 +1,36 @@
+{
+  "base": "75ac873a2a21732445f18a81b10253ae1b1e398e",
+  "helper": {
+    "path": "src/node115-db/src/block_reader/hash_index.rs",
+    "sha256": "80971ae6858a809a8b12770dcd9e599e6ba47faeed1741930f8fb96bfc0e1590"
+  },
+  "component": {
+    "id": "storage",
+    "name": "Storage and snapshots",
+    "patterns": [
+      "db/*"
+    ],
+    "depends_on": [
+      "foundation",
+      "serialization"
+    ],
+    "scope": "RocksDB wrappers, block readers and database lifecycle",
+    "first_task": "Recover key/value schemas and snapshot versioning before replay.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/node115-snapshot-selectors",
+      "src/node115-db-hub-byte-key",
+      "src/node115-owned-db-open",
+      "src/node115-block-handle-codec",
+      "src/node115-indexed-artifact-variant",
+      "src/node115-checkpoint-discovery",
+      "src/node115-replica-end-height",
+      "src/node115-db"
+    ]
+  },
+  "seeds": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  }
+}

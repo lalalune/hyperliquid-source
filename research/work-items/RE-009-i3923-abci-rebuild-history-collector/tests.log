@@ -1,0 +1,47 @@
+
+running 3 tests
+test cases::every_flat_split_and_take_boundary ... ok
+test cases::multilevel_tree_and_borrow_identity ... ok
+test cases::partially_consumed_inputs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+
+running 3 tests
+test cases::every_flat_split_and_take_boundary ... ok
+test cases::multilevel_tree_and_borrow_identity ... ok
+test cases::partially_consumed_inputs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+
+running 3 tests
+test cases::every_flat_split_and_take_boundary ... FAILED
+test cases::multilevel_tree_and_borrow_identity ... ok
+test cases::partially_consumed_inputs ... FAILED
+
+failures:
+
+---- cases::every_flat_split_and_take_boundary stdout ----
+
+thread 'cases::every_flat_split_and_take_boundary' (865897) panicked at /home/user/jobs/3/work/history-collector-replay/bad-flat/cases.rs:8:41:
+assertion `left == right` failed
+  left: 18446744073709547520
+ right: 18446744073709547519
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- cases::partially_consumed_inputs stdout ----
+
+thread 'cases::partially_consumed_inputs' (865899) panicked at /home/user/jobs/3/work/history-collector-replay/bad-flat/cases.rs:8:41:
+assertion `left == right` failed
+  left: 18446744073709547537
+ right: 18446744073709547520
+
+
+failures:
+    cases::every_flat_split_and_take_boundary
+    cases::partially_consumed_inputs
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
