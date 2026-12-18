@@ -146,11 +146,15 @@ impl UserIp {
                     cf_ip = Some(ip);
                 }
             } else if name.eq_ignore_ascii_case("x-forwarded-for") && xff_ip.is_none() {
-                if let Some(first) = value.split(',').next() {
-                    if let Ok(ip) = first.trim().parse::<IpAddr>() {
-                        xff_ip = Some(ip);
-                    }
-                }
+                // First *valid* hop wins, as with cf-connecting-ip
+                // above: proxies prepend placeholders such as
+                // `unknown` for hops they cannot name, and stopping
+                // at that first entry charges the rate limiter to the
+                // socket peer (the proxy) for every such client
+                // instead of to the client named by the next hop.
+                xff_ip = value
+                    .split(',')
+                    .find_map(|hop| hop.trim().parse::<IpAddr>().ok());
             }
         }
         Self(cf_ip.or(xff_ip).unwrap_or(peer_ip))
@@ -529,6 +533,33 @@ mod tests {
         // though the queue front (t=100_000) is not.
         assert_eq!(limiter.used_weight(ip, 100_001), 20);
         assert_eq!(limiter.entries[&ip].len(), 1);
+    }
+
+    #[test]
+    fn invalid_first_x_forwarded_for_hop_falls_through_to_the_next_hop() {
+        let peer: IpAddr = "192.0.2.1".parse().unwrap();
+        for xff in [
+            "unknown, 203.0.113.8, 198.51.100.9",
+            ", 203.0.113.8",
+            "not-an-ip, 203.0.113.8",
+        ] {
+            let resolved = UserIp::from_headers(peer, [("x-forwarded-for", xff)]);
+            assert_eq!(
+                resolved.ip(),
+                "203.0.113.8".parse::<IpAddr>().unwrap(),
+                "{xff}"
+            );
+        }
+        // No valid hop at all still falls back to the socket peer, and
+        // a valid first hop still wins over later hops.
+        assert_eq!(
+            UserIp::from_headers(peer, [("x-forwarded-for", "unknown, also-unknown")]).ip(),
+            peer
+        );
+        assert_eq!(
+            UserIp::from_headers(peer, [("x-forwarded-for", "203.0.113.8, 198.51.100.9")]).ip(),
+            "203.0.113.8".parse::<IpAddr>().unwrap()
+        );
     }
 
     #[test]
