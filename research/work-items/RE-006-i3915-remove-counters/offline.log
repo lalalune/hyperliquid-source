@@ -1,0 +1,68 @@
+RE-006-i3915-remove-counters a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+0x649cbf0 b'base/src/l1_map/entry.rs' 60 13 b'Out of bounds access' 0x64df770 -> 0x1680bd0
+0x649cc08 b'base/src/l1_map/entry.rs' 64 17 b'Out of bounds access' 0x64df770 -> 0x1680bd0
+callee extents [('0x4ef4560', 363), ('0x4eff000', 316), ('0x582c250', 164), ('0x4dc85c0', 1103), ('0x4da8ba0', 411), ('0x4dc7110', 1096), ('0x4da51e0', 327), ('0x51d4750', 461)]
+key order 7c76a7cd8fa5f048c6ca2519ca3472c47850e34bd8aa73993a801ee084f6519f 616a8b04616a8b04616a8b04616a8b04 ['0x51d47e1', '0x51d47e1', '0x51d47e1', '0x51d47e1']
+2 helper controls
+low_one 0x5913430 0x591367a fde 0xfb4a9c 586 877967747f5254e5a9f0cb7a6f2b4602fabd3af9fed6a1defc648727f698227a
+[('0x37', '0x4ef4560'), ('0x76', '0x4eff000'), ('0xb9', '0x582c250'), ('0x10d', '0x4dc85c0'), ('0x19c', '0x4da8ba0'), ('0x1e7', '0x4dc7110'), ('0x1ef', '0x4da51e0'), ('0x201', '0x51d4750'), ('0x22b', 'qword ptr [rip + 0xbcc10f]'), ('0x244', 'qword ptr [rip + 0xbcc0f6]')]
+0x58e1f40 ['0x58e247c', '0x58e28a9']
+11 target controls
+high_zero 0x5913680 0x59138c7 fde 0xfb4aec 583 fad35b1d159eb984823d0a215fd969e3cc3031235211c2da935e493855602019
+[('0x37', '0x4ef4560'), ('0x76', '0x4eff000'), ('0xb9', '0x582c250'), ('0x10d', '0x4dc85c0'), ('0x19c', '0x4da8ba0'), ('0x1e7', '0x4dc7110'), ('0x1ef', '0x4da51e0'), ('0x1fe', '0x51d4750'), ('0x228', 'qword ptr [rip + 0xbcbec2]'), ('0x241', 'qword ptr [rip + 0xbcbea9]')]
+0x58e36c0 ['0x58e3c79', '0x58e40ba']
+0x58ef750 ['0x58f17e5']
+11 target controls
+low_zero 0x59138d0 0x5913b17 fde 0xfb4b3c 583 ccc889b53a94f68f5a99f77b649681fa164d1322f91d54230cbdc7977aee6a68
+[('0x37', '0x4ef4560'), ('0x76', '0x4eff000'), ('0xb9', '0x582c250'), ('0x10d', '0x4dc85c0'), ('0x19c', '0x4da8ba0'), ('0x1e7', '0x4dc7110'), ('0x1ef', '0x4da51e0'), ('0x1fe', '0x51d4750'), ('0x228', 'qword ptr [rip + 0xbcbc72]'), ('0x241', 'qword ptr [rip + 0xbcbc59]')]
+0x58e2a80 ['0x58e3039', '0x58e347a']
+0x58f1c20 ['0x58f3cb5']
+11 target controls
+high_one 0x5913b20 0x5913d6a fde 0xfb4b8c 586 230ed9d4a281660e9a85f59fac78ad9d2e64fb278995d093d27c7bf6d400f82e
+[('0x37', '0x4ef4560'), ('0x76', '0x4eff000'), ('0xb9', '0x582c250'), ('0x10d', '0x4dc85c0'), ('0x19c', '0x4da8ba0'), ('0x1e7', '0x4dc7110'), ('0x1ef', '0x4da51e0'), ('0x201', '0x51d4750'), ('0x22b', 'qword ptr [rip + 0xbcba1f]'), ('0x244', 'qword ptr [rip + 0xbcba06]')]
+0x58e1400 ['0x58e193c', '0x58e1d69']
+11 target controls
+two identical builds baseline
+low_one unmatched 492 vs 586 864724b3ba1448543139e560ae8aa29219f5c3f4fc1544d6525cfe75215f90b7 2 object controls
+RELA [('0x3e', 4), ('0x80', 4), ('0xc2', 4), ('0x106', 4), ('0x17a', 4), ('0x1a3', 4), ('0x1ab', 4), ('0x1bd', 4), ('0x1d6', 2), ('0x1dd', 2), ('0x1e8', 9)]
+high_zero unmatched 489 vs 583 6ddeb6ceaa1357dad157e5297212f6ae2649a06db292da86c2d660721161cbb7 2 object controls
+RELA [('0x3e', 4), ('0x80', 4), ('0xc2', 4), ('0x106', 4), ('0x17a', 4), ('0x1a3', 4), ('0x1ab', 4), ('0x1ba', 4), ('0x1d3', 2), ('0x1da', 2), ('0x1e5', 9)]
+low_zero unmatched 489 vs 583 21cf08f81a6dbdf0ca0711332d97cd29a50caa465b5ee41b27ed9d7bd57d099b 2 object controls
+RELA [('0x3e', 4), ('0x80', 4), ('0xc2', 4), ('0x106', 4), ('0x17a', 4), ('0x1a3', 4), ('0x1ab', 4), ('0x1ba', 4), ('0x1d3', 2), ('0x1da', 2), ('0x1e5', 9)]
+high_one unmatched 492 vs 586 77ee6fb5cb21aad400b60fd0bf473e5d2419c7057152c1c65f8099dc32d11c07 2 object controls
+RELA [('0x3e', 4), ('0x80', 4), ('0xc2', 4), ('0x106', 4), ('0x17a', 4), ('0x1a3', 4), ('0x1ab', 4), ('0x1bd', 4), ('0x1d6', 2), ('0x1dd', 2), ('0x1e8', 9)]
+two identical builds -Cllvm-args=-jump-threading-threshold=0
+low_one unmatched 584 vs 586 e542d725f5e1fff87bbd39fc1de6a23242b8324e274e7f4238d82b0a8123a35a 2 object controls
+RELA [('0x3e', 4), ('0x80', 4), ('0xc2', 4), ('0x106', 4), ('0x187', 4), ('0x1e6', 4), ('0x1ee', 4), ('0x200', 4), ('0x219', 2), ('0x220', 2), ('0x22b', 9), ('0x232', 2), ('0x239', 2), ('0x244', 9)]
+high_zero unmatched 581 vs 583 8d6059f7b0db8ebdc2291d74521a9bb42174baeaab6c8725186994781d5c6bf7 2 object controls
+RELA [('0x3e', 4), ('0x80', 4), ('0xc2', 4), ('0x106', 4), ('0x187', 4), ('0x1e6', 4), ('0x1ee', 4), ('0x1fd', 4), ('0x216', 2), ('0x21d', 2), ('0x228', 9), ('0x22f', 2), ('0x236', 2), ('0x241', 9)]
+low_zero unmatched 581 vs 583 c34ddc3e9035d167403e3021563947af3e5493d520e8d408d884e85181181490 2 object controls
+RELA [('0x3e', 4), ('0x80', 4), ('0xc2', 4), ('0x106', 4), ('0x187', 4), ('0x1e6', 4), ('0x1ee', 4), ('0x1fd', 4), ('0x216', 2), ('0x21d', 2), ('0x228', 9), ('0x22f', 2), ('0x236', 2), ('0x241', 9)]
+high_one unmatched 584 vs 586 e576644b6e913b97917842b43c2355983f758472202014c3502859bd0713fbdf 2 object controls
+RELA [('0x3e', 4), ('0x80', 4), ('0xc2', 4), ('0x106', 4), ('0x187', 4), ('0x1e6', 4), ('0x1ee', 4), ('0x200', 4), ('0x219', 2), ('0x220', 2), ('0x22b', 9), ('0x232', 2), ('0x239', 2), ('0x244', 9)]
+two-unit probes: 4 FDEs 2338 bytes, 0 aligned, 0 registered, 62 controls
+one codegen unit, two identical builds -Cllvm-args=-jump-threading-threshold=0
+low_one 0x5913430 586 f17b09edaf418b91f8c5b664031b11c63afdc250648fc815ffbcecbd357113a8 2 object controls
+RELA [('0x38', 4), ('0x82', 4), ('0xc4', 4), ('0x108', 4), ('0x189', 4), ('0x1e8', 4), ('0x1f0', 4), ('0x202', 4), ('0x21b', 2), ('0x222', 2), ('0x22d', 9), ('0x234', 2), ('0x23b', 2), ('0x246', 9)]
+equal 222 of 586 outside RELA 216 of 530
+difference bitmap, LSB first 000000010200000f40a0bfffffffffffffffffffff7e6abfffebfffefffffffdffffffffffffdffffffeff7fbfdfcdfeff7fffff0700081209000220000f0f003d0000581ce0b038c001
+high_zero 0x5913680 583 bbbb0492c9bbef453581d108b5de685c0aef4afbe281b3ca2f5215717afe89c6 2 object controls
+RELA [('0x38', 4), ('0x82', 4), ('0xc4', 4), ('0x108', 4), ('0x189', 4), ('0x1e8', 4), ('0x1f0', 4), ('0x1ff', 4), ('0x218', 2), ('0x21f', 2), ('0x22a', 9), ('0x231', 2), ('0x238', 2), ('0x243', 9)]
+equal 219 of 583 outside RELA 213 of 527
+difference bitmap, LSB first 000000010200000f40a0bfffffffffffffffffffff7e6abfffebfffefffffffdffffffffffffdffffffeff7fbfdfcdfeff7fffff0700081209000220000f0fa00700008b031c160738
+low_zero 0x59138d0 583 b2f92497c3cc1885aa99b07d6ae052e59d1ab1d1a82b074428b26a33372d2317 2 object controls
+RELA [('0x38', 4), ('0x82', 4), ('0xc4', 4), ('0x108', 4), ('0x189', 4), ('0x1e8', 4), ('0x1f0', 4), ('0x1ff', 4), ('0x218', 2), ('0x21f', 2), ('0x22a', 9), ('0x231', 2), ('0x238', 2), ('0x243', 9)]
+equal 219 of 583 outside RELA 213 of 527
+difference bitmap, LSB first 000000010200000f40a0bfffffffffffffffffffff7e6abfffebfffefffffffdffffffffffffdffffffeff7fbfdfcdfeff7fffff0700081209000220000f0fa00700008b031c160738
+high_one 0x5913b20 586 0c7eaf6d0720f8e8ed5fb7ee61640fb7c016943f3e2342c2d79f8893fd797b3b 2 object controls
+RELA [('0x38', 4), ('0x82', 4), ('0xc4', 4), ('0x108', 4), ('0x189', 4), ('0x1e8', 4), ('0x1f0', 4), ('0x202', 4), ('0x21b', 2), ('0x222', 2), ('0x22d', 9), ('0x234', 2), ('0x23b', 2), ('0x246', 9)]
+equal 222 of 586 outside RELA 216 of 530
+difference bitmap, LSB first 000000010200000f40a0bfffffffffffffffffffff7e6abfffebfffefffffffdffffffffffffdffffffeff7fbfdfcdfeff7fffff0700081209000220000f0f003d0000581ce0b038c001
+4 aligned FDEs, 882 of 2338 equal, 0 qualified, 0 registered, 70 controls

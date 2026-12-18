@@ -1,0 +1,154 @@
+RE-005 #3912 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  ../../artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Build 1. RE-010 harness, extracted object and comparison hashes
+symbols.json 6597b724580901506abe06dc54f351db4a510602bdafcfe69f887ad44f8be005
+objects.json 8751588e6bdd48d6bfb17f3bbddc052cc6a20b0ec57c9721418a4fe239ab6d6d
+comparison.json 77e58a74925b497f60c462486975df1a8684433c342fa6126b60cd0ec2bd0724
+placed.bin f561ccbfac82fe8a7694f53d1ba81096974f446712aa6a1175ecfccb72b1a9ab
+Build 2. reverse.py --build work/repeat4 --write
+    Finished `release` profile [optimized] target(s) in 54.36s
+    Finished `release` profile [optimized] target(s) in 54.31s
+    Finished `release` profile [optimized] target(s) in 47.98s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {"equal_bytes": [14425, 15939], "mutations_rejected": 25, "placed": {"GOTPCREL": 24, "PLT32": 258, "bytes": 134, "data": 7, "table": 3}, "raw_equal": 16, "residual": {"bytes": 4, "symbol": 16}, "shifts_rejected": 426, "size": 16005, "windows": 25}
+Additional frames {"alternatives": 17, "distinct_cies": 1, "fde_bytes": 600, "negative_controls": 68, "raw_equal_after_placement": 8, "text_bytes": 6735, "writers": 8}
+6597b724580901506abe06dc54f351db4a510602bdafcfe69f887ad44f8be005  symbols.json
+8751588e6bdd48d6bfb17f3bbddc052cc6a20b0ec57c9721418a4fe239ab6d6d  objects.json
+77e58a74925b497f60c462486975df1a8684433c342fa6126b60cd0ec2bd0724  comparison.json
+f561ccbfac82fe8a7694f53d1ba81096974f446712aa6a1175ecfccb72b1a9ab  placed.bin
+fields.py --objects on each DEFAULT12 build
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 1a8eea582a603e4e77f8ca9795c78c107916ffa622c5b50397402fceaaace2f2
+0x2459210 120 120 relocation-qualified
+0x2458ea0 159 156 extent mismatch
+0x2458850 138 138 relocation-qualified
+0x2459dc0 145 145 relocation-qualified
+0x24580c0 92 107 extent mismatch
+0x2458a00 133 133 relocation-qualified
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 1a8eea582a603e4e77f8ca9795c78c107916ffa622c5b50397402fceaaace2f2
+0x2459210 120 120 relocation-qualified
+0x2458ea0 159 156 extent mismatch
+0x2458850 138 138 relocation-qualified
+0x2459dc0 145 145 relocation-qualified
+0x24580c0 92 107 extent mismatch
+0x2458a00 133 133 relocation-qualified
+wrapper.py --objects work/wrap4/target12 then --build work/wrap-clean4
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x24580c0 36834bc3d98cf0585411abd83047362fa72d5b5e2392042a77841eea0e61049b 887 [1241, 342] [1184, 348] 93
+    Finished `release` profile [optimized] target(s) in 30.04s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x24580c0 36834bc3d98cf0585411abd83047362fa72d5b5e2392042a77841eea0e61049b 887 [1241, 342] [1184, 348] 93
+AgentSendAssetAction
+
+../../artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002409cc0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x393e770>:
+ 2409cc0:	53                   	push   rbx
+ 2409cc1:	48 83 ec 30          	sub    rsp,0x30
+ 2409cc5:	48 89 fb             	mov    rbx,rdi
+ 2409cc8:	48 8d 15 dc 42 1e fe 	lea    rdx,[rip+0xfffffffffe1e42dc]        # 5edfab <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x575a485>
+ 2409ccf:	48 8d 7c 24 18       	lea    rdi,[rsp+0x18]
+ 2409cd4:	b9 14 00 00 00       	mov    ecx,0x14
+ 2409cd9:	41 b8 07 00 00 00    	mov    r8d,0x7
+ 2409cdf:	e8 dc 5f 20 00       	call   260fcc0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3738770>
+ 2409ce4:	0f b6 44 24 18       	movzx  eax,BYTE PTR [rsp+0x18]
+ 2409ce9:	3c 02                	cmp    al,0x2
+ 2409ceb:	75 0b                	jne    2409cf8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x393e738>
+ 2409ced:	48 8b 44 24 20       	mov    rax,QWORD PTR [rsp+0x20]
+ 2409cf2:	48 83 c4 30          	add    rsp,0x30
+ 2409cf6:	5b                   	pop    rbx
+ 2409cf7:	c3                   	ret
+ 2409cf8:	8b 4c 24 19          	mov    ecx,DWORD PTR [rsp+0x19]
+ 2409cfc:	8b 54 24 1c          	mov    edx,DWORD PTR [rsp+0x1c]
+ 2409d00:	89 54 24 0c          	mov    DWORD PTR [rsp+0xc],edx
+ 2409d04:	89 4c 24 09          	mov    DWORD PTR [rsp+0x9],ecx
+ 2409d08:	48 8b 4c 24 20       	mov    rcx,QWORD PTR [rsp+0x20]
+ 2409d0d:	88 44 24 08          	mov    BYTE PTR [rsp+0x8],al
+ 2409d11:	48 89 4c 24 10       	mov    QWORD PTR [rsp+0x10],rcx
+ 2409d16:	3c 01                	cmp    al,0x1
+ 2409d18:	0f 84 3e 01 00 00    	je     2409e5c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x393e5d4>
+ 2409d1e:	48 8d 35 02 36 1e fe 	lea    rsi,[rip+0xfffffffffe1e3602]        # 5ed327 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x575b109>
+ 2409d25:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 2409d2a:	ba 0b 00 00 00       	mov    edx,0xb
+ 2409d2f:	48 89 d9             	mov    rcx,rbx
+ 2409d32:	e8 d9 8e 18 00       	call   2592c10 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x37b5820>
+ 2409d37:	48 85 c0             	test   rax,rax
+ 2409d3a:	75 b6                	jne    2409cf2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x393e73e>
+ 2409d3c:	80 7c 24 08 01       	cmp    BYTE PTR [rsp+0x8],0x1
+ 2409d41:	0f 84 15 01 00 00    	je     2409e5c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x393e5d4>
+ 2409d47:	48 8d 4b 18          	lea    rcx,[rbx+0x18]
+ 2409d4b:	48 8d 35 8d 36 1e fe 	lea    rsi,[rip+0xfffffffffe1e368d]        # 5ed3df <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x575b051>
+ 2409d52:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 2409d57:	ba 09 00 00 00       	mov    edx,0x9
+ 2409d5c:	e8 af 8e 18 00       	call   2592c10 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x37b5820>
+ 2409d61:	48 85 c0             	test   rax,rax
+ 2409d64:	75 8c                	jne    2409cf2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x393e73e>
+ 2409d66:	80 7c 24 08 01       	cmp    BYTE PTR [rsp+0x8],0x1
+ 2409d6b:	0f 84 eb 00 00 00    	je     2409e5c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x393e5d4>
+ 2409d71:	48 8d 4b 30          	lea    rcx,[rbx+0x30]
+ 2409d75:	48 8d 35 6c 36 1e fe 	lea    rsi,[rip+0xfffffffffe1e366c]        # 5ed3e8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x575b048>
+ 2409d7c:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 2409d81:	ba 0e 00 00 00       	mov    edx,0xe
+ 2409d86:	e8 85 8e 18 00       	call   2592c10 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x37b5820>
+ 2409d8b:	48 85 c0             	test   rax,rax
+ 2409d8e:	0f 85 5e ff ff ff    	jne    2409cf2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x393e73e>
+ 2409d94:	80 7c 24 08 01       	cmp    BYTE PTR [rsp+0x8],0x1
+ 2409d99:	0f 84 bd 00 00 00    	je     2409e5c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x393e5d4>
+ 2409d9f:	48 8d 4b 48          	lea    rcx,[rbx+0x48]
+ 2409da3:	48 8d 35 cc 35 1e fe 	lea    rsi,[rip+0xfffffffffe1e35cc]        # 5ed376 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x575b0ba>
+ 2409daa:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 2409daf:	ba 05 00 00 00       	mov    edx,0x5
+ 2409db4:	e8 57 8e 18 00       	call   2592c10 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x37b5820>
+ 2409db9:	48 85 c0             	test   rax,rax
+ 2409dbc:	0f 85 30 ff ff ff    	jne    2409cf2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x393e73e>
+ 2409dc2:	80 7c 24 08 01       	cmp    BYTE PTR [rsp+0x8],0x1
+ 2409dc7:	0f 84 8f 00 00 00    	je     2409e5c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x393e5d4>
+ 2409dcd:	48 8d 4b 60          	lea    rcx,[rbx+0x60]
+ 2409dd1:	48 8d 35 5a 35 1e fe 	lea    rsi,[rip+0xfffffffffe1e355a]        # 5ed332 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x575b0fe>
+ 2409dd8:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 2409ddd:	ba 06 00 00 00       	mov    edx,0x6
+ 2409de2:	e8 29 8e 18 00       	call   2592c10 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x37b5820>
+ 2409de7:	48 85 c0             	test   rax,rax
+ 2409dea:	0f 85 02 ff ff ff    	jne    2409cf2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x393e73e>
+ 2409df0:	80 7c 24 08 01       	cmp    BYTE PTR [rsp+0x8],0x1
+ 2409df5:	74 65                	je     2409e5c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x393e5d4>
+ 2409df7:	48 8d 4b 78          	lea    rcx,[rbx+0x78]
+ 2409dfb:	48 8d 35 f4 35 1e fe 	lea    rsi,[rip+0xfffffffffe1e35f4]        # 5ed3f6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x575b03a>
+ 2409e02:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 2409e07:	ba 0e 00 00 00       	mov    edx,0xe
+ 2409e0c:	e8 ff 8d 18 00       	call   2592c10 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x37b5820>
+ 2409e11:	48 85 c0             	test   rax,rax
+ 2409e14:	0f 85 d8 fe ff ff    	jne    2409cf2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x393e73e>
+ 2409e1a:	80 7c 24 08 01       	cmp    BYTE PTR [rsp+0x8],0x1
+ 2409e1f:	74 3b                	je     2409e5c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x393e5d4>
+ 2409e21:	48 81 c3 90 00 00 00 	add    rbx,0x90
+ 2409e28:	48 8d 35 74 33 1e fe 	lea    rsi,[rip+0xfffffffffe1e3374]        # 5ed1a3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x575b28d>
+ 2409e2f:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 2409e34:	ba 05 00 00 00       	mov    edx,0x5
+ 2409e39:	48 89 d9             	mov    rcx,rbx
+ 2409e3c:	e8 6f a1 19 00       	call   25a3fb0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x37a4480>
+ 2409e41:	48 85 c0             	test   rax,rax
+ 2409e44:	0f 85 a8 fe ff ff    	jne    2409cf2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x393e73e>
+ 2409e4a:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 2409e4f:	e8 3c d9 04 00       	call   2457790 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x38f0ca0>
+ 2409e54:	31 c0                	xor    eax,eax
+ 2409e56:	48 83 c4 30          	add    rsp,0x30
+ 2409e5a:	5b                   	pop    rbx
+ 2409e5b:	c3                   	ret
+ 2409e5c:	48 c7 44 24 18 0a 00 	mov    QWORD PTR [rsp+0x18],0xa
+ 2409e63:	00 00
+ 2409e65:	48 8d 7c 24 18       	lea    rdi,[rsp+0x18]
+ 2409e6a:	31 f6                	xor    esi,esi
+ 2409e6c:	31 d2                	xor    edx,edx
+ 2409e6e:	ff 15 94 6c 0d 04    	call   QWORD PTR [rip+0x40d6c94]        # 64e0b08 <__register_atfork@plt+0xeef78>
+ 2409e74:	48 83 c4 30          	add    rsp,0x30
+ 2409e78:	5b                   	pop    rbx
+ 2409e79:	c3                   	ret

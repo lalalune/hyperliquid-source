@@ -1,0 +1,47 @@
+RE-001 #3906 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.3 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+research/work-items/RE-001-foundation-vote-row/row.rs bdad3e43150f5b69d0dab6971affddc5399b16342051a25d775f29790d675972
+research/work-items/RE-001-foundation-vote-row/../RE-001-node115-alt-vote-ordering/base-types/src/lib.rs 8a541c9dc5571f3b70100623dd7f6f94319e914b5225b792e1a878cf23a316e0
+research/work-items/RE-001-foundation-vote-row/../RE-001-node115-alt-vote-ordering/src/action.rs 42dc9dbda214ea7d71ccc37e7f6fee67d10c983ab0206b2b5dfdbbd8c3a2d034
+research/work-items/RE-001-foundation-vote-row/../RE-001-node115-alt-vote-maps/src/l1_map.rs 2e3ddcfc915a4f454d9f7516cffdef00e6d55ddebeadc8226566afde6204ca65
+FDE {'fde': 17911912, 'cie': 17028612, 'start': 38465056, 'end': 38465122, 'lsda': 2230736}
+0x2421e6f -> 0x24ba4d0
+0x24ba5d7 -> 0x24aee20
+RELATIVE 0x64df4c0 -> 0x1680cab
+RELATIVE 0x64efa28 -> 0x5cad7b0
+field drop 0x24b47e0..0x24b4af9 ea8b9f8f27dba1570cb1d362141adea431f43e8f82dc89750228759c53dd57dd
+field drop 0x24acb80..0x24accea c818aad7ed2ccae56eff0b79eb5ac9a3348dfac4d45f6c9b10ea84bf1847ef78
+rustc +1.95.0 --crate-name=base_types --crate-type=rlib --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 research/work-items/RE-001-foundation-vote-row/../RE-001-node115-alt-vote-ordering/base-types/src/lib.rs -o <fresh work dir>/libbase_types.rlib
+rustc +1.95.0 --crate-type=lib --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 -Crelocation-model=pie --emit=obj research/work-items/RE-001-foundation-vote-row/row.rs --extern base_types=<fresh work dir>/libbase_types.rlib -o <fresh work dir>/row.o
+rustc +1.95.0 --crate-name=base_types --crate-type=rlib --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 research/work-items/RE-001-foundation-vote-row/../RE-001-node115-alt-vote-ordering/base-types/src/lib.rs -o <fresh work dir>/libbase_types.rlib
+rustc +1.95.0 --crate-type=lib --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 -Crelocation-model=pie --emit=obj research/work-items/RE-001-foundation-vote-row/row.rs --extern base_types=<fresh work dir>/libbase_types.rlib -o <fresh work dir>/row.o
+identical objects 199447b7878f233cb2fa5d691cdfb447f5722d39d1c0b0750f114f2c82d3da89
++0x8 type 4 -4 .text._ZN4core3ptr50drop_in_place$LT$row..action..VoteGlobalAction$GT$17hcf294f086ff7de4aE -> 0x24b47e0
++0x1e type 4 -4 .text._ZN4core3ptr30drop_in_place$LT$row..Pair$GT$17hbcd111fb4c014b36E -> 0x24acb80
++0x30 type 4 -4 .text._ZN4core3ptr30drop_in_place$LT$row..Pair$GT$17hbcd111fb4c014b36E -> 0x24acb80
++0x38 type 4 -4 _Unwind_Resume -> 0x63f0a50
++0x3e type 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0
+CFI 420e10410e18410e2083038e02560e18410e10420e08450e200000 LSDA 0x2209d0 ff9b150110070522000c2000002c083c01340e00007f000000000000
+Unmatched key drop 758 vs 793. Switch group counts 28 30 different first member at table indices [12, 14, 102, 109]
+Generic pair control _ZN4core3ptr58drop_in_place$LT$probe..Pair$LT$29_usize$C$7_usize$GT$$GT$17h0080acc2479f72dcE same bytes and relocation fields
+HTTP candidate, offsets 224 instead of 240 {'bytes': 66, 'raw_equal_bytes': 46, 'relocation_bytes': 20, 'non_relocation_bytes': 46, 'equal_non_relocation_bytes': 44, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [8, 9, 15, 30, 31, 32, 33, 40, 48, 49, 50, 51, 56, 57, 58, 59, 62, 63, 64, 65], 'non_relocation_difference_offsets': [15, 40]}
+Rejected both length changes and all 528 single-bit changes
+{'bytes': 66, 'raw_equal_bytes': 48, 'relocation_bytes': 20, 'non_relocation_bytes': 46, 'equal_non_relocation_bytes': 46, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [8, 9, 30, 31, 32, 33, 48, 49, 50, 51, 56, 57, 58, 59, 62, 63, 64, 65], 'non_relocation_difference_offsets': []}
+research/work-items/RE-001-foundation-vote-row/bodies.bin c8bff9bd79ee612aa9bb596d76fcdcbd43fcbd957cccd296449ade32666b39fe
+research/work-items/RE-001-foundation-vote-row/census.json dfe3f0d75021507569690007bfff8c48fb7fa82c01cb3ba6ea9527a66598c909
+rustc +1.95.0 --edition 2024 --crate-type=rlib --crate-name=base_types research/work-items/RE-001-node115-alt-vote-ordering/base-types/src/lib.rs -o work/libbase_types.rlib
+rustc +1.95.0 --edition 2024 --test research/work-items/RE-001-foundation-vote-row/row.rs --extern base_types=work/libbase_types.rlib -o work/rowtests
+work/rowtests --test-threads=1
+
+running 3 tests
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test tests::row_layout ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

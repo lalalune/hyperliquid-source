@@ -1,0 +1,28 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+0x563a9c0 raw 385 / 401 outside fields 381 / 381 placed 401 unwind equal LSDA equal 401 mutations rejected
+0x5636f80 raw 49 / 60 outside fields 44 / 44 placed 60 unwind padding LSDA equal 60 mutations rejected
+16 table destinations ['0x563aab4', '0x563aa4e', '0x563ab42', '0x563ab1b', '0x563a9eb', '0x563a9eb', '0x563ab42', '0x563ab42', '0x563ab42', '0x563ab42', '0x563ab42', '0x563ab42', '0x563aa06', '0x563ab42', '0x563ab42', '0x563ab0c']
+unique 401-byte FDE match, two builds agree
+0x5601b1e 410f1187f0000000 movups xmmword ptr [r15 + 0xf0], xmm0
+0x5601b26 410f118f00010000 movups xmmword ptr [r15 + 0x100], xmm1
+0x5601b33 49898710010000 mov qword ptr [r15 + 0x110], rax
+0x5601b3e 410f118718010000 movups xmmword ptr [r15 + 0x118], xmm0
+0x5601b4a 41898728010000 mov dword ptr [r15 + 0x128], eax
+0x5601d8e 410f1187f0000000 movups xmmword ptr [r15 + 0xf0], xmm0
+0x5601d96 410f118f00010000 movups xmmword ptr [r15 + 0x100], xmm1
+0x5601da3 49898710010000 mov qword ptr [r15 + 0x110], rax
+0x5601dae 410f118718010000 movups xmmword ptr [r15 + 0x118], xmm0
+0x5601dba 41898728010000 mov dword ptr [r15 + 0x128], eax
+18 direct call edges checked
+single 381 shape False rejected
+stride 401 shape False rejected
+tag 401 shape True rejected
+bodies.bin bda682eef5bed0591e61e586caa60c67cfd3f06c392c380d06b417d8f37cc2cf
+census.json 77115167061aec3a5b37baa8067c6a719254db11d940143fb0db276e32d18715

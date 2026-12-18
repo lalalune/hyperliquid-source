@@ -1,0 +1,49 @@
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+server.rs:613:50 488d15a2ee9403488db42480020000 Location 0x6448250
+0x2af93b6 e885461f00 0x2ceda40
+0x2cedc15 e8d6b9faff 0x2c995f0
+0x2cedc3a e8b1b9faff 0x2c995f0
+0x2c995f0 0x2c9985e _ZN4core3ptr33drop_in_place$LT$probe..Event$GT$17h831a16ba818d995dE object 3a4909c32ee9387036a0a09ed328e6b35dc59bed8e30a541d79d7ad8ee385761 target 64aa6a73b1c295a8ac44c5c47a550875b16c9ff9342be93ea3ddb2b78590576f
+0x64 4 .text._ZN56_$LT$probe..Payload$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1445740edb6579f1E 0x2313280 direct or data
+0x77 4 .text._ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$messages..Row$GT$$GT$17h98ec5abeb1a91da7E 0x22fdb10 direct or data
+0x9b 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h286dea338479decbE 0x64e4cb8 0x5a8e7c0
+0xc0 2 .rodata._ZN4core3ptr33drop_in_place$LT$probe..Event$GT$17h831a16ba818d995dE 0x60b66c direct or data
+0xe1 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h286dea338479decbE 0x64e4cb8 0x5a8e7c0
+0x11b 9 _rjem_sdallocx 0x64df4a0 0x635de30
+0x124 4 .text._ZN4core3ptr37drop_in_place$LT$messages..Parent$GT$17h17d1b7a70710a625E 0x2c9cbf0 direct or data
+0x132 4 .text._ZN4core3ptr33drop_in_place$LT$messages..Tc$GT$17h813098dd569b688eE 0x2c98b20 direct or data
+0x187 4 .text._ZN4core3ptr37drop_in_place$LT$messages..Status$GT$17hd9fe05b15f7fd7e4E 0x2cab640 direct or data
+0x1a2 9 _rjem_sdallocx 0x64df4a0 0x635de30
+0x1d7 4 .text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hcd321128381dee99E 0x2448aa0 direct or data
+0x1fd 9 _rjem_sdallocx 0x64df4a0 0x635de30
+0x218 4 .text._ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$messages..Row$GT$$GT$17h98ec5abeb1a91da7E 0x22fdb10 direct or data
+0x220 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 0x1680cab
+0x240 4 .text._ZN4core3ptr36drop_in_place$LT$probe..Delivery$GT$17hf4db67455a47cbd8E 0x230c050 direct or data
+0x25c 9 _rjem_sdallocx 0x64df4a0 0x635de30
+0x264 4 _Unwind_Resume 0x63f0a50 direct or data
+0x26a 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 0x1680cab
+{'bytes': 622, 'raw_equal_bytes': 553, 'relocation_bytes': 72, 'non_relocation_bytes': 550, 'equal_non_relocation_bytes': 550, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [100, 101, 102, 103, 119, 120, 121, 122, 155, 156, 157, 158, 192, 193, 194, 195, 225, 226, 227, 228, 283, 284, 285, 286, 292, 293, 306, 307, 308, 309, 391, 392, 393, 418, 419, 420, 421, 471, 472, 473, 474, 509, 510, 511, 512, 536, 537, 538, 539, 544, 545, 546, 547, 576, 577, 578, 579, 604, 605, 606, 607, 612, 613, 614, 615, 618, 619, 620, 621], 'non_relocation_difference_offsets': []} placed 64aa6a73b1c295a8ac44c5c47a550875b16c9ff9342be93ea3ddb2b78590576f
+switch 0x60b66c 51e06802b1e068028ee0680267e16802bfe0680206e16802 ['0x2c996bd', '0x2c9971d', '0x2c996fa', '0x2c997d3', '0x2c9972b', '0x2c99772']
+FDE 0x11931f0 CFI 410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860202810e38410e30420e28420e20420e18420e10410e08460ea00102600e38410e30420e28420e20420e18420e10410e08410ea00102e70e38410e30420e28420e20420e18420e10410e08460ea001000000 LSDA 0x272fbc ff9b31012c5d0b8d04007605a404007b640000df01ac01810400d0030b8304009704059e0401b5040fe80401c4042a00007f000000000000
+rejected short, long and 622 one-bit mutations
+0x230c050 0x230c092 _ZN4core3ptr36drop_in_place$LT$probe..Delivery$GT$17hf4db67455a47cbd8E object 8365929ff1bd4a313a5320be16ef4dbc02dbf200efd75f82ef551f9bc5349a49 target 710bc60a617292e249da99968ec4a1aee5e976d6d9fad231df93b025320ccb47
+0x8 4 .text._ZN56_$LT$probe..Payload$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1445740edb6579f1E 0x2313280 direct or data
+0x1e 4 .text._ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$messages..Row$GT$$GT$17h98ec5abeb1a91da7E 0x22fdb10 direct or data
+0x30 4 .text._ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$messages..Row$GT$$GT$17h98ec5abeb1a91da7E 0x22fdb10 direct or data
+0x38 4 _Unwind_Resume 0x63f0a50 direct or data
+0x3e 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 0x1680cab
+{'bytes': 66, 'raw_equal_bytes': 48, 'relocation_bytes': 20, 'non_relocation_bytes': 46, 'equal_non_relocation_bytes': 46, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [8, 9, 30, 31, 32, 33, 48, 49, 50, 51, 56, 57, 58, 59, 62, 63, 64, 65], 'non_relocation_difference_offsets': []} placed 710bc60a617292e249da99968ec4a1aee5e976d6d9fad231df93b025320ccb47
+FDE 0x10f42e8 CFI 420e10410e18410e2083038e02560e18410e10420e08450e200000 LSDA 0x20de34 ff9b150110070522000c2000002c083c01340e00007f000000000000
+rejected short, long and 66 one-bit mutations
+0x22fdb10 0x22fdc10 _ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$messages..Row$GT$$GT$17h98ec5abeb1a91da7E object ba53debe769bf93590a97ea984f7cabaa434e42bd50d78fed7ca60ca19aeb4b8 target 2c7321ce5529c3ed067733004f0ea957111ed5d2ae38873e586c183367f02484
+0x34 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h286dea338479decbE 0x64e4cb8 0x5a8e7c0
+0x88 9 _rjem_sdallocx 0x64df4a0 0x635de30
+0xbb 9 _rjem_sdallocx 0x64df4a0 0x635de30
+0xc4 4 _Unwind_Resume 0x63f0a50 direct or data
+0xfc 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 0x1680cab
+{'bytes': 256, 'raw_equal_bytes': 236, 'relocation_bytes': 20, 'non_relocation_bytes': 236, 'equal_non_relocation_bytes': 236, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [52, 53, 54, 55, 136, 137, 138, 139, 187, 188, 189, 190, 196, 197, 198, 199, 252, 253, 254, 255], 'non_relocation_difference_offsets': []} placed 2c7321ce5529c3ed067733004f0ea957111ed5d2ae38873e586c183367f02484
+FDE 0x10f0e08 CFI 410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202710e38410e30420e28420e20420e18420e10410e08460e40440e38410e30420e28420e20420e18420e10410e08410e4000 LSDA 0x20cc6c ff9b1501105f029b01006192010000f30105fa01017f000000000000
+rejected short, long and 256 one-bit mutations
+opt-cgu 3-1 2e0fe71aa9f8a009f10e14a0466aa867e244e67b1d1f197996e852ee4dc7dd1b nonrelocation differences 263
+opt-cgu 2-1 e753d43ece322f0acec05254297af9288a47c40e0adfeda57d8e159729c1ed09 nonrelocation differences 15
+PASS two builds, 3 FDEs, 944 text mutations, 6 switch mutations, one new candidate

@@ -40,3 +40,24 @@ The probe (probe/, rustc 1.95.0, ThinLTO, overflow checks, vendored indexmap 2.7
 agents and nonce passes from RE-010-node115-agent-prune-retain. With them, BTreeMap::insert stays out of line as in
 the target. The probe has three retain_mut instances, and the verifier requires exactly one to match.
 The probe binary (not the node) runs its own behavior asserts. offline.log has the source-spelling sweep.
+
+### #3914 · Fresh links with a different raw byte count
+
+A third fresh layout exposed a limit in the archived replay. Byte 590 in
+the linked probe now happens to match the target, changing the raw result
+from 616 to 617. All 615 bytes outside the four operands agree in both
+layouts. The saved report and body are unchanged.
+
+For a new link the verifier reads the actual .rela.text symbols, kinds and
+addends from both probe ELFs. Both indirect calls must use the same memcmp
+import. The direct calls must resolve to the named, uniquely indexed
+123-byte index_of and 335-byte BTreeMap insert functions. Their probe
+instruction fingerprints exclude only their two recorded rel32 fields
+each. These checks identify the probe's callees and leave native helper
+equivalence open. Both the archived and fresh comparisons are recomputed
+against the pinned #115 body. A byte string alone still requires one of the
+historical hashes.
+
+Run `python3 -B relocation-replay/fresh.py` here for real linked operand
+and callee corruption controls. The offline results are in
+`relocation-replay/fresh.log`.

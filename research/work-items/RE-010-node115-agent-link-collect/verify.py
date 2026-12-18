@@ -5,6 +5,7 @@ import argparse
 import bisect
 import json
 from pathlib import Path
+import re
 import struct
 import subprocess
 import sys
@@ -130,7 +131,56 @@ RELINKS = {
 }
 
 
-def check_replay(report, body):
+# Fresh links carry symbol and relocation evidence. A bare body still needs an
+# exact archived hash. The two opaque helpers are identified on the probe
+# side only, without claiming either helper matches its node counterpart.
+HELPERS = {
+    116: ("_ZN17agent_links_probe8index_of", 123, [(97, 4), (111, 4)],
+          "04abc685c0b72c17a976c4b2d242c6388845f08c12d38238822ab14426ad1e4a"),
+    590: ("_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert",
+          335, [(44, 9), (304, 4)],
+          "8cdfa748ff63e40c25a588dc2b88cdfcac533f39af1adeb09a05c8ac670cd9aa"),
+}
+
+
+def check_helper(off, name, body, fields):
+    stem, size, expected, fingerprint = HELPERS[off]
+    require(re.fullmatch(re.escape(stem) + r"17h[0-9a-f]{16}E", name), "wrong linked helper")
+    require(len(body) == size and fields == expected, "changed helper layout")
+    fixed = bytearray(body)
+    for pos, _ in fields:
+        fixed[pos:pos + 4] = bytes(4)
+    require(digest(fixed) == fingerprint, "changed helper instructions")
+
+
+def check_linked_body(body, va, refs, symbols, imports, read, rows):
+    require(len(body) == 631, "wrong linked extent")
+    require([(o, k, a) for o, k, a, _, _ in refs] ==
+            [(116, 4, -4), (211, 9, -4), (387, 9, -4), (590, 4, -4)], "wrong ELF references")
+    slots = [addr for addr, name in imports.items() if name == "memcmp"]
+    for off, _, _, name, value in refs:
+        dest = va + off + 4 + struct.unpack_from("<i", body, off)[0]
+        if off in HELPERS:
+            require(value == dest and symbols.get(dest) == [name], "misdirected helper")
+            check_helper(off, name, read(dest), [(r["offset"], r["type"]) for r in rows(dest)])
+        else:
+            require(name == "memcmp" and value == 0 and slots == [dest], "wrong memcmp import")
+
+
+def check_fresh(probe, va, body):
+    require(probe.body(va) == body, "not the measured probe body")
+    names = probe.table(".strtab")
+    syms = list(struct.iter_unpack("<IBBHQQ", probe.table(".symtab")))
+    refs = []
+    for field, info, addend in struct.iter_unpack("<QQq", probe.table(".rela.text")):
+        if va <= field < va + len(body):
+            pos, _, _, _, value, _ = syms[info >> 32]
+            refs.append((field - va, info & 0xffffffff, addend,
+                         names[pos:names.index(0, pos)].decode(), value))
+    check_linked_body(body, va, sorted(refs), probe.names, probe.got, probe.body, probe.rows)
+
+
+def check_replay(report, body, builds=None):
     archived = (HERE / "body.bin").read_bytes()
     require(digest(archived) == ARCHIVE, "archived body drift")
     record = (HERE / "records.json").read_bytes()
@@ -140,7 +190,16 @@ def check_replay(report, body):
     row = expected["functions"]["links"]
     require(row["source_body_sha256"] == ARCHIVE, "archived source digest")
     if body != archived:
-        require(digest(body) in RELINKS, "unknown linked layout")
+        if builds is None:
+            require(digest(body) in RELINKS, "unknown linked layout")
+        else:
+            probe, again, va, want = builds
+            check_fresh(probe, va, body)
+            check_fresh(again, va, body)
+            require(digest(want) == row["target_body_sha256"], "wrong native body")
+            require(row["comparison"] == compare(archived, want, row["relocations"]),
+                    "archived comparison drift")
+            row["comparison"] = compare(body, want, row["relocations"])
         require(compare(body, archived, row["relocations"])["relocation_qualified"], "unmasked drift")
         row["source_body_sha256"] = digest(body)
     require((json.dumps(report, indent=1) + "\n").encode() ==
@@ -188,7 +247,7 @@ def main():
     report = dict(target_sha256=SHA, cargo=CARGO + LINK, builds=2, rejected_mutations=rejected, functions=functions,
                   rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip())
     # Replaying a second layout must never replace the original evidence.
-    check_replay(report, blob)
+    check_replay(report, blob, (probe, again, va, want))
     if args.write:
         require(digest(blob) == ARCHIVE, "cannot replace archive with a different layout")
         (HERE / "records.json").write_bytes((json.dumps(report, indent=1) + "\n").encode())

@@ -1,0 +1,668 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": "0x53b2db0",
+      "end": "0x53b5295",
+      "probe": "out/x86_64-unknown-linux-gnu/release/alt-action-harness",
+      "target_fde": "0xf75af0",
+      "target_cie": "0xca6ed8",
+      "target_lsda": null,
+      "object_sha256": "5353cb8223a766b7f1445976a2a133c244648178481269699946d9933c98bcb3",
+      "target_sha256": "4d27a1d59c082ac8b5420ea1e0de4454cbf1d5d01a97b12028af0d1bba61c2d1",
+      "object_status": "equal",
+      "linked_status": "equal",
+      "fields": 414,
+      "target": {
+        "range": 9445,
+        "cfa": "00420e10420e18420e20410e28440e5083058c048e038f02024b0e58420e60490e506d0e58420e60490e506d0e58420e60490e5002ae0e58420e60490e5002530e58420e60490e5002a40e58420e60490e50029a0e58420e60490e50750e58420e60490e5002a40e58420e60450e50025b0e58420e60490e5002720e58420e60490e506d0e58420e60450e5002810e58420e60490e5002f00e58420e60490e50750e58420e60490e5002870e58420e60490e5002600e58420e60490e5002730e58420e60490e50750e58420e60490e5002ce0e58420e60490e500324010e58420e60490e506d0e58420e60490e50750e58420e60490e50027a0e58420e60450e50025b0e58420e60490e5002820e58420e60490e5002680e58420e60490e506d0e58420e60490e5002600e58420e60490e50027a0e58420e60490e5002d00e58420e60490e5002a40e58420e60490e5002b60e58420e60490e5002ae0e58420e60490e5002580e58420e60450e5002860e58420e60490e506d0e58420e60490e506d0e58420e60490e50028b0e58420e60490e50027a0e58420e60450e50700e58420e60490e5002f20e58420e60490e506d0e58420e60490e5002650e58420e60490e506d0e58420e60490e50750e58420e60490e50027b0e58420e60490e506d0e58420e60490e5002580e58420e60490e506d0e58420e60490e5002600e58420e60490e50029c0e58420e60490e5002600e58420e60490e5002c60e58420e60490e5002600e58420e60490e5002880e58420e60450e50700e58420e60490e5002a40e58420e60490e5002880e58420e60450e50025b0e58420e60490e5002ce0e58420e60490e5002a40e58420e60490e50027a0e58420e60490e5002580e58420e60490e5002580e58420e60490e506d0e58420e60450e50680e58420e60420e50680e58420e60490e506d0e58420e60490e50750e58420e60490e50029c0e58420e60490e506d0e58420e60490e50750e58420e60490e5003a0010e58420e60490e5002d70e58420e60490e5002590e28410e20420e18420e10420e08410e50680e58420e60490e5000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "personality": null,
+        "lsda": null,
+        "types": null,
+        "sites": null,
+        "filters": null
+      },
+      "compiled_cfa": "00420e10420e18420e20410e28440e5083058c048e038f02024b0e58420e60490e506d0e58420e60490e506d0e58420e60490e5002ae0e58420e60490e5002530e58420e60490e5002a40e58420e60490e50029a0e58420e60490e50750e58420e60490e5002a40e58420e60450e50025b0e58420e60490e5002720e58420e60490e506d0e58420e60450e5002810e58420e60490e5002f00e58420e60490e50750e58420e60490e5002870e58420e60490e5002600e58420e60490e5002730e58420e60490e50750e58420e60490e5002ce0e58420e60490e500324010e58420e60490e506d0e58420e60490e50750e58420e60490e50027a0e58420e60450e50025b0e58420e60490e5002820e58420e60490e5002680e58420e60490e506d0e58420e60490e5002600e58420e60490e50027a0e58420e60490e5002d00e58420e60490e5002a40e58420e60490e5002b60e58420e60490e5002ae0e58420e60490e5002580e58420e60450e5002860e58420e60490e506d0e58420e60490e506d0e58420e60490e50028b0e58420e60490e50027a0e58420e60450e50700e58420e60490e5002f20e58420e60490e506d0e58420e60490e5002650e58420e60490e506d0e58420e60490e50750e58420e60490e50027b0e58420e60490e506d0e58420e60490e5002580e58420e60490e506d0e58420e60490e5002600e58420e60490e50029c0e58420e60490e5002600e58420e60490e5002c60e58420e60490e5002600e58420e60490e5002880e58420e60450e50700e58420e60490e5002a40e58420e60490e5002880e58420e60450e50025b0e58420e60490e5002ce0e58420e60490e5002a40e58420e60490e50027a0e58420e60490e5002580e58420e60490e5002580e58420e60490e506d0e58420e60450e50680e58420e60420e50680e58420e60490e506d0e58420e60490e50750e58420e60490e50029c0e58420e60490e506d0e58420e60490e50750e58420e60490e5003a0010e58420e60490e5002d70e58420e60490e5002590e28410e20420e18420e10420e08410e50680e58420e60490e5000",
+      "sites": [],
+      "controls": 807
+    },
+    {
+      "start": "0x53b52a0",
+      "end": "0x53b7785",
+      "probe": "out/x86_64-unknown-linux-gnu/release/alt-action-harness",
+      "target_fde": "0xf75e0c",
+      "target_cie": "0xca6ed8",
+      "target_lsda": null,
+      "object_sha256": "5353cb8223a766b7f1445976a2a133c244648178481269699946d9933c98bcb3",
+      "target_sha256": "c30ded19614485befe51b839ec28e60e10e5713ed23d3fbb416bb4bc316adfc8",
+      "object_status": "equal",
+      "linked_status": "equal",
+      "fields": 414,
+      "target": {
+        "range": 9445,
+        "cfa": "00420e10420e18420e20410e28440e5083058c048e038f02024b0e58420e60490e506d0e58420e60490e506d0e58420e60490e5002ae0e58420e60490e5002530e58420e60490e5002a40e58420e60490e50029a0e58420e60490e50750e58420e60490e5002a40e58420e60450e50025b0e58420e60490e5002720e58420e60490e506d0e58420e60450e5002810e58420e60490e5002f00e58420e60490e50750e58420e60490e5002870e58420e60490e5002600e58420e60490e5002730e58420e60490e50750e58420e60490e5002ce0e58420e60490e500324010e58420e60490e506d0e58420e60490e50750e58420e60490e50027a0e58420e60450e50025b0e58420e60490e5002820e58420e60490e5002680e58420e60490e506d0e58420e60490e5002600e58420e60490e50027a0e58420e60490e5002d00e58420e60490e5002a40e58420e60490e5002b60e58420e60490e5002ae0e58420e60490e5002580e58420e60450e5002860e58420e60490e506d0e58420e60490e506d0e58420e60490e50028b0e58420e60490e50027a0e58420e60450e50700e58420e60490e5002f20e58420e60490e506d0e58420e60490e5002650e58420e60490e506d0e58420e60490e50750e58420e60490e50027b0e58420e60490e506d0e58420e60490e5002580e58420e60490e506d0e58420e60490e5002600e58420e60490e50029c0e58420e60490e5002600e58420e60490e5002c60e58420e60490e5002600e58420e60490e5002880e58420e60450e50700e58420e60490e5002a40e58420e60490e5002880e58420e60450e50025b0e58420e60490e5002ce0e58420e60490e5002a40e58420e60490e50027a0e58420e60490e5002580e58420e60490e5002580e58420e60490e506d0e58420e60450e50680e58420e60420e50680e58420e60490e506d0e58420e60490e50750e58420e60490e50029c0e58420e60490e506d0e58420e60490e50750e58420e60490e5003a0010e58420e60490e5002d70e58420e60490e5002590e28410e20420e18420e10420e08410e50680e58420e60490e5000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "personality": null,
+        "lsda": null,
+        "types": null,
+        "sites": null,
+        "filters": null
+      },
+      "compiled_cfa": "00420e10420e18420e20410e28440e5083058c048e038f02024b0e58420e60490e506d0e58420e60490e506d0e58420e60490e5002ae0e58420e60490e5002530e58420e60490e5002a40e58420e60490e50029a0e58420e60490e50750e58420e60490e5002a40e58420e60450e50025b0e58420e60490e5002720e58420e60490e506d0e58420e60450e5002810e58420e60490e5002f00e58420e60490e50750e58420e60490e5002870e58420e60490e5002600e58420e60490e5002730e58420e60490e50750e58420e60490e5002ce0e58420e60490e500324010e58420e60490e506d0e58420e60490e50750e58420e60490e50027a0e58420e60450e50025b0e58420e60490e5002820e58420e60490e5002680e58420e60490e506d0e58420e60490e5002600e58420e60490e50027a0e58420e60490e5002d00e58420e60490e5002a40e58420e60490e5002b60e58420e60490e5002ae0e58420e60490e5002580e58420e60450e5002860e58420e60490e506d0e58420e60490e506d0e58420e60490e50028b0e58420e60490e50027a0e58420e60450e50700e58420e60490e5002f20e58420e60490e506d0e58420e60490e5002650e58420e60490e506d0e58420e60490e50750e58420e60490e50027b0e58420e60490e506d0e58420e60490e5002580e58420e60490e506d0e58420e60490e5002600e58420e60490e50029c0e58420e60490e5002600e58420e60490e5002c60e58420e60490e5002600e58420e60490e5002880e58420e60450e50700e58420e60490e5002a40e58420e60490e5002880e58420e60450e50025b0e58420e60490e5002ce0e58420e60490e5002a40e58420e60490e50027a0e58420e60490e5002580e58420e60490e5002580e58420e60490e506d0e58420e60450e50680e58420e60420e50680e58420e60490e506d0e58420e60490e50750e58420e60490e50029c0e58420e60490e506d0e58420e60490e50750e58420e60490e5003a0010e58420e60490e5002d70e58420e60490e5002590e28410e20420e18420e10420e08410e50680e58420e60490e5000",
+      "sites": [],
+      "controls": 807
+    },
+    {
+      "start": "0x5afe850",
+      "end": "0x5afe99f",
+      "probe": "out/x86_64-unknown-linux-gnu/release/consensus_rmp_batch31",
+      "target_fde": "0xfcd3b4",
+      "target_cie": "0xca6ed8",
+      "target_lsda": null,
+      "object_sha256": "0ee90a86467368a005392cb635f4f84e1a0a97c530b5de2d89aeddd8d9353e4b",
+      "target_sha256": "e098dd07c13a6e8f7f8731d8b0279420d84888704d66724486e05b87a15bd9c9",
+      "object_status": "equal",
+      "linked_status": "equal",
+      "fields": 9,
+      "target": {
+        "range": 335,
+        "cfa": "00420e10420e18420e20420e28410e30440e5083068c058d048e038f020338010e30410e28420e20420e18420e10420e08000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "personality": null,
+        "lsda": null,
+        "types": null,
+        "sites": null,
+        "filters": null
+      },
+      "compiled_cfa": "00420e10420e18420e20420e28410e30440e5083068c058d048e038f020338010e30410e28420e20420e18420e10420e08000000",
+      "sites": [],
+      "controls": 79
+    },
+    {
+      "start": "0x5afe9a0",
+      "end": "0x5afebc4",
+      "probe": "out/x86_64-unknown-linux-gnu/release/consensus_rmp_batch31",
+      "target_fde": "0xfcd3f8",
+      "target_cie": "0xca6ed8",
+      "target_lsda": null,
+      "object_sha256": "90170537fba013967613f676b8154a658cb105d44171fba06fa95ec3c40f6378",
+      "target_sha256": "c07b0894b4177972b86b05cf410ae8f6529f3aec9da889932664c26e07860ea1",
+      "object_status": "equal",
+      "linked_status": "equal",
+      "fields": 8,
+      "target": {
+        "range": 548,
+        "cfa": "00410e10420e18420e20420e28410e30440e5083068c058e048f0386020340010e30410e28420e20420e18420e10410e08410e50",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "personality": null,
+        "lsda": null,
+        "types": null,
+        "sites": null,
+        "filters": null
+      },
+      "compiled_cfa": "00410e10420e18420e20420e28410e30440e5083068c058e048f0386020340010e30410e28420e20420e18420e10410e08410e50",
+      "sites": [],
+      "controls": 79
+    },
+    {
+      "start": "0x5a53da0",
+      "end": "0x5a540f3",
+      "probe": "limited/beat7",
+      "target_fde": "0x13a8148",
+      "target_cie": "0x103d604",
+      "target_lsda": "0x3e73d0",
+      "object_sha256": "08a9042f16faea781eda123801a961e10a4133b1ce353f454862d9412f58d569",
+      "target_sha256": "a193607d32d537f22d3242ae1a442649d72743a3fa211c230f93a845d1bc1095",
+      "object_status": "equal",
+      "linked_status": "equal",
+      "fields": 24,
+      "target": {
+        "range": 851,
+        "cfa": "0400000000420e10420e18420e20410e28440e900183058c048e038f020372020e28410e20420e18420e10420e08420e9001440e28410e20420e18420e10420e08410e9001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b4901442405f805007b05c3050080010bbe0500d0020b930600f0030b8e0600930405b905009a040f920500c70408890600cf04770000c6050bf20501820643cd0601c5060e00007f000000",
+        "types": [],
+        "sites": [
+          [
+            36,
+            5,
+            760,
+            0
+          ],
+          [
+            123,
+            5,
+            707,
+            0
+          ],
+          [
+            128,
+            11,
+            702,
+            0
+          ],
+          [
+            336,
+            11,
+            787,
+            0
+          ],
+          [
+            496,
+            11,
+            782,
+            0
+          ],
+          [
+            531,
+            5,
+            697,
+            0
+          ],
+          [
+            538,
+            15,
+            658,
+            0
+          ],
+          [
+            583,
+            8,
+            777,
+            0
+          ],
+          [
+            591,
+            119,
+            0,
+            0
+          ],
+          [
+            710,
+            11,
+            754,
+            1
+          ],
+          [
+            770,
+            67,
+            845,
+            1
+          ],
+          [
+            837,
+            14,
+            0,
+            0
+          ]
+        ],
+        "filters": {
+          "1": [
+            -1
+          ]
+        }
+      },
+      "compiled_cfa": "0400000000420e10420e18420e20410e28440e900183058c048e038f020372020e28410e20420e18420e10420e08420e9001440e28410e20420e18420e10420e08410e9001000000",
+      "sites": [
+        {
+          "start": "0x5a53dc4",
+          "end": "0x5a53dc9",
+          "calls": [
+            "0x5a53dc4"
+          ],
+          "landing": "0x5a54098",
+          "action": 0
+        },
+        {
+          "start": "0x5a53e1b",
+          "end": "0x5a53e20",
+          "calls": [
+            "0x5a53e1b"
+          ],
+          "landing": "0x5a54063",
+          "action": 0
+        },
+        {
+          "start": "0x5a53e20",
+          "end": "0x5a53e2b",
+          "calls": [
+            "0x5a53e26"
+          ],
+          "landing": "0x5a5405e",
+          "action": 0
+        },
+        {
+          "start": "0x5a53ef0",
+          "end": "0x5a53efb",
+          "calls": [
+            "0x5a53ef6"
+          ],
+          "landing": "0x5a540b3",
+          "action": 0
+        },
+        {
+          "start": "0x5a53f90",
+          "end": "0x5a53f9b",
+          "calls": [
+            "0x5a53f96"
+          ],
+          "landing": "0x5a540ae",
+          "action": 0
+        },
+        {
+          "start": "0x5a53fb3",
+          "end": "0x5a53fb8",
+          "calls": [
+            "0x5a53fb3"
+          ],
+          "landing": "0x5a54059",
+          "action": 0
+        },
+        {
+          "start": "0x5a53fba",
+          "end": "0x5a53fc9",
+          "calls": [
+            "0x5a53fc4"
+          ],
+          "landing": "0x5a54032",
+          "action": 0
+        },
+        {
+          "start": "0x5a53fe7",
+          "end": "0x5a53fef",
+          "calls": [
+            "0x5a53fea"
+          ],
+          "landing": "0x5a540a9",
+          "action": 0
+        },
+        {
+          "start": "0x5a53fef",
+          "end": "0x5a54066",
+          "calls": [
+            "0x5a54004",
+            "0x5a54051"
+          ],
+          "landing": null,
+          "action": 0
+        },
+        {
+          "start": "0x5a54066",
+          "end": "0x5a54071",
+          "calls": [
+            "0x5a5406c"
+          ],
+          "landing": "0x5a54092",
+          "action": 1
+        },
+        {
+          "start": "0x5a540a2",
+          "end": "0x5a540e5",
+          "calls": [
+            "0x5a540a2",
+            "0x5a540bd",
+            "0x5a540c9",
+            "0x5a540d1",
+            "0x5a540e0"
+          ],
+          "landing": "0x5a540ed",
+          "action": 1
+        },
+        {
+          "start": "0x5a540e5",
+          "end": "0x5a540f3",
+          "calls": [
+            "0x5a540e8",
+            "0x5a540ed"
+          ],
+          "landing": null,
+          "action": 0
+        }
+      ],
+      "controls": 184
+    },
+    {
+      "start": "0x57d7420",
+      "end": "0x57d7554",
+      "probe": "limited/beat7",
+      "target_fde": "0x137756c",
+      "target_cie": "0x103d604",
+      "target_lsda": "0x3ce508",
+      "object_sha256": "5fcced985912bd6a6d8155b5b8e1ec91e2660bd7e565ff22543ef2565d9bb779",
+      "target_sha256": "fb1ed9c7be9367835f993cfeb512cb3ef8444e10613b01d7ad5a0e62ac76d42d",
+      "object_status": "equal",
+      "linked_status": "equal",
+      "fields": 5,
+      "target": {
+        "range": 308,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860202ee0e38410e30420e28420e20420e18420e10410e08410ea001000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ff9b150111e0010b87020095020cae0201a1021300007f0000",
+        "types": [],
+        "sites": [
+          [
+            224,
+            11,
+            263,
+            0
+          ],
+          [
+            277,
+            12,
+            302,
+            1
+          ],
+          [
+            289,
+            19,
+            0,
+            0
+          ]
+        ],
+        "filters": {
+          "1": [
+            -1
+          ]
+        }
+      },
+      "compiled_cfa": "0400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860202ee0e38410e30420e28420e20420e18420e10410e08410ea001000000",
+      "sites": [
+        {
+          "start": "0x57d7500",
+          "end": "0x57d750b",
+          "calls": [
+            "0x57d7506"
+          ],
+          "landing": "0x57d7527",
+          "action": 0
+        },
+        {
+          "start": "0x57d7535",
+          "end": "0x57d7541",
+          "calls": [
+            "0x57d753c"
+          ],
+          "landing": "0x57d754e",
+          "action": 1
+        },
+        {
+          "start": "0x57d7541",
+          "end": "0x57d7554",
+          "calls": [
+            "0x57d7549",
+            "0x57d754e"
+          ],
+          "landing": null,
+          "action": 0
+        }
+      ],
+      "controls": 128
+    },
+    {
+      "start": "0x5b72830",
+      "end": "0x5b72b2e",
+      "probe": "primary/query9",
+      "target_fde": "0x13bf934",
+      "target_cie": "0x103d604",
+      "target_lsda": "0x3f7b68",
+      "object_sha256": "d8e3526f9d4f5bb1598310d118ee2940ad522a435fad50c7dfec4938d6a3bb9a",
+      "target_sha256": "c0f7d8e672d4c4008f5b1fb0681206ef503d3d06d142c489ae040defd840756a",
+      "object_status": "padding",
+      "linked_status": "padding",
+      "fields": 10,
+      "target": {
+        "range": 766,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f03860203a6020e38410e30420e28420e20420e18420e10410e08410ec0020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ffff011600e0030000e0031bd40500e8041dd205008505790000",
+        "types": [],
+        "sites": [
+          [
+            0,
+            480,
+            0,
+            0
+          ],
+          [
+            480,
+            27,
+            724,
+            0
+          ],
+          [
+            616,
+            29,
+            722,
+            0
+          ],
+          [
+            645,
+            121,
+            0,
+            0
+          ]
+        ],
+        "filters": {}
+      },
+      "compiled_cfa": "0400000000410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f03860203a6020e38410e30420e28420e20420e18420e10410e08410ec002000000000000",
+      "sites": [
+        {
+          "start": "0x5b72830",
+          "end": "0x5b72a10",
+          "calls": [
+            "0x5b72853",
+            "0x5b72879",
+            "0x5b7288f",
+            "0x5b7291c"
+          ],
+          "landing": null,
+          "action": 0
+        },
+        {
+          "start": "0x5b72a10",
+          "end": "0x5b72a2b",
+          "calls": [
+            "0x5b72a13",
+            "0x5b72a26"
+          ],
+          "landing": "0x5b72b04",
+          "action": 0
+        },
+        {
+          "start": "0x5b72a98",
+          "end": "0x5b72ab5",
+          "calls": [
+            "0x5b72ab0"
+          ],
+          "landing": "0x5b72b02",
+          "action": 0
+        },
+        {
+          "start": "0x5b72ab5",
+          "end": "0x5b72b2e",
+          "calls": [
+            "0x5b72afc",
+            "0x5b72b20",
+            "0x5b72b29"
+          ],
+          "landing": null,
+          "action": 0
+        }
+      ],
+      "controls": 129,
+      "collector_symbols": [
+        "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1e396daf2f2bd175E",
+        "_ZN6query96status8classify17h5415f3c997786fbfE",
+        "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1e396daf2f2bd175E",
+        "_rjem_malloc",
+        "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1e396daf2f2bd175E",
+        "_ZN6query96status8classify17h5415f3c997786fbfE",
+        "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h694b5fc8ac48e731E",
+        "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+        "_rjem_sdallocx",
+        "_Unwind_Resume"
+      ],
+      "frame_count": 1,
+      "collector_fde_offset": 32
+    },
+    {
+      "start": "0x5b72830",
+      "end": "0x5b72b2e",
+      "probe": "five/query9",
+      "target_fde": "0x13bf934",
+      "target_cie": "0x103d604",
+      "target_lsda": "0x3f7b68",
+      "object_sha256": "d8e3526f9d4f5bb1598310d118ee2940ad522a435fad50c7dfec4938d6a3bb9a",
+      "target_sha256": "c0f7d8e672d4c4008f5b1fb0681206ef503d3d06d142c489ae040defd840756a",
+      "object_status": "equal",
+      "linked_status": "equal",
+      "fields": 10,
+      "target": {
+        "range": 766,
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f03860203a6020e38410e30420e28420e20420e18420e10410e08410ec0020000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda": "ffff011600e0030000e0031bd40500e8041dd205008505790000",
+        "types": [],
+        "sites": [
+          [
+            0,
+            480,
+            0,
+            0
+          ],
+          [
+            480,
+            27,
+            724,
+            0
+          ],
+          [
+            616,
+            29,
+            722,
+            0
+          ],
+          [
+            645,
+            121,
+            0,
+            0
+          ]
+        ],
+        "filters": {}
+      },
+      "compiled_cfa": "0400000000410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f03860203a6020e38410e30420e28420e20420e18420e10410e08410ec0020000",
+      "sites": [
+        {
+          "start": "0x5b72830",
+          "end": "0x5b72a10",
+          "calls": [
+            "0x5b72853",
+            "0x5b72879",
+            "0x5b7288f",
+            "0x5b7291c"
+          ],
+          "landing": null,
+          "action": 0
+        },
+        {
+          "start": "0x5b72a10",
+          "end": "0x5b72a2b",
+          "calls": [
+            "0x5b72a13",
+            "0x5b72a26"
+          ],
+          "landing": "0x5b72b04",
+          "action": 0
+        },
+        {
+          "start": "0x5b72a98",
+          "end": "0x5b72ab5",
+          "calls": [
+            "0x5b72ab0"
+          ],
+          "landing": "0x5b72b02",
+          "action": 0
+        },
+        {
+          "start": "0x5b72ab5",
+          "end": "0x5b72b2e",
+          "calls": [
+            "0x5b72afc",
+            "0x5b72b20",
+            "0x5b72b29"
+          ],
+          "landing": null,
+          "action": 0
+        }
+      ],
+      "controls": 129,
+      "callees": [
+        {
+          "start": 85165872,
+          "end": 85166406,
+          "target_body_sha256": "5db9cca89e80ff8bc51e3b4a6e1d3d65bef05df707379ff8bd1245493fdee5da",
+          "source_body_sha256": "5a69923c73320a90c243b096ea43ae46dc24ad997c2c1e6abee8563858b97a73",
+          "size": 502,
+          "comparison": null
+        },
+        {
+          "start": 94568752,
+          "end": 94569946,
+          "target_body_sha256": "9b2e1d41364bbe9cb2cd815e9d1b2d85cb2b5b06aefdc21bf68ef55098f74bda",
+          "source_body_sha256": "c3b33023924743496b92df0e2ce99351b288fe2fec01e40263110a55ee71fb17",
+          "size": 908,
+          "comparison": null
+        },
+        {
+          "start": 93731344,
+          "end": 93731486,
+          "target_body_sha256": "37f864d40da7794e460e18291f2e0762d6b0a6b0656e4d9dd13edb27ea145db0",
+          "source_body_sha256": "c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8",
+          "size": 142,
+          "comparison": {
+            "bytes": 142,
+            "raw_equal_bytes": 132,
+            "relocation_bytes": 12,
+            "non_relocation_bytes": 130,
+            "equal_non_relocation_bytes": 130,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              19,
+              20,
+              21,
+              96,
+              97,
+              98,
+              99,
+              138,
+              139,
+              140
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        }
+      ],
+      "collector_symbols": [
+        "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1e396daf2f2bd175E",
+        "_ZN6query96status8classify17h5415f3c997786fbfE",
+        "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1e396daf2f2bd175E",
+        "_rjem_malloc",
+        "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1e396daf2f2bd175E",
+        "_ZN6query96status8classify17h5415f3c997786fbfE",
+        "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h694b5fc8ac48e731E",
+        "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+        "_rjem_sdallocx",
+        "_Unwind_Resume"
+      ],
+      "frame_count": 4,
+      "collector_fde_offset": 140
+    }
+  ]
+}

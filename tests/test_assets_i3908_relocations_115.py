@@ -60,15 +60,64 @@ class AssetsI3908RelocationsTest(unittest.TestCase):
     def test_stale_witness_relocation_bounds(self) -> None:
         fits = self.mod._relocations_fit_window
         self.assertTrue(fits([{"offset": 0}, {"offset": 110}], 114))
-        self.assertFalse(fits([{"offset": 210}], 114), "stale 0x24a57d0 row must be excluded")
+        self.assertFalse(fits([{"offset": 210}], 114), "a field beyond the window must be excluded")
         self.assertFalse(fits([{"offset": 111}], 114), "a truncated four-byte field must be excluded")
         self.assertFalse(fits([{"offset": -4}], 114), "a negative field must be excluded")
+        self.assertFalse(fits([{"offset": True}], 114), "JSON booleans are not field offsets")
+
+    def test_stale_copy_fields_inside_wrong_fde(self) -> None:
+        # The four fields of differing.json record 502 at 2d8eb678 fit
+        # 0x4da94e0, but its only call displacement is at +220. Recreate
+        # the swap independently of future table indices and registrations.
+        def window(start, size):
+            off = self.text["offset"] + start - self.text["address"]
+            body = self.target[off : off + size]
+            return {"start": start, "end": start + size, "target_body_sha256": bp.digest(body)}, body
+
+        wrong, body = window(0x4DA94E0, 233)
+        owner, _ = window(0x41D27B0, 316)
+        self.assertEqual(body[219:224], bytes.fromhex("e8e0745000"))
+        self.assertEqual(wrong["start"] + 224 + struct.unpack_from("<i", body, 220)[0], 0x52B0AA0)
+        rows = [{"offset": i} for i in (70, 141, 180, 214)]
+        self.assertTrue(self.mod._relocations_fit_window(rows, len(body)))
+        source = {"body_sha256": "a8d798f8e09a166c12da444168f75578dc350c38cd5d9c95c3d7f10749a59008"}
+        record = {**owner, "source": source, "source_body_sha256": source["body_sha256"], "relocations": rows}
+        for name in ("strict", "differing"):
+            path = f"research/work-items/RE-001-node115-exact-copy-registration/{name}.json"
+            ref = {"path": path, "pointer": ["records", 0, "relocations"]}
+            candidate = {"relocations": ref, "source": source}
+
+            def matches(w, row=record):
+                return self.mod._witness_matches(w, candidate, rows, lambda key: {path: {"records": [row]}}[key])
+
+            self.assertTrue(matches(owner))
+            self.assertFalse(matches(wrong))
+            self.assertFalse(matches(owner, {**record, "relocations": rows[1:]}))
+            self.assertFalse(matches({**owner, "start": owner["start"] + 1}))
+            self.assertFalse(matches({**owner, "end": owner["end"] - 1}))
+            self.assertFalse(matches({**owner, "target_body_sha256": wrong["target_body_sha256"]}))
+            self.assertFalse(matches(owner, {**record, "source": {"body_sha256": "0" * 64}}))
+            self.assertFalse(matches(owner, {**record, "source_body_sha256": "0" * 64}))
+
+        # The alternative action table stores its source offset directly.
+        ref = {"path": self.mod.ALT_TABLE, "pointer": ["records", 0, "relocations"]}
+        candidate = {"relocations": ref, "source": {**source, "offset": 17}}
+        alt = {**owner, "relocations": rows, "source_body_sha256": source["body_sha256"], "source_offset": 17}
+
+        def load(_):
+            return {"records": [alt]}
+
+        self.assertTrue(self.mod._witness_matches(owner, candidate, rows, load))
+        self.assertFalse(self.mod._witness_matches(wrong, candidate, rows, load))
+        alt["source_offset"] += 1
+        self.assertFalse(self.mod._witness_matches(owner, candidate, rows, load))
 
     def test_deterministic_rebuild_and_counts(self) -> None:
         placed, rejected, comp, _delta = self.mod.run_placement(ROOT, ROOT / "research/byte-windows.json")
         self.assertEqual(placed, self.placed)
         self.assertEqual(rejected, self.rejected)
         self.assertEqual(comp["summary"], self.comp["summary"])
+        self.assertEqual(comp["witness_bindings"], self.comp["witness_bindings"])
         self.assertEqual(comp["records"], self.comp["records"])
         s = self.comp["summary"]
         self.assertEqual(s["upgraded_windows"], 140)

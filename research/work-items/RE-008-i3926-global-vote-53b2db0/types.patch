@@ -1,0 +1,69 @@
+--- a/src/validator.rs
++++ b/src/validator.rs
+@@ -5,7 +5,8 @@
+ use std::net::Ipv4Addr;
+
+ #[derive(Serialize)]
+-pub struct CValidator(pub Address);
++pub struct Broadcaster(pub Address);
++pub use crate::vote_global::CValidator;
+
+ #[derive(Serialize)]
+ pub struct CSigner(pub Address);
+--- a/src/vote_global.rs
++++ b/src/vote_global.rs
+@@ -8,7 +8,7 @@
+ use crate::unvalidated::{
+     Unvalidated, UnvalidatedCollection, UnvalidatedMap, UnvalidatedString, UnvalidatedVec,
+ };
+-use crate::validator::{CSigner, CValidator, CValidatorAction, NodeIp};
++use crate::validator::{CSigner, CValidatorAction, NodeIp};
+ use serde::Serialize;
+ use std::collections::BTreeSet;
+ use std::num::NonZeroU64;
+@@ -16,7 +16,8 @@
+ #[derive(Serialize)]
+ pub struct User(pub Address);
+ #[derive(Serialize)]
+-pub struct Broadcaster(pub Address);
++pub struct CValidator(pub Address);
++pub use crate::validator::Broadcaster;
+ #[derive(PartialEq, Eq, PartialOrd, Ord, Serialize)]
+ pub struct AssetWire(pub u32);
+ #[derive(Serialize)]
+@@ -460,7 +461,7 @@
+     #[serde(rename = "gg")]
+     Gg_ {
+         i: bool,
+-        s: Unvalidated<u64>,
++        s: Unvalidated<NonZeroU64>,
+     },
+     #[serde(rename = "hh")]
+     Hh_ {
+@@ -488,22 +489,22 @@
+     Qq_ {
+         d: Option<UnvalidatedString>,
+         t: Unvalidated<u64>,
+-        u: Unvalidated<u64>,
++        u: Unvalidated<Quantity>,
+     },
+     #[serde(rename = "rr")]
+     Rr_ {
+         d: Option<UnvalidatedString>,
+-        o: Unvalidated<u64>,
++        o: Unvalidated<Quantity>,
+     },
+     #[serde(rename = "ss")]
+     Ss_ {
+         d: Option<UnvalidatedString>,
+-        o: Unvalidated<u64>,
++        o: Unvalidated<Quantity>,
+     },
+     #[serde(rename = "tt")]
+     Tt_ {
+         d: Option<UnvalidatedString>,
+-        r: Unvalidated<u64>,
++        r: Unvalidated<NonZeroU64>,
+     },
+     #[serde(rename = "uu")]
+     Uu_ {

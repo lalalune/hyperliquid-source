@@ -1,0 +1,10 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -11 +11 @@
+-    black_box(<VoteGlobalAction as Ord>::cmp as *const ());
++    black_box(less as *const ());
+@@ -14,0 +15,4 @@
++}
++
++pub fn less(a: &VoteGlobalAction, b: &VoteGlobalAction) -> bool {
++    a.cmp(b) == std::cmp::Ordering::Less

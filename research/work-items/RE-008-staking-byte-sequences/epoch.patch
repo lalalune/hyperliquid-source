@@ -1,0 +1,16 @@
+--- a/g/harness/l/src/lib.rs
++++ b/g/harness/l/src/lib.rs
+@@ -423,4 +423,5 @@
+ #[inline(never)]
+ pub fn exercise_all(b: &[u8]) {
++    std::hint::black_box((CLEANUP,MAP,pop_set as fn(_) -> _));
+     let mut de = rmp_serde::Deserializer::from_read_ref(b);
+     let _ = std::hint::black_box((&mut de).deserialize_seq(de::IgnoredAny));
+@@ -506,2 +507,7 @@
+     use_it::<Option<User>>(b);
+ }
++pub static CLEANUP: unsafe fn(*mut CValidatorStakes) = std::ptr::drop_in_place;
++pub static MAP: unsafe fn(*mut std::collections::BTreeMap<CValidator, Stake>) = std::ptr::drop_in_place;
++pub fn pop_set(it: &mut std::collections::btree_set::IntoIter<CValidator>) -> Option<CValidator> {
++    it.next()
++}

@@ -1,0 +1,23 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] pyelftools 0.33
+bash build.sh i8a
+warning: unused imports: `BTreeMap` and `VecDeque`
+warning: `pairs` (lib) generated 1 warning (run `cargo fix --lib -p pairs` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 8.32s
+bash build.sh i8b
+warning: unused imports: `BTreeMap` and `VecDeque`
+warning: `pairs` (lib) generated 1 warning (run `cargo fix --lib -p pairs` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 7.75s
+PASS same-size tuple rejected, twin with differing calls excluded
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds bf9a574ed671880316db96ed14246346391995ff8e60f12c65d312cb36f61c9b
+0x3cb83a0 0x3cb8572 raw 441 / 466 outside fields equal 438 LSDA bytes 28
+callee check 0x4372d90 raw 352 outside 352 memcmp slot 0x64dfb50 all single-byte flips rejected
+0x3cba470 0x3cba652 raw 439 / 482 outside fields equal 434 LSDA bytes 52
+callee check 0x4372600 raw 472 outside 472 memcmp slot 0x64dfb50 all single-byte flips rejected
+PASS 10 caller checks, CFI, LSDA, short and long extents, all unmasked flips and 19 shifted fields

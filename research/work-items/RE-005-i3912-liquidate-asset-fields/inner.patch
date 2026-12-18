@@ -1,0 +1,54 @@
+--- a/src/node115-alt-trading-action-serialize/src/types.rs
++++ b/src/node115-alt-trading-action-serialize/src/types.rs
+@@ -380,7 +380,6 @@
+     pub s: Option<Text>,
+ }
+
+-#[derive(Serialize)]
+ pub enum LiquidateRequest {
+     Cross {
+         liquidator_to_assets: Option<L1Map<Address, BTreeSet<Asset>>>,
+@@ -453,3 +452,22 @@
+     Pct(Text),
+     Px(Text),
+ }
++
++impl Serialize for LiquidateRequest {
++    #[inline(always)]
++    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        use serde::ser::SerializeStructVariant;
++        match self {
++            Self::Cross { liquidator_to_assets } => {
++                let mut record = s.serialize_struct_variant("LiquidateRequest", 0, "Cross", 1)?;
++                record.serialize_field("liquidator_to_assets", liquidator_to_assets)?;
++                record.end()
++            }
++            Self::Isolated { asset } => {
++                let mut record = s.serialize_struct_variant("LiquidateRequest", 1, "Isolated", 1)?;
++                record.serialize_field("asset", &asset.0)?;
++                record.end()
++            }
++        }
++    }
++}
+--- a/research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/src/bin/shared.rs
++++ b/research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/src/bin/shared.rs
+@@ -41,7 +41,7 @@
+       bb Option<User>, bc Unvalidated<Question>, bd Unvalidated<MarginTableId>, be Option<Cloid>, bf Named<L1Map<Address, u64>>, bg Named<L1Map<Hash, Signature>>, bh Named<BTreeSet<Address>>, bi Named<BTreeSet<Asset>>,
+       bj Named<L1Map<String, String>>, bk Named<L1Map<Text, Text>>, bl Named<Vec<RawMarginTier>>, bm Named<L1Map<Text, HintKind>>,
+       bn Named<BTreeSet<OutcomeSettlement>>, bo Named<Vec<Template>>, bp Named<Vec<TemplateInstance>>, bq Named<Vec<ModifyWire>>,
+-      br Named<Vec<Cancel>>, bs Named<Vec<CancelByCloid>>, bt Named<Vec<SetGlobalOracleKindMap>>, bu Named<Vec<Signature>>, bv Named<String>, bw Plain<u64>, bx Plain<i64>);
++      br Named<Vec<Cancel>>, bs Named<Vec<CancelByCloid>>, bt Named<Vec<SetGlobalOracleKindMap>>, bu Named<Vec<Signature>>, bv Named<String>, bw Plain<u64>, bx Plain<i64>, by Named<H160>, bz Witness);
+
+ fn json(rest: &Rest) -> serde_json::Result<[Vec<u8>; 2]> {
+     Ok([serde_json::to_vec(rest)?, serde_json::to_vec_pretty(rest)?])
+@@ -56,3 +56,9 @@
+     black_box(message_pack as fn(&_) -> _);
+     payloads::main();
+ }
++
++#[derive(Serialize)]
++pub enum Witness {
++    One { unit: u32, other: Option<L1Map<Address, BTreeSet<Asset>>> },
++    Two { tail: u32, more: Option<L1Map<Address, BTreeSet<Asset>>> },
++}

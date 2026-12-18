@@ -1,0 +1,25 @@
+--- a/src/node115-alt-trading-action-serialize/src/types.rs
++++ b/src/node115-alt-trading-action-serialize/src/types.rs
+@@ -178,11 +178,18 @@
+     pub cloid: Cloid,
+ }
+
+-#[derive(Serialize)]
+-#[serde(untagged)]
+ pub enum OrderId {
+-    Oid(Oid),
+-    Cloid(Cloid),
++    Oid(u64),
++    Cloid([u8; 16]),
++}
++
++impl Serialize for OrderId {
++    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        match self {
++            Self::Oid(v) => s.serialize_u64(*v),
++            Self::Cloid(v) => s.serialize_str(crate::hex::to_hex_raw(&mut [0u8; 34], v, false)),
++        }
++    }
+ }
+
+ #[derive(Serialize)]

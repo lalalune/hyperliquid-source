@@ -1,0 +1,29 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] pyelftools 0.33
+i8m1
+warning: unused imports: `BTreeMap` and `VecDeque`
+warning: `pairs` (lib) generated 1 warning (run `cargo fix --lib -p pairs` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 6.09s
+i8m2
+warning: unused imports: `BTreeMap` and `VecDeque`
+warning: `pairs` (lib) generated 1 warning (run `cargo fix --lib -p pairs` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 6.11s
+i8ctrl
+warning: unused imports: `BTreeMap` and `VecDeque`
+warning: `pairs` (lib) generated 1 warning (run `cargo fix --lib -p pairs` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 5.54s
+PASS bool control reproduces constructor bytes but fails both tagged sorts
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds 41e687258ad630c4b4bbf39de7d8321aaf152db4d11d0defd775b9014d5d2be3
+0x3cbae00 0x3cbafbb raw 413 / 443 outside fields equal 411 LSDA bytes 32
+callee 0x436d300 raw equal 596 control size 525
+0x3cb81c0 0x3cb839e raw 431 / 478 outside fields equal 426 LSDA bytes 64
+callee 0x43716a0 raw equal 638 control size 599
+0x3cb67f0 0x3cb69c8 raw 433 / 472 outside fields equal 428 LSDA bytes 44
+callee 0x43721f0 raw equal 191 control size 191
+PASS 15 caller checks, CFI, LSDA, short and long extents, all unmasked flips and 32 shifted fields

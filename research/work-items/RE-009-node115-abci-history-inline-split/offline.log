@@ -1,0 +1,31 @@
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2dd0b50 raw 1490 outside RELA 1489 / 1506 FAIL [193, 199, 206, 212, 231, 234, 264, 269, 272, 277, 300, 461, 463, 469, 477, 484, 1064]
+0x2dd0ba7 0x1cd0ee0 False
+0x2dd0bc7 0x1cd02a0 True
+0x2dd0d8b 0x617363 `at` out of bounds
+0x2dd0d92 0x6451d08 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs:2539:9
+0x2dd0d9e 0x64df6b8 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt
+0x2dd0dc7 0x237bed0 True
+0x2dd0e56 0x2444fa0 False
+0x2dd0f0e 0x237bed0 True
+0x2dd0f56 0x2444fa0 False
+0x2dd0fae 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+0x2dd0fc7 0x64df480 malloc
+0x2dd1049 0x64df508 memcpy
+0x2dd10a6 0x64df508 memcpy
+0x2dd1109 0x642fb90 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs:1569:44
+0x2dd1110 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+0x2dd111f 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+0x2dd116b 0x2e020b0 None
+0x2dd1173 0x63f0a50 _Unwind_Resume
+0x2dd1178 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+resolved local map drop 0x2e020b0 qualified
+frame program agrees after four terminal NOPs, LSDA 0x2827e8 60 bytes equal
+{'0x2d24598': ['0x2d23610', 'e8b3c50a00'], '0x2d26f21': ['0x2d25620', 'e82a9c0a00']} 17 changed instructions {'0x2dd0c02': [27, 27], '0x2dd0d3e': [76, 76], '0x2dd0d82': [64, 64], '0x2dd0f86': [60, 60]}
+rejected operand change 0x2dd0c0f
+rejected operand change 0x2dd0d1c
+rejected operand change 0x2dd0c5e
+rejected 19 displacement mutations
+rejected inclusive 1591 []
+rejected cutoff 1582 [193, 199, 206, 212, 231, 234, 264, 269, 272, 277, 300, 354, 461, 463, 469, 477, 484, 821, 1064]
+rejected width 1566 []

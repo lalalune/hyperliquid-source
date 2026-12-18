@@ -1,0 +1,54 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x322da33 e8f81c5700 calls 0x379f730
+0x322dd48 e8f3025600 calls 0x378e040
+cleanup 0x36dc730 219 76b2b11fafb5606a2af4a1ae8e52c4a842eb23780edec3b2dd6ae0648ce29604 4156534883ec684889fb488b374885f6740c488b7b0831d2ff15522de002488b73184885f6740c488b7b2031d2ff153d2de002488b433048
+cleanup 0x3d95770 219 8e896332666adf3197cf752fc56ccdeabceba2dca8e796892b2b6f2c6acb86f2 4156534883ec684889fb488b77204885f6740c488b7b2831d2ff15119d7402488b73384885f6740c488b7b4031d2ff15fc9c7402488b4350
+shared 0x36cee50 0x36cef13 target 195 c97600bc00adaacded3ecdd0ad72f44d12b3a4f5f9cafefaef6b1069ca09afb8 object 195 8d75af37a852e9732e6dbb86edd03e65d4638ba5b65803eb3343f13f207d276e
+raw 164 / 195 unmasked differences [22, 23, 24, 25, 26, 27, 28, 29, 30] of 171
+object offset, ELF relocation type, role, target VA or slot
+49 4 drop Row 0x3d95770
+95 9 _rjem_sdallocx 0x64df4a0
+145 4 drop Row 0x3d95770
+177 9 _rjem_sdallocx 0x64df4a0
+185 4 _Unwind_Resume 0x63f0a50
+191 9 panic_in_cleanup 0x64df4c0
+first difference 0x36cee66 target 49ffc54889df0f1f400049 object 488d7b2049ffc50f1f0049
+shared 0x378e040 0x378e4c3 target 1155 935bdae2006afe52efe1c58961cbec1cf63e97cf5a2f80d5e3af82fe08282277 object 1171 287c3bdfe0b68c93beb688d721276943ef76496de29b43db618eb2bab9757bd0
+extent mismatch, no aligned count
+shared 0x379f730 0x379fb9e target 1134 1aca1ec4b367aba5709276c906b9636c0b31d0f658682fe7dab582b41e737bd7 object 1134 25a92ee13ea5be155c15a4d8c113cc9d40f6a9318f2100111a232d91338542ba
+raw 1052 / 1134 unmasked differences [885, 886, 888, 889, 890, 891, 892, 893, 894] of 1058
+object offset, ELF relocation type, role, target VA or slot
+67 9 _rjem_malloc 0x64df480
+163 9 memcpy 0x64df508
+202 4 Deserializer::any_inner 0x31ddc10
+687 9 RawVec::grow_one 0x64e68b0
+765 4 L1Map::from_unique_rows 0x3cba660
+913 4 drop Row 0x3d95770
+948 9 _rjem_sdallocx 0x64df4a0
+976 2 anon.9a7ed03048d80d46c5aae8cf60bac4c1.0 0x79dce8
+986 4 Error::custom 0x30466c0
+1010 9 handle_error 0x64df498
+1021 4 drop Row 0x36dc730
+1029 9 panic_in_cleanup 0x64df4c0
+1056 4 drop Row 0x3d95770
+1091 9 _rjem_sdallocx 0x64df4a0
+1099 4 _Unwind_Resume 0x63f0a50
+1105 9 panic_in_cleanup 0x64df4c0
+1116 4 drop Vec<pair> 0x36cee50
+1124 4 _Unwind_Resume 0x63f0a50
+1130 9 panic_in_cleanup 0x64df4c0
+first difference 0x379faa5 target 49ffc70f1f840000000000 object 4883c72049ffc70f1f4000
+single 0x36cee50 0x36cef13 target 195 c97600bc00adaacded3ecdd0ad72f44d12b3a4f5f9cafefaef6b1069ca09afb8 object 195 233c76fd4efa8a4cd4f261e9b25ee3d7350822aa5ffdcb78f8e837b182d75be2
+raw 173 / 195 unmasked differences [] of 171
+object offset, ELF relocation type, role, target VA or slot
+49 4 drop pair 0x3d95770
+95 9 _rjem_sdallocx 0x64df4a0
+145 4 drop pair 0x3d95770
+177 9 _rjem_sdallocx 0x64df4a0
+185 4 _Unwind_Resume 0x63f0a50
+191 9 panic_in_cleanup 0x64df4c0
+short, long and all unmasked flips rejected
+single 0x378e040 0x378e4c3 target 1155 935bdae2006afe52efe1c58961cbec1cf63e97cf5a2f80d5e3af82fe08282277 object 1171 40eb149db1953ff584163769141f0baa30a56db9ccbcb5bc71924c26af0d813a
+extent mismatch, no aligned count
+single 0x379f730 0x379fb9e target 1134 1aca1ec4b367aba5709276c906b9636c0b31d0f658682fe7dab582b41e737bd7 object 1150 0b52dd867c5be49da2c24e91a3c2703226064ebf306e620c3c428504e83127c6
+extent mismatch, no aligned count

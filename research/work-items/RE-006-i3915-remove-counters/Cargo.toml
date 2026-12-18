@@ -1,0 +1,19 @@
+[package]
+name="book-removals"
+version="0.1.0"
+edition="2024"
+license="MIT"
+publish=false
+[lib]
+path="lib.rs"
+crate-type=["staticlib"]
+[profile.release]
+lto="thin"
+overflow-checks=true
+codegen-units=2
+[dependencies]
+indexmap="=2.10.0"
+[patch.crates-io]
+indexmap = { path = "../../../src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+hashbrown = { path = "../../../src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4" }
+equivalent = { path = "../../../src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2" }

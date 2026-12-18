@@ -1,0 +1,73 @@
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2dd0b50 raw 1507 outside RELA 1506 / 1506 PASS
+0x2dd0ba7 0x1cd0ee0 _ZN5alloc11collections5btree5split178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9split_off17ha20528dfcd3ed562E False
+0x2dd0bc7 0x1cd02a0 _ZN5alloc11collections5btree5split178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$17calc_split_length17h7b02fe2dd4700987E True
+0x2dd0d8b 0x617363 `at` out of bounds external
+0x2dd0d92 0x6451d08 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs:2539:9 external
+0x2dd0d9e 0x64df6b8 0x1680e80 external
+0x2dd0dc7 0x237bed0 _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h752eb6ad6cbedfd6E True
+0x2dd0e56 0x2444fa0 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hca6e70533253bf0cE True
+0x2dd0f0e 0x237bed0 _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h752eb6ad6cbedfd6E True
+0x2dd0f56 0x2444fa0 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hca6e70533253bf0cE True
+0x2dd0fae 0x64df498 0x141e264 external
+0x2dd0fc7 0x64df480 0x6355830 external
+0x2dd1049 0x64df508 memcpy external
+0x2dd10a6 0x64df508 memcpy external
+0x2dd1109 0x642fb90 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs:1569:44 external
+0x2dd1110 0x64df830 0x1680c10 external
+0x2dd111f 0x64df498 0x141e264 external
+0x2dd116b 0x2e020b0 .text._ZN4core3ptr71drop_in_place$LT$split..L1Map$LT$u64$C$$u5b$u8$u3b$$u20$32$u5d$$GT$$GT$17hcff41d0b1445be42E True
+0x2dd1173 0x63f0a50 _Unwind_Resume external
+0x2dd1178 0x64df4c0 0x1680cab external
+frame program agrees without padding adjustment, LSDA 0x2827e8 60 bytes equal
+{'0x2d24598': ['0x2d23610', 'e8b3c50a00'], '0x2d26f21': ['0x2d25620', 'e82a9c0a00']}
+0x2dd0b50 19 consistent placements
+0x1cd02a0 0 consistent placements
+0x1cd02a0 313 bytes 313 raw 313 outside RELA, 0 placements, CFI and 0 LSDA bytes
+0x237bed0 14 consistent placements
+0x237bed0 673 bytes 622 raw 617 outside RELA, 14 placements, CFI and 64 LSDA bytes
+0x2444fa0 8 consistent placements
+0x2444fa0 938 bytes 906 raw 906 outside RELA, 8 placements, CFI and 20 LSDA bytes
+0x2e020b0 2 consistent placements
+0x2e020b0 171 bytes 163 raw 163 outside RELA, 2 placements, CFI and 0 LSDA bytes
+0x1cd0ee0 extent mismatch 2923 vs 2267
+0x2dd0b50 19 consistent placements
+0x2444fa0 extent mismatch 958 vs 938
+append active: same parent bytes, split qualifies, dying_next differs
+0x1cd0ee0 28 consistent placements
+0x1cd0ee0 2267 bytes 2155 raw 2155 outside RELA, 28 placements, CFI and 20 LSDA bytes
+0x1ccf470 13 consistent placements
+0x1ccf470 946 bytes 895 raw 894 outside RELA, 13 placements, CFI and 0 LSDA bytes
+0x1cbe250 16 consistent placements
+0x1cbe250 827 bytes 763 raw 763 outside RELA, 16 placements, CFI and 0 LSDA bytes
+eight units with append, both collection entry points and aligned reserve
+0x2dd0b50 19 consistent placements
+0x1cd02a0 0 consistent placements
+0x1cd02a0 313 bytes 313 raw 313 outside RELA, 0 placements, CFI and 0 LSDA bytes
+0x237bed0 14 consistent placements
+0x237bed0 673 bytes 622 raw 617 outside RELA, 14 placements, CFI and 64 LSDA bytes
+0x2444fa0 8 consistent placements
+0x2444fa0 938 bytes 906 raw 906 outside RELA, 8 placements, CFI and 20 LSDA bytes
+0x2e020b0 2 consistent placements
+0x2e020b0 171 bytes 163 raw 163 outside RELA, 2 placements, CFI and 0 LSDA bytes
+0x1cd0ee0 28 consistent placements
+0x1cd0ee0 2267 bytes 2155 raw 2155 outside RELA, 28 placements, CFI and 20 LSDA bytes
+0x1ccf470 13 consistent placements
+0x1ccf470 946 bytes 895 raw 894 outside RELA, 13 placements, CFI and 0 LSDA bytes
+0x1cbe250 16 consistent placements
+0x1cbe250 827 bytes 763 raw 763 outside RELA, 16 placements, CFI and 0 LSDA bytes
+0x231e050 3 consistent placements
+0x231e050 142 bytes 130 raw 130 outside RELA, 3 placements, CFI and 0 LSDA bytes
+0x231dc90 4 consistent placements
+0x231dc90 233 bytes 217 raw 217 outside RELA, 4 placements, CFI and 0 LSDA bytes
+107 placements, 43 distinct references, rejected 107 displacement mutations
+rejected operand change 0x2dd0c0f
+rejected operand change 0x2dd0d1c
+rejected operand change 0x2dd0c5e
+rejected 19 displacement mutations
+rejected inclusive 1591 []
+rejected cutoff 1582 [354, 821]
+rejected width 1566 []
+4 units 1582 bytes, qualified False
+5 units 1582 bytes, qualified True
+16 units 1333 bytes, qualified False

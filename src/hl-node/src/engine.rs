@@ -578,10 +578,10 @@ impl NodeEngine {
         let db_home = DbHome::new(data_dir)?;
         fs::create_dir_all(db_home.checkpoint_subdir())?;
         checkpoint_dir::recover(&db_home.checkpoint_subdir())?;
-        let store = node115_rocksdb_checkpoint::NativeShardKvStore::open(
-            db_home.root(), RocksDbShard::EvmState,
-        )?;
         let mut engine = Self::load_checkpoint(chain, db_home)?;
+        let store = node115_rocksdb_checkpoint::NativeShardKvStore::open(
+            engine.db_home.root(), RocksDbShard::EvmState,
+        )?;
         // Only a verified checkpoint may replace the live store.
         engine.evm_kv_store = Some(reset_live_store(Box::new(store), &engine.evm_kvs)?);
         Ok(engine)

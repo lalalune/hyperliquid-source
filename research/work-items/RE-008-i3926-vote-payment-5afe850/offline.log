@@ -1,0 +1,325 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7 0.33
+bash build.sh work/payment1 1
+--- src/node-runtime/vendor/rmp-serde-1.3.0/src/encode.rs	2026-12-17 19:40:32.714714163 +0000
++++ work/payment1/stage/harness/rmp-local/src/encode.rs	2026-12-17 20:44:20.214492103 +0000
+@@ -677,6 +677,7 @@
+         self.serialize_str(variant)
+     }
+
++    #[inline(never)]
+     fn serialize_newtype_struct<T: ?Sized + serde::Serialize>(self, name: &'static str, value: &T) -> Result<(), Self::Error> {
+         if name == MSGPACK_EXT_STRUCT_NAME {
+             let mut ext_se = ExtSerializer::new(self);
+326156a1b2b4017ccdc1188c9d6349a222c8a167ff0ab4e59292e4d371638d71  work/payment1/stage/harness/Cargo.toml
+c478f45cd05fcf0f1fd59161dc6fde926b785d75e21381e708f32142340353f0  work/payment1/stage/harness/Cargo.lock
+113fc6cc70583eecb3cc5dea0396b16d0db91b4873944468dbdd85ddb317b639  work/payment1/stage/harness/src/main.rs
+7ee904e5ed4f85a2127b6128201fe7943b606545bc3fc34bdcc49a9d7fbabba1  work/payment1/stage/harness/base_l1map/src/lib.rs
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling find-msvc-tools v0.1.16 (src/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling cc v1.12.0 (src/node115-consensus/vendor/cc-1.12.0)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling rmp v0.8.15 (src/node-runtime/vendor/rmp-0.8.15)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling base_l1map v0.1.0 (work/payment1/stage/harness/base_l1map)
+   Compiling rmp-serde v1.3.0 (work/payment1/stage/harness/rmp-local)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+   Compiling consensus_rmp_batch31 v0.1.0 (work/payment1/stage/harness)
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 1m 58s
+python3 -B census.py work/payment1
+RE-008 #3926 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw-equal registered helper node115-w4-thinlto-vendored-crates-57cfd20
+raw-equal registered helper node115-zforks-w4-vendored-crates-57d00b0
+raw-equal registered helper node115-rmp-encode-57ce100
+raw-equal registered helper node115-rmp-encode-57ceba0
+raw-equal registered helper node115-rmp-encode-57cf860
+raw-equal registered helper node115-coll-w12-5963a10
+newtype call edge node115-alt-action-serialize-52f15d0 0x57cf5d0
+newtype call edge node115-alt-action-serialize-52f7bf0 0x57cf860
+0x5afe850 buffered build/target 335 335 0ee90a86467368a005392cb635f4f84e1a0a97c530b5de2d89aeddd8d9353e4b e098dd07c13a6e8f7f8731d8b0279420d84888704d66724486e05b87a15bd9c9
+  52 4 _ZN3rmp6encode13write_map_len17haa70ef858bc25379E 0x57ce100
+  102 4 _ZN3rmp6encode15write_array_len17ha3df8406f51de610E 0x57ceba0
+  127 2 destination 0x93eb06
+  140 4 _ZN3rmp6encode3str9write_str17hb0f69d09adc967e2E 0x57cf860
+  157 2 Address 0x935ee7
+  175 4 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h3801ab7a466e15ecE 0x52f7bf0
+  204 2 usd 0x93eafc
+  217 4 _ZN3rmp6encode3str9write_str17hb0f69d09adc967e2E 0x57cf860
+  239 4 _ZN3rmp6encode4uint10write_uint17h964bdac3650b6e41E 0x57d00b0
+0x5afe9a0 vector build/target 548 548 90170537fba013967613f676b8154a658cb105d44171fba06fa95ec3c40f6378 c07b0894b4177972b86b05cf410ae8f6529f3aec9da889932664c26e07860ea1
+  155 2 Address 0x935ee7
+  173 4 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17ha79144eade3c34ccE 0x52f15d0
+  266 4 _ZN3rmp6encode4uint10write_uint17hf00d82e506a59dd9E 0x57cfd20
+  361 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h85577bebaadb2d7fE 0x5963a10
+  397 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h85577bebaadb2d7fE 0x5963a10
+  443 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h85577bebaadb2d7fE 0x5963a10
+  486 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h85577bebaadb2d7fE 0x5963a10
+  528 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h85577bebaadb2d7fE 0x5963a10
+{'bytes': 883, 'raw_equal_bytes': 815, 'relocation_bytes': 68, 'non_relocation_bytes': 815, 'equal_non_relocation_bytes': 815, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Both placement checks passed. Rejected swapped writers, one-bit flip per byte and truncation.
+bodies.bin c03c83b7d3c8381d00686b3a0e78f55e75cd105a756b50cb7577f65afaee3a2c
+census.json 718ea68b8597bd1b5d7086adfb618100a72226d9f4d67eee3b63c98a391729a0
+bash build.sh work/payment2 2
+--- src/node-runtime/vendor/rmp-serde-1.3.0/src/encode.rs	2026-12-17 19:40:32.714714163 +0000
++++ work/payment2/stage/harness/rmp-local/src/encode.rs	2026-12-17 20:46:18.666077725 +0000
+@@ -677,6 +677,7 @@
+         self.serialize_str(variant)
+     }
+
++    #[inline(never)]
+     fn serialize_newtype_struct<T: ?Sized + serde::Serialize>(self, name: &'static str, value: &T) -> Result<(), Self::Error> {
+         if name == MSGPACK_EXT_STRUCT_NAME {
+             let mut ext_se = ExtSerializer::new(self);
+326156a1b2b4017ccdc1188c9d6349a222c8a167ff0ab4e59292e4d371638d71  work/payment2/stage/harness/Cargo.toml
+c478f45cd05fcf0f1fd59161dc6fde926b785d75e21381e708f32142340353f0  work/payment2/stage/harness/Cargo.lock
+113fc6cc70583eecb3cc5dea0396b16d0db91b4873944468dbdd85ddb317b639  work/payment2/stage/harness/src/main.rs
+7ee904e5ed4f85a2127b6128201fe7943b606545bc3fc34bdcc49a9d7fbabba1  work/payment2/stage/harness/base_l1map/src/lib.rs
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling find-msvc-tools v0.1.16 (src/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling cc v1.12.0 (src/node115-consensus/vendor/cc-1.12.0)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling rmp v0.8.15 (src/node-runtime/vendor/rmp-0.8.15)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling base_l1map v0.1.0 (work/payment2/stage/harness/base_l1map)
+   Compiling rmp-serde v1.3.0 (work/payment2/stage/harness/rmp-local)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+   Compiling consensus_rmp_batch31 v0.1.0 (work/payment2/stage/harness)
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 1m 56s
+python3 -B census.py work/payment2
+RE-008 #3926 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw-equal registered helper node115-w4-thinlto-vendored-crates-57cfd20
+raw-equal registered helper node115-zforks-w4-vendored-crates-57d00b0
+raw-equal registered helper node115-rmp-encode-57ce100
+raw-equal registered helper node115-rmp-encode-57ceba0
+raw-equal registered helper node115-rmp-encode-57cf860
+raw-equal registered helper node115-coll-w12-5963a10
+newtype call edge node115-alt-action-serialize-52f15d0 0x57cf5d0
+newtype call edge node115-alt-action-serialize-52f7bf0 0x57cf860
+0x5afe850 buffered build/target 335 335 0ee90a86467368a005392cb635f4f84e1a0a97c530b5de2d89aeddd8d9353e4b e098dd07c13a6e8f7f8731d8b0279420d84888704d66724486e05b87a15bd9c9
+  52 4 _ZN3rmp6encode13write_map_len17haa70ef858bc25379E 0x57ce100
+  102 4 _ZN3rmp6encode15write_array_len17ha3df8406f51de610E 0x57ceba0
+  127 2 destination 0x93eb06
+  140 4 _ZN3rmp6encode3str9write_str17hb0f69d09adc967e2E 0x57cf860
+  157 2 Address 0x935ee7
+  175 4 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h3801ab7a466e15ecE 0x52f7bf0
+  204 2 usd 0x93eafc
+  217 4 _ZN3rmp6encode3str9write_str17hb0f69d09adc967e2E 0x57cf860
+  239 4 _ZN3rmp6encode4uint10write_uint17h964bdac3650b6e41E 0x57d00b0
+0x5afe9a0 vector build/target 548 548 90170537fba013967613f676b8154a658cb105d44171fba06fa95ec3c40f6378 c07b0894b4177972b86b05cf410ae8f6529f3aec9da889932664c26e07860ea1
+  155 2 Address 0x935ee7
+  173 4 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17ha79144eade3c34ccE 0x52f15d0
+  266 4 _ZN3rmp6encode4uint10write_uint17hf00d82e506a59dd9E 0x57cfd20
+  361 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h85577bebaadb2d7fE 0x5963a10
+  397 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h85577bebaadb2d7fE 0x5963a10
+  443 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h85577bebaadb2d7fE 0x5963a10
+  486 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h85577bebaadb2d7fE 0x5963a10
+  528 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h85577bebaadb2d7fE 0x5963a10
+{'bytes': 883, 'raw_equal_bytes': 815, 'relocation_bytes': 68, 'non_relocation_bytes': 815, 'equal_non_relocation_bytes': 815, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Both placement checks passed. Rejected swapped writers, one-bit flip per byte and truncation.
+bodies.bin c03c83b7d3c8381d00686b3a0e78f55e75cd105a756b50cb7577f65afaee3a2c
+census.json 718ea68b8597bd1b5d7086adfb618100a72226d9f4d67eee3b63c98a391729a0
+bash build.sh work/paymentcontrol control
+636ac865d25390042af9e61bf7674a8753040be4c1ba461b2ab894d0de5682d2  work/paymentcontrol/stage/harness/Cargo.toml
+c478f45cd05fcf0f1fd59161dc6fde926b785d75e21381e708f32142340353f0  work/paymentcontrol/stage/harness/Cargo.lock
+113fc6cc70583eecb3cc5dea0396b16d0db91b4873944468dbdd85ddb317b639  work/paymentcontrol/stage/harness/src/main.rs
+7ee904e5ed4f85a2127b6128201fe7943b606545bc3fc34bdcc49a9d7fbabba1  work/paymentcontrol/stage/harness/base_l1map/src/lib.rs
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.16 (src/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling cc v1.12.0 (src/node115-consensus/vendor/cc-1.12.0)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling rmp v0.8.15 (src/node-runtime/vendor/rmp-0.8.15)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling base_l1map v0.1.0 (work/paymentcontrol/stage/harness/base_l1map)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+   Compiling consensus_rmp_batch31 v0.1.0 (work/paymentcontrol/stage/harness)
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 2m 05s
+python3 -B census.py work/paymentcontrol --control
+RE-008 #3926 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw-equal registered helper node115-w4-thinlto-vendored-crates-57cfd20
+raw-equal registered helper node115-zforks-w4-vendored-crates-57d00b0
+raw-equal registered helper node115-rmp-encode-57ce100
+raw-equal registered helper node115-rmp-encode-57ceba0
+raw-equal registered helper node115-rmp-encode-57cf860
+raw-equal registered helper node115-coll-w12-5963a10
+newtype call edge node115-alt-action-serialize-52f15d0 0x57cf5d0
+newtype call edge node115-alt-action-serialize-52f7bf0 0x57cf860
+0x5afe850 buffered build/target 306 335 5f430ef2f94584542eff31857a14905368ceabdcc9024f38865917c133f91b7b e098dd07c13a6e8f7f8731d8b0279420d84888704d66724486e05b87a15bd9c9
+0x5afe9a0 vector build/target 563 548 20af8aa34f3fe2e12f720e355a9b2814619fcd22df4676eeca75f9d31083a94f c07b0894b4177972b86b05cf410ae8f6529f3aec9da889932664c26e07860ea1
+Unmodified rmp-serde rejected on both extents
+bash build.sh work/paymentjoint joint
+--- src/node-runtime/vendor/rmp-serde-1.3.0/src/encode.rs	2026-12-17 19:40:32.714714163 +0000
++++ work/paymentjoint/stage/harness/rmp-local/src/encode.rs	2026-12-17 20:52:25.015399973 +0000
+@@ -677,6 +677,7 @@
+         self.serialize_str(variant)
+     }
+
++    #[inline(never)]
+     fn serialize_newtype_struct<T: ?Sized + serde::Serialize>(self, name: &'static str, value: &T) -> Result<(), Self::Error> {
+         if name == MSGPACK_EXT_STRUCT_NAME {
+             let mut ext_se = ExtSerializer::new(self);
+326156a1b2b4017ccdc1188c9d6349a222c8a167ff0ab4e59292e4d371638d71  work/paymentjoint/stage/harness/Cargo.toml
+c478f45cd05fcf0f1fd59161dc6fde926b785d75e21381e708f32142340353f0  work/paymentjoint/stage/harness/Cargo.lock
+60328481c1a5de5fc6401e9b80a7a3fe3a983ee921393d5eeabae740834f14b2  work/paymentjoint/stage/harness/src/main.rs
+138851faf8430d88225dca7a974a55638c7330bf9e833c992ea049ad0e1f56d5  work/paymentjoint/stage/harness/src/lib.rs
+7ee904e5ed4f85a2127b6128201fe7943b606545bc3fc34bdcc49a9d7fbabba1  work/paymentjoint/stage/harness/base_l1map/src/lib.rs
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.16 (src/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.12.0 (src/node115-consensus/vendor/cc-1.12.0)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling rmp v0.8.15 (src/node-runtime/vendor/rmp-0.8.15)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling base_l1map v0.1.0 (work/paymentjoint/stage/harness/base_l1map)
+   Compiling rmp-serde v1.3.0 (work/paymentjoint/stage/harness/rmp-local)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+   Compiling consensus_rmp_batch31 v0.1.0 (work/paymentjoint/stage/harness)
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 1m 31s
+python3 -B joint.py work/paymentjoint
+RE-008 #3926 joint build node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+buffered 0x536a470 _ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17ha40a1a6c70227495E eda76c6414ed269cf584de19753ca4e941429cb0c8ed9fb6fa820f2fd26f44d3 PLT32 288 0x5afe850 _ZN21consensus_rmp_batch311_87_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UserUsd$GT$9serialize17h89e67368fde1ffcdE 0ee90a86467368a005392cb635f4f84e1a0a97c530b5de2d89aeddd8d9353e4b
+buffered 0x536a470 _ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17hc39563c4264615feE eda76c6414ed269cf584de19753ca4e941429cb0c8ed9fb6fa820f2fd26f44d3 PLT32 288 0x5afe850 _ZN21consensus_rmp_batch311_87_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UserUsd$GT$9serialize17hc9ac423cc961bb21E 0ee90a86467368a005392cb635f4f84e1a0a97c530b5de2d89aeddd8d9353e4b
+buffered matching parent/child symbol pairs 2 counted once
+vector 0x536a740 _ZN21consensus_rmp_batch311_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UniqueKeyState$LT$V$C$A$C$B$C$S$GT$$GT$9serialize17h645c741ed2abf10fE 0d86ff1c27fb5c7c86e5720b9410be46a4daf47a7bac9f48c9c20aadb44d0cb5 PLT32 285 0x5afe9a0 _ZN21consensus_rmp_batch311_87_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_rmp_batch31..UserUsd$GT$9serialize17h65aebc641cf1ba60E 90170537fba013967613f676b8154a658cb105d44171fba06fa95ec3c40f6378
+vector matching parent/child symbol pairs 1 counted once

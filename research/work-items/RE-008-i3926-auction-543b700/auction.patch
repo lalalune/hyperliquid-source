@@ -1,0 +1,10 @@
+--- a/src/vote_global.rs
++++ b/src/vote_global.rs
+@@ -60,5 +60,5 @@
+ #[derive(Serialize)]
+ pub enum GasAuctionChange {
+-    D(GasAuctionChangeParams),
+-    E,
++    D,
++    E(GasAuctionParams),
+ }

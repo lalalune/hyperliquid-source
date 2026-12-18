@@ -1,0 +1,25 @@
+RE-001 #3906 Linux x86-64 node #115
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+running 1 test
+test tests::tree_and_wrapped_ring ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test tests::tree_and_wrapped_ring ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B "$p/census.py" work/i10t work/i10u --write
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds 350f3e73504ee6913d91a86daed47e0a47b4800c4b937369a4534c1f524d7e95
+0x3cb1c20 0x3cb1d02 raw 219 / 226 outside fields equal 218 control offsets [55, 67, 180]
+0x4553090 0x455326d raw 457 / 477 outside fields equal 457 control offsets [147, 207, 255, 312, 367, 413]
+PASS caller, memcmp, CFI, length, bit flips, bindings and 176-byte control

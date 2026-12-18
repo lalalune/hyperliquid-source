@@ -1,0 +1,11 @@
+--- a/src/l1_map.rs
++++ b/src/l1_map.rs
+@@ -67 +67 @@
+-        self.len() == other.len() && self.iter().eq(other.iter())
++        self.len() == other.len() && same_entries(self.iter(), other.iter())
+@@ -83,0 +84,5 @@
++}
++
++#[inline(never)]
++fn same_entries<K: PartialEq, V: PartialEq>(a: Iter<'_, K, V>, b: Iter<'_, K, V>) -> bool {
++    a.eq(b)

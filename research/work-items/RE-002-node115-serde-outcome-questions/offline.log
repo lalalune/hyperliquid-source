@@ -1,0 +1,119 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+GNU c++filt (GNU Binutils) 2.47
+Wave 13 compiler roots from two prior --release --locked --offline -C save-temps builds
+Cargo +1.95.0 update --offline -p itoa --precise 1.0.11
+ Downgrading itoa v1.0.19 -> v1.0.11
+note: pass `--verbose` to see 11 unchanged dependencies behind latest
+cd0f92c81d607d63d18884c2e1b1b2f035955a21bd29011f3d57b0347a325fb7  wave/Cargo.lock
+old identical objects 12
+4257e7c781ad8a56b8d2191db53541e9b7f6cbfbb88a20e10439c560d91c6c9b  clean1/old/objects/field.field.f58da8fcf3f86437-cgu.0.rcgu.o
+5d866243515e3bf7abaee6e43dd59d4c4de4c389f0043a9d97af49406db02570  clean1/old/objects/field.field.f58da8fcf3f86437-cgu.1.rcgu.o
+b6163cab73ad0b1d2c518291ad6a1de3778578d4abf32f1d0b286fec954e7175  clean1/old/objects/field.field.f58da8fcf3f86437-cgu.2.rcgu.o
+489cc80c59d0654caadd620788ab917d6048e6828772bf4caf44267540bd3a9d  clean1/old/objects/field.typed.typed.71495bd3eb7551da-cgu.0.rcgu.o.rcgu.o
+9f6e1df5e3c7c85f267d8cf6b2f69a1ee07e0a92fc4f8fad18fa225326569a91  clean1/old/objects/field.typed.typed.71495bd3eb7551da-cgu.1.rcgu.o.rcgu.o
+1d0816306852ab6d681caa8c6d021dfc118a22ab7ffc013fbd34e8e55f9ddbff  clean1/old/objects/field.typed.typed.71495bd3eb7551da-cgu.2.rcgu.o.rcgu.o
+01e00097f4ccaddaabfc918d13c8d3a78606075fe6863b7b769d894eb1a37d82  clean1/old/objects/field.typed.typed.71495bd3eb7551da-cgu.3.rcgu.o.rcgu.o
+a5cd3f811ca08ad25c70f38c5b180413cbfea8fcce42219c9ab4d33eb6d2b5f3  clean1/old/objects/field.typed.typed.71495bd3eb7551da-cgu.4.rcgu.o.rcgu.o
+eda947f439f9cf8e6970bcbd18dc96340c85b8da0aa0fdccd4d841b837f9a286  clean1/old/objects/field.typed.typed.71495bd3eb7551da-cgu.5.rcgu.o.rcgu.o
+d3dd0c5bb1c3d6647a06d2f9f7ae0fca7f224d7e73576f7681668a202737ded2  clean1/old/objects/field.typed.typed.71495bd3eb7551da-cgu.6.rcgu.o.rcgu.o
+7846b99fb616044f87c24b2fc111752e1047e54d1fe51122cd47733ca92704df  clean1/old/objects/field.typed.typed.71495bd3eb7551da-cgu.7.rcgu.o.rcgu.o
+a104e41a777b9b104f6e4a16c193a358616824c24a7cdf6d7efca7a8a766a0e5  clean1/old/objects/field.typed.typed.71495bd3eb7551da-cgu.8.rcgu.o.rcgu.o
+current identical objects 17
+4257e7c781ad8a56b8d2191db53541e9b7f6cbfbb88a20e10439c560d91c6c9b  clean1/current/objects/field.field.f58da8fcf3f86437-cgu.0.rcgu.o
+5d866243515e3bf7abaee6e43dd59d4c4de4c389f0043a9d97af49406db02570  clean1/current/objects/field.field.f58da8fcf3f86437-cgu.1.rcgu.o
+b6163cab73ad0b1d2c518291ad6a1de3778578d4abf32f1d0b286fec954e7175  clean1/current/objects/field.field.f58da8fcf3f86437-cgu.2.rcgu.o
+faec3caa3db8a3a64f49db6e2b3a7a8532f61f1470092ea0e51ebcbecf0e8667  clean1/current/objects/field.typed.typed.71495bd3eb7551da-cgu.00.rcgu.o.rcgu.o
+e1a2fb5403479b964d24216decaeba365e9b020e6e37e851406f97d0cf578d4f  clean1/current/objects/field.typed.typed.71495bd3eb7551da-cgu.01.rcgu.o.rcgu.o
+026ab63493cc0ebd54f4bb9d1c281ca65053e5cafe53cc4969796efaf866ed29  clean1/current/objects/field.typed.typed.71495bd3eb7551da-cgu.02.rcgu.o.rcgu.o
+c79698134215e80e31df845d1c9fd102523e0016e37c2c9185a2fa2bcefee1ee  clean1/current/objects/field.typed.typed.71495bd3eb7551da-cgu.03.rcgu.o.rcgu.o
+e885364f3adad1c324f08c8f15ec0f8c4e5287452ffcd6714d4ffaf2980f6a28  clean1/current/objects/field.typed.typed.71495bd3eb7551da-cgu.04.rcgu.o.rcgu.o
+0861305bf2a66846d80b257ae9d2f69ba5817cad5e4f8c5bdcc2b3d34e32b55f  clean1/current/objects/field.typed.typed.71495bd3eb7551da-cgu.05.rcgu.o.rcgu.o
+317fd01bbce979be630964b57cb311f908f43c51b63268645de660af34c9679c  clean1/current/objects/field.typed.typed.71495bd3eb7551da-cgu.06.rcgu.o.rcgu.o
+9a044d539b6acbfb909453b60e3818127e0565a1337be331e33d569a221460d2  clean1/current/objects/field.typed.typed.71495bd3eb7551da-cgu.07.rcgu.o.rcgu.o
+709e937f6f652e943712cf352d2b6ef58b566d8965c22bccaaf1bfade278433a  clean1/current/objects/field.typed.typed.71495bd3eb7551da-cgu.08.rcgu.o.rcgu.o
+d5f02abf4953c8351131d72c70716e1c9ccb05d3bb6c598569b9e7bdd82d7853  clean1/current/objects/field.typed.typed.71495bd3eb7551da-cgu.09.rcgu.o.rcgu.o
+317dfe368f6ae6c6aba5a0ee2d70ec82fc917790aa269bb6e0f7b2b5c9489836  clean1/current/objects/field.typed.typed.71495bd3eb7551da-cgu.10.rcgu.o.rcgu.o
+dc42945677e742926ae5b39a7247e1a37b461a6a3fb16ee8f523e78017a340c6  clean1/current/objects/field.typed.typed.71495bd3eb7551da-cgu.11.rcgu.o.rcgu.o
+4168bd31787eeb8db14a2bf0bbce0ce92d50dbde738129bc2402fc258699584d  clean1/current/objects/field.typed.typed.71495bd3eb7551da-cgu.12.rcgu.o.rcgu.o
+07243ec96c0503bdc7985ddd82f86803b6a2058c8d99781802c4002a69e8d279  clean1/current/objects/field.typed.typed.71495bd3eb7551da-cgu.13.rcgu.o.rcgu.o
+decimal identical objects 17
+4257e7c781ad8a56b8d2191db53541e9b7f6cbfbb88a20e10439c560d91c6c9b  clean1/decimal/objects/field.field.f58da8fcf3f86437-cgu.0.rcgu.o
+5d866243515e3bf7abaee6e43dd59d4c4de4c389f0043a9d97af49406db02570  clean1/decimal/objects/field.field.f58da8fcf3f86437-cgu.1.rcgu.o
+b6163cab73ad0b1d2c518291ad6a1de3778578d4abf32f1d0b286fec954e7175  clean1/decimal/objects/field.field.f58da8fcf3f86437-cgu.2.rcgu.o
+115745d4c39e740284e29256ca9111e4190c60a7b7b400abd41973761994e733  clean1/decimal/objects/field.typed.typed.71495bd3eb7551da-cgu.00.rcgu.o.rcgu.o
+04f4f1c49f5bb0c428b7da308c1d4f8d3745c053f2b2bf26ae1f42c7c1cb814a  clean1/decimal/objects/field.typed.typed.71495bd3eb7551da-cgu.01.rcgu.o.rcgu.o
+9329203421e8fd7190becde91adfcf044354a4fa38702fe7ab773d206199d402  clean1/decimal/objects/field.typed.typed.71495bd3eb7551da-cgu.02.rcgu.o.rcgu.o
+c79698134215e80e31df845d1c9fd102523e0016e37c2c9185a2fa2bcefee1ee  clean1/decimal/objects/field.typed.typed.71495bd3eb7551da-cgu.03.rcgu.o.rcgu.o
+e885364f3adad1c324f08c8f15ec0f8c4e5287452ffcd6714d4ffaf2980f6a28  clean1/decimal/objects/field.typed.typed.71495bd3eb7551da-cgu.04.rcgu.o.rcgu.o
+0861305bf2a66846d80b257ae9d2f69ba5817cad5e4f8c5bdcc2b3d34e32b55f  clean1/decimal/objects/field.typed.typed.71495bd3eb7551da-cgu.05.rcgu.o.rcgu.o
+317fd01bbce979be630964b57cb311f908f43c51b63268645de660af34c9679c  clean1/decimal/objects/field.typed.typed.71495bd3eb7551da-cgu.06.rcgu.o.rcgu.o
+9a044d539b6acbfb909453b60e3818127e0565a1337be331e33d569a221460d2  clean1/decimal/objects/field.typed.typed.71495bd3eb7551da-cgu.07.rcgu.o.rcgu.o
+709e937f6f652e943712cf352d2b6ef58b566d8965c22bccaaf1bfade278433a  clean1/decimal/objects/field.typed.typed.71495bd3eb7551da-cgu.08.rcgu.o.rcgu.o
+fe6cfcb43ad0dbd20355ab0945410dd163100219dca7eb1c7038b3dba20c5f8d  clean1/decimal/objects/field.typed.typed.71495bd3eb7551da-cgu.09.rcgu.o.rcgu.o
+317dfe368f6ae6c6aba5a0ee2d70ec82fc917790aa269bb6e0f7b2b5c9489836  clean1/decimal/objects/field.typed.typed.71495bd3eb7551da-cgu.10.rcgu.o.rcgu.o
+dc42945677e742926ae5b39a7247e1a37b461a6a3fb16ee8f523e78017a340c6  clean1/decimal/objects/field.typed.typed.71495bd3eb7551da-cgu.11.rcgu.o.rcgu.o
+4168bd31787eeb8db14a2bf0bbce0ce92d50dbde738129bc2402fc258699584d  clean1/decimal/objects/field.typed.typed.71495bd3eb7551da-cgu.12.rcgu.o.rcgu.o
+07243ec96c0503bdc7985ddd82f86803b6a2058c8d99781802c4002a69e8d279  clean1/decimal/objects/field.typed.typed.71495bd3eb7551da-cgu.13.rcgu.o.rcgu.o
+wrong identical objects 17
+4257e7c781ad8a56b8d2191db53541e9b7f6cbfbb88a20e10439c560d91c6c9b  clean1/wrong/objects/field.field.f58da8fcf3f86437-cgu.0.rcgu.o
+5d866243515e3bf7abaee6e43dd59d4c4de4c389f0043a9d97af49406db02570  clean1/wrong/objects/field.field.f58da8fcf3f86437-cgu.1.rcgu.o
+b6163cab73ad0b1d2c518291ad6a1de3778578d4abf32f1d0b286fec954e7175  clean1/wrong/objects/field.field.f58da8fcf3f86437-cgu.2.rcgu.o
+7e5635e4c68b9302ad840e3038afad0bcb95f302b9bc314819dbab16dc0f3b79  clean1/wrong/objects/field.typed.typed.71495bd3eb7551da-cgu.00.rcgu.o.rcgu.o
+df850ad547cb753434609c75811b62cf5995769967a3500759cb2e01525cb2f5  clean1/wrong/objects/field.typed.typed.71495bd3eb7551da-cgu.01.rcgu.o.rcgu.o
+01e74d9aab73cd965e1b132e7c3a0bbcf4d857f5249b8b7ea9a2375e2adf89b4  clean1/wrong/objects/field.typed.typed.71495bd3eb7551da-cgu.02.rcgu.o.rcgu.o
+c79698134215e80e31df845d1c9fd102523e0016e37c2c9185a2fa2bcefee1ee  clean1/wrong/objects/field.typed.typed.71495bd3eb7551da-cgu.03.rcgu.o.rcgu.o
+e885364f3adad1c324f08c8f15ec0f8c4e5287452ffcd6714d4ffaf2980f6a28  clean1/wrong/objects/field.typed.typed.71495bd3eb7551da-cgu.04.rcgu.o.rcgu.o
+0861305bf2a66846d80b257ae9d2f69ba5817cad5e4f8c5bdcc2b3d34e32b55f  clean1/wrong/objects/field.typed.typed.71495bd3eb7551da-cgu.05.rcgu.o.rcgu.o
+317fd01bbce979be630964b57cb311f908f43c51b63268645de660af34c9679c  clean1/wrong/objects/field.typed.typed.71495bd3eb7551da-cgu.06.rcgu.o.rcgu.o
+9a044d539b6acbfb909453b60e3818127e0565a1337be331e33d569a221460d2  clean1/wrong/objects/field.typed.typed.71495bd3eb7551da-cgu.07.rcgu.o.rcgu.o
+709e937f6f652e943712cf352d2b6ef58b566d8965c22bccaaf1bfade278433a  clean1/wrong/objects/field.typed.typed.71495bd3eb7551da-cgu.08.rcgu.o.rcgu.o
+fe6cfcb43ad0dbd20355ab0945410dd163100219dca7eb1c7038b3dba20c5f8d  clean1/wrong/objects/field.typed.typed.71495bd3eb7551da-cgu.09.rcgu.o.rcgu.o
+317dfe368f6ae6c6aba5a0ee2d70ec82fc917790aa269bb6e0f7b2b5c9489836  clean1/wrong/objects/field.typed.typed.71495bd3eb7551da-cgu.10.rcgu.o.rcgu.o
+dc42945677e742926ae5b39a7247e1a37b461a6a3fb16ee8f523e78017a340c6  clean1/wrong/objects/field.typed.typed.71495bd3eb7551da-cgu.11.rcgu.o.rcgu.o
+4168bd31787eeb8db14a2bf0bbce0ce92d50dbde738129bc2402fc258699584d  clean1/wrong/objects/field.typed.typed.71495bd3eb7551da-cgu.12.rcgu.o.rcgu.o
+07243ec96c0503bdc7985ddd82f86803b6a2058c8d99781802c4002a69e8d279  clean1/wrong/objects/field.typed.typed.71495bd3eb7551da-cgu.13.rcgu.o.rcgu.o
+clean1
+libitoa-2131c346c29d4aba.rlib 1.0.19 e80ad41405eb5edef1222204691797719d086d633acbcb925c1d7750636a97d7
+libitoa-cd8b4f879f1f8084.rlib 1.0.11 1bc98a49735522e42222c2fb92ed7db1bae58d7f05381a7db160f745c1b22bd1
+serde libserde-3badcbee0806cf58.rlib aae99067949360d9cb96b8215f3d900e9817b2fed213a54dd3b789e355c572b8
+serde libserde-c967e2c00ed06b8b.rlib 025e83973bceb37372462132393c1e1c06b9b59f984f7fe05d73f7ac083362c2
+serde_json libserde_json-3feb37d053da2a04.rlib 3914179fdbf1d60483750428b1ed00582eff6aac38b016a28349b764f90964a6
+serde_json libserde_json-bc79820e621c24c3.rlib 558b99a63908f0a0d9dca0eb8315e280728397af5a10809a1c7b6c5eba6792b2
+Outer metadata and both row writers corroborated. 48 direct edges and 22 keys/literals.
+Old question record 427/408 bytes, entries 514/648 and 536/654. Same-code questionx key rejected.
+itoa 1.0.19 ID and set entries 495/387 and 1522/1277. 1.0.11 leaves 4 and 13 literal differences.
+1.0.11 unsigned writer 399/434 raw and no literal differences. All helpers uncredited.
+0x2ec3740 69 complete same-size FDEs, matches: ['0x2ec3740']
+Raw 600 to 607/648, all 596 literals agree, 13 unresolved RELA.
+0x2ec5b60 44 complete same-size FDEs, matches: ['0x2ec5b60']
+Raw 590 to 613/654, all 602 literals agree, 13 unresolved RELA.
+Rejected 1198 flipped literals, 26 withdrawn relocations and four shifted starts.
+Detected 26 altered destinations passing literal-only comparison.
+7ab1b37de9135c6dbff5bc3906de2b31f9e556b7239f65b9cee3c8cd2f65b96c comparison.json
+f62e4d755146c621a573357e03fe929880bb0e1649e99c959dd9225dbc95261a bodies.bin
+clean2
+libitoa-2131c346c29d4aba.rlib 1.0.19 e80ad41405eb5edef1222204691797719d086d633acbcb925c1d7750636a97d7
+libitoa-cd8b4f879f1f8084.rlib 1.0.11 1bc98a49735522e42222c2fb92ed7db1bae58d7f05381a7db160f745c1b22bd1
+serde libserde-3badcbee0806cf58.rlib b16dd15b4607110a5508254715c4e7b5f33374217b1a92bb129e2801ada346be
+serde libserde-c967e2c00ed06b8b.rlib 6e2a2e7c57122dc205cb98c0be0e091d6a76199c09ed5a8ff9b3c05d42ce14ce
+serde_json libserde_json-3feb37d053da2a04.rlib 87ad5514e19a60ec7d622034c793c35bdb97383c352e429ae5e30317a4521c5f
+serde_json libserde_json-bc79820e621c24c3.rlib 3f87ded0ec0c289be06c526fa657b7ea824221e4f6019846dd257b6a69cf5cdc
+Outer metadata and both row writers corroborated. 48 direct edges and 22 keys/literals.
+Old question record 427/408 bytes, entries 514/648 and 536/654. Same-code questionx key rejected.
+itoa 1.0.19 ID and set entries 495/387 and 1522/1277. 1.0.11 leaves 4 and 13 literal differences.
+1.0.11 unsigned writer 399/434 raw and no literal differences. All helpers uncredited.
+0x2ec3740 69 complete same-size FDEs, matches: ['0x2ec3740']
+Raw 600 to 607/648, all 596 literals agree, 13 unresolved RELA.
+0x2ec5b60 44 complete same-size FDEs, matches: ['0x2ec5b60']
+Raw 590 to 613/654, all 602 literals agree, 13 unresolved RELA.
+Rejected 1198 flipped literals, 26 withdrawn relocations and four shifted starts.
+Detected 26 altered destinations passing literal-only comparison.
+7ab1b37de9135c6dbff5bc3906de2b31f9e556b7239f65b9cee3c8cd2f65b96c comparison.json
+f62e4d755146c621a573357e03fe929880bb0e1649e99c959dd9225dbc95261a bodies.bin

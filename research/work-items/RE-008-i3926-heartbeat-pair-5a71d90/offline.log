@@ -1,0 +1,122 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+pyelftools 0.33
+1e6b730935ac37c4f3fc0eb81f3107f60adf88d9889fc6e8fe601cc9b1c97899  research/work-items/RE-001-node115-foundation-latency-status/Cargo.lock
+e5937055d8ad9f70126993851fb87fcb5668cd498f129d0b1a84a04614393b80  research/work-items/RE-001-node115-foundation-latency-status/src/main.rs
+360e8dccd4566d97a17a63a1d6066e528382af3adfe294518406ac84d793e302  research/work-items/RE-008-i3926-heartbeat-collect-5b72830/query9.rs
+ec8ef1a010d14966ebfe3d52c1cb5663a2892f4e68fa1091a9fb1ac0cc3e6cda  work/b11-1/project.rs
+RE-008 #3926 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+resume 0x63f0a50 0x64ee178 _Unwind_Resume
+0x5a71d90 113 4 0x4d55b50 local 0x32890
+0x5a71d90 129 4 0x4e3dfb0 local 0x32b50
+0x5a71d90 producer 141 133 raw equal, 133 outside fields, mutations and truncation rejected, unwind equal
+0x5b80ea0 39 4 0x5138730 local 0x31690
+0x5b80ea0 74 4 0x5a327a0 local 0x32770
+0x5b80ea0 89 4 0x5138730 local 0x31690
+0x5b80ea0 156 9 0x64df480 local 0xbc998
+0x5b80ea0 308 4 0x5138730 local 0x31690
+0x5b80ea0 331 4 0x5a327a0 local 0x32770
+0x5b80ea0 405 4 0x5963a10 local 0x34b40
+0x5b80ea0 515 9 0x64df498 local 0xbc978
+0x5b80ea0 546 9 0x64df4a0 local 0xbc9d8
+resume 0xb4190 0xbd128 _Unwind_Resume
+0x5b80ea0 554 4 0x63f0a50 local 0xb4190
+0x5b80ea0 _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h1abfa06c7579da34E 558 522 raw equal, 518 outside fields, mutations and truncation rejected, unwind equal
+0x5b72830 36 4 0x5138730 local 0x31690
+0x5b72830 74 4 0x5a30130 local 0x308e0
+0x5b72830 96 4 0x5138730 local 0x31690
+0x5b72830 238 9 0x64df480 local 0xbc998
+0x5b72830 484 4 0x5138730 local 0x31690
+0x5b72830 503 4 0x5a30130 local 0x308e0
+0x5b72830 641 4 0x5963a10 local 0x34b40
+0x5b72830 718 9 0x64df498 local 0xbc978
+0x5b72830 754 9 0x64df4a0 local 0xbc9d8
+resume 0xb4190 0xbd128 _Unwind_Resume
+0x5b72830 762 4 0x63f0a50 local 0xb4190
+0x5b72830 _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h6d33d743e89e3edeE 766 730 raw equal, 726 outside fields, mutations and truncation rejected, unwind padding
+0x64a3718 ('/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 534, 47)
+0x5138730 507 2 0x64a3718 local 0xb67b8
+0x5138730 513 9 0x64df830 local 0xbcaf0
+0x64a2068 ('/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 161, 36)
+0x5138730 522 2 0x64a2068 local 0xb6728
+0x5138730 528 9 0x64df830 local 0xbcaf0
+0x5138730 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1e396daf2f2bd175E 534 518 raw equal, 518 outside fields, mutations and truncation rejected, unwind equal
+0x5963a10 19 9 0x64df498 local 0xbc978
+0x5963a10 96 4 0x5963650 local 0x34990
+0x5963a10 138 9 0x64df498 local 0xbc978
+0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h694b5fc8ac48e731E 142 132 raw equal, 130 outside fields, mutations and truncation rejected, unwind equal
+0x5963650 111 9 0x64df580 local 0xbcc30
+0x5963650 125 9 0x64df588 local 0xbc9b8
+0x5963650 168 9 0x64df590 local 0xbcc38
+0x5963650 179 9 0x64df480 local 0xbc998
+0x5963650 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17hcfb32d5f44faae06E.llvm.8863096360184283067 233 221 raw equal, 217 outside fields, mutations and truncation rejected, unwind equal
+other callee 0x4d55b50 (692, 354)
+other callee 0x4e3dfb0 (776, 630)
+other callee 0x5a327a0 (269, 568)
+other callee 0x5a30130 (908, 1194)
+16-unit iterator 502 vs 534
+bodies.bin ae63c8504376543beca693fbf0978645b76d8397280f6a68004cd1a2682b51e8
+census.json 8d8c4f4c86f14da1e9cfd64b7cf65cb7c24ac0d85c6dd2c50b883bda95ffe84c
+1e6b730935ac37c4f3fc0eb81f3107f60adf88d9889fc6e8fe601cc9b1c97899  research/work-items/RE-001-node115-foundation-latency-status/Cargo.lock
+e5937055d8ad9f70126993851fb87fcb5668cd498f129d0b1a84a04614393b80  research/work-items/RE-001-node115-foundation-latency-status/src/main.rs
+360e8dccd4566d97a17a63a1d6066e528382af3adfe294518406ac84d793e302  research/work-items/RE-008-i3926-heartbeat-collect-5b72830/query9.rs
+ec8ef1a010d14966ebfe3d52c1cb5663a2892f4e68fa1091a9fb1ac0cc3e6cda  work/b11-2/project.rs
+RE-008 #3926 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+resume 0x63f0a50 0x64ee178 _Unwind_Resume
+0x5a71d90 113 4 0x4d55b50 local 0x32890
+0x5a71d90 129 4 0x4e3dfb0 local 0x32b50
+0x5a71d90 producer 141 133 raw equal, 133 outside fields, mutations and truncation rejected, unwind equal
+0x5b80ea0 39 4 0x5138730 local 0x31690
+0x5b80ea0 74 4 0x5a327a0 local 0x32770
+0x5b80ea0 89 4 0x5138730 local 0x31690
+0x5b80ea0 156 9 0x64df480 local 0xbc998
+0x5b80ea0 308 4 0x5138730 local 0x31690
+0x5b80ea0 331 4 0x5a327a0 local 0x32770
+0x5b80ea0 405 4 0x5963a10 local 0x34b40
+0x5b80ea0 515 9 0x64df498 local 0xbc978
+0x5b80ea0 546 9 0x64df4a0 local 0xbc9d8
+resume 0xb4190 0xbd128 _Unwind_Resume
+0x5b80ea0 554 4 0x63f0a50 local 0xb4190
+0x5b80ea0 _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h1abfa06c7579da34E 558 522 raw equal, 518 outside fields, mutations and truncation rejected, unwind equal
+0x5b72830 36 4 0x5138730 local 0x31690
+0x5b72830 74 4 0x5a30130 local 0x308e0
+0x5b72830 96 4 0x5138730 local 0x31690
+0x5b72830 238 9 0x64df480 local 0xbc998
+0x5b72830 484 4 0x5138730 local 0x31690
+0x5b72830 503 4 0x5a30130 local 0x308e0
+0x5b72830 641 4 0x5963a10 local 0x34b40
+0x5b72830 718 9 0x64df498 local 0xbc978
+0x5b72830 754 9 0x64df4a0 local 0xbc9d8
+resume 0xb4190 0xbd128 _Unwind_Resume
+0x5b72830 762 4 0x63f0a50 local 0xb4190
+0x5b72830 _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h6d33d743e89e3edeE 766 730 raw equal, 726 outside fields, mutations and truncation rejected, unwind padding
+0x64a3718 ('/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 534, 47)
+0x5138730 507 2 0x64a3718 local 0xb67b8
+0x5138730 513 9 0x64df830 local 0xbcaf0
+0x64a2068 ('/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 161, 36)
+0x5138730 522 2 0x64a2068 local 0xb6728
+0x5138730 528 9 0x64df830 local 0xbcaf0
+0x5138730 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1e396daf2f2bd175E 534 518 raw equal, 518 outside fields, mutations and truncation rejected, unwind equal
+0x5963a10 19 9 0x64df498 local 0xbc978
+0x5963a10 96 4 0x5963650 local 0x34990
+0x5963a10 138 9 0x64df498 local 0xbc978
+0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h694b5fc8ac48e731E 142 132 raw equal, 130 outside fields, mutations and truncation rejected, unwind equal
+0x5963650 111 9 0x64df580 local 0xbcc30
+0x5963650 125 9 0x64df588 local 0xbc9b8
+0x5963650 168 9 0x64df590 local 0xbcc38
+0x5963650 179 9 0x64df480 local 0xbc998
+0x5963650 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17hcfb32d5f44faae06E.llvm.8863096360184283067 233 221 raw equal, 217 outside fields, mutations and truncation rejected, unwind equal
+other callee 0x4d55b50 (692, 354)
+other callee 0x4e3dfb0 (776, 630)
+other callee 0x5a327a0 (269, 568)
+other callee 0x5a30130 (908, 1194)
+16-unit iterator 502 vs 534
+bodies.bin ae63c8504376543beca693fbf0978645b76d8397280f6a68004cd1a2682b51e8
+census.json 8d8c4f4c86f14da1e9cfd64b7cf65cb7c24ac0d85c6dd2c50b883bda95ffe84c

@@ -1,0 +1,14 @@
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+python3 -B frames.py --objects work/aw1 work/aw3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {"alternatives": 322, "distinct_cies": 1, "fde_bytes": 4368, "negative_controls": 1288, "raw_equal_after_placement": 67, "text_bytes": 36001, "unresolved": [37788864, 37796496, 37797552, 37799280, 37802304, 37809904, 37814288, 37824560], "writers": 67}
+python3 -B frames.py --objects work/awclean/DEFAULT24 work/awclean/DEFAULT6
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {"alternatives": 322, "distinct_cies": 1, "fde_bytes": 4368, "negative_controls": 1288, "raw_equal_after_placement": 67, "text_bytes": 36001, "unresolved": [37788864, 37796496, 37797552, 37799280, 37802304, 37809904, 37814288, 37824560], "writers": 67}
+b5ef3932703bb521d5d26193ba71089e8d420c8e9cc1fdf7d3f0b06875f4e71c  research/work-items/RE-005-action-unwind-2407270/objects.json
+6cf74774baf1e1863d8b0a7d168bf87093e67f0b43ee1d24c6ced1c3dd8a0c9a  research/work-items/RE-005-action-unwind-2407270/comparison.json

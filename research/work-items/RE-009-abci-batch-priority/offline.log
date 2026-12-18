@@ -1,0 +1,90 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+comparison 0x548c8e0 raw 1243 / 1358 outside fields 1230 / 1230
+0x64df508 8 references memcpy shape None None None
+0x64e4f50 4 references 0x5962fc0 shape False [38] 100
+0x64e4f58 1 references 0x36c5b00 shape None None None
+0x64e4f60 1 references 0x36c5680 shape None None None
+0x64df4c0 5 references 0x1680cab shape True [20] 20
+0x59d2e10 2 references 0x59d2e10 shape True [260] 260
+0x5b6ee00 1 references 0x5b6ee00 shape False [2584] 2529
+0x5630000 5 references 0x5630000 shape False [253] 842
+0x562c460 4 references 0x562c460 shape True [261] 261
+0x63f0a50 1 references 0x63f0a50 shape None None None
+unwind equal LSDA equal True
+all 1358 single-byte mutations rejected by comparator or binding
+two builds agree on bytes and relocations
+rejected '0x86' -> '0x85' bytes 1358 shape False
+rejected 'first.push(row)' -> 'rest.push(row)' bytes 1314 shape False
+rejected '.chain(alo)\n        .chain(cancel)\n        ' -> '.chain(cancel)\n        .chain(alo)\n        ' bytes 1358 shape False
+rejected 'ext_bool(kind)' -> 'ext_alo(kind)' bytes 1358 shape True
+0x58679a0 unmatched extents 887 881 LSDA sites 7 6
+0x5868030 unmatched extents 887 881 LSDA sites 7 6
+comparison 0x5b6ee00 raw 2450 / 2529 outside fields 2437 / 2437
+0x59d2e10 7 references 0x59d2e10 shape True [260] 260
+0x64df4c0 5 references 0x1680cab shape True [20] 20
+0x63f0a50 1 references 0x63f0a50 shape None None None
+0x64df498 1 references 0x141e264 shape True [21] 21
+0x64df480 1 references 0x6355830 shape None None None
+0x64df568 4 references memmove shape None None None
+0x5963a10 1 references 0x5963a10 shape True [142] 142
+0x5b28650 2 references 0x5b28650 shape True [192] 192
+0x5b16ef0 1 references 0x5b16ef0 shape True [261] 261
+unwind equal LSDA equal True
+all 2529 single-byte mutations rejected by comparator or binding
+comparison 0x5b28650 raw 152 / 192 outside fields 148 / 148
+0x59d2e10 7 references 0x59d2e10 shape True [260] 260
+0x64df4c0 3 references 0x1680cab shape True [20] 20
+0x63f0a50 1 references 0x63f0a50 shape None None None
+unwind equal LSDA equal True
+all 192 single-byte mutations rejected by comparator or binding
+two collector and cleanup builds agree on bytes and relocations
+comparison 0x58679a0 raw 836 / 881 outside fields 825 / 825
+0x64e6430 1 references 0x3c3cfc0 shape None None None
+0x560dca0 1 references 0x560dca0 shape False [75] 233
+0x5951270 1 references 0x5951270 shape False [253] 815
+0x548c8e0 1 references 0x548c8e0 shape False [1336] 1358
+0x5b31fc0 1 references 0x5b31fc0 shape True [262] 262
+0x5961310 1 references 0x5961310 shape True [356] 356
+0x53ebd70 1 references 0x53ebd70 shape True [251] 251
+0x64e6438 1 references 0x4f3cdd0 shape False [320] 284
+0x5945660 1 references 0x5945660 shape True [192] 192
+0x594eb80 1 references 0x594eb80 shape True [261] 261
+0x64df4c0 2 references 0x1680cab shape True [20] 20
+0x59598a0 1 references 0x59598a0 shape True [298] 298
+0x63f0a50 1 references 0x63f0a50 shape None None None
+unwind equal LSDA equal True
+all 881 single-byte mutations rejected by comparator or binding
+comparison 0x5868030 raw 836 / 881 outside fields 825 / 825
+0x64e6430 1 references 0x3c3cfc0 shape None None None
+0x560dbb0 1 references 0x560dbb0 shape False [75] 233
+0x5951270 1 references 0x5951270 shape False [253] 815
+0x548c8e0 1 references 0x548c8e0 shape False [1336] 1358
+0x5b324b0 1 references 0x5b324b0 shape True [262] 262
+0x5961310 1 references 0x5961310 shape True [356] 356
+0x53ebd70 1 references 0x53ebd70 shape True [251] 251
+0x64ebae8 1 references 0x4f401e0 shape False [320] 284
+0x5945660 1 references 0x5945660 shape True [192] 192
+0x594eb80 1 references 0x594eb80 shape True [261] 261
+0x64df4c0 2 references 0x1680cab shape True [20] 20
+0x59598a0 1 references 0x59598a0 shape True [298] 298
+0x63f0a50 1 references 0x63f0a50 shape None None None
+unwind equal LSDA equal True
+all 881 single-byte mutations rejected by comparator or binding
+two builds per fold agree, exchanged layouts rejected at ['0xd8', '0xd9', '0xe0', '0xe1', '0xe7', '0xe8']
+rejected keep flag on admission error [876, 876]
+comparison 0x59557a0 raw 343 / 359 outside fields 339 / 339
+0x937988 1 references 0x937988 shape None None None
+0x64df4a0 4 references 0x635de30 shape None None None
+unwind equal LSDA equal True
+all 359 single-byte mutations rejected by comparator or binding
+outcome cases ['0xd6', '0x7e', '0x15d', '0x13b', '0x29', '0x29', '0x15d', '0x15d', '0x15d', '0x15d', '0x15d', '0x15d', '0x3b', '0x15d', '0x15d', '0x12c'] 64 table mutations rejected
+outcome cases ['0xd6', '0x7e', '0x15d', '0x13b', '0x29', '0x29', '0x15d', '0x15d', '0x15d', '0x15d', '0x15d', '0x15d', '0x3b', '0x15d', '0x15d', '0x12c'] 64 table mutations rejected
+bodies.bin 43734aa851a1c9cdf24f00bc208f92406b54cbba87e3021b6ef565a819d27be1
+census.json 39d70a55da2cd07d4763d2e5c5d1e55ae4771397627e96f7a50ba7938658a94c

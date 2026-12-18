@@ -1,0 +1,112 @@
+research/work-items/RE-001-foundation-insert-2dc6610 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3.12.3 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+allocator.rs 62e43e929a45366c37e13d849e86f9ed357c063ad9d92d0c4369c6bc764c4aa4
+base/src/l1_map/entry.rs 1a2bf6549adc11e9f7b8032a1b7e5bd34b4d43eb083acf81cf6c5e0a6b67be56
+base/src/l1_map/mod.rs cfe6c70d4bd1ab5c8630b4eb7d2867f395dff8b1ee57072a80b9f906abc1b46d
+main.rs d54553fd86631df12a7bfbcd2e58afeeed0ffa163fc2e20318b3edb732f3bfe1
+Two builds agree _RNvMNtCs1VQLGaR7mhK_5probe6l1_mapINtB2_5L1MapyNtB4_5ValueE6insertB4_ a2a794651ecfb3c9c7aaf3a383f9a54acaef5329362b8fd14e04b28ad17bddc0
+0x64df770 RELATIVE 0x1680bd0
+0x642faf0 RELATIVE 0x4402cd
+PLT stub, JUMP_SLOT 0x64ee178 _Unwind_Resume b'Out of bounds access' 000000000000000018000000000000004000000011000000 b'base/src/l1_map/entry.rs'
+control accepted object, rejected short, extended and 2115 low-bit flips
+target 0x2dc6610 0x2dc6e53 6b684cc789a8bf92a6621542ec41a66a19f09e810169e894c82f994d03fd9842
+caller 0x2b7d0a0 0x2b7ee4f site 0x2b7e545 e8c6802400
+CIE 1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000 1c00000000000000017a504c5200017810079b000000001b1b0c070890010000 FDE 0x11a54d0 50000000d07e16003811c201430800000437cd0dff410e10420e18420e20420e28420e30410e38470e800383078c068d058e048f0386020325070e38410e30420e28420e20420e18420e10410e08410e80030000 540000002400000000000000430800000400000000410e10420e18420e20420e28420e30410e38470e800383078c068d058e048f0386020325070e38410e30420e28420e20420e18420e10410e08410e8003000000000000
+LSDA 0x282218 ffff0146c00112bb0f00c10212b90f00d3024c00009f030bee0f00ec0360bb0f00cc04a9040000f50812b70f008709470000ce090bc00f00d909c30500009c0f19a51000b50f8e0100000000 ffff0146c00112bb0f00c10212b90f00d3024c00009f030bee0f00ec0360bb0f00cc04a9040000f50812b70f008709470000ce090bc00f00d909c30500009c0f19a51000b50f8e0100000000
+operand offsets compiled, target, type, destination, symbol
+0xce 0xce 4 0x2363bf0 _RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTyNtCs1VQLGaR7mhK_5probe5ValueEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIteryBW_EE9from_iterBY_
+0x14f 0x14f 4 0x2449d10 _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtCs1VQLGaR7mhK_5probe5ValueE10dying_nextB1a_.llvm.1051593503978789323
+0x170 0x170 9 0x64df4a0 _rjem_sdallocx
+0x1a6 0x1a6 4 0x2449d10 _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtCs1VQLGaR7mhK_5probe5ValueE10dying_nextB1a_.llvm.1051593503978789323
+0x1f8 0x1f8 4 0x24ca6c0 _RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTyNtCs1VQLGaR7mhK_5probe5ValueEE16binary_search_byNCNvMNtB1a_6l1_mapINtB1Z_5L1MapyB18_E5entry0EB1a_
+0x248 0x248 4 0x23aaf20 _RINvXs1o_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB7_8BTreeMapyNtCs1VQLGaR7mhK_5probe5ValueEINtNtNtNtCsgEmfK2I1SDS_4core4iter6traits7collect12FromIteratorTyB1a_EE9from_iterINtNtNtBb_9vec_deque9into_iter8IntoIterB2D_EEB1c_
+0x319 0x319 4 0x24bfc20 _RNvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB5_8VecDequeTyNtCs1VQLGaR7mhK_5probe5ValueEE10insert_mutB19_
+0x399 0x392 9 0x64df4a0 _rjem_sdallocx
+0x3dd 0x3dd 9 0x64df4a0 _rjem_sdallocx
+0x483 0x483 4 0x2449d10 _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtCs1VQLGaR7mhK_5probe5ValueE10dying_nextB1a_.llvm.1051593503978789323
+0x4a4 0x4a4 9 0x64df4a0 _rjem_sdallocx
+0x4d5 0x4d5 4 0x2449d10 _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIteryNtCs1VQLGaR7mhK_5probe5ValueE10dying_nextB1a_.llvm.1051593503978789323
+0x709 0x709 4 0x26dd870 _RNvMs6_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB5_11VacantEntryyNtCs1VQLGaR7mhK_5probe5ValueE12insert_entryB1m_
+0x77d 0x77d 9 0x64df4a0 _rjem_sdallocx
+0x786 0x786 2 0x5ee15f anon.6a7da59540f568ce22f927f45ee76ae9.0.llvm.5468406995171164211
+0x78d 0x78d 2 0x642faf0 anon.6a7da59540f568ce22f927f45ee76ae9.2.llvm.5468406995171164211
+0x798 0x798 9 0x64df770 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed
+0x79f 0x79f 2 0x5ee15f anon.6a7da59540f568ce22f927f45ee76ae9.0.llvm.5468406995171164211
+0x7a6 0x7a6 2 0x642faf0 anon.6a7da59540f568ce22f927f45ee76ae9.2.llvm.5468406995171164211
+0x7b1 0x7b1 9 0x64df770 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed
+0x837 0x837 9 0x64df4a0 _rjem_sdallocx
+0x83f 0x83f 4 0x63f0a50 _Unwind_Resume
+raw 1899 / 2115 rejected, no shared relocation mask
+target 0xa 4881ec48010000 sub rsp, 0x148
+target 0x256 0f85c9000000 jne 0x2dc6935
+target 0x318 e8f3926fff call 0x24bfc20
+target 0x31d 4889d8 mov rax, rbx
+target 0x320 e9fa030000 jmp 0x2dc6d2f
+target 0x325 4c89742418 mov qword ptr [rsp + 0x18], r14
+target 0x32a 498b5f18 mov rbx, qword ptr [r15 + 0x18]
+target 0x38f 4c8b35fa8a7103 mov r14, qword ptr [rip + 0x3718afa]
+target 0x396 eb11 jmp 0x2dc69b9
+target 0x398 0f1f840000000000 nop dword ptr [rax + rax]
+target 0x6f3 488d7c2420 lea rdi, [rsp + 0x20]
+target 0x6f8 488db424a0000000 lea rsi, [rsp + 0xa0]
+target 0x700 488d9424d0000000 lea rdx, [rsp + 0xd0]
+target 0x708 e8536b91ff call 0x26dd870
+target 0x70d 48837c242000 cmp qword ptr [rsp + 0x20], 0
+target 0x713 7510 jne 0x2dc6d35
+target 0x715 4c8b7c2428 mov r15, qword ptr [rsp + 0x28]
+target 0x71a 488b442430 mov rax, qword ptr [rsp + 0x30]
+target 0x71f 493b4718 cmp rax, qword ptr [r15 + 0x18]
+target 0x723 735e jae 0x2dc6d93
+target 0x725 49c70602000000 mov qword ptr [r14], 2
+target 0x767 0f8412fcffff je 0x2dc698f
+compiled 0xa 4881ec48010000 sub rsp, 0x148
+compiled 0x256 0f85d0000000 jne 0x2dc693c
+compiled 0x318 e800000000 call 0x2dc692d
+compiled 0x31d 493b5f18 cmp rbx, qword ptr [r15 + 0x18]
+compiled 0x321 0f82fe030000 jb 0x2dc6d35
+compiled 0x327 e957040000 jmp 0x2dc6d93
+compiled 0x32c 4c89742418 mov qword ptr [rsp + 0x18], r14
+compiled 0x390 732b jae 0x2dc69cd
+compiled 0x392 4983c520 add r13, 0x20
+compiled 0x396 4c8b3500000000 mov r14, qword ptr [rip]
+compiled 0x39d eb0a jmp 0x2dc69b9
+compiled 0x39f 90 nop
+compiled 0x6f3 488d7c2420 lea rdi, [rsp + 0x20]
+compiled 0x6f8 488db424a0000000 lea rsi, [rsp + 0xa0]
+compiled 0x700 488d9424d0000000 lea rdx, [rsp + 0xd0]
+compiled 0x708 e800000000 call 0x2dc6d1d
+compiled 0x70d 48837c242000 cmp qword ptr [rsp + 0x20], 0
+compiled 0x713 7510 jne 0x2dc6d35
+compiled 0x715 488b442428 mov rax, qword ptr [rsp + 0x28]
+compiled 0x71a 488b4c2430 mov rcx, qword ptr [rsp + 0x30]
+compiled 0x71f 483b4818 cmp rcx, qword ptr [rax + 0x18]
+compiled 0x723 735e jae 0x2dc6d93
+compiled 0x725 49c70602000000 mov qword ptr [r14], 2
+compiled 0x767 0f8419fcffff je 0x2dc6996
+callee 0x2363bf0 917 825 78e3626d47cab1f09984a8dd36f3f29f484029763f4bea67283a8b3901bb81b1 1143adcf98d5c732ae3f4ffb1a0c66619cea3e82ae11d65f90c7a83c63d41afb
+callee 0x2449d10 938 938 1b74e455b07343685f45863f39e3a08fa7b7b74fcd56297b465ed8a39cb9249a b2ed9b15a53af0f15407348d8c93bc82890d2ebbcb38d558ef0e7ec7d6d9e78c
+  raw 140 fields 8
+  rejected even at equal extent 55415741564155415453504989fd488b46404885c00f848e00000048ffc84889 55415741564155415453504989fd488b46404885c00f842e01000048ffc84889
+callee 0x24ca6c0 289 289 2420767e521ed1b6066fc14b1c72d1a89ab0e8cb0f659906240e19064958b8bc 2420767e521ed1b6066fc14b1c72d1a89ab0e8cb0f659906240e19064958b8bc
+  raw 289 fields 0
+  fixed destination control rejected 289 mutations
+callee 0x23aaf20 392 391 c67f8441cbe3b4529d298f2aa823b64c8a9bb495091da9c97859206df7cab7d4 2b2e06e163d1cf4dc87ee27ab54671a25ce06d716247ccc2e0e138d2f37add2d
+callee 0x24bfc20 346 345 c54ca305a4e7bbc2b84d86789ab4bd925585d904f2978787515cf3c1618129e4 c7f230bd19d5073eddcc8b5f7ccea59595d28ca22dcbe926ca62cc79ef231179
+callee 0x26dd870 433 433 2f35946cdbcb595a74393841d5d6ad5d2b7bd087b54250b0f75a51b3e5f3d52a 5c6615913aa28a83ca962bea15cee4b638ee3d88af9c4dabdc1aefed51d161a7
+  raw 401 fields 8
+   0x4c 4 0x1c93e40 _RINvMsN_NtNtNtCslNYArtu3iFV_5alloc11collections5btree4nodeINtB6_6HandleINtB6_7NodeRefNtNtB6_6marker3MutyNtCs1VQLGaR7mhK_5probe5ValueNtB1n_4LeafENtB1n_4EdgeE16insert_recursingNtNtBc_5alloc6GlobalNCNvMs6_NtNtB8_3map5entryINtB3e_11VacantEntryyB1E_E12insert_entry0EB1G_
+   0x71 9 0x64df480 _rjem_malloc
+   0x160 9 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error
+   0x169 2 0x4585c0 anon.d928f79d0a26b13c02a94f790d887304.14.llvm.5867686302962368570
+   0x170 2 0x641fab8 anon.d928f79d0a26b13c02a94f790d887304.15.llvm.5867686302962368570
+   0x17b 9 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
+   0x1a5 9 0x64df4a0 _rjem_sdallocx
+   0x1ad 4 0x63f0a50 _Unwind_Resume
+  fixed destination control rejected 433 mutations

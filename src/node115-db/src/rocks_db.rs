@@ -83,6 +83,12 @@ impl std::fmt::Display for RocksDbShard {
 }
 
 impl RocksDbShard {
+    /// The #115 open guard checks the shard group before creating any shard files.
+    pub fn check_home(self, home: &Path) -> io::Result<()> {
+        crate::db_home::check_shard_home(home, self)
+            .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, error))
+    }
+
     pub const fn dir_name(self) -> &'static str {
         match self {
             Self::Exchange => "Exchange",
@@ -243,8 +249,7 @@ pub struct PersistentShardKvStore {
 impl PersistentShardKvStore {
     /// Open or initialize `<db_home>/<shard.dir_name()>` and load all configured column families.
     pub fn open(db_home: &Path, shard: RocksDbShard) -> io::Result<Self> {
-        crate::db_home::check_shard_home(db_home, shard)
-            .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, error))?;
+        shard.check_home(db_home)?;
         let root_dir = db_home.join(shard.dir_name());
         fs::create_dir_all(&root_dir)?;
         let mut data = BTreeMap::new();

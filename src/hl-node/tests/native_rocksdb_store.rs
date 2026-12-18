@@ -93,3 +93,38 @@ fn uncheckpointed_native_writes_roll_back_on_restart() {
     );
     assert_eq!(engine.persistent_evm_storage_get(b"only-in-2"), None);
 }
+
+#[test]
+fn native_shard_open_checks_the_group_before_creating_files() {
+    use RocksDbShard::*;
+    let dir = Dir::new("guards");
+    for (shard, name, allowed) in [
+        (EvmState, "xEvmStatey", false),
+        (EvmState, "evmstate", true),
+        (EvmState, "Exchange", true),
+        (Rpc, "xExchangey", false),
+        (Exchange, "xRpcy", false),
+        (Rpc, "EvmState", true),
+    ] {
+        let home = dir.0.join(name);
+        fs::create_dir(&home).unwrap();
+        let result = NativeShardKvStore::open(&home, shard);
+        if allowed {
+            assert!(result.is_ok(), "{shard:?} at {name}");
+        } else {
+            assert_eq!(result.err().unwrap().kind(), std::io::ErrorKind::InvalidInput);
+            assert!(!home.join(shard.dir_name()).exists());
+        }
+    }
+}
+
+#[test]
+fn invalid_checkpoint_does_not_create_a_fresh_native_store() {
+    let dir = Dir::new("corrupt");
+    let row = dir.0.join("checkpoint/1");
+    fs::create_dir_all(&row).unwrap();
+    fs::write(row.join("CHECKPOINT_COMPLETE"), []).unwrap();
+    fs::write(row.join("checkpoint.bin"), b"invalid").unwrap();
+    assert!(NodeEngine::open_or_restore(ChainName::Local, &dir.0).is_err());
+    assert!(!dir.0.join("EvmState/CURRENT").exists());
+}

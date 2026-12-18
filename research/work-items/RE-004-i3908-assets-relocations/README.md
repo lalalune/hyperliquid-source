@@ -77,14 +77,39 @@ Across all `241` pre-swarm `assets` windows (strictly disjoint from Batch 1
 
 ## Current-registry compatibility replay (2026-12-17)
 
-The current registry exposed three stale positional relocation pointers in held-out, non-`assets` witnesses:
-`0x24a57d0..0x24a5842` (114 B), `0x3be3560..0x3be35e6` (134 B), and
-`0x51784b0..0x5178536` (134 B). Their referenced rows now belong to other functions and contain offsets
-outside those extents. The witness pass rejects any candidate with a negative or truncated four-byte field;
-it does not edit the cited evidence or any registered window. With those malformed witnesses excluded, the
-rebuild remains byte-for-byte identical to `placed.bin`, `rejected.bin`, and `comparison.json`: 140 windows,
-24,750 B, 328 accepted and 7 rejected relocations, and +1,283 raw-equal bytes. The focused tests also retain
-all reversibility, destination-shift, and corruption controls. No acceptance gate changes.
+On main 9acb202e982ee65cee82399439ac4a9204af4cfa the three earlier examples
+at 0x24a57d0, 0x3be3560 and 0x51784b0 had in-range fields. The first failure
+instead came from a prior copy at 0x4da9220. Its 222-byte FDE cannot
+contain the field at +282 in differing.json record 517.
+
+The first held-out witness pass saw 102,917 non-assets candidates. The two
+RE-001-node115-exact-copy-registration tables had 35 stale prior pointers
+(33 differing, 2 strict), including 34 with out-of-range fields. All 2,114
+valid candidates from those tables remain. A candidate must fit its window.
+For those tables, also bind the referenced record to the original source
+descriptor and digest, the window bounds and target digest, and the field list.
+
+The remaining stale pointer at 0x4da94e0 names differing.json record 502.
+Its offsets +70, +141, +180 and +214 fit the 233-byte window but belong to
+the 316-byte FDE at 0x41d27b0. Applying that list to the prior source leaves
+three differing bytes at +220..+222 in the call to 0x52b0aa0. The same list
+qualifies the actual owner. See offline.log for the two FDEs and comparisons.
+
+On dce6a79d39c7fea7c437df44c23e268ec8213fce a later regeneration of
+RE-010-alt-action-serializers shifted the positions of 377 more held-out
+prior records. Of these, 169 had out-of-bounds fields and 208 fit the wrong
+window. The prior pointer for 0x51784b0 had become stale again. The 420-byte
+FDE at 0x44986f0 still pointed at record 1970. Its 14 fields qualify the FDE
+at 0x44943f0 but miss 59 differing bytes at 0x44986f0. Record 1976 qualifies
+the latter in a separate control. Check both bounds, source digest,
+offset and field list for this table. The audit of 102,918 candidates found
+412 stale records in all three tables, 203 out of bounds and 209 in bounds.
+
+The replay reproduces placed.bin, rejected.bin and the entire comparison.json
+byte for byte, including the witness bindings. All 140 windows (24,750 B),
+328 accepted and 7 rejected relocations and the +1,283 raw-equal bytes remain
+unchanged. The filter affects witness selection only. Historical pointers,
+registry entries, qualification masks and acceptance gates are unchanged.
 
 ## Offline replay
 

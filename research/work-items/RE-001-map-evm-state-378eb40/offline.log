@@ -1,0 +1,45 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+pyelftools 0.33
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+bash research/work-items/RE-001-map-evm-state-378eb40/build.sh i14one
+warning: patch `allocator-api2 v0.2.22 [local path omitted]
+warning: patch `equivalent v1.0.3 [local path omitted]
+warning: patch `hashbrown v0.15.2 [local path omitted]
+warning: patch `indexmap v2.7.1 [local path omitted]
+warning: patch `rustc-hash v2.1.1 [local path omitted]
+warning: struct `MarkerWriteError` is never constructed
+warning: `rmp` (lib) generated 1 warning
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 27.90s
+bash research/work-items/RE-001-map-evm-state-378eb40/build.sh i14two
+warning: patch `allocator-api2 v0.2.22 [local path omitted]
+warning: patch `equivalent v1.0.3 [local path omitted]
+warning: patch `hashbrown v0.15.2 [local path omitted]
+warning: patch `indexmap v2.7.1 [local path omitted]
+warning: patch `rustc-hash v2.1.1 [local path omitted]
+warning: struct `MarkerWriteError` is never constructed
+warning: `rmp` (lib) generated 1 warning
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 27.71s
+0x32ca3d6 e8e5920100 calls 0x32e36c0
+0x32ca6c9 e87251e7ff calls 0x313f840
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds b6cf0ed66b63b9fce4410069e56d6e37f9194a5d9c2d2af6977d6558a993dd3c
+0x3780030 0x37802f7 raw 665 / 711 outside fields equal 663 LSDA bytes 36
+0x378eb40 0x378ee24 raw 702 / 740 outside fields equal 700 LSDA bytes 20
+PASS callers, destinations, literal, CFI, LSDA, extent, all unmasked flips, 22 shifted fields
+
+running 1 test
+test tests::row_boundaries_and_errors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests p06rows
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

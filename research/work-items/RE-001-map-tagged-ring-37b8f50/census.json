@@ -1,0 +1,367 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 58429264,
+      "end": 58430102,
+      "stride": 72,
+      "caller": "0x31e36b8",
+      "symbol": "<p06rows::l1::Rows<p06rows::Key, p06rows::Value> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>",
+      "source_offset": 0,
+      "source_body_sha256": "c65c86ec8eef7c1ad2b16d5ef68a6af133af64c8037f774dbb5194b8a442c69e",
+      "target_body_sha256": "5868c00a306c16d41b395b0d2269b51860a55d2b72a2c5e2dad8cdda0f2d2e1b",
+      "raw_equal": 769,
+      "outside": 766,
+      "unwind": {
+        "fde": 18952532,
+        "cie": 17028612,
+        "start": 58429264,
+        "end": 58430102,
+        "lsda": 2926556,
+        "cfi": "410e10420e18420e20420e28420e30410e38470e800383078c068d058e048f0386020352020e38410e30420e28420e20420e18420e10410e08410e80030000",
+        "lsda_bytes": "ff9b45013e009c0200009c020d950600f303099a0600fc039c010000980508ea0500a0053b0000db050d930600e8053500009d060dba0601aa0608c00601b2061400007f0000000000000000"
+      },
+      "relocations": [
+        {
+          "offset": 82,
+          "kind": 9,
+          "addend": -4,
+          "role": "_rjem_malloc",
+          "destination": "0x64df480",
+          "via_got": "0x6355830"
+        },
+        {
+          "offset": 101,
+          "kind": 9,
+          "addend": -4,
+          "role": "handle_error",
+          "destination": "0x64df498",
+          "via_got": "0x141e264"
+        },
+        {
+          "offset": 293,
+          "kind": 4,
+          "addend": -4,
+          "role": "::visit_u8",
+          "destination": "0x3807510"
+        },
+        {
+          "offset": 504,
+          "kind": 9,
+          "addend": -4,
+          "role": "RawVec::grow_one",
+          "destination": "0x64e6988",
+          "via_got": "0x43bc2f0"
+        },
+        {
+          "offset": 546,
+          "kind": 4,
+          "addend": -4,
+          "role": "L1Map::from_unique_rows",
+          "destination": "0x3cb81c0"
+        },
+        {
+          "offset": 668,
+          "kind": 4,
+          "addend": -4,
+          "role": "Vec::drop",
+          "destination": "0x3da7270"
+        },
+        {
+          "offset": 698,
+          "kind": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 707,
+          "kind": 2,
+          "addend": -4,
+          "role": "duplicate key",
+          "destination": "0x79dce8"
+        },
+        {
+          "offset": 717,
+          "kind": 4,
+          "addend": -4,
+          "role": "Error::custom",
+          "destination": "0x30466c0"
+        },
+        {
+          "offset": 734,
+          "kind": 2,
+          "addend": -4,
+          "role": "Location",
+          "destination": "0x6473f88",
+          "location": {
+            "suffix": "/src/de/value.rs",
+            "line": 1096,
+            "column": 17
+          }
+        },
+        {
+          "offset": 740,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_const_add_overflow",
+          "destination": "0x64df520",
+          "via_got": "0x1681da0"
+        },
+        {
+          "offset": 775,
+          "kind": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 783,
+          "kind": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 806,
+          "kind": 4,
+          "addend": -4,
+          "role": "drop pair",
+          "destination": "0x36d76f0"
+        },
+        {
+          "offset": 814,
+          "kind": 4,
+          "addend": -4,
+          "role": "drop Vec<pair>",
+          "destination": "0x36d8f30"
+        },
+        {
+          "offset": 822,
+          "kind": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 828,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        },
+        {
+          "offset": 834,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        }
+      ],
+      "helpers": [
+        {
+          "start": 58750224,
+          "symbol": "<<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<p06rows::Key, p06rows::Value> as serde_core::de::Visitor>::visit_u8::<rmp_serde::decode::Error>",
+          "source_length": 132,
+          "target_length": 132,
+          "source_sha256": "4a4ecf27ceac234892580df22dc183ff090c0f0645441fdc3e206e650da901d1",
+          "target_sha256": "3b46e273b608aa0b06502aae7ad5f879fb182f95c602b71d62f6feaee180a63d",
+          "fields": [
+            {
+              "offset": 39,
+              "kind": 2,
+              "destination": "0x646c790"
+            },
+            {
+              "offset": 61,
+              "kind": 9,
+              "destination": "0x64dfed0"
+            },
+            {
+              "offset": 83,
+              "kind": 2,
+              "destination": "0x452a050"
+            },
+            {
+              "offset": 95,
+              "kind": 2,
+              "destination": "0x44f07a"
+            },
+            {
+              "offset": 105,
+              "kind": 4,
+              "destination": "0x3046740"
+            }
+          ],
+          "raw_equal": 113,
+          "outside": 112
+        },
+        {
+          "start": 71025392,
+          "symbol": "<alloc::raw_vec::RawVec<(p06rows::Key, p06rows::Value)>>::grow_one",
+          "source_length": 100,
+          "target_length": 100,
+          "source_sha256": "68729a6a612123bc0251b9dcba49df43419b94955f4368cf2ecec66f518b3c8c",
+          "target_sha256": "86a6fad2abd96a5e8608a54a8366d2bb7ea3c9037b0635543821a323c5d860d8",
+          "fields": [
+            {
+              "offset": 54,
+              "kind": 4,
+              "destination": "0x43bd550"
+            },
+            {
+              "offset": 96,
+              "kind": 9,
+              "destination": "0x64df498"
+            }
+          ],
+          "raw_equal": 94,
+          "outside": 92
+        },
+        {
+          "start": 63668672,
+          "symbol": "<p06rows::l1::L1Map<p06rows::Key, p06rows::Value>>::from_unique_rows",
+          "source_length": 477,
+          "target_length": 478,
+          "source_sha256": "7756fa23b7f9977916f6d6461c599bf14c5ab09e913b7d3a004490ec486de1ff",
+          "target_sha256": "cd2609fc4798bc29de319c4d67b647d50087856364dd3c0360536c8beb8a479e"
+        },
+        {
+          "start": 64647792,
+          "symbol": "<alloc::vec::Vec<(p06rows::Key, p06rows::Value)> as core::ops::drop::Drop>::drop",
+          "source_length": 340,
+          "target_length": 340,
+          "source_sha256": "5dee3ed8ccedf29b5d473e483e7e9484df49a5e3d6bcf18fb33ea18d95ecbadb",
+          "target_sha256": "583e3a263d6089c4df0baad5251d1725b3781c1563b0fa8fd63bac1e32774333",
+          "fields": [
+            {
+              "offset": 214,
+              "kind": 9,
+              "destination": "0x64df4a0"
+            },
+            {
+              "offset": 263,
+              "kind": 4,
+              "destination": "0x3904b80"
+            },
+            {
+              "offset": 317,
+              "kind": 4,
+              "destination": "0x3d8b1b0"
+            },
+            {
+              "offset": 330,
+              "kind": 4,
+              "destination": "0x63f0a50"
+            },
+            {
+              "offset": 336,
+              "kind": 9,
+              "destination": "0x64df4c0"
+            }
+          ],
+          "raw_equal": 320,
+          "outside": 320
+        },
+        {
+          "start": 50620096,
+          "symbol": "<rmp_serde::decode::Error as serde_core::de::Error>::custom::<&str>",
+          "source_length": 122,
+          "target_length": 122,
+          "source_sha256": "a060f4d1e093efa23a629b7cb839b7d6853c8283149a4b5a623b9ba0cffac1cf",
+          "target_sha256": "e8557692bc1ba10e4f7d6eb86f7cf98bc073a2ba2f89bee3b8fd1b2706dae9bb",
+          "fields": [
+            {
+              "offset": 23,
+              "kind": 9,
+              "destination": "0x64df498"
+            },
+            {
+              "offset": 40,
+              "kind": 9,
+              "destination": "0x64df480"
+            },
+            {
+              "offset": 63,
+              "kind": 9,
+              "destination": "0x64df508"
+            },
+            {
+              "offset": 118,
+              "kind": 9,
+              "destination": "0x64df498"
+            }
+          ],
+          "raw_equal": 106,
+          "outside": 106
+        },
+        {
+          "start": 57505520,
+          "symbol": "core::ptr::drop_in_place::<(p06rows::Key, p06rows::Value)>",
+          "source_length": 171,
+          "target_length": 171,
+          "source_sha256": "6564fbca0bd50f69cd88ecaa6aa9dc41a1b3f37dcf1a450fad2b452781b15101",
+          "target_sha256": "ea6a7a682a1d18d0a9403dfa2ce1edb5686326e773ada0a761f48f452f4567f1",
+          "fields": [
+            {
+              "offset": 99,
+              "kind": 9,
+              "destination": "0x64df4a0"
+            },
+            {
+              "offset": 151,
+              "kind": 4,
+              "destination": "0x3904b80"
+            }
+          ],
+          "raw_equal": 164,
+          "outside": 163
+        },
+        {
+          "start": 57511728,
+          "symbol": "core::ptr::drop_in_place::<alloc::vec::Vec<(p06rows::Key, p06rows::Value)>>",
+          "source_length": 94,
+          "target_length": 94,
+          "source_sha256": "649ea231c151871e55a86374e69972aee55a8ad754e7a0c943003e08af08fdfc",
+          "target_sha256": "784fb95dc29aa3cbc16616bc0f28a10edb276b897e6204bc1cd9def906c04dcd",
+          "fields": [
+            {
+              "offset": 8,
+              "kind": 4,
+              "destination": "0x3da7270"
+            },
+            {
+              "offset": 43,
+              "kind": 9,
+              "destination": "0x64df4a0"
+            },
+            {
+              "offset": 82,
+              "kind": 9,
+              "destination": "0x64df4a0"
+            },
+            {
+              "offset": 90,
+              "kind": 4,
+              "destination": "0x63f0a50"
+            }
+          ],
+          "raw_equal": 79,
+          "outside": 78
+        },
+        {
+          "start": 59788160,
+          "symbol": "<alloc::collections::btree::map::IntoIter<[u8; 20: usize], [u64; 3: usize]>>::dying_next",
+          "source_length": 671,
+          "target_length": 938,
+          "source_sha256": "5f7bd1b15d4d25fc1586e69527764e296e49c19772638bc7200a662a5f9fc5d9",
+          "target_sha256": "8aaaee2241c23faa778ad79cad9289f853562ae860cdd3f9f70555462ffd8ba1"
+        }
+      ]
+    }
+  ]
+}

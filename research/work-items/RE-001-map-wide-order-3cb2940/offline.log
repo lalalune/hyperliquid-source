@@ -1,0 +1,19 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds 40d6fac8683c78ace0d9c6d61c205f18582b3eb0e42c7ed5480bacf308d4e195
+0x3cb2940 0x3cb2b45 raw 487 / 517 outside fields equal 485 LSDA bytes 28
+uncredited VecDeque::shrink_to 0x4564320 336 vs 327 outside equal extent mismatch
+uncredited insert_tail 0x4362b10 497 vs 497 outside equal 489
+uncredited BTreeMap::from_iter 0x3888dc0 407 vs 395 outside equal extent mismatch
+uncredited order_large 0x36e6c90 72 vs 232 outside equal extent mismatch
+0x3cbb8d0 0x3cbbb19 raw 538 / 585 outside fields equal 533 LSDA bytes 56
+uncredited VecDeque::shrink_to 0x4569410 399 vs 393 outside equal extent mismatch
+uncredited insert_tail 0x43629a0 360 vs 360 outside equal 344
+uncredited Vec::drop 0x3da55b0 215 vs 311 outside equal extent mismatch
+uncredited BTreeMap::from_iter 0x387e560 493 vs 500 outside equal extent mismatch
+uncredited order_large 0x36e3880 72 vs 305 outside equal extent mismatch
+uncredited drop Vec<pair> 0x3d037b0 100 vs 100 outside equal 84
+uncredited drop VecDeque 0x3d05c70 217 vs 217 outside equal 189
+PASS 10 caller checks, CFI, LSDA, short and long extents, all unmasked flips and 21 shifted fields
+test checks::order_and_offsets ... ok
+test checks::bounds_and_duplicate ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

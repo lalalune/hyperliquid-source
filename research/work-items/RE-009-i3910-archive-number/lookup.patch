@@ -1,0 +1,84 @@
+--- index.rs
++++ index.rs
+@@ -43,13 +43,39 @@
+         }
+     }
+
++    // Only tags 3 and 4 are constructed. The other variants model drop layout.
++    #[allow(dead_code)]
++    #[repr(u8)]
++    enum Failure {
++        Unit0,
++        Unit1,
++        Owned(Box<String>),
++        Db(String),
++        Message(String),
++    }
+     impl Table {
+-        /// Decode a found pin. The decoder error is dropped before the pin and the
+-        /// pin before the formatted diagnostic, which read discards.
+-        #[inline]
+-        fn lookup<T: serde::de::DeserializeOwned, P: std::ops::Deref<Target = [u8]>>(
+-            found: Option<P>,
+-        ) -> Result<Option<T>, String> {
++        // Keep database and decoder diagnostics distinct until the Option boundary.
++        #[inline(always)]
++        #[track_caller]
++        fn get<T: serde::de::DeserializeOwned>(
++            &self,
++            hash: &[u8; 32],
++        ) -> Result<Option<T>, Failure> {
++            let db = self.db.as_ref();
++            let found = db
++                .get_pinned({
++                    [
++                        {
++                            let length = self.prefix.len();
++                            debug_assert!(length <= isize::MAX as usize);
++                            let prefix = [self.prefix.clone(), hash.to_vec()].concat();
++                            prefix
++                        },
++                        Vec::new(),
++                    ]
++                    .concat()
++                })
++                .map_err(|e| Failure::Db(e.into_string()))?;
+             let Some(pin) = found else {
+                 return Ok(None);
+             };
+@@ -61,33 +87,13 @@
+             };
+             match decoded {
+                 Ok(value) => Ok(Some(value)),
+-                Err(err) => Err(format!("{err}: {}", encoded_input(input))),
++                Err(err) => Err(Failure::Message(format!("{err}: {}", encoded_input(input)))),
+             }
+         }
+-
+-        /// 0x2698760 (EvmTxLookup). Storage errors return None directly; the two
+-        /// key concatenations share one stack slot because prefix ends inside
+-        /// the first array element.
+         #[inline(never)]
+         #[track_caller]
+         pub(crate) fn read<T: serde::de::DeserializeOwned>(&self, hash: &[u8; 32]) -> Option<T> {
+-            let db = self.db.as_ref();
+-            let found = match db.get_pinned({
+-                [
+-                    {
+-                        let length = self.prefix.len();
+-                        debug_assert!(length <= isize::MAX as usize);
+-                        let prefix = [self.prefix.clone(), hash.to_vec()].concat();
+-                        prefix
+-                    },
+-                    Vec::new(),
+-                ]
+-                .concat()
+-            }) {
+-                Ok(found) => found,
+-                Err(_e) => return None,
+-            };
+-            match Self::lookup(found) {
++            match self.get(hash) {
+                 Ok(value) => value,
+                 Err(_) => None,
+             }

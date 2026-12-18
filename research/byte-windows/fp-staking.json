@@ -25451,6 +25451,222 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-staking-byte-sequence-183a8b0",
+      "target": "node115",
+      "component": "staking",
+      "label": "staking EpochTracker<BTreeSet<_>>::visit_seq over copied bytes (0x183a8b0)",
+      "start": 25405616,
+      "end": 25407058,
+      "target_body_sha256": "bd911488c5b96cac5e56115e667cb567fd39d9aabd5c53a787a1381637080ca9",
+      "source": {
+        "path": "research/work-items/RE-008-staking-byte-sequences/bodies.bin",
+        "encoding": "binary",
+        "offset": 9422,
+        "length": 1442,
+        "body_sha256": "9696442ca57005a0176b5c0e693b13fedc25ef81a74b7f40edacf234b65ad51b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-008-staking-byte-sequences/census.json",
+      "boundary_basis": "Complete node 115 FDE, direct call and equal-length post-ThinLTO STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-byte-sequences/census.json",
+        "pointer": [
+          "records",
+          13,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-staking-tracker-writer-2753f90",
+      "target": "node115",
+      "component": "staking",
+      "label": "EpochTracker<CValidatorStakes> writer JSON (0x2753f90)",
+      "start": 41238416,
+      "end": 41239002,
+      "target_body_sha256": "6e6d17d8e1de6480052b22572ca332b504e5af1f94f05e0961c4df803df53789",
+      "source": {
+        "path": "research/work-items/RE-008-staking-tracker-writers/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 586,
+        "body_sha256": "4c6cf5efa20b0c8b42d2c087ea5d6adbd5c7e8a0ae26f79a4bc7d3be5042ca86"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-008-staking-tracker-writers/census.json",
+      "boundary_basis": "Full node 115 FDE with decoded caller, equal-length ThinLTO STT_FUNC and matching CFI",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-tracker-writers/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-staking-tracker-writer-27541e0",
+      "target": "node115",
+      "component": "staking",
+      "label": "EpochTracker<CValidatorStakes> writer MessagePack (0x27541e0)",
+      "start": 41239008,
+      "end": 41239929,
+      "target_body_sha256": "b52ad9eb26aa27ad00e562ac53167ff70b242bd1fe8674a0b12946e3aa8a42fb",
+      "source": {
+        "path": "research/work-items/RE-008-staking-tracker-writers/bodies.bin",
+        "encoding": "binary",
+        "offset": 586,
+        "length": 921,
+        "body_sha256": "95945b0ad18a79f5d07ad0fde8b8a84959e1e1b184e1f9f6cbe4b3b287718797"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-008-staking-tracker-writers/census.json",
+      "boundary_basis": "Full node 115 FDE with decoded caller, equal-length ThinLTO STT_FUNC and matching CFI",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-tracker-writers/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-staking-json-state-2c79fa0",
+      "target": "node115",
+      "component": "staking",
+      "label": "CStaking pretty JSON writer in CStaking (0x2c79fa0)",
+      "start": 46636960,
+      "end": 46638179,
+      "target_body_sha256": "983cb6343856073e78371621855738b02fce73ec504120ce40f9a994464055b4",
+      "source": {
+        "path": "research/work-items/RE-008-staking-json-state/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1219,
+        "body_sha256": "015d821c85b2b5dc2ecff632938011d82ec6d0936215ba2d563868830dc2389b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-008-staking-json-state/census.json",
+      "boundary_basis": "Complete node 115 FDE, c_staking call chain, equal-length ThinLTO STT_FUNC and matching CFI",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-json-state/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-staking-json-state-241d1b0",
+      "target": "node115",
+      "component": "staking",
+      "label": "Proposal pretty JSON writer in CStaking (0x241d1b0)",
+      "start": 37867952,
+      "end": 37868546,
+      "target_body_sha256": "14a4990d5b0c586c460721b1a89525b72f47e96bdb0f5a533b11e24c94eec616",
+      "source": {
+        "path": "research/work-items/RE-008-staking-json-state/bodies.bin",
+        "encoding": "binary",
+        "offset": 1219,
+        "length": 594,
+        "body_sha256": "7267460d5f6898003ca025b9ab042d2d83255e27919d07d47a8c24b710c4d41e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-008-staking-json-state/census.json",
+      "boundary_basis": "Complete node 115 FDE, c_staking call chain, equal-length ThinLTO STT_FUNC and matching CFI",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-json-state/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-staking-json-state-2c7b260",
+      "target": "node115",
+      "component": "staking",
+      "label": "CValidatorState pretty JSON writer in CStaking (0x2c7b260)",
+      "start": 46641760,
+      "end": 46642540,
+      "target_body_sha256": "4a5d5ebd183656713eb3d89b64a8c229c7a953d480432c1df100185ea3c484e0",
+      "source": {
+        "path": "research/work-items/RE-008-staking-json-state/bodies.bin",
+        "encoding": "binary",
+        "offset": 1813,
+        "length": 780,
+        "body_sha256": "cb64dc79192891fd4af1b74eb390c7dd40fd82994ca3931adc5d75cfbd2e4352"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-008-staking-json-state/census.json",
+      "boundary_basis": "Complete node 115 FDE, c_staking call chain, equal-length ThinLTO STT_FUNC and matching CFI",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-json-state/census.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-staking-delegation-json-2c78f10",
+      "target": "node115",
+      "component": "staking",
+      "label": "UserDelegation pretty JSON writer (t, w)",
+      "start": 46632720,
+      "end": 46633421,
+      "target_body_sha256": "114bee10c0b42fa685eac4a46bc1c4f551c965aba0ccc232e56af23e679f66f8",
+      "source": {
+        "path": "research/work-items/RE-008-staking-delegation-json/bodies.bin",
+        "encoding": "binary",
+        "offset": 4931,
+        "length": 701,
+        "body_sha256": "9e5fb61466353d4e0e5daab15b6e1310709bf7d1c1d50fd27caf0009bc560bcc"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-008-staking-delegation-json/census.json",
+      "boundary_basis": "Full #115 FDE, Delegations caller chain, ThinLTO STT_FUNC and equal CFI",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-delegation-json/census.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-staking-retired-votes-2c7ade0",
+      "target": "node115",
+      "component": "staking",
+      "label": "RetiredSigner pretty JSON (validator, last_epoch_round)",
+      "start": 46640608,
+      "end": 46641315,
+      "target_body_sha256": "d4ffa02ac5584a246bcf8aea962161b9a6135ff6cb7fa07d1b88426b0b27e4a8",
+      "source": {
+        "path": "research/work-items/RE-008-staking-retired-votes/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 707,
+        "body_sha256": "554ada11bc7212287a20573e1b0bf93cc2725e1182785d2382162e1b010fc064"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-008-staking-retired-votes/census.json",
+      "boundary_basis": "Complete node 115 FDE, CStaking PLT32 path, ThinLTO STT_FUNC and CFI",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-retired-votes/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }

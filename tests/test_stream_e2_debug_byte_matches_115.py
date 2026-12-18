@@ -89,6 +89,48 @@ class TestStreamE2DebugByteMatches115(unittest.TestCase):
                 self.assertFalse(matches(registration=dict(owner, relocations={})))
                 self.assertFalse(matches(evidence=raw + b" "))
 
+    def test_only_authenticated_unwind_and_census_citations(self) -> None:
+        spec = importlib.util.spec_from_file_location("stream_e2_citations", VERIFY_PY)
+        v = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(v)
+        db = v.load_registry(REPO)
+        owners = {w["start"]: w for w in db["windows"] if w["target"] == "node115"}
+        local = {int(w["start_va"], 16): w for w in json.loads(RECORDS_PATH.read_bytes())["windows"]}
+        built = v.compile_source(v.SRC_PATH, v.COMPILE_FLAGS)
+        count = 0
+        for packet, (_, sites) in v.CITATIONS.items():
+            peer = PACKET.parent / packet / "records.json"
+            raw = peer.read_bytes()
+            doc = json.loads(raw)
+            for i, start in sites.items():
+                owner = owners[start]
+                row = local[start]
+                section = row["compiled_section"]
+                code, fields = built[section]
+
+                def matches(body=code, offsets=fields, position=i, path=peer, evidence=raw,
+                            registration=owner, registry=db, window=row, report=doc):
+                    return v.same_citation(window, {section: (body, offsets)}, path, position,
+                                           report, evidence, registration, registry)
+
+                with self.subTest(start=hex(start)):
+                    self.assertTrue(matches())
+                    self.assertFalse(matches(body=bytes([code[0] ^ 1]) + code[1:]))
+                    self.assertFalse(matches(offsets=fields[1:]))
+                    self.assertFalse(matches(position=i + 1))
+                    self.assertFalse(matches(path=peer.parent / "other.json"))
+                    self.assertFalse(matches(evidence=raw + b" "))
+                    self.assertFalse(matches(report=dict(doc, target_sha256="0" * 64)))
+                    self.assertFalse(matches(window=dict(row, end_va=hex(owner["end"] - 1))))
+                    self.assertFalse(matches(registration=dict(owner, id="unrelated")))
+                    self.assertFalse(matches(registration=dict(owner, target_body_sha256="0" * 64)))
+                    self.assertFalse(matches(registration=dict(owner, relocations={})))
+                    self.assertFalse(matches(registry=dict(db, evidence_sha256={})))
+                    if packet != v.RATES:
+                        self.assertFalse(matches(registration=dict(owner, prior_candidate={})))
+                count += 1
+        self.assertEqual(count, 7)
+
     def test_manifest_and_forbid_unsafe(self) -> None:
         src = (PACKET / "main.rs").read_text(encoding="utf-8")
         self.assertIn("#![forbid(unsafe_code)]", src)

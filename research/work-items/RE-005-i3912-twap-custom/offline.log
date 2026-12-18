@@ -1,0 +1,19 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+work/err10a
+488 vs 842 at 0x2df6730, 842 vs 842 with five fixed differences at 0x3025070
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 including parents {'recorded_operands': 27, 'checked_operands': 6, 'by_caller': 2, 'functions': 4, 'bytes': 1147, 'raw_equal': 1016, 'by_literals': 2}
+0x292b300 + 346 -> 0x2e325b0 size 228 fixed 180 CFI 8 control 221 drop 0x2df6730 opaque ['0x64512e0', '0x6451a00', '0x6451310']
+0x3c4b690 + 331 -> 0x30461f0 size 218 fixed 174 CFI 8 control 211 drop 0x3025070 opaque ['0x6464e90', '0x6464ed8', '0x6464ec0']
+object replay equal
+work/err10b
+488 vs 842 at 0x2df6730, 842 vs 842 with five fixed differences at 0x3025070
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 including parents {'recorded_operands': 27, 'checked_operands': 6, 'by_caller': 2, 'functions': 4, 'bytes': 1147, 'raw_equal': 1016, 'by_literals': 2}
+0x292b300 + 346 -> 0x2e325b0 size 228 fixed 180 CFI 8 control 221 drop 0x2df6730 opaque ['0x64512e0', '0x6451a00', '0x6451310']
+0x3c4b690 + 331 -> 0x30461f0 size 218 fixed 174 CFI 8 control 211 drop 0x3025070 opaque ['0x6464e90', '0x6464ed8', '0x6464ec0']
+object replay equal
