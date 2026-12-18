@@ -565,6 +565,33 @@ fn handle_info_request(
             // Main's collateral is USDC, token index zero in this engine.
             perp_meta_json(&universe, 0)
         }
+        // Arm 36 reads the synchronized DEX rows at 0x2a36cb1 and maps them
+        // in order through 0x2f18a60. The response writer at 0x2eb99a0 emits
+        // one metadata object per row. This ledger stores only Main; custom
+        // tables and non-built-in IDs remain unsupported for the same missing
+        // fields as Main meta, without changing that separate request arm.
+        InfoRequest::AllPerpMetas
+            if !eng.perps().markets.is_empty()
+                && eng.perps().margin_tables.is_empty()
+                && eng.perps().markets.iter().all(|market| {
+                    market.margin_table > 0 && market.margin_table < BUILTIN_MARGIN_TABLE_ID_LIMIT
+                }) =>
+        {
+            let universe: Vec<_> = eng
+                .perps()
+                .markets
+                .iter()
+                .map(|market| PerpMetaEntry {
+                    name: market.name.clone(),
+                    sz_decimals: market.sz_decimals,
+                    max_leverage: market.margin_table as u8,
+                    margin_table_id: market.margin_table,
+                    only_isolated: false,
+                    is_delisted: false,
+                })
+                .collect();
+            format!("[{}]", perp_meta_json(&universe, 0))
+        }
         // The local ledger can establish a configured main DEX only. Custom
         // tables lack the description consumed by 0x2f138f0.
         InfoRequest::MarginTable { dex, id }
