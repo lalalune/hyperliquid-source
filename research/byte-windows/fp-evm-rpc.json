@@ -7633,6 +7633,60 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3922-block-override-drop-29f3540",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43988288,
+      "end": 43988487,
+      "dependency": "rust-core",
+      "label": "eth_call boxed block override disposal (0x29f3540)",
+      "target_body_sha256": "4f783fdce7b280bb45e6d7ded7f35d70caaf0fd5f2934305f2393802642aac7d",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-block-override-drop/drop.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "87bad34dcbca9727d7e641dd43d39f56f4a9f394b2a66ab0d0777fdc5aa995a2"
+      },
+      "source_kind": "Unplaced rustc ThinLTO core::mem::drop monomorphization",
+      "boundary_basis": "Full FDE, CFA, LSDA and adapter xref in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-block-override-drop/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-block-override-drop/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-simulation-context-29f4eb0",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43994800,
+      "end": 43995685,
+      "dependency": "vendored-crates",
+      "label": "Simulation context cleanup (0x29f4eb0)",
+      "target_body_sha256": "61df8e5ecb791e01b5fc1d6dad11b80dfc7850c703dead30d4f004790774361f",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-simulation-context/context.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "217211baa9368f6d82c356a8449757241cf79d8fc41576b791709eb68875bf38"
+      },
+      "source_kind": "Unplaced Rust compiler drop glue for simulation context layout",
+      "boundary_basis": "Full FDE, CFA, LSDA and seven adapter xrefs in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-simulation-context/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-simulation-context/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }

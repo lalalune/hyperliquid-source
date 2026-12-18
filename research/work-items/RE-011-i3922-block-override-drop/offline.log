@@ -1,0 +1,16 @@
+RE-011 #3922 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2021 --crate-type=bin --crate-name=model -O -C overflow-checks=yes -C codegen-units=4 -C symbol-mangling-version=v0 -C llvm-args=-inline-threshold=225 -C llvm-args=-inline-cold-callsite-threshold=15 -Clto=thin --emit=obj app.rs
+two builds agree 87bad34dcbca9727d7e641dd43d39f56f4a9f394b2a66ab0d0777fdc5aa995a2
+ELF VA end size raw outside fields RELA sites
+records 0x29f3540 0x29f3607 199 183 183 4 2
+witnesses 0x29e20e0 0x29e21b7 215 199 199 4 2
+witnesses 0x2444fa0 0x244534a 938 906 906 8 3
+call target pad 0x2a09f42 0x2444fa0 0x2a0ab62
+call target pad 0x2a0a0e6 0x2444fa0 0x2a0ab5d
+call target pad 0x2a0aad1 0x2444fa0 0x2a0aae6
+call target pad 0x2a0ab86 0x2444fa0 0x2a0abe1
+call target pad 0x2a0ac19 0x29f3540 0x2a0acb3
+call target pad 0x2a0aca6 0x29e20e0 0x2a0acad
+wide 199 [15, 25, 37, 44, 148, 176]
+shift 199 [15, 25, 37, 44]
+rejected short FDE, opcode, each missing mask and redirect, inverted guard tests
