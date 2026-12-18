@@ -328,6 +328,13 @@ def load_covered_intervals(include_siblings: bool = True):
                     if isinstance(e, str):
                         e = int(e, 0)
                     if isinstance(s, int) and isinstance(e, int) and s < e:
+                        rid = r.get('id')
+                        if isinstance(rid, str) and rid.startswith(WINDOW_PREFIX):
+                            # Linked evidence and label-only observations may cite the
+                            # same owned wave2 window. As in the registry scan above,
+                            # this census adjudicates its own IDs; sibling citations
+                            # are not independent coverage and must not self-overlap.
+                            continue
                         intervals.append((s, e))
     intervals.sort()
     merged = []
