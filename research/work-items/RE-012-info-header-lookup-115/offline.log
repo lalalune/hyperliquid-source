@@ -1,0 +1,41 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU ar (GNU Binutils for Ubuntu) 2.42
+3.12.3 5.0.7 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bash research/work-items/RE-012-info-header-lookup-115/build.sh work/i79/A
+4 rows.sha256
+765ffe39c201ccbc0372cb016f0abe6708a93f592d7c53df3dab80c479209118  rows.sha256
+python3 -B research/work-items/RE-012-info-header-lookup-115/census.py work/i79/A
+direct/LEA candidates ['0x2ed9302'] relative pointers 0
+0x2ef4190 228/255 raw, 7 fields, 255/255 placed
+0x6460fb8 Location 67 764 42
+single-start FDEs 1 / 144 nonfield flips 227
+0x2f04a70 875/903 raw, 7 fields, 903/903 placed
+0x64615b0 Location 67 1471 61
+0x2edd070 925/957 raw, 8 fields, 957/957 placed
+0x2ed9100 471 raw equal
+trimming rejected 264 vs 255
+census.json 3e33dfe9edbf052a77c6ec288bbae11933b64b2d3e9450ac705faa39f419edfb
+bodies.bin 520c9fa8d00fa4759c5f79e9ebaa7fe67680ffc2a8d7ec5104a10709918a72ca
+bash research/work-items/RE-012-info-header-lookup-115/build.sh work/i79/B
+4 rows.sha256
+765ffe39c201ccbc0372cb016f0abe6708a93f592d7c53df3dab80c479209118  rows.sha256
+python3 -B research/work-items/RE-012-info-header-lookup-115/census.py work/i79/B
+direct/LEA candidates ['0x2ed9302'] relative pointers 0
+0x2ef4190 228/255 raw, 7 fields, 255/255 placed
+0x6460fb8 Location 67 764 42
+single-start FDEs 1 / 144 nonfield flips 227
+0x2f04a70 875/903 raw, 7 fields, 903/903 placed
+0x64615b0 Location 67 1471 61
+0x2edd070 925/957 raw, 8 fields, 957/957 placed
+0x2ed9100 471 raw equal
+trimming rejected 264 vs 255
+census.json 3e33dfe9edbf052a77c6ec288bbae11933b64b2d3e9450ac705faa39f419edfb
+bodies.bin 520c9fa8d00fa4759c5f79e9ebaa7fe67680ffc2a8d7ec5104a10709918a72ca
