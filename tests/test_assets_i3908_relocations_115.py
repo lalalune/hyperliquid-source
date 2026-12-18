@@ -65,6 +65,46 @@ class AssetsI3908RelocationsTest(unittest.TestCase):
         self.assertFalse(fits([{"offset": -4}], 114), "a negative field must be excluded")
         self.assertFalse(fits([{"offset": True}], 114), "JSON booleans are not field offsets")
 
+    def test_stale_relocation_pointer_chains(self) -> None:
+        rows = [[{"offset": 21}, {"offset": 34}] for _ in range(4)]
+        document = {"records": [{"relocations": row} for row in rows]}
+
+        def load_json_ev(path):
+            self.assertEqual(path, "synthetic.json")
+            return document
+
+        def resolve(pointer):
+            ref = {"path": "synthetic.json", "pointer": pointer}
+            return self.mod._load_relocation_rows(ref, load_json_ev)
+
+        self.assertEqual(resolve(["records", 0, "relocations"]), rows[0])
+        self.assertEqual(resolve(["records", 3, "relocations", 1]), [rows[3][1]])
+
+        # The four stale RE-010 paths observed on main 7f27ca4a76d5.
+        observed = (
+            (0x28926D0, 0, 1057),
+            (0x2893090, 1, 1059),
+            (0x3BE3A60, 2, 1607),
+            (0x3BE3F10, 3, 1608),
+        )
+        for start, record, index in observed:
+            with self.subTest(start=hex(start), record=record, index=index):
+                self.assertEqual(resolve(["records", record, "relocations", index]), [])
+
+        invalid_pointers = (
+            ["records", 0, "relocations", -1],
+            ["records", 4, "relocations"],
+            ["records", True, "relocations"],
+            ["records", "0", "relocations"],
+            ["records", 0, "missing"],
+            ["records", 0, "relocations", 0, "offset", "child"],
+            ("records", 0, "relocations"),
+            None,
+        )
+        for pointer in invalid_pointers:
+            with self.subTest(pointer=pointer):
+                self.assertEqual(resolve(pointer), [])
+
     def test_stale_copy_fields_inside_wrong_fde(self) -> None:
         # The four fields of differing.json record 502 at 2d8eb678 fit
         # 0x4da94e0, but its only call displacement is at +220. Recreate
