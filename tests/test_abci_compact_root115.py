@@ -117,6 +117,18 @@ class CompactRootEvidenceTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     subject.require_bytes(changed, site, raw)
 
+    def test_require_bytes_requires_exact_expected(self):
+        class FakeBytes(bytes):
+            pass
+        read = lambda addr, length: b'abc'[:length]
+        self.assertEqual(subject.require_bytes(read, 0x100, b'abc'), b'abc')
+        for bad in (FakeBytes(b'abc'), bytearray(b'abc'), 'abc'):
+            with self.subTest(expected=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.require_bytes(read, 0x100, bad)
+        with self.assertRaises(ValueError):
+            subject.require_bytes(read, 0x100, b'abd')
+
     def test_rip_reference_and_opcode_corruption(self):
         target, raw = subject.rip_target(self.read, 0x5a6ce58, b'\x48\x8d\x0d')
         self.assertEqual(target, 0x64b8a00)
