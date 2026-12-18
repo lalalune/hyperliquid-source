@@ -27,7 +27,7 @@ scan = ops.functions
 
 # Builds: name, cargo features, codegen units. A codegen-unit count changes which helpers share a unit with their
 # single caller and are inlined into it; the node shows several such splits. "trees" leaves only the tree constructors.
-BUILDS = [("full-16", "", 16)]
+BUILDS = [("full-16", "", 16), ("full-2", "", 2), ("full-4", "", 4), ("full-6", "", 6)]
 
 
 def compile_probe(directory):
