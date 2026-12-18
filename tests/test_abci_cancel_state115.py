@@ -176,6 +176,23 @@ class ScheduledCancelStudy(unittest.TestCase):
         end = next(end for role, _, end in study.FUNCTIONS if role == 'root_value_visitor')
         self.assertEqual(study.evidence_scope(end - 1, 2), 'prior-boundary')
 
+    def test_exact_window_requires_exact_bytes(self):
+        class FakeBytes(bytes):
+            def __ne__(self, other):
+                return False
+        want = b'\x48\x8d\x05\x00\x00\x00\x00'
+        study.exact_window(want, want)
+        for actual, expected in ((FakeBytes(b'\xff' * 7), want),
+                                 (want, FakeBytes(b'\xff' * 7)),
+                                 (bytearray(want), want),
+                                 (want, bytearray(want))):
+            with self.subTest(actual=type(actual).__name__,
+                              expected=type(expected).__name__):
+                with self.assertRaises(ValueError):
+                    study.exact_window(actual, expected)
+        with self.assertRaises(ValueError):
+            study.exact_window(b'\xff' * 7, want)
+
     def test_relative_relocation_validation(self):
         record = struct.pack('<QQq', 0x1000, 8, 0x2000)
         sec = {'name': '.rela.dyn', 'type': 4, 'offset': 0, 'size': len(record)}

@@ -457,7 +457,7 @@ def read_location(data, secs, relocs, va):
 
 
 def exact_window(actual, expected):
-    if actual != expected:
+    if type(actual) is not bytes or type(expected) is not bytes or actual != expected:
         raise ValueError('selected byte window mismatch')
 
 
