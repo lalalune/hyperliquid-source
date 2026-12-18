@@ -370,5 +370,37 @@ class RootTreeEvidenceTests(unittest.TestCase):
             self.assertEqual(summary['target_sha256'], tree.TARGET_SHA)
 
 
+class ExactTypeTreeTests(unittest.TestCase):
+    def test_tree_preimage_requires_exact_list_tuple_bytes(self):
+        class FakeList(list):
+            def __len__(self):
+                return 1
+        class FakeTuple(tuple):
+            pass
+        class FakeHex(bytes):
+            def hex(self, *args, **kwargs):
+                return 'ff' * 32
+        constants = {'array_fix_base': 0x90, 'array_fix_limit': 16,
+                     'array16_limit': 65536, 'array16_marker': 0xdc,
+                     'array32_marker': 0xdd, 'pair_marker': 0x92,
+                     'uint16_cutoff': 256, 'uint32_cutoff': 65536,
+                     'uint_wide_shift': 32, 'uint8_marker': 0xcc,
+                     'uint16_marker': 0xcd, 'uint32_marker': 0xce,
+                     'uint64_marker': 0xcf, 'leaf_bytes': 32,
+                     'hex_prefix': '0x', 'formatted_length': 66,
+                     'string_marker': 0xd9}
+        zero = bytes(32)
+        cases = [FakeList([(0, zero), (7, zero)]),
+                 [(1, FakeList([(2, zero), (3, zero)]))],
+                 [FakeTuple((0, zero))],
+                 [(0, FakeHex(zero))]]
+        for rows in cases:
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                tree.tree_preimage(rows, constants)
+        self.assertEqual(tree.tree_preimage([], constants), b'\x90')
+        self.assertEqual(tree.tree_preimage([(0, zero)], constants),
+                         b'\x91\x92\x00\xd9\x42' + b'0x' + b'00' * 32)
+
+
 if __name__ == '__main__':
     unittest.main()

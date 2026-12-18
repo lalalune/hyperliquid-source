@@ -732,7 +732,7 @@ def child_kind(tag, buffered, c):
 
 def tree_preimage(rows, c, active=None):
     """Synthetic model only: list of (index, 32-byte leaf or nested list)."""
-    if not isinstance(rows, list):
+    if type(rows) is not list:
         raise ValueError('tree must be a list')
     active = set() if active is None else active
     if id(rows) in active:
@@ -741,12 +741,12 @@ def tree_preimage(rows, c, active=None):
     try:
         out = bytearray(array_header(len(rows), c))
         for row in rows:
-            if not isinstance(row, tuple) or len(row) != 2:
+            if type(row) is not tuple or len(row) != 2:
                 raise ValueError('invalid synthetic row')
             index, value = row
             out.append(c['pair_marker'])
             out.extend(unsigned(index, c))
-            if isinstance(value, bytes):
+            if type(value) is bytes:
                 if len(value) != c['leaf_bytes']:
                     raise ValueError('invalid synthetic leaf size')
                 text = c['hex_prefix'].encode('ascii') + value.hex().encode('ascii')
@@ -754,7 +754,7 @@ def tree_preimage(rows, c, active=None):
                     raise ValueError('synthetic formatter length mismatch')
                 out.extend((c['string_marker'], c['formatted_length']))
                 out.extend(text)
-            elif isinstance(value, list):
+            elif type(value) is list:
                 out.extend(tree_preimage(value, c, active))
             else:
                 raise ValueError('invalid synthetic child')
