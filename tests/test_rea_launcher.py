@@ -55,6 +55,20 @@ class TargetSelectionTests(unittest.TestCase):
                 self.assertNotIn('Traceback', result.stderr)
 
 
+class InstallArgumentTests(unittest.TestCase):
+    def test_install_rejects_surplus_arguments_without_installing(self):
+        for args in (['install', '--offline'], ['install', 'extra'],
+                     ['--profile', 'native-smoke', 'install', '--force']):
+            with self.subTest(args=args), \
+                 patch.object(rea, 'find_node') as find_node, \
+                 patch.object(rea, 'run_install') as run_install:
+                with self.assertRaisesRegex(
+                        ValueError, 'Usage: rea.py install'):
+                    rea.main(args)
+                find_node.assert_not_called()
+                run_install.assert_not_called()
+
+
 class PathRuntimeSelectionTests(unittest.TestCase):
     def select(self, versions):
         with tempfile.TemporaryDirectory(prefix='rea-path-') as temporary:
