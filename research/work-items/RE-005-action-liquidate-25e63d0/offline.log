@@ -3,31 +3,31 @@ cargo 1.95.0 (f2d3ce0bd 2026-03-21)
 f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
 30947f1239dcc7a298f0f90c1535784b6d3974c73f435f46ecf350321ba9da65  research/work-items/RE-005-action-liquidate-25e63d0/driver.rs
 43ef3b9a2b32b6cf0bdf30448da2357d1092047be2dc5fbe31525acd8872536f  research/work-items/RE-005-action-liquidate-25e63d0/../RE-005-i3912-pretty-liquidate/profile.py
-d69cc7138c884805c38fcfde66d79beab68f914fe9ed39a533e3ca01872791ad  work/l30c/ordinary/src/ser.rs
-12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/l30c/ordinary/src/error.rs
-work/l30c/ordinary
+d69cc7138c884805c38fcfde66d79beab68f914fe9ed39a533e3ca01872791ad  work/pretty30c/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/pretty30c/ordinary/src/error.rs
+work/pretty30c/ordinary
 0000000000415440 0000000000001243 t tagged_arm_rmp::arms::LiquidateAction::serialize
-410571af1e98bcf3d0e3d0e9685172564099544a380ebf9b3fff04a8e2eba250  work/l30c/digits/src/ser.rs
-12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/l30c/digits/src/error.rs
-work/l30c/digits
-0000000000415184 0000000000001258 t tagged_arm_rmp::arms::LiquidateAction::serialize
-work/l30c/unaligned
-0000000000410592 0000000000001243 t tagged_arm_rmp::arms::LiquidateAction::serialize
+410571af1e98bcf3d0e3d0e9685172564099544a380ebf9b3fff04a8e2eba250  work/pretty30c/digits/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/pretty30c/digits/src/error.rs
+work/pretty30c/digits
+0000000000415152 0000000000001258 t tagged_arm_rmp::arms::LiquidateAction::serialize
+work/pretty30c/unaligned
+0000000000410560 0000000000001243 t tagged_arm_rmp::arms::LiquidateAction::serialize
 rustc 1.95.0 (59807616e 2026-04-14)
 cargo 1.95.0 (f2d3ce0bd 2026-03-21)
 f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
 30947f1239dcc7a298f0f90c1535784b6d3974c73f435f46ecf350321ba9da65  research/work-items/RE-005-action-liquidate-25e63d0/driver.rs
 43ef3b9a2b32b6cf0bdf30448da2357d1092047be2dc5fbe31525acd8872536f  research/work-items/RE-005-action-liquidate-25e63d0/../RE-005-i3912-pretty-liquidate/profile.py
-d69cc7138c884805c38fcfde66d79beab68f914fe9ed39a533e3ca01872791ad  work/l30d/ordinary/src/ser.rs
-12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/l30d/ordinary/src/error.rs
-work/l30d/ordinary
+d69cc7138c884805c38fcfde66d79beab68f914fe9ed39a533e3ca01872791ad  work/pretty30d/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/pretty30d/ordinary/src/error.rs
+work/pretty30d/ordinary
 0000000000415440 0000000000001243 t tagged_arm_rmp::arms::LiquidateAction::serialize
-410571af1e98bcf3d0e3d0e9685172564099544a380ebf9b3fff04a8e2eba250  work/l30d/digits/src/ser.rs
-12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/l30d/digits/src/error.rs
-work/l30d/digits
-0000000000415184 0000000000001258 t tagged_arm_rmp::arms::LiquidateAction::serialize
-work/l30d/unaligned
-0000000000410592 0000000000001243 t tagged_arm_rmp::arms::LiquidateAction::serialize
+410571af1e98bcf3d0e3d0e9685172564099544a380ebf9b3fff04a8e2eba250  work/pretty30d/digits/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/pretty30d/digits/src/error.rs
+work/pretty30d/digits
+0000000000415152 0000000000001258 t tagged_arm_rmp::arms::LiquidateAction::serialize
+work/pretty30d/unaligned
+0000000000410560 0000000000001243 t tagged_arm_rmp::arms::LiquidateAction::serialize
 RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 Two builds identical 1243 256e355e1a15b87f74a0170ebbf3db1ca27756848fe3791540564e303d10802e
 0x260fcc0 build and node sizes 753 784 unmasked differences unequal lengths CFI different
@@ -47,6 +47,6 @@ Integer control {'default_length': 1258, 'default_sha256': '3e5b1e053ee34c553c6f
 Compact sibling excluded 0x25e68b0 1755 dbd38e1c66e12dec767f6e4c6a3d7f737b50f946b5c6ef842c956432bd23af75
 ..........
 ----------------------------------------------------------------------
-Ran 10 tests in 7.189s
+Ran 10 tests in 6.898s
 
 OK

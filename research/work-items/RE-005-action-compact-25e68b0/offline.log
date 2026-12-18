@@ -1,0 +1,46 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+d9bca506abd0d3208229b7a10c79342b6f144ce24d30c7c2025b58e8b83b24f6  research/work-items/RE-005-action-compact-25e68b0/driver.rs
+45eb4b358938b261835bb2ca0c5e67d0b3299a5f855e3e49356131454fbb86a2  research/work-items/RE-005-action-compact-25e68b0/fields.rs
+598783fae8c69270b28626d0ba74471f85685db68371272c7d80c46526a84529  research/work-items/RE-005-action-compact-25e68b0/profile.py
+c82daac929dccfad2a6120d7f7c04618c2baca63ef3d0ebb242c2e213843499e  work/remap30a/ordinary/src/ser.rs
+a13add05a63adf53d89e37effa03221d897a60486cfe360a5a958c0dd2a7e90d  work/remap30a/ordinary/src/error.rs
+work/remap30a/ordinary
+0000000000412320 0000000000001755 t tagged_arm_rmp::arms::LiquidateAction::serialize
+c82daac929dccfad2a6120d7f7c04618c2baca63ef3d0ebb242c2e213843499e  work/remap30a/standard/src/ser.rs
+a13add05a63adf53d89e37effa03221d897a60486cfe360a5a958c0dd2a7e90d  work/remap30a/standard/src/error.rs
+work/remap30a/standard
+0000000000412384 0000000000001653 t tagged_arm_rmp::arms::LiquidateAction::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+d9bca506abd0d3208229b7a10c79342b6f144ce24d30c7c2025b58e8b83b24f6  research/work-items/RE-005-action-compact-25e68b0/driver.rs
+45eb4b358938b261835bb2ca0c5e67d0b3299a5f855e3e49356131454fbb86a2  research/work-items/RE-005-action-compact-25e68b0/fields.rs
+598783fae8c69270b28626d0ba74471f85685db68371272c7d80c46526a84529  research/work-items/RE-005-action-compact-25e68b0/profile.py
+c82daac929dccfad2a6120d7f7c04618c2baca63ef3d0ebb242c2e213843499e  work/remap30b/ordinary/src/ser.rs
+a13add05a63adf53d89e37effa03221d897a60486cfe360a5a958c0dd2a7e90d  work/remap30b/ordinary/src/error.rs
+work/remap30b/ordinary
+0000000000412320 0000000000001755 t tagged_arm_rmp::arms::LiquidateAction::serialize
+c82daac929dccfad2a6120d7f7c04618c2baca63ef3d0ebb242c2e213843499e  work/remap30b/standard/src/ser.rs
+a13add05a63adf53d89e37effa03221d897a60486cfe360a5a958c0dd2a7e90d  work/remap30b/standard/src/error.rs
+work/remap30b/standard
+0000000000412384 0000000000001653 t tagged_arm_rmp::arms::LiquidateAction::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1755 b7003ddbd71c143cdc80b51c066ed8b666d3856ec1f7520a8e2d1e228d230913
+0x26101a0 build and node sizes 850 467 unmasked differences unequal lengths CFI different
+0x259da10 build and node sizes 418 418 unmasked differences [34, 35, 36, 37, 38, 67, 68, 69, 70, 71, 72, 73] CFI equal
+0x25bf330 build and node sizes 552 552 unmasked differences [] CFI equal
+0x25a0dc0 build and node sizes 383 485 unmasked differences unequal lengths CFI different
+0x2317660 build and node sizes 108 106 unmasked differences unequal lengths CFI different
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x24a41f0 build and node sizes 219 219 unmasked differences [] CFI equal
+0x231e050 build and node sizes 127 142 unmasked differences unequal lengths CFI different
+0x1680e60 build and node sizes 18 18 unmasked differences [] CFI equal
+0x25e68b0 Liquidate 1577 / 1755 raw, 1567 / 1567 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Slice append control {'length': 1653, 'sha256': 'fd665078484376ea56f6513863d268d9f5d9dc1af187e324a9f39e2905fc403b', 'close_bytes': '488b3bbe7d000000e800000000488b3bbe7d000000e800000000', 'calls': [{'offset': 970, 'width': 4, 'kind': 4, 'addend': -4, 'symbol': '.text._ZN5alloc3vec16Vec$LT$T$C$A$GT$15append_elements17hdb09d10aa90ca0eeE'}, {'offset': 983, 'width': 4, 'kind': 4, 'addend': -4, 'symbol': '.text._ZN5alloc3vec16Vec$LT$T$C$A$GT$15append_elements17hdb09d10aa90ca0eeE'}], 'callee': '0x65950', 'callee_sha256': '04ecd2acb9c05cd39a8c2fd3e9227f60beb4cb6448a875b85a510ab2b69ff224'}
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 6.898s
+
+OK

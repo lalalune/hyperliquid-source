@@ -71,6 +71,20 @@ calls, linked placement and whole-component identity remain open.
 No helper credit or gate change. Next isolate the compact request
 writer's asset entry at 0x25a0dc0 and map call at 0x24a41f0.
 
+## Build path control
+
+Fresh dependencies in a second checkout shifted linked addresses in
+the compact comparison even with identical unlinked payload bytes.
+Both LiquidateAction probes now remap the checkout path when compiling
+dependencies and the driver. This change preserves the payload hashes
+and keeps the linked checks enabled. The two fresh builds must be
+identical, including symbols. Comparison with the saved build allows
+only the trailing Rust 17h plus 16 hex digits and E to vary in .text._ZN
+relocation names. The full prefix and pattern of distinct instances
+must agree. This covers the change in dependency metadata when the
+path in RUSTFLAGS changes. All original names are in census.json.
+There is no additional byte mask.
+
 ## Reproduce
 
 Run at repository root with rustc and cargo 1.95.0, binutils 2.42,
@@ -81,10 +95,10 @@ comparison and focused tests. No captured or compiled ELF was run.
 
 ```sh
 p=research/work-items/RE-005-action-liquidate-25e63d0
-export CARGO_TARGET_DIR="$PWD/work/pretty30a/deps"
-bash "$p/build.sh" work/l30c
-bash "$p/build.sh" work/l30d
-python3 -B "$p/census.py" --builds work/l30c work/l30d
+export CARGO_TARGET_DIR="$PWD/work/remap30"
+bash "$p/build.sh" work/pretty30c
+bash "$p/build.sh" work/pretty30d
+python3 -B "$p/census.py" --builds work/pretty30c work/pretty30d
 python3 -B "$p/census.py"
 python3 -B -m unittest tests.test_action_wire_evm_pretty_115 tests.test_action_wire_enum_calls_115
 (cd "$p" && sha256sum -c MANIFEST.sha256)
