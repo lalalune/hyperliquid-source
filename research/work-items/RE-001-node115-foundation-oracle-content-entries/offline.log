@@ -1,0 +1,48 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x39aff5c 488d153533ac02 0x6473298
+0x39a51ba 488d35d7e0ac02 0x6473298
+0x39b00b0 488d0d712bae02 0x6492c28
+0x39a5315 488d150cd9ae02 0x6492c28
+0x6492c28 0x7da15e m
+0x6492c38 0x7da15a n
+0x6492c48 0x7da049 r
+0x6492c58 0x7da2c5 k
+0x6492c68 0x7d9f97 c
+0x3737b00 4881fa24490000bb24490000480f42da 0x3737bbb e880ce4300 0x3b74a40
+0x3753c40 4881fa24490000bb24490000480f42da 0x3753cfb e880144200 0x3b75180
+equal object 9f37549d6029fd649dadb66b50c6778b5d30166ff76d85272be4bfad63eb9391
+equal object af8316f230cebea3322afa84e994163efeacd6ea446af02df90fda99571bd7f3
+equal object c1cf2bf06b0085f0a3dc6b4e56639188d3ec63ce3aba47d5c5be7ab36625e7c1
+equal object c3fd9bec6697ad1d2ebca4e649a9cea2ceaf95ad346e4d029ee6ec4bb0bfdef8
+equal object ec8b8d56889cf418a8aa43514c9d04e15fe084f7c79a18d9c58102d06b7f14ad
+equal object 1adae24f15501f83e4c72e9cf0e528f5854cfc4ed4dc432932b471340e04a718
+equal object 3907d218b62c7baccac144b289bb0f2a00282e0ff818ae07197eb44049ffad01
+equal object f43f767480c9b30f0af3a4de4e9f6aa8e12a71353e0837005a3f5ccf538c3741
+equal object a46bf14c01972f455c67b5c2a5ed05d231a7c647ed6ac9ef5f2f598f474b0e29
+Content MessagePack entry 0x3b74a40 466 422 422
+different bindings [('0xad', '0x1ff8980', '0x3977330'), ('0xc6', '0x2100f20', '0x39afe30'), ('0x10f', '0x21d8eb0', '0x3b62630'), ('0x18e', '0x642c0d0', '0x6473b50'), ('0x1a3', '0x21d8eb0', '0x3b62630'), ('0x1b6', '0x21d8eb0', '0x3b62630'), ('0x1c0', '0x21d8eb0', '0x3b62630')]
+helper 0x3977330 [(1, 1072, 1072, True)]
+helper 0x39afe30 [(1, 5044, 4924, False)]
+helper 0x3b62630 [(1, 445, 445, True)]
+source serde src/private/de.rs 1641 21
+target serde src/private/de.rs 1641 21
+helper 0x3b62630 [(1, 445, 445, True)]
+helper 0x3b62630 [(1, 445, 445, True)]
+helper 0x3b62630 [(1, 445, 445, True)]
+six units, entry equal, parent differences 63
+LSDA ff9b290123a4010d9a0300b101da0100008b030daf03009d030aa90301b20312cc0301c4030e00007f00000000000000 ['0x3977330', '0x39afe30', '0x3b62630', '0x6473b50', '0x64df520', '0x3b62630', '0x64df4c0', '0x3b62630', '0x3b62630', '0x63f0a50', '0x64df4c0']
+Content JSON entry 0x3b75180 446 403 402
+different bindings [('0xad', '0x2001d60', '0x3976ba0'), ('0xce', '0x21d8eb0', '0x3b62630'), ('0xe5', '0x2062270', '0x39a50a0'), ('0x17a', '0x642c0d0', '0x6473b50'), ('0x18f', '0x21d8eb0', '0x3b62630'), ('0x1a2', '0x21d8eb0', '0x3b62630'), ('0x1ac', '0x21d8eb0', '0x3b62630')]
+helper 0x3976ba0 [(1, 805, 805, True)]
+helper 0x3b62630 [(1, 445, 445, True)]
+helper 0x39a50a0 [(1, 3842, 3743, False)]
+source serde src/private/de.rs 1641 21
+target serde src/private/de.rs 1641 21
+helper 0x3b62630 [(1, 445, 445, True)]
+helper 0x3b62630 [(1, 445, 445, True)]
+helper 0x3b62630 [(1, 445, 445, True)]
+six units, entry equal, parent differences 59
+LSDA ff9b290123a4010d860300b101c6010000f7020d9b030089030a9503019e0312b80301b0030e00007f00000000000000 ['0x3976ba0', '0x3b62630', '0x39a50a0', '0x6473b50', '0x64df520', '0x3b62630', '0x64df4c0', '0x3b62630', '0x3b62630', '0x63f0a50', '0x64df4c0']
+bodies.bin d71342f11c21e7a8e37c2e84f87f86f1be1f84fa185138fc92187026f3d49c1c
+census.json 0fce4cf31c73f544fd499fde633817bf41fd565dde33cfe02441917f668814cc
+verified both builds, CFI, LSDA, shift, bit flip and all displacement controls
