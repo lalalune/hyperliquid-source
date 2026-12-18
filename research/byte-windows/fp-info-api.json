@@ -14051,6 +14051,167 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-info-interest-history-2eb7720",
+      "component": "info-api",
+      "label": "aqav2InterestHistory JSON date and supply pairs, stride 40",
+      "target": "node115",
+      "start": 48985888,
+      "end": 48988670,
+      "target_body_sha256": "d95227260906b9b94ede8962fff19ac694664dfb9b620fc4e86c6905a6c0666f",
+      "evidence": "research/work-items/RE-012-info-interest-history-115/census.json",
+      "dependency": "vendored-crates",
+      "source_kind": "serde_core collect_seq with serde_json",
+      "boundary_basis": "Full #115 FDE, JSON array call path, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-interest-history-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "90b4457641a23dfb35ae83d3cf59561f936a75b168b6d2d58bbecf53f3fad6ad"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-interest-history-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-nullable-market-flags-2eb1f00",
+      "component": "info-api",
+      "label": "allBorrowLendReserveStates nullable pairs, stride 104",
+      "target": "node115",
+      "start": 48963328,
+      "end": 48966056,
+      "target_body_sha256": "036407bdce3c367d8c62adc1a00afdd1eb94f04ab011dd9b9249eb968adb8043",
+      "evidence": "research/work-items/RE-012-info-nullable-market-flags-115/census.json",
+      "dependency": "vendored-crates",
+      "source_kind": "serde_core collect_seq with serde_json",
+      "boundary_basis": "Full #115 FDE, JSON array call path, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-nullable-market-flags-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "b1e50c711146971b1f5cfa73365dd87b5f83fd4de19e00703a677924ade2a88e"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-nullable-market-flags-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-nullable-market-flags-2eb5d00",
+      "component": "info-api",
+      "label": "userStarState dexToState nullable pairs, stride 32",
+      "target": "node115",
+      "start": 48979200,
+      "end": 48982262,
+      "target_body_sha256": "97e03721282fe43323129062f7ac6d07d6961477e71a3707b49f8df605edbfda",
+      "evidence": "research/work-items/RE-012-info-nullable-market-flags-115/census.json",
+      "dependency": "vendored-crates",
+      "source_kind": "serde_core collect_seq with serde_json",
+      "boundary_basis": "Full #115 FDE, JSON array call path, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-nullable-market-flags-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 2728,
+        "body_sha256": "ab49356637a8d48b148f3680405e7e4160d5e4b2f7979b894c5925d928c2be9b"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-nullable-market-flags-115/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-cap-set-2eb07a0",
+      "component": "info-api",
+      "label": "perpsAtOpenInterestCap JSON set of coin names",
+      "target": "node115",
+      "start": 48957344,
+      "end": 48958520,
+      "target_body_sha256": "6946687c0006806bfc0e0c090a5c6ef7974ca8c203a29fda5e03366d20a55957",
+      "evidence": "research/work-items/RE-012-info-cap-set-115/census.json",
+      "dependency": "vendored-crates",
+      "source_kind": "serde_core collect_seq with serde_json",
+      "boundary_basis": "Full #115 FDE, JSON array call path, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-cap-set-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "ba0406a5ddf4895516a1be595dfe7a2ea1e3fd853a2cdb1b01477a636ef89e65"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-cap-set-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-market-ntls-array-2eb1920",
+      "component": "info-api",
+      "label": "maxMarketOrderNtls JSON pairs of byte key and quoted amount",
+      "target": "node115",
+      "start": 48961824,
+      "end": 48962955,
+      "target_body_sha256": "8d53065837491d8d6e21143cc767f927c4da9f1ced6458525e38004a585fadd1",
+      "evidence": "research/work-items/RE-012-info-market-ntls-array-115/census.json",
+      "dependency": "vendored-crates",
+      "source_kind": "serde_core collect_seq with serde_json",
+      "boundary_basis": "Full #115 FDE, JSON array call path, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-market-ntls-array-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "0ea9aac360476fe8d84249245114dfe1a3a99aae06937631b274413ee47e81ad"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-market-ntls-array-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-vault-record-2ed78c0",
+      "component": "info-api",
+      "label": "Build one vaultSummaries cache row from a borrowed vault and equity context",
+      "target": "node115",
+      "start": 49117376,
+      "end": 49117958,
+      "target_body_sha256": "dfcf17ec0c55ea698edbbd75a6e77cb1eda1ad576dbd255138a2e37ede6ba7c9",
+      "evidence": "research/work-items/RE-012-info-vault-record-115/census.json",
+      "source_kind": "Rust vault summary cache projection",
+      "boundary_basis": "Full #115 FDE, two vault cache call sites, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-vault-record-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "40f1d163a89c30639bec2f6428741e337b6cba6cb97678dc5a111beb964ed08d"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-vault-record-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
