@@ -193,6 +193,8 @@ RELOCS = [
 
 
 def verify_digest(data, expected=TARGET):
+    if type(data) is not bytes or type(expected) is not str:
+        raise ValueError('artifact SHA-256 mismatch')
     if hashlib.sha256(data).hexdigest() != expected:
         raise ValueError('artifact SHA-256 mismatch')
 
