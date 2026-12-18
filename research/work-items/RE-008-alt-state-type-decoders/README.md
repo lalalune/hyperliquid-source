@@ -29,7 +29,7 @@ with its complete #115 unwind range.
 | `ValidatorConfig` | consensus | 4 of 6 | 22,400 | 21,244 |
 | `ColdQuorumL1Hash` | abci | 3 of 3 | 13,030 | 12,216 |
 | `EvmArchiveBlock` | storage | 1 of 2 | 12,255 | 11,593 |
-| `GossipConfigInner` | transport | 1 of 3 | 1,176 | 1,071 |
+| `GossipConfigInner` | node-runtime | 1 of 3 | 1,176 | 1,071 |
 | `SignedIndexedUpload` | node-runtime | 3 of 4 | 15,225 | 14,305 |
 | `CStaking` | staking | 5 of 8 | 39,890 | 36,748 |
 | `ValidatorL1VoteTracker` | staking | 8 of 8 | 38,970 | 36,347 |
@@ -82,12 +82,45 @@ It does not prove that the node builds from these definitions, nor anything abou
 - `harness/state/serde_bytes`: the `src/`, `Cargo.toml` and license files of serde_bytes 0.11.19 as published on
   crates.io (crate SHA-256 `a5d440709e79d88e51ac01c4b72fc6cb7314017bb7da9eeff678aa94c10e3ea8`), unmodified, MIT or
   Apache-2.0; no other copy is vendored in the repository.
-- `build.sh`: the offline build. `census.py`: comparison, registration and recheck.
+- `build.sh`: the offline build. `census.py`: comparison, registration and recheck. `extras.py`: the second unit.
 
 Builds use the release profile of each harness (16 codegen units, ThinLTO) unless stated; `misc-alerts-4` uses 4
 and `evm-32` uses 32.
 All crates come from copies vendored in this repository; the lock files contain no registry entries.
 The harness crates are MIT. The target is never executed.
+
+## Second unit: functions outside the list
+
+The same 15 builds also reproduce #115 functions that are not decoders of the 31 listed types: library code
+instantiated for these records (rmp-serde `any_inner`, serde tuple and sequence visitors, serde_json readers, B-tree
+and vector code, drop glue) and a few decoders of nested records. `extras.py` registers them separately in
+`research/byte-windows/alt-state-type-extras.json` (ids `alt-state-extra-`); `extras.json` and `extras.bin` hold
+the windows and the bodies.
+
+| Component | Dependency | Windows | Bytes | Raw-equal |
+| --- | --- | ---: | ---: | ---: |
+| action-wire | vendored-crates | 9 | 86,166 | 81,793 |
+| foundation | vendored-crates | 51 | 53,782 | 50,003 |
+| foundation | rust-core | 31 | 8,572 | 7,602 |
+| evm | vendored-crates | 1 | 6,735 | 6,412 |
+| evm | - | 2 | 799 | 712 |
+| foundation | rust-alloc | 1 | 402 | 357 |
+| **Total** | | **95** | **156,456** | **146,879** |
+
+63 distinct rebuilt bodies.
+
+- Same comparison as the first unit: equal length to a complete #115 unwind range, equal bytes outside the recorded
+  relocation fields, and every relocated operand passes the operand check of `census.py` (jump tables, literals,
+  called unwind ranges, relocated data). Only functions no other window covers are considered.
+- A decoder of a harness record counts only if the target refers to the record's name; it is then attributed to the
+  record's owner. Library code needs 128 bytes or more and is attributed to `foundation` (rust-core, rust-alloc or
+  vendored-crates), or, when the visitor it inlines is a record whose name the target refers to, to that record's owner
+  with dependency vendored-crates.
+- The type named in a library window's label is what our build instantiated. Where #115 has several copies of one
+  body that call different functions, each copy is a window of the same body (owner decision 2026-12-17); the label
+  then does not establish which record the copy reads.
+- The builds for this unit ran on a Linux x86-64 host with the same toolchain, `build.sh` arguments and two jobs; each
+  rebuild of the 15 labels reproduces every first-unit window (`census.py --verify LABEL=...`, see `offline.log`).
 
 ## Reproduce
 
@@ -112,6 +145,8 @@ d=x86_64-unknown-linux-gnu/release/deps
 python3 $P/census.py --verify $(for b in artifacts evm evm-32 rmp-full json json-value vt vt-rows vt-rows-json vt-rows-json-value \
   misc-snapshot misc-rpc misc-alerts misc-alerts-4 misc-alerts-json; do printf '%s=work/b/%s/%s ' $b $b $d; done)
 python3 $P/census.py --verify        # saved bodies only
+python3 $P/extras.py --verify $(for b in artifacts evm evm-32 rmp-full json json-value vt vt-rows vt-rows-json vt-rows-json-value \
+  misc-snapshot misc-rpc misc-alerts misc-alerts-4 misc-alerts-json; do printf '%s=work/b/%s/%s ' $b $b $d; done)
 python3 -m unittest tests.test_alt_state_type_decoders_115
 ```
 

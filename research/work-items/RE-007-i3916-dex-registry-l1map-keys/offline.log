@@ -1,0 +1,29 @@
+$ python3 research/work-items/RE-007-i3916-dex-registry-l1map-keys/verify.py
+RE-007-i3916-dex-registry-l1map-keys: 2/2 complete FDEs relocation-qualified (0 raw-equal), 1514 target bytes, 1458 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 0 data fields equal, 6 negative controls rejected
+
+$ python3 research/work-items/RE-007-i3916-dex-registry-l1map-keys/verify.py --report
+node115-dexreg-l1map-keys-22b2450 0x22b2450..0x22b2745 status=relocation-qualified built=757 target=757
+  reloc +0x0060 kind=4  addend=-4  built=00000000 target=3c860d00 -> 0x238aaf0 _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCslts3oaaD845_17dex_registry_keys4keys8Value176ENtNtNtNtCsgEmfK2I1SDS_4core4i
+  reloc +0x00eb kind=9  addend=-4  built=00000000 target=59cf2204 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x00fc kind=9  addend=-4  built=00000000 target=30cf2204 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x01d4 kind=4  addend=-4  built=00000000 target=c8840d00 -> 0x238aaf0 _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCslts3oaaD845_17dex_registry_keys4keys8Value176ENtNtNtNtCsgEmfK2I1SDS_4core4i
+  reloc +0x0256 kind=4  addend=-4  built=00000000 target=a6b90600 -> 0x231e050 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslts3oaaD845_17dex_registry_keys
+  reloc +0x02cb kind=9  addend=-4  built=00000000 target=79cd2204 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x02e9 kind=9  addend=-4  built=00000000 target=63cd2204 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x02f1 kind=4  addend=-4  built=00000000 target=0be31304 -> 0x63f0a50 _Unwind_Resume
+  bytes=757 raw_equal=728 relocation_field=32 non_relocation_differences=[]
+node115-dexreg-l1map-keys-5ac9df0 0x5ac9df0..0x5aca0e5 status=relocation-qualified built=757 target=757
+  reloc +0x0060 kind=4  addend=-4  built=00000000 target=4ce266ff -> 0x51380a0 _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCslts3oaaD845_17dex_registry_keys4keys8Value176ENtNtNtNtCsgEmfK2I1SDS_4core4i
+  reloc +0x00eb kind=9  addend=-4  built=00000000 target=b955a100 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x00fc kind=9  addend=-4  built=00000000 target=9055a100 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x01d4 kind=4  addend=-4  built=00000000 target=d8e066ff -> 0x51380a0 _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCslts3oaaD845_17dex_registry_keys4keys8Value176ENtNtNtNtCsgEmfK2I1SDS_4core4i
+  reloc +0x0256 kind=4  addend=-4  built=00000000 target=c699e9ff -> 0x5963a10 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslts3oaaD845_17dex_registry_keys
+  reloc +0x02cb kind=9  addend=-4  built=00000000 target=d953a100 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x02e9 kind=9  addend=-4  built=00000000 target=c353a100 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x02f1 kind=4  addend=-4  built=00000000 target=6b699200 -> 0x63f0a50 _Unwind_Resume
+  bytes=757 raw_equal=730 relocation_field=32 non_relocation_differences=[]
+RE-007-i3916-dex-registry-l1map-keys: 2/2 complete FDEs relocation-qualified (0 raw-equal), 1514 target bytes, 1458 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 0 data fields equal, 6 negative controls rejected
+
+$ python3 research/work-items/RE-007-i3916-dex-registry-l1map-keys/verify.py --rebuild
+RE-007-i3916-dex-registry-l1map-keys: 2/2 complete FDEs relocation-qualified (0 raw-equal), 1514 target bytes, 1458 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 0 data fields equal, 6 negative controls rejected, rebuild identical
+

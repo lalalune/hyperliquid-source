@@ -45,3 +45,15 @@ hits 15 6828 mine 3206
 # h27 negative: the Option-like key of 0x1d660c0 / 0x4d387b0 (247 B each). Built sizes of the two stand-ins tried:
 271 B std::cmp::Reverse<Option<bool>> stand-in: search_tree for key Reverse<Option<bool>>, sweep_lib::Words<3: usize>, alloc::collections::btree::node::marker::LeafOrInternal>
 251 B K1 = enum { A(Reverse<bool>), B } stand-in: ode::marker::Immut, sweep_lib::K1, sweep_lib::Words<3: usize>, alloc::collections::btr
+
+## 5. Extension: OccupiedEntry::remove_entry / remove for BTreeMap<u8, Box<dyn Any>> added to lib.rs (scratch sweep h28 found both)
++ python3 -B research/work-items/RE-002-node115-btree-search-keys/rebuild.py --build work/build --write --discover
+    Finished `release` profile [optimized] target(s) in 29.73s
+{"functions": 11, "windows": 17, "bytes": 9907, "relocation_fields": 52, "binary_search_by": {"windows": 5, "bytes": 3622}, "remove_kv": {"windows": 1, "bytes": 233}, "remove_leaf_kv": {"windows": 1, "bytes": 2846}, "search_tree": {"windows": 10, "bytes": 3206}}
++ python3 -B research/work-items/RE-002-node115-btree-search-keys/rebuild.py
+{"functions": 11, "windows": 17, "bytes": 9907, "relocation_fields": 52, "binary_search_by": {"windows": 5, "bytes": 3622}, "remove_kv": {"windows": 1, "bytes": 233}, "remove_leaf_kv": {"windows": 1, "bytes": 2846}, "search_tree": {"windows": 10, "bytes": 3206}}
++ python3 tools/run_tests.py --only tests/test_node115_btree_search_keys.py
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

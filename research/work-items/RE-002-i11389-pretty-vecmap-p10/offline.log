@@ -1,0 +1,17 @@
+$ python3 research/work-items/RE-002-i11389-pretty-vecmap-p10/rebuild.py --build $TMPDIR/vb2   (fresh build, rustc 1.95.0, harness codegen-units 8)
+    Blocking waiting for file lock on package cache
+targets refused by the operand check: []
+reasons: {}
+rebuild equals the stored record
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 2 bytes 1304 distinct bodies 1 raw-equal bytes 1199
+operands {'got': 8, 'location': 6, 'bytes': 2, 'callee': 12}
+compared callees with equal code 10 with other code 2
+controls {'flipped bits refused': 4, 'shifted starts refused': 4, 'omitted relocations refused': 28}
+
+$ python3 research/work-items/RE-002-i11389-pretty-vecmap-p10/rebuild.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 2 bytes 1304 distinct bodies 1 raw-equal bytes 1199
+operands {'got': 8, 'location': 6, 'bytes': 2, 'callee': 12}
+compared callees with equal code 10 with other code 2
+controls {'flipped bits refused': 4, 'shifted starts refused': 4, 'omitted relocations refused': 28}

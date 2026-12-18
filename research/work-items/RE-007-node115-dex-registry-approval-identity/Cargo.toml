@@ -1,0 +1,21 @@
+[package]
+name = "dex_class"
+version = "0.1.0"
+license = "MIT"
+edition = "2021"
+publish = false
+
+[dependencies]
+support = {path = "support"}
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+
+[workspace]
+members = ["support"]
+
+[[bin]]
+name = "dex_class"
+path = "main.rs"

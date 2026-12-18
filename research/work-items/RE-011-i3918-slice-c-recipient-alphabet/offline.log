@@ -1,0 +1,42 @@
+$ python3 research/work-items/RE-011-i3918-slice-c-recipient-alphabet/verify.py --rebuild --record
+{"bytes": 186, "checked_instructions": [{"bytes": "85c9", "mnemonic": "test", "operands": "ecx, ecx", "va": 72200079}, {"bytes": "0f84ae000000", "mnemonic": "je", "operands": "0x44db045", "va": 72200081}, {"bytes": "4c8d056a812ffc", "mnemonic": "lea", "operands": "r8, [rip - 0x3d07e96]", "va": 72200103}, {"bytes": "48837c241020", "mnemonic": "cmp", "operands": "qword ptr [rsp + 0x10], 0x20", "va": 72200218}, {"bytes": "66813e3078", "mnemonic": "cmp", "operands": "word ptr [rsi], 0x7830", "va": 72200271}, {"bytes": "4983fe40", "mnemonic": "cmp", "operands": "r14, 0x40", "va": 72200329}, {"bytes": "66c703a201", "mnemonic": "mov", "operands": "word ptr [rbx], 0x1a2", "va": 72200503}, {"bytes": "66c703bb00", "mnemonic": "mov", "operands": "word ptr [rbx], 0xbb", "va": 72200532}], "compiled_sha256": "3370ada652b3cd5cedaa4a80392884824c3264a1d38dd50267f04700bb1784d1", "decoder_chain": [{"bytes": "e8a9368cff", "mnemonic": "call", "operands": "0x3d9e6a0", "va": 72200178}, {"bytes": "ff1557337402", "mnemonic": "call", "operands": "qword ptr [rip + 0x2743357]", "va": 64612171}, {"bytes": "410fb61c01", "mnemonic": "movzx", "operands": "ebx, byte ptr [r9 + rax]", "va": 23180588}, {"bytes": "4881fbff000000", "mnemonic": "cmp", "operands": "rbx, 0xff", "va": 23180593}, {"bytes": "4d6bed3a", "mnemonic": "imul", "operands": "r13, r13, 0x3a", "va": 23180661}], "end": 8204754, "helper_fde": {"end": 72200644, "sha256": "05e35f6c8e7ffbfb0c7dcab5fe5b2dfa4cd0c01747b933d3d65e9d6a5b8ecf32", "start": 72200064}, "limitations": ["shared alphabet is not exclusive EVM data", "full decoder behavior and code identity not claimed", "prior whole-ELF data coverage not additive", "ownership remains inferred"], "negative_controls": 6, "new_fde_windows": 0, "normalization_masks": [], "raw_equal_bytes": 186, "registry_credit": 0, "relocations": [], "section": ".rodata", "source_sha256": "2c57a670ba254b242e7daf637e4dec67ab42747eb44c6b06369e173db85bb874", "start": 8204568, "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "two_builds_equal": true}
+
+$ python3 -m pytest -q research/work-items/RE-011-i3918-slice-c-recipient-alphabet/test_rebuild.py
+.                                                                        [100%]
+1 passed in 7.07s
+
+$ python3 tools/byte_window_overlaps.py
+
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10119 evidence-packet manifests and 73364 entries (0 grandfathered rows reference no committed file).

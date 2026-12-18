@@ -21,6 +21,7 @@ pub mod daily_liner;
 pub mod data_cache;
 #[cfg(feature = "tokio-supervision")]
 pub mod disk;
+mod entry_insert;
 pub mod file_age;
 pub mod file_value;
 pub mod fu;
