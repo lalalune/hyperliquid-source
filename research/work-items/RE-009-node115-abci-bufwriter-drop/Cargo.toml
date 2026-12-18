@@ -1,0 +1,20 @@
+[package]
+name = "bufwriter-drop-probe"
+version = "0.0.0"
+edition = "2024"
+publish = false
+autolib = false
+autobins = false
+
+[[bin]]
+name = "bufwriter-drop-probe"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+codegen-units = 16
+debug = 0
+debug-assertions = false
+overflow-checks = true
+lto = "thin"
+incremental = false

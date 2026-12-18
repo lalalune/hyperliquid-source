@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-fp-abci-bufwriter-drop-41d4490-extent-mismatch",
+      "label": "BufWriter<blake3::Hasher> drop, rebuilt std candidate (0x41d4490)",
+      "component": "abci",
+      "target": "node115",
+      "start": 69026960,
+      "end": 69027308,
+      "comparison_mode": "extent-mismatch",
+      "target_body_sha256": "950c101154174b866bf7f380e81ffd536644020f6ae7cbe6468a3323e0a1f61c",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-bufwriter-drop/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 340,
+        "body_sha256": "80e56fbcfed5ed042cf198d574ac72b9c806876c5e7c42e3af52b3b1f2613988"
+      },
+      "source_kind": "clean-room Rust 1.95.0 BufWriter/BLAKE3 writer probe with rebuilt std and ThinLTO",
+      "boundary_basis": "Complete #115 .eh_frame FDE versus complete linked STT_FUNC; unequal extents retained without aligned-byte comparison or relocation masks",
+      "evidence": "research/work-items/RE-009-node115-abci-bufwriter-drop/records.json"
+    }
+  ]
+}
