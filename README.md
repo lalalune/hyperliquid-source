@@ -50,7 +50,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 31 of 102 | **30%** |
 | Node code matched | 18.5 of 24.3 MB | **76%** |
-| All code matched, including libraries | 66.1 of 83.7 MB | 79% |
+| All code matched, including libraries | 66.2 of 83.7 MB | 79% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
 | Delivery requirements met | 3 of 9 | 33% |
@@ -74,9 +74,9 @@ masking linked addresses. Another 11.7 MB is not yet assigned to a module or a m
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **81%** | 637 of 697 | 800 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **80%** | 560 of 604 | 810 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **80%** | 508 of 566 | 1,105 KB |
-| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 336 of 374 | 374 KB |
+| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 336 of 373 | 372 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **77%** | 236 of 256 | 168 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **74%** | 5,871 of 6,496 | 5,953 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **74%** | 5,873 of 6,496 | 5,953 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **70%** | 611 of 732 | 942 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **69%** | 866 of 983 | 722 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **69%** | 2,126 of 2,340 | 1,133 KB |
