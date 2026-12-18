@@ -244,3 +244,105 @@ The wrapper names are inferences. Original spelling, shared helper
 placement, unselected calls, GOT contents, data/vtables, behavior
 and whole-ELF identity remain open. Next bind the calls outside SELECT
 to the compiled error constructors at the end of the field paths.
+
+## Which errors and recursive drops do the four readers select?
+
+Reference 9167f365fb, same artifact and builds above. The previous
+selection stopped before several MessagePack errors and the second
+Content drop. [errors.py](errors.py) extends the two graphs through
+every PLT32 displacement whose node destination is in
+[0x1400000,0x2624460). It resolves the compiler's section and symbol
+independently at each such edge. A repeated target must select the
+same definition and two targets cannot share a definition within a
+build. The extra MessagePack variant constructor is a separate
+control root. No caller in this sample reaches that root.
+
+| Added comparison, ELF VA | Role from object | Raw | Fixed |
+| --- | --- | ---: | ---: |
+| 0x17fbab0..0x17fbb34 | unknown_field | 111/132 | 108/108 |
+| 0x17fbba0..0x17fbc24 | unknown_variant control | 111/132 | 108/108 |
+| 0x17fbb40..0x17fbb9d | invalid_length | 78/93 | 77/77 |
+| 0x18be120..0x18be1ba | custom with fmt arguments | 138/154 | 138/138 |
+| 0x230ce30..0x230cfed | Content drop | 385/445 | 385/385 |
+| 0x22faae0..0x22fab1c | Content pair drop | 43/60 | 40/40 |
+
+These six existing dependency windows give 866/1,016 raw bytes,
+856/856 outside 40 relocation fields, zero raw-equal bodies and
+six qualified FDEs. The two drop rows reproduce in both builds of
+both modes. Count each VA once. There are five object hashes in
+the table and the Content hash already occurs at 0x21d8eb0. All
+six CIEs, FDEs and applicable LSDAs agree after placement. The
+previous JSON 0x21def40 FDE padding difference persists.
+
+### Constructor control
+
+The dependency label for node115-rmp-json-w13-17fbab0 at the
+reference revision names unknown_variant. The object's code hash
+d2fbc9dd5d1f79e40e216aaf3a03ce16cb8c89075c1c91886247ba7c47cde86d
+is shared by both constructors. Exactly three in-lane FDEs pass
+that mask. The two rows above share the formatter at +33/+72,
+OneOf slot at +94 and custom callee at +119. Only the format
+operands at +45 and +106 separate them. The third candidate
+0x14a1970 uses variant strings but different formatter and custom
+addresses. It is excluded from the graph.
+
+* The gas reader 0x20affa0 +548/+787 selects the field symbol in
+  the object and 0x17fbab0 in the node. With zero expected fields
+  the test of r8 at +17 falls through to the format at 0x444c91.
+  Otherwise the branch leads to 0x443106. Both encode unknown field.
+  The variant constructor uses 0x43fdff and 0x4365be. Swapping the
+  compiled strings fails on both paths. This confirms the distinction
+  used by [the assets comparison](../RE-004-i3908-assets-relocations/)
+  and explains why the registered label cannot identify this caller.
+* The same gas reader +1958/+2397 and priority +2812/+3093/+4565/+8411
+  call 0x17fbb40. Its +70 selects the invalid length format at
+  0x44a7ff. Its +80 reaches the same custom implementation as both
+  constructors. The length formatter and OneOf addresses are recorded
+  as references. Their implementations are outside this comparison.
+
+### Cleanup and graph bounds
+
+The four parents each call 0x21d8eb0 seven times. This definition
+and 0x230ce30 have identical unlinked bytes and relocation masks.
+Their +26 dispatch tables at 0x5e4b38 and 0x5ea39c agree with all 21
+compiled entries relative to their own function starts. The last
+entry is checked separately by flipping a bit. Each calls itself at
++189/+203. Both use 0x230ce30 at +110/+160/+175/+305/+398 and
+0x22faae0 at +350. The pair drop calls 0x230ce30 at +8/+27/+42.
+Swapping the definitions would break the shared destination at +110.
+This also explains the separate cleanup targets in the
+[tagged visitor](../RE-010-tagged-content-visitor-115/).
+
+Including the control, MessagePack has 26 definitions, 156 in-lane
+PLT32 sites, 39 outside and 121 GOTPCREL fields. JSON has 24, 122,
+51 and 126 respectively. These are build observations with shared
+sites across modes. A changed displacement survives masking but
+fails destination equality. A changed first opcode fails the fixed
+byte check. For external calls and GOT slots the record checks
+consistent destinations per symbol and records the RELATIVE addend
+where present. Eight memcpy references use GLOB_DAT at 0x64df508.
+The 43 resume calls use PLT 0x63f0a50 and JUMP_SLOT 0x64ee178.
+The checks establish references, leaving imported implementations,
+other helper PC32 data, vtables and final linkage open. No registration,
+gate or ownership change.
+
+[errors.json](errors.json) stores the added rows and a graph delta
+over decimal.json with text.json and cleanup.json substitutions.
+[errors.log](errors.log) records both object comparisons and replay.
+The second JSON build moved the local drop from section 76 to 81.
+Section indices may move after checking the actual definition
+relationships in each build. Reuse the two cleanup and two buffered
+build directories from the commands above.
+
+~~~sh
+p=research/work-items/RE-005-action-buffered-2097210
+readelf -rW artifacts/node/115/hl-node | grep -E 'memcpy@|_Unwind_Resume@'
+python3 -B "$p/errors.py" --objects work/cleanup-one work/buffered-one
+python3 -B "$p/errors.py" --objects work/cleanup-two work/buffered-two
+python3 -B "$p/errors.py"
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+make verify catalogue-check
+~~~
+
+Next test the helper PC32 tables, constants and visitor methods
+against both object graphs.
