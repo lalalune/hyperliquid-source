@@ -1,0 +1,38 @@
+{
+  "baseline": "d5b5674f36e497e62eba497860bcba06577a1536",
+  "snapshot": "d5b5674f36e497e62eba497860bcba06577a1536",
+  "python": "3.12.3",
+  "tools": {
+    "rustc +1.95.0 -Vv": [
+      "rustc 1.95.0 (59807616e 2026-04-14)",
+      "binary: rustc",
+      "commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860",
+      "commit-date: 2026-04-14",
+      "host: x86_64-unknown-linux-gnu",
+      "release: 1.95.0",
+      "LLVM version: 22.1.2"
+    ],
+    "objdump --version": [
+      "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+      "Copyright (C) 2024 Free Software Foundation, Inc.",
+      "This program is free software; you may redistribute it under the terms of",
+      "the GNU General Public License version 3 or (at your option) any later version.",
+      "This program has absolutely no warranty."
+    ]
+  },
+  "initial_trials": [
+    "Unannotated raw-buffer candidate: 210-byte object, not equal to target 248.",
+    "Cold reserve declaration and saved pre-write length: 242-byte object, still unequal.",
+    "No interpreter or Rust differential failures occurred in the first completed replay."
+  ],
+  "checks": {
+    "make doctor verify": "passed before edits; analysis ready, exact rebuild not ready; no Ghidra",
+    "make reproduce": "passed",
+    "focused unittest": "7 tests passed",
+    "scope": "packet only; no global catalogue or full test runner invoked",
+    "isolated paths": "two copies passed; path-replay.log",
+    "default replay": "480 comparisons at opt 0 and 3, six controls passed; offline.log",
+    "final make verify": "passed; verify.log"
+  },
+  "pyelftools": "0.33"
+}

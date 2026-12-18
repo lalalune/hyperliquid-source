@@ -1,0 +1,17 @@
+Root no-argument replay: PASS; 468/468 bytes, 2953372 queries, 468 byte controls, 4 extent controls, 2 compiled negative controls.
+isolation-a- replay: PASS; Python independently compared result JSON and every packet source byte across distinct absolute paths.
+longer-absolute-isolation-b- replay: PASS; Python independently compared result JSON and every packet source byte across distinct absolute paths.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]
+capstone 5.0.7 pyelftools 0.33
+make reproduce: PASS (reproduced both retained inventories; neither artifact executed).
+Baseline and final make doctor verify: FAIL in verify_packets after artifact signatures and imported pins pass.
+Exact existing error: verify_packets: Packet file digest mismatch: ../../../src/net-utils/src/channel.rs
+make doctor completed; full suite and catalogue are coordinator-owned.
+git diff --check: PASS before staging.

@@ -1,0 +1,117 @@
+{
+  "reference_revision": "75ac873a2a21732445f18a81b10253ae1b1e398e",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "selected_registry_records": [
+    {
+      "id": "node115-coll-w12-43bd910",
+      "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 71031056,
+      "end": 71031198,
+      "target_body_sha256": "4340441d13ff0af9c5b2e030543065f4df5b4dedb16f44eb462d264ec3658503",
+      "source": {
+        "path": "research/work-items/RE-002-node115-sort-reverse-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 16969,
+        "length": 142,
+        "body_sha256": "4340441d13ff0af9c5b2e030543065f4df5b4dedb16f44eb462d264ec3658503"
+      },
+      "source_kind": "placed Rust sort and alloc",
+      "boundary_basis": "Complete source function and authenticated ELF FDE. Separate recursive callers, source locations and allocator witnesses identify all destinations.",
+      "evidence": "research/work-items/RE-002-node115-sort-reverse-link/linked-comparison.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-coll-w12-43bd910",
+        "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 71031056,
+        "end": 71031198,
+        "target_body_sha256": "4340441d13ff0af9c5b2e030543065f4df5b4dedb16f44eb462d264ec3658503",
+        "source": {
+          "path": "research/work-items/RE-002-node115-collections-monomorph-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 233,
+          "body_sha256": "c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO sysroot collections/sort monomorphization with .data.rel.ro Location gate",
+        "evidence": "research/work-items/RE-002-node115-collections-monomorph-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-collections-monomorph-census/census.json",
+          "pointer": [
+            "windows",
+            2349,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-rsc-37c3db0",
+      "label": "alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::btree::map::Iter<..> as core::iter::traits::iterator::Iterator>::next _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterTTTTTTTTTTAhj14_EEEEEEEEEEINtNtCsgEmfK2I1SDS_4core6result6ResultINtNtB9_9vec_deque8VecDequeTAhj20_Ayja_EEINtB5_8BTreeMapB2x_B2D_EEENtNtNtNtB1y_4iter6traits8iterator8Iterator4nextCscO3hVCggC29_21hl_rsc3_dynbox_c1_lib",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 58473904,
+      "end": 58474456,
+      "target_body_sha256": "e401230c48a68880f8e7b685e2e3c2423d96d5d3dd212c83a0136b199b0aa6bf",
+      "source": {
+        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/placed.bin",
+        "encoding": "binary",
+        "offset": 348930,
+        "length": 552,
+        "body_sha256": "e401230c48a68880f8e7b685e2e3c2423d96d5d3dd212c83a0136b199b0aa6bf"
+      },
+      "source_kind": "Rust 1.95.0 sysroot peer placement",
+      "boundary_basis": "Complete .text FDE. Existing compiler template with corroborated peer relocations.",
+      "evidence": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
+      "relocations": null,
+      "prior_candidate": {
+        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/previous.json",
+        "pointer": [
+          672
+        ]
+      }
+    }
+  ],
+  "collector_overlap_count": 0,
+  "seed_catalogue": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "prior_negative_records": [
+    {
+      "label": "ValidatorLifecycleState::expired_signers",
+      "address": "0x3d6c410",
+      "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "file": "first.hex",
+      "offset": 0,
+      "size": 132,
+      "source_sha256": "6127d3ba166dd61f11186f620c136fd96e56bf2cb216ede550de78c9be6e7c75",
+      "dependency": null,
+      "target_size": 893,
+      "target_body_sha256": "26f516bf135960bfc5f2bdd634b8a9d056c57f91fb0427a9eaf8fd4385487ff3",
+      "raw_equal": false,
+      "comparison_mode": "extent-mismatch"
+    },
+    {
+      "label": "expired_signers::SpecFromIterNested::from_iter",
+      "address": "0x3d6c410",
+      "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "file": "first-alloc.hex",
+      "offset": 0,
+      "size": 992,
+      "source_sha256": "91b328dfbbd0645c7b8f124eaf200353adf223d064de613680cabe2a828462de",
+      "dependency": "alloc",
+      "target_size": 893,
+      "target_body_sha256": "26f516bf135960bfc5f2bdd634b8a9d056c57f91fb0427a9eaf8fd4385487ff3",
+      "raw_equal": false,
+      "comparison_mode": "extent-mismatch"
+    }
+  ]
+}

@@ -24,7 +24,10 @@ class VisitorPlacement(unittest.TestCase):
     def test_all_fdes_and_original_candidates(self):
         probe.verify()
         registry = byte_progress.load_registry(probe.ROOT)
-        rows = {r["start"]: r for r in registry["windows"] if r["component"] == "abci"}
+        import sys
+        sys.path.append(str(probe.ROOT / "research/work-items/RE-001-node115-function-owners"))
+        from moved import restore  # owners as when the packet was built
+        rows = {r["start"]: r for r in restore(registry["windows"]) if r["component"] == "abci"}
         for r in self.record["records"]:
             w = rows[r["start"]]
             self.assertEqual(w["source"]["offset"], r["offset"])

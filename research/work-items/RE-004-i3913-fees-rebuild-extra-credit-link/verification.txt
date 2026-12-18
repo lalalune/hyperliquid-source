@@ -1,0 +1,26 @@
+Linux x86-64 static verification; no captured or candidate code executed.
+
+PASS: make doctor verify > work/w28/doctor-verify.log 2>&1
+  Verified 10070 evidence-packet manifests and 73042 entries.
+PASS: make reproduce > work/w28/reproduce.log 2>&1
+  Reproduced hl-node-115 inventory. Reproduced hl-visor inventory.
+PASS: PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-004-i3913-fees-rebuild-extra-credit-link/replay.py
+  Two clean builds/links; 283/283 raw-equal linked bytes, zero masks.
+  260/283 raw-equal unlinked bytes (initial mismatch preserved).
+  121 static arithmetic cases; 6 arithmetic corruption rejections.
+  7 wrong bindings and 1 wrong GOT-slot address rejected by text/GOT checks.
+  Wrong logger binding deliberately passes text equality and fails GOT equality.
+  283 single-byte corruption controls and 2 extent controls rejected.
+PASS: isolated packet at work/w28/isolated-a/packet, invoked from isolated-a.
+PASS: isolated packet at work/w28/a-different-absolute-depth/isolated-b/packet,
+  invoked from isolated-b. Both use NODE115_ELF for the same authenticated input.
+  Each builds twice; both reports exactly equal the repository-root report.
+  Only packet files copied; cached locked registry crates remain build prerequisites.
+
+Initial failed link: discarded .got.plt; retained in initial-link-error.txt.
+Final linker retains its synthetic .got.plt. No unresolved symbols suppressed.
+Full-suite/catalogue checks are assigned to the coordinator, not claimed here.
+PASS: make doctor verify > work/w28/doctor-verify-final.log 2>&1
+  Verified 10071 evidence-packet manifests and 73057 entries.
+Initial staged diff check rejected trailing whitespace on the RET disassembly line.
+Whitespace and capture formatting corrected; no evidence bytes changed.

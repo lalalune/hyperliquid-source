@@ -26,6 +26,9 @@ import byte_progress as bp  # noqa: E402
 from elf_index import sections  # noqa: E402
 
 import capstone  # noqa: E402
+import sys as _sys
+_sys.path.append(str(__import__("pathlib").Path(__file__).resolve().parents[3] / "research/work-items/RE-001-node115-function-owners"))
+from moved import restore as _restore  # owners as when this packet was built; later moves are in moved-windows.tsv
 
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -403,6 +406,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
     registry = bp.load_registry(root, registry_path.resolve().relative_to(root.resolve()).as_posix())
+    registry = {**registry, "windows": _restore(registry["windows"])}
     pinned = registry["evidence_sha256"]
     wins = registry["windows"]
 

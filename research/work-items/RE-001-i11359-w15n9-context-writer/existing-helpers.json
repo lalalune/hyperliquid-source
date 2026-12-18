@@ -1,0 +1,454 @@
+[
+  {
+    "id": "node115-w4-thinlto-vendored-crates-226a420",
+    "label": "rmp-serde (1.3.0) _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Se",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 36086816,
+    "end": 36087048,
+    "target_body_sha256": "d4f1a3402eeed1646ffcaef18ec1403df6325636da6eda30d04fb45240e6dc64",
+    "source": {
+      "path": "research/work-items/RE-002-node115-rmp-shared-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 2152,
+      "length": 232,
+      "body_sha256": "d4f1a3402eeed1646ffcaef18ec1403df6325636da6eda30d04fb45240e6dc64"
+    },
+    "source_kind": "Rust rmp-serde shared calls",
+    "boundary_basis": "Complete source function and authenticated ELF FDE. Independent outside references and compiled switch tables identify the linked fields.",
+    "evidence": "research/work-items/RE-002-node115-rmp-shared-link/linked-comparison.json",
+    "relocations": null,
+    "prior_candidate": {
+      "id": "node115-w4-thinlto-vendored-crates-226a420",
+      "label": "rmp-serde (1.3.0) _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Se",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 36086816,
+      "end": 36087048,
+      "target_body_sha256": "d4f1a3402eeed1646ffcaef18ec1403df6325636da6eda30d04fb45240e6dc64",
+      "source": {
+        "path": "research/work-items/RE-002-node115-thinlto-wave4-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 209080,
+        "body_sha256": "474d9dea13673b373257644427338cf4257f4fe51c7a6bcf4c1a5c2f57456fe6"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator dependency monomorphization (high-entropy multi-copy 2..4 hits, >=128 B, >=96 B unmasked)",
+      "evidence": "research/work-items/RE-002-node115-thinlto-wave4-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-thinlto-wave4-census/census.json",
+        "pointer": [
+          "records",
+          330,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "id": "node115-rmp-json-w13-282f940",
+    "label": "rmp-serde (1.3.0) _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h9fbdfb101473c60bE",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 42137920,
+    "end": 42138053,
+    "target_body_sha256": "b001d335ae25ff066e0d35edbc90957bf7b6968114577d0b43059a02923d415c",
+    "source": {
+      "path": "research/work-items/RE-002-node115-rmp-serializer-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 5819,
+      "length": 133,
+      "body_sha256": "b001d335ae25ff066e0d35edbc90957bf7b6968114577d0b43059a02923d415c"
+    },
+    "source_kind": "Rust rmp-serde serializer methods",
+    "boundary_basis": "Complete source function and authenticated ELF FDE. Separate MessagePack writer bodies and outside calls place the references.",
+    "evidence": "research/work-items/RE-002-node115-rmp-serializer-link/linked-comparison.json",
+    "relocations": null,
+    "prior_candidate": {
+      "id": "node115-rmp-json-w13-282f940",
+      "label": "rmp-serde (1.3.0) _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h9fbdfb101473c60bE",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 42137920,
+      "end": 42138053,
+      "target_body_sha256": "b001d335ae25ff066e0d35edbc90957bf7b6968114577d0b43059a02923d415c",
+      "source": {
+        "path": "research/work-items/RE-002-node115-rmp-serde-json-monomorph-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 28462,
+        "body_sha256": "3b38872bffe11c89686d250b69bdfe78f33b9864b0adca4b99886a3c9582ea05"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO unmodified crates.io rmp-serde/serde_json/serde_core Wave-13 monomorphization with PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-node115-rmp-serde-json-monomorph-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-rmp-serde-json-monomorph-census/census.json",
+        "pointer": [
+          "windows",
+          424,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "id": "node115-rmp-json-w13-282fb40",
+    "label": "rmp-serde (1.3.0) _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h9fbdfb101473c60bE",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 42138432,
+    "end": 42138565,
+    "target_body_sha256": "8a6105de5cfb577a2045f5d91f85212cc7747209b63918055484e25193329e9d",
+    "source": {
+      "path": "research/work-items/RE-002-node115-rmp-serializer-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 5952,
+      "length": 133,
+      "body_sha256": "8a6105de5cfb577a2045f5d91f85212cc7747209b63918055484e25193329e9d"
+    },
+    "source_kind": "Rust rmp-serde serializer methods",
+    "boundary_basis": "Complete source function and authenticated ELF FDE. Separate MessagePack writer bodies and outside calls place the references.",
+    "evidence": "research/work-items/RE-002-node115-rmp-serializer-link/linked-comparison.json",
+    "relocations": null,
+    "prior_candidate": {
+      "id": "node115-rmp-json-w13-282fb40",
+      "label": "rmp-serde (1.3.0) _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h9fbdfb101473c60bE",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 42138432,
+      "end": 42138565,
+      "target_body_sha256": "8a6105de5cfb577a2045f5d91f85212cc7747209b63918055484e25193329e9d",
+      "source": {
+        "path": "research/work-items/RE-002-node115-rmp-serde-json-monomorph-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 28462,
+        "body_sha256": "3b38872bffe11c89686d250b69bdfe78f33b9864b0adca4b99886a3c9582ea05"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO unmodified crates.io rmp-serde/serde_json/serde_core Wave-13 monomorphization with PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-node115-rmp-serde-json-monomorph-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-rmp-serde-json-monomorph-census/census.json",
+        "pointer": [
+          "windows",
+          425,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "id": "node115-ser-w14-282f2d0",
+    "label": "rmp-serde (1.3.0) _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17he119ed7e54aa6b8bE",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 42136272,
+    "end": 42136557,
+    "target_body_sha256": "c75626050c8a65569feda0435050e20f69cc54eec82330832145b63204b4d512",
+    "source": {
+      "path": "research/work-items/RE-002-i3929-vendor-wave3-peer-relocations/placed.bin",
+      "encoding": "binary",
+      "offset": 33694,
+      "length": 285,
+      "body_sha256": "c75626050c8a65569feda0435050e20f69cc54eec82330832145b63204b4d512"
+    },
+    "source_kind": "published-crate rebuild",
+    "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO unmodified crates.io rmp-serde/serde_json/serde_core Wave-14 ser/encode monomorphization with PIE .data.rel.ro Location gate",
+    "evidence": "research/work-items/RE-002-i3929-vendor-wave3-peer-relocations/comparison.json",
+    "prior_candidate": {
+      "id": "node115-ser-w14-282f2d0",
+      "label": "rmp-serde (1.3.0) _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17he119ed7e54aa6b8bE",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 42136272,
+      "end": 42136557,
+      "target_body_sha256": "c75626050c8a65569feda0435050e20f69cc54eec82330832145b63204b4d512",
+      "source": {
+        "path": "research/work-items/RE-002-node115-ser-encode-wave14-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 12038,
+        "body_sha256": "3889811cdd934e4d0a9eeaf800c3f3f3e191d7fd16d42493263271fae763036e"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO unmodified crates.io rmp-serde/serde_json/serde_core Wave-14 ser/encode monomorphization with PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-node115-ser-encode-wave14-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-ser-encode-wave14-census/census.json",
+        "pointer": [
+          "windows",
+          102,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "id": "node115-w20-rmp-serde-a-25e7670",
+    "label": "rmp (0.8.14) _ZN3rmp6encode13write_map_len17h8464fda1c6e33653E",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 39745136,
+    "end": 39745849,
+    "target_body_sha256": "339a46b34d1fd379ca93712e038850a219adf140b66a4a5aae62f74322e82cba",
+    "source": {
+      "path": "research/work-items/RE-002-node115-rmp-encode-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 2542,
+      "length": 713,
+      "body_sha256": "339a46b34d1fd379ca93712e038850a219adf140b66a4a5aae62f74322e82cba"
+    },
+    "source_kind": "Rust rmp 0.8.14 encoding",
+    "boundary_basis": "Complete source function and authenticated ELF FDE. Compiler field roles and separate helper references place the encoder calls.",
+    "evidence": "research/work-items/RE-002-node115-rmp-encode-link/linked-comparison.json",
+    "relocations": null,
+    "prior_candidate": {
+      "source": {
+        "path": "research/work-items/RE-005-node115-wave20-rmp-serde-a-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 72663,
+        "body_sha256": "0b4d0189ac72ae11c3bd73ca39e08019d17a1f0aaef00e83a6ca146217b4ff95"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json",
+        "pointer": [
+          "records",
+          303,
+          "relocations"
+        ]
+      },
+      "evidence": "research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json",
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO rebuild of unmodified crates.io rmp-serde 1.3.0/serde_core 1.0.229 generic code monomorphized over harness-local layout stand-ins (Wave-20 rmp-serde-a), PIE .data.rel.ro Location gate"
+    }
+  },
+  {
+    "id": "node115-w20-rmp-serde-a-25e7940",
+    "label": "rmp (0.8.14) _ZN3rmp6encode15write_array_len17h42b4935287cec36eE",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 39745856,
+    "end": 39746569,
+    "target_body_sha256": "cba93ec329b71b6015a19ec996b830c9a750f4d29d53fc10ba3b858236cc1fb1",
+    "source": {
+      "path": "research/work-items/RE-002-node115-rmp-encode-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 3255,
+      "length": 713,
+      "body_sha256": "cba93ec329b71b6015a19ec996b830c9a750f4d29d53fc10ba3b858236cc1fb1"
+    },
+    "source_kind": "Rust rmp 0.8.14 encoding",
+    "boundary_basis": "Complete source function and authenticated ELF FDE. Compiler field roles and separate helper references place the encoder calls.",
+    "evidence": "research/work-items/RE-002-node115-rmp-encode-link/linked-comparison.json",
+    "relocations": null,
+    "prior_candidate": {
+      "source": {
+        "path": "research/work-items/RE-005-node115-wave20-rmp-serde-a-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 73376,
+        "body_sha256": "87853c1e129c2cbc51cd302d6003ec225b67d5264f5b5118aa6e12dd76c82063"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json",
+        "pointer": [
+          "records",
+          304,
+          "relocations"
+        ]
+      },
+      "evidence": "research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json",
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO rebuild of unmodified crates.io rmp-serde 1.3.0/serde_core 1.0.229 generic code monomorphized over harness-local layout stand-ins (Wave-20 rmp-serde-a), PIE .data.rel.ro Location gate"
+    }
+  },
+  {
+    "id": "node115-w20-rmp-serde-a-25e8750",
+    "label": "rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 39749456,
+    "end": 39750640,
+    "target_body_sha256": "f7436ab6c341658b59954ecee869dcf5a25c514c348d40b116a4bea2838740f2",
+    "source": {
+      "path": "research/work-items/RE-002-node115-rmp-encode-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 6364,
+      "length": 1184,
+      "body_sha256": "f7436ab6c341658b59954ecee869dcf5a25c514c348d40b116a4bea2838740f2"
+    },
+    "source_kind": "Rust rmp 0.8.14 encoding",
+    "boundary_basis": "Complete source function and authenticated ELF FDE. Compiler field roles and separate helper references place the encoder calls.",
+    "evidence": "research/work-items/RE-002-node115-rmp-encode-link/linked-comparison.json",
+    "relocations": null,
+    "prior_candidate": {
+      "source": {
+        "path": "research/work-items/RE-005-node115-wave20-rmp-serde-a-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 1943,
+        "body_sha256": "a5657e26a89967b074859c1869a28421fc6be343e4e6afadd937f73796708a1f"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json",
+        "pointer": [
+          "records",
+          309,
+          "relocations"
+        ]
+      },
+      "evidence": "research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json",
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO rebuild of unmodified crates.io rmp-serde 1.3.0/serde_core 1.0.229 generic code monomorphized over harness-local layout stand-ins (Wave-20 rmp-serde-a), PIE .data.rel.ro Location gate"
+    }
+  },
+  {
+    "id": "node115-w20-rmp-serde-a-25e9c70",
+    "label": "rmp (0.8.14) _ZN3rmp6encode4uint10write_uint17hcdaeb6ecca4a11c8E",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 39754864,
+    "end": 39755522,
+    "target_body_sha256": "64e82118f6a7a7355c4b18b9789a16adee3c5e2302511a3fea10b57a3c11178c",
+    "source": {
+      "path": "research/work-items/RE-002-node115-rmp-encode-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 11746,
+      "length": 658,
+      "body_sha256": "64e82118f6a7a7355c4b18b9789a16adee3c5e2302511a3fea10b57a3c11178c"
+    },
+    "source_kind": "Rust rmp 0.8.14 encoding",
+    "boundary_basis": "Complete source function and authenticated ELF FDE. Compiler field roles and separate helper references place the encoder calls.",
+    "evidence": "research/work-items/RE-002-node115-rmp-encode-link/linked-comparison.json",
+    "relocations": null,
+    "prior_candidate": {
+      "source": {
+        "path": "research/work-items/RE-005-node115-wave20-rmp-serde-a-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 77856,
+        "body_sha256": "f24284a575089775c563f1986be7efbd0472eb68cfcd268e0a4cdc714ac92914"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json",
+        "pointer": [
+          "records",
+          312,
+          "relocations"
+        ]
+      },
+      "evidence": "research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json",
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO rebuild of unmodified crates.io rmp-serde 1.3.0/serde_core 1.0.229 generic code monomorphized over harness-local layout stand-ins (Wave-20 rmp-serde-a), PIE .data.rel.ro Location gate"
+    }
+  },
+  {
+    "id": "node115-fp-i3923-abci-struct-prim-w3-282efd0",
+    "label": "abci u64 field serializer (key 'system_nonce', len 12, copy 1)",
+    "component": "abci",
+    "target": "node115",
+    "start": 42135504,
+    "end": 42135649,
+    "size": 145,
+    "family": "prim_u64_len12",
+    "symbol": "ser_prim_u64_len12",
+    "target_body_sha256": "ea5c51bd4a72abc5008f74085b54a19bb590893ffc31d03d44ab83f9cdee01da",
+    "source_offset": 2512,
+    "source_body_sha256": "fcb60ca762f6eb5ea87406e426ae6cde9b6e861c76eb08035d882083cad4e154",
+    "source": {
+      "path": "research/work-items/RE-009-i3923-abci-relocations-wave2-115/placed.bin",
+      "encoding": "binary",
+      "offset": 66017,
+      "length": 145,
+      "body_sha256": "eaf7c1f008a3adc2c50e2b3c0af7a9bcdbca2c39a691668294d5dc903b523e13"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+    "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json",
+    "relocations": {
+      "path": "research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json",
+      "pointer": [
+        "records",
+        66,
+        "relocations"
+      ]
+    },
+    "relocation_count": 3,
+    "masked_bytes": 12,
+    "raw_equal_bytes": 133,
+    "non_reloc_diffs": 0,
+    "relocation_qualified": true,
+    "prior_candidate": {
+      "id": "node115-fp-i3923-abci-struct-prim-w3-282efd0",
+      "label": "abci u64 field serializer (key 'system_nonce', len 12, copy 1)",
+      "component": "abci",
+      "target": "node115",
+      "start": 42135504,
+      "end": 42135649,
+      "size": 145,
+      "family": "prim_u64_len12",
+      "symbol": "ser_prim_u64_len12",
+      "target_body_sha256": "ea5c51bd4a72abc5008f74085b54a19bb590893ffc31d03d44ab83f9cdee01da",
+      "source_offset": 2512,
+      "source_body_sha256": "fcb60ca762f6eb5ea87406e426ae6cde9b6e861c76eb08035d882083cad4e154",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 2512,
+        "length": 145,
+        "body_sha256": "fcb60ca762f6eb5ea87406e426ae6cde9b6e861c76eb08035d882083cad4e154"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-abci-struct-and-prim-serializers-wave3/records.json",
+        "pointer": [
+          "records",
+          21,
+          "relocations"
+        ]
+      },
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 133,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    }
+  },
+  {
+    "id": "node115-i3920-hip3-serde5-227e960",
+    "label": "serde library helper called by dex-registry encoders (0x227e960)",
+    "component": "dex-registry",
+    "target": "node115",
+    "start": 36170080,
+    "end": 36170417,
+    "target_body_sha256": "61478243a8ec2d4f4a3dcf1adc613ce3e12c41825e851de963ab62ced2023ec6",
+    "source": {
+      "path": "research/work-items/RE-007-node115-dex-registry-identity-batch-5/bodies.bin",
+      "encoding": "binary",
+      "offset": 7209,
+      "body_sha256": "76b65c003d8f69746be453b58f8e4d71c64abdbdac4c103c922654a3b4d170da"
+    },
+    "source_kind": "Published serde crates instantiated by an independent Rust harness",
+    "boundary_basis": "Full #115 .text FDE, matching rustc 1.95.0 symbol extent and checked relocation destinations.",
+    "evidence": "research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-007-node115-dex-registry-identity-batch-5/records.json",
+      "pointer": [
+        "records",
+        20,
+        "relocations"
+      ]
+    },
+    "dependency": "vendored-crates"
+  }
+]

@@ -1,0 +1,29 @@
+Full artifact replay (before the additional multi-entry config-miss assertion):
+O0 7560 numeric/layout cases and 2 invalid-helper-result controls passed
+O3 7560 numeric/layout cases and 2 invalid-helper-result controls passed
+Retained negative result: positive-zero seed mutant survives numeric fixtures; seed remains statically pinned
+30 instruction corruptions and 5 compiled source mutants rejected; 1 surviving seed mutant retained
+Complete comparison: target 1151 bytes, candidate 1073 bytes; raw_equal=False; no masks; 20 candidate relocations
+
+Final isolated replay A:
+Isolated packet mode: retained body/data; full ELF authentication not repeated
+O0 7560 numeric/layout cases and 2 invalid-helper-result controls plus multi-entry config miss passed
+O3 7560 numeric/layout cases and 2 invalid-helper-result controls plus multi-entry config miss passed
+Retained negative result: positive-zero seed mutant survives numeric fixtures; seed remains statically pinned
+30 instruction corruptions and 5 compiled source mutants rejected; 1 surviving seed mutant retained
+Complete comparison: target 1151 bytes, candidate 1073 bytes; raw_equal=False; no masks; 20 candidate relocations
+
+Final isolated replay B:
+Isolated packet mode: retained body/data; full ELF authentication not repeated
+O0 7560 numeric/layout cases and 2 invalid-helper-result controls plus multi-entry config miss passed
+O3 7560 numeric/layout cases and 2 invalid-helper-result controls plus multi-entry config miss passed
+Retained negative result: positive-zero seed mutant survives numeric fixtures; seed remains statically pinned
+30 instruction corruptions and 5 compiled source mutants rejected; 1 surviving seed mutant retained
+Complete comparison: target 1151 bytes, candidate 1073 bytes; raw_equal=False; no masks; 20 candidate relocations
+
+Tools:
+Python 3.12.3
+Capstone 5.0.7
+pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42

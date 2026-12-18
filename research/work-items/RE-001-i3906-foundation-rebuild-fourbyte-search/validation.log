@@ -1,0 +1,44 @@
+Authorized Linux checkout /home/user/jobs/1 on bx_eyvyr57n; all commands via ./run.
+make doctor verify > work/w2/doctor-verify.log 2>&1
+  doctor completed; verify exited 2:
+  verify_packets: Packet file digest mismatch: ../../../src/node115-base/src/l1_map.rs
+  Existing failure preserved; no unrelated edits.
+make reproduce > work/w2/reproduce.log 2>&1
+  exit 0; reproduced hl-node-115 and hl-visor inventories (static parsing only).
+Initial collect(): PASS; two fresh 16-CGU builds; 751/751 raw bytes;
+  two Rust tests, each 405553 rank cases and 4032 wrapped layouts;
+  reversed and first-byte-only compiled comparator tests each exit 101.
+
+python3 research/work-items/RE-001-i3906-foundation-rebuild-fourbyte-search/replay.py
+rank cases=405553, wrapped layouts=4032
+rank cases=405553, wrapped layouts=4032
+{"status": "pass", "functions": 2, "raw_equal": 751, "bytes": 751, "byte_controls": 751, "extent_controls": 4, "interior_controls": 2, "fresh_builds": 2, "compiled_mutants_rejected": 2}
+
+Same command, cwd each isolated root (only packet + target hard link):
+ROOT /home/user/jobs/1/work/w2/isolated-short
+rank cases=405553, wrapped layouts=4032
+rank cases=405553, wrapped layouts=4032
+{"status": "pass", "functions": 2, "raw_equal": 751, "bytes": 751, "byte_controls": 751, "extent_controls": 4, "interior_controls": 2, "fresh_builds": 2, "compiled_mutants_rejected": 2}
+ROOT /home/user/jobs/1/work/w2/isolated-with-a-longer-absolute-path
+rank cases=405553, wrapped layouts=4032
+rank cases=405553, wrapped layouts=4032
+{"status": "pass", "functions": 2, "raw_equal": 751, "bytes": 751, "byte_controls": 751, "extent_controls": 4, "interior_controls": 2, "fresh_builds": 2, "compiled_mutants_rejected": 2}
+
+make verify > work/w2/final-verify.log 2>&1
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../../../src/node115-base/src/l1_map.rs
+make: *** [Makefile:14: verify] Error 1
+
+Full test suite/catalogue: coordinator-owned; not run by this worker.

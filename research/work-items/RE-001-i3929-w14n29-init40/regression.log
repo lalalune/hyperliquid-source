@@ -1,0 +1,32 @@
+
+[1/1] test_wave20_consolidation_115.py
+test_assets_preserve_unwind_call_and_prior_candidate (test_wave20_consolidation_115.Wave20Consolidation115.test_assets_preserve_unwind_call_and_prior_candidate) ... ok
+test_foundation_references_preserve_six_partial_rows (test_wave20_consolidation_115.Wave20Consolidation115.test_foundation_references_preserve_six_partial_rows) ... ok
+test_manifest (test_wave20_consolidation_115.Wave20Consolidation115.test_manifest) ... ok
+test_placement_keeps_unlinked_evidence_and_rejects_bad_digests (test_wave20_consolidation_115.Wave20Consolidation115.test_placement_keeps_unlinked_evidence_and_rejects_bad_digests) ... ok
+test_reinjected_duplicate_is_rejected (test_wave20_consolidation_115.Wave20Consolidation115.test_reinjected_duplicate_is_rejected) ... ok
+test_serde_references_preserve_all_active_inputs (test_wave20_consolidation_115.Wave20Consolidation115.test_serde_references_preserve_all_active_inputs) ... ok
+test_shard_updates_preflight_and_preserve_other_rows (test_wave20_consolidation_115.Wave20Consolidation115.test_shard_updates_preflight_and_preserve_other_rows) ... ok
+test_skipped_duplicates_match_kept_copy (test_wave20_consolidation_115.Wave20Consolidation115.test_skipped_duplicates_match_kept_copy) ... ok
+test_totals_and_skips (test_wave20_consolidation_115.Wave20Consolidation115.test_totals_and_skips) ... ok
+test_verify_passes (test_wave20_consolidation_115.Wave20Consolidation115.test_verify_passes) ... FAIL
+
+======================================================================
+FAIL: test_verify_passes (test_wave20_consolidation_115.Wave20Consolidation115.test_verify_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/jobs/5/tests/test_wave20_consolidation_115.py", line 116, in test_verify_passes
+    self.mod.main(['--verify'])
+  File "/home/user/jobs/5/research/work-items/RE-001-node115-wave20-consolidation/consolidate.py", line 1341, in main
+    assert registered == merged, 'registered Wave-20 windows differ from the merge plan'
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: registered Wave-20 windows differ from the merge plan
+
+----------------------------------------------------------------------
+Ran 10 tests in 105.841s
+
+FAILED (failures=1)
+Unittest child exited with status 1
+
+Isolated unittest discovery: 1 files attempted; 1 failed.
+FAILED FILE: test_wave20_consolidation_115.py

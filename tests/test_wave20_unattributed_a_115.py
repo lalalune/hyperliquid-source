@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 import re
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -19,6 +20,21 @@ ENTRY_KEYS = {'id', 'label', 'component', 'dependency', 'target', 'start', 'end'
 
 sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress  # noqa: E402
+
+
+def packet_files():
+    """Packet files as committed: git's view, not ignored byte-code caches.
+
+    Loading census.py with importlib writes __pycache__/ beside it unless
+    byte-code writing is off, so walking the directory depends on how the
+    suite was started. Fall back to the walk only outside a git checkout.
+    """
+    try:
+        out = subprocess.run(['git', 'ls-files', '-z', '--', str(PACKET)], cwd=ROOT,
+                             capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return [p for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts]
+    return [ROOT / rel for rel in out.decode().split('\0') if rel]
 
 
 def load_census():
@@ -150,9 +166,11 @@ class TestWave20UnattributedA115(unittest.TestCase):
         self.assertEqual(on_disk, set(hmap))
         used = {r['harness'] for r in self.doc['records']}
         self.assertLessEqual(used, set(hmap))
-        for p in PACKET.rglob('*'):
+        files = packet_files()
+        self.assertIn(PACKET / 'census.py', files)
+        for p in files:
             self.assertNotIn('__pycache__', p.parts, p)
-            self.assertNotEqual(p.name, 'target', p)
+            self.assertNotIn('target', p.relative_to(PACKET).parts, p)
             if p.is_file() and p.suffix in ('.py', '.md', '.json', '.toml', '.rs', '.lock', '.sha256'):
                 txt = p.read_text(errors='replace')
                 self.assertIsNone(re.search(r'/home/(?!ubuntu/hl/)', txt), p)
@@ -165,7 +183,7 @@ class TestWave20UnattributedA115(unittest.TestCase):
             rel = rel.strip().lstrip('*')
             listed.add(rel)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
-        files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob('*') if p.is_file()}
+        files = {p.relative_to(PACKET).as_posix() for p in packet_files()}
         self.assertEqual(files - {'MANIFEST.sha256'}, listed)
 
 

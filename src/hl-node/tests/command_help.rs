@@ -36,14 +36,14 @@ fn snapshot_help_distinguishes_required_values_and_flags() {
     assert!(help.status.success());
     let text = String::from_utf8(help.stdout).unwrap();
     for option in [
-        "--abci-state-fln <VALUE> (required)",
-        "--out-fln <VALUE> (required)",
+        "<abci-state-fln>",
+        "<out-fln>",
         "--include-users",
         "--include-trigger-orders",
     ] {
         assert!(text.lines().any(|line| line.trim() == option), "{option}");
     }
-    for unrelated in ["--wei", "--serve-info", "--validator"] {
+    for unrelated in ["--abci-state-fln", "--out-fln", "<wei>", "--serve-info", "--validator"] {
         assert!(!text.contains(unrelated), "{unrelated}");
     }
 }

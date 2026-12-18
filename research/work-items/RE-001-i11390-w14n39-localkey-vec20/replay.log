@@ -1,0 +1,299 @@
+FUNCTION {"address": 23596203, "cie_offset": 0, "fde_offset": 115076, "fde_sha256": "c962bbd4fbe6726ee83e797585084e8ef7727e0c329d5723f8cdbcd63171fad4", "length": 20, "prior_labels": [{"id": "node115-std-1680cab", "label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup", "sha256": "7604c0d4f26a7d70e59c5dcb8a39928bfd7207a5d4439d91d8fb1e50be9846e7"}], "sha256": "7604c0d4f26a7d70e59c5dcb8a39928bfd7207a5d4439d91d8fb1e50be9846e7"}
+FUNCTION {"address": 82014352, "cie_offset": 3761964, "fde_offset": 6665168, "fde_sha256": "98cabc6efcd661f2dd12f939b9a3391c695cc42c2518434f2df46680e5263f64", "length": 221, "prior_labels": [], "sha256": "c2a8b6cb985880bd18bde557f9553f0c434411147a583a0289836afd5de7ef3d"}
+FUNCTION {"address": 92180928, "cie_offset": 0, "fde_offset": 3075032, "fde_sha256": "db05a8dd1c1abb1c04a4a716eb37cd430659bb8c575f67a48cc57fc70104a644", "length": 398, "prior_labels": [], "sha256": "d64dee46f0ce8c686a8d9bd1b8525643d53bbfc0e15c392d78521ae62d08a387"}
+FUNCTION {"address": 96179008, "cie_offset": 0, "fde_offset": 3345004, "fde_sha256": "196402e4a55f2a8a958335d197111bb500bc063aa716b4c92bf8a8a05d907df1", "length": 738, "prior_labels": [{"id": "node115-w2-thinlto-5bb9340", "label": "std (rustc-1.95.0-sysroot) _ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow17hf6bc4b85e46f3850E.llvm.17883673292925991201", "sha256": "228247d48f29837191f445765792b6b4511f4f61df8232766bd1dc78b36942fb"}], "sha256": "228247d48f29837191f445765792b6b4511f4f61df8232766bd1dc78b36942fb"}
+FUNCTION {"address": 96180672, "cie_offset": 0, "fde_offset": 3345256, "fde_sha256": "19e767c38f064bd22091bb1e859487024173f51ff2e0b4df762d1c0e3dc565ff", "length": 29, "prior_labels": [{"id": "node115-rand-5bb99c0", "label": "Rust _ZN5alloc2rc15Rc$LT$T$C$A$GT$9drop_slow", "sha256": "16559296a270c4f1a24911d0a2e4ea38c65f47f96a724d22ec4d7ee7bea59f8a"}], "sha256": "16559296a270c4f1a24911d0a2e4ea38c65f47f96a724d22ec4d7ee7bea59f8a"}
+FUNCTION {"address": 97112512, "cie_offset": 0, "fde_offset": 3389508, "fde_sha256": "045cb895c4361bfc386c2e7776868c139b9b5faeb4668a1256db1d1052803a12", "length": 47, "prior_labels": [{"id": "node115-held-identity-5c9d1c0", "label": "held lock access panic", "sha256": "d45fd179c2169d54392a9c7075a7f69fbedb70bf399931fff6cf06a18cfc9e9e"}], "sha256": "d45fd179c2169d54392a9c7075a7f69fbedb70bf399931fff6cf06a18cfc9e9e"}
+FUNCTION {"address": 104193584, "cie_offset": 0, "fde_offset": 3697392, "fde_sha256": "c52aad71d6e02bde09d77d34d288f1d91b955437b681eaa068c14e42a6cef874", "length": 165, "prior_labels": [{"id": "node115-native-w3-tls-0320", "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx", "sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61"}], "sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61"}
+4e37090: 4157                     push r15
+4e37092: 4156                     push r14
+4e37094: 4154                     push r12
+4e37096: 53                       push rbx
+4e37097: 50                       push rax
+4e37098: 4989f6                   mov r14, rsi
+4e3709b: 4989ff                   mov r15, rdi
+4e3709e: 488b5e08                 mov rbx, qword ptr [rsi + 8]
+4e370a2: 4c8b6610                 mov r12, qword ptr [rsi + 0x10]
+4e370a6: 64488b042500000000       mov rax, qword ptr fs:[0]
+4e370af: 488d8058fbffff           lea rax, [rax - 0x4a8]
+4e370b6: 64803c2560fbffff01       cmp byte ptr fs:[0xfffffffffffffb60], 1
+4e370bf: 754b                     jne 0x4e3710c
+4e370c1: 488b00                   mov rax, qword ptr [rax]
+4e370c4: 48ff00                   inc qword ptr [rax]
+4e370c7: 745f                     je 0x4e37128
+4e370c9: 48890424                 mov qword ptr [rsp], rax
+4e370cd: 4889e2                   mov rdx, rsp
+4e370d0: 4889df                   mov rdi, rbx
+4e370d3: 4c89e6                   mov rsi, r12
+4e370d6: e8e5209b00               call 0x57e91c0
+4e370db: 488b0424                 mov rax, qword ptr [rsp]
+4e370df: 48ff08                   dec qword ptr [rax]
+4e370e2: 7509                     jne 0x4e370ed
+4e370e4: 4889e7                   mov rdi, rsp
+4e370e7: ff15b3986a01             call qword ptr [rip + 0x16a98b3]
+4e370ed: 498b4610                 mov rax, qword ptr [r14 + 0x10]
+4e370f1: 49894710                 mov qword ptr [r15 + 0x10], rax
+4e370f5: 410f1006                 movups xmm0, xmmword ptr [r14]
+4e370f9: 410f1107                 movups xmmword ptr [r15], xmm0
+4e370fd: 4c89f8                   mov rax, r15
+4e37100: 4883c408                 add rsp, 8
+4e37104: 5b                       pop rbx
+4e37105: 415c                     pop r12
+4e37107: 415e                     pop r14
+4e37109: 415f                     pop r15
+4e3710b: c3                       ret
+4e3710c: 4889c7                   mov rdi, rax
+4e3710f: 31f6                     xor esi, esi
+4e37111: e82a22d800               call 0x5bb9340
+4e37116: 4885c0                   test rax, rax
+4e37119: 75a6                     jne 0x4e370c1
+4e3711b: 488d3dbe656801           lea rdi, [rip + 0x16865be]
+4e37122: ff1580986a01             call qword ptr [rip + 0x16a9880]
+4e37128: 0f0b                     ud2
+4e3712a: 4989c7                   mov r15, rax
+4e3712d: eb15                     jmp 0x4e37144
+4e3712f: 4989c7                   mov r15, rax
+4e37132: 488b0424                 mov rax, qword ptr [rsp]
+4e37136: 48ff08                   dec qword ptr [rax]
+4e37139: 7509                     jne 0x4e37144
+4e3713b: 4889e7                   mov rdi, rsp
+4e3713e: ff155c986a01             call qword ptr [rip + 0x16a985c]
+4e37144: 498b06                   mov rax, qword ptr [r14]
+4e37147: 4885c0                   test rax, rax
+4e3714a: 7413                     je 0x4e3715f
+4e3714c: 48c1e002                 shl rax, 2
+4e37150: 488d3480                 lea rsi, [rax + rax*4]
+4e37154: 4889df                   mov rdi, rbx
+4e37157: 31d2                     xor edx, edx
+4e37159: ff1541836a01             call qword ptr [rip + 0x16a8341]
+4e3715f: 4c89ff                   mov rdi, r15
+4e37162: e8e9985b01               call 0x63f0a50
+4e37167: ff1553836a01             call qword ptr [rip + 0x16a8353]
+CALL 70 0x57e91c0
+CALL 87 0x5bb99c0
+CALL 129 0x5bb9340
+CALL 146 0x5c9d1c0
+CALL 174 0x5bb99c0
+CALL 201 0x635de30
+CALL 210 0x63f0a50
+CALL 215 0x1680cab
+PANIC /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs 479 25
+CONTROLS: all body bit flips, truncation, extension and every call edge rejected
+TOOLS 5.0.7 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Copyright (C) 2024 Free Software Foundation, Inc.
+This program is free software; you may redistribute it under the terms of
+the GNU General Public License version 3 or (at your option) any later version.
+This program has absolutely no warranty.
+COMPARISON {"candidate_bytes": 222, "candidate_hex": "41574156415453504889f34989ff4c8b76084c8b6610488d3d00000000e8000000004889c1488d800000000080b90000000001754b488b0048ff00745f488904244889e24c89f74c89e6ff1500000000488b042448ff0875094889e7ff1500000000488b4310498947100f1003410f11074c89f84883c4085b415c415e415fc34889c731f6e8000000004885c075a6488d3d00000000ff15000000000f0b4989c7eb154989c7488b042448ff0875094889e7ff1500000000488b034885c0741648c1e002488d3480ba010000004c89f7ff15000000004c89ffe800000000", "candidate_sha256": "02ff3762ee5d1e6ca588dbd56313779e0325152560d7ac4cbc93fd98d3fa2563", "normalization": [], "positional_difference_offsets": [8, 10, 14, 16, 22, 23, 24, 25, 26, 29, 31, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 193, 194, 195, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220], "raw_equal": false, "target_bytes": 221, "target_sha256": "c2a8b6cb985880bd18bde557f9553f0c434411147a583a0289836afd5de7ef3d"}
+
+/home/user/jobs/7/research/work-items/RE-001-i11390-w14n39-localkey-vec20/.replay-c6qqfry5/model0.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.unlikely._ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow17h716c2f6d5a57e3a0E:
+
+Disassembly of section .text._ZN3std3sys12thread_local6native4lazy7destroy17ha1bee7af5acd6a2bE:
+
+Disassembly of section .text._ZN5alloc2rc15Rc$LT$T$C$A$GT$9drop_slow17h8aef98c658cbabc1E:
+
+Disassembly of section .text.candidate:
+
+0000000000000000 <candidate>:
+   0:	41 57                	push   %r15
+   2:	41 56                	push   %r14
+   4:	41 54                	push   %r12
+   6:	53                   	push   %rbx
+   7:	50                   	push   %rax
+   8:	48 89 f3             	mov    %rsi,%rbx
+   b:	49 89 ff             	mov    %rdi,%r15
+   e:	4c 8b 76 08          	mov    0x8(%rsi),%r14
+  12:	4c 8b 66 10          	mov    0x10(%rsi),%r12
+  16:	48 8d 3d 00 00 00 00 	lea    0x0(%rip),%rdi        # 1d <candidate+0x1d>
+			19: R_X86_64_TLSLD	_ZN5model5LOCAL29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17hc2f956ce79cde0baE-0x4
+  1d:	e8 00 00 00 00       	call   22 <candidate+0x22>
+			1e: R_X86_64_PLT32	__tls_get_addr-0x4
+  22:	48 89 c1             	mov    %rax,%rcx
+  25:	48 8d 80 00 00 00 00 	lea    0x0(%rax),%rax
+			28: R_X86_64_DTPOFF32	_ZN5model5LOCAL29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17hc2f956ce79cde0baE
+  2c:	80 b9 00 00 00 00 01 	cmpb   $0x1,0x0(%rcx)
+			2e: R_X86_64_DTPOFF32	_ZN5model5LOCAL29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17hc2f956ce79cde0baE+0x8
+  33:	75 4b                	jne    80 <candidate+0x80>
+  35:	48 8b 00             	mov    (%rax),%rax
+  38:	48 ff 00             	incq   (%rax)
+  3b:	74 5f                	je     9c <candidate+0x9c>
+  3d:	48 89 04 24          	mov    %rax,(%rsp)
+  41:	48 89 e2             	mov    %rsp,%rdx
+  44:	4c 89 f7             	mov    %r14,%rdi
+  47:	4c 89 e6             	mov    %r12,%rsi
+  4a:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 50 <candidate+0x50>
+			4c: R_X86_64_GOTPCREL	reorder-0x4
+  50:	48 8b 04 24          	mov    (%rsp),%rax
+  54:	48 ff 08             	decq   (%rax)
+  57:	75 09                	jne    62 <candidate+0x62>
+  59:	48 89 e7             	mov    %rsp,%rdi
+  5c:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 62 <candidate+0x62>
+			5e: R_X86_64_GOTPCREL	_ZN5alloc2rc15Rc$LT$T$C$A$GT$9drop_slow17h8aef98c658cbabc1E-0x4
+  62:	48 8b 43 10          	mov    0x10(%rbx),%rax
+  66:	49 89 47 10          	mov    %rax,0x10(%r15)
+  6a:	0f 10 03             	movups (%rbx),%xmm0
+  6d:	41 0f 11 07          	movups %xmm0,(%r15)
+  71:	4c 89 f8             	mov    %r15,%rax
+  74:	48 83 c4 08          	add    $0x8,%rsp
+  78:	5b                   	pop    %rbx
+  79:	41 5c                	pop    %r12
+  7b:	41 5e                	pop    %r14
+  7d:	41 5f                	pop    %r15
+  7f:	c3                   	ret
+  80:	48 89 c7             	mov    %rax,%rdi
+  83:	31 f6                	xor    %esi,%esi
+  85:	e8 00 00 00 00       	call   8a <candidate+0x8a>
+			86: R_X86_64_PLT32	.text.unlikely._ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow17h716c2f6d5a57e3a0E-0x4
+  8a:	48 85 c0             	test   %rax,%rax
+  8d:	75 a6                	jne    35 <candidate+0x35>
+  8f:	48 8d 3d 00 00 00 00 	lea    0x0(%rip),%rdi        # 96 <candidate+0x96>
+			92: R_X86_64_PC32	.data.rel.ro..Lanon.8c14cdc44aad4a65cb84bc2889681fa9.4-0x4
+  96:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 9c <candidate+0x9c>
+			98: R_X86_64_GOTPCREL	_RNvNtNtCsjrHSEGnQ3l9_3std6thread5local18panic_access_error-0x4
+  9c:	0f 0b                	ud2
+  9e:	49 89 c7             	mov    %rax,%r15
+  a1:	eb 15                	jmp    b8 <candidate+0xb8>
+  a3:	49 89 c7             	mov    %rax,%r15
+  a6:	48 8b 04 24          	mov    (%rsp),%rax
+  aa:	48 ff 08             	decq   (%rax)
+  ad:	75 09                	jne    b8 <candidate+0xb8>
+  af:	48 89 e7             	mov    %rsp,%rdi
+  b2:	ff 15 00 00 00 00    	call   *0x0(%rip)        # b8 <candidate+0xb8>
+			b4: R_X86_64_GOTPCREL	_ZN5alloc2rc15Rc$LT$T$C$A$GT$9drop_slow17h8aef98c658cbabc1E-0x4
+  b8:	48 8b 03             	mov    (%rbx),%rax
+  bb:	48 85 c0             	test   %rax,%rax
+  be:	74 16                	je     d6 <candidate+0xd6>
+  c0:	48 c1 e0 02          	shl    $0x2,%rax
+  c4:	48 8d 34 80          	lea    (%rax,%rax,4),%rsi
+  c8:	ba 01 00 00 00       	mov    $0x1,%edx
+  cd:	4c 89 f7             	mov    %r14,%rdi
+  d0:	ff 15 00 00 00 00    	call   *0x0(%rip)        # d6 <candidate+0xd6>
+			d2: R_X86_64_GOTPCREL	_RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x4
+  d6:	4c 89 ff             	mov    %r15,%rdi
+  d9:	e8 00 00 00 00       	call   de <candidate+0xde>
+			da: R_X86_64_PLT32	_Unwind_Resume-0x4
+positive
+
+running 5 tests
+test tests::balanced_on_return ... ok
+test tests::balanced_on_unwind ... ok
+test tests::contents_and_allocation ... ok
+test tests::dimensions ... ok
+test tests::empty_and_single ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+leaked_clone
+
+running 5 tests
+test tests::balanced_on_return ... FAILED
+test tests::balanced_on_unwind ... ok
+test tests::contents_and_allocation ... ok
+test tests::dimensions ... ok
+test tests::empty_and_single ... FAILED
+
+failures:
+
+---- tests::balanced_on_return stdout ----
+
+thread 'tests::balanced_on_return' (939094) panicked at /home/user/jobs/7/research/work-items/RE-001-i11390-w14n39-localkey-vec20/.replay-c6qqfry5/model.rs:34:90:
+assertion `left == right` failed
+  left: 2
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::empty_and_single stdout ----
+
+thread 'tests::empty_and_single' (939098) panicked at /home/user/jobs/7/research/work-items/RE-001-i11390-w14n39-localkey-vec20/.replay-c6qqfry5/model.rs:25:5:
+assertion `left == right` failed
+  left: 3
+ right: 2
+
+
+failures:
+    tests::balanced_on_return
+    tests::empty_and_single
+
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+warning: function `reorder` is never used
+  --> /home/user/jobs/7/research/work-items/RE-001-i11390-w14n39-localkey-vec20/.replay-c6qqfry5/model.rs:23:11
+   |
+23 | unsafe fn reorder(items: &mut [[u8;20]], h: &mut Handle) {
+   |           ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+skip_helper
+
+running 5 tests
+test tests::balanced_on_return ... ok
+test tests::balanced_on_unwind ... FAILED
+test tests::contents_and_allocation ... FAILED
+test tests::dimensions ... ok
+test tests::empty_and_single ... ok
+
+failures:
+
+---- tests::balanced_on_unwind stdout ----
+
+thread 'tests::balanced_on_unwind' (939139) panicked at /home/user/jobs/7/research/work-items/RE-001-i11390-w14n39-localkey-vec20/.replay-c6qqfry5/model.rs:34:35:
+assertion failed: std::panic::catch_unwind(|| candidate(vec![[255;20]])).is_err()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::contents_and_allocation stdout ----
+
+thread 'tests::contents_and_allocation' (939140) panicked at /home/user/jobs/7/research/work-items/RE-001-i11390-w14n39-localkey-vec20/.replay-c6qqfry5/model.rs:32:163:
+assertion `left == right` failed
+  left: [[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]]
+ right: [[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]]
+
+
+failures:
+    tests::balanced_on_unwind
+    tests::contents_and_allocation
+
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+lost_allocation
+
+running 5 tests
+test tests::balanced_on_return ... ok
+test tests::balanced_on_unwind ... ok
+test tests::contents_and_allocation ... FAILED
+test tests::dimensions ... ok
+test tests::empty_and_single ... ok
+
+failures:
+
+---- tests::contents_and_allocation stdout ----
+
+thread 'tests::contents_and_allocation' (939186) panicked at /home/user/jobs/7/research/work-items/RE-001-i11390-w14n39-localkey-vec20/.replay-c6qqfry5/model.rs:32:206:
+assertion `left == right` failed
+  left: 0x5969525948c0
+ right: 0x7e98c8000dd0
+
+
+failures:
+    tests::contents_and_allocation
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+PASS: static bindings; two identical objects; five positive tests; three rejected Rust mutants

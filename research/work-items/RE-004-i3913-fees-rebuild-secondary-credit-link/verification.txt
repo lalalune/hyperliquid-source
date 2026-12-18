@@ -1,0 +1,44 @@
+Static-only validation on assigned Boat Linux checkout /home/user/jobs/5.
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
+rustc 1.95.0 (59807616e 2026-04-14); GNU ld 2.42.
+
+PASS (exit 0):
+PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-004-i3913-fees-rebuild-secondary-credit-link/replay.py
+Two separate offline build directories: 411/411 linked raw bytes, zero masks;
+unlinked 368/411, 13 relocations, 43 mismatched bytes retained.
+13 binding controls + 1 GOT address + 411 byte + 2 extent + 39 relocation metadata
++ 6 arithmetic controls. The two wrong logger bindings survive text-only checks
+but fail GOT contents equality. 1210 paired nonzero cases, 2420 block evaluations,
+121 zero-fee early-return cases; 28 distinct accumulation instruction starts.
+
+PASS (exit 0 each): isolated copies at work/w28-fees-next/isolated-a/packet and
+work/w28-fees-next/isolated-b/different/depth/packet, with only this packet copied.
+Executed python3 <absolute-copy>/replay.py with cwd=<absolute-copy>,
+PYTHONDONTWRITEBYTECODE=1 and NODE115_ELF=<repository>/artifacts/node/115/hl-node.
+Each ran both clean builds and all controls. Python independently SHA-256 checked
+every copied source-provenance.json file entry before invoking Cargo. No Cargo
+fingerprint or historical Git object was used as a source-drift proof.
+
+PASS (exit 0): make doctor >work/w28-fees-next/doctor-final.log 2>&1
+Ghidra absent (not needed for this binutils/Capstone comparison); captured binaries
+executed=false. No installation, service launch or target execution.
+PASS (exit 0): make verify >work/w28-fees-next/verify-second.log 2>&1
+Artifact digests/signatures, 39 imported files and pinned source repositories,
+10071 packet manifests / 73058 entries (2651 grandfathered missing-file rows).
+The first combined make doctor verify controller invocation returned exit 1
+without a failure diagnostic; its retained log ends at the same successful
+packet verification. It is NOT counted as a passing invocation. The separate
+reruns above returned 0; no checks were disabled or bypassed.
+PASS (exit 0): make reproduce >work/w28-fees-next/reproduce.log 2>&1
+Reproduced node115 and visor inventories; neither artifact was executed.
+PASS: git diff --check (including staged packet before commit).
+
+Manifest verified with sha256sum -c MANIFEST.sha256 in packet directory.
+Full-suite/catalogue validation belongs to coordinator; not run or claimed here.
+Only the new secondary-credit-link packet is staged. Unrelated untracked
+RE-001-i11389-r6w28-outlined-pretty-arrays work is preserved.
+
+PASS: final sealed replay and two further isolated copies sealed-c/packet and
+sealed-d/different/depth/packet after adding the precise coordinator comparison.
+PASS (exit 0): make verify >work/w28-fees-next/verify-staged.log 2>&1.
+Coordinator prior: 377/411 after three placed fields; ten fields remained.

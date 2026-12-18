@@ -1,0 +1,346 @@
+//! Spot order sequences replayed through the whole spot placement.
+//!
+//! The vectors hold the replies, fills, book and spot balances that the node
+//! #115 machine code left after each call of 0x58fe4d0 (spot engine
+//! 0x5905cf0), starting from an empty book. They come from
+//! `research/work-items/RE-010-node115-spot-whole-call/spot_replay.py`.
+//! Here `Exchange::place_spot_limit` runs the same operations and has to
+//! print the same lines.
+use exchange::{
+    action_dispatch::accounts::AccountState,
+    assets::{NoopOverflowSink, Side, SpotAsset, SpotPairMeta, SpotTokenMeta, Token},
+    clock::ExchangeTime,
+    orchestrator::Exchange,
+    placement::PlacementRequest,
+    spot_fill::SpotFill,
+    spot_orders::SpotOrder,
+    spot_remainder::SpotExecutionContext,
+    trading::{OrderContext, OrderError, PreparedType},
+    Address,
+};
+use std::fmt::Write;
+
+const VECTORS: &str = include_str!("data/spot_call_115.tsv");
+const ASSET: SpotAsset = SpotAsset(0);
+const EPOCH_DAY: u32 = 0xf6401a;
+
+fn user(name: &str) -> Address {
+    let at = "ABCDEF".find(name).expect("user");
+    [[0x91, 0x23, 0x57, 0x42, 0x05, 0xe7][at]; 20]
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().fold(String::new(), |mut out, b| {
+        write!(out, "{b:02x}").unwrap();
+        out
+    })
+}
+
+fn name(who: &Address) -> String {
+    ["A", "B", "C", "D", "E", "F"]
+        .into_iter()
+        .find(|n| user(n) == *who)
+        .map_or_else(|| hex(who), str::to_owned)
+}
+
+fn client(id: Option<[u8; 16]>) -> String {
+    id.map_or("-".into(), |v| hex(&v))
+}
+
+fn fill(f: &SpotFill) -> String {
+    let side = |k: usize| {
+        let p = &f.sides[k];
+        format!(
+            "{} {} {} {} {}",
+            name(&p.user),
+            p.oid,
+            client(p.client_id),
+            p.before[0],
+            p.before[1]
+        )
+    };
+    let time = f.time.words().map(|w| w.to_string()).join("/");
+    format!(
+        "fill {} {} {} {} {} {time} {}",
+        side(0),
+        side(1),
+        f.price,
+        f.placement.lots,
+        f.placement.notional,
+        u8::from(f.placement.second_side)
+    )
+}
+
+struct Replay {
+    ex: Exchange,
+    context: OrderContext,
+    accounts: AccountState,
+}
+
+impl Replay {
+    /// `scenario name users funds [X=quote,base ...]`
+    fn new(users: &str, funds: u64, extra: &[&str]) -> Self {
+        let mut ex = Exchange::new();
+        ex.spot_meta.tokens = [(8, 8), (2, 8)]
+            .map(|(sz_decimals, wei_decimals)| SpotTokenMeta {
+                sz_decimals,
+                wei_decimals,
+            })
+            .into();
+        ex.spot_meta.universe = vec![SpotPairMeta {
+            base: Token(1),
+            quote: Token(0),
+        }];
+        ex.spot_orders.quote_halted.insert(Token(0), false);
+        ex.next_order_id = 100;
+        let mut accounts = AccountState::default();
+        for c in users.chars() {
+            let who = user(&c.to_string());
+            let (quote, base) = extra
+                .iter()
+                .find_map(|e| {
+                    let (k, v) = e.split_once('=')?;
+                    let (q, b) = v.split_once(',')?;
+                    (k == c.to_string()).then(|| (q.parse().unwrap(), b.parse().unwrap()))
+                })
+                .unwrap_or((funds, funds));
+            let rows = accounts.rewards.spot.user_states.entry(who).or_default();
+            rows.entry(0).or_default().total = quote;
+            rows.entry(1).or_default().total = base;
+        }
+        let now = ExchangeTime::from_words([EPOCH_DAY, 25, 0]).unwrap();
+        let mut replay = Self {
+            ex,
+            context: OrderContext {
+                user: [0; 20],
+                markets: Default::default(),
+                band: 0.25,
+                account_mode: 0,
+                now,
+                activation_time: now,
+                counter: 5001,
+                activation_counter: 5001,
+                base_counter: 1,
+            },
+            accounts,
+        };
+        replay.set_clock(now);
+        replay
+    }
+
+    fn set_clock(&mut self, now: ExchangeTime) {
+        self.context.now = now;
+        self.ex.block_time_ms = now.unix_millis();
+    }
+
+    fn transact(&mut self, op: &str) -> Vec<String> {
+        let f: Vec<&str> = op.split_whitespace().collect();
+        let int = |i: usize| f[i].parse::<u64>().unwrap();
+        if f[0] == "clock" {
+            let words = [EPOCH_DAY, int(1) as u32, int(2) as u32];
+            self.set_clock(ExchangeTime::from_words(words).unwrap());
+            return vec![];
+        }
+        let who = user(f[1]);
+        let order = SpotOrder {
+            asset: ASSET,
+            side: Side::from_raw_byte(int(2) as u8),
+            price: int(3),
+            lots: int(4),
+            reduce_only: false,
+            order_type: PreparedType::Limit(int(5) as u8),
+            client_id: (f[6] != "-").then(|| {
+                std::array::from_fn(|i| u8::from_str_radix(&f[6][2 * i..2 * i + 2], 16).unwrap())
+            }),
+        };
+        self.context.user = who;
+        let builders = Default::default();
+        let placed = self
+            .ex
+            .place_spot_limit(
+                &PlacementRequest {
+                    index: 0,
+                    user: who,
+                    order: &order,
+                    builder: None,
+                    bid: 0,
+                },
+                &self.context,
+                SpotExecutionContext {
+                    accounts: &mut self.accounts,
+                    mode: 0,
+                    maker_builders: &builders,
+                },
+                false,
+                &mut NoopOverflowSink,
+            )
+            .expect("placement");
+        let mut out = match placed.reply {
+            Ok(reply) => vec![format!(
+                "reply ok {} {}",
+                reply.oid,
+                u8::from(reply.check_resting_priority)
+            )],
+            Err(OrderError::Market { reason, .. }) => {
+                vec![format!("reply reason {}", reason & !(1 << 63))]
+            }
+            Err(OrderError::PostOnlyCross {
+                bid_bits, ask_bits, ..
+            }) => vec![format!("reply reason 6 {bid_bits:016x} {ask_bits:016x}")],
+            Err(OrderError::MinimumNotional {
+                quote, limit_bits, ..
+            }) => {
+                assert_eq!(quote, Token(0));
+                vec![format!("reply minimum USDC {limit_bits:016x}")]
+            }
+            Err(other) => vec![format!("reply other {other:?}")],
+        };
+        out.extend(placed.fills.iter().map(fill));
+        out.extend(self.state());
+        out
+    }
+
+    fn state(&self) -> Vec<String> {
+        let mut out = vec![];
+        let next = self.ex.next_order_id;
+        match self.ex.spot_orders.books.get(&ASSET) {
+            None => out.push(format!("book {next} 0 0")),
+            Some(book) => {
+                let last = book.last_trade_px().map_or(0, |p| p.0);
+                out.push(format!("book {next} {last} {}", book.total_sz().0));
+                let rows: Vec<_> = book.open_orders().into_iter().cloned().collect();
+                for side in [Side::Bid, Side::Ask] {
+                    for level in book.l2_levels(side, usize::MAX) {
+                        let mut line = format!(
+                            "level {} {} {} {}",
+                            side.as_u8(),
+                            level.px.0,
+                            level.sz.0,
+                            level.n_orders
+                        );
+                        for r in rows.iter().filter(|r| (r.side, r.limit_px) == (side, level.px)) {
+                            let (tif, unspecified) = book.order_terms(r.oid).unwrap();
+                            write!(
+                                line,
+                                " {},{},{},{},{},-,{},{},{},{},{}",
+                                r.oid,
+                                name(&r.user),
+                                r.sz.0,
+                                r.orig_sz.0,
+                                u8::from(r.reduce_only),
+                                tif as u8,
+                                u8::from(unspecified),
+                                r.timestamp,
+                                client(r.cloid),
+                                book.order_priority(r.oid).unwrap_or(0),
+                            )
+                            .unwrap();
+                        }
+                        out.push(line);
+                    }
+                }
+                let mut clients: Vec<_> = rows
+                    .iter()
+                    .filter_map(|r| r.cloid.map(|c| (r.user, c)))
+                    .filter_map(|(who, c)| book.get_order_by_cloid(&who, c).map(|o| (who, c, o.oid)))
+                    .collect();
+                clients.sort();
+                clients.dedup();
+                for (who, c, oid) in clients {
+                    out.push(format!("client {} {} {oid}", name(&who), hex(&c)));
+                }
+            }
+        }
+        for (who, count) in &self.ex.open_orders.counts {
+            if *count != 0 {
+                out.push(format!("orders {} {count}", name(who)));
+            }
+        }
+        for (who, rows) in &self.accounts.rewards.spot.user_states {
+            for (token, b) in rows {
+                out.push(format!(
+                    "balance {} {token} {} {} {}",
+                    name(who),
+                    b.total,
+                    b.hold,
+                    b.entry_ntl
+                ));
+            }
+        }
+        out
+    }
+}
+
+fn differences(vectors: &str) -> (usize, Vec<String>) {
+    let mut replay: Option<Replay> = None;
+    let mut scenario = "";
+    let mut operations = 0;
+    let mut failed = vec![];
+    let mut lines = vectors.lines().peekable();
+    while let Some(line) = lines.next() {
+        let f: Vec<&str> = line.split_whitespace().collect();
+        match f[0] {
+            "scenario" => {
+                replay = Some(Replay::new(f[2], f[3].parse().unwrap(), &f[4..]));
+                scenario = f[1];
+                continue;
+            }
+            ">" => {}
+            other => panic!("unexpected line {other}"),
+        }
+        let mut target = vec![];
+        while let Some(row) = lines.next_if(|l| !l.starts_with('>') && !l.starts_with("scenario")) {
+            target.push(row);
+        }
+        let rust = replay.as_mut().unwrap().transact(&line[2..]);
+        operations += 1;
+        if rust != target {
+            let mut text = format!("{scenario}: {}", &line[2..]);
+            for row in target.iter().filter(|r| !rust.iter().any(|v| v == *r)) {
+                write!(text, "\n  target {row}").unwrap();
+            }
+            for row in rust.iter().filter(|r| !target.contains(&r.as_str())) {
+                write!(text, "\n  rust   {row}").unwrap();
+            }
+            if !text.contains('\n') {
+                write!(text, "\n  order of lines\n  {target:#?}\n  {rust:#?}").unwrap();
+            }
+            failed.push(text);
+        }
+    }
+    (operations, failed)
+}
+
+#[test]
+fn place_spot_limit_prints_the_target_lines() {
+    let (operations, failed) = differences(VECTORS);
+    assert!(operations > 100, "{operations}");
+    assert!(failed.is_empty(), "{} of {operations} differ:\n{}", failed.len(), failed.join("\n"));
+}
+
+#[test]
+fn edited_spot_vectors_are_detected() {
+    let edits: [(&str, &str, &str); 8] = [
+        // Fill lots, a participant's earlier total and the taker side.
+        ("fill A 100 - 1000000000000 1000000000000 B 101", " 20000 1000000000 ", " 20001 1000000000 "),
+        ("fill A 100 - 1000000000000 1000000000000 B 101", "B 101 - 1000000000000", "B 101 - 1000000000001"),
+        ("fill A 100 - 1000000000000 1000000000000 B 101", "/25/0 1", "/25/0 0"),
+        // A balance, the resting size, the open-order count and a client entry.
+        ("balance A 1 1020000000000 0 0", "1020000000000", "1020000000001"),
+        ("level 0 50000 20000 1 100,A,20000,40000", "100,A,20000", "100,A,20001"),
+        ("orders B 1", "B 1", "B 2"),
+        ("client A 07070707070707070707070707070701 100", " 100", " 101"),
+        ("reply reason 8", "reason 8", "reason 18"),
+    ];
+    for (line, from, to) in edits {
+        let row = VECTORS.lines().position(|l| l.starts_with(line)).expect(line);
+        let edited: Vec<String> = VECTORS
+            .lines()
+            .enumerate()
+            .map(|(i, l)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() })
+            .collect();
+        assert_ne!(edited[row], VECTORS.lines().nth(row).unwrap(), "{line}");
+        let (_, failed) = differences(&(edited.join("\n") + "\n"));
+        assert_eq!(failed.len(), 1, "{line}: {failed:?}");
+    }
+}

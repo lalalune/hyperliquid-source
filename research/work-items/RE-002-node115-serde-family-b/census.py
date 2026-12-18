@@ -5,7 +5,7 @@ census.py --write OBJDIR[,OBJDIR...]   add matches to bodies.bin and census.json
 census.py --register                   write research/byte-windows/serde-family-b.json and pin the evidence digests
 census.py --verify [OBJDIR[,...]]      recheck the saved packet, optionally against fresh objects
 """
-import argparse, collections, glob, hashlib, importlib.util, json, re, struct, subprocess
+import argparse, bisect, collections, glob, itertools, hashlib, importlib.util, json, re, struct, subprocess
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -25,8 +25,11 @@ def sha(b):
 
 
 def functions():
-    rows = [x.split('\t') for x in (HERE / 'functions.tsv').read_text().splitlines()[1:]]
-    return {int(a, 16): (t, c) for a, t, c in rows}
+    """{start: (type, component, dependency)} of functions.tsv and, if present, extra.tsv (see discover.py)"""
+    rows = [x.split('\t') + [''] for x in (HERE / 'functions.tsv').read_text().splitlines()[1:]]
+    if (HERE / 'extra.tsv').exists():
+        rows += [x.split('\t') for x in (HERE / 'extra.tsv').read_text().splitlines()[1:]]
+    return {int(a, 16): (t, c, d) for a, t, c, d in rows}
 
 
 def relocations(fn):
@@ -53,7 +56,10 @@ def candidates(t, objdirs, wanted):
             for fn in obj.funcs:
                 if len(fn[1]) not in bylen or any(k not in base.PC + base.GOT + (GOTTPOFF,) for _, k, _, _ in fn[2]):
                     continue
+                mask = masked(fn[1], fn[2])
                 for a in bylen[len(fn[1])]:
+                    if masked(t.read(a, len(fn[1])), fn[2]) != mask:
+                        continue
                     try:
                         r = byte_progress.compare(fn[1], t.read(a, len(fn[1])), relocations(fn))
                     except ValueError:
@@ -61,6 +67,15 @@ def candidates(t, objdirs, wanted):
                     if r['relocation_qualified']:
                         out[a].append((obj, fn, r))
     return out
+
+
+def masked(body, rel):
+    """the body with every relocation field (and a relaxed TLS load) set to zero: a quick filter before compare"""
+    b = bytearray(body)
+    for o, k, _, _ in rel:
+        lo = o - 3 if k == GOTTPOFF else o
+        b[lo:o + 4] = bytes(o + 4 - lo)
+    return bytes(b)
 
 
 def sizes(path):
@@ -95,7 +110,7 @@ def write(objdirs):
     hit = occupied()
     wanted = [a for a in fam if a not in keep and not hit(a, t.fde[a])]
     for a, found in sorted(candidates(t, objdirs, wanted).items()):
-        typ, comp = fam[a]
+        typ, comp, dep = fam[a]
         for obj, fn, r in found:
             name = demangle(fn[0])
             if not re.search(r'\b' + typ + r'\b', name):
@@ -106,7 +121,8 @@ def write(objdirs):
                 print('operand', hex(a), typ, bad[:4])
                 continue
             body, n = fn[1], len(fn[1])
-            keep[a] = ({'start': a, 'end': a + n, 'type': typ, 'component': comp, 'symbol': name[:400], 'body_sha256': sha(body),
+            keep[a] = ({'start': a, 'end': a + n, 'type': typ, 'component': comp, **({'dependency': dep} if dep else {}),
+                        'symbol': name[:400], 'body_sha256': sha(body),
                         'target_body_sha256': sha(t.read(a, n)), 'raw_equal_bytes': r['raw_equal_bytes'],
                         'operands': dict(sorted(counts.items())), 'relocations': relocations(fn)}, body)
             break
@@ -125,15 +141,23 @@ def write(objdirs):
     print(doc['windows_total'], 'windows', doc['bytes_total'], 'bytes', doc['raw_equal_bytes'], 'raw-equal', len(keep) - len(old), 'new')
 
 
-def occupied():
-    iv = sorted((w['start'], w['end']) for w in byte_progress.load_registry(ROOT)['windows'] if not w['id'].startswith(PREFIX))
-    return lambda a, e: any(x < e and a < y for x, y in iv)
+def occupied(all_windows=False):
+    iv = sorted((w['start'], w['end']) for w in byte_progress.load_registry(ROOT)['windows']
+                if all_windows or not w['id'].startswith(PREFIX))
+    starts, ends = [x for x, _ in iv], list(itertools.accumulate((y for _, y in iv), max))
+
+    def hit(a, e):
+        """does any window overlap [a, e)? windows are sorted by start; ends holds the running maximum"""
+        i = bisect.bisect_left(starts, e)
+        return i > 0 and ends[i - 1] > a
+    return hit
 
 
 def register():
     doc = json.loads((HERE / 'census.json').read_text())
     rel, path = HERE.relative_to(ROOT).as_posix(), ROOT / 'research/byte-windows.json'
     rows = [{'id': f"{PREFIX}{w['start']:x}", 'label': f"{w['symbol'][:180]} (0x{w['start']:x})", 'component': w['component'],
+             **({'dependency': w['dependency']} if 'dependency' in w else {}),
              'target': 'node115', 'start': w['start'], 'end': w['end'], 'target_body_sha256': w['target_body_sha256'],
              'source': {'path': rel + '/bodies.bin', 'encoding': 'binary', 'offset': w['offset'],
                         'length': w['end'] - w['start'], 'body_sha256': w['body_sha256']},
@@ -161,7 +185,7 @@ def verify(objdirs):
     last = 0
     for w in doc['windows']:
         a, e = w['start'], w['end']
-        assert t.fde.get(a) == e and a >= last and fam[a] == (w['type'], w['component']), hex(a)
+        assert t.fde.get(a) == e and a >= last and fam[a] == (w['type'], w['component'], w.get('dependency', '')), hex(a)
         last = e
         body, target = pool[w['offset']:w['offset'] + e - a], t.read(a, e - a)
         assert sha(body) == w['body_sha256'] and sha(target) == w['target_body_sha256'], hex(a)

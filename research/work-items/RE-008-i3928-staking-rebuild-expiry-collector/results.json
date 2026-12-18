@@ -1,0 +1,430 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": "0x3d6c410",
+  "end": "0x3d6c78d",
+  "extent": 893,
+  "target_sha256_body": "26f516bf135960bfc5f2bdd634b8a9d056c57f91fb0427a9eaf8fd4385487ff3",
+  "compiled_hex": "554157415641554154534881eca80000004989f74889fb4c8d76084c8d6618488b064883f8027518498b4f48498b7708498b5710e9b20000000f1f80000000004883f802753a498b4708498b4f104839c8751b410f100424410f11064989471849894f20498b4708493b47107430488d483849890e488d50184885c0750feb294c89ffe8000000004885c0741c498b4f48488b09483b0a777e498b07eba231c0488d50184885c075e448c7030000000048c743080100000048c7431000000000e96702000066662e0f1f840000000000488d7e3849893e4885f674cd4889f04c8b014889fe4c3b4018772c4839d675e0410f100424410f11064989771849895720498b7708498b57104839d6749b488d7e3849893eebc50f10008b4010898424800000000f29442470bf50000000ff15000000004885c00f84040200004989c68b842480000000418946100f28442470410f110648c7442408040000004c8974241048c744241801000000410f1047400f29442460410f1007410f104f10410f105720410f105f300f295c24500f295424400f294c24300f29442420488d6c242841bf010000004c8d6424084c8d6c2420488b4424204883f8027514488b4c2468488b742428488b542430e9a10000004883f802754a488b442428488b4c24304839c8751e0f1045100f114500488944243848894c2440488b442428483b4424307442488d483848894c2428488d5018eb1666666666662e0f1f8400000000004c89efe8000000004885c00f84ea000000488b4c2468488b09483b0a7768488b442420eb8b31c0ebc30f1f8000000000488d7e3848897c24284885f60f84b90000004889f04c8b014889fe4c3b401877354839d675da0f1045100f11450048897424384889542440488b742428488b5424304839d60f8480000000488d7e3848897c2428ebbc0f10008b4010898424a00000000f298424900000004c3b7c24087520ba01000000b90100000041b8140000004c89e74c89fee8000000004c8b7424104b8d04bf8b8c24a000000041894c86100f28842490000000410f11048649ffc74c897c2418488b4424204883f8020f85bafeffffe9a1feffff488b442418488943100f104424080f11034889d84881c4a80000005b415c415d415e415f5dc3bf01000000be50000000ff1500000000eb004889c3488b4424084885c07415488b7c241048c1e002488d348031d2ff15000000004889dfe800000000",
+  "compiled_sha256": "c2735560e61bf3f9917bd5b975bef2f5133815e5049480bef10c354d2956b023",
+  "collector_symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h52c66d418cdcc907E",
+  "raw_equal_bytes": 866,
+  "nonrelocation_equal_bytes": 865,
+  "relocations": [
+    [
+      132,
+      4,
+      -4,
+      "_ZN1p9tree_step17h6dbbf017372af5c0E"
+    ],
+    [
+      304,
+      9,
+      -4,
+      "_rjem_malloc"
+    ],
+    [
+      548,
+      4,
+      -4,
+      "_ZN1p9tree_step17h6dbbf017372af5c0E"
+    ],
+    [
+      729,
+      4,
+      -4,
+      "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h851debc50555478bE"
+    ],
+    [
+      845,
+      9,
+      -4,
+      "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+    ],
+    [
+      881,
+      9,
+      -4,
+      "_rjem_sdallocx"
+    ],
+    [
+      889,
+      4,
+      -4,
+      "_Unwind_Resume"
+    ]
+  ],
+  "normalization": [
+    {
+      "offset": 132,
+      "length": 4,
+      "kind": 4,
+      "destination": "0x37c3db0",
+      "symbol_fragment": "tree_step"
+    },
+    {
+      "offset": 304,
+      "length": 4,
+      "kind": 9,
+      "destination": "0x64df480",
+      "symbol_fragment": "_rjem_malloc"
+    },
+    {
+      "offset": 548,
+      "length": 4,
+      "kind": 4,
+      "destination": "0x37c3db0",
+      "symbol_fragment": "tree_step"
+    },
+    {
+      "offset": 729,
+      "length": 4,
+      "kind": 4,
+      "destination": "0x43bd910",
+      "symbol_fragment": "do_reserve_and_handle"
+    },
+    {
+      "offset": 845,
+      "length": 4,
+      "kind": 9,
+      "destination": "0x64df498",
+      "symbol_fragment": "handle_error"
+    },
+    {
+      "offset": 881,
+      "length": 4,
+      "kind": 9,
+      "destination": "0x64df4a0",
+      "symbol_fragment": "_rjem_sdallocx"
+    },
+    {
+      "offset": 889,
+      "length": 4,
+      "kind": 4,
+      "destination": "0x63f0a50",
+      "symbol_fragment": "_Unwind_Resume"
+    }
+  ],
+  "cfg_edges": [
+    [
+      "0x3d6c436",
+      "0x3d6c450"
+    ],
+    [
+      "0x3d6c444",
+      "0x3d6c4fb"
+    ],
+    [
+      "0x3d6c454",
+      "0x3d6c490"
+    ],
+    [
+      "0x3d6c461",
+      "0x3d6c47e"
+    ],
+    [
+      "0x3d6c47c",
+      "0x3d6c4ae"
+    ],
+    [
+      "0x3d6c48c",
+      "0x3d6c49d"
+    ],
+    [
+      "0x3d6c48e",
+      "0x3d6c4b9"
+    ],
+    [
+      "0x3d6c49b",
+      "0x3d6c4b9"
+    ],
+    [
+      "0x3d6c4a7",
+      "0x3d6c527"
+    ],
+    [
+      "0x3d6c4ac",
+      "0x3d6c450"
+    ],
+    [
+      "0x3d6c4b7",
+      "0x3d6c49d"
+    ],
+    [
+      "0x3d6c4d0",
+      "0x3d6c73c"
+    ],
+    [
+      "0x3d6c4ea",
+      "0x3d6c4b9"
+    ],
+    [
+      "0x3d6c4f9",
+      "0x3d6c527"
+    ],
+    [
+      "0x3d6c4fe",
+      "0x3d6c4e0"
+    ],
+    [
+      "0x3d6c51c",
+      "0x3d6c4b9"
+    ],
+    [
+      "0x3d6c525",
+      "0x3d6c4ec"
+    ],
+    [
+      "0x3d6c547",
+      "0x3d6c751"
+    ],
+    [
+      "0x3d6c5ca",
+      "0x3d6c5e0"
+    ],
+    [
+      "0x3d6c5db",
+      "0x3d6c681"
+    ],
+    [
+      "0x3d6c5e4",
+      "0x3d6c630"
+    ],
+    [
+      "0x3d6c5f3",
+      "0x3d6c613"
+    ],
+    [
+      "0x3d6c611",
+      "0x3d6c655"
+    ],
+    [
+      "0x3d6c620",
+      "0x3d6c638"
+    ],
+    [
+      "0x3d6c63b",
+      "0x3d6c72b"
+    ],
+    [
+      "0x3d6c64c",
+      "0x3d6c6b6"
+    ],
+    [
+      "0x3d6c653",
+      "0x3d6c5e0"
+    ],
+    [
+      "0x3d6c657",
+      "0x3d6c61c"
+    ],
+    [
+      "0x3d6c66c",
+      "0x3d6c72b"
+    ],
+    [
+      "0x3d6c67f",
+      "0x3d6c6b6"
+    ],
+    [
+      "0x3d6c684",
+      "0x3d6c660"
+    ],
+    [
+      "0x3d6c6a5",
+      "0x3d6c72b"
+    ],
+    [
+      "0x3d6c6b4",
+      "0x3d6c672"
+    ],
+    [
+      "0x3d6c6d0",
+      "0x3d6c6f2"
+    ],
+    [
+      "0x3d6c720",
+      "0x3d6c5e0"
+    ],
+    [
+      "0x3d6c726",
+      "0x3d6c5cc"
+    ],
+    [
+      "0x3d6c761",
+      "0x3d6c763"
+    ],
+    [
+      "0x3d6c76e",
+      "0x3d6c785"
+    ]
+  ],
+  "instruction_count": 221,
+  "slots": {
+    "0x64df480": "0x6355830",
+    "0x64df498": "0x141e264",
+    "0x64df4a0": "0x635de30"
+  },
+  "incoming_call": {
+    "address": "0x3c3fdad",
+    "parent": "0x3c3f780",
+    "parent_extent": 3191,
+    "bytes": "e85ec61200"
+  },
+  "wrapper": {
+    "extent": 73,
+    "compiled_hex": "534883ec504889fb488b464048894424400f10060f104e100f1056200f105e300f295c24300f295424200f294c24100f29042448895424484889e6e8000000004889d84883c4505bc3",
+    "relocations": [
+      [
+        60,
+        4,
+        -4,
+        "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h52c66d418cdcc907E"
+      ]
+    ],
+    "status": "synthetic export, not a target function"
+  },
+  "tree_bridge": {
+    "compiled_hex": "e900000000",
+    "relocations": [
+      [
+        1,
+        4,
+        -4,
+        "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h385b7bc247480d08E"
+      ]
+    ],
+    "status": "extra five-byte wrapper; target calls iterator directly"
+  },
+  "helpers": [
+    {
+      "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h385b7bc247480d08E",
+      "start": "0x37c3db0",
+      "target_extent": 552,
+      "compiled_extent": 552,
+      "compiled_hex": "50488b47404885c0743948ffc848894740833f010f85ff010000488b47084885c07424488b7710488b57180fb788460200004839ca0f83c50000004889c1e9e300000031c059c3488d4f10488b4710488b57184885d274764889d64883e6070f84930100004531c00f1f840000000000488b804802000049ffc04c39c675f14889d64c29c64883fa0872430f1f440000488b8048020000488b8048020000488b8048020000488b8048020000488b8048020000488b8048020000488b8048020000488b80480200004883c6f875c248c70701000000488947080f57c00f110131d231f60fb788460200004839ca0f8248ffffff666666662e0f1f840000000000488b88600100004885c90f84fa00000048ffc60fb790440200004889c8663b914602000073da4885f67447488d04d14805500200004989f14983e107743d4531d26666666666662e0f1f8400000000004c8b00498d804802000049ffc24d39d175ee4989f14d29d14883fe08731631f6eb5f488d72014989c8eb564989f14883fe0872ea31f6662e0f1f840000000000488b00488b8048020000488b8048020000488b8048020000488b8048020000488b8048020000488b80480200004c8b8048020000498d80480200004983c1f875bf488d0492488d048148056801000048c1e2054801ca4c89470848c74710000000004889771859c34889d64883fa080f838bfeffffe9c4feffff488d3d00000000ff15000000000f0b488d3d00000000ff15000000000f0b",
+      "relocations": [
+        [
+          525,
+          2,
+          -4,
+          "anon.7c677fa9d2de233db27b54f995ec6a66.2.llvm.4376226301905585664"
+        ],
+        [
+          531,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+        ],
+        [
+          540,
+          2,
+          -4,
+          "anon.7c677fa9d2de233db27b54f995ec6a66.1.llvm.4376226301905585664"
+        ],
+        [
+          546,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+        ]
+      ],
+      "nonrelocation_equal": true,
+      "target_operands": [
+        {
+          "offset": 525,
+          "kind": 2,
+          "destination": "0x646ebd8"
+        },
+        {
+          "offset": 531,
+          "kind": 9,
+          "destination": "0x64df830"
+        },
+        {
+          "offset": 540,
+          "kind": 2,
+          "destination": "0x646aa60"
+        },
+        {
+          "offset": 546,
+          "kind": 9,
+          "destination": "0x64df830"
+        }
+      ],
+      "status": "supporting comparison only; data and downstream implementation not closed"
+    },
+    {
+      "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h851debc50555478bE",
+      "start": "0x43bd910",
+      "target_extent": 142,
+      "compiled_extent": 142,
+      "compiled_hex": "4156534883ec184d89c14d85c0750831ffff15000000004801f272f34989c8488b37488d04364839c2480f47c231c94981f9010400000f92c14983f901488d4c4901bb08000000480f45d94839d8480f47d84989fe488b57084889e74889d9e800000000833c24017414488b4424084989460849891e4883c4185b415ec3488b7c2408488b742410ff1500000000",
+      "relocations": [
+        [
+          19,
+          9,
+          -4,
+          "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+        ],
+        [
+          96,
+          4,
+          -4,
+          "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h87d00fc5b5dc2b9dE.llvm.9800194556306590374"
+        ],
+        [
+          138,
+          9,
+          -4,
+          "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+        ]
+      ],
+      "nonrelocation_equal": true,
+      "target_operands": [
+        {
+          "offset": 19,
+          "kind": 9,
+          "destination": "0x64df498"
+        },
+        {
+          "offset": 96,
+          "kind": 4,
+          "destination": "0x43bd550"
+        },
+        {
+          "offset": 138,
+          "kind": 9,
+          "destination": "0x64df498"
+        }
+      ],
+      "status": "supporting comparison only; data and downstream implementation not closed"
+    }
+  ],
+  "controls": {
+    "nonrelocation_corruptions": 865,
+    "redirected_target_operands": 7,
+    "wrong_addends": 7,
+    "wrong_symbols": 7,
+    "truncated_body": 1,
+    "compiled_source_mutations": 3
+  },
+  "flags": [
+    "--edition=2024",
+    "--crate-type=staticlib",
+    "--crate-name=p",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=2",
+    "-Crelocation-model=pie",
+    "-Clto=thin"
+  ],
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "capstone": "5.0.7"
+  },
+  "input_hashes": {
+    "probe.rs": "079bd34f860a7a35c77ed0dda48b45e089ab99c16cab579c1fae618ee435e462",
+    "checks.rs": "26a9a075018c0b784c649129c7f5f7cba8c87afed584bce4874900f920e70ba7",
+    "inputs.json": "01d5ae7e199f38aabe025812c2c61c6c523991b5c44c72157b11abbb46e1ba96"
+  }
+}

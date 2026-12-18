@@ -1,0 +1,36 @@
+RE-012 #3911 node #115 static offline verification
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+make doctor verify > work/w8-doctor-verify.log 2>&1
+  doctor PASS (analysis_ready true; exact_rebuild_ready false)
+  verify FAIL before authored edits: verify_packets: Packet file digest mismatch:
+  ../../../src/node115-base/src/l1_map.rs
+  make: *** [Makefile:14: verify] Error 1
+  No repair or bypass; full suite/catalogue delegated to coordinator.
+
+make reproduce > work/w8-reproduce.log 2>&1
+  PASS: authenticated node/visor; reproduced both inventories. No captured execution.
+
+rustc +1.95.0 --crate-type=lib --emit=obj -C opt-level=3 -C panic=abort recovery.rs
+  Earlier attempted std::arch::x86_64::_ud2 failed E0425; removed.
+  Final candidate compiles twice identically using documented unsafe precondition.
+
+python3 -B research/work-items/RE-012-i3911-transport-rebuild-observer-insertion/replay.py
+  PASS; original checkout result:
+{"target_length": 215, "source_length": 166, "equal_complete_bodies": 0, "cases": 2714, "target_invalid_prefix_traps": 6, "integrity_corruptions": 385}
+
+Isolated path checks: shutil.copytree only the new packet; shutil.copyfile only
+artifacts/node/115/hl-node; run the absolute replay.py path with cwd at each root.
+No tools directory, prior packet, Git object, Cargo cache, or production crate copied.
+  root work/w8-isolated-a:
+{"target_length": 215, "source_length": 166, "equal_complete_bodies": 0, "cases": 2714, "target_invalid_prefix_traps": 6, "integrity_corruptions": 385}
+  root work/w8-isolated-longer-b:
+{"target_length": 215, "source_length": 166, "equal_complete_bodies": 0, "cases": 2714, "target_invalid_prefix_traps": 6, "integrity_corruptions": 385}
+
+All three runs compare regenerated observations exactly, including compiler
+object digest. Three semantic mutations rejected; 385 digest/extent controls.
+Six invalid-prefix traps are target-only controls, not candidate equivalence.
+No target or generated executable ran; builds sequential (one job).
+
+sha256sum -c MANIFEST.sha256 (packet cwd): PASS
+ git diff --check and git diff --cached --check: PASS

@@ -114,7 +114,7 @@ fn cli_enforces_node115_chain_position_validators_and_adversarial_inputs() {
         parse_args(&[
             "--chain",
             "Mainnet",
-            "change-validator-profile", "--abci-state-fln=state.rmp",
+            "change-validator-profile", "state.rmp",
             "--node-ip",
             "999.0.0.1"
         ])
@@ -124,7 +124,7 @@ fn cli_enforces_node115_chain_position_validators_and_adversarial_inputs() {
         parse_args(&[
             "--chain",
             "Mainnet",
-            "change-validator-profile", "--abci-state-fln=state.rmp",
+            "change-validator-profile", "state.rmp",
             "--disable-delegations",
             "TRUE"
         ])
@@ -134,7 +134,7 @@ fn cli_enforces_node115_chain_position_validators_and_adversarial_inputs() {
         parse_args(&[
             "--chain",
             "Mainnet",
-            "change-validator-profile", "--abci-state-fln=state.rmp",
+            "change-validator-profile", "state.rmp",
             "--commission-bps",
             "-1"
         ])
@@ -145,9 +145,7 @@ fn cli_enforces_node115_chain_position_validators_and_adversarial_inputs() {
             "--chain",
             "Mainnet",
             "send-signed-action",
-            "--action",
             "{}",
-            "--wei",
             "18446744073709551616"
         ])
         .is_err()
@@ -156,7 +154,7 @@ fn cli_enforces_node115_chain_position_validators_and_adversarial_inputs() {
     // Valid change-validator-profile with all validators passing
     let parsed = parse_args(&[
         "--chain=Testnet",
-        "change-validator-profile", "--abci-state-fln=state.rmp",
+        "change-validator-profile", "state.rmp",
         "--node-ip",
         "10.20.30.40",
         "--disable-delegations",

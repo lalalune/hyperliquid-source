@@ -1,0 +1,53 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "sources": {
+    "research/work-items/RE-008-node115-consensus-low-ring-lower-bound/main.rs": "46592678a008796458b702d92297ec354d6f60e93a78900cb0831c899bb33083",
+    "research/work-items/RE-008-node115-consensus-low-certificate-runs/verify.py": "afd983cc9ebe3d468e4a274f6d840707679c6478c22fda74c1eb60d61035883e",
+    "research/work-items/RE-008-node115-consensus-low-ring-lower-bound/Cargo.toml": "aad838ac0bf6c10706a96f86842cd02027108f080cb509e224b8349007e4fe2e",
+    "research/work-items/RE-008-node115-consensus-low-ring-lower-bound/Cargo.lock": "041b5a528ac6a156e66f604fe08ea71cfeccd1ad079706ff88635e0e46e91aad"
+  },
+  "compiled": {
+    "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point",
+    "fde": {
+      "fde": 47512,
+      "cie": 44008,
+      "start": 190720,
+      "end": 190970,
+      "lsda": null
+    },
+    "unwind": {
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "fde": "14000000b40d0000602f0200fa0000000000000000000000"
+    }
+  },
+  "dispatch": {
+    "0x2dd0704": "mov rdi,r14",
+    "0x2dd0707": "mov rsi,rdx",
+    "0x2dd070a": "call 24c4810",
+    "0x2dd070f": "mov rbp,QWORD PTR [r14+0x18]",
+    "0x2dd0713": "mov r15,rbp",
+    "0x2dd0716": "sub r15,rax",
+    "0x2dd0719": "jb 2dd0ac3"
+  },
+  "windows": [
+    {
+      "fde": {
+        "fde": 13728164,
+        "cie": 13266648,
+        "start": 38553616,
+        "end": 38553866,
+        "lsda": null
+      },
+      "unwind": {
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "fde": "10000000d00a070064ce7a01fa00000000000000"
+      },
+      "offset": 0,
+      "raw_equal": 250,
+      "mutations_rejected": 250,
+      "sha256": "eb2877a8b8e09e8cee05c33cb4d02b8748c43a84227723b05f039168ea467aee",
+      "masks": [],
+      "relocations": []
+    }
+  ]
+}
