@@ -1,0 +1,221 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f9a1bc644d84934a88f5525dfab519d6ab5a1072745a780bbb8b9804c8f06655  research/work-items/RE-010-alt-action-deserializers/harness/Cargo.lock
+work/in71-decimal 4295 [('0x3d58190', True, True), ('0x3f3a380', True, True)]
+work/in71-plain 4314 [('0x30277e0', True, True)]
+work/in71-shared 4264 []
+work/in71b-decimal 4295 [('0x3d58190', True, True), ('0x3f3a380', True, True)]
+work/in71b-plain 4314 [('0x30277e0', True, True)]
+work/in71b-shared 4264 []
+python3 -B check.py --build work/in71-{plain,decimal,shared}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'checked_operands': 6, 'recorded_operands': 248, 'by_literals': 2, 'functions': 2, 'bytes': 8609, 'raw_equal': 7658}
+shared cleanup control 4264 a29db29b8386e6422802d7597d3953988a33802d7e20fdea09faddfd1d086c0e [1196, 1196, 2989]
+0x30277e0 0x30288ba raw 3840 fixed 3806 FDE 0x11cd9dc CFI equal, LSDA 256
+caller 0x2f98810 0x2f98c85
+caller 0x3003950 0x300397c
+173 0x3934540 849 849 fixed differences 14
+503 0x302c170 779 779 fixed differences 0
+604 0x3931430 248 248 fixed differences 0
+634 0x302eba0 82 82 fixed differences 0
+872 0x3931430 248 248 fixed differences 0
+1305 0x302e0d0 1189 789 fixed differences None
+1396 0x3938480 206 206 fixed differences 0
+1516 0x392fe20 849 139 fixed differences None
+1822 0x45913c0 275 275 fixed differences 0
+1879 0x3931430 248 248 fixed differences 0
+1896 0x45913c0 275 275 fixed differences 0
+2035 0x45913c0 275 275 fixed differences 0
+2167 0x39094e0 938 938 fixed differences 766
+2200 0x3930d60 730 730 fixed differences 14
+2257 0x458cc00 294 294 fixed differences 0
+2329 0x3da7980 66 66 fixed differences 0
+2369 0x3da4a00 66 66 fixed differences 0
+2508 0x3da4280 66 66 fixed differences 0
+2626 0x392d6d0 254 254 fixed differences 0
+2650 0x45913c0 275 275 fixed differences 0
+2664 0x302d870 48 48 fixed differences 0
+2796 0x45913c0 275 275 fixed differences 0
+2902 0x3da4280 66 66 fixed differences 0
+2964 0x39354e0 196 196 fixed differences 0
+3016 0x302cb40 290 290 fixed differences 0
+3058 0x3931430 248 248 fixed differences 0
+3100 0x39336f0 196 196 fixed differences 0
+3146 0x302e670 52 52 fixed differences 0
+3204 0x3930340 201 201 fixed differences 0
+3216 0x458b900 259 259 fixed differences 0
+3253 0x4590670 221 221 fixed differences 0
+3270 0x45913c0 275 275 fixed differences 0
+3310 0x3da65d0 196 196 fixed differences 0
+3375 0x3931430 248 248 fixed differences 0
+3387 0x458c600 221 221 fixed differences 0
+3417 0x45913c0 275 275 fixed differences 0
+3443 0x458c900 221 221 fixed differences 0
+3476 0x45913c0 275 275 fixed differences 0
+3689 0x3023400 86 86 fixed differences 0
+3795 0x301f0d0 110 110 fixed differences 0
+3928 0x301a310 120 120 fixed differences 0
+4228 0x301f0d0 110 110 fixed differences 0
+4240 0x3030e90 89 89 fixed differences 0
+4296 0x3930d60 730 730 fixed differences 14
+calls {'fixed gap': 4, 'qualified': 38, 'extent gap': 2, 'resume': 9}
+tables ['0x6594a0', '0x65964c', '0x659608'] Hip3 slots [1200, 2659, 3020] Star 0x302cb40
+0x3d58190 0x3d59257 raw 3818 fixed 3787 FDE 0x125c9a0 CFI equal, LSDA 256
+caller 0x3d65210 0x3d65250
+caller 0x3d65210 0x3d6529f
+173 0x3934540 849 849 fixed differences 14
+503 0x3d59cc0 779 793 fixed differences None
+604 0x3931430 248 248 fixed differences 0
+634 0x3d5b190 82 82 fixed differences 0
+868 0x3931430 248 248 fixed differences 0
+1301 0x3d5a950 1189 1189 fixed differences 0
+1392 0x3938480 206 206 fixed differences 0
+1512 0x392fe20 849 139 fixed differences None
+1818 0x45913c0 275 275 fixed differences 0
+1875 0x3931430 248 248 fixed differences 0
+1892 0x45913c0 275 275 fixed differences 0
+2031 0x45913c0 275 275 fixed differences 0
+2167 0x39094e0 938 938 fixed differences 766
+2200 0x3930d60 730 730 fixed differences 14
+2257 0x458cc00 294 294 fixed differences 0
+2329 0x3da7980 66 66 fixed differences 0
+2369 0x3da4a00 66 66 fixed differences 0
+2508 0x3da4280 66 66 fixed differences 0
+2626 0x392d6d0 254 254 fixed differences 0
+2650 0x45913c0 275 275 fixed differences 0
+2664 0x3d55ab0 48 48 fixed differences 0
+2796 0x45913c0 275 275 fixed differences 0
+2902 0x3da4280 66 66 fixed differences 0
+2964 0x39354e0 196 196 fixed differences 0
+3016 0x3d59fe0 290 290 fixed differences 0
+3058 0x3931430 248 248 fixed differences 0
+3100 0x39336f0 196 196 fixed differences 0
+3146 0x3d5aed0 52 52 fixed differences 0
+3204 0x3930340 201 201 fixed differences 0
+3216 0x458b900 259 259 fixed differences 0
+3253 0x4590670 221 221 fixed differences 0
+3270 0x45913c0 275 275 fixed differences 0
+3310 0x3da65d0 196 196 fixed differences 0
+3375 0x3931430 248 248 fixed differences 0
+3387 0x458c600 221 221 fixed differences 0
+3417 0x45913c0 275 275 fixed differences 0
+3443 0x458c900 221 221 fixed differences 0
+3476 0x45913c0 275 275 fixed differences 0
+3689 0x3d57990 86 86 fixed differences 0
+3795 0x3d570a0 110 110 fixed differences 0
+3928 0x3d56360 120 120 fixed differences 0
+4209 0x3d570a0 110 110 fixed differences 0
+4221 0x3d5b770 89 89 fixed differences 0
+4277 0x3930d60 730 730 fixed differences 14
+calls {'fixed gap': 4, 'extent gap': 2, 'qualified': 38, 'resume': 9}
+tables ['0x7bce10', '0x7bcfbc', '0x7bcf78'] Hip3 slots [1196, 2659, 3020] Star 0x3d59fe0
+withheld 0x3f3a380 503 0x3d59cc0 793 0x3f3ee20 788
+withheld 0x3f3a380 1301 0x3d5a950 1189 0x3f40e10 789
+caller, table, unwind, extent and mutation controls passed
+373fc1f5ae4dc306e571a32464af487aa12dd9ed52a8ab5e9ed92efb86b02a0b  bodies.bin
+cdf4df7916ede8df6cf00999beed72a3c4fba5e1d3a8b8c324156dc788a9f720  comparison.json
+python3 -B check.py --build work/in71b-{plain,decimal,shared}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'checked_operands': 6, 'recorded_operands': 248, 'by_literals': 2, 'functions': 2, 'bytes': 8609, 'raw_equal': 7658}
+shared cleanup control 4264 a29db29b8386e6422802d7597d3953988a33802d7e20fdea09faddfd1d086c0e [1196, 1196, 2989]
+0x30277e0 0x30288ba raw 3840 fixed 3806 FDE 0x11cd9dc CFI equal, LSDA 256
+caller 0x2f98810 0x2f98c85
+caller 0x3003950 0x300397c
+173 0x3934540 849 849 fixed differences 14
+503 0x302c170 779 779 fixed differences 0
+604 0x3931430 248 248 fixed differences 0
+634 0x302eba0 82 82 fixed differences 0
+872 0x3931430 248 248 fixed differences 0
+1305 0x302e0d0 1189 789 fixed differences None
+1396 0x3938480 206 206 fixed differences 0
+1516 0x392fe20 849 139 fixed differences None
+1822 0x45913c0 275 275 fixed differences 0
+1879 0x3931430 248 248 fixed differences 0
+1896 0x45913c0 275 275 fixed differences 0
+2035 0x45913c0 275 275 fixed differences 0
+2167 0x39094e0 938 938 fixed differences 766
+2200 0x3930d60 730 730 fixed differences 14
+2257 0x458cc00 294 294 fixed differences 0
+2329 0x3da7980 66 66 fixed differences 0
+2369 0x3da4a00 66 66 fixed differences 0
+2508 0x3da4280 66 66 fixed differences 0
+2626 0x392d6d0 254 254 fixed differences 0
+2650 0x45913c0 275 275 fixed differences 0
+2664 0x302d870 48 48 fixed differences 0
+2796 0x45913c0 275 275 fixed differences 0
+2902 0x3da4280 66 66 fixed differences 0
+2964 0x39354e0 196 196 fixed differences 0
+3016 0x302cb40 290 290 fixed differences 0
+3058 0x3931430 248 248 fixed differences 0
+3100 0x39336f0 196 196 fixed differences 0
+3146 0x302e670 52 52 fixed differences 0
+3204 0x3930340 201 201 fixed differences 0
+3216 0x458b900 259 259 fixed differences 0
+3253 0x4590670 221 221 fixed differences 0
+3270 0x45913c0 275 275 fixed differences 0
+3310 0x3da65d0 196 196 fixed differences 0
+3375 0x3931430 248 248 fixed differences 0
+3387 0x458c600 221 221 fixed differences 0
+3417 0x45913c0 275 275 fixed differences 0
+3443 0x458c900 221 221 fixed differences 0
+3476 0x45913c0 275 275 fixed differences 0
+3689 0x3023400 86 86 fixed differences 0
+3795 0x301f0d0 110 110 fixed differences 0
+3928 0x301a310 120 120 fixed differences 0
+4228 0x301f0d0 110 110 fixed differences 0
+4240 0x3030e90 89 89 fixed differences 0
+4296 0x3930d60 730 730 fixed differences 14
+calls {'fixed gap': 4, 'qualified': 38, 'extent gap': 2, 'resume': 9}
+tables ['0x6594a0', '0x65964c', '0x659608'] Hip3 slots [1200, 2659, 3020] Star 0x302cb40
+0x3d58190 0x3d59257 raw 3818 fixed 3787 FDE 0x125c9a0 CFI equal, LSDA 256
+caller 0x3d65210 0x3d65250
+caller 0x3d65210 0x3d6529f
+173 0x3934540 849 849 fixed differences 14
+503 0x3d59cc0 779 793 fixed differences None
+604 0x3931430 248 248 fixed differences 0
+634 0x3d5b190 82 82 fixed differences 0
+868 0x3931430 248 248 fixed differences 0
+1301 0x3d5a950 1189 1189 fixed differences 0
+1392 0x3938480 206 206 fixed differences 0
+1512 0x392fe20 849 139 fixed differences None
+1818 0x45913c0 275 275 fixed differences 0
+1875 0x3931430 248 248 fixed differences 0
+1892 0x45913c0 275 275 fixed differences 0
+2031 0x45913c0 275 275 fixed differences 0
+2167 0x39094e0 938 938 fixed differences 766
+2200 0x3930d60 730 730 fixed differences 14
+2257 0x458cc00 294 294 fixed differences 0
+2329 0x3da7980 66 66 fixed differences 0
+2369 0x3da4a00 66 66 fixed differences 0
+2508 0x3da4280 66 66 fixed differences 0
+2626 0x392d6d0 254 254 fixed differences 0
+2650 0x45913c0 275 275 fixed differences 0
+2664 0x3d55ab0 48 48 fixed differences 0
+2796 0x45913c0 275 275 fixed differences 0
+2902 0x3da4280 66 66 fixed differences 0
+2964 0x39354e0 196 196 fixed differences 0
+3016 0x3d59fe0 290 290 fixed differences 0
+3058 0x3931430 248 248 fixed differences 0
+3100 0x39336f0 196 196 fixed differences 0
+3146 0x3d5aed0 52 52 fixed differences 0
+3204 0x3930340 201 201 fixed differences 0
+3216 0x458b900 259 259 fixed differences 0
+3253 0x4590670 221 221 fixed differences 0
+3270 0x45913c0 275 275 fixed differences 0
+3310 0x3da65d0 196 196 fixed differences 0
+3375 0x3931430 248 248 fixed differences 0
+3387 0x458c600 221 221 fixed differences 0
+3417 0x45913c0 275 275 fixed differences 0
+3443 0x458c900 221 221 fixed differences 0
+3476 0x45913c0 275 275 fixed differences 0
+3689 0x3d57990 86 86 fixed differences 0
+3795 0x3d570a0 110 110 fixed differences 0
+3928 0x3d56360 120 120 fixed differences 0
+4209 0x3d570a0 110 110 fixed differences 0
+4221 0x3d5b770 89 89 fixed differences 0
+4277 0x3930d60 730 730 fixed differences 14
+calls {'fixed gap': 4, 'extent gap': 2, 'qualified': 38, 'resume': 9}
+tables ['0x7bce10', '0x7bcfbc', '0x7bcf78'] Hip3 slots [1196, 2659, 3020] Star 0x3d59fe0
+withheld 0x3f3a380 503 0x3d59cc0 793 0x3f3ee20 788
+withheld 0x3f3a380 1301 0x3d5a950 1189 0x3f40e10 789
+caller, table, unwind, extent and mutation controls passed
+373fc1f5ae4dc306e571a32464af487aa12dd9ed52a8ab5e9ed92efb86b02a0b  bodies.bin
+cdf4df7916ede8df6cf00999beed72a3c4fba5e1d3a8b8c324156dc788a9f720  comparison.json
