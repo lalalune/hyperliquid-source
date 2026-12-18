@@ -1,0 +1,16 @@
+.F.F..                                                                   [100%]
+=================================== FAILURES ===================================
+_____ RevmAlloyWave18Census115Tests.test_disjoint_from_registry_and_peers ______
+tests/test_revm_alloy_wave18_census_115.py:139: in test_disjoint_from_registry_and_peers
+    self.assertFalse(
+E   AssertionError: True is not false : overlap at 0x1427730
+_ RevmAlloyWave18Census115Tests.test_packet_verifies_manifest_and_forbid_unsafe _
+tests/test_revm_alloy_wave18_census_115.py:38: in test_packet_verifies_manifest_and_forbid_unsafe
+    self.mod.verify()
+research/work-items/RE-002-node115-revm-alloy-wave18-census/census.py:760: in verify
+    raise SystemExit(f'Window {wid} ({s:#x}..{e:#x}) overlaps occupied windows')
+E   SystemExit: Window node115-revm-w18-1427730 (0x1427730..0x1427782) overlaps occupied windows
+=========================== short test summary info ============================
+FAILED tests/test_revm_alloy_wave18_census_115.py::RevmAlloyWave18Census115Tests::test_disjoint_from_registry_and_peers
+FAILED tests/test_revm_alloy_wave18_census_115.py::RevmAlloyWave18Census115Tests::test_packet_verifies_manifest_and_forbid_unsafe
+2 failed, 4 passed in 30.96s
