@@ -50,7 +50,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 31 of 102 | **30%** |
 | Node code matched | 17.4 of 24.0 MB | **73%** |
-| All code matched, including libraries | 64.2 of 83.7 MB | 77% |
+| All code matched, including libraries | 64.3 of 83.7 MB | 77% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
 | Delivery requirements met | 3 of 9 | 33% |
@@ -74,6 +74,7 @@ masking linked addresses. Another 12.8 MB is not yet assigned to a module or a m
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **78%** | 248 of 278 | 320 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **77%** | 459 of 517 | 976 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **77%** | 333 of 375 | 375 KB |
+| [Storage and snapshots](docs/COMPONENTS.md#storage) | **73%** | 110 of 141 | 108 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **72%** | 223 of 249 | 169 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **69%** | 602 of 726 | 935 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **67%** | 5,501 of 6,528 | 6,121 KB |
@@ -81,7 +82,6 @@ masking linked addresses. Another 12.8 MB is not yet assigned to a module or a m
 | [Block execution and state](docs/COMPONENTS.md#abci) | **67%** | 2,113 of 2,367 | 1,150 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **66%** | 1,089 of 1,260 | 1,822 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **61%** | 140 of 160 | 251 KB |
-| [Storage and snapshots](docs/COMPONENTS.md#storage) | **59%** | 104 of 142 | 110 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **42%** | 509 of 648 | 505 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **41%** | 703 of 1,044 | 2,296 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **38%** | 629 of 754 | 605 KB |
