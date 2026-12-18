@@ -1,0 +1,324 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "windows": [
+    {
+      "id": "node115-re006-twap-heap-38cb000",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 59551744,
+      "end": 59552161,
+      "label": "MessagePack next_slice_time, user, twap_id (0x38cb000)",
+      "target_body_sha256": "94ad88865f6d25f9c8d3bb98c78375b82e145167e9f71d3a4085b3f691e2db16",
+      "source_kind": "Independent Rust 1.95.0 rebuild",
+      "source": {
+        "path": "research/work-items/RE-006-twap-heap-38cb000/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "94ad88865f6d25f9c8d3bb98c78375b82e145167e9f71d3a4085b3f691e2db16"
+      },
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-heap-38cb000/windows.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-re006-twap-heap-38ca9a0",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 59550112,
+      "end": 59550840,
+      "label": "MessagePack next_slice_time, user, twap_id (0x38ca9a0)",
+      "target_body_sha256": "20911e9dfdb815aca7668e5e43e55e065a94e35a4d412404e7eee42797a61aba",
+      "source_kind": "Independent Rust 1.95.0 rebuild",
+      "source": {
+        "path": "research/work-items/RE-006-twap-heap-38cb000/bodies.bin",
+        "encoding": "binary",
+        "offset": 417,
+        "body_sha256": "20911e9dfdb815aca7668e5e43e55e065a94e35a4d412404e7eee42797a61aba"
+      },
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-heap-38cb000/windows.json",
+      "relocations": null
+    }
+  ],
+  "replacements": [
+    {
+      "id": "node115-fp-i3915-ob-w2-twap-owned-2d296a0",
+      "label": "l1/book TwapTracker::serialize owned Vec<u8> rmp_serde local-map copy (0x2d296a0)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 47355552,
+      "end": 47356626,
+      "target_body_sha256": "f0a83e28808e07fba06a4bcdc3fa552322914795b722d988a41771671ac8603c",
+      "source": {
+        "path": "research/work-items/RE-006-twap-heap-38cb000/bodies.bin",
+        "encoding": "binary",
+        "offset": 1145,
+        "body_sha256": "f0a83e28808e07fba06a4bcdc3fa552322914795b722d988a41771671ac8603c"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-heap-38cb000/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-i3915-ob-w2-twap-owned-2d296a0",
+        "label": "l1/book TwapTracker::serialize owned Vec<u8> rmp_serde local-map copy (0x2d296a0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 47355552,
+        "end": 47356626,
+        "target_body_sha256": "f0a83e28808e07fba06a4bcdc3fa552322914795b722d988a41771671ac8603c",
+        "source": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave2/bodies.bin",
+          "encoding": "binary",
+          "offset": 2142,
+          "body_sha256": "867d83df18b82a90180a0519f23a5b7c95070be7f9200079f1e590bbad92f782"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO order-book reconstruction (RE-006)",
+        "evidence": "research/work-items/RE-006-node115-orderbook-fde-wave2/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave2/records.json",
+          "pointer": [
+            "records",
+            14,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-fp-i3915-ob-w2-twap-owned-38c8100",
+      "label": "l1/book TwapTracker::serialize owned Vec<u8> rmp_serde ext-map copy 1 (0x38c8100)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 59539712,
+      "end": 59540786,
+      "target_body_sha256": "bcdadd952118a5353827743fb3057a2809e47b8c243249f1d5980078676812f6",
+      "source": {
+        "path": "research/work-items/RE-006-twap-heap-38cb000/bodies.bin",
+        "encoding": "binary",
+        "offset": 2219,
+        "body_sha256": "bcdadd952118a5353827743fb3057a2809e47b8c243249f1d5980078676812f6"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-heap-38cb000/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-i3915-ob-w2-twap-owned-38c8100",
+        "label": "l1/book TwapTracker::serialize owned Vec<u8> rmp_serde ext-map copy 1 (0x38c8100)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 59539712,
+        "end": 59540786,
+        "target_body_sha256": "bcdadd952118a5353827743fb3057a2809e47b8c243249f1d5980078676812f6",
+        "source": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave2/bodies.bin",
+          "encoding": "binary",
+          "offset": 3216,
+          "body_sha256": "fafee901a6fded9c4dd79386a875f83ac4a30ee6061558ca9302b137b5a63a0f"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO order-book reconstruction (RE-006)",
+        "evidence": "research/work-items/RE-006-node115-orderbook-fde-wave2/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave2/records.json",
+          "pointer": [
+            "records",
+            15,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-fp-i3915-ob-w2-twap-borr-2d28e70",
+      "label": "l1/book TwapTracker::serialize borrowed &mut Vec<u8> rmp_serde local-map copy (0x2d28e70)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 47353456,
+      "end": 47354222,
+      "target_body_sha256": "f5e1f49478ab324cecf10bed9b7610f3cc98c6e344a4cd20b7932715dd6e9d8e",
+      "source": {
+        "path": "research/work-items/RE-006-twap-heap-38cb000/bodies.bin",
+        "encoding": "binary",
+        "offset": 3293,
+        "body_sha256": "f5e1f49478ab324cecf10bed9b7610f3cc98c6e344a4cd20b7932715dd6e9d8e"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-heap-38cb000/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-i3915-ob-w2-twap-borr-2d28e70",
+        "label": "l1/book TwapTracker::serialize borrowed &mut Vec<u8> rmp_serde local-map copy (0x2d28e70)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 47353456,
+        "end": 47354222,
+        "target_body_sha256": "f5e1f49478ab324cecf10bed9b7610f3cc98c6e344a4cd20b7932715dd6e9d8e",
+        "source": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave2/bodies.bin",
+          "encoding": "binary",
+          "offset": 4290,
+          "body_sha256": "b70b579d3d94e690fdc9a542694da6f609da9ea70c5a00938e14c08716c03383"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO order-book reconstruction (RE-006)",
+        "evidence": "research/work-items/RE-006-node115-orderbook-fde-wave2/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave2/records.json",
+          "pointer": [
+            "records",
+            17,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-fp-i3915-ob-w2-twap-borr-38c7bd0",
+      "label": "l1/book TwapTracker::serialize borrowed &mut Vec<u8> rmp_serde ext-map copy 1 (0x38c7bd0)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 59538384,
+      "end": 59539150,
+      "target_body_sha256": "5c583d44e58edbfa42f2a5c0cd0935faf7f791f261cfd1fdf49eb4d7d1d1bc70",
+      "source": {
+        "path": "research/work-items/RE-006-twap-heap-38cb000/bodies.bin",
+        "encoding": "binary",
+        "offset": 4059,
+        "body_sha256": "5c583d44e58edbfa42f2a5c0cd0935faf7f791f261cfd1fdf49eb4d7d1d1bc70"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-heap-38cb000/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-i3915-ob-w2-twap-borr-38c7bd0",
+        "label": "l1/book TwapTracker::serialize borrowed &mut Vec<u8> rmp_serde ext-map copy 1 (0x38c7bd0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 59538384,
+        "end": 59539150,
+        "target_body_sha256": "5c583d44e58edbfa42f2a5c0cd0935faf7f791f261cfd1fdf49eb4d7d1d1bc70",
+        "source": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave2/bodies.bin",
+          "encoding": "binary",
+          "offset": 5056,
+          "body_sha256": "32c5f6f2b25df6eb1369ce78e2d6945a611ea557015e698bfae0eed29d649348"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO order-book reconstruction (RE-006)",
+        "evidence": "research/work-items/RE-006-node115-orderbook-fde-wave2/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave2/records.json",
+          "pointer": [
+            "records",
+            18,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-fp-i3915-ob-w2-twap-borr-38c8540",
+      "label": "l1/book TwapTracker::serialize borrowed &mut Vec<u8> rmp_serde ext-map copy 2 (0x38c8540)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 59540800,
+      "end": 59541566,
+      "target_body_sha256": "ead00d374319a8431251bd2350cfebe7d7e7905e4b8b38ae4f0f91a9776245a9",
+      "source": {
+        "path": "research/work-items/RE-006-twap-heap-38cb000/bodies.bin",
+        "encoding": "binary",
+        "offset": 4825,
+        "body_sha256": "ead00d374319a8431251bd2350cfebe7d7e7905e4b8b38ae4f0f91a9776245a9"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-heap-38cb000/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-i3915-ob-w2-twap-borr-38c8540",
+        "label": "l1/book TwapTracker::serialize borrowed &mut Vec<u8> rmp_serde ext-map copy 2 (0x38c8540)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 59540800,
+        "end": 59541566,
+        "target_body_sha256": "ead00d374319a8431251bd2350cfebe7d7e7905e4b8b38ae4f0f91a9776245a9",
+        "source": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave2/bodies.bin",
+          "encoding": "binary",
+          "offset": 5056,
+          "body_sha256": "32c5f6f2b25df6eb1369ce78e2d6945a611ea557015e698bfae0eed29d649348"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO order-book reconstruction (RE-006)",
+        "evidence": "research/work-items/RE-006-node115-orderbook-fde-wave2/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave2/records.json",
+          "pointer": [
+            "records",
+            19,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "start": 59551744,
+      "raw_sha256": "4c0cdf2f65fa4b4524f8b2ae974f4b891d77e8453bac116286f27f3a5fb2be41",
+      "raw_equal": 377,
+      "placed_equal": 417,
+      "fields": 12
+    },
+    {
+      "start": 59550112,
+      "raw_sha256": "1af3822219cb8ee71fe604cb09bf6676dfd72dc1ebd91ad6b8ca99883783757d",
+      "raw_equal": 694,
+      "placed_equal": 728,
+      "fields": 11
+    },
+    {
+      "start": 47355552,
+      "raw_sha256": "867d83df18b82a90180a0519f23a5b7c95070be7f9200079f1e590bbad92f782",
+      "raw_equal": 1026,
+      "placed_equal": 1074,
+      "fields": 12
+    },
+    {
+      "start": 59539712,
+      "raw_sha256": "fafee901a6fded9c4dd79386a875f83ac4a30ee6061558ca9302b137b5a63a0f",
+      "raw_equal": 1036,
+      "placed_equal": 1074,
+      "fields": 12
+    },
+    {
+      "start": 47353456,
+      "raw_sha256": "b70b579d3d94e690fdc9a542694da6f609da9ea70c5a00938e14c08716c03383",
+      "raw_equal": 722,
+      "placed_equal": 766,
+      "fields": 11
+    },
+    {
+      "start": 59538384,
+      "raw_sha256": "32c5f6f2b25df6eb1369ce78e2d6945a611ea557015e698bfae0eed29d649348",
+      "raw_equal": 731,
+      "placed_equal": 766,
+      "fields": 11
+    },
+    {
+      "start": 59540800,
+      "raw_sha256": "32c5f6f2b25df6eb1369ce78e2d6945a611ea557015e698bfae0eed29d649348",
+      "raw_equal": 730,
+      "placed_equal": 766,
+      "fields": 11
+    }
+  ]
+}
