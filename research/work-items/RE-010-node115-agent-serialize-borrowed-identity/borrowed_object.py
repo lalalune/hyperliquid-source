@@ -38,7 +38,22 @@ def save_objects(probe, path, linked):
     return out
 
 
-def check_object(obj, symbol, body, link, linked, historical):
+def literal_definition(path, name):
+    """The owned Vec probe keeps Time in a different ThinLTO object."""
+    found = []
+    for file in (path / "release/deps").glob("*hl_l1s_maser_l1*.o"):
+        data = file.read_bytes()
+        if data[:4] != b"\x7fELF" or name.encode() not in data:
+            continue
+        secs = sections(data)
+        for key, kind, index, off, n in _symbols(data, secs):
+            if key == name and kind == 1 and index:
+                found.append((data, secs[index], off, n))
+    require(len(found) == 1, "nonunique literal definition")
+    return found[0]
+
+
+def check_object(obj, symbol, body, link, linked, historical, path=None):
     secs = sections(obj)
     text, = [s for s in secs if s["name"] == ".text." + symbol]
     rela, = [s for s in secs if s["name"] == ".rela.text." + symbol]
@@ -55,9 +70,13 @@ def check_object(obj, symbol, body, link, linked, historical):
         if kind == 2:
             ref = link["data"][off]
             text_bytes = ref["literal"].encode()
-            section = secs[index]
+            provider, section = obj, secs[index]
+            if not index:
+                require(path is not None and name and tag == 0, "undefined literal")
+                provider, section, start, size = literal_definition(path, name)
+                tag = 1
             require(section["name"].startswith(".rodata.") and
-                    _part(obj, section)[start:start + len(text_bytes)] == text_bytes, "object literal")
+                    _part(provider, section)[start:start + len(text_bytes)] == text_bytes, "object literal")
             if tag == 1:
                 require(size == len(text_bytes) and (name, ref["address"], size) in objects,
                         "linked literal symbol")
