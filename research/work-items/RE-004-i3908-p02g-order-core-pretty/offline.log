@@ -10,6 +10,16 @@ $ python3 census.py --verify --rebuild
 0x5a23e00   748 B raw-equal   675 relocations  20 orderbook: orderbook trading state: TriggerOrder<M>::serialize, serde_json PrettyFormatter (keys c t); M = PerpMarket or SpotMarket (one compiled body serves both)
 0x5a24b40   748 B raw-equal   676 relocations  20 orderbook: orderbook trading state: TriggerOrder<M>::serialize, serde_json PrettyFormatter (keys c t); M = PerpMarket or SpotMarket (one compiled body serves both)
 functions 10, bytes 9168, raw-equal 8197, differences outside relocation fields 0
+0x449b200 literal check: literals; erde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..OrderCore$LT$M$GT$$GT$9serialize
+0x449b660 literal check: literals; erde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..OrderCore$LT$M$GT$$GT$9serialize
+0x5196200 literal check: literals; erde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..OrderCore$LT$M$GT$$GT$9serialize
+0x5196660 literal check: literals; erde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..OrderCore$LT$M$GT$$GT$9serialize
+0x449ca10 literal check: literals; e_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..TriggerOrder$LT$M$GT$$GT$9serialize
+0x449d400 literal check: literals; e_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..TriggerOrder$LT$M$GT$$GT$9serialize
+0x5a23e00 literal check: literals; e_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..TriggerOrder$LT$M$GT$$GT$9serialize
+0x5a24b40 literal check: literals; e_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..TriggerOrder$LT$M$GT$$GT$9serialize
+0x5a1f310 literal check: literals; e..ser..Serialize$u20$for$u20$trading_state_encoders..book..TrailingStopOrder$LT$M$GT$$GT$9serialize
+0x5a1fda0 literal check: literals; e..ser..Serialize$u20$for$u20$trading_state_encoders..book..TrailingStopOrder$LT$M$GT$$GT$9serialize
 clean rebuild gives all 10 bodies
 warning: struct `MarkerWriteError` is never constructed
    --> /home/user/w/assets-p02/src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
