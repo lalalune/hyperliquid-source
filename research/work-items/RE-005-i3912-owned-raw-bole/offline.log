@@ -1,0 +1,21 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+dae708c64b9db71fd13163b6b9a448528fe66bc0c964c9b8b03b4968861b4680  research/work-items/RE-005-i3912-owned-gov/driver.rs
+c24df7af6656816ac74108212ee0e7cb5cb094946389daf15f0aa456590701ff  work/send9a/17/libnode115_alt_trading_action_serialize.rlib
+0000000000832288 0000000000000402 t node115_alt_trading_action_serialize::payloads::evm_raw_tx::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::evm_raw_tx::EvmRawTxAction>::serialize
+0000000000865968 0000000000000847 t node115_alt_trading_action_serialize::payloads::bole::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::bole::BoleAction>::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+dae708c64b9db71fd13163b6b9a448528fe66bc0c964c9b8b03b4968861b4680  research/work-items/RE-005-i3912-owned-gov/driver.rs
+b35d510ebf5ff3f36b8740fa647ff66bed43d1d0df88fe49b5309c82a8d0f530  work/send9b/17/libnode115_alt_trading_action_serialize.rlib
+0000000000832288 0000000000000402 t node115_alt_trading_action_serialize::payloads::evm_raw_tx::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::evm_raw_tx::EvmRawTxAction>::serialize
+0000000000865968 0000000000000847 t node115_alt_trading_action_serialize::payloads::bole::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::bole::BoleAction>::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1249 ff53bb419b3c0c3fa6def2fec53c128d77bc5ecdf8983525c36abd21d572d66d
+EvmRawTx 0x44b0c90 374/402 raw, 374 non-relocation flips, 7 destination changes and short extent rejected, CFI OK
+Bole 0x46d9270 795/847 raw, 795 non-relocation flips, 13 destination changes and short extent rejected, CFI OK
+Source controls: {'EvmRawTx': {'profile': '15', 'length': 387, 'sha256': 'cbe99031935f6c364a12917762a33e518d35b55c4964b669726563bb3bc8ed16'}, 'Bole': {'profile': '17', 'length': 863, 'sha256': 'a7e1533a49e355ce8699a653254d2cbe6be0ef9695cd59275162a35fc9eac15f'}}
+0x41997b0 serialize_none 98 98 relocation-qualified, CFI equal
+0x41a1c10 serialize_newtype_struct 457 457 unmatched, 224 off-mask differences
+0x3d4ebc0 BoleOperation 690 690 relocation-qualified, CFI equal
+0x43bd910 do_reserve_and_handle 142 142 relocation-qualified, CFI equal
+0x41c6610 write_str 532 532 relocation-qualified, CFI equal
+0x3d51450 write_uint 926 901 extent mismatch

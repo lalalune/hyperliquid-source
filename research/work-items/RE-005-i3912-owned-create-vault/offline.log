@@ -1,0 +1,19 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+f29b2572f365c052e04b242e03a1d047434e751922402db0c6107c7b79e0de3f  work/cv9a/positive.rs
+bf8f93c82911b1679072ec5a70eb86db714ddcb20d761ecf35c763261b257768  work/cv9a/control.rs
+0000000000425872 0000000000000827 t <tagged_arm_rmp::arms::CreateVaultAction as serde_core::ser::Serialize>::serialize
+0000000000425872 0000000000000817 t <tagged_arm_rmp::arms::CreateVaultAction as serde_core::ser::Serialize>::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+f29b2572f365c052e04b242e03a1d047434e751922402db0c6107c7b79e0de3f  work/cv9b/positive.rs
+bf8f93c82911b1679072ec5a70eb86db714ddcb20d761ecf35c763261b257768  work/cv9b/control.rs
+0000000000425872 0000000000000827 t <tagged_arm_rmp::arms::CreateVaultAction as serde_core::ser::Serialize>::serialize
+0000000000425872 0000000000000817 t <tagged_arm_rmp::arms::CreateVaultAction as serde_core::ser::Serialize>::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 827 3202c88823b89190ab84c5c482a34585812e9c0bf09d5cedb81f58a83cf81e94
+CreateVault 0x46c9110 769/827 raw, 767 non-relocation flips, 15 destination changes and short extent rejected, CFI OK
+Source controls: {'is_some': {'length': 817, 'sha256': 'f84725dce0a6e1b76b8d8b2a1cc6d82651795e71c6ea158d1e74803b9e404343'}}
+0x41c6610 write_str 650 532 extent mismatch
+0x3d51450 write_uint 901 901 relocation-qualified, CFI equal
+0x471add0 serialize_field 206 206 relocation-qualified, CFI equal
+0x43bd910 do_reserve_and_handle 127 142 extent mismatch
+0x471b960 serialize_struct 238 238 relocation-qualified, CFI equal

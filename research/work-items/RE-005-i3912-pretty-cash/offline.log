@@ -1,0 +1,89 @@
+RE-005 #3912 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+set -eu
+p=research/work-items/RE-005-i3912-pretty-cash
+for t in a b; do bash "$p/build.sh" "work/four12$t"; done
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+03e7bb2de8c55b76835b46583bd12ecbb3e57dfc6880fc99e6abdc13ac641b2f  research/work-items/RE-005-i3912-pretty-cash/driver.rs
+13694f8c1c129599ad621d339ad1c7ec23169b5d174f3d0fd4560c303c165fec  research/work-items/RE-005-i3912-pretty-cash/profile.py
+b5812c91cebbd6f80009dd06875a5bdf7c756bf7d3d34e0b779984227eae2d70  work/four12a/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/four12a/src/error.rs
+Threshold 225
+0000000000433056 0000000000000424 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::ConvertToMultiSigUserAction>::serialize
+0000000000433488 0000000000000424 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::CDepositAction>::serialize
+0000000000433920 0000000000000424 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::CWithdrawAction>::serialize
+0000000000434352 0000000000000424 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::CUserModifyAction>::serialize
+Threshold 220
+0000000000432464 0000000000000301 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::ConvertToMultiSigUserAction>::serialize
+0000000000432768 0000000000000301 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::CDepositAction>::serialize
+0000000000433072 0000000000000301 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::CWithdrawAction>::serialize
+0000000000433376 0000000000000301 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::CUserModifyAction>::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+03e7bb2de8c55b76835b46583bd12ecbb3e57dfc6880fc99e6abdc13ac641b2f  research/work-items/RE-005-i3912-pretty-cash/driver.rs
+13694f8c1c129599ad621d339ad1c7ec23169b5d174f3d0fd4560c303c165fec  research/work-items/RE-005-i3912-pretty-cash/profile.py
+b5812c91cebbd6f80009dd06875a5bdf7c756bf7d3d34e0b779984227eae2d70  work/four12b/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/four12b/src/error.rs
+Threshold 225
+0000000000433056 0000000000000424 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::ConvertToMultiSigUserAction>::serialize
+0000000000433488 0000000000000424 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::CDepositAction>::serialize
+0000000000433920 0000000000000424 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::CWithdrawAction>::serialize
+0000000000434352 0000000000000424 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::CUserModifyAction>::serialize
+Threshold 220
+0000000000432464 0000000000000301 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::ConvertToMultiSigUserAction>::serialize
+0000000000432768 0000000000000301 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::CDepositAction>::serialize
+0000000000433072 0000000000000301 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::CWithdrawAction>::serialize
+0000000000433376 0000000000000301 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::CUserModifyAction>::serialize
+python3 -B "$p/census.py" --builds work/four12a work/four12b --write
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1696 485fe79de46a1ac11fc24caa63b07255d443462df72d7759c009af9b348d9f55
+0x44b04c0 CWithdraw 362 /424 raw, 356 /356 outside relocations, CFI equal. 424 flips, short body and swapped arm detected.
+Threshold 220: {'threshold': 220, 'length': 301, 'sha256': 'ba9ca838cc9a6fedbb415cb7992b0a07bffc3d8b387e23491d63a269d1f5c418'}
+0x471ba50 serialize_struct 513 784
+0x466ce30 serialize_entry 186 253
+0x4643540 serialize_entry 256 334
+0x4648c20 serialize_entry 142 258
+0x4713ba0 serialize_key 377 520
+0x43cdf40 write_u64 436 434
+0x44f4f10 end 330 330
+0x64e0b08 syntax 121 121
+0x64df730 panic 18 18
+0x43bd910 do_reserve_and_handle 142 142
+0x44d12a0 CDeposit 364 /424 raw, 356 /356 outside relocations, CFI equal. 424 flips, short body and swapped arm detected.
+Threshold 220: {'threshold': 220, 'length': 301, 'sha256': 'f569f8c3f3056558cce544080e6caf1f744be8b5eb8e8ed9145c3af96715f01e'}
+0x471ba50 serialize_struct 513 784
+0x466ce30 serialize_entry 186 253
+0x4643540 serialize_entry 256 334
+0x4648c20 serialize_entry 142 258
+0x4713ba0 serialize_key 377 520
+0x43cdf40 write_u64 436 434
+0x44f4f10 end 330 330
+0x64e0b08 syntax 121 121
+0x64df730 panic 18 18
+0x43bd910 do_reserve_and_handle 142 142
+0x44b6a80 CUserModify 362 /424 raw, 356 /356 outside relocations, CFI equal. 424 flips, short body and swapped arm detected.
+Threshold 220: {'threshold': 220, 'length': 301, 'sha256': 'e8a40ab852e707a63abd6ba28bf15cd2ae05c0651c1340f2d3554ed820dc10ff'}
+0x471ba50 serialize_struct 513 784
+0x466ce30 serialize_entry 186 253
+0x4643540 serialize_entry 256 334
+0x4649840 serialize_entry 297 291
+0x4713ba0 serialize_key 377 520
+0x43cdf40 write_u64 436 434
+0x44f4f10 end 330 330
+0x64e0b08 syntax 121 121
+0x64df730 panic 18 18
+0x43bd910 do_reserve_and_handle 142 142
+0x44cc250 ConvertToMultiSigUser 362 /424 raw, 356 /356 outside relocations, CFI equal. 424 flips, short body and swapped arm detected.
+Threshold 220: {'threshold': 220, 'length': 301, 'sha256': 'df9360b378272dc4b6d607cd83af2032e9c4c18d893627ed8dae65d6a9ee8015'}
+0x471ba50 serialize_struct 513 784
+0x466ce30 serialize_entry 186 253
+0x4643540 serialize_entry 256 334
+0x4647370 serialize_entry 188 307
+0x4713ba0 serialize_key 377 520
+0x43cdf40 write_u64 436 434
+0x44f4f10 end 330 330
+0x64e0b08 syntax 121 121
+0x64df730 panic 18 18
+0x43bd910 do_reserve_and_handle 142 142
