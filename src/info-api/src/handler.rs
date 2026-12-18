@@ -415,6 +415,16 @@ impl InfoApiServer {
             }
         };
 
+        // Deserialization precedes the handler (and its localhost
+        // gate) in the node: a `fileSnapshot` body missing or
+        // mistyping its declared fields is a 422 even from a
+        // non-local peer, not the written-file reply below.
+        if kind == InfoRequestKind::FileSnapshot {
+            if let Err(resp) = validate_file_snapshot_fields(body) {
+                return resp;
+            }
+        }
+
         // Only a local client gets a file. Others get the reply of a written one (`0x2976aaf`).
         if check_request_access(kind, peer_ip) == RequestAccess::RejectedNotLocalhost {
             return InfoHttpResponse { status: HTTP_STATUS_OK, body: "null".to_string() };
@@ -1247,6 +1257,32 @@ where
     }
 }
 
+/// Validate the declared `fileSnapshot` fields (`request`, `outPath`,
+/// `includeHeightInOutput`) the way deserialization would: `request`
+/// is the nested `FileSnapshotRequest` enum (`referrerStates`, or
+/// `l4Snapshots` with its optional `includeUsers` /
+/// `includeTriggerOrders` flags), `outPath` a required string, and
+/// `includeHeightInOutput` an optional boolean. Dispatch used to
+/// answer the state-not-loaded 500 (or the non-localhost `null`)
+/// without reading any of them, so a body the node refuses at
+/// deserialization got the same reply as a well-formed one.
+fn validate_file_snapshot_fields(body: &[u8]) -> Result<(), InfoHttpResponse> {
+    let request = top_level_value(body, "request")
+        .filter(|value| value.first() == Some(&b'{'))
+        .ok_or_else(invalid_deserialize_request)?;
+    match extract_top_level_string_field(request, "type").as_deref() {
+        Some("referrerStates") => {}
+        Some("l4Snapshots") => {
+            extract_optional_bool_field(request, "includeUsers")?;
+            extract_optional_bool_field(request, "includeTriggerOrders")?;
+        }
+        _ => return Err(invalid_deserialize_request()),
+    }
+    extract_required_string_field(body, "outPath")?;
+    extract_optional_bool_field(body, "includeHeightInOutput")?;
+    Ok(())
+}
+
 fn extract_required_user_address(body: &[u8]) -> Result<[u8; 20], InfoHttpResponse> {
     extract_required_address_field(body, "user")
 }
@@ -1706,5 +1742,44 @@ mod optional_field_tests {
             .unwrap(),
             Some(false)
         );
+    }
+}
+
+#[cfg(test)]
+mod file_snapshot_field_tests {
+    use super::*;
+
+    #[test]
+    fn missing_or_mistyped_file_snapshot_fields_are_deserialize_errors() {
+        for body in [
+            &br#"{"type":"fileSnapshot"}"#[..],
+            br#"{"type":"fileSnapshot","request":"l4Snapshots","outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","request":{"type":"bogus"},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","request":{},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","request":{"type":"referrerStates"}}"#,
+            br#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":123}"#,
+            br#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"x","includeHeightInOutput":"yes"}"#,
+            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeUsers":"yes"},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeTriggerOrders":1},"outPath":"x"}"#,
+        ] {
+            let err = validate_file_snapshot_fields(body).unwrap_err();
+            assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
+            assert_eq!(
+                err.body,
+                "Failed to deserialize the JSON body into the target type"
+            );
+        }
+        // Well-formed bodies keep passing validation exactly as before.
+        for body in [
+            &br#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"x"}"#[..],
+            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false},"outPath":"x","includeHeightInOutput":true}"#,
+            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots"},"outPath":"x","includeHeightInOutput":null}"#,
+        ] {
+            assert!(
+                validate_file_snapshot_fields(body).is_ok(),
+                "{}",
+                String::from_utf8_lossy(body)
+            );
+        }
     }
 }
