@@ -7,7 +7,7 @@ original ELF virtual addresses. The captured node was only read, never executed.
 ## Result
 
 The node serializes its `Action` enum through eleven compiled copies: two compact JSON,
-three indented JSON and six MessagePack. One independent Rust description of the payload
+three indented JSON and six MessagePack. In the archived run, one independent Rust description of the payload
 types, `src/node115-alt-trading-action-serialize`, compiles to bodies equal to 4,127 whole
 `.text` functions (2,214,440 bytes) outside their relocation fields.
 
@@ -233,13 +233,19 @@ vectors only and two with wider ones.
 
 ## Build
 
+The [13-layout replay](order-wire/README.md#complete-13-layout-check)
+binds the corrected run separately from the historical 4,127 rows.
+It keeps all additions, absences and changes outside the registry.
+The archived and corrected symbol at 0x25e58e0 is a further false
+positive. The dispatch name and collection strides identify CancelAction.
+
 rustc 1.95.0 on an x86_64-unknown-linux-gnu target (pinned with `--target`), `opt-level=3`, overflow checks, ThinLTO, at most 24, 15, 12, 6, 3 and 2 codegen units, and 16, 7, 5, 4 and 2
-with `inline-maps`.
+with `inline-maps`, and 4 and 3 with `separate-unit`.
 
 ```sh
 P=research/work-items/RE-010-alt-action-serializers
 python3 $P/rebuild.py                      # replay bodies.bin
-python3 $P/rebuild.py --build work/action  # compile in a new directory and require the same result
+python3 $P/rebuild.py --build work/action  # compile and require the exact corrected result
 python3 tests/test_alt_action_serializers_115.py
 cargo +1.95.0 test --offline --locked --manifest-path src/node115-alt-trading-action-serialize/Cargo.toml
 ```
