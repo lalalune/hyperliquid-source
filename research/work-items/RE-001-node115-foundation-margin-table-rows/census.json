@@ -1,0 +1,695 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows_total": 2,
+  "bytes_total": 1773,
+  "raw_equal_bytes": 1643,
+  "windows": [
+    {
+      "start": 57943728,
+      "end": 57944871,
+      "offset": 0,
+      "component": "foundation",
+      "dependency": null,
+      "symbol": "L1Map margin tables (model) <row_reads::Rows<alt_state_decode::votes::MarginTableId, row_reads::MarginTable> as serde_core::de::Visitor>::visit_map::<&mut rmp_serde::decode::MapAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>",
+      "relocations": [
+        {
+          "offset": 70,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 89,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 310,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 354,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 431,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 727,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 776,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 967,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 998,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1026,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1036,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1080,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1088,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1104,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1112,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1125,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1133,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1139,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        [
+          "0x64df480",
+          "0x6355830"
+        ],
+        [
+          "0x64df498",
+          "0x141e264"
+        ],
+        [
+          "0x7d251f",
+          "0x7d251f"
+        ],
+        [
+          "0x2f6e330",
+          "0x2f6e330"
+        ],
+        [
+          "0x3349dc0",
+          "0x3349dc0"
+        ],
+        [
+          "0x64e4ce8",
+          "0x3896d80"
+        ],
+        [
+          "0x64e6698",
+          "0x43bc2f0"
+        ],
+        [
+          "0x3cb6450",
+          "0x3cb6450"
+        ],
+        [
+          "0x3da6b50",
+          "0x3da6b50"
+        ],
+        [
+          "0x64df4a0",
+          "0x635de30"
+        ],
+        [
+          "0x79dce8",
+          "0x79dce8"
+        ],
+        [
+          "0x30466c0",
+          "0x30466c0"
+        ],
+        [
+          "0x64df4a0",
+          "0x635de30"
+        ],
+        [
+          "0x63f0a50",
+          "0x63f0a50"
+        ],
+        [
+          "0x36de940",
+          "0x36de940"
+        ],
+        [
+          "0x64df4c0",
+          "0x1680cab"
+        ],
+        [
+          "0x36d22b0",
+          "0x36d22b0"
+        ],
+        [
+          "0x63f0a50",
+          "0x63f0a50"
+        ],
+        [
+          "0x64df4c0",
+          "0x1680cab"
+        ]
+      ],
+      "names": [
+        "_rjem_malloc",
+        "alloc::raw_vec::handle_error",
+        "data",
+        "<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<alt_state_decode::votes::MarginTableId as serde_core::de::Deserialize>::deserialize::__Visitor>",
+        "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<row_reads::MarginTableSerde as serde_core::de::Deserialize>::deserialize::__Visitor>",
+        "<row_reads::MarginTable>::take_table",
+        "<alloc::raw_vec::RawVec<(alt_state_decode::votes::MarginTableId, row_reads::MarginTable)>>::grow_one",
+        "<alt_state_decode::L1Map<alt_state_decode::votes::MarginTableId, row_reads::MarginTable>>::from_unique_rows",
+        "<alloc::vec::Vec<(alt_state_decode::votes::MarginTableId, row_reads::MarginTable)> as core::ops::drop::Drop>::drop",
+        "_rjem_sdallocx",
+        "data",
+        "<rmp_serde::decode::Error as serde_core::de::Error>::custom::<&str>",
+        "_rjem_sdallocx",
+        "_Unwind_Resume",
+        "core::ptr::drop_in_place::<row_reads::MarginTable>",
+        "core::panicking::panic_in_cleanup",
+        "core::ptr::drop_in_place::<alloc::vec::Vec<(alt_state_decode::votes::MarginTableId, row_reads::MarginTable)>>",
+        "_Unwind_Resume",
+        "core::panicking::panic_in_cleanup"
+      ],
+      "constants": {
+        "0x7d251f": "MarginTableId",
+        "0x79dce8": "duplicate key"
+      },
+      "caller": "0x32bb470",
+      "site": "0x32bb5a5",
+      "unregistered_helper_checks": {
+        "0x2f6e330": {
+          "compiled": 768,
+          "target": 768,
+          "compiled_sha256": "7830c1cce4e04f1e4c6e02104a9923faf53439be46d51d92eb82da31260a7a71",
+          "target_sha256": "0f63e0a9bf85f0bc92908a3b0fca387ee3590c5c725930814c434875ff739e8c",
+          "qualified": true,
+          "raw": 745
+        },
+        "0x3349dc0": {
+          "compiled": 6739,
+          "target": 6813,
+          "compiled_sha256": "f33327f8b389e59d3887099bfcfe2ca996ce880c997b583150224fba7cd9c157",
+          "target_sha256": "38d0ba059a02d9f6c460548a55f5d0b7dcf48cea544805b2c235e13f308d9d82"
+        },
+        "0x3896d80": {
+          "compiled": 733,
+          "target": 315,
+          "compiled_sha256": "607b172d7207008a7cb70508c342c9426fb8833d5743796fe2da364ec90813b0",
+          "target_sha256": "72ee517912541ef20d16218987625582612a6c6f4d8f83087930ce36d3b3762e"
+        },
+        "0x43bc2f0": {
+          "compiled": 100,
+          "target": 100,
+          "compiled_sha256": "68729a6a612123bc0251b9dcba49df43419b94955f4368cf2ecec66f518b3c8c",
+          "target_sha256": "86a6fad2abd96a5e8608a54a8366d2bb7ea3c9037b0635543821a323c5d860d8",
+          "qualified": true,
+          "raw": 94
+        },
+        "0x3cb6450": {
+          "compiled": 442,
+          "target": 442,
+          "compiled_sha256": "d2430fc01d43e05a481ec158c7f423e63923d7dec97b1814beff954908cfd5a0",
+          "target_sha256": "25f2acddb71ea2136107adfa336b0bcbfeccf05c42dd6e68419c267495673c7b",
+          "qualified": true,
+          "raw": 399
+        },
+        "0x3da6b50": {
+          "compiled": 180,
+          "target": 372,
+          "compiled_sha256": "4386a3ac50d8dc0f212bcddbfa6d5b1488faadf4e78e3112e74de53240271b7a",
+          "target_sha256": "e41f892cb838a3daee69868eb8d50c8888ed187a1ac375df53e5fb24759abe28"
+        },
+        "0x30466c0": {
+          "compiled": 122,
+          "target": 122,
+          "compiled_sha256": "a060f4d1e093efa23a629b7cb839b7d6853c8283149a4b5a623b9ba0cffac1cf",
+          "target_sha256": "e8557692bc1ba10e4f7d6eb86f7cf98bc073a2ba2f89bee3b8fd1b2706dae9bb",
+          "qualified": true,
+          "raw": 106
+        },
+        "0x36de940": {
+          "compiled": 74,
+          "target": 203,
+          "compiled_sha256": "28a454cc06b1cbf4227843d33834c421e9dc0ae2a207ca169867e4130c0587b8",
+          "target_sha256": "3cfec0c41868fafca32878b89badeb5f92716ed041bd1a8c2f849c5c54b0d786"
+        },
+        "0x36d22b0": {
+          "compiled": 94,
+          "target": 94,
+          "compiled_sha256": "649ea231c151871e55a86374e69972aee55a8ad754e7a0c943003e08af08fdfc",
+          "target_sha256": "1c58b3c524ed852ba9f772920cee80858365159bbd3b2c4ab0fb37038fa20154",
+          "qualified": true,
+          "raw": 79
+        }
+      },
+      "body_sha256": "2fc36c1c74a29dacf84fc89b4baa217c5bb89b7f9061e5d3fd71ca31822b2c0c",
+      "target_body_sha256": "b4593ec2ff6fa6acd025566c0bea0a50bbeff4f19f18c66ce30957d609ed0e6e",
+      "exception_table": "ff9b390134009902000099029a01dc0800d0050bc40800db05e6010000c1070a9a0800cb077c0000c7080dd60801df080af10801e9080e00007f000000000000",
+      "cie": 17028612,
+      "fde": 18895576,
+      "lsda": 2899624,
+      "bytes": 1143,
+      "raw_equal_bytes": 1070,
+      "relocation_bytes": 76,
+      "non_relocation_bytes": 1067,
+      "equal_non_relocation_bytes": 1067,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        70,
+        71,
+        72,
+        73,
+        89,
+        90,
+        91,
+        92,
+        305,
+        306,
+        307,
+        308,
+        310,
+        311,
+        312,
+        313,
+        354,
+        355,
+        356,
+        357,
+        431,
+        432,
+        433,
+        434,
+        727,
+        728,
+        729,
+        730,
+        776,
+        777,
+        778,
+        967,
+        968,
+        969,
+        998,
+        999,
+        1000,
+        1001,
+        1026,
+        1027,
+        1028,
+        1029,
+        1037,
+        1038,
+        1039,
+        1080,
+        1081,
+        1082,
+        1083,
+        1088,
+        1089,
+        1090,
+        1091,
+        1104,
+        1105,
+        1106,
+        1107,
+        1112,
+        1113,
+        1114,
+        1115,
+        1125,
+        1126,
+        1127,
+        1128,
+        1133,
+        1134,
+        1135,
+        1136,
+        1139,
+        1140,
+        1141,
+        1142
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "start": 58055200,
+      "end": 58055830,
+      "offset": 1143,
+      "component": "foundation",
+      "dependency": null,
+      "symbol": "L1Map margin tables (model) <row_reads::Rows<alt_state_decode::votes::MarginTableId, row_reads::MarginTable> as serde_core::de::Visitor>::visit_map::<serde_json::de::MapAccess<serde_json::read::StrRead>>",
+      "relocations": [
+        {
+          "offset": 191,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 226,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 249,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 378,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 409,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 449,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 515,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 525,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 572,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 580,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 591,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 599,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 612,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 620,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 626,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        [
+          "0x3f479f0",
+          "0x3f479f0"
+        ],
+        [
+          "0x3f4c8f0",
+          "0x3f4c8f0"
+        ],
+        [
+          "0x3f4a540",
+          "0x3f4a540"
+        ],
+        [
+          "0x64e6698",
+          "0x43bc2f0"
+        ],
+        [
+          "0x3da6b50",
+          "0x3da6b50"
+        ],
+        [
+          "0x64df4a0",
+          "0x635de30"
+        ],
+        [
+          "0x3cb6450",
+          "0x3cb6450"
+        ],
+        [
+          "0x79dce8",
+          "0x79dce8"
+        ],
+        [
+          "0x46f3240",
+          "0x46f3240"
+        ],
+        [
+          "0x64df4a0",
+          "0x635de30"
+        ],
+        [
+          "0x63f0a50",
+          "0x63f0a50"
+        ],
+        [
+          "0x36de940",
+          "0x36de940"
+        ],
+        [
+          "0x64df4c0",
+          "0x1680cab"
+        ],
+        [
+          "0x36d22b0",
+          "0x36d22b0"
+        ],
+        [
+          "0x63f0a50",
+          "0x63f0a50"
+        ],
+        [
+          "0x64df4c0",
+          "0x1680cab"
+        ]
+      ],
+      "names": [
+        "<serde_json::de::MapAccess<_> as serde_core::de::MapAccess>::next_key_seed::has_next_key::<serde_json::read::StrRead>",
+        "<serde_json::de::MapKey<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_u32::<<core::num::nonzero::NonZero<u32> as serde_core::de::Deserialize>::deserialize::NonZeroVisitor>",
+        "<serde_json::de::MapAccess<serde_json::read::StrRead> as serde_core::de::MapAccess>::next_value_seed::<core::marker::PhantomData<row_reads::MarginTable>>",
+        "<alloc::raw_vec::RawVec<(alt_state_decode::votes::MarginTableId, row_reads::MarginTable)>>::grow_one",
+        "<alloc::vec::Vec<(alt_state_decode::votes::MarginTableId, row_reads::MarginTable)> as core::ops::drop::Drop>::drop",
+        "_rjem_sdallocx",
+        "<alt_state_decode::L1Map<alt_state_decode::votes::MarginTableId, row_reads::MarginTable>>::from_unique_rows",
+        "data",
+        "<serde_json::error::Error as serde_core::de::Error>::custom::<&str>",
+        "_rjem_sdallocx",
+        "_Unwind_Resume",
+        "core::ptr::drop_in_place::<row_reads::MarginTable>",
+        "core::panicking::panic_in_cleanup",
+        "core::ptr::drop_in_place::<alloc::vec::Vec<(alt_state_decode::votes::MarginTableId, row_reads::MarginTable)>>",
+        "_Unwind_Resume",
+        "core::panicking::panic_in_cleanup"
+      ],
+      "constants": {
+        "0x79dce8": "duplicate key"
+      },
+      "caller": "0x3caac10",
+      "site": "0x3caae42",
+      "unregistered_helper_checks": {
+        "0x3f479f0": {
+          "compiled": 355,
+          "target": 355,
+          "compiled_sha256": "33d8d4bc19c1c5e45ed686def3054508aaa22910d0f1495e1573baddd533f28d",
+          "target_sha256": "6eb1efec5234ad1bcd66c72ae007ea990963a935223c93f83529c53e790595fa",
+          "qualified": true,
+          "raw": 343
+        },
+        "0x3f4c8f0": {
+          "compiled": 182,
+          "target": 182,
+          "compiled_sha256": "97170cdcb1ecf5261fa171f408826432b4a179b47c1c636212fd725c7728e0dd",
+          "target_sha256": "20409be87a189f97558a6c6fad74218f1f348b67bfa364ba91f44f78bf45b40f",
+          "qualified": true,
+          "raw": 162
+        },
+        "0x3f4a540": {
+          "compiled": 242,
+          "target": 242,
+          "compiled_sha256": "207a47c567d6668d92ae00d6f41dbe269845d3a992ebdd8b1a044ca4da92e88c",
+          "target_sha256": "a8ec0c10059bc1ac13ac2bd0c428bd307772208b8a6ab97a245c978c98bedb35",
+          "qualified": true,
+          "raw": 223
+        },
+        "0x43bc2f0": {
+          "compiled": 100,
+          "target": 100,
+          "compiled_sha256": "68729a6a612123bc0251b9dcba49df43419b94955f4368cf2ecec66f518b3c8c",
+          "target_sha256": "86a6fad2abd96a5e8608a54a8366d2bb7ea3c9037b0635543821a323c5d860d8",
+          "qualified": true,
+          "raw": 94
+        },
+        "0x3da6b50": {
+          "compiled": 180,
+          "target": 372,
+          "compiled_sha256": "4386a3ac50d8dc0f212bcddbfa6d5b1488faadf4e78e3112e74de53240271b7a",
+          "target_sha256": "e41f892cb838a3daee69868eb8d50c8888ed187a1ac375df53e5fb24759abe28"
+        },
+        "0x3cb6450": {
+          "compiled": 442,
+          "target": 442,
+          "compiled_sha256": "d2430fc01d43e05a481ec158c7f423e63923d7dec97b1814beff954908cfd5a0",
+          "target_sha256": "25f2acddb71ea2136107adfa336b0bcbfeccf05c42dd6e68419c267495673c7b",
+          "qualified": true,
+          "raw": 399
+        },
+        "0x46f3240": {
+          "compiled": 123,
+          "target": 123,
+          "compiled_sha256": "4da4a9268ac24ae5fb46a3826596979da5c6eab424306dffed5c25c3413e15c3",
+          "target_sha256": "d98d079856f5c152d8f999c5aa3c3d7f8c4da40156761efc889930cdd5505b88",
+          "qualified": true,
+          "raw": 103
+        },
+        "0x36de940": {
+          "compiled": 74,
+          "target": 203,
+          "compiled_sha256": "28a454cc06b1cbf4227843d33834c421e9dc0ae2a207ca169867e4130c0587b8",
+          "target_sha256": "3cfec0c41868fafca32878b89badeb5f92716ed041bd1a8c2f849c5c54b0d786"
+        },
+        "0x36d22b0": {
+          "compiled": 94,
+          "target": 94,
+          "compiled_sha256": "649ea231c151871e55a86374e69972aee55a8ad754e7a0c943003e08af08fdfc",
+          "target_sha256": "1c58b3c524ed852ba9f772920cee80858365159bbd3b2c4ab0fb37038fa20154",
+          "qualified": true,
+          "raw": 79
+        }
+      },
+      "body_sha256": "7c1a5ef6a7f2c66e15d4c9aa1003b04dddedc1df870bf2f2e2e60bbd938e8ceb",
+      "target_body_sha256": "0cf68ca9b52de44adf3f27200e8a58fe8291ca710ebab400cdca5c8e4dedc306",
+      "exception_table": "ff9b2d0129b80145db0400ca020bc80400f4020a9e0400fe02cd010000cb0408d50401de040af00401e8040e00007f0000000000",
+      "cie": 17028612,
+      "fde": 18907516,
+      "lsda": 2904812,
+      "bytes": 630,
+      "raw_equal_bytes": 573,
+      "relocation_bytes": 64,
+      "non_relocation_bytes": 566,
+      "equal_non_relocation_bytes": 566,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        191,
+        192,
+        193,
+        226,
+        227,
+        228,
+        249,
+        250,
+        251,
+        337,
+        338,
+        339,
+        340,
+        378,
+        379,
+        380,
+        409,
+        410,
+        411,
+        412,
+        449,
+        450,
+        451,
+        515,
+        517,
+        518,
+        525,
+        526,
+        527,
+        572,
+        573,
+        574,
+        575,
+        580,
+        581,
+        582,
+        583,
+        591,
+        592,
+        593,
+        594,
+        599,
+        600,
+        601,
+        602,
+        612,
+        613,
+        614,
+        615,
+        620,
+        621,
+        622,
+        623,
+        626,
+        627,
+        628,
+        629
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}
