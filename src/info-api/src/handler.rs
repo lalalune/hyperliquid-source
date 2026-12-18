@@ -746,7 +746,10 @@ impl InfoApiServer {
                 body: self.snapshot.outcome_meta.to_json(),
             },
             InfoRequestKind::OutcomeDeployerLimits => {
-                let venue = extract_top_level_string_field(body, "venue").unwrap_or_default();
+                let venue = match extract_required_string_field(body, "venue") {
+                    Ok(v) => v,
+                    Err(resp) => return resp,
+                };
                 let limits = self
                     .snapshot
                     .outcome_deployer_limits
@@ -763,7 +766,10 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
-                let coin = extract_top_level_string_field(body, "coin").unwrap_or_default();
+                let coin = match extract_required_string_field(body, "coin") {
+                    Ok(c) => c,
+                    Err(resp) => return resp,
+                };
                 let data = self
                     .snapshot
                     .active_asset_data
@@ -926,7 +932,7 @@ impl InfoApiServer {
                 let Some(id) = extract_top_level_u64_field(body, "id")
                     .and_then(|value| u32::try_from(value).ok())
                 else {
-                    return invalid_numeric_request();
+                    return invalid_deserialize_request();
                 };
                 let table = self
                     .snapshot
@@ -970,7 +976,7 @@ impl InfoApiServer {
             }
             InfoRequestKind::BorrowLendReserveState => {
                 let Some(token) = extract_top_level_u64_field(body, "token") else {
-                    return invalid_numeric_request();
+                    return invalid_deserialize_request();
                 };
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
@@ -989,7 +995,10 @@ impl InfoApiServer {
                 ),
             },
             InfoRequestKind::PerpAnnotation => {
-                let coin = extract_top_level_string_field(body, "coin").unwrap_or_default();
+                let coin = match extract_required_string_field(body, "coin") {
+                    Ok(c) => c,
+                    Err(resp) => return resp,
+                };
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body: annotation_opt_json(self.snapshot.perp_annotations.get(&coin)),
@@ -1015,7 +1024,7 @@ impl InfoApiServer {
             },
             InfoRequestKind::TokenAnnotation => {
                 let Some(token) = extract_top_level_u64_field(body, "token") else {
-                    return invalid_numeric_request();
+                    return invalid_deserialize_request();
                 };
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
@@ -1033,7 +1042,7 @@ impl InfoApiServer {
             },
             InfoRequestKind::SettledOutcome => {
                 let Some(outcome) = extract_top_level_u64_field(body, "outcome") else {
-                    return invalid_numeric_request();
+                    return invalid_deserialize_request();
                 };
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
@@ -1042,7 +1051,7 @@ impl InfoApiServer {
             }
             InfoRequestKind::SettledQuestion => {
                 let Some(question) = extract_top_level_u64_field(body, "question") else {
-                    return invalid_numeric_request();
+                    return invalid_deserialize_request();
                 };
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
@@ -1059,7 +1068,7 @@ impl InfoApiServer {
             },
             InfoRequestKind::Aqav2InterestHistory => {
                 let Some(token) = extract_top_level_u64_field(body, "token") else {
-                    return invalid_numeric_request();
+                    return invalid_deserialize_request();
                 };
                 let rows = lookup_numeric(&self.snapshot.aqav2_interest_history, token)
                     .map(Vec::as_slice);
@@ -1198,6 +1207,16 @@ fn extract_required_address_field(body: &[u8], field: &str) -> Result<[u8; 20], 
     })
 }
 
+/// Extract a required top-level JSON string field (`coin`, `venue`).
+/// These variants declare the field as a plain string, so a missing or
+/// non-string value is a deserialize failure like a missing `user` or
+/// `token`; defaulting to `""` would silently answer a query for the
+/// empty coin/venue with a 200 instead. Optional string fields (`dex`)
+/// keep using `extract_top_level_string_field` with a default.
+fn extract_required_string_field(body: &[u8], field: &str) -> Result<String, InfoHttpResponse> {
+    extract_top_level_string_field(body, field).ok_or_else(invalid_deserialize_request)
+}
+
 /// Extract a top-level JSON string field using node #115's strict `node115-json-string-scanner`.
 pub fn extract_top_level_string_field(body: &[u8], target_key: &str) -> Option<String> {
     let value = top_level_value(body, target_key)?;
@@ -1238,8 +1257,10 @@ fn lookup_numeric<T>(map: &BTreeMap<u32, T>, id: u64) -> Option<&T> {
     map.get(&u32::try_from(id).ok()?)
 }
 
-// #115, 0x2f07444. These six variants all require the numeric field.
-fn invalid_numeric_request() -> InfoHttpResponse {
+// #115, 0x2f07444. The numeric-field variants and the required
+// string-field variants (`coin`, `venue`) all fail deserialization
+// the same way when their field is missing or mistyped.
+fn invalid_deserialize_request() -> InfoHttpResponse {
     InfoHttpResponse {
         status: 422,
         body: "Failed to deserialize the JSON body into the target type".to_string(),
@@ -1371,6 +1392,40 @@ fn json_quote(s: &str) -> String {
     }
     out.push('"');
     out
+}
+
+#[cfg(test)]
+mod required_string_field_tests {
+    use super::*;
+
+    #[test]
+    fn missing_or_non_string_coin_and_venue_are_deserialize_errors() {
+        for (body, field) in [
+            (&br#"{"type":"perpAnnotation"}"#[..], "coin"),
+            (&br#"{"type":"perpAnnotation","coin":123}"#[..], "coin"),
+            (&br#"{"type":"perpAnnotation","coin":null}"#[..], "coin"),
+            (&br#"{"type":"outcomeDeployerLimits"}"#[..], "venue"),
+            (&br#"{"type":"outcomeDeployerLimits","venue":true}"#[..], "venue"),
+        ] {
+            let err = extract_required_string_field(body, field).unwrap_err();
+            assert_eq!(err.status, 422, "{field} in {}", String::from_utf8_lossy(body));
+            assert_eq!(
+                err.body,
+                "Failed to deserialize the JSON body into the target type"
+            );
+        }
+        assert_eq!(
+            extract_required_string_field(br#"{"type":"perpAnnotation","coin":"BTC"}"#, "coin")
+                .unwrap(),
+            "BTC"
+        );
+        // An explicitly empty string is present and typed, so it passes
+        // extraction exactly as before; only absence/mistyping fails.
+        assert_eq!(
+            extract_required_string_field(br#"{"coin":""}"#, "coin").unwrap(),
+            ""
+        );
+    }
 }
 
 #[cfg(test)]
