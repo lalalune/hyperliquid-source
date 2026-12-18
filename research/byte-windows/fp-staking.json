@@ -25775,6 +25775,60 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-staking-restore-collect-3d6eee0",
+      "component": "staking",
+      "target": "node115",
+      "label": "Restore keys missing from active and retired signers (0x3d6eee0)",
+      "start": 64417504,
+      "end": 64418386,
+      "target_body_sha256": "2530e90e50fb0f7d729eb8eb8fd759a675e0b9887703085ce3b011c9be52906a",
+      "source": {
+        "path": "research/work-items/RE-008-staking-restore-collect-3d6eee0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "2530e90e50fb0f7d729eb8eb8fd759a675e0b9887703085ce3b011c9be52906a"
+      },
+      "source_kind": "first-party clean-room Rust rebuild",
+      "boundary_basis": "Full #115 FDE and rustc 1.95.0 section with thirteen PC-relative placements",
+      "evidence": "research/work-items/RE-008-staking-restore-collect-3d6eee0/census.json"
+    },
+    {
+      "id": "node115-staking-drain-collect-3d70460",
+      "component": "staking",
+      "target": "node115",
+      "label": "Withdrawal batch collection before balance debits (0x3d70460)",
+      "start": 64423008,
+      "end": 64423760,
+      "target_body_sha256": "ac84ecc96e1632b5abf10013f6af96ab7dfa4f1eb632834abfd214b4a71eff60",
+      "source": {
+        "path": "research/work-items/RE-008-staking-drain-collect-3d70460/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "ac84ecc96e1632b5abf10013f6af96ab7dfa4f1eb632834abfd214b4a71eff60"
+      },
+      "source_kind": "first-party clean-room Rust rebuild",
+      "boundary_basis": "Full #115 FDE and rustc 1.95.0 section with fifteen PC-relative placements",
+      "evidence": "research/work-items/RE-008-staking-drain-collect-3d70460/census.json"
+    },
+    {
+      "id": "node115-staking-vote-expiry-4230410",
+      "component": "staking",
+      "target": "node115",
+      "label": "Pending vote expiry first-key predicate (0x4230410)",
+      "start": 69403664,
+      "end": 69404394,
+      "target_body_sha256": "be77b431e027e805b5925465a507373414ce078be34d1e549adb6ec4a6342b0a",
+      "source": {
+        "path": "research/work-items/RE-008-staking-vote-expiry-4230410/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "be77b431e027e805b5925465a507373414ce078be34d1e549adb6ec4a6342b0a"
+      },
+      "source_kind": "first-party clean-room Rust rebuild",
+      "boundary_basis": "Full #115 FDE and rustc 1.95.0 section with two PLT32 placements",
+      "evidence": "research/work-items/RE-008-staking-vote-expiry-4230410/census.json"
     }
   ]
 }
