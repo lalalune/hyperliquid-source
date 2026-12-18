@@ -1,15 +1,15 @@
 {
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
-  "ledger_sha256": "33cd210af9424929513b895c3645af5c1eb339b317995816afac9b81303bd7c3",
+  "ledger_sha256": "27398ce94b9b3fbff5281bd7aaecaf28071f26f09d19efcc566088a6ed53bdd5",
   "scope": "upper-half body/derive/decoder rows of historical owner ledger; incomplete candidate set",
   "counts": {
     "exact-registration": {
-      "functions": 88,
-      "bytes": 104332
+      "functions": 93,
+      "bytes": 108785
     },
     "unregistered": {
-      "functions": 19,
-      "bytes": 60124
+      "functions": 14,
+      "bytes": 55671
     }
   },
   "negative_controls": 160,
@@ -238,8 +238,10 @@
       "kind": "derive",
       "evidence": "caller:0x4443c50;key:NormalChild",
       "body_sha256": "607dfb44182851b24484e1b611c4234f413d459057f4fd32a18ed7d0aeac21f4",
-      "status": "unregistered",
-      "registrations": [],
+      "status": "exact-registration",
+      "registrations": [
+        "serde-family-b-4447ba0"
+      ],
       "historical_compared": "no"
     },
     {
@@ -262,8 +264,10 @@
       "kind": "derive",
       "evidence": "caller:0x44a8150;key:childAddresses",
       "body_sha256": "ad1afe7d6dfc592eb7ac6afc86ae28642649060823ff2f59cef503460a517e96",
-      "status": "unregistered",
-      "registrations": [],
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-p01-444c4b0"
+      ],
       "historical_compared": "no"
     },
     {
@@ -362,8 +366,10 @@
       "kind": "derive",
       "evidence": "caller:0x44f4760;calls:0x444c4b0",
       "body_sha256": "ef8d41f907467608ad2faf8e7dac9a111df55a1e6df15b8f4ec5282441b3a57d",
-      "status": "unregistered",
-      "registrations": [],
+      "status": "exact-registration",
+      "registrations": [
+        "node115-p12-state-encode-44a8150"
+      ],
       "historical_compared": "no"
     },
     {
@@ -964,8 +970,10 @@
       "kind": "derive",
       "evidence": "caller:0x4d800c0;key:childAddresses",
       "body_sha256": "afd7dd96a9ffded4561ed658a77b2006a973042003af2095de82c64cb275c45e",
-      "status": "unregistered",
-      "registrations": [],
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-p01-4d63610"
+      ],
       "historical_compared": "no"
     },
     {
@@ -1129,8 +1137,10 @@
       "kind": "derive",
       "evidence": "caller:0x4e0afa0;calls:0x4d63610",
       "body_sha256": "7bed670a0fbf0c8fa3055f517b7100e70ff8ab608fb85300d43337a39b174676",
-      "status": "unregistered",
-      "registrations": [],
+      "status": "exact-registration",
+      "registrations": [
+        "node115-p12-state-encode-4d800c0"
+      ],
       "historical_compared": "no"
     },
     {
