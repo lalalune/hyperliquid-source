@@ -2,6 +2,7 @@
 import argparse
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -275,6 +276,19 @@ def build_delta(records, bodies_sha, census_sha):
     return dict(windows=windows, evidence_sha256={source: bodies_sha, evidence: census_sha})
 
 
+def replay_key(doc):
+    """Keep helper identity and sharing while abstracting Rust symbol disambiguators."""
+    out = json.loads(json.dumps(doc))
+    seen = {}
+    for record in out["records"]:
+        for row in record["relocations"]:
+            sym = row["symbol"]
+            if sym.startswith(".text._ZN") and re.search(r"17h[0-9a-f]{16}E$", sym):
+                # Distinct instances of one generic must remain distinct in the same order.
+                row["symbol"] = (sym[:-20], seen.setdefault(sym, len(seen)))
+    return out
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--builds", type=Path, nargs=2)
@@ -294,5 +308,9 @@ if __name__ == "__main__":
         if args.write:
             bodies.write_bytes(blob)
             census.write_text(json.dumps(doc, indent=1) + "\n")
-        assert (blob, doc) == (bodies.read_bytes(), json.loads(census.read_text()))
+        saved = json.loads(census.read_text())
+        assert blob == bodies.read_bytes() and replay_key(doc) == replay_key(saved)
+        if doc != saved:
+            print("Rust symbol hash suffixes differ from saved run")
+
     verify(node, bodies.read_bytes(), json.loads(census.read_text()))

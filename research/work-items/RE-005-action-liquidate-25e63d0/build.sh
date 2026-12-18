@@ -9,7 +9,7 @@ export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/$out/deps}" CARGO_BUILD_JOBS=2
 rustc +1.95.0 --version
 cargo +1.95.0 --version
 sha256sum "${manifest%/*}/Cargo.lock" "$d/driver.rs" "$d/../RE-005-i3912-pretty-liquidate/profile.py"
-RUSTFLAGS="-C save-temps" cargo +1.95.0 build --manifest-path "$manifest" \
+RUSTFLAGS="-C save-temps --remap-path-prefix=$PWD=." cargo +1.95.0 build --manifest-path "$manifest" \
     -p serde -p rmp-serde -p rmp -p tikv-jemallocator -p node115-alt-trading-action-serialize \
     --offline --locked --release --target "$target" >"$out/deps.log" 2>&1 || { tail -30 "$out/deps.log"; exit 1; }
 deps="$CARGO_TARGET_DIR/$target/release/deps"
@@ -45,7 +45,7 @@ path.write_text(s[:b] + body + s[c:])
 PY
     sha256sum "$dir"/src/{ser,error}.rs
     libraries serde_core itoa memchr zmij
-    flags=(--remap-path-prefix="$out=liquidate" --edition=2021 -Copt-level=3 -Coverflow-checks=yes --target "$target" -L "dependency=$deps")
+    flags=(--remap-path-prefix="$PWD=." --remap-path-prefix="$out=liquidate" --edition=2021 -Copt-level=3 -Coverflow-checks=yes --target "$target" -L "dependency=$deps")
     rustc +1.95.0 "${flags[@]}" --crate-name serde_json --crate-type lib -Cembed-bitcode=yes \
         "${args[@]}" --cfg 'feature="raw_value"' --cfg 'feature="std"' --cfg 'feature="unbounded_depth"' \
         --cfg 'fast_arithmetic="64"' --out-dir "$dir" "$dir/src/lib.rs"
