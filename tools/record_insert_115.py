@@ -89,6 +89,14 @@ TYPE_TABLE = 0x0F
 TYPE_CLASS_BITS = 0x100081  # bits 0, 7, 20: those types bump
 # owner+0xa78 (the bit test at 0x5f0ee31..0x5f0ee46)
 
+def _is_null_pointer(value):
+    # A pointer slot is a qword: None or an exact integer wrapping
+    # to zero at 64 bits is the null pointer; opaque tokens and
+    # nonzero values stay live.
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 # Product vtable slots and their GOT canonicals.
 GOT = {
     0x10: (0x64ED748, 0x5F04CF0),
@@ -401,7 +409,7 @@ def dispatch_commit(product, context, keybuf, map_value=None):
     slot-0x40 arm; otherwise slots 0x30, then 0x28, then
     0x38 are tried in order."""
     slots = product["slots"]
-    if context is None:
+    if _is_null_pointer(context):
         if slots[0x40] == "canonical":
             return ("ok", 0x38)
         result = slots[0x40](keybuf)
@@ -463,6 +471,15 @@ def install_shared(owner):
     return count
 
 
+def _try_again(out, events):
+    # 0x5f0f2b8..0x5f0f30d builds Status(13) in the saved out record.
+    # As on Corruption, the returned message represents the heap
+    # allocation. The model clears its address slot and preserves padding.
+    out[0:6] = bytes((STATUS_TRY_AGAIN, 0, 0, 0, 0, 0))
+    out[8:16] = bytes(8)
+    return ("try_again", TRY_AGAIN_MESSAGE, events)
+
+
 def record_insert(owner, out, part1, part2, keypart, typ,
                   direct=None, protection=None, flag=0,
                   context=None, counters=None, hash64=None):
@@ -476,8 +493,19 @@ def record_insert(owner, out, part1, part2, keypart, typ,
     `context` the stack context pointer or None; `counters`
     the counters struct or None; `hash64` the injected
     64-bit hash (data, length, seed) -> int. Returns
-    (status, events) where status is 'ok', 'corruption' or
+    (status, message, events) where status is 'ok', 'corruption' or
     'try_again' and events lists the phases that ran."""
+    if type(out) is not bytearray or len(out) != 16:
+        # The status store at the tail (and on the corruption
+        # arm) slice-assigns bytes 0..5 and 8..15: a short
+        # bytearray silently grows under slice assignment --
+        # a 2-byte out comes back 14 bytes, still short of the
+        # 16-byte struct -- a list takes the zero bytes as
+        # ints, and an immutable out only faults after the
+        # owner counters, bloom and min-install already ran.
+        # Refuse a malformed out before any phase mutates
+        # anything.
+        raise ValueError("out must be a 16-byte bytearray")
     events = []
     width = owner["width"]
     product = pick_product(owner, typ)
@@ -525,7 +553,7 @@ def record_insert(owner, out, part1, part2, keypart, typ,
             product, context, bytes(keybuf[:total]))
         events.append("commit:%#x" % callee)
         if outcome != "ok":
-            return ("try_again", TRY_AGAIN_MESSAGE, events)
+            return _try_again(out, events)
         # The caller's counters struct (0x5f0eb0a..0x5f0eb21);
         # this path never touches the owner counter fields.
         if counters is not None:
@@ -544,7 +572,7 @@ def record_insert(owner, out, part1, part2, keypart, typ,
                 product, bytes(keybuf[:total]), value_slot)
             events.append("map:%#x" % callee)
             if outcome != "ok":
-                return ("try_again", TRY_AGAIN_MESSAGE, events)
+                return _try_again(out, events)
         else:
             # The +0xc78 gate is absent or false: the direct
             # arm runs the slot-0x10 check and slot 0x8.
@@ -552,7 +580,7 @@ def record_insert(owner, out, part1, part2, keypart, typ,
                 product, bytes(keybuf[:total]))
             events.append("direct:%#x" % callee)
             if outcome != "ok":
-                return ("try_again", TRY_AGAIN_MESSAGE, events)
+                return _try_again(out, events)
         # The owner counter fields (0x5f0ee09..0x5f0ee46);
         # this path never touches the caller's counters struct.
         owner["a70"] += 1
