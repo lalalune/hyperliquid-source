@@ -133,6 +133,20 @@ def test_bool_and_float_callee_components_refuse():
             except ValueError:
                 pass
 
+
+def test_non_tuple_callee_result_refuses():
+    # A dict result would unpack to its keys and be summed as if
+    # they were the (scaled, clamped) registers.
+    for bad in ({5: "x", 7: "y"}, [5, 7], "ab"):
+        header = _chain(["a"])
+        try:
+            list_scaled_pair_sum(header, lambda *a: bad, 0, 0)
+            raise AssertionError("non-tuple callee result did not raise")
+        except ValueError:
+            pass
+    header = _chain(["a"])
+    assert list_scaled_pair_sum(header, lambda *a: (5, 7), 0, 0) == (5, 7)
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
@@ -144,3 +158,4 @@ def _run():
 
 if __name__ == "__main__":
     _run()
+

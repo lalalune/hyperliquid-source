@@ -72,7 +72,14 @@ def list_scaled_pair_sum(header, pair_total, arg1, arg2):
         guard += 1
         if guard > 1 << 20:
             raise ValueError("list chain does not terminate at the header")
-        scaled, clamped = pair_total(node.payload, arg1, arg2)
+        result = pair_total(node.payload, arg1, arg2)
+        # The callee returns the (rax, rdx) register pair: unpacking
+        # alone would silently sum a dict by its keys, a str by its
+        # characters, or any two-element iterable, none of which is
+        # the documented pair shape.
+        if type(result) is not tuple or len(result) != 2:
+            raise ValueError("callee must return an exact (scaled, clamped) tuple")
+        scaled, clamped = result
         # Both callee components are qword registers.
         scaled_sum = (scaled_sum
                       + _exact_qword(scaled, "scaled")) & MASK
