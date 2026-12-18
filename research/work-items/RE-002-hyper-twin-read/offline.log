@@ -1,0 +1,39 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 5.0.7 0.33
+research/work-items/RE-002-hyper-body-pair/lib.rs: OK
+research/work-items/RE-002-hyper-remote-poll/probe.toml: OK
+research/work-items/RE-002-hyper-remote-poll/probe.lock: OK
+research/work-items/RE-002-i3929-p01-hyper-fork-client/harness/hyper-fork.patch: OK
+research/work-items/RE-002-i3929-harness-same-extent-census/bodies.bin: OK
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+12 0x2afe4c0 0x221460 maybe_notify 1153 978 977 80 True [('0x2e29a10', 969, True), ('0x2ab0780', 209, True)]
+12 0x2afe950 0x2218f0 force_io_read 431 364 363 32 True [('0x2e29a10', 969, True), ('0x2ab0780', 209, True)]
+12 0x2aff2e0 0x221df0 poll_read_body 2009 None None 0 None [('0x2afe4c0', 1153, True)]
+12 0x172a140 0x18d0b0 maybe_notify 1153 978 977 80 True [('0x175bc10', 969, True), ('0x17263b0', 209, True)]
+12 0x172a5d0 0x18d540 force_io_read 431 364 363 32 True [('0x175bc10', 969, True), ('0x17263b0', 209, True)]
+12 0x172aad0 0x18da40 poll_read_body 2009 1781 1777 92 True [('0x172a140', 1153, True)]
+4 0x2afe4c0 0x1b8320 maybe_notify 1153 978 977 80 True [('0x2e29a10', 925, False), ('0x2ab0780', 173, False)]
+4 0x2afe950 0x1b87b0 force_io_read 431 364 363 32 True [('0x2e29a10', 925, False), ('0x2ab0780', 173, False)]
+4 0x2aff2e0 0x1b8960 poll_read_body 2006 1782 1778 92 True [('0x2afe4c0', 1153, True)]
+4 0x172a140 0x1984e0 maybe_notify 1153 978 977 80 True [('0x175bc10', 969, True), ('0x17263b0', 209, True)]
+4 0x172a5d0 0x198970 force_io_read 431 364 363 32 True [('0x175bc10', 969, True), ('0x17263b0', 209, True)]
+4 0x172aad0 0x198b20 poll_read_body 2009 447 441 0 False [('0x172a140', 1153, True)]
+3 0x2afe4c0 0x1d92d0 maybe_notify 1153 977 976 0 False [('0x2e29a10', 969, True), ('0x2ab0780', 206, False)]
+3 0x2afe950 0x1d9760 force_io_read 431 363 362 0 False [('0x2e29a10', 969, True), ('0x2ab0780', 206, False)]
+3 0x2aff2e0 0x1d9910 poll_read_body 2009 None None 0 None [('0x2afe4c0', 1153, False)]
+3 0x172a140 0x184fe0 maybe_notify 1153 977 976 0 False [('0x175bc10', 969, True), ('0x17263b0', 206, False)]
+3 0x172a5d0 0x185470 force_io_read 431 363 362 0 False [('0x175bc10', 969, True), ('0x17263b0', 206, False)]
+3 0x172aad0 0x185620 poll_read_body 2006 None None 0 None [('0x172a140', 1153, False)]
+2 0x2afe4c0 0x1effb0 maybe_notify 1153 978 977 80 True [('0x2e29a10', 925, False), ('0x2ab0780', 209, True)]
+2 0x2afe950 0x1f0440 force_io_read 431 364 363 32 True [('0x2e29a10', 925, False), ('0x2ab0780', 209, True)]
+2 0x2aff2e0 0x1f05f0 poll_read_body 2006 1782 1778 92 True [('0x2afe4c0', 1153, True)]
+2 0x172a140 0x1788a0 maybe_notify 1153 978 977 80 True [('0x175bc10', 969, True), ('0x17263b0', 209, True)]
+2 0x172a5d0 0x178d30 force_io_read 431 364 363 32 True [('0x175bc10', 969, True), ('0x17263b0', 209, True)]
+2 0x172aad0 0x178ee0 poll_read_body 2006 None None 0 None [('0x172a140', 1153, True)]

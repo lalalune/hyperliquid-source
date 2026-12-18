@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 11593 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 11595 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 66,483,619/83,719,936 | 79.41193% |
-| Target .text bytes raw-equal | 63,741,635/83,719,936 | 76.13675% |
-| Target .text bytes relocation-qualified | 66,393,774/83,719,936 | 79.30462% |
+| Target .text bytes compared | 66,485,625/83,719,936 | 79.41433% |
+| Target .text bytes raw-equal | 63,743,420/83,719,936 | 76.13888% |
+| Target .text bytes relocation-qualified | 66,397,760/83,719,936 | 79.30938% |
 | Non-.text file-backed bytes compared | 6,047,883/22,176,096 | 27.27208% |
 | Non-.text file-backed bytes raw-equal | 6,047,883/22,176,096 | 27.27208% |
-| Whole-ELF bytes compared | 72,531,502/105,896,032 | 68.49313% |
-| Whole-ELF bytes raw-equal | 69,789,518/105,896,032 | 65.90381% |
+| Whole-ELF bytes compared | 72,533,508/105,896,032 | 68.49502% |
+| Whole-ELF bytes raw-equal | 69,791,303/105,896,032 | 65.90549% |
 | First-party .text bytes compared | 18,581,621/83,719,936 | 22.19498% |
-| Indexed unwind starts with a comparison window at the same address | 124,900/135,313 | 92.30451% |
+| Indexed unwind starts with a comparison window at the same address | 124,901/135,313 | 92.30525% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,464/11,593 | 98.89% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,466/11,595 | 98.89% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 6,908,640/7,103,842 (97.25%) | 9,820/19,589 (50.13%) | 19,577/19,589 (99.94%) |
 | node115 | rust-std | 505,121/525,050 (96.20%) | 610/1,276 (47.81%) | 1,273/1,276 (99.76%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 25,285,639/26,607,076 (95.03%) | 36,548/59,379 (61.55%) | 59,244/59,379 (99.77%) |
+| node115 | vendored-crates | 25,287,424/26,609,082 (95.03%) | 36,548/59,380 (61.55%) | 59,248/59,380 (99.78%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -147,11 +147,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 66,483,619/83,719,936 bytes (79.41193%). Raw-equal positions: 63,741,635/83,719,936 (76.13675%). Whole ELF reproduced: no.
+Compared .text: 66,485,625/83,719,936 bytes (79.41433%). Raw-equal positions: 63,743,420/83,719,936 (76.13888%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,047,883/22,176,096 bytes (27.27208%). Raw-equal positions: 6,047,883/22,176,096 (27.27208%).
 
-Of 135,313 node #115 unwind-index entries, 124,900 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 124,901 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -43459,6 +43459,7 @@ Of 135,313 node #115 unwind-index entries, 124,900 start at the address of a com
 | [hyper-tls 0.5.0 HttpsConnector::call with Hyper 0.14.16 address override probe](../research/work-items/RE-002-tls-override-call/records.json) | `0x294f1a0..0x294f512` | Rust 1.95.0 ThinLTO hyper-tls 0.5.0 | 769/882 (87.19%) |
 | [Hyper 0.14.16 fork probe client::connect::http::ConnectingTcpRemote::new](../research/work-items/RE-002-hyper-override-socket/records.json) | `0x2e7d9e0..0x2e7db4f` | Rust 1.95.0 ThinLTO Hyper 0.14.16 with URL override | 327/367 (89.10%) |
 | [Hyper 0.14.16 fork HttpConnector::call future with displayed URI override](../research/work-items/RE-002-hyper-dns-caller/records.json) | `0x17457f0..0x17480df` | Rust 1.95.0 ThinLTO Hyper 0.14.16 with URL override | 9,515/10,479 (90.80%) |
+| [Hyper 0.14.16 H1 Conn::poll_read_body (4 root CGUs)](../research/work-items/RE-002-hyper-twin-read/records.json) | `0x2aff2e0..0x2affab6` | Rust 1.95.0 ThinLTO, two Hyper TLS clients | 1,782/2,006 (88.83%) |
 | [serde_core (1.0.229) _ZN10serde_core2de7Visitor20visit_newtype_struct17h00e282e3b060f57cE](../research/work-items/RE-002-node115-serde-visitor-link/predictions.tsv) | `0x271da00..0x271da74` | placed published-crate rebuild | 116/116 (100.00%) |
 | [serde_core (1.0.229) _ZN10serde_core2de7Visitor20visit_newtype_struct17h00859775e92354a6E](../research/work-items/RE-002-node115-serde-visitor-link/predictions.tsv) | `0x271da80..0x271dae9` | placed published-crate rebuild | 105/105 (100.00%) |
 | [serde_core (1.0.229) _ZN10serde_core2de7Visitor20visit_newtype_struct17h00859775e92354a6E](../research/work-items/RE-002-node115-serde-visitor-link/predictions.tsv) | `0x271daf0..0x271db59` | placed published-crate rebuild | 105/105 (100.00%) |
@@ -122371,8 +122372,8 @@ Of 135,313 node #115 unwind-index entries, 124,900 start at the address of a com
 | [futures_util relocation-qualified match: _ZN57_$LT$T$u20$as$u20$futures_util..fns..FnOnce1$LT$A$GT$$GT$9call_once17h2b8fb96375214956E](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2afc080..0x2afc249` | published-crate rebuild | 393/457 (86.00%) |
 | [futures_util relocation-qualified match: _ZN57_$LT$T$u20$as$u20$futures_util..fns..FnOnce1$LT$A$GT$$GT$9call_once17h7b82d66dbfad9600E](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2afc250..0x2afc47b` | published-crate rebuild | 475/555 (85.59%) |
 | [futures_util relocation-qualified match: _ZN57_$LT$T$u20$as$u20$futures_util..fns..FnOnce1$LT$A$GT$$GT$9call_once17h031fa6e0b9f223aeE](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2afcbe0..0x2afce06` | published-crate rebuild | 470/550 (85.45%) |
-| [hyper unmatched same-extent candidate: _ZN5hyper5proto2h14conn21Conn$LT$I$C$B$C$T$GT$12maybe_notify17h9afdbd28a1caf205E](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2afe4c0..0x2afe941` | published-crate rebuild | 977/1,153 (84.74%) |
-| [hyper unmatched same-extent candidate: _ZN5hyper5proto2h14conn21Conn$LT$I$C$B$C$T$GT$13force_io_read17ha7fbe50e403907c1E](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2afe950..0x2afeaff` | published-crate rebuild | 363/431 (84.22%) |
+| [Hyper 0.14.16 H1 Conn::maybe_notify (12 root CGUs)](../research/work-items/RE-002-hyper-twin-read/records.json) | `0x2afe4c0..0x2afe941` | Rust 1.95.0 ThinLTO, two Hyper TLS clients | 978/1,153 (84.82%) |
+| [Hyper 0.14.16 H1 Conn::force_io_read (12 root CGUs)](../research/work-items/RE-002-hyper-twin-read/records.json) | `0x2afe950..0x2afeaff` | Rust 1.95.0 ThinLTO, two Hyper TLS clients | 364/431 (84.45%) |
 | [tokio::runtime::task::core::Core<T, S>::set_stage (0x2b30e30): 10 of 14 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x2b30e30..0x2b30fc4` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 346/404 (85.64%) |
 | [tokio::runtime::task::core::Core<T, S>::set_stage (0x2b31510): 10 of 14 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x2b31510..0x2b316a4` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 346/404 (85.64%) |
 | [tokio::runtime::task::core::Core<T, S>::set_stage (0x2b31810): 10 of 14 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x2b31810..0x2b319a4` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 346/404 (85.64%) |
@@ -123287,7 +123288,7 @@ Of 135,313 node #115 unwind-index entries, 124,900 start at the address of a com
 | [core::ptr::drop_in_place, type not identified (0x2ca2260): 4 of 4 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x2ca2260..0x2ca22ba` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 74/90 (82.22%) |
 | [tokio unmatched same-extent candidate: _ZN4core3ptr86drop_in_place$LT$tokio..fs..read..read$LT$$RF$str$GT$..$u7b$$u7b$closure$u7d$$u7d$](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x2ca6960..0x2ca69a5` | published-crate rebuild | 60/69 (86.96%) |
 | [core::ptr::drop_in_place, type not identified: same compiled body as 0x56435c0, 2 of 2 destinations equal](../research/work-items/RE-002-node115-partial-sibling-bodies/census.json) | `0x2caaaf0..0x2caab84` | Rust 1.95.0 body of another registered window, reused for a copy of the same code | 140/148 (94.59%) |
-| [hyper unmatched same-extent candidate: _ZN5hyper5error5Error14new_body_write17hf95e47162771cb28E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x2cc9fe0..0x2cca16c` | published-crate rebuild | 335/396 (84.60%) |
+| [Hyper Error::new_body_write via h2 send_eos_frame at 0x2b91650](../research/work-items/RE-002-hyper-body-pair/records.json) | `0x2cc9fe0..0x2cca16c` | Rust 1.95.0 ThinLTO Hyper 0.14.16 dual client probe | 336/396 (84.85%) |
 | [axum unmatched same-extent candidate: _ZN101_$LT$axum..extension..Extension$LT$T$GT$$u20$as$u20$axum_core..extract..FromRequestParts$L](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x2cf0080..0x2cf02bb` | published-crate rebuild | 495/571 (86.69%) |
 | [serde_core Position visit_bytes (0x2cf1d70)](../research/work-items/RE-002-node115-serde-fee-position-visitors/comparison.json) | `0x2cf1d70..0x2cf1ded` | Rust 1.95.0 ThinLTO serde_core 1.0.229 FeeTrial/Position probe with unchanged compiler relocations | 106/125 (84.80%) |
 | [serde_core Position visit_str (0x2cf7b40)](../research/work-items/RE-002-node115-serde-fee-position-visitors/comparison.json) | `0x2cf7b40..0x2cf7bbd` | Rust 1.95.0 ThinLTO serde_core 1.0.229 FeeTrial/Position probe with unchanged compiler relocations | 106/125 (84.80%) |
