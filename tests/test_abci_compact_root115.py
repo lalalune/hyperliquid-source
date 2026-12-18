@@ -255,16 +255,20 @@ class CompactRootEvidenceTests(unittest.TestCase):
         self.assertEqual((rows[-1][2], rows[-1][3]), (0x370, 0x3908))
 
     def test_capture_opcode_truncation_and_slot_corruption(self):
-        raw = bytearray(self.read(0x4e34d06, 0x4e35155 - 0x4e34d06))
+        # parse_captures requires exact bytes, so each corrupted copy is
+        # converted back to bytes and pinned to the check it targets
+        # rather than the type guard.
+        raw = bytes(self.read(0x4e34d06, 0x4e35155 - 0x4e34d06))
+        self.assertEqual(len(subject.parse_captures(raw)), 74)
         broken = bytearray(raw)
         broken[23] ^= 1
-        with self.assertRaises(ValueError):
-            subject.parse_captures(broken)
+        with self.assertRaisesRegex(ValueError, 'unsupported capture instruction'):
+            subject.parse_captures(bytes(broken))
         broken = bytearray(raw)
         broken[23 + 11] ^= 8
-        with self.assertRaises(ValueError):
-            subject.parse_captures(broken)
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, 'capture stack slots not contiguous'):
+            subject.parse_captures(bytes(broken))
+        with self.assertRaisesRegex(ValueError, 'invalid first capture'):
             subject.parse_captures(raw[:-1])
 
     def test_captures_require_exact_raw_and_start(self):
