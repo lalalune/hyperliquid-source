@@ -38,5 +38,20 @@ class OptionsStringParser(unittest.TestCase):
         self.assertGreater(controls["refuse_whitespace_key_rule_disagreements"], 0)
 
 
+class OptionsStringShape(unittest.TestCase):
+    def test_non_string_surrogate_and_negative_offset_refuse(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import options_string_parser_115 as model
+
+        for bad in (None, b"a=1", ["a=1"], "a=\ud800"):
+            with self.assertRaises(ValueError):
+                model.parse(bad)
+        for bad_start in (-1, True, 1.0):
+            with self.assertRaises(ValueError):
+                model.next_token("a;b", bad_start)
+        self.assertEqual(model.parse("a=1"), (0, "", {"a": "1"}))
+        self.assertEqual(model.next_token("a;b", 0), (None, "a", 1))
+
+
 if __name__ == "__main__":
     unittest.main()
