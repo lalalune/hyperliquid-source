@@ -5,8 +5,9 @@ Linux x86-64 node #115, SHA-256
 Base `043140db1f03cf49f10d462436a5f385ad28abb3`. Independent MIT Rust
 in src/action-dispatch/src/{fees,fees/quote_tests,vault/netting,
 vault/netting/settlement}.rs and tests/handler_admission/vault/netting.rs.
-The question is what 0x4485d69 produces for each non-special child.
-This removes the fee callback used in RE-010-node115-netting-settlement.
+The question is what 0x4485d69 and a direct call to 0x3c15ba0 produce
+for each non-special child, with and without a builder. This removes the fee
+callback used in RE-010-node115-netting-settlement.
 Only the two downstream event methods remain on that interface.
 
 ## Observations and interpretation
@@ -57,6 +58,19 @@ Only the two downstream event methods remain on that interface.
   or uses zero for an exactly zero sum. It applies the fraction to the
   signed fee left after referral. The truncated share and saturating
   remainder become the two distribution words at +0x78 and +0x80.
+* Direct input +0x20 is the optional builder pointer. Builder +0x18 holds
+  unsigned fee units, converted to double, divided by 100,000 and multiplied
+  by the actual signed-nonnegative notional at 0x3c15f4e. The finite,
+  nonnegative truncated explicit charge increases debit and builder +0x40,
+  independently of the base fee. The fixtures use an empty share list;
+  nonempty share cloning is not inferred here.
+* For a positive integer base fee, 0x3c160c5 calls 0x3c154d0 with the
+  builder and user keys. Nonzero mode returns no builder stake reward.
+  Mode zero selects the builder and user discount tiers without a volume
+  cutoff, floors their difference at zero, and then multiplies by user
+  +0x78. A positive truncated reward at 0x3c16293 suppresses ordinary
+  referral, subtracts from the distributable base fee and adds to builder
+  +0x40. It does not change debit. Zero reward falls through to referral.
 
 ## Evidence and checks
 
@@ -64,6 +78,7 @@ Only the two downstream event methods remain on that interface.
 e=research/work-items/RE-010-node115-netting-fees
 python3 -B "$e/verify.py"
 python3 -B "$e/quotes.py"
+python3 -B "$e/builder_quotes.py"
 cargo test --offline --locked --manifest-path src/action-dispatch/Cargo.toml --lib --test handler_admission netting
 (cd "$e" && sha256sum -c MANIFEST.sha256)
 ```
@@ -82,6 +97,23 @@ of 0x3c15810 over 559,077 interpreted instructions. Thirteen isolated
 operand or arithmetic mutations each change the projected output.
 The captured program was never run.
 
+The separate builder generator authenticates the exact FDE extents and raw
+SHA-256 for 0x3c15ba0, 0x3c154d0, 0x3c17390, 0x3c15810 and the volume
+iterator 0x4561f70. It checks both indirect call edges, four slots and the
+100,000, infinity and signed-conversion constants. Its 768 direct-call
+vectors include absent and present builders, zero and positive explicit
+charges, zero, positive and negative base fees, zero and positive rewards,
+both modes, absent and present referral, tier boundaries, zero and extreme
+notionals, truncation and nonfinite products. It visits 508/593 quote,
+182/205 builder-helper, 112/133 discount, 207/231 referral-helper and 31/34
+volume-iterator instructions in 324,039 interpreted steps. Paired cases
+prove that 593 units move from referral to builder while debit remains
+2,375 and distribution remains [0, 1782]; explicit units add 1,000 to both
+debit and builder payout. Ten instruction/constant mutations and one call
+slot mutation each change a projected output. The fixture SHA-256 is
+02db2e091e893a5fb581dc99284db504ed1546d5c4d60b1b1cebdec72b34de02.
+Python 3.12.3 and Rust 1.95.0 produced the builder evidence.
+
 The Rust checks agree on all 1,536 recorded debit, rebate, trial,
 referral presence, address, amount and distribution tuples. Synthetic
 magnitudes include out-of-policy values to check saturation and
@@ -95,9 +127,10 @@ strict Clippy and 209 dispatch tests per profile passed. Other offline
 suites passed 12 vault, nine quantity source, 11 clearinghouse, 11
 quantity notification, six fee trial, eight shared, 66 wire, 88 exchange
 and ten local reconstructed-node integration tests. Local paths in
-Cargo logs are abbreviated.
+Cargo logs are abbreviated. The new focused replay separately passes both
+quote tests, including all 768 builder tuples and builder amounts.
 
-Builder-present fills, physical storage, the record's inactive bytes,
+Nonempty builder-share cloning and caller storage, physical storage, the record's inactive bytes,
 report payloads, caller-side event emission and crediting in other
 exchange phases remain outside this packet. The caller supplies the
 DEX view and coherent fee settings. No additional matched bytes or
