@@ -681,11 +681,19 @@ impl InfoHttpRouter {
             };
         }
         let user_ip = UserIp::from_headers(peer_ip, headers);
+        // The rate limiter charges the header-resolved client IP,
+        // but `handle_post`'s only use of its address argument is
+        // the `fileSnapshot` localhost gate, which is a property of
+        // the socket peer: passing `user_ip` there lets any remote
+        // client pass the gate by naming `127.0.0.1` in a proxy
+        // header (`cf-connecting-ip: 127.0.0.1`), and conversely
+        // blocks a genuinely local peer whose proxy header names a
+        // remote client. Hand the gate the peer as presented.
         let kind = match parse_info_request_kind(body) {
             Ok(k) => k,
             Err(_) => {
                 // Delegate parse error formatting to InfoApiServer for consistent 422 responses.
-                return self.server.handle_post(user_ip.ip(), body, elapsed_secs);
+                return self.server.handle_post(peer_ip, body, elapsed_secs);
             }
         };
         // Deserialization precedes the handler in the node, and the
@@ -697,7 +705,7 @@ impl InfoHttpRouter {
         // refuses before the handler runs. Delegate to `handle_post`
         // so the 422 body and request counting stay as they are.
         if validate_request_fields(kind, body).is_err() {
-            return self.server.handle_post(user_ip.ip(), body, elapsed_secs);
+            return self.server.handle_post(peer_ip, body, elapsed_secs);
         }
         if let Err(rej) = self
             .rate_limiter
@@ -711,7 +719,7 @@ impl InfoHttpRouter {
                 ),
             };
         }
-        self.server.handle_post(user_ip.ip(), body, elapsed_secs)
+        self.server.handle_post(peer_ip, body, elapsed_secs)
     }
 }
 
@@ -1370,6 +1378,58 @@ mod tests {
             0.0,
         );
         assert_eq!(limited.status, HTTP_STATUS_TOO_MANY_REQUESTS);
+    }
+
+    #[test]
+    fn a_proxy_header_cannot_name_the_localhost_peer() {
+        use crate::handler::{InfoApiServer, InfoStateSnapshot};
+        use global_constants::ChainName;
+
+        let body: &[u8] = br#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"snap.bin"}"#;
+        let router = || {
+            InfoHttpRouter::new(
+                InfoApiServer::new(InfoStateSnapshot::new(ChainName::Mainnet, 0, 0)),
+                InfoRequestRateLimiter::new(1_200, 60_000),
+            )
+        };
+        // Remote socket peer naming 127.0.0.1 in a proxy header:
+        // the localhost gate sees the peer, so the reply is the
+        // non-localhost `null`, not the local dispatch (500 for the
+        // unloaded state in this snapshot). The rate limiter still
+        // charges the header-resolved client IP (weight 60).
+        let remote: IpAddr = "192.0.2.1".parse().unwrap();
+        let mut router_remote = router();
+        let reply = router_remote.route(
+            "POST",
+            INFO_HTTP_PATH,
+            remote,
+            [("cf-connecting-ip", "127.0.0.1")],
+            body,
+            1_000,
+            0.0,
+        );
+        assert_eq!((reply.status, reply.body.as_str()), (HTTP_STATUS_OK, "null"));
+        assert_eq!(
+            router_remote
+                .rate_limiter
+                .used_weight("127.0.0.1".parse().unwrap(), 1_000),
+            60
+        );
+        assert_eq!(router_remote.rate_limiter.used_weight(remote, 1_000), 0);
+        // A genuinely local peer whose proxy header names a remote
+        // client still passes the gate and reaches dispatch.
+        let local: IpAddr = "127.0.0.1".parse().unwrap();
+        let mut router_local = router();
+        let reply = router_local.route(
+            "POST",
+            INFO_HTTP_PATH,
+            local,
+            [("cf-connecting-ip", "203.0.113.8")],
+            body,
+            1_000,
+            0.0,
+        );
+        assert_eq!(reply.status, HTTP_STATUS_INTERNAL_ERROR);
     }
 
     #[test]
