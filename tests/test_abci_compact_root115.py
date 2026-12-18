@@ -138,6 +138,23 @@ class CompactRootEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.relative_relocations(data, secs, [0x1234])
 
+    def test_relocations_and_lsda_require_exact_bytes_data(self):
+        class FakeBytes(bytes):
+            pass
+        data, secs = self.relocation_fixture((0x1234, 8, 0x5678))
+        self.assertEqual(subject.relative_relocations(data, secs, [0x1234])[0x1234][0],
+                         0x5678)
+        ldata, lsecs, fde = self.lsda_fixture(b'\xff\xff\x01\x04\x02\x05\x10\x00')
+        self.assertEqual(subject.parse_lsda(ldata, lsecs, fde)[0][1], 0x102)
+        for bad in (FakeBytes(data), bytearray(data)):
+            with self.subTest(data=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.relative_relocations(bad, secs, [0x1234])
+        for bad in (FakeBytes(ldata), bytearray(ldata)):
+            with self.subTest(data=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.parse_lsda(bad, lsecs, fde)
+
     def test_relocation_duplicate_missing_and_truncated(self):
         data, secs = self.relocation_fixture((0x1234, 8, 1), (0x1234, 8, 2))
         with self.assertRaises(ValueError):
