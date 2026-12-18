@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 11956 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 11957 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 67,163,888/83,719,936 | 80.22449% |
-| Target .text bytes raw-equal | 64,395,895/83,719,936 | 76.91823% |
-| Target .text bytes relocation-qualified | 67,088,455/83,719,936 | 80.13438% |
+| Target .text bytes compared | 67,164,411/83,719,936 | 80.22511% |
+| Target .text bytes raw-equal | 64,396,377/83,719,936 | 76.91881% |
+| Target .text bytes relocation-qualified | 67,088,978/83,719,936 | 80.13501% |
 | Non-.text file-backed bytes compared | 6,496,005/22,176,096 | 29.29283% |
 | Non-.text file-backed bytes raw-equal | 6,496,005/22,176,096 | 29.29283% |
-| Whole-ELF bytes compared | 73,659,893/105,896,032 | 69.55869% |
-| Whole-ELF bytes raw-equal | 70,891,900/105,896,032 | 66.94481% |
+| Whole-ELF bytes compared | 73,660,416/105,896,032 | 69.55918% |
+| Whole-ELF bytes raw-equal | 70,892,382/105,896,032 | 66.94527% |
 | First-party .text bytes compared | 18,841,739/83,719,936 | 22.50568% |
-| Indexed unwind starts with a comparison window at the same address | 125,573/135,313 | 92.80187% |
+| Indexed unwind starts with a comparison window at the same address | 125,574/135,313 | 92.80261% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,827/11,956 | 98.92% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,828/11,957 | 98.92% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -81,7 +81,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,448,186/6,590,839 (97.84%) | 5,584/10,284 (54.30%) | 10,278/10,284 (99.94%) |
+| node115 | rust-alloc | 6,448,668/6,591,362 (97.84%) | 5,584/10,285 (54.29%) | 10,279/10,285 (99.94%) |
 | node115 | rust-core | 6,943,258/7,142,165 (97.22%) | 9,820/19,652 (49.97%) | 19,640/19,652 (99.94%) |
 | node115 | rust-std | 507,901/527,910 (96.21%) | 610/1,278 (47.73%) | 1,275/1,278 (99.77%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -149,11 +149,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 67,163,888/83,719,936 bytes (80.22449%). Raw-equal positions: 64,395,895/83,719,936 (76.91823%). Whole ELF reproduced: no.
+Compared .text: 67,164,411/83,719,936 bytes (80.22511%). Raw-equal positions: 64,396,377/83,719,936 (76.91881%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,496,005/22,176,096 bytes (29.29283%). Raw-equal positions: 6,496,005/22,176,096 (29.29283%).
 
-Of 135,313 node #115 unwind-index entries, 125,573 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 125,574 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -23103,12 +23103,17 @@ Of 135,313 node #115 unwind-index entries, 125,573 start at the address of a com
 | [<alloc::collections::btree::map::BTreeMap<state::Input, state::Result> as core::iter::traits::collect::FromIterator<(state::Input, state::Result)>>::from_iter::<alloc::collections::vec_deque::into_iter::IntoIter<(state::Input, state::Result)>> (representative layout, 0x3881700)](../research/work-items/RE-001-precompile-promote-3881700/census.json) | `0x3881700..0x38818d5` | Rust 1.95.0 alloc BTreeMap from_iter, representative 88-byte row | 414/469 (88.27%) |
 | [BTreeMap clone_subtree for margin table IDs and 64-byte tables (0x2469120)](../research/work-items/RE-010-i3919-exchange-perp-meta-clone/census.json) | `0x2469120..0x2469909` | Rust 1.95.0, MIT PerpMeta and BTreeMap probe | 1,840/2,025 (90.86%) |
 | [Stake weight Vec dedup_by on 32-byte keys (0x3d9b3f0)](../research/work-items/RE-008-staking-stake-dedup-3d9b3f0/census.json) | `0x3d9b3f0..0x3d9b555` | sysroot-crate rebuild | 357/357 (100.00%) |
-| [<alloc::collections::btree::map::BTreeMap<state::Address, (alloc::collections::btree::map::BTreeMap<state::Address, ()>, u64)> as core::iter::traits::collect::FromIterator<(state::Address, (alloc::collections::btree::map::BTreeMap<state::Address, ()>, u64))>>::from_iter::<alloc::collections::vec_deque::into_iter::IntoIter<(state::Address, (alloc::collections::btree::map::BTreeMap<state::Address, ()>, u64))>> (representative layout, 0x3884c80)](../research/work-items/RE-001-ring-rows-3884c80/census.json) | `0x3884c80..0x3884e55` | Rust 1.95.0 alloc BTreeMap from_iter, representative 56-byte row | 414/469 (88.27%) |
-| [<alloc::collections::btree::map::BTreeMap<state::Key, core::option::Option<[u64; 4: usize]>> as core::iter::traits::collect::FromIterator<(state::Key, core::option::Option<[u64; 4: usize]>)>>::from_iter::<alloc::collections::vec_deque::into_iter::IntoIter<(state::Key, core::option::Option<[u64; 4: usize]>)>> (representative layout, 0x38859c0)](../research/work-items/RE-001-ring-rows-3884c80/census.json) | `0x38859c0..0x3885b5d` | Rust 1.95.0 alloc BTreeMap from_iter, representative 56-byte row | 379/413 (91.77%) |
-| [L1Map deque search, 176-byte key and 128-byte value (layout model)](../research/work-items/RE-001-node115-l1map-action-search/census.json) | `0x4555d80..0x4555f31` | Rust 1.95.0 alloc VecDeque::binary_search_by | 413/433 (95.38%) |
+| [alloc Vec::from_iter over cloned bridge voter keys (0x3daacf0)](../research/work-items/RE-010-i3917-bridge-voter-vectors/records.json) | `0x3daacf0..0x3dab038` | rustc 1.95.0 linked ThinLTO bridge tracker probe | 810/840 (96.43%) |
+| [alloc Vec::from_iter over cloned bridge voter keys (0x3dd9f10)](../research/work-items/RE-010-i3917-bridge-voter-vectors/records.json) | `0x3dd9f10..0x3dda220` | rustc 1.95.0 linked ThinLTO bridge tracker probe | 755/784 (96.30%) |
 | [BTreeSet::from_iter, 20-byte keys borrowed from 96-byte rows (0x22bb880)](../research/work-items/RE-001-node115-borrowed-address-sets/census.json) | `0x22bb880..0x22bbd19` | Rust 1.95.0 ThinLTO, layout representatives | 1,130/1,177 (96.01%) |
 | [BTreeSet::from_iter, 20-byte keys borrowed from 20-byte rows (0x22bdb00)](../research/work-items/RE-001-node115-borrowed-address-sets/census.json) | `0x22bdb00..0x22bdf99` | Rust 1.95.0 ThinLTO, layout representatives | 1,130/1,177 (96.01%) |
 | [BTreeSet::from_iter, 20-byte keys borrowed from 96-byte rows (0x22bdfa0)](../research/work-items/RE-001-node115-borrowed-address-sets/census.json) | `0x22bdfa0..0x22be439` | Rust 1.95.0 ThinLTO, layout representatives | 1,130/1,177 (96.01%) |
+| [BTreeSet::from_iter, four-byte values from 24-byte rows (0x22baf90)](../research/work-items/RE-001-node115-filtered-row-sets/census.json) | `0x22baf90..0x22bb2ed` | Rust 1.95.0 ThinLTO, layout representatives | 820/861 (95.24%) |
+| [BTreeSet::from_iter, 20-byte keys filtered from 248-byte rows (0x22bce50)](../research/work-items/RE-001-node115-filtered-row-sets/census.json) | `0x22bce50..0x22bd161` | Rust 1.95.0 ThinLTO, layout representatives | 744/785 (94.78%) |
+| [<alloc::collections::btree::map::BTreeMap<state::Address, (alloc::collections::btree::map::BTreeMap<state::Address, ()>, u64)> as core::iter::traits::collect::FromIterator<(state::Address, (alloc::collections::btree::map::BTreeMap<state::Address, ()>, u64))>>::from_iter::<alloc::collections::vec_deque::into_iter::IntoIter<(state::Address, (alloc::collections::btree::map::BTreeMap<state::Address, ()>, u64))>> (representative layout, 0x3884c80)](../research/work-items/RE-001-ring-rows-3884c80/census.json) | `0x3884c80..0x3884e55` | Rust 1.95.0 alloc BTreeMap from_iter, representative 56-byte row | 414/469 (88.27%) |
+| [<alloc::collections::btree::map::BTreeMap<state::Key, core::option::Option<[u64; 4: usize]>> as core::iter::traits::collect::FromIterator<(state::Key, core::option::Option<[u64; 4: usize]>)>>::from_iter::<alloc::collections::vec_deque::into_iter::IntoIter<(state::Key, core::option::Option<[u64; 4: usize]>)>> (representative layout, 0x38859c0)](../research/work-items/RE-001-ring-rows-3884c80/census.json) | `0x38859c0..0x3885b5d` | Rust 1.95.0 alloc BTreeMap from_iter, representative 56-byte row | 379/413 (91.77%) |
+| [L1Map deque search, 176-byte key and 128-byte value (layout model)](../research/work-items/RE-001-node115-l1map-action-search/census.json) | `0x4555d80..0x4555f31` | Rust 1.95.0 alloc VecDeque::binary_search_by | 413/433 (95.38%) |
+| [BTreeMap vacant event insertion in deposit tracker (0x370d730)](../research/work-items/RE-010-i3917-bridge-event-vacancy/records.json) | `0x370d730..0x370d93b` | rustc 1.95.0 linked ThinLTO bridge tracker probe | 482/523 (92.16%) |
 | [<alloc::collections::btree::map::BTreeMap<state::Account, u64> as core::iter::traits::collect::FromIterator<(state::Account, u64)>>::from_iter::<alloc::collections::vec_deque::into_iter::IntoIter<(state::Account, u64)>> (representative layout, 0x388b2b0)](../research/work-items/RE-001-event-promote-388ce10/census.json) | `0x388b2b0..0x388b43c` | Rust 1.95.0 alloc BTreeMap from_iter, representative ring layout | 362/396 (91.41%) |
 | [<alloc::collections::btree::map::BTreeMap<state::Hash, state::Proposal> as core::iter::traits::collect::FromIterator<(state::Hash, state::Proposal)>>::from_iter::<alloc::collections::vec_deque::into_iter::IntoIter<(state::Hash, state::Proposal)>> (representative layout, 0x388c290)](../research/work-items/RE-001-event-promote-388ce10/census.json) | `0x388c290..0x388c443` | Rust 1.95.0 alloc BTreeMap from_iter, representative ring layout | 391/435 (89.89%) |
 | [<alloc::collections::btree::map::BTreeMap<state::EventId, state::Deposit> as core::iter::traits::collect::FromIterator<(state::EventId, state::Deposit)>>::from_iter::<alloc::collections::vec_deque::into_iter::IntoIter<(state::EventId, state::Deposit)>> (representative layout, 0x388ce10)](../research/work-items/RE-001-event-promote-388ce10/census.json) | `0x388ce10..0x388cfb1` | Rust 1.95.0 alloc BTreeMap from_iter, representative ring layout | 383/417 (91.85%) |
@@ -23117,10 +23122,6 @@ Of 135,313 node #115 unwind-index entries, 125,573 start at the address of a com
 | [<alloc::collections::btree::map::BTreeMap<state::Key, state::Data> as core::iter::traits::collect::FromIterator<(state::Key, state::Data)>>::from_iter::<alloc::collections::vec_deque::into_iter::IntoIter<(state::Key, state::Data)>> (representative layout, 0x38933f0)](../research/work-items/RE-001-subdeployer-3892680/census.json) | `0x38933f0..0x38935d4` | Rust 1.95.0 alloc BTreeMap from_iter, representative ring layout | 429/484 (88.64%) |
 | [BTreeSet from chained validator addresses (0x451d300)](../research/work-items/RE-008-staking-validator-union-451d300/census.json) | `0x451d300..0x451d48b` | sysroot-crate rebuild | 355/395 (89.87%) |
 | [Vec from cloned extra addresses and profile keys (0x3dd08a0)](../research/work-items/RE-008-staking-validator-union-451d300/census.json) | `0x3dd08a0..0x3dd0d63` | sysroot-crate rebuild | 1,176/1,219 (96.47%) |
-| [alloc Vec::from_iter over cloned bridge voter keys (0x3daacf0)](../research/work-items/RE-010-i3917-bridge-voter-vectors/records.json) | `0x3daacf0..0x3dab038` | rustc 1.95.0 linked ThinLTO bridge tracker probe | 810/840 (96.43%) |
-| [alloc Vec::from_iter over cloned bridge voter keys (0x3dd9f10)](../research/work-items/RE-010-i3917-bridge-voter-vectors/records.json) | `0x3dd9f10..0x3dda220` | rustc 1.95.0 linked ThinLTO bridge tracker probe | 755/784 (96.30%) |
-| [BTreeSet::from_iter, four-byte values from 24-byte rows (0x22baf90)](../research/work-items/RE-001-node115-filtered-row-sets/census.json) | `0x22baf90..0x22bb2ed` | Rust 1.95.0 ThinLTO, layout representatives | 820/861 (95.24%) |
-| [BTreeSet::from_iter, 20-byte keys filtered from 248-byte rows (0x22bce50)](../research/work-items/RE-001-node115-filtered-row-sets/census.json) | `0x22bce50..0x22bd161` | Rust 1.95.0 ThinLTO, layout representatives | 744/785 (94.78%) |
 | [alloc (rustc-1.95.0-sysroot) <btree_map::IntoIter<K,V> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x393bc90)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x393bc90..0x393bd0a` | sysroot-crate rebuild | 98/122 (80.33%) |
 | [alloc (rustc-1.95.0-sysroot) <vec::IntoIter<(K,V)> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x3d61f60)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x3d61f60..0x3d61fe4` | sysroot-crate rebuild | 124/132 (93.94%) |
 | [alloc (rustc-1.95.0-sysroot) <Vec<T> as Drop>::drop (element loop) for a probe element layout [stand-in types; owner unknown] (0x3da7670)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x3da7670..0x3da76e7` | sysroot-crate rebuild | 103/119 (86.55%) |
