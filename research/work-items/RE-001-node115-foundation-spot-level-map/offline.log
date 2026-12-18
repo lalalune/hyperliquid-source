@@ -1,0 +1,63 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2fd7260 0x2fd864f calls 0x2f72ba0
+0x2f72ba0 0x2f72e28 calls 0x38aa820
+0x38aa820 0x38aa8e6 calls 0x325b610
+0x325b610 0x325b8c7 calls 0x2f60ee0
+0x2f60ee0 0x2f61182 calls 0x326f4a0
+0x326f4a0 0x326f687 calls 0x32be700
+0x32be700 0x32be835 calls 0x373fab0
+0x373fab0 0x373fc4e calls 0x30cd250
+0x2fd8638 0x7c61ad Books
+0x2fda9c7 0x795a65 spot_books
+0x373facf cmp r12d, 0x1e1e
+0x373fae2 je 0x373fb09
+0x373fb9f je 0x373fe71
+0x373fc37 cmp bpl, 9
+0x373fc3b jne 0x373fe6c
+0x373fc88 je 0x373fe9d
+0x373fe45 je 0x373ff23
+0x33ed2bf test edx, edx
+0x33ed2c1 je 0x33ed4fd
+0x33ed2c7 bswap edx
+0x33ed2c9 movsxd rax, edx
+0x33ed2cc mov qword ptr [rdi + 8], rax
+0x33ed2d0 jmp 0x33ed4c6
+0x33ed465 test rdx, rdx
+0x33ed468 je 0x33ed4fd
+0x33ed46e bswap rdx
+0x33ed471 jmp 0x33ed4c2
+0x33ed4ae bswap rdx
+0x33ed4bd test rdx, rdx
+0x33ed4c0 jle 0x33ed508
+0x33ed4c6 mov byte ptr [rdi], 9
+signed +0x294 test, je, bswap, movsxd
+row/vector 0x36d0ba0 0x36d4140
+0x373fab0 1262 1188 1186 19 {'0x64622f0': 'failed to fill whole buffer', '0x79dce8': 'duplicate key'}
+helper 0x33ed210 851 865 None None
+helper 0x30cd250 7016 7014 None None
+helper 0x43bcc20 88 100 None None
+helper 0x3cb3d30 462 462 True 420
+helper 0x3da3510 228 228 True 205
+helper 0x30466c0 122 122 True 106
+helper 0x36d0ba0 128 128 True 109
+helper 0x36d4140 100 100 True 85
+rejected alternate drop 0x36d4140 at 0x373ff77
+rejected alternate drop 0x3da3510 at 0x373ff77
+signed +0x294 test, je, bswap, movsxd
+row/vector 0x36d0ba0 0x36d4140
+0x373fab0 1262 1188 1186 19 {'0x64622f0': 'failed to fill whole buffer', '0x79dce8': 'duplicate key'}
+helper 0x33ed210 851 865 None None
+helper 0x30cd250 7016 7014 None None
+helper 0x43bcc20 88 100 None None
+helper 0x3cb3d30 462 462 True 420
+helper 0x3da3510 228 228 True 205
+helper 0x30466c0 122 122 True 106
+helper 0x36d0ba0 128 128 True 109
+helper 0x36d4140 100 100 True 85
+rejected alternate drop 0x36d4140 at 0x373ff77
+rejected alternate drop 0x3da3510 at 0x373ff77
+unsigned +0xa0 bswap, +0xaa test, jle, zero extend
+same map, unsigned reader 862 152d62bcdfdda3f0ccfc2dd5041330b1d32ada9c9ebe72412a966fa02694859a rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <core::num::nonzero::NonZero<u64> as serde_core::de::Deserialize>::deserialize::NonZeroVisitor>
+bodies.bin 692d0acfcd098b83fbd5eddc3158221dc251fa84b6b67dd214535e5ea6e227b9
+census.json 5660bf791beddda2e33af541eb7ed04533771f8196f5ac1b692e4ddd377250a3
+verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls

@@ -1,0 +1,368 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows_total": 1,
+  "bytes_total": 1262,
+  "raw_equal_bytes": 1188,
+  "windows": [
+    {
+      "start": 57932464,
+      "end": 57933726,
+      "offset": 0,
+      "component": "foundation",
+      "dependency": null,
+      "symbol": "L1Map spot price levels (model) <row_reads::Rows<row_reads::Price, alt_state_decode::book::Level<alt_state_decode::book::SpotMarket>> as serde_core::de::Visitor>::visit_map::<&mut rmp_serde::decode::MapAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>",
+      "relocations": [
+        {
+          "offset": 66,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 175,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 371,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 415,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 840,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 886,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 966,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1080,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1114,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1142,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1152,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1199,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1207,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1223,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1231,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1244,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1252,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1258,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        [
+          "0x64df480",
+          "0x6355830"
+        ],
+        [
+          "0x64df498",
+          "0x141e264"
+        ],
+        [
+          "0x64df508",
+          "0x64df508"
+        ],
+        [
+          "0x64e2578",
+          "0x33ed210"
+        ],
+        [
+          "0x30cd250",
+          "0x30cd250"
+        ],
+        [
+          "0x64e6978",
+          "0x43bcc20"
+        ],
+        [
+          "0x3cb3d30",
+          "0x3cb3d30"
+        ],
+        [
+          "0x64622f0",
+          "0x64622f0"
+        ],
+        [
+          "0x3da3510",
+          "0x3da3510"
+        ],
+        [
+          "0x64df4a0",
+          "0x635de30"
+        ],
+        [
+          "0x79dce8",
+          "0x79dce8"
+        ],
+        [
+          "0x30466c0",
+          "0x30466c0"
+        ],
+        [
+          "0x64df4a0",
+          "0x635de30"
+        ],
+        [
+          "0x63f0a50",
+          "0x63f0a50"
+        ],
+        [
+          "0x36d0ba0",
+          "0x36d0ba0"
+        ],
+        [
+          "0x64df4c0",
+          "0x1680cab"
+        ],
+        [
+          "0x36d4140",
+          "0x36d4140"
+        ],
+        [
+          "0x63f0a50",
+          "0x63f0a50"
+        ],
+        [
+          "0x64df4c0",
+          "0x1680cab"
+        ]
+      ],
+      "names": [
+        "_rjem_malloc",
+        "alloc::raw_vec::handle_error",
+        "memcpy",
+        "rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <core::num::nonzero::NonZero<i64> as serde_core::de::Deserialize>::deserialize::NonZeroVisitor>",
+        "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::Level<_> as serde_core::de::Deserialize>::deserialize::__Visitor<alt_state_decode::book::SpotMarket>>",
+        "<alloc::raw_vec::RawVec<(row_reads::Price, alt_state_decode::book::Level<alt_state_decode::book::SpotMarket>)>>::grow_one",
+        "<alt_state_decode::L1Map<row_reads::Price, alt_state_decode::book::Level<alt_state_decode::book::SpotMarket>>>::from_unique_rows",
+        "data",
+        "<alloc::vec::Vec<(row_reads::Price, alt_state_decode::book::Level<alt_state_decode::book::SpotMarket>)> as core::ops::drop::Drop>::drop",
+        "_rjem_sdallocx",
+        "data",
+        "<rmp_serde::decode::Error as serde_core::de::Error>::custom::<&str>",
+        "_rjem_sdallocx",
+        "_Unwind_Resume",
+        "core::ptr::drop_in_place::<(row_reads::Price, alt_state_decode::book::Level<alt_state_decode::book::SpotMarket>)>",
+        "core::panicking::panic_in_cleanup",
+        "core::ptr::drop_in_place::<alloc::vec::Vec<(row_reads::Price, alt_state_decode::book::Level<alt_state_decode::book::SpotMarket>)>>",
+        "_Unwind_Resume",
+        "core::panicking::panic_in_cleanup"
+      ],
+      "constants": {
+        "0x64622f0": "failed to fill whole buffer",
+        "0x79dce8": "duplicate key"
+      },
+      "caller": "0x32be700",
+      "site": "0x32be835",
+      "unregistered_helper_checks": {
+        "0x33ed210": {
+          "compiled": 851,
+          "target": 865,
+          "compiled_sha256": "bdd402125f0265b7443348a5fd3dac570f874d3b1a569226438fd4df64694d47",
+          "target_sha256": "d7fdfb1c976cc002bd1fbd7102495d6c8fff9abc534aa23945fd1a153487d2ed"
+        },
+        "0x30cd250": {
+          "compiled": 7016,
+          "target": 7014,
+          "compiled_sha256": "9deb4762ed97cf0447838168e431051cf93a0e540b2e1f26057da2af1af1f43c",
+          "target_sha256": "eb6f246edff166c676657795b7e4f1838da314f65379711820d56329b32ae171"
+        },
+        "0x43bcc20": {
+          "compiled": 88,
+          "target": 100,
+          "compiled_sha256": "b4eabdf6b31bb9fa11d86fe9223b5bb7752ef1bbe6dd1a766f80cb10463f74ad",
+          "target_sha256": "080eceec8b423bd266f1956fdb4e5c82d72b50ea3f3c4f920dbe1c346e11d78a"
+        },
+        "0x3cb3d30": {
+          "compiled": 462,
+          "target": 462,
+          "compiled_sha256": "5c64f649a3812fa6220cd32af533287d91f1eb9e5bf6dfa347f851198190bb09",
+          "target_sha256": "039a902b6590295003756c6ec234af3bc0d9a5159f82e80995280974ff67b4ac",
+          "qualified": true,
+          "raw": 420
+        },
+        "0x3da3510": {
+          "compiled": 228,
+          "target": 228,
+          "compiled_sha256": "63fc52df2ae559595d5eafcc6d9963a3ea2d6f3b5a07d17c22bedf67ac40efc6",
+          "target_sha256": "666433395aa4e4a36ced6d1e4065dd41ccb3dc94a05ae5e3945df947270e68cb",
+          "qualified": true,
+          "raw": 205
+        },
+        "0x30466c0": {
+          "compiled": 122,
+          "target": 122,
+          "compiled_sha256": "a060f4d1e093efa23a629b7cb839b7d6853c8283149a4b5a623b9ba0cffac1cf",
+          "target_sha256": "e8557692bc1ba10e4f7d6eb86f7cf98bc073a2ba2f89bee3b8fd1b2706dae9bb",
+          "qualified": true,
+          "raw": 106
+        },
+        "0x36d0ba0": {
+          "compiled": 128,
+          "target": 128,
+          "compiled_sha256": "feed1546a247909c62d74a7dfaf082e97a5b7acc12faf1a3a5788083db5649ad",
+          "target_sha256": "a455285819dc3b52f78ec69d0addded2d263871a70987a7d49af911d535b9d2a",
+          "qualified": true,
+          "raw": 109
+        },
+        "0x36d4140": {
+          "compiled": 100,
+          "target": 100,
+          "compiled_sha256": "29869891508418ddf35b70fc53850a018be0357a2cb0ab8f7b225bd54585d824",
+          "target_sha256": "08de68ae3cf7ed4138765b80e93105540ab709e0cbd9b0a1247dc01e92c75ab8",
+          "qualified": true,
+          "raw": 85
+        }
+      },
+      "body_sha256": "692d0acfcd098b83fbd5eddc3158221dc251fa84b6b67dd214535e5ea6e227b9",
+      "target_body_sha256": "79be1aeba8cbdeddf4b7a89a1f24db1ae7b383b62835d1a5ac46b231b10491b7",
+      "exception_table": "ff9b39013400e0020000e00243d30900c1060bbb0900cc06e6010000b2080a8e0900bc0882010000be090dcd0901d6090ae80901e0090e00007f000000000000",
+      "cie": 17028612,
+      "fde": 18894484,
+      "lsda": 2899060,
+      "bytes": 1262,
+      "raw_equal_bytes": 1188,
+      "relocation_bytes": 76,
+      "non_relocation_bytes": 1186,
+      "equal_non_relocation_bytes": 1186,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        66,
+        67,
+        68,
+        69,
+        85,
+        86,
+        87,
+        88,
+        175,
+        176,
+        177,
+        178,
+        371,
+        372,
+        373,
+        374,
+        415,
+        416,
+        417,
+        418,
+        840,
+        841,
+        842,
+        843,
+        886,
+        887,
+        888,
+        966,
+        967,
+        968,
+        969,
+        1080,
+        1081,
+        1082,
+        1114,
+        1115,
+        1116,
+        1117,
+        1142,
+        1143,
+        1144,
+        1145,
+        1152,
+        1153,
+        1154,
+        1155,
+        1199,
+        1200,
+        1201,
+        1202,
+        1207,
+        1208,
+        1209,
+        1210,
+        1223,
+        1224,
+        1225,
+        1226,
+        1231,
+        1232,
+        1233,
+        1234,
+        1244,
+        1245,
+        1246,
+        1247,
+        1252,
+        1253,
+        1254,
+        1255,
+        1258,
+        1259,
+        1260,
+        1261
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}
