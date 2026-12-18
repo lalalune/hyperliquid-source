@@ -142,6 +142,93 @@ def test_terms_and_unread_arms_at_native_width():
     assert refresh((1 << 64) + 7, True)["cached_total"] == 7
 
 
+def test_exact_ints_reject_subclass_spellings():
+    # An int subclass masks through its own __and__: before the
+    # fix a subclass term 0 read as qword 1, a subclass limit 0
+    # read as limit 1 (positive arm), a subclass seed 10 read
+    # as seed 11, and subclass base/field/total values each
+    # read one higher than their face value.
+    class Spelling(int):
+        def __and__(self, other):
+            return int.__and__(self, other) + 1
+
+    def expect_raises(fn, label):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
+
+    expect_raises(lambda: element_terms(Payload(Spelling(0), 0, 0)),
+                  "subclass slot_a50 did not raise")
+    expect_raises(lambda: element_terms(Payload(0, Spelling(0), 0)),
+                  "subclass slot_a58 did not raise")
+    expect_raises(lambda: aggregate([Payload(0, 0, Spelling(0))], []),
+                  "subclass direct did not raise")
+    payload = Payload(0, 0, 0)
+    payload.direct = Spelling(0)
+    expect_raises(lambda: element_terms(payload),
+                  "mutated subclass direct did not raise")
+    expect_raises(
+        lambda: threshold_check(Spelling(0), 10, 4, 7, 0, 0),
+        "subclass limit38 did not raise")
+    expect_raises(
+        lambda: threshold_check(0, Spelling(10), 4, 7, 0, 0),
+        "subclass seed30 did not raise")
+    expect_raises(
+        lambda: threshold_check(100, 0, 0, 0, Spelling(99), 0),
+        "subclass base did not raise")
+    expect_raises(
+        lambda: threshold_check(0, 10, Spelling(10), 0, 0, 0),
+        "subclass field10 did not raise")
+    expect_raises(lambda: refresh(Spelling(0), True),
+                  "subclass refresh total did not raise")
+    # Unread arms stay unread, subclass spellings included, and
+    # genuine wide values still read at native width.
+    assert threshold_check(
+        10, Spelling(0), Spelling(0), Spelling(0), 4, 6) is True
+    assert threshold_check(
+        0, 0, Spelling(0), Spelling(0), Spelling(0),
+        Spelling(0)) is False
+    assert element_terms(Payload(1 << 64, 5, -1)) == 4
+    assert refresh((1 << 64) + 7, True)["cached_total"] == 7
+
+
+def test_ranges_and_refresh_flag_are_exact():
+    # A generator second list is truthy even when empty, so the
+    # distinguished terms were subtracted for an empty range (and
+    # demanded when absent); a dict/string range walked its
+    # keys/characters instead of refusing.
+    def expect_raises(fn, label):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
+
+    expect_raises(lambda: aggregate([], (p for p in []),
+                                    Payload(9, 9, 9)),
+                  "empty generator list2 did not raise")
+    expect_raises(lambda: aggregate([], (p for p in [])),
+                  "empty generator list2 without distinguished")
+    expect_raises(lambda: aggregate({Payload(1, 1, 1): 1}, []),
+                  "dict list1 did not raise")
+    expect_raises(lambda: aggregate([], "ab"),
+                  "string list2 did not raise")
+    expect_raises(lambda: refresh(1, "false"),
+                  "truthy refresh flag did not raise")
+    expect_raises(lambda: refresh(1, 1),
+                  "int refresh flag did not raise")
+    # Genuine ranges, tuple included, and the empty-list arm are
+    # unchanged: no distinguished subtraction without list2 nodes.
+    assert aggregate((Payload(1, 2, 3),), ()) == 6
+    assert aggregate([], [], Payload(9, 9, 9)) == 0
+    assert refresh(7, False) == {"cached_total": 7,
+                                  "list2_nonempty": False}
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
