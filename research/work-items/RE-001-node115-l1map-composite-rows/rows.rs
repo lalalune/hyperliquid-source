@@ -99,9 +99,29 @@ impl PartialEq for Account {
         self.0 == r.0 && self.1 == r.1
     }
 }
+#[derive(Copy, Clone, Eq)]
+#[repr(C)]
+pub struct Composite(u64, u64, u64, [u8; 32], Level);
+impl PartialEq for Composite {
+    fn eq(&self, rhs: &Self) -> bool {
+        self.0 == rhs.0 && self.1 == rhs.1 && self.2 == rhs.2 && self.4 == rhs.4 && self.3 == rhs.3
+    }
+}
+impl Ord for Composite {
+    fn cmp(&self, rhs: &Self) -> Ordering {
+        (self.0, self.1, self.4, self.2, &self.3).cmp(&(rhs.0, rhs.1, rhs.4, rhs.2, &rhs.3))
+    }
+}
+impl PartialOrd for Composite {
+    fn partial_cmp(&self, rhs: &Self) -> Option<Ordering> {
+        Some(self.cmp(rhs))
+    }
+}
+
 #[inline(never)]
 pub fn keep() {
     use std::hint::black_box;
+    black_box(from_unique_rows::<Composite, [u64; 5]> as *const ());
     black_box(from_unique_rows::<Wide, Wide> as *const ());
     black_box(from_unique_rows::<Choice, [u64; 4]> as *const ());
     black_box(from_unique_rows::<Choice, [u64; 5]> as *const ());
@@ -137,6 +157,18 @@ mod controls {
                 assert!(from_unique_rows(rows).is_none());
             }
         }
+    }
+
+    #[test]
+    fn composite_order_and_equality() {
+        assert_eq!(size_of::<(Composite, [u64; 5])>(), 104);
+        assert_eq!(std::mem::offset_of!(Composite, 4), 56);
+        let a = Composite(1, 2, u64::MAX, [0; 32], Level::X);
+        let b = Composite(1, 2, 0, [0; 32], Level::Y);
+        let c = Composite(1, 2, 0, [1; 32], Level::Y);
+        assert!(a < b && b < c);
+        assert!(from_unique_rows(vec![(c, [1; 5]), (a, [0; 5]), (b, [2; 5])]).is_some());
+        assert!(from_unique_rows(vec![(a, [1; 5]), (c, [0; 5]), (a, [2; 5])]).is_none());
     }
 
     #[test]

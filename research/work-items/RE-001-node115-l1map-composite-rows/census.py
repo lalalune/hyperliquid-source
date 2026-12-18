@@ -31,6 +31,9 @@ TARGETS = {
     0x4dae9b0: (0x4daeb6b, 'ChoiceAyj5', 56,
                 [(0x5982e40, 0x59830dd), (0x59bd9d0, 0x59bdb4f), (0x59bdc30, 0x59bdd89)],
                 [0x580b510, 0x53ebb10, 0x5168170, FREE, 0x64e8560, RESUME, FREE, RESUME]),
+    0x4dafb10: (0x4dafd06, 'Composite', 104,
+                [(0x598f290, 0x598f584), (0x59adc60, 0x59ade87), (0x59c04f0, 0x59c073a)],
+                [0x580a110, 0x53f08e0, FREE, 0x5161fd0, 0x64e85e8, RESUME, FREE, RESUME]),
     0x4dafd10: (0x4dafecc, 'Wide', 64,
                 [(0x596a310, 0x596a61d), (0x5993370, 0x5993557), (0x5998880, 0x5998ac7)],
                 [FREE, 0x516be10, 0x5809b90, 0x53e9410, 0x64e8470, FREE, RESUME]),
@@ -38,9 +41,9 @@ TARGETS = {
                 [(0x5991450, 0x59915d3), (0x59a1ef0, 0x59a2060), (0x59c3750, 0x59c38ef)],
                 [FREE, 0x516c460, 0x5802900, 0x53ebfa0, 0x64e8590, FREE, RESUME]),
 }
-GUARD = {0x580b7b0: 0x57be790, 0x5806d00: 0x57bda70, 0x580b510: 0x57c08b0,
+GUARD = {0x580a110: 0x57bed70, 0x580b7b0: 0x57be790, 0x5806d00: 0x57bda70, 0x580b510: 0x57c08b0,
          0x5809b90: 0x57bd6f0, 0x5802900: 0x57be1c0}
-SLOTS = {0x64df588: 0x635a7a0, 0x64df498: 0x141e264, FREE: 0x635de30, 0x64efa28: 0x5cad7b0, 0x64e8530: 0x36f4bf0,
+SLOTS = {0x64e85e8: 0x36e6c90, 0x64df588: 0x635a7a0, 0x64df498: 0x141e264, FREE: 0x635de30, 0x64efa28: 0x5cad7b0, 0x64e8530: 0x36f4bf0,
          0x64e8478: 0x36f8a00, 0x64e8560: 0x36fc3f0, 0x64e8470: 0x3702b10,
          0x64e8590: 0x37026a0}
 TWINS = {0x4dac4b0: 0x3cbf480, 0x4dae800: 0x3cc0730}
@@ -112,7 +115,7 @@ def unwind(obj, sym, frame, read):
         section = obj.get_section(refs[loc+9]['st_shndx'])
         assert section.name == '.gcc_except_table.' + sym.name
         lsda = section.data()
-        size = 32 if frame['start'] in (0x4dac4b0, 0x4dae9b0) else 28
+        size = 32 if frame['start'] in (0x4dac4b0, 0x4dae9b0, 0x4dafb10) else 28
         if frame['start'] in GUARD:
             size = 20
         assert len(lsda) == size and read(frame['lsda'], size) == lsda
@@ -147,6 +150,9 @@ def compare(build, addr, read, frames, decoder):
              if key.startswith('Choice') else
              ['_rjem_sdallocx', 'from_iter', 'shrink_to', 'insertion_sort_shift_left',
               'driftsort_main', '_rjem_sdallocx', '_Unwind_Resume'])
+    if key == 'Composite':
+        roles = ['shrink_to', 'insertion_sort_shift_left', '_rjem_sdallocx', 'from_iter',
+                 'driftsort_main', '_Unwind_Resume', '_rjem_sdallocx', '_Unwind_Resume']
     expected = [(9 if d in SLOTS else 4, role, d) for role, d in zip(roles, dests, strict=True)]
     fields, names = prior.extract(obj, sec, expected, read)
     calls = [i for i in decoder.disasm(target, addr) if i.mnemonic == 'call']
@@ -163,15 +169,23 @@ def compare(build, addr, read, frames, decoder):
         size = frames[va]['end']-va
         original = read(va, size)
         raw = sum(x == y for x, y in zip(helper, original)) if len(helper) == size else None
-        if role == 'insertion_sort_shift_left':
-            bindings = [(9, 'memcmp', 0x64dfb50)] if key == 'Account' else []
+        extra = {}
+        if role == 'insertion_sort_shift_left' and key == 'Composite':
+            assert len(helper) == size == 708 and raw == 274
+            masks, _ = prior.extract(helper_obj, helper_sec, [(9, 'memcmp', 0x64dfb50)]*2, read)
+            assert [f['offset'] for f in masks] == [0x101, 0x22c]
+            assert all(rel(original, off, va)+4 == 0x64dfb50 for off in [0x102, 0x22c])
+            extra = dict(source_memcmp=[0x101, 0x22c], target_memcmp=[0x102, 0x22c],
+                         first_difference=next(i for i, (a, b) in enumerate(zip(helper, original)) if a != b))
+        elif role == 'insertion_sort_shift_left':
+            offsets = {'Account': [0x5a]}.get(key, [])
+            bindings = [(9, 'memcmp', 0x64dfb50)] * len(offsets)
             masks, _ = prior.extract(helper_obj, helper_sec, bindings, read)
             assert prior.equal(va, original, helper, masks, [d for _, _, d in bindings])
             if bindings:
-                assert masks[0]['offset'] == 0x5a
-                assert not prior.equal(va, original, helper, masks, [0x64dfb58])
+                assert [m['offset'] for m in masks] == offsets
+                assert not prior.equal(va, original, helper, masks, [0x64dfb58] * len(offsets))
             print('  insertion sort checked, memcmp fields', len(bindings))
-        extra = {}
         if role == 'shrink_to':
             assert GUARD[va] in frames
             edges = [(9, 'memcpy', 0x64df508), (9, 'memcpy', 0x64df508),
