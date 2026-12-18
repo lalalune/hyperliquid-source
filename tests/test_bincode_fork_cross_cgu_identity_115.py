@@ -24,16 +24,18 @@ class TestBincodeForkCrossCguIdentity115(unittest.TestCase):
             text=True,
             check=True,
         )
-        self.assertIn("PASS: 26/26 relocation-qualified, 4168 B", proc.stdout)
+        self.assertIn("PASS: 25/25 relocation-qualified, 4017 B", proc.stdout)
         self.assertIn("cross-CGU Locations=100 [standalone=11, caller=89]", proc.stdout)
         self.assertIn("4/4 negative controls rejected", proc.stdout)
 
     def test_records_schema_and_manifest(self) -> None:
         rec = json.loads(RECORDS_JSON.read_text(encoding="utf-8"))
         self.assertEqual(rec["component"], "serialization")
-        self.assertEqual(len(rec["windows"]), 26)
-        self.assertEqual(rec["summary"]["matched_bytes"], 4168)
+        self.assertEqual(len(rec["windows"]), 25)
+        self.assertEqual(rec["summary"]["matched_bytes"], 4017)
         self.assertEqual(rec["summary"]["raw_equal_windows"], 4)
+        self.assertNotIn("0x2788050", {w["start"] for w in rec["windows"]})
+        self.assertEqual(rec["summary"]["serialization_cumulative_identity"]["cross_cgu_sibling_four_word_helper_packet"], "RE-005-ser-a-deque-size")
         self.assertEqual(rec["summary"]["serialization_cumulative_identity"]["total_verified_serialization_fdes"], 50)
         self.assertEqual(rec["summary"]["serialization_cumulative_identity"]["total_verified_serialization_bytes"], 12837)
 
