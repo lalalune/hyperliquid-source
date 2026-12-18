@@ -1,0 +1,22 @@
+RE-011 #3922 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2021 --crate-type=rlib --crate-name=model -O -C overflow-checks=yes -C codegen-units=1 -C symbol-mangling-version=v0 -C llvm-args=-inline-threshold=350 -C llvm-args=-inline-cold-callsite-threshold=60 --emit=obj --cfg movable cache.rs
+two builds agree 217211baa9368f6d82c356a8449757241cf79d8fc41576b791709eb68875bf38
+ELF VA end size raw outside fields RELA sites
+records 0x29f4eb0 0x29f5225 885 818 817 17 7
+witnesses 0x29e7c10 0x29e7c3f 47 43 43 1 0
+witnesses 0x29e86a0 0x29e87a7 263 255 255 2 0
+witnesses 0x29f0d70 0x29f0e5f 239 215 215 6 4
+witnesses 0x2309a30 0x2309a69 57 53 53 1 0
+witnesses 0x5bde820 0x5bde931 273 235 225 12 4
+constructor call slot dest 0x2a0730e 0x64e6f58 0x5be62f0
+constructor call slot dest 0x2a098fc 0x64e6f58 0x5be62f0
+call rsp-offset pad 0x2a074d2 0x968 0x2a097bf
+call rsp-offset pad 0x2a07887 0x968 0x2a097bf
+call rsp-offset pad 0x2a087f6 0x968 0x2a097bf
+call rsp-offset pad 0x2a09369 0x968 0x2a097bf
+call rsp-offset pad 0x2a097f9 0x968 0x2a098a1
+call rsp-offset pad 0x2a0a92d 0x378 0x2a0ab55
+call rsp-offset pad 0x2a0ac72 0x378 0x2a0acad
+pinned 873 a2b256ba4e4e200613f71a4031661a0a0ce166f626205ffa6166540d221adc3f []
+wide 885 a418edc9f4d8df0fd29cf5a575f8fd73c5a11abcfc144b96c3030b12d2d13d77 [27]
+rejected short FDE, opcode, each missing mask and redirect
