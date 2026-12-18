@@ -370,6 +370,16 @@ class BinaryContextTests(unittest.TestCase):
             with self.subTest(marker=marker, payload=payload):
                 self.assertEqual(subject.scalar_model(marker, payload), expected)
 
+    def test_scalar_requires_exact_bytes_payload(self):
+        class FakeBytes(bytes):
+            pass
+        self.assertEqual(subject.scalar_model(0xcc, b'\xff'), ('tag9', 255, 1))
+        for bad in (FakeBytes(b'\xff'), bytearray(b'\xff'), 'x'):
+            with self.subTest(payload=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.scalar_model(0xcc, bad)
+        self.assertEqual(subject.scalar_model(0xcc, b''), ('short_tag1', None, 0))
+
     def test_scalar_short_payload_at_every_width(self):
         for marker, width in ((0xcc, 1), (0xcd, 2), (0xce, 4), (0xcf, 8),
                               (0xd0, 1), (0xd1, 2), (0xd2, 4), (0xd3, 8)):
