@@ -1,0 +1,18 @@
+RE-006-i3915-children a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+builder 1c01da9f756ce67f9f86cf930c6a023ad1bdcaa2603ae5b1bb00ebdd75ac2740 writes +0x30 and +0xa8, calls collector
+five panic Locations [('0x649e918', '/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs', 762, 26), ('0x649e948', '/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core.rs', 59, 35), ('0x649eb08', '/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs', 88, 9), ('0x649eb20', '/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs', 89, 9), ('0x649eb38', '/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs', 1886, 29)]
+0x5b83370 raw 487 / 532 RELA 13 placed 1b20a2f92ee4985d888cefa017cd8a0a6ac7e3c3761f7bf315c0860ce9d42634 frame 84 LSDA 56 controls 565
+0x5944560 raw 805 / 837 RELA 9 placed 27de421694e4c733f4a4477e0454bf4eece518e5e8b13a0ce697219fb0b2f99f frame 80 LSDA 0 controls 860
+0x57f7bd0 raw 440 / 455 RELA 5 placed 23fa8adf219061068f838935dd3c47870a5ff7ef9160f0fbcb49cb8c52bcad34 frame 76 LSDA 0 controls 470
+0x57fbf50 raw 308 / 308 RELA 0 placed 8092921e88881e917798c1f08032d7ddddd5343cb3f5791e6c54879f0730a147 frame 20 LSDA 0 controls 313
+0x4ef4010 raw 287 / 319 RELA 8 placed 05b749456b1fccdfb9adc166530c85cc87c16c30f5827934ae82a484e0abe891 frame 80 LSDA 0 controls 340
+0x5b1e430 raw 262 / 297 RELA 11 placed 473047bc9d7004925ea0b455357a9ef225f31331e9a02585ac57b178ddb4e2ca frame 104 LSDA 28 controls 326
+0x5b24900 raw 174 / 194 RELA 6 placed faef69e96e9fe1ef392074a5e4150a1d7fc29d09012ae9a7a59cd27830d8c4bc frame 104 LSDA 28 controls 213
+shared vector drop twin 0x5956600 fbbd112404b79416472d34346e2ad954417960efda3e39444740c96bacb0d682 no credit

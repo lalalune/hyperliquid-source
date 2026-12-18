@@ -1,0 +1,43 @@
+RE-006 #3915 TwapTracker a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 0.33 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+1 running_heap 0x527c270/844 -> 0x5a0fb90/777 e9165a7555e4289259b8753b02a83c269034bde096844d0435777a8b0a0e2548
+1 user_to_id_to_state 0x528e9a0/831 -> 0x5318010/835 -> 0x52c5da0/831 -> 0x5312680/579 -> 0x5a0bcd0/825 0f825b8d901ad9584cbbef54c09310fa7416506d0da7c9ecc2ec698cee727b30
+1 user_to_id_to_waiting 0x52b3f10/831 -> 0x5315500/847 -> 0x52b3bd0/831 -> 0x5317b70/579 -> 0x5a0e240/970 45e8fb8053087be796d3ced568e964dca99954ff54e6ee7f0305ad178909dc50
+0 running_heap 0x52de380/844 -> 0x5a0f9e0/423 1556bc65c7072114e20fba357295fa8bab0f849d142bad809a6356cee938dd3e
+0 user_to_id_to_state 0x52e27b0/1950 -> 0x52795c0/1631 -> 0x5a0c010/582 0a84f02c4e7db70330442f703486eb29e9496930ef5361f17684fe85f131a03a
+0 user_to_id_to_waiting 0x52e8b10/1962 -> 0x52825b0/1631 -> 0x5a0df20/800 abc406a3cb5e4ecd430497fe6a71b6a9b7b844f3b8b89cff9fd86f9a874c0f53
+key pool 0x93a70b of 8 copies
+caller 0x535ef10..0x535f0ce +0x134 -> 0x5a0d240
+0x5a0d240..0x5a0d53e _ZN19orderbook_rmp_wave34twap1_99_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$orderbook_rmp_wave3..twap..TwapTrackerWire$GT$9serialize17hde5ab0d107d4c668E raw b70b579d3d94e690fdc9a542694da6f609da9ea70c5a00938e14c08716c03383 linked 7e1928f33d1c281e0ad6462b9514a92275f70579bec7d428233a31d74bbaadd7 unequal [181, 182, 469, 470]
+local 0x5a0d2f1 41807e0b00 cmp byte ptr [r14 + 0xb], 0
+local 0x5a0d2f6 741e je 0x5a0d316
+local 0x5a0d411 41807e0b00 cmp byte ptr [r14 + 0xb], 0
+local 0x5a0d416 741a je 0x5a0d432
+target 0x5a0d2f1 41807e0b01 cmp byte ptr [r14 + 0xb], 1
+target 0x5a0d2f6 751e jne 0x5a0d316
+target 0x5a0d411 41807e0b01 cmp byte ptr [r14 + 0xb], 1
+target 0x5a0d416 751a jne 0x5a0d432
+0x5a0d240..0x5a0d53e _ZN19orderbook_rmp_wave34twap1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$orderbook_rmp_wave3..twap..TwapTrackerExt$GT$9serialize17h16866f1f95184253E raw 32c5f6f2b25df6eb1369ce78e2d6945a611ea557015e698bfae0eed29d649348 linked 4780871bbf8a9ac72baf109a9023828fedac723b26161da480d86b9802eb736f unequal []
+  raw 722/766 RELA 34/4/write_map_len/57ce100 66/4/write_array_len/57ceba0 7f/2/running_heap/93a70b 8c/4/write_str/57cf860 a2/4/collect_running_heap/52de380 bb/2/user_to_id_to_state/93a717 c8/4/write_str/57cf860 1c3/4/collect_user_to_id_to_state/52e27b0 1db/2/user_to_id_to_waiting/93a72a 1e8/4/write_str/57cf860 2c5/4/collect_user_to_id_to_waiting/52e8b10
+  FDE 0xfc0e34 40000000609f310004c4a404fe02000000420e10420e18420e20420e28410e30440e900183068c058d048e038f0203e7020e30410e28420e20420e18420e10420e080000
+caller 0x535f0d0..0x535f427 +0x1b8 -> 0x5a0c6a0
+0x5a0c6a0..0x5a0cad2 _ZN19orderbook_rmp_wave34twap1_99_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$orderbook_rmp_wave3..twap..TwapTrackerWire$GT$9serialize17hc334528143d781dbE raw 867d83df18b82a90180a0519f23a5b7c95070be7f9200079f1e590bbad92f782 linked 92f6ee12163cc09dd44e296d4ff60188f188ab0705c38e509a4a6177f1b32501 unequal [185, 186, 496, 497]
+local 0x5a0c755 41807e1b00 cmp byte ptr [r14 + 0x1b], 0
+local 0x5a0c75a 7447 je 0x5a0c7a3
+local 0x5a0c88c 41807e1b00 cmp byte ptr [r14 + 0x1b], 0
+local 0x5a0c891 744e je 0x5a0c8e1
+target 0x5a0c755 41807e1b01 cmp byte ptr [r14 + 0x1b], 1
+target 0x5a0c75a 7547 jne 0x5a0c7a3
+target 0x5a0c88c 41807e1b01 cmp byte ptr [r14 + 0x1b], 1
+target 0x5a0c891 754e jne 0x5a0c8e1
+0x5a0c6a0..0x5a0cad2 _ZN19orderbook_rmp_wave34twap1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$orderbook_rmp_wave3..twap..TwapTrackerExt$GT$9serialize17h6d8ef80dcd3ee2bcE raw fafee901a6fded9c4dd79386a875f83ac4a30ee6061558ca9302b137b5a63a0f linked aa759b022192262adba3acff79daf81c6b74612205117c007ed9e9f2e3921c28 unequal []
+  raw 1026/1074 RELA a6/4/collect_running_heap/527c270 eb/2/user_to_id_to_state/93a717 1dd/4/collect_user_to_id_to_state/528e9a0 222/2/user_to_id_to_waiting/93a72a 303/4/collect_user_to_id_to_waiting/52b3f10 34a/4/do_reserve_and_handle/5963a10 36b/4/do_reserve_and_handle/5963a10 38f/4/do_reserve_and_handle/5963a10 3b4/4/do_reserve_and_handle/5963a10 3d8/4/do_reserve_and_handle/5963a10 3fd/4/do_reserve_and_handle/5963a10 421/4/do_reserve_and_handle/5963a10
+  FDE 0xfc0d08 4c000000349e310090b9a4043204000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f038602031d030e38410e30420e28420e20420e18420e10410e08410ea0010000
+shared CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000
+2 FDEs, raw 1748/1840, 23 RELAs, placed 1840/1840, frames 148+24, 49 controls rejected, SHA256 ab3a5fed5b0768cc8979975b5ce608064548071e40516a7a34be4f1b8c73af71
