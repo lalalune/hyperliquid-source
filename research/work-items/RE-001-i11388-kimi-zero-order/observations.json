@@ -1,0 +1,371 @@
+{
+  "base_commit": "375aeb7a680b955d7e2fa2a18e270c2dd7e7dec9",
+  "compiler": {
+    "cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "current_command": "CARGO_NET_OFFLINE=true cargo +1.95.0 build --release --locked --offline --bin l1map_copies_string (RUSTFLAGS=-Csymbol-mangling-version=v0 -Csave-temps)",
+    "probe_executed": false,
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "socket_command": "rustc +1.95.0 --crate-name map_drop --edition=2021 -C opt-level=3 -C overflow-checks=yes -C lto=thin -C codegen-units=1 -C link-arg=<stub.o> -C link-arg=-Wl,--emit-relocs model.rs -o <probe>"
+  },
+  "component": "transport / z_forks/hyper-fork connector override-map payload destructor",
+  "conclusion": "The four residual non-relocation bytes are an independent-zeroing instruction-order/codegen-context difference, not a semantic mismatch.",
+  "coordinate_system": "original ELF virtual addresses; offsets below are body-relative",
+  "current_object": {
+    "body_sha256": "3637fe3ef65e678f597c68f0a9bc35f23eb3ce9c055f617cde84ac61213cea38",
+    "difference_offsets": [
+      "0x37",
+      "0x38",
+      "0x39",
+      "0x3a",
+      "0x315",
+      "0x316",
+      "0x317",
+      "0x318",
+      "0x36f",
+      "0x370",
+      "0x371",
+      "0x372",
+      "0x397",
+      "0x398",
+      "0x399",
+      "0x39a",
+      "0x39e",
+      "0x39f",
+      "0x3a0",
+      "0x3a1",
+      "0x3a4",
+      "0x3a5",
+      "0x3a6",
+      "0x3a7",
+      "0x3ad",
+      "0x3ae",
+      "0x3af",
+      "0x3b0",
+      "0x3b3",
+      "0x3b4",
+      "0x3b5",
+      "0x3b6"
+    ],
+    "exception_table": "ffff0110009b0700009b070db70700a807110000",
+    "linked_file_sha256": "b53c672af1869884a4f23c4af64e358b8d353913b66c0150b047a734ada5c504",
+    "metrics": {
+      "complete_relocation_qualified_match": true,
+      "non_relocation_bytes": 921,
+      "non_relocation_equal_bytes": 921,
+      "raw_equal_bytes": 921,
+      "relocation_qualified_equal_bytes": 953
+    },
+    "non_relocation_difference_offsets": [],
+    "packet": "RE-001-node115-alt-l1map-ops",
+    "relocations": [
+      {
+        "addend": -4,
+        "kind": 9,
+        "offset": 55,
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "addend": -4,
+        "kind": 9,
+        "offset": 789,
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "addend": -4,
+        "kind": 9,
+        "offset": 879,
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "addend": -4,
+        "kind": 9,
+        "offset": 919,
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "addend": -4,
+        "constant": {
+          "column": 48,
+          "line": 600,
+          "path": "library/alloc/src/collections/btree/navigate.rs"
+        },
+        "kind": 2,
+        "offset": 926,
+        "symbol": "constant"
+      },
+      {
+        "addend": -4,
+        "kind": 9,
+        "offset": 932,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+      },
+      {
+        "addend": -4,
+        "constant": {
+          "column": 39,
+          "line": 198,
+          "path": "library/alloc/src/collections/btree/navigate.rs"
+        },
+        "kind": 2,
+        "offset": 941,
+        "symbol": "constant"
+      },
+      {
+        "addend": -4,
+        "kind": 9,
+        "offset": 947,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+      }
+    ],
+    "resolved_operands": [
+      {
+        "destination": "0x635de30",
+        "offset": 55,
+        "slot": "0x64df4a0"
+      },
+      {
+        "destination": "0x635de30",
+        "offset": 789,
+        "slot": "0x64df4a0"
+      },
+      {
+        "destination": "0x635de30",
+        "offset": 879,
+        "slot": "0x64df4a0"
+      },
+      {
+        "destination": "0x635de30",
+        "offset": 919,
+        "slot": "0x64df4a0"
+      },
+      {
+        "destination": "0x645ba48",
+        "location": "alloc/src/collections/btree/navigate.rs:600:48",
+        "offset": 926
+      },
+      {
+        "destination": "0x1680c10",
+        "offset": 932,
+        "slot": "0x64df830"
+      },
+      {
+        "destination": "0x645ba78",
+        "location": "alloc/src/collections/btree/navigate.rs:198:39",
+        "offset": 941
+      },
+      {
+        "destination": "0x1680c10",
+        "offset": 947,
+        "slot": "0x64df830"
+      }
+    ],
+    "source": "src/bin/l1map_copies_string.rs",
+    "source_sha256": "9e99ad80af4b5119b69ba9b4a1a9a107d8d1b3a3436198e0f668d42292b62e47",
+    "specialization": "drop_in_place<BTreeMap<String, Option<(u64, u64, u64)>>>",
+    "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapNtNtBP_6string6StringINtNtB4_6option6OptionTyyyEEEE19l1map_copies_string",
+    "zero_block_hex": "31c04531e4",
+    "zero_block_instructions": [
+      "xor eax, eax",
+      "xor r12d, r12d"
+    ]
+  },
+  "execution": "No captured or generated executable was run. rustc, cargo and cc only compiled/linked static probes; all controls are static state-signature or ELF/x86 parser checks.",
+  "fde": [
+    "0x2e8ac00",
+    "0x2e8afb9"
+  ],
+  "file_offset": "0x2e89c00",
+  "layout_probe": {
+    "assertions": "Both value types are 32 bytes and need no drop; SocketAddr has alignment 4, Option<(u64,u64,u64)> has alignment 8",
+    "compiled_metadata_only": true,
+    "source": "layout.rs",
+    "source_sha256": "8e217c3594b5fccc45e66d25ece05b6f4c319f5f8be7a2556e01e567418dc259"
+  },
+  "length": 953,
+  "limitation": "The byte match does not uniquely identify the private source value type. Option<(u64,u64,u64)> and SocketAddr are non-dropping 32-byte layout stand-ins in these comparisons.",
+  "negative_controls": {
+    "nonzero_mov_al_1": "rejected: not two XOR instructions",
+    "relocation_referent_mutation": {
+      "mutated_slot": "0x64df4a4",
+      "original_slot": "0x64df4a0",
+      "result": "rejected: changed first RIP displacement resolves away from allocator GOT"
+    },
+    "truncated_pair": "rejected: not exactly two complete instructions",
+    "xor_ecx_instead_of_eax": "rejected: wrong or duplicate destination register",
+    "xor_r13d_instead_of_r12d": "rejected: wrong or duplicate destination register"
+  },
+  "registered_window": {
+    "evidence": "research/work-items/RE-001-node115-alt-l1map-ops/records.json",
+    "id": "node115-alt-l1map-ops-2e8ac00",
+    "new_window_registered": false,
+    "record_index": 105,
+    "registry": "research/byte-windows/dep-rust-core-02.json"
+  },
+  "schema_version": 1,
+  "socket_addr_object": {
+    "body_sha256": "ff15ba9febbe90353cb70e90b830221e8e2a469028664adac4b6145e18f93c83",
+    "difference_offsets": [
+      "0x37",
+      "0x38",
+      "0x39",
+      "0x3a",
+      "0x15e",
+      "0x15f",
+      "0x160",
+      "0x162",
+      "0x315",
+      "0x316",
+      "0x317",
+      "0x318",
+      "0x36f",
+      "0x370",
+      "0x371",
+      "0x372",
+      "0x397",
+      "0x398",
+      "0x399",
+      "0x39a",
+      "0x39e",
+      "0x39f",
+      "0x3a0",
+      "0x3a1",
+      "0x3a4",
+      "0x3a5",
+      "0x3a6",
+      "0x3a7",
+      "0x3ad",
+      "0x3ae",
+      "0x3af",
+      "0x3b0",
+      "0x3b3",
+      "0x3b4",
+      "0x3b5",
+      "0x3b6"
+    ],
+    "link_stub": "stub.c",
+    "link_stub_sha256": "920ab6819986a50185497de0286023fc2d0fe76e6156aae1baaceb29b0fc41af",
+    "linked_file_sha256": "eda18844de8d137741cd5ccda5ed9bc4052cf53d2803a2bcf6a2e69056672973",
+    "metrics": {
+      "complete_relocation_qualified_match": false,
+      "non_relocation_bytes": 921,
+      "non_relocation_equal_bytes": 917,
+      "raw_equal_bytes": 917,
+      "relocation_qualified_equal_bytes": 949
+    },
+    "model": "model.rs",
+    "model_sha256": "1782e85b1e200d120a5c273c9a801a48639934c7f2a448632ba8d72f172ec6bd",
+    "non_relocation_difference_offsets": [
+      "0x15e",
+      "0x15f",
+      "0x160",
+      "0x162"
+    ],
+    "relocations": [
+      {
+        "addend": -4,
+        "kind": 9,
+        "offset": "0x37",
+        "symbol": "release",
+        "width": 4
+      },
+      {
+        "addend": -4,
+        "kind": 9,
+        "offset": "0x315",
+        "symbol": "release",
+        "width": 4
+      },
+      {
+        "addend": -4,
+        "kind": 9,
+        "offset": "0x36f",
+        "symbol": "release",
+        "width": 4
+      },
+      {
+        "addend": -4,
+        "kind": 9,
+        "offset": "0x397",
+        "symbol": "release",
+        "width": 4
+      },
+      {
+        "addend": 820,
+        "kind": 2,
+        "offset": "0x39e",
+        "symbol": "",
+        "width": 4
+      },
+      {
+        "addend": -4,
+        "kind": 9,
+        "offset": "0x3a4",
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+        "width": 4
+      },
+      {
+        "addend": 844,
+        "kind": 2,
+        "offset": "0x3ad",
+        "symbol": "",
+        "width": 4
+      },
+      {
+        "addend": -4,
+        "kind": 9,
+        "offset": "0x3b3",
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+        "width": 4
+      }
+    ],
+    "symbol": "destroy",
+    "symbol_address": "0x17990",
+    "two_linked_files_equal": true,
+    "zero_block_hex": "4531e431c0",
+    "zero_block_instructions": [
+      "xor r12d, r12d",
+      "xor eax, eax"
+    ]
+  },
+  "static_convergence": {
+    "cmp_replaces_flags_before_jb": true,
+    "downstream_identical_range": [
+      "0x163",
+      "0x315"
+    ],
+    "downstream_sha256": "eaea87f58e3a39105440b0a25f4fe611e035f83361aa76fd9d2539c2c31fa4b0",
+    "effect_after_either_order": {
+      "flags": {
+        "AF": "undefined",
+        "CF": 0,
+        "OF": 0,
+        "PF": 1,
+        "SF": 0,
+        "ZF": 1
+      },
+      "registers": {
+        "r12": 0,
+        "rax": 0
+      }
+    },
+    "first_downstream_r12_read": {
+      "instruction": "cmp r12, rcx",
+      "offset": "0x16a"
+    },
+    "first_downstream_rax_read": {
+      "instruction": "lea r12, [rax + 1]",
+      "offset": "0x190"
+    },
+    "movzwl_leaves_flags_unchanged": true,
+    "reason": "Both 32-bit XOR-zero instructions zero-extend into independent 64-bit registers and produce identical defined flags; AF is undefined after either."
+  },
+  "target_body_sha256": "1a4930f8070b161b735c97bb30ab3ddb8e11b7d8d9f926ff3b2c9f8066eb85ff",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "tools": {
+    "capstone": "5.0.7",
+    "platform": "Linux x86_64",
+    "pyelftools": "0.33",
+    "python": "3.12.3"
+  }
+}

@@ -1,0 +1,134 @@
+Traceback (most recent call last):
+  File "/home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/replay.py", line 490, in <module>
+    main()
+  File "/home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/replay.py", line 467, in main
+    observed = make_observations()
+               ^^^^^^^^^^^^^^^^^^^
+  File "/home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/replay.py", line 276, in make_observations
+    compile_layout(temporary)
+  File "/home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/replay.py", line 140, in compile_layout
+    run([
+  File "/home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/replay.py", line 67, in run
+    raise RuntimeError(json.dumps({
+RuntimeError: {
+  "command": [
+    "rustc",
+    "+1.95.0",
+    "--crate-name",
+    "zero_order_layout",
+    "--edition=2021",
+    "--crate-type=lib",
+    "--emit=metadata=/home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/.replay-zde7xj59/layout.rmeta",
+    "/home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/layout.rs"
+  ],
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "error[E0080]: evaluation panicked: assertion failed: align_of::<SocketAddr>() == 8\n --> /home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/layout.rs:8:5\n  |\n8 |     assert!(align_of::<SocketAddr>() == 8);\n  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `_` failed here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0080`.\n"
+}
+Traceback (most recent call last):
+  File "/home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/replay.py", line 490, in <module>
+    main()
+  File "/home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/replay.py", line 467, in main
+    observed = make_observations()
+               ^^^^^^^^^^^^^^^^^^^
+  File "/home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/replay.py", line 300, in make_observations
+    assert [{key: row[key] for key in ("offset", "kind", "width", "addend")}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/replay.py", line 496, in <module>
+    main()
+  File "/home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/replay.py", line 473, in main
+    observed = make_observations()
+               ^^^^^^^^^^^^^^^^^^^
+  File "/home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/replay.py", line 303, in make_observations
+    assert [{key: row[key] for key in ("offset", "kind", "width")}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/replay.py", line 496, in <module>
+    main()
+  File "/home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/replay.py", line 473, in main
+    observed = make_observations()
+               ^^^^^^^^^^^^^^^^^^^
+  File "/home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/replay.py", line 333, in make_observations
+    rows = disassemble(downstream, START + ZERO_END)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/replay.py", line 155, in disassemble
+    assert sum(row.size for row in rows) == len(body)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/replay.py", line 497, in <module>
+    main()
+  File "/home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/replay.py", line 474, in main
+    observed = make_observations()
+               ^^^^^^^^^^^^^^^^^^^
+  File "/home/user/hl115-kimi-zero-order/research/work-items/RE-001-i11388-kimi-zero-order/replay.py", line 343, in make_observations
+    assert first_rax == {"offset": "0x190", "instruction": "lea r12, [rax + 1]"}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+{
+  "status": "recorded",
+  "target": [
+    "0x2e8ac00",
+    "0x2e8afb9"
+  ],
+  "current_zero_block": "31c04531e4",
+  "socket_zero_block": "4531e431c0",
+  "current_non_relocation_differences": [],
+  "socket_non_relocation_differences": [
+    "0x15e",
+    "0x15f",
+    "0x160",
+    "0x162"
+  ],
+  "complete_relocation_qualified_match": true,
+  "negative_controls": 5,
+  "new_window_registered": false,
+  "executed_probe": false
+}
+
+=== verification pass 1 ===
+{
+  "status": "verified",
+  "target": [
+    "0x2e8ac00",
+    "0x2e8afb9"
+  ],
+  "current_zero_block": "31c04531e4",
+  "socket_zero_block": "4531e431c0",
+  "current_non_relocation_differences": [],
+  "socket_non_relocation_differences": [
+    "0x15e",
+    "0x15f",
+    "0x160",
+    "0x162"
+  ],
+  "complete_relocation_qualified_match": true,
+  "negative_controls": 5,
+  "new_window_registered": false,
+  "executed_probe": false
+}
+
+=== verification pass 2 ===
+{
+  "status": "verified",
+  "target": [
+    "0x2e8ac00",
+    "0x2e8afb9"
+  ],
+  "current_zero_block": "31c04531e4",
+  "socket_zero_block": "4531e431c0",
+  "current_non_relocation_differences": [],
+  "socket_non_relocation_differences": [
+    "0x15e",
+    "0x15f",
+    "0x160",
+    "0x162"
+  ],
+  "complete_relocation_qualified_match": true,
+  "negative_controls": 5,
+  "new_window_registered": false,
+  "executed_probe": false
+}
