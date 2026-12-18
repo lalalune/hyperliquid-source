@@ -78,9 +78,9 @@ masking linked addresses. Another 11.6 MB is not yet assigned to a module or a m
 | [Network transport](docs/COMPONENTS.md#transport) | **77%** | 236 of 256 | 168 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **74%** | 5,878 of 6,492 | 5,946 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **70%** | 613 of 734 | 944 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **69%** | 866 of 979 | 720 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **70%** | 866 of 978 | 718 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **69%** | 2,127 of 2,339 | 1,133 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **67%** | 1,156 of 1,319 | 1,865 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **67%** | 1,160 of 1,323 | 1,871 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **63%** | 148 of 168 | 262 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **45%** | 533 of 652 | 500 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **44%** | 680 of 785 | 630 KB |
