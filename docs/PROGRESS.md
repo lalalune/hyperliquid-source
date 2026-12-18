@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,444,506 | 5,920 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,444,770 | 5,921 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 101,429 | 192 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 93,629 | 125 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 129,639 | 238 |
@@ -21,7 +21,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,288,714 | 1,182 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 503,428 | 870 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 642,265 | 742 |
-| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 369,999 | 387 |
+| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 371,978 | 388 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 302,176 | 259 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 291,297 | 336 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 897,751 | 525 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 11818 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 11834 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 66,963,340/83,719,936 | 79.98494% |
-| Target .text bytes raw-equal | 64,208,030/83,719,936 | 76.69384% |
-| Target .text bytes relocation-qualified | 66,881,042/83,719,936 | 79.88664% |
-| Non-.text file-backed bytes compared | 6,193,359/22,176,096 | 27.92809% |
-| Non-.text file-backed bytes raw-equal | 6,193,359/22,176,096 | 27.92809% |
-| Whole-ELF bytes compared | 73,156,699/105,896,032 | 69.08351% |
-| Whole-ELF bytes raw-equal | 70,401,389/105,896,032 | 66.48161% |
-| First-party .text bytes compared | 18,795,115/83,719,936 | 22.44999% |
-| Indexed unwind starts with a comparison window at the same address | 125,346/135,313 | 92.63411% |
+| Target .text bytes compared | 66,979,293/83,719,936 | 80.00399% |
+| Target .text bytes raw-equal | 64,222,333/83,719,936 | 76.71092% |
+| Target .text bytes relocation-qualified | 66,896,995/83,719,936 | 79.90569% |
+| Non-.text file-backed bytes compared | 6,441,669/22,176,096 | 29.04780% |
+| Non-.text file-backed bytes raw-equal | 6,441,669/22,176,096 | 29.04780% |
+| Whole-ELF bytes compared | 73,420,962/105,896,032 | 69.33306% |
+| Whole-ELF bytes raw-equal | 70,664,002/105,896,032 | 66.72960% |
+| First-party .text bytes compared | 18,797,358/83,719,936 | 22.45267% |
+| Indexed unwind starts with a comparison window at the same address | 125,388/135,313 | 92.66515% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,689/11,818 | 98.91% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,705/11,834 | 98.91% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -81,11 +81,11 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,424,969/6,565,592 (97.86%) | 5,584/10,200 (54.75%) | 10,194/10,200 (99.94%) |
-| node115 | rust-core | 6,925,859/7,123,162 (97.23%) | 9,820/19,632 (50.02%) | 19,620/19,632 (99.94%) |
+| node115 | rust-alloc | 6,429,836/6,570,992 (97.85%) | 5,584/10,222 (54.63%) | 10,216/10,222 (99.94%) |
+| node115 | rust-core | 6,930,132/7,128,123 (97.22%) | 9,820/19,638 (50.01%) | 19,626/19,638 (99.94%) |
 | node115 | rust-std | 507,901/527,910 (96.21%) | 610/1,278 (47.73%) | 1,275/1,278 (99.77%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 25,477,318/26,812,798 (95.02%) | 36,548/59,471 (61.46%) | 59,353/59,471 (99.80%) |
+| node115 | vendored-crates | 25,480,329/26,816,147 (95.02%) | 36,548/59,483 (61.44%) | 59,365/59,483 (99.80%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -149,11 +149,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 66,963,340/83,719,936 bytes (79.98494%). Raw-equal positions: 64,208,030/83,719,936 (76.69384%). Whole ELF reproduced: no.
+Compared .text: 66,979,293/83,719,936 bytes (80.00399%). Raw-equal positions: 64,222,333/83,719,936 (76.71092%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 6,193,359/22,176,096 bytes (27.92809%). Raw-equal positions: 6,193,359/22,176,096 (27.92809%).
+Compared non-.text file-backed data: 6,441,669/22,176,096 bytes (29.04780%). Raw-equal positions: 6,441,669/22,176,096 (29.04780%).
 
-Of 135,313 node #115 unwind-index entries, 125,346 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 125,388 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -23097,8 +23097,11 @@ Of 135,313 node #115 unwind-index entries, 125,346 start at the address of a com
 | [Asset map dedup for 48-byte rows 0x3d9adb0](../research/work-items/RE-001-node115-l1map-asset-rows/census.json) | `0x3d9adb0..0x3d9af7d` | Rust 1.95.0 layout monomorphization | 453/461 (98.26%) |
 | [alloc Vec::retain_mut for EVM pool timestamps with saturating removal counter](../research/work-items/RE-001-node115-evm-pool-filters/records.json) | `0x3d98660..0x3d987e1` | Rust 1.95.0 ThinLTO, layout probe | 359/385 (93.25%) |
 | [alloc Vec::dedup_by for EVM pool tag-dependent u64 key](../research/work-items/RE-001-node115-evm-pool-filters/records.json) | `0x3d995c0..0x3d99723` | Rust 1.95.0 ThinLTO, layout probe | 331/355 (93.24%) |
-| [BTreeMap clone_subtree for margin table IDs and 64-byte tables (0x2469120)](../research/work-items/RE-010-i3919-exchange-perp-meta-clone/census.json) | `0x2469120..0x2469909` | Rust 1.95.0, MIT PerpMeta and BTreeMap probe | 1,840/2,025 (90.86%) |
 | [<alloc::collections::btree::map::ExtractIf<u64, [u64; 3: usize], core::ops::range::RangeFull, state::retain::{closure#1}> as core::iter::traits::iterator::Iterator>::next (representative layout, 0x38777b0)](../research/work-items/RE-001-tree-prune-38777b0/census.json) | `0x38777b0..0x3877970` | Rust 1.95.0 alloc BTreeMap extract_if, representative spot row layout | 444/448 (99.11%) |
+| [<alloc::collections::btree::map::ExtractIf<u64, state::AssetEntry, core::ops::range::RangeFull, state::retain::{closure#1}> as core::iter::traits::iterator::Iterator>::next (representative layout, 0x38789d0)](../research/work-items/RE-001-leverage-prune-38789d0/census.json) | `0x38789d0..0x3878c66` | Rust 1.95.0 alloc BTreeMap extract_if, representative leverage row layout | 655/662 (98.94%) |
+| [<alloc::collections::btree::map::BTreeMap<u64, core::option::Option<[u64; 3: usize]>> as core::iter::traits::collect::FromIterator<(u64, core::option::Option<[u64; 3: usize]>)>>::from_iter::<alloc::collections::vec_deque::into_iter::IntoIter<(u64, core::option::Option<[u64; 3: usize]>)>> (representative layout, 0x388bae0)](../research/work-items/RE-001-ring-promote-388bae0/census.json) | `0x388bae0..0x388bc80` | Rust 1.95.0 alloc BTreeMap from_iter, representative 40-byte row | 382/416 (91.83%) |
+| [<alloc::collections::btree::map::BTreeMap<state::Input, state::Result> as core::iter::traits::collect::FromIterator<(state::Input, state::Result)>>::from_iter::<alloc::collections::vec_deque::into_iter::IntoIter<(state::Input, state::Result)>> (representative layout, 0x3881700)](../research/work-items/RE-001-precompile-promote-3881700/census.json) | `0x3881700..0x38818d5` | Rust 1.95.0 alloc BTreeMap from_iter, representative 88-byte row | 414/469 (88.27%) |
+| [BTreeMap clone_subtree for margin table IDs and 64-byte tables (0x2469120)](../research/work-items/RE-010-i3919-exchange-perp-meta-clone/census.json) | `0x2469120..0x2469909` | Rust 1.95.0, MIT PerpMeta and BTreeMap probe | 1,840/2,025 (90.86%) |
 | [Stake weight Vec dedup_by on 32-byte keys (0x3d9b3f0)](../research/work-items/RE-008-staking-stake-dedup-3d9b3f0/census.json) | `0x3d9b3f0..0x3d9b555` | sysroot-crate rebuild | 357/357 (100.00%) |
 | [alloc (rustc-1.95.0-sysroot) <btree_map::IntoIter<K,V> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x393bc90)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x393bc90..0x393bd0a` | sysroot-crate rebuild | 98/122 (80.33%) |
 | [alloc (rustc-1.95.0-sysroot) <vec::IntoIter<(K,V)> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x3d61f60)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x3d61f60..0x3d61fe4` | sysroot-crate rebuild | 124/132 (93.94%) |
@@ -36470,22 +36473,23 @@ Of 135,313 node #115 unwind-index entries, 125,346 start at the address of a com
 | [evm drop_in_place<TransactionSigned> (0x3d85960)](../research/work-items/RE-011-evm-context-seq-2fae280/census.json) | `0x3d85960..0x3d85c4c` | Rust 1.95.0 ThinLTO reconstruction | 628/748 (83.96%) |
 | [core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<alloc::string::String, state::Family>> (representative layout, 0x38f8cd0)](../research/work-items/RE-001-family-tree-38f8cd0/census.json) | `0x38f8cd0..0x38f9095` | Rust 1.95.0 core drop glue, String and opaque RocksDB column family handle | 929/965 (96.27%) |
 | [core::ptr::drop_in_place::<<alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Dying, _, _, _>, alloc::collections::btree::node::marker::KV>>::drop_key_val::Dropper<state::Value>> (representative layout, 0x38f51f0)](../research/work-items/RE-001-value-dropper-38f51f0/census.json) | `0x38f51f0..0x38f5381` | Rust 1.95.0 core drop glue, representative indexmap 2.7.1 layout | 352/401 (87.78%) |
-| [core insertion_sort_shift_left for EVM pool u64 ascending and u128 descending](../research/work-items/RE-001-node115-evm-pool-filters/records.json) | `0x436c390..0x436c69c` | Rust 1.95.0 ThinLTO, layout probe | 748/780 (95.90%) |
 | [drop_in_place MainOrHip3](../research/work-items/RE-010-dex-hip3-drops/census.json) | `0x44e0e10..0x44e115d` | sysroot and published-crate rebuild | 736/845 (87.10%) |
 | [drop_in_place Option<Hip3StarState>](../research/work-items/RE-010-dex-hip3-drops/census.json) | `0x44e3970..0x44e3afa` | sysroot and published-crate rebuild | 366/394 (92.89%) |
-| [core stable quicksort for EVM pool items](../research/work-items/RE-001-node115-evm-pool-insert/records.json) | `0x424eb60..0x424f3b8` | Rust 1.95.0 rlib, layout probe | 2,007/2,136 (93.96%) |
-| [core median3_rec for EVM pool items](../research/work-items/RE-001-node115-evm-pool-insert/records.json) | `0x435ee10..0x435ef7b` | Rust 1.95.0 rlib, layout probe | 343/363 (94.49%) |
-| [core drop_in_place for the signed transaction in EVM pool insertion](../research/work-items/RE-001-node115-evm-pool-insert/records.json) | `0x4233530..0x4233820` | Rust 1.95.0 ThinLTO, layout probe | 634/752 (84.31%) |
-| [evm drop_in_place<HyperEvm> (0x3030f20)](../research/work-items/RE-011-evm-hyper-drop-3030f20/census.json) | `0x3030f20..0x303127b` | Rust 1.95.0 ThinLTO reconstruction | 755/859 (87.89%) |
-| [evm drop_in_place<BuildBlockContext> (0x302b550)](../research/work-items/RE-011-evm-hyper-drop-3030f20/census.json) | `0x302b550..0x302b68c` | Rust 1.95.0 ThinLTO reconstruction | 279/316 (88.29%) |
 | [Asset map ring for 48-byte rows 0x3cfd330](../research/work-items/RE-001-node115-l1map-asset-rows/census.json) | `0x3cfd330..0x3cfd459` | Rust 1.95.0 layout monomorphization | 285/297 (95.96%) |
 | [drop_in_place Option<Hip3StarState>, 22- and 16-byte rows](../research/work-items/RE-010-dex-hip3-option/census.json) | `0x4e51e10..0x4e51eb5` | sysroot and published-crate rebuild | 139/165 (84.24%) |
-| [Shell task core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>>>::hf04735 (0x2aae1b0)](../research/work-items/RE-001-foundation-shell-spawn-2b3c9d0/census.json) | `0x2aae1b0..0x2aae280` | sysroot and published-crate rebuild | 192/208 (92.31%) |
+| [core insertion_sort_shift_left for EVM pool u64 ascending and u128 descending](../research/work-items/RE-001-node115-evm-pool-filters/records.json) | `0x436c390..0x436c69c` | Rust 1.95.0 ThinLTO, layout probe | 748/780 (95.90%) |
 | [core::ptr::drop_in_place Result with L1Map at +0, 184-byte rows and boxed error (layout representatives)](../research/work-items/RE-001-node115-json-map-result-drops/census.json) | `0x1d93090..0x1d93186` | Rust 1.95.0 ThinLTO core drop glue | 228/246 (92.68%) |
 | [core::ptr::drop_in_place Result with L1Map at +0, 40-byte rows and boxed error (layout representatives)](../research/work-items/RE-001-node115-json-map-result-drops/census.json) | `0x1d947f0..0x1d948e6` | Rust 1.95.0 ThinLTO core drop glue | 228/246 (92.68%) |
 | [core::ptr::drop_in_place Result with L1Map at +24, 40-byte rows and boxed error (layout representatives)](../research/work-items/RE-001-node115-json-map-result-drops/census.json) | `0x1d9bf00..0x1d9bff6` | Rust 1.95.0 ThinLTO core drop glue | 228/246 (92.68%) |
 | [core::ptr::drop_in_place Result with L1Map at +24, 112-byte rows and boxed error (layout representatives)](../research/work-items/RE-001-node115-json-map-result-drops/census.json) | `0x1da98f0..0x1da99d6` | Rust 1.95.0 ThinLTO core drop glue | 213/230 (92.61%) |
 | [drop_in_place MainOrHip3 at 0x2c96420](../research/work-items/RE-010-dex-hip3-dispatch-drop/census.json) | `0x2c96420..0x2c9675e` | sysroot and published-crate rebuild | 720/830 (86.75%) |
+| [core stable quicksort for EVM pool items](../research/work-items/RE-001-node115-evm-pool-insert/records.json) | `0x424eb60..0x424f3b8` | Rust 1.95.0 rlib, layout probe | 2,007/2,136 (93.96%) |
+| [core median3_rec for EVM pool items](../research/work-items/RE-001-node115-evm-pool-insert/records.json) | `0x435ee10..0x435ef7b` | Rust 1.95.0 rlib, layout probe | 343/363 (94.49%) |
+| [core drop_in_place for the signed transaction in EVM pool insertion](../research/work-items/RE-001-node115-evm-pool-insert/records.json) | `0x4233530..0x4233820` | Rust 1.95.0 ThinLTO, layout probe | 634/752 (84.31%) |
+| [evm drop_in_place<HyperEvm> (0x3030f20)](../research/work-items/RE-011-evm-hyper-drop-3030f20/census.json) | `0x3030f20..0x303127b` | Rust 1.95.0 ThinLTO reconstruction | 755/859 (87.89%) |
+| [evm drop_in_place<BuildBlockContext> (0x302b550)](../research/work-items/RE-011-evm-hyper-drop-3030f20/census.json) | `0x302b550..0x302b68c` | Rust 1.95.0 ThinLTO reconstruction | 279/316 (88.29%) |
+| [core::ptr::drop_in_place layout with header, 104-byte row vector and 24-byte L1Map entries](../research/work-items/RE-001-node115-round-vector-drop/census.json) | `0x1d93930..0x1d93aaf` | Rust 1.95.0 ThinLTO core drop glue | 343/383 (89.56%) |
+| [Shell task core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>>>::hf04735 (0x2aae1b0)](../research/work-items/RE-001-foundation-shell-spawn-2b3c9d0/census.json) | `0x2aae1b0..0x2aae280` | sysroot and published-crate rebuild | 192/208 (92.31%) |
 | [std::sys::backtrace::__rust_end_short_backtrace for rust_oom](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c78370..0x5c78379` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
 | [std::__rust_alloc_error_handler](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c827a0..0x5c827b3` | Placed Rust allocation failure dispatch | 19/19 (100.00%) |
 | [std::process::abort](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c9b050..0x5c9b059` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
@@ -83514,6 +83518,18 @@ Of 135,313 node #115 unwind-index entries, 125,346 start at the address of a com
 | [evm SeqAccess::next_element_seed<EvmBlock> (0x3b6b4e0)](../research/work-items/RE-011-evm-hyper-drop-3030f20/census.json) | `0x3b6b4e0..0x3b6b675` | Rust 1.95.0 ThinLTO reconstruction | 378/405 (93.33%) |
 | [<serde_json::de::MapAccess<serde_json::read::StrRead> as serde_core::de::MapAccess>::next_value_seed::<core::marker::PhantomData<row_reads::CurrentState<row_reads::SizedMarket<alt_ (0x3f48840)](../research/work-items/RE-001-node115-foundation-json-book-values/census.json) | `0x3f48840..0x3f4893a` | sysroot and published-crate rebuild | 231/250 (92.40%) |
 | [<serde_json::de::MapAccess<serde_json::read::StrRead> as serde_core::de::MapAccess>::next_value_seed::<core::marker::PhantomData<row_reads::CurrentState<row_reads::SizedMarket<alt_ (0x3f48940)](../research/work-items/RE-001-node115-foundation-json-book-values/census.json) | `0x3f48940..0x3f48a3a` | sysroot and published-crate rebuild | 231/250 (92.40%) |
+| [serde_core serialize_entry for events with CompactFormatter (0x506f0e0)](../research/work-items/RE-001-node115-pretty-funding-pairs/census.json) | `0x506f0e0..0x506f36e` | Rust 1.95.0 ThinLTO, serde_json and ruint probe with inlining hints | 612/654 (93.58%) |
+| [serde_core collect_seq for override_impact_usd with PrettyFormatter (0x4ffbce0)](../research/work-items/RE-001-node115-pretty-funding-pairs/census.json) | `0x4ffbce0..0x4ffbf6c` | Rust 1.95.0 ThinLTO, serde_json and ruint probe with inlining hints | 602/652 (92.33%) |
+| [serde_core collect_seq for three funding maps with PrettyFormatter (0x502c2a0)](../research/work-items/RE-001-node115-pretty-funding-pairs/census.json) | `0x502c2a0..0x502c52c` | Rust 1.95.0 ThinLTO, serde_json and ruint probe with inlining hints | 602/652 (92.33%) |
+| [serde_core serialize_entry for maxFeePerGas with PrettyFormatter (0x50750d0)](../research/work-items/RE-001-node115-pretty-funding-pairs/census.json) | `0x50750d0..0x5075167` | Rust 1.95.0 ThinLTO, serde_json and ruint probe with inlining hints | 129/151 (85.43%) |
+| [Alloy Signed hash OnceLock method (0x4354480)](../research/work-items/RE-001-node115-once-hash-methods/census.json) | `0x4354480..0x43544d2` | Rust 1.95.0 ThinLTO alloy-consensus 2.1.1 | 70/82 (85.37%) |
+| [Alloy Signed hash OnceLock method (0x434fc70)](../research/work-items/RE-001-node115-once-hash-methods/census.json) | `0x434fc70..0x434fcc2` | Rust 1.95.0 ThinLTO alloy-consensus 2.1.1 | 70/82 (85.37%) |
+| [Alloy Signed hash OnceLock method (0x4354420)](../research/work-items/RE-001-node115-once-hash-methods/census.json) | `0x4354420..0x4354472` | Rust 1.95.0 ThinLTO alloy-consensus 2.1.1 | 70/82 (85.37%) |
+| [Alloy Signed hash OnceLock method (0x4354220)](../research/work-items/RE-001-node115-once-hash-methods/census.json) | `0x4354220..0x4354272` | Rust 1.95.0 ThinLTO alloy-consensus 2.1.1 | 70/82 (85.37%) |
+| [Alloy Signed hash OnceLock method (0x434fd20)](../research/work-items/RE-001-node115-once-hash-methods/census.json) | `0x434fd20..0x434fd72` | Rust 1.95.0 ThinLTO alloy-consensus 2.1.1 | 70/82 (85.37%) |
+| [Alloy Signed hash OnceLock method (0x43542c0)](../research/work-items/RE-001-node115-once-hash-methods/census.json) | `0x43542c0..0x435430d` | Rust 1.95.0 ThinLTO alloy-consensus 2.1.1 | 65/77 (84.42%) |
+| [Alloy Signed hash OnceLock method (0x434fcd0)](../research/work-items/RE-001-node115-once-hash-methods/census.json) | `0x434fcd0..0x434fd1d` | Rust 1.95.0 ThinLTO alloy-consensus 2.1.1 | 65/77 (84.42%) |
+| [serde_json deserialize_seq with 40-byte BugAlertAck elements (0x1595f40)](../research/work-items/RE-002-i3929-elf-ack-sequence/records.json) | `0x1595f40..0x15961e4` | Rust 1.95.0 ThinLTO RE-010 probe, serde_json 1.0.152, second feature | 586/676 (86.69%) |
 | [<serde_json::de::SeqAccess<serde_json::read::StrRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker::PhantomData<(alt_state_decode::User, row_reads::CurrentState< (0x3f5da90)](../research/work-items/RE-001-node115-foundation-json-book-pairs/census.json) | `0x3f5da90..0x3f5dfc4` | sysroot and published-crate rebuild | 1,216/1,332 (91.29%) |
 | [<serde_json::de::SeqAccess<serde_json::read::StrRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker::PhantomData<(book::L1TxHash, alt_state_decode::Proposal)>> (0x3f66eb0)](../research/work-items/RE-001-node115-foundation-json-book-pairs/census.json) | `0x3f66eb0..0x3f673d8` | sysroot and published-crate rebuild | 1,202/1,320 (91.06%) |
 | [<serde_json::de::SeqAccess<serde_json::read::StrRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker::PhantomData<(alt_state_decode::User, row_reads::CurrentState< (0x3f75850)](../research/work-items/RE-001-node115-foundation-json-book-pairs/census.json) | `0x3f75850..0x3f75d84` | sysroot and published-crate rebuild | 1,216/1,332 (91.29%) |
@@ -106191,6 +106207,7 @@ Of 135,313 node #115 unwind-index entries, 125,346 start at the address of a com
 | [FeeTracker user state MessagePack visit_seq over copied bytes (0x47e4d60)](../research/work-items/RE-001-node115-l1-fee-visitor/comparison.json) | `0x47e4d60..0x47e54b0` | first-party clean-room rebuild | 1,819/1,872 (97.17%) |
 | [FeeTracker user_states MessagePack pair visitor](../research/work-items/RE-004-fees-user-collection/census.json) | `0x2b4c770..0x2b4cced` | Rust 1.95.0 ThinLTO | 1,265/1,405 (90.04%) |
 | [FeeTracker user_states JSON pair visitor](../research/work-items/RE-004-fees-user-collection/census.json) | `0x2b5a2f0..0x2b5a6bd` | Rust 1.95.0 ThinLTO | 855/973 (87.87%) |
+| [Derived UserState byte-sequence visitor via 0x329f6a0](../research/work-items/RE-004-fees-user-sequence/census.json) | `0x2f92520..0x2f92cdb` | Rust 1.95.0 ThinLTO | 1,930/1,979 (97.52%) |
 | [base VecDeque bounded ring offset search (0x45514d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x45514d0..0x4551523` | first-party clean-room rebuild | 83/83 (100.00%) |
 | [base VecDeque 80-byte two-span iterator (0x152e360)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x152e360..0x152e3d2` | first-party clean-room rebuild | 114/114 (100.00%) |
 | [base <&CodeLocation as Debug>::fmt (0x1500880)](../research/work-items/RE-001-i3906-foundation-relocations/comparison.json) | `0x1500880..0x150095d` | first-party clean-room rebuild | 201/221 (90.95%) |
@@ -111048,6 +111065,7 @@ Of 135,313 node #115 unwind-index entries, 125,346 start at the address of a com
 | [SmallMap::visit_map for ReferenceOracle ktm, JSON StrRead (0x27c4560)](../research/work-items/RE-001-foundation-ktm-object/census.json) | `0x27c4560..0x27c485e` | Rust SmallMap and transparent MedianStreamTracker wrapper, rustc 1.95.0 ThinLTO | 692/766 (90.34%) |
 | [SmallMap::visit_map, Time to Vec<DelayedAction> MessagePack (0x27ba880)](../research/work-items/RE-001-foundation-delayed-actions-object/census.json) | `0x27ba880..0x27babeb` | Rust SmallMap with fam_a_decode, rustc 1.95.0 ThinLTO | 796/875 (90.97%) |
 | [SmallMap::visit_map, Time to Vec<DelayedAction> JSON (0x2789770)](../research/work-items/RE-001-foundation-delayed-actions-object/census.json) | `0x2789770..0x2789b0b` | Rust SmallMap with fam_a_decode, rustc 1.95.0 ThinLTO | 838/923 (90.79%) |
+| [SmallMap unit tracker small_map::build::build::<(), alt_state_decode::UniqueKeyState<(), alt_state_decode::CValidator, alt_state_decode::CValidator, ()>> (0x2da38a0)](../research/work-items/RE-001-node115-unit-builder-2da38a0/census.json) | `0x2da38a0..0x2da39a8` | first-party clean-room rebuild | 222/264 (84.09%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -113816,6 +113834,11 @@ Of 135,313 node #115 unwind-index entries, 125,346 start at the address of a com
 | [core drop_in_place SpotClearinghouse (0x18a7e30)](../research/work-items/RE-007-risk-spot-clearinghouse-drop/records.json) | `0x18a7e30..0x18a84f2` | core drop_in_place SpotClearinghouse | 1,554/1,730 (89.83%) |
 | [core drop_in_place SpotUserState in indexmap bucket (0x22fa010)](../research/work-items/RE-007-risk-spot-clearinghouse-drop/records.json) | `0x22fa010..0x22fa11a` | core drop_in_place SpotUserState in indexmap bucket | 241/266 (90.60%) |
 | [core drop_in_place SettledOutcomeHistory (0x18796c0)](../research/work-items/RE-007-risk-settled-outcome-drop/records.json) | `0x18796c0..0x1879988` | core drop_in_place SettledOutcomeHistory | 595/712 (83.57%) |
+| [core drop_in_place SpotClearinghouse (0x1db5790)](../research/work-items/RE-007-risk-spot-cleanup-placements/records.json) | `0x1db5790..0x1db5e52` | core drop_in_place SpotClearinghouse | 1,554/1,730 (89.83%) |
+| [core drop_in_place SettledOutcomeHistory (0x1d927d0)](../research/work-items/RE-007-risk-spot-cleanup-placements/records.json) | `0x1d927d0..0x1d92a98` | core drop_in_place SettledOutcomeHistory | 595/712 (83.57%) |
+| [core drop_in_place SettledOutcomeHistory (0x2a92e30)](../research/work-items/RE-007-risk-spot-cleanup-placements/records.json) | `0x2a92e30..0x2a930f8` | core drop_in_place SettledOutcomeHistory | 593/712 (83.29%) |
+| [core drop_in_place SettledOutcomeHistory (0x2c81cd0)](../research/work-items/RE-007-risk-spot-cleanup-placements/records.json) | `0x2c81cd0..0x2c81f98` | core drop_in_place SettledOutcomeHistory | 595/712 (83.57%) |
+| [core drop_in_place SettledOutcomeHistory (0x2dd6f00)](../research/work-items/RE-007-risk-spot-cleanup-placements/records.json) | `0x2dd6f00..0x2dd71c8` | core drop_in_place SettledOutcomeHistory | 593/712 (83.29%) |
 | [bincode_fork CGU <&DecodeError as Debug>::fmt (all 18 variants incl. fork InvalidBytesLength)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x16087a0..0x16090ed` | first-party clean-room rebuild | 2,381/2,381 (100.00%) |
 | [bincode_fork CGU <&AllowedEnumVariants as Debug>::fmt (vtable 0x6403260)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1609100..0x1609301` | first-party clean-room rebuild | 513/513 (100.00%) |
 | [&bincode_fork::error::IntegerType Debug::fmt](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1609930..0x160995f` | first-party clean-room rebuild | 47/47 (100.00%) |
@@ -120457,6 +120480,25 @@ Of 135,313 node #115 unwind-index entries, 125,346 start at the address of a com
 | [MessagePack iterator width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-iterator-widths/records.json) | `0x3018560..0x301864b` | rustc 1.95.0 ThinLTO unplaced compiler section | 218/235 (92.77%) |
 | [MessagePack iterator width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-iterator-widths/records.json) | `0x300b150..0x300b23b` | rustc 1.95.0 ThinLTO unplaced compiler section | 217/235 (92.34%) |
 | [MessagePack iterator width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-iterator-widths/records.json) | `0x300f600..0x300f6eb` | rustc 1.95.0 ThinLTO unplaced compiler section | 217/235 (92.34%) |
+| [MessagePack row projection model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-row-projections/records.json) | `0x3007600..0x3007713` | rustc 1.95.0 ThinLTO unplaced compiler section | 246/275 (89.45%) |
+| [MessagePack row projection model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-row-projections/records.json) | `0x3009f00..0x300a013` | rustc 1.95.0 ThinLTO unplaced compiler section | 246/275 (89.45%) |
+| [MessagePack row projection model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-row-projections/records.json) | `0x300ab00..0x300ac13` | rustc 1.95.0 ThinLTO unplaced compiler section | 246/275 (89.45%) |
+| [MessagePack row projection model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-row-projections/records.json) | `0x300b5c0..0x300b6d0` | rustc 1.95.0 ThinLTO unplaced compiler section | 243/272 (89.34%) |
+| [MessagePack row projection model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-row-projections/records.json) | `0x300e400..0x300e513` | rustc 1.95.0 ThinLTO unplaced compiler section | 246/275 (89.45%) |
+| [MessagePack row projection model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-row-projections/records.json) | `0x300e6c0..0x300e7d3` | rustc 1.95.0 ThinLTO unplaced compiler section | 246/275 (89.45%) |
+| [MessagePack row projection model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-row-projections/records.json) | `0x3011f60..0x3012073` | rustc 1.95.0 ThinLTO unplaced compiler section | 246/275 (89.45%) |
+| [MessagePack row projection model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-row-projections/records.json) | `0x3014130..0x3014243` | rustc 1.95.0 ThinLTO unplaced compiler section | 246/275 (89.45%) |
+| [MessagePack row projection model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-row-projections/records.json) | `0x3014780..0x301487d` | rustc 1.95.0 ThinLTO unplaced compiler section | 224/253 (88.54%) |
+| [MessagePack row projection model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-row-projections/records.json) | `0x30166f0..0x3016804` | rustc 1.95.0 ThinLTO unplaced compiler section | 248/276 (89.86%) |
+| [MessagePack row projection model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-row-projections/records.json) | `0x301ce30..0x301cf2d` | rustc 1.95.0 ThinLTO unplaced compiler section | 225/253 (88.93%) |
+| [MessagePack row projection model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-row-projections/records.json) | `0x301dbf0..0x301dd03` | rustc 1.95.0 ThinLTO unplaced compiler section | 247/275 (89.82%) |
+| [MessagePack indirect dispatch model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-dispatch-offsets/records.json) | `0x3001720..0x3001774` | rustc 1.95.0 ThinLTO unplaced compiler section | 73/84 (86.90%) |
+| [MessagePack indirect dispatch model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-dispatch-offsets/records.json) | `0x3005000..0x3005054` | rustc 1.95.0 ThinLTO unplaced compiler section | 73/84 (86.90%) |
+| [MessagePack indirect dispatch model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-dispatch-offsets/records.json) | `0x3033ad0..0x3033b24` | rustc 1.95.0 ThinLTO unplaced compiler section | 72/84 (85.71%) |
+| [MessagePack nullable callback model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-null-dispatch/records.json) | `0x3006ef0..0x3006f46` | rustc 1.95.0 ThinLTO unplaced compiler section | 75/86 (87.21%) |
+| [MessagePack nullable callback model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-null-dispatch/records.json) | `0x3008d20..0x3008d7c` | rustc 1.95.0 ThinLTO unplaced compiler section | 81/92 (88.04%) |
+| [MessagePack wide tag model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-wide-tags/records.json) | `0x3003080..0x30030d4` | rustc 1.95.0 ThinLTO unplaced compiler section | 66/84 (78.57%) |
+| [MessagePack wide tag model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-wide-tags/records.json) | `0x300d070..0x300d0c5` | rustc 1.95.0 ThinLTO unplaced compiler section | 67/85 (78.82%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
@@ -140243,63 +140285,154 @@ Of 135,313 node #115 unwind-index entries, 125,346 start at the address of a com
 | [Rust switch for 0x3bd1110](../research/work-items/RE-001-node115-rust-vendor-switch-rodata/records.json) | `.rodata` | `0x7b23f4..0x7b246c` | rustc 1.95.0 PC32 cells at #115 VAs | 120/120 (100.00%) | 0 |
 | [Rust switch for 0x5171440](../research/work-items/RE-001-node115-rust-vendor-switch-rodata/records.json) | `.rodata` | `0x91c6a4..0x91c71c` | rustc 1.95.0 PC32 cells at #115 VAs | 120/120 (100.00%) | 0 |
 | [Rust switch for 0x5171cc0](../research/work-items/RE-001-node115-rust-vendor-switch-rodata/records.json) | `.rodata` | `0x91c774..0x91c7ec` | rustc 1.95.0 PC32 cells at #115 VAs | 120/120 (100.00%) | 0 |
+| [Rust switch for 0x1768cd0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x481360..0x481370` | rustc 1.95.0 PC32 cells at #115 VAs | 16/16 (100.00%) | 0 |
 | [Rust switch for 0x187d2a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ad0ec..0x4ad108` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x187da50](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ad1e8..0x4ad204` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x187de40](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ad220..0x4ad23c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x187e4d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ad290..0x4ad2ac` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x187f710](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ad450..0x4ad46c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x1880050](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ad5bc..0x4ad5d8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x1882e50](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ad8e8..0x4ad904` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1883380](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ad93c..0x4ad958` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x18837f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ada00..0x4ada1c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x1884620](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4adb34..0x4adb50` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1884dc0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4adbc0..0x4adbdc` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1884e50](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4adbdc..0x4adbf8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1886430](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ade0c..0x4ade28` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1886540](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ade44..0x4ade60` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x18865d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ade60..0x4ade7c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x18866e0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ade7c..0x4ade98` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x18874a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4adf78..0x4adf94` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1888240](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ae058..0x4ae074` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x1888390](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ae090..0x4ae0ac` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1889520](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ae288..0x4ae2a4` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1889a20](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ae314..0x4ae330` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x1889ab0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ae330..0x4ae34c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x188a910](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ae49c..0x4ae4b8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x188b640](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ae5b4..0x4ae5d0` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x188bc90](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ae6b0..0x4ae6cc` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x188be30](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ae6cc..0x4ae6e8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x188d190](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ae918..0x4ae934` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x188dcc0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4aeabc..0x4aead8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x188e370](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4aeb64..0x4aeb80` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x188e6b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4aebf0..0x4aec0c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x188e900](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4aec0c..0x4aec28` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x188e9b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4aec28..0x4aec44` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x188f210](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4aecd0..0x4aecec` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x18900b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4aee74..0x4aee90` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x1890970](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4aef8c..0x4aefa8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1891360](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4af034..0x4af050` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x1891600](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4af0a4..0x4af0c0` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1892b10](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4af29c..0x4af2b8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x18955a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4af638..0x4af654` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x18960f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4af6e0..0x4af6fc` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x1898640](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4afa0c..0x4afa28` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1899c00](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4afb94..0x4afbb0` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x1c5ebc0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5cd348..0x5cd378` | rustc 1.95.0 PC32 cells at #115 VAs | 48/48 (100.00%) | 0 |
+| [Rust switch for 0x23097b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5ea108..0x5ea118` | rustc 1.95.0 PC32 cells at #115 VAs | 16/16 (100.00%) | 0 |
+| [Rust switch for 0x230c390](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5ea310..0x5ea330` | rustc 1.95.0 PC32 cells at #115 VAs | 32/32 (100.00%) | 0 |
+| [Rust switch for 0x2439290](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5ed094..0x5ed0c4` | rustc 1.95.0 PC32 cells at #115 VAs | 48/48 (100.00%) | 0 |
+| [Rust switch for 0x24b52d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5ee8c0..0x5ee8f0` | rustc 1.95.0 PC32 cells at #115 VAs | 48/48 (100.00%) | 0 |
+| [Rust switch for 0x26aeb20](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f2f34..0x5f2f44` | rustc 1.95.0 PC32 cells at #115 VAs | 16/16 (100.00%) | 0 |
 | [Rust switch for 0x34adb60](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x797ba0..0x797bd0` | rustc 1.95.0 PC32 cells at #115 VAs | 48/48 (100.00%) | 0 |
 | [Rust switch for 0x36df470](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x79c160..0x79c190` | rustc 1.95.0 PC32 cells at #115 VAs | 48/48 (100.00%) | 0 |
+| [Rust switch for 0x38f9830](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x79e8f0..0x79e900` | rustc 1.95.0 PC32 cells at #115 VAs | 16/16 (100.00%) | 0 |
+| [Rust switch for 0x38fc140](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x79eaf0..0x79eb20` | rustc 1.95.0 PC32 cells at #115 VAs | 48/48 (100.00%) | 0 |
+| [Rust switch for 0x3d8e650](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7bddb4..0x7bddc4` | rustc 1.95.0 PC32 cells at #115 VAs | 16/16 (100.00%) | 0 |
+| [Rust switch for 0x42330f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c7bec..0x7c7bfc` | rustc 1.95.0 PC32 cells at #115 VAs | 16/16 (100.00%) | 0 |
+| [Rust switch for 0x44e15b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7d0064..0x7d0074` | rustc 1.95.0 PC32 cells at #115 VAs | 16/16 (100.00%) | 0 |
+| [Rust switch for 0x484e310](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f2b08..0x7f2b24` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4850440](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f2de0..0x7f2dfc` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x48519c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f2f68..0x7f2f84` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x4851ff0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f2fa0..0x7f2fbc` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4852810](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f30b8..0x7f30d4` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x4853170](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3144..0x7f3160` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x4854b10](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f341c..0x7f3438` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4856520](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3518..0x7f3534` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x48578a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3764..0x7f3780` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4857dd0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f37b8..0x7f37d4` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x4859020](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f39b0..0x7f39cc` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x48597c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3a3c..0x7f3a58` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4859850](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3a58..0x7f3a74` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x485ad90](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3c6c..0x7f3c88` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x485aea0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3ca4..0x7f3cc0` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x485b040](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3cdc..0x7f3cf8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x485bcd0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3dd8..0x7f3df4` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x485ca70](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3eb8..0x7f3ed4` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x485cbc0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3ef0..0x7f3f0c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x485dda0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4104..0x7f4120` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x485e320](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4190..0x7f41ac` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x485e3b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f41ac..0x7f41c8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x485f1e0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4318..0x7f4334` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x485ff70](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4430..0x7f444c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x48605c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f452c..0x7f4548` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x4860760](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4548..0x7f4564` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4861a40](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4778..0x7f4794` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4862c50](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f49c4..0x7f49e0` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4862f90](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4a50..0x7f4a6c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x48631e0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4a6c..0x7f4a88` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x4863a20](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4b14..0x7f4b30` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x48648c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4cb8..0x7f4cd4` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x48651b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4dd0..0x7f4dec` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4865ba0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4e78..0x7f4e94` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x48672a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f50e0..0x7f50fc` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x48696f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f540c..0x7f5428` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x4869c00](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f5460..0x7f547c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x486a750](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f5508..0x7f5524` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x486c650](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f57e0..0x7f57fc` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x486cb90](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f5834..0x7f5850` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x486dfd0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f59a0..0x7f59bc` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x4c340e0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x912f68..0x912f98` | rustc 1.95.0 PC32 cells at #115 VAs | 48/48 (100.00%) | 0 |
+| [Rust switch for 0x51c6360](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x91dd04..0x91dd34` | rustc 1.95.0 PC32 cells at #115 VAs | 48/48 (100.00%) | 0 |
+| [Rust switch for 0x57e40a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x93599c..0x9359cc` | rustc 1.95.0 PC32 cells at #115 VAs | 48/48 (100.00%) | 0 |
+| [Rust switch for 0x5951dc0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x93755c..0x93756c` | rustc 1.95.0 PC32 cells at #115 VAs | 16/16 (100.00%) | 0 |
+| [Rust switch for 0x5953ac0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x937744..0x937764` | rustc 1.95.0 PC32 cells at #115 VAs | 32/32 (100.00%) | 0 |
+| [Rust switch for 0x5b1ccc0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x93d720..0x93d730` | rustc 1.95.0 PC32 cells at #115 VAs | 16/16 (100.00%) | 0 |
 | [Rust switch for 0x150c670](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x465714..0x465730` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x17410c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x47f510..0x47f52c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x17b0ce0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x49bdc8..0x49bdd8` | rustc 1.95.0 PC32 cells at #115 VAs | 16/16 (100.00%) | 0 |
 | [Rust switch for 0x17e3120](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4a5118..0x4a552c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,044/1,044 (100.00%) | 0 |
 | [Rust switch for 0x187fee0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ad584..0x4ad5a0` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x18884a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ae0ac..0x4ae0c8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x18907b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4aef38..0x4aef54` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x18caef0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4bba58..0x4bbe24` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x18de720](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4c063c..0x4c0dd4` | rustc 1.95.0 PC32 cells at #115 VAs | 1,944/1,944 (100.00%) | 0 |
 | [Rust switch for 0x18e7db0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4c3aec..0x4c3eb8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x19448b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4deae8..0x4deeb4` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x194fc40](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4e23cc..0x4e2798` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x19505d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4e2798..0x4e2b64` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
 | [Rust switch for 0x195b020](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4e5ffc..0x4e63c8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1960fa0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4e821c..0x4e85e8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x196bf00](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4eb7d4..0x4ebba0` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x19a7270](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4fb12c..0x4fb4f8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x19b9640](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x500fd4..0x5013a0` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
 | [Rust switch for 0x19e2110](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x50cb78..0x50cf44` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x19f3850](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x512cfc..0x5130c8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x19f7790](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x514748..0x514b14` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1a302f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x526efc..0x5272c8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
 | [Rust switch for 0x1a9b600](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x548884..0x54901c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,944/1,944 (100.00%) | 0 |
+| [Rust switch for 0x1a9dc10](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5497b4..0x549b80` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
 | [Rust switch for 0x1ab02f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x54eb50..0x54ef1c` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1abf940](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x553b34..0x553f00` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1aea270](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x55f798..0x55fb74` | rustc 1.95.0 PC32 cells at #115 VAs | 988/988 (100.00%) | 0 |
+| [Rust switch for 0x1afa960](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x563ecc..0x564298` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1afddf0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5649fc..0x564dc8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1b03a10](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x566864..0x566c30` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1b14a30](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x56b004..0x56b3d0` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1b27f60](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x56ff84..0x570350` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1b28c80](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x570350..0x57073c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,004/1,004 (100.00%) | 0 |
+| [Rust switch for 0x1b31cf0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x572940..0x572d2c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,004/1,004 (100.00%) | 0 |
+| [Rust switch for 0x1b66020](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x582288..0x582654` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1b75380](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x586ac8..0x586e94` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1bb56c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x59b5bc..0x59bd0c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,872/1,872 (100.00%) | 0 |
+| [Rust switch for 0x1bca8a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5a278c..0x5a2f24` | rustc 1.95.0 PC32 cells at #115 VAs | 1,944/1,944 (100.00%) | 0 |
 | [Rust switch for 0x1bd5ae0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5a6b1c..0x5a6ee8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1be8310](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5abf4c..0x5ac318` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1be9010](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5ac318..0x5aca68` | rustc 1.95.0 PC32 cells at #115 VAs | 1,872/1,872 (100.00%) | 0 |
 | [Rust switch for 0x1c09020](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5b5000..0x5b53cc` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1c099d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5b53cc..0x5b5798` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1c35ed0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5bf5d4..0x5bf9a0` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1d786d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5cf1dc..0x5cf260` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
 | [Rust switch for 0x1df0d80](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5cf968..0x5cf9ec` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
 | [Rust switch for 0x1e79950](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d049c..0x5d051c` | rustc 1.95.0 PC32 cells at #115 VAs | 128/128 (100.00%) | 0 |
 | [Rust switch for 0x1e8fbd0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d0664..0x5d0678` | rustc 1.95.0 PC32 cells at #115 VAs | 20/20 (100.00%) | 0 |
@@ -140307,29 +140440,66 @@ Of 135,313 node #115 unwind-index entries, 125,346 start at the address of a com
 | [Rust switch for 0x1fc1ae0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d9890..0x5d98e8` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
 | [Rust switch for 0x1fe6bc0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5db6f8..0x5db78c` | rustc 1.95.0 PC32 cells at #115 VAs | 148/148 (100.00%) | 0 |
 | [Rust switch for 0x211c6e0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5e1030..0x5e106c` | rustc 1.95.0 PC32 cells at #115 VAs | 60/60 (100.00%) | 0 |
+| [Rust switch for 0x21cfc10](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5e460c..0x5e4664` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x21d02f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5e46bc..0x5e46cc` | rustc 1.95.0 PC32 cells at #115 VAs | 16/16 (100.00%) | 0 |
+| [Rust switch for 0x23c4090](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5ebef8..0x5ebf14` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x23c41f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5ebf14..0x5ebf30` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x2692070](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f2a08..0x5f2a18` | rustc 1.95.0 PC32 cells at #115 VAs | 16/16 (100.00%) | 0 |
 | [Rust switch for 0x2741f50](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f4a74..0x5f4ab8` | rustc 1.95.0 PC32 cells at #115 VAs | 68/68 (100.00%) | 0 |
 | [Rust switch for 0x27432d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f4bd8..0x5f4c34` | rustc 1.95.0 PC32 cells at #115 VAs | 92/92 (100.00%) | 0 |
 | [Rust switch for 0x2867270](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f8374..0x5f83d0` | rustc 1.95.0 PC32 cells at #115 VAs | 92/92 (100.00%) | 0 |
 | [Rust switch for 0x286a1b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f86e4..0x5f873c` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
 | [Rust switch for 0x2942e20](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5fe0f8..0x5fe17c` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
 | [Rust switch for 0x29ecca0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x600e44..0x600e60` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x2f4ae20](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x648104..0x64814c` | rustc 1.95.0 PC32 cells at #115 VAs | 72/72 (100.00%) | 0 |
 | [Rust switch for 0x2f68710](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x64e328..0x64e73c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,044/1,044 (100.00%) | 0 |
+| [Rust switch for 0x2fd04c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x655338..0x655348` | rustc 1.95.0 PC32 cells at #115 VAs | 16/16 (100.00%) | 0 |
 | [Rust switch for 0x30273d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x659474..0x659490` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x3049590](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x660530..0x6608fc` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x306f9f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x66d498..0x66dc30` | rustc 1.95.0 PC32 cells at #115 VAs | 1,944/1,944 (100.00%) | 0 |
+| [Rust switch for 0x30a5b80](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x67e810..0x67ebdc` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x30b7c70](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x68346c..0x683838` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x30c1ea0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x686438..0x686804` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x30cd250](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x688e14..0x689200` | rustc 1.95.0 PC32 cells at #115 VAs | 1,004/1,004 (100.00%) | 0 |
 | [Rust switch for 0x30f2310](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x693c90..0x69405c` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
 | [Rust switch for 0x312a930](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6a4488..0x6a4c20` | rustc 1.95.0 PC32 cells at #115 VAs | 1,944/1,944 (100.00%) | 0 |
+| [Rust switch for 0x3146380](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6ad8e0..0x6ae030` | rustc 1.95.0 PC32 cells at #115 VAs | 1,872/1,872 (100.00%) | 0 |
+| [Rust switch for 0x314aed0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6af33c..0x6af708` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
 | [Rust switch for 0x314c3c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6afad4..0x6afea0` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x3154b50](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6b2074..0x6b27c4` | rustc 1.95.0 PC32 cells at #115 VAs | 1,872/1,872 (100.00%) | 0 |
 | [Rust switch for 0x3176450](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6bab10..0x6baedc` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x31aa9b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6caebc..0x6cb2a8` | rustc 1.95.0 PC32 cells at #115 VAs | 1,004/1,004 (100.00%) | 0 |
 | [Rust switch for 0x31bd510](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6cfe0c..0x6d01d8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x31c8240](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6d32cc..0x6d3698` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x31ddc10](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6d9034..0x6d9400` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
 | [Rust switch for 0x31dfa30](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6d9b98..0x6d9f64` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
 | [Rust switch for 0x31f91f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6e1430..0x6e17fc` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
 | [Rust switch for 0x3224a30](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6ef6fc..0x6efac8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x32585f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6fcc0c..0x6fcfd8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x3280e00](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x708800..0x708bcc` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x328c360](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x70c490..0x70c85c` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x3295670](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x70f534..0x70f900` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x329edf0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7129cc..0x712da8` | rustc 1.95.0 PC32 cells at #115 VAs | 988/988 (100.00%) | 0 |
 | [Rust switch for 0x32bcba0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x71c418..0x71c7e4` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x32c5dd0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x71f5a0..0x71f96c` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x32d1b20](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7217a8..0x721b74` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x3303c90](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x73017c..0x730548` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x3310df0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x733890..0x733c5c` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x3318180](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7362f4..0x7366c0` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x3324bb0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x73a998..0x73ad64` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x333c8c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x740ee4..0x7412b0` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x3369840](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x74fdcc..0x750198` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x33aa7b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7624d8..0x7628a4` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x33ad3f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x763408..0x7637d4` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
 | [Rust switch for 0x342c8a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x77d2a0..0x77d324` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
 | [Rust switch for 0x349b3f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7918d0..0x791954` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
+| [Rust switch for 0x349ca30](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x791cf0..0x791d74` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
 | [Rust switch for 0x3659590](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7985d8..0x798634` | rustc 1.95.0 PC32 cells at #115 VAs | 92/92 (100.00%) | 0 |
 | [Rust switch for 0x3965b80](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7a4990..0x7a4a24` | rustc 1.95.0 PC32 cells at #115 VAs | 148/148 (100.00%) | 0 |
 | [Rust switch for 0x3bcf290](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7b212c..0x7b2188` | rustc 1.95.0 PC32 cells at #115 VAs | 92/92 (100.00%) | 0 |
 | [Rust switch for 0x3bd1b10](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7b24c4..0x7b251c` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x3bdc5d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7b2e4c..0x7b2e68` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x3bdc730](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7b2e68..0x7b2e84` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x3d580a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7bcdf4..0x7bce10` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x3f8cf60](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7bf620..0x7bf6b4` | rustc 1.95.0 PC32 cells at #115 VAs | 148/148 (100.00%) | 0 |
 | [Rust switch for 0x3f916f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7bf6b4..0x7bf6d8` | rustc 1.95.0 PC32 cells at #115 VAs | 36/36 (100.00%) | 0 |
@@ -140361,24 +140531,62 @@ Of 135,313 node #115 unwind-index entries, 125,346 start at the address of a com
 | [Rust switch for 0x4775140](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7e1488..0x7e14a4` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x47b2390](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7e90e4..0x7e94f8` | rustc 1.95.0 PC32 cells at #115 VAs | 1,044/1,044 (100.00%) | 0 |
 | [Rust switch for 0x48549a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f33e4..0x7f3400` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4855f10](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f34a8..0x7f34c4` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x4858240](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f387c..0x7f3898` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x485af30](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3cc0..0x7f3cdc` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x485ccd0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3f0c..0x7f3f28` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x4862570](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f491c..0x7f4938` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4864ff0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4d7c..0x7f4d98` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x4865e40](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4ee8..0x7f4f04` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4899630](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7fee6c..0x7ff238` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
 | [Rust switch for 0x48ca7f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x80e318..0x80e6e4` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
 | [Rust switch for 0x48cdcf0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x80f9e0..0x80fdac` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x48d2b70](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x811484..0x811850` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x48e07b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x815f98..0x8166e8` | rustc 1.95.0 PC32 cells at #115 VAs | 1,872/1,872 (100.00%) | 0 |
+| [Rust switch for 0x48ee840](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x81b5f4..0x81bd8c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,944/1,944 (100.00%) | 0 |
+| [Rust switch for 0x48f8330](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x81e6f0..0x81eabc` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x48fbb90](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x81f28c..0x81f658` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4914470](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x826abc..0x826e88` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4945360](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8362a8..0x836674` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x494df40](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x838f70..0x83933c` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x496ce00](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x84140c..0x8417d8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4992240](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x84c8dc..0x84ccc8` | rustc 1.95.0 PC32 cells at #115 VAs | 1,004/1,004 (100.00%) | 0 |
+| [Rust switch for 0x49aa340](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x85363c..0x853a28` | rustc 1.95.0 PC32 cells at #115 VAs | 1,004/1,004 (100.00%) | 0 |
 | [Rust switch for 0x49cf0f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x85d0bc..0x85d488` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x49d9510](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x860cec..0x8610b8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
 | [Rust switch for 0x49edd20](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x865164..0x865530` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4a01350](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x86b6e4..0x86bab0` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4a287d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8743f8..0x8747c4` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4a41290](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x87c534..0x87c900` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
 | [Rust switch for 0x4a576b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x883554..0x883920` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4a8c9c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x892bcc..0x892f98` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4abf850](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8a22a8..0x8a2674` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
 | [Rust switch for 0x4ac6740](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8a452c..0x8a48f8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4ad7790](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8a860c..0x8a89d8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4ae4600](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8ad7bc..0x8adb88` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4af0820](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8b09a8..0x8b0d74` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4b31630](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8c2c24..0x8c2ff0` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4b88890](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8ddec0..0x8de28c` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
 | [Rust switch for 0x4b93fc0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8e1be0..0x8e1fac` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4b97dc0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8e362c..0x8e39f8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4b98ac0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8e39f8..0x8e3dc4` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
 | [Rust switch for 0x4b9ad80](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8e4514..0x8e4cac` | rustc 1.95.0 PC32 cells at #115 VAs | 1,944/1,944 (100.00%) | 0 |
+| [Rust switch for 0x4bb0370](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8eb0f4..0x8eb844` | rustc 1.95.0 PC32 cells at #115 VAs | 1,872/1,872 (100.00%) | 0 |
+| [Rust switch for 0x4bbfaa0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8effe0..0x8f03ac` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4bc07c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8f03ac..0x8f0778` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4be0ef0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8fad78..0x8fb144` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
 | [Rust switch for 0x4bf3dc0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x901084..0x901450` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4c20580](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x90c898..0x90c91c` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
+| [Rust switch for 0x4c23c30](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x90d264..0x90d2e8` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
+| [Rust switch for 0x4d6aa00](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x91425c..0x914278` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4d6ab60](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x914278..0x914294` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x4e4dcb0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x918040..0x91805c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x525aa20](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x91ffc0..0x920044` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
 | [Rust switch for 0x568ed50](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x92ccc8..0x92cd20` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x5c55f50](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x946230..0x946380` | rustc 1.95.0 PC32 cells at #115 VAs | 336/336 (100.00%) | 0 |
 | [Rust switch for 0x1bdd100](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5a9180..0x5a9970` | rustc 1.95.0 PC32 cells at #115 VAs | 2,032/2,032 (100.00%) | 0 |
 | [Rust switch for 0x32ab7a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x716ca8..0x717498` | rustc 1.95.0 PC32 cells at #115 VAs | 2,032/2,032 (100.00%) | 0 |
+| [Rust switch for 0x4a49820](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x87f538..0x87fce0` | rustc 1.95.0 PC32 cells at #115 VAs | 1,960/1,960 (100.00%) | 0 |
 | [Rust switch for 0x4ac1940](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8a2e0c..0x8a35fc` | rustc 1.95.0 PC32 cells at #115 VAs | 2,032/2,032 (100.00%) | 0 |
 | [Rust switch for 0x1828aa0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ab6d4..0x4ab704` | rustc 1.95.0 PC32 cells at #115 VAs | 48/48 (100.00%) | 0 |
 | [Rust switch for 0x190be40](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ce320..0x4cea80` | rustc 1.95.0 PC32 cells at #115 VAs | 1,888/1,888 (100.00%) | 0 |
@@ -140392,6 +140600,7 @@ Of 135,313 node #115 unwind-index entries, 125,346 start at the address of a com
 | [Rust switch for 0x20f4fe0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5e00a0..0x5e018c` | rustc 1.95.0 PC32 cells at #115 VAs | 236/236 (100.00%) | 0 |
 | [Rust switch for 0x2115190](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5e0cc4..0x5e0d6c` | rustc 1.95.0 PC32 cells at #115 VAs | 168/168 (100.00%) | 0 |
 | [Rust switch for 0x2fae990](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6547b0..0x6547e0` | rustc 1.95.0 PC32 cells at #115 VAs | 48/48 (100.00%) | 0 |
+| [Rust switch for 0x31fe860](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6e3248..0x6e39d4` | rustc 1.95.0 PC32 cells at #115 VAs | 1,932/1,932 (100.00%) | 0 |
 | [Rust switch for 0x3268db0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7017ac..0x701f0c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,888/1,888 (100.00%) | 0 |
 | [Rust switch for 0x3334230](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x73e58c..0x73ed00` | rustc 1.95.0 PC32 cells at #115 VAs | 1,908/1,908 (100.00%) | 0 |
 | [Rust switch for 0x333d850](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x74167c..0x741ea4` | rustc 1.95.0 PC32 cells at #115 VAs | 2,088/2,088 (100.00%) | 0 |
@@ -140409,47 +140618,90 @@ Of 135,313 node #115 unwind-index entries, 125,346 start at the address of a com
 | [Rust switch for 0x4a27130](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x873bd0..0x8743f8` | rustc 1.95.0 PC32 cells at #115 VAs | 2,088/2,088 (100.00%) | 0 |
 | [Rust switch for 0x56df2e0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x92dfcc..0x92e0b8` | rustc 1.95.0 PC32 cells at #115 VAs | 236/236 (100.00%) | 0 |
 | [Rust switch for 0x570e760](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x92eca8..0x92ed50` | rustc 1.95.0 PC32 cells at #115 VAs | 168/168 (100.00%) | 0 |
+| [Rust switch for 0x1eb9d50](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d0bfc..0x5d0c10` | rustc 1.95.0 PC32 cells at #115 VAs | 20/20 (100.00%) | 0 |
 | [Rust switch for 0x2866720](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f8234..0x5f82bc` | rustc 1.95.0 PC32 cells at #115 VAs | 136/136 (100.00%) | 0 |
 | [Rust switch for 0x323d8d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6f5ab0..0x6f623c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,932/1,932 (100.00%) | 0 |
 | [Rust switch for 0x3bce460](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7b1f64..0x7b1fec` | rustc 1.95.0 PC32 cells at #115 VAs | 136/136 (100.00%) | 0 |
 | [Rust switch for 0x18149a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ab5c0..0x4ab600` | rustc 1.95.0 PC32 cells at #115 VAs | 64/64 (100.00%) | 0 |
+| [Rust switch for 0x19dd630](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x50b4b0..0x50bc80` | rustc 1.95.0 PC32 cells at #115 VAs | 2,000/2,000 (100.00%) | 0 |
 | [Rust switch for 0x1bbe3f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x59e2a8..0x59ea4c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,956/1,956 (100.00%) | 0 |
 | [Rust switch for 0x1f2a190](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d1744..0x5d1784` | rustc 1.95.0 PC32 cells at #115 VAs | 64/64 (100.00%) | 0 |
 | [Rust switch for 0x2f99960](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x65469c..0x6546dc` | rustc 1.95.0 PC32 cells at #115 VAs | 64/64 (100.00%) | 0 |
 | [Rust switch for 0x30b6530](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x682cc8..0x68346c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,956/1,956 (100.00%) | 0 |
+| [Rust switch for 0x30d6480](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x68bb88..0x68c358` | rustc 1.95.0 PC32 cells at #115 VAs | 2,000/2,000 (100.00%) | 0 |
 | [Rust switch for 0x404d1a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c0340..0x7c0380` | rustc 1.95.0 PC32 cells at #115 VAs | 64/64 (100.00%) | 0 |
 | [Rust switch for 0x47ec1b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f1480..0x7f14c0` | rustc 1.95.0 PC32 cells at #115 VAs | 64/64 (100.00%) | 0 |
 | [Rust switch for 0x489a2f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7ff238..0x7ff9dc` | rustc 1.95.0 PC32 cells at #115 VAs | 1,956/1,956 (100.00%) | 0 |
+| [Rust switch for 0x4ac9920](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8a5470..0x8a5c40` | rustc 1.95.0 PC32 cells at #115 VAs | 2,000/2,000 (100.00%) | 0 |
 | [Rust switch for 0x1828750](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ab67c..0x4ab6d4` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x1835af0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4abd20..0x4abd74` | rustc 1.95.0 PC32 cells at #115 VAs | 84/84 (100.00%) | 0 |
 | [Rust switch for 0x190d4f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4cea80..0x4cf228` | rustc 1.95.0 PC32 cells at #115 VAs | 1,960/1,960 (100.00%) | 0 |
+| [Rust switch for 0x1921060](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4d44a4..0x4d4d64` | rustc 1.95.0 PC32 cells at #115 VAs | 2,240/2,240 (100.00%) | 0 |
 | [Rust switch for 0x19271c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4d642c..0x4d6bdc` | rustc 1.95.0 PC32 cells at #115 VAs | 1,968/1,968 (100.00%) | 0 |
+| [Rust switch for 0x1bfd160](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5b1294..0x5b1ab8` | rustc 1.95.0 PC32 cells at #115 VAs | 2,084/2,084 (100.00%) | 0 |
 | [Rust switch for 0x1e806a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d05c0..0x5d05ec` | rustc 1.95.0 PC32 cells at #115 VAs | 44/44 (100.00%) | 0 |
 | [Rust switch for 0x1f018a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d1320..0x5d13b8` | rustc 1.95.0 PC32 cells at #115 VAs | 152/152 (100.00%) | 0 |
+| [Rust switch for 0x23c6290](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5ec230..0x5ec280` | rustc 1.95.0 PC32 cells at #115 VAs | 80/80 (100.00%) | 0 |
+| [Rust switch for 0x23c65f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5ec280..0x5ec2d0` | rustc 1.95.0 PC32 cells at #115 VAs | 80/80 (100.00%) | 0 |
 | [Rust switch for 0x27478b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f5474..0x5f5484` | rustc 1.95.0 PC32 cells at #115 VAs | 16/16 (100.00%) | 0 |
 | [Rust switch for 0x2fae640](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x654758..0x6547b0` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x2fbbd20](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x654dfc..0x654e50` | rustc 1.95.0 PC32 cells at #115 VAs | 84/84 (100.00%) | 0 |
 | [Rust switch for 0x309de10](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x67c1e4..0x67c98c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,960/1,960 (100.00%) | 0 |
 | [Rust switch for 0x3171450](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6ba368..0x6bab10` | rustc 1.95.0 PC32 cells at #115 VAs | 1,960/1,960 (100.00%) | 0 |
+| [Rust switch for 0x32a1740](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x713774..0x713f98` | rustc 1.95.0 PC32 cells at #115 VAs | 2,084/2,084 (100.00%) | 0 |
 | [Rust switch for 0x32e15c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x725424..0x725bd4` | rustc 1.95.0 PC32 cells at #115 VAs | 1,968/1,968 (100.00%) | 0 |
+| [Rust switch for 0x333eef0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x741ea4..0x742764` | rustc 1.95.0 PC32 cells at #115 VAs | 2,240/2,240 (100.00%) | 0 |
+| [Rust switch for 0x3bdd280](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7b30e4..0x7b3134` | rustc 1.95.0 PC32 cells at #115 VAs | 80/80 (100.00%) | 0 |
+| [Rust switch for 0x3bdd720](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7b3184..0x7b31d4` | rustc 1.95.0 PC32 cells at #115 VAs | 80/80 (100.00%) | 0 |
 | [Rust switch for 0x4064170](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c0748..0x7c07e0` | rustc 1.95.0 PC32 cells at #115 VAs | 152/152 (100.00%) | 0 |
 | [Rust switch for 0x40ca950](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c10d0..0x7c10fc` | rustc 1.95.0 PC32 cells at #115 VAs | 44/44 (100.00%) | 0 |
 | [Rust switch for 0x40e67b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c12f0..0x7c1470` | rustc 1.95.0 PC32 cells at #115 VAs | 384/384 (100.00%) | 0 |
 | [Rust switch for 0x410e000](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c16ec..0x7c1724` | rustc 1.95.0 PC32 cells at #115 VAs | 56/56 (100.00%) | 0 |
 | [Rust switch for 0x4801b00](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f153c..0x7f1594` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x480def0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f1be0..0x7f1c34` | rustc 1.95.0 PC32 cells at #115 VAs | 84/84 (100.00%) | 0 |
 | [Rust switch for 0x4959f00](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x83c824..0x83cfcc` | rustc 1.95.0 PC32 cells at #115 VAs | 1,960/1,960 (100.00%) | 0 |
 | [Rust switch for 0x4a16c70](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x870e80..0x871628` | rustc 1.95.0 PC32 cells at #115 VAs | 1,960/1,960 (100.00%) | 0 |
 | [Rust switch for 0x4b76720](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8d8734..0x8d8ee4` | rustc 1.95.0 PC32 cells at #115 VAs | 1,968/1,968 (100.00%) | 0 |
+| [Rust switch for 0x4b813b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8dbb90..0x8dc450` | rustc 1.95.0 PC32 cells at #115 VAs | 2,240/2,240 (100.00%) | 0 |
+| [Rust switch for 0x4b9c390](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8e4cac..0x8e54d0` | rustc 1.95.0 PC32 cells at #115 VAs | 2,084/2,084 (100.00%) | 0 |
+| [Rust switch for 0x4d6b270](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x9143c4..0x914414` | rustc 1.95.0 PC32 cells at #115 VAs | 80/80 (100.00%) | 0 |
+| [Rust switch for 0x4d6b5d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x914414..0x914464` | rustc 1.95.0 PC32 cells at #115 VAs | 80/80 (100.00%) | 0 |
 | [Rust switch for 0x2743610](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f4c90..0x5f4ce4` | rustc 1.95.0 PC32 cells at #115 VAs | 84/84 (100.00%) | 0 |
 | [Rust switch for 0x3393070](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x75bf54..0x75c6d0` | rustc 1.95.0 PC32 cells at #115 VAs | 1,916/1,916 (100.00%) | 0 |
 | [Rust switch for 0x546fda0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x925c40..0x925c94` | rustc 1.95.0 PC32 cells at #115 VAs | 84/84 (100.00%) | 0 |
+| [Rust switch for 0x1888e90](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ae170..0x4ae18c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x188d930](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ae9f8..0x4aea14` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x188f6f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4aed40..0x4aed5c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1893720](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4af398..0x4af3b4` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x18937d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4af3b4..0x4af3d0` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1893990](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4af3d0..0x4af3ec` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1893a40](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4af3ec..0x4af408` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1895aa0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4af6a8..0x4af6c4` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x189c6c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4b0064..0x4b0080` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x1a13720](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x51d5d8..0x51d9a4` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1a24370](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x522f4c..0x523328` | rustc 1.95.0 PC32 cells at #115 VAs | 988/988 (100.00%) | 0 |
 | [Rust switch for 0x25dfb60](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f027c..0x5f0300` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
+| [Rust switch for 0x335d760](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x74bda0..0x74c17c` | rustc 1.95.0 PC32 cells at #115 VAs | 988/988 (100.00%) | 0 |
 | [Rust switch for 0x3fe1dc0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7bfca4..0x7bfd3c` | rustc 1.95.0 PC32 cells at #115 VAs | 152/152 (100.00%) | 0 |
 | [Rust switch for 0x405b0e0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c04ec..0x7c066c` | rustc 1.95.0 PC32 cells at #115 VAs | 384/384 (100.00%) | 0 |
 | [Rust switch for 0x4072e60](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c08dc..0x7c090c` | rustc 1.95.0 PC32 cells at #115 VAs | 48/48 (100.00%) | 0 |
+| [Rust switch for 0x485d710](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3fec..0x7f4008` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x48621e0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4858..0x7f4874` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4863f00](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4b84..0x7f4ba0` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4867eb0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f51dc..0x7f51f8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4867f60](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f51f8..0x7f5214` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4868120](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f5214..0x7f5230` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x48681d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f5230..0x7f524c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x486a100](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f54d0..0x7f54ec` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4870910](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f5e54..0x7f5e70` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4a038d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x86c200..0x86c5dc` | rustc 1.95.0 PC32 cells at #115 VAs | 988/988 (100.00%) | 0 |
 | [Rust switch for 0x187c200](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ad044..0x4ad060` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x2fbdc10](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x654e90..0x654eb4` | rustc 1.95.0 PC32 cells at #115 VAs | 36/36 (100.00%) | 0 |
 | [Rust switch for 0x4850f00](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f2edc..0x7f2ef8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
 | [Rust switch for 0x1702c60](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x47e12c..0x47e1b0` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
 | [Rust switch for 0x40fb430](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c1550..0x7c1618` | rustc 1.95.0 PC32 cells at #115 VAs | 200/200 (100.00%) | 0 |
+| [Rust switch for 0x48c7510](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x80d3d8..0x80db80` | rustc 1.95.0 PC32 cells at #115 VAs | 1,960/1,960 (100.00%) | 0 |
+| [Rust switch for 0x5473200](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x925fbc..0x925ff8` | rustc 1.95.0 PC32 cells at #115 VAs | 60/60 (100.00%) | 0 |
 | [Rust switch for 0x17db620](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4a3b58..0x4a3ba0` | rustc 1.95.0 PC32 cells at #115 VAs | 72/72 (100.00%) | 0 |
 | [Rust switch for 0x184c520](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ac32c..0x4ac360` | rustc 1.95.0 PC32 cells at #115 VAs | 52/52 (100.00%) | 0 |
 | [Rust switch for 0x22e2ab0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5e9ba8..0x5e9c28` | rustc 1.95.0 PC32 cells at #115 VAs | 128/128 (100.00%) | 0 |
@@ -140486,6 +140738,1062 @@ Of 135,313 node #115 unwind-index entries, 125,346 start at the address of a com
 | [Rust switch for 0x3112830](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x69d6d4..0x69de5c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,928/1,928 (100.00%) | 0 |
 | [Rust switch for 0x443e690](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7cbfb4..0x7cc014` | rustc 1.95.0 PC32 cells at #115 VAs | 96/96 (100.00%) | 0 |
 | [Rust switch for 0x4447c70](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7ccb80..0x7ccc04` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
+| [Rust switch for 0x1b486b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x579600..0x579d98` | rustc 1.95.0 PC32 cells at #115 VAs | 1,944/1,944 (100.00%) | 0 |
+| [Rust switch for 0x3377ba0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x754590..0x754cf4` | rustc 1.95.0 PC32 cells at #115 VAs | 1,892/1,892 (100.00%) | 0 |
+| [Rust switch for 0x33b4fe0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x765668..0x765e00` | rustc 1.95.0 PC32 cells at #115 VAs | 1,944/1,944 (100.00%) | 0 |
+| [Rust switch for 0x4894110](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7fd454..0x7fdbb8` | rustc 1.95.0 PC32 cells at #115 VAs | 1,892/1,892 (100.00%) | 0 |
+| [Rust switch for 0x4a4c0b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8800ac..0x880844` | rustc 1.95.0 PC32 cells at #115 VAs | 1,944/1,944 (100.00%) | 0 |
+| [Rust switch for 0x1ba88a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5972a0..0x597a38` | rustc 1.95.0 PC32 cells at #115 VAs | 1,944/1,944 (100.00%) | 0 |
+| [Rust switch for 0x1a4cce0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x530520..0x530cb8` | rustc 1.95.0 PC32 cells at #115 VAs | 1,944/1,944 (100.00%) | 0 |
+| [Rust switch for 0x4951b60](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x83a234..0x83a9cc` | rustc 1.95.0 PC32 cells at #115 VAs | 1,944/1,944 (100.00%) | 0 |
+| [Rust switch for 0x19abd80](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4fcbd0..0x4fd320` | rustc 1.95.0 PC32 cells at #115 VAs | 1,872/1,872 (100.00%) | 0 |
+| [Rust switch for 0x1b8c5a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x58e000..0x58e750` | rustc 1.95.0 PC32 cells at #115 VAs | 1,872/1,872 (100.00%) | 0 |
+| [Rust switch for 0x1be2370](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5aa4a4..0x5aac4c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,960/1,960 (100.00%) | 0 |
+| [Rust switch for 0x1bf9dc0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5b0724..0x5b0ec8` | rustc 1.95.0 PC32 cells at #115 VAs | 1,956/1,956 (100.00%) | 0 |
+| [Rust switch for 0x2692850](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f2a18..0x5f2a50` | rustc 1.95.0 PC32 cells at #115 VAs | 56/56 (100.00%) | 0 |
+| [Rust switch for 0x2692a20](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f2a50..0x5f2a88` | rustc 1.95.0 PC32 cells at #115 VAs | 56/56 (100.00%) | 0 |
+| [Rust switch for 0x311c3b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x69f924..0x6a00c8` | rustc 1.95.0 PC32 cells at #115 VAs | 1,956/1,956 (100.00%) | 0 |
+| [Rust switch for 0x326a460](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x701f0c..0x70266c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,888/1,888 (100.00%) | 0 |
+| [Rust switch for 0x3332c00](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x73de2c..0x73e58c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,888/1,888 (100.00%) | 0 |
+| [Rust switch for 0x4a81810](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8905bc..0x890d60` | rustc 1.95.0 PC32 cells at #115 VAs | 1,956/1,956 (100.00%) | 0 |
+| [Rust switch for 0x18cd4f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4bc940..0x4bcd24` | rustc 1.95.0 PC32 cells at #115 VAs | 996/996 (100.00%) | 0 |
+| [Rust switch for 0x18e0910](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4c11a0..0x4c1908` | rustc 1.95.0 PC32 cells at #115 VAs | 1,896/1,896 (100.00%) | 0 |
+| [Rust switch for 0x18f6010](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4c846c..0x4c8838` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1915d20](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4d1054..0x4d1420` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x19879b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4f3c08..0x4f3fec` | rustc 1.95.0 PC32 cells at #115 VAs | 996/996 (100.00%) | 0 |
+| [Rust switch for 0x19c5200](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x505588..0x505980` | rustc 1.95.0 PC32 cells at #115 VAs | 1,016/1,016 (100.00%) | 0 |
+| [Rust switch for 0x1a255a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x523328..0x523718` | rustc 1.95.0 PC32 cells at #115 VAs | 1,008/1,008 (100.00%) | 0 |
+| [Rust switch for 0x1a90990](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x544840..0x544fd8` | rustc 1.95.0 PC32 cells at #115 VAs | 1,944/1,944 (100.00%) | 0 |
+| [Rust switch for 0x1abb2f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x552bb4..0x552fa4` | rustc 1.95.0 PC32 cells at #115 VAs | 1,008/1,008 (100.00%) | 0 |
+| [Rust switch for 0x1abd6f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x55373c..0x553b34` | rustc 1.95.0 PC32 cells at #115 VAs | 1,016/1,016 (100.00%) | 0 |
+| [Rust switch for 0x1b63470](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x581ac0..0x581ebc` | rustc 1.95.0 PC32 cells at #115 VAs | 1,020/1,020 (100.00%) | 0 |
+| [Rust switch for 0x1bdfae0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5a9970..0x5a9d54` | rustc 1.95.0 PC32 cells at #115 VAs | 996/996 (100.00%) | 0 |
+| [Rust switch for 0x1c1ae90](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5b9054..0x5b9450` | rustc 1.95.0 PC32 cells at #115 VAs | 1,020/1,020 (100.00%) | 0 |
+| [Rust switch for 0x1c2f940](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5bdef4..0x5be2d8` | rustc 1.95.0 PC32 cells at #115 VAs | 996/996 (100.00%) | 0 |
+| [Rust switch for 0x1ebc510](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d0c10..0x5d0c30` | rustc 1.95.0 PC32 cells at #115 VAs | 32/32 (100.00%) | 0 |
+| [Rust switch for 0x1ebf600](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d0c84..0x5d0cb0` | rustc 1.95.0 PC32 cells at #115 VAs | 44/44 (100.00%) | 0 |
+| [Rust switch for 0x1ec79d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d0ce8..0x5d0d00` | rustc 1.95.0 PC32 cells at #115 VAs | 24/24 (100.00%) | 0 |
+| [Rust switch for 0x1ed9550](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d0e90..0x5d0ea8` | rustc 1.95.0 PC32 cells at #115 VAs | 24/24 (100.00%) | 0 |
+| [Rust switch for 0x1edd2f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d0ecc..0x5d0ee4` | rustc 1.95.0 PC32 cells at #115 VAs | 24/24 (100.00%) | 0 |
+| [Rust switch for 0x1f1c060](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d169c..0x5d16bc` | rustc 1.95.0 PC32 cells at #115 VAs | 32/32 (100.00%) | 0 |
+| [Rust switch for 0x1f1e190](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d16bc..0x5d16d4` | rustc 1.95.0 PC32 cells at #115 VAs | 24/24 (100.00%) | 0 |
+| [Rust switch for 0x1f85720](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d1cb8..0x5d1ce4` | rustc 1.95.0 PC32 cells at #115 VAs | 44/44 (100.00%) | 0 |
+| [Rust switch for 0x1f93130](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d1d88..0x5d1da0` | rustc 1.95.0 PC32 cells at #115 VAs | 24/24 (100.00%) | 0 |
+| [Rust switch for 0x2f49330](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x647cdc..0x648104` | rustc 1.95.0 PC32 cells at #115 VAs | 1,064/1,064 (100.00%) | 0 |
+| [Rust switch for 0x2f74830](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x651bd4..0x651ffc` | rustc 1.95.0 PC32 cells at #115 VAs | 1,064/1,064 (100.00%) | 0 |
+| [Rust switch for 0x30480b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x660164..0x660530` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x304a010](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6608fc..0x660ce0` | rustc 1.95.0 PC32 cells at #115 VAs | 996/996 (100.00%) | 0 |
+| [Rust switch for 0x304b7e0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x660ce0..0x661478` | rustc 1.95.0 PC32 cells at #115 VAs | 1,944/1,944 (100.00%) | 0 |
+| [Rust switch for 0x306b120](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x66bac4..0x66c22c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,896/1,896 (100.00%) | 0 |
+| [Rust switch for 0x30c99e0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x688298..0x68867c` | rustc 1.95.0 PC32 cells at #115 VAs | 996/996 (100.00%) | 0 |
+| [Rust switch for 0x3190d40](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6c39b8..0x6c3db4` | rustc 1.95.0 PC32 cells at #115 VAs | 1,020/1,020 (100.00%) | 0 |
+| [Rust switch for 0x31f1170](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6df638..0x6dfa2c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,012/1,012 (100.00%) | 0 |
+| [Rust switch for 0x3226a70](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6f0218..0x6f0614` | rustc 1.95.0 PC32 cells at #115 VAs | 1,020/1,020 (100.00%) | 0 |
+| [Rust switch for 0x325b610](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6fe28c..0x6fe680` | rustc 1.95.0 PC32 cells at #115 VAs | 1,012/1,012 (100.00%) | 0 |
+| [Rust switch for 0x32642d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x700484..0x70087c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,016/1,016 (100.00%) | 0 |
+| [Rust switch for 0x32b51b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x719670..0x719a54` | rustc 1.95.0 PC32 cells at #115 VAs | 996/996 (100.00%) | 0 |
+| [Rust switch for 0x32c1970](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x71e278..0x71e670` | rustc 1.95.0 PC32 cells at #115 VAs | 1,016/1,016 (100.00%) | 0 |
+| [Rust switch for 0x32c8460](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7200bc..0x7204ac` | rustc 1.95.0 PC32 cells at #115 VAs | 1,008/1,008 (100.00%) | 0 |
+| [Rust switch for 0x32e8ad0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x727d84..0x728150` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x3397bc0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x75ce20..0x75d210` | rustc 1.95.0 PC32 cells at #115 VAs | 1,008/1,008 (100.00%) | 0 |
+| [Rust switch for 0x33bcfd0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x766d28..0x76710c` | rustc 1.95.0 PC32 cells at #115 VAs | 996/996 (100.00%) | 0 |
+| [Rust switch for 0x47ad9e0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7e8480..0x7e88a8` | rustc 1.95.0 PC32 cells at #115 VAs | 1,064/1,064 (100.00%) | 0 |
+| [Rust switch for 0x47bdd50](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7ec31c..0x7ec744` | rustc 1.95.0 PC32 cells at #115 VAs | 1,064/1,064 (100.00%) | 0 |
+| [Rust switch for 0x48a23b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x801b78..0x8022e0` | rustc 1.95.0 PC32 cells at #115 VAs | 1,896/1,896 (100.00%) | 0 |
+| [Rust switch for 0x48f8db0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x81eabc..0x81eeac` | rustc 1.95.0 PC32 cells at #115 VAs | 1,008/1,008 (100.00%) | 0 |
+| [Rust switch for 0x4925b20](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x82c51c..0x82c900` | rustc 1.95.0 PC32 cells at #115 VAs | 996/996 (100.00%) | 0 |
+| [Rust switch for 0x492fdf0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x82f5e0..0x82f9dc` | rustc 1.95.0 PC32 cells at #115 VAs | 1,020/1,020 (100.00%) | 0 |
+| [Rust switch for 0x49c4280](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x85a750..0x85ab44` | rustc 1.95.0 PC32 cells at #115 VAs | 1,012/1,012 (100.00%) | 0 |
+| [Rust switch for 0x49d8030](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x860920..0x860cec` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4a0da80](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x86ec50..0x86f040` | rustc 1.95.0 PC32 cells at #115 VAs | 1,008/1,008 (100.00%) | 0 |
+| [Rust switch for 0x4a73e70](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x88c5cc..0x88c9c4` | rustc 1.95.0 PC32 cells at #115 VAs | 1,016/1,016 (100.00%) | 0 |
+| [Rust switch for 0x4ad3210](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8a7a80..0x8a7e74` | rustc 1.95.0 PC32 cells at #115 VAs | 1,012/1,012 (100.00%) | 0 |
+| [Rust switch for 0x4b413c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8c7d3c..0x8c84d4` | rustc 1.95.0 PC32 cells at #115 VAs | 1,944/1,944 (100.00%) | 0 |
+| [Rust switch for 0x4b4e780](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8cbf7c..0x8cc374` | rustc 1.95.0 PC32 cells at #115 VAs | 1,016/1,016 (100.00%) | 0 |
+| [Rust switch for 0x4b70950](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8d6cd0..0x8d709c` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4b8b2c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8de9dc..0x8dedc0` | rustc 1.95.0 PC32 cells at #115 VAs | 996/996 (100.00%) | 0 |
+| [Rust switch for 0x4bbc9a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8ef818..0x8efbfc` | rustc 1.95.0 PC32 cells at #115 VAs | 996/996 (100.00%) | 0 |
+| [Rust switch for 0x4bbe170](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8efbfc..0x8effe0` | rustc 1.95.0 PC32 cells at #115 VAs | 996/996 (100.00%) | 0 |
+| [Rust switch for 0x4c12390](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x9098bc..0x909cb8` | rustc 1.95.0 PC32 cells at #115 VAs | 1,020/1,020 (100.00%) | 0 |
+| [Rust switch for 0x19123b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4d08bc..0x4d0c88` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x31db850](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6d8c68..0x6d9034` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x49e3700](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x862008..0x8623d4` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1843ad0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ac208..0x4ac260` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x1968f20](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4eb014..0x4eb7d4` | rustc 1.95.0 PC32 cells at #115 VAs | 1,984/1,984 (100.00%) | 0 |
+| [Rust literal for 0x1b486b0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5ca808..0x5ca816` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x33b4fe0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7950cb..0x7950d9` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x3377ba0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79586a..0x795884` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x3377ba0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x795884..0x79589e` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x3377ba0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79589e..0x7958ab` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x4a4c0b0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x910404..0x910412` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x4894110](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x910bc7..0x910be1` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x4894110](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x910be1..0x910bfb` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x4894110](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x910bfb..0x910c08` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x14cdb60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x464c88..0x464c96` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x14d2550](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x464e18..0x464e3a` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x14d2550](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x464e68..0x464e77` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x14d2550](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x464e77..0x464e8b` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x14d2550](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x464e8b..0x464e9d` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x14d20a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x464e9d..0x464ec9` | rustc 1.95.0 unmerged data | 44/44 (100.00%) | 0 |
+| [Rust literal for 0x14e2620](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4650ff..0x465108` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x14e2620](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x465108..0x465112` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x14e2890](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x465156..0x465165` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x14e2890](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x465165..0x46516e` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x14e28d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x46516e..0x465177` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x14e3520](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x465206..0x465211` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x14e3520](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x465211..0x46521c` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x14e3520](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x46521c..0x465225` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x14e2700](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x465250..0x465268` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x15264a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x466270..0x466292` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x15b63a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x46910b..0x469134` | rustc 1.95.0 unmerged data | 41/41 (100.00%) | 0 |
+| [Rust literal for 0x15b63a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x469134..0x46915d` | rustc 1.95.0 unmerged data | 41/41 (100.00%) | 0 |
+| [Rust literal for 0x15e8cd0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x469f8a..0x469fbf` | rustc 1.95.0 unmerged data | 53/53 (100.00%) | 0 |
+| [Rust literal for 0x161b860](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x46af6a..0x46af75` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x44dc4d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x46c97f..0x46c996` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
+| [Rust literal for 0x1657e50](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x46d1cc..0x46d222` | rustc 1.95.0 unmerged data | 86/86 (100.00%) | 0 |
+| [Rust literal for 0x16c5f30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47c761..0x47c783` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x16c5f30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47c794..0x47c7a3` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x16c5f30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47c7a3..0x47c7b7` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x16c5f30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47c7b7..0x47c7c9` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x16c5480](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47c7c9..0x47c7f5` | rustc 1.95.0 unmerged data | 44/44 (100.00%) | 0 |
+| [Rust literal for 0x16ca300](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47c9a1..0x47c9aa` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x16ca300](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47c9aa..0x47c9b4` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x16cad90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47ca79..0x47ca84` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x16cad90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47ca84..0x47ca8f` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x16cad90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47ca8f..0x47ca98` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x17038b0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47d059..0x47d0af` | rustc 1.95.0 unmerged data | 86/86 (100.00%) | 0 |
+| [Rust literal for 0x17095e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47e768..0x47e791` | rustc 1.95.0 unmerged data | 41/41 (100.00%) | 0 |
+| [Rust literal for 0x17095e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47e791..0x47e7ba` | rustc 1.95.0 unmerged data | 41/41 (100.00%) | 0 |
+| [Rust literal for 0x1714a80](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47eacb..0x47eada` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x1714a80](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47eada..0x47eae3` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1715720](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47ebaa..0x47ebdf` | rustc 1.95.0 unmerged data | 53/53 (100.00%) | 0 |
+| [Rust literal for 0x172d2a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47f182..0x47f18b` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x172d140](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47f198..0x47f1b0` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x1765960](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x480fe3..0x481005` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x1778e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x482300..0x482322` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x1778e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x482322..0x482347` | rustc 1.95.0 unmerged data | 37/37 (100.00%) | 0 |
+| [Rust literal for 0x1778e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x482347..0x48235e` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
+| [Rust literal for 0x1778e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x48235e..0x482381` | rustc 1.95.0 unmerged data | 35/35 (100.00%) | 0 |
+| [Rust literal for 0x1778e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x482381..0x4823b0` | rustc 1.95.0 unmerged data | 47/47 (100.00%) | 0 |
+| [Rust literal for 0x1778e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4823b0..0x4823eb` | rustc 1.95.0 unmerged data | 59/59 (100.00%) | 0 |
+| [Rust literal for 0x177b6c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4823ec..0x4823f7` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x177b6c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4823fc..0x482409` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x177c2d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x482409..0x482431` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x177be90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4824da..0x4824f1` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
+| [Rust literal for 0x177c2d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x48253a..0x482558` | rustc 1.95.0 unmerged data | 30/30 (100.00%) | 0 |
+| [Rust literal for 0x177dc70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x482bf8..0x482c10` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x177ee80](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x483089..0x4830ab` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x177ee80](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4830ab..0x4830ba` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x1780450](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4832ad..0x4832d9` | rustc 1.95.0 unmerged data | 44/44 (100.00%) | 0 |
+| [Rust literal for 0x17820f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4834ed..0x483534` | rustc 1.95.0 unmerged data | 71/71 (100.00%) | 0 |
+| [Rust literal for 0x17834c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x48389b..0x4838c3` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x1783950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x483b10..0x483b40` | rustc 1.95.0 unmerged data | 48/48 (100.00%) | 0 |
+| [Rust literal for 0x17855e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x484074..0x484096` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x17855e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x484096..0x4840b1` | rustc 1.95.0 unmerged data | 27/27 (100.00%) | 0 |
+| [Rust literal for 0x17855e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4840b1..0x4840ee` | rustc 1.95.0 unmerged data | 61/61 (100.00%) | 0 |
+| [Rust literal for 0x17855e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4840ee..0x484125` | rustc 1.95.0 unmerged data | 55/55 (100.00%) | 0 |
+| [Rust literal for 0x17855e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x484125..0x48416f` | rustc 1.95.0 unmerged data | 74/74 (100.00%) | 0 |
+| [Rust literal for 0x17855e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x48416f..0x484185` | rustc 1.95.0 unmerged data | 22/22 (100.00%) | 0 |
+| [Rust literal for 0x17855e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x484185..0x4841e2` | rustc 1.95.0 unmerged data | 93/93 (100.00%) | 0 |
+| [Rust literal for 0x17855e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4841e2..0x48424a` | rustc 1.95.0 unmerged data | 104/104 (100.00%) | 0 |
+| [Rust literal for 0x1789bf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x48440c..0x484418` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x1789bf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x484418..0x484426` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x1789bf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x484426..0x484439` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x1789bf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x484439..0x484451` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x1789bf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x484451..0x484465` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x1789bf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x484465..0x48447e` | rustc 1.95.0 unmerged data | 25/25 (100.00%) | 0 |
+| [Rust literal for 0x1789bf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x48447e..0x48448d` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x1789bf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x48448d..0x4844a0` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x1789e30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4845e8..0x484640` | rustc 1.95.0 unmerged data | 88/88 (100.00%) | 0 |
+| [Rust literal for 0x178a4b0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x484803..0x48482f` | rustc 1.95.0 unmerged data | 44/44 (100.00%) | 0 |
+| [Rust literal for 0x178b5c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x484963..0x484985` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x178b5c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x484985..0x484994` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x178b5c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x484994..0x4849a8` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x178b5c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4849a8..0x4849ba` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x178d970](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4849ba..0x4849f0` | rustc 1.95.0 unmerged data | 54/54 (100.00%) | 0 |
+| [Rust literal for 0x178eb80](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x484bc9..0x484bd2` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x178efa0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x484bdf..0x484bea` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x178efa0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x484bea..0x484bf5` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x178efa0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x484bf5..0x484bfe` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x178f0a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x484df4..0x484e16` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x178f0a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x484e16..0x484e23` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x178f370](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x484ec7..0x484edc` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x1792690](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x485048..0x485051` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x17900f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4850c5..0x4850ce` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1792190](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4851c9..0x4851e4` | rustc 1.95.0 unmerged data | 27/27 (100.00%) | 0 |
+| [Rust literal for 0x1792690](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4854c4..0x4854cf` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x1792690](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4854cf..0x4854da` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x1794eb0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x485566..0x485588` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x1792e10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x485800..0x485833` | rustc 1.95.0 unmerged data | 51/51 (100.00%) | 0 |
+| [Rust literal for 0x1792e10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x485833..0x48585e` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x1792e10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x48585e..0x485883` | rustc 1.95.0 unmerged data | 37/37 (100.00%) | 0 |
+| [Rust literal for 0x1792e10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x485883..0x4858a2` | rustc 1.95.0 unmerged data | 31/31 (100.00%) | 0 |
+| [Rust literal for 0x1792e10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4858a2..0x4858d5` | rustc 1.95.0 unmerged data | 51/51 (100.00%) | 0 |
+| [Rust literal for 0x1792e10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4858d5..0x4858f8` | rustc 1.95.0 unmerged data | 35/35 (100.00%) | 0 |
+| [Rust literal for 0x1792e10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4858f8..0x485919` | rustc 1.95.0 unmerged data | 33/33 (100.00%) | 0 |
+| [Rust literal for 0x1792e10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x485919..0x48593a` | rustc 1.95.0 unmerged data | 33/33 (100.00%) | 0 |
+| [Rust literal for 0x1795380](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x485cf2..0x485d14` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x1795380](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x485d14..0x485d39` | rustc 1.95.0 unmerged data | 37/37 (100.00%) | 0 |
+| [Rust literal for 0x1795b00](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x485e20..0x485e46` | rustc 1.95.0 unmerged data | 38/38 (100.00%) | 0 |
+| [Rust literal for 0x1796700](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x485f2d..0x485f53` | rustc 1.95.0 unmerged data | 38/38 (100.00%) | 0 |
+| [Rust literal for 0x1796920](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4860d4..0x4860f1` | rustc 1.95.0 unmerged data | 29/29 (100.00%) | 0 |
+| [Rust literal for 0x1797a00](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4860f6..0x4860ff` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1797a00](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4860ff..0x486109` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x1797c10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x486109..0x486118` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x1797c10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x486118..0x486121` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x179ba40](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4863e9..0x48640b` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x179ba40](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x48640b..0x48642a` | rustc 1.95.0 unmerged data | 31/31 (100.00%) | 0 |
+| [Rust literal for 0x1799220](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x48696a..0x486995` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x17982e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x486995..0x487421` | rustc 1.95.0 unmerged data | 2,700/2,700 (100.00%) | 0 |
+| [Rust literal for 0x179b3c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x48742c..0x487454` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x17a1950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4984a0..0x4984bf` | rustc 1.95.0 unmerged data | 31/31 (100.00%) | 0 |
+| [Rust literal for 0x179d900](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x498595..0x4985b7` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x17a0060](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4986a8..0x4986b2` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x179eda0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4986b8..0x4987b8` | rustc 1.95.0 unmerged data | 256/256 (100.00%) | 0 |
+| [Rust literal for 0x17a0a10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x498b9b..0x498bbd` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x17a1410](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x498bbd..0x498bd3` | rustc 1.95.0 unmerged data | 22/22 (100.00%) | 0 |
+| [Rust literal for 0x17a0bd0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x498e92..0x498e9c` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x17a0bd0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x498e9c..0x498ec5` | rustc 1.95.0 unmerged data | 41/41 (100.00%) | 0 |
+| [Rust literal for 0x17a1950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499041..0x499064` | rustc 1.95.0 unmerged data | 35/35 (100.00%) | 0 |
+| [Rust literal for 0x17a1950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499064..0x49908f` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x17a1950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49908f..0x4990ba` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x17a1950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499209..0x49923b` | rustc 1.95.0 unmerged data | 50/50 (100.00%) | 0 |
+| [Rust literal for 0x17a25c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49926e..0x4992a5` | rustc 1.95.0 unmerged data | 55/55 (100.00%) | 0 |
+| [Rust literal for 0x17a39f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49961c..0x49963e` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x17a3b60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4997c8..0x4997e6` | rustc 1.95.0 unmerged data | 30/30 (100.00%) | 0 |
+| [Rust literal for 0x17a3fa0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4999ab..0x4999cc` | rustc 1.95.0 unmerged data | 33/33 (100.00%) | 0 |
+| [Rust literal for 0x17a4b60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499d35..0x499d43` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x17a4be0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499d43..0x499d52` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x17a4be0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499d52..0x499d5c` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x17a4be0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499d5c..0x499d70` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x17a4be0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499d70..0x499d81` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x17a4be0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499d81..0x499d8d` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x17a4be0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499d8d..0x499d9e` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x17a4be0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499d9e..0x499db3` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x17a4de0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499db8..0x499dc9` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x17a4de0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499dc9..0x499dd4` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x17a4de0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499dd4..0x499dea` | rustc 1.95.0 unmerged data | 22/22 (100.00%) | 0 |
+| [Rust literal for 0x17a4de0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499dea..0x499dfd` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x17a4de0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499dfd..0x499e0b` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x17a4de0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499e0b..0x499e1f` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x17a4de0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499e1f..0x499e36` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
+| [Rust literal for 0x17a3440](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499e70..0x499e7e` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x17a4a00](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499e80..0x499ef0` | rustc 1.95.0 unmerged data | 112/112 (100.00%) | 0 |
+| [Rust literal for 0x17a4b60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499f28..0x499f98` | rustc 1.95.0 unmerged data | 112/112 (100.00%) | 0 |
+| [Rust literal for 0x17a53c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49aa48..0x49aa6a` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x17a5930](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49ab66..0x49ab97` | rustc 1.95.0 unmerged data | 49/49 (100.00%) | 0 |
+| [Rust literal for 0x17a65a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49ad4c..0x49ae4c` | rustc 1.95.0 unmerged data | 256/256 (100.00%) | 0 |
+| [Rust literal for 0x17a7110](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49afb8..0x49afda` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x17a7110](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49afda..0x49afeb` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x17a77c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b26a..0x49b2a8` | rustc 1.95.0 unmerged data | 62/62 (100.00%) | 0 |
+| [Rust literal for 0x17a8510](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b2a8..0x49b2d0` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x17a9b10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b324..0x49b32d` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x17a9b10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b332..0x49b33c` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x17a9d80](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b33c..0x49b347` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x17a9d80](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b347..0x49b351` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x17aa010](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b357..0x49b362` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x17aa010](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b362..0x49b36d` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x17aa110](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b36d..0x49b382` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x17aa110](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b382..0x49b396` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x17aa110](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b396..0x49b3a7` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x17aa110](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b3a7..0x49b3b9` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x17aa110](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b3b9..0x49b3c4` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x17aa110](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b3c4..0x49b3d5` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x17aa110](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b3d5..0x49b3e8` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x17aa110](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b3e8..0x49b3fd` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x17aa110](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b3fd..0x49b40c` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x17aa4c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b419..0x49b426` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x17aa4c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b42c..0x49b438` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x17a83d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b438..0x49b6c0` | rustc 1.95.0 unmerged data | 648/648 (100.00%) | 0 |
+| [Rust literal for 0x17ab040](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b7ca..0x49b7d4` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x17ab040](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b7d4..0x49b7e2` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x17ab040](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b7e2..0x49b7ec` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x17aab70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b948..0x49b9a0` | rustc 1.95.0 unmerged data | 88/88 (100.00%) | 0 |
+| [Rust literal for 0x1e0c420](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5d653a..0x5d6544` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x1fce9b0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e5563..0x5e5576` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x1fb7530](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e5576..0x5e5581` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x1fb58f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e558f..0x5e55a4` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x1fbeca0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e55b6..0x5e55cb` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x2109050](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e5f06..0x5e5f10` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2092290](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e5f61..0x5e5f72` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x20a00e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e63d3..0x5e63e0` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x20a00e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e63e0..0x5e63ec` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x208c700](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e64b0..0x5e64ba` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2045d70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e69f7..0x5e6a06` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2045d70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e6a06..0x5e6a1a` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x21104e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e6e5a..0x5e6e71` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
+| [Rust literal for 0x21104e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e6e71..0x5e6e7f` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x201e360](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e6f83..0x5e6f97` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x201e360](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e6f97..0x5e6fa6` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x201e360](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e6fa6..0x5e6fb8` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x2063110](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e7190..0x5e71a3` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x20a71a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e7386..0x5e738f` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x2135e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e75d9..0x5e75ed` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x2051690](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e89aa..0x5e89b4` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x202abc0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e8a6e..0x5e8a7b` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x22a9660](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5ea890..0x5ea89b` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x268ada0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5ead22..0x5ead2f` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x248e220](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5eed3f..0x5eed61` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x248e220](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5eedaa..0x5eedb9` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x248e220](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5eedb9..0x5eedcd` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x248e220](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5eedcd..0x5eeddf` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x248df00](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5eeddf..0x5eee0b` | rustc 1.95.0 unmerged data | 44/44 (100.00%) | 0 |
+| [Rust literal for 0x24e66e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5ef19e..0x5ef1a7` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x24e66e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5ef1a7..0x5ef1b1` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x24e8bf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5ef34d..0x5ef358` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x24e8bf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5ef358..0x5ef363` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x24e8bf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5ef363..0x5ef36c` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x2687d70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5f1377..0x5f1383` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x22f30d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5f2111..0x5f2167` | rustc 1.95.0 unmerged data | 86/86 (100.00%) | 0 |
+| [Rust literal for 0x2678bc0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5f6d09..0x5f6d13` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2679b10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5ff660..0x5ff66a` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2a01720](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6022f9..0x602308` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2a01720](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x602308..0x602311` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x2a1a100](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x602a9b..0x602ad0` | rustc 1.95.0 unmerged data | 53/53 (100.00%) | 0 |
+| [Rust literal for 0x2a7ab90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x604d9f..0x604dc1` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x2b14cf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6068d2..0x6068f4` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x2b40be0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x606b89..0x606b92` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x2b406a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x606f90..0x606fa8` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x2b93b20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x60c3a5..0x60c3ce` | rustc 1.95.0 unmerged data | 41/41 (100.00%) | 0 |
+| [Rust literal for 0x2b93b20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x60c3ce..0x60c3f7` | rustc 1.95.0 unmerged data | 41/41 (100.00%) | 0 |
+| [Rust literal for 0x2cf0b40](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61675c..0x61676b` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2e32800](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6178f9..0x617902` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x2e32800](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x617902..0x617910` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x2e35b90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x618108..0x618170` | rustc 1.95.0 unmerged data | 104/104 (100.00%) | 0 |
+| [Rust literal for 0x2e4e8f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6184dd..0x6185dd` | rustc 1.95.0 unmerged data | 256/256 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x618ff8..0x61900b` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61900b..0x619015` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61901e..0x61903b` | rustc 1.95.0 unmerged data | 29/29 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61903b..0x619045` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619045..0x619052` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619052..0x619061` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619061..0x61906d` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619074..0x619085` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61908a..0x619093` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619093..0x61909f` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61909f..0x6190a8` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6190a8..0x6190ba` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6190ba..0x6190cc` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6190cc..0x6190d7` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6190d7..0x6190e3` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6190e3..0x6190ec` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6190ec..0x6190f5` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6190f5..0x619107` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619107..0x619115` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619115..0x619132` | rustc 1.95.0 unmerged data | 29/29 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619132..0x619141` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619141..0x619150` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619150..0x619163` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619163..0x619174` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619174..0x619180` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619180..0x619196` | rustc 1.95.0 unmerged data | 22/22 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619196..0x6191ab` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6191ab..0x6191bd` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6191bd..0x6191c9` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6191c9..0x6191dc` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6191dc..0x6191f0` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6191f6..0x619207` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619207..0x61921c` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61921c..0x61922d` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61922d..0x61924c` | rustc 1.95.0 unmerged data | 31/31 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61924c..0x619269` | rustc 1.95.0 unmerged data | 29/29 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619269..0x61927e` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61927e..0x61928d` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61928d..0x619298` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619298..0x6192ab` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6192ab..0x6192ba` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6192ba..0x6192d4` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6192d4..0x6192eb` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6192eb..0x6192ff` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6192ff..0x61930c` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61930c..0x619318` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x2e50150](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619318..0x619337` | rustc 1.95.0 unmerged data | 31/31 (100.00%) | 0 |
+| [Rust literal for 0x2e50480](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619337..0x619342` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x2e506d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619366..0x619370` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2e509a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619370..0x619385` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x2e50a30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619385..0x619394` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2e50b60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619394..0x6193a1` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x2e50b80](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6193a1..0x6193b4` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x2e50ba0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6193b4..0x6193c5` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x2e50bc0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6193c6..0x6193d9` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x2e51370](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619630..0x619730` | rustc 1.95.0 unmerged data | 256/256 (100.00%) | 0 |
+| [Rust literal for 0x2e51760](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619730..0x619830` | rustc 1.95.0 unmerged data | 256/256 (100.00%) | 0 |
+| [Rust literal for 0x2e544f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619bff..0x619c10` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x2e54510](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x619c10..0x619c28` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x2e54570](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61a00c..0x61a10c` | rustc 1.95.0 unmerged data | 256/256 (100.00%) | 0 |
+| [Rust literal for 0x2e54900](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61a129..0x61a151` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x2e549b0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61a151..0x61a15f` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x2e54bb0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61a22a..0x61a233` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x2e54d80](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61a233..0x61a245` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x2e54da0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61a245..0x61a261` | rustc 1.95.0 unmerged data | 28/28 (100.00%) | 0 |
+| [Rust literal for 0x2e552f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61a261..0x61a361` | rustc 1.95.0 unmerged data | 256/256 (100.00%) | 0 |
+| [Rust literal for 0x2e58750](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61a734..0x61a75f` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x2e58750](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61a798..0x61a7b5` | rustc 1.95.0 unmerged data | 29/29 (100.00%) | 0 |
+| [Rust literal for 0x2e58750](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61a7b5..0x61a7dd` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x2e58960](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61a7dd..0x61a800` | rustc 1.95.0 unmerged data | 35/35 (100.00%) | 0 |
+| [Rust literal for 0x2e58960](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61a800..0x61a81d` | rustc 1.95.0 unmerged data | 29/29 (100.00%) | 0 |
+| [Rust literal for 0x2e61e70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61b8cb..0x61b8ed` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x2e61e70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61bb82..0x61bba1` | rustc 1.95.0 unmerged data | 31/31 (100.00%) | 0 |
+| [Rust literal for 0x2e61e70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61c31c..0x61c32a` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x2e62320](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61c32a..0x61c42a` | rustc 1.95.0 unmerged data | 256/256 (100.00%) | 0 |
+| [Rust literal for 0x2e65aa0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61c42a..0x61c452` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x2e67760](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61c47a..0x61c4a5` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x2e67120](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61c596..0x61c5b8` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x2e67c90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61c6fb..0x61c71a` | rustc 1.95.0 unmerged data | 31/31 (100.00%) | 0 |
+| [Rust literal for 0x2e67120](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61c7ae..0x61c7b7` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x2e67d40](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61c84b..0x61c85f` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x2e686c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61c8ba..0x61c8e3` | rustc 1.95.0 unmerged data | 41/41 (100.00%) | 0 |
+| [Rust literal for 0x2e686c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61c8e3..0x61c90c` | rustc 1.95.0 unmerged data | 41/41 (100.00%) | 0 |
+| [Rust literal for 0x2e687d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61c90c..0x61c92b` | rustc 1.95.0 unmerged data | 31/31 (100.00%) | 0 |
+| [Rust literal for 0x2e680e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61c953..0x61c97e` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x2e69650](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61c996..0x61c9a7` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x2e69a50](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61c9a7..0x61c9dc` | rustc 1.95.0 unmerged data | 53/53 (100.00%) | 0 |
+| [Rust literal for 0x2e6a390](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61cb5c..0x61cb87` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x2e6a390](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61cccd..0x61ccd7` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2e69e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61cf56..0x61d056` | rustc 1.95.0 unmerged data | 256/256 (100.00%) | 0 |
+| [Rust literal for 0x2e6a1f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61d0ee..0x61d110` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x2e6a390](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61d5a1..0x61d5ab` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2e6a390](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61d5ab..0x61d5d1` | rustc 1.95.0 unmerged data | 38/38 (100.00%) | 0 |
+| [Rust literal for 0x2e6a390](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61d5d1..0x61d610` | rustc 1.95.0 unmerged data | 63/63 (100.00%) | 0 |
+| [Rust literal for 0x2e6af40](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61d610..0x61d61a` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2e6b000](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61d61f..0x61d62e` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2e6ba40](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61dc5e..0x61dc80` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x2e6dd10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61df31..0x61df4f` | rustc 1.95.0 unmerged data | 30/30 (100.00%) | 0 |
+| [Rust literal for 0x2e6fce0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61e0fc..0x61e11e` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x2e6fce0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61e78d..0x61e7a0` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x2e6fe30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61e7ea..0x61e7fe` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x2e70110](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61e892..0x61e8a0` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x2e70270](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61e92c..0x61e943` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
+| [Rust literal for 0x2e70480](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61e956..0x61e960` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2e705d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61e973..0x61e981` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x2e70750](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61e981..0x61e98a` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x2e70c10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61e9e8..0x61ea03` | rustc 1.95.0 unmerged data | 27/27 (100.00%) | 0 |
+| [Rust literal for 0x2e70450](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61ea08..0x61ea20` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x2e720a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61eb38..0x61eb49` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x2e720a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61eb49..0x61eb5a` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x2e720a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61eb5a..0x61eb67` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x2e720a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61eb7c..0x61eb89` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x2e720a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61eb89..0x61eb92` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x2e723f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61ec34..0x61ec40` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61ecc5..0x61ecdf` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61ecdf..0x61ecfa` | rustc 1.95.0 unmerged data | 27/27 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61ecfa..0x61ed2b` | rustc 1.95.0 unmerged data | 49/49 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61ed2b..0x61ed36` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61ed36..0x61ed42` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61ed9c..0x61edb5` | rustc 1.95.0 unmerged data | 25/25 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61edb5..0x61edd4` | rustc 1.95.0 unmerged data | 31/31 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61edd4..0x61ee16` | rustc 1.95.0 unmerged data | 66/66 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61efc3..0x61efed` | rustc 1.95.0 unmerged data | 42/42 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61efed..0x61f018` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61f018..0x61f02e` | rustc 1.95.0 unmerged data | 22/22 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61f02e..0x61f03c` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61f03c..0x61f053` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61f053..0x61f071` | rustc 1.95.0 unmerged data | 30/30 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61f071..0x61f08b` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61f08b..0x61f0aa` | rustc 1.95.0 unmerged data | 31/31 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61f0aa..0x61f0ce` | rustc 1.95.0 unmerged data | 36/36 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61f0ce..0x61f0f0` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61f0f0..0x61f10e` | rustc 1.95.0 unmerged data | 30/30 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61f10e..0x61f119` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x2e742f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61f4b8..0x61f4cb` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x2e73950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61f5b8..0x61f620` | rustc 1.95.0 unmerged data | 104/104 (100.00%) | 0 |
+| [Rust literal for 0x2e748a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61f666..0x61f685` | rustc 1.95.0 unmerged data | 31/31 (100.00%) | 0 |
+| [Rust literal for 0x2e75470](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61fd27..0x61fd50` | rustc 1.95.0 unmerged data | 41/41 (100.00%) | 0 |
+| [Rust literal for 0x2e75440](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61fd50..0x61fdb8` | rustc 1.95.0 unmerged data | 104/104 (100.00%) | 0 |
+| [Rust literal for 0x2e768f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x620800..0x620a88` | rustc 1.95.0 unmerged data | 648/648 (100.00%) | 0 |
+| [Rust literal for 0x2e7eed0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x620d86..0x620d92` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x2e7f910](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x620d92..0x620e92` | rustc 1.95.0 unmerged data | 256/256 (100.00%) | 0 |
+| [Rust literal for 0x2e84810](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x620ee2..0x620f0d` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x2e841d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x620fb3..0x620fd5` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x2e84d00](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6210cd..0x6210ec` | rustc 1.95.0 unmerged data | 31/31 (100.00%) | 0 |
+| [Rust literal for 0x2e841d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x62114e..0x621157` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x2e84db0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6211b9..0x6211cd` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x2e869c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x621b1b..0x621b2e` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x2e86a10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x621b4a..0x621b68` | rustc 1.95.0 unmerged data | 30/30 (100.00%) | 0 |
+| [Rust literal for 0x2e86ad0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x621b68..0x621b79` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x2e8bba0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x621d11..0x621e11` | rustc 1.95.0 unmerged data | 256/256 (100.00%) | 0 |
+| [Rust literal for 0x2e8d390](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x621e77..0x621e99` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x2e8c990](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6226e6..0x6226f4` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x2e8cb10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6226f4..0x6226fd` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x2e8d2a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x622711..0x622720` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2e8d370](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x622764..0x62278d` | rustc 1.95.0 unmerged data | 41/41 (100.00%) | 0 |
+| [Rust literal for 0x2e8d390](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6227be..0x6227d9` | rustc 1.95.0 unmerged data | 27/27 (100.00%) | 0 |
+| [Rust literal for 0x2e8c810](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6227e0..0x6227f8` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x2e8dd70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6228b8..0x6228da` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x2e8eb60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6228ec..0x622942` | rustc 1.95.0 unmerged data | 86/86 (100.00%) | 0 |
+| [Rust literal for 0x2e92710](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x622b16..0x622b2b` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x2e92710](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x622b2b..0x622b3a` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2e92cd0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x622b3a..0x622b4b` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x2e92f60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x622b4b..0x622b5e` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x2e93550](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x622bcb..0x622bed` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x2e93550](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x622c1e..0x622c30` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x2e93eb0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x622dbd..0x622dcc` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2e97c60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6233b0..0x6233db` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x2e97c60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x623521..0x62352b` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2e97c60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x623866..0x623870` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2e97c60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x623870..0x623892` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x2e97c60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x623892..0x6238b8` | rustc 1.95.0 unmerged data | 38/38 (100.00%) | 0 |
+| [Rust literal for 0x2e97c60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6238b8..0x6238f7` | rustc 1.95.0 unmerged data | 63/63 (100.00%) | 0 |
+| [Rust literal for 0x2e98810](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6238f7..0x623901` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2e99240](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x623eca..0x623ef3` | rustc 1.95.0 unmerged data | 41/41 (100.00%) | 0 |
+| [Rust literal for 0x2e99240](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x623ef3..0x623f1c` | rustc 1.95.0 unmerged data | 41/41 (100.00%) | 0 |
+| [Rust literal for 0x2e98c60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x623f3b..0x623f66` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x2e99dc0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x624545..0x624566` | rustc 1.95.0 unmerged data | 33/33 (100.00%) | 0 |
+| [Rust literal for 0x2edd070](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x641e40..0x641f40` | rustc 1.95.0 unmerged data | 256/256 (100.00%) | 0 |
+| [Rust literal for 0x2f04a70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x642edf..0x642fdf` | rustc 1.95.0 unmerged data | 256/256 (100.00%) | 0 |
+| [Rust literal for 0x2773010](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x644c38..0x644c46` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x2773cd0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x644c46..0x644c5b` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x2d4a830](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x644c5b..0x644c69` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x38a27e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79d246..0x79d250` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x3a7bd50](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7aef13..0x7aef20` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x3a7bd50](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7aef20..0x7aef2c` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x3a11730](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7af0f8..0x7af102` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x3a52200](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7af68e..0x7af69d` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x3a52200](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7af69d..0x7af6b1` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x3a98960](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7afaeb..0x7afb02` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
+| [Rust literal for 0x3a98960](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7afb02..0x7afb10` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x3a0b8e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7b001a..0x7b0023` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x3a4d760](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7b15b5..0x7b15bf` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x3a73b60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7b1679..0x7b1686` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x38a0fb0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7bacee..0x7bacf8` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x3d16bf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7bc552..0x7bc574` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x38a7370](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7bd527..0x7bd534` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x409c990](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c1da4..0x7c1db3` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x409c990](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c1dbe..0x7c1dc7` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x409c990](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c1dc7..0x7c1dd3` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x409c990](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c1dd3..0x7c1ddf` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x400b9f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c238e..0x7c2399` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x400b9f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c2399..0x7c23a2` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x4066bd0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c278e..0x7c2797` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x4010a80](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c3159..0x7c3166` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x4010a80](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c3166..0x7c3172` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x4029e30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c39d7..0x7c39e9` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x4029e30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c39e9..0x7c39f2` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x4055440](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c3a67..0x7c3a73` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x4055440](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c3a73..0x7c3a86` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x4055440](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c3a86..0x7c3a9b` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x4064c00](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c3dca..0x7c3ddf` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x4029e30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c406d..0x7c4077` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x406ee60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c4173..0x7c418d` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x406ee60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c418d..0x7c41a7` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x406ee60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c41a7..0x7c41b4` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x40dbe20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c4330..0x7c433b` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x3fa4bf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c4765..0x7c4773` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x3fa3190](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c4f2c..0x7c4f38` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x3fa7830](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c4f38..0x7c4f44` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x3fa4bf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c50a1..0x7c50b4` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x3f937b0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c5bd5..0x7c5bed` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x3f937b0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c5bed..0x7c5c0a` | rustc 1.95.0 unmerged data | 29/29 (100.00%) | 0 |
+| [Rust literal for 0x3f98e30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c5f41..0x7c5f50` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x3f98e30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c5f50..0x7c5f5e` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x3f98e30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c5f5e..0x7c5f70` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x3f98e30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c5f70..0x7c5f84` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x3f96950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c60de..0x7c60e8` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x4514e80](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7ca2cf..0x7ca2da` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x4e04b20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x917399..0x9173a7` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x58d5290](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x924e3b..0x924e48` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x564a6f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x92a92d..0x92a93c` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x56d1680](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x931f91..0x931fa2` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x56c57d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x9323a4..0x9323b1` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x56c57d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x9323b1..0x9323bd` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x56bd9d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x932481..0x93248b` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x56ff4d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x932a12..0x932a21` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x56ff4d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x932a21..0x932a35` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x570d200](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x932e75..0x932e8c` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
+| [Rust literal for 0x570d200](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x932e8c..0x932e9a` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x56dc0c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x932f9e..0x932fb2` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x56dc0c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x932fb2..0x932fc1` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x56dc0c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x932fc1..0x932fd3` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x56e5ac0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x9331ab..0x9331be` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x56d9d70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x9333a1..0x9333aa` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x5795f20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x9335f4..0x933608` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x56d8c70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x9349c5..0x9349cf` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x56b4a70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x934a89..0x934a96` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x57b9820](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x935e83..0x935e92` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x57d0b70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x9361b3..0x936209` | rustc 1.95.0 unmerged data | 86/86 (100.00%) | 0 |
+| [Rust literal for 0x5a8ff60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x93bd78..0x93bd9a` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x4d42dc0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x93e2c0..0x93e2cb` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x3f14770](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x945129..0x945133` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x945fd9..0x945ff1` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x945ff1..0x94600c` | rustc 1.95.0 unmerged data | 27/27 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94600c..0x946026` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x946026..0x94603f` | rustc 1.95.0 unmerged data | 25/25 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94603f..0x94604b` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94604b..0x94605e` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94605e..0x946071` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x946071..0x94607f` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94607f..0x94608d` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94608d..0x946099` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x946099..0x9460a7` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x9460a7..0x9460b5` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x9460b5..0x9460c8` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x9460c8..0x9460e2` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x9460e2..0x946120` | rustc 1.95.0 unmerged data | 62/62 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x946120..0x946134` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x946134..0x946168` | rustc 1.95.0 unmerged data | 52/52 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x946168..0x946194` | rustc 1.95.0 unmerged data | 44/44 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x946194..0x9461b8` | rustc 1.95.0 unmerged data | 36/36 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x9461b8..0x9461c6` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x9461c6..0x9461d9` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x9461d9..0x9461f5` | rustc 1.95.0 unmerged data | 28/28 (100.00%) | 0 |
+| [Rust literal for 0x5c54e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x9461f5..0x94620d` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x5c55d90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x946226..0x94622f` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1585030](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x946a18..0x946a2c` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x1584ff0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x946a32..0x946a3e` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x5cdb4c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94c5f8..0x94c61a` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x5cdb250](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94c61a..0x94c649` | rustc 1.95.0 unmerged data | 47/47 (100.00%) | 0 |
+| [Rust literal for 0x5cdb250](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94c649..0x94c671` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x5cdeaf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94c6ba..0x94c6e5` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x5cde590](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94c73d..0x94c765` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x5cde710](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94c765..0x94c786` | rustc 1.95.0 unmerged data | 33/33 (100.00%) | 0 |
+| [Rust literal for 0x5ce08e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94ca6b..0x94cade` | rustc 1.95.0 unmerged data | 115/115 (100.00%) | 0 |
+| [Rust literal for 0x5ce1e50](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94cb30..0x94cb3f` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x5ce29a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94cb3f..0x94cb64` | rustc 1.95.0 unmerged data | 37/37 (100.00%) | 0 |
+| [Rust literal for 0x5ce5c00](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94cd88..0x94cdcb` | rustc 1.95.0 unmerged data | 67/67 (100.00%) | 0 |
+| [Rust literal for 0x5ce5c00](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94cdcb..0x94cdf0` | rustc 1.95.0 unmerged data | 37/37 (100.00%) | 0 |
+| [Rust literal for 0x5ce5c00](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94cdf0..0x94ce18` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x5ce6690](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94cf9c..0x94cfc6` | rustc 1.95.0 unmerged data | 42/42 (100.00%) | 0 |
+| [Rust literal for 0x5ce6690](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94d01c..0x94d042` | rustc 1.95.0 unmerged data | 38/38 (100.00%) | 0 |
+| [Rust literal for 0x5ce6690](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94d042..0x94d071` | rustc 1.95.0 unmerged data | 47/47 (100.00%) | 0 |
+| [Rust literal for 0x5ce97d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94d368..0x94d380` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x5cec8b0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94d40a..0x94d416` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x5cec8b0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94d416..0x94d422` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x5cee190](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94d422..0x94d44a` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x5cefad0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94d4b1..0x94d4f2` | rustc 1.95.0 unmerged data | 65/65 (100.00%) | 0 |
+| [Rust literal for 0x5cee210](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94d6f8..0x94d74e` | rustc 1.95.0 unmerged data | 86/86 (100.00%) | 0 |
+| [Rust literal for 0x5cf3050](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94d786..0x94d7c1` | rustc 1.95.0 unmerged data | 59/59 (100.00%) | 0 |
+| [Rust literal for 0x5cfa8c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94d7db..0x94d7fa` | rustc 1.95.0 unmerged data | 31/31 (100.00%) | 0 |
+| [Rust literal for 0x5cf3050](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94d81b..0x94d86e` | rustc 1.95.0 unmerged data | 83/83 (100.00%) | 0 |
+| [Rust literal for 0x5cf3c40](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94d8b0..0x94d8c9` | rustc 1.95.0 unmerged data | 25/25 (100.00%) | 0 |
+| [Rust literal for 0x5cf6480](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94d94c..0x94d977` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x5cf6390](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94d9d2..0x94d9f7` | rustc 1.95.0 unmerged data | 37/37 (100.00%) | 0 |
+| [Rust literal for 0x5cf90a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94dad0..0x94db08` | rustc 1.95.0 unmerged data | 56/56 (100.00%) | 0 |
+| [Rust literal for 0x5cfadf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94db08..0x94db26` | rustc 1.95.0 unmerged data | 30/30 (100.00%) | 0 |
+| [Rust literal for 0x5cfa8c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94db26..0x94db4d` | rustc 1.95.0 unmerged data | 39/39 (100.00%) | 0 |
+| [Rust literal for 0x5cfb610](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94db81..0x94db8f` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x5cfb780](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94db8f..0x94db9b` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x5cfbfd0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94db9b..0x94dbcb` | rustc 1.95.0 unmerged data | 48/48 (100.00%) | 0 |
+| [Rust literal for 0x5cfd600](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94dc34..0x94dc50` | rustc 1.95.0 unmerged data | 28/28 (100.00%) | 0 |
+| [Rust literal for 0x5cff090](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94dcf4..0x94dd06` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x5cff0b0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94dd06..0x94dd35` | rustc 1.95.0 unmerged data | 47/47 (100.00%) | 0 |
+| [Rust literal for 0x5cff610](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94dd35..0x94dd4e` | rustc 1.95.0 unmerged data | 25/25 (100.00%) | 0 |
+| [Rust literal for 0x5cff6c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94dd4e..0x94dda4` | rustc 1.95.0 unmerged data | 86/86 (100.00%) | 0 |
+| [Rust literal for 0x5d000d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94ddfd..0x94def8` | rustc 1.95.0 unmerged data | 251/251 (100.00%) | 0 |
+| [Rust literal for 0x1bdd100](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5c99d2..0x5c99e1` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x1bdd100](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5c99e1..0x5c99fa` | rustc 1.95.0 unmerged data | 25/25 (100.00%) | 0 |
+| [Rust literal for 0x1bdd100](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5c99fd..0x5c9a14` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
+| [Rust literal for 0x1bdd100](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5c9a14..0x5c9a29` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x1bdd100](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5c9a29..0x5c9a34` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x32ab7a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79434a..0x794359` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x32ab7a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x794359..0x794372` | rustc 1.95.0 unmerged data | 25/25 (100.00%) | 0 |
+| [Rust literal for 0x32ab7a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x794375..0x79438c` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
+| [Rust literal for 0x32ab7a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79438c..0x7943a1` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x32ab7a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7943a1..0x7943ac` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x36cd190](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79c5a7..0x79c5b4` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x38dbb80](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7a02d9..0x7a02e8` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2773070](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c8134..0x7c8149` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x4ac1940](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x90f593..0x90f5a2` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x4ac1940](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x90f5a2..0x90f5bb` | rustc 1.95.0 unmerged data | 25/25 (100.00%) | 0 |
+| [Rust literal for 0x4ac1940](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x90f5be..0x90f5d5` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
+| [Rust literal for 0x4ac1940](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x90f5d5..0x90f5ea` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x4ac1940](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x90f5ea..0x90f5f5` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x57d1970](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x935eee..0x935f05` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
+| [Rust literal for 0x31fe860](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x794881..0x794893` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x31fe860](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x794893..0x7948a1` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x31fe860](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7948a1..0x7948ab` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x31fe860](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7948ab..0x7948b7` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x2773d50](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79cf58..0x79cf6c` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x2773510](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7b9c4b..0x7b9c5f` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x22f5800](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7b9dba..0x7b9dd7` | rustc 1.95.0 unmerged data | 29/29 (100.00%) | 0 |
+| [Rust literal for 0x292ce30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7da177..0x7da18c` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x1f28660](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5d1eb6..0x5d1ec1` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x1f63990](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5d268a..0x5d2694` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x1f63990](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5d3ba8..0x5d3bb5` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x1f63990](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5d3bb5..0x5d3bbf` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x25eb880](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5f168f..0x5f16a4` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x323d8d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79380f..0x793819` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x323d8d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x793819..0x793824` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x323d8d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x793824..0x793835` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x323d8d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x793835..0x793846` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x323d8d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x793846..0x793861` | rustc 1.95.0 unmerged data | 27/27 (100.00%) | 0 |
+| [Rust literal for 0x323d8d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x793861..0x793879` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x323d8d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x793879..0x79388b` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x323d8d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79388b..0x7938af` | rustc 1.95.0 unmerged data | 36/36 (100.00%) | 0 |
+| [Rust literal for 0x323d8d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7938af..0x7938c2` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x323d8d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7938c2..0x7938d7` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x40726e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c1a1e..0x7c1a29` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x3fdff30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c2238..0x7c2242` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x3fdff30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c3712..0x7c371f` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x3fdff30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c371f..0x7c3729` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x46ddcf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7da18c..0x7da1a1` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x50d90e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x91b450..0x91b465` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x403eab0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c24aa..0x7c24b5` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x1a4cce0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5ca10b..0x5ca115` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x1ed86f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5d37c6..0x5d37d0` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2e4eed0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6187e8..0x618840` | rustc 1.95.0 unmerged data | 88/88 (100.00%) | 0 |
+| [Rust literal for 0x4951b60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x90fdc1..0x90fdcb` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x52633c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x92046d..0x920477` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2c7d450](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x937d4d..0x937d63` | rustc 1.95.0 unmerged data | 22/22 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481d3e..0x481d48` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481d48..0x481d53` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481d53..0x481d5c` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481d5c..0x481d65` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481d65..0x481d70` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481d70..0x481d7c` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481d7c..0x481d88` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481d88..0x481d94` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481d9c..0x481da8` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481da8..0x481db4` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481dba..0x481dc5` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481dc5..0x481dd0` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481dd0..0x481ddd` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481ddd..0x481dea` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481dea..0x481df4` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481df4..0x481dfe` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481dfe..0x481e08` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481e08..0x481e13` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481e1b..0x481e25` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481e25..0x481e30` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481e30..0x481e39` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481e39..0x481e43` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481e43..0x481e4c` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481e4c..0x481e56` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481e56..0x481e60` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481e60..0x481e6b` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481e72..0x481e7b` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481e7b..0x481e84` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481e84..0x481e8d` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481e8d..0x481e96` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481e96..0x481e9f` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481e9f..0x481ea8` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481ea8..0x481eb1` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481eb1..0x481eba` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481eba..0x481ec3` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481ec3..0x481ecd` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481ecd..0x481ed6` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481ed6..0x481ee0` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481ee0..0x481eeb` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481eeb..0x481ef6` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481ef6..0x481f01` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481f01..0x481f0b` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481f0b..0x481f15` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481f15..0x481f21` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481f21..0x481f2c` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481f33..0x481f3c` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481f3c..0x481f45` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481f45..0x481f4e` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481f4e..0x481f57` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481f57..0x481f60` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1774e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481f60..0x481f69` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1773fd0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481f8a..0x481fb5` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x46ddb50](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x482104..0x48210e` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x19dd630](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5c87f2..0x5c8806` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x19dd630](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5c8811..0x5c882b` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x19dd630](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5c882b..0x5c8839` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x1bbe3f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5c96b7..0x5c96c0` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1bbe3f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5c96c0..0x5c96cc` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x1f2a190](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5d2d7a..0x5d2d83` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1f2a190](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5d2d83..0x5d2d8f` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x30d6480](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79318e..0x7931a2` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x30d6480](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7931ad..0x7931c7` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x30d6480](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7931c7..0x7931d5` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x30b6530](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x794080..0x794089` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x30b6530](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x794089..0x794095` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x404d1a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c290d..0x7c2916` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x404d1a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c2916..0x7c2922` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x2773c70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7d175b..0x7d1776` | rustc 1.95.0 unmerged data | 27/27 (100.00%) | 0 |
+| [Rust literal for 0x4ac9920](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x90e446..0x90e45a` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x4ac9920](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x90e465..0x90e47f` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x4ac9920](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x90e47f..0x90e48d` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x489a2f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x90f2c9..0x90f2d2` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x489a2f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x90f2d2..0x90f2de` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x1bf9dc0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5cab31..0x5cab3f` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x3332c00](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x793711..0x79371e` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x3332c00](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79371e..0x79372c` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x3332c00](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79372c..0x793738` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x326a460](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x793dc1..0x793dcb` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x311c3b0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7953fd..0x79540b` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x403b210](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c2434..0x7c244a` | rustc 1.95.0 unmerged data | 22/22 (100.00%) | 0 |
+| [Rust literal for 0x26a17c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c3516..0x7c3530` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x2d4a6f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c35d8..0x7c35eb` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x26a1c20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c35eb..0x7c3604` | rustc 1.95.0 unmerged data | 25/25 (100.00%) | 0 |
+| [Rust literal for 0x26a1950](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c5b11..0x7c5b38` | rustc 1.95.0 unmerged data | 39/39 (100.00%) | 0 |
+| [Rust literal for 0x4a81810](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x91075a..0x910768` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x18370e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5c8840..0x5c884c` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x2a8e010](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x604fe8..0x604ff4` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x2fbd070](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7931d8..0x7931e4` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x2773470](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79c54d..0x79c55c` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2c7d350](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7b9c0f..0x7b9c22` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x3c4d810](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7ba25b..0x7ba267` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x4020700](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c2dda..0x7c2de3` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x410e000](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c36d7..0x7c36e0` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x480f4f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x90e490..0x90e49c` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x5616610](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x929577..0x929583` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x1f451b0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5d2429..0x5d243e` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x3393070](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79310a..0x793115` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x3393070](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x793fdb..0x793fe7` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x3393070](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x793fe7..0x793ff6` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x3393070](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x793ff6..0x79400c` | rustc 1.95.0 unmerged data | 22/22 (100.00%) | 0 |
+| [Rust literal for 0x3393070](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79400c..0x794020` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x3393070](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x794020..0x794039` | rustc 1.95.0 unmerged data | 25/25 (100.00%) | 0 |
+| [Rust literal for 0x3393070](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x794039..0x79404f` | rustc 1.95.0 unmerged data | 22/22 (100.00%) | 0 |
+| [Rust literal for 0x3393070](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79404f..0x79405e` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2773890](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79c629..0x79c63e` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x292da50](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79cf6c..0x79cf8d` | rustc 1.95.0 unmerged data | 33/33 (100.00%) | 0 |
+| [Rust literal for 0x3ff6740](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c1fd7..0x7c1fec` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x52615c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x9201c1..0x9201d6` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x1585010](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4681f9..0x468213` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x15eae00](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x46a848..0x46a860` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x17a21e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4994d0..0x4994e8` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x17aac70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b9a0..0x49ba00` | rustc 1.95.0 unmerged data | 96/96 (100.00%) | 0 |
+| [Rust literal for 0x2895850](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5feb29..0x5feb34` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x2e6eab0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61e020..0x61e038` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x2e6eaf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61e048..0x61e0a8` | rustc 1.95.0 unmerged data | 96/96 (100.00%) | 0 |
+| [Rust literal for 0x2e71680](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61f518..0x61f580` | rustc 1.95.0 unmerged data | 104/104 (100.00%) | 0 |
+| [Rust literal for 0x2e91a40](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x622e98..0x622eb0` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x2e91a70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x622ec0..0x622f20` | rustc 1.95.0 unmerged data | 96/96 (100.00%) | 0 |
+| [Rust literal for 0x36cd270](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79c606..0x79c61a` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x40a1400](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c2a4a..0x7c2a55` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x40a1400](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c2a55..0x7c2a62` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x40898f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c2ba6..0x7c2bb2` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x40898f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c2bb2..0x7c2bc0` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x40898f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c2bc0..0x7c2bcd` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x4083f90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c2f27..0x7c2f36` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x4116e60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c33ca..0x7c33d3` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x469b8c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7d9eb4..0x7d9ebf` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x292c870](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5ffe13..0x5ffe2d` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x36ccfb0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79dbca..0x79dbe4` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x2d4a550](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7a03b4..0x7a03c9` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x3c4d070](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7b9e88..0x7b9e9e` | rustc 1.95.0 unmerged data | 22/22 (100.00%) | 0 |
+| [Rust literal for 0x53d5a90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x92549b..0x9254b5` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x5616bf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x929290..0x9292a8` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x1a90990](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5cb6ae..0x5cb6ba` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x24056c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5f181f..0x5f1828` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x31f1170](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x794566..0x794570` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x31f1170](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x794570..0x79457d` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x31f1170](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x794585..0x794592` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x304b7e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x795f7a..0x795f86` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x49c4280](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x90e3c2..0x90e3cd` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x49c4280](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x90f7dd..0x90f7e7` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x49c4280](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x90f7e7..0x90f7f4` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x49c4280](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x90f7fc..0x90f809` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x4b413c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x9112c0..0x9112cc` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x1ecd460](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5d4405..0x5d4410` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x1ecd460](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5d4410..0x5d441c` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x1ecd460](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5d441c..0x5d4431` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x27458f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5f697d..0x5f699e` | rustc 1.95.0 unmerged data | 33/33 (100.00%) | 0 |
+| [Rust literal for 0x2746cf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5f6a71..0x5f6a93` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x2746cf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5f6aa0..0x5f6ac9` | rustc 1.95.0 unmerged data | 41/41 (100.00%) | 0 |
+| [Rust literal for 0x32daf90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7951bb..0x7951c8` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x32daf90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7951c8..0x7951dc` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x32daf90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7951dc..0x7951fd` | rustc 1.95.0 unmerged data | 33/33 (100.00%) | 0 |
+| [Rust literal for 0x32daf90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7951fd..0x79520c` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x32daf90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79520c..0x79521e` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x2773970](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7ba78f..0x7ba7b2` | rustc 1.95.0 unmerged data | 35/35 (100.00%) | 0 |
+| [Rust literal for 0x40ff620](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c1960..0x7c196b` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x40e35e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c3f5e..0x7c3f69` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x40e35e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c3f69..0x7c3f75` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x40e35e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c3f75..0x7c3f8a` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x40ff620](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c3fb0..0x7c3fbc` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x4012ab0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c42ba..0x7c42c4` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x4012ab0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c42c4..0x7c42cf` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x44dc1f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7d0da9..0x7d0dc8` | rustc 1.95.0 unmerged data | 31/31 (100.00%) | 0 |
+| [Rust literal for 0x44589e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7d1635..0x7d1656` | rustc 1.95.0 unmerged data | 33/33 (100.00%) | 0 |
+| [Rust literal for 0x445e110](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7d1a50..0x7d1a72` | rustc 1.95.0 unmerged data | 34/34 (100.00%) | 0 |
+| [Rust literal for 0x445e110](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7d1a7f..0x7d1aa8` | rustc 1.95.0 unmerged data | 41/41 (100.00%) | 0 |
+| [Rust literal for 0x5ae8f50](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x93e77d..0x93e79e` | rustc 1.95.0 unmerged data | 33/33 (100.00%) | 0 |
+| [Rust literal for 0x5ae9d60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x93e86e..0x93e897` | rustc 1.95.0 unmerged data | 41/41 (100.00%) | 0 |
+| [Rust literal for 0x410d5f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c3484..0x7c3491` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x410d5f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c3491..0x7c34a8` | rustc 1.95.0 unmerged data | 23/23 (100.00%) | 0 |
+| [Rust literal for 0x410d5f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c34a8..0x7c34bb` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x292d970](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7da59f..0x7da5b9` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x1968f20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5ca767..0x5ca771` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x1968f20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5ca771..0x5ca786` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x1968f20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5ca786..0x5ca7a0` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x27731f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6412ec..0x64131b` | rustc 1.95.0 unmerged data | 47/47 (100.00%) | 0 |
+| [Rust literal for 0x2d4a4d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c394c..0x7c3962` | rustc 1.95.0 unmerged data | 22/22 (100.00%) | 0 |
+| [Rust literal for 0x2867730](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5feb6e..0x5feb7c` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x3112830](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7930ef..0x7930fa` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x3112830](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7930fa..0x793104` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x3112830](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x793115..0x793126` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x3112830](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x793126..0x79312f` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x3112830](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79312f..0x79313e` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x3112830](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79313e..0x79314c` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x3112830](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79314c..0x793158` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x3112830](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x793158..0x793170` | rustc 1.95.0 unmerged data | 24/24 (100.00%) | 0 |
+| [Rust literal for 0x4447c70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7d0e3f..0x7d0e4d` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x14bb940](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4645bb..0x4645ca` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x14d35b0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x46517d..0x465186` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x14d35b0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x46518b..0x4651a0` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x14d3800](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4651a0..0x4651ad` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x14d3800](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4651ad..0x4651bb` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x14d3800](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4651c6..0x4651d5` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x155c410](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x467658..0x467667` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x167cb20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x46e87d..0x46e887` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x16885f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x46e887..0x46e8b2` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x167c8b0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x46e8b2..0x46e8f9` | rustc 1.95.0 unmerged data | 71/71 (100.00%) | 0 |
+| [Rust literal for 0x17132f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47eae3..0x47eaec` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x17132f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47eaf1..0x47eb06` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x1713600](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47eb06..0x47eb13` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x1713600](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47eb13..0x47eb21` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x1713600](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47eb2c..0x47eb3b` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x177da20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x482b58..0x482b6d` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x177da20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x482b6d..0x482b81` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x177da20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x482b81..0x482b92` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x177da20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x482b92..0x482ba4` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x177da20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x482ba4..0x482baf` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x177da20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x482baf..0x482bc0` | rustc 1.95.0 unmerged data | 17/17 (100.00%) | 0 |
+| [Rust literal for 0x177da20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x482bc0..0x482bd3` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x177da20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x482bd3..0x482be8` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x177da20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x482be8..0x482bf7` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x178dac0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4849f8..0x484a01` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1797770](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x486121..0x48612a` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x1797770](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x48612f..0x486144` | rustc 1.95.0 unmerged data | 21/21 (100.00%) | 0 |
+| [Rust literal for 0x17972c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x486144..0x486151` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x17972c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x486151..0x48615f` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x17972c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x48616a..0x486179` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x17a4510](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499e36..0x499e5c` | rustc 1.95.0 unmerged data | 38/38 (100.00%) | 0 |
+| [Rust literal for 0x17a4750](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x499e66..0x499e6f` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x17a6460](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49ae56..0x49ae61` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x17a6460](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49ae67..0x49ae72` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x17a6460](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49ae72..0x49ae7b` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x17a96f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x49b40c..0x49b419` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x2384d00](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5ed164..0x5ed173` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2505b70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5f1328..0x5f1337` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2701b00](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5f6098..0x5f60a7` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x294a3e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x601614..0x601623` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x29af8c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x60232f..0x60233c` | rustc 1.95.0 unmerged data | 13/13 (100.00%) | 0 |
+| [Rust literal for 0x29af8c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x60233c..0x60234a` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x29af8c0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x602355..0x602364` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2a5dd20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x604d7b..0x604d8a` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2b7b850](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x60c13c..0x60c14b` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2e4eda0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61873a..0x618744` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2e4fae0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x618840..0x618898` | rustc 1.95.0 unmerged data | 88/88 (100.00%) | 0 |
+| [Rust literal for 0x2e55160](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61a361..0x61a389` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x2e71460](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61ec4d..0x61ec56` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x2e71460](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61ec59..0x61ec63` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2e74e20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61fcc9..0x61fcd2` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x2e74e20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61fcd2..0x61fce0` | rustc 1.95.0 unmerged data | 14/14 (100.00%) | 0 |
+| [Rust literal for 0x2e85010](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6214a6..0x6214af` | rustc 1.95.0 unmerged data | 9/9 (100.00%) | 0 |
+| [Rust literal for 0x2e85010](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6214b2..0x6214bc` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2e91910](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x622a20..0x622a2a` | rustc 1.95.0 unmerged data | 10/10 (100.00%) | 0 |
+| [Rust literal for 0x2e91910](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x622f50..0x622fa8` | rustc 1.95.0 unmerged data | 88/88 (100.00%) | 0 |
+| [Rust literal for 0x2e9a5e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x62478f..0x6247ac` | rustc 1.95.0 unmerged data | 29/29 (100.00%) | 0 |
+| [Rust literal for 0x2ef3800](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x642674..0x642683` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2f04e40](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x643364..0x643373` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x35c22d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79c40c..0x79c41b` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x37be220](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x79eb5c..0x79eb6b` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x3b829b0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7b9734..0x7b9743` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x4125780](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c65cb..0x7c65da` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x41d5100](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c805b..0x7c806a` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x43cce10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7d0528..0x7d0537` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x4e18390](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x918535..0x918544` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x4fcd240](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x91b29f..0x91b2ae` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x51322d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x91e3b8..0x91e3c7` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x5861ed0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x937a44..0x937a53` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x5cef5a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94d47f..0x94d48e` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x5cfc8f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94dc90..0x94dccc` | rustc 1.95.0 unmerged data | 60/60 (100.00%) | 0 |
+| [Rust literal for 0x15cb3b0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x469540..0x46954b` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x161aa60](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x46aea1..0x46aeac` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x173bd80](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47f3c2..0x47f3cd` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x17a2570](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4992c9..0x4992d4` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x2b476b0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x606c1c..0x606c27` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x2e74ba0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61f685..0x61f690` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x2e97720](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x623318..0x623323` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x43c7c90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7cb3c7..0x7cb3d2` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x5b55060](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x93ed3e..0x93ed49` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x5bc1690](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x940476..0x940481` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x5ccd290](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94bf92..0x94bf9d` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x5cd6cd0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94c3fa..0x94c405` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x5cefff0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94d4f2..0x94d4fd` | rustc 1.95.0 unmerged data | 11/11 (100.00%) | 0 |
+| [Rust literal for 0x14c1f30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4648ac..0x464902` | rustc 1.95.0 unmerged data | 86/86 (100.00%) | 0 |
+| [Rust literal for 0x15b4de0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x469078..0x4690b5` | rustc 1.95.0 unmerged data | 61/61 (100.00%) | 0 |
+| [Rust literal for 0x15b8810](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x469273..0x46929c` | rustc 1.95.0 unmerged data | 41/41 (100.00%) | 0 |
+| [Rust literal for 0x1619e70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x46adba..0x46adf7` | rustc 1.95.0 unmerged data | 61/61 (100.00%) | 0 |
+| [Rust literal for 0x16eef40](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x47d55c..0x47d599` | rustc 1.95.0 unmerged data | 61/61 (100.00%) | 0 |
+| [Rust literal for 0x17a08d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4992d8..0x499428` | rustc 1.95.0 unmerged data | 336/336 (100.00%) | 0 |
+| [Rust literal for 0x262d960](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5f3be8..0x5f3c25` | rustc 1.95.0 unmerged data | 61/61 (100.00%) | 0 |
+| [Rust literal for 0x2e583a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x61a725..0x61a734` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x2e93fe0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x622fb8..0x622ff5` | rustc 1.95.0 unmerged data | 61/61 (100.00%) | 0 |
+| [Rust literal for 0x3ee70f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c18e8..0x7c1925` | rustc 1.95.0 unmerged data | 61/61 (100.00%) | 0 |
+| [Rust literal for 0x41c6830](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7c662d..0x7c6683` | rustc 1.95.0 unmerged data | 86/86 (100.00%) | 0 |
+| [Rust literal for 0x4752d30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x7dfb6d..0x7dfbaa` | rustc 1.95.0 unmerged data | 61/61 (100.00%) | 0 |
+| [Rust literal for 0x4e18360](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x9184f8..0x918535` | rustc 1.95.0 unmerged data | 61/61 (100.00%) | 0 |
+| [Rust literal for 0x5bb5130](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x93fd39..0x93fd61` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x5bc16e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x940481..0x9404be` | rustc 1.95.0 unmerged data | 61/61 (100.00%) | 0 |
+| [Rust literal for 0x5ca3900](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x948e1a..0x948e3b` | rustc 1.95.0 unmerged data | 33/33 (100.00%) | 0 |
+| [Rust literal for 0x5cad250](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94918f..0x9491a1` | rustc 1.95.0 unmerged data | 18/18 (100.00%) | 0 |
+| [Rust literal for 0x5cad280](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x9491a1..0x9491bb` | rustc 1.95.0 unmerged data | 26/26 (100.00%) | 0 |
+| [Rust literal for 0x5c84210](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x949272..0x94928b` | rustc 1.95.0 unmerged data | 25/25 (100.00%) | 0 |
+| [Rust literal for 0x5c842e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x949294..0x9492bf` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x5c82d40](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x9492bf..0x9492e7` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x5ca0e20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94935a..0x9493a7` | rustc 1.95.0 unmerged data | 77/77 (100.00%) | 0 |
+| [Rust literal for 0x5c875f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x949643..0x949698` | rustc 1.95.0 unmerged data | 85/85 (100.00%) | 0 |
+| [Rust literal for 0x5c9d1a0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x949c9e..0x949ccc` | rustc 1.95.0 unmerged data | 46/46 (100.00%) | 0 |
+| [Rust literal for 0x5ca0e20](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x949eef..0x949f1e` | rustc 1.95.0 unmerged data | 47/47 (100.00%) | 0 |
+| [Rust literal for 0x5c8b650](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x949f30..0x949f64` | rustc 1.95.0 unmerged data | 52/52 (100.00%) | 0 |
+| [Rust literal for 0x5c8b650](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x949f64..0x949f99` | rustc 1.95.0 unmerged data | 53/53 (100.00%) | 0 |
+| [Rust literal for 0x5ca1d30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x949fc7..0x949fdb` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x5ca3900](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94a01d..0x94a072` | rustc 1.95.0 unmerged data | 85/85 (100.00%) | 0 |
+| [Rust literal for 0x5ca5620](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94a152..0x94a1ad` | rustc 1.95.0 unmerged data | 91/91 (100.00%) | 0 |
+| [Rust literal for 0x5ca5760](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94a1ad..0x94a1dc` | rustc 1.95.0 unmerged data | 47/47 (100.00%) | 0 |
+| [Rust literal for 0x5ca5e10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94a1dc..0x94a219` | rustc 1.95.0 unmerged data | 61/61 (100.00%) | 0 |
+| [Rust literal for 0x5ca94e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94a2c1..0x94a2e9` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x5ccc5f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94bf08..0x94bf45` | rustc 1.95.0 unmerged data | 61/61 (100.00%) | 0 |
+| [Rust literal for 0x5cd8b70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94c379..0x94c3cf` | rustc 1.95.0 unmerged data | 86/86 (100.00%) | 0 |
+| [Rust literal for 0x5cdf300](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94c9db..0x94ca03` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x5ce1f50](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94cc65..0x94ccff` | rustc 1.95.0 unmerged data | 154/154 (100.00%) | 0 |
+| [Rust literal for 0x5cf7550](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94daa7..0x94dad0` | rustc 1.95.0 unmerged data | 41/41 (100.00%) | 0 |
+| [Rust literal for 0x5cff9e0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94ddc0..0x94ddfd` | rustc 1.95.0 unmerged data | 61/61 (100.00%) | 0 |
+| [Rust literal for 0x5d00790](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94def8..0x94df35` | rustc 1.95.0 unmerged data | 61/61 (100.00%) | 0 |
+| [Rust literal for 0x5cdf270](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94c99c..0x94c9d9` | rustc 1.95.0 unmerged data | 61/61 (100.00%) | 0 |
+| [Rust literal for 0x1774e40](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x481fb5..0x481fc4` | rustc 1.95.0 unmerged data | 15/15 (100.00%) | 0 |
+| [Rust literal for 0x17771b0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x4820cc..0x4820f4` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x17785d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x482120..0x482133` | rustc 1.95.0 unmerged data | 19/19 (100.00%) | 0 |
+| [Rust literal for 0x5ce9840](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x94d332..0x94d346` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x21d3670](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e6025..0x5e6031` | rustc 1.95.0 unmerged data | 12/12 (100.00%) | 0 |
+| [Rust literal for 0x21d3670](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x5e6031..0x5e6045` | rustc 1.95.0 unmerged data | 20/20 (100.00%) | 0 |
+| [Rust literal for 0x2773f30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640b9c..0x640bc1` | rustc 1.95.0 unmerged data | 37/37 (100.00%) | 0 |
+| [Rust literal for 0x27732d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640bc1..0x640bed` | rustc 1.95.0 unmerged data | 44/44 (100.00%) | 0 |
+| [Rust literal for 0x2774010](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640bed..0x640c17` | rustc 1.95.0 unmerged data | 42/42 (100.00%) | 0 |
+| [Rust literal for 0x2773830](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640c17..0x640c49` | rustc 1.95.0 unmerged data | 50/50 (100.00%) | 0 |
+| [Rust literal for 0x2773e90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640c49..0x640c76` | rustc 1.95.0 unmerged data | 45/45 (100.00%) | 0 |
+| [Rust literal for 0x2773030](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640c76..0x640ca5` | rustc 1.95.0 unmerged data | 47/47 (100.00%) | 0 |
+| [Rust literal for 0x2773a70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640ca5..0x640cd2` | rustc 1.95.0 unmerged data | 45/45 (100.00%) | 0 |
+| [Rust literal for 0x27733d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640cd2..0x640cff` | rustc 1.95.0 unmerged data | 45/45 (100.00%) | 0 |
+| [Rust literal for 0x2773bd0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640cff..0x640d2c` | rustc 1.95.0 unmerged data | 45/45 (100.00%) | 0 |
+| [Rust literal for 0x2773530](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640d2c..0x640d62` | rustc 1.95.0 unmerged data | 54/54 (100.00%) | 0 |
+| [Rust literal for 0x2774030](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640d62..0x640d8f` | rustc 1.95.0 unmerged data | 45/45 (100.00%) | 0 |
+| [Rust literal for 0x27735f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640d8f..0x640dbb` | rustc 1.95.0 unmerged data | 44/44 (100.00%) | 0 |
+| [Rust literal for 0x2773290](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640dbb..0x640df0` | rustc 1.95.0 unmerged data | 53/53 (100.00%) | 0 |
+| [Rust literal for 0x2773910](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640df0..0x640e22` | rustc 1.95.0 unmerged data | 50/50 (100.00%) | 0 |
+| [Rust literal for 0x2773c10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640e22..0x640e52` | rustc 1.95.0 unmerged data | 48/48 (100.00%) | 0 |
+| [Rust literal for 0x2773570](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640e52..0x640e80` | rustc 1.95.0 unmerged data | 46/46 (100.00%) | 0 |
+| [Rust literal for 0x2773190](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640e80..0x640ea8` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x2772fd0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640ea8..0x640ed3` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x2773b10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640ed3..0x640f00` | rustc 1.95.0 unmerged data | 45/45 (100.00%) | 0 |
+| [Rust literal for 0x2773d90](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640f00..0x640f2b` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x2773ff0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640f2b..0x640f53` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x2773f10](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640f53..0x640f82` | rustc 1.95.0 unmerged data | 47/47 (100.00%) | 0 |
+| [Rust literal for 0x2773f50](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640f82..0x640fb7` | rustc 1.95.0 unmerged data | 53/53 (100.00%) | 0 |
+| [Rust literal for 0x2773a30](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640fb7..0x640fe7` | rustc 1.95.0 unmerged data | 48/48 (100.00%) | 0 |
+| [Rust literal for 0x2773cf0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x640fe7..0x641016` | rustc 1.95.0 unmerged data | 47/47 (100.00%) | 0 |
+| [Rust literal for 0x2773090](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x641016..0x641048` | rustc 1.95.0 unmerged data | 50/50 (100.00%) | 0 |
+| [Rust literal for 0x2773410](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x641048..0x641076` | rustc 1.95.0 unmerged data | 46/46 (100.00%) | 0 |
+| [Rust literal for 0x27737f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x641076..0x6410a5` | rustc 1.95.0 unmerged data | 47/47 (100.00%) | 0 |
+| [Rust literal for 0x2773690](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6410a5..0x6410d5` | rustc 1.95.0 unmerged data | 48/48 (100.00%) | 0 |
+| [Rust literal for 0x2773270](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6410d5..0x641106` | rustc 1.95.0 unmerged data | 49/49 (100.00%) | 0 |
+| [Rust literal for 0x2773fd0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x641106..0x64113c` | rustc 1.95.0 unmerged data | 54/54 (100.00%) | 0 |
+| [Rust literal for 0x27732f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x64113c..0x641167` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x27736f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x641167..0x641196` | rustc 1.95.0 unmerged data | 47/47 (100.00%) | 0 |
+| [Rust literal for 0x2773310](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x641196..0x6411c4` | rustc 1.95.0 unmerged data | 46/46 (100.00%) | 0 |
+| [Rust literal for 0x2773a50](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6411c4..0x6411ec` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x2773930](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6411ec..0x641217` | rustc 1.95.0 unmerged data | 43/43 (100.00%) | 0 |
+| [Rust literal for 0x2773230](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x641217..0x64123f` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x2773770](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x64123f..0x641267` | rustc 1.95.0 unmerged data | 40/40 (100.00%) | 0 |
+| [Rust literal for 0x27739f0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x641267..0x64128b` | rustc 1.95.0 unmerged data | 36/36 (100.00%) | 0 |
+| [Rust literal for 0x27731d0](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x64128b..0x6412b8` | rustc 1.95.0 unmerged data | 45/45 (100.00%) | 0 |
+| [Rust literal for 0x2773d70](../research/work-items/RE-001-node115-decoder-literal-rodata/records.json) | `.rodata` | `0x6412b8..0x6412ec` | rustc 1.95.0 unmerged data | 52/52 (100.00%) | 0 |
 | [scheduled-factor f64 table (79 entries)](../research/work-items/RE-015-node115-constants-table-data-identity/records.json) | `.rodata` | `0x4671d0..0x467448` | Rust 1.95.0 offline release harness | 632/632 (100.00%) | 0 |
 | [AwsName serde VARIANTS table (79 string slices)](../research/work-items/RE-015-node115-constants-table-data-identity/records.json) | `.data.rel.ro` | `0x63f8788..0x63f8c78` | Rust 1.95.0 offline release harness | 1,264/1,264 (100.00%) | 632 |
 

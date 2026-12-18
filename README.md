@@ -65,10 +65,10 @@ masking linked addresses. Another 11.2 MB is not yet assigned to a module or a m
 | --- | ---: | ---: | ---: |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 45 of 45 | 37 KB |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **99%** | 192 of 193 | 102 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **86%** | 4,020 of 4,345 | 4,539 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **86%** | 4,020 of 4,344 | 4,538 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **84%** | 742 of 791 | 767 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **83%** | 735 of 768 | 1,122 KB |
-| [Fees and volume](docs/COMPONENTS.md#fees) | **83%** | 387 of 416 | 447 KB |
+| [Fees and volume](docs/COMPONENTS.md#fees) | **83%** | 388 of 417 | 449 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **82%** | 125 of 147 | 114 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **81%** | 259 of 287 | 371 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **81%** | 649 of 709 | 807 KB |
@@ -76,7 +76,7 @@ masking linked addresses. Another 11.2 MB is not yet assigned to a module or a m
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **80%** | 561 of 605 | 811 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 336 of 373 | 372 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **77%** | 238 of 257 | 168 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **75%** | 5,920 of 6,482 | 5,912 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **75%** | 5,921 of 6,482 | 5,912 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **71%** | 621 of 738 | 962 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **70%** | 866 of 976 | 717 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **69%** | 2,145 of 2,356 | 1,145 KB |
