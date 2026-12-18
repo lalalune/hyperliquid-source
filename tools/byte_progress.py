@@ -171,6 +171,44 @@ def compare(source, target, relocations):
             'non_relocation_difference_offsets': sorted(differences - masks)}
 
 
+def compare_data(source, target, relocations, dynamic_relocations, address):
+    """Compare a file-backed data excerpt and validate every dynamic relocation slot.
+
+    Only zero-filled R_X86_64_RELATIVE words are currently accepted. Their target
+    addends are checked against the authenticated ELF's .rela.dyn entries; the
+    pinned evidence remains responsible for the pointed-to source/target semantics.
+    """
+    require(len(source) == len(target) and len(target) > 0, 'Unequal/empty data comparison extent')
+    masks = set()
+    recorded = set()
+    for row in relocations:
+        offset, width = row['offset'], row.get('width', 8)
+        kind, addend = row.get('kind', row.get('type')), row['addend']
+        require(type(offset) is int and type(width) is int and width == 8
+                and type(kind) is int and kind == 8 and type(addend) is int,
+                'Only recorded eight-byte R_X86_64_RELATIVE data fields are supported')
+        field = set(range(offset, offset + width))
+        require(0 <= offset and offset + width <= len(target) and not masks & field,
+                'Overlapping/out-of-bounds data relocation field')
+        require(dynamic_relocations.get(address + offset) == (kind, addend),
+                'Data relocation differs from the authenticated .rela.dyn entry')
+        require(source[offset:offset + width] == bytes(width)
+                and target[offset:offset + width] == bytes(width),
+                'Only zero-filled R_X86_64_RELATIVE data fields are supported')
+        masks |= field
+        recorded.add(offset)
+    expected = {slot - address for slot in dynamic_relocations if address <= slot < address + len(target)}
+    require(recorded == expected, 'Data window must record every dynamic relocation in its extent')
+    differences = {i for i, (a, b) in enumerate(zip(source, target)) if a != b}
+    require(len(masks) < len(target), 'No comparable non-relocation data bytes')
+    return {'bytes': len(target), 'raw_equal_bytes': len(target) - len(differences),
+            'relocation_bytes': len(masks), 'non_relocation_bytes': len(target) - len(masks),
+            'equal_non_relocation_bytes': len(target) - len(masks) - len(differences - masks),
+            'raw_equal': not differences, 'relocation_qualified': not (differences - masks),
+            'raw_difference_offsets': sorted(differences),
+            'non_relocation_difference_offsets': sorted(differences - masks)}
+
+
 def summarize(rows):
     return {**{key: sum(r[key] for r in rows) for key in
                ('bytes', 'raw_equal_bytes', 'relocation_bytes', 'non_relocation_bytes',
@@ -184,7 +222,7 @@ def fraction(numerator, denominator):
 
 
 def load_registry(root, registry_path='research/byte-windows.json'):
-    """Load byte-windows registry, materializing any referenced shard files."""
+    """Load byte-window code/data records, materializing referenced shard files."""
     root = Path(root).resolve()
 
     def read_checked(path):
@@ -200,33 +238,57 @@ def load_registry(root, registry_path='research/byte-windows.json'):
             'Invalid byte registry shards list')
     require(len(set(shards)) == len(shards), 'Duplicate shard in byte registry')
     inline = registry.get('windows', [])
+    inline_data = registry.get('data_windows', [])
     require(isinstance(inline, list), 'Invalid byte registry windows list')
+    require(isinstance(inline_data, list), 'Invalid byte registry data-windows list')
     if not shards:
         return registry
-    windows = []
+    windows, data_windows = [], []
     for shard_path in shards:
         shard = json.loads(read_checked(shard_path), object_pairs_hook=unique_object)
         require(type(shard.get('schema_version')) is int and shard['schema_version'] == 1,
                 'Unknown byte shard schema: ' + shard_path)
         shard_windows = shard.get('windows')
+        shard_data = shard.get('data_windows', [])
         require(isinstance(shard_windows, list), 'Invalid byte shard windows: ' + shard_path)
+        require(isinstance(shard_data, list), 'Invalid byte shard data-windows: ' + shard_path)
         windows.extend(shard_windows)
+        data_windows.extend(shard_data)
     windows.extend(inline)
+    data_windows.extend(inline_data)
     materialized = dict(registry)
     materialized['windows'] = windows
+    if data_windows:
+        materialized['data_windows'] = data_windows
     materialized.pop('shards', None)
     return materialized
 
 
 def load_coverage(root, registry_path, components):
-    """Recompare pinned source excerpts with authenticated captures; count each VA once."""
+    """Recompare pinned code and independent data excerpts; count each target VA once."""
     root = Path(root).resolve()
     def read(path):
         candidate = (root / path).resolve()
         require(candidate.is_relative_to(root) and candidate.is_file(), 'Missing/external byte evidence')
         return candidate.read_bytes()
     registry = load_registry(root, registry_path)
-    pinned = registry['evidence_sha256']
+    data_registries = [registry]
+    data_registry_path = 'research/data-windows.json'
+    if Path(registry_path) != Path(data_registry_path) and (root / data_registry_path).is_file():
+        data_registries.append(load_registry(root, data_registry_path))
+    pinned = dict(registry['evidence_sha256'])
+    coverage_targets = dict(registry['targets'])
+    data_items = list(registry.get('data_windows', []))
+    for data_registry in data_registries[1:]:
+        for path, expected in data_registry['evidence_sha256'].items():
+            require(path not in pinned or pinned[path] == expected,
+                    'Conflicting byte evidence digest: ' + path)
+            pinned[path] = expected
+        for name, target in data_registry['targets'].items():
+            require(name not in coverage_targets or coverage_targets[name] == target,
+                    'Conflicting byte coverage target: ' + name)
+            coverage_targets[name] = target
+        data_items.extend(data_registry.get('data_windows', []))
     # One authenticated immutable snapshot per load, not one full-file hash
     # per window. A later invocation starts fresh and rechecks changed files.
     evidence_data = {}
@@ -258,23 +320,36 @@ def load_coverage(root, registry_path, components):
             'Duplicate path in artifact manifest')
     manifest = {x['path']: x for x in manifest_files}
     targets, images, code_sections = {}, {}, {}
-    for name, target in registry['targets'].items():
+    section_tables, dynamic_relocations = {}, {}
+    for name, target in coverage_targets.items():
         data = read(target['path'])
         expected = manifest[target['path']]
         require(target['sha256'] == expected['sha256'] == digest(data)
                 and len(data) == expected['size'], 'Byte coverage target identity differs')
         images[name] = data
-        code_sections[name] = [s for s in sections(data) if s['type'] == 1 and s['flags'] & 4]
+        all_sections = sections(data)
+        section_tables[name] = all_sections
+        code_sections[name] = [s for s in all_sections if s['type'] == 1 and s['flags'] & 4]
         text = [s for s in code_sections[name] if s['name'] == '.text']
         require(len(text) == 1, 'Expected one executable .text section')
-        all_sections = sections(data)
+        rela = [s for s in all_sections if s['name'] == '.rela.dyn' and s['type'] == 4]
+        require(len(rela) == 1 and rela[0]['size'] % 24 == 0,
+                'Expected one well-formed .rela.dyn section')
+        dynamic = {}
+        for offset in range(rela[0]['offset'], rela[0]['offset'] + rela[0]['size'], 24):
+            slot = int.from_bytes(data[offset:offset + 8], 'little')
+            info = int.from_bytes(data[offset + 8:offset + 16], 'little')
+            addend = int.from_bytes(data[offset + 16:offset + 24], 'little', signed=True)
+            require(slot not in dynamic, 'Duplicate dynamic relocation slot')
+            dynamic[slot] = (info & 0xffffffff, addend)
+        dynamic_relocations[name] = dynamic
         executable = [s for s in all_sections if s['flags'] & 2 and s['flags'] & 4 and s['type'] != 8]
         targets[name] = {**target, 'file_bytes': len(data), 'text_bytes': text[0]['size'],
                          'other_executable_bytes': sum(s['size'] for s in executable if s['name'] != '.text'),
                          'allocated_data_bytes': sum(s['size'] for s in all_sections
                                                      if s['flags'] & 2 and not s['flags'] & 4 and s['type'] != 8),
                          'zero_fill_bytes': sum(s['size'] for s in all_sections if s['flags'] & 2 and s['type'] == 8)}
-    rows, extent_mismatches, seen_ids, intervals = [], [], set(), {}
+    rows, data_rows, extent_mismatches, seen_ids, intervals = [], [], [], set(), {}
     for item in registry['windows']:
         name, target = item['id'], item['target']
         mode = item.get('comparison_mode', 'offset-aligned')
@@ -339,11 +414,58 @@ def load_coverage(root, registry_path, components):
         if isinstance(relocations, dict):
             relocations = [relocations]
         rows.append({**item, **compare(source, captured, relocations)})
+    for item in data_items:
+        name, target = item['id'], item['target']
+        require(item.get('comparison_mode', 'offset-aligned') == 'offset-aligned',
+                'Data windows require equal extents')
+        require('dependency' not in item or item['dependency'] in
+                ('rust-core', 'rust-alloc', 'rust-std', 'compiler-builtins', 'vendored-crates', 'native-libraries', 'zstandard', 'mio', 'socket2'), 'Unknown dependency attribution')
+        require(item['evidence'] in pinned, 'Comparison evidence must be hash-pinned')
+        require(name not in seen_ids, 'Duplicate comparison id')
+        seen_ids.add(name)
+        require(item['component'] in component_targets and target in images, 'Unknown byte-window owner/target')
+        require(component_targets[item['component']] == target,
+                'Byte-window component belongs to another target')
+        start, size = item['address'], item['size']
+        require(type(start) is int and type(size) is int and start >= 0 and size > 0
+                and 'start' not in item and 'end' not in item, 'Invalid data-window address/size')
+        end = start + size
+        intervals.setdefault(target, []).append((start, end))
+        section_name = item.get('section')
+        require(type(section_name) is str, 'Data window requires a section')
+        mapped = [s for s in section_tables[target]
+                  if s['name'] == section_name and s['type'] != 8
+                  and s['address'] <= start and end <= s['address'] + s['size']]
+        require(len(mapped) == 1, 'Data window outside its declared file-backed section')
+        section = mapped[0]
+        require(not section['flags'] & 4, 'Data window belongs to an executable section')
+        offset = section['offset'] + start - section['address']
+        captured = images[target][offset:offset + size]
+        require(len(captured) == size and digest(captured) == item['target_body_sha256'],
+                'Target data-window digest/extent changed')
+        source = evidence(item['source']['path'])
+        require(item['source'].get('encoding') in ('binary', 'hex'), 'Unknown excerpt encoding')
+        if item['source'].get('encoding') == 'hex':
+            source = bytes.fromhex(source.decode('ascii'))
+        begin = item['source'].get('offset', 0)
+        length = item['source'].get('length', size)
+        require(type(begin) is int and begin >= 0 and type(length) is int and length == size
+                and begin + length <= len(source), 'Invalid source data comparison extent')
+        source = source[begin:begin + length]
+        require(digest(source) == item['source']['body_sha256'], 'Source body digest changed')
+        reference = item.get('relocations')
+        relocations = record(reference['path'], reference['pointer']) if reference else []
+        if isinstance(relocations, dict):
+            relocations = [relocations]
+        require(isinstance(relocations, list), 'Invalid data relocation records')
+        data_rows.append({**item, 'start': start, 'end': end,
+                          **compare_data(source, captured, relocations,
+                                         dynamic_relocations[target], start)})
     for target_intervals in intervals.values():
         target_intervals.sort()
         for (_, prev_end), (next_start, _) in zip(target_intervals, target_intervals[1:]):
             require(prev_end <= next_start, 'Overlapping target windows would double count bytes')
-    return {**({'extent_mismatches': extent_mismatches} if extent_mismatches else {}),
+    result = {**({'extent_mismatches': extent_mismatches} if extent_mismatches else {}),
         'targets': targets, 'windows': rows, 'components': {
         c['id']: summarize([r for r in rows if r['component'] == c['id'] and r['target'] == c['artifact'] and 'dependency' not in r])
         for c in components}, 'totals': {name: summarize([r for r in rows if r['target'] == name])
@@ -351,3 +473,12 @@ def load_coverage(root, registry_path, components):
         'dependencies': {name: {dep: summarize([r for r in rows if r['target'] == name and r.get('dependency') == dep])
                                for dep in sorted({r['dependency'] for r in rows if r['target'] == name and 'dependency' in r})}
                          for name in targets}}
+    if data_rows:
+        result['data_windows'] = data_rows
+        result['data_totals'] = {name: summarize([r for r in data_rows if r['target'] == name])
+                                 for name in targets}
+        result['data_sections'] = {
+            name: {section: summarize([r for r in data_rows if r['target'] == name and r['section'] == section])
+                   for section in sorted({r['section'] for r in data_rows if r['target'] == name})}
+            for name in targets}
+    return result

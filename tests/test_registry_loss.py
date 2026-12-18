@@ -1,5 +1,6 @@
 import importlib.util, unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("registry_loss", ROOT / "tools/registry_loss.py")
@@ -44,6 +45,19 @@ class RegistryLoss(unittest.TestCase):
         c = {"id": "gone", "target": "node115", "start": 48, "end": 64}
         sup, real = rl.superseded(["old-x", "gone"], [{"old-x": a, "gone": c}], {"new-x": b})
         self.assertEqual((sup, real), (["old-x"], ["gone"]))
+
+    def test_data_windows_are_merge_guarded_with_normalized_extents(self):
+        top = {"windows": [{"id": "code", "target": "node115", "start": 1, "end": 2}],
+               "shards": ["shard.json"]}
+        shard = {"windows": [],
+                 "data_windows": [{"id": "shard-data", "target": "node115", "address": 48, "size": 16}]}
+        companion = {"data_windows": [{"id": "data", "target": "node115", "address": 16, "size": 16}]}
+        registries = {rl.REG: top, rl.DATA_REG: companion, "shard.json": shard}
+        with mock.patch.object(rl, "load", side_effect=lambda rev, path: registries[path]):
+            rows = rl.windows("HEAD")
+        self.assertEqual(set(rows), {"code", "data", "shard-data"})
+        self.assertEqual((rows["data"]["start"], rows["data"]["end"]), (16, 32))
+        self.assertEqual((rows["shard-data"]["start"], rows["shard-data"]["end"]), (48, 64))
 
     def test_file_loss(self):
         base = {"a.py": "1", "b.py": "1", "README.md": "1"}

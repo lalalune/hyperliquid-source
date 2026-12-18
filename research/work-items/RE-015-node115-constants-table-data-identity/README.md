@@ -1,9 +1,11 @@
 # RE-015 node 115: data identity of the constants tables `0x4671d0` and `0x63f8788` (matches; data only)
 
 Linux x86-64 node 115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
-Component: constants (issue 3909, identity gate, data item). The node is read, never executed.
-No byte window is registered: the registry holds code windows only. The two code readers of these tables were
-already registered by earlier packets and are not re-credited here.
+Component: constants (issue 3909, identity gate, data item; issue 11363 data-window registration).
+The node is read, never executed. Both tables are registered as non-.text data windows; the two code readers
+were already registered by earlier packets and are not re-credited here. Registry metrics cover 1,896 raw-equal
+file bytes, including 632 bytes in 79 eight-byte `R_X86_64_RELATIVE` fields and 632 non-relocation bytes in the
+names table. Final pointer placement and the pointed-to strings remain separate objects, not extra byte credit.
 
 ## Question
 
