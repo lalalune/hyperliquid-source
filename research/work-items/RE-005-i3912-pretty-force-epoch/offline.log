@@ -1,0 +1,41 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+8d687b2e6c556a254e6ccfbaa41aab0f9905c4639a7cf2a7843674cee41f2c94  work/lane25/packet/driver.rs
+1265e229c712b3fb5c0fe259c30858b04b6eb12ef89edc9cb794175a3c010840  work/lane25/packet/profile.py
+42f2fb3213c240b4ffb39580c5577f210fac438b7b47f05fb3bde95b8b7826a4  work/lane25/epa/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane25/epa/ordinary/src/error.rs
+variant ordinary
+0000000000429728 0000000000000751 t <tagged_arm_rmp::ForceIncreaseEpochAction as serde_core::ser::Serialize>::serialize
+315eb30eb2e17b50581e28c90b54177f4efc8ad1daf83753581c2c4b8b63032f  work/lane25/epa/short/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane25/epa/short/src/error.rs
+variant short
+0000000000429728 0000000000000751 t <tagged_arm_rmp::ForceIncreaseEpochAction as serde_core::ser::Serialize>::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+8d687b2e6c556a254e6ccfbaa41aab0f9905c4639a7cf2a7843674cee41f2c94  work/lane25/packet/driver.rs
+1265e229c712b3fb5c0fe259c30858b04b6eb12ef89edc9cb794175a3c010840  work/lane25/packet/profile.py
+42f2fb3213c240b4ffb39580c5577f210fac438b7b47f05fb3bde95b8b7826a4  work/lane25/epb/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane25/epb/ordinary/src/error.rs
+variant ordinary
+0000000000429728 0000000000000751 t <tagged_arm_rmp::ForceIncreaseEpochAction as serde_core::ser::Serialize>::serialize
+315eb30eb2e17b50581e28c90b54177f4efc8ad1daf83753581c2c4b8b63032f  work/lane25/epb/short/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane25/epb/short/src/error.rs
+variant short
+0000000000429728 0000000000000751 t <tagged_arm_rmp::ForceIncreaseEpochAction as serde_core::ser::Serialize>::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 751 30702d5faa6f60f7bd7e706da2b3251eb05446f8f6de346241bf8e290444ef4e
+0x471ba50 build and node sizes 781 784 unmasked differences unequal lengths CFI different
+0x4713ba0 build and node sizes 515 520 unmasked differences unequal lengths CFI different
+Sequence call 0x4607026 0x3ee7590 e865058eff
+Sequence call 0x46070dd 0x46e1120 e83ea00d00
+0x3c6f410 build and node sizes 207 207 unmasked differences [] CFI equal
+0x43cdf40 build and node sizes 434 434 unmasked differences [] CFI equal
+0x3d984d0 build and node sizes 108 106 unmasked differences unequal lengths CFI different
+0x43bd910 build and node sizes 127 142 unmasked differences unequal lengths CFI different
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x1680e60 build and node sizes 18 18 unmasked differences [] CFI equal
+0x1681e40 build and node sizes 25 25 unmasked differences [] CFI equal
+0x421c5b0 ForceIncreaseEpoch 657 / 751 raw, 647 / 647 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Implicit map control {'map_projection': False, 'length': 751, 'sha256': '836f76954b837eb3f09157af3d152ed8ae0e2b7db080f0b1d77fb6054a21f64b', 'differences': [93, 96], 'instructions': 'a8010f85e7010000'}

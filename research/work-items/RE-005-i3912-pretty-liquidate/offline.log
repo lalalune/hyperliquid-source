@@ -1,0 +1,47 @@
+Linux x86-64 node #115 static comparison
+d=research/work-items/RE-005-i3912-pretty-liquidate
+bash "$d/build.sh" work/lane26/la
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+8ed9fae5335fb0256156eeb56e1f876c304972676fbd7e29c77a784fca83b648  research/work-items/RE-005-i3912-pretty-liquidate/driver.rs
+43ef3b9a2b32b6cf0bdf30448da2357d1092047be2dc5fbe31525acd8872536f  research/work-items/RE-005-i3912-pretty-liquidate/profile.py
+e054933b00a880dd3f2942b4dbb70ead897398d7a028b17e33a56a8dd392dbd5  work/lane26/la/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane26/la/ordinary/src/error.rs
+variant ordinary
+0000000000414736 0000000000001258 t tagged_arm_rmp::arms::LiquidateAction::serialize
+variant eager
+0000000000414736 0000000000001258 t tagged_arm_rmp::arms::LiquidateAction::serialize
+bash "$d/build.sh" work/lane26/lb
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+8ed9fae5335fb0256156eeb56e1f876c304972676fbd7e29c77a784fca83b648  research/work-items/RE-005-i3912-pretty-liquidate/driver.rs
+43ef3b9a2b32b6cf0bdf30448da2357d1092047be2dc5fbe31525acd8872536f  research/work-items/RE-005-i3912-pretty-liquidate/profile.py
+e054933b00a880dd3f2942b4dbb70ead897398d7a028b17e33a56a8dd392dbd5  work/lane26/lb/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane26/lb/ordinary/src/error.rs
+variant ordinary
+0000000000414736 0000000000001258 t tagged_arm_rmp::arms::LiquidateAction::serialize
+variant eager
+0000000000414736 0000000000001258 t tagged_arm_rmp::arms::LiquidateAction::serialize
+python3 -B "$d/census.py" --builds work/lane26/la work/lane26/lb --write
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1258 86a95fcd3a6fa9b6e241602f0c79f6b7b0bbc29472e350137cb32224c0337029
+0x471ba50 build and node sizes 753 784 unmasked differences unequal lengths CFI different
+0x4713ba0 build and node sizes 515 520 unmasked differences unequal lengths CFI different
+0x3ee7590 build and node sizes 279 260 unmasked differences unequal lengths CFI different
+0x4593400 build and node sizes 742 843 unmasked differences unequal lengths CFI different
+0x3d984d0 build and node sizes 108 106 unmasked differences unequal lengths CFI different
+0x46ef430 build and node sizes 321 321 unmasked differences [276, 277] CFI equal
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+Sequence call 0x462c974 0x3ee7590 e817ac8bff
+Sequence call 0x462ca2d 0x45f8db0 e87ec3fcff
+Sequence call 0x45f9008 0x46ef430 e823640f00
+Sequence call 0x45f9227 0x46ef430 e804620f00
+0x4525690 build and node sizes 219 219 unmasked differences [] CFI equal
+0x4734790 build and node sizes 432 631 unmasked differences unequal lengths CFI different
+0x43bd910 build and node sizes 127 142 unmasked differences unequal lengths CFI different
+0x1680e60 build and node sizes 18 18 unmasked differences [] CFI equal
+0x1681e40 build and node sizes 25 25 unmasked differences [] CFI equal
+0x46dae30 Liquidate 1083 / 1258 raw, 1074 / 1074 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Eager address control {'deferred': False, 'length': 1258, 'sha256': '8adb0fc602f154d4b326741deeaeb0b6384ea1203087cb740c2e415b15570b8a', 'differences': [266, 267, 268, 269, 270, 271, 272, 273, 274], 'instructions': '488d53344c8b742408'}

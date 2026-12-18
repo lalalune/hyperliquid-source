@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+d=$(dirname "$0")
+out=${1:?fresh directory under work}
+mkdir "$out"
+target=x86_64-unknown-linux-gnu
+manifest=research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.toml
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/$out/deps}" CARGO_BUILD_JOBS=2
+rustc +1.95.0 --version
+cargo +1.95.0 --version
+sha256sum "${manifest%/*}/Cargo.lock" "$d/driver.rs"
+RUSTFLAGS="-C save-temps" cargo +1.95.0 build --manifest-path "$manifest" \
+    -p serde -p serde_json -p tikv-jemallocator -p node115-alt-trading-action-serialize \
+    --offline --locked --release --target "$target" >"$out/deps.log" 2>&1 || { tail -30 "$out/deps.log"; exit 1; }
+deps="$CARGO_TARGET_DIR/$target/release/deps"
+libraries() {
+    args=()
+    for name in "$@"; do
+        libs=("$deps"/lib"$name"-*.rlib)
+        test "${#libs[@]}" = 1 && test -f "${libs[0]}" || exit 1
+        args+=(--extern "$name=${libs[0]}")
+    done
+}
+libraries node115_alt_trading_action_serialize serde serde_json tikv_jemallocator
+for mode in nested single; do
+    mkdir "$out/$mode"
+    rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes --target "$target" \
+        -L "dependency=$deps" -L "dependency=$CARGO_TARGET_DIR/release/deps" \
+        -Clto=thin -Csave-temps --crate-name csigner --cfg "$mode" "${args[@]}" \
+        --out-dir "$out/$mode" "$d/driver.rs" -Ccodegen-units=8
+    echo "$mode"
+    nm -SC --radix=d "$out/$mode/csigner" | grep -E 'CSignerAction|ContentSerializer.*newtype_struct|collect_str'
+done
