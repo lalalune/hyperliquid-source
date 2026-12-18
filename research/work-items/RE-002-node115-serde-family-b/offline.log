@@ -1,5 +1,5 @@
 $ census.py --verify OBJDIR,...   (final objects of the builds rmp+content:16 json+content:16 second+content:16 with the settings of build.sh, copied out of their target directories)
-verified 85 windows 401705 bytes 376121 raw-equal against fresh objects
+verified 225 windows 575301 bytes 536450 raw-equal against fresh objects
 $ report.py
 abci ActionDelayer: 3 of 8 functions, 32142 bytes; open: 1813140:1899 1f42c60:9548 2f98060:1963 4030810:9823 47ea830:1899
 abci DelayedAction: 0 of 8 functions, 0 bytes; open: 18138b0:1113 18edd30:9824 1f5ab90:6064 2f98810:1209 31ed0f0:9824 3fd7b40:6104 47eafa0:1407 4acfff0:9824
@@ -26,3 +26,14 @@ risk MaxLeverage: 3 of 3 functions, 2457 bytes; open: none
 risk Reserve: 5 of 8 functions, 14169 bytes; open: 1c3f8c0:6824 326d210:6824 4b7c150:6824
 risk Reserves: 6 of 8 functions, 22755 bytes; open: 1f79e50:4023 40fc190:4021
 vaults Vault: 4 of 8 functions, 22891 bytes; open: 1aec430:15730 1ec1710:11587 3feb630:13315 498ca00:15730
+outside the list, action-wire first-party: 4 functions, 3677 bytes
+outside the list, bridge first-party: 1 functions, 199 bytes
+outside the list, evm first-party: 2 functions, 270 bytes
+outside the list, exchange first-party: 6 functions, 10466 bytes
+outside the list, foundation first-party: 10 functions, 12732 bytes
+outside the list, foundation rust-core: 2 functions, 238 bytes
+outside the list, foundation vendored-crates: 108 functions, 126414 bytes
+outside the list, l1-shared first-party: 2 functions, 766 bytes
+outside the list, node-runtime first-party: 1 functions, 1835 bytes
+outside the list, risk first-party: 3 functions, 16117 bytes
+outside the list, vaults first-party: 1 functions, 882 bytes

@@ -1,0 +1,19 @@
+Target #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3; Capstone 5.0.7; pyelftools 0.33; rustc 1.95.0 / LLVM 22.1.2
+No captured-artifact execution; sequential authored builds.
+Command: python3 research/work-items/RE-010-i3917-bridge-rebuild-native-size-pair/replay.py
+PASS: functions 362/362 conditionally placed bytes; table 20/20; identical builds; 6061 fixtures; mutants [4694, 1033, 3035, 2845]; 349 comparison controls
+Second absolute path: work/worker32-isolated-native-sizes/research/work-items/RE-010-i3917-bridge-rebuild-native-size-pair/replay.py
+PASS: functions 362/362 conditionally placed bytes; table 20/20; identical builds; 6061 fixtures; mutants [4694, 1033, 3035, 2845]; 349 comparison controls
+both replay paths and source corruption passed
+Command: make reproduce > work/worker32/reproduce.log 2>&1
+record and reproduce exit=0
+Original dependency-safe candidate retained in prior packet: head 150/122, tail 221/240 extent mismatches.
+Fresh body counts before placement: head 106/122; tail 204/240; table 0/20.
+After explicit conditional placement: head 122/122; tail 240/240; table 20/20.
+Wildcard negative head: 122 bytes, 58 non-relocation byte differences.
+No whole bridge identity or gate requested.
+Command: make doctor verify > work/worker32/doctor-verify-final.log 2>&1
+make doctor verify exit=0
+doctor: analysis_ready=true, exact_rebuild_ready=false
+Verified 10842 evidence-packet manifests and 79517 entries (1 grandfathered rows reference no committed file).

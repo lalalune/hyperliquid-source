@@ -1,0 +1,34 @@
+RE-007 #3916 available operands, node #115
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+make doctor verify > work/w24-doctor-verify.log 2>&1: PASS
+make reproduce > work/w24-reproduce.log 2>&1: PASS
+python3 research/work-items/RE-007-i3916-risk-rebuild-available-operands/replay.py
+{"conservative_raw_equal": 622, "corruption_controls": 796, "independently_bound_operands": 13, "observed_literal_binding_raw_equal": 626, "source_bytes": 626, "total_operands": 14, "unplaced_raw_equal": 571}
+running 9 tests
+test available_boundary_controls::empty_account_and_missing_asset_signed_endpoints ... ok
+test available_boundary_controls::isolated_subtraction_wide_reference_and_saturation_event ... ok
+test available_boundary_controls::unsigned_requirement_cannot_silently_wrap ... ok
+test tests::a_position_needs_an_oracle_row - should panic ... ok
+test tests::deficits_list_the_account_and_isolated_positions ... ok
+test tests::available_is_value_above_the_requirement ... ok
+test tests::totals_saturate ... ok
+test tests::available_of_one_asset_needs_an_isolated_position - should panic ... ok
+test tests::totals_take_cross_positions_or_all ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Isolated root work/w24-isolated/alpha:
+python3 research/work-items/RE-007-i3916-risk-rebuild-available-operands/replay.py
+PASS: two builds, 796 controls, nine Rust tests; identical saved comparison.
+
+Isolated root work/w24-isolated/different-depth/beta:
+python3 research/work-items/RE-007-i3916-risk-rebuild-available-operands/replay.py
+PASS: two builds, 796 controls, nine Rust tests; identical saved comparison.
+
+Final make doctor verify > work/w24-final-doctor-verify.log 2>&1: PASS
+Verified 10825 evidence-packet manifests and 79351 entries.
+(cd research/work-items/RE-007-i3916-risk-rebuild-available-operands && sha256sum -c MANIFEST.sha256): PASS
+git diff --cached --check: PASS
+Full suite/catalogue integration are coordinator-owned; not rerun here.
+No captured binary execution, networking or shared source edits.

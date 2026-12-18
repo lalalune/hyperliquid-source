@@ -1,0 +1,200 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 63022064,
+  "end": 63022347,
+  "raw_compiler_sha256": "96e695f4f0595fee947d33612fb08cc59f762bc614adcc8720841f81cb9e47f4",
+  "raw_compiler_hex": "554157415641554154534883ec684889cb4989d64989f54989ff488dafb0000000488bbfe8000000498bb7f00000004c89eae8000000004989c4418b451089442410410f1045000f290424410f1087b80000004889e048894424500f114424584981c7c8000000488d5424504c89ff4c89e6e8000000004885c0740f4c897c24384c896424404531ffeb16488d4424388b4c24108948100f2804240f11004c89e04c897c242048896c24284889442430488d7c2420e800000000488db0a00000004c8d7c24204c89ff4c89f2e8000000004c89ffe8000000004c8b304c89f14801d972124889084883c4685b415c415d415e415f5dc3488d350000000031ff4989c7ff15000000004c89f84901de48c7c1ffffffff490f43ceebc9",
+  "raw_difference_offsets": [
+    51,
+    52,
+    53,
+    115,
+    116,
+    117,
+    182,
+    183,
+    184,
+    205,
+    206,
+    207,
+    213,
+    214,
+    215,
+    249,
+    250,
+    251,
+    252,
+    260,
+    261,
+    262,
+    263
+  ],
+  "raw_equal_bytes": 260,
+  "linked_sha256": "4463ce58001f52c4ec141b4000e279717d4a59510e91635dda112aca6f9db72d",
+  "linked_raw_equal_bytes": 283,
+  "mask_bytes": 0,
+  "got_hex": "404e520400000000",
+  "relocations": [
+    {
+      "offset": 51,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "section:.text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h538d8c435695f897E",
+      "original_type": "STT_SECTION",
+      "original_binding": "STB_LOCAL",
+      "original_value": 0,
+      "original_size": 0,
+      "bound_address": 74544192,
+      "role": "user hash"
+    },
+    {
+      "offset": 115,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "section:.text._ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17hd5e4b5f95a939d3cE",
+      "original_type": "STT_SECTION",
+      "original_binding": "STB_LOCAL",
+      "original_value": 0,
+      "original_size": 0,
+      "bound_address": 65954432,
+      "role": "user lookup"
+    },
+    {
+      "offset": 182,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "section:.text._ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h783c7a11daf73cd8E",
+      "original_type": "STT_SECTION",
+      "original_binding": "STB_LOCAL",
+      "original_value": 0,
+      "original_size": 0,
+      "bound_address": 74546256,
+      "role": "user entry default"
+    },
+    {
+      "offset": 205,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN12credit_stubs18L1Map$LT$K$C$V$GT$5entry17hdec635d2c5a5d37cE",
+      "original_type": "STT_FUNC",
+      "original_binding": "STB_GLOBAL",
+      "original_value": 0,
+      "original_size": 353,
+      "bound_address": 63797920,
+      "role": "token entry"
+    },
+    {
+      "offset": 213,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN12credit_stubs18Entry$LT$K$C$V$GT$10or_default17h38ca6928e75de66dE",
+      "original_type": "STT_FUNC",
+      "original_binding": "STB_GLOBAL",
+      "original_value": 0,
+      "original_size": 3643,
+      "bound_address": 66145216,
+      "role": "token entry default"
+    },
+    {
+      "offset": 249,
+      "kind": 2,
+      "addend": -4,
+      "symbol": "compiler Location section (path-dependent anonymous name)",
+      "original_type": "STT_SECTION",
+      "original_binding": "STB_LOCAL",
+      "original_value": 0,
+      "original_size": 0,
+      "bound_address": 105462088,
+      "role": "overflow Location"
+    },
+    {
+      "offset": 260,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "_ZN12credit_stubs7bug_log17h306848aaa0a0bc9cE",
+      "original_type": "STT_NOTYPE",
+      "original_binding": "STB_GLOBAL",
+      "original_value": 0,
+      "original_size": 0,
+      "bound_address": 72502848,
+      "role": "overflow logger"
+    }
+  ],
+  "arithmetic": {
+    "cases": 121,
+    "instruction_addresses": [
+      63022281,
+      63022284,
+      63022287,
+      63022290,
+      63022292,
+      63022310,
+      63022317,
+      63022319,
+      63022322,
+      63022328,
+      63022331,
+      63022334,
+      63022341,
+      63022345
+    ]
+  },
+  "arithmetic_corruptions": [
+    226,
+    255,
+    258,
+    249,
+    260,
+    273
+  ],
+  "link_corruptions": [
+    {
+      "name": "user hash",
+      "offset": 51,
+      "text_equal": false,
+      "got_equal": true
+    },
+    {
+      "name": "user lookup",
+      "offset": 115,
+      "text_equal": false,
+      "got_equal": true
+    },
+    {
+      "name": "user entry default",
+      "offset": 182,
+      "text_equal": false,
+      "got_equal": true
+    },
+    {
+      "name": "token entry",
+      "offset": 205,
+      "text_equal": false,
+      "got_equal": true
+    },
+    {
+      "name": "token entry default",
+      "offset": 213,
+      "text_equal": false,
+      "got_equal": true
+    },
+    {
+      "name": "overflow Location",
+      "offset": 249,
+      "text_equal": false,
+      "got_equal": true
+    },
+    {
+      "name": "overflow logger",
+      "offset": 260,
+      "text_equal": true,
+      "got_equal": false
+    }
+  ],
+  "wrong_got_address_rejected": true,
+  "byte_controls": 283,
+  "extent_controls": 2,
+  "double_build_equal": true,
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "linker": "GNU ld (GNU Binutils for Ubuntu) 2.42"
+}

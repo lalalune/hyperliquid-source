@@ -1,0 +1,52 @@
+{
+  "base": "75ac873a2a21732445f18a81b10253ae1b1e398e",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "unregistered_target": "0x2506ac0",
+  "reused_records": [
+    {
+      "id": "node115-w20-sysroot-mono-2387b20",
+      "label": "rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::Iterator>::next",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 37255968,
+      "end": 37256502,
+      "target_body_sha256": "b470ebca756951745fb178b1ecc9a156160d0bc9cca6d70dc8cd0c76d79adaac",
+      "source": {
+        "path": "research/work-items/RE-002-node115-wave20-mono-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 5969,
+        "length": 534,
+        "body_sha256": "b470ebca756951745fb178b1ecc9a156160d0bc9cca6d70dc8cd0c76d79adaac"
+      },
+      "source_kind": "Rust sysroot monomorphizations",
+      "boundary_basis": "Complete source function and authenticated ELF FDE. Named symbols or matching independent witnesses resolve the source locations.",
+      "evidence": "research/work-items/RE-002-node115-wave20-mono-link/linked-comparison.json",
+      "relocations": null,
+      "prior_candidate": {
+        "source": {
+          "path": "research/work-items/RE-002-node115-wave20-sysroot-mono-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 14511,
+          "body_sha256": "742d23a4fe9cca055cb7b92dd572ee04e198717866ae98354b8fb2b29addbfe4"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-wave20-sysroot-mono-census/windows.json",
+          "pointer": [
+            "records",
+            23,
+            "relocations"
+          ]
+        },
+        "evidence": "research/work-items/RE-002-node115-wave20-sysroot-mono-census/windows.json",
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic instantiated by the Wave-20 layout-derived harness (workspace ThinLTO, jemalloc) with PIE .data.rel.ro Location gate"
+      }
+    }
+  ],
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  }
+}

@@ -1,0 +1,40 @@
+
+work/w16n15/candidate.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.counter_field:
+
+0000000000000000 <counter_field>:
+   0:	41 57                	push   r15
+   2:	41 56                	push   r14
+   4:	53                   	push   rbx
+   5:	48 89 cb             	mov    rbx,rcx
+   8:	49 89 f6             	mov    r14,rsi
+   b:	80 7e 0b 00          	cmp    BYTE PTR [rsi+0xb],0x0
+   f:	74 20                	je     31 <counter_field+0x31>
+  11:	48 89 d0             	mov    rax,rdx
+  14:	ba 01 00 00 00       	mov    edx,0x1
+  19:	49 89 ff             	mov    r15,rdi
+  1c:	4c 89 f7             	mov    rdi,r14
+  1f:	48 89 c6             	mov    rsi,rax
+  22:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 28 <counter_field+0x28>
+			24: R_X86_64_GOTPCREL	emit_key-0x4
+  28:	4c 89 ff             	mov    rdi,r15
+  2b:	48 83 f8 02          	cmp    rax,0x2
+  2f:	75 11                	jne    42 <counter_field+0x42>
+  31:	48 89 de             	mov    rsi,rbx
+  34:	4c 89 f2             	mov    rdx,r14
+  37:	5b                   	pop    rbx
+  38:	41 5e                	pop    r14
+  3a:	41 5f                	pop    r15
+  3c:	ff 25 00 00 00 00    	jmp    QWORD PTR [rip+0x0]        # 42 <counter_field+0x42>
+			3e: R_X86_64_GOTPCREL	emit_value-0x4
+  42:	48 b9 00 00 00 00 00 	movabs rcx,0x8000000000000000
+  49:	00 00 80
+  4c:	48 89 0f             	mov    QWORD PTR [rdi],rcx
+  4f:	48 89 47 08          	mov    QWORD PTR [rdi+0x8],rax
+  53:	48 89 57 10          	mov    QWORD PTR [rdi+0x10],rdx
+  57:	5b                   	pop    rbx
+  58:	41 5e                	pop    r14
+  5a:	41 5f                	pop    r15
+  5c:	c3                   	ret

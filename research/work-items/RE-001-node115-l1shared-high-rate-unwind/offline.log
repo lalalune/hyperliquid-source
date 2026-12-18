@@ -1,0 +1,52 @@
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two isolated builds: identical complete ELF and comparison records
+0x50d8a20..0x50d8b48: code qualified; CIE exact; CFI exact; FDE exact outside two bound address fields; header bound
+0x51f5840..0x51f5965: code qualified; CIE exact; CFI exact; FDE exact outside two bound address fields; header bound
+0x53d4ce0..0x53d4e08: code qualified; CIE exact; CFI exact; FDE exact outside two bound address fields; header bound
+0x5960b20..0x5960c45: code qualified; CIE exact; CFI exact; FDE exact outside two bound address fields; header bound
+Rejected 32 mutations; no captured or rebuilt executable run
+test_every_unmasked_fde_byte_and_cie_byte (tests.test_l1_shared_high_rate_unwind_115.RateUnwind.test_every_unmasked_fde_byte_and_cie_byte) ... ok
+test_target_and_saved_rebuild (tests.test_l1_shared_high_rate_unwind_115.RateUnwind.test_target_and_saved_rebuild) ... ok
+test_wrong_header_binding_and_start (tests.test_l1_shared_high_rate_unwind_115.RateUnwind.test_wrong_header_binding_and_start) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.527s
+
+OK
+
+Repository validation scope
+make verify: PASS (11128 manifests, 82479 entries)
+python3 tools/byte_window_overlaps.py: PASS, no output
+python3 -B -O tools/run_tests.py --only test_l1_shared_high_rate_unwind_115.py test_l1_shared_high_rates_115.py: PASS, 5 tests
+make verify test catalogue-check: full test run interrupted at file 28/3399; suite NOT complete.
+Initial failure:
+FAIL: test_verify_self_test (test_abci_closure_115.TestAbciClosure115.test_verify_self_test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/workers/l1-shared-high/tests/test_abci_closure_115.py", line 24, in test_verify_self_test
+    self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "/workspace/workers/l1-shared-high/research/work-items/RE-009-node115-abci-closure/verify.py", line 191, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/workspace/workers/l1-shared-high/research/work-items/RE-009-node115-abci-closure/verify.py", line 173, in main
+    fdes = load_fde_map()
+           ^^^^^^^^^^^^^^
+  File "/workspace/workers/l1-shared-high/research/work-items/RE-009-node115-abci-closure/verify.py", line 37, in load_fde_map
+    with FDE_TSV_PATH.open("r", encoding="utf-8") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/workers/l1-shared-high/work/index/node-115-fde.tsv'
+
+
+make fde-index: PASS; the missing generated work/index/node-115-fde.tsv is now present.
+Rerun python3 -B -m unittest -v tests/test_abci_closure_115.py:
+test_manifest_sha256 (tests.test_abci_closure_115.TestAbciClosure115.test_manifest_sha256) ... ok
+test_verify_self_test (tests.test_abci_closure_115.TestAbciClosure115.test_verify_self_test) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.420s
+
+OK

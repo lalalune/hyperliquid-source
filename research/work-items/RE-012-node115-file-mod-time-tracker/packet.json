@@ -1,0 +1,34 @@
+{
+ "id": "transport-p01-fmt",
+ "configurations": [
+  {
+   "name": "units16",
+   "units": 16
+  }
+ ],
+ "rules": [
+  {
+   "symbol": "file_mod_time_tracker.*reload_if_changed",
+   "label": "FileModTimeTracker<T>::reload_if_changed",
+   "component": "foundation"
+  },
+  {
+   "symbol": "read_from_file.*closure",
+   "label": "closure of node115-base read_from_file::<T> (anyhow message)",
+   "component": "foundation"
+  },
+  {
+   "symbol": "read_from_file",
+   "label": "node115-base read_from_file::<T> (expand, is_file, MessagePack or JSON)",
+   "component": "foundation"
+  }
+ ],
+ "offset_data": true,
+ "withheld": {
+  "0x57d2c90": "registered first by research/byte-windows/fp-node-runtime.json",
+  "0x26a3270": "registered first by research/byte-windows/abci-p01.json",
+  "0x26a3930": "registered first by research/byte-windows/abci-p01.json",
+  "0x50db930": "registered first by research/byte-windows/abci-p01.json",
+  "0x50dc030": "registered first by research/byte-windows/abci-p01.json"
+ }
+}

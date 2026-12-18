@@ -1,0 +1,89 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "address": "0x2506ac0",
+  "end": "0x2506b50",
+  "fde_offset": 4678464,
+  "cie_offset": 3761964,
+  "fde_augmentation": "037510ff",
+  "target_body_sha256": "96112af42af456cbadb51243926e1f8d27c3514f88dff3935daf90c09b9f9d04",
+  "source_body_sha256": "2a1755ae5423bf202fe9addcb5634ce1861f98296e0957b858528402b04a6e93",
+  "object_sha256": "1562752bc9346a0d8b9fe83a7639b35e4749c2463f33af099fa9fb8ad56211ac",
+  "length": 144,
+  "raw_equal_bytes": 137,
+  "resolved_equal_bytes": 144,
+  "relocations": [
+    {
+      "offset": 84,
+      "type": 4,
+      "addend": -4,
+      "symbol": ".text._ZN8key_fill8next_key17h78f847aa8701ec47E"
+    },
+    {
+      "offset": 140,
+      "type": 4,
+      "addend": -4,
+      "symbol": "_Unwind_Resume"
+    }
+  ],
+  "branches": [
+    [
+      "0x2506b1b",
+      "0x2506b36"
+    ],
+    [
+      "0x2506b34",
+      "0x2506b10"
+    ]
+  ],
+  "calls": [
+    [
+      "0x2506b13",
+      "0x2387b20"
+    ],
+    [
+      "0x2506b4b",
+      "0x63f0a50"
+    ]
+  ],
+  "xref": {
+    "address": "0x22bae2d",
+    "hex": "e88ebc2400"
+  },
+  "helper": {
+    "source_size": 511,
+    "target_size": 534,
+    "source_sha256": "ae028f5ce7ff3f7fba5f58ff13b8822351eb7cffb3bebeef0d61cf730c962387",
+    "target_sha256": "b470ebca756951745fb178b1ecc9a156160d0bc9cca6d70dc8cd0c76d79adaac",
+    "relocations": [
+      {
+        "offset": 484,
+        "type": 2,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.c5d047883f69d7b26c93db4bc586a59c.2"
+      },
+      {
+        "offset": 490,
+        "type": 9,
+        "addend": -4,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+      },
+      {
+        "offset": 499,
+        "type": 2,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.c5d047883f69d7b26c93db4bc586a59c.1"
+      },
+      {
+        "offset": 505,
+        "type": 9,
+        "addend": -4,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+      }
+    ]
+  },
+  "controls": {
+    "byte_and_binding_and_extent": 148,
+    "rust_mutations": 3
+  },
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)"
+}

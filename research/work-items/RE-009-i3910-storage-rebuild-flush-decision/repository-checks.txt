@@ -1,0 +1,7 @@
+Baseline make doctor: PASS (analysis_ready=true; exact_rebuild_ready=false)
+Baseline make verify: FAIL
+verify_packets: Packet file digest mismatch: ../../../src/node115-base/src/l1_map.rs
+make: *** [Makefile:14: verify] Error 1
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../../../src/node115-base/src/l1_map.rs
+make: *** [Makefile:14: verify] Error 1

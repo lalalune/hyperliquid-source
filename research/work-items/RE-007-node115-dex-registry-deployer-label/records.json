@@ -1,0 +1,213 @@
+{
+  "work_item": "RE-007-node115-dex-registry-deployer-label",
+  "issue": 3920,
+  "component": "dex-registry",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "bodies_sha256": "b88b012691a5dbd5cc71d035be516445281513c4b2f4e6d62774a882bdd35a60",
+  "bodies_bytes": 878,
+  "records": [
+    {
+      "id": "node115-fp-dexreg-set-deployer-label-st-55c8c60",
+      "label": "l1/dex_registry set deployer label: Err 0x108 when the state flag at +0x42ac is set, duplicate deployer label when a GOT check (label, &state+0x7c0 clearinghouses, &state+0x90) is true, deployer label already set when the user is in the IndexMap<H160, String> at +0x2b0, else insert (0x55c8c60)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 89951328,
+      "end": 89951767,
+      "start_hex": "0x55c8c60",
+      "end_hex": "0x55c8e17",
+      "bytes": 439,
+      "unit": "main",
+      "instance": "St",
+      "compiled_symbol": "_ZN21dexreg_deployer_label2St9set_label",
+      "source_offset": 0,
+      "source_body_sha256": "8bd9be22075e4eefcd846512d1cc56a38e669c02131dbf2996df8b5eaf541743",
+      "target_body_sha256": "e3b3038e0e1d9431a0ef38e1020d7007a2bbba2a053bc150502891a9934ec5ed",
+      "raw_equal": false,
+      "raw_equal_bytes": 401,
+      "relocation_bytes": 44,
+      "non_relocation_bytes": 395,
+      "equal_non_relocation_bytes": 395,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 84,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 147,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 226,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 258,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 359,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 399,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 405,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 427,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 435,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO, jemalloc global allocator) first-party rebuild (one method body written out for two state layouts)"
+    },
+    {
+      "id": "node115-fp-dexreg-set-deployer-label-st2-55c8e20",
+      "label": "l1/dex_registry set deployer label: Err 0x108 when the state flag at +0x4e1c is set, duplicate deployer label when a GOT check (label, &state+0x1330 clearinghouses, &state+0x90) is true, deployer label already set when the user is in the IndexMap<H160, String> at +0x2b0, else insert (0x55c8e20)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 89951776,
+      "end": 89952215,
+      "start_hex": "0x55c8e20",
+      "end_hex": "0x55c8fd7",
+      "bytes": 439,
+      "unit": "main",
+      "instance": "St2",
+      "compiled_symbol": "_ZN21dexreg_deployer_label3St29set_label",
+      "source_offset": 439,
+      "source_body_sha256": "e0590fc21aeae7557f71a227823119557022a839f01834937a7467ed3ecb4255",
+      "target_body_sha256": "fffece3f5fa57435b3a8b0845b490aee4c67c3ce11b39f72c18d9557a50c2003",
+      "raw_equal": false,
+      "raw_equal_bytes": 401,
+      "relocation_bytes": 44,
+      "non_relocation_bytes": 395,
+      "equal_non_relocation_bytes": 395,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 84,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 147,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 226,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 258,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 359,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 399,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 405,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 427,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 435,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO, jemalloc global allocator) first-party rebuild (one method body written out for two state layouts)"
+    }
+  ],
+  "summary": {
+    "window_count": 2,
+    "first_party_windows": 2,
+    "first_party_bytes": 878,
+    "dependency_windows": 0,
+    "dependency_bytes": 0,
+    "raw_equal_windows": 0,
+    "total_bytes": 878,
+    "raw_equal_bytes": 802,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 790
+  }
+}

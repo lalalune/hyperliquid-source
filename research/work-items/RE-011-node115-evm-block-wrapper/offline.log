@@ -1,0 +1,51 @@
+$ cargo +1.95.0 --version; rustc +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+$ grep -A1 name.=..(bytes|const-hex). harness/Cargo.lock
+name = "bytes"
+version = "1.11.1"
+--
+name = "const-hex"
+version = "1.14.0"
+$ diff -r ../RE-011-node115-evm-block-writers/harness harness  (harness changes against the block-writers packet)
+diff -r ../RE-011-node115-evm-block-writers/harness/Cargo.lock harness/Cargo.lock
+69c69
+< version = "1.12.2"
+---
+> version = "1.11.1"
+71c71
+< checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
+---
+> checksum = "1e748733b7cbc798e1434b6ac524f0c1ff2ab456fe201501e6497c8417a4fc33"
+diff -r ../RE-011-node115-evm-block-writers/harness/l/src/evm.rs harness/l/src/evm.rs
+8d7
+< #[derive(Clone)]
+9a9,13
+> impl Clone for EvmBlock {
+>     fn clone(&self) -> Self { EvmBlock(clone_out_of_line(&self.0)) }
+> }
+> #[inline(never)]
+> fn clone_out_of_line<T: Clone>(t: &T) -> T { t.clone() }
+diff -r ../RE-011-node115-evm-block-writers/harness/w/src/lib.rs harness/w/src/lib.rs
+12c12,13
+< pub struct HeaderWire { pub hash: B256, pub number: U256, pub extra: Bytes, pub words: [u64; 32], pub more: [u64; 32] }
+---
+> #[repr(C)]
+> pub struct HeaderWire { pub head: [u64; 8], pub extra: Bytes, pub words: [u64; 32], pub more: [u64; 32], pub tail: [u64; 24] }
+15a17
+> #[repr(C)]
+$ python3 research/work-items/RE-011-node115-evm-block-wrapper/run.py --build OUT    (RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0", codegen-units 4 and 10 for evm_ser)
+    Finished `release` profile [optimized] target(s) in 52.96s
+    Finished `release` profile [optimized] target(s) in 47.99s
+$ python3 research/work-items/RE-011-node115-evm-block-wrapper/run.py --write OUT/cgu-4/release/deps OUT/cgu-10/release/deps
+('evm', '') 3 759
+windows 3 bytes 759 {'operand or attribution check': 5}
+$ python3 research/work-items/RE-011-node115-evm-block-wrapper/run.py --register
+registered {'research/byte-windows/fp-evm.json': 3}
+$ python3 research/work-items/RE-011-node115-evm-block-wrapper/run.py --verify --rebuild OUT/cgu-4/release/deps OUT/cgu-10/release/deps
+verified 3 windows 759 bytes 636 raw-equal
+$ census.json windows
+0x22eb000 253 212 evm f07fcfc8dfc17dd4 4397d2c447d2b20e {'constant': 1, 'function': 7, 'got-function': 3, 'plt-or-data': 1}
+0x4212b50 253 210 evm f07fcfc8dfc17dd4 d55b9fbf29e8717e {'constant': 1, 'function': 7, 'got-function': 3, 'plt-or-data': 1}
+0x5af7a60 253 214 evm f07fcfc8dfc17dd4 7ec6ae9d9be40a5f {'constant': 1, 'function': 7, 'got-function': 3, 'plt-or-data': 1}
+not selected {'operand or attribution check': 5}

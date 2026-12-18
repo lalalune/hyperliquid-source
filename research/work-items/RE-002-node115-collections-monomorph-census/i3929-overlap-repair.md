@@ -98,3 +98,22 @@ PASS: 3,536/3,536 relocation-qualified & sysroot-Location-verified, 2,625,379 B 
 ```
 
 `git diff --check` passed. No original test was removed or relaxed.
+
+## Later repeats of this census's own evidence (2026-12-17)
+
+At main 5cb229b14d the end-to-end verify stopped at
+`node115-coll-w12-231dc90 (0x231dc90..0x231dd79) overlaps occupied windows`.
+The occupancy scan of other packets' JSON found three later records that are
+not competing claims:
+
+- `RE-004-node115-pair-indices/census.json` 0x231dc90 and
+  `RE-005-ser-a-greeting-records/records.json` 0x231e050 list, without a
+  window id, exactly this census's compiled body (`source_body_sha256`)
+  against exactly the same #115 bytes (`target_body_sha256`).
+- `RE-012-i3921-info-api-rebuild-coin-helper/helpers.json` copies, field for
+  field, the live registry row that holds `node115-coll-w12-2ef3770`.
+
+`repeats_census_comparison` and `repeats_registered_owner` skip only those
+shapes. A record with any other body or target digest, an id, or a row that
+differs from the registered owner still occupies the extent; the two new
+tests check each of those controls against the real records.

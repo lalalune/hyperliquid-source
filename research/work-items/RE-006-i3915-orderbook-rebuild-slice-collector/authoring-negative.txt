@@ -1,0 +1,20 @@
+Original first test run, compact tail (before oracle correction):
+
+thread 'callback_unwind' (1280822) panicked at research/work-items/RE-006-i3915-orderbook-rebuild-slice-collector/tests.rs:12:48:
+callback
+
+thread 'callback_unwind' (1280822) panicked at research/work-items/RE-006-i3915-orderbook-rebuild-slice-collector/tests.rs:68:47:
+assertion `left == right` failed
+  left: ["free:192", "free:896"]
+ right: ["free:192", "free:448"]
+
+
+failures:
+    callback_unwind
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+Initial LSDA assertion failed: first callback lands at 0x5b30132 directly, later callback at 0x5b30100. Grow/error use the 0x5b300fc/0x5b300fe jump shims. Replay now checks actual table values.
+
+Initial relocation check incorrectly required every relocation to sit on CALL/JMP. Compiler slice relocation instead loads RBP at +0x32 for calls at +0x78 and +0x21e. Replay checks that load and preserved register flow. No failure was bypassed.

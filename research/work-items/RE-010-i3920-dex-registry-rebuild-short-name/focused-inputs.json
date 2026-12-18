@@ -1,0 +1,29 @@
+{
+  "component": {
+    "id": "dex-registry",
+    "name": "DEX registry",
+    "patterns": [
+      "l1/dex_registry/*"
+    ],
+    "depends_on": [
+      "risk",
+      "assets"
+    ],
+    "scope": "DEX metadata and clearinghouse registry",
+    "first_task": "Recover identifiers, lookup rules and deployment ownership checks.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/node115-hip3-disabled-state-codec",
+      "src/node115-hip3-disabled-record",
+      "src/dex-registry"
+    ]
+  },
+  "seeds": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "selected_overlaps": [],
+  "prior_identity_statement": "0x446ab10 (583 B): not attempted",
+  "base": "d5b5674f36e497e62eba497860bcba06577a1536"
+}

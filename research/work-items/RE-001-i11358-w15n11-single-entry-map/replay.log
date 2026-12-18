@@ -1,0 +1,14 @@
+Static FDE/CFG/LSDA/call records passed; 716 byte-integrity controls
+running 6 tests
+test tests::error_constructor_unwind_releases_first_and_iterator ... ok
+test tests::error_preserves_tail_and_orders_drops ... ok
+test tests::first_drop_unwind_still_releases_key ... ok
+test tests::second_sentinel_is_consumed_but_not_destroyed ... ok
+test tests::layout_overflow_precedes_iterator_ownership ... ok
+test tests::visitor_unwind_transfers_first_ownership ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+PASS 1152 Rust/static-decision-table comparisons
+PASS 11 semantic source mutants rejected
+{"target_bytes": 716, "candidate_bytes": 1179, "target_sha256": "cbe54a6074bf777b1d7cdff398a314188695abe65e4b3298092629291fb43240", "candidate_sha256": "2b3d3c8fa4a85c14f1580b01ad01a5f14dd0d8342388a4f8e6e57048a1de1c57", "raw_equal": false, "comparison": "complete extent; no masks; safe adapter ABI differs from native", "compiler": "rustc 1.95.0 (59807616e 2026-04-14)", "flags": ["--edition=2024", "-C", "opt-level=2", "--remap-path-prefix", "<repository-root>=."]}
+PASS replay

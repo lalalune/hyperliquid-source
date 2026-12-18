@@ -1,0 +1,495 @@
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/storage-a/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/storage-a/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling snapshot-child-census v0.1.0 (/workspace/workers/storage-a/research/work-items/RE-009-i3910-a-child-census)
+    Finished `release` profile [optimized] target(s) in 2.01s
+live independently linked comparison: [('0x15b48f0', 81, {'bytes': 81, 'raw_equal_bytes': 73, 'relocation_bytes': 8, 'non_relocation_bytes': 73, 'equal_non_relocation_bytes': 73, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 77, 78, 79, 80], 'non_relocation_difference_offsets': []}), ('0x229ecc0', 77, {'bytes': 77, 'raw_equal_bytes': 69, 'relocation_bytes': 8, 'non_relocation_bytes': 69, 'equal_non_relocation_bytes': 69, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 73, 74, 75, 76], 'non_relocation_difference_offsets': []}), ('0x22a0b60', 77, {'bytes': 77, 'raw_equal_bytes': 69, 'relocation_bytes': 8, 'non_relocation_bytes': 69, 'equal_non_relocation_bytes': 69, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 73, 74, 75, 76], 'non_relocation_difference_offsets': []}), ('0x22a0ca0', 77, {'bytes': 77, 'raw_equal_bytes': 69, 'relocation_bytes': 8, 'non_relocation_bytes': 69, 'equal_non_relocation_bytes': 69, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 73, 74, 75, 76], 'non_relocation_difference_offsets': []}), ('0x22a0de0', 77, {'bytes': 77, 'raw_equal_bytes': 69, 'relocation_bytes': 8, 'non_relocation_bytes': 69, 'equal_non_relocation_bytes': 69, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 73, 74, 75, 76], 'non_relocation_difference_offsets': []}), ('0x24853b0', 77, {'bytes': 77, 'raw_equal_bytes': 69, 'relocation_bytes': 8, 'non_relocation_bytes': 69, 'equal_non_relocation_bytes': 69, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 73, 74, 75, 76], 'non_relocation_difference_offsets': []}), ('0x2668470', 81, {'bytes': 81, 'raw_equal_bytes': 73, 'relocation_bytes': 8, 'non_relocation_bytes': 73, 'equal_non_relocation_bytes': 73, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 77, 78, 79, 80], 'non_relocation_difference_offsets': []}), ('0x26e5530', 77, {'bytes': 77, 'raw_equal_bytes': 69, 'relocation_bytes': 8, 'non_relocation_bytes': 69, 'equal_non_relocation_bytes': 69, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 73, 74, 75, 76], 'non_relocation_difference_offsets': []}), ('0x2738e80', 93, {'bytes': 93, 'raw_equal_bytes': 85, 'relocation_bytes': 8, 'non_relocation_bytes': 85, 'equal_non_relocation_bytes': 85, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 89, 90, 91, 92], 'non_relocation_difference_offsets': []}), ('0x2a1abb0', 156, {'bytes': 156, 'raw_equal_bytes': 148, 'relocation_bytes': 8, 'non_relocation_bytes': 148, 'equal_non_relocation_bytes': 148, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 152, 153, 154, 155], 'non_relocation_difference_offsets': []}), ('0x2d4fbc0', 81, {'bytes': 81, 'raw_equal_bytes': 73, 'relocation_bytes': 8, 'non_relocation_bytes': 73, 'equal_non_relocation_bytes': 73, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 77, 78, 79, 80], 'non_relocation_difference_offsets': []}), ('0x2e4b740', 81, {'bytes': 81, 'raw_equal_bytes': 73, 'relocation_bytes': 8, 'non_relocation_bytes': 73, 'equal_non_relocation_bytes': 73, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 77, 78, 79, 80], 'non_relocation_difference_offsets': []}), ('0x35c3150', 77, {'bytes': 77, 'raw_equal_bytes': 69, 'relocation_bytes': 8, 'non_relocation_bytes': 69, 'equal_non_relocation_bytes': 69, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 73, 74, 75, 76], 'non_relocation_difference_offsets': []}), ('0x35c4160', 85, {'bytes': 85, 'raw_equal_bytes': 77, 'relocation_bytes': 8, 'non_relocation_bytes': 77, 'equal_non_relocation_bytes': 77, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 81, 82, 83, 84], 'non_relocation_difference_offsets': []}), ('0x3713ed0', 93, {'bytes': 93, 'raw_equal_bytes': 85, 'relocation_bytes': 8, 'non_relocation_bytes': 85, 'equal_non_relocation_bytes': 85, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 89, 90, 91, 92], 'non_relocation_difference_offsets': []}), ('0x37b9650', 77, {'bytes': 77, 'raw_equal_bytes': 69, 'relocation_bytes': 8, 'non_relocation_bytes': 69, 'equal_non_relocation_bytes': 69, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 73, 74, 75, 76], 'non_relocation_difference_offsets': []}), ('0x3917db0', 77, {'bytes': 77, 'raw_equal_bytes': 69, 'relocation_bytes': 8, 'non_relocation_bytes': 69, 'equal_non_relocation_bytes': 69, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 73, 74, 75, 76], 'non_relocation_difference_offsets': []}), ('0x3b849c0', 73, {'bytes': 73, 'raw_equal_bytes': 65, 'relocation_bytes': 8, 'non_relocation_bytes': 65, 'equal_non_relocation_bytes': 65, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 69, 70, 71, 72], 'non_relocation_difference_offsets': []}), ('0x3d25900', 89, {'bytes': 89, 'raw_equal_bytes': 81, 'relocation_bytes': 8, 'non_relocation_bytes': 81, 'equal_non_relocation_bytes': 81, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 85, 86, 87, 88], 'non_relocation_difference_offsets': []}), ('0x3d25e70', 135, {'bytes': 135, 'raw_equal_bytes': 127, 'relocation_bytes': 8, 'non_relocation_bytes': 127, 'equal_non_relocation_bytes': 127, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 131, 132, 133, 134], 'non_relocation_difference_offsets': []}), ('0x3d263c0', 93, {'bytes': 93, 'raw_equal_bytes': 85, 'relocation_bytes': 8, 'non_relocation_bytes': 85, 'equal_non_relocation_bytes': 85, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 89, 90, 91, 92], 'non_relocation_difference_offsets': []}), ('0x3d26b40', 237, {'bytes': 237, 'raw_equal_bytes': 229, 'relocation_bytes': 8, 'non_relocation_bytes': 229, 'equal_non_relocation_bytes': 229, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 233, 234, 235, 236], 'non_relocation_difference_offsets': []}), ('0x3d293b0', 89, {'bytes': 89, 'raw_equal_bytes': 81, 'relocation_bytes': 8, 'non_relocation_bytes': 81, 'equal_non_relocation_bytes': 81, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 85, 86, 87, 88], 'non_relocation_difference_offsets': []}), ('0x3d29f50', 163, {'bytes': 163, 'raw_equal_bytes': 155, 'relocation_bytes': 8, 'non_relocation_bytes': 155, 'equal_non_relocation_bytes': 155, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 159, 160, 161, 162], 'non_relocation_difference_offsets': []}), ('0x3d2a5a0', 73, {'bytes': 73, 'raw_equal_bytes': 65, 'relocation_bytes': 8, 'non_relocation_bytes': 65, 'equal_non_relocation_bytes': 65, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 69, 70, 71, 72], 'non_relocation_difference_offsets': []})]
+0x15b48f0 {'bytes': 81, 'raw_equal_bytes': 73, 'relocation_bytes': 8, 'non_relocation_bytes': 73, 'equal_non_relocation_bytes': 73, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 77, 78, 79, 80], 'non_relocation_difference_offsets': []}
+0x229ecc0 {'bytes': 77, 'raw_equal_bytes': 69, 'relocation_bytes': 8, 'non_relocation_bytes': 69, 'equal_non_relocation_bytes': 69, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 73, 74, 75, 76], 'non_relocation_difference_offsets': []}
+0x22a0b60 {'bytes': 77, 'raw_equal_bytes': 69, 'relocation_bytes': 8, 'non_relocation_bytes': 69, 'equal_non_relocation_bytes': 69, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 73, 74, 75, 76], 'non_relocation_difference_offsets': []}
+0x22a0ca0 {'bytes': 77, 'raw_equal_bytes': 69, 'relocation_bytes': 8, 'non_relocation_bytes': 69, 'equal_non_relocation_bytes': 69, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 73, 74, 75, 76], 'non_relocation_difference_offsets': []}
+0x22a0de0 {'bytes': 77, 'raw_equal_bytes': 69, 'relocation_bytes': 8, 'non_relocation_bytes': 69, 'equal_non_relocation_bytes': 69, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 73, 74, 75, 76], 'non_relocation_difference_offsets': []}
+0x24853b0 {'bytes': 77, 'raw_equal_bytes': 69, 'relocation_bytes': 8, 'non_relocation_bytes': 69, 'equal_non_relocation_bytes': 69, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 73, 74, 75, 76], 'non_relocation_difference_offsets': []}
+0x2668470 {'bytes': 81, 'raw_equal_bytes': 73, 'relocation_bytes': 8, 'non_relocation_bytes': 73, 'equal_non_relocation_bytes': 73, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 77, 78, 79, 80], 'non_relocation_difference_offsets': []}
+0x26e5530 {'bytes': 77, 'raw_equal_bytes': 69, 'relocation_bytes': 8, 'non_relocation_bytes': 69, 'equal_non_relocation_bytes': 69, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 73, 74, 75, 76], 'non_relocation_difference_offsets': []}
+0x2738e80 {'bytes': 93, 'raw_equal_bytes': 85, 'relocation_bytes': 8, 'non_relocation_bytes': 85, 'equal_non_relocation_bytes': 85, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 89, 90, 91, 92], 'non_relocation_difference_offsets': []}
+0x2a1abb0 {'bytes': 156, 'raw_equal_bytes': 148, 'relocation_bytes': 8, 'non_relocation_bytes': 148, 'equal_non_relocation_bytes': 148, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 152, 153, 154, 155], 'non_relocation_difference_offsets': []}
+0x2d4fbc0 {'bytes': 81, 'raw_equal_bytes': 73, 'relocation_bytes': 8, 'non_relocation_bytes': 73, 'equal_non_relocation_bytes': 73, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 77, 78, 79, 80], 'non_relocation_difference_offsets': []}
+0x2e4b740 {'bytes': 81, 'raw_equal_bytes': 73, 'relocation_bytes': 8, 'non_relocation_bytes': 73, 'equal_non_relocation_bytes': 73, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 77, 78, 79, 80], 'non_relocation_difference_offsets': []}
+0x35c3150 {'bytes': 77, 'raw_equal_bytes': 69, 'relocation_bytes': 8, 'non_relocation_bytes': 69, 'equal_non_relocation_bytes': 69, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 73, 74, 75, 76], 'non_relocation_difference_offsets': []}
+0x35c4160 {'bytes': 85, 'raw_equal_bytes': 77, 'relocation_bytes': 8, 'non_relocation_bytes': 77, 'equal_non_relocation_bytes': 77, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 81, 82, 83, 84], 'non_relocation_difference_offsets': []}
+0x3713ed0 {'bytes': 93, 'raw_equal_bytes': 85, 'relocation_bytes': 8, 'non_relocation_bytes': 85, 'equal_non_relocation_bytes': 85, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 89, 90, 91, 92], 'non_relocation_difference_offsets': []}
+0x37b9650 {'bytes': 77, 'raw_equal_bytes': 69, 'relocation_bytes': 8, 'non_relocation_bytes': 69, 'equal_non_relocation_bytes': 69, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 73, 74, 75, 76], 'non_relocation_difference_offsets': []}
+0x3917db0 {'bytes': 77, 'raw_equal_bytes': 69, 'relocation_bytes': 8, 'non_relocation_bytes': 69, 'equal_non_relocation_bytes': 69, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 73, 74, 75, 76], 'non_relocation_difference_offsets': []}
+0x3b849c0 {'bytes': 73, 'raw_equal_bytes': 65, 'relocation_bytes': 8, 'non_relocation_bytes': 65, 'equal_non_relocation_bytes': 65, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 69, 70, 71, 72], 'non_relocation_difference_offsets': []}
+0x3d25900 {'bytes': 89, 'raw_equal_bytes': 81, 'relocation_bytes': 8, 'non_relocation_bytes': 81, 'equal_non_relocation_bytes': 81, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 85, 86, 87, 88], 'non_relocation_difference_offsets': []}
+0x3d25e70 {'bytes': 135, 'raw_equal_bytes': 127, 'relocation_bytes': 8, 'non_relocation_bytes': 127, 'equal_non_relocation_bytes': 127, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 131, 132, 133, 134], 'non_relocation_difference_offsets': []}
+0x3d263c0 {'bytes': 93, 'raw_equal_bytes': 85, 'relocation_bytes': 8, 'non_relocation_bytes': 85, 'equal_non_relocation_bytes': 85, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 89, 90, 91, 92], 'non_relocation_difference_offsets': []}
+0x3d26b40 {'bytes': 237, 'raw_equal_bytes': 229, 'relocation_bytes': 8, 'non_relocation_bytes': 229, 'equal_non_relocation_bytes': 229, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 233, 234, 235, 236], 'non_relocation_difference_offsets': []}
+0x3d293b0 {'bytes': 89, 'raw_equal_bytes': 81, 'relocation_bytes': 8, 'non_relocation_bytes': 81, 'equal_non_relocation_bytes': 81, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 85, 86, 87, 88], 'non_relocation_difference_offsets': []}
+0x3d29f50 {'bytes': 163, 'raw_equal_bytes': 155, 'relocation_bytes': 8, 'non_relocation_bytes': 155, 'equal_non_relocation_bytes': 155, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 159, 160, 161, 162], 'non_relocation_difference_offsets': []}
+0x3d2a5a0 {'bytes': 73, 'raw_equal_bytes': 65, 'relocation_bytes': 8, 'non_relocation_bytes': 65, 'equal_non_relocation_bytes': 65, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [11, 12, 13, 14, 69, 70, 71, 72], 'non_relocation_difference_offsets': []}
+No new byte credit; comparison and table bindings only.
+test_complete_comparisons (test_storage_a_child_census_115.ConstructorCensus.test_complete_comparisons) ... ok
+test_different_callee_rejected (test_storage_a_child_census_115.ConstructorCensus.test_different_callee_rejected) ... ok
+test_each_target_byte_corruption (test_storage_a_child_census_115.ConstructorCensus.test_each_target_byte_corruption) ... ok
+test_every_table_binding_rejected_if_redirected (test_storage_a_child_census_115.ConstructorCensus.test_every_table_binding_rejected_if_redirected) ... ok
+test_extent_and_source_rejected (test_storage_a_child_census_115.ConstructorCensus.test_extent_and_source_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.326s
+
+OK
+   Compiling node115-db v0.1.0 (/workspace/workers/storage-a/src/node115-db)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.26s
+     Running unittests src/lib.rs (work/storage-a/build/debug/deps/node115_db-fc98c894332fbf2c)
+
+running 22 tests
+test db_home::exact::tests::only_scan_failure_rechecks_before_drop ... ok
+test db_home::maintenance::retry::tests::all_stop_points_preserve_attempt_and_delay_order ... ok
+test db_home::restore::limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test db_home::maintenance::retry::tests::only_exhaustion_formats_the_last_error_before_the_caller_discards_it ... ok
+test db_home::restore::limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test owned_db_home::build_mode::tests::build_mode_includes_program_name_and_skips_long_flags ... ok
+test db_home::maintenance::retry::tests::directory_symlink_is_removed_without_following_it ... ok
+test db_home::restore::temporary_path_preserves_the_complete_first_name_across_both_failures ... ok
+test db_home::restore::sidecar_recheck_reports_the_source_before_creating_the_destination ... ok
+test owned_db_home::singleton::tests::strict_registration_and_release_use_the_stored_name ... ok
+test rocks_db::current::tests::interrupted_manifest_reads_preserve_the_remaining_limit ... ok
+test rocks_db::current::tests::manifest_read_error_after_progress_is_terminal ... ok
+test root_dispatch::tests::create_once_reuse_and_stop_at_first_error ... ok
+test root_dispatch::tests::only_a_59_child_container_can_launch ... ok
+test snapshot::tests::snapshot_record_ownership_layout ... ok
+test snapshot_root::tests::constructors_preserve_absent_slots ... ok
+test snapshot_root::tests::release_drains_only_present_leaves_in_slot_order ... ok
+test table_prefix::tests::arbitrary_hash_bytes_remain_in_order_and_owned ... ok
+test table_prefix::tests::height_is_an_ordered_eight_byte_suffix ... ok
+test owned_db_home::core_directories::tests::invalid_root_checks_the_rendered_name ... ok
+test owned_db_home::core_directories::tests::core_names_preserve_separators_and_exclude_evm ... ok
+test rocks_db::batch_flush_failure::failed_batch_flush_keeps_live_values_consistent_with_completed_file_writes ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/adversarial_storage_115.rs (work/storage-a/build/debug/deps/adversarial_storage_115-fbd1c17f228322b5)
+
+running 6 tests
+test offline_and_indexed_block_reader_bounds_and_single_run_guard ... ok
+test shard_profiles_and_path_guards_enforce_node115_constants ... ok
+test tcp_rocksdb_size_ceiling_matches_shift_11_threshold_exactly ... ok
+test db_home_skips_incomplete_and_non_numeric_checkpoints_and_picks_highest_complete ... ok
+test persistent_shard_kv_rejects_corrupt_magic_truncated_and_trailing_bytes ... ok
+test persistent_shard_kv_write_batch_unknown_cf_is_atomic_and_reopen_preserves_state ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch_flush_failure.rs (work/storage-a/build/debug/deps/batch_flush_failure-b9eeea270e20763f)
+
+running 1 test
+test failed_batch_flush_restores_both_keys_in_the_default_family ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/behavior_emulation_115.rs (work/storage-a/build/debug/deps/behavior_emulation_115-34f9f5192889a0ec)
+
+running 1 test
+test matches_all_137_emulated_node115_storage_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_table.rs (work/storage-a/build/debug/deps/block_table-cbc2732296d77e3e)
+
+running 3 tests
+test empty_prefix_and_equal_endpoints_preserve_zero_height ... ok
+test point_and_range_share_big_endian_keys_and_a_namespace ... ok
+test only_successful_rows_consume_the_limit_in_either_direction ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_allocation.rs (work/storage-a/build/debug/deps/checkpoint_allocation-cfd6203d07424159)
+
+running 2 tests
+test moved_paths_keep_distinct_buffers_through_sort_and_skip ... ok
+test capacity_tracks_input_storage_even_when_all_rows_are_kept ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_backup.rs (work/storage-a/build/debug/deps/checkpoint_backup-30016ecd68d23a9e)
+
+running 4 tests
+test only_a_regular_typed_marker_skips_the_second_copy ... ok
+test retry_refuses_an_existing_destination_and_preserves_its_contents ... ok
+test typed_marker_follows_symlinks_like_the_native_predicate ... ok
+test second_copy_preserves_history_and_uses_the_selected_height ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_current.rs (work/storage-a/build/debug/deps/checkpoint_current-a41cc9ee8024371f)
+
+running 3 tests
+test a_short_descriptor_stops_before_current ... ok
+test checkpoint_replaces_current_with_the_captured_descriptor ... ok
+test stages_the_selected_prefix_and_current_in_the_same_private_directory ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_file_inventory.rs (work/storage-a/build/debug/deps/checkpoint_file_inventory-21c987cac4cd4bc0)
+
+running 6 tests
+test excludes_names_outside_the_supported_syntax ... ok
+test classifies_checkpoint_filenames_and_preserves_archive_identity ... ok
+test options_consume_a_decimal_prefix_after_testing_the_temporary_suffix ... ok
+test read_only_options_skip_zero_and_propagate_the_selected_size_error ... ok
+test read_only_options_probe_only_the_canonical_unsigned_maximum ... ok
+test retains_rocksdb_aliases_without_treating_them_as_unique_paths ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_home.rs (work/storage-a/build/debug/deps/checkpoint_home-5e44c5cd1ec63969)
+
+running 3 tests
+test offline_non_utf8_home_keeps_its_bytes ... ok
+test spellings_reach_the_shard_marker_unchanged ... ok
+test exact_and_latest_scan_the_same_outer_directory ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_large_maintenance.rs (work/storage-a/build/debug/deps/checkpoint_large_maintenance-6cfc4240f45a0ac8)
+
+running 1 test
+test keep_one_hundred_splits_aliases_before_retry_and_recheck ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/checkpoint_large_sort.rs (work/storage-a/build/debug/deps/checkpoint_large_sort-d7133cbe63240de7)
+
+running 1 test
+test distinct_paths_survive_equal_height_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/checkpoint_maintenance.rs (work/storage-a/build/debug/deps/checkpoint_maintenance-0fc41c2395d954af)
+
+running 2 tests
+test scan_errors_survive_even_when_keep_exceeds_count ... ok
+test recheck_each_alias_and_continue_after_four_failures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_options_layout.rs (work/storage-a/build/debug/deps/checkpoint_options_layout-fd5619cf113f1e8a)
+
+running 3 tests
+test compare_with_reference_loader ... ok
+test rejects_unbound_tables_missing_values_and_unknown_versions ... ok
+test checks_persisted_layout_ranges ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_overwrite_failure.rs (work/storage-a/build/debug/deps/checkpoint_overwrite_failure-edb9d87cafcd9ca3)
+
+running 1 test
+test failed_shard_checkpoint_overwrite_revokes_completion_markers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_scan_layout.rs (work/storage-a/build/debug/deps/checkpoint_scan_layout-b466f75eb783c493)
+
+running 1 test
+test scan_owns_exact_path_copies_through_sort_and_skip ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_tail.rs (work/storage-a/build/debug/deps/checkpoint_tail-5c4dd5a80b99c397)
+
+running 2 tests
+test descending_unsigned_stable_tail ... ok
+test keep_counts_aliases_across_sort_dispatch ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_transfer.rs (work/storage-a/build/debug/deps/checkpoint_transfer-c0adf332a328ad04)
+
+running 5 tests
+test copy_error_is_terminal_even_when_it_is_enotsup ... ok
+test last_accepted_log_can_precede_a_filtered_entry ... ok
+test link_tables_and_earlier_logs_but_copy_the_last_sorted_log ... ok
+test other_link_failures_stop_without_copying ... ok
+test unsupported_link_copies_this_and_subsequent_rows_only_in_this_checkpoint ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract_value.rs (work/storage-a/build/debug/deps/contract_value-b94fbfedee4eb044)
+
+running 2 tests
+test distinguishes_invalid_designators_from_short_or_unsupported_frames ... ok
+test persisted_contract_point_lookups_match_the_upstream_pinned_reader ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/current_manifest_pointer.rs (work/storage-a/build/debug/deps/current_manifest_pointer-cb676f707050f665)
+
+running 2 tests
+test preserves_newline_and_descriptor_error_classes ... ok
+test matches_the_pinned_version_set_on_every_reference_input ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/external_blob_record_reader.rs (work/storage-a/build/debug/deps/external_blob_record_reader-acaf2e1d28dccc3a)
+
+running 1 test
+test resolves_both_indexes_written_by_a_flushed_blob_enabled_database ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/file_publication.rs (work/storage-a/build/debug/deps/file_publication-1ffc5814493637bd)
+
+running 12 tests
+test generated_names_follow_the_native_display_shape ... ok
+test a_non_utf8_parent_prepares_the_whole_path ... ok
+test a_touch_whose_parent_cannot_be_created_stages_nothing ... ok
+test a_touched_regular_file_is_not_rewritten ... ok
+test a_failed_staged_write_skips_the_parent_and_the_move ... ok
+test created_directories_use_mode_0777_under_the_umask ... ok
+test an_unprepared_destination_parent_keeps_the_staged_bytes ... ok
+test staging_returns_the_primary_when_both_preparations_fail ... ok
+test the_fallback_prefixes_slash_tmp_to_the_whole_primary_path ... ok
+test a_failing_mv_is_an_error_and_keeps_the_staged_bytes ... ok
+test blocked_runner_parent_preserves_old_height_and_staged_decimal ... ok
+test the_configured_base_holds_the_staged_files ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/storage-a/build/debug/deps/integration-32a290be91e513c2)
+
+running 14 tests
+test checkpoint_shard_marker_uses_node115_ascii_uppercase ... ok
+test db_home_checkpoint_subdir_lt_hashes_and_74_slot_capture_offsets ... ok
+test db_hub_29_kind_prefix_table_and_3_shard_routing ... ok
+test indexed_block_reader_point_and_range_query_inclusive ... ok
+test db_hub_byte_key_storage_decode_and_snapshot_selectors ... ok
+test owned_db_home_checkpoint_guard_and_live_vs_slow_budgets ... ok
+test rocks_db_niche_block_reader_and_indexed_artifact_variants ... ok
+test rocks_db_owned_db_dir_guard ... ok
+test db_home_guard_discovery_plan_restore_copy_and_replica_height ... ok
+test latest_checkpoint_parses_only_directories ... ok
+test latest_checkpoint_checks_both_regular_marker_forms ... ok
+test latest_checkpoint_checks_markers_under_rendered_heights ... ok
+test storage_db_closure_latest_checkpoint_loader_db_hub_path_and_single_run_block_query ... ok
+test rocksdb_3_shard_profiles_tcp_ceiling_and_persistent_checkpoint_roundtrip ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/kv_snapshot_exhaustion.rs (work/storage-a/build/debug/deps/kv_snapshot_exhaustion-80b46920ecba18e0)
+
+running 1 test
+test shard_restore_requires_exactly_one_complete_column_family_record ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/manifest_live_table_reader.rs (work/storage-a/build/debug/deps/manifest_live_table_reader-0cb4fdf976017575)
+
+running 3 tests
+test rejects_broken_countdowns_and_unsupported_required_fields ... ok
+test rejects_conflicting_live_table_edits_and_preserves_trivial_moves ... ok
+test checkpoint_manifest_agrees_with_live_files_metadata ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/owned_directory.rs (work/storage-a/build/debug/deps/owned_directory-3c9845da09a8daf6)
+
+running 3 tests
+test two_threads_cannot_acquire_the_same_path ... ok
+test exact_names_are_exclusive_until_the_final_strong_reference_drops ... ok
+test search_checks_all_offsets_and_uses_the_original_path ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/restore.rs (work/storage-a/build/debug/deps/restore-53fc7f480816a8b9)
+
+running 12 tests
+test copy_status_tests_the_entire_wait_word ... ok
+test copy_runner_failures_reach_the_parent_before_publication ... ok
+test both_directory_failures_stop_before_publication ... ok
+test zero_mode_height_publication_reports_temp_failure_without_a_move ... ok
+test marker_and_height_errors_do_not_abort_the_sequence ... ok
+test exhausted_sidecar_reports_the_schedule_and_only_the_last_error ... ok
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test both_tree_copies_link_the_same_data_before_metadata_and_height ... ok
+test checkpoint_publication_hands_off_the_marker_before_hashes_and_height ... ok
+test zero_and_completed_routes_still_copy_live_and_write_the_height ... ok
+test sidecar_retries_only_the_file_and_stops_on_success ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/restore_publication.rs (work/storage-a/build/debug/deps/restore_publication-15177515fd82044b)
+
+running 5 tests
+test an_interrupted_height_move_keeps_the_staged_decimal ... ok
+test the_default_entry_points_stage_below_the_home_and_move_themselves ... ok
+test marker_and_height_are_staged_then_moved ... ok
+test a_directory_at_the_marker_receives_the_staged_file ... ok
+test an_interrupted_marker_move_keeps_only_the_staged_file ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/shard_guards.rs (work/storage-a/build/debug/deps/shard_guards-70f02e66575b7fdf)
+
+running 6 tests
+test block_size_follows_the_open_body_even_with_cache_override ... ok
+test default_hub_spelling_preserves_the_literal_separator ... ok
+test bundle_names_are_case_sensitive_substrings_in_the_rendered_home ... ok
+test auxiliary_open_uses_the_default_home_only_for_nonzero_input ... ok
+test writer_names_follow_the_configuration_mask_and_table_kind ... ok
+test opening_a_shard_checks_its_bundle_group_before_creating_directories ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shard_write_rollback.rs (work/storage-a/build/debug/deps/shard_write_rollback-d408f46e3bc33cc2)
+
+running 1 test
+test failed_single_writes_leave_live_and_reopened_shard_values_unchanged ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/snapshot_child_counts.rs (work/storage-a/build/debug/deps/snapshot_child_counts-575a0dcc7aa83db8)
+
+running 1 test
+test lower_constructor_counts_and_last_slot_independence ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/snapshot_key.rs (work/storage-a/build/debug/deps/snapshot_key-4e06609f06319a53)
+
+running 2 tests
+test boundary_spellings_and_unsigned_maximum ... ok
+test canonical_output_round_trips_through_the_separate_parser ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_block_trailer.rs (work/storage-a/build/debug/deps/sst_block_trailer-449442ed2af81a1c)
+
+running 2 tests
+test rejects_unknown_footer_codes_and_out_of_file_handles ... ok
+test checks_data_blocks_written_by_all_five_reference_checksum_modes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_footer.rs (work/storage-a/build/debug/deps/sst_footer-16bb431e95508cee)
+
+running 3 tests
+test locates_blocks_from_both_published_rocksdb_footer_encodings ... ok
+test matches_reference_error_precedence_for_short_current_footers ... ok
+test rejects_invalid_table_identity_version_checksum_and_short_tails ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_index_properties_policy.rs (work/storage-a/build/debug/deps/sst_index_properties_policy-a18c5f4597dd86eb)
+
+running 2 tests
+test legacy_defaults_and_bad_field_types ... ok
+test loaded_reference_files_select_the_record_encoding ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_index_value.rs (work/storage-a/build/debug/deps/sst_index_value-a2222e485abdd535)
+
+running 3 tests
+test distinguishes_missing_absolute_delta_and_key_inputs ... ok
+test preserves_reference_varint32_first_key_width ... ok
+test reads_published_absolute_and_delta_rows_with_and_without_first_key ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_range_deletion_reader.rs (work/storage-a/build/debug/deps/sst_range_deletion_reader-bee9307c1c5428bd)
+
+running 2 tests
+test bad_offsets_type_and_endpoints_fail ... ok
+test physical_intervals_match_all_held_snapshot_reads ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_restart_block.rs (work/storage-a/build/debug/deps/sst_restart_block-3d84d3bbd42d2c83)
+
+running 3 tests
+test reconstructs_rows_before_table_key_order_validation ... ok
+test decodes_native_builder_rows_at_three_restart_intervals_and_empty ... ok
+test rejects_nonboundary_restarts_and_an_impossible_shared_prefix ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_snappy_block_reader.rs (work/storage-a/build/debug/deps/sst_snappy_block_reader-f0c56f8b949a536f)
+
+running 3 tests
+test flagging_crc_mismatch_does_not_depend_on_decode_failure ... ok
+test rejects_missing_trailer_unknown_codec_and_invalid_raw_snappy ... ok
+test reference_files_expand_to_the_reference_uncompressed_block ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/storage_rebuild_rows.rs (work/storage-a/build/debug/deps/storage_rebuild_rows-87aef1f4b3a4432a)
+
+running 1 test
+test replays_rows_from_a_reopened_two_flush_database ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/typed_marker_retry.rs (work/storage-a/build/debug/deps/typed_marker_retry-84ef61c2ffb87679)
+
+running 2 tests
+test checkpoint_retry_preserves_an_existing_typed_marker_file ... ok
+test completed_evm_retry_does_not_recopy_live_data_or_publish_a_global_marker ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wal_fragment_reader.rs (work/storage-a/build/debug/deps/wal_fragment_reader-2cadbae36ea030b7)
+
+running 3 tests
+test reconstructs_complete_batches_and_checks_every_payload_byte ... ok
+test skips_the_three_byte_block_trailer_before_the_second_full_record ... ok
+test reports_checksum_and_fragment_boundary_errors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/wal_logical_mutations.rs (work/storage-a/build/debug/deps/wal_logical_mutations-33a6bc2985dc1155)
+
+running 3 tests
+test checks_the_complete_payload_count_and_sequence_range ... ok
+test reads_both_source_writer_batches_in_callback_order ... ok
+test checks_the_internal_key_sequence_ceiling_without_charging_log_data ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/write_batch_validation.rs (work/storage-a/build/debug/deps/write_batch_validation-fca2ad56b4c3ac78)
+
+running 1 test
+test bad_column_family_leaves_earlier_batch_operations_unapplied ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_db
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
