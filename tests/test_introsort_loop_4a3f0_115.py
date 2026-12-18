@@ -50,6 +50,16 @@ class IntrosortLoopTest(unittest.TestCase):
                  for _ in range(40)]
         self.assertEqual(introsort_loop(pairs, 0), sorted(pairs))
 
+    def test_negative_or_noninteger_depth_refused(self):
+        # A budget below zero (or a float/bool spelling) never
+        # reaches the depth == 0 heapsort fallback after
+        # decrementing, so it must refuse instead of silently
+        # partitioning past the budget.
+        pairs = [(i, i) for i in range(40, 0, -1)]
+        for depth in (-1, -5, 0.5, True, "2"):
+            with self.assertRaises(ValueError):
+                introsort_loop(pairs, depth)
+
     def test_loop_output_completed_by_insertion_sort(self):
         rng = random.Random(7)
         for size in (17, 20, 33, 64, 100):
@@ -197,6 +207,19 @@ class HeapsortTest(unittest.TestCase):
             arr = list(pairs)
             heapsort(arr, 0, size)
             self.assertEqual(arr, sorted(pairs))
+
+    def test_heapsort_empty_and_single(self):
+        # No parent exists below two elements: heapify must not
+        # start at hole -1 and sift through the element before
+        # the range (which never terminated when that element
+        # was the larger one).
+        arr = [(9, 9), (1, 1)]
+        heapsort(arr, 1, 2)
+        self.assertEqual(arr, [(9, 9), (1, 1)])
+        heapsort(arr, 1, 1)
+        self.assertEqual(arr, [(9, 9), (1, 1)])
+        heapsort(arr, 0, 0)
+        self.assertEqual(arr, [(9, 9), (1, 1)])
 
     def test_heapsort_subrange(self):
         pairs = [(9, 1), (8, 2)] + [(5, 5)] * 20 + [(1, 9)]
