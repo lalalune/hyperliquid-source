@@ -1,0 +1,86 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "foundation",
+  "task": "RE-001 / #3906 / #11390",
+  "task_name": "node_ip_updater",
+  "future_size": 320,
+  "future_align": 8,
+  "vtable": {
+    "address": "0x64b8fa0",
+    "drop": "0x5a3be70",
+    "poll": "0x5a7e540"
+  },
+  "ranges": [
+    {
+      "start": "0x5a7e360",
+      "end": "0x5a7e539",
+      "fde": "0x13aa6a4",
+      "lsda": 4104572,
+      "sha256": "684cca941044e43ca38964b2d68973438477176bbf8ddcc4824ab42d028f4d55"
+    },
+    {
+      "start": "0x5a3be70",
+      "end": "0x5a3c2a3",
+      "fde": "0x13a28cc",
+      "lsda": 4081852,
+      "sha256": "489844de5824cf5b6cc210f9a242b2a8102ca0ce449ddae0f094ee8c2e40bdd9"
+    },
+    {
+      "start": "0x5a7e540",
+      "end": "0x5a7f395",
+      "fde": "0x13aa6e0",
+      "lsda": 4104636,
+      "sha256": "96a073736ab0aec9fa20c6094205b54f8539fe0de702c4ecbf3f5062ff642352"
+    }
+  ],
+  "direct_calls": [
+    {
+      "pc": "0x5a7e3b8",
+      "destination": "0x521b4d0"
+    },
+    {
+      "pc": "0x5a7e471",
+      "destination": "0x15d6730"
+    },
+    {
+      "pc": "0x5a7e4e4",
+      "destination": "0x15dacd0"
+    },
+    {
+      "pc": "0x5a7e526",
+      "destination": "0x5a3be70"
+    },
+    {
+      "pc": "0x5a7e52e",
+      "destination": "0x63f0a50"
+    }
+  ],
+  "instruction_witnesses": {
+    "0x5a7e36c": "4c8bb7b0000000",
+    "0x5a7e385": "4c8bbfc0000000",
+    "0x5a7e39b": "48837b2000",
+    "0x5a7e3d1": "4881c360010000",
+    "0x5a7e426": "bf40010000",
+    "0x5a7e45d": "4c8d053caba300",
+    "0x5a7e464": "be0f000000",
+    "0x5a7e469": "ba01000000",
+    "0x5a7e456": "488d3d2ed3ebfa"
+  },
+  "claim": "static observation; task ownership and poll semantics remain open",
+  "new_windows": 0,
+  "identity": false,
+  "captured_execution": false
+}
+test_call_redirect (tests.test_foundation_b_node_ip_launch_115.NodeIpLaunch.test_call_redirect) ... ok
+test_capture_offset_corruption (tests.test_foundation_b_node_ip_launch_115.NodeIpLaunch.test_capture_offset_corruption) ... ok
+test_size_corruption (tests.test_foundation_b_node_ip_launch_115.NodeIpLaunch.test_size_corruption) ... ok
+test_static_closure (tests.test_foundation_b_node_ip_launch_115.NodeIpLaunch.test_static_closure) ... ok
+test_task_literal_corruption (tests.test_foundation_b_node_ip_launch_115.NodeIpLaunch.test_task_literal_corruption) ... ok
+test_wrong_digest (tests.test_foundation_b_node_ip_launch_115.NodeIpLaunch.test_wrong_digest) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.082s
+
+OK
+
+Repository checks: make doctor and make verify PASS; make reproduce PASS; byte_window_overlaps.py PASS (empty output, exit 0). Full make test launched; result pending in ignored work/foundation-b-iteration7-checks.log, not claimed passing.
