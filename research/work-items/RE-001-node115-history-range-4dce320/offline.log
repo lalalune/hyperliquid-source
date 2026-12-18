@@ -1,0 +1,30 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2 rustc +1.95.0 --target x86_64-unknown-linux-gnu --edition=2024 --crate-name=probe --crate-type cdylib --emit=obj -Copt-level=3 -Coverflow-checks=true -Clto=thin -Ccodegen-units=5 probe.rs
+research/work-items/RE-001-node115-range-2dbd7c0/mymap.rs 5850d38d6de3923c7f7932ab849bd46972d7878f160fc033df2aafed387f66f6
+research/work-items/RE-001-node115-range-2dbd7c0/check.py c3cd6fa1d5900e293c57757c63b193b6e3126638045e68c0078139dc017504fd
+research/work-items/RE-001-node115-history-range-4dce320/probe.rs 357f0b3953d3410c09863c8aa6de5e9162b6d1e75d87682b826dadf29c13c4bf
+Two clean builds agree.
+0x4d38fd0 0x4d391a8 BTreeMap find_leaf_edges_spanning_range for jailed a72f2b2ec01f0b979ec7818a2e30177fb7d99053b92c0115d66db11aca101c8f 468 468
+bindings ['0x912fd4']
+table dc6042043c61420490614204ac614204 [224, 320, 404, 432]
+0x4d391b0 0x4d39388 BTreeMap find_leaf_edges_spanning_range for stake aa3e604fd78063f4a58406eb85826cc886a57f96a8ba9f5cfe7befd7518d97fa 468 468
+bindings ['0x912fe4']
+table ac6242040c634204606342047c634204 [224, 320, 404, 432]
+0x4dce320 0x4dce480 L1Map u64 range for gossip 77942f5125ee93ae90bbc37e752697f5330e1ea470cfbb0511626bb006efcb84 331 328
+bindings ['0x4d39ef0', '0x57f2fb0', '0x57f2fb0', '0x57f2c40', '0x64bb250', '0x64df570']
+raw partitions [('0x57f2fb0', 226), ('0x57f2fb0', 226), ('0x57f2c40', 228)]
+tree miss {'start': 80977648, 'source': 'fcf71a6a1118fbb6e09ed4e2a3593b7e717f0493a5dd80d345117cb8a5c96852', 'target': 'c46eb4e03fb37d3413fc270b4a75e9b521f4a1fa45fd03b51287095f6a3e7175', 'raw': 1215, 'count': 82, 'first': [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]}
+0x4dce480 0x4dce577 L1Map u64 range for stake 4a1946e30fc3370ee4c03d2d2ca8fa0ae00ca92305d43eba3fa25681a3597e92 232 231
+bindings ['0x4d391b0', '0x57f35c0', '0x64bb250', '0x64df570']
+raw partitions [('0x57f35c0', 234)]
+0x4dce7b0 0x4dce8a7 L1Map u64 range for jailed 43f027a18ef406a795b89cdccfe8862294aeda188ac15490532dcd6f6564f932 232 231
+bindings ['0x4d38fd0', '0x57f2b50', '0x64bb250', '0x64df570']
+raw partitions [('0x57f2b50', 234)]
+census.json 5f3352f508a15b5f09df7d585829e5ed10bf6352cf6d52a9fab168edaed4428e
+bodies.bin 44444e730567d10bab643e43806fd5876b6da0e793d4ab8bd48ad6bbe73d9053

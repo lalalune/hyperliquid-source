@@ -1,0 +1,26 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.3 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustc +1.95.0 --target x86_64-unknown-linux-gnu --edition=2021 --crate-type staticlib --emit=obj -Copt-level=3 -Coverflow-checks=true -Clto=thin -Cllvm-args=-inline-threshold=225 -Ccodegen-units={6,2} probe.rs
+Both builds agree in each profile.
+0x2db0900 0x2db0a05 231 / 261 LSDA ff9b21011a1b05e401006b05b70100700bb20100ba010bde0101c5014000007f0000000000000000 calls [['0x28cd7a0', '0x28cec75', '498dbc24380e0000e8861c4e004981c4300f00004c89e7e8871d4e00']]
+L1Map reset with nested 64-byte vote rows ['0x246f2a0', '0x24b0770', '0x24b0770', '0x64df4a0', '0x24b0770', '0x64df4a0', '0x64df4c0', '0x63f0a50']
+_ZN4core3ptr108drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$$u5b$u8$u3b$$u20$20$u5d$$C$probe..State$GT$$GT$17hb408ac9c502998e7E ['0x24470d0', '0x24302a0', '0x24470d0', '0x2436390', '0x63f0a50', '0x64df4c0']
+182 / 206 outside 182
+_ZN4core3ptr78drop_in_place$LT$$u5b$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$probe..State$RP$$u5d$$GT$17h67ebb7f414ef7021E.llvm.17992259885159165604 ['0x64df4a0', '0x246eb60', '0x24fe5d0', '0x64df4a0', '0x24af660', '0x63f0a50', '0x64df4c0']
+153 / 180 outside 152
+two-unit reset and six-unit tree misses [{'source': '3a71331c6944fe61aae137c30298844e332e1551ed77003d97348720e654b58b', 'target': '48bf7697e15510b79c29c7d1255bd95993223b7ff2cdcdc01782afd09680995f', 'compiled': 424, 'linked': 261, 'status': 'length'}, {'source': 'e9c23f9b59133ea48fcad378c7fe9f604d27642c1e89215a1b28da6a69ae8366', 'target': '6325621406c708217308732ee6489a3a2511b2bc142708afcacd7c2057dfc06a', 'compiled': 301, 'linked': 206, 'status': 'length'}]
+0x4dc0ac0 0x4dc0bc5 233 / 261 LSDA ff9b21011a1b05e401006b05b70100700bb20100ba010bde0101c5014000007f0000000000000000 calls [['0x538cd30', '0x538e214', '498dbd380e0000e8a728a3ff4981c5300f00004c89efe8b826a3ff'], ['0x5397b50', '0x5399034', '498dbda8190000e8877aa2ff4981c5a01a00004c89efe89878a2ff']]
+L1Map reset with nested 64-byte vote rows ['0x5248f40', '0x57ddb50', '0x57ddb50', '0x64df4a0', '0x57ddb50', '0x64df4a0', '0x64df4c0', '0x63f0a50']
+_ZN4core3ptr108drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$$u5b$u8$u3b$$u20$20$u5d$$C$probe..State$GT$$GT$17hb408ac9c502998e7E ['0x51d9ff0', '0x51b9150', '0x51d9ff0', '0x51c0a20', '0x63f0a50', '0x64df4c0']
+182 / 206 outside 182
+_ZN4core3ptr78drop_in_place$LT$$u5b$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$probe..State$RP$$u5d$$GT$17h67ebb7f414ef7021E.llvm.17992259885159165604 ['0x64df4a0', '0x5247b50', '0x585ae70', '0x64df4a0', '0x57dca10', '0x63f0a50', '0x64df4c0']
+157 / 180 outside 152
+two-unit reset and six-unit tree misses [{'source': '3a71331c6944fe61aae137c30298844e332e1551ed77003d97348720e654b58b', 'target': '833205028c8a610682626ed7aa64d07b238ec59b0a61c0ee401b44f9da76d256', 'compiled': 424, 'linked': 261, 'status': 'length'}, {'source': 'e9c23f9b59133ea48fcad378c7fe9f604d27642c1e89215a1b28da6a69ae8366', 'target': '742aeb32b3bd5b19562648b50b42f8aa4f392320a3664124ab5192cad4bf4b70', 'compiled': 301, 'linked': 206, 'status': 'length'}]
+bodies.bin aae24223c5073def2ad2a53a7d55ff17b3617484c56e1ce5f45faf128d8f128d
+census.json e81eb1ab91841e1ca5fd03156f14f9c2d5f11d0738be984d5add786fdb38d8cc
