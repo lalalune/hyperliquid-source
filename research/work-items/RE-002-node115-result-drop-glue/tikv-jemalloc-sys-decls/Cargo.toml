@@ -1,0 +1,31 @@
+[package]
+name = "tikv-jemalloc-sys"
+version = "0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7"
+edition = "2018"
+rust-version = "1.71.0"
+build = "build.rs"
+links = "jemalloc"
+license = "MIT/Apache-2.0"
+description = "Scratch declarations-only build; no native jemalloc code"
+
+[lib]
+name = "tikv_jemalloc_sys"
+path = "src/lib.rs"
+
+[dependencies]
+libc = { version = "^0.2.8", default-features = false }
+
+[features]
+default = ["background_threads_runtime_support"]
+profiling = []
+debug = []
+background_threads_runtime_support = []
+background_threads = ["background_threads_runtime_support"]
+stats = []
+unprefixed_malloc_on_supported_platforms = []
+override_allocator_on_supported_platforms = ["unprefixed_malloc_on_supported_platforms"]
+disable_initial_exec_tls = []
+disable_cache_oblivious = []
+
+[lints.rust]
+unexpected_cfgs = { level = "allow", check-cfg = ["cfg(jemallocator_docs)", "cfg(prefixed)"] }
