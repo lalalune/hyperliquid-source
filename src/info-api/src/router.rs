@@ -126,7 +126,7 @@ pub fn sanitize_elapsed_secs(elapsed_secs: f64) -> f64 {
 /// Client IP extractor modeling `info_server/src/user_ip.rs`.
 ///
 /// Inspects `cf-connecting-ip`, then the first hop of `x-forwarded-for`, then the
-/// RFC 7239 `Forwarded` header, then `x-real-ip`, then `fastly-client-ip`, then `fly-client-ip`, then `cloudfront-viewer-address`, then `x-nf-client-connection-ip`, then `x-azure-clientip`, then `x-appengine-user-ip`, then `ali-cdn-real-ip`, falling back to the TCP socket peer address if none of those
+/// RFC 7239 `Forwarded` header, then `x-real-ip`, then `fastly-client-ip`, then `fly-client-ip`, then `cloudfront-viewer-address`, then `x-nf-client-connection-ip`, then `x-azure-clientip`, then `x-appengine-user-ip`, then `ali-cdn-real-ip`, then `x-originating-ip`, falling back to the TCP socket peer address if none of those
 /// headers carries a valid IP address.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub struct UserIp(pub IpAddr);
@@ -149,6 +149,7 @@ impl UserIp {
         let mut azure_ip: Option<IpAddr> = None;
         let mut appengine_ip: Option<IpAddr> = None;
         let mut ali_cdn_ip: Option<IpAddr> = None;
+        let mut originating_ip: Option<IpAddr> = None;
         for (name, value) in headers {
             // First valid value wins for each header, as with a
             // header map lookup: a later duplicate must not replace
@@ -271,6 +272,15 @@ impl UserIp {
                 if let Some(ip) = parse_cf_connecting_ip(value.trim()) {
                     ali_cdn_ip = Some(ip);
                 }
+            } else if name.eq_ignore_ascii_case("x-originating-ip") && originating_ip.is_none() {
+                // Some proxies and mail/web gateways set `x-originating-ip` to the single originating client IP of the request they forward, so it reuses the
+                // cf-connecting-ip spelling parser (quotes/zone). It
+                // ranks below the headers above, which name the client
+                // more specifically, and above the socket peer (the
+                // proxy edge) for every client behind it.
+                if let Some(ip) = parse_cf_connecting_ip(value.trim()) {
+                    originating_ip = Some(ip);
+                }
             }
         }
         Self(
@@ -285,6 +295,7 @@ impl UserIp {
                 .or(azure_ip)
                 .or(appengine_ip)
                 .or(ali_cdn_ip)
+                .or(originating_ip)
                 .unwrap_or(peer_ip),
         )
     }
@@ -1243,6 +1254,25 @@ mod tests {
             UserIp::from_headers(peer, [("ali-cdn-real-ip", "unknown")]).ip(),
             peer
         );
+    }
+
+
+    #[test]
+    fn x_originating_ip_names_the_client_when_earlier_headers_are_absent() {
+        let peer: IpAddr = "192.0.2.1".parse().unwrap();
+        assert_eq!(
+            UserIp::from_headers(peer, [("x-originating-ip", "not-an-ip"), ("x-originating-ip", "203.0.113.8")]).ip(),
+            "203.0.113.8".parse::<IpAddr>().unwrap()
+        );
+        assert_eq!(
+            UserIp::from_headers(peer, [("x-originating-ip", "2001:db8::8")]).ip(),
+            "2001:db8::8".parse::<IpAddr>().unwrap()
+        );
+        assert_eq!(
+            UserIp::from_headers(peer, [("x-originating-ip", "203.0.113.8"), ("ali-cdn-real-ip", "198.51.100.9")]).ip(),
+            "198.51.100.9".parse::<IpAddr>().unwrap()
+        );
+        assert_eq!(UserIp::from_headers(peer, [("x-originating-ip", "unknown")]).ip(), peer);
     }
 
     #[test]
