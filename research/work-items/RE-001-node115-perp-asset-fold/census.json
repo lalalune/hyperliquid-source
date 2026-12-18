@@ -1,0 +1,104 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "object": {
+    "source": "probe.rs",
+    "symbol": "_ZN103_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17ha0af6399a67c1edaE",
+    "body": "554156534881ecf0000000488b4f08483b4f1874618b014883c10448894f08488b5e08488b5610488b0a488b52084c8b32488d91c00700004881c190000000488dbc248000000089c6ff15000000000fb7ac248000000081fda2010000752180bc2488000000000f848f00000066bd7401e9b0000000b802000000e9090100000fb7842486000000668944240c8b842482000000894424080f108424880000000f294424700f108424980000000f294424100f108424a80000000f294424200f108424b80000000f294424300f108424c80000000f294424400f108424d80000000f29442450488b8424e8000000488944246066813ba2017533eb39488b8c249000000048ba4b598638d6c56d344889c848f7e248c1ea0bb8010000004c39f2746766bd560166813ba20174084889dfe80000000066892b8b4424088943020fb744240c668943060f284424700f1143080f284424100f284c24200f285424300f285c24400f1143180f114b280f1153380f115b480f284424500f114358488b4424604889436831c04889ca4881c4f00000005b415e5dc366892b8b4c2408894b020fb74c240c66894b060f284424700f1143080f284424100f284c24200f285424300f285c24400f1143180f114b280f1153380f115b480f284424500f114358488b4c246048894b684889c7e800000000",
+    "relocations": [
+      {
+        "offset": 75,
+        "width": 4,
+        "kind": 9,
+        "symbol": "resolve",
+        "addend": -4
+      },
+      {
+        "offset": 305,
+        "width": 4,
+        "kind": 4,
+        "symbol": "_ZN4core3ptr33drop_in_place$LT$probe..Error$GT$17hf119a8c966ec7ffaE",
+        "addend": -4
+      },
+      {
+        "offset": 494,
+        "width": 4,
+        "kind": 4,
+        "symbol": "_Unwind_Resume",
+        "addend": -4
+      }
+    ],
+    "tables": {},
+    "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+    "cfi": "410e10420e18410e20470e900283048e0386020388010e20410e18420e10410e08410e90020000",
+    "lsda": "ffff011100ad020000ad0208980300b502bd010000000000"
+  },
+  "records": [
+    {
+      "start": 40919808,
+      "end": 40920306,
+      "target_hash": "6ed7bed8264c5ac3f53caee0f19ee690f4eef5816a4aed6a42f38703d0a72ff3",
+      "source_body_sha256": "edcbc75419102a97b5480e5bf881ce4a3c656a00f766ea75c68779ff858fe915",
+      "source_offset": 0,
+      "comparison": {
+        "bytes": 498,
+        "raw_equal_bytes": 487,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 486,
+        "equal_non_relocation_bytes": 486,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          75,
+          76,
+          77,
+          78,
+          305,
+          306,
+          307,
+          494,
+          495,
+          496,
+          497
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 9,
+          "symbol": "resolve",
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_ZN4core3ptr33drop_in_place$LT$probe..Error$GT$17hf119a8c966ec7ffaE",
+          "addend": -4
+        },
+        {
+          "offset": 494,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_Unwind_Resume",
+          "addend": -4
+        }
+      ],
+      "destinations": [
+        105798456,
+        41411472,
+        104794704
+      ],
+      "resolver": 74099712,
+      "caller": 36413408,
+      "calls": [
+        36413507,
+        36413716
+      ],
+      "fde": 18035236,
+      "lsda": 2297712,
+      "trailing_nops": 0
+    }
+  ]
+}
