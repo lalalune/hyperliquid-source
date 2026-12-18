@@ -1,0 +1,92 @@
+$ /usr/local/rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/cargo generate-lockfile --offline
+$ /usr/local/rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/cargo build --locked --offline --release --target x86_64-unknown-linux-gnu -Zbuild-std=std,panic_unwind --message-format=json
+   Compiling compiler_builtins v0.1.160 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/compiler-builtins/compiler-builtins)
+   Compiling core v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/core)
+   Compiling libc v0.2.178
+   Compiling object v0.37.3
+   Compiling std v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/std)
+   Compiling rustc-std-workspace-core v1.99.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/rustc-std-workspace-core)
+   Compiling alloc v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/alloc)
+   Compiling memchr v2.7.6
+   Compiling adler2 v2.0.1
+   Compiling panic_abort v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/panic_abort)
+   Compiling rustc-demangle v0.1.27
+   Compiling cfg-if v1.0.4
+   Compiling rustc-literal-escaper v0.0.7
+   Compiling unwind v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/unwind)
+   Compiling rustc-std-workspace-alloc v1.99.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/rustc-std-workspace-alloc)
+   Compiling panic_unwind v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/panic_unwind)
+   Compiling gimli v0.32.3
+   Compiling miniz_oxide v0.8.9
+   Compiling std_detect v0.1.5 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/std_detect)
+   Compiling hashbrown v0.16.1
+   Compiling addr2line v0.25.1
+   Compiling proc_macro v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/proc_macro)
+   Compiling bufwriter-drop-probe v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/build-a)
+    Finished `release` profile [optimized] target(s) in 18.24s
+$ nm -S --defined-only /home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/build-a/target/x86_64-unknown-linux-gnu/release/bufwriter-drop-probe
+$ nm /home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/build-a/target/x86_64-unknown-linux-gnu/release/bufwriter-drop-probe
+drop 0x1c810 340 80e56fbcfed5ed042cf198d574ac72b9c806876c5e7c42e3af52b3b1f2613988 _RNvXs7_NtNtNtCsKoL2TZhZOe_3std2io8buffered9bufwriterINtB5_9BufWriterNtCsfnNb0ZwfjUM_20bufwriter_drop_probe4SinkENtNtNtCs3fM0tFpQWH6_4core3ops4drop4Drop4dropB16_
+$ /usr/local/rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/cargo generate-lockfile --offline
+$ /usr/local/rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/cargo build --locked --offline --release --target x86_64-unknown-linux-gnu -Zbuild-std=std,panic_unwind --message-format=json
+   Compiling compiler_builtins v0.1.160 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/compiler-builtins/compiler-builtins)
+   Compiling core v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/core)
+   Compiling libc v0.2.178
+   Compiling object v0.37.3
+   Compiling std v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/std)
+   Compiling rustc-std-workspace-core v1.99.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/rustc-std-workspace-core)
+   Compiling alloc v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/alloc)
+   Compiling memchr v2.7.6
+   Compiling adler2 v2.0.1
+   Compiling cfg-if v1.0.4
+   Compiling panic_abort v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/panic_abort)
+   Compiling rustc-demangle v0.1.27
+   Compiling rustc-literal-escaper v0.0.7
+   Compiling unwind v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/unwind)
+   Compiling rustc-std-workspace-alloc v1.99.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/rustc-std-workspace-alloc)
+   Compiling panic_unwind v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/panic_unwind)
+   Compiling gimli v0.32.3
+   Compiling miniz_oxide v0.8.9
+   Compiling std_detect v0.1.5 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/std_detect)
+   Compiling hashbrown v0.16.1
+   Compiling addr2line v0.25.1
+   Compiling proc_macro v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/proc_macro)
+   Compiling bufwriter-drop-probe v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/build-b)
+    Finished `release` profile [optimized] target(s) in 17.67s
+$ nm -S --defined-only /home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/build-b/target/x86_64-unknown-linux-gnu/release/bufwriter-drop-probe
+$ nm /home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/build-b/target/x86_64-unknown-linux-gnu/release/bufwriter-drop-probe
+drop 0x1c810 340 80e56fbcfed5ed042cf198d574ac72b9c806876c5e7c42e3af52b3b1f2613988 _RNvXs7_NtNtNtCsKoL2TZhZOe_3std2io8buffered9bufwriterINtB5_9BufWriterNtCsfnNb0ZwfjUM_20bufwriter_drop_probe4SinkENtNtNtCs3fM0tFpQWH6_4core3ops4drop4Drop4dropB16_
+$ /usr/local/rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/cargo generate-lockfile --offline
+$ /usr/local/rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/cargo build --locked --offline --release --target x86_64-unknown-linux-gnu -Zbuild-std=std,panic_unwind --message-format=json
+   Compiling compiler_builtins v0.1.160 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/compiler-builtins/compiler-builtins)
+   Compiling core v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/core)
+   Compiling libc v0.2.178
+   Compiling object v0.37.3
+   Compiling std v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/std)
+   Compiling rustc-std-workspace-core v1.99.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/rustc-std-workspace-core)
+   Compiling alloc v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/alloc)
+   Compiling memchr v2.7.6
+   Compiling adler2 v2.0.1
+   Compiling panic_abort v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/panic_abort)
+   Compiling rustc-demangle v0.1.27
+   Compiling cfg-if v1.0.4
+   Compiling rustc-literal-escaper v0.0.7
+   Compiling unwind v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/unwind)
+   Compiling rustc-std-workspace-alloc v1.99.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/rustc-std-workspace-alloc)
+   Compiling panic_unwind v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/panic_unwind)
+   Compiling gimli v0.32.3
+   Compiling hashbrown v0.16.1
+   Compiling std_detect v0.1.5 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/std_detect)
+   Compiling miniz_oxide v0.8.9
+   Compiling addr2line v0.25.1
+   Compiling proc_macro v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/source/rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/proc_macro)
+   Compiling bufwriter-drop-probe v0.0.0 (/home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/build-control)
+    Finished `release` profile [optimized] target(s) in 17.35s
+$ nm -S --defined-only /home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/build-control/target/x86_64-unknown-linux-gnu/release/bufwriter-drop-probe
+$ nm /home/user/hl115-kimi-3923/work/i3923-bufwriter-drop/build-control/target/x86_64-unknown-linux-gnu/release/bufwriter-drop-probe
+drop 0x1c830 619 989001548df9b101d027c26d4f460b8a36943a8e0196f326aeeb5c696f5e383c _RNvXs7_NtNtNtCsKoL2TZhZOe_3std2io8buffered9bufwriterINtB5_9BufWriterNtCsfnNb0ZwfjUM_20bufwriter_drop_probe4SinkENtNtNtCs3fM0tFpQWH6_4core3ops4drop4Drop4dropB16_
+$ git rev-parse HEAD
+bodies.bin 959 0dd057296a19719396e54c9b90a64a7078f66e2824610337cb230ad9d2d6a618
+records.json 33493 cdff9ac0f286016f21faf0867855b385e6903d69b8f357ea75f4f42a261d68cd
+Cargo.lock 164 d09feab3472b576197705689d568afb2b3da4a3b1e4e923d6045115579e3db75
+PARTIAL: 340-byte candidate versus 348-byte target; extent mismatch, no identity credit
