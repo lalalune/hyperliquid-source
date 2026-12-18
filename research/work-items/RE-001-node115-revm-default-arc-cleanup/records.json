@@ -1,0 +1,185 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 96367184,
+      "end": 96367378,
+      "fde": 20747496,
+      "source_offset": 0,
+      "symbol": "_ZN4core3ptr88drop_in_place$LT$alloc..sync..ArcInner$LT$revm_bytecode..bytecode..BytecodeInner$GT$$GT$17hf1f9aef23fd6f1f9E",
+      "target_body_sha256": "da9da7f9f5090a295dc390774b0cd1a7deae2bd6a5ef55bdf8230273f1bc3518",
+      "source_body_sha256": "b80a4fcd6ce4f35c044192d719c94636f83859cf8a3290ad0322c5dea66e4716",
+      "comparison": {
+        "bytes": 194,
+        "raw_equal_bytes": 162,
+        "relocation_bytes": 40,
+        "non_relocation_bytes": 154,
+        "equal_non_relocation_bytes": 154,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          59,
+          60,
+          61,
+          87,
+          88,
+          89,
+          90,
+          94,
+          95,
+          96,
+          105,
+          106,
+          107,
+          134,
+          135,
+          136,
+          157,
+          158,
+          159,
+          164,
+          165,
+          166,
+          167,
+          171,
+          172,
+          173,
+          182,
+          183,
+          184,
+          190,
+          191,
+          192
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 59,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "relative_addend": 104193584
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.bfbd5d297dbe50d1785e4b4153a5199a.10",
+          "destination": 9708253,
+          "message": "internal error: entered unreachable code: invalid Once state"
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.bfbd5d297dbe50d1785e4b4153a5199a.12",
+          "destination": 105642712,
+          "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/sync/once/futex.rs",
+          "line": 91,
+          "column": 18,
+          "file_va": 4468295
+        },
+        {
+          "offset": 105,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+          "destination": 105772728,
+          "relative_addend": 23596672
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "relative_addend": 104193584
+        },
+        {
+          "offset": 157,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.bfbd5d297dbe50d1785e4b4153a5199a.10",
+          "destination": 9708253,
+          "message": "internal error: entered unreachable code: invalid Once state"
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.bfbd5d297dbe50d1785e4b4153a5199a.12",
+          "destination": 105642712,
+          "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/sync/once/futex.rs",
+          "line": 91,
+          "column": 18,
+          "file_va": 4468295
+        },
+        {
+          "offset": 182,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+          "destination": 105772728,
+          "relative_addend": 23596672
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": 105772224,
+          "relative_addend": 23596203
+        }
+      ],
+      "lsda_va": 4182696,
+      "lsda": "ff9b15010e22036d00257c0000a10119bc01017f0000000000000000"
+    }
+  ],
+  "caller": {
+    "start": 96366000,
+    "end": 96366535,
+    "unregistered_differences": [
+      455,
+      457,
+      458,
+      459,
+      460,
+      461,
+      464,
+      466
+    ],
+    "call": 96366516,
+    "destination": 96367184,
+    "static_bytes_table": [
+      96367408,
+      23182880,
+      23182720,
+      96367440,
+      96367392
+    ],
+    "empty_hash": "c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470",
+    "source_sha256": "2d8b2db7df23d4915240ab29ff350a83f02f3ed180590cc501e63ecead6aec01",
+    "target_sha256": "92e698b44bdda9b53c6fcadf38058614bd68f9e38f59fd5574439cd45a4922d0",
+    "target_loads": "488b0424488b742408488b542410",
+    "probe_loads": "488b542410488b0424488b742408"
+  }
+}
