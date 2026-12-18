@@ -1,0 +1,235 @@
+repeat builds equal, rlib PIE penalty 25, ThinLTO penalty 50 and collector 80
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+ThinLTO penalty 25 controls [{'length': 1101, 'sha256': '855e2530f47b0e4e027889b825eccc772165bd35c7fda7919830b87728b10891'}, {'length': 859, 'sha256': '3843138f7ea610b449999450d78b00e7f29262f62ce27a0b9c835d8c4724c8d0'}]
+personality 0x5cad7b0 LSDA 0x282498 ffff011600a8050000a80512a50600cd05058d0600d2057e00000000
+FDE 0x11a58b8 CIE 0x103d604 frame padding delta 0
+0x23ce3e0+0xeb5 -> 0x2dca280, tag +0xf01, level.rs +0x1fd9 via 0x642f9c8
+200 instructions, both installs equal, pads [(680, 698, 805, 0), (717, 722, 781, 0)]
+16binary_search_by 0x24c68e0 308 308 8092921e88881e917798c1f08032d7ddddd5343cb3f5791e6c54879f0730a147 excluded fields (bytes) 0 differences []
+9remove_kv 0x26e08d0 244 244 99499ee68c09f6253e4f8532cf3e9497edfd043b54b30f8d5a79a045603b6193 excluded fields (bytes) 44 differences []
+9wrap_copy 0x24d9e10 657 657 efe79a7ef48e3af4dee01b056f3d0f068936b79d58bfd83417393bcf947a70cb excluded fields (bytes) 36 differences []
+9from_iter 0x235f3a0 666 581 94b578516ca6ffc716135e315677e44c8ac41f0fc409eccf517c1cdb95b601ab excluded fields (bytes) 68 differences None
+BTreeMap 0x2474750 194 273 5a7ff85676e537b4fae826d5d3f4320c515f0e80c25fa3c0185c33f43f687936 excluded fields (bytes) 12 differences None
+8free_row 0x2e02220 62 62 9bf85aa0baa2f048d9f48339a57248f942ff004ea20d0b31a690e8bb1737261b excluded fields (bytes) 0 differences []
+unplaced differences [154, 155, 156, 157, 210, 211, 212, 213, 338, 339, 340, 341, 411, 412, 413, 414, 463, 464, 465, 466, 521, 522, 523, 524, 694, 695, 696, 697, 718, 719, 720, 721, 756, 757, 758, 759, 836, 837, 838, 844, 845, 846, 847]
+bindings [['0x99', '0x9a', '0x24c68e0'], ['0xd1', '0xd2', '0x26e08d0'], ['0x150', '0x152', '0x64df508'], ['0x199', '0x19b', '0x64df508'], ['0x1ce', '0x1cf', '0x24d9e10'], ['0x207', '0x209', '0x64df508'], ['0x2b5', '0x2b6', '0x235f3a0'], ['0x2cd', '0x2ce', '0x2474750'], ['0x2f2', '0x2f4', '0x64df508'], ['0x343', '0x344', '0x2e02220'], ['0x34b', '0x34c', '0x63f0a50']]
+0x2dca280..0x2dca5d0 848 5ffe23e6ab05ba4d3597265da29e3a896532f7b67e96684406af614d3aaa4dc6 placed differences []
+swap 0x26e08d0 to 0x26df7a0 rejected: text
+swap 0x235f3a0 to 0x2373c50 rejected: text
+rejected: extent
+flip 0x9a rejected: text
+flip 0xd2 rejected: text
+flip 0x152 rejected: text
+flip 0x19b rejected: text
+flip 0x1cf rejected: text
+flip 0x209 rejected: text
+flip 0x2b6 rejected: text
+flip 0x2ce rejected: text
+flip 0x2f4 rejected: text
+flip 0x344 rejected: text
+flip 0x34c rejected: text
+flip 0x5b rejected: text
+flip 0x12c rejected: text
+flip 0x1e2 rejected: text
+flip 0x220 rejected: text
+flip 0x222 rejected: text
+flip 0x2d8 rejected: text
+flip 0x316 rejected: text
+flip 0x330 rejected: text
+flip 0x337 rejected: text
+rejected: LSDA
+personality 0x5cad7b0 LSDA 0x282498 ffff011600a8050000a80512a50600cd05058d0600d2057e00000000
+rejected: CFI
+personality 0x5cad7b0 LSDA 0x2824c8 ffff011600a8050000a80512a50600cd05058d0600d2057e00000000
+FDE 0x11a5960 CIE 0x103d604 frame padding delta 0
+0x23d0600+0xec5 -> 0x2dca860, tag +0xeca, level.rs +0x1f96 via 0x642f9c8
+200 instructions, both installs equal, pads [(680, 698, 805, 0), (717, 722, 781, 0)]
+16binary_search_by 0x24c68e0 308 308 8092921e88881e917798c1f08032d7ddddd5343cb3f5791e6c54879f0730a147 excluded fields (bytes) 0 differences []
+9remove_kv 0x26df7a0 244 244 99499ee68c09f6253e4f8532cf3e9497edfd043b54b30f8d5a79a045603b6193 excluded fields (bytes) 44 differences []
+9wrap_copy 0x24d9e10 657 657 efe79a7ef48e3af4dee01b056f3d0f068936b79d58bfd83417393bcf947a70cb excluded fields (bytes) 36 differences []
+9from_iter 0x2373c50 666 581 94b578516ca6ffc716135e315677e44c8ac41f0fc409eccf517c1cdb95b601ab excluded fields (bytes) 68 differences None
+BTreeMap 0x2474750 194 273 5a7ff85676e537b4fae826d5d3f4320c515f0e80c25fa3c0185c33f43f687936 excluded fields (bytes) 12 differences None
+8free_row 0x2e02220 62 62 9bf85aa0baa2f048d9f48339a57248f942ff004ea20d0b31a690e8bb1737261b excluded fields (bytes) 0 differences []
+unplaced differences [154, 155, 156, 157, 210, 211, 212, 213, 338, 339, 340, 341, 411, 412, 413, 414, 463, 464, 465, 466, 521, 522, 523, 524, 694, 695, 696, 697, 718, 719, 720, 721, 756, 757, 758, 759, 836, 837, 838, 844, 845, 846, 847]
+bindings [['0x99', '0x9a', '0x24c68e0'], ['0xd1', '0xd2', '0x26df7a0'], ['0x150', '0x152', '0x64df508'], ['0x199', '0x19b', '0x64df508'], ['0x1ce', '0x1cf', '0x24d9e10'], ['0x207', '0x209', '0x64df508'], ['0x2b5', '0x2b6', '0x2373c50'], ['0x2cd', '0x2ce', '0x2474750'], ['0x2f2', '0x2f4', '0x64df508'], ['0x343', '0x344', '0x2e02220'], ['0x34b', '0x34c', '0x63f0a50']]
+0x2dca860..0x2dcabb0 848 d51dc443bad9d581e2860a89010eff0eef2fd7bb98e2adb6219be6140295c6a6 placed differences []
+swap 0x26df7a0 to 0x26e08d0 rejected: text
+swap 0x2373c50 to 0x235f3a0 rejected: text
+rejected: extent
+flip 0x9a rejected: text
+flip 0xd2 rejected: text
+flip 0x152 rejected: text
+flip 0x19b rejected: text
+flip 0x1cf rejected: text
+flip 0x209 rejected: text
+flip 0x2b6 rejected: text
+flip 0x2ce rejected: text
+flip 0x2f4 rejected: text
+flip 0x344 rejected: text
+flip 0x34c rejected: text
+flip 0x5b rejected: text
+flip 0x12c rejected: text
+flip 0x1e2 rejected: text
+flip 0x220 rejected: text
+flip 0x222 rejected: text
+flip 0x2d8 rejected: text
+flip 0x316 rejected: text
+flip 0x330 rejected: text
+flip 0x337 rejected: text
+rejected: LSDA
+personality 0x5cad7b0 LSDA 0x2824c8 ffff011600a8050000a80512a50600cd05058d0600d2057e00000000
+rejected: CFI
+personality 0x5cad7b0 LSDA 0x3795c0 ffff011700da030000da030fd70400fc0305bf040081048701000000
+FDE 0x12fa878 CIE 0x103d604 frame padding delta 0
+0x58e1400+0xe8 -> 0x4dde1c0, tag +0xed, level.rs +0xa44 via 0x64a3508
+157 instructions, both installs equal, pads [(474, 489, 599, 0), (508, 513, 575, 0)]
+11remove_tree 0x51d9190 220 453 d22534b726391ffe56a4a48b29fdcf4a7ac5c021b4f78b2ec3bbfb1fc30ba12b excluded fields (bytes) 8 differences None
+16binary_search_by 0x57fbf50 308 308 8092921e88881e917798c1f08032d7ddddd5343cb3f5791e6c54879f0730a147 excluded fields (bytes) 0 differences []
+9wrap_copy 0x580f770 657 657 efe79a7ef48e3af4dee01b056f3d0f068936b79d58bfd83417393bcf947a70cb excluded fields (bytes) 36 differences []
+9from_iter 0x5b8bb50 666 581 94b578516ca6ffc716135e315677e44c8ac41f0fc409eccf517c1cdb95b601ab excluded fields (bytes) 68 differences None
+BTreeMap 0x52490a0 194 273 5a7ff85676e537b4fae826d5d3f4320c515f0e80c25fa3c0185c33f43f687936 excluded fields (bytes) 12 differences None
+8free_row 0x4dfc9c0 62 62 0c45543fcb7deafeace1648cb0075ac9d136c1d784a91c56276338181f94d353 excluded fields (bytes) 0 differences []
+unplaced differences [43, 44, 45, 63, 64, 65, 178, 179, 180, 181, 275, 276, 277, 342, 343, 344, 345, 485, 486, 487, 509, 510, 511, 550, 551, 552, 553, 636, 637, 638, 644, 645, 646, 647]
+bindings [['0x2a', '0x2b', '0x51d9190'], ['0x3e', '0x3f', '0x57fbf50'], ['0xb0', '0xb2', '0x64df508'], ['0x112', '0x113', '0x580f770'], ['0x154', '0x156', '0x64df508'], ['0x1e4', '0x1e5', '0x5b8bb50'], ['0x1fc', '0x1fd', '0x52490a0'], ['0x224', '0x226', '0x64df508'], ['0x27b', '0x27c', '0x4dfc9c0'], ['0x283', '0x284', '0x63f0a50']]
+0x4dde1c0..0x4dde448 648 1f6f4c2750c22f866f6c7e1847bc649068704d5753e54b3f013ba3ba1cc4c9f0 placed differences []
+swap 0x51d9190 to 0x51d7d80 rejected: text
+swap 0x5b8bb50 to 0x5b9f4a0 rejected: text
+rejected: extent
+flip 0x2b rejected: text
+flip 0x3f rejected: text
+flip 0xb2 rejected: text
+flip 0x113 rejected: text
+flip 0x156 rejected: text
+flip 0x1e5 rejected: text
+flip 0x1fd rejected: text
+flip 0x226 rejected: text
+flip 0x27c rejected: text
+flip 0x284 rejected: text
+flip 0x8b rejected: text
+flip 0x126 rejected: text
+flip 0x16d rejected: text
+flip 0x16f rejected: text
+flip 0x207 rejected: text
+flip 0x248 rejected: text
+flip 0x265 rejected: text
+flip 0x26c rejected: text
+rejected: LSDA
+personality 0x5cad7b0 LSDA 0x3795c0 ffff011700da030000da030fd70400fc0305bf040081048701000000
+rejected: CFI
+personality 0x5cad7b0 LSDA 0x3794b4 ffff011700da030000da030fd70400fc0305bf040081048701000000
+FDE 0x12fa584 CIE 0x103d604 frame padding delta 0
+0x58e2a80+0xe6 -> 0x4ddcae0, tag +0x137, level.rs +0xacb via 0x64a3508
+157 instructions, both installs equal, pads [(474, 489, 599, 0), (508, 513, 575, 0)]
+11remove_tree 0x51d7d80 220 453 d22534b726391ffe56a4a48b29fdcf4a7ac5c021b4f78b2ec3bbfb1fc30ba12b excluded fields (bytes) 8 differences None
+16binary_search_by 0x57fbf50 308 308 8092921e88881e917798c1f08032d7ddddd5343cb3f5791e6c54879f0730a147 excluded fields (bytes) 0 differences []
+9wrap_copy 0x580f770 657 657 efe79a7ef48e3af4dee01b056f3d0f068936b79d58bfd83417393bcf947a70cb excluded fields (bytes) 36 differences []
+9from_iter 0x5b9f4a0 666 581 94b578516ca6ffc716135e315677e44c8ac41f0fc409eccf517c1cdb95b601ab excluded fields (bytes) 68 differences None
+BTreeMap 0x52490a0 194 273 5a7ff85676e537b4fae826d5d3f4320c515f0e80c25fa3c0185c33f43f687936 excluded fields (bytes) 12 differences None
+8free_row 0x4dfc9c0 62 62 0c45543fcb7deafeace1648cb0075ac9d136c1d784a91c56276338181f94d353 excluded fields (bytes) 0 differences []
+unplaced differences [43, 44, 45, 63, 64, 65, 178, 179, 180, 181, 275, 276, 277, 342, 343, 344, 345, 485, 486, 487, 509, 510, 511, 550, 551, 552, 553, 636, 637, 638, 644, 645, 646, 647]
+bindings [['0x2a', '0x2b', '0x51d7d80'], ['0x3e', '0x3f', '0x57fbf50'], ['0xb0', '0xb2', '0x64df508'], ['0x112', '0x113', '0x580f770'], ['0x154', '0x156', '0x64df508'], ['0x1e4', '0x1e5', '0x5b9f4a0'], ['0x1fc', '0x1fd', '0x52490a0'], ['0x224', '0x226', '0x64df508'], ['0x27b', '0x27c', '0x4dfc9c0'], ['0x283', '0x284', '0x63f0a50']]
+0x4ddcae0..0x4ddcd68 648 ae24d8578e31ab81e4ffb40aa2968c1c47b3569ecf9ced226f958b7ad5708df4 placed differences []
+swap 0x51d7d80 to 0x51d9190 rejected: text
+swap 0x5b9f4a0 to 0x5b8bb50 rejected: text
+rejected: extent
+flip 0x2b rejected: text
+flip 0x3f rejected: text
+flip 0xb2 rejected: text
+flip 0x113 rejected: text
+flip 0x156 rejected: text
+flip 0x1e5 rejected: text
+flip 0x1fd rejected: text
+flip 0x226 rejected: text
+flip 0x27c rejected: text
+flip 0x284 rejected: text
+flip 0x8b rejected: text
+flip 0x126 rejected: text
+flip 0x16d rejected: text
+flip 0x16f rejected: text
+flip 0x207 rejected: text
+flip 0x248 rejected: text
+flip 0x265 rejected: text
+flip 0x26c rejected: text
+rejected: LSDA
+personality 0x5cad7b0 LSDA 0x3794b4 ffff011700da030000da030fd70400fc0305bf040081048701000000
+rejected: CFI
+collector unlinked 581 6e44facb77333d6eaed859d0a0897ca50b8b043775c7a25ed9ec5ba6d7d82a57
+personality 0x5cad7b0 LSDA 0x21297c ff9b3d01383006ac0400a0020f820400af025e00008d030afd0300bf0317e50300e8030df703018a040aa6040194041b0000af0408bf0401b7040e00007f000000000000
+FDE 0x10fc5d0 CIE 0x103d604 frame padding delta 0
+rows 0 bytes 0 fits True
+rows 1 bytes 224 fits True
+rows 31 bytes 6944 fits True
+rows 32 bytes 7168 fits True
+rows 41175768021673106 bytes 9223372036854775744 fits True
+rows 41175768021673107 bytes 9223372036854775968 fits False
+unplaced differences [50, 52, 53, 72, 74, 75, 273, 275, 276, 299, 300, 301, 403, 404, 405, 466, 467, 468, 469, 497, 498, 499, 505, 506, 507, 508, 528, 529, 530, 538, 539, 540, 541, 546, 547, 548, 549, 552, 553, 554, 555, 563, 564, 565, 571, 572, 573, 574, 577, 578, 579, 580]
+bindings [['0x32', '0x64df498', '0x141e264'], ['0x48', '0x64df480', '0x6355830'], ['0x111', '0x64df508', 'memcpy'], ['0x12b', '0x244b6e0', '0x244b6e0'], ['0x193', '0x247eff0', '0x247eff0'], ['0x1d2', '0x231e050', '0x231e050'], ['0x1f1', '0x247eff0', '0x247eff0'], ['0x1f9', '0x64df4c0', '0x1680cab'], ['0x210', '0x247eff0', '0x247eff0'], ['0x21a', '0x2301170', '0x2301170'], ['0x222', '0x63f0a50', '0x63f0a50'], ['0x228', '0x64df4c0', '0x1680cab'], ['0x233', '0x247eff0', '0x247eff0'], ['0x23b', '0x63f0a50', '0x63f0a50'], ['0x241', '0x64df4c0', '0x1680cab']]
+0x2dca280+0x2b5 -> 0x235f3a0..0x235f5e5 581 ceb1998623da44c74ac486936671ab43d46283fad10017e50c3d19072eca0cc1 placed differences []
+rejected: extent
+flip 0x32 rejected: text
+flip 0x48 rejected: text
+flip 0x111 rejected: text
+flip 0x12b rejected: text
+flip 0x193 rejected: text
+flip 0x1d2 rejected: text
+flip 0x1f1 rejected: text
+flip 0x1f9 rejected: text
+flip 0x210 rejected: text
+flip 0x21a rejected: text
+flip 0x222 rejected: text
+flip 0x228 rejected: text
+flip 0x233 rejected: text
+flip 0x23b rejected: text
+flip 0x241 rejected: text
+flip 0x1b rejected: text
+flip 0x21 rejected: text
+flip 0x2c rejected: text
+flip 0x5c rejected: text
+flip 0x146 rejected: text
+flip 0x158 rejected: text
+flip 0x164 rejected: text
+flip 0x170 rejected: text
+flip 0x182 rejected: text
+rejected: LSDA
+personality 0x5cad7b0 LSDA 0x21297c ff9b3d01383006ac0400a0020f820400af025e00008d030afd0300bf0317e50300e8030df703018a040aa6040194041b0000af0408bf0401b7040e00007f000000000000
+rejected: CFI
+personality 0x5cad7b0 LSDA 0x213b3c ff9b3d01383006ac0400a0020f820400af025e00008d030afd0300bf0317e50300e8030df703018a040aa6040194041b0000af0408bf0401b7040e00007f000000000000
+FDE 0x10fe2f4 CIE 0x103d604 frame padding delta 0
+rows 0 bytes 0 fits True
+rows 1 bytes 224 fits True
+rows 31 bytes 6944 fits True
+rows 32 bytes 7168 fits True
+rows 41175768021673106 bytes 9223372036854775744 fits True
+rows 41175768021673107 bytes 9223372036854775968 fits False
+unplaced differences [50, 51, 52, 53, 72, 73, 74, 75, 273, 274, 275, 276, 299, 300, 301, 403, 404, 405, 466, 467, 468, 469, 497, 498, 499, 505, 506, 507, 508, 528, 529, 530, 538, 539, 540, 541, 546, 547, 548, 549, 552, 553, 554, 555, 563, 564, 565, 571, 572, 573, 574, 577, 578, 579, 580]
+bindings [['0x32', '0x64df498', '0x141e264'], ['0x48', '0x64df480', '0x6355830'], ['0x111', '0x64df508', 'memcpy'], ['0x12b', '0x244b6e0', '0x244b6e0'], ['0x193', '0x247eff0', '0x247eff0'], ['0x1d2', '0x231e050', '0x231e050'], ['0x1f1', '0x247eff0', '0x247eff0'], ['0x1f9', '0x64df4c0', '0x1680cab'], ['0x210', '0x247eff0', '0x247eff0'], ['0x21a', '0x2301170', '0x2301170'], ['0x222', '0x63f0a50', '0x63f0a50'], ['0x228', '0x64df4c0', '0x1680cab'], ['0x233', '0x247eff0', '0x247eff0'], ['0x23b', '0x63f0a50', '0x63f0a50'], ['0x241', '0x64df4c0', '0x1680cab']]
+0x2dca860+0x2b5 -> 0x2373c50..0x2373e95 581 e4788d4a939ead919d67e3348f9468f84975148d291c2ba81daeee8d9b004c4f placed differences []
+rejected: extent
+flip 0x32 rejected: text
+flip 0x48 rejected: text
+flip 0x111 rejected: text
+flip 0x12b rejected: text
+flip 0x193 rejected: text
+flip 0x1d2 rejected: text
+flip 0x1f1 rejected: text
+flip 0x1f9 rejected: text
+flip 0x210 rejected: text
+flip 0x21a rejected: text
+flip 0x222 rejected: text
+flip 0x228 rejected: text
+flip 0x233 rejected: text
+flip 0x23b rejected: text
+flip 0x241 rejected: text
+flip 0x1b rejected: text
+flip 0x21 rejected: text
+flip 0x2c rejected: text
+flip 0x5c rejected: text
+flip 0x146 rejected: text
+flip 0x158 rejected: text
+flip 0x164 rejected: text
+flip 0x170 rejected: text
+flip 0x182 rejected: text
+rejected: LSDA
+personality 0x5cad7b0 LSDA 0x213b3c ff9b3d01383006ac0400a0020f820400af025e00008d030afd0300bf0317e50300e8030df703018a040aa6040194041b0000af0408bf0401b7040e00007f000000000000
+rejected: CFI

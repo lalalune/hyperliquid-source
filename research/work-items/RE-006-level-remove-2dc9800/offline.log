@@ -1,0 +1,40 @@
+two builds equal, rlib -Cllvm-args=-inline-call-penalty=15
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+controls [{'penalty': None, 'length': 1177, 'sha256': '24e4cffe526f7364a0f3f85fc0117c558b39bab8252941a238ab79cd7c635cd1', 'cleanup': '.text._ZN4core3ptr77drop_in_place$LT$core..option..Option$LT$foundation_map_replay..Level$GT$$GT$17hcfd27eba9f113f20E'}, {'penalty': 16, 'length': 1071, 'sha256': '425aded1b668c0686f649bc978d3b9617c493171a62562c80f24c2ccafe833b1', 'cleanup': '_ZN4core3ptr49drop_in_place$LT$foundation_map_replay..Level$GT$17hbef7ad651fcd11a2E.llvm.293080303451966314'}]
+unlinked sibling prefix identical through +0x482, cleanup diverges at +0x483
+personality 0x5cad7b0 LSDA 0x282434 ff9b21011c00d5060000d50615800900ee070de808008a09089a090192090e00007f000000000000
+FDE 0x11a57c4 CIE 0x103d604 frame padding delta 0
+0x23d0600 0x1777 0x642f858 l1/src/book/book_orders.rs 137 44
+0x23d0600 0x1f96 0x642f9c8 l1/src/book/level.rs 32 54
+252 instructions, signed tree keys, compact stride 136, tree length < 32, both installs equal
+0x24c8ac0 357 matches outside 0 relocation bytes
+0x26df950 240 matches outside 48 relocation bytes
+0x24df610 797 matches outside 36 relocation bytes
+0x2343820 unequal extents, excluded 1706 742 9acebf2873a104b593a962d21348bf42f0a9054b7ffc43a42350d67a35c7b4a1
+0x2480ed0 unequal extents, excluded 992 1030 976f16b1b0a00065357fe3e8803eecbf31bb75ceb37b5c2fe54b4145a0205aa4
+0x2dda220 unequal extents, excluded 210 243 03fa2987274b21d69f1dba120d02b8943050f6b31c5ddffe8dfec8dbb4699c2f
+unplaced differences [154, 155, 156, 157, 207, 208, 209, 210, 563, 564, 565, 566, 870, 871, 872, 873, 1015, 1016, 1017, 1018, 1166, 1167, 1168, 1174, 1175, 1176, 1177, 1180, 1181, 1182, 1183]
+bindings [['0x99', '0x9a', '0x24c8ac0', '0x24c8ac0'], ['0xce', '0xcf', '0x26df950', '0x26df950'], ['0x232', '0x233', '0x24df610', '0x24df610'], ['0x365', '0x366', '0x2343820', '0x2343820'], ['0x3f6', '0x3f7', '0x2480ed0', '0x2480ed0'], ['0x48d', '0x48e', '0x2dda220', '0x2dda220'], ['0x495', '0x496', '0x63f0a50', '0x63f0a50'], ['0x49a', '0x49c', '0x64df4c0', '0x1680cab']]
+0x2dc9800..0x2dc9ca0 1184 d7d13b226c3b788716d00865e7ffd18836dabdda6d1c4813d106aa2b8e22b76e placed differences []
+sibling cleanup substitution rejected: text
+rejected: extent
+flip 0x9a rejected: text
+flip 0xcf rejected: text
+flip 0x233 rejected: text
+flip 0x366 rejected: text
+flip 0x3f7 rejected: text
+flip 0x48e rejected: text
+flip 0x496 rejected: text
+flip 0x49c rejected: text
+flip 0x5e rejected: text
+flip 0x123 rejected: text
+flip 0x2cd rejected: text
+flip 0x2cf rejected: text
+flip 0x37d rejected: text
+flip 0x472 rejected: text
+flip 0x487 rejected: text
+flip 0x488 rejected: text
+rejected: LSDA
+personality 0x5cad7b0 LSDA 0x282434 ff9b21011c00d5060000d50615800900ee070de808008a09089a090192090e00007f000000000000
+rejected: CFI
