@@ -1,0 +1,81 @@
+--- vote_action.rs
++++ vote_action.rs
+@@ -30 +30 @@
+-    D_(Text),
++    D_(Label),
+@@ -34 +34 @@
+-    F_(Text),
++    F_(Label),
+@@ -72 +72 @@
+-    Z_(Text),
++    Z_(Label),
+@@ -115 +115 @@
+-    T(Quantity),
++    T(Value),
+@@ -117 +117 @@
+-    X(Quantity),
++    X(u64),
+@@ -135 +135 @@
+-        s: Unvalidated<u64>,
++        s: Unvalidated<Quantity>,
+@@ -147 +147 @@
+-    Kk_(u64),
++    Kk_(Value),
+@@ -149 +149 @@
+-    Mm_(Quantity),
++    Mm_(Value),
+@@ -178 +178 @@
+-        r: Unvalidated<u64>,
++        r: Unvalidated<Quantity>,
+@@ -183 +183 @@
+-        m: Unvalidated<u64>,
++        m: Unvalidated<Value>,
+@@ -214 +214 @@
+-    JJ(Hip3CrossMarginTradingMode),
++    JJ(ModeWire),
+@@ -217 +217 @@
+-    OO(Text),
++    OO(Label),
+@@ -220 +220 @@
+-    RR(Quantity),
++    RR(Value),
+@@ -244 +244 @@
+-    ZZ(String),
++    ZZ(Label),
+@@ -290,0 +291,36 @@
++}
++
++pub struct Label(pub String);
++pub struct Value(pub u64);
++impl Serialize for Label {
++    #[inline(never)]
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { self.0.serialize(s) }
++}
++impl Serialize for Value {
++    #[inline(never)]
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { self.0.serialize(s) }
++}
++
++#[derive(Serialize)]
++pub enum OtherAction {
++    Outcome(OutcomeDeployOperation),
++}
++
++#[inline(never)]
++pub fn retain<T>() {
++    use serde::ser::SerializeStructVariant;
++    use std::hint::black_box;
++    type Sink<'a> = &'a mut serde_json::Serializer<&'a mut Vec<u8>, serde_json::ser::PrettyFormatter<'static>>;
++    type Compound<'a> = <Sink<'a> as serde::Serializer>::SerializeStructVariant;
++    black_box(Compound::serialize_field::<bool> as *const ());
++    black_box(Compound::serialize_field::<Option<bool>> as *const ());
++    black_box(Compound::serialize_field::<Option<Decimal>> as *const ());
++    black_box(Compound::serialize_field::<Option<Unvalidated<u32>>> as *const ());
++    black_box(Compound::serialize_field::<User> as *const ());
++    black_box(ModeWire::serialize::<Sink> as *const ());
++    black_box(Compound::serialize_field::<Address> as *const ());
++}
++pub struct ModeWire(pub Hip3CrossMarginTradingMode);
++impl Serialize for ModeWire {
++    #[inline(never)]
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { self.0.serialize(s) }
