@@ -193,7 +193,40 @@ def test_clear_container_refusal_is_side_effect_free():
     assert obj == {0x00: 0, 0x190: 0x2000, 0x198: 0x2000}
 
 
+def test_qword_fields_are_exact_integers_not_int_subclasses():
+    # An int subclass overriding __and__ must not mask a live begin
+    # to null (skipping the delete), invent the capacity end, or
+    # spell a clear-leaf field; bool is refused as before.
+    class Masked(int):
+        def __and__(self, other):
+            return 0
+
+    class Invented(int):
+        def __and__(self, other):
+            return 0x1400
+
+    for obj in ({0x00: Masked(0x1000), 0x10: 0x1400},
+                {0x00: 0x1000, 0x10: Invented(0x1400)},
+                {0x00: True, 0x10: 0x1400}):
+        try:
+            release_storage(obj)
+            raise AssertionError("int-subclass field did not raise")
+        except ValueError:
+            pass
+    obj = {0x00: 0x5000, 0x190: Masked(0x2000), 0x198: 0x2800}
+    try:
+        clear_container(obj)
+        raise AssertionError("int-subclass clear field did not raise")
+    except ValueError:
+        pass
+    assert obj == {0x00: 0x5000, 0x190: 0x2000, 0x198: 0x2800}
+    # Exact wide spellings still wrap at qword width.
+    assert release_storage({0x00: (1 << 64) + 0x1000,
+                            0x10: (1 << 64) + 0x1400}) == (0x1000, 0x400)
+
+
 if __name__ == "__main__":
     main()
     test_fields_read_at_qword_width()
     test_clear_container_refusal_is_side_effect_free()
+    test_qword_fields_are_exact_integers_not_int_subclasses()
