@@ -76,7 +76,7 @@ masking linked addresses. Another 11.8 MB is not yet assigned to a module or a m
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **80%** | 508 of 566 | 1,105 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 336 of 374 | 374 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **76%** | 224 of 244 | 162 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **74%** | 5,858 of 6,497 | 5,957 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **74%** | 5,859 of 6,497 | 5,957 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **70%** | 609 of 730 | 939 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **69%** | 866 of 983 | 722 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **68%** | 2,126 of 2,341 | 1,135 KB |
