@@ -212,12 +212,18 @@ def mapping(secs, address, length, executable=False):
 
 
 def ensure_no_fde_overlap(fde, all_fdes):
+    if type(fde['start']) is not int or type(fde['end']) is not int:
+        raise ValueError('FDE range must be exact int')
     for other in all_fdes:
+        if type(other['start']) is not int or type(other['end']) is not int:
+            raise ValueError('FDE range must be exact int')
         if other is not fde and fde['start'] < other['end'] and other['start'] < fde['end']:
             raise ValueError('selected unwind range overlaps another FDE')
 
 
 def read_va(data, secs, address, length, executable=False):
+    if type(data) is not bytes:
+        raise ValueError('file-backed range input must be exact bytes')
     _, off = mapping(secs, address, length, executable)
     if off + length > len(data):
         raise ValueError('mapping extends beyond file')
@@ -225,13 +231,19 @@ def read_va(data, secs, address, length, executable=False):
 
 
 def require_bytes(read, addr, expected):
+    if type(expected) is not bytes:
+        raise ValueError('expected instruction bytes must be exact bytes')
     actual = read(addr, len(expected))
+    if type(actual) is not bytes:
+        raise ValueError('read result must be exact bytes')
     if actual != expected:
         raise ValueError(f'unexpected instruction bytes at {addr:#x}')
     return actual
 
 
 def direct_transfer(read, addr):
+    if type(addr) is not int:
+        raise ValueError('direct transfer address must be exact int')
     op = read(addr, 1)[0]
     names = {0x70: 'jo', 0x71: 'jno', 0x72: 'jb', 0x73: 'jae', 0x74: 'je',
              0x75: 'jne', 0x76: 'jbe', 0x77: 'ja', 0x78: 'js',
@@ -250,6 +262,8 @@ def direct_transfer(read, addr):
 
 
 def checked_transfer(read, site, expected_op, expected_target):
+    if type(site) is not int or type(expected_op) is not str or type(expected_target) is not int:
+        raise ValueError('checked transfer site and expectations must be exact int/str/int')
     op, target, raw = direct_transfer(read, site)
     if (op, target) != (expected_op, expected_target):
         raise ValueError('unexpected transfer target or condition')
@@ -257,6 +271,8 @@ def checked_transfer(read, site, expected_op, expected_target):
 
 
 def relative_relocations(data, secs, wanted):
+    if type(data) is not bytes:
+        raise ValueError('relocation data must be exact bytes')
     candidates = [s for s in secs if s['name'] == '.rela.dyn' and s['type'] == 4]
     if len(candidates) != 1 or candidates[0]['size'] % 24:
         raise ValueError('invalid relocation section')
@@ -278,6 +294,8 @@ def relative_relocations(data, secs, wanted):
 
 def parse_captures(raw, start=0x4e34d06):
     """Decode only the fixed sequence that builds 74 pointer arguments."""
+    if type(raw) is not bytes or type(start) is not int:
+        raise ValueError('capture raw/start must be exact bytes/int')
     if len(raw) != 0x4e35155 - start or raw[:3] != b'\x49\x8d\x87':
         raise ValueError('invalid first capture')
     if raw[7:11] != b'\x4c\x89\xbc\x24' or raw[15:19] != b'\x48\x89\x84\x24':
@@ -326,6 +344,8 @@ def parse_descriptor_stores(raw, start=0x4e35173):
 
 def parse_lsda(data, secs, fde):
     """Read selected call-site records, without interpreting their action tables."""
+    if type(data) is not bytes:
+        raise ValueError('LSDA data must be exact bytes')
     if fde['lsda'] is None:
         return []
     matches = [s for s in secs if s['name'] == '.gcc_except_table' and s['type'] != 8]
@@ -366,7 +386,7 @@ def parse_lsda(data, secs, fde):
 
 
 def callsite_witness(rows, site, length):
-    if length <= 0:
+    if type(site) is not int or type(length) is not int or site < 0 or length <= 0:
         raise ValueError('invalid call length')
     partial = [r for r in rows if site < r[2] and r[1] < site + length
                and not (r[1] <= site and site + length <= r[2])]
@@ -434,6 +454,8 @@ def validate_historical(data):
 
 
 def rip_target(read, site, opcode):
+    if type(site) is not int or type(opcode) is not bytes or not opcode:
+        raise ValueError('RIP-relative site/opcode must be exact int/non-empty bytes')
     raw = read(site, len(opcode) + 4)
     if raw[:len(opcode)] != opcode:
         raise ValueError('unexpected RIP-relative encoding')
@@ -441,11 +463,16 @@ def rip_target(read, site, opcode):
 
 
 def immediate(read, site, opcode, fmt):
+    if type(site) is not int or type(opcode) is not bytes or not opcode or type(fmt) is not str:
+        raise ValueError('immediate site/opcode/fmt must be exact int/non-empty bytes/str')
     count = struct.calcsize(fmt)
     raw = read(site, len(opcode) + count)
     if raw[:len(opcode)] != opcode:
         raise ValueError('unexpected immediate encoding')
-    return struct.unpack_from(fmt, raw, len(opcode))[0], raw
+    values = struct.unpack_from(fmt, raw, len(opcode))
+    if len(values) != 1:
+        raise ValueError('immediate fmt must yield exactly one value')
+    return values[0], raw
 
 
 def selected_copies(read):
@@ -490,6 +517,10 @@ def selected_copies(read):
 
 def track_projection(copies, gate_base, wrapper_base, callback_base, result_offset, width, suffix):
     """Join a result slice through three return copies to the 40-byte queue input."""
+    if (any(type(v) is not int for v in
+            (gate_base, wrapper_base, callback_base, result_offset, width))
+            or type(suffix) is not str):
+        raise ValueError('projection geometry must be exact int and suffix exact str')
     position = gate_base + result_offset
     for name in ('gate_' + suffix, 'gate_out_' + suffix):
         source, destination, size = copies[name][:3]
@@ -510,6 +541,8 @@ def track_projection(copies, gate_base, wrapper_base, callback_base, result_offs
 
 
 def queue_geometry(read, mask, block_group_offset):
+    if type(mask) is not int or type(block_group_offset) is not int:
+        raise ValueError('queue geometry must be exact int')
     lea, store = read(0x581a680, 4), read(0x581a688, 5)
     if lea[:3] != bytes.fromhex('488d04') or lea[3] & 0x3f != 0x1b:
         raise ValueError('queue index multiplication differs')
@@ -524,12 +557,24 @@ def queue_geometry(read, mask, block_group_offset):
 
 
 def work_queue_geometry(mask, stride, group_offset):
+    if any(type(v) is not int for v in (mask, stride, group_offset)):
+        raise ValueError('work queue geometry must be exact int')
     if mask < 0 or stride <= 0 or (mask + 1) * stride != group_offset:
         raise ValueError('work queue record geometry differs')
     return mask + 1, stride
 
 
 def check_apply_projection(fields, context):
+    field_keys = ('apply_callback_body_stack', 'apply_callback_input_stack',
+                  'apply_wrapper_owner_stack', 'apply_dispatch_input_stack',
+                  'apply_callback_owner_pointer', 'callback_owner_slot',
+                  'apply_callback_body_adjustment', 'callback_owner_body',
+                  'apply_wrapper_owner_input', 'gate_compact_pointer_slot')
+    context_keys = ('existing_owner_context', 'existing_context_state_slot',
+                    'existing_owner_input')
+    if (any(type(fields[k]) is not int for k in field_keys)
+            or any(type(context[k]) is not int for k in context_keys)):
+        raise ValueError('apply projection fields must be exact int')
     callback_input = fields['apply_callback_body_stack'] - fields['apply_callback_input_stack']
     forwarded_input = fields['apply_wrapper_owner_stack'] - fields['apply_dispatch_input_stack']
     state_slot = context['existing_owner_context'] + context['existing_context_state_slot']
@@ -543,6 +588,8 @@ def check_apply_projection(fields, context):
 
 
 def check_write_projection(copies, result_stack, callback_input_stack):
+    if type(result_stack) is not int or type(callback_input_stack) is not int:
+        raise ValueError('write projection stacks must be exact int')
     rows = []
     for name, offset, width in [('first', 0, 16), ('second', 16, 16), ('last', 32, 8)]:
         position = result_stack + offset

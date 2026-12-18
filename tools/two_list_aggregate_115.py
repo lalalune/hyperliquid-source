@@ -45,6 +45,16 @@ def element_terms(payload):
             + _exact("direct", payload.direct)) & MASK
 
 
+def _range(value, name):
+    # The ranges are ordered lists of Payload: a generator second
+    # list is truthy even when empty, so the distinguished terms
+    # were subtracted (or demanded) for an empty range, a dict
+    # walked its keys and a string its characters.
+    if type(value) not in (list, tuple):
+        raise ValueError("%s must be a list or tuple of Payload" % name)
+    return value
+
+
 def aggregate(list1, list2, distinguished=None):
     """The 0x5f13130 total.
 
@@ -53,6 +63,9 @@ def aggregate(list1, list2, distinguished=None):
     and distinguished is None, the model raises: the window has no
     null guard there and would fault on the load instead.
     """
+    # Refuse a malformed range before any payload is read.
+    list1 = _range(list1, "list1")
+    list2 = _range(list2, "list2")
     total = 0
     for payload in list1:
         total = (total + element_terms(payload)) & MASK
@@ -94,5 +107,9 @@ def threshold_check(limit38, seed30, field10, field28, base, total):
 
 def refresh(total, list2_nonempty):
     """The 0x5f13450 cache refresh: store the total and the flag."""
+    # The stored flag is a bool: bool("false") would cache True
+    # for a spelling that names the empty second list.
+    if type(list2_nonempty) is not bool:
+        raise ValueError("list2_nonempty must be a bool")
     return {"cached_total": _exact("total", total),
-            "list2_nonempty": bool(list2_nonempty)}
+            "list2_nonempty": list2_nonempty}

@@ -160,3 +160,14 @@ def test_exact_pack_address_and_key():
             raise AssertionError("aliased pack/address/key accepted")
     assert decode_pack(0x10000001A) == (26, 1)
     assert lookup(0x6504C60, "target")["key"] == "target"
+
+
+def test_lookup_returns_a_copy_not_the_pinned_entry():
+    entry = lookup(0x6504C60, "target")
+    entry["key"] = "clock"
+    entry["pack"] = 0
+    entry["flags"] = 0
+    assert MAPS[0x6504C60]["key"] == "target"
+    assert lookup(0x6504C60, "target")["pack"] == 0x10000001A
+    assert option_type(0x6504C60) == 26
+    assert sorted(all_keys()) == ["clock", "file_system", "target"]

@@ -195,6 +195,40 @@ def test_exact_ints_reject_subclass_spellings():
     assert refresh((1 << 64) + 7, True)["cached_total"] == 7
 
 
+def test_ranges_and_refresh_flag_are_exact():
+    # A generator second list is truthy even when empty, so the
+    # distinguished terms were subtracted for an empty range (and
+    # demanded when absent); a dict/string range walked its
+    # keys/characters instead of refusing.
+    def expect_raises(fn, label):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
+
+    expect_raises(lambda: aggregate([], (p for p in []),
+                                    Payload(9, 9, 9)),
+                  "empty generator list2 did not raise")
+    expect_raises(lambda: aggregate([], (p for p in [])),
+                  "empty generator list2 without distinguished")
+    expect_raises(lambda: aggregate({Payload(1, 1, 1): 1}, []),
+                  "dict list1 did not raise")
+    expect_raises(lambda: aggregate([], "ab"),
+                  "string list2 did not raise")
+    expect_raises(lambda: refresh(1, "false"),
+                  "truthy refresh flag did not raise")
+    expect_raises(lambda: refresh(1, 1),
+                  "int refresh flag did not raise")
+    # Genuine ranges, tuple included, and the empty-list arm are
+    # unchanged: no distinguished subtraction without list2 nodes.
+    assert aggregate((Payload(1, 2, 3),), ()) == 6
+    assert aggregate([], [], Payload(9, 9, 9)) == 0
+    assert refresh(7, False) == {"cached_total": 7,
+                                  "list2_nonempty": False}
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

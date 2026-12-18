@@ -178,7 +178,10 @@ def read_va(data, secs, va, size):
 
 
 def bytes_at(data, secs, va, expected):
-    expected = bytes.fromhex(expected) if isinstance(expected, str) else expected
+    if type(expected) is str:
+        expected = bytes.fromhex(expected)
+    elif type(expected) is not bytes:
+        raise ValueError('expected instruction bytes must be exact bytes or hex str')
     got, off = read_va(data, secs, va, len(expected))
     if got != expected:
         raise ValueError('selected instruction bytes differ at ' + hex(va))
@@ -267,6 +270,8 @@ def edge_rows(data, secs):
 
 
 def rip_relative(data, secs, va, prefix):
+    if type(prefix) is not bytes or not prefix:
+        raise ValueError('RIP-relative prefix must be exact non-empty bytes')
     raw, off = read_va(data, secs, va, len(prefix) + 4)
     if raw[:len(prefix)] != prefix:
         raise ValueError('RIP-relative opcode differs')
@@ -773,7 +778,7 @@ def derive_flow(v):
 
 def scalar_model(marker, payload):
     """Model selected marker arms; boundary cases do not execute the capture."""
-    if type(marker) is not int or not 0 <= marker <= 255 or not isinstance(payload, bytes):
+    if type(marker) is not int or not 0 <= marker <= 255 or type(payload) is not bytes:
         raise ValueError('invalid synthetic scalar input')
     if marker <= 0x7f:
         return ('tag9', marker, 0)
