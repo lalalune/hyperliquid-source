@@ -533,14 +533,14 @@ def hash20(key, seed, secret):
 
 
 def capacity(mask):
-    if not isinstance(mask, int) or mask < 0 or mask >= MASK or (mask + 1) & mask:
+    if type(mask) is not int or mask < 0 or mask >= MASK or (mask + 1) & mask:
         raise ValueError("mask must describe a representable power-of-two bucket count")
     return mask if mask < 8 else (mask + 1) - ((mask + 1) >> 3)
 
 
 def reserve_choice(mask, count, additional):
     """Model only the selected reserve decision, not allocator behavior."""
-    if any(not isinstance(x, int) or x < 0 or x > MASK for x in (mask, count, additional)):
+    if any(type(x) is not int or x < 0 or x > MASK for x in (mask, count, additional)):
         raise ValueError("expected unsigned 64-bit inputs")
     cap = capacity(mask)
     if count > cap:
@@ -552,7 +552,7 @@ def reserve_choice(mask, count, additional):
 
 def new_bucket_count(required):
     """Model the selected allocation-size rounding before byte-layout checks."""
-    if not isinstance(required, int) or required < 0 or required > MASK:
+    if type(required) is not int or required < 0 or required > MASK:
         raise ValueError("expected an unsigned 64-bit request")
     if required < 4:
         return 4
@@ -567,7 +567,7 @@ def new_bucket_count(required):
 
 
 def mark_rehash_control(value):
-    if not isinstance(value, int) or not 0 <= value <= 255:
+    if type(value) is not int or not 0 <= value <= 255:
         raise ValueError("control must be one byte")
     return 0xFF if value & 0x80 else 0x80
 
