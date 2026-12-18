@@ -20,7 +20,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 966,660 | 747 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,298,403 | 1,196 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 507,079 | 876 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 648,078 | 750 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 668,168 | 763 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 377,560 | 394 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 302,176 | 259 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 291,297 | 336 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 12042 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 12043 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 67,299,616/83,719,936 | 80.38661% |
-| Target .text bytes raw-equal | 64,523,416/83,719,936 | 77.07055% |
-| Target .text bytes relocation-qualified | 67,225,990/83,719,936 | 80.29866% |
+| Target .text bytes compared | 67,319,706/83,719,936 | 80.41060% |
+| Target .text bytes raw-equal | 64,541,541/83,719,936 | 77.09220% |
+| Target .text bytes relocation-qualified | 67,246,080/83,719,936 | 80.32266% |
 | Non-.text file-backed bytes compared | 6,540,069/22,176,096 | 29.49153% |
 | Non-.text file-backed bytes raw-equal | 6,540,069/22,176,096 | 29.49153% |
-| Whole-ELF bytes compared | 73,839,685/105,896,032 | 69.72847% |
-| Whole-ELF bytes raw-equal | 71,063,485/105,896,032 | 67.10684% |
-| First-party .text bytes compared | 18,902,711/83,719,936 | 22.57851% |
-| Indexed unwind starts with a comparison window at the same address | 125,694/135,313 | 92.89130% |
+| Whole-ELF bytes compared | 73,859,775/105,896,032 | 69.74744% |
+| Whole-ELF bytes raw-equal | 71,081,610/105,896,032 | 67.12396% |
+| First-party .text bytes compared | 18,922,801/83,719,936 | 22.60250% |
+| Indexed unwind starts with a comparison window at the same address | 125,707/135,313 | 92.90090% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,913/12,042 | 98.93% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,914/12,043 | 98.93% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -149,11 +149,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 67,299,616/83,719,936 bytes (80.38661%). Raw-equal positions: 64,523,416/83,719,936 (77.07055%). Whole ELF reproduced: no.
+Compared .text: 67,319,706/83,719,936 bytes (80.41060%). Raw-equal positions: 64,541,541/83,719,936 (77.09220%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,540,069/22,176,096 bytes (29.49153%). Raw-equal positions: 6,540,069/22,176,096 (29.49153%).
 
-Of 135,313 node #115 unwind-index entries, 125,694 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 125,707 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -103239,6 +103239,19 @@ Of 135,313 node #115 unwind-index entries, 125,694 start at the address of a com
 | [UserBalance sparse MessagePack writer (0x3bfff90)](../research/work-items/RE-001-node115-residual-user-volumes/comparison.json) | `0x3bfff90..0x3c00230` | Rust 1.95.0 ThinLTO derived Serialize, three probe units | 639/672 (95.09%) |
 | [Spot size, bounds and duration conversion (0x22e5090)](../research/work-items/RE-004-node115-spot-amount-linked/census.json) | `0x22e5090..0x22e537d` | first-party clean-room rebuild | 684/749 (91.32%) |
 | [Per-user spot event writer (0x51fbf70)](../research/work-items/RE-004-per-user-events-115/census.json) | `0x51fbf70..0x51fc3d5` | first-party clean-room rebuild | 1,057/1,125 (93.96%) |
+| [SzPriv JSON quantity reader via 0x2b94050 (0x269d730)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x269d730..0x269dd38` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,397/1,544 (90.48%) |
+| [SzPriv JSON quantity reader via 0x2b93c70 (0x269de40)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x269de40..0x269e448` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,397/1,544 (90.48%) |
+| [NtliPriv JSON quantity reader via 0x23bb620 (0x25df3b0)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x25df3b0..0x25df9b6` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,389/1,542 (90.08%) |
+| [NtliPriv JSON quantity reader via 0x23bb560 (0x25e0f30)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x25e0f30..0x25e1536` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,390/1,542 (90.14%) |
+| [NtliPriv JSON quantity reader via 0x23bb6e0 (0x25e1640)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x25e1640..0x25e1c46` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,390/1,542 (90.14%) |
+| [NtliPriv JSON quantity reader via 0x41fcda0 (0x46a7a50)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x46a7a50..0x46a805c` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,394/1,548 (90.05%) |
+| [NtliPriv JSON quantity reader via 0x41fcce0 (0x46a9530)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x46a9530..0x46a9b3c` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,395/1,548 (90.12%) |
+| [NtliPriv JSON quantity reader via 0x41fca90 (0x46a9b40)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x46a9b40..0x46aa14c` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,394/1,548 (90.05%) |
+| [NtlPriv JSON quantity reader via 0x2d11940 (0x25de660)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x25de660..0x25dec68` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,393/1,544 (90.22%) |
+| [NtlPriv JSON quantity reader via 0x2d116f0 (0x25e08a0)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x25e08a0..0x25e0ea8` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,394/1,544 (90.28%) |
+| [NtlPriv JSON quantity reader via 0x4d61490 (0x50bf0d0)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x50bf0d0..0x50bf6d8` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,398/1,544 (90.54%) |
+| [NtlPriv JSON quantity reader via 0x41fb170 (0x46a7390)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x46a7390..0x46a799e` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,398/1,550 (90.19%) |
+| [NtlPriv JSON quantity reader via 0x41fb0b0 (0x46a8f20)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x46a8f20..0x46a952e` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,396/1,550 (90.06%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x2864d00)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x2864d00..0x2864e56` | first-party clean-room rebuild | 342/342 (100.00%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x4446560)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x4446560..0x44466b6` | first-party clean-room rebuild | 342/342 (100.00%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x5ae4620)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x5ae4620..0x5ae4776` | first-party clean-room rebuild | 342/342 (100.00%) |
