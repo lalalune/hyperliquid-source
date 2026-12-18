@@ -1,0 +1,397 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 39692752,
+  "end": 39692970,
+  "source_body_sha256": "0e897b991614a28e3eedd9ff877cda94a09a856c4ede03fb5a977921b58f27fa",
+  "target_body_sha256": "62e94c7bbf7063ebb7ddb3219c7237d68e42ccd06a6eae23eb3dc7f2212a2342",
+  "relocations": [
+    {
+      "offset": 41,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "symbol": "jump-table",
+      "object_symbol": ".rodata._RNvCsfSFC4OooZcB_14lower_tif_json9write_tif",
+      "destination": "0x5f004c"
+    },
+    {
+      "offset": 57,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "symbol": "Alo",
+      "object_symbol": ".rodata..Lanon.c47968f772fac84a679e561360175175.0",
+      "destination": "0x5f145e"
+    },
+    {
+      "offset": 66,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "symbol": "LiquidationMarket",
+      "object_symbol": ".rodata..Lanon.c47968f772fac84a679e561360175175.4",
+      "destination": "0x5f1475"
+    },
+    {
+      "offset": 80,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "symbol": "Gtc",
+      "object_symbol": ".rodata..Lanon.c47968f772fac84a679e561360175175.2",
+      "destination": "0x5f1464"
+    },
+    {
+      "offset": 89,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "symbol": "FrontendMarket",
+      "object_symbol": ".rodata..Lanon.c47968f772fac84a679e561360175175.3",
+      "destination": "0x5f1467"
+    },
+    {
+      "offset": 103,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "symbol": "Ioc",
+      "object_symbol": ".rodata..Lanon.c47968f772fac84a679e561360175175.1",
+      "destination": "0x5f1461"
+    },
+    {
+      "offset": 116,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "ob_tif_escape",
+      "object_symbol": "ob_tif_escape",
+      "destination": "0x25bf330"
+    },
+    {
+      "offset": 173,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "ob_tif_reserve",
+      "object_symbol": "ob_tif_reserve",
+      "destination": "0x231e050"
+    },
+    {
+      "offset": 208,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "ob_tif_reserve",
+      "object_symbol": "ob_tif_reserve",
+      "destination": "0x231e050"
+    }
+  ],
+  "source_data": {
+    "source_table": "0000000000000000000000000000000000000000",
+    "source_table_relocations": [
+      {
+        "offset": 0,
+        "kind": 2,
+        "addend": 54,
+        "symbol": "write_tif"
+      },
+      {
+        "offset": 4,
+        "kind": 2,
+        "addend": 104,
+        "symbol": "write_tif"
+      },
+      {
+        "offset": 8,
+        "kind": 2,
+        "addend": 85,
+        "symbol": "write_tif"
+      },
+      {
+        "offset": 12,
+        "kind": 2,
+        "addend": 98,
+        "symbol": "write_tif"
+      },
+      {
+        "offset": 16,
+        "kind": 2,
+        "addend": 79,
+        "symbol": "write_tif"
+      }
+    ],
+    "source_literals": {
+      "Alo": "416c6f",
+      "LiquidationMarket": "4c69717569646174696f6e4d61726b6574",
+      "Gtc": "477463",
+      "FrontendMarket": "46726f6e74656e644d61726b6574",
+      "Ioc": "496f63"
+    }
+  },
+  "target_data": {
+    "target_table": "baa9fe01e8a9fe01d1a9fe01daa9fe01c3a9fe01",
+    "target_literals": {
+      "Alo": "416c6f",
+      "LiquidationMarket": "4c69717569646174696f6e4d61726b6574",
+      "Gtc": "477463",
+      "FrontendMarket": "46726f6e74656e644d61726b6574",
+      "Ioc": "496f63"
+    },
+    "callers": [
+      {
+        "start": 39423808,
+        "end": 39425052,
+        "site": 39424572,
+        "instruction": "e88f170400"
+      },
+      {
+        "start": 39898560,
+        "end": 39898843,
+        "site": 39898695,
+        "instruction": "e884dbfcff"
+      }
+    ]
+  },
+  "comparison": {
+    "bytes": 218,
+    "raw_equal_bytes": 182,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 182,
+    "equal_non_relocation_bytes": 182,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      41,
+      42,
+      43,
+      44,
+      57,
+      58,
+      59,
+      60,
+      66,
+      67,
+      68,
+      69,
+      80,
+      81,
+      82,
+      83,
+      89,
+      90,
+      91,
+      92,
+      103,
+      104,
+      105,
+      106,
+      116,
+      117,
+      118,
+      119,
+      173,
+      174,
+      175,
+      176,
+      208,
+      209,
+      210,
+      211
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "raw_differences": [
+    {
+      "offset": 41,
+      "source": 0,
+      "target": 79
+    },
+    {
+      "offset": 42,
+      "source": 0,
+      "target": 86
+    },
+    {
+      "offset": 43,
+      "source": 0,
+      "target": 1
+    },
+    {
+      "offset": 44,
+      "source": 0,
+      "target": 254
+    },
+    {
+      "offset": 57,
+      "source": 0,
+      "target": 81
+    },
+    {
+      "offset": 58,
+      "source": 0,
+      "target": 106
+    },
+    {
+      "offset": 59,
+      "source": 0,
+      "target": 1
+    },
+    {
+      "offset": 60,
+      "source": 0,
+      "target": 254
+    },
+    {
+      "offset": 66,
+      "source": 0,
+      "target": 95
+    },
+    {
+      "offset": 67,
+      "source": 0,
+      "target": 106
+    },
+    {
+      "offset": 68,
+      "source": 0,
+      "target": 1
+    },
+    {
+      "offset": 69,
+      "source": 0,
+      "target": 254
+    },
+    {
+      "offset": 80,
+      "source": 0,
+      "target": 64
+    },
+    {
+      "offset": 81,
+      "source": 0,
+      "target": 106
+    },
+    {
+      "offset": 82,
+      "source": 0,
+      "target": 1
+    },
+    {
+      "offset": 83,
+      "source": 0,
+      "target": 254
+    },
+    {
+      "offset": 89,
+      "source": 0,
+      "target": 58
+    },
+    {
+      "offset": 90,
+      "source": 0,
+      "target": 106
+    },
+    {
+      "offset": 91,
+      "source": 0,
+      "target": 1
+    },
+    {
+      "offset": 92,
+      "source": 0,
+      "target": 254
+    },
+    {
+      "offset": 103,
+      "source": 0,
+      "target": 38
+    },
+    {
+      "offset": 104,
+      "source": 0,
+      "target": 106
+    },
+    {
+      "offset": 105,
+      "source": 0,
+      "target": 1
+    },
+    {
+      "offset": 106,
+      "source": 0,
+      "target": 254
+    },
+    {
+      "offset": 116,
+      "source": 0,
+      "target": 232
+    },
+    {
+      "offset": 117,
+      "source": 0,
+      "target": 72
+    },
+    {
+      "offset": 118,
+      "source": 0,
+      "target": 254
+    },
+    {
+      "offset": 119,
+      "source": 0,
+      "target": 255
+    },
+    {
+      "offset": 173,
+      "source": 0,
+      "target": 207
+    },
+    {
+      "offset": 174,
+      "source": 0,
+      "target": 53
+    },
+    {
+      "offset": 175,
+      "source": 0,
+      "target": 212
+    },
+    {
+      "offset": 176,
+      "source": 0,
+      "target": 255
+    },
+    {
+      "offset": 208,
+      "source": 0,
+      "target": 172
+    },
+    {
+      "offset": 209,
+      "source": 0,
+      "target": 53
+    },
+    {
+      "offset": 210,
+      "source": 0,
+      "target": 212
+    },
+    {
+      "offset": 211,
+      "source": 0,
+      "target": 255
+    }
+  ],
+  "negative_controls": 53,
+  "helpers": {
+    "0x25bf330": {
+      "end": 39581016,
+      "sha256": "99cbf31fe9220ad4cbc4788c82e3c3233e580dcd9219aef920bac7bb0f6ad18d"
+    },
+    "0x231e050": {
+      "end": 36823262,
+      "sha256": "7b5b854d582267ec58848028410466269d55ee53fc950f2551acf0a9dffbb484"
+    }
+  }
+}
