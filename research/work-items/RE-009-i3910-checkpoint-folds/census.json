@@ -1,0 +1,1073 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 64274576,
+      "end": 64275215,
+      "lane": "slot",
+      "symbol": "_ZN5batch22Batch$LT$T$C$F$C$G$GT$5apply17hb9772c0af5dea1bcE",
+      "source_offset": 0,
+      "target_sha256": "afdaf772e39267ee2893157dbc715d2d1ca7927abc270a036b6d2c4a81ac7990",
+      "source_body_sha256": "8f832751c2a55c1bb785a2425d215e232f726961d0aa5f737a5042b0c3a58193",
+      "raw_equal": 612,
+      "differences": [
+        151,
+        152,
+        153,
+        206,
+        207,
+        208,
+        209,
+        236,
+        237,
+        238,
+        239,
+        541,
+        542,
+        543,
+        544,
+        570,
+        571,
+        572,
+        573,
+        627,
+        628,
+        629,
+        630,
+        635,
+        636,
+        637,
+        638
+      ],
+      "unmasked": 611,
+      "relocations": [
+        {
+          "offset": 151,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN5rayon4iter6extend91_$LT$impl$u20$rayon..iter..ParallelExtend$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$10par_extend17h0dbf5e876c1c41f7E",
+          "destination": "0x3d9da90",
+          "binding": null
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "destination": "0x64df508",
+          "binding": [
+            "glob",
+            "memcpy"
+          ]
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "destination": "0x64df508",
+          "binding": [
+            "glob",
+            "memcpy"
+          ]
+        },
+        {
+          "offset": 541,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "destination": "0x64df508",
+          "binding": [
+            "glob",
+            "memcpy"
+          ]
+        },
+        {
+          "offset": 570,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "sdallocx",
+          "destination": "0x64df4a0",
+          "binding": [
+            "relative",
+            104193584
+          ]
+        },
+        {
+          "offset": 627,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "sdallocx",
+          "destination": "0x64df4a0",
+          "binding": [
+            "relative",
+            104193584
+          ]
+        },
+        {
+          "offset": 635,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50",
+          "binding": null
+        }
+      ],
+      "operations": {
+        "instructions": 129,
+        "stack": 10344,
+        "copies": [
+          [
+            6216,
+            "item"
+          ],
+          [
+            24,
+            8280
+          ],
+          [
+            2088,
+            "item"
+          ],
+          [
+            8280,
+            24
+          ]
+        ],
+        "calls": [
+          [
+            150,
+            64608912
+          ],
+          [
+            204,
+            105772296
+          ],
+          [
+            539,
+            105772296
+          ],
+          [
+            568,
+            105772192
+          ],
+          [
+            625,
+            105772192
+          ],
+          [
+            634,
+            104794704
+          ]
+        ],
+        "arithmetic": [
+          324,
+          491
+        ],
+        "lane": 400
+      },
+      "branches": [
+        [
+          213,
+          "je",
+          521
+        ],
+        [
+          489,
+          "jne",
+          400
+        ],
+        [
+          515,
+          "jne",
+          272
+        ],
+        [
+          553,
+          "je",
+          574
+        ],
+        [
+          606,
+          "je",
+          631
+        ]
+      ],
+      "unwind": {
+        "fde": "0x125b5e8",
+        "source_fde": "5800000024000000000000007f0200000400000000410e10420e18420e20420e28420e30410e38470eb8204f0eb8404f0ea05183078c068d058e048f0386020316020e38410e30420e28420e20420e18420e10410e08410ea0510000",
+        "target_fde": "58000000e8df2100a00aaf027f02000004df9b0aff410e10420e18420e20420e28420e30410e38470eb8204f0eb8404f0ea05183078c068d058e048f0386020316020e38410e30420e28420e20420e18420e10410e08410ea0510000",
+        "cie": "0x103d604",
+        "source_cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "target_cie": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+        "personality_slot": "0x64efa28",
+        "lsda": "0x3051d8",
+        "table": "ffff010c890112d004009b01e4030000",
+        "regions": [
+          [
+            137,
+            18,
+            592
+          ],
+          [
+            155,
+            484,
+            0
+          ]
+        ]
+      },
+      "peers": {
+        "0x3d4a640": "node115-storage-checkpoint-scan-3d4a640",
+        "0x3d9da90": "node115-storage-checkpoint-rayon-3d9da90",
+        "0x3ebe950": "node115-storage-checkpoint-rayon-3ebe950",
+        "0x635de30": "node115-native-w3-tls-0320"
+      },
+      "local_helpers": {
+        "10par_extend": {
+          "target": "0x3d9da90",
+          "target_size": 769,
+          "source_size": 718,
+          "sha256": "e4adb226fd8b3225f99534597354e6e41a5c1a4624a5edc15253883618ddc75a",
+          "differences_outside_four_byte_fields": null
+        },
+        "6helper": {
+          "target": "0x3ebe950",
+          "target_size": 790,
+          "source_size": 774,
+          "sha256": "af2aa59d2bd9d1ee99c11cc5aec98b8982ecfdd26cafb8cfe619eadd1254472c",
+          "differences_outside_four_byte_fields": null
+        },
+        "12consume_iter": {
+          "target": "0x43d7470",
+          "target_size": 688,
+          "source_size": 672,
+          "sha256": "de90a2ca28a662e17caeb55b3f9f80598584bf4bb30ece3eef2d7f4e5256822b",
+          "differences_outside_four_byte_fields": null
+        },
+        "9in_worker": {
+          "target": "0x3b918a0",
+          "target_size": 215,
+          "source_size": 227,
+          "sha256": "c2d13e9c031ceb3f4663ed42ecaba56479d456fb4d6005dcbebc977e91231fcc",
+          "differences_outside_four_byte_fields": null
+        }
+      },
+      "xrefs": [
+        [
+          "0x3d4a9dd",
+          "e8ae160000",
+          "0x3d4c090"
+        ],
+        [
+          "0x3d4ab1f",
+          "e86c150000",
+          "0x3d4c090"
+        ],
+        [
+          "0x3d4c126",
+          "e865190500",
+          "0x3d9da90"
+        ],
+        [
+          "0x3d9db3b",
+          "e8100e1200",
+          "0x3ebe950"
+        ],
+        [
+          "0x3ebe9e8",
+          "e8838a5100",
+          "0x43d7470"
+        ],
+        [
+          "0x3ebea52",
+          "e8e94f70ff",
+          "0x35c3a40"
+        ],
+        [
+          "0x43d7560",
+          "e80b1e85ff",
+          "0x3c29370"
+        ],
+        [
+          "0x43d7578",
+          "e883eb2eff",
+          "0x36c6100"
+        ]
+      ],
+      "control": {
+        "symbol": "_ZN5batch22Batch$LT$T$C$F$C$G$GT$5apply17hb9772c0af5dea1bcE",
+        "raw": "554157415641554154534881ec0010000048c70424000000004881ec4808000048897c2410488b06488b7e18488b0048c1e80a48c74424180000000048c74424200800000048c744242800000000488994242808000048898c24300800004889842438080000f30f6f46084c8b7e08f30f7f8424400800004889bc2450080000488d7c2418488db42428080000e800000000488b4424184889442408488b44242048890424488b5c2428488d7c2418ba100800004c89feff15000000004885db0f84190100004869db10080000488b2c244801eb4c8da424280800004c8d6c24184c8b350000000049c7c7ffffffff90ba100800004c89e74c89ee41ffd6ba10080000488dbc24381000004889ee41ffd6488b84242810000048038424381800004889c1490f42cf480f43c8488b84243010000048898c242810000048038424401800004889c1490f42cf480f43c848898c243010000031c00f1f8000000000f30f6f844428080000660f6fc8660f71d108660f71f008660febc1f30f6f8c4438100000660f6fd1660f71d208660f71f108660febca660ffdc8660f6fc1660f71d008660f71f108660febc8f30f7f8c44280800004883c008483d00040000759fba100800004c89ef4c89e641ffd64881c5100800004839dd0f8511ffffff488d742418ba10080000488b7c2410ff1500000000488b4424084885c074134869f010080000488b3c2431d2ff15000000004881c4481800005b415c415d415e415f5dc34889c3488b4424184885c07414488b7c24204869f01008000031d2ff15000000004889dfe800000000",
+        "source_fde": "5400000024000000000000004c0200000400000000410e10420e18420e20420e28420e30410e38470eb8204f0e803183078c068d058e048f03860203f8010e38410e30420e28420e20420e18420e10410e08410e80310000",
+        "lsda": "ffff010c800112a304009201ba030000",
+        "r14_calls": [
+          251,
+          270,
+          460
+        ],
+        "fields": [
+          [
+            142,
+            "_ZN5rayon4iter6extend91_$LT$impl$u20$rayon..iter..ParallelExtend$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$10par_extend17h0dbf5e876c1c41f7E",
+            4,
+            -4
+          ],
+          [
+            185,
+            "memcpy",
+            9,
+            -4
+          ],
+          [
+            228,
+            "memcpy",
+            9,
+            -4
+          ],
+          [
+            496,
+            "memcpy",
+            9,
+            -4
+          ],
+          [
+            525,
+            "sdallocx",
+            9,
+            -4
+          ],
+          [
+            576,
+            "sdallocx",
+            9,
+            -4
+          ],
+          [
+            584,
+            "_Unwind_Resume",
+            4,
+            -4
+          ]
+        ]
+      }
+    },
+    {
+      "start": 64273936,
+      "end": 64274575,
+      "lane": "account",
+      "symbol": "_ZN5batch22Batch$LT$T$C$F$C$G$GT$5apply17hb9772c0af5dea1bcE",
+      "source_offset": 0,
+      "target_sha256": "8dcff258abe530c425450e04ca5802be56102bc6c889af6fd8f31be610208764",
+      "source_body_sha256": "8f832751c2a55c1bb785a2425d215e232f726961d0aa5f737a5042b0c3a58193",
+      "raw_equal": 612,
+      "differences": [
+        151,
+        152,
+        153,
+        206,
+        207,
+        208,
+        209,
+        236,
+        237,
+        238,
+        239,
+        541,
+        542,
+        543,
+        544,
+        570,
+        571,
+        572,
+        573,
+        627,
+        628,
+        629,
+        630,
+        635,
+        636,
+        637,
+        638
+      ],
+      "unmasked": 611,
+      "relocations": [
+        {
+          "offset": 151,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN5rayon4iter6extend91_$LT$impl$u20$rayon..iter..ParallelExtend$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$10par_extend17h0dbf5e876c1c41f7E",
+          "destination": "0x3d9c4c0",
+          "binding": null
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "destination": "0x64df508",
+          "binding": [
+            "glob",
+            "memcpy"
+          ]
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "destination": "0x64df508",
+          "binding": [
+            "glob",
+            "memcpy"
+          ]
+        },
+        {
+          "offset": 541,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "destination": "0x64df508",
+          "binding": [
+            "glob",
+            "memcpy"
+          ]
+        },
+        {
+          "offset": 570,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "sdallocx",
+          "destination": "0x64df4a0",
+          "binding": [
+            "relative",
+            104193584
+          ]
+        },
+        {
+          "offset": 627,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "sdallocx",
+          "destination": "0x64df4a0",
+          "binding": [
+            "relative",
+            104193584
+          ]
+        },
+        {
+          "offset": 635,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50",
+          "binding": null
+        }
+      ],
+      "operations": {
+        "instructions": 129,
+        "stack": 10344,
+        "copies": [
+          [
+            6216,
+            "item"
+          ],
+          [
+            24,
+            8280
+          ],
+          [
+            2088,
+            "item"
+          ],
+          [
+            8280,
+            24
+          ]
+        ],
+        "calls": [
+          [
+            150,
+            64603328
+          ],
+          [
+            204,
+            105772296
+          ],
+          [
+            539,
+            105772296
+          ],
+          [
+            568,
+            105772192
+          ],
+          [
+            625,
+            105772192
+          ],
+          [
+            634,
+            104794704
+          ]
+        ],
+        "arithmetic": [
+          324,
+          491
+        ],
+        "lane": 400
+      },
+      "branches": [
+        [
+          213,
+          "je",
+          521
+        ],
+        [
+          489,
+          "jne",
+          400
+        ],
+        [
+          515,
+          "jne",
+          272
+        ],
+        [
+          553,
+          "je",
+          574
+        ],
+        [
+          606,
+          "je",
+          631
+        ]
+      ],
+      "unwind": {
+        "fde": "0x125b58c",
+        "source_fde": "5800000024000000000000007f0200000400000000410e10420e18420e20420e28420e30410e38470eb8204f0eb8404f0ea05183078c068d058e048f0386020316020e38410e30420e28420e20420e18420e10410e08410ea0510000",
+        "target_fde": "580000008cdf21007c08af027f020000042b9c0aff410e10420e18420e20420e28420e30410e38470eb8204f0eb8404f0ea05183078c068d058e048f0386020316020e38410e30420e28420e20420e18420e10410e08410ea0510000",
+        "cie": "0x103d604",
+        "source_cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "target_cie": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+        "personality_slot": "0x64efa28",
+        "lsda": "0x3051c8",
+        "table": "ffff010c890112d004009b01e4030000",
+        "regions": [
+          [
+            137,
+            18,
+            592
+          ],
+          [
+            155,
+            484,
+            0
+          ]
+        ]
+      },
+      "peers": {
+        "0x3d4acf0": "node115-storage-checkpoint-scan-3d4acf0",
+        "0x3d9c4c0": "node115-storage-checkpoint-rayon-3d9c4c0",
+        "0x3ebe630": "node115-storage-checkpoint-rayon-3ebe630",
+        "0x635de30": "node115-native-w3-tls-0320"
+      },
+      "local_helpers": {
+        "10par_extend": {
+          "target": "0x3d9c4c0",
+          "target_size": 769,
+          "source_size": 718,
+          "sha256": "e4adb226fd8b3225f99534597354e6e41a5c1a4624a5edc15253883618ddc75a",
+          "differences_outside_four_byte_fields": null
+        },
+        "6helper": {
+          "target": "0x3ebe630",
+          "target_size": 790,
+          "source_size": 790,
+          "sha256": "718b4c123b1433e529c66ddf95a1c3bc771391e99e17245b673957dd3efced61",
+          "differences_outside_four_byte_fields": 364
+        },
+        "12consume_iter": {
+          "target": "0x43d79b0",
+          "target_size": 656,
+          "source_size": 640,
+          "sha256": "463c04e680ebf8929fa5fa89ae34c3f06e942952b67e01e5c5c8f27efd111773",
+          "differences_outside_four_byte_fields": null
+        },
+        "9in_worker": {
+          "target": "0x3b91300",
+          "target_size": 215,
+          "source_size": 227,
+          "sha256": "c2d13e9c031ceb3f4663ed42ecaba56479d456fb4d6005dcbebc977e91231fcc",
+          "differences_outside_four_byte_fields": null
+        }
+      },
+      "xrefs": [
+        [
+          "0x3d4b0fd",
+          "e80e0d0000",
+          "0x3d4be10"
+        ],
+        [
+          "0x3d4b23f",
+          "e8cc0b0000",
+          "0x3d4be10"
+        ],
+        [
+          "0x3d4bea6",
+          "e815060500",
+          "0x3d9c4c0"
+        ],
+        [
+          "0x3d9c56b",
+          "e8c0201200",
+          "0x3ebe630"
+        ],
+        [
+          "0x3ebe6cf",
+          "e8dc925100",
+          "0x43d79b0"
+        ],
+        [
+          "0x3ebe739",
+          "e8025370ff",
+          "0x35c3a40"
+        ],
+        [
+          "0x43d7a83",
+          "e8081685ff",
+          "0x3c29090"
+        ],
+        [
+          "0x43d7a9b",
+          "e860e62eff",
+          "0x36c6100"
+        ]
+      ],
+      "control": {
+        "symbol": "_ZN5batch22Batch$LT$T$C$F$C$G$GT$5apply17hb9772c0af5dea1bcE",
+        "raw": "554157415641554154534881ec0010000048c70424000000004881ec4808000048897c2410488b06488b7e18488b0048c1e80a48c74424180000000048c74424200800000048c744242800000000488994242808000048898c24300800004889842438080000f30f6f46084c8b7e08f30f7f8424400800004889bc2450080000488d7c2418488db42428080000e800000000488b4424184889442408488b44242048890424488b5c2428488d7c2418ba100800004c89feff15000000004885db0f84190100004869db10080000488b2c244801eb4c8da424280800004c8d6c24184c8b350000000049c7c7ffffffff90ba100800004c89e74c89ee41ffd6ba10080000488dbc24381000004889ee41ffd6488b84242810000048038424381800004889c1490f42cf480f43c8488b84243010000048898c242810000048038424401800004889c1490f42cf480f43c848898c243010000031c00f1f8000000000f30f6f844428080000660f6fc8660f71d108660f71f008660febc1f30f6f8c4438100000660f6fd1660f71d208660f71f108660febca660ffdc8660f6fc1660f71d008660f71f108660febc8f30f7f8c44280800004883c008483d00040000759fba100800004c89ef4c89e641ffd64881c5100800004839dd0f8511ffffff488d742418ba10080000488b7c2410ff1500000000488b4424084885c074134869f010080000488b3c2431d2ff15000000004881c4481800005b415c415d415e415f5dc34889c3488b4424184885c07414488b7c24204869f01008000031d2ff15000000004889dfe800000000",
+        "source_fde": "5400000024000000000000004c0200000400000000410e10420e18420e20420e28420e30410e38470eb8204f0e803183078c068d058e048f03860203f8010e38410e30420e28420e20420e18420e10410e08410e80310000",
+        "lsda": "ffff010c800112a304009201ba030000",
+        "r14_calls": [
+          251,
+          270,
+          460
+        ],
+        "fields": [
+          [
+            142,
+            "_ZN5rayon4iter6extend91_$LT$impl$u20$rayon..iter..ParallelExtend$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$10par_extend17h0dbf5e876c1c41f7E",
+            4,
+            -4
+          ],
+          [
+            185,
+            "memcpy",
+            9,
+            -4
+          ],
+          [
+            228,
+            "memcpy",
+            9,
+            -4
+          ],
+          [
+            496,
+            "memcpy",
+            9,
+            -4
+          ],
+          [
+            525,
+            "sdallocx",
+            9,
+            -4
+          ],
+          [
+            576,
+            "sdallocx",
+            9,
+            -4
+          ],
+          [
+            584,
+            "_Unwind_Resume",
+            4,
+            -4
+          ]
+        ]
+      }
+    },
+    {
+      "start": 64273296,
+      "end": 64273935,
+      "lane": "contract",
+      "symbol": "_ZN5batch22Batch$LT$T$C$F$C$G$GT$5apply17hb9772c0af5dea1bcE",
+      "source_offset": 0,
+      "target_sha256": "e170540ad809429c5b50038b50faefc5faa6e8a3f15beffa920b3c9022bd3b26",
+      "source_body_sha256": "8f832751c2a55c1bb785a2425d215e232f726961d0aa5f737a5042b0c3a58193",
+      "raw_equal": 612,
+      "differences": [
+        151,
+        152,
+        153,
+        206,
+        207,
+        208,
+        209,
+        236,
+        237,
+        238,
+        239,
+        541,
+        542,
+        543,
+        544,
+        570,
+        571,
+        572,
+        573,
+        627,
+        628,
+        629,
+        630,
+        635,
+        636,
+        637,
+        638
+      ],
+      "unmasked": 611,
+      "relocations": [
+        {
+          "offset": 151,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN5rayon4iter6extend91_$LT$impl$u20$rayon..iter..ParallelExtend$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$10par_extend17h0dbf5e876c1c41f7E",
+          "destination": "0x3d9d480",
+          "binding": null
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "destination": "0x64df508",
+          "binding": [
+            "glob",
+            "memcpy"
+          ]
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "destination": "0x64df508",
+          "binding": [
+            "glob",
+            "memcpy"
+          ]
+        },
+        {
+          "offset": 541,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "destination": "0x64df508",
+          "binding": [
+            "glob",
+            "memcpy"
+          ]
+        },
+        {
+          "offset": 570,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "sdallocx",
+          "destination": "0x64df4a0",
+          "binding": [
+            "relative",
+            104193584
+          ]
+        },
+        {
+          "offset": 627,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "sdallocx",
+          "destination": "0x64df4a0",
+          "binding": [
+            "relative",
+            104193584
+          ]
+        },
+        {
+          "offset": 635,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50",
+          "binding": null
+        }
+      ],
+      "operations": {
+        "instructions": 129,
+        "stack": 10344,
+        "copies": [
+          [
+            6216,
+            "item"
+          ],
+          [
+            24,
+            8280
+          ],
+          [
+            2088,
+            "item"
+          ],
+          [
+            8280,
+            24
+          ]
+        ],
+        "calls": [
+          [
+            150,
+            64607360
+          ],
+          [
+            204,
+            105772296
+          ],
+          [
+            539,
+            105772296
+          ],
+          [
+            568,
+            105772192
+          ],
+          [
+            625,
+            105772192
+          ],
+          [
+            634,
+            104794704
+          ]
+        ],
+        "arithmetic": [
+          324,
+          491
+        ],
+        "lane": 400
+      },
+      "branches": [
+        [
+          213,
+          "je",
+          521
+        ],
+        [
+          489,
+          "jne",
+          400
+        ],
+        [
+          515,
+          "jne",
+          272
+        ],
+        [
+          553,
+          "je",
+          574
+        ],
+        [
+          606,
+          "je",
+          631
+        ]
+      ],
+      "unwind": {
+        "fde": "0x125b530",
+        "source_fde": "5800000024000000000000007f0200000400000000410e10420e18420e20420e28420e30410e38470eb8204f0eb8404f0ea05183078c068d058e048f0386020316020e38410e30420e28420e20420e18420e10410e08410ea0510000",
+        "target_fde": "5800000030df21005806af027f02000004779c0aff410e10420e18420e20420e28420e30410e38470eb8204f0eb8404f0ea05183078c068d058e048f0386020316020e38410e30420e28420e20420e18420e10410e08410ea0510000",
+        "cie": "0x103d604",
+        "source_cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "target_cie": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+        "personality_slot": "0x64efa28",
+        "lsda": "0x3051b8",
+        "table": "ffff010c890112d004009b01e4030000",
+        "regions": [
+          [
+            137,
+            18,
+            592
+          ],
+          [
+            155,
+            484,
+            0
+          ]
+        ]
+      },
+      "peers": {
+        "0x3d4b410": "node115-storage-checkpoint-scan-3d4b410",
+        "0x3d9d480": "node115-storage-checkpoint-rayon-3d9d480",
+        "0x3ec15a0": "node115-storage-checkpoint-rayon-3ec15a0",
+        "0x635de30": "node115-native-w3-tls-0320"
+      },
+      "local_helpers": {
+        "10par_extend": {
+          "target": "0x3d9d480",
+          "target_size": 769,
+          "source_size": 718,
+          "sha256": "e4adb226fd8b3225f99534597354e6e41a5c1a4624a5edc15253883618ddc75a",
+          "differences_outside_four_byte_fields": null
+        },
+        "6helper": {
+          "target": "0x3ec15a0",
+          "target_size": 790,
+          "source_size": 790,
+          "sha256": "26eaa1c00e5007890ae20b5346aeeff143ff12057fba721de47387b3abb44bd4",
+          "differences_outside_four_byte_fields": 358
+        },
+        "12consume_iter": {
+          "target": "0x43d7720",
+          "target_size": 656,
+          "source_size": 640,
+          "sha256": "33021d400a627bf03e002cccdf82cb39bd8963c5521bc869f194800bfbe04dfc",
+          "differences_outside_four_byte_fields": null
+        },
+        "9in_worker": {
+          "target": "0x3b91bd0",
+          "target_size": 215,
+          "source_size": 227,
+          "sha256": "c2d13e9c031ceb3f4663ed42ecaba56479d456fb4d6005dcbebc977e91231fcc",
+          "differences_outside_four_byte_fields": null
+        }
+      },
+      "xrefs": [
+        [
+          "0x3d4b72c",
+          "e85f040000",
+          "0x3d4bb90"
+        ],
+        [
+          "0x3d4b8e7",
+          "e8a4020000",
+          "0x3d4bb90"
+        ],
+        [
+          "0x3d4bc26",
+          "e855180500",
+          "0x3d9d480"
+        ],
+        [
+          "0x3d9d52b",
+          "e870401200",
+          "0x3ec15a0"
+        ],
+        [
+          "0x3ec163c",
+          "e8df605100",
+          "0x43d7720"
+        ],
+        [
+          "0x3ec16a6",
+          "e8952370ff",
+          "0x35c3a40"
+        ],
+        [
+          "0x43d77f5",
+          "e8161a85ff",
+          "0x3c29210"
+        ],
+        [
+          "0x43d780d",
+          "e8eee82eff",
+          "0x36c6100"
+        ]
+      ],
+      "control": {
+        "symbol": "_ZN5batch22Batch$LT$T$C$F$C$G$GT$5apply17hb9772c0af5dea1bcE",
+        "raw": "554157415641554154534881ec0010000048c70424000000004881ec4808000048897c2410488b06488b7e18488b0048c1e80a48c74424180000000048c74424200800000048c744242800000000488994242808000048898c24300800004889842438080000f30f6f46084c8b7e08f30f7f8424400800004889bc2450080000488d7c2418488db42428080000e800000000488b4424184889442408488b44242048890424488b5c2428488d7c2418ba100800004c89feff15000000004885db0f84190100004869db10080000488b2c244801eb4c8da424280800004c8d6c24184c8b350000000049c7c7ffffffff90ba100800004c89e74c89ee41ffd6ba10080000488dbc24381000004889ee41ffd6488b84242810000048038424381800004889c1490f42cf480f43c8488b84243010000048898c242810000048038424401800004889c1490f42cf480f43c848898c243010000031c00f1f8000000000f30f6f844428080000660f6fc8660f71d108660f71f008660febc1f30f6f8c4438100000660f6fd1660f71d208660f71f108660febca660ffdc8660f6fc1660f71d008660f71f108660febc8f30f7f8c44280800004883c008483d00040000759fba100800004c89ef4c89e641ffd64881c5100800004839dd0f8511ffffff488d742418ba10080000488b7c2410ff1500000000488b4424084885c074134869f010080000488b3c2431d2ff15000000004881c4481800005b415c415d415e415f5dc34889c3488b4424184885c07414488b7c24204869f01008000031d2ff15000000004889dfe800000000",
+        "source_fde": "5400000024000000000000004c0200000400000000410e10420e18420e20420e28420e30410e38470eb8204f0e803183078c068d058e048f03860203f8010e38410e30420e28420e20420e18420e10410e08410e80310000",
+        "lsda": "ffff010c800112a304009201ba030000",
+        "r14_calls": [
+          251,
+          270,
+          460
+        ],
+        "fields": [
+          [
+            142,
+            "_ZN5rayon4iter6extend91_$LT$impl$u20$rayon..iter..ParallelExtend$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$10par_extend17h0dbf5e876c1c41f7E",
+            4,
+            -4
+          ],
+          [
+            185,
+            "memcpy",
+            9,
+            -4
+          ],
+          [
+            228,
+            "memcpy",
+            9,
+            -4
+          ],
+          [
+            496,
+            "memcpy",
+            9,
+            -4
+          ],
+          [
+            525,
+            "sdallocx",
+            9,
+            -4
+          ],
+          [
+            576,
+            "sdallocx",
+            9,
+            -4
+          ],
+          [
+            584,
+            "_Unwind_Resume",
+            4,
+            -4
+          ]
+        ]
+      }
+    }
+  ]
+}
