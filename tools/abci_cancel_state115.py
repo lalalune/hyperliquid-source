@@ -545,6 +545,8 @@ def adjacent_equal(a, b):
 def map_plan(count, duplicate, small_limit, compact_limit):
     if type(count) is not int or not 0 <= count < (1 << 64) or type(duplicate) is not bool:
         raise ValueError('invalid map model input')
+    if type(small_limit) is not int or type(compact_limit) is not int:
+        raise ValueError('map limits must be exact int')
     if count < 2:
         if duplicate:
             raise ValueError('a single entry has no adjacent pair')
@@ -561,6 +563,8 @@ def clone_count_case(count, limit, stride):
     """Model the selected count guard, leaving allocation results unknown."""
     if type(count) is not int or not 0 <= count < (1 << 64):
         raise ValueError('count is not a u64')
+    if type(limit) is not int or type(stride) is not int:
+        raise ValueError('clone limit and stride must be exact int')
     if count > limit:
         return 'size-error', None
     if count == 0:
