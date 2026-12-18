@@ -52,7 +52,13 @@ def rotation(node, link, drain, control=False):
         o = field['offset']
         addr, target, role = ROTATION[o]
         src = dest(code, va, o)
-        require(field['kind'] == (9 if target else 2) and field['addend'] == -4
+        # A local Display callback can use .text plus a section addend.
+        addend = field['addend']
+        if addr == 0x15ebba0 and addend != -4:
+            require(link.secs['.text']['addr']+addend+4 == src, 'Display section addend')
+        else:
+            require(addend == -4, 'rotation addend')
+        require(field['kind'] == (9 if target else 2)
                 and dest(native, ROTATE, o) == addr and mapping.setdefault(addr, src) == src,
                 'rotation operand')
         item = dict(offset=o, target=addr, source=src)
