@@ -105,3 +105,63 @@ empty and signature drains at 0x3911120, 0x3909ff0 and 0x3909890 build to
 personality, vtables, data placement, the full denominator and integrated
 node identity remain open. Next isolate the tree drain code generation
 shared by the validator drop and the insertion at 0x3cdf6b0.
+
+## Following the five tree drains
+
+The [Wave 20 library census](../RE-002-node115-wave20-mono-link/)
+records cg2 for all five tree iterators. To test whether those bodies
+also occur in the typed tracker build, run the same comparison with
+two codegen units for the final binary crate. The only extra compiler
+argument is `-Ccodegen-units=2`. The base rlib and locked dependencies
+keep the original settings. The earlier 16-unit result remains a
+separate comparison. Run from the same directory with the tools above.
+
+```sh
+p=research/work-items/RE-010-i3917-bridge-linked-decisions
+python3 -B "$p/linked.py" --drains
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
+
+[Two clean builds](drains.log) connect all ten tracker cleanup calls
+to five complete result drops, three second-map drops and five distinct
+IntoIter::dying_next bodies. Starting at the compiled calls distinguishes
+the four 938-byte cases without picking a function by byte similarity.
+[The records](drains.json) retain all 13 FDE comparisons and the
+[unmodified linked symbols](drains.bin) in record order.
+
+| Tree drain range | Inferred key and value | Leaf / internal sizes | Raw equal | Equal outside RELA |
+| --- | --- | ---: | ---: | ---: |
+| 0x3911120..0x39114ca | Digest, unit | 368 / 464 | 906/938 | 906/906 |
+| 0x39094e0..0x390988a | Address, unit | 232 / 328 | 906/938 | 906/906 |
+| 0x3909ff0..0x390a332 | NoVoter, unit | 16 / 112 | 802/834 | 802/802 |
+| 0x3909890..0x3909c3a | Digest, Signature | 1160 / 1256 | 906/938 | 906/906 |
+| 0x39114d0..0x391187a | NoVoter, Signature | 808 / 904 | 906/938 | 906/906 |
+
+Each function has four static deallocation sites. The first and third
+call RBX after loading the deallocator from slot 0x64df4a0. The other
+two use that slot directly. ESI takes the larger size before CMOVE
+selects the smaller size. The 96-byte increase is consistent with twelve
+child pointers. Two PC-relative loads at the end identify navigate.rs
+600:48 and 198:39 in both images. Each precedes a call through the
+unwrap_failed slot (node 0x64df830). All five 20-byte exception tables
+agree in full. The uninhabited key cases are static specializations.
+No populated tree of such keys is inferred.
+
+Across the 13 physical extents 6518/6813 bytes agree raw and 6501/6501
+outside 78 actual four-byte fields. The two pairs of result-drop twins
+leave 11 distinct layouts with 5861/5861 outside 65 fields. The five
+drains alone contribute 4426/4426 outside 40 fields. The verifier
+rejects mutations as above and an eight-byte size change for each
+drain. For the two unit-payload results it checks the compiler's Votes
+drop symbol at both call sites instead of a triple drop symbol.
+
+These results overlap the earlier eight cleanup functions. No new
+registry or gate credit. The two-unit deposit wrapper has 680 bytes
+against 682. The epoch
+and withdrawal wrappers have equal lengths but differ in 127 and 128
+bytes outside the seven relocation fields in each. The controls retain
+their complete compiler output, with no alignment for unequal extents.
+These comparisons cannot establish a simultaneous match for both
+builds or the original build profile. Next isolate which compilation
+boundary preserves the 16-unit wrappers and the two-unit tree drains
+in one image.
