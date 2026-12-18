@@ -32,6 +32,11 @@ def register(packet):
     path = ROOT / "research" / "byte-windows.json"
     registry = json.loads(path.read_text())
     prefix = mod.WINDOW_PREFIX
+    # Every id starts with the empty string, so an empty (or non-string)
+    # prefix would treat the whole registry -- inline and sharded -- as
+    # this packet's old rows and replace all of it with the delta.
+    if type(prefix) is not str or not prefix:
+        raise SystemExit("census WINDOW_PREFIX must be a non-empty string")
     kept = [w for w in registry["windows"] if not w["id"].startswith(prefix)]
     # Prefix rows may have been moved into shards by shard_byte_windows.py;
     # they are replaced too, or re-registering a packet would leave the
