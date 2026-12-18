@@ -160,6 +160,18 @@ def main():
     except ValueError:
         check(True, "bool hook pointer refused")
 
+    # A child chain far deeper than the eight unrolled links (and
+    # deeper than the Python recursion limit) destroys innermost
+    # first, exactly like the native recursion.
+    depth = 5000
+    head = Node("n0")
+    cursor = head
+    for i in range(1, depth):
+        cursor.child = Node("n%d" % i)
+        cursor = cursor.child
+    check(node_order(head) == ["n%d" % i for i in range(depth - 1, -1, -1)],
+          "5000-deep child chain innermost first")
+
     print("%d checks pass" % CHECKS[0])
 
 
