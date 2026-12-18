@@ -102,9 +102,25 @@ def predicate(obj):
         needs = obj["needs"]
     except KeyError as exc:
         raise ValueError("missing object field: %s" % exc.args[0])
+    # needs is the five need ranges in instruction order: a dict
+    # would iterate its keys, a str/bytes its characters/byte
+    # values, none of which are ranges.
+    if type(needs) not in (list, tuple):
+        raise ValueError("needs must be an exact list/tuple")
     if len(needs) != 5:
         raise ValueError("needs must hold exactly five ranges")
-    for first, second, base in needs:
+    for element in needs:
+        # Each range is a (first, second, base) triple. Unpacking
+        # alone is shape-blind: a three-byte bytes element reads
+        # as its byte values, a three-key dict as its keys and a
+        # list aliases the triple, any of which can spell a
+        # nonzero need sum the object never held. Checked per
+        # element in order, so ranges after an early nonzero
+        # return stay unread.
+        if type(element) is not tuple or len(element) != 3:
+            raise ValueError(
+                "need range is not an exact (first, second, base) tuple")
+        first, second, base = element
         if need_sum(first, second, base) != 0:
             # The native predicate returns here without ever reading
             # the score array at obj+0xf38 (or the gate fields), so a
@@ -124,6 +140,14 @@ def predicate(obj):
             scores = obj["scores"]
         except KeyError as exc:
             raise ValueError("missing object field: %s" % exc.args[0])
+        # scores is the double array at [obj+0xf38]: bytes would
+        # be scanned as byte values (b"\x01" meets the 1.0
+        # threshold), a dict by integer key and a str by
+        # character. Checked only once the gate admits an index,
+        # so the nonzero-need and negative-bound arms above never
+        # read it.
+        if type(scores) not in (list, tuple):
+            raise ValueError("scores must be an exact list/tuple")
         if index >= len(scores):
             raise ValueError("score scan ran past the scores list")
         score = scores[index]
