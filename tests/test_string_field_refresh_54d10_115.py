@@ -97,3 +97,20 @@ def test_capacities_read_at_qword_width():
     dest, frees = refresh_string_field(
         heap(b"old", -1), heap(b"v", 16))
     assert frees == [("old", 0)]
+
+
+def test_non_bool_heap_and_non_bytes_data_are_rejected():
+    for bad in ({"data": b"new", "heap": "yes", "capacity": 32},
+                {"data": b"new", "heap": 1, "capacity": 32},
+                {"data": "new", "heap": False, "capacity": None},
+                {"data": bytearray(b"new"), "heap": False,
+                 "capacity": None},
+                {"data": [110, 101, 119], "heap": True, "capacity": 32}):
+        try:
+            refresh_string_field(sso(b"old"), bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for %r" % (bad,))
+    dest, frees = refresh_string_field(sso(b"old"), sso(b"new"))
+    assert dest == sso(b"new") and frees == []
