@@ -1,0 +1,137 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+1512b63b0693e4cdf06cf32eaf36e4ada0bc4d007a8eae6fc5c697f1cc73c39f  research/work-items/RE-005-action-pretty-25e33a0/driver.rs
+5ff9668a89ab0c7a58db4a5c7fe3529eb413db760d98d004ac97decbce02dccb  research/work-items/RE-005-action-pretty-25e33a0/fields.rs
+605592b945dc9ef919b8e371703bddadeb9ffd2fa8f91754b6c79bae3318491b  research/work-items/RE-005-i3912-pretty-signature/profile.py
+da9cc2dc8edcc852042dd953ec805c7a4e19ad8bf67a6e99b8e509278f23fcde  work/pretty74c/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/pretty74c/ordinary/src/error.rs
+work/pretty74c/ordinary
+0000000000404864 0000000000000780 t tagged_arm_rmp::arms::CancelAction::serialize
+0000000000405648 0000000000001186 t tagged_arm_rmp::arms::UpdateUserLeverageAction::serialize
+0000000000406848 0000000000001186 t tagged_arm_rmp::arms::UpdateIsolatedMarginAction::serialize
+da9cc2dc8edcc852042dd953ec805c7a4e19ad8bf67a6e99b8e509278f23fcde  work/pretty74c/inline/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/pretty74c/inline/src/error.rs
+work/pretty74c/inline
+0000000000404368 0000000000000780 t tagged_arm_rmp::arms::CancelAction::serialize
+0000000000405152 0000000000001182 t tagged_arm_rmp::arms::UpdateUserLeverageAction::serialize
+0000000000406336 0000000000001182 t tagged_arm_rmp::arms::UpdateIsolatedMarginAction::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+1512b63b0693e4cdf06cf32eaf36e4ada0bc4d007a8eae6fc5c697f1cc73c39f  research/work-items/RE-005-action-pretty-25e33a0/driver.rs
+5ff9668a89ab0c7a58db4a5c7fe3529eb413db760d98d004ac97decbce02dccb  research/work-items/RE-005-action-pretty-25e33a0/fields.rs
+605592b945dc9ef919b8e371703bddadeb9ffd2fa8f91754b6c79bae3318491b  research/work-items/RE-005-i3912-pretty-signature/profile.py
+da9cc2dc8edcc852042dd953ec805c7a4e19ad8bf67a6e99b8e509278f23fcde  work/pretty74d/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/pretty74d/ordinary/src/error.rs
+work/pretty74d/ordinary
+0000000000404864 0000000000000780 t tagged_arm_rmp::arms::CancelAction::serialize
+0000000000405648 0000000000001186 t tagged_arm_rmp::arms::UpdateUserLeverageAction::serialize
+0000000000406848 0000000000001186 t tagged_arm_rmp::arms::UpdateIsolatedMarginAction::serialize
+da9cc2dc8edcc852042dd953ec805c7a4e19ad8bf67a6e99b8e509278f23fcde  work/pretty74d/inline/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/pretty74d/inline/src/error.rs
+work/pretty74d/inline
+0000000000404368 0000000000000780 t tagged_arm_rmp::arms::CancelAction::serialize
+0000000000405152 0000000000001182 t tagged_arm_rmp::arms::UpdateUserLeverageAction::serialize
+0000000000406336 0000000000001182 t tagged_arm_rmp::arms::UpdateIsolatedMarginAction::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 3152 2a2385b3f9f1b49788bce12e464ab8a26ac11095d6a12b22a078d539b4178368
+0x260fcc0 build and node sizes 753 784 unmasked differences not compared CFI different
+0x26077c0 build and node sizes 515 520 unmasked differences not compared CFI different
+u32 tail 0x243bf10 fixed differences [] CFI equal True
+0x243bf10 build and node sizes 5 321 unmasked differences not compared CFI different
+u32 tail 0x25fb8f0 fixed differences [] CFI equal True
+0x25fb8f0 build and node sizes 5 321 unmasked differences not compared CFI different
+0x231e050 build and node sizes 142 142 unmasked differences [] CFI different
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x1680e60 build and node sizes 18 18 unmasked differences not compared CFI equal
+0x231e050 build and node sizes 127 142 unmasked differences not compared CFI different
+0x1681e40 build and node sizes 25 25 unmasked differences not compared CFI equal
+0x25e33a0 UpdateUserLeverage 1080 / 1186 raw, 1070 / 1070 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Inline append control 1182 2a5f522bfa50fd4d60be87a67e5b156c76c53c02f81006bae4999fe9bd915075
+0x260fcc0 build and node sizes 753 784 unmasked differences not compared CFI different
+0x26077c0 build and node sizes 515 520 unmasked differences not compared CFI different
+u32 tail 0x243bf10 fixed differences [] CFI equal True
+0x243bf10 build and node sizes 5 321 unmasked differences not compared CFI different
+0x25fb780 build and node sizes 366 366 unmasked differences [] CFI equal
+0x231e050 build and node sizes 142 142 unmasked differences [] CFI different
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x1680e60 build and node sizes 18 18 unmasked differences not compared CFI equal
+0x231e050 build and node sizes 127 142 unmasked differences not compared CFI different
+0x1681e40 build and node sizes 25 25 unmasked differences not compared CFI equal
+0x25e4820 UpdateIsolatedMargin 1080 / 1186 raw, 1070 / 1070 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Inline append control 1182 39a70a06e1495195aca65c08c78b82b788fd5441a970f73d676349d5c780fa59
+0x260fcc0 build and node sizes 753 784 unmasked differences not compared CFI different
+0x26077c0 build and node sizes 515 520 unmasked differences not compared CFI different
+0x255ccc0 build and node sizes 1926 1739 unmasked differences not compared CFI different
+0x231e050 build and node sizes 142 142 unmasked differences [] CFI different
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x1680e60 build and node sizes 18 18 unmasked differences not compared CFI equal
+0x231e050 build and node sizes 127 142 unmasked differences not compared CFI different
+0x1681e40 build and node sizes 25 25 unmasked differences not compared CFI equal
+0x25e5ac0 Cancel 708 / 780 raw, 700 / 700 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Inline append control 780 b5c550c2420fc07d2b671dad8a304aff61413335cca5cf49acffac1216615873
+Cross-pair and client-order-id substitutions rejected.
+test_callee_reuse_requires_equivalence (tests.test_action_wire_evm_pretty_115.PrettyPayload.test_callee_reuse_requires_equivalence) ... ok
+test_compiler_fields_and_source_integrity (tests.test_action_wire_evm_pretty_115.PrettyPayload.test_compiler_fields_and_source_integrity) ... ok
+test_corrupt_fixed_and_masked_bytes (tests.test_action_wire_evm_pretty_115.PrettyPayload.test_corrupt_fixed_and_masked_bytes) ... ok
+test_data_beyond_the_displacements (tests.test_action_wire_evm_pretty_115.PrettyPayload.test_data_beyond_the_displacements) ... ok
+test_registry_charges_shared_code_separately (tests.test_action_wire_evm_pretty_115.PrettyPayload.test_registry_charges_shared_code_separately) ... ok
+test_whole_paths (tests.test_action_wire_evm_pretty_115.PrettyPayload.test_whole_paths) ... ok
+test_every_table_entry_and_variant_setup (tests.test_action_wire_enum_calls_115.EnumCalls.test_every_table_entry_and_variant_setup) ... ok
+test_historical_placement_and_each_shift (tests.test_action_wire_enum_calls_115.EnumCalls.test_historical_placement_and_each_shift) ... ok
+test_regenerate_and_compare (tests.test_action_wire_enum_calls_115.EnumCalls.test_regenerate_and_compare) ... ok
+test_unit_body_and_name_controls (tests.test_action_wire_enum_calls_115.EnumCalls.test_unit_body_and_name_controls) ... ok
+test_changed_direct_call_fails_despite_mask (tests.test_action_wire_cancel_binding_115.CancellationBinding.test_changed_direct_call_fails_despite_mask) ... ok
+test_crossing_the_two_collections_fails (tests.test_action_wire_cancel_binding_115.CancellationBinding.test_crossing_the_two_collections_fails) ... ok
+test_replay_and_rejected_competitor (tests.test_action_wire_cancel_binding_115.CancellationBinding.test_replay_and_rejected_competitor) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 9.055s
+
+OK
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0xe01f94 0x36b3f80 0x36b68fd 10621 50235b154ac1581b08b8792199e8ab38cc39576ab580b4bdfc2941f5d1a3301b
+FDE 0xef532c 0x46c9950 0x46c9b65 533 38c6567d3cd596b464850d4be5a6ddaf519837582cd736223884892b3bfabcd3
+FDE 0x1292c78 0x419faa0 0x419fe47 935 fb902747d8570ac8f4ad1503cdb70fe62a6fabbb9d14bb77c10800d85008374a
+FDE 0xef53bc 0x46c9d50 0x46c9f68 536 87cbb2ecd5870d77116cc7c0c9d2d427d38cc9a2a9a0933b50af1c6e92f44cfd
+FDE 0xe52148 0x3c25890 0x3c25ab4 548 4b056366fbb0212e85cf09e3c6cbffce1bed9f7870878fd1ef2000bac720241f
+FDE 0x1293184 0x41a4110 0x41a44b7 935 f184050ab6db93c7cf9c770d6fff4e312469f98e033372113a7c1154c580a0f8
+FDE 0xe5206c 0x3c24bf0 0x3c24dbe 462 1287c539cac76e749ee5d17788a865c89e7ab06cdc6405efee93862886649ca7
+FDE 0xd9ee34 0x2eabb50 0x2eabcde 398 a4ade37e9aec972480063da782bee7d212fa6a8aeac7a864ef3c36e1439fadf7
+FDE 0xe7d35c 0x41c6610 0x41c6824 532 12a2f7238376a185f77e1dff69f6ca4baaf4df4b5accdb48a69dd596d97fc2bd
+FDE 0xe5e57c 0x3d51450 0x3d517d5 901 a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96
+CancelByCloid 4 0x36b4f51 -> 0x46c9950 -> 0x419faa0 (241, 298, 558, 604) -> 0x46c9d50
+Cancel 3 0x36b543e -> 0x3c25890 -> 0x41a4110 (237, 298, 558, 604) -> 0x3c24bf0
+RELATIVE 0x144d68 0x64e4d08 -> 0x2eabb50
+named items: stride 20 asset/+16:u32 cloid/+0:16B -> 0x + 32 lowercase hex digits (d9 22)
+sibling: stride 16 a/+8:u32 o/+0:u64
+rejected 0x79a0dc slot
+rejected 0x79d5ca arm string
+rejected 0x79c734 arm string
+rejected 0x36b4f52 payload call
+rejected 0x46c9a00 collection call
+rejected 0x3c2594f collection call
+rejected 0x419fb91 item call
+rejected 0x419fbdf instruction 0x419fbdc
+rejected 0x41a424f instruction 0x41a424c
+rejected 0x46c9dc4 instruction 0x46c9dc1
+rejected 0x46c9e2e instruction 0x46c9e2a
+rejected 0x46c9e55 instruction 0x46c9e51
+rejected 0x46c9e5a instruction 0x46c9e51
+rejected 0x46c9e63 instruction 0x46c9e51
+rejected 0x46c9e66 hex slot
+rejected 0x144d78 hex RELATIVE
+rejected 0x46c9e71 string writer
+rejected 0x3c24cb8 instruction 0x3c24cb5
+rejected 0x3c24cca cancel integer writers
+rejected 0x46c99dc instruction 0x46c99d1
+rejected 0x46c9a48 instruction 0x46c9a44
+rejected 0x2eabb66 instruction 0x2eabb62
+rejected 0x455d40 hex alphabet
+rejected 0x2eabc53 instruction 0x2eabc50
+rejected 0x41c6629 instruction 0x41c6627
+rejected 0x41c66ad instruction 0x41c66a9
+rejected 0x46c9d78 instruction 0x46c9d6d
+rejected 0x46c9dfc instruction 0x46c9df7
+rejected 0x3c24c01 instruction 0x3c24bfc
