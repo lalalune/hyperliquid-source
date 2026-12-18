@@ -401,6 +401,22 @@ fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
                     !segments[7] as u8,
                 ));
             }
+            // An ISATAP interface identifier (`0000:5efe:a.b.c.d`,
+            // or `0200:5efe:a.b.c.d` when the IPv4 address is
+            // public, RFC 5214) embeds the client's IPv4 address in
+            // the last 32 bits under any prefix, so a client
+            // reaching the limiter through its ISATAP tunnel and
+            // directly over IPv4 would otherwise hold two buckets
+            // and twice the budget by alternating spellings, the
+            // same split the NAT64/translated arms above close.
+            if (segments[4] == 0 || segments[4] == 0x0200) && segments[5] == 0x5efe {
+                return IpAddr::V4(Ipv4Addr::new(
+                    (segments[6] >> 8) as u8,
+                    segments[6] as u8,
+                    (segments[7] >> 8) as u8,
+                    segments[7] as u8,
+                ));
+            }
             if segments[..6] == [0; 6] && !(segments[6] == 0 && segments[7] <= 1) {
                 return IpAddr::V4(Ipv4Addr::new(
                     (segments[6] >> 8) as u8,
@@ -883,6 +899,34 @@ mod tests {
         // A neighbouring 2001::/32 that is not Teredo (here the
         // benchmarking prefix 2001:0002::/48) keeps its own bucket.
         let other: IpAddr = "2001:2::34ff:8ef8".parse().unwrap();
+        assert_eq!(canonical_rate_limit_ip(other), other);
+    }
+
+    #[test]
+    fn isatap_spelling_shares_the_plain_ipv4_bucket() {
+        // 203.0.113.7 is cb00:7107; both ISATAP identifier forms
+        // (0000:5efe and the public-address 0200:5efe) embed it.
+        let plain: IpAddr = "203.0.113.7".parse().unwrap();
+        for spelling in ["fe80::5efe:cb00:7107", "2001:db8:1:2:200:5efe:cb00:7107"] {
+            let embedded: IpAddr = spelling.parse().unwrap();
+            assert_eq!(canonical_rate_limit_ip(embedded), plain, "{spelling}");
+        }
+        let embedded: IpAddr = "fe80::5efe:cb00:7107".parse().unwrap();
+        let mut limiter = InfoRequestRateLimiter::new(20, 60_000);
+        limiter
+            .check_and_record(UserIp(embedded), InfoRequestKind::Meta, 1_000, 0.0)
+            .unwrap();
+        // The plain spelling sees the ISATAP charge: one bucket, so
+        // a second Meta is over the 20 budget instead of opening a
+        // second bucket.
+        assert_eq!(limiter.used_weight(plain, 1_000), 20);
+        assert_eq!(limiter.entries.len(), 1);
+        assert!(limiter
+            .check_and_record(UserIp(plain), InfoRequestKind::Meta, 1_000, 0.0)
+            .is_err());
+        // A neighbouring identifier that is not ISATAP keeps its
+        // own IPv6 bucket.
+        let other: IpAddr = "fe80::5eff:cb00:7107".parse().unwrap();
         assert_eq!(canonical_rate_limit_ip(other), other);
     }
 }
