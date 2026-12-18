@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """RE-004 i3908 Batch 16: node #115 `assets` token flag map FDE byte matches.
 
-Targets 2 first-party FDEs (1,236 B, 2 distinct bodies), built from
-`#![forbid(unsafe_code)]` independently authored Rust with `rustc 1.95.0` ThinLTO.
+Targets one active first-party FDE (618 B) and preserves one superseded 618 B
+comparison as non-crediting lineage, built from `#![forbid(unsafe_code)]`
+independently authored Rust with `rustc 1.95.0` ThinLTO.
 
 Usage:
   --generate DEPS_DIR  rebuild bodies.bin + windows.json from post-ThinLTO objects
@@ -57,6 +58,15 @@ TARGET_SPECS = [
      'flags::set_flags_b (RE-004 i3908-b16 reconstruction; lead l1/src/spot_meta.rs)',
      'l1/src/spot_meta.rs:119:33, l1/src/spot_meta.rs:590:25', None),
 ]
+
+# The differing-callee census reviewed and registered the second FDE first.
+# Retain its B16 comparison, but never stage a second owner for the same bytes.
+SUPERSEDED_BY = {0x54c8980: 'node115-dcopy-54c8980'}
+SUPERSESSION_REASON = (
+    'Canonical differing-callee copy already owns this exact span; '
+    'B16 retains only non-crediting lineage and comparison evidence.'
+)
+CANONICAL_EVIDENCE = 'research/work-items/RE-001-node115-exact-copy-registration/differing.json'
 
 sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import compare, load_registry  # noqa: E402
@@ -191,8 +201,10 @@ def generate(deps_dir: Path):
     bodies_buf = bytearray()
     body_offsets = {}
     windows = []
+    superseded_windows = []
     relocations = []
     comparisons = []
+    active_comparisons = []
     raw_total = 0
     bytes_total = 0
 
@@ -203,7 +215,7 @@ def generate(deps_dir: Path):
         sz = end - start
         if sz < MIN_BYTES:
             raise ValueError(f'{hex(start)} below minimum size {MIN_BYTES}')
-        if overlaps(occ, start, end):
+        if start not in SUPERSEDED_BY and overlaps(occ, start, end):
             raise ValueError(f'{hex(start)}..{hex(end)} overlaps existing byte-windows.json')
         tb = tbytes(data, text, start, end)
         cands = [f for f in funcs if sym_substr in f['symbol'] and (dependency or CRATE in f['symbol'])]
@@ -254,9 +266,7 @@ def generate(deps_dir: Path):
         }
         if dependency:
             win['dependency'] = dependency
-        windows.append(win)
-        relocations.append(fn['relocations'])
-        comparisons.append({
+        comparison = {
             'id': wid,
             'start_hex': hex(start),
             'end_hex': hex(end),
@@ -271,9 +281,19 @@ def generate(deps_dir: Path):
             'relocation_qualified': res['relocation_qualified'],
             'raw_difference_offsets': res['raw_difference_offsets'],
             'non_relocation_difference_offsets': res['non_relocation_difference_offsets'],
-        })
-        raw_total += res['raw_equal_bytes']
-        bytes_total += res['bytes']
+        }
+        relocations.append(fn['relocations'])
+        comparisons.append(comparison)
+        if start in SUPERSEDED_BY:
+            win['superseded_by'] = SUPERSEDED_BY[start]
+            win['superseded_by_evidence'] = CANONICAL_EVIDENCE
+            win['supersession_reason'] = SUPERSESSION_REASON
+            superseded_windows.append(win)
+        else:
+            windows.append(win)
+            active_comparisons.append(comparison)
+            raw_total += res['raw_equal_bytes']
+            bytes_total += res['bytes']
 
     bodies_bytes = bytes(bodies_buf)
     (HERE / 'bodies.bin').write_bytes(bodies_bytes)
@@ -290,20 +310,24 @@ def generate(deps_dir: Path):
         'profile': PROFILE,
         'summary': {
             'windows': len(windows),
+            'superseded_windows': len(superseded_windows),
             'unique_bodies': len(body_offsets),
             'bytes': bytes_total,
+            'superseded_bytes': sum(w['end'] - w['start'] for w in superseded_windows),
             'raw_equal_bytes': raw_total,
-            'relocation_bytes': sum(c['relocation_bytes'] for c in comparisons),
-            'non_relocation_bytes': sum(c['non_relocation_bytes'] for c in comparisons),
+            'relocation_bytes': sum(c['relocation_bytes'] for c in active_comparisons),
+            'non_relocation_bytes': sum(c['non_relocation_bytes'] for c in active_comparisons),
             'bodies_bin_sha256': sha(bodies_bytes),
         },
         'windows': windows,
+        'superseded_windows': superseded_windows,
         'relocations': relocations,
         'comparisons': comparisons,
     }
     (HERE / 'windows.json').write_text(json.dumps(doc, indent=2) + '\n', encoding='utf-8')
-    print(f'Generated {len(windows)} windows ({bytes_total} B, raw_equal={raw_total} B, '
-          f'unique_bodies={len(body_offsets)}, bodies.bin={len(bodies_bytes)} B)')
+    print(f'Generated {len(windows)} active windows ({bytes_total} B, raw_equal={raw_total} B), '
+          f'{len(superseded_windows)} superseded; unique_bodies={len(body_offsets)}, '
+          f'bodies.bin={len(bodies_bytes)} B')
     return doc, bodies_bytes
 
 
@@ -347,10 +371,56 @@ def rebuild_and_check(doc, bodies):
         deps_dir = Path(td) / 'x86_64-unknown-linux-gnu/release/deps'
         funcs = load_compiled_funcs(deps_dir)
         by_sha = {sha(f['body']): f for f in funcs}
-        for w in doc['windows']:
+        for w in doc['windows'] + doc['superseded_windows']:
             want = w['source']['body_sha256']
             if want not in by_sha:
                 raise ValueError(f'Offline rebuild did not reproduce body {want} for {w["id"]}')
+
+
+def verify_superseded(doc, bodies, data, text, fde_end):
+    rows = doc.get('superseded_windows')
+    if not isinstance(rows, list) or {w['start'] for w in rows} != set(SUPERSEDED_BY):
+        raise ValueError('Superseded B16 lineage must contain exactly the canonical duplicate span')
+    registry = load_registry(ROOT, 'research/byte-windows.json')['windows']
+    for w in rows:
+        s, e = w['start'], w['end']
+        canonical_id = SUPERSEDED_BY[s]
+        if w['id'] != f'{PREFIX}{s:x}' or w['superseded_by'] != canonical_id:
+            raise ValueError(f'Invalid supersession lineage for {w["id"]}')
+        if w['superseded_by_evidence'] != CANONICAL_EVIDENCE or w['supersession_reason'] != SUPERSESSION_REASON:
+            raise ValueError(f'Missing canonical evidence lineage for {w["id"]}')
+        if fde_end.get(s) != e:
+            raise ValueError(f'Superseded window {w["id"]} is not its original exact FDE')
+        tb = tbytes(data, text, s, e)
+        if sha(tb) != w['target_body_sha256']:
+            raise ValueError(f'Superseded target digest mismatch for {w["id"]}')
+        boff = w['source']['offset']
+        sb = bodies[boff:boff + e - s]
+        if len(sb) != e - s or sha(sb) != w['source']['body_sha256']:
+            raise ValueError(f'Superseded source body mismatch for {w["id"]}')
+        pointer = w['relocations']['pointer']
+        if w['relocations']['path'] != f'{REL}/windows.json' or len(pointer) != 2 or pointer[0] != 'relocations':
+            raise ValueError(f'Invalid superseded relocation pointer for {w["id"]}')
+        rels = doc['relocations'][pointer[1]]
+        if not compare(sb, tb, rels)['relocation_qualified']:
+            raise ValueError(f'Superseded comparison no longer qualifies for {w["id"]}')
+        canonical = [x for x in registry if x['id'] == canonical_id]
+        if len(canonical) != 1:
+            raise ValueError(f'Canonical owner {canonical_id} must occur exactly once')
+        c = canonical[0]
+        if (c['start'], c['end'], c['target_body_sha256']) != (s, e, w['target_body_sha256']):
+            raise ValueError(f'Canonical owner extent/digest changed for {canonical_id}')
+        if c['source']['body_sha256'] != w['source']['body_sha256'] or c['evidence'] != CANONICAL_EVIDENCE:
+            raise ValueError(f'Canonical owner source/evidence changed for {canonical_id}')
+        if any(x['id'] == w['id'] for x in registry):
+            raise ValueError(f'Superseded B16 window must not receive active registry credit: {w["id"]}')
+        comparison = [x for x in doc['comparisons'] if x['id'] == w['id']]
+        if len(comparison) != 1 or comparison[0]['non_relocation_difference_offsets']:
+            raise ValueError(f'Missing preserved comparison evidence for {w["id"]}')
+    if doc['summary'].get('superseded_windows') != len(rows):
+        raise ValueError('Superseded summary count mismatch')
+    if doc['summary'].get('superseded_bytes') != sum(w['end'] - w['start'] for w in rows):
+        raise ValueError('Superseded summary byte count mismatch')
 
 
 def verify(doc=None, bodies=None, rebuild=False, quiet=False):
@@ -372,8 +442,8 @@ def verify(doc=None, bodies=None, rebuild=False, quiet=False):
 
     specs = {spec[0]: spec[4] for spec in TARGET_SPECS}
     for idx, w in enumerate(doc['windows']):
-        if w['start'] not in specs or w.get('dependency') != specs[w['start']]:
-            raise ValueError(f'Unexpected start or dependency tag in {w["id"]}')
+        if w['start'] not in specs or w['start'] in SUPERSEDED_BY or w.get('dependency') != specs[w['start']]:
+            raise ValueError(f'Unexpected active start or dependency tag in {w["id"]}')
         if w['component'] != 'assets' or w['target'] != 'node115':
             raise ValueError(f'Unexpected component/target in {w["id"]}')
         if not w['id'].startswith(PREFIX):
@@ -406,15 +476,19 @@ def verify(doc=None, bodies=None, rebuild=False, quiet=False):
         total_bytes += res['bytes']
         total_raw += res['raw_equal_bytes']
 
+    if seen_starts != set(specs) - set(SUPERSEDED_BY):
+        raise ValueError('The distinct active B16 FDE must be retained')
     if len(doc['windows']) != doc['summary']['windows'] or total_bytes != doc['summary']['bytes'] or total_raw != doc['summary']['raw_equal_bytes']:
         raise ValueError('Summary totals do not match verified windows')
+    verify_superseded(doc, bodies, data, text, fde_end)
 
     if rebuild:
         rebuild_and_check(doc, bodies)
 
     if not quiet:
-        print(f'Verified {len(doc["windows"])} complete FDEs, {sum("dependency" not in w for w in doc["windows"])} first-party '
-              f'({total_bytes} B, raw_equal={total_raw} B / {100.0*total_raw/total_bytes:.2f}%)')
+        print(f'Verified {len(doc["windows"])} active complete FDEs, {sum("dependency" not in w for w in doc["windows"])} first-party '
+              f'({total_bytes} B, raw_equal={total_raw} B / {100.0*total_raw/total_bytes:.2f}%), '
+              f'{len(doc["superseded_windows"])} canonical supersession')
     return len(doc['windows']), total_bytes, total_raw
 
 

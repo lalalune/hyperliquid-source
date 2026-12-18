@@ -33,11 +33,35 @@ class AssetsI3908B16TokenFlagMapsTest(unittest.TestCase):
 
     def test_verifier_passes(self):
         n, total, raw = self.census.verify(quiet=True)
-        self.assertEqual(n, 2)
-        self.assertEqual(total, 1236)
+        self.assertEqual(n, 1)
+        self.assertEqual(total, 618)
+        self.assertEqual(raw, 574)
         self.assertEqual(n, self.doc['summary']['windows'])
         self.assertEqual(total, self.doc['summary']['bytes'])
         self.assertEqual(raw, self.doc['summary']['raw_equal_bytes'])
+        self.assertEqual(self.doc['summary']['superseded_windows'], 1)
+        self.assertEqual(self.doc['summary']['superseded_bytes'], 618)
+
+    def test_superseded_duplicate_preserves_canonical_owner(self):
+        self.assertEqual([w['start'] for w in self.doc['windows']], [0x54c8710])
+        superseded, = self.doc['superseded_windows']
+        self.assertEqual(superseded['start'], 0x54c8980)
+        self.assertEqual(superseded['end'], 0x54c8bea)
+        self.assertEqual(superseded['superseded_by'], 'node115-dcopy-54c8980')
+        reg = byte_progress.load_registry(ROOT, 'research/byte-windows.json')['windows']
+        active_b16 = [w for w in reg if w['id'].startswith(PREFIX)]
+        self.assertEqual([w['id'] for w in active_b16], ['node115-fp-i3908-b16-assets-54c8710'])
+        canonical, = [w for w in reg if w['id'] == 'node115-dcopy-54c8980']
+        for key in ('start', 'end', 'target_body_sha256'):
+            self.assertEqual(canonical[key], superseded[key])
+        self.assertEqual(canonical['source']['body_sha256'], superseded['source']['body_sha256'])
+        self.assertEqual(canonical['evidence'], superseded['superseded_by_evidence'])
+
+    def test_broken_supersession_lineage_fails(self):
+        doc = json.loads(json.dumps(self.doc))
+        doc['superseded_windows'][0]['superseded_by_evidence'] = self.doc['superseded_windows'][0]['evidence']
+        with self.assertRaises(ValueError):
+            self.census.verify(doc=doc, bodies=self.bodies, quiet=True)
 
     def test_digest_prefix_and_attribution(self):
         self.assertEqual(self.doc['target']['sha256'], DIGEST)
