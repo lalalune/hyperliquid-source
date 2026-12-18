@@ -257,7 +257,7 @@ def inspect(p, node, t, integrated=False):
         return calls, rows
 
 
-def build(node, t, backend=None, integrated=False):
+def build(node, t, backend=None, integrated=False, batch=None):
     part = (CODE/"code.rs").read_text().replace("fn change(", "fn change_code(")
     part = part.replace("use layout::Code;", "use revm_bytecode::Bytecode as Code;")
     part = part.replace("ext_code_entry(k, v)", "[k.to_vec(), (*v).original().to_vec()].concat()")
@@ -278,6 +278,8 @@ def build(node, t, backend=None, integrated=False):
         source = source.replace("std::array::from_fn(|i| k[i])", "k.map(|b| b)")
         source = source.replace("many as *const (),", "many as *const (), copy_prefix as *const (), reserve_slots as *const (),")
         source += (HERE/"prefix.rs").read_text()
+    if batch:
+        source = batch.model(source)
     with TemporaryDirectory(dir="work") as path:
         p = Path(path)
         crates(p)
@@ -310,6 +312,8 @@ def build(node, t, backend=None, integrated=False):
             db_build = backend.configure(p, commands)
         for cmd in commands:
             sp.run(cmd, cwd=p, check=True)
+        if batch:
+            return batch.compare(p, node, t, source, [BUILD.split(), c.CARGO.split(), db_build, *commands])
         if integrated:
             calls, rows = inspect(p, node, t, True)
             return dict(target=SHA, source_sha256=sha(source.encode()), calls=calls, rows=rows,
