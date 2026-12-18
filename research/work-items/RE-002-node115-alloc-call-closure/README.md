@@ -57,10 +57,43 @@ Unregistered destinations by the RE-001 owner table:
 - First-party destinations are expected: library generics call out-of-line closures and element drops of the crate types
   they are instantiated for. They are not alloc work.
 
+## Data references ([data.py](data.py), [data-summary.json](data-summary.json), [data-refs.tsv](data-refs.tsv))
+
+`uestion: which data objects do the registered rust-alloc windows reference RIP-relatively, and how many of their bytes
+does the [data-object partition](../RE-002-node115-data-objects/README.md) already mark equal to a build?
+
+Method: decode the same pinned alloc extents with Capstone detail and keep every RIP-relative memory operand whose
+address lies in `.rodata`, `.data.rel.ro` or `.data`. Map each address to the partition object that holds it. The object
+rows used are pinned in [data-projection.tsv](data-projection.tsv) with the digest of the `objects.tsv.xz` they came from.
+
+Observations: 727 distinct addresses, each inside one object (none outside the partition). 727 objects, 21,522 bytes,
+8,677 of them equal to a build. Objects whose only owner is rust-alloc: 408 objects, 11,583 bytes, 3,872 equal.
+
+| Kind (rust-alloc only) | Objects | Bytes | Equal |
+| --- | ---: | ---: | ---: |
+| panic location | 220 | 5,280 | 1,536 |
+| text, referenced | 113 | 4,440 | 1,365 |
+| jump table | 48 | 864 | 292 |
+| Rust vtable | 22 | 784 | 480 |
+| binary data, referenced | 4 | 199 | 199 |
+| constant loaded by code | 1 | 16 | 0 |
+
+Shared objects (also used by other owners): 319 objects, 9,939 bytes, 4,805 equal; see `data-summary.json`.
+
+Cross-check: `objdump -d` finds 34 sites that reference `0x6465188`, each in a different pinned alloc window; `data-refs.tsv`
+records 34 alloc users. That Location (`library/alloc/src/collections/btree/node.rs` 1537:13, decoded by `data.py`) and
+`0x64651b8` (node.rs 1585:22) are each used by 34 registered alloc windows, yet the partition marks neither as equal.
+
+Inference: the equal count of the partition depends on which harnesses it compared (its `harnesses.txt`), and many alloc
+windows were registered after it ran. Rerunning that comparison with the current alloc harnesses is the likely way to
+raise the equal bytes; this packet does not do it.
+
+Unknowns: data reached only through other data (vtable slots, pointer tables) and objects referenced only by
+unregistered alloc functions are not counted here.
+
 ## Unknowns
 
-- Indirect calls (GOT slots, vtables, `call reg`) are not followed; data references (RIP-relative loads of `.rodata` and
-  `.data.rel.ro`) are not classified. Both are open closure work for this dependency.
+- Indirect calls (GOT slots, vtables, `call reg`) are not followed. Data references are counted in the section above.
 - The 178 unknown destinations have no owner in the RE-001 table. Their owner is not established here.
 - Owner labels of unregistered destinations come from `owners.tsv.gz` as pinned; they are leads, not proof.
 
@@ -69,5 +102,6 @@ Unregistered destinations by the RE-001 owner table:
 ```
 python3 research/work-items/RE-002-node115-alloc-call-closure/closure.py
 python3 research/work-items/RE-002-node115-alloc-call-closure/closure.py --refresh
+python3 research/work-items/RE-002-node115-alloc-call-closure/data.py
 python3 tools/run_tests.py --only tests/test_alloc_call_closure_115.py
 ```
