@@ -1,0 +1,47 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 48813312,
+      "end": 48813334,
+      "fde": 14275668,
+      "symbol": "_ZN101_$LT$hyper..client..connect..ExtraEnvelope$LT$T$GT$$u20$as$u20$hyper..client..connect..ExtraInner$GT$3set17h07177a40c9d3088cE.llvm.7683532913419617757",
+      "source_offset": 0,
+      "source_body_sha256": "0ab0fcc882807116de2749b69fc52939534356289df18018a73ea0b63d395c05",
+      "target_body_sha256": "a98289d5880d22db77ca7b4968d0ab764489c99551980bd6be856f01edb6625c",
+      "raw_equal": 18,
+      "relocations": [
+        {
+          "offset": 13,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4http10extensions10Extensions6insert17h0f65de07c02fe5feE",
+          "destination": 48792368,
+          "raw": "1faeffff"
+        }
+      ]
+    },
+    {
+      "start": 48817200,
+      "end": 48817205,
+      "fde": 14276032,
+      "symbol": "_ZN5tokio7runtime4task3raw7dealloc17h174741d209160645E",
+      "source_offset": 22,
+      "source_body_sha256": "e107656a39f28f121d9d26ec7a0398a07f96dba67ac342363e6ac5f87afcf829",
+      "target_body_sha256": "e107656a39f28f121d9d26ec7a0398a07f96dba67ac342363e6ac5f87afcf829",
+      "original": "e900000000",
+      "original_raw_equal": 1,
+      "raw_equal": 5,
+      "relocations": [],
+      "placement": {
+        "offset": 1,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_ZN4core3ptr351drop_in_place$LT$alloc..boxed..Box$LT$tokio..runtime..task..core..Cell$LT$tokio..runtime..blocking..task..BlockingTask$LT$$LT$hyper..client..connect..dns..GaiResolver$u20$as$u20$tower_service..Service$LT$hyper..client..connect..dns..Name$GT$$GT$..call..$u7b$$u7b$closure$u7d$$u7d$$GT$$C$tokio..runtime..blocking..schedule..BlockingSchedule$GT$$GT$$GT$17hd76bbc94c851f5c7E",
+        "destination": 48813856,
+        "witness": 48816605
+      }
+    }
+  ]
+}
