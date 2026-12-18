@@ -63,6 +63,8 @@ def classify(data, a0, b0, length, starts):
              (each copy has its own jump table).
     'other': none of these (reported, never ignored).
     """
+    if type(data) is not bytes or type(a0) is not int or type(b0) is not int or type(length) is not int or type(starts) is not set:
+        raise ValueError('classify inputs must be exact bytes, int addresses/length and set')
     A = read_va(data, a0, length)
     B = read_va(data, b0, length)
     ro = _ranges(data)['.rodata']
