@@ -5632,6 +5632,58 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-fp-delay-table-476be20",
+      "label": "Writer delay table construction and representation selection (0x476be20)",
+      "component": "transport",
+      "target": "node115",
+      "start": 74890784,
+      "end": 74891116,
+      "target_body_sha256": "33d91ec27ca501a9730ec96e013efe327199c4b4dc479ce25f28ec70f572f144",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-delay-table/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "30f76078dc0827dcc19ab8a15e23d40c39abfe43b1613c97c5f6869e0c8ca9fa"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-delay-table/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-delay-table/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-writer-drain-47718a0",
+      "label": "Drain writer delays and conditionally flush the report (0x47718a0)",
+      "component": "transport",
+      "target": "node115",
+      "start": 74913952,
+      "end": 74915257,
+      "target_body_sha256": "1f03b40af960018b1ae6b69c353db58e78b8e60e7c27210c753a6edab27c1180",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-writer-drain/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "061845f4a6bbde82cc6f7ddcc508009f524824a4fec945ba93f1d3db8e11e51d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-writer-drain/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-writer-drain/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
