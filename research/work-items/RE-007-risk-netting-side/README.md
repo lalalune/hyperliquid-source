@@ -377,3 +377,78 @@ taskset -c "$cpus" python3 -B "$p/convert.py" > work/netting-convert.log
 diff -u "$p/convert.log" work/netting-convert.log
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
+
+## Following the conversion vtables from one archive
+
+RE-007 #3916, base 19ef4f833e, same Linux x86-64 #115 digest above.
+Can the actual connected side and transition select the three Debug
+bodies in one compilation? The separate two-module probe did not
+establish which objects the side could reach.
+
+### Build and observations
+
+link.py compiles convert.rs with its quantity module public as a
+two-unit rlib, then builds the reader.rs experiment against it with
+ThinLTO and an import limit of 180. The two unsigned inputs now pass
+through those conversions. The scratch source path is remapped to
+`netting` for the rlib because it changes LLVM promotion suffixes.
+This is a code generation experiment. The original crate graph,
+names, flags and source locations remain unknown.
+
+Both conversions inline. The caller object's PC32 references name
+undefined symbols for the messages, vtables and Locations. Each
+resolves to a hidden definition in the corresponding conversion
+unit. The four fields of each inlined failure path agree with the
+out-of-line conversion after translating their offsets. The two
++24 ABS64 targets share the same base name and have distinct LLVM
+suffixes. The transition's two failures instead use one local table
+and an unpromoted method. The observed target addresses are ELF VAs.
+
+| Failure site | Table | Method | Method length | Raw equal |
+| --- | --- | --- | ---: | ---: |
+| 0x469bc55 | 0x6493768 | 0x4592980 | 291 | 247 |
+| 0x469bc7a | 0x6484120 | 0x41d5100 | 293 | 263 |
+| 0x448c152 and 0x448c900 | 0x648c598 | 0x43cce10 | 293 | 263 |
+
+The two transition blocks at object offsets +0x5b5 and +0xd7e each
+reproduce 37 bytes after placement of three PC32 fields and one
+GOTPCREL field, all four bytes wide with addend -4. The pointers
+select the same 43-byte message at 0x7d3212 and panic slot at
+0x64df6a0. The Locations at 0x648ba38 and 0x648b9f0 resolve to
+qtys/mod.rs lines 847 and 848, column 1. The source coordinates
+differ. These block comparisons earn no window credit.
+
+The two 293-byte functions have equal unplaced code. Their first
+literal addresses differ (0x7c805b and 0x7d0528). Both call the same
+0x46dc890 twice in the target. The archive references two different
+Rust symbols here. Each definition reproduces that 21-byte FDE
+after placement. Counting the target once leaves 17 existing helper
+addresses, 5,422 bytes, 5,106 raw-equal bytes and 84 relocation
+fields in this experiment. link.log records the four formatter
+comparisons, including the second placement of the unit helper.
+The script reproduces the caller, transition and 13 earlier helper
+records verbatim from reader.log and checks their transcript hash.
+The prior unwind caveat for 0x44e9f40 still applies.
+
+### Controls and limitations
+
+Both builds agree on selected code, relocations and frames. The
+existing per-byte corruption, one-byte boundary shifts and wrong
+edge checks run on the connected build. Changing only the rlib
+crate name to `amounts` leaves the 776 caller bytes unchanged and
+reverses the two formatter sizes. Either binding then fails the
+target extent check. Raw caller bytes alone cannot select the right
+methods. These results establish possible bindings, with no claim
+of linker folding, identical data layout or complete helper closure.
+The caller remains 776 versus 783 bytes and the transition 3,491
+versus 3,317. No masks span either mismatch. No registration or
+gate change. Next resolve the full-word tag tests and the backward
+overflow rejection path at 0x469bb51.
+
+```sh
+p=research/work-items/RE-007-risk-netting-side
+cpus=$(python3 -c 'import os; print(",".join(map(str,sorted(os.sched_getaffinity(0))[:4])))')
+taskset -c "$cpus" python3 -B "$p/link.py" > work/netting-link.log
+diff -u "$p/link.log" work/netting-link.log
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
