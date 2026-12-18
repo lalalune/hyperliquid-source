@@ -168,3 +168,52 @@ class ScalerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExactShapes(unittest.TestCase):
+    def test_negative_words_are_refused(self):
+        with self.assertRaises(cpu.ToolError):
+            tool.spec_scaler(0, 0, -1, 0, 2, 0)
+        with self.assertRaises(cpu.ToolError):
+            tool.spec_scaler(0, -5, 15, 0, 2, 0)
+
+    def test_bool_and_float_words_are_refused(self):
+        with self.assertRaises(cpu.ToolError):
+            tool.spec_scaler(0, 0, True, 0, 2, 0)
+        with self.assertRaises(cpu.ToolError):
+            tool.spec_scaler(1.0, 0, 15, 0, 2, 0)
+        with self.assertRaises(cpu.ToolError):
+            tool.spec_scaler(0, 0, 15, 0, 2, 1.5)
+
+    def test_negative_and_bool_counts_are_refused(self):
+        with self.assertRaises(cpu.ToolError):
+            tool.spec_scaler(0, 0, 15, 0, 2, -1)
+        with self.assertRaises(cpu.ToolError):
+            tool.spec_scaler(0, 0, 15, 0, True, 0)
+        with self.assertRaises(cpu.ToolError):
+            tool.spec_scaler(0, 0, 15, 0, 2, True)
+
+    def test_check_args_refuses_inexact_spellings(self):
+        with self.assertRaises(cpu.ToolError):
+            tool.check_args(1.5, 0, 15, 0, 2, 0)
+        with self.assertRaises(cpu.ToolError):
+            tool.check_args(0, 0, 15, 0, True, 0)
+        with self.assertRaises(cpu.ToolError):
+            tool.check_args(0, 0, 15, 0, 2, 1.5)
+
+    def test_record_shapes_are_exact(self):
+        with self.assertRaises(cpu.ToolError):
+            tool.parts(b"short")
+        with self.assertRaises(cpu.ToolError):
+            tool.pack(True, 0, 5)
+        with self.assertRaises(cpu.ToolError):
+            tool.pack(0, -1, 5)
+        with self.assertRaises(cpu.ToolError):
+            tool.pack(0, 0, -5)
+        with self.assertRaises(cpu.ToolError):
+            tool.half_even(True, 1, 2)
+
+    def test_genuine_words_still_scale(self):
+        self.assertEqual(tool.spec_scaler(0, 0, 15, 0, 2, 1), (("ok", 150), 0))
+        self.assertEqual(tool.spec_scaler(0, 0, 15, 0, 2, 20), (("err",), 0))
+        tool.check_args(0, 0, 15, 0, 2, 0)
