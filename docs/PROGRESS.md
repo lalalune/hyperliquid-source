@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 11929 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 11930 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 67,124,597/83,719,936 | 80.17755% |
-| Target .text bytes raw-equal | 64,359,686/83,719,936 | 76.87498% |
-| Target .text bytes relocation-qualified | 67,048,456/83,719,936 | 80.08661% |
+| Target .text bytes compared | 67,126,856/83,719,936 | 80.18025% |
+| Target .text bytes raw-equal | 64,361,873/83,719,936 | 76.87759% |
+| Target .text bytes relocation-qualified | 67,050,715/83,719,936 | 80.08931% |
 | Non-.text file-backed bytes compared | 6,496,005/22,176,096 | 29.29283% |
 | Non-.text file-backed bytes raw-equal | 6,496,005/22,176,096 | 29.29283% |
-| Whole-ELF bytes compared | 73,620,602/105,896,032 | 69.52159% |
-| Whole-ELF bytes raw-equal | 70,855,691/105,896,032 | 66.91062% |
+| Whole-ELF bytes compared | 73,622,861/105,896,032 | 69.52372% |
+| Whole-ELF bytes raw-equal | 70,857,878/105,896,032 | 66.91268% |
 | First-party .text bytes compared | 18,826,853/83,719,936 | 22.48790% |
-| Indexed unwind starts with a comparison window at the same address | 125,533/135,313 | 92.77231% |
+| Indexed unwind starts with a comparison window at the same address | 125,534/135,313 | 92.77305% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,800/11,929 | 98.92% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,801/11,930 | 98.92% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -82,7 +82,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
 | node115 | rust-alloc | 6,443,745/6,586,005 (97.84%) | 5,584/10,275 (54.35%) | 10,269/10,275 (99.94%) |
-| node115 | rust-core | 6,941,291/7,139,985 (97.22%) | 9,820/19,646 (49.98%) | 19,634/19,646 (99.94%) |
+| node115 | rust-core | 6,943,478/7,142,244 (97.22%) | 9,820/19,647 (49.98%) | 19,635/19,647 (99.94%) |
 | node115 | rust-std | 507,901/527,910 (96.21%) | 610/1,278 (47.73%) | 1,275/1,278 (99.77%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 25,561,984/26,905,081 (95.01%) | 36,548/59,522 (61.40%) | 59,405/59,522 (99.80%) |
@@ -149,11 +149,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 67,124,597/83,719,936 bytes (80.17755%). Raw-equal positions: 64,359,686/83,719,936 (76.87498%). Whole ELF reproduced: no.
+Compared .text: 67,126,856/83,719,936 bytes (80.18025%). Raw-equal positions: 64,361,873/83,719,936 (76.87759%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,496,005/22,176,096 bytes (29.29283%). Raw-equal positions: 6,496,005/22,176,096 (29.29283%).
 
-Of 135,313 node #115 unwind-index entries, 125,533 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 125,534 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -36500,11 +36500,12 @@ Of 135,313 node #115 unwind-index entries, 125,533 start at the address of a com
 | [evm drop_in_place<BuildBlockContext> (0x302b550)](../research/work-items/RE-011-evm-hyper-drop-3030f20/census.json) | `0x302b550..0x302b68c` | Rust 1.95.0 ThinLTO reconstruction | 279/316 (88.29%) |
 | [core::ptr::drop_in_place layout with header, 104-byte row vector and 24-byte L1Map entries](../research/work-items/RE-001-node115-round-vector-drop/census.json) | `0x1d93930..0x1d93aaf` | Rust 1.95.0 ThinLTO core drop glue | 343/383 (89.56%) |
 | [Shell task core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>>>::hf04735 (0x2aae1b0)](../research/work-items/RE-001-foundation-shell-spawn-2b3c9d0/census.json) | `0x2aae1b0..0x2aae280` | sysroot and published-crate rebuild | 192/208 (92.31%) |
+| [core insertion_sort_shift_left for descending EVM pool nonces](../research/work-items/RE-001-node115-evm-pool-queue/records.json) | `0x4376280..0x437650f` | Rust 1.95.0 ThinLTO, layout probe | 631/655 (96.34%) |
+| [core stable quicksort for descending EVM pool nonces](../research/work-items/RE-001-node115-evm-pool-queue/records.json) | `0x42ee730..0x42eee32` | Rust 1.95.0 ThinLTO, layout probe | 1,692/1,794 (94.31%) |
+| [core stable drift sort for EVM nonce ascending and fee descending](../research/work-items/RE-001-node115-evm-pool-drift/records.json) | `0x3de7110..0x3de79e3` | Rust 1.95.0 ThinLTO, layout probe | 2,187/2,259 (96.81%) |
 | [core::ptr::drop_in_place::<core::result::Result<(row_reads::Time, alloc::vec::Vec<vector::DelayedAction>), serde_json::error::Error>> (0x3f2b810)](../research/work-items/RE-001-node115-foundation-json-delayed-pair/census.json) | `0x3f2b810..0x3f2b90e` | sysroot and published-crate rebuild | 224/254 (88.19%) |
 | [EVM block Vec<Header>::clone (0x3da2320)](../research/work-items/RE-011-evm-block-vectors-3da0cd0/census.json) | `0x3da2320..0x3da2bd2` | sysroot and published-crate rebuild | 2,194/2,226 (98.56%) |
 | [EVM block Vec<TransactionSigned>::clone (0x3da0cd0)](../research/work-items/RE-011-evm-block-vectors-3da0cd0/census.json) | `0x3da0cd0..0x3da202c` | sysroot and published-crate rebuild | 4,665/4,956 (94.13%) |
-| [core insertion_sort_shift_left for descending EVM pool nonces](../research/work-items/RE-001-node115-evm-pool-queue/records.json) | `0x4376280..0x437650f` | Rust 1.95.0 ThinLTO, layout probe | 631/655 (96.34%) |
-| [core stable quicksort for descending EVM pool nonces](../research/work-items/RE-001-node115-evm-pool-queue/records.json) | `0x42ee730..0x42eee32` | Rust 1.95.0 ThinLTO, layout probe | 1,692/1,794 (94.31%) |
 | [core::ptr::drop_in_place::<FeeTracker> (0x4875820)](../research/work-items/RE-001-node115-l1-tracker-drop/census.json) | `0x4875820..0x4875da1` | rustc 1.95.0 rust-core monomorphization | 1,273/1,409 (90.35%) |
 | [std::sys::backtrace::__rust_end_short_backtrace for rust_oom](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c78370..0x5c78379` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
 | [std::__rust_alloc_error_handler](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c827a0..0x5c827b3` | Placed Rust allocation failure dispatch | 19/19 (100.00%) |
