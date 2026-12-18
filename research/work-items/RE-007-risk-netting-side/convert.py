@@ -68,9 +68,9 @@ def method(unit, entry):
     return symbol, sec.data(), obj.get_section_by_name(message["symbol"]).data(), loc[16:24], code
 
 
-def bind(t, unit, va, dyn, ins):
+def bind(t, unit, va, dyn, ins, local=None):
     name, branch, pc, msg, vt, loc, line = SITES[va]
-    symbol, data, message, coord, entry = method(unit, name)
+    symbol, data, message, coord, entry = local if local is not None else method(unit, name)
     need(ins[branch].mnemonic == "js" and ins[branch].operands[0].imm == pc, "negative input")
     for offset, dest in [(pc, msg), (pc+7, vt), (pc+14, loc), (pc+31, PANIC)]:
         i = ins[offset]
@@ -105,11 +105,15 @@ def check(t, node, units, dyn):
     ins = decode(t.read(A, 783))
     symbols = {va: bind(t, units[site[0]], va, dyn, ins) for va, site in SITES.items()}
     need(symbols[MARGIN] == symbols[QUANTITY], "local name control")
+    return check_methods(t, node, units, dyn, symbols)
+
+
+def check_methods(t, node, units, dyn, symbols, edges=EDGES, labels=None):
     bindings = {}
     core = units["core"][1]
     records = []
-    for va, dests in EDGES.items():
-        label = SITES[va][0] if va in SITES else "convert"
+    for va, dests in edges.items():
+        label = labels[va] if labels else (SITES[va][0] if va in SITES else "convert")
         b, obj, funcs = units[label]
         sym = symbols[va]
         code, refs = funcs[sym]

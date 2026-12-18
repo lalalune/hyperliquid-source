@@ -65,7 +65,10 @@ def source(root):
 def build(root, deps):
     src = source(root)
     subprocess.run(RUST + deps + [src, "--out-dir", root], check=True)
-    lib = root / "libside.a"
+    return bind_archive(root / "libside.a")
+
+
+def bind_archive(lib):
     objects = []
     for name in subprocess.check_output(["ar", "t", lib], text=True).splitlines():
         if name.startswith("side.side."):
