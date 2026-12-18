@@ -223,8 +223,8 @@ def read_va(data, secs, address, length, executable=False):
 
 
 def require_bytes(read, addr, expected):
-    if type(expected) is not bytes:
-        raise ValueError('expected instruction bytes must be exact bytes')
+    if type(expected) is not bytes or not expected:
+        raise ValueError('expected instruction bytes must be exact non-empty bytes')
     actual = read(addr, len(expected))
     if type(actual) is not bytes:
         raise ValueError('read result must be exact bytes')
