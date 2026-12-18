@@ -58,6 +58,12 @@ class ReleaseObject:
 
     def __init__(self, name, head=None, single=None, elements=(),
                  buffer=None, capacity_slots=0):
+        # The vector is a list/tuple of slots: a string would be
+        # iterated as one-character tokens, a dict as its keys, and
+        # a generator would be consumed by the token check below
+        # and then read back empty, silently dropping every slot.
+        if type(elements) not in (list, tuple):
+            raise TypeError("elements must be a list or tuple of slots")
         for token in [head, single] + list(elements):
             if token is not None and not isinstance(token, str):
                 raise TypeError("member/element token must be a string or None")
@@ -89,6 +95,14 @@ def release_object(obj):
         raise TypeError("obj must be a ReleaseObject (the binary reads"
                         " +0x20 immediately, so a null object is not"
                         " a defined input)")
+    # Slots are public attributes, so re-check the vector shape at
+    # release time: a post-construction assignment of a string
+    # would otherwise release its characters one by one.
+    if type(obj.elements) not in (list, tuple):
+        raise TypeError("elements must be a list or tuple of slots")
+    for token in [obj.head, obj.single] + list(obj.elements):
+        if token is not None and not isinstance(token, str):
+            raise TypeError("member/element token must be a string or None")
     events = []
     if obj.single is not None:
         events.append(("release", SINGLE_OFFSET, obj.single))
