@@ -1,0 +1,53 @@
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+0x5a8e150 0x5a8e22b tree with plain entries _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h92dade7872ad6564E 0x30530 2e5d42af8a93c33e7b468faa9373cb235b83d6f6ef95a0d47684fd7e3d8ea12f
+caller 0x5a56f13 ff15efffa800 0x64e6f08 -> 0x5a8e150
+FDE 0x13ab4dc CFI target/source 420e10420e18410e20440e800183048e038f0202950e20410e18420e10420e08460e8001440e20410e18420e10420e08410e8001000000 420e10420e18410e20440e800183048e038f0202950e20410e18420e10420e08460e8001440e20410e18420e10420e08410e8001000000 LSDA 0x3eb37c ffff0109700bb301007b600000
+field 119 4 -4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h37cb8e32911256a1E.llvm.9728130476521257717 0x2f790 0x51dc470 0x51dc470 [922, 938]
+field 165 9 -4 _rjem_sdallocx 0xc1df8 0x64df4a0 0x635de30 [152, 165]
+field 207 9 -4 _rjem_sdallocx 0xc1df8 0x64df4a0 0x635de30 [152, 165]
+field 215 4 -4 _Unwind_Resume 0xb9100 0x63f0a50 0x63f0a50 None
+raw 207 / 219 outside 203 rejected 219 flips, short, long
+0x5a8e320 0x5a8e3c0 lock with 408-byte ring entries _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h3f0ade9cd5ed95ebE 0x303d0 b1e3d4cee5c111f22e76668768db1f5f1b39023c50c361fdfd320b275d40f592
+caller 0x5a4e8dc ff157e89a900 0x64e7260 -> 0x5a8e320
+caller 0x5a4e9bc ff159e88a900 0x64e7260 -> 0x5a8e320
+FDE 0x13ab564 CFI target/source 420e10410e18410e2083038e027d0e18410e10420e08460e20440e18410e10420e08410e200000 420e10410e18410e2083038e027d0e18410e10420e08460e20440e18410e10420e08410e200000 LSDA 0x3eb3b4 ff9b1901150b055c00140657002105520063129a0101752b00007f00
+field 12 4 -4 _ZN62_$LT$main..Owned$LT$T$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb8b794e5dd3786e5E 0x313d0 0x5a44620 0x5a44620 [548, 226]
+field 22 9 -4 _ZN56_$LT$up..Registered$u20$as$u20$core..ops..drop..Drop$GT$4drop17hde4b0dfe7ec08ee3E 0xc20b8 0x64e1088 0x15516f0 [1790, 1790]
+field 34 4 31868 _ZN4core3ptr31drop_in_place$LT$main..Tail$GT$17h4bc6fde4f43f55dfE 0x30040 0x5a39fb0 0x5a39fb0 [201, 414]
+field 70 9 -4 _rjem_sdallocx 0xc1df8 0x64df4a0 0x635de30 [152, 165]
+field 101 9 -4 _ZN56_$LT$up..Registered$u20$as$u20$core..ops..drop..Drop$GT$4drop17hde4b0dfe7ec08ee3E 0xc20b8 0x64e1088 0x15516f0 [1790, 1790]
+field 113 4 31868 _ZN4core3ptr31drop_in_place$LT$main..Tail$GT$17h4bc6fde4f43f55dfE 0x30040 0x5a39fb0 0x5a39fb0 [201, 414]
+field 142 9 -4 _rjem_sdallocx 0xc1df8 0x64df4a0 0x635de30 [152, 165]
+field 150 4 -4 _Unwind_Resume 0xb9100 0x63f0a50 0x63f0a50 None
+field 156 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xc1f38 0x64df4c0 0x1680cab [20, 20]
+raw 134 / 160 outside 124 rejected 160 flips, short, long
+0x5a8e800 0x5a8e8a0 lock with 40-byte ring entries _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hfe21590dcb920054E 0x30650 3634b860f174ea583c5840e028da6c6f7087eab2bbd2535b54a2b43650682915
+caller 0x5a4e8c8 ff158a89a900 0x64e7258 -> 0x5a8e800
+FDE 0x13ab708 CFI target/source 420e10410e18410e2083038e027d0e18410e10420e08460e20440e18410e10420e08410e200000 420e10410e18410e2083038e027d0e18410e10420e08460e20440e18410e10420e08410e20000000000000 LSDA 0x3eb424 ff9b1901150b055c00140657002105520063129a0101752b00007f00
+field 12 4 -4 _ZN62_$LT$main..Owned$LT$T$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd78efb02f62c5d88E 0x31600 0x5a404e0 0x5a404e0 [147, 328]
+field 22 9 -4 _ZN56_$LT$up..Registered$u20$as$u20$core..ops..drop..Drop$GT$4drop17hde4b0dfe7ec08ee3E 0xc20b8 0x64e1088 0x15516f0 [1790, 1790]
+field 34 4 31868 _ZN4core3ptr31drop_in_place$LT$main..Tail$GT$17h4bc6fde4f43f55dfE 0x30040 0x5a39fb0 0x5a39fb0 [201, 414]
+field 70 9 -4 _rjem_sdallocx 0xc1df8 0x64df4a0 0x635de30 [152, 165]
+field 101 9 -4 _ZN56_$LT$up..Registered$u20$as$u20$core..ops..drop..Drop$GT$4drop17hde4b0dfe7ec08ee3E 0xc20b8 0x64e1088 0x15516f0 [1790, 1790]
+field 113 4 31868 _ZN4core3ptr31drop_in_place$LT$main..Tail$GT$17h4bc6fde4f43f55dfE 0x30040 0x5a39fb0 0x5a39fb0 [201, 414]
+field 142 9 -4 _rjem_sdallocx 0xc1df8 0x64df4a0 0x635de30 [152, 165]
+field 150 4 -4 _Unwind_Resume 0xb9100 0x63f0a50 0x63f0a50 None
+field 156 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xc1f38 0x64df4c0 0x1680cab [20, 20]
+raw 132 / 160 outside 124 rejected 160 flips, short, long
+0x5a8f2e0 0x5a8f39d lock with 40-byte hash buckets _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h7a099e8b4c294a65E 0x30470 d1d1f365d2383b2b642e2b30d87916d7de6c28efd353adc2addfa51e7c531053
+caller 0x5a4e98f ff253389a900 0x64e72c8 -> 0x5a8f2e0
+caller 0x5a4ea82 ff154088a900 0x64e72c8 -> 0x5a8f2e0
+FDE 0x13ab9bc CFI target/source 420e10410e18410e2083038e02026c0e18410e10420e08460e20440e18410e10420e08410e2000 420e10410e18410e2083038e02026c0e18410e10420e08460e20440e18410e10420e08410e2000 LSDA 0x3eb558 ff9b190115460686010050058101008d0105b7010192012b00007f00
+field 62 9 -4 _rjem_sdallocx 0xc1df8 0x64df4a0 0x635de30 [152, 165]
+field 72 9 -4 _ZN56_$LT$up..Registered$u20$as$u20$core..ops..drop..Drop$GT$4drop17hde4b0dfe7ec08ee3E 0xc20b8 0x64e1088 0x15516f0 [1790, 1790]
+field 81 4 31868 _ZN4core3ptr31drop_in_place$LT$main..Tail$GT$17h4bc6fde4f43f55dfE 0x30040 0x5a39fb0 0x5a39fb0 [201, 414]
+field 117 9 -4 _rjem_sdallocx 0xc1df8 0x64df4a0 0x635de30 [152, 165]
+field 142 4 31868 _ZN4core3ptr31drop_in_place$LT$main..Tail$GT$17h4bc6fde4f43f55dfE 0x30040 0x5a39fb0 0x5a39fb0 [201, 414]
+field 171 9 -4 _rjem_sdallocx 0xc1df8 0x64df4a0 0x635de30 [152, 165]
+field 179 4 -4 _Unwind_Resume 0xb9100 0x63f0a50 0x63f0a50 None
+field 185 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xc1f38 0x64df4c0 0x1680cab [20, 20]
+raw 167 / 189 outside 157 rejected 189 flips, short, long
+RandomState control 189 differences outside fields [69, 79, 99, 140, 160]
+lock helper diagnostic 1790 unmasked differences [409]
+verified 4 rust-alloc FDEs 728 bytes 640 raw 608 outside

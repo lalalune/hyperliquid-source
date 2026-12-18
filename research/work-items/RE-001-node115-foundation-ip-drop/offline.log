@@ -1,0 +1,87 @@
+RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RUSTFLAGS='-C relocation-model=pie' cargo +1.95.0 build -j4 --offline --locked --release --manifest-path research/work-items/RE-001-node115-foundation-spawn-wrapper-w2/crate/Cargo.toml -p tikv-jemallocator --target x86_64-unknown-linux-gnu --target-dir work/ip-deps
+rustc 1.95.0 (59807616e 2026-04-14) pyelftools 0.33 capstone 5.0.7
+research/work-items/RE-001-node115-foundation-spawn-wrapper-w2/crate/Cargo.toml dbed33726c6b64c40fa963948a91264151f16009a98feb855ca15be67c63b203
+research/work-items/RE-001-node115-foundation-spawn-wrapper-w2/crate/Cargo.lock ede903db5b70a8bc536e9d53a519a37f7ee7588aa1110581560df6458c97d3be
+research/work-items/RE-001-node115-foundation-ip-drop/ip_drop.rs b35b0ef4b61d538ebfdfb43f99d5c0327470bfa6761b70ae56318a3ca9d0fc02
+src/node115-base/src/l1_map.rs 078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf
+rustc +1.95.0 --edition 2024 --target x86_64-unknown-linux-gnu -O -C overflow-checks=yes -C relocation-model=pie --crate-type lib --emit obj -L dependency=work/ip-deps/x86_64-unknown-linux-gnu/release/deps --extern tikv_jemallocator=work/ip-deps/x86_64-unknown-linux-gnu/release/deps/libtikv_jemallocator-2caf44fa643824db.rlib research/work-items/RE-001-node115-foundation-ip-drop/ip_drop.rs -C codegen-units=16 --out-dir work/<temporary> (twice)
+7 objects, concatenated SHA256 75a2bd192b893b34c33b159a1ef17b9c298ecd8df812064d4bdcab04f246e913
+7 objects, concatenated SHA256 75a2bd192b893b34c33b159a1ef17b9c298ecd8df812064d4bdcab04f246e913
+0x5a7e36c 4c8bb7b0000000 mov r14, qword ptr [rdi + 0xb0]
+0x5a7e373 f049ff06 lock inc qword ptr [r14]
+0x5a7e385 4c8bbfc0000000 mov r15, qword ptr [rdi + 0xc0]
+0x5a7e38c f049ff07 lock inc qword ptr [r15]
+0x5a7e3b8 e813d179ff call 0x521b4d0
+0x5a7e3d1 4881c360010000 add rbx, 0x160
+0x5a7e3dd 4889842480000000 mov qword ptr [rsp + 0x80], rax
+0x5a7e3ea 4889442470 mov qword ptr [rsp + 0x70], rax
+0x5a7e3f4 4889442478 mov qword ptr [rsp + 0x78], rax
+0x5a7e3f9 4c89b42438010000 mov qword ptr [rsp + 0x138], r14
+0x5a7e401 4c89bc2440010000 mov qword ptr [rsp + 0x140], r15
+0x5a7e40c 0f11842448010000 movups xmmword ptr [rsp + 0x148], xmm0
+0x5a7e417 89842458010000 mov dword ptr [rsp + 0x158], eax
+0x5a7e41e c684246901000000 mov byte ptr [rsp + 0x169], 0
+0x5a7e439 488d742430 lea rsi, [rsp + 0x30]
+0x5a7e43e ba40010000 mov edx, 0x140
+0x5a7e471 e8ba82b5fb call 0x15d6730
+0x5a7e563 0fb68739010000 movzx eax, byte ptr [rdi + 0x139]
+0x5a7e589 c6833801000000 mov byte ptr [rbx + 0x138], 0
+0x5a7e618 48894370 mov qword ptr [rbx + 0x70], rax
+0x5a7e61c c6830001000000 mov byte ptr [rbx + 0x100], 0
+0x5a7e623 4c8d7b70 lea r15, [rbx + 0x70]
+0x5a7e632 e8190ffbff call 0x5a2f550
+0x5a7e644 80bb0001000003 cmp byte ptr [rbx + 0x100], 3
+0x5a7e64d 80bbf800000003 cmp byte ptr [rbx + 0xf8], 3
+0x5a7e738 80bb3801000000 cmp byte ptr [rbx + 0x138], 0
+0x5a7e813 c6833801000000 mov byte ptr [rbx + 0x138], 0
+0x5a7e876 c6833801000001 mov byte ptr [rbx + 0x138], 1
+0x5a7ef09 c6833801000000 mov byte ptr [rbx + 0x138], 0
+0x5a7f214 c6803901000003 mov byte ptr [rax + 0x139], 3
+node_ip_updater vtable 0x64b8fa0 ['0x5a7e45d', '0x5a7e4da'] name 0x93b78b ['0x5a7e456'] direct drop ['0x5a7e526'] poll 0x5a7e540 layout 320 8
+0x5a3be70 0x5a3c2a3 target 489844de5824cf5b6cc210f9a242b2a8102ca0ce449ddae0f094ee8c2e40bdd9 object body 71b6e4122de7facd6e6ef004a7235bf775e8fe47589e2a5436def400f07bed6a
+linked CFI 420e10420e18420e20410e28440e900183058c048e038f02031c030e28410e20420e18420e10420e08410e90010000
+FDE 0x13a28cc CFI 420e10420e18420e20410e28440e900183058c048e038f02031c030e28410e20420e18420e10420e08410e9001000000000000 LSDA 0x3e48bc ff9b5901525106af06006d068c07008b01068707009f0106af0600ac0105c6060090020bc10700c0030bb70700e0040bbc0700870506d90600a10506d40600a70592010000b90605c00601cd06d801ad0801a5080e00007f0000000000000000
++0x53 kind=9 slow_b -> 0x64dfdc8 0x5ce8da0
++0x6f kind=9 slow_capture -> 0x64e72c0 0x5a8c530
++0x8d kind=9 slow_second -> 0x64e6f20 0x5a8ca60
++0xa1 kind=9 slow_a -> 0x64dfdb8 0x5ce86d0
++0xad kind=4 _ZN56_$LT$ip_drop..Entry$u20$as$u20$core..ops..drop..Drop$GT$4drop17h6bc6a7e196e4658eE -> 0x5a52490 direct
++0x117 kind=4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9603254fb6814f5bE.llvm.11051513864313669895 -> 0x51dc470 direct
++0x196 kind=9 _rjem_sdallocx -> 0x64df4a0 0x635de30
++0x1c7 kind=4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h082e722bc57b2e75E.llvm.11051513864313669895 -> 0x51ded00 direct
++0x231 kind=9 _rjem_sdallocx -> 0x64df4a0 0x635de30
++0x267 kind=4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h94b4f955a0c1c994E.llvm.11051513864313669895 -> 0x51df460 direct
++0x289 kind=9 slow_capture -> 0x64e72c0 0x5a8c530
++0x2a3 kind=9 slow_second -> 0x64e6f20 0x5a8ca60
++0x317 kind=4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9603254fb6814f5bE.llvm.11051513864313669895 -> 0x51dc470 direct
++0x33a kind=4 _ZN56_$LT$ip_drop..Entry$u20$as$u20$core..ops..drop..Drop$GT$4drop17h6bc6a7e196e4658eE -> 0x5a52490 direct
++0x342 kind=9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 0x1680cab
++0x34e kind=4 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h4b0f320ce7e6d3cfE -> 0x5242510 direct
++0x372 kind=9 slow_second -> 0x64e6f20 0x5a8ca60
++0x37e kind=4 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h4b0f320ce7e6d3cfE -> 0x5242510 direct
++0x3a5 kind=9 slow_second -> 0x64e6f20 0x5a8ca60
++0x3b1 kind=4 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h4b0f320ce7e6d3cfE -> 0x5242510 direct
++0x3d2 kind=4 .text._ZN4core3ptr81drop_in_place$LT$ip_drop..l1_map..L1Map$LT$$u5b$u8$u3b$$u20$20$u5d$$C$u32$GT$$GT$17h8959a25eff18575eE -> 0x5a3ed30 direct
++0x3e1 kind=4 .text._ZN4core3ptr102drop_in_place$LT$ip_drop..l1_map..L1Map$LT$$u5b$u8$u3b$$u20$20$u5d$$C$$u5b$u32$u3b$$u20$3$u5d$$GT$$GT$17h98c3e479c4eb61f0E -> 0x5a3dbd0 direct
++0x3fb kind=9 slow_capture -> 0x64e72c0 0x5a8c530
++0x415 kind=9 slow_second -> 0x64e6f20 0x5a8ca60
++0x421 kind=4 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h4b0f320ce7e6d3cfE -> 0x5242510 direct
++0x429 kind=4 _Unwind_Resume -> 0x63f0a50 direct
++0x42f kind=9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 0x1680cab
+raw 988 / 1075 unmasked equal 967 mutations rejected 1075 plus short and long
+helper 0x51dc470 938 source 1d5e5073f6a546902c911d76211cc03a4596671c586b1a8046e01dabac360d10 target 46d6927cb8bf1656ffa9f9ec683f0f92a2da5bfd3a136b7d36a76fe178a393e5 raw equal 145 unmasked differences 766 first ['0x17', '0x18', '0x33', '0x34', '0x35']
+helper 0x51ded00 938 source ca6decbba6d8d23455d28898839451be0fa129f6ad79a052a77872440a7146aa target f095a04e815f5612b075913d73b6fe0ae3a9b114194f12a4ec399d4f028380a7 raw equal 141 unmasked differences 769 first ['0x17', '0x18', '0x33', '0x34', '0x35']
+helper 0x51df460 938 source e6c50781bf32b426316924d7843e2161b764af55894e8cd17b7af0b18970d676 target f064a234ec6ff43e90267637667c45f280cec2494023bf4bbf65c1df3c641611 raw equal 144 unmasked differences 768 first ['0x17', '0x18', '0x33', '0x34', '0x35']
++0x77 kind=4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9603254fb6814f5bE.llvm.11051513864313669895 -> 0x51dc470 direct
+helper 0x5242510 139 source 28797cd934ce3b7f8b8dd9ecfc6eff979efe7bb9b25b0144651bde863aad366a target 6cf9daa41107758f100c8171b585e6946324ecd04b2e7401ee1e35ec6a77d2a1 raw equal 135 unmasked differences 0 first []
+raw 135 / 139 unmasked equal 135 mutations rejected 139 plus short and long
++0x5e kind=9 _rjem_sdallocx -> 0x64df4a0 0x635de30
++0x87 kind=4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h94b4f955a0c1c994E.llvm.11051513864313669895 -> 0x51df460 direct
+helper 0x5a3dbd0 155 source 0286b552bde57ec9923ab7071896a0b9c52e34e3a26582fdbff6d7377b9a2506 target 38ae5e36ccc9278b4fc941c6e35760179ab9bbbc8f65f62eb39fe5f08fa8c208 raw equal 148 unmasked differences 0 first []
+raw 148 / 155 unmasked equal 147 mutations rejected 155 plus short and long
++0x62 kind=9 _rjem_sdallocx -> 0x64df4a0 0x635de30
++0x97 kind=4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h082e722bc57b2e75E.llvm.11051513864313669895 -> 0x51ded00 direct
+helper 0x5a3ed30 171 source 476920ffa0bec2df1f34bc49a27393cf27b4d3aad5e3a2b02fe777cddaa6a742 target 7f37f890b366747cbc809141c727e3233dde2189417758c390fe9d1ff48ba730 raw equal 164 unmasked differences 0 first []
+raw 164 / 171 unmasked equal 163 mutations rejected 171 plus short and long
+verified 1 rust-core windows 1075 bytes
