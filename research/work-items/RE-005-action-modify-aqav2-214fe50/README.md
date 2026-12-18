@@ -144,6 +144,112 @@ make verify catalogue-check
 To regenerate, add --write to the first object comparison and
 recheck with the second. Run aqav2.py --register to invoke the
 existing decoder-layout registration routine, then make catalogue.
-Next compare the 610-byte integer helper with the 595-byte
-newtype census candidate, checking the return ABI and the
-expected-value vtable before inferring a scalar type.
+
+### Identifying the token integer visitor at 0x1fefb90
+
+The MessagePack token adapter calls an owned Content reader with the
+**usize** visitor. A second reader in the same build uses the **u64**
+visitor. They have identical 595-byte object bodies, masks, placed
+unwind records and local direct callees. Both symbols say
+deserialize_u64. The compiled call bindings and Expected vtable
+distinguish them. The [newtype census](../RE-002-node115-deps-wave-newtypes/)
+already registers this complete FDE as a foundation dependency by
+shape. Its body SHA-256 is faa2a29a036b88f3e1bdc5602d9720f875a7e600b5e78755c45fd7207cf62a6d.
+No new window, credit or gate change.
+
+[integer.py](integer.py) starts at the same variant, requires the same
+parent body and operands, and follows both object relocations to the
+same adapter. All three adapter calls select the usize instantiation.
+[integer.log](integer.log) retains the object code, field offsets and
+kinds, target destinations, method bodies and placed unwind records.
+The addresses below are ELF VAs on the node #115 digest above.
+All nine rows agree outside recorded four-byte relocations. None is
+raw equal. Count the reader once, excluding the u64 control.
+
+| Role | VA | FDE extent in bytes | Raw equal | Fixed equal | Placed FDE / LSDA bytes |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Token | 0x2120430 | 423 | 391 | 391 | 76 / 25 |
+| Integer | 0x1fefb90 | 595 | 494 | 487 | 60 / 41 |
+| Error custom | 0x18be120 | 154 | 138 | 138 | 60 / 0 |
+| Content drop | 0x21d8eb0 | 445 | 391 | 385 | 104 / 61 |
+| Invalid type | 0x21df0a0 | 154 | 119 | 118 | 76 / 29 |
+| Unexpected value | 0x21dee30 | 258 | 254 | 254 | 20 / 0 |
+| JSON token | 0x2120f20 | 208 | 176 | 176 | 64 / 22 |
+| JSON visitor | 0x1fefa20 | 354 | 297 | 294 | 56 / 37 |
+| JSON invalid type | 0x21df140 | 100 | 76 | 76 | 64 / 25 |
+| Total | | 2,691 | 2,336 | 2,319 | |
+
+At +7 the reader loads the tag, decrements it and compares unsigned
+against seven. Tags 1 through 8 select table 0x5db91c. The object
+relocations give offsets 37, 292, 161, 169, 46, 298, 409 and 178
+for unsigned then signed 8, 16, 32 and 64-bit loads. Tags 0 and 9 go
+to invalid_type through the branch to +441. The signed loads reject
+negative values and send them to custom with the same 31-byte format
+at 0x446a6b. Zero and the largest unsigned 64-bit value reach +418
+without narrowing. These are internal Content tags, independent of raw
+MessagePack marker values. The replay rejects a change to the last
+table entry and fixed-byte changes at +7 and +589.
+
+At +86, +217, +334, +444 and +492 the target uses vtable 0x642b078.
+The object header has null drop, zero size and alignment one. Slot
++24 has an absolute relocation to the visitor's Expected::fmt. In
+the node its RELATIVE addend is 0x26a1c00. Compare its 25 bytes as a
+referent, masking only the four-byte displacement at +14. It selects
+0x94518f and passes length five, matching the compiled usize string.
+The u64 control instead passes length three and selects a different
+string. This agrees with serde_core 1.0.229 src/de/impls.rs, where
+both integer visitors use deserialize_u64.
+
+The out-of-range path at 0x21df0a0 saves the Expected pair from
+rdx and rcx in r15 and r14. It calls 0x21dee30 at displacement +34,
+then stores the pair at stack offsets +8 and +16. The two Display
+arguments use the Unexpected result and this saved pair. The 30-byte
+format at 0x44f07a says invalid type. Both drop sites and the custom
+error call resolve to the same object definitions as in the integer
+reader. The single relocation at 0x21dee30 +6 selects table 0x5e504c.
+All 22 entries match their signed displacements. Tags 16 and 17
+share offset +19. The last entry is checked with a one-bit control.
+
+The complete in-lane PLT32 callee set of this reader agrees including
+placed CIE, FDE and LSDA. The other reader operands identify the
+Expected and Unexpected display routines, panic_in_cleanup and
+_Unwind_Resume by object symbols and target addresses. Their bodies,
+dynamic binding, transitive data and unwind closure are outside this
+comparison. The target formatter is outside the lane and is checked
+only to resolve this vtable. The parent enum and probe consumers
+remain partial. The 610-byte index build remains a negative control.
+
+The strict JSON path independently confirms the scalar. Follow
+0x214fe50 +964 and +1795 to 0x2120f20, then +74, +103 and +113 to
+0x1fefa20. The compiled Token visitor consumes the integer directly.
+Its switch at 0x5db8fc has eight entries. All five Expected references
+(+78, +139, +196, +254 and +295) again select 0x642b078, with the same
+method and literal. The four negative branches use invalid_value
+through 0x64e0910. The default path uses 0x21df140 and invalid_type
+through 0x64e0900. Check the GOT addends to 0x5c54c30 and 0x5c54bd0
+respectively. Those two implementations are outside the lane.
+Both formats reproduce 0x21dee30 and 0x21d8eb0, counted once each.
+
+The integer build uses N(usize) inside the strict probe's small
+VoteGlobal instead of the address-taken read_index function. This
+retains the 423-byte adapter and eliminates the four padding bytes
+at 0x21defe0. In this one build all eleven in-lane MessagePack
+direct callees still agree, including unwind, and the integer reader
+now agrees as well. This does not recover the original crate partition.
+Next distinguish the shared User and CSigner newtype readers through
+the two VoteJail callers at 0x2186290 and 0x218bdf0.
+
+From the repository root with the toolchain and offline layout above,
+reuse the two strict JSON builds from the earlier commands and make
+two fresh integer builds. Both runs reproduce integer.log.
+
+~~~sh
+p=research/work-items/RE-005-action-modify-aqav2-214fe50
+for n in a b; do
+  bash "$p/build.sh" "work/integer-$n" integer
+  python3 -B "$p/integer.py" "work/integer-$n" "work/aq-$n" >"work/integer-$n.log"
+  cmp "$p/integer.log" "work/integer-$n.log"
+done
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+make verify catalogue-check
+~~~

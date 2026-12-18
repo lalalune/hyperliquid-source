@@ -26,6 +26,10 @@ modes=(rmp json)
 sed -i "s/pub enum VoteGlobal { G(/pub enum VoteGlobal { YY(Option<votes::ValidatorL1VoteAction>), G(/" "$out/$base/harness/l/src/content.rs"
 case ${2:-strict} in
   strict) ;;
+  integer)
+    modes=(rmp)
+    sed -i 's/pub enum VoteGlobal { YY(/pub enum VoteGlobal { N(usize), YY(/' "$out/$base/harness/l/src/content.rs"
+    ;;
   permissive)
     sed -i '/pub enum ValidatorL1VoteAction {/s/, deny_unknown_fields//' "$out/$base/harness/l/src/votes.rs"
     ;;

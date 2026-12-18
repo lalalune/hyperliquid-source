@@ -18,17 +18,18 @@ LABEL = b'struct variant ValidatorL1VoteAction::ModifyAqav2 with 5 elements'
 KEYS = {b'token', b'technicalStaker', b'treasuryStaker', b'treasuryEvmAddress', b'evmRebalanceContract'}
 
 
-def locate(root, mode):
+def locate(root, mode, label=LABEL, units=16):
+    enum = label.split(b'::')[0].split()[-1].decode()
     paths = sorted((root/mode/rust.TRIPLE/'release/deps').glob('family_b_bin-*.family_b-*.rcgu.o.rcgu.o'))
-    require(len(paths) == 16, 'incomplete build')
+    require(len(paths) == units, 'incomplete build')
     objects = [uw.Object(p.read_bytes()) for p in paths]
     found = []
     for unit, ob in enumerate(objects):
         for names, i, v, n in ob.functions():
-            if not any('VariantDeserializer' in name and 'struct_variant' in name and 'ValidatorL1VoteAction' in name for name in names):
+            if not any('VariantDeserializer' in name and 'struct_variant' in name and enum in name for name in names):
                 continue
             fns = [x for x in rust.read_object(paths[unit])[0] if x[0] in names and
-                   any(k == 'strings' and LABEL.hex() in value for _, (k, value) in x[2])]
+                   any(k == 'strings' and label.hex() in value for _, (k, value) in x[2])]
             if not fns:
                 continue
             fn, = fns
@@ -68,13 +69,13 @@ def inspect_body(ob, i, v, n, h, im, node):
     return out
 
 
-def capture(root, mode, im, node):
-    h = TARGETS[mode]
-    objects, unit, i, (name, code, fields) = locate(root, mode)
+def capture(root, mode, im, node, *, targets=TARGETS, label=LABEL, keys=KEYS, units=16):
+    h = targets[mode]
+    objects, unit, i, (name, code, fields) = locate(root, mode, label, units)
     ob = objects[unit]
     require(len(code) == len(im.body(h)), 'parent extent')
     source = {h:dict(code=code.hex(), fields=[f for f, _ in fields])}
-    refs = referents.extract(root, mode, helpers={(unit, i):h}, helpers_by_va=source)[h]
+    refs = referents.extract(root, mode, helpers={(unit, i):h}, helpers_by_va=source, units=units)[h]
     referents.verify(json.loads(encode({h:refs})), im, node, helper_rows=source)
     observed = {h:inspect_body(ob, i, 0, len(code), h, im, node)}
     idx = exports(objects)
@@ -112,7 +113,7 @@ def capture(root, mode, im, node):
                 if dest not in observed:
                     observed[dest] = inspect_body(*key, dest, im, node)
         normalized.append((f, (typ, val)))
-    require(set(r['raw'] for r in refs.values() if r['kind'] == 'bytes') >= {s.hex() for s in KEYS}, 'keys')
+    require(set(r['raw'] for r in refs.values() if r['kind'] == 'bytes') >= {s.hex() for s in keys}, 'keys')
     require(len({key for key in checked.values()}) == len(checked), 'split callee')
     print('strict field visitors', mode, Counter(t for _, k, _, _, s in edges if k == 4
                                              for t in ('visit_str', 'visit_byte_buf', 'visit_bytes') if t in s))
@@ -245,15 +246,15 @@ def index_reader(root, doc, im, node):
     print('integer extent miss', hex(0x1fefb90), child)
 
 
-def register(im, doc):
+def register(im, doc, directory=HERE, prefix='node115-re005-aqav2-'):
     path = HERE.parent/'RE-005-i3912-decoders-unit-layouts/rebuild.py'
     spec = importlib.util.spec_from_file_location('layouts', path)
     layouts = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(layouts)
-    layouts.REL = HERE.relative_to(layouts.ROOT).as_posix()
+    layouts.REL = directory.relative_to(layouts.ROOT).as_posix()
     layouts.BODIES = layouts.REL+'/bodies.bin'
     layouts.RECORDS = layouts.REL+'/comparison.json'
-    layouts.PREFIX = 'node115-re005-aqav2-'
+    layouts.PREFIX = prefix
     rows = rust.unpack(doc)
     require(all(w['component'] == 'action-wire' and w['dependency'] == 'vendored-crates'
                 for w in layouts.windows(im, rows)), 'dependency allocation')
