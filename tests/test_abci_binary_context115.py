@@ -252,21 +252,6 @@ class BinaryContextTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.named_section([dict(row, type=8)], '.x')
 
-    def test_rip_relative_requires_exact_prefix(self):
-        class FakeBytes(bytes):
-            pass
-        sec = {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x100,
-               'offset': 0, 'size': 7}
-        data = b'\x48\x8d\x0d\x00\x00\x00\x00'
-        self.assertEqual(subject.rip_relative(data, [sec], 0x100, b'\x48\x8d\x0d'),
-                         (0x107, data, 0))
-        for bad in (FakeBytes(b'\x48\x8d\x0d'), bytearray(b'\x48\x8d\x0d')):
-            with self.subTest(prefix=type(bad).__name__):
-                with self.assertRaises(ValueError):
-                    subject.rip_relative(data, [sec], 0x100, bad)
-        with self.assertRaises(ValueError):
-            subject.rip_relative(data, [sec], 0x100, b'\x48\x8d\x05')
-
     def test_layout_identity_and_negative_controls(self):
         rows, values = subject.operand_rows(self.image, self.secs)
         self.assertEqual(len(rows), 62)
@@ -289,6 +274,21 @@ class BinaryContextTests(unittest.TestCase):
         altered['sequence_height_output'] += 1
         with self.assertRaises(ValueError):
             subject.verify_sequence_flow(altered)
+
+    def test_rip_relative_requires_exact_prefix(self):
+        class FakeBytes(bytes):
+            pass
+        sec = {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x100,
+               'offset': 0, 'size': 7}
+        data = b'\x48\x8d\x0d\x00\x00\x00\x00'
+        self.assertEqual(subject.rip_relative(data, [sec], 0x100, b'\x48\x8d\x0d'),
+                         (0x107, data, 0))
+        for bad in (FakeBytes(b'\x48\x8d\x0d'), bytearray(b'\x48\x8d\x0d')):
+            with self.subTest(prefix=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.rip_relative(data, [sec], 0x100, bad)
+        with self.assertRaises(ValueError):
+            subject.rip_relative(data, [sec], 0x100, b'\x48\x8d\x05')
 
     def test_scalar_boundaries_and_sign(self):
         examples = [(0x00, b'', ('tag9', 0, 0)),
