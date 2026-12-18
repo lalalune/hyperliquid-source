@@ -125,8 +125,9 @@ pub fn sanitize_elapsed_secs(elapsed_secs: f64) -> f64 {
 
 /// Client IP extractor modeling `info_server/src/user_ip.rs`.
 ///
-/// Inspects `cf-connecting-ip`, then the first hop of `x-forwarded-for`, falling back to
-/// the TCP socket peer address if neither header carries a valid IP address.
+/// Inspects `cf-connecting-ip`, then the first hop of `x-forwarded-for`, then
+/// `x-real-ip`, falling back to the TCP socket peer address if none of those
+/// headers carries a valid IP address.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub struct UserIp(pub IpAddr);
 
@@ -139,8 +140,9 @@ impl UserIp {
     ) -> Self {
         let mut cf_ip: Option<IpAddr> = None;
         let mut xff_ip: Option<IpAddr> = None;
+        let mut real_ip: Option<IpAddr> = None;
         for (name, value) in headers {
-            // First valid value wins for both headers, as with a
+            // First valid value wins for each header, as with a
             // header map lookup: a later duplicate must not replace
             // the client IP the rate limiter charges.
             if name.eq_ignore_ascii_case("cf-connecting-ip") && cf_ip.is_none() {
@@ -155,9 +157,18 @@ impl UserIp {
                 // socket peer (the proxy) for every such client
                 // instead of to the client named by the next hop.
                 xff_ip = value.split(',').find_map(parse_forwarded_hop);
+            } else if name.eq_ignore_ascii_case("x-real-ip") && real_ip.is_none() {
+                // nginx's `x-real-ip` carries a single client IP, so it reuses the
+                // cf-connecting-ip spelling parser (quotes/zone). It ranks
+                // below cf/xff, which name the client more specifically,
+                // and above the socket peer (the proxy) for every client
+                // behind such a proxy.
+                if let Some(ip) = parse_cf_connecting_ip(value.trim()) {
+                    real_ip = Some(ip);
+                }
             }
         }
-        Self(cf_ip.or(xff_ip).unwrap_or(peer_ip))
+        Self(cf_ip.or(xff_ip).or(real_ip).unwrap_or(peer_ip))
     }
 
     #[must_use]
@@ -685,6 +696,31 @@ mod tests {
             ],
         );
         assert_eq!(resolved.ip(), "203.0.113.7".parse::<IpAddr>().unwrap());
+    }
+
+    #[test]
+    fn x_real_ip_names_the_client_when_cf_and_xff_are_absent() {
+        let peer: IpAddr = "192.0.2.1".parse().unwrap();
+        // Header name is case-insensitive and the first valid value wins.
+        assert_eq!(
+            UserIp::from_headers(
+                peer,
+                [("X-Real-IP", "not-an-ip"), ("x-real-ip", "203.0.113.8")],
+            )
+            .ip(),
+            "203.0.113.8".parse::<IpAddr>().unwrap()
+        );
+        // cf-connecting-ip and x-forwarded-for still outrank it.
+        assert_eq!(
+            UserIp::from_headers(
+                peer,
+                [("x-real-ip", "203.0.113.8"), ("x-forwarded-for", "198.51.100.9")],
+            )
+            .ip(),
+            "198.51.100.9".parse::<IpAddr>().unwrap()
+        );
+        // No valid value still falls back to the socket peer.
+        assert_eq!(UserIp::from_headers(peer, [("x-real-ip", "unknown")]).ip(), peer);
     }
 
     #[test]
