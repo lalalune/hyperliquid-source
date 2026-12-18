@@ -57,7 +57,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 
 The low end counts only milestones with evidence for their full scope. The high end is the share of
 known node code with a matching rebuild. Code counts as matched when it equals the original after
-masking linked addresses. Another 12.0 MB is not yet assigned to a module or a matched library.
+masking linked addresses. Another 11.9 MB is not yet assigned to a module or a matched library.
 
 ## Progress by module
 
@@ -73,10 +73,10 @@ masking linked addresses. Another 12.0 MB is not yet assigned to a module or a m
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **81%** | 630 of 690 | 798 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **80%** | 505 of 563 | 1,103 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **79%** | 558 of 605 | 811 KB |
+| [Storage and snapshots](docs/COMPONENTS.md#storage) | **78%** | 115 of 142 | 106 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 336 of 374 | 374 KB |
-| [Storage and snapshots](docs/COMPONENTS.md#storage) | **78%** | 113 of 140 | 106 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **76%** | 224 of 244 | 162 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **73%** | 5,801 of 6,503 | 6,000 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **73%** | 5,801 of 6,502 | 6,000 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **70%** | 606 of 727 | 935 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **68%** | 860 of 978 | 699 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **68%** | 2,120 of 2,345 | 1,138 KB |
