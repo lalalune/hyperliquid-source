@@ -224,6 +224,17 @@ fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
                 (segments[5] >> 8) as u8,
             ));
         }
+
+        // A 6to4 address (`2002::/16`, RFC 3056) embeds the site's IPv4
+        // address in bits 16..48.
+        if segments[0] == 0x2002 {
+            return IpAddr::V4(Ipv4Addr::new(
+                (segments[1] >> 8) as u8,
+                segments[1] as u8,
+                (segments[2] >> 8) as u8,
+                segments[2] as u8,
+            ));
+        }
     }
     ip
 }
