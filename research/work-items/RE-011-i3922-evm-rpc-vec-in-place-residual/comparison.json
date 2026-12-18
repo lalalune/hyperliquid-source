@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "extent": {
+    "start": "0x231d650",
+    "end": "0x231d71a",
+    "bytes": 202,
+    "body_sha256": "f7a1043f3f73aa013e81e25a1df5ed697076ad017f0f00194daaaa021d381581"
+  },
+  "fde": {
+    "fde": "0x10f6b74",
+    "cie": "0x103d604",
+    "start": 36820560,
+    "end": 36820762,
+    "lsda": "0x20f0f0",
+    "section": ".text"
+  },
+  "direct_xrefs": [
+    {
+      "site": "0x2a241d9",
+      "caller": "0x2a238e0",
+      "destination": "0x231d650"
+    },
+    {
+      "site": "0x2a279c1",
+      "caller": "0x2a26d40",
+      "destination": "0x231d650"
+    }
+  ],
+  "observed_semantics": "Move remaining 40-byte IntoIter elements to the allocation start, return a Vec with original capacity and computed remaining length, then clean up the iterator; unwind path resumes after guard cleanup.",
+  "inferred_family": "alloc::vec::in_place_collect::from_iter_in_place over a map adapter; exact element type and source expression unresolved",
+  "toolchain": [
+    "rustc 1.95.0 (59807616e 2026-04-14)",
+    "binary: rustc",
+    "commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860",
+    "commit-date: 2026-04-14",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.95.0",
+    "LLVM version: 22.1.2"
+  ],
+  "build": {
+    "offline": true,
+    "locked": true,
+    "dependencies": [],
+    "opt_level": 3,
+    "overflow_checks": true,
+    "lto": "thin",
+    "codegen_units": 16
+  },
+  "relocations": [
+    {
+      "offset": 127,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "destination": "0x27870e0",
+      "meaning": "in-place collection guard/cleanup"
+    },
+    {
+      "offset": 146,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "destination": "0x2829630",
+      "meaning": "registered IntoIter drop"
+    },
+    {
+      "offset": 176,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "destination": "0x2302a30",
+      "meaning": "nested in-place unwind cleanup"
+    },
+    {
+      "offset": 192,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "destination": "0x63f0a50",
+      "meaning": "_Unwind_Resume"
+    },
+    {
+      "offset": 198,
+      "width": 4,
+      "kind": 9,
+      "addend": -4,
+      "destination": "0x64df4c0",
+      "resolved_destination": "0x1680cab",
+      "meaning": "GOT core::panicking::panic_in_cleanup"
+    }
+  ],
+  "corruption_controls": {
+    "baseline": {
+      "bytes": 202,
+      "raw_equal_bytes": 202,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 182,
+      "equal_non_relocation_bytes": 182,
+      "raw_equal": true,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [],
+      "non_relocation_difference_offsets": []
+    },
+    "non_relocation_flip_offset": 0,
+    "non_relocation_flip": {
+      "bytes": 202,
+      "raw_equal_bytes": 201,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 182,
+      "equal_non_relocation_bytes": 181,
+      "raw_equal": false,
+      "relocation_qualified": false,
+      "raw_difference_offsets": [
+        0
+      ],
+      "non_relocation_difference_offsets": [
+        0
+      ]
+    },
+    "relocation_flip_offset": 127,
+    "relocation_flip": {
+      "bytes": 202,
+      "raw_equal_bytes": 201,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 182,
+      "equal_non_relocation_bytes": 182,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        127
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    "changed_destination_rejected": "0x27870df",
+    "same_flip_without_required_mask": {
+      "bytes": 202,
+      "raw_equal_bytes": 201,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 202,
+      "equal_non_relocation_bytes": 201,
+      "raw_equal": false,
+      "relocation_qualified": false,
+      "raw_difference_offsets": [
+        127
+      ],
+      "non_relocation_difference_offsets": [
+        127
+      ]
+    },
+    "target_hash_flip_rejected": true
+  },
+  "candidates": {
+    "primary": {
+      "symbol": "node115_rpc_vec_collect::finish",
+      "address": "0x1a2e0",
+      "bytes": 222,
+      "finish_symbol": "node115_rpc_vec_collect::finish",
+      "finish_bytes": 222,
+      "body_path": "bodies/primary.bin",
+      "body_sha256": "187d5d2d586cea177ac3c72325d4890ef37fe26b1963579a4b5208c1718bbec6",
+      "disassembly": "disassembly/primary.txt",
+      "comparison": {
+        "same_extent": false,
+        "target_bytes": 202,
+        "candidate_bytes": 222,
+        "relocation_qualified": false,
+        "reason": "different complete-function extent and control flow; no aligned-byte or normalization credit"
+      }
+    },
+    "plain-collect": {
+      "symbol": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter",
+      "address": "0x1a680",
+      "bytes": 367,
+      "finish_symbol": "node115_rpc_vec_collect::finish",
+      "finish_bytes": 5,
+      "body_path": "bodies/plain-collect.bin",
+      "body_sha256": "f9d260950bb8bdcaa0021aae1c9cef80521d782602a458626bedb6cc907e8fda",
+      "disassembly": "disassembly/plain-collect.txt",
+      "comparison": {
+        "same_extent": false,
+        "target_bytes": 202,
+        "candidate_bytes": 367,
+        "relocation_qualified": false,
+        "reason": "different complete-function extent and control flow; no aligned-byte or normalization credit"
+      }
+    },
+    "unwind-drop": {
+      "symbol": "alloc::vec::in_place_collect::from_iter_in_place",
+      "address": "0x1a5d0",
+      "bytes": 330,
+      "finish_symbol": "node115_rpc_vec_collect::finish",
+      "finish_bytes": 41,
+      "body_path": "bodies/unwind-drop.bin",
+      "body_sha256": "1b859a421b26bbca8dcc98aca94c143a465f61b7fc615531892956c14c8d1a77",
+      "disassembly": "disassembly/unwind-drop.txt",
+      "comparison": {
+        "same_extent": false,
+        "target_bytes": 202,
+        "candidate_bytes": 330,
+        "relocation_qualified": false,
+        "reason": "different complete-function extent and control flow; no aligned-byte or normalization credit"
+      }
+    }
+  },
+  "claim": "negative extent-mismatch evidence only; no byte-equality or gate credit"
+}

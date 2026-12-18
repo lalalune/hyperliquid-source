@@ -1,0 +1,99 @@
+
+/home/user/hl115-kimi-3922/artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000231d650 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a2ade0>:
+ 231d650:	41 57                	push   %r15
+ 231d652:	41 56                	push   %r14
+ 231d654:	41 55                	push   %r13
+ 231d656:	41 54                	push   %r12
+ 231d658:	53                   	push   %rbx
+ 231d659:	48 83 ec 20          	sub    $0x20,%rsp
+ 231d65d:	48 89 f3             	mov    %rsi,%rbx
+ 231d660:	49 89 fe             	mov    %rdi,%r14
+ 231d663:	4c 8b 7e 10          	mov    0x10(%rsi),%r15
+ 231d667:	4c 8b 26             	mov    (%rsi),%r12
+ 231d66a:	48 8b 56 08          	mov    0x8(%rsi),%rdx
+ 231d66e:	48 8b 4e 18          	mov    0x18(%rsi),%rcx
+ 231d672:	4c 89 e0             	mov    %r12,%rax
+ 231d675:	48 39 ca             	cmp    %rcx,%rdx
+ 231d678:	74 2d                	je     231d6a7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a2ad89>
+ 231d67a:	4c 89 e0             	mov    %r12,%rax
+ 231d67d:	0f 1f 00             	nopl   (%rax)
+ 231d680:	0f b7 72 20          	movzwl 0x20(%rdx),%esi
+ 231d684:	0f 10 02             	movups (%rdx),%xmm0
+ 231d687:	0f 10 4a 10          	movups 0x10(%rdx),%xmm1
+ 231d68b:	48 83 c2 28          	add    $0x28,%rdx
+ 231d68f:	0f 11 48 10          	movups %xmm1,0x10(%rax)
+ 231d693:	0f 11 00             	movups %xmm0,(%rax)
+ 231d696:	66 89 70 20          	mov    %si,0x20(%rax)
+ 231d69a:	48 83 c0 28          	add    $0x28,%rax
+ 231d69e:	48 39 ca             	cmp    %rcx,%rdx
+ 231d6a1:	75 dd                	jne    231d680 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a2adb0>
+ 231d6a3:	48 89 53 08          	mov    %rdx,0x8(%rbx)
+ 231d6a7:	4c 29 e0             	sub    %r12,%rax
+ 231d6aa:	48 c1 e8 03          	shr    $0x3,%rax
+ 231d6ae:	49 bd cd cc cc cc cc 	movabs $0xcccccccccccccccd,%r13
+ 231d6b5:	cc cc cc
+ 231d6b8:	4c 0f af e8          	imul   %rax,%r13
+ 231d6bc:	4c 89 64 24 08       	mov    %r12,0x8(%rsp)
+ 231d6c1:	4c 89 6c 24 10       	mov    %r13,0x10(%rsp)
+ 231d6c6:	4c 89 7c 24 18       	mov    %r15,0x18(%rsp)
+ 231d6cb:	48 89 df             	mov    %rbx,%rdi
+ 231d6ce:	e8 0d 9a 46 00       	call   27870e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35c1350>
+ 231d6d3:	4d 89 3e             	mov    %r15,(%r14)
+ 231d6d6:	4d 89 66 08          	mov    %r12,0x8(%r14)
+ 231d6da:	4d 89 6e 10          	mov    %r13,0x10(%r14)
+ 231d6de:	48 89 df             	mov    %rbx,%rdi
+ 231d6e1:	e8 4a bf 50 00       	call   2829630 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x351ee00>
+ 231d6e6:	4c 89 f0             	mov    %r14,%rax
+ 231d6e9:	48 83 c4 20          	add    $0x20,%rsp
+ 231d6ed:	5b                   	pop    %rbx
+ 231d6ee:	41 5c                	pop    %r12
+ 231d6f0:	41 5d                	pop    %r13
+ 231d6f2:	41 5e                	pop    %r14
+ 231d6f4:	41 5f                	pop    %r15
+ 231d6f6:	c3                   	ret
+ 231d6f7:	49 89 c6             	mov    %rax,%r14
+ 231d6fa:	48 8d 7c 24 08       	lea    0x8(%rsp),%rdi
+ 231d6ff:	e8 2c 53 fe ff       	call   2302a30 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a45a00>
+ 231d704:	48 89 df             	mov    %rbx,%rdi
+ 231d707:	e8 24 bf 50 00       	call   2829630 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x351ee00>
+ 231d70c:	4c 89 f7             	mov    %r14,%rdi
+ 231d70f:	e8 3c 33 0d 04       	call   63f0a50 <_Unwind_Resume@plt>
+ 231d714:	ff 15 a6 1d 1c 04    	call   *0x41c1da6(%rip)        # 64df4c0 <__register_atfork@plt+0xed930>
+
+/home/user/hl115-kimi-3922/artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002a241d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3324260>:
+ 2a241d0:	b4 24                	mov    $0x24,%ah
+ 2a241d2:	a0 03 00 00 4c 89 ff 	movabs 0x72e8ff894c000003,%al
+ 2a241d9:	e8 72
+ 2a241db:	94                   	xchg   %eax,%esp
+ 2a241dc:	8f                   	(bad)
+ 2a241dd:	ff 4d 89             	decl   -0x77(%rbp)
+ 2a241e0:	ee                   	out    %al,(%dx)
+ 2a241e1:	48                   	rex.W
+ 2a241e2:	8d                   	.byte 0x8d
+ 2a241e3:	bc                   	.byte 0xbc
+ 2a241e4:	24                   	.byte 0x24
+
+/home/user/hl115-kimi-3922/artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002a279b8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3320a78>:
+ 2a279b8:	30 48 8d             	xor    %cl,-0x73(%rax)
+ 2a279bb:	b4 24                	mov    $0x24,%ah
+ 2a279bd:	60                   	(bad)
+ 2a279be:	07                   	(bad)
+ 2a279bf:	00 00                	add    %al,(%rax)
+ 2a279c1:	e8 8a 5c 8f ff       	call   231d650 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a2ade0>
+ 2a279c6:	4c 8b 7c 24 38       	mov    0x38(%rsp),%r15
+ 2a279cb:	31 f6                	xor    %esi,%esi

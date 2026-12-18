@@ -1,0 +1,75 @@
+
+<candidate>:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000001a2e0 <node115_rpc_vec_collect::finish>:
+   1a2e0:	55                   	push   %rbp
+   1a2e1:	41 57                	push   %r15
+   1a2e3:	41 56                	push   %r14
+   1a2e5:	41 55                	push   %r13
+   1a2e7:	41 54                	push   %r12
+   1a2e9:	53                   	push   %rbx
+   1a2ea:	50                   	push   %rax
+   1a2eb:	48 89 fb             	mov    %rdi,%rbx
+   1a2ee:	4c 8b 3e             	mov    (%rsi),%r15
+   1a2f1:	4c 8b 6e 08          	mov    0x8(%rsi),%r13
+   1a2f5:	48 8b 4e 18          	mov    0x18(%rsi),%rcx
+   1a2f9:	4d 89 fc             	mov    %r15,%r12
+   1a2fc:	49 39 cd             	cmp    %rcx,%r13
+   1a2ff:	74 3a                	je     1a33b <node115_rpc_vec_collect::finish+0x5b>
+   1a301:	66 66 66 66 66 66 2e 	data16 data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+   1a308:	0f 1f 84 00 00 00 00
+   1a30f:	00
+   1a310:	41 0f 10 45 00       	movups 0x0(%r13),%xmm0
+   1a315:	41 0f 10 4d 10       	movups 0x10(%r13),%xmm1
+   1a31a:	49 8b 45 20          	mov    0x20(%r13),%rax
+   1a31e:	49 83 c5 28          	add    $0x28,%r13
+   1a322:	49 89 44 24 20       	mov    %rax,0x20(%r12)
+   1a327:	41 0f 11 4c 24 10    	movups %xmm1,0x10(%r12)
+   1a32d:	41 0f 11 04 24       	movups %xmm0,(%r12)
+   1a332:	49 83 c4 28          	add    $0x28,%r12
+   1a336:	49 39 cd             	cmp    %rcx,%r13
+   1a339:	75 d5                	jne    1a310 <node115_rpc_vec_collect::finish+0x30>
+   1a33b:	48 8b 46 10          	mov    0x10(%rsi),%rax
+   1a33f:	48 89 04 24          	mov    %rax,(%rsp)
+   1a343:	48 89 c8             	mov    %rcx,%rax
+   1a346:	4c 29 e8             	sub    %r13,%rax
+   1a349:	48 ba cd cc cc cc cc 	movabs $0xcccccccccccccccd,%rdx
+   1a350:	cc cc cc
+   1a353:	48 f7 e2             	mul    %rdx
+   1a356:	4c 39 e9             	cmp    %r13,%rcx
+   1a359:	74 2d                	je     1a388 <node115_rpc_vec_collect::finish+0xa8>
+   1a35b:	49 89 d6             	mov    %rdx,%r14
+   1a35e:	49 c1 ee 05          	shr    $0x5,%r14
+   1a362:	49 83 c5 08          	add    $0x8,%r13
+   1a366:	48 8b 2d 9b 6b 03 00 	mov    0x36b9b(%rip),%rbp        # 50f08 <free@GLIBC_2.2.5>
+   1a36d:	eb 0a                	jmp    1a379 <node115_rpc_vec_collect::finish+0x99>
+   1a36f:	90                   	nop
+   1a370:	49 83 c5 28          	add    $0x28,%r13
+   1a374:	49 ff ce             	dec    %r14
+   1a377:	74 0f                	je     1a388 <node115_rpc_vec_collect::finish+0xa8>
+   1a379:	49 83 7d f8 00       	cmpq   $0x0,-0x8(%r13)
+   1a37e:	74 f0                	je     1a370 <node115_rpc_vec_collect::finish+0x90>
+   1a380:	49 8b 7d 00          	mov    0x0(%r13),%rdi
+   1a384:	ff d5                	call   *%rbp
+   1a386:	eb e8                	jmp    1a370 <node115_rpc_vec_collect::finish+0x90>
+   1a388:	4d 29 fc             	sub    %r15,%r12
+   1a38b:	49 c1 ec 03          	shr    $0x3,%r12
+   1a38f:	48 b8 cd cc cc cc cc 	movabs $0xcccccccccccccccd,%rax
+   1a396:	cc cc cc
+   1a399:	4c 0f af e0          	imul   %rax,%r12
+   1a39d:	48 8b 04 24          	mov    (%rsp),%rax
+   1a3a1:	48 89 03             	mov    %rax,(%rbx)
+   1a3a4:	4c 89 7b 08          	mov    %r15,0x8(%rbx)
+   1a3a8:	4c 89 63 10          	mov    %r12,0x10(%rbx)
+   1a3ac:	48 89 d8             	mov    %rbx,%rax
+   1a3af:	48 83 c4 08          	add    $0x8,%rsp
+   1a3b3:	5b                   	pop    %rbx
+   1a3b4:	41 5c                	pop    %r12
+   1a3b6:	41 5d                	pop    %r13
+   1a3b8:	41 5e                	pop    %r14
+   1a3ba:	41 5f                	pop    %r15
+   1a3bc:	5d                   	pop    %rbp
+   1a3bd:	c3                   	ret
