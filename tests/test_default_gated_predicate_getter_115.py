@@ -130,6 +130,32 @@ def test_default_slot_compared_by_value_not_identity():
     assert out[0] == 0
 
 
+def test_str_subclass_slot_is_not_the_default_slot():
+    # A str subclass compares through its own __eq__, so a
+    # callable override slot whose __eq__ always answers True
+    # must not alias the default address: it is called, and
+    # its low byte is stored.
+    calls = []
+
+    class EvilSlot(str):
+        def __new__(cls):
+            return super().__new__(cls, "override-impl")
+
+        def __eq__(self, other):
+            return True
+
+        def __call__(self, obj, arg):
+            calls.append(arg)
+            return 0x1AB
+
+    out = [None]
+    outer = {"field788": {"field950": {"slot": EvilSlot()},
+                          "field30": 0}}
+    assert predicate_getter(outer, out) == 1
+    assert calls == [0x40]
+    assert out[0] == 0xAB
+
+
 def test_field30_and_return_are_exact_integers():
     # field30 is the qword at member+0x30 and the override return
     # is masked by movzbl: bool must not alias 1/0 and
