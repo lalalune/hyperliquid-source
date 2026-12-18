@@ -25523,6 +25523,24 @@
       "source_kind": "first-party clean-room Rust rebuild",
       "boundary_basis": "Complete #115 FDE and rustc 1.95.0 section, three placements from shared search and memcmp GOT",
       "evidence": "research/work-items/RE-008-staking-restore-filter-4230920/census.json"
+    },
+    {
+      "id": "node115-staking-jail-weights-3d6f520",
+      "component": "staking",
+      "target": "node115",
+      "label": "Jailing vote time and weight collection (0x3d6f520)",
+      "start": 64419104,
+      "end": 64420829,
+      "target_body_sha256": "5ed98f89d38556e7e6cd1c3213409b7d2c265f7dcc90346a36ba07eee8deb0d2",
+      "source": {
+        "path": "research/work-items/RE-008-staking-jail-weights-3d6f520/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "5ed98f89d38556e7e6cd1c3213409b7d2c265f7dcc90346a36ba07eee8deb0d2"
+      },
+      "source_kind": "first-party clean-room Rust rebuild",
+      "boundary_basis": "Full #115 FDE and rustc 1.95.0 section with 19 PC-relative placements",
+      "evidence": "research/work-items/RE-008-staking-jail-weights-3d6f520/census.json"
     }
   ]
 }
