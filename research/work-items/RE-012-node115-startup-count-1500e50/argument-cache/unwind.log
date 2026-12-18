@@ -1,0 +1,14 @@
+join 469 placed, 9 RELA, 24 LSDA
+output 737 placed, 28 RELA, 52 LSDA
+join 469 placed, 9 RELA, 24 LSDA
+output 737 placed, 28 RELA, 52 LSDA
+Saved ThinLTO IR, both callers: three invokes at 177, three nounwind calls at 178
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Initializer, target 2364 object 2498
+Call differences []
+Limit 177 reproduces default order body and LSDA, differing calls [2, 21]
+Seven distinct nonzero landings with matching sharing and actions
+Join still places at 469 bytes. Output wrapper 734 vs 737, no credit.
+Output diagnostic: 164 common instructions, 28 RELA, 23 call sites, extra test at +0x249
+Rejected two indirect register changes, destination, action and landing split
+unwind.json a53bb9803a2191a0aa8b829921737efe6236cb89252d3606220baef6e9f13cc7

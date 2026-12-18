@@ -15,9 +15,11 @@ caller=$src/probe.rs
 case ${3:-selected} in
     selected) ;;
     cache) opts+=(--cfg cache); units=12 ;;
-    order)
+    order|low|high)
         # Construct the accumulator before acquiring Args, in scratch only.
         opts+=(--cfg cache --remap-path-prefix="$out=order")
+        if [[ "$3" == low ]]; then opts+=(-C llvm-args=-import-instr-limit=177); fi
+        if [[ "$3" == high ]]; then opts+=(-C llvm-args=-import-instr-limit=178); fi
         units=12
         sed '/^#\[path = /d' "$caller" >"$out/probe.rs"
         caller=$out/probe.rs
