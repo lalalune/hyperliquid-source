@@ -492,6 +492,65 @@ def load_original_dex_window(w: dict) -> dict:
     return cur
 
 
+def select_canonical_dex_windows(wins: list[dict], census_docs: dict[str, dict], get_relocs) -> list[dict]:
+    """Select original census lineages without relying on their current outer ownership."""
+    canonical: dict[tuple[int, int], dict] = {}
+    for name in sorted(census_docs):
+        doc = census_docs[name]
+        target = doc.get("target_binary", doc.get("target"))
+        if not target or target.get("path") != TARGET_REL or target.get("sha256") != TARGET_SHA256:
+            raise ValueError(f"Canonical DEX census target mismatch: {name}")
+        debug = name == "RE-001-node115-first-party-debug-wave1-census"
+        filename = "windows.json" if debug else "census.json"
+        evidence = f"research/work-items/{name}/{filename}"
+        source_path = f"research/work-items/{name}/bodies.bin"
+        rows = doc["windows" if debug else "records"]
+        for row in rows:
+            if row["component"] != "dex-registry":
+                continue
+            key = tuple(int(row[field], 0) if isinstance(row[field], str) else row[field] for field in ("start", "end"))
+            if key in canonical:
+                raise ValueError(f"Duplicate canonical DEX census input: {key[0]:#x}..{key[1]:#x}")
+            canonical[key] = {
+                "target_body_sha256": row["target_body_sha256"],
+                "source_body_sha256": row["body_sha256" if debug else "source_body_sha256"],
+                "source_path": source_path,
+                "source_offset": row["body_offset" if debug else "source_offset"],
+                "evidence": evidence,
+                "relocations": row["relocations"],
+            }
+
+    selected: list[dict] = []
+    matched: set[tuple[int, int]] = set()
+    for outer in wins:
+        key = (outer["start"], outer["end"])
+        if key not in canonical:
+            continue
+        if key in matched:
+            raise ValueError(f"Duplicate canonical DEX registry lineage: {key[0]:#x}..{key[1]:#x}")
+        original = load_original_dex_window(outer)
+        source = original["source"]
+        actual = {
+            "target_body_sha256": original["target_body_sha256"],
+            "source_body_sha256": source["body_sha256"],
+            "source_path": source["path"],
+            "source_offset": source.get("offset", 0),
+            "evidence": original["evidence"],
+            "relocations": get_relocs(original),
+        }
+        for field, expected in canonical[key].items():
+            if actual[field] != expected:
+                raise ValueError(f"Canonical DEX registry mismatch at {key[0]:#x}..{key[1]:#x}: {field}")
+        matched.add(key)
+        selected.append(original)
+
+    missing = sorted(set(canonical) - matched)
+    if missing:
+        ranges = ", ".join(f"{s:#x}..{e:#x}" for s, e in missing)
+        raise ValueError(f"Missing canonical DEX registry lineages: {ranges}")
+    return selected
+
+
 def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, dict]:
     blob, secs, rela, glob_dat = parse_target(root)
     text, rodata, dr, got = secs[".text"], secs[".rodata"], secs[".data.rel.ro"], secs[".got"]
@@ -724,13 +783,11 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     ch_unwrap_msg_va = next(iter(ch_msg_set))
 
     # Phase 2: Freeze ALL predictions for eligible `dex-registry` windows BEFORE reading target `.text`
-    raw_dex_windows = [
-        load_original_dex_window(w)
-        for w in wins
-        if w["component"] == "dex-registry"
-        and not w.get("dependency")
-        and load_original_dex_window(w)["evidence"].split("/")[-2] in ELIGIBLE_CENSUSES
-    ]
+    census_docs = {}
+    for name in sorted(ELIGIBLE_CENSUSES):
+        filename = "windows.json" if name == "RE-001-node115-first-party-debug-wave1-census" else "census.json"
+        census_docs[name] = load_json_ev(f"research/work-items/{name}/{filename}")
+    raw_dex_windows = select_canonical_dex_windows(wins, census_docs, get_relocs)
     frozen_predictions: dict[str, dict[int, tuple[int, str]]] = {}
 
     for w in raw_dex_windows:
