@@ -148,6 +148,10 @@ RELOCS = {
 
 def hour_bucket(hour):
     """The step's (hour * 0xab) >> 9 on a byte-sized hour."""
+    # The native hour is a byte (movzx); a bool or int subclass is not that
+    # byte, and an out-of-byte value must not wrap into another hour's bucket.
+    if type(hour) is not int or not 0 <= hour <= 0xff:
+        raise ValueError('invalid hour')
     return ((hour & 0xff) * 0xab) >> 9
 
 
