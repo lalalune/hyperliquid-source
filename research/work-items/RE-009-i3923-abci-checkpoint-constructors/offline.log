@@ -1,0 +1,64 @@
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2021 --target x86_64-unknown-linux-gnu -Ccodegen-units=2 -Clto=thin -Csave-temps -Cllvm-args=-threads=4 -Clink-arg=-Wl,--unresolved-symbols=ignore-all -O -Coverflow-checks=true -Cllvm-args=-simplifycfg-sink-common=false
+IV 67e6096a85ae67bb72f36e3c3af54fa57f520e518c68059babd9831f19cde05b
+two identical sections, relocations and LSDA 718 04eb9abb24d2c248804deb03aa379161c3cdb3fcc72c6bf085365ceb9be91c0f
+--- target
++++ probe
+@@ -14,7 +14,6 @@
+ jne -> instruction 28
++mov r15, rdx
+ test eax, eax
+ jne -> instruction 105
+-add rdx, 8
+ mov r12, qword ptr ref1
+-mov r15, rdx
+ mov edx, 0xf8
+@@ -23,2 +22,3 @@
+ call r12
++add r15, 8
+ lea rdi, [rbx + 0xf8]
+@@ -29,3 +29,3 @@
+ test eax, eax
+-jne -> instruction 118
++jne -> instruction 116
+ mov edi, 1
+@@ -47,3 +47,3 @@
+ test eax, eax
+-jne -> instruction 129
++jne -> instruction 127
+ call qword ptr ref6
+@@ -105,6 +105,5 @@
+ ret
+-mov r15, rdx
+ lea rax, ref14
+-mov qword ptr [rsp + 0x888], rax
+-lea rax, [rsp + 0x888]
++mov qword ptr [rsp + 0x10], rax
++lea rax, [rsp + 0x10]
+ mov qword ptr [rsp + 0x70], rax
+@@ -116,7 +115,6 @@
+ call qword ptr ref18
+-mov rdx, r15
+-jmp -> instruction 16
++jmp -> instruction 17
+ lea rax, ref19
+-mov qword ptr [rsp + 0x888], rax
+-lea rax, [rsp + 0x888]
++mov qword ptr [rsp + 0x10], rax
++lea rax, [rsp + 0x10]
+ mov qword ptr [rsp + 0x70], rax
+@@ -140,3 +138,3 @@
+ jmp -> instruction 48
+-jmp -> instruction 141
++jmp -> instruction 139
+ mov rbx, rax
+accounts 0x3c27f30 0x3c28210 caller 0x38c2867 scan 0x3d4acf0 cleanup 0x3cf05f0 7668cd3267a79ecb0069dbf5e6c9c221914eff76556ae0948dd18a3471a0d7a9 32 destination and two length mutations rejected
+CFI instructions equal True
+LSDA by call order [(None, 0), (None, 0), (0, 0), (None, 0), (0, 0), (0, 0), (-2, 0), (-2, 0), (0, 0), (0, 0), (None, 0), (None, 0), (0, 0), (0, 0), (0, 0), (19, 1), (None, 0), (None, 0)]
+storage 0x3c28210 0x3c284f0 caller 0x38c28c8 scan 0x3d4a640 cleanup 0x3cf2520 a2e3233eb38a49c65c888a3ffb0243f1e57e79255f0a906054db81359e8f2bfc 32 destination and two length mutations rejected
+CFI instructions equal True
+LSDA by call order [(None, 0), (None, 0), (0, 0), (None, 0), (0, 0), (0, 0), (-2, 0), (-2, 0), (0, 0), (0, 0), (None, 0), (None, 0), (0, 0), (0, 0), (0, 0), (19, 1), (None, 0), (None, 0)]
+contracts 0x3c284f0 0x3c287d0 caller 0x38c2899 scan 0x3d4b410 cleanup 0x3cf0290 a7ee4240d0d58220a3d975142b02bcf3cd40c183e07ad31b7d492044a30a71d2 32 destination and two length mutations rejected
+CFI instructions equal True
+LSDA by call order [(None, 0), (None, 0), (0, 0), (None, 0), (0, 0), (0, 0), (-2, 0), (-2, 0), (0, 0), (0, 0), (None, 0), (None, 0), (0, 0), (0, 0), (0, 0), (19, 1), (None, 0), (None, 0)]
+3 extent mismatches, no registration 08c5cfdc192e3fab7008752c924deb998ed13846cd8fa562dc2bae7d9d5708e5
