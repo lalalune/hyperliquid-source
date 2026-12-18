@@ -70,8 +70,8 @@ masking linked addresses. Another 11.0 MB is not yet assigned to a module or a m
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **83%** | 736 of 768 | 1,122 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **83%** | 392 of 421 | 454 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **83%** | 126 of 147 | 115 KB |
+| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **82%** | 260 of 287 | 371 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **81%** | 661 of 718 | 811 KB |
-| [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **81%** | 259 of 287 | 371 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **80%** | 529 of 586 | 1,122 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **80%** | 562 of 605 | 811 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 336 of 372 | 372 KB |
