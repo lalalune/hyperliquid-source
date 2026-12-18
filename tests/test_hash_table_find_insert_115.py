@@ -354,5 +354,24 @@ def test_hash_and_size_read_at_qword_width():
     assert table.size == 0
 
 
+def test_non_bytes_key_refused_before_insert():
+    # The key record is a byte string: a str/list key never hits
+    # the bytes node for the same logical key (it inserts a
+    # duplicate), and a bytearray aliases the caller's buffer, so
+    # mutating it after insert would rename the node in place.
+    table = Table(4)
+    node = insert(table, b"alpha", 5)
+    for bad in ("alpha", bytearray(b"alpha"), [97], None):
+        try:
+            find_or_insert(table, bad, 5, no_rehash)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-bytes key accepted: %r" % (bad,))
+    assert table.nodes_in_order() == [node]
+    assert table.size == 1
+    again, inserted = find_or_insert(table, b"alpha", 5, no_rehash)
+    assert again is node and not inserted
+
 if __name__ == "__main__":
     _run_all()

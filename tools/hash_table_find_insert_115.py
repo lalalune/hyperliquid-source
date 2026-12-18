@@ -89,6 +89,13 @@ class Node(object):
     """One hash-table node (offsets +0x00/+0x08/+0x10/+0x18/+0x20)."""
 
     def __init__(self, key, hash_code):
+        # The key record is a byte string (+0x08/+0x10): a str or
+        # list key never equals the bytes a later lookup presents,
+        # and a bytearray key aliases the caller's buffer, so
+        # mutating it after insert renames the node in place and
+        # the original key inserts a duplicate.
+        if type(key) is not bytes:
+            raise ValueError("key must be exact bytes: %r" % (key,))
         self.key = key            # bytes; +0x08 pointer, +0x10 length
         self.hash_code = hash_code  # +0x20
         self.value = 0            # +0x18 mapped-value slot
@@ -141,6 +148,12 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
     """
     if rehash is None:
         rehash = _reference_rehash
+    # Refuse a non-bytes key before the walk: it can never hit a
+    # bytes node (length/memcmp compare byte strings), so it
+    # would insert a second node for the same logical key, and a
+    # bytearray would alias the caller's mutable buffer.
+    if type(key) is not bytes:
+        raise ValueError("key must be exact bytes: %r" % (key,))
     # The hash code is compared and divided as a full qword.
     hash_code = _qword("hash_code", hash_code)
     count = len(table.buckets)
