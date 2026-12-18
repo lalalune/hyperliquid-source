@@ -467,20 +467,24 @@ def symbol_name(data, sec_rows, index):
 
 
 def take_pending(word):
-    if not 0 <= word <= MASK64:
+    if type(word) is not int or not 0 <= word <= MASK64:
         raise ValueError('word outside unsigned 64-bit range')
     return 1 << 63, word != 1 << 63
 
 
 def roll_bucket(word, multiplier, shift, step):
-    if not 0 <= word <= MASK64:
+    if type(word) is not int or not 0 <= word <= MASK64:
         raise ValueError('word outside unsigned 64-bit range')
+    if (type(multiplier) is not int or type(shift) is not int
+            or type(step) is not int):
+        raise ValueError('bucket constants must be exact int')
     previous = word - int(word != 0)
     return ((previous * multiplier) >> (64 + shift)) * step
 
 
 def sink_admission(flag_word, word, previous_bucket, multiplier, shift, step):
-    if not 0 <= flag_word <= MASK64 or not 0 <= previous_bucket <= MASK64:
+    if (type(flag_word) is not int or not 0 <= flag_word <= MASK64
+            or type(previous_bucket) is not int or not 0 <= previous_bucket <= MASK64):
         raise ValueError('word outside unsigned 64-bit range')
     if flag_word == 1 << 63:
         return 'disabled', None
@@ -489,7 +493,8 @@ def sink_admission(flag_word, word, previous_bucket, multiplier, shift, step):
 
 
 def buffer_route(capacity, used, length):
-    if not (0 <= used <= capacity <= MASK64 and 0 <= length <= MASK64):
+    if not (type(capacity) is int and type(used) is int and type(length) is int
+            and 0 <= used <= capacity <= MASK64 and 0 <= length <= MASK64):
         raise ValueError('invalid buffered range')
     return 'copy' if length < capacity - used else 'fallback'
 
