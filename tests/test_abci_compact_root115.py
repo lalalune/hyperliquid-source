@@ -181,6 +181,17 @@ class CompactRootEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.parse_descriptor_stores(raw[:-1])
 
+    def test_parse_descriptor_stores_requires_exact_int_start(self):
+        class FakeInt(int):
+            pass
+        raw = b''.join(b'\x4c\x89\xa0' + (i * 24).to_bytes(4, 'little', signed=True) for i in range(59))
+        self.assertEqual(subject.parse_descriptor_stores(bytearray(raw), 0x1000)[0],
+                         (0, 0x1000, 0))
+        self.assertEqual(len(subject.parse_descriptor_stores(raw)), 59)
+        for bad in (FakeInt(0x1000), 4096.0, True):
+            with self.assertRaises(ValueError):
+                subject.parse_descriptor_stores(raw, bad)
+
     def test_pointer_copy_boundaries(self):
         self.assertEqual(subject.map_copy(0xf8, 0x80, 0, 0xb8, 8), 0x78)
         with self.assertRaises(ValueError):
