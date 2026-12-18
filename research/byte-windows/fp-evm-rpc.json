@@ -7122,6 +7122,86 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3922-call-cancel-29ea680",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43951744,
+      "end": 43952341,
+      "label": "eth_call handler future drop (0x29ea680)",
+      "target_body_sha256": "362eee650a0ce39fa3430ef650fb8fff6dbb77a15c548b3c913e98ce0dbfc829",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-call-cancellation/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "e63c5e63053299384ae126f18c4e32de6242cae30c6d03dc485bc48ef0288b21"
+      },
+      "source_kind": "Rust ThinLTO drop glue, unplaced compiler object",
+      "boundary_basis": "Whole #115 FDE, CFA, LSDA and direct callers in cancel.py",
+      "evidence": "research/work-items/RE-011-i3922-call-cancellation/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-call-cancellation/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-call-cancel-29eba30",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43956784,
+      "end": 43957290,
+      "label": "eth_call saved inputs drop (0x29eba30)",
+      "target_body_sha256": "47765f544f9a90839061d2c3bc7eb6a15e4595a1d79aceb1b629fba98f6294b7",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-call-cancellation/bodies.bin",
+        "encoding": "binary",
+        "offset": 597,
+        "body_sha256": "621fe0da0847ee0dcdc046e6f14301cb36b3561bbecb3a1c81bc4253b1c4ef70"
+      },
+      "source_kind": "Rust ThinLTO drop glue, unplaced compiler object",
+      "boundary_basis": "Whole #115 FDE, CFA, LSDA and direct callers in cancel.py",
+      "evidence": "research/work-items/RE-011-i3922-call-cancellation/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-call-cancellation/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-i3922-call-cancel-29e9670",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43947632,
+      "end": 43947856,
+      "label": "Optional state override map drop (0x29e9670)",
+      "target_body_sha256": "ae9551212152b06c753ad626fa93fca78bd58678b56f6fed4bf9f43ab3099ed1",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-call-cancellation/bodies.bin",
+        "encoding": "binary",
+        "offset": 1103,
+        "body_sha256": "53be366044d5f305df03f8de457aa266b5ceebb9c6336c02fe1ca7d4da09886c"
+      },
+      "source_kind": "Rust ThinLTO drop glue, unplaced compiler object",
+      "boundary_basis": "Whole #115 FDE, CFA, LSDA and direct callers in cancel.py",
+      "evidence": "research/work-items/RE-011-i3922-call-cancellation/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-call-cancellation/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
     }
   ]
 }
