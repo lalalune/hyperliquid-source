@@ -1,0 +1,43 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+12dcdb6055a287f861d4b907f1929d42e940d3a8db2026889b20cb1369b8f0cb  research/work-items/RE-002-node115-hashbrown-vec-iter-layouts/rebuild.py
+aa3eeeb628dd7c18d76674c08450b612069f77258886eb4f962a657e4f22c221  research/work-items/RE-002-node115-hashbrown-vec-iter-layouts/probe.rs
+python3 -B research/work-items/RE-002-node115-hashbrown-vec-iter-layouts/rebuild.py thinlto-surge --prior work/map45/research/work-items --output-dir work/map45/tqproof1
+compiled 8 profiles 594 functions
+node115-i3929-hse2-1768f50 135 direct 114 119 old misses [24, 57, 58, 104, 105]
+node115-i3929-hse2-2302070 120 direct 103 112 old misses [51, 84, 85, 86, 87, 88, 89, 90, 92]
+node115-i3929-hse-2326070 119 direct 100 103 old misses [22, 41, 88]
+node115-i3929-hse-2326ae0 119 direct 100 103 old misses [22, 41, 88]
+node115-i3929-hse-2328440 119 direct 101 103 old misses [41, 88]
+node115-i3929-hse-2328e50 119 direct 101 103 old misses [41, 88]
+node115-i3929-hse-2329680 119 direct 101 103 old misses [42, 89]
+node115-i3929-hse2-2775b70 98 direct 85 94 old misses [20, 21, 22, 23, 24, 25, 26, 27, 67]
+node115-i3929-hse2-28246f0 149 direct 140 141 old misses [53]
+node115-i3929-hse3-2825770 188 direct 151 164 old misses [29, 30, 31, 32, 33, 34, 35, 36, 44, 57, 86, 136, 165]
+node115-i3929-hse2-282a540 147 direct 138 139 old misses [88]
+node115-i3929-hse-2ee76e0 115 direct 91 101 old misses [24, 25, 26, 27, 28, 29, 30, 31, 56, 98]
+windows, bytes, prior, direct, corrected, outside, fields, distinct, pooled (12, 1547, 1325, 1385, 60, 1383, 41, 12, 1547)
+negative controls 1547 compiler bytes 41 redirects
+b33f9e9382bf73021d681898238badc82568406b11de6c4cca5d714b0aa632fd bodies.bin
+170897afe1f7188a7935cf5f901baf93a04cabfb07e324ebfd551d96c2b011b2 records.json
+64699684605f360714790eeba5931eaf48641fea9b091df180f72ca8c73140d7 trials.tsv
+python3 -B research/work-items/RE-002-node115-hashbrown-vec-iter-layouts/rebuild.py clean59 --prior work/map45/research/work-items --output-dir work/map45/tqproof2
+compiled 8 profiles 594 functions
+node115-i3929-hse2-1768f50 135 direct 114 119 old misses [24, 57, 58, 104, 105]
+node115-i3929-hse2-2302070 120 direct 103 112 old misses [51, 84, 85, 86, 87, 88, 89, 90, 92]
+node115-i3929-hse-2326070 119 direct 100 103 old misses [22, 41, 88]
+node115-i3929-hse-2326ae0 119 direct 100 103 old misses [22, 41, 88]
+node115-i3929-hse-2328440 119 direct 101 103 old misses [41, 88]
+node115-i3929-hse-2328e50 119 direct 101 103 old misses [41, 88]
+node115-i3929-hse-2329680 119 direct 101 103 old misses [42, 89]
+node115-i3929-hse2-2775b70 98 direct 85 94 old misses [20, 21, 22, 23, 24, 25, 26, 27, 67]
+node115-i3929-hse2-28246f0 149 direct 140 141 old misses [53]
+node115-i3929-hse3-2825770 188 direct 151 164 old misses [29, 30, 31, 32, 33, 34, 35, 36, 44, 57, 86, 136, 165]
+node115-i3929-hse2-282a540 147 direct 138 139 old misses [88]
+node115-i3929-hse-2ee76e0 115 direct 91 101 old misses [24, 25, 26, 27, 28, 29, 30, 31, 56, 98]
+windows, bytes, prior, direct, corrected, outside, fields, distinct, pooled (12, 1547, 1325, 1385, 60, 1383, 41, 12, 1547)
+negative controls 1547 compiler bytes 41 redirects
+b33f9e9382bf73021d681898238badc82568406b11de6c4cca5d714b0aa632fd bodies.bin
+170897afe1f7188a7935cf5f901baf93a04cabfb07e324ebfd551d96c2b011b2 records.json
+64699684605f360714790eeba5931eaf48641fea9b091df180f72ca8c73140d7 trials.tsv
+cmp work/map45/tqproof{1,2}/records.json && cmp work/map45/tqproof{1,2}/bodies.bin && cmp work/map45/tqproof{1,2}/trials.tsv
+exit 0

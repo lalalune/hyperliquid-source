@@ -26,11 +26,13 @@ VARIANTS = {
 }
 
 # Target-specialized variant literals distinguish these copies from the Chain
-# source body whose four-unit-variant shape they share (issue #11362).
+# and SubDeployerVariant projections (issue #11362 and RE-002-node115-serde-user-abstraction).
 REVIEWED_OWNERS = {
     0x23c1930: ('action-wire', 'Deserialize for GovCategory'),
+    0x2416260: ('exchange', 'Deserialize for UserAbstraction'),
     0x268fe60: ('constants', 'Deserialize for Chain'),
     0x2690710: ('exchange', 'Deserialize for BoleOperation'),
+    0x3c2a060: ('exchange', 'Deserialize for UserAbstraction'),
 }
 
 
@@ -131,6 +133,35 @@ class ActionDeserializers(unittest.TestCase):
                 names = [self.image.at(self.image.pointers[at], struct.unpack('<Q', self.image.at(at + 8, 8))[0]).decode()
                          for at in range(start, start + 16 * len(ours), 16)]
                 self.assertEqual(ours, names, name)
+
+    def test_user_abstraction_by_callers_and_names(self):
+        # Same five-variant outer body as the SubDeployerVariant projection.
+        import runpy
+        moved = runpy.run_path(str(ROOT / 'research/work-items/RE-001-node115-function-owners/moved.py'))
+        words = ['d', 'default', 'dexAbstraction', 'e', 'disabled', 'i', 'z', 'u',
+                 'unifiedAccount', 'p', 'portfolioMargin']
+        expected = (('action-wire', 'Deserialize for SubDeployerVariant'),
+                    ('exchange', 'Deserialize for UserAbstraction'))
+        for outer, unit, tagged, leaf, table in [
+            (0x2416260, 0x1e1fd30, 0x1dee3a0, 0x23c5330, 0x642f2b0),
+            (0x3c2a060, 0x3fb8420, 0x3f7f170, 0x3bdd050, 0x6476060),
+        ]:
+            window, = [w for w in self.windows if w['start'] == outer]
+            old, = moved['restore']([window])
+            self.assertEqual(tuple((w['component'], w['label']) for w in (old, window)), expected)
+            self.assertEqual({k for k in old if old[k] != window[k]}, {'component', 'label'})
+            self.assertEqual(window['relocations']['pointer'], ['sources', 1350, 'relocations'])
+            self.assertIn('SubDeployerVariant', self.document['sources'][1350]['symbol'])
+            for start, offset, target in [(outer, 128, unit), (outer, 219, tagged),
+                                          (unit, 202, leaf), (tagged, 176, leaf)]:
+                self.assertEqual(self.image.at(start + offset - 1, 1), b'\xe8')
+                self.assertEqual(self.image.operand(start, offset), target)
+            self.assertEqual(self.image.operand(leaf, 243), table)
+            self.assertEqual(self.image.at(leaf + 247, 5), b'\xb9\x0b\0\0\0')
+            for i, word in enumerate(words):
+                cell = table + 16 * i
+                self.assertEqual(self.image.at(cell, 16), struct.pack('<QQ', 0, len(word)))
+                self.assertEqual(self.image.at(self.image.pointers[cell], len(word)), word.encode())
 
     def test_registered_windows_come_from_records(self):
         called, again = packet.reached(self.image, self.records), packet.reused(self.records)
