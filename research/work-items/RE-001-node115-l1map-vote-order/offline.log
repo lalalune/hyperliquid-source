@@ -1,0 +1,68 @@
+RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+research/work-items/RE-001-node115-l1map-vote-order/entry.rs afda209f2754ba3a61510493cf9bfc5d3701cbaf4e5b64103cfff8a02d3c624b
+research/work-items/RE-001-node115-alt-vote-ordering/base-types/src/lib.rs 8a541c9dc5571f3b70100623dd7f6f94319e914b5225b792e1a878cf23a316e0
+research/work-items/RE-001-node115-alt-vote-ordering/src/action.rs 42dc9dbda214ea7d71ccc37e7f6fee67d10c983ab0206b2b5dfdbbd8c3a2d034
+research/work-items/RE-001-node115-alt-vote-ordering/src/l1_map.rs 30784f71e976bcd4bd0adc0ab0c6e5845029cbc5582c8a5326cb0df2347c3f5e
+src/node115-base/src/l1_map.rs 078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf
+research/work-items/RE-001-node115-l1map-action-search/census.py c40c05ceea09a0c94ec7ab6ca437a66c34c8b250f0faa25a5ffed10c3e8e4167
+research/work-items/RE-010-i3919-exchange-scan-map/census.py 1ac76d98f861dfc403c0144bb4b0c241c6d3c9528a8033dd36fe46285e5095e4
+0x3691520 0x3691900 e8ab6e6300 0x3cc87b0
+0x3cc87b0 0x3cc87e5 e896d58800 0x4555d80
+0x3cc87b0 0x3cc8947 e8d4728fff 0x35bfc20
+0x3cc87b0 0x3cc8973 e8a8728fff 0x35bfc20
+0x4555d80 0x4555dc2 e8d952fdff 0x452b0a0
+0x4555d80 0x4555e49 e85252fdff 0x452b0a0
+0x4555d80 0x4555e6d e82e52fdff 0x452b0a0
+0x4555d80 0x4555eda e8c151fdff 0x452b0a0
+0x4555d80 0x4555eff e89c51fdff 0x452b0a0
+0x36918d9 488d9c24d0000000bab00000004889df4c89ceff1516dce402488dbc24580300004c89e64889da
+0x3691905 498d4515483984245803000075254c8ba424600300004d85e40f8419020000488b84247003000048c1e0074901c4
+0x3691b3d 488b8c2468030000488b842470030000483b41180f837704000048034110488b1131f64839d0480f43f2488b49084829f04869c0300100004c8d24014981c4b0000000
+0x3cc87c1 4989d64989f74889fb49bd000000000000008031c0483b060f80370100004c89ff4c89f6
+0x3cc8924 bab00000004c89f6ff15d66b81024d8b67084d85e4745b498b6f10488d7424304c89e7
+0x35bfc3b 4c8db7800500000fb7871a0d000048898424f80000004869c0b0000000
+0x452b0b1 488b1648b9f3ffffffffffff7f4c8d0c0a488d41194839c241ba050000004d0f46ca4c8b074d8d1c084939c04d0f46da4d39d9410f9cc20f9fc0755e488d0570862afc4e630c884901c141ffe1
+0x452b0fe 488b46104989f6488b4e18488b77104889fb488b57184989cf4929d7480f42d14889c7ff15294afb01489885c04c0f45f84d85ff0f98c10f9fc00f8530090000410fb646202a4320e9250900004428d0e91d090000
+0x452ba6e 28c84881c4a8000000
+
+running 5 tests
+test outer::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test outer::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test outer::tests::small_and_large_entry_operations_match ... ok
+test tests::occupied_ring_and_miss_promotion ... ok
+test tests::rank_and_payload_order ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+edge 54 0x4555d80 433 target 433
+edge 123 0x388c780 423 target 475
+edge 273 0x458d960 281 target 406
+edge 331 0x393e830 166 target 166
+edge 260 0x3d111d0 864 target 82
+edge 787 0x3d111d0 864 target 82
+edge 472 0x38fce20 825 target 82
+edge 808 0x38fce20 825 target 82
+edge 408 0x35bfc20 3468 target 3072
+edge 452 0x35bfc20 3468 target 3072
+0x3cc87b0 758 754 same outside fields ['0x3cc87b0']
+CIE FDE target-FDE LSDA 32 88 84 76 [[47, 80, 780, 0], [127, 142, 0, 0], [269, 8, 723, 0], [325, 10, 718, 0], [335, 64, 0, 0], [399, 13, 778, 0], [445, 11, 799, 0], [456, 327, 0, 0], [783, 8, 793, 1], [802, 10, 820, 1], [812, 14, 0, 0]]
+0x452b0a0 2464 2459 same outside fields ['0x452b0a0']
+switches ['0x452b24b', '0x452b1b6', '0x452b153', '0x452b0fe', '0x452b0fe', '0x452b1f3', '0x452b286'] ['0x452b69b', '0x452b6c2', '0x452b4c7', '0x452b63d', '0x452b232', '0x452b47a', '0x452b232', '0x452b4a0', '0x452b8ba', '0x452b406', '0x452b877', '0x452b330', '0x452b370']
+0x4555d80 raw 413 outside 413 placed 433 CIE FDE LSDA 24 76 0 []
+0x4505080 raw 86 outside 86 placed 94 CIE FDE LSDA 24 56 0 []
+open 0x3d1af20 915 target 439
+0x457d640 raw 430 outside 430 placed 458 CIE FDE LSDA 24 68 0 []
+0x458b180 raw 249 outside 249 placed 265 CIE FDE LSDA 24 68 0 []
+0x4545280 raw 173 outside 173 placed 181 CIE FDE LSDA 24 72 0 []
+open 0x38ff720 1850 target 1914
+0x393e830 130 130 same outside fields ['0x2481cc0', '0x393e830', '0x5251430']
+CIE FDE target-FDE LSDA 32 60 56 44 [[0, 78, 0, 0], [78, 5, 122, 0], [83, 8, 141, 0], [91, 34, 0, 0], [125, 8, 135, 1], [144, 8, 160, 1], [152, 14, 0, 0]]
+reverse key 433 2579
+without split_off 853
