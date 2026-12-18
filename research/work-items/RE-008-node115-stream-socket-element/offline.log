@@ -1,0 +1,194 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+GOT 0x64df6f0 0x1680500 fmt5write
+GOT 0x64df570 0x16817e0 slice_index_fail
+GOT 0x64df730 0x1680e60 panicking5panic
+GOT 0x64df6a0 0x1680c30 unwrap_failed
+GOT 0x64e11c0 0x1688810 SocketAddrV6
+GOT 0x64e11c8 0x16884d0 SocketAddrV4
+GOT 0x64e13d8 0x946dcc 3ser6ESCAPE
+GOT 0x64e13e0 0x946ecc HEX_DIGITS
+GOT 0x64df520 0x1681da0 panic_const_add_overflow
+edge 0x5a77350 0x5a777dc 0x4e3eed0 0000488d9424700100004c89fee8ef763cff31c9b001f0410fb00e4c
+edge 0x4e3eed0 0x4e3f05d 0x50e5ae0 2410488d9424880000004c89ffe87e6a2a008b4308418986a4000000
+edge 0x50e5ae0 0x50e5cdf 0x51148e0 104983c740488d7c24204c89fee8fceb0200807c2420010f84f30100
+field 0x5a777bd 48c784247801000013000000 mov qword ptr [rsp + 0x178], 0x13
+field 0x5a777d1 488d942470010000 lea rdx, [rsp + 0x170]
+field 0x4e3eee1 4989d7 mov r15, rdx
+field 0x4e3ef0f 410f1007 movups xmm0, xmmword ptr [r15]
+field 0x4e3ef13 410f104f10 movups xmm1, xmmword ptr [r15 + 0x10]
+field 0x4e3ef18 410f105720 movups xmm2, xmmword ptr [r15 + 0x20]
+field 0x4e3ef1d 410f105f30 movups xmm3, xmmword ptr [r15 + 0x30]
+field 0x4e3ef22 0f11842498000000 movups xmmword ptr [rsp + 0x98], xmm0
+field 0x4e3ef2a 0f118c24a8000000 movups xmmword ptr [rsp + 0xa8], xmm1
+field 0x4e3ef32 0f119424b8000000 movups xmmword ptr [rsp + 0xb8], xmm2
+field 0x4e3ef3a 0f119c24c8000000 movups xmmword ptr [rsp + 0xc8], xmm3
+field 0x4e3ef42 410f104740 movups xmm0, xmmword ptr [r15 + 0x40]
+field 0x4e3ef47 0f118424d8000000 movups xmmword ptr [rsp + 0xd8], xmm0
+field 0x4e3f052 488d942488000000 lea rdx, [rsp + 0x88]
+field 0x50e5aee 4989d7 mov r15, rdx
+field 0x50e5bc7 4d8b6f10 mov r13, qword ptr [r15 + 0x10]
+field 0x50e5bcb 498b6f18 mov rbp, qword ptr [r15 + 0x18]
+field 0x50e5c3c 498d5720 lea rdx, [r15 + 0x20]
+field 0x50e5c68 be42000000 mov esi, 0x42
+field 0x50e5c6d b920000000 mov ecx, 0x20
+field 0x50e5cdc 4c89fe mov rsi, r15
+field 0x5114924 66833e01 cmp word ptr [rsi], 1
+field 0x511492e 4883c604 add rsi, 4
+field 0x5114958 48c74424183a000000 mov qword ptr [rsp + 0x18], 0x3a
+field 0x51149c3 4883c602 add rsi, 2
+field 0x51149e7 48c744244815000000 mov qword ptr [rsp + 0x48], 0x15
+object user _ZN4base7records3put17h472e27256d3c2fafE 1035 0x11c 807c2418010f84840100
+object user _ZN4base7records3put17he82ce46fe9bcdc9dE 1178 0x1fa 803c24010f8482010000
+FDE 0xf5366c CFI True 420e10420e18420e20410e28470eb00183058c048e038f02039d010e28410e20420e18420e10420e08410eb0010000 420e10420e18420e20410e28470eb00183058c048e038f02039d010e28410e20420e18420e10420e08410eb0010000 LSDA True  -
+operand 0x5114977 8543fcff 0x50d8d00 .text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17haeec4bac77829d43E
+method 0x64a0cd8 0x5c4f330 _ZN60_$LT$serde_core..format..Buf$u20$as$u20$core..fmt..Write$GT$9write_str17h26b1a051fe499e1dE
+method 0x64a0ce0 0x50ed010 .text._ZN4core3fmt5Write10write_char17h8f1cb3a4e098a8a7E
+method 0x64a0ce8 0x50ed200 .text._ZN4core3fmt5Write9write_fmt17h66d3bba3bb38f425E
+operand 0x5114983 39c33801 0x64a0cc0 .data.rel.ro..Lanon.a540e174ba48c029b9e0880d875704dc.7
+operand 0x511498a c96e32fb 0x43b857 .Lanon.a540e174ba48c029b9e0880d875704dc.1
+operand 0x511499a 52ad3c01 0x64df6f0 _RNvNtCsgEmfK2I1SDS_4core3fmt5write
+operand 0x5114a06 d642fcff 0x50d8ce0 .text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h1761b44a801632a5E
+method 0x64a0cd8 0x5c4f330 _ZN60_$LT$serde_core..format..Buf$u20$as$u20$core..fmt..Write$GT$9write_str17h26b1a051fe499e1dE
+method 0x64a0ce0 0x50ed010 .text._ZN4core3fmt5Write10write_char17h8f1cb3a4e098a8a7E
+method 0x64a0ce8 0x50ed200 .text._ZN4core3fmt5Write9write_fmt17h66d3bba3bb38f425E
+operand 0x5114a12 aac23801 0x64a0cc0 .data.rel.ro..Lanon.a540e174ba48c029b9e0880d875704dc.7
+operand 0x5114a19 3a6e32fb 0x43b857 .Lanon.a540e174ba48c029b9e0880d875704dc.1
+operand 0x5114a29 c3ac3c01 0x64df6f0 _RNvNtCsgEmfK2I1SDS_4core3fmt5write
+operand 0x5114a68 a4eaf8ff 0x50a3510 .text._ZN10serde_json3ser27format_escaped_str_contents17h204c0639d32c6bcfE
+location 0x64c1f38 b'/src/format.rs' 15 32 39 62
+operand 0x5114a96 9ed43a01 0x64c1f38 anon.75ec04762de0c236858abdad35e82dc9.7.llvm.9047487036854824575
+operand 0x5114aa4 c8aa3c01 0x64df570 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail
+operand 0x5114aab a27780fb 0x91c251 .rodata..Lanon.a540e174ba48c029b9e0880d875704dc.11
+location 0x64a1ee8 b'/src/ser.rs' 510 42 36 59
+operand 0x5114ab2 32d43801 0x64a1ee8 .data.rel.ro..Lanon.a540e174ba48c029b9e0880d875704dc.32
+operand 0x5114abd 6fac3c01 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
+operand 0x5114ade 2eef8400 0x5963a10 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h9fe62df1d73cbf32E
+operand 0x5114b05 07ef8400 0x5963a10 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h9fe62df1d73cbf32E
+operand 0x5114b2f ddee8400 0x5963a10 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h9fe62df1d73cbf32E
+operand 0x5114b45 c87780fb 0x91c311 .rodata..Lanon.a540e174ba48c029b9e0880d875704dc.19
+method 0x64a19c8 0x4fcd370 .text._RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt
+operand 0x5114b4c 60ce3801 0x64a19b0 .data.rel.ro..Lanon.a540e174ba48c029b9e0880d875704dc.18
+location 0x64a0d20 b'/src/ser/impls.rs' 897 13 42 65
+operand 0x5114b53 c9c13801 0x64a0d20 .data.rel.ro..Lanon.a540e174ba48c029b9e0880d875704dc.9
+operand 0x5114b63 39ab3c01 0x64df6a0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
+operand 0x5114b6a a37780fb 0x91c311 .rodata..Lanon.a540e174ba48c029b9e0880d875704dc.19
+method 0x64a19c8 0x4fcd370 .text._RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt
+operand 0x5114b71 3bce3801 0x64a19b0 .data.rel.ro..Lanon.a540e174ba48c029b9e0880d875704dc.18
+location 0x64a0d08 b'/src/ser/impls.rs' 878 13 42 65
+operand 0x5114b78 8cc13801 0x64a0d08 .data.rel.ro..Lanon.a540e174ba48c029b9e0880d875704dc.8
+operand 0x5114b88 14ab3c01 0x64df6a0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
+placed 0x51148e0 684 587 584 25 154cccbbb59daf47747a6bfec325e0df6acd26227f9bcc98f8adf3e19cd64f1d 065698882855cbd1cae8c52478ef705a731bba738d3613fe0945732e560dc959
+operand 0x50d8d05 b7844001 0x64e11c0 _RNvXs8_NtNtCsgEmfK2I1SDS_4core3net11socket_addrNtB5_12SocketAddrV6NtNtB9_3fmt7Display3fmt
+placed 0x50d8d00 9 5 5 1 12538037abecfcbb7da84e8557750e6142da2f8206314ca3ce9f3e0ca23eb153 221d48c541e0160ce7aa20aba3e3883e90b7ecab3823199447573539bb2037c6
+operand 0x50d8ce5 df844001 0x64e11c8 _RNvXs6_NtNtCsgEmfK2I1SDS_4core3net11socket_addrNtB5_12SocketAddrV4NtNtB9_3fmt7Display3fmt
+placed 0x50d8ce0 9 5 5 1 12538037abecfcbb7da84e8557750e6142da2f8206314ca3ce9f3e0ca23eb153 901a28e17c041da5a2d13ee39d1c70549877116bd704fe64bcd60efed4253f36
+operand 0x4fcd37e 2cdf94fb 0x91b2ae .rodata..Lanon.a540e174ba48c029b9e0880d875704dc.0
+placed 0x4fcd370 25 21 21 1 1ca8853ac9d2feb9473dab76ae648711b0a01a7a3e1090e1582166c545f6e326 0a74419c5ca880fa8bd56130c004f6db699acc5247f11498b5328051bf3e978d
+operand 0x5c4f355 af018900 0x64df508 memcpy
+location 0x64c1f68 b'/src/format.rs' 22 12 39 62
+operand 0x5c4f36c f82b8700 0x64c1f68 anon.75ec04762de0c236858abdad35e82dc9.55.llvm.9047487036854824575
+operand 0x5c4f372 aa018900 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+placed 0x5c4f330 70 61 58 3 ae7b12b5bd5737df316272d70f1032bcaab6800242edfec862bd9a78104bed71 aa5b689cd14d7767ff95a2cb03b4f9bfa55805c92face491e5bbfa63aa9b1c12
+operand 0x50ed0cb 39243f01 0x64df508 memcpy
+operand 0x50ed0e6 7e4e3d01 0x64c1f68 anon.75ec04762de0c236858abdad35e82dc9.55.llvm.9047487036854824575
+operand 0x50ed0ec 30243f01 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+placed 0x50ed010 224 212 212 3 8f90636f404db63c484463545df06d4782786e29037f6c947f0b15051d685723 084313f02f1e2c0df463f6d7f0b66ea6bc71f615e687d365d267f2489f82b16c
+method 0x64a0cd8 0x5c4f330 _ZN60_$LT$serde_core..format..Buf$u20$as$u20$core..fmt..Write$GT$9write_str17h26b1a051fe499e1dE
+method 0x64a0ce0 0x50ed010 .text._ZN4core3fmt5Write10write_char17h8f1cb3a4e098a8a7E
+method 0x64a0ce8 0x50ed200 .text._ZN4core3fmt5Write9write_fmt17h66d3bba3bb38f425E
+operand 0x50ed209 b33a3b01 0x64a0cc0 .data.rel.ro..Lanon.a540e174ba48c029b9e0880d875704dc.7
+operand 0x50ed20f dd243f01 0x64df6f0 _RNvNtCsgEmfK2I1SDS_4core3fmt5write
+placed 0x50ed200 19 11 11 2 a517a2847d9b2d37c11f6af80ad29ca9608b3346c110e5c70a4c68c257f13a98 18ad7930be38698b824d622b28f2bbee56275d73e6309e7061ac5f7a4c655896
+operand 0x50a3524 b0de4301 0x64e13d8 _ZN10serde_json3ser6ESCAPE17h444bd440b21c0a7dE
+operand 0x50a352b b1de4301 0x64e13e0 _ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS17ha3f7a765d7fa2c1bE
+operand 0x50a3598 6cbf4301 0x64df508 memcpy
+operand 0x50a35af 2dde4301 0x64e13e0 _ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS17ha3f7a765d7fa2c1bE
+operand 0x50a3662 aa038c00 0x5963a10 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h9fe62df1d73cbf32E
+operand 0x50a3691 7b038c00 0x5963a10 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h9fe62df1d73cbf32E
+operand 0x50a3698 44dd4301 0x64e13e0 _ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS17ha3f7a765d7fa2c1bE
+operand 0x50a36bf 4d038c00 0x5963a10 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h9fe62df1d73cbf32E
+operand 0x50a36f5 0fbe4301 0x64df508 memcpy
+operand 0x50a3727 e5028c00 0x5963a10 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h9fe62df1d73cbf32E
+placed 0x50a3510 552 516 512 10 a57ecbc865d022fe6c959b7695a3eb58a9b089c2c179d2eba9e5fecde2cc562b a474ccaf015540132c302032c9dd5f3511a69b8d2c2326fb1b818e8a5fd78877
+object user _ZN4base7records3put17h472e27256d3c2fafE 1035 0x11c 807c2418010f84840100
+object user _ZN4base7records3put17he82ce46fe9bcdc9dE 1178 0x1fa 803c24010f8482010000
+FDE 0xf5366c CFI True 420e10420e18420e20410e28470eb00183058c048e038f02039d010e28410e20420e18420e10420e08410eb0010000 420e10420e18420e20410e28470eb00183058c048e038f02039d010e28410e20420e18420e10420e08410eb0010000 LSDA True  -
+operand 0x5114977 8543fcff 0x50d8d00 .text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17haeec4bac77829d43E
+method 0x64a0cd8 0x5c4f330 _ZN60_$LT$serde_core..format..Buf$u20$as$u20$core..fmt..Write$GT$9write_str17h26b1a051fe499e1dE
+method 0x64a0ce0 0x50ed010 .text._ZN4core3fmt5Write10write_char17h8f1cb3a4e098a8a7E
+method 0x64a0ce8 0x50ed200 .text._ZN4core3fmt5Write9write_fmt17h66d3bba3bb38f425E
+operand 0x5114983 39c33801 0x64a0cc0 .data.rel.ro..Lanon.a540e174ba48c029b9e0880d875704dc.7
+operand 0x511498a c96e32fb 0x43b857 .Lanon.a540e174ba48c029b9e0880d875704dc.1
+operand 0x511499a 52ad3c01 0x64df6f0 _RNvNtCsgEmfK2I1SDS_4core3fmt5write
+operand 0x5114a06 d642fcff 0x50d8ce0 .text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h1761b44a801632a5E
+method 0x64a0cd8 0x5c4f330 _ZN60_$LT$serde_core..format..Buf$u20$as$u20$core..fmt..Write$GT$9write_str17h26b1a051fe499e1dE
+method 0x64a0ce0 0x50ed010 .text._ZN4core3fmt5Write10write_char17h8f1cb3a4e098a8a7E
+method 0x64a0ce8 0x50ed200 .text._ZN4core3fmt5Write9write_fmt17h66d3bba3bb38f425E
+operand 0x5114a12 aac23801 0x64a0cc0 .data.rel.ro..Lanon.a540e174ba48c029b9e0880d875704dc.7
+operand 0x5114a19 3a6e32fb 0x43b857 .Lanon.a540e174ba48c029b9e0880d875704dc.1
+operand 0x5114a29 c3ac3c01 0x64df6f0 _RNvNtCsgEmfK2I1SDS_4core3fmt5write
+operand 0x5114a68 a4eaf8ff 0x50a3510 .text._ZN10serde_json3ser27format_escaped_str_contents17h204c0639d32c6bcfE
+location 0x64c1f38 b'/src/format.rs' 15 32 39 62
+operand 0x5114a96 9ed43a01 0x64c1f38 anon.75ec04762de0c236858abdad35e82dc9.7.llvm.9047487036854824575
+operand 0x5114aa4 c8aa3c01 0x64df570 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail
+operand 0x5114aab a27780fb 0x91c251 .rodata..Lanon.a540e174ba48c029b9e0880d875704dc.11
+location 0x64a1ee8 b'/src/ser.rs' 510 42 36 59
+operand 0x5114ab2 32d43801 0x64a1ee8 .data.rel.ro..Lanon.a540e174ba48c029b9e0880d875704dc.32
+operand 0x5114abd 6fac3c01 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
+operand 0x5114ade 2eef8400 0x5963a10 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h9fe62df1d73cbf32E
+operand 0x5114b05 07ef8400 0x5963a10 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h9fe62df1d73cbf32E
+operand 0x5114b2f ddee8400 0x5963a10 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h9fe62df1d73cbf32E
+operand 0x5114b45 c87780fb 0x91c311 .rodata..Lanon.a540e174ba48c029b9e0880d875704dc.19
+method 0x64a19c8 0x4fcd370 .text._RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt
+operand 0x5114b4c 60ce3801 0x64a19b0 .data.rel.ro..Lanon.a540e174ba48c029b9e0880d875704dc.18
+location 0x64a0d20 b'/src/ser/impls.rs' 897 13 42 65
+operand 0x5114b53 c9c13801 0x64a0d20 .data.rel.ro..Lanon.a540e174ba48c029b9e0880d875704dc.9
+operand 0x5114b63 39ab3c01 0x64df6a0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
+operand 0x5114b6a a37780fb 0x91c311 .rodata..Lanon.a540e174ba48c029b9e0880d875704dc.19
+method 0x64a19c8 0x4fcd370 .text._RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt
+operand 0x5114b71 3bce3801 0x64a19b0 .data.rel.ro..Lanon.a540e174ba48c029b9e0880d875704dc.18
+location 0x64a0d08 b'/src/ser/impls.rs' 878 13 42 65
+operand 0x5114b78 8cc13801 0x64a0d08 .data.rel.ro..Lanon.a540e174ba48c029b9e0880d875704dc.8
+operand 0x5114b88 14ab3c01 0x64df6a0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
+placed 0x51148e0 684 587 584 25 154cccbbb59daf47747a6bfec325e0df6acd26227f9bcc98f8adf3e19cd64f1d 065698882855cbd1cae8c52478ef705a731bba738d3613fe0945732e560dc959
+operand 0x50d8d05 b7844001 0x64e11c0 _RNvXs8_NtNtCsgEmfK2I1SDS_4core3net11socket_addrNtB5_12SocketAddrV6NtNtB9_3fmt7Display3fmt
+placed 0x50d8d00 9 5 5 1 12538037abecfcbb7da84e8557750e6142da2f8206314ca3ce9f3e0ca23eb153 221d48c541e0160ce7aa20aba3e3883e90b7ecab3823199447573539bb2037c6
+operand 0x50d8ce5 df844001 0x64e11c8 _RNvXs6_NtNtCsgEmfK2I1SDS_4core3net11socket_addrNtB5_12SocketAddrV4NtNtB9_3fmt7Display3fmt
+placed 0x50d8ce0 9 5 5 1 12538037abecfcbb7da84e8557750e6142da2f8206314ca3ce9f3e0ca23eb153 901a28e17c041da5a2d13ee39d1c70549877116bd704fe64bcd60efed4253f36
+operand 0x4fcd37e 2cdf94fb 0x91b2ae .rodata..Lanon.a540e174ba48c029b9e0880d875704dc.0
+placed 0x4fcd370 25 21 21 1 1ca8853ac9d2feb9473dab76ae648711b0a01a7a3e1090e1582166c545f6e326 0a74419c5ca880fa8bd56130c004f6db699acc5247f11498b5328051bf3e978d
+operand 0x5c4f355 af018900 0x64df508 memcpy
+location 0x64c1f68 b'/src/format.rs' 22 12 39 62
+operand 0x5c4f36c f82b8700 0x64c1f68 anon.75ec04762de0c236858abdad35e82dc9.55.llvm.9047487036854824575
+operand 0x5c4f372 aa018900 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+placed 0x5c4f330 70 61 58 3 ae7b12b5bd5737df316272d70f1032bcaab6800242edfec862bd9a78104bed71 aa5b689cd14d7767ff95a2cb03b4f9bfa55805c92face491e5bbfa63aa9b1c12
+operand 0x50ed0cb 39243f01 0x64df508 memcpy
+operand 0x50ed0e6 7e4e3d01 0x64c1f68 anon.75ec04762de0c236858abdad35e82dc9.55.llvm.9047487036854824575
+operand 0x50ed0ec 30243f01 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+placed 0x50ed010 224 212 212 3 8f90636f404db63c484463545df06d4782786e29037f6c947f0b15051d685723 084313f02f1e2c0df463f6d7f0b66ea6bc71f615e687d365d267f2489f82b16c
+method 0x64a0cd8 0x5c4f330 _ZN60_$LT$serde_core..format..Buf$u20$as$u20$core..fmt..Write$GT$9write_str17h26b1a051fe499e1dE
+method 0x64a0ce0 0x50ed010 .text._ZN4core3fmt5Write10write_char17h8f1cb3a4e098a8a7E
+method 0x64a0ce8 0x50ed200 .text._ZN4core3fmt5Write9write_fmt17h66d3bba3bb38f425E
+operand 0x50ed209 b33a3b01 0x64a0cc0 .data.rel.ro..Lanon.a540e174ba48c029b9e0880d875704dc.7
+operand 0x50ed20f dd243f01 0x64df6f0 _RNvNtCsgEmfK2I1SDS_4core3fmt5write
+placed 0x50ed200 19 11 11 2 a517a2847d9b2d37c11f6af80ad29ca9608b3346c110e5c70a4c68c257f13a98 18ad7930be38698b824d622b28f2bbee56275d73e6309e7061ac5f7a4c655896
+operand 0x50a3524 b0de4301 0x64e13d8 _ZN10serde_json3ser6ESCAPE17h444bd440b21c0a7dE
+operand 0x50a352b b1de4301 0x64e13e0 _ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS17ha3f7a765d7fa2c1bE
+operand 0x50a3598 6cbf4301 0x64df508 memcpy
+operand 0x50a35af 2dde4301 0x64e13e0 _ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS17ha3f7a765d7fa2c1bE
+operand 0x50a3662 aa038c00 0x5963a10 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h9fe62df1d73cbf32E
+operand 0x50a3691 7b038c00 0x5963a10 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h9fe62df1d73cbf32E
+operand 0x50a3698 44dd4301 0x64e13e0 _ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS17ha3f7a765d7fa2c1bE
+operand 0x50a36bf 4d038c00 0x5963a10 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h9fe62df1d73cbf32E
+operand 0x50a36f5 0fbe4301 0x64df508 memcpy
+operand 0x50a3727 e5028c00 0x5963a10 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h9fe62df1d73cbf32E
+placed 0x50a3510 552 516 512 10 a57ecbc865d022fe6c959b7695a3eb58a9b089c2c179d2eba9e5fecde2cc562b a474ccaf015540132c302032c9dd5f3511a69b8d2c2326fb1b818e8a5fd78877
+control puts [384, 2185]
+PASS socket 684 bytes 25 fields
