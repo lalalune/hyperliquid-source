@@ -1,0 +1,73 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 pyelftools 0.33
+5e39fcf1ea8a240bbcbee558b234e94b9b5231a72133ba2876b5b0518f872a0d  research/work-items/RE-001-foundation-spot-range/build.sh
+e1016dda186a79729ad7eebc671b7b948fd53375a89ee2b15d999cd78f75aca8  research/work-items/RE-001-foundation-spot-range/src/lib.rs
+2d29795b9045cca33e471c12a64ab08e9c093a96b23a94628e8dc0b951914f10  research/work-items/RE-001-foundation-spot-range/src/main.rs
+2ad5fabbec1f3d0545baa3cf7151934b3af17807e9c38d2c8b6939ae0747f3fb  research/work-items/RE-001-foundation-map-json/stage.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1a5d780 0x1a5e53c 0x5c9b02 b'spot_to_rangeensure_order_bucket_guardstruct Hyperliquidity with 2 elements' 0x1a5da73 0x1923450
+0x1eeb790 0x1eebf29 0x5d318c b'spot_to_rangeensure_order_bucket_guardstruct Hyperliquidity with 2 elements' 0x1eebb21 0x2d88950
+dispatch and two calls 0x1923450 0x1923585 0x27b7180 0x27b7322 0x1bba6d0 0x27b73d0 0x2da7d40
+dispatch and two calls 0x2d88950 0x2d88b85 0x27be710 0x27be83d 0x22a83b0 0x27be950 0x2da7d40
+dispatch and two calls 0x1923450 0x1923633 0x27f36d0 0x27f379d 0x18caef0 0x27f3840 0x2da7d40
+dispatch and two calls 0x2d88950 0x2d88a41 0x2803960 0x28039e3 0x1de8960 0x2803ac6 0x2da7d40
+dispatch and two calls 0x1923450 0x1923948 0x280c9a0 0x280ca93 0x2648420 0x280cb20 0x2da7d40
+0x27b7257 0x45a114 b'Spot'
+0x22a849a 0x616ac2 b'Range'
+0x1bbb25b 0x459b60 b'order_sz'
+0x1bbb51e 0x5c9526 b'points'
+0x1f88e7e 0x459b60 b'order_sz'
+0x1f8933b 0x5d2b90 b'points'
+0x2da7d40 0x2da7f0e small_map::build::build::<alt_state_decode::exch::Spot, core::option::Option<map_rows::Range>>
+230cfb98163f015c4972b838e4679f9dc93fafa0276f84e91dd77603e53a36d9 1f3dfe74a98eb7db512847e73fb4a836e2245647bcfff4f09b87c8d550b25c4d raw 420 outside 418
+FDE 0x11a27a4 CFI 410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020351010e38410e30420e28420e20420e18420e10410e08410e90010000 LSDA ff9b250121009e0200009e020cb303008a0311a003009b031b0000b6030ac80301c0030e00007f0000000000
+114 9 -4 57898730 0x64df4a0
+212 4 -4 -10523688 0x239e9f0
+main 0x239e9f0 {'source': '0c841438aab1c3b4b7731b6aee3ab21108a73dafac3c8bde80ea64f71e000dc1', 'target': 'cca4328fbf3570c5a6bf3daa21e3f53a65b1bf7b1bede805443153a4f40357c7', 'compiled': 2822, 'linked': 376, 'status': 'length'}
+collector 0x239e9f0 {'source': '595f8cf3aa037f3bd12cec528578c64fbf51a30ed810bd6b6b1df533e75c0e52', 'target': 'cca4328fbf3570c5a6bf3daa21e3f53a65b1bf7b1bede805443153a4f40357c7', 'compiled': 376, 'linked': 376, 'raw': 342, 'fields': 9, 'outside': 340, 'differences': [], 'operands': {'function': 4, 'got-function': 4, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+child destinations 0x239e9f0 0x22c3b30 0x64df480 0x1d18080 0x64df4a0 0x26cc060 0x64df490 0x64e5150 0x242b9e0 0x63f0a50
+resolved 0x239e9f0 23 0x22c3b30 {'source': '4a5996d74b0eea305ffd035860c84513abfb3c049a737cd44ae87705db17ea15', 'target': '8287c75067d4ceb9c30e697ddbdf7d0a99b081ecf033e8cfe2b1aff7051909fc', 'compiled': 360, 'linked': 360, 'raw': 331, 'fields': 8, 'outside': 328, 'differences': [], 'operands': {'got-function': 2, 'got-external': 2, 'function': 3, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+resolved 0x239e9f0 206 0x1d18080 {'source': '7839a018a4b53355363d8bef71d4c994175daf1a950f944e8119d1dee7b2c14d', 'target': '3e671193e7e995cc752aaa98d2b612520cdbdfea27f9b81c916cd4a5c889a185', 'compiled': 2437, 'linked': 2437, 'raw': 2317, 'fields': 30, 'outside': 2317, 'differences': [], 'operands': {'got-function': 15, 'got-external': 6, 'constant': 3, 'relocated-data': 4, 'function': 1, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+resolved 0x239e9f0 310 0x26cc060 {'source': 'ea15bcdcf54fee271b20f8bfb7246bed1d6ea8c1c651c18b8ac70a7ee48081df', 'target': 'ea15bcdcf54fee271b20f8bfb7246bed1d6ea8c1c651c18b8ac70a7ee48081df', 'compiled': 191, 'linked': 191, 'raw': 191, 'fields': 0, 'outside': 191, 'differences': [], 'operands': {}, 'bad': [], 'status': 'qualified'}
+resolved 0x239e9f0 344 0x36ed410 {'source': '3afd354070a8e15f5c04e74985f42b287a73478077caef41dbf5d9f7730e7f44', 'target': 'e8a8414d7e6875d694fdcbb55d88529f131c7ccb2cfd4bd133b9c036f75b2fc0', 'compiled': 326, 'linked': 278, 'status': 'length'}
+alternate 0x36ed410 1 {'source': '26cff982a6411c989a7b733139ef1f1bed44fa4c944f430c72af6094ea86a2a9', 'target': 'e8a8414d7e6875d694fdcbb55d88529f131c7ccb2cfd4bd133b9c036f75b2fc0', 'compiled': 278, 'linked': 278, 'raw': 251, 'fields': 7, 'outside': 250, 'differences': [], 'operands': {'got-function': 4, 'function': 2, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+child destinations 0x36ed410 0x64df498 0x64df480 0x3e71cd0 0x64df4a0 0x64df498 0x36d06a0 0x63f0a50
+resolved 0x36ed410 192 0x3e71cd0 {'source': 'cc631fd60b4855ced4887107c6838cc4fc6608aaf702d0a3ee402212341881f0', 'target': '610684d961ddb725cb3156e1da2650ddcd08be76897520c9747339433e0f3636', 'compiled': 1710, 'linked': 1710, 'raw': 1686, 'fields': 6, 'outside': 1686, 'differences': [], 'operands': {'got-function': 4, 'got-external': 2}, 'bad': [], 'status': 'qualified'}
+resolved 0x36ed410 266 0x36d06a0 {'source': '2d431063a29890843f75493972723ff30b730065845971a3d56a90a99e89207f', 'target': '74864006a0be3b8d1d8242a5a0961f2d4002c582ab4bee111d7503e514c4a2c6', 'compiled': 132, 'linked': 137, 'status': 'length'}
+alternate 0x36d06a0 3 {'source': '1e5352aa5419dd80573774a538dac14351afcfef6f2d2679a9869c73523956d0', 'target': '74864006a0be3b8d1d8242a5a0961f2d4002c582ab4bee111d7503e514c4a2c6', 'compiled': 137, 'linked': 137, 'raw': 129, 'fields': 2, 'outside': 129, 'differences': [], 'operands': {'got-function': 2}, 'bad': [], 'status': 'qualified'}
+resolved 0x239e9f0 364 0x242b9e0 {'source': '1e5352aa5419dd80573774a538dac14351afcfef6f2d2679a9869c73523956d0', 'target': '2520e5a5e17c15b96eedee10c157dc1e1421569bd14a646ec5916060b781a1e7', 'compiled': 137, 'linked': 132, 'status': 'length'}
+alternate 0x242b9e0 3 {'source': '2d431063a29890843f75493972723ff30b730065845971a3d56a90a99e89207f', 'target': '2520e5a5e17c15b96eedee10c157dc1e1421569bd14a646ec5916060b781a1e7', 'compiled': 132, 'linked': 132, 'raw': 124, 'fields': 2, 'outside': 124, 'differences': [], 'operands': {'got-function': 2}, 'bad': [], 'status': 'qualified'}
+256 9 -4 57898588 0x64df4a0
+294 4 -4 -9275610 0x24cf590
+main 0x24cf590 {'source': '2ca4335402eac42e59b0580302a9a177dd29ecf8b1adbdf6c83eb8fe91e3cd86', 'target': 'c7e1a68e6021dfb6006e905bfb341f447c34ca0372aec5bba637c39ac0a07008', 'compiled': 362, 'linked': 362, 'raw': 336, 'fields': 8, 'outside': 330, 'differences': [], 'operands': {'got-external': 3, 'got-function': 3, 'function': 1, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+385 4 -4 -7192165 0x26cc060
+main 0x26cc060 {'source': 'ea15bcdcf54fee271b20f8bfb7246bed1d6ea8c1c651c18b8ac70a7ee48081df', 'target': 'ea15bcdcf54fee271b20f8bfb7246bed1d6ea8c1c651c18b8ac70a7ee48081df', 'compiled': 191, 'linked': 191, 'raw': 191, 'fields': 0, 'outside': 191, 'differences': [], 'operands': {}, 'bad': [], 'status': 'qualified'}
+407 9 -4 57935229 0x64e8458
+main 0x36e7630 {'source': '26cff982a6411c989a7b733139ef1f1bed44fa4c944f430c72af6094ea86a2a9', 'target': '6fa0b4b079d2085d1d366733caf1101218c102cd7c76d9b3d59aea4ada7f9793', 'compiled': 278, 'linked': 278, 'raw': 251, 'fields': 7, 'outside': 250, 'differences': [], 'operands': {'got-function': 4, 'function': 2, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+child destinations 0x36e7630 0x64df498 0x64df480 0x3eb6c90 0x64df4a0 0x64df498 0x36d06a0 0x63f0a50
+resolved 0x36e7630 192 0x3eb6c90 {'source': 'cc631fd60b4855ced4887107c6838cc4fc6608aaf702d0a3ee402212341881f0', 'target': '63490b0918aae79d3a8cf6c17897312c64bef8e685da84a1911606db162c9710', 'compiled': 1710, 'linked': 1710, 'raw': 1686, 'fields': 6, 'outside': 1686, 'differences': [], 'operands': {'got-function': 4, 'got-external': 2}, 'bad': [], 'status': 'qualified'}
+resolved 0x36e7630 266 0x36d06a0 {'source': '2d431063a29890843f75493972723ff30b730065845971a3d56a90a99e89207f', 'target': '74864006a0be3b8d1d8242a5a0961f2d4002c582ab4bee111d7503e514c4a2c6', 'compiled': 132, 'linked': 137, 'status': 'length'}
+alternate 0x36d06a0 3 {'source': '1e5352aa5419dd80573774a538dac14351afcfef6f2d2679a9869c73523956d0', 'target': '74864006a0be3b8d1d8242a5a0961f2d4002c582ab4bee111d7503e514c4a2c6', 'compiled': 137, 'linked': 137, 'raw': 129, 'fields': 2, 'outside': 129, 'differences': [], 'operands': {'got-function': 2}, 'bad': [], 'status': 'qualified'}
+423 4 -4 220645 0x2dddcd0
+main 0x2dddcd0 {'source': '2d431063a29890843f75493972723ff30b730065845971a3d56a90a99e89207f', 'target': '6dbcf5d001900bf675d78b1c2894e34cf49091c62efcd24bab316cd8d3c4d29b', 'compiled': 132, 'linked': 132, 'raw': 124, 'fields': 2, 'outside': 124, 'differences': [], 'operands': {'got-function': 2}, 'bad': [], 'status': 'qualified'}
+child destinations 0x2dddcd0 0x64df4a0 0x64df4a0
+431 4 -4 56920925 0x63f0a50
+444 4 -4 239280 0x2de25b0
+main 0x2de25b0 {'source': '4edf517c5f40d2269bfea92ca85c28d435b0d54ea8cde945a25a828c922e766f', 'target': '4e9c26f1f2ccbc51adb8caca356d2fe02be6270ffc8764bfb5797fc29c8da38f', 'compiled': 94, 'linked': 94, 'raw': 78, 'fields': 4, 'outside': 78, 'differences': [], 'operands': {'function': 1, 'got-function': 2, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+child destinations 0x2de25b0 0x24fe430 0x64df4a0 0x64df4a0 0x63f0a50
+resolved 0x2de25b0 8 0x24fe430 {'source': 'a2e398764aa5b767677d9d3b3f455980b2fa3409ff8fbe35ff341ba280bc213b', 'target': '82f962d15dff036442d19f3dc253949364d8786988c9d5123783d59d9fa4c9a9', 'compiled': 273, 'linked': 273, 'raw': 265, 'fields': 2, 'outside': 265, 'differences': [], 'operands': {'got-function': 2}, 'bad': [], 'status': 'qualified'}
+452 4 -4 56920904 0x63f0a50
+458 9 -4 57898418 0x64df4c0
+qualified only at 0x2da7d40 among 2 462-byte FDEs in [0x2d90000,0x2dc0000)
+rejected two shifts and 462 flips with destination checks
+bodies.bin 230cfb98163f015c4972b838e4679f9dc93fafa0276f84e91dd77603e53a36d9
+census.json b99171319762af7b7296ace115caf5a158412b6fe9b6efba3ef62f5bba5c3b23
+Two builds agree.
+verified 1 windows 462 bytes 420 raw-equal
