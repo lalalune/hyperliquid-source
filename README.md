@@ -76,7 +76,7 @@ masking linked addresses. Another 11.8 MB is not yet assigned to a module or a m
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **79%** | 116 of 140 | 106 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 336 of 374 | 374 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **76%** | 224 of 244 | 162 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **73%** | 5,844 of 6,500 | 5,973 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **73%** | 5,845 of 6,500 | 5,973 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **70%** | 609 of 730 | 939 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **69%** | 864 of 982 | 714 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **68%** | 2,121 of 2,342 | 1,136 KB |
