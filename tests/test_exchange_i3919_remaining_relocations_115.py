@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import struct
 import sys
 import tempfile
 import unittest
@@ -43,6 +44,7 @@ class ExchangeRemainingRelocations115Tests(unittest.TestCase):
         self.assertEqual(comp["component"], "exchange")
         self.assertEqual(comp["issue"], 3919)
         s = comp["summary"]
+        self.assertEqual(s["total_eligible_exchange_windows_scanned"], 139)
         self.assertEqual(s["upgraded_windows"], 103)
         self.assertEqual(s["full_raw_equal_windows"], 57)
         self.assertEqual(s["accepted_relocations"], 278)
@@ -51,6 +53,54 @@ class ExchangeRemainingRelocations115Tests(unittest.TestCase):
         self.assertEqual(s["negative_controls"]["plus8_shift_failed"], 278)
         self.assertEqual(s["negative_controls"]["one_bit_flip_failed"], 103)
         self.assertEqual(s["negative_controls"]["reversibility_verified"], 103)
+
+    def test_historical_display_is_neither_witness_nor_placement(self) -> None:
+        from fde_extents import eh_frame_records
+
+        registry = bp.load_registry(REPO_ROOT)
+        scan, witnesses = rebuild.historical_scan(registry["windows"])
+        self.assertEqual(len(scan), 139)
+        self.assertEqual(sum(w["component"] == "exchange" for w in scan), 138)
+        display, = (w for w in scan if w["id"] == rebuild.SHARD_DISPLAY_ID)
+        self.assertEqual(display["component"], "storage")
+        self.assertFalse(any(w["start"] == display["start"] for w in witnesses))
+
+        other = [w for w in scan if w is not display]
+        with self.assertRaises(ValueError):
+            rebuild.historical_scan(other)
+        for change in (
+            {"component": "exchange"}, {"label": "unrelated owner"}, {"start": display["start"] + 1},
+            {"source": {**display["source"], "offset": 899}},
+            {"relocations": {**display["relocations"], "pointer": ["records", 6, "relocations"]}},
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                rebuild.historical_scan(other + [{**display, **change}])
+
+        blob, sections, rela = rebuild.parse_target(REPO_ROOT)
+        self.assertEqual([(r["fde"], r["end"]) for r in eh_frame_records(blob)[1] if r["start"] == 0x1696DB0],
+                         [(0xCC4DD4, 0x1696DFE)])
+        text = sections[".text"]
+        off = text["offset"] + 0x1696DB0 - text["address"]
+        body = blob[off : off + 78]
+        src = (REPO_ROOT / display["source"]["path"]).read_bytes()[898:976]
+        record = json.loads((REPO_ROOT / display["evidence"]).read_bytes())["records"][5]
+        rebuild.check_shard_display(display, record, src, body, rela)
+        for index, literal in ((18, b"Rpc"), (39, b"Exchange"), (60, b"EvmState")):
+            va = display["start"] + index + 4 + struct.unpack_from("<i", body, index)[0]
+            ro = sections[".rodata"]
+            pos = ro["offset"] + va - ro["address"]
+            self.assertEqual(blob[pos : pos + len(literal)], literal)
+        wrong = copy.deepcopy(record)
+        wrong["relocations"][0]["offset"] += 1
+        for altered, source, target, slots in (
+            (wrong, src, body, rela),
+            (record, bytes([src[0] ^ 1]) + src[1:], body, rela),
+            (record, src, body[:-1] + bytes([body[-1] ^ 1]), rela),
+            (record, src, body, {**rela, 0x64E2078: 0x1696DB8}),
+            (record, src, body, {**rela, 0x64DF720: 0x167FA78}),
+        ):
+            with self.assertRaises(ValueError):
+                rebuild.check_shard_display(display, altered, source, target, slots)
 
     def test_deterministic_rebuild_and_post_merge_idempotency(self) -> None:
         reg_path = REPO_ROOT / "research/byte-windows.json"
@@ -70,6 +120,8 @@ class ExchangeRemainingRelocations115Tests(unittest.TestCase):
         }
         delta_ids = {w["id"] for w in delta["windows"]}
         self.assertEqual(len(delta_ids), 103)
+        self.assertNotIn(rebuild.SHARD_DISPLAY_ID, delta_ids)
+        self.assertTrue(all(w["component"] == "exchange" for w in delta["windows"]))
         self.assertFalse(delta_ids & b1_ids, "Batch 2 must be strictly disjoint from Batch 1")
 
         # Stage merged registry in a temp file and verify both load_coverage and post-merge idempotency

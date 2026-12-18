@@ -42,6 +42,28 @@ Every predicted destination vector is frozen before inspecting `exchange` target
 - **Negative controls**: `278 / 278` `+8`-byte shifts rejected; `103 / 103` 1-bit flips rejected; `103 / 103` reversals verified.
 - **Remaining gaps**: Unplaced multi-CGU / type-specific call and data relocations in the `46` partially placed windows (and the `36` unplaced windows, including `27` multi-occurrence `debug-wave1` literals) remain honestly masked.
 
+## Historical scan and current owner
+
+Batch 2 scanned the 139 eligible inputs at
+`0972a7f014c89e1e902372030d7fdb37da72a1e6`. At
+`42f46792e2d49e2dabc01c1bbab27d7f56f91bf9`, 138 of those inputs belong to
+Exchange. Only the component and label of `node115-fp-w5-exchange-1696db0`
+changed. The historical replay pins the 139 IDs and each original interval,
+target digest, source descriptor, evidence path and relocation pointer. It
+scans the formatter but excludes it from witnesses and rejects any proposed
+placement there. The 103 upgrades, three comparison files and current
+Storage owner remain unchanged.
+
+FDE `0xcc4dd4` covers `[0x1696db0,0x1696dfe)`. Wave 5 consolidation
+record 5 uses 78 bytes at source offset 898. All 54 bytes outside its six
+four-byte fields agree. Tags 0 and 1 select `Exchange` and `Rpc`. The other
+branch selects `EvmState`. All three branches tail-jump through slot
+`0x64df720`. The directory builder loads the formatter via `0x64e2078`
+at `0x5b80245` and calls the directory constructor through `0x64e20c0`
+at `0x5b80269`. This supports the Storage attribution and the inferred
+[RocksDbShard name](../RE-009-i3910-b-hub-owners/README.md).
+The original ExchangeKind label remains in the historical census.
+
 ## Reproduction and Verification
 
 ```bash
