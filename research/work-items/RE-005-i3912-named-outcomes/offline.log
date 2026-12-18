@@ -1,0 +1,36 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x52f9a30 0x52f9ecc 1107 raw 1092 fixed 22 fields
+0x50cad30 0x50cb07a 777 raw 762 fixed 20 fields
+0x5306d60 0x5306e8a 272 raw 270 fixed 7 fields
+0x57cee80 0x57cefa3 280 raw 275 fixed 4 fields
+0x57cf5d0 0x57cf85a 623 raw 614 fixed 9 fields
+0x57cfd20 0x57d00a5 874 raw 865 fixed 9 fields
+0x57d0b20 0x57d0b6e 78 raw 78 fixed 0 fields
+0x5963a10 0x5963a9e 132 raw 130 fixed 3 fields
+0x5963650 0x5963739 221 raw 217 fixed 4 fields
+Both builds agree. All extent and single-byte mutations rejected.
+0x52f9a30 16 equal CFI rows
+LSDA at 0x3a2648: 7 call sites equal; whole LSDA 44 bytes raw-equal (ffff012800fe010000fe011ef60800c00452fa0800f905ee01f80800e7074f0000b6082ef60800e408380000)
+0x50cad30 14 equal CFI rows
+LSDA: none in target or candidate
+0x5306d60 24 equal CFI rows
+LSDA at 0x3a2950: 4 call sites equal; whole LSDA 28 bytes raw-equal (ffff0115340d87020041a1010000e20119850200fb012f0000000000)
+0x57cee80 12 equal CFI rows
+LSDA: none in target or candidate
+0x57cf5d0 12 equal CFI rows
+LSDA: none in target or candidate
+0x57cfd20 20 equal CFI rows
+LSDA: none in target or candidate
+0x57d0b20 no CFI row changes LSDA: none in target or candidate
+0x5963a10 8 equal CFI rows
+LSDA: none in target or candidate
+0x5963650 11 equal CFI rows
+LSDA: none in target or candidate
+normal 842 1180 7b9a9b65e97ab437e956d1f76af91d73ce3d7c86f581d795d12fba907adeb297
+allocation order [390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 410, 411, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 431, 438, 440, 442, 468]
+tuple 421 935 6d7d1f9e11a48a99f05fc09e0cbce06b8ac643dcabb358e38a5d373f4b41f878
+scalar 854 1180 f831c1d8c939c0910b95bf9606c0d5cc698828d03dc90aa4ebccb541a49dd0fb
+small 842 1180 f831c1d8c939c0910b95bf9606c0d5cc698828d03dc90aa4ebccb541a49dd0fb
+finish_grow 206 vs 233
+bodies.bin f831c1d8c939c0910b95bf9606c0d5cc698828d03dc90aa4ebccb541a49dd0fb
+census.json a1f15ccdd6c701ea9bb7cc7d3e08176594f49edc12e98d569c07679661aa582f
