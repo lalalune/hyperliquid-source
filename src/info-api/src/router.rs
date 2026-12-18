@@ -262,6 +262,25 @@ impl InfoRequestRateLimiter {
 
     /// Current weight consumed by `ip` within the active sliding window at `now_ms`.
     #[must_use]
+    /// Drop entries whose whole window has expired once the map is
+    /// large. `prune_and_sum` only drains the address being queried,
+    /// so a client that never returns keeps its (expired) queue in
+    /// the map forever and distinct rotating IPs grow it without
+    /// bound. Sweeping only past a size threshold keeps the common
+    /// path O(1) and bounds the retained expired entries.
+    fn sweep_expired_entries(&mut self, now_ms: u64) {
+        if self.entries.len() <= 1024 {
+            return;
+        }
+        let Some(cutoff) = now_ms.checked_sub(self.window_ms) else {
+            return;
+        };
+        self.entries.retain(|_, q| {
+            q.retain(|&(ts, _)| ts > cutoff);
+            !q.is_empty()
+        });
+    }
+
     pub fn used_weight(&mut self, ip: IpAddr, now_ms: u64) -> u64 {
         self.prune_and_sum(ip, now_ms)
     }
@@ -276,6 +295,7 @@ impl InfoRequestRateLimiter {
         elapsed_secs: f64,
     ) -> Result<RateLimitAdmitted, RateLimitExceeded> {
         let weight = request_weight(kind);
+        self.sweep_expired_entries(now_ms);
         let ip = canonical_rate_limit_ip(user_ip.0);
         let used = self.prune_and_sum(ip, now_ms);
         let metric = RateLimiterMetricSample {
@@ -645,6 +665,26 @@ mod tests {
             let ip: IpAddr = v6.parse().unwrap();
             assert_eq!(canonical_rate_limit_ip(ip), ip, "{v6}");
         }
+    }
+
+    #[test]
+    fn expired_entries_of_absent_ips_are_swept_once_the_map_is_large() {
+        let mut limiter = InfoRequestRateLimiter::new(1_000, 60_000);
+        for i in 0..1025u32 {
+            limiter
+                .entries
+                .insert(IpAddr::V4(Ipv4Addr::from(i)), VecDeque::from([(0, 1)]));
+        }
+        // One still-live entry must survive the sweep.
+        let live: IpAddr = "10.0.0.1".parse().unwrap();
+        limiter.entries.insert(live, VecDeque::from([(119_000, 1)]));
+        let newcomer: IpAddr = "203.0.113.7".parse().unwrap();
+        limiter
+            .check_and_record(UserIp(newcomer), InfoRequestKind::Meta, 120_000, 0.0)
+            .unwrap();
+        assert_eq!(limiter.entries.len(), 2);
+        assert!(limiter.entries.contains_key(&live));
+        assert!(limiter.entries.contains_key(&newcomer));
     }
 
     #[test]
