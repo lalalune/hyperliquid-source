@@ -164,3 +164,53 @@ additional bodies have plain CIEs and matching frame instructions.
 No additional registration or gate is requested. Allocator bodies and
 error callees remain open. Next compare the 1,029-byte vacant insertion
 in this configuration with the 1,030-byte FDE at 0x3ec7f10.
+
+## Follow-up · Pending map insertion at 0x3ec7f10
+
+Base 00fd6055ba. In the growth build the calls corresponding to
+0x3ec7fe8 and 0x3ec824d were direct. Each takes five bytes versus six
+on #115. The first difference is absorbed by a three-byte alignment
+NOP versus two at 0x3ec7ffe. The second leaves an extent of 1,029
+bytes. [stage.rs](stage.rs) adds a separate library caller of
+IndexMap::insert on the pending map. This exercises the corresponding
+bucket growth and rehash machinery across the crate boundary.
+
+```sh
+D=research/work-items/RE-001-agent-tree-inserts
+out=$(bash "$D/vacant.sh")
+python3 -B "$D/vacant.py" "$out" >"$out/replay"
+cmp "$D/vacant.log" "$out/replay"
+(cd "$D" && sha256sum -c MANIFEST.sha256)
+objdump -d -Mintel --start-address=0x3ec7f10 --stop-address=0x3ec8316 artifacts/node/115/hl-node
+objdump -d -Mintel --start-address=0x43bbe90 --stop-address=0x43bbef4 artifacts/node/115/hl-node
+```
+
+Two clean builds reproduce the same records. The maintenance caller
+references the entry helper at field offset +0x330 in #115 and +0x335
+in the probe. Inside 0x3ec7f10..0x3ec8316 both calls now use GOT slots.
+All 954 bytes outside 19 fields agree. The full 44-byte LSDA agrees,
+including 35 bytes of call sites. The linked FDE has four extra
+DW_CFA_nop bytes. PC32 checks cover the hashbrown-0.15.2 path suffix,
+line and column including both references to line 88. GOTPCREL checks
+bind the two calls to 0x3ee2470 via 0x64e63d0 and 0x43bbe90 via
+0x64e63c8. The latter loads alignment 8 and stride 56 and matches
+92 of 92 bytes outside two fields. This supports a 56-byte pending
+bucket, distinct from the address vector with stride 20.
+
+The verifier repeats the sixteen growth comparisons on this build.
+The two growth helpers reach the same linked finish_grow at 0x31a00.
+The two direct calls inside the insertion use a second linked copy
+at 0x3b990. Both match the same 233-byte target at 0x43bd550 outside
+four allocator fields. The verifier requires distinct compiled addresses
+and common allocator slots. Count 18 distinct target bodies in this
+selection. The duplicate remains a link layout difference.
+
+[vacant.json](vacant.json) records the 16 earlier placements and hashes,
+the three additional source bodies including the twin, raw differences,
+fields, frames and two remaining child mismatches. [vacant.log](vacant.log)
+shows 1,400 additional rejected changes per build using the same controls.
+The rehash target 0x3ee2470 remains 1,953 bytes versus 1,954. Cleanup
+0x392ffe0 agrees at 811 of 849 raw positions. Next compare the rehash
+allocation calls and the cleanup instruction order. The existing
+[wave 21 placement](../RE-002-node115-indexmap-wave21-unique-link/)
+retains its registration. No new byte or acceptance credit.
