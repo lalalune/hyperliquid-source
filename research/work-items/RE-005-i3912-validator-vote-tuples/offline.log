@@ -1,0 +1,65 @@
+RE-005 #3912 Linux x86-64 node #115
+Python 3.12.3
+GNU nm (GNU Binutils for Ubuntu) 2.42
+pyelftools 0.33
+bash work/lane28/tuple/build.sh work/lane28/aa
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+286c824aa5df773f66e4ec61653cf80a5a101d1f4d0817258838a1770d8d1df7  work/lane28/tuple/driver.rs
+CGUs 6
+0000000000457216 0000000000000554 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_tuple_variant
+0000000000457776 0000000000000570 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_tuple_variant
+CGUs 7
+0000000000453056 0000000000000549 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_tuple_variant
+0000000000453616 0000000000000565 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_tuple_variant
+bash work/lane28/tuple/build.sh work/lane28/bb
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+286c824aa5df773f66e4ec61653cf80a5a101d1f4d0817258838a1770d8d1df7  work/lane28/tuple/driver.rs
+CGUs 6
+0000000000457216 0000000000000554 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_tuple_variant
+0000000000457776 0000000000000570 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_tuple_variant
+CGUs 7
+0000000000453056 0000000000000549 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_tuple_variant
+0000000000453616 0000000000000565 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_tuple_variant
+python3 -B work/lane28/tuple/census.py --builds work/lane28/aa work/lane28/bb
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1124 6a90b80250736ec624458bb26a78818d17beeee5bab73c873ba3637d875eabf3
+0x471c8e0 510 of 554 raw, 510 of 510 outside RELA, CFI and 31 LSDA bytes equal
+Calls ['0x46d05ad', '0x46d0681', '0x46d074d', '0x46d0821'] control {'units': 7, 'length': 549, 'sha256': 'bab913b35f6834fb7314118419fe58941c41abe1557301ab481136d3d100a428'}
+0x3d4f6d0 target 713 compiled 672 differences extent mismatch
+0x41b1ac0 target 219 compiled 222 differences extent mismatch
+0x41c6110 target 1270 compiled 1271 differences extent mismatch
+0x41c6610 target 532 compiled 532 differences []
+0x141e264 target 21 compiled 21 differences []
+0x1681da0 target 25 compiled 25 differences []
+One bit per byte tested. Masked mutations change resolved operands. Both length controls rejected.
+0x471cd40 526 of 570 raw, 526 of 526 outside RELA, CFI and 32 LSDA bytes equal
+Calls ['0x46cdf3a', '0x46ce00e', '0x46ce0da', '0x46ce1ae'] control {'units': 7, 'length': 565, 'sha256': 'afbca078840a7f5e5162b3f30b24cfc58c0d0ff72f23908013ee5120ab0aab04'}
+0x41b54b0 target 219 compiled 222 differences extent mismatch
+0x41c6610 target 532 compiled 532 differences []
+0x43bd910 target 142 compiled 142 differences []
+0x141e264 target 21 compiled 21 differences []
+0x1681da0 target 25 compiled 25 differences []
+One bit per byte tested. Masked mutations change resolved operands. Both length controls rejected.
+python3 -B work/lane28/tuple/census.py
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x471c8e0 510 of 554 raw, 510 of 510 outside RELA, CFI and 31 LSDA bytes equal
+Calls ['0x46d05ad', '0x46d0681', '0x46d074d', '0x46d0821'] control {'units': 7, 'length': 549, 'sha256': 'bab913b35f6834fb7314118419fe58941c41abe1557301ab481136d3d100a428'}
+0x3d4f6d0 target 713 compiled 672 differences extent mismatch
+0x41b1ac0 target 219 compiled 222 differences extent mismatch
+0x41c6110 target 1270 compiled 1271 differences extent mismatch
+0x41c6610 target 532 compiled 532 differences []
+0x141e264 target 21 compiled 21 differences []
+0x1681da0 target 25 compiled 25 differences []
+One bit per byte tested. Masked mutations change resolved operands. Both length controls rejected.
+0x471cd40 526 of 570 raw, 526 of 526 outside RELA, CFI and 32 LSDA bytes equal
+Calls ['0x46cdf3a', '0x46ce00e', '0x46ce0da', '0x46ce1ae'] control {'units': 7, 'length': 565, 'sha256': 'afbca078840a7f5e5162b3f30b24cfc58c0d0ff72f23908013ee5120ab0aab04'}
+0x41b54b0 target 219 compiled 222 differences extent mismatch
+0x41c6610 target 532 compiled 532 differences []
+0x43bd910 target 142 compiled 142 differences []
+0x141e264 target 21 compiled 21 differences []
+0x1681da0 target 25 compiled 25 differences []
+One bit per byte tested. Masked mutations change resolved operands. Both length controls rejected.
