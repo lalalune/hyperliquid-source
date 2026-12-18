@@ -1,0 +1,45 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+ee5f531759c8297fd6843ffc9d9c19d883216cc04fef4bbf681de99760f3ec83  research/work-items/RE-002-node115-hashbrown-vec-alloc-layouts/rebuild.py
+c3755a2caf8ffac6e779c66d7fa9ca05f87bfba86ac3e8905c8f6a07449a9e14  research/work-items/RE-002-node115-hashbrown-vec-alloc-layouts/probe.rs
+python3 -B research/work-items/RE-002-node115-hashbrown-vec-alloc-layouts/rebuild.py thinlto-surge --prior work/map45/research/work-items --output-dir work/map45/toproof1
+compiled 8 profiles 5032 functions
+node115-i3929-hse-2304fd0 120 direct 110 112 old misses [28, 65]
+node115-i3929-hse-2324950 84 direct 75 80 old misses [21, 35, 44, 53, 66]
+node115-i3929-hse-2326a80 84 direct 78 80 old misses [35, 66]
+node115-i3929-hse-2329700 84 direct 77 80 old misses [35, 48, 66]
+node115-i3929-hse-2431880 120 direct 110 112 old misses [28, 65]
+node115-i3929-hse-277b650 120 direct 110 112 old misses [28, 65]
+node115-i3929-hse-2caa640 128 direct 107 120 old misses [28, 59, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 74]
+node115-i3929-hse-2de2da0 308 direct 294 296 old misses [118, 247]
+node115-i3929-hse-2de9b00 120 direct 110 112 old misses [28, 65]
+node115-i3929-hse2-36d7660 129 direct 117 121 old misses [28, 51, 79, 98]
+node115-i3929-hse-36da130 128 direct 106 120 old misses [28, 59, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 74, 78]
+node115-i3929-hse2-38f2da0 129 direct 117 121 old misses [28, 51, 79, 98]
+node115-i3929-hse-38f4f10 128 direct 106 120 old misses [28, 59, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 74, 78]
+windows, bytes, prior, direct, corrected, outside, fields, distinct, pooled (13, 1682, 1517, 1586, 69, 1586, 24, 8, 1065)
+negative controls 1682 compiler bytes 24 redirects
+b513bc951451c30a2f420f37e982faee05ab33f4aa151f5958f38a8a055bcd3a bodies.bin
+143f106448f4549754f554bdcc4a81988dceab6c7c9eda602057eb3c2df9a874 records.json
+9f84d06684011caefcb701df4c1738ef2142cda689df631a560d5ef628abede6 trials.tsv
+python3 -B research/work-items/RE-002-node115-hashbrown-vec-alloc-layouts/rebuild.py clean59 --prior work/map45/research/work-items --output-dir work/map45/toproof2
+compiled 8 profiles 5032 functions
+node115-i3929-hse-2304fd0 120 direct 110 112 old misses [28, 65]
+node115-i3929-hse-2324950 84 direct 75 80 old misses [21, 35, 44, 53, 66]
+node115-i3929-hse-2326a80 84 direct 78 80 old misses [35, 66]
+node115-i3929-hse-2329700 84 direct 77 80 old misses [35, 48, 66]
+node115-i3929-hse-2431880 120 direct 110 112 old misses [28, 65]
+node115-i3929-hse-277b650 120 direct 110 112 old misses [28, 65]
+node115-i3929-hse-2caa640 128 direct 107 120 old misses [28, 59, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 74]
+node115-i3929-hse-2de2da0 308 direct 294 296 old misses [118, 247]
+node115-i3929-hse-2de9b00 120 direct 110 112 old misses [28, 65]
+node115-i3929-hse2-36d7660 129 direct 117 121 old misses [28, 51, 79, 98]
+node115-i3929-hse-36da130 128 direct 106 120 old misses [28, 59, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 74, 78]
+node115-i3929-hse2-38f2da0 129 direct 117 121 old misses [28, 51, 79, 98]
+node115-i3929-hse-38f4f10 128 direct 106 120 old misses [28, 59, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 74, 78]
+windows, bytes, prior, direct, corrected, outside, fields, distinct, pooled (13, 1682, 1517, 1586, 69, 1586, 24, 8, 1065)
+negative controls 1682 compiler bytes 24 redirects
+b513bc951451c30a2f420f37e982faee05ab33f4aa151f5958f38a8a055bcd3a bodies.bin
+143f106448f4549754f554bdcc4a81988dceab6c7c9eda602057eb3c2df9a874 records.json
+9f84d06684011caefcb701df4c1738ef2142cda689df631a560d5ef628abede6 trials.tsv
+cmp work/map45/toproof{1,2}/records.json && cmp work/map45/toproof{1,2}/bodies.bin && cmp work/map45/toproof{1,2}/trials.tsv
+exit 0

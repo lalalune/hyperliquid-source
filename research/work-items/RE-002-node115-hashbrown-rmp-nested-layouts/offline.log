@@ -1,0 +1,25 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+4a3467ac5b91cdf6e66b77b434afa2b99f38041613257d9d06a453a3e38d0130  research/work-items/RE-002-node115-hashbrown-rmp-nested-layouts/rebuild.py
+d890bd34a1a3ba33544b654eb4a69260c4f0381ab62d14d7df7b90e697c5cf8f  research/work-items/RE-002-node115-hashbrown-rmp-nested-layouts/probe.rs
+python3 -B research/work-items/RE-002-node115-hashbrown-rmp-nested-layouts/rebuild.py thinlto-surge work/ark/serde-json/build-1 --prior work/map45/research/work-items --output-dir work/map45/tpproof1
+compiled 9 profiles 1057 functions
+node115-i3929-hse3-14a7fe0 314 direct 298 300 old misses [97, 258]
+node115-i3929-hse2-187f580 257 direct 224 228 old misses [57, 133, 201, 231]
+node115-i3929-hse-300dbb0 325 direct 284 286 old misses [62, 63]
+windows, bytes, prior, direct, corrected, outside, fields, distinct, pooled (3, 896, 806, 814, 8, 808, 22, 3, 896)
+negative controls 896 compiler bytes 84 switch bytes 22 redirects
+868dd22cc88e545ba7a6945b17f221f30406578bcd07e7a38e90c103426fa24b bodies.bin
+e6aa49c6b03e03416e6f14a9ec6e5095738f127f5b5444e49a7dee3abdc79d1b records.json
+a5db64ec405e119c85765b19e1a9e2678b510b865ffd389d07de4c80d1edcef0 trials.tsv
+python3 -B research/work-items/RE-002-node115-hashbrown-rmp-nested-layouts/rebuild.py clean59 work/ark/serde-json/build-2 --prior work/map45/research/work-items --output-dir work/map45/tpproof2
+compiled 9 profiles 1057 functions
+node115-i3929-hse3-14a7fe0 314 direct 298 300 old misses [97, 258]
+node115-i3929-hse2-187f580 257 direct 224 228 old misses [57, 133, 201, 231]
+node115-i3929-hse-300dbb0 325 direct 284 286 old misses [62, 63]
+windows, bytes, prior, direct, corrected, outside, fields, distinct, pooled (3, 896, 806, 814, 8, 808, 22, 3, 896)
+negative controls 896 compiler bytes 84 switch bytes 22 redirects
+868dd22cc88e545ba7a6945b17f221f30406578bcd07e7a38e90c103426fa24b bodies.bin
+e6aa49c6b03e03416e6f14a9ec6e5095738f127f5b5444e49a7dee3abdc79d1b records.json
+a5db64ec405e119c85765b19e1a9e2678b510b865ffd389d07de4c80d1edcef0 trials.tsv
+cmp work/map45/tpproof{1,2}/records.json && cmp work/map45/tpproof{1,2}/bodies.bin && cmp work/map45/tpproof{1,2}/trials.tsv
+exit 0
