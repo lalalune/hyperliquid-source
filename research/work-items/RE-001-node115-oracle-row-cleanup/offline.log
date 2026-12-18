@@ -1,0 +1,30 @@
+RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+research/work-items/RE-001-node115-oracle-row-cleanup/cleanup.rs e5133baf1a7aab733d20a6918e5b257452c442df75fb655c62f9b777f1072c9a
+research/work-items/RE-007-risk-oracle-tree-search/search.rs 0292575c94d26706dd7d478843f506de6fe9bfd9aa5a30792254de84785e8e1c
+src/node115-base/src/l1_map.rs 078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf
+research/work-items/RE-001-node115-l1map-vote-order/census.py bb471dc84b2e4bf6c313cc18594f7825495bd06e2157c3dfa0aa0454b5e6345c
+research/work-items/RE-010-i3919-exchange-scan-map/census.py 1ac76d98f861dfc403c0144bb4b0c241c6d3c9528a8033dd36fe46285e5095e4
+callers {'0x3cd31a0': {'0x3cd33a0': 'e87bf38500', '0x3cd33ab': 'e870f38500', '0x3cd34dc': 'e83ff28500'}, '0x30302e0': {'0x3030350': 'e8cb235001', '0x303035b': 'e8c0235001', '0x303057f': 'e89c215001'}}
+
+running 5 tests
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test tests::empty_ring_and_tree ... ok
+test tests::row_geometry ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+0x4532720 288 288 same outside fields ['0x4532720']
+CIE FDE target-FDE LSDA 32 84 84 28 [[224, 11, 263, 0], [277, 12, 302, 1], [289, 19, 0, 0]]
+0x4531d90 raw 163 outside 163 placed 171 CIE FDE LSDA 24 56 0 []
+helper 0x3904b80 671 938 outside differences 624
+helper 0x4531d90 171 171 outside differences 0
+limit 80 934
