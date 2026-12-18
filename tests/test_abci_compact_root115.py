@@ -40,8 +40,10 @@ class CompactRootEvidenceTests(unittest.TestCase):
         subject.verify_digest(self.data)
         altered = bytearray(self.data)
         altered[128] ^= 1
+        # Exact bytes, so the hash comparison (not the type guard)
+        # is what rejects the one-bit mutation.
         with self.assertRaises(ValueError):
-            subject.verify_digest(altered)
+            subject.verify_digest(bytes(altered))
 
     def test_verify_digest_requires_exact_data_and_expected(self):
         class FakeBytes(bytes):
