@@ -348,5 +348,20 @@ class StateReadEvidence(unittest.TestCase):
             m.compare_old(b'not node 94', self.data)
 
 
+class ExactIntCursorTest(unittest.TestCase):
+    """The suffix cursor is a native offset: exact int, not subclass or bool."""
+
+    def test_exact_int_cursor_rejected_for_subclasses(self):
+        class Invented(int):
+            pass
+
+        mask = (1 << 9) | (1 << 10) | (1 << 13) | (1 << 32)
+        for bad in (Invented(1), True):
+            with self.assertRaises(ValueError):
+                m.suffix_step(b'!\r', bad, mask)
+        self.assertEqual(m.suffix_step(b'!\r', 1, mask), ('accept', 2))
+        self.assertEqual(m.suffix_step(b'', 0, mask), ('accept', 0))
+
+
 if __name__ == '__main__':
     unittest.main()
