@@ -1,0 +1,38 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds. Rejected both extent changes and all 818 single-byte XOR-1 mutations.
+0x53afdd9 -> 0x53a8470..0x53a87a2 721 raw 718 fixed
+27 0x64df480 _rjem_malloc
+52 0x925050 GasAuctionChangeParams
+93 0x50a3140 _ZN18gas_auction_change5count 27 251 False
+169 0x9247d0 d
+208 0x64e5f98 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one 100 100 True
+285 0x92466c s
+301 0x4fece90 _ZN18gas_auction_change5field 284 237 False
+350 0x5b20290 _ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$ 1005 1005 True
+385 0x64df4a0 _rjem_sdallocx
+417 0x50a3140 _ZN18gas_auction_change5count 27 251 False
+484 0x92468f i
+523 0x64e5f98 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one 100 100 True
+604 0x9247d1 m
+620 0x4ff0d60 _ZN18gas_auction_change5field 287 287 False
+679 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+690 0x50f0be0 _ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$ 1005 1005 True
+698 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+709 0x50f0be0 _ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$ 1005 1005 True
+717 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+728 0x53dd1b0 _ZN4core3ptr98drop_in_place$LT$serde..private..ser..content..SerializeStruct$LT$rmp_serde..encode..Error$GT$$GT$ 192 192 True
+736 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+765 0x5b20290 _ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$ 1005 1005 True
+800 0x64df4a0 _rjem_sdallocx
+808 0x63f0a50 _Unwind_Resume
+814 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+separate 0x50a3140 213 raw 211 fixed
+separate 0x4fece90 219 raw 217 fixed
+separate 0x4ff0d60 253 raw 251 fixed
+separate 0x4ff0110 254 raw 252 fixed
+separate 0x4feffe0 269 raw 267 fixed
+0x53afee9 -> 0x53a7cd0 unmatched [440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 455]
+0x53a8470 12 equal CFI rows
+LSDA at 0x3a61d8: 13 call sites equal; whole LSDA 88 bytes raw-equal (ff9b51014b570ad10500c6010ebe05009a0217d10500dd0205e405009b030ad1050081040eab0500d90417d10500f0043e0000ae0508b80501c10508cb0501d40508de0501f5050cac060181063100007f00000000000000)
+bodies.bin ae2a88296a4f26bb9bc77f9c4423b96225a837426b0d746a5bdd8c53b5ab37b7
+census.json e2617ee102750c7dbddb6110ca2b856ac207a7d41213cd42d444274527c91e9b
