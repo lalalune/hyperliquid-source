@@ -1,0 +1,73 @@
+--- a/source.rs
++++ b/source.rs
+@@ -21,0 +22,17 @@
++use indexmap::IndexMap;
++use std::hash::{BuildHasherDefault, Hasher};
++
++#[derive(Default)]
++struct IdHash(u64);
++impl Hasher for IdHash {
++    fn write(&mut self, data: &[u8]) {
++        self.write_u64(u64::from_ne_bytes(data.try_into().unwrap()));
++    }
++    fn write_u64(&mut self, key: u64) {
++        self.0 = key.wrapping_mul(0xf1357aea2e62a9c5);
++    }
++    fn finish(&self) -> u64 {
++        self.0.rotate_left(20)
++    }
++}
++
+@@ -24,2 +41,2 @@
+-    entries: Vec<[u64; 3]>,
+-    rest: [usize; 13],
++    entries: IndexMap<u64, usize, BuildHasherDefault<IdHash>>,
++    rest: [u64; 9],
+@@ -37,8 +53,0 @@
+-#[inline(never)]
+-fn find(index: &Index, hash: u64, key: &u64) -> Option<usize> {
+-    // Keep the hash and key borrow visible across this logical lookup.
+-    // Linear search models unique keys, not the hash table implementation.
+-    black_box((index, hash, key));
+-    index.entries.iter().position(|row| row[1] == *key)
+-}
+-
+@@ -47,4 +56,2 @@
+-    let index = &book.orders;
+-    let entries = &index.entries;
+-    let i = index_of(index, &id)?;
+-    let order = book.slab.get(entries[i][2] as usize)?;
++    let &slot = book.orders.entries.get(&id)?;
++    let order = book.slab.get(slot)?;
+@@ -57,12 +63,0 @@
+-#[inline]
+-fn index_of(index: &Index, id: &u64) -> Option<usize> {
+-    match index.entries.as_slice() {
+-        [] => None,
+-        [x] => (*id == x[1]).then_some(0),
+-        _ => find(
+-            index,
+-            id.wrapping_mul(0xf1357aea2e62a9c5).rotate_left(20),
+-            id,
+-        ),
+-    }
+-}
+@@ -119 +114 @@
+-    fn book(ids: &[u64]) -> Book {
++    pub(super) fn book(ids: &[u64]) -> Book {
+@@ -124,5 +119 @@
+-        let entries = ids
+-            .iter()
+-            .enumerate()
+-            .map(|(i, &id)| [0, id, i as u64])
+-            .collect();
++        let entries = ids.iter().enumerate().map(|(i, &id)| (id, i)).collect();
+@@ -143 +134 @@
+-                rest: [0; 13],
++                rest: [0; 9],
+@@ -210 +201 @@
+-        b.orders.entries[0][2] = 5;
++        b.orders.entries.insert(1, 5);
+@@ -213 +204 @@
+-        b.orders.entries[3][1] = 11;
++        b.orders.entries.shift_remove(&4);

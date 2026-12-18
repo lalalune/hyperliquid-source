@@ -1,0 +1,40 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+2ba87bf31a6b14071701562608300f0471912afc51f9748b80fee90f43b63182  research/work-items/RE-004-node115-pair-indices/harness/Cargo.toml
+ba3ea9ab374457843b42e4e44ef39ee4d5ee95bea6266977c486235113c45aa0  research/work-items/RE-004-node115-pair-indices/harness/Cargo.lock
+6e91226723e681b50f22974c042a1374a9067c6844e38b1e600cc188e0902d2c  research/work-items/RE-004-node115-pair-indices/harness/bin/Cargo.toml
+069303ee4b0496553c7f9d60c8fe1fcf930877a82198e2432460a46267235195  research/work-items/RE-004-node115-spot-iterator-compiled/probe.rs
+1fdedfaa1cc3415a232ff364e580ab379bc8d353a67d5cde3d76520f817b8fc5  research/work-items/RE-006-i3915-orderbook-orig-size/Cargo.toml
+2e5e7c49219eb7e2ae12c29c52f59adfd8aabdcd7c2e9990c891e63d0d6c6602  research/work-items/RE-006-i3915-orderbook-orig-size/Cargo.lock
+29d28cf3ecda264f8076b42c251ca655f8436b2b8489085a72320cde4919d387  research/work-items/RE-006-i3915-orderbook-orig-size/lib.rs
+ff5e7be8430bdb11aeda4dfa8bcde8d49fffc229cf1a162dd9ea032a4dfc2e14  linked.rs
+61c52e533103e2a82b662390573eaadbabd509aaffeff3dc3d7429eedad70ec6  index.patch
+
+running 6 tests
+test batch_matches_and_growth ... ok
+test first_and_later_poll_panics ... ok
+test tests::bounds_consumes_one_descriptor ... ok
+test tests::drain_before_advancing ... ok
+test tests::layout ... ok
+test tests::order_filter ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds agree 299280430a2bd8dfba43c3b8c800b7b809a1e6bc680c2a39014851e427b53fa6
+0x2359710 509 / 601 raw, 23 placements, 11 linked local edges, CFI/LSDA agree
+0x22fe930 84 / 105 raw, 6 placements, 3 linked local edges, CFI/LSDA agree
+0x22b3d40 412 / 447 raw, 10 placements, 5 linked local edges, CFI/LSDA agree
+0x2315e80 1464 / 1536 raw, 21 placements, 13 linked local edges, CFI/LSDA agree
+0x2313440 203 / 230 raw, 8 placements, 5 linked local edges, CFI/LSDA agree
+0x2444c50 802 / 834 raw, 8 placements, 0 linked local edges, CFI/LSDA agree
+0x231e050 130 / 142 raw, 3 placements, 1 linked local edges, CFI/LSDA agree
+0x231dc90 217 / 233 raw, 4 placements, 0 linked local edges, CFI/LSDA agree
+0x26f5c10 212 / 244 raw, 8 placements, 0 linked local edges, CFI/LSDA agree
+4033 / 4372 raw, 91 placements, 38 linked local edges
+Nested 1536-byte poll rejected, 395 raw equal
+Owner conversion unmatched 418 vs 601
