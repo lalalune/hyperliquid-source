@@ -1,0 +1,581 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "windows": [
+    {
+      "id": "node115-i3915-twap-user-count-5a1d230",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "TWAP per-user count (0x5a1d230)",
+      "start": 94491184,
+      "end": 94491897,
+      "target_body_sha256": "456e73a612259ce0be551bc29e4bdbf75653f76589686dce229c47c594b491d3",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .text FDE and Rust 1.95.0 STT_FUNC, 4 placed RELAs checked against #115 calls, helpers and GOT",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-twap-user-count/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "456e73a612259ce0be551bc29e4bdbf75653f76589686dce229c47c594b491d3"
+      },
+      "evidence": "research/work-items/RE-006-i3915-twap-user-count/README.md",
+      "relocations": null
+    },
+    {
+      "id": "node115-i3915-twap-user-count-5a1d500",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "TWAP per-user count (0x5a1d500)",
+      "start": 94491904,
+      "end": 94492617,
+      "target_body_sha256": "52fb18348dccc4862b54b24a4076fafd43d2125ecb94fa67b58cd7ced44cc358",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .text FDE and Rust 1.95.0 STT_FUNC, 4 placed RELAs checked against #115 calls, helpers and GOT",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-twap-user-count/bodies.bin",
+        "encoding": "binary",
+        "offset": 713,
+        "body_sha256": "52fb18348dccc4862b54b24a4076fafd43d2125ecb94fa67b58cd7ced44cc358"
+      },
+      "evidence": "research/work-items/RE-006-i3915-twap-user-count/README.md",
+      "relocations": null
+    }
+  ],
+  "comparisons": [
+    {
+      "frame": {
+        "fde": 16520644,
+        "cie": 13266648,
+        "start": 94491184,
+        "end": 94491897,
+        "lsda": null
+      },
+      "placed_fde": "48000000f0a6310064bca504c902000000410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f03860203a7020e38410e30420e28420e20420e18420e10410e08410e60",
+      "differences": [
+        [
+          78,
+          0,
+          206
+        ],
+        [
+          79,
+          0,
+          40
+        ],
+        [
+          80,
+          0,
+          172
+        ],
+        [
+          270,
+          0,
+          126
+        ],
+        [
+          271,
+          0,
+          119
+        ],
+        [
+          272,
+          0,
+          221
+        ],
+        [
+          273,
+          0,
+          255
+        ],
+        [
+          400,
+          0,
+          140
+        ],
+        [
+          401,
+          0,
+          39
+        ],
+        [
+          402,
+          0,
+          172
+        ],
+        [
+          606,
+          0,
+          46
+        ],
+        [
+          607,
+          0,
+          118
+        ],
+        [
+          608,
+          0,
+          221
+        ],
+        [
+          609,
+          0,
+          255
+        ]
+      ],
+      "placements": [
+        [
+          78,
+          9,
+          "memcmp",
+          105773904
+        ],
+        [
+          270,
+          4,
+          "16binary_search_by17h",
+          92228288
+        ],
+        [
+          400,
+          9,
+          "memcmp",
+          105773904
+        ],
+        [
+          606,
+          4,
+          "16binary_search_by17h",
+          92228288
+        ]
+      ],
+      "callers": [
+        [
+          90241168,
+          90241503,
+          "2904244889e6e84cd8400041b5014885c07512488b442420"
+        ],
+        [
+          92053344,
+          92054360,
+          "30488d742430e8d32e2500488b4c24104989c54c8bb1d03a"
+        ],
+        [
+          92054864,
+          92055524,
+          "20488d742420e8472a25004989c54c8bbbd03a00004d85ff"
+        ],
+        [
+          92056128,
+          92056788,
+          "20488d742420e8572525004989c54c8bbb404600004d85ff"
+        ],
+        [
+          92057392,
+          92058408,
+          "30488d742430e8031f2500488b4c24104989c54c8bb14046"
+        ]
+      ],
+      "helpers": [
+        {
+          "start": 92228288,
+          "target_length": 455,
+          "target_sha256": "fbdb7c8f1b4977613491f2cb6ab8c9e4552cb142e64580381cd1deff9bf6f3d6",
+          "source_length": 455,
+          "non_field_delta": 0,
+          "verified_placements": [
+            [
+              68,
+              9,
+              "memcmp",
+              105773904
+            ],
+            [
+              224,
+              9,
+              "memcmp",
+              105773904
+            ],
+            [
+              266,
+              9,
+              "memcmp",
+              105773904
+            ],
+            [
+              365,
+              9,
+              "memcmp",
+              105773904
+            ],
+            [
+              408,
+              9,
+              "memcmp",
+              105773904
+            ]
+          ]
+        },
+        {
+          "start": 92228288,
+          "target_length": 455,
+          "target_sha256": "fbdb7c8f1b4977613491f2cb6ab8c9e4552cb142e64580381cd1deff9bf6f3d6",
+          "source_length": 455,
+          "non_field_delta": 0,
+          "verified_placements": [
+            [
+              68,
+              9,
+              "memcmp",
+              105773904
+            ],
+            [
+              224,
+              9,
+              "memcmp",
+              105773904
+            ],
+            [
+              266,
+              9,
+              "memcmp",
+              105773904
+            ],
+            [
+              365,
+              9,
+              "memcmp",
+              105773904
+            ],
+            [
+              408,
+              9,
+              "memcmp",
+              105773904
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "frame": {
+        "fde": 16520720,
+        "cie": 13266648,
+        "start": 94491904,
+        "end": 94492617,
+        "lsda": null
+      },
+      "placed_fde": "480000003ca73100e8bea504c902000000410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f03860203a7020e38410e30420e28420e20420e18420e10410e08410e60",
+      "differences": [
+        [
+          78,
+          0,
+          254
+        ],
+        [
+          79,
+          0,
+          37
+        ],
+        [
+          80,
+          0,
+          172
+        ],
+        [
+          270,
+          0,
+          174
+        ],
+        [
+          271,
+          0,
+          116
+        ],
+        [
+          272,
+          0,
+          221
+        ],
+        [
+          273,
+          0,
+          255
+        ],
+        [
+          400,
+          0,
+          188
+        ],
+        [
+          401,
+          0,
+          36
+        ],
+        [
+          402,
+          0,
+          172
+        ],
+        [
+          606,
+          0,
+          94
+        ],
+        [
+          607,
+          0,
+          115
+        ],
+        [
+          608,
+          0,
+          221
+        ],
+        [
+          609,
+          0,
+          255
+        ]
+      ],
+      "placements": [
+        [
+          78,
+          9,
+          "memcmp",
+          105773904
+        ],
+        [
+          270,
+          4,
+          "16binary_search_by17h",
+          92228288
+        ],
+        [
+          400,
+          9,
+          "memcmp",
+          105773904
+        ],
+        [
+          606,
+          4,
+          "16binary_search_by17h",
+          92228288
+        ]
+      ],
+      "callers": [
+        [
+          90241168,
+          90241374,
+          "4889e54889eee89ddb40004885c00f85920000004981c600"
+        ],
+        [
+          92053344,
+          92054440,
+          "ef488d742430e8533125004c01e84989c54d0f42ec4c0f43"
+        ],
+        [
+          92054864,
+          92055589,
+          "ef488d742420e8d62c25004c01e84989c548c7c1ffffffff"
+        ],
+        [
+          92056128,
+          92056853,
+          "ef488d742420e8e62725004c01e84989c548c7c1ffffffff"
+        ],
+        [
+          92057392,
+          92058488,
+          "ef488d742430e8832125004c01e84989c54d0f42ec4c0f43"
+        ]
+      ],
+      "helpers": [
+        {
+          "start": 92228288,
+          "target_length": 455,
+          "target_sha256": "fbdb7c8f1b4977613491f2cb6ab8c9e4552cb142e64580381cd1deff9bf6f3d6",
+          "source_length": 455,
+          "non_field_delta": 0,
+          "verified_placements": [
+            [
+              68,
+              9,
+              "memcmp",
+              105773904
+            ],
+            [
+              224,
+              9,
+              "memcmp",
+              105773904
+            ],
+            [
+              266,
+              9,
+              "memcmp",
+              105773904
+            ],
+            [
+              365,
+              9,
+              "memcmp",
+              105773904
+            ],
+            [
+              408,
+              9,
+              "memcmp",
+              105773904
+            ]
+          ]
+        },
+        {
+          "start": 92228288,
+          "target_length": 455,
+          "target_sha256": "fbdb7c8f1b4977613491f2cb6ab8c9e4552cb142e64580381cd1deff9bf6f3d6",
+          "source_length": 455,
+          "non_field_delta": 0,
+          "verified_placements": [
+            [
+              68,
+              9,
+              "memcmp",
+              105773904
+            ],
+            [
+              224,
+              9,
+              "memcmp",
+              105773904
+            ],
+            [
+              266,
+              9,
+              "memcmp",
+              105773904
+            ],
+            [
+              365,
+              9,
+              "memcmp",
+              105773904
+            ],
+            [
+              408,
+              9,
+              "memcmp",
+              105773904
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "fields": [
+    [
+      78,
+      9,
+      -4,
+      "memcmp"
+    ],
+    [
+      270,
+      4,
+      -4,
+      "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h06d2243791f170c3E"
+    ],
+    [
+      400,
+      9,
+      -4,
+      "memcmp"
+    ],
+    [
+      606,
+      4,
+      -4,
+      "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h4279237e3254b1b6E"
+    ]
+  ],
+  "cie": "1400000000000000017a5200017810011b0c070890010000",
+  "fde": "4c0000001c00000000000000c902000000410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f03860203a7020e38410e30420e28420e20420e18420e10410e08410e6000000000",
+  "unplaced": "fc51268eb4faf893af9303f4fcd756aa9de64b04c133164ff4db510fc273d87c",
+  "helpers": [
+    {
+      "length": 455,
+      "sha256": "09b72319595e1d0eee56bb64b8face81bf3d3ac5fcd9c8e7cef1309c29aa26bb",
+      "fields": [
+        [
+          68,
+          9,
+          -4,
+          "memcmp"
+        ],
+        [
+          224,
+          9,
+          -4,
+          "memcmp"
+        ],
+        [
+          266,
+          9,
+          -4,
+          "memcmp"
+        ],
+        [
+          365,
+          9,
+          -4,
+          "memcmp"
+        ],
+        [
+          408,
+          9,
+          -4,
+          "memcmp"
+        ]
+      ]
+    },
+    {
+      "length": 455,
+      "sha256": "09b72319595e1d0eee56bb64b8face81bf3d3ac5fcd9c8e7cef1309c29aa26bb",
+      "fields": [
+        [
+          68,
+          9,
+          -4,
+          "memcmp"
+        ],
+        [
+          224,
+          9,
+          -4,
+          "memcmp"
+        ],
+        [
+          266,
+          9,
+          -4,
+          "memcmp"
+        ],
+        [
+          365,
+          9,
+          -4,
+          "memcmp"
+        ],
+        [
+          408,
+          9,
+          -4,
+          "memcmp"
+        ]
+      ]
+    }
+  ]
+}
