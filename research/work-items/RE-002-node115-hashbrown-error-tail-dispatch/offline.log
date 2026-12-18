@@ -1,0 +1,16 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+43c9c7f984b5fcd903054266ba7076029b6962330558c0f27a9df0dd04303412  research/work-items/RE-002-node115-hashbrown-error-tail-dispatch/rebuild.py
+python3 -B research/work-items/RE-002-node115-hashbrown-error-tail-dispatch/rebuild.py thinlto-surge --prior work/map45/research/work-items --output-dir work/map45/slproof1
+anyhow ErrorImpl Debug descriptors 46 FDEs 8 GOT 0x64dfc18 helper 0x14566a0 rejected jumps 116
+native_tls Error Display descriptors 3 FDEs 1 GOT 0x64eb0b0 helper 0x475c850 rejected jumps 123
+FDEs 9 bytes 54 raw 19 nonfield 18 prior controls 4
+85f297f42b5ba01fd369e0cf2512f3bd6f4ccdc0c1e987b255db16251de8ea8c bodies.bin
+a9f5fcb4a74c0b6d85153a89363272ce387522cec582b3a3745f5af33b7dd9be records.json
+python3 -B research/work-items/RE-002-node115-hashbrown-error-tail-dispatch/rebuild.py clean59 --prior work/map45/research/work-items --output-dir work/map45/slproof2
+anyhow ErrorImpl Debug descriptors 46 FDEs 8 GOT 0x64dfc18 helper 0x14566a0 rejected jumps 116
+native_tls Error Display descriptors 3 FDEs 1 GOT 0x64eb0b0 helper 0x475c850 rejected jumps 123
+FDEs 9 bytes 54 raw 19 nonfield 18 prior controls 4
+85f297f42b5ba01fd369e0cf2512f3bd6f4ccdc0c1e987b255db16251de8ea8c bodies.bin
+a9f5fcb4a74c0b6d85153a89363272ce387522cec582b3a3745f5af33b7dd9be records.json
+cmp work/map45/slproof{1,2}/records.json && cmp work/map45/slproof{1,2}/bodies.bin
+exit 0

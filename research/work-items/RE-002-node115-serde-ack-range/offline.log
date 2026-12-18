@@ -1,0 +1,34 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+GNU c++filt (GNU Binutils) 2.47
+1be220b2cce9b1bcb069d15fe6926e1149662f20d7bbfbd6d3fa7a9dbc01db92  a1/objects/read_acks.typed.typed.71495bd3eb7551da-cgu.00.rcgu.o.rcgu.o
+c0d76dde7329e9748893a1882dc33862a6f5117cde440ab92b5148dfba8b5134  a1/objects/read_acks.typed.typed.71495bd3eb7551da-cgu.04.rcgu.o.rcgu.o
+1d470b47834beb9076ba1d0869162e59663de382d46e93da221076bf52fba178  a1/objects/read_acks.typed.typed.71495bd3eb7551da-cgu.07.rcgu.o.rcgu.o
+1be220b2cce9b1bcb069d15fe6926e1149662f20d7bbfbd6d3fa7a9dbc01db92  a2/objects/read_acks.typed.typed.71495bd3eb7551da-cgu.00.rcgu.o.rcgu.o
+c0d76dde7329e9748893a1882dc33862a6f5117cde440ab92b5148dfba8b5134  a2/objects/read_acks.typed.typed.71495bd3eb7551da-cgu.04.rcgu.o.rcgu.o
+1d470b47834beb9076ba1d0869162e59663de382d46e93da221076bf52fba178  a2/objects/read_acks.typed.typed.71495bd3eb7551da-cgu.07.rcgu.o.rcgu.o
+paired complete CGU files 18
+a1
+0x151b190 <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<typed::BugAlertAck> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>> 457 / 501 raw, 12 fields 1 literal matches from 55 FDEs
+0x22a83b0 <core::option::Option<typed::Range> as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>> 370 / 394 raw, 6 fields 2 literal matches from 103 FDEs
+0x2685be0 <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<typed::Point> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>> 329 / 361 raw, 8 fields 2 literal matches from 80 FDEs
+Unplaced fields 26. Literal mutations rejected 1152. Omitted operands rejected 26.
+26 changed destinations detected. Rejected 6 shifted starts.
+Uncredited witnesses 0x1f88db0 and 0x1e73300. Secondary hits 0x4516320 and 0x38b0160 excluded.
+c1190d08a0f9455676677d242cf4dad2cd1bb2ce212e7f0da79ae6f66063db25 comparison.json
+13a4876eb8c0880d66f512e9e7bf2575e8aedc87dc00896670ad5194440654ae bodies.bin
+a2
+0x151b190 <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<typed::BugAlertAck> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>> 457 / 501 raw, 12 fields 1 literal matches from 55 FDEs
+0x22a83b0 <core::option::Option<typed::Range> as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>> 370 / 394 raw, 6 fields 2 literal matches from 103 FDEs
+0x2685be0 <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<typed::Point> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>> 329 / 361 raw, 8 fields 2 literal matches from 80 FDEs
+Unplaced fields 26. Literal mutations rejected 1152. Omitted operands rejected 26.
+26 changed destinations detected. Rejected 6 shifted starts.
+Uncredited witnesses 0x1f88db0 and 0x1e73300. Secondary hits 0x4516320 and 0x38b0160 excluded.
+c1190d08a0f9455676677d242cf4dad2cd1bb2ce212e7f0da79ae6f66063db25 comparison.json
+13a4876eb8c0880d66f512e9e7bf2575e8aedc87dc00896670ad5194440654ae bodies.bin
