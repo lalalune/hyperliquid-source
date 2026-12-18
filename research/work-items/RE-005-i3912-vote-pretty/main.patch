@@ -1,0 +1,6 @@
+--- main.rs
++++ main.rs
+@@ -42,0 +43,3 @@
++    vote_action::retain::<Pending>();
++    type Sink<'a> = &'a mut serde_json::Serializer<&'a mut Vec<u8>, serde_json::ser::PrettyFormatter<'static>>;
++    black_box(vote_action::Value::serialize::<Sink> as *const ());
