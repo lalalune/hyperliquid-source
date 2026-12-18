@@ -82,25 +82,34 @@ def destroy_chain(head):
     """
     events = []
     seen = set()
-
-    def destroy(node):
-        while not _is_null_pointer(node, "next"):
-            if isinstance(node, int):
-                raise ValueError("dangling node pointer: %r" % (node,))
-            if id(node) in seen:
-                raise ValueError("cyclic tree: node %r revisited" % node.name)
-            seen.add(id(node))
-            nxt = node.next  # loaded before hook call and delete
-            if not _is_null_pointer(node.child, "child"):
-                destroy(node.child)
+    # Explicit stack, not Python recursion: the binary unrolls eight
+    # child links and recurses on its native stack for deeper ones,
+    # so a deep +0x18 child chain is in-domain and must not exhaust
+    # the Python call stack. Frames are ("visit", node) for a chain
+    # head and ("exit", node) for the hook/delete after its children.
+    stack = [("visit", head)]
+    while stack:
+        kind, node = stack.pop()
+        if kind == "exit":
             if not _is_null_pointer(node.hook, "hook"):
                 node.hook(node, node, _HOOK_THIRD_ARG)
                 events.append(("hook", node.name, _HOOK_THIRD_ARG))
             events.append(("node", node.name, _DELETED_SIZE))
-            node = nxt
-
-    if not _is_null_pointer(head, "head"):
-        destroy(head)
+            continue
+        if _is_null_pointer(node, "next"):
+            continue
+        if isinstance(node, int):
+            raise ValueError("dangling node pointer: %r" % (node,))
+        if id(node) in seen:
+            raise ValueError("cyclic tree: node %r revisited" % node.name)
+        seen.add(id(node))
+        nxt = node.next  # loaded before hook call and delete
+        # Execution order: child chain, this node's exit, then the
+        # successor chain; push in reverse.
+        stack.append(("visit", nxt))
+        stack.append(("exit", node))
+        if not _is_null_pointer(node.child, "child"):
+            stack.append(("visit", node.child))
     return events
 
 
