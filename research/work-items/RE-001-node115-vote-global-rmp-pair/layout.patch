@@ -1,0 +1,27 @@
+--- vote_global.rs
++++ vote_global.rs
+@@ -15,0 +16,8 @@
++pub type User = crate::bytes::H160;
++pub struct Broadcaster(pub [u8; 20]);
++impl Serialize for Broadcaster {
++    #[inline(never)]
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        crate::hex::serialize_raw(&mut [0; 42], &self.0, s)
++    }
++}
+@@ -17 +25 @@
+-pub struct User(pub Address);
++pub struct Amount(pub u64);
+@@ -19 +27,2 @@
+-pub struct Broadcaster(pub Address);
++pub struct Limit(pub u64);
++
+@@ -463 +472 @@
+-        s: Unvalidated<u64>,
++        s: Unvalidated<Amount>,
+@@ -506 +515 @@
+-        r: Unvalidated<u64>,
++        r: Unvalidated<Amount>,
+@@ -511 +520 @@
+-        m: Unvalidated<u64>,
++        m: Unvalidated<Limit>,
