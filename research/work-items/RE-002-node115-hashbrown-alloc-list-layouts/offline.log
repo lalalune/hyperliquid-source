@@ -1,0 +1,33 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a0a882fd0364c287fea6a384bdfcccc297eea7dd2ce73fa891d75489a295a7c6  research/work-items/RE-002-node115-hashbrown-alloc-list-layouts/rebuild.py
+9d62b23821b4e91bde6ee10eb22668cd487cf3d548f0b53b1dd97a5434b11944  research/work-items/RE-002-node115-hashbrown-alloc-list-layouts/probe.rs
+python3 -B research/work-items/RE-002-node115-hashbrown-alloc-list-layouts/rebuild.py thinlto-surge --prior work/map45/research/work-items --output-dir work/map45/trproof1
+compiled 9 profiles 266 functions
+node115-i3929-hse2-16bc1a0 100 direct 82 84 old misses [30, 77]
+node115-i3929-hse-2322930 125 direct 111 113 old misses [84, 112]
+node115-i3929-hse-2323340 126 direct 111 114 old misses [27, 85, 113]
+node115-i3929-hse-24f9930 294 direct 256 258 old misses [92, 141]
+node115-i3929-hse2-28286e0 192 direct 167 168 old misses [44]
+node115-i3929-hse-2e22350 152 direct 134 136 old misses [128, 132]
+node115-i3929-hse-2e4bb60 241 direct 223 237 old misses [143, 163, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 211]
+windows, bytes, prior, direct, corrected, outside, fields, distinct, pooled (7, 1230, 1084, 1110, 26, 1110, 30, 7, 1230)
+negative controls 1230 compiler bytes 30 redirects
+864da31d87040fb090b101b5252f714a984d52e25117c2402034a89b05f80d12 bodies.bin
+f018bb7073b9b86745dd429aa535669a01700ee5be7e5a89b7b0da239bddfa58 records.json
+2fe4b8b423cadef2995d74ae58917359c898ea9e3ba6f928c237eb477c9f5aa3 trials.tsv
+python3 -B research/work-items/RE-002-node115-hashbrown-alloc-list-layouts/rebuild.py clean59 --prior work/map45/research/work-items --output-dir work/map45/trproof2
+compiled 9 profiles 266 functions
+node115-i3929-hse2-16bc1a0 100 direct 82 84 old misses [30, 77]
+node115-i3929-hse-2322930 125 direct 111 113 old misses [84, 112]
+node115-i3929-hse-2323340 126 direct 111 114 old misses [27, 85, 113]
+node115-i3929-hse-24f9930 294 direct 256 258 old misses [92, 141]
+node115-i3929-hse2-28286e0 192 direct 167 168 old misses [44]
+node115-i3929-hse-2e22350 152 direct 134 136 old misses [128, 132]
+node115-i3929-hse-2e4bb60 241 direct 223 237 old misses [143, 163, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 211]
+windows, bytes, prior, direct, corrected, outside, fields, distinct, pooled (7, 1230, 1084, 1110, 26, 1110, 30, 7, 1230)
+negative controls 1230 compiler bytes 30 redirects
+864da31d87040fb090b101b5252f714a984d52e25117c2402034a89b05f80d12 bodies.bin
+f018bb7073b9b86745dd429aa535669a01700ee5be7e5a89b7b0da239bddfa58 records.json
+2fe4b8b423cadef2995d74ae58917359c898ea9e3ba6f928c237eb477c9f5aa3 trials.tsv
+cmp work/map45/trproof{1,2}/records.json && cmp work/map45/trproof{1,2}/bodies.bin && cmp work/map45/trproof{1,2}/trials.tsv
+exit 0

@@ -15,9 +15,9 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 254,152 | 636 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 405,411 | 723 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 769,843 | 2,118 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,638,224 | 3,874 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,636,788 | 3,872 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 629,990 | 610 |
-| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 937,491 | 704 |
+| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 938,927 | 706 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,206,989 | 1,092 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 468,241 | 846 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 597,748 | 678 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**378 active Rust implementation areas · 376 top-level Cargo manifests · 10574 #115 research work items.**
+**378 active Rust implementation areas · 376 top-level Cargo manifests · 10579 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 64,627,938/83,719,936 | 77.19540% |
-| Target .text bytes raw-equal | 61,985,942/83,719,936 | 74.03964% |
-| Target .text bytes relocation-qualified | 64,494,197/83,719,936 | 77.03565% |
+| Target .text bytes compared | 64,629,798/83,719,936 | 77.19762% |
+| Target .text bytes raw-equal | 61,987,919/83,719,936 | 74.04200% |
+| Target .text bytes relocation-qualified | 64,499,722/83,719,936 | 77.04225% |
 | Non-.text file-backed bytes compared | 1,896/22,176,096 | 0.00855% |
 | Non-.text file-backed bytes raw-equal | 1,896/22,176,096 | 0.00855% |
-| Whole-ELF bytes compared | 64,629,834/105,896,032 | 61.03140% |
-| Whole-ELF bytes raw-equal | 61,987,838/105,896,032 | 58.53651% |
+| Whole-ELF bytes compared | 64,631,694/105,896,032 | 61.03316% |
+| Whole-ELF bytes raw-equal | 61,989,815/105,896,032 | 58.53837% |
 | First-party .text bytes compared | 17,580,211/83,719,936 | 20.99883% |
-| Indexed unwind starts with a comparison window at the same address | 122,786/135,313 | 90.74221% |
+| Indexed unwind starts with a comparison window at the same address | 122,787/135,313 | 90.74294% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 377/378 | 99.74% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,445/10,574 | 98.78% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,450/10,579 | 98.78% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -81,11 +81,11 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,287,827/6,420,098 (97.94%) | 5,569/9,837 (56.61%) | 9,809/9,837 (99.72%) |
-| node115 | rust-core | 6,795,422/6,980,627 (97.35%) | 9,812/19,224 (51.04%) | 19,198/19,224 (99.86%) |
+| node115 | rust-alloc | 6,287,912/6,420,098 (97.94%) | 5,569/9,837 (56.61%) | 9,827/9,837 (99.90%) |
+| node115 | rust-core | 6,795,469/6,980,627 (97.35%) | 9,812/19,224 (51.04%) | 19,202/19,224 (99.89%) |
 | node115 | rust-std | 504,445/524,268 (96.22%) | 610/1,272 (47.96%) | 1,269/1,272 (99.76%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,707,244/25,983,971 (95.09%) | 36,542/58,776 (62.17%) | 58,602/58,776 (99.70%) |
+| node115 | vendored-crates | 24,709,089/25,985,831 (95.09%) | 36,542/58,777 (62.17%) | 58,604/58,777 (99.71%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -118,11 +118,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 64,627,938/83,719,936 bytes (77.19540%). Raw-equal positions: 61,985,942/83,719,936 (74.03964%). Whole ELF reproduced: no.
+Compared .text: 64,629,798/83,719,936 bytes (77.19762%). Raw-equal positions: 61,987,919/83,719,936 (74.04200%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 1,896/22,176,096 bytes (0.00855%). Raw-equal positions: 1,896/22,176,096 (0.00855%).
 
-Of 135,313 node #115 unwind-index entries, 122,786 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 122,787 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -96865,7 +96865,7 @@ Of 135,313 node #115 unwind-index entries, 122,786 start at the address of a com
 | [Serialize for WithdrawAction3](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2413d30..0x2413ef8` | first-party clean-room rebuild | 389/456 (85.31%) |
 | [Serialize for Abstraction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2415ec0..0x2416089` | first-party clean-room rebuild | 406/457 (88.84%) |
 | [Serialize for Abstraction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x2416090..0x2416259` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 407/457 (89.06%) |
-| [Deserialize for SubDeployerVariant](../research/work-items/RE-010-alt-action-deserializers/comparison.json) | `0x2416260..0x241652e` | first-party clean-room rebuild | 639/718 (89.00%) |
+| [Deserialize for UserAbstraction](../research/work-items/RE-010-alt-action-deserializers/comparison.json) | `0x2416260..0x241652e` | first-party clean-room rebuild | 639/718 (89.00%) |
 | [Serialize for GroupingSerde](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x241b6b0..0x241bb99` | first-party clean-room rebuild | 1,152/1,257 (91.65%) |
 | [action-wire enum serialize Fam48 (0x241c290)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x241c290..0x241c41a` | first-party clean-room rebuild | 391/394 (99.24%) |
 | [action-wire enum serialize Fam48 (0x241c420)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x241c420..0x241c5aa` | first-party clean-room rebuild | 391/394 (99.24%) |
@@ -98316,7 +98316,7 @@ Of 135,313 node #115 unwind-index entries, 122,786 start at the address of a com
 | [action-wire MultiSig MessagePack Serialize::serialize (0x3c27530)](../research/work-items/RE-005-i3912-multisig-rmp-serializers/records.json) | `0x3c27530..0x3c27681` | first-party clean-room rebuild | 304/337 (90.21%) |
 | [Serialize for Abstraction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x3c29af0..0x3c29cb9` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 413/457 (90.37%) |
 | [Serialize for Abstraction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x3c29cc0..0x3c29fd4` | first-party clean-room rebuild | 754/788 (95.69%) |
-| [Deserialize for SubDeployerVariant](../research/work-items/RE-010-alt-action-deserializers/comparison.json) | `0x3c2a060..0x3c2a32e` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 648/718 (90.25%) |
+| [Deserialize for UserAbstraction](../research/work-items/RE-010-alt-action-deserializers/comparison.json) | `0x3c2a060..0x3c2a32e` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 648/718 (90.25%) |
 | [action-wire enum serialize Fam48 (0x3c31230)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x3c31230..0x3c31505` | first-party clean-room rebuild | 725/725 (100.00%) |
 | [action-wire enum serialize Fam48 (0x3c31510)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x3c31510..0x3c3169a` | first-party clean-room rebuild | 391/394 (99.24%) |
 | [action-wire enum serialize Fam48 (0x3c316a0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x3c316a0..0x3c3173c` | first-party clean-room rebuild | 147/156 (94.23%) |
@@ -120005,8 +120005,8 @@ Of 135,313 node #115 unwind-index entries, 122,786 start at the address of a com
 | [alloc relocation-qualified match: _ZN5alloc3vec16Vec$LT$T$C$A$GT$6retain28_$u7b$$u7b$closure$u7d$$u7d$17h49f839a3303488f6E](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2317db0..0x23180b7` | published-crate rebuild | 682/775 (88.00%) |
 | [<core::option::Option<T> as core::fmt::Debug>::fmt, type not identified: same compiled body as 0x51002f0, 7 of 9 destinations equal](../research/work-items/RE-002-node115-partial-sibling-bodies/census.json) | `0x23209b0..0x2320b00` | Rust 1.95.0 body of another registered window, reused for a copy of the same code | 302/336 (89.88%) |
 | [alloc relocation-qualified match: _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h2f5ed47dc366e63](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x23217f0..0x2321a27` | published-crate rebuild | 531/567 (93.65%) |
-| [alloc unmatched same-extent candidate: _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17hce0e79a2fc6a7cc](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2322930..0x23229ad` | published-crate rebuild | 111/125 (88.80%) |
-| [alloc unmatched same-extent candidate: _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17hca7a81a296ef0b3](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2323340..0x23233be` | published-crate rebuild | 111/126 (88.10%) |
+| [Rust Vec::clone layout 0x2322930 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-alloc-list-layouts/records.json) | `0x2322930..0x23229ad` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 113/125 (90.40%) |
+| [Rust Vec::clone layout 0x2323340 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-alloc-list-layouts/records.json) | `0x2323340..0x23233be` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 114/126 (90.48%) |
 | [Rust alloc Vec drop layout 0x2324950 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-vec-alloc-layouts/records.json) | `0x2324950..0x23249a4` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 80/84 (95.24%) |
 | [Relocation-qualified Vec drop layout (element type unverified) 0x23251c0](../research/work-items/RE-002-node115-hashbrown-vec-drop-variants/records.json) | `0x23251c0..0x2325234` | Rust 1.95.0 locked release compiler object, unmodified function section | 100/116 (86.21%) |
 | [<alloc::vec::Vec<T, A> as core::ops::drop::Drop>::drop (0x2325240): 2 of 4 references agree](../research/work-items/RE-002-node115-harness-rematch-03/census.json) | `0x2325240..0x23252b7` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 103/119 (86.55%) |
@@ -120014,18 +120014,18 @@ Of 135,313 node #115 unwind-index entries, 122,786 start at the address of a com
 | [Relocation-qualified Vec drop layout (element type unverified) 0x2325510](../research/work-items/RE-002-node115-hashbrown-vec-drop-variants/records.json) | `0x2325510..0x2325587` | Rust 1.95.0 locked release compiler object, unmodified function section | 103/119 (86.55%) |
 | [<alloc::vec::Vec<T, A> as core::ops::drop::Drop>::drop (0x2325bc0): 2 of 4 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x2325bc0..0x2325c37` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 103/119 (86.55%) |
 | [Relocation-qualified Vec drop layout (element type unverified) 0x2325c40](../research/work-items/RE-002-node115-hashbrown-vec-drop-variants/records.json) | `0x2325c40..0x2325cb7` | Rust 1.95.0 locked release compiler object, unmodified function section | 103/119 (86.55%) |
-| [alloc unmatched same-extent candidate: _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd3b86450fd002](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2326070..0x23260e7` | published-crate rebuild | 100/119 (84.03%) |
+| [Rust alloc Vec drop layout 0x2326070 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-vec-iter-layouts/records.json) | `0x2326070..0x23260e7` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 103/119 (86.55%) |
 | [Relocation-qualified Vec drop layout (element type unverified) 0x2326300](../research/work-items/RE-002-node115-hashbrown-vec-drop-variants/records.json) | `0x2326300..0x2326377` | Rust 1.95.0 locked release compiler object, unmodified function section | 103/119 (86.55%) |
 | [alloc relocation-qualified match: _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5cf3483fea53d](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2326640..0x23266b7` | published-crate rebuild | 103/119 (86.55%) |
 | [Rust alloc Vec drop layout 0x2326a80 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-vec-alloc-layouts/records.json) | `0x2326a80..0x2326ad4` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 80/84 (95.24%) |
-| [alloc unmatched same-extent candidate: _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd3b86450fd002](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2326ae0..0x2326b57` | published-crate rebuild | 100/119 (84.03%) |
+| [Rust alloc Vec drop layout 0x2326ae0 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-vec-iter-layouts/records.json) | `0x2326ae0..0x2326b57` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 103/119 (86.55%) |
 | [Relocation-qualified Vec drop layout (element type unverified) 0x2327450](../research/work-items/RE-002-node115-hashbrown-vec-drop-variants/records.json) | `0x2327450..0x23274c7` | Rust 1.95.0 locked release compiler object, unmodified function section | 103/119 (86.55%) |
 | [Relocation-qualified Vec drop layout (element type unverified) 0x2327940](../research/work-items/RE-002-node115-hashbrown-vec-drop-variants/records.json) | `0x2327940..0x23279b7` | Rust 1.95.0 locked release compiler object, unmodified function section | 103/119 (86.55%) |
 | [Relocation-qualified Vec drop layout (element type unverified) 0x2327c00](../research/work-items/RE-002-node115-hashbrown-vec-drop-variants/records.json) | `0x2327c00..0x2327c74` | Rust 1.95.0 locked release compiler object, unmodified function section | 100/116 (86.21%) |
-| [alloc unmatched same-extent candidate: _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h59a62ba2caa0c](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2328440..0x23284b7` | published-crate rebuild | 101/119 (84.87%) |
-| [alloc unmatched same-extent candidate: _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5cf3483fea53d](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2328e50..0x2328ec7` | published-crate rebuild | 101/119 (84.87%) |
+| [Rust alloc Vec drop layout 0x2328440 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-vec-iter-layouts/records.json) | `0x2328440..0x23284b7` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 103/119 (86.55%) |
+| [Rust alloc Vec drop layout 0x2328e50 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-vec-iter-layouts/records.json) | `0x2328e50..0x2328ec7` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 103/119 (86.55%) |
 | [<alloc::vec::Vec<T, A> as core::ops::drop::Drop>::drop, type not identified: same compiled body as 0x3da6350, 2 of 4 destinations equal](../research/work-items/RE-002-node115-partial-sibling-bodies/census.json) | `0x2329150..0x23291c7` | Rust 1.95.0 body of another registered window, reused for a copy of the same code | 103/119 (86.55%) |
-| [alloc unmatched same-extent candidate: _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h77a90c8f72232](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2329680..0x23296f7` | published-crate rebuild | 101/119 (84.87%) |
+| [Rust alloc Vec drop layout 0x2329680 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-vec-iter-layouts/records.json) | `0x2329680..0x23296f7` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 103/119 (86.55%) |
 | [Rust alloc Vec drop layout 0x2329700 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-vec-alloc-layouts/records.json) | `0x2329700..0x2329754` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 80/84 (95.24%) |
 | [<alloc::vec::Vec<T, A> as core::ops::drop::Drop>::drop, type not identified: same compiled body as 0x3da6830, 2 of 4 destinations equal](../research/work-items/RE-002-node115-partial-sibling-bodies/census.json) | `0x2329760..0x23297d7` | Rust 1.95.0 body of another registered window, reused for a copy of the same code | 103/119 (86.55%) |
 | [<serde_core::de::value::SeqDeserializer<I, E> as serde_core::de::SeqAccess>::next_element_seed (0x233cec0): 3 of 4 references agree](../research/work-items/RE-002-node115-harness-rematch-03/census.json) | `0x233cec0..0x233cf82` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 179/194 (92.27%) |
@@ -120069,7 +120069,7 @@ Of 135,313 node #115 unwind-index entries, 122,786 start at the address of a com
 | [http relocation-qualified match: _ZN4core3ptr42drop_in_place$LT$http..response..Parts$GT$17heea0bce29c1ad2a3E](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x24b46d0..0x24b4741` | published-crate rebuild | 82/113 (72.57%) |
 | [hyper relocation-qualified match: _ZN4core3ptr118drop_in_place$LT$hyper..client..pool..Idle$LT$hyper..client..client..PoolClient$L](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x24b6470..0x24b651a` | published-crate rebuild | 146/170 (85.88%) |
 | [core relocation-qualified match: _ZN63_$LT$A$u20$as$u20$core..slice..cmp..SlicePartialEq$LT$B$GT$$GT$17equal_same_length17hf2f06f](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x24e6b20..0x24e6b73` | published-crate rebuild | 83/83 (100.00%) |
-| [alloc unmatched same-extent candidate: _ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x24f9930..0x24f9a56` | published-crate rebuild | 256/294 (87.07%) |
+| [Rust VecDeque::drop layout 0x24f9930 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-alloc-list-layouts/records.json) | `0x24f9930..0x24f9a56` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 258/294 (87.76%) |
 | [VecDeque two-slice drop, stride 112, field at +0 (layout probe, owner unresolved)](../research/work-items/RE-002-node115-collection-drop-layouts/records.json) | `0x24fb750..0x24fb856` | rustc 1.95.0 ThinLTO Vec and VecDeque layout probe with tikv-jemallocator 0.6.0 | 226/262 (86.26%) |
 | [VecDeque two-slice drop, stride 80, field at +0 (layout probe, owner unresolved)](../research/work-items/RE-002-node115-collection-drop-layouts/records.json) | `0x24fbeb0..0x24fbfb6` | rustc 1.95.0 ThinLTO Vec and VecDeque layout probe with tikv-jemallocator 0.6.0 | 226/262 (86.26%) |
 | [<alloc::collections::vec_deque::VecDeque<T, A> as core::ops::drop::Drop>::drop, type not identified: same compiled body as 0x24fb750, 4 of 9 destinations equal](../research/work-items/RE-002-node115-partial-sibling-bodies/census.json) | `0x24fc560..0x24fc666` | Rust 1.95.0 body of another registered window, reused for a copy of the same code | 226/262 (86.26%) |
@@ -120318,8 +120318,8 @@ Of 135,313 node #115 unwind-index entries, 122,786 start at the address of a com
 | [hyper_tls relocation-qualified match: _ZN4core3ptr98drop_in_place$LT$hyper_tls..stream..MaybeHttpsStream$LT$tokio..net..tcp..stream..T](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2e06240..0x2e062b3` | published-crate rebuild | 79/115 (68.70%) |
 | [alloc relocation-qualified match: _ZN5alloc11collections11linked_list23LinkedList$LT$T$C$A$GT$13push_back_mut17h2b298e8b3db119c2E](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2e22210..0x2e222a1` | published-crate rebuild | 129/145 (88.97%) |
 | [alloc relocation-qualified match: _ZN5alloc11collections11linked_list23LinkedList$LT$T$C$A$GT$13push_back_mut17h2b298e8b3db119c2E](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2e222b0..0x2e22341` | published-crate rebuild | 129/145 (88.97%) |
-| [alloc unmatched same-extent candidate: _ZN5alloc11collections11linked_list23LinkedList$LT$T$C$A$GT$13push_back_mut17h38ac6659e395569dE](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2e22350..0x2e223e8` | published-crate rebuild | 134/152 (88.16%) |
-| [alloc unmatched same-extent candidate: _ZN98_$LT$alloc..collections..linked_list..LinkedList$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..D](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2e4bb60..0x2e4bc51` | published-crate rebuild | 223/241 (92.53%) |
+| [Rust LinkedList push_back layout 0x2e22350 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-alloc-list-layouts/records.json) | `0x2e22350..0x2e223e8` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 136/152 (89.47%) |
+| [Rust LinkedList::drop layout 0x2e4bb60 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-alloc-list-layouts/records.json) | `0x2e4bb60..0x2e4bc51` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 237/241 (98.34%) |
 | [core::str::Utf8Error as core::fmt::Debug::fmt](../research/work-items/RE-002-node115-tokio-utf8-error-debug/records.json) | `0x2e58110..0x2e581ed` | rustc 1.95.0 post-ThinLTO object | 189/221 (85.52%) |
 | [core relocation-qualified match: _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h6ea7fd950db60472E](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2e585f0..0x2e5874a` | published-crate rebuild | 310/346 (89.60%) |
 | [hyper relocation-qualified match: _ZN4core3ptr82drop_in_place$LT$core..option..Option$LT$hyper..client..connect..Connected$GT$$GT$](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2e59af0..0x2e59bc9` | published-crate rebuild | 193/217 (88.94%) |
@@ -120362,7 +120362,7 @@ Of 135,313 node #115 unwind-index entries, 122,786 start at the address of a com
 | [futures_channel relocation-qualified match: _ZN4core3ptr133drop_in_place$LT$futures_channel..mpsc..queue..Queue$LT$core..result..Result$LT$b](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2e99580..0x2e995eb` | published-crate rebuild | 93/107 (86.92%) |
 | [futures_channel relocation-qualified match: _ZN4core3ptr160drop_in_place$LT$futures_channel..mpsc..queue..Queue$LT$alloc..sync..Arc$LT$std..](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2e99650..0x2e996c7` | published-crate rebuild | 103/119 (86.55%) |
 | [core relocation-qualified match: _ZN4core3str21_$LT$impl$u20$str$GT$18trim_start_matches17h1ae5cc109d0de727E](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2e9a7f0..0x2e9a96e` | published-crate rebuild | 378/382 (98.95%) |
-| [alloc unmatched same-extent candidate: _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2ee76e0..0x2ee7753` | published-crate rebuild | 91/115 (79.13%) |
+| [Rust alloc IntoIter drop layout 0x2ee76e0 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-vec-iter-layouts/records.json) | `0x2ee76e0..0x2ee7753` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 101/115 (87.83%) |
 | [<alloc::vec::Vec<T, A> as core::ops::drop::Drop>::drop (0x2eea880): 4 of 4 references agree](../research/work-items/RE-002-node115-harness-rematch-03/census.json) | `0x2eea880..0x2eea8f7` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 103/119 (86.55%) |
 | [http unmatched same-extent candidate: _ZN4core3ptr109drop_in_place$LT$alloc..vec..Vec$LT$http..header..map..Bucket$LT$http..header..va](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x2eee4a0..0x2eee4fc` | published-crate rebuild | 69/92 (75.00%) |
 | [core::ptr::drop_in_place, type not identified (0x2f02e20): 4 of 4 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x2f02e20..0x2f02e7c` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 76/92 (82.61%) |
@@ -120817,7 +120817,7 @@ Of 135,313 node #115 unwind-index entries, 122,786 start at the address of a com
 | [futures_util relocation-qualified match: _ZN4core3ptr756drop_in_place$LT$futures_util..future..future..Map$LT$futures_util..future..try_f](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x16a85d0..0x16a88f2` | published-crate rebuild | 653/802 (81.42%) |
 | [jsonrpsee_core relocation-qualified match: _ZN14jsonrpsee_core6server10rpc_module24RpcModule$LT$Context$GT$21register_async_method17h7c17ff](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x16b3c40..0x16b3d1d` | published-crate rebuild | 193/221 (87.33%) |
 | [futures_util relocation-qualified match: _ZN4core3ptr756drop_in_place$LT$futures_util..future..future..Map$LT$futures_util..future..try_f](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x16ba800..0x16bab22` | published-crate rebuild | 653/802 (81.42%) |
-| [alloc unmatched same-extent candidate: _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h8428b715561b4a47E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x16bc1a0..0x16bc204` | published-crate rebuild | 82/100 (82.00%) |
+| [Rust Arc::drop_slow layout 0x16bc1a0 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-alloc-list-layouts/records.json) | `0x16bc1a0..0x16bc204` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 84/100 (84.00%) |
 | [tokio::task::spawn::spawn (0x16bc790): 12 of 23 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x16bc790..0x16bca3a` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 590/682 (86.51%) |
 | [tokio::task::spawn::spawn (0x16bcda0): 12 of 25 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x16bcda0..0x16bcfb5` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 433/533 (81.24%) |
 | [openssl unmatched same-extent candidate: _ZN7openssl3ssl18SslStream$LT$S$GT$11read_uninit17h160954876cc8e830E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x16d5070..0x16d5310` | published-crate rebuild | 610/672 (90.77%) |
@@ -120837,7 +120837,7 @@ Of 135,313 node #115 unwind-index entries, 122,786 start at the address of a com
 | [bytes relocation-qualified match: _ZN5bytes3buf7buf_mut6BufMut6put_i817h6bf08519c818f1a6E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x1750c80..0x1750cca` | published-crate rebuild | 71/74 (95.95%) |
 | [anyhow relocation-qualified match: _ZN6anyhow9__private10format_err17hf7315b4ce20a63caE](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x1751090..0x17510d2` | published-crate rebuild | 46/66 (69.70%) |
 | [hyper_tls relocation-qualified match: _ZN99_$LT$hyper_tls..stream..MaybeHttpsStream$LT$T$GT$$u20$as$u20$tokio..io..async_write..AsyncW](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x175eec0..0x175ef22` | published-crate rebuild | 70/98 (71.43%) |
-| [alloc unmatched same-extent candidate: _ZN4core3ptr186drop_in_place$LT$alloc..vec..in_place_drop..InPlaceDrop$LT$indexmap..Bucket$LT$co](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x1768f50..0x1768fd7` | published-crate rebuild | 114/135 (84.44%) |
+| [Rust alloc in-place guard drop layout 0x1768f50 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-vec-iter-layouts/records.json) | `0x1768f50..0x1768fd7` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 119/135 (88.15%) |
 | [bytes relocation-qualified match: _ZN5bytes3buf7buf_mut6BufMut6put_i817h6bf08519c818f1a6E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x1769720..0x176976a` | published-crate rebuild | 72/74 (97.30%) |
 | [alloy_consensus unmatched same-extent candidate: _ZN4core3ptr96drop_in_place$LT$alloy_consensus..transaction..legacy..untagged_legacy_serde..Unta](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x176ba60..0x176badf` | published-crate rebuild | 88/127 (69.29%) |
 | [bytes relocation-qualified match: _ZN5bytes3buf7buf_mut6BufMut6put_i817h6bf08519c818f1a6E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x176c710..0x176c75a` | published-crate rebuild | 72/74 (97.30%) |
@@ -120884,7 +120884,7 @@ Of 135,313 node #115 unwind-index entries, 122,786 start at the address of a com
 | [serde_core relocation-qualified match: _ZN10serde_core2de9SeqAccess12next_element17h3970b104901d5779E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x1d70400..0x1d7046d` | published-crate rebuild | 103/109 (94.50%) |
 | [serde_core::de::SeqAccess::next_element (0x1d70580): 2 of 2 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x1d70580..0x1d705ed` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 103/109 (94.50%) |
 | [serde_core::de::SeqAccess::next_element (0x1d705f0): 2 of 2 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x1d705f0..0x1d7065d` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 103/109 (94.50%) |
-| [serde_core unmatched same-extent candidate: _ZN10serde_core2de9SeqAccess12next_element17h3970b104901d5779E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x1d706d0..0x1d7073d` | published-crate rebuild | 102/109 (93.58%) |
+| [<serde_json::de::SeqAccess<serde_json::read::StrRead> as serde_core::de::SeqAccess>::next_element::<tuple_readers::UserAbstraction>](../research/work-items/RE-002-node115-serde-user-abstraction/comparison.json) | `0x1d706d0..0x1d7073d` | Rust 1.95.0 ThinLTO serde_core 1.0.229 serde_json 1.0.154 raw_value and unbounded_depth typed probe with unmodified compiler relocations | 103/109 (94.50%) |
 | [serde_core JSON SeqAccess::next_element<bool> (0x1d708b0)](../research/work-items/RE-002-node115-serde-json-side-sequences/comparison.json) | `0x1d708b0..0x1d7091d` | Rust 1.95.0 ThinLTO serde_json side sequence harness with unchanged compiler relocations | 103/109 (94.50%) |
 | [serde_core JSON SeqAccess::next_element<VoteSide> (0x1d70ce0)](../research/work-items/RE-002-node115-serde-json-side-sequences/comparison.json) | `0x1d70ce0..0x1d70d4d` | Rust 1.95.0 ThinLTO serde_json side sequence harness with unchanged compiler relocations | 103/109 (94.50%) |
 | [serde_core relocation-qualified match: _ZN10serde_core2de9SeqAccess12next_element17h3970b104901d5779E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x1d71af0..0x1d71b5d` | published-crate rebuild | 103/109 (94.50%) |
@@ -120946,7 +120946,7 @@ Of 135,313 node #115 unwind-index entries, 122,786 start at the address of a com
 | [log4rs relocation-qualified match: _ZN4core3ptr82drop_in_place$LT$alloc..vec..Vec$LT$log4rs..encode..pattern..parser..Piece$GT$$GT$](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x22fc5b0..0x22fc614` | published-crate rebuild | 85/100 (85.00%) |
 | [jsonrpsee_types unmatched same-extent candidate: _ZN4core3ptr125drop_in_place$LT$jsonrpsee_types..response..SubscriptionPayload$LT$alloc..boxed..](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x22feeb0..0x22feef5` | published-crate rebuild | 55/69 (79.71%) |
 | [log4rs relocation-qualified match: _ZN4core3ptr82drop_in_place$LT$alloc..vec..Vec$LT$log4rs..encode..pattern..parser..Piece$GT$$GT$](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x22ff4c0..0x22ff524` | published-crate rebuild | 85/100 (85.00%) |
-| [alloc unmatched same-extent candidate: _ZN4core3ptr139drop_in_place$LT$alloc..vec..in_place_drop..InPlaceDstDataSrcBufDrop$LT$$LP$f64$C](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x2302070..0x23020e8` | published-crate rebuild | 103/120 (85.83%) |
+| [Rust alloc in-place guard drop layout 0x2302070 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-vec-iter-layouts/records.json) | `0x2302070..0x23020e8` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 112/120 (93.33%) |
 | [indexmap relocation-qualified match: _ZN4core3ptr144drop_in_place$LT$alloc..vec..Vec$LT$indexmap..Bucket$LT$alloc..string..String$C$h](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x2303340..0x2303421` | published-crate rebuild | 199/225 (88.44%) |
 | [indexmap relocation-qualified match: _ZN4core3ptr180drop_in_place$LT$alloc..vec..Vec$LT$indexmap..Bucket$LT$alloc..string..String$C$i](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x23039b0..0x2303a8f` | published-crate rebuild | 195/223 (87.44%) |
 | [indexmap relocation-qualified match: _ZN4core3ptr180drop_in_place$LT$alloc..vec..Vec$LT$indexmap..Bucket$LT$alloc..string..String$C$i](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x2303d40..0x2303e1f` | published-crate rebuild | 195/223 (87.44%) |
@@ -121027,17 +121027,17 @@ Of 135,313 node #115 unwind-index entries, 122,786 start at the address of a com
 | [serde_core::de::Visitor::visit_byte_buf (0x27151c0): 3 of 5 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x27151c0..0x271524c` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 120/140 (85.71%) |
 | [serde_core::de::Visitor::visit_newtype_struct (0x2722750): 6 of 6 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x2722750..0x27227b6` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 80/102 (78.43%) |
 | [core::ptr::drop_in_place, type not identified: same compiled body as 0x5b0a2d0, 1 of 2 destinations equal](../research/work-items/RE-002-node115-partial-sibling-bodies/census.json) | `0x2775050..0x27750b3` | Rust 1.95.0 body of another registered window, reused for a copy of the same code | 91/99 (91.92%) |
-| [alloc unmatched same-extent candidate: _ZN4core3ptr88drop_in_place$LT$alloc..vec..in_place_drop..InPlaceDrop$LT$alloc..string..String$G](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x2775b70..0x2775bd2` | published-crate rebuild | 85/98 (86.73%) |
+| [Rust alloc in-place guard drop layout 0x2775b70 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-vec-iter-layouts/records.json) | `0x2775b70..0x2775bd2` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 94/98 (95.92%) |
 | [indexmap relocation-qualified match: _ZN4core3ptr144drop_in_place$LT$alloc..vec..Vec$LT$indexmap..Bucket$LT$alloc..string..String$C$h](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x277a370..0x277a451` | published-crate rebuild | 197/225 (87.56%) |
 | [<alloc::vec::into_iter::IntoIter<T, A> as core::ops::drop::Drop>::drop, references unconfirmed (0x2824280): 2 of 2 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x2824280..0x2824310` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 136/144 (94.44%) |
-| [alloc unmatched same-extent candidate: _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x28246f0..0x2824785` | published-crate rebuild | 140/149 (93.96%) |
+| [Rust alloc IntoIter drop layout 0x28246f0 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-vec-iter-layouts/records.json) | `0x28246f0..0x2824785` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 141/149 (94.63%) |
 | [core relocation-qualified match: _ZN4core3ptr256drop_in_place$LT$core..iter..adapters..map..Map$LT$alloc..vec..into_iter..IntoIte](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x28258e0..0x282599c` | published-crate rebuild | 164/188 (87.23%) |
 | [core relocation-qualified match: _ZN4core3ptr256drop_in_place$LT$core..iter..adapters..map..Map$LT$alloc..vec..into_iter..IntoIte](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x2826370..0x282642c` | published-crate rebuild | 164/188 (87.23%) |
 | [<alloc::vec::into_iter::IntoIter<T, A> as core::ops::drop::Drop>::drop (0x28280f0): 6 of 6 references agree](../research/work-items/RE-002-node115-harness-rematch-03/census.json) | `0x28280f0..0x28281ac` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 164/188 (87.23%) |
-| [core unmatched same-extent candidate: _ZN4core3ptr222drop_in_place$LT$core..iter..adapters..map..Map$LT$alloc..vec..into_iter..IntoIte](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x28286e0..0x28287a0` | published-crate rebuild | 167/192 (86.98%) |
+| [Rust Map over IntoIter drop layout 0x28286e0 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-alloc-list-layouts/records.json) | `0x28286e0..0x28287a0` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 168/192 (87.50%) |
 | [core relocation-qualified match: _ZN4core3ptr256drop_in_place$LT$core..iter..adapters..map..Map$LT$alloc..vec..into_iter..IntoIte](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x2829ea0..0x2829f5c` | published-crate rebuild | 164/188 (87.23%) |
 | [<alloc::vec::into_iter::IntoIter<T, A> as core::ops::drop::Drop>::drop, references unconfirmed (0x282a1f0): 2 of 2 references agree](../research/work-items/RE-002-node115-harness-rematch-05/census.json) | `0x282a1f0..0x282a283` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 139/147 (94.56%) |
-| [alloc unmatched same-extent candidate: _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x282a540..0x282a5d3` | published-crate rebuild | 138/147 (93.88%) |
+| [Rust alloc IntoIter drop layout 0x282a540 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-vec-iter-layouts/records.json) | `0x282a540..0x282a5d3` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 139/147 (94.56%) |
 | [primitive-types H256 from Serde content (0x285f8f0)](../research/work-items/RE-002-node115-primitive-content-readers/comparison.json) | `0x285f8f0..0x285f97f` | Rust 1.95.0 ThinLTO primitive-types 0.12.2 Serde content probe with unchanged compiler relocations | 139/143 (97.20%) |
 | [primitive-types U256 from Serde content (0x285fb20)](../research/work-items/RE-002-node115-primitive-content-readers/comparison.json) | `0x285fb20..0x285fc1b` | Rust 1.95.0 ThinLTO primitive-types 0.12.2 Serde content probe with unchanged compiler relocations | 235/251 (93.63%) |
 | [ethabi relocation-qualified match: _ZN195_$LT$ethabi..state_mutability.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$eth](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x2878430..0x28785c6` | published-crate rebuild | 374/406 (92.12%) |
@@ -121275,8 +121275,8 @@ Of 135,313 node #115 unwind-index entries, 122,786 start at the address of a com
 | [indexmap relocation-qualified match: _ZN4core3ptr144drop_in_place$LT$alloc..vec..Vec$LT$indexmap..Bucket$LT$alloc..string..String$C$h](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x36d3410..0x36d34f1` | published-crate rebuild | 199/225 (88.44%) |
 | [Rust alloc Vec drop layout 0x36d7660 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-vec-alloc-layouts/records.json) | `0x36d7660..0x36d76e1` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 121/129 (93.80%) |
 | [regex_automata unmatched same-extent candidate: _ZN4core3ptr65drop_in_place$LT$regex_automata..util..sparse_set..SparseSets$GT$17h669a38a940c74c](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x36e0eb0..0x36e0f1a` | published-crate rebuild | 82/106 (77.36%) |
-| [core unmatched same-extent candidate: _ZN4core5slice4sort6stable14driftsort_main17h505b0f4d9e97d209E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x36e2350..0x36e2452` | published-crate rebuild | 209/258 (81.01%) |
-| [core unmatched same-extent candidate: _ZN4core5slice4sort6stable14driftsort_main17h505b0f4d9e97d209E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x36fc1d0..0x36fc2d2` | published-crate rebuild | 209/258 (81.01%) |
+| [Rust core driftsort_main layout 0x36e2350 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-driftsort-layouts/records.json) | `0x36e2350..0x36e2452` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 227/258 (87.98%) |
+| [Rust core driftsort_main layout 0x36fc1d0 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-driftsort-layouts/records.json) | `0x36fc1d0..0x36fc2d2` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 227/258 (87.98%) |
 | [rayon_core unmatched same-extent candidate: _ZN83_$LT$rayon_core..job..StackJob$LT$L$C$F$C$R$GT$$u20$as$u20$rayon_core..job..Job$GT$7execute](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x3718a90..0x3718d85` | published-crate rebuild | 670/757 (88.51%) |
 | [rayon_core unmatched same-extent candidate: _ZN83_$LT$rayon_core..job..StackJob$LT$L$C$F$C$R$GT$$u20$as$u20$rayon_core..job..Job$GT$7execute](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x3722560..0x3722855` | published-crate rebuild | 676/757 (89.30%) |
 | [alloc::collections::btree::map::BTreeMap::from_iter for 56-byte rows 0x3886850](../research/work-items/RE-002-node115-hashbrown-map-rows-qualified/records.json) | `0x3886850..0x38869c9` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 343/377 (90.98%) |
@@ -121504,7 +121504,7 @@ Of 135,313 node #115 unwind-index entries, 122,786 start at the address of a com
 | [alloc unmatched same-extent candidate: _ZN5alloc11collections5btree3map5entry30OccupiedEntry$LT$K$C$V$C$A$GT$9remove_kv17hc1399372d54f6](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x26e06a0..0x26e0820` | published-crate rebuild | 341/384 (88.80%) |
 | [alloc unmatched same-extent candidate: _ZN5alloc11collections5btree3map5entry30OccupiedEntry$LT$K$C$V$C$A$GT$9remove_kv17h67a6b24248193](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x26e0f10..0x26e1000` | published-crate rebuild | 183/240 (76.25%) |
 | [<alloc::vec::into_iter::IntoIter<T, A> as core::ops::drop::Drop>::drop (0x2824ee0): 7 of 7 references agree](../research/work-items/RE-002-node115-harness-rematch-03/census.json) | `0x2824ee0..0x2824fc0` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 197/224 (87.95%) |
-| [alloc unmatched same-extent candidate: _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x2825770..0x282582c` | published-crate rebuild | 151/188 (80.32%) |
+| [Rust alloc IntoIter drop layout 0x2825770 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-vec-iter-layouts/records.json) | `0x2825770..0x282582c` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 164/188 (87.23%) |
 | [<alloc::vec::into_iter::IntoIter<T, A> as core::ops::drop::Drop>::drop (0x2826b80): 7 of 7 references agree](../research/work-items/RE-002-node115-harness-rematch-03/census.json) | `0x2826b80..0x2826c60` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 196/224 (87.50%) |
 | [<rmp_serde::encode::Compound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStruct>::serialize_field::<alloc::collections::btree::set::BTreeSet<u64>>](../research/work-items/RE-002-node115-rmp-collection-fields/comparison.json) | `0x282e020..0x282e080` | Rust 1.95.0 ThinLTO rmp-serde 1.3.0 typed probe with unmodified compiler relocations | 80/96 (83.33%) |
 | [<rmp_serde::encode::Compound<alloc::vec::Vec<u8>, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStruct>::serialize_field::<alloc::collections::btree::set::BTreeSet<primitive_types::H160>>](../research/work-items/RE-002-node115-rmp-address-set-field/comparison.json) | `0x282f450..0x282f50d` | Rust 1.95.0 ThinLTO rmp-serde 1.3.0 typed probe with unmodified compiler relocations | 173/189 (91.53%) |
@@ -121577,7 +121577,7 @@ Of 135,313 node #115 unwind-index entries, 122,786 start at the address of a com
 | [UserState visitor for 0x1949fc0, compiler role any_num (0x348f240)](../research/work-items/RE-002-node115-rmp-user-state-visitors/comparison.json) | `0x348f240..0x348f509` | Rust 1.95.0 ThinLTO serde_core and rmp-serde instantiated for the MessagePack reader probe | 664/713 (93.13%) |
 | [rmp_serde::decode::any_num (0x349ca30): 11 of 11 references agree](../research/work-items/RE-002-node115-harness-rematch-05/census.json) | `0x349ca30..0x349ccf1` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 670/705 (95.04%) |
 | [core relocation-qualified match: _ZN4core3ptr274drop_in_place$LT$core..result..Result$LT$$LP$hl_node115_serde_w3_census.._..$LT$i](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x36d9290..0x36d930d` | published-crate rebuild | 105/125 (84.00%) |
-| [core unmatched same-extent candidate: _ZN4core5slice4sort6stable14driftsort_main17hea2354c53f0f3e6eE](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x36ef0f0..0x36ef1f7` | published-crate rebuild | 222/263 (84.41%) |
+| [Rust core driftsort_main layout 0x36ef0f0 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-driftsort-layouts/records.json) | `0x36ef0f0..0x36ef1f7` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 232/263 (88.21%) |
 | [core relocation-qualified match: _ZN63_$LT$A$u20$as$u20$core..slice..cmp..SlicePartialEq$LT$B$GT$$GT$17equal_same_length17hcba1a4](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x3713dd0..0x3713e54` | published-crate rebuild | 129/132 (97.73%) |
 | [alloc::collections::btree::map::BTreeMap::from_iter from Vec 0x387ba10](../research/work-items/RE-002-node115-hashbrown-map-layouts-qualified/records.json) | `0x387ba10..0x387bba5` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 361/405 (89.14%) |
 | [alloc::collections::btree::map::BTreeMap::from_iter from Vec 0x387d760](../research/work-items/RE-002-node115-hashbrown-map-layouts-qualified/records.json) | `0x387d760..0x387d8f1` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 357/401 (89.03%) |
@@ -122937,6 +122937,7 @@ Of 135,313 node #115 unwind-index entries, 122,786 start at the address of a com
 | [revm-interpreter 41.0.0 blockhash caller with stand-in provider](../research/work-items/RE-002-node115-tokio-revm-blockhash/records.json) | `0x43319a0..0x4331b02` | rustc 1.95.0 independent compiler object | 350/354 (98.87%) |
 | [revm-interpreter 41.0.0 keccak256 with keccak-asm 0.1.8 candidate](../research/work-items/RE-002-node115-tokio-revm-keccak/records.json) | `0x43346f0..0x4334a3a` | rustc 1.95.0 independent compiler object | 783/842 (92.99%) |
 | [revm-interpreter 41.0.0 keccak256 with keccak-asm 0.1.8 candidate](../research/work-items/RE-002-node115-tokio-revm-keccak/records.json) | `0x4f061f0..0x4f0653a` | rustc 1.95.0 independent compiler object | 783/842 (92.99%) |
+| [alloy-consensus 2.1.1 TxEip2930 RlpEcdsaEncodableTx::rlp_encode_fields](../research/work-items/RE-002-node115-tokio-alloy-2930/records.json) | `0x142faa0..0x14301e4` | rustc 1.95.0 independent compiler object | 1,844/1,860 (99.14%) |
 
 ## Registered data windows
 

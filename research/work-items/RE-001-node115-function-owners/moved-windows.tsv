@@ -32,6 +32,7 @@ start_va	window_id	old_component	old_dependency	new_component	new_dependency	old
 0x1ee7330	node115-state-json-readers-1ee7330	exchange		dex-registry		
 0x1f14120	node115-i3908-assets-json-w2a-1f14120	assets		risk		assets MarginTableSerde serde_json StrRead first decoder (0x1f14120)
 0x23c1930	node115-alt-action-deserialize-23c1930	action-wire		action-wire		Deserialize for Chain
+0x2416260	node115-alt-action-deserialize-2416260	action-wire		exchange		Deserialize for SubDeployerVariant
 0x2420060	node115-fp-w4-2420060	staking		action-wire		staking ForceIncreaseEpochAction expecting (0x2420060)
 0x2420140	node115-fp-dbg-w1-fees-2420140	fees		action-wire		fees Visitor::expecting(struct StartFeeTrialAction) (0x2420140)
 0x2420510	node115-fp-w4-2420510	staking		action-wire		staking TokenDelegateAction expecting (0x2420510)
@@ -147,6 +148,7 @@ start_va	window_id	old_component	old_dependency	new_component	new_dependency	old
 0x3bdfa90	node115-fp-dbg-w1-risk-3bdfa90	risk		action-wire		risk Visitor::expecting(struct TopUpStrictIsolatedMarginAction) (0x3bdfa90)
 0x3be0dc0	node115-fp-dbg-w1-risk-3be0dc0	risk		action-wire		risk Visitor::expecting(struct ValidatorL1UpdateReferenceOracleAction) (0x3be0dc0)
 0x3bfa910	node115-re004-apply-delta-assets-3bfa910	assets		risk		
+0x3c2a060	node115-alt-action-deserialize-3c2a060	action-wire		exchange		Deserialize for SubDeployerVariant
 0x3c43150	node115-risk-margin-resolver-3c43150	risk		assets		
 0x3d987f0	node115-re006-obfde-3d987f0	orderbook		risk		
 0x3fd6200	node115-p16-json-struct-reader-3fd6200	foundation		orderbook		
