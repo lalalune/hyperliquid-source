@@ -539,6 +539,8 @@ def check_apply_projection(fields, context):
 
 
 def check_write_projection(copies, result_stack, callback_input_stack):
+    if type(result_stack) is not int or type(callback_input_stack) is not int:
+        raise ValueError('write projection stacks must be exact int')
     rows = []
     for name, offset, width in [('first', 0, 16), ('second', 16, 16), ('last', 32, 8)]:
         position = result_stack + offset
