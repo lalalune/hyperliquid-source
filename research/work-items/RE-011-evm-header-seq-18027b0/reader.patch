@@ -1,0 +1,180 @@
+--- a/l/src/lib.rs
++++ b/l/src/lib.rs
+@@ -12,4 +12,29 @@
+-#[derive(De)] #[serde(rename_all = "camelCase")]
+ pub struct Header {
+     pub parent_hash: B256,
++    pub ommers_hash: B256,
++    pub beneficiary: Address,
++    pub state_root: B256,
++    pub transactions_root: B256,
++    pub receipts_root: B256,
++    pub logs_bloom: Bloom,
++    pub difficulty: U256,
++    pub number: u64,
++    pub gas_limit: u64,
++    pub gas_used: u64,
++    pub timestamp: u64,
++    pub extra_data: Bytes,
++    pub mix_hash: B256,
++    pub nonce: B64,
++    pub base_fee_per_gas: Option<u64>,
++    pub withdrawals_root: Option<B256>,
++    pub blob_gas_used: Option<u64>,
++    pub excess_blob_gas: Option<u64>,
++    pub parent_beacon_block_root: Option<B256>,
++    pub requests_hash: Option<B256>,
++    pub block_access_list_hash: Option<B256>,
++    pub slot_number: Option<u64>,
++}
++#[derive(De)] #[serde(remote = "Header", rename_all = "camelCase")]
++pub struct HeaderRepr {
++    pub parent_hash: B256,
+     #[serde(rename = "sha3Uncles")] pub ommers_hash: B256,
+@@ -52,5 +77,29 @@
+ impl Default for TxKind { fn default() -> Self { TxKind::Create } }
++struct AddressOption;
++impl<'de> de::Visitor<'de> for AddressOption {
++    type Value = Option<Address>;
++    fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
++        f.write_str("option")
++    }
++    #[inline(always)]
++    fn visit_u8<E: de::Error>(self, x: u8) -> Result<Self::Value, E> {
++        Err(E::invalid_type(de::Unexpected::Unsigned(x.into()), &self))
++    }
++    fn visit_none<E: de::Error>(self) -> Result<Self::Value, E> {
++        Ok(None)
++    }
++    fn visit_unit<E: de::Error>(self) -> Result<Self::Value, E> {
++        Ok(None)
++    }
++    fn visit_some<D: Deserializer<'de>>(self, d: D) -> Result<Self::Value, D::Error> {
++        Address::deserialize(d).map(Some)
++    }
++}
+ impl<'de> Deserialize<'de> for TxKind {
++    #[inline(never)]
+     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+-        Ok(match Option::<Address>::deserialize(d)? { Some(a) => TxKind::Call(a), None => TxKind::Create })
++        Ok(match d.deserialize_option(AddressOption)? {
++            Some(a) => TxKind::Call(a),
++            None => TxKind::Create,
++        })
+     }
+@@ -129,15 +178,53 @@
+ pub struct Signature { pub y_parity: bool, pub r: U256, pub s: U256 }
++#[derive(De)]
++#[serde(rename_all = "camelCase")]
++struct HumanReadableRepr {
++    r: U256,
++    s: U256,
++    y_parity: Option<U64>,
++    #[serde(default)]
++    v: Option<U64>,
++}
++
+ impl<'de> Deserialize<'de> for Signature {
+     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+-        #[derive(De)] #[serde(rename_all = "camelCase")]
+-        struct SignatureRepr { r: U256, s: U256, y_parity: Option<U64>, #[serde(default)] v: Option<U64> }
+-        let s = SignatureRepr::deserialize(d)?;
+-        let y = match (s.y_parity.map(|x| x.0[0]), s.v.map(|x| x.0[0])) {
+-            (Some(y), _) => y == 1,
+-            (None, Some(v)) => match v { 0 | 27 => false, 1 | 28 => true, v if v >= 35 => (v - 35) % 2 != 0, _ => return Err(de::Error::custom("invalid v")) },
+-            (None, None) => return Err(de::Error::custom("missing `yParity` or `v`")),
++        let repr = if d.is_human_readable() {
++            human(d)?
++        } else {
++            let (r, s, parity) = Deserialize::deserialize(d)?;
++            HumanReadableRepr {
++                r,
++                s,
++                y_parity: Some(parity),
++                v: None,
++            }
+         };
+-        Ok(Signature { y_parity: y, r: s.r, s: s.s })
++        let y_parity = if let Some(n) = repr.y_parity {
++            match n.0[0] {
++                0 => false,
++                1 => true,
++                _ => return Err(de::Error::custom("invalid yParity")),
++            }
++        } else if let Some(n) = repr.v {
++            match n.0[0] {
++                v @ (0 | 1) => Some(v != 0),
++                v @ (27 | 28 | 35..) => Some(v % 2 == 0),
++                _ => None,
++            }
++            .ok_or(de::Error::custom("invalid v"))?
++        } else {
++            return Err(de::Error::custom("missing `yParity` or `v`"));
++        };
++        Ok(Signature {
++            y_parity,
++            r: repr.r,
++            s: repr.s,
++        })
+     }
+ }
++
++#[inline(never)]
++fn human<'de, D: Deserializer<'de>>(d: D) -> Result<HumanReadableRepr, D::Error> {
++    HumanReadableRepr::deserialize(d)
++}
+ #[derive(De)]
+@@ -168,2 +255,3 @@
+     use_it::<TransactionSignedWire>(b);
++    use_it::<SystemTxWire>(b);
+ }
+@@ -183 +271,49 @@
+ }
++
++
++/// Event log of one transaction.
++#[derive(De)] pub struct LogData { pub topics: Vec<B256>, pub data: Bytes }
++pub struct Log<T = LogData> { pub address: Address, pub data: T }
++#[derive(De)] #[serde(rename = "Log")] struct LogFlattenDeserializer<T> { address: Address, #[serde(flatten)] data: T }
++#[derive(De)] #[serde(rename = "Log")] struct LogUnflattenDeserializer<T> { address: Address, data: T }
++impl<'de, T: Deserialize<'de>> Deserialize<'de> for Log<T> {
++    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
++        if d.is_human_readable() {
++            let LogFlattenDeserializer { address, data } = Deserialize::deserialize(d)?;
++            Ok(Self { address, data })
++        } else {
++            let LogUnflattenDeserializer { address, data } = Deserialize::deserialize(d)?;
++            Ok(Self { address, data })
++        }
++    }
++}
++#[derive(De, Clone, Copy)] pub enum TxTypeWire { Legacy, Eip2930, Eip1559, Eip4844, Eip7702 }
++#[derive(De)] pub struct ReceiptWire { pub tx_type: TxTypeWire, pub success: bool, pub cumulative_gas_used: u64, pub logs: Vec<Log> }
++/// Transaction the node itself put into a block.
++#[derive(De)] pub struct SystemTxWire { pub tx: TransactionWire, pub receipt: Option<ReceiptWire>, #[serde(default)] pub from: Option<Address> }
++
++const FIELDS: &[&str] = &["parentHash", "sha3Uncles", "miner", "stateRoot", "transactionsRoot", "receiptsRoot", "logsBloom", "difficulty", "number", "gasLimit", "gasUsed", "timestamp", "extraData", "mixHash", "nonce", "baseFeePerGas", "withdrawalsRoot", "blobGasUsed", "excessBlobGas", "parentBeaconBlockRoot", "requestsHash", "blockAccessListHash", "slotNumber"];
++
++impl<'de> Deserialize<'de> for Header {
++    #[inline(always)]
++    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
++        struct HeaderFields;
++        impl<'de> de::Visitor<'de> for HeaderFields {
++            type Value = Header;
++            fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
++                f.write_str("struct Header")
++            }
++            #[inline(always)]
++            fn visit_u8<E: de::Error>(self, x: u8) -> Result<Header, E> {
++                Err(E::invalid_type(de::Unexpected::Unsigned(x.into()), &self))
++            }
++            fn visit_seq<A: de::SeqAccess<'de>>(self, seq: A) -> Result<Header, A::Error> {
++                HeaderRepr::deserialize(de::value::SeqAccessDeserializer::new(seq))
++            }
++            fn visit_map<A: de::MapAccess<'de>>(self, map: A) -> Result<Header, A::Error> {
++                HeaderRepr::deserialize(de::value::MapAccessDeserializer::new(map))
++            }
++        }
++        d.deserialize_struct("Header", FIELDS, HeaderFields)
++    }
++}

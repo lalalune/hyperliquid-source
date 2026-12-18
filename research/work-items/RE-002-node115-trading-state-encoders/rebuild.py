@@ -81,8 +81,16 @@ def evidence(symbol, size, fields):
 
 
 def occupied():
+    def own_candidate(w):
+        # Placement can supersede the active bytes while retaining this exact comparison.
+        if w.get('placement_evidence') and w.get('prior_candidate'):
+            prior = w['prior_candidate']
+            if all(w[k] == prior[k] for k in ('id', 'start', 'end', 'target', 'evidence')):
+                w = prior
+        return w['source']['path'].startswith(REL + '/')
+
     return sorted((w['start'], w['end']) for w in load_registry(ROOT)['windows']
-                  if w['target'] == 'node115' and not w['source']['path'].startswith(REL + '/'))
+                  if w['target'] == 'node115' and not own_candidate(w))
 
 
 def free(taken, start, end):

@@ -1,0 +1,44 @@
+RE-011 #3918 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+13423c5671c8e15fae918f1eea8c55ac8bc076d5c2e1a1a529f164318229c8db  research/work-items/RE-011-alt-evm-decoders/harness/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+0.33
+bash work/iter24/tree/build.sh work/iter24/timed2
+    Finished `release` profile [optimized] target(s) in 27.02s
+python3 -B work/iter24/tree/census.py work/iter24/timed2/target/release/deps
+0x2f8e690..0x2f8e915 Mempool::visit_seq raw=572/645 fields=19 unmasked=569 diff=0 CFI=63 helpers=6
+0x2fae280..0x2fae633 BuildBlockContext::visit_seq raw=850/947 fields=25 unmasked=847 diff=0 CFI=59 helpers=8
+0x393f740..0x393f862 BTreeMap::IntoIter::drop raw=252/290 fields=10 unmasked=250 diff=0 CFI=59 helpers=3
+0x3d85960..0x3d85c4c drop_in_place<TransactionSigned> raw=628/748 fields=31 unmasked=624 diff=0 CFI=47 helpers=2
+bodies.bin 1aca80938e7536ed5129006545e45091f456a87bfd2a3bf3890eb4dc3b1d6ab7
+census.json f708915e5a5addf3b009dd3386350cffd911b5afe9fcaea9e45b0d3317645915
+PASS truncation, opcode flip, shifted start and every mask omission rejected
+python3 -B work/iter24/tree/negative.py work/iter24/timed2/target/release/deps
+0x2f8e690..0x2f8e915 Mempool::visit_seq raw=572/645 fields=19 unmasked=569 diff=0 CFI=63 helpers=6
+0x2f8e690 35 target mutations rejected
+0x2fae280..0x2fae633 BuildBlockContext::visit_seq raw=850/947 fields=25 unmasked=847 diff=0 CFI=59 helpers=8
+0x2fae280 43 target mutations rejected
+0x393f740..0x393f862 BTreeMap::IntoIter::drop raw=252/290 fields=10 unmasked=250 diff=0 CFI=59 helpers=3
+0x393f740 18 target mutations rejected
+0x3d85960..0x3d85c4c drop_in_place<TransactionSigned> raw=628/748 fields=31 unmasked=624 diff=0 CFI=47 helpers=2
+0x3d85960 49 target mutations rejected
+bash work/iter24/tree/build.sh work/iter24/timed3
+    Finished `release` profile [optimized] target(s) in 32.02s
+python3 -B work/iter24/tree/census.py work/iter24/timed3/target/release/deps
+0x2f8e690..0x2f8e915 Mempool::visit_seq raw=572/645 fields=19 unmasked=569 diff=0 CFI=63 helpers=6
+0x2fae280..0x2fae633 BuildBlockContext::visit_seq raw=850/947 fields=25 unmasked=847 diff=0 CFI=59 helpers=8
+0x393f740..0x393f862 BTreeMap::IntoIter::drop raw=252/290 fields=10 unmasked=250 diff=0 CFI=59 helpers=3
+0x3d85960..0x3d85c4c drop_in_place<TransactionSigned> raw=628/748 fields=31 unmasked=624 diff=0 CFI=47 helpers=2
+bodies.bin 1aca80938e7536ed5129006545e45091f456a87bfd2a3bf3890eb4dc3b1d6ab7
+census.json f708915e5a5addf3b009dd3386350cffd911b5afe9fcaea9e45b0d3317645915
+PASS truncation, opcode flip, shifted start and every mask omission rejected
+python3 -B work/iter24/tree/negative.py work/iter24/timed3/target/release/deps
+0x2f8e690..0x2f8e915 Mempool::visit_seq raw=572/645 fields=19 unmasked=569 diff=0 CFI=63 helpers=6
+0x2f8e690 35 target mutations rejected
+0x2fae280..0x2fae633 BuildBlockContext::visit_seq raw=850/947 fields=25 unmasked=847 diff=0 CFI=59 helpers=8
+0x2fae280 43 target mutations rejected
+0x393f740..0x393f862 BTreeMap::IntoIter::drop raw=252/290 fields=10 unmasked=250 diff=0 CFI=59 helpers=3
+0x393f740 18 target mutations rejected
+0x3d85960..0x3d85c4c drop_in_place<TransactionSigned> raw=628/748 fields=31 unmasked=624 diff=0 CFI=47 helpers=2
+0x3d85960 49 target mutations rejected
