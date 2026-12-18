@@ -841,7 +841,7 @@ def projection_capacity(capacity, input_stride, output_stride):
 
 def compact_rows(raw, input_stride, output_stride):
     """Synthetic byte model, not a captured execution or ownership simulation."""
-    if not (0 < output_stride <= input_stride) or len(raw) % input_stride:
+    if type(input_stride) is not int or type(output_stride) is not int or not (0 < output_stride <= input_stride) or len(raw) % input_stride:
         raise ValueError('invalid row framing')
     data = bytearray(raw)
     dest = 0
