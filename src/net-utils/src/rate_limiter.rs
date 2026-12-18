@@ -187,19 +187,23 @@ impl<K: Hash + Eq + Copy, C: LimitSource, O: ExcessObserver<K>> RateBuckets<K, C
 }
 
 /// Per-IP bucket key for the facade: the canonical form
-/// `IpAddr::to_canonical` gives for an IPv4-mapped address, plus
-/// the well-known NAT64 prefix (`64:ff9b::/96`, RFC 6052), which
-/// embeds the same IPv4 client in its last 32 bits. A client
-/// reaching the limiter through a NAT64 translator and directly
-/// over IPv4 would otherwise hold two buckets and twice the
-/// budget by alternating spellings -- the split the mapped arm
-/// already closes here and `canonical_rate_limit_ip` closes in
-/// info-api's router. Other IPv6 clients keep their own bucket.
+/// `IpAddr::to_canonical` gives for an IPv4-mapped address, plus the
+/// IPv6 spellings that embed the same IPv4 client, folded in the same
+/// order and with the same exclusions as `canonical_rate_limit_ip` in
+/// info-api's router so the two limiters agree. A client reaching the
+/// limiter through a translator or tunnel and directly over IPv4 would
+/// otherwise hold two buckets and twice the budget by alternating
+/// spellings. Other IPv6 clients keep their own bucket.
 fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
     let ip = ip.to_canonical();
     if let IpAddr::V6(v6) = ip {
         let segments = v6.segments();
-        if segments[..6] == [0x64, 0xff9b, 0, 0, 0, 0] {
+        // The well-known NAT64 prefix (`64:ff9b::/96`, RFC 6052) and the
+        // IPv4-translated prefix (`::ffff:0:0/96`, RFC 2765 SIIT) embed
+        // the same IPv4 client in the last 32 bits.
+        if segments[..6] == [0x64, 0xff9b, 0, 0, 0, 0]
+            || segments[..6] == [0, 0, 0, 0, 0xffff, 0]
+        {
             return IpAddr::V4(Ipv4Addr::new(
                 (segments[6] >> 8) as u8,
                 segments[6] as u8,
