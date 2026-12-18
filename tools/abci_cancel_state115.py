@@ -599,7 +599,7 @@ def field_events(events):
     seen = set()
     values = {'t': 0, 'n': 0}
     for key, value in events:
-        if key not in values:
+        if type(key) is not str or key not in values:
             raise ValueError('unknown key is delegated')
         if key in seen:
             return 'duplicate-' + key, values['n'], values['t']
