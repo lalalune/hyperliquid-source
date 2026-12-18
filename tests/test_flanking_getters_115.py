@@ -150,6 +150,36 @@ def test_packet_records_present():
         assert (PACKET_DIR / name).exists()
 
 
+def test_callees_not_run_for_malformed_out_or_missing_field():
+    calls = []
+    slot_obj = {"vptr": {"slot478": lambda o: calls.append("slot") or 7}}
+    outer = {"field788": {"field28": {}}}
+    for bad_out in ((), {0: None}, [], [None, None], "x"):
+        for run in (lambda: virtual_getter(bad_out, slot_obj),
+                    lambda: delegating_getter(
+                        outer, bad_out,
+                        lambda sub: calls.append("target") or 7),
+                    lambda: refresh_field_getter(
+                        bad_out, {"field700": None, "field1440": 1},
+                        lambda arg: calls.append("refresh"))):
+            try:
+                run()
+                raise AssertionError("malformed out accepted")
+            except ValueError:
+                pass
+    assert calls == []
+    # A missing +0x1440 field must not run refresh either.
+    try:
+        refresh_field_getter([None], {"field700": None},
+                             lambda arg: calls.append("refresh"))
+        raise AssertionError("missing field1440 accepted")
+    except KeyError:
+        pass
+    assert calls == []
+    out = [None]
+    assert virtual_getter(out, slot_obj) == 1 and out == [7]
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
