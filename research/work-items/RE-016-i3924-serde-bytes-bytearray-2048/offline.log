@@ -1,0 +1,12 @@
+$ python3 research/work-items/RE-016-i3924-serde-bytes-bytearray-2048/verify.py --write
+rebuilt: 3 functions equal the committed bodies
+0x3fbb690..0x3fbb713   131 B,   3 relocation fields, 0 unproven: equal outside relocations
+0x3fbba50..0x3fbbad3   131 B,   3 relocation fields, 0 unproven: equal outside relocations
+0x3fbb910..0x3fbba48   312 B,   6 relocation fields, 0 unproven: equal outside relocations
+OK: 3 functions, 574 bytes, 12 relocation fields, 0 destinations with unproven content
+$ python3 research/work-items/RE-016-i3924-serde-bytes-bytearray-2048/verify.py --build
+rebuilt: 3 functions equal the committed bodies
+0x3fbb690..0x3fbb713   131 B,   3 relocation fields, 0 unproven: equal outside relocations
+0x3fbba50..0x3fbbad3   131 B,   3 relocation fields, 0 unproven: equal outside relocations
+0x3fbb910..0x3fbba48   312 B,   6 relocation fields, 0 unproven: equal outside relocations
+OK: 3 functions, 574 bytes, 12 relocation fields, 0 destinations with unproven content

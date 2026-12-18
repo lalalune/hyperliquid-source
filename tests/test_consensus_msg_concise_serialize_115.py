@@ -71,6 +71,21 @@ class MsgConciseSerialize115(unittest.TestCase):
         expected = verifier.record_without_link_addresses(original)
         self.assertEqual(verifier.record_without_link_addresses(live), expected)
         self.assertNotEqual(live, original)
+        # A later packet registered the seven callee FDEs; the note then names
+        # the live window. That is registry state, not a change in evidence.
+        registered = copy.deepcopy(live)
+        for i in call_indices:
+            line = registered["records"][0]["destinations"][i]
+            callee = line.split(" call ", 1)[1].split(":", 1)[0][2:]
+            line = line.replace("(not registered)", "(registered as node115-re008-json-writers-%s)" % callee)
+            registered["records"][0]["destinations"][i] = line
+        self.assertEqual(verifier.record_without_link_addresses(registered), expected)
+        for status in ("registered", "registered as ", "registered as node115-x; y", "unregistered"):
+            bad = copy.deepcopy(live)
+            bad_notes = bad["records"][0]["destinations"]
+            bad_notes[3] = bad_notes[3].replace("(not registered)", "(%s)" % status)
+            with self.subTest(status=status), self.assertRaises(ValueError):
+                verifier.record_without_link_addresses(bad)
         # Normalization must not mutate either input or conceal target evidence.
         self.assertEqual(original, json.loads((PACKET / "records.json").read_text()))
         for i, note in enumerate(notes):

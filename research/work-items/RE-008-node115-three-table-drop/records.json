@@ -1,0 +1,760 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0",
+ "note": "bodies.bin holds harness bodies with every relocation field zeroed; no #115 bytes are copied into it",
+ "records": [
+  {
+   "start": 43928592,
+   "end": 43928782,
+   "start_va": "0x29e4c10",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x29e4c10)",
+   "component": "storage",
+   "dependency": "rust-core",
+   "context": "dropped by evm-rpc request handlers (eth_getLogs cancellation 0x29eab90); one of 5 byte-identical copies (shape 90f0d04f83)",
+   "call_sites": [
+    "0x29e99e3",
+    "0x29e99fa",
+    "0x29eabba",
+    "0x29eabf9"
+   ],
+   "source_symbol": "_ZN4core3ptr46drop_in_place$LT$three_table_drop..Tables3$GT$17h8d14710b308084e9E",
+   "source_offset": 0,
+   "source_body_sha256": "90f0d04f830a01679864b4a4eb6aeb1aae3148742bb6becaf1f9063888e159b9",
+   "target_body_sha256": "aa6794aba0ec6cad75764ba836b22d4f92787f1c7e9ffbac14a72b476e6ac084",
+   "comparison": {
+    "bytes": 190,
+    "raw_equal_bytes": 152,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 150,
+    "equal_non_relocation_bytes": 150,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x17 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x2b got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)",
+    "+0x40 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x54 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)",
+    "+0x69 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x87 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)",
+    "+0xa0 code _ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE -> 0x29f5570 (50 B)",
+    "+0xac code _ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE -> 0x29f5570 (50 B)",
+    "+0xb4 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol",
+    "+0xba got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 23,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 43,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 64,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 84,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 105,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 135,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 160,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 172,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 180,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 186,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 44691200,
+   "end": 44691390,
+   "start_va": "0x2a9ef00",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x2a9ef00)",
+   "component": "storage",
+   "dependency": "rust-core",
+   "context": "dropped by node runtime 0x2aeaef0; one of 5 byte-identical copies (shape 90f0d04f83)",
+   "call_sites": [
+    "0x2aeeebc",
+    "0x2aef454"
+   ],
+   "source_symbol": "_ZN4core3ptr46drop_in_place$LT$three_table_drop..Tables3$GT$17h8d14710b308084e9E",
+   "source_offset": 0,
+   "source_body_sha256": "90f0d04f830a01679864b4a4eb6aeb1aae3148742bb6becaf1f9063888e159b9",
+   "target_body_sha256": "a36b1f32edf13c3624db06b641ffd7b909dc1568136de3a698a8662035e48050",
+   "comparison": {
+    "bytes": 190,
+    "raw_equal_bytes": 152,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 150,
+    "equal_non_relocation_bytes": 150,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x17 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x2b got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)",
+    "+0x40 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x54 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)",
+    "+0x69 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x87 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)",
+    "+0xa0 code _ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE -> 0x2ac5080 (50 B)",
+    "+0xac code _ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE -> 0x2ac5080 (50 B)",
+    "+0xb4 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol",
+    "+0xba got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 23,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 43,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 64,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 84,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 105,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 135,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 160,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 172,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 180,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 186,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 46710416,
+   "end": 46710606,
+   "start_va": "0x2c8be90",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x2c8be90)",
+   "component": "storage",
+   "dependency": "rust-core",
+   "context": "dropped by node runtime 0x2cb6500; one of 5 byte-identical copies (shape 90f0d04f83)",
+   "call_sites": [
+    "0x2cba482",
+    "0x2cbaa38"
+   ],
+   "source_symbol": "_ZN4core3ptr46drop_in_place$LT$three_table_drop..Tables3$GT$17h8d14710b308084e9E",
+   "source_offset": 0,
+   "source_body_sha256": "90f0d04f830a01679864b4a4eb6aeb1aae3148742bb6becaf1f9063888e159b9",
+   "target_body_sha256": "97376891ba38f485f387834dd1772aa3624e79762526b113277a9388332dd844",
+   "comparison": {
+    "bytes": 190,
+    "raw_equal_bytes": 152,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 150,
+    "equal_non_relocation_bytes": 150,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x17 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x2b got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)",
+    "+0x40 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x54 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)",
+    "+0x69 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x87 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)",
+    "+0xa0 code _ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE -> 0x2ca84a0 (50 B)",
+    "+0xac code _ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE -> 0x2ca84a0 (50 B)",
+    "+0xb4 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol",
+    "+0xba got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 23,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 43,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 64,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 84,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 105,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 135,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 160,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 172,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 180,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 186,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 48101120,
+   "end": 48101310,
+   "start_va": "0x2ddf700",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x2ddf700)",
+   "component": "storage",
+   "dependency": "rust-core",
+   "context": "dropped by 0x2deeea0 and 0x2e375a0; one of 5 byte-identical copies (shape 90f0d04f83)",
+   "call_sites": [
+    "0x2deeec9",
+    "0x2deef07",
+    "0x2e38425",
+    "0x2e385aa"
+   ],
+   "source_symbol": "_ZN4core3ptr46drop_in_place$LT$three_table_drop..Tables3$GT$17h8d14710b308084e9E",
+   "source_offset": 0,
+   "source_body_sha256": "90f0d04f830a01679864b4a4eb6aeb1aae3148742bb6becaf1f9063888e159b9",
+   "target_body_sha256": "efd375fdedbdfa0f5e5079018665046ac413594fa8c32d4ebf685e2279663024",
+   "comparison": {
+    "bytes": 190,
+    "raw_equal_bytes": 152,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 150,
+    "equal_non_relocation_bytes": 150,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x17 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x2b got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)",
+    "+0x40 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x54 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)",
+    "+0x69 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x87 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)",
+    "+0xa0 code _ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE -> 0x2e04110 (50 B)",
+    "+0xac code _ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE -> 0x2e04110 (50 B)",
+    "+0xb4 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol",
+    "+0xba got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 23,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 43,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 64,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 84,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 105,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 135,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 160,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 172,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 180,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 186,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 94644880,
+   "end": 94645070,
+   "start_va": "0x5a42a90",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x5a42a90)",
+   "component": "storage",
+   "dependency": "rust-core",
+   "context": "dropped by 0x5a8d150; one of 5 byte-identical copies (shape 90f0d04f83)",
+   "call_sites": [
+    "0x5a8d26a"
+   ],
+   "source_symbol": "_ZN4core3ptr46drop_in_place$LT$three_table_drop..Tables3$GT$17h8d14710b308084e9E",
+   "source_offset": 0,
+   "source_body_sha256": "90f0d04f830a01679864b4a4eb6aeb1aae3148742bb6becaf1f9063888e159b9",
+   "target_body_sha256": "c0d24551f1b97c3b1d72e2296398fabe711970528e20d565745799ef045a9acc",
+   "comparison": {
+    "bytes": 190,
+    "raw_equal_bytes": 160,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 150,
+    "equal_non_relocation_bytes": 150,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x17 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x2b got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)",
+    "+0x40 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x54 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)",
+    "+0x69 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x87 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)",
+    "+0xa0 code _ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE -> 0x5a59450 (50 B)",
+    "+0xac code _ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE -> 0x5a59450 (50 B)",
+    "+0xb4 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol",
+    "+0xba got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 23,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 43,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 64,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 84,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 105,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 135,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 160,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 172,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 180,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 186,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    }
+   ]
+  }
+ ]
+}

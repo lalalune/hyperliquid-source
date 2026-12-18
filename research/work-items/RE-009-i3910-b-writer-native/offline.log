@@ -1,0 +1,370 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling find-msvc-tools v0.1.18 (/workspace/workers/storage-b/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (/workspace/workers/storage-b/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling libc v0.2.191 (/workspace/workers/storage-b/src/net-utils/vendor/libc-0.2.191)
+   Compiling cpufeatures v0.3.2 (/workspace/workers/storage-b/src/node115-l1-block-number-precompile/vendor/cpufeatures-0.3.2)
+   Compiling cc v1.14.0 (/workspace/workers/storage-b/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling constant_time_eq v0.4.2 (/workspace/workers/storage-b/research/work-items/RE-009-i3910-b-writer-native/vendor/constant_time_eq-0.4.2)
+   Compiling arrayvec v0.7.9 (/workspace/workers/storage-b/src/hl-node/vendor/arrayvec-0.7.9)
+   Compiling arrayref v0.3.9 (/workspace/workers/storage-b/research/work-items/RE-009-i3910-b-writer-native/vendor/arrayref-0.3.9)
+   Compiling cfg-if v1.0.5 (/workspace/workers/storage-b/src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/workspace/workers/storage-b/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling blake3 v1.8.5 (/workspace/workers/storage-b/research/work-items/RE-009-i3910-b-writer-native/vendor/blake3-1.8.5)
+   Compiling tikv-jemallocator v0.6.0 (/workspace/workers/storage-b/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/storage-b/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/storage-b/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling storage-writer-native v0.1.0 (/workspace/workers/storage-b/research/work-items/RE-009-i3910-b-writer-native)
+warning: variants `Children` and `Leaf` are never constructed
+ --> ../../../src/node115-db/src/snapshot_root.rs:6:5
+  |
+5 | pub enum SnapshotRoot<W: Write> {
+  |          ------------ variants in this enum
+6 |     Children(Vec<Option<SnapshotRoot<W>>>),
+  |     ^^^^^^^^
+7 |     Leaf(Box<BufWriter<W>>),
+  |     ^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `children` is never used
+  --> ../../../src/node115-db/src/snapshot_root.rs:13:12
+   |
+10 | impl<W: Write> SnapshotRoot<W> {
+   | ------------------------------ associated function in this implementation
+...
+13 |     pub fn children<const N: usize>() -> Self {
+   |            ^^^^^^^^
+
+warning: `storage-writer-native` (bin "storage-writer-native") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 18.03s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+target lengths [('0x4e51090', 300), ('0x5b269c0', 316), ('0x582c300', 260)]
+native [(268, 9), (252, 9), (255, 9)]
+No registered windows, no equality credit; helper identity remains open.
+   Compiling blake3 v1.8.5 (/workspace/workers/storage-b/research/work-items/RE-009-i3910-b-writer-native/vendor/blake3-1.8.5)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/storage-b/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/storage-b/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling storage-writer-native v0.1.0 (/workspace/workers/storage-b/research/work-items/RE-009-i3910-b-writer-native)
+warning: variants `Children` and `Leaf` are never constructed
+ --> ../../../src/node115-db/src/snapshot_root.rs:6:5
+  |
+5 | pub enum SnapshotRoot<W: Write> {
+  |          ------------ variants in this enum
+6 |     Children(Vec<Option<SnapshotRoot<W>>>),
+  |     ^^^^^^^^
+7 |     Leaf(Box<BufWriter<W>>),
+  |     ^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `children` is never used
+  --> ../../../src/node115-db/src/snapshot_root.rs:13:12
+   |
+10 | impl<W: Write> SnapshotRoot<W> {
+   | ------------------------------ associated function in this implementation
+...
+13 |     pub fn children<const N: usize>() -> Self {
+   |            ^^^^^^^^
+
+warning: `storage-writer-native` (bin "storage-writer-native") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 2.34s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+target lengths [('0x4e51090', 300), ('0x5b269c0', 316), ('0x582c300', 260)]
+native [(268, 9), (252, 9), (255, 9)]
+pure [(268, 9), (252, 9), (255, 9)]
+No registered windows, no equality credit; helper identity remains open.
+test_authenticated_negative_result (test_storage_b_writer_native_115.WriterNative.test_authenticated_negative_result) ... ok
+test_no_credit (test_storage_b_writer_native_115.WriterNative.test_no_credit) ... ok
+test_relocation_corruption (test_storage_b_writer_native_115.WriterNative.test_relocation_corruption) ... ok
+test_rr03 (test_storage_b_writer_native_115.WriterNative.test_rr03) ... ok
+test_source_bytes_and_truncation (test_storage_b_writer_native_115.WriterNative.test_source_bytes_and_truncation) ... ok
+test_wrong_target_extent (test_storage_b_writer_native_115.WriterNative.test_wrong_target_extent) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.023s
+
+OK
+   Compiling shlex v2.0.1 (/workspace/workers/storage-b/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (/workspace/workers/storage-b/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling libc v0.2.191 (/workspace/workers/storage-b/src/net-utils/vendor/libc-0.2.191)
+   Compiling cpufeatures v0.3.2 (/workspace/workers/storage-b/src/node115-l1-block-number-precompile/vendor/cpufeatures-0.3.2)
+   Compiling cc v1.14.0 (/workspace/workers/storage-b/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling arrayref v0.3.9 (/workspace/workers/storage-b/research/work-items/RE-009-i3910-b-writer-native/vendor/arrayref-0.3.9)
+   Compiling arrayvec v0.7.9 (/workspace/workers/storage-b/src/hl-node/vendor/arrayvec-0.7.9)
+   Compiling constant_time_eq v0.4.2 (/workspace/workers/storage-b/research/work-items/RE-009-i3910-b-writer-native/vendor/constant_time_eq-0.4.2)
+   Compiling cfg-if v1.0.5 (/workspace/workers/storage-b/src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/workspace/workers/storage-b/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling blake3 v1.8.5 (/workspace/workers/storage-b/research/work-items/RE-009-i3910-b-writer-native/vendor/blake3-1.8.5)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/storage-b/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/storage-b/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+warning: variants `Children` and `Leaf` are never constructed
+ --> ../../../src/node115-db/src/snapshot_root.rs:6:5
+  |
+5 | pub enum SnapshotRoot<W: Write> {
+  |          ------------ variants in this enum
+6 |     Children(Vec<Option<SnapshotRoot<W>>>),
+  |     ^^^^^^^^
+7 |     Leaf(Box<BufWriter<W>>),
+  |     ^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `children` is never used
+  --> ../../../src/node115-db/src/snapshot_root.rs:13:12
+   |
+10 | impl<W: Write> SnapshotRoot<W> {
+   | ------------------------------ associated function in this implementation
+...
+13 |     pub fn children<const N: usize>() -> Self {
+   |            ^^^^^^^^
+
+warning: `storage-writer-native` (bin "storage-writer-native") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 0.01s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+target lengths [('0x4e51090', 300), ('0x5b269c0', 316), ('0x582c300', 260)]
+native [(268, 9), (252, 9), (255, 9)]
+pure [(268, 9), (252, 9), (255, 9)]
+No registered windows, no equality credit; helper identity remains open.
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/storage-b/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/storage-b/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+warning: variants `Children` and `Leaf` are never constructed
+ --> ../../../src/node115-db/src/snapshot_root.rs:6:5
+  |
+5 | pub enum SnapshotRoot<W: Write> {
+  |          ------------ variants in this enum
+6 |     Children(Vec<Option<SnapshotRoot<W>>>),
+  |     ^^^^^^^^
+7 |     Leaf(Box<BufWriter<W>>),
+  |     ^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `children` is never used
+  --> ../../../src/node115-db/src/snapshot_root.rs:13:12
+   |
+10 | impl<W: Write> SnapshotRoot<W> {
+   | ------------------------------ associated function in this implementation
+...
+13 |     pub fn children<const N: usize>() -> Self {
+   |            ^^^^^^^^
+
+warning: `storage-writer-native` (bin "storage-writer-native") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 0.01s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+target lengths [('0x4e51090', 300), ('0x5b269c0', 316), ('0x582c300', 260)]
+native [(268, 9), (252, 9), (255, 9)]
+pure [(268, 9), (252, 9), (255, 9)]
+No registered windows, no equality credit; helper identity remains open.
+   Compiling tikv-jemallocator v0.6.0 (/workspace/workers/storage-b/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/storage-b/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/storage-b/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling storage-writer-native v0.1.0 (/workspace/workers/storage-b/research/work-items/RE-009-i3910-b-writer-native)
+warning: field `0` is never read
+ --> ../../../src/node115-db/src/snapshot_root.rs:7:10
+  |
+7 |     Leaf(Box<BufWriter<W>>),
+  |     ---- ^^^^^^^^^^^^^^^^^
+  |     |
+  |     field in this variant
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+  |
+7 -     Leaf(Box<BufWriter<W>>),
+7 +     Leaf(()),
+  |
+
+warning: `storage-writer-native` (bin "storage-writer-native" test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.38s
+     Running unittests probe.rs (work/storage-b/native-tests/debug/deps/storage_writer_native-8c2ed012e3ba9aa7)
+
+running 2 tests
+test snapshot_root::tests::release_drains_only_present_leaves_in_slot_order ... ok
+test snapshot_root::tests::constructors_preserve_absent_slots ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 11245 evidence-packet manifests and 84000 entries (2 grandfathered rows reference no committed file).
+
+$ make fde-index && python3 -B research/work-items/RE-009-i3910-b-table-prefix/census.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+upper registrations 197 extent mismatches []
+candidate union 76 uncovered 13 bytes 22209
+0x41d5d90..0x41d60cc 828 mapped owner-lead
+0x4468e30..0x44699c0 2960 mapped disjoint owner-proved
+0x4e249e0..0x4e24dd4 1012 owner-lead
+0x4e253d0..0x4e255e0 528 owner-lead
+0x54423c0..0x54435c4 4612 owner-lead
+0x5646410..0x56467cd 957 disjoint
+0x57c42d0..0x57c4412 322 mapped owner-lead
+0x57c49f0..0x57c5120 1840 mapped owner-lead
+0x57c5120..0x57c58cf 1967 mapped owner-lead
+0x57c6530..0x57c70b4 2948 mapped disjoint owner-proved
+0x59ffa30..0x5a007bb 3467 mapped disjoint owner-proved
+0x5a72a20..0x5a72c0e 494 disjoint owner-lead
+0x5b57740..0x5b57852 274 owner-lead
+
+$ python3 tools/byte_window_overlaps.py
+Exit 0; empty output.
+
+$ python3 -B -m unittest discover -s tests -p test_abci_closure_115.py -v
+test_manifest_sha256 (test_abci_closure_115.TestAbciClosure115.test_manifest_sha256) ... ok
+test_verify_self_test (test_abci_closure_115.TestAbciClosure115.test_verify_self_test) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.461s
+
+OK
