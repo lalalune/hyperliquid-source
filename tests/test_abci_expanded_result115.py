@@ -421,5 +421,53 @@ class EvidenceTests(unittest.TestCase):
         self.assertIn(evidence.SHA115.encode(), files['summary.json'])
 
 
+class ExactTypeExpandedResultTest(unittest.TestCase):
+    def test_exact_types_rejected_for_aliases_and_subclasses(self):
+        class Invented(int):
+            pass
+        bad_calls = [
+            lambda: evidence.saturating_add(True, 1),
+            lambda: evidence.saturating_add(Invented(1), 1),
+            lambda: evidence.saturating_add(1.0, 1),
+            lambda: evidence.saturating_add(1, True),
+            lambda: evidence.saturating_multiply(True, 4),
+            lambda: evidence.saturating_multiply(Invented(2), 4),
+            lambda: evidence.saturating_multiply(2.0, 4),
+            lambda: evidence.saturating_multiply(2, 4.0),
+            lambda: evidence.saturating_multiply(2, Invented(4)),
+            lambda: evidence.sorting_lane(True, 2, 21),
+            lambda: evidence.sorting_lane(Invented(1), 2, 21),
+            lambda: evidence.sorting_lane(1.0, 2, 21),
+            lambda: evidence.sorting_lane(1, True, 21),
+            lambda: evidence.sorting_lane(1, 2.0, 21),
+            lambda: evidence.sorting_lane(1, 2, 21.0),
+            lambda: evidence.next_item_state(True, 0),
+            lambda: evidence.next_item_state(Invented(1), 0),
+            lambda: evidence.next_item_state(1.0, 0),
+            lambda: evidence.next_item_state(1, True),
+            lambda: evidence.next_item_state(1, 1.0),
+            lambda: evidence.projection_capacity(True, 72, 48),
+            lambda: evidence.projection_capacity(Invented(2), 72, 48),
+            lambda: evidence.projection_capacity(2.0, 72, 48),
+            lambda: evidence.projection_capacity(2, True, 48),
+            lambda: evidence.projection_capacity(2, 72.0, 48),
+            lambda: evidence.projection_capacity(2, 72, True),
+        ]
+        for call in bad_calls:
+            with self.assertRaises(ValueError):
+                call()
+        maximum = (1 << 64) - 1
+        self.assertEqual(evidence.saturating_add(1, 2), 3)
+        self.assertEqual(evidence.saturating_add(maximum, 1), maximum)
+        self.assertEqual(evidence.saturating_multiply(3, 4), 12)
+        self.assertEqual(evidence.saturating_multiply(3, 5), 15)
+        self.assertEqual(evidence.sorting_lane(0, 2, 21), 0)
+        self.assertEqual(evidence.sorting_lane(2, 2, 21), 1)
+        self.assertEqual(evidence.sorting_lane(21, 2, 21), 2)
+        self.assertEqual(evidence.next_item_state(1, 0), (1, 1))
+        self.assertEqual(evidence.next_item_state(0x100000001, 4), (0x100000001, 5))
+        self.assertEqual(evidence.projection_capacity(2, 72, 48), 3)
+
+
 if __name__ == '__main__':
     unittest.main()

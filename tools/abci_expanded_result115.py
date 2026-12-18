@@ -802,21 +802,21 @@ def reference_rows(data, sec_rows):
 
 def saturating_add(left, right):
     limit = (1 << 64) - 1
-    if not (0 <= left <= limit and 0 <= right <= limit):
+    if type(left) is not int or type(right) is not int or not (0 <= left <= limit and 0 <= right <= limit):
         raise ValueError('operand outside unsigned word')
     return min(left + right, limit)
 
 
 def saturating_multiply(value, factor):
     limit = (1 << 64) - 1
-    if not (0 <= value <= limit and factor in (4, 5)):
+    if type(value) is not int or type(factor) is not int or not (0 <= value <= limit and factor in (4, 5)):
         raise ValueError('invalid selected multiplier or unsigned word')
     return min(value * factor, limit)
 
 
 def sorting_lane(count, first, second):
     """Synthetic model of the two selected unsigned row-count branches."""
-    if not (0 <= count < 1 << 64 and 0 < first < second):
+    if type(count) is not int or type(first) is not int or type(second) is not int or not (0 <= count < 1 << 64 and 0 < first < second):
         raise ValueError('invalid row count or thresholds')
     return 0 if count < first else 1 if count < second else 2
 
@@ -824,7 +824,7 @@ def sorting_lane(count, first, second):
 def next_item_state(tag, count):
     """Synthetic model of the selected low-dword tag and saturated count stores."""
     maximum = (1 << 64) - 1
-    if not (0 <= tag <= maximum and 0 <= count <= maximum):
+    if type(tag) is not int or type(count) is not int or not (0 <= tag <= maximum and 0 <= count <= maximum):
         raise ValueError('state word outside unsigned range')
     if (tag & 0xffffffff) == 1:
         return tag, min(count + 1, maximum)
@@ -833,7 +833,7 @@ def next_item_state(tag, count):
 
 def projection_capacity(capacity, input_stride, output_stride):
     """Synthetic model of the selected 64-bit capacity arithmetic only."""
-    if not (0 <= capacity < 1 << 64 and input_stride > 0 and output_stride > 0):
+    if type(capacity) is not int or type(input_stride) is not int or type(output_stride) is not int or not (0 <= capacity < 1 << 64 and input_stride > 0 and output_stride > 0):
         raise ValueError('invalid capacity or stride')
     wrapped_bytes = (capacity * input_stride) & ((1 << 64) - 1)
     return wrapped_bytes // output_stride
