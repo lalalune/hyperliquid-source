@@ -44,6 +44,12 @@ class LaterGroupPredicate:
         if type(group) is not int or group < 0:
             raise ValueError("group must be a non-negative index")
         self.count = _s32(_exact_int(count, "count"))
+        # Entries are the group-entry array itself: an exact
+        # list/tuple of pairs. list() alone would alias a dict to
+        # its keys, bytes to its byte values and a str to its
+        # characters, none of which is the entry array.
+        if type(entries) not in (list, tuple):
+            raise ValueError("entries must be an exact list/tuple")
         self.entries = list(entries)
         self.group = group & MASK32
         # r8d is read only on the group == 0 arm, so carry elem_index
@@ -55,7 +61,16 @@ class LaterGroupPredicate:
     def _entry(self, index):
         if index < 0 or index >= len(self.entries):
             raise ValueError("entry index out of range: %d" % index)
-        begin, end = self.entries[index]
+        entry = self.entries[index]
+        # An entry is a (begin, end) qword pair. Unpacking alone
+        # is shape-blind: a two-byte bytes entry reads as its byte
+        # values, a two-key dict as its keys, and a list aliases
+        # the tuple -- all silently deciding emptiness. Only the
+        # entry actually read is checked, so unread entries stay
+        # unread.
+        if type(entry) is not tuple or len(entry) != 2:
+            raise ValueError("entry is not an exact (begin, end) tuple")
+        begin, end = entry
         # Begin/end are qwords in the entry array: the native equality
         # test compares the stored 64-bit patterns, so bits above bit 63
         # in a Python representation cannot make an empty group nonempty.
@@ -80,7 +95,16 @@ class LaterGroupPredicate:
         while self.count > nxt:
             begin, end = self._entry(nxt)
             if begin != end:
-                if self.selector(nxt):
+                if not callable(self.selector):
+                    raise ValueError("selector is not callable")
+                verdict = self.selector(nxt)
+                # The oracle contract is exactly 0 or 1: a truthy
+                # string/list or a 2 must not silently decide
+                # against the element, and a falsy []/None must
+                # not silently clear it.
+                if type(verdict) is not int or verdict not in (0, 1):
+                    raise ValueError("selector must return exactly 0 or 1")
+                if verdict:
                     return 1
             nxt = _s32(nxt + 1)
         return 0
