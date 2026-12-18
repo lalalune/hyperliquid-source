@@ -1,0 +1,54 @@
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cargo +1.95.0 build --release --offline --locked -j4 --manifest-path research/work-items/RE-001-i3917-bridge-retain-predicates/probe/Cargo.toml -p support --target-dir work/<temp>
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Cllvm-args=-inline-threshold=280 -Cllvm-args=-threads=3 --emit=link --crate-type=cdylib -Csave-temps -Adead_code -Ldependency=work/<temp>/release/deps --extern chrono=work/<temp>/release/deps/libchrono-<id>.rlib --extern support=work/<temp>/release/deps/libsupport-<id>.rlib --out-dir work/<temp>/a work/<temp>/a/timers.rs
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Cllvm-args=-inline-threshold=280 -Cllvm-args=-threads=3 --emit=link --crate-type=cdylib -Csave-temps -Adead_code -Ldependency=work/<temp>/release/deps --extern chrono=work/<temp>/release/deps/libchrono-<id>.rlib --extern support=work/<temp>/release/deps/libsupport-<id>.rlib --out-dir work/<temp>/b work/<temp>/b/timers.rs
+0x24a8510 raw 1431 / 1562 outside 29 RELA 1423 / 1446 remaining 23 unwind padding
+0x24a8510 null/present roots, 104 byte origins, growth/return and cleanup checked
+0x239c8a0 raw 1922 / 2059 outside 30 RELA 1917 / 1939 remaining 22 unwind equal
+0x239c8a0 null/present roots, 104 byte origins, growth/return and cleanup checked
+0x24a7ef0 raw 1431 / 1562 outside 29 RELA 1423 / 1446 remaining 23 unwind padding
+0x24a7ef0 null/present roots, 104 byte origins, growth/return and cleanup checked
+0x239b320 raw 1922 / 2059 outside 30 RELA 1917 / 1939 remaining 22 unwind equal
+0x239b320 null/present roots, 104 byte origins, growth/return and cleanup checked
+0x1568980 raw 66 / 78 outside 3 RELA 66 / 66 remaining 0 unwind equal
+0x155fd80 raw 66 / 78 outside 3 RELA 66 / 66 remaining 0 unwind equal
+All four map pads: force drops both, remap and collect drop retained only
+Four cleared force flags and four reversed cleanup branches rejected
+Once: 40-byte table, +24 shim 0x1568980, +32 closure 0x155fd80, both Locations
+Once: crossed slots and +24 dispatch rejected, initializer 0x1568de0 opaque
+0x24aabb0 raw 238 / 264 outside 7 RELA 236 / 236 remaining 0 unwind equal
+0x24ab9b0 raw 163 / 171 outside 2 RELA 163 / 163 remaining 0 unwind equal
+0x24ab420 raw 147 / 155 outside 2 RELA 147 / 147 remaining 0 unwind equal
+0x24298f0 raw 240 / 264 outside 7 RELA 236 / 236 remaining 0 unwind equal
+0x242aa80 raw 164 / 171 outside 2 RELA 163 / 163 remaining 0 unwind equal
+0x242a830 raw 148 / 155 outside 2 RELA 147 / 147 remaining 0 unwind equal
+0x1d63370 raw 645 / 653 outside 2 RELA 645 / 645 remaining 0 unwind equal
+0x2478910 raw 807 / 845 outside 6 RELA 807 / 821 remaining 14 unwind padding
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes -Ccodegen-units=2 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Cllvm-args=-inline-threshold=280 -Cllvm-args=-threads=3 --emit=link --crate-type=cdylib -Csave-temps -Adead_code -Ldependency=work/<temp>/release/deps --extern chrono=work/<temp>/release/deps/libchrono-<id>.rlib --extern support=work/<temp>/release/deps/libsupport-<id>.rlib --out-dir work/<temp>/c work/<temp>/c/timers.rs
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes -Ccodegen-units=2 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Cllvm-args=-inline-threshold=280 -Cllvm-args=-threads=3 --emit=link --crate-type=cdylib -Csave-temps -Adead_code -Ldependency=work/<temp>/release/deps --extern chrono=work/<temp>/release/deps/libchrono-<id>.rlib --extern support=work/<temp>/release/deps/libsupport-<id>.rlib --out-dir work/<temp>/d work/<temp>/d/timers.rs
+0x2448aa0 raw 906 / 938 outside 8 RELA 906 / 906 remaining 0 unwind equal
+0x2448aa0 swapped iterator differs at 230 bytes outside RELA
+0x24444f0 raw 906 / 938 outside 8 RELA 906 / 906 remaining 0 unwind equal
+0x24444f0 swapped iterator differs at 230 bytes outside RELA
+0x22fc4b0 raw 224 / 248 outside 7 RELA 220 / 220 remaining 0 unwind equal
+0x22fdf30 raw 164 / 171 outside 2 RELA 163 / 163 remaining 0 unwind equal
+0x2478910 raw 821 / 845 outside 6 RELA 821 / 821 remaining 0 unwind equal
+control ('struct User(Addr);', 'type User = Addr;')
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Cllvm-args=-inline-threshold=280 -Cllvm-args=-threads=3 --emit=link --crate-type=cdylib -Csave-temps -Adead_code -Ldependency=work/<temp>/release/deps --extern chrono=work/<temp>/release/deps/libchrono-<id>.rlib --extern support=work/<temp>/release/deps/libsupport-<id>.rlib --out-dir work/<temp>/shared work/<temp>/shared/timers.rs
+Aliasing the key types preserves timer text but gives a 362-byte row drop vs 264
+control ('advance(t, 60.)', 'advance(t, 61.)')
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Cllvm-args=-inline-threshold=280 -Cllvm-args=-threads=3 --emit=link --crate-type=cdylib -Csave-temps -Adead_code -Ldependency=work/<temp>/release/deps --extern chrono=work/<temp>/release/deps/libchrono-<id>.rlib --extern support=work/<temp>/release/deps/libsupport-<id>.rlib --out-dir work/<temp>/literal work/<temp>/literal/timers.rs
+ring 61 rejected by f64 pool binding
+ExtractIf 61 rejected by f64 pool binding
+control ('*s.count < *s.budget', '*s.count <= *s.budget')
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -O -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Cllvm-args=-inline-threshold=280 -Cllvm-args=-threads=3 --emit=link --crate-type=cdylib -Csave-temps -Adead_code -Ldependency=work/<temp>/release/deps --extern chrono=work/<temp>/release/deps/libchrono-<id>.rlib --extern support=work/<temp>/release/deps/libsupport-<id>.rlib --out-dir work/<temp>/budget work/<temp>/budget/timers.rs
+ring inclusive budget changes 324 non-RELA bytes in common extent
+ExtractIf inclusive budget changes 435 non-RELA bytes in common extent
+compiled.json stable names 5dfd621813ae935fe31e214b4d74e5488a1ac790b3a42ee0a9d4fecaaef2eead

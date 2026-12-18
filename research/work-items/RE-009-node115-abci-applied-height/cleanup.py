@@ -228,7 +228,7 @@ def main(args, tmp):
     raw = json.dumps(report, indent=2)+"\n"
     if args.write:
         path.write_text(raw)
-    assert path.read_text() == raw
+    assert v.stable_names(path.read_text()) == v.stable_names(raw)
 
 
 if __name__ == "__main__":

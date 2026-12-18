@@ -200,3 +200,13 @@ make verify catalogue-check
 build, seven capacity cases, 42 rejected displacement changes and five
 rejected changes to branch, stack or arithmetic operands. These are
 static checks. The complete node and its output sink were never invoked.
+
+## Checkout path control
+
+At c8612a6d26, replay in a second checkout failed the literal JSON check.
+Nine symbol strings in compiled.json differed. Cargo path dependencies
+changed two Chrono symbol hashes and the common anonymous constant prefix.
+The full object bytes, LSDA, relocation types, addends, destinations and
+templates were unchanged. Both worker comparisons now number compiler
+disambiguators by first occurrence for cross-checkout replay. The raw
+records and within-checkout double-build requirements are unchanged.
