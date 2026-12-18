@@ -1,0 +1,73 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7
+python3 -B research/work-items/RE-008-i3926-auction-543b700/census.py work/gas141
+72ff77a612721a5def34b2e8bd4822f354826d85f32795f228e0f1260b3d1360  work/gas141/stage/model/src/vote_global.rs
+dcdd4d00141d71958434e7402e28e024e27a10324a71f0e6558d5c5917fa6a4b  work/gas141/stage/harness/Cargo.lock
+370123337367ed8ad3c0ac89d4a683c8a0e0397a4f730575c00b5bb0c55a5001  work/gas141/stage/harness/src/main.rs
+RE-008 #3926 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 reversed labels control False
+0x53b2db0 site 0x53b4410 helper counts {'different extent': 51, 'qualified': 24}
+0x543bdd0 buffered compiled 212 e81d3e580261284936e50be58fee8f9812ef2227bfd60d9ca329bf112a5d131f target 212 7222f66d04609ed3bdffaa94da80b9e5766b5e01db42f9ef89f77bd58383babd
+raw 191 non-relocation 188
++ 33 0x9249ed D - -
++ 46 0x57cf860 write_str 551 1201
++ 77 0x57ce100 write_map_len 309 735
++ 94 0x9249ee E - -
++ 107 0x57cf860 write_str 551 1201
++ 136 0x53a80b0 GasAuctionParams 740 958
+0x53b52a0 site 0x53b6900 helper counts {'qualified': 70, 'different extent': 5}
+0x543b700 vector compiled 446 a6929db87db6a8304c3df1ae5ad542b8ca248216a9634dc2ea0d702778b8e772 target 446 ab011661872c7cd84f607e6f9385e08762ac25c81dbce542aba53d3cd938e019
+raw 427 non-relocation 422
++ 170 0x53a87b0 GasAuctionParams 959 959
++ 203 0x5963a10 do_reserve_and_handle 127 142
++ 254 0x5963a10 do_reserve_and_handle 127 142
++ 309 0x5963a10 do_reserve_and_handle 127 142
++ 363 0x5963a10 do_reserve_and_handle 127 142
++ 420 0x5963a10 do_reserve_and_handle 127 142
+{'bytes': 658, 'raw_equal_bytes': 618, 'relocation_bytes': 48, 'non_relocation_bytes': 610, 'equal_non_relocation_bytes': 610, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+PASS both placements, non-field flips and truncations
+bodies.bin 238b538ffab09f20afbb07651880a72b9eb9b94af49b417de84d666eca9a37a8
+census.json acde3bae29236e1ddbabf1e31fd0fd25be4e65ba185bebad9012e3158adc42a1
+python3 -B research/work-items/RE-008-i3926-auction-543b700/census.py work/gas142
+72ff77a612721a5def34b2e8bd4822f354826d85f32795f228e0f1260b3d1360  work/gas142/stage/model/src/vote_global.rs
+dcdd4d00141d71958434e7402e28e024e27a10324a71f0e6558d5c5917fa6a4b  work/gas142/stage/harness/Cargo.lock
+370123337367ed8ad3c0ac89d4a683c8a0e0397a4f730575c00b5bb0c55a5001  work/gas142/stage/harness/src/main.rs
+RE-008 #3926 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 reversed labels control False
+0x53b2db0 site 0x53b4410 helper counts {'different extent': 51, 'qualified': 24}
+0x543bdd0 buffered compiled 212 e81d3e580261284936e50be58fee8f9812ef2227bfd60d9ca329bf112a5d131f target 212 7222f66d04609ed3bdffaa94da80b9e5766b5e01db42f9ef89f77bd58383babd
+raw 191 non-relocation 188
++ 33 0x9249ed D - -
++ 46 0x57cf860 write_str 551 1201
++ 77 0x57ce100 write_map_len 309 735
++ 94 0x9249ee E - -
++ 107 0x57cf860 write_str 551 1201
++ 136 0x53a80b0 GasAuctionParams 740 958
+0x53b52a0 site 0x53b6900 helper counts {'qualified': 70, 'different extent': 5}
+0x543b700 vector compiled 446 a6929db87db6a8304c3df1ae5ad542b8ca248216a9634dc2ea0d702778b8e772 target 446 ab011661872c7cd84f607e6f9385e08762ac25c81dbce542aba53d3cd938e019
+raw 427 non-relocation 422
++ 170 0x53a87b0 GasAuctionParams 959 959
++ 203 0x5963a10 do_reserve_and_handle 127 142
++ 254 0x5963a10 do_reserve_and_handle 127 142
++ 309 0x5963a10 do_reserve_and_handle 127 142
++ 363 0x5963a10 do_reserve_and_handle 127 142
++ 420 0x5963a10 do_reserve_and_handle 127 142
+{'bytes': 658, 'raw_equal_bytes': 618, 'relocation_bytes': 48, 'non_relocation_bytes': 610, 'equal_non_relocation_bytes': 610, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+PASS both placements, non-field flips and truncations
+bodies.bin 238b538ffab09f20afbb07651880a72b9eb9b94af49b417de84d666eca9a37a8
+census.json acde3bae29236e1ddbabf1e31fd0fd25be4e65ba185bebad9012e3158adc42a1
+python3 -B research/work-items/RE-008-i3926-auction-543b700/census.py work/gas14control --control
+a746d6373a1a51a1cb705e575eb04c9a61b31b9e8d9ac95e27c67edca4a57dd1  work/gas14control/stage/model/src/vote_global.rs
+dcdd4d00141d71958434e7402e28e024e27a10324a71f0e6558d5c5917fa6a4b  work/gas14control/stage/harness/Cargo.lock
+370123337367ed8ad3c0ac89d4a683c8a0e0397a4f730575c00b5bb0c55a5001  work/gas14control/stage/harness/src/main.rs
+RE-008 #3926 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 reversed labels control True
+0x53b2db0 site 0x53b4410 helper counts {'different extent': 52, 'qualified': 23}
+0x543bdd0 buffered compiled 218 0ea6ad9c57da5a5f6310be6bd1d602c249a7cc88bc3404917e05cba26e24d68c target 212 7222f66d04609ed3bdffaa94da80b9e5766b5e01db42f9ef89f77bd58383babd
+0x53b52a0 site 0x53b6900 helper counts {'qualified': 69, 'different extent': 5, 'different code': 1}
+0x543b700 vector compiled 446 0a8fb8b4a8b2852d050365543b46cbd0dc96c04f86369c813316bc16d4becaf8 target 446 ab011661872c7cd84f607e6f9385e08762ac25c81dbce542aba53d3cd938e019
+control offsets [(53, 'E', 'D'), (147, 'D', 'E')]
+reversed tags rejected for both writers

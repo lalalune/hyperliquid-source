@@ -1,0 +1,104 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+build 1
+95c6b670e8858219ad3a7c108063789bb7c6791e15177aaf943a08ee7eb252ef  beat7.rs
+dcdd4d00141d71958434e7402e28e024e27a10324a71f0e6558d5c5917fa6a4b  research/work-items/RE-010-i3912-direct-action-serializers/harness/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 31.51s
+RE-008 #3926 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+constructor 0x5a7229a 0x5a53da0
+constructor 0x5a722b1 0x5a4d200
+constructor 0x5a722bb 0x5a40290
+constructor 0x5a722c5 0x5a432b0
+constructor 0x5a722cf 0x5a43dc0
+constructor 0x5a722d9 0x5a40830
+0x5a71ae0 add rbx, 0x148
+0x5a71b1a lea rax, [rax + rax*4]
+0x5a71b1e mov ecx, dword ptr [rdx + rax*4 + 0x18]
+0x5a71b26 movups xmm0, xmmword ptr [rdx + rax*4 + 8]
+0x5a71ba6 mov rsi, rbx
+0x5a71ba9 lea rdx, [rsp + 0x10]
+0x5a71bb3 call 0x4dda030
+RELATIVE [('0x64b8d08', '0x430c77'), ('0x64df4a0', '0x635de30'), ('0x64df4c0', '0x1680cab'), ('0x64e87c0', '0x5a71aa0')]
+callee 0x524f190 942 1065 False
+callee 0x57d7420 308 308 True
+callee 0x51dcf80 671 938 False
+callee 0x51e0a80 671 938 False
+callee 0x524c040 194 201 False
+callee 0x585ab30 281 313 False
+callee 0x5a4d200 201 360 False
+callee 0x5a43dc0 171 171 True
+callee 0x5a432b0 155 155 True
+callee 0x5a40290 115 108 False
+callee 0x5a41b00 41 41 True
+0x5a53da0 851 bytes 96 in fields, mutations and truncation rejected
+callee 0x51df460 671 938 False
+callee 0x57d6af0 155 155 True
+0x57d7420 308 bytes 20 in fields, mutations and truncation rejected
+first map 224 ['0x524f190', '0x57d7420', '0x57d7420', '0x64df4a0', '0x57d7420', '0x64df4a0', '0x63f0a50', '0x64df4c0']
+default 851 0 differences
+default 0x57d7420 934 False
+default 0x5a40290 108 True
+swapped 851 200 differences
+two 0x51dcf80 938 0 differences
+two 0x51e0a80 938 0 differences
+two 0x51df460 938 0 differences
+wide 0x51dcf80 938 260 differences
+wide 0x51e0a80 938 228 differences
+wide 0x51df460 938 0 differences
+{'bytes': 1159, 'raw_equal_bytes': 1057, 'relocation_bytes': 116, 'non_relocation_bytes': 1043, 'equal_non_relocation_bytes': 1043, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+bodies.bin f7fadda97538e96e8cfeab39a8e54b6de2e2f266a09c5af09bbfd45e1be173c1
+census.json 7f4abf68e53cd5c9388607c206e23b9aa6e55296818d533c6b6d269f479ada49
+build 2
+95c6b670e8858219ad3a7c108063789bb7c6791e15177aaf943a08ee7eb252ef  beat7.rs
+dcdd4d00141d71958434e7402e28e024e27a10324a71f0e6558d5c5917fa6a4b  research/work-items/RE-010-i3912-direct-action-serializers/harness/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 29.27s
+RE-008 #3926 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+constructor 0x5a7229a 0x5a53da0
+constructor 0x5a722b1 0x5a4d200
+constructor 0x5a722bb 0x5a40290
+constructor 0x5a722c5 0x5a432b0
+constructor 0x5a722cf 0x5a43dc0
+constructor 0x5a722d9 0x5a40830
+0x5a71ae0 add rbx, 0x148
+0x5a71b1a lea rax, [rax + rax*4]
+0x5a71b1e mov ecx, dword ptr [rdx + rax*4 + 0x18]
+0x5a71b26 movups xmm0, xmmword ptr [rdx + rax*4 + 8]
+0x5a71ba6 mov rsi, rbx
+0x5a71ba9 lea rdx, [rsp + 0x10]
+0x5a71bb3 call 0x4dda030
+RELATIVE [('0x64b8d08', '0x430c77'), ('0x64df4a0', '0x635de30'), ('0x64df4c0', '0x1680cab'), ('0x64e87c0', '0x5a71aa0')]
+callee 0x524f190 942 1065 False
+callee 0x57d7420 308 308 True
+callee 0x51dcf80 671 938 False
+callee 0x51e0a80 671 938 False
+callee 0x524c040 194 201 False
+callee 0x585ab30 281 313 False
+callee 0x5a4d200 201 360 False
+callee 0x5a43dc0 171 171 True
+callee 0x5a432b0 155 155 True
+callee 0x5a40290 115 108 False
+callee 0x5a41b00 41 41 True
+0x5a53da0 851 bytes 96 in fields, mutations and truncation rejected
+callee 0x51df460 671 938 False
+callee 0x57d6af0 155 155 True
+0x57d7420 308 bytes 20 in fields, mutations and truncation rejected
+first map 224 ['0x524f190', '0x57d7420', '0x57d7420', '0x64df4a0', '0x57d7420', '0x64df4a0', '0x63f0a50', '0x64df4c0']
+default 851 0 differences
+default 0x57d7420 934 False
+default 0x5a40290 108 True
+swapped 851 200 differences
+two 0x51dcf80 938 0 differences
+two 0x51e0a80 938 0 differences
+two 0x51df460 938 0 differences
+wide 0x51dcf80 938 260 differences
+wide 0x51e0a80 938 228 differences
+wide 0x51df460 938 0 differences
+{'bytes': 1159, 'raw_equal_bytes': 1057, 'relocation_bytes': 116, 'non_relocation_bytes': 1043, 'equal_non_relocation_bytes': 1043, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+bodies.bin f7fadda97538e96e8cfeab39a8e54b6de2e2f266a09c5af09bbfd45e1be173c1
+census.json 7f4abf68e53cd5c9388607c206e23b9aa6e55296818d533c6b6d269f479ada49
