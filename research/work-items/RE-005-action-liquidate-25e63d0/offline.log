@@ -1,0 +1,52 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+30947f1239dcc7a298f0f90c1535784b6d3974c73f435f46ecf350321ba9da65  research/work-items/RE-005-action-liquidate-25e63d0/driver.rs
+43ef3b9a2b32b6cf0bdf30448da2357d1092047be2dc5fbe31525acd8872536f  research/work-items/RE-005-action-liquidate-25e63d0/../RE-005-i3912-pretty-liquidate/profile.py
+d69cc7138c884805c38fcfde66d79beab68f914fe9ed39a533e3ca01872791ad  work/l30c/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/l30c/ordinary/src/error.rs
+work/l30c/ordinary
+0000000000415440 0000000000001243 t tagged_arm_rmp::arms::LiquidateAction::serialize
+410571af1e98bcf3d0e3d0e9685172564099544a380ebf9b3fff04a8e2eba250  work/l30c/digits/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/l30c/digits/src/error.rs
+work/l30c/digits
+0000000000415184 0000000000001258 t tagged_arm_rmp::arms::LiquidateAction::serialize
+work/l30c/unaligned
+0000000000410592 0000000000001243 t tagged_arm_rmp::arms::LiquidateAction::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+30947f1239dcc7a298f0f90c1535784b6d3974c73f435f46ecf350321ba9da65  research/work-items/RE-005-action-liquidate-25e63d0/driver.rs
+43ef3b9a2b32b6cf0bdf30448da2357d1092047be2dc5fbe31525acd8872536f  research/work-items/RE-005-action-liquidate-25e63d0/../RE-005-i3912-pretty-liquidate/profile.py
+d69cc7138c884805c38fcfde66d79beab68f914fe9ed39a533e3ca01872791ad  work/l30d/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/l30d/ordinary/src/error.rs
+work/l30d/ordinary
+0000000000415440 0000000000001243 t tagged_arm_rmp::arms::LiquidateAction::serialize
+410571af1e98bcf3d0e3d0e9685172564099544a380ebf9b3fff04a8e2eba250  work/l30d/digits/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/l30d/digits/src/error.rs
+work/l30d/digits
+0000000000415184 0000000000001258 t tagged_arm_rmp::arms::LiquidateAction::serialize
+work/l30d/unaligned
+0000000000410592 0000000000001243 t tagged_arm_rmp::arms::LiquidateAction::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1243 256e355e1a15b87f74a0170ebbf3db1ca27756848fe3791540564e303d10802e
+0x260fcc0 build and node sizes 753 784 unmasked differences unequal lengths CFI different
+0x26077c0 build and node sizes 515 520 unmasked differences unequal lengths CFI different
+0x2630fd0 build and node sizes 279 260 unmasked differences unequal lengths CFI different
+0x2506770 build and node sizes 742 843 unmasked differences unequal lengths CFI different
+0x2317660 build and node sizes 108 106 unmasked differences unequal lengths CFI different
+0x2405f80 build and node sizes 173 122 unmasked differences unequal lengths CFI open
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x24a42d0 build and node sizes 219 219 unmasked differences [] CFI equal
+0x262d130 build and node sizes 432 631 unmasked differences unequal lengths CFI different
+0x231e050 build and node sizes 127 142 unmasked differences unequal lengths CFI different
+0x1680e60 build and node sizes 18 18 unmasked differences [] CFI equal
+0x1681e40 build and node sizes 25 25 unmasked differences [] CFI equal
+0x25e63d0 Liquidate 1084 / 1243 raw, 1063 / 1063 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Integer control {'default_length': 1258, 'default_sha256': '3e5b1e053ee34c553c6f1310e2a7a002beac4a9fdc5a2c3c9144d5f0621f70f3', 'default_loop': '6666666666662e0f1f840000000000', 'unaligned_sha256': 'c0f5c6855b41bd6a02624ee263fe6995219740c3c8702618bb0eecc518189c37', 'differences': [633], 'jump': 'e9dd000000', 'asset': {'target': '0x2405f80', 'target_sha256': '715688992f31f33c2520a72a015018772fc6822b414002f7faf26d07c80bc8ca', 'object_sha256': '7778bf55b8d2305ffaf1182568c1a1592e74b0b9ae36bb2d104391370b689ba2', 'compiled_length': 122, 'target_length': 122, 'relocations': [{'offset': 20, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 62, 'width': 4, 'kind': 9, 'addend': -4}, {'offset': 109, 'width': 4, 'kind': 4, 'addend': -4}], 'non_reloc_diffs': [9, 10, 11, 13]}}
+Compact sibling excluded 0x25e68b0 1755 dbd38e1c66e12dec767f6e4c6a3d7f737b50f946b5c6ef842c956432bd23af75
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 7.189s
+
+OK
