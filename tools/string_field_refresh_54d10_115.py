@@ -38,6 +38,16 @@ def _qword(name, value):
 
 def _check(value, name):
     data, heap, capacity = value["data"], value["heap"], value["capacity"]
+    # The documented shapes are exact: heap is a bool selecting the
+    # form (a truthy string/1 would silently take the move path)
+    # and data is bytes or None (a str/bytearray would be stored
+    # as-is, and a bytearray would alias the produced temp on the
+    # copy path instead of being copied).
+    if type(heap) is not bool:
+        raise ValueError("%s: heap must be a bool: %r" % (name, heap))
+    if data is not None and type(data) is not bytes:
+        raise ValueError("%s: data must be bytes or None: %r"
+                         % (name, data))
     if heap:
         assert capacity is not None, f"{name}: heap value needs capacity"
         if data is not None:
