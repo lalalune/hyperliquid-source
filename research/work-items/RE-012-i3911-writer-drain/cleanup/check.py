@@ -105,7 +105,8 @@ def replay(node, label):
         lsda = None
         if t == NEXT:
             matched = label in ('split-unified-a', 'split-unified-b', 'split-drop-report-a', 'split-drop-report-b',
-                                'split-drop-report-dir-a', 'split-drop-report-dir-b')
+                                'split-drop-report-dir-a', 'split-drop-report-dir-b',
+                                'split-drop-report-env-a', 'split-drop-report-env-b')
             padding = '' if matched else '00000000'
             require(built == dict(native, program=native['program']+padding), 'CFI padding')
             for im, va, side in ((node, t, 'target'), (link, a, 'source')):

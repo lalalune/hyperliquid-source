@@ -214,7 +214,7 @@ def ordered_base(net, out, prepare_dirs=None):
     return out/'libnode115_base.rlib'
 
 
-def build(label, net, *, prepare_dirs=None, **options):
+def build(label, net, *, prepare_dirs=None, driver_flags=(), **options):
     out = work/('split-drop-'+label)
     out.mkdir(exist_ok=True)
     rows, location = (connected if label.startswith('report-') else sources)(**options)
@@ -255,7 +255,7 @@ def build(label, net, *, prepare_dirs=None, **options):
         for lib in needs:
             args += ['--extern', lib+'='+str(libs[lib])]
         if driver:
-            args += ['-Clto=thin', '-o', str(out/'driver')]
+            args += ['-Clto=thin', *driver_flags, '-o', str(out/'driver')]
         else:
             args += ['-Clinker-plugin-lto', '--crate-type=rlib', '--out-dir', str(out)]
         subprocess.run(args+[str(source)], check=True)
