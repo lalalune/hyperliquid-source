@@ -303,6 +303,8 @@ def parse_captures(raw, start=0x4e34d06):
 
 def parse_descriptor_stores(raw, start=0x4e35173):
     """Decode the bounded unrolled stores of the same descriptor tag."""
+    if type(start) is not int:
+        raise ValueError('descriptor store start must be exact int')
     rows, pos = [], 0
     while pos < len(raw):
         if raw[pos:pos + 3] == b'\x4c\x89\x20':
