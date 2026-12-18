@@ -1,0 +1,31 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python3 -Bu research/work-items/RE-009-abci-check-drop/verify.py work/check29a
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+CFI 0x5951270 equal
+dispatch [{'table': 0, 'index': 131, 'dest': '0x5951361'}, {'table': 624, 'index': 21, 'dest': '0x59512d0'}, {'table': 728, 'index': 15, 'dest': '0x5951457'}, {'table': 728, 'index': 34, 'dest': '0x59514a3'}]
+hits ['0x5951270']
+0x5951270 node115_error_drop..Error raw 768 / 815 outside 751 fields 16 placed 815 CFI lengths 115 115 LSDA sites 6
+CFI 0x5957380 padding
+same external destinations, sibling redirect rejected
+hits ['0x2311590', '0x5957380']
+0x5957380 node115_error_drop..tm..T raw 212 / 224 outside 208 fields 4 placed 224 CFI lengths 67 63 LSDA sites 3
+CFI 0x5951a20 equal
+hits 77
+0x5951a20 std..io..error..Error raw 191 / 206 outside 186 fields 5 placed 206 CFI lengths 63 63 LSDA sites 2
+eight CGUs {'0x5951270': 842, '0x5957380': 226, '0x5951a20': 206}
+0x5b3c490 call 0x5921e20
+0x5922223 call 0x4d90ba0
+0x5922232 jne 0x5922266
+0x592226e call 0x5951270
+0x5b361e0 call 0x5921480
+0x5921883 call 0x4d90d40
+0x5921892 jne 0x59218c6
+0x59218ce call 0x5951270
+bodies.bin 0e652c0bb1832da4abd9f16d1dfcf7610ffbfb1e45e0a4efb6a52a485b04ea24
+census.json 6e3d6cdbba2d534196c04b878ca62082496a84431ef2162398bb96abb1d8060f
