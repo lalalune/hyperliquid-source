@@ -1,0 +1,25 @@
+16eb5765199a1e4c7f97a99821a86bae94d08f4d Merge pull request #11574 from lalalune/kimi/i11391-frame-20261217
+AssertionError: overlap for float_ref_fmt_44db400 (0x44db400..0x44db528) with RE-001-node115-l1shared-high-float-unwind (0x44db400..0x44db528)
+AssertionError: overlap for vault_user_state_ref2_fmt_44dbab0 (0x44dbab0..0x44dbb55) with RE-001-i3925-upper-residual-census (0x44dbab0..0x44dbb55)
+OVERLAP RE-001-i3925-upper-residual-census 41 0x44dbab0 0x44dbb55 vault_user_state_ref2_fmt_44dbab0 True
+OVERLAP RE-001-i3925-upper-residual-census 47 0x44e5c60 0x44e5d3d ownership_fmt_44e5c60 True
+OVERLAP RE-001-node115-l1shared-high-float-unwind 0 0x44db400 0x44db528 float_ref_fmt_44db400 True
+OVERLAP RE-001-node115-l1shared-high-rate-unwind 0 0x50d8a20 0x50d8b48 priority_rate_ref_fmt_50d8a20 True
+OVERLAP RE-001-node115-l1shared-high-rate-unwind 1 0x51f5840 0x51f5965 priority_rate_limit_fmt_51f5840 True
+OVERLAP RE-001-node115-l1shared-high-rate-unwind 2 0x53d4ce0 0x53d4e08 decibps_ref_fmt_53d4ce0 True
+OVERLAP RE-001-node115-l1shared-high-rate-unwind 3 0x5960b20 0x5960c45 decibps_fmt_5960b20 True
+OVERLAP RE-001-node115-l1shared-high-rates 0 0x50d8a20 0x50d8b48 priority_rate_ref_fmt_50d8a20 True
+OVERLAP RE-001-node115-l1shared-high-rates 1 0x51f5840 0x51f5965 priority_rate_limit_fmt_51f5840 True
+OVERLAP RE-001-node115-l1shared-high-rates 2 0x53d4ce0 0x53d4e08 decibps_ref_fmt_53d4ce0 True
+OVERLAP RE-001-node115-l1shared-high-rates 3 0x5960b20 0x5960c45 decibps_fmt_5960b20 True
+PASS: 36/36 relocation-qualified Stream E2 ThinLTO Debug/Display windows, 8901 B (7749/8901 = 87.06% raw-equal), 4/4 negative controls rejected.
+test_counted_and_named_peer_windows_still_reject_overlap (tests.test_stream_e2_debug_byte_matches_115.TestStreamE2DebugByteMatches115.test_counted_and_named_peer_windows_still_reject_overlap) ... ok
+test_high_rate_probe_is_the_same_compiler_body (tests.test_stream_e2_debug_byte_matches_115.TestStreamE2DebugByteMatches115.test_high_rate_probe_is_the_same_compiler_body) ... ok
+test_manifest_and_forbid_unsafe (tests.test_stream_e2_debug_byte_matches_115.TestStreamE2DebugByteMatches115.test_manifest_and_forbid_unsafe) ... ok
+test_only_authenticated_unwind_and_census_citations (tests.test_stream_e2_debug_byte_matches_115.TestStreamE2DebugByteMatches115.test_only_authenticated_unwind_and_census_citations) ... ok
+test_verify_self_test_passes_and_summary_matches (tests.test_stream_e2_debug_byte_matches_115.TestStreamE2DebugByteMatches115.test_verify_self_test_passes_and_summary_matches) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 42.139s
+
+OK
