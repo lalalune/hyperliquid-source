@@ -29,7 +29,7 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 CORE = ("foundation", "rust-core")
 # Probes whose direct callees are opaque stand-ins (their bodies are not #115 code).
-STANDIN_CALLEES = {"a280"}
+STANDIN_CALLEES = {"a280", "b280"}
 # (key, mangled-name regex, size, (component, dependency), label, addresses)
 SPEC = [
     ("g94", r"^_ZN4core3ptr\d+drop_in_place\$LT\$core\.\.array\.\.Guard\$LT\$alloc\.\.vec\.\.Vec\$LT\$\$u5b\$u64", 94, CORE,
@@ -38,6 +38,9 @@ SPEC = [
     ("a280", r"^_ZN4core3ptr\d+drop_in_place\$LT\$probes\.\.a280\.\.outer\.\.\$u7b\$\$u7b\$closure", 280,
      ("node-runtime", None), "drop_in_place of an async fn state machine (nested async fn inlined; layout stand-in)",
      (0x2ca1b80,)),
+    ("b280", r"^_ZN4core3ptr\d+drop_in_place\$LT\$probes\.\.b280\.\.outer\.\.\$u7b\$\$u7b\$closure", 280,
+     ("node-runtime", None), "drop_in_place of an async block future holding a stream (layout stand-in)",
+     (0x2ac6e40,)),
 ]
 
 
