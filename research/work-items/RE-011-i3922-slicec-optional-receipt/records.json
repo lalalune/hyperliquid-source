@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "component": "evm-rpc",
+  "target": "node115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 36791424,
+  "end": 36791530,
+  "fde": {
+    "fde": 13627636,
+    "cie": 13266648,
+    "start": 36791424,
+    "end": 36791530,
+    "lsda": null,
+    "index": 18010,
+    "next_index_upper_bound": 36791536,
+    "section": ".text"
+  },
+  "source_symbol": "clone_optional_receipt",
+  "source_body_sha256": "f5fcfbbea6922c9849a1968b27d85af5a5282dbb5da42745e70886c6b6c59023",
+  "target_body_sha256": "fb0216c3fe5b82b6d4997d850b0a0d46e0e6372fd6df96e49662cac808bc9859",
+  "raw_difference_offsets": [
+    30,
+    31
+  ],
+  "raw_equal_bytes": 104,
+  "non_relocation_differences": 0,
+  "relocations": [
+    {
+      "offset": 30,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "symbol": "clone_logs"
+    }
+  ],
+  "relocation_map": [
+    {
+      "symbol": "clone_logs",
+      "target_destination": 36837360,
+      "offset": 30
+    }
+  ],
+  "helper": {
+    "fde": {
+      "fde": 17789444,
+      "cie": 17028612,
+      "start": 36837360,
+      "end": 36837927,
+      "lsda": 2159756,
+      "index": 18105,
+      "next_index_upper_bound": 36837936,
+      "section": ".text"
+    },
+    "sha256": "cda0821970f2e6db2ccf8912e9b10f4b0eaf11c9c2847710da93a93938f3a85c",
+    "status": "external clone boundary; implementation excluded"
+  },
+  "caller": {
+    "fde": {
+      "fde": 18267044,
+      "cie": 17028612,
+      "start": 44199232,
+      "end": 44204800,
+      "lsda": 2428464,
+      "index": 35172,
+      "next_index_upper_bound": 44204800,
+      "section": ".text"
+    },
+    "callsite": 44202471,
+    "bytes": "e894ea8eff"
+  },
+  "data_references": [],
+  "flags": [
+    "--edition=2021",
+    "--crate-type=lib",
+    "--crate-name=optional_receipt",
+    "--emit=obj",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=1",
+    "-Crelocation-model=static"
+  ],
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+  "capstone": "5.0.7",
+  "pyelftools": "0.33",
+  "corruption_controls": 106,
+  "variants": [
+    {
+      "name": "wrong_flags_width",
+      "size": 104,
+      "source_body_sha256": "332c66390b68df31e8d44f81f454a647b0b7d4929d8aab4879b903fffd24759b"
+    },
+    {
+      "name": "changed_cumulative",
+      "size": 109,
+      "source_body_sha256": "f10067dc40c45849399f1617a32bf1a6732573c7f23c66414514cdf2d605de95"
+    },
+    {
+      "name": "discard_present",
+      "size": 17,
+      "source_body_sha256": "b5c16c92c52eebe7f4aa2e4120e09d5b5845b939a66a17eb53c3ba70a1298254"
+    }
+  ]
+}
