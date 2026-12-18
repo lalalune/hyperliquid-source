@@ -451,6 +451,18 @@ fn parse_cf_connecting_ip(text: &str) -> Option<IpAddr> {
         .strip_prefix('"')
         .and_then(|rest| rest.strip_suffix('"'))
         .map_or(text, str::trim);
+    parse_ip_with_zone(text)
+}
+
+/// Parse an IP literal that may carry an RFC 6874 zone identifier
+/// (`fe80::1%eth0`, or the URI form `fe80::1%25eth0`): a proxy on a
+/// link-local hop spells the client that way, and a bare `IpAddr`
+/// parse rejects the zone, so the first-valid-hop scan skipped the
+/// client it names and charged the next hop (or the socket peer)
+/// instead. The zone names the proxy's interface, not the client,
+/// so it is dropped; it must still be a non-empty zone id, and a
+/// zone on an IPv4 literal stays unparseable.
+fn parse_ip_with_zone(text: &str) -> Option<IpAddr> {
     if let Ok(ip) = text.parse::<IpAddr>() {
         return Some(ip);
     }
@@ -506,12 +518,12 @@ fn parse_forwarded_hop(hop: &str) -> Option<IpAddr> {
         .strip_prefix('"')
         .and_then(|rest| rest.strip_suffix('"'))
         .map_or(hop, str::trim);
-    if let Ok(ip) = hop.parse::<IpAddr>() {
+    if let Some(ip) = parse_ip_with_zone(hop) {
         return Some(ip);
     }
     if let Some(rest) = hop.strip_prefix('[') {
         let (inside, after) = rest.split_once(']')?;
-        let ip = inside.parse::<IpAddr>().ok()?;
+        let ip = parse_ip_with_zone(inside)?;
         if after.is_empty() {
             return Some(ip);
         }
@@ -1656,6 +1668,29 @@ mod tests {
             // hop: the scan moves on.
             ("\"unknown\", 198.51.100.9", "198.51.100.9"),
             ("\"203.0.113.8, 198.51.100.9", "198.51.100.9"),
+        ] {
+            assert_eq!(
+                UserIp::from_headers(peer, [("x-forwarded-for", xff)]).ip(),
+                expected.parse::<IpAddr>().unwrap(),
+                "{xff}"
+            );
+        }
+    }
+
+    #[test]
+    fn zone_id_x_forwarded_for_hop_names_the_client() {
+        let peer: IpAddr = "192.0.2.1".parse().unwrap();
+        for (xff, expected) in [
+            ("fe80::1%eth0, 198.51.100.9", "fe80::1"),
+            ("fe80::2%25eth0, 198.51.100.9", "fe80::2"),
+            ("[fe80::3%eth0]:443, 198.51.100.9", "fe80::3"),
+            ("[fe80::4%25en0], 198.51.100.9", "fe80::4"),
+            // An empty or malformed zone is not a hop: the scan
+            // moves on, as does a zone on an IPv4 literal.
+            ("fe80::1%, 198.51.100.9", "198.51.100.9"),
+            ("fe80::1%bad zone, 198.51.100.9", "198.51.100.9"),
+            ("203.0.113.8%eth0, 198.51.100.9", "198.51.100.9"),
+            ("unknown, 198.51.100.9", "198.51.100.9"),
         ] {
             assert_eq!(
                 UserIp::from_headers(peer, [("x-forwarded-for", xff)]).ip(),
