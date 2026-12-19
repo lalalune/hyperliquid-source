@@ -1,0 +1,109 @@
+$ grep -A1 name.=.(bytes|smallvec|alloy-trie|alloy-consensus|alloy-eips|alloy-eip7702|alloy-rlp|ruint) harness/Cargo.lock
+name = "alloy-consensus"
+version = "2.1.1"
+--
+name = "alloy-eip7702"
+version = "0.6.3"
+--
+name = "alloy-eips"
+version = "2.1.1"
+--
+name = "alloy-rlp"
+version = "0.3.16"
+--
+name = "alloy-trie"
+version = "0.9.5"
+--
+name = "bytes"
+version = "1.11.1"
+--
+name = "ruint"
+version = "1.20.0"
+--
+name = "smallvec"
+version = "1.13.2"
+
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ diff -r ../RE-002-i3929-p01-alloy-consensus-rlp/harness harness
+diff -r ../RE-002-i3929-p01-alloy-consensus-rlp/harness/bin_alloy/src/main.rs harness/bin_alloy/src/main.rs
+26c26,29
+<     black_box((a, b, c, d));
+---
+>     let w = black_box(vec![alloy_eips::eip4895::Withdrawal::default(); 3]);
+>     let e = hl_i3929_alloy_lib::exercise_withdrawals_a(&w);
+>     let f = hl_i3929_alloy_lib::exercise_withdrawals_b(&w);
+>     black_box((a, b, c, d, e, f));
+diff -r ../RE-002-i3929-p01-alloy-consensus-rlp/harness/Cargo.lock harness/Cargo.lock
+59c59
+< version = "0.6.4"
+---
+> version = "0.6.3"
+61c61
+< checksum = "515c4fa7c8247e02225201e31986552d903af033c8108a554a48af750eb6df7d"
+---
+> checksum = "2919c5a56a1007492da313e7a3b6d45ef5edc5d33416fdec63c0d7a2702a0d20"
+739c739
+< version = "1.12.2"
+---
+> version = "1.11.1"
+741c741
+< checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
+---
+> checksum = "1e748733b7cbc798e1434b6ac524f0c1ff2ab456fe201501e6497c8417a4fc33"
+2484c2484
+< version = "1.16.6"
+---
+> version = "1.13.2"
+2486c2486
+< checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
+---
+> checksum = "3c5e1a9a646d36c3599cd173a41282daf47c44583ad367b8e6837255952e5c67"
+diff -r ../RE-002-i3929-p01-alloy-consensus-rlp/harness/lib_alloy/src/lib.rs harness/lib_alloy/src/lib.rs
+356a357,364
+> 
+> pub fn exercise_withdrawals_a(w: &[alloy_eips::eip4895::Withdrawal]) -> B256 {
+>     alloy_consensus::proofs::calculate_withdrawals_root(w)
+> }
+> 
+> pub fn exercise_withdrawals_b(w: &[alloy_eips::eip4895::Withdrawal]) -> B256 {
+>     alloy_consensus::proofs::calculate_withdrawals_root(&w[1..])
+> }
+
+$ (cd harness; CARGO_TARGET_DIR=$TGT RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline)
+    Finished `release` profile [optimized] target(s) in 43.37s
+
+$ python3 match.py --generate $TGT/release/deps --packet .
+0x1439bc0 2712 2572 alloy-trie 0.9.5 _ZN10alloy_trie4root30ordered_trie_root_with_encoder17h6bf88acdec94bf38E {"callee-differs": 15, "callee-equal": 8, "callee-not-in-build": 3, "data-equal": 3, "data-not-in-build": 1, "import-equal": 4, "location-equal-below-crate": 2}
+1 windows, 2712 bytes, 2572 raw-equal bytes, 0 raw-equal windows, 1 distinct bodies, references {"callee-differs": 15, "callee-equal": 8, "callee-not-in-build": 3, "data-equal": 3, "data-not-in-build": 1, "import-equal": 4, "location-equal-below-crate": 2}
+
+$ # negative control: same harness sources with bytes 1.12.2 and smallvec 1.16.6 (lock before the pins), instruction diff vs 0x1439bc0
+== _ZN10alloy_trie4root30ordered_trie_root_with_encoder17h0c37a77bc0a46938E cgu.07.rcgu.o.rcgu.o target 2712 ours 2111 ratio 0.2913
+replace T 0x11 ['mov qword ptr [rsp + 0x48], rsi']  U 0x11 ['mov qword ptr [rsp + 0x50], rsi']
+replace T 0x24 ['mov qword ptr [rsp + 0xa8], rdi', 'mov qword ptr [rsp], 0', 'mov qword ptr [rsp + 8], 1', 'mov qword ptr [rsp + 0x10], 0']  U 0x24 ['mov qword ptr [rsp + 0x90], rdi', 'mov qword ptr [
+replace T 0x8e ['pxor xmm0, xmm0', 'movdqu xmmword ptr [rsp + 0x270], xmm0', 'movdqu xmmword ptr [rsp + 0x280], xmm0', 'movdqu xmmword ptr [rsp + 0x290], xmm0']  U 0x8f ['xorps xmm0, xmm0', 'movups xm
+
+$ # the callee-differs references: all 15 are RawVecInner::do_reserve_and_handle; build instance vs node 0x1437340
+== _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2c32288fa432a431E cgu.15.rcgu.o.rcgu.o target 127 ours 142 ratio 0.5128
+replace T 0x7 ['add rsi, rdx']  U 0x7 ['mov r9, r8', 'test r8, r8', 'jne L', 'xor edi, edi', 'call qword ptr [rip]', 'add rdx, rsi']
+delete T 0xc ['mov r9, r8']  U 0x1c []
+replace T 0x12 ['mov rbx, rdi', 'mov rax, qword ptr [rdi]', 'lea r14, [rax + rax]', 'cmp rsi, r14', 'cmova r14, rsi']  U 0x1f ['mov rsi, qword ptr [rdi]', 'lea rax, [rsi + rsi]', 'cmp rdx, rax', 'cmov
+insert T 0x25 []  U 0x2f ['cmp r9, 0x401', 'setb cl']
+replace T 0x29 ['sete cl', 'lea rcx, [rcx*4 + 4]', 'cmp r14, rcx', 'cmovbe r14, rcx']  U 0x3d ['lea rcx, [rcx + rcx*2 + 1]', 'mov ebx, 8', 'cmovne rbx, rcx', 'cmp rax, rbx', 'cmova rbx, rax', 'mov r14
+replace T 0x42 ['mov rsi, rax', 'mov rcx, r14']  U 0x5c ['mov rcx, rbx']
+replace T 0x58 ['mov qword ptr [rbx + 8], rax', 'mov qword ptr [rbx], r14']  U 0x6f ['mov qword ptr [r14 + 8], rax', 'mov qword ptr [r14], rbx']
+delete T 0x67 ['xor edi, edi', 'call qword ptr [rip]']  U 0x7e []
+
+$ python3 match.py --packet .
+0x1439bc0 2712 2572 alloy-trie 0.9.5 _ZN10alloy_trie4root30ordered_trie_root_with_encoder17h6bf88acdec94bf38E {"callee-differs": 15, "callee-equal": 8, "callee-not-in-build": 3, "data-equal": 3, "data-not-in-build": 1, "import-equal": 4, "location-equal-below-crate": 2}
+1 windows, 2712 bytes, 2572 raw-equal bytes, 0 raw-equal windows, 1 distinct bodies, references {"callee-differs": 15, "callee-equal": 8, "callee-not-in-build": 3, "data-equal": 3, "data-not-in-build": 1, "import-equal": 4, "location-equal-below-crate": 2}
+
+$ python3 tools/register_census_delta.py research/work-items/RE-002-i3929-p01-alloy-withdrawals-root
+registered 1 windows from research/work-items/RE-002-i3929-p01-alloy-withdrawals-root
+
+$ overlaps.py
+(no output: no overlapping node115 windows)
