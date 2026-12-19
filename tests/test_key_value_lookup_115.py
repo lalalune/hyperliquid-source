@@ -367,6 +367,25 @@ def main():
                  lambda: value_lookup(
                      base_map(value_head={"next": None, "id": 10}), 10))
 
+    from array import array
+
+    class LyingBytes(bytes):
+        def __bytes__(self):
+            return b"AB"
+
+    check("lying bytes subclass key reads underlying bytes",
+          lookup_id(base_map(small_head={"next": None, "key": b"AB",
+                                         "id": 7, "hash": 0}),
+                    LyingBytes(b"ZZ"), 0), None)
+    check("bytes subclass key with matching bytes still hits",
+          lookup_id(base_map(small_head={"next": None, "key": b"AB",
+                                         "id": 7, "hash": 0}),
+                    LyingBytes(b"AB"), 0), 7)
+    check("exact bytearray key still matches",
+          lookup_id(base_map(small_head={"next": None, "key": b"AB",
+                                         "id": 7, "hash": 0}),
+                    bytearray(b"AB"), 0), 7)
+
     print("%d checks pass" % len(CHECKS))
 
 
