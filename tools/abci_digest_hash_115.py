@@ -117,6 +117,9 @@ REFERENCES = (
 
 def lea_refs(data, start, end, targets):
     """Count RIP-relative lea instructions in [start, end) whose target is in targets."""
+    if type(data) is not bytes or type(start) is not int or type(end) is not int \
+            or any(type(t) is not int for t in targets):
+        raise ValueError('lea census requires exact bytes data and int bounds/targets')
     base, code = text(data)
     seg = code[start - base:end - base]
     n = 0
@@ -129,6 +132,8 @@ def lea_refs(data, start, end, targets):
 
 def field_table(data):
     """`lea rax, [r15+disp32]` + `mov [rsp+disp32], rax` pairs from 0x4e34d06 to the slot allocation."""
+    if type(data) is not bytes:
+        raise ValueError('field table requires exact bytes data')
     base, code = text(data)
     seg = code[0x4e34d06 - base:0x4e35155 - base]
     offsets = [struct.unpack_from('<i', seg, m.start() + 3)[0]
@@ -137,6 +142,8 @@ def field_table(data):
 
 
 def preset_slots(data):
+    if type(data) is not bytes:
+        raise ValueError('preset slots requires exact bytes data')
     base, code = text(data)
     seg = code[0x4e35173 - base:0x4e352fd - base]
     return len(re.findall(rb'\x4c\x89\x60.|\x4c\x89\xa0....|\x4c\x89\x20', seg, re.S))
