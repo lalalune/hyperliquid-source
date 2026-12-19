@@ -270,3 +270,16 @@ $ python3 research/work-items/RE-012-node115-transport-function-inventory/review
 0x2ced6b0 0x2ced6b0 transport  node115-fp-channels-2ced6b0 | Metered unbounded receive poll (0x2ced6b0)
 0x2cede00 0x2cede00 transport  node115-transport-a-frame-send-2cede00 | Metered listener frame channel send (0x2cede00)
 0x2cee110 0x2cee110 transport  node115-fp-channel-forwarder-2cee110 | net_utils channel send, one-pointer item (0x2cee110)
+
+$ python3 research/work-items/RE-012-node115-transport-function-inventory/unknown_callers.py
+0x2aaece0	288	2	unknown	['', 'component:transport']
+0x5628d20	169	3	unknown	['component:node-runtime', 'component:transport', 'sysroot:alloc']
+0x5642360	3451	4	unknown	['component:node-runtime', 'component:transport', 'node-runtime']
+0x57e44e0	148	2	unknown	['transport', 'transport/rust-core']
+0x5a41000	455	13	unknown	['', 'component:abci', 'component:consensus', 'component:node-runtime', 'component:transport', 'node-runtime']
+0x5b2d070	343	2	unknown	['component:node-runtime', 'component:transport']
+n 6 bytes 4854
+$ python3 research/work-items/RE-012-node115-transport-function-inventory/review_windows.py 0x4e49490 0x57d8f30 0x2b69d20
+0x4e49490 0x4e49490 transport  node115-i3911-net-utils-bip-4e49490 | net_utils::tcp::typed maybe_block_in_place (inlined decode_from_slice 16 B align-8 Drop payload)
+0x57d8f30 0x57d8f30 transport rust-core node115-decode-cleanups-57d8f30 | transport decode result cleanup model, original type unknown (second)
+0x2b69d20 unregistered

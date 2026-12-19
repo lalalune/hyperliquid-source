@@ -68,6 +68,12 @@ Observations and the inference drawn from them:
 - The owner table assigns only functions with some evidence. A transport function whose owner is `unknown` there is
   missing from this list, so 260 is not proven to be closed. Generic `net_utils` code instantiated with another
   crate's types is counted only when the registry or the owner table puts it here.
+- Direct-call check of that gap ([unknown_callers.py](unknown_callers.py), output in [offline.log](offline.log)): of the
+  owner-table functions with owner `unknown` and no window, 6 (4,854 B) have any direct caller owned by transport, and
+  all 6 also have callers elsewhere or are drop glue: `0x2aaece0` (other caller `0x2a9d0a0`; its transport caller is
+  `0x2b69d20`, reassigned above), `0x5628d20`, `0x5642360`, `0x5a41000` and `0x5b2d070` (node-runtime callers too) and
+  `0x57e44e0` (148 B drop glue called by `maybe_block_in_place` `0x4e49490` and by the dependency-tagged decode cleanup
+  `0x57d8f30`). None is added. Functions reached only through vtables or function pointers are not covered by this check.
 - Before review, 11 of the 19 leads rested on the rule "all first-party callers are transport". A
   [hold-out test](../RE-001-node115-fde-component-ownership/README.md) found that rule weak; the review above moved 7 leads. Counting the remaining leads keeps the denominator on the
   larger side.
