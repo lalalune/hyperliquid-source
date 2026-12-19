@@ -1723,7 +1723,7 @@ fn json_quote(s: &str) -> String {
 
 fn parse_hex_u64(s: &str) -> Option<u64> {
     let rest = s.strip_prefix("0x").or_else(|| s.strip_prefix("0X"))?;
-    if rest.is_empty() || rest.len() > 16 {
+    if rest.is_empty() || rest.len() > 16 || !rest.bytes().all(|b| b.is_ascii_hexdigit()) {
         return None;
     }
     u64::from_str_radix(rest, 16).ok()
