@@ -1,6 +1,18 @@
-"""Recognize a second experiment on an existing #115 census body."""
+"""Recognize a second experiment on an existing #115 census body.
+
+The RE-006 overlap accounting and the owned registry rows are read through
+one validated reader: a duplicated JSON key, a non-JSON number, a mistyped
+``registered_exact`` (a bare string made the membership test a substring
+match), a repeated packet/row, an address spelling ``int(..., 16)`` would
+have tolerated (signs, underscores, whitespace), or a count that disagrees
+with the rows it summarises is refused whole, instead of silently deciding
+which peer rows count as corroborated. Two owned windows on one interval
+are likewise refused instead of the later row overwriting the owner.
+"""
 
 import json
+import math
+import re
 import sys
 from pathlib import Path
 
@@ -12,16 +24,215 @@ import byte_progress
 NODE115 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 OVERLAP = "research/work-items/RE-006-node115-btree-registry-overlap/overlap.json"
 
+_ADDRESS = re.compile(r"0x[0-9a-fA-F]+")
+_DIGEST = re.compile(r"[0-9a-f]{64}")
+_PACKET_COUNTS = (
+    "windows", "bytes", "already_registered_windows",
+    "already_registered_bytes",
+    "already_registered_source_sha_equal_target_windows",
+    "net_new_windows", "net_new_bytes",
+)
+
+
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate key in peer-comparison input: %r" % (key,))
+        result[key] = value
+    return result
+
+
+def _finite_float(text):
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError("non-finite number in peer-comparison input: %r" % (text,))
+    return value
+
+
+def _loads(raw):
+    """Strict JSON: duplicate keys and non-JSON numbers are refused."""
+    if isinstance(raw, (bytes, bytearray)):
+        raw = bytes(raw).decode("utf-8")
+    return json.loads(
+        raw,
+        object_pairs_hook=_unique_object,
+        parse_constant=lambda name: (_ for _ in ()).throw(
+            ValueError("non-JSON number in peer-comparison input: %r" % (name,))),
+        parse_float=_finite_float,
+    )
+
+
+def _is_digest(value):
+    return isinstance(value, str) and _DIGEST.fullmatch(value) is not None
+
+
+def _address(value, what):
+    if not isinstance(value, str) or _ADDRESS.fullmatch(value) is None:
+        raise ValueError("%s is not a 0x address: %r" % (what, value))
+    return int(value, 16)
+
+
+def _count(value, what):
+    if type(value) is not int or value < 0:
+        raise ValueError("%s is not a non-negative count: %r" % (what, value))
+    return value
+
+
+def _names(value, what):
+    if (not isinstance(value, list)
+            or any(not isinstance(name, str) or not name for name in value)
+            or len(set(value)) != len(value)):
+        raise ValueError("%s is not a list of distinct names: %r" % (what, value))
+    return value
+
+
+def validate_overlap(data):
+    """The RE-006 overlap contract every committed accounting satisfies.
+
+    Returns [(work_item, start, end, registered_exact), ...] in file order.
+    """
+    if not isinstance(data, dict):
+        raise ValueError("overlap accounting is not a JSON object")
+    if not isinstance(data.get("registry"), str) or not data["registry"]:
+        raise ValueError("overlap accounting names no registry")
+    _count(data.get("registry_node115_windows"),
+           "overlap registry_node115_windows")
+    packets = data.get("packets")
+    if not isinstance(packets, list):
+        raise ValueError("overlap accounting \"packets\" is not a list")
+    rows = []
+    seen_items, seen_rows = set(), set()
+    for packet in packets:
+        if not isinstance(packet, dict):
+            raise ValueError("overlap packet is not an object: %r" % (packet,))
+        work_item = packet.get("work_item")
+        if not isinstance(work_item, str) or not work_item:
+            raise ValueError("overlap packet has no work_item: %r" % (packet,))
+        if work_item in seen_items:
+            raise ValueError("duplicate overlap packet: %s" % work_item)
+        seen_items.add(work_item)
+        packet_rows = packet.get("rows")
+        if not isinstance(packet_rows, list):
+            raise ValueError("overlap packet %s \"rows\" is not a list" % work_item)
+        for field in _PACKET_COUNTS:
+            if field in packet:
+                _count(packet[field], "overlap packet %s %s" % (work_item, field))
+        net_new = packet.get("net_new")
+        if net_new is not None and (not isinstance(net_new, list)
+                or any(not isinstance(entry, str) for entry in net_new)):
+            raise ValueError(
+                "overlap packet %s \"net_new\" is not a list of ranges" % work_item)
+        for entry in net_new or []:
+            bounds = entry.split("..")
+            if len(bounds) != 2:
+                raise ValueError(
+                    "overlap packet %s net_new range is malformed: %r"
+                    % (work_item, entry))
+            start = _address(bounds[0], "overlap net_new start")
+            end = _address(bounds[1], "overlap net_new end")
+            if end <= start:
+                raise ValueError(
+                    "overlap packet %s net_new range is empty: %r"
+                    % (work_item, entry))
+        total_bytes = registered = registered_bytes = 0
+        for row in packet_rows:
+            if not isinstance(row, dict):
+                raise ValueError(
+                    "overlap packet %s row is not an object: %r" % (work_item, row))
+            start = _address(row.get("start"),
+                             "overlap packet %s row start" % work_item)
+            end = _address(row.get("end"),
+                           "overlap packet %s row end" % work_item)
+            if end <= start:
+                raise ValueError(
+                    "overlap packet %s row extent is empty: %r" % (work_item, row))
+            if row.get("size") != end - start or type(row.get("size")) is not int:
+                raise ValueError(
+                    "overlap packet %s row size disagrees with its extent: %r"
+                    % (work_item, row))
+            exact = _names(row.get("registered_exact"),
+                           "overlap packet %s registered_exact" % work_item)
+            _names(row.get("registered_overlapping_other_extent", []),
+                   "overlap packet %s registered_overlapping_other_extent"
+                   % work_item)
+            for field in ("packet_raw_equal", "registered_raw_equal"):
+                if field in row and type(row[field]) is not bool:
+                    raise ValueError(
+                        "overlap packet %s %s is not a boolean: %r"
+                        % (work_item, field, row[field]))
+            key = (work_item, start, end)
+            if key in seen_rows:
+                raise ValueError("duplicate overlap row: %r" % (key,))
+            seen_rows.add(key)
+            total_bytes += row["size"]
+            if exact:
+                registered += 1
+                registered_bytes += row["size"]
+            rows.append((work_item, start, end, exact))
+        # A recorded summary that disagrees with its own rows would move
+        # the corroboration counts without any row changing.
+        expected = {
+            "windows": len(packet_rows),
+            "bytes": total_bytes,
+            "already_registered_windows": registered,
+            "already_registered_bytes": registered_bytes,
+            "net_new_windows": len(packet_rows) - registered,
+            "net_new_bytes": total_bytes - registered_bytes,
+        }
+        for field, value in expected.items():
+            if field in packet and packet[field] != value:
+                raise ValueError(
+                    "overlap packet %s %s is %r, its rows say %r"
+                    % (work_item, field, packet[field], value))
+        if net_new is not None and len(net_new) != expected["net_new_windows"]:
+            raise ValueError(
+                "overlap packet %s lists %d net_new ranges for %d "
+                "unregistered rows"
+                % (work_item, len(net_new), expected["net_new_windows"]))
+        sha_equal = packet.get(
+            "already_registered_source_sha_equal_target_windows")
+        if sha_equal is not None and sha_equal > registered:
+            raise ValueError(
+                "overlap packet %s source-sha-equal count exceeds its "
+                "registered rows" % work_item)
+    return rows
+
 
 def owned_bodies(root, prefix, registry=None):
+    if not isinstance(prefix, str) or not prefix:
+        raise ValueError("owned-body prefix is not a non-empty string: %r" % (prefix,))
     if registry is None:
+        root = Path(root)
         path = root / "research/byte-windows.json"
         if not path.is_file():
             return {}
         registry = byte_progress.load_registry(root, "research/byte-windows.json")
-    return {(w["start"], w["end"]): w for w in registry["windows"]
-            if w["target"] == "node115" and w["id"].startswith(prefix)
-            and w.get("comparison_mode") != "extent-mismatch"}
+    if not isinstance(registry, dict) or not isinstance(registry.get("windows"), list):
+        raise ValueError("byte registry \"windows\" is not a list of records")
+    owned = {}
+    for window in registry["windows"]:
+        if not isinstance(window, dict):
+            raise ValueError("byte registry window record is not an object: %r" % (window,))
+        window_id, target = window.get("id"), window.get("target")
+        if not isinstance(window_id, str) or not window_id \
+                or not isinstance(target, str) or not target:
+            raise ValueError(
+                "byte registry window record has no id/target: %r" % (window,))
+        if target != "node115" or not window_id.startswith(prefix) \
+                or window.get("comparison_mode") == "extent-mismatch":
+            continue
+        start, end = window.get("start"), window.get("end")
+        if type(start) is not int or type(end) is not int \
+                or start < 0 or end <= start:
+            raise ValueError(
+                "owned window %s has a malformed extent: %r" % (window_id, window))
+        if (start, end) in owned:
+            raise ValueError(
+                "two owned windows share interval [%#x, %#x): %s and %s"
+                % (start, end, owned[(start, end)]["id"], window_id))
+        owned[(start, end)] = window
+    return owned
 
 
 def corroborated_rows(root, owned):
@@ -32,31 +243,37 @@ def corroborated_rows(root, owned):
     their own records unchanged. A listing counts only while the named window
     is still owned with that extent. Keys are (work item, start, end).
     """
-    path = Path(root) / OVERLAP
+    root = Path(root).resolve()
+    path = root / OVERLAP
     if not owned or not path.is_file():
         return {}
+    if not path.resolve().is_relative_to(root):
+        raise ValueError("overlap accounting resolves outside the repository")
     accepted = {}
-    for packet in json.loads(path.read_text())["packets"]:
-        for row in packet["rows"]:
-            key = int(row["start"], 16), int(row["end"], 16)
-            owner = owned.get(key)
-            if owner and owner["id"] in row["registered_exact"]:
-                accepted[(packet["work_item"],) + key] = owner
+    for work_item, start, end, exact in validate_overlap(_loads(path.read_bytes())):
+        owner = owned.get((start, end))
+        if owner and owner["id"] in exact:
+            accepted[(work_item, start, end)] = owner
     return accepted
 
 
 def same_source(owner, digest):
     """A linked placement can supersede the very same unlinked body."""
-    if digest == owner["source"]["body_sha256"]:
+    if not isinstance(owner, dict) or not _is_digest(digest):
+        return False
+    source = owner.get("source")
+    if isinstance(source, dict) and digest == source.get("body_sha256"):
         return True
     prior = owner.get("prior_candidate")
-    if not prior or not digest:
+    if not isinstance(prior, dict):
         return False
     # Some records store only the fields changed during linking. Explicit
     # identity fields must still describe the registered target interval.
-    return (all(prior.get(key, owner[key]) == owner[key]
+    prior_source = prior.get("source")
+    return (all(prior.get(key, owner.get(key)) == owner.get(key)
                 for key in ("id", "start", "end", "target_body_sha256"))
-            and prior.get("source", {}).get("body_sha256") == digest)
+            and isinstance(prior_source, dict)
+            and prior_source.get("body_sha256") == digest)
 
 
 def repeats_body(owned, packet, row):
@@ -65,27 +282,31 @@ def repeats_body(owned, packet, row):
     This only affects scans of peer evidence. Registry intervals and counts
     are checked independently, including overlaps with any other owner.
     """
-    if not owned or not isinstance(packet, dict) or packet.get("target_sha256") != NODE115:
+    if not owned or not isinstance(packet, dict) \
+            or packet.get("target_sha256") != NODE115 \
+            or not isinstance(row, dict):
         return False
     start, end = row.get("start"), row.get("end")
-    if (type(start) is not int or type(end) is not int or "comparison" not in row
+    if (type(start) is not int or type(end) is not int or start < 0 or end <= start
+            or "comparison" not in row
             or "id" in row or "source_length" in row):
         return False
     owner = owned.get((start, end))
-    if not owner or row.get("target_body_sha256") != owner["target_body_sha256"]:
+    if not isinstance(owner, dict) \
+            or row.get("target_body_sha256") != owner.get("target_body_sha256"):
         return False
     size, digest = row.get("source_size"), row.get("source_body_sha256")
-    if type(size) is not int or size <= 0 or not isinstance(digest, str) or len(digest) != 64:
-        return False
-    if any(c not in "0123456789abcdef" for c in digest):
+    if type(size) is not int or size <= 0 or not _is_digest(digest):
         return False
     result = row["comparison"]
     if result is None:
         return size != end - start
-    if not isinstance(result, dict) or result.get("bytes") != size or size != end - start:
+    if not isinstance(result, dict) or type(result.get("bytes")) is not int \
+            or result.get("bytes") != size or size != end - start:
         return False
     if result.get("relocation_qualified") is False:
         offsets = result.get("non_relocation_difference_offsets")
         return (isinstance(offsets, list) and bool(offsets)
+                and len(set(offsets)) == len(offsets)
                 and all(type(i) is int and 0 <= i < size for i in offsets))
     return result.get("relocation_qualified") is True and same_source(owner, digest)
