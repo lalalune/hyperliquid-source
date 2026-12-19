@@ -1,0 +1,17 @@
+[
+ {
+  "role": "lock-guarded peer status state: four hash sets, a name, an optional last error and an optional record writer",
+  "rust_type": "std::sync::RwLock<S425>",
+  "codegen_units": 16,
+  "symbol": "drop_in_place\\$LT\\$std..sync..poison..rwlock..RwLock\\$LT\\$m..g5..S425\\$GT\\$\\$GT\\$",
+  "bytes": 425,
+  "addresses": [
+   {
+    "start": "0x5a59fb0",
+    "component": "node-runtime",
+    "dependency": "rust-core",
+    "owner_evidence": "callers 0x5a62220 (child peers status task, node/src/gossip_rpc.rs), 0x5a5e290 (node-runtime), the vtable drop slot 0x5a5c3f0 and the Arc drop_slow 0x5a8e750"
+   }
+  ]
+ }
+]
