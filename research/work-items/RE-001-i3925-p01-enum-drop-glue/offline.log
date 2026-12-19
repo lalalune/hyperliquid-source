@@ -1,0 +1,11 @@
+$ sh research/work-items/RE-001-i3925-p01-enum-drop-glue/rebuild.sh $TMPDIR/dgp2
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 23.79s
+verified 1 windows 63 bytes 47 raw-equal; 47 one-bit changes rejected
+rebuild gives the same 1 bodies
+$ python3 -B research/work-items/RE-001-i3925-p01-enum-drop-glue/packet.py --verify
+verified 1 windows 63 bytes 47 raw-equal; 47 one-bit changes rejected
+$ python3 -B research/work-items/RE-001-i3925-p01-enum-drop-glue/packet.py --sizes $TMPDIR/dgp2/release/deps drop_in_place.*(enum_drop_glue..E|BTreeMap)
+63 _ZN4core3ptr49drop_in_place$LT$hl_node115_enum_drop_glue..E$GT$
+845 _ZN4core3ptr99drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$$u5b$u64$u3b$$u20$3$u5d$$C$u64$GT$$GT$
