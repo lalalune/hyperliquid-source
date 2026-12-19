@@ -111,5 +111,67 @@ class ExactCallTargetTest(unittest.TestCase):
             self.assertEqual(packet.call_target(b'', 0x1000, 'rel'), 0x1000 + 5 - 10)
 
 
+
+from unittest import mock
+
+
+class TruncatedInputRegressionTests(unittest.TestCase):
+    def test_call_target_refuses_short_reads(self):
+        with mock.patch.object(packet, 'read_va', return_value=bytes.fromhex('ff150a000000')):
+            self.assertEqual(packet.call_target(b'', 0x1000, 'slot'), 0x1000 + 6 + 10)
+            with self.assertRaises(ValueError):
+                packet.call_target(bytearray(b''), 0x1000, 'slot')
+        for raw, kind in ((b'\xff\x15\x0a', 'slot'), (b'\xe8\xf6', 'rel'), (b'', 'rel')):
+            with mock.patch.object(packet, 'read_va', return_value=raw):
+                with self.assertRaises(ValueError):
+                    packet.call_target(b'', 0x1000, kind)
+
+    def test_relative_relocations_refuses_truncated_sections(self):
+        rela25 = [{'name': '.rela.dyn', 'type': 4, 'address': 0x300000, 'offset': 0, 'size': 25}]
+        with mock.patch.object(packet, 'sections', lambda data: rela25):
+            with self.assertRaises(ValueError):
+                packet.relative_relocations(b'\x00' * 25)
+        rela48 = [{'name': '.rela.dyn', 'type': 4, 'address': 0x300000, 'offset': 0, 'size': 48}]
+        with mock.patch.object(packet, 'sections', lambda data: rela48):
+            with self.assertRaises(ValueError):
+                packet.relative_relocations(b'\x00' * 24)
+
+    def test_twin_diff_and_fixed_refuse_short_input(self):
+        with mock.patch.object(packet, 'read_va', lambda d, va, n: b'\x55\x41'):
+            with self.assertRaises(ValueError):
+                packet.twin_diff(b'xx')
+        with mock.patch.object(packet, 'read_va', lambda d, va, n: b'\x90' * n):
+            with self.assertRaises(ValueError):
+                packet.fixed(b'xx', 0x1000, '')
+
+    def _bind(self, fdes):
+        census = {t: list(v) for t, v in packet.CENSUS.items()}
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+                mock.patch.object(packet, 'call_target', lambda d, va, k: packet.CALLS[va][1]), \
+                mock.patch.object(packet, 'relative_relocations', lambda d: {packet.SELECT_SLOT: packet.SELECT}), \
+                mock.patch.object(packet, 'direct_calls', lambda d, t: census[t]), \
+                mock.patch.object(packet, 'twin_diff', lambda d: ([2], [(0x24, 0x1000)])):
+            return packet.bind(b'xx', fdes)
+
+    def test_bind_validates_endpoint_fde_records(self):
+        good = [{'start': packet.SELECT, 'end': 0x5A6C8EC}, {'start': packet.A_WRAP, 'end': 0x5A090C2}]
+        self.assertEqual(self._bind(good)['task'], 'RE-008')
+        # An end on a non-endpoint record is never read by the binder.
+        self.assertEqual(self._bind(good + [{'start': 0x600000}])['task'], 'RE-008')
+        for bad in ([{'end': 1}] + good,
+                    [{'start': float(packet.SELECT), 'end': 0x5A6C8EC}, good[1]], None):
+            with self.assertRaises(ValueError):
+                self._bind(bad)
+
+    def test_render_rejects_fabricated_values(self):
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+    def test_render_refuses_non_dict(self):
+        with self.assertRaises(ValueError):
+            packet.render([1])
+
 if __name__ == '__main__':
     unittest.main()
