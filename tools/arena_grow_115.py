@@ -118,6 +118,37 @@ def _u64(value):
     return value & U64
 
 
+def _qword(value, name):
+    """Read a modelled qword field or hook result at native
+    width: exact integers only. A bool/float/duck spelling must
+    not alias a region address, a dormancy qword or a counter
+    the binary reads as a qword."""
+    if type(value) is not int:
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & U64
+
+
+def _slot(obj, name):
+    """Read a modelled field slot; a slot deleted after
+    construction is a clean refusal, not a raw AttributeError
+    after the append already landed."""
+    try:
+        return getattr(obj, name)
+    except AttributeError:
+        raise ValueError("missing slot %r" % name)
+
+
+def _hook(hooks, name):
+    hook = _slot(hooks, name)
+    if not callable(hook):
+        raise ValueError("hook %r is not callable" % name)
+    return hook
+
+
+def _field(obj, name):
+    return _qword(_slot(obj, name), name)
+
+
 def _i64(value):
     value &= U64
     return value - (1 << 64) if value >= (1 << 63) else value
@@ -151,10 +182,10 @@ class NotifyTracker:
     """
 
     def __init__(self, head, counter=0, head_first=0, head_late=0):
-        self.head = head
-        self.counter = counter
-        self.head_first = head_first
-        self.head_late = head_late
+        self.head = _qword(head, "head")
+        self.counter = _qword(counter, "counter")
+        self.head_first = _qword(head_first, "head_first")
+        self.head_late = _qword(head_late, "head_late")
 
 
 class ArenaGrow:
@@ -173,17 +204,34 @@ class ArenaGrow:
                  finish_node_addr=None, used=0, notify=None,
                  map_size_field=None):
         self.hooks = hooks
-        self.map_address = map_address
-        self.map_slots = list(map_slots)
+        self.map_address = _qword(map_address, "map_address")
+        if type(map_slots) not in (list, tuple):
+            raise ValueError("map_slots is not a slot list: %r"
+                             % (map_slots,))
+        self.map_slots = [_qword(v, "map slot") for v in map_slots]
         # The +0x870 field itself; normally len(map_slots), but a
         # caller may state it independently to reproduce the
         # native arithmetic on fabricated field values.
+        if map_size_field is not None and type(map_size_field) is not int:
+            raise ValueError("map_size is not a qword: %r"
+                             % (map_size_field,))
         self.map_size = len(self.map_slots) if map_size_field is None \
             else map_size_field
+        for _name, _value in (("start_node_index", start_node_index),
+                              ("finish_node_index", finish_node_index),
+                              ("start_cur", start_cur),
+                              ("start_first", start_first),
+                              ("start_last", start_last),
+                              ("finish_cur", finish_cur),
+                              ("finish_first", finish_first),
+                              ("finish_last", finish_last),
+                              ("used", used)):
+            if type(_value) is not int:
+                raise ValueError("%s is not a qword: %r" % (_name, _value))
         if start_node_addr is None:
-            start_node_addr = map_address + 8 * start_node_index
+            start_node_addr = self.map_address + 8 * start_node_index
         if finish_node_addr is None:
-            finish_node_addr = map_address + 8 * finish_node_index
+            finish_node_addr = self.map_address + 8 * finish_node_index
         self.start_node = start_node_addr
         self.start_cur = start_cur
         self.start_first = start_first
@@ -203,7 +251,8 @@ class ArenaGrow:
         """0x60d5000 via the 0x60d5050 wrapper (flag byte 1)."""
         if size == 0:
             return (0, 0)
-        addr = self.hooks.mmap(size, MMAP_PROT, MMAP_FLAGS)
+        addr = _qword(_hook(_slot(self, "hooks"), "mmap")(
+            size, MMAP_PROT, MMAP_FLAGS), "mmap result")
         if addr == MAP_FAILED:
             addr = 0
         return (addr, size)
@@ -211,7 +260,8 @@ class ArenaGrow:
     def _destroy_region(self, descriptor):
         """0x60d4f70: munmap when the address qword is nonzero."""
         if descriptor[0] != 0:
-            self.hooks.munmap(descriptor[0], descriptor[1])
+            _hook(_slot(self, "hooks"), "munmap")(
+                descriptor[0], descriptor[1])
 
     def _install(self, chunk_address, offset, slot):
         """0x60d4fe0 + 0x60d4fa0: zero the destination, move-assign.
@@ -220,34 +270,49 @@ class ArenaGrow:
         descriptor previously in the slot is dropped silently.
         Returns the source slot after the move (always (0, 0)).
         """
-        self.chunks.setdefault(chunk_address, {})[offset] = slot
+        chunks = _slot(self, "chunks")
+        if type(chunks) is not dict:
+            raise ValueError("chunks is not a dict: %r" % (chunks,))
+        chunks.setdefault(chunk_address, {})[offset] = slot
         return (0, 0)
 
     # -- notify callee (window 0x605e830) --------------------------
 
     def _notify(self, size):
-        tracker = self.notify
-        if tracker.head_first == 0 and tracker.head_late == 0:
+        tracker = _slot(self, "notify")
+        if _field(tracker, "head_first") == 0 \
+                and _field(tracker, "head_late") == 0:
             return
-        tracker.counter = _u64(tracker.counter + size)
-        self.hooks.wake(tracker.head)
+        tracker.counter = _u64(_field(tracker, "counter") + size)
+        _hook(_slot(self, "hooks"), "wake")(_field(tracker, "head"))
 
     # -- deque append internals ------------------------------------
 
     def _node_index(self, node_address):
-        return _sar(node_address - self.map_address, 3)
+        return _sar(node_address - _field(self, "map_address"), 3)
+
+    def _map_slot(self, index):
+        slots = _slot(self, "map_slots")
+        if type(slots) is not list:
+            raise ValueError("map_slots is not a list: %r" % (slots,))
+        if not 0 <= index < len(slots):
+            raise ValueError("map slot %d out of range" % index)
+        return _qword(slots[index], "map slot")
 
     def _deque_size(self):
         """Element count exactly as the auxiliary path computes it."""
-        span = _i64(self.finish_node - self.start_node)
+        span = _i64(_field(self, "finish_node")
+                    - _field(self, "start_node"))
         count = _sar(span, 3)
         # cmp $1, finish.node / adc $-1: subtract 1, plus the
         # borrow, which is set only when finish.node is zero.
-        if _u64(self.finish_node) >= 1:
+        if _field(self, "finish_node") >= 1:
             count -= 1
         total = _u64(count << 5)
-        total = _u64(total + _sar(self.finish_cur - self.finish_first, 4))
-        total = _u64(total + _sar(self.start_last - self.start_cur, 4))
+        total = _u64(total + _sar(_field(self, "finish_cur")
+                                  - _field(self, "finish_first"), 4))
+        total = _u64(total + _sar(_field(self, "start_last")
+                                  - _field(self, "start_cur"), 4))
         return total
 
     def _append_aux(self, slot):
@@ -258,9 +323,11 @@ class ArenaGrow:
         """
         if self._deque_size() == DEQUE_MAX_SIZE:
             raise LengthError(LENGTH_ERROR_MESSAGE)
-        span_count = _sar(self.finish_node - self.start_node, 3)
-        finish_index = _sar(self.finish_node - self.map_address, 3)
-        slots_after = _i64(self.map_size) - finish_index
+        span_count = _sar(_field(self, "finish_node")
+                          - _field(self, "start_node"), 3)
+        finish_index = _sar(_field(self, "finish_node")
+                            - _field(self, "map_address"), 3)
+        slots_after = _i64(_field(self, "map_size")) - finish_index
         if slots_after <= 1:
             slot = self._grow_map(slot, span_count)
         return self._install_chunk(slot)
@@ -268,11 +335,11 @@ class ArenaGrow:
     def _grow_map(self, slot, span_count):
         """The map-reallocation half of push_back_aux (0x605d1a0 on)."""
         new_num_nodes = _u64(span_count + 2)
-        map_size = self.map_size
+        map_size = _field(self, "map_size")
         if _u64(new_num_nodes * 2) < map_size:
             # Recenter inside the existing map (0x605d2b0).
             shift = _u64(map_size - new_num_nodes) >> 1
-            new_start = self.map_address + 8 * shift
+            new_start = _field(self, "map_address") + 8 * shift
             self._move_nodes(new_start, span_count)
             self._refresh_iterators(new_start, span_count)
             return slot
@@ -287,19 +354,21 @@ class ArenaGrow:
                 if (new_map_size >> 0x3D) == 0:
                     raise BadAlloc("bad_alloc")
                 raise BadArrayNewLength("bad_array_new_length")
-        new_map = self.hooks.operator_new(alloc_bytes)
+        new_map = _qword(_hook(_slot(self, "hooks"), "operator_new")(
+            alloc_bytes), "operator new result")
         new_slots = [0] * new_map_size
         start_off = _u64(new_map_size - new_num_nodes) >> 1
-        span_incl = _i64(self.finish_node + 8 - self.start_node)
-        old_start_index = self._node_index(self.start_node)
+        span_incl = _i64(_field(self, "finish_node") + 8
+                         - _field(self, "start_node"))
+        old_start_index = self._node_index(_field(self, "start_node"))
         if span_incl > 8:
             for k in range(span_incl // 8):
-                new_slots[start_off + k] = self.map_slots[
-                    old_start_index + k]
+                new_slots[start_off + k] = self._map_slot(
+                    old_start_index + k)
         elif span_incl == 8:
-            new_slots[start_off] = self.map_slots[old_start_index]
-        self.hooks.operator_delete(self.map_address,
-                                   _u64(map_size * 8))
+            new_slots[start_off] = self._map_slot(old_start_index)
+        _hook(_slot(self, "hooks"), "operator_delete")(
+            _field(self, "map_address"), _u64(map_size * 8))
         self.map_address = new_map
         self.map_slots = new_slots
         self.map_size = new_map_size
@@ -309,40 +378,60 @@ class ArenaGrow:
 
     def _move_nodes(self, new_start, span_count):
         """memmove of the node span within the current map."""
-        src = self._node_index(self.start_node)
+        src = self._node_index(_field(self, "start_node"))
         dst = self._node_index(new_start)
-        span_incl = _i64(self.finish_node + 8 - self.start_node)
+        span_incl = _i64(_field(self, "finish_node") + 8
+                         - _field(self, "start_node"))
+        slots = _slot(self, "map_slots")
+        if type(slots) is not list:
+            raise ValueError("map_slots is not a list: %r" % (slots,))
         if span_incl > 8:
-            moved = [self.map_slots[src + k]
+            moved = [self._map_slot(src + k)
                      for k in range(span_incl // 8)]
             for k, value in enumerate(moved):
-                self.map_slots[dst + k] = value
+                if not 0 <= dst + k < len(slots):
+                    raise ValueError("map slot %d out of range"
+                                     % (dst + k))
+                slots[dst + k] = value
         elif span_incl == 8:
-            self.map_slots[dst] = self.map_slots[src]
+            if not 0 <= dst < len(slots):
+                raise ValueError("map slot %d out of range" % dst)
+            slots[dst] = self._map_slot(src)
 
     def _refresh_iterators(self, new_start, span_count):
         """Node/first/last refresh shared by both map paths."""
-        span_bytes = _i64(self.finish_node - self.start_node)
+        span_bytes = _i64(_field(self, "finish_node")
+                          - _field(self, "start_node"))
         self.start_node = new_start
         self.finish_node = new_start + span_bytes
-        start_chunk = self.map_slots[self._node_index(self.start_node)]
+        start_chunk = self._map_slot(self._node_index(self.start_node))
         self.start_first = start_chunk
         self.start_last = start_chunk + NODE_BYTES
-        finish_chunk = self.map_slots[self._node_index(self.finish_node)]
+        finish_chunk = self._map_slot(self._node_index(self.finish_node))
         self.finish_first = finish_chunk
         self.finish_last = finish_chunk + NODE_BYTES
 
     def _install_chunk(self, slot):
         """0x605d144: fresh chunk, append, advance finish (0x605d069
         stores the returned value into finish.cur afterwards)."""
-        chunk = self.hooks.operator_new(NODE_BYTES)
-        finish_index = self._node_index(self.finish_node)
-        self.map_slots[finish_index + 1] = chunk
-        self.chunks.setdefault(chunk, {})
-        offset = self.finish_cur - self.finish_first
-        slot = self._install(self.finish_first, offset, slot)
-        self.finish_node = self.finish_node + 8
-        installed = self.map_slots[self._node_index(self.finish_node)]
+        chunk = _qword(_hook(_slot(self, "hooks"), "operator_new")(
+            NODE_BYTES), "operator new result")
+        finish_index = self._node_index(_field(self, "finish_node"))
+        slots = _slot(self, "map_slots")
+        if type(slots) is not list:
+            raise ValueError("map_slots is not a list: %r" % (slots,))
+        if not 0 <= finish_index + 1 < len(slots):
+            raise ValueError("map slot %d out of range"
+                             % (finish_index + 1))
+        slots[finish_index + 1] = chunk
+        chunks = _slot(self, "chunks")
+        if type(chunks) is not dict:
+            raise ValueError("chunks is not a dict: %r" % (chunks,))
+        chunks.setdefault(chunk, {})
+        offset = _field(self, "finish_cur") - _field(self, "finish_first")
+        slot = self._install(_field(self, "finish_first"), offset, slot)
+        self.finish_node = _field(self, "finish_node") + 8
+        installed = self._map_slot(self._node_index(self.finish_node))
         self.finish_first = installed
         self.finish_last = installed + NODE_BYTES
         return slot, installed
@@ -365,15 +454,48 @@ class ArenaGrow:
             self._destroy_region(slot)  # epilogue destroy: a no-op
             return 0
         try:
-            if self.finish_cur != self.finish_last - DESCRIPTOR_BYTES:
-                offset = self.finish_cur - self.finish_first
-                slot = self._install(self.finish_first, offset, slot)
-                new_finish_cur = _u64(self.finish_cur + DESCRIPTOR_BYTES)
+            # Validate every slot/qword the append and notify
+            # arms read before the first write lands, so a
+            # refusal leaves the object unchanged (the cleanup
+            # pad below unmaps the produced region). The wake
+            # callee's own throw still propagates after the
+            # append, exactly as the LSDA pad models it.
+            for _name in ("map_address", "map_size", "start_node",
+                          "start_cur", "start_first", "start_last",
+                          "finish_node", "finish_cur", "finish_first",
+                          "finish_last", "used"):
+                _field(self, _name)
+            if type(_slot(self, "map_slots")) is not list:
+                raise ValueError("map_slots is not a list")
+            if type(_slot(self, "chunks")) is not dict:
+                raise ValueError("chunks is not a dict")
+            hooks = _slot(self, "hooks")
+            _hook(hooks, "munmap")
+            aux = _field(self, "finish_cur") \
+                == _field(self, "finish_last") - DESCRIPTOR_BYTES
+            if aux:
+                _hook(hooks, "operator_new")
+            tracker = _slot(self, "notify")
+            if tracker is not None:
+                for _name in ("head", "counter", "head_first",
+                              "head_late"):
+                    _field(tracker, _name)
+                if _field(tracker, "head_first") != 0 \
+                        or _field(tracker, "head_late") != 0:
+                    _hook(hooks, "wake")
+            if _field(self, "finish_cur") \
+                    != _field(self, "finish_last") - DESCRIPTOR_BYTES:
+                offset = _field(self, "finish_cur") \
+                    - _field(self, "finish_first")
+                slot = self._install(_field(self, "finish_first"),
+                                     offset, slot)
+                new_finish_cur = _u64(_field(self, "finish_cur")
+                                      + DESCRIPTOR_BYTES)
             else:
                 slot, new_finish_cur = self._append_aux(slot)
-            self.used = _u64(self.used + size)
+            self.used = _u64(_field(self, "used") + size)
             self.finish_cur = new_finish_cur
-            if self.notify is not None:
+            if _slot(self, "notify") is not None:
                 self._notify(size)
         except BaseException:
             # LSDA landing pad (0x605d395 -> cleanup 0x605cfd6):
@@ -386,15 +508,19 @@ class ArenaGrow:
     def elements(self):
         """All descriptors currently in the deque, in order."""
         out = []
-        first_index = self._node_index(self.start_node)
-        last_index = self._node_index(self.finish_node)
+        first_index = self._node_index(_field(self, "start_node"))
+        last_index = self._node_index(_field(self, "finish_node"))
+        chunks = _slot(self, "chunks")
+        if type(chunks) is not dict:
+            raise ValueError("chunks is not a dict: %r" % (chunks,))
         index = first_index
         while index <= last_index:
-            chunk = self.map_slots[index]
-            contents = self.chunks.get(chunk, {})
-            lo = self.start_cur if index == first_index else chunk
-            hi = self.finish_cur if index == last_index else \
-                chunk + NODE_BYTES
+            chunk = self._map_slot(index)
+            contents = chunks.get(chunk, {})
+            lo = _field(self, "start_cur") if index == first_index \
+                else chunk
+            hi = _field(self, "finish_cur") if index == last_index \
+                else chunk + NODE_BYTES
             offset = lo - chunk
             while offset < hi - chunk:
                 if offset in contents:
