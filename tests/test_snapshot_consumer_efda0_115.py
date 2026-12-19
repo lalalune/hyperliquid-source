@@ -172,6 +172,23 @@ class RenderTests(unittest.TestCase):
         self.assertIn("secs_since: 18446744072709",
                       subject.render_snapshot(snap, chain))
 
+    def test_exact_snapshot_key_set(self):
+        # Extra/non-string keys, a dict subclass and a missing
+        # field all refuse before any field is read.
+        chain = [{"slot": 0x1111, "value": 1}]
+
+        class LyingDict(dict):
+            pass
+
+        missing = _snapshot()
+        del missing["usage"]
+        for bad in (_snapshot(extra=1), LyingDict(_snapshot()),
+                    dict(_snapshot(), **{1: 2}), missing):
+            with self.assertRaises(ValueError):
+                subject.render_snapshot(bad, chain)
+        self.assertIn("Block cache ",
+                      subject.render_snapshot(_snapshot(), chain))
+
     def test_bad_shapes_raise(self):
         chain = [{"slot": 0x1111, "value": 1}]
         with self.assertRaises(ValueError):
