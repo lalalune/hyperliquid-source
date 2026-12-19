@@ -966,11 +966,11 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
                 let value = f.pop()?;
                 let (off, len) = (f.pop()?, f.pop()?);
                 let salt = if op == 0xf5 { Some(f.pop()?) } else { None };
+                if spec_cancun && len > U256::from_u64(MAX_INITCODE_SIZE as u64) {
+                    return Err(Halt::CreateInitCodeSizeLimit.into());
+                }
                 let (o, l) = f.range(off, len)?;
                 if spec_cancun {
-                    if l > MAX_INITCODE_SIZE {
-                        return Err(Halt::CreateInitCodeSizeLimit.into());
-                    }
                     f.charge(2 * words(l))?;
                 }
                 f.charge(32_000)?;
