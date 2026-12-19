@@ -251,6 +251,55 @@ def main():
     except ValueError:
         check("tuple event sink raises", True)
 
+    # 12. Lying subclasses refuse before any flag is cleared:
+    # owner/slots/chunks dict/list subclasses could spell the
+    # cursor, map slots or chunk, and Chunk/Entry subclasses
+    # could spell a key or swallow the +0x10 flag clear.
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            return {"cursor": 0x1000, "chunk_end": 0x1200,
+                    "end": 0x1200, "slots": [0x1000, 0x1200],
+                    "chunks": {0x1000: chunk(0x1000, [5] * 16)}}[key]
+        def get(self, key, default=None):
+            return chunk(0x1000, [5] * 16)
+
+    class LyingList(list):
+        def __getitem__(self, index):
+            return [0x1000, 0x1200][index]
+        def __len__(self):
+            return 2
+
+    class LyingChunk(Chunk):
+        pass
+
+    class LyingEntry(Entry):
+        pass
+
+    c0 = chunk(0x1000, [5] * 16)
+    lying_chunk = LyingChunk(0x1000, [Entry(5) for _ in range(16)])
+    lying_entry_chunk = Chunk(
+        0x1000, [LyingEntry(5)] + [Entry(5) for _ in range(15)])
+    for bad in (LyingDict(),
+                owner(0x1000, 0x1200, 0x1200, LyingList(),
+                      {0x1000: c0}),
+                owner(0x1000, 0x1200, 0x1200, [0x1000, 0x1200],
+                      LyingDict()),
+                owner(0x1000, 0x1200, 0x1200, [0x1000, 0x1200],
+                      {0x1000: lying_chunk}),
+                owner(0x1000, 0x1200, 0x1200, [0x1000, 0x1200],
+                      {0x1000: lying_entry_chunk})):
+        events = []
+        try:
+            flag_clear(bad, 100, events)
+            check("lying subclass owner/slots/chunks/chunk/entry raises",
+                  False)
+        except ValueError:
+            check("lying subclass owner/slots/chunks/chunk/entry raises",
+                  True)
+        check("lying subclass walk emits no events", events == [])
+    check("lying subclass walk clears nothing",
+          all(e.flag == 1 for e in c0.entries))
+
     print("%d checks pass" % len(CHECKS))
 
 
