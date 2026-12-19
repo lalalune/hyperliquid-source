@@ -385,39 +385,100 @@ def handler_fill(target):
     return bytes(out[:128])
 
 
+def _exact_params(params, keys):
+    if type(params) is not dict:
+        raise ValueError('params must be an exact dict')
+    for key in keys:
+        if key not in params:
+            raise ValueError('params is missing %s' % key)
+    return params
+
+
+def _exact_now(pair):
+    if type(pair) not in (list, tuple) or len(pair) != 2:
+        raise ValueError('now entries must be exact (seconds, nanoseconds) pairs')
+    seconds, nanos = pair
+    if type(seconds) is not int or type(nanos) is not int:
+        raise ValueError('now entries must hold exact ints')
+    return (seconds, nanos)
+
+
 def accepts(tag, nows, params=REAL):
     """Input domain the reconstruction speaks about (tags with a table slot)."""
+    _exact_params(params, ('base', 'sentinel'))
+    if type(params['base']) is not int or type(params['sentinel']) is not int:
+        raise ValueError('params base/sentinel must be exact ints')
+    if type(tag) is not int:
+        raise ValueError('tag must be an exact int')
+    if tag < 0:
+        return False
     if tag >= params['base']:
         if tag - params['base'] >= 92:
             return False
-    return all(0 <= ns < params['sentinel'] for _, ns in nows)
+    if type(nows) not in (list, tuple):
+        raise ValueError('nows must be an exact sequence')
+    return all(0 <= _exact_now(pair)[1] < params['sentinel'] for pair in nows)
 
 
 def model(tag, flag, nows, ptrs, params=REAL):
+    _exact_params(params, ('base', 'default', 'mask', 'maxbit', 'sentinel',
+                           'flag_arg', 'flag_polarity', 'timed_always',
+                           'timed_never', 'swap_record', 'skip_second_now',
+                           'handlers', 'no_extra', 'arg_loads', 'tag_pointer'))
+    for key in ('base', 'default', 'mask', 'maxbit', 'sentinel', 'flag_arg'):
+        if type(params[key]) is not int:
+            raise ValueError('params %s must be an exact int' % key)
+    if type(tag) is not int:
+        raise ValueError('tag must be an exact int')
+    if tag < 0 or (tag >= params['base'] and tag - params['base'] >= 92):
+        raise ValueError('tag is outside the modelled domain')
+    if type(ptrs) not in (list, tuple) or len(ptrs) != 4 or any(type(p) is not int for p in ptrs):
+        raise ValueError('ptrs must hold four exact ints')
+    if type(nows) not in (list, tuple):
+        raise ValueError('nows must be an exact sequence')
+    if type(params['handlers']) not in (list, tuple):
+        raise ValueError('handlers must be an exact sequence')
+    if type(params['no_extra']) not in (list, tuple, set, frozenset) or \
+            type(params['tag_pointer']) not in (list, tuple, set, frozenset):
+        raise ValueError('arm sets must be exact containers')
+    if type(params['arg_loads']) is not dict:
+        raise ValueError('arg_loads must be an exact dict')
     out_p, ctx, ctx2, tag_p = ptrs
     index = tag - params['base'] if tag >= params['base'] else params['default']
+    if index < 0 or index >= len(params['handlers']):
+        raise ValueError('tag index is outside the handler table')
     low = ((tag - params['base']) & 0xff) if tag >= params['base'] else params['default']
     gated = low <= params['maxbit'] and (params['mask'] >> low) & 1
     trace = []
     timed = True
     if gated and not params['timed_always']:
+        if type(flag) is not int:
+            raise ValueError('flag must be an exact int')
         trace.append(('flag', params['flag_arg']))
-        timed = bool(flag) == params['flag_polarity']
+        timed = (flag != 0) == params['flag_polarity']
     if params['timed_never']:
         timed = False
     nows = list(nows)
+
+    def take_now():
+        if not nows:
+            raise ValueError('timed arm is missing its now entry')
+        return _exact_now(nows.pop(0))
+
     start = None
     if timed:
         trace.append(('now', 1))
-        start = nows.pop(0)
+        start = take_now()
     r8 = None
     if index in params['no_extra']:
         spec = params['arg_loads'].get(index)
         if spec is None:
             extra = ('none', tag_p)
         else:
-            extra = payload_at(*spec[0])
-            r8 = payload_at(*spec[1]) if spec[1] else None
+            if type(spec) not in (list, tuple) or len(spec) != 2:
+                raise ValueError('arg load spec must be an exact pair')
+            extra = payload_at(*_exact_now(spec[0]))
+            r8 = payload_at(*_exact_now(spec[1])) if spec[1] is not None else None
     else:
         extra = tag_p if index in params['tag_pointer'] else tag_p + 8
     target = params['handlers'][index]
@@ -427,30 +488,46 @@ def model(tag, flag, nows, ptrs, params=REAL):
     if timed and start[1] != params['sentinel']:
         if not params['skip_second_now']:
             trace.append(('now', 1))
-        end = nows.pop(0) if not params['skip_second_now'] else start
+        end = take_now() if not params['skip_second_now'] else start
         a, b = (start, end) if params['swap_record'] else (end, start)
         trace.append(('record', (a[0], a[1]), (b[0], b[1])))
     return tuple(trace), handler_fill(target)
 
 
+def _strict_eq(a, b):
+    if type(a) is not type(b):
+        return False
+    if type(a) is tuple:
+        return len(a) == len(b) and all(_strict_eq(x, y) for x, y in zip(a, b))
+    return a == b
+
+
 def compare(real, mod, extra_ok=True):
     """Equality of (trace, result) ignoring rcx for arms that do not set it."""
+    if type(real) is not tuple or len(real) != 3 or type(mod) is not tuple or len(mod) != 2:
+        return False
     t1, o1, ok = real
     t2, o2 = mod
-    if not ok or o1 != o2 or len(t1) != len(t2):
+    if ok is not True or type(o1) is not bytes or type(o2) is not bytes or o1 != o2:
+        return False
+    if type(t1) is not tuple or type(t2) is not tuple or len(t1) != len(t2):
         return False
     for a, b in zip(t1, t2):
+        if type(a) is not tuple or type(b) is not tuple or not a or not b:
+            return False
         if a[0] == 'handler':
-            if a[:5] != b[:5]:
+            if len(a) < 7 or len(b) < 7 or not _strict_eq(a[:5], b[:5]):
                 return False
-            if isinstance(b[5], tuple):
+            if type(b[5]) is tuple:
+                if len(b[5]) != 2 or type(b[5][1]) is not int or type(a[5]) is not int:
+                    return False
                 if a[5] in (b[5][1], b[5][1] + 8):
                     return False
-            elif a[5] != b[5]:
+            elif not _strict_eq(a[5], b[5]):
                 return False
-            if b[6] is not None and a[6] != b[6]:
+            if b[6] is not None and not _strict_eq(a[6], b[6]):
                 return False
-        elif a != b:
+        elif not _strict_eq(a, b):
             return False
     return True
 
