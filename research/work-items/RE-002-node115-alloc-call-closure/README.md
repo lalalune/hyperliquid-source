@@ -130,6 +130,21 @@ Inference: no alloc window has a known unwind difference other than the one call
 explains (codegen-unit split). The remaining 1,831 windows are not compared, not shown different. Closing them is a
 rerun of the survey tool over those packets, not new reverse engineering.
 
+## Data that names alloc code ([vtables.py](vtables.py), [vtable-summary.json](vtable-summary.json), [vtable-refs.tsv](vtable-refs.tsv))
+
+Method: every `R_X86_64_RELATIVE` relocation outside `.got` whose addend is the start of one of the 10,372 alloc windows
+in unwind-projection.tsv is a slot in data that names alloc code. Each slot is placed in its object from
+RE-002-node115-data-objects (objects.tsv.xz; rows and digest pinned in [vtable-projection.tsv](vtable-projection.tsv)).
+
+Observations: 213 slots, all in `.data.rel.ro`, name 176 alloc functions; 0 slots lie outside a known object. The
+slots sit in 166 Rust vtables (7,744 B, 2,328 B equal per the data-object partition) and 4 function pointer tables
+(192 B, 0 equal). 122 of the 170 objects have no equal byte yet. vtable-refs.tsv lists every object with its
+owners column from the partition, the number of alloc slots and the alloc functions named.
+
+Inference: the vtable bytes are compared by RE-002-node115-data-objects, whose harness list predates most alloc windows
+(see the data reference section). A rerun with the alloc harnesses is expected to raise the equal bytes; not done here.
+Owners such as `(uncompared function)` mean another slot of the same vtable is still open.
+
 ## Unknowns
 
 - Register-indirect calls (vtables, closures through `call reg`) are not followed.
@@ -144,5 +159,6 @@ python3 research/work-items/RE-002-node115-alloc-call-closure/closure.py --refre
 python3 research/work-items/RE-002-node115-alloc-call-closure/data.py
 python3 research/work-items/RE-002-node115-alloc-call-closure/got.py
 python3 research/work-items/RE-002-node115-alloc-call-closure/unwind.py
+python3 research/work-items/RE-002-node115-alloc-call-closure/vtables.py
 python3 tools/run_tests.py --only tests/test_alloc_call_closure_115.py
 ```

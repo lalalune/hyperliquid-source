@@ -61,6 +61,15 @@ class AllocCallClosure(unittest.TestCase):
         self.assertEqual(s["by_status"]["equal"], dict(windows=8510, bytes=5256981))
         self.assertEqual(s["by_status"]["call-site-ranges"]["windows"], 1)
 
+    def test_vtable_slots(self):
+        out = subprocess.run([sys.executable, str(PACKET / "vtables.py")], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        s = json.loads((PACKET / "vtable-summary.json").read_text())
+        self.assertEqual(s["slots"], 213)
+        self.assertEqual(s["alloc_functions_named"], 176)
+        self.assertEqual(s["objects"], 170)
+        self.assertEqual(s["slots_outside_any_object"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
