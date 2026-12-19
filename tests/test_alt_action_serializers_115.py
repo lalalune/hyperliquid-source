@@ -178,7 +178,9 @@ class ActionSerializers(unittest.TestCase):
         mine = [w for w in shard if w['source']['path'].startswith(packet.REL + '/')]
         called = packet.action_called(self.image, self.records)
         again, other = packet.reused(self.records), packet.reuse_withdrawn(self.records)[1]
-        want = {r['start']: packet.window(i, r, self.image, called, again, other) for i, r in enumerate(self.records)}
+        differs = packet.callee_identity()[1]
+        want = {r['start']: packet.window(i, r, self.image, called, again, other, differs)
+                for i, r in enumerate(self.records)}
         self.assertGreater(len(mine), 0)
         for window in mine:
             self.assertEqual(window, want[window['start']])
@@ -220,8 +222,10 @@ class ActionSerializers(unittest.TestCase):
                     mock.patch.object(packet, 'load_registry', lambda root: dict(windows=[])):
                 packet.register(self.image, self.records)
             added = {w['start'] for w in json.loads(path.read_text())['windows']}
-        # Copies whose callees differ from their canonical (RE-005 reuse callee audit) stay out too.
-        withdrawn = packet.reuse_withdrawn(self.records)[0] & set(r['start'] for r in self.records)
+        # Copies whose callees differ from their canonical (RE-005 reuse callee audit) stay out too, and so do
+        # records whose #115 callee is identified as another function (RE-010-i3912-serializer-callee-identity).
+        withdrawn = ((packet.reuse_withdrawn(self.records)[0] | packet.callee_identity()[0])
+                     & set(r['start'] for r in self.records))
         self.assertGreater(len(withdrawn), 0)
         self.assertEqual(len(added), len(self.records) - len(vendored | withdrawn))
         self.assertFalse(added & vendored)

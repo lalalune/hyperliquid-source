@@ -35,6 +35,8 @@ CRATE = 'node115_alt_trading'
 VENDORED = '_ZN36node115_alt_trading_action_serialize3hex'
 PC32, PLT32 = 2, 4
 TRIPLE = 'x86_64-unknown-linux-gnu'
+CALLEES = ROOT / 'research/work-items/RE-010-i3912-serializer-callee-identity/table.json'
+DIFFERS = '#115 calls another function than this source at some call sites (RE-010-i3912-serializer-callee-identity)'
 # Cargo hashes the absolute path of path dependencies into crate names, and rustc orders equal codegen
 # units by name. Every checkout therefore builds through this one path.
 FIXED = Path('/tmp/node115-re010-action-serializers')
@@ -314,7 +316,7 @@ def own_component(symbol):
     return TYPE_OWNER.get(name[-1], 'action-wire') if name else 'action-wire'
 
 
-def window(index, record, image, called=frozenset(), reuse=frozenset(), other=frozenset()):
+def window(index, record, image, called=frozenset(), reuse=frozenset(), other=frozenset(), differs=frozenset()):
     start, evidence = record['start'], f'{REL}/comparison.json'
     name = re.findall(r'\.\.(\w+?)(?:\$GT\$|\$u20\$as)', record['symbol']) if own(record['symbol']) else []
     attributed = bool(name) or own(record['symbol']) or start in called
@@ -322,6 +324,7 @@ def window(index, record, image, called=frozenset(), reuse=frozenset(), other=fr
             f'Serializer generic instantiated for an Action payload ({record["symbol"]})' if attributed else
             f'serde/rmp-serde generic instance, caller not established ({record["symbol"]})')
     what += ' (same compiled body as a lower copy, but some callees differ: another serializer)' if start in other else ''
+    what += f' ({DIFFERS})' if start in differs else ''
     extra = {} if own(record['symbol']) else {'dependency': 'vendored-crates'}
     return dict(id=f'node115-alt-action-serialize-{start:x}', label=what,
                 component=own_component(record['symbol']) if attributed else 'foundation', **extra, target='node115',
@@ -361,6 +364,18 @@ def reuse_withdrawn(stored):
     return out, kept
 
 
+def callee_identity():
+    """Records whose #115 callee is identified as another function and no build gives one that calls it (rule h).
+
+    CALLEES judges every call operand of this record against the functions the 13 builds (or another packet) identify
+    at the #115 destination; its verify.py rechecks it. Returns the records left out and the first-party payload
+    serializers that stay, labelled, because their own literals name them (as reuse_withdrawn() keeps such copies).
+    """
+    rows = json.loads(CALLEES.read_text())['rows']
+    return ({int(r['start'], 16) for r in rows if r['verdict'] == 'withdrawn'},
+            {int(r['start'], 16) for r in rows if r['verdict'] == 'kept-callee-differs'})
+
+
 def register(image, stored):
     shard = json.loads(SHARD.read_text())
     shard['windows'] = [w for w in shard['windows'] if not w['source']['path'].startswith(REL + '/')]
@@ -368,6 +383,8 @@ def register(image, stored):
                    if w['target'] == 'node115' and not w['source']['path'].startswith(REL + '/'))
     import bisect
     withdrawn, other = reuse_withdrawn(stored)
+    gone, differs = callee_identity()
+    withdrawn |= gone
     added, called, again = [], action_called(image, stored), reused(stored)
     for index, record in enumerate(stored):
         if record['symbol'].startswith(VENDORED):
@@ -376,7 +393,7 @@ def register(image, stored):
             continue
         at = bisect.bisect_left(taken, (record['end'],))
         if not any(end > record['start'] for _, end in taken[max(0, at - 4):at]):
-            added.append(window(index, record, image, called, again, other))
+            added.append(window(index, record, image, called, again, other, differs))
     shard['windows'] += added
     SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
     return len(added), sum(w['end'] - w['start'] for w in added)
