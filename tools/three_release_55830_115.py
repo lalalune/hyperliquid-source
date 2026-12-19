@@ -64,6 +64,14 @@ class RefCounted:
 
 def release(ref, events):
     """Apply the helper pair to one refcounted target."""
+    # Exact RefCounted/events only: a subclass can spell the
+    # count halves or name through properties and swallow the
+    # decrement stores, and a list subclass can swallow the
+    # destructor/deleter events the release reports.
+    if type(ref) is not RefCounted or type(ref.name) is not str:
+        raise ValueError("ref must be an exact RefCounted")
+    if type(events) is not list:
+        raise ValueError("events must be an exact list")
     ref.low, ref.high = _dword("low", ref.low), _dword("high", ref.high)
     if ref.low == 0 and ref.high == 0:
         raise ValueError(f"{ref.name}: release of a zero-count target")
@@ -89,6 +97,17 @@ def teardown(holder):
     ``holder`` maps each field in FIELDS to a RefCounted or None.
     The holder mapping is never mutated: pointers are not cleared.
     """
+    # Exact holder, and every reached ref validated before the
+    # first release: a dict subclass could spell a field's
+    # target, and a lying later ref must not leave earlier
+    # fields already released behind the refusal.
+    if type(holder) is not dict:
+        raise ValueError("holder must be an exact dict")
+    for field in FIELDS:
+        ref = holder[field]
+        if ref is not None and (type(ref) is not RefCounted
+                                or type(ref.name) is not str):
+            raise ValueError("holder fields must be exact RefCounted")
     events = []
     for field in FIELDS:
         ref = holder[field]
