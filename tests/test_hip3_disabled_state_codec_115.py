@@ -187,6 +187,18 @@ class Hip3DisabledStateCodec115(unittest.TestCase):
             e = codec.record_err(2)
             self.assertEqual(self.record(va, 1, 0, 0, 0, 2)[0], e)
 
+    def test_recon_record_flag_read_at_native_byte_width(self):
+        # Flag is the byte at serializer +0xb: wide spellings whose low
+        # byte is 0/1 must match flag 0/1 exactly, not the nonzero arm.
+        for wide, byte in ((256, 0), (-256, 0), (257, 1), (-255, 1)):
+            self.assertEqual(codec.recon_record(wide, 0, 0, 0, None),
+                             codec.recon_record(byte, 0, 0, 0, None))
+        # Negative control: low byte 2 keeps the flag-2 arm.
+        self.assertEqual(codec.recon_record(258, 0, 0, 0, None),
+                         codec.recon_record(2, 0, 0, 0, None))
+        self.assertNotEqual(codec.recon_record(256, 0, 0, 0, None),
+                            codec.recon_record(2, 0, 0, 0, None))
+
     def test_mutated_name_byte_is_detected(self):
         # str visitor 0x2b955ee: movabs $"UserDisa"; make the 'U' a 'u'.
         img = self.mutated_image(0x2b955f0, b'u', expect=b'U')
