@@ -118,7 +118,12 @@ fn fold_spans(
     let child = (budget / 2).max(if migrated { workers } else { 0 });
     let half = rows.len() / 2;
     let (left, right) = rows.split_at(half);
-    let queued = base + 104 * half as u64;
+    let Some(queued) = (half as u64)
+        .checked_mul(104)
+        .and_then(|offset| base.checked_add(offset))
+    else {
+        return fold(base, rows);
+    };
     let disposition = schedule(queued, right.len());
     let direct = (base, left, false);
     let job = (queued, right, disposition != TimeoutChild::Reclaimed);
