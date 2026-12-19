@@ -148,10 +148,16 @@ RELOCS = {
 
 def hour_bucket(hour):
     """The step's (hour * 0xab) >> 9 on a byte-sized hour."""
+    # The native hour is a byte (movzx); a bool or int subclass is not that
+    # byte, and an out-of-byte value must not wrap into another hour's bucket.
+    if type(hour) is not int or not 0 <= hour <= 0xff:
+        raise ValueError('invalid hour')
     return ((hour & 0xff) * 0xab) >> 9
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -219,6 +225,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
