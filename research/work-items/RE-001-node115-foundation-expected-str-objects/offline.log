@@ -1,0 +1,64 @@
+$ git rev-parse --short HEAD
+4f7e504287
+$ python3 -B research/work-items/RE-001-node115-foundation-expected-str-objects/strs.py --select
+0x641d320 BucketGuard file 5 'struct BucketGuard with 2 elements'
+0x641d370 BucketLimits reviewed 2 'struct BucketLimits with 2 elements'
+0x641edb0 DeterministicEma reviewed 11 'struct DeterministicEma with 5 elements'
+0x641f3c0 LatestValue reviewed 7 'struct LatestValue with 2 elements'
+0x641f8b0 UniqueKeyState reviewed 40 'struct UniqueKeyState with 2 elements'
+0x6420468 BucketGuard file 2 'struct BucketGuard with 2 elements'
+0x64204a8 BucketLimits reviewed 1 'struct BucketLimits with 2 elements'
+0x6421ea8 DeterministicEma reviewed 5 'struct DeterministicEma with 5 elements'
+0x6422468 LatestValue reviewed 4 'struct LatestValue with 2 elements'
+0x642b578 Signature reviewed 4 'struct Signature with 2 elements'
+0x64629d0 BucketGuard file 5 'struct BucketGuard with 2 elements'
+0x6462a10 BucketLimits reviewed 2 'struct BucketLimits with 2 elements'
+0x64643d0 DeterministicEma reviewed 11 'struct DeterministicEma with 5 elements'
+0x6464990 LatestValue reviewed 7 'struct LatestValue with 2 elements'
+0x6464e60 UniqueKeyState reviewed 40 'struct UniqueKeyState with 2 elements'
+0x6472e98 Signature reviewed 4 'struct Signature with 2 elements'
+0x647b780 BucketGuard file 2 'struct BucketGuard with 2 elements'
+0x647b7c0 BucketLimits reviewed 1 'struct BucketLimits with 2 elements'
+0x647d170 DeterministicEma reviewed 5 'struct DeterministicEma with 5 elements'
+0x647d718 LatestValue reviewed 4 'struct LatestValue with 2 elements'
+0x6497d78 BucketGuard file 5 'struct BucketGuard with 2 elements'
+0x6497db8 BucketLimits reviewed 2 'struct BucketLimits with 2 elements'
+0x64997d8 DeterministicEma reviewed 11 'struct DeterministicEma with 5 elements'
+0x6499db8 LatestValue reviewed 7 'struct LatestValue with 2 elements'
+0x649a2a8 UniqueKeyState reviewed 40 'struct UniqueKeyState with 2 elements'
+0x64af5e8 Signature reviewed 2 'struct Signature with 2 elements'
+26 selected of 119 str slice array targets; {'consumers not all foundation': 10, 'not one typed Expected string': 38, 'type owner not foundation by file/reviewed/path/proved': 45}
+$ python3 -B research/work-items/RE-001-node115-foundation-expected-str-objects/strs.py --build $TMPDIR/sp-log
+   Compiling base v0.1.0 ($TMPDIR/sp-log)
+    Finished `release` profile [optimized] target(s) in 0.07s
+$ python3 -B research/work-items/RE-001-node115-foundation-expected-str-objects/strs.py --objects $TMPDIR/sp-log
+probe &str statics 6 for 26 #115 records
+$ python3 -B research/work-items/RE-001-node115-foundation-expected-str-objects/strs.py --verify
+0x641d320 16 B raw_equal True 5 lea sites 'struct BucketGuard with 2 elements'
+0x641d370 16 B raw_equal True 2 lea sites 'struct BucketLimits with 2 elements'
+0x641edb0 16 B raw_equal True 11 lea sites 'struct DeterministicEma with 5 elements'
+0x641f3c0 16 B raw_equal True 7 lea sites 'struct LatestValue with 2 elements'
+0x641f8b0 16 B raw_equal True 40 lea sites 'struct UniqueKeyState with 2 elements'
+0x6420468 16 B raw_equal True 2 lea sites 'struct BucketGuard with 2 elements'
+0x64204a8 16 B raw_equal True 1 lea sites 'struct BucketLimits with 2 elements'
+0x6421ea8 16 B raw_equal True 5 lea sites 'struct DeterministicEma with 5 elements'
+0x6422468 16 B raw_equal True 4 lea sites 'struct LatestValue with 2 elements'
+0x642b578 16 B raw_equal True 4 lea sites 'struct Signature with 2 elements'
+0x64629d0 16 B raw_equal True 5 lea sites 'struct BucketGuard with 2 elements'
+0x6462a10 16 B raw_equal True 2 lea sites 'struct BucketLimits with 2 elements'
+0x64643d0 16 B raw_equal True 11 lea sites 'struct DeterministicEma with 5 elements'
+0x6464990 16 B raw_equal True 7 lea sites 'struct LatestValue with 2 elements'
+0x6464e60 16 B raw_equal True 40 lea sites 'struct UniqueKeyState with 2 elements'
+0x6472e98 16 B raw_equal True 4 lea sites 'struct Signature with 2 elements'
+0x647b780 16 B raw_equal True 2 lea sites 'struct BucketGuard with 2 elements'
+0x647b7c0 16 B raw_equal True 1 lea sites 'struct BucketLimits with 2 elements'
+0x647d170 16 B raw_equal True 5 lea sites 'struct DeterministicEma with 5 elements'
+0x647d718 16 B raw_equal True 4 lea sites 'struct LatestValue with 2 elements'
+0x6497d78 16 B raw_equal True 5 lea sites 'struct BucketGuard with 2 elements'
+0x6497db8 16 B raw_equal True 2 lea sites 'struct BucketLimits with 2 elements'
+0x64997d8 16 B raw_equal True 11 lea sites 'struct DeterministicEma with 5 elements'
+0x6499db8 16 B raw_equal True 7 lea sites 'struct LatestValue with 2 elements'
+0x649a2a8 16 B raw_equal True 40 lea sites 'struct UniqueKeyState with 2 elements'
+0x64af5e8 16 B raw_equal True 2 lea sites 'struct Signature with 2 elements'
+26 of 26 records raw-equal, 416 B
+$ cmp research/work-items/RE-001-node115-foundation-expected-str-objects/probe-src/src/lib.rs $TMPDIR/sp-log/src/lib.rs
