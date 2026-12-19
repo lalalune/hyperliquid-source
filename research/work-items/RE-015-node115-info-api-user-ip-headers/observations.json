@@ -1,0 +1,89 @@
+{
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "source": {
+  "path": "src/info-api/src/router.rs",
+  "function": "UserIp::from_headers"
+ },
+ "headers": [
+  {
+   "name": "ali-cdn-real-ip",
+   "case_insensitive_hits": 0
+  },
+  {
+   "name": "cf-connecting-ip",
+   "case_insensitive_hits": 0
+  },
+  {
+   "name": "cloudfront-viewer-address",
+   "case_insensitive_hits": 0
+  },
+  {
+   "name": "fastly-client-ip",
+   "case_insensitive_hits": 0
+  },
+  {
+   "name": "fly-client-ip",
+   "case_insensitive_hits": 0
+  },
+  {
+   "name": "forwarded",
+   "case_insensitive_hits": 7
+  },
+  {
+   "name": "x-appengine-user-ip",
+   "case_insensitive_hits": 0
+  },
+  {
+   "name": "x-azure-clientip",
+   "case_insensitive_hits": 0
+  },
+  {
+   "name": "x-forwarded-for",
+   "case_insensitive_hits": 0
+  },
+  {
+   "name": "x-nf-client-connection-ip",
+   "case_insensitive_hits": 0
+  },
+  {
+   "name": "x-real-ip",
+   "case_insensitive_hits": 0
+  }
+ ],
+ "headers_absent": [
+  "ali-cdn-real-ip",
+  "cf-connecting-ip",
+  "cloudfront-viewer-address",
+  "fastly-client-ip",
+  "fly-client-ip",
+  "x-appengine-user-ip",
+  "x-azure-clientip",
+  "x-forwarded-for",
+  "x-nf-client-connection-ip",
+  "x-real-ip"
+ ],
+ "forwarded_in_http_standard_header_block": 6,
+ "forwarded_other_contexts": [
+  "forwarded in msg"
+ ],
+ "controls": {
+  "info_server/src/user_ip.rs": 1,
+  "axum::extract::connect_info::ConnectInfo<core::net::socket_addr::SocketAddr>": 1,
+  "Extension of type": 1
+ },
+ "user_ip_rs_string_vaddr": "0x43ae5b",
+ "user_ip_rs_locations": [
+  {
+   "location": "0x6450438",
+   "line": 28,
+   "column": 48,
+   "code_refs": [
+    "0x2e3fe6c",
+    "0x2e40f46"
+   ]
+  }
+ ]
+}
