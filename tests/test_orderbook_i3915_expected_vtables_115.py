@@ -23,6 +23,21 @@ class OrderbookExpectedVtables115(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(done.stdout, (PACKET / "offline.log").read_text().split("\n", 1)[1])
 
+    def test_toolchain(self):
+        comment = (PACKET / "ours.elf").read_bytes()
+        self.assertIn(b"rustc version 1.95.0", comment)
+        self.assertNotIn(b"rustc version 1.97", comment)
+
+    def test_owners(self):
+        records = json.loads((PACKET / "records.json").read_text())["vtables"]
+        shard = json.loads((ROOT / "research/data-windows/fp-orderbook-expected-vtables.json").read_text())["data_windows"]
+        kept = [r for r in records if r["component"] in ("orderbook", "action-wire")]
+        self.assertEqual([w["component"] for w in shard], [r["component"] for r in kept])
+        self.assertEqual(len(shard), 70)
+        for r in records:
+            self.assertTrue(r["slot_window"], r["address"])
+            self.assertTrue(all(c["equal_outside_relocation"] for c in r["fmt_callees"]), r["address"])
+
     def test_controls(self):
         records = json.loads((PACKET / "records.json").read_text())
         blob = (PACKET / "vtables.bin").read_bytes()

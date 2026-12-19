@@ -28,6 +28,7 @@ import ownership  # noqa: E402
 REL = HERE.relative_to(ROOT).as_posix()
 SHARD = ROOT / 'research/data-windows/fp-orderbook-expected-vtables.json'
 R_X86_64_64, R_X86_64_PC32, R_RELATIVE = 1, 2, 8
+REGISTERED = ('orderbook', 'action-wire')  # slot window owners whose vtables this packet registers
 LABELS = {'Expected': '<%sVisitor as serde_core::de::Expected> vtable (%s)', 'Debug': '<%s as core::fmt::Debug> vtable (%s)'}
 CS = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 CS.detail = True
@@ -38,18 +39,40 @@ def sha(data):
 
 
 def shape(body, va, read):
-    """Masked rip-relative displacement offsets, and the texts the body loads with a length in edx."""
-    mask, targets, length = set(), [], None
+    """Masked rip-relative displacements and outside call/jmp rel32 fields, the texts the body loads with a
+    length in edx, and the outside call targets in order."""
+    mask, targets, length, calls, tables, last_lea = set(), [], None, [], [], {}
     for i in CS.disasm(body, va):
         if i.disp_offset and 'rip' in i.op_str:
             mask |= set(range(i.address - va + i.disp_offset, i.address - va + i.disp_offset + i.disp_size))
             if i.mnemonic == 'lea':
                 targets.append(i.address + i.size + i.disp)
+                last_lea[i.op_str.split(',')[0]] = targets[-1]
+        jump = re.fullmatch(r'\w+, dword ptr \[(\w+) \+ \w+\*4\]', i.op_str)
+        if i.mnemonic == 'movsxd' and jump and jump[1] in last_lea:
+            tables.append(last_lea[jump[1]])
+        if i.mnemonic in ('call', 'jmp') and re.fullmatch(r'0x[0-9a-f]+', i.op_str):
+            to = int(i.op_str, 16)
+            if not va <= to < va + len(body):
+                mask |= set(range(i.address - va + i.size - 4, i.address - va + i.size))
+                calls.append(to)
         if i.mnemonic == 'mov' and re.fullmatch(r'edx, (0x[0-9a-f]+|[0-9]+)', i.op_str):
             length = int(i.op_str.split(', ')[1], 0)
     if length is None or not targets:
         return None
-    return mask, [read(t, length) for t in targets]
+    texts = []
+    for t in targets:
+        if t not in tables:
+            texts.append(read(t, length))
+            continue
+        entries = []
+        while len(entries) < 64:
+            to = t + struct.unpack('<i', read(t + 4 * len(entries), 4))[0]
+            if not va <= to < va + len(body):
+                break
+            entries.append(to - va)
+        texts.append(b'jump table ' + ','.join(map(str, entries)).encode())
+    return mask, texts, calls
 
 
 def ours():
@@ -76,8 +99,10 @@ def ours():
         slots = {p - va: dyn[p] for p in range(va, va + 32) if p in dyn}
         assert slots == {24: (R_RELATIVE, fn)}, hex(va)
         body = read(fn, funcs[fn]['st_size'])
-        mask, texts = shape(body, fn, read)
-        out.append(dict(vtable=read(va, 32), vtable_va=va, fmt=name, trait=trait[1], body=body, mask=mask, texts=texts))
+        mask, texts, calls = shape(body, fn, read)
+        callees = [read(c, funcs[c]['st_size']) for c in calls]
+        out.append(dict(vtable=read(va, 32), vtable_va=va, fmt=name, trait=trait[1], body=body, mask=mask, texts=texts,
+                        callees=callees, callee_names=[funcs[c].name for c in calls]))
     return out
 
 
@@ -94,6 +119,26 @@ def node_rows(img):
     return out
 
 
+def type_name(sym):
+    """The crate type a Debug::fmt symbol implements, with & for the core impl of &T."""
+    m = re.search(r'19ob_expected_vtables(?:NtB[0-9a-zA-Z]*_)?(\d+)', sym)
+    name = sym[m.end():m.end() + int(m[1])]
+    return ('&' if '4core3fmtR' in sym[:m.start()] else '') + name
+
+
+def registered_slots():
+    """node115 code windows by start: (id, component)."""
+    out = {}
+    for path in sorted((ROOT / 'research/byte-windows').glob('*.json')):
+        for w in json.loads(path.read_text()).get('windows', []):
+            if w.get('target') == 'node115':
+                out.setdefault(w['start'], (w['id'], w['component']))
+    return out
+
+
+SLOTS = registered_slots()
+
+
 def build():
     """Pair each node vtable with the rebuilt one whose bytes, slot body and texts are equal."""
     img = ownership.Image(ownership.TARGET.read_bytes())
@@ -107,7 +152,7 @@ def build():
         for k, o in enumerate(mine):
             body = r['read'](r['fn'], len(o['body']))
             got = shape(body, r['fn'], r['read'])
-            if node != o['vtable'] or not got or got[1] != o['texts'] or got[0] != o['mask']:
+            if node != o['vtable'] or not got or got[1] != o['texts'] or got[0] != o['mask'] or len(got[2]) != len(o['callees']):
                 continue
             if all(a == b for i, (a, b) in enumerate(zip(body, o['body'])) if i not in o['mask']):
                 hits.append(k)
@@ -115,14 +160,26 @@ def build():
             continue
         k, = hits
         o = mine[k]
-        name = o['texts'][0].decode().split()[-1] if o['trait'] == 'Expected' else o['fmt'].split('NtB5_')[1].split('Nt')[0].lstrip('0123456789')
+        name = o['texts'][0].decode().split()[-1] if o['trait'] == 'Expected' else type_name(o['fmt'])
+        node_calls = shape(r['read'](r['fn'], len(o['body'])), r['fn'], r['read'])[2]
+        callees = []
+        for to, theirs, sym in zip(node_calls, o['callees'], o['callee_names']):
+            body = r['read'](to, len(theirs))
+            got = shape(body, to, r['read'])
+            want = shape(theirs, 0, lambda va, n: bytes(n))
+            m = want[0] if want else set()
+            callees.append(dict(node=hex(to), ours=sym, ours_length=len(theirs),
+                                equal_outside_relocation=bool(got) == bool(want) and (not got or got[0] == m) and
+                                all(a == b for i, (a, b) in enumerate(zip(body, theirs)) if i not in m)))
+        slot = SLOTS.get(r['fn'])
         rows.append(dict(
             address=hex(r['va']), trait=o['trait'], type=name, texts=[t.decode() for t in o['texts']],
             slot_target=hex(r['fn']), ours_fmt=o['fmt'], ours_vtable=hex(o['vtable_va']),
             node_words=list(struct.unpack('<4Q', node)), ours_words=list(struct.unpack('<4Q', o['vtable'])),
             node_dynamic_relocations={str(k): hex(v) for k, v in dyn.items()},
             vtable_bytes_equal=True, fmt_length=len(o['body']), fmt_masked_offsets=sorted(o['mask']),
-            fmt_equal_outside_relocation=True, source_offset=32 * k,
+            fmt_equal_outside_relocation=True, fmt_callees=callees, source_offset=32 * k,
+            slot_window=slot[0] if slot else None, component=slot[1] if slot else 'orderbook',
             relocations=[dict(offset=24, width=8, kind=R_RELATIVE, addend=r['fn'])]))
     return rows, blob, [o['fmt'] for o in mine]
 
@@ -130,8 +187,10 @@ def build():
 def shard(rows):
     windows = []
     for i, r in enumerate(rows):
+        if r['component'] not in REGISTERED:
+            continue
         windows.append({
-            'id': 'node115-ob-%s-vtable-%s' % (r['trait'].lower(), r['address'][2:]), 'target': 'node115', 'component': 'orderbook',
+            'id': 'node115-ob-%s-vtable-%s' % (r['trait'].lower(), r['address'][2:]), 'target': 'node115', 'component': r['component'],
             'label': LABELS[r['trait']] % (r['type'], r['address']),
             'section': '.data.rel.ro', 'address': int(r['address'], 16), 'size': 32,
             'target_body_sha256': r['node_sha256'],
@@ -173,6 +232,11 @@ def main():
     good = sum(r['vtable_bytes_equal'] and r['fmt_equal_outside_relocation'] and
                r['node_dynamic_relocations'] == {'24': r['slot_target']} for r in rows)
     print('vtables', len(rows), 'equal with matching slot', good, 'bytes', 32 * len(rows))
+    kept = [r for r in rows if r['component'] in REGISTERED]
+    print('registered', len(kept), 'bytes', 32 * len(kept), 'by component', {c: sum(r['component'] == c for r in kept) for c in REGISTERED})
+    for r in rows:
+        if r['component'] not in REGISTERED:
+            print('not registered', r['address'], r['type'], 'slot window', r['slot_window'], r['component'])
     if good != len(rows):
         raise ValueError('a vtable differs')
 
