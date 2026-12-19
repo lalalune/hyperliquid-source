@@ -17,7 +17,7 @@ ELF = ROOT / "artifacts/node/115/hl-node"
 FDE = ROOT / "work/index/node-115-fde.tsv"
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 EXPECTED = {0x5B2F4F0: "build", 0x5B30160: "build", 0x5B321F0: "build", 0x5B32350: "build",
-            0x5B304D0: "build8", 0x5B30830: "build8"}
+            0x5B304D0: "build8", 0x5B30830: "build8", 0x5B2F290: "build2", 0x5B30F30: "build2"}
 
 
 def load_build():
@@ -83,7 +83,8 @@ class FromIterMapRows(unittest.TestCase):
             bad[probe] ^= 0xFF
             self.assertFalse(compare(src, bytes(bad), r["relocations"])["relocation_qualified"])
             dests = [build.destination(self.img, r["start"], rel, set()) for rel in b["relocations"]]
-            self.assertEqual({d["role"]: d["va"] for d in dests if d["role"] in build.FIXED}, fx)
+            got = {d["role"]: d["va"] for d in dests if d["role"] in build.FIXED}
+            self.assertTrue(got and all(fx[k] == v for k, v in got.items()), r["id"])
 
     @unittest.skipUnless(FDE.is_file(), "work/index/node-115-fde.tsv not generated (tools/fde_extents.py --release 115)")
     def test_fde_extents_and_callees(self):

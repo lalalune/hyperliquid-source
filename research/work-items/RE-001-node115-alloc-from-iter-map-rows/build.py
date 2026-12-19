@@ -24,7 +24,8 @@ ELF, SHA = base.ELF, base.SHA
 SHARD = "research/byte-windows/rust-alloc-from-iter-map-rows.json"
 PREFIX = "node115-fromiter-rows-"
 LAYOUTS = {"build": {"u_size": 0x70, "u_align": 16, "adapter": "Map<Enumerate<vec::IntoIter<T>>, F>, 5-word closure"},
-           "build8": {"u_size": 0xA8, "u_align": 8, "adapter": "Map<vec::IntoIter<T>, F>, 6-word closure"}}
+           "build8": {"u_size": 0xA8, "u_align": 8, "adapter": "Map<vec::IntoIter<T>, F>, 6-word closure"},
+           "build2": {"u_size": 0x168, "u_align": 8, "t_size": 0x148, "adapter": "Map<vec::IntoIter<T2>, F>, 1-word closure"}}
 FIXED = ("handle_error", "_rjem_malloc", "panic_in_cleanup", "_Unwind_Resume", "_rjem_sdallocx")
 
 
@@ -52,7 +53,7 @@ def build(units=16, write=True):
     fns = compile_probe(units, target)
     shutil.rmtree(target, ignore_errors=True)
     if not write:
-        print("codegen-units", units, "from_iter body lengths", sorted(len(v[0]) for v in fns.values()), "target lengths [333, 342]")
+        print("codegen-units", units, "from_iter body lengths", sorted(len(v[0]) for v in fns.values()), "target lengths [285, 333, 342]")
         return
     blob, recs = b"", []
     for nm in sorted(fns, key=layout_of):
@@ -79,10 +80,12 @@ def role(symbol):
     for f in FIXED:
         if f in symbol:
             return f
-    if "9into_iter" in symbol:
-        return "fold"
     if "drop_in_place" in symbol:
         return "vec_drop"
+    if "4Drop4drop" in symbol:
+        return "into_iter_drop"
+    if "9into_iter" in symbol:
+        return "fold"
     raise ValueError(symbol)
 
 
@@ -95,7 +98,7 @@ def destination(img, va, r, fde_starts):
         out["got_slot"] = hex(d)
         d = img.relative.get(d)
     out["va"] = None if d is None else hex(d)
-    if out["role"] in ("fold", "vec_drop"):
+    if out["role"] in ("fold", "vec_drop", "into_iter_drop"):
         out["fde_start"] = d in fde_starts
     return out
 
@@ -131,11 +134,12 @@ def match(register):
                 continue
             dests = [destination(img, s, r, fde_starts) for r in b["relocations"]]
             fx = {d["role"]: d["va"] for d in dests if d["role"] in FIXED}
-            binding = binding or fx
-            assert fx == binding, (hex(s), fx, binding)
+            binding = binding or {}
+            assert all(binding.get(k, v) == v for k, v in fx.items()), (hex(s), fx, binding)
+            binding.update(fx)
             assert all(d.get("fde_start", True) for d in dests), hex(s)
             for d in dests:
-                if d["role"] in ("fold", "vec_drop"):
+                if d["role"] in ("fold", "vec_drop", "into_iter_drop"):
                     d["registered_window_at_destination"] = at.get(int(d["va"], 16))
             comp = {k: res[k] for k in ("bytes", "raw_equal_bytes", "relocation_bytes", "non_relocation_bytes",
                                         "equal_non_relocation_bytes", "raw_equal", "relocation_qualified")}
@@ -165,9 +169,9 @@ def match(register):
         for i, r in enumerate(records):
             so, L = r["source_offset"], LAYOUTS[r["layout"]]
             n = r["end"] - r["start"]
-            label = ("alloc (rustc 1.95.0) Vec<U>::from_iter via SpecFromIterNested, T 0x48 bytes, U 0x%x bytes align %d, %s "
-                     "[layout-equivalent stand-in; element, output and closure types, fold and Vec<U> drop callees not identified; caller unregistered]") % (
-                         L["u_size"], L["u_align"], L["adapter"])
+            label = ("alloc (rustc 1.95.0) Vec<U>::from_iter via SpecFromIterNested, T 0x%x bytes, U 0x%x bytes align %d, %s "
+                     "[layout-equivalent stand-in; element, output and closure types, fold, Vec<U> drop and IntoIter<T> drop callees not identified; caller unregistered]") % (
+                         L.get("t_size", 0x48), L["u_size"], L["u_align"], L["adapter"])
             ws.append({"id": r["id"], "label": label, "component": "foundation", "dependency": "rust-alloc",
                        "target": "node115", "start": r["start"], "end": r["end"], "target_body_sha256": r["target_body_sha256"],
                        "source": {"path": str(HERE / "bodies.bin"), "encoding": "binary", "offset": so, "length": n,
