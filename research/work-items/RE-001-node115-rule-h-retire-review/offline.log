@@ -1,0 +1,108 @@
+$ python3 research/work-items/RE-001-node115-rule-h-retire-review/verify.py --json research/work-items/RE-001-node115-rule-h-retire-review/review.json
+pair                                         bytes  check.py   equiv     differing  registered now
+node115-alt-decode2-25cefa0                    392  different  different    1       node115-alt-decode7-25cefa0
+node115-alt-decode2-2b93ec0                    392  different  different    1       node115-alt-decode7-2b93ec0
+node115-alt-decode2-2d114a0                    392  different  different    1       node115-alt-decode7-2d114a0
+node115-alt-decode2-41fad00                    392  different  different    1       node115-alt-decode7-41fad00
+node115-alt-decode2-41fae90                    392  different  different    1       node115-alt-decode7-41fae90
+node115-alt-decode2-41fb230                    392  different  different    1       node115-alt-decode7-41fb230
+node115-alt-decode2-41fb3c0                    392  different  different    1       node115-alt-decode7-41fb3c0
+node115-alt-decode2-41fb6d0                    392  different  different    1       node115-alt-decode7-41fb6d0
+node115-alt-decode2-41fb860                    392  different  different    1       node115-alt-decode7-41fb860
+node115-alt-decode2-41fbd60                    392  different  copy         0       node115-alt-decode7-41fbd60
+node115-alt-decode2-41fd790                    392  different  different    1       node115-alt-decode7-41fd790
+node115-alt-decode2-4d61300                    392  different  different    1       node115-alt-decode7-4d61300
+node115-alt-decode2-4d61550                    392  different  different    1       node115-alt-decode7-4d61550
+node115-alt-decode2-4d616e0                    392  different  different    1       node115-alt-decode7-4d616e0
+node115-alt-decode2-4d61870                    392  different  different    1       node115-alt-decode7-4d61870
+node115-alt-decode2-4d61a50                    392  different  copy         0       node115-alt-decode7-4d61a50
+node115-alt-decode2-50b3780                    392  different  different    1       node115-alt-decode7-50b3780
+node115-alt-decode2-50b3910                    392  different  different    1       node115-alt-decode7-50b3910
+node115-alt-decode2-50b5fd0                    392  different  different    1       node115-alt-decode7-50b5fd0
+node115-alt-decode5-3083660                   6727  different  different   15       node115-alt-decode7-3083660
+node115-alt-decode5-4bda270                   6727  different  different    1       node115-alt-decode7-4bda270
+node115-fp-i3908-assets-rmp-w3-3c43780         325  different  different    4       node115-dcopy-3c43780
+node115-fp-i3908-assets-rmp-w3-3c453f0         340  different  different    6       node115-i3912-ser-rmp0814-3c453f0
+node115-fp-i3908-assets-rmp-w3-44a5da0         459  different  different    8       node115-dcopy-44a5da0
+node115-fp-i3908-assets-rmp-w3-4d77b00         760  different  different    8       node115-fp-abci-high-state-maps-4d77b00
+node115-fp-i3908-assets-rmp-w3-535fbc0         316  different  different    6       node115-risk-raw-tier-rmp-535fbc0
+node115-fp-i3908-assets-rmp-w3-537f8a0         459  different  different   10       node115-dcopy-537f8a0
+node115-fp-i3908-assets-rmp-w3-53a7140         522  different  different   12       node115-i3912-direct-ser-53a7140
+node115-fp-i3908-assets-rmp-w3-5a268c0         734  different  different   12       node115-dcopy-5a268c0
+node115-fp-i3908-assets-rmp-w3-5a27f30         325  different  different    6       node115-dcopy-5a27f30
+node115-fp-i3908-assets-rmp-w3-5a297f0         340  different  different    8       node115-i3912-direct-ser-5a297f0
+node115-fp-i3908-assets-rmp-w3-5b00700         987  different  different   16       node115-dcopy-5b00700
+node115-fp-i3908-assets-rmp-w4-5b68120         286  different  different    2       node115-dcopy-5b68120
+node115-fp-i3908-assets-rmp-w4-5b683d0         280  different  different    2       node115-dcopy-5b683d0
+node115-fp-i3908-b16-assets-54c8980            618  different  different    1       node115-dcopy-54c8980
+node115-fp-i3908-b5-assets-5a00b00             436  different  different    2       node115-dcopy-5a00b00
+node115-fp-i3908-b5-assets-5a00cc0             423  different  different    2       node115-dcopy-5a00cc0
+node115-re004-qtyagg-assets-5afb3b0            490  different  copy         0       node115-xcopy-5afb3b0
+node115-re004-wei-settle-assets-55debb0        371  different  different    2       node115-dcopy-55debb0
+ok   39 pairs, check.py called all 39 different
+ok   all 39 twins equal their reference outside operand fields
+ok   0x5afb3b0 (corrected in #11355) is an equiv copy
+ok   38 other verdicts reviewed
+ok   36 confirmed different, 28,099 B (got 36, 28099 B)
+ok   false negatives: 0x41fbd60 and 0x4d61a50, 784 B
+ok   every twin is covered by a registry window today
+ok   0x41fbd60 is registered as node115-alt-decode7-41fbd60 (RE-008-alt-global-votes) over its full extent
+ok   0x4d61a50 is registered as node115-alt-decode7-4d61a50 (RE-008-alt-global-votes) over its full extent
+ok   13 copy records with the same reference list the same differing field offsets
+ok   0x3c43780 is a dcopy window with differing fields (consistent with 'different')
+ok   0x44a5da0 is a dcopy window with differing fields (consistent with 'different')
+ok   0x537f8a0 is a dcopy window with differing fields (consistent with 'different')
+ok   0x5a268c0 is a dcopy window with differing fields (consistent with 'different')
+ok   0x5a27f30 is a dcopy window with differing fields (consistent with 'different')
+ok   0x5b00700 is a dcopy window with differing fields (consistent with 'different')
+ok   0x5b68120 is a dcopy window with differing fields (consistent with 'different')
+ok   0x5b683d0 is a dcopy window with differing fields (consistent with 'different')
+ok   0x54c8980 is a dcopy window with differing fields (consistent with 'different')
+ok   0x5a00b00 is a dcopy window with differing fields (consistent with 'different')
+ok   0x5a00cc0 is a dcopy window with differing fields (consistent with 'different')
+ok   0x55debb0 is a dcopy window with differing fields (consistent with 'different')
+ok   0x41fbd60 +0x87 lea names vtable 0x6482cb8
+ok   vtables 0x6482cb8 and 0x6431d50 end after 32 bytes
+ok   both vtables: drop null, size 0, align 1
+ok   methods 0x4228e40 and 0x25eba20 load the same pieces object 0x43df38 ("u64", " for WeiPriv")
+     words 4-7 belong to the next vtable: method 0x4229540 loads [b'\x03u64\xc0\x0c for NtlPriv\x00'], reference side 0x25ebbb0 loads [b'\x03i64\xc0\x0c for SziPriv\x00']
+ok   the "i64 for Szi" that RE-004 attributes to the reference sits in the neighbouring vtable
+ok   0x4d61a50 +0x87 lea names vtable 0x649a878
+ok   vtables 0x649a878 and 0x6431d50 end after 32 bytes
+ok   both vtables: drop null, size 0, align 1
+ok   methods 0x4d9c730 and 0x25eba20 load the same pieces object 0x43df38 ("u64", " for WeiPriv")
+     words 4-7 belong to the next vtable: method 0x4d9c0a0 loads [b'\x03u64\xc0\x0c for NtlPriv\x00'], reference side 0x25ebbb0 loads [b'\x03i64\xc0\x0c for SziPriv\x00']
+ok   the "i64 for Szi" that RE-004 attributes to the reference sits in the neighbouring vtable
+ok   0x46dd7f0/0x24a7c50: 19-byte functions naming the same referents; of their 64 raw bytes, 4 differ inside RIP-relative displacements and 32 past the end
+ok   0x5616320/0x24a7c50: 19-byte functions naming the same referents; of their 64 raw bytes, 4 differ inside RIP-relative displacements and 32 past the end
+ok   0x452a050/0x2d49fb0: 16-byte functions naming the same referents; of their 64 raw bytes, 0 differ inside RIP-relative displacements and 24 past the end
+ok   0x4228e40/0x25eba20: check.py code_copy(depth 1) False, equiv copy True
+ok   0x4d9c730/0x25eba20: check.py code_copy(depth 1) False, equiv copy True
+ok   0x2f7fe90/0x17fbb40: check.py code_copy(depth 1) False, equiv copy True
+ok   check.py classifies the LEA 0x46dd7f0/0x24a7c50 as data-different: .text 0x46dd7f0 word1 0x1d25ffc789480857 vs .text 0x24a7c50 word1 0xbd25ffc789480857
+{"pairs": 39, "reviewed_other": 38, "confirmed_different": 36, "confirmed_bytes": 28099, "false_negative": ["0x41fbd60", "0x4d61a50"], "false_negative_bytes": 784, "depth": 6, "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"}
+FAILURES 0
+exit 0
+
+$ python3 -m unittest tests.test_rule_h_retire_review_115 tests.test_assets_rule_h_retire_115 -v
+test_manifest (tests.test_rule_h_retire_review_115.RuleHRetireReview115.test_manifest) ... FAIL
+test_review_reproduces (tests.test_rule_h_retire_review_115.RuleHRetireReview115.test_review_reproduces) ... ok
+test_check_reproduces_verdicts (tests.test_assets_rule_h_retire_115.AssetsRuleHRetire115.test_check_reproduces_verdicts) ... ok
+test_manifest (tests.test_assets_rule_h_retire_115.AssetsRuleHRetire115.test_manifest) ... ok
+test_retired_windows_left_the_registry (tests.test_assets_rule_h_retire_115.AssetsRuleHRetire115.test_retired_windows_left_the_registry) ... ok
+
+======================================================================
+FAIL: test_manifest (tests.test_rule_h_retire_review_115.RuleHRetireReview115.test_manifest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/cl/i11355/tests/test_rule_h_retire_review_115.py", line 17, in test_manifest
+    self.assertEqual(hashlib.sha256((PKT / name.strip()).read_bytes()).hexdigest(), digest, name)
+AssertionError: '55c1c7b05593509af447f8cc3ba3d03ad271f81b53cbfcfee44ef9eb7b3f6430' != 'd6f575f77bf46347db75fd575cf03c1c246e65c18fb0cd96d998938530ae9053'
+- 55c1c7b05593509af447f8cc3ba3d03ad271f81b53cbfcfee44ef9eb7b3f6430
++ d6f575f77bf46347db75fd575cf03c1c246e65c18fb0cd96d998938530ae9053
+ : offline.log
+
+----------------------------------------------------------------------
+Ran 5 tests in Ns
+
+FAILED (failures=1)
