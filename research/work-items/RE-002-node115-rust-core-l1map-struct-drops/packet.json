@@ -8,7 +8,9 @@
  "symbol": "drop_in_place",
  "label": "core (rustc 1.95.0) drop glue for %(instance)s (%(start)s)",
  "types": {
-  "S29f4540": "a struct of five Result<VecDeque<(K, V)>, BTreeMap<K, V>> fields with Copy entries of 16, 40, 0xb8, 16 and 16 bytes at offsets 0, 0x20, 0x58, 0x80 and 0xa0, and Copy fields at 0x40 (24 bytes) and 0x78 (8 bytes)"
+  "S29f4540": "a struct of five Result<VecDeque<(K, V)>, BTreeMap<K, V>> fields with Copy entries of 16, 40, 0xb8, 16 and 16 bytes at offsets 0, 0x20, 0x58, 0x80 and 0xa0, and Copy fields at 0x40 (24 bytes) and 0x78 (8 bytes)",
+  "S29f3ba0": "a struct of a 16-byte Copy enum with a u64 tag (largest niche, placed first), a Result<VecDeque<(K, V)>, BTreeMap<K, V>> with 0x88-byte entries holding a String at entry offset 0x58, and three Option of Result<VecDeque, BTreeMap> fields with 16-byte Copy entries; declaration order puts the three Options first",
+  "V80": "Result<VecDeque<(K, V)>, BTreeMap<K, V>> with 0x88-byte entries holding a String at entry offset 0x58"
  },
  "flip_step": 17
 }
