@@ -70,6 +70,7 @@ widening conversion's body are cited, not modelled here.
 VALUE_SIZE = 0x20
 ELEMENT_SIZE = 0x20
 PAIR_SIZE = 0x40
+MASK64 = (1 << 64) - 1
 
 NO_PAYLOAD_TAGS = frozenset(
     (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 16, 18))
@@ -85,10 +86,22 @@ class Value:
     __slots__ = ("tag", "a", "b", "c")
 
     def __init__(self, tag, a=0, b=0, c=0):
+        # The four words are native fields: tag is the +0x00 byte,
+        # a/b/c are the +0x08/+0x10/+0x18 qwords. Exact integers
+        # only, read at native width -- a bool tag aliased tag 1,
+        # an int subclass invented its word through __and__, a
+        # float/str field crashed mid-drop after earlier effects,
+        # and a negative length read as an empty vector instead
+        # of the huge qword the binary would walk.
+        for name, value in (("tag", tag), ("a", a), ("b", b),
+                            ("c", c)):
+            if type(value) is not int:
+                raise ValueError(
+                    "Value.%s must be an exact integer" % name)
         self.tag = tag & 0xFF
-        self.a = a
-        self.b = b
-        self.c = c
+        self.a = a & MASK64
+        self.b = b & MASK64
+        self.c = c & MASK64
 
     def __repr__(self):
         return (f"Value(tag={self.tag}, a={self.a:#x}, "
@@ -121,6 +134,28 @@ def drop(value, heap, emit=None):
     landing-pad cleanup for the arm then runs over the remainder
     before the exception propagates.
     """
+    # The dropped value is the exact 32-byte record: a subclass
+    # property (or any other shape) could feed the arm dispatch
+    # fields that were never stored. The callees are checked
+    # before any effect, so a non-callable emit is refused here
+    # instead of being mistaken for a raising drop inside the
+    # landing-pad cleanup.
+    if type(value) is not Value:
+        raise ValueError("value must be the exact Value record")
+    if emit is not None and not callable(emit):
+        raise ValueError("emit must be callable or None")
+    # Snapshot the four words at entry: an emit callback that
+    # mutates the record mid-drop must not rewrite the arm, the
+    # element count, or the deallocation the binary already read.
+    tag, a, b, c = value.tag, value.a, value.b, value.c
+    for name, word in (("tag", tag), ("a", a), ("b", b), ("c", c)):
+        if type(word) is not int:
+            raise ValueError(
+                "Value.%s must be an exact integer" % name)
+    tag &= 0xFF
+    a &= MASK64
+    b &= MASK64
+    c &= MASK64
     effects = []
 
     def record(effect):
@@ -133,62 +168,65 @@ def drop(value, heap, emit=None):
             record(effect)
         except Exception as second:
             raise CleanupPanic(PANIC_MESSAGE) from second
-    tag = value.tag
     if tag >= FIRST_PAIR_TAG:
-        base = value.b
-        for i in range(value.c):
+        base = b
+        for i in range(c):
             try:
                 record(("twin", base + PAIR_SIZE * i))
             except Exception:
                 cleanup(("twin", base + PAIR_SIZE * i
                          + ELEMENT_SIZE))
-                for j in range(i + 1, value.c):
+                for j in range(i + 1, c):
                     cleanup(("twin", base + PAIR_SIZE * j))
                     cleanup(("twin", base + PAIR_SIZE * j
                              + ELEMENT_SIZE))
-                if value.a != 0:
-                    cleanup(("dealloc", value.b, value.a << 6))
+                if a != 0:
+                    cleanup(("dealloc", b, (a << 6) & MASK64))
                 raise
             try:
                 record(("twin", base + PAIR_SIZE * i
                         + ELEMENT_SIZE))
             except Exception:
-                for j in range(i + 1, value.c):
+                for j in range(i + 1, c):
                     cleanup(("twin", base + PAIR_SIZE * j))
                     cleanup(("twin", base + PAIR_SIZE * j
                              + ELEMENT_SIZE))
-                if value.a != 0:
-                    cleanup(("dealloc", value.b, value.a << 6))
+                if a != 0:
+                    cleanup(("dealloc", b, (a << 6) & MASK64))
                 raise
-        if value.a != 0:
-            record(("dealloc", value.b, value.a << 6))
+        if a != 0:
+            record(("dealloc", b, (a << 6) & MASK64))
     elif tag in NO_PAYLOAD_TAGS:
         pass
     elif tag in BYTE_BUFFER_TAGS:
-        if value.a != 0:
-            record(("dealloc", value.b, value.a))
+        if a != 0:
+            record(("dealloc", b, a))
     elif tag in BOX_TAGS:
-        child = heap(value.a)
-        record(("self", value.a))
+        if not callable(heap):
+            raise ValueError("heap must be callable")
+        child = heap(a)
+        if type(child) is not Value:
+            raise ValueError("heap must resolve to the exact Value")
+        record(("self", a))
         try:
             effects.extend(drop(child, heap, emit))
         except CleanupPanic:
             raise
         except Exception:
-            cleanup(("dealloc", value.a, VALUE_SIZE))
+            cleanup(("dealloc", a, VALUE_SIZE))
             raise
-        record(("dealloc", value.a, VALUE_SIZE))
+        record(("dealloc", a, VALUE_SIZE))
     elif tag == VECTOR_TAG:
-        base = value.b
-        for i in range(value.c):
+        base = b
+        for i in range(c):
             try:
                 record(("twin", base + ELEMENT_SIZE * i))
             except Exception:
-                for j in range(i + 1, value.c):
+                for j in range(i + 1, c):
                     cleanup(("twin", base + ELEMENT_SIZE * j))
-                if value.a != 0:
-                    cleanup(("dealloc", value.b, value.a << 5))
+                if a != 0:
+                    cleanup(("dealloc", b, (a << 5) & MASK64))
                 raise
-        if value.a != 0:
-            record(("dealloc", value.b, value.a << 5))
+        if a != 0:
+            record(("dealloc", b, (a << 5) & MASK64))
     return effects

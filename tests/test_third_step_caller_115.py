@@ -85,5 +85,50 @@ class ThirdStepCallerTests(unittest.TestCase):
         self._rejects(self._patch(0x2d25712 + 1, b'\xaa'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_fixed_call_extent_location_twin_bind_render_exact(self):
+        import struct
+        from unittest import mock
+        class Va(int):
+            pass
+        class Fdes(list):
+            pass
+        class Rel(dict):
+            pass
+        class ResultDict(dict):
+            pass
+        blob = {0x1000: b'\x90\x90', 0x2000: b'\xe8' + struct.pack('<i', 0x3000 - 0x2005),
+                0x3000: b'ab', 0x3008: struct.pack('<QII', 2, 7, 9), 0x4000: b'\x90' * 8, 0x5000: b'\x90' * 8}
+        def fake_read(data, va, size):
+            return blob[va][:size]
+        data = b'\x00' * 16
+        fdes = [{'start': 0x1000, 'end': 0x1100}]
+        with mock.patch.object(packet, 'read_va', fake_read):
+            packet.fixed(data, 0x1000, '9090')
+            self.assertEqual(packet.call_target(data, 0x2000), 0x3000)
+            self.assertEqual(packet.extent(fdes, 0x1010), (0x1000, 0x1100))
+            self.assertEqual(packet.location(data, {0x3000: 0x3000}, 0x3000), (b'ab', 7, 9))
+            self.assertEqual(packet.twin_diff(data, {}, 0x4000, 0x5000, 8)['differing_bytes'], 0)
+            for fn, args in ((packet.fixed, (bytearray(data), 0x1000, '9090')),
+                             (packet.fixed, (data, True, '9090')),
+                             (packet.fixed, (data, Va(0x1000), '9090')),
+                             (packet.fixed, (data, 0x1000, b'9090')),
+                             (packet.call_target, (bytearray(data), 0x2000)),
+                             (packet.call_target, (data, 8192.0)),
+                             (packet.extent, (Fdes(fdes), 0x1010)),
+                             (packet.extent, (fdes, True)),
+                             (packet.location, (data, Rel(), 0x3000)),
+                             (packet.location, (bytearray(data), {}, 0x3000)),
+                             (packet.twin_diff, (data, Rel(), 0x4000, 0x5000, 8)),
+                             (packet.twin_diff, (data, {}, 0x4000, 0x5000, True)),
+                             (packet.bind, (bytearray(data), [])),
+                             (packet.bind, (data, Fdes()))):
+                with self.assertRaisesRegex(ValueError, 'exact'):
+                    fn(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()

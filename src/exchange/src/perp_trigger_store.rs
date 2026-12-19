@@ -96,10 +96,11 @@ impl Exchange {
             .or_default()
             .insert(oid, stored);
         *self.open_orders.counts.entry(user).or_default() += 1;
+        // The owner body at book +0xe8 holds the stored order.
+        let book = self.perp_books.entry_or_default(order.asset);
+        book.note_owner(user);
         if let Some(cloid) = order.client_id {
-            self.perp_books
-                .entry_or_default(order.asset)
-                .track_cloid(user, cloid, oid);
+            book.track_cloid(user, cloid, oid);
         }
         Ok(oid)
     }

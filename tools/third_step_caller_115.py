@@ -95,11 +95,15 @@ NOT_CALLED = (A_DIGEST, 0x5a046f0, 0x5942b40)
 
 
 def fixed(data, va, expect):
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def call_target(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('call target requires exact bytes data and int va')
     raw = read_va(data, va, 5)
     if raw[0] != 0xe8:
         raise ValueError(f'no direct call at {va:#x}')
@@ -107,6 +111,8 @@ def call_target(data, va):
 
 
 def extent(fdes, va):
+    if type(fdes) is not list or type(va) is not int:
+        raise ValueError('extent requires exact list fdes and int va')
     hits = [f for f in fdes if f['start'] <= va < f['end']]
     if len(hits) != 1:
         raise ValueError(f'{va:#x} is not in exactly one FDE')
@@ -114,6 +120,8 @@ def extent(fdes, va):
 
 
 def location(data, rel, va):
+    if type(data) is not bytes or type(rel) is not dict or type(va) is not int:
+        raise ValueError('location requires exact bytes data, dict rel and int va')
     ptr = rel.get(va)
     if ptr is None:
         return None
@@ -123,6 +131,8 @@ def location(data, rel, va):
 
 def twin_diff(data, rel, a, b, size):
     """Classify every differing byte of two same-size bodies."""
+    if type(data) is not bytes or type(rel) is not dict or type(a) is not int or type(b) is not int or type(size) is not int:
+        raise ValueError('twin diff requires exact bytes data, dict rel and int a/b/size')
     x, y = read_va(data, a, size), read_va(data, b, size)
     covered = set()
     for k in range(size - 4):
@@ -149,6 +159,8 @@ def twin_diff(data, rel, a, b, size):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     rel = relative_relocations(data)
     for va, expect in FIXED.items():
         fixed(data, va, expect)
@@ -236,6 +248,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
