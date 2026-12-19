@@ -80,9 +80,23 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(name, value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only, as in the rehash sibling: an int subclass
+    # masks through its own __and__, so its face value is not the
+    # qword the window divides/compares (a hash spelling 1 would
+    # bucket and compare as 1 whatever its face value).
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
+
+
+def _node(value):
+    # Chain entries are the modelled nodes: a foreign object
+    # spelling key/hash_code/next would be walked (and returned
+    # on a "hit") as a node nobody inserted, and one missing an
+    # attribute crashes the walk raw.
+    if type(value) is not Node:
+        raise ValueError("table chain holds a non-modelled node")
+    return value
 
 
 class Node(object):
@@ -116,8 +130,13 @@ class Table(_Table):
 
     def nodes_in_order(self):
         out = []
+        seen = set()
         cur = self.head
         while cur is not None:
+            _node(cur)
+            if id(cur) in seen:
+                raise ValueError("node list does not terminate")
+            seen.add(id(cur))
             out.append(cur)
             cur = cur.next
         return out
@@ -156,16 +175,33 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
         raise ValueError("key must be exact bytes: %r" % (key,))
     # The hash code is compared and divided as a full qword.
     hash_code = _qword("hash_code", hash_code)
+    # The container is the modelled table with its bucket list:
+    # a foreign object crashes on the attribute reads raw, and a
+    # dict/tuple buckets value would spell slots by key/position.
+    if type(table) is not Table:
+        raise ValueError("table is not an exact modelled table")
+    if type(table.buckets) is not list:
+        raise ValueError("buckets must be an exact list")
     count = len(table.buckets)
     bucket = hash_code % count  # no zero guard in-window
     marker = table.buckets[bucket]
     if marker is not None:
+        if marker is not HEAD:
+            _node(marker)
         cur = _deref(marker, table.head)
         while True:
             if cur is None:
                 break
+            _node(cur)
             if _qword("node hash_code", cur.hash_code) != hash_code:
                 pass  # advance below
+            elif type(cur.key) is not bytes:
+                # The key record is exact bytes (Node.__init__
+                # refuses anything else); a mutated str/list key
+                # can never memcmp-hit and would insert a second
+                # node for the same logical key.
+                raise ValueError("node key must be exact bytes: %r"
+                                 % (cur.key,))
             elif len(cur.key) != len(key) or cur.key != key:
                 pass  # advance below (length check, then memcmp)
             else:
@@ -173,6 +209,7 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
             nxt = cur.next
             if nxt is None:
                 break
+            _node(nxt)
             if _qword("node hash_code", nxt.hash_code) % count != bucket:
                 break  # the bucket's run has ended
             cur = nxt
@@ -186,13 +223,33 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
     size = _qword("element_count", table.size)
     node = Node(key, hash_code)
     saved = table.field_0x28  # copied to a stack slot before the call
-    needed, new_count = need_rehash(len(table.buckets), size, 1)
+    if not callable(need_rehash):
+        raise ValueError("need_rehash is not callable")
+    policy = need_rehash(len(table.buckets), size, 1)
+    # The policy returns the (needed, new_count) pair: unpacking
+    # alone reads a dict as its keys and a str as its characters,
+    # and a truthy non-bool "needed" would run the rehash for a
+    # spelling that names no rehash.
+    if type(policy) is not tuple or len(policy) != 2:
+        raise ValueError("need_rehash must return an exact pair")
+    needed, new_count = policy
+    if type(needed) is not bool:
+        raise ValueError("need_rehash needed flag must be a bool")
     if needed:
+        _qword("new_count", new_count)
+        if not callable(rehash):
+            raise ValueError("rehash is not callable")
         rehash(table, new_count, saved)
         bucket = hash_code % len(table.buckets)  # recomputed, as in-window
+        if type(table.buckets) is not list:
+            raise ValueError("buckets must be an exact list")
         marker = table.buckets[bucket]
+        if marker is not None and marker is not HEAD:
+            _node(marker)
     if marker is None:
         old_head = table.head
+        if old_head is not None:
+            _node(old_head)
         table.head = node
         node.next = old_head
         if old_head is not None:
