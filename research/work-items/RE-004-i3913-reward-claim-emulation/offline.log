@@ -1,0 +1,79 @@
+$ python3 -B research/work-items/RE-004-i3913-reward-claim-emulation/verify.py
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "fdes_checked": 5,
+ "byte_facts": 27,
+ "writer_slot_callers": {
+  "0x64e7a18": [
+   "0x2bfb874",
+   "0x54e2966",
+   "0x54e3076"
+  ]
+ },
+ "cases": 19,
+ "results": {
+  "0x1a2": 10,
+  "0xaa": 3,
+  "0xab": 2,
+  "panic": 4
+ },
+ "claims": 56,
+ "functions_run_as_target_code": 7,
+ "distinct_instructions_run": 494,
+ "instructions_by_function": {
+  "0x3c17fc0": 154,
+  "0x3c49360": 58,
+  "0x4217e60": 75,
+  "0x43bbbf0": 24,
+  "0x43bd550": 54,
+  "0x4506370": 107,
+  "0x63efec0": 22
+ },
+ "writer_instructions_not_run": [
+  "0x3c18207",
+  "0x3c1820c",
+  "0x3c18210",
+  "0x3c18212",
+  "0x3c1822a",
+  "0x3c1822c",
+  "0x3c1822f",
+  "0x3c18234",
+  "0x3c18237",
+  "0x3c18239",
+  "0x3c1823e",
+  "0x3c18242",
+  "0x3c18244",
+  "0x3c1824a",
+  "0x3c1824d"
+ ],
+ "controls_detected": "10 of 10",
+ "outputs_sha256": "bdd6f2ad42d1f2804ed983657e7a1f80adb8b62a8d3ff814135ec29f39f941e9",
+ "cases_tsv_sha256": "56e1ff25357eea0280ce7dfd645e3c5afe64e49c7934116d3508dad595dfab8c"
+}
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/Cargo.toml --test reward_claim_emulation
+     Running tests/reward_claim_emulation.rs 
+
+running 2 tests
+volume overflow 0 at src/reward_claim.rs:114:29
+volume overflow 0 at src/reward_claim.rs:114:29
+volume overflow 0 at src/reward_claim.rs:114:29
+volume overflow 0 at src/reward_claim.rs:114:29
+test every_claim_moves_u_into_c_once ... ok
+test claim_rewards_replays_the_interpreted_writer ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ Rust mutation controls (each applied to src/node115-fees/src/reward_claim.rs, test rerun, file restored)
+detected: U equal to the floor is dust
+detected: U not cleared
+detected: C wraps
+detected: denominator from the token itself
+detected: result amount is the new C
+detected: dust and empty swapped
+detected: floor 1e8 + 1
+detected: zero U not skipped
+
+Python 3.12.3
+capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
