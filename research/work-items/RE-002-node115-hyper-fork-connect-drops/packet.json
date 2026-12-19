@@ -1,0 +1,96 @@
+{
+ "component": "foundation",
+ "matcher": "match.py",
+ "owners": [
+  {
+   "first_crate": "hyper",
+   "crate": "hyper-fork (hyper 0.14.16 with the node patch)",
+   "license": "MIT",
+   "require_locations": [
+    "z_forks/hyper-fork/"
+   ],
+   "forbid_locations": [
+    "z_vendor/hyper/"
+   ],
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "hyper_tls",
+   "crate": "hyper-tls-fork (hyper-tls 0.5.0)",
+   "license": "MIT OR Apache-2.0",
+   "forbid_locations": [
+    "z_vendor/hyper/"
+   ],
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "h2",
+   "crate": "h2 0.3.26",
+   "license": "MIT",
+   "forbid_locations": [
+    "z_vendor/hyper/"
+   ],
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "tokio",
+   "crate": "tokio 1.53.1",
+   "license": "MIT",
+   "forbid_locations": [
+    "z_vendor/hyper/"
+   ],
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "futures_util",
+   "crate": "futures-util 0.3.31",
+   "license": "MIT OR Apache-2.0",
+   "forbid_locations": [
+    "z_vendor/hyper/"
+   ],
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "bytes",
+   "crate": "bytes 1.11.1",
+   "license": "MIT",
+   "forbid_locations": [
+    "z_vendor/hyper/"
+   ],
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "http",
+   "crate": "http 0.2.12",
+   "license": "MIT OR Apache-2.0",
+   "forbid_locations": [
+    "z_vendor/hyper/"
+   ],
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "want",
+   "crate": "want 0.3.2",
+   "license": "MIT",
+   "forbid_locations": [
+    "z_vendor/hyper/"
+   ],
+   "dependency": "vendored-crates",
+   "symbol": "."
+  }
+ ],
+ "window_prefix": "node115-hfcd-",
+ "only": [
+  "0x15d8e90",
+  "0x16cc370",
+  "0x15dbcd0"
+ ],
+ "min_bytes": 24
+}
