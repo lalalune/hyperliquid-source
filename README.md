@@ -50,7 +50,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 39 of 102 | **38%** |
 | Node code matched | 19.8 of 24.6 MB | **81%** |
-| All code matched, including libraries | 68.6 of 83.7 MB | 82% |
+| All code matched, including libraries | 68.7 of 83.7 MB | 82% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
 | Delivery requirements met | 3 of 9 | 33% |
@@ -85,7 +85,7 @@ masking linked addresses. Another 10.2 MB is not yet assigned to a module or a m
 | [Info API](docs/COMPONENTS.md#info-api) | **52%** | 551 of 647 | 477 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **48%** | 882 of 1,198 | 2,602 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **46%** | 699 of 788 | 623 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **33%** | 774 of 1,022 | 1,330 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **33%** | 774 of 1,021 | 1,329 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
