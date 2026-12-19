@@ -112,6 +112,32 @@ class TreeKeySearchTests(unittest.TestCase):
                 self.assertEqual(bind.search(root, depth, key, nodes), expected)
         self.assertEqual(bind.search(0x5000, 0, 42, {0x5000: ([], [])}), 0)
 
+    def test_exact_search_shapes(self):
+        # Bool/subclass spellings refuse instead of spelling the
+        # registers or the mapped nodes; the null root still reads
+        # nothing else.
+        class LyingDict(dict):
+            pass
+
+        class LyingList(list):
+            pass
+
+        nodes = {0x1000: ([10, 20], [0x2000, 0x3000, 0x4000]),
+                 0x2000: ([0, 9], []), 0x3000: ([11, 19], []),
+                 0x4000: ([21, 30], [])}
+        self.assertEqual(bind.search(0, 'depth', 'query', None), 0)
+        for args in ((True, 1, 10, nodes), (0x1000, True, 10, nodes),
+                     (0x1000, -1, 10, nodes), (0x1000, 1, True, nodes),
+                     (0x1000, 1, 10, LyingDict(nodes)),
+                     (0x9999, 1, 10, nodes),
+                     (0x1000, 1, 15, {0x1000: ([10, 20], [0x2000])}),
+                     (0x1000, 0, 10, {0x1000: (LyingList([10]), [])}),
+                     (0x1000, 0, 10, {0x1000: ([True], [])}),
+                     (0x1000, 0, 10, {True: ([10], [])})):
+            with self.assertRaises(ValueError):
+                bind.search(*args)
+        self.assertEqual(bind.search(0x1000, 1, 11, nodes), 0x3064)
+
     def test_readme_counts_match_records(self):
         readme = (PACKET / 'README.md').read_text()
         record = self.record
