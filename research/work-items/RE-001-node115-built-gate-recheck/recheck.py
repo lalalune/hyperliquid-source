@@ -26,7 +26,6 @@ HEADER = 'component\tcrate\tregistry_packages\tresult\ttests_passed\ttests_faile
 # These post-snapshot probes use rustc --extern with rlibs from a locked
 # sibling. The price probe also includes the book-chain main.rs as a module.
 DIRECT_RUSTC = {
-    'src/node115-risk-spot-price-route': ('src/node115-risk-book-chain', 'src/main.rs', 'route.bin'),
     'src/node115-risk-spot-prune': ('src/node115-risk-spot-keyed-refresh', 'main.rs', 'prune.bin'),
 }
 

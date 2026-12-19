@@ -151,7 +151,7 @@ impl<'a> JsonParser<'a> {
                 }
                 found = Some(self.parse_aws_name_value()?);
             } else {
-                self.skip_value(0)?;
+                self.skip_value()?;
             }
             self.skip_ws();
             match self.bump() {
@@ -319,83 +319,85 @@ impl<'a> JsonParser<'a> {
         Err(StaticConfigParseError::Eof)
     }
 
-    fn skip_value(&mut self, depth: usize) -> Result<(), StaticConfigParseError> {
-        // Unknown fields are skipped recursively, so a deeply nested
-        // value (`{"x":[[[...]]]}`) recursed until the stack overflowed
-        // and aborted the process instead of returning a parse error.
-        // serde_json, which this parser models, caps nesting at 128.
-        if depth > 128 {
-            return Err(StaticConfigParseError::InvalidJsonValue);
-        }
-        self.skip_ws();
-        let Some(b) = self.peek() else {
-            return Err(StaticConfigParseError::Eof);
-        };
-        match b {
-            b'"' => self.skip_string(),
-            b'{' => {
-                self.pos += 1;
-                self.skip_ws();
-                if self.peek() == Some(b'}') {
+    fn skip_value(&mut self) -> Result<(), StaticConfigParseError> {
+        // Unknown fields are skipped with an explicit container stack, not
+        // recursion: a deeply nested value (`{"x":[[[...]]]}`) used to recurse
+        // until the stack overflowed. serde_json skips an unknown struct field
+        // iteratively and without a depth limit, so it accepts such a document;
+        // this model does the same (tests/json_paths.rs checks it at depth 300).
+        let mut open: Vec<u8> = Vec::new();
+        'value: loop {
+            self.skip_ws();
+            let Some(b) = self.peek() else {
+                return Err(StaticConfigParseError::Eof);
+            };
+            match b {
+                b'"' => self.skip_string()?,
+                b'{' => {
                     self.pos += 1;
-                    return Ok(());
-                }
-                loop {
                     self.skip_ws();
-                    self.skip_string()?;
-                    self.skip_ws();
-                    if self.bump() != Some(b':') {
-                        return Err(StaticConfigParseError::ExpectedColon);
-                    }
-                    self.skip_value(depth + 1)?;
-                    self.skip_ws();
-                    match self.bump() {
-                        Some(b',') => continue,
-                        Some(b'}') => return Ok(()),
-                        _ => return Err(StaticConfigParseError::ExpectedCommaOrClose),
+                    if self.peek() == Some(b'}') {
+                        self.pos += 1;
+                    } else {
+                        self.skip_ws();
+                        self.skip_string()?;
+                        self.skip_ws();
+                        if self.bump() != Some(b':') {
+                            return Err(StaticConfigParseError::ExpectedColon);
+                        }
+                        open.push(b'{');
+                        continue 'value;
                     }
                 }
-            }
-            b'[' => {
-                self.pos += 1;
-                self.skip_ws();
-                if self.peek() == Some(b']') {
+                b'[' => {
                     self.pos += 1;
-                    return Ok(());
-                }
-                loop {
-                    self.skip_value(depth + 1)?;
                     self.skip_ws();
-                    match self.bump() {
-                        Some(b',') => continue,
-                        Some(b']') => return Ok(()),
-                        _ => return Err(StaticConfigParseError::ExpectedCommaOrClose),
+                    if self.peek() == Some(b']') {
+                        self.pos += 1;
+                    } else {
+                        open.push(b'[');
+                        continue 'value;
                     }
                 }
+                b't' => {
+                    if !self.consume_literal(b"true") {
+                        return Err(StaticConfigParseError::InvalidJsonValue);
+                    }
+                }
+                b'f' => {
+                    if !self.consume_literal(b"false") {
+                        return Err(StaticConfigParseError::InvalidJsonValue);
+                    }
+                }
+                b'n' => {
+                    if !self.consume_literal(b"null") {
+                        return Err(StaticConfigParseError::InvalidJsonValue);
+                    }
+                }
+                b'-' | b'0'..=b'9' => self.skip_number()?,
+                _ => return Err(StaticConfigParseError::InvalidJsonValue),
             }
-            b't' => {
-                if self.consume_literal(b"true") {
-                    Ok(())
-                } else {
-                    Err(StaticConfigParseError::InvalidJsonValue)
+            // One value is complete; close every container it completes.
+            while let Some(&kind) = open.last() {
+                self.skip_ws();
+                match (kind, self.bump()) {
+                    (b'{', Some(b',')) => {
+                        self.skip_ws();
+                        self.skip_string()?;
+                        self.skip_ws();
+                        if self.bump() != Some(b':') {
+                            return Err(StaticConfigParseError::ExpectedColon);
+                        }
+                        continue 'value;
+                    }
+                    (b'[', Some(b',')) => continue 'value,
+                    (b'{', Some(b'}')) | (b'[', Some(b']')) => {
+                        open.pop();
+                    }
+                    _ => return Err(StaticConfigParseError::ExpectedCommaOrClose),
                 }
             }
-            b'f' => {
-                if self.consume_literal(b"false") {
-                    Ok(())
-                } else {
-                    Err(StaticConfigParseError::InvalidJsonValue)
-                }
-            }
-            b'n' => {
-                if self.consume_literal(b"null") {
-                    Ok(())
-                } else {
-                    Err(StaticConfigParseError::InvalidJsonValue)
-                }
-            }
-            b'-' | b'0'..=b'9' => self.skip_number(),
-            _ => Err(StaticConfigParseError::InvalidJsonValue),
+            return Ok(());
         }
     }
 
@@ -442,25 +444,21 @@ mod tests {
     use super::*;
 
     #[test]
-    fn deeply_nested_unknown_field_is_a_parse_error_not_a_stack_overflow() {
-        let deep = format!(
-            "{{\"aws_name\":\"Ec\",\"x\":{}1{}}}",
-            "[".repeat(500),
-            "]".repeat(500)
-        );
-        assert_eq!(
-            parse_static_config_json(&deep, || AwsName::Ec),
-            Err(StaticConfigParseError::InvalidJsonValue)
-        );
-        // Ordinary nesting in an unknown field still parses.
-        let shallow = format!(
-            "{{\"aws_name\":\"Ec\",\"x\":{}1{}}}",
-            "[".repeat(10),
-            "]".repeat(10)
-        );
-        assert_eq!(
-            parse_static_config_json(&shallow, || AwsName::Ec),
-            Ok(AwsName::Ec)
-        );
+    fn deeply_nested_unknown_field_is_skipped_without_a_stack_overflow() {
+        // serde_json skips an unknown field without a depth limit, so the
+        // model accepts it too; it must not recurse once per level.
+        for depth in [10, 500, 100_000] {
+            let deep = format!(
+                "{{\"aws_name\":\"Ec\",\"x\":{}1{}}}",
+                "[".repeat(depth),
+                "]".repeat(depth)
+            );
+            assert_eq!(
+                parse_static_config_json(&deep, || AwsName::Ec),
+                Ok(AwsName::Ec)
+            );
+        }
+        let unclosed = format!("{{\"aws_name\":\"Ec\",\"x\":{}1}}", "[".repeat(500));
+        assert!(parse_static_config_json(&unclosed, || AwsName::Ec).is_err());
     }
 }

@@ -1,6 +1,7 @@
 """Static bindings and relocation-negative controls for storage root scalars."""
 import importlib.util
 import json
+import sys
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -9,6 +10,26 @@ PACKET = Path(__file__).resolve().parents[1] / "research/work-items/RE-009-i3910
 spec = importlib.util.spec_from_file_location("root_scalars", PACKET / "verify_scalars.py")
 r = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(r)
+
+
+ROOT_DIR = Path(__file__).resolve().parents[1]
+
+
+def registered_elsewhere(packet):
+    """(start, end, target body) of windows another packet registered."""
+    sys.path.insert(0, str(ROOT_DIR / "tools"))
+    from byte_progress import load_registry
+    own = str(packet.relative_to(ROOT_DIR)) + "/"
+    return {(w["start"], w["end"], w.get("target_body_sha256")) for w in load_registry(ROOT_DIR)["windows"]
+            if not str(w.get("evidence", "")).startswith(own)}
+
+
+def unshared(shard, packet):
+    """The packet's shard without windows whose exact extent and body another packet registered
+    first (RE-009-node115-abci-low-root-writers holds several of these root writers)."""
+    elsewhere = registered_elsewhere(packet)
+    return dict(shard, windows=[w for w in shard["windows"]
+                                if (w["start"], w["end"], w["target_body_sha256"]) not in elsewhere])
 
 
 class ScalarVisitors(unittest.TestCase):
@@ -33,7 +54,7 @@ class ScalarVisitors(unittest.TestCase):
             self.assertEqual(r.v.sha((r.ROOT / path).read_bytes()), digest, path)
         self.assertEqual(self.report["target_sha256"], r.v.SHA)
         self.assertEqual(len(self.excerpts), 944)
-        self.assertEqual(r.shard(self.rows), json.loads(r.SHARD.read_bytes()))
+        self.assertEqual(unshared(r.shard(self.rows), PACKET), json.loads(r.SHARD.read_bytes()))
         self.assertEqual([x["start"] for x in self.rows if x["credited"]],
                          [0x1419900, 0x14199B0, 0x1419D40, 0x141ADB0])
         dispatch = json.loads(r.DISPATCH.read_bytes())["rows"]

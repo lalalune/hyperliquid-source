@@ -12,7 +12,7 @@ SPEC.loader.exec_module(vendor)
 
 class StorageOfflineLocks115(unittest.TestCase):
     def test_vendored_trees_match_and_locks_have_no_external_source(self):
-        self.assertEqual(vendor.verify(), (96, 6114))
+        self.assertEqual(vendor.verify(), (96, 6115))
 
     def test_changed_trees_and_live_dependency_trims_are_rejected(self):
         self.assertEqual(vendor.controls(), 5)

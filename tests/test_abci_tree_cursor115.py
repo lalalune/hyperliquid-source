@@ -228,10 +228,10 @@ class ExtractorControls(unittest.TestCase):
                     wrong_op = bytearray(raw)
                     wrong_op[0] ^= 1
                     with self.assertRaises(ValueError):
-                        research.displacement(start + rel, wrong_op, opcode)
+                        research.displacement(start + rel, bytes(wrong_op), opcode)
                     wrong_disp = bytearray(raw)
                     wrong_disp[-1] ^= 1
-                    self.assertNotEqual(research.displacement(start + rel, wrong_disp, opcode), expected)
+                    self.assertNotEqual(research.displacement(start + rel, bytes(wrong_disp), opcode), expected)
 
     def test_layout_contradictions_rejected(self):
         for body in self.bodies:
@@ -342,11 +342,11 @@ class ExtractorControls(unittest.TestCase):
                     self.assertEqual(research.displacement(start + relative, raw, opcode), start + target)
                     changed = bytearray(raw)
                     changed[-1] ^= 1
-                    self.assertNotEqual(research.displacement(start + relative, changed, opcode), start + target)
+                    self.assertNotEqual(research.displacement(start + relative, bytes(changed), opcode), start + target)
                     changed = bytearray(raw)
                     changed[0] ^= 1
                     with self.assertRaises(ValueError):
-                        research.displacement(start + relative, changed, opcode)
+                        research.displacement(start + relative, bytes(changed), opcode)
 
     def test_sort_and_output_size_thresholds(self):
         context = {label: bytes.fromhex(raw) for label, _, raw in research.CONTEXT}

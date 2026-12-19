@@ -315,27 +315,27 @@ class SyntheticControls(unittest.TestCase):
         for index in range(20):
             changed = bytearray(key)
             changed[index] ^= 1
-            self.assertFalse(subject.same20(key, changed), index)
+            self.assertFalse(subject.same20(key, bytes(changed)), index)
         for size in (0, 19, 21):
             with self.subTest(size=size), self.assertRaises(ValueError):
                 subject.same20(key, bytes(size))
 
     def test_precheck_failure_still_changes_first_counter(self):
-        self.assertEqual(subject.selected_counter_case(1, 0x123, 0x1a2, 1, 0x1a2, 4, 7),
+        self.assertEqual(subject.selected_counter_case(True, 0x123, 0x1a2, True, 0x1a2, 4, 7),
                          (5, 7, 'precheck_other_tag'))
 
     def test_both_stages_increment_in_selected_success_case(self):
-        self.assertEqual(subject.selected_counter_case(1, 0x1a2, 0x1a2, 1, 0x1a2, 4, 7),
+        self.assertEqual(subject.selected_counter_case(True, 0x1a2, 0x1a2, True, 0x1a2, 4, 7),
                          (6, 9, 'both_success_tags'))
-        self.assertEqual(subject.selected_counter_case(1, 0x1a2, 0x1a2, 1, 0, 4, 7),
+        self.assertEqual(subject.selected_counter_case(True, 0x1a2, 0x1a2, True, 0, 4, 7),
                          (6, 8, 'item_inner_other_tag'))
 
     def test_skip_or_failed_membership_stops_second_increment(self):
-        self.assertEqual(subject.selected_counter_case(0, 0x1a2, 0x1a2, 1, 0x1a2, 4, 7),
+        self.assertEqual(subject.selected_counter_case(False, 0x1a2, 0x1a2, True, 0x1a2, 4, 7),
                          (4, 7, 'precheck_skipped'))
-        self.assertEqual(subject.selected_counter_case(1, 0x1a2, 0x1a2, 0, 0x1a2, 4, 7),
+        self.assertEqual(subject.selected_counter_case(True, 0x1a2, 0x1a2, False, 0x1a2, 4, 7),
                          (5, 8, 'item_not_admitted'))
-        self.assertEqual(subject.selected_counter_case(1, 0x1a2, 0x1a3, 1, 0x1a2, 4, 7),
+        self.assertEqual(subject.selected_counter_case(True, 0x1a2, 0x1a3, True, 0x1a2, 4, 7),
                          (5, 8, 'item_other_tag'))
 
     def test_counter_saturation_and_bad_inputs(self):
@@ -343,7 +343,7 @@ class SyntheticControls(unittest.TestCase):
         self.assertEqual(subject.sat_inc(m), m)
         self.assertEqual(subject.sat_inc(m - 1), m)
         self.assertEqual(subject.sat_inc(0), 1)
-        self.assertEqual(subject.selected_counter_case(1, 0x1a2, 0x1a2, 1, 0x1a2, m - 1, m),
+        self.assertEqual(subject.selected_counter_case(True, 0x1a2, 0x1a2, True, 0x1a2, m - 1, m),
                          (m, m, 'both_success_tags'))
         for n in (-1, m + 1):
             with self.subTest(n=n), self.assertRaises(ValueError):

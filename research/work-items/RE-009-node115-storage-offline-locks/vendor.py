@@ -11,7 +11,8 @@ dependencies whose feature is off, or tables for another platform. `trim` refuse
 else. LINT removes one `warnings` entry from a `deny` list: Cargo caps lints for registry
 packages but not for path packages, so it would stop the build. OMIT leaves out
 test fixtures no build reads, including two Windows DLLs. License texts in ADDED come from
-the upstream commit of a package published without one.
+the upstream commit of a package published without one. PATCHED pins files a later packet
+changed or added in a vendored tree, each by SHA-256, with that packet named.
 """
 import argparse, re, sys, tomllib
 import importlib.util
@@ -61,6 +62,14 @@ ADDED = {  # package-version: license file copied from the upstream repository a
     'ruint-1.21.1': 'LICENSE',  # alloy-rs/ruint@be3f8050d63d
 }
 OMIT = {'libloading-0.8.9': 'tests/', 'vcpkg-0.2.15': 'test-data/'}
+PATCHED = {  # package-version: {file: SHA-256} replaced or added after vendoring, with the packet that did it
+    # RE-012-i11358-native-rocksdb: build.rs copies the recorded bindgen 0.65.1 output (two identical
+    # independent builds, observed/bindings.sha256) for x86_64-unknown-linux-gnu, whose offline builder has no libclang.
+    'librocksdb-sys-0.11.0+8.1.1': {
+        'build.rs': '3b2fddddb8409d4395669dda77ed833d6c0404999ca149d03b9caba98f76b887',
+        'bindings-x86_64-unknown-linux-gnu.rs': '536278e8541ca9ce7eac776d647543f05ad06f458263a09ad756eb64f6e2f1ef',
+    },
+}
 LINT = {'base64-0.20.0': ('src/lib.rs', b'    variant_size_differences,\n    warnings\n)]', b'    variant_size_differences\n)]')}
 
 _spec = importlib.util.spec_from_file_location(
@@ -145,7 +154,16 @@ def published(path, name, version):
         if ADDED[label] in files:
             raise ValueError(f'{label}: already has {ADDED[label]}')
         files[ADDED[label]] = (path.parent / f'{label}.license').read_bytes()
+    for relative, digest in PATCHED.get(label, {}).items():
+        files[relative] = patched_file(label, relative, digest)
     return files
+
+
+def patched_file(label, relative, digest):
+    data = (VENDOR / label / relative).read_bytes()
+    if net.sha(data) != digest:
+        raise ValueError(f'{label}: patched {relative} differs from its pinned digest')
+    return data
 
 
 def rows():
@@ -161,6 +179,8 @@ def verify(archives=None):
     for row, label in zip(table, labels):
         files = net.read_tree(VENDOR / label)
         net.check(row, files)
+        for relative, digest in PATCHED.get(label, {}).items():
+            patched_file(label, relative, digest)
         if (row['trimmed_manifest'] == 'yes') != (label in TRIM):
             raise ValueError(f'Trim record differs: {label}')
         if archives:

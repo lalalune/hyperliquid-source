@@ -180,7 +180,10 @@ def _collect_sources(fde_map: dict[int, int]):
         if w.get("target") != "node115":
             continue
         va_to_comp[w["start"]] = w["component"]
-        if w["component"] == "abci":
+        # The inventory is FDE-indexed: a registered window that starts inside an
+        # FDE (a partial/suffix claim such as RE-009-node115-abci-low-root-timestamp)
+        # does not register a whole FDE and is left to the FDE-level sources.
+        if w["component"] == "abci" and w["start"] in fde_map:
             reg_abci[w["start"]] = {
                 "id": w["id"],
                 "end": w["end"],

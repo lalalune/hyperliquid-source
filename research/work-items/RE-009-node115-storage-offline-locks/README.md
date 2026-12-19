@@ -35,6 +35,9 @@ pass the same number of tests. No version changed: every package left in a lock 
   path packages, so the published file does not build from a path.
 - `libloading`'s tests, which include two Windows DLLs, and `vcpkg`'s test data are left out.
 - 13 packages were published without a license file. `ADDED` records the upstream commit each text came from.
+- `PATCHED` pins files changed after vendoring. [RE-012-i11358-native-rocksdb](../RE-012-i11358-native-rocksdb/README.md)
+  changed `librocksdb-sys`'s `build.rs` and added `bindings-x86_64-unknown-linux-gnu.rs` (1,774 files now), the
+  recorded bindgen output its offline x86-64 Linux build copies instead of running libclang.
 
 `librocksdb-sys` builds RocksDB 8.1.1 from its bundled C++ source and runs `bindgen`, so a C++ compiler and
 libclang must be installed. Those are system requirements this change does not remove.

@@ -1,6 +1,7 @@
 """Static checks of slot 32, including both independent error paths."""
 import importlib.util
 import json
+import sys
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -9,6 +10,26 @@ P = Path(__file__).resolve().parents[1] / "research/work-items/RE-009-i3910-a-tr
 spec = importlib.util.spec_from_file_location("tracker_name", P / "rebuild.py")
 r = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(r)
+
+
+ROOT_DIR = Path(__file__).resolve().parents[1]
+
+
+def registered_elsewhere(packet):
+    """(start, end, target body) of windows another packet registered."""
+    sys.path.insert(0, str(ROOT_DIR / "tools"))
+    from byte_progress import load_registry
+    own = str(packet.relative_to(ROOT_DIR)) + "/"
+    return {(w["start"], w["end"], w.get("target_body_sha256")) for w in load_registry(ROOT_DIR)["windows"]
+            if not str(w.get("evidence", "")).startswith(own)}
+
+
+def unshared(shard, packet):
+    """The packet's shard without windows whose exact extent and body another packet registered
+    first (RE-009-node115-abci-low-root-writers holds several of these root writers)."""
+    elsewhere = registered_elsewhere(packet)
+    return dict(shard, windows=[w for w in shard["windows"]
+                                if (w["start"], w["end"], w["target_body_sha256"]) not in elsewhere])
 
 
 class TrackerName(unittest.TestCase):
@@ -20,7 +41,7 @@ class TrackerName(unittest.TestCase):
 
     def test_inventory_and_archive(self):
         r.replay(self.img, self.report, self.raw)
-        self.assertEqual(r.shard(self.report), json.loads(r.SHARD.read_bytes()))
+        self.assertEqual(unshared(r.shard(self.report), P), json.loads(r.SHARD.read_bytes()))
         rows = [x for x in self.report["records"] if x["credited"]]
         self.assertEqual([(x["start"], x["end"] - x["start"], len(x["relocations"]))
                           for x in rows], [(0x141B610, 35, 1), (0x141A8C0, 311, 16),

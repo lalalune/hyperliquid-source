@@ -787,7 +787,7 @@ def generate(data, out):
     ]
     case_rows = []
     for label, pred, pre, item, admitted, inner, first, second in cases:
-        x, y, outcome = selected_counter_case(pred, pre, item, admitted, inner, first, second)
+        x, y, outcome = selected_counter_case(pred != 0, pre, item, admitted != 0, inner, first, second)
         case_rows.append([label, pred, hex(pre), hex(item), admitted, hex(inner), hex(first), hex(second),
                           hex(x), hex(y), outcome])
     state_cases = [('initialize', 0, 4), ('advance', 1, 4),
