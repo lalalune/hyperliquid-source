@@ -2,7 +2,7 @@
  "schema_version": 2,
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "small_below": 32,
- "resolution": "resolve.py",
+ "resolution": "resolve.py, full constants",
  "runs": {
   "release": {
    "sha256": "f23ad076c008d4ac024a76e94161ca32ce2ff2e7568ba5708285123b1ce7c3fc",
@@ -13,32 +13,32 @@
      "bytes": 8185795,
      "masked": 6812,
      "masked_bytes": 3712131,
-     "consistent": 4058,
-     "consistent_bytes": 1314180
+     "consistent": 4055,
+     "consistent_bytes": 1313434
     },
     "library/small": {
      "functions": 1698,
      "bytes": 24617,
      "masked": 1527,
      "masked_bytes": 20936,
-     "consistent": 838,
-     "consistent_bytes": 13557
+     "consistent": 836,
+     "consistent_bytes": 13511
     },
     "native/large": {
      "functions": 3479,
      "bytes": 2655845,
      "masked": 3203,
      "masked_bytes": 1960432,
-     "consistent": 2888,
-     "consistent_bytes": 1396258
+     "consistent": 2887,
+     "consistent_bytes": 1396100
     },
     "native/small": {
      "functions": 990,
      "bytes": 13378,
      "masked": 984,
      "masked_bytes": 13304,
-     "consistent": 939,
-     "consistent_bytes": 12724
+     "consistent": 938,
+     "consistent_bytes": 12712
     },
     "own/large": {
      "functions": 2441,
@@ -65,14 +65,14 @@
      "consistent_bytes": 0
     }
    },
-   "registered_first_party_windows": 23344,
+   "registered_first_party_windows": 23379,
    "registered_first_party_windows_reached": {
-    "masked": 545,
+    "masked": 552,
     "consistent": 31
    },
    "registered_dependency_windows_reached": {
-    "masked": 28812,
-    "consistent": 10090
+    "masked": 28813,
+    "consistent": 10081
    },
    "first_party_hits": [
     {
@@ -3156,40 +3156,40 @@
      "bytes": 8211528,
      "masked": 7187,
      "masked_bytes": 4089320,
-     "consistent": 4229,
-     "consistent_bytes": 1401247
+     "consistent": 4223,
+     "consistent_bytes": 1400476
     },
     "library/small": {
      "functions": 1438,
      "bytes": 26960,
      "masked": 1367,
      "masked_bytes": 25489,
-     "consistent": 1196,
-     "consistent_bytes": 22275
+     "consistent": 1141,
+     "consistent_bytes": 20924
     },
     "native/large": {
      "functions": 3479,
      "bytes": 2655845,
      "masked": 3207,
      "masked_bytes": 1960791,
-     "consistent": 2900,
-     "consistent_bytes": 1405534
+     "consistent": 2898,
+     "consistent_bytes": 1404960
     },
     "native/small": {
      "functions": 990,
      "bytes": 13378,
      "masked": 984,
      "masked_bytes": 13304,
-     "consistent": 940,
-     "consistent_bytes": 12748
+     "consistent": 939,
+     "consistent_bytes": 12736
     },
     "own/large": {
      "functions": 2293,
      "bytes": 2132858,
      "masked": 145,
      "masked_bytes": 63472,
-     "consistent": 18,
-     "consistent_bytes": 4530
+     "consistent": 17,
+     "consistent_bytes": 4486
     },
     "own/small": {
      "functions": 12,
@@ -3208,14 +3208,14 @@
      "consistent_bytes": 0
     }
    },
-   "registered_first_party_windows": 23344,
+   "registered_first_party_windows": 23379,
    "registered_first_party_windows_reached": {
-    "masked": 2243,
-    "consistent": 1104
+    "masked": 2250,
+    "consistent": 413
    },
    "registered_dependency_windows_reached": {
-    "masked": 30463,
-    "consistent": 10845
+    "masked": 30464,
+    "consistent": 10803
    },
    "first_party_hits": [
     {
@@ -5917,13 +5917,8 @@
      "symbol": "_ZN71_$LT$node115_db..rocks_db..RocksDbShard$u20$as$u20$core..fmt..Debug$GT$3fmtE",
      "size": 44,
      "masked_targets": 11,
-     "consistent_targets": [
-      "0x15e9450",
-      "0x16c16d0",
-      "0x24852c0",
-      "0x5caab70"
-     ],
-     "first_target": "0x15e9450",
+     "consistent_targets": [],
+     "first_target": "0x15b0c60",
      "fields": [
       9,
       20
