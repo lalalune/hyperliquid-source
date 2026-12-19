@@ -64,7 +64,7 @@ masking linked addresses. Another 9.6 MB is not yet assigned to a module or a ma
 | Module | Code matched | Functions matched | Known code |
 | --- | ---: | ---: | ---: |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 45 of 45 | 37 KB |
-| [Serialization fork](docs/COMPONENTS.md#serialization) | **99%** | 192 of 193 | 102 KB |
+| [Serialization fork](docs/COMPONENTS.md#serialization) | **99%** | 193 of 194 | 102 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **88%** | 4,191 of 4,417 | 4,649 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **87%** | 854 of 895 | 922 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **87%** | 6,144 of 6,613 | 5,327 KB |
@@ -85,7 +85,7 @@ masking linked addresses. Another 9.6 MB is not yet assigned to a module or a ma
 | [Info API](docs/COMPONENTS.md#info-api) | **54%** | 561 of 654 | 486 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **49%** | 901 of 1,209 | 2,629 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **46%** | 706 of 793 | 625 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **31%** | 676 of 918 | 1,277 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **31%** | 676 of 917 | 1,277 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.

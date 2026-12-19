@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-fp-i3907-serialization-tcp-greeting-2cd8270",
+      "label": "TcpGreeting byte writer with independent flag, group and live-ID growth checks (0x2cd8270)",
+      "component": "serialization",
+      "target": "node115",
+      "start": 47022704,
+      "end": 47022952,
+      "target_body_sha256": "3592324458d210970fe4ac55cf3a982db80d3dec3789f9a7f5b2b5745c9e0a7e",
+      "source": {
+        "path": "research/work-items/RE-005-i3907-tcp-greeting-writer/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 248,
+        "body_sha256": "3592324458d210970fe4ac55cf3a982db80d3dec3789f9a7f5b2b5745c9e0a7e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 FDE 0xd8bdd0 called at 0x232ba08. rustc 1.95.0, three PLT32 reserve sites placed, 248/248 bytes and unwind record equal.",
+      "evidence": "research/work-items/RE-005-i3907-tcp-greeting-writer/records.json",
+      "relocations": null
+    }
+  ]
+}
