@@ -12,7 +12,7 @@
   `+0xd0`, `+0xf0`, `+0x110`, `+0x228`, `+0x268`, `+0x288` layouts (`RE-010-node115-delegate-refusal-frontier`,
   `RE-010-node115-delegate-commit`), the `+0x48`/`+0x88`/`+0x208` fields (`RE-008-i3928-reward-distribution-emulation`).
 - Scope included:
-  - the loop `0x3c37ae0..0x3c38360` (2,176 B, exact FDE) from its entry, 35 cases;
+  - the loop `0x3c37ae0..0x3c38360` (2,176 B, exact FDE) from its entry, 40 cases;
   - `0x3c34fd0..0x3c35a0e` (exact FDE), reached through slot `0x64e7e70` once per row, in mode 2 with the
     no-lockup byte set, executed on target bytes with every callee it reaches (front searches, history lookup
     `0x3be6f50`, `+0x228` entry `0x3cd7640`, commit `0x4221f40`, active add `0x4225a30`, entry/or_default pairs,
@@ -21,9 +21,11 @@
     growth `0x455dad0`/`0x43bbe20` and wrap copy `0x4571c90`, the ring-to-B-tree conversion `0x388b2b0`
     (`0x3dcad40`, sort `0x3701250` -> `0x3e24300`, bulk build `0x3542b60`) and the B-tree insert
     `0x370f880` -> `0x34fea50`;
-  - 17 end-to-end cases that start at the distribution body `0x422abf0` (its 13 callees as in the distribution
-    packet) and run `0x3c37ae0` and `0x3c34fd0` on target bytes instead of the stub that packet used.
-  - 50 of the 53 listed callees are entered (`emulate.py` `REAL`); the three chrono helpers `0x15ed960`,
+  - 20 end-to-end cases that start at the distribution body `0x422abf0` (its 13 callees as in the distribution
+    packet) and run `0x3c37ae0` and `0x3c34fd0` on target bytes instead of the stub that packet used;
+  - `+0x228` as a B-tree in 8 of those cases (5 direct, 3 end to end): tree search `0x3900830`, demotion
+    `0x3dd3f30`/`0x3904b80` inside `0x3cd7640`, tree insert `0x370dea0` -> `0x34b4300`.
+  - 55 of the 58 listed callees are entered (`emulate.py` `REAL`); the three chrono helpers `0x15ed960`,
     `0x162a9a0`, `0x16290d0` are reached only under the `lockup_requested` byte control, because `0x3c37ae0`
     always delegates without lockup.
 - Stubs (contracts only): allocator, deallocator (records the freed size), memcmp/memmove/memcpy; the qty
@@ -31,7 +33,7 @@
   `0x5c842e0`/`0x5c84210` and the metrics histogram `0x3704070`/`0x1547530` of `0x422abf0`, as in that packet.
 - Packet-local decoding: none new; the e2e rows reuse the distribution packet's `LOCAL_ROWS` (the 32-bit
   `cvtsi2sdl` and byte `lock cmpxchg` of its metrics tail). The shared tool is not changed.
-- Scope excluded: B-tree forms of the state maps (`+0x10`, `+0x110`, `+0x228`, inner maps), the B-tree-to-ring
+- Scope excluded: B-tree forms of the other state maps (`+0x10`, `+0x110`, `+0x208`, inner maps), the B-tree-to-ring
   branch at the top of each iteration, undelegate modes, unwind paths, byte identity.
 
 ## Reproduce
@@ -40,7 +42,7 @@ From the repository root (Python 3.12, rustc/cargo 1.95.0). The binary is read, 
 
 ```sh
 p=research/work-items/RE-008-i3928-reward-delegation-emulation
-python3 -B $p/emulate.py            # re-derive vectors.tsv, compare, run 10 byte-patch controls (~13 s)
+python3 -B $p/emulate.py            # re-derive vectors.tsv, compare, run 11 byte-patch controls (~15 s)
 python3 -B $p/emulate.py --write    # regenerate vectors.tsv
 CARGO_TARGET_DIR=work/target cargo +1.95.0 test --offline --locked \
   --manifest-path src/node115-staking/Cargo.toml --test reward_delegation_body_115
@@ -79,10 +81,11 @@ Observed order, per row (`0x3c37b9a..0x3c3827e`):
    `0x3c37b80`; any other status record is copied out and dropped by `0x3d08df0` (`0x3c38274`), and the loop
    continues. A refused amount stays in the returned total and is not retried.
 
-340 delegation calls were executed: `0x1a2` x289, `0x10b` x40, `0x10c` x4, `0x95` x5, `0x9b` x2.
+373 delegation calls were executed: `0x1a2` x318, `0x10b` x41, `0x10c` x5, `0x95` x7, `0x9b` x2.
 Per-row statuses are read at `0x3c381f5` (the `cmpw $0x1a2,0x140(%rsp)` after the call).
 
-Direct cases (35) cover: empty input with and without capacity, the end marker first and mid-vector, byte 3,
+Direct cases (35 ring-shaped, 5 with a B-tree `+0x228`) cover: empty input with and without capacity, the end
+marker first and mid-vector, byte 3,
 one user with both flags, a repeated key, a key sum that carries, reverse key order (ring inserts in the
 middle and growth of the `+0xf0` ring), zero amounts (a `+0x228` row and a delegation of 0 are created),
 insufficient balance, pending withdrawals, a user with no balance row, unknown validator, missing `+0x288`
@@ -91,7 +94,7 @@ round, an older round, a record from a previous epoch, new `+0xf0`/`+0x110` rows
 chains, active-stake overflow (`0xc3` dropped), saturating delegation totals, a whole-balance delegation, a
 validator delegating its own commission, and 33, 64, 65 and 90 distinct keys.
 
-End-to-end cases (17, entry `0x422abf0`) observed:
+End-to-end cases (20, entry `0x422abf0`; 3 with a B-tree `+0x228`) observed:
 
 - the rows `0x422abf0` builds (commission `(raw, v, v, 0)`, payouts `(amount, u, v, 1)`) reach `0x3c37ae0`
   unchanged with the state, the chain byte and the context; each amount the distribution credited to `+0x228`
@@ -105,15 +108,27 @@ End-to-end cases (17, entry `0x422abf0`) observed:
 - no history round or no reserve: `0x8000000000000001`, `0x3c37ae0` is not called; a validator without a
   profile: `0x3c37ae0` is called with no rows and returns an empty ring.
 
-Byte-patch controls (10/10 detected; rows changed): end marker 2 -> 3 `0x3c37b9f` (3), key flag mask 1 -> 3
-`0x3c37bee` (1), B-tree threshold `0x3f` -> `0x40` `0x3c37d95` (1), key sum `add` -> `sub` `0x3c3816d` (45),
-carry result `u64::MAX` -> `0x00ffffff` `0x3c3829b` (1), mode 2 -> 1 `0x3c381d6` (44), no-lockup byte 1 -> 0
-`0x3c381de` (41), no-lockup skip inverted in `0x3c34fd0` `0x3c3518a` (2), no-lockup test inverted in
-`0x4221f40` `0x42220d5` (32), delegator row flag 1 -> 0 in `0x422abf0` `0x422b686` (13).
+`+0x228` as a B-tree (header word 0 `0x8000000000000000`, root, height, length; nodes: parent `+0`, values
+`+8` stride 0x18, keys `+0x110` stride 0x14, parent index `+0x1ec`, length `+0x1ee`, edges `+0x1f0`; leaf 0x1f0 B
+and internal 0x250 B, from `0x3900830`, `0x370dea0`, `0x34b4300`):
+
+- `0x3c34fd0` searches it with `0x3900830` (`0x3c35640`) and then calls the entry `0x3cd7640` (`0x3c358ad`),
+  which demotes a tree of fewer than 32 rows to a ring before inserting (`0x3cd766d`; `bal_tree_small`,
+  `e2e_bal_tree_small`, where `0x422abf0`'s own `+0x228` entry call `0x3cd7640` comes first). A refusal before the
+  entry (`0x95`) leaves the small tree a tree (`bal_tree_small_refused`).
+- 32 or more rows stay a tree; new users are inserted into it with leaf splits (`bal_tree_large_new_rows`, 14
+  new rows into a 33-row height-1 tree). Amounts, lockups and refusals match the ring cases.
+
+Byte-patch controls (11/11 detected; rows changed): end marker 2 -> 3 `0x3c37b9f` (3), key flag mask 1 -> 3
+`0x3c37bee` (1), B-tree threshold `0x3f` -> `0x40` `0x3c37d95` (1), key sum `add` -> `sub` `0x3c3816d` (52),
+carry result `u64::MAX` -> `0x00ffffff` `0x3c3829b` (1), mode 2 -> 1 `0x3c381d6` (51), no-lockup byte 1 -> 0
+`0x3c381de` (47), no-lockup skip inverted in `0x3c34fd0` `0x3c3518a` (2), no-lockup test inverted in
+`0x4221f40` `0x42220d5` (37), delegator row flag 1 -> 0 in `0x422abf0` `0x422b686` (16), demotion threshold
+32 -> 0 in `0x3cd7640` `0x3cd7670` (2).
 
 `emulate.py` also checks the exact FDEs of the loop, `0x3c34fd0` and every listed callee, the RELATIVE
 targets of slots `0x64e7e70`, `0x64eac80`, `0x64ea7f0`, `0x64eabf0`, `0x64e9488`, `0x64e4ea8`, `0x64df4a0`,
-`0x64df480`, and that each control byte is the target's. 283 of the loop's 411 instructions and 216 of
+`0x64df480`, and that each control byte is the target's. 283 of the loop's 411 instructions and 223 of
 `0x3c34fd0`'s 547 execute (the rest is unwind, the B-tree-to-ring branch and the undelegate modes).
 
 ## Implementation and comparison
@@ -132,7 +147,8 @@ inputs (`+0x288` rows give `ValidatorDelegationInfo`, a missing `+0xd0` row read
   locked-until times, `+0x110` totals and records, staged map and reserve (e2e), distribution notes and `0xc3`
   drops (`add_overflow_alerts` plus the distribution's reserve overflow).
 
-All 52 rows agree. Not compared: the saturation reports of the delegation commit and of the key sum
+All 60 rows agree. The `shape228` field (rows with a B-tree `+0x228` input) is the container shape after
+the call; the model's `BTreeMap` has none, so the test drops it after checking it names a shape. Not compared: the saturation reports of the delegation commit and of the key sum
 (`key_sum_overflows`, `delegation_saturates`; the model keeps no count of them, as in
 `RE-010-node115-delegate-commit`); the test requires those two rows to carry notes and strips only that field.
 
@@ -142,13 +158,14 @@ profile flag not bypassed, debit skipped, active overflow saturating, no-lockup 
 
 ## Results and limitations
 
-- 52 emulated cases (35 from `0x3c37ae0`, 17 from `0x422abf0`), 340 delegation calls through `0x3c34fd0` on
-  target bytes, 10/10 byte controls, 8/8 Rust mutants killed, 52/52 rows match the landed model. No progress
+- 60 emulated cases (40 from `0x3c37ae0`, 20 from `0x422abf0`; 8 with a B-tree `+0x228`), 373 delegation
+  calls through `0x3c34fd0` on target bytes, 11/11 byte controls, 8/8 Rust mutants killed, 60/60 rows match
+  the landed model. No progress
   gate is requested and no byte window is added.
 - With this packet the reward path `0x422abf0` -> `0x3c37ae0` -> `0x3c34fd0` -> `0x4221f40`/`0x4225a30` runs on
-  target bytes end to end for ring-shaped state.
-- Not executed: B-tree forms of the state maps (`+0x208` through `0x3905690`, `+0x228` through `0x3900830`,
-  `+0x10`, `+0x110` and the inner maps), the B-tree-to-ring branch of the local map, unwind paths. The qty
+  target bytes end to end, with `+0x228` as a ring or a B-tree.
+- Not executed: B-tree forms of the other state maps (`+0x208` through `0x3905690`, `+0x10`, `+0x110` and the
+  inner maps), promotion of a `+0x228` ring past its threshold, the B-tree-to-ring branch of the local map, unwind paths. The qty
   reports of the delegation commit are recorded but not modelled.
-- Next question: run the same chain on B-tree-shaped `+0x228` and `+0x208` (dying iterator `0x3905690`) so the
-  container-conversion paths of the distribution are executed.
+- Next question: run the chain with a B-tree `+0x208` staged map (dying iterator `0x3905690`) and B-tree
+  `+0x110` delegator maps, the remaining container forms `0x422abf0` reads.

@@ -113,6 +113,11 @@ REAL = {
     0x3542B60: "B-tree bulk build from the sorted rows (0x388b2b0)",
     0x370F880: "B-tree vacant insert (0x3f174c0)",
     0x34FEA50: "B-tree leaf insert with split (0x370f880)",
+    0x3900830: "B-tree search, +0x228 (keys +0x110, len +0x1ee, edges +0x1f0)",
+    0x3DD3F30: "+0x228 B-tree -> Vec collect, demotion (0x3cd7640 at 0x3cd7704)",
+    0x3904B80: "+0x228 B-tree dying-iterator drain (0x3cd7786, 0x3cd7906)",
+    0x370DEA0: "+0x228 B-tree vacant insert (0x3f166d0 at 0x3f1674f)",
+    0x34B4300: "+0x228 B-tree leaf insert with split (0x370dea0)",
 }
 STUBS = {
     "malloc": "0x6355830 via 0x64df480: bump allocator",
@@ -137,6 +142,7 @@ CONTROLS = (
     ("no_lockup_skip_inverted", 0x3C3518A, 0x85, 0x84),      # 0x3c34fd0: jne 0x3c35492 -> je
     ("commit_no_lockup_inverted", 0x42220D5, 0x84, 0x85),    # 0x4221f40: no-lockup test
     ("distribution_row_flag_0", 0x422B686, 0x01, 0x00),      # 0x422abf0: delegator row flag 1 -> 0
+    ("balance_demotion_never", 0x3CD7670, 0x20, 0x00),       # 0x3cd7640: cmp $0x20,len -> $0x0
 )
 
 
@@ -250,6 +256,22 @@ def cases():
     e2e("e2e_new_delegation_rows", dlg={})
     e2e("e2e_active_overflow", active={0x61: (10, U64 - 5)})
     e2e("e2e_mainnet", chain=3)
+
+    # +0x228 as a B-tree (header word 0 = 0x8000000000000000). 0x3cd7640 demotes a tree of fewer
+    # than 32 rows to a ring before its first entry (0x3cd766d); 32 or more stay a tree.
+    filler = {0xA0 + i: 1_000 + i for i in range(31)}
+    case("bal_tree_small", bal_tree=True)
+    case("bal_tree_small_refused", bal_tree=True, rows=[(5, 0x31, 0x63, 1)])
+    case("bal_tree_large", bal_tree=True, balances={**filler, 0x31: 1_000, 0x32: 2_000},
+         rows=[(100, 0x31, 0x61, 1), (50, 0x32, 0x62, 1), (7, 0xA3, 0x61, 0), (5, 0x33, 0x61, 1)])
+    case("bal_tree_large_new_rows", bal_tree=True, balances={**filler, 0x31: 1_000, 0x32: 2_000},
+         rows=[(0, 0x33 + i, 0x61, i & 1) for i in range(14)])
+    case("bal_tree_large_refused", bal_tree=True, balances={**filler, 0x31: 1_000, 0x32: 2_000},
+         rows=[(5, 0x31, 0x63, 1), (6, 0x32, 0x61, 1)], runtime={0x61: 1, 0x62: 0})
+    e2e("e2e_bal_tree_small", bal_tree=True, balances={0x31: 0, 0x61: 9})
+    e2e("e2e_bal_tree_large", bal_tree=True, balances={**filler, 0x31: 0})
+    e2e("e2e_bal_tree_large_new_rows", bal_tree=True,
+        balances={0xA0 + i: 1_000 + i for i in range(32)})
     return out
 
 
@@ -309,6 +331,63 @@ def time12(t):
     return jb.time_bytes(t) if t else bytes(12)
 
 
+# BTreeMap<[u8; 20], balance> nodes of +0x228: parent +0, values +8 (0x18 B), keys +0x110 (0x14 B),
+# parent_idx u16 +0x1ec, len u16 +0x1ee (0x3900830, 0x370dea0, 0x34b4300); leaves 0x1f0 B, internal
+# nodes 0x250 B with edges at +0x1f0. Header: (0x8000000000000000, root, height, len).
+LEAF, INTERNAL = 0x1F0, 0x250
+
+
+def balance_tree(h, rows):
+    mem = h.m.memory
+
+    def node(entries, children=None):
+        at = h.alloc(INTERNAL if children else LEAF, 8)
+        mem.put_bytes(at, bytes(INTERNAL if children else LEAF))
+        for i, (k, v) in enumerate(entries):
+            mem.put_bytes(at + 0x110 + 0x14 * i, k)
+            mem.put_bytes(at + 8 + 0x18 * i, v)
+        mem.write(at + 0x1EE, 2, len(entries))
+        for i, child in enumerate(children or []):
+            mem.write(at + 0x1F0 + 8 * i, 8, child)
+            mem.write(child, 8, at)
+            mem.write(child + 0x1EC, 2, i)
+        return at
+
+    if len(rows) <= 11:
+        return struct.pack("<QQQQ", MIN, node(rows), 0, len(rows))
+    leaves, seps, rest = [], [], list(rows)
+    while len(rest) > 11:
+        leaves.append(rest[:10])
+        seps.append(rest[10])
+        rest = rest[11:]
+    assert 5 <= len(rest) <= 11 and len(seps) <= 11, len(rest)
+    leaves.append(rest)
+    root = node(seps, [node(leaf) for leaf in leaves])
+    return struct.pack("<QQQQ", MIN, root, 1, len(rows))
+
+
+def read_balances(h, header):
+    """+0x228 rows (key, amount, lockup) and its shape, ring or B-tree."""
+    mem = h.m.memory
+    w0, root, height, length = struct.unpack("<QQQQ", mem.bytes_at(header, 32))
+    if w0 != MIN:
+        return "ring", [(r[:20], r[0x18:0x2C]) for r in jb.read_ring(h.m, header, 0x30)]
+    rows = []
+
+    def walk(at, depth):
+        n = mem.read(at + 0x1EE, 2)
+        for i in range(n + 1):
+            if depth:
+                walk(mem.read(at + 0x1F0 + 8 * i, 8), depth - 1)
+            if i < n:
+                rows.append((mem.bytes_at(at + 0x110 + 0x14 * i, 20), mem.bytes_at(at + 8 + 0x18 * i, 20)))
+
+    if root:
+        walk(root, height)
+    assert len(rows) == length, (len(rows), length)
+    return "btree", rows
+
+
 def build_state(h, c, st):
     """The staking state fields 0x3c34fd0 reads and writes (and 0x422abf0's, for e2e cases)."""
     mem = h.m.memory
@@ -326,8 +405,12 @@ def build_state(h, c, st):
     mem.put_bytes(st + 0x288, h.ring([addr(v) + bytes(24) + bytes([flag]) + bytes(3)
                                       for v, flag in sorted(c["runtime"].items())], 0x30, spare=sp))
     lock = c.get("lockups", {})
-    mem.put_bytes(st + 0x228, h.ring([addr(u) + bytes(4) + struct.pack("<Q", a) + time12(lock.get(u))
-                                      for u, a in sorted(c["balances"].items())], 0x30, spare=sp))
+    if c.get("bal_tree"):
+        mem.put_bytes(st + 0x228, balance_tree(h, [(addr(u), struct.pack("<Q", a) + time12(lock.get(u)) + bytes(4))
+                                                   for u, a in sorted(c["balances"].items())]))
+    else:
+        mem.put_bytes(st + 0x228, h.ring([addr(u) + bytes(4) + struct.pack("<Q", a) + time12(lock.get(u))
+                                          for u, a in sorted(c["balances"].items())], 0x30, spare=sp))
     mem.put_bytes(st + 0x268, h.ring([addr(u) + bytes(4) + struct.pack("<QQ", a, 0)
                                       for u, a in sorted(c["pending"].items())], 0x28, spare=sp))
     urows = []
@@ -420,10 +503,13 @@ def post_state(h, st):
 
     active = ["%02x:%d:%d" % ((keyed(r),) + struct.unpack_from("<QQ", r, 0x18)) for r in rr(st + 0x10, 0x28)]
     bal = []
-    for r in rr(st + 0x228, 0x30):
-        date = struct.unpack_from("<I", r, 0x20)[0]
-        bal.append("%02x:%d:%s" % (keyed(r), struct.unpack_from("<Q", r, 0x18)[0],
-                                   rd.tfmt(jb.read_time(r[0x20:0x2C]) if date else None)))
+    shape, rows = read_balances(h, st + 0x228)
+    for k, v in rows:
+        assert k == addr(k[0]), k.hex()
+        date = struct.unpack_from("<I", v, 8)[0]
+        bal.append("%02x:%d:%s" % (k[0], struct.unpack_from("<Q", v)[0],
+                                   rd.tfmt(jb.read_time(v[8:20]) if date else None)))
+    h.shape228 = shape
     dl = []
     for r in rr(st + 0xF0, 0x38):
         inner = []
@@ -468,6 +554,7 @@ def fmt_inputs(c):
         "vals=" + m(c["vals"], lambda v, tr: "%02x>%d>%s" % (v, tr[0], ",".join(
             "%02x:%d:%d:%d" % ((u,) + r) for u, r in sorted(tr[1].items())) or "~")),
         "rows=" + ("+".join("%d:%02x:%02x:%d" % r for r in c["rows"]) or "-"),
+        "shape228=" + ("btree" if c.get("bal_tree") else "ring"),
         "reserve=" + ("none" if c.get("reserve") is None else str(c["reserve"])),
         "staged=" + m(c.get("staged", {}), lambda k, v: "%02x:%d" % (k, v)),
         "commission=" + m(c.get("commission", {}), lambda k, v: "%02x:%d" % (k, v)),
@@ -507,6 +594,8 @@ def run_case(image, c, patches=None):
         post += ";staged=" + ("+".join(staged) or "-")
         post += ";reserve=" + ("%d" % reserve if tag & 0xFFFFFFFF == 1 else "none")
     post += ";drops=" + ("+".join(h.drops) or "-")
+    if c.get("bal_tree"):
+        post += ";shape228=" + h.shape228
     return result, rows, "+".join(h.tags) or "-", post
 
 
