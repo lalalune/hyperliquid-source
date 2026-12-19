@@ -299,6 +299,10 @@ begin with the new one.
   Eight retain predicates of RE-001-i3917-bridge-retain-predicates (drop_listed_rows) go from l1-shared to orderbook: each is
   called only from orderbook Book user map filter bodies (that packet, callers.log).
 
+- node-runtime-lead review (issue 3927, 2026-12-18) applied the drop-glue convention to node-runtime: 123 windows (49,294 B) that
+  this table proves to be drop glue (31 `drop-slot`, 92 `copy` of a drop slot or a `rust-core` drop window) keep component
+  node-runtime and gain `dependency: rust-core`. Rows of `moved-windows.tsv`; see
+  RE-012-node115-node-runtime-function-inventory/README.md. Ids, extents, labels, sources and evidence are unchanged.
 - node-runtime-lead review (issue 3927, 2026-12-18) moved 10 windows (3,480 B) from node-runtime to foundation. This table proves
   them to be copies (rule `copy`) of the foundation L1Map drops `0x2308d40` and `0x29339e0`. Seven are called only from l1
   code (callers load `l1/src/spot_meta.rs`, `perp_meta.rs`, `qtys/impl_wei.rs` or `dex_registry/clearinghouses.rs`); three

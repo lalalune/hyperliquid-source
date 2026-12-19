@@ -33,17 +33,17 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 749 | 442,199 | 744 (167 raw-equal) |
+| A registered | 631 | 394,675 | 628 (144 raw-equal) |
 | B own-location | 41 | 203,751 | 0 |
 | B own-location-majority | 15 | 228,510 | 0 |
 | B own-location-upward | 11 | 51,946 | 0 |
-| C private callee | 191 | 103,574 | 0 |
-| **Counted** | **1,007** | **1,029,980** | **744** |
+| C private callee | 186 | 100,078 | 0 |
+| **Counted** | **884** | **978,960** | **628** |
 | library, only node-runtime callers | 26 | 27,490 | not counted |
-| open | 29 | 65,476 | not counted |
+| open | 28 | 65,471 | not counted |
 
-`total_function_windows` for node-runtime is 1,007. 744 are compared (436,411 B): 167 raw-equal and 577 equal
-outside relocation fields. 263 functions (593,569 B) are not compared; 67 of them (484,207 B) hold node/src
+`total_function_windows` for node-runtime is 884. 628 are compared (388,800 B): 144 raw-equal and 484 equal
+outside relocation fields. 256 functions (590,160 B) are not compared; 67 of them (484,207 B) hold node/src
 Locations. The two A windows without credit are the listener bind polls `0x2a64130` and `0x2b905a0`, whose
 registered rebuild has the wrong size.
 
@@ -57,9 +57,19 @@ caller rule of some C row, and moving one C start by 4 bytes is rejected. [check
 - 98 of the 99 functions of the Location closure
   ([RE-012 closure](../RE-012-node115-node-runtime-closure/README.md)) are in A or B. The other one,
   `0x564a680` (101 B, `hl_node.rs`), is registered under abci and stays there.
-- 136 A windows (49,866 B) are proved by the owners table to be something else: 92 `core` copies and 31 drop
-  slots (`sysroot:core`), 13 copies of foundation windows (572 B). They are counted here because they are registered
-  under node-runtime; their owner is the next review item. If all move out, the denominator becomes 871.
+- 13 A windows (572 B) are proved by the owners table to be copies of foundation windows; see the owner review
+  below. They are counted here because they are registered under node-runtime.
+
+## Drop glue tagged rust-core (2026-12-18)
+
+The owners table proved 123 registered node-runtime windows (49,294 B) to be drop glue: 31 are the first slot of a
+vtable (rule `drop-slot`) and 92 have the same code and call destinations as such a slot or as a registered
+`rust-core` drop window (rule `copy`). 119 labels name drop glue; the other four are masked twins of drop slots.
+RE-001 files drop glue under `sysroot:core` (its *Conventions*), and the registry tags such windows
+`dependency: rust-core` (for example `0x18848c0`). These 123 now carry that tag and keep component node-runtime, so
+they are no longer first-party credit or part of this inventory; they are rows of RE-001 `moved-windows.tsv`. Ids,
+extents, labels, sources and evidence are unchanged. Their code is the drop of node-runtime values (the stand-in
+type names hide which); that is an inference from their callers, not checked per window.
 
 ## Owner review of the foundation copies (2026-12-18)
 

@@ -1,14 +1,14 @@
-$ git rev-parse HEAD   (base; working tree adds the 10 owner moves of copy-callers.log)
-a74e8b0b3b04870242621711c7638bfaa4046e00
+$ git rev-parse HEAD   (base; working tree adds the rust-core tag on 123 drop-glue windows, README section Drop glue tagged rust-core)
+57c1513a6f467438b24f83573d29bfafaca5b418
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 749,
-   "bytes": 442199,
-   "compared": 744,
-   "raw_equal": 167,
-   "compared_bytes": 436411
+   "functions": 631,
+   "bytes": 394675,
+   "compared": 628,
+   "raw_equal": 144,
+   "compared_bytes": 388800
   },
   "B own-location": {
    "functions": 41,
@@ -32,8 +32,8 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 191,
-   "bytes": 103574,
+   "functions": 186,
+   "bytes": 100078,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -46,35 +46,33 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "open only-node-runtime-callers": {
-   "functions": 29,
-   "bytes": 65476,
+   "functions": 28,
+   "bytes": 65471,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   }
  },
  "total_function_windows": {
-  "functions": 1007,
-  "bytes": 1029980,
-  "compared": 744,
-  "raw_equal": 167,
-  "normalized_only": 577,
-  "compared_bytes": 436411
+  "functions": 884,
+  "bytes": 978960,
+  "compared": 628,
+  "raw_equal": 144,
+  "normalized_only": 484,
+  "compared_bytes": 388800
  }
 }
 $ python3 checks.py
 closure FDEs 99 {'A': 31, 'B': 67, 'absent': 1}
   closure FDE outside A/B 0x564a680 101 absent  ['node/src/hl_node.rs']
-A windows whose owners.tsv proved owner is not node-runtime 136 49866
-  92 37728 ('sysroot:core', 'copy')
-  31 11566 ('sysroot:core', 'drop-slot')
+A windows whose owners.tsv proved owner is not node-runtime 13 572
   13 572 ('component:foundation', 'copy')
 $ python3 verify.py
 {
- "rows": 1062,
+ "rows": 938,
  "counted": {
-  "functions": 1007,
-  "bytes": 1029980
+  "functions": 884,
+  "bytes": 978960
  },
  "failures": [],
  "failure_count": 0,
