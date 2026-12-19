@@ -390,5 +390,79 @@ class TransitionTests(unittest.TestCase):
                 path.model_transition(self.c, invalid, self.a, self.b, True, {})
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        import hashlib as _hashlib
+        _secs = [{'name': '.text', 'type': 1, 'address': 0x1000, 'size': 0x100, 'offset': 0}]
+        _data = b'\x48\x8b\x05\x2a\x00\x00\x00' + b'\x00' * 0xf9
+        self.assertEqual(path.unique_section(_secs, '.text'), _secs[0])
+        self.assertEqual(path.file_offset(_secs, 0x1010, 4), 0x10)
+        self.assertEqual(path.raw_at(_data, _secs, 0x1000, 3), b'\x48\x8b\x05')
+        self.assertEqual(path.checked_immediate(_data, _secs, 0x1000, '488b05', 4), 42)
+        _rip = b'\x48\x8d\x05\x10\x00\x00\x00' + b'\x00' * 0xf9
+        self.assertEqual(path.rip_target(_rip, _secs, 0x1000, b'\x48\x8d\x05'), (0x1017, _rip[:7]))
+        self.assertEqual(path.decode_edge(b'\xeb\x05', 0x1000, 'jmp'), (0x1007, b'\xeb\x05'))
+        self.assertEqual(path.checked_edge(b'\xeb\x05', 0x1000, 'jmp', 0x1007), (0x1007, b'\xeb\x05'))
+        self.assertEqual(path.resolve_slot_records([(1, 'i', 2, 3, b'r')], {1: None}), {1: ('i', 2, 3, b'r')})
+        _sym = bytearray(64); _sym[0] = 1; _sym[25:28] = b'abc'
+        _secs2 = [{'name': '.dynsym', 'type': 11, 'address': 0, 'size': 24, 'offset': 0},
+                  {'name': '.dynstr', 'type': 3, 'address': 0, 'size': 8, 'offset': 24}]
+        self.assertEqual(path.dynamic_symbol(bytes(_sym), _secs2, 0), 'abc')
+        _sw = b'\x10\x00\x00\x00' + b'\x00' * 0xfc
+        self.assertEqual(path.switch_targets(_sw, _secs, 0x1000, 1, {'start': 0x1000, 'end': 0x1100}),
+                         [(0, 0x1000, 0, '10000000', 0x1010)])
+        self.assertIsNone(path.check_window(b'x', _hashlib.sha256(b'x').hexdigest()))
+        self.assertEqual(path.format_cell(255), '0xff')
+        self.assertEqual(path.format_cell('x'), 'x')
+        self.assertEqual(path.format_cell(None), '')
+        for fn, args in ((path.check_digest, (Blob(b''),)),
+                         (path.check_digest, (bytearray(b''),)),
+                         (path.unique_section, (Keys(_secs), '.text')),
+                         (path.unique_section, (_secs, Text('.text'))),
+                         (path.file_offset, (Keys(_secs), 0x1010, 4)),
+                         (path.file_offset, (_secs, Va(0x1010), 4)),
+                         (path.file_offset, (_secs, 0x1010, True)),
+                         (path.raw_at, (Blob(_data), _secs, 0x1000, 3)),
+                         (path.raw_at, (_data, _secs, Va(0x1000), 3)),
+                         (path.checked_immediate, (_data, _secs, 0x1000, Text('488b05'), 4)),
+                         (path.checked_immediate, (_data, _secs, 0x1000, '488b05', Va(4))),
+                         (path.rip_target, (_rip, _secs, 0x1000, Blob(b'\x48\x8d\x05'))),
+                         (path.rip_target, (Blob(_rip), _secs, 0x1000, b'\x48\x8d\x05')),
+                         (path.decode_edge, (Blob(b'\xeb\x05'), 0x1000, 'jmp')),
+                         (path.decode_edge, (b'\xeb\x05', Va(0x1000), 'jmp')),
+                         (path.decode_edge, (b'\xeb\x05', 0x1000, Text('jmp'))),
+                         (path.checked_edge, (b'\xeb\x05', 0x1000, 'jmp', Va(0x1007))),
+                         (path.resolve_slot_records, (Got([(1, 'i', 2, 3, b'r')]), {1: None})),
+                         (path.resolve_slot_records, ([(1, 'i', 2, 3, b'r')], Map({1: None}))),
+                         (path.dynamic_symbol, (Blob(bytes(_sym)), _secs2, 0)),
+                         (path.dynamic_symbol, (bytes(_sym), _secs2, Va(0))),
+                         (path.switch_targets, (_sw, _secs, Va(0x1000), 1, {'start': 0x1000, 'end': 0x1100})),
+                         (path.switch_targets, (_sw, _secs, 0x1000, True, {'start': 0x1000, 'end': 0x1100})),
+                         (path.switch_targets, (_sw, _secs, 0x1000, 1, Map({'start': 0x1000, 'end': 0x1100}))),
+                         (path.check_window, (Blob(b'x'), _hashlib.sha256(b'x').hexdigest())),
+                         (path.check_window, (b'x', Text(_hashlib.sha256(b'x').hexdigest()))),
+                         (path.format_cell, (Va(255),)),
+                         (path.format_cell, (Text('x'),)),
+                         (path.format_cell, (True,))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()

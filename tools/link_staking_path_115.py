@@ -272,6 +272,8 @@ CONSTANTS = (
 
 
 def check_digest(data):
+    if type(data) is not bytes:
+        raise ValueError('check_digest requires exact bytes data')
     digest = hashlib.sha256(data).hexdigest()
     if digest != DIGEST:
         raise ValueError('node #115 SHA-256 mismatch')
@@ -279,6 +281,8 @@ def check_digest(data):
 
 
 def unique_section(secs, name):
+    if type(secs) is not list or type(name) is not str:
+        raise ValueError('unique_section requires exact list secs and str name')
     matches = [s for s in secs if s['name'] == name and s['type'] != 8]
     if len(matches) != 1:
         raise ValueError('missing or ambiguous file-backed section: ' + name)
@@ -286,6 +290,8 @@ def unique_section(secs, name):
 
 
 def file_offset(secs, va, size=1):
+    if type(secs) is not list or type(va) is not int or type(size) is not int:
+        raise ValueError('file_offset requires exact list secs and int va/size')
     if va < 0 or size <= 0:
         raise ValueError('invalid address or size')
     matches = [s for s in secs if s['type'] != 8 and s['size'] and
@@ -297,6 +303,8 @@ def file_offset(secs, va, size=1):
 
 
 def raw_at(data, secs, va, size):
+    if type(data) is not bytes or type(secs) is not list or type(va) is not int or type(size) is not int:
+        raise ValueError('raw_at requires exact bytes data, list secs and int va/size')
     off = file_offset(secs, va, size)
     value = data[off:off + size]
     if len(value) != size:
@@ -305,6 +313,8 @@ def raw_at(data, secs, va, size):
 
 
 def checked_immediate(data, secs, va, prefix, width):
+    if type(data) is not bytes or type(secs) is not list or type(va) is not int or type(prefix) is not str or type(width) is not int:
+        raise ValueError('checked_immediate requires exact bytes data, list secs, int va/width and str prefix')
     prefix = bytes.fromhex(prefix)
     raw = raw_at(data, secs, va, len(prefix) + width)
     if not raw.startswith(prefix):
@@ -313,6 +323,8 @@ def checked_immediate(data, secs, va, prefix, width):
 
 
 def rip_target(data, secs, va, prefix):
+    if type(data) is not bytes or type(secs) is not list or type(va) is not int or type(prefix) is not bytes:
+        raise ValueError('rip_target requires exact bytes data/prefix, list secs and int va')
     raw = raw_at(data, secs, va, len(prefix) + 4)
     if not raw.startswith(prefix):
         raise ValueError('unexpected RIP-relative instruction')
@@ -320,6 +332,8 @@ def rip_target(data, secs, va, prefix):
 
 
 def decode_edge(raw, va, kind):
+    if type(raw) is not bytes or type(va) is not int or type(kind) is not str:
+        raise ValueError('decode_edge requires exact bytes raw, int va and str kind')
     """Decode a specified direct branch; reject all unlisted forms."""
     short = {'jmp': 0xeb, 'je': 0x74, 'jne': 0x75, 'jb': 0x72,
              'jae': 0x73, 'ja': 0x77, 'jbe': 0x76, 'jno': 0x71}
@@ -338,6 +352,8 @@ def decode_edge(raw, va, kind):
 
 
 def checked_edge(raw, va, kind, expected):
+    if type(raw) is not bytes or type(va) is not int or type(kind) is not str or type(expected) is not int:
+        raise ValueError('checked_edge requires exact bytes raw, int va/expected and str kind')
     target, instruction = decode_edge(raw, va, kind)
     if target != expected:
         raise ValueError('branch destination mismatch')
@@ -345,6 +361,8 @@ def checked_edge(raw, va, kind, expected):
 
 
 def resolve_slot_records(records, wanted):
+    if type(records) is not list or type(wanted) is not dict:
+        raise ValueError('resolve_slot_records requires exact list records and dict wanted')
     selected = {}
     for slot, info, addend, record_offset, record in records:
         if slot in wanted:
@@ -366,6 +384,8 @@ def relocation_records(data, secs):
 
 
 def dynamic_symbol(data, secs, index):
+    if type(data) is not bytes or type(secs) is not list or type(index) is not int:
+        raise ValueError('dynamic_symbol requires exact bytes data, list secs and int index')
     sym = unique_section(secs, '.dynsym')
     strings = unique_section(secs, '.dynstr')
     off = sym['offset'] + index * 24
@@ -397,6 +417,8 @@ def make_relocations(data, secs):
 
 
 def switch_targets(data, secs, table, count, owner):
+    if type(data) is not bytes or type(secs) is not list or type(table) is not int or type(count) is not int or type(owner) is not dict:
+        raise ValueError('switch_targets requires exact bytes data, list secs, int table/count and dict owner')
     result = []
     if not 1 <= count <= 256:
         raise ValueError('invalid table count')
@@ -411,6 +433,8 @@ def switch_targets(data, secs, table, count, owner):
 
 
 def check_window(raw, expected):
+    if type(raw) is not bytes or type(expected) is not str:
+        raise ValueError('check_window requires exact bytes raw and str expected')
     if hashlib.sha256(raw).hexdigest() != expected:
         raise ValueError('pinned function window mismatch')
 
@@ -621,6 +645,8 @@ def collect(data):
 
 
 def format_cell(value):
+    if value is not None and type(value) not in (int, str):
+        raise ValueError('format_cell requires exact int/str or None value')
     if value is None:
         return ''
     if isinstance(value, int):
