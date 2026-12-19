@@ -72,19 +72,23 @@ impl WithdrawDepositor {
         let delta = delay.as_nanos().min(i64::MAX as u128) as u64;
         const SECOND: u32 = 1_000_000_000;
         // 0x162a9c9 preserves a leap second until the addition exits it.
-        if nanos >= SECOND && delta + u64::from(nanos) >= 2_000_000_000 {
+        if nanos >= SECOND {
+            if u64::from(nanos) + delta < 2_000_000_000 {
+                return Self {
+                    share_fraction: entry.weight,
+                    unlock_time: GateDateTime {
+                        date_days: days,
+                        seconds,
+                        nanos: nanos + delta as u32,
+                    },
+                };
+            }
             nanos -= SECOND;
         }
         let elapsed = u64::from(seconds) * u64::from(SECOND) + u64::from(nanos) + delta;
         let whole = elapsed / u64::from(SECOND);
         let day = days + (whole / 86_400) as i32;
-        let unlock_time = if nanos >= SECOND {
-            GateDateTime {
-                date_days: days,
-                seconds,
-                nanos: nanos + delta as u32,
-            }
-        } else if day > 95_745_399 {
+        let unlock_time = if day > 95_745_399 {
             // 0x44ab9cf selects the entire maximum timestamp at 0x4679d0.
             GateDateTime {
                 date_days: 95_745_399,
