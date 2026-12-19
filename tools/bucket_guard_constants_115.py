@@ -100,6 +100,8 @@ DEAD = (0x1548712, 0x1548764)  # no [rsp+0xd8..0xe3] operand between the call's 
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read va requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -109,6 +111,8 @@ def read_va(data, va, size):
 
 
 def pinned(data, pin):
+    if type(data) is not bytes or type(pin) is not tuple:
+        raise ValueError('pinned requires exact bytes data and tuple pin')
     va, text = pin
     raw = bytes.fromhex(text)
     if read_va(data, va, len(raw))[1] != raw:
@@ -117,12 +121,16 @@ def pinned(data, pin):
 
 
 def rip(data, pin, imm=0):
+    if type(data) is not bytes or type(pin) is not tuple or type(imm) is not int:
+        raise ValueError('rip requires exact bytes data, tuple pin and int imm')
     """Target of a rip-relative operand whose disp32 sits imm bytes before the instruction end."""
     raw = pinned(data, pin)
     return pin[0] + len(raw) + struct.unpack_from('<i', raw, len(raw) - 4 - imm)[0]
 
 
 def relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relocations requires exact bytes data')
     rel = {}
     for sec in sections(data):
         if sec['type'] != 4:
@@ -134,6 +142,8 @@ def relocations(data):
 
 
 def frame(fdes, va):
+    if type(fdes) is not list or type(va) is not int:
+        raise ValueError('frame requires exact list fdes and int va')
     rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
@@ -141,6 +151,8 @@ def frame(fdes, va):
 
 
 def direct_calls(data, targets):
+    if type(data) is not bytes:
+        raise ValueError('direct calls requires exact bytes data')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     out, start = {t: [] for t in targets}, 0
@@ -155,6 +167,8 @@ def direct_calls(data, targets):
 
 
 def base_operands(raw, base, disp):
+    if type(raw) is not bytes or type(base) is not int:
+        raise ValueError('base operands requires exact bytes raw and int base')
     """Every byte offset that could start a ModRM [base+disp] operand (base 3 = rbx/r11, 4 = rsp SIB).
 
     The scan runs over every offset, not over decoded instructions, so it
@@ -181,10 +195,14 @@ def base_operands(raw, base, disp):
 
 
 def le32(value):
+    if type(value) is not int:
+        raise ValueError('le32 requires exact int value')
     return struct.pack('<I', value).hex()
 
 
 def bind_getter(data, fdes, row):
+    if type(data) is not bytes or type(fdes) is not list or type(row) is not tuple:
+        raise ValueError('bind getter requires exact bytes data, list fdes and tuple row')
     getter, fde, loads, spill, reload, lea, ctor, x, d, breg = row
     if frame(fdes, getter) != fde:
         raise ValueError(f'FDE of {getter:#x} changed')
@@ -218,6 +236,8 @@ def bind_getter(data, fdes, row):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     rel = relocations(data)
     for slot, target in SLOTS.items():
         if rel.get(slot) != target:
@@ -289,6 +309,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
