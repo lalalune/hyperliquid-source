@@ -44,7 +44,10 @@ FIXED = Path('/tmp/node115-re010-action-serializers')
 # The node holds these serializers in several crates with different merges, so no one limit fits.
 # `separate-unit` gives the token writer a caller in another unit, as in the node, so it keeps its pointer argument.
 # `inline-maps` marks the map writer `#[inline]`: the target has callers with and without it built in.
-BUILDS = {'': (24, 15, 12, 6, 3, 2), 'inline-maps': (16, 7, 5, 4, 2), 'separate-unit': (4, 3)}
+# Both together at 3 units: since df04e8870d (AssetWire in OrderWireSerde) the plain `separate-unit` merge no longer
+# keeps the token writer out of line in the unit with `SpotDeployAction`; this one does (2026-12-19, #3912).
+BUILDS = {'': (24, 15, 12, 6, 3, 2), 'inline-maps': (16, 7, 5, 4, 2), 'separate-unit': (4, 3),
+          'separate-unit,inline-maps': (3,)}
 BASIS = {'literals': 'its string literals and jump tables agree', 'code': 'library generic, identified by code alone'}
 
 
@@ -404,6 +407,23 @@ def require_corrected(text, data):
             digest(data) == '7b2b153fcbc756a1bf71ca872f33c118173cc6d488160174304f2709303ef249', 'corrected evidence differs')
 
 
+# The seven `separate-unit` SpotDeployAction copies. The correction (delta.json.gz) dropped them, because the 13 builds no
+# longer gave them after df04e8870d; the 3-unit `separate-unit,inline-maps` build gives them again (2026-12-19, #3912).
+RESTORED = (0x3b57270, 0x3b58cc0, 0x3b5a630, 0x53855a0, 0x5386ff0, 0x5388950, 0x538a2b0)
+
+
+def restore_separate_unit(text, archive):
+    """The corrected record plus the archived records of RESTORED, unchanged; the bodies are already in bodies.bin."""
+    document = json.loads(text)
+    require(not {r['start'] for r in document['records']} & set(RESTORED), 'restored copies already present')
+    document['records'] = sorted(document['records'] + [r for r in json.loads(archive)['records'] if r['start'] in RESTORED],
+                                 key=lambda r: r['start'])
+    text = json.dumps(document, separators=(',', ':')) + '\n'
+    require(digest(text.encode()) == 'b2a7787cfc99f6b7aade9019a3ce808f6f3c7b48c47350447a2310eb929f005c',
+            'restored evidence differs')
+    return text
+
+
 def build_projection(archive, bodies, delta):
     """Replay the exact post-#11502 serializer correction without replacing the recorded witnesses."""
     require(digest(archive) == '250123f56244dd94c00a882bb4135c7c326d79540308b78932913c22567f2208' and
@@ -442,7 +462,8 @@ def main():
             bodies.write_bytes(data)
         else:
             delta = (HERE / 'order-wire/delta.json.gz').read_bytes()
-            expected = build_projection(document.read_bytes(), bodies.read_bytes(), delta)
+            projected, appended = build_projection(document.read_bytes(), bodies.read_bytes(), delta)
+            expected = restore_separate_unit(projected, document.read_bytes()), appended
             require((text, data) == expected, 'build differs from corrected result')
             print('corrected', json.dumps(measure(image, found, data)))
     stored = json.loads(document.read_text())['records']

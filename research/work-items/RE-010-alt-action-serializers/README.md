@@ -113,6 +113,29 @@ in `types.rs` (its 3- and 4-unit `separate-unit` and 24-unit builds give none of
 0x3b5a630; 19,695 B) therefore rest on the source before df04e8870d, not on the current one. Nothing is withdrawn here.
 The other four copies are registered from RE-005-i3912-spot-deploy-json and -rmp, which pin their own tree.
 
+**Fourteenth layout (2026-12-19, #3912, later the same day).** The current source gives all seven again in one more
+layout: `separate-unit` and `inline-maps` together at 3 codegen units. Eight trial layouts with the current
+`types.rs` (`separate-unit` at 1, 2, 5, 6 and 8 units; both features at 2, 3 and 4 units), searched one build at a
+time: only the 3-unit build with both features gives any of the seven, and it gives all seven with the archived body
+digests (`0b34fe0c…` 6,729 B at 0x3b57270, 0x53855a0, 0x538a2b0; `7492a15e…` 6,483 B at 0x3b58cc0, 0x3b5a630,
+0x5386ff0, 0x5388950). `BUILDS` now has this layout. `build_all()`, `search()` and `records()` with the 14 layouts
+give 4,176 records: the 4,169 of the corrected record unchanged (no record lost or changed) plus exactly the seven,
+each equal field for field to its archived record in `comparison.json` (same `source_offset` 670,040 and 676,769);
+`bodies.bin` gains nothing (`7b2b153f…` as before). `restore_separate_unit()` adds the seven archived records to the
+corrected projection and requires the result digest `b2a7787c…`; `--build` now compares the build with that. On the
+box the LFS object `order-wire/delta.json.gz` is not available, so the check ran on the 13-build text, whose digest is
+the corrected projection's (`efed573b…`): restoring it gives the 14-build text byte for byte. Controls: restoring twice,
+an archive without 0x538a2b0, and a `source_offset` changed by one in the 0x3b57270 record are rejected.
+Raw output in [order-wire/rebuild-check.log](order-wire/rebuild-check.log). The three windows registered here
+(0x3b57270, 0x3b58cc0, 0x3b5a630) are reproduced by the current source again; no registry change.
+These results are for main `1994295e2c`. On main `a9b5a57ccc` the crate also has 3f1130ee52 (#12396, `ValidatorProfile`
+written through `hex::to_hex_raw`), and the 14 layouts give 4,189 records: the seven above unchanged, but five records
+of the corrected record lost (0x2631270, 0x291bde0, 0x291f850, 0x45a7400, 0x592e950) and 18 gained, so `--build`
+no longer reproduces the corrected record there, with 13 layouts or 14 (log step 8). That is open; nothing is changed
+for it here.
+Inference, not established: the `inline-maps` merge stands in for the target's unit layout; which node crate gives
+the token writer its third caller remains unknown.
+
 ### Correction of the first record
 
 The first record listed 2,453 functions as the result of one source. They came from two: the build directory
@@ -208,7 +231,7 @@ These choices were tested by compiling both ways. Only the stated one gives the 
 
 rustc merges codegen units down to a limit, which decides what LLVM inlines and shares. The
 node has these serializers in several crates, merged differently. No limit gives all of them,
-so the harness is compiled with six limits, with five for `inline-maps` and with two for `separate-unit`. Each match comes whole from one build.
+so the harness is compiled with six limits, with five for `inline-maps`, with two for `separate-unit` and with one for both. Each match comes whole from one build.
 
 The target's field writers take the key as an argument because other types of the node use them too. With the
 payloads alone, LLVM builds the key into every writer that has one user. The harness binary `shared` therefore also
@@ -237,7 +260,8 @@ vectors only and two with wider ones.
   `VoteGlobalAction` (114 variants) and `CSignerAction` in eight, `Hip3DeployAction`, `UserOutcomeAction` and
   `SpotUserAction` in eleven, `OutcomeDeployOperation` and `ValidatorL1VoteAction` in five.
 - `SpotDeployAction` matches in all 11 copies since 2026-12-17 (see the section of that date); since df04e8870d the
-  current source gives only four of them (rebuild check of 2026-12-19 in that section).
+  13 layouts gave only four of them; the 14th layout (both features, 3 units) gives the other seven again
+  (2026-12-19 notes in that section).
 - The fourth word of `EvmBytes` stands in for a shared buffer. The leverage type is
   non-zero here because its position needs a niche; the real constraint is unknown.
 - `hex.rs` stands in for impl-serde 0.4.0. Its `serialize_uint` and `serialize_raw` compile to
@@ -262,7 +286,7 @@ The archived and corrected symbol at 0x25e58e0 is a further false
 positive. The dispatch name and collection strides identify CancelAction.
 
 rustc 1.95.0 on an x86_64-unknown-linux-gnu target (pinned with `--target`), `opt-level=3`, overflow checks, ThinLTO, at most 24, 15, 12, 6, 3 and 2 codegen units, and 16, 7, 5, 4 and 2
-with `inline-maps`, and 4 and 3 with `separate-unit`.
+with `inline-maps`, 4 and 3 with `separate-unit`, and 3 with both.
 
 ```sh
 P=research/work-items/RE-010-alt-action-serializers

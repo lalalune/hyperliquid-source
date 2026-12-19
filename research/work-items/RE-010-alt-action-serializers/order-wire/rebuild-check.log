@@ -49,3 +49,39 @@ BULK 100 records 4169 lost [] gained 0 [] changed 0
   spot []
 BULK 400 records 4169 lost [] gained 0 [] changed 0
   spot []
+
+Fourteenth layout, 2026-12-19 later (#3912). Same box, rustc 1.95.0 (59807616e 2026-04-14), cargo --offline --locked.
+5. Eight trial layouts with the current types.rs, each searched alone (11 SpotDeployAction starts):
+b-1-separate-unit functions 4629 accepted 65 spot 0
+b-2-separate-unit functions 7382 accepted 1527 spot 0
+b-2-separate-unit+inline-maps functions 7230 accepted 1366 spot 0
+b-3-separate-unit+inline-maps functions 11767 accepted 1653 spot 7
+   0x3b57270 6729 0b34fe0ce7e740b9
+   0x3b58cc0 6483 7492a15e32e18c47
+   0x3b5a630 6483 7492a15e32e18c47
+   0x53855a0 6729 0b34fe0ce7e740b9
+   0x5386ff0 6483 7492a15e32e18c47
+   0x5388950 6483 7492a15e32e18c47
+   0x538a2b0 6729 0b34fe0ce7e740b9
+b-4-separate-unit+inline-maps functions 13149 accepted 2764 spot 0
+b-5-separate-unit functions 14538 accepted 2995 spot 0
+b-6-separate-unit functions 14815 accepted 3250 spot 0
+b-8-separate-unit functions 15281 accepted 3157 spot 0
+6. BUILDS + {'separate-unit,inline-maps': (3,)}, build_all()/search()/records() on main 1994295e2c (crate types.rs = df04e8870d's):
+built 190884 records 4176 {"recorded_operands": 42476, "by_code": 2305, "functions": 4176, "bytes": 2256393, "raw_equal": 2043304, "checked_operands": 14725, "by_literals": 1761, "by_caller": 110}
+against the 13-layout record of step 1: lost [] changed [] gained 0x3b57270 0x3b58cc0 0x3b5a630 0x53855a0 0x5386ff0 0x5388950 0x538a2b0,
+each equal to its archived comparison.json record (source_offset 670040 / 676769); bodies sha256 7b2b153f... unchanged.
+7. restore_separate_unit() check (delta.json.gz is an LFS pointer on the box; the 13-layout text stands in, by digest):
+13-build text and bodies equal the corrected projection digests (efed573b / 7b2b153f)
+14-build text == restore_separate_unit(corrected, archive): True bodies equal: True
+measure 14-build: {"recorded_operands": 42476, "by_code": 2305, "functions": 4176, "bytes": 2256393, "raw_equal": 2043304, "checked_operands": 14725, "by_literals": 1761, "by_caller": 110}
+control already present rejected: restored copies already present
+control archive missing one rejected: restored evidence differs
+control restored record source_offset +1 rejected: restored evidence differs
+8. The same 14 layouts on main a9b5a57ccc, which adds 3f1130ee52 (#12396, ValidatorProfile written through hex::to_hex_raw):
+built 190876 records 4189 {"recorded_operands": 42641, "by_code": 2315, "functions": 4189, "bytes": 2266491, "raw_equal": 2052846, "checked_operands": 14722, "by_literals": 1760, "by_caller": 114}
+the seven restored copies: present, records unchanged. Against step 6: lost 0x2631270 (hex::serialize_raw 207 B),
+0x291bde0 0x592e950 (L1ValidatorVoteBridgeDepositAction 949 B), 0x291f850 (EthEventId 1106 B), 0x45a7400 (serialize_field 300 B);
+gained 18 (among them StartFeeTrialAction 0x36ab130, TwapOrderAction 0x3c213c0, three Signature and ten collect_seq copies);
+many others changed source_offset or symbol. Neither the 13- nor the 14-layout result is the corrected record on this main:
+3f1130ee52 is the only change since 1994295e2c under the crate, the harness and their patched dependencies.
