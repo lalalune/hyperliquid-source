@@ -9,9 +9,21 @@ use hl_node::engine::NodeEngine;
 use hl_node::evm::system::{CORE_WRITER_ADDRESS, HYPE_SYSTEM_ADDRESS, WHYPE_SYSTEM_ADDRESS};
 use hl_node::evm::{
     EvmAccountRecord, EvmBlockKind, EvmDatabase, ExecutorConfig, ExitKind, HyperEvmSpecId,
-    L1Effect, Transaction, TxKind, U256,
+    L1Effect, L1EffectSink, Transaction, TxKind, U256,
 };
 use hl_node::global_constants::ChainName;
+
+/// A Core receiver with a HYPE token (no token map, no user maps).
+struct Exchange(Vec<L1Effect>);
+
+impl L1EffectSink for Exchange {
+    fn apply(&mut self, effect: &L1Effect) {
+        self.0.push(effect.clone());
+    }
+    fn hype_token(&self) -> Option<u64> {
+        Some(150)
+    }
+}
 
 fn temp_dir(label: &str) -> std::path::PathBuf {
     let nanos = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
@@ -42,17 +54,19 @@ fn node_engine_executes_small_and_big_evm_blocks_and_extracts_l1_effects() {
         alice,
         TxKind::Call(HYPE_SYSTEM_ADDRESS),
         0,
-        U256::from_u64(7_777),
+        U256::from_u64(7 * 10u64.pow(10)),
         Vec::new(),
         100_000,
         gas_price,
     );
     let mut cw_data = vec![0x17, 0x93, 0x8e, 0x13];
     cw_data.extend_from_slice(&U256::from_u64(32).to_be_bytes());
-    cw_data.extend_from_slice(&U256::from_u64(6).to_be_bytes());
-    let mut payload_word = [0u8; 32];
-    payload_word[..6].copy_from_slice(&[0x01, 0x00, 0x00, 0x01, 0xde, 0xad]);
-    cw_data.extend_from_slice(&payload_word);
+    // v1 action 4 (`cDeposit`, one `uint64` word) of 0xdead.
+    cw_data.extend_from_slice(&U256::from_u64(36).to_be_bytes());
+    let mut raw = vec![0x01, 0x00, 0x00, 0x04];
+    raw.extend_from_slice(&U256::from_u64(0xdead).to_be_bytes());
+    raw.resize(64, 0);
+    cw_data.extend_from_slice(&raw);
     let tx_cw = Transaction::legacy(
         alice,
         TxKind::Call(CORE_WRITER_ADDRESS),
@@ -63,7 +77,7 @@ fn node_engine_executes_small_and_big_evm_blocks_and_extracts_l1_effects() {
         gas_price,
     );
 
-    let mut effects = Vec::new();
+    let mut effects = Exchange(Vec::new());
     let small = engine
         .build_small_evm_block_and_apply_l1_effects(
             1_700_000_000,
@@ -80,12 +94,14 @@ fn node_engine_executes_small_and_big_evm_blocks_and_extracts_l1_effects() {
     assert_eq!(small.block_gas_limit, 3_000_000);
     assert_eq!(small.receipts.len(), 2);
     assert!(small.receipts.iter().all(|(_, r)| r.exit == ExitKind::Success));
-    assert_eq!(effects.len(), 2);
-    assert!(matches!(effects[0], L1Effect::HypeReceived { user, .. } if user == alice));
+    let got = &effects.0;
+    assert_eq!(got.len(), 2);
+    assert!(matches!(got[0], L1Effect::Deposit { record, .. }
+        if record.user == alice && record.token == 150 && record.amount == 7));
     assert!(matches!(
-        &effects[1],
-        L1Effect::CoreWriterAction { user, version: 1, action_id: 1, payload, .. }
-            if *user == alice && payload.as_slice() == [0xde, 0xad]
+        &got[1],
+        L1Effect::CoreWriterAction { user, version: 1, action_id: 4, payload, .. }
+            if *user == alice && payload.as_slice() == U256::from_u64(0xdead).to_be_bytes()
     ));
     assert_ne!(engine.abci_state_root(), root_before);
 

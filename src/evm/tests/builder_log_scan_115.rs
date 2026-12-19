@@ -1,24 +1,17 @@
 //! Replays the node #115 interpretations of the block builders' log scan
 //! (research/work-items/RE-011-i3918-builder-log-scan/cases.tsv, three builders) against
 //! `evm::block_log_scan`, with the deposit filter and the CoreWriter rules of this crate.
-use evm::block_log_scan::{ExecutionStatus, ScannedLogs};
-use evm::core_writer_action::core_writer_action_variant;
-use evm::core_writer_gate::{core_writer_user_gate, CoreWriterUserState};
+use evm::block_log_scan::{core_writer_element, ExecutionStatus, ScannedLogs};
+use evm::core_writer_gate::CoreWriterUserState;
 use evm::deposit_filter::deposit_record;
 use evm::executor::raw_action_topic;
 use evm::journal::Log;
-use evm::system::{
-    core_writer_action_values_admitted, decode_core_writer_action9, parse_core_writer_frame,
-    split_core_writer_payload, CORE_WRITER_ADDRESS,
-};
+use evm::system::CORE_WRITER_ADDRESS;
 use std::cell::RefCell;
 use std::collections::BTreeSet;
 
 fn hex(s: &str) -> Vec<u8> {
-    (0..s.len())
-        .step_by(2)
-        .map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap())
-        .collect()
+    (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect()
 }
 
 fn fixed<const N: usize>(s: &str) -> [u8; N] {
@@ -30,14 +23,8 @@ fn enc(b: &[u8]) -> String {
 }
 
 // The token map and HYPE token the interpreted blocks use (emulate.py TOKEN_MAP, HYPE_TOKEN).
-const TOKEN_A: [u8; 20] = [
-    0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11,
-    0x11, 0x11, 0x11, 0x01,
-];
-const TOKEN_B: [u8; 20] = [
-    0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11,
-    0x11, 0x11, 0x11, 0x02,
-];
+const TOKEN_A: [u8; 20] = [0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x01];
+const TOKEN_B: [u8; 20] = [0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x02];
 const HYPE_TOKEN: u64 = 150;
 
 struct Refusals(BTreeSet<([u8; 20], String)>);
@@ -60,35 +47,17 @@ impl CoreWriterUserState for Refusals {
     }
 }
 
-/// The element fields the interpreter reads back: tag byte, user (`+0xf0`) and context (`+0x104`).
+/// The element fields the interpreter reads back: tag byte, user (`+0xf0`) and context (`+0x104`), from the
+/// crate's CoreWriter step.
 fn core_writer(
     log: &Log,
     context: &[u8; 32],
     disabled: &BTreeSet<(u8, u32)>,
     users: &Refusals,
 ) -> Option<String> {
-    if log.address != CORE_WRITER_ADDRESS
-        || log.topics.len() != 2
-        || log.topics[0] != raw_action_topic()
-    {
-        return None;
-    }
-    let user: [u8; 20] = log.topics[1][12..].try_into().unwrap();
-    // Every interpreted log carries canonical ABI `bytes` (offset 0x20, length, zero padding).
-    let len = u64::from_be_bytes(log.data[56..64].try_into().unwrap()) as usize;
-    let raw = &log.data[64..64 + len];
-    let frame = parse_core_writer_frame(raw, |v, a| disabled.contains(&(v, a))).ok()?;
-    if frame.action_id == 9 {
-        decode_core_writer_action9(frame.payload).ok()?;
-    } else {
-        let words = split_core_writer_payload(frame.action_id, frame.payload)?.ok()?;
-        if !core_writer_action_values_admitted(frame.action_id, &words) {
-            return None;
-        }
-    }
-    core_writer_user_gate(users, &user).ok()?;
-    let (tag, _, _) = core_writer_action_variant(frame.action_id)?;
-    Some(format!("{tag:02x}/{}/{}", enc(&user), enc(context)))
+    let e = core_writer_element(log, context, |v, a| disabled.contains(&(v, a)), Some(users))?;
+    assert_eq!(&e.context, context);
+    Some(format!("{:02x}/{}/{}", e.tag, enc(&e.user), enc(&e.context)))
 }
 
 #[test]
@@ -102,8 +71,7 @@ fn every_interpreted_block_matches() {
     let mut builders = BTreeSet::new();
     for line in text.lines().skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
-        let (builder, name, want_deposits, want_actions, want_calls) =
-            (f[0], f[1], f[2], f[3], f[4]);
+        let (builder, name, want_deposits, want_actions, want_calls) = (f[0], f[1], f[2], f[3], f[4]);
         let disabled: BTreeSet<(u8, u32)> = if f[7] == "-" {
             BTreeSet::new()
         } else {
@@ -150,15 +118,9 @@ fn every_interpreted_block_matches() {
                     .collect()
             };
             let trace = RefCell::new(Vec::new());
-            let index = |log: &Log| {
-                (log as *const Log as usize - logs.as_ptr() as usize) / size_of::<Log>()
-            };
+            let index = |log: &Log| (log as *const Log as usize - logs.as_ptr() as usize) / size_of::<Log>();
             let mark = |kind: &str, log: &Log, ctx: &[u8; 32]| {
-                trace.borrow_mut().push(format!(
-                    "{kind}:{}:{}",
-                    index(log),
-                    u8::from(*ctx == hash)
-                ));
+                trace.borrow_mut().push(format!("{kind}:{}:{}", index(log), u8::from(*ctx == hash)));
             };
             scanned.scan_transaction(
                 &hash,
@@ -188,26 +150,10 @@ fn every_interpreted_block_matches() {
         let deposits: Vec<String> = scanned
             .deposits
             .iter()
-            .map(|d| {
-                format!(
-                    "{}/{}/{}/{}",
-                    enc(&d.context),
-                    d.token,
-                    d.amount,
-                    enc(&d.user)
-                )
-            })
+            .map(|d| format!("{}/{}/{}/{}", enc(&d.context), d.token, d.amount, enc(&d.user)))
             .collect();
-        let got_deposits = if deposits.is_empty() {
-            "-".to_string()
-        } else {
-            deposits.join(" ")
-        };
-        let got_actions = if scanned.actions.is_empty() {
-            "-".to_string()
-        } else {
-            scanned.actions.join(" ")
-        };
+        let got_deposits = if deposits.is_empty() { "-".to_string() } else { deposits.join(" ") };
+        let got_actions = if scanned.actions.is_empty() { "-".to_string() } else { scanned.actions.join(" ") };
         let got_calls = calls.join(" ").replace(" |", "|");
         assert_eq!(got_deposits, want_deposits, "{builder} {name}: deposits");
         assert_eq!(got_actions, want_actions, "{builder} {name}: actions");
@@ -221,20 +167,10 @@ fn every_interpreted_block_matches() {
 
 #[test]
 fn failed_transactions_are_not_scanned() {
-    let log = Log {
-        address: CORE_WRITER_ADDRESS,
-        topics: vec![raw_action_topic(), [0; 32]],
-        data: vec![],
-    };
+    let log = Log { address: CORE_WRITER_ADDRESS, topics: vec![raw_action_topic(), [0; 32]], data: vec![] };
     for status in [ExecutionStatus::Revert, ExecutionStatus::Halt] {
         let mut scanned: ScannedLogs<()> = ScannedLogs::default();
-        scanned.scan_transaction(
-            &[0; 32],
-            status,
-            std::slice::from_ref(&log),
-            |_, _| panic!("filter"),
-            |_, _| panic!("parser"),
-        );
+        scanned.scan_transaction(&[0; 32], status, &[log.clone()], |_, _| panic!("filter"), |_, _| panic!("parser"));
         assert_eq!(scanned, ScannedLogs::default());
     }
 }

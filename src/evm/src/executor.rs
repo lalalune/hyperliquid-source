@@ -8,8 +8,13 @@
 //!   admission through [`HyperEvmBlockEnv::admit_tx`] (`0x433dc40`);
 //! - mode-13 intrinsic gas and EIP-7623 floor (`0x5be2560`, `0x2b93030`);
 //! - the 21 read precompiles (`0x0800..=0x0814`) through [`dispatch_read_precompile`];
-//! - `RawAction(address,bytes)` -> CoreWriter frame validation (`0x38bf120`) and
-//!   `Received(address,uint256)` HYPE deposits (`0x3897560`) as L1 effects.
+//! - the builders' per-transaction log scan (`crate::block_log_scan`): only successful
+//!   transactions, every log to the deposit filter `0x42100c0` first and, only when it records
+//!   nothing, to the CoreWriter parser `0x38bf120`, both with the transaction hash as context;
+//!   refused logs push nothing; all deposits are applied before any CoreWriter action
+//!   (`0x2c71250`);
+//! - the receipt row's gas (`crate::block_receipts`): `max(spent - refunded, floor)`, cumulative
+//!   and per-address totals saturating at `u64::MAX` (`0x29a812c..0x29a84a9`).
 //!
 //! Authored from the public EVM specification, not transcribed: base-fee burn, refunds
 //! (EIP-3529), sender checks (EIP-3607/2681), the opcode schedule in [`crate::interpreter`].
@@ -18,10 +23,14 @@
 //! precompile bodies (calling one aborts the block with [`Fatal::UnimplementedPrecompile`]),
 //! and EIP-7702 authorization lists.
 
+use std::collections::BTreeMap;
 use std::rc::Rc;
 
+use crate::block_log_scan::{core_writer_element, ExecutionStatus, ScannedLogs};
+use crate::block_receipts::ResultGas;
+use crate::core_writer_gate::CoreWriterUserState;
 use crate::db_adapter::{CommitError, EvmDatabaseCommit, KECCAK_EMPTY};
-use crate::deposit_logs::{decode_received, RECEIVED_TOPIC};
+use crate::deposit_filter::{deposit_record, DepositRecord};
 use crate::fork_state::{
     dispatch_read_precompile, EvmStateAdapter, HyperEvmBlockEnv, HyperEvmSpecId,
     ReadPrecompileProvider, TxAdmissionError,
@@ -34,10 +43,7 @@ use crate::interpreter::{
 use crate::journal::{Journal, Log};
 use crate::precompiles::{read_precompile_address, ReadPrecompileOutput, READ_PRECOMPILE_SUFFIXES};
 use crate::sha256::sha256;
-use crate::system::{
-    parse_core_writer_frame, CoreWriterFrameError, EvmBlockKind, CORE_WRITER_ADDRESS,
-    HYPE_SYSTEM_ADDRESS,
-};
+use crate::system::EvmBlockKind;
 use crate::u256::U256;
 use crate::{keccak256, Address, B256};
 
@@ -69,6 +75,10 @@ pub struct Transaction {
     pub max_fee_per_gas: U256,
     pub max_priority_fee_per_gas: U256,
     pub access_list: Vec<AccessListItem>,
+    /// The transaction hash (`0x22da790` in `0x29a6b90`), the context of every deposit and CoreWriter
+    /// element the transaction's logs produce. The executor neither encodes nor signs transactions, so
+    /// the caller supplies it; [`Transaction::legacy`] sets zero.
+    pub hash: B256,
 }
 
 impl Transaction {
@@ -92,6 +102,7 @@ impl Transaction {
             max_fee_per_gas: gas_price,
             max_priority_fee_per_gas: gas_price,
             access_list: Vec::new(),
+            hash: [0; 32],
         }
     }
 }
@@ -175,25 +186,43 @@ impl Receipt {
 /// An effect on the L1 (Core) side requested by an included EVM transaction.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum L1Effect {
-    /// A well-formed `CoreWriter` v1 `RawAction` (`0x38bf120`).
+    /// The record the deposit filter `0x42100c0` writes: a nonzero native `Received` to `0x2222..22`
+    /// (HYPE token, ten decimals dropped) or an ERC-20 `Transfer` from a token-map contract to its
+    /// system address. `record.context` is the transaction hash.
+    Deposit { tx_index: usize, record: DepositRecord },
+    /// A CoreWriter `RawAction` the parser `0x38bf120` pushes (frame, payload, value and user checks
+    /// passed). `context` is the transaction hash.
     CoreWriterAction {
         tx_index: usize,
+        context: B256,
         user: Address,
         version: u8,
         action_id: u32,
         payload: Vec<u8>,
     },
-    /// `RawAction` whose frame the node's parser rejects.
-    CoreWriterRejected { tx_index: usize, user: Address, error: CoreWriterFrameError },
-    /// `RawAction` log whose ABI `bytes` encoding is malformed.
-    CoreWriterMalformed { tx_index: usize },
-    /// Native HYPE sent to `0x2222..2222` (`Received(address,uint256)`, `0x3897560`).
-    HypeReceived { tx_index: usize, user: Address, amount: [u8; 32] },
 }
 
-/// Receiver of L1 effects (the Core engine).
+/// Receiver of L1 effects (the Core engine), and the `Exchange` state the builders read while they
+/// scan logs. The defaults describe a receiver without that state: no HYPE token, an empty token map
+/// (so no deposit is recorded) and no CoreWriter user checks.
 pub trait L1EffectSink {
     fn apply(&mut self, effect: &L1Effect);
+
+    /// The HYPE token the builder passes to `0x42100c0` (`rcx`, an `Option<u64>`).
+    fn hype_token(&self) -> Option<u64> {
+        None
+    }
+
+    /// The token-map row of an emitting contract: `(token, exponent)` (`+0x18`, `+0x20` of the row).
+    fn deposit_token(&self, _contract: &Address) -> Option<(u64, i8)> {
+        None
+    }
+
+    /// The `multi_sig_tracker`, `locus.ust` and `locus.vlt` lookups of the CoreWriter user checks
+    /// (`0x38c01c4..0x38c0245`); `None` skips them.
+    fn core_writer_users(&self) -> Option<&dyn CoreWriterUserState> {
+        None
+    }
 }
 
 impl L1EffectSink for Vec<L1Effect> {
@@ -202,60 +231,43 @@ impl L1EffectSink for Vec<L1Effect> {
     }
 }
 
-/// Decode ABI `bytes` as the sole dynamic argument (`offset == 0x20`).
-fn decode_abi_bytes(data: &[u8]) -> Option<&[u8]> {
-    if data.len() < 64 {
-        return None;
-    }
-    let offset = U256::from_be_slice(&data[0..32]).to_u64()?;
-    if offset != 32 {
-        return None;
-    }
-    let len = U256::from_be_slice(&data[32..64]).to_u64()? as usize;
-    data.get(64..64usize.checked_add(len)?)
-}
-
-/// Turn the logs of included transaction `tx_index` into L1 effects.
+/// Scan the logs of included transaction `tx_index` as the #115 builders do
+/// (`0x29a84a9..0x29a85f8`) and return its `(deposits, CoreWriter actions)`. A reverted or halted
+/// transaction yields nothing.
 pub fn extract_l1_effects(
     tx_index: usize,
+    tx_hash: &B256,
+    status: ExecutionStatus,
     logs: &[Log],
     is_disabled: &dyn Fn(u8, u32) -> bool,
-) -> Vec<L1Effect> {
-    let raw_topic = raw_action_topic();
-    let mut out = Vec::new();
-    for log in logs {
-        if log.address == CORE_WRITER_ADDRESS
-            && log.topics.len() == 2
-            && log.topics[0] == raw_topic
-        {
-            let mut user = [0u8; 20];
-            user.copy_from_slice(&log.topics[1][12..]);
-            match decode_abi_bytes(&log.data) {
-                None => out.push(L1Effect::CoreWriterMalformed { tx_index }),
-                Some(raw) => match parse_core_writer_frame(raw, is_disabled) {
-                    Ok(frame) => out.push(L1Effect::CoreWriterAction {
-                        tx_index,
-                        user,
-                        version: frame.version,
-                        action_id: frame.action_id,
-                        payload: frame.payload.to_vec(),
-                    }),
-                    Err(error) => out.push(L1Effect::CoreWriterRejected { tx_index, user, error }),
-                },
-            }
-        } else if log.address == HYPE_SYSTEM_ADDRESS
-            && log.topics.first() == Some(&RECEIVED_TOPIC)
-        {
-            if let Ok(r) = decode_received(&log.topics, &log.data) {
-                // #115 0x421023b skips native conversion for a zero amount.
-                if r.amount == [0; 32] {
-                    continue;
-                }
-                out.push(L1Effect::HypeReceived { tx_index, user: r.user, amount: r.amount });
-            }
-        }
-    }
-    out
+    exchange: &dyn L1EffectSink,
+) -> (Vec<L1Effect>, Vec<L1Effect>) {
+    let mut scanned = ScannedLogs::default();
+    scanned.scan_transaction(
+        tx_hash,
+        status,
+        logs,
+        |log, ctx| deposit_record(log, |a| exchange.deposit_token(a), exchange.hype_token(), ctx),
+        |log, ctx| core_writer_element(log, ctx, is_disabled, exchange.core_writer_users()),
+    );
+    let deposits = scanned
+        .deposits
+        .into_iter()
+        .map(|record| L1Effect::Deposit { tx_index, record })
+        .collect();
+    let actions = scanned
+        .actions
+        .into_iter()
+        .map(|e| L1Effect::CoreWriterAction {
+            tx_index,
+            context: e.context,
+            user: e.user,
+            version: e.version,
+            action_id: e.action_id,
+            payload: e.payload,
+        })
+        .collect();
+    (deposits, actions)
 }
 
 // ---- precompile set --------------------------------------------------------------------
@@ -364,9 +376,12 @@ pub struct BlockOutput {
     pub guard_pair: (f64, f64),
     pub block_gas_limit: u64,
     pub gas_used: u64,
+    /// Gas used per transaction sender, each total saturating (`0x2db27d0` / `0x24221d0`).
+    pub gas_by_address: BTreeMap<Address, u64>,
     /// `(index into the input transactions, receipt)` for every included transaction.
     pub receipts: Vec<(usize, Receipt)>,
     pub rejected: Vec<(usize, TxRejection)>,
+    /// Every deposit of the block, then every CoreWriter action (`0x2c71250`).
     pub l1_effects: Vec<L1Effect>,
 }
 
@@ -375,15 +390,21 @@ pub struct BlockExecutor<'s> {
     env: HyperEvmBlockEnv,
     cfg: ExecutorConfig,
     gas_used: u64,
+    gas_by_address: BTreeMap<Address, u64>,
 }
 
 impl<'s> BlockExecutor<'s> {
     pub fn new(state: &'s mut EvmStateAdapter, env: HyperEvmBlockEnv, cfg: ExecutorConfig) -> Self {
-        Self { state, env, cfg, gas_used: 0 }
+        Self { state, env, cfg, gas_used: 0, gas_by_address: BTreeMap::new() }
     }
 
     pub fn gas_used(&self) -> u64 {
         self.gas_used
+    }
+
+    /// Gas used per sender so far, each total saturating at `u64::MAX`.
+    pub fn gas_by_address(&self) -> &BTreeMap<Address, u64> {
+        &self.gas_by_address
     }
 
     pub fn env(&self) -> &HyperEvmBlockEnv {
@@ -404,7 +425,7 @@ impl<'s> BlockExecutor<'s> {
         // 1. Block/fork admission (0x433dc40) and remaining block gas.
         let max_fee_u64 = tx.max_fee_per_gas.to_u64().unwrap_or(u64::MAX);
         env.admit_tx(tx.gas_limit, max_fee_u64).map_err(TxRejection::Admission)?;
-        let remaining = env.block_gas_limit - self.gas_used;
+        let remaining = env.block_gas_limit.saturating_sub(self.gas_used);
         if tx.gas_limit > remaining {
             return Err(TxRejection::BlockGasExhausted { gas_limit: tx.gas_limit, remaining }.into());
         }
@@ -530,11 +551,15 @@ impl<'s> BlockExecutor<'s> {
             // Refund (EIP-3529: at most gas_used / 5) and EIP-7623 floor.
             let gas_before_refund = tx.gas_limit - outcome.gas_left;
             let refund = (machine.journal.refund().max(0) as u64).min(gas_before_refund / 5);
-            let mut gas_used = gas_before_refund - refund;
-            if spec >= HyperEvmSpecId::Prague {
-                gas_used = gas_used.max(breakdown.floor);
-            }
-            let gas_used = gas_used.min(tx.gas_limit);
+            let result_gas = ResultGas {
+                spent: gas_before_refund,
+                state_spent: 0,
+                refunded: refund,
+                floor: if spec >= HyperEvmSpecId::Prague { breakdown.floor } else { 0 },
+            };
+            // Admission (`admit_mode13_gas`) keeps the floor within the gas limit.
+            let gas_used = result_gas.used();
+            debug_assert!(gas_used <= tx.gas_limit);
             let reimburse = U256::from_u64(tx.gas_limit - gas_used).wrapping_mul(effective_price);
             let _ = machine.journal.add_balance(&tx.caller, reimburse);
             if self.cfg.credit_priority_fee {
@@ -549,7 +574,10 @@ impl<'s> BlockExecutor<'s> {
 
         let (outcome, gas_used, refund, logs) = receipt_parts;
         self.state.commit(changes).map_err(ExecError::Commit)?;
-        self.gas_used += gas_used;
+        // 0x29a8178..0x29a8201: both sums saturate.
+        self.gas_used = self.gas_used.saturating_add(gas_used);
+        let total = self.gas_by_address.entry(tx.caller).or_insert(0);
+        *total = total.saturating_add(gas_used);
         Ok(Receipt {
             exit: outcome.kind,
             gas_used,
@@ -585,14 +613,22 @@ pub fn build_evm_block_and_apply_l1_effects(
     let mut exec = BlockExecutor::new(state, env, cfg);
     let mut receipts = Vec::new();
     let mut rejected = Vec::new();
-    let mut effects = Vec::new();
+    let mut deposits = Vec::new();
+    let mut actions = Vec::new();
     let mut failure = None;
     for (i, tx) in txs.iter().enumerate() {
         match exec.transact(tx, &mut precompiles, &warm) {
             Ok(receipt) => {
-                if receipt.success() {
-                    effects.extend(extract_l1_effects(i, &receipt.logs, is_core_writer_action_disabled));
-                }
+                let (d, a) = extract_l1_effects(
+                    i,
+                    &tx.hash,
+                    ExecutionStatus::from(&receipt.exit),
+                    &receipt.logs,
+                    is_core_writer_action_disabled,
+                    &*sink,
+                );
+                deposits.extend(d);
+                actions.extend(a);
                 receipts.push((i, receipt));
             }
             Err(ExecError::Rejected(r)) => rejected.push((i, r)),
@@ -603,11 +639,14 @@ pub fn build_evm_block_and_apply_l1_effects(
         }
     }
     let gas_used = exec.gas_used();
+    let gas_by_address = exec.gas_by_address().clone();
     if let Some(e) = failure {
         state.rollback(snapshot);
         return Err(e);
     }
     state.end_transaction();
+    let mut effects = deposits;
+    effects.extend(actions);
     for e in &effects {
         sink.apply(e);
     }
@@ -617,6 +656,7 @@ pub fn build_evm_block_and_apply_l1_effects(
         guard_pair: kind.guard_pair(),
         block_gas_limit: kind.gas_limit(),
         gas_used,
+        gas_by_address,
         receipts,
         rejected,
         l1_effects: effects,

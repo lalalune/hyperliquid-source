@@ -2,12 +2,13 @@
 //! specification (EIP-2929/2200/3529/7623) or from facts recovered from node #115
 //! (block gas limits, base-fee floor, system-contract bytecode), not from the implementation.
 
+use evm::deposit_filter::DepositRecord;
 use evm::interpreter::{create2_address, create_address};
 use evm::{
     build_evm_block_and_apply_l1_effects, install_system_contracts, keccak256, Address,
     BlockOutput, EvmAccountRecord, EvmBlockKind, EvmDatabase, EvmStateAdapter, ExecError,
     ExecutorConfig, ExitKind, Fatal, Halt, HyperEvmBlockEnv, HyperEvmSpecId, L1Effect,
-    ReadPrecompileProvider, Transaction, TxAdmissionError, TxKind, TxRejection, U256,
+    L1EffectSink, ReadPrecompileProvider, Transaction, TxAdmissionError, TxKind, TxRejection, U256,
 };
 
 const ALICE: Address = [0xa1; 20];
@@ -529,62 +530,102 @@ fn read_precompile_is_reachable_from_contracts_with_the_node_gas_formula() {
     assert_eq!(slot(&st, a, 0), U256::from_u64(777));
 }
 
+/// A Core receiver with a HYPE token and no token map or user maps.
+struct HypeExchange {
+    effects: Vec<L1Effect>,
+    hype: u64,
+}
+
+impl L1EffectSink for HypeExchange {
+    fn apply(&mut self, effect: &L1Effect) {
+        self.effects.push(effect.clone());
+    }
+    fn hype_token(&self) -> Option<u64> {
+        Some(self.hype)
+    }
+}
+
 #[test]
 fn system_contracts_emit_the_events_that_become_l1_effects() {
     let mut st = EvmStateAdapter::new();
     install_system_contracts(&mut st);
     fund(&mut st, ALICE, 10u128.pow(20));
 
-    // 1. HYPE sent to 0x2222..2222 logs Received(address indexed, uint256).
-    let deposit = call_tx(0, evm::system::HYPE_SYSTEM_ADDRESS, 12_345, vec![], 100_000);
-
-    // 2. CoreWriter.sendRawAction(bytes) with a v1, action 1 frame.
-    let raw = h("01 000001 aabbccdd");
+    // 1. CoreWriter.sendRawAction(bytes) with a v1 action 7 frame (`(uint64,bool)` = 1000, true).
+    let mut raw = h("01 000007");
+    raw.extend(U256::from_u64(1000).to_be_bytes());
+    raw.extend(U256::from_u64(1).to_be_bytes());
     let mut data = h("17938e13");
     data.extend(U256::from_u64(32).to_be_bytes());
     data.extend(U256::from_u64(raw.len() as u64).to_be_bytes());
     let mut padded = raw.clone();
-    padded.resize(32, 0);
+    padded.resize(96, 0);
     data.extend(padded);
-    let action = call_tx(1, evm::system::CORE_WRITER_ADDRESS, 0, data.clone(), 500_000);
+    let mut action = call_tx(0, evm::system::CORE_WRITER_ADDRESS, 0, data.clone(), 500_000);
+    action.hash = [0xa0; 32];
 
-    // 3. A frame the node rejects (action id 14 is the reject slot).
+    // 2. HYPE sent to 0x2222..2222 logs Received(address indexed, uint256); #115 drops ten decimals.
+    let mut deposit = call_tx(1, evm::system::HYPE_SYSTEM_ADDRESS, 3 * 10u64.pow(10) + 5, vec![], 100_000);
+    deposit.hash = [0xd0; 32];
+
+    // 3. A frame the node rejects (action id 14 is the reject slot) and a payload short of its
+    //    tuple: #115 pushes nothing for either.
     let mut bad = data.clone();
     bad[4 + 64 + 3] = 14;
     let rejected = call_tx(2, evm::system::CORE_WRITER_ADDRESS, 0, bad, 500_000);
+    let mut short = h("17938e13");
+    short.extend(U256::from_u64(32).to_be_bytes());
+    short.extend(U256::from_u64(5).to_be_bytes());
+    let mut word = h("01 000007 ff");
+    word.resize(32, 0);
+    short.extend(word);
+    let truncated = call_tx(3, evm::system::CORE_WRITER_ADDRESS, 0, short, 500_000);
 
-    let (out, effects) = run(
+    let mut exchange = HypeExchange { effects: Vec::new(), hype: 150 };
+    let out = build_evm_block_and_apply_l1_effects(
         &mut st,
-        EvmBlockKind::Small,
-        HyperEvmSpecId::Prague,
-        &[deposit, action, rejected],
+        env(EvmBlockKind::Small, HyperEvmSpecId::Prague),
+        cfg(),
+        &[action, deposit, rejected, truncated],
+        None,
+        &|_, _| false,
+        &mut exchange,
     )
     .unwrap();
     for (_, r) in &out.receipts {
         assert_eq!(r.exit, ExitKind::Success, "{r:?}");
     }
-    assert_eq!(bal(&st, evm::system::HYPE_SYSTEM_ADDRESS), U256::from_u64(12_345));
-    let mut amount = [0u8; 32];
-    amount[24..].copy_from_slice(&12_345u64.to_be_bytes());
-    assert_eq!(
-        effects,
-        vec![
-            L1Effect::HypeReceived { tx_index: 0, user: ALICE, amount },
-            L1Effect::CoreWriterAction {
-                tx_index: 1,
-                user: ALICE,
-                version: 1,
-                action_id: 1,
-                payload: h("aabbccdd")
-            },
-            L1Effect::CoreWriterRejected {
-                tx_index: 2,
-                user: ALICE,
-                error: evm::CoreWriterFrameError::UnsupportedActionId(14)
-            },
-        ]
-    );
+    assert_eq!(bal(&st, evm::system::HYPE_SYSTEM_ADDRESS), U256::from_u64(3 * 10u64.pow(10) + 5));
+    // Every deposit of the block comes before every CoreWriter action (`0x2c71250`).
+    let effects = vec![
+        L1Effect::Deposit {
+            tx_index: 1,
+            record: DepositRecord { context: [0xd0; 32], token: 150, amount: 3, user: ALICE },
+        },
+        L1Effect::CoreWriterAction {
+            tx_index: 0,
+            context: [0xa0; 32],
+            user: ALICE,
+            version: 1,
+            action_id: 7,
+            payload: raw[4..].to_vec(),
+        },
+    ];
+    assert_eq!(exchange.effects, effects);
     assert_eq!(out.l1_effects, effects);
+
+    // Without a HYPE token or token map the receiver records no deposit at all.
+    let mut st2 = EvmStateAdapter::new();
+    install_system_contracts(&mut st2);
+    fund(&mut st2, ALICE, 10u128.pow(20));
+    let (_, plain) = run(
+        &mut st2,
+        EvmBlockKind::Small,
+        HyperEvmSpecId::Prague,
+        &[call_tx(0, evm::system::HYPE_SYSTEM_ADDRESS, 10u64.pow(11), vec![], 100_000)],
+    )
+    .unwrap();
+    assert!(plain.is_empty(), "{plain:?}");
 }
 
 #[test]

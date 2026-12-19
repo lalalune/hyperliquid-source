@@ -28,7 +28,7 @@ pub trait CoreWriterUserState {
 /// `Ok(())` when #115 pushes the action, otherwise the first failing check. A refused action is dropped
 /// (`0x38f74f0`) and nothing is pushed; the log is not reported anywhere else by the parser.
 pub fn core_writer_user_gate(
-    state: &impl CoreWriterUserState,
+    state: &(impl CoreWriterUserState + ?Sized),
     user: &[u8; 20],
 ) -> Result<(), CoreWriterUserRefusal> {
     if state.is_multi_sig(user) {
