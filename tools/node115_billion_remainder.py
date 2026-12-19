@@ -16,9 +16,25 @@ TEXT_START, TEXT_END, TEXT_OFFSET = 0x1419300, 0x63f0a00, 0x1418300
 FDE, CIE = 0x1037d48, 0xca6ed8
 BODY_HASH = '28a0128a34a47371283b6550713075e152b3c8f3f91cd676d12b83cabf598a85'
 
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError(f'{name} must be exact bytes')
+    return value
+
+
+def _exact_image(value):
+    # checked_records/scan receive the captured image as exact bytes or the
+    # exact mmap generate() opens; subclasses/bytearray spellings are rejected.
+    if type(value) not in (bytes, mmap.mmap):
+        raise ValueError('image must be exact bytes or mmap')
+    return value
+
+
 # Complete instruction encodings. Immediates are parsed separately, not guessed
 # from source: the shape is strict and the resulting operands are checked.
 def decode(body):
+    _exact_bytes(body, 'body')
     specs = [
         ('f30f1efa', 'endbr64'), ('48b8', 'movabs rax,imm64', 8),
         ('488b0f', 'mov rcx,[rdi]'), ('4889ca', 'mov rdx,rcx'),
@@ -46,6 +62,8 @@ def decode(body):
 
 
 def frame(fde, cie):
+    _exact_bytes(fde, 'fde')
+    _exact_bytes(cie, 'cie')
     # This CIE is the first record in .eh_frame, with the observed zR layout.
     if cie != bytes.fromhex('1400000000000000017a5200017810011b0c070890010000'):
         raise ValueError('unexpected CIE')
@@ -60,9 +78,18 @@ def frame(fde, cie):
 
 
 def direct_target(site, data):
+    # site is a native 64-bit VA: reject bool/float/subclass spellings and
+    # values outside the address space instead of returning a wrapped or
+    # non-integer target.
+    if type(site) is not int or not 0 <= site < 1 << 64:
+        raise ValueError('site must be an exact 64-bit address')
+    _exact_bytes(data, 'data')
     if len(data) != 5 or data[0] not in (0xe8, 0xe9):
         raise ValueError('not a rel32 direct call or jump')
-    return site + 5 + struct.unpack_from('<i', data, 1)[0]
+    target = site + 5 + struct.unpack_from('<i', data, 1)[0]
+    if not 0 <= target < 1 << 64:
+        raise ValueError('target must be an exact 64-bit address')
+    return target
 
 
 def check_reference(site, data):
@@ -71,6 +98,7 @@ def check_reference(site, data):
 
 
 def scan(data):
+    _exact_image(data)
     # Scan each byte, not just presumed instruction boundaries. This includes
     # accidental opcode bytes; the two hits are separately contextualized.
     hits = []
@@ -95,6 +123,7 @@ def scan(data):
 
 
 def checked_records(data):
+    _exact_image(data)
     if len(data) != 105896032 or hashlib.sha256(data).hexdigest() != DIGEST:
         raise ValueError('node #115 size or digest mismatch')
     # ELF64 little-endian; validate target section geometry from the ELF table.
