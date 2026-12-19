@@ -1,0 +1,136 @@
+main: 645b7ccaad
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/inventory.py --write
+{
+ "by_rule": {
+  "A registered": {
+   "functions": 425,
+   "bytes": 411338,
+   "compared": 419,
+   "raw_equal": 76,
+   "compared_bytes": 398166
+  },
+  "B own-location": {
+   "functions": 3,
+   "bytes": 20040,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "C private-callee": {
+   "functions": 9,
+   "bytes": 10418,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "M owner-inventory": {
+   "functions": 10,
+   "bytes": 52800,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "library only-fees-callers": {
+   "functions": 7,
+   "bytes": 9293,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "open only-fees-callers": {
+   "functions": 3,
+   "bytes": 6859,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  }
+ },
+ "total_function_windows": {
+  "functions": 447,
+  "bytes": 494596,
+  "compared": 419,
+  "raw_equal": 76,
+  "normalized_only": 343,
+  "compared_bytes": 398166
+ }
+}
+
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/verify.py
+{
+ "rows": 457,
+ "counted": {
+  "functions": 447,
+  "bytes": 494596
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_one_seed_breaks_C": true,
+  "shift_C_start_rejected": true
+ }
+}
+
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/checks.py
+owner-inventory rows by class and place now
+  fees-core A 4
+  fees-direct B 3
+  fees-direct M 5
+  fees-direct registered:fees:vendored-crates 9
+  fees-direct registered:foundation:vendored-crates 9
+  fees-exclusive A 44
+  fees-exclusive C 9
+  fees-exclusive absent 28
+  fees-exclusive library 7
+  fees-exclusive open 1
+  fees-exclusive registered:assets 1
+  fees-exclusive registered:fees:rust-core 6
+  fees-exclusive registered:fees:vendored-crates 33
+  fees-exclusive registered:foundation 23
+  fees-exclusive registered:foundation:rust-alloc 10
+  fees-exclusive registered:foundation:rust-core 13
+  fees-exclusive registered:foundation:vendored-crates 28
+  fees-field-root M 5
+  fees-struct-writer A 1
+  open A 5
+  open absent 31
+  open registered:action-dispatch:rust-core 2
+  open registered:foundation:rust-core 1
+  open registered:info-api 1
+  open registered:node-runtime:rust-core 1
+  other absent 6
+issue 3913 items
+  0x2beafb0 B own-location | unregistered
+  0x54c2af0 B own-location | unregistered
+  0x54c4510 B own-location | unregistered
+  0x549fe10 not in inventory | unregistered
+  0x2f932a0 M owner-inventory | unregistered
+  0x3c1dc70 C private-callee;call | unregistered
+  0x3c1ae50 A registered | registered fees
+  0x3c15ba0 A registered | registered fees
+  0x3c16680 A registered | registered fees
+  0x3c193d0 A registered | registered fees
+  0x5499f70 A registered | registered fees
+  0x549ac10 A registered | registered fees
+  0x180e2c0 A registered | registered fees
+  0x47e5be0 A registered | registered fees
+  0x2f8e920 A registered | registered fees
+A windows whose owners.tsv owner is not fees 80 60593
+  16 14489 ('lead', 'crate:serde_json')
+  12 11015 ('lead', 'crate:serde_core')
+  11 12245 ('lead', 'crate:rmp_serde')
+  6 1944 ('lead', 'component:foundation')
+  5 1821 ('unknown', '')
+  4 68 ('lead', 'component:serialization')
+  4 4740 ('lead', 'crate:hashbrown')
+  4 1824 ('lead', 'sysroot:alloc')
+  4 3580 ('proved', 'sysroot:core')
+  3 51 ('lead', 'component:risk')
+  3 450 ('lead', 'component:exchange')
+  3 75 ('lead', 'component:action-wire')
+  2 6117 ('lead', 'component:assets')
+  2 1922 ('lead', 'component:abci')
+  1 252 ('lead', 'crate:indexmap')
+
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/excluded.py
+0x549fe10 locations: ['/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs']
+  caller 0x5001c10 - dex-registry:vendored-crates

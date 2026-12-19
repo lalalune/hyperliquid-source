@@ -1,0 +1,91 @@
+# RE-004: caller- and data-backed function inventory of fees in node #115
+
+- Component: `fees` (issue #3913). The identity gate stays false.
+- Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual
+  addresses. The binary is read as data and never run.
+- Question: which functions make up fees, so that `total_function_windows` is a count from rules and not a guess?
+- Claim status: the set is an observation under the rules below. The owners of A windows and of M rows are
+  provisional (see "Limits").
+- Method: the rules and code of
+  [RE-008 staking function inventory](../RE-008-i3928-staking-function-inventory-115/README.md) (itself from
+  [RE-012 node-runtime](../RE-012-node115-node-runtime-function-inventory/README.md)), with `ME = "fees"` and the fees seed set M.
+  Built on main 645b7ccaad; the compared counts read `research/catalogue/byte-coverage.json` as committed there.
+
+## Rules
+
+Functions are the 135,313 complete `.text` FDEs, decoded by
+[RE-001 function owners](../RE-001-node115-function-owners/README.md). A caller is a direct call, a
+RIP-relative address reference, or a function that references a `.data.rel.ro` vtable holding the function.
+
+| Set | Rule |
+| --- | --- |
+| A | Registered window with component `fees` and no `dependency` tag. |
+| B `own-location` | Not registered. Its only non-travelling first-party panic Locations are fees files. |
+| M `owner-inventory` | Not registered and not proved to belong elsewhere by `owners.tsv.gz`: a row of class `fees-direct`, `fees-core`, `fees-struct-writer` or `fees-field-root` in [RE-004 fees owner inventory](../RE-004-node115-fees-owner-inventory/README.md) (a fees panic Location or serde type name, a FeeTracker closure method, the FeeTracker key writer, or a callee right after a FeeTracker key load). |
+| C | Not registered, no panic Location, and every caller is in A, B, M or C (repeated until nothing is added). |
+| library, open (not counted) | As C, but with a vendored-crate Location (library), or with only `/rustc/` Locations or a proved other owner (open). |
+
+M exists because the FeeTracker and FeeSchedule decoders and the user-state field writers carry serde Locations and
+type names, not fees source paths, and would otherwise not be counted.
+
+## Result
+
+| Set | Functions | Bytes | Compared (catalogue) |
+| --- | ---: | ---: | ---: |
+| A registered | 425 | 411,338 | 419 (76 raw-equal), 398,166 B |
+| B own-location | 3 | 20,040 | 0 |
+| M owner-inventory | 10 | 52,800 | 0 |
+| C private callee | 9 | 10,418 | 0 |
+| **Counted** | **447** | **494,596** | **419** |
+| library, only fees callers | 7 | 9,293 | not counted |
+| open | 3 | 6,859 | not counted |
+
+`total_function_windows` for fees is 447 (76 raw-equal, 343 equal only outside relocations, 28 not compared).
+
+- B: the per-user rate selection `0x2beafb0`, `0x54c2af0` and `0x54c4510` (`l1/src/scaled_vlm.rs`).
+- M: the FeeTracker decoders `0x1ed4320`, `0x40ebcb0` and `0x2f932a0`, `0x4816260`, `0x4816a20`, and the user-state
+  field roots `0x220fe90`, `0x4196d10`, `0x528ece0`, `0x413d530`, `0x414f2d0`.
+- C: the FeeRow rmp writers `0x3c1bd60`, `0x3c1c2d0`, `0x28b6790`, `0x28b6ee0`, the UserFeeState rmp writer `0x3c1dc70`,
+  and `0x226b810`, `0x2276490`, `0x419fe50`, `0x41a6090`.
+- 6 A windows (13,172 B) are registered extents without a compared body: the quotes `0x3c15ba0` and `0x3c16680`, the
+  referrer registration `0x3c193d0`, the distribution `0x3c1ae50`, and the day writers `0x5497eb0` and `0x5499f70`.
+
+## Checks
+
+[verify.py](verify.py) checks the table against the binary only: every row is a complete FDE, every B row fits its Location
+rule, every M row is a seed row of the owner inventory, every C row has no Location and only counted callers, and the totals
+equal `summary.json`. Negative controls: dropping the B or M row that a C row is called from breaks the caller rule, and
+moving one C start by 4 bytes is rejected. Both hold.
+
+[checks.py](checks.py) compares with the owner inventory, the issue list and the owners table:
+
+- Every `fees-core` and `fees-struct-writer` row is in A. Of 26 `fees-direct` rows, 3 are B and 5 M, and 18 are registered
+  under a `vendored-crates` tag (9 fees, 9 foundation), so they are not counted.
+- All issue items are counted except `0x549fe10` (Flags pretty JSON, 719 B): it carries a serde_json Location and its only
+  caller `0x5001c10` is registered under dex-registry with a vendored-crates tag ([excluded.py](excluded.py)).
+- 80 A windows (60,593 B) have an owners-table owner other than fees: 39 serde_json, serde_core or rmp_serde leads (probably
+  generic instantiations over fees types that may need a `dependency` tag), 4 hashbrown, 1 indexmap, 4 sysroot:alloc leads, and
+  4 proved sysroot:core by the copy rule: the destructors `0x3f3c160` (FeeTracker) and `0x3f3b5c0` (FeeSchedule) and their
+  xcopy twins `0x3029470` and `0x3028a30`, which are drop glue of fees types. If all 80 moved out, the count would be 367.
+
+All commands and outputs are in [offline.log](offline.log).
+
+## Limits
+
+- Not searched: fees code inlined completely into a function of another component, and fees functions without a Location
+  that are also called from outside the set (shared helpers). Both would raise the count.
+- Not counted because no rule admits them: `0x549fe10` (above), 28 `fees-exclusive` rows of the owner inventory that no
+  rule here admits (a Location, or a caller outside the counted set), and the 31 open rows of the owner inventory.
+- M follows the owner inventory, which is earlier evidence (its records.json predates later registrations). Five M rows are
+  rmp_serde, serde_core or foundation leads in the owners table.
+- The count moves when windows are registered under fees or moved out. Rerun `inventory.py --write` and update
+  `research/progress.json` in the same commit.
+
+## Reproduce
+
+    python3 research/work-items/RE-004-node115-fees-function-inventory/inventory.py --write
+    python3 research/work-items/RE-004-node115-fees-function-inventory/verify.py
+    python3 research/work-items/RE-004-node115-fees-function-inventory/checks.py
+    python3 research/work-items/RE-004-node115-fees-function-inventory/excluded.py
+    python3 tools/run_tests.py --only tests/test_fees_function_inventory_115.py
