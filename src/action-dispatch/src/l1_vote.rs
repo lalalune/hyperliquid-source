@@ -9,6 +9,7 @@
 //! research/work-items/RE-010-node115-validator-l1-vote-behaviour.
 use crate::selection::{load, ActionView, DispatchError};
 use action_wire::Address;
+use node115_staking::ActiveValidatorStake;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Tag word of variant 0 (`D`); 0x285c314 + 0x1a.
@@ -210,17 +211,21 @@ pub fn tracker_expiry(time: TrackerTime) -> TrackerTime {
     }
 }
 
-/// One tracked vote: the 0x80-byte value of the tracker map. The raw signature
-/// tracker at +0 (name `TRACKER_NAME`, the tracker's f64s at +0x30 and +0x38) is
-/// not modelled; `weights` is the map of the 0x4224130 struct at +0x48 whose
-/// f64 at +0x20 (+0x68) is replaced by `fraction`; `expires` is at +0x70 and
-/// `finished` at +0x7c.
+/// One tracked vote: the 0x80-byte value of the tracker map. Of the raw
+/// signature tracker at +0 (name `TRACKER_NAME`), `signer_fraction` is its f64
+/// at +0x38 (the tracker's f64 at +0x30 when the entry was created) and `round`
+/// its round map at +0x18 (see `VoteRound`); the tracker's f64 at +0x38 (value
+/// +0x40) is not read by the vote path and not modelled. `weights` is the map
+/// of the 0x4224130 struct at +0x48 whose f64 at +0x20 (+0x68) is replaced by
+/// `fraction`; `expires` is at +0x70 and `finished` at +0x7c.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TrackedVote {
     pub weights: BTreeMap<Address, u64>,
     pub fraction: f64,
     pub expires: TrackerTime,
     pub finished: bool,
+    pub signer_fraction: f64,
+    pub round: Option<VoteRound>,
 }
 
 /// The recording part of the tracker 0x3691520 (0x369189f..0x36920b4), after
@@ -235,14 +240,19 @@ pub struct TrackedVote {
 ///   `quorum_fraction(word)`, `tracker_expiry(time)` and `finished == false`
 ///   is inserted.
 ///
+/// A new entry starts with `signer_fraction` (the tracker's f64 at +0x30) and
+/// no round (0x3f0e380).
+///
 /// Then the vote is added (0x3f0e460: `add`) and its answer is returned (reply
 /// 0x1a2 with that byte); a true answer sets `finished`, a false one leaves it.
+#[allow(clippy::too_many_arguments)]
 pub fn tracker_record<K: Ord>(
     tracked: &mut BTreeMap<K, TrackedVote>,
     key: K,
     word: u64,
     voter: &Address,
     time: TrackerTime,
+    signer_fraction: f64,
     active_signers: impl FnOnce() -> BTreeSet<Address>,
     signer_of: impl FnOnce(&Address) -> Option<Address>,
     weights: impl FnOnce() -> BTreeMap<Address, u64>,
@@ -269,6 +279,8 @@ pub fn tracker_record<K: Ord>(
                 fraction: quorum_fraction(word),
                 expires: tracker_expiry(time),
                 finished: false,
+                signer_fraction,
+                round: None,
             })
         }
     };
@@ -400,4 +412,80 @@ pub fn add_vote(
         }
     }
     fired
+}
+
+/// The weights builder 0x4224130 (slot 0x64e8d10) the tracker calls for a new
+/// entry. It builds the active-signer map again (slot 0x64e8d08, here
+/// `active_signers`, its keys) and keeps, in key order, every owner of the
+/// current-stake map at staking +0x10 whose profile signer (0x3c3f5a0 through
+/// the predicate 0x42302d0) is a key of that map, with its current stake (the
+/// second word of the value, 0x3dacaad / 0x3dacc83). An owner without a profile
+/// is left out; the stake itself is not tested (zero is kept). The result is a
+/// ring for at most `TRACKER_WEIGHTS_RING_MAX` rows and a B-tree above
+/// (0x3cc5980, `cmp $0x40` at 0x3cc59be); both iterate in key order. Evidence:
+/// research/work-items/RE-010-node115-vote-tracker-weights.
+pub fn tracker_weights(
+    stakes: &BTreeMap<Address, ActiveValidatorStake>,
+    active_signers: &BTreeSet<Address>,
+    signer_of: impl Fn(&Address) -> Option<Address>,
+) -> BTreeMap<Address, u64> {
+    stakes
+        .iter()
+        .filter(|(owner, _)| signer_of(owner).is_some_and(|signer| active_signers.contains(&signer)))
+        .map(|(owner, stake)| (*owner, stake.current_stake))
+        .collect()
+}
+
+/// Largest weights map 0x3cc5980 keeps in ring form.
+pub const TRACKER_WEIGHTS_RING_MAX: usize = 64;
+
+/// The staking state the tracker 0x3691520 reads for a vote: the current-stake
+/// map at +0x10, the address set at +0x30 (the add's signer set), and the
+/// profile signer of an address (profiles at +0xd0, slot 0x64e4f48).
+pub struct TrackerStaking<'a, F: Fn(&Address) -> Option<Address>> {
+    pub stakes: &'a BTreeMap<Address, ActiveValidatorStake>,
+    pub signer_set: &'a BTreeSet<Address>,
+    pub signer_of: F,
+}
+
+/// The recording path of the tracker 0x3691520 with its callees wired in:
+/// `tracker_record` with the weights of `tracker_weights` and the add
+/// `add_vote` on the entry's own round, weights, fraction and signer fraction.
+/// `active_signers` stands for the map builder 0x4224b30 (slot 0x64e8d08); it
+/// is evaluated once by the tracker and once more by 0x4224130 for a new
+/// entry. The weights are a snapshot taken when the entry is created: later
+/// stake, profile or active-map changes do not reach an existing entry.
+/// Evidence: research/work-items/RE-010-node115-vote-tracker-weights.
+#[allow(clippy::too_many_arguments)]
+pub fn tracker_vote<K: Ord, F: Fn(&Address) -> Option<Address>>(
+    tracked: &mut BTreeMap<K, TrackedVote>,
+    key: K,
+    word: u64,
+    voter: &Address,
+    time: TrackerTime,
+    signer_fraction: f64,
+    staking: &TrackerStaking<'_, F>,
+    active_signers: impl Fn() -> BTreeSet<Address>,
+) -> Result<bool, DispatchError> {
+    tracker_record(
+        tracked,
+        key,
+        word,
+        voter,
+        time,
+        signer_fraction,
+        &active_signers,
+        |voter| (staking.signer_of)(voter),
+        || tracker_weights(staking.stakes, &active_signers(), &staking.signer_of),
+        |entry, voter| {
+            add_vote(
+                &mut entry.round,
+                &entry.weights,
+                entry.fraction,
+                entry.signer_fraction,
+                staking.signer_set,
+                voter,
+            )
+        },
+    )
 }
