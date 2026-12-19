@@ -1,0 +1,31 @@
+$ sh build.sh SCRATCH   (objects copied; the link step fails by design, see README)
+78
+error: linking with `cc` failed: exit status: 1
+error: could not compile `state_drop_bin` (bin "state_drop_bin") due to 1 previous error
+$ python3 match.py SCRATCH/objects --register
+{
+ "drop_functions_compiled": 8607,
+ "registered_windows_reproduced_as_controls": 7476,
+ "windows": 2,
+ "bytes": 1108,
+ "raw_equal_bytes": 974,
+ "no_contradicted_callee": [
+  0,
+  0
+ ],
+ "representative_type": [
+  2,
+  1108
+ ],
+ "distinct_bodies": 1
+}
+$ python3 near-diff: compiled drop_in_place<Book<PerpMarket>> against 0x5b28a00 (mnemonics, operands >= 0x10000 masked)
+target 554
+1.000 554 _ZN4core3ptr83drop_in_place$LT$fam_a_decode..book..Book$LT$fam_a_decode..book..PerpMarket$GT$$GT$17hc72bbac4e5a59b16E.llvm.4860698227121145904
+0.617 837 _ZN4core3ptr83drop_in_place$LT$fam_a_decode..book..Book$LT$fam_a_decode..book..PerpMarket$GT$$GT$17hc72bbac4e5a59b16E.llvm.11018001693460510629
+0.617 837 _ZN4core3ptr83drop_in_place$LT$fam_a_decode..book..Book$LT$fam_a_decode..book..PerpMarket$GT$$GT$17hc72bbac4e5a59b16E
+$ overlaps.py (node115 overlapping windows, empty = none)
+$ python3 tests/test_p08_book_drop_115.py
+Ran 3 tests in 2.407s
+
+OK

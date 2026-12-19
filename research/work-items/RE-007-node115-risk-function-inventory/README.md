@@ -56,11 +56,6 @@ function pointer taken from the middle of a vtable, so a slot alone is no caller
 python3 research/work-items/RE-007-node115-risk-function-inventory/verify.py   # 15 s; needs numpy, capstone 5.0.7
 ```
 
-## Next
-
-Read the 87 functions called only by risk and file each as risk or as the library generic it is. Then compare the 89 confirmed functions
-that no window covers.
-
 ## Call targets not yet covered (snapshot, registry at commit 6df1874449)
 
 [calltargets.py](calltargets.py) disassembles every registered risk window (877 windows, 518,358 B) and lists
@@ -104,3 +99,49 @@ row's start_va). Output in [offline.log](offline.log); the rows still open are i
 - The registry holds 998 risk windows; 184 of them (124,898 B) start outside the inventory's candidate set, so the inventory
   is no longer a complete candidate list. `total_function_windows` stays `null` until a new inventory includes them.
 - Gate effect: none.
+
+## Inventory v2: every registered risk window is a candidate (snapshot, registry at commit 89de7d70ed)
+
+[inventory_v2.py](inventory_v2.py) adds to the candidate set every node115 window registered under component `risk`
+(in `research/byte-windows.json` and in every shard) whose start is not an inventory row, and classifies each one from the
+bytes of node #115 with the same evidence kinds `verify.py` checks (type derive string, risk-file Location, rel32 callers).
+Its output is in [offline.log](offline.log) and the rows are in [inventory_v2.tsv](inventory_v2.tsv). The `re001_owner` and
+`re001_rule` columns copy the owner from the RE-001 owners table when Git LFS has fetched it.
+
+Observations:
+- The registry holds 1,020 risk window starts; 199 are outside the inventory. All 199 are one complete `.eh_frame` FDE.
+- 1 has a risk Location: 0x3d987f0 (834 B) refers to `l1/src/clearinghouse/clearinghouse.rs:544:18` (site 0x3d98976).
+  It is registered in `fp-orderbook.json` with component `risk`.
+- 31 (13,709 B) are called only by confirmed rows; 4 of them carry a dependency tag.
+- 28 (28,737 B) have a confirmed caller among others: 20 dependency-tagged, 4 drop glue, 4 first-party.
+- 139 (94,905 B) have no binary evidence of risk ownership beyond their own label: 54 dependency-tagged (48,198 B) and
+  85 first-party (46,707 B).
+
+| Set | Functions | Bytes |
+| --- | ---: | ---: |
+| confirmed, inventory v1 | 823 | 931,425 |
+| confirmed, new in v2 | 1 | 834 |
+| confirmed lower bound | 824 | 932,259 |
+| new leads called only by risk | 31 | 13,709 |
+
+Inferences and unknowns:
+- 548 of the 824 confirmed rows are `confirmed-registered`: their evidence is the registry itself at the time of v1, not
+  a byte reference. The lower bound is only as strong as those windows attributions.
+- Of the 85 first-party registered-only windows, 35 have another owner in the RE-001 table: 15 MessagePack field visitors
+  of risk types (`OraclePx`, `MarginTierSerde`, `MarginTableSerde`, `RawMarginTier`, `RawMarginTable`) that RE-001 gives to
+  foundation by its inventory rule although only risk calls them; 11 serializers of risk types (`PositionMap`,
+  `PxEmaTracker`, reference oracle price) that RE-001 gives to rmp_serde, serde_core or serde_json by the library-Location
+  or callers-dependency rule; 0x366cc80 (assets, by caller); 0x4dbf480 (dex-registry, by caller; a differing-callee copy of a
+  risk body); 0x3cebeb0 (sysroot:alloc by Location); and 6 with no RE-001 owner, of which 5 are the outcome and question
+  ID admission checks 0x469b020..0x469b730 (RE-001-node115-market-id-lookups allocates them to risk by convention).
+  None was moved here: each needs its own caller and type check.
+- Outcome and question metadata (`OutcomeEntry`, `OutcomeSpec`, question rmp/json, market-id admission, about 40 windows)
+  is held by risk by convention in several packets; the binary does not yet show a risk source file for it.
+- `total_function_windows` stays `null`. A denominator needs a decision on drop glue and serde monomorphs of risk types
+  (risk, or `sysroot:core` / the serde crate as the owners table does) and a review of the 85 registered-only first-party
+  windows. Gate effect: none.
+
+## Next
+
+Settle the 85 registered-only first-party windows (start with the 35 that RE-001 owns elsewhere), then settle the
+drop-glue and serde-monomorph convention, then record the denominator.

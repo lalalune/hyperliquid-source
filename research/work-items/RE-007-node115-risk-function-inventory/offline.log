@@ -57,3 +57,31 @@ other-proved	6	11745	0	3	3	10224
 risk windows registered at starts outside the inventory: 184 (124898 B)
 risk windows in the registry: 998 (678095 B)
 open confirmed and lead functions written to recount.tsv: 64 (394108 B)
+
+$ python3 research/work-items/RE-007-node115-risk-function-inventory/inventory_v2.py --write   (registry at commit 89de7d70ed)
+inventory rows 1324; registered risk windows by start 1020; outside the inventory 199
+outside, one complete FDE 199; partial-extent 0: 
+confirmed-location 1 834
+confirmed-location/first-party 1 834
+lead-called-only-by-risk 31 13709
+lead-called-only-by-risk/dependency 4 3804
+lead-called-only-by-risk/first-party 27 9905
+lead-risk-among-callers 28 28737
+lead-risk-among-callers/dependency 20 23578
+lead-risk-among-callers/drop-glue 4 2396
+lead-risk-among-callers/first-party 4 2763
+registered-only 139 94905
+registered-only/dependency 54 48198
+registered-only/first-party 85 46707
+confirmed lower bound: inventory 823 (931425 B) + new 1 (834 B) = 824 (932259 B)
+  of the new confirmed: dependency 0, drop-glue 0
+first-party rows whose RE-001 owner is not component:risk: 35
+  lead-called-only-by-risk component:foundation 15
+  registered-only component:assets 1
+  registered-only component:dex-registry 1
+  registered-only crate:rmp_serde 6
+  registered-only crate:serde_core 2
+  registered-only crate:serde_json 3
+  registered-only none 6
+  registered-only sysroot:alloc 1
+new leads called only by risk: 31 (13709 B)
