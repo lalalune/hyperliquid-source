@@ -1,0 +1,71 @@
+== two clean builds (compiler, LLVM and result lines of the cargo output)
+$ build.sh $TMPDIR/pqA && build.sh $TMPDIR/pqB
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 53.86s
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 57.14s
+
+$ python3 research/work-items/RE-008-p15-priv-qty-any-num/census.py --write $TMPDIR/pqA $TMPDIR/pqB
+2 identical builds; excluded {'error helper names another type': 28}
+verified {"helper_templates": 15, "checked_data_fields": 15, "locations": 0, "calls": 81, "callees_matching_this_build": 81, "functions": 15, "bytes": 11580, "raw_equal_bytes": 11221, "shapes": 3, "generic_callee_copies": 69}
+
+$ python3 research/work-items/RE-008-p15-priv-qty-any-num/census.py --register
+verified {"helper_templates": 15, "checked_data_fields": 15, "locations": 0, "calls": 81, "callees_matching_this_build": 81, "functions": 15, "bytes": 11580, "raw_equal_bytes": 11221, "shapes": 3, "generic_callee_copies": 69}
+registered 15 windows, 11580 bytes
+
+$ overlaps.py
+
+== records (start, length, visitor type named by the target error helper template, raw-equal bytes)
+0x33e97f0 703 SziPriv 680
+0x33ee380 760 NtlPriv 737
+0x33ef4f0 760 NtlPriv 737
+0x33f75a0 703 NtliPriv 681
+0x340b880 896 PxPriv 867
+0x341f8b0 896 PxPriv 867
+0x34287c0 703 NtliPriv 680
+0x34295d0 760 BigNtlPriv 737
+0x3430d70 703 NtliPriv 680
+0x34513c0 760 NtlPriv 737
+0x34574a0 760 SzPriv 738
+0x345d990 760 SzPriv 738
+0x345df60 896 PxPriv 868
+0x3485af0 760 NtlPriv 737
+0x3497d30 760 WeiPriv 737
+
+== target error helper templates (lea rsi in each 69-byte helper)
+0x41fb020 NtlPriv
+0x41fd640 BigNtlPriv
+0x41facb0 SzPriv
+0x41fbc10 WeiPriv
+0x41fbbc0 SziPriv
+0x41fcff0 NtliPriv
+0x3bd0030 PxPriv
+0x3bd0120 PxPriv
+0x3bd08a0 PxPriv
+
+== GOT slots: #115 reaches the bodies only through call qword ptr [rip+GOT] (RELATIVE relocations in .rela.dyn)
+$ python3 -c <GOT-slot scan: RELATIVE pointer to each body, then ff15 rip-relative calls through that slot>
+0x33ee380 GOT slot 0x64e2660 call qword ptr [rip+slot] at 0x17d48bb 0x2f6548b 0x479a9bb
+0x340b880 GOT slot 0x64e2658 call qword ptr [rip+slot] at 0x17d3edb 0x2f7230b 0x47c9bbb
+0x33e97f0 GOT slot 0x64e2670 call qword ptr [rip+slot] at 0x17d6538 0x2f6db18 0x4798518
+
+$ python3 tools/run_tests.py --only tests/test_priv_qty_any_num_p15_115.py
+test_changed_extent_mask_or_count (test_priv_qty_any_num_p15_115.PrivQtyAnyNumTests.test_changed_extent_mask_or_count) ... ok
+test_changed_instruction (test_priv_qty_any_num_p15_115.PrivQtyAnyNumTests.test_changed_instruction) ... ok
+test_fifteen_bodies_three_shapes (test_priv_qty_any_num_p15_115.PrivQtyAnyNumTests.test_fifteen_bodies_three_shapes) ... ok
+test_helper_type_is_checked (test_priv_qty_any_num_p15_115.PrivQtyAnyNumTests.test_helper_type_is_checked) ... ok
+test_only_any_num_is_credited (test_priv_qty_any_num_p15_115.PrivQtyAnyNumTests.test_only_any_num_is_credited) ... ok
+test_registered_rows (test_priv_qty_any_num_p15_115.PrivQtyAnyNumTests.test_registered_rows) ... ok
+test_stored_records (test_priv_qty_any_num_p15_115.PrivQtyAnyNumTests.test_stored_records) ... ok
+test_target_templates (test_priv_qty_any_num_p15_115.PrivQtyAnyNumTests.test_target_templates) ... ok
+Ran 8 tests in 0.425s
+OK
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+== negative variants tried in this session (same harness, visit_i64 of the unsigned quantities; nm -S size of
+   rmp_serde::decode::any_num::<ReadRefReader<[u8]>, NtlPriv V>; target 0x33ee380 is 760 bytes)
+u64::try_from(v).map(P).map_err(|_| E::custom(format!(..)))                      -> 708 B (0x2c4); the error helper writes into the return slot
+u64::try_from(v).or_else(|_| Err(E::custom(format!(..)))).map(P)                 -> 741 B; checks tag 9 but copies the error with two movups
+let v = u64::try_from(v).or_else(|_| Err(E::custom(format!(..))))?; Ok(P(v))   -> 760 B, instruction stream equal to 0x33ee380
