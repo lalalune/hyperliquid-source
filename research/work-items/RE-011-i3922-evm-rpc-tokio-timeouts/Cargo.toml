@@ -1,0 +1,16 @@
+[package]
+name = "evm_rpc_tk"
+version = "0.0.0"
+edition = "2021"
+
+[workspace]
+
+[dependencies]
+tokio = { version = "=1.53.1", features = ["full"] }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

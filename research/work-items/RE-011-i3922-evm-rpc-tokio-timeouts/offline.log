@@ -1,0 +1,22 @@
+$ python3 -B research/work-items/RE-011-i3922-evm-rpc-tokio-timeouts/verify.py
+functions 2 of 2 bytes 865
+relocations 20 {'differs': 2, 'equal': 16, 'open': 2} | functions without any 0
+functions with every reference equal 0 bytes 0
+functions with more than one equal instance 0
+control: one call reference moved by eight bytes -> functions lost 1
+control: one code byte changed -> functions lost 1
+ok
+
+$ git rev-parse HEAD
+93fb832282f0ec6848bf90d5fdea8aa13c224ec0
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sh research/work-items/RE-011-i3922-evm-rpc-tokio-timeouts/build.sh BUILD_A ; sh research/work-items/RE-011-i3922-evm-rpc-tokio-timeouts/build.sh BUILD_B   (two directories, last line of build.log)
+    Finished `release` profile [optimized] target(s) in 26.43s
+    Finished `release` profile [optimized] target(s) in 24.39s
+$ PYTHONPATH=research/work-items/RE-011-i3922-evm-rpc-tokio-timeouts python3 -B research/work-items/RE-011-i3922-evm-rpc-tokio-timeouts/extract.py 'BUILD_A/target/release/deps/evm_rpc_tk-*.rcgu.o' OUT_A $(cat research/work-items/RE-011-i3922-evm-rpc-tokio-timeouts/addresses.txt)
+objects 144 nodes 690 code 260 bytes 84887
+$ (same for BUILD_B into OUT_B) ; cmp OUT_A and OUT_B objects.bin/objects.json against the packet copies
+identical
+
+Lead, from a scratch build outside this packet (not reproduced here, not evidence): the third timeout instance 0x16f6a00 (448 B, future passed by pointer, 128 bytes, drop 0x16f1360) is not timeout::<hyper::body::to_bytes<hyper::Body>> from hyper 0.14.29 (374 B).
