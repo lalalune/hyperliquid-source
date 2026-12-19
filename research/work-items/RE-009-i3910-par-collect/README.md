@@ -97,6 +97,16 @@ and length in an extra 16-byte slot, so its frame is 0x98 against 0x88. Moving
 LinkedList::pop_front into the same codegen unit does not change this (logged scan, not committed).
 Not byte-identical, so no window is registered.
 
+Loop-shape controls (rebuild/variants.sh, rebuild/variants.log; round 5). The rayon source is not
+versioned in #115, so the append loop of rayon 1.10.0 `Vec::par_extend` was rewritten in a scratch copy
+under work/ and rebuilt at codegen-units 6, 7, 8, 10 and 16: the `for` loop (as shipped),
+`into_iter().for_each`, `while let Some(..) = pop_front()` and an outlined `vec_append` helper. None
+reproduces the target. `for` and `pop_front` give the same 777 B body (761 B at 10 units). `for_each`
+gives 791 B (153 in equal runs). The helper is outlined (220 B at 10 units, no collect_extended
+otherwise). At 16 units nothing is outlined. The popped-Vec move is therefore not a loop-shape
+difference in the append; the remaining candidates are inlining context in the larger node crate.
+This is a negative result only, and the vendored rayon is unchanged.
+
 Related negative result (0x231bc30, PR #12325 packet RE-009-i3910-archive-scan): at
 codegen-prepare, the archive rebuild's out-of-line in-place collect has the same IR as a copy
 inlined into a user function (`select i1 cap != 0, size != new_size, false`). The only difference
