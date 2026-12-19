@@ -1,0 +1,19 @@
+# offline.log: RE-005-i3907-greeting-hash-decode-emulation (reference origin/main 5de5e7f0fb)
+# python3 3.12.3, capstone 5.0.7, rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-005-i3907-greeting-hash-decode-emulation/verify.py
+OK: 1194 rows from the 2 #115 GreetingHash decoders run end to end (copies agree on 597 of 597); 7 target mutants detected
+$ python3 -B research/work-items/RE-005-i3907-greeting-hash-decode-emulation/rust_mutants.py
+maps fields decoded one by one (the earlier model) -> thread 'greeting_hash_maps_match_node115_both_copies' panicked at tests/greeting_hash_decode_emulation_115.rs:291:9: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filte
+hash and maps split into locals before the last hash -> thread 'greeting_hash_maps_match_node115_both_copies' panicked at tests/greeting_hash_decode_emulation_115.rs:291:9: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filte
+last hash not read -> thread 'greeting_hash_maps_match_node115_both_copies' panicked at tests/greeting_hash_decode_emulation_115.rs:283:21: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filt
+allowed variants 0..=3 -> thread 'greeting_hash_maps_match_node115_both_copies' panicked at tests/greeting_hash_decode_emulation_115.rs:288:22: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filt
+signature map keeps the first of equal keys -> thread 'greeting_hash_maps_match_node115_both_copies' panicked at tests/greeting_hash_decode_emulation_115.rs:283:21: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filt
+signature map: tree from 64 rows -> thread 'greeting_hash_maps_match_node115_both_copies' panicked at tests/greeting_hash_decode_emulation_115.rs:283:21: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filt
+signature map: ring not shrunk -> thread 'greeting_hash_maps_match_node115_both_copies' panicked at tests/greeting_hash_decode_emulation_115.rs:283:21: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filt
+killed 7 of 7 Rust mutants
+$ (cd src/bincode-fork && cargo test --offline --test greeting_hash_decode_emulation_115)
+test greeting_hash_maps_match_node115_both_copies ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+$ (cd src/bincode-fork && cargo test --offline)  # all crate tests after the abci.rs change
+test results: 55 suites, 137 passed, 0 failed
+# Measured once during development (temporary counting copy of the test, removed): the earlier inline Maps decode differs from #115 on 25 of 597 inputs, all in allocator call order.

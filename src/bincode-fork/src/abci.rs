@@ -66,12 +66,20 @@ impl<M: Decode> Decode for GreetingHashWith<M> {
                 right: Decode::decode(d)?,
                 last: Decode::decode(d)?,
             },
-            1 => Self::Maps {
-                first: Decode::decode(d)?,
-                left: Decode::decode(d)?,
-                right: Decode::decode(d)?,
-                last: Decode::decode(d)?,
-            },
+            1 => {
+                // #115 decodes the first hash and both maps as one value (0x5ad0aa0, 0x27392f0)
+                // before the last hash. If the last hash fails, that value is dropped in field
+                // order: the left map is freed before the right (drops 0x57e5b20, 0x2cabdf0).
+                let head: ([u8; 32], M, M) = Decode::decode(d)?;
+                let last = Decode::decode(d)?;
+                let (first, left, right) = head;
+                Self::Maps {
+                    first,
+                    left,
+                    right,
+                    last,
+                }
+            }
             // Three independent 0x2cd9710 calls. No array-wide reservation.
             2 => Self::Fixed(Box::new([
                 Record::decode(d)?,
