@@ -49,12 +49,16 @@ def dispose_string(string):
     string: {"inline": bool, "capacity": int}. Short form (the
     pointer equals its own capacity slot) frees nothing.
     """
-    if type(string) is not dict:
-        raise ValueError("string is not a map: %r" % (string,))
+    if type(string) is not dict or any(
+            type(key) is not str for key in string) or not (
+            {"inline"} <= set(string) <= {"inline", "capacity"}):
+        raise ValueError("string is not an exact map: %r" % (string,))
     if type(string["inline"]) is not bool:
         raise ValueError("inline must be a bool")
     if string["inline"]:
         return None
+    if "capacity" not in string:
+        raise ValueError("heap string is missing capacity")
     return (_qword("capacity", string["capacity"]) + 1) & MASK64
 
 
@@ -64,8 +68,9 @@ def destroy_node(node):
     node: {"a": string, "b": string}. String A (node+0x30) is
     disposed before string B (node+0x10); the node free follows.
     """
-    if type(node) is not dict:
-        raise ValueError("node is not a map: %r" % (node,))
+    if type(node) is not dict or set(node) != {"a", "b"} or any(
+            type(key) is not str for key in node):
+        raise ValueError("node is not an exact map: %r" % (node,))
     ops = []
     size = dispose_string(node["a"])
     if size is not None:
