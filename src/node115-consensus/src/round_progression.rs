@@ -545,7 +545,9 @@ pub struct RoundState<Q = u64> {
 }
 
 impl<Q> RoundState<Q> {
-    fn broadcast_local_timeout(&mut self) {
+    /// Reconstructs `0x2e154e0`: no guard on the flag, so a repeat in the same round signs
+    /// and queues again (RE-008-node115-consensus-multistep-trace, A07). Callers guard it.
+    pub fn broadcast_local_timeout(&mut self) {
         self.timed_out_this_round = true;
         self.outbound
             .extend(local_timeout_broadcast_plan(self.last_tc.is_some()));

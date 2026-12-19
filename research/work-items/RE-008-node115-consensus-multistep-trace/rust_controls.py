@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Corruption controls for tests/multistep_trace.rs (RE-008-node115-consensus-multistep-trace).
+
+Each control rewrites one statement of a node115-consensus model file, runs the trace
+test and requires a failure; every file is restored afterwards. The baseline run must
+pass. Prints a compact log (rust-controls.log is its retained copy).
+"""
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+SRC = ROOT / "src/node115-consensus/src"
+CMD = ["cargo", "+1.95.0", "test", "--offline", "--locked", "--manifest-path",
+       str(ROOT / "src/node115-consensus/Cargo.toml"), "--test", "multistep_trace"]
+CONTROLS = [
+    ("R1 local timeout returns early when the flag is already set", "round_progression.rs",
+     "    pub fn broadcast_local_timeout(&mut self) {\n        self.timed_out_this_round = true;",
+     "    pub fn broadcast_local_timeout(&mut self) {\n        if self.timed_out_this_round {\n"
+     "            return;\n        }\n        self.timed_out_this_round = true;"),
+    ("R2 a QC advance keeps the previous TC", "round_progression.rs",
+     "    state.last_tc = opt_tc;", "    if opt_tc.is_some() {\n        state.last_tc = opt_tc;\n    }"),
+    ("R3 advance leaves the timed-out flag set", "round_progression.rs",
+     "    state.timed_out_this_round = false;\n", ""),
+    ("R4 the FIFO evicts the newest round", "voting/certified.rs",
+     "self.order.pop_front()", "self.order.pop_back()"),
+    ("R5 the FIFO trims at length == limit", "voting/certified.rs",
+     "while self.order.len() as u64 > self.limit", "while self.order.len() as u64 >= self.limit"),
+    ("R6 an equal-round QC replaces the highest QC", "voting.rs",
+     "qc.round > prev.summary().round", "qc.round >= prev.summary().round"),
+    ("R7 a conflicting QC overwrites the certified hash", "voting.rs",
+     "                return Some(QcEquivocationAlert {",
+     "                self.certified_blocks.insert(qc.round, qc.block_hash);\n"
+     "                return Some(QcEquivocationAlert {"),
+]
+
+
+def run(label):
+    env = dict(os.environ, CARGO_TARGET_DIR=os.environ.get("CARGO_TARGET_DIR", str(ROOT / "work/target/multistep")))
+    proc = subprocess.run(CMD, cwd=ROOT, capture_output=True, text=True, env=env)
+    lines = (proc.stdout + proc.stderr).splitlines()
+    keep = [f"== {label}: exit {proc.returncode}"]
+    for i, line in enumerate(lines):
+        if line.startswith("test ") or line.startswith("test result"):
+            keep.append(line)
+        elif "panicked at" in line and i + 1 < len(lines):
+            keep.append("  " + lines[i + 1].strip())
+        elif line.startswith("error[") or line.startswith("error: could not compile"):
+            keep.append("  compile " + line)
+    return proc.returncode, keep
+
+
+def main():
+    originals = {name: (SRC / name).read_text(encoding="utf-8") for name in {c[1] for c in CONTROLS}}
+    log, status = [], 0
+    try:
+        code, out = run("baseline")
+        log += out
+        status |= code != 0
+        for label, name, old, new in CONTROLS:
+            text = originals[name]
+            if text.count(old) != 1:
+                log.append(f"== {label}: statement not found once")
+                status = 1
+                continue
+            (SRC / name).write_text(text.replace(old, new), encoding="utf-8")
+            try:
+                code, out = run(label)
+            finally:
+                (SRC / name).write_text(text, encoding="utf-8")
+            log += out
+            status |= code == 0 or any(line.startswith("  compile ") for line in out)
+    finally:
+        for name, text in originals.items():
+            (SRC / name).write_text(text, encoding="utf-8")
+    print("\n".join(log))
+    print("OK" if not status else "FAILED")
+    return int(status)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
