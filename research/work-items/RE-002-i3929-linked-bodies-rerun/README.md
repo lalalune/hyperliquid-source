@@ -230,6 +230,38 @@ code operand whose destination is not an object. On the `a0165e0944` release bui
 (29,688 B) through 11,236 operands, holding 2,617 function, 308 symbolic, 228 `.rodata` and 188 object slots, and 36,331 `.bss`
 operands still compared by section.
 
+## `.bss` references: consistency across the surviving pairs
+
+`.bss` has no contents, so no pair can be checked against it on its own. `bss_consistency.py` instead checks, over all pairs
+that survive on the `a0165e0944` builds (full constants with short constants, relocation-aware data), whether the
+`.bss` addresses they meet admit a one-to-one correspondence of statics. A `.got` slot that holds a `.bss` address counts as
+that address. The script removes no pair; it reports what a rule built on these checks would have to remove. Output is in
+`offline.log`.
+
+| `a0165e0944` builds | Release | ThinLTO |
+| --- | ---: | ---: |
+| `.bss` operand placements in surviving pairs (native / library / first-party) | 35,898 / 433 / 0 | 35,980 / 458 / 0 |
+| Our `.bss` addresses met / #115 `.bss` addresses met | 2,153 / 2,153 | 2,198 / 2,198 |
+| Connected groups (our address joined to every #115 address it meets) | 1,023 | 1,068 |
+| ... of one address on each side | 781 | 826 |
+| ... of k > 1 on each side, every one of ours meeting all k of #115 | 242 (1,372 addresses) | 242 (1,372 addresses) |
+| Groups with unequal sides, or incomplete | 0 | 0 |
+| Our sized `.bss` `OBJECT` symbols reached at two or more offsets / with differing #115 offsets | 83 / 0 | 86 / 0 |
+
+The groups with k > 1 are per-translation-unit copies of C++ header statics in rocksdb. For example, `rocksdb::empty_operand_list`
+has 131 copies in our file (`0x10b19b0`, `0x10b1f00`, ...). 95 of them are met at `+0` and at `+0x10`, making two groups of
+95 on each side, from static initialisers such as `_GLOBAL__sub_I_convenience.cc` (`0x8701c0`). `rocksdb::global_op_stage_table`
+gives groups of 14. One group of 28 addresses has no sized symbol. Initialisers that are identical except for which copy they
+touch pair with every copy. Each group is therefore complete bipartite with equal sides, and any one-to-one choice inside it
+is consistent. Within every
+static reached at several offsets, the #115 addresses keep our differences.
+
+What this shows: a rule that requires one consistent one-to-one map of `.bss` statics and preserved offsets inside each
+static would remove no surviving pair in either build, so the figures above stand with `.bss` included at that strength.
+What it does not show: equal initial values or sizes (`.bss` is zero-filled, and #115 has no symbols to give a static's
+size), or anything about TLS (`.tbss`), which code reaches through `%fs`, not through a masked operand. The 15 release first-party
+bodies reference no `.bss` either way.
+
 ## Reproduce
 
 ```sh
@@ -244,6 +276,7 @@ python3 $p/rerun.py --floor4-constants --run ...                          # the 
 python3 $p/rerun.py                                                       # replay only; needs Python and Capstone
 python3 $p/trace_pair.py work/thin/release/hl-node Hip3DeployAction 0x21d5180   # why one pair holds or fails
 python3 $p/short_gained.py work/rel/release/hl-node                       # pairs the short-constant rule keeps
+python3 $p/bss_consistency.py work/rel/release/hl-node                    # .bss map over the surviving pairs
 ```
 
 Both builds were made with rustc 1.95.0, offline and locked, in about 2 minutes each on 8 jobs. Executable digests depend on the
@@ -251,9 +284,10 @@ checkout path, so they are recorded in `offline.log` and `records.json`, not pin
 
 ## Next step
 
-`.bss` statics still compare by section only. They have no contents, so the next check would compare their offsets relative to
-corresponding objects or symbols (for example the `Once`/`OnceLock` state next to its value), or compare the code that
-initialises them. After that, these pairs can count as full-body equality. A remaining false negative of the full-extent rule:
+`.bss` references are consistent across the surviving pairs (above). Turning that into a per-pair rule inside the fixpoint
+would remove nothing on these builds. A pair could still be wrong in ways this method does not test: `.rodata` reached through
+a `.got` slot of a non-object destination, TLS, and the initial values of zero-filled statics. A remaining false negative of the
+full-extent rule:
 a literal followed by padding or unreferenced bytes up to the next referenced address (our second `LimitedDisplay` copy,
 `"[...]"` at `0x116d5e`) is compared with whatever follows it in #115; bounding the extent by #115's own next reference as
 well would need its own flip control.

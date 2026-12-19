@@ -538,3 +538,56 @@ distinct object pairs compared and corresponding 544 first-party 2 bytes 35824
 relocation slots inside them by destination kind {'function': 2955, 'object': 200, 'symbol': 308, 'data .rodata': 437}
   first-party object 0x106ad88 -> 0x640afa8 extent 48 section .data.rel.ro slots [(24, '0x98c1f0', '0x14cd3b0'), (32, '0x6eae20', '0x16d9690'), (40, '0x6eb110', '0x16d97d0')]
   first-party object 0x1075578 -> 0x6403308 extent 104 section .data.rel.ro slots [(0, '0x1171b6', '0x46a9fb'), (8, '0x1171b8', '0x46a9fd'), (16, '0x1171bb', '0x46aa00'), (24, '0x1171be', '0x46aa03'), (32, '0xe49c4', '0x459fb4'), (40, '0x1171c1', '0x46aa06'), (48, '0x1171c6', '0x46aa0b'), (56, '0x11
+
+## round 5: .bss consistency over the surviving pairs (same a0165e0944 builds as above)
+## bss_consistency.py work/rel/release/hl-node
+surviving pairs 106143 .bss operand placements by origin {'native': 35898, 'library': 433}
+our .bss addresses 2153 #115 .bss addresses 2153
+functional: our addresses meeting more than one #115 address 1372 pairs using them 10619
+     0x10b19b0 ['0x6500230', '0x6500be0', '0x6500c90', '0x6500cf0', '0x6500e90', '0x6500eb0'] pairs 95
+     0x10b19c0 ['0x6500240', '0x6500bf0', '0x6500ca0', '0x6500d00', '0x6500ea0', '0x6500ec0'] pairs 95
+     0x10b1ae0 ['0x6500360', '0x6506d00', '0x6506fa0', '0x6507380', '0x65091c0'] pairs 7
+     0x10b1b58 ['0x65003d8', '0x6500778', '0x6500818', '0x6500bb8', '0x6500fb8', '0x6501358'] pairs 28
+     0x10b1c50 ['0x65004d0', '0x6500910', '0x65010b0', '0x65014f0', '0x6501990', '0x6501fd0'] pairs 14
+     0x10b1c68 ['0x65004e8', '0x6500928', '0x65010c8', '0x6501508', '0x65019a8', '0x6501fe8'] pairs 15
+injective: #115 addresses met from more than one of our addresses 1372
+     0x6500230 ['0x10b19b0', '0x10b2360', '0x10b2410', '0x10b2470', '0x10b2610', '0x10b2630']
+     0x6500240 ['0x10b19c0', '0x10b2370', '0x10b2420', '0x10b2480', '0x10b2620', '0x10b2640']
+     0x6500360 ['0x10b1ae0', '0x10b8480', '0x10b8720', '0x10b8b00', '0x10ba940']
+     0x65003d8 ['0x10b1b58', '0x10b1ef8', '0x10b1f98', '0x10b2338', '0x10b2738', '0x10b2ad8']
+     0x65004d0 ['0x10b1c50', '0x10b2090', '0x10b2830', '0x10b2c70', '0x10b3110', '0x10b3750']
+     0x65004e8 ['0x10b1c68', '0x10b20a8', '0x10b2848', '0x10b2c88', '0x10b3128', '0x10b3768']
+components 1023 balanced (as many of ours as #115) 1023 unbalanced 0 complete (each of ours meets every #115 address of its component) 1023
+    component sizes (ours, #115): count [((1, 1), 781), ((5, 5), 113), ((4, 4), 110), ((14, 14), 6), ((11, 11), 5), ((2, 2), 5), ((95, 95), 2), ((28, 28), 1)]
+     95 95 [('_ZN7rocksdbL18empty_operand_listE', 95)]
+     95 95 [('_ZN7rocksdbL18empty_operand_listE', 95)]
+     28 28 [('?', 28)]
+     14 14 [('_ZN7rocksdbL21global_op_stage_tableE', 14)]
+layout: our .bss symbols reached at two or more offsets 83 with differing #115 offsets 0
+## bss_consistency.py work/thin/release/hl-node
+surviving pairs 121966 .bss operand placements by origin {'library': 458, 'native': 35980}
+our .bss addresses 2198 #115 .bss addresses 2198
+functional: our addresses meeting more than one #115 address 1372 pairs using them 10619
+     0x1094590 ['0x6500230', '0x6500be0', '0x6500c90', '0x6500cf0', '0x6500e90', '0x6500eb0'] pairs 95
+     0x10945a0 ['0x6500240', '0x6500bf0', '0x6500ca0', '0x6500d00', '0x6500ea0', '0x6500ec0'] pairs 95
+     0x10946c0 ['0x6500360', '0x6506d00', '0x6506fa0', '0x6507380', '0x65091c0'] pairs 7
+     0x1094738 ['0x65003d8', '0x6500778', '0x6500818', '0x6500bb8', '0x6500fb8', '0x6501358'] pairs 28
+     0x1094830 ['0x65004d0', '0x6500910', '0x65010b0', '0x65014f0', '0x6501990', '0x6501fd0'] pairs 14
+     0x1094848 ['0x65004e8', '0x6500928', '0x65010c8', '0x6501508', '0x65019a8', '0x6501fe8'] pairs 15
+injective: #115 addresses met from more than one of our addresses 1372
+     0x6500230 ['0x1094590', '0x1094f40', '0x1094ff0', '0x1095050', '0x10951f0', '0x1095210']
+     0x6500240 ['0x10945a0', '0x1094f50', '0x1095000', '0x1095060', '0x1095200', '0x1095220']
+     0x6500360 ['0x10946c0', '0x109b060', '0x109b300', '0x109b6e0', '0x109d520']
+     0x65003d8 ['0x1094738', '0x1094ad8', '0x1094b78', '0x1094f18', '0x1095318', '0x10956b8']
+     0x65004d0 ['0x1094830', '0x1094c70', '0x1095410', '0x1095850', '0x1095cf0', '0x1096330']
+     0x65004e8 ['0x1094848', '0x1094c88', '0x1095428', '0x1095868', '0x1095d08', '0x1096348']
+components 1068 balanced (as many of ours as #115) 1068 unbalanced 0 complete (each of ours meets every #115 address of its component) 1068
+    component sizes (ours, #115): count [((1, 1), 826), ((5, 5), 113), ((4, 4), 110), ((14, 14), 6), ((11, 11), 5), ((2, 2), 5), ((95, 95), 2), ((28, 28), 1)]
+     95 95 [('_ZN7rocksdbL18empty_operand_listE', 95)]
+     95 95 [('_ZN7rocksdbL18empty_operand_listE', 95)]
+     28 28 [('?', 28)]
+     14 14 [('_ZN7rocksdbL21global_op_stage_tableE', 14)]
+layout: our .bss symbols reached at two or more offsets 86 with differing #115 offsets 0
+## llvm-nm (release): empty_operand_list copies, and the function at 0x8701d6 that references 0x10b19b0
+131
+00000000008701c0 t _GLOBAL__sub_I_convenience.cc
