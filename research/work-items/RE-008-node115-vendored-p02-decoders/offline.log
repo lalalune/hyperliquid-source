@@ -2,10 +2,10 @@ census.py --write CARGO_TARGET_DIR/release/deps
 ('foundation', '') 73 76431
 ('foundation', 'rust-alloc') 46 39494
 ('foundation', 'rust-core') 74 14175
-('foundation', 'vendored-crates') 97 103069
-windows 290 bytes 233169 {}
+('foundation', 'vendored-crates') 100 111817
+windows 293 bytes 241917 {}
 census.py --verify --rebuild CARGO_TARGET_DIR/release/deps
-verified 290 windows 233169 bytes 217118 raw-equal
+verified 293 windows 241917 bytes 225441 raw-equal
 0x17b0ce0 549 raw-equal 510 foundation vendored-crates
 0x17b3490 656 raw-equal 614 foundation vendored-crates
 0x17b4900 656 raw-equal 614 foundation vendored-crates
@@ -44,6 +44,7 @@ verified 290 windows 233169 bytes 217118 raw-equal
 0x18bd560 174 raw-equal 167 foundation vendored-crates
 0x18bd610 174 raw-equal 167 foundation vendored-crates
 0x18e7db0 3414 raw-equal 3276 foundation vendored-crates
+0x18f0ef0 2916 raw-equal 2775 foundation vendored-crates
 0x19448b0 2672 raw-equal 2482 foundation vendored-crates
 0x194fc40 2443 raw-equal 2278 foundation vendored-crates
 0x196bf00 3081 raw-equal 2899 foundation vendored-crates
@@ -138,6 +139,7 @@ verified 290 windows 233169 bytes 217118 raw-equal
 0x31bd510 3414 raw-equal 3275 foundation vendored-crates
 0x31ddc10 3853 raw-equal 3691 foundation vendored-crates
 0x3280e00 2672 raw-equal 2482 foundation vendored-crates
+0x3281870 2916 raw-equal 2773 foundation vendored-crates
 0x32d1b20 3081 raw-equal 2898 foundation vendored-crates
 0x335d760 4647 raw-equal 4296 foundation - struct UniqueKeyState with 2 elements
 0x33ad3f0 3256 raw-equal 3085 foundation vendored-crates
@@ -235,6 +237,7 @@ verified 290 windows 233169 bytes 217118 raw-equal
 0x4890680 407 raw-equal 400 foundation vendored-crates
 0x4899630 3256 raw-equal 3086 foundation vendored-crates
 0x494df40 2429 raw-equal 2277 foundation vendored-crates
+0x4967fe0 2916 raw-equal 2775 foundation vendored-crates
 0x49d9510 3853 raw-equal 3695 foundation vendored-crates
 0x49edd20 3414 raw-equal 3276 foundation vendored-crates
 0x4a01350 2443 raw-equal 2279 foundation vendored-crates
