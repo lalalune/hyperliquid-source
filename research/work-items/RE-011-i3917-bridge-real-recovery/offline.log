@@ -1,0 +1,54 @@
+# RE-011-i3917-bridge-real-recovery offline log
+# base: 91b628ce83d44f7fa562634bffdda5797a19fd8e
+# Python 3.12.3 capstone 5.0.7 pyelftools 0.33 rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-011-i3917-bridge-real-recovery/verify.py
+2 handlers: FDE extents, request tags 4/5, 0x4526e40 -> 0x46e1cb0 -> 0x1536a90, 0x7e/0x12e
+124 vectors re-derived; RE-010 table cross-check: 12 rows
+11 mutation controls rejected
+$ python3 research/work-items/RE-011-i3917-bridge-real-recovery/vectors.py
+124 recovery vectors re-derived (80 addresses, 44 errors)
+$ cd src/hl-node && cargo test --offline --locked --lib withdrawal_votes
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.47s
+     Running unittests src/lib.rs (../../work/target-hl/debug/deps/hl_node-0f2ae1392186bf7d)
+test withdrawal_votes::tests::a_finalized_withdrawal_needs_no_signatures ... ok
+test withdrawal_votes::tests::signers_equal_the_independent_vectors ... ok
+test withdrawal_votes::tests::signatures_for_the_contract_are_checked ... ok
+test withdrawal_votes::recovery_vectors::validator_set_signatures_through_real_recovery ... ok
+test withdrawal_votes::recovery_vectors::withdrawal_signatures_through_real_recovery ... ok
+test withdrawal_votes::recovery_vectors::digests_and_signers_equal_the_independent_vectors ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 146 filtered out; finished in 0.11s
+# mutation runs (work/mut.sh), each followed by restore
+== M1: recover hashes with chain id 1337 instead of the Arbitrum id
+test withdrawal_votes::recovery_vectors::digests_and_signers_equal_the_independent_vectors ... FAILED
+test withdrawal_votes::recovery_vectors::withdrawal_signatures_through_real_recovery ... FAILED
+test withdrawal_votes::recovery_vectors::validator_set_signatures_through_real_recovery ... FAILED
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 149 filtered out; finished in 0.01s
+error: test failed, to rerun pass `--lib`
+== M2: one recovered address in vectors.tsv altered
+test withdrawal_votes::recovery_vectors::digests_and_signers_equal_the_independent_vectors ... FAILED
+test withdrawal_votes::recovery_vectors::withdrawal_signatures_through_real_recovery ... FAILED
+test withdrawal_votes::recovery_vectors::validator_set_signatures_through_real_recovery ... ok
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 149 filtered out; finished in 0.02s
+error: test failed, to rerun pass `--lib`
+124 recovery vectors re-derived (80 addresses, 44 errors)
+== M3: a repeated signature keeps the first bytes (or_insert instead of insert)
+test withdrawal_votes::recovery_vectors::withdrawal_signatures_through_real_recovery ... FAILED
+test withdrawal_votes::recovery_vectors::validator_set_signatures_through_real_recovery ... ok
+test withdrawal_votes::recovery_vectors::digests_and_signers_equal_the_independent_vectors ... ok
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 149 filtered out; finished in 0.10s
+error: test failed, to rerun pass `--lib`
+== M4: recover ignores r/s byte order (big-endian read)
+test withdrawal_votes::recovery_vectors::digests_and_signers_equal_the_independent_vectors ... FAILED
+test withdrawal_votes::recovery_vectors::withdrawal_signatures_through_real_recovery ... FAILED
+test withdrawal_votes::recovery_vectors::validator_set_signatures_through_real_recovery ... FAILED
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 149 filtered out; finished in 0.01s
+error: test failed, to rerun pass `--lib`
+== restored
+test withdrawal_votes::recovery_vectors::withdrawal_signatures_through_real_recovery ... ok
+test withdrawal_votes::recovery_vectors::validator_set_signatures_through_real_recovery ... ok
+test withdrawal_votes::recovery_vectors::digests_and_signers_equal_the_independent_vectors ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 149 filtered out; finished in 0.12s
+ M src/hl-node/src/withdrawal_votes.rs
+?? research/work-items/RE-011-i3917-bridge-real-recovery/
+?? src/hl-node/src/withdrawal_votes/
+[job exit 0]
