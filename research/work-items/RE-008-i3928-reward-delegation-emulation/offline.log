@@ -1,0 +1,40 @@
+$ python3 -B research/work-items/RE-008-i3928-reward-delegation-emulation/emulate.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cases 52 (0x3c37ae0 x35, 0x422abf0 x17); delegation calls 340 (0x10b x40, 0x10c x4, 0x1a2 x289, 0x95 x5, 0x9b x2)
+0x3c37ae0..0x3c38360 instructions executed 283 of 411
+0x3c34fd0..0x3c35a0e instructions executed 216 of 547
+real callees entered 50 of 53
+control terminator_byte_3            0x3c37b9f 0x02 -> 0x03: 3 rows changed
+control key_flag_mask_3              0x3c37bee 0x01 -> 0x03: 1 rows changed
+control btree_threshold_64           0x3c37d95 0x3f -> 0x40: 1 rows changed
+control key_sum_subtracts            0x3c3816d 0x01 -> 0x29: 45 rows changed
+control key_sum_saturates_low        0x3c3829b 0xff -> 0x00: 1 rows changed
+control delegate_mode_1              0x3c381d6 0x02 -> 0x01: 44 rows changed
+control lockup_requested             0x3c381de 0x01 -> 0x00: 41 rows changed
+control no_lockup_skip_inverted      0x3c3518a 0x85 -> 0x84: 2 rows changed
+control commit_no_lockup_inverted    0x42220d5 0x84 -> 0x85: 32 rows changed
+control distribution_row_flag_0      0x422b686 0x01 -> 0x00: 13 rows changed
+controls detected 10/10
+vectors.tsv matches
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test reward_delegation_body_115
+running 1 test
+test reward_delegation_body_matches_target_vectors ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ sh research/work-items/RE-008-i3928-reward-delegation-emulation/mutants.sh
+key_ignores_flag: killed
+key_sum_wraps: killed
+key_total_overwritten: killed
+lockup_requested: killed
+profile_not_bypassed: killed
+debit_skipped: killed
+active_overflow_saturates: killed
+no_lockup_relocks: killed
+unmutated: pass
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-staking/Cargo.toml (whole crate)
+42 test binaries, 143 passed, 0 failed
+
+Python 3.12.3
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
