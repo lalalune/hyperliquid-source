@@ -17,11 +17,12 @@ use exchange::{
         level_change_record::Record, tif_name_codec::Tif, CancelError, InsertOrderRequest,
         OrderDescription,
     },
+    perp_activation::PerpActivation,
     perp_match_entry::MatchBands,
     perp_modify::{ModifyTarget, PerpModifyError},
     perp_order_ids::PerpInsertion,
     perp_pretrade::PerpPretrade,
-    perp_remainder::{PerpDisposition, PerpExecutionContext},
+    perp_remainder::{PerpDisposition, PerpExecution, PerpExecutionContext},
     perp_removal::PerpRemoval,
     perp_rest_risk::RestCancelError,
     perp_status::PerpOrderStatus,
@@ -40,6 +41,9 @@ const MODIFY_VECTORS: &str = include_str!("data/modify_call_115.tsv");
 /// `modify` and cancel with trigger orders, from
 /// `research/work-items/RE-006-i3915-trigger-modify/verify.py`.
 const TRIGGER_VECTORS: &str = include_str!("data/modify_trigger_115.tsv");
+/// Activation of stored orders (0x58f1c20), a copy of
+/// `research/work-items/RE-006-i3915-trigger-activation/vectors.tsv`.
+const ACTIVATION_VECTORS: &str = include_str!("data/activate_trigger_115.tsv");
 const ASSET: PerpAsset = PerpAsset(0);
 const EPOCH_DAY: u32 = 0xf6401a;
 
@@ -109,7 +113,9 @@ fn stored_status(s: &PerpStoredStatus) -> String {
 }
 
 /// A closed order's code, or the outcome of an incoming order: 0 and the
-/// rejection status, or 1 for an accepted order.
+/// rejection status, or 1 for an accepted order. An activated trigger order
+/// keeps its description, with the condition text `Triggered` and trigger
+/// price 0.
 fn status(kind: &str, s: &PerpOrderStatus) -> String {
     let code = match (kind, s.status) {
         ("order", 1) => "1".into(),
@@ -119,9 +125,13 @@ fn status(kind: &str, s: &PerpOrderStatus) -> String {
     let description = match s.description {
         OrderDescription::Limit => "Limit",
         OrderDescription::Market => "Market",
-        _ => "other",
+        OrderDescription::StopLimit => "Stop Limit",
+        OrderDescription::StopMarket => "Stop Market",
+        OrderDescription::TakeProfitLimit => "Take Profit Limit",
+        OrderDescription::TakeProfitMarket => "Take Profit Market",
     };
-    format!(
+    let triggered = !matches!(s.description, OrderDescription::Limit | OrderDescription::Market);
+    let line = format!(
         "{kind} {} {} {description} {} {} {} {:016x} {:016x} {:016x} {} {} {} {} {} {code}",
         name(&s.user),
         s.symbol,
@@ -136,7 +146,66 @@ fn status(kind: &str, s: &PerpOrderStatus) -> String {
         u8::from(s.reduce_only),
         client(s.client_id),
         s.tif as u8,
-    )
+    );
+    if triggered {
+        format!("{line} | Triggered {:016x}", 0)
+    } else {
+        line
+    }
+}
+
+/// One line per fill: both sides (user, order ID, position before, fee),
+/// price, lots, notional, time and taker side.
+fn fill_lines(done: &PerpExecution) -> Vec<String> {
+    done.sweep
+        .fills
+        .iter()
+        .map(|(fill, settled)| {
+            let side = |i: usize| {
+                let s = &fill.sides[i];
+                let fee = settled.applied.fees.charges[i].map_or("-".into(), |c| c.net.to_string());
+                format!("{} {} {} {fee}", name(&s.user), s.oid, s.before)
+            };
+            format!(
+                "fill {} {} {} {} {} {} {}",
+                side(0),
+                side(1),
+                fill.price,
+                fill.lots,
+                fill.notional,
+                clock(fill.time),
+                fill.taker_side.as_u8(),
+            )
+        })
+        .collect()
+}
+
+/// The sweep's resizes and removals, the closed taker or the resting
+/// order, then the reconciliation of reduce-only orders. These orders
+/// have no linked peers, so the sweep removes exactly the scheduled rows.
+fn settle_lines(done: &PerpExecution) -> Vec<String> {
+    let mut out = vec![];
+    let progress = &done.sweep.progress;
+    let swept =
+        progress.statuses.iter().filter(|r| r.code != 1).count() + progress.cancellations.len();
+    out.extend(progress.changes.iter().map(change));
+    let mut statuses = done.statuses.iter();
+    let mut removals = done.removals.iter();
+    for removal in removals.by_ref().take(swept) {
+        out.push(change(&removal.level_change()));
+        out.push(status("status", statuses.next().unwrap()));
+    }
+    match &done.disposition {
+        PerpDisposition::Resting(record) => out.push(change(record)),
+        PerpDisposition::Closed { .. } => out.push(status("status", statuses.next().unwrap())),
+    }
+    out.extend(done.reduce_changes.iter().map(change));
+    for removal in removals {
+        out.push(change(&removal.level_change()));
+        out.push(status("status", statuses.next().unwrap()));
+    }
+    assert!(statuses.next().is_none());
+    out
 }
 
 struct Replay {
@@ -264,6 +333,7 @@ impl Replay {
                 return vec![];
             }
             "cancel" => self.cancel(user(f[1]), int(2)),
+            "activate" => self.activate(user(f[1]), int(2)),
             "modify" => {
                 let cloid = |text: &str| -> [u8; 16] {
                     std::array::from_fn(|i| u8::from_str_radix(&text[2 * i..2 * i + 2], 16).unwrap())
@@ -427,6 +497,76 @@ impl Replay {
         vec![line]
     }
 
+    fn activate(&mut self, who: Address, oid: u64) -> Vec<String> {
+        self.context.user = who;
+        let inputs = PerpPretrade {
+            context: &self.context,
+            priority_alo: self.priority_alo,
+            risk_flag: false,
+        };
+        let execution = PerpExecutionContext {
+            accounts: &mut self.accounts,
+            mode: 0,
+            maker_builders: &Default::default(),
+        };
+        let result = self.ex.activate_perp_stored(
+            ASSET,
+            who,
+            oid,
+            inputs,
+            execution,
+            &mut NoopOverflowSink,
+            |e| panic!("{e:?}"),
+        );
+        match result {
+            Ok(PerpActivation::MissingOwner) => vec!["reply activate missing 2".into()],
+            Ok(PerpActivation::MissingOrder) => vec!["reply activate missing 3".into()],
+            Ok(PerpActivation::PriceRefused {
+                price,
+                opposite,
+                oid,
+                side,
+            }) => {
+                let text = if opposite { "opp" } else { "limit" };
+                vec![format!("reply activate price {} {text} {oid} {}", price.0, side.as_u8())]
+            }
+            Ok(PerpActivation::Rejected {
+                error,
+                closed,
+                removals,
+                statuses,
+                rejection,
+            }) => {
+                let code = match error {
+                    OrderError::Market { reason, .. } => (reason ^ (1 << 63)).to_string(),
+                    e => format!("rust {e:?}"),
+                };
+                let mut out = vec![format!("reply activate error {code}"), stored_status(&closed)];
+                for (removal, closed) in removals.iter().zip(&statuses) {
+                    out.push(change(&removal.level_change()));
+                    out.push(status("status", closed));
+                }
+                out.push(stored_status(&rejection));
+                out
+            }
+            Ok(PerpActivation::Executed { closed, execution }) => {
+                // The length of the second Vec of the result (+0x28) is not
+                // modelled; `differences` masks it.
+                let mut out = vec![format!(
+                    "reply activate ok {} {} ?",
+                    execution.entry.pending.oid,
+                    execution.sweep.fills.len()
+                )];
+                out.extend(fill_lines(&execution));
+                out.push(stored_status(&closed));
+                out.extend(settle_lines(&execution));
+                out.extend(execution.stored_statuses.iter().map(stored_status));
+                out
+            }
+            Err(e) => vec![format!("rust error {e:?}")],
+        }
+    }
+
     fn describe(
         &self,
         request: &InsertOrderRequest,
@@ -529,46 +669,8 @@ impl Replay {
         let pending = &done.entry.pending;
         let resting = matches!(done.disposition, PerpDisposition::Resting(_));
         let mut out = vec![format!("reply ok {} {}", pending.oid, u8::from(resting))];
-        for (fill, settled) in &done.sweep.fills {
-            let side = |i: usize| {
-                let s = &fill.sides[i];
-                let fee = settled.applied.fees.charges[i].map_or("-".into(), |c| c.net.to_string());
-                format!("{} {} {} {fee}", name(&s.user), s.oid, s.before)
-            };
-            out.push(format!(
-                "fill {} {} {} {} {} {} {}",
-                side(0),
-                side(1),
-                fill.price,
-                fill.lots,
-                fill.notional,
-                clock(fill.time),
-                fill.taker_side.as_u8(),
-            ));
-        }
-        // The sweep's resizes and removals, the closed taker or the resting
-        // order, then the reconciliation of reduce-only orders. These orders
-        // have no linked peers, so the sweep removes exactly the scheduled rows.
-        let progress = &done.sweep.progress;
-        let swept =
-            progress.statuses.iter().filter(|r| r.code != 1).count() + progress.cancellations.len();
-        out.extend(progress.changes.iter().map(change));
-        let mut statuses = done.statuses.iter();
-        let mut removals = done.removals.iter();
-        for removal in removals.by_ref().take(swept) {
-            out.push(change(&removal.level_change()));
-            out.push(status("status", statuses.next().unwrap()));
-        }
-        match &done.disposition {
-            PerpDisposition::Resting(record) => out.push(change(record)),
-            PerpDisposition::Closed { .. } => out.push(status("status", statuses.next().unwrap())),
-        }
-        out.extend(done.reduce_changes.iter().map(change));
-        for removal in removals {
-            out.push(change(&removal.level_change()));
-            out.push(status("status", statuses.next().unwrap()));
-        }
-        assert!(statuses.next().is_none());
+        out.extend(fill_lines(&done));
+        out.extend(settle_lines(&done));
         let mut original = pending.as_book_request();
         original.sz = Sz(order.lots);
         // The crate has no builder for this record. A liquidation-market
@@ -789,18 +891,27 @@ fn differences(vectors: &str) -> (usize, Vec<String>) {
             ">" => {}
             other => panic!("unexpected line {other}"),
         }
-        let mut target = vec![];
+        let mut target: Vec<String> = vec![];
         while let Some(row) = lines.next_if(|l| !l.starts_with('>') && !l.starts_with("scenario")) {
-            target.push(row);
+            // Mask the length of the second Vec of an activation result
+            // (+0x28): what it holds is not established.
+            target.push(match row.strip_prefix("reply activate ok ") {
+                Some(rest) => {
+                    let mut f: Vec<&str> = rest.split(' ').collect();
+                    *f.last_mut().unwrap() = "?";
+                    format!("reply activate ok {}", f.join(" "))
+                }
+                None => row.to_owned(),
+            });
         }
         let rust = replay.as_mut().unwrap().transact(&line[2..]);
         operations += 1;
         if rust != target {
             let mut text = format!("{scenario}: {}", &line[2..]);
-            for row in target.iter().filter(|r| !rust.iter().any(|v| v == *r)) {
+            for row in target.iter().filter(|r| !rust.contains(r)) {
                 write!(text, "\n  target {row}").unwrap();
             }
-            for row in rust.iter().filter(|r| !target.contains(&r.as_str())) {
+            for row in rust.iter().filter(|r| !target.contains(r)) {
                 write!(text, "\n  rust   {row}").unwrap();
             }
             if !text.contains('\n') {
@@ -889,6 +1000,53 @@ fn edited_trigger_vectors_are_detected() {
             .map(|(i, l)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() })
             .collect();
         assert_ne!(edited[row], TRIGGER_VECTORS.lines().nth(row).unwrap(), "{line}");
+        let (_, failed) = differences(&(edited.join("\n") + "\n"));
+        assert_eq!(failed.len(), 1, "{line}: {failed:?}");
+    }
+}
+
+#[test]
+fn rust_trigger_activation_matches_target_call_for_call() {
+    let (operations, failed) = differences(ACTIVATION_VECTORS);
+    assert!(operations > 0);
+    assert!(
+        failed.is_empty(),
+        "{} of {operations} operations differ\n{}",
+        failed.len(),
+        failed.join("\n")
+    );
+}
+
+/// Each edit of a committed activation line must make its operation differ.
+#[test]
+fn edited_activation_vectors_are_detected() {
+    let edits: [(&str, &str, &str); 8] = [
+        // Owner never seen against an owner without the order.
+        ("reply activate missing 2", " 2", " 3"),
+        // The checked price, and the text for the slippage price.
+        ("reply activate price 44101 limit 100 1", "44101", "44100"),
+        ("reply activate price 44101 limit 100 1", "limit", "opp"),
+        // The reduce-only refusal and its status code 21.
+        ("reply activate error 5", " 5", " 19"),
+        ("status A ABC Stop Limit 101 25000 16138266/40/0 4014000000000000 0000000000000000 0000000000000000 1 1 1 - 5 21", " 21 ", " 3 "),
+        // The consumed order's status code and the remainder of a market
+        // trigger, closed with its description.
+        ("status A ABC Stop Market 102 25000 16138266/40/0", " 5 3 |", " 5 2 |"),
+        ("status A ABC Stop Market 102 40000", "Triggered", "Price below 4.9"),
+        // The activated order rests with the current time.
+        ("level 1 49980 700 1 101,A,700,1000,0,-,2,0,40000", ",40000,", ",25000,"),
+    ];
+    for (line, from, to) in edits {
+        let row = ACTIVATION_VECTORS
+            .lines()
+            .position(|l| l.starts_with(line))
+            .expect(line);
+        let edited: Vec<String> = ACTIVATION_VECTORS
+            .lines()
+            .enumerate()
+            .map(|(i, l)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() })
+            .collect();
+        assert_ne!(edited[row], ACTIVATION_VECTORS.lines().nth(row).unwrap(), "{line}");
         let (_, failed) = differences(&(edited.join("\n") + "\n"));
         assert_eq!(failed.len(), 1, "{line}: {failed:?}");
     }

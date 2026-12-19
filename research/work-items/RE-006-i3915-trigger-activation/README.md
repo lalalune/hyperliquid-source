@@ -94,8 +94,9 @@ Observed rules (each visible in `vectors.tsv`):
 - One asset, cross margin, oracle 50000. The band of `0x4488e00` is not derived here.
 - Trailing stops (`0x58ec4f0`), the twin `0x58ef750`, linked TP/SL groups and builder fees are not
   run. Which orders the caller activates, and when, is not covered.
-- No Rust model yet. `Exchange` has no activation, and the book row would need to keep the
-  trigger description, because a later close of an activated order prints it with `Triggered`.
+- Rust model: `Exchange::activate_perp_stored`, compared with these vectors in
+  [`RE-006-i3915-activation-model`](../RE-006-i3915-activation-model/README.md) (526 of 526
+  operations; a later close of an activated order prints its description with `Triggered`).
 - Behavioural comparison only. No byte equivalence is claimed.
 
 ## Reproduce
