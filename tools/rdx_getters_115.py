@@ -80,14 +80,23 @@ def leaf560(obj, refresh):
     for the empty list or the first node's payload otherwise.
     """
     _exact_dict(obj, "obj")
+    # The pre-refresh head is validated (existence and shape)
+    # before refresh runs, so a malformed record cannot run
+    # the callee and only then refuse.
     first = obj["head_first"]
     if first is not None:
         _exact_dict(first, "head_first")
     if not callable(refresh):
         raise ValueError("refresh must be callable")
     refresh(obj)
+    # The leaf calls refresh first and loads the head after
+    # it, so the head is re-read here: a refresh that
+    # installs, clears or replaces the first node decides
+    # the result, not the stale pre-refresh reference.
+    first = obj["head_first"]
     if first is None:
         return MASK64
+    _exact_dict(first, "head_first")
     # mov 0x10(%rax),%rax at 0x5e4b583: payload is a qword load.
     return _exact(first["payload"], "payload") & MASK64
 
