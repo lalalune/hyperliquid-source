@@ -1,0 +1,51 @@
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3 pyelftools 0.33 capstone 5.0.7
+equal objects {'p.p.d6599cd41deeca59-cgu.0.rcgu.o': '05fbe61d1f1373a9275d8f8f809c8cacc3db975bf4cb58b0a43c4511cec6d773', 'p.p.d6599cd41deeca59-cgu.1.rcgu.o': 'ce74b4608939361303db1cce16ef05cd94968332c17fafaa0ee5405c68b03b1d', 'p.p.d6599cd41deeca59-cgu.2.rcgu.o': 'fe92c59e97f85cc162f662f505d44d5fcf98240ce00c28b86906ab6aeac86c27', 'p.p.d6599cd41deeca59-cgu.3.rcgu.o': '05d7f36edcbf05a383220c943072a78116123cd221262c3c4adddcf03ee6aad7'}
+unwind import 0x64ee178
+0x23a1720 398 Value raw 364 calls [{'site': 48003046, 'caller': 48002704, 'opcode': 'call', 'call_hex': 'e8359f5dff'}]
+unwind {'object_cfi': '420e10420e18420e20410e28470ef00283058c048e038f020325010e28410e20420e18420e10420e08410ef0020000', 'target_cfi': '420e10420e18420e20410e28470ef00283058c048e038f020325010e28410e20420e18420e10420e08410ef0020000', 'object_lsda': 'ffff011600d5020000d50210f90200e7020bf70200f2021c00000000', 'target_lsda': 'ffff011600d5020000d50210f90200e7020bf70200f2021c00000000'}
+0x2d 4 0x23740b0 0x23740b0 SpecFromIter [(3, 1035, 993, False)]
+0x6e 9 0x64df480 0x6355830 malloc []
+0xe5 4 0x1ce1710 0x1ce1710 bulk_push [(0, 3928, 1791, False)]
+0x125 9 0x64df4a0 0x635de30 sdallocx []
+0x14c 4 0x26c8a00 0x26c8a00 insertion_sort_shift_left [(3, 256, 256, True)]
+0x161 9 0x64df490 0x141e251 handle_alloc_error []
+0x16e 9 0x64e5230 0x4f43c30 driftsort_main []
+0x182 4 0x242d820 0x242d820 drop_in_placeINtNt [(2, 238, 211, False)]
+0x18a 4 0x63f0a50 0x63f0a50 _Unwind_Resume []
+rejected shifts and length +/-1, bit mutations 3184 redirects 9
+default inlining Value 423 first difference 0x177
+0x23a6b40 402 Annotation raw 368 calls [{'site': 47941508, 'caller': 47941200, 'opcode': 'call', 'call_hex': 'e8b7e35eff'}]
+unwind {'object_cfi': '420e10420e18420e20410e28470e800283058c048e038f020329010e28410e20420e18420e10420e08410e80020000', 'target_cfi': '420e10420e18420e20410e28470e800283058c048e038f020329010e28410e20420e18420e10420e08410e80020000', 'object_lsda': 'ffff011600d9020000d90210fd0200eb020bfb0200f6021c00000000', 'target_lsda': 'ffff011600d9020000d90210fd0200eb020bfb0200f6021c00000000'}
+0x2d 4 0x235d330 0x235d330 SpecFromIter [(3, 586, 1289, False)]
+0x6e 9 0x64df480 0x6355830 malloc []
+0xec 4 0x1d03e90 0x1d03e90 bulk_push [(0, 3137, 3368, False)]
+0x129 9 0x64df4a0 0x635de30 sdallocx []
+0x150 4 0x26d2c80 0x26d2c80 insertion_sort_shift_left [(3, 354, 354, True)]
+0x165 9 0x64df490 0x141e251 handle_alloc_error []
+0x172 9 0x64e53d8 0x4f3a2e0 driftsort_main []
+0x186 4 0x2428850 0x2428850 drop_in_placeINtNt [(2, 299, 95, False)]
+0x18e 4 0x63f0a50 0x63f0a50 _Unwind_Resume []
+rejected shifts and length +/-1, bit mutations 3216 redirects 9
+default inlining Annotation 427 first difference 0x17b
+0x23ad0f0 398 Value raw 364 calls [{'site': 48001958, 'caller': 48001616, 'opcode': 'call', 'call_hex': 'e8455d5eff'}]
+unwind {'object_cfi': '420e10420e18420e20410e28470ef00283058c048e038f020325010e28410e20420e18420e10420e08410ef0020000', 'target_cfi': '420e10420e18420e20410e28470ef00283058c048e038f020325010e28410e20420e18420e10420e08410ef0020000', 'object_lsda': 'ffff011600d5020000d50210f90200e7020bf70200f2021c00000000', 'target_lsda': 'ffff011600d5020000d50210f90200e7020bf70200f2021c00000000'}
+0x2d 4 0x2359320 0x2359320 SpecFromIter [(3, 1035, 993, False)]
+0x6e 9 0x64df480 0x6355830 malloc []
+0xe5 4 0x1d2bcd0 0x1d2bcd0 bulk_push [(0, 3928, 1791, False)]
+0x125 9 0x64df4a0 0x635de30 sdallocx []
+0x14c 4 0x26c8a00 0x26c8a00 insertion_sort_shift_left [(3, 256, 256, True)]
+0x161 9 0x64df490 0x141e251 handle_alloc_error []
+0x16e 9 0x64e55d0 0x4f3ea50 driftsort_main []
+0x182 4 0x242d820 0x242d820 drop_in_placeINtNt [(2, 238, 211, False)]
+0x18a 4 0x63f0a50 0x63f0a50 _Unwind_Resume []
+rejected shifts and length +/-1, bit mutations 3184 redirects 9
+census.json 63bfdbe7ce1caa71ddc86e6a9e798d86094eec814839bdeaf2a7a3acf3c4b422
+bodies.bin c73d8506c908c946381e0611a890e1eb5e47c087cf0b91c466989ae1753196fa
