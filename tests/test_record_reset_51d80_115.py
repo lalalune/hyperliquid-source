@@ -255,6 +255,62 @@ def main():
         pass
     check(events[-1] == "delete temp pointer size 42",
           "throwing emit disposes at qword width")
+    # Lying subclasses refuse before any event or record write:
+    # dict subclasses could spell the flags/saved pointer or
+    # swallow the zeroing, a list subclass could swallow the
+    # events, and a TempString subclass could spell its inline
+    # flag or pointer for emit/disposal.
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            return {"byte_0x00": 1, "flag_0x333": 0,
+                    "ptr_0x08": "old-ptr"}[key]
+        def __setitem__(self, key, value):
+            pass
+
+    class Swallowing(list):
+        def append(self, item):
+            pass
+
+    class LyingTemp(TempString):
+        pass
+
+    good_build = lambda slot, rec: TempString("t", 0, True)
+    for bad_obj, bad_record, bad_events in (
+            (LyingDict(), make_record(1, "old-ptr"), []),
+            (make_obj(0), LyingDict(), []),
+            (make_obj(0), make_record(1, "old-ptr"), Swallowing())):
+        expect_raises(
+            lambda o=bad_obj, r=bad_record, e=bad_events:
+            record_reset(o, r, good_build, lambda *a: None, e),
+            "lying obj/record/events accepted")
+    record = make_record(1, "old-ptr")
+    events = []
+    expect_raises(
+        lambda: record_reset(make_obj(0), record, None,
+                             lambda *a: None, events),
+        "non-callable build accepted on the proceed path")
+    expect_raises(
+        lambda: record_reset(make_obj(0), record, good_build,
+                             None, events),
+        "non-callable emit accepted on the proceed path")
+    check(record == {"byte_0x00": 1, "ptr_0x08": "old-ptr"}
+          and events == ["read object flag 0x333"],
+          "non-callable callee refuses before build/emit/reset")
+    emit_calls = []
+    expect_raises(
+        lambda: record_reset(
+            make_obj(0), record,
+            lambda slot, rec: LyingTemp("t", 0, True),
+            lambda *a: emit_calls.append(a), []),
+        "lying TempString accepted")
+    check(emit_calls == []
+          and record == {"byte_0x00": 1, "ptr_0x08": "old-ptr"},
+          "lying temp refuses before emit/reset")
+    events = []
+    check(record_reset(make_obj(0), make_record(0, "old-ptr"),
+                       None, None, events) == "returned"
+          and events == ["early-return: record gate byte zero"],
+          "early-return arm leaves build/emit unread")
     print("%d checks pass" % CHECKS[0])
 
 

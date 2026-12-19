@@ -86,6 +86,11 @@ class TempString:
 
 
 def _dispose_temp(temp, events):
+    # Exact TempString only: a subclass can spell the inline flag
+    # or capacity through properties, so the disposal would skip
+    # (or invent) the temp free the events report.
+    if type(temp) is not TempString or type(temp.inline) is not bool:
+        raise ValueError("temp must be an exact TempString")
     if not temp.inline:
         events.append("delete temp pointer size %d"
                       % ((_qword(temp.capacity, "temp capacity") + 1)
@@ -108,6 +113,15 @@ def record_reset(obj, record, build, emit, events):
     """
     if obj is None or record is None:
         raise ValueError("null object or record pointer")
+    # Exact obj/record/events only: a dict subclass lying through
+    # __getitem__ could spell the gate/object flags or the saved
+    # +0x08 pointer, swallow the record zeroing through
+    # __setitem__, and a list subclass could swallow the events
+    # the reset reports.
+    if type(obj) is not dict or type(record) is not dict:
+        raise ValueError("obj and record must be exact dicts")
+    if type(events) is not list:
+        raise ValueError("events must be an exact list")
     if _byte(record["byte_0x00"], "record gate byte") == 0:
         events.append("early-return: record gate byte zero")
         return "returned"
@@ -115,7 +129,14 @@ def record_reset(obj, record, build, emit, events):
     if _byte(obj["flag_0x333"], "object flag byte") != 0:
         events.append("early-return: object flag non-zero")
         return "returned"
+    # Build/emit are read only on the proceed path: a
+    # non-callable must refuse before either runs, while the
+    # early-return arms above leave both unread.
+    if not callable(build) or not callable(emit):
+        raise ValueError("build and emit must be callable")
     temp = build("temp-slot", record)
+    if type(temp) is not TempString or type(temp.inline) is not bool:
+        raise ValueError("build must return an exact TempString")
     events.append("build called")
     try:
         emit(EMIT_LEVEL, "object+0x360", FORMAT_STRING, FILE_STRING,
