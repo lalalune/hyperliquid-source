@@ -2,8 +2,8 @@
 
 1. Every row is a complete .text FDE extent.
 2. Every M row is a closure or code-region row of the staking mapped inventory. Every B row holds a first-party Location of staking, and its rule fits the Location counts.
-3. Every C row has no panic Location and every direct, address-taken or vtable caller is a counted row. Every T row
-   loads all field and struct tokens (at least 8) of the A row it names, and every caller is a counted row.
+3. Every C row has no panic Location and every direct, address-taken, vtable or GOT-slot caller is a counted row. Every T row
+   loads all field and struct tokens (at least 8) of the A row it names, and every caller (GOT slots included) is a counted row.
    Every P row has no first-party Location of another component, at least one direct, address-taken, vtable or
    GOT-slot caller that is a counted row, and at least API_MIN direct callees that are counted rows.
 4. summary.json totals equal a recount of inventory.tsv.
@@ -28,7 +28,8 @@ GOT = None
 CALLEES = None
 
 
-def api_ok(va, F, callers, counted):
+def graph(F):
+    """GOT-slot callers and direct callees, computed once."""
     global GOT, CALLEES
     if GOT is None:
         GOT = got_callers(sorted(F.by))
@@ -36,12 +37,17 @@ def api_ok(va, F, callers, counted):
         for to, cs in F.callers.items():
             for c in cs:
                 CALLEES[c].add(to)
+
+
+def api_ok(va, F, callers, counted):
+    graph(F)
     foreign = {F.component[p[0]] for p in F.locations[va] if p[0] in F.component} - {ME}
     return not foreign and (callers[va] | GOT[va]) & counted and len(CALLEES[va] & counted) >= API_MIN
 
 
 def check(rows, F, callers):
     bad = []
+    graph(F)
     counted = {int(r['start_va'], 16) for r in rows if r['set'] in COUNTED}
     for r in rows:
         va, end = int(r['start_va'], 16), int(r['end_va'], 16)
@@ -62,10 +68,10 @@ def check(rows, F, callers):
         if r['set'] == 'T':
             twin = int(r['note'], 16)
             if (not any(int(x['start_va'], 16) == twin and x['set'] == 'A' for x in rows) or len(TOK(twin)) < TWIN_MIN
-                    or not TOK(twin) <= TOK(va) or not callers[va] or not callers[va] <= counted):
+                    or not TOK(twin) <= TOK(va) or not callers[va] or not callers[va] | GOT[va] <= counted):
                 bad.append(('T twin rule does not hold', r['start_va']))
         if r['set'] == 'C':
-            if F.locations[va] or not callers[va] or not callers[va] <= counted:
+            if F.locations[va] or not callers[va] or not callers[va] | GOT[va] <= counted:
                 bad.append(('C caller rule does not hold', r['start_va']))
         if r['set'] == 'P' and not api_ok(va, F, callers, counted):
             bad.append(('P api rule does not hold', r['start_va']))

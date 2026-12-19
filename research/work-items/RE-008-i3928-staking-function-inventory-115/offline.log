@@ -243,3 +243,23 @@ $ python3 verify.py
   "drop_P_callees_breaks_P": true
  }
 }
+
+== 2026-12-19: GOT-slot callers in the C/T closure and in verify.py (no row changes) ==
+$ python3 inventory.py --write  (inventory.tsv and summary.json byte-identical to the previous block)
+{'functions': 762, 'bytes': 1114885, 'compared': 733, 'raw_equal': 333, 'normalized_only': 400, 'compared_bytes': 943621}
+$ python3 verify.py
+{
+ "rows": 768,
+ "counted": {
+  "functions": 762,
+  "bytes": 1114885
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_one_B_seed_breaks_C": true,
+  "shift_C_start_rejected": true,
+  "wrong_T_twin_rejected": true,
+  "drop_P_callees_breaks_P": true
+ }
+}

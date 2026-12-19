@@ -136,6 +136,7 @@ def build():
     tok = field_tokens()
     a_tokens = {va: tok(va) for va, r in rows.items() if r[0] == 'A'}
     a_tokens = {va: t for va, t in a_tokens.items() if len(t) >= TWIN_MIN}
+    got = got_callers(sorted(F.by))
     changed = True
     while changed:
         changed = False
@@ -143,7 +144,7 @@ def build():
             if va in rows or va in reg:
                 continue
             callers = F.callers[va] | data_callers[va]
-            if not callers or not callers <= spread or set(comp(va)) - {ME}:
+            if not callers or not callers | got[va] <= spread or set(comp(va)) - {ME}:
                 continue
             how = 'vtable' if data_callers[va] - F.callers[va] else 'call'
             twin = twin_of(va, tok, a_tokens) if crate(va) else None
@@ -161,7 +162,6 @@ def build():
                 rows[va] = ['C', 'private-callee;' + how, ' '.join(sorted('%x' % c for c in callers)[:4])]
                 spread.add(va)
                 changed = True
-    got = got_callers(sorted(F.by))
     counted = {va for va, r in rows.items() if r[0] in COUNTED}
     callees = collections.defaultdict(set)
     for va, cs in F.callers.items():

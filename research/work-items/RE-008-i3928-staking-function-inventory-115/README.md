@@ -25,7 +25,7 @@ RIP-relative address reference, or a function that references a `.data.rel.ro` v
 | B `own-location` | Not registered. Its only non-travelling first-party panic Locations are staking files. |
 | B `own-location-majority` / `-upward` | As in the node-runtime packet (no rows here). |
 | M `mapped-closure` | Not registered and not proved to belong elsewhere by `owners.tsv.gz`: a closure or code-region row (`in_closure` or `in_cgu_region`) of [RE-008 staking mapped inventory](../RE-008-node115-staking-mapped-inventory/README.md), unless its cited source is under `l1/src/action/` (the vote_global bodies) or `l1/src/exchange/`. |
-| C | Not registered, no panic Location, and every caller is in A, B, M or C (repeated until nothing is added). |
+| C | Not registered, no panic Location, and every caller (direct, address-taken, vtable or GOT slot) is in A, B, M or C (repeated until nothing is added). GOT-slot callers were added on 2026-12-19; no C or T row has one outside the counted sets, so no row changed. |
 | P `api` | Not registered, not proved elsewhere, no first-party Location of another component, at least one caller (direct, address-taken, vtable or GOT slot) in a counted set, and at least 2 direct callees in counted sets. Checked once after the C closure; P rows do not seed C. |
 | library, open (not counted) | As C, but with a vendored-crate Location (library), or with only `/rustc/` Locations or a proved other owner (open). |
 
