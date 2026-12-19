@@ -161,6 +161,19 @@ def main():
         for u in sorted({(r[2], r[3]) for r in rows}):
             fp = src / u[0] / u[1]
             files[u[0] + '/' + u[1]] = hashlib.sha256(fp.read_bytes()).hexdigest() if fp.is_file() else None
+    gated = {}
+    for name in ('quicksort.rs', 'drift.rs', 'tiny.rs'):
+        gated['core/src/slice/sort/stable/' + name] = sum(1 for r in rows if r[2] == 'core' and r[3] == 'src/slice/sort/stable/' + name)
+    feature_lines = {}
+    if src is not None:
+        mod = (src / 'core/src/slice/sort/stable/mod.rs').read_text().split(chr(10))
+        for i, l in enumerate(mod):
+            if l.startswith('pub(crate) mod quicksort') or l.startswith('pub(crate) mod drift') or l.startswith('pub(crate) mod tiny'):
+                feature_lines['core/src/slice/sort/stable/mod.rs:' + str(i + 1)] = mod[i - 1].strip() + ' ' + l.strip()
+        for c in ('core', 'alloc', 'std'):
+            for i, l in enumerate((src / c / 'Cargo.toml').read_text().split(chr(10))):
+                if l.startswith('optimize_for_size') or l.startswith('panic_immediate_abort'):
+                    feature_lines[c + '/Cargo.toml:' + str(i + 1)] = l.strip()
     summary = {
         'binary_sha256': SHA,
         'comment_section': comment,
@@ -173,6 +186,8 @@ def main():
         'location_status_by_crate': {c: dict(sorted(status[c].items())) for c in crates},
         'shifted_line_status_by_crate': shifted,
         'licence_by_crate': licence,
+        'optimize_for_size_gated_locations': gated,
+        'feature_source_lines': feature_lines,
         'source_sha256': files,
     }
     text = json.dumps(summary, indent=1, sort_keys=True) + chr(10)
@@ -183,9 +198,9 @@ def main():
     print(text, end='')
     if a.check:
         old = json.loads((HERE / 'summary.json').read_text())
-        keys = ['binary_sha256', 'comment_section', 'rustc_hashes_in_binary', 'location_records', 'rust_library_locations_by_crate', 'distinct_locations_by_crate', 'files_by_crate']
+        keys = ['binary_sha256', 'comment_section', 'rustc_hashes_in_binary', 'location_records', 'rust_library_locations_by_crate', 'distinct_locations_by_crate', 'files_by_crate', 'optimize_for_size_gated_locations']
         if src is not None:
-            keys += ['location_status_by_crate', 'shifted_line_status_by_crate', 'licence_by_crate', 'source_sha256']
+            keys += ['location_status_by_crate', 'shifted_line_status_by_crate', 'licence_by_crate', 'source_sha256', 'feature_source_lines']
         bad = [k for k in keys if old.get(k) != summary.get(k)]
         if [l.split(chr(9))[:6] for l in tsv.read_text().splitlines()] != [l.split(chr(9))[:6] for l in body.splitlines()]:
             bad.append('library-locations.tsv')

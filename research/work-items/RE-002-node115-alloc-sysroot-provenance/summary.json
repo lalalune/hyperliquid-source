@@ -11,6 +11,15 @@
   "core": 134,
   "std": 159
  },
+ "feature_source_lines": {
+  "alloc/Cargo.toml:25": "optimize_for_size = [\"core/optimize_for_size\"]",
+  "core/Cargo.toml:20": "panic_immediate_abort = []",
+  "core/Cargo.toml:22": "optimize_for_size = []",
+  "core/src/slice/sort/stable/mod.rs:15": "#[cfg(not(any(feature = \"optimize_for_size\", target_pointer_width = \"16\")))] pub(crate) mod drift;",
+  "core/src/slice/sort/stable/mod.rs:17": "#[cfg(not(any(feature = \"optimize_for_size\", target_pointer_width = \"16\")))] pub(crate) mod quicksort;",
+  "core/src/slice/sort/stable/mod.rs:20": "#[cfg(any(feature = \"optimize_for_size\", target_pointer_width = \"16\"))] pub(crate) mod tiny;",
+  "std/Cargo.toml:122": "optimize_for_size = [\"core/optimize_for_size\", \"alloc/optimize_for_size\"]"
+ },
  "files_by_crate": {
   "alloc": 15,
   "core": 39,
@@ -34,6 +43,11 @@
    "call-index-or-arith": 80,
    "panic-site": 326
   }
+ },
+ "optimize_for_size_gated_locations": {
+  "core/src/slice/sort/stable/drift.rs": 0,
+  "core/src/slice/sort/stable/quicksort.rs": 26,
+  "core/src/slice/sort/stable/tiny.rs": 0
  },
  "rust_library_locations_by_crate": {
   "alloc": 418,

@@ -22,6 +22,15 @@ $ python3 provenance.py --write
   "core": 134,
   "std": 159
  },
+ "feature_source_lines": {
+  "alloc/Cargo.toml:25": "optimize_for_size = [\"core/optimize_for_size\"]",
+  "core/Cargo.toml:20": "panic_immediate_abort = []",
+  "core/Cargo.toml:22": "optimize_for_size = []",
+  "core/src/slice/sort/stable/mod.rs:15": "#[cfg(not(any(feature = \"optimize_for_size\", target_pointer_width = \"16\")))] pub(crate) mod drift;",
+  "core/src/slice/sort/stable/mod.rs:17": "#[cfg(not(any(feature = \"optimize_for_size\", target_pointer_width = \"16\")))] pub(crate) mod quicksort;",
+  "core/src/slice/sort/stable/mod.rs:20": "#[cfg(any(feature = \"optimize_for_size\", target_pointer_width = \"16\"))] pub(crate) mod tiny;",
+  "std/Cargo.toml:122": "optimize_for_size = [\"core/optimize_for_size\", \"alloc/optimize_for_size\"]"
+ },
  "files_by_crate": {
   "alloc": 15,
   "core": 39,
@@ -45,6 +54,11 @@ $ python3 provenance.py --write
    "call-index-or-arith": 80,
    "panic-site": 326
   }
+ },
+ "optimize_for_size_gated_locations": {
+  "core/src/slice/sort/stable/drift.rs": 0,
+  "core/src/slice/sort/stable/quicksort.rs": 26,
+  "core/src/slice/sort/stable/tiny.rs": 0
  },
  "rust_library_locations_by_crate": {
   "alloc": 418,
@@ -219,7 +233,7 @@ $ python3 provenance.py --write
 }
 $ python3 provenance.py --check
 CHECK OK
-$ awk sample of library-locations.tsv (first 12 alloc rows)
+$ head -13 library-locations.tsv
 slot	section	crate	file	line	col	status	token
 0x63f3cc0	.data.rel.ro	alloc	src/borrow.rs	288	37	panic-site	unreachable!(),
 0x63f3cd8	.data.rel.ro	alloc	src/sync.rs	400	50	panic-site	unwrap().0.pad_to_align(
@@ -233,5 +247,32 @@ slot	section	crate	file	line	col	status	token
 0x63f71c0	.data.rel.ro	alloc	src/string.rs	2916	14	panic-site	expect("a Display implem
 0x63f8290	.data.rel.ro	alloc	src/collections/btree/node.rs	367	9	panic-site	assert!(len > 0);
 0x63f82a8	.data.rel.ro	alloc	src/collections/btree/map/entry.rs	416	46	panic-site	unwrap(); // same as ins
-$ RUSTUP_TOOLCHAIN check without rust-src: simulated by PATH without rustc
+$ grep stable/quicksort.rs library-locations.tsv
+0x63fa890	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	77	31	call-index-or-arith	split_at_mut(left_partit
+0x63fa8a8	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	71	23	panic-site	[mid_eq..];
+0x6407590	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	77	31	call-index-or-arith	split_at_mut(left_partit
+0x64075a8	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	71	23	panic-site	[mid_eq..];
+0x6408c80	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	77	31	call-index-or-arith	split_at_mut(left_partit
+0x6408c98	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	71	23	panic-site	[mid_eq..];
+0x6460090	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	77	31	call-index-or-arith	split_at_mut(left_partit
+0x64600a8	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	71	23	panic-site	[mid_eq..];
+0x6460a48	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	77	31	call-index-or-arith	split_at_mut(left_partit
+0x6460a60	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	71	23	panic-site	[mid_eq..];
+0x6461480	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	77	31	call-index-or-arith	split_at_mut(left_partit
+0x6461498	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	71	23	panic-site	[mid_eq..];
+0x64840d0	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	77	31	call-index-or-arith	split_at_mut(left_partit
+0x64840e8	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	71	23	panic-site	[mid_eq..];
+0x6495190	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	77	31	call-index-or-arith	split_at_mut(left_partit
+0x64951a8	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	71	23	panic-site	[mid_eq..];
+0x6496500	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	77	31	call-index-or-arith	split_at_mut(left_partit
+0x6496518	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	71	23	panic-site	[mid_eq..];
+0x649db48	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	77	31	call-index-or-arith	split_at_mut(left_partit
+0x649db60	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	71	23	panic-site	[mid_eq..];
+0x64c0ea0	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	77	31	call-index-or-arith	split_at_mut(left_partit
+0x64c0eb8	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	71	23	panic-site	[mid_eq..];
+0x64c2fe8	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	77	31	call-index-or-arith	split_at_mut(left_partit
+0x64c3000	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	71	23	panic-site	[mid_eq..];
+0x64c4d28	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	77	31	call-index-or-arith	split_at_mut(left_partit
+0x64c4d40	.data.rel.ro	core	src/slice/sort/stable/quicksort.rs	71	23	panic-site	[mid_eq..];
+$ check without rustc on PATH (fresh checkout case)
 CHECK OK (binary side only; rust-src 1.95.0 not installed)
