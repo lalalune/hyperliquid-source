@@ -98,5 +98,47 @@ class AbciStepObserverRecordTests(unittest.TestCase):
         self._rejects(self._patch(0x15488a3, b'\xe8' + struct.pack('<i', disp) + b'\x90'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_read_rip_fixed_reloc_frame_census_render_exact(self):
+        import struct
+        from unittest import mock
+        class HexStr(str):
+            pass
+        class ResultDict(dict):
+            pass
+        code = (b'\xe8' + struct.pack('<i', 0x100 - 5) + b'\x90\x90'
+                + b'\xff\x15' + struct.pack('<i', 0x200 - 13))
+        data = code + b'\x00' * 300
+        secs = [{'type': 1, 'address': 0, 'size': len(data), 'offset': 0, 'name': '.text'}]
+
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 5, 2), (5, b'\x90\x90'))
+            self.assertEqual(packet.rip_target(data, 0, b'\xe8', 5), 0x100)
+
+            self.assertIsNone(packet.fixed(data, 5, '9090'))
+            self.assertEqual(packet.relative_relocations(data), {})
+            self.assertEqual(packet.frame([{'start': 0, 'end': 16}], 5), (0, 16))
+            self.assertEqual(packet.slot_census(data, 0x100, 0x200), ([0], [7]))
+            for fn, args in (
+                             (packet.read_va, (bytearray(data), 5, 2)),
+                             (packet.read_va, (data, 5.0, 2)),
+                             (packet.read_va, (data, 5, True)),
+                             (packet.rip_target, (data, 0, bytearray(b'\xe8'), 5)),
+                             (packet.rip_target, (data, 0, b'\xe8', 5.0)),
+
+                             (packet.fixed, (data, 5.0, '9090')),
+                             (packet.fixed, (data, 5, HexStr('9090'))),
+                             (packet.relative_relocations, (bytearray(data),)),
+                             (packet.frame, ([{'start': 0, 'end': 16}], 5.0)),
+                             (packet.slot_census, (bytearray(data), 0x100, 0x200)),
+                             (packet.slot_census, (data, float(0x100), 0x200)),
+                             (packet.slot_census, (data, 0x100, float(0x200)))):
+                with self.assertRaises(ValueError):
+                    fn(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
