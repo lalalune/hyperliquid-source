@@ -57,6 +57,13 @@ TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 TARGET_SIZE = 105_896_032
 PACKET_REL = "research/work-items/RE-008-i3926-consensus-relocations-wave2"
 
+# The windows this packet was built on, pinned by id. Owner moves elsewhere in the
+# registry (for example action visitors re-owned to action-wire) must not change the
+# eligible set, the held-out witness set or placed.bin.
+PINNED_ELIGIBLE_IDS = frozenset(
+    json.loads((Path(__file__).resolve().parent / "eligible-ids.json").read_text(encoding="utf-8"))["ids"]
+)
+
 ELIGIBLE_CENSUSES = {
     "RE-001-node115-first-party-wave4-consolidation",
     "RE-001-node115-first-party-debug-wave1-census",
@@ -836,6 +843,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
             windows.extend(shard_data.get("windows", []))
         registry["windows"] = windows
     pinned = registry["evidence_sha256"]
+    live_component = {w["id"]: w["component"] for w in registry["windows"]}
     wins = owner_corrections.undo(registry)["windows"]
 
     # Pure ELF .dynsym / .rela.dyn GOT inversion for `bcmp`
@@ -875,7 +883,11 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     serde_err_candidates: dict[tuple[str, int], set[int]] = {}
 
     for raw_w in wins:
-        if raw_w["component"] == "consensus" or raw_w.get("comparison_mode", "offset-aligned") != "offset-aligned":
+        if (
+            raw_w["component"] == "consensus"
+            or raw_w["id"] in PINNED_ELIGIBLE_IDS
+            or raw_w.get("comparison_mode", "offset-aligned") != "offset-aligned"
+        ):
             continue
         w = raw_w
         while isinstance(w.get("prior_candidate"), dict) and "source" in w["prior_candidate"]:
@@ -948,7 +960,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     # Phase 2: Freeze ALL predictions for eligible `consensus` windows WITHOUT reading target `consensus` `.text`
     eligible_windows = []
     for raw_w in wins:
-        if raw_w.get("component") != "consensus" or raw_w.get("target") != "node115":
+        if raw_w["id"] not in PINNED_ELIGIBLE_IDS or raw_w.get("target") != "node115":
             continue
         if "dependency" in raw_w:
             continue
@@ -1247,7 +1259,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         entry = {
             "id": wid,
             "label": orig["label"],
-            "component": "consensus",
+            "component": live_component.get(wid, "consensus"),
             "target": "node115",
             "start": s,
             "end": e,
