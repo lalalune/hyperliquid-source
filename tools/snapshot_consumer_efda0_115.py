@@ -191,6 +191,15 @@ def render_snapshot(snapshot, chain):
     values (lists of 14 ints each).  chain is the walk input for
     walk_chain.  Returns the full text, including the trailing newline.
     """
+    # The snapshot is the documented 11-field shape: extra keys
+    # hid beside it, a dict subclass spelled the fields, and a
+    # missing field crashed with KeyError instead of refusing.
+    if type(snapshot) is not dict or any(
+            type(key) is not str for key in snapshot) or set(snapshot) != {
+            "name", "capacity", "usage", "table_size", "occupancy",
+            "sequence", "no_progress", "prev_value", "last_value",
+            "counts", "values"}:
+        raise ValueError("snapshot carries undocumented keys")
     counts = snapshot["counts"]
     values = snapshot["values"]
     if len(counts) != 14 or len(values) != 14:
