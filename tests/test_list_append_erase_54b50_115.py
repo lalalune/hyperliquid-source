@@ -204,3 +204,44 @@ def test_erase_refuses_unlinked_handle_without_mutating():
     else:
         raise AssertionError("int-subclass size accepted")
     assert holder.values() == ["v"]
+
+
+def test_exact_holder_slot_cell_node_shapes_refused():
+    from tools.list_append_erase_54b50_115 import Cell, Node
+
+    class SubHolder(Holder):
+        pass
+
+    class SubSlot(Slot):
+        pass
+
+    class SubCell(Cell):
+        pass
+
+    class SubNode(Node):
+        pass
+
+    def refused(fn, label):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError(label)
+
+    refused(lambda: append(SubHolder("v")), "holder subclass accepted")
+    holder = Holder("v")
+    node = append(holder)
+    refused(lambda: install_handle(SubSlot(), node), "slot subclass accepted")
+    refused(lambda: install_handle(Slot(), SubNode("v")),
+            "node subclass accepted")
+    slot = Slot()
+    slot.cell = SubCell(node)
+    refused(lambda: erase(holder, slot), "cell subclass accepted")
+    assert holder.size == 1 and holder.values() == ["v"]
+    slot = Slot()
+    slot.cell = Cell(SubNode("v"))
+    refused(lambda: erase(holder, slot), "erased node subclass accepted")
+    assert holder.size == 1 and holder.values() == ["v"]
+    # The null-slot no-op still never reads the holder.
+    assert erase(object(), Slot()) == []
+    holder.check_links()
