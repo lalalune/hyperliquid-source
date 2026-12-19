@@ -18,7 +18,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 4,082,525 | 4,191 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 671,047 | 669 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 1,297,519 | 903 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,399,604 | 1,290 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,401,216 | 1,292 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 511,961 | 881 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 804,770 | 854 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 399,339 | 420 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**386 active Rust implementation areas · 385 top-level Cargo manifests · 13029 #115 research work items.**
+**386 active Rust implementation areas · 385 top-level Cargo manifests · 13030 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 69,516,581/83,719,936 | 83.03468% |
-| Target .text bytes raw-equal | 66,655,815/83,719,936 | 79.61761% |
-| Target .text bytes relocation-qualified | 69,456,675/83,719,936 | 82.96312% |
+| Target .text bytes compared | 69,518,193/83,719,936 | 83.03661% |
+| Target .text bytes raw-equal | 66,657,385/83,719,936 | 79.61949% |
+| Target .text bytes relocation-qualified | 69,458,287/83,719,936 | 82.96505% |
 | Non-.text file-backed bytes compared | 6,650,918/22,176,096 | 29.99138% |
 | Non-.text file-backed bytes raw-equal | 6,650,918/22,176,096 | 29.99138% |
-| Whole-ELF bytes compared | 76,167,499/105,896,032 | 71.92668% |
-| Whole-ELF bytes raw-equal | 73,306,733/105,896,032 | 69.22519% |
-| First-party .text bytes compared | 20,142,104/83,719,936 | 24.05891% |
-| Indexed unwind starts with a comparison window at the same address | 128,207/135,313 | 94.74847% |
+| Whole-ELF bytes compared | 76,169,111/105,896,032 | 71.92820% |
+| Whole-ELF bytes raw-equal | 73,308,303/105,896,032 | 69.22668% |
+| First-party .text bytes compared | 20,143,716/83,719,936 | 24.06084% |
+| Indexed unwind starts with a comparison window at the same address | 128,209/135,313 | 94.74995% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 386/386 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,901/13,029 | 99.02% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,902/13,030 | 99.02% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -151,11 +151,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 69,516,581/83,719,936 bytes (83.03468%). Raw-equal positions: 66,655,815/83,719,936 (79.61761%). Whole ELF reproduced: no.
+Compared .text: 69,518,193/83,719,936 bytes (83.03661%). Raw-equal positions: 66,657,385/83,719,936 (79.61949%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,650,918/22,176,096 bytes (29.99138%). Raw-equal positions: 6,650,918/22,176,096 (29.99138%).
 
-Of 135,313 node #115 unwind-index entries, 128,207 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 128,209 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -117653,6 +117653,8 @@ Of 135,313 node #115 unwind-index entries, 128,207 start at the address of a com
 | [Fill compact JSON Serialize (0x514c900)](../research/work-items/RE-001-node115-fill-compact/records.json) | `0x514c900..0x514ce06` | rustc 1.95.0 ThinLTO orderbook serializer probe | 1,111/1,286 (86.39%) |
 | [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::book::OpenOrderTracker as serde_core::de::De (0x1ee9dc0)](../research/work-items/RE-001-node115-state-json-readers/census.json) | `0x1ee9dc0..0x1eea9a4` | first-party clean-room rebuild | 2,753/3,044 (90.44%) |
 | [owned order-kind display name constructor (Limit, Market, Take Profit Market, ..., Trailing Stop Market) -> String, called through a GOT slot by the open-order row writers (0x4497070)](../research/work-items/RE-006-node115-order-kind-name/README.md) | `0x4497070..0x4497300` | first-party rebuild | 560/656 (85.37%) |
+| [Book order lookup by oid for a user: resting slab order when the owner matches, else the user's waiting or triggered order (stand-in types) (0x23dd660)](../research/work-items/RE-006-node115-order-ref-lookup/README.md) | `0x23dd660..0x23dd986` | first-party rebuild | 785/806 (97.39%) |
+| [Book order lookup by oid for a user: resting slab order when the owner matches, else the user's waiting or triggered order (stand-in types) (0x23dd990)](../research/work-items/RE-006-node115-order-ref-lookup/README.md) | `0x23dd990..0x23ddcb6` | first-party rebuild | 785/806 (97.39%) |
 | [serde_derive Deserialize for newtype struct DestinationChainId, instantiated for &mut rmp_serde::Deserializer: tail call to rmp_serde Deserializer::deserialize_newtype_struct at 0x17d5450 with the name DestinationChainId (inner type, reader and config types not identified)](../research/work-items/RE-001-node115-p11-newtype-rmp-shims/comparison.json) | `0x240eed0..0x240eee1` | first-party clean-room rebuild (serde_derive 1.0.229, rustc 1.95.0) | 9/17 (52.94%) |
 | [serde_derive Deserialize for newtype struct UsdcRoughNtli, instantiated for &mut rmp_serde::Deserializer: tail call to rmp_serde Deserializer::deserialize_newtype_struct at 0x17db960 with the name UsdcRoughNtli (inner type, reader and config types not identified)](../research/work-items/RE-001-node115-p11-newtype-rmp-shims/comparison.json) | `0x25dfac0..0x25dfad1` | first-party clean-room rebuild (serde_derive 1.0.229, rustc 1.95.0) | 9/17 (52.94%) |
 | [serde_derive Deserialize for newtype struct AbstractionReturns, instantiated for &mut rmp_serde::Deserializer: tail call to rmp_serde Deserializer::deserialize_newtype_struct at 0x17c79c0 with the name AbstractionReturns (inner type, reader and config types not identified)](../research/work-items/RE-001-node115-p11-newtype-rmp-shims/comparison.json) | `0x274e320..0x274e331` | first-party clean-room rebuild (serde_derive 1.0.229, rustc 1.95.0) (reused for an additional target copy of the same compiled body) | 9/17 (52.94%) |
