@@ -1,0 +1,38 @@
+$ bash research/work-items/RE-009-i3923-staking-user-state-default-115/build.sh $TMPDIR/us1 && bash research/work-items/RE-009-i3923-staking-user-state-default-115/build.sh $TMPDIR/us2
+(cargo +1.95.0 build --release --offline --locked, CARGO_INCREMENTAL=0, -Csave-temps; both builds finished)
+$ python3 -B research/work-items/RE-009-i3923-staking-user-state-default-115/replay.py $TMPDIR/us1 $TMPDIR/us2 --write
+RE-009-i3923-staking-user-state-default-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+models 1 matches 1 bytes 29 relocation 0 raw equal 29
+0x3d1ea50 29 model 0 raw_equal 29 
+$ python3 -B research/work-items/RE-009-i3923-staking-user-state-default-115/replay.py
+RE-009-i3923-staking-user-state-default-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+models 1 matches 1 bytes 29 relocation 0 raw equal 29
+0x3d1ea50 29 model 0 raw_equal 29 
+
+Negative control: the same probe with f: bool declared last (a, b, t, f):
+$ objdump -d (UserState::default of that build)
+   61e00:	mov    rax,rdi
+   61e03:	xorps  xmm0,xmm0
+   61e06:	movups XMMWORD PTR [rdi],xmm0
+   61e09:	mov    QWORD PTR [rdi+0x10],0xf6401a
+   61e11:	mov    DWORD PTR [rdi+0x18],0x0
+   61e18:	mov    BYTE PTR [rdi+0x1c],0x0
+   61e1c:	ret
+(29 bytes, but the bool store comes last; node 0x3d1ea50 stores it first, after mov rax,rdi)
+
+Data: static 0x64fd9f8 (.data) = [fn 0x3d1ea50 via R_X86_64_RELATIVE, 0, 0, 0, Once state 3 at +0x20]; GOT 0x64e77d8 -> 0x64fd9f8,
+read at 0x2c68fad/0x2c68fc0 (deleg_get_user_state 0x2c68e80, staking) and 0x2b91c4d.. (0x2b91990, fees):
+0x64e77d8 0x2b91c4d 0x2b91990
+0x64e77d8 0x2b91c63 0x2b91990
+0x64e77d8 0x2b91d35 0x2b91990
+0x64e77d8 0x2c68fb0 0x2c68e80
+0x64e77d8 0x2c68fc3 0x2c68e80
+0x64e77d8 0x2c68fee 0x2c68e80
+$ dump of .data 0x64fd9f0..0x64fda20 with .rela.dyn addends
+0x64fd9f0 raw 0x3
+0x64fd9f8 RELATIVE 0x3d1ea50
+0x64fda00 raw 0x0
+0x64fda08 raw 0x0
+0x64fda10 raw 0x0
+0x64fda18 raw 0x3
+0x64e77d8 RELATIVE 0x64fd9f8
