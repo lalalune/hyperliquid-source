@@ -1,0 +1,17 @@
+cases 32 outcomes asset-add=1 asset-mul=1 book=2 bookrow=3 dex=2 done=19 nodex=2 price=2
+exchange ms 1704067225000
+panic 0x54af5f2 book at l1/src/books.rs:19:47
+panic 0x54b5407 asset-mul at l1/src/asset/pdi.rs:32:14
+panic 0x54b5419 asset-add at l1/src/asset/pdi.rs:32:14
+panic 0x54b583f bookrow at l1/src/dex_registry/perp_dex.rs:34:33
+panic 0x54b5870 dex at l1/src/dex_registry/clearinghouses.rs:11:29
+panic 0x54b58a1 price at l1/src/clearinghouse/oracle/oracle.rs:438:18
+panic 0x54b58ee nodex at l1/src/dex_registry/clearinghouses.rs:11:29
+control ja 0x54ab5ae inverted, guard-fire (64-bit divide): differs
+control jbe 0x54ab5c5 inverted, guard32-fire (32-bit divide): differs
+control je 0x54ab6e5 inverted (at-cap result), two: differs
+control je 0x54ab845 inverted (stored set), stored: differs
+control ecx 1 -> 0 at 0x54ab859, all-oracle: differs
+control unchanged, two: same
+functions executed 22
+vectors sha256 980007ad6dd6e2a1416a8a962a6a3ccfcb3b85728454ec2f63c95cc5195efaa6
