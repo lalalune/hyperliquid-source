@@ -220,3 +220,47 @@ def test_deep_chain_returns_to_pending_siblings():
     events = []
     run_teardown(root, events)
     assert _names(events) == [k for i in range(2048) for k in (i, i + 2048)]
+
+
+def test_exact_node_ref_and_event_shapes():
+    class Fake:
+        pass
+
+    fake = Fake()
+    fake.name = "fake"
+    fake.down = fake.next = fake.ref = None
+    fake.heap_string = False
+    fake.capacity = 0
+    fake.disposed = False
+    events = []
+    _assert_value_error(lambda: run_teardown(fake, events))
+    assert events == []
+    # A fake ref, and truthiness spellings of the live flags.
+    node = Node("n", ref=Fake())
+    node.ref.name = "fake"
+    node.ref.owners = 1
+    node.ref.destroyed = False
+    _assert_value_error(lambda: run_teardown(node, []))
+    assert not node.disposed
+    for bad in (0, 1, "false", None):
+        node = Node("n")
+        node.disposed = bad
+        _assert_value_error(lambda n=node: run_teardown(n, []))
+        ref = Ref("r", owners=1)
+        ref.destroyed = bad
+        node = Node("n", ref=ref)
+        _assert_value_error(lambda n=node: run_teardown(n, []))
+        assert ref.owners == 1 and not node.disposed
+    # A non-list event sink refuses before owners or nodes move.
+    ref = Ref("r", owners=1)
+    node = Node("n", ref=ref)
+    for bad_events in ((), "events", None, 42):
+        _assert_value_error(
+            lambda e=bad_events: run_teardown(node, e))
+    assert ref.owners == 1 and not node.disposed
+    # A malformed link deep in the tree refuses in validation,
+    # with nothing disposed.
+    root = Node("root", down=Node("child", next=Fake()))
+    events = []
+    _assert_value_error(lambda: run_teardown(root, events))
+    assert events == [] and not root.disposed
