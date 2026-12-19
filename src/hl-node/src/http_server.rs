@@ -29,7 +29,8 @@ use info_api::handler::{PerpMetaEntry, perp_meta_json};
 use info_api::node115_json_string_scanner::{Output as ScanOutput, scan as scan_json_string};
 use info_api::request::InfoRequestKind;
 use info_api::response::extended::{
-    MarginTableSnapshot, MarginTierEntry, PerpDexStatusSnapshot, delegations_json, perp_dex_limits_json,
+    MarginTableSnapshot, MarginTierEntry, MultiSigSignersSnapshot, PerpDexStatusSnapshot, delegations_json,
+    multisig_signers_json, perp_dex_limits_json,
 };
 use info_api::response::spot_meta::SpotMetadata;
 use info_api::router::{
@@ -633,6 +634,16 @@ fn handle_info_request(
             String::from_utf8(out).expect("the writer emits UTF-8")
         }
         InfoRequest::Delegations { user: User(user) } => delegations_json(&eng.delegation_rows(user)),
+        // `0x2a4d0e0` looks the user up in `multi_sig_tracker` and clones its
+        // member set and threshold. A miss is None, written as null at
+        // `0x2ef776f`. See RE-012-i11361-user-to-multi-sig-signers.
+        InfoRequest::UserToMultiSigSigners { user: User(user) } => {
+            let signers = eng.multi_sig_signers(user).map(|signers| MultiSigSignersSnapshot {
+                authorized_users: signers.members.iter().copied().collect(),
+                threshold: signers.threshold,
+            });
+            multisig_signers_json(signers.as_ref())
+        }
         // An explicit empty name selects Main (0x446afee). Its successful
         // lookup returns absent limits (0x297b919), serialized as null at
         // 0x2ef6494. Unknown names take a separate error path.
