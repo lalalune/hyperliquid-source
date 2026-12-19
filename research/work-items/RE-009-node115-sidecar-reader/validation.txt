@@ -39,3 +39,26 @@ exit=0
 RE-009-node115-sidecar-reader any-rule -> FAIL: accepted mutation 0x422e758+1 bit 3: ff1dea212b02
 exit=0
 Each control stopped with FAIL as required (exit 0 means the control fired).
+
+Reader model (2026-12-19T10:20Z, box b3, origin/main 5de5e7f0fb, rustc/cargo 1.95.0, offline;
+static only, the binary was not run).
+$ CARGO_TARGET_DIR=work/b3/t-ckhash cargo +1.95.0 test --locked --offline --manifest-path src/node115-db/checkpoint-hash/Cargo.toml
+unit tests: test result: ok. 8 passed; 0 failed
+tests/cache.rs: test result: ok. 10 passed; 0 failed (new: fifo_at_lt_hashes_json_is_missing_without_blocking,
+invalid_utf8_sidecar_reports_read_to_string, invalid_json_sidecar_reports_from_str)
+exit=0
+$ (controls) one mutation of read_sidecar at a time, then cargo test --test cache -- --exact <test>
+no is_file gate      -> fifo_at_lt_hashes_json_is_missing_without_blocking FAILED after 10.00s (tests/cache.rs:273, "read_sidecar opened the FIFO")
+fs::read + from_slice -> invalid_utf8_sidecar_reports_read_to_string FAILED (tests/cache.rs:308)
+no end check          -> invalid_json_sidecar_reports_from_str FAILED (tests/cache.rs:327)
+cache.rs restored (cmp equal); cargo test --test cache: 10 passed; 0 failed
+$ (object code) RUSTFLAGS="-C save-temps" cargo +1.95.0 build --locked --offline --release --lib, with and without read_sidecar
+10 node115_checkpoint_hash CGU object files each side; sha256 of every object identical; no read_sidecar symbol in the rlib
+$ (binary) bytes at 0x446b15 "\x0emissing file: \xc0\x00", 0x43b857 "\xc0\x00", 0x43aa89 "\x10read_to_string: \xc0\x02: \xc0\x00",
+0x434554 "\x16serde_json::from_str: \xc0\x02: \xc0\x00", 0x7c7014 "[...]"; 0x422e7ba lea 0x41ca900; 0x41ca909 mov $0x2710, 0x10(%rsp)
+$ python3 -B research/work-items/RE-009-node115-sidecar-reader/verify.py
+5 exact FDE extents, 61 instruction facts; 2736 one-bit mutants (all 8 bits of each byte): 2696 rejected, 40 equivalent (rex_b_rip_relative 13, rex_r_without_register 4, rex_w_fixed_size 1, rex_x_without_sib 22)
+7 templates; success value 6192 bytes = 3 x (16 + 2048)
+direct callers of 0x422e730: 0x38c2749
+records.json matches
+exit=0
