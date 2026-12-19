@@ -439,6 +439,48 @@ class SyntheticModelTests(unittest.TestCase):
             with self.subTest(old_tag=old_tag, new_tag=new_tag):
                 self.assertEqual(packet.change_byte(old_tag, old_value, new_tag, new_value), expected)
 
+    def test_freeze_models_require_exact_int_constants(self):
+        class FakeInt(int):
+            pass
+        base = dict(magic=1, rotated_bits=0, threshold_exclusive=10,
+                    tag_some=1, nil=0xc0, u8_limit=256, u16_limit=65536,
+                    u32_limit=1 << 32, marker_u8=0xcc, marker_u16=0xcd,
+                    marker_u32=0xce, max_output_items=10, sentinel=99,
+                    small_limit_exclusive=32, replacement_limit_inclusive=64)
+        self.assertEqual(packet.end_decision(1, 10, 10, 0, 10, base),
+                         'write_freeze')
+        self.assertEqual(packet.field_bytes(1, 200, base), bytes((0xcc, 200)))
+        self.assertEqual(packet.field_bytes(0, 0, base), bytes((0xc0,)))
+        self.assertEqual(packet.root_choice(1, base), 'payload_then_one')
+        self.assertEqual(packet.join_decision(1, 1, base), 'allocation_required')
+        self.assertEqual(packet.mutation_choice(99, 31, 0, base),
+                         'small_sentinel_stores')
+        for bad in (FakeInt(1), 1.0, True):
+            c = dict(base, tag_some=bad)
+            with self.assertRaises(ValueError):
+                packet.end_decision(1, 10, 10, 0, 10, c)
+            with self.assertRaises(ValueError):
+                packet.field_bytes(1, 200, c)
+            with self.assertRaises(ValueError):
+                packet.root_choice(1, c)
+        for key in ('nil', 'marker_u8', 'marker_u16', 'marker_u32'):
+            with self.assertRaises(ValueError):
+                packet.field_bytes(0 if key == 'nil' else 1,
+                                   0 if key == 'nil' else 200,
+                                   dict(base, **{key: FakeInt(base[key])}))
+        for key in ('u8_limit', 'u16_limit', 'u32_limit'):
+            for bad in (FakeInt(base[key]), float(base[key])):
+                with self.assertRaises(ValueError):
+                    packet.field_bytes(1, 200, dict(base, **{key: bad}))
+        for bad in (FakeInt(10), 10.0):
+            with self.assertRaises(ValueError):
+                packet.join_decision(1, 1, dict(base, max_output_items=bad))
+        for key in ('sentinel', 'small_limit_exclusive',
+                    'replacement_limit_inclusive'):
+            for bad in (FakeInt(base[key]), float(base[key])):
+                with self.assertRaises(ValueError):
+                    packet.mutation_choice(99, 31, 0, dict(base, **{key: bad}))
+
     def test_out_of_range_model_inputs_are_rejected(self):
         for invalid in (-1, packet.MASK64 + 1, True, 1.0, '1'):
             with self.subTest(value=invalid):
