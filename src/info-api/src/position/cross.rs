@@ -53,15 +53,15 @@ pub(super) fn available<'a>(
     let mut count = word(account, 24)? as usize;
     if capacity == 1 << 63 {
         let root = word(account, 8)?;
-        if root != 0 && count != 0 {
+        if root != 0 {
             let height = word(account, 16)?;
             if height >= 64 {
                 return Err(CrossTree);
             }
             visit(root, height, None, &mut count, resolve, &mut apply)?;
-            if count != 0 {
-                return Err(CrossTree);
-            }
+        }
+        if count != 0 {
+            return Err(CrossTree);
         }
     } else if count != 0 {
         let head = word(account, 16)? as usize;
@@ -117,17 +117,92 @@ fn visit<'a>(
                 resolve,
                 apply,
             )?;
-            if *remaining == 0 {
-                break;
-            }
         }
         if i < len {
+            if *remaining == 0 {
+                return Err(CrossTree);
+            }
             apply(word(node, 712 + i * 8)?, &node[i * 64..][..64])?;
             *remaining -= 1;
-            if *remaining == 0 {
-                break;
-            }
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn put_u64(buf: &mut [u8], off: usize, v: u64) {
+        buf[off..off + 8].copy_from_slice(&v.to_le_bytes());
+    }
+
+    fn base_context_and_marks() -> (Vec<u8>, Vec<u8>) {
+        let mut marks = vec![0u8; 96];
+        put_u64(&mut marks, 32, 100);
+        let mut ctx = vec![0u8; 352];
+        put_u64(&mut ctx, 336, 0x2000);
+        put_u64(&mut ctx, 344, 1);
+        (ctx, marks)
+    }
+
+    #[test]
+    fn rejects_null_root_with_nonzero_count() {
+        let (ctx, marks) = base_context_and_marks();
+        let mut acct = vec![0u8; 80];
+        put_u64(&mut acct, 0, 1u64 << 63);
+        put_u64(&mut acct, 8, 0);
+        put_u64(&mut acct, 24, 1);
+        put_u64(&mut acct, 72, 500);
+        let res = available(&acct, &ctx, Requirement::CappedDivisor(10), &|a| {
+            (a == 0x2000).then_some(marks.as_slice())
+        });
+        assert_eq!(res, Err(CallerStop::CrossTree));
+    }
+
+    #[test]
+    fn rejects_nonzero_root_with_zero_count() {
+        let (ctx, marks) = base_context_and_marks();
+        let mut leaf = vec![0u8; 808];
+        leaf[4..8].copy_from_slice(&10u32.to_le_bytes());
+        put_u64(&mut leaf, 16, 1);
+        leaf[802..804].copy_from_slice(&1u16.to_le_bytes());
+
+        let mut acct = vec![0u8; 80];
+        put_u64(&mut acct, 0, 1u64 << 63);
+        put_u64(&mut acct, 8, 0x3000);
+        put_u64(&mut acct, 16, 0);
+        put_u64(&mut acct, 24, 0);
+        put_u64(&mut acct, 72, 500);
+        let res = available(&acct, &ctx, Requirement::CappedDivisor(10), &|a| match a {
+            0x2000 => Some(marks.as_slice()),
+            0x3000 => Some(leaf.as_slice()),
+            _ => None,
+        });
+        assert_eq!(res, Err(CallerStop::CrossTree));
+    }
+
+    #[test]
+    fn rejects_tree_with_more_entries_than_count() {
+        let (ctx, marks) = base_context_and_marks();
+        let mut leaf = vec![0u8; 808];
+        leaf[4..8].copy_from_slice(&10u32.to_le_bytes());
+        put_u64(&mut leaf, 16, 1);
+        leaf[64 + 4..64 + 8].copy_from_slice(&10u32.to_le_bytes());
+        put_u64(&mut leaf, 64 + 16, (-1000i64) as u64);
+        leaf[802..804].copy_from_slice(&2u16.to_le_bytes());
+
+        let mut acct = vec![0u8; 80];
+        put_u64(&mut acct, 0, 1u64 << 63);
+        put_u64(&mut acct, 8, 0x3000);
+        put_u64(&mut acct, 16, 0);
+        put_u64(&mut acct, 24, 1);
+        put_u64(&mut acct, 72, 500);
+        let res = available(&acct, &ctx, Requirement::CappedDivisor(10), &|a| match a {
+            0x2000 => Some(marks.as_slice()),
+            0x3000 => Some(leaf.as_slice()),
+            _ => None,
+        });
+        assert_eq!(res, Err(CallerStop::CrossTree));
+    }
 }
