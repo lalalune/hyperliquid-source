@@ -1,0 +1,965 @@
+{
+ "schema_version": 1,
+ "issue": "#11388",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "target_facts": {
+  "poll": {
+   "start": "0x2a1fd20",
+   "fde_size": 8013,
+   "instructions": 1508,
+   "direct_calls": {
+    "0x14258d0": 2,
+    "0x230e6e0": 4,
+    "0x2310540": 2,
+    "0x234ae90": 1,
+    "0x2355610": 1,
+    "0x2692260": 1,
+    "0x26ce540": 1,
+    "0x29e4c10": 2,
+    "0x29e7380": 2,
+    "0x29e99b0": 1,
+    "0x29eaf30": 2,
+    "0x29ef330": 2,
+    "0x29efcc0": 1,
+    "0x29f1000": 1,
+    "0x29f33e0": 1,
+    "0x2a06530": 1,
+    "0x2a0acc0": 1,
+    "0x2a21c70": 1,
+    "0x63f0a50": 1
+   },
+   "got_sdallocx_calls": 28
+  },
+  "out_of_line_callees": {
+   "0x14258d0": {
+    "fde_size": 4108,
+    "calls_from_poll": 2,
+    "role_inferred": "out-of-line arithmetic helper (4,108 B)"
+   },
+   "0x230e6e0": {
+    "fde_size": 555,
+    "calls_from_poll": 4,
+    "role_inferred": "drop of a stored block row"
+   },
+   "0x2310540": {
+    "fde_size": 239,
+    "calls_from_poll": 2,
+    "role_inferred": "drop of a Vec of 0x50-byte elements (vtable call +0x20)"
+   },
+   "0x29e4c10": {
+    "fde_size": 190,
+    "calls_from_poll": 2,
+    "role_inferred": "drop_in_place<table triple> (3 x {Vec<u8>, Arc store, kind}, 0x78 B)"
+   },
+   "0x29e7380": {
+    "fde_size": 235,
+    "calls_from_poll": 2,
+    "role_inferred": "drop of the range awaitee"
+   },
+   "0x29eaf30": {
+    "fde_size": 785,
+    "calls_from_poll": 2,
+    "role_inferred": "drop of the fee-history coroutine (state byte +0x2a0)"
+   },
+   "0x29ef330": {
+    "fde_size": 388,
+    "calls_from_poll": 2,
+    "role_inferred": "drop of the error enum (tag byte, 0x24-entry jump table)"
+   }
+  },
+  "got_slots": {
+   "0x64df4a0": "0x635de30",
+   "0x64e20f0": "0x1697b60"
+  },
+  "table_triple_drop": {
+   "start": "0x29e4c10",
+   "fde_size": 190,
+   "sdallocx_got_calls": 3,
+   "arc_drop_slow_got_calls_or_jumps": 3,
+   "arc_decrements": [
+    "qword ptr [rax]",
+    "qword ptr [rax]",
+    "qword ptr [rax]"
+   ],
+   "cleanup_calls": [
+    "0x29f5570",
+    "0x29f5570",
+    "0x63f0a50"
+   ]
+  },
+  "fee_history_future_drop": {
+   "start": "0x29eaf30",
+   "fde_size": 785,
+   "state_byte": "0x2a0",
+   "direct_calls": [
+    "0x29e4c10",
+    "0x29e7380",
+    "0x29f1000",
+    "0x63f0a50"
+   ]
+  }
+ },
+ "probe": {
+  "cgu4": {
+   "poll_size": 7862,
+   "direct_calls": {
+    "Arc::drop_slow": 3,
+    "drop_in_place<Block>": 4,
+    "drop_in_place<EthApiError>": 2,
+    "drop_in_place<Tables>": 1,
+    "drop_in_place<Vec<Block>>": 1,
+    "drop_in_place<Vec<Receipt>>": 1,
+    "drop_in_place<Vec<Vec<u128>>>": 1,
+    "drop_in_place<blocks_range future>": 2,
+    "drop_in_place<fee_history future>": 2,
+    "drop_range_awaitee": 2,
+    "fake_exponential": 2,
+    "other drop_in_place": 2
+   },
+   "got_sdallocx_calls": 33,
+   "got_drop_slow_calls": 0,
+   "tables_drop_bodies": [
+    {
+     "non_reloc_mismatches": null,
+     "size": 187
+    }
+   ],
+   "tables_drop_inline_remarks": [
+    [
+     "missed",
+     "_ZN5probe5model18other_tables_users",
+     670,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model18other_tables_users",
+     670,
+     250
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc12blocks_range28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc5boxed28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7helpers11fee_history28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "drop_in_place<blocks_range future>",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "other drop_in_place",
+     670,
+     250
+    ],
+    [
+     "success",
+     "_ZN5probe5model7evm_rpc12blocks_range28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     250
+    ],
+    [
+     "success",
+     "drop_in_place<blocks_range future>",
+     190,
+     250
+    ]
+   ],
+   "skeleton_ratio": 0.7481,
+   "config": {
+    "codegen_units": 4,
+    "opt_level": "3",
+    "share_generics": false,
+    "concrete_arc_store": false,
+    "llvm_inline_threshold": null
+   }
+  },
+  "cgu1": {
+   "poll_size": 8210,
+   "direct_calls": {
+    "drop_in_place<EthApiError>": 1,
+    "drop_in_place<Tables>": 2,
+    "drop_in_place<Vec<Block>>": 3,
+    "drop_in_place<Vec<Log>>": 1,
+    "drop_in_place<Vec<Receipt>>": 2,
+    "drop_in_place<Vec<Vec<u128>>>": 1,
+    "drop_in_place<blocks_range future>": 1,
+    "drop_in_place<fee_history future>": 2,
+    "drop_range_awaitee": 2,
+    "fake_exponential": 2
+   },
+   "got_sdallocx_calls": 23,
+   "got_drop_slow_calls": 0,
+   "tables_drop_bodies": [
+    {
+     "non_reloc_mismatches": null,
+     "size": 184
+    }
+   ],
+   "tables_drop_inline_remarks": [
+    [
+     "missed",
+     "_ZN5probe5model18other_tables_users",
+     460,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model18other_tables_users",
+     460,
+     250
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc12blocks_range28_$u7b$$u7b$closure$u7d$$u7d$",
+     460,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc12blocks_range28_$u7b$$u7b$closure$u7d$$u7d$",
+     460,
+     250
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc5boxed28_$u7b$$u7b$closure$u7d$$u7d$",
+     460,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc5boxed28_$u7b$$u7b$closure$u7d$$u7d$",
+     460,
+     250
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7helpers11fee_history28_$u7b$$u7b$closure$u7d$$u7d$",
+     460,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7helpers11fee_history28_$u7b$$u7b$closure$u7d$$u7d$",
+     460,
+     250
+    ],
+    [
+     "missed",
+     "drop_in_place<blocks_range future>",
+     460,
+     45
+    ],
+    [
+     "missed",
+     "drop_in_place<blocks_range future>",
+     460,
+     250
+    ],
+    [
+     "missed",
+     "drop_in_place<fee_history future>",
+     460,
+     45
+    ],
+    [
+     "missed",
+     "drop_in_place<fee_history future>",
+     460,
+     250
+    ],
+    [
+     "missed",
+     "other drop_in_place",
+     460,
+     250
+    ]
+   ],
+   "skeleton_ratio": 0.5143,
+   "config": {
+    "codegen_units": 1,
+    "opt_level": "3",
+    "share_generics": false,
+    "concrete_arc_store": false,
+    "llvm_inline_threshold": null
+   }
+  },
+  "cgu16": {
+   "poll_size": 7862,
+   "direct_calls": {
+    "Arc::drop_slow": 3,
+    "drop_in_place<Block>": 4,
+    "drop_in_place<EthApiError>": 2,
+    "drop_in_place<Tables>": 1,
+    "drop_in_place<Vec<Block>>": 1,
+    "drop_in_place<Vec<Receipt>>": 1,
+    "drop_in_place<Vec<Vec<u128>>>": 1,
+    "drop_in_place<blocks_range future>": 2,
+    "drop_in_place<fee_history future>": 2,
+    "drop_range_awaitee": 2,
+    "fake_exponential": 2,
+    "other drop_in_place": 2
+   },
+   "got_sdallocx_calls": 33,
+   "got_drop_slow_calls": 0,
+   "tables_drop_bodies": [
+    {
+     "non_reloc_mismatches": null,
+     "size": 187
+    }
+   ],
+   "tables_drop_inline_remarks": [
+    [
+     "missed",
+     "_ZN5probe5model18other_tables_users",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc12blocks_range28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc5boxed28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7helpers11fee_history28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "drop_in_place<blocks_range future>",
+     190,
+     45
+    ],
+    [
+     "success",
+     "_ZN5probe5model18other_tables_users",
+     190,
+     250
+    ],
+    [
+     "success",
+     "_ZN5probe5model7evm_rpc12blocks_range28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     250
+    ],
+    [
+     "success",
+     "drop_in_place<blocks_range future>",
+     190,
+     250
+    ],
+    [
+     "success",
+     "other drop_in_place",
+     190,
+     250
+    ]
+   ],
+   "skeleton_ratio": 0.7481,
+   "config": {
+    "codegen_units": 16,
+    "opt_level": "3",
+    "share_generics": false,
+    "concrete_arc_store": false,
+    "llvm_inline_threshold": null
+   }
+  },
+  "opt2_cgu4": {
+   "poll_size": 9105,
+   "direct_calls": {
+    "Arc::drop_slow": 3,
+    "drop_in_place<Block>": 4,
+    "drop_in_place<EthApiError>": 2,
+    "drop_in_place<Tables>": 1,
+    "drop_in_place<Vec<Block>>": 1,
+    "drop_in_place<Vec<Log>>": 2,
+    "drop_in_place<Vec<Receipt>>": 1,
+    "drop_in_place<Vec<Vec<u128>>>": 1,
+    "drop_in_place<blocks_range future>": 2,
+    "drop_in_place<fee_history future>": 2,
+    "drop_range_awaitee": 2,
+    "fake_exponential": 2,
+    "other drop_in_place": 12
+   },
+   "got_sdallocx_calls": 19,
+   "got_drop_slow_calls": 0,
+   "tables_drop_bodies": [
+    {
+     "non_reloc_mismatches": null,
+     "size": 376
+    }
+   ],
+   "tables_drop_inline_remarks": [
+    [
+     "missed",
+     "_ZN5probe5model18other_tables_users",
+     670,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model18other_tables_users",
+     670,
+     225
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc12blocks_range28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc5boxed28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7helpers11fee_history28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "drop_in_place<blocks_range future>",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "other drop_in_place",
+     670,
+     225
+    ],
+    [
+     "success",
+     "_ZN5probe5model7evm_rpc12blocks_range28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     225
+    ],
+    [
+     "success",
+     "drop_in_place<blocks_range future>",
+     190,
+     225
+    ]
+   ],
+   "skeleton_ratio": 0.4255,
+   "config": {
+    "codegen_units": 4,
+    "opt_level": "2",
+    "share_generics": false,
+    "concrete_arc_store": false,
+    "llvm_inline_threshold": null
+   }
+  },
+  "opts_cgu4": {
+   "poll_size": 6723,
+   "direct_calls": {
+    "drop_in_place<EthApiError>": 2,
+    "drop_in_place<Tables>": 2,
+    "drop_in_place<Vec<Block>>": 3,
+    "drop_in_place<Vec<Receipt>>": 2,
+    "drop_in_place<Vec<Vec<u128>>>": 3,
+    "drop_in_place<blocks_range future>": 2,
+    "drop_in_place<fee_history future>": 2,
+    "drop_range_awaitee": 2,
+    "fake_exponential": 2
+   },
+   "got_sdallocx_calls": 1,
+   "got_drop_slow_calls": 0,
+   "tables_drop_bodies": [
+    {
+     "non_reloc_mismatches": null,
+     "size": 83
+    }
+   ],
+   "tables_drop_inline_remarks": [
+    [
+     "missed",
+     "_ZN5probe5model18other_tables_users",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model18other_tables_users",
+     190,
+     50
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc12blocks_range28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc12blocks_range28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     50
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc5boxed28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc5boxed28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     50
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7helpers11fee_history28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7helpers11fee_history28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     50
+    ],
+    [
+     "missed",
+     "drop_in_place<blocks_range future>",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "drop_in_place<blocks_range future>",
+     190,
+     50
+    ],
+    [
+     "missed",
+     "other drop_in_place",
+     190,
+     50
+    ]
+   ],
+   "skeleton_ratio": 0.3766,
+   "config": {
+    "codegen_units": 4,
+    "opt_level": "s",
+    "share_generics": false,
+    "concrete_arc_store": false,
+    "llvm_inline_threshold": null
+   }
+  },
+  "share_generics_cgu4": {
+   "poll_size": 9246,
+   "direct_calls": {
+    "Arc::drop_slow": 3,
+    "drop_in_place<Block>": 4,
+    "drop_in_place<EthApiError>": 2,
+    "drop_in_place<Tables>": 1,
+    "drop_in_place<Vec<Block>>": 1,
+    "drop_in_place<Vec<Log>>": 2,
+    "drop_in_place<Vec<Receipt>>": 1,
+    "drop_in_place<Vec<Vec<u128>>>": 1,
+    "drop_in_place<blocks_range future>": 2,
+    "drop_in_place<fee_history future>": 2,
+    "drop_range_awaitee": 2,
+    "fake_exponential": 2,
+    "other drop_in_place": 12
+   },
+   "got_sdallocx_calls": 19,
+   "got_drop_slow_calls": 0,
+   "tables_drop_bodies": [
+    {
+     "non_reloc_mismatches": null,
+     "size": 415
+    }
+   ],
+   "tables_drop_inline_remarks": [
+    [
+     "missed",
+     "_ZN5probe5model18other_tables_users",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc12blocks_range28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc5boxed28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7helpers11fee_history28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "drop_in_place<blocks_range future>",
+     190,
+     45
+    ],
+    [
+     "success",
+     "_ZN5probe5model18other_tables_users",
+     190,
+     250
+    ],
+    [
+     "success",
+     "_ZN5probe5model7evm_rpc12blocks_range28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     250
+    ],
+    [
+     "success",
+     "drop_in_place<blocks_range future>",
+     190,
+     250
+    ],
+    [
+     "success",
+     "other drop_in_place",
+     190,
+     250
+    ]
+   ],
+   "skeleton_ratio": 0.4524,
+   "config": {
+    "codegen_units": 4,
+    "opt_level": "3",
+    "share_generics": true,
+    "concrete_arc_store": false,
+    "llvm_inline_threshold": null
+   }
+  },
+  "concrete_arc_cgu4": {
+   "poll_size": 7862,
+   "direct_calls": {
+    "drop_in_place<Block>": 4,
+    "drop_in_place<EthApiError>": 2,
+    "drop_in_place<Tables>": 1,
+    "drop_in_place<Vec<Block>>": 1,
+    "drop_in_place<Vec<Receipt>>": 1,
+    "drop_in_place<Vec<Vec<u128>>>": 1,
+    "drop_in_place<blocks_range future>": 2,
+    "drop_in_place<fee_history future>": 2,
+    "drop_range_awaitee": 2,
+    "fake_exponential": 2,
+    "other drop_in_place": 2
+   },
+   "got_sdallocx_calls": 33,
+   "got_drop_slow_calls": 3,
+   "tables_drop_bodies": [
+    {
+     "non_reloc_mismatches": 0,
+     "size": 190
+    }
+   ],
+   "tables_drop_inline_remarks": [
+    [
+     "missed",
+     "_ZN5probe5model18other_tables_users",
+     670,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model18other_tables_users",
+     670,
+     250
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc12blocks_range28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc5boxed28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7helpers11fee_history28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "drop_in_place<blocks_range future>",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "other drop_in_place",
+     670,
+     250
+    ],
+    [
+     "success",
+     "_ZN5probe5model7evm_rpc12blocks_range28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     250
+    ],
+    [
+     "success",
+     "drop_in_place<blocks_range future>",
+     190,
+     250
+    ]
+   ],
+   "skeleton_ratio": 0.7474,
+   "config": {
+    "codegen_units": 4,
+    "opt_level": "3",
+    "share_generics": false,
+    "concrete_arc_store": true,
+    "llvm_inline_threshold": null
+   }
+  },
+  "concrete_arc_cgu4_inline180": {
+   "poll_size": 7462,
+   "direct_calls": {
+    "drop_in_place<Block>": 4,
+    "drop_in_place<EthApiError>": 2,
+    "drop_in_place<Tables>": 2,
+    "drop_in_place<Vec<Block>>": 1,
+    "drop_in_place<Vec<Log>>": 2,
+    "drop_in_place<Vec<Receipt>>": 1,
+    "drop_in_place<Vec<Vec<u128>>>": 1,
+    "drop_in_place<blocks_range future>": 1,
+    "drop_in_place<fee_history future>": 2,
+    "drop_range_awaitee": 2,
+    "fake_exponential": 2
+   },
+   "got_sdallocx_calls": 28,
+   "got_drop_slow_calls": 0,
+   "tables_drop_bodies": [
+    {
+     "non_reloc_mismatches": 0,
+     "size": 190
+    }
+   ],
+   "tables_drop_inline_remarks": [
+    [
+     "missed",
+     "_ZN5probe5model18other_tables_users",
+     670,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model18other_tables_users",
+     670,
+     180
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc12blocks_range28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc12blocks_range28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     180
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc5boxed28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc5boxed28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     180
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7helpers11fee_history28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7helpers11fee_history28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     180
+    ],
+    [
+     "missed",
+     "drop_in_place<blocks_range future>",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "drop_in_place<blocks_range future>",
+     190,
+     180
+    ],
+    [
+     "missed",
+     "drop_in_place<fee_history future>",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "drop_in_place<fee_history future>",
+     190,
+     180
+    ],
+    [
+     "missed",
+     "other drop_in_place",
+     670,
+     180
+    ]
+   ],
+   "skeleton_ratio": 0.7633,
+   "config": {
+    "codegen_units": 4,
+    "opt_level": "3",
+    "share_generics": false,
+    "concrete_arc_store": true,
+    "llvm_inline_threshold": 180
+   }
+  },
+  "concrete_arc_cgu4_inline200": {
+   "poll_size": 7696,
+   "direct_calls": {
+    "drop_in_place<Block>": 4,
+    "drop_in_place<EthApiError>": 2,
+    "drop_in_place<Tables>": 1,
+    "drop_in_place<Vec<Block>>": 1,
+    "drop_in_place<Vec<Log>>": 2,
+    "drop_in_place<Vec<Receipt>>": 1,
+    "drop_in_place<Vec<Vec<u128>>>": 1,
+    "drop_in_place<blocks_range future>": 2,
+    "drop_in_place<fee_history future>": 2,
+    "drop_range_awaitee": 2,
+    "fake_exponential": 2,
+    "other drop_in_place": 2
+   },
+   "got_sdallocx_calls": 31,
+   "got_drop_slow_calls": 3,
+   "tables_drop_bodies": [
+    {
+     "non_reloc_mismatches": 0,
+     "size": 190
+    }
+   ],
+   "tables_drop_inline_remarks": [
+    [
+     "missed",
+     "_ZN5probe5model18other_tables_users",
+     670,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model18other_tables_users",
+     670,
+     200
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc12blocks_range28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7evm_rpc5boxed28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "_ZN5probe5model7helpers11fee_history28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "drop_in_place<blocks_range future>",
+     190,
+     45
+    ],
+    [
+     "missed",
+     "other drop_in_place",
+     670,
+     200
+    ],
+    [
+     "success",
+     "_ZN5probe5model7evm_rpc12blocks_range28_$u7b$$u7b$closure$u7d$$u7d$",
+     190,
+     200
+    ],
+    [
+     "success",
+     "drop_in_place<blocks_range future>",
+     190,
+     200
+    ]
+   ],
+   "skeleton_ratio": 0.7725,
+   "config": {
+    "codegen_units": 4,
+    "opt_level": "3",
+    "share_generics": false,
+    "concrete_arc_store": true,
+    "llvm_inline_threshold": 200
+   }
+  }
+ },
+ "result": "negative"
+}
