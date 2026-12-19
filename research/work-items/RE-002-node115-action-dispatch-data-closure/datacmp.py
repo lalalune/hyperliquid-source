@@ -12,7 +12,12 @@ verifier requires them to equal both its compiled object's literal and the targe
                                                       constant == TEXT and the 32 target bytes there == TEXT[:32];
   RE-010-node115-trailing-stop-handler/records.json   relocation rows with format_bytes, the compiled .Lanon data
                                                       for the PC32 field at +57; its verify.py binds that field to
-                                                      0x458ca8 and requires format_bytes == the 8 target bytes there.
+                                                      0x458ca8 and requires format_bytes == the 8 target bytes there;
+  RE-010-node115-dispatch-switches/records.json       relocation rows with method reassess_data: its verify.py
+                                                      Object.function requires the compiled .Lanon .rodata section
+                                                      == pack('<III', 0xf6401a, 0, 0) ('wrong literal') and
+                                                      check_router requires the 12 target bytes at that row's
+                                                      target_va to equal the same value ('reassess data differs').
 An object counts only when one kept byte string covers its whole extent and equals the target bytes here as well.
 Writes data-compared.tsv with --refresh, otherwise checks it. Jump tables are counted by jumptables.py.
 """
@@ -32,6 +37,7 @@ spec.loader.exec_module(D)
 
 LINKED_TEXT = 0x937C0D
 FORMAT_TABLE = 0x458CA8
+REASSESS_LITERAL = 0xF6401A
 
 
 def target_bytes(data, secs, va, size):
@@ -76,6 +82,27 @@ def sources():
     if len(kept) != 1:
         raise SystemExit("expected one compiled formatter table")
     out.append((FORMAT_TABLE, bytes.fromhex(kept.pop()), stop))
+    switches = "RE-010-node115-dispatch-switches"
+    verify = (ITEMS / switches / "verify.py").read_text()
+    literal = REASSESS_LITERAL.to_bytes(4, "little") + bytes(8)
+    for needle in ('self.data[label] == struct.pack("<III", 0xf6401a, 0, 0), "wrong literal"',
+                   'struct.unpack_from("<III", node.blob, node.offset(literal)) == (0xf6401a, 0, 0)'):
+        if needle not in verify:
+            raise SystemExit("dispatch-switches verify.py no longer checks the reassess literal")
+    vas = set()
+
+    def rows_of(x):
+        if isinstance(x, dict):
+            if x.get("method") == "reassess_data" and "target_va" in x:
+                vas.add(int(x["target_va"], 16))
+            for v in x.values():
+                rows_of(v)
+        elif isinstance(x, list):
+            for v in x:
+                rows_of(v)
+    rows_of(json.loads((ITEMS / switches / "records.json").read_text()))
+    for va in sorted(vas):
+        out.append((va, literal, switches))
     return out
 
 

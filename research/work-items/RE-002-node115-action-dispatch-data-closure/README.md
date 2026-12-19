@@ -81,16 +81,18 @@ the datacmp.py docstring: venue-name-handlers literals, special-addresses first_
 linked text at 0x937c0d, the trailing-stop-handler formatter table at 0x458ca8). Result in
 [data-compared.tsv](data-compared.tsv):
 
-- Used only by action-dispatch: 32 of 34 objects, 670 of 694 B, equal compiled bytes: 21 special-address key
+- Used only by action-dispatch: all 34 objects, 694 B, equal compiled bytes: 21 special-address key
   constants 0x7c8803..0x7c89a7 (16 B each), 6 venue messages (0x5f3d49 / 0x5f3d7b / 0x5f3d9f and 0x93a17d / 0x93a1af /
-  0x93a1d3), the linked text 0x937c0d / 0x937c1d, the formatter table 0x458ca8 and 0x451050.
-- All 82: 38 objects, 766 B. No kept string differs from the target.
-- Left exclusive: 0x5ff7b8 and 0x924f14 (12 B each, 1a 40 f6 00 then zeros) read by the direct / timed routers and
-  their peers. dispatch-switches and inner-dispatch check the target bytes against a value written in verify.py,
-  not against the compiled .Lanon bytes, so they do not count here.
+  0x93a1d3), the linked text 0x937c0d / 0x937c1d, the formatter table 0x458ca8, 0x451050, and the two reassess
+  literals 0x5ff7b8 / 0x924f14 (12 B each, 1a 40 f6 00 then zeros) read by the direct / timed routers.
+- All 82: 40 objects, 790 B. No kept string differs from the target.
+- The reassess literals come from RE-010-node115-dispatch-switches: its verify.py requires the compiled
+  .rodata..Lanon section that the router's reassess_data relocation names to equal pack('<III', 0xf6401a, 0, 0)
+  ('wrong literal') and the 12 target bytes at that relocation's target_va to equal the same value ('reassess data
+  differs'). datacmp.py checks that both requirements are still in that verifier and takes the addresses from its
+  records.json. An earlier version of this README said dispatch-switches compared only the target bytes; that was wrong.
 
-Together with the 22 exclusive jump tables (3,692 B), 54 of the 56 exclusive objects, 4,362 of 4,386 B, equal compiled
-data.
+Together with the 22 exclusive jump tables (3,692 B), all 56 exclusive objects, 4,386 B, equal compiled data.
 These comparisons are not reflected in the RE-002 partition's equal column, which is why the summary above shows 0.
 
 ## Inference
