@@ -3,6 +3,7 @@
 Static only: the node is read as bytes. Prints verify.log; exits non-zero when
 any observation or the recorded residual changes.
 """
+import bisect
 import io
 import re
 import struct
@@ -12,6 +13,7 @@ import tempfile
 from pathlib import Path
 
 import capstone
+import numpy as np
 from elftools.elf.elffile import ELFFile
 
 HERE = Path(__file__).resolve().parent
@@ -26,12 +28,32 @@ FLAGS = ('--crate-type bin --edition 2021 --emit=obj -Copt-level=3 -Coverflow-ch
          '-Ccodegen-units=16 -Clto=thin --crate-name probe').split()
 SYMBOL = r'_ZN5probe17validator_l1_vote17h[a-f0-9]{16}E'
 SIZE = 1071
-# role: handler, wrapper (start, size), outcome clone, path-specific apply
+# role: handler, outcome clone, path-specific apply,
+#   direct route (dispatcher FDE, jump table, tag-0x9b arm, call site),
+#   wrapper route (dispatcher FDE, jump table, tag-0x9b arm, wrapper FDE, call site,
+#   the two guard callees whose result word must be 0x1a2)
 PATHS = {
-    'central': (0x285c300, (0x2c13570, 1087), 0x2938c20, 0x2bef7b0),
-    'timed': (0x50a4f80, (0x5538080, 1898), 0x510e650, 0x54cbc70),
-    'recording': (0x50a53b0, (0x55309b0, 1898), 0x510e650, 0x54cc2e0),
+    'central': (0x285c300, 0x2938c20, 0x2bef7b0,
+                (0x2bdbaa0, 0x60a360, 0x2bdc46a, 0x2bdc48d),
+                (0x2bda7c0, 0x609f00, 0x2bdadf8, 0x2c13570, 0x2c13877, (0x2c202b0, 0x2c206b0))),
+    'timed': (0x50a4f80, 0x510e650, 0x54cbc70,
+              (0x55f99b0, 0x927b08, 0x55fa366, 0x55fa389),
+              (0x54a3a00, 0x92688c, 0x54a4038, 0x5538080, 0x5538697, (0x5551140, 0x5551540))),
+    'recording': (0x50a53b0, 0x510e650, 0x54cc2e0,
+                  (0x55faa80, 0x927c78, 0x55fb436, 0x55fb459),
+                  (0x54a2f90, 0x92671c, 0x54a35c8, 0x55309b0, 0x5530fc7, (0x5551140, 0x5551920))),
 }
+# Both dispatchers index a rel32 table with [action] - 0x86 (0x14 below 0x86).
+TAG = 0x9b
+HEAD = ['sub rax, 0x86', 'mov ecx, 0x14', 'cmovae rcx, rax', 'lea rax, [rip + TABLE]',
+        'movsxd rcx, dword ptr [rax + rcx*4]', 'add rcx, rax', 'jmp rcx']
+# Tag-0x9b arms up to the call: the direct arm copies the 20-byte user to [rsp]
+# and passes the payload (+8); the wrapper arm passes the payload last.
+DIRECT_ARM = ['add r12, 8', 'mov eax, dword ptr [r13 + 0x10]', 'mov dword ptr [rsp + 0x10], eax',
+              'movups xmm0, xmmword ptr [r13]', 'movaps xmmword ptr [rsp], xmm0',
+              'lea rdi, [rsp + 0x70]', 'mov rdx, rsp', 'mov rsi, r12', 'mov rcx, r15', 'call CALLEE']
+WRAPPER_ARM = ['add r15, 8', 'mov rdi, rsp', 'mov rsi, r13', 'mov rdx, r12', 'mov rcx, r15',
+               'call CALLEE']
 SLOTS = {0x64e4e58: 0x4308890, 0x64df480: 0x6355830, 0x64df498: 0x141e264}
 IMPORT_SLOT = 0x64df508  # memcpy
 TABLES = ([0x70, 0x48, 0x8a, 0x103, 0x70, 0x48, 0x48],
@@ -102,16 +124,99 @@ def rodata(elf, raw, va, n):
     raise ValueError(f'{va:#x} unmapped')
 
 
-def observe(image, elf, role, start, wrapper, clone, apply):
+def decode(image, start):
+    """Linear decode of one whole FDE."""
+    size = image.fdes[start]['end'] - start
+    insns = list(MD.disasm(image.body(start, size), start))
+    require(sum(i.size for i in insns) == size, f'decode {start:#x}')
+    return insns
+
+
+def reaches(insn, va):
+    for op in insn.operands:
+        if (op.type == capstone.x86.X86_OP_IMM and op.imm == va and insn.imm_size == 4
+                and (insn.group(capstone.CS_GRP_JUMP) or insn.group(capstone.CS_GRP_CALL))):
+            return True
+        if (op.type == capstone.x86.X86_OP_MEM and op.mem.base == capstone.x86.X86_REG_RIP
+                and insn.address + insn.size + op.mem.disp == va):
+            return True
+    return False
+
+
+def references(image, va):
+    """Every instruction in .text whose rel32 or RIP-relative disp32 reaches va
+    (field followed by 0, 1, 2 or 4 immediate bytes), confirmed by decoding its
+    FDE from the start, and every .rela.dyn RELATIVE slot that holds va."""
+    text = image.secs['.text']
+    raw = np.frombuffer(image.data, np.uint8, text['size'], text['offset']).astype(np.int64)
+    n = len(raw) - 3
+    word = raw[:n] | raw[1:n + 1] << 8 | raw[2:n + 2] << 16 | raw[3:n + 3] << 24
+    word -= (word >= 1 << 31).astype(np.int64) << 32
+    field = np.arange(n, dtype=np.int64) + text['address']
+    starts = sorted(image.fdes)
+    sites = set()
+    for tail in (0, 1, 2, 4):
+        for k in np.nonzero(field + 4 + tail + word == va)[0]:
+            at = int(field[k])
+            f = starts[bisect.bisect_right(starts, at) - 1]
+            if at >= image.fdes[f]['end']:
+                continue
+            sites |= {i.address for i in decode(image, f)
+                      if i.address <= at < i.address + i.size and reaches(i, va)}
+    rela = image.secs['.rela.dyn']
+    rows = np.frombuffer(image.data, [('slot', '<u8'), ('info', '<u8'), ('addend', '<i8')],
+                         rela['size'] // 24, rela['offset'])
+    slots = rows['slot'][((rows['info'] & 0xffffffff) == 8) & (rows['addend'] == va)]
+    return sorted(sites), [int(x) for x in slots]
+
+
+def arm(image, dispatcher, table, entry, callee, pattern):
+    """The dispatcher's table index for TAG leads to `entry`, whose straight-line
+    code matches `pattern` and ends in a call of `callee`; returns the call site."""
+    insns = decode(image, dispatcher)
+    k = next(k for k, i in enumerate(insns) if i.mnemonic == 'jmp' and i.op_str == 'rcx')
+    head = [f'{i.mnemonic} {i.op_str}' for i in insns[k - 6:k + 1]]
+    lea = insns[k - 3]
+    require(lea.address + lea.size + lea.operands[1].mem.disp == table, 'dispatch table')
+    require(head == [h.replace('[rip + TABLE]', f'[rip {"+" if lea.operands[1].mem.disp >= 0 else "-"} '
+                               f'{abs(lea.operands[1].mem.disp):#x}]') for h in HEAD], 'dispatch head')
+    index = TAG - 0x86
+    at = image._offset('.rodata', table) + 4 * index
+    require(table + struct.unpack_from('<i', image.data, at)[0] == entry, 'table entry')
+    k = next(k for k, i in enumerate(insns) if i.address == entry)
+    code = [f'{i.mnemonic} {i.op_str}' for i in insns[k:k + len(pattern)]]
+    require(code == [p.replace('CALLEE', hex(callee)) for p in pattern], 'arm code')
+    return insns[k + len(pattern) - 1].address
+
+
+def guards(image, wrapper, site, want):
+    """The two calls before the handler call, each followed by a 0x1a2 test of the result word."""
+    insns = decode(image, wrapper)
+    k = next(k for k, i in enumerate(insns) if i.address == site)
+    calls = [j for j in range(k) if insns[j].mnemonic == 'call'
+             and insns[j].operands[0].type == capstone.x86.X86_OP_IMM][-2:]
+    for j in calls:
+        cmp, jne = insns[j + 1], insns[j + 2]
+        require(re.fullmatch(r'cmp word ptr \[rsp \+ 0x[0-9a-f]+\], 0x1a2', f'{cmp.mnemonic} {cmp.op_str}')
+                and jne.mnemonic == 'jne', 'guard test')
+    require(tuple(insns[j].operands[0].imm for j in calls) == want, 'guard callees')
+
+
+def observe(image, elf, role, start, clone, apply, direct_route, wrapper_route):
     require(image.fdes[start]['end'] == start + SIZE, 'FDE')
     body = image.body(start, SIZE)
     insns = list(MD.disasm(body, start))
     require(sum(i.size for i in insns) == SIZE and len(insns) == 239, 'decode')
-    w0, wn = wrapper
-    require(image.fdes[w0]['end'] == w0 + wn, 'wrapper FDE')
-    sites = [i.address for i in MD.disasm(image.body(w0, wn), w0)
-             if i.mnemonic == 'call' and i.op_str == hex(start)]
-    require(len(sites) == 1, 'one caller site')
+    d0, dtable, dentry, dsite = direct_route
+    w0, wtable, wentry, wrapper, wsite, pair = wrapper_route
+    sites, slots = references(image, start)
+    require(sites == sorted([dsite, wsite]) and not slots, f'caller set {[hex(x) for x in sites]}')
+    require(arm(image, d0, dtable, dentry, start, DIRECT_ARM) == dsite, 'direct call site')
+    require(references(image, wrapper) == ([arm(image, w0, wtable, wentry, wrapper, WRAPPER_ARM)], []),
+            'wrapper caller')
+    require(any(i.address == wsite and i.mnemonic == 'call' and i.op_str == hex(start)
+                for i in decode(image, wrapper)), 'wrapper call site')
+    guards(image, wrapper, wsite, pair)
     direct, got, leas = [], [], []
     for i in insns:
         for op in i.operands:
@@ -129,8 +234,12 @@ def observe(image, elf, role, start, wrapper, clone, apply):
         name, raw = rodata(elf, image.data, base, 28)
         got_off = [base + struct.unpack_from('<i', raw, 4 * k)[0] - start for k in range(7)]
         require(name == '.rodata' and got_off == want, 'jump table')
-    print(f'{role} {start:#x}+{SIZE} caller {sites[0]:#x} callees {clone:#x} {apply:#x} '
+    print(f'{role} {start:#x}+{SIZE} callees {clone:#x} {apply:#x} '
           f'tables {leas[0]:#x} {leas[1]:#x} got {len(got)} sha256 {digest(body)[:16]}')
+    print(f'  callers in .text {" ".join(hex(x) for x in sites)}; RELATIVE slots {len(slots)}')
+    print(f'  direct: {d0:#x} table {dtable:#x}[{TAG - 0x86}] (tag {TAG:#x}) arm {dentry:#x} call {dsite:#x}')
+    print(f'  wrapper: {w0:#x} table {wtable:#x}[{TAG - 0x86}] arm {wentry:#x} calls {wrapper:#x}; '
+          f'guards {pair[0]:#x} {pair[1]:#x} == 0x1a2; call {wsite:#x}')
     return body
 
 

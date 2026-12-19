@@ -73,7 +73,7 @@ identifies l1/src/evm/hash.rs line 68 column 27.
 | 0x38c2e00 | 1,073 | 974 | 1,073 | Current save |
 | 0x38c2580 | 271 | 236 | 271 | Sidecar dispatch |
 | 0x160b3a0 | 2,350 | 2,143 | 2,350 | Published BLAKE3 update |
-| 0x422f030 | 740 | — | excluded | Lower writer, 280-byte offline projection |
+| 0x422f030 | 740 | — | excluded | Lower writer, 267-byte offline projection (280 before 2026-12-19) |
 
 [Records](records.json) and [rebuilt bytes](rebuilt.hex) retain the
 full comparisons. The [verifier](verify_save.py) binds function sections

@@ -52,11 +52,12 @@ GOT = {
     0x64e20e0: (0x5d341d0, "rocksdb_checkpoint_object_create"),
     0x64e20e8: (0x5d34640, "rocksdb_property_value"),
 }
-# check.sh builds node115-rocksdb-checkpoint twice. Until 439de00070 the
-# four-unit build outlined both rocksdb calls of creation with the CString
-# conversion inside and the twelve-unit build reproduced the rest. Since then
-# the twelve-unit build does the former and the default sixteen the latter.
-CREATION, CREATION_UNITS, MAIN_UNITS = (0x1697060, 0x1696e00), 12, 16
+# Until 439de00070 the four-unit build outlined both rocksdb calls of
+# creation with the CString conversion inside and the twelve-unit build
+# reproduced the rest. Then twelve units did the former and the default
+# sixteen the latter. Since the rocksdb-checkpoint changes after 89ad137d34
+# the sixteen-unit build does both, and check.sh builds once.
+CREATION, CREATION_UNITS, MAIN_UNITS = (0x1697060, 0x1696e00), 16, 16
 IMPORTS = {0x64df508: "memcpy", 0x64df568: "memmove", 0x64df698: "strlen",
            0x64df9f8: "bcmp", 0x64dfb50: "memcmp", 0x64e20d8: "free"}
 

@@ -1,3 +1,4 @@
+import operator
 import sys
 from pathlib import Path
 
@@ -114,9 +115,9 @@ def test_native_width_exactness_2300():
 def test_pinned_map_entries_are_read_only():
     # MAP_ENTRIES pins the initializer's four inserts; rewriting an
     # entry in place must not change what lookup/entry_for report.
-    for mutate in (lambda: MAP_ENTRIES.__setitem__(
+    for mutate in (lambda: operator.setitem(MAP_ENTRIES,
                        0x6509440, ("evil", 0, 0, 0, 0, 0)),
-                   lambda: MAP_ENTRIES.__delitem__(0x6509440)):
+                   lambda: operator.delitem(MAP_ENTRIES, 0x6509440)):
         try:
             mutate()
         except TypeError:
