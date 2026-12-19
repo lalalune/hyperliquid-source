@@ -1,0 +1,26 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 --edition=2024 --emit=obj -O -Coverflow-checks=true -Ccodegen-units=3 -Clto=thin -Cllvm-args=-threads=2 --crate-name=fixed
+Rust tests passed at opt-level 0
+Rust tests passed at opt-level 3
+0x3716040 length 567 raw 512 outside 511 placed 567 fields 14 unwind [] peers 35 hits ['0x3716040']
+0x41ae280 length 347 raw 337 outside 335 placed 347 fields 3 unwind ['personality'] peers 86 hits ['0x41ae280']
+0x39168d0 133 raw 126 outside 125 fields 2 placed 133 peers 357 hits 1 unwind []
+0x3714d60 140 raw 129 outside 128 fields 3 placed 140 peers 252 hits 1 unwind []
+0x3714d00 81 raw 73 outside 73 fields 2 placed 81 peers 227 hits 85 unwind []
+0x3715ff0 77 raw 69 outside 69 fields 2 placed 77 peers 244 hits 160 unwind []
+0x41adc70 529 raw 516 outside 513 fields 4 placed 529 peers 93 hits 1 unwind ['cfa', 'personality']
+0x3716040 length 567 raw 512 outside 511 placed 567 fields 14 unwind [] peers 35 hits ['0x3716040']
+0x41ae280 length 347 raw 337 outside 335 placed 347 fields 3 unwind ['personality'] peers 86 hits ['0x41ae280']
+0x39168d0 133 raw 126 outside 125 fields 2 placed 133 peers 357 hits 1 unwind []
+0x3714d60 140 raw 129 outside 128 fields 3 placed 140 peers 252 hits 1 unwind []
+0x3714d00 81 raw 73 outside 73 fields 2 placed 81 peers 227 hits 85 unwind []
+0x3715ff0 77 raw 69 outside 69 fields 2 placed 77 peers 244 hits 160 unwind []
+0x41adc70 529 raw 516 outside 513 fields 4 placed 529 peers 93 hits 1 unwind ['cfa', 'personality']
+swapped records 133 abcdb70a18457a27f2739da29d255939eacbcc0601bb3ceb9b1dbbedc1deb1bc
