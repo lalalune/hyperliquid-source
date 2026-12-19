@@ -335,6 +335,31 @@ def test_native_width_exactness():
           collect_direct(False, True) is True)
 
 
+
+def test_presence_and_fill_read_exactly():
+    # collect_direct reads c58 presence as an exact bool (the
+    # host byte stays unread on the null arm), and the sweep
+    # fill is an exact index list read only on the epilogue
+    # arm.
+    for fn in (lambda: collect_direct("false", 0),
+               lambda: collect_direct(1, 0),
+               lambda: collect_direct([0], 0),
+               lambda: sweep_aftermath(99, 100, "ab"),
+               lambda: sweep_aftermath(99, 100, {5: 1}),
+               lambda: sweep_aftermath(99, 100, [True])):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact presence/fill accepted")
+    check("c58 null leaves host byte unread",
+          collect_direct(False, "bogus") is True)
+    check("resume arm leaves fill unread",
+          sweep_aftermath(100, 100, "ab") == ("resume", []))
+    check("epilogue fill exact",
+          sweep_aftermath(99, 100, [5, 6]) == ("epilogue", [5, 6]))
+
 def main():
     test_flag()
     test_collect_direct()
@@ -353,6 +378,7 @@ def main():
     test_end_to_end_sweep_limit()
     test_native_width_exactness()
     test_run_batch_shapes()
+    test_presence_and_fill_read_exactly()
     test_packet()
     if FAILURES:
         print("FAILURES:", len(FAILURES))
