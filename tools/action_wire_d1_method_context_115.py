@@ -50,11 +50,15 @@ WITNESSES = {
 
 
 def require(condition, message):
+    if type(condition) is not bool or type(message) is not str:
+        raise ValueError('require requires exact bool condition and str message')
     if not condition:
         raise ValueError(message)
 
 
 def file_offset(data, sec, va, size):
+    if type(data) is not bytes or type(sec) is not dict or type(va) is not int or type(size) is not int:
+        raise ValueError('file_offset requires exact bytes data, dict section and int va/size')
     require(sec['address'] <= va and va + size <= sec['address'] + sec['size'],
             f'{va:#x}: span is outside {sec["name"]}')
     offset = sec['offset'] + va - sec['address']
@@ -63,6 +67,8 @@ def file_offset(data, sec, va, size):
 
 
 def relocation_targets(data, secs, wanted):
+    if type(data) is not bytes or type(secs) is not list or type(wanted) is not dict:
+        raise ValueError('relocation_targets requires exact bytes data, list sections and dict wanted')
     matches = [s for s in secs if s['name'] == '.rela.dyn' and s['type'] == 4]
     require(len(matches) == 1, 'expected one file-backed .rela.dyn')
     section = matches[0]
@@ -83,6 +89,8 @@ def relocation_targets(data, secs, wanted):
 
 
 def extract(data, *, expected_digest=TARGET_SHA256):
+    if type(data) is not bytes or (expected_digest is not None and type(expected_digest) is not str):
+        raise ValueError('extract requires exact bytes data and str expected_digest')
     digest = hashlib.sha256(data).hexdigest()
     if expected_digest is not None:
         require(len(data) == TARGET_SIZE and digest == expected_digest,

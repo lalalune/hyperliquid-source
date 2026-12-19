@@ -64,5 +64,43 @@ class D1MethodContextTests(unittest.TestCase):
             subject.extract(bytes(changed), expected_digest=None)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        sec = {'name': '.text', 'address': 0x1000, 'size': 16, 'offset': 4}
+        data = bytes(range(32))
+        self.assertIsNone(subject.require(True, 'ok'))
+        self.assertEqual(subject.file_offset(data, sec, 0x1002, 3), 6)
+        rela = [{'name': '.rela.dyn', 'type': 4, 'offset': 0, 'size': 24}]
+        raw = struct.pack('<QQq', 0x1000, 8, 0x2000)
+        self.assertEqual(subject.relocation_targets(raw, rela, {0x1000: 0x2000}),
+                         [{'slot': '0x1000', 'relocation_type': 'R_X86_64_RELATIVE', 'addend': '0x2000'}])
+        for fn, args, kw in ((subject.require, (1, 'ok'), {}),
+                         (subject.require, (True, Text('ok')), {}),
+                         (subject.file_offset, (Blob(data), sec, 0x1002, 3), {}),
+                         (subject.file_offset, (bytearray(data), sec, 0x1002, 3), {}),
+                         (subject.file_offset, (data, Map(sec), 0x1002, 3), {}),
+                         (subject.file_offset, (data, sec, Va(0x1002), 3), {}),
+                         (subject.file_offset, (data, sec, 0x1002, True), {}),
+                         (subject.relocation_targets, (Blob(raw), rela, {0x1000: 0x2000}), {}),
+                         (subject.relocation_targets, (raw, Keys(rela), {0x1000: 0x2000}), {}),
+                         (subject.relocation_targets, (raw, rela, Map({0x1000: 0x2000})), {}),
+                         (subject.extract, (Blob(b'x'),), {}),
+                         (subject.extract, (b'x',), {'expected_digest': Text('a' * 64)})):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args, **kw)
+
 if __name__ == '__main__':
     unittest.main()
