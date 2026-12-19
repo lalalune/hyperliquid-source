@@ -1,0 +1,50 @@
+# Harness experiment, rustc 1.95.0 offline, checkout a7f9608620, 2026-12-19T05:54:30Z
+# git apply tuple-unit.patch; rebuild.build(dir, "separate-unit,l1-vote-text,tuple-unit", 4) through /tmp/node115-re010-action-serializers
+# ratio = difflib over capstone mnemonics+operands, branch targets and rip displacements masked (work script)
+## separate-unit,l1-vote-text,tuple-unit 4 [4018, 4747, 5079, 5202, 5283, 5467, 5571]
+accepted {'0x53b7790': (12641, 'literals')}
+0x50cd9b0 5208 (0.9863, 5202, '_serialize..vote_global..ValidatorL1VoteAction$GT$9serialize')
+0x50cee10 5483 (0.9297, 5467, '_serialize..vote_global..ValidatorL1VoteAction$GT$9serialize')
+0x50d0cc0 5085 (0.9859, 5079, '_serialize..vote_global..ValidatorL1VoteAction$GT$9serialize')
+0x50d20a0 5115 (0.8735, 5467, '_serialize..vote_global..ValidatorL1VoteAction$GT$9serialize')
+0x46d0470 5078 (0.9317, 5079, '_serialize..vote_global..ValidatorL1VoteAction$GT$9serialize')
+0x46cde00 5088 (0.9676, 5079, '_serialize..vote_global..ValidatorL1VoteAction$GT$9serialize')
+0x46d1dd0 5480 (0.633, 5467, '_serialize..vote_global..ValidatorL1VoteAction$GT$9serialize')
+0x46c3d40 9877 (0.9763, 9920, 'ction_serialize..vote_global..VoteGlobalAction$GT$9serialize')
+0x46bae40 9877 (0.9763, 9920, 'ction_serialize..vote_global..VoteGlobalAction$GT$9serialize')
+0x46bd4e0 7861 (0.9224, 7889, 'ction_serialize..vote_global..VoteGlobalAction$GT$9serialize')
+## diff against 0x50cd9b0 (5,208 B; build body 5,202 B)
+== shared-4cbe937cc5493c2f.shared.7d4b5f96ed84b55b-cgu.3.rcgu.o Action$GT$9serialize17hcff412b6b33c19d9E ratio 0.9863
+replace ['0x79 lea r15, [r13 - 4]', '0x7d mov qword ptr [rsp + 0xa8], r15', '0x85 mov qword ptr [rsp + 0xb0], r15'] || ['0x79 lea rax, [r13 - 4]', '0x7d mov qword ptr [rsp + 0xa8], rax', '0x85 mov qword ptr [rsp + 0xb0], rax']
+delete ['0x4f3 cmp rsi, r15', '0x4f6 je T'] || []
+replace ['0x4ff je T'] || ['0x4f6 jle T']
+replace ['0x51a lea rsi, [r14 + 8]', '0x51e mov rcx, qword ptr [rsp + 0x18]', '0x523 mov qword ptr [rsp + 0x70], rcx'] || ['0x511 lea rcx, [r14 + 8]', '0x515 mov rdx, qword ptr [rsp + 0x18]', '0x51a mov qword ptr [rsp + 0x70], rdx']
+replace ['0x554 mov rdx, qword ptr [rsp + 0x50]', '0x559 mov qword ptr [rsp + 0xf8], rdx'] || ['0x54b mov rsi, qword ptr [rsp + 0x50]', '0x550 mov qword ptr [rsp + 0xf8], rsi']
+replace ['0x569 mov qword ptr [rsp + 0xc0], rcx'] || ['0x560 mov qword ptr [rsp + 0xc0], rdx']
+insert [] || ['0x570 lea rsi, [rip]']
+insert [] || ['0x57c mov edx, 0xb']
+delete ['0x1360 cmp rsi, r15', '0x1363 je T'] || []
+replace ['0x136c je T'] || ['0x1366 jle T']
+## diff against 0x50d0cc0 (5,085 B; build body 5,079 B)
+== shared-4cbe937cc5493c2f.shared.7d4b5f96ed84b55b-cgu.3.rcgu.o Action$GT$9serialize17h92df24a1dbd3c3c6E ratio 0.9859
+replace ['0x6c lea r13, [r12 - 4]', '0x71 mov qword ptr [rsp + 0xa8], r13', '0x79 mov qword ptr [rsp + 0xb0], r13'] || ['0x6c lea rax, [r12 - 4]', '0x71 mov qword ptr [rsp + 0xa8], rax', '0x79 mov qword ptr [rsp + 0xb0], rax']
+delete ['0x4ec cmp rsi, r13', '0x4ef je T'] || []
+replace ['0x4f8 je T'] || ['0x4ef jle T']
+replace ['0x513 lea rsi, [r14 + 8]', '0x517 mov rcx, qword ptr [rsp + 0x18]', '0x51c mov qword ptr [rsp + 0x70], rcx'] || ['0x50a lea rcx, [r14 + 8]', '0x50e mov rdx, qword ptr [rsp + 0x18]', '0x513 mov qword ptr [rsp + 0x70], rdx']
+replace ['0x54d mov rdx, qword ptr [rsp + 0x50]', '0x552 mov qword ptr [rsp + 0xf8], rdx'] || ['0x544 mov rsi, qword ptr [rsp + 0x50]', '0x549 mov qword ptr [rsp + 0xf8], rsi']
+replace ['0x562 mov qword ptr [rsp + 0xc0], rcx'] || ['0x559 mov qword ptr [rsp + 0xc0], rdx']
+insert [] || ['0x569 lea rsi, [rip]']
+insert [] || ['0x575 mov edx, 0xb']
+delete ['0x12e5 cmp rsi, r13', '0x12e8 je T'] || []
+replace ['0x12f1 je T'] || ['0x12eb jle T']
+## same region of 0x50cd9b0: #115 calls the Unvalidated<Token> ContentSerializer writer 0x50ba9f0, the build inlines it
+0x0571 0x50cdf21 mov qword ptr [rsp + 0xa8], rax
+0x0579 0x50cdf29 lea rdi, [rsp + 0x60]
+0x057e 0x50cdf2e call 0x50ba9f0  ; size 253
+0x0583 0x50cdf33 cmp byte ptr [rsp + 0x60], 0x1c
+== harness 9serialize17hcff412b6b33c19d9E
+0x0570 lea rsi, [rip] anon.96db2590cab947683097fd43c02a21bc.9.llvm.4498078882796444742
+0x0577 lea rdi, [rsp + 0x60] 
+0x057c mov edx, 0xb 
+0x0581 call 0x586 $$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct
+0x0586 cmp byte ptr [rsp + 0x60], 0x1c 
