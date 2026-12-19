@@ -197,5 +197,53 @@ class FlowTests(unittest.TestCase):
         self.assertGreater(len(list(t.cases(0))), 6000)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(len(t.pattern('a', n=4)), 4)
+        self.assertEqual(t.sx(0xFF, 8), -1)
+        self.assertEqual(len(t.h16(b'a')), 16)
+        self.assertEqual(t.be(b'\x01\x00', 0, 2), 256)
+        self.assertEqual(t.err_fields(5), {0: (8, 1), 8: (1, 5)})
+        self.assertEqual(t.hx(5), '0x5')
+        self.assertEqual(t.hx('x'), 'x')
+        self.assertEqual(t.case_row({'buf': b'a', 'peek': None, 'depth': 2}), ['61', '-', '2', '-'])
+        self.assertEqual(t.events_text([(1, 'a')]), '0x1,a')
+        for fn, args in ((lambda: t.pattern('a', n=True), ()),
+                         (lambda: t.pattern('a', n=Va(4)), ()),
+                         (t.sx, (True, 8)),
+                         (t.sx, (1, True)),
+                         (t.h16, (Blob(b'a'),)),
+                         (t.h16, (Buf(b'a'),)),
+                         (t.be, (Blob(b'\x01\x00'), 0, 2)),
+                         (t.be, (b'\x01\x00', True, 2)),
+                         (t.be, (b'\x01\x00', 0, Va(2))),
+                         (t.err_fields, (True,)),
+                         (t.err_fields, (Va(5),)),
+                         (t.hx, (True,)),
+                         (t.hx, (Va(5),)),
+                         (t.hx, (Text('x'),)),
+                         (t.case_row, (Map({'buf': b'a', 'peek': None, 'depth': 2}),)),
+                         (t.events_text, (Keys([(1, 'a')]),)),
+                         (t.events_text, (Got([(1, 'a')]),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()

@@ -91,6 +91,8 @@ OUT_FILL, STACK_FILL, DES_FILL, ACC_FILL, HEAP_FILL = 0xaa, 0x5c, 0x3d, 0x2b, 0x
 OUT_SIZE, DES_SIZE, ACC_SIZE = 0x30, 0x28, 0x20
 EXC = 0xe0c0_0000_0001           # exception object token handed to landing pads
 def pattern(*key, n=32):
+    if type(n) is not int:
+        raise ValueError('pattern requires exact int n')
     """Deterministic stub bytes: sha256 stream keyed by the case words."""
     h, k = b'', 0
     while len(h) < n:
@@ -176,6 +178,8 @@ def fde_of(data, start):
 
 
 def sx(v, bits):
+    if type(v) is not int or type(bits) is not int:
+        raise ValueError('sx requires exact int v/bits')
     v &= (1 << bits) - 1
     return v - (1 << bits) if v >> (bits - 1) else v
 
@@ -426,6 +430,8 @@ def reloc_name(img, slot):
 
 
 def h16(b):
+    if type(b) not in (bytes, bytearray):
+        raise ValueError('h16 requires exact bytes/bytearray b')
     return hashlib.sha256(bytes(b)).hexdigest()[:16]
 
 
@@ -921,6 +927,8 @@ NUM = {0xca: (4, 'f32'), 0xcb: (8, 'f64'), 0xcc: (1, 'u8'), 0xcd: (2, 'u16'), 0x
 
 
 def be(buf, pos, n):
+    if type(buf) not in (bytes, bytearray) or type(pos) is not int or type(n) is not int:
+        raise ValueError('be requires exact bytes/bytearray buf and int pos/n')
     return int.from_bytes(buf[pos:pos + n], 'big')
 
 
@@ -939,6 +947,8 @@ class Unwound(Exception):
 
 
 def err_fields(tag, **extra):
+    if type(tag) is not int:
+        raise ValueError('err_fields requires exact int tag')
     f = {0: (8, 1), 8: (1, tag)}
     f.update({int(k[1:], 16): v for k, v in extra.items()})
     return f
@@ -1336,10 +1346,14 @@ def doc_text(tree):
 
 
 def hx(v):
+    if type(v) not in (int, str):
+        raise ValueError('hx requires exact int/str v')
     return v if isinstance(v, str) else '%#x' % v
 
 
 def case_row(c):
+    if type(c) is not dict:
+        raise ValueError('case_row requires exact dict c')
     return [c['buf'][:48].hex() + ('+%d' % (len(c['buf']) - 48) if len(c['buf']) > 48 else '') or '-',
             '-' if c['peek'] is None else '%x:%x' % c['peek'], '%x' % c['depth'],
             str(c.get('fail_alloc', '-'))]
@@ -1358,6 +1372,8 @@ def run_case(m, c, eofs, variant=None):
 
 
 def events_text(ev):
+    if type(ev) not in (list, tuple):
+        raise ValueError('events_text requires exact list/tuple ev')
     return ';'.join(','.join(hx(x) if isinstance(x, int) else (doc_text(x) if isinstance(x, tuple) else str(x))
                              for x in e) for e in ev) or '-'
 
