@@ -137,6 +137,8 @@ INDEFINITE = 0xFFF8000000000000
 
 
 def fdiv(left, right):
+    if type(left) is not float or type(right) is not float:
+        raise ValueError('fdiv requires exact float operands')
     """Double division with the IEEE rules x86 follows: a zero divisor gives a signed infinity or NaN, never an exception."""
     if right == 0:
         if left == 0 or left != left:
@@ -146,6 +148,8 @@ def fdiv(left, right):
 
 
 def sse_arith(op, left_bits, right_bits):
+    if type(op) is not str or type(left_bits) is not int or type(right_bits) is not int:
+        raise ValueError('sse_arith requires exact str op and int bits')
     """Scalar double add/sub/mul/div on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite value."""
     for bits in (left_bits, right_bits):
         if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
@@ -163,10 +167,14 @@ def sse_arith(op, left_bits, right_bits):
 
 
 def to_float(bits):
+    if type(bits) is not int:
+        raise ValueError('to_float requires exact int bits')
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
 def to_bits(value):
+    if type(value) is not float:
+        raise ValueError('to_bits requires exact float operand')
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -1205,10 +1213,14 @@ class ModelPanic(Exception):
 # ------------------------------- pure models --------------------------------
 
 def values_in_order(names):
+    if type(names) is not dict:
+        raise ValueError('values_in_order requires exact dict names')
     return [value for _, value in sorted(names.items())]
 
 
 def model_flag(arg, mut=None):
+    if type(arg) is not dict or (mut is not None and type(mut) is not str):
+        raise ValueError('model_flag requires exact dict arg and str mut')
     """Chunks the flag Display hands to the writer, or raises ModelPanic."""
     if arg["long"] is not None:
         return ["--", arg["long"]]
@@ -1218,6 +1230,8 @@ def model_flag(arg, mut=None):
 
 
 def delimiter_char(arg, mut=None):
+    if type(arg) is not dict or (mut is not None and type(mut) is not str):
+        raise ValueError('delimiter_char requires exact dict arg and str mut')
     if arg["flags"] & FLAG_DELIM and mut != "ignore_delim_flag":
         if arg["delim"] is None:
             raise ModelPanic("val_delim unwrap")
@@ -1226,6 +1240,8 @@ def delimiter_char(arg, mut=None):
 
 
 def model_option(arg, mut=None):
+    if type(arg) is not dict or (mut is not None and type(mut) is not str):
+        raise ValueError('model_option requires exact dict arg and str mut')
     chunks = []
     separator = "=" if arg["flags"] & FLAG_EQUALS else " "
     if mut == "equals_inverted":
@@ -1264,6 +1280,8 @@ def model_option(arg, mut=None):
 
 
 def model_positional(arg, mut=None):
+    if type(arg) is not dict or (mut is not None and type(mut) is not str):
+        raise ValueError('model_positional requires exact dict arg and str mut')
     delim = delimiter_char(arg, mut)
     multiple = bool(arg["flags"] & FLAG_MULTIPLE)
     names = arg["names"]
@@ -1284,6 +1302,8 @@ def model_positional(arg, mut=None):
 
 
 def model_name(arg, mut=None):
+    if type(arg) is not dict or (mut is not None and type(mut) is not str):
+        raise ValueError('model_name requires exact dict arg and str mut')
     """name_no_brackets: ('borrowed' | 'owned', text); raises ModelPanic on a missing delimiter or an empty map."""
     delim = delimiter_char(arg, mut)
     names = arg["names"]
@@ -1298,6 +1318,8 @@ def model_name(arg, mut=None):
 
 
 def apply_failure(chunks, fail_at):
+    if type(chunks) is not list or (fail_at is not None and type(fail_at) is not int):
+        raise ValueError('apply_failure requires exact list chunks and int fail_at')
     """Writer failure at the fail_at-th write: the earlier chunks were accepted, then the function reports failure."""
     if fail_at is not None and fail_at < len(chunks):
         return 1, chunks[:fail_at]
@@ -1307,6 +1329,8 @@ def apply_failure(chunks, fail_at):
 # ------------------------------ emulator rig --------------------------------
 
 def utf8(text):
+    if type(text) is not str:
+        raise ValueError('utf8 requires exact str text')
     return text.encode("utf-8")
 
 
@@ -1739,10 +1763,14 @@ def name_map(rng, limit):
 
 
 def shape_height(shape):
+    if type(shape) is not tuple:
+        raise ValueError('shape_height requires exact tuple shape')
     return 0 if shape[0] == "leaf" else 1 + shape_height(shape[1][0])
 
 
 def shape_count(shape):
+    if type(shape) is not tuple:
+        raise ValueError('shape_count requires exact tuple shape')
     if shape[0] == "leaf":
         return shape[1]
     return shape[2] + sum(shape_count(child) for child in shape[1])
@@ -1865,6 +1893,8 @@ def cases(kind, count, seed):
 
 
 def label(arg, fail_at):
+    if type(arg) is not dict or (fail_at is not None and type(fail_at) is not int):
+        raise ValueError('label requires exact dict arg and int fail_at')
     parts = ["L=%s" % ("-" if arg["long"] is None else arg["long"]),
              "S=%s" % ("-" if arg["short"] is None else "%x" % arg["short"]),
              "F=%x" % arg["flags"], "D=%s" % ("-" if arg["delim"] is None else "%x" % arg["delim"]),
@@ -1882,12 +1912,16 @@ def label(arg, fail_at):
 
 
 def shape_text(shape):
+    if type(shape) is not tuple:
+        raise ValueError('shape_text requires exact tuple shape')
     if shape[0] == "leaf":
         return str(shape[1])
     return "%d[%s]" % (shape[2], ",".join(shape_text(child) for child in shape[1]))
 
 
 def show(result):
+    if type(result) is not tuple:
+        raise ValueError('show requires exact tuple result')
     if result[0] in ("ok", "err", "borrowed", "owned"):
         return "%s|%s|live=%d" % (result[0], "│".join(result[1]), result[2])
     return "%s|%s" % (result[0], "│".join(result[1]))
@@ -2007,6 +2041,8 @@ MODEL_EQUIVALENT = {("name", "last_value"): "the branch runs only for a map with
 
 
 def equivalence_reason(func, va):
+    if type(va) is not int:
+        raise ValueError('equivalence_reason requires exact int va')
     return EQUIVALENT_SITES.get(va)
 
 
@@ -2150,6 +2186,8 @@ def method_slots(image, kind):
 
 
 def is_mem(operand, base=RDI):
+    if (operand is not None and type(operand) is not tuple) or type(base) is not int:
+        raise ValueError('is_mem requires exact tuple operand and int base')
     return operand is not None and operand[0] == "m" and operand[1] == base and operand[2] is None
 
 
@@ -2183,6 +2221,8 @@ def classify(rows):
 
 
 def le(blob, disp, width):
+    if type(blob) is not bytes or type(disp) is not int or type(width) is not int:
+        raise ValueError('le requires exact bytes blob and int disp/width')
     return int.from_bytes(blob[disp:disp + width], "little")
 
 
