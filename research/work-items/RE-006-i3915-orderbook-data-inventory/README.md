@@ -48,6 +48,28 @@ lists (rust-core 6, action-wire 3, foundation 2, vendored-crates 2, abci 1) and 
 0x23209b0, 0x2453a40, 0x25fe560, 0x2e30500). The list membership is a one-off join with the part lists, not part of the
 replay.
 
+## Which data is already compared
+
+[coverage.tsv](coverage.tsv) has one row per address of `data.tsv` with the registered data window (from
+`research/data-windows/*.json`) that contains it, written by `coverage.py --write`. As with slots, the window column
+is a snapshot and later registry changes are counted on stderr only. Output: [coverage.log](coverage.log).
+
+| Section and kind | Covered by a data window | Addresses |
+| --- | ---: | ---: |
+| `.rodata` constant or text | 522 | 1,360 |
+| `.data.rel.ro` vtable | 0 | 255 |
+| `.data.rel.ro` pointer table | 0 | 165 |
+| `.data.rel.ro` panic `Location` | 0 | 155 |
+| `.data` other | 0 | 4 |
+
+The covering windows belong to orderbook (504), library code under foundation (9), action-wire (8) and fees (1).
+No `.data.rel.ro` item that these functions use is compared yet. The registry allows such windows: the constants
+packet [RE-015-node115-constants-table-data-identity](../RE-015-node115-constants-table-data-identity/README.md)
+registers a `.data.rel.ro` string-slice table whose relocation fields are compared as relocations. A vtable window
+would need the same treatment: the size and alignment words raw, the drop and method words as relative relocations
+whose targets are the matched slot functions. Only the first byte of each address is looked up; the size of a
+`.rodata` item is not known, so a covered start does not prove the whole item is covered.
+
 ## How a vtable is recognised
 
 A row counts as a vtable when the first word is zero or a relocated pointer to an FDE start, the next two words are an
@@ -66,6 +88,7 @@ data reached through other data are missing. The size of each `.rodata` item is 
 ```sh
 python3 research/work-items/RE-006-i3915-orderbook-data-inventory/data.py
 python3 research/work-items/RE-006-i3915-orderbook-data-inventory/slots.py
+python3 research/work-items/RE-006-i3915-orderbook-data-inventory/coverage.py
 python3 tools/run_tests.py --only test_orderbook_i3915_data_inventory_115.py
 ```
 
@@ -74,5 +97,6 @@ Output: [offline.log](offline.log).
 
 ## Next
 
-Compare vtable words (size, align, drop and method order)
+Register `.data.rel.ro` windows for the 230 vtables whose slots are all registered, starting with those whose users
+are matched from source, then compare vtable words (size, align, drop and method order)
 with the ones emitted by the packets that match their users.
