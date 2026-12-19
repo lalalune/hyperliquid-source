@@ -171,5 +171,59 @@ class RegenerationTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(tool.BINARY.read_bytes()).hexdigest(), tool.SHA256)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(tool.fdiv(1.0, 2.0), 0.5)
+        self.assertEqual(tool.sse_arith('add', 0, 0), 0)
+        self.assertEqual(tool.to_float(0), 0.0)
+        self.assertEqual(tool.to_bits(1.0), 0x3FF0000000000000)
+        self.assertEqual(tool.pack_decimal(0, 0, 0), bytes(16))
+        self.assertEqual(tool.tree_capacity(0), 11)
+        self.assertTrue(tool.tree_fits(11, 0))
+        self.assertEqual(tool.lookup({'kind': 'ring', 'items': {1: 2}}, 1), 2)
+        self.assertEqual(tool.round_ref(0.5), 1.0)
+        self.assertEqual(tool.saturate_u64(7.0), 7)
+        for fn, args in ((tool.fdiv, (Real(1.0), 2.0)),
+                         (tool.fdiv, (1.0, True)),
+                         (tool.sse_arith, (Text('add'), 0, 0)),
+                         (tool.sse_arith, ('add', Va(0), 0)),
+                         (tool.sse_arith, ('add', 0, True)),
+                         (tool.to_float, (True,)),
+                         (tool.to_float, (Va(0),)),
+                         (tool.to_bits, (True,)),
+                         (tool.to_bits, (Real(1.0),)),
+                         (tool.pack_decimal, (True, 0, 0)),
+                         (tool.pack_decimal, (0, Va(0), 0)),
+                         (tool.pack_decimal, (0, 0, True)),
+                         (tool.tree_capacity, (True,)),
+                         (tool.tree_capacity, (Va(0),)),
+                         (tool.tree_children, (True, 1)),
+                         (tool.tree_children, (40, True)),
+                         (tool.lookup, (Map({'kind': 'ring', 'items': {1: 2}}), 1)),
+                         (tool.lookup, ({'kind': 'ring', 'items': {1: 2}}, True)),
+                         (tool.round_ref, (True,)),
+                         (tool.round_ref, (Real(0.5),)),
+                         (tool.saturate_u64, (True,)),
+                         (tool.saturate_u64, (Real(7.0),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()

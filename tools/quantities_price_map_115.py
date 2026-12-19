@@ -142,6 +142,8 @@ INDEFINITE = 0xFFF8000000000000
 
 
 def fdiv(left, right):
+    if type(left) not in (int, float) or type(right) not in (int, float):
+        raise ValueError('fdiv requires exact numeric left/right')
     """Double division with the IEEE rules x86 follows: a zero divisor gives a signed infinity or NaN, never an exception."""
     if right == 0:
         if left == 0 or left != left:
@@ -151,6 +153,8 @@ def fdiv(left, right):
 
 
 def sse_arith(op, left_bits, right_bits):
+    if type(op) is not str or type(left_bits) is not int or type(right_bits) is not int:
+        raise ValueError('sse_arith requires exact str op and int bits')
     """Scalar double add/sub/mul/div on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite value."""
     for bits in (left_bits, right_bits):
         if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
@@ -168,10 +172,14 @@ def sse_arith(op, left_bits, right_bits):
 
 
 def to_float(bits):
+    if type(bits) is not int:
+        raise ValueError('to_float requires exact int bits')
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
 def to_bits(value):
+    if type(value) not in (int, float):
+        raise ValueError('to_bits requires exact numeric value')
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -1203,6 +1211,8 @@ def signed_ok(value):
 
 
 def pack_decimal(flags, high, low_mid):
+    if type(flags) is not int or type(high) is not int or type(low_mid) is not int:
+        raise ValueError('pack_decimal requires exact int flags/high/low_mid')
     return struct.pack("<IIQ", flags, high, low_mid)
 
 
@@ -1210,6 +1220,8 @@ def pack_decimal(flags, high, low_mid):
 
 
 def tree_capacity(height):
+    if type(height) is not int:
+        raise ValueError('tree_capacity requires exact int height')
     capacity = LEAF_KEYS
     for _ in range(height):
         capacity = 12 * capacity + 11
@@ -1224,6 +1236,8 @@ def tree_minimum(height):
 
 
 def tree_children(count, height):
+    if type(count) is not int or type(height) is not int:
+        raise ValueError('tree_children requires exact int count/height')
     for children in range(2, 13):
         spare = count - (children - 1)
         if spare >= children * tree_minimum(height - 1) and -(-spare // children) <= tree_capacity(height - 1):
@@ -1294,6 +1308,8 @@ class Layout:
 
 
 def lookup(spec, key):
+    if type(spec) is not dict or type(key) is not int:
+        raise ValueError('lookup requires exact dict spec and int key')
     """The value stored under key in a container spec, or None; an empty tree root counts as absent."""
     if spec["kind"] == "tree" and not spec["root"]:
         return None
@@ -1304,6 +1320,8 @@ def lookup(spec, key):
 
 
 def round_ref(value):
+    if type(value) not in (int, float):
+        raise ValueError('round_ref requires exact numeric value')
     """x + copysign(0.49999999999999994, x), then truncate toward zero; non-finite values pass through."""
     if math.isnan(value) or math.isinf(value):
         return value
@@ -1314,6 +1332,8 @@ def round_ref(value):
 
 
 def saturate_u64(value):
+    if type(value) not in (int, float):
+        raise ValueError('saturate_u64 requires exact numeric value')
     if value < 0:
         return 0
     if value > SAT_LIMIT:
