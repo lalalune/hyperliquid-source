@@ -21,7 +21,10 @@ Re-derives from the pinned ELF, read as data and never executed:
 6. Shared tail 0x2ade44f..0x2ade482 stores stack+0xe0..0xf8 to rbx. rbx = state+0x98 is set at 0x2addf9c
    before the arms split, and no instruction in either arm's linear range writes rbx.
 7. Stale copy 0x2add838..0x2add884 is an exact-length four-byte copy of state+0xa0/+0xa8 (the +0x98
-   vector), with pointer 1 when empty.
+   vector), with pointer 1 when empty. 0x2add884..0x2add8e6 writes the result as (len, copy, len): the
+   capacity word is the spilled +0xa8 length, whatever the source capacity is. The source capacity
+   [rbx] (rbx = state+0x98 from 0x2add754) is read once, at 0x2add8a0, to size the source release
+   through slot 0x64df4a0. Added after review: the first version pinned only the allocation size.
 8. Explicit roots at startup 0x5644fd0 (slot 0x64e74d0): NEG/JNO on the first word, then the
    (cap, ptr, len) words are copied into the configuration at stack+0x128+0x10 without a call or loop.
 9. UseLocal 0x2b42262..0x2b422a3 calls the same collector into stack+0x430 and moves its three words.
@@ -66,6 +69,9 @@ RIP = re.compile(r'rip ([+-]) (0x[0-9a-f]+)')
 RBX = {x86_const.X86_REG_RBX, x86_const.X86_REG_EBX, x86_const.X86_REG_BX, x86_const.X86_REG_BL,
        x86_const.X86_REG_BH}
 R15 = {x86_const.X86_REG_R15, x86_const.X86_REG_R15D, x86_const.X86_REG_R15W, x86_const.X86_REG_R15B}
+R14 = {x86_const.X86_REG_R14, x86_const.X86_REG_R14D, x86_const.X86_REG_R14W, x86_const.X86_REG_R14B}
+RBP = {x86_const.X86_REG_RBP, x86_const.X86_REG_EBP, x86_const.X86_REG_BP, x86_const.X86_REG_BPL}
+MEMORY = re.compile(r'\w+ ptr \[([^\]]+)\]')
 
 
 def decode(image, start, end):
@@ -296,9 +302,12 @@ def derive(image):
     require(not late, 'shared tail', 'rbx written at ' + ', '.join(map(hex, late)))
     require(image.fde(0x2add838) == image.fde(0x2ade34e) == image.fde(0x2addf9c), 'shared tail', 'one FDE')
 
-    # 7. Stale copy of the +0x98 vector.
-    stale, _ = decode(image, 0x2add838, 0x2add884)
+    # 7. Stale copy of the +0x98 vector. The result triple is (len, copy, len): the capacity word comes
+    #    from the +0xa8 length, and the +0x98 capacity word is read once, to size the source release.
+    #    0x2add754 is where both stale branches set rbx = state + 0x98 (RE-012-node115-gossip-join-roots).
+    stale, stale_writes = decode(image, 0x2add754, 0x2add8e6)
     expect(stale, 'stale copy', {
+        0x2add754: 'add rbx, 0x98',
         0x2add838: 'mov rax, qword ptr [rsp + 0x10]',
         0x2add83d: 'mov rbp, qword ptr [rax + 0xa8]',
         0x2add844: 'test rbp, rbp',
@@ -306,13 +315,48 @@ def derive(image):
         0x2add850: 'lea r14, [rbp*4]',
         0x2add858: 'mov rdi, r14',
         0x2add85b: 'call qword ptr [0x64df480]',
+        0x2add86a: 'mov r15, rax',
         0x2add86d: 'mov rdi, rax',
         0x2add870: 'mov rsi, r13',
         0x2add873: 'mov rdx, r14',
         0x2add876: 'call qword ptr [0x64df508]',
         0x2add87e: 'mov r15d, 1',
+        0x2add884: 'mov qword ptr [rsp + 0x1f0], rbp',
+        0x2add8a0: 'mov rsi, qword ptr [rbx]',
+        0x2add8a6: 'mov rbx, qword ptr [rsp + 0x10]',
+        0x2add8ad: 'mov rdi, qword ptr [rbx + 0xa0]',
+        0x2add8b4: 'shl rsi, 2',
+        0x2add8ba: 'call qword ptr [0x64df4a0]',
+        0x2add8c4: 'mov r14, qword ptr [rsp + 0x1f0]',
+        0x2add8cc: 'mov rax, qword ptr [rsp + 0x208]',
+        0x2add8d4: 'mov qword ptr [rax], r14',
+        0x2add8d7: 'mov qword ptr [rax + 8], r15',
+        0x2add8db: 'mov qword ptr [rax + 0x10], r14',
     })
     require(root[0x2addf90] == 'mov rax, qword ptr [rsp + 0x10]', 'stale copy', 'state pointer')
+    require(relative.get(0x64df4a0) == 0x635de30, 'stale copy', 'release slot')
+    exits = {va: t for va, t in stale.items() if va >= 0x2add838 and t.startswith('j')}
+    require(exits == {0x2add847: 'je 0x2add87e', 0x2add864: 'je 0x2ade696', 0x2add87c: 'jmp 0x2add884',
+                      0x2add8ab: 'je 0x2add8c0', 0x2add8e1: 'jmp 0x2adfcfd'}, 'stale copy', f'branches {exits}')
+    for register, low, high, allowed in ((RBX, 0x2add754, 0x2add8a6, []), (RBP, 0x2add83d, 0x2add899, []),
+                                         (R15, 0x2add86a, 0x2add8e6, [0x2add87e]),
+                                         (R14, 0x2add8c4, 0x2add8e6, [])):
+        found = written(stale_writes, low, high, register)
+        require(found == allowed, 'stale copy', 'register written at ' + ', '.join(map(hex, found)))
+    spills = [va for va, t in stale.items() if va >= 0x2add838 and t.startswith('mov qword ptr [rsp + 0x1f0]')]
+    require(spills == [0x2add884], 'stale copy', f'stack+0x1f0 written at {spills}')
+    # Every memory operand of the copy that is neither a stack slot nor an absolute (rip-made) slot.
+    census = {}
+    for va, t in stale.items():
+        found = [m.group(0) for m in MEMORY.finditer(t) if not m.group(1).startswith(('rsp', '0x'))]
+        if va >= 0x2add838 and found:
+            census[va] = ', '.join(found)
+    require(census == {0x2add83d: 'qword ptr [rax + 0xa8]', 0x2add849: 'qword ptr [rax + 0xa0]',
+                       0x2add8a0: 'qword ptr [rbx]', 0x2add8ad: 'qword ptr [rbx + 0xa0]', 0x2add8c0: 'byte ptr [rbp]',
+                       0x2add8d4: 'qword ptr [rax]', 0x2add8d7: 'qword ptr [rax + 8]',
+                       0x2add8db: 'qword ptr [rax + 0x10]'}, 'stale copy',
+            'memory operands ' + ', '.join(f'{va:#x} {text}' for va, text in census.items()))
+    facts['stale_result'] = '(len [state+0xa8], copy, len); [state+0x98] only sizes the source release'
 
     # 8. Explicit roots move into the configuration.
     require(relative.get(0x64e74d0) == 0x5644fd0, 'explicit move', 'startup slot')
@@ -393,6 +437,8 @@ def controls(image):
         ('validator arm writes rbx', [(0x2ade339, bytes.fromhex('4c89f39090'))], 'shared tail'),
         ('tail stores xmm1', [(0x2ade481, b'\x0b')], 'shared tail'),
         ('stale copy stride 8', [(0x2add853, b'\xed')], 'stale copy'),
+        ('stale result capacity word from rsi', [(0x2add8d4, b'\x48')], 'stale copy'),
+        ('extra source read through rbx after the copy', [(0x2add894, bytes.fromhex('488b431090'))], 'stale copy'),
         ('explicit roots stored at +0x18', [(0x56453ff, b'\x40')], 'explicit move'),
         ('collector result length from +0x448', [(0x2b42299, b'\x48')], 'use local'),
     ]

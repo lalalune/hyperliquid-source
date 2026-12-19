@@ -25,8 +25,9 @@ while the model's `GossipConfigInner::for_roots` converts a `Vec<Ipv4Addr>`.
 Keep the model's `Ipv4Addr` boundary. Do not change the types of `prepare`, `LocalStatusPlan`,
 `resolve_join` or `default_for_chain`. The two element types have the same layout. The model's
 conversion keeps the buffer, capacity, order and duplicates, as the #115 move does. Every copy
-#115 makes has exact length, and so does every model copy. A new test pins all of this, and four
-model mutations show that the test is sensitive to it. Changing the types would alter no
+#115 makes has exact length, whatever capacity its source has, and so does every model copy. A
+new test pins all of this, and five model mutations show that the test is sensitive to it.
+Changing the types would alter no
 behavior and would touch `default_for_chain` alone at 26 call sites in 21 Rust files. Those
 include packet drivers whose outputs are pinned.
 
@@ -44,7 +45,7 @@ include packet drivers whose outputs are pinned.
 | `0x25eade0..0x25eade9` (FDE) | `mov rdi, [rdi]`; `jmp [0x64e1068]`; `0x64e1068` relocated to `0x16885f0` | The field is `Ipv4Addr`: [RE-002](../RE-002-node115-address-display-source/README.md) rebuilds `0x16885f0` from Rust 1.95.0 `Ipv4Addr` Display. |
 | `0x2ade2d0..0x2ade449` | collector `call 0x3d6dc40` with `rdi = rsp+0xe0`; message `(0x605a0b, 0x31)` = `using validator node ips`; template `0x43460d` has no `root_node_ips`; three formatter pairs, none `0x2600010` | The validator arm writes the same stack vector and never prints it. |
 | `0x2ade44f..0x2ade482` | `[rbx+0x10] = [rsp+0xf0]`; `movups [rbx], [rsp+0xe0]`; no `rbx` write after `0x2addf9c` in either decoded arm | One tail stores either arm's vector in slot `+0x98`, as [local-status-round](../RE-012-node115-local-status-round/README.md) records. |
-| `0x2add838..0x2add884` | `rbp = [state+0xa8]`, `r13 = [state+0xa0]`, alloc `rbp*4`, `memcpy`; empty `r15 = 1` | A stale decision copies the `+0x98` vector at exact length. |
+| `0x2add754..0x2add8e6` | `rbx = state+0x98` at `0x2add754`; `rbp = [state+0xa8]`, `r13 = [state+0xa0]`, alloc `rbp*4`, `memcpy`; empty `r15 = 1`; `[rsp+0x1f0] = rbp`; the source capacity `[rbx]` is read once, at `0x2add8a0`, to size the release of `[state+0xa0]` through slot `0x64df4a0`; the result is stored as `(r14, r15, r14)` with `r14 = [rsp+0x1f0]` | A stale decision copies the `+0x98` vector at exact length. The copy's capacity word is the length, whatever capacity the source had. |
 | `0x5644feb..0x5644ffc`, `0x56453e4..0x5645449` | `neg [rdx]` / `jno 0x56453e4`; `[rsp+0x148] = [rdx+0x10]`, `movups [rsp+0x138], [rdx]`; no call or branch; config base `rsp+0x128` | Startup (slot `0x64e74d0` → `0x5644fd0`) moves the explicit `(cap, ptr, len)` words into `root_node_ips` (`+0x10`) unchanged. |
 | `0x2b42262..0x2b422a3` | `call 0x3d6dc40` with `rdi = rsp+0x430`, then the three words move to `[rsp+0x10]`, `rbp`, `r12` | `UseLocal` hands the collector result on without copying it (see [join roots](../RE-012-node115-gossip-join-roots/README.md)). |
 
@@ -81,16 +82,29 @@ entries with a repeated address in a capacity-7 buffer:
   copies them again at capacity 3, with duplicates and order kept.
 - `validator_lists_move_without_a_copy` checks that `prepare` without roots, and `resolve_join` on
   `UseLocal`, keep the collected buffer and capacity 7.
+- `stale_validator_plan_is_copied_at_exact_length` keeps a validator list with capacity 7 in the
+  plan, as the validator arm stores the collector's vector in `+0x98`. A stale join then copies it
+  into a new buffer at capacity 3.
 
-[`model_controls.py`](model_controls.py) applies four mutations, one at a time, and restores the
+[`model_controls.py`](model_controls.py) applies five mutations, one at a time, and restores the
 sources each time:
 
 - `for_roots` copies;
 - `prepare` over-allocates;
 - the stale arm reserves capacity;
-- `prepare` copies the validators.
+- `prepare` copies the validators;
+- the stale arm keeps the source capacity.
 
 Each mutation fails exactly its named tests.
+
+### Review fix
+
+Review found that the first version did not pin the stale copy for a source with spare capacity.
+Replacing `peers.clone()` with a copy that keeps `peers.capacity()` passed every test, because the
+only stale join ran on a plan built by `prepare`'s exact-length copy of the roots. The fourth test
+and the fifth mutation close that gap. `verify.py` now also decodes `0x2add754..0x2add8e6`: it pins
+the `(len, copy, len)` result write and checks that `[state+0x98]` is read only to size the
+release. Two new corruption controls cover these checks.
 
 ## Remaining differences and unknowns
 
@@ -114,13 +128,13 @@ CARGO_TARGET_DIR=work/target python3 research/work-items/RE-012-node115-startup-
 
 These need Python 3 with capstone 5 and Rust 1.95.0, and they run offline. `verify.py` checks the
 binary digest through `tools/x86_115.load_image`. It then mutates copies of the image in memory
-for 17 corruption controls. Each control must be rejected by the check it names.
+for 19 corruption controls. Each control must be rejected by the check it names.
 
 ## Results and limitations
 
-- `verify.py`: all observations above hold, and 17 of 17 corruption controls are rejected.
-- Tests: 3 of 3 pass in debug and in release.
-- Model controls: 4 of 4 mutations fail exactly their named tests, and the sources are restored.
+- `verify.py`: all observations above hold, and 19 of 19 corruption controls are rejected.
+- Tests: 4 of 4 pass in debug and in release.
+- Model controls: 5 of 5 mutations fail exactly their named tests, and the sources are restored.
 - No progress gate is requested. This settles a type question; it adds no matched bytes.
 
 Next question: what does collector `0x3d6dc40` read from state `+0xb9a` and `+0xd88`, and in what
