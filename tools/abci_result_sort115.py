@@ -397,9 +397,21 @@ def constants(data, secs):
     return result
 
 
+def _exact_constants(c, keys):
+    if type(c) is not dict or any(type(c.get(key)) is not int
+                                  or not 0 <= c[key] <= U64_MAX for key in keys):
+        raise ValueError('sort constants must be exact unsigned words')
+    return c
+
+
 def classify_buffer(n, c):
     if type(n) is not int or n < 0 or n > U64_MAX:
         raise ValueError('count outside unsigned 64-bit range')
+    _exact_constants(c, ('entry_count_cap', 'stack_threshold',
+                         'small_mode_threshold', 'row_shift',
+                         'maximum_allocation_bytes'))
+    if c['row_shift'] > 64:
+        raise ValueError('sort constants must be exact unsigned words')
     half = n - (n >> 1)
     computed = max(min(n, c['entry_count_cap']), half)
     mode = n < c['small_mode_threshold']
@@ -417,6 +429,7 @@ def classify_buffer(n, c):
 def min_run(n, c):
     if type(n) is not int or n < 0 or n > U64_MAX:
         raise ValueError('count outside unsigned 64-bit range')
+    _exact_constants(c, ('minrun_threshold', 'minrun_cap'))
     if n < 2:
         return None
     if n < c['minrun_threshold']:
@@ -427,6 +440,11 @@ def min_run(n, c):
 
 
 def scan_run(rows):
+    if type(rows) not in (list, tuple) or any(
+            type(item) not in (list, tuple) or len(item) < 1
+            or type(item[0]) is not int or not 0 <= item[0] <= U64_MAX
+            for item in rows):
+        raise ValueError('invalid synthetic row')
     if not rows:
         return 0, 'empty'
     if len(rows) == 1:
@@ -442,8 +460,10 @@ def scan_run(rows):
 
 
 def validate_sorted_rows(rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid synthetic row')
     for index, item in enumerate(rows):
-        if len(item) != 2 or type(item[0]) is not int or not 0 <= item[0] <= U64_MAX:
+        if type(item) not in (list, tuple) or len(item) != 2 or type(item[0]) is not int or not 0 <= item[0] <= U64_MAX:
             raise ValueError('invalid synthetic row')
         if index and rows[index - 1][0] > item[0]:
             raise ValueError('synthetic run is not sorted')
