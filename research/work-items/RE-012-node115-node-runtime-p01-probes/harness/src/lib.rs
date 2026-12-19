@@ -97,3 +97,43 @@ pub mod b280 {
     #[inline(never)]
     pub fn keep() -> usize { glue5(outer) ^ glue3(inner) ^ pin::<Stream>() ^ pin::<X>() ^ pin::<W>() ^ pin::<Leaf<303, 191>>() ^ pin::<Leaf<304, 191>>() ^ pin::<Leaf<305, 191>>() }
 }
+
+pub mod c297 {
+    use std::hint::black_box;
+    use super::a280::{leaf, Leaf, Z};
+    unsafe extern "C" { fn free(p: *mut u8); }
+    #[repr(C)]
+    pub struct Must { z: (Z<310, 0>, Z<310, 1>, Z<310, 2>, Z<310, 3>, Z<310, 4>, Z<310, 5>, Z<310, 6>, Z<310, 7>, Z<310, 8>, Z<310, 9>, Z<310, 10>, Z<310, 11>), p: [u64; 2] }
+    #[repr(C)]
+    pub struct Opts { outlive: Must, inner: *mut u8 }
+    impl Drop for Opts { fn drop(&mut self) { unsafe { free(self.inner) } } }
+    #[repr(C)]
+    pub struct Db { z: (Z<313, 0>, Z<313, 1>, Z<313, 2>, Z<313, 3>, Z<313, 4>, Z<313, 5>, Z<313, 6>, Z<313, 7>, Z<313, 8>, Z<313, 9>, Z<313, 10>, Z<313, 11>), p: [u64; 28] }
+    async fn cfut() {
+        leaf::<311, 4>().await;
+        std::future::ready(()).await;
+        let h: Option<std::num::NonZeroU64> = black_box(None);
+        let h2: Option<std::num::NonZeroU64> = black_box(None);
+        let s: String = black_box(String::new());
+        let g: [u64; 2] = black_box([0; 2]);
+        leaf::<312, 54>().await;
+        black_box(s);
+        black_box((h, h2, g));
+    }
+    async fn bfut(f: bool) { cfut().await; black_box(f); }
+    async fn afut() { bfut(black_box(true)).await; }
+    pub async fn outer(u: [u64; 8]) {
+        black_box(u);
+        let opts = Opts { outlive: Must { z: (Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0)), p: [0; 2] }, inner: black_box(std::ptr::null_mut()) };
+        let path: String = black_box(String::new());
+        let db = Db { z: (Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0), Z(0)), p: [0; 28] };
+        afut().await;
+        black_box((&opts, &path, &db));
+    }
+    fn pin<T>() -> usize { black_box(std::ptr::drop_in_place::<T> as *const () as usize) }
+    fn glue<A, F>(_: fn(A) -> F) -> usize { pin::<F>() }
+    fn glue0<F>(_: fn() -> F) -> usize { pin::<F>() }
+    #[inline(never)]
+    pub fn keep() -> usize { glue(outer) ^ glue0(afut) ^ glue(bfut) ^ glue0(cfut) ^ pin::<Must>() ^ pin::<Db>() ^ pin::<Leaf<311, 4>>() ^ pin::<Leaf<312, 54>>() }
+}
+
