@@ -40,8 +40,17 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def _exact_bytes(value, name):
+    # Evidence is the documented plain buffer: a bytes/bytearray
+    # subclass spells the body/frame/transfer it yields through
+    # slicing and equality.
+    need(type(value) in (bytes, bytearray), name + ' must be exact bytes')
+    return value
+
+
 def decode(body):
     """Strictly decode this supported instruction stream; reject any other encoding."""
+    body = _exact_bytes(body, 'body')
     need(len(body) == SIZE, 'body extent changed')
     rows, pos, branches = [], 0, []
     for raw, text in OPS:
@@ -60,6 +69,8 @@ def decode(body):
 
 
 def frame(raw, cie):
+    raw = _exact_bytes(raw, 'FDE')
+    cie = _exact_bytes(cie, 'CIE')
     need(len(raw) == 20 and raw[:8] == bytes.fromhex('100000007cbe2200'), 'FDE header changed')
     begin, length = struct.unpack_from('<iI', raw, 8)
     need(FDE+8+begin == START and length == SIZE, 'FDE start/extent changed')
@@ -71,6 +82,9 @@ def frame(raw, cie):
 
 
 def decode_call(raw, site, target):
+    raw = _exact_bytes(raw, 'direct transfer')
+    need(type(site) is int and type(target) is int,
+         'direct transfer site/target must be exact integers')
     need(len(raw) == 5 and raw[0] in (0xe8, 0xe9), 'invalid direct relative transfer')
     actual = site+5+struct.unpack_from('<i',raw,1)[0]
     need(actual == target, 'direct transfer target changed')
@@ -80,7 +94,9 @@ def decode_call(raw, site, target):
 def model(x, base, index, count):
     """Register-level rule, including all unsigned 64-bit wraparound."""
     mask = (1 << 64)-1
-    if not all(isinstance(v,int) and 0 <= v <= mask for v in (x,base,index,count)):
+    # Exact u64 words: isinstance admitted bool (count=True took
+    # the one-span arm) and int subclasses spelling the registers.
+    if not all(type(v) is int and 0 <= v <= mask for v in (x,base,index,count)):
         raise ValueError('expected four u64 words')
     if count == 0:
         first = end = wrap = 0
@@ -95,6 +111,8 @@ def model(x, base, index, count):
 
 
 def collect(m):
+    need(type(m) in (bytes, bytearray, mmap.mmap),
+         'image must be exact bytes')
     need(len(m) == 105896032 and sha(m) == DIGEST, 'node #115 size or SHA-256 mismatch')
     need(m[:6] == b'\x7fELF\x02\x01' and struct.unpack_from('<H',m,18)[0] == 62,
          'expected ELF64 little-endian x86-64')
