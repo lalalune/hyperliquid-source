@@ -245,6 +245,37 @@ def test_group_and_element_shapes_refused():
     # Parse failure still returns before any groups shape check.
     assert keyed_group_sum(b"x", 1, "not-groups") == (False, None)
 
+def test_bytes_subclass_key_refused():
+    # A bytes/bytearray subclass overriding __bytes__ would make
+    # bytes(text) spell a different key than the stored bytes
+    # (Evil(b"1") parsed as 999), silently summing for the wrong
+    # key byte. Exact buffer types still parse, including a
+    # memoryview over wider elements.
+    class EvilBytes(bytes):
+        def __bytes__(self):
+            return b"999"
+
+    class EvilBytearray(bytearray):
+        def __bytes__(self):
+            return b"7"
+
+    for bad in (EvilBytes(b"1"), EvilBytearray(b"1")):
+        for call in (lambda: parse_decimal_u64(bad),
+                     lambda: keyed_group_sum(bad, 1, [[(1, 10)]]),
+                     lambda: format_result(bad, 1, [[(1, 10)]])):
+            try:
+                call()
+            except TypeError:
+                pass
+            else:
+                raise AssertionError(
+                    "bytes subclass accepted: %r" % (bad,))
+    assert parse_decimal_u64(b"1") == (True, 1, b"")
+    assert parse_decimal_u64(bytearray(b"1")) == (True, 1, b"")
+    assert parse_decimal_u64(memoryview(b"1")) == (True, 1, b"")
+    assert keyed_group_sum(b"1", 1, [[(1, 10)]]) == (True, 10)
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
