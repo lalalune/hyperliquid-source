@@ -113,5 +113,10 @@ disconnected_anyhow_macro | 3053 3021 False 588 580 487 536
 disconnected_let_binding | 3053 3021 False 588 580 487 536
 limit_bound_before_timeout | 3053 3021 False 588 580 487 536
 
+$ python3 controls.py TARGET landed anyhow_format_args anyhow_format_args_not_inline_always   (added 2026-12-18)
+landed | 3053 3021 False 588 580 487 536
+anyhow_format_args | 3053 3021 False 588 580 487 536
+anyhow_format_args_not_inline_always | 3053 2860 False 588 560 432 497
+
 $ python3 baseline.py   (registered body: chunk-write rebuilt.hex offset 1418, 2968 bytes)
 {"native_bytes": 3053, "rebuilt_bytes": 2968, "raw_equal": false, "native_instructions": 588, "rebuilt_instructions": 572, "equal_instructions": 500, "equal_ignoring_registers_and_stack_slots": 541}
