@@ -182,6 +182,55 @@ where
     }
 }
 
+/// How many peers are asked at once: the take limit 2 that the only caller
+/// of the producer 0x5b311b0, the consensus server future 0x5a79730, stores
+/// at 0x5a7a23e (RE-012-i3911-peer-ask-producer).
+pub const PEERS_ASKED: usize = 2;
+
+/// The peers to ask, as the #115 producer 0x5b311b0 selects them: in the
+/// given order, every candidate unequal to `own` (#115 compares all 20
+/// bytes of its records), until `limit` are taken. Candidates equal to
+/// `own` do not count towards the limit, and repeated candidates are kept.
+pub fn peers_to_ask<A: PartialEq>(
+    candidates: impl IntoIterator<Item = A>,
+    own: &A,
+    limit: usize,
+) -> Vec<A> {
+    candidates
+        .into_iter()
+        .filter(|candidate| candidate != own)
+        .take(limit)
+        .collect()
+}
+
+/// Ask up to [`PEERS_ASKED`] peers other than `own` and take the first
+/// response, as 0x5a79730 does: the producer builds one unpolled ask per
+/// selected peer, in order, and [`first_peer_response`] drives them. With no
+/// peer selected there is nothing to drive and this returns `None`; #115
+/// then skips the select (0x5a7a275..0x5a7a278) and takes another path.
+pub fn ask_peers<A, E, F, Fut>(
+    candidates: impl IntoIterator<Item = A>,
+    own: &A,
+    ask: F,
+) -> Option<FirstPeerResponse<Fut>>
+where
+    A: PartialEq,
+    F: FnMut(A) -> Fut,
+    Fut: Future<Output = Result<Vec<E>, PeerReply<E>>>,
+{
+    let asks: Vec<Fut> = peers_to_ask(candidates, own, PEERS_ASKED)
+        .into_iter()
+        .map(ask)
+        .collect();
+    if asks.is_empty() {
+        None
+    } else {
+        Some(first_peer_response(asks))
+    }
+}
+
+#[cfg(test)]
+mod ask_producer_115;
 #[cfg(test)]
 mod replay_115;
 #[cfg(test)]
