@@ -274,11 +274,15 @@ def relative_relocations(data, sec, wanted):
 
 
 def check_window(raw, expected_hash):
+    if type(raw) is not bytes or type(expected_hash) is not str:
+        raise ValueError('window bytes and hash must be exact')
     if hashlib.sha256(raw).hexdigest() != expected_hash:
         raise ValueError('selected instruction bytes differ')
 
 
 def decode_transfer(va, raw):
+    if type(va) is not int or type(raw) is not bytes:
+        raise ValueError('transfer address and bytes must be exact')
     if len(raw) >= 5 and raw[0] in (0xe8, 0xe9):
         size = 5
         kind = 'call_rel32' if raw[0] == 0xe8 else 'jump_rel32'
@@ -346,6 +350,8 @@ def startup_model(mode, format_nonzero, config_sentinel, router_nonzero, followu
 
 
 def compare_mask(left, right):
+    if type(left) is not bytes or type(right) is not bytes:
+        raise ValueError('comparison operands must be exact bytes')
     if len(left) != 32 or len(right) != 32:
         raise ValueError('comparison operands must each have 32 bytes')
     return sum((left[i] == right[i] and left[i + 16] == right[i + 16]) << i
