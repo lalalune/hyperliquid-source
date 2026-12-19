@@ -27,6 +27,7 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use crate::block_log_scan::{core_writer_element, ExecutionStatus, ScannedLogs};
+use crate::block_nonces::IncludedNonces;
 use crate::block_receipts::ResultGas;
 use crate::core_writer_gate::CoreWriterUserState;
 use crate::db_adapter::{CommitError, EvmDatabaseCommit, KECCAK_EMPTY};
@@ -378,6 +379,9 @@ pub struct BlockOutput {
     pub gas_used: u64,
     /// Gas used per transaction sender, each total saturating (`0x2db27d0` / `0x24221d0`).
     pub gas_by_address: BTreeMap<Address, u64>,
+    /// Sender -> nonce of its last accepted transaction (`0x2dc89a0`); the other lane's pool is pruned
+    /// with it (`crate::block_nonces`).
+    pub nonce_by_sender: IncludedNonces,
     /// `(index into the input transactions, receipt)` for every included transaction.
     pub receipts: Vec<(usize, Receipt)>,
     pub rejected: Vec<(usize, TxRejection)>,
@@ -615,10 +619,13 @@ pub fn build_evm_block_and_apply_l1_effects(
     let mut rejected = Vec::new();
     let mut deposits = Vec::new();
     let mut actions = Vec::new();
+    let mut nonce_by_sender = IncludedNonces::new();
     let mut failure = None;
     for (i, tx) in txs.iter().enumerate() {
         match exec.transact(tx, &mut precompiles, &warm) {
             Ok(receipt) => {
+                // 0x29a80a1..0x29a8127: every accepted transaction, before its receipt row.
+                nonce_by_sender.record(tx.caller, tx.nonce);
                 let (d, a) = extract_l1_effects(
                     i,
                     &tx.hash,
@@ -657,6 +664,7 @@ pub fn build_evm_block_and_apply_l1_effects(
         block_gas_limit: kind.gas_limit(),
         gas_used,
         gas_by_address,
+        nonce_by_sender,
         receipts,
         rejected,
         l1_effects: effects,
