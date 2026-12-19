@@ -34,6 +34,40 @@ Relocation rows are the source window's rows. Many source bodies have operands f
 their rows omit those fields; the missing ones come from decoding the source window and carry
 `filled_in_source`. Such operands are wrong at the copy's address and count as unequal bytes.
 
+### Operand fields filled from the source window
+
+`placed()` in `search.py` then fills the fields that reach the source window's own referent. The value is
+the source window's operand as #115 links it, moved by the distance between the two windows. A field that
+names the same offset inside its own function keeps the source window's value. Fields whose referents
+differ keep the compiled bytes, including equivalent referents at other addresses and relaxed GOTPCRELX
+fields. The fill is the `RE-002-node115-deps-wave-copies` method. No byte of the copy goes into the body,
+and outside the filled fields the body is the compiled one.
+`--register` fills every record it writes. `--fill GROUP` fills the registered records without a new search.
+Filled bodies are written to `placed-strict.bin` and `placed-differing.bin`. Each such record keeps the compiled
+excerpt under `compiled_source` and lists the filled offsets in `filled_fields`. `--check` rebuilds every
+filled body from the compiled one. It requires every other byte to be unchanged, and rejects each first
+filled field moved by +8.
+
+A window that another packet re-sourced in place under its own evidence (same id, extent and digest) is kept
+as it is and its record is not filled. Today that is only `node115-dcopy-3c6f090`, the Bridge2 `collect_seq`
+rebuild of RE-001-i3917-bridge-dispatcher-helpers. An hourly `--register` had overwritten it with the
+RE-010 source. It is restored here from 6c8f24d1d6.
+
+| Group | Records | Bytes | Raw-equal, compiled body | Raw-equal, filled | Filled fields (windows) | Raw-equal windows |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| strict | 1,444 | 661,133 | 606,694 | 637,662 (+30,968) | 8,302 (1,223) | 27 → 370 |
+| differing | 1,787 | 1,036,975 | 948,609 | 985,774 (+37,165) | 9,834 (1,216) | 0 → 0 |
+
+The filled fields are 5,651 + 4,824 GOT loads, 2,048 + 2,436 calls (`.text` and `.plt`) and 603 + 2,574 PC32
+data fields (strict + differing). The 23,471 bytes of strict copies that remain unequal are fields whose
+referent is an equivalent function or object at another address.
+
+`FROZEN` in `search.py` lists seven copies that other packets freeze with their compiled source and byte
+counts. RE-004-node115-qty-aggregate-ratio freezes 0x5afb3b0, RE-004-i3908-b16-token-flag-maps 0x54c8980
+and RE-004-i3908-b5-prices-at-precision 0x5a00b00 and 0x5a00cc0. RE-004-node115-wei-two-leg-settle freezes
+0x55debb0, and test_collections_peer_relocations_115 freezes 0x5bd0470 and 0x4529a30. These keep the
+compiled body until those packets accept the filled one.
+
 ## Owners
 
 `owners.py` places each copy by its own evidence and falls back to the source window's owner only when there
@@ -214,6 +248,8 @@ exact copy. That packet's other 38 verdicts are not reviewed here.
 P=research/work-items/RE-001-node115-exact-copy-registration
 python3 $P/search.py --search             # about two minutes; ignores this packet's own windows
 python3 $P/search.py --withheld
+python3 $P/search.py --fill strict        # also part of --register; writes placed-strict.bin
+python3 $P/search.py --fill differing
 python3 $P/search.py --check strict
 python3 $P/search.py --check differing
 python3 -m unittest tests.test_exact_copy_registration_115 -v
@@ -221,3 +257,6 @@ python3 -m unittest tests.test_exact_copy_registration_115 -v
 
 Python 3.12 and capstone 5.0.7. `offline.log` has the output. A later search gives other counts once other
 packets register or remove windows.
+
+`--register` and `--fill` rewrite `placed-strict.bin` and `placed-differing.bin`. The shards point into them,
+so commit both with `strict.json`, `differing.json` and `MANIFEST.sha256`.
