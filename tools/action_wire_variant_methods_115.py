@@ -53,6 +53,14 @@ def check_arm_classes(rows):
     call through one slot, and lumping zero-byte and other prefixes together
     would credit an inventory whose other-prefix count is nonzero.
     """
+    if type(rows) is not list or any(
+            type(r) is not list or len(r) != 8 or type(r[0]) is not int
+            or any(type(v) is not str for v in r[1:])
+            or (r[3] == 'indirect-call' and (not r[6] or not r[7]))
+            for r in rows):
+        raise ValueError('check_arm_classes requires exact rows: a list of '
+                         '[int, str, str, str, str, str, str, str] with '
+                         'non-empty slot/target on indirect-call arms')
     call_rows = [r for r in rows if r[3] == 'indirect-call']
     calls = len(call_rows)
     zero = sum(r[3] == 'zero-byte-local-prefix' for r in rows)
