@@ -139,5 +139,45 @@ class DexKindStateCodecTest(unittest.TestCase):
         self.assertEqual(struct.calcsize('<Q'), 8)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        self.assertEqual(tool.u64(-1), (1 << 64) - 1)
+        self.assertEqual(tool.sx(0x80, 8), -128)
+        self.assertEqual(tool.recon_classify(b'Main'), 0)
+        self.assertEqual(tool.recon_visitor(b'Hip3'), ('ok', 0x109))
+        self.assertEqual(tool.esc(b'\x01'), '01')
+        self.assertEqual(tool.fmt_log([('grow', 1, 2)]), 'grow(1+2)')
+        self.assertEqual(tool.tsv(['a'], [['b']]), 'a\nb\n')
+        for fn, args in ((tool.u64, (True,)),
+                         (tool.u64, (Va(1),)),
+                         (tool.sx, (True, 8)),
+                         (tool.sx, (0x80, Va(8))),
+                         (tool.recon_classify, (Blob(b'Main'),)),
+                         (tool.recon_classify, (bytearray(b'Main'),)),
+                         (tool.recon_visitor, (Blob(b'Hip3'),)),
+                         (tool.esc, (Blob(b'\x01'),)),
+                         (tool.esc, (bytearray(b'\x01'),)),
+                         (tool.fmt_log, (Keys([('grow', 1, 2)]),)),
+                         (tool.build, (Blob(b'x'),)),
+                         (tool.build, (bytearray(b'x'),)),
+                         (tool.tsv, (Keys(['a']), [['b']])),
+                         (tool.tsv, (['a'], Keys([['b']]))),
+                         (tool.render, (Map({'a': 1}),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()

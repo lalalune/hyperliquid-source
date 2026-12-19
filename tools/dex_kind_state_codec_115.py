@@ -95,10 +95,14 @@ class Reject(Exception):
 
 
 def u64(x):
+    if type(x) is not int:
+        raise ValueError('u64 requires exact int operand')
     return x & MASK
 
 
 def sx(value, bits):
+    if type(value) is not int or type(bits) is not int:
+        raise ValueError('sx requires exact int value and bits')
     value &= (1 << bits) - 1
     return value - (1 << bits) if value >> (bits - 1) else value
 
@@ -692,10 +696,14 @@ def recon_serialize(copy, flag, value, cap, length, fail_at, variant=None):
 
 
 def recon_classify(text):
+    if type(text) is not bytes:
+        raise ValueError('recon_classify requires exact bytes text')
     return NAMES.index(text) if text in NAMES else None
 
 
 def recon_visitor(text):
+    if type(text) is not bytes:
+        raise ValueError('recon_visitor requires exact bytes text')
     tag = recon_classify(text)
     return ('err', None) if tag is None else ('ok', 0x09 | (tag << 8))
 
@@ -829,10 +837,14 @@ def visitor_inputs():
 
 
 def esc(b):
+    if type(b) is not bytes:
+        raise ValueError('esc requires exact bytes operand')
     return b.hex() if b else '-'
 
 
 def fmt_log(log):
+    if type(log) is not list:
+        raise ValueError('fmt_log requires exact list log')
     parts = []
     for e in log:
         if e[0] == 'grow':
@@ -843,6 +855,8 @@ def fmt_log(log):
 
 
 def build(data):
+    if type(data) is not bytes:
+        raise ValueError('build requires exact bytes data')
     if hashlib.sha256(data).hexdigest() != SHA115:
         raise Reject('input is not node #115')
     image = Image(data)
@@ -1050,6 +1064,8 @@ def build(data):
 
 
 def tsv(header, rows):
+    if type(header) not in (list, tuple) or type(rows) is not list:
+        raise ValueError('tsv requires exact list/tuple header and list rows')
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
@@ -1058,6 +1074,8 @@ CASE_HEADER = ('serializer', 'flag', 'value', 'capacity', 'length', 'fail_at', '
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     f = result['functions']
     keys = list(f[0].keys())
     return {
