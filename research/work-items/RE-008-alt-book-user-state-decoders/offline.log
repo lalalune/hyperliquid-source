@@ -1,0 +1,102 @@
+$ cargo +1.95.0 build --release --offline --target x86_64-unknown-linux-gnu   (16 codegen units, see README)
+error: linking with `cc` failed: exit status: 1
+          >>> referenced by addr2line.39b02397e671b2d1-cgu.0
+          >>>               /home/user/tmp/vendored-crates-p03/t16b/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.addr2line-a79a8816d9fd6004.addr2line.39b02397e671b2d1-cgu.0.rcgu.o.rcgu.o:(addr2line::line::path_push)
+          >>> referenced by alt_state_decode.218343a182e140fe-cgu.01
+          >>>               /home/user/tmp/vendored-crates-p03/t16b/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode-1704eca068e60bb2.alt_state_decode.218343a182e140fe-cgu.01.rcgu.o.rcgu.o:(<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::collections::btree::node::marker::LeafOrInternal>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::vec::into_iter::IntoIter<(alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>)>>, alloc::alloc::Global>)
+          >>> referenced by alt_state_decode.218343a182e140fe-cgu.01
+          >>>               /home/user/tmp/vendored-crates-p03/t16b/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode-1704eca068e60bb2.alt_state_decode.218343a182e140fe-cgu.01.rcgu.o.rcgu.o:(<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::collections::btree::node::marker::LeafOrInternal>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::vec::into_iter::IntoIter<(alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>)>>, alloc::alloc::Global>)
+          >>> referenced 1469 more times
+          rust-lld: error: undefined symbol: _rjem_sdallocx
+          >>> referenced by alt_state_decode.218343a182e140fe-cgu.01
+          >>>               /home/user/tmp/vendored-crates-p03/t16b/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode-1704eca068e60bb2.alt_state_decode.218343a182e140fe-cgu.01.rcgu.o.rcgu.o:(<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::collections::btree::node::marker::LeafOrInternal>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::vec::into_iter::IntoIter<(alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>)>>, alloc::alloc::Global>)
+          >>> referenced by alt_state_decode.218343a182e140fe-cgu.01
+          >>>               /home/user/tmp/vendored-crates-p03/t16b/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode-1704eca068e60bb2.alt_state_decode.218343a182e140fe-cgu.01.rcgu.o.rcgu.o:(<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::collections::btree::node::marker::LeafOrInternal>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::vec::into_iter::IntoIter<(alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>)>>, alloc::alloc::Global>)
+          >>> referenced by alt_state_decode.218343a182e140fe-cgu.01
+          >>>               /home/user/tmp/vendored-crates-p03/t16b/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode-1704eca068e60bb2.alt_state_decode.218343a182e140fe-cgu.01.rcgu.o.rcgu.o:(<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::collections::btree::node::marker::LeafOrInternal>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>, alloc::vec::into_iter::IntoIter<(alt_state_decode::AbciDigest, alt_state_decode::ValueState<alt_state_decode::CValidator, alt_state_decode::Validator, alt_state_decode::Signature>)>>, alloc::alloc::Global>)
+          >>> referenced 10687 more times
+          rust-lld: error: undefined symbol: _rjem_realloc
+          >>> referenced by alloc.rs:135 (library/alloc/src/alloc.rs:135)
+          >>>               /home/user/tmp/vendored-crates-p03/t16b/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o.rcgu.o:(<core::cell::once::OnceCell<core::result::Result<addr2line::function::Functions<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>, gimli::read::Error>>>::try_init::<<core::cell::once::OnceCell<core::result::Result<addr2line::function::Functions<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>, gimli::read::Error>>>::get_or_init<<addr2line::function::LazyFunctions<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::borrow::{closure#0}>::{closure#0}, !>)
+          >>> referenced by alloc.rs:135 (library/alloc/src/alloc.rs:135)
+          >>>               /home/user/tmp/vendored-crates-p03/t16b/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o.rcgu.o:(<core::cell::once::OnceCell<core::result::Result<addr2line::function::Functions<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>, gimli::read::Error>>>::try_init::<<core::cell::once::OnceCell<core::result::Result<addr2line::function::Functions<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>, gimli::read::Error>>>::get_or_init<<addr2line::function::LazyFunctions<gimli::read::endian_slice::EndianSlice<gimli::endianity::LittleEndian>>>::borrow::{closure#0}>::{closure#0}, !>)
+          >>> referenced by alt_state_decode_bin.ea3c1439f6af886d-cgu.0
+          >>>               /home/user/tmp/vendored-crates-p03/t16b/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode_bin.ea3c1439f6af886d-cgu.0.rcgu.o:(<alloc::raw_vec::RawVecInner>::finish_grow (.llvm.15926962117219772757))
+          >>> referenced 104 more times
+          rust-lld: error: undefined symbol: _rjem_rallocx
+          >>> referenced by alt_state_decode_bin.ea3c1439f6af886d-cgu.0
+          >>>               /home/user/tmp/vendored-crates-p03/t16b/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode_bin.ea3c1439f6af886d-cgu.0.rcgu.o:(<alloc::raw_vec::RawVecInner>::finish_grow (.llvm.15926962117219772757))
+          >>> referenced by alt_state_decode_bin.ea3c1439f6af886d-cgu.2
+          >>>               /home/user/tmp/vendored-crates-p03/t16b/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode_bin.ea3c1439f6af886d-cgu.2.rcgu.o:(__rustc::__rust_realloc)
+          >>> referenced by alloc.rs:135 (library/alloc/src/alloc.rs:135)
+          >>>               /home/user/tmp/vendored-crates-p03/t16b/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o.rcgu.o:(<alloc::raw_vec::RawVecInner>::finish_grow)
+          >>> referenced 1 more times
+          rust-lld: error: undefined symbol: _rjem_mallocx
+          >>> referenced by alt_state_decode_bin.ea3c1439f6af886d-cgu.0
+          >>>               /home/user/tmp/vendored-crates-p03/t16b/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode_bin.ea3c1439f6af886d-cgu.0.rcgu.o:(<alloc::raw_vec::RawVecInner>::finish_grow (.llvm.15926962117219772757))
+          >>> referenced by alt_state_decode_bin.ea3c1439f6af886d-cgu.2
+          >>>               /home/user/tmp/vendored-crates-p03/t16b/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.alt_state_decode_bin.ea3c1439f6af886d-cgu.2.rcgu.o:(__rustc::__rust_alloc)
+          >>> referenced by alloc.rs:95 (library/alloc/src/alloc.rs:95)
+          >>>               /home/user/tmp/vendored-crates-p03/t16b/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o.rcgu.o:(<alloc::raw_vec::RawVecInner>::finish_grow)
+          >>> referenced 1 more times
+          rust-lld: error: undefined symbol: _rjem_calloc
+          >>> referenced by alloc.rs:178 (library/alloc/src/alloc.rs:178)
+          >>>               /home/user/tmp/vendored-crates-p03/t16b/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-447783568a0d00c9.std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o.rcgu.o:(<std::backtrace_rs::symbolize::gimli::stash::Stash>::allocate)
+          collect2: error: ld returned 1 exit status
+error: could not compile `alt_state_decode_bin` (bin "alt_state_decode_bin") due to 1 previous error
+
+$ python3 research/work-items/RE-008-alt-book-user-state-decoders/compare.py --check $OUT/x86_64-unknown-linux-gnu/release/deps
+0x191f8e0 3667 (User, BookUserState) open equal outside 37 fields, 0 fields disagree, {'function': 15, 'got-function': 9, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 10}, callees equal/different/elsewhere [13, 2, 1]
+    callee 0x1a03ff0 has 2078 bytes in #115 and 2083 here: <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<alt_state_decode::HexBytes>
+    callee 0x23faf80 has 84 bytes in #115 and 715 here: <alt_state_decode::book::BookUserState<alt_state_decode::book::PerpMarket> as serde_core::de::Deserialize>::deserialize::<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>
+0x1925700 3667 (User, BookUserState) open equal outside 37 fields, 0 fields disagree, {'function': 15, 'got-function': 9, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 10}, callees equal/different/elsewhere [13, 2, 1]
+    callee 0x1a03ff0 has 2078 bytes in #115 and 2083 here: <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<alt_state_decode::HexBytes>
+    callee 0x23fade0 has 84 bytes in #115 and 715 here: <alt_state_decode::book::BookUserState<alt_state_decode::book::PerpMarket> as serde_core::de::Deserialize>::deserialize::<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>
+0x194c500 7583 UserStateSerde open equal outside 90 fields, 0 fields disagree, {'constant': 8, 'function': 44, 'got-function': 23, 'jump-table': 3, 'plt-or-data': 1, 'relocated-data': 11}, callees equal/different/elsewhere [36, 4, 1]
+    callee 0x24722c0 has 730 bytes in #115 and 730 here: <alloc::collections::btree::map::BTreeMap<alt_state_decode::book::BookOrderKey, alloc::collections::btree::set_val::SetValZST> as core::ops::drop::Drop>::drop
+0x1a31200 7583 UserStateSerde open equal outside 90 fields, 0 fields disagree, {'constant': 8, 'function': 44, 'got-function': 23, 'jump-table': 3, 'plt-or-data': 1, 'relocated-data': 11}, callees equal/different/elsewhere [36, 4, 1]
+    callee 0x24722c0 has 730 bytes in #115 and 730 here: <alloc::collections::btree::map::BTreeMap<alt_state_decode::book::BookOrderKey, alloc::collections::btree::set_val::SetValZST> as core::ops::drop::Drop>::drop
+0x30cfe00 3667 (User, BookUserState) open equal outside 37 fields, 0 fields disagree, {'function': 15, 'got-function': 9, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 10}, callees equal/different/elsewhere [9, 6, 1]
+    callee 0x3013600 has 69 bytes in #115 and 69 here: core::ptr::drop_in_place::<core::result::Result<(alt_state_decode::User, alt_state_decode::book::BookUserState<alt_state_decode::book::PerpMarket>), rmp_serde::decode::Error>>
+    callee 0x30273d0 has 56 bytes in #115 and 56 here: core::ptr::drop_in_place::<rmp_serde::decode::Error>
+    callee 0x32e36c0 has 2078 bytes in #115 and 2083 here: <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<alt_state_decode::HexBytes>
+    callee 0x38d03a0 has 84 bytes in #115 and 715 here: <alt_state_decode::book::BookUserState<alt_state_decode::book::PerpMarket> as serde_core::de::Deserialize>::deserialize::<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>
+0x3157750 7583 UserStateSerde open equal outside 90 fields, 0 fields disagree, {'constant': 8, 'function': 44, 'got-function': 23, 'jump-table': 3, 'plt-or-data': 1, 'relocated-data': 11}, callees equal/different/elsewhere [32, 8, 1]
+    callee 0x300d650 has 68 bytes in #115 and 68 here: core::ptr::drop_in_place::<core::result::Result<alt_state_decode::book::UserStateSerde<alt_state_decode::book::PerpMarket>, rmp_serde::decode::Error>>
+    callee 0x30273d0 has 56 bytes in #115 and 56 here: core::ptr::drop_in_place::<rmp_serde::decode::Error>
+    callee 0x392f8e0 has 730 bytes in #115 and 730 here: <alloc::collections::btree::map::BTreeMap<alt_state_decode::book::BookOrderKey, alloc::collections::btree::set_val::SetValZST> as core::ops::drop::Drop>::drop
+0x31a8300 7583 UserStateSerde open equal outside 90 fields, 0 fields disagree, {'constant': 8, 'function': 44, 'got-function': 23, 'jump-table': 3, 'plt-or-data': 1, 'relocated-data': 11}, callees equal/different/elsewhere [32, 8, 1]
+    callee 0x300d6a0 has 68 bytes in #115 and 68 here: core::ptr::drop_in_place::<core::result::Result<alt_state_decode::book::UserStateSerde<alt_state_decode::book::PerpMarket>, rmp_serde::decode::Error>>
+    callee 0x30273d0 has 56 bytes in #115 and 56 here: core::ptr::drop_in_place::<rmp_serde::decode::Error>
+    callee 0x392f8e0 has 730 bytes in #115 and 730 here: <alloc::collections::btree::map::BTreeMap<alt_state_decode::book::BookOrderKey, alloc::collections::btree::set_val::SetValZST> as core::ops::drop::Drop>::drop
+0x32823e0 3667 (User, BookUserState) open equal outside 37 fields, 0 fields disagree, {'function': 15, 'got-function': 9, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 10}, callees equal/different/elsewhere [9, 6, 1]
+    callee 0x30135b0 has 69 bytes in #115 and 69 here: core::ptr::drop_in_place::<core::result::Result<(alt_state_decode::User, alt_state_decode::book::BookUserState<alt_state_decode::book::PerpMarket>), rmp_serde::decode::Error>>
+    callee 0x30273d0 has 56 bytes in #115 and 56 here: core::ptr::drop_in_place::<rmp_serde::decode::Error>
+    callee 0x32e36c0 has 2078 bytes in #115 and 2083 here: <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<alt_state_decode::HexBytes>
+    callee 0x38d0540 has 84 bytes in #115 and 715 here: <alt_state_decode::book::BookUserState<alt_state_decode::book::PerpMarket> as serde_core::de::Deserialize>::deserialize::<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>
+0x4a20980 7583 UserStateSerde open equal outside 90 fields, 0 fields disagree, {'constant': 8, 'function': 44, 'got-function': 23, 'jump-table': 3, 'plt-or-data': 1, 'relocated-data': 11}, callees equal/different/elsewhere [34, 6, 1]
+    callee 0x4a44620 has 2126 bytes in #115 and 2310 here: <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alloc::collections::btree::set::BTreeSet<_> as serde_core::de::Deserialize>::deserialize::SeqVisitor<alt_state_d
+    callee 0x5242f10 has 730 bytes in #115 and 730 here: <alloc::collections::btree::map::BTreeMap<alt_state_decode::book::BookOrderKey, alloc::collections::btree::set_val::SetValZST> as core::ops::drop::Drop>::drop
+0x4ab2f30 3667 (User, BookUserState) open equal outside 37 fields, 0 fields disagree, {'function': 15, 'got-function': 9, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 10}, callees equal/different/elsewhere [13, 2, 1]
+    callee 0x4981a70 has 2078 bytes in #115 and 2083 here: <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<alt_state_decode::HexBytes>
+    callee 0x5918260 has 84 bytes in #115 and 715 here: <alt_state_decode::book::BookUserState<alt_state_decode::book::PerpMarket> as serde_core::de::Deserialize>::deserialize::<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>
+0x4b17350 3667 (User, BookUserState) open equal outside 37 fields, 0 fields disagree, {'function': 15, 'got-function': 9, 'jump-table': 2, 'plt-or-data': 1, 'relocated-data': 10}, callees equal/different/elsewhere [13, 2, 1]
+    callee 0x4981a70 has 2078 bytes in #115 and 2083 here: <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<alt_state_decode::HexBytes>
+    callee 0x5918400 has 84 bytes in #115 and 715 here: <alt_state_decode::book::BookUserState<alt_state_decode::book::PerpMarket> as serde_core::de::Deserialize>::deserialize::<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>
+0x4c02160 7583 UserStateSerde open equal outside 90 fields, 0 fields disagree, {'constant': 8, 'function': 44, 'got-function': 23, 'jump-table': 3, 'plt-or-data': 1, 'relocated-data': 11}, callees equal/different/elsewhere [34, 6, 1]
+    callee 0x4a44620 has 2126 bytes in #115 and 2310 here: <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alloc::collections::btree::set::BTreeSet<_> as serde_core::de::Deserialize>::deserialize::SeqVisitor<alt_state_d
+    callee 0x5242f10 has 730 bytes in #115 and 730 here: <alloc::collections::btree::map::BTreeMap<alt_state_decode::book::BookOrderKey, alloc::collections::btree::set_val::SetValZST> as core::ops::drop::Drop>::drop
+$ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-008-alt-book-user-state-decoders --write $OUT/x86_64-unknown-linux-gnu/release/deps
+('foundation', '') 4 4260
+('foundation', 'rust-alloc') 7 8922
+('foundation', 'rust-core') 35 10128
+('foundation', 'vendored-crates') 18 61927
+('orderbook', '') 6 45498
+windows 70 bytes 130735 {'already registered': 46855, 'operand or attribution check': 23}
+$ python3 research/work-items/RE-008-alt-book-user-state-decoders/select.py
+kept 12 bytes 67500 raw equal 64628 unique bodies 2 dropped {'already registered': 46855, 'operand or attribution check': 23, 'outside plan select (not reviewed here)': 58}
+$ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-008-alt-book-user-state-decoders --register
+registered {'research/byte-windows/dep-vendored-crates-06.json': 6, 'research/byte-windows/fp-orderbook.json': 6}
+$ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-008-alt-book-user-state-decoders --verify
+verified 12 windows 67500 bytes 64628 raw-equal
+$ overlaps.py   (no output: no overlapping node115 windows)
