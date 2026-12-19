@@ -88,3 +88,12 @@ fn validator_profiles_are_text_converted_in_another_crate() {
     assert!(serde_json::from_str::<BTreeSet<ValidatorProfile>>(&format!(r#"["5-{v}"]"#)).is_err());
     assert!(serde_json::from_str::<BTreeSet<ValidatorProfile>>(&format!(r#"["x-{v}-{v}"]"#)).is_err());
 }
+
+#[test]
+fn status_address_has_no_newtype_layer() {
+    use deps_requests::json;
+    let a = "0x0000000000000000000000000000000000000001";
+    assert!(json(&format!(r#"{{"type":"validatorL1Status","v":"{a}"}}"#)));
+    assert!(json(r#"{"type":"validatorL1Status","v":null}"#));
+    assert!(!json(r#"{"type":"validatorL1Status","v":"0x01"}"#), "twenty bytes");
+}

@@ -13,21 +13,22 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <time>
 test priority_rate_limit ... ok
 test request_fields_are_required ... ok
-test raw_transaction_bytes ... ok
 test oracle_config_spot_map_defaults ... ok
+test raw_transaction_bytes ... ok
 test defaults_read_from_the_target_and_token_pairs ... ok
 test validator_profiles_are_text_converted_in_another_crate ... ok
+test status_address_has_no_newtype_layer ... ok
 test trailing_options_may_be_absent_and_templates_nest_three_newtypes ... ok
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <time>
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <time>
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <time>
     Finished `release` profile [optimized] target(s) in <time>
     Finished `release` profile [optimized] target(s) in <time>
-    Finished `release` profile [optimized] target(s) in <time>
+    Finished `release` profile [optimized] target(s) in 1m 02s
 $ python3 research/work-items/RE-002-node115-deps-wave-deployments/census.py --write A B
 2 identical builds; excluded {}
-verified {"fdes": 68, "bytes": 310126, "raw_equal_bytes": 288965, "shapes": 33}
+verified {"fdes": 71, "bytes": 312085, "raw_equal_bytes": 290859, "shapes": 34}
 $ python3 research/work-items/RE-002-node115-deps-wave-deployments/census.py
-verified {"fdes": 68, "bytes": 310126, "raw_equal_bytes": 288965, "shapes": 33}
+verified {"fdes": 71, "bytes": 312085, "raw_equal_bytes": 290859, "shapes": 34}
 $ python3 -m unittest tests/test_deps_wave_deployments_115.py -v
 test_changed_instruction_extent_or_mask (tests.test_deps_wave_deployments_115.DeploymentTests.test_changed_instruction_extent_or_mask) ... ok
 test_first_party_location_is_rejected (tests.test_deps_wave_deployments_115.DeploymentTests.test_first_party_location_is_rejected) ... ok
