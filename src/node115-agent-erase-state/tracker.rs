@@ -118,10 +118,6 @@ impl Allowance {
             Self::Volume(v) => 10 + (v / 10_000_000_000).min(70),
         }
     }
-
-    fn limit(self) -> u64 {
-        3 + 2 * self.bonus()
-    }
 }
 
 // Public owner constants compared at 0x3be761e..0x3be76ae.
@@ -186,6 +182,20 @@ pub(super) fn write_approved(
     if blocked(tracker, owner) {
         return (0x173, None);
     }
+    approve_named(tracker, owner, name, next, now, allowance.bonus())
+}
+
+/// Apply 0x3be7200, the named write behind the pending-owner and zero-key
+/// checks. R9 carries the bonus; the row limit saturates at u64::MAX.
+pub fn approve_named(
+    tracker: &mut Tracker,
+    owner: Address,
+    name: alloc::string::String,
+    next: MainAgent,
+    now: Moment,
+    bonus: u64,
+) -> (u16, Option<u64>) {
+    let key = next.address;
     if !(1..=16).contains(&name.len()) {
         return (0x56, None);
     }
@@ -203,7 +213,7 @@ pub(super) fn write_approved(
         let displaced = core::mem::replace(&mut row.agent, next);
         schedule(tracker, owner, displaced.address, now);
     } else {
-        let cap = allowance.limit();
+        let cap = bonus.saturating_mul(2).saturating_add(3);
         if rows.len() as u64 >= cap && !UNLIMITED.contains(&owner) {
             return (0x5a, Some(cap));
         }
