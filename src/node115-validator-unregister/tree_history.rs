@@ -37,6 +37,9 @@ pub fn last_key<'a>(
         return Ok(0);
     }
     let mut height = word(header, 16)?;
+    if height > 64 {
+        return Err(InvalidHistory::Bounds);
+    }
     loop {
         let node =
             if address == 0 { None } else { resolve(address) }.ok_or(InvalidHistory::Bounds)?;
