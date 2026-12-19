@@ -641,6 +641,11 @@ def encoding_constants(data, sec_rows):
 def encode_uint(value, c):
     if type(value) is not int or not 0 <= value <= U64_MAX:
         raise ValueError('value outside unsigned 64-bit range')
+    if (any(type(c[key]) is not int for key in
+            ('uint_positive_limit', 'uint_u8_limit', 'uint_u16_limit',
+             'uint_u32_limit'))
+            or any(type(marker) is not int for marker in c['uint_markers'])):
+        raise ValueError('encoding constants must be exact int')
     if value < c['uint_positive_limit']:
         return bytes((value,))
     for limit, marker, width in zip((c['uint_u8_limit'], c['uint_u16_limit'],
@@ -654,6 +659,10 @@ def encode_uint(value, c):
 def map_header(count, c):
     if type(count) is not int or not 0 <= count < (1 << 32):
         raise ValueError('map count outside 32-bit range')
+    if any(type(c[key]) is not int for key in
+           ('map_small_limit', 'map_small_base', 'map16_marker',
+            'map32_marker')):
+        raise ValueError('encoding constants must be exact int')
     if count < c['map_small_limit']:
         return bytes((c['map_small_base'] | count,))
     if count < (1 << 16):
@@ -662,6 +671,9 @@ def map_header(count, c):
 
 
 def short_string(value, c):
+    if (type(c['string_small_limit']) is not int
+            or type(c['string_small_base']) is not int):
+        raise ValueError('encoding constants must be exact int')
     if type(value) is not bytes or len(value) >= c['string_small_limit']:
         raise ValueError('expected a short byte string')
     return bytes((c['string_small_base'] | len(value),)) + value
@@ -744,6 +756,11 @@ def checked_selector(data, sec_rows, relocations):
 def select_suffix(key, selector):
     if type(key) is not bytes:
         raise ValueError('key must be bytes')
+    if (any(type(selector[field]) is not int for field in
+            ('key_length', 'key_first_u64', 'key_last_u16'))
+            or type(selector['matched_suffix']) is not str
+            or type(selector['other_suffix']) is not str):
+        raise ValueError('selector constants must be exact')
     if len(key) != selector['key_length']:
         return selector['other_suffix']
     difference = ((int.from_bytes(key[:8], 'little') ^ selector['key_first_u64']) |
