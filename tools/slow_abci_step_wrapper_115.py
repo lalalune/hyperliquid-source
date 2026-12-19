@@ -30,6 +30,7 @@ import argparse
 import json
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -46,7 +47,7 @@ FREEZE_SLOT, FREEZE_CELL, WRITER_SLOT, WRITER = 0x64ebc88, 0x64fdd00, 0x64e09e8,
 PANIC_SLOT, PANIC_FMT_SLOT = 0x64df730, 0x64df6b8
 ASSERT_LOC = 0x64aa278
 
-FIXED = {
+FIXED = MappingProxyType({
     # 0x59ec200: engine value, guard result byte, visor values, freeze test
     0x59ec27f: '4c8b6950',              # mov r13, [rcx+0x50]           (engine value)
     0x59ec2b4: '498b8550040000',        # mov rax, [r13+0x450]          (box)
@@ -77,7 +78,7 @@ FIXED = {
     0x5a06103: '48c78424e00000001b000000',  # len 27
     0x5a06135: '48c744242823000000',    # len 35
     0x5a0614b: 'ba01000000',            # mov edx, 1
-}
+})
 REFERENCES = (
     # (instruction va, prefix, length, target)
     (0x59ec2a8, b'\xe8', 5, GUARD),
@@ -97,20 +98,30 @@ REFERENCES = (
     (0x5a061ff, b'\x48\x8d\x3d', 7, 0x44c993),
     (0x5a06212, b'\xff\x15', 6, PANIC_FMT_SLOT),
 )
-RELOCATIONS = {FREEZE_SLOT: FREEZE_CELL, WRITER_SLOT: WRITER, ASSERT_LOC: 0x4318d3}
-STRINGS = {
+RELOCATIONS = MappingProxyType({FREEZE_SLOT: FREEZE_CELL, WRITER_SLOT: WRITER, ASSERT_LOC: 0x4318d3})
+STRINGS = MappingProxyType({
     0x929b14: b'assertion failed: freeze_height >= self.locus.context.height()',
     0x4318d3: b'l1/src/exchange/exchange.rs',
     0x93a5dd: b'/tmp/evm_db_bad_abci_digest',
     0x93a5f8: b'/tmp/abci_state_bad_abci_digest.rmp',
     0x44c993: b'\x1fcomputed abci digest at height=',
-}
-CALLERS = {WRAPPER: [0x4fcae48], GUARD: [0x54439ad, 0x59ec2a8], INNER: [0x5618630],
-           STEP_A: [0x5a05fc9, 0x5a0901f], SAVE: [0x5a06150, 0x5a6deb8]}
+})
+CALLERS = MappingProxyType({WRAPPER: (0x4fcae48,), GUARD: (0x54439ad, 0x59ec2a8),
+                            INNER: (0x5618630,), STEP_A: (0x5a05fc9, 0x5a0901f),
+                            SAVE: (0x5a06150, 0x5a6deb8)})
 
 
 def freeze_changed(old_tag, old_value, new_tag, new_value):
     """The byte stored at result +0xf8 (0x5a05fd9..0x5a060d4), as a model."""
+    for tag in (old_tag, new_tag):
+        if type(tag) is not int or tag not in (0, 1):
+            raise ValueError("freeze Option tag must be exact 0 or 1")
+    for value in (old_value, new_value):
+        if type(value) is not int:
+            raise ValueError("freeze height must be an exact integer")
+    # Heights are qwords at box +0x10f0: read them at native width.
+    old_value &= (1 << 64) - 1
+    new_value &= (1 << 64) - 1
     if new_tag & old_tag:
         return int(old_value != new_value)
     return int(bool(new_tag | old_tag))
@@ -133,7 +144,7 @@ def bind(data, fdes):
     if (line, col) != (607, 17):
         raise ValueError('assertion Location changed')
     for target, expect in CALLERS.items():
-        if direct_calls(data, target) != expect:
+        if direct_calls(data, target) != list(expect):
             raise ValueError(f'direct callers of {target:#x} changed')
     starts = {f['start'] for f in fdes}
     if not {WRAPPER, GUARD, INNER, STEP_A} <= starts:
