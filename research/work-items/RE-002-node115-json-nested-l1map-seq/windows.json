@@ -1,0 +1,1662 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-002",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "summary": {
+  "targets": 6,
+  "windows": 5,
+  "bytes": 10550,
+  "raw_equal_bytes": 10126,
+  "non_relocation_bytes": 10070,
+  "distinct_bodies": 2,
+  "relocations": 120,
+  "bindings": {
+   "GLOB_DAT memcpy": 5,
+   "Location": 10,
+   "RELATIVE": 10,
+   "callee equals compiled callee": 85,
+   "registered": 10
+  },
+  "rejected": 1
+ },
+ "records": [
+  {
+   "id": "node115-json-nested-l1map-seq-25217f0",
+   "start": 38934512,
+   "end": 38936622,
+   "body": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>>>",
+   "replaces": [
+    "node115-dcopy-25217f0"
+   ],
+   "equivalent_bodies": [
+    "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::SpotMarket>>>>"
+   ],
+   "source_offset": 13700,
+   "source_body_sha256": "213a331c000fccd28100cb5d457313698dca51f437026cacf6746f202933e813",
+   "target_body_sha256": "0138c745a4e957dc09dc1b4cd38fbea86ee38ffe896145a9e18966a98169b798",
+   "comparison": {
+    "bytes": 2110,
+    "raw_equal_bytes": 2016,
+    "relocation_bytes": 96,
+    "non_relocation_bytes": 2014,
+    "equal_non_relocation_bytes": 2014,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "relocations": [
+    {
+     "offset": 238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 531,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 821,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 929,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1236,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1350,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1489,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1525,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1561,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1597,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1633,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1669,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1705,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1885,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1972,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2002,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2035,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2071,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2087,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2093,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2100,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2106,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 238,
+     "symbol": "memcpy",
+     "va": "0x64df508",
+     "bound": "GLOB_DAT memcpy"
+    },
+    {
+     "offset": 342,
+     "symbol": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>> as core::iter::traits::iterator::Iterator>::next",
+     "va": "0x2385b20",
+     "bound": "registered node115-rsc-2385b20 node offsets [580, 582]"
+    },
+    {
+     "offset": 531,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 710,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 821,
+     "symbol": "trading_state_encoders_one::hex::serialize_raw::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+     "va": "0x2630fd0",
+     "bound": "registered node115-re008-hex-2630fd0"
+    },
+    {
+     "offset": 929,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1236,
+     "symbol": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>>",
+     "va": "0x256d980",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1350,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1489,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1525,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1561,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1597,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1633,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1669,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1705,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1885,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1972,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 2002,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 2035,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 2071,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 2087,
+     "symbol": "Location",
+     "va": "0x6433900",
+     "bound": [
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 2093,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow",
+     "va": "0x64df848",
+     "bound": "RELATIVE 0x1681e40"
+    },
+    {
+     "offset": 2100,
+     "symbol": "Location",
+     "va": "0x64338d0",
+     "bound": [
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 2106,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow",
+     "va": "0x64df520",
+     "bound": "RELATIVE 0x1681da0"
+    }
+   ]
+  },
+  {
+   "id": "node115-json-nested-l1map-seq-2529130",
+   "start": 38965552,
+   "end": 38967662,
+   "body": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>>>",
+   "replaces": [
+    "node115-dcopy-2529130"
+   ],
+   "equivalent_bodies": [
+    "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::SpotMarket>>>>"
+   ],
+   "source_offset": 13700,
+   "source_body_sha256": "213a331c000fccd28100cb5d457313698dca51f437026cacf6746f202933e813",
+   "target_body_sha256": "388ccab21eed3e093f9f1832fa4b3810ed00e7bd71255a503af8ddbb9dde0812",
+   "comparison": {
+    "bytes": 2110,
+    "raw_equal_bytes": 2016,
+    "relocation_bytes": 96,
+    "non_relocation_bytes": 2014,
+    "equal_non_relocation_bytes": 2014,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "relocations": [
+    {
+     "offset": 238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 531,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 821,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 929,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1236,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1350,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1489,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1525,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1561,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1597,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1633,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1669,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1705,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1885,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1972,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2002,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2035,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2071,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2087,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2093,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2100,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2106,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 238,
+     "symbol": "memcpy",
+     "va": "0x64df508",
+     "bound": "GLOB_DAT memcpy"
+    },
+    {
+     "offset": 342,
+     "symbol": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>> as core::iter::traits::iterator::Iterator>::next",
+     "va": "0x2385b20",
+     "bound": "registered node115-rsc-2385b20 node offsets [580, 582]"
+    },
+    {
+     "offset": 531,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 710,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 821,
+     "symbol": "trading_state_encoders_one::hex::serialize_raw::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+     "va": "0x2630fd0",
+     "bound": "registered node115-re008-hex-2630fd0"
+    },
+    {
+     "offset": 929,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1236,
+     "symbol": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>>",
+     "va": "0x254b440",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1350,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1489,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1525,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1561,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1597,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1633,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1669,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1705,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1885,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1972,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 2002,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 2035,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 2071,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x231e050",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 2087,
+     "symbol": "Location",
+     "va": "0x6433900",
+     "bound": [
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 2093,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow",
+     "va": "0x64df848",
+     "bound": "RELATIVE 0x1681e40"
+    },
+    {
+     "offset": 2100,
+     "symbol": "Location",
+     "va": "0x64338d0",
+     "bound": [
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 2106,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow",
+     "va": "0x64df520",
+     "bound": "RELATIVE 0x1681da0"
+    }
+   ]
+  },
+  {
+   "id": "node115-json-nested-l1map-seq-50013d0",
+   "start": 83891152,
+   "end": 83893262,
+   "body": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::Token, trading_state_encoders_one::Wei>>>",
+   "replaces": [
+    "node115-xcopy-50013d0"
+   ],
+   "equivalent_bodies": [],
+   "source_offset": 11590,
+   "source_body_sha256": "c1fc52804ca17eb4b9e74d84dfb9d6f42ccd8b36de4ec6b96d38947bbbf26a0d",
+   "target_body_sha256": "041f5685dcda2103ece9f9bef72db666d8240138c13f5bb5e276dec40ed56fd6",
+   "comparison": {
+    "bytes": 2110,
+    "raw_equal_bytes": 2032,
+    "relocation_bytes": 96,
+    "non_relocation_bytes": 2014,
+    "equal_non_relocation_bytes": 2014,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "relocations": [
+    {
+     "offset": 238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 531,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 821,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 929,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1236,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1350,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1489,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1525,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1561,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1597,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1633,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1669,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1705,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1885,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1972,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2002,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2035,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2071,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2087,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2093,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2100,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2106,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 238,
+     "symbol": "memcpy",
+     "va": "0x64df508",
+     "bound": "GLOB_DAT memcpy"
+    },
+    {
+     "offset": 342,
+     "symbol": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::Token, trading_state_encoders_one::Wei>> as core::iter::traits::iterator::Iterator>::next",
+     "va": "0x51356d0",
+     "bound": "registered node115-rsc-51356d0 node offsets [580, 582]"
+    },
+    {
+     "offset": 531,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 710,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 821,
+     "symbol": "trading_state_encoders_one::hex::serialize_raw::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+     "va": "0x4e1c140",
+     "bound": "registered node115-re008-hex-4e1c140"
+    },
+    {
+     "offset": 929,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1236,
+     "symbol": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::Token, trading_state_encoders_one::Wei>>",
+     "va": "0x50302c0",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1350,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1489,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1525,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1561,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1597,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1633,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1669,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1705,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1885,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1972,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 2002,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 2035,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 2071,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 2087,
+     "symbol": "Location",
+     "va": "0x64a1e88",
+     "bound": [
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 2093,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow",
+     "va": "0x64df848",
+     "bound": "RELATIVE 0x1681e40"
+    },
+    {
+     "offset": 2100,
+     "symbol": "Location",
+     "va": "0x64a1e58",
+     "bound": [
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 2106,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow",
+     "va": "0x64df520",
+     "bound": "RELATIVE 0x1681da0"
+    }
+   ]
+  },
+  {
+   "id": "node115-json-nested-l1map-seq-500ba90",
+   "start": 83933840,
+   "end": 83935950,
+   "body": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>>>",
+   "replaces": [
+    "node115-dcopy-500ba90"
+   ],
+   "equivalent_bodies": [
+    "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::SpotMarket>>>>"
+   ],
+   "source_offset": 13700,
+   "source_body_sha256": "213a331c000fccd28100cb5d457313698dca51f437026cacf6746f202933e813",
+   "target_body_sha256": "eeece749cff280936a28903eb4ef273ba5a525b50bea3b87bd1b37e41efaae2c",
+   "comparison": {
+    "bytes": 2110,
+    "raw_equal_bytes": 2031,
+    "relocation_bytes": 96,
+    "non_relocation_bytes": 2014,
+    "equal_non_relocation_bytes": 2014,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "relocations": [
+    {
+     "offset": 238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 531,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 821,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 929,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1236,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1350,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1489,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1525,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1561,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1597,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1633,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1669,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1705,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1885,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1972,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2002,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2035,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2071,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2087,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2093,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2100,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2106,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 238,
+     "symbol": "memcpy",
+     "va": "0x64df508",
+     "bound": "GLOB_DAT memcpy"
+    },
+    {
+     "offset": 342,
+     "symbol": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>> as core::iter::traits::iterator::Iterator>::next",
+     "va": "0x51356d0",
+     "bound": "registered node115-rsc-51356d0 node offsets [580, 582]"
+    },
+    {
+     "offset": 531,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 710,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 821,
+     "symbol": "trading_state_encoders_one::hex::serialize_raw::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+     "va": "0x4e1c140",
+     "bound": "registered node115-re008-hex-4e1c140"
+    },
+    {
+     "offset": 929,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1236,
+     "symbol": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>>",
+     "va": "0x50099e0",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1350,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1489,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1525,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1561,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1597,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1633,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1669,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1705,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1885,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1972,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 2002,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 2035,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 2071,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 2087,
+     "symbol": "Location",
+     "va": "0x64a1e88",
+     "bound": [
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 2093,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow",
+     "va": "0x64df848",
+     "bound": "RELATIVE 0x1681e40"
+    },
+    {
+     "offset": 2100,
+     "symbol": "Location",
+     "va": "0x64a1e58",
+     "bound": [
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 2106,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow",
+     "va": "0x64df520",
+     "bound": "RELATIVE 0x1681da0"
+    }
+   ]
+  },
+  {
+   "id": "node115-json-nested-l1map-seq-5055050",
+   "start": 84234320,
+   "end": 84236430,
+   "body": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>>>",
+   "replaces": [
+    "node115-dcopy-5055050"
+   ],
+   "equivalent_bodies": [
+    "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::SpotMarket>>>>"
+   ],
+   "source_offset": 13700,
+   "source_body_sha256": "213a331c000fccd28100cb5d457313698dca51f437026cacf6746f202933e813",
+   "target_body_sha256": "77eb27bcbd15b509fd6da5360a906b4d8c3fa5eb11a9c470f0faca00161519a0",
+   "comparison": {
+    "bytes": 2110,
+    "raw_equal_bytes": 2031,
+    "relocation_bytes": 96,
+    "non_relocation_bytes": 2014,
+    "equal_non_relocation_bytes": 2014,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "relocations": [
+    {
+     "offset": 238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 531,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 821,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 929,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1236,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1350,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1489,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1525,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1561,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1597,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1633,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1669,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1705,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1885,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1972,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2002,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2035,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2071,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2087,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2093,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2100,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2106,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 238,
+     "symbol": "memcpy",
+     "va": "0x64df508",
+     "bound": "GLOB_DAT memcpy"
+    },
+    {
+     "offset": 342,
+     "symbol": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>> as core::iter::traits::iterator::Iterator>::next",
+     "va": "0x51356d0",
+     "bound": "registered node115-rsc-51356d0 node offsets [580, 582]"
+    },
+    {
+     "offset": 531,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 710,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 821,
+     "symbol": "trading_state_encoders_one::hex::serialize_raw::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+     "va": "0x4e1c140",
+     "bound": "registered node115-re008-hex-4e1c140"
+    },
+    {
+     "offset": 929,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1236,
+     "symbol": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>>",
+     "va": "0x504b7b0",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1350,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1489,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1525,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1561,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1597,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1633,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1669,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1705,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1885,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 1972,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 2002,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 2035,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 2071,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "va": "0x5963a10",
+     "bound": "callee equals compiled callee"
+    },
+    {
+     "offset": 2087,
+     "symbol": "Location",
+     "va": "0x64a1e88",
+     "bound": [
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 2093,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow",
+     "va": "0x64df848",
+     "bound": "RELATIVE 0x1681e40"
+    },
+    {
+     "offset": 2100,
+     "symbol": "Location",
+     "va": "0x64a1e58",
+     "bound": [
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 2106,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow",
+     "va": "0x64df520",
+     "bound": "RELATIVE 0x1681da0"
+    }
+   ]
+  }
+ ],
+ "rejected": [
+  {
+   "start": "0x2524320",
+   "reason": "relocation binding",
+   "failures": [
+    {
+     "body": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::Token, trading_state_encoders_one::Wei>>>",
+     "fields": [
+      {
+       "offset": 1236,
+       "symbol": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::Token, trading_state_encoders_one::Wei>>",
+       "va": "0x2565080",
+       "bound": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
