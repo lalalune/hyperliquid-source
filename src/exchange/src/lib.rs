@@ -100,6 +100,7 @@ pub mod spot_settlement;
 pub mod spot_status;
 pub mod spot_sweep;
 pub mod spot_system_order;
+pub mod spot_system_sweep;
 pub mod stake_requirement;
 pub mod token_scaling;
 pub mod trading;
