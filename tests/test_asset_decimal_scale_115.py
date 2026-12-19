@@ -57,6 +57,22 @@ class DecimalScaleTest(unittest.TestCase):
             got, want = self.pair(case)
             self.assertEqual(got, want, case["name"])
 
+    def test_exact_integer_case_fields(self):
+        # Float/bool spellings alias exact ints under == and arithmetic:
+        # ladder(1.0, 3.0) returned 100.0 and a float x returned a float
+        # result that agree() would silently match. Inexact case fields
+        # fail closed instead.
+        case = dict(lo=0, hi=2, x=123456789, idx=2)
+        self.assertEqual(tool.rule_run(dict(case, target=tool.FLOOR)), ("ret", 1234567))
+        for field, value in (("lo", 0.0), ("hi", 2.0), ("x", 123456789.0), ("idx", 2.0), ("lo", True)):
+            with self.assertRaises(ValueError):
+                tool.rule_run(dict(case, target=tool.FLOOR, **{field: value}))
+        entry = dict(lo=0, hi=2, idx=1, flag=0, a=3, b=1000, entries=[(0, 9), (1, 8)])
+        with self.assertRaises(ValueError):
+            tool.rule_run(dict(entry, target=tool.ENTRY, flag=1.0))
+        with self.assertRaises(ValueError):
+            tool.rule_run(dict(entry, target=tool.ENTRY, entries=[(0, 9), (1.0, 8)]))
+
     def test_ladder_limits(self):
         for diff in range(0, 26):
             got, want = self.pair(tool.mkcase(tool.POW, "d%d" % diff, lo=10, hi=10 + diff))
