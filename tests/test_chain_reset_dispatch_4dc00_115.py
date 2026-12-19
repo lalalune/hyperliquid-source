@@ -327,6 +327,84 @@ def test_dispatch_exception_still_releases():
                     ("release-callee", 0x1700)])
 
 
+
+
+def test_exact_shapes_and_callable_callees():
+    class SubFourth(FourthStruct):
+        pass
+
+    class SubNode(ChainNode):
+        pass
+
+    class SubString(ChainString):
+        pass
+
+    class Duck:
+        head = None
+
+    def expect(fn, label):
+        try:
+            fn()
+        except ModelError:
+            return
+        raise AssertionError(label)
+
+    inline = ChainString("i", 0, inline=True)
+    for fourth, label in (
+            (SubFourth(None), "fourth-struct subclass accepted"),
+            (Duck(), "duck fourth struct accepted"),
+            (FourthStruct(SubNode(None, "f", inline, inline)),
+             "chain-node subclass accepted"),
+            (FourthStruct(ChainNode(
+                None, "f", SubString("a", 0, inline=True), inline)),
+             "chain-string subclass accepted")):
+        calls, lookup, dispose, produce, acquire, dispatch, release = \
+            harness(LookupResult(0, 7))
+        expect(lambda fourth=fourth: run(
+            0x1000, "obj", 7, fourth, lookup, dispose, produce,
+            acquire, dispatch, release), label)
+        check(label + " runs no callee", calls == [])
+    # Non-callable always-run callees refuse before lookup.
+    for index, label in ((0, "lookup"), (1, "dispose"),
+                         (2, "produce")):
+        calls, lookup, dispose, produce, acquire, dispatch, release = \
+            harness(LookupResult(0, 7))
+        callees = [lookup, dispose, produce]
+        callees[index] = "bogus"
+        expect(lambda callees=callees: run(
+            0x1000, "obj", 7, FourthStruct(None), callees[0],
+            callees[1], callees[2], acquire, dispatch, release),
+            "non-callable %s accepted" % label)
+        check("non-callable %s runs no callee" % label, calls == [])
+    # A duck lookup result refuses; a duck produce result and a
+    # bogus dispatch stay unread on the null-lookup arm.
+    calls, lookup, dispose, _produce, acquire, dispatch, release = \
+        harness(Duck())
+    expect(lambda: run(0x1000, "obj", 7, FourthStruct(None), lookup,
+                       dispose, _produce, acquire, dispatch, release),
+           "duck lookup result accepted")
+    calls, lookup, dispose, _produce, acquire, dispatch, release = \
+        harness(None)
+    value, _trace = run(0x1000, "obj", 7, FourthStruct(None), lookup,
+                        dispose, lambda second: Duck(), acquire,
+                        "bogus", release)
+    check("unread produce/dispatch stay unread", value == 0)
+    # On the acquired arm a bogus dispatch/release refuses before
+    # acquire runs, so no acquired state is taken.
+    for bad_dispatch, bad_release, label in (
+            ("bogus", None, "dispatch"), (None, "bogus", "release")):
+        calls, lookup, dispose, produce, acquire, dispatch, release = \
+            harness(LookupResult(0, 7))
+        expect(lambda: run(
+            0x1000, "obj", 7, FourthStruct(None), lookup, dispose,
+            produce, acquire, bad_dispatch or dispatch,
+            bad_release or release),
+            "non-callable %s accepted" % label)
+        check("non-callable %s leaves acquire uncalled" % label,
+              calls == [])
+    print("ok: exact shapes and callable callees")
+
+
 def main():
     test_empty_chain_flag_zero()
     test_chain_teardown_order_and_sso()
@@ -340,6 +418,7 @@ def main():
     test_saved_address_and_return_register_widths()
     test_native_width_exactness()
     test_dispatch_exception_still_releases()
+    test_exact_shapes_and_callable_callees()
     print("ALL MODEL TESTS PASSED")
 
 
