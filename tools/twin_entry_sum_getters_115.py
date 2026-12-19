@@ -32,6 +32,30 @@ def _exact_qword(value, name):
     return value & MASK
 
 
+def _exact_entries(entries):
+    # The entry range is the documented list of entry dicts. A
+    # dict or string range walks its keys or characters into
+    # the entry read and crashes raw, a list entry crashes raw
+    # on its field read, and dict/list subclasses spell the
+    # reads they yield; a missing field keeps its KeyError,
+    # mirroring a fault on a record the model was not handed.
+    if type(entries) is not list:
+        raise ValueError("entries must be an exact list")
+    return entries
+
+
+def _exact_entry(entry):
+    if type(entry) is not dict:
+        raise ValueError("entry must be an exact dict")
+    return entry
+
+
+def _exact_dict(value, what):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % what)
+    return value
+
+
 def leaf_value(f10):
     """Leaf 0x5dd3570: [F + 0x10] + 62, 64-bit wrapping."""
     return (_exact_qword(f10, "f10") + 62) & MASK
@@ -40,15 +64,16 @@ def leaf_value(f10):
 def getter_a(entries):
     """Getter 0x5eec290: sum of leaf results over the entry range."""
     total = 0
-    for entry in entries:
-        total = (total + leaf_value(entry["f10"])) & MASK
+    for entry in _exact_entries(entries):
+        total = (total + leaf_value(_exact_entry(entry)["f10"])) & MASK
     return total
 
 
 def getter_b(entries):
     """Getter 0x5eec300: sum of [E + 0x50]; the leaf call's result is discarded."""
     total = 0
-    for entry in entries:
+    for entry in _exact_entries(entries):
+        _exact_entry(entry)
         leaf_value(entry["f10"])  # called, return discarded, exactly as in the binary
         total = (total + _exact_qword(entry["e50"], "e50")) & MASK
     return total
@@ -56,7 +81,13 @@ def getter_b(entries):
 
 def run_getter(getter, outer):
     """(outer, out) shape: outer["member788"]["sub30"]["entries"]; returns (1, total)."""
-    entries = outer["member788"]["sub30"]["entries"]
+    entries = _exact_dict(_exact_dict(_exact_dict(
+        outer, "outer")["member788"], "member")["sub30"], "sub-object")["entries"]
+    # The getter is one of the two modelled callables; a
+    # non-callable crashes raw where the walk calls it. It is
+    # checked at the call site, after the entry range is read.
+    if not callable(getter):
+        raise ValueError("getter must be callable")
     return 1, getter(entries)
 
 
