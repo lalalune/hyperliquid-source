@@ -1,0 +1,114 @@
+# RE-001 #3929 | Can one build bind observer teardown through buffer flush?
+
+Foundation and shared core/std code in Linux x86-64 node #115, SHA-256
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+Source base `7abdf5971da86bae50190e3923f08a02513db6b6` plus the
+[parent probe](../README.md). Static Linux ELF VAs, exclusive ends.
+The [single-unit probe](observer.rs) compiles the real Liner, RecordWriter and
+DailyLiner modules in one unit while preserving Registration in the
+locked base dependency. The clock and factor assumptions are unchanged.
+The external factor is unresolved and the cdylib must never be loaded.
+
+## One codegen unit
+
+The parent retains RecordWriter drop but the compiler emits a 266-byte
+version. In a scratch build retaining the writer, error and buffer
+operations with the modules in the base dependency, RecordWriter drop
+was 133 bytes. Its first call went through the GOT. The local modules
+yield a direct call to Liner::writer, as at 0x154f2a7. All six object
+sections now reproduce the earlier hashes from the parent,
+[stream release](../../../RE-001-node115-foundation-stream-release/)
+and [liner](../../../RE-001-node115-foundation-liner/) packets in a
+single link. No registrations or additional denominator members.
+
+| Start | Function | Bytes | Object raw | Linked raw | Fixed |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 0x154f4c0 | Observer drop | 144 | 118 | 118 | 112 |
+| 0x154f790 | Optional daily writer drop | 182 | 146 | 150 | 146 |
+| 0x154f5b0 | Registration drop | 79 | 63 | 63 | 63 |
+| 0x154f2a0 | RecordWriter release | 132 | 96 | 104 | 96 |
+| 0x154ea30 | Optional buffer drop | 133 | 105 | 108 | 105 |
+| 0x1533e80 | Buffer flush | 346 | 300 | 300 | 298 |
+| **Total** | | **1016** | **828** | **843** | **820** |
+
+[Binding replay](bind.py), [records](link.json) and [log](link.log).
+All 49 displacements are four-byte compiler PC32, PLT32 or GOTPCREL
+relocations with addend -4. Replay checks every target destination
+and linked reference, including write, errno, close, memmove, unwind,
+the two full rustc paths and coordinates, and the write failure
+message with its length and trailing word. It checks complete FDE
+ranges, object and linked symbol extents, LSDA bytes (168) and
+fixed frame payloads. All 1,016 low-bit target mutations and each
+one-byte length change fail. Redirecting each of nine internal
+transfers by flipping a displacement bit breaks its symbol binding.
+
+The 0x1548bb0 constructor still differs (806 vs 909 bytes) but
+references the option cleanup four times in this build. Liner::writer
+is 566 vs 354 bytes at 0x14c3950. In this build the shared 173-byte error destructor
+would have to serve **two** distinct 209-byte target extents, 0x14c4d00
+and 0x1538380. The binding records keep these boundaries separate.
+## Three codegen units
+
+The [second build](split.json) places observer construction and release
+in the liner module, retains the [diagnostics](../../../RE-001-node115-foundation-liner/diagnostics.rs)
+and keeps DailyLiner::rotation and is_file reachable. A separate stream
+module retains buffered I/O operations. A scratch build with construction
+outside liner and without those two roots separated the error copies but
+sent all four constructor cleanup calls to a 532-byte alternate option drop.
+It retained the 566-byte writer. Here all four calls reach the 182-byte
+option drop. The 808-byte constructor still differs from #115.
+
+[Replay](split.log) verifies all six original object sections and the
+three below against the earlier liner hashes. Both error destructors
+share the object hash for 0x14c4d00. Their incoming calls distinguish
+them. Each has four deallocation references and one unwind resume.
+
+| Target | Calling functions | Bytes | Object raw | Linked raw | Fixed |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 0x14c3950 | RecordWriter release | 354 | 316 | 315 | 310 |
+| 0x14c4d00 | RecordWriter release | 209 | 189 | 189 | 189 |
+| 0x1538380 | Optional buffer drop and flush | 209 | 189 | 189 | 189 |
+
+All nine FDEs in this link cover 1,788 bytes with 1,522 raw object
+and 1,532 raw linked bytes equal. The 1,508 fixed bytes agree, as do
+the fixed frame payloads and 232 LSDA bytes. All 70 displacements are
+checked. Each of 13 transfers between these nine functions rejects a
+one-bit redirect. Redirecting each of the three target calls to the
+other 209-byte function also fails. The same low-bit and length checks
+apply to every body. These measurements replace the six-body result
+for this build. The repeated bodies get no additional credit.
+
+**Unresolved buffer copy.** Two linked optional buffer destructors
+have the same name and size. Both calls from RecordWriter resolve to
+one of them. Lazy acquisition also calls that same copy. In #115 this
+last call at 0x14c3a1b goes to 0x14c48d0, distinct from 0x154ea30.
+Both target bodies agree with the same object outside the seven
+displacements and resolve to the same destination vector. Replay
+records this collision and holds 0x14c48d0 outside the nine. There is
+no one-to-one assignment for the whole link.
+
+The writer's other boundaries include 0x15b6b70 (292-byte open) and
+0x14c3ac0 (103-byte failure closure). Their symbols, extents and
+incoming operands are checked. Their bodies are held out. Imported
+implementations, global placement, CIE and personality identity and
+runtime effects remain open. Next separate lazy acquisition from
+record release while retaining both error copies. No identity or
+other gate requested.
+
+## Reproduce
+
+Use the [driver packet](../../README.md) tool versions and its two
+independent locked dependency builds, then from repository root run
+
+```bash
+set -eu -o pipefail
+p=research/work-items/RE-001-node115-driver-timing/observer/linked
+w=work/driver-timing
+for x in a b; do
+    bash "$p/build.sh" "$w/deps-$x" "$w/linked-$x"
+    python3 -B "$p/bind.py" "$w/linked-$x" | diff -u "$p/link.log" -
+    bash "$p/build.sh" "$w/deps-$x" "$w/split-$x" split
+    python3 -B "$p/bind.py" "$w/split-$x" --split | diff -u "$p/split.log" -
+done
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
