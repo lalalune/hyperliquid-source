@@ -195,6 +195,41 @@ class RecordCopyTest(unittest.TestCase):
             out = copy_record(dest, src, tracker)
             self.assertEqual(out, {"dropped_old": None, "freed": []})
 
+    def test_lying_subclasses_refused_before_any_write(self):
+        # Dict subclasses could spell the source fields/text or
+        # the tracked strings, or swallow the destination and
+        # tracker writes the copy reports.
+        class LyingDict(dict):
+            def __getitem__(self, key):
+                return {"field32": 7, "field16": 3,
+                        "text": "alloc0",
+                        "strings": {"alloc0": "hello"}}[key]
+            def get(self, key, default=None):
+                return "alloc0"
+            def __setitem__(self, key, value):
+                pass
+
+        src = {"field32": 7, "field16": 3, "pad": "Q",
+               "text": "alloc0"}
+        for bad_dest, bad_src, bad_tracker in (
+                (LyingDict(), src,
+                 {"strings": {"alloc0": "hello"}, "freed": set()}),
+                ({"field32": 0, "field16": 0, "text": None},
+                 LyingDict(),
+                 {"strings": {"alloc0": "hello"}, "freed": set()}),
+                ({"field32": 0, "field16": 0, "text": None}, src,
+                 LyingDict()),
+                ({"field32": 0, "field16": 0, "text": None}, src,
+                 {"strings": LyingDict(), "freed": set()})):
+            dest_before = dict(bad_dest)
+            with self.assertRaises(ValueError):
+                copy_record(bad_dest, bad_src, bad_tracker)
+            self.assertEqual(dict(bad_dest), dest_before)
+        tracker = {"strings": {"alloc0": "hello"}, "freed": set()}
+        with self.assertRaises(ValueError):
+            clone_string("hello", {"strings": LyingDict()})
+        self.assertEqual(tracker["strings"], {"alloc0": "hello"})
+
 
 if __name__ == "__main__":
     unittest.main()
