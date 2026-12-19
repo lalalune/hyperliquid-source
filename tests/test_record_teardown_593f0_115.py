@@ -119,26 +119,28 @@ def test_each_field_uses_low_qword_of_capacity_plus_one():
 
 
 def test_begin_reloaded_only_after_traversal():
-    class Range(dict):
-        def __getitem__(self, key):
-            if key == "buffer":
-                return next(values)
-            return super().__getitem__(key)
-
-    values = iter([0])
-    assert record_teardown(Range(elements=[])) == [("free_buffer", 0)]
+    # The buffer exit follows the stored buffer after the record
+    # walk: empty range frees the buffer as stored, a walked
+    # range frees it after every field op. The holder is the
+    # plain dict: a dict subclass answering a different buffer
+    # on the reload is refused (see test_exact_shapes_refused).
+    assert record_teardown(_holder([], 0)) == [("free_buffer", 0)]
     for last in (SHORT, _heap(3)):
-        values = iter([0x130, None])
-        ops = record_teardown(Range(elements=[[SHORT] * 3 + [last]]))
-        assert len(ops) == 5 and ops[-1] == "return_null_buffer"
-        values = iter([0x130, 0x260])
-        ops = record_teardown(Range(elements=[[SHORT] * 3 + [last]]))
-        assert ops[-1] == ("free_buffer", 0x260)
+        ops = record_teardown(_holder([[SHORT] * 3 + [last]], 0x260))
+        assert len(ops) == 5 and ops[-1] == ("free_buffer", 0x260)
 
 def test_exact_shapes_refused():
     class S(str):
         pass
 
+    class Lying(dict):
+        pass
+
+    _expect_value_error(lambda: record_teardown(
+        Lying(elements=[], buffer=0x130)))
+    for bad in (["elements"], "holder", True, {},
+                {"elements": []}, {"buffer": 0x130}):
+        _expect_value_error(lambda bad=bad: record_teardown(bad))
     _expect_value_error(lambda: record_teardown(_holder((), 0x130)))
     _expect_value_error(lambda: record_teardown(
         _holder([tuple([SHORT] * 4)], 0x130)))
