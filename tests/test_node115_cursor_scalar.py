@@ -90,5 +90,32 @@ class CursorScalarTests(unittest.TestCase):
             bind.require_target(addr, raw)
 
 
+class CursorScalarModelSpellingTests(unittest.TestCase):
+    """Model-only spellings; no captured target is opened."""
+
+    def test_cursor_and_end_are_exact_qwords(self):
+        # Bits above bit 63 never participate in the qword compare.
+        self.assertEqual(bind.model(b'A', 1 << 64, 0), (0, None, 0))
+        self.assertEqual(bind.model(b'AB', (1 << 64) + 1, 2), (1, 0x42, 2))
+        self.assertEqual(bind.model(b'A', -1, (1 << 64) - 1),
+                         (0, None, (1 << 64) - 1))
+        # Bool/float/str spellings refuse instead of aliasing a
+        # pointer: True == 1 used to read the second byte.
+        for cursor, end in ((True, 2), (0.0, 0.0), ('0', 0), (0, True)):
+            with self.assertRaises(ValueError):
+                bind.model(b'AB', cursor, end)
+
+    def test_data_must_be_bytes_only_when_dereferenced(self):
+        # A list element 0x100 decoded as a four-byte scalar, a
+        # dict was walked by integer key, and a str crashed raw.
+        for data in ([0x100, 0, 0, 0], {0: 0x41}, 'A'):
+            with self.assertRaises(ValueError):
+                bind.model(data, 0, 1)
+        self.assertEqual(bind.model(bytearray(b'A'), 0, 1), (1, 0x41, 1))
+        self.assertEqual(bind.model(memoryview(b'A'), 0, 1), (1, 0x41, 1))
+        # The empty arm never dereferences, so data stays unread.
+        self.assertEqual(bind.model('not bytes', 0, 0), (0, None, 0))
+
+
 if __name__ == '__main__':
     unittest.main()
