@@ -306,6 +306,7 @@ fn all_29_registered_methods_dispatch_end_to_end() {
             gas: 21_000,
             gas_price: 200_000_000,
             input: vec![],
+            dynamic_fee: None,
             nonce: 7,
             },
         RpcReceipt {

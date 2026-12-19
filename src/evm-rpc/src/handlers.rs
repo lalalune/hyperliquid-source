@@ -245,9 +245,23 @@ pub struct RpcTransaction {
     pub to: Option<[u8; 20]>,
     pub value: u128,
     pub gas: u64,
-    pub gas_price: u64,
+    /// Legacy / EIP-2930 gas price; a u128, as the #115 builder reads 16 bytes at envelope
+    /// `+0x40` / `+0x50` (`0x16c31b6`, RE-011-i3922-receipt-effective-price).
+    pub gas_price: u128,
     pub nonce: u64,
     pub input: Vec<u8>,
+    /// Fee caps of a dynamic-fee transaction (EIP-1559, EIP-4844, EIP-7702: tags 2, 3, 4);
+    /// `None` for legacy and EIP-2930 transactions, whose receipt price is `gas_price`.
+    pub dynamic_fee: Option<DynamicFee>,
+}
+
+/// The two u128 fee caps the #115 receipt builder `0x16c1830` reads for transaction tags 2, 3
+/// and 4 (max fee at envelope `+0x50`, priority fee at `+0x60`;
+/// RE-011-i3922-receipt-effective-price).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct DynamicFee {
+    pub max_fee_per_gas: u128,
+    pub max_priority_fee_per_gas: u128,
 }
 
 /// Stored log event record. The reply fields follow the #115 `Log` (0xd8 bytes) that the log
@@ -1254,7 +1268,7 @@ fn fee_history_rewards(
         .iter()
         .filter_map(|hash| backend.transactions.get(hash))
         .map(|tx| RewardTxFields {
-            zero_cap: u128::from(tx.gas_price),
+            zero_cap: tx.gas_price,
             ..RewardTxFields::default()
         })
         .collect();
@@ -1350,6 +1364,34 @@ pub fn receipt_prefix(index: u64, rows: &[(u64, u64)]) -> Option<(u64, u64)> {
     Some((prior_cumulative, first_log_index))
 }
 
+/// Receipt `effectiveGasPrice` of a dynamic-fee transaction as the #115 builder `0x16c1830`
+/// computes it in its arms `0x16c30e4` (tag 2), `0x16c314c` (tag 3) and `0x16c3079` (tag 4)
+/// (RE-011-i3922-receipt-effective-price): without a base fee the max fee; otherwise, with the
+/// headroom `max_fee - base_fee` clamped at 0 (`sub`/`sbb`, two `cmovb`), the max fee when the
+/// priority fee is at least the headroom (`jae`), else priority fee + base fee. That sum is
+/// below the max fee, so the carry panic of `alloy-eips/src/eip1559/helpers.rs:24:13` cannot fire.
+pub fn receipt_effective_gas_price(max_fee: u128, priority_fee: u128, base_fee: Option<u64>) -> u128 {
+    let Some(base_fee) = base_fee.map(u128::from) else {
+        return max_fee;
+    };
+    if priority_fee >= max_fee.saturating_sub(base_fee) {
+        max_fee
+    } else {
+        priority_fee + base_fee
+    }
+}
+
+/// `effectiveGasPrice` of a stored transaction's receipt: the legacy / EIP-2930 gas price (arms
+/// `0x16c306f` and `0x16c31b1` copy it), or [`receipt_effective_gas_price`] over the dynamic
+/// fee caps and the block base fee. The #115 callers take that base fee from the block record
+/// (`eth_getTransactionReceipt` `0x2a275cb`, `eth_getBlockReceipts` `0x294d15b`).
+pub fn receipt_price(tx: &RpcTransaction, base_fee: Option<u64>) -> u128 {
+    match tx.dynamic_fee {
+        None => tx.gas_price,
+        Some(fee) => receipt_effective_gas_price(fee.max_fee_per_gas, fee.max_priority_fee_per_gas, base_fee),
+    }
+}
+
 /// Receipt `blobGasUsed` of an EIP-4844 transaction with `blob_count` versioned hashes, as the
 /// #115 builder `0x16c1830` computes it (RE-011-i3922-receipt-logs): the count at transaction
 /// `+0xc0` (`0x16c1959`) times `DATA_GAS_PER_BLOB = 0x20000` (`shl $0x11` at `0x16c196d`).
@@ -1392,17 +1434,19 @@ impl InMemoryEvmRpcBackend {
     /// cumulative gas minus the prior row's, clamped at zero (`sub`/`cmovae` at `0x171f9b2`),
     /// and the logs come from [`receipt_rpc_logs`] with the block timestamp and the first log
     /// index of [`receipt_prefix`]. Without the block the stored logs and `gasUsed` are written.
-    /// `from`, `to`, `contractAddress` and `effectiveGasPrice` come from the stored transaction;
-    /// without it the receipt is absent (`None`), as #115 assembles a receipt only from its
-    /// transaction (assumption for this store: the archive keeps both).
-    /// Assumption: the log-count overflow (a panic in #115) replies `Internal error`.
+    /// `from`, `to` and `contractAddress` come from the stored transaction and `effectiveGasPrice`
+    /// from [`receipt_price`] with the block's base fee; without the transaction the receipt is
+    /// absent (`None`), as #115 assembles a receipt only from its transaction (assumption for this
+    /// store: the archive keeps both). Assumptions: the log-count overflow (a panic in #115)
+    /// replies `Internal error`; without the stored block the price takes no base fee (#115 reads
+    /// the base fee from the block record it also takes the timestamp from).
     pub fn receipt_reply(&self, r: &RpcReceipt) -> Result<Option<String>, RpcError> {
         let Some(tx) = self.transactions.get(&r.tx_hash) else {
             return Ok(None);
         };
         let Some(block) = self.blocks_by_number.get(&r.block_number).filter(|b| b.hash == r.block_hash)
         else {
-            return Ok(Some(format_receipt_json(r, &r.logs, r.gas_used, tx)));
+            return Ok(Some(format_receipt_json(r, &r.logs, r.gas_used, receipt_price(tx, None), tx)));
         };
         let rows: Vec<(u64, u64)> = block
             .tx_hashes
@@ -1413,7 +1457,9 @@ impl InMemoryEvmRpcBackend {
         let (prior_cumulative, first_log_index) = receipt_prefix(r.tx_index, &rows)
             .ok_or_else(|| RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR))?;
         let logs = receipt_rpc_logs(r, block.timestamp, first_log_index);
-        Ok(Some(format_receipt_json(r, &logs, r.cumulative_gas_used.saturating_sub(prior_cumulative), tx)))
+        let gas_used = r.cumulative_gas_used.saturating_sub(prior_cumulative);
+        let price = receipt_price(tx, Some(block.base_fee_per_gas));
+        Ok(Some(format_receipt_json(r, &logs, gas_used, price, tx)))
     }
 }
 
@@ -1460,10 +1506,8 @@ pub fn create_address(sender: &[u8; 20], nonce: u64) -> [u8; 20] {
 /// `blockHash`, `blockNumber`, `gasUsed`, `effectiveGasPrice`, `blobGasUsed` when present
 /// (`0x299ddf7`), `blobGasPrice` when present (`0x299de29`), `from`, `to` (`null` for a
 /// creation) and `contractAddress` (`null` unless a creation).
-/// `effectiveGasPrice` is the stored transaction price: for legacy transactions #115 writes the
-/// gas price; the EIP-1559 rule (`min(max_fee, base_fee + tip)`) needs fee fields this store
-/// does not keep (assumption: the stored price is already effective). `blobGasUsed` is not stored.
-fn format_receipt_json(r: &RpcReceipt, logs: &[RpcLog], gas_used: u64, tx: &RpcTransaction) -> String {
+/// `effectiveGasPrice` is the u128 the builder stores at output `+0x1c0` ([`receipt_price`]).
+fn format_receipt_json(r: &RpcReceipt, logs: &[RpcLog], gas_used: u64, price: u128, tx: &RpcTransaction) -> String {
     let mut logs_json = String::from("[");
     for (i, log) in logs.iter().enumerate() {
         if i != 0 {
@@ -1500,7 +1544,7 @@ fn format_receipt_json(r: &RpcReceipt, logs: &[RpcLog], gas_used: u64, tx: &RpcT
         encode_0x_bytes(&r.block_hash),
         r.block_number,
         gas_used,
-        tx.gas_price,
+        price,
         encode_0x_bytes(&tx.from),
     )
 }

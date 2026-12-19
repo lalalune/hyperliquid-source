@@ -72,9 +72,10 @@ fn backend_for(blocks: &str, chain: &str) -> InMemoryEvmRpcBackend {
                     to: Some([0x22; 20]),
                     value: 0,
                     gas: 21_000,
-                    gas_price: hex64(price),
+                    gas_price: hex64(price).into(),
                     nonce: index as u64,
                     input: Vec::new(),
+                    dynamic_fee: None,
                 },
                 RpcReceipt {
                     tx_hash: hash,

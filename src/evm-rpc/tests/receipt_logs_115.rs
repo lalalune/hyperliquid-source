@@ -3,13 +3,13 @@
 //! `0x171f7e0`, builder `0x16c1830`, receipt log map `0x17177d0`, receipt writer `0x299db20`).
 //! Each receipt's `logs` member and `gasUsed` must equal the #115 output byte for byte through
 //! `receipt_prefix` / `receipt_rpc_logs`; where the block is small enough to store, the whole
-//! `eth_getTransactionReceipt` and `eth_getBlockReceipts` replies must equal it (for EIP-1559,
-//! EIP-4844 and EIP-7702 rows `effectiveGasPrice` is supplied, every other key is derived;
-//! `blobGasUsed` comes from `receipt_blob_gas_used`).
+//! `eth_getTransactionReceipt` and `eth_getBlockReceipts` replies must equal it (every key is
+//! derived: `effectiveGasPrice` from the stored fee fields and the block base fee through
+//! `receipt_price`, `blobGasUsed` from `receipt_blob_gas_used`).
 
 use evm_rpc::{
-    format_log_json, parse_json, receipt_blob_gas_used, receipt_prefix, receipt_rpc_logs, EvmRpcServer, ExpensiveCallLimiter,
-    InMemoryEvmRpcBackend, JsonVal, RpcBlock, RpcLog, RpcReceipt, RpcTransaction,
+    format_log_json, parse_json, receipt_blob_gas_used, receipt_prefix, receipt_price, receipt_rpc_logs, DynamicFee,
+    EvmRpcServer, ExpensiveCallLimiter, InMemoryEvmRpcBackend, JsonVal, RpcBlock, RpcLog, RpcReceipt, RpcTransaction,
 };
 use global_constants::ChainName;
 
@@ -82,8 +82,12 @@ struct Vector {
     sender: [u8; 20],
     to: Option<[u8; 20]>,
     nonce: u64,
-    /// Legacy and EIP-2930 gas price; `None` for the other types (the store keeps no fee fields).
-    gas_price: Option<u64>,
+    /// Legacy and EIP-2930 gas price; `None` for the other types.
+    gas_price: Option<u128>,
+    /// EIP-1559, EIP-4844 and EIP-7702 fee caps.
+    dynamic_fee: Option<DynamicFee>,
+    /// Metadata base fee (`receipt.py` default 1; JSON `null` is `None`).
+    base_fee: Option<u64>,
     /// EIP-4844 blob hash count; `None` for other types and for the layout probe whose
     /// transaction word `+0x08` is nonzero (the builder's 16-byte tag test at `0x16c191d` fails).
     blobs: Option<u64>,
@@ -137,7 +141,16 @@ fn vectors() -> Vec<Vector> {
                 to,
                 nonce: tx_str("nonce").and_then(JsonVal::as_u64_strict).unwrap_or(0),
                 gas_price: priced
-                    .then(|| tx_str("gas_price").and_then(JsonVal::as_u64_strict).unwrap_or(1_000_000_000)),
+                    .then(|| tx_str("gas_price").and_then(JsonVal::as_u64_strict).map_or(1_000_000_000, u128::from)),
+                dynamic_fee: (!priced).then(|| DynamicFee {
+                    max_fee_per_gas: tx_str("max_fee").and_then(JsonVal::as_u64_strict).unwrap().into(),
+                    max_priority_fee_per_gas: tx_str("priority_fee").and_then(JsonVal::as_u64_strict).unwrap().into(),
+                }),
+                base_fee: match block.get_field("base_fee") {
+                    Some(JsonVal::Null) => None,
+                    Some(v) => Some(v.as_u64_strict().unwrap()),
+                    None => Some(1),
+                },
                 blobs: (tx_type == 3 && word8 == 0)
                     .then(|| tx_str("blobs").and_then(JsonVal::as_u64_strict).unwrap()),
                 name: row.get_field("name").and_then(JsonVal::as_str).unwrap().to_owned(),
@@ -169,6 +182,24 @@ fn receipt(v: &Vector, index: u64) -> RpcReceipt {
         cumulative_gas_used: *cumulative,
         logs: logs.clone(),
         tx_type: v.tx_type,
+    }
+}
+
+/// The stored transaction of row `index`: the vector's sender, `to`, nonce and fee fields.
+fn transaction(v: &Vector, r: &RpcReceipt, index: u64) -> RpcTransaction {
+    RpcTransaction {
+        hash: r.tx_hash,
+        block_hash: v.block_hash,
+        block_number: v.number,
+        tx_index: index,
+        from: v.sender,
+        to: v.to,
+        value: 0,
+        gas: 21_000,
+        gas_price: v.gas_price.unwrap_or(1_000_000_000),
+        nonce: v.nonce,
+        input: Vec::new(),
+        dynamic_fee: v.dynamic_fee,
     }
 }
 
@@ -204,8 +235,12 @@ fn receipt_logs_and_gas_match_the_interpreted_builder() {
             let logs = receipt_rpc_logs(&r, v.timestamp, first);
             let got = format!("[{}]", logs.iter().map(format_log_json).collect::<Vec<_>>().join(","));
             let gas = format!("\"{:#x}\"", r.cumulative_gas_used.saturating_sub(prior));
-            if got != member(want(out), "logs") || gas != member(want(out), "gasUsed") {
-                differences.push(format!("{} #{index}:\n  got  {got} {gas}\n  want {}", v.name, want(out)));
+            let price = format!("\"{:#x}\"", receipt_price(&transaction(&v, &r, *index), v.base_fee));
+            if got != member(want(out), "logs")
+                || gas != member(want(out), "gasUsed")
+                || price != member(want(out), "effectiveGasPrice")
+            {
+                differences.push(format!("{} #{index}:\n  got  {got} {gas} {price}\n  want {}", v.name, want(out)));
             }
             replayed += 1;
         }
@@ -217,8 +252,12 @@ fn receipt_logs_and_gas_match_the_interpreted_builder() {
 #[test]
 fn receipt_replies_follow_the_interpreted_builder() {
     let mut replies = 0;
+    // Stored blocks always carry a base fee, so the two vectors without one are checked through
+    // `receipt_price` in the test above only.
     for v in vectors().into_iter().filter(|v| {
-        v.rows.iter().all(|r| r.1 <= 8) && v.receipts.iter().all(|(_, out)| outcome(out) == "ok")
+        v.rows.iter().all(|r| r.1 <= 8)
+            && v.receipts.iter().all(|(_, out)| outcome(out) == "ok")
+            && v.base_fee.is_some()
     }) {
         let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
         let hashes: Vec<[u8; 32]> = (0..v.rows.len() as u64).map(tx_hash).collect();
@@ -230,7 +269,7 @@ fn receipt_replies_follow_the_interpreted_builder() {
             is_big_block: false,
             gas_limit: 30_000_000,
             gas_used: 0,
-            base_fee_per_gas: 1,
+            base_fee_per_gas: v.base_fee.unwrap(),
             blob_gas_used: None,
             excess_blob_gas: None,
             tx_hashes: hashes.clone(),
@@ -244,25 +283,7 @@ fn receipt_replies_follow_the_interpreted_builder() {
                     .map(|_| stored_log(&parse_json(r#"{"address":"00000000000000000000000000000000000000ff","topics":[],"data":""}"#).unwrap()))
                     .collect();
             }
-            // EIP-1559, EIP-4844 and EIP-7702 rows: the store keeps the effective price
-            // (assumption), so the #115 value is supplied; every other key is derived.
-            let effective = v.receipts.iter().find(|(i, _)| *i == index).map(|(_, out)| {
-                let text = member(want(out), "effectiveGasPrice");
-                u64::from_str_radix(&text[3..text.len() - 1], 16).unwrap()
-            });
-            let tx = RpcTransaction {
-                hash: r.tx_hash,
-                block_hash: v.block_hash,
-                block_number: v.number,
-                tx_index: index,
-                from: v.sender,
-                to: v.to,
-                value: 0,
-                gas: 21_000,
-                gas_price: v.gas_price.or(effective).unwrap_or(1_000_000_000),
-                nonce: v.nonce,
-                input: Vec::new(),
-            };
+            let tx = transaction(&v, &r, index);
             backend.insert_tx_and_receipt(tx, r);
         }
         let mut srv = EvmRpcServer::new(backend, ExpensiveCallLimiter::new(4, 4, 5.0, 5.0));
@@ -286,7 +307,7 @@ fn receipt_replies_follow_the_interpreted_builder() {
             replies += 1;
         }
     }
-    assert_eq!(replies, 27);
+    assert_eq!(replies, 25);
 }
 
 #[test]

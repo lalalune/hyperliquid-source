@@ -1,0 +1,42 @@
+# RE-011-i3922-receipt-effective-price offline log
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ uname -sm; python3 -V; rustc +1.95.0 -V; cargo +1.95.0 -V; llvm-objdump --version | rg -o "LLVM version [0-9.]+"
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+LLVM version 18.1.3
+$ sha256sum tools/x86_115.py research/work-items/RE-011-i3922-get-logs-limits/emulate.py research/work-items/RE-011-i3922-receipt-logs/receipt.py
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+93ec3ac9578338286a719f8b26e08fd48510fb96bb42741db9cbe755f50b761c  research/work-items/RE-011-i3922-get-logs-limits/emulate.py
+ee6b40f3772344fdc66b1b05858d81d19593191eccb5ce0ccdab25187025bdf8  research/work-items/RE-011-i3922-receipt-logs/receipt.py
+$ python3 -B research/work-items/RE-011-i3922-receipt-effective-price/verify.py
+caller static checks: 39 passed
+static checks: 15 passed
+vectors: 33 receipts equal to effective_price_vectors.jsonl
+mutation base-fee-tag-test-inverted     changes 21 of 33 receipts
+mutation headroom-clamp-removed         changes 3 of 33 receipts
+mutation tip-vs-headroom-jae-to-jb      changes 24 of 33 receipts
+mutation tip-vs-headroom-jae-to-ja      changes 3 of 33 receipts
+mutation sum-carry-dropped              changes 6 of 33 receipts
+mutation legacy-price-offset-0x50       changes 2 of 33 receipts
+$ CARGO_TARGET_DIR=work/target cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml --test receipt_effective_price_115 --test receipt_logs_115
+     Running tests/receipt_effective_price_115.rs (work/target/debug/deps/receipt_effective_price_115-89a321b4806b9c94)
+test effective_price_rule_edges ... ok
+test receipt_price_matches_every_interpreted_arm ... ok
+test receipt_replies_carry_the_derived_price ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/receipt_logs_115.rs (work/target/debug/deps/receipt_logs_115-b6c26ba466ca4be3)
+test blob_gas_used_follows_the_builder_shift_and_overflow_test ... ok
+test receipt_logs_and_gas_match_the_interpreted_builder ... ok
+test receipt_replies_follow_the_interpreted_builder ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 -B research/work-items/RE-011-i3922-receipt-effective-price/rust_mutations.py
+mutation tip-strictly-above-headroom  replay fails
+mutation headroom-wraps               replay fails
+mutation none-base-fee-as-zero        replay fails
+mutation price-truncated-to-u64       replay fails
+mutation reply-without-base-fee       replay fails
+mutation dynamic-fee-ignored          replay fails
+unmutated replay: ok

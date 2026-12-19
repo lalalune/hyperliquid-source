@@ -66,6 +66,7 @@ fn seeded_server() -> EvmRpcServer {
             gas_price: 100_000_000,
             nonce: 6,
             input: vec![0x01, 0x02],
+            dynamic_fee: None,
         },
         RpcReceipt {
             tx_hash,

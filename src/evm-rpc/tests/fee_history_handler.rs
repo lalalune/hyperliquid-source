@@ -47,9 +47,10 @@ fn transaction(
             to: Some([0x22; 20]),
             value: 0,
             gas: 21_000,
-            gas_price,
+            gas_price: gas_price.into(),
             nonce: index,
             input: Vec::new(),
+            dynamic_fee: None,
         },
         RpcReceipt {
             tx_hash: hash,
