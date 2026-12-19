@@ -275,6 +275,23 @@ def place_window_zero_peeking(
     return bytes(placed), placed_records, remaining_relocs
 
 
+def replaced_witnesses(foundation_by_id: dict[str, int]) -> dict[str, int]:
+    """Witness ids replaced since this packet by another foundation window at the same start.
+
+    Example: node115-i3929-hse2-30047b0 became node115-io-error-pointer-drops-30047b0. The witness
+    only needs a registered foundation function at that start, so the start in the old id is kept.
+    """
+    starts = set(foundation_by_id.values())
+    out = dict()
+    for spec in WINDOW_SPECS.values():
+        for kind, name in spec.values():
+            tail = name.rsplit("-", 1)[-1]
+            if (kind in ("win_foundation", "got_foundation") and name not in foundation_by_id
+                    and all(c in "0123456789abcdef" for c in tail) and int(tail, 16) in starts):
+                out[name] = int(tail, 16)
+    return out
+
+
 def discover_prior_entries(
     registry_path: str = "research/byte-windows.json",
     windows_override: list[dict] | None = None,
@@ -294,6 +311,7 @@ def discover_prior_entries(
         if w.get("component") == "foundation":
             s = int(w["start"], 16) if isinstance(w["start"], str) else int(w["start"])
             foundation_by_id[str(w["id"])] = s
+    foundation_by_id.update(replaced_witnesses(foundation_by_id))
 
     for w in windows:
         if w.get("component") != COMPONENT or w.get("dependency"):
