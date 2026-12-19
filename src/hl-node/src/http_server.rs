@@ -704,21 +704,24 @@ fn handle_evm_rpc(body: &[u8], state: &ServerState) -> (u16, &'static str, Strin
                 ),
             );
         }
-        let mut replies = Vec::with_capacity(items.len());
-        for item in items {
+        let Some(raw_items) = split_json_array_elements(trimmed) else {
+            return (
+                200,
+                "OK",
+                format!(
+                    "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_PARSE_ERROR},\"message\":\"Parse error\"}}}}"
+                ),
+            );
+        };
+        let mut replies = Vec::with_capacity(raw_items.len());
+        for (item, raw_item) in items.iter().zip(raw_items) {
             if !item.is_object() {
                 replies.push(format!(
                     "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_INVALID_REQUEST},\"message\":\"Invalid Request\"}}}}"
                 ));
                 continue;
             }
-            let Ok(item_bytes) = serde_json::to_vec(&item) else {
-                replies.push(format!(
-                    "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_PARSE_ERROR},\"message\":\"Parse error\"}}}}"
-                ));
-                continue;
-            };
-            let (status, _, resp) = handle_evm_rpc_single(&item_bytes, state);
+            let (status, _, resp) = handle_evm_rpc_single(raw_item, state);
             if status != 204 {
                 replies.push(resp);
             }
@@ -981,6 +984,57 @@ fn json_field<'a>(body: &'a [u8], target_key: &[u8]) -> Option<&'a [u8]> {
         }
         if body.get(cursor) != Some(&b',') {
             return None;
+        }
+        cursor += 1;
+    }
+}
+
+/// Slice a validated JSON array into raw top-level element byte slices without deduplicating keys.
+fn split_json_array_elements(body: &[u8]) -> Option<Vec<&[u8]>> {
+    let mut cursor = 0;
+    skip_ws(body, &mut cursor);
+    if body.get(cursor) != Some(&b'[') {
+        return None;
+    }
+    cursor += 1;
+    skip_ws(body, &mut cursor);
+    let mut elements = Vec::new();
+    if body.get(cursor) == Some(&b']') {
+        return Some(elements);
+    }
+    let mut scratch = Vec::new();
+    loop {
+        skip_ws(body, &mut cursor);
+        let start = cursor;
+        let mut nesting = Vec::new();
+        while let Some(&byte) = body.get(cursor) {
+            match byte {
+                b'"' => {
+                    cursor += 1;
+                    scratch.clear();
+                    scan_json_string(body, &mut cursor, &mut scratch).ok()?;
+                }
+                b'{' | b'[' => {
+                    nesting.push(if byte == b'{' { b'}' } else { b']' });
+                    cursor += 1;
+                }
+                b'}' | b']' if !nesting.is_empty() => {
+                    if nesting.pop() != Some(byte) {
+                        return None;
+                    }
+                    cursor += 1;
+                }
+                b',' | b']' if nesting.is_empty() => break,
+                _ => cursor += 1,
+            }
+        }
+        if !nesting.is_empty() || cursor == start || !matches!(body.get(cursor), Some(b',' | b']'))
+        {
+            return None;
+        }
+        elements.push(body[start..cursor].trim_ascii_end());
+        if body.get(cursor) == Some(&b']') {
+            return Some(elements);
         }
         cursor += 1;
     }
