@@ -1,0 +1,24 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ build.sh artifacts work/b/artifacts
+    Finished `release` profile [optimized] target(s) in 10.89s
+$ census.py --write artifacts=work/b/artifacts/x86_64-unknown-linux-gnu/release/deps
+VisorMetadata: 0/2 functions, 0/2742 bytes
+PublisherBinaryMetadata: 2/2 functions, 3870/3870 bytes
+NodeMetadata: 0/2 functions, 0/3788 bytes
+HotfixMetadata: 0/2 functions, 0/5200 bytes
+IndexedArtifactSerde: 0/1 functions, 0/2190 bytes
+HotfixArgs: 1/1 functions, 4074/4074 bytes
+NodeArtifact: 0/1 functions, 0/3220 bytes
+windows 3 bytes 7944 raw-equal 7260 bodies 2 {}
+$ census.py --verify artifacts=work/b/artifacts/x86_64-unknown-linux-gnu/release/deps
+rebuilt artifacts 3 windows
+verified 3 windows 7944 bytes 7260 raw-equal
+$ census.py --verify
+verified 3 windows 7944 bytes 7260 raw-equal
