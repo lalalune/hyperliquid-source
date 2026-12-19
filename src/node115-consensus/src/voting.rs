@@ -10,6 +10,7 @@ pub mod certified;
 pub mod proposal_order;
 pub mod proposal_ring;
 mod proposal_time;
+pub mod register;
 pub mod request;
 use proposal_order::ProposalBatch;
 

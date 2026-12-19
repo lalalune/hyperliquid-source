@@ -1,9 +1,9 @@
 //! Replays the node #115 multi-step traces of RE-008-node115-consensus-multistep-trace
 //! through one `HotStuffVoteState` and one `RoundState` per trace. Every expected value
 //! comes from interpreting the target bytes of 0x2e08750, 0x2e1fe30, 0x2cacdb0 (with its
-//! map helpers), 0x2e19920, 0x2e154e0 and the vote 0x2e07a00 (with its helpers) on one
-//! persistent state (see that packet's verify.py); this file only parses the retained
-//! trace.tsv. After every step the model
+//! map helpers), 0x2e19920, 0x2e154e0, the vote 0x2e07a00 and block registration 0x2e1da10
+//! (with their helpers) on one persistent state (see that packet's verify.py); this file only
+//! parses the retained trace.tsv. After every step the model
 //! state is compared with the emulated state, so a divergence at one step is reported there
 //! even when later steps would hide it.
 
@@ -12,7 +12,8 @@ use std::collections::BTreeMap;
 
 use node115_consensus::nested_certificate::sigmap::SigMap;
 use node115_consensus::round_progression::{CertifiedMark, PackedDateTime, packed_duration_since};
-use node115_consensus::voting::{StoredQc, VoteMembership};
+use node115_consensus::voting::register::RegisterBlockResult;
+use node115_consensus::voting::{AncestorChainOutcome, StoredQc, VoteMembership};
 use node115_consensus::{
     Address, AdvanceRoundReport, AdvanceTransitionKind, BlockJustification, BlockProposerProvider,
     BuiltTimeoutCertificate, Certificate, ConsensusBlock, HotStuffVoteState, OutboundMessageKind,
@@ -298,6 +299,57 @@ fn advance_effects(
     out
 }
 
+/// The result column and stub effects of one 0x2e1da10 run, in the order verify.py records
+/// them, from the model's report. A refused block's QC is dropped; a stored one is sent. The
+/// ancestor walk drops its set once more on either error exit, and an ancestor that is not
+/// pending at all also reaches the Once of the lazy static at 0x64f01c0.
+fn register_effects(
+    vote: &HotStuffVoteState,
+    label: &str,
+    result: &RegisterBlockResult,
+    ancestors: Option<&AncestorChainOutcome>,
+    labels: &BTreeMap<[u8; 32], String>,
+) -> (String, Vec<String>) {
+    let mut out = Vec::new();
+    let al = match result {
+        RegisterBlockResult::Stale {
+            round,
+            committed_round,
+        } => format!("stale:{round}:{committed_round}"),
+        RegisterBlockResult::NotNew => "not_new".to_string(),
+        RegisterBlockResult::RoundConflict { existing } => {
+            out.push(format!("hash_string:{}", labels[existing]));
+            out.push(format!("hash_string:{label}"));
+            "conflict".to_string()
+        }
+        RegisterBlockResult::Registered { displaced } => {
+            if let Some(existing) = displaced {
+                out.push(format!("hash_string:{}", labels[existing]));
+                out.push("liner:evicting_displaced_block".to_string());
+                out.push("drop_justification".to_string());
+            }
+            match ancestors.unwrap() {
+                AncestorChainOutcome::Complete { ancestor_tx_hashes } => {
+                    assert!(ancestor_tx_hashes.is_empty())
+                }
+                AncestorChainOutcome::MissingBlock(hash) => {
+                    if !vote.pending_blocks.contains_key(hash) {
+                        out.push("lazy_once".to_string());
+                    }
+                    out.push("drop_set".to_string());
+                }
+            }
+            out.push("drop_set".to_string());
+            out.push(format!("send:{label}"));
+            out.push("liner:register_block".to_string());
+            return (format!("ok:{}", displaced.is_some() as u8), out);
+        }
+    };
+    out.push("drop_justification".to_string());
+    out.push("liner:register_block".to_string());
+    (al, out)
+}
+
 fn highest(vote: &HotStuffVoteState) -> QcSummary {
     vote.highest_qc.as_ref().unwrap().summary()
 }
@@ -305,7 +357,7 @@ fn highest(vote: &HotStuffVoteState) -> QcSummary {
 #[test]
 fn multistep_traces_match_node115() {
     let rows = table(TRACE);
-    assert_eq!(rows.len(), 156);
+    assert_eq!(rows.len(), 189);
     let mut state: Option<(HotStuffVoteState, RoundState)> = None;
     let mut labels: BTreeMap<[u8; 32], String> = BTreeMap::new();
     let mut checked = 0;
@@ -426,7 +478,7 @@ fn multistep_traces_match_node115() {
                 let nanos: u32 = parts.next().unwrap().parse().unwrap();
                 rounds.clock = (date, secs, nanos);
             }
-            "block" => {
+            "block" | "register" => {
                 let parts: Vec<&str> = row["input"].split(':').collect();
                 let parent = match parts[2] {
                     "zero" => [0; 32],
@@ -437,8 +489,22 @@ fn multistep_traces_match_node115() {
                 };
                 labels.insert(h(parts[0]), parts[0].to_string());
                 let header = block_header(parts[0], num(parts[1]), parent, packed(&parts[3..]));
-                vote.pending_blocks.insert(header.block_hash, header);
+                if step == "block" {
+                    vote.pending_blocks.insert(header.block_hash, header);
+                } else {
+                    let report = vote.register_block(header);
+                    let (al, effects) = register_effects(
+                        vote,
+                        parts[0],
+                        &report.result,
+                        report.ancestors.as_ref(),
+                        &labels,
+                    );
+                    assert_eq!(row["al"], al, "{id}: register result");
+                    expected_effects = effects;
+                }
             }
+            "committed" => vote.committed_round = num(row["input"]),
             "vote" => {
                 let stubs = VoteStubs {
                     calls: RefCell::new(vec![]),
@@ -540,9 +606,18 @@ fn multistep_traces_match_node115() {
             outbound.join(","),
             "{id}: outbound queue"
         );
+        let pending: Vec<String> = vote
+            .pending_blocks
+            .values()
+            .map(|b| format!("{}/{}", labels[&b.block_hash], b.block_round))
+            .collect();
+        let form = row["pending"].split_once(':').unwrap();
+        let expected_pending = if form.1 == "-" { String::new() } else { form.1.to_string() };
+        assert_eq!(expected_pending, pending.join(","), "{id}: pending map");
+        assert_eq!(num(row["committed"]), vote.committed_round, "{id}: committed round");
         checked += 1;
     }
-    assert_eq!(checked, 156);
+    assert_eq!(checked, 189);
 }
 
 /// Label of a hash among the labels a row names (highest QC or certified rows).
