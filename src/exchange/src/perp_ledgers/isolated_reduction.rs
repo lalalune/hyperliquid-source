@@ -168,3 +168,50 @@ fn existing_margin_user_wins_even_on_asset_miss() {
     .unwrap();
     assert_eq!(accounts.weight_ledger.unwrap().reserves[&user], 43);
 }
+
+#[test]
+fn publish_user_keeps_positions_sorted_ascending_by_key() {
+    let (mut ex, mut accounts, fill) = fixture(10);
+    let user = fill.sides[0].user;
+    let house = &mut ex.dex_registry.get_mut(Pdi(0)).unwrap().clearinghouse;
+    house.oracle_prices = vec![50_000, 60_000, 70_000];
+    for asset_id in [1u64, 2u64] {
+        house
+            .funding
+            .accounts
+            .get_mut(&user)
+            .unwrap()
+            .positions
+            .insert(
+                asset_id,
+                Position {
+                    size: (asset_id as i64) * 5,
+                    margin_mode: 0,
+                    isolated_balance: 0,
+                    funding_accumulators: [0, 0, 0],
+                },
+            );
+        house.margin.terms.insert(
+            (user, PerpAsset(asset_id)),
+            PositionTerms {
+                leverage: 10,
+                table_id: 50,
+            },
+        );
+    }
+
+    let mut ledgers = Ledgers::default();
+    for asset_id in [0u64, 2u64, 1u64] {
+        publish_user(&ex, &mut ledgers, &mut accounts, PerpAsset(asset_id), user).unwrap();
+    }
+
+    let positions = &accounts.weight_ledger.as_ref().unwrap().accounts[&user].positions;
+    let keys: Vec<u64> = positions.iter().map(|p| p.key).collect();
+    assert_eq!(keys, vec![0, 1, 2]);
+    for expected in [0u64, 1, 2] {
+        assert_eq!(
+            positions.binary_search_by_key(&expected, |p| p.key),
+            Ok(expected as usize)
+        );
+    }
+}

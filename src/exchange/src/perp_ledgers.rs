@@ -102,10 +102,9 @@ pub(crate) fn publish_user(
                 divisor: terms.leverage,
                 size: position.size,
             };
-            if let Some(old) = target.positions.iter_mut().find(|p| p.key == asset.0) {
-                *old = updated;
-            } else {
-                target.positions.insert(0, updated);
+            match target.positions.binary_search_by_key(&asset.0, |p| p.key) {
+                Ok(index) => target.positions[index] = updated,
+                Err(index) => target.positions.insert(index, updated),
             }
         }
     }
