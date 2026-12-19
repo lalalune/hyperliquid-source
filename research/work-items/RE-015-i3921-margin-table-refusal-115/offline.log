@@ -1,0 +1,20 @@
+$ python3 -B research/work-items/RE-015-i3921-margin-table-refusal-115/verify.py
+#115 ELF sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+replay.py output equals observations.txt
+vectors.tsv re-derived from #115, sha256 f2c5d90000f0dcdd1ca302e30b0632ddde0d99b5f639c763f08c0a81cf819c09
+test node115_name_bound_of_the_outer_future ... ok
+test builtin_tables ... ok
+test node115_margin_table_vectors_match_handler ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+verify: ok
+
+$ bash research/work-items/RE-015-i3921-margin-table-refusal-115/controls.sh
+control no-dex-refusal: rejected
+control missing-id-default: rejected
+control stored-below-50: rejected
+control bound: rejected
+control builtin-zero: rejected
+ src/info-api/src/handler.rs           | 25 ++++++++++++++++++-------
+ src/info-api/src/response/extended.rs | 20 ++++++++++++++++++++
+ 2 files changed, 38 insertions(+), 7 deletions(-)
+controls done

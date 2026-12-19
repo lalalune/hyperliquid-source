@@ -1,0 +1,116 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# static anchors
+0x2975aa7 e88428ffff call 0x2968330 ; service arm 34 boxes the marginTable future
+0x2975ab6 488d056bbfac03 lea rax, [rip + 0x3acbf6b] ; vtable 0x6441a28 (poll 0x2968470)
+0x2973c05 ff5018 call qword ptr [rax + 0x18] ; service polls the boxed future
+0x2973c1f 0f85150b0000 jne 0x297473a ; not Pending (0x452990 = {2, 0})
+0x297473a 4c8b6c2470 mov r13, qword ptr [rsp + 0x70] ; r13 = result word 0
+0x297473f 4c8ba42480000000 mov r12, qword ptr [rsp + 0x80] ; r12 = result word 0x10 (tag)
+0x29747b5 3da2010000 cmp eax, 0x1a2 ; tag != 0x1a2 ...
+0x29747bd 4408e8 or al, r13b ; ... or outer Err
+0x29747c2 0f85050d0000 jne 0x29754cd ; -> error join
+0x29747d2 41bd24000000 mov r13d, 0x24 ; otherwise reply tag 36 (marginTable)
+0x29754f8 41bd39000000 mov r13d, 0x39 ; error join: service output tag 0x39
+0x29684b4 4983fc65 cmp r12, 0x65 ; a DEX name of 101 bytes or more ...
+0x29684dc 66bd5801 mov bp, 0x158 ; ... fails with 0x158
+0x29686c0 4d893e mov qword ptr [r14], r15 ; result word 0
+0x29686c7 6641896e10 mov word ptr [r14 + 0x10], bp ; result tag
+0x296858c 488d057daead03 lea rax, [rip + 0x3adae7d] ; inner vtable 0x6443410 (poll 0x29832c0)
+0x298334f 488d05caf4ab03 lea rax, [rip + 0x3abf4ca] ; 0x29832c0 boxes vtable 0x6442820 (poll 0x297a7d0)
+0x29834a0 66410f7f06 movdqa xmmword ptr [r14], xmm0 ; 0x29832c0 copies the 128-byte result
+0x297a843 e858a40300 call 0x29b4ca0 ; 0x297a7d0 calls the span wrapper
+0x297a8a2 410f2906 movaps xmmword ptr [r14], xmm0 ; 0x297a7d0 copies the 128-byte result
+0x29b4d2b e8e0cf0900 call 0x2a51d10 ; wrapper: closure on its own output (no span)
+0x29b54cc e83fc80900 call 0x2a51d10 ; wrapper: closure on its own output (span)
+0x2a51eb3 e878a5f2ff call 0x297c430 ; closure: query call 1
+0x2a5227a e8b1a1f2ff call 0x297c430 ; closure: query call 2
+0x2a521ca 0f2903 movaps xmmword ptr [rbx], xmm0 ; closure copies the 128-byte result to its output
+0x297c45f ff1503a6b603 call qword ptr [rip + 0x3b6a603] ; PerpDexs::get_by_name (GOT 0x64e6a68), no length bound
+0x297c50b 49c70701000000 mov qword ptr [r15], 1 ; lookup error: outer Err
+0x297c476 83fd32 cmp ebp, 0x32 ; ids below 50 skip the custom map
+0x297c5ac e89fa6bd01 call 0x4556c50 ; VecDeque map search
+0x297c565 3bac90cc020000 cmp ebp, dword ptr [rax + rdx*4 + 0x2cc] ; B-tree map search (inline)
+0x297c5c1 66bd6a01 mov bp, 0x16a ; missing custom id: 0x16a with the id
+0x297c62c 410f2907 movaps xmmword ptr [r15], xmm0 ; Ok outer words
+vtable 0x6441a28: drop 0x29f1e70 size 0x48 align 8 poll 0x2968470
+vtable 0x6443410: drop 0x29e2d90 size 0x50 align 8 poll 0x29832c0
+vtable 0x6442820: drop 0x29e1d20 size 0x40 align 8 poll 0x297a7d0
+0x452990 Pending constant 02 00..
+FDE 0x297c430..0x297c65c (556 B)
+FDE 0x2968470..0x2968801 (913 B)
+FDE 0x29832c0..0x298356a (682 B)
+FDE 0x297a7d0..0x297a8dc (268 B)
+FDE 0x29b4ca0..0x29b565d (2493 B)
+FDE 0x2a51d10..0x2a52613 (2307 B)
+FDE 0x2968330..0x29683ca (154 B)
+FDE 0x4556c50..0x4556d6b (283 B)
+FDE 0x446af70..0x446b06e (254 B)
+# registry rows: main (niche) map {50,60} as a wrapped VecDeque; abc map {52,55,70,80,90} as a height-1 B-tree; xyz empty VecDeque; niche
+query main      id 0          -> Ok(Ok) row 0 0x4556c50 no
+query main      id 7          -> Ok(Ok) row 0 0x4556c50 no
+query main      id 49         -> Ok(Ok) row 0 0x4556c50 no
+query main      id 50         -> Ok(Ok) row 0 0x4556c50 yes
+query main      id 52         -> Ok(Err 0x16a id=52) row - 0x4556c50 yes
+query main      id 55         -> Ok(Err 0x16a id=55) row - 0x4556c50 yes
+query main      id 60         -> Ok(Ok) row 0 0x4556c50 yes
+query main      id 70         -> Ok(Err 0x16a id=70) row - 0x4556c50 yes
+query main      id 81         -> Ok(Err 0x16a id=81) row - 0x4556c50 yes
+query main      id 90         -> Ok(Err 0x16a id=90) row - 0x4556c50 yes
+query main      id 4294967295 -> Ok(Err 0x16a id=4294967295) row - 0x4556c50 yes
+query abc       id 0          -> Ok(Ok) row 1 0x4556c50 no
+query abc       id 7          -> Ok(Ok) row 1 0x4556c50 no
+query abc       id 49         -> Ok(Ok) row 1 0x4556c50 no
+query abc       id 50         -> Ok(Err 0x16a id=50) row - 0x4556c50 no
+query abc       id 52         -> Ok(Ok) row 1 0x4556c50 no
+query abc       id 55         -> Ok(Ok) row 1 0x4556c50 no
+query abc       id 60         -> Ok(Err 0x16a id=60) row - 0x4556c50 no
+query abc       id 70         -> Ok(Ok) row 1 0x4556c50 no
+query abc       id 81         -> Ok(Err 0x16a id=81) row - 0x4556c50 no
+query abc       id 90         -> Ok(Ok) row 1 0x4556c50 no
+query abc       id 4294967295 -> Ok(Err 0x16a id=4294967295) row - 0x4556c50 no
+query xyz       id 0          -> Ok(Ok) row 2 0x4556c50 no
+query xyz       id 7          -> Ok(Ok) row 2 0x4556c50 no
+query xyz       id 49         -> Ok(Ok) row 2 0x4556c50 no
+query xyz       id 50         -> Ok(Err 0x16a id=50) row - 0x4556c50 yes
+query xyz       id 52         -> Ok(Err 0x16a id=52) row - 0x4556c50 yes
+query xyz       id 55         -> Ok(Err 0x16a id=55) row - 0x4556c50 yes
+query xyz       id 60         -> Ok(Err 0x16a id=60) row - 0x4556c50 yes
+query xyz       id 70         -> Ok(Err 0x16a id=70) row - 0x4556c50 yes
+query xyz       id 81         -> Ok(Err 0x16a id=81) row - 0x4556c50 yes
+query xyz       id 90         -> Ok(Err 0x16a id=90) row - 0x4556c50 yes
+query xyz       id 4294967295 -> Ok(Err 0x16a id=4294967295) row - 0x4556c50 yes
+query unknown   id 0          -> Err 0x156 row - 0x4556c50 no
+query unknown   id 7          -> Err 0x156 row - 0x4556c50 no
+query unknown   id 49         -> Err 0x156 row - 0x4556c50 no
+query unknown   id 50         -> Err 0x156 row - 0x4556c50 no
+query unknown   id 52         -> Err 0x156 row - 0x4556c50 no
+query unknown   id 55         -> Err 0x156 row - 0x4556c50 no
+query unknown   id 60         -> Err 0x156 row - 0x4556c50 no
+query unknown   id 70         -> Err 0x156 row - 0x4556c50 no
+query unknown   id 81         -> Err 0x156 row - 0x4556c50 no
+query unknown   id 90         -> Err 0x156 row - 0x4556c50 no
+query unknown   id 4294967295 -> Err 0x156 row - 0x4556c50 no
+query 101 bytes id 0          -> Err 0x156 row - 0x4556c50 no
+query 101 bytes id 7          -> Err 0x156 row - 0x4556c50 no
+query 101 bytes id 49         -> Err 0x156 row - 0x4556c50 no
+query 101 bytes id 50         -> Err 0x156 row - 0x4556c50 no
+query 101 bytes id 52         -> Err 0x156 row - 0x4556c50 no
+query 101 bytes id 55         -> Err 0x156 row - 0x4556c50 no
+query 101 bytes id 60         -> Err 0x156 row - 0x4556c50 no
+query 101 bytes id 70         -> Err 0x156 row - 0x4556c50 no
+query 101 bytes id 81         -> Err 0x156 row - 0x4556c50 no
+query 101 bytes id 90         -> Err 0x156 row - 0x4556c50 no
+query 101 bytes id 4294967295 -> Err 0x156 row - 0x4556c50 no
+poll name 100 bytes, inner Ok(Ok)         -> inner polled (box id 77); out equals the inner result; state 1
+poll name 100 bytes, inner Ok(Err 0x16a)  -> inner polled (box id 77); out equals the inner result; state 1
+poll name 100 bytes, inner Err 0x156      -> inner polled (box id 77); out equals the inner result; state 1
+poll name 101 bytes, inner Ok(Ok)         -> no inner poll; out 1,0,tag 0x158; state 1
+poll name 101 bytes, inner Ok(Err 0x16a)  -> no inner poll; out 1,0,tag 0x158; state 1
+poll name 101 bytes, inner Err 0x156      -> no inner poll; out 1,0,tag 0x158; state 1
+# mutation controls
+control query bound 0x32 -> 0x33: rejected (vectors differ)
+control B-tree hit je -> jne: rejected (vectors differ)
+control VecDeque search result je -> jne: rejected (vectors differ)
+control miss tag 0x16a -> 0x16b: rejected (run failed: FAILED: inner tag 0x16b)
+control lookup length compare jne -> je: rejected (vectors differ)
+control outer future bound 0x65 -> 0x66: rejected (poll results differ)

@@ -397,7 +397,10 @@ fn required_numeric_fields_do_not_default_to_zero() {
         let max = if key == "id" { u64::from(u32::MAX) } else { u64::MAX };
         for value in [0, max] {
             let req = format!(r#"{{"type":"{name}","{key}":{value}}}"#);
-            assert_eq!(server.handle_post(peer, req.as_bytes(), 0.0).status, 200, "{req}");
+            // Parsed, not 422. A marginTable id >= 50 missing from the DEX's custom map is the
+            // #115 query error 0x16a, answered 500 (RE-015-i3921-margin-table-refusal-115).
+            let want = if key == "id" && value == max { 500 } else { 200 };
+            assert_eq!(server.handle_post(peer, req.as_bytes(), 0.0).status, want, "{req}");
         }
     }
     let too_wide = br#"{"type":"marginTable","id":4294967296}"#;

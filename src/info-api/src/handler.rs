@@ -38,7 +38,8 @@ use crate::response::extended::{
     user_vault_equities_json, validator_l1_votes_json, votes_json, ActiveAssetDataSnapshot,
     Aqav2InterestEntry, AssetAnnotationSnapshot, AssetPositionSnapshot, BorrowLendReserveStateSnapshot,
     BorrowLendUserStateSnapshot, DelegationEntry, DeployAuctionStatusSnapshot,
-    GossipPriorityAuctionStatusSnapshot, GovernanceVoteEntry, MarginTableSnapshot,
+    builtin_margin_table, GossipPriorityAuctionStatusSnapshot, GovernanceVoteEntry,
+    MarginTableSnapshot, FIRST_CUSTOM_MARGIN_TABLE_ID,
     MultiSigSignersSnapshot, OutcomeDeployerLimitsSnapshot, OutcomeMetaSnapshot,
     OutcomeTemplateEntry, PerpDexLimitsSnapshot, PerpDexStatusSnapshot, SettledOutcomeSnapshot,
     SettledQuestionSnapshot, SpotDeployStateSnapshot, SubAccount2Entry, SubAccountEntry,
@@ -1033,12 +1034,22 @@ impl InfoApiServer {
                 else {
                     return invalid_deserialize_request();
                 };
-                let table = self
-                    .snapshot
-                    .margin_tables
-                    .get(&(dex, id))
-                    .cloned()
-                    .unwrap_or_default();
+                // #115 (RE-015-i3921-margin-table-refusal-115): the outer future 0x2968470
+                // refuses a name of 101 bytes or more (0x158), the query 0x297c430 an unknown DEX
+                // (0x156) and an id >= 50 missing from that DEX's custom map (0x16a). Each
+                // reaches the service's error join and is answered 500 `null`. Ids below 50 never
+                // consult the map: the resolver 0x3c43150 returns the built-in table.
+                if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
+                    return InfoHttpResponse::service_error();
+                }
+                let table = if id < FIRST_CUSTOM_MARGIN_TABLE_ID {
+                    builtin_margin_table(id)
+                } else {
+                    match self.snapshot.margin_tables.get(&(dex, id)) {
+                        Some(table) => table.clone(),
+                        None => return InfoHttpResponse::service_error(),
+                    }
+                };
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body: table.to_json(),

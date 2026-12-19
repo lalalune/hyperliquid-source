@@ -1,0 +1,56 @@
+dex_case	dex	id	result	row
+main		0	Ok(Ok)	0
+main		7	Ok(Ok)	0
+main		49	Ok(Ok)	0
+main		50	Ok(Ok)	0
+main		52	Ok(Err 0x16a id=52)	-
+main		55	Ok(Err 0x16a id=55)	-
+main		60	Ok(Ok)	0
+main		70	Ok(Err 0x16a id=70)	-
+main		81	Ok(Err 0x16a id=81)	-
+main		90	Ok(Err 0x16a id=90)	-
+main		4294967295	Ok(Err 0x16a id=4294967295)	-
+abc	abc	0	Ok(Ok)	1
+abc	abc	7	Ok(Ok)	1
+abc	abc	49	Ok(Ok)	1
+abc	abc	50	Ok(Err 0x16a id=50)	-
+abc	abc	52	Ok(Ok)	1
+abc	abc	55	Ok(Ok)	1
+abc	abc	60	Ok(Err 0x16a id=60)	-
+abc	abc	70	Ok(Ok)	1
+abc	abc	81	Ok(Err 0x16a id=81)	-
+abc	abc	90	Ok(Ok)	1
+abc	abc	4294967295	Ok(Err 0x16a id=4294967295)	-
+xyz	xyz	0	Ok(Ok)	2
+xyz	xyz	7	Ok(Ok)	2
+xyz	xyz	49	Ok(Ok)	2
+xyz	xyz	50	Ok(Err 0x16a id=50)	-
+xyz	xyz	52	Ok(Err 0x16a id=52)	-
+xyz	xyz	55	Ok(Err 0x16a id=55)	-
+xyz	xyz	60	Ok(Err 0x16a id=60)	-
+xyz	xyz	70	Ok(Err 0x16a id=70)	-
+xyz	xyz	81	Ok(Err 0x16a id=81)	-
+xyz	xyz	90	Ok(Err 0x16a id=90)	-
+xyz	xyz	4294967295	Ok(Err 0x16a id=4294967295)	-
+unknown	nope	0	Err 0x156	-
+unknown	nope	7	Err 0x156	-
+unknown	nope	49	Err 0x156	-
+unknown	nope	50	Err 0x156	-
+unknown	nope	52	Err 0x156	-
+unknown	nope	55	Err 0x156	-
+unknown	nope	60	Err 0x156	-
+unknown	nope	70	Err 0x156	-
+unknown	nope	81	Err 0x156	-
+unknown	nope	90	Err 0x156	-
+unknown	nope	4294967295	Err 0x156	-
+101 bytes	qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq	0	Err 0x156	-
+101 bytes	qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq	7	Err 0x156	-
+101 bytes	qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq	49	Err 0x156	-
+101 bytes	qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq	50	Err 0x156	-
+101 bytes	qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq	52	Err 0x156	-
+101 bytes	qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq	55	Err 0x156	-
+101 bytes	qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq	60	Err 0x156	-
+101 bytes	qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq	70	Err 0x156	-
+101 bytes	qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq	81	Err 0x156	-
+101 bytes	qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq	90	Err 0x156	-
+101 bytes	qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq	4294967295	Err 0x156	-
