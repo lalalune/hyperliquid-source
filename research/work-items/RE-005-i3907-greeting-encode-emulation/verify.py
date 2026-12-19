@@ -8,7 +8,8 @@ Each row decodes one wire input with the copy's own outer decoder (target code),
 native value that #115 itself built: the byte vector, the u64 fields, and the 128-byte GreetingHash with
 its vectors of signatures, its two signature maps (ring or B-tree) or its boxed three records. The
 two-pass wrapper then sizes the value, allocates exactly that many bytes and writes it. A second run calls
-the writer alone on an empty Vec, so every growth step of the writer is exercised. The rows record the
+the writer alone on an empty Vec, so every growth step of the writer is exercised. Some rows move the live
+rows of a decoded ring map so that its head is nonzero and the rows wrap around the buffer (same order). The rows record the
 size, the written bytes, the final capacity and length, and every allocator call of each phase. A few
 rows refuse one allocation of the encode phase. Library calls are recorded test doubles: malloc,
 realloc, sized dealloc, calloc, memcpy, memmove, memcmp, the allocation-error handlers and the core panic
@@ -77,6 +78,7 @@ HANDLE, HANDLE_BOX = 0x141E264, 0x141E251
 PANICS = (0x1681E40, 0x1680C10, 0x1680E60, 0x16817E0, 0x1680E80, 0x1686060)
 FAKE = {"memcpy": 0xF0001000, "memmove": 0xF0001010, "memcmp": 0xF0001020}
 NICHE = 1 << 63
+RING = 96  # ring map row: 20-byte key, signature at +0x18
 OK = 8
 DEC = X.HEAP_BASE + 0x200
 RES = X.HEAP_BASE + 0x300
@@ -265,13 +267,30 @@ class Harness:
             raise X.Halt("vector capacity and allocation disagree")
         return cap, length, m.memory.bytes_at(ptr, length) if length else b""
 
-    def run(self, name, raw, mode, refuse):
-        """Decode, then encode; `refuse` is the n-th allocation of the encode phase (1-based) or None."""
+    def rotate(self, at, by):
+        """Move the live rows of the ring map at `at` so that its head is `by`, keeping their order."""
+        mem = self.m.memory
+        cap, ptr, head, length = struct.unpack("<4Q", mem.bytes_at(at, 32))
+        if cap >= NICHE or head != 0 or not 0 <= by < max(cap, 1):
+            raise X.Halt("not a ring with head 0, or rotation out of range")
+        rows = [mem.bytes_at(ptr + RING * i, RING) for i in range(length)]
+        mem.put_bytes(ptr, b"\x5a" * (RING * cap))
+        for i, row in enumerate(rows):
+            mem.put_bytes(ptr + RING * ((by + i) % cap), row)
+        mem.write(at + 0x10, 8, by)
+
+    def run(self, name, raw, mode, refuse, rotate=None):
+        """Decode, then encode; `refuse` is the n-th allocation of the encode phase (1-based) or None;
+        `rotate` gives the head to move each of the two ring maps to after decoding (None: as decoded)."""
         self.m.memory.reset(0x8000)
         self.events, self.sizes, self.count, self.bump, self.refuse = [], {}, 0, ARENA, None
         consumed = self.decode(name, raw)
         if consumed != len(raw):
             raise X.Halt("decoder left %d bytes" % (len(raw) - consumed))
+        if rotate:
+            for at, by in zip((VALUE + 0x18, VALUE + 0x38), rotate):
+                if by is not None:
+                    self.rotate(at, by)
         decode_calls = ";".join(self.events) or "-"
         self.events, self.count, self.refuse = [], 0, refuse
         try:
@@ -407,19 +426,35 @@ REFUSALS = (
     (20, "grow", 2),       # a maps value
 )
 
+ROTATIONS = (
+    # (case index, head of the left ring, head of the right ring); None leaves a map as decoded
+    (18, 1, None),     # 3-row left ring ([3, 1, 2, 1] deduplicated)
+    (18, 2, None),
+    (20, 1, None),     # 64-row left ring, right map is a tree
+    (20, 63, None),
+    (21, None, 32),    # left map is a tree, 64-row right ring
+    (24, 5, 11),       # two 12-row rings
+    (24, 11, 1),
+    (31, 1, None),     # 2-row ring from a non-minimal input
+)
+
 HEADER = "copy\tcase\tkind\tmode\trefuse\tinput\tstatus\tcap\tlen\toutput\tdecode_calls\tcalls"
 
 
 def generate(img, patches=None, safe=False, only=None):
     h = Harness(img, patches)
     lines = []
-    jobs = [(i, kind, raw, mode, None) for i, (kind, raw) in enumerate(cases()) for mode in ("two-pass", "grow")]
+    jobs = [(i, kind, raw, mode, None, None) for i, (kind, raw) in enumerate(cases())
+            for mode in ("two-pass", "grow")]
     all_cases = cases()
-    jobs += [(i, all_cases[i][0], all_cases[i][1], mode, n) for i, mode, n in REFUSALS]
+    jobs += [(i, all_cases[i][0], all_cases[i][1], mode, n, None) for i, mode, n in REFUSALS]
+    jobs += [(i, "rotated(%s,%s)" % ("-" if left is None else left, "-" if right is None else right),
+              all_cases[i][1], mode, None, (left, right))
+             for i, left, right in ROTATIONS for mode in ("two-pass", "grow")]
     for name in [n for n in COPIES if (only or os.environ.get("ONLY", n)) == n]:
-        for i, kind, raw, mode, refuse in jobs:
+        for i, kind, raw, mode, refuse, rotate in jobs:
             try:
-                status, cap, length, out, dcalls, calls = h.run(name, raw, mode, refuse)
+                status, cap, length, out, dcalls, calls = h.run(name, raw, mode, refuse, rotate)
                 shown = "-" if not out else ("=input" if out == raw else out.hex())
                 lines.append("\t".join((name, str(i), kind, mode, "-" if refuse is None else str(refuse), raw.hex(),
                                         status, str(cap), str(length), shown, dcalls, calls)))
@@ -440,6 +475,8 @@ MUTANTS = (
     ("enc_a", 0x2A0131E, 0x00, 0x08, "enc_a Fixed 0x2a01300: first record field read from +0x808 instead of +0x800"),
     ("enc_b", 0x5B3E0CE, 0x00, 0x08, "enc_b Fixed 0x5b3e0b0: first record field read from +0x808 instead of +0x800"),
     ("enc_a", 0x2CD812B, 0x08, 0x10, "enc_a signature 0x2cd80f0: second limb read from +0x10 instead of +0x8"),
+    ("enc_a", 0x24E856A, 0x05, 0x04, "enc_a left ring writer 0x24e84c0: end of the wrapped span 96 -> 48 bytes per row"),
+    ("enc_b", 0x58271B8, 0x05, 0x04, "enc_b right ring writer 0x5827110: end of the wrapped span 96 -> 48 bytes per row"),
 )
 
 

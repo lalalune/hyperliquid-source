@@ -11,7 +11,9 @@
 //!
 //! The crate decodes the same input, applies `normalize_maps` (the #115 decoders sort and deduplicate
 //! both signature maps before the encoder sees them) and encodes it with `encode_to_vec` or with a
-//! `VecWriter` that starts empty.
+//! `VecWriter` that starts empty. `rotated(l,r)` rows move the live rows of a decoded ring map so that
+//! its head is `l` (left map) or `r` (right map) and the rows wrap around the buffer, in the same
+//! order; the crate's value is the same logical map, so it must give the same bytes and calls.
 
 use bincode_fork::abci::AbciStreamGreeting;
 use bincode_fork::{
@@ -159,8 +161,9 @@ fn abci_stream_greeting_encoders_match_node115_both_copies() {
         } else {
             "normalized"
         };
+        let kind = f[1].split('(').next().unwrap();
         *seen
-            .entry(format!("{}:{}:{rewritten}", f[2], f[1]))
+            .entry(format!("{}:{kind}:{rewritten}", f[2]))
             .or_default() += 1;
     }
     let counts: Vec<String> = seen.iter().map(|(k, n)| format!("{k}={n}")).collect();
@@ -168,6 +171,7 @@ fn abci_stream_greeting_encoders_match_node115_both_copies() {
 }
 
 const COUNTS: &str = "grow:fixed:same=2 grow:kind1:same=4 grow:maps:normalized=7 grow:maps:same=4 \
-grow:noncanonical:normalized=5 grow:refused=3 grow:signatures:same=7 grow:unit:same=4 \
-two-pass:fixed:same=2 two-pass:kind1:same=4 two-pass:maps:normalized=7 two-pass:maps:same=4 \
-two-pass:noncanonical:normalized=5 two-pass:refused=2 two-pass:signatures:same=7 two-pass:unit:same=4";
+grow:noncanonical:normalized=5 grow:refused=3 grow:rotated:normalized=6 grow:rotated:same=2 \
+grow:signatures:same=7 grow:unit:same=4 two-pass:fixed:same=2 two-pass:kind1:same=4 \
+two-pass:maps:normalized=7 two-pass:maps:same=4 two-pass:noncanonical:normalized=5 two-pass:refused=2 \
+two-pass:rotated:normalized=6 two-pass:rotated:same=2 two-pass:signatures:same=7 two-pass:unit:same=4";
