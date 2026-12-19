@@ -25,6 +25,9 @@ MUTATIONS = [
      "Some(_) => json_quote(&encode_0x_bytes(&create_address(&tx.from, tx.nonce))),"),
     ("gas-used-stored", "src/handlers.rs", "r.cumulative_gas_used.saturating_sub(prior_cumulative)",
      "r.gas_used + 0 * prior_cumulative"),
+    ("blob-gas-per-blob-0x10000", "src/handlers.rs", "then_some(blob_count << 17)", "then_some(blob_count << 16)"),
+    ("blob-gas-used-dropped", "src/handlers.rs", "{blob_used}{blob_price}", "{blob_price}"),
+    ("blob-overflow-bound-2-48", "src/handlers.rs", "(blob_count >> 47 == 0)", "(blob_count >> 48 == 0)"),
 ]
 
 

@@ -315,6 +315,7 @@ fn all_29_registered_methods_dispatch_end_to_end() {
             tx_index: 0,
             cumulative_gas_used: 21_000,
             gas_used: 21_000,
+            blob_gas_used: None,
             blob_gas_price: None,
             status: 1,
             tx_type: 0,
