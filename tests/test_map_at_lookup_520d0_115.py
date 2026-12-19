@@ -318,3 +318,146 @@ def test_native_width_exactness():
     out, _ = map_at_lookup(0, 0, Node(kind=2),
                            hs.builder, hs.assign, hs.delete)
     assert out.qword is None
+
+
+def test_exact_graph_temp_and_callees():
+    # Graph nodes are the modelled Node records: a duck-typed
+    # or subclass node spells kind/next/alt/field, and a
+    # foreign link crashes the walks with a raw AttributeError.
+    class Duck:
+        kind = 2
+        next = None
+        alt = None
+        field = 0x55
+
+    class SpellingNode(Node):
+        @property
+        def kind(self):
+            return 2
+
+        @kind.setter
+        def kind(self, value):
+            pass
+
+    hs = Harness({2: Temp(0, 7, 8, 0xC2)})
+    for bad_head in (5, "node", Duck(), SpellingNode(kind=9, field=0x55)):
+        try:
+            map_at_lookup(0, 0, bad_head, hs.builder, hs.assign, hs.delete)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("foreign head not refused: %r" % (bad_head,))
+    try:
+        map_at_lookup(0, 0, Node(kind=0, alt="node"), hs.builder,
+                      hs.assign, hs.delete)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("foreign alt link not refused")
+    assert hs.calls == []
+
+    # The candidate field is a qword captured once before the
+    # builder runs: a bool field refuses with no build call, a
+    # wide field builds at its low 64 bits, and a builder that
+    # rewrites the node cannot respell the recorded build.
+    try:
+        map_at_lookup(0, 0, Node(kind=2, field=True), hs.builder,
+                      hs.assign, hs.delete)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool field not refused")
+    assert hs.calls == []
+    hs = Harness({2: Temp(0, 7, 8, 0xC2)})
+    out, events = map_at_lookup(0, 0, Node(kind=2, field=(1 << 64) + 0x55),
+                                hs.builder, hs.assign, hs.delete)
+    assert events == [("build", 2, 0x55)], events
+    node = Node(kind=2, field=0x55)
+
+    def mutating_builder(tag, field):
+        node.field = 0x99
+        return Temp(0, 7, 8, 0xC2)
+
+    out, events = map_at_lookup(0, 0, node, mutating_builder,
+                                hs.assign, hs.delete)
+    assert events == [("build", 2, 0x55)], events
+
+    # Builder results are the modelled Temp records and the
+    # callees must be callable where they are consulted.
+    try:
+        map_at_lookup(0, 0, Node(kind=2), "builder", hs.assign, hs.delete)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable builder not refused")
+    hs = Harness({2: {"flag": 0, "dword": 7, "word": 8, "qword": 0xC2}})
+    try:
+        map_at_lookup(0, 0, Node(kind=2), hs.builder, hs.assign, hs.delete)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("foreign temp not refused")
+
+    class SpellingTemp(Temp):
+        @property
+        def flag(self):
+            return 1
+
+        @flag.setter
+        def flag(self, value):
+            pass
+
+    hs = Harness({0: SpellingTemp(0, 0, 0, 0xD0)})
+    try:
+        map_at_lookup(1, 0, _full_graph(), hs.builder, hs.assign, hs.delete)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("spelling temp not refused")
+
+
+def test_delete_pointer_exact_and_zero_path_validation():
+    # The temp qword reaches delete[] as a pointer: a bool
+    # spelling must not be deleted as pointer 1, and the
+    # recorded delete is the pointer captured before the call.
+    hs = Harness({0: Temp(0, 0, 0, True), 2: Temp(0, 7, 8, 0xC2)})
+    try:
+        map_at_lookup(1, 0, _full_graph(), hs.builder, hs.assign, hs.delete)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool delete pointer not refused")
+    assert hs.deletes == []
+
+    temp = Temp(0, 0, 0, 0xC0)
+    hs = Harness({0: temp, 2: Temp(0, 7, 8, 0xC2)})
+
+    def mutating_delete(pointer):
+        temp.qword = 0xEE
+
+    out, events = map_at_lookup(1, 0, _full_graph(), hs.builder,
+                                hs.assign, mutating_delete)
+    assert ("delete", 0xC0) in events, events
+
+    # A refused assign/delete spelling on the zero path runs
+    # neither callee, and unread arms stay unread: the phase-2
+    # copy path never consults assign or delete.
+    hs = Harness({0: Temp(1, 0, 0, 0xD0)})
+    try:
+        map_at_lookup(1, 0, _full_graph(), hs.builder, "assign", hs.delete)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable assign not refused")
+    assert hs.assigns == [] and hs.deletes == []
+    hs = Harness({0: Temp(1, 0, 0, 0xD0)})
+    try:
+        map_at_lookup(1, 0, _full_graph(), hs.builder, hs.assign, "delete")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable delete not refused")
+    assert hs.assigns == [] and hs.deletes == []
+    hs = Harness({2: Temp(0, 7, 8, 0xC2)})
+    out, _ = map_at_lookup(0, 0, Node(kind=2), hs.builder, "assign", "delete")
+    assert (out.dword, out.word, out.qword) == (7, 8, 0xC2)
