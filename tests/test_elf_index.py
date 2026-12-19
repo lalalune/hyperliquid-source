@@ -30,7 +30,8 @@ def build(entries):
     section(4, 31, 3, 0, 0, 64 + 5 * 64, len(NAMES))     # .shstrtab
     data[64 + 5 * 64:64 + 5 * 64 + len(NAMES)] = NAMES
     data[HDR_OFF:HDR_OFF + 4] = bytes([1, 0x1b, 0x03, 0x3b])
-    struct.pack_into('<i', data, HDR_OFF + 4, 0)         # eh_frame_ptr (unused here)
+    # eh_frame_ptr: pcrel|sdata4 naming .eh_frame (0x401000) from its own field.
+    struct.pack_into('<i', data, HDR_OFF + 4, 0x401000 - (HDR_VA + 4))
     struct.pack_into('<I', data, HDR_OFF + 8, len(entries))
     for i, (start, fde) in enumerate(entries):
         struct.pack_into('<ii', data, HDR_OFF + 12 + i * 8, start - HDR_VA, fde - HDR_VA)
