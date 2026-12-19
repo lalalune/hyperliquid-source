@@ -49,12 +49,12 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 68,554,430/83,719,936 | 81.88543% |
-| Target .text bytes raw-equal | 65,689,790/83,719,936 | 78.46374% |
+| Target .text bytes raw-equal | 65,691,216/83,719,936 | 78.46544% |
 | Target .text bytes relocation-qualified | 68,483,888/83,719,936 | 81.80117% |
 | Non-.text file-backed bytes compared | 6,544,775/22,176,096 | 29.51275% |
 | Non-.text file-backed bytes raw-equal | 6,544,775/22,176,096 | 29.51275% |
 | Whole-ELF bytes compared | 75,099,205/105,896,032 | 70.91786% |
-| Whole-ELF bytes raw-equal | 72,234,565/105,896,032 | 68.21272% |
+| Whole-ELF bytes raw-equal | 72,235,991/105,896,032 | 68.21407% |
 | First-party .text bytes compared | 19,728,940/83,719,936 | 23.56540% |
 | Indexed unwind starts with a comparison window at the same address | 126,905/135,313 | 93.78626% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
@@ -148,7 +148,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 68,554,430/83,719,936 bytes (81.88543%). Raw-equal positions: 65,689,790/83,719,936 (78.46374%). Whole ELF reproduced: no.
+Compared .text: 68,554,430/83,719,936 bytes (81.88543%). Raw-equal positions: 65,691,216/83,719,936 (78.46544%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,544,775/22,176,096 bytes (29.51275%). Raw-equal positions: 6,544,775/22,176,096 (29.51275%).
 
@@ -116776,12 +116776,12 @@ Of 135,313 node #115 unwind-index entries, 126,905 start at the address of a com
 | [RetraceLimit MessagePack Pct or Px under 404-byte reader (0x2d13930)](../research/work-items/RE-001-node115-residual-retrace-readers/comparison.json) | `0x2d13930..0x2d13a16` | Rust 1.95.0 ThinLTO derived RetraceLimit visitor | 210/230 (91.30%) |
 | [MessagePack next_slice_time, user, twap_id (0x38cb000)](../research/work-items/RE-006-twap-heap-38cb000/windows.json) | `0x38cb000..0x38cb1a1` | Independent Rust 1.95.0 rebuild | 417/417 (100.00%) |
 | [MessagePack next_slice_time, user, twap_id (0x38ca9a0)](../research/work-items/RE-006-twap-heap-38cb000/windows.json) | `0x38ca9a0..0x38cac78` | Independent Rust 1.95.0 rebuild | 728/728 (100.00%) |
-| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x194c500)](../research/work-items/RE-008-alt-book-user-state-decoders/census.json) | `0x194c500..0x194e29f` | first-party clean-room rebuild | 7,250/7,583 (95.61%) |
-| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x1a31200)](../research/work-items/RE-008-alt-book-user-state-decoders/census.json) | `0x1a31200..0x1a32f9f` | first-party clean-room rebuild | 7,247/7,583 (95.57%) |
-| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x3157750)](../research/work-items/RE-008-alt-book-user-state-decoders/census.json) | `0x3157750..0x31594ef` | first-party clean-room rebuild | 7,242/7,583 (95.50%) |
-| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x31a8300)](../research/work-items/RE-008-alt-book-user-state-decoders/census.json) | `0x31a8300..0x31aa09f` | first-party clean-room rebuild | 7,239/7,583 (95.46%) |
-| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x4a20980)](../research/work-items/RE-008-alt-book-user-state-decoders/census.json) | `0x4a20980..0x4a2271f` | first-party clean-room rebuild | 7,251/7,583 (95.62%) |
-| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x4c02160)](../research/work-items/RE-008-alt-book-user-state-decoders/census.json) | `0x4c02160..0x4c03eff` | first-party clean-room rebuild | 7,243/7,583 (95.52%) |
+| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x194c500)](../research/work-items/RE-006-book-user-state-194c500/comparison.json) | `0x194c500..0x194e29f` | first-party clean-room rebuild | 7,486/7,583 (98.72%) |
+| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x1a31200)](../research/work-items/RE-006-book-user-state-194c500/comparison.json) | `0x1a31200..0x1a32f9f` | first-party clean-room rebuild | 7,484/7,583 (98.69%) |
+| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x3157750)](../research/work-items/RE-006-book-user-state-194c500/comparison.json) | `0x3157750..0x31594ef` | first-party clean-room rebuild | 7,482/7,583 (98.67%) |
+| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x31a8300)](../research/work-items/RE-006-book-user-state-194c500/comparison.json) | `0x31a8300..0x31aa09f` | first-party clean-room rebuild | 7,478/7,583 (98.62%) |
+| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x4a20980)](../research/work-items/RE-006-book-user-state-194c500/comparison.json) | `0x4a20980..0x4a2271f` | first-party clean-room rebuild | 7,487/7,583 (98.73%) |
+| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x4c02160)](../research/work-items/RE-006-book-user-state-194c500/comparison.json) | `0x4c02160..0x4c03eff` | first-party clean-room rebuild | 7,481/7,583 (98.65%) |
 | [Vec<book event 0x2c8>::retain_mut closure: variant 6 payload refresh and id remap, variant 1 record reset from a template (0x22f22a0)](../research/work-items/RE-006-node115-event-id-remap-closure/README.md) | `0x22f22a0..0x22f2466` | first-party rebuild | 427/454 (94.05%) |
 | [risk OutcomeEntry (bare-H160 variant) rmp-serde serialize (0x2bb0220)](../research/work-items/RE-007-node115-risk-outcome-rmp/records.json) | `0x2bb0220..0x2bb03ae` | first-party clean-room rebuild | 356/398 (89.45%) |
 | [risk OutcomeEntry (bare-H160 variant) rmp-serde serialize (0x2bb0660)](../research/work-items/RE-007-node115-risk-outcome-rmp/records.json) | `0x2bb0660..0x2bb095f` | first-party clean-room rebuild | 725/767 (94.52%) |
