@@ -1,0 +1,55 @@
+== RE-005-i3912-action-clone offline log, 2026-12-18, rustc 1.95.0 ==
+$ diff -r research/work-items/RE-010-i3912-action-traits-clone-debug/harness research/work-items/RE-005-i3912-action-clone/harness
+diff -r research/work-items/RE-010-i3912-action-traits-clone-debug/harness/action_traits_crate/Cargo.toml research/work-items/RE-005-i3912-action-clone/harness/action_traits_crate/Cargo.toml
+9a10
+> bytes = { path = "../../../../../src/node115-l1-block-number-precompile/vendor/bytes-1.11.1", default-features = false, features = ["std"] }
+diff -r research/work-items/RE-010-i3912-action-traits-clone-debug/harness/action_traits_crate/src/bytes.rs research/work-items/RE-005-i3912-action-clone/harness/action_traits_crate/src/bytes.rs
+35,36c35,36
+< /// Byte string with alloy's layout of four words, pointer and length in words 1 and 2; `shared`
+< /// only stands in for its fourth word. Like alloy's `Bytes`, it is hexadecimal text in a readable
+---
+> /// alloy-primitives `Bytes`: a newtype of `bytes::Bytes` 1.11.1. Its derived `Clone` inlines the vtable call of
+> /// `bytes::Bytes::clone`, as the `EvmRawTx` arm of the Action clone at 0x5b3ea20 does. Hexadecimal text in a readable
+39,42c39
+< pub struct EvmBytes {
+<     pub bytes: Vec<u8>,
+<     pub shared: usize,
+< }
+---
+> pub struct EvmBytes(pub bytes::Bytes);
+47c44
+<             serialize_text(&self.bytes, serializer)
+---
+>             serialize_text(&self.0, serializer)
+49c46
+<             serializer.serialize_bytes(&self.bytes)
+---
+>             serializer.serialize_bytes(&self.0)
+diff -r research/work-items/RE-010-i3912-action-traits-clone-debug/harness/Cargo.lock research/work-items/RE-005-i3912-action-clone/harness/Cargo.lock
+13a14,17
+> name = "bytes"
+> version = "1.11.1"
+> 
+> [[package]]
+65a70
+>  "bytes",
+$ (cd research/work-items/RE-005-i3912-action-clone/harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=<scratch1> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline)
+    Finished release profile (first build; Cargo.lock gained the bytes 1.11.1 entry)
+$ python3 research/work-items/RE-005-i3912-action-clone/clones.py --write <scratch1>/release/deps --build cgu16 --reset
+1 windows 4898 bytes 4730 raw-equal 1 bodies {'cgu16': {'registered': 170, 'operand': 0, 'not clone code': 2357, 'stored by an earlier build': 0}}
+  action-wire first-party cgu16 1 windows 4898 bytes
+$ python3 <scan of every unregistered match of <scratch1>, any symbol, before registering>
+0x5b3ea20 4898 1 <node115_action_traits::Action as core::clone::Clone>::clone::h139a27730fbd5ec6
+$ ln -s <checkout> /tmp/node115-re005-i3912-action-clone; (cd /tmp/node115-re005-i3912-action-clone/research/work-items/RE-005-i3912-action-clone/harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=<scratch2> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked)
+    Finished release profile
+$ python3 research/work-items/RE-005-i3912-action-clone/clones.py --verify --rebuild <scratch2>/release/deps --build cgu16
+rebuild cgu16 reproduces 1 windows
+1 windows 4898 bytes 4730 raw-equal 1 bodies {'cgu16': {'registered': 170, 'operand': 0, 'not clone code': 2357, 'stored by an earlier build': 0}}
+  action-wire first-party cgu16 1 windows 4898 bytes
+$ python3 research/work-items/RE-005-i3912-action-clone/clones.py --verify --rebuild <scratch1>/release/deps --build cgu16
+rebuild cgu16 reproduces 1 windows
+$ python3 research/work-items/RE-005-i3912-action-clone/clones.py --register
+registered 1 in research/byte-windows/action-wire-i3912-action-clone.json
+$ python3 tools/byte_window_overlaps.py   (one pre-existing overlap between two other shards; none involves this packet)
+node115-foundation-a-entry-replacement-2421010@research/byte-windows/foundation-a-entry-replacement.json [0x2421010,0x242120b) overlaps node115-xcopy-2421010@research/byte-windows/exact-copies.json [0x2421010,0x242120b)
+exit 1
