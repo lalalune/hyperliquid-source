@@ -70,6 +70,15 @@ def _byte(value):
     return value & 0xFF
 
 
+def _exact_word(value, name):
+    # Gate flags and the emit status are native words compared
+    # against zero; an int subclass must not invent that comparison
+    # through __eq__/__ne__, and bool is not a word spelling.
+    if type(value) is not int:
+        raise ValueError('%s must be an exact integer' % name)
+    return value
+
+
 def cpu_feature_flag(max_leaf, leaf7_ebx):
     """+0x08: 0 when max leaf <= 6; else 1 iff leaf-7 EBX has both
     bits 3 and 8 set (BMI1 + BMI2), else 0. Same probe as the DCtx
@@ -391,13 +400,13 @@ def set_parameter(ctx, param, value):
     if type(ctx) is not dict:
         raise ValueError('ctx must be an exact dict')
     param, value = _s32(param), _s32(value)
-    if ctx.get(0xE18, 0) != 0:
+    if _exact_word(ctx.get(0xE18, 0), 'ctx +0xe18 flag') != 0:
         if param not in _FLAGGED_ACCEPT:
             return ERR_PARAM_UNSUPPORTED
         ctx[0x04] = 1
         return apply_param(ctx.setdefault("params", {}), param, value)
     if param == 400:
-        if value != 0 and ctx.get(0x388, 0) != 0:
+        if value != 0 and _exact_word(ctx.get(0x388, 0), 'ctx +0x388 guard') != 0:
             return ERR_PARAM_OUT_OF_BOUND
     elif param not in _UNFLAGGED_ACCEPT:
         return ERR_PARAM_OUT_OF_BOUND
@@ -463,12 +472,17 @@ def add_compression_type_record(owner, emit, create, set_param):
     if type(owner) is not dict or not callable(emit) \
             or not callable(create) or not callable(set_param):
         raise ValueError('refresh requires an exact owner dict and callable emit/create/setter')
-    # Kind and flag18 are bytes (+0x45/+0x18).
+    # Kind and flag18 are bytes (+0x45/+0x18), read exactly before
+    # emitting: a bool/subclass kind must not emit one kind byte
+    # and then install a holder/array for another.
+    _exact_word(owner.get("kind", 0), 'owner kind byte')
+    _exact_word(owner.get("flag18", 0), 'owner flag18 byte')
     if _byte(owner.get("kind", 0)) == 0:
         return 0
     kind_dword = _byte(owner["kind"])
     status = emit(RECORD_TYPE_COMPRESSION,
                   kind_dword.to_bytes(4, "little"))
+    _exact_word(status, 'emit status')
     if status != 0:
         owner["kind"] = 0
         return status
