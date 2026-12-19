@@ -77,5 +77,34 @@ class FastHeightTests(unittest.TestCase):
         self._rejects(self._patch(packet.LOC_ENGINE + 16, b'\x07'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_location_bind_render_exact(self):
+        import struct
+        from unittest import mock
+        class Va(int):
+            pass
+        class Fdes(list):
+            pass
+        class ResultDict(dict):
+            pass
+        data = b'\x00' * 16
+        def fake_read(data, va, size):
+            return struct.pack('<QII', 3, 7, 9) if va == 0x1008 else b'abc'
+        with mock.patch.object(packet, 'relative_relocations', lambda data: {0x1000: 0x2000}), \
+             mock.patch.object(packet, 'read_va', fake_read):
+            self.assertEqual(packet.location(data, 0x1000), ('abc', 7, 9))
+            for fn, args in ((packet.location, (bytearray(data), 0x1000)),
+                             (packet.location, (data, Va(0x1000))),
+                             (packet.location, (data, 4096.0)),
+                             (packet.bind, (bytearray(data), [])),
+                             (packet.bind, (data, Fdes())),
+                             (packet.bind, (data, ()))):
+                with self.assertRaisesRegex(ValueError, 'exact'):
+                    fn(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
