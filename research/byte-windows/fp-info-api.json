@@ -15139,6 +15139,33 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3921-evm-precompile-set-spec-2a6b7a0",
+      "label": "HyperEVM precompile provider set_spec: on a new spec, select the OnceLock precompile slot via the from_spec_id table, store it and the spec, and rebuild the 20-byte address set through read_precompile_addresses_set 0x38be4a0; returns whether the spec changed",
+      "component": "evm",
+      "target": "node115",
+      "start": 44480416,
+      "end": 44480629,
+      "target_body_sha256": "f89b5ad45e9ecfb6da66663eb70e601e5fd5781fe73837457f7e38bdf1062815",
+      "source": {
+        "path": "research/work-items/RE-011-i3921-evm-precompile-set-spec-2a6b7a0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 213,
+        "body_sha256": "46bf4638d668874468b50199e12f3adab0149e7f73dca863e8d6707918ac9bbe"
+      },
+      "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-011-i3921-evm-precompile-set-spec-2a6b7a0/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3921-evm-precompile-set-spec-2a6b7a0/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
