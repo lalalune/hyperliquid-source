@@ -857,11 +857,26 @@ impl EvmRpcServer {
                 let Some(blk) = self.backend.blocks_by_number.get(&num) else {
                     return Ok("null".to_string());
                 };
+                // #115 0x2a238e0 zips the block's transactions with its receipt rows, enumerates
+                // from 0 and maps each pair through 0x294cfc0, which hands the assembler the
+                // transaction hash, the position as index and the block record's hash, number,
+                // base fee and timestamp (RE-011-i3922-block-receipts-mapper). The stored
+                // receipt's own locator fields are therefore not used here. A transaction
+                // without a stored receipt has no #115 counterpart (the lists are parallel); it
+                // is skipped and the others keep their block position (assumption).
                 let mut replies = Vec::new();
-                for h in &blk.tx_hashes {
-                    if let Some(r) = self.backend.receipts.get(h) {
-                        replies.extend(self.backend.receipt_reply(r)?);
-                    }
+                for (index, hash) in blk.tx_hashes.iter().enumerate() {
+                    let Some(r) = self.backend.receipts.get(hash) else {
+                        continue;
+                    };
+                    let located = RpcReceipt {
+                        tx_hash: *hash,
+                        block_hash: blk.hash,
+                        block_number: blk.number,
+                        tx_index: index as u64,
+                        ..r.clone()
+                    };
+                    replies.extend(self.backend.receipt_reply(&located)?);
                 }
                 let out = format!("[{}]", replies.join(","));
                 Ok(out)

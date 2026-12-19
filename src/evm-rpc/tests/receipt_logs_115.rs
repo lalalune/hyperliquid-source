@@ -320,3 +320,45 @@ fn blob_gas_used_follows_the_builder_shift_and_overflow_test() {
     assert_eq!(receipt_blob_gas_used(1 << 47), None);
     assert_eq!(receipt_blob_gas_used(u64::MAX), None);
 }
+
+/// eth_getBlockReceipts takes each element's locator from the block and its position
+/// (RE-011-i3922-block-receipts-mapper: 0x294cfc0 fills metadata +0x40 with the enumerate count
+/// and +0x48/+0x68/+0x70 through the handler's pointers to the block record), so stored receipts
+/// with wrong `tx_index`, `block_number` and `block_hash` still give the #115 replies.
+#[test]
+fn block_receipts_take_the_block_locator_and_position() {
+    let mut checked = 0;
+    for v in vectors().into_iter().filter(|v| v.receipts.len() > 1) {
+        let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
+        let hashes: Vec<[u8; 32]> = (0..v.rows.len() as u64).map(tx_hash).collect();
+        backend.insert_block(RpcBlock {
+            number: v.number,
+            hash: v.block_hash,
+            parent_hash: [0; 32],
+            timestamp: v.timestamp,
+            is_big_block: false,
+            gas_limit: 30_000_000,
+            gas_used: 0,
+            base_fee_per_gas: v.base_fee.unwrap(),
+            blob_gas_used: None,
+            excess_blob_gas: None,
+            tx_hashes: hashes.clone(),
+            system_transactions: Vec::new(),
+        });
+        for index in 0..v.rows.len() as u64 {
+            let mut r = receipt(&v, index);
+            let tx = transaction(&v, &r, index);
+            r.tx_index = 0xdead + index;
+            r.block_number = 0xdead;
+            r.block_hash = [0xee; 32];
+            backend.insert_tx_and_receipt(tx, r);
+        }
+        let mut srv = EvmRpcServer::new(backend, ExpensiveCallLimiter::new(4, 4, 5.0, 5.0));
+        let body = format!(r#"{{"jsonrpc":"2.0","id":1,"method":"eth_getBlockReceipts","params":["{:#x}"]}}"#, v.number);
+        let (_, reply) = srv.handle_http_body(body.as_bytes());
+        let all: Vec<&str> = v.receipts.iter().map(|(_, out)| want(out)).collect();
+        assert_eq!(reply, format!(r#"{{"jsonrpc":"2.0","id":1,"result":[{}]}}"#, all.join(",")), "{}", v.name);
+        checked += 1;
+    }
+    assert_eq!(checked, 1);
+}
