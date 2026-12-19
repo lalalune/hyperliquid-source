@@ -1,0 +1,31 @@
+$ git rev-parse --short HEAD
+4cd3dfd938
+$ python3 research/work-items/RE-012-node115-transport-function-inventory/inventory.py
+compared-raw	92	48430
+compared-relocation	147	85605
+compared-differs	0	0
+extent-mismatch	5	17796
+registered-not-in-catalogue	1	365
+uncompared-proved	3	6634
+uncompared-lead	19	25076
+total	267	183906
+excluded-registered-elsewhere	37	55928
+$ python3 research/work-items/RE-012-node115-transport-function-inventory/inventory.py --check
+inventory files are current
+$ cut -f4 research/work-items/RE-012-node115-transport-function-inventory/inventory.tsv | sort | uniq -c
+     92 compared-raw
+    147 compared-relocation
+      5 extent-mismatch
+      1 registered-not-in-catalogue
+      1 state
+     19 uncompared-lead
+      3 uncompared-proved
+$ cut -f6 research/work-items/RE-012-node115-transport-function-inventory/excluded.tsv | sort | uniq -c
+      1 action-wire/vendored-crates
+      1 basis
+      6 consensus
+      3 foundation/rust-core
+      8 foundation/vendored-crates
+      6 node-runtime
+      9 serialization
+      4 transport/vendored-crates
