@@ -122,12 +122,15 @@ class Holder:
 
 def _slot_eq(a, b):
     # Slot values are qwords at node +0xc0; opaque non-integer
-    # stand-ins compare by identity/equality as before.
-        if isinstance(a, bool) or isinstance(b, bool):
-            raise ValueError("slot value must be an exact integer")
-        if isinstance(a, int) and isinstance(b, int):
-            return a & MASK64 == b & MASK64
-        return a == b
+    # stand-ins compare by identity/equality as before. An int
+    # subclass (bool included) is not the exact qword spelling:
+    # its __and__/__eq__ could lie about the stored value.
+    if ((isinstance(a, int) and type(a) is not int)
+            or (isinstance(b, int) and type(b) is not int)):
+        raise ValueError("slot value must be an exact integer")
+    if type(a) is int and type(b) is int:
+        return a & MASK64 == b & MASK64
+    return a == b
 
 
 def walk_chain(head, global_slot):
@@ -171,10 +174,11 @@ def link_node(holder, byte_arg, flag):
         node.f08 = holder.obj68_108
     tail = holder.anchor_tail
     # Anchor address is stored as a qword.
-    if isinstance(holder.anchor_addr, bool):
+    if (isinstance(holder.anchor_addr, int)
+            and type(holder.anchor_addr) is not int):
         raise ValueError("anchor address must be an exact integer")
     anchor = holder.anchor_addr & MASK64 \
-        if isinstance(holder.anchor_addr, int) \
+        if type(holder.anchor_addr) is int \
         else holder.anchor_addr
     node.f18 = anchor
     node.f20 = tail
