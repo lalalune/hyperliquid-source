@@ -259,6 +259,129 @@ def test_packet_records_match_windows():
     assert census["transfer_0x5f13e00"]["tail_jumps"] == ["0x5f1435f"]
 
 
+def test_exact_container_shapes():
+    # Objects, collections and payloads are plain dicts and
+    # the buffers/target plain lists: a dict subclass spells
+    # fields, a tuple buffer crashes append/pop/store with a
+    # raw AttributeError/TypeError after earlier stores, and
+    # missing fields crash with a raw KeyError.
+    class LyingDict(dict):
+        def __getitem__(self, k):
+            return self._spell[k]
+
+        def __contains__(self, k):
+            return k in self._spell
+
+    lying_payload = LyingDict()
+    lying_payload._spell = {"refcount": 1}
+    coll = make_collection()
+    try:
+        transfer([100], coll, lying_payload, lambda p: 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("lying payload not refused")
+    assert coll["inline"] == []
+
+    for payload in ([1], 5, {}):
+        try:
+            transfer([100], make_collection(), payload, lambda p: 1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad payload accepted: %r" % (payload,))
+
+    # A refused transfer arm stores and appends nothing: the
+    # destination buffer, target shape and aggregate callable
+    # are all validated before any store.
+    for coll, target, agg in (
+            ({"count": 0, "inline": (), "vector": []}, [100],
+             lambda p: 1),
+            ({"count": 9, "inline": [], "vector": "x"}, [100],
+             lambda p: 1),
+            (make_collection(), (100,), lambda p: 1),
+            (make_collection(), [], lambda p: 1),
+            (make_collection(), [100], "aggregate")):
+        payload = make_payload(1)
+        try:
+            transfer(target, coll, payload, agg)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad transfer shape accepted")
+        assert payload["refcount"] == 1
+
+    lying_coll = LyingDict()
+    lying_coll._spell = make_collection()
+    try:
+        transfer([100], lying_coll, make_payload(1), lambda p: 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("lying collection not refused")
+
+    # The still-positive arm keeps the collection, target and
+    # aggregate unread, malformed shapes included.
+    payload = make_payload(2)
+    assert transfer((100,), {"count": "x", "inline": (), "vector": ()},
+                    payload, "aggregate") is False
+    assert payload["refcount"] == 1
+
+
+def test_drain_refusals_leave_the_object_unpopped():
+    # A refused transfer must not leave the payload popped and
+    # the size decremented behind it, whether the refusal is a
+    # malformed buffer or a malformed aggregate return.
+    for coll, agg in (
+            ({"count": 0, "inline": (), "vector": []}, lambda p: 1),
+            (make_collection(), lambda p: True)):
+        payload = make_payload(1)
+        obj = {"list2": [payload], "size": 1}
+        try:
+            drain(obj, coll, [100], 0, lambda o, a: 1, agg)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad drain transfer accepted")
+        assert obj["list2"] == [payload] and obj["size"] == 1
+        assert payload["refcount"] == 1
+
+    # Container shapes at drain entry and per pop.
+    for obj in ({"list2": (make_payload(),), "size": 1},
+                {"list2": [5], "size": 1},
+                {"list2": []}):
+        try:
+            drain(obj, make_collection(), [0], 0, lambda o, a: 1,
+                  lambda p: 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad drain object accepted: %r" % (obj,))
+    try:
+        drain({"list2": [make_payload()], "size": 1}, make_collection(),
+              [0], 0, "predicate", lambda p: 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable predicate not refused")
+
+    # The predicate receives the object: a size it rewrites to
+    # a non-integer refuses at the pop instead of being stored.
+    obj = {"list2": [make_payload()], "size": 1}
+
+    def mutating_predicate(o, a):
+        o["size"] = 1.5
+        return 1
+
+    try:
+        drain(obj, make_collection(), [0], 0, mutating_predicate,
+              lambda p: 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("mutated size not refused")
+    assert obj["list2"] != [] and obj["size"] == 1.5
+
 def main():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]
