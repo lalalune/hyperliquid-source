@@ -29,7 +29,7 @@ class MultistepTrace(unittest.TestCase):
 
     def test_trace_properties(self):
         rows = {r[0]: r for r in (line.split("\t") for line in self.texts["trace.tsv"].splitlines()[1:])}
-        self.assertEqual(len(rows), 105)
+        self.assertEqual(len(rows), 156)
         # Equivocating certificates are reported against the first hash and never stored.
         self.assertTrue(rows["A04"][17].startswith("conflict:2:b2x:b2"))
         self.assertIn("2=b2", rows["A04"][9])
@@ -44,10 +44,20 @@ class MultistepTrace(unittest.TestCase):
         # The 65th round moves the map to the tree form, which still detects conflicts.
         self.assertTrue(rows["C64"][9].startswith("ring:") and rows["C65"][9].startswith("tree1:"))
         self.assertTrue(rows["C68"][17].startswith("conflict:10:c10x:c10"))
+        # Votes: one per round, queued behind the timeouts; a conflicting proposal in the voted
+        # round is refused; the QC for the voted round leaves the earliest vote time, so the
+        # next round votes at once; a timeout stops the vote; the lower-key candidate decides.
+        self.assertEqual([rows[i][3] for i in ("D04", "D05", "D07", "D09", "D12", "D20", "D22")],
+                         ["vote", "pacing", "voted", "voted", "vote", "timed_out", "no_block"])
+        self.assertEqual(rows["D26"][16], "1,1,2,2,1")
+        self.assertEqual((rows["D30"][3], rows["D32"][3], rows["D36"][3], rows["D38"][3]),
+                         ("time_order", "vote", "parent_missing", "parent_missing"))
+        self.assertEqual((rows["D10"][14], rows["D39"][14]), ("0xfd55ea:100:50000000", "0xfd55ea:100:400000000"))
+        self.assertEqual((rows["D42"][3], rows["D46"][3], rows["D50"][3]), ("drift", "vote", "drift"))
 
     def test_controls_detected(self):
         controls = [line.split("\t") for line in self.texts["controls.tsv"].splitlines()[1:]]
-        self.assertEqual(len(controls), 8)
+        self.assertEqual(len(controls), 16)
         for row in controls:
             self.assertGreater(int(row[5]), 0, row[0])
 

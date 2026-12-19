@@ -33,6 +33,21 @@ CONTROLS = [
      "                return Some(QcEquivocationAlert {",
      "                self.certified_blocks.insert(qc.round, qc.block_hash);\n"
      "                return Some(QcEquivocationAlert {"),
+    # Vote path (trace D).
+    ("R8 a vote is not queued", "voting.rs",
+     "        round_state.outbound.push(OutboundMessageKind::Vote);\n", ""),
+    ("R9 a round equal to the last voted round votes again", "voting.rs",
+     "if cur_round <= round_state.last_voted_round ||", "if cur_round < round_state.last_voted_round ||"),
+    ("R10 a clock equal to the earliest vote time is refused", "voting.rs",
+     "if round_state.clock < round_state.min_vote_time {", "if round_state.clock <= round_state.min_vote_time {"),
+    ("R11 the last candidate of the round is taken", "voting.rs",
+     "            .find(|b| b.block_round == cur_round && b.block_round > self.committed_round)",
+     "            .filter(|b| b.block_round == cur_round && b.block_round > self.committed_round)\n            .last()"),
+    ("R12 every QC advance moves the earliest vote time", "round_progression.rs",
+     "if !has_tc && state.last_voted_round != cert_round {", "if !has_tc {"),
+    ("R13 the timed-out flag does not stop the vote", "voting.rs",
+     "        if round_state.timed_out_this_round {\n            return TryVoteOutcome::AlreadyTimedOutInRound;",
+     "        if false {\n            return TryVoteOutcome::AlreadyTimedOutInRound;"),
 ]
 
 

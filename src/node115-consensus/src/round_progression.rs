@@ -226,9 +226,12 @@ pub fn should_amplify_timeout(
     signed_stake.saturating_mul(3) > total_stake
 }
 
-/// Outbound queue message tags emitted by `0x2e154e0` (`broadcast_local_timeout`).
+/// Outbound queue message tags at state+0x3c0: emitted by `0x2e154e0`
+/// (`broadcast_local_timeout`) and by the vote path `0x2e07a00`.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum OutboundMessageKind {
+    /// Tag `0x8000000000000001`, the signed vote pushed by `0x2e223f0` from `0x2e086c7`.
+    Vote,
     /// Tag `0x8000000000000002` pushed unconditionally at `0x2e1569f`.
     LocalTimeout,
     /// Tag `0x8000000000000003` pushed at `0x2e15710` when `last_tc` is `Some`.
