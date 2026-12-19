@@ -111,6 +111,16 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
         raise ValueError("dest must be a bytearray of at least 16 bytes")
     if type(events) is not list:
         raise ValueError("events must be a list")
+    # The source is the documented 4-field shape: extra keys hid
+    # beside it and a dict subclass spelled the gate fields, so
+    # refuse before the zero path zeroes the destination or any
+    # setup callee fires. Fields past the gate stay unread on the
+    # zero path, so only undocumented keys refuse.
+    if type(source) is not dict or any(
+            type(key) is not str for key in source) or not (
+            set(source) <= {"field_0x418", "field_0x420",
+                            "field_0x330", "head"}):
+        raise ValueError("source carries undocumented keys")
     if _exact(source["field_0x418"], "field_0x418") & MASK64 == 0 \
             and _exact(source["field_0x420"], "field_0x420") & MASK64 == 0:
         for index in list(range(0, 6)) + list(range(8, 16)):
