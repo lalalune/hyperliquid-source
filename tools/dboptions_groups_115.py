@@ -77,9 +77,21 @@ class GroupVector:
         self.groups: list[OptionGroup] = []
         self.capacity = 0
 
+    def _check_groups(self):
+        # The groups are the vector's element range: a container
+        # replaced after construction (a dict spelling its keys,
+        # a string its characters, fake elements) otherwise
+        # spells the size the growth rule reads, and a tuple
+        # crashed raw on the append after capacity had moved.
+        if type(self.groups) is not list or any(
+                type(group) is not OptionGroup
+                for group in self.groups):
+            raise ValueError("groups is not a plain list of OptionGroup")
+        return self.groups
+
     @property
     def size(self) -> int:
-        return len(self.groups)
+        return len(self._check_groups())
 
     @property
     def byte_size(self) -> int:
@@ -97,7 +109,10 @@ class GroupVector:
         # mutation: a refused spelling grows nothing and appends
         # nothing.
         group = OptionGroup(name, base_offset, map_addr, map_entries)
+        self._check_groups()
         capacity = _exact(self.capacity, 64, "capacity")
+        if capacity > MAX_SIZE:
+            raise ValueError("capacity above MAX_SIZE: vector triple broken")
         if capacity < self.size:
             raise ValueError("capacity below size: vector triple broken")
         if self.size == capacity:
