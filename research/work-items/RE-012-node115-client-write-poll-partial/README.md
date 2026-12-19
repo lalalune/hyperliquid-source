@@ -64,8 +64,10 @@ at a time and rebuilds:
 | `anyhow!(format!(..))` | 3,021 | 487 | 536 |
 | `let message = format!(..)` first | 3,021 | 487 | 536 |
 | deadline `limit` bound before `timeout` | 3,021 | 487 | 536 |
+| `anyhow!("{} @@ ..", ..)` (through `format_err`) | 3,021 | 487 | 536 |
+| the same without `inline(always)` | 2,860 | 432 | 497 |
 
-The last three produce the same counts as the landed build.
+The `anyhow!` forms and the let binding and deadline controls produce the same counts as the landed build.
 
 ## Remaining differences
 
