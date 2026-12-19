@@ -17,6 +17,7 @@ FDE 0x4200a50..0x4200d89    825 B sha256 4a2eb95370eb619ad7f8f471f036c04b93d3b2c
 FDE 0x4200d90..0x4200e89    249 B sha256 93d196733524747f3b41d73cd1d7291ff18c68d0b0c4ddc6017b748be2505605  system-address range tail
 FDE 0x2b6e750..0x2b6e825    213 B sha256 620c4201210d6bfb5691955d5b5501aaf982f91ce99b1a5f7da5d04c5b5b5cc3  account map lookup at state +0x968
 FDE 0x2c94f00..0x2c9524a    842 B sha256 fd33c2119194292f54808ac97680d9cf79bc1f41a37e6084c3881338cc1b1ef1  status drop (0x36 temporary)
+GOT 0x64e7a88 -> 0x3c48920 (FDE 0x3c48920..0x3c48b31)  checked, not run
 table 0x5fe5ac[11] = 0x294801b  selection arm of raw 11: name bound, row by name
 table 0x60a080[68] = 0x2bdb67f  inner selection arm of variant word 0xca: calls 0x2947ff0
 table 0x79afb0[68] = 0x36c3115  classifier arm of 0xca: returns 0 (xor eax, eax at 0x36c3103)
@@ -26,8 +27,8 @@ table 0x60a744[4] = 0x2c2081e  second check, element tag 6: class = not flag
 table 0x60a080[52] = 0x2bdb5d9  inner selection arm of 0xba (MultiSig): re-dispatch on Action +0x20
 table 0x79afb0[52] = 0x36c3120  classifier arm of 0xba: re-dispatch on Action +0x20
 table 0x60a360[52] = 0x2bdc831  router arm 52: calls the router on the nested payload (0x2bdc843)
-table 0x60a730[1] = 0x2c20518  first check, element tags 0/1: 0x3c48920 on state +0x90
-table 0x60a730[2] = 0x2c20572  first check, element tag 4: token set at state +0xb0
+table 0x60a730[1] = 0x2c20518  first check, element tags 0, 1 and 3: tests only tag 1 (0x3c48920 on state +0x90)
+table 0x60a730[2] = 0x2c20572  first check, element tag 4: set in the 0x158-byte records at state +0xb0
 anchor 0x2c1c6a2 call 0x2a8ab70                               central: two-hop map, rdi = rsp+0x40, rsi = state, rdx = identity
 anchor 0x2c1c6e8 mov r13, qword ptr [r14 + 0x3cb0]            central: index map count
 anchor 0x2c1c74e call 0x4717440                               central: hash (count >= 2)
@@ -75,7 +76,14 @@ anchor 0x2c20967 add rdi, 0x968                               second check: acco
 anchor 0x2c209ac mov word ptr [rax], 0x36                     second check: no account -> 0x36
 anchor 0x2c20997 mov byte ptr [rbx + 0x3d], r12b              second check: unset byte 2 takes the class
 anchor 0x2c209bb lea eax, [rcx*2 + 0x1a0]                     second check: other class -> 0x1a0, same -> 0x1a2
-anchor 0x2c2066d mov bp, 0x16e                                first check: status 0x16e (not reached by tag 6)
+anchor 0x2c204ac sub rsi, 2                                   first check: table 0x60a730 index = element tag - 2
+anchor 0x2c204b5 cmovb rsi, rdx                               first check: tags 0 and 1 take index 1
+anchor 0x2c20518 cmp rax, 1                                   first check, entry 1: only tag 1 is tested
+anchor 0x2c20540 call qword ptr [rip + 0x38c7542] -> 0x64e7a88 first check, tag 1: test on state +0x90 (true -> 0x16e)
+anchor 0x2c2057f mov rax, qword ptr [r14 + 0xb0]              first check, tag 4: records at state +0xb0
+anchor 0x2c20586 imul rcx, rdx, 0x158                         first check, tag 4: 0x158-byte records
+anchor 0x2c20687 mov bp, 0x16e                                first check, tag 1: test true -> 0x16e
+anchor 0x2c2066d mov bp, 0x16e                                first check, tag 4: key found -> 0x16e (not reached by tag 6)
 status 0x36 (54): Display arm 0x46f3064 writes b'User does not exist.'
 status 0x120 (288): Display arm 0x46f1178 writes b'Can only send reduce-only orders.'
 status 0x156 (342): Display arm 0x46f0d64 writes b'Invalid perp DEX'

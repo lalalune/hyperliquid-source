@@ -74,10 +74,11 @@ What each step does on raw 11:
   `0x294839b`. The flag is 0 for the Main row (row +0x378 = i64::MIN, `0x29482ef`) and otherwise
   `row +0x408 != i64::MIN+1` (`0x294830d`). Errors are copied to out +0x10 at `0x2c1ca4b`, with
   tag 0xf at `0x2c1ca4f`.
-- **First check.** Element tag 6 is entry 4 of `0x60a730`, `0x2c20320`: it moves to the next
-  element without a test. Its 0x16e refusal (`User actions frozen for token`) belongs to tag 1
-  (`0x60a730[1]`, through `0x3c48920` on state +0x90) and tag 4 (`0x60a730[2]`, a set in the
-  0x158-byte records at state +0xb0).
+- **First check.** The index into `0x60a730` is the element tag − 2, or 1 for tags 0 and 1
+  (`sub rsi, 2` at `0x2c204ac`, `cmovb` at `0x2c204b5`). Element tag 6 is entry 4, `0x2c20320`: it moves to
+  the next element without a test. The 0x16e refusal (`User actions frozen for token`) belongs to
+  tag 1 (entry 1, `0x2c20518`, which tests only tag 1: GOT `0x64e7a88` → `0x3c48920` on state
+  +0x90) and tag 4 (entry 2, `0x2c20572`: a key search in the 0x158-byte records at state +0xb0).
 - **Second check.** Tag 6 is entry 4 of `0x60a744`, `0x2c2081e`: class = not flag. A zero user,
   or an address for which `0x4200710` answers true, passes without an account. Otherwise the
   account map at state +0x968 (`0x2b6e750`) must hold the user (0x36). Record byte +0x3d equal to 2
@@ -147,7 +148,8 @@ now says so.
 - the FDE extents and SHA-256 of the 19 bodies run (`0x2c1c680` 1,353 B, the same digest as the
   action-dispatch window `node115-fp-action-dispatch-hip3_deploy-2c1c680`; `0x2c12690` 1,401 B;
   `0x2bdbaa0` 4,293 B; the checks and helpers);
-- 11 table entries and 48 decoded anchors (with their RIP-relative targets);
+- 11 table entries, 55 decoded anchors (with their RIP-relative targets) and the GOT slot of the
+  first check's tag 1 test;
 - the 7 status texts, decoded from their Display arms;
 - the static references above;
 - every record, and the instructions executed per body.
@@ -202,7 +204,7 @@ the dispatcher.
 ## Results and limitations
 
 - 92 records: 23 vectors × 4 modes. Central, MultiSig and nested agree on 23/23; the router alone
-  reaches the adapter on 23/23. 9/9 controls are detected. 48 anchors, 11 table entries, 19 FDE
+  reaches the adapter on 23/23. 9/9 controls are detected. 55 anchors, 11 table entries, 19 FDE
   extents and 7 status texts match.
 - The adapter and everything after it are hooked. The router's continuation `0x2bdc94e` is not
   run.

@@ -78,6 +78,8 @@ BODIES = {
     0x2c94f00: (0x2c9524a, 'status drop (0x36 temporary)'),
 }
 GOT = {0x64e7a98: 0x4200710, 0x64e7140: 0x4200a50, 0x64e7a78: CLASSIFIER}
+# Slots only checked, not run: the first check's tag 1 test (raw 11 never builds a tag 1 element).
+STATIC_GOT = {0x64e7a88: 0x3c48920}
 
 # Table entries: (table, index, target, what).
 TABLE_ENTRIES = [
@@ -90,8 +92,8 @@ TABLE_ENTRIES = [
     (0x60a080, 52, 0x2bdb5d9, 'inner selection arm of 0xba (MultiSig): re-dispatch on Action +0x20'),
     (0x79afb0, 52, 0x36c3120, 'classifier arm of 0xba: re-dispatch on Action +0x20'),
     (0x60a360, 52, 0x2bdc831, 'router arm 52: calls the router on the nested payload (0x2bdc843)'),
-    (0x60a730, 1, 0x2c20518, 'first check, element tags 0/1: 0x3c48920 on state +0x90'),
-    (0x60a730, 2, 0x2c20572, 'first check, element tag 4: token set at state +0xb0'),
+    (0x60a730, 1, 0x2c20518, 'first check, element tags 0, 1 and 3: tests only tag 1 (0x3c48920 on state +0x90)'),
+    (0x60a730, 2, 0x2c20572, 'first check, element tag 4: set in the 0x158-byte records at state +0xb0'),
 ]
 
 # (VA, capstone text, RIP-relative address or None, what it shows)
@@ -143,7 +145,14 @@ ANCHORS = [
     (0x2c209ac, 'mov word ptr [rax], 0x36', None, 'second check: no account -> 0x36'),
     (0x2c20997, 'mov byte ptr [rbx + 0x3d], r12b', None, 'second check: unset byte 2 takes the class'),
     (0x2c209bb, 'lea eax, [rcx*2 + 0x1a0]', None, 'second check: other class -> 0x1a0, same -> 0x1a2'),
-    (0x2c2066d, 'mov bp, 0x16e', None, 'first check: status 0x16e (not reached by tag 6)'),
+    (0x2c204ac, 'sub rsi, 2', None, 'first check: table 0x60a730 index = element tag - 2'),
+    (0x2c204b5, 'cmovb rsi, rdx', None, 'first check: tags 0 and 1 take index 1'),
+    (0x2c20518, 'cmp rax, 1', None, 'first check, entry 1: only tag 1 is tested'),
+    (0x2c20540, 'call qword ptr [rip + 0x38c7542]', 0x64e7a88, 'first check, tag 1: test on state +0x90 (true -> 0x16e)'),
+    (0x2c2057f, 'mov rax, qword ptr [r14 + 0xb0]', None, 'first check, tag 4: records at state +0xb0'),
+    (0x2c20586, 'imul rcx, rdx, 0x158', None, 'first check, tag 4: 0x158-byte records'),
+    (0x2c20687, 'mov bp, 0x16e', None, 'first check, tag 1: test true -> 0x16e'),
+    (0x2c2066d, 'mov bp, 0x16e', None, 'first check, tag 4: key found -> 0x16e (not reached by tag 6)'),
 ]
 STRINGS = {0x120: 'Can only send reduce-only orders.', 0x158: 'Invalid input length',
            0x156: 'Invalid perp DEX', 0x36: 'User does not exist.', 0x1a0: 'User cannot trade the specified asset',
@@ -499,6 +508,13 @@ def check_static(image, failures):
         else:
             body = bytes(image.blob[image.offset(start):image.offset(end)])
             print('FDE %#x..%#x %6d B sha256 %s  %s' % (start, end, end - start, hashlib.sha256(body).hexdigest(), role))
+    relative = image.relative()
+    for slot, target in sorted(STATIC_GOT.items()):
+        fde = image.exact_fde(target)
+        print('GOT %#x -> %#x (FDE %s)  checked, not run' % (slot, relative.get(slot, 0),
+                                                           fde and '%#x..%#x' % fde))
+        if relative.get(slot) != target or fde is None:
+            failures.append('GOT %#x does not relocate to the FDE %#x' % (slot, target))
     for table, k, target, what in TABLE_ENTRIES:
         got = entry(image, table, k)
         print('table %#x[%d] = %#x  %s' % (table, k, got, what))
