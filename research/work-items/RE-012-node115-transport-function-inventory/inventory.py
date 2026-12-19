@@ -55,6 +55,10 @@ def build():
             j += 1
         return hits
 
+    reassigned = {}
+    with open(HERE / 'reassigned.tsv') as fh:
+        for row in csv.DictReader(fh, delimiter='	'):
+            reassigned[int(row['start_va'], 16)] = row
     excluded = []
     with gzip.open(ROOT / 'research/work-items/RE-001-node115-function-owners/owners.tsv.gz', 'rt') as fh:
         for row in csv.DictReader(fh, delimiter='\t'):
@@ -63,6 +67,10 @@ def build():
             a, b = int(row['start_va'], 16), int(row['end_va'], 16)
             hits = covering(a, b)
             if any(h[3] == COMPONENT and not h[4] for h in hits):
+                continue
+            if a in reassigned:
+                r = reassigned[a]
+                excluded.append((a, b, 'reassigned-reviewed', '', r['owner'] + ': ' + r['evidence']))
                 continue
             if hits:
                 h = hits[0]
@@ -82,7 +90,9 @@ def summary(out, excluded):
         rows = [r for r in out if r[2] == s]
         lines.append(f'{s}\t{len(rows)}\t{sum(r[1] - r[0] for r in rows)}')
     lines.append(f'total\t{len(out)}\t{sum(r[1] - r[0] for r in out)}')
-    lines.append(f'excluded-registered-elsewhere\t{len(excluded)}\t{sum(r[1] - r[0] for r in excluded)}')
+    for s in ('registered-elsewhere', 'reassigned-reviewed'):
+        rows = [r for r in excluded if r[2] == s]
+        lines.append(f'excluded-{s}\t{len(rows)}\t{sum(r[1] - r[0] for r in rows)}')
     return '\n'.join(lines) + '\n'
 
 
