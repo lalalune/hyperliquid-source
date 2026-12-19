@@ -546,15 +546,15 @@ impl EvmRpcServer {
         {
             self.handle_storage_named(supplied.unwrap())
         } else {
+            let Ok(canonical_method) = method else {
+                return error_envelope(&id_json, JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND);
+            };
             let params: &[JsonVal] = match supplied {
                 None | Some(JsonVal::Null) => &[],
                 Some(JsonVal::Array(arr)) => arr.as_slice(),
                 Some(_) => {
                     return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS);
                 }
-            };
-            let Ok(canonical_method) = method else {
-                return error_envelope(&id_json, JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND);
             };
             self.dispatch_method(canonical_method, params)
         };
@@ -2216,5 +2216,36 @@ impl<'a> JsonParser<'a> {
                 _ => return Err(()),
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod unknown_method_tests {
+    use super::*;
+
+    #[test]
+    fn unknown_method_with_object_or_scalar_params_returns_method_not_found() {
+        let mut server = EvmRpcServer::new(
+            InMemoryEvmRpcBackend::new(ChainName::Mainnet),
+            ExpensiveCallLimiter::new(2, 2, 5.0, 5.0),
+        );
+
+        let (status, body) = server.handle_http_body(
+            br#"{"jsonrpc":"2.0","id":1,"method":"debug_traceBlock","params":{"tracer":"callTracer"}}"#,
+        );
+        assert_eq!(status, 200);
+        assert_eq!(
+            body,
+            error_envelope("1", JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND)
+        );
+
+        let (status, body) = server.handle_http_body(
+            br#"{"jsonrpc":"2.0","id":2,"method":"nonexistent_method","params":42}"#,
+        );
+        assert_eq!(status, 200);
+        assert_eq!(
+            body,
+            error_envelope("2", JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND)
+        );
     }
 }
