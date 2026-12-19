@@ -1,0 +1,206 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "start": 94627968,
+   "end": 94628131,
+   "source_offset": 0,
+   "target_body_sha256": "2849aca4751d21f9b39073c44d121b51da63f6015de9cf60b779c31dbdb908d6",
+   "source_body_sha256": "1ec2030b05701c2c04cda6a1f30d7ff6962aa3d50a2af9560309041b3f9a0c1e",
+   "bytes": 163,
+   "relocation_bytes": 20,
+   "non_relocation_bytes": 143,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 50,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 85,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 112,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 151,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 159,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x64e4f98",
+    "0x64e4fa0",
+    "0x64e4cb8",
+    "0x64e4fa0",
+    "0x63f0a50"
+   ],
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "owner_evidence": "only caller 0x5a806f0, the gossip stream message handler (strings \"gossip stream msg\", \"nv_stream_msg\", \"client block receiver closed\")",
+   "role": "result of a shared-pair-or-single message part, or an error",
+   "rust_type": "Result<In3, anyhow::Error>",
+   "codegen_units": 4,
+   "operand_pairs": {
+    "0x64e4f98": "slot _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+    "0x64e4fa0": "slot _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow (instance 2)",
+    "0x64e4cb8": "slot _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow (instance 3)",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 3,
+   "lsda_equal": true
+  },
+  {
+   "start": 94705536,
+   "end": 94705643,
+   "source_offset": 163,
+   "target_body_sha256": "ede4b73342e62feb25c26c997bce3015548a4da31892a2dd6f98add8bcd41a8a",
+   "source_body_sha256": "1177a79736e3e256565d7099eff7caddaae4e5b9c117f4e0f2ce820b979d8e54",
+   "bytes": 107,
+   "relocation_bytes": 16,
+   "non_relocation_bytes": 91,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 21,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 56,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 95,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 103,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x64e4f98",
+    "0x64e4fa0",
+    "0x64e4fa0",
+    "0x63f0a50"
+   ],
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "owner_evidence": "only caller 0x5a82670 (node/src/gossip_config.rs:103), three call sites",
+   "role": "shared payload with an optional shared row list",
+   "rust_type": "Pair",
+   "codegen_units": 4,
+   "operand_pairs": {
+    "0x64e4f98": "slot _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+    "0x64e4fa0": "slot _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow (instance 2)",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 2,
+   "lsda_equal": true
+  },
+  {
+   "start": 94681984,
+   "end": 94682115,
+   "source_offset": 270,
+   "target_body_sha256": "0a80c5375d098d84e5cd5d2a8bde3ff74432b15507705e07c444fda955e268b5",
+   "source_body_sha256": "44c48339e344ff63e69eaccd8746d430683d3d3936a41b34a668b620cf3b8ec2",
+   "bytes": 131,
+   "relocation_bytes": 28,
+   "non_relocation_bytes": 103,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 17,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 33,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 61,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 85,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 93,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 119,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 127,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x5a4c8a0",
+    "0x64e10a0",
+    "0x64df4a0",
+    "0x5a507c0",
+    "0x64df4c0",
+    "0x64df4a0",
+    "0x63f0a50"
+   ],
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "owner_evidence": "callers 0x5a546c0 and 0x5a59a70 (node-runtime by their callers), 0x5a3ded0 and 0x5a50a10; the guard Drop 0x1570bf0 is foundation code reached through the GOT",
+   "role": "optional large state followed by a named registration guard",
+   "rust_type": "Holder",
+   "codegen_units": 4,
+   "operand_pairs": {
+    "0x5a4c8a0": "_ZN4core3ptr29drop_in_place$LT$m..g3..E$GT$",
+    "0x64e10a0": "slot _ZN49_$LT$up..Reg$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x5a507c0": "_ZN4core3ptr28drop_in_place$LT$up..Reg$GT$",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    "0x63f0a50": "_Unwind_Resume"
+   },
+   "lsda_call_sites": 4,
+   "lsda_equal": true
+  }
+ ]
+}
