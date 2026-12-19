@@ -420,15 +420,17 @@ impl InMemoryEvmRpcBackend {
 
     // Positional number visitors pass decoded text directly to 0x143e0e0,
     // including 66-byte strings. Only BlockId visitors divert those to hashes.
+    // eth_getBlockTransactionCountByNumber (0x2a29310 -> 0x2a0c2d0), eth_getSystemTxsByBlockNumber
+    // (0x2a288e0 -> 0x2a0b970) and eth_getTransactionByBlockNumberAndIndex (0x2a29d30 -> 0x2a0c920)
+    // all await the block-at read 0x2a0bf50 and convert its store error 0x27 through 0x1705060,
+    // so a missing height is -32603 and pending null here too (RE-011-i3922-block-number-siblings).
     fn archive_block(&self, param: &JsonVal) -> Result<Option<&RpcBlock>, RpcError> {
         let selector = param
             .as_str()
             .and_then(|text| parse_number_text(text).ok())
             .and_then(crate::block_read::BlockSelector::from_number)
             .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-        Ok(selector
-            .height(self.latest_block_number())
-            .and_then(|height| self.blocks_by_number.get(&height)))
+        self.read_block_115(selector)
     }
 
     pub fn resolve_block_param(&self, param: &JsonVal) -> Result<u64, RpcError> {
@@ -828,12 +830,13 @@ impl EvmRpcServer {
                 let Some(blk_param) = params.first() else {
                     return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
                 };
-                let block = self.backend.archive_block(blk_param)?;
+                // Both positional parameters are decoded before the handler reads the block.
                 let idx = params
                     .get(1)
                     .and_then(JsonVal::as_u64_strict)
                     .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?
                     as usize;
+                let block = self.backend.archive_block(blk_param)?;
                 let tx = block
                     .and_then(|b| b.tx_hashes.get(idx))
                     .and_then(|h| self.backend.transactions.get(h));

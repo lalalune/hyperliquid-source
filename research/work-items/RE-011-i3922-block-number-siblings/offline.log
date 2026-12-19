@@ -1,0 +1,19 @@
+static checks: 90 passed (6 negative controls rejected)
+converter vectors: 5 equal
+mutation limit-arm-compares-tag-2           changes the vectors
+mutation height-arm-code-32005              changes the vectors
+mutation height-template-plus-1             changes the vectors
+sibling static checks: 56 passed (4 negative controls rejected)
+running 3 tests
+test index_is_decoded_before_the_read ... ok
+test missing_height_replies_the_interpreted_error ... ok
+test named_tags_and_pending ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+mutation archive-block-null       replay fails: named_tags_and_pending, missing_height_replies_the_interpreted_error
+mutation count-swallows-error     replay fails: named_tags_and_pending, missing_height_replies_the_interpreted_error
+mutation system-txs-swallow-error replay fails: missing_height_replies_the_interpreted_error, named_tags_and_pending
+mutation tx-index-swallows-error  replay fails: missing_height_replies_the_interpreted_error, named_tags_and_pending
+mutation read-before-index        replay fails: index_is_decoded_before_the_read
+unmutated replay: ok
