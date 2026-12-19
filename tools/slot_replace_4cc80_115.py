@@ -14,6 +14,7 @@ pinned. The stack canary check before the return is not
 modelled: it cannot change the observable semantics on the
 non-fault path.
 """
+from types import MappingProxyType
 
 NODE_SIZE = 0x70
 FLAG_OFFSET = 0x4C9
@@ -29,7 +30,7 @@ REPORT_BLOCK = (0x960EE0, 0x20, 0x4376FD, 0)
 REPORT_MESSAGE = b"stats_iterator not preallocated."
 # InvalidArgument at 0x5d4ce43. Code 4 with subcode and severity zero.
 # esi = 4, edx = 0, rcx = &block, r8 = &block + 0x10, r9 = 0.
-REPORT_REGS = {"esi": 4, "edx": 0, "r9": 0}
+REPORT_REGS = MappingProxyType({"esi": 4, "edx": 0, "r9": 0})
 
 FIELD_ADDR = "field_addr"
 _MASK64 = (1 << 64) - 1
@@ -41,10 +42,10 @@ def _exact_qword(value, name):
     Integer spellings wrap mod 2**64 and a bool must not alias
     1; opaque non-integer value tokens pass through unchanged.
     """
-    if isinstance(value, bool):
-        raise ValueError("%s must not be a bool" % name)
-    if isinstance(value, int):
+    if type(value) is int:
         return value & _MASK64
+    if isinstance(value, int):
+        raise ValueError("%s must be an exact integer" % name)
     return value
 
 
@@ -52,10 +53,10 @@ def _is_null_pointer(value, name):
     """True for a null pointer spelling: None or a qword zero."""
     if value is None:
         return True
-    if isinstance(value, bool):
-        raise ValueError("%s pointer must not be a bool" % name)
-    if isinstance(value, int):
+    if type(value) is int:
         return value & _MASK64 == 0
+    if isinstance(value, int):
+        raise ValueError("%s pointer must be an exact integer" % name)
     return False
 
 
@@ -119,7 +120,7 @@ def slot_replace(owner, key, a, b, slot, hooks):
     # allocating, so a malformed operand leaves no node behind:
     # the flag is one byte and a/b are stored as qwords at
     # +0x10/+0x18 (wide spellings wrap, bools do not alias 1).
-    if not isinstance(slot, list) or len(slot) != 1:
+    if type(slot) is not list or len(slot) != 1:
         raise ValueError("slot must be a one-element list holding "
                          "the current node or None")
     # The old node slot is read before allocating too, so a
