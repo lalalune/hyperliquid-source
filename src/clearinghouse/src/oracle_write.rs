@@ -13,7 +13,8 @@
 //! 1 is the one that gets the 1% clamp; the message text names it `kind`, and the native
 //! OracleKind labels (`Spot`, `Mark`, `ExternalPerp`) put `Mark` at 1. Names are inferred.
 //!
-//! Not modelled: the price computation 0x38b97a0 (passed in as a closure), the batch pass
+//! Not modelled here: the price computation 0x38b97a0 (passed in as a closure; see
+//! [`crate::oracle_compute`]), the batch pass
 //! 0x38bb870 (its result is passed in as [`Guard::Absent::held`]), the slot +0x40 pass
 //! 0x38ba5d0 and the call 0x162a290 (both only counted), and message text (the values given
 //! to the formatter are returned instead).
@@ -178,7 +179,7 @@ pub fn clamp_mark(previous: u64, new: u64) -> Option<u64> {
 
 /// Apply one update to `rows` the way 0x2d193f0 does, including the mark-override pass
 /// 0x38bb330 and the issue window at oracle +0x198. `compute(kind, asset, px)` stands for
-/// 0x38b97a0. On a panic the rows keep the writes made before it.
+/// 0x38b97a0 ([`crate::oracle_compute::compute_price`]). On a panic the rows keep the writes made before it.
 pub fn write_prices(
     rows: &mut [PriceRow],
     window: &mut IssueWindow,

@@ -119,5 +119,10 @@ the dual first check.
 - The inputs are built in the layout the bytes read. The callers' argument provenance (0x23ebea0
   and the resting branch) is not traced here, so the field names (+0x00 = mark, +0x20 = oracle)
   follow the model's reading.
+- Correction (later evidence, the reading above is kept as recorded): the oracle price write
+  loop 0x2d193f0 stores list 0 at row +0x00, list 1 at +0x20 and list 2 at +0x40, and the
+  label order is `Spot`, `Mark`, `ExternalPerp`
+  ([RE-007-i3916-risk-oracle-price-write](../RE-007-i3916-risk-oracle-price-write/README.md)).
+  So +0x00 is the Spot slot and +0x20 the Mark slot; the gate's behaviour is unchanged.
 - Next: trace the callers' r8/ecx/r9 provenance at 0x23ecefd and 0x23edf88, then emulate the fill
   body 0x44859a0 with a stale timed price to extend the same check to settlement.

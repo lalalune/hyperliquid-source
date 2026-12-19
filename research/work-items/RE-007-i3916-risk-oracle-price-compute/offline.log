@@ -1,0 +1,83 @@
+## python3 verify.py (Python 3.12.3, capstone 5.0.7)
+fde 0x38b97a0..0x38b9f34 1940 B ok
+fde 0x3cc68e0..0x3cc698c 172 B ok
+fde 0x3cc6240..0x3cc62e9 169 B ok
+fde 0x455bfa0..0x455c287 743 B ok
+fde 0x4558710..0x4558a09 761 B ok
+fde 0x35bde50..0x35bdfa2 338 B ok
+fde 0x35bf030..0x35bf182 338 B ok
+fde 0x455cc40..0x455cd5b 283 B ok
+fde 0x45547e0..0x4554901 289 B ok
+fde 0x63efe40..0x63efeb1 113 B ok
+fde 0x3dbb010..0x3dbb161 337 B ok
+fde 0x452aec0..0x452b014 340 B ok
+fde 0x3d6f370..0x3d6f511 417 B ok
+fde 0x38d26a0..0x38d2788 232 B ok
+fde 0x3671530..0x3671719 489 B ok
+got 0x64e8088 -> 0x38b97a0 ok
+got 0x64e4e78 -> 0x38d26a0 ok
+got 0x64e8cd0 -> 0x3671530 ok
+got 0x64e1890 -> 0x63efe40 ok
+got 0x64df480 -> 0x6355830 ok
+got 0x64df590 -> 0x63577f0 ok
+got 0x64df4a0 -> 0x635de30 ok
+got 0x64e9510 -> 0x43bbcd0 ok
+got 0x64df830 -> 0x1680c10 ok
+got 0x64df620 -> 0x1680cbf ok
+call 0x2d198ac in 0x2d193f0 -> [0x64e8088] ok
+call 0x5181364 in 0x5180e40 -> [0x64e8088] ok
+const 0x38b9aa6 -> 0x459ba0 = 1e-15 ok
+const 0x38b9afa -> 0x458dc8 = -1.0 ok
+const 0x38b9b06 -> 0x4592b0 = 1.0 ok
+const 0x38b9b37 -> 0x459ba0 = 1e-15 ok
+const 0x38b9b88 -> 0x459490 = 0.5 ok
+const 0x38b9bbb -> 0x4592b0 = 1.0 ok
+const 0x38b9bec -> 0x459090 = 1.8446744073709552e+19 ok
+const 0x38b9c2f -> 0x458d58 = 1.844674407370955e+19 ok
+location 0x64768a8 l1/src/perp_meta.rs:163:38 ok
+location 0x647dc08 l1/src/books.rs:14:16 ok
+vectors: 104 equal to vectors.tsv
+outcomes: ok 101, panic books.rs:14:16 index 1 len 1 1, panic perp_meta.rs:163:38 2
+mutation mode-sentinel  changes 7 of 104 vectors
+mutation mode-one       changes 16 of 104 vectors
+mutation scale-kind     changes 89 of 104 vectors
+mutation count-test     changes 1 of 104 vectors
+mutation clamp-max      changes 18 of 104 vectors
+mutation negate         changes 17 of 104 vectors
+mutation limit-edge     changes 3 of 104 vectors
+mutation floor-one      changes 1 of 104 vectors
+mutation extra-zero     changes 15 of 104 vectors
+mutation skip-135       changes 1 of 104 vectors
+mutation median-zero    changes 74 of 104 vectors
+mutation books-bound    changes 95 of 104 vectors
+mutation meta-dex       changes 36 of 104 vectors
+verify: ok
+## cargo test --offline --locked --manifest-path src/clearinghouse/Cargo.toml --test oracle_compute_115 (rustc 1.95.0 (59807616e 2026-04-14))
+test premium_edges ... ok
+test every_vector_matches_115 ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+## same, --release
+test premium_edges ... ok
+test every_vector_matches_115 ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+## python3 model_mutants.py
+baseline: pass
+mutant override mode sentinel 2     fails the replay
+mutant override byte sentinel 3     fails the replay
+mutant override word ignored        fails the replay
+mutant mode 1 takes the median      fails the replay
+mutant window test strict           fails the replay
+mutant den limit inclusive          fails the replay
+mutant premium not clamped below    fails the replay
+mutant offset sign                  fails the replay
+mutant limit 0.5 inclusive          fails the replay
+mutant floor of one dropped         fails the replay
+mutant round truncates              fails the replay
+mutant scaling on every kind        fails the replay
+mutant meta check skipped           fails the replay
+mutant zero extra pushed            fails the replay
+mutant asset 135 not skipped        fails the replay
+mutant median fallback dropped      fails the replay
+mutant even median upper            fails the replay
+mutant book bound before mode       fails the replay
+model mutants: 18 of 18 detected
