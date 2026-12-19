@@ -68,6 +68,17 @@ raw-equal bytes is what the unlinked object happens to share with the target.
   `HashHardQuorum` layouts (rust-core). Packet total: 49 windows, 67,142
   bytes, 61,845 raw-equal. The `HashSignatureTracker` readers (0x1ef3000,
   0x1f8c2f0, 9,838 bytes) are not matched by this build.
+* 2026-12-18, third change (#3906, foundation-p03): `book::OpenOrderTracker`
+  loses its serde rename `u` / alias `user_to_data`. The #115 JSON reader
+  0x1ee9dc0 (called twice from the `UserStates` reader 0x1e6eae0) compares
+  the field name only with the 12-byte `user_to_data` and reports
+  `missing_field("user_to_data")`; the old harness reader (3,075 bytes)
+  also accepted `u`. The msgpack reader 0x1a90990 (another packet) does
+  accept both names, so #115 has two types of this name; this harness models
+  the JSON one. The new build reproduces every earlier target and 0x1ee9dc0
+  (3,044 bytes, orderbook). Packet total: 50 windows, 70,186 bytes, 64,598
+  raw-equal (see `offline.log`). The `UserStates` reader 0x1e6eae0 is not
+  matched (similarity 0.32).
 * Near misses (for example `Level` 6,281 against 6,283
   bytes, and `AbstractionCounters` with two stack slots swapped) are not
   registered.

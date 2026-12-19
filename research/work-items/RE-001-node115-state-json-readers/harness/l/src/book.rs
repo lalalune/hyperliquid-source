@@ -91,7 +91,7 @@ impl<M: Market> From<UserStateSerde<M>> for BookUserState<M> { fn from(s: UserSt
 }
 #[derive(De)] pub struct PerpData { #[serde(rename = "n", alias = "ntls")] pub ntls: SideMap<Ntl>, #[serde(rename = "s", alias = "szs")] pub szs: SideMap<Sz>, #[serde(rename = "P", alias = "position", default)] pub position: Szi, #[serde(rename = "p", alias = "px")] pub px: Px, #[serde(rename = "l", alias = "leverage")] pub leverage: exch::RawLeverage }
 #[derive(De)] pub struct UserData { #[serde(default)] pub a: SeqMap<Perp, PerpData>, #[serde(default)] pub e: Ntl }
-#[derive(De, Default)] pub struct OpenOrderTracker { #[serde(rename = "u", alias = "user_to_data")] pub user_to_data: SeqMap<User, UserData> }
+#[derive(De, Default)] pub struct OpenOrderTracker { pub user_to_data: SeqMap<User, UserData> }
 
 fn both<'a, T: Deserialize<'a>>(b: &'a [u8]) { use_it::<T>(b); use_it::<Option<T>>(b); }
 pub fn run(b: &[u8]) {
