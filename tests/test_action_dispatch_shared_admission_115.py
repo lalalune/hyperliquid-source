@@ -69,5 +69,40 @@ class SharedAdmissionEvidenceTests(unittest.TestCase):
             T.verify_marker(bytes(damaged), text, site, expected, '0x120 store')
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_admission_helpers_exact(self):
+        import struct
+        class Site(int):
+            pass
+        class Text(dict):
+            pass
+        class Rows(list):
+            pass
+        text = {"address": 0x1000, "offset": 0, "size": 0x100}
+        data = b"\xe8" + struct.pack("<i", 0x2000 - 0x1005) + b"\xc6\x00\x0f"
+        self.assertEqual(T.parse_site_values("a:b,c:d", 2), [["a", "b"], ["c", "d"]])
+        self.assertEqual(T.parse_site_values("-", 3), [])
+        T.verify_call(data, text, 0x1000, "direct", 0x2000)
+        T.verify_marker(data, text, 0x1005, b"\xc6\x00\x0f", "0x0f tag")
+        for fn, args in ((T.parse_site_values, (b"a:b", 2)),
+                         (T.parse_site_values, ("a:b", True)),
+                         (T.parse_site_values, ("a:b", 2.0)),
+                         (T.verify_call, (bytearray(data), text, 0x1000, "direct", 0x2000)),
+                         (T.verify_call, (data, Text(text), 0x1000, "direct", 0x2000)),
+                         (T.verify_call, (data, text, True, "direct", 0x2000)),
+                         (T.verify_call, (data, text, Site(0x1000), "direct", 0x2000)),
+                         (T.verify_call, (data, text, 0x1000, b"direct", 0x2000)),
+                         (T.verify_call, (data, text, 0x1000, "direct", 8192.0)),
+                         (T.verify_marker, (bytearray(data), text, 0x1005, b"\xc6\x00\x0f", "0x0f tag")),
+                         (T.verify_marker, (data, text, 0x1005, bytearray(b"\xc6\x00\x0f"), "0x0f tag")),
+                         (T.verify_marker, (data, text, 0x1005, b"\xc6\x00\x0f", b"0x0f tag")),
+                         (T.verify_records, (bytearray(b"x"), [])),
+                         (T.verify_records, (b"x", Rows())),
+                         (T.verify_records, (b"x", ())),
+                         (T.load_rows, ("handlers.tsv",))):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
