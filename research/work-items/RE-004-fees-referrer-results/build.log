@@ -1,0 +1,34 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+f44b5fe76b4b483914744bbf9a9c3fb1ca47d42ad89a313f585a731bae2c48b3  work/fees-referrer-results/model.rs
+24b7391772b0021d055745f93132c607d657f902e6803a01041dc720d95268fc  roots.rs
+30353eb6af680f6d3b88cb6d6313c5be09b0650693ed2a6088b426d5a73dfd56  entry.rs
+a json
+00000000000000a8 t core::ptr::drop_in_place::<core::result::Result<model::L1Map<[u8; 20], model::Referrer>, rmp_serde::decode::Error>>
+0000000000000136 t core::ptr::drop_in_place::<core::result::Result<model::Referrer, serde_json::error::Error>>
+000000000000011b t core::ptr::drop_in_place::<core::result::Result<([u8; 20], model::Referrer), rmp_serde::decode::Error>>
+0000000000000136 t core::ptr::drop_in_place::<core::result::Result<([u8; 20], model::Referrer), serde_json::error::Error>>
+a rmp
+00000000000000ab t core::ptr::drop_in_place::<core::result::Result<model::L1Map<[u8; 20], model::Referrer>, rmp_serde::decode::Error>>
+0000000000000136 t core::ptr::drop_in_place::<core::result::Result<model::Referrer, serde_json::error::Error>>
+000000000000011b t core::ptr::drop_in_place::<core::result::Result<([u8; 20], model::Referrer), rmp_serde::decode::Error>>
+0000000000000136 t core::ptr::drop_in_place::<core::result::Result<([u8; 20], model::Referrer), serde_json::error::Error>>
+b json
+00000000000000a8 t core::ptr::drop_in_place::<core::result::Result<model::L1Map<[u8; 20], model::Referrer>, rmp_serde::decode::Error>>
+0000000000000136 t core::ptr::drop_in_place::<core::result::Result<model::Referrer, serde_json::error::Error>>
+000000000000011b t core::ptr::drop_in_place::<core::result::Result<([u8; 20], model::Referrer), rmp_serde::decode::Error>>
+0000000000000136 t core::ptr::drop_in_place::<core::result::Result<([u8; 20], model::Referrer), serde_json::error::Error>>
+b rmp
+00000000000000ab t core::ptr::drop_in_place::<core::result::Result<model::L1Map<[u8; 20], model::Referrer>, rmp_serde::decode::Error>>
+0000000000000136 t core::ptr::drop_in_place::<core::result::Result<model::Referrer, serde_json::error::Error>>
+000000000000011b t core::ptr::drop_in_place::<core::result::Result<([u8; 20], model::Referrer), rmp_serde::decode::Error>>
+0000000000000136 t core::ptr::drop_in_place::<core::result::Result<([u8; 20], model::Referrer), serde_json::error::Error>>
+running 2 tests
+test tests::failures ... ok
+test tests::layouts_and_success ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
