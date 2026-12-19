@@ -1,0 +1,198 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "records": [
+  {
+   "id": "node115-p08-event-enum-drop-51c15a0",
+   "start": 85726624,
+   "end": 85726920,
+   "instance": "Entry, an 8-arm enum with a vector-capacity niche at +0: arm 3 holds a Vec<[u8; 20]> and the vote-event Event, arm 4 a capacity-niche enum of (Vec<[u8; 32]>, u64) or BTreeMap<[u8; 20], u64>, arm 5 a Vec of 72-byte rows with a String at +0, arm 7 a String; arms 0, 1, 2 and 6 own nothing (layout stand-ins; Event from RE-010-node115-vote-event-handlers)",
+   "probe_symbol": "core::ptr::drop_in_place<p08_event_enum::Entry>",
+   "same_code": [
+    "core::ptr::drop_in_place<p08_event_enum::Entry>"
+   ],
+   "symbol": "_ZN4core3ptr42drop_in_place$LT$p08_event_enum..Entry$GT$17h3f1331e8b81ecf25E",
+   "source_offset": 0,
+   "source_body_sha256": "45233283ac56c61a2acf23bb15d97ca4aa0c88c2662ce45b1520092f6ca9e97d",
+   "relocations": [
+    {
+     "offset": 52,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 123,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 147,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 237,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 258,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 52,
+     "outcome": "equal",
+     "detail": "data 28 bytes with 7 pointers",
+     "symbol": "",
+     "field_target": 9558208
+    },
+    {
+     "offset": 123,
+     "outcome": "registered",
+     "detail": "callee drop; destination 0x5246190 is registered window node115-rsc-5246190; the probe's own callee compiles to a different body: callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: 14 bytes differ",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9ed38eb00095b178E",
+     "field_target": 86270352,
+     "window": "node115-rsc-5246190"
+    },
+    {
+     "offset": 147,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 237,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 258,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<p08_event_enum::Event>",
+     "symbol": "",
+     "field_target": 85727376
+    },
+    {
+     "offset": 292,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    }
+   ]
+  },
+  {
+   "id": "node115-p08-event-enum-drop-5b1be90",
+   "start": 95534736,
+   "end": 95535032,
+   "instance": "Entry, an 8-arm enum with a vector-capacity niche at +0: arm 3 holds a Vec<[u8; 20]> and the vote-event Event, arm 4 a capacity-niche enum of (Vec<[u8; 32]>, u64) or BTreeMap<[u8; 20], u64>, arm 5 a Vec of 72-byte rows with a String at +0, arm 7 a String; arms 0, 1, 2 and 6 own nothing (layout stand-ins; Event from RE-010-node115-vote-event-handlers)",
+   "probe_symbol": "core::ptr::drop_in_place<p08_event_enum::Entry>",
+   "same_code": [
+    "core::ptr::drop_in_place<p08_event_enum::Entry>"
+   ],
+   "symbol": "_ZN4core3ptr42drop_in_place$LT$p08_event_enum..Entry$GT$17h3f1331e8b81ecf25E",
+   "source_offset": 0,
+   "source_body_sha256": "45233283ac56c61a2acf23bb15d97ca4aa0c88c2662ce45b1520092f6ca9e97d",
+   "relocations": [
+    {
+     "offset": 52,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 123,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 147,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 237,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 258,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 52,
+     "outcome": "equal",
+     "detail": "data 28 bytes with 7 pointers",
+     "symbol": "",
+     "field_target": 9688740
+    },
+    {
+     "offset": 123,
+     "outcome": "registered",
+     "detail": "callee drop; destination 0x5246190 is registered window node115-rsc-5246190; the probe's own callee compiles to a different body: callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: 14 bytes differ",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9ed38eb00095b178E",
+     "field_target": 86270352,
+     "window": "node115-rsc-5246190"
+    },
+    {
+     "offset": 147,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 237,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 258,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<p08_event_enum::Event>",
+     "symbol": "",
+     "field_target": 95536688
+    },
+    {
+     "offset": 292,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    }
+   ]
+  }
+ ]
+}
