@@ -270,7 +270,7 @@ pub enum Mode {
     #[serde(rename = "t")]
     T,
     #[serde(rename = "m")]
-    M(u64),
+    M(Unvalidated<u64>),
 }
 
 /// The target compiles `kkk` and `mmm` separately around one `Mode`.

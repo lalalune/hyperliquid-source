@@ -431,18 +431,40 @@ def window(record, image, called=frozenset(), reuse=frozenset()):
                 evidence=evidence, relocations=dict(path=evidence, pointer=['sources', record['source'], 'relocations']))
 
 
+# Owners reviewed elsewhere (RE-001-node115-chain-decoder-owners, issue 11362): variant literals of these copies
+# name another type and component than the compiled projection does. register() keeps them.
+REVIEWED_OWNERS = {
+    0x23c1930: ('action-wire', 'Deserialize for GovCategory'),
+    0x2416260: ('exchange', 'Deserialize for UserAbstraction'),
+    0x268fe60: ('constants', 'Deserialize for Chain'),
+    0x2690710: ('exchange', 'Deserialize for BoleOperation'),
+    0x3c2a060: ('exchange', 'Deserialize for UserAbstraction'),
+}
+
+
+def replaced_copies():
+    path = HERE / 'replaced-copies.json'
+    rows = json.loads(path.read_text())['windows'] if path.exists() else []
+    return {w['start']: w for w in rows}
+
+
 def register(image, stored):
     shard = json.loads(SHARD.read_text())
     shard['windows'] = [w for w in shard['windows'] if not w['id'].startswith(PREFIX)]
     taken = sorted((w['start'], w['end']) for w in load_registry(ROOT)['windows']
                    if w['target'] == 'node115' and not w['id'].startswith(PREFIX))
     added, called, again, other = [], reached(image, stored), reused(stored), other_callees(stored)
+    prior = replaced_copies()
     for record in stored:
         if record['start'] in other:
             continue
         at = bisect.bisect_left(taken, (record['end'],))
         if not any(end > record['start'] for _, end in taken[max(0, at - 4):at]):
             added.append(window(record, image, called, again))
+            if record['start'] in REVIEWED_OWNERS:
+                added[-1]['component'], added[-1]['label'] = REVIEWED_OWNERS[record['start']]
+            if record['start'] in prior:
+                added[-1]['prior_candidate'] = prior[record['start']]
     shard['windows'] += added
     SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
     return len(added), sum(w['end'] - w['start'] for w in added)
