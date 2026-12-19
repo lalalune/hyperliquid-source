@@ -218,5 +218,43 @@ class Bn254Precompiles115(unittest.TestCase):
         self.assertFalse(t.compare(c, (want[0], [e for e in want[1] if e[0] != "alloc"], want[2]), got, t.box_of(self.machine, c, want)))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Frozen(frozenset):
+            pass
+        self.assertEqual(t.stale(3), b'ZZZ')
+        self.assertEqual(t.normalise_events([('noreturn', 'x'), ('a', 1)]), [('noreturn', 'x'), ('a', 1)])
+        _c = {'wrapper': False, 'family': 'add'}
+        _want = ((1).to_bytes(8, 'little') + b'\x00' * 8, [('vt-add',)], None)
+        self.assertEqual(t.outcome(_c, _want), 'body/add/ok/in-place')
+        self.assertEqual(t.result_text({'error': 'x'}), 'x')
+        self.assertEqual(t.event_text({'error': 'x'}), '-')
+        self.assertEqual(t.byte_candidates({}), [])
+        for fn, args in ((t.stale, (True,)),
+                         (t.stale, (Va(3),)),
+                         (t.normalise_events, (Keys([('a', 1)]),)),
+                         (t.outcome, (Map(_c), _want)),
+                         (t.outcome, (_c, Got(_want))),
+                         (t.result_text, (Map({'error': 'x'}),)),
+                         (t.event_text, (Map({'error': 'x'}),)),
+                         (t.byte_candidates, (Map({}),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
