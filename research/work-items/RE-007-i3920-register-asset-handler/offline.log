@@ -1,0 +1,25 @@
+# 2026-12-19T10:39Z offline; Python 3.12.3, cargo 1.95.0 (f2d3ce0bd 2026-03-21), rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-007-i3920-register-asset-handler/verify.py --check --self-test
+41 handler runs: 11 accepted (only row k / state k changed), 8 stopped at the charge boundary, 22 rejected (registry unchanged, nothing leaked); 1482 reserve-check runs
+mutant record-count cutoff cmp $3 -> $2 at 0x2c463ae        changes ok-2 -> status - boundary price reserve=0
+mutant context tag 2 -> 3 at 0x2c463e2                      changes ctx-absent -> status 0x1a2 boundary -
+mutant stake selector 4 -> 0 at 0x2c46517                   changes ok-1 -> status 0x11a boundary -
+mutant fee success byte 2 -> 1 at 0x2c46e33                 changes zero-caller -> halt: rejected handler changed row/state 2
+mutant reserve allowance +7 -> +8 at 0x452952e              changes reserve-3-used-7 -> status - boundary price reserve=1
+mutant reserve allowance -3 -> -2 at 0x4529515              changes reserve-14-used-7 -> status - boundary price reserve=1
+oracle corruption control: detected
+exit 0
+$ (cd src/dex-registry && cargo test --offline --locked --test register_asset_handler_emulated -- --nocapture)
+41 handler runs (11 accepted, 8 at the charge path, {"0x11a": 3, "0x154": 1, "0x156": 4, "0x158": 2, "0x190": 2, "0x1a2": 11, "0x3e": 1, "0xf0": 6, "0xf4": 3}); 1482 reserve checks
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+$ sh research/work-items/RE-007-i3920-register-asset-handler/mutants.sh
+killed: registry.rs s/^pub const FREE_ASSET_COUNT: u64 = 3;/pub const FREE_ASSET_COUNT: u64 = 2;/ -> panicked at tests/register_asset_handler_emulated.rs:498:9:
+killed: registry.rs s/    7 + assets.saturating_sub(used).saturating_sub(3) \/ 5/    8 + assets.saturating_sub(used).saturating_sub(3) \/ 5/ -> panicked at tests/register_asset_handler_emulated.rs:509:17:
+killed: registry.rs s/    7 + assets.saturating_sub(used).saturating_sub(3) \/ 5/    7 + assets.saturating_sub(used).saturating_sub(2) \/ 5/ -> panicked at tests/register_asset_handler_emulated.rs:509:17:
+killed: registry.rs s/            if used >= reserve_deployment_allowance(assets, used) {/            if used > reserve_deployment_allowance(assets, used) {/ -> panicked at tests/register_asset_handler_emulated.rs:509:17:
+killed: registry.rs s/        if reserve \&\& !free {/        if reserve \&\& !free \&\& self.caller != [0; 20] {/ -> panicked at tests/register_asset_handler_emulated.rs:466:38:
+killed: registry.rs s/        if exchange_tag == 2 {/        if exchange_tag == 2 \&\& free {/ -> panicked at tests/register_asset_handler_emulated.rs:509:17:
+killed: registry.rs s/            priced: !(reserve \&\& exchange_tag as u8 != 0),/            priced: true,/ -> panicked at tests/register_asset_handler_emulated.rs:509:17:
+killed: registry.rs s/        let reserve = word_90 \& 1 != 0 \&\& word_98 == 0;/        let reserve = word_90 != 0 \&\& word_98 == 0;/ -> panicked at tests/register_asset_handler_emulated.rs:509:17:
+exit 0
