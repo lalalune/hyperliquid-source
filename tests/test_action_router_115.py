@@ -173,5 +173,23 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exact"):
             ar.Image(bytearray(b"\x7fELF"))
 
+
+class ModelDomainControls(unittest.TestCase):
+    def test_model_inputs_exact(self):
+        self.assertFalse(ar.accepts(-1, ar.NOWS[0]))
+        with self.assertRaises(ValueError):
+            ar.accepts(3, ((0, 5.0), (0, 5)))
+        self.assertEqual(ar.model(3, 1, ar.NOWS[0], ar.PTRS[0])[0][:1], (('now', 1),))
+        for args in ((-1, 1, ar.NOWS[0], ar.PTRS[0]),
+                     (0x86 + 92, 1, ar.NOWS[0], ar.PTRS[0]),
+                     (0x86, 'false', ar.NOWS[0], ar.PTRS[0]),
+                     (0x86, 1, (), ar.PTRS[0]),
+                     (0x86, 1, ((0, 1000000000.0), (0, 5)), ar.PTRS[0])):
+            with self.assertRaises(ValueError):
+                ar.model(*args)
+        self.assertTrue(ar.compare((ar.model(3, 1, ar.NOWS[0], ar.PTRS[0])[0], b'x', True),
+                                   (ar.model(3, 1, ar.NOWS[0], ar.PTRS[0])[0], b'x')))
+        self.assertFalse(ar.compare(((('now', 1.0),), b'x', True), ((('now', 1),), b'x')))
+
 if __name__ == '__main__':
     unittest.main()
