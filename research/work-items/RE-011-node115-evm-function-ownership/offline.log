@@ -1,10 +1,10 @@
 $ python3 research/work-items/RE-011-node115-evm-function-ownership/audit.py --registry
-rows 282 anchors 384 failed 0
+rows 282 anchors 388 failed 0
 dependency/inferred      14 functions    28445 bytes
 dependency/intrinsic      8 functions     9479 bytes
-evm/inferred             58 functions   105146 bytes
+evm/inferred             61 functions   106716 bytes
 evm/intrinsic           159 functions   540616 bytes
-open/unknown              8 functions     4996 bytes
+open/unknown              5 functions     3426 bytes
 other/inferred           14 functions    15865 bytes
 other/intrinsic          21 functions    31720 bytes
 census: functions naming an evm type or source file 158 neither listed nor compared []
@@ -140,7 +140,7 @@ registry: rows already compared 199
    0x40d0530 evm -> evm 
    0x40e4060 evm -> evm 
    0x41219e0 evm -> evm 
-   0x42106a0 - -> evm 
+   0x42106a0 evm -> evm 
    0x4210800 evm -> abci 
    0x4210ce0 evm -> evm 
    0x4210e00 evm -> evm 
@@ -219,6 +219,6 @@ test_counts (tests.test_evm_function_ownership_115.EvmFunctionOwnership115.test_
 test_every_anchor_holds (tests.test_evm_function_ownership_115.EvmFunctionOwnership115.test_every_anchor_holds) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 16.232s
+Ran 6 tests in 14.150s
 
 OK

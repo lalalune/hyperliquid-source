@@ -132,8 +132,16 @@ wrong type, a wrong table slot, a short extent, a wrong status and a shared call
   reached only through GOT slot `0x64e7060` (users `0x2a39b80`, `0x5441fe0`), it calls the same two table readers
   (`EvmDb::storage_ref`, from the evm-p01 analysis). `0x1834fa0` and `0x480d3a0` are the IpOverrides sequence
   visitors that `RE-012-node115-ip-overrides-bytes-seq` registered under node-runtime; other, inferred.
-- 8 rows (4,996 bytes) are still open. `0x518d140` stays open: it clones an EvmDb (through `0x3915d30`) together with an
-  L1Map, but the struct that holds them is not identified.
+- `0x43c8b20` (920 bytes) and `0x518d140` (305 bytes) are evm, inferred, and belong to one database wrapper. Observed:
+  `0x43c8b20` is reached only through GOT slot `0x64e6450` (users `0x29951e0`, `0x2995350`, `0x43319a0`,
+  `0x4f04fc0`); it searches an L1Map at `self+0x1b20` (BTreeMap search `0x35bf5a0` or VecDeque binary search
+  `0x4559810`), and on a miss writes the block number in decimal (digit table `0x46ea12`) and hashes it with Keccak
+  (`0x633a380`, `0x633a460`). `0x518d140` clones a 0x1b40-byte value: an EvmDb through `0x3915d30` (evm) and an L1Map
+  at `+0x1b20`. Inferred: the wrapper is EvmDb plus a block-hash map, and `0x43c8b20` is its `block_hash`, with
+  revm's `keccak256(number.to_string())` fallback. The wrapper's type name is not in the binary.
+- `0x42106a0` (345 bytes) is evm, inferred: its sole caller is the pool retain `0x3d98660` below the mempool insert
+  `0x4212270`, and the #3929 denominators work has since registered it as the EVM pool one-day expiry predicate.
+- 5 rows (3,426 bytes) are still open, all serde helpers whose type is not named.
 
 ## Limits
 
@@ -143,4 +151,4 @@ wrong type, a wrong table slot, a short extent, a wrong status and a shared call
 
 ## Next
 
-Place the 8 open functions.
+Place the 5 open functions.
