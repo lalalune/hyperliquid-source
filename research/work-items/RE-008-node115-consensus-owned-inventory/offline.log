@@ -1,22 +1,40 @@
-command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --self-test
-base-instance 15 15552
-caller-only 261 155846
-generic-instance 23 32452
-lead 211 112643
-lead-library 44 43941
-library-instance 89 111770
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --write   (new snapshot, live registry 2026-12-18)
+base-instance 11 12064
+caller-only 141 99217
+generic-instance 13 23804
+lead 139 78136
+lead-library 24 33448
+library-instance 55 76056
 mixed-source 2 32736
 other-source 15 93327
-registered 633 229172
-source-path 32 166559
-type-strings 5 35301
-functions 1330 inventory matches
+owner-table 8 5535
+registered 694 284280
+source-path 30 163868
+type-strings 4 31334
+functions 1136 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --self-test
+base-instance 11 12064
+caller-only 141 99217
+generic-instance 13 23804
+lead 139 78136
+lead-library 24 33448
+library-instance 55 76056
+mixed-source 2 32736
+other-source 15 93327
+owner-table 8 5535
+registered 694 284280
+source-path 30 163868
+type-strings 4 31334
+functions 1136 inventory matches
 registered since the snapshot: consensus 0 elsewhere 0
 consensus windows no longer registered to consensus: 0
 variant names ConsensusError 0x25fbb90 46/46 type-strings callers 0x25ed1c0,0x25eeb10,0x2e21840
 variant names ConsensusError fields 0x25fbb90 15/19 type-strings callers 0x25ed1c0,0x25eeb10,0x2e21840
-variant names ConsensusError 0x2e30d40 46/46 type-strings callers 0x2e1b6b0
-variant names ConsensusError fields 0x2e30d40 19/19 type-strings callers 0x2e1b6b0
+variant names ConsensusError 0x2e30d40 46/46 registered callers 0x2e1b6b0
+variant names ConsensusError fields 0x2e30d40 19/19 registered callers 0x2e1b6b0
 variant names ConsensusError fields 0x595f650 5/19 registered callers 0x4febca0,0x5105730
 variant names ConsensusError 0x5a2c270 46/46 type-strings callers 0x564a710,0x5a8a880
 variant names ConsensusError fields 0x5a2c270 19/19 type-strings callers 0x564a710,0x5a8a880
@@ -24,12 +42,24 @@ variant names ConsensusError 0x5a72eb0 46/46 type-strings callers 0x59f6ce0
 variant names ConsensusError fields 0x5a72eb0 15/19 type-strings callers 0x59f6ce0
 variant names ConsensusError 0x5a758f0 13/46 type-strings callers 0x5106050
 variant names ConsensusError fields 0x5a758f0 19/19 type-strings callers 0x5106050
-generic 0x14c37f0 callers 96 undecided rows 23 registered elsewhere 1 registered consensus 0
+generic 0x14c37f0 callers 96 undecided rows 13 registered elsewhere 4 registered consensus 0
 control dropped window rejected
 control window registered elsewhere rejected
 control caller outside consensus rejected
 control generic helper withheld rejected
 control variant names withheld rejected
-command (live registry, 2026-12-17): python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/generic_owners.py
+control owner table withheld rejected
+
+command (live registry, 2026-12-18): python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/generic_owners.py
 helper 0x14c37f0 registered as foundation
-callers 96 {'transport': 4, 'unregistered': 56, 'foundation': 36}
+callers 96 {'transport': 4, 'unregistered': 46, 'foundation': 43, 'storage': 3}
+
+command: owner-table rows (class, owner and rule from RE-001 owners.tsv.gz)
+0x2ab4180 1290 proved sysroot:core copy same code and destinations as 0x2c99a40
+0x2c99a40 1290 proved sysroot:core drop-slot first slot of a vtable
+0x2dfcbc0 830 proved sysroot:core drop-slot first slot of a vtable
+0x2dfcf00 85 proved sysroot:core drop-slot first slot of a vtable
+0x5a3ede0 350 proved sysroot:core drop-slot first slot of a vtable
+0x5a5c3f0 395 proved sysroot:core drop-slot first slot of a vtable
+0x5a5c580 144 proved sysroot:core drop-slot first slot of a vtable
+0x5a5c610 1151 proved sysroot:core drop-slot first slot of a vtable

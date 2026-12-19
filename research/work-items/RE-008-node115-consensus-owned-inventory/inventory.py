@@ -5,6 +5,7 @@ registry state at --write time. Later registrations are reported, not treated as
 """
 import argparse
 import csv
+import gzip
 import hashlib
 import json
 import re
@@ -72,7 +73,15 @@ def type_users(g, types):
     return {s: name for (s, name), hit in coverage(g, types).items() if hit >= COVER * len(types[name])}
 
 
-def classify(g, registered, frontier, leads, types=None, generics=None):
+def proved_elsewhere():
+    """Starts that the RE-001 owner table marks proved for an owner other than consensus."""
+    path = ROOT / "research/work-items/RE-001-node115-function-owners/owners.tsv.gz"
+    with gzip.open(path, "rt") as handle:
+        return {int(r["start_va"], 16): r["owner"] + " " + r["rule"] for r in csv.DictReader(handle, delimiter="\t")
+                if r["class"] == "proved" and r["owner"] != "component:consensus"}
+
+
+def classify(g, registered, frontier, leads, types=None, generics=None, proved=None):
     """registered: consensus windows. frontier: other registered starts. leads: extra rows to place."""
     users = sorted({s for t in g.data_users if t in g.rel for s in g.data_users[t]})
     source = {s for s in users if any(p.startswith(OWN) for p in paths(g, s)[0])}
@@ -104,6 +113,9 @@ def classify(g, registered, frontier, leads, types=None, generics=None):
     helpers = generics if generics is not None else column("generics.tsv")
     for s in [s for s, c in rows.items() if c in ("caller-only", "lead") and g.calls.get(s, set()) & helpers]:
         rows[s] = "generic-instance"
+    proved = proved_elsewhere() if proved is None else proved
+    for s in [s for s, c in rows.items() if c in ("caller-only", "lead") and s in proved]:
+        rows[s] = "owner-table"
     return rows
 
 
@@ -139,6 +151,7 @@ def controls(g, registered, frontier, leads, rows):
     yield "caller outside consensus", classify(other, registered, frontier, leads).get(inner) != rows[inner]
     yield "generic helper withheld", classify(g, registered, frontier, leads, generics=set()) != rows
     yield "variant names withheld", classify(g, registered, frontier, leads, {"none": ["\0"]}) != rows
+    yield "owner table withheld", classify(g, registered, frontier, leads, proved={}) != rows
 
 
 def column(name):
