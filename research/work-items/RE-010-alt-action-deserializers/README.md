@@ -9,22 +9,22 @@ original ELF virtual addresses. The captured node was only read, never executed.
 The node reads its `Action` enum from JSON and MessagePack. The enum is tagged by `type`, so serde
 buffers the input and decodes each payload from the buffer. Votes also occur in the state without such a tag
 and are then read directly. One independent Rust description of the
-payload types, `src/node115-alt-trading-action-deserialize`, compiles to bodies equal to 9,482 whole
-`.text` functions (9,230,950 bytes) outside their relocation fields.
+payload types, `src/node115-alt-trading-action-deserialize`, compiles to bodies equal to 9,523 whole
+`.text` functions (9,294,401 bytes) outside their relocation fields.
 
 | Source of the body | Functions | Bytes |
 | --- | ---: | ---: |
-| `Deserialize` of a type written here | 3,253 | 1,141,436 |
-| serde generic that refers to the name of one of these types | 1,051 | 4,110,847 |
+| `Deserialize` of a type written here | 3,268 | 1,147,593 |
+| serde generic that refers to the name of one of these types | 1,060 | 4,145,314 |
 | other generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 5,178 | 3,978,667 |
 
-Raw equality is 8,528,963 of 9,230,950 bytes. Other packets already hold many of these functions. This packet
-registers the 1,028 that no other packet holds, 1,277,057 bytes. Of these, 506 windows (305,228 B) are
+Raw equality is 8,587,475 of 9,294,401 bytes. Other packets already hold many of these functions. This packet
+registers the 1,027 that no other packet holds, 1,280,034 bytes. Of these, 505 windows (308,205 B) are
 `Deserialize` bodies of types written here. The others are library code with `dependency: vendored-crates`:
 345 (837,412 B) name an Action type or are called by such a decoder, and 177 (134,417 B) have no
 established caller and are registered neutrally under foundation.
 
-9,482 records rest on 2,010 compiled bodies. Equal bodies at several addresses are separate target functions;
+9,523 records rest on 2,035 compiled bodies. Equal bodies at several addresses are separate target functions;
 windows that reuse a body say so in `source_kind`.
 
 ## What counts as a match
@@ -43,7 +43,7 @@ outside relocations and then checks what each operand refers to:
 - A decoder of this crate needs such a name, literals of two or more characters, a jump table, or an accepted
   caller that calls it at that place. A library generic without them needs 128 or more bytes of code.
 
-31,182 operands are checked this way. The other 160,671 are only recorded: calls, panic locations and vtables.
+31,334 operands are checked this way. The other 161,944 are only recorded: calls, panic locations and vtables.
 
 ### Copies that call other functions
 
@@ -51,7 +51,7 @@ One compiled body may stand for several target functions only if they call the s
 [audit](../RE-005-node115-reuse-callee-audit/README.md)). `other_callees()` compares each copy with the lowest copy of the
 same compiled function, call by call, with the audit's own comparison. It also covers library records and calls
 through the GOT, which the audit's table does not. A callee must have the same address, the same body, or the same body outside
-displacements. 1,985 of the 9,482 records fail (278 decoders of this crate, 98,886 B; 1,707 library generics,
+displacements. 1,988 of the 9,523 records fail (281 decoders of this crate, 99,269 B; 1,707 library generics,
 2,706,225 B). They stay in `comparison.json` as matches of the code, but are not registered. Seven library windows (18,202 B) of the first record are withdrawn for this. Accepted callees that differ
 only in displacements are not followed further.
 
@@ -133,6 +133,19 @@ six visitors of `Mode` match (0x286d3a0, 0x286d8d0, 0x2878aa0, 0x2878d90, 0x534e
 and withdraws none. [RE-001](../RE-001-node115-vote-mode-visitors/) reached the same type independently and holds the
 other copies (0x4683480, 0x4683770, 0x468d7c0); its exact-copy entries for these six extents are replaced by these windows. `register()` now applies the five owners reviewed in
 [RE-001](../RE-001-node115-chain-decoder-owners/README.md) (`REVIEWED_OWNERS`), which were hand edits of the shard before.
+
+### Drop of `Box<Action>` (2026-12-19, fourth step)
+
+In the target, the drop of `Box<Action>` (0x21dae40, 1,582 B, 22 call sites) inlines the drop of `Action`. For variant 13,
+`NetChildVaultPositions`, it also inlines both `BTreeSet` drops as `IntoIter` loops that call `dying_next` (0x2447f90,
+0x24415c0). The earlier build called out-of-line `BTreeMap::drop` instances instead and was 1,322 B. The harness now has two
+never-inlined functions that collect a `BTreeSet<Address>` and a `BTreeSet<Asset>` (`ca` and `cs` in `harness/src/main.rs`).
+They are a build device that gives the `IntoIter` drop a second user, not a claim about the node. With them the drop of
+`Box<Action>` and the drop of `Action` (0x57a9cd0, 1,701 B) match. The record gains 46 functions and loses 5 (9,482 to 9,523).
+Against the registry it adds those two windows (3,283 B) and withdraws three drop-glue windows (306 B): 0x21d8d70 (48 B) is no
+longer equal, and 0x3b627f0 and 0x3b62920 (129 B each) are now copies with other callees of newly recorded bodies, which
+`register()` leaves to the copy job. The other four lost records (0x207bec0, 0x3967b70, 0x39690c0, 0x39ed2e0) stay
+registered by [RE-002-node115-deps-wave-content](../RE-002-node115-deps-wave-content/).
 
 ## Other findings
 
