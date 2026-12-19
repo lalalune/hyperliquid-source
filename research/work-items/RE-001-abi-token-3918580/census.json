@@ -1,0 +1,137 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "text_sha256": "da93627739dbb45396ae20d5daefac08455fcec7ad3dc83ab31f1a7bff55bfa8",
+  "records": [
+    {
+      "start": 59868544,
+      "end": 59868684,
+      "linked": 237712,
+      "symbol": "_ZN93_$LT$alloy_sol_types..abi..token..WordToken$u20$as$u20$alloy_sol_types..abi..token..Token$GT$11decode_from17h7f6a45e09812402bE",
+      "target_hash": "a4176a6cf7328ea39055e8299318c282ab491adfd268ba8dbc54e6be74ca6436",
+      "source_body_sha256": "6e1d0ef39b4db198ba2371ca32d33d0864741c08d3ae975b15e94c255e0379b3",
+      "source_offset": 0,
+      "relocations": [
+        {
+          "offset": 49,
+          "width": 4,
+          "kind": 4,
+          "target": 59742032,
+          "linked": 230032,
+          "base": 179488,
+          "addend": 50540,
+          "symbol": "_ZN4core3ptr51drop_in_place$LT$alloy_sol_types..errors..Error$GT$17hf621c8d128a3ae35E"
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 4,
+          "target": 59742032,
+          "linked": 230032,
+          "base": 179488,
+          "addend": 50540,
+          "symbol": "_ZN4core3ptr51drop_in_place$LT$alloy_sol_types..errors..Error$GT$17hf621c8d128a3ae35E"
+        }
+      ],
+      "target_frame": {
+        "fde": 14911068,
+        "cie": 13266648,
+        "start": 59868544,
+        "end": 59868684,
+        "lsda": null,
+        "cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+        "fde_hex": "48000000881719001cffad028c00000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f03860202730e38410e30420e28420e20420e18420e10410e08000000"
+      },
+      "source_frame": {
+        "fde": 49248,
+        "cie": 44968,
+        "start": 237712,
+        "end": 237852,
+        "lsda": null,
+        "cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+        "fde_hex": "48000000bc10000028e002008c00000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f03860202730e38410e30420e28420e20420e18420e10410e08000000"
+      },
+      "comparison": {
+        "bytes": 140,
+        "raw_equal_bytes": 134,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 132,
+        "equal_non_relocation_bytes": 132,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          49,
+          50,
+          51,
+          70,
+          71,
+          72
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ],
+  "caller": {
+    "start": 212912,
+    "end": 214463,
+    "site": 213660,
+    "call_hex": "e8ef5d0000",
+    "sha256": "fe1b1946602c62de1ac7304843e2e83e034fb598cd723aeece24fe3ca8214116"
+  },
+  "drop": {
+    "linked": 230032,
+    "symbol": "_ZN4core3ptr51drop_in_place$LT$alloy_sol_types..errors..Error$GT$17hf621c8d128a3ae35E",
+    "target_length": 213,
+    "source_length": 213,
+    "target_hash": "41d0442f02e007b7efb47f57631f71aaefa21a33c769acbd3b2f0bba8c509046",
+    "source_hash": "dc212ac5a83f9d0cf922d3bea4ed0ab6125b524fc9a73396d68d8b1a1836412c",
+    "fields": [
+      {
+        "offset": 66,
+        "width": 4,
+        "kind": 9,
+        "addend": -4
+      },
+      {
+        "offset": 112,
+        "width": 4,
+        "kind": 9,
+        "addend": -4
+      },
+      {
+        "offset": 182,
+        "width": 4,
+        "kind": 9,
+        "addend": -4
+      },
+      {
+        "offset": 201,
+        "width": 4,
+        "kind": 9,
+        "addend": -4
+      },
+      {
+        "offset": 209,
+        "width": 4,
+        "kind": 4,
+        "addend": -4
+      }
+    ],
+    "body": "415653500fb60783f80a0f8781000000b9fe0600000fa3c173084883c4085b415ec385c07532488b77084889f048f7d870177315488b47104889fb4889c731d2ff15420c0a004889df488b77204885f674c8488b7f28eb53488b5f18488b334885f67410488b7b0848c1e60531d2ff15140c0a00488b4318488b7320488d7b30488b5328ff5020be380000004889dfeb1a488b77084889f048f7d80f8079ffffff0f8373ffffff488b7f1031d24883c4085b415eff25ce0b0a004989c6be380000004889df31d2ff15bb0b0a004c89f7e88b830900",
+    "raw": 193,
+    "differences": []
+  },
+  "control": {
+    "start": 320192,
+    "end": 320336,
+    "symbol": "_ZN93_$LT$alloy_sol_types..abi..token..WordToken$u20$as$u20$alloy_sol_types..abi..token..Token$GT$11decode_from17h7f6a45e09812402bE",
+    "body": "554157415641554154534883ec584889fb4c8b7e1040b5014983ffdf77604989f64c8b264c8b6e08c60424014889e7e88cfcffff498d47204c39e877414989c5c60424014889e7e874fcffff4d896e10438b043c438b4c3c03894b048943014b8b443c07430f10443c0f0f114310430fb64c3c1f884b204889430840b50c40882b4883c4585b415c415d415e415f5dc3",
+    "sha256": "3d754428aaa2b05bd575670c3d9fec98d36bdfe633d49cbe0421ccdc71c0eb9b"
+  },
+  "target_caller": {
+    "start": 59588272,
+    "end": 59590561,
+    "site": 59588777,
+    "call_hex": "e8d2440400",
+    "sha256": "8b2b84428b43ec101ef7f828bd4ad861043cb9a7da76ed4e11cbdda72317134b"
+  }
+}
