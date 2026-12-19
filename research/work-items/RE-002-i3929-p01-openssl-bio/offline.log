@@ -1,0 +1,104 @@
+$ grep -A1 name.=.(openssl|openssl-sys|native-tls|tokio-native-tls|hyper|h2|tokio|bytes) harness/Cargo.lock
+name = "bytes"
+version = "1.11.1"
+--
+name = "h2"
+version = "0.3.26"
+--
+name = "hyper"
+version = "0.14.16"
+--
+name = "native-tls"
+version = "0.2.14"
+--
+name = "openssl"
+version = "0.10.73"
+--
+name = "openssl-sys"
+version = "0.9.118"
+--
+name = "tokio"
+version = "1.53.1"
+--
+name = "tokio-native-tls"
+version = "0.3.1"
+
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ diff -r ../RE-002-i3929-p01-hyper-fork-client/harness/src harness/src; diff of Cargo.toml
+diff -r ../RE-002-i3929-p01-hyper-fork-client/harness/src/main.rs harness/src/main.rs
+2,3c2
+< #[global_allocator]
+< static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+---
+> use alloc_dep as _;
+7,8d5
+<     if bb(std::env::args().count()) > 5 { rt.block_on(hl_hf_probe::serve(bb("127.0.0.1:1".parse().unwrap()))); }
+<     if bb(std::env::args().count()) > 6 { println!("{}", rt.block_on(hl_hf_probe::client_get(bb("http://127.0.0.1:1/".parse().unwrap())))); }
+5a6
+> alloc_dep = { path = "alloc_dep" }
+
+$ diff hyper-fork.patch (client packet vs this packet, hunks only)
+1d0
+< diff -ru a/src/client/client.rs b/src/client/client.rs
+10d8
+< diff -ru a/src/client/connect/http.rs b/src/client/connect/http.rs
+107,109c105
+< @@ -509,15 +533,21 @@
+<  }
+<  
+---
+> @@ -511,13 +535,19 @@
+111,112d106
+< +    dst_url: String,
+< +    override_addr: Option<SocketAddr>,
+114a109,110
+> +    dst_url: String,
+> +    override_addr: Option<SocketAddr>,
+
+$ (cd harness; bash setup.sh; CARGO_TARGET_DIR=$TGT RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline)
+    Finished `release` profile [optimized] target(s) in 50.83s
+
+$ python3 match.py --generate $TGT/release/deps --packet .
+0x14e30d0 39 33 openssl 0.10 _ZN7openssl3ssl3bio5bputs17haf6ae628bc67511cE {"callee-equal": 1, "import-equal": 1}
+0x14e3480 153 109 openssl 0.10 _ZN7openssl3ssl3bio7destroy17hf6b600b4f8d59f83E {"callee-equal": 5, "callee-not-in-build": 1, "data-equal": 1, "import-equal": 3, "location-equal-below-crate": 1}
+0x1742a30 39 33 openssl 0.10 _ZN7openssl3ssl3bio5bputs17haf6ae628bc67511cE {"callee-differs": 1, "import-equal": 1}
+0x1742de0 153 109 openssl 0.10 _ZN7openssl3ssl3bio7destroy17hf6b600b4f8d59f83E {"callee-differs": 1, "callee-equal": 4, "callee-not-in-build": 1, "data-equal": 1, "import-equal": 3, "location-equal-below-crate": 1}
+0x2a0d3c0 39 33 openssl 0.10 _ZN7openssl3ssl3bio5bputs17haf6ae628bc67511cE {"callee-differs": 1, "import-equal": 1}
+0x2a0d770 153 109 openssl 0.10 _ZN7openssl3ssl3bio7destroy17hf6b600b4f8d59f83E {"callee-differs": 1, "callee-equal": 4, "callee-not-in-build": 1, "data-equal": 1, "import-equal": 3, "location-equal-below-crate": 1}
+6 windows, 576 bytes, 426 raw-equal bytes, 0 raw-equal windows, 2 distinct bodies, references {"callee-differs": 4, "callee-equal": 14, "callee-not-in-build": 3, "data-equal": 3, "import-equal": 12, "location-equal-below-crate": 3}
+
+$ # negative control 1: same harness with the lock before the pins (openssl 0.10.82, native-tls 0.2.18)
+name = "native-tls"
+version = "0.2.18"
+--
+name = "openssl"
+version = "0.10.82"
+$ python3 match.py --generate $TGT82/release/deps --packet <copy of this packet>
+0x14e30d0 39 33 openssl 0.10 _ZN7openssl3ssl3bio5bputs17h1263472a10f7f496E {"callee-equal": 1, "import-equal": 1}
+0x1742a30 39 33 openssl 0.10 _ZN7openssl3ssl3bio5bputs17h1263472a10f7f496E {"callee-differs": 1, "import-equal": 1}
+0x2a0d3c0 39 33 openssl 0.10 _ZN7openssl3ssl3bio5bputs17h1263472a10f7f496E {"callee-differs": 1, "import-equal": 1}
+refused 0x14e3480 _ZN7openssl3ssl3bio7destroy17h61f76722f36129bcE ['.data.rel.ro..Lanon.12ba456c0dfc6a7928572251ac5b012e.73', '0x63faf00', 'data-differs']
+refused 0x1742de0 _ZN7openssl3ssl3bio7destroy17h61f76722f36129bcE ['.data.rel.ro..Lanon.12ba456c0dfc6a7928572251ac5b012e.73', '0x640e820', 'data-differs']
+refused 0x2a0d770 _ZN7openssl3ssl3bio7destroy17h61f76722f36129bcE ['.data.rel.ro..Lanon.12ba456c0dfc6a7928572251ac5b012e.73', '0x64450a0', 'data-differs']
+3 windows, 117 bytes, 99 raw-equal bytes, 0 raw-equal windows, 1 distinct bodies, references {"callee-differs": 2, "callee-equal": 1, "import-equal": 3}
+
+$ # negative control 2: global allocator in src/main.rs (fork4 objects, codegen-units 10): instruction diff vs 0x14e3480
+== _ZN7openssl3ssl3bio7destroy17hc504f407550abee5E 10a285-cgu.03.rcgu.o target 153 ours 152 ratio 0.9767
+insert T 0x87 []  U 0x87 ['call EXT']
+delete T 0x93 ['call qword ptr [rip]']  U  []
+$ readelf -rW hl-node | grep GOT slot 0x64e05a8 (called at 0x14e3507)
+00000000064e05a8  0000000000000008 R_X86_64_RELATIVE                         15cebe0
+
+$ python3 match.py --packet .
+6 windows, 576 bytes, 426 raw-equal bytes, 0 raw-equal windows, 2 distinct bodies, references {"callee-differs": 4, "callee-equal": 14, "callee-not-in-build": 3, "data-equal": 3, "import-equal": 12, "location-equal-below-crate": 3}
+
+$ python3 tools/register_census_delta.py research/work-items/RE-002-i3929-p01-openssl-bio
+registered 6 windows from research/work-items/RE-002-i3929-p01-openssl-bio
+
+$ overlaps.py
+(no output: no overlapping node115 windows)
