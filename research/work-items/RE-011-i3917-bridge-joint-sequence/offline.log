@@ -1,0 +1,17 @@
+$ python3 research/work-items/RE-011-i3917-bridge-joint-sequence/verify.py
+27 scenarios, 1768 steps: deposit=454 open=49 prune=74 round=80 vfinal=410 vsign=157 wfinal=320 wsign=224
+epoch changes (selected epoch moved by a step): 27
+control epoch not selected changes deposit_withdraw_across_an_epoch_change
+control withdrawal signer ignored changes deposit_withdraw_across_an_epoch_change
+control deposit signer miss word changes deposit_withdraw_across_an_epoch_change
+control quorum tie changes open_votes_meet_new_stakes
+control prune keeps equal times changes deposit_withdraw_across_an_epoch_change
+5/5 byte patches change the result
+$ cd src/bridge && cargo +1.95.0 test --offline --locked --test joint_sequence_emulated
+running 1 test
+test every_interpreted_joint_step_is_reproduced ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+# Rust mutation 1: the replay takes the set of epoch 7 for every step (history[&7]) instead of the selected epoch
+test every_interpreted_joint_step_is_reproduced ... FAILED (step result left "ok", right "0x2b")
+# Rust mutation 2: open_signature_round returns Ok(()) for an open round
+test every_interpreted_joint_step_is_reproduced ... FAILED (step result left "ok", right "0x9e")
