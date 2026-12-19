@@ -123,170 +123,21 @@ pub fn sanitize_elapsed_secs(elapsed_secs: f64) -> f64 {
     }
 }
 
-/// Client IP extractor modeling `info_server/src/user_ip.rs`.
+/// Client IP modeling `info_server/src/user_ip.rs`: the TCP socket peer.
 ///
-/// Inspects `cf-connecting-ip`, then the first hop of `x-forwarded-for`, then the
-/// RFC 7239 `Forwarded` header, then `x-real-ip`, then `fastly-client-ip`, then `fly-client-ip`, then `cloudfront-viewer-address`, then `x-nf-client-connection-ip`, then `x-azure-clientip`, then `x-appengine-user-ip`, then `ali-cdn-real-ip`, falling back to the TCP socket peer address if none of those
-/// headers carries a valid IP address.
+/// Node #115 contains no proxy client-IP header name as text (no
+/// `x-forwarded-for`, `cf-connecting-ip`, `x-real-ip`, ...), and it does
+/// contain `axum::extract::connect_info::ConnectInfo<SocketAddr>`. See
+/// `research/work-items/RE-015-node115-info-api-user-ip-headers`. The
+/// client is therefore the socket peer, and request headers never name it.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub struct UserIp(pub IpAddr);
 
 impl UserIp {
-    /// Resolve the client IP from HTTP request headers and socket `peer_ip`.
+    /// The client IP of a request whose TCP socket peer is `peer_ip`.
     #[must_use]
-    pub fn from_headers<'a>(
-        peer_ip: IpAddr,
-        headers: impl IntoIterator<Item = (&'a str, &'a str)>,
-    ) -> Self {
-        let mut cf_ip: Option<IpAddr> = None;
-        let mut xff_ip: Option<IpAddr> = None;
-        let mut forwarded_ip: Option<IpAddr> = None;
-        let mut real_ip: Option<IpAddr> = None;
-        let mut fastly_ip: Option<IpAddr> = None;
-        let mut fly_ip: Option<IpAddr> = None;
-        let mut cloudfront_ip: Option<IpAddr> = None;
-        let mut netlify_ip: Option<IpAddr> = None;
-        let mut azure_ip: Option<IpAddr> = None;
-        let mut appengine_ip: Option<IpAddr> = None;
-        let mut ali_cdn_ip: Option<IpAddr> = None;
-        for (name, value) in headers {
-            // First valid value wins for each header, as with a
-            // header map lookup: a later duplicate must not replace
-            // the client IP the rate limiter charges.
-            if name.eq_ignore_ascii_case("cf-connecting-ip") && cf_ip.is_none() {
-                // The same authority spellings the forwarded-for
-                // scan accepts: a proxy in front of Cloudflare can
-                // carry `[2001:db8::1]:443` or `203.0.113.8:1234`
-                // here too, and a bare `IpAddr` parse rejects both,
-                // silently demoting the client to the forwarded-for
-                // hop or the socket peer. The quoted and zone-id
-                // spellings keep their own parser first.
-                cf_ip = parse_cf_connecting_ip(value.trim()).or_else(|| parse_forwarded_hop(value));
-            } else if name.eq_ignore_ascii_case("x-forwarded-for") && xff_ip.is_none() {
-                // First *valid* hop wins, as with cf-connecting-ip
-                // above: proxies prepend placeholders such as
-                // `unknown` for hops they cannot name, and stopping
-                // at that first entry charges the rate limiter to the
-                // socket peer (the proxy) for every such client
-                // instead of to the client named by the next hop.
-                xff_ip = value.split(',').find_map(parse_forwarded_hop);
-            } else if name.eq_ignore_ascii_case("forwarded") && forwarded_ip.is_none() {
-                // RFC 7239 `Forwarded` is the standardized spelling
-                // some proxies send instead of `x-forwarded-for`;
-                // ignoring it charges the socket peer (the proxy)
-                // for every client behind such a hop. It stays a
-                // fallback: a valid cf/x-forwarded-for value still
-                // wins exactly as before. As the standardized
-                // multi-hop spelling of x-forwarded-for it ranks
-                // directly after it, above the single-IP vendor
-                // headers below.
-                forwarded_ip = parse_forwarded_header(value);
-            } else if name.eq_ignore_ascii_case("x-real-ip") && real_ip.is_none() {
-                // nginx's `x-real-ip` carries a single client IP, so it reuses the
-                // cf-connecting-ip spelling parser (quotes/zone). It ranks
-                // below cf/xff/Forwarded, which name the client more specifically,
-                // and above the socket peer (the proxy) for every client
-                // behind such a proxy.
-                if let Some(ip) = parse_cf_connecting_ip(value.trim()) {
-                    real_ip = Some(ip);
-                }
-            } else if name.eq_ignore_ascii_case("fastly-client-ip") && fastly_ip.is_none() {
-                // Fastly's `fastly-client-ip` carries a single client IP, so it reuses the
-                // cf-connecting-ip spelling parser (quotes/zone). It ranks
-                // below cf/xff/x-real-ip, which name the client more
-                // specifically, and above the socket peer (the proxy) for
-                // every client behind such a proxy.
-                if let Some(ip) = parse_cf_connecting_ip(value.trim()) {
-                    fastly_ip = Some(ip);
-                }
-            } else if name.eq_ignore_ascii_case("fly-client-ip") && fly_ip.is_none() {
-                // Fly Proxy sets `fly-client-ip` to the single client IP it
-                // accepted the connection from, so it reuses the
-                // cf-connecting-ip spelling parser (quotes/zone). It ranks
-                // below cf/xff/x-real-ip/fastly-client-ip, which name the
-                // client more specifically, and above the socket peer (the
-                // Fly proxy) for every client behind it.
-                if let Some(ip) = parse_cf_connecting_ip(value.trim()) {
-                    fly_ip = Some(ip);
-                }
-            } else if name.eq_ignore_ascii_case("cloudfront-viewer-address")
-                && cloudfront_ip.is_none()
-            {
-                // CloudFront's `cloudfront-viewer-address` carries the
-                // viewer IP and source port (`198.51.100.10:46532`, and
-                // `2001:db8::1:46532` for IPv6), so it needs the port
-                // stripped before parsing. It ranks below the headers
-                // above, which name the client more specifically, and
-                // above the socket peer (the CloudFront edge) for every
-                // viewer behind it.
-                if let Some(ip) = parse_cloudfront_viewer_address(value.trim()) {
-                    cloudfront_ip = Some(ip);
-                }
-            } else if name.eq_ignore_ascii_case("x-nf-client-connection-ip")
-                && netlify_ip.is_none()
-            {
-                // Netlify sets `x-nf-client-connection-ip` to the single
-                // client IP of the connection (its documented client-IP
-                // header for functions/proxied requests), so it reuses
-                // the cf-connecting-ip spelling parser (quotes/zone). It
-                // ranks below the headers above, which name the client
-                // more specifically, and above the socket peer (the
-                // Netlify edge) for every client behind it.
-                if let Some(ip) = parse_cf_connecting_ip(value.trim()) {
-                    netlify_ip = Some(ip);
-                }
-            } else if name.eq_ignore_ascii_case("x-azure-clientip")
-                && azure_ip.is_none()
-            {
-                // Azure Front Door sets `x-azure-clientip` to the single
-                // client IP it determined for the request, already
-                // stripped of the port, so it reuses the cf-connecting-ip
-                // spelling parser (quotes/zone). It ranks below the
-                // headers above, which name the client more specifically,
-                // and above the socket peer (the Front Door edge) for
-                // every client behind it.
-                if let Some(ip) = parse_cf_connecting_ip(value.trim()) {
-                    azure_ip = Some(ip);
-                }
-            } else if name.eq_ignore_ascii_case("x-appengine-user-ip")
-                && appengine_ip.is_none()
-            {
-                // Google App Engine sets `x-appengine-user-ip` to the single
-                // client IP of the request it forwards, so it reuses the
-                // cf-connecting-ip spelling parser (quotes/zone). It ranks
-                // below the headers above, which name the client more
-                // specifically, and above the socket peer (the App Engine
-                // frontend) for every client behind it.
-                if let Some(ip) = parse_cf_connecting_ip(value.trim()) {
-                    appengine_ip = Some(ip);
-                }
-            } else if name.eq_ignore_ascii_case("ali-cdn-real-ip")
-                && ali_cdn_ip.is_none()
-            {
-                // Alibaba Cloud CDN sets `ali-cdn-real-ip` to the client IP it accepted the connection from. It carries a single client IP, so it reuses
-                // the cf-connecting-ip spelling parser (quotes/zone).
-                // It ranks below the headers above, which name the
-                // client more specifically, and above the socket peer
-                // (the proxy edge) for every client behind it.
-                if let Some(ip) = parse_cf_connecting_ip(value.trim()) {
-                    ali_cdn_ip = Some(ip);
-                }
-            }
-        }
-        Self(
-            cf_ip
-                .or(xff_ip)
-                .or(forwarded_ip)
-                .or(real_ip)
-                .or(fastly_ip)
-                .or(fly_ip)
-                .or(cloudfront_ip)
-                .or(netlify_ip)
-                .or(azure_ip)
-                .or(appengine_ip)
-                .or(ali_cdn_ip)
-                .unwrap_or(peer_ip),
-        )
+    pub const fn from_peer(peer_ip: IpAddr) -> Self {
+        Self(peer_ip)
     }
 
     #[must_use]
@@ -486,139 +337,6 @@ impl InfoRequestRateLimiter {
     }
 }
 
-/// Parse a `cf-connecting-ip` value that may carry an RFC 6874 zone
-/// identifier (`fe80::1%eth0`, or the URI form `fe80::1%25eth0`): a
-/// proxy on a link-local hop spells the client that way, and a bare
-/// `IpAddr` parse rejects the zone, so the header was ignored and
-/// the rate limiter charged the `x-forwarded-for` hop (or the socket
-/// peer) instead of the client Cloudflare named. The zone names the
-/// proxy's interface, not the client, so it is dropped; it must
-/// still be a non-empty zone id, and a zone on an IPv4 literal stays
-/// unparseable, so an invalid value still falls through as before.
-fn parse_cf_connecting_ip(text: &str) -> Option<IpAddr> {
-    // Some proxies carry the RFC 7239 quoted-string spelling into
-    // `cf-connecting-ip` (`"203.0.113.8"`, `"fe80::1%eth0"`): a
-    // bare parse rejects the quotes, so the header was ignored and
-    // the rate limiter charged the `x-forwarded-for` hop (or the
-    // socket peer) instead of the client Cloudflare named. Only a
-    // matched pair of quotes is stripped; an unmatched quote stays
-    // unparseable as before.
-    let text = text
-        .strip_prefix('"')
-        .and_then(|rest| rest.strip_suffix('"'))
-        .map_or(text, str::trim);
-    parse_ip_with_zone(text)
-}
-
-/// Parse an IP literal that may carry an RFC 6874 zone identifier
-/// (`fe80::1%eth0`, or the URI form `fe80::1%25eth0`): a proxy on a
-/// link-local hop spells the client that way, and a bare `IpAddr`
-/// parse rejects the zone, so the first-valid-hop scan skipped the
-/// client it names and charged the next hop (or the socket peer)
-/// instead. The zone names the proxy's interface, not the client,
-/// so it is dropped; it must still be a non-empty zone id, and a
-/// zone on an IPv4 literal stays unparseable.
-fn parse_ip_with_zone(text: &str) -> Option<IpAddr> {
-    if let Ok(ip) = text.parse::<IpAddr>() {
-        return Some(ip);
-    }
-    let (addr, zone) = text.split_once('%')?;
-    // `%25` is the percent-encoded `%` of the URI form.
-    let zone = zone.strip_prefix("25").unwrap_or(zone);
-    if zone.is_empty()
-        || !zone
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'~'))
-    {
-        return None;
-    }
-    addr.parse::<std::net::Ipv6Addr>().ok().map(IpAddr::V6)
-}
-
-/// Parse a `cloudfront-viewer-address` value: viewer IP plus source
-/// port. IPv4 and bracketed IPv6 reuse the forwarded-hop parser; a
-/// bare IPv6 viewer arrives as `2001:db8::1:46532`, where the last
-/// segment is the port, so strip a valid `u16` port and parse the
-/// remainder. Anything else stays unparseable and falls through.
-fn parse_cloudfront_viewer_address(text: &str) -> Option<IpAddr> {
-    // Strip the port first: a bare IPv6 viewer with a short numeric
-    // port (`2001:db8::8:1234`) is itself a valid IPv6 literal, so
-    // parsing the whole value first would charge a wrong address.
-    if let Some((host, port)) = text.rsplit_once(':') {
-        if port.parse::<u16>().is_ok() {
-            if let Ok(ip) = host.parse::<IpAddr>() {
-                return Some(ip);
-            }
-        }
-    }
-    parse_forwarded_hop(text)
-}
-
-/// Parse one `x-forwarded-for` hop. Some proxies spell the hop as an
-/// authority -- a bracketed IPv6 literal with an optional port
-/// (`[2001:db8::1]:443`) or an IPv4 address with a port
-/// (`203.0.113.8:1234`) -- and a bare `IpAddr` parse rejects both,
-/// so the first-valid-hop scan skipped the client it names and
-/// charged the next hop (or the socket peer) instead. A port, when
-/// present, must still be a valid `u16`; anything else stays
-/// unparseable and the scan moves on as before.
-fn parse_forwarded_hop(hop: &str) -> Option<IpAddr> {
-    let hop = hop.trim();
-    // Some proxies carry the RFC 7239 quoted-string spelling into
-    // `x-forwarded-for` (`"203.0.113.8"`, `"[2001:db8::1]:443"`):
-    // a bare parse rejects the quotes, so the first-valid-hop scan
-    // skipped the client it names and charged the next hop (or the
-    // socket peer) instead. Only a matched pair of quotes is
-    // stripped; an unmatched quote stays unparseable as before.
-    let hop = hop
-        .strip_prefix('"')
-        .and_then(|rest| rest.strip_suffix('"'))
-        .map_or(hop, str::trim);
-    if let Some(ip) = parse_ip_with_zone(hop) {
-        return Some(ip);
-    }
-    if let Some(rest) = hop.strip_prefix('[') {
-        let (inside, after) = rest.split_once(']')?;
-        let ip = parse_ip_with_zone(inside)?;
-        if after.is_empty() {
-            return Some(ip);
-        }
-        after.strip_prefix(':')?.parse::<u16>().ok()?;
-        return Some(ip);
-    }
-    let (host, port) = hop.rsplit_once(':')?;
-    if host.contains(':') {
-        return None;
-    }
-    let ip = host.parse::<Ipv4Addr>().ok()?;
-    port.parse::<u16>().ok()?;
-    Some(IpAddr::V4(ip))
-}
-
-/// Parse an RFC 7239 `Forwarded` header value
-/// (`for=203.0.113.8;proto=https`, `for="[2001:db8::1]:443"`):
-/// the first element whose `for=` pair names a parseable hop wins,
-/// mirroring the first-valid-hop scan for `x-forwarded-for`.
-/// Placeholder nodes (`for=unknown`, `for=_hidden`) and elements
-/// without a `for=` pair are skipped; the hop itself goes through
-/// [`parse_forwarded_hop`], so authority spellings work as there.
-fn parse_forwarded_header(value: &str) -> Option<IpAddr> {
-    value.split(',').find_map(|element| {
-        element.split(';').find_map(|pair| {
-            let (key, node) = pair.split_once('=')?;
-            if !key.trim().eq_ignore_ascii_case("for") {
-                return None;
-            }
-            let node = node.trim();
-            let node = node
-                .strip_prefix('"')
-                .and_then(|rest| rest.strip_suffix('"'))
-                .map_or(node, str::trim);
-            parse_forwarded_hop(node)
-        })
-    })
-}
-
 /// Rate-limiter bucket key for `ip`: an IPv4-mapped IPv6 address
 /// (`::ffff:203.0.113.7`, as a dual-stack socket or a proxy header
 /// spells it) is the same client as the plain IPv4 form, so keying
@@ -769,15 +487,13 @@ impl InfoHttpRouter {
         }
     }
 
-    /// Route a single HTTP request (`method`, `path`, headers, raw JSON `body`) with
-    /// caller-supplied `peer_ip`, `now_ms`, and `elapsed_secs`.
-    #[allow(clippy::too_many_arguments)]
-    pub fn route<'a>(
+    /// Route a single HTTP request (`method`, `path`, raw JSON `body`) with
+    /// caller-supplied socket `peer_ip`, `now_ms`, and `elapsed_secs`.
+    pub fn route(
         &mut self,
         method: &str,
         path: &str,
         peer_ip: IpAddr,
-        headers: impl IntoIterator<Item = (&'a str, &'a str)>,
         body: &[u8],
         now_ms: u64,
         elapsed_secs: f64,
@@ -794,15 +510,10 @@ impl InfoHttpRouter {
                 body: r#"{"error":"method not allowed"}"#.to_string(),
             };
         }
-        let user_ip = UserIp::from_headers(peer_ip, headers);
-        // The rate limiter charges the header-resolved client IP,
-        // but `handle_post`'s only use of its address argument is
-        // the `fileSnapshot` localhost gate, which is a property of
-        // the socket peer: passing `user_ip` there lets any remote
-        // client pass the gate by naming `127.0.0.1` in a proxy
-        // header (`cf-connecting-ip: 127.0.0.1`), and conversely
-        // blocks a genuinely local peer whose proxy header names a
-        // remote client. Hand the gate the peer as presented.
+        // The rate limiter and the `fileSnapshot` localhost gate (the
+        // only use `handle_post` makes of its address) both see the
+        // socket peer.
+        let user_ip = UserIp::from_peer(peer_ip);
         let kind = match parse_info_request_kind(body) {
             Ok(k) => k,
             Err(_) => {
@@ -947,305 +658,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn first_valid_cf_connecting_ip_wins_over_a_later_duplicate() {
-        let peer: IpAddr = "192.0.2.1".parse().unwrap();
-        let resolved = UserIp::from_headers(
-            peer,
-            [
-                ("cf-connecting-ip", "203.0.113.7"),
-                ("CF-Connecting-IP", "198.51.100.9"),
-                ("x-forwarded-for", "198.51.100.10"),
-            ],
-        );
-        assert_eq!(resolved.ip(), "203.0.113.7".parse::<IpAddr>().unwrap());
-    }
-
-    #[test]
-    fn x_real_ip_names_the_client_when_cf_and_xff_are_absent() {
-        let peer: IpAddr = "192.0.2.1".parse().unwrap();
-        // Header name is case-insensitive and the first valid value wins.
-        assert_eq!(
-            UserIp::from_headers(
-                peer,
-                [("X-Real-IP", "not-an-ip"), ("x-real-ip", "203.0.113.8")],
-            )
-            .ip(),
-            "203.0.113.8".parse::<IpAddr>().unwrap()
-        );
-        // cf-connecting-ip and x-forwarded-for still outrank it.
-        assert_eq!(
-            UserIp::from_headers(
-                peer,
-                [("x-real-ip", "203.0.113.8"), ("x-forwarded-for", "198.51.100.9")],
-            )
-            .ip(),
-            "198.51.100.9".parse::<IpAddr>().unwrap()
-        );
-        // No valid value still falls back to the socket peer.
-        assert_eq!(UserIp::from_headers(peer, [("x-real-ip", "unknown")]).ip(), peer);
-    }
-
-    #[test]
-    fn fastly_client_ip_names_the_client_when_cf_xff_and_real_are_absent() {
-        let peer: IpAddr = "192.0.2.1".parse().unwrap();
-        // Header name is case-insensitive and the first valid value wins.
-        assert_eq!(
-            UserIp::from_headers(
-                peer,
-                [("Fastly-Client-IP", "not-an-ip"), ("fastly-client-ip", "203.0.113.8")],
-            )
-            .ip(),
-            "203.0.113.8".parse::<IpAddr>().unwrap()
-        );
-        // cf-connecting-ip, x-forwarded-for and x-real-ip still outrank it.
-        assert_eq!(
-            UserIp::from_headers(
-                peer,
-                [("fastly-client-ip", "203.0.113.8"), ("x-real-ip", "198.51.100.9")],
-            )
-            .ip(),
-            "198.51.100.9".parse::<IpAddr>().unwrap()
-        );
-        // No valid value still falls back to the socket peer.
-        assert_eq!(
-            UserIp::from_headers(peer, [("fastly-client-ip", "unknown")]).ip(),
-            peer
-        );
-    }
-
-    #[test]
-    fn fly_client_ip_names_the_client_when_earlier_headers_are_absent() {
-        let peer: IpAddr = "192.0.2.1".parse().unwrap();
-        // Header name is case-insensitive and the first valid value wins.
-        assert_eq!(
-            UserIp::from_headers(
-                peer,
-                [("Fly-Client-IP", "not-an-ip"), ("fly-client-ip", "203.0.113.8")],
-            )
-            .ip(),
-            "203.0.113.8".parse::<IpAddr>().unwrap()
-        );
-        // fastly-client-ip still outranks it.
-        assert_eq!(
-            UserIp::from_headers(
-                peer,
-                [
-                    ("fly-client-ip", "203.0.113.8"),
-                    ("fastly-client-ip", "198.51.100.9"),
-                ],
-            )
-            .ip(),
-            "198.51.100.9".parse::<IpAddr>().unwrap()
-        );
-        // No valid value still falls back to the socket peer.
-        assert_eq!(
-            UserIp::from_headers(peer, [("fly-client-ip", "unknown")]).ip(),
-            peer
-        );
-    }
-
-    #[test]
-    fn cloudfront_viewer_address_names_the_client_when_earlier_headers_are_absent() {
-        let peer: IpAddr = "192.0.2.1".parse().unwrap();
-        // IPv4 viewer with source port; first valid value wins.
-        assert_eq!(
-            UserIp::from_headers(
-                peer,
-                [
-                    ("CloudFront-Viewer-Address", "not-an-ip:46532"),
-                    ("cloudfront-viewer-address", "203.0.113.8:46532"),
-                ],
-            )
-            .ip(),
-            "203.0.113.8".parse::<IpAddr>().unwrap()
-        );
-        // Bare IPv6 viewer: the last segment is the source port, even
-        // when the whole value would parse as a different IPv6 literal.
-        assert_eq!(
-            UserIp::from_headers(
-                peer,
-                [("cloudfront-viewer-address", "2001:db8::8:1234")],
-            )
-            .ip(),
-            "2001:db8::8".parse::<IpAddr>().unwrap()
-        );
-        // fly-client-ip still outranks it.
-        assert_eq!(
-            UserIp::from_headers(
-                peer,
-                [
-                    ("cloudfront-viewer-address", "203.0.113.8:46532"),
-                    ("fly-client-ip", "198.51.100.9"),
-                ],
-            )
-            .ip(),
-            "198.51.100.9".parse::<IpAddr>().unwrap()
-        );
-        // No valid value still falls back to the socket peer.
-        assert_eq!(
-            UserIp::from_headers(peer, [("cloudfront-viewer-address", "unknown")]).ip(),
-            peer
-        );
-    }
-
-    #[test]
-    fn netlify_client_connection_ip_names_the_client_when_earlier_headers_are_absent() {
-        let peer: IpAddr = "192.0.2.1".parse().unwrap();
-        // Single client IP; first valid value wins.
-        assert_eq!(
-            UserIp::from_headers(
-                peer,
-                [
-                    ("X-Nf-Client-Connection-Ip", "not-an-ip"),
-                    ("x-nf-client-connection-ip", "203.0.113.8"),
-                ],
-            )
-            .ip(),
-            "203.0.113.8".parse::<IpAddr>().unwrap()
-        );
-        // IPv6 client.
-        assert_eq!(
-            UserIp::from_headers(peer, [("x-nf-client-connection-ip", "2001:db8::8")]).ip(),
-            "2001:db8::8".parse::<IpAddr>().unwrap()
-        );
-        // cloudfront-viewer-address still outranks it.
-        assert_eq!(
-            UserIp::from_headers(
-                peer,
-                [
-                    ("x-nf-client-connection-ip", "203.0.113.8"),
-                    ("cloudfront-viewer-address", "198.51.100.9:46532"),
-                ],
-            )
-            .ip(),
-            "198.51.100.9".parse::<IpAddr>().unwrap()
-        );
-        // No valid value still falls back to the socket peer.
-        assert_eq!(
-            UserIp::from_headers(peer, [("x-nf-client-connection-ip", "unknown")]).ip(),
-            peer
-        );
-    }
-
-    #[test]
-    fn azure_clientip_names_the_client_when_earlier_headers_are_absent() {
-        let peer: IpAddr = "192.0.2.1".parse().unwrap();
-        // Single client IP; first valid value wins.
-        assert_eq!(
-            UserIp::from_headers(
-                peer,
-                [
-                    ("X-Azure-ClientIP", "not-an-ip"),
-                    ("x-azure-clientip", "203.0.113.8"),
-                ],
-            )
-            .ip(),
-            "203.0.113.8".parse::<IpAddr>().unwrap()
-        );
-        // IPv6 client.
-        assert_eq!(
-            UserIp::from_headers(peer, [("x-azure-clientip", "2001:db8::8")]).ip(),
-            "2001:db8::8".parse::<IpAddr>().unwrap()
-        );
-        // cloudfront-viewer-address still outranks it.
-        assert_eq!(
-            UserIp::from_headers(
-                peer,
-                [
-                    ("x-azure-clientip", "203.0.113.8"),
-                    ("cloudfront-viewer-address", "198.51.100.9:46532"),
-                ],
-            )
-            .ip(),
-            "198.51.100.9".parse::<IpAddr>().unwrap()
-        );
-        // No valid value still falls back to the socket peer.
-        assert_eq!(
-            UserIp::from_headers(peer, [("x-azure-clientip", "unknown")]).ip(),
-            peer
-        );
-    }
-
-    #[test]
-    fn appengine_user_ip_names_the_client_when_earlier_headers_are_absent() {
-        let peer: IpAddr = "192.0.2.1".parse().unwrap();
-        // Single client IP; first valid value wins.
-        assert_eq!(
-            UserIp::from_headers(
-                peer,
-                [
-                    ("X-AppEngine-User-IP", "not-an-ip"),
-                    ("x-appengine-user-ip", "203.0.113.8"),
-                ],
-            )
-            .ip(),
-            "203.0.113.8".parse::<IpAddr>().unwrap()
-        );
-        // IPv6 client.
-        assert_eq!(
-            UserIp::from_headers(peer, [("x-appengine-user-ip", "2001:db8::8")]).ip(),
-            "2001:db8::8".parse::<IpAddr>().unwrap()
-        );
-        // x-azure-clientip still outranks it.
-        assert_eq!(
-            UserIp::from_headers(
-                peer,
-                [
-                    ("x-appengine-user-ip", "203.0.113.8"),
-                    ("x-azure-clientip", "198.51.100.9"),
-                ],
-            )
-            .ip(),
-            "198.51.100.9".parse::<IpAddr>().unwrap()
-        );
-        // No valid value still falls back to the socket peer.
-        assert_eq!(
-            UserIp::from_headers(peer, [("x-appengine-user-ip", "unknown")]).ip(),
-            peer
-        );
-    }
-
-
-    #[test]
-    fn ali_names_the_client_when_earlier_headers_are_absent() {
-        let peer: IpAddr = "192.0.2.1".parse().unwrap();
-        // First valid value wins.
-        assert_eq!(
-            UserIp::from_headers(
-                peer,
-                [
-                    ("ali-cdn-real-ip", "not-an-ip"),
-                    ("ali-cdn-real-ip", "203.0.113.8"),
-                ],
-            )
-            .ip(),
-            "203.0.113.8".parse::<IpAddr>().unwrap()
-        );
-        // IPv6 client.
-        assert_eq!(
-            UserIp::from_headers(peer, [("ali-cdn-real-ip", "2001:db8::8")]).ip(),
-            "2001:db8::8".parse::<IpAddr>().unwrap()
-        );
-        // x-appengine-user-ip still outranks it.
-        assert_eq!(
-            UserIp::from_headers(
-                peer,
-                [
-                    ("ali-cdn-real-ip", "203.0.113.8"),
-                    ("x-appengine-user-ip", "198.51.100.9"),
-                ],
-            )
-            .ip(),
-            "198.51.100.9".parse::<IpAddr>().unwrap()
-        );
-        // No valid value still falls back to the socket peer.
-        assert_eq!(
-            UserIp::from_headers(peer, [("ali-cdn-real-ip", "unknown")]).ip(),
-            peer
-        );
-    }
-
-    #[test]
     fn drained_or_unseen_ips_leave_no_rate_limiter_entry() {
         let mut limiter = InfoRequestRateLimiter::new(20, 60_000);
         let ip: IpAddr = "203.0.113.7".parse().unwrap();
@@ -1307,33 +719,6 @@ mod tests {
         assert_eq!(limiter.used_weight(ip, 100_001), 20);
         assert_eq!(limiter.used_weight(ip, 160_001), 0);
         assert!(limiter.entries.is_empty());
-    }
-
-    #[test]
-    fn invalid_first_x_forwarded_for_hop_falls_through_to_the_next_hop() {
-        let peer: IpAddr = "192.0.2.1".parse().unwrap();
-        for xff in [
-            "unknown, 203.0.113.8, 198.51.100.9",
-            ", 203.0.113.8",
-            "not-an-ip, 203.0.113.8",
-        ] {
-            let resolved = UserIp::from_headers(peer, [("x-forwarded-for", xff)]);
-            assert_eq!(
-                resolved.ip(),
-                "203.0.113.8".parse::<IpAddr>().unwrap(),
-                "{xff}"
-            );
-        }
-        // No valid hop at all still falls back to the socket peer, and
-        // a valid first hop still wins over later hops.
-        assert_eq!(
-            UserIp::from_headers(peer, [("x-forwarded-for", "unknown, also-unknown")]).ip(),
-            peer
-        );
-        assert_eq!(
-            UserIp::from_headers(peer, [("x-forwarded-for", "203.0.113.8, 198.51.100.9")]).ip(),
-            "203.0.113.8".parse::<IpAddr>().unwrap()
-        );
     }
 
     #[test]
@@ -1413,26 +798,6 @@ mod tests {
     }
 
     #[test]
-    fn bracketed_or_ported_x_forwarded_for_hop_names_the_client() {
-        let peer: IpAddr = "192.0.2.1".parse().unwrap();
-        for (xff, expected) in [
-            ("[2001:db8::1]:443, 198.51.100.9", "2001:db8::1"),
-            ("[2001:db8::2], 198.51.100.9", "2001:db8::2"),
-            ("203.0.113.8:1234, 198.51.100.9", "203.0.113.8"),
-            // An invalid port is not a hop: the scan moves on.
-            ("203.0.113.8:notaport, 198.51.100.9", "198.51.100.9"),
-            ("[2001:db8::1]:99999, 198.51.100.9", "198.51.100.9"),
-            ("unknown, 198.51.100.9", "198.51.100.9"),
-        ] {
-            assert_eq!(
-                UserIp::from_headers(peer, [("x-forwarded-for", xff)]).ip(),
-                expected.parse::<IpAddr>().unwrap(),
-                "{xff}"
-            );
-        }
-    }
-
-    #[test]
     fn expired_entries_of_absent_ips_are_swept_once_the_map_is_large() {
         let mut limiter = InfoRequestRateLimiter::new(1_000, 60_000);
         for i in 0..1025u32 {
@@ -1490,20 +855,6 @@ mod tests {
     }
 
     #[test]
-    fn invalid_first_cf_connecting_ip_still_falls_through() {
-        let peer: IpAddr = "192.0.2.1".parse().unwrap();
-        let resolved = UserIp::from_headers(
-            peer,
-            [
-                ("cf-connecting-ip", "not-an-ip"),
-                ("x-forwarded-for", "203.0.113.8, 198.51.100.9"),
-            ],
-        );
-        assert_eq!(resolved.ip(), "203.0.113.8".parse::<IpAddr>().unwrap());
-        assert_eq!(UserIp::from_headers(peer, []).ip(), peer);
-    }
-
-    #[test]
     fn nat64_and_translated_spellings_share_the_plain_ipv4_bucket() {
         let plain: IpAddr = "203.0.113.7".parse().unwrap();
         for spelling in ["64:ff9b::203.0.113.7", "::ffff:0:203.0.113.7"] {
@@ -1544,7 +895,6 @@ mod tests {
             "POST",
             INFO_HTTP_PATH,
             peer,
-            [],
             br#"{"type":"meta","dex":123}"#,
             1_000,
             0.0,
@@ -1555,7 +905,6 @@ mod tests {
             "POST",
             INFO_HTTP_PATH,
             peer,
-            [],
             br#"{"type":"meta"}"#,
             1_000,
             0.0,
@@ -1566,7 +915,6 @@ mod tests {
             "POST",
             INFO_HTTP_PATH,
             peer,
-            [],
             br#"{"type":"meta"}"#,
             1_000,
             0.0,
@@ -1575,7 +923,7 @@ mod tests {
     }
 
     #[test]
-    fn a_proxy_header_cannot_name_the_localhost_peer() {
+    fn the_localhost_gate_and_rate_limiter_see_the_socket_peer() {
         use crate::handler::{InfoApiServer, InfoStateSnapshot};
         use global_constants::ChainName;
 
@@ -1586,46 +934,21 @@ mod tests {
                 InfoRequestRateLimiter::new(1_200, 60_000),
             )
         };
-        // Remote socket peer naming 127.0.0.1 in a proxy header:
-        // the localhost gate sees the peer, so the reply is the
-        // non-localhost `null`, not the local dispatch (500 for the
-        // unloaded state in this snapshot). The rate limiter still
-        // charges the header-resolved client IP (weight 60).
+        // A remote socket peer gets the non-localhost `null` and is
+        // charged the `fileSnapshot` weight (60).
         let remote: IpAddr = "192.0.2.1".parse().unwrap();
         let mut router_remote = router();
-        let reply = router_remote.route(
-            "POST",
-            INFO_HTTP_PATH,
-            remote,
-            [("cf-connecting-ip", "127.0.0.1")],
-            body,
-            1_000,
-            0.0,
-        );
+        let reply = router_remote.route("POST", INFO_HTTP_PATH, remote, body, 1_000, 0.0);
         assert_eq!((reply.status, reply.body.as_str()), (HTTP_STATUS_OK, "null"));
-        assert_eq!(
-            router_remote
-                .rate_limiter
-                .used_weight("127.0.0.1".parse().unwrap(), 1_000),
-            60
-        );
-        assert_eq!(router_remote.rate_limiter.used_weight(remote, 1_000), 0);
-        // A genuinely local peer whose proxy header names a remote
-        // client still passes the gate and reaches dispatch.
+        assert_eq!(router_remote.rate_limiter.used_weight(remote, 1_000), 60);
+        // A local socket peer passes the gate and reaches dispatch
+        // (500 for the unloaded state in this snapshot).
         let local: IpAddr = "127.0.0.1".parse().unwrap();
         let mut router_local = router();
-        let reply = router_local.route(
-            "POST",
-            INFO_HTTP_PATH,
-            local,
-            [("cf-connecting-ip", "203.0.113.8")],
-            body,
-            1_000,
-            0.0,
-        );
+        let reply = router_local.route("POST", INFO_HTTP_PATH, local, body, 1_000, 0.0);
         assert_eq!(reply.status, HTTP_STATUS_INTERNAL_ERROR);
+        assert_eq!(UserIp::from_peer(local), UserIp(local));
     }
-
     #[test]
     fn six_to_four_spelling_shares_the_plain_ipv4_bucket() {
         // 2002:cb00:7107::/48 is the 6to4 prefix of 203.0.113.7.
@@ -1728,202 +1051,4 @@ mod tests {
         assert_eq!(canonical_rate_limit_ip(other), other);
     }
 
-    #[test]
-    fn zone_id_cf_connecting_ip_names_the_client() {
-        let peer: IpAddr = "192.0.2.1".parse().unwrap();
-        for (cf, expected) in [
-            ("fe80::1%eth0", "fe80::1"),
-            ("fe80::2%25eth0", "fe80::2"),
-            ("2001:db8::7%en0", "2001:db8::7"),
-        ] {
-            assert_eq!(
-                UserIp::from_headers(
-                    peer,
-                    [("cf-connecting-ip", cf), ("x-forwarded-for", "198.51.100.9")],
-                )
-                .ip(),
-                expected.parse::<IpAddr>().unwrap(),
-                "{cf}"
-            );
-        }
-        // An empty or malformed zone, or a zone on an IPv4 literal,
-        // is not a client: the x-forwarded-for hop still names it.
-        for cf in ["fe80::1%", "fe80::1%bad zone", "203.0.113.8%eth0"] {
-            assert_eq!(
-                UserIp::from_headers(
-                    peer,
-                    [("cf-connecting-ip", cf), ("x-forwarded-for", "198.51.100.9")],
-                )
-                .ip(),
-                "198.51.100.9".parse::<IpAddr>().unwrap(),
-                "{cf}"
-            );
-        }
-    }
-
-    #[test]
-    fn quoted_cf_connecting_ip_names_the_client() {
-        let peer: IpAddr = "192.0.2.1".parse().unwrap();
-        for (cf, expected) in [
-            ("\"203.0.113.8\"", "203.0.113.8"),
-            ("\"fe80::1%eth0\"", "fe80::1"),
-            ("\"2001:db8::7\"", "2001:db8::7"),
-        ] {
-            assert_eq!(
-                UserIp::from_headers(
-                    peer,
-                    [("cf-connecting-ip", cf), ("x-forwarded-for", "198.51.100.9")],
-                )
-                .ip(),
-                expected.parse::<IpAddr>().unwrap(),
-                "{cf}"
-            );
-        }
-        // A quoted placeholder or an unmatched quote is not a
-        // client: the x-forwarded-for hop still names it.
-        for cf in ["\"unknown\"", "\"203.0.113.8"] {
-            assert_eq!(
-                UserIp::from_headers(
-                    peer,
-                    [("cf-connecting-ip", cf), ("x-forwarded-for", "198.51.100.9")],
-                )
-                .ip(),
-                "198.51.100.9".parse::<IpAddr>().unwrap(),
-                "{cf}"
-            );
-        }
-    }
-
-    #[test]
-    fn quoted_x_forwarded_for_hop_names_the_client() {
-        let peer: IpAddr = "192.0.2.1".parse().unwrap();
-        for (xff, expected) in [
-            ("\"203.0.113.8\", 198.51.100.9", "203.0.113.8"),
-            ("\"[2001:db8::1]:443\", 198.51.100.9", "2001:db8::1"),
-            ("\"203.0.113.8:1234\", 198.51.100.9", "203.0.113.8"),
-            // A quoted placeholder or an unmatched quote is not a
-            // hop: the scan moves on.
-            ("\"unknown\", 198.51.100.9", "198.51.100.9"),
-            ("\"203.0.113.8, 198.51.100.9", "198.51.100.9"),
-        ] {
-            assert_eq!(
-                UserIp::from_headers(peer, [("x-forwarded-for", xff)]).ip(),
-                expected.parse::<IpAddr>().unwrap(),
-                "{xff}"
-            );
-        }
-    }
-
-    #[test]
-    fn zone_id_x_forwarded_for_hop_names_the_client() {
-        let peer: IpAddr = "192.0.2.1".parse().unwrap();
-        for (xff, expected) in [
-            ("fe80::1%eth0, 198.51.100.9", "fe80::1"),
-            ("fe80::2%25eth0, 198.51.100.9", "fe80::2"),
-            ("[fe80::3%eth0]:443, 198.51.100.9", "fe80::3"),
-            ("[fe80::4%25en0], 198.51.100.9", "fe80::4"),
-            // An empty or malformed zone is not a hop: the scan
-            // moves on, as does a zone on an IPv4 literal.
-            ("fe80::1%, 198.51.100.9", "198.51.100.9"),
-            ("fe80::1%bad zone, 198.51.100.9", "198.51.100.9"),
-            ("203.0.113.8%eth0, 198.51.100.9", "198.51.100.9"),
-            ("unknown, 198.51.100.9", "198.51.100.9"),
-        ] {
-            assert_eq!(
-                UserIp::from_headers(peer, [("x-forwarded-for", xff)]).ip(),
-                expected.parse::<IpAddr>().unwrap(),
-                "{xff}"
-            );
-        }
-    }
-
-    #[test]
-    fn bracketed_or_ported_cf_connecting_ip_names_the_client() {
-        let peer: IpAddr = "192.0.2.1".parse().unwrap();
-        for (cf, expected) in [
-            ("[2001:db8::1]:443", "2001:db8::1"),
-            ("[2001:db8::2]", "2001:db8::2"),
-            ("203.0.113.8:1234", "203.0.113.8"),
-            ("203.0.113.8", "203.0.113.8"),
-        ] {
-            let resolved = UserIp::from_headers(
-                peer,
-                [("cf-connecting-ip", cf), ("x-forwarded-for", "198.51.100.9")],
-            );
-            assert_eq!(
-                resolved.ip(),
-                expected.parse::<IpAddr>().unwrap(),
-                "{cf}"
-            );
-        }
-        // An invalid port is still not a client: the forwarded-for
-        // hop names it, exactly as an unparseable value did before.
-        let resolved = UserIp::from_headers(
-            peer,
-            [
-                ("cf-connecting-ip", "203.0.113.8:notaport"),
-                ("x-forwarded-for", "198.51.100.9"),
-            ],
-        );
-        assert_eq!(resolved.ip(), "198.51.100.9".parse::<IpAddr>().unwrap());
-    }
-
-    #[test]
-    fn forwarded_header_names_the_client() {
-        let peer: IpAddr = "192.0.2.1".parse().unwrap();
-        for (forwarded, expected) in [
-            ("for=203.0.113.8;proto=https", "203.0.113.8"),
-            ("for=\"[2001:db8::1]:443\";proto=https", "2001:db8::1"),
-            ("for=unknown, for=203.0.113.9", "203.0.113.9"),
-            ("by=198.51.100.1;for=203.0.113.10", "203.0.113.10"),
-        ] {
-            assert_eq!(
-                UserIp::from_headers(peer, [("forwarded", forwarded)]).ip(),
-                expected.parse::<IpAddr>().unwrap(),
-                "{forwarded}"
-            );
-        }
-        // Placeholders alone name nobody: the peer still wins, and
-        // a valid x-forwarded-for still beats Forwarded.
-        assert_eq!(
-            UserIp::from_headers(peer, [("forwarded", "for=unknown;proto=https")]).ip(),
-            peer
-        );
-        assert_eq!(
-            UserIp::from_headers(
-                peer,
-                [
-                    ("forwarded", "for=203.0.113.8"),
-                    ("x-forwarded-for", "198.51.100.9"),
-                ],
-            )
-            .ip(),
-            "198.51.100.9".parse::<IpAddr>().unwrap()
-        );
-        // Forwarded ranks directly after x-forwarded-for: it beats
-        // the single-IP vendor headers, and a cf-connecting-ip
-        // value still beats it.
-        assert_eq!(
-            UserIp::from_headers(
-                peer,
-                [
-                    ("x-real-ip", "198.51.100.9"),
-                    ("forwarded", "for=203.0.113.8"),
-                ],
-            )
-            .ip(),
-            "203.0.113.8".parse::<IpAddr>().unwrap()
-        );
-        assert_eq!(
-            UserIp::from_headers(
-                peer,
-                [
-                    ("forwarded", "for=203.0.113.8"),
-                    ("cf-connecting-ip", "198.51.100.9"),
-                ],
-            )
-            .ip(),
-            "198.51.100.9".parse::<IpAddr>().unwrap()
-        );
-    }
 }

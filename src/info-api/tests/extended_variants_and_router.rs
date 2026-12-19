@@ -680,25 +680,11 @@ fn user_ip_rate_limiter_and_http_router_enforce_node115_weights_and_isolation() 
     assert_eq!(request_weight(InfoRequestKind::PerpDexs), 60);
     assert_eq!(request_weight(InfoRequestKind::AllBorrowLendReserveStates), 60);
 
-    // UserIp extraction precedence: cf-connecting-ip > first x-forwarded-for > peer_ip
+    // UserIp is the socket peer; request headers never name the client.
     let peer = IpAddr::V4(Ipv4Addr::LOCALHOST);
-    assert_eq!(
-        UserIp::from_headers(peer, [("X-Forwarded-For", "198.51.100.10, 10.0.0.1")]).ip(),
-        IpAddr::V4(Ipv4Addr::new(198, 51, 100, 10))
-    );
-    assert_eq!(
-        UserIp::from_headers(
-            peer,
-            [
-                ("X-Forwarded-For", "198.51.100.10"),
-                ("CF-Connecting-IP", "203.0.113.7"),
-            ]
-        )
-        .ip(),
-        IpAddr::V4(Ipv4Addr::new(203, 0, 113, 7))
-    );
-    assert!(UserIp::from_headers(IpAddr::V6(Ipv6Addr::LOCALHOST), []).is_localhost());
-    assert!(!UserIp::from_headers(peer, [("X-Forwarded-For", "127.0.0.2")]).is_localhost());
+    assert_eq!(UserIp::from_peer(peer).ip(), peer);
+    assert!(UserIp::from_peer(IpAddr::V6(Ipv6Addr::LOCALHOST)).is_localhost());
+    assert!(!UserIp::from_peer(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 2))).is_localhost());
 
     // InfoHttpRouter: 404, 405, 429 per-IP isolation, window refill, metric sanitization
     let mut router = InfoHttpRouter::new(
@@ -707,13 +693,13 @@ fn user_ip_rate_limiter_and_http_router_enforce_node115_weights_and_isolation() 
     );
     assert_eq!(
         router
-            .route("POST", "/unknown", peer, [], br#"{"type":"meta"}"#, 1_000, 0.01)
+            .route("POST", "/unknown", peer, br#"{"type":"meta"}"#, 1_000, 0.01)
             .status,
         HTTP_STATUS_NOT_FOUND
     );
     assert_eq!(
         router
-            .route("GET", INFO_HTTP_PATH, peer, [], b"", 1_000, 0.01)
+            .route("GET", INFO_HTTP_PATH, peer, b"", 1_000, 0.01)
             .status,
         HTTP_STATUS_METHOD_NOT_ALLOWED
     );
@@ -722,8 +708,7 @@ fn user_ip_rate_limiter_and_http_router_enforce_node115_weights_and_isolation() 
     let r1 = router.route(
         "POST",
         INFO_HTTP_PATH,
-        peer,
-        [("X-Forwarded-For", "198.51.100.1")],
+        "198.51.100.1".parse::<IpAddr>().unwrap(),
         br#"{"type":"perpDexs"}"#,
         1_000,
         f64::NAN,
@@ -736,8 +721,7 @@ fn user_ip_rate_limiter_and_http_router_enforce_node115_weights_and_isolation() 
     let r2 = router.route(
         "POST",
         INFO_HTTP_PATH,
-        peer,
-        [("X-Forwarded-For", "198.51.100.1")],
+        "198.51.100.1".parse::<IpAddr>().unwrap(),
         br#"{"type":"perpDexs"}"#,
         2_000,
         0.004,
@@ -749,8 +733,7 @@ fn user_ip_rate_limiter_and_http_router_enforce_node115_weights_and_isolation() 
     let r_other = router.route(
         "POST",
         INFO_HTTP_PATH,
-        peer,
-        [("X-Forwarded-For", "198.51.100.2")],
+        "198.51.100.2".parse::<IpAddr>().unwrap(),
         br#"{"type":"perpDexs"}"#,
         2_000,
         0.004,
@@ -761,8 +744,7 @@ fn user_ip_rate_limiter_and_http_router_enforce_node115_weights_and_isolation() 
     let r_refilled = router.route(
         "POST",
         INFO_HTTP_PATH,
-        peer,
-        [("X-Forwarded-For", "198.51.100.1")],
+        "198.51.100.1".parse::<IpAddr>().unwrap(),
         br#"{"type":"perpDexs"}"#,
         61_001,
         0.003,

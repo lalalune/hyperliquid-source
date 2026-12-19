@@ -12,10 +12,9 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 data = BIN.read_bytes()
 assert hashlib.sha256(data).hexdigest() == SHA
 low = data.lower()
-src = SRC.read_text()
-body = src[src.index("pub fn from_headers"):]
-body = body[:body.index("\n    }\n")]
-names = sorted(set(re.findall(r"eq_ignore_ascii_case\(\"([a-z0-9-]+)\"\)", body)))
+# The names UserIp::from_headers matched before the header chain was removed
+# from src/info-api/src/router.rs (UserIp is now the socket peer).
+names = ['ali-cdn-real-ip', 'cf-connecting-ip', 'cloudfront-viewer-address', 'fastly-client-ip', 'fly-client-ip', 'forwarded', 'x-appengine-user-ip', 'x-azure-clientip', 'x-forwarded-for', 'x-nf-client-connection-ip', 'x-real-ip']
 elf = ELFFile(io.BytesIO(data))
 
 def vaddr(off):
