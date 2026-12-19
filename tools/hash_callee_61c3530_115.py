@@ -87,7 +87,18 @@ def _exact(value, name):
     return value
 
 def _bytes_like(value, name):
-    if not isinstance(value, (bytes, bytearray, memoryview)):
+    # Exact bytes-like only, as in the sibling hash models: a
+    # bytes/bytearray subclass can lie about the buffer, and a
+    # wider-element memoryview would be flattened by bytes() into
+    # a different byte string (and length) than the buffer holds,
+    # so the dispatch below would run on a length the native
+    # routine never saw.
+    if type(value) is memoryview:
+        if value.ndim != 1 or value.format not in (None, "B", "b", "c"):
+            raise ValueError(
+                "%s must be a one-dimensional byte buffer" % name)
+        return value.tobytes()
+    if type(value) not in (bytes, bytearray):
         raise ValueError("%s must be a bytes-like buffer" % name)
     return bytes(value)
 
@@ -129,7 +140,10 @@ def _final_mix(x):
 
 def delegate_target(length):
     """The tail-jump target for a length, or None if in-window."""
-    length = _exact(length, "length")
+    # The length arrives in rsi, a qword: read it at native
+    # 64-bit width, so 2**64 + 100 dispatches as the in-window
+    # length 100 and -1 as the huge qword it spells.
+    length = _exact(length, "length") & MASK64
     if 129 <= length <= 240:
         return DELEGATE_MID
     if length > 240:
