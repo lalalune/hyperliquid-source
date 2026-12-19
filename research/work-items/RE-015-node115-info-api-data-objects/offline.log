@@ -1,0 +1,23 @@
+$ git rev-parse --short=10 origin/main (registry base; HEAD adds only the info-api owner-evidence commit)
+cc5c7fb130
+$ python3 -B research/work-items/RE-015-node115-info-api-data-objects/objects.py > research/work-items/RE-015-node115-info-api-data-objects/observations.json
+exit=0
+$ python3 -c (print summary, jump-table checks and by_kind of observations.json)
+{"objects": 623, "bytes": 18757, "equal": 6461, "exclusive_bytes": 15206, "unequal_bytes_all_code_users_registered": 8951, "unequal_bytes_without_code_user": 2546, "unequal_bytes_equal_in_info_packet": 572}
+[{"packet": "research/work-items/RE-015-node115-info-api-identity-batch-10/records.json", "function": "0x2e3ed10", "tables": ["0x616438", "0x616454", "0x616464", "0x616474", "0x616488", "0x616498", "0x6164a8"], "bytes": 128, "entries": 32, "recorded_entries": 32, "equal": true}, {"packet": "research/work-items/RE-015-node115-info-api-identity-batch-11/records.json", "function": "0x29738e0", "tables": ["0x5fff80", "0x600060"], "bytes": 444, "entries": 111, "recorded_entries": 111, "equal": true}]
+Rust vtable {"objects": 160, "bytes": 5128, "equal": 1312, "exclusive_bytes": 3688, "unequal_bytes_all_code_users_registered": 3688}
+text, referenced {"objects": 202, "bytes": 4693, "equal": 1933, "exclusive_bytes": 4427, "unequal_bytes_all_code_users_registered": 1233}
+jump table {"objects": 81, "bytes": 2464, "equal": 820, "exclusive_bytes": 2464, "unequal_bytes_all_code_users_registered": 1644}
+text, length from a slice {"objects": 78, "bytes": 1304, "equal": 900, "exclusive_bytes": 235, "unequal_bytes_all_code_users_registered": 42}
+string slices {"objects": 10, "bytes": 1168, "equal": 880, "exclusive_bytes": 1168, "unequal_bytes_all_code_users_registered": 288}
+binary data, referenced {"objects": 2, "bytes": 880, "equal": 0, "exclusive_bytes": 880, "unequal_bytes_all_code_users_registered": 880}
+panic location {"objects": 36, "bytes": 864, "equal": 0, "exclusive_bytes": 720, "unequal_bytes_all_code_users_registered": 720}
+plain words, type undecided {"objects": 7, "bytes": 672, "equal": 0, "exclusive_bytes": 672, "unequal_bytes_all_code_users_registered": 0}
+constant loaded by code {"objects": 37, "bytes": 592, "equal": 496, "exclusive_bytes": 480, "unequal_bytes_all_code_users_registered": 16}
+string pointer table {"objects": 1, "bytes": 440, "equal": 0, "exclusive_bytes": 440, "unequal_bytes_all_code_users_registered": 440}
+powers of ten, f64 {"objects": 2, "bytes": 400, "equal": 0, "exclusive_bytes": 0, "unequal_bytes_all_code_users_registered": 0}
+function pointer table {"objects": 4, "bytes": 128, "equal": 120, "exclusive_bytes": 8, "unequal_bytes_all_code_users_registered": 0}
+zero words after a record {"objects": 3, "bytes": 24, "equal": 0, "exclusive_bytes": 24, "unequal_bytes_all_code_users_registered": 0}
+[{"fde": "0x545fa30", "size": 3826, "unequal_object_bytes": 264}, {"fde": "0x5180e40", "size": 3935, "unequal_object_bytes": 248}, {"fde": "0x5182b60", "size": 1202, "unequal_object_bytes": 248}, {"fde": "0x51f9c70", "size": 2858, "unequal_object_bytes": 248}, {"fde": "0x51fb4a0", "size": 2408, "unequal_object_bytes": 248}, {"fde": "0x55bd810", "size": 2225, "unequal_object_bytes": 248}, {"fde": "0x55be0d0", "size": 2225, "unequal_object_bytes": 248}, {"fde": "0x5a22c10", "size": 736, "unequal_object_bytes": 248}]
+$ python3 tools/run_tests.py --only tests/test_info_api_data_objects_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
