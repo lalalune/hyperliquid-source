@@ -63,3 +63,28 @@ fn account_lookup_transitions() {
         }
     }
 }
+
+#[test]
+fn bulk_promotion_keeps_last_nested_value() {
+    use std::collections::BTreeMap;
+
+    let state = populated(0);
+    let original = *state.triggers.get(&[1; 20]).unwrap().get(&0).unwrap();
+    for n in [1u8, 10, 11, 12, 19, 20, 21, 63, 64, 65, 144] {
+        for repeated in 0..n {
+            let mut input = Vec::new();
+            for i in (0..n).rev().chain([repeated]) {
+                let mut trigger = original;
+                trigger.time = input.len() as u64;
+                let values = rows(i % 2, u64::MAX, trigger);
+                input.push(([i; 20], values));
+            }
+            let tree: BTreeMap<Address, L1Map<u64, Trigger>> = input.into_iter().collect();
+            assert_eq!(tree.len(), n as usize);
+            for i in 0..n {
+                let time = tree[&[i; 20]].get(&u64::MAX).unwrap().time;
+                assert_eq!(time, u64::from(if i == repeated { n } else { n - 1 - i }));
+            }
+        }
+    }
+}

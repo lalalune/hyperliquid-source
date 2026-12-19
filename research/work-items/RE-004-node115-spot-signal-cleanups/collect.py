@@ -25,6 +25,17 @@ EDGES = {
                 0x24b16a0, FREE, 0x64dfb50, 0x24b16a0, FREE, PANIC, RESUME, RESUME],
     0x23a8ae0: [0x2364270, 0x64df480, 0x1d38ed0, 0x2329a40, FREE, 0x26c7130,
                 0x64df490, 0x64e5478, 0x2433b90, PANIC, FREE, RESUME, 0x2433b90, RESUME, PANIC],
+    0x1d38ed0: [0x64df480, 0x2669800, 0x1c5d2c0, 0x1cba190, 0x64df490,
+                0x5cd6a8, 0x641fa70, 0x64df730, 0x64df490, 0x4585c0, 0x641fae8,
+                0x64df730, 0x64df490, 0x641fb00, 0x64df830, FREE, 0x1c569e0,
+                PANIC, 0x1c569e0, 0x1c5d2c0, RESUME, PANIC],
+    0x2669800: [FREE, 0x2442070],
+    0x1cba190: [0x64df568, 0x64df508, 0x64df568, 0x64df508,
+                0x5cd806, 0x641fbf0, 0x64df730, 0x5cd855, 0x641fbc0, 0x64df730,
+                0x5cd888, 0x641fbd8, 0x64df730, 0x5cd7a9, 0x641fb48, 0x64df730],
+    0x1c569e0: [FREE, 0x2442070],
+    0x1c5d2c0: [0x2825bf0, FREE, 0x2442070, 0x1c59520, RESUME, PANIC],
+    0x1c59520: [FREE, 0x2442070],
     0x26c7130: [0x64dfb50],
     0x2433b90: [0x2329a40, FREE, FREE, RESUME],
     0x24c55a0: [0x64dfb50] * 5,
@@ -47,12 +58,38 @@ EDGES = {
 }
 EXTERNAL = {
     0x64df490: "handle_alloc_error", 0x64e5478: "driftsort_main",
-    0x2364270: "9from_iter", 0x1d38ed0: "9bulk_push",
+    0x2364270: "9from_iter", 0x2825bf0: "IntoIter",
+    0x64df568: "memmove", 0x64df508: "memcpy", 0x64df730: "panicking5panic",
     0x64dfb50: "memcmp", FREE: "_rjem_sdallocx", PANIC: "panic_in_cleanup",
     RESUME: "_Unwind_Resume", 0x64df498: "handle_error", 0x64df480: "_rjem_malloc",
     0x64df580: "_rjem_rallocx", 0x64df588: "_rjem_realloc", 0x64df590: "_rjem_mallocx",
     0x642fba8: ".data.rel.ro.", 0x64df830: "unwrap_failed",
 }
+
+
+def panic_data(obj, ref, dest, node, relative, check):
+    """Verify the complete message or the Rust Location and its file relocation."""
+    idx = ref["st_shndx"]
+    section = obj.get_section(idx)
+    raw = section.data()
+    check(ref["st_value"] == 0 and ref["st_size"] in (0, len(raw)), "data extent")
+    if dest < 0x600000:
+        check(section.name.startswith(".rodata.") and len(raw) > 0 and
+              node.read(dest, len(raw), ".rodata") == raw, "assertion string")
+        return dict(message=raw.decode())
+    check(section.name.startswith(".data.rel.ro.") and len(raw) == 24 and
+          node.read(dest, 24, ".data.rel.ro") == raw, "panic location")
+    table, = [t for t in obj.iter_sections() if t["sh_type"] == "SHT_RELA" and t["sh_info"] == idx]
+    row, = table.iter_relocations()
+    check((row["r_offset"], row["r_info_type"], row["r_addend"]) == (0, 1, 0), "path RELA")
+    file = obj.get_section(table["sh_link"]).get_symbol(row["r_info_sym"])
+    path = obj.get_section(file["st_shndx"]).data()
+    length = int.from_bytes(raw[8:16], "little")
+    check(file["st_value"] == 0 and length == 91 and relative[dest] == 0x4344f8 and
+          path[:length] == node.read(relative[dest], length, ".rodata") and
+          path[:length].endswith(b"/btree/node.rs"), "Rust file")
+    return dict(location=raw.hex(), file=path[:length].decode(), file_va=hex(relative[dest]),
+                line=int.from_bytes(raw[16:20], "little"), column=int.from_bytes(raw[20:], "little"))
 
 
 def collectors(objects, image, node, model, linked, helpers, stores):
@@ -77,20 +114,25 @@ def collectors(objects, image, node, model, linked, helpers, stores):
         names[va] = name
     elf = ELFFile(BytesIO(image.blob))
     dyn = elf.get_section_by_name(".rela.dyn")
-    rel, = [r for r in dyn.iter_relocations() if r["r_offset"] == 0x64dfb50]
-    check(rel["r_info_type"] == 6 and rel["r_addend"] == 0 and
-          elf.get_section(dyn["sh_link"]).get_symbol(rel["r_info_sym"]).name == "memcmp",
-          "memcmp GLOB_DAT")
-    for slot, target in [(0x64df490, 0x141e251), (0x64e5478, 0x4f40410),
+    for slot, role in [(0x64dfb50, "memcmp"), (0x64df568, "memmove"), (0x64df508, "memcpy")]:
+        rel, = [r for r in dyn.iter_relocations() if r["r_offset"] == slot]
+        check(rel["r_info_type"] == 6 and rel["r_addend"] == 0 and
+              elf.get_section(dyn["sh_link"]).get_symbol(rel["r_info_sym"]).name == role,
+              "GLOB_DAT " + role)
+    relative = image.relative()
+    for slot, target in [(0x64df730, 0x1680e60), (0x64df830, 0x1680c10),
+                         (0x64df490, 0x141e251), (0x64e5478, 0x4f40410),
                          (0x64df498, 0x141e264), (0x64df480, 0x6355830), (FREE, 0x635de30),
                          (0x64df580, 0x635a790), (0x64df588, 0x635a7a0), (0x64df590, 0x63577f0)]:
-        check(image.relative()[slot] == target, "allocator slot")
+        check(relative[slot] == target, "relative slot")
     records = {}
     check("9entry_ref" in names[0x2db1cb0], "concrete account lookup")
     for va, expected in EDGES.items():
         name = names[va]
         if va == 0x23a8ae0:
             check("BTreeMap" in name and "9from_iter" in name, "promotion target")
+        if va == 0x1d38ed0:
+            check("9bulk_push" in name, "bulk push")
         (obj, sym), = definitions[name]
         idx = sym["st_shndx"]
         section = obj.get_section(idx)
@@ -119,7 +161,10 @@ def collectors(objects, image, node, model, linked, helpers, stores):
             check((r["r_offset"], r["r_info_type"], r["r_addend"]) == (off, kind, -4), "field")
             ref = obj.get_section(table["sh_link"]).get_symbol(r["r_info_sym"])
             label = ref.name or obj.get_section(ref["st_shndx"]).name
-            if dest in EXTERNAL:
+            extra = {}
+            if kind == 2 and va in (0x1d38ed0, 0x1cba190):
+                extra = panic_data(obj, ref, dest, node, relative, check)
+            elif dest in EXTERNAL:
                 check(EXTERNAL[dest] in label, "external role")
             else:
                 called = label.removeprefix(".text.")
@@ -132,7 +177,7 @@ def collectors(objects, image, node, model, linked, helpers, stores):
                           a["st_size"] == b["st_size"] == 938 and
                           a["st_value"] == b["st_value"] == 0, "iterator alias")
             fields.append(dict(offset=off, kind=kind, addend=-4, width=4))
-            bindings.append(dict(binding=hex(dest), symbol=label))
+            bindings.append(dict(binding=hex(dest), symbol=label, **extra))
         views.place(va, raw, native, fields, bindings)
         checks = views.controls(va, raw, native, fields, bindings)
         func, = linked.get_symbol_by_name(name)

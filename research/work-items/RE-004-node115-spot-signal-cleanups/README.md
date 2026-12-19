@@ -164,7 +164,7 @@ to 0x1680c10.
 [removal.py](removal.py) checks the removal bodies against the
 [original rebuild](../RE-004-node115-spot-trigger-removal/bodies.bin),
 including direct target roles and both frame and exception records.
-The 14 synthetic tests include normal and interrupted sweep and
+The 15 synthetic tests include normal and interrupted sweep and
 map and ring ownership at lengths 0, 1, 11, 12 and 256.
 
 ### Collection and buffer growth in the same build
@@ -261,7 +261,7 @@ insertion-sort names alias one 314-byte section. The alternate sort
 slot 0x64e5478 resolves to 0x4f40410. The promotion's two cleanup
 calls select 0x2433b90 and continue to 0x2329a40, also reached from
 the demotion cleanup. 0x64df490 resolves to 0x141e251. Dynamic
-dispatch, complete exception metadata, sort internals, bulk insertion
+dispatch, complete exception metadata, sort internals, the input collector
 and full ELF placement remain open. Next compare the collector
 at 0x2364270 called from 0x23a8b0c while retaining this promotion.
 
@@ -287,3 +287,53 @@ readelf -rW artifacts/node/115/hl-node | grep ' memcmp@'
 ```
 
 Initial recording used check.sh --trees --generate on base 5d14f4bb42.
+
+### Bulk insertion from the trigger-account promotion
+
+On base 99aceaaa76 with the L1Map change 59acb350b5, the lookup still
+promotes at 0x2db1ded. The call at 0x23a8bc8 now connects to six
+complete library FDEs in the same six-unit build. Keep the default
+build separate. These are dependencies of an assets path, with no new
+registry credit. The table excludes the shared cursor at 0x2442070.
+
+| ELF VA range | Incoming call | Raw equal | RELA fields | LSDA prefix bytes |
+| --- | --- | ---: | ---: | ---: |
+| 0x1d38ed0..0x1d394b4 | 0x23a8bc8 | 1421/1508 | 22 | 69 |
+| 0x2669800..0x2669ac7 | 0x1d3907f | 703/711 | 2 | 0 |
+| 0x1cba190..0x1cba53b | 0x1d393bb | 875/939 | 16 | 0 |
+| 0x1c569e0..0x1c56a8b | 0x1d39480, 0x1d39495 | 164/171 | 2 | 0 |
+| 0x1c5d2c0..0x1c5d3a4 | 0x1d3932a, 0x1d3949f | 206/228 | 6 | 26 |
+| 0x1c59520..0x1c595db | 0x1c5d391 | 180/187 | 2 | 0 |
+
+The object identifies bulk_push, DedupSortedIter::next, bulk_steal_left
+and three drop specializations. The last three and the deduplicator
+share the exact same dying_next symbol. The explicit six-unit link
+option in check.sh changes the deduplicator extent from 1432 to 711.
+Removing that option reproduces the unequal extent. No alignment
+credit for the longer build. The flag is a probe choice. Original
+optimization settings remain unknown. The new test reverses input
+order and repeats each key in turn with a different nested value,
+including lengths 11/12, 20/21 and 63/64/65. Last-value retention is
+a model check. Duplicate compact account keys need not be reachable.
+
+The 3549/3744 raw-equal bytes become 3744/3744 after the 50 checked
+fields. The checker rejects 3744 bit mutations, 50 displaced bindings
+and six truncations, and compares linked CFI and the LSDA prefixes.
+In trees.json the bindings also record six assertion strings and
+seven 24-byte Rust locations. Each location has one absolute object
+relocation at offset zero and a target RELATIVE pointing to 0x4344f8.
+The same 91-byte rustc path ends in collections/btree/node.rs.
+The line and column bytes agree. GLOB_DAT resolves 0x64df508 and
+0x64df568 to memcpy and memmove. No implementation identity is inferred
+from those imports. Remaining gaps include 0x2825bf0 from 0x1c5d2ce,
+the collector at 0x2364270, the signal extent, and complete data and
+exception metadata. No component gate change.
+
+Use the two check.sh commands above. For the focused inspection run
+
+```sh
+for a in 1d38ed0 2669800 1cba190 1c569e0 1c5d2c0 1c59520; do
+    objdump -d -Mintel --start-address=0x$a --stop-address=$((0x$a+2500)) artifacts/node/115/hl-node | awk '/int3/{exit} /call |jmp .*#|rip\+/{print}'
+done
+readelf -rW artifacts/node/115/hl-node | grep -E '^0*(64df(730|508|568|830)|641f(a70|ae8|b00|bf0|bc0|bd8|b48)) '
+```

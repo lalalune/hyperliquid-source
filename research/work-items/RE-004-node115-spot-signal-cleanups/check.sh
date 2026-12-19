@@ -56,11 +56,15 @@ for lib in anyhow bytes serde_json rmp_serde tikv_jemallocator; do
     test "${#files[@]}" = 1
     flags+=(--extern "$lib=${files[0]}")
 done
+link_flags=()
+if [[ $units == 6 ]]; then
+    link_flags+=(-Cllvm-args=-hot-callsite-rel-freq=250)
+fi
 for pass in a b; do
     dst="$out/$pass"
     mkdir "$dst"
     rustc "${flags[@]}" --crate-name twap_views -Cembed-bitcode=yes --crate-type=rlib "$h/src/lib.rs" --out-dir "$dst"
-    rustc "${flags[@]}" --extern twap_views="$dst/libtwap_views.rlib" --crate-name view_probe -Clto=thin -Csave-temps "$h/probe/main.rs" --out-dir "$dst"
+    rustc "${flags[@]}" --extern twap_views="$dst/libtwap_views.rlib" "${link_flags[@]}" --crate-name view_probe -Clto=thin -Csave-temps "$h/probe/main.rs" --out-dir "$dst"
 done
 for obj in "$out/a"/view_probe.twap_views*rcgu.o.rcgu.o; do
     cmp "$obj" "$out/b/${obj##*/}"

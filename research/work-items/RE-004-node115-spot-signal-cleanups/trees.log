@@ -17,16 +17,17 @@ c542175626307220df5170ff813c7579cade412c3b3b8251f8e86a11fd47d270  research/work-
 75457b1a88f9ab20e74e4d18778be24efd1b0e9a5cda0cae02554926420770ff  research/work-items/RE-005-node115-error-drop-glue/candidate/src/tags.rs
 c697f9a3d9d9bbb855f3e9b00f52c4890c2aeefad2a9dbf53212fc78a61d2e3d  research/work-items/RE-010-i3919-exchange-flush-records/probe/exch/src/lib.rs
 1e0826d8b3c77ca40b06427ef430777b11dbc71a938e5550a702e26a0ba521df  src/lib.rs
-35a8744feea9c24d0c936ef35fae3ad25330bc2db4a1d53232d7ae795952b366  src/l1_map.rs
+03e016410ca7f723b7f194c42105f488e78b79464b91d13a0e16868fb957b1bb  src/l1_map.rs
 160d2c9ddbe9d110425246a09578fd75a4592c2bfa6f6cf00cfd58a599b78435  probe/main.rs
 Two identical twap_views object sets
 
-running 14 tests
+running 15 tests
 test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
 test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
 test l1_map::tests::small_and_large_entry_operations_match ... ok
 test tests::account_lookup_transitions ... ok
 test tests::alternative_cleanup_layouts ... ok
+test tests::bulk_promotion_keeps_last_nested_value ... ok
 test tests::drop_event_tree_and_ring ... ok
 test tests::layout ... ok
 test tests::missing_with_owned_reason ... ok
@@ -37,7 +38,7 @@ test tests::reserve_boundaries ... ok
 test tests::sweep_interrupted_before_clear ... ok
 test tests::sweep_order_and_repeat ... ok
 
-test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
 
 0x2d32af0 748 112 raw positions, unqualified
 0x2d2f510 1326 1387 placed {'rejected_byte_flips': 1387, 'rejected_binding_changes': 16, 'rejected_short': True}
@@ -64,6 +65,12 @@ Helper residuals {}
 0x244ea80 906 938 8 placed [['0x642fba8', '0x43a956', '00000000000000005f000000000000005802000030000000', '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 600, 48], ['0x642fc20', '0x43a956', '00000000000000005f00000000000000c600000027000000', '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 198, 39]]
 0x2db1cb0 928 984 14 placed
 0x23a8ae0 415 472 15 placed
+0x1d38ed0 1421 1508 22 placed
+0x2669800 703 711 2 placed
+0x1cba190 875 939 16 placed
+0x1c569e0 164 171 2 placed
+0x1c5d2c0 206 228 6 placed
+0x1c59520 180 187 2 placed
 0x26c7130 310 314 1 placed
 0x2433b90 70 86 4 placed
 0x24c55a0 435 455 5 placed
@@ -83,4 +90,4 @@ Helper residuals {}
 0x24b0880 163 171 2 placed
 0x231e050 130 142 3 placed
 0x231dc90 217 233 4 placed
-trees.json 26f62726e9342af2954874595bf10513005819c63e1f6e4d4560f87c76ce468c
+trees.json f93d55759f48fe26e71d47ad415cb0edeb4dd4d7048882854d533e5078a7ff77
