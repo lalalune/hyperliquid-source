@@ -22,6 +22,7 @@ import argparse
 import json
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -65,7 +66,7 @@ ELEMENTS = (
 SLOT0 = (0x0, 0x7c0, 0x80, 0x7d8, 0x968, 0xb9a, 0xb98, 0x9f8, 0x670, 0xb78,
          0xa78, 0x9b0, 0xa18, 0xb99, 0xb90, 0xa38)
 
-FIXED = {
+FIXED = MappingProxyType({
     0x2fc225c: 'e8ffb72501',
     0x2fc2261: '4c8bac24300300',
     0x2fc23c8: 'e8a3904a01',
@@ -133,12 +134,13 @@ FIXED = {
     0x2fc32a2: '8883990b0000',
     0x2fc32a8: '0fb6442407',
     0x2fc32ad: '88839a0b0000',
-}
+})
 
 
 def fixed(data, va, expect):
-    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
-        raise ValueError('fixed requires exact bytes data, int va and str expect')
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str \
+            or not 0 <= va < (1 << 64) or not expect or len(expect) % 2:
+        raise ValueError('fixed requires exact bytes data, qword va and even hex expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 

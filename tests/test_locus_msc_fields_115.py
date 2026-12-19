@@ -121,5 +121,15 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_pinned_fixed_read_only_and_exact_va(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0] = '00'
+        for va, expect in ((True, '00'), (float(0x2fc225c), '00'), (-1, '00'),
+                           (1 << 64, '00'), (0x2fc225c, ''), (0x2fc225c, '0')):
+            with self.assertRaises(ValueError):
+                packet.fixed(b'', va, expect)
+
 if __name__ == '__main__':
     unittest.main()
