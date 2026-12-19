@@ -1,0 +1,34 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 0.01s
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+symbol _ZN4core3ptr58drop_in_place$LT$probe..y..$u7b$$u7b$closure$u7d$$u7d$$GT$17h10e3e603cf5a442dE 201 66b90bee3e666674649fb014fb1e18628fc478cbb4abd6d0345bce9fb0b7a3c7
+operand 0x2ac2bf0 0x1c 4 .text._ZN52_$LT$probe..Big$u20$as$u20$core..ops..drop..Drop$GT$4drop17h794b0ecae6bda635E 0x2ac2050
+operand 0x2ac2bf0 0x4b 9 _rjem_sdallocx 0x64df4a0
+operand 0x2ac2bf0 0x5f 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h11216d11d368679cE 0x64e7250
+operand 0x2ac2bf0 0x7d 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h0bd36cd631273665E 0x64e7220
+operand 0x2ac2bf0 0x9f 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h0bd36cd631273665E 0x64e7220
+operand 0x2ac2bf0 0xa7 4 _Unwind_Resume 0x63f0a50
+operand 0x2ac2bf0 0xad 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0
+operand 0x2ac2bf0 0xc5 4 _Unwind_Resume 0x63f0a50
+0x2ac2bf0 201 66b90bee3e666674649fb014fb1e18628fc478cbb4abd6d0345bce9fb0b7a3c7 428f19dcddac4ab629875afbcb55072724e2c9607bf582dce33ea0a6fae1817a {'bytes': 201, 'raw_equal_bytes': 169, 'relocation_bytes': 32, 'non_relocation_bytes': 169, 'equal_non_relocation_bytes': 169, 'raw_equal': False, 'relocation_qualified': True}
+FDE 0x117a45c CFI True 420e10410e18410e2083038e0202740e18410e10420e08460e20440e18410e10420e08410e2000 420e10410e18410e2083038e0202740e18410e10420e08460e20440e18410e10420e08410e2000 LSDA True ff9b1d01191b05b101005d06890100633700009a0109ab0101a3012600007f0000000000 ff9b1d01191b05b101005d06890100633700009a0109ab0101a3012600007f0000000000
+operand 0x2ca66b0 0x1c 4 .text._ZN52_$LT$probe..Big$u20$as$u20$core..ops..drop..Drop$GT$4drop17h794b0ecae6bda635E 0x2ca5a00
+operand 0x2ca66b0 0x4b 9 _rjem_sdallocx 0x64df4a0
+operand 0x2ca66b0 0x5f 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h11216d11d368679cE 0x64e7250
+operand 0x2ca66b0 0x7d 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h0bd36cd631273665E 0x64e7220
+operand 0x2ca66b0 0x9f 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h0bd36cd631273665E 0x64e7220
+operand 0x2ca66b0 0xa7 4 _Unwind_Resume 0x63f0a50
+operand 0x2ca66b0 0xad 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0
+operand 0x2ca66b0 0xc5 4 _Unwind_Resume 0x63f0a50
+0x2ca66b0 201 66b90bee3e666674649fb014fb1e18628fc478cbb4abd6d0345bce9fb0b7a3c7 857956e55f9ff6facc1d830fe527776d6ae888a43ddda3a8da10d35feefd715d {'bytes': 201, 'raw_equal_bytes': 169, 'relocation_bytes': 32, 'non_relocation_bytes': 169, 'equal_non_relocation_bytes': 169, 'raw_equal': False, 'relocation_qualified': True}
+FDE 0x119582c CFI True 420e10410e18410e2083038e0202740e18410e10420e08460e20440e18410e10420e08410e2000 420e10410e18410e2083038e0202740e18410e10420e08460e20440e18410e10420e08410e2000 LSDA True ff9b1d01191b05b101005d06890100633700009a0109ab0101a3012600007f0000000000 ff9b1d01191b05b101005d06890100633700009a0109ab0101a3012600007f0000000000
+drop_slow bindings {'_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h11216d11d368679cE': '0x64e7250', '_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h0bd36cd631273665E': '0x64e7220'}
+control vec 196 state 0x1102 1270c7102a33e0ac98a41314acd378e365985ceab9d8e008b446f47ce02e1f70
+control nou16 201 state 0x1100 b2ced2ade39ea12936ab359036431f8df164064e1376330ba15115e4d685d1a3
+PASS 2 windows 402 B
