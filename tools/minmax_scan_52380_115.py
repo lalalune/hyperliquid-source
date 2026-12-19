@@ -16,6 +16,18 @@ def _exact(value, name):
     return value
 
 
+def _exact_dict(value, name):
+    # Exact dict only: a dict subclass can spell a node's fields
+    # through __getitem__, and a non-mapping faults raw.
+    if type(value) is not dict:
+        raise ValueError("%s must be a dict" % name)
+    return value
+
+
+def _node(nodes, node_id):
+    return _exact_dict(nodes[node_id], "node")
+
+
 class OutOfRange(Exception):
     """The routine's out_of_range throw."""
 
@@ -28,14 +40,15 @@ def scan_list(nodes, root):
     Returns (mn, mx) over qualifying nodes, or None when no node
     qualifies (empty list, all flagged, or all zero values).
     """
-    start = nodes[root]["next"]
+    _exact_dict(nodes, "nodes")
+    start = _node(nodes, root)["next"]
     if start == root:
         return None
     mn = None
     mx = None
     cur = start
     while True:
-        node = nodes[cur]
+        node = _node(nodes, cur)
         # Flag is the single byte at +0x3d; the pair at
         # +0x658/+0x660 are qwords (unsigned minimum).
         if _exact(node["flag"], "flag") & 0xFF == 0:
@@ -68,7 +81,7 @@ def quotient(min_value):
 def _check(node, nodes, sentinel):
     if node == sentinel:
         raise OutOfRange("walk backed up to the sentinel")
-    if _exact(nodes[node]["kind"], "kind") & 0xFF > 3:
+    if _exact(_node(nodes, node)["kind"], "kind") & 0xFF > 3:
         raise OutOfRange("end node kind above 3")
     return ("found", node)
 
@@ -83,13 +96,15 @@ def walk_chain(nodes, head, sentinel):
     """
     if head is None:
         raise OutOfRange("null walk head")
+    _exact_dict(nodes, "nodes")
     rcx = head
     rdx = sentinel
     while True:
         # Outer loop head (0x5d524a8).
-        kind = _exact(nodes[rcx]["kind"], "kind") & 0xFF
-        rsi = nodes[rcx]["nxt"]
-        rax = nodes[rcx]["down"]
+        walk_node = _node(nodes, rcx)
+        kind = _exact(walk_node["kind"], "kind") & 0xFF
+        rsi = walk_node["nxt"]
+        rax = walk_node["down"]
         if kind > 2:
             # Step via +0x10 (0x5d524d0).
             if rsi is None:
@@ -102,9 +117,10 @@ def walk_chain(nodes, head, sentinel):
         rcx = rax
         # Inner loop (0x5d524b6).
         while True:
-            kind = _exact(nodes[rcx]["kind"], "kind") & 0xFF
-            rsi = nodes[rcx]["nxt"]
-            rax = nodes[rcx]["down"]
+            walk_node = _node(nodes, rcx)
+            kind = _exact(walk_node["kind"], "kind") & 0xFF
+            rsi = walk_node["nxt"]
+            rax = walk_node["down"]
             if kind <= 2:
                 if rax is None:
                     return _check(rdx, nodes, sentinel)

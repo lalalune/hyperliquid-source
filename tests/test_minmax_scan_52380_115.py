@@ -188,3 +188,23 @@ def test_native_width_exactness():
             pass
         else:
             raise AssertionError("bool native field not refused")
+
+def test_inexact_containers_refuse():
+    # The node maps and node entries are modelled objects: dict
+    # subclasses spell node fields, non-mappings fault raw.
+    class LyingDict(dict):
+        def __getitem__(self, k):
+            return {"next": 0, "flag": 0, "a": 1, "b": 1}[k]
+
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError for inexact container")
+
+    nodes = {0: {"next": 1}, 1: {"next": 0, "flag": 0, "a": 9, "b": 4}}
+    refuses(lambda: scan_list({0: {"next": 1}, 1: LyingDict()}, 0))
+    refuses(lambda: scan_list([{"next": 0}], 0))
+    refuses(lambda: walk_chain({1: LyingDict()}, 1, 99))
+    assert scan_list(nodes, 0) == (4, 4)
