@@ -220,7 +220,7 @@ fn populated_extended_server() -> InfoApiServer {
     snap.user_to_multisig_signers.insert(
         u,
         MultiSigSignersSnapshot {
-            authorized_users: vec![signer, sub],
+            authorized_users: [signer, sub].into(),
             threshold: 2,
         },
     );
@@ -548,7 +548,8 @@ fn all_32_extended_variants_emit_node115_wire_schemas() {
     // 14. userToMultiSigSigners
     assert_eq!(
         post(&format!(r#"{{"type":"userToMultiSigSigners","user":"{u}"}}"#)),
-        format!(r#"{{"authorizedUsers":["{signer}","{sub}"],"threshold":2}}"#)
+        // A set in #115: sorted, so 0x22.. (sub) precedes 0x55.. (signer).
+        format!(r#"{{"authorizedUsers":["{sub}","{signer}"],"threshold":2}}"#)
     );
     assert_eq!(
         post(&format!(

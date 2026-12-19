@@ -867,9 +867,12 @@ pub fn delegations_json(rows: &[DelegationEntry]) -> String {
 // 14. UserToMultiSigSigners (`jt[30]`, `0x2ef76e0` -> `0x2f19210`)
 // ============================================================================
 
+/// Signers of a multi-sig user (writer 0x2f19210). The users are a BTreeSet of addresses in
+/// #115 (leaf keys of 20 bytes, destructor 0x2f0c9d0), so the reply lists them sorted and
+/// without repeats. RE-015-i3921-info-reply-bytes-115.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MultiSigSignersSnapshot {
-    pub authorized_users: Vec<[u8; 20]>,
+    pub authorized_users: std::collections::BTreeSet<[u8; 20]>,
     pub threshold: u64,
 }
 

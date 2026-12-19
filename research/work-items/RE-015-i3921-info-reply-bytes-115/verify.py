@@ -68,6 +68,7 @@ ARMS = {
     27: ('delegations', 0x2EFBF90),
     28: ('delegatorSummary', 0x2EF4290),
     29: ('maxBuilderFee', 0x2F00030),
+    30: ('userToMultiSigSigners', 0x2EF76E0),
     34: ('marginTable', 0x2EFB720),
     38: ('perpDexStatus', 0x2EFC6F0),
 }
@@ -188,6 +189,22 @@ class Builder:
             self.m.memory.put_bytes(dst, struct.pack('<3Q', 0, align, 0))
 
 
+def address_set(b: Builder, dst, keys: list[bytes]):
+    """BTreeSet<[u8; 20]> {root, height, length} with at most one leaf. Leaf node (0xe8 B, the
+    shared set destructor 0x2f0c9d0): parent +0x00, keys from +0x08 (20 B each), len u16 +0xe6."""
+    need(len(keys) <= 11 and keys == sorted(set(keys)), 'one sorted leaf')
+    if not keys:
+        b.m.memory.put_bytes(dst, struct.pack('<3Q', 0, 0, 0))
+        return
+    leaf = b.heap.take(0xE8)
+    b.m.memory.put_bytes(leaf, b'\xa5' * 0xE8)
+    b.m.memory.write(leaf, 8, 0)
+    for i, k in enumerate(keys):
+        b.m.memory.put_bytes(leaf + 8 + 20 * i, k)
+    b.m.memory.write(leaf + 0xE6, 2, len(keys))
+    b.m.memory.put_bytes(dst, struct.pack('<3Q', leaf, 0, len(keys)))
+
+
 def addr(hex40: str) -> bytes:
     raw = bytes.fromhex(hex40)
     need(len(raw) == 20, 'address')
@@ -239,6 +256,17 @@ def fill(kind, args, b: Builder):
     if kind == 'delegations':
         b.vec(p, [amount_row(*r) for r in args], 40)
         return 27
+    if kind == 'userToMultiSigSigners':
+        # Option tag u64 +0x00 (0 = None, the arm drops the set only when it is nonzero), then
+        # Signers (writer 0x2f19210): authorizedUsers set +0x08, threshold u64 +0x20.
+        if args is None:
+            mem.write(p, 8, 0)
+            return 30
+        users, threshold = args
+        mem.write(p, 8, 1)
+        address_set(b, p + 8, sorted(addr(u) for u in users))
+        mem.write(p + 0x20, 8, threshold)
+        return 30
     if kind == 'votes':
         # Vote row (48 B, row writer 0x2ed83c0): [u8;32] id +0x00 (0x2ebd440), u64 amount +0x20
         # (0x2ebb830), u8 choice +0x28 (0x2ec27c0). Padding after the choice is 0xa5.
@@ -281,6 +309,8 @@ CASES = (
     + [('perpDeployAuctionStatus', v) for v in (None, (0, 0, 0.0, None, 0.0))]
     + [('delegations', v) for v in ([], [(10000.5, 1700000000000, A)],
                                     [(0.0, 0, B), (-0.0, 2 ** 64 - 1, C)])]
+    + [('userToMultiSigSigners', v) for v in (None, ([], 0), ([A], 1), ([B, A, C], 2),
+                                              (['%02x' % i * 20 for i in range(11, 0, -1)], 2 ** 64 - 1))]
     + [('votes', v) for v in ([], [(I1, 0, 12345)], [(I2, 1, 0), (I3, 2, 2 ** 64 - 1)])]
     + [('userVaultEquities', v) for v in ([], [(1.5, 0, A)], [(123456.78, 1710000000000, B), (1e-11, 1, C)])]
 )
