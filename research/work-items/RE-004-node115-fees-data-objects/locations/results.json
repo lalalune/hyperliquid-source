@@ -1,4 +1,193 @@
 {
+ "cap": {
+  "functions": {
+   "0x2a82220": {
+    "differing_data": [],
+    "verdict": "callee"
+   },
+   "0x2b91990": {
+    "differing_data": [],
+    "verdict": "callee"
+   },
+   "0x5495210": {
+    "differing_data": [],
+    "verdict": "callee"
+   },
+   "0x5495680": {
+    "differing_data": [],
+    "verdict": "callee"
+   }
+  },
+  "objects": {
+   "0x6476b48": {
+    "size": 24,
+    "verdict": "equal"
+   },
+   "0x6483fe0": {
+    "size": 24,
+    "verdict": "equal"
+   },
+   "0x648c4c0": {
+    "size": 24,
+    "verdict": "equal"
+   },
+   "0x6492e68": {
+    "size": 24,
+    "verdict": "equal"
+   },
+   "0x6493948": {
+    "size": 24,
+    "verdict": "equal"
+   }
+  },
+  "summary": {
+   "bytes": {
+    "callee .data": 328,
+    "equal .data.rel.ro": 760,
+    "equal .rodata": 412
+   },
+   "node_functions": 99,
+   "node_functions_with_data": {
+    "callee": 4,
+    "different": 1,
+    "equal": 47
+   },
+   "objects": 1,
+   "paired_compiled_functions": 17,
+   "tag": "fees-locations-cap"
+  }
+ },
+ "cap-original": {
+  "functions": {
+   "0x2a82220": {
+    "differing_data": [
+     [
+      "location: path and position",
+      "src/node115-fees/src/open_order_cap.rs:122:5",
+      "l1/src/qtys/impl_ntl.rs:682:1"
+     ],
+     [
+      "location: path and position",
+      "src/node115-fees/src/open_order_cap.rs:122:5",
+      "l1/src/qtys/impl_ntl.rs:682:1"
+     ],
+     [
+      "location: path and position",
+      "src/node115-fees/src/open_order_cap.rs:140:6",
+      "l1/src/scaled_vlm.rs:16:21"
+     ],
+     [
+      "location: path and position",
+      "src/node115-fees/src/open_order_cap.rs:140:22",
+      "l1/src/raw_vlm.rs:17:21"
+     ]
+    ],
+    "verdict": "different"
+   },
+   "0x2b91990": {
+    "differing_data": [
+     [
+      "location: path and position",
+      "src/node115-fees/src/open_order_cap.rs:122:5",
+      "l1/src/qtys/impl_ntl.rs:682:1"
+     ],
+     [
+      "location: path and position",
+      "src/node115-fees/src/open_order_cap.rs:438:17",
+      "l1/src/scaled_vlm.rs:16:21"
+     ]
+    ],
+    "verdict": "different"
+   },
+   "0x5495210": {
+    "differing_data": [
+     [
+      "location: path and position",
+      "src/node115-fees/src/open_order_cap.rs:122:5",
+      "l1/src/qtys/impl_ntl.rs:682:1"
+     ],
+     [
+      "location: path and position",
+      "src/node115-fees/src/open_order_cap.rs:122:5",
+      "l1/src/qtys/impl_ntl.rs:682:1"
+     ],
+     [
+      "location: path and position",
+      "src/node115-fees/src/open_order_cap.rs:140:6",
+      "l1/src/scaled_vlm.rs:16:21"
+     ],
+     [
+      "location: path and position",
+      "src/node115-fees/src/open_order_cap.rs:140:22",
+      "l1/src/raw_vlm.rs:17:21"
+     ]
+    ],
+    "verdict": "different"
+   },
+   "0x5495680": {
+    "differing_data": [
+     [
+      "location: path and position",
+      "src/node115-fees/src/open_order_cap.rs:122:5",
+      "l1/src/qtys/impl_ntl.rs:682:1"
+     ],
+     [
+      "location: path and position",
+      "src/node115-fees/src/open_order_cap.rs:122:5",
+      "l1/src/qtys/impl_ntl.rs:682:1"
+     ],
+     [
+      "location: path and position",
+      "src/node115-fees/src/open_order_cap.rs:140:6",
+      "l1/src/scaled_vlm.rs:16:21"
+     ],
+     [
+      "location: path and position",
+      "src/node115-fees/src/open_order_cap.rs:140:22",
+      "l1/src/raw_vlm.rs:17:21"
+     ]
+    ],
+    "verdict": "different"
+   }
+  },
+  "objects": {
+   "0x6476b48": {
+    "size": 24,
+    "verdict": "equal"
+   },
+   "0x6483fe0": {
+    "size": null,
+    "verdict": "not reached by a paired function"
+   },
+   "0x648c4c0": {
+    "size": 24,
+    "verdict": "equal"
+   },
+   "0x6492e68": {
+    "size": null,
+    "verdict": "not reached by a paired function"
+   },
+   "0x6493948": {
+    "size": null,
+    "verdict": "not reached by a paired function"
+   }
+  },
+  "summary": {
+   "bytes": {
+    "callee .data": 328,
+    "equal .data.rel.ro": 688,
+    "equal .rodata": 349
+   },
+   "node_functions": 99,
+   "node_functions_with_data": {
+    "different": 5,
+    "equal": 47
+   },
+   "objects": 1,
+   "paired_compiled_functions": 17,
+   "tag": "fees-locations-cap-original"
+  }
+ },
  "exact": {
   "column": 57,
   "functions": {

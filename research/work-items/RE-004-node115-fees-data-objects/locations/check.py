@@ -14,6 +14,29 @@ spec.loader.exec_module(base)
 OBJECT = "0x6468b98"
 FUNCTION = "0x36e1b10"
 EXPECT = {"exact": (57, "equal", "equal"), "shifted": (58, "not reached by a paired function", "different")}
+CAP_LOCATIONS = {"0x6483fe0": ("l1/src/raw_vlm.rs", 17, 21), "0x6492e68": ("l1/src/scaled_vlm.rs", 16, 21),
+                 "0x6493948": ("l1/src/qtys/impl_ntl.rs", 682, 1)}
+CAP_FUNCTIONS = ["0x2a82220", "0x5495210", "0x5495680", "0x2b91990"]
+NOT_REACHED = "not reached by a paired function"
+
+
+def location(node, a):
+    va = int(a, 16)
+    p, n = node.word(va), struct.unpack("<Q", node.read(va + 8, 8))[0]
+    return (node.read(p, n).decode(), *struct.unpack("<II", node.read(va + 16, 8)))
+
+
+def validate_cap(results, node):
+    for a, want in CAP_LOCATIONS.items():
+        assert location(node, a) == want, (a, location(node, a))
+    cap, orig = results["cap"], results["cap-original"]
+    for a in CAP_LOCATIONS:
+        assert cap["objects"][a]["verdict"] == "equal", (a, cap["objects"][a])
+        assert orig["objects"][a]["verdict"] == NOT_REACHED, (a, orig["objects"][a])
+    for a in CAP_FUNCTIONS:
+        assert cap["functions"][a] == {"verdict": "callee", "differing_data": []}, (a, cap["functions"][a])
+        assert orig["functions"][a]["verdict"] == "different", (a, orig["functions"][a])
+    return len(CAP_LOCATIONS)
 
 
 def validate(results, node):
@@ -38,9 +61,13 @@ def validate(results, node):
 def main():
     assert hashlib.sha256(base.NODE.read_bytes()).hexdigest() == base.SHA
     results = json.loads((HERE / "results.json").read_text())
-    path, line, col = validate(results, base.Node(base.NODE))
+    node = base.Node(base.NODE)
+    path, line, col = validate(results, node)
+    n = validate_cap(results, node)
     print(f"Location {OBJECT} = {path}:{line}:{col}, referenced by {FUNCTION}+0x5a; equal at column 57, "
           "not paired at column 58 (control)")
+    print(f"open-order cap: {n} more Locations equal (0x6483fe0 0x6492e68 0x6493948) with the split source; "
+          "the unsplit source leaves them unpaired (control)")
     print("OK")
 
 
