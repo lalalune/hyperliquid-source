@@ -64,10 +64,13 @@ impl<T: DeserializeOwned + Serialize> FileModTimeTracker<T> {
             return Self { path: file.path, value, checks: Cadence::new(5.0), error: None, modified: NaiveDateTime::default() };
         }
         let copy = file.path.clone();
-        Self::load(file.path).unwrap_or_else(|error| {
+        // Built before the load and moved into the fallback: this is what puts the interval and gate stores right
+        // after the path in the error route of 0x57d1dc0.
+        let checks = Cadence::new(5.0);
+        Self::load(file.path).unwrap_or_else(move |error| {
             report(LogFields::default(), format_args!("{}", LimitedDisplay(format_args!(
                 "could not load file, using default value. Error: {error}"))));
-            Self { path: copy, value: default(), checks: Cadence::new(5.0), error: Some(error), modified: NaiveDateTime::default() }
+            Self { path: copy, value: default(), checks, error: Some(error), modified: NaiveDateTime::default() }
         })
     }
 
