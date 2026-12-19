@@ -1,0 +1,18 @@
+[package]
+name = "liquidation_info"
+edition = "2021"
+version = "0.1.0"
+license = "MIT"
+
+[dependencies.serde]
+version = "=1.0.228"
+features = ["derive"]
+
+[dependencies.serde_json]
+version = "=1.0.154"
+features = ["raw_value"]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
