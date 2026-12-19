@@ -72,6 +72,25 @@ lists comes from the .rodata relocations of the packet's compiled object. Result
   (verify.py: target_arms == arms) and recording-key-pair census.json table_words (routers.py: entries == start + jump
   - table for the compile_nested() jumps). ARMS_SOURCES and WORDS_SOURCES in jumptables.py.
 
+## Other data objects compared with compiled bytes
+
+[datacmp.py](datacmp.py) does the same for the 82 objects that are not jump tables (1,577 B; 34 / 694 B used only by
+action-dispatch). An object counts when a byte string kept by a committed packet covers its whole extent, equals the
+target bytes here, and that packet's own verifier requires the string to equal its compiled object's data (sources in
+the datacmp.py docstring: venue-name-handlers literals, special-addresses first_16 keys, the batch-and-link-handlers
+linked text at 0x937c0d, the trailing-stop-handler formatter table at 0x458ca8). Result in
+[data-compared.tsv](data-compared.tsv):
+
+- Used only by action-dispatch: 32 of 34 objects, 670 of 694 B, equal compiled bytes: 21 special-address key
+  constants 0x7c8803..0x7c89a7 (16 B each), 6 venue messages (0x5f3d49 / 0x5f3d7b / 0x5f3d9f and 0x93a17d / 0x93a1af /
+  0x93a1d3), the linked text 0x937c0d / 0x937c1d, the formatter table 0x458ca8 and 0x451050.
+- All 82: 38 objects, 766 B. No kept string differs from the target.
+- Left exclusive: 0x5ff7b8 and 0x924f14 (12 B each, 1a 40 f6 00 then zeros) read by the direct / timed routers and
+  their peers. dispatch-switches and inner-dispatch check the target bytes against a value written in verify.py,
+  not against the compiled .Lanon bytes, so they do not count here.
+
+Together with the 22 exclusive jump tables (3,692 B), 54 of the 56 exclusive objects, 4,362 of 4,386 B, equal compiled
+data.
 These comparisons are not reflected in the RE-002 partition's equal column, which is why the summary above shows 0.
 
 ## Inference
@@ -89,6 +108,7 @@ timed/recording wrapper harnesses) to the RE-002 comparison, then rerun this scr
     python3 research/work-items/RE-002-node115-action-dispatch-data-closure/data.py            # check against pinned inputs
     python3 research/work-items/RE-002-node115-action-dispatch-data-closure/data.py --refresh  # re-read registry and partition
     python3 research/work-items/RE-002-node115-action-dispatch-data-closure/jumptables.py      # check jump-tables.tsv
+    python3 research/work-items/RE-002-node115-action-dispatch-data-closure/datacmp.py         # check data-compared.tsv
     python3 -m unittest tests/test_action_dispatch_data_closure_115.py
 
 [offline.log](offline.log) holds every run.

@@ -32,6 +32,12 @@ class ActionDispatchDataClosureTest(unittest.TestCase):
         self.assertIn("all cells equal: 27 bytes 5532", out.stdout)
         self.assertIn("compared but different: 0", out.stdout)
 
+    def test_other_data(self):
+        out = subprocess.run([sys.executable, str(PACKET / "datacmp.py")], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertIn("exclusive non-jump-table objects 34 bytes 694 equal compiled bytes: 32 bytes 670", out.stdout)
+        self.assertIn("kept but different: 0", out.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

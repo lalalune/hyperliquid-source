@@ -70,3 +70,8 @@ jump tables 27 bytes 5532
 compared with a compiled table, all cells equal: 27 bytes 5532
 compared but different: 0
 jumptables.py: OK
+$ python3 datacmp.py --refresh
+exclusive non-jump-table objects 34 bytes 694 equal compiled bytes: 32 bytes 670
+all non-jump-table objects 82 bytes 1577 equal compiled bytes: 38 bytes 766
+kept but different: 0
+datacmp.py: OK
