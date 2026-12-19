@@ -566,6 +566,8 @@ def item_state_advance(tag_word, count):
 
 
 def same20(left, right):
+    if type(left) is not bytes or type(right) is not bytes:
+        raise ValueError('expected two exact 20-byte keys')
     if len(left) != 20 or len(right) != 20:
         raise ValueError('expected two 20-byte keys')
     return left[:16] == right[:16] and left[16:] == right[16:]
@@ -596,7 +598,11 @@ def clock_is_later(new, old):
 
 def selected_counter_case(predicate, pre_tag, item_tag, admitted, item_inner_tag, first, second):
     """Synthetic one-item projection, assuming helpers do not alter the counters."""
-    first, second = int(first), int(second)
+    if (type(predicate) is not bool or type(admitted) is not bool
+            or any(type(tag) is not int
+                   for tag in (pre_tag, item_tag, item_inner_tag))
+            or type(first) is not int or type(second) is not int):
+        raise ValueError('counter case operands must be exact')
     if not 0 <= first <= U64_MAX or not 0 <= second <= U64_MAX:
         raise ValueError('expected u64 counters')
     if not predicate:
