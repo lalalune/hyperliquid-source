@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**383 active Rust implementation areas · 382 top-level Cargo manifests · 12464 #115 research work items.**
+**383 active Rust implementation areas · 382 top-level Cargo manifests · 12466 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -49,17 +49,17 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 68,789,821/83,719,936 | 82.16660% |
-| Target .text bytes raw-equal | 65,908,687/83,719,936 | 78.72520% |
+| Target .text bytes raw-equal | 65,909,048/83,719,936 | 78.72563% |
 | Target .text bytes relocation-qualified | 68,719,180/83,719,936 | 82.08222% |
 | Non-.text file-backed bytes compared | 6,620,547/22,176,096 | 29.85443% |
 | Non-.text file-backed bytes raw-equal | 6,620,547/22,176,096 | 29.85443% |
 | Whole-ELF bytes compared | 75,410,368/105,896,032 | 71.21170% |
-| Whole-ELF bytes raw-equal | 72,529,234/105,896,032 | 68.49098% |
+| Whole-ELF bytes raw-equal | 72,529,595/105,896,032 | 68.49132% |
 | First-party .text bytes compared | 19,851,977/83,719,936 | 23.71237% |
 | Indexed unwind starts with a comparison window at the same address | 127,303/135,313 | 94.08039% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 383/383 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,336/12,464 | 98.97% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,338/12,466 | 98.97% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -148,7 +148,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 68,789,821/83,719,936 bytes (82.16660%). Raw-equal positions: 65,908,687/83,719,936 (78.72520%). Whole ELF reproduced: no.
+Compared .text: 68,789,821/83,719,936 bytes (82.16660%). Raw-equal positions: 65,909,048/83,719,936 (78.72563%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,620,547/22,176,096 bytes (29.85443%). Raw-equal positions: 6,620,547/22,176,096 (29.85443%).
 
@@ -117159,12 +117159,12 @@ Of 135,313 node #115 unwind-index entries, 127,303 start at the address of a com
 | [RetraceLimit MessagePack Pct or Px under 404-byte reader (0x2d13930)](../research/work-items/RE-001-node115-residual-retrace-readers/comparison.json) | `0x2d13930..0x2d13a16` | Rust 1.95.0 ThinLTO derived RetraceLimit visitor | 210/230 (91.30%) |
 | [MessagePack next_slice_time, user, twap_id (0x38cb000)](../research/work-items/RE-006-twap-heap-38cb000/windows.json) | `0x38cb000..0x38cb1a1` | Independent Rust 1.95.0 rebuild | 417/417 (100.00%) |
 | [MessagePack next_slice_time, user, twap_id (0x38ca9a0)](../research/work-items/RE-006-twap-heap-38cb000/windows.json) | `0x38ca9a0..0x38cac78` | Independent Rust 1.95.0 rebuild | 728/728 (100.00%) |
-| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x194c500)](../research/work-items/RE-006-book-cleanup-194c500/comparison.json) | `0x194c500..0x194e29f` | first-party clean-room rebuild | 7,526/7,583 (99.25%) |
-| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x1a31200)](../research/work-items/RE-006-book-cleanup-194c500/comparison.json) | `0x1a31200..0x1a32f9f` | first-party clean-room rebuild | 7,524/7,583 (99.22%) |
-| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x3157750)](../research/work-items/RE-006-book-cleanup-194c500/comparison.json) | `0x3157750..0x31594ef` | first-party clean-room rebuild | 7,522/7,583 (99.20%) |
-| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x31a8300)](../research/work-items/RE-006-book-cleanup-194c500/comparison.json) | `0x31a8300..0x31aa09f` | first-party clean-room rebuild | 7,518/7,583 (99.14%) |
-| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x4a20980)](../research/work-items/RE-006-book-cleanup-194c500/comparison.json) | `0x4a20980..0x4a2271f` | first-party clean-room rebuild | 7,527/7,583 (99.26%) |
-| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x4c02160)](../research/work-items/RE-006-book-cleanup-194c500/comparison.json) | `0x4c02160..0x4c03eff` | first-party clean-room rebuild | 7,520/7,583 (99.17%) |
+| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x194c500)](../research/work-items/RE-006-book-visitors-194c500/comparison.json) | `0x194c500..0x194e29f` | first-party clean-room rebuild | 7,583/7,583 (100.00%) |
+| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x1a31200)](../research/work-items/RE-006-book-visitors-194c500/comparison.json) | `0x1a31200..0x1a32f9f` | first-party clean-room rebuild | 7,583/7,583 (100.00%) |
+| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x3157750)](../research/work-items/RE-006-book-visitors-194c500/comparison.json) | `0x3157750..0x31594ef` | first-party clean-room rebuild | 7,583/7,583 (100.00%) |
+| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x31a8300)](../research/work-items/RE-006-book-visitors-194c500/comparison.json) | `0x31a8300..0x31aa09f` | first-party clean-room rebuild | 7,583/7,583 (100.00%) |
+| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x4a20980)](../research/work-items/RE-006-book-visitors-194c500/comparison.json) | `0x4a20980..0x4a2271f` | first-party clean-room rebuild | 7,583/7,583 (100.00%) |
+| [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserStateSerde<_> as serde_core::de::Deserialize>::deserialize::__Vi (0x4c02160)](../research/work-items/RE-006-book-visitors-194c500/comparison.json) | `0x4c02160..0x4c03eff` | first-party clean-room rebuild | 7,583/7,583 (100.00%) |
 | [Vec<book event 0x2c8>::retain_mut closure: variant 6 payload refresh and id remap, variant 1 record reset from a template (0x22f22a0)](../research/work-items/RE-006-node115-event-id-remap-closure/README.md) | `0x22f22a0..0x22f2466` | first-party rebuild | 427/454 (94.05%) |
 | [PriorityRateTracker gpc pretty JSON writer of gm](../research/work-items/RE-001-node115-priority-gm/comparison.json) | `0x2baef20..0x2baf126` | Rust 1.95.0 ThinLTO derived Serialize | 476/518 (91.89%) |
 | [PriorityRateTracker gpc pretty JSON writer of gm [same compiled body as 0x2baef20, different bindings]](../research/work-items/RE-001-node115-priority-gm/comparison.json) | `0x3bf0420..0x3bf0626` | Rust 1.95.0 ThinLTO derived Serialize | 479/518 (92.47%) |
