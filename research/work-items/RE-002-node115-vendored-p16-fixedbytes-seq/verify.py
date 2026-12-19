@@ -1,5 +1,6 @@
-"""RE-002 vendored-crates p16: rebuild alloy-primitives 1.7.3 FixedBytes<32> FixedVisitor::visit_seq for
-serde_json::de::SeqAccess<SliceRead> with Rust 1.95.0 and compare it with node #115 FDE 0x3d44b70.
+"""RE-002 vendored-crates p16: rebuild alloy-primitives 1.7.3 FixedBytes<N> FixedVisitor::visit_seq (N = 32, 8, 256, 20)
+for serde_json::de::SeqAccess<SliceRead> with Rust 1.95.0 and compare them with node #115 FDEs 0x3d44b70, 0x3d44760,
+0x3d45670 and 0x3d466a0.
 Usage: verify.py [--write]. MIT licensed."""
 import hashlib
 import io
@@ -24,11 +25,17 @@ SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 BIN = 'alloy_codecs'
 CARGO = ['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--quiet']
 RUSTFLAGS = '-Csymbol-mangling-version=v0 -Clink-arg=-Wl,--emit-relocs'
-SEQ = ('<<alloy_primitives::bits::fixed::FixedBytes<_> as serde_core::de::Deserialize>::deserialize::FixedVisitor<32> as '
-       'serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::SliceRead>>')
-FUNCS = [(0x3D44B70, 0x3D44CB4, SEQ)]
-DIRECT_CALLS = {SEQ: 1}
-CALLERS = [(0x3D411C0, 0x3D4185C)]  # the only direct caller (serde_json deserialize_any for FixedVisitor<32>)
+def seq(n):
+    return ('<<alloy_primitives::bits::fixed::FixedBytes<_> as serde_core::de::Deserialize>::deserialize::FixedVisitor<%d> as '
+            'serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::SliceRead>>' % n)
+
+
+SEQ = seq(32)
+FUNCS = [(0x3D44B70, 0x3D44CB4, SEQ), (0x3D44760, 0x3D44B6F, seq(8)), (0x3D45670, 0x3D45830, seq(256)),
+         (0x3D466A0, 0x3D46D86, seq(20))]
+DIRECT_CALLS = {name: 1 for _, _, name in FUNCS}
+# The only direct callers: serde_json deserialize_any for FixedVisitor<32>, <8>, <256> and <20> (not registered here).
+CALLERS = [(0x3D411C0, 0x3D4185C), (0x3D42560, 0x3D42BD3), (0x3D41860, 0x3D41EDA), (0x3D41EE0, 0x3D42552)]
 PC_KINDS = (2, 4)
 GOT_KINDS = (9, 41, 42)
 

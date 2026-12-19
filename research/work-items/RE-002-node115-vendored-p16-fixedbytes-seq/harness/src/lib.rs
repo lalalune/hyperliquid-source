@@ -3,6 +3,11 @@ static ALLOC: jem_abi::Jemalloc = jem_abi::Jemalloc;
 use alloy_primitives::B256;
 use std::hint::black_box;
 pub mod a { #[inline(never)] pub fn s(x: &[u8]) -> bool { serde_json::from_slice::<alloy_primitives::B256>(x).is_ok() } }
+pub mod a2 {
+    #[inline(never)] pub fn s256(x: &[u8]) -> bool { serde_json::from_slice::<alloy_primitives::FixedBytes<256>>(x).is_ok() }
+    #[inline(never)] pub fn s20(x: &[u8]) -> bool { serde_json::from_slice::<alloy_primitives::Address>(x).is_ok() }
+    #[inline(never)] pub fn s8(x: &[u8]) -> bool { serde_json::from_slice::<alloy_primitives::FixedBytes<8>>(x).is_ok() }
+}
 pub mod b { #[inline(never)] pub fn r(x: &[u8]) -> bool { serde_json::from_reader::<_, alloy_primitives::B256>(x).is_ok() } }
 pub mod c { #[inline(never)] pub fn t(x: &str) -> bool { serde_json::from_str::<alloy_primitives::B256>(x).is_ok() } }
 pub mod st {
@@ -27,6 +32,6 @@ pub mod co {
 pub fn run() {
     ioe::anchor();
     co::all();
-    black_box(a::s as fn(&[u8]) -> bool);  
+    black_box(a::s as fn(&[u8]) -> bool); black_box(a2::s256 as fn(&[u8]) -> bool); black_box(a2::s20 as fn(&[u8]) -> bool); black_box(a2::s8 as fn(&[u8]) -> bool);  
     let _ = black_box(B256::ZERO);
 }
