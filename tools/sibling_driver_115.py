@@ -70,6 +70,24 @@ def _flag_byte(value, name):
     return value & 0xFF
 
 
+def _exact_dict(value, name):
+    # The state shapes are plain dicts: a dict subclass spells
+    # its fields through __getitem__ (answering a different
+    # inner/counter/slot on a later read), and a list/string
+    # record crashed raw on its first field read.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
+def _callable(value, name):
+    # An injected callee that is not callable crashed raw where
+    # the model calls it, after earlier callees/stores had run.
+    if not callable(value):
+        raise ValueError("%s must be callable" % name)
+    return value
+
+
 def pre_call(inner, collection, aggregate, hook):
     """List-append pre-step 0x5f127b0.
 
@@ -79,6 +97,9 @@ def pre_call(inner, collection, aggregate, hook):
     into the sum pointed to by [inner + 0x48]. Returns the node.
     The exception-path cold block is not modelled.
     """
+    _exact_dict(inner, "inner")
+    _callable(aggregate, "aggregate")
+    _callable(hook, "hook")
     counter = _exact(inner["counter"], "inner counter") & MASK64
     total = _exact(inner["sum"], "inner sum") & MASK64
     # Validate the aggregate before any hook/store, so a refused
@@ -97,6 +118,8 @@ def wrapper(inner, collection, predicate_arg, pre_call_fn, drain):
     The driver's predicate argument never reaches the drain: the
     wrapper replaces it with 0. Returns the drain's result.
     """
+    _callable(pre_call_fn, "pre_call_fn")
+    _callable(drain, "drain")
     pre_call_fn(inner, collection)
     return drain(inner, collection, 0)
 
@@ -110,13 +133,16 @@ def lazy_init(arg, callback):
     or its +0x20 qword is nonzero, then sets the flag to 1 whether
     or not the callback ran.
     """
+    _exact_dict(arg, "lazy arg")
     inner = arg["inner"]
     if _is_null_qword(inner):
         return
     if _flag_byte(arg["flag"], "lazy flag") != 0:
         return
+    _exact_dict(inner, "lazy inner")
     if not _is_null_qword(inner["first"]) or \
             _exact(inner["field20"], "field20") & MASK64 != 0:
+        _callable(callback, "callback")
         callback(inner, arg["cb_arg"])
     arg["flag"] = 1
 
@@ -134,18 +160,27 @@ def drive(outer, collection, predicate_arg, prepare, wrapper_fn,
     incremented counter equals 1; refresh; conditional clear of the
     byte at outer + 0x01 iff it is exactly 1.
     """
+    _exact_dict(outer, "outer")
+    _exact_dict(collection, "collection")
+    _callable(prepare, "prepare")
+    _callable(wrapper_fn, "wrapper_fn")
+    _callable(refresh, "refresh")
     prepare(outer, collection, predicate_arg)
     inner = outer["inner"]
     wrapper_fn(inner, collection, predicate_arg)
-    dispatch_object = collection["dispatch_object"]
+    dispatch_object = _exact_dict(collection["dispatch_object"],
+                                  "dispatch_object")
     slot = dispatch_object["slot"]
     # The slot is the qword at [dispatch_object + 0x50], compared
     # against the .got default 0x5f04d50: an integer spelling of
     # that address (wide bits included) is the default, exactly
     # like the DEFAULT_SLOT token, and skips the indirect call.
-    is_default = slot == DEFAULT_SLOT or (
+    # Only the exact token spells the default: a str subclass
+    # or an object with a lying __eq__ must not skip dispatch.
+    is_default = (type(slot) is str and slot == DEFAULT_SLOT) or (
         type(slot) is int and slot & MASK64 == DEFAULT_SLOT_ADDR)
     if not is_default:
+        _callable(dispatch, "dispatch")
         dispatch(dispatch_object)
     lazy_init(collection["lazy"], callback)
     outer["counter"] = ((_exact(outer["counter"], "outer counter")
