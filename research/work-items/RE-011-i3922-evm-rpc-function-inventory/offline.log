@@ -1,5 +1,5 @@
 $ git rev-parse HEAD
-6c531543a619a70d41da40e0bebd6eb578562b8d
+e56e4f11ad35990549fec7cfa59e8b45197090f9
 $ python3 inventory.py --write
 {
  "by_rule": {
@@ -18,8 +18,8 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 28,
-   "bytes": 11548,
+   "functions": 24,
+   "bytes": 9086,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -40,8 +40,8 @@ $ python3 inventory.py --write
   }
  },
  "total_function_windows": {
-  "functions": 198,
-  "bytes": 274280,
+  "functions": 194,
+  "bytes": 271818,
   "compared": 154,
   "raw_equal": 10,
   "normalized_only": 144,
@@ -50,10 +50,10 @@ $ python3 inventory.py --write
 }
 $ python3 verify.py
 {
- "rows": 231,
+ "rows": 227,
  "counted": {
-  "functions": 198,
-  "bytes": 274280
+  "functions": 194,
+  "bytes": 271818
  },
  "failures": [],
  "failure_count": 0,
@@ -67,8 +67,8 @@ $ python3 checks.py
 closure FDEs 48 {'A': 32, 'B': 16}
 reachability classes against this inventory
   28 ('evm_rpc-referrers-only', 'A')
-  23 ('evm_rpc-referrers-only', 'C')
-  91 ('evm_rpc-referrers-only', 'not listed')
+  21 ('evm_rpc-referrers-only', 'C')
+  93 ('evm_rpc-referrers-only', 'not listed')
   1 ('evm_rpc-referrers-only', 'open')
   32 ('evm_rpc-source', 'A')
   16 ('evm_rpc-source', 'B')
@@ -78,8 +78,8 @@ reachability classes against this inventory
   725 ('names-other-source', 'not listed')
   21 ('params-object-visitor', 'A')
   57 ('unattributed', 'A')
-  5 ('unattributed', 'C')
-  2865 ('unattributed', 'not listed')
+  3 ('unattributed', 'C')
+  2867 ('unattributed', 'not listed')
   3 ('unattributed', 'open')
 counted rows not reached only through evm_rpc roots 4 2058
 A windows whose owners.tsv proved owner is not evm-rpc 16 2506
