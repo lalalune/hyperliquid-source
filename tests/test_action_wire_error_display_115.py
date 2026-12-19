@@ -156,5 +156,37 @@ class ActionWireErrorDisplay115(unittest.TestCase):
             self.assertEqual((PACKET / name).read_text(), text, name)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        self.assertEqual(len(awed.payload_for(1, 0)), awed.PSIZE)
+        self.assertEqual(awed.payload_for(1, 0), awed.payload_for(1, 0))
+        self.assertEqual(awed.esc(b'a\x01'), 'a\\x01')
+        self.assertEqual(awed.esc(b''), '')
+        for fn, args in ((awed.payload_for, (True, 0)),
+                         (awed.payload_for, (Va(1), 0)),
+                         (awed.payload_for, (1, True)),
+                         (awed.payload_for, (1, Va(0))),
+                         (awed.esc, (Blob(b'a'),)),
+                         (awed.esc, (bytearray(b'a'),)),
+                         (awed.build, (Blob(b'x'),)),
+                         (awed.build, (bytearray(b'x'),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
