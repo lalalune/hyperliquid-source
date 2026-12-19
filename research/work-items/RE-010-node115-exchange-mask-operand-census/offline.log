@@ -1,7 +1,31 @@
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-windows 711 (999391 B), fields 11080: rel32 leaving the window 5420, rip-relative disp32 5653, %fs disp32 0, gottpoff-ie-le imm32 7; recorded targets equal to the decoded destination 26
-control shifted by one byte (abci-p02-json-writer-2bb39d0 +116 -> +117): rejected: abci-p02-json-writer-2bb39d0 +117 (kind 2): field is none
-control on an in-function rel32 (abci-p02-json-writer-2bb39d0 +116 -> +24): rejected: abci-p02-json-writer-2bb39d0 +24 (kind 2): field is internal
-control on a plain imm32 (abci-p02-json-writer-2bb39d0 +116 -> +126): rejected: abci-p02-json-writer-2bb39d0 +126 (kind 2): field is plain imm32
-control recorded target moved (abci-p02-json-writer-2bb39d0 +116): rejected: abci-p02-json-writer-2bb39d0 +116 records target 0x2bb39d1, the bytes reach 0x60c487
-census.tsv matches
+windows 844 (1310175 B), fields 16835: rel32 leaving the window 7949, rip-relative disp32 8877, %fs disp32 0, gottpoff-ie-le imm32 9
+gottpoff-ie-le fields (window, offset, form, thread-pointer offset): 0x17fbf60 +19 imm32 -0x450; 0x182a3c0 +306 imm32 -0x450; 0x1d79180 +19 imm32 -0x450; 0x2f802b0 +19 imm32 -0x450; 0x2fb0190 +306 imm32 -0x450; 0x470ab70 +34 imm32 -0x450; 0x470ab70 +774 lea32 -0x450; 0x47d3140 +19 imm32 -0x450; 0x48038a0 +306 imm32 -0x450
+bound destinations: 4303 claims on masked fields and 5727 on unmasked operands equal the decode; 3527 of 16826 rel32/rip fields bound, 13299 unbound
+windows with every rel32/rip field bound 336 (181332 B); without rel32/rip fields 11; with some unbound 0 (0 B); with none bound 497 (1123929 B)
+queue.tsv by relocation evidence packet, largest 5: RE-010-i3919-exchange-reader-links 68 windows 330715 B; RE-010-i3919-exchange-decoder-links 31 windows 247180 B; RE-002-node115-deps-wave-operations 18 windows 83430 B; RE-008-alt-pair-contexts 6 windows 55959 B; RE-002-node115-deps-wave-deployments 10 windows 47653 B
+not used (nested): 2 windows, node115-i3919-event-append-24388c0, node115-i3919-question-drop-3d11a40
+not used (unkeyed destinations): 17 windows, node115-exchange-locus-bin-cleanup-183c570, node115-i3919-exchange-resting-side-4483860, node115-l1-history-asset-1872fd0, node115-l1-settled-fields-483a970, node115-l1-settled-fields-48470b0, node115-l1-settled-fields-4847190, node115-perp-asset-fold-2706300, node115-question-bytes-2fed9d0, node115-w20-serde-core-1867840, node115-w20-serde-core-1867ba0, node115-w20-serde-core-2fac290, node115-w20-serde-core-2fec090, node115-w20-serde-core-2fef2a0, node115-w20-serde-core-2fef600, node115-w20-serde-core-47ff9f0, node115-w20-serde-core-4839020, node115-w20-serde-core-483c7d0
+control shifted by one byte (node115-exchange-multisig-json-27576e0 +87 -> +88): rejected: node115-exchange-multisig-json-27576e0 +88 (kind 2): field is none
+control on an in-function rel32 (node115-exchange-multisig-json-27576e0 +87 -> +24): rejected: node115-exchange-multisig-json-27576e0 +24 (kind 2): field is internal
+control on a plain imm32 (node115-exchange-multisig-json-27576e0 +87 -> +95): rejected: node115-exchange-multisig-json-27576e0 +95 (kind 2): field is plain imm32
+control recorded target moved (node115-exchange-multisig-json-27576e0 +87): rejected: node115-exchange-multisig-json-27576e0: relocations.target gives 0x27576e1 for +87, the bytes reach 0x5f6f04
+control bindings address moved (node115-i3919-exchange-try-process-t648-50f9a90): rejected: node115-i3919-exchange-try-process-t648-50f9a90: bindings.address gives 0x5962041 for +68, the bytes reach 0x5962040
+control bindings slot_value moved (node115-i3919-exchange-try-process-t648-50f9a90): rejected: node115-i3919-exchange-try-process-t648-50f9a90: bindings.slot_value gives 0x635de31 for +194, the bytes reach 0x64df4a0
+control bindings import name moved (node115-i3919-exchange-l1map-from-string-rows-dep-5b2cd40): rejected: node115-i3919-exchange-l1map-from-string-rows-dep-5b2cd40: bindings.slot_value gives no_such_import for +137, the bytes reach 0x64df9f8
+control referents copy side moved (node115-dcopy-21f7ff0): rejected: node115-dcopy-21f7ff0: referents gives 0x25e7941 for +51, the bytes reach 0x25e7940
+control differing_fields copy side moved (node115-dcopy-21f7ff0): rejected: node115-dcopy-21f7ff0: differing_fields gives 0x2297dd1 for +465, the bytes reach 0x2297dd0
+control placed destination moved (node115-exchange-serialize-field-282d080): rejected: node115-exchange-serialize-field-282d080: placed gives 0x26077c1 for unmasked +33, the bytes reach 0x26077c0
+control unkeyed self destinations moved (node115-i3919-event-append-241b120): rejected: node115-i3919-event-append-241b120: bindings.self.destinations gives 0x1 for a field, the bytes reach 0x64df508, 0x231e050, 0x239dc90, 0x63f0a50
+control bindings [offset, ..., address] row moved (node115-i3919-begin-block-map104-247a840): rejected: node115-i3919-begin-block-map104-247a840: bindings.list gives 0x244ea81 for +98, the bytes reach 0x244ea80
+control placements destination_va moved (node115-fp-w4-36a09f0): rejected: node115-fp-w4-36a09f0: placements gives 0x64dfaf9 for unmasked +57, the bytes reach 0x64dfaf8
+control document-level bindings [offset, ..., address] row moved (node115-i3919-begin-block-map104-247a840): rejected: node115-i3919-begin-block-map104-247a840: bindings.list gives 0x244ea81 for +98, the bytes reach 0x244ea80
+control record of another window (node115-exchange-multisig-json-27576e0): rejected: node115-exchange-multisig-json-27576e0: its relocation record gives start 41252592
+control relocations.expected moved (node115-residual-ema-tracker-2baf7f0 +50): rejected: node115-residual-ema-tracker-2baf7f0: relocations.expected gives 0x25e7671 for +50, the bytes reach 0x25e7670
+control relocations.resolved moved (node115-exchange-status-51833f0 +944): rejected: node115-exchange-status-51833f0: relocations.resolved gives 0x1680e61 for +944, the bytes reach 0x64df730
+control relocations.target_fn moved (node115-history-removal-sets-22bc320 +52): rejected: node115-history-removal-sets-22bc320: relocations.target_fn gives 0x6355831 for +52, the bytes reach 0x64df480
+control relocations.slot_value moved (node115-exchange-state-ser-2c68460 +419): rejected: node115-exchange-state-ser-2c68460: relocations.slot_value gives 0x5c54801 for +419, the bytes reach 0x64e0b08
+control relocations.relative_addend moved (node115-checked-bool-collect-5b9e440 +96): rejected: node115-checked-bool-collect-5b9e440: relocations.relative_addend gives 0x635de31 for +96, the bytes reach 0x64df4a0
+control relocations.slot RELATIVE addend moved (node115-residual-pretty-pairs-2c678e0 +443): rejected: node115-residual-pretty-pairs-2c678e0: relocations.slot gives 0x5c54801 for +443, the bytes reach 0x64e0b08
+control relocations.slot GLOB_DAT symbol moved (node115-residual-pretty-pairs-2c678e0 +340): rejected: node115-residual-pretty-pairs-2c678e0: relocations.slot gives no_such_import for +340, the bytes reach 0x64df508
+census.tsv and queue.tsv match
