@@ -6,7 +6,9 @@ Sources, each a committed packet whose own verifier compares a compiled unwind r
   RE-010-node115-dispatch-unwind/records.json   105 FDEs; its verify.py requires CIE, CFI and LSDA equal to a compiled
                                                 object of the same text (records[] start/end);
   RE-010-node115-wrapper-unwind/frames.json     180 wrapper frames; rows[] va and result (equal or padding), checked by
-                                                its replay.py against fresh rustc frames.
+                                                its replay.py against fresh rustc frames;
+  objects.tsv (this packet's collect.py)        objects compiled by the open packets' own verifiers, compared by
+                                                the survey's compare.py (source named collect.py:<packet>).
 --refresh takes the action-dispatch windows of the live registry (research/byte-windows.json and its shards) and
 writes ledger.tsv and summary.json. Without it, the committed ledger.tsv is re-derived from the same sources for its
 own window list and must be unchanged; windows added to or removed from the registry since are reported, not failed.
@@ -25,7 +27,7 @@ ITEMS = PACKET.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import load_registry  # noqa: E402
 
-RANK = {'equal': 0, 'padding': 1, 'call-site-ranges': 2}
+RANK = {'equal': 0, 'padding': 1}
 
 
 def num(v):
@@ -56,6 +58,10 @@ def sources():
     wrap = 'RE-010-node115-wrapper-unwind'
     for r in json.loads((ITEMS / wrap / 'frames.json').read_text())['rows']:
         put(int(r['va'], 16), None, r['result'], wrap)
+    objs = PACKET / 'objects.tsv'
+    if objs.exists():
+        for r in csv.DictReader(open(objs), delimiter='	'):
+            put(int(r['start'], 16), None, r['result'], 'collect.py:' + r['packet'])
     return found
 
 
