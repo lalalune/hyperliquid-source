@@ -92,6 +92,15 @@ CONTROLS = [
      "                if child.time <= PACKED_UNIX_EPOCH {",
      "                if (child.time.0, child.time.1, child.time.2 as i32)\n"
      "                    <= (PACKED_UNIX_EPOCH.0, PACKED_UNIX_EPOCH.1, PACKED_UNIX_EPOCH.2 as i32) {"),
+    # Review fix: a lookup that compares the first 31 key bytes must fail the late-byte vectors.
+    ("R23 the parent lookup compares 31 key bytes", VOTING,
+     "            let Some(parent) = self.pending_blocks.get(&child.parent_hash) else {",
+     "            let Some(parent) = self.pending_blocks.iter()\n"
+     "                .find(|(k, _)| k[..31] == child.parent_hash[..31]).map(|(_, b)| b) else {"),
+    ("R24 the ancestor walk compares 31 key bytes", VOTING,
+     "            let Some(block) = self.pending_blocks.get(&cur_hash) else {",
+     "            let Some(block) = self.pending_blocks.iter()\n"
+     "                .find(|(k, _)| k[..31] == cur_hash[..31]).map(|(_, b)| b) else {"),
 ]
 
 

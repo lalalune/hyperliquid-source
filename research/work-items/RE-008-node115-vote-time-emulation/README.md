@@ -7,8 +7,9 @@
   `9d1b5c9ae6` (vote time through `RoundState`), `f20daf2ba1` (packed block time in
   `PendingBlockHeader`), `fa3c1d496d` (parent time order over ancestor chains, V47..V70); the
   genesis bound's own date comparison `0x2e07e93`, V71..V74, C18 and R20..R22 (review fix,
-  `fcc70df016`); the tree form of the pending map, T01..T76, C19..C21 and L01..L06 (this
-  update).
+  `fcc70df016`); the tree form of the pending map, T01..T76, C19..C21 and L01..L06
+  (`06c0be3005`); keys that differ only in byte 31, V75..V79, T77..T82, C22..C29 and R23,
+  R24 (review fix of `06c0be3005`, this update).
 - Claim status: observations from interpreting the target bytes with stubbed callees. Helper
   names (chrono `signed_duration_since`, time addition) and the packed date encoding are
   inferences that the executed helpers and the `.rodata` table support.
@@ -27,7 +28,8 @@
   V47..V70 and V72 link the candidate to one or two ancestors stored in the pending ring
   (or, in V65 and V70, missing from it). T01..T74 repeat V01..V74 with the pending map in
   its tree form (`+0x2c0 = 0x8000000000000000`, one leaf); T75 and T76 repeat V68 and V65
-  over a two-level tree with filler blocks (`tree.tsv`).
+  over a two-level tree with filler blocks (`tree.tsv`). V75..V79 and T77..T82 give every
+  key the same 31 zero bytes, so byte 31 alone orders them (item 9).
 
 ## Reproduce
 
@@ -39,7 +41,7 @@ python3 $p/verify.py            # re-derives the four TSV files; fails on drift
 python3 $p/verify.py --print    # the vote table only
 cargo +1.95.0 test --offline --locked --manifest-path src/node115-consensus/Cargo.toml \
   --test vote_time_vectors
-python3 $p/rust_controls.py     # 22 model mutations, each must fail the replay
+python3 $p/rust_controls.py     # 24 model mutations, each must fail the replay
 (cd $p && sha256sum -c MANIFEST.sha256)
 ```
 
@@ -150,7 +152,7 @@ against `0xf6401a:0:0`).
    pointer at `+0x160`, 0x178-byte blocks from `+0x168`, the u16 parent index at `+0x1190`, the
    u16 key count at `+0x1192` and, in an internal node, edges from `+0x1198`: the displacements
    of sixteen instructions in the three routines (`facts.tsv` `node_*` rows) give these
-   offsets. The emulated nodes follow them, with the root's parent None. All 76 tree vectors
+   offsets. The emulated nodes follow them, with the root's parent None. All 82 tree vectors
    end exactly as their ring vectors (exit, time comparison order, last voted round, earliest
    vote time, drift, message and every stub call); no tree vector reaches `0x24c5ba0` (`via`
    column), and `verify.py` also requires that no ring vector reaches `0x238f9a0`, `0x243cbb0`
@@ -160,10 +162,24 @@ against `0xf6401a:0:0`).
    `0x2e20b00`) descend edges 1 and 0, and T76's absent `0x77` fails in the leaf below the root
    and goes to the request with reason 4, as V65 does. The model's `pending_blocks`
    (`BTreeMap<[u8; 32], PendingBlockHeader>`, `voting.rs`) has no form, so the Rust replay of
-   the 74 ring vectors also stands for the tree vectors; `vote.tsv` and the replay are
-   unchanged.
+   the ring vectors also stands for the tree vectors.
+9. Key width (review fix). V01..V74, T01..T76 used keys of 32 equal bytes, so the first byte
+   decided every key comparison and a 1-byte `memcmp` gave the same results. In V75..V79
+   every key is 31 zero bytes followed by its key byte (`prefix` column `00`, `key_of`), so
+   the parent hash is also zero in its first 31 bytes. V75, V76 and V77 are V47, V65 and V67
+   with such keys. V78 is V68 with the parent `00..40` between fillers (`fill` column: key
+   byte, QC rounds and time; QC round 1 and a zero parent hash) in a ring of capacity 10 and
+   head 7: front slice `10,22,30`, back slice `38,40,48,4b,50,60`. `0x24c5ba0` compares the
+   back slice's first key (`0x24c5bd9`), halves the back slice for `00..40` (`0x24c5d16`,
+   last probe `0x24c5d44`) and the front slice for `00..22` (`0x24c5c76`, `0x24c5ca6`). V79
+   is V65 with the absent parent `00..44` inside the back slice `40,48,4b,50,60`. Each ends
+   as its uniform twin (`TWINS`: V78 as V68, V79 as V65), the requested hash aside; requests
+   now record the whole hash. T77..T81 repeat V75..V79 in one leaf and T82 repeats V78 over
+   13 blocks, whose root key `00..48` sends the lookups of `00..40` and `00..22` down edge 0
+   by byte 31 alone; all end as their ring vectors. The parent hash zero test at
+   `0x2e07e21..0x2e07e48` reads both 16-byte halves (C29).
 
-`controls.tsv`: twenty-one single-instruction mutations each change 2 to 133 vector
+`controls.tsv`: twenty-nine single-instruction mutations each change 1 to 144 vector
 outcomes (the counts include the tree vectors):
 signed and unsigned comparisons of the pacing gate, the equal-time pass, the last voted
 bound, the strict time order (genesis and parent equality, C05), the inclusive 3.5 s bound,
@@ -173,8 +189,16 @@ signedness of the parent order (C13 at `0x2e07f08`: V59, V60) and, separately, o
 genesis bound (C18 at `0x2e07e93`: V71, V72), the second and nanosecond signedness the two
 share (C14: V63, V73; C15: V64, V74), the ring search result flag (C16: 24 vectors), the
 direction of the binary search step in `0x24c5ba0` (C17: V67..V69), the two form dispatches
-(C19 `jne` -> `je` at `0x2e07e5d`: 51 vectors of both forms; C20 at `0x2e07aa6`: 133) and the
-search direction of `0x243cbb0` (C21 `cmp $1` -> `cmp $-1` at `0x243cc32`: 24 tree vectors).
+(C19 `jne` -> `je` at `0x2e07e5d`: 61 vectors of both forms; C20 at `0x2e07aa6`: 144), the
+search direction of `0x243cbb0` (C21 `cmp $1` -> `cmp $-1` at `0x243cc32`: 27 tree vectors),
+the length `0x20` of each `memcmp` that compares pending keys, cut to `0x1f` (C22..C26 at
+the five sites `0x24c5bd9`, `0x24c5c76`, `0x24c5ca6`, `0x24c5d16`, `0x24c5d44` of
+`0x24c5ba0`: V78/V79, V77/V78, V76, V78 and V79; C27 at `0x243cc09` in `0x243cbb0`: T77, T78,
+T80..T82; C28 at `0x2e20c99` in `0x2e20b00`: T77, T80, T82, where the search returns the
+first key of the node and the walk loops until the step limit), and the parent hash zero
+test reading its first half twice (C29 at `0x2e07e26`: V75..V79, T77..T82). Keys that
+agree in their first 31 bytes compare equal under any length from 1 to 31, so 0x1f stands
+for every shorter length. Before the fix no length mutation of these sites changed a vector.
 Six model controls (L01..L06) move one node field of the emulated tree each (keys, blocks,
 key count, parent pointer, parent index, edges) and each changes at least one tree vector;
 the last four change only T75 and T76 (in a single leaf an unwritten key count reads as
@@ -187,6 +211,13 @@ C13 mutates only the parent order's `setle` at `0x2e07f08`. No vector of V01..V7
 genesis bound with a negative date: `setle` -> `setbe` at `0x2e07e93` changed none of them,
 and the model with that date compared unsigned still passed all 135 `node115-consensus`
 tests. The signed reading was right; V71..V74, C18 and R20..R22 now pin it.
+
+Correction (review of `06c0be3005`): that update said the tree and ring vectors validate the
+32-byte key search and cited the `memcmp` length at `0x243cc09` for the key width, but every
+key was 32 copies of one byte (`on_request` even required that form), so the first byte
+decided each comparison: cutting the length at `0x243cc09`, `0x2e20c99` or any of the five
+sites of `0x24c5ba0` to one byte changed none of the 150 vectors. The 32-byte reading was
+right; V75..V79, T77..T82, C22..C29 and R23, R24 now pin it (item 9).
 
 ## Implementation and comparison
 
@@ -215,28 +246,30 @@ flags for tests that keep Unix time; it is not a target routine. The former
 `unix_duration_since` (Unix nanoseconds against the packed clock) is gone with the Unix
 field.
 
-`tests/vote_time_vectors.rs` replays `vote.tsv`: for all 74 vectors it builds the block
+`tests/vote_time_vectors.rs` replays `vote.tsv`: for all 79 vectors it builds the block
 with `PendingBlockHeader::from_block` from the emulated packed block time, inserts the stored
-ancestors of `chain` under their keys with their own QC rounds, times and parent links (the
-ring layout and the `order` column have no model counterpart), runs `try_vote`
+ancestors of `chain` under their keys with their own QC rounds, times and parent links, and
+the blocks of `fill` with a zero parent hash, all keyed as `prefix` gives (the ring layout
+and the `order` column have no model counterpart), runs `try_vote`
 and requires the exit, the whole `RoundState` afterwards (only `last_voted_round` and
 `min_vote_time` may change), the stake and proposer call rounds in order, and the vote's
 block, QC and set rounds, hash byte and recipient. Wherever the target reached `0x2e0849c`
 it also requires the f64 rebuilt from the model's duration to have the emulated bits. V38
 (block and clock on `+262142-12-31`) now votes through `try_vote` and writes
 `NaiveDateTime::MAX`. The parent order is the model's `child.time <= parent.time` on
-`(i32, u32, u32)` tuples; V65's `MissingParentBlock` must name the hash of the emulated
-request. A second test shows the f64 and nanosecond comparisons agree within 1,000 ns of both
+`(i32, u32, u32)` tuples; the `MissingParentBlock` of V65, V76 and V79 must name the whole
+hash of the emulated request. A second test shows the f64 and nanosecond comparisons agree within 1,000 ns of both
 boundaries. A third test round-trips every representable packed time of the vectors and the
 year ends 2027, 2029, 2031, 2099 and 2399 that `0x16290d0` produced in the advance packet
-(A45..A49) through `packed_from_unix_nanos`. `rust_controls.py` applies 22 single-statement
+(A45..A49) through `packed_from_unix_nanos`. `rust_controls.py` applies 24 single-statement
 mutations of the model (pacing comparison, date and second signedness, last voted bound,
 genesis time, 3.5 s bound, leap-second rule, leap days, set round, next leader, both writes,
 pacing byte; for the parent order an equal time passing, unsigned dates, signed seconds,
 signed nanoseconds, a walk that stops after the first parent and a missing parent reported
 as an incomplete chain; for the genesis bound unsigned dates, signed seconds and signed
-nanoseconds, whose replays first fail at V71, V73 and V74) and each fails the replay
-(`rust-controls.log`).
+nanoseconds, whose replays first fail at V71, V73 and V74; R23 and R24, the parent lookup of
+the time order and the ancestor walk comparing only the first 31 key bytes, first fail at
+V78) and each fails the replay (`rust-controls.log`).
 
 Existing tests were moved to the joined API: `vote_batches.rs`, `vote_stakes.rs`,
 `vote_order.rs`, `vote_certificate.rs`, `vote_drift.rs` (now with a packed clock and a
@@ -248,13 +281,14 @@ their retained `trace.log` and `compare.log` unchanged.
 
 ## Results and limitations
 
-- 74/74 vectors run to a classified exit; 76/76 tree-form vectors equal their ring vectors;
-  21/21 target mutations and 6/6 layout controls are detected. V01..V74 keep their earlier
-  results.
-- Rust: 74/74 vectors replayed through `try_vote` with matching exits, round state, calls and
-  votes (34 votes, V38 included; each writes the earliest vote time, 33 change it and V02
-  rewrites the epoch); all 46 emulated drift values match bit for bit; 22/22 model mutations
-  are detected; `cargo test` for `node115-consensus` passes (135 tests).
+- 79/79 vectors run to a classified exit; 82/82 tree-form vectors equal their ring vectors;
+  5/5 late-byte vectors equal their uniform twins; 29/29 target mutations and 6/6 layout
+  controls are detected. V01..V74 and T01..T76 keep their earlier results; the requests of
+  V65, T65 and T76 now print the whole hash.
+- Rust: 79/79 vectors replayed through `try_vote` with matching exits, round state, calls and
+  votes (37 votes, V38 included; each writes the earliest vote time, 36 change it and V02
+  rewrites the epoch); all 46 emulated drift values match bit for bit; 24/24 model mutations
+  are detected; `cargo test` for `node115-consensus` passes.
 - The vote message is returned in `VoteEmitted`, not queued in `RoundState::outbound`.
 - Stubs stand in for hashing, signing, the stake set, membership, proposer selection and the
   request helper, so their own semantics are not checked here; the hashing stub returns the

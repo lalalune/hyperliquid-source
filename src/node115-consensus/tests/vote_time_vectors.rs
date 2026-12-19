@@ -3,9 +3,10 @@
 //! time left at state+0xae8 and state+0xb90, the drift compared at 0x2e0849c and the vote
 //! fields come from interpreting the target bytes of 0x2e07a00 (see that packet's
 //! verify.py); this file parses the retained TSV. Vectors with a `chain` link the candidate
-//! to ancestors by parent hash, as the emulated pending ring holds them; the ring layout
-//! (`ring`) and the order of the emulated time comparisons (`order`) have no model
-//! counterpart and are not read.
+//! to ancestors by parent hash, as the emulated pending ring holds them, and `fill` adds the
+//! ring's filler blocks; with a `prefix` every key shares 31 bytes and differs in byte 31
+//! only. The ring layout (`ring`) and the order of the emulated time comparisons (`order`)
+//! have no model counterpart and are not read.
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
@@ -152,15 +153,29 @@ fn header(qc: &str, hash: [u8; 32], parent: [u8; 32], time: PackedDateTime) -> P
     PendingBlockHeader::from_block(&block, hash, time)
 }
 
-/// The ancestors of a `chain` cell, nearest first: (32-byte key, `qc` and time unless absent).
-fn chain(cell: &str) -> Vec<([u8; 32], Option<(&str, PackedDateTime)>)> {
+/// The 32-byte key of a key byte: 32 copies of it, or after a `prefix` byte repeated 31 times.
+fn key(prefix: &str, byte: u8) -> [u8; 32] {
+    if prefix == "-" {
+        return [byte; 32];
+    }
+    let mut key = [u8::from_str_radix(prefix, 16).unwrap(); 32];
+    key[31] = byte;
+    key
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// The blocks of a `chain` or `fill` cell, in order: (32-byte key, `qc` and time unless absent).
+fn chain<'a>(cell: &'a str, prefix: &str) -> Vec<([u8; 32], Option<(&'a str, PackedDateTime)>)> {
     if cell == "-" {
         return vec![];
     }
     cell.split(',')
         .map(|ancestor| {
             let parts: Vec<&str> = ancestor.split('/').collect();
-            let key = [u8::from_str_radix(parts[0], 16).unwrap(); 32];
+            let key = key(prefix, u8::from_str_radix(parts[0], 16).unwrap());
             match parts[1..] {
                 ["absent"] => (key, None),
                 [qc, t] => (key, Some((qc, time(t)))),
@@ -173,7 +188,7 @@ fn chain(cell: &str) -> Vec<([u8; 32], Option<(&str, PackedDateTime)>)> {
 #[test]
 fn try_vote_matches_emulated_target() {
     let vectors = table(VOTE);
-    assert_eq!(vectors.len(), 74);
+    assert_eq!(vectors.len(), 79);
     for v in &vectors {
         let id = v["id"];
         let (clock, block_time) = (time(v["clock"]), time(v["time"]));
@@ -206,7 +221,7 @@ fn try_vote_matches_emulated_target() {
         }
 
         // The packed block time of block +0x110 as stored, V38's +262142-12-31 included.
-        let ancestors = chain(v["chain"]);
+        let ancestors = chain(v["chain"], v["prefix"]);
         let link = |i: usize| ancestors.get(i).map_or([0; 32], |a| a.0);
         let block = header(v["qc"], BLOCK_HASH, link(0), block_time);
         let mut state = HotStuffVoteState {
@@ -223,6 +238,15 @@ fn try_vote_matches_emulated_target() {
                     "{id}: key"
                 );
             }
+        }
+        // Fillers: QC round 1 and a zero parent hash, so never a candidate or an ancestor.
+        for (key, stored) in chain(v["fill"], v["prefix"]) {
+            let (qc, t) = stored.expect("stored filler");
+            let filler = header(qc, key, [0; 32], t);
+            assert!(
+                state.pending_blocks.insert(key, filler).is_none(),
+                "{id}: filler key"
+            );
         }
         let calls = RefCell::new(vec![]);
         let stakes = Stakes {
@@ -244,8 +268,8 @@ fn try_vote_matches_emulated_target() {
             v["exit"]
         );
         if let TryVoteOutcome::MissingParentBlock(hash) = outcome {
-            // The emulated request at 0x2e082a4 names the missing hash with reason 4.
-            let asked = format!("request:4:{:02x}", hash[0]);
+            // The emulated request at 0x2e082a4 names the whole missing hash with reason 4.
+            let asked = format!("request:4:{}", hex(&hash));
             assert!(v["effects"].split(';').any(|e| e == asked), "{id}: request");
             assert_eq!(hash, link(0), "{id}: missing parent");
         }
