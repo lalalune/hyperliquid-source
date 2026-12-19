@@ -1,0 +1,80 @@
+0x194c500 spot_books 0x1851a47 0x17bd878 0x267f5a6 0x1b6938c 0x1ba31a5 0x27afea4
+0x1a31200 struct PerpDex with 4 elements 0x19fd487 0x17f8498 0x2683956 0x1adbd1c 0x1b01da5 0x2790074
+0x3157750 struct PerpDex with 4 elements 0x3073247 0x2f4f698 0x38a4696 0x31f1813 0x30d5d95 0x3734724
+0x31a8300 spot_books 0x2fd864f 0x2f72e28 0x38aa8e6 0x325bcb3 0x30d5575 0x372a204
+0x4a20980 spot_books 0x48292b7 0x47a5658 0x58ccca6 0x4ad38b3 0x48e7285 0x597027f
+0x4c02160 struct PerpDex with 4 elements 0x4b0d1c7 0x4799348 0x58ce0c6 0x49c4923 0x4944365 0x597dd1f
+outside field uses b [('0x5c8990', 21), ('0x5e5244', 7), ('0x7932e5', 22), ('0x7ae6c4', 7), ('0x90e59d', 23), ('0x931bdc', 7)]
+outside field uses r [('0x5c8baf', 20), ('0x5e52a8', 7), ('0x793504', 20), ('0x7ae728', 7), ('0x90e7bc', 20), ('0x931c40', 7)]
+outside field uses U []
+outside field uses u [('0x5c8d98', 17), ('0x5e7410', 3), ('0x7936ed', 17), ('0x7b009a', 3), ('0x90e9aa', 17), ('0x93343f', 3)]
+cleanup 0x194c500 0x18860e0 [] rank 1 0x18a9430 0x24722c0 0x188e880 0x1886ae0
+cleanup 0x1a31200 0x1886090 [] rank 0 0x18a92f0 0x24722c0 0x188e800 0x1886a70
+cleanup 0x3157750 0x300d650 [38, 39] rank 0 0x3031920 0x392f8e0 0x3016540 0x300e010
+cleanup 0x31a8300 0x300d6a0 [38, 39] rank 1 0x3031a60 0x392f8e0 0x30165c0 0x300e080
+cleanup 0x4a20980 0x485aa40 [] rank 1 0x487d3e0 0x5242f10 0x4863160 0x485b440
+cleanup 0x4c02160 0x485a9f0 [] rank 0 0x487d2a0 0x5242f10 0x48630e0 0x485b3d0
+any_num 0x194c500 0x64e2e40 0x3496f30 reject 0x64e3768
+any_num 0x1a31200 0x64e3768 0x34298d0 reject 0x64e2e40
+any_num 0x3157750 0x64e3768 0x34298d0 reject 0x64e2e40
+any_num 0x31a8300 0x64e2e40 0x3496f30 reject 0x64e3768
+any_num 0x4a20980 0x64e2e40 0x3496f30 reject 0x64e3768
+any_num 0x4c02160 0x64e3768 0x34298d0 reject 0x64e2e40
+{
+ "windows": 6,
+ "bytes": 45498,
+ "raw_equal_bytes": [
+  43472,
+  45137
+ ],
+ "raw_equal_windows": 0,
+ "rules": {
+  "bytes outside-name-pools": {
+   "confirmed": 18
+  },
+  "bytes terminated-format": {
+   "confirmed": 24
+  },
+  "code cleanup-0x1b1b": {
+   "confirmed": 12
+  },
+  "code cleanup-0x1d38": {
+   "confirmed": 6
+  },
+  "code cleanup-0x4ee": {
+   "confirmed": 24
+  },
+  "code cleanup-0xb90": {
+   "confirmed": 24
+  },
+  "code held-out-callers": {
+   "confirmed": 94
+  },
+  "code import": {
+   "confirmed": 138
+  },
+  "code nearest-field-reader": {
+   "confirmed": 6
+  },
+  "code same-market-peers": {
+   "confirmed": 6
+  },
+  "jump jump-table": {
+   "confirmed": 18
+  },
+  "location held-out-callers": {
+   "confirmed": 48
+  },
+  "object held-out-callers": {
+   "confirmed": 18
+  }
+ },
+ "not_predicted": {
+  "bytes short-literal": 6,
+  "code ambiguous": 86,
+  "code no-candidate": 12
+ },
+ "jump_table_anchors": 388,
+ "jump_table_order_inversions": 0,
+ "shift_controls": 436
+}
