@@ -1,0 +1,28 @@
+$ python3 research/work-items/RE-004-i3913-volume-writer-scale-table/verify.py
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "fdes_checked": 4,
+ "byte_facts": 40,
+ "cases": 15,
+ "interpreted_instructions": {
+  "0x44896f0": 338,
+  "0x448977b..0x44897ee": 23,
+  "0x448a034..0x448a0ce": 28,
+  "0x448a1c7..0x448a1ed": 6,
+  "0x47172c0": 91,
+  "0x45927a0": 56,
+  "0x3ed2910": 56
+ },
+ "controls_detected": "8 of 8",
+ "outputs_sha256": "087ac56ccb8ad7c2b2ca3daf9222efd4476bde2cbc4b9e0567f65b96cf8ddd7a",
+ "vectors_tsv_sha256": "d5427b74c73e89d2db8b5a84d1cd08ac4e62f549c8ec0d67c551d54ca6aff55a"
+}
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/Cargo.toml --test scale_table_emulation --test base_fee_cap
+test base_compares_integer_even_when_unit_scale_rounds_up ... ok
+test bypass_divides_original_integer_before_next_ten_thousand ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test every_tag_arm_is_covered_and_distinguished ... ok
+test rule_mutants_are_refuted_by_the_vectors ... ok
+test legacy_growth_arguments_are_a_nonzero_tag_entry ... ok
+test scale_table_cases_match_interpreted_0x44896f0 ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
