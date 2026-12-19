@@ -87,3 +87,11 @@ python3 $B/extract.py work/h | cmp - $B/symbols.json
 `rebuild.py --write` regenerates the packet and registry entries; run `make catalogue` after it.
 Python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14), Linux x86-64; see [offline.log](offline.log).
 No captured code was executed.
+
+## Owner correction (2026-12-19, risk lead, #3916)
+
+The five `struct serialize BoleRateCurve` windows 0x23cc620, 0x23ccbc0, 0x44942a0, 0x537e6a0 and 0x537e7f0 move from `risk`
+to `exchange` in previous.json, comparison.json and the fp-risk.json shard. Their code loads the field names `min_rate`,
+`max_rate`, `kink_rate` and `kink_utilization`: the borrow-lend reserve `RateCurve`, which the reviewed RE-001 type table
+(`type-owners.tsv`) gives to `component:exchange`. Bytes, placed.bin and window ids are unchanged; the replay of `build()`
+reproduces placed.bin and the new comparison.json (offline.log).
