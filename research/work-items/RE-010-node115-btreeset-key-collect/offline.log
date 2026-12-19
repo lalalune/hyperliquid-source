@@ -1,0 +1,12 @@
+$ verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+try_process 0x2784e50..0x2784fba raw 342/362, 5 operands placed
+try_process 0x50f9920..0x50f9a8a raw 344/362, 5 operands placed
+try_process 0x50fb0e0..0x50fb24a raw 344/362, 5 operands placed
+3 FDEs 1086 bytes
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+try_process 0x2784e50..0x2784fba raw 342/362, 5 operands placed
+try_process 0x50f9920..0x50f9a8a raw 344/362, 5 operands placed
+try_process 0x50fb0e0..0x50fb24a raw 344/362, 5 operands placed
+3 FDEs 1086 bytes
