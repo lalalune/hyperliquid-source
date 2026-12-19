@@ -130,8 +130,26 @@ impl<S: MultiplierStore> TrackedMultiplier<S> {
         let path = self.path.as_str();
         // The result outlives the body: its tag is tested again at 0x57d3459.
         let result = self.store.modified(path);
-        let Ok(stamp) = result else {
-            return false;
+        let stamp = match result {
+            Ok(stamp) => stamp,
+            Err(error) => {
+                // Record and report a metadata failure like a load failure;
+                // returning silently left `last_error` showing the previous
+                // state (or none) for a config that is actually unreadable.
+                // `modified` is left untouched, so the error stays retryable.
+                self.store.report_with(
+                    self.store.log_fields(),
+                    format_args!(
+                        "{}",
+                        LimitedDisplay(format_args!(
+                            "Error updating FileModTimeTracker for {}: {error}",
+                            self.path
+                        ))
+                    ),
+                );
+                self.error = Some(error);
+                return false;
+            }
         };
         // A restored or copied config can carry an older mtime than the
         // loaded one; `>` alone then never reloads it. Any different
@@ -196,6 +214,7 @@ mod reload_tests {
         now_ms: Cell<u64>,
         stamp_ms: Cell<u64>,
         value: Cell<u64>,
+        fail_modified: Cell<bool>,
     }
 
     impl MultiplierStore for Fake {
@@ -210,6 +229,9 @@ mod reload_tests {
             Ok(())
         }
         fn modified(&self, _path: &str) -> Result<NaiveDateTime, String> {
+            if self.fail_modified.get() {
+                return Err("gone".to_owned());
+            }
             Ok(from_unix_millis(self.stamp_ms.get()).unwrap())
         }
         fn load(&self, _path: &str) -> Result<u64, String> {
@@ -222,9 +244,10 @@ mod reload_tests {
     fn a_config_restored_with_an_older_mtime_still_reloads() {
         let store = Fake {
             now_ms: Cell::new(0),
-            stamp_ms: Cell::new(10_000),
-            value: Cell::new(7),
-        };
+                stamp_ms: Cell::new(10_000),
+                value: Cell::new(7),
+                fail_modified: Cell::new(false),
+            };
         let mut tracked = TrackedMultiplier::open("config.json".into(), store);
         assert_eq!(tracked.factor, 7);
         // The file is replaced by a copy whose mtime is older.
@@ -237,5 +260,31 @@ mod reload_tests {
         tracked.store.value.set(11);
         assert!(!tracked.reload_if_changed());
         assert_eq!(tracked.factor, 9);
+    }
+
+    #[test]
+    fn a_metadata_failure_is_recorded_and_stays_retryable() {
+        let store = Fake {
+            now_ms: Cell::new(0),
+            stamp_ms: Cell::new(10_000),
+            value: Cell::new(7),
+            fail_modified: Cell::new(false),
+        };
+        let mut tracked = TrackedMultiplier::open("config.json".into(), store);
+        assert_eq!(tracked.factor, 7);
+        assert_eq!(tracked.last_error(), None);
+        tracked.store.now_ms.set(10_000);
+        tracked.store.fail_modified.set(true);
+        assert!(!tracked.reload_if_changed());
+        assert_eq!(tracked.factor, 7);
+        assert_eq!(tracked.last_error().map(String::as_str), Some("gone"));
+        // The stamp was not committed, so recovery reloads the new value.
+        tracked.store.now_ms.set(20_000);
+        tracked.store.fail_modified.set(false);
+        tracked.store.stamp_ms.set(15_000);
+        tracked.store.value.set(9);
+        assert!(tracked.reload_if_changed());
+        assert_eq!(tracked.factor, 9);
+        assert_eq!(tracked.last_error(), None);
     }
 }
