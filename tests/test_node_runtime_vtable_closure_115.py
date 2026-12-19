@@ -41,9 +41,9 @@ class NodeRuntimeVtableClosureTests(unittest.TestCase):
     def test_every_listed_vtable_rederives_from_the_elf(self):
         self.assertEqual(self.summary["vtables_listed_not_rederived"], [])
         listed = list(csv.DictReader((PACKET / "vtables.tsv").open(), delimiter="\t"))
-        self.assertEqual(len(listed), 116)
-        self.assertEqual(self.summary["vtables"], 116)
-        self.assertEqual(self.summary["slots"], 178)
+        self.assertEqual(len(listed), 131)
+        self.assertEqual(self.summary["vtables"], 131)
+        self.assertEqual(self.summary["slots"], 193)
 
     def test_slot_targets_match_committed_list(self):
         committed = [(r["vtable_va"], r["slot"], r["target"])

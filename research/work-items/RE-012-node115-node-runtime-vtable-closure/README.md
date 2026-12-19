@@ -18,15 +18,15 @@ slots run while the next word is relocated, points at an `.eh_frame` function st
 
 | Measure | Count |
 | --- | ---: |
-| vtables listed and re-derived from the ELF | 116 |
-| relocated slots | 178 (19 drop, 159 method) |
-| distinct slot targets | 93 |
+| vtables listed and re-derived from the ELF | 131 |
+| relocated slots | 193 (19 drop, 174 method) |
+| distinct slot targets | 107 |
 | slot targets without a registered window | 17 |
-| first-party node-runtime windows referenced from `.data.rel.ro` | 70, all inside a listed vtable |
+| first-party node-runtime windows referenced from `.data.rel.ro` | 84, all inside a listed vtable |
 | inventory functions without a window referenced from `.data.rel.ro` | 11: 9 inside a listed vtable, 2 in tokio task vtables |
 
-Slot targets by registered component: node-runtime 155, node-runtime/rust-core 4, foundation/rust-core 2, unregistered
-17. 97 vtables are `size 0, align 1` with one method. The most shared targets are clap validator closures:
+Slot targets by registered component: node-runtime 170, node-runtime/rust-core 4, foundation/rust-core 2, unregistered
+17. 112 vtables are `size 0, align 1` with one method. The most shared targets are clap validator closures:
 `0x564e0f0` (String, 28 vtables), `0x561fb30` (String, 14) and `0x56544b0` (u64, 8), registered as the argument
 validator closures of `node/src/hl_node.rs`.
 
@@ -88,6 +88,12 @@ python3 tables.py
 cd ../../..
 python3 tools/run_tests.py --only tests/test_node_runtime_vtable_closure_115.py
 ```
+
+Reseeded after 13d4fcee0a (#3906, RE-001-node115-foundation-node-artifacts-owner) moved node_artifacts windows
+from foundation to node-runtime. Fourteen of the moved windows (0x1500a40, 0x1585010, 0x15a0290, 0x15b8ab0, 0x15b8ad0, 0x15b8af0, 0x15b8b10, 0x50d9080, 0x5616b50, 0x57d19b0, 0x5a2f290, 0x5a2f390, 0x5a2f430 and 0x5a2f4d0) are
+first-party node-runtime windows referenced from `.data.rel.ro` only through fifteen `size 0, align 1` one-method
+vtables (0x63fbe90, 0x63fbeb0, 0x63fbed0, 0x63fbef0, 0x63fbf10, 0x63fbf50, 0x63ff5d0, 0x649b8f8, 0x649b918, 0x649b958, 0x649b978, 0x649b998, 0x649b9b8, 0x64a0020 and 0x64a4548), which RE-001 foundation vtable closure listed until then. `verify.py --seed` adds exactly those fifteen; their slot targets are all registered, so the 17
+unregistered targets are unchanged.
 
 [offline.log](offline.log) holds these commands and their output. The test also shifts one listed vtable start by
 8 bytes and checks that the re-derivation rejects it.
