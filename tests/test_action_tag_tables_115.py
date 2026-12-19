@@ -134,5 +134,39 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(measure['negative_controls'], measure['negative_detected'])
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        self.assertEqual(t.tag_index(0x86), 0)
+        self.assertEqual(t.tag_index(0), 0x14)
+        self.assertEqual(t.stack_view({0: 5})[0], 5)
+        self.assertEqual(len(t.stack_view({})), 6)
+        self.assertEqual(t.with_arm({1: 'a'}, 2, 'b'), {1: 'a', 2: 'b'})
+        self.assertEqual(t.with_arm({1: 'a'}, 1, None), {})
+        self.assertEqual(len(t.digest(('ok', 1))), 16)
+        for fn, args in ((t.tag_index, (True,)),
+                         (t.tag_index, (Va(0x86),)),
+                         (t.stack_view, (Map({0: 5}),)),
+                         (t.stack_view, ([(0, 5)],)),
+                         (t.with_arm, (Map({1: 'a'}), 2, 'b')),
+                         (t.with_arm, ({1: 'a'}, True, 'b')),
+                         (t.with_arm, ({1: 'a'}, Va(2), 'b')),
+                         (t.digest, (['ok', 1],)),
+                         (t.digest, (Got(('ok', 1)),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
