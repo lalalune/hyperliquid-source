@@ -338,6 +338,97 @@ NOT_OWNED = ('registered_elsewhere', 'caller')
 INVENTORY_PACKET = re.compile(r'RE-\d+-node115-(.+)-(?:mapped|owned)-inventory')
 
 
+def _replaced_packets(root, path):
+    """Return the packet names one packet's records.json hides, validated.
+
+    The inventory packets are the denominator of the published per-module
+    progress: a row the reader silently drops, double-counts or misreads
+    moves the README percentages without any gate noticing. So the packet
+    contract every committed packet already satisfies is enforced whole:
+    records.json is a duplicate-free object whose replaces_scope_of names
+    discovered packets, and inventory.tsv has one start, end and size
+    column, uniform rows, 0x addresses, a positive size equal to
+    end - start, and no duplicated start.
+    """
+    name = path.parent.name
+    def invalid(reason):
+        return ValueError(f'Invalid inventory packet {name}: {reason}')
+    for candidate in (path, path.parent / 'records.json'):
+        if candidate.exists() and not candidate.resolve().is_relative_to(root):
+            raise invalid(f'{candidate.name} resolves outside the repository')
+    replaced = []
+    records = path.parent / 'records.json'
+    if records.is_file():
+        try:
+            data = json.loads(records.read_text(encoding='utf-8'),
+                              object_pairs_hook=_unique_object)
+        except (ValueError, UnicodeDecodeError) as error:
+            raise invalid(f'records.json is not valid duplicate-free JSON ({error})')
+        if not isinstance(data, dict):
+            raise invalid('records.json must be a JSON object')
+        replaced = data.get('replaces_scope_of', [])
+        if (not isinstance(replaced, list)
+                or any(not isinstance(item, str) or not item for item in replaced)
+                or len(set(replaced)) != len(replaced)):
+            raise invalid('replaces_scope_of must list packet names once each')
+        if name in replaced:
+            raise invalid('a packet cannot replace its own scope')
+    return replaced
+
+
+def _inventory_entries(root, path):
+    """Return [(start, size, owner class)] for one counted packet, validated."""
+    name = path.parent.name
+    def invalid(reason):
+        return ValueError(f'Invalid inventory packet {name}: {reason}')
+    if not path.resolve().is_relative_to(root):
+        raise invalid('inventory.tsv resolves outside the repository')
+    try:
+        with path.open(encoding='utf-8-sig', newline='') as stream:
+            rows = [row for row in csv.reader(stream, delimiter='\t',
+                                              quoting=csv.QUOTE_NONE) if row]
+    except (OSError, UnicodeDecodeError, csv.Error) as error:
+        raise invalid(f'inventory.tsv is unreadable ({error})')
+    if not rows:
+        raise invalid('inventory.tsv is empty')
+    header, body = rows[0], rows[1:]
+    if any(not column for column in header) or len(set(header)) != len(header):
+        raise invalid('inventory.tsv header repeats or blanks a column')
+    def column(*names):
+        present = [column for column in names if column in header]
+        if len(present) > 1:
+            raise invalid(f'inventory.tsv carries both {" and ".join(present)}')
+        return header.index(present[0]) if present else None
+    start_at = column('start_va', 'start')
+    end_at = column('end_va', 'end')
+    size_at = column('size')
+    class_at = column('ownership_status', 'ownership_class', 'class', 'scope')
+    if start_at is None or end_at is None or size_at is None:
+        raise invalid('inventory.tsv needs start, end and size columns')
+    if not body:
+        raise invalid('inventory.tsv lists no functions')
+    entries, seen = [], set()
+    for number, row in enumerate(body, start=2):
+        if len(row) != len(header):
+            raise invalid(f'inventory.tsv line {number} has {len(row)} fields, '
+                          f'header has {len(header)}')
+        start_text, end_text, size_text = row[start_at], row[end_at], row[size_at]
+        if not re.fullmatch(r'0x[0-9a-fA-F]+', start_text) \
+                or not re.fullmatch(r'0x[0-9a-fA-F]+', end_text) \
+                or not re.fullmatch(r'[0-9]+', size_text):
+            raise invalid(f'inventory.tsv line {number} needs 0x start/end '
+                          'and a decimal size')
+        start, end, size = int(start_text, 16), int(end_text, 16), int(size_text)
+        if size <= 0 or end - start != size:
+            raise invalid(f'inventory.tsv line {number} size {size} does not '
+                          f'match its extent {start_text}..{end_text}')
+        if start in seen:
+            raise invalid(f'inventory.tsv repeats start {start_text}')
+        seen.add(start)
+        entries.append((start, size, row[class_at] if class_at is not None else ''))
+    return entries
+
+
 def module_code(root, components, coverage):
     """Map each module to {function start: (bytes, matched)} for its known first-party code.
 
@@ -345,6 +436,7 @@ def module_code(root, components, coverage):
     module's inventory packet that is not registered to a library or another module.
     An inventory whose records.json names packets in replaces_scope_of hides those packets.
     """
+    root = Path(root).resolve()
     code = {c['id']: {} for c in components}
     registered = set()
     for w in coverage['windows']:
@@ -353,23 +445,28 @@ def module_code(root, components, coverage):
             if 'dependency' not in w:
                 code[w['component']][w['start']] = (w['bytes'], w['relocation_qualified'])
     paths = sorted((root / 'research/work-items').glob('*-inventory/inventory.tsv'))
+    discovered = {path.parent.name for path in paths}
     replaced = set()
     for path in paths:
-        records = path.parent / 'records.json'
-        if INVENTORY_PACKET.fullmatch(path.parent.name) and records.is_file():
-            data = json.loads(records.read_text(encoding='utf-8'))
-            if isinstance(data, dict):
-                replaced.update(data.get('replaces_scope_of', []))
+        for hidden in _replaced_packets(root, path):
+            if hidden not in discovered:
+                raise ValueError(f'Invalid inventory packet {path.parent.name}: '
+                                 f'replaces_scope_of names undiscovered packet {hidden}')
+            replaced.add(hidden)
+    inventoried = {c['id']: {} for c in components}
     for path in paths:
         packet = INVENTORY_PACKET.fullmatch(path.parent.name)
         if not packet or packet[1] not in code or path.parent.name in replaced:
             continue
-        with path.open(encoding='utf-8', newline='') as stream:
-            for row in csv.DictReader(stream, delimiter='\t', quoting=csv.QUOTE_NONE):
-                owner_class = next((row[k] for k in ('ownership_status', 'ownership_class', 'class', 'scope') if k in row), '')
-                start = int(row.get('start_va') or row['start'], 16)
-                if start not in registered and not owner_class.startswith(NOT_OWNED):
-                    code[packet[1]][start] = (int(row['size']), False)
+        for start, size, owner_class in _inventory_entries(root, path):
+            if start in registered or owner_class.startswith(NOT_OWNED):
+                continue
+            previous = inventoried[packet[1]].setdefault(start, size)
+            if previous != size:
+                raise ValueError(f'Invalid inventory packet {path.parent.name}: '
+                                 f'start {start:#x} already inventoried for '
+                                 f'{packet[1]} with size {previous}, not {size}')
+            code[packet[1]][start] = (size, False)
     return code
 
 
