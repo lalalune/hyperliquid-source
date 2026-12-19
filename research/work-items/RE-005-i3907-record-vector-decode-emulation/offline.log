@@ -1,0 +1,17 @@
+$ python3 -B research/work-items/RE-005-i3907-record-vector-decode-emulation/verify.py
+OK: 308 rows from 2 #115 vector decoders with real record elements; 6 target mutants detected
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-record-vector-decode-emulation/rust_mutants.py
+no up-front slot claim and no refund -> thread 'record_vectors_match_node115_result_cursor_budget_and_allocation' panicked at tests/record_vector_decode_emulation_115.rs:185:13: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test record_vector_deco
+no per-element refund -> thread 'record_vectors_match_node115_result_cursor_budget_and_allocation' panicked at tests/record_vector_decode_emulation_115.rs:190:59: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test record_vector_deco
+up-front claim charged at the element's own size minus one -> thread 'record_vectors_match_node115_result_cursor_budget_and_allocation' panicked at tests/record_vector_decode_emulation_115.rs:219:9: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test record_vector_decod
+preallocation bound halved -> thread 'record_vectors_match_node115_result_cursor_budget_and_allocation' panicked at tests/record_vector_decode_emulation_115.rs:185:13: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test record_vector_deco
+killed 4 of 4 Rust mutants
+exit 0
+$ (cd src/bincode-fork && cargo test --offline --test record_vector_decode_emulation_115)
+test record_vectors_match_node115_result_cursor_budget_and_allocation ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python 3.12.3 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
