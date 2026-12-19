@@ -165,6 +165,13 @@ fn running_node_follows_the_gossip_override() {
 #[test]
 fn live_and_incomplete_invocations_are_refused() {
     let dir = Dir::new("refused");
+    // run-validator first loads {HOME}/hl/hyperliquid_data/node_config.json (hl_node.rs:444).
+    fs::create_dir_all(dir.0.join("hl/hyperliquid_data")).unwrap();
+    fs::write(
+        dir.0.join("hl/hyperliquid_data/node_config.json"),
+        br#"{"key":"0x0000000000000000000000000000000000000000000000000000000000000001"}"#,
+    )
+    .unwrap();
     for (args, code, message) in [
         (&["run-non-validator", "--data-dir", "data"][..], 4, "non-validator startup failed"),
         (&["run-validator", "--data-dir", "data"], 3, "live peer networking is disabled"),

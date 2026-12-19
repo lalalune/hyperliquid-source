@@ -1,0 +1,69 @@
+{
+ "assertion": {
+  "length": 180,
+  "poller_fde": [
+   "0x2aeaef0",
+   "0x2af0654"
+  ],
+  "site": "0x2aee5d9",
+  "text_va": "0x605ea0"
+ },
+ "corruption_controls": [
+  {
+   "control": "missing-field name length 3 -> 10 (sentry_ips required)",
+   "outcome": "rejected: missing field names [(9569386, 10)]",
+   "patch_va": "0x5263e39"
+  },
+  {
+   "control": "fixed-hash prefix 0x7830 -> 0x5830 (\"0X\")",
+   "outcome": "rejected: hex visitor lacks 'cmp word ptr [rsi], 0x7830'",
+   "patch_va": "0x4ef71ba"
+  },
+  {
+   "control": "sentry default pointer 1 -> 4",
+   "outcome": "rejected: default block ['xor eax, eax', 'mov r15, qword ptr [rsp + 8]', 'cmp r15, rcx', 'cmove r15, rax', 'mov ecx, 4', 'cmove r13, rcx', 'mov rbx, qword ptr [rsp + 0xd8]', 'cmove rbx, rax', 'mov byte ptr [rsp + 0x60], dl']",
+   "patch_va": "0x526387d"
+  },
+  {
+   "control": "sentry limit length 0x25 -> 0x24",
+   "outcome": "rejected: sentry limit sites",
+   "patch_va": "0x52636cc"
+  },
+  {
+   "control": "assertion text byte changed",
+   "outcome": "rejected: assertion text",
+   "patch_va": "0x605eb2"
+  }
+ ],
+ "duplicate_field": [
+  "key",
+  "sentry_ips"
+ ],
+ "key_decoder": {
+  "deserialize_str": "0x525f7d0",
+  "length": "exactly 2*32 after the prefix",
+  "prefix": "0x (word 0x7830, lowercase only)",
+  "visit_str": [
+   "0x4ef71b0",
+   "0x4ef72b8"
+  ]
+ },
+ "missing_field": [
+  "key"
+ ],
+ "rust_cross_check": "WRITE_ASSERTION, node_config.json path and sentry message equal the #115 bytes",
+ "sentry_default": "absent (cap word i64::MIN) -> cap 0, ptr 1, len 0: Vec::<Ipv4Addr>::new()",
+ "sentry_limit_sites": [
+  "0x52636c5",
+  "0x5263dcb"
+ ],
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "unknown_field_templates_seen": 2,
+ "visitor_fde": [
+  "0x52633c0",
+  "0x526421c"
+ ]
+}

@@ -15,6 +15,13 @@ fn dry_run_uses_the_working_directory_override_before_restoring_state() {
     let dir =
         std::env::temp_dir().join(format!("hl-gossip-override-{}-{nonce}", std::process::id()));
     fs::create_dir(&dir).unwrap();
+    // run-validator first loads {HOME}/hl/hyperliquid_data/node_config.json (hl_node.rs:444).
+    fs::create_dir_all(dir.join("hl/hyperliquid_data")).unwrap();
+    fs::write(
+        dir.join("hl/hyperliquid_data/node_config.json"),
+        br#"{"key":"0x0000000000000000000000000000000000000000000000000000000000000001"}"#,
+    )
+    .unwrap();
     let data = dir.join("state");
     let path = dir.join("override_gossip_config.json");
     let run = |chain, command| {

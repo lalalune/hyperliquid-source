@@ -46,6 +46,8 @@ node115-startup-output = { path = "../node115-startup-output" }
 secp256k1 = { path = "../node115-consensus/vendor/secp256k1-0.29.0", features = ["recovery"] }
 serde = { path = "../node-runtime/vendor/serde-1.0.229", features = ["derive"] }
 serde_json = { path = "../global-constants/vendor/serde_json-1.0.152" }
+# ValidatorConfig.key uses the fixed-hash decoder of #115 0x4ef71b0 (RE-012-i3927-validator-config-policy).
+impl-serde = { path = "../node115-risk-outcome-rmp/vendor/impl-serde-0.4.0" }
 vaults = { path = "../vaults" }
 node115-abstraction-kind-decoder = { path = "../node115-abstraction-kind-decoder" }
 node115-bulk-path-tree = { path = "../node115-bulk-path-tree" }
