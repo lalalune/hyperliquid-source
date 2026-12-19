@@ -445,8 +445,16 @@ def parse_lsda(data, secs, fde):
 
 
 def callsite_witness(entries, site, length):
+    if type(site) is not int or type(length) is not int:
+        raise ValueError('call site and length must be exact ints')
     if length <= 0:
         raise ValueError('invalid call instruction length')
+    if type(entries) not in (list, tuple):
+        raise ValueError('call-site entries must be an exact sequence')
+    for entry in entries:
+        if type(entry) is not dict or 'start' not in entry or 'end' not in entry \
+                or type(entry['start']) is not int or type(entry['end']) is not int:
+            raise ValueError('call-site entries must hold exact start/end ints')
     partial = [e for e in entries if site < e['end'] and e['start'] < site + length
                and not (e['start'] <= site and site + length <= e['end'])]
     if partial:
@@ -458,6 +466,8 @@ def callsite_witness(entries, site, length):
 
 
 def map_copy(pos, src, dst, size, width=8):
+    if any(type(value) is not int for value in (pos, src, dst, size, width)):
+        raise ValueError('copy offsets must be exact ints')
     if width <= 0 or size < 0 or min(pos, src, dst) < 0 or not src <= pos or pos + width > src + size:
         raise ValueError('tracked value outside copied range')
     return dst + pos - src
@@ -628,19 +638,32 @@ def unsigned_model(n, small, wide, shift, tags):
     """A synthetic model for the selected little-endian integer writes."""
     if type(n) is not int or n < 0 or n >= (1 << 64):
         raise ValueError('integer outside unsigned 64-bit domain')
-    if small <= 0 or wide <= small or shift <= 0 or shift >= 64 or len(tags) != 3:
+    if any(type(value) is not int for value in (small, wide, shift)):
         raise ValueError('invalid encoding parameters')
+    if type(tags) not in (list, tuple) or len(tags) != 3:
+        raise ValueError('invalid encoding parameters')
+    if small <= 0 or wide <= small or wide > (1 << 16) or shift <= 0 or shift > 32:
+        raise ValueError('invalid encoding parameters')
+
+    def tag(index):
+        value = tags[index]
+        if type(value) is not int or not 0 <= value <= 255:
+            raise ValueError('encoding tags must be exact bytes')
+        return value
+
     if n < small:
         return bytes([n])
     if n < wide:
-        return bytes([tags[0]]) + n.to_bytes(2, 'little')
+        return bytes([tag(0)]) + n.to_bytes(2, 'little')
     if n < (1 << shift):
-        return bytes([tags[1]]) + n.to_bytes(4, 'little')
-    return bytes([tags[2]]) + n.to_bytes(8, 'little')
+        return bytes([tag(1)]) + n.to_bytes(4, 'little')
+    return bytes([tag(2)]) + n.to_bytes(8, 'little')
 
 
 def bucket_model(old_bucket, old_count, quotient, maximum):
     """Model selected bookkeeping after a nonzero-divisor quotient exists."""
+    if type(maximum) is not int or maximum < 0:
+        raise ValueError('bucket maximum must be an exact unsigned word')
     if any(type(x) is not int or x < 0 or x > maximum
            for x in (old_bucket, old_count, quotient)):
         raise ValueError('bucket value outside unsigned word')

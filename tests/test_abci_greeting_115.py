@@ -312,5 +312,23 @@ class ExactIntModelTest(unittest.TestCase):
         self.assertEqual(m.bucket_model(12, 0, 11, maximum), (12, 1))
 
 
+
+class ExactModelParameterTest(unittest.TestCase):
+    def test_encoding_parameters_exact(self):
+        self.assertEqual(m.unsigned_model(250, 251, 65536, 32, [251, 252, 253]).hex(), 'fa')
+        for args in ((70000, 251, 100000, 32, [1, 2, 3]),
+                     (300, 251, 65536, 32, 'abc'),
+                     (70000, 251, 65536, 32.0, [251, 252, 253])):
+            with self.assertRaises(ValueError):
+                m.unsigned_model(*args)
+        with self.assertRaises(ValueError):
+            m.bucket_model(4, 4, 4, 4.5)
+        with self.assertRaises(ValueError):
+            m.callsite_witness([{'start': 0}], 0, 4)
+        with self.assertRaises(ValueError):
+            m.callsite_witness([{'start': 0, 'end': 8}], 0, 1.5)
+        with self.assertRaises(ValueError):
+            m.map_copy(0.0, 0, 16, 8)
+
 if __name__ == '__main__':
     unittest.main()
