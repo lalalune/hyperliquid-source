@@ -53,11 +53,20 @@ MEMCPY_SLOT = 0x64DF508
 
 RETURN_PAIR = (2, 0)
 
+MASK64 = (1 << 64) - 1
+
 
 def _exact(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
     return value
+
+
+def _qword(value, name):
+    # Descriptor fields are native 64-bit qwords: only the low
+    # 64 bits exist at +0x00/+0x10, so a re-read wraps modulo
+    # 2**64. _exact still rejects bool/non-int first.
+    return _exact(value, name) & MASK64
 
 
 def _bytes_like(value, name):
@@ -144,9 +153,12 @@ def write_str(buf, payload, grow):
     """
     payload = _bytes_like(payload, "payload")
     # Capacity/length are descriptor qwords: re-read them exact
-    # before any store, in case they were mutated after Buffer().
-    _exact(buf.capacity, "capacity")
-    _exact(buf.length, "length")
+    # and masked to 64 bits before any store, in case they were
+    # mutated after Buffer(). E.g. capacity 1 << 64 is qword 0
+    # (must grow), capacity -1 is the huge qword MASK64 (must
+    # not grow), length (1 << 64) + 2 appends at offset 2.
+    buf.capacity = _qword(buf.capacity, "capacity")
+    buf.length = _qword(buf.length, "length")
     full_length = len(payload)
     header = header_bytes(full_length)
 
@@ -154,12 +166,16 @@ def write_str(buf, payload, grow):
         if buf.capacity - buf.length < n:
             buf.grow_requests.append((buf.length, n))
             grow(buf.length, n)
+            # The routine reloads the descriptor after growth;
+            # those fields are qwords again on re-read.
+            buf.capacity = _qword(buf.capacity, "capacity")
+            buf.length = _qword(buf.length, "length")
 
     def store(chunk):
         ensure(len(chunk))
         start = buf.length
         buf.data[start:start + len(chunk)] = chunk
-        buf.length += len(chunk)
+        buf.length = (buf.length + len(chunk)) & MASK64
 
     # Header: the first byte is stored alone; the length bytes
     # of the str 8 / str 16 / str 32 forms follow as one store
@@ -174,5 +190,5 @@ def write_str(buf, payload, grow):
         ensure(full_length)
         start = buf.length
         buf.data[start:start + full_length] = payload
-        buf.length += full_length
+        buf.length = (buf.length + full_length) & MASK64
     return RETURN_PAIR
