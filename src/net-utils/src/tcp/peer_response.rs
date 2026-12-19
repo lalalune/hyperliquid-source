@@ -229,9 +229,54 @@ where
     }
 }
 
+/// The consensus error with tag 0x12, `RpcNoPeerResponse` (Err serializer
+/// 0x5a72eb0, jump table 0x939740). The requester future 0x5a79730 stores
+/// it when no peer was selected (0x5a7a505) and when the select ends in an
+/// error (0x5a7a5d5), after dropping that error (RE-012-i3911-requester-outcome).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct NoPeerResponse;
+
+/// The requester's result after [`ask_peers`] and its select: the first
+/// response's payloads, or [`NoPeerResponse`] with no peer selected or when
+/// every asked peer failed. The futures the select left are dropped.
+pub fn requester_result<E, R>(
+    selected: Option<Result<(Vec<E>, R), PeerReply<E>>>,
+) -> Result<Vec<E>, NoPeerResponse> {
+    match selected {
+        Some(Ok((items, _left))) => Ok(items),
+        Some(Err(_)) | None => Err(NoPeerResponse),
+    }
+}
+
+/// The `Rpc requester response` record (label 0x93b6dd, writer 0x4e3e230
+/// called at 0x5a7a772 with the node lock held). It mirrors `Peer response`:
+/// a response gives its length and, unless it is empty, the hash of its last
+/// payload (element +0x190; flag 1, otherwise flag 0). The error is
+/// borrowed (flag 2).
+#[derive(Debug, PartialEq)]
+pub enum RequesterRecord<'a> {
+    Response { len: usize, last: Option<&'a Hash> },
+    NoPeerResponse,
+}
+
+/// The record #115 writes for `result`.
+pub fn requester_record<P, T>(
+    result: &Result<Vec<VerifiedPayload<P, T>>, NoPeerResponse>,
+) -> RequesterRecord<'_> {
+    match result {
+        Ok(items) => RequesterRecord::Response {
+            len: items.len(),
+            last: items.last().map(|item| &item.hash),
+        },
+        Err(NoPeerResponse) => RequesterRecord::NoPeerResponse,
+    }
+}
+
 #[cfg(test)]
 mod ask_producer_115;
 #[cfg(test)]
 mod replay_115;
+#[cfg(test)]
+mod requester_outcome_115;
 #[cfg(test)]
 mod select_ok_115;

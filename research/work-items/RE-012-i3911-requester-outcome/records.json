@@ -1,0 +1,488 @@
+{
+ "cases": [
+  {
+   "arc_count": 1,
+   "case": "empty_selection",
+   "done_byte": 1,
+   "entry": "0x5a7a4d6",
+   "frees": [
+    "state_e8:7"
+   ],
+   "kind": "empty",
+   "lock_after": 0,
+   "message": {
+    "context": true,
+    "word0": "0x8000000000000003"
+   },
+   "message_counter": 8,
+   "param": 0,
+   "pre_drop": [
+    "0x5052455f44524f50"
+   ],
+   "send_rdi_is_chan_0x80": true,
+   "send_rsi_is_message": true,
+   "state_0x120": 0,
+   "writer": {
+    "context_is_state_0x68": true,
+    "flag": 2,
+    "label": "Rpc requester response",
+    "last_hash": null,
+    "lock_byte": 1,
+    "result_tag": 18,
+    "rsi_is_lock_0x18": true,
+    "word": "&result"
+   }
+  },
+  {
+   "arc_count": 1,
+   "case": "empty_selection_spare_cap",
+   "done_byte": 1,
+   "entry": "0x5a7a4d6",
+   "frees": [
+    "peers:32",
+    "state_e8:7"
+   ],
+   "kind": "empty",
+   "lock_after": 0,
+   "message": {
+    "context": true,
+    "word0": "0x8000000000000003"
+   },
+   "message_counter": 8,
+   "param": 4,
+   "pre_drop": [
+    "0x5052455f44524f50"
+   ],
+   "send_rdi_is_chan_0x80": true,
+   "send_rsi_is_message": true,
+   "state_0x120": 0,
+   "writer": {
+    "context_is_state_0x68": true,
+    "flag": 2,
+    "label": "Rpc requester response",
+    "last_hash": null,
+    "lock_byte": 1,
+    "result_tag": 18,
+    "rsi_is_lock_0x18": true,
+    "word": "&result"
+   }
+  },
+  {
+   "arc_count": 1,
+   "case": "response_len0",
+   "done_byte": 1,
+   "entry": "0x5a7a48f",
+   "frees": [
+    "remaining:16",
+    "state_e8:7"
+   ],
+   "kind": "ok",
+   "lock_after": 0,
+   "message": {
+    "cap": 9,
+    "context": true,
+    "len": 0,
+    "ptr_is_items": true
+   },
+   "message_counter": 8,
+   "param": 0,
+   "pre_drop": [
+    "0x5052455f44524f50"
+   ],
+   "send_rdi_is_chan_0x80": true,
+   "send_rsi_is_message": true,
+   "state_0x120": 0,
+   "writer": {
+    "context_is_state_0x68": true,
+    "flag": 0,
+    "label": "Rpc requester response",
+    "last_hash": null,
+    "lock_byte": 1,
+    "result_tag": 46,
+    "rsi_is_lock_0x18": true,
+    "word": 0
+   }
+  },
+  {
+   "arc_count": 1,
+   "case": "response_len1",
+   "done_byte": 1,
+   "entry": "0x5a7a48f",
+   "frees": [
+    "remaining:16",
+    "state_e8:7"
+   ],
+   "kind": "ok",
+   "lock_after": 0,
+   "message": {
+    "cap": 9,
+    "context": true,
+    "len": 1,
+    "ptr_is_items": true
+   },
+   "message_counter": 8,
+   "param": 1,
+   "pre_drop": [
+    "0x5052455f44524f50"
+   ],
+   "send_rdi_is_chan_0x80": true,
+   "send_rsi_is_message": true,
+   "state_0x120": 0,
+   "writer": {
+    "context_is_state_0x68": true,
+    "flag": 1,
+    "label": "Rpc requester response",
+    "last_hash": "d449acb92215ed502901c9e6f6a4dc6d28e6856fb6754892becd148dee1b3e85",
+    "lock_byte": 1,
+    "result_tag": 46,
+    "rsi_is_lock_0x18": true,
+    "word": 1
+   }
+  },
+  {
+   "arc_count": 1,
+   "case": "response_len3",
+   "done_byte": 1,
+   "entry": "0x5a7a48f",
+   "frees": [
+    "remaining:16",
+    "state_e8:7"
+   ],
+   "kind": "ok",
+   "lock_after": 0,
+   "message": {
+    "cap": 9,
+    "context": true,
+    "len": 3,
+    "ptr_is_items": true
+   },
+   "message_counter": 8,
+   "param": 3,
+   "pre_drop": [
+    "0x5052455f44524f50"
+   ],
+   "send_rdi_is_chan_0x80": true,
+   "send_rsi_is_message": true,
+   "state_0x120": 0,
+   "writer": {
+    "context_is_state_0x68": true,
+    "flag": 1,
+    "label": "Rpc requester response",
+    "last_hash": "bddd3a6e5dab59fa05fa8fb0d789a3c2ad3c9982dcc4a368f3d5719f421ffda8",
+    "lock_byte": 1,
+    "result_tag": 46,
+    "rsi_is_lock_0x18": true,
+    "word": 3
+   }
+  },
+  {
+   "arc_count": 1,
+   "case": "select_err_0x10",
+   "done_byte": 1,
+   "entry": "0x5a7a516",
+   "frees": [
+    "err_a:3",
+    "err_b:4",
+    "state_e8:7"
+   ],
+   "kind": "err",
+   "lock_after": 0,
+   "message": {
+    "context": true,
+    "word0": "0x8000000000000003"
+   },
+   "message_counter": 8,
+   "param": 16,
+   "pre_drop": [
+    "0x5052455f44524f50"
+   ],
+   "send_rdi_is_chan_0x80": true,
+   "send_rsi_is_message": true,
+   "state_0x120": 0,
+   "writer": {
+    "context_is_state_0x68": true,
+    "flag": 2,
+    "label": "Rpc requester response",
+    "last_hash": null,
+    "lock_byte": 1,
+    "result_tag": 18,
+    "rsi_is_lock_0x18": true,
+    "word": "&result"
+   }
+  },
+  {
+   "arc_count": 1,
+   "case": "select_err_0x11",
+   "done_byte": 1,
+   "entry": "0x5a7a516",
+   "frees": [
+    "state_e8:7"
+   ],
+   "kind": "err",
+   "lock_after": 0,
+   "message": {
+    "context": true,
+    "word0": "0x8000000000000003"
+   },
+   "message_counter": 8,
+   "param": 17,
+   "pre_drop": [
+    "0x5052455f44524f50"
+   ],
+   "send_rdi_is_chan_0x80": true,
+   "send_rsi_is_message": true,
+   "state_0x120": 0,
+   "writer": {
+    "context_is_state_0x68": true,
+    "flag": 2,
+    "label": "Rpc requester response",
+    "last_hash": null,
+    "lock_byte": 1,
+    "result_tag": 18,
+    "rsi_is_lock_0x18": true,
+    "word": "&result"
+   }
+  },
+  {
+   "arc_count": 1,
+   "case": "select_err_0x13",
+   "done_byte": 1,
+   "entry": "0x5a7a516",
+   "frees": [
+    "err_a:3",
+    "state_e8:7"
+   ],
+   "kind": "err",
+   "lock_after": 0,
+   "message": {
+    "context": true,
+    "word0": "0x8000000000000003"
+   },
+   "message_counter": 8,
+   "param": 19,
+   "pre_drop": [
+    "0x5052455f44524f50"
+   ],
+   "send_rdi_is_chan_0x80": true,
+   "send_rsi_is_message": true,
+   "state_0x120": 0,
+   "writer": {
+    "context_is_state_0x68": true,
+    "flag": 2,
+    "label": "Rpc requester response",
+    "last_hash": null,
+    "lock_byte": 1,
+    "result_tag": 18,
+    "rsi_is_lock_0x18": true,
+    "word": "&result"
+   }
+  },
+  {
+   "arc_count": 1,
+   "case": "select_err_0x14",
+   "done_byte": 1,
+   "entry": "0x5a7a516",
+   "frees": [
+    "state_e8:7"
+   ],
+   "kind": "err",
+   "lock_after": 0,
+   "message": {
+    "context": true,
+    "word0": "0x8000000000000003"
+   },
+   "message_counter": 8,
+   "param": 20,
+   "pre_drop": [
+    "0x5052455f44524f50"
+   ],
+   "send_rdi_is_chan_0x80": true,
+   "send_rsi_is_message": true,
+   "state_0x120": 0,
+   "writer": {
+    "context_is_state_0x68": true,
+    "flag": 2,
+    "label": "Rpc requester response",
+    "last_hash": null,
+    "lock_byte": 1,
+    "result_tag": 18,
+    "rsi_is_lock_0x18": true,
+    "word": "&result"
+   }
+  },
+  {
+   "arc_count": 1,
+   "case": "select_err_0x20",
+   "done_byte": 1,
+   "entry": "0x5a7a516",
+   "frees": [
+    "err_a:3",
+    "state_e8:7"
+   ],
+   "kind": "err",
+   "lock_after": 0,
+   "message": {
+    "context": true,
+    "word0": "0x8000000000000003"
+   },
+   "message_counter": 8,
+   "param": 32,
+   "pre_drop": [
+    "0x5052455f44524f50"
+   ],
+   "send_rdi_is_chan_0x80": true,
+   "send_rsi_is_message": true,
+   "state_0x120": 0,
+   "writer": {
+    "context_is_state_0x68": true,
+    "flag": 2,
+    "label": "Rpc requester response",
+    "last_hash": null,
+    "lock_byte": 1,
+    "result_tag": 18,
+    "rsi_is_lock_0x18": true,
+    "word": "&result"
+   }
+  }
+ ],
+ "controls": [
+  {
+   "changed_cases": [
+    "empty_selection",
+    "empty_selection_spare_cap"
+   ],
+   "name": "empty_tag_0x13",
+   "sites": [
+    {
+     "new": "41b613",
+     "old": "41b612",
+     "va": "0x5a7a505"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "select_err_0x10",
+    "select_err_0x11",
+    "select_err_0x13",
+    "select_err_0x14",
+    "select_err_0x20"
+   ],
+   "name": "error_tag_0x13",
+   "sites": [
+    {
+     "new": "41b613",
+     "old": "41b612",
+     "va": "0x5a7a5d5"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "response_len0",
+    "response_len1",
+    "response_len3"
+   ],
+   "name": "record_ok_tag",
+   "sites": [
+    {
+     "new": "80bc24080200002f",
+     "old": "80bc24080200002e",
+     "va": "0x5a7a699"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "response_len1",
+    "response_len3"
+   ],
+   "name": "record_first_hash",
+   "sites": [
+    {
+     "new": "4869d200000000",
+     "old": "4869d2b0010000",
+     "va": "0x5a7a6c6"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "empty_selection",
+    "empty_selection_spare_cap",
+    "select_err_0x10",
+    "select_err_0x11",
+    "select_err_0x13",
+    "select_err_0x14",
+    "select_err_0x20"
+   ],
+   "name": "message_niche",
+   "sites": [
+    {
+     "new": "498d4d04",
+     "old": "498d4d03",
+     "va": "0x5a7a8bd"
+    }
+   ]
+  }
+ ],
+ "executed_instructions": 206,
+ "function": "0x5a79730",
+ "hashes": {
+  "item0": "d449acb92215ed502901c9e6f6a4dc6d28e6856fb6754892becd148dee1b3e85",
+  "item1": "2e6709af8dbfe7cd5abb2f716924848e527b4486c30c4509b0e4aa8171987335",
+  "item2": "bddd3a6e5dab59fa05fa8fb0d789a3c2ad3c9982dcc4a368f3d5719f421ffda8"
+ },
+ "static": {
+  "calls": {
+   "0x5a7a1b7": "0x4f266f0",
+   "0x5a7a674": "0x5a59800",
+   "0x5a7a772": "0x4e3e230",
+   "0x5a7a968": "0x581b6b0"
+  },
+  "peer_read": {
+   "callee": "0x4f266f0",
+   "callee_profile_byte_test": "807e2000",
+   "label": "rpc_client_get_peers",
+   "len_store": "48c784249000000014000000",
+   "tag_store": "48c784248000000000000000"
+  },
+  "record_label": {
+   "lea": "0x5a7a70d",
+   "len_store": "48c784248800000016000000",
+   "text": "Rpc requester response",
+   "va": "0x93b6dd"
+  },
+  "variants": {
+   "0x10": {
+    "literal": "Equivocation",
+    "target": "0x5a73319"
+   },
+   "0x11": {
+    "literal": "RpcNotFound",
+    "target": "0x5a73b96"
+   },
+   "0x12": {
+    "literal": "RpcNoPeerResponse",
+    "target": "0x5a73e79"
+   },
+   "0x13": {
+    "literal": "RpcPeer",
+    "target": "0x5a742fa"
+   },
+   "0x14": {
+    "literal": "RpcBadResponse",
+    "target": "0x5a73c9f"
+   },
+   "0x20": {
+    "literal": "RpcRequest",
+    "target": "0x5a73f39"
+   }
+  }
+ },
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "vectors_sha256": "4e929bf87da7c762a1b53b76dfa004e79d9c8851f094864e41d0fd4a876d7895"
+}
