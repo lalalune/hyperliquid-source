@@ -40,15 +40,38 @@ def _exact(value, name):
 
 
 def _bytes_like(value, name):
-    if not isinstance(value, (bytes, bytearray, memoryview)):
+    # Exact buffer spellings only: a bytes/bytearray subclass can
+    # lie through __len__/__getitem__ about the character bytes
+    # the concatenation reads.
+    if type(value) not in (bytes, bytearray, memoryview):
         raise ValueError("%s must be a bytes-like buffer" % name)
     return bytes(value)
+
+
+def _exact_string(string, name):
+    # A string object is the documented plain dict: a dict
+    # subclass can answer bytes/capacity/sso inconsistently
+    # across the path-choice reads.
+    if type(string) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return string
+
+
+def _sso(string):
+    # sso is the short-string flag, an exact bool: a truthy
+    # "false" took the SSO arm (capacity 15, inline copy) for a
+    # heap string and a falsy [] the heap arm for an SSO one.
+    value = string["sso"]
+    if type(value) is not bool:
+        raise ValueError("sso must be an exact bool")
+    return value
 
 
 
 def capacity(string):
     # Capacity is the qword at +0x10 (heap form).
-    if string["sso"]:
+    _exact_string(string, "string")
+    if _sso(string):
         return SSO_CAPACITY
     return _exact(string["capacity"], "capacity") & ((1 << 64) - 1)
 
@@ -57,6 +80,8 @@ def make_string(data, capacity=None, sso=None):
     data = _bytes_like(data, "string data")
     if sso is None:
         sso = len(data) <= SSO_CAPACITY
+    elif type(sso) is not bool:
+        raise ValueError("sso must be an exact bool")
     if capacity is not None:
         capacity = _exact(capacity, "capacity")
     return {"bytes": data,
@@ -85,6 +110,8 @@ def concat(lhs, rhs):
     insert path, where the routine move-constructs the result out of
     rhs and leaves rhs's fields unpinned.
     """
+    _exact_string(lhs, "lhs")
+    _exact_string(rhs, "rhs")
     lhs_bytes = _bytes_like(lhs["bytes"], "lhs bytes")
     rhs_bytes = _bytes_like(rhs["bytes"], "rhs bytes")
     total = len(lhs_bytes) + len(rhs_bytes)
@@ -93,14 +120,15 @@ def concat(lhs, rhs):
         rhs_capacity = capacity(rhs)
         if total <= rhs_capacity:
             result = make_string(lhs_bytes + rhs_bytes,
-                                 0 if rhs["sso"] else rhs_capacity, rhs["sso"])
+                                 0 if _sso(rhs) else rhs_capacity,
+                                 _sso(rhs))
             return result, "insert", dict(lhs), "moved_from"
     if total > MAX_SIZE:
         raise LengthError("basic_string::append")
 
     # 0x5d5abd5 tests the pointer returned by _M_append. A short heap
     # string keeps its allocation. Both copy paths join at 0x5d5abe9.
-    if lhs["sso"] and total <= SSO_CAPACITY:
+    if _sso(lhs) and total <= SSO_CAPACITY:
         result = make_string(lhs_bytes + rhs_bytes)
     else:
         cap = _grown_capacity(lhs_capacity, total)
