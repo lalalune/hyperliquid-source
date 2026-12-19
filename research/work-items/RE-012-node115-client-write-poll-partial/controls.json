@@ -74,5 +74,30 @@
     "    let limit = duration_from_seconds(seconds);\n    let output = timeout(limit, operation)"
    ]
   ]
+ },
+ "anyhow_format_args": {
+  "features": "write,wframe,wconnect",
+  "edits": [
+   [
+    "net-utils/src/tcp/client.rs",
+    "Error::msg(format!(\n            \"{} @@ [self.desc: {:?}]\",\n            LimitedDisplay(format_args!(\"TcpClient not connected\")),\n            LimitedDisplay(&self.description)\n        ))",
+    "anyhow::anyhow!(\n            \"{} @@ [self.desc: {:?}]\",\n            LimitedDisplay(format_args!(\"TcpClient not connected\")),\n            LimitedDisplay(&self.description)\n        )"
+   ]
+  ]
+ },
+ "anyhow_format_args_not_inline_always": {
+  "features": "write,wframe,wconnect",
+  "edits": [
+   [
+    "net-utils/src/tcp/client.rs",
+    "Error::msg(format!(\n            \"{} @@ [self.desc: {:?}]\",\n            LimitedDisplay(format_args!(\"TcpClient not connected\")),\n            LimitedDisplay(&self.description)\n        ))",
+    "anyhow::anyhow!(\n            \"{} @@ [self.desc: {:?}]\",\n            LimitedDisplay(format_args!(\"TcpClient not connected\")),\n            LimitedDisplay(&self.description)\n        )"
+   ],
+   [
+    "net-utils/src/tcp/client.rs",
+    "    #[inline(always)]\n    fn disconnected",
+    "    fn disconnected"
+   ]
+  ]
  }
 }
