@@ -133,3 +133,31 @@ def test_native_width_exactness_2300():
     else:
         raise AssertionError("accepted bool capacity")
     assert vec.size == 1
+
+
+def test_exact_groups_vector_and_capacity_bound():
+    for bad_groups in ({"a": 1}, "ab", (OptionGroup("a", 0, 0, 0),),
+                       [object()], [OptionGroup("a", 0, 0, 0), object()]):
+        vec = GroupVector()
+        vec.register("a", 0x20, 0x1000, 1)
+        vec.groups = bad_groups
+        for read in (lambda: vec.size, lambda: vec.byte_size,
+                     lambda: vec.register("b", 0x20, 0x1000, 1)):
+            try:
+                read()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("malformed groups accepted")
+        assert vec.capacity == 1
+    # A capacity above MAX_SIZE is a broken vector triple, not a
+    # growth state: refuse before anything moves.
+    vec = GroupVector()
+    vec.capacity = MAX_SIZE + 1
+    try:
+        vec.register("a", 0x20, 0x1000, 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("capacity above MAX_SIZE accepted")
+    assert vec.size == 0 and vec.capacity == MAX_SIZE + 1
