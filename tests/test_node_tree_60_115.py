@@ -170,6 +170,52 @@ def main():
     check("memoryview heap string frees capacity + 1",
           ("string", "Z'", "A", 17) in teardown(made))
 
+    # Exact node/string shapes: a Node subclass or duck object
+    # spells the fields the walk frees/copies, a bytes subclass
+    # spells a string, and a non-string name crashes raw.
+    class LyingNode(Node):
+        pass
+
+    class LyingBytes(bytes):
+        pass
+
+    for bad_name in (7, b"A", None):
+        try:
+            Node(bad_name)
+            check("non-string name refused", False)
+        except ValueError:
+            check("non-string name refused", True)
+    for bad in (LyingNode("A"), "node", {"name": "A"}):
+        for fn in (lambda b=bad: teardown(b),
+                   lambda b=bad: copy_tree(b, "R")):
+            try:
+                fn()
+                check("malformed node refused", False)
+            except ValueError:
+                check("malformed node refused", True)
+    try:
+        teardown(Node("A", child=LyingNode("C")))
+        check("subclass child refused", False)
+    except ValueError:
+        check("subclass child refused", True)
+    try:
+        copy_tree(Node("A", next_node=LyingNode("B")), "R")
+        check("subclass sibling refused", False)
+    except ValueError:
+        check("subclass sibling refused", True)
+    try:
+        construct_string(LyingBytes(b"0123456789abcdef"))
+        check("bytes subclass string refused", False)
+    except ValueError:
+        check("bytes subclass string refused", True)
+    mutated = Node("A")
+    mutated.name = 7
+    try:
+        teardown(mutated)
+        check("mutated name refused", False)
+    except ValueError:
+        check("mutated name refused", True)
+
     print("%d checks pass" % len(CHECKS))
 
 

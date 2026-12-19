@@ -41,7 +41,10 @@ def _exact_dword(value, name):
 def _bytes_like(value, name):
     # A raw byte string: list spellings refuse, multi-byte-format
     # memoryviews are measured in underlying bytes, not elements.
-    if not isinstance(value, (bytes, bytearray, memoryview)):
+    # Exact byte buffers only: a bytes/bytearray subclass can lie
+    # about the string it spells; a multi-byte-format memoryview
+    # still measures in underlying bytes, as pinned.
+    if type(value) not in (bytes, bytearray, memoryview):
         raise ValueError("%s must be a byte buffer" % name)
     return bytes(value)
 
@@ -51,6 +54,8 @@ class Node:
 
     def __init__(self, name, tag=0, link=None, next_node=None,
                  child=None, s20=b"", s40=b""):
+        if type(name) is not str:
+            raise ValueError("node name must be an exact string")
         self.name = name
         self.tag = _exact_dword(tag, "tag")
         self.link = link
@@ -91,6 +96,18 @@ def _require(node, field):
     return value
 
 
+def _exact_node(node):
+    # Nodes are exact Node records: a subclass or duck object
+    # spells name/tag/child/next/strings through properties the
+    # walk would free or copy as if they were the node's fields,
+    # and a mutated non-string name crashes raw on the copy.
+    if type(node) is not Node:
+        raise ValueError("node must be an exact Node")
+    if type(node.name) is not str:
+        raise ValueError("node name must be an exact string")
+    return node
+
+
 def teardown(head):
     """Model of 0x5d4cfd0. Returns the ordered freed-block list.
 
@@ -109,6 +126,7 @@ def teardown(head):
     def walk(node):
         if node is None:
             return
+        _exact_node(node)
         if id(node) in seen:
             raise ValueError("cycle in tree: %r revisited" % node.name)
         seen.add(id(node))
@@ -145,6 +163,7 @@ def copy_tree(head, link):
     def build(source, link_value):
         if source is None:
             return None
+        _exact_node(source)
         if id(source) in seen:
             raise ValueError("cycle in tree: %r revisited" % source.name)
         seen.add(id(source))
@@ -157,6 +176,7 @@ def copy_tree(head, link):
         previous = result
         sibling = source.next
         while sibling is not None:
+            _exact_node(sibling)
             if id(sibling) in seen:
                 raise ValueError(
                     "cycle in tree: %r revisited" % sibling.name)
