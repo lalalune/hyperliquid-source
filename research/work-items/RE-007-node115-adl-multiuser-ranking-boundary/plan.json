@@ -1,0 +1,62 @@
+{
+  "schema": "re007-adl-multiuser-ranking-plan-v1",
+  "task_id": "RE-007",
+  "component_id": "risk",
+  "bounded_question": "Does an independently authored, target-grounded reconstruction of the node #115 multi-user auto-deleveraging ranking loop at 0x446c200 (24,065 bytes) account for candidate selection, ordering, deficit budgeting, units, called helpers, and unknown branches?",
+  "target": {
+    "release": "Linux x86-64 hl-node #115",
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size_bytes": 105896032
+  },
+  "source_commit": "25c55fd3c2f99d70984c6934ba8aa517ee2ea7c7",
+  "claim_status": {
+    "queue_and_census_facts": "observation",
+    "case_questions": "inference",
+    "target_behavior": "unresolved_not_run"
+  },
+  "authorization": {
+    "target_execution": "not_authorized",
+    "execution_approval_required": true,
+    "target_artifact_hydration": "not_done",
+    "network_access_required": false,
+    "github_issues_comments_or_prs": "none",
+    "gate_effect": "none"
+  },
+  "scope": {
+    "included": [
+      "Static justification from docs/TASKS.md RE-007 and docs/PROGRESS.md census rows",
+      "Overlap review against existing RE-007 work items and open pull requests",
+      "Digest-pinned 12-case offline fixture plan for caller loop 0x446c200",
+      "Offline manifest, schema, digest, not-run boundary, and mutation controls"
+    ],
+    "excluded": [
+      "Executing the captured node or any target machine code",
+      "Hydrating or downloading the Git LFS node artifact",
+      "Disassembling or reconstructing 0x446c200 bytes beyond existing cited observations",
+      "Claiming helper semantics, ADL completion, or any component gate",
+      "Opening or editing GitHub issues, comments, or pull requests"
+    ]
+  },
+  "preconditions_before_any_run": [
+    "Separate explicit execution approval under the RE-003 offline differential protocol",
+    "Hydrated artifacts/node/115/hl-node matching the pinned SHA-256 and byte size",
+    "Verified immutable manifest for every constructed fixture input and expected observation",
+    "No network, signing keys, chain traffic, or live validator side effects"
+  ],
+  "fixture_ids": [
+    "adl-rank-01-empty-candidate-set",
+    "adl-rank-02-single-underwater-opposite-side",
+    "adl-rank-03-same-side-exclusion",
+    "adl-rank-04-ranked-product-ordering",
+    "adl-rank-05-tie-break-user-order",
+    "adl-rank-06-zero-equity-boundary",
+    "adl-rank-07-deficit-budget-partial-fill",
+    "adl-rank-08-deficit-budget-exhausted",
+    "adl-rank-09-isolated-position-exclusion",
+    "adl-rank-10-notional-overflow-branch",
+    "adl-rank-11-residual-account-handoff",
+    "adl-rank-12-missing-oracle-panic-location"
+  ],
+  "next_concrete_question": "When the pinned node #115 artifact and separate execution approval are available, what exact state layout, unit convention, comparison order, helper call sequence, and unknown branches govern the 0x446c200 candidate loop from input to residual output?"
+}
