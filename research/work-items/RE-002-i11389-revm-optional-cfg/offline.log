@@ -1,0 +1,34 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+$ sh research/work-items/RE-002-i11389-revm-optional-cfg/build.sh $TMPDIR/rv/b8 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 0.73s
+exit 0
+$ python3 -B research/work-items/RE-002-i11389-revm-optional-cfg/census.py --generate $TMPDIR/rv/b7/x86_64-unknown-linux-gnu/release/deps $TMPDIR/rv/b8/x86_64-unknown-linux-gnu/release/deps
+11 windows, 10822 bytes, 10046 raw-equal, 6 compiled bodies, 22 same-name same-length bodies of other contexts rejected
+exit 0
+$ python3 -B research/work-items/RE-002-i11389-revm-optional-cfg/census.py --rebuild $TMPDIR/rv/b8/x86_64-unknown-linux-gnu/release/deps
+fresh build contains all 6 bodies
+11 windows, 10822 bytes, 10046 raw-equal, 6 compiled bodies, 22 same-name same-length bodies of other contexts rejected
+exit 0
+$ python3 -B research/work-items/RE-002-i11389-revm-optional-cfg/census.py
+11 windows, 10822 bytes, 10046 raw-equal, 6 compiled bodies, 22 same-name same-length bodies of other contexts rejected
+exit 0
+$ cd research/work-items/RE-002-i11389-revm-optional-cfg/harness && CARGO_TARGET_DIR=$TMPDIR/rv/pf cargo +1.95.0 run -q --release --locked --offline --example layout -p hl_node115_revm_w18_lib 2>&1 | grep -v -E "^(warning|note)" | tail -1
+size_of CfgEnv 0x70, context: cfg 0x200 gas_params 0x250 journal inner 0x270
+exit 0
+$ rm -rf $TMPDIR/rv/nf && cp -r research/work-items/RE-002-i11389-revm-optional-cfg/harness $TMPDIR/rv/nf && cp research/work-items/RE-002-i11389-revm-lazy-opcodes/harness/lib_revm/Cargo.toml $TMPDIR/rv/nf/lib_revm/Cargo.toml && diff research/work-items/RE-002-i11389-revm-optional-cfg/harness/lib_revm/Cargo.toml $TMPDIR/rv/nf/lib_revm/Cargo.toml; cd $TMPDIR/rv/nf && CARGO_TARGET_DIR=$TMPDIR/rv/pn cargo +1.95.0 run -q --release --offline --example layout -p hl_node115_revm_w18_lib 2>&1 | grep -v -E "^(warning|note)" | tail -1
+13c13
+< revm = { version = "=41.0.0", features = ["std", "c-kzg", "blst", "secp256k1", "asm-keccak", "serde", "optional_balance_check", "optional_block_gas_limit", "optional_eip3541", "optional_eip3607", "optional_eip7623", "optional_no_base_fee", "optional_priority_fee_check", "optional_fee_charge"] }
+---
+> revm = { version = "=41.0.0", features = ["std", "c-kzg", "blst", "secp256k1", "asm-keccak", "serde"] }
+size_of CfgEnv 0x68, context: cfg 0x200 gas_params 0x250 journal inner 0x268
+exit 0
+$ overlaps.py
+exit 0
