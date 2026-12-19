@@ -1,0 +1,33 @@
+{
+ "target": {
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "windows": [
+  {
+   "id": "node115-re006-okname-4497070",
+   "label": "owned order-kind display name constructor (Limit, Market, Take Profit Market, ..., Trailing Stop Market) -> String, called through a GOT slot by the open-order row writers (0x4497070)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 71921776,
+   "end": 71922432,
+   "target_body_sha256": "ea83e8984444bdd93b4ac54497b110752b22bf32db0a3fb1091b04ac5ccbf77f",
+   "source": {
+    "path": "research/work-items/RE-006-node115-order-kind-name/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "819239e98df191e6e19cc90911442e20c6f16fc06c583dd26c50f488f4d668a2"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete node #115 .text FDE, rustc 1.95.0 ThinLTO rebuild, literals compared",
+   "evidence": "research/work-items/RE-006-node115-order-kind-name/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-order-kind-name/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
