@@ -521,7 +521,9 @@ mod tests {
             let states = s.spot.user_states.entry(address(who)).or_default();
             for row in rows.split(',').filter(|row| !row.is_empty()) {
                 let v: Vec<u64> = row.split(':').map(|x| x.parse().unwrap()).collect();
-                states.insert(v[0] as usize, SpotBalance { total: v[1], hold: v[2], entry_ntl: 0 });
+                // The settle packet adds the third value (entry_ntl); the body packet has none.
+                let entry_ntl = v.get(3).copied().unwrap_or(0);
+                states.insert(v[0] as usize, SpotBalance { total: v[1], hold: v[2], entry_ntl });
             }
         }
         let marks = f[2].split(',').filter(|_| f[2] != "-");
@@ -614,5 +616,94 @@ mod tests {
             ("tag", 784),
         ];
         assert_eq!(counts, want.into_iter().collect(), "1,654 rows, 1,108 compared");
+    }
+    /// Vectors emulated from #115 bytes: research/work-items/RE-004-i3908-spot-send-settle.
+    const SETTLE_STATES: &str =
+        include_str!("../../../research/work-items/RE-004-i3908-spot-send-settle/states.tsv");
+    const SETTLE_CASES: &str =
+        include_str!("../../../research/work-items/RE-004-i3908-spot-send-settle/cases.tsv");
+
+    /// A balance row as the settle packet prints it: `total:hold:entry_ntl`, `-` for no row of
+    /// the token, `absent` for no spot user.
+    fn settle_row(s: &State, user: Address, token: usize) -> String {
+        match s.spot.user_states.get(&user) {
+            None => "absent".into(),
+            Some(rows) => rows.get(&token).map_or("-".into(), |b| format!("{}:{}:{}", b.total, b.hold, b.entry_ntl)),
+        }
+    }
+
+    /// Every row of the body packet that passed the balance check, now run by #115 from
+    /// 0x2bfdc01 to the return of 0x2bfd360: the fee payment 0x2bfc4e0, the hold 0x3bf4b00,
+    /// the debit 0x3bfa910 and the credit 0x2c01920. The balance rows #115 leaves for the
+    /// sender and the receiver are compared with those hl-node leaves.
+    #[test]
+    fn spot_send_settles_as_0x2bfd360() {
+        let states: BTreeMap<&str, &str> =
+            SETTLE_STATES.lines().skip(1).map(|line| (line.split('\t').next().unwrap(), line)).collect();
+        let mut counts = BTreeMap::<&str, usize>::new();
+        for line in SETTLE_CASES.lines().skip(1) {
+            let f: Vec<&str> = line.split('\t').collect();
+            let state = states[f[0]];
+            if !state.ends_with("\t-") {
+                *counts.entry("not stored").or_default() += 1;
+                continue;
+            }
+            let (mut s, marks, native) = body_state(state);
+            let (sender, to) = (address(f[1]), address(f[4]));
+            let unpaid = marks.get(&sender) == Some(&1);
+            let (token, amount) = (utf8(f[2]), utf8(f[3]));
+            let context = format!("{} {} {token:?} {amount:?} -> {}: #115 {}", f[0], f[1], f[4], f[5..].join(" "));
+            let request = Send { destination: crate::engine::format_hex_20(&to), token, amount, time: 0 };
+            let passed: BTreeMap<&str, u64> =
+                f[6].split(':').map(|kv| kv.split_once('=').unwrap()).map(|(k, v)| (k, v.parse().unwrap())).collect();
+            let token = passed["token"] as usize;
+            let before = (settle_row(&s, sender, token), settle_row(&s, to, token));
+            let got = send(&s.house, &mut s.spot, &s.ids, &s.vaults, native, (sender, unpaid), &request);
+            let after = (settle_row(&s, sender, token), settle_row(&s, to, token));
+            let kind = match (f[5], passed["fee"], passed["mode"]) {
+                ("tag:0x1a2", 0, 0) => {
+                    assert_eq!(got, Ok(Ok(())), "{context}");
+                    assert_eq!((after.0.as_str(), after.1.as_str()), (f[7], f[8]), "{context}");
+                    "settled"
+                }
+                ("tag:0x105", fee, 0) if fee != 0 => {
+                    // 0x2bfc4e0 finds no token to pay with in an empty quote_token_to_status
+                    // and refuses; #115 leaves both rows as they were.
+                    assert_eq!((before.0.as_str(), before.1.as_str()), (f[7], f[8]), "{context}");
+                    assert!(matches!(&got, Err(e) if e.contains("fee for a new account")), "{context}: {got:?}");
+                    "fee refused 0x105"
+                }
+                ("tag:0x15f", 0, 1) => {
+                    // To the token's system address: 0x15f at 0x2bfe3dd while +0x42ad is 0.
+                    assert!(matches!(&got, Err(e) if e.contains("to the EVM")), "{context}: {got:?}");
+                    assert_eq!((before.0.as_str(), before.1.as_str()), (f[7], f[8]), "{context}");
+                    "EVM refused"
+                }
+                ("tag:0x1a2", 0, 2) => {
+                    // The sender is the token's own system address (path 2, 0x2bfdb44).
+                    assert_eq!(got, Ok(Ok(())), "{context}");
+                    assert_eq!((after.0.as_str(), after.1.as_str()), (f[7], f[8]), "{context}");
+                    "system sender settled"
+                }
+                ("tag:0x1a2", _, 2) => {
+                    // Path 2 with a fee: #115 returns 0x1a2 without paying it and without
+                    // making the receiver's account; hl-node refuses the block.
+                    assert_eq!(f[8], "absent", "{context}");
+                    assert!(matches!(&got, Err(e) if e.contains("fee for a new account")), "{context}: {got:?}");
+                    "system sender with a fee"
+                }
+                _ => panic!("{line}"),
+            };
+            *counts.entry(kind).or_default() += 1;
+        }
+        let want = [
+            ("EVM refused", 19),
+            ("fee refused 0x105", 261),
+            ("not stored", 176),
+            ("settled", 69),
+            ("system sender settled", 1),
+            ("system sender with a fee", 1),
+        ];
+        assert_eq!(counts, want.into_iter().collect(), "527 rows, 351 compared");
     }
 }
