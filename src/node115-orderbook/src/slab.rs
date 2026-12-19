@@ -157,10 +157,7 @@ impl OrderSlab {
         caller_total: &mut Sz,
         sink: &mut impl OverflowSink,
     ) -> Result<SlabIndex, SlabError> {
-        let size = order.sz;
-        *caller_total = caller_total.sat_add(size, sink);
-
-        // Determine linkage target: valid occupied `insert_before` -> link before it; else append at tail.
+        // Determine linkage target and validate all preconditions before mutating state.
         let before_slot = insert_before.filter(|&slot| self.get(slot).is_some());
         let (prev_idx, next_idx) = if let Some(target) = before_slot {
             let old_prev = self.get(target).unwrap().prev;
@@ -168,40 +165,47 @@ impl OrderSlab {
         } else {
             (level.tail, None)
         };
+        if let Some(prev_slot) = prev_idx {
+            if self.get(prev_slot).is_none() {
+                return Err(SlabError::MissingNeighbour(prev_slot));
+            }
+        }
+        let new_idx = self.next_free;
+        let updated_next_free = if new_idx == self.entries.len() {
+            self.entries.len() + 1
+        } else if new_idx < self.entries.len() {
+            match self.entries[new_idx] {
+                SlabEntry::Vacant { next_free } => next_free,
+                SlabEntry::Occupied(_) => return Err(SlabError::CorruptFreeIndex(new_idx)),
+            }
+        } else {
+            return Err(SlabError::CorruptFreeIndex(new_idx));
+        };
+
+        let size = order.sz;
+        *caller_total = caller_total.sat_add(size, sink);
         order.prev = prev_idx;
         order.next = next_idx;
 
         // Allocate slab slot (`slab.rs:78`).
-        let new_idx = self.next_free;
         if new_idx == self.entries.len() {
             self.entries.push(SlabEntry::Occupied(order));
-            self.next_free = self.entries.len();
-        } else if new_idx < self.entries.len() {
-            let next_free = match self.entries[new_idx] {
-                SlabEntry::Vacant { next_free } => next_free,
-                SlabEntry::Occupied(_) => return Err(SlabError::CorruptFreeIndex(new_idx)),
-            };
-            self.entries[new_idx] = SlabEntry::Occupied(order);
-            self.next_free = next_free;
         } else {
-            return Err(SlabError::CorruptFreeIndex(new_idx));
+            self.entries[new_idx] = SlabEntry::Occupied(order);
         }
+        self.next_free = updated_next_free;
         self.live_count = self.live_count.saturating_add(1);
 
         // Patch neighbours (`book_orders.rs:81` & `book_orders.rs:89`).
         if let Some(next_slot) = next_idx {
-            let next_rec = self
-                .get_mut(next_slot)
-                .ok_or(SlabError::MissingNeighbour(next_slot))?;
+            let next_rec = self.get_mut(next_slot).expect("validated occupied next_slot");
             next_rec.prev = Some(new_idx);
         } else {
             level.tail = Some(new_idx);
         }
 
         if let Some(prev_slot) = prev_idx {
-            let prev_rec = self
-                .get_mut(prev_slot)
-                .ok_or(SlabError::MissingNeighbour(prev_slot))?;
+            let prev_rec = self.get_mut(prev_slot).expect("validated occupied prev_slot");
             prev_rec.next = Some(new_idx);
         } else {
             level.head = Some(new_idx);
