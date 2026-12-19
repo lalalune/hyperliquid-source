@@ -1,0 +1,53 @@
+# RE-004-i3908-spot-send-token-row offline log (Python 3.12.3, rustc 1.95.0)
+# target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-004-i3908-spot-send-token-row/verify.py
+264 lookup rows and 1980 helper rows re-derived from #115 bytes
+control lookup_two_parts_2_to_3            rejected
+control lookup_usdc_word                   rejected
+control lookup_purr_index_1_to_2           rejected
+control lookup_row_name_len_jne_to_je      rejected
+control lookup_exclusion_jne_to_je         rejected
+control lookup_outcome_side_1_to_2         rejected
+control lookup_outcome_side_stride         rejected
+control lookup_row_bound_jae_to_jb         rejected
+control helper_switch_je_to_jne            rejected
+control helper_digits_offset_49_to_48      rejected
+  halted: scaler not called once in tolerant mode with the row digits
+control helper_mode_1_to_0                 rejected
+control helper_row_bound_jae_to_jb         rejected
+  halted: request header (1, 78187493530, 4, 0, 0)
+control helper_kind_3_to_4                 rejected
+13/13 byte-patch controls rejected
+verify: ok
+[exit 0]
+
+$ python3 -m unittest tests.test_assets_spot_send_token_row_115 -v
+test_committed_rows_rederive (tests.test_assets_spot_send_token_row_115.SpotSendTokenRow115.test_committed_rows_rederive) ... ok
+test_helper_order_and_tail (tests.test_assets_spot_send_token_row_115.SpotSendTokenRow115.test_helper_order_and_tail) ... ok
+test_lookup_grammar (tests.test_assets_spot_send_token_row_115.SpotSendTokenRow115.test_lookup_grammar) ... ok
+test_manifest (tests.test_assets_spot_send_token_row_115.SpotSendTokenRow115.test_manifest) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.667s
+
+OK
+264 lookup rows and 1980 helper rows re-derived from #115 bytes
+[exit 0]
+
+$ CARGO_TARGET_DIR=work/target cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib   (spot_send lines and result)
+test spot_send::tests::a_send_leaves_what_is_on_hold ... ok
+test spot_send::tests::a_token_is_named_with_its_identifier ... ok
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test spot_send::tests::token_names_resolve_as_0x46dbba0_and_0x2c00460 ... ok
+test spot_send::tests::spot_send_amounts_reach_the_body_as_in_0x2c00460 ... ok
+test result: ok. 151 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.55s
+
+# negative control: token_index without the out-of-range fix (source restored afterwards)
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test spot_send::tests::token_names_resolve_as_0x46dbba0_and_0x2c00460 ... FAILED
+test spot_send::tests::spot_send_amounts_reach_the_body_as_in_0x2c00460 ... FAILED
+thread 'spot_send::tests::token_names_resolve_as_0x46dbba0_and_0x2c00460' (3008815) panicked at src/spot_send.rs:430:17:
+plain "X:0x7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f": #115 panic:unwrap_failed@l1/src/spot_meta.rs:119:33, hl-node Ok(None)
+thread 'spot_send::tests::spot_send_amounts_reach_the_body_as_in_0x2c00460' (3008813) panicked at src/spot_send.rs:490:34:
+plain "X:0x7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f" "0": #115 panic:unwrap_failed@l1/src/spot_meta.rs:119:33: hl-node Ok(Err(263))
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 146 filtered out; finished in 0.02s
