@@ -1,0 +1,50 @@
+$ scan of research/catalogue/byte-coverage.json (generated from main before this change): rust-alloc/rust-core windows by crate of the recorded symbol
+37 ('rust-alloc', 'core item')
+10341 ('rust-alloc', 'other or none')
+5118 ('rust-core', 'core item')
+14683 ('rust-core', 'other or none')
+$ git stash; python3 correct.py (before apply)
+ValueError: node115-i3929-hse-152a840: registered owner is rust-alloc
+$ python3 correct.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+kinds {"core trait impl item": 1, "core::ptr::drop_in_place glue": 34}
+total 35 windows 4179 bytes now rust-core; 0 changed in this run; every label names a core item
+$ git diff --stat (registry)
+ research/byte-windows.json                   | 2 +-
+ research/byte-windows/dep-rust-alloc-01.json | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+$ python3 tools/run_tests.py --only tests/test_audit_i3929_harness_same_extent_census_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
+$ python3 tools/run_tests.py --only tests/test_audit_i3929_harness_same_extent_wave2_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
+$ python3 tools/run_tests.py --only tests/test_btree_layout_census_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
+$ python3 tools/run_tests.py --only tests/test_foundation_same_destination_duplicates_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
+$ python3 tools/run_tests.py --only tests/test_info_api_compute_drops_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
+$ python3 tools/run_tests.py --only tests/test_info_api_snapshot_arg_drop_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
+$ python3 tools/run_tests.py --only tests/test_rule_h_cgu_copy_split_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
+$ python3 tools/run_tests.py --only tests/test_shared_source_rule_h_census_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
+$ python3 tools/run_tests.py --only tests/test_storage_i3910_relocations_wave4_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
+$ python3 tools/run_tests.py --only tests/test_storage_shard_router_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
+$ python3 tools/run_tests.py --only tests/test_sysroot_residual_census_115.py
+AssertionError: Lists differ: [] != [115, 116]
+Isolated unittest discovery: 1 files attempted; 1 failed.
+$ python3 tools/run_tests.py --only tests/test_thinlto_std_vendor_census_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
+$ python3 tools/run_tests.py --only tests/test_thinlto_wave2_census_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
+$ python3 tools/run_tests.py --only tests/test_alloc_owner_corrections_4_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
+note: test_sysroot_residual_census_115 fails identically with this change stashed (non_relocation_difference_offsets [] != [115, 116]), not caused by it.
+$ rebase onto origin/main 7654decf3e (2026-12-19): 0x29e7670 and 0x29e8ff0 now registered as node115-core-drop-partial-* (427bb1641a); dropped from owners.json
+$ git checkout origin/main -- research/byte-windows.json research/byte-windows/dep-rust-alloc-01.json; python3 correct.py --apply
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+kinds {"core trait impl item": 1, "core::ptr::drop_in_place glue": 32}
+total 33 windows 3933 bytes now rust-core; 33 changed in this run; every label names a core item

@@ -23,6 +23,7 @@ class AllocSysrootProvenance(unittest.TestCase):
             st = s['location_status_by_crate'][crate]
             self.assertEqual(st.get('panic-site', 0) + st.get('call-index-or-arith', 0), n, crate)
         self.assertEqual(set(s['licence_by_crate'].values()), {'MIT OR Apache-2.0'})
+        self.assertEqual(s['optimize_for_size_gated_locations']['core/src/slice/sort/stable/quicksort.rs'], 26)
 
     def test_shifted_line_controls_fail(self):
         s = json.loads((PACKET / 'summary.json').read_text())

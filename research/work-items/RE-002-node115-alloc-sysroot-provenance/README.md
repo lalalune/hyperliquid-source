@@ -35,12 +35,17 @@ source version, not the per-function byte gate: 916 of the 1,793 alloc work-list
   `Enumerate`, which carries `rustc_inherit_overflow_checks`. Their presence means the crates that instantiate it were
   built with overflow checks on. This corroborates the `overflow-checks = true` setting already used by the foundation
   harnesses (RE-001-i3906-foundation-core-logic-wave1); it does not say which crates.
+- `optimize_for_size` is off for core, and therefore for alloc. In rust-src 1.95.0,
+  `core/src/slice/sort/stable/mod.rs` compiles `quicksort` and `drift` only under
+  `not(any(feature = "optimize_for_size", target_pointer_width = "16"))`, and node 115 holds 26 Location records in
+  `stable/quicksort.rs`. The feature is crate-level, so it was off when the linked core was compiled. `alloc/Cargo.toml`
+  has `optimize_for_size = ["core/optimize_for_size"]` (std forwards to both), so with Cargo feature unification alloc
+  with the feature would have turned it on in core. tiny.rs (the size-optimized sort) has no Location record, but
+  that alone would prove nothing, because it may simply have no panic site.
 - Licence of the alloc dependency: MIT OR Apache-2.0 (also core and std).
 
 ### Unknowns
 
-- Whether the sysroot was built with `optimize_for_size` or other library features is not decided here; the
-  byte-equal alloc windows were compiled against the stock 1.95.0 rust-std, which is indirect evidence for stock features.
 - The second tier is a lexical rule. It is reported with its own shifted-line control and is weaker than the alloc tier.
 
 ### Reproduce
