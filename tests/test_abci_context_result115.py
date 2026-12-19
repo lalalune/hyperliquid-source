@@ -400,5 +400,25 @@ class ExactBucketConstantsTest(unittest.TestCase):
                          ('roll', 200000000))
 
 
+class ExactFileMappingTest(unittest.TestCase):
+    ROW = {'type': 1, 'flags': 6, 'address': 100, 'size': 50,
+           'offset': 10, 'name': 'code'}
+
+    def test_mapping_operands_must_be_exact(self):
+        row = self.ROW
+        for call in (
+            lambda: evidence.file_mapping([dict(row)], 110, True),
+            lambda: evidence.file_mapping([dict(row)], 110, 5, "yes"),
+            lambda: evidence.file_mapping([{'type': 1}], 110, 5),
+            lambda: evidence.file_mapping([dict(row, flags="6")], 110, 5, True),
+            lambda: evidence.file_mapping(None, 110, 5),
+            lambda: evidence.file_mapping([5], 110, 5),
+            lambda: evidence.file_mapping([dict(row, offset="10")], 110, 5),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertEqual(evidence.file_mapping([dict(row)], 110, 5, True),
+                         (20, 'code'))
+
 if __name__ == '__main__':
     unittest.main()
