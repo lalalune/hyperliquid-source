@@ -1,0 +1,29 @@
+RE-005 #3912 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Parent 0x21dae40 471edaf1611552191d05bcc9fee99f161639b8af3f4360f8d1f2d80f58a4056d _ZN4core3ptr92drop_in_place$LT$alloc..boxed..Box$LT$node115_alt_trading_action_deserialize..Action$GT$$GT$ 1237 vs 1582 unequal
+Tag 8 EvmRawTx before branch 488b4308488b7310488d7b20488b5318ff5020
+Oracle helper 0x2471fd0 248 fixed equal 236 references ['0x2440700', '0x64df4a0', '0x2440700']
+Oracle helper 0x24fa670 275 fixed equal 267 references ['0x64df4a0', '0x64df4a0']
+Oracle helper 0x21d8370 110 fixed equal 90 references ['0x2471fd0', '0x24fa670', '0x64df4a0', '0x64df4a0', '0x63f0a50']
+Oracle helper 0x21d6d70 89 fixed equal 81 references ['0x64df4a0', '0x64df4a0']
+24 ValidatorL1UpdateReferenceOracleAction source call 378 target call 0x21db032 to 0x21d60e0
+FDE 0x10dbadc 293 raw 245 fixed 237 bindings [(24, '0x2471fd0'), (34, '0x24fa670'), (59, '0x64df4a0'), (87, '0x2471fd0'), (98, '0x24fa670'), (123, '0x64df4a0'), (149, '0x64df4a0'), (180, '0x64df4a0'), (214, '0x64df4a0'), (249, '0x64df4a0'), (263, '0x21d8370'), (275, '0x21d6d70'), (283, '0x63f0a50'), (289, '0x64df4c0')] CIE/CFI equal, LSDA bytes 44
+36 TwapDetailsWire source call 908 target call 0x21db24e to 0x21d8a50
+FDE 0xcefc14 89 raw 81 fixed 81 bindings [(41, '0x64df4a0'), (77, '0x64df4a0')] CIE/CFI equal, LSDA bytes 0
+69 SendAssetAction source call 195 target call 0x21daf2f to 0x21d91f0
+FDE 0xcefda0 135 raw 111 fixed 111 bindings [(20, '0x64df4a0'), (41, '0x64df4a0'), (62, '0x64df4a0'), (83, '0x64df4a0'), (104, '0x64df4a0'), (129, '0x64df4a0')] CIE/CFI equal, LSDA bytes 0
+75 SendToEvmWithDataAction source call 392 target call 0x21db040 to 0x21dbcc0
+FDE 0xcf0174 113 raw 97 fixed 97 bindings [(20, '0x64df4a0'), (41, '0x64df4a0'), (62, '0x64df4a0'), (83, '0x64df4a0')] CIE/CFI equal, LSDA bytes 0
+81 AgentSendAssetAction source call 138 target call 0x21daef6 to 0x21daa90
+FDE 0xceffa0 135 raw 111 fixed 111 bindings [(20, '0x64df4a0'), (41, '0x64df4a0'), (62, '0x64df4a0'), (83, '0x64df4a0'), (104, '0x64df4a0'), (129, '0x64df4a0')] CIE/CFI equal, LSDA bytes 0
+Equal-length TwapDetailsWire vs ScalarUpdates rejected [(51, 32, 24), (65, 40, 32)]
+Tags 69 and 81 share object text but reject exchanged call displacements
+0x21d60e0 qualified decoder calls []
+0x21d8a50 qualified decoder calls [('0x2086b10', '0x208732e'), ('0x2086b10', '0x2087511'), ('0x2086b10', '0x2087567'), ('0x20f62e0', '0x20f6e3c'), ('0x20f62e0', '0x20f6e6e'), ('0x20f62e0', '0x20f6ecc')]
+0x21d91f0 qualified decoder calls [('0x20e0200', '0x20e18f3'), ('0x20e0200', '0x20e2b79'), ('0x20e0200', '0x20e2d67')]
+0x21dbcc0 qualified decoder calls []
+0x21daa90 qualified decoder calls [('0x20d9cc0', '0x20db2e3'), ('0x20d9cc0', '0x20dc084'), ('0x20d9cc0', '0x20dc09e'), ('0x20d9cc0', '0x20dc320')]
+0x201e360 9667 tag 75 calls ['0x201f891', '0x2020465', '0x202051b', '0x2020744'] {'destinationRecipient': '0x5e6f83', 'addressEncoding': '0x5e6f97', 'destinationChainId': '0x5e6fa6', 'gasLimit': '0x4591f0', 'data': '0x45a158'}
+0x20a9130 12826 tag 75 calls ['0x20aad46', '0x20abb1d', '0x20abfad', '0x20ac13c'] {'destinationRecipient': '0x5e6f83', 'addressEncoding': '0x5e6f97', 'destinationChainId': '0x5e6fa6', 'gasLimit': '0x4591f0', 'data': '0x45a158'}
+0x202abc0 6494 tag 24 calls ['0x202ba7b', '0x202bc81', '0x202c0a8', '0x202c10a'] {'oraclePxs': '0x5e77a4', 'externalPerpPxs': '0x5e611d', 'scalarUpdates': '0x5e8a6e'}
+0x206b4b0 6342 tag 24 calls ['0x206c469', '0x206c78f', '0x206ca0b', '0x206ca70'] {'oraclePxs': '0x5e77a4', 'externalPerpPxs': '0x5e611d', 'scalarUpdates': '0x5e8a6e'}
+Four distinct text bodies. Truncation, initial opcode mutation and wrong displacement rejected per row.
