@@ -1,16 +1,16 @@
-$ python3 research/work-items/RE-002-i11389-pretty-rows4-p10/rebuild.py --build $TMPDIR/rb2   (fresh build, rustc 1.95.0)
+$ python3 research/work-items/RE-002-i11389-pretty-rows4-p10/rebuild.py --build \/home/user/tmp/vendored-crates-p10/rb4   (fresh build, rustc 1.95.0)
 targets refused by the operand check: []
 reasons: {}
 rebuild equals the stored record
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-functions 2 bytes 3498 distinct bodies 1 raw-equal bytes 3325
-operands {'got': 6, 'location': 4, 'callee': 36, 'stand-in': 2}
-compared callees with equal code 36 with other code 0
-controls {'flipped bits refused': 4, 'shifted starts refused': 4, 'omitted relocations refused': 48}
+functions 6 bytes 13342 distinct bodies 3 raw-equal bytes 12643
+operands {'got': 42, 'location': 12, 'callee': 128, 'stand-in': 10}
+compared callees with equal code 128 with other code 0
+controls {'flipped bits refused': 12, 'shifted starts refused': 12, 'omitted relocations refused': 192}
 
 $ python3 research/work-items/RE-002-i11389-pretty-rows4-p10/rebuild.py
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-functions 2 bytes 3498 distinct bodies 1 raw-equal bytes 3325
-operands {'got': 6, 'location': 4, 'callee': 36, 'stand-in': 2}
-compared callees with equal code 36 with other code 0
-controls {'flipped bits refused': 4, 'shifted starts refused': 4, 'omitted relocations refused': 48}
+functions 6 bytes 13342 distinct bodies 3 raw-equal bytes 12643
+operands {'got': 42, 'location': 12, 'callee': 128, 'stand-in': 10}
+compared callees with equal code 128 with other code 0
+controls {'flipped bits refused': 12, 'shifted starts refused': 12, 'omitted relocations refused': 192}

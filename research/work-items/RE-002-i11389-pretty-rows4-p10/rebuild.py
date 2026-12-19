@@ -226,13 +226,25 @@ def replay(image, code, report):
     print('controls', dict(controls))
 
 
+def label(symbol, start):
+    """Window label from the row type of the compiled body."""
+    if 'Rows4<json_seq_ext::X2, json_collect_seq::H128B>' in symbol:
+        return f'serde_json 1.0.154 PrettyFormatter collect_seq over a Vec of 32-byte rows (16-byte digest at +0, u64 newtype key at +0x18, written key first) ({start:#x})'
+    m = re.search(r'Rows4<json_collect_seq::H160, alloc::vec::Vec<json_collect_seq::W<(\d+)(?:: usize)?>>>', symbol)
+    require(m, f'no label for {symbol}')
+    size = 8 * int(m.group(1))
+    writer = {0x38: 'ExtraAgent', 0x40: 'SubAccount'}[size]
+    return (f'serde_json 1.0.154 PrettyFormatter collect_seq over a Vec of 0x38-byte rows (Vec of {size:#x}-byte elements at +0, '
+            f'20-byte hex key at +0x20; each row written as [key, [elements]]; element calls the {writer} serializer window) ({start:#x})')
+
+
 def windows(report):
     out = []
     for index, r in enumerate(report['records']):
         start = r['start']
         out.append(dict(
             id=f'{PREFIX}{start:x}', component='foundation', dependency='vendored-crates', target='node115', start=start, end=r['end'],
-            label=f'serde_json 1.0.154 PrettyFormatter collect_seq over a Vec of 32-byte rows (16-byte digest at +0, u64 newtype key at +0x18, written key first) ({start:#x})',
+            label=label(r['symbol'], start),
             target_body_sha256=r['target_body_sha256'], source_kind='published-crate rebuild',
             source=dict(path=f'{REL}/bodies.bin', encoding='binary', offset=r['source_offset'], length=r['end'] - start, body_sha256=r['source_body_sha256']),
             boundary_basis='Complete #115 .text FDE; whole STT_FUNC of a rustc 1.95.0 ThinLTO build',
