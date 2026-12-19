@@ -40,10 +40,26 @@ def chunked_array_teardown(holder):
     if holder is None or (type(holder) is int
                           and holder & MASK64 == 0):
         return []
+    # The holder is the documented plain dict and slots its plain
+    # list: a dict subclass spells slots/inner_count through
+    # __getitem__ (answering a different count on the tail read),
+    # a str/dict/generator slots spells the chunk range by
+    # iteration, and a list/string/bool holder or a missing field
+    # crashed raw instead of refusing.
+    if type(holder) is not dict or not any(
+            type(key) is str and key == "slots" for key in holder):
+        raise ValueError("holder must be an exact dict with slots")
+    slots = holder["slots"]
+    if type(slots) is not list:
+        raise ValueError("slots must be an exact list")
     ops = []
-    for _slot in holder["slots"]:
+    for _slot in slots:
         ops.append(("free_chunk", CHUNK_SIZE))
-    # The tail reads +0x08 only after traversing the slot range.
+    # The tail reads +0x08 only after traversing the slot range,
+    # so its presence is required only here.
+    if not any(type(key) is str and key == "inner_count"
+               for key in holder):
+        raise ValueError("holder is missing inner_count")
     count = _qword("inner_count", holder["inner_count"])
     ops.append(("free_inner", (count * 8) & MASK64))
     return ops

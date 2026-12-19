@@ -71,21 +71,15 @@ def test_fractional_inner_count_is_rejected():
 
 
 def test_count_read_once_after_all_chunks():
-    reads = []
-
-    class Holder(dict):
-        def __getitem__(self, field):
-            reads.append(field)
-            return super().__getitem__(field)
-
-    def slots():
-        yield None
-        reads.append("end")
-
-    holder = Holder(slots=slots(), inner_count=(1 << 61) + 3)
-    ops = chunked_array_teardown(holder)
+    # Every slot chunk is freed before the inner tail free, and
+    # the count is read at qword width ((1 << 61) + 3 wraps to a
+    # 24-byte tail). The holder/slots are plain shapes: a dict
+    # subclass answering a different count on the tail read, or a
+    # generator spelling the slot range, is refused (see
+    # test_holder_and_slots_must_be_exact_shapes).
+    ops = chunked_array_teardown(
+        {"slots": [None], "inner_count": (1 << 61) + 3})
     assert ops == [("free_chunk", 0x200), ("free_inner", 24)]
-    assert reads == ["slots", "end", "inner_count"]
 
 
 def test_inner_count_must_be_an_exact_int_not_a_subclass():
@@ -102,3 +96,23 @@ def test_inner_count_must_be_an_exact_int_not_a_subclass():
         except ValueError:
             continue
         raise AssertionError("non-exact inner_count accepted: %r" % (count,))
+
+
+def test_holder_and_slots_must_be_exact_shapes():
+    class Lying(dict):
+        pass
+
+    def gen():
+        yield None
+
+    for bad in (Lying(slots=[], inner_count=1), ["slots"], "holder",
+                True, 0x1000, {}, {"inner_count": 1},
+                {"slots": []}, {"slots": "ab", "inner_count": 1},
+                {"slots": {"a": 1}, "inner_count": 1},
+                {"slots": ("a",), "inner_count": 1},
+                {"slots": gen(), "inner_count": 1}):
+        try:
+            chunked_array_teardown(bad)
+        except ValueError:
+            continue
+        raise AssertionError("malformed holder accepted: %r" % (bad,))
