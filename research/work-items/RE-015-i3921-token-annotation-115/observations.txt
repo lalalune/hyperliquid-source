@@ -1,0 +1,153 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# static anchors
+0x2976a32 e8a95c0000 call 0x297c6e0 ; service arm 46 boxes the tokenAnnotation future
+0x2976a41 488d0528c4ac03 lea rax, [rip + 0x3acc428] ; vtable 0x6442e70 (poll 0x2981000)
+0x2976a52 e957d0ffff jmp 0x2973aae ; to the arm's poll site
+0x2973ab3 ff5018 call qword ptr [rax + 0x18] ; service polls the boxed future
+0x2973ac8 4939c7 cmp r15, rax ; result word 0 == 0x8000000000000001 (Pending)?
+0x2973acb 0f85790a0000 jne 0x297454a ; otherwise ready: no error test
+0x29745b3 41bd30000000 mov r13d, 0x30 ; reply tag 0x30 (selector index 46)
+0x298106e 488d05eb1bac03 lea rax, [rip + 0x3ac1beb] ; inner vtable 0x6442c60 (poll 0x2978b40)
+0x298108d 48b80100000000000080 movabs rax, 0x8000000000000001 ; outer poll: Pending niche
+0x2978b66 488d4610 lea rax, [rsi + 0x10] ; inner poll: closure argument 0 = Arc data (state)
+0x2978baa e8e16e0500 call 0x29cfa90 ; inner poll calls the span wrapper
+0x29cfb0a e811080700 call 0x2a40320 ; wrapper: closure (first site)
+0x29d02ae e86d000700 call 0x2a40320 ; wrapper: closure (second site)
+0x2a4045a 498baf000b0000 mov rbp, qword ptr [r15 + 0xb00] ; exchange pointer
+0x2a40466 483bb5b8000000 cmp rsi, qword ptr [rbp + 0xb8] ; token >= token count ...
+0x2a4046d 731a jae 0x2a40489 ; ... answers None
+0x2a40476 ff154c4aaa03 call qword ptr [rip + 0x3aa4a4c] ; token class 0x3c07600 (GOT 0x64e4ec8)
+0x2a40483 0f848b060000 je 0x2a40b14 ; class 0 -> the token row
+0x2a40489 66c7442430fa00 mov word ptr [rsp + 0x30], 0xfa ; class != 0: error 0xfa ...
+0x2a40495 e826bffaff call 0x29ec3c0 ; ... dropped
+0x2a4049a 4c89642430 mov qword ptr [rsp + 0x30], r12 ; ... and None (i64::MIN)
+0x2a40b28 4869c958010000 imul rcx, rcx, 0x158 ; 0x158-byte token rows
+0x2a40b2f 4c39a40880000000 cmp qword ptr [rax + rcx + 0x80], r12 ; annotation absent -> None
+0x2a40b4d ff156562aa03 call qword ptr [rip + 0x3aa6265] ; annotation clone 0x2f04f70 (GOT 0x64e6db8)
+0x2a408bb 4d8baf000b0000 mov r13, qword ptr [r15 + 0xb00] ; timed path: same lookup
+0x2a408d7 ff15eb45aa03 call qword ptr [rip + 0x3aa45eb] ; timed path: token class
+0x2a4071a ff153869aa03 call qword ptr [rip + 0x3aa6938] ; lag histogram 0x4771f70 (GOT 0x64e7058)
+0x3c07610 488b87b8010000 mov rax, qword ptr [rdi + 0x1b8] ; excluded-token B-tree root
+0x3c07680 b001 mov al, 1 ; in the set: class 1
+0x3c076a0 483b5108 cmp rdx, qword ptr [rcx + 8] ; one linked token: key compare
+0x3c07717 0f94c0 sete al ; one outcome: present -> class 2 ...
+0x3c0771a fec0 inc al ; ... absent -> class 1
+0x3c0771e 31c0 xor eax, eax ; not excluded, not linked: class 0
+GOT 0x64e4ec8 -> 0x3c07600
+GOT 0x64e6db8 -> 0x2f04f70
+GOT 0x64e7058 -> 0x4771f70
+GOT 0x64e1028 -> 0x1562120
+vtable 0x6442e70: drop 0x29f1580 size 0x38 align 8 poll 0x2981000
+vtable 0x6442c60: drop 0x29ec2e0 size 0x28 align 8 poll 0x2978b40
+FDE 0x2a40320..0x2a40cc0 (2464 B)
+FDE 0x3c07600..0x3c077a0 (416 B)
+FDE 0x2981000..0x298121c (540 B)
+FDE 0x2978b40..0x2978c23 (227 B)
+FDE 0x29cfa90..0x29d03f8 (2408 B)
+FDE 0x297c6e0..0x297c764 (132 B)
+FDE 0x29ec3c0..0x29ec5a8 (488 B)
+FDE 0x2f04f70..0x2f05140 (464 B)
+# 5 token rows; annotations on tokens 0..3, none on token 4
+plain                                      token 0                    -> Some; reply 200 {"category":"Stablecoin","description":"USD \"coin\"","displayName":"USDC","keywords":["usd","stable"]}
+plain                                      token 1                    -> Some; reply 200 {"category":"","description":""}
+plain                                      token 2                    -> Some; reply 200 {"category":"x","description":"y\n","displayName":""}
+plain                                      token 3                    -> Some; reply 200 {"category":"AI","description":"desc","keywords":["k1"]}
+plain                                      token 4                    -> None; reply 200 null
+plain                                      token 5                    -> None; reply 200 null
+plain                                      token 6                    -> None; reply 200 null
+plain                                      token 4294967296           -> None; reply 200 null
+plain                                      token 4294967298           -> None; reply 200 null
+plain                                      token 18446744073709551615 -> None; reply 200 null
+excluded leaf {1,3}                        token 0                    -> Some; reply 200 {"category":"Stablecoin","description":"USD \"coin\"","displayName":"USDC","keywords":["usd","stable"]}
+excluded leaf {1,3}                        token 1                    -> None; reply 200 null
+excluded leaf {1,3}                        token 2                    -> Some; reply 200 {"category":"x","description":"y\n","displayName":""}
+excluded leaf {1,3}                        token 3                    -> None; reply 200 null
+excluded leaf {1,3}                        token 4                    -> None; reply 200 null
+excluded leaf {1,3}                        token 5                    -> None; reply 200 null
+excluded leaf {1,3}                        token 6                    -> None; reply 200 null
+excluded leaf {1,3}                        token 4294967296           -> None; reply 200 null
+excluded leaf {1,3}                        token 4294967298           -> None; reply 200 null
+excluded leaf {1,3}                        token 18446744073709551615 -> None; reply 200 null
+excluded height 1 {0,2,3}                  token 0                    -> None; reply 200 null
+excluded height 1 {0,2,3}                  token 1                    -> Some; reply 200 {"category":"","description":""}
+excluded height 1 {0,2,3}                  token 2                    -> None; reply 200 null
+excluded height 1 {0,2,3}                  token 3                    -> None; reply 200 null
+excluded height 1 {0,2,3}                  token 4                    -> None; reply 200 null
+excluded height 1 {0,2,3}                  token 5                    -> None; reply 200 null
+excluded height 1 {0,2,3}                  token 6                    -> None; reply 200 null
+excluded height 1 {0,2,3}                  token 4294967296           -> None; reply 200 null
+excluded height 1 {0,2,3}                  token 4294967298           -> None; reply 200 null
+excluded height 1 {0,2,3}                  token 18446744073709551615 -> None; reply 200 null
+token 2 -> outcome 7, no outcomes          token 0                    -> Some; reply 200 {"category":"Stablecoin","description":"USD \"coin\"","displayName":"USDC","keywords":["usd","stable"]}
+token 2 -> outcome 7, no outcomes          token 1                    -> Some; reply 200 {"category":"","description":""}
+token 2 -> outcome 7, no outcomes          token 2                    -> None; reply 200 null
+token 2 -> outcome 7, no outcomes          token 3                    -> Some; reply 200 {"category":"AI","description":"desc","keywords":["k1"]}
+token 2 -> outcome 7, no outcomes          token 4                    -> None; reply 200 null
+token 2 -> outcome 7, no outcomes          token 5                    -> None; reply 200 null
+token 2 -> outcome 7, no outcomes          token 6                    -> None; reply 200 null
+token 2 -> outcome 7, no outcomes          token 4294967296           -> None; reply 200 null
+token 2 -> outcome 7, no outcomes          token 4294967298           -> None; reply 200 null
+token 2 -> outcome 7, no outcomes          token 18446744073709551615 -> None; reply 200 null
+token 2 -> outcome 7, outcome 7 present    token 0                    -> Some; reply 200 {"category":"Stablecoin","description":"USD \"coin\"","displayName":"USDC","keywords":["usd","stable"]}
+token 2 -> outcome 7, outcome 7 present    token 1                    -> Some; reply 200 {"category":"","description":""}
+token 2 -> outcome 7, outcome 7 present    token 2                    -> None; reply 200 null
+token 2 -> outcome 7, outcome 7 present    token 3                    -> Some; reply 200 {"category":"AI","description":"desc","keywords":["k1"]}
+token 2 -> outcome 7, outcome 7 present    token 4                    -> None; reply 200 null
+token 2 -> outcome 7, outcome 7 present    token 5                    -> None; reply 200 null
+token 2 -> outcome 7, outcome 7 present    token 6                    -> None; reply 200 null
+token 2 -> outcome 7, outcome 7 present    token 4294967296           -> None; reply 200 null
+token 2 -> outcome 7, outcome 7 present    token 4294967298           -> None; reply 200 null
+token 2 -> outcome 7, outcome 7 present    token 18446744073709551615 -> None; reply 200 null
+token 2 -> outcome 7, outcome 8 present    token 0                    -> Some; reply 200 {"category":"Stablecoin","description":"USD \"coin\"","displayName":"USDC","keywords":["usd","stable"]}
+token 2 -> outcome 7, outcome 8 present    token 1                    -> Some; reply 200 {"category":"","description":""}
+token 2 -> outcome 7, outcome 8 present    token 2                    -> None; reply 200 null
+token 2 -> outcome 7, outcome 8 present    token 3                    -> Some; reply 200 {"category":"AI","description":"desc","keywords":["k1"]}
+token 2 -> outcome 7, outcome 8 present    token 4                    -> None; reply 200 null
+token 2 -> outcome 7, outcome 8 present    token 5                    -> None; reply 200 null
+token 2 -> outcome 7, outcome 8 present    token 6                    -> None; reply 200 null
+token 2 -> outcome 7, outcome 8 present    token 4294967296           -> None; reply 200 null
+token 2 -> outcome 7, outcome 8 present    token 4294967298           -> None; reply 200 null
+token 2 -> outcome 7, outcome 8 present    token 18446744073709551615 -> None; reply 200 null
+token 4 -> outcome 7, outcome 7 present    token 0                    -> Some; reply 200 {"category":"Stablecoin","description":"USD \"coin\"","displayName":"USDC","keywords":["usd","stable"]}
+token 4 -> outcome 7, outcome 7 present    token 1                    -> Some; reply 200 {"category":"","description":""}
+token 4 -> outcome 7, outcome 7 present    token 2                    -> Some; reply 200 {"category":"x","description":"y\n","displayName":""}
+token 4 -> outcome 7, outcome 7 present    token 3                    -> Some; reply 200 {"category":"AI","description":"desc","keywords":["k1"]}
+token 4 -> outcome 7, outcome 7 present    token 4                    -> None; reply 200 null
+token 4 -> outcome 7, outcome 7 present    token 5                    -> None; reply 200 null
+token 4 -> outcome 7, outcome 7 present    token 6                    -> None; reply 200 null
+token 4 -> outcome 7, outcome 7 present    token 4294967296           -> None; reply 200 null
+token 4 -> outcome 7, outcome 7 present    token 4294967298           -> None; reply 200 null
+token 4 -> outcome 7, outcome 7 present    token 18446744073709551615 -> None; reply 200 null
+timed, lag threshold 0                     token 0                    -> Some; reply 200 {"category":"Stablecoin","description":"USD \"coin\"","displayName":"USDC","keywords":["usd","stable"]}
+timed, lag threshold 0                     token 1                    -> Some; reply 200 {"category":"","description":""}
+timed, lag threshold 0                     token 2                    -> Some; reply 200 {"category":"x","description":"y\n","displayName":""}
+timed, lag threshold 0                     token 3                    -> Some; reply 200 {"category":"AI","description":"desc","keywords":["k1"]}
+timed, lag threshold 0                     token 4                    -> None; reply 200 null
+timed, lag threshold 0                     token 5                    -> None; reply 200 null
+timed, lag threshold 0                     token 6                    -> None; reply 200 null
+timed, lag threshold 0                     token 4294967296           -> None; reply 200 null
+timed, lag threshold 0                     token 4294967298           -> None; reply 200 null
+timed, lag threshold 0                     token 18446744073709551615 -> None; reply 200 null
+timed, lag threshold 5                     token 0                    -> Some; reply 200 {"category":"Stablecoin","description":"USD \"coin\"","displayName":"USDC","keywords":["usd","stable"]}
+timed, lag threshold 5                     token 1                    -> Some; reply 200 {"category":"","description":""}
+timed, lag threshold 5                     token 2                    -> Some; reply 200 {"category":"x","description":"y\n","displayName":""}
+timed, lag threshold 5                     token 3                    -> Some; reply 200 {"category":"AI","description":"desc","keywords":["k1"]}
+timed, lag threshold 5                     token 4                    -> None; reply 200 null
+timed, lag threshold 5                     token 5                    -> None; reply 200 null
+timed, lag threshold 5                     token 6                    -> None; reply 200 null
+timed, lag threshold 5                     token 4294967296           -> None; reply 200 null
+timed, lag threshold 5                     token 4294967298           -> None; reply 200 null
+timed, lag threshold 5                     token 18446744073709551615 -> None; reply 200 null
+poll inner Some    -> out equals the inner result; box freed; state 1
+poll inner None    -> out equals the inner result; box freed; state 1
+poll inner Pending -> Pending; box kept; state 3
+# mutation controls
+control count compare jae -> jb: rejected (run failed: read outside every mapping: 0x6500090)
+control class test je -> jne: rejected (run failed: read outside every mapping: 0x660001fa)
+control absent-annotation je -> jne: rejected (run failed: read outside every mapping: 0x6490033e1)
+control row size 0x158 -> 0x150: rejected (run failed: read outside every mapping: 0x0)
+control class: set hit mov al, 1 -> 0: rejected (vectors differ)
+control class: linked key compare jne -> je: rejected (vectors differ)
+control class: one-outcome inc al -> nop nop: rejected (vectors differ)
+control timed path class test je -> jne: rejected (run failed: read outside every mapping: 0x66000002)
+control outer poll Pending niche 0x..01 -> 0x..02: rejected (run failed: FAILED: pending)

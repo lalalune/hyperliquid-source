@@ -1,0 +1,15 @@
+$ python3 -B research/work-items/RE-015-i3921-token-annotation-115/verify.py
+#115 ELF sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+replay.py output equals observations.txt
+vectors.tsv re-derived from #115, sha256 549868f7cb108bccba0cd80fe98c01df2e116a7bfd9fa98395c17d215d8ac8d5
+test node115_rule_anchors ... ok
+test node115_token_annotation_vectors_match_handler ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+verify: ok
+
+$ bash research/work-items/RE-015-i3921-token-annotation-115/controls.sh
+control no-class-test: rejected
+control class-inverted: rejected
+control wide-token-truncated: rejected
+control concise-unfiltered: rejected
+controls done
