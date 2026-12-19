@@ -1,0 +1,25 @@
+$ cargo +1.95.0 build --release --offline --target x86_64-unknown-linux-gnu   (16 codegen units, see README)
+warning: `alt_state_decode` (lib) generated 2 warnings (run `cargo fix --lib -p alt_state_decode` to apply 2 suggestions)
+error: linking with `cc` failed: exit status: 1
+error: could not compile `alt_state_decode_bin` (bin "alt_state_decode_bin") due to 1 previous error
+
+$ python3 research/work-items/RE-008-alt-token-info-decoders/compare.py $OUT/x86_64-unknown-linux-gnu/release/deps
+0x1a83670 14543 TokenInfo open equal outside 238 fields, 0 fields disagree, {'constant': 40, 'function': 112, 'got-external': 2, 'got-function': 36, 'jump-table': 4, 'plt-or-data': 3, 'relocated-data': 41}, callees equal/different/elsewhere [92, 0, 1]
+0x3176ce0 14543 TokenInfo open equal outside 238 fields, 0 fields disagree, {'constant': 40, 'function': 112, 'got-external': 2, 'got-function': 36, 'jump-table': 4, 'plt-or-data': 3, 'relocated-data': 41}, callees equal/different/elsewhere [84, 8, 1]
+    callee 0x3000e40 has 66 bytes in #115 and 66 here: core::ptr::drop_in_place::<core::result::Result<alt_state_decode::trackers::TokenInfo, rmp_serde::decode::Error>>
+    callee 0x30273d0 has 56 bytes in #115 and 56 here: core::ptr::drop_in_place::<rmp_serde::decode::Error>
+0x4b11390 14543 TokenInfo open equal outside 238 fields, 0 fields disagree, {'constant': 40, 'function': 112, 'got-external': 2, 'got-function': 36, 'jump-table': 4, 'plt-or-data': 3, 'relocated-data': 41}, callees equal/different/elsewhere [90, 2, 1]
+    callee 0x47dc830 has 3494 bytes in #115 and 3317 here: <<alt_state_decode::trackers::TokenInfo as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::co
+    callee 0x4af3450 has 2818 bytes in #115 and 3109 here: <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alloc::collections::btree::set::BTreeSet<_> as serde_core::de::Deserialize>::deserialize::SeqVisitor<alt_state_d
+('assets', '') 3 43629
+windows 3 bytes 43629 {}
+$ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-008-alt-token-info-decoders --register
+registered {'research/byte-windows/fp-assets.json': 3}
+$ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-008-alt-token-info-decoders --verify
+verified 3 windows 43629 bytes 40909 raw-equal
+$ overlaps.py
+(no output: no overlapping node115 windows)
+
+$ (0x1805380 and 0x2f89c10 added to plan.json select in a scratch copy of this packet) python3 compare.py $OUT/x86_64-unknown-linux-gnu/release/deps
+0x1805380 3317 TokenInfo visit_seq open equal outside 66 fields, 0 fields disagree, {'function': 28, 'got-function': 10, 'plt-or-data': 4, 'relocated-data': 24}, callees equal/different/elsewhere [28, 0, 1]
+0x2f89c10 3317 TokenInfo visit_seq open equal outside 66 fields, 0 fields disagree, {'function': 28, 'got-function': 10, 'plt-or-data': 4, 'relocated-data': 24}, callees equal/different/elsewhere [28, 0, 1]
