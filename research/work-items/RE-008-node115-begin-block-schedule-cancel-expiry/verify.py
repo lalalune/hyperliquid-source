@@ -23,6 +23,11 @@ initializer 0x1568de0 completes in this world, as on the new-day path); the
 script records which of the two force sites ran: 0x54b54b8 after the scan,
 0x54b5558 on the new-day path (0x54acd6c).
 
+The same scan is inlined in the other begin_block copy 0x54b66b0 (original
+layout, map at +0x3fa8, per-key call 0x54dcfe0). run_twin runs it as a
+segment from 0x54b8f70 on a bare state block and requires the same keys,
+Once force and map as 0x54a9c70 for every case.
+
 Each line: name, today, stored day, now (seconds.nanoseconds), the map in,
 then the handed-off keys in call order, the Once force sites reached, whether
 the reset ran, and the map after. Rows are key=count.date.seconds.nanos.
@@ -91,6 +96,45 @@ def run(image,today,last,now,spec,patches=None):
     for h in w.handoffs: require(h[0]==0 and h[2:]==(2,0xf,0),"handoff arguments %r"%(h,))
     require(w.memory.read(ONCE_STATE,4)==(0 if w.forces else 3),"Once complete after a force")
     return [h[1] for h in w.handoffs],w.forces,bool(w.resets),out,w
+
+
+TWIN_SCAN=0x54b8f70     # the same scan in begin_block copy 0x54b66b0
+# its two new-day tests: direct (0x54b92a6) and after the Once force 0x54b96b4
+TWIN_STOP,TWIN_FORCED_STOP=0x54b92a6,0x54b96ba
+TWIN_HANDOFF,TWIN_MAP=0x54dcfe0,0x3fa8      # original layout: map at +0x3fa8
+
+
+class Twin(Expiry):
+    """Runs only the scan segment of 0x54b66b0 on a bare state block."""
+    def __init__(s,image,patches=None):
+        super().__init__(image,patches)
+        s.calls[TWIN_HANDOFF]=s.twin_handoff
+        s.real=r.Real(image,s.slots.keys()|s.calls.keys())
+    def twin_handoff(s,c):
+        s.handoffs.append((c.regs[x.RDI],c.memory.bytes_at(c.regs[x.RSI],20),
+                           c.regs[x.RDX],c.regs[x.R8]&0xffffffff,c.regs[x.R9]&0xffffffff))
+    def step(s,row):
+        if row.va in (TWIN_STOP,TWIN_FORCED_STOP):
+            s.stopped=row.va; raise nd.Stop
+        return super().step(row)
+
+
+def run_twin(image,today,now,spec,patches=None):
+    """Start at 0x54b8f70 with [rsp+0x18] = a zeroed state holding only the
+    time triple at +0x60 and the map at +0x3fa8; stop at either new-day test."""
+    sec,ns=now
+    w=Twin(image,patches); w.build([r.USERS["A"]])
+    st=w.zero(0x4000); w.words(st+0x60,today|(sec<<32)); w.memory.write(st+0x68,4,ns)
+    nodes=set(); rs.put_map(w,st+TWIN_MAP,spec,nodes)
+    frame=[0,0,st]+[0]*0x90
+    try: w.run(TWIN_SCAN,{},stack=frame)
+    except nd.Stop: pass
+    else: raise AssertionError("twin scan did not reach a new-day test")
+    reachable=set(); out=rs.get_map(w,st+TWIN_MAP,reachable); rs.check_nodes(w,nodes,reachable)
+    for h in w.handoffs: require(h[0]==st and h[2:]==(2,0xf,0),"twin handoff arguments %r"%(h,))
+    forced=w.memory.read(ONCE_STATE,4)==0
+    require(forced==(w.stopped==TWIN_FORCED_STOP),"twin force path")
+    return [h[1] for h in w.handoffs],forced,out
 
 
 def in_order(spec):
@@ -167,7 +211,7 @@ def main():
     o=image.offset(ONCE_STATE); require(image.blob[o:o+4]==(3).to_bytes(4,"little"),"Once state 3 (incomplete) in .data")
     require(image.relative().get(ONCE_SLOT)==ONCE_CALL,"slot 0x64df9f0 -> 0x5c87d50")
     all_cases=cases(image)
-    lines=[]; hit=set(); counts={"handoffs":0,"forced":0,"resets":0,"same-day checked":0}
+    lines=[]; hit=set(); counts={"handoffs":0,"forced":0,"resets":0,"same-day checked":0,"twin scans":0}
     for case in all_cases:
         name,today,last,now,spec=case
         res=run(image,today,last,now,spec)
@@ -180,6 +224,9 @@ def main():
         if last==today:
             require(not res[2] and res[3]==expect_same_day(spec,today,now),"same-day scan on %s"%name)
             counts["same-day checked"]+=1
+        tk,tforced,tout=run_twin(image,today,now,spec)
+        require(tk==keys and tforced==bool(keys) and tout==expect_same_day(spec,today,now),"0x54b66b0 scan equals 0x54a9c70 on %s"%name)
+        counts["twin scans"]+=1
         counts["handoffs"]+=len(keys); counts["forced"]+=len(res[1]); counts["resets"]+=res[2]
     for f in (SCAN_NEXT,rs.RESET,ONCE_CALL):
         require(f in hit,"%#x executed"%f)
@@ -192,14 +239,23 @@ def main():
         except Exception as e: return "stops "+str(e)
         return "same" if line(named[case],res)==lines[all_cases.index(named[case])] else "differs"
     nop=lambda at,n: {at+i:0x90 for i in range(n)}
+    def twin_changed(case,patches):
+        _,today,_,now,spec=named[case]
+        want=lines[all_cases.index(named[case])].split("\t")
+        try: keys,forced,out=run_twin(image,today,now,spec,patches)
+        except Exception as e: return "stops "+str(e)
+        return "same" if [",".join(k.hex() for k in keys) or "-",rs.fmt(*out)]==[want[5],want[8]] else "differs"
     controls=[("jle 0x54ac950 inverted (earlier date), case jan-small-same",changed("jan-small-same",v.inverted(image,0x54ac950))),
               ("je 0x54ac982 removed (date 0 skip), case jan-small-same",changed("jan-small-same",nop(0x54ac982,2))),
               ("seta -> setae at 0x54ac990 (nanoseconds), case jan-small-same",changed("jan-small-same",{0x54ac991:0x93})),
               ("cmove 0x54aca1c removed (saturation), case jan-tree-same",changed("jan-tree-same",nop(0x54aca1c,4))),
               ("selector 2 -> 1 at 0x54aca8b, case tmix40",changed("tmix40",{0x54aca8c:1})),
-              ("selector 2 unchanged, case tmix40",changed("tmix40",{0x54aca8c:2}))]
+              ("selector 2 unchanged, case tmix40",changed("tmix40",{0x54aca8c:2})),
+              ("0x54b66b0 segment: jle 0x54b90d0 inverted, case jan-small-same",twin_changed("jan-small-same",v.inverted(image,0x54b90d0))),
+              ("0x54b66b0 segment: cmove 0x54b919c removed, case jan-tree-same",twin_changed("jan-tree-same",nop(0x54b919c,4))),
+              ("0x54b66b0 segment unchanged, case jan-small-same",twin_changed("jan-small-same",None))]
     got=[c[1] for c in controls]
-    require(got[:4]==["differs"]*4 and got[4].startswith("stops handoff arguments") and got[5]=="same","controls %r"%controls)
+    require(got[:4]==["differs"]*4 and got[4].startswith("stops handoff arguments") and got[5:]==["same","differs","differs","same"],"controls %r"%controls)
     print(f"cases {len(lines)} "+" ".join(f"{k} {n}" for k,n in counts.items()))
     for k,o in controls: print(f"control {k}: {o}")
     print(f"functions executed {len(hit)}")

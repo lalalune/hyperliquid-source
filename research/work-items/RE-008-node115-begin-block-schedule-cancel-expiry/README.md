@@ -19,11 +19,14 @@
   `0x54aeeef`, the inlined expiry scan `0x54ac7f8..0x54acb25` (map iterator
   `0x4e19550`, key Vec, per-key call at `0x54acaa1`, build-mode Once force at
   `0x54b54b8`), then the new-day reset `0x4de2e00` and the rest up to the
-  fan-out.
+  fan-out. The same scan inlined in the other begin_block copy `0x54b66b0`
+  (original layout, map at `+0x3fa8`), run as a segment from `0x54b8f70` to
+  its new-day test.
 - Scope excluded: the body of `0x54dd4f0` (FDE `0x54dd4f0..0x54dd9fa`, its
   `perp_dex.rs` Location is at `0x54dd916`, see
   [RE-001-node115-loc-edge-54dd916](../RE-001-node115-loc-edge-54dd916/));
-  the driver copy of the scan in `0x2bdf8f0`; trees of height 2 or more;
+  the driver copy of the scan in `0x2bdf8f0`; begin_block copy `0x54b66b0`
+  beyond its scan segment; trees of height 2 or more;
   leap-second nanosecond values; everything else in begin_block.
 
 ## Reproduce
@@ -91,11 +94,21 @@ saturated counts, and trees where the reset keeps 31 or 32 rows.
 6. On a new day the reset then removes every row the scan cleared, since
    their date is now 0 (tree of 60 due rows -> empty small form; tree of 40
    with 9 due -> 31 kept -> small form; with 8 due -> 32 kept -> tree).
+7. The other compiled copy, begin_block `0x54b66b0`, inlines the same scan
+   at `0x54b8f70..0x54b92a6` on the original layout (map `+0x3fa8`; per-key
+   call `0x54dcfe0(state, &key, 2, _, 0xf, 0)` at `0x54b921f`; Once force at
+   `0x54b96b4`, which rejoins at a second new-day test `0x54b96ba`). Run as a
+   segment from `0x54b8f70` with `[rsp+0x18]` = a zeroed state block holding
+   only the time triple and the map, it hands off the same keys in the same
+   order, forces the Once in the same cases, and leaves the same map as
+   `0x54a9c70` on all 34 inputs. The segment start is a choice of this
+   script, not a function boundary.
 
 ## Results
 
 34 cases, 400 handoff calls, 31 Once forces, 17 resets, 17 same-day maps
-also checked against the Python statement in `expect_same_day`. Vectors
+also checked against the Python statement in `expect_same_day`, and 34
+segment runs of the `0x54b66b0` copy equal to the `0x54a9c70` result. Vectors
 sha256 `2df88cfd...dc144e0a4` (full value in `verify.log`).
 
 Rust: `node115_schedule_cancel::collect_due` (unchanged) gives the same set
@@ -117,6 +130,9 @@ Controls in `verify.py`:
 | `cmove 0x54aca1c` removed | `jan-tree-same` | differs |
 | selector `2` -> `1` at `0x54aca8b` | `tmix40` | stops (argument check) |
 | selector `2` unchanged | `tmix40` | same |
+| `0x54b66b0` segment: `jle 0x54b90d0` inverted | `jan-small-same` | differs |
+| `0x54b66b0` segment: `cmove 0x54b919c` removed | `jan-tree-same` | differs |
+| `0x54b66b0` segment unchanged | `jan-small-same` | same |
 
 No byte window, identity or gate change is claimed.
 
