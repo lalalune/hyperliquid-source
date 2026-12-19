@@ -305,5 +305,53 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(self.facts['drop_table_entries'],len(m.DROP_WORDS))
 
 
+
+class ExactFactsTest(unittest.TestCase):
+    FACTS = {'leaf_entry_limit': 11, 'split_lower_cut': 5,
+             'split_upper_cut': 6, 'split_left_pivot': 4,
+             'split_mid_pivot': 5, 'split_right_pivot': 6,
+             'split_right_adjust': -5, 'tree_to_ring_threshold': 32,
+             'ring_to_tree_threshold': 64}
+
+    def test_split_facts_must_be_exact_ordered(self):
+        facts = self.FACTS
+        for call in (
+            lambda: m.split_pivot(5, {}),
+            lambda: m.split_pivot(1, dict(facts, leaf_entry_limit=True)),
+            lambda: m.split_pivot(
+                5, dict(facts, split_lower_cut=6, split_upper_cut=5)),
+            lambda: m.split_pivot(11, dict(facts, split_right_adjust=100)),
+            lambda: m.split_pivot(7, dict(facts, split_right_adjust=-20)),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertEqual(m.split_pivot(5, facts), (5, 0, 5))
+        self.assertEqual(m.split_pivot(11, facts), (6, 1, 6))
+
+    def test_transition_thresholds_must_be_exact(self):
+        facts = self.FACTS
+        for call in (
+            lambda: m.transition(True, 1, False, {}),
+            lambda: m.transition(
+                True, 0, False, dict(facts, tree_to_ring_threshold=True)),
+            lambda: m.transition(
+                False, 64, True, dict(facts, ring_to_tree_threshold="64")),
+            lambda: m.transition(
+                False, 0, True, dict(facts, ring_to_tree_threshold=-1)),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertEqual(m.transition(True, 31, False, facts), 'tree_to_ring')
+        self.assertEqual(m.transition(False, 40, True, facts), 'keep')
+
+    def test_lea_target_must_stay_in_u64(self):
+        raw = bytes.fromhex('488d0d01000000')
+        negative = b'\x48\x8d\x0d' + struct.pack('<i', -0x2000)
+        with self.assertRaises(ValueError):
+            m.lea_target(-0x1000, raw)
+        with self.assertRaises(ValueError):
+            m.lea_target(0x100, negative)
+        self.assertEqual(m.lea_target(0x1000, raw), 0x1008)
+
 if __name__ == '__main__':
     unittest.main()
