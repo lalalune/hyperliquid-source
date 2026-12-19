@@ -183,3 +183,31 @@ def test_capacity_width_and_conditional_rhs_read():
         except ValueError:
             continue
         raise AssertionError("invalid capacity accepted when read")
+
+
+def test_exact_string_shapes_and_sso_flag():
+    class Lying(dict):
+        def __getitem__(self, key):
+            return {"bytes": b"ab", "capacity": 64, "sso": False}[key]
+
+    class LyingBytes(bytes):
+        pass
+
+    for fn in (lambda: concat(Lying(), empty_sso()),
+               lambda: concat(empty_sso(), Lying()),
+               lambda: capacity(Lying()),
+               lambda: make_string(b"ab", sso="false"),
+               lambda: make_string(b"ab", sso=1),
+               lambda: make_string(LyingBytes(b"ab")),
+               lambda: concat({"bytes": b"a" * 20, "capacity": 64,
+                               "sso": "false"}, empty_sso()),
+               lambda: concat({"bytes": b"ab", "capacity": 0,
+                               "sso": []}, empty_sso())):
+        try:
+            fn()
+        except ValueError:
+            continue
+        raise AssertionError("lying string shape or sso accepted")
+    result, path, _la, _ra = concat(make_string(b"ab"),
+                                    make_string(bytearray(b"cd")))
+    assert (result["bytes"], path) == (b"abcd", "append")
