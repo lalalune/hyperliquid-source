@@ -1,0 +1,156 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=rlib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Crelocation-model=pic"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "from_iter_oracle_rows",
+   "start": 62699200,
+   "end": 62699526,
+   "source_offset": 0,
+   "source_body_sha256": "291e4b1d06e54dd1df3e59829ecc67c2b108a6a71fe7c171ee6f8cf5e741dbff",
+   "target_body_sha256": "89ef9dd25e2433e2a317c8cf56b5767adc5de0622f08a0d67fb007b1ee3746ab",
+   "relocations": [
+    {
+     "offset": 36,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 76,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 138,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 243,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 259,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 314,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 322,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 36,
+     "target": "0x3db4e40",
+     "role": "Vec::from_iter of the oracle kind rows (RE-007)"
+    },
+    {
+     "offset": 76,
+     "target": "0x3d9b0c0",
+     "role": "Vec::dedup_by"
+    },
+    {
+     "offset": 138,
+     "target": "0x388bf90",
+     "role": "BTreeMap::from_iter"
+    },
+    {
+     "offset": 196,
+     "target": "0x4564770",
+     "role": "VecDeque::shrink_to"
+    },
+    {
+     "offset": 243,
+     "target": "0x436d300",
+     "role": "insertion_sort_shift_left"
+    },
+    {
+     "offset": 259,
+     "target": "0x64e9278",
+     "role": "driftsort_main"
+    },
+    {
+     "offset": 314,
+     "target": "0x64df4a0",
+     "role": "jemalloc dealloc"
+    },
+    {
+     "offset": 322,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    }
+   ],
+   "comparison": {
+    "bytes": 326,
+    "raw_equal_bytes": 298,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 294,
+    "equal_non_relocation_bytes": 294,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     36,
+     37,
+     38,
+     76,
+     77,
+     78,
+     138,
+     139,
+     140,
+     141,
+     196,
+     197,
+     198,
+     243,
+     244,
+     245,
+     259,
+     260,
+     261,
+     262,
+     314,
+     315,
+     316,
+     317,
+     322,
+     323,
+     324,
+     325
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}
