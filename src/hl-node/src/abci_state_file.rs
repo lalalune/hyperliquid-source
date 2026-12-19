@@ -1,0 +1,54 @@
+//! Open a #115 `abci_state` file given to `check-reachability`.
+//!
+//! #115 chooses the MessagePack decoder when the file name ends in `.rmp`
+//! (0x422e4f7, [`CheckpointFormat::from_resolution`]) and otherwise the JSON
+//! decoder. This node frames a MessagePack file into its 58 Exchange fields
+//! and 16 Locus fields ([`read_state_file`]). The value codecs are not
+//! reconstructed, so a framed file is reported and then refused: no local
+//! state is built from it (`RE-012-i11358-state-file-framing`).
+
+use std::path::Path;
+
+use node115_abci::state::restore::CheckpointFormat;
+use node115_abci::state::state_file::{Layout, StateFile, read_state_file};
+
+/// What a #115 state file contains, as far as this node can read it.
+pub fn frame(path: &Path) -> Result<String, String> {
+    let name = path
+        .file_name()
+        .map(|n| n.as_encoded_bytes())
+        .unwrap_or_default();
+    if CheckpointFormat::from_resolution(9, name) != CheckpointFormat::Rmp {
+        return Err(format!(
+            "{}: #115 reads this name as JSON state; the JSON state reader is not reconstructed",
+            path.display()
+        ));
+    }
+    let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let state = read_state_file(&bytes).map_err(|e| format!("{}: {e}", path.display()))?;
+    Ok(summary(&state, bytes.len()))
+}
+
+fn summary(state: &StateFile<'_>, size: usize) -> String {
+    let layout = |l| match l {
+        Layout::Map => "map",
+        Layout::Array => "array",
+    };
+    let present = |fields: &[Option<&[u8]>]| fields.iter().filter(|f| f.is_some()).count();
+    let missing = state.missing();
+    format!(
+        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} missing={} chain={} trailing={}",
+        layout(state.exchange.layout),
+        present(&state.exchange.fields[1..]),
+        layout(state.locus.layout),
+        present(&state.locus.fields),
+        state.exchange.ignored.len() + state.locus.ignored.len(),
+        if missing.is_empty() {
+            "none".to_owned()
+        } else {
+            missing.join(",")
+        },
+        state.chain().map_or("unread", |c| c.name()),
+        state.trailing,
+    )
+}

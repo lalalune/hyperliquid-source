@@ -21,6 +21,7 @@ mod publication;
 pub use publication::{SnapshotPublisher, publish_snapshot};
 pub mod restore;
 pub mod save_link;
+pub mod state_file;
 
 use node115_db::db_home::find_checkpoint;
 

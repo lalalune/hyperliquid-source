@@ -121,6 +121,19 @@ fn main() -> ExitCode {
                         .values
                         .get("abci-state-fln")
                         .expect("required abci-state-fln");
+                    if Path::new(path).is_file() {
+                        // A #115 state file rather than a local data directory.
+                        match hl_node::abci_state_file::frame(Path::new(path)) {
+                            Ok(line) => {
+                                println!("hl-node {} check-reachability: {line}", hl_node::cli::VERSION);
+                                eprintln!(
+                                    "error: check-reachability: the #115 Exchange value codecs are not reconstructed; reachability was not checked"
+                                );
+                            }
+                            Err(err) => eprintln!("error: check-reachability failed: {err}"),
+                        }
+                        return ExitCode::from(4);
+                    }
                     match NodeEngine::inspect(cmd.chain, Path::new(path)) {
                         Ok(eng) => {
                             println!(
