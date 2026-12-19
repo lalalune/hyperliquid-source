@@ -162,7 +162,7 @@ impl BlockProposerProvider for ExecutionProposers<'_> {
 
     fn proposer_for_block(&self, selected: u64, query: u64) -> Result<[u8; 20], Self::Error> {
         use node115_consensus::{
-            ProposerError::MissingHistory, jailed_validators_query_round,
+            ProposerError, jailed_validators_query_round,
             nested_certificate::stake::StakeMap, select_proposer,
         };
 
@@ -177,16 +177,21 @@ impl BlockProposerProvider for ExecutionProposers<'_> {
             .jailed
             .range(..=round)
             .next_back()
-            .ok_or(MissingHistory)?;
-        let set = stakes.lookup(query).ok_or(MissingHistory)?;
+            .ok_or(ProposerError::MissingHistory)?;
+        let set = stakes.lookup(query).ok_or(ProposerError::MissingHistory)?;
         let weights: Vec<_> = match &set.stakes {
             StakeMap::Tree(map) => map.iter().map(|(&key, &weight)| (key, weight)).collect(),
-            StakeMap::Ring { rows, head, len } => (0..*len)
-                .map(|i| {
-                    let row = rows[(*head + i) % rows.len()];
-                    (row.key, row.weight)
-                })
-                .collect(),
+            StakeMap::Ring { rows, head, len } => {
+                if *len > rows.len() || (*head >= rows.len() && *head != 0) {
+                    return Err(ProposerError::InvalidSnapshot);
+                }
+                let (front, tail) = rows.split_at(*head);
+                tail.iter()
+                    .chain(front)
+                    .take(*len)
+                    .map(|row| (row.key, row.weight))
+                    .collect()
+            }
         };
         let blocked: Vec<_> = jailed.iter().copied().collect();
         let extra: Vec<_> = proposers.extra_members.iter().copied().collect();
