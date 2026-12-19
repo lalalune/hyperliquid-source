@@ -1,0 +1,33 @@
+$ python3 tools/artifacts.py verify (node 115 lines)
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+
+$ python3 -B research/work-items/RE-011-i3918-evm-deposit-log-filter/emulate.py
+cases 135 some 72 none 63
+mutation 0x421025a 0xa->0x9 (HYPE exponent immediate `mov esi, 0xa` at 0x4210259): 10 outcomes change
+mutation 0x42105c6 0x20->0x21 (system-address prefix byte `mov byte [rsp+0x60], 0x20` at 0x42105c2): 61 outcomes change
+mutation 0x4210549 0x22->0x23 (HYPE recipient `mov dword [rsp+0x70], 0x22222222` at 0x4210545): 1 outcomes change
+OK
+
+$ (cd src/evm && cargo +1.95.0 test --offline --locked --test deposit_filter_115)
+
+running 2 tests
+test system_address_layout ... ok
+test every_interpreted_case_matches ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ model mutation: sed 's/HYPE_EXPONENT: i8 = 10/HYPE_EXPONENT: i8 = 9/' src/evm/src/deposit_filter.rs; cargo test --test deposit_filter_115
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ model mutation: sed 's/if hype_token == Some(token) {/if false \&\& hype_token == Some(token) {/' src/evm/src/deposit_filter.rs; cargo test --test deposit_filter_115
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ model mutation: sed 's/if received.amount != \[0; 32\] {/if true {/' src/evm/src/deposit_filter.rs; cargo test --test deposit_filter_115
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ model mutation: sed 's/address\[0\] = 0x20;/address[0] = 0x21;/' src/evm/src/deposit_filter.rs; cargo test --test deposit_filter_115
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ model mutation: sed 's/amount < 0x0ccc_cccc_cccc_cccc/amount <= 0x0ccc_cccc_cccc_cccc/' src/evm/src/deposit_filter.rs; cargo test --test deposit_filter_115
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ model mutation: sed 's/remainder = dividend % u128::from(factor);/remainder = 0;/' src/evm/src/deposit_filter.rs; cargo test --test deposit_filter_115
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
