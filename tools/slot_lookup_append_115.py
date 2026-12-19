@@ -226,7 +226,9 @@ def _append(acc, element, index):
     if type(cap) is not int:
         raise SlotLookupError("group capacity must be an integer")
     ref = _u64(_need(element, "ref"))
-    if len(items) != 0 and len(items) > cap:
+    if len(items) > cap:
+        # A negative capacity puts even an empty group's cursor
+        # past its capacity end; it is not a growable group.
         raise SlotLookupError("group cursor past capacity end")
     if len(items) < cap:
         items.append(element)
@@ -240,11 +242,35 @@ def _append(acc, element, index):
     return "append"
 
 
+def _bucket_chain(table, bucket, name):
+    """The chain stored under the exact integer bucket index.
+
+    Bucket indices are plain integers (key % count): a float,
+    bool or int-subclass key hashes and compares equal to the
+    bucket it aliases, so a bare dict lookup would walk a
+    chain filed under a spelling that is not a bucket index.
+    Only a key aliasing the reached bucket is refused; keys
+    for other buckets stay unread, and a missing exact key
+    keeps its null-bucket-entry meaning.
+    """
+    found = None
+    for key, chain in table.items():
+        if type(key) is int:
+            if key == bucket:
+                found = chain
+        elif hash(key) == hash(bucket) and key == bucket:
+            raise SlotLookupError(
+                "%s bucket key is not an exact integer" % name)
+    return found
+
+
 def _owner_test(acc, element, index, record):
     """Stage-3/list owner test: same element -> append, else leaf."""
-    if type(record) is not dict:
-        raise SlotLookupError("record must be an exact dict: owner")
-    if record.get("owner") is element:
+    # The owner pointer at record +0x10 is a required field:
+    # reading it through .get spelled a record that was never
+    # handed an owner as a different-owner leaf instead of
+    # the missing-field guard error every other field gets.
+    if _need(record, "owner") is element:
         return _append(acc, element, index)
     return _leaf(acc, element)
 
@@ -260,7 +286,7 @@ def _stage3_or_list(slots, acc, element, index, key):
                 "native divide-by-zero: stage-3 count is zero")
         bucket = key % count2
         table2 = _exact_table(_need(slot, "table2"), "table2")
-        chain = table2.get(bucket)
+        chain = _bucket_chain(table2, bucket, "table2")
         if chain is None:
             return _append(acc, element, index)
         _exact_list(chain, "stage-3 bucket chain")
@@ -305,7 +331,7 @@ def slot_lookup(slots, acc, element, index):
         raise SlotLookupError("native divide-by-zero: stage-2 count is zero")
     bucket = key % count1
     table1 = _exact_table(_need(slot, "table1"), "table1")
-    chain = table1.get(bucket)
+    chain = _bucket_chain(table1, bucket, "table1")
     if chain is None:
         return _stage3_or_list(slots, acc, element, index, key)
     _exact_list(chain, "stage-2 bucket chain")
