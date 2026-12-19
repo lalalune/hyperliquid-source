@@ -252,3 +252,54 @@ impl MainOracleGuard {
         Ok(self.bucket.advance(argument_time.unix_millis()))
     }
 }
+
+/// Outcome of the new-day step 0x54acb72..0x54acdf4 of the begin_block
+/// copy 0x54a9c70.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NewDay {
+    /// The stored day at owner +0x6c is not before today (+0x60).
+    Same,
+    /// The step ran with this packed cutoff date, today minus 20 days.
+    Rolled { cutoff: i32 },
+    /// The chrono subtraction overflowed; the target panics at 0x54b5b2e.
+    CutoffOverflow,
+}
+
+/// One dated window, dex +0x2f8 or spot clearinghouse +0x4d0, in its small
+/// form. Keys are packed dates compared as signed words.
+pub type DayWindow = std::collections::VecDeque<(i32, [u64; 2])>;
+
+/// The new-day step. Both dates are packed chrono words. The windows of all
+/// perp dexes are rebuilt in registry order, then the spot window. Each keeps
+/// the entries from the binary-search partition point of key < cutoff on,
+/// in a buffer of exactly that length (0x3ceb880). Then each dex rotates its
+/// 0x60-byte rows: words 0, 4 and 8 are copied into words 1, 5 and 9.
+/// The parallel visits of the user states that follow each rebuild
+/// (0x3ec18c0, 0x3ddbb40) are not modelled. +0x6c is not written here.
+pub fn begin_block_new_day(
+    last_day: i32,
+    today: i32,
+    dex_windows: &mut [DayWindow],
+    spot_window: &mut DayWindow,
+    dex_rows: &mut [Vec<[u64; 12]>],
+) -> NewDay {
+    if last_day >= today {
+        return NewDay::Same;
+    }
+    let cutoff =
+        l1_shared::daycount_date::node115_date_from_ce_days(crate::clock::ce_day(today) - 20)
+            as i32;
+    if cutoff == 0 {
+        return NewDay::CutoffOverflow;
+    }
+    for window in dex_windows.iter_mut().chain(std::iter::once(spot_window)) {
+        let keep = window.partition_point(|(day, _)| *day < cutoff);
+        *window = window.split_off(keep);
+    }
+    for row in dex_rows.iter_mut().flatten() {
+        row[1] = row[0];
+        row[5] = row[4];
+        row[9] = row[8];
+    }
+    NewDay::Rolled { cutoff }
+}
