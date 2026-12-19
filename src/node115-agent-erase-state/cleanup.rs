@@ -53,3 +53,23 @@ pub fn advance_sweep(previous: Moment, now: Moment, counter: &mut u64) -> Option
     *counter = old.saturating_add(1) % 40;
     Some(old)
 }
+
+/// The clock gate at the start of the reassess drivers `0x2bed270` and `0x54c7b10` (the same
+/// instructions in both, `0x2bed3a8..0x2bed435` and `0x54c7c4c..0x54c7cce`). `chain` is exchange
+/// byte `+0xb9a`; `previous` is the time the caller passes in RSI and `now` exchange `+0x60`.
+/// On chain 2 the work runs when the minute of the day differs, in either direction, so a whole
+/// number of days apart does not run it; on every other value it runs when the previous date is
+/// earlier (packed chrono dates compared signed). The time of day and the nanoseconds of the other
+/// chains, and the nanoseconds on chain 2, are not read. begin_block passes the exchange clock from
+/// before its update (stack `+0x480`, the same `previous` as [`advance_sweep`]); the action paths
+/// pass 1970-01-01 00:00:00 (`0x5ff7b8`). Evidence:
+/// `research/work-items/RE-001-i3914-l1-shared-reassess-gate-exec`.
+pub fn reassess_due(chain: u8, previous: Moment, now: Moment) -> bool {
+    let (previous_day, previous_second, _) = previous.parts();
+    let (day, second, _) = now.parts();
+    if chain == 2 {
+        previous_second / 60 != second / 60
+    } else {
+        previous_day < day
+    }
+}

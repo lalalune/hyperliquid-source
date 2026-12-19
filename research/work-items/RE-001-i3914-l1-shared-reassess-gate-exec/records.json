@@ -1,0 +1,193 @@
+{
+ "cases": 600,
+ "facts": {
+  "A": {
+   "fde": [
+    "0x2bed270",
+    "0x2bedca2"
+   ],
+   "fde_sha256": "e0914995faff6a8d34b9156279b9fa7a89c132df8f76877add031014d6fef428",
+   "gate": [
+    "0x2bed3a8",
+    "0x2bed435"
+   ],
+   "gate_instructions": 37,
+   "gate_sha256": "e20c59f0b850a740604b34638b63134e0e575637bc13ba302d579e639d69fddc"
+  },
+  "B": {
+   "fde": [
+    "0x54c7b10",
+    "0x54c870b"
+   ],
+   "fde_sha256": "0727e7189dbef509f4afd19728e4ccf253f02b23ccd83b1b75fb8c2e74969d14",
+   "gate": [
+    "0x54c7c4c",
+    "0x54c7cce"
+   ],
+   "gate_instructions": 34,
+   "gate_sha256": "7e90511e3567ebf44c7c46e4aedc4b9dc787ca16f14156959b731a2e296f31c0"
+  },
+  "callers": {
+   "0x28cf7ad": "0x28cd7a0: stack words (0xf6401a, 0, 0) stored just before",
+   "0x28d3a75": "0x28cd7a0: stack words (0xf6401a, 0, 0) stored just before",
+   "0x2bdc0e2": "tag dispatcher 0x2bdbaa0 (chain byte != 3): constant 0x5ff7b8",
+   "0x2be3b31": "begin_block slice 0x2bdf8f0: stack +0x480, the exchange clock before begin_block's update (RE-001-i3914-l1-shared-sweep-caller-exec)",
+   "0x2c11a98": "action entry 64 0x2c116b0: constant 0x5ff7b8"
+  },
+  "epoch_constant": {
+   "address": "0x5ff7b8",
+   "words": [
+    16138266,
+    0,
+    0
+   ]
+  },
+  "gate_equivalence": {
+   "a_instructions": 37,
+   "a_without_reloads": 34,
+   "b_instructions": 34,
+   "branch_target_differences": 4,
+   "identical_otherwise": true
+  }
+ },
+ "mutants": [
+  {
+   "address": "0x2bed3b3",
+   "bytes": "03",
+   "changed": 227,
+   "control": false,
+   "original": "02",
+   "what": "chain test 2 -> 3"
+  },
+  {
+   "address": "0x2bed3c9",
+   "bytes": "6bd23d",
+   "changed": 58,
+   "control": false,
+   "original": "6bd23c",
+   "what": "previous hour * 60 -> * 61"
+  },
+  {
+   "address": "0x2bed3c5",
+   "bytes": "48c1ea2c",
+   "changed": 58,
+   "control": false,
+   "original": "48c1ea2b",
+   "what": "previous hour shift 43 -> 44"
+  },
+  {
+   "address": "0x2bed3d5",
+   "bytes": "48c1e826",
+   "changed": 59,
+   "control": false,
+   "original": "48c1e825",
+   "what": "previous minute shift 37 -> 38"
+  },
+  {
+   "address": "0x2bed41f",
+   "bytes": "0f85",
+   "changed": 226,
+   "control": false,
+   "original": "0f84",
+   "what": "equal minutes je -> jne"
+  },
+  {
+   "address": "0x2bed42f",
+   "bytes": "0f8f",
+   "changed": 60,
+   "control": false,
+   "original": "0f8d",
+   "what": "date jge -> jg"
+  },
+  {
+   "address": "0x2bed42f",
+   "bytes": "0f83",
+   "changed": 40,
+   "control": false,
+   "original": "0f8d",
+   "what": "date jge -> jae (unsigned)"
+  },
+  {
+   "address": "0x2bed3f0",
+   "bytes": "8b5260",
+   "changed": 63,
+   "control": false,
+   "original": "8b5264",
+   "what": "current seconds +0x64 -> date +0x60"
+  },
+  {
+   "address": "0x2bed3c1",
+   "bytes": "480fafd1",
+   "changed": 0,
+   "control": true,
+   "original": "480fafd1",
+   "what": "control: identical bytes"
+  }
+ ],
+ "run": 363,
+ "skip": 237,
+ "tags": {
+  "backwards_day": 4,
+  "backwards_day_same_minute": 4,
+  "backwards_minute": 4,
+  "both_negative": 4,
+  "chain_out_of_domain": 4,
+  "epoch_prev_epoch_day_minute1": 4,
+  "epoch_prev_epoch_now": 4,
+  "epoch_prev_minute0": 4,
+  "epoch_prev_minute0_end": 4,
+  "epoch_prev_minute1": 4,
+  "epoch_prev_noon": 4,
+  "leap_nanos": 4,
+  "leap_same_minute": 4,
+  "leap_year_feb29": 4,
+  "max_min": 4,
+  "midnight": 4,
+  "midnight_rev_minute": 4,
+  "min_max": 4,
+  "minute_edge": 4,
+  "negative_year_now": 4,
+  "negative_year_prev": 4,
+  "one_day_other_minute": 4,
+  "one_day_same_minute": 4,
+  "one_hour": 4,
+  "one_minute": 4,
+  "one_second": 4,
+  "random": 480,
+  "same": 4,
+  "same_minute_59s": 4,
+  "two_days_same_minute": 4,
+  "year_edge": 4
+ },
+ "variants": {
+  "chain3_minute": {
+   "reading": "chains 2 and 3 both use the minute rule",
+   "refuted_by": 78
+  },
+  "date_le": {
+   "reading": "other chains run when the previous date is not after the current one",
+   "refuted_by": 60
+  },
+  "date_unsigned": {
+   "reading": "the packed dates are compared unsigned",
+   "refuted_by": 40
+  },
+  "testnet_absolute_minute": {
+   "reading": "chain 2 compares minutes since the epoch (a whole day apart runs)",
+   "refuted_by": 58
+  },
+  "testnet_forward_only": {
+   "reading": "chain 2 runs only when the minute of the day increases",
+   "refuted_by": 85
+  },
+  "testnet_hour": {
+   "reading": "chain 2 compares the hour of the day only",
+   "refuted_by": 13
+  },
+  "timestamp": {
+   "reading": "other chains run when the previous time is before the current one",
+   "refuted_by": 40
+  }
+ },
+ "vectors_sha256": "2c6821b2de2c65a13a812c9bf9debb5ede52ca97698f85ebe6f314c124df8eb0"
+}

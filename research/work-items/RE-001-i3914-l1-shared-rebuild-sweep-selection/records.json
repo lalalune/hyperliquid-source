@@ -1,0 +1,327 @@
+{
+ "byte_identical": false,
+ "probe": {
+  "equal_instructions": 90,
+  "hunks": [
+   {
+    "op": "replace",
+    "probe": [
+     "mov qword ptr [rsp + 0x40], rdi",
+     "mov r15, qword ptr [rdx]",
+     "mov rbx, qword ptr [rdx + 8]",
+     "cmp r15, rbx"
+    ],
+    "target": [
+     "mov qword ptr [rsp + 0x38], rdi",
+     "mov rbp, qword ptr [rdx]",
+     "mov rax, qword ptr [rdx + 8]",
+     "mov qword ptr [rsp + 0x48], rax",
+     "cmp rbp, rax"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "mov qword ptr [rsp + 0x48], rax",
+     "add r15, 0x48"
+    ],
+    "target": [
+     "mov qword ptr [rsp + 0x40], rax"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "mov rax, qword ptr [rsp + 0x48]"
+    ],
+    "target": [
+     "lea r15, [rbp + 0x48]",
+     "mov rax, qword ptr [rsp + 0x40]"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "mov rcx, qword ptr [r15 + 0xc]"
+    ],
+    "target": [
+     "mov rcx, qword ptr [rbp + 0x54]"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "mov r12, qword ptr [r14]",
+     "mov r13, qword ptr [r14 + 8]",
+     "mov rbp, qword ptr [rsi + 8]",
+     "mov rdi, rbp"
+    ],
+    "target": [
+     "mov rbx, qword ptr [r14]",
+     "mov r12, qword ptr [r14 + 8]",
+     "mov r13, qword ptr [rsi + 8]",
+     "mov eax, dword ptr [r15 + 0x10]",
+     "mov dword ptr [rsp + 0x10], eax",
+     "movups xmm0, xmmword ptr [r15]",
+     "movaps xmmword ptr [rsp], xmm0",
+     "mov rdi, r13"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "mov rdx, r15"
+    ],
+    "target": [
+     "mov rdx, rsp"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "mov rdi, rbp"
+    ],
+    "target": [
+     "mov rdi, r13"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "mov rdx, r15"
+    ],
+    "target": [
+     "mov rdx, rsp"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "mov rdi, rbp"
+    ],
+    "target": [
+     "mov rdi, r13"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "mov rdx, r15"
+    ],
+    "target": [
+     "mov rdx, rsp"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "mov rdi, rbp"
+    ],
+    "target": [
+     "mov rdi, r13"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "mov rdx, r15"
+    ],
+    "target": [
+     "mov rdx, rsp"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "mov rdi, rbp"
+    ],
+    "target": [
+     "mov rdi, r13"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "mov rdx, r15"
+    ],
+    "target": [
+     "mov rdx, rsp"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "add rbp, ADDR",
+     "mov rdi, rbp",
+     "mov rsi, r15"
+    ],
+    "target": [
+     "add r13, ADDR",
+     "mov eax, dword ptr [r15 + 0x10]",
+     "mov dword ptr [rsp + 0x10], eax",
+     "movups xmm0, xmmword ptr [r15]",
+     "movaps xmmword ptr [rsp], xmm0",
+     "mov rdi, r13",
+     "mov rsi, rsp"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "nop word ptr cs:[rax + rax]"
+    ],
+    "target": [
+     "nop dword ptr [rax + rax]"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "mov r12, qword ptr [r14 + 0x10]",
+     "mov qword ptr [rsp + 0x10], r12",
+     "cmp r12, qword ptr [rsp]"
+    ],
+    "target": [
+     "mov rbx, qword ptr [r14 + 0x10]",
+     "mov qword ptr [rsp + 0x10], rbx",
+     "cmp rbx, qword ptr [rsp]"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "call ADDR"
+    ],
+    "target": [
+     "call qword ptr [rip + ADDR]"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "lea rcx, [r12 + r12*4]"
+    ],
+    "target": [
+     "lea rcx, [rbx + rbx*4]"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "inc r12",
+     "mov qword ptr [rsp + 0x30], r12"
+    ],
+    "target": [
+     "inc rbx",
+     "mov qword ptr [rsp + 0x30], rbx"
+    ]
+   },
+   {
+    "op": "delete",
+    "probe": [],
+    "target": [
+     "add rbp, 0x60"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "lea rax, [r15 + 0x60]",
+     "add r15, 0x18",
+     "cmp r15, rbx",
+     "mov r15, rax"
+    ],
+    "target": [
+     "cmp rbp, qword ptr [rsp + 0x48]"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "mov rax, qword ptr [rsp + 0x40]"
+    ],
+    "target": [
+     "mov rax, qword ptr [rsp + 0x38]"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "mov rbx, rax",
+     "mov r12, qword ptr [rsp]",
+     "test r12, r12"
+    ],
+    "target": [
+     "mov r14, rax",
+     "mov rbx, qword ptr [rsp]",
+     "test rbx, rbx"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "mov r13, qword ptr [rsp + 8]"
+    ],
+    "target": [
+     "mov r12, qword ptr [rsp + 8]"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "mov rbx, rax",
+     "test r12, r12"
+    ],
+    "target": [
+     "mov r14, rax",
+     "test rbx, rbx"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "shl r12, 2",
+     "lea rsi, [r12 + r12*4]",
+     "mov rdi, r13"
+    ],
+    "target": [
+     "shl rbx, 2",
+     "lea rsi, [rbx + rbx*4]",
+     "mov rdi, r12"
+    ]
+   },
+   {
+    "op": "replace",
+    "probe": [
+     "mov rdi, rbx"
+    ],
+    "target": [
+     "mov rdi, r14"
+    ]
+   }
+  ],
+  "instructions": 137,
+  "sha256": "032ce950fe633e337ff0c50a8980327efb55bb4e4f0f664ad978d0b43dabc1ee",
+  "size": 515
+ },
+ "target": {
+  "dealloc": {
+   "flags": 0,
+   "slot": "0x64df4a0",
+   "target": "0x635de30"
+  },
+  "fde": [
+   "0x24e5f90",
+   "0x24e61af"
+  ],
+  "grow": {
+   "align": 1,
+   "element_size": 20,
+   "slot": "0x64e4d30",
+   "target": "0x43bc600"
+  },
+  "instructions": 144,
+  "sha256": "17758cb49747523312890db7ddb3792459272c8e0ab87a43cc6322434ba0369a",
+  "size": 543
+ }
+}
