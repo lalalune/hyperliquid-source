@@ -1,0 +1,92 @@
+# RE-007-node115-risk-deficit-scan offline log, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# rustc 1.95.0 (59807616e 2026-04-14); cargo 1.95.0 (f2d3ce0bd 2026-03-21); repository HEAD 7654decf3e plus this packet
+$ python3 research/work-items/RE-007-node115-risk-deficit-scan/verify.py --rebuild --report
+node115-risk-deficit-scan-fold-3914420 0x3914420..0x3914673 status=relocation-qualified built=595 target=595
+  reloc +0x0101 kind=4  addend=-4  built=00000000 target=6b6e2d00 -> 0x3beb390 _RNvNtCs5J3BgwunV7W_5recon4scan8deficits
+  reloc +0x0150 kind=9  addend=-4  built=00000000 target=2447bd02 -> 0x64e8c98 _RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecTAhj14_INtNtB7_3vec3VecNtNtCsfSwAKuOjNqS_5state2am7DeficitEEE8grow_oneB1d_
+  reloc +0x01cf kind=9  addend=-4  built=00000000 target=adaebc02 -> 0x64df4a0 _rjem_sdallocx
+  reloc +0x0225 kind=9  addend=-4  built=00000000 target=57aebc02 -> 0x64df4a0 _rjem_sdallocx
+  reloc +0x022f kind=4  addend=-4  built=00000000 target=cde5dbff -> 0x36d2c20 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtCs4FLwSLBWC1z_5rayon4iter6extend13ListVecFolderTAhj14_INtNtCslNYArtu3iFV_5alloc3vec3VecNtNtCsfSwAKuOjNqS_5state2am7DeficitEEEECs5J3BgwunV7W_5recon.llvm.12156690588890095533
+  reloc +0x0237 kind=9  addend=-4  built=00000000 target=65aebc02 -> 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  reloc +0x0247 kind=4  addend=-4  built=00000000 target=35a5fdff -> 0x38eeba0 .text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtCs4FLwSLBWC1z_5rayon4iter6extend13ListVecFolderTAhj14_INtNtCslNYArtu3iFV_5alloc3vec3VecNtNtCsfSwAKuOjNqS_5state2am7DeficitEEEECs5J3BgwunV7W_5recon
+  reloc +0x024f kind=4  addend=-4  built=00000000 target=ddc3ad02 -> 0x63f0a50 _Unwind_Resume
+  bytes=595 raw_equal=564 relocation_field=32 non_relocation_differences=[]
+node115-risk-deficit-scan-helper-3ebf2d0 0x3ebf2d0..0x3ebf59a status=relocation-qualified built=714 target=714
+  reloc +0x007a kind=4  addend=-4  built=00000000 target=d250a5ff -> 0x3914420 _RINvYINtNtCs4FLwSLBWC1z_5rayon5slice12IterProducerINtCslGnWsCYzi00_8indexmap6BucketAhj14_NtCsfSwAKuOjNqS_5state7AccountEENtNtNtB8_4iter8plumbing8Producer9fold_withINtNtB1Z_3map9MapFolderINtNtB1Z_10filter_map15FilterMapFolderINtNtB1Z_6extend13ListVecFolderTB1j_INtNtCslNYArtu3iFV_5alloc3vec3VecNtNtB1r_2am7DeficitEEENCNvNtCs5J3BgwunV7W_5recon4scan12deficits_alls_0ENvMs0_BP_BM_4refsEEB59_
+  reloc +0x00a1 kind=4  addend=-4  built=00000000 target=ab3f70ff -> 0x35c3320 _RNvXs0_NtNtCs4FLwSLBWC1z_5rayon4iter6extendINtB5_13ListVecFolderTAhj14_INtNtCslNYArtu3iFV_5alloc3vec3VecNtNtCsfSwAKuOjNqS_5state2am7DeficitEEEINtNtB7_8plumbing6FolderB10_E8completeCs5J3BgwunV7W_5recon
+  reloc +0x00bc kind=4  addend=-4  built=00000000 target=f0e3cf01 -> 0x5bbd780 _RNvYNCNKNvNtCsfKbExnIJVPC_10rayon_core8registry19WORKER_THREAD_STATE0s_0INtNtNtCsgEmfK2I1SDS_4core3ops8function6FnOnceTINtNtB1f_6option6OptionQIB1U_INtNtB1f_4cell4CellPNtB8_12WorkerThreadEEEEE9call_onceBa_.llvm.3745113836612223679
+  reloc +0x00e0 kind=9  addend=-4  built=00000000 target=bc5a6202 -> 0x64e4e70 _RNvNtCsfKbExnIJVPC_10rayon_core8registry15global_registry
+  reloc +0x0187 kind=4  addend=-4  built=00000000 target=551bcdff -> 0x3b90fb0 _RINvNtCsfKbExnIJVPC_10rayon_core8registry9in_workerNCINvNtB4_4join12join_contextNCINvNvNtNtCs4FLwSLBWC1z_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1r_5slice12IterProducerINtCslGnWsCYzi00_8indexmap6BucketAhj14_NtCsfSwAKuOjNqS_5state7AccountEEINtNtB1p_3map11MapConsumerINtNtB1p_10filter_map17FilterMapConsumerNtNtB1p_6extend15ListVecConsumerNCNvNtCs5J3BgwunV7W_5recon4scan12deficits_alls_0ENvMs0_B32_B2Z_4refsEE0NCB1i_s_0INtNtNtCslNYArtu3iFV_5alloc11collections11linked_list10LinkedListINtNtB77_3vec3VecTB3w_IB84_NtNtB3E_2am7DeficitEEEEB70_E0TB70_B70_EEB5O_
+  reloc +0x01f0 kind=9  addend=-4  built=00000000 target=dcff6102 -> 0x64df4a0 _rjem_sdallocx
+  reloc +0x02b4 kind=2  addend=-4  built=00000000 target=87208efc -> 0x7a160f anon.21c8aea7c9de3687743d2436c7838b24.0.llvm.3598874388459601596
+  reloc +0x02bb kind=2  addend=-4  built=00000000 target=a1fa5a02 -> 0x646f030 anon.21c8aea7c9de3687743d2436c7838b24.2.llvm.3598874388459601596
+  reloc +0x02c6 kind=9  addend=-4  built=00000000 target=1e016202 -> 0x64df6b8 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt
+  bytes=714 raw_equal=678 relocation_field=36 non_relocation_differences=[]
+RE-007-node115-risk-deficit-scan: 2/2 complete FDEs relocation-qualified (0 raw-equal), 1309 target bytes, 1242 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 11 negative controls rejected, rebuild identical
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=12 python3 research/work-items/RE-007-node115-risk-deficit-scan/verify.py --rebuild   (negative: recon crate at 12 codegen units)
+rebuilt bodies differ from the committed packet
+$ python3 research/work-items/RE-007-node115-risk-deficit-scan/experiments.py C,E,F 12,13,14,256   (cargo warnings omitted)
+== form C recon codegen-units 12
+  0x3914420 target 595 B built 125 B: extent mismatch
+  0x3ebf2d0 target 714 B built 762 B: extent mismatch
+== form C recon codegen-units 13
+  0x3914420 target 595 B built 595 B: relocation_qualified=True raw_equal_bytes=564 non_relocation_differences=0
+  0x3ebf2d0 target 714 B built 714 B: relocation_qualified=True raw_equal_bytes=678 non_relocation_differences=0
+== form C recon codegen-units 14
+  0x3914420 target 595 B built 125 B: extent mismatch
+  0x3ebf2d0 target 714 B built 883 B: extent mismatch
+== form C recon codegen-units 256
+  0x3914420 target 595 B built 125 B: extent mismatch
+  0x3ebf2d0 target 714 B built 883 B: extent mismatch
+== form E recon codegen-units 12
+  0x3914420 target 595 B built 66 B: extent mismatch
+  0x3ebf2d0 target 714 B built 698 B: extent mismatch
+== form E recon codegen-units 13
+  0x3914420 target 595 B built 570 B: extent mismatch
+  0x3ebf2d0 target 714 B built 714 B: relocation_qualified=True raw_equal_bytes=678 non_relocation_differences=0
+== form E recon codegen-units 14
+  0x3914420 target 595 B built 66 B: extent mismatch
+  0x3ebf2d0 target 714 B built 714 B: relocation_qualified=False raw_equal_bytes=315 non_relocation_differences=370
+== form E recon codegen-units 256
+  0x3914420 target 595 B built 125 B: extent mismatch
+  0x3ebf2d0 target 714 B built 883 B: extent mismatch
+== form F recon codegen-units 12
+  0x3914420 target 595 B built 125 B: extent mismatch
+  0x3ebf2d0 target 714 B built 762 B: extent mismatch
+== form F recon codegen-units 13
+  0x3914420 target 595 B built 560 B: extent mismatch
+  0x3ebf2d0 target 714 B built 714 B: relocation_qualified=True raw_equal_bytes=678 non_relocation_differences=0
+== form F recon codegen-units 14
+  0x3914420 target 595 B built 125 B: extent mismatch
+  0x3ebf2d0 target 714 B built 883 B: extent mismatch
+== form F recon codegen-units 256
+  0x3914420 target 595 B built 125 B: extent mismatch
+  0x3ebf2d0 target 714 B built 883 B: extent mismatch
+$ python3 research/work-items/RE-007-node115-risk-deficit-scan/experiments.py C6 13   (negative: Account padding rest: [u64; 6], 0x80-byte Account)
+== form C6 recon codegen-units 13
+  0x3914420 target 595 B built 595 B: relocation_qualified=False raw_equal_bytes=541 non_relocation_differences=23
+  0x3ebf2d0 target 714 B built 714 B: relocation_qualified=False raw_equal_bytes=488 non_relocation_differences=190
+$ python3 research/work-items/RE-007-node115-risk-rank-collect/callers.py 0x3914420 0x3ebf2d0 0x35c3320 0x3b90fb0 0x3d9bdf0 0x36d2c20 0x38eeba0
+0x3914420 call/jmp rel32 sites 1 [('0x3ebf349', '0x3ebf2d0', 714)]
+0x3914420 R_X86_64_RELATIVE pointers 0 []
+0x3ebf2d0 call/jmp rel32 sites 5 [('0x35c682a', '0x35c67e0', 290), ('0x35c7620', '0x35c7460', 1358), ('0x371ec14', '0x371ebb0', 578), ('0x3b8572d', '0x3b85570', 1222), ('0x3d9be89', '0x3d9bdf0', 862)]
+0x3ebf2d0 R_X86_64_RELATIVE pointers 0 []
+0x35c3320 call/jmp rel32 sites 1 [('0x3ebf370', '0x3ebf2d0', 714)]
+0x35c3320 R_X86_64_RELATIVE pointers 0 []
+0x3b90fb0 call/jmp rel32 sites 1 [('0x3ebf456', '0x3ebf2d0', 714)]
+0x3b90fb0 R_X86_64_RELATIVE pointers 0 []
+0x3d9bdf0 call/jmp rel32 sites 1 [('0x3c6df9e', '0x3c6df60', 383)]
+0x3d9bdf0 R_X86_64_RELATIVE pointers 0 []
+0x36d2c20 call/jmp rel32 sites 3 [('0x36e7b98', '0x36e7a90', 277), ('0x36f11d8', '0x36f10d0', 277), ('0x391464e', '0x3914420', 595)]
+0x36d2c20 R_X86_64_RELATIVE pointers 0 []
+0x38eeba0 call/jmp rel32 sites 2 [('0x388db27', '0x388d9c0', 372), ('0x3914666', '0x3914420', 595)]
+0x38eeba0 R_X86_64_RELATIVE pointers 0 []
+# exploration, before the local deficits stand-in and with an earlier rest: [u64; 6] Account; fold calling the upstream margin_deficits through the GOT:
+#   == form C recon codegen-units 1
+#     0x3914420 target 595 B: no single built symbol (inlined)
+#     0x3ebf2d0 target 714 B built 1537 B: extent mismatch
+#   == form C recon codegen-units 2
+#     0x3914420 target 595 B built 126 B: extent mismatch
+#     0x3ebf2d0 target 714 B built 870 B: extent mismatch
+#   == form C recon codegen-units 4
+#     0x3914420 target 595 B built 67 B: extent mismatch
