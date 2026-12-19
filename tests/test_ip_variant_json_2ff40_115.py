@@ -62,5 +62,38 @@ status = mod.write_ip_variant(
 ok(status == 0, "writer status")
 ok(buf.bytes() == b'{"Ip":"1.2.3.4"}', "writer output")
 
+# Exact context/buffer/writer/status shapes.
+for bad_ctx in ({"0": buf}, "x", [], None):
+    fresh = mod.Buffer(capacity=0)
+    rejects(lambda c=bad_ctx: mod.write_ip_variant(None, c, lambda v, c: 0),
+            "malformed ctx refused")
+rejects(lambda: mod.write_ip_variant(None, [object()], lambda v, c: 0),
+        "fake buffer refused")
+fresh = mod.Buffer(capacity=0)
+rejects(lambda: mod.write_ip_variant(None, [fresh], 42),
+        "non-callable writer refused")
+ok(fresh.bytes() == b"", "non-callable writer wrote nothing")
+for bad_status in (False, 0.0, "0", True):
+    fresh = mod.Buffer(capacity=0)
+    rejects(lambda s=bad_status, b=fresh: mod.write_ip_variant(
+        None, [b], lambda v, c: s), "non-exact status refused")
+    ok(b"}" not in fresh.bytes(), "bad status appended no closing brace")
+fresh = mod.Buffer(capacity=0)
+rejects(lambda: fresh.append_bytes(5), "int chunk refused, not five NULs")
+rejects(lambda: fresh.append_bytes([65, 66]), "list chunk refused")
+ok(fresh.bytes() == b"" and fresh.append_log == [],
+   "refused chunk left buffer and log untouched")
+rejects(lambda: mod.Buffer(capacity=4, initial=[65]), "list initial refused")
+rejects(lambda: mod.Buffer(capacity=4, initial="ab"), "str initial refused")
+broken = mod.Buffer(capacity=4, initial=b"ab")
+broken.data = bytearray(1)
+rejects(lambda: mod.write_ip_variant(None, [broken], lambda v, c: 0),
+        "data shorter than capacity refused before writing")
+broken = mod.Buffer(capacity=4, initial=b"ab")
+broken.length = 9
+rejects(lambda: broken.bytes(), "length above capacity refused")
+rejects(lambda: mod.Buffer(capacity=0).grow(True, 1, 1),
+        "bool grow argument refused")
+
 print(f"{checks} checks pass")
 sys.exit(0)
