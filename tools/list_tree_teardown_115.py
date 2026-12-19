@@ -59,7 +59,18 @@ def destroy_list(head, nodes, _active=None, _deleted=None, _deletes=None):
     # levels deep, well inside what the routine itself destroys.
     # ("list", addr) walks the list at addr; ("finish", addr) runs
     # after addr's child list, deleting addr before its sibling.
-    stack = [("list", _qword("head", head))]
+    head = _qword("head", head)
+    # Node addresses are qwords: a True/1.0 key hash-equals
+    # address 1 without being it, so the address map is read
+    # through its exact-integer keys only. A null head reads
+    # no map at all, and unread keys stay unread.
+    index = {}
+    if head != 0:
+        if type(nodes) is not dict:
+            raise ValueError("missing field %r" % (head,))
+        index = {key: value for key, value in nodes.items()
+                 if type(key) is int}
+    stack = [("list", head)]
     while stack:
         op, node_addr = stack.pop()
         if op == "finish":
@@ -73,7 +84,9 @@ def destroy_list(head, nodes, _active=None, _deleted=None, _deletes=None):
             raise ValueError("list-tree cycle through %#x" % node_addr)
         if node_addr in _deleted:
             raise ValueError("list-tree revisits deleted %#x" % node_addr)
-        node = _require(nodes, node_addr)
+        if node_addr not in index:
+            raise ValueError("missing field %r" % (node_addr,))
+        node = index[node_addr]
         nxt = _qword("next", _require(node, "next"))
         child = _qword("child", _require(node, "child"))
         _active.add(node_addr)
