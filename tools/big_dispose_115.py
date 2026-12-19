@@ -479,6 +479,32 @@ def cleanable_init(mem, addr):
     mem.write_qword(addr + 0x18, 0)
 
 
+def _fn(fns, addr):
+    """Resolve an indirect-call target: an address with no
+    registered callable is a clean refusal, not a raw KeyError
+    after earlier disposers and frees already landed."""
+    try:
+        fn = fns[addr]
+    except (KeyError, TypeError):
+        raise ValueError("no callable registered for fn %#x" % addr)
+    if not callable(fn):
+        raise ValueError("fn %#x is not callable" % addr)
+    return fn
+
+
+def _check_chain(mem, node, fns):
+    """Pre-walk a Cleanable chain: every node's fn must resolve
+    and the chain must terminate. A cyclic chain would walk
+    forever in the binary-shaped loop below."""
+    seen = set()
+    while node != 0:
+        if node in seen:
+            raise ValueError("cleanable chain cycle at %#x" % node)
+        seen.add(node)
+        _fn(fns, mem.read_qword(node))
+        node = mem.read_qword(node + 0x18)
+
+
 def cleanable_drain(mem, addr, fns, trace):
     """Cleanable drain 0x61bd0e0(head): when *head is null it
     returns at once; otherwise it calls *head with (head+0x08,
@@ -491,29 +517,57 @@ def cleanable_drain(mem, addr, fns, trace):
     if fn == 0:
         trace["cleanable_drain_noop"] += 1
         return
-    fns[fn](mem.read_qword(addr + 0x08), mem.read_qword(addr + 0x10))
-    trace["cleanable_calls"].append((fn, mem.read_qword(addr + 0x08),
-                                     mem.read_qword(addr + 0x10)))
+    # Capture the head arguments before the call: the trace must
+    # record the call that was made, not whatever the callee
+    # left in the head fields afterwards.
+    arg1 = mem.read_qword(addr + 0x08)
+    arg2 = mem.read_qword(addr + 0x10)
+    _fn(fns, fn)(arg1, arg2)
+    trace["cleanable_calls"].append((fn, arg1, arg2))
     node = mem.read_qword(addr + 0x18)
+    seen = set()
     while node != 0:
+        if node in seen:
+            raise ValueError("cleanable chain cycle at %#x" % node)
+        seen.add(node)
         node_fn = mem.read_qword(node)
         arg1 = mem.read_qword(node + 0x08)
         arg2 = mem.read_qword(node + 0x10)
         nxt = mem.read_qword(node + 0x18)
-        fns[node_fn](arg1, arg2)
+        _fn(fns, node_fn)(arg1, arg2)
         trace["cleanable_calls"].append((node_fn, arg1, arg2))
         mem.free(node, CLEANABLE_NODE_SIZE)
         trace["freed"].append((node, CLEANABLE_NODE_SIZE))
         node = nxt
 
 
-def tree_destroy(mem, node, trace):
+def _check_tree(mem, node, seen=None):
+    """Pre-walk a tree_destroy shape: the sibling/child graph
+    must be a tree. A cycle or shared node would loop forever
+    or free a node twice below."""
+    if seen is None:
+        seen = set()
+    while node != 0:
+        if node in seen:
+            raise ValueError("tree cycle/shared node at %#x" % node)
+        seen.add(node)
+        _check_tree(mem, mem.read_qword(node + 0x18), seen)
+        node = mem.read_qword(node + 0x10)
+    return seen
+
+
+def tree_destroy(mem, node, trace, _seen=None):
     """Tree destroy 0x5f059b0(node): for each node in the +0x10
     sibling chain, recursively destroy its +0x18 child subtree,
     free the node with size 0x28, and advance to the next
     sibling. A null node destroys nothing."""
+    if _seen is None:
+        _seen = set()
     while node != 0:
-        tree_destroy(mem, mem.read_qword(node + 0x18), trace)
+        if node in _seen:
+            raise ValueError("tree cycle/shared node at %#x" % node)
+        _seen.add(node)
+        tree_destroy(mem, mem.read_qword(node + 0x18), trace, _seen)
         nxt = mem.read_qword(node + 0x10)
         mem.free(node, NODE_SIZE)
         trace["freed"].append((node, NODE_SIZE))
@@ -528,6 +582,8 @@ def _free_vector(mem, state, begin_off, cap_off, trace):
     if begin == 0:
         return
     cap = mem.read_qword(state + cap_off)
+    if cap < begin:
+        raise ValueError("vector cap below begin")
     mem.free(begin, cap - begin)
     trace["freed"].append((begin, cap - begin))
 
@@ -542,7 +598,21 @@ def _clear_embedded(mem, state, fns, trace):
     begin = mem.read_qword(state + STATE_PAIRS_BEGIN)
     end = mem.read_qword(state + STATE_PAIRS_END)
     cap = mem.read_qword(state + STATE_PAIRS_CAP)
+    # The pair array is a [begin, end) range of 0x10-byte pairs
+    # inside a [begin, cap) buffer: an inverted or misaligned
+    # range has no binary counterpart (the unsigned byte count
+    # would run off the buffer), so refuse it instead of
+    # flooring it into a fabricated empty/short array.
+    if end < begin or cap < begin or (end - begin) % PAIR_SIZE:
+        raise ValueError("pair array range is malformed")
     if flag == 0:
+        # Validate the drain's call targets before the buffer
+        # free lands, so a refusal leaves the state untouched.
+        head_fn = mem.read_qword(state + STATE_CLEANABLE)
+        if head_fn != 0:
+            _fn(fns, head_fn)
+            _check_chain(mem, mem.read_qword(state + STATE_CLEANABLE_NEXT),
+                         fns)
         # Flag-clear path: free the buffer when non-null, then
         # drain the Cleanable; head/chain are left untouched.
         if begin != 0:
@@ -550,8 +620,8 @@ def _clear_embedded(mem, state, fns, trace):
             trace["freed"].append((begin, cap - begin))
         cleanable_drain(mem, state + STATE_CLEANABLE, fns, trace)
         return []
-    mem.write_byte(state + STATE_FLAG, 0)
     pairs = []
+    kept = []
     if begin != end:
         count = (end - begin) // PAIR_SIZE
         for i in range(count):
@@ -560,6 +630,21 @@ def _clear_embedded(mem, state, fns, trace):
             pairs.append((arg, fn))
         sort_pairs(pairs)
         kept = unique_pairs(pairs)
+    # Resolve every callable the flag-set path can reach --
+    # kept-pair disposers (duplicates beyond the unique end are
+    # never called, so their fns stay unread), the virtual head
+    # and its chain -- before the flag clear or any write-back
+    # lands. The execution below still re-reads each pair slot
+    # after the prior call, as the binary does.
+    for _arg, _disposer in kept:
+        _fn(fns, _disposer)
+    head_fn = mem.read_qword(state + STATE_CLEANABLE)
+    if head_fn != 0:
+        _fn(fns, head_fn)
+        _check_chain(mem, mem.read_qword(state + STATE_CLEANABLE_NEXT),
+                     fns)
+    mem.write_byte(state + STATE_FLAG, 0)
+    if begin != end:
         # The sort and unique run in place on the pair array:
         # unique compacts the kept pairs to the front (writing
         # only below the new end, so the sorted tail beyond it
@@ -573,7 +658,7 @@ def _clear_embedded(mem, state, fns, trace):
         for slot in range(begin, begin + len(kept) * PAIR_SIZE, PAIR_SIZE):
             arg = mem.read_qword(slot)
             fn = mem.read_qword(slot + 0x08)
-            fns[fn](arg)
+            _fn(fns, fn)(arg)
             trace["disposer_calls"].append((arg, fn))
     # Reset: the array end is set back to begin.
     mem.write_qword(state + STATE_PAIRS_END, begin)
@@ -583,15 +668,19 @@ def _clear_embedded(mem, state, fns, trace):
     if head_fn != 0:
         arg1 = mem.read_qword(state + STATE_CLEANABLE_ARG1)
         arg2 = mem.read_qword(state + STATE_CLEANABLE_ARG2)
-        fns[head_fn](arg1, arg2)
+        _fn(fns, head_fn)(arg1, arg2)
         trace["cleanable_calls"].append((head_fn, arg1, arg2))
         node = mem.read_qword(state + STATE_CLEANABLE_NEXT)
+        seen = set()
         while node != 0:
+            if node in seen:
+                raise ValueError("cleanable chain cycle at %#x" % node)
+            seen.add(node)
             node_fn = mem.read_qword(node)
             narg1 = mem.read_qword(node + 0x08)
             narg2 = mem.read_qword(node + 0x10)
             nxt = mem.read_qword(node + 0x18)
-            fns[node_fn](narg1, narg2)
+            _fn(fns, node_fn)(narg1, narg2)
             trace["cleanable_calls"].append((node_fn, narg1, narg2))
             mem.free(node, CLEANABLE_NODE_SIZE)
             trace["freed"].append((node, CLEANABLE_NODE_SIZE))
@@ -624,11 +713,41 @@ def big_dispose(mem, control, fns):
     if state == 0:
         trace["state_null"] = True
         return trace
+    # Pre-walk the list/tree/vector shapes before the embedded
+    # clear mutates anything: a cyclic string/node list or tree
+    # would never terminate below, and an inverted vector range
+    # would free a fabricated negative size.
+    sentinel = state + STATE_STRING_LIST
+    node = mem.read_qword(sentinel)
+    seen = set()
+    while node != sentinel:
+        if node == 0 or node in seen:
+            raise ValueError("string list does not reach its sentinel")
+        seen.add(node)
+        node = mem.read_qword(node)
+    node = mem.read_qword(state + STATE_NODE_LIST)
+    seen = set()
+    while node != 0:
+        if node in seen:
+            raise ValueError("node list cycle at %#x" % node)
+        seen.add(node)
+        _check_tree(mem, mem.read_qword(node + 0x18))
+        node = mem.read_qword(node + 0x10)
+    for _begin_off, _cap_off in ((STATE_VEC1_BEGIN, STATE_VEC1_CAP),
+                                 (STATE_VEC2_BEGIN, STATE_VEC2_CAP),
+                                 (STATE_VEC3_BEGIN, STATE_VEC3_CAP)):
+        _begin = mem.read_qword(state + _begin_off)
+        if _begin != 0 and mem.read_qword(state + _cap_off) < _begin:
+            raise ValueError("vector cap below begin")
     _clear_embedded(mem, state, fns, trace)
     # The +0x80 std::list<std::string>: sentinel at state+0x80.
     sentinel = state + STATE_STRING_LIST
     node = mem.read_qword(sentinel)
+    seen = set()
     while node != sentinel:
+        if node == 0 or node in seen:
+            raise ValueError("string list does not reach its sentinel")
+        seen.add(node)
         ptr = mem.read_qword(node + 0x10)
         nxt = mem.read_qword(node)
         if ptr != node + 0x20:
@@ -641,7 +760,11 @@ def big_dispose(mem, control, fns):
         node = nxt
     # The +0x60 singly-linked list of 0x28-byte nodes.
     node = mem.read_qword(state + STATE_NODE_LIST)
+    seen = set()
     while node != 0:
+        if node in seen:
+            raise ValueError("node list cycle at %#x" % node)
+        seen.add(node)
         tree_destroy(mem, mem.read_qword(node + 0x18), trace)
         nxt = mem.read_qword(node + 0x10)
         mem.free(node, NODE_SIZE)
