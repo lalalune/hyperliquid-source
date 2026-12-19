@@ -4,7 +4,7 @@
 //! thirteen Context inputs to compact offsets from the Locus base, which is
 //! the start of the compact image. A child without an established reader is
 //! unknown (`None`), and slot 0 is published only when all sixteen are known.
-use super::{address_sets, clocks::clock, locus_msc, locus_uar, word_leaf};
+use super::{address_sets, clocks::clock, locus_msc, locus_uar, locus_vlt, word_leaf};
 use node115_abci::abci_hash::{ReductionNode, ReductionRow, blake3_hash};
 use node115_locus_scalar_root::LocusScalars;
 use std::collections::BTreeMap;
@@ -82,8 +82,8 @@ fn context(image: &[u8]) -> Option<ReductionNode> {
 
 /// Read the Locus children with established compact readers: ctx (0), the
 /// four scalars chn, pdl, hcm and pmu (5, 6, 13, 14), the uaR map (7), the
-/// qus set (9) and msc (15). `nodes` holds Address set nodes; `allocations` holds
-/// map buffers and their set nodes.
+/// qus set (9), the vlt map (12) and msc (15). `nodes` holds Address set
+/// nodes; `allocations` holds map buffers and their set nodes.
 pub(super) fn children(
     image: &[u8],
     nodes: &BTreeMap<u64, &[u8]>,
@@ -98,6 +98,7 @@ pub(super) fn children(
     }
     children[7] = locus_uar::subtree(&image[locus_uar::UAR..locus_uar::UAR + 32], allocations);
     children[9] = address_sets::subtree(&image[QUS..QUS + 24], nodes);
+    children[12] = locus_vlt::subtree(&image[locus_vlt::VLT..locus_vlt::VLT + 32], allocations);
     children[15] = locus_msc::subtree(
         &image[locus_msc::MSC..locus_msc::MSC + locus_msc::MSC_LEN],
         allocations,
