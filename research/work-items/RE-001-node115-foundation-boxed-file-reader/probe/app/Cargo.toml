@@ -1,0 +1,12 @@
+[package]
+name = "app"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+anyhow = "=1.0.86"
+fu = { path = "../fu" }
+serde = { version = "=1.0.228", features = ["derive"] }
+tikv-jemallocator = "=0.6.0"

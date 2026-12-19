@@ -1,0 +1,22 @@
+$ cd research/work-items/RE-001-node115-foundation-boxed-file-reader && python3 -B check.py --out SCRATCH_DIR
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ 919 B  24 relocations _ZN2fu14read_from_file17h02f101656da8f50bE
+       census ['0x26a3270', '0x50dc030']
+ 896 B  24 relocations _ZN2fu14read_from_file17h720686094ed45fbaE
+       census ['0x26a3930', '0x50db930']
+ 796 B  24 relocations _ZN2fu14read_from_file17h77cd276b6e1fb964E
+       census ['0x26a3610', '0x422e410']
+       0x26a3610 reader of AbciStateDe (hl-node unit): 700 of 700 bytes outside relocation fields equal, 709 raw-equal of 796
+       0x422e410 reader of AbciStateDe (abci unit): 700 of 700 bytes outside relocation fields equal, 709 raw-equal of 796
+ 875 B  25 relocations _ZN2fu14read_from_file17hf881bbd5aa2e9acaE
+       census ['0x26a3cb0', '0x50dc3d0']
+bodies.bin 4007be456f32455082251f2a5c3db7183a34e6ea107626fde16109b822dd8097
+records.json b30f5f4032b7c41601e81900424c6ff7a59f9a4090595988ba5161fc036bb733
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-boxed-file-reader/obs.py
+0x5d2ae8 b'struct AbciStateDe with 1 element'
+0x458fc8 b'exchange'
+0x1f3d8d5 48b865786368616e6765 exchange
+0x26a3610 796 cmp byte [rsp+0x68], 9: True
+0x422e410 796 cmp byte [rsp+0x68], 9: True
+exit 0
