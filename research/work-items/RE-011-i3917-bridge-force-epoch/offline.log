@@ -66,3 +66,32 @@ thread 'cold_keys_force_an_epoch_that_votes_at_once_and_opens_its_round' panicke
  right: [Rejected(157), Rejected(302), Rejected(152), Rejected(340), Rejected(156), Rejected(157)]
 test force_epoch::tests::the_end_of_arm_9_replays_the_interpreted_0x2399040 ... ok
 force_epoch.rs restored
+
+## Block clock (second commit)
+$ cd src/hl-node && cargo +1.95.0 test --offline --locked --no-fail-fast --lib --test force_epoch -- clock force_epoch cold without
+running 6 tests
+test block_actions::tests::the_block_clock_packs_the_calendar_flags ... ok
+test epochs::tests::a_state_without_a_period_stays_as_it_is ... ok
+test validator_set_votes::tests::the_recorded_set_has_the_cold_addresses ... ok
+test force_epoch::tests::the_end_of_arm_9_replays_the_interpreted_0x2399040 ... ok
+test leverage::tests::an_account_without_a_perpetual_balance_gets_a_row ... ok
+test http_server::tests::gas_price_without_an_evm_header_uses_the_rpc_floor ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 179 filtered out; finished in 0.02s
+running 2 tests
+test without_a_selected_snapshot_any_request_publishes_the_next_epoch ... ok
+test cold_keys_force_an_epoch_that_votes_at_once_and_opens_its_round ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+$ cd src/hl-node && cargo +1.95.0 test --offline --locked --no-fail-fast (with the new clock)
+69 binaries, 490 passed, 0 FAILED
+$ bash research/work-items/RE-011-i3917-bridge-force-epoch/clock-mutant.sh
+# Rust mutation: block clock without the calendar flags
+test send_signed::tests::a_stale_counter_moves_to_the_clock ... ok
+test block_actions::tests::the_block_clock_packs_the_calendar_flags ... FAILED
+test validator_set_votes::tests::the_recorded_set_has_the_cold_addresses ... ok
+thread 'block_actions::tests::the_block_clock_packs_the_calendar_flags' (2863359) panicked at src/block_actions.rs:2502:9:
+  left: 16588816
+ right: 16588825
+test cold_keys_force_an_epoch_that_votes_at_once_and_opens_its_round ... FAILED
+thread 'cold_keys_force_an_epoch_that_votes_at_once_and_opens_its_round' (2863363) panicked at tests/force_epoch.rs:214:5:
+  left: 16588832
+ right: 16588841

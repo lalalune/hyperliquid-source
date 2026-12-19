@@ -38,6 +38,7 @@ use dex_registry::registry::Pdi;
 use global_constants::ChainName;
 use node115_assets::qtys::NoopOverflowSink;
 use node115_consensus::{RecoveryContext, verification_primitives};
+use node115_daycount_date::node115_date_from_ce_days;
 use node115_orderbook::matching::CancelError;
 use node115_orderbook::Books;
 use node115_staking::{STATUS_UNKNOWN_USER, SignerClass, StakingChain, action_class};
@@ -234,15 +235,17 @@ const TAG_NO_MULTI_SIG_USER: u16 = 0x123;
 /// (`0x59221c2`).
 const TAG_MULTI_SIG_KEY: u16 = 0x124;
 
-/// The low four bits of the date are calendar flags in #115. Nothing here reads
-/// them, and they are zero.
+/// The date is the packed date of #115: year, ordinal and four calendar flag
+/// bits, which are never zero (`node115_date_from_ce_days`, the conversion
+/// that `0x3d4f490` makes from milliseconds). `0x5483850` copies the three
+/// words into the state as they are (`0x54838c3`).
 fn clock(time_ms: u64) -> Option<BlockClock> {
     let at = DateTime::from_timestamp_millis(time_ms.try_into().ok()?)?;
-    Some(BlockClock {
-        date: at.year() << 13 | (at.ordinal() as i32) << 4,
-        seconds: at.num_seconds_from_midnight(),
-        nanos: at.nanosecond(),
-    })
+    let date = match node115_date_from_ce_days(at.num_days_from_ce()) {
+        0 => return None,
+        date => date as i32,
+    };
+    Some(BlockClock { date, seconds: at.num_seconds_from_midnight(), nanos: at.nanosecond() })
 }
 
 /// Read a payload and check that each action in it can be executed. Returns
@@ -2486,6 +2489,21 @@ mod tests {
         assert_eq!(samples(&ledgers).len(), 0);
         at(&mut ledgers, START + 60_000, vec![]);
         assert_eq!(changes(&ledgers), [0; 3]);
+    }
+
+    /// `RE-011-i3917-bridge-force-epoch`: the block clock is the packed date of
+    /// #115 with its calendar flags (chrono `YearFlags`: common year bit 8,
+    /// plus the weekday that ends the year before), as `node115_date_from_ce_days`
+    /// gives them; a zero flag nibble is no date.
+    #[test]
+    fn the_block_clock_packs_the_calendar_flags() {
+        let date = |ms| clock(ms).unwrap().date;
+        // 2025-01-01, a common year after a Tuesday (E: 8 | 1).
+        assert_eq!(date(START), 2025 << 13 | 1 << 4 | 0o11);
+        // 2024-12-31, ordinal 366 of a leap year after a Sunday (GF: 0 | 6).
+        assert_eq!(date(START - 1), 2024 << 13 | 366 << 4 | 0o06);
+        // 2026-03-01, ordinal 60 of a common year after a Wednesday (D: 8 | 2).
+        assert_eq!(date(1_772_323_200_000), 2026 << 13 | 60 << 4 | 0o12);
     }
 
     /// `RE-011-i3917-bridge-begin-block-round`: a block that publishes a
