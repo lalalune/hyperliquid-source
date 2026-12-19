@@ -1,0 +1,17 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+route 0x5a04e40 0x5483850 0x54b66b0 0x54bf338 0x5b86500 step 0x54bf38b
+route 0x5a06600 0x5483f50 0x54a9c70 0x54b2d08 0x5b86500 step 0x54b2d55
+_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h9928d9f7037fed54E {'bytes': 267, 'raw_equal_bytes': 261, 'relocation_bytes': 8, 'non_relocation_bytes': 259, 'equal_non_relocation_bytes': 259, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [61, 62, 63, 263, 264, 265], 'non_relocation_difference_offsets': []}
+bindings [{'offset': 61, 'symbol': '_rjem_malloc', 'slot': '0x64df480', 'destination': '0x6355830', 'site': '0x5b8653b', 'raw': 'ff153f8f9500'}, {'offset': 263, 'symbol': '_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error', 'slot': '0x64df498', 'destination': '0x141e264', 'site': '0x5b86605', 'raw': 'ff158d8e9500'}]
+single hit 0x5b86500 267 mutations, 8 mask survivors, two slot swaps rejected by binding
+rejected {'name': 'second_word', 'size': 267, 'sha256': 'd0eb6bb68f00e09c4761d73af8676383a5a710f709949891ea6b659cb52a9d6f'}
+rejected {'name': 'short_row', 'size': 389, 'sha256': 'df16b0f58c1e6fecf90b0ce51a71e303871c072608225dc66c87488a3031bbf0'}
+bodies.bin 7385ed3827a6151af5acb4da981ed827e10b735694e5c38cc933773bc9903015
+census.json a2a22848656cba62b6af5a87be5daacbf408efa54078a13273ca7de23a2d1944

@@ -1,0 +1,54 @@
+# RE-001: vtables that hold foundation code, and their slot targets
+
+- Component: `foundation`. Issue: #3906.
+- Target: Linux x86-64 node #115, SHA-256
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
+- Claim status: observation (vtable extents, sizes, alignments and slot targets read from the ELF; registry lookups).
+  No window, gate or denominator changes. `total_function_windows` stays null.
+
+The identity gate asks for the component's vtables as well as its functions. This packet lists every Rust vtable in
+`.data.rel.ro` that holds at least one first-party (no dependency tag) foundation window, re-derives each from the
+ELF, and checks that every slot target is a registered window.
+
+## Result
+
+| Measure | Count |
+| --- | ---: |
+| vtables listed and re-derived from the ELF | 656 |
+| relocated slots (drop + methods) | 701 (49 drop, 652 method) |
+| distinct slot targets | 190 |
+| slot targets without a registered window | 0 |
+
+Slot targets by registered component: foundation 656, foundation/rust-core 8, foundation/rust-alloc 1, abci 30,
+abci/rust-core 6. The abci slots sit in vtables that also hold a foundation method.
+
+582 of the vtables are `size 0, align 1` with no drop function and one method. The two most shared targets,
+`0x2772ff0` (161 vtables) and `0x36cce90` (157), are 25-byte `Visitor::expecting` bodies that pass the 29-byte text
+`a map or a sequence of tuples` to the formatter's `write_str` (slot 3 of its `dyn Write` vtable) (disassembly and string bytes in [offline.log](offline.log)).
+They are the `&dyn Expected` vtables of the zero-sized map visitor of RE-002-node115-elf-json-small-map, one per
+instance.
+
+Negative check: all 151 first-party foundation windows that any `.data.rel.ro` relocation points at lie in a listed
+vtable (none is referenced from `.data.rel.ro` outside one).
+
+Open: two functions that RE-001-node115-function-owners leads to foundation are slot targets in `.data.rel.ro` and have
+no window: `0x1565360` (255 B, slots `0x63fe5d8`, `0x63fe5e0`) and `0x15d5b00` (430 B, `production.rs:125`, slot
+`0x6401300`). Their vtables hold no registered foundation window, so they are not in the list above.
+
+## What this does not show
+
+- The vtable bytes are not rebuilt from source: sizes, alignments and slot order are read from the ELF, not compared
+  with a compiled vtable.
+- The vtable rule (a relocated or zero word, then a size below 1 MiB and a power-of-two alignment up to 64, then
+  relocated slots that point at function starts) can miss a vtable whose first method slot is not a function start.
+- Vtables whose only foundation entry is a dependency-tagged window are not listed.
+
+## Reproduce
+
+```sh
+python3 research/work-items/RE-001-node115-foundation-vtable-closure/verify.py --seed   # rebuild vtables.tsv
+python3 research/work-items/RE-001-node115-foundation-vtable-closure/verify.py          # slots.tsv, summary.json
+python3 tools/run_tests.py --only tests/test_foundation_vtable_closure_115.py
+```
+
+The raw log with every number above is [offline.log](offline.log).

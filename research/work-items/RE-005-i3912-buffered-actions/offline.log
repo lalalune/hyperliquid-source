@@ -1,0 +1,270 @@
+RE-005 #3912 node 115, static offline comparison
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f9a1bc644d84934a88f5525dfab519d6ab5a1072745a780bbb8b9804c8f06655  research/work-items/RE-010-alt-action-deserializers/harness/Cargo.lock
+19c5881351e3c432161036bc8d03cdc9d7cd12ce0f3051775b8349b5ab8ecba7  research/work-items/RE-010-alt-action-deserializers/harness/src/main.rs
+3.12.3 0.33
+bash research/work-items/RE-005-i3912-buffered-actions/build.sh work/proof70 work/proofdep70
+python3 -B research/work-items/RE-005-i3912-buffered-actions/check.py --build work/proof70 work/proofdep70 --write
+different source location 0x3a33170 3613 ['000000000000000019000000000000007e00000016000000', 'work/proof70/src/bytes.rs', 126, 22]
+different source location 0x3a33170 4850 ['000000000000000019000000000000007e00000016000000', 'work/proof70/src/bytes.rs', 126, 22]
+different source location 0x39bc110 3380 ['000000000000000019000000000000007e00000016000000', 'work/proof70/src/bytes.rs', 126, 22]
+different source location 0x39bc110 4531 ['000000000000000019000000000000007e00000016000000', 'work/proof70/src/bytes.rs', 126, 22]
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'checked_operands': 266, 'recorded_operands': 892, 'by_literals': 12, 'functions': 12, 'bytes': 52599, 'raw_equal': 48425}
+0x39fa4c0 NetChildVaultPositionsAction baseline [4869, '35f9c08337fb46611f8b4afacba5f4da93ab8ee80c3f30966583015d33a9dbdd']
+caller 0x36b6980 call 0x36b7fc1
+caller 0x36bd1f0 call 0x36be82c
+0x39fa4c0 0x39fba6b raw 5171 fixed 5139
+table 0x7a7128 15 [482, 1540, 1540, 793, 1540, 1540, 1540, 1540, 1540, 1540, 1540, 947, 631, 736, 721]
+Expected method 0x6491648 0x5c4f180
+Expected method 0x6491648 0x5c4f180
+Expected method 0x6471458 0x467fb80
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x64705d8 0x46976f0
+Expected method 0x6473b80 0x5c4ef80
+fixed gaps [('0x39094e0', 766), ('0x3930d60', 14), ('0x39094e0', 766), ('0x3930d60', 14), ('0x39094e0', 766), ('0x39094e0', 766), ('0x3930d60', 14), ('0x3930d60', 14), ('0x3930d60', 14), ('0x3930d60', 14)]
+symbol sites {'fixed equal': 55, 'uncompared': 3, 'fixed gap': 10}
+size gaps []
+targets {'0x5c4f380': 2, '0x452a050': 2, '0x3046740': 6, '0x2f7fe00': 2, '0x4697ad0': 2, '0x3b62630': 6, '0x635de30': 2, '0x3a9d450': 2, '0x3aa08f0': 2, '0x3b67750': 2, '0x2f7fe90': 3, '0x3d63760': 3, '0x46dd7f0': 4, '0x3b67620': 1, '0x39094e0': 4, '0x3930d60': 6, '0x3d62070': 1, '0x1680bd0': 1, '0x3935f50': 4, '0x1680cab': 9, '0x3b64f40': 2, '0x3b65110': 1, '0x63f0a50': 1}
+invalid_length [('0x39fa4c0', '0x2f7fe90')]
+caller, unwind, locations, tables, methods, twin and corruption controls passed
+0x3a3e650 NetChildVaultPositionsAction baseline [4315, 'd8c8786e1656f154655980859bb136e9a5d5b38bfdd91e07ffdfa10601fdf220']
+caller 0x36bf4f0 call 0x36c11ac
+0x3a3e650 0x3a3f8e0 raw 4404 fixed 4368
+table 0x7a8654 15 [454, 1357, 1357, 689, 1357, 1357, 1357, 1357, 1357, 1357, 1357, 763, 526, 638, 623]
+Expected method 0x6491648 0x5c4f180
+Expected method 0x6491648 0x5c4f180
+Expected method 0x6471458 0x467fb80
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x64705d8 0x46976f0
+Expected method 0x6473b80 0x5c4ef80
+fixed gaps [('0x3930d60', 14), ('0x39094e0', 766), ('0x39094e0', 766), ('0x39094e0', 766), ('0x39094e0', 766), ('0x3930d60', 14), ('0x3930d60', 14), ('0x3930d60', 14), ('0x3930d60', 14), ('0x3930d60', 14)]
+symbol sites {'fixed equal': 51, 'uncompared': 3, 'fixed gap': 10}
+size gaps []
+targets {'0x5c54c30': 2, '0x45a8ef0': 2, '0x4697970': 2, '0x3b62630': 6, '0x635de30': 2, '0x3a9ed00': 2, '0x3aa3b10': 2, '0x3b676e0': 2, '0x45a8f80': 3, '0x3d63760': 3, '0x3b67580': 1, '0x46dd7f0': 4, '0x46f32c0': 4, '0x3930d60': 6, '0x39094e0': 4, '0x3d62070': 1, '0x1680bd0': 1, '0x3935f50': 4, '0x1680cab': 9, '0x3b64f40': 2, '0x3b65110': 1, '0x63f0a50': 1}
+invalid_length [('0x3a3e650', '0x45a8f80')]
+caller, unwind, locations, tables, methods, twin and corruption controls passed
+0x39f6d70 OutcomeDeployAction baseline [3527, '8bdcb3b10e407fa6300afa757821cdd5e89e6bb73df3406da01405a519cc24db']
+caller 0x36bf4f0 call 0x36c1d21
+caller 0x36b8c90 call 0x36bad46
+0x39f6d70 0x39f7ad0 raw 3171 fixed 3136
+table 0x7a6ffc 15 [414, 2963, 2963, 620, 2963, 2963, 2963, 2963, 2963, 2963, 2963, 650, 441, 562, 492]
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x6473b80 0x5c4ef80
+Expected method 0x6470b58 0x443e400
+Expected method 0x6470598 0x4456330
+fixed gaps []
+symbol sites {'fixed equal': 41, 'uncompared': 13}
+size gaps []
+targets {'0x43ebb10': 1, '0x3b62630': 5, '0x39721b0': 2, '0x64df508': 4, '0x3a9f2e0': 2, '0x635de30': 8, '0x45a8f80': 3, '0x3d63760': 3, '0x46dd7f0': 4, '0x46f32c0': 4, '0x3b642a0': 4, '0x3d62070': 1, '0x3b67580': 1, '0x1680bd0': 1, '0x3b676e0': 2, '0x3b63f50': 2, '0x1680cab': 5, '0x3b65110': 1, '0x63f0a50': 1}
+invalid_length [('0x39f6d70', '0x45a8f80')]
+caller, unwind, locations, tables, methods, twin and corruption controls passed
+0x39d4d90 SubAccountSpotTransferAction baseline [4791, '8f26c5549836616a51d026f1e7c5ec98842e9177e2eea7a01a9e17423eb33975']
+caller 0x36bf4f0 call 0x36c05b9
+caller 0x36b8c90 call 0x36b9690
+0x39d4d90 0x39d5fc7 raw 4269 fixed 4219
+table 0x7a65cc 15 [394, 1310, 1310, 495, 1310, 1310, 1310, 1310, 1310, 1310, 1310, 528, 426, 456, 441]
+table 0x7a6618 4 [521, 610, 596, 603]
+table 0x7a6608 4 [521, 610, 596, 603]
+table 0x7a6628 4 [666, 1200, 848, 1024]
+Expected method 0x64715d8 0x467fb80
+Expected method 0x6491648 0x5c4f180
+Expected method 0x6491648 0x5c4f180
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x646fad8 0x38db7a0
+Expected method 0x646fc78 0x4697710
+Expected method 0x6473b80 0x5c4ef80
+fixed gaps []
+symbol sites {'fixed equal': 57, 'uncompared': 13, 'size gap': 4}
+size gaps [('0x3a9c8b0', 400, 344), ('0x3a9d990', 323, 237)]
+targets {'0x4698010': 2, '0x4697e30': 2, '0x635de30': 11, '0x3b62630': 8, '0x3a9d990': 2, '0x3a9f2e0': 2, '0x3a9c8b0': 2, '0x3b676e0': 3, '0x5c54c30': 2, '0x45a8f80': 4, '0x3d63760': 3, '0x46dd7f0': 8, '0x46f32c0': 8, '0x3d62070': 1, '0x37ce830': 1, '0x3b67580': 1, '0x1680bd0': 1, '0x1681da0': 1, '0x3b65090': 3, '0x63f0a50': 2, '0x1680cab': 6, '0x3b65110': 1}
+invalid_length [('0x39d4d90', '0x45a8f80')]
+caller, unwind, locations, tables, methods, twin and corruption controls passed
+0x3a33170 ApproveBuilderFeeAction baseline [5451, '0a90db83bf84e533517a6bcac01d525e6f46ac76c78e9ca86838ff2da835cf1f']
+caller 0x36bf4f0 call 0x36c1947
+caller 0x36b8c90 call 0x36ba98b
+0x3a33170 0x3a346c1 raw 5015 fixed 4965
+Expected method 0x646fb08 0x5c4f180
+table 0x7a82e8 15 [632, 1781, 1781, 733, 1781, 1781, 1781, 1781, 1781, 1781, 1781, 766, 664, 694, 679]
+table 0x7a8338 5 [759, 855, 841, 848, 834]
+table 0x7a8324 5 [759, 855, 841, 848, 834]
+table 0x7a834c 5 [915, 1669, 1330, 1499, 1183]
+Expected method 0x6471f18 0x443e400
+Expected method 0x648a438 0x5c4f180
+Expected method 0x648a438 0x5c4f180
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x646fb08 0x5c4f180
+source location gap 3613 0x6483b40 primitive-types/src/lib.rs 97:2
+Expected method 0x6470938 0x445f500
+Expected method 0x6473b80 0x5c4ef80
+source location gap 4850 0x6483b40 primitive-types/src/lib.rs 97:2
+fixed gaps []
+symbol sites {'fixed equal': 64, 'uncompared': 15, 'size gap': 2}
+size gaps [('0x3a9d990', 323, 237)]
+targets {'0x45a8f80': 4, '0x3d63760': 3, '0x396ef80': 2, '0x635de30': 11, '0x4461920': 2, '0x4461390': 2, '0x3b62630': 7, '0x396dcd0': 2, '0x64df508': 2, '0x3a9f2e0': 2, '0x3a9d990': 2, '0x397aa00': 2, '0x3b676e0': 2, '0x5c54c30': 2, '0x46dd7f0': 10, '0x46f32c0': 10, '0x3d62070': 1, '0x3b67580': 1, '0x1680bd0': 1, '0x16817e0': 2, '0x4469c00': 1, '0x1681da0': 1, '0x63f0a50': 2, '0x1680cab': 6, '0x3b65110': 1}
+invalid_length [('0x3a33170', '0x45a8f80')]
+caller, unwind, locations, tables, methods, twin and corruption controls passed
+0x39bc110 UsdClassTransferAction baseline [5087, '431d6f23aba5a9dfdfcd8270c4a44ab8b0a133a175a2b0ad0387ae7684b48d54']
+caller 0x36bf4f0 call 0x36c1c1c
+caller 0x36b8c90 call 0x36bac4a
+0x39bc110 0x39bd508 raw 4661 fixed 4612
+Expected method 0x646fb08 0x5c4f180
+table 0x7a5e58 15 [572, 1690, 1690, 673, 1690, 1690, 1690, 1690, 1690, 1690, 1690, 706, 604, 634, 619]
+table 0x7a5ea8 5 [699, 795, 781, 788, 774]
+table 0x7a5e94 5 [699, 795, 781, 788, 774]
+table 0x7a5ebc 5 [851, 1542, 1275, 1438, 1122]
+Expected method 0x6470f78 0x443e400
+Expected method 0x648a438 0x5c4f180
+Expected method 0x648a438 0x5c4f180
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x646fb08 0x5c4f180
+source location gap 3380 0x6483b40 primitive-types/src/lib.rs 97:2
+Expected method 0x646fad8 0x38db7a0
+Expected method 0x6470138 0x445cea0
+Expected method 0x6473b80 0x5c4ef80
+source location gap 4531 0x6483b40 primitive-types/src/lib.rs 97:2
+fixed gaps []
+symbol sites {'fixed equal': 67, 'uncompared': 15}
+size gaps []
+targets {'0x45a8f80': 4, '0x3d63760': 3, '0x44608d0': 2, '0x44603a0': 2, '0x635de30': 11, '0x3b62630': 8, '0x396dcd0': 2, '0x64df508': 2, '0x396ef80': 2, '0x3a9f2e0': 2, '0x397aa00': 2, '0x3b676e0': 3, '0x5c54c30': 2, '0x46dd7f0': 10, '0x46f32c0': 10, '0x3d62070': 1, '0x3b67580': 1, '0x16817e0': 2, '0x37ce830': 1, '0x1680bd0': 1, '0x4469c00': 1, '0x1681da0': 1, '0x63f0a50': 2, '0x1680cab': 6, '0x3b65110': 1}
+invalid_length [('0x39bc110', '0x45a8f80')]
+caller, unwind, locations, tables, methods, twin and corruption controls passed
+0x3ad4580 variant ValidatorL1VoteAction::ModifyAqav2 baseline [5733, 'ee3a47c7f7da13a7f3f165ec10a20ad50b607fcd5a5cd4d1ef610b7607c7f82c']
+caller 0x4693ce0 call 0x4693f1c
+0x3ad4580 0x3ad5be5 raw 5264 fixed 5225
+Expected method 0x646fb08 0x5c4f180
+table 0x7ab0c0 15 [596, 1522, 1522, 697, 1522, 1522, 1522, 1522, 1522, 1522, 1522, 732, 628, 658, 643]
+table 0x7ab110 5 [723, 817, 799, 808, 790]
+table 0x7ab0fc 5 [723, 817, 799, 808, 790]
+table 0x7ab124 5 [879, 1384, 1110, 1247, 1008]
+Expected method 0x6471958 0x46dd910
+Expected method 0x6491648 0x5c4f180
+Expected method 0x6491648 0x5c4f180
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x6473b80 0x5c4ef80
+fixed gaps []
+symbol sites {'fixed equal': 77, 'uncompared': 7}
+size gaps []
+targets {'0x2f7fe90': 2, '0x3d63760': 3, '0x4699fc0': 2, '0x46997b0': 2, '0x635de30': 2, '0x3b62630': 9, '0x3a9c2d0': 2, '0x3aa22d0': 4, '0x3a9ef50': 4, '0x3b67750': 1, '0x5c4f380': 4, '0x452a050': 4, '0x3046740': 14, '0x64df508': 4, '0x46dd7f0': 10, '0x3b67620': 1, '0x3d62070': 1, '0x3b64930': 4, '0x1680bd0': 1, '0x3b67470': 1, '0x1681da0': 1, '0x1680cab': 6, '0x3b65110': 1, '0x63f0a50': 1}
+invalid_length [('0x2159540', '0x17fbb40'), ('0x3ad4580', '0x2f7fe90'), ('0x57978c0', '0x47d2d20')]
+caller, unwind, locations, tables, methods, twin and corruption controls passed
+0x3b0fdf0 variant ValidatorL1VoteAction::ModifyAqav2 baseline [4371, 'e5b42c8cec0f11750410a340af7ee67e7181c2672a7fcc0bd88c1387f6b9ae23']
+caller 0x46943a0 call 0x46945b2
+0x3b0fdf0 0x3b10f03 raw 3992 fixed 3951
+Expected method 0x646fb08 0x5c4f180
+table 0x7ac508 15 [626, 1564, 1564, 721, 1564, 1564, 1564, 1564, 1564, 1564, 1564, 754, 658, 684, 671]
+table 0x7ac558 5 [747, 840, 826, 833, 819]
+table 0x7ac544 5 [747, 840, 826, 833, 819]
+table 0x7ac56c 5 [897, 1406, 1090, 1248, 1002]
+Expected method 0x6471958 0x46dd910
+Expected method 0x6491648 0x5c4f180
+Expected method 0x6491648 0x5c4f180
+Expected method 0x6473b80 0x5c4ef80
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x646fb08 0x5c4f180
+fixed gaps []
+symbol sites {'fixed equal': 63, 'uncompared': 5}
+size gaps []
+targets {'0x45a8f80': 2, '0x3d63760': 3, '0x4699e80': 2, '0x4699b20': 2, '0x635de30': 2, '0x3b62630': 9, '0x3a9d1f0': 2, '0x3a9ce00': 4, '0x3a9d990': 4, '0x3b676e0': 1, '0x5c54c30': 2, '0x46dd7f0': 7, '0x46f32c0': 7, '0x64df508': 2, '0x3b67580': 1, '0x3b64930': 4, '0x1680bd0': 1, '0x5c54bd0': 2, '0x3b67470': 1, '0x3d62070': 1, '0x1681da0': 1, '0x1680cab': 6, '0x3b65110': 1, '0x63f0a50': 1}
+invalid_length [('0x214fe50', '0x2cf1300'), ('0x3b0fdf0', '0x45a8f80')]
+caller, unwind, locations, tables, methods, twin and corruption controls passed
+0x3afa1f0 variant Hip3DeployAction::Star baseline [3771, '772f3f46f1db55503f4a0a3ba30203a43975252241c4c9c70a23ffb2f9fb9e8e']
+caller 0x3664f90 call 0x366533e
+0x3afa1f0 0x3afb0a2 raw 3488 fixed 3454
+table 0x7abe60 15 [406, 3187, 3187, 587, 3187, 3187, 3187, 3187, 3187, 3187, 3187, 619, 434, 537, 480]
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x6473b80 0x5c4ef80
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x6470eb8 0x36585e0
+Expected method 0x646fb08 0x5c4f180
+fixed gaps []
+symbol sites {'fixed equal': 41, 'uncompared': 10, 'size gap': 5}
+size gaps [('0x3b62c50', 2705, 2753), ('0x3b63e90', 185, 190)]
+targets {'0x3b62630': 7, '0x635de30': 7, '0x397c6e0': 2, '0x3a9f2e0': 2, '0x45a8f80': 3, '0x3d63760': 3, '0x46dd7f0': 4, '0x46f32c0': 4, '0x3b63e90': 1, '0x3931430': 1, '0x64df508': 2, '0x3b67580': 1, '0x3b62c50': 4, '0x45913c0': 1, '0x3d62070': 1, '0x5c54bd0': 2, '0x1680bd0': 1, '0x3b676e0': 1, '0x3b67470': 1, '0x1680cab': 5, '0x3b63c10': 1, '0x3b65110': 1, '0x63f0a50': 1}
+invalid_length [('0x3afa1f0', '0x45a8f80')]
+caller, unwind, locations, tables, methods, twin and corruption controls passed
+0x3ae7b80 variant Hip3DeployAction::InsertMarginTable baseline [3451, 'dd41b9e0cb42d9880369658061b074e927d65e2b30413f36fc2cb83645cb56bf']
+caller 0x3664f90 call 0x36650fa
+0x3ae7b80 0x3ae8973 raw 3302 fixed 3271
+table 0x7ab7e4 15 [412, 3040, 3040, 587, 3040, 3040, 3040, 3040, 3040, 3040, 3040, 617, 439, 541, 485]
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x6473b80 0x5c4ef80
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x6472618 0x36585e0
+Expected method 0x646fb08 0x5c4f180
+fixed gaps []
+symbol sites {'fixed equal': 37, 'size gap': 6, 'uncompared': 11}
+size gaps [('0x39ea8a0', 3475, 3291), ('0x3b62c50', 2705, 2753)]
+targets {'0x35eab10': 1, '0x3b62630': 7, '0x39ea8a0': 2, '0x3a9f2e0': 2, '0x635de30': 8, '0x45a8f80': 3, '0x3d63760': 3, '0x46dd7f0': 4, '0x46f32c0': 4, '0x3d62070': 1, '0x64df508': 2, '0x3b67580': 1, '0x3b62c50': 4, '0x5c54bd0': 2, '0x1680bd0': 1, '0x3b676e0': 1, '0x3b67470': 1, '0x1680cab': 4, '0x3b64700': 1, '0x3b65110': 1, '0x63f0a50': 1}
+invalid_length [('0x3ae7b80', '0x45a8f80')]
+caller, unwind, locations, tables, methods, twin and corruption controls passed
+0x3b26140 variant Hip3DeployAction::SetFeeRecipient baseline [3163, '960955fc923731ac3d65895b39a92c32129d69c03fa0ec2b8eb43b3bca704d03']
+caller 0x3664f90 call 0x3665379
+0x3b26140 0x3b26d95 raw 2900 fixed 2869
+table 0x7acc6c 15 [401, 2709, 2709, 576, 2709, 2709, 2709, 2709, 2709, 2709, 2709, 606, 428, 530, 474]
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x6473b80 0x5c4ef80
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x64713d8 0x36585e0
+Expected method 0x646fb08 0x5c4f180
+fixed gaps []
+symbol sites {'fixed equal': 38, 'uncompared': 9, 'size gap': 4}
+size gaps [('0x3b62c50', 2705, 2753)]
+targets {'0x35ea270': 1, '0x3b62630': 7, '0x3a9d990': 2, '0x3a9f2e0': 2, '0x635de30': 6, '0x45a8f80': 3, '0x3d63760': 3, '0x46dd7f0': 4, '0x46f32c0': 4, '0x3d62070': 1, '0x64df508': 2, '0x3b67580': 1, '0x3b62c50': 4, '0x5c54bd0': 2, '0x1680bd0': 1, '0x3b676e0': 1, '0x3b67470': 1, '0x1680cab': 4, '0x3b65110': 1, '0x63f0a50': 1}
+invalid_length [('0x3b26140', '0x45a8f80')]
+caller, unwind, locations, tables, methods, twin and corruption controls passed
+0x3b041c0 variant Hip3DeployAction::SetSubDeployers baseline [3322, 'b15439b07c35e8700eea72376449559f61c8f9294897ee30387571713aa71456']
+caller 0x3664f90 call 0x36650bf
+0x3b041c0 0x3b04daa raw 2788 fixed 2758
+table 0x7ac154 15 [402, 2570, 2570, 574, 2570, 2570, 2570, 2570, 2570, 2570, 2570, 604, 429, 531, 475]
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x6473b80 0x5c4ef80
+Expected method 0x646fb08 0x5c4f180
+Expected method 0x6470ef8 0x36585e0
+Expected method 0x646fb08 0x5c4f180
+fixed gaps []
+symbol sites {'fixed equal': 38, 'uncompared': 10, 'size gap': 4}
+size gaps [('0x3b62c50', 2705, 2753)]
+targets {'0x35eb910': 1, '0x3b62630': 7, '0x3aa7db0': 2, '0x3a9f2e0': 2, '0x635de30': 7, '0x45a8f80': 3, '0x3d63760': 3, '0x46dd7f0': 4, '0x46f32c0': 4, '0x64df508': 2, '0x3b67580': 1, '0x3b62c50': 4, '0x3d62070': 1, '0x5c54bd0': 2, '0x1680bd0': 1, '0x3b676e0': 1, '0x3b67470': 1, '0x1680cab': 4, '0x3b65110': 1, '0x63f0a50': 1}
+invalid_length [('0x3b041c0', '0x45a8f80')]
+caller, unwind, locations, tables, methods, twin and corruption controls passed
+bash research/work-items/RE-005-i3912-buffered-actions/build.sh work/repeat70 work/repeatdep70
+python3 -B research/work-items/RE-005-i3912-buffered-actions/check.py --build work/repeat70 work/repeatdep70
+different source location 0x3a33170 3613 ['00000000000000001a000000000000007e00000016000000', 'work/repeat70/src/bytes.rs', 126, 22]
+different source location 0x3a33170 4850 ['00000000000000001a000000000000007e00000016000000', 'work/repeat70/src/bytes.rs', 126, 22]
+different source location 0x39bc110 3380 ['00000000000000001a000000000000007e00000016000000', 'work/repeat70/src/bytes.rs', 126, 22]
+different source location 0x39bc110 4531 ['00000000000000001a000000000000007e00000016000000', 'work/repeat70/src/bytes.rs', 126, 22]
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'checked_operands': 266, 'recorded_operands': 892, 'by_literals': 12, 'functions': 12, 'bytes': 52599, 'raw_equal': 48425}
+REPEATED
+1a527e1230e511cd25cecdb73f49c767b6b1d1bc5be907f51196b3730fed669e  research/work-items/RE-005-i3912-buffered-actions/bodies.bin
+025f129aa27c0cf90ae1f90959ebb5e0746625f7a91f18a3c0d11fad41e028eb  research/work-items/RE-005-i3912-buffered-actions/comparison.json
+python3 -B research/work-items/RE-005-i3912-buffered-actions/wrappers.py work/user70 work/amount70
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+work/user70 0x39d4d90 4663 abfbf7c22b2d0e859fcf9c33946ad7002e947113d629e91e5ab5969c367ba4e3
+operand 752 0x3a9d990 237 237 True f6ab04078cab3d3d0b863289f316074fd8b2ca847709a935eccf6fe8a561c743
+operand 959 0x3a9f2e0 400 400 True 4e3707469180f65f17b21404ed812caa3b43ad8ecab43cdb06a14668ce5d71bc
+operand 1135 0x3a9c8b0 400 344 False 4e3707469180f65f17b21404ed812caa3b43ad8ecab43cdb06a14668ce5d71bc
+operand 1820 0x3a9d990 237 237 True f6ab04078cab3d3d0b863289f316074fd8b2ca847709a935eccf6fe8a561c743
+operand 2889 0x3a9f2e0 400 400 True 4e3707469180f65f17b21404ed812caa3b43ad8ecab43cdb06a14668ce5d71bc
+operand 3722 0x3a9c8b0 400 344 False 4e3707469180f65f17b21404ed812caa3b43ad8ecab43cdb06a14668ce5d71bc
+work/user70 0x3a33170 5457 716ff087e7574757bd2ecf7df756bd9080e2e0f242fcdc6ea7c90f0bce215fa6
+operand 1435 0x3a9f2e0 400 400 True 4e3707469180f65f17b21404ed812caa3b43ad8ecab43cdb06a14668ce5d71bc
+operand 1579 0x3a9d990 237 237 True f6ab04078cab3d3d0b863289f316074fd8b2ca847709a935eccf6fe8a561c743
+operand 3342 0x3a9f2e0 400 400 True 4e3707469180f65f17b21404ed812caa3b43ad8ecab43cdb06a14668ce5d71bc
+operand 3693 0x3a9d990 237 237 True f6ab04078cab3d3d0b863289f316074fd8b2ca847709a935eccf6fe8a561c743
+work/amount70 0x39d4d90 4787 6446518cf924ca77aaeab43f51cf158cda3854df715a72975975f8502ff38f8b
+work/amount70 0x3a33170 5457 716ff087e7574757bd2ecf7df756bd9080e2e0f242fcdc6ea7c90f0bce215fa6
+operand 1435 0x3a9f2e0 400 400 True 4e3707469180f65f17b21404ed812caa3b43ad8ecab43cdb06a14668ce5d71bc
+operand 1579 0x3a9d990 237 237 True f6ab04078cab3d3d0b863289f316074fd8b2ca847709a935eccf6fe8a561c743
+operand 3342 0x3a9f2e0 400 400 True 4e3707469180f65f17b21404ed812caa3b43ad8ecab43cdb06a14668ce5d71bc
+operand 3693 0x3a9d990 237 237 True f6ab04078cab3d3d0b863289f316074fd8b2ca847709a935eccf6fe8a561c743

@@ -1,0 +1,32 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+e37d95b9585eaf2b1535d5e84e2e575f4fcea00194101871ddb3cb14a1a3f543  research/work-items/RE-004-capped-spot-order-115/cap.rs
+c23d2814042bbf026381e1ad93f44284242ca906a855accadbe81ba116a18b55  research/work-items/RE-004-capped-spot-order-115/controls.rs
+0a041fb0cefbb64cf0e4c48692b77cfe80beea1e3de9abda7b71cfe0c2be6a21  research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/Cargo.lock
+
+running 7 tests
+test controls::first_token_truncates_and_pair_survives ... ok
+test controls::inverted_places - should panic ... ok
+test controls::offsets ... ok
+test controls::pair_missing - should panic ... ok
+test controls::quotient_boundaries ... ok
+test controls::scale_overflow - should panic ... ok
+test controls::token_missing - should panic ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-004 #3908 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2c809b1 call via 0x64e7f30 to 0x449bd50
+0x5a315b1 call via 0x64e7f30 to 0x449bd50
+0x44df210 173 / 185 raw, 4 placed, CFI matches, 16 masked FDEs, 185 mutations and 4 shifts rejected
+0x449bd50 432 / 470 raw, 10 placed, CFI matches, 1 masked FDEs, 470 mutations and 10 shifts rejected
+Unique among 49 equal-size text FDEs. LSDA ffff01153c09c1030045ea020000af0310c10300bf03170000000000
+0x434f580 204 / 220 raw, 4 placed, CFI matches, 1 masked FDEs, 220 mutations and 4 shifts rejected
+bodies.bin 12639dcdb319862219b58405dc56ad88a2fb4b7f2129363d3646048c3dfb2fec
+census.json 9c78ec1d7ecfa5fe79987994677f6818e638e1e021091829bb389275d40d13d2

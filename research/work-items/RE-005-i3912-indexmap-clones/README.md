@@ -39,15 +39,26 @@ same way; the counts used here are a means to reproduce that merge, not a claim 
 
 | Component | Dependency | Windows | Bytes |
 | --- | --- | ---: | ---: |
-| exchange | first party: derived `OutcomeSpec::clone`, four copies | 4 | 2,280 |
+| assets | first party: derived `Aqav2TokenInfo::clone` (two copies) and `TokenGenesis::clone` | 3 | 1,529 |
+| exchange | first party: derived `OutcomeSpec::clone` (four copies) and `Template::clone` (two copies) | 6 | 4,014 |
 | foundation | rust-alloc: `clone_into`, `VecDeque` clone, BTreeMap `clone_subtree`, `Vec` extend | 21 | 21,841 |
 | foundation | rust-core: `Cloned` iterator methods | 7 | 4,494 |
 | foundation | vendored-crates: indexmap `Bucket::clone`, `IndexMapCore::clone` | 6 | 2,874 |
-| total | | 38 | 31,489 |
+| total | | 43 | 34,752 |
 
-29,338 bytes are raw-equal; the rest are relocation fields, masked. 30 distinct compiled bodies. All 38 extents were
+32,266 bytes are raw-equal; the rest are relocation fields, masked. 33 distinct compiled bodies. All 38 extents were
 unregistered when this packet was written. 14 windows (9,670 B) are on the action-wire part 5 list; the others are the
 same clone code on other lists. The dependency windows are not first-party credit.
+
+### Follow-up: three more first-party Clone impls (2026-12-18)
+
+The cgu6 build also compiles the derived `Clone` of `Aqav2TokenInfo` (0x3915a40, 0x51f7b30), `TokenGenesis` (0x5205b40)
+and `Template` (0x3917e70, 0x5209260). The first version of this packet did not select them because their owner was not
+fixed. `research/work-items/RE-001-node115-function-owners/type-owners.tsv` now gives reviewed owners (assets, assets,
+exchange), so `plan.json` lists them and `clones.py --write <objdir> --build cgu6` added these 5 windows (3,263 B). All 5
+extents were unregistered; the operand checks pass and the cgu6 rebuild reproduces their bodies (offline.log). Not taken:
+`PerpUserState::clone` (0x2cd7450, 0x44e8ae0, 0x5659c30, 0x5b56360), whose type has no reviewed owner yet. None of the 5
+is on the part 5 list; they sit on the storage and abci part lists and belong to the components named above.
 
 ## Checks
 

@@ -524,6 +524,8 @@ def entry_decision(tag, target, height):
 def end_decision(tag, target, height, mode, interval, c):
     for n in (tag, target, height, mode, interval):
         check_word(n)
+    if type(c['tag_some']) is not int:
+        raise ValueError('freeze constants must be exact int')
     special = is_periodic(height, c)
     low_tag = tag & 0xffffffff
     if not special and low_tag == c['tag_some']:
@@ -547,6 +549,10 @@ def end_decision(tag, target, height, mode, interval, c):
 def field_bytes(tag, value, c):
     check_word(tag)
     check_word(value)
+    if any(type(c[key]) is not int for key in
+           ('tag_some', 'nil', 'u8_limit', 'u16_limit', 'u32_limit',
+            'marker_u8', 'marker_u16', 'marker_u32')):
+        raise ValueError('freeze constants must be exact int')
     if tag != c['tag_some']:
         return bytes([c['nil']])
     if value < c['u8_limit'] // 2:
@@ -569,6 +575,8 @@ def field_hex(tag, value, c):
 def root_choice(tag, c):
     """Selected visitor branch, before its container and child-status checks."""
     check_word(tag)
+    if type(c['tag_some']) is not int:
+        raise ValueError('freeze constants must be exact int')
     return 'payload_then_one' if tag & 0xffffffff == c['tag_some'] else 'zero_only'
 
 
@@ -619,6 +627,8 @@ def join_decision(left, right, c):
     """Under valid non-wrapping spans, model the join's checked allocation bound."""
     check_word(left)
     check_word(right)
+    if type(c['max_output_items']) is not int:
+        raise ValueError('freeze constants must be exact int')
     if left != right:
         return 'length_mismatch'
     if left > c['max_output_items']:
@@ -646,6 +656,9 @@ def mutation_choice(header, count, lookup_result, c):
     """Identify only the two pinned store sites, not the final context state."""
     for n in (header, count, lookup_result):
         check_word(n)
+    if any(type(c[key]) is not int for key in
+           ('sentinel', 'small_limit_exclusive', 'replacement_limit_inclusive')):
+        raise ValueError('freeze constants must be exact int')
     if header == c['sentinel'] and count < c['small_limit_exclusive']:
         return 'small_sentinel_stores'
     if header != c['sentinel'] and lookup_result != 0 and count >= c['replacement_limit_inclusive']:

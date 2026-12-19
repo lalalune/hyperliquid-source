@@ -10,7 +10,7 @@ RE-008-alt-state-decoders.
 
 ## Observations
 
-Thirteen of the fourteen bodies match at three addresses in #115, once per copy of the
+Fourteen of the fifteen bodies match at three addresses in #115, once per copy of the
 state decoder. The `BTreeSet<AbstractionKind>` body matches at two, 0x1aea270 and
 0x329edf0; no third copy was found.
 [offline.log](offline.log) lists the callees and text operands of one copy of each.
@@ -31,6 +31,7 @@ state decoder. The `BTreeSet<AbstractionKind>` body matches at two, 0x1aea270 an
 | 0x1bca8a0 | 6,208 | record `BoleUserState` | "struct UserState with 2 elements"; the first sequence element is read by the `BucketCounter` reader 0x19e4e10, the second by the map reader 0x18f9fc0 |
 | 0x1bfd160 | 9,458 | record `ExchangeCounters` | field matcher 0x2ba8420, `AbstractionCounters` reader 0x1921060 |
 | 0x1a90990 | 5,932 | record `OpenOrderTracker` | "struct OpenOrderTracker with 1 element", field name `user_to_data` compared byte by byte, map reader 0x1b65690 |
+| 0x1b486b0 | 11,857 | record `SettleOutcomeArgs` | called by the `OutcomeDeployOperation` variant visitor 0x2884690 at +0x1d3; names `details`, `nameAndDescription` |
 
 * `Delegations.validator_to_state` is keyed by `CValidator`, not by `User` as in
   the earlier harnesses: 0x1b03a10 passes the ten-byte name `CValidator`.
@@ -54,6 +55,11 @@ state decoder. The `BTreeSet<AbstractionKind>` body matches at two, 0x1aea270 an
 * `Date` wraps `chrono::NaiveDate`, read from text through chrono 0.4.38
   `NaiveDateVisitor::visit_str` (0x2ce1990). The harness keeps that visitor
   out of line; with a numeric `Date` the row body inlines the date reader.
+* `SettleOutcomeArgs.settle_fraction` is read through a string newtype
+  (`FpDecimalString` here). With a plain `String` the body is the same size, but
+  two register copies at +0x1347 come out in the other order. The three copies
+  (0x1b486b0, 0x33b4fe0, 0x4a4c0b0) were registered first by
+  RE-008-alt-state-type-decoders, so this packet does not count them.
 * `OpenOrderTracker` has a single field `user_to_data` without a short name.
 * The compared objects come from the full harness. With only these roots
   (feature `only-pairs`) `Time::deserialize` has few callers and is inlined,

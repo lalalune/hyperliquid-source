@@ -91,7 +91,7 @@ def bind(objects):
     return rows
 
 
-def caller(t, rows):
+def caller(t, rows, promoted=None):
     _, body, refs, _, _ = rows[A]
     raw = t.read(A, t.fde_extent(A))
     x, y = decode(body), decode(raw)
@@ -104,6 +104,9 @@ def caller(t, rows):
         if direct:
             need(i.bytes[0] == j.bytes[0] == 0xe8, "direct call")
             marker = rows[dest][0]
+        if promoted and dest in promoted:
+            need(r["symbol"] == promoted[dest], "promoted constant")
+            marker = "anon."
         need(i.mnemonic == j.mnemonic and marker in r["symbol"], "role")
         need(r["kind"] == (4 if direct else 9 if i.mnemonic == "call" else 2), "kind")
         need(r["addend"] == (116 if dest == 0x64fdaf8 else -4), "addend")

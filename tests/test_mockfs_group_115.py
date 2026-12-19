@@ -185,3 +185,23 @@ def test_native_width_exactness_2300():
             pass
         else:
             raise AssertionError("accepted bad supports_direct_io")
+
+
+def test_stored_groups_must_be_a_list():
+    for bad in ("ab", {0: 1, 1: 2}, (object(),), iter(())):
+        vec = GroupVector()
+        vec.groups = bad
+        try:
+            vec.register("g", 0x20, 0x1000, None)
+            raise AssertionError(f"accepted stored {type(bad)}")
+        except ValueError:
+            pass
+        assert vec.capacity == 0  # refused before any growth
+        try:
+            vec.size
+            raise AssertionError("size accepted stored vector")
+        except ValueError:
+            pass
+    vec = GroupVector()
+    vec.register("g", 0x20, 0x1000, None)
+    assert (vec.size, vec.capacity) == (1, 1)

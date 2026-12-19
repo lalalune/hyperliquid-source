@@ -1,0 +1,584 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "windows": [
+    {
+      "id": "node115-re006-pretty-state-2d27b80",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 47348608,
+      "end": 47349448,
+      "label": "TwapState pretty JSON with explicit E key (0x2d27b80)",
+      "target_body_sha256": "1426d337fcf6ceac43fb75cb431311d09a601126a11529cce0e51e8b6b7331c5",
+      "source_kind": "Independent Rust 1.95.0 rebuild",
+      "source": {
+        "path": "research/work-items/RE-006-twap-json-2d27b80/bodies.bin",
+        "encoding": "binary",
+        "offset": 6665,
+        "body_sha256": "1426d337fcf6ceac43fb75cb431311d09a601126a11529cce0e51e8b6b7331c5"
+      },
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-json-2d27b80/windows.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-re006-pretty-state-2d27ed0",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 47349456,
+      "end": 47350296,
+      "label": "TwapState pretty JSON with explicit E key (0x2d27ed0)",
+      "target_body_sha256": "42ead18426d7a7ae095eabb29135100cc99bd75515f998e5ceedb7fc52530d31",
+      "source_kind": "Independent Rust 1.95.0 rebuild",
+      "source": {
+        "path": "research/work-items/RE-006-twap-json-2d27b80/bodies.bin",
+        "encoding": "binary",
+        "offset": 7505,
+        "body_sha256": "42ead18426d7a7ae095eabb29135100cc99bd75515f998e5ceedb7fc52530d31"
+      },
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-json-2d27b80/windows.json",
+      "relocations": null
+    }
+  ],
+  "replacements": [
+    {
+      "id": "node115-residual-twap-json-38c8840",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 59541568,
+      "end": 59542163,
+      "label": "TwapInner<M> pretty JSON Serialize, optional a and required p (0x38c8840)",
+      "target_body_sha256": "03921f3bbdeefe9fceffb5f3c6c9a7bd4321fd725ea77bcc1fc514ea6df030b2",
+      "source": {
+        "path": "research/work-items/RE-006-twap-json-2d27b80/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "03921f3bbdeefe9fceffb5f3c6c9a7bd4321fd725ea77bcc1fc514ea6df030b2"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers",
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-json-2d27b80/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-residual-twap-json-38c8840",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 59541568,
+        "end": 59542163,
+        "label": "TwapInner<M> pretty JSON Serialize, optional a and required p (0x38c8840)",
+        "target_body_sha256": "03921f3bbdeefe9fceffb5f3c6c9a7bd4321fd725ea77bcc1fc514ea6df030b2",
+        "source": {
+          "path": "research/work-items/RE-001-node115-residual-twap-json/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "168e5aba2b2a487062551d48764aae68101eb8c3d9cabd758d05d66b1d2792ac"
+        },
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers",
+        "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+        "evidence": "research/work-items/RE-001-node115-residual-twap-json/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-residual-twap-json/comparison.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-residual-twap-json-38c8aa0",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 59542176,
+      "end": 59542771,
+      "label": "TwapInner<M> pretty JSON Serialize, optional a and required p (0x38c8aa0)",
+      "target_body_sha256": "36d76578cff20c1d50f6adeb92c925c676dbdc2dff76f69ca59cd3886bdae311",
+      "source": {
+        "path": "research/work-items/RE-006-twap-json-2d27b80/bodies.bin",
+        "encoding": "binary",
+        "offset": 595,
+        "body_sha256": "36d76578cff20c1d50f6adeb92c925c676dbdc2dff76f69ca59cd3886bdae311"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers",
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-json-2d27b80/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-residual-twap-json-38c8aa0",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 59542176,
+        "end": 59542771,
+        "label": "TwapInner<M> pretty JSON Serialize, optional a and required p (0x38c8aa0)",
+        "target_body_sha256": "36d76578cff20c1d50f6adeb92c925c676dbdc2dff76f69ca59cd3886bdae311",
+        "source": {
+          "path": "research/work-items/RE-001-node115-residual-twap-json/bodies.bin",
+          "encoding": "binary",
+          "offset": 595,
+          "body_sha256": "168e5aba2b2a487062551d48764aae68101eb8c3d9cabd758d05d66b1d2792ac"
+        },
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers",
+        "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+        "evidence": "research/work-items/RE-001-node115-residual-twap-json/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-residual-twap-json/comparison.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-residual-twap-json-38c9dd0",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 59547088,
+      "end": 59547744,
+      "label": "TwapOrder<M> pretty JSON Serialize, out-of-line T field (0x38c9dd0)",
+      "target_body_sha256": "bf44809e3afcee79b3999b65d7210aff63fe7436594d8fbfc6de27265ce86042",
+      "source": {
+        "path": "research/work-items/RE-006-twap-json-2d27b80/bodies.bin",
+        "encoding": "binary",
+        "offset": 1190,
+        "body_sha256": "bf44809e3afcee79b3999b65d7210aff63fe7436594d8fbfc6de27265ce86042"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers",
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-json-2d27b80/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-residual-twap-json-38c9dd0",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 59547088,
+        "end": 59547744,
+        "label": "TwapOrder<M> pretty JSON Serialize, out-of-line T field (0x38c9dd0)",
+        "target_body_sha256": "bf44809e3afcee79b3999b65d7210aff63fe7436594d8fbfc6de27265ce86042",
+        "source": {
+          "path": "research/work-items/RE-001-node115-residual-twap-json/bodies.bin",
+          "encoding": "binary",
+          "offset": 1190,
+          "body_sha256": "b748dc8f47e7b340f7b20fab17a30d50f5906fb9077b21037957c7d496460eb4"
+        },
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers",
+        "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+        "evidence": "research/work-items/RE-001-node115-residual-twap-json/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-residual-twap-json/comparison.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-residual-twap-json-38c8d00",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 59542784,
+      "end": 59543440,
+      "label": "TwapOrder<M> pretty JSON Serialize, out-of-line T field (0x38c8d00)",
+      "target_body_sha256": "b2d779ac54fba17f819e3ff887da94b703906131848980a069f6445d605c3f0f",
+      "source": {
+        "path": "research/work-items/RE-006-twap-json-2d27b80/bodies.bin",
+        "encoding": "binary",
+        "offset": 1846,
+        "body_sha256": "b2d779ac54fba17f819e3ff887da94b703906131848980a069f6445d605c3f0f"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers",
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-json-2d27b80/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-residual-twap-json-38c8d00",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 59542784,
+        "end": 59543440,
+        "label": "TwapOrder<M> pretty JSON Serialize, out-of-line T field (0x38c8d00)",
+        "target_body_sha256": "b2d779ac54fba17f819e3ff887da94b703906131848980a069f6445d605c3f0f",
+        "source": {
+          "path": "research/work-items/RE-001-node115-residual-twap-json/bodies.bin",
+          "encoding": "binary",
+          "offset": 1846,
+          "body_sha256": "b748dc8f47e7b340f7b20fab17a30d50f5906fb9077b21037957c7d496460eb4"
+        },
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers",
+        "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+        "evidence": "research/work-items/RE-001-node115-residual-twap-json/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-residual-twap-json/comparison.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-residual-twap-json-2d29d10",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 47357200,
+      "end": 47357795,
+      "label": "TwapInner<M> pretty JSON Serialize, optional a and required p (0x2d29d10)",
+      "target_body_sha256": "27dccab5b04d393d6a4009e408e1b6421f6c0f8a76f4ae1db35721cc51356cec",
+      "source": {
+        "path": "research/work-items/RE-006-twap-json-2d27b80/bodies.bin",
+        "encoding": "binary",
+        "offset": 2502,
+        "body_sha256": "27dccab5b04d393d6a4009e408e1b6421f6c0f8a76f4ae1db35721cc51356cec"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers",
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-json-2d27b80/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-residual-twap-json-2d29d10",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 47357200,
+        "end": 47357795,
+        "label": "TwapInner<M> pretty JSON Serialize, optional a and required p (0x2d29d10)",
+        "target_body_sha256": "27dccab5b04d393d6a4009e408e1b6421f6c0f8a76f4ae1db35721cc51356cec",
+        "source": {
+          "path": "research/work-items/RE-001-node115-residual-twap-json/bodies.bin",
+          "encoding": "binary",
+          "offset": 2502,
+          "body_sha256": "168e5aba2b2a487062551d48764aae68101eb8c3d9cabd758d05d66b1d2792ac"
+        },
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers",
+        "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+        "evidence": "research/work-items/RE-001-node115-residual-twap-json/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-residual-twap-json/comparison.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-residual-twap-json-2d29f70",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 47357808,
+      "end": 47358403,
+      "label": "TwapInner<M> pretty JSON Serialize, optional a and required p (0x2d29f70)",
+      "target_body_sha256": "4fc7e907e117daf59e36b34bec9fc488d5cb3257348566df8305eaa98630bb8c",
+      "source": {
+        "path": "research/work-items/RE-006-twap-json-2d27b80/bodies.bin",
+        "encoding": "binary",
+        "offset": 3097,
+        "body_sha256": "4fc7e907e117daf59e36b34bec9fc488d5cb3257348566df8305eaa98630bb8c"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers",
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-json-2d27b80/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-residual-twap-json-2d29f70",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 47357808,
+        "end": 47358403,
+        "label": "TwapInner<M> pretty JSON Serialize, optional a and required p (0x2d29f70)",
+        "target_body_sha256": "4fc7e907e117daf59e36b34bec9fc488d5cb3257348566df8305eaa98630bb8c",
+        "source": {
+          "path": "research/work-items/RE-001-node115-residual-twap-json/bodies.bin",
+          "encoding": "binary",
+          "offset": 3097,
+          "body_sha256": "168e5aba2b2a487062551d48764aae68101eb8c3d9cabd758d05d66b1d2792ac"
+        },
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers",
+        "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+        "evidence": "research/work-items/RE-001-node115-residual-twap-json/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-residual-twap-json/comparison.json",
+          "pointer": [
+            "records",
+            5,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-residual-twap-json-2d2b240",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 47362624,
+      "end": 47363280,
+      "label": "TwapOrder<M> pretty JSON Serialize, out-of-line T field (0x2d2b240)",
+      "target_body_sha256": "663be7a89ba591a596ea1ac372f497a3e3e146500f670c280e2627cb49fea1b2",
+      "source": {
+        "path": "research/work-items/RE-006-twap-json-2d27b80/bodies.bin",
+        "encoding": "binary",
+        "offset": 3692,
+        "body_sha256": "663be7a89ba591a596ea1ac372f497a3e3e146500f670c280e2627cb49fea1b2"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers",
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-json-2d27b80/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-residual-twap-json-2d2b240",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 47362624,
+        "end": 47363280,
+        "label": "TwapOrder<M> pretty JSON Serialize, out-of-line T field (0x2d2b240)",
+        "target_body_sha256": "663be7a89ba591a596ea1ac372f497a3e3e146500f670c280e2627cb49fea1b2",
+        "source": {
+          "path": "research/work-items/RE-001-node115-residual-twap-json/bodies.bin",
+          "encoding": "binary",
+          "offset": 3692,
+          "body_sha256": "b748dc8f47e7b340f7b20fab17a30d50f5906fb9077b21037957c7d496460eb4"
+        },
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers",
+        "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+        "evidence": "research/work-items/RE-001-node115-residual-twap-json/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-residual-twap-json/comparison.json",
+          "pointer": [
+            "records",
+            6,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-residual-twap-json-2d2a970",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 47360368,
+      "end": 47361024,
+      "label": "TwapOrder<M> pretty JSON Serialize, out-of-line T field (0x2d2a970)",
+      "target_body_sha256": "a7abc039e6d3e8610974e0055e97e5c2e1fece688b1b739093d74d88c3b519cb",
+      "source": {
+        "path": "research/work-items/RE-006-twap-json-2d27b80/bodies.bin",
+        "encoding": "binary",
+        "offset": 4348,
+        "body_sha256": "a7abc039e6d3e8610974e0055e97e5c2e1fece688b1b739093d74d88c3b519cb"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers",
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-json-2d27b80/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-residual-twap-json-2d2a970",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 47360368,
+        "end": 47361024,
+        "label": "TwapOrder<M> pretty JSON Serialize, out-of-line T field (0x2d2a970)",
+        "target_body_sha256": "a7abc039e6d3e8610974e0055e97e5c2e1fece688b1b739093d74d88c3b519cb",
+        "source": {
+          "path": "research/work-items/RE-001-node115-residual-twap-json/bodies.bin",
+          "encoding": "binary",
+          "offset": 4348,
+          "body_sha256": "b748dc8f47e7b340f7b20fab17a30d50f5906fb9077b21037957c7d496460eb4"
+        },
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers",
+        "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+        "evidence": "research/work-items/RE-001-node115-residual-twap-json/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-residual-twap-json/comparison.json",
+          "pointer": [
+            "records",
+            7,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-residual-twap-json-38c6a20",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 59533856,
+      "end": 59534677,
+      "label": "TwapState<M> pretty JSON writer, u s t n e E S (0x38c6a20)",
+      "target_body_sha256": "0f146fb20e96d9de20f7f590dea12de59f84c60722b29c2b87105a99d4236218",
+      "source": {
+        "path": "research/work-items/RE-006-twap-json-2d27b80/bodies.bin",
+        "encoding": "binary",
+        "offset": 5004,
+        "body_sha256": "0f146fb20e96d9de20f7f590dea12de59f84c60722b29c2b87105a99d4236218"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers",
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-json-2d27b80/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-residual-twap-json-38c6a20",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 59533856,
+        "end": 59534677,
+        "label": "TwapState<M> pretty JSON writer, u s t n e E S (0x38c6a20)",
+        "target_body_sha256": "0f146fb20e96d9de20f7f590dea12de59f84c60722b29c2b87105a99d4236218",
+        "source": {
+          "path": "research/work-items/RE-001-node115-residual-twap-json/bodies.bin",
+          "encoding": "binary",
+          "offset": 5004,
+          "body_sha256": "e8a6273a28996192d415a8667062105106358b992ea482145bf62f8c4b4a03ef"
+        },
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers",
+        "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+        "evidence": "research/work-items/RE-001-node115-residual-twap-json/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-residual-twap-json/comparison.json",
+          "pointer": [
+            "records",
+            8,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-residual-twap-json-38c6fc0",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 59535296,
+      "end": 59536136,
+      "label": "TwapState<M> pretty JSON writer, u s t n e E S (0x38c6fc0)",
+      "target_body_sha256": "891aef5275d1ef4ef4a04c71dd203acf43304776784d07d66d33c1552e1d9573",
+      "source": {
+        "path": "research/work-items/RE-006-twap-json-2d27b80/bodies.bin",
+        "encoding": "binary",
+        "offset": 5825,
+        "body_sha256": "891aef5275d1ef4ef4a04c71dd203acf43304776784d07d66d33c1552e1d9573"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers",
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-json-2d27b80/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-residual-twap-json-38c6fc0",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 59535296,
+        "end": 59536136,
+        "label": "TwapState<M> pretty JSON writer, u s t n e E S (0x38c6fc0)",
+        "target_body_sha256": "891aef5275d1ef4ef4a04c71dd203acf43304776784d07d66d33c1552e1d9573",
+        "source": {
+          "path": "research/work-items/RE-001-node115-residual-twap-json/bodies.bin",
+          "encoding": "binary",
+          "offset": 5825,
+          "body_sha256": "db1f66c825a316cb194b619b694b18010be7f3b7148942e3be9ca0f7c73a1e36"
+        },
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers",
+        "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+        "evidence": "research/work-items/RE-001-node115-residual-twap-json/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-residual-twap-json/comparison.json",
+          "pointer": [
+            "records",
+            9,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "start": 59541568,
+      "raw_sha256": "168e5aba2b2a487062551d48764aae68101eb8c3d9cabd758d05d66b1d2792ac",
+      "raw_equal": 545,
+      "placed_equal": 595,
+      "fields": 14
+    },
+    {
+      "start": 59542176,
+      "raw_sha256": "168e5aba2b2a487062551d48764aae68101eb8c3d9cabd758d05d66b1d2792ac",
+      "raw_equal": 545,
+      "placed_equal": 595,
+      "fields": 14
+    },
+    {
+      "start": 59547088,
+      "raw_sha256": "b748dc8f47e7b340f7b20fab17a30d50f5906fb9077b21037957c7d496460eb4",
+      "raw_equal": 584,
+      "placed_equal": 656,
+      "fields": 21
+    },
+    {
+      "start": 59542784,
+      "raw_sha256": "b748dc8f47e7b340f7b20fab17a30d50f5906fb9077b21037957c7d496460eb4",
+      "raw_equal": 584,
+      "placed_equal": 656,
+      "fields": 21
+    },
+    {
+      "start": 47357200,
+      "raw_sha256": "168e5aba2b2a487062551d48764aae68101eb8c3d9cabd758d05d66b1d2792ac",
+      "raw_equal": 539,
+      "placed_equal": 595,
+      "fields": 14
+    },
+    {
+      "start": 47357808,
+      "raw_sha256": "168e5aba2b2a487062551d48764aae68101eb8c3d9cabd758d05d66b1d2792ac",
+      "raw_equal": 539,
+      "placed_equal": 595,
+      "fields": 14
+    },
+    {
+      "start": 47362624,
+      "raw_sha256": "b748dc8f47e7b340f7b20fab17a30d50f5906fb9077b21037957c7d496460eb4",
+      "raw_equal": 575,
+      "placed_equal": 656,
+      "fields": 21
+    },
+    {
+      "start": 47360368,
+      "raw_sha256": "b748dc8f47e7b340f7b20fab17a30d50f5906fb9077b21037957c7d496460eb4",
+      "raw_equal": 575,
+      "placed_equal": 656,
+      "fields": 21
+    },
+    {
+      "start": 59533856,
+      "raw_sha256": "e8a6273a28996192d415a8667062105106358b992ea482145bf62f8c4b4a03ef",
+      "raw_equal": 729,
+      "placed_equal": 821,
+      "fields": 27
+    },
+    {
+      "start": 59535296,
+      "raw_sha256": "db1f66c825a316cb194b619b694b18010be7f3b7148942e3be9ca0f7c73a1e36",
+      "raw_equal": 744,
+      "placed_equal": 840,
+      "fields": 28
+    },
+    {
+      "start": 47348608,
+      "raw_sha256": "db1f66c825a316cb194b619b694b18010be7f3b7148942e3be9ca0f7c73a1e36",
+      "raw_equal": 731,
+      "placed_equal": 840,
+      "fields": 28
+    },
+    {
+      "start": 47349456,
+      "raw_sha256": "db1f66c825a316cb194b619b694b18010be7f3b7148942e3be9ca0f7c73a1e36",
+      "raw_equal": 731,
+      "placed_equal": 840,
+      "fields": 28
+    }
+  ]
+}

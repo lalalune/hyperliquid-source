@@ -8141,6 +8141,355 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3922-fee-fork-2692260",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 40444512,
+      "end": 40444984,
+      "dependency": "vendored-crates",
+      "label": "Fee history fork_lookup (0x2692260)",
+      "target_body_sha256": "4099b732b375f217bfcb6a0cc2bb074d1060b7ff4bffc8905ced755090d60918",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-fee-fork-lookup/lookup.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "40bccc6ef6c1351cbc8ab5c3287c643958dc51733d3438834a86ae24c8411847"
+      },
+      "source_kind": "Rust hardfork lookup and name layout probe with tikv-jemallocator",
+      "boundary_basis": "Full FDE, fee history and vtable xrefs, call bindings and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-fee-fork-lookup/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-fee-fork-lookup/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-fee-fork-144dcd0",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 21290192,
+      "end": 21290221,
+      "dependency": "vendored-crates",
+      "label": "Fee history Fork::name (0x144dcd0)",
+      "target_body_sha256": "4747dfa865f8c397caf0ece0aacd22d14e4b16e0566c5ebff48fd9f000936885",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-fee-fork-lookup/lookup.bin",
+        "encoding": "binary",
+        "offset": 472,
+        "body_sha256": "9830dbcbca98f42616f1a0f60d80e1acb96cac67d626db1c507c5bb97d230862"
+      },
+      "source_kind": "Rust hardfork lookup and name layout probe with tikv-jemallocator",
+      "boundary_basis": "Full FDE, fee history and vtable xrefs, call bindings and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-fee-fork-lookup/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-fee-fork-lookup/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-fee-range-drop-29eaf30",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43953968,
+      "end": 43954753,
+      "label": "Fee history calculation future drop (0x29eaf30)",
+      "target_body_sha256": "046e22dddfda5472b1991528e8898414ed5ce5c42898aacd1a201f057e84a263",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-fee-range-drop/rows.bin",
+        "encoding": "binary",
+        "offset": 86,
+        "body_sha256": "880363034904b674b804146b5b7319f3d52abcf58d76eca096b91a23573eadb4"
+      },
+      "source_kind": "First-party Rust fee-history cancellation over the locked archive reader probe",
+      "boundary_basis": "Full FDE, fee history and vtable xrefs, call bindings and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-fee-range-drop/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-fee-range-drop/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-fee-range-drop-29e99b0",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43948464,
+      "end": 43948557,
+      "label": "Fee history archive range future drop (0x29e99b0)",
+      "target_body_sha256": "b00c264340870675514016471fa9628933639560e804450b8b0b26129231fe5e",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-fee-range-drop/rows.bin",
+        "encoding": "binary",
+        "offset": 999,
+        "body_sha256": "6e0c276fb6d85217ebcd3f74bf0b1ed5acc6b5df2ac32a669c0230a7a3b09527"
+      },
+      "source_kind": "First-party Rust fee-history cancellation over the locked archive reader probe",
+      "boundary_basis": "Full FDE, fee history and vtable xrefs, call bindings and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-fee-range-drop/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-fee-range-drop/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-simulation-join-2e4ac30",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 48540720,
+      "end": 48541100,
+      "dependency": "vendored-crates",
+      "label": "eth_call worker JoinHandle poll (0x2e4ac30)",
+      "target_body_sha256": "4a48e78a28cfc0d0a7ac1a6e1a5adcd8dd8bb454223a2fe40729db923107d754",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-simulation-joins/joins.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "ca7e0d848ec5cbb2e8ff5ba9fe471ce85a271487769046fd1b1cec6d5b408ea6"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO with Tokio 1.53.1 and modeled simulation outputs",
+      "boundary_basis": "Complete ELF FDE and object function, direct caller and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-simulation-joins/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-simulation-joins/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-simulation-join-2deed90",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 48164240,
+      "end": 48164405,
+      "dependency": "rust-core",
+      "label": "eth_estimateGas join poll result drop (0x2deed90)",
+      "target_body_sha256": "4005964e78790948db4d77a4e819f0d8bb64389bd591767cbd6acda35a451d55",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-simulation-joins/joins.bin",
+        "encoding": "binary",
+        "offset": 380,
+        "body_sha256": "63b7fc5384a0db0d93e7561ca931875f5ac9a3bd6541351b8488c71097e6df8e"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO with Tokio 1.53.1 and modeled simulation outputs",
+      "boundary_basis": "Complete ELF FDE and object function, direct caller and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-simulation-joins/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-simulation-joins/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-router-captures-2df56f0",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 48191216,
+      "end": 48191334,
+      "dependency": "rust-core",
+      "label": "RPC capture drop (0x2df56f0)",
+      "target_body_sha256": "8644ea8b174009b31007c0add5b2658f61cf4921e0d9530f293e4df9ae821d7e",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-router-captures/captures.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "1d5e96e608d77626dd818361973b69a75aa0606deaa3614ac479cf70f71bc194"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO with jsonrpsee-core Methods and modeled RPC service wrappers",
+      "boundary_basis": "Complete ELF FDE and object function, paired service tables and unwind in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-router-captures/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-router-captures/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-router-captures-2e067c0",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 48261056,
+      "end": 48261330,
+      "dependency": "rust-core",
+      "label": "RPC capture clone (0x2e067c0)",
+      "target_body_sha256": "bdaefb94a8482a832098a44a3e599011b309747d163b0532f48a227e246b56ff",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-router-captures/captures.bin",
+        "encoding": "binary",
+        "offset": 118,
+        "body_sha256": "be30acf7736b8249ae984705331d57ebda2101e230b340951ded38dcc3651af4"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO with jsonrpsee-core Methods and modeled RPC service wrappers",
+      "boundary_basis": "Complete ELF FDE and object function, paired service tables and unwind in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-router-captures/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-router-captures/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-router-captures-2cfe810",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 47179792,
+      "end": 47179922,
+      "dependency": "vendored-crates",
+      "label": "RPC factory clone (0x2cfe810)",
+      "target_body_sha256": "228a1dd68ef42463608774d5e76089441accdf011e07955fef3dcce49bd1edf3",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-router-captures/captures.bin",
+        "encoding": "binary",
+        "offset": 392,
+        "body_sha256": "c1629f525b3837ab7c9132833053a524c749efed3baf61a04f43e4a10dfde1bc"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO with jsonrpsee-core Methods and modeled RPC service wrappers",
+      "boundary_basis": "Complete ELF FDE and object function, paired service tables and unwind in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-router-captures/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-router-captures/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-router-captures-2dd6ae0",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 48065248,
+      "end": 48065358,
+      "dependency": "vendored-crates",
+      "label": "RPC service constructor (0x2dd6ae0)",
+      "target_body_sha256": "148cfe9bbd8cfa6cf6ad2f5231f11918e0d3b5badd30f769bdff4291ce8d79dd",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-router-captures/captures.bin",
+        "encoding": "binary",
+        "offset": 522,
+        "body_sha256": "d490467578bbda0eda702bcc4b37aaab858ff6b1f58517a4812b8200d0816c4b"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO with jsonrpsee-core Methods and modeled RPC service wrappers",
+      "boundary_basis": "Complete ELF FDE and object function, paired service tables and unwind in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-router-captures/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-router-captures/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-router-captures-2e332e0",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 48444128,
+      "end": 48444232,
+      "dependency": "vendored-crates",
+      "label": "RPC service clone into box (0x2e332e0)",
+      "target_body_sha256": "93d41cd4b9edbf5c60ea559cc0e30aef43ed6a20083bb2197da2922447c3efd2",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-router-captures/captures.bin",
+        "encoding": "binary",
+        "offset": 632,
+        "body_sha256": "cef0d31670a758f137c8bac5d2e648e3d6b9b1c92ee28e4f632b982f03522d75"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO with jsonrpsee-core Methods and modeled RPC service wrappers",
+      "boundary_basis": "Complete ELF FDE and object function, paired service tables and unwind in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-router-captures/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-router-captures/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-router-captures-2e4c690",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 48547472,
+      "end": 48547778,
+      "dependency": "vendored-crates",
+      "label": "RPC service call and boxed future construction (0x2e4c690)",
+      "target_body_sha256": "743c72d46a157b36f0756faadceba772772b1aaca696c4aeabe0fe491461c888",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-router-captures/captures.bin",
+        "encoding": "binary",
+        "offset": 736,
+        "body_sha256": "7c209572a40c5e52b4f7400995dabdfd03c0301a53b77fb5b5dee333af533fdc"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO with jsonrpsee-core Methods and modeled RPC service wrappers",
+      "boundary_basis": "Complete ELF FDE and object function, paired service tables and unwind in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-router-captures/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-router-captures/records.json",
+        "pointer": [
+          "records",
+          5,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-router-captures-2cfe6a0",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 47179424,
+      "end": 47179777,
+      "dependency": "vendored-crates",
+      "label": "RPC factory consume and prepare shared request (0x2cfe6a0)",
+      "target_body_sha256": "6b82903ba8192e14886e494521939bfdd4a5820aa2e4cdd7125bfb686ffc97e1",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-router-captures/captures.bin",
+        "encoding": "binary",
+        "offset": 1042,
+        "body_sha256": "4f2ba4269926d8c05a0d96c893767bce435484d5d292b326859c430974a3a781"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO with jsonrpsee-core Methods and modeled RPC service wrappers",
+      "boundary_basis": "Complete ELF FDE and object function, paired service tables and unwind in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-router-captures/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-router-captures/records.json",
+        "pointer": [
+          "records",
+          6,
+          "relocations"
+        ]
+      }
     }
   ]
 }

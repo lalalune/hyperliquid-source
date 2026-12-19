@@ -1,0 +1,105 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows_total": 1,
+  "bytes_total": 195,
+  "raw_equal_bytes": 173,
+  "windows": [
+    {
+      "fde": 18815308,
+      "cie": 17028612,
+      "start": 57488848,
+      "end": 57489043,
+      "lsda": 2865384,
+      "symbol": "core::ptr::drop_in_place::<(alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>)>",
+      "mangled": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeTNtCscIKxuvK56S3_18alt_evm_primitives7AddressINtNtCslNYArtu3iFV_5alloc3vec3VecTNtNtCs6nm1dojwweK_14alt_evm_decode5state4TimeNtNtB21_4node17TransactionSignedEEEECsafHOtTc5Foa_6vector",
+      "relocations": [
+        {
+          "offset": 49,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 95,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 145,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 185,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 191,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "names": [
+        "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCs6nm1dojwweK_14alt_evm_decode4node17TransactionSignedECsafHOtTc5Foa_6vector.llvm.831951907244640580",
+        "_rjem_sdallocx",
+        "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCs6nm1dojwweK_14alt_evm_decode4node17TransactionSignedECsafHOtTc5Foa_6vector.llvm.831951907244640580",
+        "_rjem_sdallocx",
+        "_Unwind_Resume",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      ],
+      "exception_table": "ff9b15010f30057200850110bd010195012e00007f00000000000000",
+      "bindings": [
+        64510304,
+        105772192,
+        64510304,
+        105772192,
+        104794704,
+        105772224
+      ],
+      "body_sha256": "699d450b4567c12975dd4cc5062ce41f85465c360cee3740acb2886439e47b11",
+      "target_body_sha256": "e7454c10532d8786dcdf721d4cbddc99d7e17d4f9a19bbc8d395302f6242f1df",
+      "bytes": 195,
+      "raw_equal_bytes": 173,
+      "relocation_bytes": 24,
+      "non_relocation_bytes": 171,
+      "equal_non_relocation_bytes": 171,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        49,
+        50,
+        51,
+        95,
+        96,
+        97,
+        98,
+        145,
+        146,
+        147,
+        177,
+        178,
+        179,
+        180,
+        185,
+        186,
+        187,
+        188,
+        191,
+        192,
+        193,
+        194
+      ],
+      "non_relocation_difference_offsets": [],
+      "component": "foundation",
+      "dependency": "rust-core",
+      "offset": 0,
+      "caller": 58052928,
+      "site": 58053756
+    }
+  ]
+}

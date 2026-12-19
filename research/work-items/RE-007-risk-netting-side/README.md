@@ -377,3 +377,410 @@ taskset -c "$cpus" python3 -B "$p/convert.py" > work/netting-convert.log
 diff -u "$p/convert.log" work/netting-convert.log
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
+
+## Following the conversion vtables from one archive
+
+RE-007 #3916, base 19ef4f833e, same Linux x86-64 #115 digest above.
+Can the actual connected side and transition select the three Debug
+bodies in one compilation? The separate two-module probe did not
+establish which objects the side could reach.
+
+### Build and observations
+
+link.py compiles convert.rs with its quantity module public as a
+two-unit rlib, then builds the reader.rs experiment against it with
+ThinLTO and an import limit of 180. The two unsigned inputs now pass
+through those conversions. The scratch source path is remapped to
+`netting` for the rlib because it changes LLVM promotion suffixes.
+This is a code generation experiment. The original crate graph,
+names, flags and source locations remain unknown.
+
+Both conversions inline. The caller object's PC32 references name
+undefined symbols for the messages, vtables and Locations. Each
+resolves to a hidden definition in the corresponding conversion
+unit. The four fields of each inlined failure path agree with the
+out-of-line conversion after translating their offsets. The two
++24 ABS64 targets share the same base name and have distinct LLVM
+suffixes. The transition's two failures instead use one local table
+and an unpromoted method. The observed target addresses are ELF VAs.
+
+| Failure site | Table | Method | Method length | Raw equal |
+| --- | --- | --- | ---: | ---: |
+| 0x469bc55 | 0x6493768 | 0x4592980 | 291 | 247 |
+| 0x469bc7a | 0x6484120 | 0x41d5100 | 293 | 263 |
+| 0x448c152 and 0x448c900 | 0x648c598 | 0x43cce10 | 293 | 263 |
+
+The two transition blocks at object offsets +0x5b5 and +0xd7e each
+reproduce 37 bytes after placement of three PC32 fields and one
+GOTPCREL field, all four bytes wide with addend -4. The pointers
+select the same 43-byte message at 0x7d3212 and panic slot at
+0x64df6a0. The Locations at 0x648ba38 and 0x648b9f0 resolve to
+qtys/mod.rs lines 847 and 848, column 1. The source coordinates
+differ. These block comparisons earn no window credit.
+
+The two 293-byte functions have equal unplaced code. Their first
+literal addresses differ (0x7c805b and 0x7d0528). Both call the same
+0x46dc890 twice in the target. The archive references two different
+Rust symbols here. Each definition reproduces that 21-byte FDE
+after placement. Counting the target once leaves 17 existing helper
+addresses, 5,422 bytes, 5,106 raw-equal bytes and 84 relocation
+fields in this experiment. link.log records the four formatter
+comparisons, including the second placement of the unit helper.
+The script reproduces the caller, transition and 13 earlier helper
+records verbatim from reader.log and checks their transcript hash.
+The prior unwind caveat for 0x44e9f40 still applies.
+
+### Controls and limitations
+
+Both builds agree on selected code, relocations and frames. The
+existing per-byte corruption, one-byte boundary shifts and wrong
+edge checks run on the connected build. Changing only the rlib
+crate name to `amounts` leaves the 776 caller bytes unchanged and
+reverses the two formatter sizes. Either binding then fails the
+target extent check. Raw caller bytes alone cannot select the right
+methods. These results establish possible bindings, with no claim
+of linker folding, identical data layout or complete helper closure.
+The caller remains 776 versus 783 bytes and the transition 3,491
+versus 3,317. No masks span either mismatch. No registration or
+gate change. Next resolve the full-word tag tests and the backward
+overflow rejection path at 0x469bb51.
+
+```sh
+p=research/work-items/RE-007-risk-netting-side
+cpus=$(python3 -c 'import os; print(",".join(map(str,sorted(os.sched_getaffinity(0))[:4])))')
+taskset -c "$cpus" python3 -B "$p/link.py" > work/netting-link.log
+diff -u "$p/link.log" work/netting-link.log
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
+
+## Which conversion implements the isolated close share?
+
+RE-007 #3916 follow-up to 9180c7c51e. Same authenticated Linux x86-64
+#115 target. The call at 0x469bab2 reaches the 0x448bc30 transition
+(FDE [0x448bc30, 0x448c925)). This separate reader.py build replaces
+only the allocation function in the temporary transition source. The
+old 3,491-byte reader and the connected formatter experiment remain
+reproducible. **The new full transition is unmatched** at 3,494 versus
+3,317 bytes. share.log contains both complete byte strings.
+
+### Observed control flow
+
+Within the positive-equity close path, DIVSD at 0x448bd57 precedes
+MULSD at 0x448bd5b. The dividend and multiplier convert as signed
+64-bit values. PUNPCKLDQ and SUBPD with the two vectors at 0x451210
+and 0x450170 construct the unsigned denominator from its two halves.
+The ratio uses binary64 and rounds before multiplication.
+
+The magnitude-bit comparison against 0x7fefffffffffffff sends
+nonfinite values to 0x448be60 with a zero input. Both strict JA
+branches at 0x448bd94 and 0x448bda2 reach the MAXSD/MINSD pair
+starting at 0x448be50. The endpoints are -2^63 and +2^63. The
+positive endpoint reuses the very same constant at 0x459360 in
+both the test and the clamp. CVTTSD2SI truncates toward zero.
+The comparison against the binary64 predecessor of +2^63 at
+0x458e50 selects i64::MAX above that predecessor. Equality with
++2^63 therefore bypasses the clamp and still saturates. The final
+ordered test selects zero for unordered input.
+
+### Comparison and controls
+
+share.rs uses a borrowed out-of-range value and distinguishes
+nonfinite input. This source choice reproduces the two strict
+branches and shared successor. The previous reader built an ANDPD
+and a single unsigned comparison. The type of the original checked
+result remains unknown. The table is diagnostic only.
+
+| ELF VA span | Object offsets | Raw equal | Length |
+| --- | --- | ---: | ---: |
+| [0x448bd29, 0x448bdb1) | [0xff, 0x187) | 112 | 136 |
+| [0x448be50, 0x448be7b) | [0x208, 0x233) | 34 | 43 |
+
+Six four-byte PC32 operands with addend -4 account for 24 differing
+bytes. Four internal branches differ by one byte each because the
+two spans are 30 bytes farther apart in the ELF. The remaining five
+bytes select different registers for the part, accumulator and signed
+limit. share.py checks the actual successors, constants and register
+operands separately. No shared mask, matched window, registration
+or gate credit. Two builds agree on the transition body, references
+and frame. A one-bit edit at each of the 179 positions fails.
+
+The standalone Rust probe uses the same allocation function. The
+reference rounds the integer operands, quotient and product separately
+to binary64 under round-to-nearest ties-to-even, using exact rational
+arithmetic between roundings. Across 1,482 inputs with positive part
+at most whole, multiplying before division differs 22 times. Exact
+integer-ratio truncation differs 599 times. Nearest and floor instead
+of truncation differ 204 and 209 times. For example -3 times one half
+produces -1. The 12 additional zero-denominator and oversized-part
+controls probe the helper in isolation. They are outside the observed
+close domain. These are arithmetic checks, without captured execution
+or a claim that every input arises in a reachable account state.
+
+```sh
+p=research/work-items/RE-007-risk-netting-side
+taskset -c 0-3 python3 -B "$p/share.py" > work/netting-share.log
+diff -u "$p/share.log" work/netting-share.log
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
+
+The surrounding transition still needs register allocation, layout,
+report sites, panic data and unwind comparison. Next resolve why the
+target's zero-delta copy sits between these spans at 0x448bdb1.
+
+## Zero delta in the full 0x448bc30 transition
+
+RE-007 #3916, base 7bb31d2acb, same Linux x86-64 node #115 and digest.
+The new close.rs variant uses the share.rs allocation, borrows the
+leverage divisor until the opening calculation, returns immediately
+on zero delta, and joins the two nonzero arms at the final return.
+It compares direction before selecting the capped price. For positive
+delta it selects cap when cap is smaller. For negative delta it selects
+cap when cap is at least price. The equality choice has no effect on
+the numeric result. Original source structure is unknown.
+
+The new object has a complete 3,333-byte symbol and FDE with 58 fields.
+The previous share.rs experiment had 3,494 bytes. The #115 FDE still
+has 3,317. The caller remains 776 versus 783. This is a separate
+reader build, without the two-unit conversion experiment.
+
+### Static path and unwind
+
+The taken JE at 0x448bc41 follows TEST RCX,RCX. At 0x448bdb1 four
+vector loads precede four stores of the complete 64-byte input record.
+The store at 0x448bdd5 copies R8 to output +64. No report, price check,
+funding reset or floor adjustment intervenes. The JMP at 0x448bdd9
+reaches the shared epilogue at 0x448c573, which returns RDI in RAX.
+
+| ELF VA start | Object offset | Bytes | Raw equal |
+| --- | ---: | ---: | ---: |
+| 0x448bc30 | 0 | 23 | 23 |
+| 0x448bdb1 | 0x181 | 45 | 43 |
+| 0x448c573 | 0x68f | 18 | 18 |
+
+Only two bytes of the internal JMP distance differ. flat.py checks
+the actual successors, without treating the JMP as a relocation.
+One-bit corruption at each of the 86 path positions is rejected.
+The CIE matches and both FDEs lack an LSDA. The same six pushes and
+72-byte stack allocation give a CFA offset of 128. The two
+DW_CFA_advance_loc2 operands reach +0x696 and +0x94a respectively,
+just after ADD RSP,0x48. Restore programs agree, followed by six and
+two DW_CFA_nop bytes. The FDE ranges and encoded programs differ.
+
+The first 430 bytes of the function have 390 raw equal positions.
+flat.log retains both whole bodies, four PC32 constants and every
+branch in that prefix. A MOV and JO exchange order near +0x2d.
+Other differences in that prefix are the four unresolved constant
+displacements and internal branch distances. Later branches have
+different layout and their destinations are checked for instruction
+boundaries only. Agreement on the zero path cannot establish the
+nonzero continuations. These diagnostics overlap share.log and give
+no additional window or gate credit.
+
+### Controls
+
+A source-only probe checks both leverage variants, two nonzero
+divisors, signed size and balance extremes and distinct record fields.
+With zero delta all 90 rows preserve the typed fields and balance
+even at maximum price, cap and floor. It does not inspect Rust padding.
+Positive delta at that price returns None, and negative delta at zero
+price changes the size. The existing 15,883-case composed-rule check
+also reproduces path.log including its five negative controls. It
+still supplies the cross summary and excludes zero divisors.
+Two archive builds agree on code, fields and frame. Run from the root.
+
+```sh
+p=research/work-items/RE-007-risk-netting-side
+taskset -c 0-3 python3 -B "$p/flat.py" > work/netting-flat.log
+diff -u "$p/flat.log" work/netting-flat.log
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
+
+Next compare the zero initial size edge at +0x69. The object branches
+to +0x21d whereas #115 branches to +0x8c7. The resulting opening
+calculation and its error exits are still unresolved.
+
+## RE-007 #3916 · Where the 24 overflow reports go
+
+Reference def114e978adc02df0d29cac994c5baefd38d1a0. Same Linux x86-64
+node #115, SHA-256
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+ELF virtual addresses. This experiment replaces both external alert
+sinks in the flat build with the locked node115-overflow-event crate.
+It uses the reader conversion path, without the separate convert rlib.
+The #115 recorder comparison in RE-001-node115-overflow-event-identity
+and the leaf observation in RE-001-i11391-w13n46-leaf-frame are prior
+work. The question here is whether the two risk bodies select that
+recorder, its specific lazy initializer and both Once methods together.
+
+### Observed edges and data
+
+The same archive still produces the entire object bodies in reader.log
+for 0x469b990 (776 vs 783) and flat.log for 0x448bc30 (3333 vs 3317).
+events.log pairs overflow branches by arithmetic role. For each pair
+events.py follows the taken edge or JNO fallthrough to the first call
+and checks the zero kind and the RIP-relative Location reaching RSI.
+The plain size edge at +0x1b1 uses JNE after testing BPL. The two calls
+at 0x469bbdb and 0x469bc47 and all 22 transition calls select one
+GOTPCREL symbol in Rust and slot 0x64e4ea8 in #115. Its RELATIVE
+addend is 0x4524e40. All 192 one-byte displacement edits across the
+24 LEA and call pairs fail. Report order in the file differs, e.g.
+the floor subtraction blocks precede the payment block in Rust.
+
+The target has five Location addresses but only four file/line pairs.
+0x64935f8 and 0x648ba50 have identical 24-byte records and the same
+file pointer 0x43df4b after relocation (impl_ntl.rs line 70 column 1).
+The others are impl_sz.rs line 39 and mod.rs lines 832 and 834. The
+four events.rs sites preserve that grouping with different source
+paths, lines and columns. This is a role comparison only.
+
+| ELF FDE start | Selected by | Extent | Raw equal | RELA fields |
+| --- | --- | ---: | ---: | ---: |
+| 0x4524e40 | 24 reports | 369 | 265 | 26 |
+| 0x452bb30 | 0x64fdb00 | 22 | 22 | 0 |
+| 0x452bad0 | 0x648f290 + 24 | 87 | 75 | 3 |
+| 0x45299d0 | 0x648f290 + 32 | 87 | 75 | 3 |
+
+Each full STT_FUNC matches after applying the recorded PC32, PLT32
+and GOTPCREL relocations at the indicated VA. No other masks. The
+comparison also checks the object frame against the target including
+CFA program, CIE, personality, LSDA and decoded call sites. Both byte
+boundary shifts and a bit flip at each placed byte fail. The two
+87-byte methods have identical object code and fields, with distinct
+dynamic pointer destinations and different placed bytes. Count that
+implementation once. These are dependency checks, no new risk window.
+
+The recorder references a single static at 0x64fdb00 with offsets
+0, 1, 8 and 40. All 48 initial bytes and the sole ABS64 at offset
+zero agree with the target data and RELATIVE pointer. Its referenced
+22-byte body writes five words [0,0,8,0,0] and returns RDI. This
+identifies a concrete owner for the earlier unassigned leaf in this
+build, the initializer of the recorder's LazyLock holding the lock
+and empty adaptive map. The 40-byte Once vtable has two ABS64 fields
+and agrees before relocation. Its shim and closure both use Location
+0x648f2d0 and slots 0x64df830 and 0x64dffd0. The original type names
+and build graph remain unknown.
+
+### Reproduction and limits
+
+From repository root with the flat.py environment and rustc 1.95.0.
+events.log records both locked dependency builds plus the recorder
+build, unplaced and raw target helper bytes, and all placements.
+The recorder's outgoing map insertion at 0x3cded00 is still 1187 vs
+1177 bytes. The two risk extents still differ. The recorder's internal
+Location files, downstream locks, panic paths, cross summary and final
+linkage remain open. No gate change. Next test which site survives
+when multiple operations report within the same transition.
+
+```sh
+p=research/work-items/RE-007-risk-netting-side
+taskset -c 0-3 python3 -B "$p/events.py" > work/netting-events.log
+diff -u "$p/events.log" work/netting-events.log
+cargo +1.95.0 test -j 4 --offline --locked --manifest-path src/node115-overflow-event/Cargo.toml --target-dir work/netting-side-event-tests
+python3 -m pytest -q tests/test_risk_position_update115.py -k 'digest_is_checked or function_bounds or bounds_refuse or external_slots or location'
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
+
+## RE-007 #3916 · Retained overflow site after a rejected update
+
+Reference c23d55410e. Linux x86-64 node #115 SHA-256
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+This follows the 24 report edges above in a separate executable built
+from the independent Rust sources. Only that executable runs. The
+target supplies static branch, operand, layout and Location evidence.
+The expected traces come from risk_position_update115.spec_run and
+risk_position_family115.spec_test. path.py now optionally returns the
+ordered sites by inserting the transition reports at the caller's
+`next` event. Its original count check still reproduces path.log.
+
+### Ordering evidence
+
+At 0x469bbdb a gap overflow reports impl_ntl.rs line 70 before the
+0x469bab2 transition call in control flow. With a plain position at
+i64::MAX and delta 2, the size checks report at 0x448bf39 and then
+0x448bf90 via the saved overflow bit. At 0x448bfa5 the updated size
+is stored before the signed price test at 0x448bfa9. A negative price
+thus rejects the update after both reports. The preceding static
+comparison identifies the same recorder for all three calls. It
+receives kind zero, even though the file and line change.
+
+In the compiled model, summary value i64::MIN, margin 1, balance 0,
+price −1 and mark 0 yield verdict 2, with ordered site addresses
+0x64935f8, 0x648ba08, 0x648b9d8 by role. Price 0 instead gives
+verdict 0 and the same trace. A zero-delta update after a rejection
+preserves the last Site. The typed isolated case starting at zero
+size and maximum accumulator reports 0x648b9c0 on the fee addition
+before rejecting payment at a negative price. The next case's
+quotient conversion panic leaves that Site intact. These are model
+observations under a returning recorder, with no intervening reset
+or concurrent writer.
+
+### Controls and bounds
+
+retained.rs reads the recorder after each call and at completion.
+The four synthetic source lines 60, 64, 68, 72 map to the four
+file/line groups in events.py. A repeated identical Site cannot
+distinguish the two notional Location addresses. A separate kind 10
+record survives the kind zero updates, then reset clears both in the
+transition probe. Recompiling with both size reports sent to line
+68 preserves the outcome and all successful fields on the first
+three inputs. It changes the rejection trace from [68,64] to [68,68]
+and the subsequent retained line from 64 to 68.
+
+* 43,644 typed transitions include six ordered cases, named and grid
+  fixtures, and vectors from five consecutive seeds starting at
+  0x5eed115. After filtering for modes 0 and 1 and nonzero divisors,
+  29,826 succeed, 13,816 reject and two panic. Of the 3,700 reports,
+  1,289 use the size-change site. In 604 rejections the final Site
+  differs from its value before the call. The other control counts
+  in retained.log are counterfactual differences from the rule stream.
+* 15,913 composed cases include the previous 15,883 plus five boundary
+  inputs for each of two map representations and side words 0, 1 and
+  256. The same rule comparison checks the verdict, ordered reports
+  and retained line. The cross summary is supplied by the fixture.
+
+The probe compares typed successful results, excluding padding,
+the unused cross accumulator and the upper four bytes of the table
+word. Rejection compares the outcome and reports only. This supplies
+no byte credit, panic payload equivalence, zero-divisor behavior or
+concurrency claim. The adaptive insertion, both caller extents and
+identity gate remain open. Next compare the payment subtraction and
+size changes after +0x4a1 in 0x448bc30.
+
+```sh
+p=research/work-items/RE-007-risk-netting-side
+taskset -c 0-3 python3 -B "$p/retained.py" > work/netting-retained.log
+diff -u "$p/retained.log" work/netting-retained.log
+taskset -c 0-3 python3 -B "$p/path.py" > work/netting-path.log
+diff -u "$p/path.log" work/netting-path.log
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
+
+### Price selection and rejection after the fee report
+
+price.py checks the actual instructions for the initial zero-size
+edge at +0x69 against the freshly verified events.py comparison's
+flat.log bytes. The object goes to +0x21d then +0x429 and tests
+whether SETG(delta) equals SETAE(cap, price) using XOR and CMOVE.
+The target goes to +0x8c7 and uses JG, JB and JBE. For positive
+delta and equal cap and price the register source differs. The
+object selects price while the target keeps cap. Both select the
+unsigned minimum for positive delta and maximum for negative delta.
+
+| ELF start | Object offset | Operation | Raw equal |
+| --- | --- | --- | ---: |
+| 0x448c062 | +0x445 | reject high bit, multiply, choose division width, wide division | 54 / 63 |
+| 0x448c144 | +0x576 | narrow division and sign check | 13 / 14 |
+| 0x448c0c4 | +0x4a7 | payment price and product checks | 17 / 19 |
+
+These local diagnostics use no masks. The differences are branch
+distances and the saved price register R12 in #115 versus R15 in
+Rust. Both widths lead to the accumulator addition on a fitting
+quotient. On overflow the edges at +0x47b in #115 and +0x491 in
+Rust reach the fee report in events.log. Both continuations reload
+the price, write the accumulator and subtract the fee from cash.
+Without a second overflow, the target JNO at +0x5b3 goes to +0x494.
+The signed price rejection at +0x497 now tests the original price.
+That branch and product overflow at +0x4a1 both reach the tag 2
+store at +0x619. Twelve branch inversions fail validation. This
+check stops before the later payment subtraction. It does not
+establish full paths through the panic blocks or a second overflow.

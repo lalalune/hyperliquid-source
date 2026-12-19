@@ -1,0 +1,99 @@
+RE-005 #3912 #115 Hip3DeployAction
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f9a1bc644d84934a88f5525dfab519d6ab5a1072745a780bbb8b9804c8f06655  research/work-items/RE-010-alt-action-deserializers/harness/Cargo.lock
+19c5881351e3c432161036bc8d03cdc9d7cd12ce0f3051775b8349b5ab8ecba7  research/work-items/RE-010-alt-action-deserializers/harness/src/main.rs
+python3 -B research/work-items/RE-005-i3912-hip3-prices-drop/check.py --build work/prices70 work/caps70 work/repeatdep70 --write
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3b62c50 0x3b63711 {'checked_operands': 1, 'recorded_operands': 58, 'by_literals': 1, 'functions': 1, 'bytes': 2753, 'raw_equal': 2527}
+unwind agrees 0x123bf70 LSDA 116
+call 0x3afa1f0 0x3afaaac
+call 0x3afa1f0 0x3afacdb
+call 0x3afa1f0 0x3afaf20
+call 0x3afa1f0 0x3afaf69
+call 0x3ae7b80 0x3ae83fc
+call 0x3ae7b80 0x3ae8582
+call 0x3ae7b80 0x3ae87f7
+call 0x3ae7b80 0x3ae880c
+call 0x3b26140 0x3b2685c
+call 0x3b26140 0x3b26a98
+call 0x3b26140 0x3b26c6d
+call 0x3b26140 0x3b26ca3
+call 0x3b041c0 0x3b04907
+call 0x3b041c0 0x3b04a7a
+call 0x3b041c0 0x3b04c66
+call 0x3b041c0 0x3b04c7b
+table [523, 607, 254, 46, 859, 1012, 704, 1059, 305, 1034, 170, 200, 927, 128, 46, 335, 64]
+control 2705 cc953175d3584c40307e7724c8aa45b82659cc3431592e9d387c6674b5e9b688 [523, 607, 254, 46, 859, 1012, 704, 1076, 305, 1034, 170, 200, 927, 128, 46, 335, 64]
+control 2769 fe876d662e63b3b88d5793edd9b7cee66ee9811138ad2a6cdf6d878331ea916f [523, 607, 254, 46, 859, 1012, 704, 1076, 305, 1034, 170, 200, 927, 128, 46, 335, 64]
+166 0x392d6d0 254 254 fixed differences 12
+191 0x45913c0 275 275 fixed differences 0
+296 0x3931430 243 248 fixed differences None
+326 0x45913c0 275 275 fixed differences 0
+1149 0x458b900 259 259 fixed differences 0
+1180 0x45913c0 275 275 fixed differences 0
+1217 0x3da65d0 196 196 fixed differences 0
+1290 0x3931430 243 248 fixed differences None
+1462 0x3b63e90 185 190 fixed differences None
+1642 0x45913c0 275 275 fixed differences 0
+1832 0x45913c0 275 275 fixed differences 0
+1856 0x45913c0 275 275 fixed differences 0
+1933 0x3905690 938 938 fixed differences 769
+1991 0x3905690 938 938 fixed differences 769
+2077 0x3904070 938 938 fixed differences 769
+2135 0x3904070 938 938 fixed differences 769
+2221 0x390b5b0 958 938 fixed differences None
+2263 0x390b5b0 958 938 fixed differences None
+2626 0x3b618a0 86 86 fixed differences 0
+2735 0x3b614f0 110 110 fixed differences 0
+{'GOT': 35, 'fixed gap': 5, 'qualified': 10, 'extent gap': 5, 'PLT': 3}
+proxy destinations [('0x21d9490', '0x21da710'), ('0x36dd220', '0x36ded40'), ('0x3b62c50', '0x3b63e90'), ('0x57aae40', '0x57ac0c0')]
+extent, dispatch, cleanup and corruption controls passed
+python3 -B research/work-items/RE-005-i3912-hip3-prices-drop/check.py --build work/prices70b work/caps70 work/proofdep70
+identical replay and object records
+de43e6d0ccafb05c2c91778181329104433be851be6121b479736aff3dacfcba  bodies.bin
+d5bafc4a144fe9f344a225533dd452fad23ab31f4d21fd4715fa5775f9b4957b  comparison.json
+python3 -B research/work-items/RE-005-i3912-hip3-prices-drop/route.py work/proof70 work/prices70 work/wrapped70
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+work/proof70
+0x3664f90 $u20$serde_core..de..Visitor$GT$10visit_enum 1902 1902 fixed differences 0 bedc50cbe48bed86842d80674b849c06d75573a43d6420d0dc5c697d56e69132
+0x3a9e110 Deserializer$GT$26deserialize_newtype_struct 396 396 fixed differences 0 9545b2955240c96d3a5987a52b93fe473edf8a50af08210f23e510d7165f415c
+0x395fd10 _core..de..Deserializer$GT$15deserialize_any 1874 1895 fixed differences None 2a2febb9c0f26a606f3d20904055f2048ce09aa0a13bd9be1f07e7f207d35f85
+0x3664f90 $u20$serde_core..de..Visitor$GT$10visit_enum 1902 1902 fixed differences 0 bedc50cbe48bed86842d80674b849c06d75573a43d6420d0dc5c697d56e69132
+0x3aa3460 Deserializer$GT$26deserialize_newtype_struct 396 396 fixed differences 0 9545b2955240c96d3a5987a52b93fe473edf8a50af08210f23e510d7165f415c
+0x3957540 _core..de..Deserializer$GT$15deserialize_any 1499 1499 fixed differences 0 b070b47b33717644734fe0facb04404562df66955cb553e0debc93512f11613e
+0x37930e0 as$u20$serde_core..de..Visitor$GT$9visit_seq 678 678 fixed differences 47 de8398643583cc134d6233d426e35ac743e27764827ead2fc4ba18997e1a0d85
+0x3b7c4e0 e_core..de..SeqAccess$GT$17next_element_seed 932 932 fixed differences 0 562036015b13edb437d6a90d3427706a85fa4c3838c586f01389ff2cb7b73334
+work/prices70
+0x3664f90 $u20$serde_core..de..Visitor$GT$10visit_enum 1902 1902 fixed differences 0 bedc50cbe48bed86842d80674b849c06d75573a43d6420d0dc5c697d56e69132
+0x3a9e110 Deserializer$GT$26deserialize_newtype_struct 396 396 fixed differences 0 9545b2955240c96d3a5987a52b93fe473edf8a50af08210f23e510d7165f415c
+0x395fd10 _core..de..Deserializer$GT$15deserialize_any 1895 1895 fixed differences 0 2baff8ff0c19f481ed48740a07ec7ced422b647f4544e0b7cfbc8e23c0273f3a
+0x378a830 as$u20$serde_core..de..Visitor$GT$9visit_seq 565 565 fixed differences 183 53d605aef10262add3214ba0a920201ec8977a38e6122f0eb1d0560e726d33a1
+0x3b7d420 e_core..de..SeqAccess$GT$17next_element_seed 799 799 fixed differences 0 4f5c6c5c797b12a544ba12501c954431a2bd2c5d18eb3589e64c479db597b4f2
+0x39891d0 re..de..Deserializer$GT$18deserialize_option 159 333 fixed differences None 622c2ae2012d9fc301d5aca6c844ee1a760edc085642c69866b80df1c3f88fa0
+0x3664f90 $u20$serde_core..de..Visitor$GT$10visit_enum 1902 1902 fixed differences 0 bedc50cbe48bed86842d80674b849c06d75573a43d6420d0dc5c697d56e69132
+0x3aa3460 Deserializer$GT$26deserialize_newtype_struct 396 396 fixed differences 0 9545b2955240c96d3a5987a52b93fe473edf8a50af08210f23e510d7165f415c
+0x3957540 _core..de..Deserializer$GT$15deserialize_any 1499 1499 fixed differences 0 b070b47b33717644734fe0facb04404562df66955cb553e0debc93512f11613e
+0x37930e0 as$u20$serde_core..de..Visitor$GT$9visit_seq 678 678 fixed differences 47 de8398643583cc134d6233d426e35ac743e27764827ead2fc4ba18997e1a0d85
+0x3b7c4e0 e_core..de..SeqAccess$GT$17next_element_seed 1066 932 fixed differences None fe15b8eeb99597e9fa81eb21201ea571ba2baa172646357b611d0a6e4837a65e
+work/wrapped70
+0x3664f90 $u20$serde_core..de..Visitor$GT$10visit_enum 1902 1902 fixed differences 0 bedc50cbe48bed86842d80674b849c06d75573a43d6420d0dc5c697d56e69132
+0x3a9e110 Deserializer$GT$26deserialize_newtype_struct 396 396 fixed differences 0 9545b2955240c96d3a5987a52b93fe473edf8a50af08210f23e510d7165f415c
+0x395fd10 _core..de..Deserializer$GT$15deserialize_any 1895 1895 fixed differences 0 2baff8ff0c19f481ed48740a07ec7ced422b647f4544e0b7cfbc8e23c0273f3a
+0x378a830 as$u20$serde_core..de..Visitor$GT$9visit_seq 565 565 fixed differences 183 53d605aef10262add3214ba0a920201ec8977a38e6122f0eb1d0560e726d33a1
+0x3b7d420 e_core..de..SeqAccess$GT$17next_element_seed 799 799 fixed differences 0 4f5c6c5c797b12a544ba12501c954431a2bd2c5d18eb3589e64c479db597b4f2
+0x39891d0 re..de..Deserializer$GT$18deserialize_option 333 333 fixed differences 0 45225297cf6cf657a031a344dc8f540ea18f9eadfe795ae39694722be777d8eb
+0x3664f90 $u20$serde_core..de..Visitor$GT$10visit_enum 1902 1902 fixed differences 0 bedc50cbe48bed86842d80674b849c06d75573a43d6420d0dc5c697d56e69132
+0x3aa3460 Deserializer$GT$26deserialize_newtype_struct 396 396 fixed differences 0 9545b2955240c96d3a5987a52b93fe473edf8a50af08210f23e510d7165f415c
+0x3957540 _core..de..Deserializer$GT$15deserialize_any 1499 1499 fixed differences 0 b070b47b33717644734fe0facb04404562df66955cb553e0debc93512f11613e
+0x37930e0 as$u20$serde_core..de..Visitor$GT$9visit_seq 678 678 fixed differences 47 de8398643583cc134d6233d426e35ac743e27764827ead2fc4ba18997e1a0d85
+0x3b7c4e0 e_core..de..SeqAccess$GT$17next_element_seed 932 932 fixed differences 0 562036015b13edb437d6a90d3427706a85fa4c3838c586f01389ff2cb7b73334
+same drop body de43e6d0ccafb05c2c91778181329104433be851be6121b479736aff3dacfcba
+python3 -B research/work-items/RE-005-i3912-hip3-prices-drop/proxy.py work/proxy70
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3b62c50 de43e6d0ccafb05c2c91778181329104433be851be6121b479736aff3dacfcba proxy 0x3b63e90 190 8b62e01d738a50e3e35e5754aaff391913c7d2488206d8ad949ae035b184c488
+0x3b23f10 2259 482e05ada99238ace8fd6beff9d87a4e869ac6c75f470ec65f76ae0192a97361 2085 2063
+option 762 0x398b7f0 257 257 True
+option 1081 0x398b7f0 257 257 True
+0x3af7480 2763 deb072fc0d259e9746a79e38d5ab8fd6f9d4ce5ad306f671dcbdbcff6de96b8a 2565 2543
+option 825 0x3988120 248 248 True
+option 1158 0x3988120 248 248 True

@@ -1,8 +1,10 @@
 # Node #115 implementation
 
 These independently authored Rust components have bounded, target-specific
-contracts. They are not yet one integrated node. See each README and evidence
-packet for supported behavior, build commands and remaining gaps.
+contracts. [`hl-node`](hl-node/README.md) links crates from all 23 components
+into one offline executable; other crates are compare-only programs. See each
+README and evidence packet for supported behavior, build commands and remaining
+gaps. The list below is a sample, not a complete index.
 
 - `node115-book-order-unlink`: one-element slab removal, free-list push, and level link rewiring.
 - `node115-latency-pair`: latency-associated numeric projections.

@@ -1,0 +1,397 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 94381152,
+      "end": 94381472,
+      "fde": 16516152,
+      "symbol": "_ZN7replies1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$replies..TimeValue$LT$T$GT$$GT$9serialize17hd0527c0d11755a18E",
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 92070144,
+          "symbol": "_ZN3rmp6encode13write_map_len17h6001a7dc5e58459dE"
+        },
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 92072864,
+          "symbol": "_ZN3rmp6encode15write_array_len17h82627bac1cd268f6E"
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 9675751,
+          "symbol": "anon.afe434512faa1870e253231d04a5c9f5.3.llvm.10149010114624145143",
+          "section": ".rodata.anon.afe434512faa1870e253231d04a5c9f5.3.llvm.10149010114624145143",
+          "literal": "t"
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 92076128,
+          "symbol": "_ZN3rmp6encode3str9write_str17h2d7dae7b8ea71836E"
+        },
+        {
+          "offset": 151,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4562808,
+          "symbol": "anon.afe434512faa1870e253231d04a5c9f5.0.llvm.10149010114624145143",
+          "section": ".rodata.cst4",
+          "literal": "Time"
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 87021264,
+          "symbol": "_ZN7replies5timed17hdee269b5a43d03ccE.llvm.10149010114624145143",
+          "helper_length": 189,
+          "target_length": 172,
+          "helper_sha256": "c28e2f2c85ff20417c6ef1b036b762995979a6153aafb034965b4d8e8f5ece68",
+          "target_helper_sha256": "d9676fd0c30129f49a7311361103f5e2fe6f357c45344528684db6a3449fb266"
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 9675760,
+          "symbol": "anon.afe434512faa1870e253231d04a5c9f5.4.llvm.10149010114624145143",
+          "section": ".rodata.anon.afe434512faa1870e253231d04a5c9f5.4.llvm.10149010114624145143",
+          "literal": "v"
+        },
+        {
+          "offset": 216,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 92076128,
+          "symbol": "_ZN3rmp6encode3str9write_str17h2d7dae7b8ea71836E"
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 82018496,
+          "symbol": "_ZN3rmp6encode3dec9write_f6417hd6557d57de52710cE"
+        }
+      ],
+      "source_body_sha256": "851c2ed1c23db86fa12512f8c7ce6d8d5c3bc3907ad2c4d71112aae67eaa3e6b",
+      "target_body_sha256": "9f09068062980dd11acfce51fc59521a8eea6093b9a457713050ceb4857935c5",
+      "comparison": {
+        "bytes": 320,
+        "raw_equal_bytes": 284,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 284,
+        "equal_non_relocation_bytes": 284,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          50,
+          51,
+          52,
+          53,
+          97,
+          98,
+          99,
+          100,
+          121,
+          122,
+          123,
+          124,
+          134,
+          135,
+          136,
+          137,
+          151,
+          152,
+          153,
+          154,
+          167,
+          168,
+          169,
+          170,
+          197,
+          198,
+          199,
+          200,
+          216,
+          217,
+          218,
+          219,
+          236,
+          237,
+          238,
+          239
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "source_offset": 0,
+      "edges": [
+        [
+          81254576,
+          81254724,
+          94384928
+        ],
+        [
+          94384928,
+          94385295,
+          86542576
+        ],
+        [
+          86542576,
+          86543514,
+          94381152
+        ]
+      ],
+      "cfi": [
+        "LOC CFA rbx r12 r13 r14 r15 ra",
+        "0x0 rsp+8 u u u u u c-8",
+        "0x2 rsp+16 u u u u u c-8",
+        "0x4 rsp+24 u u u u u c-8",
+        "0x6 rsp+32 u u u u u c-8",
+        "0x8 rsp+40 u u u u u c-8",
+        "0x9 rsp+48 u u u u u c-8",
+        "0xd rsp+80 c-48 c-40 c-32 c-24 c-16 c-8",
+        "0x136 rsp+48 c-48 c-40 c-32 c-24 c-16 c-8",
+        "0x137 rsp+40 c-48 c-40 c-32 c-24 c-16 c-8",
+        "0x139 rsp+32 c-48 c-40 c-32 c-24 c-16 c-8",
+        "0x13b rsp+24 c-48 c-40 c-32 c-24 c-16 c-8",
+        "0x13d rsp+16 c-48 c-40 c-32 c-24 c-16 c-8",
+        "0x13f rsp+8 c-48 c-40 c-32 c-24 c-16 c-8"
+      ],
+      "sink": "risk-free rate"
+    },
+    {
+      "start": 94382176,
+      "end": 94382683,
+      "fde": 16516296,
+      "symbol": "_ZN7replies1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$replies..TimeValue$LT$T$GT$$GT$9serialize17h525d9dd5361c2c5bE",
+      "relocations": [
+        {
+          "offset": 132,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4562808,
+          "symbol": "anon.afe434512faa1870e253231d04a5c9f5.0.llvm.10149010114624145143",
+          "section": ".rodata.cst4",
+          "literal": "Time"
+        },
+        {
+          "offset": 150,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 87004800,
+          "symbol": ".text._ZN7replies5timed17h7222a3a768216444E",
+          "helper_length": 183,
+          "target_length": 172,
+          "helper_sha256": "4f324bddfd72ee92daed4d63516abfa055d9f85dd76d90cf7ef5b659de3c7986",
+          "target_helper_sha256": "fd0b045da4cab8ac75bb77cf7986b7493540ee89f9d8c4deae1ec769f145c45e"
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 92077344,
+          "symbol": "_ZN3rmp6encode4uint10write_uint17heb520375fae98b43E"
+        },
+        {
+          "offset": 326,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h7b2f4d19cc1541f7E"
+        },
+        {
+          "offset": 362,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h7b2f4d19cc1541f7E"
+        },
+        {
+          "offset": 411,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h7b2f4d19cc1541f7E"
+        },
+        {
+          "offset": 451,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h7b2f4d19cc1541f7E"
+        },
+        {
+          "offset": 490,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h7b2f4d19cc1541f7E"
+        }
+      ],
+      "source_body_sha256": "db3f5a676622dbc354a29c61efbdd717818d45bae03fd5aa0a4e9d679c5dadb2",
+      "target_body_sha256": "e5b78583a281825e31d9ba385067a41d9a05d51f1229c15479fded08f9d4b3eb",
+      "comparison": {
+        "bytes": 507,
+        "raw_equal_bytes": 475,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 475,
+        "equal_non_relocation_bytes": 475,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          132,
+          133,
+          134,
+          135,
+          150,
+          151,
+          152,
+          153,
+          231,
+          232,
+          233,
+          234,
+          326,
+          327,
+          328,
+          329,
+          362,
+          363,
+          364,
+          365,
+          411,
+          412,
+          413,
+          414,
+          451,
+          452,
+          453,
+          454,
+          490,
+          491,
+          492,
+          493
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "source_offset": 320,
+      "edges": [
+        [
+          95340864,
+          95341602,
+          85461552
+        ],
+        [
+          85461552,
+          85461854,
+          84654608
+        ],
+        [
+          84654608,
+          84654968,
+          86564880
+        ],
+        [
+          86564880,
+          86565486,
+          87121760
+        ],
+        [
+          87121760,
+          87122072,
+          94383984
+        ],
+        [
+          94383984,
+          94384320,
+          86926544
+        ],
+        [
+          86926544,
+          86926923,
+          87131568
+        ],
+        [
+          86926544,
+          86927077,
+          87131568
+        ],
+        [
+          87131568,
+          87131880,
+          94382176
+        ]
+      ],
+      "cfi": [
+        "LOC CFA rbx rbp r12 r14 r15 ra",
+        "0x0 rsp+8 u u u u u c-8",
+        "0x1 rsp+16 u u u u u c-8",
+        "0x3 rsp+24 u u u u u c-8",
+        "0x5 rsp+32 u u u u u c-8",
+        "0x7 rsp+40 u u u u u c-8",
+        "0x8 rsp+48 u u u u u c-8",
+        "0xc rsp+80 c-48 c-16 c-40 c-32 c-24 c-8",
+        "0x129 rsp+48 c-48 c-16 c-40 c-32 c-24 c-8",
+        "0x12a rsp+40 c-48 c-16 c-40 c-32 c-24 c-8",
+        "0x12c rsp+32 c-48 c-16 c-40 c-32 c-24 c-8",
+        "0x12e rsp+24 c-48 c-16 c-40 c-32 c-24 c-8",
+        "0x130 rsp+16 c-48 c-16 c-40 c-32 c-24 c-8",
+        "0x131 rsp+8 c-48 c-16 c-40 c-32 c-24 c-8",
+        "0x132 rsp+80 c-48 c-16 c-40 c-32 c-24 c-8"
+      ],
+      "sink": "reference oracle price"
+    }
+  ],
+  "key_sites": [
+    [
+      81254576,
+      81254689,
+      9530258
+    ],
+    [
+      94384928,
+      94385047,
+      9675760
+    ],
+    [
+      95340864,
+      95341557,
+      9693132
+    ],
+    [
+      85461552,
+      85461812,
+      9562368
+    ],
+    [
+      84654608,
+      84654743,
+      9549708
+    ]
+  ]
+}

@@ -45,5 +45,14 @@ class AllocCallClosure(unittest.TestCase):
         self.assertIn("objdump alloc users 34", (PACKET / "offline.log").read_text())
 
 
+    def test_got_targets(self):
+        out = subprocess.run([sys.executable, str(PACKET / "got.py")], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        s = json.loads((PACKET / "got-summary.json").read_text())
+        self.assertEqual(s["internal_targets"], 812)
+        self.assertEqual(s["targets_by_kind"], dict([("registered-start", 802), ("unregistered-fde", 10)]))
+        self.assertEqual(s["unregistered_bytes"], 9406)
+
+
 if __name__ == "__main__":
     unittest.main()

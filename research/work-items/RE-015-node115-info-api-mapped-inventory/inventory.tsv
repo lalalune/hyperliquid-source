@@ -6,6 +6,9 @@ start	end	size	ownership_class	sources	registered_window_id	internal_callees	out
 0x2299b30	0x2299e55	805	info_api_owned	registered	node115-collection-write-named-2299b30	0	5
 0x2299e60	0x229a185	805	info_api_owned	registered	node115-collection-write-named-2299e60	0	5
 0x229a190	0x229a4b5	805	info_api_owned	registered	node115-collection-write-named-229a190	0	5
+0x229ac90	0x229afda	842	info_api_owned	registered	node115-info-dex-orders-229ac90	1	2
+0x229afe0	0x229b264	644	info_api_owned	registered	node115-info-open-orders-229afe0	1	1
+0x22b5310	0x22b552a	538	info_api_owned	registered	node115-info-dex-orders-22b5310	0	2
 0x22b6490	0x22b6cc3	2099	info_api_owned	closure,registered,src_cited	node115-info-api-i3921-22b6490	2	15
 0x22b6cd0	0x22b7503	2099	info_api_owned	closure,registered,src_cited	node115-info-api-i3921-22b6cd0	2	15
 0x22b7510	0x22b7d43	2099	info_api_owned	closure,registered,src_cited	node115-info-api-i3921-22b7510	2	15
@@ -22,6 +25,8 @@ start	end	size	ownership_class	sources	registered_window_id	internal_callees	out
 0x22b9660	0x22b9844	484	info_api_owned	registered	node115-info-api-i3921-l4-22b9660	0	5
 0x22b9850	0x22b99b4	356	info_api_owned	registered	node115-info-api-i3921-l4-22b9850	0	5
 0x22b99c0	0x22b9bea	554	info_api_owned	registered	node115-info-api-i3921-l4-22b99c0	0	3
+0x22bd560	0x22bdafd	1437	info_api_owned	registered	node115-owner-exclusion-set-22bd560	0	4
+0x22facf0	0x22fadbe	206	info_api_owned	registered	node115-info-dex-orders-22facf0	0	2
 0x2301fb0	0x2302016	102	info_api_owned	registered	node115-p01-glue-2301fb0	0	1
 0x230f200	0x230f359	345	info_api_owned	registered	node115-dcopy-230f200	0	2
 0x230f360	0x230f401	161	info_api_owned	registered	node115-info-subaccount-cleanup-230f360	0	0
@@ -29,6 +34,7 @@ start	end	size	ownership_class	sources	registered_window_id	internal_callees	out
 0x2311400	0x23114bd	189	info_api_owned	registered	node115-info-response-vectors-2311400	0	0
 0x2314660	0x231495c	764	info_api_owned	registered	node115-info-subaccount-cleanup-2314660	0	2
 0x2315400	0x2315465	101	info_api_owned	registered	node115-xcopy-2315400	1	0
+0x231da00	0x231dc81	641	info_api_owned	registered	node115-info-compact-orders-231da00	0	4
 0x2329000	0x2329147	327	info_api_owned	registered	node115-info-subaccount-cleanup-2329000	2	0
 0x234e4a0	0x234e5ed	333	info_api_owned	src_cited		1	1
 0x23703e0	0x2370870	1168	info_api_owned	src_cited		0	3
@@ -169,7 +175,7 @@ start	end	size	ownership_class	sources	registered_window_id	internal_callees	out
 0x2722f70	0x2722fd6	102	info_api_owned	registered	node115-i3929-nirvd-2722f70	0	1
 0x273bb10	0x273bd19	521	info_api_owned	closure,registered,src_cited	node115-info-api-i3921-273bb10	6	3
 0x273bd20	0x273bf29	521	info_api_owned	closure,registered,state_reader,src_cited	node115-info-api-i3921-273bd20	6	3
-0x273bf30	0x273ebc0	11408	info_api_owned	src_cited		0	10
+0x273bf30	0x273ebc0	11408	info_api_owned	registered,src_cited	node115-info-request-owned-273bf30	0	10
 0x273ebc0	0x273f3ad	2029	info_api_owned	src_cited		0	43
 0x273f3b0	0x273f65a	682	info_api_owned	registered	node115-re008-json-writers-273f3b0	0	4
 0x2744200	0x2744bfa	2554	info_api_owned	registered,src_cited	node115-fp-w3-enum-info-request-json-2744200	0	1
@@ -287,7 +293,7 @@ start	end	size	ownership_class	sources	registered_window_id	internal_callees	out
 0x297ab00	0x297abb1	177	info_api_owned	closure,registered,query_chain	node115-fp-w6-info-api-297ab00	0	1
 0x297abc0	0x297acb9	249	info_api_owned	closure,registered,query_chain	node115-fp-w6-info-api-297abc0	0	1
 0x297acc0	0x297ae87	455	info_api_owned	state_reader,src_cited		1	1
-0x297ae90	0x297affd	365	info_api_owned	state_reader		1	1
+0x297ae90	0x297affd	365	info_api_owned	registered,state_reader	node115-info-open-query-297ae90	2	0
 0x297b000	0x297b758	1880	info_api_owned	state_reader		0	6
 0x297b760	0x297b8b5	341	info_api_owned	registered,state_reader	node115-info-meta-by-name-297b760	0	0
 0x297b8c0	0x297bb4d	653	info_api_owned	bracketed_residual		0	1
@@ -535,12 +541,12 @@ start	end	size	ownership_class	sources	registered_window_id	internal_callees	out
 0x2aeaef0	0x2af0654	22372	info_api_owned	closure,src_cited		3	72
 0x2b6e2b0	0x2b6e383	211	registered_elsewhere:foundation	state_reader		0	0
 0x2b7c2b0	0x2b7c4ab	507	info_api_owned	registered,state_reader	node115-info-delegations-reader-2b7c2b0	0	3
-0x2b7c4b0	0x2b7c649	409	info_api_owned	bracketed_residual		0	2
+0x2b7c4b0	0x2b7c649	409	info_api_owned	registered	node115-info-open-orders-2b7c4b0	1	1
 0x2b7c650	0x2b7c756	262	info_api_owned	state_reader,src_cited		1	2
 0x2b7c760	0x2b7ca26	710	info_api_owned	registered,state_reader	node115-info-exchange-status-2b7c760	0	1
 0x2b7ca30	0x2b7cdad	893	info_api_owned	bracketed_residual		1	2
 0x2b7cdb0	0x2b7d096	742	info_api_owned	bracketed_residual		0	6
-0x2b7d0a0	0x2b7ee4f	7599	info_api_owned	bracketed_residual		4	27
+0x2b7d0a0	0x2b7ee4f	7599	info_api_owned	bracketed_residual		5	26
 0x2b7ee50	0x2b7f05e	526	info_api_owned	bracketed_residual		0	2
 0x2b7f060	0x2b7f392	818	info_api_owned	bracketed_residual		0	1
 0x2b7f3a0	0x2b7f4dc	316	info_api_owned	bracketed_residual		0	1
@@ -551,6 +557,7 @@ start	end	size	ownership_class	sources	registered_window_id	internal_callees	out
 0x2b91f90	0x2b92582	1522	info_api_owned	src_cited		1	3
 0x2b92590	0x2b92721	401	info_api_owned	registered	node115-info-api-i3921-2b92590	0	5
 0x2c65980	0x2c66554	3028	info_api_owned	src_cited		0	15
+0x2c6f300	0x2c6f7c0	1216	info_api_owned	registered	node115-info-dex-orders-2c6f300	0	6
 0x2c7fd80	0x2c80666	2278	info_api_owned	closure,src_cited		0	5
 0x2c8ce70	0x2c8ced6	102	info_api_owned	registered	node115-p01-glue-2c8ce70	0	1
 0x2ca94f0	0x2ca96d4	484	info_api_owned	registered	node115-dcopy-2ca94f0	0	1
@@ -598,6 +605,7 @@ start	end	size	ownership_class	sources	registered_window_id	internal_callees	out
 0x2eb9ac0	0x2eb9bdd	285	registered_elsewhere:foundation	response_serializer		0	0
 0x2eb9be0	0x2eba792	2994	info_api_owned	registered,response_serializer	node115-info-annotation-arrays-2eb9be0	1	2
 0x2eba7a0	0x2eba8bd	285	registered_elsewhere:foundation	response_serializer		0	0
+0x2ecf9d0	0x2ecfd0f	831	info_api_owned	registered	node115-info-request-owned-2ecf9d0	0	0
 0x2ed5280	0x2ed52ae	46	info_api_owned	registered,src_cited	node115-info-api-i3921-2ed5280	0	0
 0x2ed62e0	0x2ed642f	335	registered_elsewhere:exchange	response_serializer		0	0
 0x2ed6f70	0x2ed7202	658	registered_elsewhere:fees	response_serializer		0	0
@@ -643,7 +651,7 @@ start	end	size	ownership_class	sources	registered_window_id	internal_callees	out
 0x2eed480	0x2eed5eb	363	info_api_owned	registered	node115-info-borrow-lend-rows-2eed480	2	3
 0x2eed5f0	0x2eed747	343	info_api_owned	registered	node115-info-meta-by-name-2eed5f0	1	6
 0x2ef4050	0x2ef4186	310	info_api_owned	registered,src_cited	node115-info-builder-keys-2ef4050	2	0
-0x2ef4190	0x2ef428f	255	info_api_owned	bracketed_residual		0	1
+0x2ef4190	0x2ef428f	255	info_api_owned	registered	node115-info-header-lookup-2ef4190	0	1
 0x2ef4290	0x2ef463b	939	info_api_owned	registered,response_wrapper	node115-fp-i3921-info-api-jr-ref-a-2ef4290	0	4
 0x2ef4640	0x2ef49eb	939	info_api_owned	registered,response_wrapper	node115-fp-i3921-info-api-jr-vec-b-2ef4640	1	3
 0x2ef49f0	0x2ef4d9b	939	info_api_owned	registered,response_wrapper	node115-fp-i3921-info-api-jr-vec-b-2ef49f0	0	4
@@ -731,6 +739,7 @@ start	end	size	ownership_class	sources	registered_window_id	internal_callees	out
 0x2f13b90	0x2f13cac	284	registered_elsewhere:risk	response_serializer		0	0
 0x2f13e00	0x2f13fab	427	info_api_owned	registered,response_serializer,src_cited	node115-fp-ser3-info-api-2f13e00	0	7
 0x2f13fb0	0x2f14148	408	registered_elsewhere:risk	response_serializer		0	0
+0x2f142a0	0x2f143a5	261	info_api_owned	registered	node115-info-compact-orders-2f142a0	0	1
 0x2f143b0	0x2f145b1	513	info_api_owned	registered	node115-i3921-json-frontend-open-order-2f143b0	0	9
 0x2f15410	0x2f1555c	332	registered_elsewhere:dex-registry	response_serializer		0	0
 0x2f15560	0x2f15636	214	info_api_owned	registered,response_serializer,src_cited	node115-i3921-json-total-net-deposit-2f15560	0	2

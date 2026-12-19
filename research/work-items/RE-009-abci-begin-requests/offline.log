@@ -1,0 +1,24 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+0x5a04fe9 calls 0x5483850
+0x5483a78 calls 0x54b66b0
+0x54bb75f calls 0x5b8ec40
+0x5a067ad calls 0x5483f50
+0x5484194 calls 0x54a9c70
+0x54aeeef calls 0x5b95470
+0x5acf975 calls 0x5a16040
+0x5acf999 calls 0x593a7a0
+0x5ace845 calls 0x5a15290
+0x5ace869 calls 0x593b2f0
+0x5b8ec40 raw 1119 / 1172 outside 1108 fields 16 unwind equal mutations 1172 swaps [[32, '0x5ace710'], [718, '0x5ace710']] hits ['0x5b8ec40', '0x5b95470']
+0x5b95470 raw 1119 / 1172 outside 1108 fields 16 unwind equal mutations 1172 swaps [[32, '0x5acf840'], [718, '0x5acf840']] hits ['0x5b8ec40', '0x5b95470']
+rejected {'before': 'A,', 'after': 'A, Other,', 'size': 1172, 'sha256': '79b4af3a44accc0e3b7faf1c554b41edef7fb1347aa36e56629e3764d29d7a63'}
+rejected {'before': '[u8; 68]', 'after': '[u8; 76]', 'size': 1204, 'sha256': '1189a3448c84471e779b23dec61cf02408805c2ed9d750c20faaed43e941cb03'}
+bodies.bin d438e190f2a577bb0fe681d2ae7ccd48e907b261f7fab8e61b6d93dd47b3552e
+census.json c615be4162cb2f1250af0e49ab6a882ef4377b63b9eef4fbecb237d9b38b3162

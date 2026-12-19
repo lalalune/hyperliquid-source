@@ -1,0 +1,62 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+resume 0x63f0a50 0x64ee178 _Unwind_Resume
+RELATIVE 0x64e8748 0x5b2b460
+RELATIVE 0x64e64b0 0x595e5c0
+RELATIVE 0x64e8780 0x595bc40
+RELATIVE 0x64df4c0 0x1680cab
+RELATIVE 0x64df4a0 0x635de30
+GLOB_DAT 0x64df508 memcpy
+0x2e098e0 ('node/src/consensus/state.rs', 550, 17)
+0x2e0c11b 488d9188070000 lea rdx, [rcx + 0x788]
+0x2e0c122 488dbc2420020000 lea rdi, [rsp + 0x220]
+0x2e0c12a 488d742450 lea rsi, [rsp + 0x50]
+0x2e0c12f ff1513c66d03 call qword ptr [rip + 0x36dc613]
+0x2e0c135 49be0000000000000080 movabs r14, 0x8000000000000000
+0x2e0c13f 498d4601 lea rax, [r14 + 1]
+0x2e0c143 4839842420020000 cmp qword ptr [rsp + 0x220], rax
+0x2e0c14b 0f85be220000 jne 0x2e0e40f
+0x2e0c151 488dbc2428020000 lea rdi, [rsp + 0x228]
+0x2e0c159 e908330000 jmp 0x2e0f466
+0x5b2b460 0x11 4 0x5960390 _ZN53_$LT$rules..Tc$u20$as$u20$node..timeout..Validate$GT$8validate17he0fd3d189294a02eE
+0x5b2b460 0x28 9 0x64df508 memcpy
+0x5b2b460 0x6b 4 0x5b1e320 _ZN4core3ptr30drop_in_place$LT$rules..Tc$GT$17h637c46ede92a11acE
+0x5b2b460 0x81 4 0x5b1e320 _ZN4core3ptr30drop_in_place$LT$rules..Tc$GT$17h637c46ede92a11acE
+0x5b2b460 0x89 4 0x63f0a50 _Unwind_Resume
+0x5b2b460 0x8f 9 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x5b2b460 3f96e017f29b2a1a5e9bdf9567e303a41afc9dff28b27a796bf42cda357b45ec c5c6c2a34d4727398306eef474cbcbfd40607897b461a4592ab16d2e0df74db3 {'bytes': 147, 'raw_equal_bytes': 126, 'relocation_bytes': 24, 'non_relocation_bytes': 123, 'equal_non_relocation_bytes': 123, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [17, 18, 19, 20, 40, 41, 42, 107, 108, 109, 110, 129, 130, 131, 132, 137, 138, 139, 143, 144, 145], 'non_relocation_difference_offsets': []}
+object and linked unwind d258158eb8fce2e228b9958035dd5142c4dfa5c3118ded902145f7365362181d 0400000000420e10410e18440e6083038e02026f0e18410e10420e08410e6000 ff9b1901120d087a00156800007d088d010185010e00007f0000000000 [(13, 8, 122, 0), (21, 104, 0, 0), (125, 8, 141, 1), (133, 14, 0, 0)]
+rejected 147 bit flips and both extent mutations
+0x5960390 0x26 9 0x64e64b0 _ZN5rules10Validators6stakes17hc5b780f25cac91cbE
+0x5960390 0x45 4 0x4dffc40 _ZN4node7timeout7signers17h7820efa8db8b940dE
+0x5960390 0x209 4 0x51354a0 _ZN4node3map4step17h409f7f75caa40b74E
+0x5960390 0x334 4 0x51354a0 _ZN4node3map4step17h409f7f75caa40b74E
+0x5960390 0x386 9 0x64e8780 _ZN5rules10Validators6quorum17h32287633e58f3c8cE
+0x5960390 0x39c 4 0x595fd20 _ZN53_$LT$rules..Qc$u20$as$u20$node..timeout..Validate$GT$8validate17h094dabb32a39dc76E
+0x5960390 0x3c1 4 0x4da8e80 _ZN4node3map7entries17heb8880bb6e7bc59bE
+0x5960390 0x3f6 4 0x564b510 _ZN4node7timeout91Map$LT$node..map..Entries$LT$$u5b$u8$u3b$$u20$20$u5d$$C$rules..TimeoutSignature$GT$$C$F$GT$3run17h19c0fe6c151f5b44E
+0x5960390 0x403 4 0x5242510 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hbd6cb0e1e8876e21E
+0x5960390 0x4d7 4 0x51dc470 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hb5cf598437c86125E.llvm.14828120198008704812
+0x5960390 0x506 4 0x5242510 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hbd6cb0e1e8876e21E
+0x5960390 0x50e 4 0x63f0a50 _Unwind_Resume
+0x5960390 0x514 9 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x5960390 c93687a484925577f67fbdbb6d3713f0c5ca62327141b4365eb91e76f9f774a1 7f5366a30b1e17f1a98aa88d8fd47ce68500c1bd541b1e26a80169a6c3d4276e {'bytes': 1304, 'raw_equal_bytes': 1256, 'relocation_bytes': 52, 'non_relocation_bytes': 1252, 'equal_non_relocation_bytes': 1252, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [38, 39, 40, 69, 70, 71, 72, 521, 522, 523, 524, 820, 821, 822, 823, 902, 903, 904, 924, 925, 926, 927, 961, 962, 963, 964, 1014, 1015, 1016, 1017, 1027, 1028, 1029, 1030, 1239, 1240, 1241, 1242, 1286, 1287, 1288, 1289, 1294, 1295, 1296, 1300, 1301, 1302], 'non_relocation_difference_offsets': []}
+object and linked unwind d258158eb8fce2e228b9958035dd5142c4dfa5c3118ded902145f7365362181d 0400000000410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f03860203dc040e38410e30420e28420e20420e18420e10410e08410e90020000 ff9b2d0129008304000083040af80900b00608fa0900f6068401f80900fa0783020000fd090d920a018a0a0e00007f0000 [(0, 515, 0, 0), (515, 10, 1272, 0), (816, 8, 1274, 0), (886, 132, 1272, 0), (1018, 259, 0, 0), (1277, 13, 1298, 1), (1290, 14, 0, 0)]
+rejected 1304 bit flips and both extent mutations
+0x5b1e320 0x67 9 0x64df4a0 _rjem_sdallocx
+0x5b1e320 0x97 4 0x51dda90 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17he40e21cfc6293d6cE.llvm.14828120198008704812
+0x5b1e320 0xc7 4 0x524e570 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hbcc700cb0157c6e1E
+0x5b1e320 0xe5 9 0x64df4a0 _rjem_sdallocx
+0x5b1e320 0xfe 4 0x5b14c20 _ZN4core3ptr91drop_in_place$LT$rules..L1Map$LT$$u5b$u8$u3b$$u20$20$u5d$$C$rules..TimeoutSignature$GT$$GT$17hecc07c55f6e2ef8bE
+0x5b1e320 0x106 4 0x63f0a50 _Unwind_Resume
+0x5b1e320 0x10c 9 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x5b1e320 a0ec6f7aa400c60c5c7e71a0bc7eb663899fa3edf034dd25b6b52bbf0542e5b8 72e3a476f6ab8d47d13555311f08080b482002db7ad2c62203db358eda96f137 {'bytes': 272, 'raw_equal_bytes': 248, 'relocation_bytes': 28, 'non_relocation_bytes': 244, 'equal_non_relocation_bytes': 244, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [103, 104, 105, 151, 152, 153, 154, 199, 200, 201, 202, 229, 230, 231, 254, 255, 256, 257, 262, 263, 264, 268, 269, 270], 'non_relocation_difference_offsets': []}
+object and linked unwind d258158eb8fce2e228b9958035dd5142c4dfa5c3118ded902145f7365362181d 0400000000420e10420e18410e20440e800183048e038f0202b80e20410e18420e10420e08450e8001530e20410e18420e10420e08460e8001440e20410e18420e10420e08410e8001000000 ff9b1d011690010bf301009b015f0000fa01088a020182020e00007f0000000000 [(144, 11, 243, 0), (155, 95, 0, 0), (250, 8, 266, 1), (258, 14, 0, 0)]
+rejected 272 bit flips and both extent mutations
+0x5b14c20 0x10 4 0x524e570 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hbcc700cb0157c6e1E
+0x5b14c20 0x22 9 0x64df4a0 _rjem_sdallocx
+0x5b14c20 c2c704718e0801d3b95f4e011738c7cd4e239b0f163f84054740c8063a849fe0 8af7f408f908b6e8cbb1852b858e0793777d99de4980ea62095ddef2a668cdeb {'bytes': 39, 'raw_equal_bytes': 32, 'relocation_bytes': 8, 'non_relocation_bytes': 31, 'equal_non_relocation_bytes': 31, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [16, 17, 18, 19, 34, 35, 36], 'non_relocation_difference_offsets': []}
+object and linked unwind 78b6da08ece7423d48f0be866ea3d8c0b62f6b7053852a71a7672b490842354f 00000000 None None
+rejected 39 bit flips and both extent mutations
+extra error 2b53f36d8abb0bce633a871927d6da1913a181dba3c58fb8b6e3d0b164c95fd6 [24] 47
+bodies.bin 3f96e017f29b2a1a5e9bdf9567e303a41afc9dff28b27a796bf42cda357b45ec
+census.json b465b09497ca7a49bb8fcd3c1598e330f98a207866d4535f3d743c1acfce99a9

@@ -103,9 +103,19 @@ class GroupVector:
         self.groups: list[OptionGroup] = []
         self.capacity = 0
 
+    def _check_groups(self) -> list:
+        # The stored vector is a list of records: a reassigned
+        # string/dict counted its characters/keys as groups, a
+        # generator crashed len(), and register grew capacity
+        # before append failed on a tuple/string, leaving the
+        # triple mutated by a refused registration.
+        if type(self.groups) is not list:
+            raise ValueError("groups must be a list of OptionGroup")
+        return self.groups
+
     @property
     def size(self) -> int:
-        return len(self.groups)
+        return len(self._check_groups())
 
     @property
     def byte_size(self) -> int:
@@ -122,6 +132,7 @@ class GroupVector:
         # Validate the record and the capacity qword before any
         # mutation: a refused spelling grows nothing and appends
         # nothing.
+        groups = self._check_groups()
         group = OptionGroup(name, base_offset, map_addr, map_entries)
         capacity = _exact(self.capacity, 64, "capacity")
         if capacity < self.size:
@@ -130,7 +141,7 @@ class GroupVector:
             capacity = 1 if capacity == 0 else min(
                 2 * self.size, MAX_SIZE)
         self.capacity = capacity
-        self.groups.append(group)
+        groups.append(group)
         return group
 
 

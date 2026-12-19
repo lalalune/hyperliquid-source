@@ -1,0 +1,30 @@
+Python 3.12.3
+pyelftools 0.33
+ed10ccd2d7981ffcce6fb6f2af5d2e88366402ae2add24c53333da48db253336  research/work-items/RE-005-i3912-vote-buffered-words/driver.rs
+5f8c3b97f90b993376a5693be4226612c809794ce1adc3b29e4226481e80610c  research/work-items/RE-005-i3912-vote-buffered-words/build.sh
+c6515a07412d47f35cb3bc3932f8fa70506a5ec2e26c17a7ee81982f5a3bd403  research/work-items/RE-005-i3912-vote-buffered-words/census.py
+bash research/work-items/RE-005-i3912-vote-buffered-words/build.sh work/l74/a
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+ed10ccd2d7981ffcce6fb6f2af5d2e88366402ae2add24c53333da48db253336  research/work-items/RE-005-i3912-vote-buffered-words/driver.rs
+0000000000413632 0000000000000300 t <serde::private::ser::content::SerializeStruct<E> as serde_core::ser::SerializeStruct>::serialize_field
+bash research/work-items/RE-005-i3912-vote-buffered-words/build.sh work/l74/b
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+ed10ccd2d7981ffcce6fb6f2af5d2e88366402ae2add24c53333da48db253336  research/work-items/RE-005-i3912-vote-buffered-words/driver.rs
+0000000000413632 0000000000000300 t <serde::private::ser::content::SerializeStruct<E> as serde_core::ser::SerializeStruct>::serialize_field
+python3 -B research/work-items/RE-005-i3912-vote-rmp-struct-word/census.py --builds work/l74/a work/l74/b --write
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 300 9bf0a8bf29e393b237a9dedaa2ab897e6558818bfa6003172d27fb8ecdb6925e
+JSON control {'length': 285, 'sha256': 'eafef705c324e1aa5259aa753f2ff7e2a498d526ec98a026ce95782fd9556fd9', 'prefix': '415741564154534883ec584989cc4989d64989f74889fbc64424080448894c24'}
+0x45a7400 266 of 300 raw, 264 of 264 outside RELA, CFI and 37 LSDA bytes equal
+Both direct E8 xrefs checked at 0x45a273d and 0x46b9137
+0x43bc0c0 target 100 compiled 94 differences extent mismatch
+0x141e251 target 19 compiled 19 differences []
+0x46ecd10 target 1005 compiled 1079 differences extent mismatch
+0x1680cab target 20 compiled 20 differences []
+One bit per byte tested. Masked mutations change resolved operands. Both length controls rejected.
+9bf0a8bf29e393b237a9dedaa2ab897e6558818bfa6003172d27fb8ecdb6925e  research/work-items/RE-005-i3912-vote-rmp-struct-word/bodies.bin
+314cd12c4af4885f1d7166bf56c6b6b412b162f315af48c166ab15cabfd392b2  research/work-items/RE-005-i3912-vote-rmp-struct-word/census.json

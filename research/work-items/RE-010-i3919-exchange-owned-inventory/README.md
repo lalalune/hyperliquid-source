@@ -2,7 +2,7 @@
 
 Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
-Partial: 26 functions and 280 candidates are undecided, so `total_function_windows` stays null and
+Partial: 26 functions and 221 candidates are undecided, so `total_function_windows` stays null and
 the identity gate stays false.
 
 ## Result
@@ -10,19 +10,19 @@ the identity gate stays false.
 | State | Functions | Bytes | Already compared |
 | --- | ---: | ---: | ---: |
 | owned, own source Location | 35 | 390,091 | 0 |
-| owned, reviewed first-party window | 662 | 815,409 | 662 |
-| **owned, total** | **697** | **1,205,500** | **662 (815,409 B)** |
+| owned, reviewed first-party window | 747 | 966,660 | 747 |
+| **owned, total** | **782** | **1,356,751** | **747 (966,660 B)** |
 | open, only a source line that is inlined in many functions | 26 | 67,904 | 0 |
 | not exchange: only shared exchange lines, plus specific Locations of one other component (rule 5) | 13 | 127,334 | 0 |
 
-[inventory.tsv](inventory.tsv) lists all 736 rows. 697 functions is a lower bound for the component.
+[inventory.tsv](inventory.tsv) lists all 821 rows. 782 functions is a lower bound for the component.
 "Reviewed window" counts every registry window with component `exchange` and no dependency tag, including
 exact and differing-callee copies (`xcopy`, `dcopy`), so it is larger than the catalogue's component row.
-[candidates.tsv](candidates.tsv) lists 280 more uncompared functions (450,883 B) whose every direct caller is owned.
+[candidates.tsv](candidates.tsv) lists 221 more uncompared functions (419,075 B) whose every direct caller is owned.
 They are leads, not members. Nine of them (67,566 B) have Locations seen in at most three functions, and those
 name one other component each (risk 2, vaults 2, bridge 2, evm, l1-shared, node-runtime): by rule 5 they are that
-component's own functions, not exchange leads. Column `specific_location_owners` lists them. The other 271
-(383,317 B) have no such Location.
+component's own functions, not exchange leads. Column `specific_location_owners` lists them. The other 212
+(351,509 B) have no such Location.
 
 ## Rule
 
@@ -105,4 +105,4 @@ Callers come from the same graph as the candidates; owners of callers are from
 ## Next
 
 Decide the 26 shared-line functions from what their bodies do: match one of each family (handlers, trading,
-outcome) and read the type it works on. Then decide the 280 candidates the same way.
+outcome) and read the type it works on. Then decide the 221 candidates the same way.

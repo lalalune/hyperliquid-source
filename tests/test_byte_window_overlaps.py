@@ -113,5 +113,36 @@ class ByteWindowOverlapsTests(unittest.TestCase):
         self.assertIn('malformed range', proc.stderr)
 
 
+    def test_malformed_registry_shape_is_not_a_clean_report(self):
+        # A "windows" object (or a non-object index/record) used
+        # to be read as no windows at all: empty output, exit 0,
+        # the documented clean result, hiding every overlap.
+        for payload in (
+                {'windows': {'a': {'id': 'a', 'target': 'node115',
+                                   'start': 0x1000, 'end': 0x1100}}},
+                {'windows': 'a'},
+                {'windows': [{'id': 'a', 'target': 'node115',
+                              'start': 0x1000, 'end': 0x1100}],
+                 'shards': 'research/byte-windows/s1.json'},
+                {'windows': ['not-a-record']},
+                {'windows': [{'target': 'node115',
+                              'start': 0x1000, 'end': 0x1100}]},
+                ['not-an-object']):
+            (self.root / 'research/byte-windows.json').write_text(
+                json.dumps(payload))
+            proc = self.run_tool()
+            self.assertEqual(proc.returncode, 2, payload)
+            self.assertIn('byte_window_overlaps:', proc.stderr)
+
+    def test_malformed_data_windows_shape_is_not_clean(self):
+        (self.root / 'research/data-windows.json').write_text(json.dumps(
+            {'data_windows': {'data': {'id': 'data',
+                                       'target': 'node115',
+                                       'address': 0x1000, 'size': 0x80}}}))
+        proc = self.run_tool()
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn('"data_windows" is not a list', proc.stderr)
+
+
 if __name__ == '__main__':
     unittest.main()

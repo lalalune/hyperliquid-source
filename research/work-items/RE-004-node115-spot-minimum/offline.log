@@ -1,0 +1,37 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+2ba87bf31a6b14071701562608300f0471912afc51f9748b80fee90f43b63182  research/work-items/RE-004-node115-pair-indices/harness/Cargo.toml
+ba3ea9ab374457843b42e4e44ef39ee4d5ee95bea6266977c486235113c45aa0  research/work-items/RE-004-node115-pair-indices/harness/Cargo.lock
+6e91226723e681b50f22974c042a1374a9067c6844e38b1e600cc188e0902d2c  research/work-items/RE-004-node115-pair-indices/harness/bin/Cargo.toml
+d559e062b35bdfcc6a6654b30907d5deb500c4217868df3f986e9b1062f86e76  research/work-items/RE-004-node115-spot-minimum/probe.rs
+ec6bd97438585c9b137993a022887dabb9d0556bac1214d8682588b6448c5187  research/work-items/RE-004-node115-perp-twap-trigger/census.py
+
+running 7 tests
+test tests::bad_pair - should panic ... ok
+test tests::bad_quote - should panic ... ok
+test tests::both_products_before_exemption ... ok
+test tests::early_exit ... ok
+test tests::layout_and_success ... ok
+test tests::opposite_price ... ok
+test tests::quote_name_and_scale ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+bodies.bin ae12464abd7db3216d7c9534c8d11009434139cdb94a71be4309bdc54c642e88
+census.json b6b39efb42353b6f937ab3522c35ed2dbdcbdedf5087e07fe9c4919dd33176c5
+RE-004 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x22f0470..0x22f06b8 two builds agree
+bytes 584
+raw_equal_bytes 528
+relocation_bytes 56
+non_relocation_difference_offsets []
+instructions 151
+callers [{'site': 37688169, 'start': 37685888, 'end': 37704787, 'raw': 'e802f1efff'}, {'site': 42554784, 'start': 42553248, 'end': 42555309, 'raw': 'e8cbaea5ff'}]
+Rejected 584 source bit flips and 14 shifted destinations
+CIE and CFI agree, no LSDA. Same text, changed exemption rejected ['0x4557b0', '0x450f10']

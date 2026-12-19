@@ -1,0 +1,72 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+bb4869fbb9dcfa2d0f617027939df296e0a69a9b7b8f0ddc3ee37b04db4f29d4  research/work-items/RE-005-i3912-hip3-prices-drop/build.sh
+f9a1bc644d84934a88f5525dfab519d6ab5a1072745a780bbb8b9804c8f06655  research/work-items/RE-010-alt-action-deserializers/harness/Cargo.lock
+bash research/work-items/RE-005-i3912-hip3-prices-drop/build.sh work/star71 work/deps71 proxy
+python3 -B check.py --build work/star71
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x36dd220 0x36ddce1 {'checked_operands': 1, 'recorded_operands': 58, 'by_literals': 1, 'functions': 1, 'bytes': 2753, 'raw_equal': 2537}
+unwind agrees 0x11f4460 LSDA 116
+Action slot 67 0x36dbc97 E9 0x36dbca7 to 0x36dd220
+table [523, 607, 254, 46, 859, 1012, 704, 1059, 305, 1034, 170, 200, 927, 128, 46, 335, 64]
+166 0x392d6d0 254 254 fixed differences 12
+191 0x45913c0 275 275 fixed differences 0
+296 0x3931430 243 248 fixed differences None
+326 0x45913c0 275 275 fixed differences 0
+1149 0x458b900 259 259 fixed differences 0
+1180 0x45913c0 275 275 fixed differences 0
+1217 0x3da65d0 196 196 fixed differences 0
+1290 0x3931430 243 248 fixed differences None
+changed call 1462 0x3b63e90 -> 0x36ded40 _ZN4core3ptr104drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarProxyOperation$GT$
+1462 0x36ded40 190 190 fixed differences 0
+1642 0x45913c0 275 275 fixed differences 0
+1832 0x45913c0 275 275 fixed differences 0
+1856 0x45913c0 275 275 fixed differences 0
+1933 0x3905690 938 938 fixed differences 769
+1991 0x3905690 938 938 fixed differences 769
+2077 0x3904070 938 938 fixed differences 769
+2135 0x3904070 938 938 fixed differences 769
+2221 0x390b5b0 958 938 fixed differences None
+2263 0x390b5b0 958 938 fixed differences None
+changed call 2626 0x3b618a0 -> 0x36d9dd0 _ZN4core3ptr387drop_in_place$LT$alloc..vec..Vec$LT$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedMap$LT$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$node115_alt_trading_action_deserialize..vote_global..PerpCoin$GT$$C$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$node115_alt_trading_action_deserialize..types..DecimalString$GT$$GT$$GT$$GT$
+2626 0x36d9dd0 86 86 fixed differences 0
+changed call 2735 0x3b614f0 -> 0x36d7eb0 _ZN4core3ptr364drop_in_place$LT$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedMap$LT$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$node115_alt_trading_action_deserialize..vote_global..PerpCoin$GT$$C$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$node115_alt_trading_action_deserialize..types..DecimalString$GT$$GT$$GT$
+2735 0x36d7eb0 110 110 fixed differences 0
+{'GOT': 35, 'fixed gap': 5, 'qualified': 11, 'extent gap': 4, 'PLT': 3}
+proxy destinations [('0x21d9490', '0x21da710'), ('0x36dd220', '0x36ded40'), ('0x3b62c50', '0x3b63e90'), ('0x57aae40', '0x57ac0c0')]
+extent, dispatch, cleanup and corruption controls passed
+de43e6d0ccafb05c2c91778181329104433be851be6121b479736aff3dacfcba  bodies.bin
+869171c1449aa4ec68620eec6fc3f80aef0cdbb5603c2e4defc7e12b543c8502  comparison.json
+bash research/work-items/RE-005-i3912-hip3-prices-drop/build.sh work/star71b work/deps71b proxy
+python3 -B check.py --build work/star71b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x36dd220 0x36ddce1 {'checked_operands': 1, 'recorded_operands': 58, 'by_literals': 1, 'functions': 1, 'bytes': 2753, 'raw_equal': 2537}
+unwind agrees 0x11f4460 LSDA 116
+Action slot 67 0x36dbc97 E9 0x36dbca7 to 0x36dd220
+table [523, 607, 254, 46, 859, 1012, 704, 1059, 305, 1034, 170, 200, 927, 128, 46, 335, 64]
+166 0x392d6d0 254 254 fixed differences 12
+191 0x45913c0 275 275 fixed differences 0
+296 0x3931430 243 248 fixed differences None
+326 0x45913c0 275 275 fixed differences 0
+1149 0x458b900 259 259 fixed differences 0
+1180 0x45913c0 275 275 fixed differences 0
+1217 0x3da65d0 196 196 fixed differences 0
+1290 0x3931430 243 248 fixed differences None
+changed call 1462 0x3b63e90 -> 0x36ded40 _ZN4core3ptr104drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarProxyOperation$GT$
+1462 0x36ded40 190 190 fixed differences 0
+1642 0x45913c0 275 275 fixed differences 0
+1832 0x45913c0 275 275 fixed differences 0
+1856 0x45913c0 275 275 fixed differences 0
+1933 0x3905690 938 938 fixed differences 769
+1991 0x3905690 938 938 fixed differences 769
+2077 0x3904070 938 938 fixed differences 769
+2135 0x3904070 938 938 fixed differences 769
+2221 0x390b5b0 958 938 fixed differences None
+2263 0x390b5b0 958 938 fixed differences None
+changed call 2626 0x3b618a0 -> 0x36d9dd0 _ZN4core3ptr387drop_in_place$LT$alloc..vec..Vec$LT$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedMap$LT$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$node115_alt_trading_action_deserialize..vote_global..PerpCoin$GT$$C$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$node115_alt_trading_action_deserialize..types..DecimalString$GT$$GT$$GT$$GT$
+2626 0x36d9dd0 86 86 fixed differences 0
+changed call 2735 0x3b614f0 -> 0x36d7eb0 _ZN4core3ptr364drop_in_place$LT$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedMap$LT$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$node115_alt_trading_action_deserialize..vote_global..PerpCoin$GT$$C$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$node115_alt_trading_action_deserialize..types..DecimalString$GT$$GT$$GT$
+2735 0x36d7eb0 110 110 fixed differences 0
+{'GOT': 35, 'fixed gap': 5, 'qualified': 11, 'extent gap': 4, 'PLT': 3}
+proxy destinations [('0x21d9490', '0x21da710'), ('0x36dd220', '0x36ded40'), ('0x3b62c50', '0x3b63e90'), ('0x57aae40', '0x57ac0c0')]
+extent, dispatch, cleanup and corruption controls passed
+de43e6d0ccafb05c2c91778181329104433be851be6121b479736aff3dacfcba  bodies.bin
+869171c1449aa4ec68620eec6fc3f80aef0cdbb5603c2e4defc7e12b543c8502  comparison.json

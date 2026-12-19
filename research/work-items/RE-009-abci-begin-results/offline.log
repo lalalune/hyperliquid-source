@@ -1,0 +1,27 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+0x5a04fe9 calls 0x5483850
+0x5483a78 calls 0x54b66b0
+0x54bbb99 calls 0x562f0e0
+0x5a067ad calls 0x5483f50
+0x5484194 calls 0x54a9c70
+0x54af329 calls 0x562f0e0
+0x562f0e0 raw 356 / 405 outside 341 fields 16 unwind equal mutations 405 swaps 4 hits ['0x562f0e0']
+0x5b0ec10 raw 559 / 584 outside 552 fields 8 unwind equal mutations 584 swaps 1 hits ['0x22fe480', '0x27774f0', '0x2c89630', '0x2ddcbf0', '0x5b0ec10']
+0x5b0c100 raw 559 / 584 outside 552 fields 8 unwind equal mutations 584 swaps 1 hits ['0x22fc050', '0x2775db0', '0x2c85af0', '0x5b0c100']
+0x5b0d550 raw 14 / 20 outside 12 fields 2 unwind equal mutations 20 swaps 1 hits None
+0x5b0fc40 raw 14 / 20 outside 12 fields 2 unwind equal mutations 20 swaps 1 hits None
+0x5629870 raw 189 / 210 outside 182 fields 7 unwind equal mutations 210 swaps 2 hits None
+0x5b118c0 raw 173 / 185 outside 169 fields 4 unwind equal mutations 185 swaps 0 hits None
+0x5b13310 raw 173 / 185 outside 169 fields 4 unwind equal mutations 185 swaps 0 hits None
+both 56 and 152-byte payload layouts qualify for the pair and both payloads
+rejected {'before': '0x1a1', 'after': '0x1a0', 'size': 405, 'sha256': '6f894fab88cd4ae8d1749c208a2c5d16aa087a72add08dfb18bbdf2369793a47'}
+rejected {'before': 'Second, Wide, 6', 'after': 'Second, Wide, 7', 'size': 584, 'sha256': 'd86ffe880a6a6471398b94e7bd11735a6d144694331984de300db4d61be9347e'}
+bodies.bin ac5333e15833d01f94b9443f11cb6b2d5e415881a02eb129a5903b77bed9de60
+census.json cdef5ef4a8f2127b3001efeda0dfeac2e54c7be1aabd2675135263713dbd06aa

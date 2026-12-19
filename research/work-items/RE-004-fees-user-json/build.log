@@ -1,0 +1,28 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+2cee5a6e267f0354dfc2d128eb1162a907439ed982480b08939897da56b53b31  work/fees-user-json/a/model.rs
+0000000000065f00 0000000000001b61 t <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<model::FeeUserState as serde_core::de::Deserialize>::deserialize::__Visitor>
+00000000000680b0 0000000000000450 t <serde_json::de::SeqAccess<serde_json::read::StrRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker::PhantomData<(model::User, model::FeeUserState)>>
+2cee5a6e267f0354dfc2d128eb1162a907439ed982480b08939897da56b53b31  work/fees-user-json/b/model.rs
+0000000000065f00 0000000000001b61 t <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<model::FeeUserState as serde_core::de::Deserialize>::deserialize::__Visitor>
+00000000000680b0 0000000000000450 t <serde_json::de::SeqAccess<serde_json::read::StrRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker::PhantomData<(model::User, model::FeeUserState)>>
+83debbe350258e79390815429c527795cb6822f841fc4e1b3cd351c6c1d50856  work/fees-user-json/no_io/model.rs
+0000000000065a20 0000000000001b35 t <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<model::FeeUserState as serde_core::de::Deserialize>::deserialize::__Visitor>
+0000000000067560 0000000000000427 t <serde_json::de::SeqAccess<serde_json::read::StrRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker::PhantomData<(model::User, model::FeeUserState)>>
+running 10 tests
+test duplicate_outer_fields ... ok
+test empty_record ... ok
+test expected_bytes ... ok
+test invalid_length ... ok
+test json_rows ... ok
+test layout_and_hint ... ok
+test nested_fee_defaults ... ok
+test nested_fee_errors ... ok
+test nested_json ... ok
+test order_and_duplicates ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

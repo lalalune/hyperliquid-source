@@ -863,8 +863,8 @@
     },
     {
       "id": "node115-fp-w7-transport-5a2e730",
-      "label": "transport transport gossip <&GossipRpcResponse as core::fmt::Debug>::fmt (inlined first-party 3-variant niche Debug body, 0x5a2e730) (RE-005-node115-transport-runtime-logic-byte-matches)",
-      "component": "transport",
+      "label": "node::gossip_rpc <&GossipRpcResponse as core::fmt::Debug>::fmt (inlined first-party 3-variant niche Debug body, 0x5a2e730) (RE-005-node115-transport-runtime-logic-byte-matches)",
+      "component": "node-runtime",
       "target": "node115",
       "start": 94562096,
       "end": 94562835,
@@ -5374,8 +5374,8 @@
     },
     {
       "id": "node115-i3911-response-decode-26a9c30",
-      "label": "Gossip response result destructor (0x26a9c30)",
-      "component": "transport",
+      "label": "node::gossip_rpc drop_in_place<Result<GossipRpcResponse, DecodeError>> (0x26a9c30)",
+      "component": "node-runtime",
       "target": "node115",
       "start": 40541232,
       "end": 40541288,
@@ -5401,8 +5401,8 @@
     },
     {
       "id": "node115-i3911-response-decode-57d7990",
-      "label": "Gossip response result destructor (0x57d7990)",
-      "component": "transport",
+      "label": "node::gossip_rpc drop_in_place<Result<GossipRpcResponse, DecodeError>> (0x57d7990)",
+      "component": "node-runtime",
       "target": "node115",
       "start": 92109200,
       "end": 92109256,
@@ -6043,6 +6043,110 @@
       "evidence": "research/work-items/RE-012-i3911-forward-capture/records.json",
       "relocations": {
         "path": "research/work-items/RE-012-i3911-forward-capture/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-transport-alert-writer-4783f20",
+      "label": "IP alert configuration pretty JSON serializer (0x4783f20)",
+      "component": "transport",
+      "target": "node115",
+      "start": 74989344,
+      "end": 74989862,
+      "target_body_sha256": "d658f931bc71d654aefd2dc33d4896cf21dc115244e9d3a356c5f2752410f1f0",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-alert-writer/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "d7ced68905facd565069aa105a9c1b4c1e7c49551c9dda79dc3e3e8494e0ded9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-alert-writer/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-alert-writer/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-transport-channel-error-4775560",
+      "label": "Channel send and receive error Display (0x4775560)",
+      "component": "transport",
+      "target": "node115",
+      "start": 74929504,
+      "end": 74929648,
+      "target_body_sha256": "64e0d42cd3b6989bbfcf71c83f7b2c988ca79c2420f24394a09ca3982fb1df2c",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-channel-error/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "fb5d37d6cd01951d21a88b88ac5f4576591813dc1ba7345b1f46158dc2702d28"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-channel-error/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-channel-error/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-transport-alert-decoder-477ad40",
+      "label": "IP limiter AlertConfig initial JSON struct decoder (0x477ad40)",
+      "component": "transport",
+      "target": "node115",
+      "start": 74952000,
+      "end": 74955723,
+      "target_body_sha256": "04ed177ffcfb502046dc51cad28a9272dd31ed8c764477a236c78342e38bbc3d",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-alert-decoder/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "bbc479e4625ba734dfac276bc74a73c2d4556572f3c97452a94e8ee4b78ab0b0"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-alert-decoder/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-alert-decoder/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-transport-alert-save-4773b90",
+      "label": "IP alert configuration savep writer (0x4773b90)",
+      "component": "transport",
+      "target": "node115",
+      "start": 74922896,
+      "end": 74923758,
+      "target_body_sha256": "5d8f064c10af4366e8db2cc525bd89c9297f3f4990e2844d3b207997dd6d455f",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-alert-save/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "9a47bcca7b9577fa68c6f2876d22d0d97d7b96a08b5b6ec0e5a83bdad6aa3a1d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-alert-save/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-alert-save/records.json",
         "pointer": [
           "records",
           0,

@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from rebuild_match import Spec, main  # noqa: E402
 
-DROP = r"drop_in_place.*Result.*Option.*Limits.*ActionError"
+DROP = r"drop_in_place.*Result.*Option.*L1Map.*ActionError"
 SPEC = Spec(
     packet=HERE,
     package="perp_dex_limits_result",

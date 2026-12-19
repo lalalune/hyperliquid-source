@@ -1,0 +1,163 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "crate": "membership",
+  "windows_total": 1,
+  "bytes_total": 226,
+  "raw_equal_bytes": 218,
+  "unique_bodies": 1,
+  "windows": [
+    {
+      "start": 47819008,
+      "end": 47819234,
+      "symbol": "L1Map membership, 20-byte key and 32-byte value layout",
+      "rust_symbol": "membership::contains",
+      "comparison": {
+        "bytes": 226,
+        "raw_equal_bytes": 218,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 218,
+        "equal_non_relocation_bytes": 218,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          48,
+          49,
+          50,
+          51,
+          193,
+          194,
+          195,
+          196
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "raw_equal_bytes": 218,
+      "operands": {
+        "got-external": 1,
+        "function": 1
+      },
+      "body_sha256": "553c40fabd845fca4a9907f8cd43c49d3fa7b33fe888b45dd329605b71aefd0f",
+      "target_body_sha256": "10e7c74df906a79d19a6ec4aa6cb149abcfdcfd24b124bcf317b216a5a5fce6a",
+      "relocations": [
+        {
+          "offset": 48,
+          "type": 9,
+          "addend": -4,
+          "symbol": "memcmp",
+          "destination": "0x64dfb50"
+        },
+        {
+          "offset": 193,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<alloc::collections::vec_deque::VecDeque<([u8; 20: usize], [u64; 4: usize])>>::binary_search_by::<membership::contains::{closure#0}>",
+          "destination": "0x24c6070"
+        }
+      ],
+      "unwind": {
+        "fde": 14240696,
+        "cie": 13266648,
+        "start": 47819008,
+        "end": 47819234,
+        "lsda": null,
+        "cfi_hex": "410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f03860202c90e38410e30420e28420e20420e18420e10410e08",
+        "extra_source_nops": 0
+      },
+      "component": "foundation",
+      "dependency": null,
+      "offset": 0,
+      "caller": "0x28cd7a0",
+      "call_site": "0x28cdeb1",
+      "helper": {
+        "start": 38559856,
+        "end": 38560311,
+        "symbol": "<alloc::collections::vec_deque::VecDeque<([u8; 20: usize], [u64; 4: usize])>>::binary_search_by::<membership::contains::{closure#0}>",
+        "rust_symbol": "<alloc::collections::vec_deque::VecDeque<([u8; 20: usize], [u64; 4: usize])>>::binary_search_by::<membership::contains::{closure#0}>",
+        "comparison": {
+          "bytes": 455,
+          "raw_equal_bytes": 435,
+          "relocation_bytes": 20,
+          "non_relocation_bytes": 435,
+          "equal_non_relocation_bytes": 435,
+          "raw_equal": false,
+          "relocation_qualified": true,
+          "raw_difference_offsets": [
+            68,
+            69,
+            70,
+            71,
+            224,
+            225,
+            226,
+            227,
+            266,
+            267,
+            268,
+            269,
+            365,
+            366,
+            367,
+            368,
+            408,
+            409,
+            410,
+            411
+          ],
+          "non_relocation_difference_offsets": []
+        },
+        "raw_equal_bytes": 435,
+        "operands": {
+          "got-external": 5
+        },
+        "body_sha256": "09b72319595e1d0eee56bb64b8face81bf3d3ac5fcd9c8e7cef1309c29aa26bb",
+        "target_body_sha256": "13fa8ac93ad90414ee0031eca2132c04779078f1d3ea765cbe78ea819f6ba97e",
+        "relocations": [
+          {
+            "offset": 68,
+            "type": 9,
+            "addend": -4,
+            "symbol": "memcmp",
+            "destination": "0x64dfb50"
+          },
+          {
+            "offset": 224,
+            "type": 9,
+            "addend": -4,
+            "symbol": "memcmp",
+            "destination": "0x64dfb50"
+          },
+          {
+            "offset": 266,
+            "type": 9,
+            "addend": -4,
+            "symbol": "memcmp",
+            "destination": "0x64dfb50"
+          },
+          {
+            "offset": 365,
+            "type": 9,
+            "addend": -4,
+            "symbol": "memcmp",
+            "destination": "0x64dfb50"
+          },
+          {
+            "offset": 408,
+            "type": 9,
+            "addend": -4,
+            "symbol": "memcmp",
+            "destination": "0x64dfb50"
+          }
+        ],
+        "unwind": {
+          "fde": 13728996,
+          "cie": 13266648,
+          "start": 38559856,
+          "end": 38560311,
+          "lsda": null,
+          "cfi_hex": "410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860203b1010e38410e30420e28420e20420e18420e10410e08000000",
+          "extra_source_nops": 4
+        }
+      }
+    }
+  ]
+}

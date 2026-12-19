@@ -1,0 +1,79 @@
+RE-005 #3912 Linux x86-64
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3
+GNU nm (GNU Binutils for Ubuntu) 2.42
+pyelftools 0.33
+bash research/work-items/RE-005-i3912-vote-tier-rmp/build.sh work/l75/a
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+20d9da0ad66bba15649e85c48aba746cc8c5a78fe1a0f7a47851d678fba9c2b8  research/work-items/RE-005-i3912-vote-tier-rmp/gas.rs
+eb13fd8352a5540ff4b52a347c14e65e37fcc3f7e552f260c3ded381edfae34b  research/work-items/RE-005-i3912-vote-tier-rmp/../RE-005-i3912-margin-tier-sequence/driver.rs
+gas
+0000000000421312 0000000000001404 t <tagged_arm_rmp::GasAuctionChange as serde_core::ser::Serialize>::serialize::<serde::private::ser::content::ContentSerializer<rmp_serde::encode::Error>>
+0000000000424096 0000000000000221 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<rmp_serde::encode::MaybeUnknownLengthCompound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<tagged_arm_rmp::GasAuctionChange>
+tiers
+0000000000426400 0000000000001790 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<rmp_serde::encode::MaybeUnknownLengthCompound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<tagged_arm_rmp::GasAuctionChange>
+0000000000443024 0000000000001704 t <serde::private::ser::content::ContentSerializer<rmp_serde::encode::Error> as serde_core::ser::Serializer>::serialize_newtype_struct::<tagged_arm_rmp::Tiers>
+0000000000444736 0000000000000241 t <serde::private::ser::content::ContentSerializer<rmp_serde::encode::Error> as serde_core::ser::Serializer>::serialize_newtype_struct::<alloc::string::String>
+gas_default
+0000000000420736 0000000000001402 t <tagged_arm_rmp::GasAuctionChange as serde_core::ser::Serialize>::serialize::<serde::private::ser::content::ContentSerializer<rmp_serde::encode::Error>>
+0000000000423520 0000000000000221 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<rmp_serde::encode::MaybeUnknownLengthCompound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<tagged_arm_rmp::GasAuctionChange>
+tiers_default
+0000000000425808 0000000000001788 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<rmp_serde::encode::MaybeUnknownLengthCompound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<tagged_arm_rmp::GasAuctionChange>
+0000000000442096 0000000000001703 t <serde::private::ser::content::ContentSerializer<rmp_serde::encode::Error> as serde_core::ser::Serializer>::serialize_newtype_struct::<tagged_arm_rmp::Tiers>
+0000000000443808 0000000000000241 t <serde::private::ser::content::ContentSerializer<rmp_serde::encode::Error> as serde_core::ser::Serializer>::serialize_newtype_struct::<alloc::string::String>
+bash research/work-items/RE-005-i3912-vote-tier-rmp/build.sh work/l75/b
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+20d9da0ad66bba15649e85c48aba746cc8c5a78fe1a0f7a47851d678fba9c2b8  research/work-items/RE-005-i3912-vote-tier-rmp/gas.rs
+eb13fd8352a5540ff4b52a347c14e65e37fcc3f7e552f260c3ded381edfae34b  research/work-items/RE-005-i3912-vote-tier-rmp/../RE-005-i3912-margin-tier-sequence/driver.rs
+gas
+0000000000421312 0000000000001404 t <tagged_arm_rmp::GasAuctionChange as serde_core::ser::Serialize>::serialize::<serde::private::ser::content::ContentSerializer<rmp_serde::encode::Error>>
+0000000000424096 0000000000000221 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<rmp_serde::encode::MaybeUnknownLengthCompound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<tagged_arm_rmp::GasAuctionChange>
+tiers
+0000000000426400 0000000000001790 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<rmp_serde::encode::MaybeUnknownLengthCompound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<tagged_arm_rmp::GasAuctionChange>
+0000000000443024 0000000000001704 t <serde::private::ser::content::ContentSerializer<rmp_serde::encode::Error> as serde_core::ser::Serializer>::serialize_newtype_struct::<tagged_arm_rmp::Tiers>
+0000000000444736 0000000000000241 t <serde::private::ser::content::ContentSerializer<rmp_serde::encode::Error> as serde_core::ser::Serializer>::serialize_newtype_struct::<alloc::string::String>
+gas_default
+0000000000420736 0000000000001402 t <tagged_arm_rmp::GasAuctionChange as serde_core::ser::Serialize>::serialize::<serde::private::ser::content::ContentSerializer<rmp_serde::encode::Error>>
+0000000000423520 0000000000000221 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<rmp_serde::encode::MaybeUnknownLengthCompound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<tagged_arm_rmp::GasAuctionChange>
+tiers_default
+0000000000425808 0000000000001788 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<rmp_serde::encode::MaybeUnknownLengthCompound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<tagged_arm_rmp::GasAuctionChange>
+0000000000442096 0000000000001703 t <serde::private::ser::content::ContentSerializer<rmp_serde::encode::Error> as serde_core::ser::Serializer>::serialize_newtype_struct::<tagged_arm_rmp::Tiers>
+0000000000443808 0000000000000241 t <serde::private::ser::content::ContentSerializer<rmp_serde::encode::Error> as serde_core::ser::Serializer>::serialize_newtype_struct::<alloc::string::String>
+python3 -B research/work-items/RE-005-i3912-vote-tier-rmp/census.py --builds work/l75/a work/l75/b
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 3108 11487fa2d0bae9cd9ee7c6117c830807a48e4bdf0c9f60702c95b9056595fc2e
+VoteGlobalAction F and RawMarginTable callers, both direct sites of 0x45a7400 checked
+0x46b8da0 default aliasing rejected 1402 vs 1404
+0x46b8da0 1261 of 1404 raw, 1256 of 1256 outside RELA, CFI and 113 LSDA bytes equal
+0x466fd10 target 251 compiled 251 differences []
+0x43bc0c0 target 100 compiled 94 differences extent mismatch
+0x4670310 target 252 compiled 252 differences []
+0x45a7400 target 300 compiled 407 differences extent mismatch
+0x3d90d10 target 1005 compiled 1101 differences extent mismatch
+0x141e251 target 19 compiled 19 differences []
+0x141e264 target 21 compiled 21 differences []
+0x46ecd10 target 1005 compiled 1101 differences extent mismatch
+0x1680cab target 20 compiled 20 differences []
+0x46ef1c0 target 192 compiled 176 differences extent mismatch
+0x5cad7b0 target 1439 compiled 1439 differences []
+One bit per byte tested. Masked mutations change resolved operands. Both length controls rejected.
+0x45a25c0 default aliasing rejected 1703 vs 1704
+0x45a25c0 1541 of 1704 raw, 1532 of 1532 outside RELA, CFI and 145 LSDA bytes equal
+0x141e264 target 21 compiled 21 differences []
+0x45a7400 target 300 compiled 407 differences extent mismatch
+0x43bc0c0 target 100 compiled 94 differences extent mismatch
+0x43bbb80 target 100 compiled 94 differences extent mismatch
+0x3d90d10 target 1005 compiled 1101 differences extent mismatch
+0x141e251 target 19 compiled 19 differences []
+0x46ecd10 target 1005 compiled 1101 differences extent mismatch
+0x1680cab target 20 compiled 20 differences []
+0x46ef1c0 target 192 compiled 176 differences extent mismatch
+0x46eed80 target 172 compiled 172 differences [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 34, 40, 44, 52, 55, 57, 62, 64, 65, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 114, 116, 117, 119, 120, 121, 122, 123, 124, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 160]
+0x5cad7b0 target 1439 compiled 1439 differences []
+One bit per byte tested. Masked mutations change resolved operands. Both length controls rejected.
+11487fa2d0bae9cd9ee7c6117c830807a48e4bdf0c9f60702c95b9056595fc2e  research/work-items/RE-005-i3912-vote-tier-rmp/bodies.bin
+82f0d257f08e2f8ce4febb620e18bfa0e51736be8161ce5c545ff365c5a77e94  research/work-items/RE-005-i3912-vote-tier-rmp/census.json

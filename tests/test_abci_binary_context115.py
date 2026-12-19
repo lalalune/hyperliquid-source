@@ -22,7 +22,10 @@ class BinaryContextTests(unittest.TestCase):
         _, off = subject.read_va(cls.image, cls.secs, va, len(replacement))
         image = bytearray(cls.image)
         image[off:off + len(replacement)] = replacement
-        return image
+        # read_va/authenticate require exact bytes: returning the
+        # bytearray made every corruption control fail on the type
+        # guard instead of the patched instruction/record check.
+        return bytes(image)
 
     def test_real_digest_and_wrong_digest(self):
         self.assertEqual(subject.authenticate(self.image), subject.DIGEST)
@@ -331,6 +334,15 @@ class BinaryContextTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.named_section([row], '.nope')
 
+    def test_rip_relative_rejects_empty_prefix(self):
+        sec = {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x100,
+               'offset': 0, 'size': 7}
+        data = b'\x48\x8d\x0d\x00\x00\x00\x00'
+        self.assertEqual(subject.rip_relative(data, [sec], 0x100, b'\x48\x8d\x0d'),
+                         (0x107, data, 0))
+        with self.assertRaises(ValueError):
+            subject.rip_relative(data, [sec], 0x100, b'')
+
     def test_layout_identity_and_negative_controls(self):
         rows, values = subject.operand_rows(self.image, self.secs)
         self.assertEqual(len(rows), 62)
@@ -354,6 +366,36 @@ class BinaryContextTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.verify_sequence_flow(altered)
 
+    def test_bytes_at_requires_exact_expected(self):
+        class FakeBytes(bytes):
+            pass
+        class FakeStr(str):
+            pass
+        row = {'type': 1, 'flags': 2, 'address': 0x100, 'offset': 0, 'size': 6}
+        self.assertEqual(subject.bytes_at(b'abcdef', [row], 0x100, b'abc'), 0)
+        self.assertEqual(subject.bytes_at(b'abcdef', [row], 0x100, '616263'), 0)
+        for bad in (FakeBytes(b'abc'), bytearray(b'abc'), FakeStr('616263')):
+            with self.subTest(expected=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.bytes_at(b'abcdef', [row], 0x100, bad)
+        with self.assertRaises(ValueError):
+            subject.bytes_at(b'abcdef', [row], 0x100, b'abd')
+
+    def test_rip_relative_requires_exact_prefix(self):
+        class FakeBytes(bytes):
+            pass
+        sec = {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x100,
+               'offset': 0, 'size': 7}
+        data = b'\x48\x8d\x0d\x00\x00\x00\x00'
+        self.assertEqual(subject.rip_relative(data, [sec], 0x100, b'\x48\x8d\x0d'),
+                         (0x107, data, 0))
+        for bad in (FakeBytes(b'\x48\x8d\x0d'), bytearray(b'\x48\x8d\x0d')):
+            with self.subTest(prefix=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.rip_relative(data, [sec], 0x100, bad)
+        with self.assertRaises(ValueError):
+            subject.rip_relative(data, [sec], 0x100, b'\x48\x8d\x05')
+
     def test_scalar_boundaries_and_sign(self):
         examples = [(0x00, b'', ('tag9', 0, 0)),
                     (0x7f, b'', ('tag9', 127, 0)),
@@ -369,6 +411,16 @@ class BinaryContextTests(unittest.TestCase):
         for marker, payload, expected in examples:
             with self.subTest(marker=marker, payload=payload):
                 self.assertEqual(subject.scalar_model(marker, payload), expected)
+
+    def test_scalar_requires_exact_bytes_payload(self):
+        class FakeBytes(bytes):
+            pass
+        self.assertEqual(subject.scalar_model(0xcc, b'\xff'), ('tag9', 255, 1))
+        for bad in (FakeBytes(b'\xff'), bytearray(b'\xff'), 'x'):
+            with self.subTest(payload=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.scalar_model(0xcc, bad)
+        self.assertEqual(subject.scalar_model(0xcc, b''), ('short_tag1', None, 0))
 
     def test_scalar_short_payload_at_every_width(self):
         for marker, width in ((0xcc, 1), (0xcd, 2), (0xce, 4), (0xcf, 8),

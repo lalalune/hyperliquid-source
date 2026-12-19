@@ -1,0 +1,87 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7
+caller tokio::runtime::task::raw::poll::hbe6ec921537b5407 1246 c3819e2d38c0aac02f0a73968580c862eb117b78d9f7750ee9be1d785a592618
+0x2b34551 22 -4 -0x1130 tokio::runtime::context::CONTEXT::{{constant}}::{{closure}}::__RUST_STD_INTERNAL_VAL::h93f7be9a9c6b3fc5
+0x2b345f6 2 -4 0x94cf2b b'assertion failed: prev.is_running()'
+0x2b345fd 2 -4 0x64c5e90 /src/runtime/task/state.rs:188:9
+0x2b34608 9 -4 0x64df730 core::panicking::panic
+0x2b3460f 2 -4 0x94cf06 b'assertion failed: !prev.is_complete()'
+0x2b34616 2 -4 0x64c5e78 /src/runtime/task/state.rs:189:9
+0x2b34621 9 -4 0x64df730 core::panicking::panic
+0x2b34628 2 -4 0x5cdf410 std::sys::thread_local::native::eager::destroy::hb9bc613ce5d755b2
+0x2b34631 9 -4 0x64e0510 std::sys::thread_local::destructors::linux_like::register
+0x2b34655 4 -4 0x2aae1b0 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>>>::hf047351bf9d4b03b
+0x2b34689 2 -4 0x5cdf410 std::sys::thread_local::native::eager::destroy::hb9bc613ce5d755b2
+0x2b34692 9 -4 0x64e0510 std::sys::thread_local::destructors::linux_like::register
+0x2b346c7 4 -4 0x2aaf700 core::ptr::drop_in_place<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>,tokio::runtime::blocking::schedule::BlockingSchedule>>::h0f1947e1379e81d2
+0x2b346e7 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b3470b 9 -4 0x64df6c8 <usize as core::fmt::Display>::fmt
+0x2b34724 2 -4 0x43507c b'\tcurrent: \xc0\x07, sub: \xc0\x00'
+0x2b3472b 2 -4 0x64c5ea8 /src/runtime/task/state.rs:200:9
+0x2b34736 9 -4 0x64df6b8 core::panicking::panic_fmt
+0x2b3473d 2 -4 0x94d9c5 b'waker missing'
+0x2b34744 2 -4 0x64c6970 /src/runtime/task/core.rs:584:21
+0x2b3474f 9 -4 0x64df6b8 core::panicking::panic_fmt
+0x2b34758 2 -4 0x64c5ed8 /src/runtime/task/state.rs:471:9
+0x2b34764 2 -4 0x94cf78 b'assertion failed: prev.is_complete()'
+0x2b3476d 2 -4 0x64c5ec0 /src/runtime/task/state.rs:472:9
+0x2b34779 2 -4 0x94cf4e b'assertion failed: prev.is_join_waker_set()'
+0x2b3477f 9 -4 0x64df730 core::panicking::panic
+0x2b3478e 4 -4 0x2aae1b0 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>>>::hf047351bf9d4b03b
+0x2b347b3 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b347bb 4 -4 0x63f0a50 _Unwind_Resume
+0x2b347e5 9 -4 0x64e18e0 <tokio::runtime::task::core::TaskIdGuard as core::ops::drop::Drop>::drop::h2d07d5cd17299103
+0x2b347f0 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2b347f9 9 -4 0x64dfe88 __rustc::__rust_panic_cleanup
+0x2b34800 9 -4 0x64dfe90 std::panicking::panic_count::GLOBAL_PANIC_COUNT
+0x2b34810 23 0 -0x460 std::panicking::panic_count::LOCAL_PANIC_COUNT::{K#0}::{closure#1}::__RUST_STD_INTERNAL_VAL
+0x2b3481b 23 8 -0x458 std::panicking::panic_count::LOCAL_PANIC_COUNT::{K#0}::{closure#1}::__RUST_STD_INTERNAL_VAL
+0x2b34859 9 -4 0x64df4a0 _rjem_sdallocx
+rejected redirection 0x2b34655 0x2aaf700
+rejected redirection 0x2b345fd 0x64c5e78
+rejected redirection 0x2b34724 0x43507d
+rejected all single-byte low-bit flips, shift, truncation, extension
+tokio::runtime::task::harness::Harness<T,S>::complete::hcd20336f2e373142 {'bytes': 916, 'raw_equal_bytes': 769, 'relocation_bytes': 147, 'non_relocation_bytes': 769, 'equal_non_relocation_bytes': 769, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [78, 79, 80, 81, 82, 83, 84, 246, 247, 248, 249, 253, 254, 255, 256, 264, 265, 266, 267, 271, 272, 273, 274, 278, 279, 280, 281, 289, 290, 291, 292, 296, 297, 298, 299, 305, 306, 307, 308, 341, 342, 343, 344, 393, 394, 395, 396, 402, 403, 404, 405, 455, 456, 457, 458, 487, 488, 489, 490, 523, 524, 525, 526, 548, 549, 550, 551, 555, 556, 557, 558, 566, 567, 568, 569, 573, 574, 575, 576, 580, 581, 582, 583, 591, 592, 593, 594, 600, 601, 602, 603, 612, 613, 614, 615, 621, 622, 623, 624, 633, 634, 635, 636, 639, 640, 641, 642, 654, 655, 656, 657, 691, 692, 693, 694, 699, 700, 701, 702, 741, 742, 743, 744, 752, 753, 754, 755, 761, 762, 763, 764, 768, 769, 770, 771, 784, 785, 786, 787, 795, 796, 797, 798, 857, 858, 859, 860], 'non_relocation_difference_offsets': []} FDE 0x1181f10 LSDA 0x264f30 96
+caller tokio::runtime::task::raw::poll::hbe6ec921537b5407 1246 c3819e2d38c0aac02f0a73968580c862eb117b78d9f7750ee9be1d785a592618
+0x2b34551 22 -4 -0x1130 tokio::runtime::context::CONTEXT::{{constant}}::{{closure}}::__RUST_STD_INTERNAL_VAL::h93f7be9a9c6b3fc5
+0x2b345f6 2 -4 0x94cf2b b'assertion failed: prev.is_running()'
+0x2b345fd 2 -4 0x64c5e90 /src/runtime/task/state.rs:188:9
+0x2b34608 9 -4 0x64df730 core::panicking::panic
+0x2b3460f 2 -4 0x94cf06 b'assertion failed: !prev.is_complete()'
+0x2b34616 2 -4 0x64c5e78 /src/runtime/task/state.rs:189:9
+0x2b34621 9 -4 0x64df730 core::panicking::panic
+0x2b34628 2 -4 0x5cdf410 std::sys::thread_local::native::eager::destroy::hb9bc613ce5d755b2
+0x2b34631 9 -4 0x64e0510 std::sys::thread_local::destructors::linux_like::register
+0x2b34655 4 -4 0x2aae1b0 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>>>::hf047351bf9d4b03b
+0x2b34689 2 -4 0x5cdf410 std::sys::thread_local::native::eager::destroy::hb9bc613ce5d755b2
+0x2b34692 9 -4 0x64e0510 std::sys::thread_local::destructors::linux_like::register
+0x2b346c7 4 -4 0x2aaf700 core::ptr::drop_in_place<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>,tokio::runtime::blocking::schedule::BlockingSchedule>>::h0f1947e1379e81d2
+0x2b346e7 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b3470b 9 -4 0x64df6c8 <usize as core::fmt::Display>::fmt
+0x2b34724 2 -4 0x43507c b'\tcurrent: \xc0\x07, sub: \xc0\x00'
+0x2b3472b 2 -4 0x64c5ea8 /src/runtime/task/state.rs:200:9
+0x2b34736 9 -4 0x64df6b8 core::panicking::panic_fmt
+0x2b3473d 2 -4 0x94d9c5 b'waker missing'
+0x2b34744 2 -4 0x64c6970 /src/runtime/task/core.rs:584:21
+0x2b3474f 9 -4 0x64df6b8 core::panicking::panic_fmt
+0x2b34758 2 -4 0x64c5ed8 /src/runtime/task/state.rs:471:9
+0x2b34764 2 -4 0x94cf78 b'assertion failed: prev.is_complete()'
+0x2b3476d 2 -4 0x64c5ec0 /src/runtime/task/state.rs:472:9
+0x2b34779 2 -4 0x94cf4e b'assertion failed: prev.is_join_waker_set()'
+0x2b3477f 9 -4 0x64df730 core::panicking::panic
+0x2b3478e 4 -4 0x2aae1b0 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>>>::hf047351bf9d4b03b
+0x2b347b3 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b347bb 4 -4 0x63f0a50 _Unwind_Resume
+0x2b347e5 9 -4 0x64e18e0 <tokio::runtime::task::core::TaskIdGuard as core::ops::drop::Drop>::drop::h2d07d5cd17299103
+0x2b347f0 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2b347f9 9 -4 0x64dfe88 __rustc::__rust_panic_cleanup
+0x2b34800 9 -4 0x64dfe90 std::panicking::panic_count::GLOBAL_PANIC_COUNT
+0x2b34810 23 0 -0x460 std::panicking::panic_count::LOCAL_PANIC_COUNT::{K#0}::{closure#1}::__RUST_STD_INTERNAL_VAL
+0x2b3481b 23 8 -0x458 std::panicking::panic_count::LOCAL_PANIC_COUNT::{K#0}::{closure#1}::__RUST_STD_INTERNAL_VAL
+0x2b34859 9 -4 0x64df4a0 _rjem_sdallocx
+rejected redirection 0x2b34655 0x2aaf700
+rejected redirection 0x2b345fd 0x64c5e78
+rejected redirection 0x2b34724 0x43507d
+rejected all single-byte low-bit flips, shift, truncation, extension
+tokio::runtime::task::harness::Harness<T,S>::complete::hcd20336f2e373142 {'bytes': 916, 'raw_equal_bytes': 769, 'relocation_bytes': 147, 'non_relocation_bytes': 769, 'equal_non_relocation_bytes': 769, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [78, 79, 80, 81, 82, 83, 84, 246, 247, 248, 249, 253, 254, 255, 256, 264, 265, 266, 267, 271, 272, 273, 274, 278, 279, 280, 281, 289, 290, 291, 292, 296, 297, 298, 299, 305, 306, 307, 308, 341, 342, 343, 344, 393, 394, 395, 396, 402, 403, 404, 405, 455, 456, 457, 458, 487, 488, 489, 490, 523, 524, 525, 526, 548, 549, 550, 551, 555, 556, 557, 558, 566, 567, 568, 569, 573, 574, 575, 576, 580, 581, 582, 583, 591, 592, 593, 594, 600, 601, 602, 603, 612, 613, 614, 615, 621, 622, 623, 624, 633, 634, 635, 636, 639, 640, 641, 642, 654, 655, 656, 657, 691, 692, 693, 694, 699, 700, 701, 702, 741, 742, 743, 744, 752, 753, 754, 755, 761, 762, 763, 764, 768, 769, 770, 771, 784, 785, 786, 787, 795, 796, 797, 798, 857, 858, 859, 860], 'non_relocation_difference_offsets': []} FDE 0x1181f10 LSDA 0x264f30 96
+bodies.bin c94e029a428a4e79145dc02e84e9ce22c5c85e616bd1f4d7a58457a6f06f2914
+census.json 7166674a772b9a039bb78906552d108eb630c5b73695d67ea474815353b4643c

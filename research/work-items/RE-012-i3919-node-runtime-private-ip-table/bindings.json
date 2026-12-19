@@ -1,0 +1,72 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "1.95.0",
+  "records": [
+    {
+      "name": "private_ip_table_5b09ce0",
+      "start": 95460576,
+      "end": 95460751,
+      "source_offset": 0,
+      "source_body_sha256": "07a613c1b8c0d98231511ad0e6f85b75eb1bc2a050221b40b575b634af0c6e20",
+      "target_body_sha256": "7e1097123707a65c7981ee9455664a1046f9d707e2666fade5f2ef97c2ffb8e8",
+      "target_hex": "534889fbbf40000000ff1591579d004885c00f848700000048b9ac1f08942bce2fef48890848b9ac1f080b037352804889480848b9ac1f008f36fac69f4889481048b9ac1f051e364073874889481848b9ac1f03fa12b12ff84889482048b9ac1f018e12b62e0c4889482848b9ac1f0ea72bce9d744889483048b9ac1f0c232bcf88dc4889483848c703080000004889430848c74310080000004889d85bc3bf01000000be40000000ff1501579d00",
+      "relocations": [
+        {
+          "offset": 11,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 171,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 11,
+          "kind": 9,
+          "symbol": "_rjem_malloc",
+          "address": "0x64df480",
+          "slot_value": "0x6355830",
+          "callee_window": "node115-native-w3-tls-0315"
+        },
+        {
+          "offset": 171,
+          "kind": 9,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+          "address": "0x64df490",
+          "slot_value": "0x141e251",
+          "callee_window": "node115-reserve-failure-141e251"
+        }
+      ],
+      "comparison": {
+        "bytes": 175,
+        "raw_equal_bytes": 169,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 167,
+        "equal_non_relocation_bytes": 167,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          11,
+          12,
+          13,
+          171,
+          172,
+          173
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 167,
+        "linked operand": 8,
+        "source symbol": 2
+      },
+      "direct_callers": [],
+      "caller_windows": []
+    }
+  ]
+}

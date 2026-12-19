@@ -1,0 +1,30 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+76d068a0c0cb0a639e70af628da5c3b85f969821a5c313742406c9ecbb04e17d  work/fees-user-collection/model.rs
+e6fac126253fca5511af1755b1b393eb4325ee435e35656e35e9db819ac897d7  research/work-items/RE-004-fees-user-collection/entry.rs
+000000000006af40 000000000000056d t <<model::SeqMap<_, _, _> as serde_core::de::Deserialize>::deserialize::Pairs<model::User, model::FeeUserState, std::hash::random::RandomState> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+000000000006b4b0 00000000000003bd t <<model::SeqMap<_, _, _> as serde_core::de::Deserialize>::deserialize::Pairs<model::User, model::FeeUserState, std::hash::random::RandomState> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>>
+000000000006b870 000000000000057d t <<model::SeqMap<_, _, _> as serde_core::de::Deserialize>::deserialize::Pairs<model::User, model::FeeUserState, std::hash::random::RandomState> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>
+000000000007d5d0 000000000000049f t <indexmap::map::core::IndexMapCore<model::User, model::FeeUserState>>::insert_full
+000000000006af40 000000000000056d t <<model::SeqMap<_, _, _> as serde_core::de::Deserialize>::deserialize::Pairs<model::User, model::FeeUserState, std::hash::random::RandomState> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+000000000006b4b0 00000000000003bd t <<model::SeqMap<_, _, _> as serde_core::de::Deserialize>::deserialize::Pairs<model::User, model::FeeUserState, std::hash::random::RandomState> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>>
+000000000006b870 000000000000057d t <<model::SeqMap<_, _, _> as serde_core::de::Deserialize>::deserialize::Pairs<model::User, model::FeeUserState, std::hash::random::RandomState> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>
+000000000007d5d0 000000000000049f t <indexmap::map::core::IndexMapCore<model::User, model::FeeUserState>>::insert_full
+000000000006af40 00000000000005bd t <<model::SeqMap<_, _, _> as serde_core::de::Deserialize>::deserialize::Pairs<model::User, model::FeeUserState, std::hash::random::RandomState> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+000000000006b500 00000000000003cd t <<model::SeqMap<_, _, _> as serde_core::de::Deserialize>::deserialize::Pairs<model::User, model::FeeUserState, std::hash::random::RandomState> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>>
+000000000006b8d0 000000000000057d t <<model::SeqMap<_, _, _> as serde_core::de::Deserialize>::deserialize::Pairs<model::User, model::FeeUserState, std::hash::random::RandomState> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>
+000000000007d620 000000000000049f t <indexmap::map::core::IndexMapCore<model::User, model::FeeUserState>>::insert_full
+running 7 tests
+test empty_record ... ok
+test invalid_length ... ok
+test json_rows ... ok
+test layout_and_hint ... ok
+test nested_fee_defaults ... ok
+test nested_fee_errors ... ok
+test order_and_duplicates ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

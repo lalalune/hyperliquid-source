@@ -1,0 +1,8 @@
+RE-011-i3922-simulation-joins Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+0x2e4ac30 0x2e4adac eth_call worker JoinHandle poll 380 raw 326 outside 325 fields 13 unwind equal sites 7 matches ['0x2e4ac30'] of 104 control differences [13, 195, 322]
+0x2deed90 0x2deee35 eth_estimateGas join poll result drop 165 raw 151 outside 149 fields 4 unwind equal sites 2 matches ['0x2deed90'] of 154 control differences [10, 15, 20]
+excluded 0x2e4af00 363 versus 524
+excluded 0x2df4990 1020 versus 1196
+two builds agree 3f76487921334b9cedfd7491e6b1fab37e75f08b121c32a8cad52db69028d6df
+short body, opcode, omitted field and wrong TLS register rejected
+all single-reference redirects pass masks and fail placement

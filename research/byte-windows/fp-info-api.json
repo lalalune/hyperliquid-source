@@ -13136,7 +13136,7 @@
     },
     {
       "id": "node115-info-api-i3921-perp-dex-limits-result-drop-29e4f80",
-      "label": "drop_in_place::<Result<Option<perpDexLimits payload: VecDeque of String rows | BTreeSet<String>>, Info error>> (perpDexLimits closure 0x2a44610)",
+      "label": "drop_in_place::<Result<Option<L1Map<String, u64>>, Info error>> (perpDexLimits result; closure 0x2a44610)",
       "component": "info-api",
       "target": "node115",
       "start": 43929472,
@@ -14396,6 +14396,268 @@
         "pointer": [
           "records",
           1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-open-orders-2b7c4b0",
+      "component": "info-api",
+      "label": "openOrders and frontendOpenOrders DEX selection and frontend limit",
+      "target": "node115",
+      "start": 45597872,
+      "end": 45598281,
+      "target_body_sha256": "aa6d6a472e6df18affbc41df376b1c116d8233e0fbecb33743b479315471dc7e",
+      "evidence": "research/work-items/RE-012-info-open-orders-115/census.json",
+      "source_kind": "Independent Rust openOrders projection",
+      "boundary_basis": "Full #115 FDE, openOrders query chain, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-open-orders-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "2196b5db5bbd5d7694edfbd91d30f41e9b8eec892aebc0f90d92fca06735edff"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-open-orders-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-open-orders-229afe0",
+      "component": "info-api",
+      "label": "ALL_DEXS open order iteration, per-DEX projection and shared limit",
+      "target": "node115",
+      "start": 36286432,
+      "end": 36287076,
+      "target_body_sha256": "482054dfa1fbe520b477abd68ec2dae5f8c1b84de8f182098235c98ebae22cda",
+      "evidence": "research/work-items/RE-012-info-open-orders-115/census.json",
+      "source_kind": "Independent Rust openOrders projection",
+      "boundary_basis": "Full #115 FDE, openOrders query chain, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-open-orders-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 409,
+        "body_sha256": "57ca185ee6fe3cc387bfaabc39ead9ef5df6be781c4de6e48895d3f15b8553fb"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-open-orders-115/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-compact-orders-2f142a0",
+      "component": "info-api",
+      "label": "Convert frontend order to openOrders and release unneeded owners",
+      "target": "node115",
+      "start": 49365664,
+      "end": 49365925,
+      "target_body_sha256": "929f4e5461394f10bc97744b483ccc9fb91895497562db1f90af06030589dd91",
+      "evidence": "research/work-items/RE-012-info-compact-orders-115/census.json",
+      "source_kind": "Independent Rust openOrders conversion and Vec collection",
+      "boundary_basis": "Full #115 FDE, openOrders query chain, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-compact-orders-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "8ec710b7dd6dea92a742590041469a78415db19b359e6ce106932b0de927d436"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-compact-orders-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-compact-orders-231da00",
+      "component": "info-api",
+      "label": "Vec in-place collection of 88-byte openOrders rows from 168-byte records",
+      "target": "node115",
+      "start": 36821504,
+      "end": 36822145,
+      "target_body_sha256": "c5dba01aef2bd911251f00e1a6bee1ddb20c045d49a47eb3fdb2b2de80c66837",
+      "evidence": "research/work-items/RE-012-info-compact-orders-115/census.json",
+      "source_kind": "Independent Rust openOrders conversion and Vec collection",
+      "boundary_basis": "Full #115 FDE, openOrders query chain, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-compact-orders-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 261,
+        "body_sha256": "d7cff26267892b3744353cbbe674b586d8c7839b57c07508c838550b9145aca0"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-compact-orders-115/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-alloc"
+    },
+    {
+      "id": "node115-info-open-query-297ae90",
+      "component": "info-api",
+      "label": "openOrders name validation, full row query, compact result and unwind",
+      "target": "node115",
+      "start": 43495056,
+      "end": 43495421,
+      "target_body_sha256": "ffb05437061cd1188650523a663f7d53a80211a05fd6c206d8a58864816486d4",
+      "evidence": "research/work-items/RE-012-info-open-query-115/census.json",
+      "source_kind": "Independent Rust openOrders reader",
+      "boundary_basis": "Full #115 FDE, openOrders query chain, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-open-query-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "91e26205cef6e038e89ea3e8ff5e1a6be43de4b85027ef099a824addf66cffe4"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-open-query-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-dex-orders-2c6f300",
+      "component": "info-api",
+      "label": "Per-DEX open orders, spot tail for DEX zero, limit before descending sort",
+      "target": "node115",
+      "start": 46592768,
+      "end": 46593984,
+      "target_body_sha256": "d2b4b88a56d56a85b85b908c6e560ead1ea1a8acfcede1bcac825980939e4ce0",
+      "evidence": "research/work-items/RE-012-info-dex-orders-115/census.json",
+      "source_kind": "Independent Rust per-DEX open orders",
+      "boundary_basis": "Full #115 FDE, per-DEX query chain, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-dex-orders-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "1b5338ecdffcf014b22edbe17c7e7de90bb22b16acc4f2e42e422d57139a676a"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-dex-orders-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-dex-orders-229ac90",
+      "component": "info-api",
+      "label": "Take next open order from perpetual then spot markets under one limit",
+      "target": "node115",
+      "start": 36285584,
+      "end": 36286426,
+      "target_body_sha256": "f4531e40ec7a4abd13aaf1c63fa0cb0c1051606d14aa8ecf592d3b842ae47a1d",
+      "evidence": "research/work-items/RE-012-info-dex-orders-115/census.json",
+      "source_kind": "Independent Rust per-DEX open orders",
+      "boundary_basis": "Full #115 FDE, per-DEX query chain, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-dex-orders-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 1216,
+        "body_sha256": "37276ea1df7f6f5fdeba5891bbc87ab7da6f26506ab55ae4dc83b55a253149ef"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-dex-orders-115/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-dex-orders-22b5310",
+      "component": "info-api",
+      "label": "FlatMap next perpetual order over 288-byte markets with an owned key copy",
+      "target": "node115",
+      "start": 36393744,
+      "end": 36394282,
+      "target_body_sha256": "15b6cd8b05365fc9286c435aba68060e5af350970660cd048990857ea6d0aed2",
+      "evidence": "research/work-items/RE-012-info-dex-orders-115/census.json",
+      "source_kind": "Independent Rust per-DEX open orders",
+      "boundary_basis": "Full #115 FDE, per-DEX query chain, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-dex-orders-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 2058,
+        "body_sha256": "bcc2f1bf02f3b88636583491122f040328984f5e499613059c49ad8e6ec6c666"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-dex-orders-115/census.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-dex-orders-22facf0",
+      "component": "info-api",
+      "label": "Drop Take over the chained perpetual and spot order iterators",
+      "target": "node115",
+      "start": 36678896,
+      "end": 36679102,
+      "target_body_sha256": "2970bb84f135c7871f4baae0236f75c97cf34eca6664740688d58cfe91aabf70",
+      "evidence": "research/work-items/RE-012-info-dex-orders-115/census.json",
+      "source_kind": "Independent Rust per-DEX open orders",
+      "boundary_basis": "Full #115 FDE, per-DEX query chain, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-dex-orders-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 2596,
+        "body_sha256": "d7023d2a4feb45e57587babe01da5f72cbd90ffd42896f33a16cfc37cf6cd715"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-dex-orders-115/census.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-core"
+    },
+    {
+      "id": "node115-info-header-lookup-2ef4190",
+      "component": "info-api",
+      "label": "Raw response header lookup, visible ASCII and tab check, owned string",
+      "target": "node115",
+      "start": 49234320,
+      "end": 49234575,
+      "target_body_sha256": "226734711c48dbcd63a570ae91a069afb0d2121f7d8d471b4c73180e51ea6f04",
+      "evidence": "research/work-items/RE-012-info-header-lookup-115/census.json",
+      "source_kind": "Independent Rust header lookup",
+      "boundary_basis": "Full #115 FDE, raw response caller, rustc 1.95.0 symbol, complete CIE and FDE",
+      "source": {
+        "path": "research/work-items/RE-012-info-header-lookup-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "520c9fa8d00fa4759c5f79e9ebaa7fe67680ffc2a8d7ec5104a10709918a72ca"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-header-lookup-115/census.json",
+        "pointer": [
+          "records",
+          0,
           "relocations"
         ]
       }

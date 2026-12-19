@@ -1,0 +1,373 @@
+{
+ "binary": {
+  "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "jemalloc_version": [
+   "5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7"
+  ],
+  "rocksdb_git_tag": [
+   "8.1.1"
+  ],
+  "unversioned_fits": {
+   "blst": {
+    "others": "0.3.16:0",
+    "positions": 11,
+    "versions_with_all": [
+     "0.3.17"
+    ]
+   },
+   "rocksdb": {
+    "others": "-",
+    "positions": 6,
+    "versions_with_all": [
+     "0.21.0"
+    ]
+   },
+   "secp256k1": {
+    "others": "0.30.0:3 0.29.0:0",
+    "positions": 4,
+    "versions_with_all": [
+     "0.31.1"
+    ]
+   },
+   "secp256k1-sys": {
+    "others": "0.10.0:0 0.10.1:0",
+    "positions": 3,
+    "versions_with_all": [
+     "0.11.0"
+    ]
+   },
+   "socket2": {
+    "others": "-",
+    "positions": 1,
+    "versions_with_all": [
+     "0.4.10",
+     "0.5.10",
+     "0.5.7",
+     "0.6.5",
+     "0.6.7"
+    ]
+   }
+  },
+  "vendor_dirs": {
+   "blst": [
+    ""
+   ],
+   "rocksdb": [
+    ""
+   ],
+   "secp256k1": [
+    "",
+    "0.29.0",
+    "0.30.0"
+   ],
+   "secp256k1-sys": [
+    "",
+    "0.10.0"
+   ],
+   "socket2": [
+    "",
+    "0.4.10",
+    "0.5.7"
+   ]
+  },
+  "zstd": {
+   "bytes": "f30f1efab80a290000c3",
+   "number": 10506,
+   "va": "0x620dd50",
+   "version": "1.5.6"
+  }
+ },
+ "integrated_locks": [
+  "src/hl-node/Cargo.lock",
+  "src/node115-db/rocksdb-checkpoint/Cargo.lock",
+  "src/node115-risk-spot-keyed-refresh/Cargo.lock"
+ ],
+ "licences": [
+  {
+   "crate_sha256": "38ff0f21cfee8f97d94cef41359e0c89aa6113028ab0291aa8ca0038995a95aa",
+   "license": "MIT/Apache-2.0",
+   "license_files": [
+    "LICENSE",
+    "LICENSE.Apache-2.0",
+    "LICENSE.BSD-3-Clause",
+    "LICENSE.Mit",
+    "zstd/COPYING",
+    "zstd/LICENSE"
+   ],
+   "package": "zstd-sys",
+   "version": "2.0.13+zstd.1.5.6"
+  },
+  {
+   "crate_sha256": "d3386f101bcb4bd252d8e9d2fb41ec3b0862a15a62b478c355b2982efa469e3e",
+   "license": "MIT/Apache-2.0/BSD-3-Clause",
+   "license_files": [
+    "rocksdb/COPYING",
+    "rocksdb/LICENSE.Apache",
+    "rocksdb/LICENSE.leveldb",
+    "snappy/COPYING"
+   ],
+   "package": "librocksdb-sys",
+   "version": "0.11.0+8.1.1"
+  },
+  {
+   "crate_sha256": "bb6f170a4041d50a0ce04b0d2e14916d6ca863ea2e422689a5b694395d299ffe",
+   "license": "Apache-2.0",
+   "license_files": [
+    "LICENSE"
+   ],
+   "package": "rocksdb",
+   "version": "0.21.0"
+  },
+  {
+   "crate_sha256": "cd8aa5b2ab86a2cefa406d889139c162cbb230092f7d1d7cbc1716405d852a3b",
+   "license": "MIT/Apache-2.0",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
+    "jemalloc/COPYING"
+   ],
+   "package": "tikv-jemalloc-sys",
+   "version": "0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7"
+  },
+  {
+   "crate_sha256": "9f7916fc008ca5542385b89a3d3ce689953c143e9304a9bf8beec1de48994c0d",
+   "license": "MIT OR Apache-2.0",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "package": "socket2",
+   "version": "0.4.10"
+  },
+  {
+   "crate_sha256": "ce305eb0b4296696835b71df73eb912e0f1ffd2556a501fcede6e0c50349191c",
+   "license": "MIT OR Apache-2.0",
+   "license_files": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+   ],
+   "package": "socket2",
+   "version": "0.5.7"
+  },
+  {
+   "crate_sha256": "0e0cc0f1cf93f4969faf3ea1c7d8a9faed25918d96affa959720823dfe86d4f3",
+   "license": "CC0-1.0",
+   "license_files": [
+    "LICENSE"
+   ],
+   "package": "secp256k1",
+   "version": "0.29.0"
+  },
+  {
+   "crate_sha256": "b50c5943d326858130af85e049f2661ba3c78b26589b8ab98e65e80ae44a1252",
+   "license": "CC0-1.0",
+   "license_files": [
+    "LICENSE"
+   ],
+   "package": "secp256k1",
+   "version": "0.30.0"
+  },
+  {
+   "crate_sha256": "2c3c81b43dc2d8877c216a3fccf76677ee1ebccd429566d3e67447290d0c42b2",
+   "license": "CC0-1.0",
+   "license_files": [
+    "LICENSE"
+   ],
+   "package": "secp256k1",
+   "version": "0.31.1"
+  },
+  {
+   "crate_sha256": "1433bd67156263443f14d603720b082dd3121779323fce20cba2aa07b874bc1b",
+   "license": "CC0-1.0",
+   "license_files": [
+    "LICENSE",
+    "depend/secp256k1/COPYING"
+   ],
+   "package": "secp256k1-sys",
+   "version": "0.10.0"
+  },
+  {
+   "crate_sha256": "dcb913707158fadaf0d8702c2db0e857de66eb003ccfdda5924b5f5ac98efb38",
+   "license": "CC0-1.0",
+   "license_files": [
+    "LICENSE",
+    "depend/secp256k1/COPYING"
+   ],
+   "package": "secp256k1-sys",
+   "version": "0.11.0"
+  },
+  {
+   "crate_sha256": "c20659f9bbee16cbbd2f7393e40ab6309f5a98f76a2eb57a995ec508b72387fe",
+   "license": "Apache-2.0",
+   "license_files": [],
+   "package": "blst",
+   "version": "0.3.17"
+  }
+ ],
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "versions": [
+  {
+   "any_src_lock": {
+    "2.2.0+zstd.1.6.0": 3
+   },
+   "basis": "bundled zstd C version (ZSTD_versionNumber immediate)",
+   "integrated_lock_versions": [
+    "2.2.0+zstd.1.6.0"
+   ],
+   "integrated_only": [
+    "1.6.0"
+   ],
+   "missing_from_integrated_locks": [
+    "1.5.6"
+   ],
+   "node115": [
+    "1.5.6"
+   ],
+   "notes": [],
+   "package": "zstd-sys",
+   "status": "differs"
+  },
+  {
+   "any_src_lock": {
+    "0.11.0+8.1.1": 2
+   },
+   "basis": "bundled RocksDB C++ version (rocksdb_build_git_tag)",
+   "integrated_lock_versions": [
+    "0.11.0+8.1.1"
+   ],
+   "integrated_only": [],
+   "missing_from_integrated_locks": [],
+   "node115": [
+    "8.1.1"
+   ],
+   "notes": [],
+   "package": "librocksdb-sys",
+   "status": "equal"
+  },
+  {
+   "any_src_lock": {
+    "0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7": 27
+   },
+   "basis": "bundled jemalloc version string",
+   "integrated_lock_versions": [
+    "0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7"
+   ],
+   "integrated_only": [],
+   "missing_from_integrated_locks": [],
+   "node115": [
+    "5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7"
+   ],
+   "notes": [],
+   "package": "tikv-jemalloc-sys",
+   "status": "equal"
+  },
+  {
+   "any_src_lock": {
+    "0.21.0": 2
+   },
+   "basis": "z_vendor directory names, unversioned ones by versions.tsv",
+   "integrated_lock_versions": [
+    "0.21.0"
+   ],
+   "integrated_only": [],
+   "missing_from_integrated_locks": [],
+   "node115": [
+    "0.21.0"
+   ],
+   "notes": [],
+   "package": "rocksdb",
+   "status": "equal"
+  },
+  {
+   "any_src_lock": {
+    "0.3.16": 2
+   },
+   "basis": "z_vendor directory names, unversioned ones by versions.tsv",
+   "integrated_lock_versions": [],
+   "integrated_only": [],
+   "missing_from_integrated_locks": [
+    "0.3.17"
+   ],
+   "node115": [
+    "0.3.17"
+   ],
+   "notes": [],
+   "package": "blst",
+   "status": "absent"
+  },
+  {
+   "any_src_lock": {
+    "0.5.9": 1,
+    "0.6.3": 1,
+    "0.6.4": 4,
+    "0.6.5": 5
+   },
+   "basis": "z_vendor directory names, unversioned ones by versions.tsv",
+   "integrated_lock_versions": [
+    "0.6.5"
+   ],
+   "integrated_only": [
+    "0.6.5"
+   ],
+   "missing_from_integrated_locks": [
+    "0.4.10",
+    "0.5.7"
+   ],
+   "node115": [
+    "0.4.10",
+    "0.5.7"
+   ],
+   "notes": [
+    "unversioned directory fits 0.5.10 0.6.5 0.6.7"
+   ],
+   "package": "socket2",
+   "status": "differs"
+  },
+  {
+   "any_src_lock": {
+    "0.29.0": 4,
+    "0.30.0": 1,
+    "0.31.1": 10
+   },
+   "basis": "z_vendor directory names, unversioned ones by versions.tsv",
+   "integrated_lock_versions": [
+    "0.29.0"
+   ],
+   "integrated_only": [],
+   "missing_from_integrated_locks": [
+    "0.30.0",
+    "0.31.1"
+   ],
+   "node115": [
+    "0.29.0",
+    "0.30.0",
+    "0.31.1"
+   ],
+   "notes": [],
+   "package": "secp256k1",
+   "status": "differs"
+  },
+  {
+   "any_src_lock": {
+    "0.10.0": 4,
+    "0.10.1": 1,
+    "0.11.0": 10
+   },
+   "basis": "z_vendor directory names, unversioned ones by versions.tsv",
+   "integrated_lock_versions": [
+    "0.10.0"
+   ],
+   "integrated_only": [],
+   "missing_from_integrated_locks": [
+    "0.11.0"
+   ],
+   "node115": [
+    "0.10.0",
+    "0.11.0"
+   ],
+   "notes": [],
+   "package": "secp256k1-sys",
+   "status": "differs"
+  }
+ ]
+}

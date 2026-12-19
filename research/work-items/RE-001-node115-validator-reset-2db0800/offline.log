@@ -1,0 +1,34 @@
+4e11ec2486228e62e56bb2d96fca9750dce0ad1125e213b30fdfc89738907f1f  research/work-items/RE-001-node115-alt-vote-maps/Cargo.lock
+1ccedd3b84870feff7fac79ee24d0d25f8021d5ee200b9ba87908993166e5f65  research/work-items/RE-001-node115-alt-vote-maps/Cargo.toml
+95f50dd4820f001a8c7b76c149306eb2ac916c669d52392d9acfae138dc9c73c  research/work-items/RE-001-node115-alt-vote-maps/src/lib.rs
+2e3ddcfc915a4f454d9f7516cffdef00e6d55ddebeadc8226566afde6204ca65  research/work-items/RE-001-node115-alt-vote-maps/src/l1_map.rs
+9b29e4fa83af448c8411884307c6463bc8ddccd321eee92cda9fd8bf6f2faf55  research/work-items/RE-001-node115-alt-vote-maps/src/bin/vote_maps_probe.rs
+42dc9dbda214ea7d71ccc37e7f6fee67d10c983ab0206b2b5dfdbbd8c3a2d034  research/work-items/RE-001-node115-alt-vote-ordering/src/action.rs
+1c805dc16bda0ff8e977248272206a89dc0fd54e2c38bf7552aa019d1c8cd34f  research/work-items/RE-001-node115-validator-reset-2db0800/reset.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.3 capstone 5.0.7 pyelftools 0.33
+callers [['0x28cd7a0', '0x28cf603', '4981c4584000004c89e7e8f8114e00']]
+0x2db0800 0x2db08f2 _RNvCslPZJELRw2D7_9vote_maps11reset_votes 371e6b1a941e1632de43506b9a88fe2173dcbccf2fd93d647144e58d31aac3fa 1cdfaa79359dd4eccf314117f8cea40d9b5a9fee918db0fde0efa28502fd6cac 222 222
+destinations ['0x2501c10', '0x64df4a0', '0x2481cc0', '0x64df4a0', '0x63f0a50'] LSDA ffff01105508b901008a010ab4010094015e0000
+0x2501c10 0x2501da6 _RNvXs_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB4_8VecDequeTNtNtCslPZJELRw2D7_9vote_maps6action21ValidatorL1VoteActionNtB19_4VoteEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB19_ 4ca8d908c1859201c1402fbdf4194077d9a4a66cfd937398fb4c5792ba778b4b 75eef729a9ecb9bf6a336223c39485eb0cc0b8d31ff60fd1108cb48a8ddc1bc7 346 346
+destinations ['0x24b5c60', '0x24b4bf0', '0x24b5c60', '0x24b4bf0', '0x24b4bf0', '0x64df4c0', '0x24abc50', '0x64df4c0', '0x24b4bf0', '0x64df4c0', '0x24abc50', '0x24b21e0', '0x63f0a50', '0x64df4c0', '0x64df4c0'] LSDA ff9b41013b800105b002009e0105cb0200b9010bea0100d40105820200f50105fc0101950210aa0201be0205c50201e5020c900301f6020c8a030182031400007f00000000000000
+0x2481cc0 0x2481d66 _RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtCslPZJELRw2D7_9vote_maps6action21ValidatorL1VoteActionNtB1b_4VoteENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB1b_ fd06cced09d09ce04952ba325fe46da30f4bd90dbc53c38107280f23480e9708 15ede51e7fa683ff5323e4b2f4229983bc58bc8b21f4f85e8b89d99a8ee4c0e8 130 130
+destinations ['0x24448a0', '0x2439e00', '0x2438de0', '0x24448a0', '0x2438de0', '0x64df4c0', '0x2434fc0', '0x63f0a50', '0x64df4c0'] LSDA ff9b250121004e00004e057a0053088d01005b2200007d08870101900108a0010198010e00007f0000000000
+callers [['0x538cd30', '0x538ec28', '4981c5584000004c89efe8a31fa3ff'], ['0x5397b50', '0x5399a48', '4981c5c84b00004c89efe88371a2ff']]
+0x4dc0bd0 0x4dc0cc2 _RNvCslPZJELRw2D7_9vote_maps11reset_votes 371e6b1a941e1632de43506b9a88fe2173dcbccf2fd93d647144e58d31aac3fa 34a189ce5ff05bbb2878b607fa2b21f0667f9f7e0f73f0d83cfc996aaffca381 224 222
+destinations ['0x5858d10', '0x64df4a0', '0x5251430', '0x64df4a0', '0x63f0a50'] LSDA ffff01105508b901008a010ab4010094015e0000
+0x5858d10 0x5858ea6 _RNvXs_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB4_8VecDequeTNtNtCslPZJELRw2D7_9vote_maps6action21ValidatorL1VoteActionNtB19_4VoteEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB19_ 4ca8d908c1859201c1402fbdf4194077d9a4a66cfd937398fb4c5792ba778b4b 9a25612a2374467db0434e56e40441e0799474a7c1ea674161c24910a2335673 352 346
+destinations ['0x57e4a50', '0x57e3450', '0x57e4a50', '0x57e3450', '0x57e3450', '0x64df4c0', '0x57d8d90', '0x64df4c0', '0x57e3450', '0x64df4c0', '0x57d8d90', '0x57df660', '0x63f0a50', '0x64df4c0', '0x64df4c0'] LSDA ff9b41013b800105b002009e0105cb0200b9010bea0100d40105820200f50105fc0101950210aa0201be0205c50201e5020c900301f6020c8a030182031400007f00000000000000
+0x5251430 0x52514d6 _RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtCslPZJELRw2D7_9vote_maps6action21ValidatorL1VoteActionNtB1b_4VoteENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB1b_ fd06cced09d09ce04952ba325fe46da30f4bd90dbc53c38107280f23480e9708 e294c05405351ee2164f55c399e3ca30a987079754a40fc5ae2e623edc0df941 130 130
+destinations ['0x51dd6e0', '0x51c6e80', '0x51c5470', '0x51dd6e0', '0x51c5470', '0x64df4c0', '0x51bf670', '0x63f0a50', '0x64df4c0'] LSDA ff9b250121004e00004e057a0053088d01005b2200007d08870101900108a0010198010e00007f0000000000
+bodies.bin 371e6b1a941e1632de43506b9a88fe2173dcbccf2fd93d647144e58d31aac3fa
+census.json d24d68ce0bb04575b5f56a98db645be8f9a68564682903835b899b60fcbaa9b0
+Two clean builds agree.
+verified 2 windows 484 bytes 446 raw-equal

@@ -1,0 +1,218 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'fde': 18484776, 'cie': 17028612, 'start': 47822848, 'end': 47832194, 'lsda': 2620368}
+0x27a9840 0x27a9ae8 e8131d5f00
+0x27cc670 0x27cc87e e87def5c00
+0x27e00d0 0x27e02bd e83eb55b00
+0x28065e0 0x280676f e88c505900
+0x2820440 0x2820631 e8cab15700
+vote_maps::from_unique_rows::<vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)>
+9343 22c71a860381bdf788eb27ada40cd345f0b46fb4c67cf8b6657fc718a3a29b0f
+9346 6a5eba58abf2aa0576f62ea1f949d705977289961b0e5f544a6614e2858dcd14
+raw aligned equal 1034 trailing 3
+LSDA ff9b41013a008a0100008a010ce44800e60115cf4800b206db2fd14800e94708aa4800944811cf4800a5482f0000d44808de4801e7480af94801f1480e00007f0000000000000000 ff9b41013a008a0100008a010ce74800e60115d24800b506db2fd44800ec4708ad4800974811d24800a8482f0000d74808e14801ea480afc4801f4480e00007f0000000000000000
+0x615474 113 54c/504 103/103 b6d/b34 54c/504 103/103 54c/504 7f0/751 b87/bc0 8b8/8f3 184/184 7bc/71d 103/103 6e9/68a 103/103 7d6/737 103/103 b53/b1a cf2/cf4 23d9/23dc 89e/8d9 cbe/c4f cd8/c69 d0c/e2f 184/184 54c/504 1b4/1b4 71d/c83 1b4/1b4 1b4/1b4 184/184 aa4/d0e 103/103 8d2/7ff e73/a76 c13/d84 d58/603 3b9/6a4 1b4/1b4 a7d/af3 5e7/99f 23d9/23dc e3a/eba dc5/bda 9c6/e7b 103/103 103/103 103/103 184/184 1b4/1b4 78e/3bc 103/103 103/103 ea1/aa4 184/184 506/4be 294/255 1b4/1b4 184/184 184/184 103/103 103/103 294/255 184/184 184/184 567/51f 1f1/1f1 1f1/1f1 1f1/1f1 1f1/1f1 184/184 703/670 9ac/90d f0f/f0a 184/184 184/184 a05/927 184/184 432/3ea 19a/19a 23d9/23dc 5c1/579 10da/10d5 19a/19a 19a/19a ef8/ef3 10da/10d5 bc7/b74 f77/f72 4eb/4a3 ba1/b4e b1a/a3d 19a/19a f55/f50 685/59f 33c/33f 10da/10d5 2ae/2b1 10da/10d5 10da/10d5 1044/103f 322/325 1094/108f f3e/f39 19a/19a 231/231 4d6/48e 231/231 396/399 4eb/4a3 884/7e5 1113/110e 19a/19a 19a/19a
+0x615638 18 184/184 466/41e 506/4be 19a0/19a3 184/184 184/184 184/184 54c/504 1913/1916 184/184 184/184 103/103 103/103 103/103 1967/196a 103/103 18f8/18fb 4d6/48e
+0x615680 6 15e1/15e4 a63/985 1609/160c 23d9/23dc 23d9/23dc a63/985
+paired 1861 plus forwarding jumps +1256 / +aee, jne +1250 versus je +124b
+call 60/60 4 23aaa10 23aaa10 <alloc::collections::btree::map::BTreeMap<vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)> as core::iter::traits::collect::FromIterator<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>::from_iter::<alloc::vec::into_iter::IntoIter<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>
+call 91/91 4 24d7b60 24d7b60 <alloc::collections::vec_deque::VecDeque<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>::shrink_to
+call f6/f6 4 26cf250 26cf250 core::slice::sort::shared::smallsort::insertion_sort_shift_left::<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)), <[(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))]>::sort_by<vote_maps::has_duplicate_keys<vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)>::{closure#0}>::{closure#0}>
+call 284/29e 9 64df9f8 64df9f8 bcmp
+call 332/335 4 2e3a3b0 2e3a3b0 <vote_maps::l1_map::L1Map<vote_maps::action::Text, core::option::Option<vote_maps::action::Text>> as core::cmp::PartialEq>::eq
+call 38c/38f 4 2e46e50 2e46e50 <vote_maps::action::ValidatorL1VoteAction as core::cmp::PartialEq>::eq
+call 3f5/6e0 4 24e6b20 24e6b20 <vote_maps::action::User as core::slice::cmp::SlicePartialEq<vote_maps::action::User>>::equal_same_length
+call 428/713 4 24e6b20 24e6b20 <vote_maps::action::User as core::slice::cmp::SlicePartialEq<vote_maps::action::User>>::equal_same_length
+call 6c0/5da 9 64df9f8 64df9f8 bcmp
+call 6f9/69a 4 2e3af20 2e3af20 <vote_maps::l1_map::L1Map<vote_maps::action::Text, bool> as core::cmp::PartialEq>::eq
+call 713/680 4 2e396f0 2e396f0 <vote_maps::l1_map::L1Map<vote_maps::action::Index, bool> as core::cmp::PartialEq>::eq
+call 7cc/72d 4 246d0a0 246d0a0 <alloc::collections::btree::map::BTreeMap<u32, alloc::collections::btree::set_val::SetValZST> as core::cmp::PartialEq>::eq
+call 7e6/747 4 2e3af20 2e3af20 <vote_maps::l1_map::L1Map<vote_maps::action::Text, bool> as core::cmp::PartialEq>::eq
+call 816/777 9 64df9f8 64df9f8 bcmp
+call 894/7f5 4 2e3abe0 2e3abe0 <vote_maps::l1_map::L1Map<vote_maps::action::PerpCoin, core::option::Option<vote_maps::action::Text>> as core::cmp::PartialEq>::eq
+call 8ae/8e9 4 2e3b720 2e3b720 <vote_maps::l1_map::L1Map<vote_maps::action::Text, vote_maps::action::Text> as core::cmp::PartialEq>::eq
+call 8c8/903 4 2e3ad90 2e3ad90 <vote_maps::l1_map::L1Map<vote_maps::action::Text, u8> as core::cmp::PartialEq>::eq
+call 9bc/91d 4 2e396f0 2e396f0 <vote_maps::l1_map::L1Map<vote_maps::action::Index, bool> as core::cmp::PartialEq>::eq
+call b63/b2a 4 2e39ba0 2e39ba0 <vote_maps::l1_map::L1Map<vote_maps::action::Hash, bool> as core::cmp::PartialEq>::eq
+call b7d/b44 4 2e3b8d0 2e3b8d0 <vote_maps::l1_map::L1Map<vote_maps::action::Text, u64> as core::cmp::PartialEq>::eq
+call b97/bd0 4 2e3a220 2e3a220 <vote_maps::l1_map::L1Map<vote_maps::action::Text, u32> as core::cmp::PartialEq>::eq
+call c4e/dbf 9 64df9f8 64df9f8 bcmp
+call c82/df3 9 64df9f8 64df9f8 bcmp
+call cce/c5f 4 2e3b720 2e3b720 <vote_maps::l1_map::L1Map<vote_maps::action::Text, vote_maps::action::Text> as core::cmp::PartialEq>::eq
+call ce8/c79 4 2e3b720 2e3b720 <vote_maps::l1_map::L1Map<vote_maps::action::Text, vote_maps::action::Text> as core::cmp::PartialEq>::eq
+call d02/d04 4 2e3a560 2e3a560 <vote_maps::l1_map::L1Map<base_types::Address, bool> as core::cmp::PartialEq>::eq
+call d7e/629 9 64df9f8 64df9f8 bcmp
+call e01/c16 9 64df9f8 64df9f8 bcmp
+call ec7/aca 9 64df9f8 64df9f8 bcmp
+call f08/f03 4 2e46010 2e46010 <vote_maps::action::OutcomeDeployOperation as core::cmp::PartialEq>::eq
+call f4e/f49 4 2e3abe0 2e3abe0 <vote_maps::l1_map::L1Map<vote_maps::action::PerpCoin, core::option::Option<vote_maps::action::Text>> as core::cmp::PartialEq>::eq
+call f65/f60 4 2e3a560 2e3a560 <vote_maps::l1_map::L1Map<base_types::Address, bool> as core::cmp::PartialEq>::eq
+call 1100/10fb 9 64df9f8 64df9f8 bcmp
+call 1191/118c 9 64df9f8 64df9f8 bcmp
+call 11d3/11ce 9 64df9f8 64df9f8 bcmp
+call 130c/130f 9 64df9f8 64df9f8 bcmp
+call 137e/1381 9 64df9f8 64df9f8 bcmp
+call 1508/150b 9 64df9f8 64df9f8 bcmp
+call 153c/153f 9 64df9f8 64df9f8 bcmp
+call 15ce/15d1 9 64df9f8 64df9f8 bcmp
+call 1619/161c 4 2e39880 2e39880 <vote_maps::l1_map::L1Map<base_types::Address, u64> as core::cmp::PartialEq>::eq
+call 165a/168d 9 64df9f8 64df9f8 bcmp
+call 169c/16cf 9 64df9f8 64df9f8 bcmp
+call 1743/1746 9 64df9f8 64df9f8 bcmp
+call 17f5/17f8 9 64df9f8 64df9f8 bcmp
+call 18b7/18ba 9 64df9f8 64df9f8 bcmp
+call 195d/1960 4 2e33410 2e33410 <vote_maps::action::BoleAmount as core::cmp::PartialEq>::eq
+call 1ab2/1ab5 9 64df9f8 64df9f8 bcmp
+call 1aeb/1aee 4 2e3b0b0 2e3b0b0 <vote_maps::l1_map::L1Map<vote_maps::action::Unvalidated<vote_maps::action::PerpCoin>, vote_maps::action::UnvalidatedReferenceOracleConfigChange> as core::cmp::PartialEq>::eq
+call 1b08/1b0b 4 2e39550 2e39550 <vote_maps::l1_map::L1Map<vote_maps::action::Index, vote_maps::action::UnvalidatedReferenceOracleConfigChange> as core::cmp::PartialEq>::eq
+call 1bb1/1bb4 9 64df9f8 64df9f8 bcmp
+call 1c75/1c78 9 64df9f8 64df9f8 bcmp
+call 1cb7/1cba 9 64df9f8 64df9f8 bcmp
+call 1d28/1d2b 9 64df9f8 64df9f8 bcmp
+call 1e51/1e54 4 2e35bf0 2e35bf0 <vote_maps::action::RateCurve as core::cmp::PartialEq>::eq
+call 1ebc/1ebf 9 64df9f8 64df9f8 bcmp
+call 1f04/1f07 9 64df9f8 64df9f8 bcmp
+call 23c6/23c9 9 64df9f8 64df9f8 bcmp
+call 23ec/23ef 4 23283a0 23283a0 <alloc::vec::Vec<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))> as core::ops::drop::Drop>::drop
+call 2409/240c 9 64df4a0 635de30 _rjem_sdallocx
+call 241f/2422 9 64e8190 37027b0 core::slice::sort::stable::driftsort_main::<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)), <[(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))]>::sort_by<vote_maps::has_duplicate_keys<vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)>::{closure#0}>::{closure#0}, alloc::vec::Vec<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>
+call 2441/2444 9 64df4a0 635de30 _rjem_sdallocx
+call 244a/244d 4 63f0a50 63f0a50 _Unwind_Resume
+call 2457/245a 4 2dee310 2dee310 core::ptr::drop_in_place::<alloc::vec::Vec<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>
+call 245e/2461 9 64df4c0 1680cab core::panicking::panic_in_cleanup
+call 246c/246f 4 2df04a0 2df04a0 core::ptr::drop_in_place::<alloc::collections::vec_deque::VecDeque<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>
+call 2474/2477 4 63f0a50 63f0a50 _Unwind_Resume
+call 2479/247c 9 64df4c0 1680cab core::panicking::panic_in_cleanup
+callee names and destinations 30 30
+rejected changed first instruction, branch condition and first table slot
+0x23aaa10 {'source': '0e945e48370e3a84d0dee07f4c880ceddcaa83e0b477206a725bccffb06c4234', 'target': '4d26cf24daf326ee21c16366743efb5c11214fccd88c2bd2385b381a4dea6f13', 'compiled': 405, 'linked': 405, 'raw': 360, 'fields': 12, 'outside': 357, 'differences': [], 'operands': {'function': 5, 'got-function': 6, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+0x24d7b60 {'source': '5499451e3294c4deaaa6abad6a426240cbd4abd3fbfb872a35f7b0ea7e676702', 'target': 'f56767ad27bcc65f95c2a8be9ba5c0ea7858d2f67b97ac17fdbd24e64a072ada', 'compiled': 354, 'linked': 354, 'raw': 328, 'fields': 8, 'outside': 322, 'differences': [], 'operands': {'got-external': 3, 'got-function': 3, 'function': 1, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+0x26cf250 {'source': '586f57318a09885f0626296de7a55df887ddfac851f481f8c4fa1a0eed12ae9e', 'target': '04ff1ae2f9ddd53f5b8ec50c520af7b8b0e24ba21bc28626d8d0a610d8c53bcf', 'compiled': 283, 'linked': 283, 'raw': 265, 'fields': 5, 'outside': 263, 'differences': [], 'operands': {'got-external': 2, 'function': 2, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+0x2e3a3b0 {'source': '5c654fed413f102ad73a67a67257aa88c6ac9839098637a283ef9b162ffb1dee', 'target': 'afe57ca954827169d74b566f1ba754215c051b867f9b548c9a5197ad68e13171', 'compiled': 922, 'linked': 425, 'status': 'length'}
+0x2e46e50 {'source': 'c885f2d2b932308e8ec643619e75cc9076d46c597560638a85fd4f4ce0d9d0d2', 'target': '7eb5fdedc43ac3f11572626e413bea913ebc0b262e167ef622aece60d0b80c82', 'compiled': 449, 'linked': 449, 'raw': 433, 'fields': 4, 'outside': 433, 'differences': [], 'operands': {'jump-table': 1, 'got-external': 2, 'function': 1}, 'bad': [], 'status': 'qualified'}
+0x24e6b20 {'source': 'c8ac9cd7f46953738745e63aee0e82ec7a35c1e6ccd0fa715ab1f0dea80f3010', 'target': 'c8ac9cd7f46953738745e63aee0e82ec7a35c1e6ccd0fa715ab1f0dea80f3010', 'compiled': 83, 'linked': 83, 'raw': 83, 'fields': 0, 'outside': 83, 'differences': [], 'operands': {}, 'bad': [], 'status': 'qualified'}
+0x2e3af20 {'source': '3eefa5aaa01069383f0141ca501a8e37cccbc67894390bd2375ac9b671a518b7', 'target': 'e256a80bccd48e7d47a0c6b5d8495f8235c93780ce378d1013c4f578b1126500', 'compiled': 812, 'linked': 399, 'status': 'length'}
+0x2e396f0 {'source': '40b0cd82dcd70caedadad3f17aac0b109b86cf4a61fbd70530b8d2f94be55b0b', 'target': '542bc12b2aa66f426e43185f66f4e7258ee524a1e3ad0792a87757d6718f7ee8', 'compiled': 794, 'linked': 399, 'status': 'length'}
+0x246d0a0 {'source': 'd4fb44eb60d0264a86b2ae6c68281f442ac34ddecda5cf64f59ea69ebdd64f3b', 'target': '472af3c7ef6c924f6fdb8f31ec936bd5f493d097b76fd55c035c7db48017ebc7', 'compiled': 933, 'linked': 1001, 'status': 'length'}
+0x2e3abe0 {'source': '5c654fed413f102ad73a67a67257aa88c6ac9839098637a283ef9b162ffb1dee', 'target': '80eba78f52cb8b5902935026f1f356bc2aeb83d646d9847bdf6289e96d4e5b44', 'compiled': 922, 'linked': 425, 'status': 'length'}
+0x2e3b720 {'source': '1c295331dccfb91a53489c99ee6ff5b81a8b613af368b8f036e223e1c5215d6c', 'target': '07a41db76caee6012bbf30c821b37e03af8b5069f5f41c62ffb302ff1fd65d68', 'compiled': 865, 'linked': 425, 'status': 'length'}
+0x2e3ad90 {'source': '3eefa5aaa01069383f0141ca501a8e37cccbc67894390bd2375ac9b671a518b7', 'target': 'd1ef3903a01fce32bb1eb629445c223221270816b779172be011cd116b621e1e', 'compiled': 812, 'linked': 399, 'status': 'length'}
+0x2e39ba0 {'source': 'ee8466f30fb02c5a01ed2dc69eb09e5b21f09a3951506b9723bf6de243c0d050', 'target': '99f2752071f531db832fb9d86a4e682ac7ea4bb68ddd75b54aca86064e9a9c90', 'compiled': 862, 'linked': 436, 'status': 'length'}
+0x2e3b8d0 {'source': 'd76ddaca2b285907fede28155a3c2be347ff8c250768b2173578f3fa764f984a', 'target': 'aeb8729fe39d5f8d36146bb6e28e54a528cc7fa20e9685b6141b14980ea1f9b0', 'compiled': 811, 'linked': 399, 'status': 'length'}
+0x2e3a220 {'source': '3b31d18c22faa231c6d2f56717225f96b076c3d5e7d4b137b07276a58ab47dee', 'target': 'f047ca1c430c24a9c22688f5d7de16c0c244f21529236360d42baaca6a87b554', 'compiled': 801, 'linked': 399, 'status': 'length'}
+0x2e3a560 {'source': '08afda644410a465ee35ccb02bea2f14d634493dabc61ae40b501a553384c1d3', 'target': 'd25cb8af53c1905e4a407eff0893b33d5733a6062c34f0902fc80f30713adaa4', 'compiled': 862, 'linked': 425, 'status': 'length'}
+0x2e46010 {'source': 'a730df3fe9a8bc09b00f9122775e6b9ac4e05b1437eb6977c47d63e62fc369a3', 'target': 'b2ebebfe7164bbf324342519f0f84b2c9e6616803f7bf161a1bf8c530fea9187', 'compiled': 1104, 'linked': 1241, 'status': 'length'}
+0x2e39880 {'source': '0be6977d543a94e558c8636548324efaefdff34c09d37f32a70993a84b068e68', 'target': 'db61d07c125911c457d5d114dfe846eafce5bcaef2679a3c71e9aeb31e5cc6bf', 'compiled': 830, 'linked': 399, 'status': 'length'}
+0x2e33410 {'source': '2b15d9abef4eed3a833d23e85c984dada28ccf0a06bd6a908705ec2f70b204b8', 'target': '763f31ea48d2bb09138f8c26da6a4eefe084ad578a4b53687df388547b81b6a8', 'compiled': 105, 'linked': 105, 'raw': 101, 'fields': 1, 'outside': 101, 'differences': [], 'operands': {'got-external': 1}, 'bad': [], 'status': 'qualified'}
+0x2e3b0b0 {'source': '964139fce64d5916ac47fe0633559d47ea76bd3a30842557742dd3e422644b45', 'target': 'e0c2ccf7adbd98fbd83a0516aa1d0799d6cea5ba9098ef5c1b40f42bd45fd254', 'compiled': 1066, 'linked': 407, 'status': 'length'}
+0x2e39550 {'source': '29d0e6b341d9240147dfb0ea25fec60b7f80ce0a92205c050211d99719c5b7dd', 'target': '177a40eee3711458e08ca3ebdc2726c23932e110521d12dcbda835d646b3c159', 'compiled': 1018, 'linked': 401, 'status': 'length'}
+0x2e35bf0 {'source': 'eebaa2504b84b11c31190832b1199f09021170616735cb7ddb48eb7201de88dc', 'target': 'bdea205b66c5ab033c1abdae6c892f863aaca7fbdff89931470f8bcbd1b53cab', 'compiled': 144, 'linked': 144, 'raw': 128, 'fields': 4, 'outside': 128, 'differences': [], 'operands': {'got-external': 4}, 'bad': [], 'status': 'qualified'}
+0x23283a0 {'source': 'b64860cf38c8a40afc63186842aa372bd3012dd69fee88886e21aa59d4432a98', 'target': '4566e8f0a9695277f4aa266bb190646195e9d0619a2c1a055a9939dedae0ee26', 'compiled': 119, 'linked': 151, 'status': 'length'}
+0x37027b0 {'source': '5fdccdde75a331ac0aeb196019d8d1768e17231eb5b0990ede48e6d3f0905bec', 'target': '476878932d9a2ea80fc7dbe432caf68231e15b6d15644b61abc6cce0388bcfad', 'compiled': 258, 'linked': 258, 'raw': 227, 'fields': 8, 'outside': 226, 'differences': [], 'operands': {'got-function': 5, 'function': 2, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+0x2dee310 {'source': '5033f3723a47a6a6e3687537ee7b2a138a623d4eec08ba90a1385e471fb2f557', 'target': 'db7e6c91a1cce8b5a6714852f947f0f94b9c5a2b8ceac817bda355e5613577cc', 'compiled': 194, 'linked': 241, 'status': 'length'}
+0x2df04a0 {'source': '31d58f1a9448c51f6c0caebb4898cf22c0718dad75bc828ec1587b088a19ff63', 'target': 'c5ec16b79354667f186b8451f66d5783b66e2086f46a26faa48537511d7bd639', 'compiled': 92, 'linked': 92, 'raw': 76, 'fields': 4, 'outside': 76, 'differences': [], 'operands': {'function': 1, 'got-function': 2, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+helper totals 26 9
+vote_maps::from_unique_rows::<vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)>
+9343 22c71a860381bdf788eb27ada40cd345f0b46fb4c67cf8b6657fc718a3a29b0f
+9346 6a5eba58abf2aa0576f62ea1f949d705977289961b0e5f544a6614e2858dcd14
+raw aligned equal 1034 trailing 3
+LSDA ff9b41013a008a0100008a010ce44800e60115cf4800b206db2fd14800e94708aa4800944811cf4800a5482f0000d44808de4801e7480af94801f1480e00007f0000000000000000 ff9b41013a008a0100008a010ce74800e60115d24800b506db2fd44800ec4708ad4800974811d24800a8482f0000d74808e14801ea480afc4801f4480e00007f0000000000000000
+0x615474 113 54c/504 103/103 b6d/b34 54c/504 103/103 54c/504 7f0/751 b87/bc0 8b8/8f3 184/184 7bc/71d 103/103 6e9/68a 103/103 7d6/737 103/103 b53/b1a cf2/cf4 23d9/23dc 89e/8d9 cbe/c4f cd8/c69 d0c/e2f 184/184 54c/504 1b4/1b4 71d/c83 1b4/1b4 1b4/1b4 184/184 aa4/d0e 103/103 8d2/7ff e73/a76 c13/d84 d58/603 3b9/6a4 1b4/1b4 a7d/af3 5e7/99f 23d9/23dc e3a/eba dc5/bda 9c6/e7b 103/103 103/103 103/103 184/184 1b4/1b4 78e/3bc 103/103 103/103 ea1/aa4 184/184 506/4be 294/255 1b4/1b4 184/184 184/184 103/103 103/103 294/255 184/184 184/184 567/51f 1f1/1f1 1f1/1f1 1f1/1f1 1f1/1f1 184/184 703/670 9ac/90d f0f/f0a 184/184 184/184 a05/927 184/184 432/3ea 19a/19a 23d9/23dc 5c1/579 10da/10d5 19a/19a 19a/19a ef8/ef3 10da/10d5 bc7/b74 f77/f72 4eb/4a3 ba1/b4e b1a/a3d 19a/19a f55/f50 685/59f 33c/33f 10da/10d5 2ae/2b1 10da/10d5 10da/10d5 1044/103f 322/325 1094/108f f3e/f39 19a/19a 231/231 4d6/48e 231/231 396/399 4eb/4a3 884/7e5 1113/110e 19a/19a 19a/19a
+0x615638 18 184/184 466/41e 506/4be 19a0/19a3 184/184 184/184 184/184 54c/504 1913/1916 184/184 184/184 103/103 103/103 103/103 1967/196a 103/103 18f8/18fb 4d6/48e
+0x615680 6 15e1/15e4 a63/985 1609/160c 23d9/23dc 23d9/23dc a63/985
+paired 1861 plus forwarding jumps +1256 / +aee, jne +1250 versus je +124b
+call 60/60 4 23aaa10 23aaa10 <alloc::collections::btree::map::BTreeMap<vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)> as core::iter::traits::collect::FromIterator<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>::from_iter::<alloc::vec::into_iter::IntoIter<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>
+call 91/91 4 24d7b60 24d7b60 <alloc::collections::vec_deque::VecDeque<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>::shrink_to
+call f6/f6 4 26cf250 26cf250 core::slice::sort::shared::smallsort::insertion_sort_shift_left::<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)), <[(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))]>::sort_by<vote_maps::has_duplicate_keys<vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)>::{closure#0}>::{closure#0}>
+call 284/29e 9 64df9f8 64df9f8 bcmp
+call 332/335 4 2e3a3b0 2e3a3b0 <vote_maps::l1_map::L1Map<vote_maps::action::Text, core::option::Option<vote_maps::action::Text>> as core::cmp::PartialEq>::eq
+call 38c/38f 4 2e46e50 2e46e50 <vote_maps::action::ValidatorL1VoteAction as core::cmp::PartialEq>::eq
+call 3f5/6e0 4 24e6b20 24e6b20 <vote_maps::action::User as core::slice::cmp::SlicePartialEq<vote_maps::action::User>>::equal_same_length
+call 428/713 4 24e6b20 24e6b20 <vote_maps::action::User as core::slice::cmp::SlicePartialEq<vote_maps::action::User>>::equal_same_length
+call 6c0/5da 9 64df9f8 64df9f8 bcmp
+call 6f9/69a 4 2e3af20 2e3af20 <vote_maps::l1_map::L1Map<vote_maps::action::Text, bool> as core::cmp::PartialEq>::eq
+call 713/680 4 2e396f0 2e396f0 <vote_maps::l1_map::L1Map<vote_maps::action::Index, bool> as core::cmp::PartialEq>::eq
+call 7cc/72d 4 246d0a0 246d0a0 <alloc::collections::btree::map::BTreeMap<u32, alloc::collections::btree::set_val::SetValZST> as core::cmp::PartialEq>::eq
+call 7e6/747 4 2e3af20 2e3af20 <vote_maps::l1_map::L1Map<vote_maps::action::Text, bool> as core::cmp::PartialEq>::eq
+call 816/777 9 64df9f8 64df9f8 bcmp
+call 894/7f5 4 2e3abe0 2e3abe0 <vote_maps::l1_map::L1Map<vote_maps::action::PerpCoin, core::option::Option<vote_maps::action::Text>> as core::cmp::PartialEq>::eq
+call 8ae/8e9 4 2e3b720 2e3b720 <vote_maps::l1_map::L1Map<vote_maps::action::Text, vote_maps::action::Text> as core::cmp::PartialEq>::eq
+call 8c8/903 4 2e3ad90 2e3ad90 <vote_maps::l1_map::L1Map<vote_maps::action::Text, u8> as core::cmp::PartialEq>::eq
+call 9bc/91d 4 2e396f0 2e396f0 <vote_maps::l1_map::L1Map<vote_maps::action::Index, bool> as core::cmp::PartialEq>::eq
+call b63/b2a 4 2e39ba0 2e39ba0 <vote_maps::l1_map::L1Map<vote_maps::action::Hash, bool> as core::cmp::PartialEq>::eq
+call b7d/b44 4 2e3b8d0 2e3b8d0 <vote_maps::l1_map::L1Map<vote_maps::action::Text, u64> as core::cmp::PartialEq>::eq
+call b97/bd0 4 2e3a220 2e3a220 <vote_maps::l1_map::L1Map<vote_maps::action::Text, u32> as core::cmp::PartialEq>::eq
+call c4e/dbf 9 64df9f8 64df9f8 bcmp
+call c82/df3 9 64df9f8 64df9f8 bcmp
+call cce/c5f 4 2e3b720 2e3b720 <vote_maps::l1_map::L1Map<vote_maps::action::Text, vote_maps::action::Text> as core::cmp::PartialEq>::eq
+call ce8/c79 4 2e3b720 2e3b720 <vote_maps::l1_map::L1Map<vote_maps::action::Text, vote_maps::action::Text> as core::cmp::PartialEq>::eq
+call d02/d04 4 2e3a560 2e3a560 <vote_maps::l1_map::L1Map<base_types::Address, bool> as core::cmp::PartialEq>::eq
+call d7e/629 9 64df9f8 64df9f8 bcmp
+call e01/c16 9 64df9f8 64df9f8 bcmp
+call ec7/aca 9 64df9f8 64df9f8 bcmp
+call f08/f03 4 2e46010 2e46010 <vote_maps::action::OutcomeDeployOperation as core::cmp::PartialEq>::eq
+call f4e/f49 4 2e3abe0 2e3abe0 <vote_maps::l1_map::L1Map<vote_maps::action::PerpCoin, core::option::Option<vote_maps::action::Text>> as core::cmp::PartialEq>::eq
+call f65/f60 4 2e3a560 2e3a560 <vote_maps::l1_map::L1Map<base_types::Address, bool> as core::cmp::PartialEq>::eq
+call 1100/10fb 9 64df9f8 64df9f8 bcmp
+call 1191/118c 9 64df9f8 64df9f8 bcmp
+call 11d3/11ce 9 64df9f8 64df9f8 bcmp
+call 130c/130f 9 64df9f8 64df9f8 bcmp
+call 137e/1381 9 64df9f8 64df9f8 bcmp
+call 1508/150b 9 64df9f8 64df9f8 bcmp
+call 153c/153f 9 64df9f8 64df9f8 bcmp
+call 15ce/15d1 9 64df9f8 64df9f8 bcmp
+call 1619/161c 4 2e39880 2e39880 <vote_maps::l1_map::L1Map<base_types::Address, u64> as core::cmp::PartialEq>::eq
+call 165a/168d 9 64df9f8 64df9f8 bcmp
+call 169c/16cf 9 64df9f8 64df9f8 bcmp
+call 1743/1746 9 64df9f8 64df9f8 bcmp
+call 17f5/17f8 9 64df9f8 64df9f8 bcmp
+call 18b7/18ba 9 64df9f8 64df9f8 bcmp
+call 195d/1960 4 2e33410 2e33410 <vote_maps::action::BoleAmount as core::cmp::PartialEq>::eq
+call 1ab2/1ab5 9 64df9f8 64df9f8 bcmp
+call 1aeb/1aee 4 2e3b0b0 2e3b0b0 <vote_maps::l1_map::L1Map<vote_maps::action::Unvalidated<vote_maps::action::PerpCoin>, vote_maps::action::UnvalidatedReferenceOracleConfigChange> as core::cmp::PartialEq>::eq
+call 1b08/1b0b 4 2e39550 2e39550 <vote_maps::l1_map::L1Map<vote_maps::action::Index, vote_maps::action::UnvalidatedReferenceOracleConfigChange> as core::cmp::PartialEq>::eq
+call 1bb1/1bb4 9 64df9f8 64df9f8 bcmp
+call 1c75/1c78 9 64df9f8 64df9f8 bcmp
+call 1cb7/1cba 9 64df9f8 64df9f8 bcmp
+call 1d28/1d2b 9 64df9f8 64df9f8 bcmp
+call 1e51/1e54 4 2e35bf0 2e35bf0 <vote_maps::action::RateCurve as core::cmp::PartialEq>::eq
+call 1ebc/1ebf 9 64df9f8 64df9f8 bcmp
+call 1f04/1f07 9 64df9f8 64df9f8 bcmp
+call 23c6/23c9 9 64df9f8 64df9f8 bcmp
+call 23ec/23ef 4 23283a0 23283a0 <alloc::vec::Vec<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))> as core::ops::drop::Drop>::drop
+call 2409/240c 9 64df4a0 635de30 _rjem_sdallocx
+call 241f/2422 9 64e8190 37027b0 core::slice::sort::stable::driftsort_main::<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)), <[(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))]>::sort_by<vote_maps::has_duplicate_keys<vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)>::{closure#0}>::{closure#0}, alloc::vec::Vec<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>
+call 2441/2444 9 64df4a0 635de30 _rjem_sdallocx
+call 244a/244d 4 63f0a50 63f0a50 _Unwind_Resume
+call 2457/245a 4 2dee310 2dee310 core::ptr::drop_in_place::<alloc::vec::Vec<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>
+call 245e/2461 9 64df4c0 1680cab core::panicking::panic_in_cleanup
+call 246c/246f 4 2df04a0 2df04a0 core::ptr::drop_in_place::<alloc::collections::vec_deque::VecDeque<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>
+call 2474/2477 4 63f0a50 63f0a50 _Unwind_Resume
+call 2479/247c 9 64df4c0 1680cab core::panicking::panic_in_cleanup
+callee names and destinations 30 30
+rejected changed first instruction, branch condition and first table slot
+0x23aaa10 {'source': '0e945e48370e3a84d0dee07f4c880ceddcaa83e0b477206a725bccffb06c4234', 'target': '4d26cf24daf326ee21c16366743efb5c11214fccd88c2bd2385b381a4dea6f13', 'compiled': 405, 'linked': 405, 'raw': 360, 'fields': 12, 'outside': 357, 'differences': [], 'operands': {'function': 5, 'got-function': 6, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+0x24d7b60 {'source': '5499451e3294c4deaaa6abad6a426240cbd4abd3fbfb872a35f7b0ea7e676702', 'target': 'f56767ad27bcc65f95c2a8be9ba5c0ea7858d2f67b97ac17fdbd24e64a072ada', 'compiled': 354, 'linked': 354, 'raw': 328, 'fields': 8, 'outside': 322, 'differences': [], 'operands': {'got-external': 3, 'got-function': 3, 'function': 1, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+0x26cf250 {'source': '586f57318a09885f0626296de7a55df887ddfac851f481f8c4fa1a0eed12ae9e', 'target': '04ff1ae2f9ddd53f5b8ec50c520af7b8b0e24ba21bc28626d8d0a610d8c53bcf', 'compiled': 283, 'linked': 283, 'raw': 265, 'fields': 5, 'outside': 263, 'differences': [], 'operands': {'got-external': 2, 'function': 2, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+0x2e3a3b0 {'source': '5c654fed413f102ad73a67a67257aa88c6ac9839098637a283ef9b162ffb1dee', 'target': 'afe57ca954827169d74b566f1ba754215c051b867f9b548c9a5197ad68e13171', 'compiled': 922, 'linked': 425, 'status': 'length'}
+0x2e46e50 {'source': 'c885f2d2b932308e8ec643619e75cc9076d46c597560638a85fd4f4ce0d9d0d2', 'target': '7eb5fdedc43ac3f11572626e413bea913ebc0b262e167ef622aece60d0b80c82', 'compiled': 449, 'linked': 449, 'raw': 433, 'fields': 4, 'outside': 433, 'differences': [], 'operands': {'jump-table': 1, 'got-external': 2, 'function': 1}, 'bad': [], 'status': 'qualified'}
+0x24e6b20 {'source': 'c8ac9cd7f46953738745e63aee0e82ec7a35c1e6ccd0fa715ab1f0dea80f3010', 'target': 'c8ac9cd7f46953738745e63aee0e82ec7a35c1e6ccd0fa715ab1f0dea80f3010', 'compiled': 83, 'linked': 83, 'raw': 83, 'fields': 0, 'outside': 83, 'differences': [], 'operands': {}, 'bad': [], 'status': 'qualified'}
+0x2e3af20 {'source': '3eefa5aaa01069383f0141ca501a8e37cccbc67894390bd2375ac9b671a518b7', 'target': 'e256a80bccd48e7d47a0c6b5d8495f8235c93780ce378d1013c4f578b1126500', 'compiled': 812, 'linked': 399, 'status': 'length'}
+0x2e396f0 {'source': '40b0cd82dcd70caedadad3f17aac0b109b86cf4a61fbd70530b8d2f94be55b0b', 'target': '542bc12b2aa66f426e43185f66f4e7258ee524a1e3ad0792a87757d6718f7ee8', 'compiled': 794, 'linked': 399, 'status': 'length'}
+0x246d0a0 {'source': 'd4fb44eb60d0264a86b2ae6c68281f442ac34ddecda5cf64f59ea69ebdd64f3b', 'target': '472af3c7ef6c924f6fdb8f31ec936bd5f493d097b76fd55c035c7db48017ebc7', 'compiled': 933, 'linked': 1001, 'status': 'length'}
+0x2e3abe0 {'source': '5c654fed413f102ad73a67a67257aa88c6ac9839098637a283ef9b162ffb1dee', 'target': '80eba78f52cb8b5902935026f1f356bc2aeb83d646d9847bdf6289e96d4e5b44', 'compiled': 922, 'linked': 425, 'status': 'length'}
+0x2e3b720 {'source': '1c295331dccfb91a53489c99ee6ff5b81a8b613af368b8f036e223e1c5215d6c', 'target': '07a41db76caee6012bbf30c821b37e03af8b5069f5f41c62ffb302ff1fd65d68', 'compiled': 865, 'linked': 425, 'status': 'length'}
+0x2e3ad90 {'source': '3eefa5aaa01069383f0141ca501a8e37cccbc67894390bd2375ac9b671a518b7', 'target': 'd1ef3903a01fce32bb1eb629445c223221270816b779172be011cd116b621e1e', 'compiled': 812, 'linked': 399, 'status': 'length'}
+0x2e39ba0 {'source': 'ee8466f30fb02c5a01ed2dc69eb09e5b21f09a3951506b9723bf6de243c0d050', 'target': '99f2752071f531db832fb9d86a4e682ac7ea4bb68ddd75b54aca86064e9a9c90', 'compiled': 862, 'linked': 436, 'status': 'length'}
+0x2e3b8d0 {'source': 'd76ddaca2b285907fede28155a3c2be347ff8c250768b2173578f3fa764f984a', 'target': 'aeb8729fe39d5f8d36146bb6e28e54a528cc7fa20e9685b6141b14980ea1f9b0', 'compiled': 811, 'linked': 399, 'status': 'length'}
+0x2e3a220 {'source': '3b31d18c22faa231c6d2f56717225f96b076c3d5e7d4b137b07276a58ab47dee', 'target': 'f047ca1c430c24a9c22688f5d7de16c0c244f21529236360d42baaca6a87b554', 'compiled': 801, 'linked': 399, 'status': 'length'}
+0x2e3a560 {'source': '08afda644410a465ee35ccb02bea2f14d634493dabc61ae40b501a553384c1d3', 'target': 'd25cb8af53c1905e4a407eff0893b33d5733a6062c34f0902fc80f30713adaa4', 'compiled': 862, 'linked': 425, 'status': 'length'}
+0x2e46010 {'source': 'a730df3fe9a8bc09b00f9122775e6b9ac4e05b1437eb6977c47d63e62fc369a3', 'target': 'b2ebebfe7164bbf324342519f0f84b2c9e6616803f7bf161a1bf8c530fea9187', 'compiled': 1104, 'linked': 1241, 'status': 'length'}
+0x2e39880 {'source': '0be6977d543a94e558c8636548324efaefdff34c09d37f32a70993a84b068e68', 'target': 'db61d07c125911c457d5d114dfe846eafce5bcaef2679a3c71e9aeb31e5cc6bf', 'compiled': 830, 'linked': 399, 'status': 'length'}
+0x2e33410 {'source': '2b15d9abef4eed3a833d23e85c984dada28ccf0a06bd6a908705ec2f70b204b8', 'target': '763f31ea48d2bb09138f8c26da6a4eefe084ad578a4b53687df388547b81b6a8', 'compiled': 105, 'linked': 105, 'raw': 101, 'fields': 1, 'outside': 101, 'differences': [], 'operands': {'got-external': 1}, 'bad': [], 'status': 'qualified'}
+0x2e3b0b0 {'source': '964139fce64d5916ac47fe0633559d47ea76bd3a30842557742dd3e422644b45', 'target': 'e0c2ccf7adbd98fbd83a0516aa1d0799d6cea5ba9098ef5c1b40f42bd45fd254', 'compiled': 1066, 'linked': 407, 'status': 'length'}
+0x2e39550 {'source': '29d0e6b341d9240147dfb0ea25fec60b7f80ce0a92205c050211d99719c5b7dd', 'target': '177a40eee3711458e08ca3ebdc2726c23932e110521d12dcbda835d646b3c159', 'compiled': 1018, 'linked': 401, 'status': 'length'}
+0x2e35bf0 {'source': 'eebaa2504b84b11c31190832b1199f09021170616735cb7ddb48eb7201de88dc', 'target': 'bdea205b66c5ab033c1abdae6c892f863aaca7fbdff89931470f8bcbd1b53cab', 'compiled': 144, 'linked': 144, 'raw': 128, 'fields': 4, 'outside': 128, 'differences': [], 'operands': {'got-external': 4}, 'bad': [], 'status': 'qualified'}
+0x23283a0 {'source': 'b64860cf38c8a40afc63186842aa372bd3012dd69fee88886e21aa59d4432a98', 'target': '4566e8f0a9695277f4aa266bb190646195e9d0619a2c1a055a9939dedae0ee26', 'compiled': 119, 'linked': 151, 'status': 'length'}
+0x37027b0 {'source': '5fdccdde75a331ac0aeb196019d8d1768e17231eb5b0990ede48e6d3f0905bec', 'target': '476878932d9a2ea80fc7dbe432caf68231e15b6d15644b61abc6cce0388bcfad', 'compiled': 258, 'linked': 258, 'raw': 227, 'fields': 8, 'outside': 226, 'differences': [], 'operands': {'got-function': 5, 'function': 2, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+0x2dee310 {'source': '5033f3723a47a6a6e3687537ee7b2a138a623d4eec08ba90a1385e471fb2f557', 'target': 'db7e6c91a1cce8b5a6714852f947f0f94b9c5a2b8ceac817bda355e5613577cc', 'compiled': 194, 'linked': 241, 'status': 'length'}
+0x2df04a0 {'source': '31d58f1a9448c51f6c0caebb4898cf22c0718dad75bc828ec1587b088a19ff63', 'target': 'c5ec16b79354667f186b8451f66d5783b66e2086f46a26faa48537511d7bd639', 'compiled': 92, 'linked': 92, 'raw': 76, 'fields': 4, 'outside': 76, 'differences': [], 'operands': {'function': 1, 'got-function': 2, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+helper totals 26 9

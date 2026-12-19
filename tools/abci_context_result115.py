@@ -475,6 +475,9 @@ def take_pending(word):
 def roll_bucket(word, multiplier, shift, step):
     if type(word) is not int or not 0 <= word <= MASK64:
         raise ValueError('word outside unsigned 64-bit range')
+    if (type(multiplier) is not int or type(shift) is not int
+            or type(step) is not int):
+        raise ValueError('bucket constants must be exact int')
     previous = word - int(word != 0)
     return ((previous * multiplier) >> (64 + shift)) * step
 

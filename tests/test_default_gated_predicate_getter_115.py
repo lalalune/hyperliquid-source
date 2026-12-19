@@ -188,6 +188,31 @@ def test_malformed_field30_unread_on_default_arm():
     assert out[0] == 0
 
 
+def test_out_must_be_one_element_list():
+    # ``out`` mirrors the rsi pointer as a one-element list: a
+    # dict silently took the store at key 0, an empty list crashed
+    # with IndexError after the override had already been called,
+    # and a longer list was accepted.
+    calls = []
+
+    def override(obj, arg):
+        calls.append(arg)
+        return 1
+
+    for bad_out in ({}, [], [None, None], "x"):
+        for slot in (DEFAULT_SLOT, override):
+            try:
+                predicate_getter({"field788": member(slot)}, bad_out)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("out=%r not refused" % (bad_out,))
+    assert calls == []  # refused before the override ever ran
+    out = [None]
+    assert predicate_getter({"field788": member(override, field30=0)}, out) == 1
+    assert out[0] == 1 and calls == [0x40]
+
+
 def test_packet_records():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task_id"] == "RE-001"

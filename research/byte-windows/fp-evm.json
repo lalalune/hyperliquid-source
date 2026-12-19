@@ -15890,6 +15890,249 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-evm-pool-queue-42124c0",
+      "label": "EVM pool priority heap from the lowest nonce per nonempty account",
+      "target": "node115",
+      "component": "evm",
+      "start": 69280960,
+      "end": 69281652,
+      "target_body_sha256": "d7f8570468ec11276ef59ed065020834c6e5d1dbf5d16566fe714ec780db95aa",
+      "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
+      "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
+      "evidence": "research/work-items/RE-001-node115-evm-pool-queue/records.json",
+      "source": {
+        "path": "research/work-items/RE-001-node115-evm-pool-queue/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 692,
+        "body_sha256": "d56f23d494a3c1ca52ea2913a100c7bb770c8cb4677914fa4ca1bd9985b4f16a"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-evm-pool-queue/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-pretty-block-4212780",
+      "target": "node115",
+      "component": "evm",
+      "label": "evm PrettyFormatter serialize Reth115Block (0x4212780)",
+      "start": 69281664,
+      "end": 69282632,
+      "target_body_sha256": "7450e3e53a7e61059bdeac61a5c510dff36ed17ff99ba12d2c789e874dd718e5",
+      "source": {
+        "path": "research/work-items/RE-011-evm-pretty-4212780/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 968,
+        "body_sha256": "c973d235988e496b9ae671a5b01fb3ca53180abb19c65c393ee2d7545b1a3c0e"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+      "evidence": "research/work-items/RE-011-evm-pretty-4212780/census.json",
+      "boundary_basis": "Complete node 115 FDE, direct calls and equal-length post-ThinLTO STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-pretty-4212780/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-pretty-block-44f1570",
+      "target": "node115",
+      "component": "evm",
+      "label": "evm PrettyFormatter serialize SealedHeader (0x44f1570)",
+      "start": 72291696,
+      "end": 72292450,
+      "target_body_sha256": "c61740ed37a1486798cf0d78e9c25ec3533eeb1c6491dd87f2f4ff486eb6b22b",
+      "source": {
+        "path": "research/work-items/RE-011-evm-pretty-4212780/bodies.bin",
+        "encoding": "binary",
+        "offset": 1716,
+        "length": 754,
+        "body_sha256": "13bd102ed1b99eff6dcb1ad1d07352de02aaf9176285f6c8d91bd62e4c2ea3d1"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+      "evidence": "research/work-items/RE-011-evm-pretty-4212780/census.json",
+      "boundary_basis": "Complete node 115 FDE, direct calls and equal-length post-ThinLTO STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-pretty-4212780/census.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-archive-rmp-5af60d0",
+      "target": "node115",
+      "component": "evm",
+      "label": "EVM BlockAndReceipts MessagePack via nested L1Map (0x5af60d0)",
+      "start": 95379664,
+      "end": 95380197,
+      "target_body_sha256": "df45efee46f08cb5ad02f7f71339714b970fe650e69847cbe689bf2173d6d71f",
+      "source": {
+        "path": "research/work-items/RE-011-evm-archive-rmp-5af60d0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 533,
+        "body_sha256": "ea39db2b804242f35657da7686e047a0f01489697fecd23de6fa332b4323378e"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+      "evidence": "research/work-items/RE-011-evm-archive-rmp-5af60d0/census.json",
+      "boundary_basis": "Complete #115 FDE, calls at 0x5828c54 and 0x5828d26, equal STT_FUNC and CFI",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-archive-rmp-5af60d0/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-pool-prune-42114e0",
+      "label": "EVM pool prune by inclusive per-address nonce limit",
+      "target": "node115",
+      "component": "evm",
+      "start": 69276896,
+      "end": 69278157,
+      "target_body_sha256": "d0be6c0182b070831ffb5cb46262d06e4063cdb6278918fdf58517d1e1eec6b5",
+      "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
+      "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
+      "evidence": "research/work-items/RE-001-node115-evm-pool-prune/records.json",
+      "source": {
+        "path": "research/work-items/RE-001-node115-evm-pool-prune/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1261,
+        "body_sha256": "80ce500904ba501a8ff52efbab3be19ab4afd9cbbac8cb841d50e9d3b1fb1286"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-evm-pool-prune/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-archive-json-5af7b60",
+      "component": "evm",
+      "target": "node115",
+      "label": "EVM Reth115 block PrettyFormatter writer (0x5af7b60)",
+      "start": 95386464,
+      "end": 95387593,
+      "target_body_sha256": "00f48b57ad3975fdd659fcfe7df29a5c76f792cd84e69938c0c66de4619ee5fa",
+      "source": {
+        "path": "research/work-items/RE-011-evm-archive-json-5af7b60/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1129,
+        "body_sha256": "ef7441ab231dc6e235cba2503a937e1f15563f86c50ee7caab790987535b4fd2"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+      "evidence": "research/work-items/RE-011-evm-archive-json-5af7b60/census.json",
+      "boundary_basis": "Complete #115 FDE with caller edge, equal STT_FUNC extent, CFI and LSDA",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-archive-json-5af7b60/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-archive-json-5af7fd0",
+      "component": "evm",
+      "target": "node115",
+      "label": "EVM Reth115 block CompactFormatter writer (0x5af7fd0)",
+      "start": 95387600,
+      "end": 95388346,
+      "target_body_sha256": "3d639e1a5e18349732ee97afb17ccdbe84f7725d2cb44aeb6a31e94e17b49fd4",
+      "source": {
+        "path": "research/work-items/RE-011-evm-archive-json-5af7b60/bodies.bin",
+        "encoding": "binary",
+        "offset": 1129,
+        "length": 746,
+        "body_sha256": "506c2f789c9ba983574bc759a01674e7c975f9a9955212b8542a808bab404596"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+      "evidence": "research/work-items/RE-011-evm-archive-json-5af7b60/census.json",
+      "boundary_basis": "Complete #115 FDE with caller edge, equal STT_FUNC extent, CFI and LSDA",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-archive-json-5af7b60/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-archive-fields-5b63d50",
+      "component": "evm",
+      "target": "node115",
+      "label": "EVM SealedHeader wire pretty JSON (0x5b63d50)",
+      "start": 95829328,
+      "end": 95829795,
+      "target_body_sha256": "45d3b028674530709f65013cb1a786e160debd40e33ac741f6e084a981777487",
+      "source": {
+        "path": "research/work-items/RE-011-evm-archive-fields-5b63d50/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 467,
+        "body_sha256": "9e2bac4bf019955508b9dc185ed3c9e191f780949611d8e9d36b93e859ae12a9"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+      "evidence": "research/work-items/RE-011-evm-archive-fields-5b63d50/census.json",
+      "boundary_basis": "Full #115 FDE and CFI, direct edge from 0x5af7b60 and equal STT_FUNC extent",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-archive-fields-5b63d50/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-archive-fields-5b5f2d0",
+      "component": "evm",
+      "target": "node115",
+      "label": "EVM BlockBody wire pretty JSON (0x5b5f2d0)",
+      "start": 95810256,
+      "end": 95810572,
+      "target_body_sha256": "3425412688b8ea07e03a1b3f4e5eeba739e3b256e1264d9f95cfa8f0905a25ca",
+      "source": {
+        "path": "research/work-items/RE-011-evm-archive-fields-5b63d50/bodies.bin",
+        "encoding": "binary",
+        "offset": 467,
+        "length": 316,
+        "body_sha256": "629f20dd5102302db8b3bc2cea11ca5cf03a1aacd4abc441fcce455e20fdcb9e"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+      "evidence": "research/work-items/RE-011-evm-archive-fields-5b63d50/census.json",
+      "boundary_basis": "Full #115 FDE and CFI, direct edge from 0x5af7b60 and equal STT_FUNC extent",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-archive-fields-5b63d50/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
     }
   ]
 }

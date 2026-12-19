@@ -1,0 +1,87 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "windows": [
+    {
+      "id": "node115-re006-convert-3b83d70",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 62406000,
+      "end": 62406417,
+      "label": "OrderWire::try_from with owned price and size (0x3b83d70)",
+      "target_body_sha256": "96da779034b6581411f5b77f395dbbb3c1546de46d720f1cdbf1a90da5e7ffef",
+      "source_kind": "Independent Rust 1.95.0 rebuild",
+      "source": {
+        "path": "research/work-items/RE-006-order-convert-3b83d70/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "96da779034b6581411f5b77f395dbbb3c1546de46d720f1cdbf1a90da5e7ffef"
+      },
+      "boundary_basis": "Complete #115 FDE, CFI, LSDA and post-ThinLTO STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-order-convert-3b83d70/windows.json",
+      "relocations": null
+    }
+  ],
+  "raw_sha256": "5162f04346f0165adb1951193cdf81aeeae1e2a9e0c56de33af9baf819f3b608",
+  "differences": [
+    56,
+    57,
+    58,
+    59,
+    89,
+    90,
+    91,
+    92,
+    276,
+    277,
+    278,
+    279,
+    405,
+    406,
+    407,
+    408,
+    413,
+    414,
+    415,
+    416
+  ],
+  "fields": [
+    {
+      "offset": 56,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCs5piGpbQXcuE_12deps_content5types12parse_scaled",
+      "address": 105794816
+    },
+    {
+      "offset": 89,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCs5piGpbQXcuE_12deps_content5types12parse_scaled",
+      "address": 105794816
+    },
+    {
+      "offset": 276,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_rjem_je_sdallocx",
+      "address": 105772192
+    },
+    {
+      "offset": 405,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_rjem_je_sdallocx",
+      "address": 105772192
+    },
+    {
+      "offset": 413,
+      "type": 4,
+      "addend": -4,
+      "symbol": "_Unwind_Resume",
+      "address": 104794704
+    }
+  ]
+}

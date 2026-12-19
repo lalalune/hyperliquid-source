@@ -63,3 +63,20 @@ $ objdump -d --no-show-raw-insn artifacts/node/115/hl-node | grep -E "# 6465188 
 objdump sites 34, objdump alloc users 34
 $ grep ^0x6465188 research/work-items/RE-002-node115-alloc-call-closure/data-refs.tsv
 0x6465188	24	panic location	0	rust-alloc	34
+$ python3 research/work-items/RE-002-node115-alloc-call-closure/got.py --refresh
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "slot_sites": {"relative": 37552, "glob_dat": 12729, "other_rela": 0}, "not_slot": {"memory-not-rip": 251, "register": 8327}, "internal_targets": 812, "targets_by_kind": {"registered-start": 802, "unregistered-fde": 10}, "registered_by_owner": {"action-wire": 1, "foundation": 3, "native-libraries": 10, "rust-alloc": 326, "rust-core": 438, "rust-std": 9, "storage": 1, "vendored-crates": 14}, "unregistered_bytes": 9406}
+unregistered 0x1548bb0 crate:chrono 909 callers 4
+unregistered 0x176d6c0 sysroot:std 5588 callers 1
+unregistered 0x2e8a280 sysroot:alloc 107 callers 1
+unregistered 0x36aec00 component:action-wire 865 callers 1
+unregistered 0x36ea6f0 unknown 239 callers 3
+unregistered 0x4f407c0 unknown 284 callers 1
+unregistered 0x4f40a30 unknown 258 callers 1
+unregistered 0x4f412d0 unknown 258 callers 1
+unregistered 0x4f43e70 unknown 331 callers 1
+unregistered 0x5be8ff0 unknown 567 callers 3
+got.py: OK
+exit 0
+$ python3 research/work-items/RE-002-node115-alloc-call-closure/got.py
+got.py: OK
+exit 0

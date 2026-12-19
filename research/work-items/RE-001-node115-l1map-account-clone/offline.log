@@ -1,0 +1,43 @@
+RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+src/node115-base/src/l1_map.rs 078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf
+research/work-items/RE-001-node115-l1map-account-clone/model.rs 43ae4079cf76dfc44711575eb11fc23239a55a4e659548d1fd1249123a5cf472
+research/work-items/RE-001-node115-l1map-account-clone/lazy.rs 64c2eb7db41d4de95899b5c02b79dd6c8d0bc616d4a0a58d7a3fd8ca3085b40e
+research/work-items/RE-001-node115-l1map-vote-order/census.py bb471dc84b2e4bf6c313cc18594f7825495bd06e2157c3dfa0aa0454b5e6345c
+research/work-items/RE-010-i3919-exchange-scan-map/census.py 1ac76d98f861dfc403c0144bb4b0c241c6d3c9528a8033dd36fe46285e5095e4
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Csymbol-mangling-version=v0 --crate-type=rlib research/work-items/RE-001-node115-l1map-account-clone/model.rs -o libmodel.rlib
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Csymbol-mangling-version=v0 --crate-type=bin -Ccodegen-units=4 --emit=obj --extern model=libmodel.rlib research/work-items/RE-001-node115-l1map-account-clone/lazy.rs --out-dir .
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Csymbol-mangling-version=v0 --test research/work-items/RE-001-node115-l1map-account-clone/model.rs -o unit
+./unit --test-threads=1
+
+running 6 tests
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test tests::empty_trees_remain_trees ... ok
+test tests::independent_maps ... ok
+test tests::target_offsets ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Csymbol-mangling-version=v0 --crate-type=rlib research/work-items/RE-001-node115-l1map-account-clone/model.rs -o libmodel.rlib
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Csymbol-mangling-version=v0 --crate-type=bin -Ccodegen-units=4 --emit=obj --extern model=libmodel.rlib research/work-items/RE-001-node115-l1map-account-clone/lazy.rs --out-dir .
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Csymbol-mangling-version=v0 --crate-type=rlib model.rs -o libmodel.rlib
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=yes -Csymbol-mangling-version=v0 --crate-type=bin -Ccodegen-units=4 --emit=obj --extern model=libmodel.rlib research/work-items/RE-001-node115-l1map-account-clone/lazy.rs --out-dir .
+0x3f47190 414 412 same outside fields ['0x2cd7450', '0x3f47190', '0x44e8ae0', '0x5659c30', '0x5b56360']
+CIE FDE target-FDE LSDA 32 68 68 48 [[0, 204, 0, 0], [204, 26, 429, 0], [230, 184, 0, 0], [414, 13, 429, 0], [432, 10, 450, 1], [442, 14, 0, 0]]
+/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs 00000000000000005a00000000000000320100002e000000 verified calls 12
+bare map non-field differences [142, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 158, 163, 168]
+uncredited 0x39256a0 1040 vs 1114 common-prefix differences 813
+uncredited 0x45802d0 1212 vs 1499 common-prefix differences 1113
+uncredited 0x3929940 946 vs 905 common-prefix differences 697
+uncredited 0x4580c30 1147 vs 920 common-prefix differences 821
+uncredited 0x3f401a0 46 vs 171 common-prefix differences 27
+uncredited 0x3f19270 606 vs 581 common-prefix differences 492
+uncredited 0x3f198e0 605 vs 580 common-prefix differences 493

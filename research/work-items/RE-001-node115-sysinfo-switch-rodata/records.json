@@ -1,0 +1,241 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": [
+  "sys"
+ ],
+ "metrics": {
+  "bytes": 4056,
+  "sections": 9,
+  "consumers": 9,
+  "cells": 1014,
+  "references": 19,
+  "bases": 19,
+  "wrong_with_first_base": 748,
+  "small": 5,
+  "distinct_code_hashes": 9,
+  "multiple_bases": 3
+ },
+ "sections": [
+  {
+   "va": "0x9401f4",
+   "size": 504,
+   "build": "sys",
+   "consumer": "0x5bc0600",
+   "length": 409,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN10rayon_core20ThreadPoolBuildError14is_unsupported17h75a383857793e220E",
+   "input_sha256": "829718f09b2a0356b4728de0d8f9175aa2120d8f8c4369558b1109f79308eb30",
+   "refs": [
+    [
+     14,
+     0,
+     "488d15dffbd7fa"
+    ],
+    [
+     58,
+     16,
+     "488d05c3fbd7fa"
+    ]
+   ],
+   "secondary_cells": 122
+  },
+  {
+   "va": "0x9486f8",
+   "size": 16,
+   "build": "sys",
+   "consumer": "0x5c9a260",
+   "length": 220,
+   "component": "foundation",
+   "dependency": "rust-std",
+   "symbol": "_RNvNtCsjrHSEGnQ3l9_3std3env11current_exe",
+   "input_sha256": "941e4d9f6ad7de7dca45436e5afaac53a8421b4941bd5b5696cceb494c848b84",
+   "refs": [
+    [
+     89,
+     0,
+     "488d0d38e4cafa"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x948868",
+   "size": 32,
+   "build": "sys",
+   "consumer": "0x5ca0330",
+   "length": 1238,
+   "component": "foundation",
+   "dependency": "rust-std",
+   "symbol": "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std12backtrace_rs9symbolize5gimli20libs_dl_iterate_phdr8callback",
+   "input_sha256": "8befb6786f83905340c59cf38b148cec859e7b6eedc62bf253c5f7c78388f1b2",
+   "refs": [
+    [
+     262,
+     16,
+     "488d0d3b84cafa"
+    ],
+    [
+     500,
+     0,
+     "488d0d3d83cafa"
+    ]
+   ],
+   "secondary_cells": 4
+  },
+  {
+   "va": "0x94a8f8",
+   "size": 3000,
+   "build": "sys",
+   "consumer": "0x5caf9d0",
+   "length": 14525,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN7sysinfo5linux3cpu11CpusWrapper7refresh17hbc3d7920d04fcf48E",
+   "input_sha256": "b9dab82e1eec91c4e090641971b4afd36244ad3e3d84d9b43c8f01d74e39f50f",
+   "refs": [
+    [
+     2063,
+     0,
+     "488d0512a7c9fa"
+    ],
+    [
+     10565,
+     512,
+     "488d05dc87c9fa"
+    ],
+    [
+     10612,
+     1108,
+     "488d0d018ac9fa"
+    ],
+    [
+     10866,
+     888,
+     "488d052788c9fa"
+    ],
+    [
+     11293,
+     864,
+     "488d0d6486c9fa"
+    ],
+    [
+     11356,
+     832,
+     "488d0d0586c9fa"
+    ],
+    [
+     11596,
+     704,
+     "488d0d9584c9fa"
+    ],
+    [
+     11665,
+     952,
+     "488d0d4885c9fa"
+    ],
+    [
+     11759,
+     772,
+     "488d053684c9fa"
+    ]
+   ],
+   "secondary_cells": 622
+  },
+  {
+   "va": "0x94ba88",
+   "size": 212,
+   "build": "sys",
+   "consumer": "0x5cb63b0",
+   "length": 2932,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN7sysinfo5linux7process17_get_process_data17h9e03dd1cf99d21b0E",
+   "input_sha256": "3a95e8190f3dd7a2a5beeed02d6357b49464c4c62688fd5dab1b855d5a536aec",
+   "refs": [
+    [
+     1684,
+     0,
+     "488d353d50c9fa"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x94bb5c",
+   "size": 212,
+   "build": "sys",
+   "consumer": "0x5cb7c10",
+   "length": 2746,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN7sysinfo5linux7process29retrieve_all_new_process_info17hc240a1bc98e779dbE",
+   "input_sha256": "7d53eae6c4e2d13e7b432113e6daf2c385e457728d79a1b45d2b2a965015b1c6",
+   "refs": [
+    [
+     662,
+     0,
+     "488d35af3cc9fa"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x94bd60",
+   "size": 32,
+   "build": "sys",
+   "consumer": "0x5cbd6a0",
+   "length": 1655,
+   "component": "foundation",
+   "dependency": "rust-core",
+   "symbol": "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17hf78fb920674c5a89E",
+   "input_sha256": "39472e6048c4ae53bcf34dc85871dfdc1124180c13049dd94c3a699c584da96c",
+   "refs": [
+    [
+     1278,
+     0,
+     "488d15bbe1c8fa"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x94bd80",
+   "size": 32,
+   "build": "sys",
+   "consumer": "0x5cbdd20",
+   "length": 1538,
+   "component": "foundation",
+   "dependency": "rust-core",
+   "symbol": "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17hc1adba0de3faeeeaE",
+   "input_sha256": "0579df9d7f1ce141d520d63be5cbe87586493cf1f3c30f1b3a827fd589f7f8bd",
+   "refs": [
+    [
+     726,
+     0,
+     "4c8d1583ddc8fa"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x94bef8",
+   "size": 16,
+   "build": "sys",
+   "consumer": "0x5ccc210",
+   "length": 991,
+   "component": "foundation",
+   "dependency": "rust-std",
+   "symbol": "_ZN3std2io10read_until17hcf7612e97472ed31E",
+   "input_sha256": "cfbb7530e8e77ba445f538b4cfc99bac6a64d66205c61688b459fabff7bbebdb",
+   "refs": [
+    [
+     119,
+     0,
+     "488d2d6afcc7fa"
+    ]
+   ],
+   "secondary_cells": 0
+  }
+ ]
+}

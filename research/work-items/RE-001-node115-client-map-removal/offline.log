@@ -1,0 +1,35 @@
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+start bytes raw fixed fields hits bound LSDA same_fixed_FDE
+0x4ddc860 640 602 596 11 1 1 44 True
+0x51d6870 444 392 392 13 1 1 36 True
+0x5b92c40 680 617 608 18 1 1 80 True
+0x57fbe10 308 308 308 0 2 2 0 True
+0x580ef70 657 630 621 9 2 2 0 True
+0x4d30420 730 710 710 5 1 1 0 True
+0x4d27b00 2854 2710 2710 36 1 1 48 False
+0x4df68c0 278 227 222 14 2 1 68 True
+0x4de74b0 238 207 206 8 7 5 44 True
+0x4dfe2f0 203 192 191 3 13 6 0 True
+0x4c324b0 278 227 222 14 2 1 68 True
+0x4c29a20 238 208 206 8 7 5 44 True
+0x4c35270 203 192 191 3 13 6 0 True
+default inline threshold 776
+incoming 0x4ddc860 2 ['0x5a63100', '0x5a6e1e0']
+incoming 0x51d6870 1 ['0x4ddc860']
+incoming 0x5b92c40 1 ['0x4ddc860']
+incoming 0x4df68c0 1 ['0x4ddc860']
+incoming 0x4de74b0 2 ['0x4df68c0', '0x4df68c0']
+incoming 0x4dfe2f0 2 ['0x4df68c0', '0x4df68c0']
+incoming 0x4c324b0 1 ['0x4d27b00']
+incoming 0x4c29a20 2 ['0x4c324b0', '0x4c324b0']
+incoming 0x4c35270 2 ['0x4c324b0', '0x4c324b0']
+totals 13 7751 7222 7183 142
+abci 2160 857474 [('extent', 3), ('open', 15), ('placed', 1), ('raw', 512), ('reloc', 1629)]
+consensus 715 487172 [('extent', 1), ('open', 35), ('raw', 170), ('reloc', 509)]
+constants 45 36755 [('raw', 38), ('reloc', 7)]
+foundation 6040 4687661 [('extent', 11), ('open', 116), ('raw', 256), ('reloc', 5657)]
+node-runtime 791 574210 [('extent', 3), ('open', 36), ('placed', 1), ('raw', 169), ('reloc', 582)]
+serialization 192 101429 [('raw', 103), ('reloc', 89)]
+storage 122 90931 [('raw', 39), ('reloc', 83)]
+transport 244 155747 [('extent', 5), ('open', 5), ('raw', 91), ('reloc', 143)]
+review 10309 6991379 [('extent', 23), ('open', 207), ('placed', 2), ('raw', 1378), ('reloc', 8699)]

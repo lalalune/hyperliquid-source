@@ -12,9 +12,9 @@ rejected: changed source (source digests)
 rejected: missing record (claimed FDEs)
 rejected: callee renamed (one address per symbol, constants and anchors)
 8 negative controls rejected
-0x29e4f80..0x29e5194 532 B, 506 raw-equal, 28 relocation bytes, _ZN4core3ptr137drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$perp_dex_limits_result..Limits$GT$$C$myinner..error..ActionError$GT$$GT$17h8e9b1ac8596e8d97E
-symbol 0x2441210 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha11c0ea5beee8173E.llvm.12195853228526659362
-symbol 0x29e4f80 _ZN4core3ptr137drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$perp_dex_limits_result..Limits$GT$$C$myinner..error..ActionError$GT$$GT$17h8e9b1ac8596e8d97E
+0x29e4f80..0x29e5194 532 B, 506 raw-equal, 28 relocation bytes, _ZN4core3ptr171drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$perp_dex_limits_result..L1Map$LT$alloc..string..String$C$u64$GT$$GT$$C$myinner..error..ActionError$GT$$GT$17h470a492a687b4ba1E
+symbol 0x2441210 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha36bf00ccfe0380aE.llvm.7279540424939847378
+symbol 0x29e4f80 _ZN4core3ptr171drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$perp_dex_limits_result..L1Map$LT$alloc..string..String$C$u64$GT$$GT$$C$myinner..error..ActionError$GT$$GT$17h470a492a687b4ba1E
 symbol 0x29ec3c0 .text._ZN4core3ptr48drop_in_place$LT$myinner..error..ActionError$GT$17h268e737b5da9c9b2E
 symbol 0x64df4a0 _rjem_sdallocx
 constants compared: 0
@@ -29,4 +29,7 @@ Exploration before the recorded harness (scratch comparator: mnemonic sequence w
   size 548 target 532 ratio 0.870 bytes_equal False (niche decoded with sar/and/cmp 1 instead of neg/jo and cmp i64::MIN+1)
 - Result<Option<Limits>, ActionError> as the only retained type (no company result types):
   size 779 target 532 ratio 0.150 bytes_equal False (ActionError destructor inlined)
-- Result<Option<Limits>, ActionError> with the five company result types (recorded harness): size 532 target 532 ratio 1.000
+- Result<Option<Limits>, ActionError> with the five company result types (harness of commit e1bf039298): size 532 target 532 ratio 1.000
+- the same with Option<enum { Ring(VecDeque<(String, u64)>), Names(BTreeSet<String>) }> instead of the recorded
+  Option<L1Map<String, u64>> (Tree(BTreeMap<String, u64>)): size 532 target 532 ratio 1.000; the value type of the
+  B-tree is not distinguished by this function (no drop).
