@@ -33,6 +33,17 @@ def _u64(value):
     return _exact(value, "stamp") & MASK
 
 
+def _groups(value, name):
+    # groups is the list of element lists at obj+0xa98: a bytes
+    # group would be scanned as its byte values, a dict group as
+    # its keys, a dict/str groups value crashes the slice raw, and
+    # a list subclass can spell different groups through its own
+    # slicing than the entries it holds.
+    if type(value) not in (list, tuple):
+        raise ValueError("%s must be an exact list/tuple" % name)
+    return value
+
+
 def _s32(value):
     value = _exact(value, "count") & 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
@@ -45,7 +56,11 @@ def has_zero_stamp(groups, count):
     count = _s32(count)
     if count <= 0:
         return False
+    groups = _groups(groups, "groups")
     for group in groups[:count]:
+        # Checked per group in order, so a zero stamp in an earlier
+        # group still short-circuits before a malformed later one.
+        _groups(group, "group")
         for stamp in group:
             if _u64(stamp) == 0:
                 return True
@@ -67,6 +82,7 @@ def max_stamp(groups, count):
     count = _s32(count)
     if count <= 0:
         return 0
+    groups = _groups(groups, "groups")
     if len(groups) < count:
         # The native maximum reads the first count groups; refusing a
         # short supply matches apply_group_stamp and the sibling
@@ -74,6 +90,7 @@ def max_stamp(groups, count):
         # the maximum of the supplied prefix.
         raise ValueError("fewer groups than count")
     for group in groups[:count]:
+        _groups(group, "group")
         for stamp in group:
             stamp = _u64(stamp)
             if result < stamp:
@@ -109,13 +126,18 @@ def apply_group_stamp(count, groups, slot, flag_byte):
     count = _s32(count)
     if count < 0:
         raise ValueError("negative group count")
+    groups = _groups(groups, "groups")
     if len(groups) < count:
         raise ValueError("fewer groups than count")
     # Only groups[0:count] are read by the predicate, the maximum and
     # the caller; groups beyond the count are carried through untouched
     # instead of being masked (or crashing on a non-integer stamp the
     # routine never reads).
-    stamps = ([[_u64(s) for s in group] for group in groups[:count]]
+    # Only the first count groups are read, so only they are
+    # shape-checked; groups beyond the count stay carried through
+    # untouched below, exactly as before.
+    stamps = ([[_u64(s) for s in _groups(group, "group")]
+               for group in groups[:count]]
               + list(groups[count:]))
     slot = 1  # entry xchg writes 1 to the slot
     if _exact(flag_byte, "flag byte") & 0xFF:
