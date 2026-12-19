@@ -1,0 +1,72 @@
+# offline.log: RE-007-i3916-risk-oracle-price-write, 2026-12-19T15:19Z, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+## python3 verify.py (Python 3.12.3, capstone 5.0.7)
+fde 0x2d193f0..0x2d1a310 3872 B ok
+fde 0x5180e40..0x5181d9f 3935 B ok
+fde 0x38bb330..0x38bb86f 1343 B ok
+fde 0x63efe40..0x63efeb1 113 B ok
+fde 0x24c5280..0x24c53a1 289 B ok
+fde 0x1d66a60..0x1d66bb2 338 B ok
+fde 0x2478180..0x24784d1 849 B ok
+fde 0x38b97a0..0x38b9f34 1940 B ok
+fde 0x38bb870..0x38bbd6c 1276 B ok
+fde 0x38ba5d0..0x38bb164 2964 B ok
+got 0x64e8080 -> 0x38bb870 ok
+got 0x64e8088 -> 0x38b97a0 ok
+got 0x64e80a0 -> 0x38ba5d0 ok
+got 0x64e80a8 -> 0x38bb330 ok
+got 0x64e1890 -> 0x63efe40 ok
+got 0x64df6e8 -> 0x141e3a0 ok
+call 0x2d194e5 in 0x2d193f0 -> [0x64e8080] ok
+call 0x2d198ac in 0x2d193f0 -> [0x64e8088] ok
+call 0x2d1a109 in 0x2d193f0 -> [0x64e80a0] ok
+call 0x2d1a134 in 0x2d193f0 -> [0x64e80a8] ok
+call 0x5180f32 in 0x5180e40 -> [0x64e8080] ok
+call 0x5181b98 in 0x5180e40 -> [0x64e80a0] ok
+call 0x5181bc3 in 0x5180e40 -> [0x64e80a8] ok
+const 0x2d19afa -> 0x458dc8 = -1.0 ok
+const 0x2d19b0e -> 0x458d10 = 0.010000000000001 ok
+const 0x2d19b4c -> 0x458e60 = -0.01 ok
+const 0x2d19b58 -> 0x458e48 = 0.01 ok
+const 0x2d19b74 -> 0x4592b0 = 1.0 ok
+template 0x436aa4 'Price moved too far asset=' ok
+template 0x438d3a 'Price moved too far, new price is clamped asset=' ok
+location 0x64768a8 l1/src/perp_meta.rs:163:38 ok
+location 0x6478258 l1/src/perp_meta.rs:287:28 ok
+round 0x63efe40: 18 cases, 0 differ from round-half-away-from-zero
+vectors: 99 equal to vectors.tsv
+outcomes: msg 45, ok 47, panic 7
+mutation clamp-min-to-max     changes 19 of 99 vectors
+mutation clamp-kind           changes 20 of 99 vectors
+mutation band-mask            changes 65 of 99 vectors
+mutation time-offset          changes 94 of 99 vectors
+mutation override-kind        changes 3 of 99 vectors
+mutation rows-bound           changes 97 of 99 vectors
+mutation min-one              changes 1 of 99 vectors
+mutation far-stores-new       changes 18 of 99 vectors
+verify: ok
+## cargo test --offline --locked --manifest-path src/clearinghouse/Cargo.toml --test oracle_write_115 (rustc 1.95.0 (59807616e 2026-04-14))
+     Running tests/oracle_write_115.rs (work/target-ch/debug/deps/oracle_write_115-b5be3e4798db8760)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+## same, --release
+test band_edges_are_inclusive_and_nan_passes ... ok
+test mark_clamp_limits_and_floor_of_one ... ok
+test every_vector_matches_115 ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+## python3 model_mutants.py
+baseline: pass
+mutant band upper bound strict                fails the replay
+mutant band lower bound dropped               fails the replay
+mutant no-clamp limit 0.01                    fails the replay
+mutant lower clamp doubled                    fails the replay
+mutant floor of one dropped                   fails the replay
+mutant clamp on every kind                    fails the replay
+mutant far stores the new price               fails the replay
+mutant exempt set ignored                     fails the replay
+mutant held entries written                   fails the replay
+mutant override skip on all kinds             fails the replay
+mutant override meta checked before write     fails the replay
+mutant window ignores pending messages        fails the replay
+mutant window first overwritten               fails the replay
+mutant display id offset                      fails the replay
+mutant scale index                            fails the replay
+model mutants: 15 of 15 detected
