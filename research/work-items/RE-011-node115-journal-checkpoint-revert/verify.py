@@ -40,6 +40,11 @@ BIN = "re11_journal_revert_115"
 WORK = ROOT / "work/re11-journal-checkpoint-revert-115"
 WINDOW_ID = "node115-evm-journal-checkpoint-revert-29710e0"
 START, END = 0x29710E0, 0x29712BC
+# Two more #115 copies of the same body: (start, end) -> (drain drop, Log drop) that each copy calls directly.
+COPIES = {
+    (0x4322F30, 0x432310C): (0x41CA020, 0x4355F10),
+    (0x5463410, 0x54635EC): (0x5820920, 0x5632EE0),
+}
 
 # Function key -> fragment of its exact legacy-mangled symbol in the post-ThinLTO objects.
 NEEDLES = {
@@ -309,6 +314,68 @@ def compare_tls(code, native, fields):
                 unmasked_difference_offsets=[i for i in differences if i not in masked])
 
 
+def corruption(code, fields, start, native, target):
+    """Single-bit flips of every non-relocation byte, field omissions and +-1..16 shifts must all fail."""
+    masked = {j for f in fields for j in range(f["offset"], f["offset"] + 4)}
+    flips = 0
+    for i in range(len(code)):
+        if i in masked:
+            continue
+        changed = bytearray(code)
+        changed[i] ^= 1
+        require(not compare(bytes(changed), native, bare(fields))["relocation_qualified"], "flip %d accepted" % i)
+        flips += 1
+    for i in range(len(fields)):
+        require(not compare(code, native, bare(fields[:i] + fields[i + 1:]))["relocation_qualified"], "omission accepted")
+    shifts = 0
+    for k in range(-16, 17):
+        if k:
+            other = target.read(".text", start + k, len(code))
+            require(not compare(code, other, bare(fields))["relocation_qualified"], "shift %d accepted" % k)
+            shifts += 1
+    return dict(byte_flips_rejected=flips, field_omissions_rejected=len(fields), shifts_rejected=shifts)
+
+
+def copy_checks(target, fns, code, fields, symbol):
+    """The two other copies: extent, comparison, six destinations, the two CGU-local drop bodies, controls."""
+    records, details = [], {}
+    for (start, end), (drain, log) in COPIES.items():
+        require(target.fde(start) == end and end - start == len(code), "FDE extent of %#x differs" % start)
+        native = target.body(start)
+        result = compare(code, native, bare(fields))
+        require(result["relocation_qualified"] and not result["raw_equal"], "%#x not relocation-qualified" % start)
+        rows, mapping = [], {}
+        for f in fields:
+            row = decode(target, start, native, f)
+            key = key_of(f["symbol"])
+            how, slot, dest = EXPECTED[key]
+            dest = {"drain_drop": drain, "log_drop": log}.get(key, dest)
+            require(row["via"] == how, "%#x: %s reached differently" % (start, key))
+            if how == "got":
+                require(row["slot"] == slot and row.get("destination") == dest, "%#x: %s GOT destination differs" % (start, key))
+            elif how == "plt":
+                require(row["slot"] == slot and row["stub"] == dest and row["import_"] == key, "%#x: %s PLT differs" % (start, key))
+            else:
+                require(row["destination"] == dest, "%#x: %s destination differs" % (start, key))
+            row["function"] = key
+            mapping.setdefault(f["symbol"], set()).add(row.get("destination", row.get("stub")))
+            rows.append(row)
+        require(all(len(v) == 1 for v in mapping.values()) and len(mapping) == 6
+                and len({next(iter(v)) for v in mapping.values()}) == 6, "%#x: map is not one-to-one" % start)
+        bodies = {}
+        for key, addr in (("drain_drop", drain), ("log_drop", log)):
+            c, d = bytes.fromhex(fns[key]["hex"]), target.body(addr)
+            cmp_ = compare(c, d, bare(fns[key]["relocations"]))
+            require(cmp_["relocation_qualified"], "%#x: %s destination body differs" % (start, key))
+            bodies[key] = dict(start=addr, end=target.fde(addr), symbol=fns[key]["symbol"], comparison=cmp_)
+        records.append(dict(id="node115-evm-journal-checkpoint-revert-%x" % start, start=start, end=end,
+                            source_offset=0, source_body_sha256=sha(code), target_body_sha256=sha(native),
+                            symbol=symbol, relocations=bare(fields), comparison=result))
+        details["%#x" % start] = dict(destinations=sorted(rows, key=lambda r: r["offset"]), destination_bodies=bodies,
+                                      corruption_controls=corruption(code, fields, start, native, target))
+    return records, details
+
+
 def analyse(capture):
     target = Target()
     fns = capture["functions"]
@@ -374,23 +441,9 @@ def analyse(capture):
                                          "bytes against 165; body not compared")
 
     # Corruption controls on the registered comparison.
-    masked = {j for f in fields for j in range(f["offset"], f["offset"] + 4)}
-    flips = 0
-    for i in range(len(code)):
-        if i in masked:
-            continue
-        changed = bytearray(code)
-        changed[i] ^= 1
-        require(not compare(bytes(changed), native, bare(fields))["relocation_qualified"], "flip %d accepted" % i)
-        flips += 1
-    for i in range(len(fields)):
-        require(not compare(code, native, bare(fields[:i] + fields[i + 1:]))["relocation_qualified"], "omission accepted")
-    shifts = 0
-    for k in range(-16, 17):
-        if k:
-            other = target.read(".text", START + k, len(code))
-            require(not compare(code, other, bare(fields))["relocation_qualified"], "shift %d accepted" % k)
-            shifts += 1
+    corruption_controls = corruption(code, fields, START, native, target)
+    # The two other copies of the body, each with its own CGU-local drop helpers.
+    copy_records, copies = copy_checks(target, fns, code, fields, main["symbol"])
 
     # Configuration controls: what the #115 bytes rule out.
     controls = {}
@@ -412,12 +465,12 @@ def analyse(capture):
         target=dict(path="artifacts/node/115/hl-node", sha256=TARGET_SHA, fde=[START, END]),
         harness=dict(rustc=capture["rustc"], sha256=capture["harness_sha256"],
                      two_builds_identical=capture["two_builds_identical"]),
-        records=[record],
+        records=[record] + copy_records,
         destinations=sorted(destinations, key=lambda r: r["offset"]),
         symbol_destination_one_to_one=True,
         destination_bodies=bodies,
-        corruption_controls=dict(byte_flips_rejected=flips, field_omissions_rejected=len(fields),
-                                 shifts_rejected=shifts),
+        corruption_controls=corruption_controls,
+        copies=copies,
         configuration_controls=controls,
     ), code
 
@@ -511,6 +564,19 @@ def main():
     cc = records["corruption_controls"]
     print("controls: %d byte flips, %d field omissions, %d shifts rejected" % (
         cc["byte_flips_rejected"], cc["field_omissions_rejected"], cc["shifts_rejected"]))
+    for rec in records["records"][1:]:
+        r, detail = rec["comparison"], records["copies"]["%#x" % rec["start"]]
+        print("%#x..%#x copy: %d bytes, %d raw-equal, %d relocation bytes, relocation-qualified %s" % (
+            rec["start"], rec["end"], r["bytes"], r["raw_equal_bytes"], r["relocation_bytes"], r["relocation_qualified"]))
+        print("  destinations: " + ", ".join("%s %#x" % (d["function"], d.get("destination", d.get("stub")))
+                                            for d in detail["destinations"]))
+        for key, b in detail["destination_bodies"].items():
+            c = b["comparison"]
+            print("  destination %-10s %#x: raw %d/%d, relocation-qualified %s" % (
+                key, b["start"], c["raw_equal_bytes"], c["bytes"], c["relocation_qualified"]))
+        cc = detail["corruption_controls"]
+        print("  controls: %d byte flips, %d field omissions, %d shifts rejected" % (
+            cc["byte_flips_rejected"], cc["field_omissions_rejected"], cc["shifts_rejected"]))
     for name, c in records["configuration_controls"].items():
         print("configuration control %s: length %d, %s" % (name, c["length"], c.get("non_relocation_difference_offsets", "length differs")))
     for name, row in releases["releases"].items():
