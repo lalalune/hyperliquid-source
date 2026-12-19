@@ -1,0 +1,204 @@
+{
+ "schema_version": 1,
+ "packet": "RE-008-node115-staking-pretty-json-pair",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "records": [
+  {
+   "id": "node115-staking-pretty-json-5b07530",
+   "label": "staking Delegations {user_to_delegations, validator_to_state} serde Serialize for serde_json PrettyFormatter (field types are layout stand-ins; value serializers are out-of-line serialize_entry instances) (0x5b07530)",
+   "component": "staking",
+   "start": 95450416,
+   "end": 95450690,
+   "symbol": "_ZN19staking_json_pretty1_89_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$staking_json_pretty..Delegations$GT$9serialize17hb3f1f20e74265004E",
+   "target_body_sha256": "8267c2c62e622792d5e5e8f4ffa821d0fed4176d2d03fe0657242aeac7749250",
+   "source_body_sha256": "f24d4a7be50c7b4bb2b1e7ffa2d09e6a3571c03579f5f9a289a5ecaefdb841a2",
+   "comparison": {
+    "bytes": 274,
+    "raw_equal_bytes": 242,
+    "relocation_bytes": 36,
+    "equal_non_relocation_bytes": 238
+   },
+   "relocations": [
+    {
+     "offset": 80,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.eef2b14ace8ed7afedde42b2cff57b4d.299.llvm.4721449468435755711",
+     "data": "757365725f746f5f64656c65676174696f6e73",
+     "target": "0x93eb7f"
+    },
+    {
+     "offset": 98,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h65f66980daecd84cE",
+     "target": "0x5098270"
+    },
+    {
+     "offset": 121,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.eef2b14ace8ed7afedde42b2cff57b4d.300.llvm.4721449468435755711",
+     "data": "76616c696461746f725f746f5f7374617465",
+     "target": "0x93eb92"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17hd37edd16687eda7aE",
+     "target": "0x508a150"
+    },
+    {
+     "offset": 177,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN79_$LT$serde_json..ser..PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object17h96f41696b31e8ac5E.llvm.4721449468435755711",
+     "target": "0x5b56530"
+    },
+    {
+     "offset": 205,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN10serde_json5error5Error6syntax17h57700d4bd44580ebE",
+     "target": "0x64e0b08",
+     "got_target": "0x5c54800"
+    },
+    {
+     "offset": 245,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h232eddfe2137c152E.llvm.4721449468435755711",
+     "target": "0x5963a10"
+    },
+    {
+     "offset": 264,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.eef2b14ace8ed7afedde42b2cff57b4d.331.llvm.4721449468435755711",
+     "data": "00000000000000003b00000000000000e607000009000000",
+     "location_file": "2f686f6d652f7562756e74752f686c2f636f64655f4d61696e6e65742f7a5f76656e646f722f73657264655f6a736f6e2f7372632f7365722e7273",
+     "target": "0x64bcba8"
+    },
+    {
+     "offset": 270,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "target": "0x64df520",
+     "got_target": "0x1681da0"
+    }
+   ],
+   "source_offset": 0
+  },
+  {
+   "id": "node115-staking-pretty-json-5b07650",
+   "label": "staking ValidatorState {total_delegated, delegator_to_epoch_delegation} serde Serialize for serde_json PrettyFormatter (field types are layout stand-ins) (0x5b07650)",
+   "component": "staking",
+   "start": 95450704,
+   "end": 95450975,
+   "symbol": "_ZN19staking_json_pretty1_92_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$staking_json_pretty..ValidatorState$GT$9serialize17h2b23cb7f148f0b9cE",
+   "target_body_sha256": "07a2107460866cefb4a97d1b4021a9cba4fe86e06df3e0a2d8931c838d0e396a",
+   "source_body_sha256": "fb75c5041a689c9fc1ddab501088de5f16a323535adb7a34e182b02fcb347176",
+   "comparison": {
+    "bytes": 271,
+    "raw_equal_bytes": 239,
+    "relocation_bytes": 36,
+    "equal_non_relocation_bytes": 235
+   },
+   "relocations": [
+    {
+     "offset": 84,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.eef2b14ace8ed7afedde42b2cff57b4d.301.llvm.4721449468435755711",
+     "data": "746f74616c5f64656c656761746564",
+     "target": "0x93eb51"
+    },
+    {
+     "offset": 99,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h59ab148f0bafb498E",
+     "target": "0x507d0f0"
+    },
+    {
+     "offset": 118,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.eef2b14ace8ed7afedde42b2cff57b4d.302.llvm.4721449468435755711",
+     "data": "64656c656761746f725f746f5f65706f63685f64656c65676174696f6e",
+     "target": "0x93eb60"
+    },
+    {
+     "offset": 136,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17hca4dd873e11cd5acE",
+     "target": "0x5094a10"
+    },
+    {
+     "offset": 174,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN79_$LT$serde_json..ser..PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object17h96f41696b31e8ac5E.llvm.4721449468435755711",
+     "target": "0x5b56530"
+    },
+    {
+     "offset": 202,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN10serde_json5error5Error6syntax17h57700d4bd44580ebE",
+     "target": "0x64e0b08",
+     "got_target": "0x5c54800"
+    },
+    {
+     "offset": 242,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h232eddfe2137c152E.llvm.4721449468435755711",
+     "target": "0x5963a10"
+    },
+    {
+     "offset": 261,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.eef2b14ace8ed7afedde42b2cff57b4d.331.llvm.4721449468435755711",
+     "data": "00000000000000003b00000000000000e607000009000000",
+     "location_file": "2f686f6d652f7562756e74752f686c2f636f64655f4d61696e6e65742f7a5f76656e646f722f73657264655f6a736f6e2f7372632f7365722e7273",
+     "target": "0x64bcba8"
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "target": "0x64df520",
+     "got_target": "0x1681da0"
+    }
+   ],
+   "source_offset": 274
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+LLVM version: 22.1.2
+$ python3 -B research/work-items/RE-002-node115-json-nested-l1map-seq/compare.py --check work/nested-d
+    Finished `release` profile [optimized] target(s) in N
+bodies.bin 45140 a0c2573e291cd097348a7e71a48e601e236e631b6ed0298bcf806313df5bb847
+bodies.json eb7595e39b69c614dc55369682d38d0bafbc387c9bc1746b921643e7c7cff616
+$ python3 -B research/work-items/RE-002-node115-json-nested-l1map-seq/compare.py --match
+{
+ "targets": 6,
+ "windows": 5,
+ "bytes": 10550,
+ "raw_equal_bytes": 10126,
+ "non_relocation_bytes": 10070,
+ "distinct_bodies": 2,
+ "relocations": 120,
+ "bindings": {
+  "GLOB_DAT memcpy": 5,
+  "Location": 10,
+  "RELATIVE": 10,
+  "callee equals compiled callee": 85,
+  "registered": 10
+ },
+ "rejected": 1
+}
+rejected 0x2524320 relocation binding
+$ overlaps.py
+$ python3 tools/run_tests.py --only tests/test_json_nested_l1map_seq_115.py
+[1/1] test_json_nested_l1map_seq_115.py
+test_controls (test_json_nested_l1map_seq_115.NestedSequences.test_controls) ... ok
+test_sources (test_json_nested_l1map_seq_115.NestedSequences.test_sources) ... ok
+test_summary_and_registry (test_json_nested_l1map_seq_115.NestedSequences.test_summary_and_registry) ... ok
+test_windows_and_bindings (test_json_nested_l1map_seq_115.NestedSequences.test_windows_and_bindings) ... ok
+----------------------------------------------------------------------
+Ran 4 tests in Ns
+OK
+Isolated unittest discovery: 1 files attempted; 0 failed.
