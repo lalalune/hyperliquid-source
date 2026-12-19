@@ -81,5 +81,39 @@ class HashSignatureTrackerCapTests(unittest.TestCase):
         self._rejects(self._patch(packet.LOC_107 + 16, b'\x6c'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_census_bind_render_exact(self):
+        import struct
+        from unittest import mock
+        class Target(int):
+            pass
+        class Targets(list):
+            pass
+        class Fdes(list):
+            pass
+        class ResultDict(dict):
+            pass
+        code = b'\xe8' + struct.pack('<i', 0x200 - 5) + b'\x90' * 10
+        data = code + b'\x00' * 50
+        with mock.patch.object(packet, 'text', lambda data: (0, data)):
+            self.assertEqual(packet.call_census(data, [0x200]), {0x200: [0]})
+            self.assertEqual(packet.call_census(data, (0x200,)), {0x200: [0]})
+            for fn, args in ((packet.call_census, (bytearray(data), [0x200])),
+                             (packet.call_census, (data, Targets([0x200]))),
+                             (packet.call_census, (data, [True])),
+                             (packet.call_census, (data, [Target(0x200)])),
+                             (packet.call_census, (data, [512.0]))):
+                with self.assertRaisesRegex(ValueError, 'exact'):
+                    fn(*args)
+        for fn, args in ((packet.bind, (bytearray(data), [])),
+                         (packet.bind, (data, Fdes())),
+                         (packet.bind, (data, ()))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
