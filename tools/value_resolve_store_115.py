@@ -41,6 +41,7 @@ Behavior (one function, end to end)
    7 and above 8 store nothing. The function documents no return
    value; its observable effect is the store (or its absence).
 """
+from types import MappingProxyType
 
 MASK64 = (1 << 64) - 1
 
@@ -49,7 +50,17 @@ SEED_SECOND = 0xD28AAD72F49BD50B
 SEED_BYTE = 0xA5155AE5E937AA16
 SEED_QWORD = 0x77A00858DDD37F21
 
-WIDTH_BYTES = {1: 1, 2: 2, 4: 4, 8: 8}
+WIDTH_BYTES = MappingProxyType({1: 1, 2: 2, 4: 4, 8: 8})
+
+
+def _exact_bytes(value, name):
+    """A hash slice is raw bytes: exact buffer types only, so a
+    str/list/int spelling (or a subclass lying in __bytes__) never
+    reaches the hash callee as a different slice than supplied."""
+    if type(value) not in (bytes, bytearray, memoryview) or (
+            type(value) is memoryview and value.itemsize != 1):
+        raise ValueError("%s must be an exact byte buffer" % name)
+    return bytes(value)
 
 
 def _exact(value, name, mask):
@@ -98,6 +109,12 @@ def resolve_and_store(host_width, out, value=None, first=b"",
         # hash call, so a malformed input refuses with no call run.
         byte_value = _exact(byte_input, "byte input", 0xFF)
         qword_value = _exact(qword_input, "qword input", MASK64)
+        first = _exact_bytes(first, "first slice")
+        second = _exact_bytes(second, "second slice")
+        if calls is not None and type(calls) is not list:
+            raise ValueError("calls must be an exact list")
+        if not callable(hash_fn):
+            raise ValueError("hash_fn must be callable")
         def call(data, seed):
             if calls is not None:
                 calls.append((data, seed))
