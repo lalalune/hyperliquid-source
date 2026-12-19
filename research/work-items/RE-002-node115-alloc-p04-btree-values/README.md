@@ -1,0 +1,65 @@
+# RE-002 node #115: B-tree insertion for a 1-byte key and a 0x260-byte value, and two Vec drops
+
+Issue #11390 (rust-alloc part p04). Node #115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+
+**Result.** The probe crate of [RE-002-node115-btree-owned-values](../RE-002-node115-btree-owned-values/README.md), with one
+more insertion layout, compiled with Rust 1.95.0, emits 4 functions that equal 6 complete `.eh_frame` FDEs (9,086 bytes).
+Every byte outside a relocation field and every exception table is equal, referenced constants are equal, and each of the
+198 relocation fields resolves consistently (one source symbol, one destination). All six are code of Rust `alloc` library
+(`dependency: rust-alloc`). No first-party credit and no gate.
+
+| Window | Bytes | Function |
+| --- | ---: | --- |
+| `0x4c47d10`, `0x4c741e0` | 3,711 each | `Handle::insert_recursing`, instantiated by `VacantEntry::insert_entry` |
+| `0x51f16c0`, `0x51f1d30` | 395 each | `VacantEntry::insert_entry` (callers of the two above) |
+| `0x5b4cbe0` | 429 | `<Vec<T> as Drop>::drop`, row `Two<Option<u64>, OutOfLine<42>>` |
+| `0x5b4ea10` | 445 | `<Vec<T> as Drop>::drop`, row `Two<Option<u64>, OutOfLine<39>>` |
+
+The two Vec drops come from layouts that the owned-values packet already compiles; that packet only scans insertion and
+bulk-push functions, so they were never compared. Both builds of the probe (`default` and `limit70`) give all six; the
+default release profile alone is enough (`--compare-builds` output in `offline.log`).
+
+## Observations
+
+- `0x4c47d10` reads the leaf length at `+0x1a2a`, stores the key byte at `+0x1a2c+idx`, moves values with stride
+  `0x260` (608) and allocates `0x1a38`-byte leaves; the edge array of internal nodes starts at `0x1a38`. The key arrives
+  in `edx` and is stored as one byte.
+- The split result uses value 2 in the first value word as its empty case, so the value starts with a field that has a
+  two-value niche (stand-in: `Option<u64>`).
+- Cleanup paths call a separate value destructor (`0x4c331e0` in one copy, `0x51c4410` in the caller) instead of inlining it.
+- The only direct callers are `0x51f16c0` and `0x51f1d30`, which are themselves only called from `0x4da64e0` and `0x4da7e20`.
+
+## How the layout was found (negative results in `offline.log`)
+
+The value stand-in `Two<Option<u64>, OutOfLine<74>>` gives a 3,739-byte body: same instructions apart from register
+choice, spill-slot order and edge addressing, but the value destructor is inlined into the cleanup paths. A value whose own
+drop glue calls four out-of-line destructors, `Five<Option<u64>, OutOfLine<20>, OutOfLine<20>, OutOfLine<20>,
+OutOfLine<14>>`, keeps `drop_in_place` out of line as the node does and gives the equal 3,711-byte body.
+`Three<Option<u64>, String, OutOfLine<71>>` (3,693 B) and `Four<Option<u64>, Vec<u64>, String, Words<68>>`
+(3,647 B) differ.
+
+## Unknowns
+
+- Types are layout stand-ins chosen until the code was equal. A match fixes the key size, the value size, the niche and that
+  the value drop is a separate function; not the types or their names. Neighbouring labels call the destructor
+  `drop_in_place<guardenv::Observer>`; that is not checked here.
+- Equal library code does not identify its caller; the owner of the map is not established.
+
+## Other functions this build equals (not registered here)
+
+With `--discover` the build also equals seven free FDEs on other part lists: `0x26d7800` (`insert_entry`, 513 B,
+rust-alloc-p03) and six `<Vec<T> as Drop>::drop` bodies of 426 bytes: `0x2826430`, `0x3d653a0`, `0x59cfcf0`
+(rust-alloc-p03) and `0x2826870`, `0x3d63250`, `0x59d5460` (foundation-p05). `records.json` keeps this part six
+windows; the discovery output is in `offline.log`.
+
+## Reproduction
+
+```sh
+python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.py --build "$TMPDIR/p04-btree-values"
+python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.py --compare-builds "$TMPDIR/p04-btree-values"
+python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.py
+python3 -B -m unittest tests.test_node115_alloc_p04_btree_values
+```
+
+The first command compiles both builds and fails if a stored body changes. The third needs no compiler. Crates come from
+the vendored copies the owned-values packet uses. Nothing is executed. The probe source is MIT.
