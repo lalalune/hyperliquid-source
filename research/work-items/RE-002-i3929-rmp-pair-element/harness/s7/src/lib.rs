@@ -1,0 +1,50 @@
+pub mod a0 {
+    use vals::{k::*, v::*}; use base::*; use serde::Serialize;
+    #[derive(Serialize, Default)] pub struct S { pub m: L1Map<K8, K8>, pub x: IxSeq<K8, K8> }
+    #[derive(Serialize, Default)] pub struct T { pub n: Vec<S> }
+}
+pub mod a1 {
+    use vals::{k::*, v::*}; use base::*; use serde::Serialize;
+    #[derive(Serialize, Default)] pub struct S { pub m: L1Map<K24, K24>, pub x: IxSeq<K24, K24> }
+    #[derive(Serialize, Default)] pub struct T { pub n: Vec<S> }
+}
+pub mod a2 {
+    use vals::{k::*, v::*}; use base::*; use serde::Serialize;
+    #[derive(Serialize, Default)] pub struct S { pub m: L1Map<u64, u64>, pub x: IxSeq<u64, u64> }
+    #[derive(Serialize, Default)] pub struct T { pub n: Vec<S> }
+}
+pub mod a3 {
+    use vals::{k::*, v::*}; use base::*; use serde::Serialize;
+    #[derive(Serialize, Default)] pub struct S { pub m: L1Map<K16, K32>, pub x: IxSeq<K16, K32> }
+    #[derive(Serialize, Default)] pub struct T { pub n: Vec<S> }
+}
+pub mod flat0 {
+    use serde::Serialize;
+    #[derive(Serialize, Default)] pub struct In { pub y0_s7: u64 }
+    #[derive(Serialize, Default)] pub struct S { pub a: u64, #[serde(flatten)] pub i: In }
+}
+pub mod flat1 {
+    use serde::Serialize;
+    #[derive(Serialize, Default)] pub struct In { pub y1_s7: u64 }
+    #[derive(Serialize, Default)] pub struct S { pub a: u64, #[serde(flatten)] pub i: In }
+}
+pub mod flat2 {
+    use serde::Serialize;
+    #[derive(Serialize, Default)] pub struct In { pub y2_s7: u64 }
+    #[derive(Serialize, Default)] pub struct S { pub a: u64, #[serde(flatten)] pub i: In }
+}
+#[inline(never)] pub fn run() -> usize {
+    let mut n = 0;
+    n += rmp_serde::to_vec_named(&std::hint::black_box(a0::S::default())).unwrap().len();
+    n += rmp_serde::to_vec_named(&std::hint::black_box(a0::T::default())).unwrap().len();
+    n += rmp_serde::to_vec_named(&std::hint::black_box(a1::S::default())).unwrap().len();
+    n += rmp_serde::to_vec_named(&std::hint::black_box(a1::T::default())).unwrap().len();
+    n += rmp_serde::to_vec_named(&std::hint::black_box(a2::S::default())).unwrap().len();
+    n += rmp_serde::to_vec_named(&std::hint::black_box(a2::T::default())).unwrap().len();
+    n += rmp_serde::to_vec_named(&std::hint::black_box(a3::S::default())).unwrap().len();
+    n += rmp_serde::to_vec_named(&std::hint::black_box(a3::T::default())).unwrap().len();
+    n += rmp_serde::to_vec_named(&std::hint::black_box(flat0::S::default())).unwrap().len();
+    n += rmp_serde::to_vec_named(&std::hint::black_box(flat1::S::default())).unwrap().len();
+    n += rmp_serde::to_vec_named(&std::hint::black_box(flat2::S::default())).unwrap().len();
+    n
+}
