@@ -172,3 +172,44 @@ The release build succeeds again. On current main `proof.py` stops at the
 `Compression::record` relocation (offset 4395) and the `elapsed` example
 no longer compiles against `src/net-utils` (`listener`, `Observer`
 imports); both are source drift and remain open. Records are unchanged.
+
+### Source drift recorded (2026-12-19, #3911)
+
+The failure is source drift, not a codegen-unit partition. With 16,
+24, 28, 32, 36, 40, 48 and 64 net-utils units on main (`3e733c7ec3`),
+`proof.py` stops at the same relocation. At `d27d6fa9f` (December 13)
+the packet builds `--locked` and `proof.py` passes. The squashed root
+`e9035485ce` no longer resolves serde_json, so the change cannot be
+bisected through the December 17 import. On main, at 32 units:
+
+* Read path. `d073ee6c1e` (RE-012 #3911 RPC alert path) moved
+  `decompress_size_prepended` into a separate `#[inline(never)] fn
+  decode_block`. In the 4,738-byte `FrameRead::read_bytes` poll the
+  clock, codec, clock, `sub_timespec`, constant and `Compression::record`
+  relocations moved from 4018, 4049, 4249, 4303, 4347 and 4395 to 4010,
+  4041 (`decode_block`), 4183, 4237, 4281 and 4329. The spacing is the
+  same except codec to second clock, which is now 142 bytes instead of 200.
+* Write path. `Stream::write_timed` (3,588 bytes) now inlines
+  `compress_prepend_size`. Between the clocks at 259 and 941 it calls
+  `net_utils::lz4::compress_block` at 463 and 827.
+  `sub_timespec` is at 1009, the constants at 1053 and the record at 1099.
+* Recorder. A scratch copy of `proof.py` with only the offsets above
+  replaced passes all path checks (shared recorder, two clock readings
+  per path, codec helper, three constants against #115). It then stops at
+  `Compression::record`. That body is now 1,095 bytes, not 837. It calls
+  `ip_semaphore::timing::sample_one_in` at +56, not +60. It inlines
+  `ip_semaphore::observer::Observer::new` (+486) instead of calling
+  `Timing::new` at +318. Its update goes to
+  `ip_semaphore::observer::Observer::record` at +771, not to
+  `ObserverStats::record` at +509.
+* The `elapsed` example includes the stream sources through `#[path]`.
+  It fails because `asynchronous.rs` now imports
+  `LZ4_STATS_WINDOW_SECS`, `TRAFFIC_RECORDER_WINDOW_SECS` and `listener`
+  from the parent module.
+
+The native-side facts are unchanged. Only the rebuilt side moved.
+Restoring the proof needs a reviewed second layout of the recorder
+comparison and an updated example shim. That is a re-verification,
+not a pin refresh, and this note does not do it. `records.json`,
+`rebuilt.hex` and `proof.py` are unchanged, and no window or gate
+changes.

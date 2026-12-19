@@ -26,6 +26,16 @@ def run(messages, out):
         shutil.copytree(SRC/module, out/module)
     shutil.copyfile(HERE/'order.rs', out/'order.rs')
     shutil.copyfile(SRC/'ip_semaphore.rs', out/'ip_semaphore.rs')
+    # Since 92ba9612c0 ip_semaphore.rs keys its registry through
+    # crate::rate_limiter::canonical_rate_limit_ip. Compile that module
+    # unchanged beside the copy so the module tree resolves.
+    if 'crate::rate_limiter::' in (SRC/'ip_semaphore.rs').read_text():
+        shutil.copyfile(SRC/'rate_limiter.rs', out/'rate_limiter.rs')
+        probe = (out/'order.rs').read_text()
+        if probe.count('mod ip_semaphore;\n') != 1:
+            raise ValueError('probe module list changed')
+        (out/'order.rs').write_text(probe.replace('mod ip_semaphore;\n',
+                                                  'mod ip_semaphore;\nmod rate_limiter;\n'))
     body = (SRC/'rw_lock.rs').read_text()
     if body.count('crate::ip_semaphore::sample_one_in') != 3:
         raise ValueError('draw sites changed')
