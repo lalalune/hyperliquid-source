@@ -124,7 +124,7 @@ The six-unit build retains the [key sweep](../RE-004-node115-spot-sweep-trees/)
 and running-account entry specialization. With these alone, the trigger
 removal expanded from 1387 to 2537 bytes through inlining. Forcing the
 generic operations out of line recovered the length but introduced
-GOTPCREL calls where #115 has E8. Instead [entry.rs](entry.rs) exposes
+GOTPCREL calls where #115 has E8. [entry.rs](entry.rs) and [lookup.rs](lookup.rs) expose
 the two concrete trigger operations independently. The harness retains
 the removal function pointer and projects the removed value in the occupied-entry
 method. In an exploratory build discarding the entire pair gave 1422
@@ -164,25 +164,29 @@ to 0x1680c10.
 [removal.py](removal.py) checks the removal bodies against the
 [original rebuild](../RE-004-node115-spot-trigger-removal/bodies.bin),
 including direct target roles and both frame and exception records.
-The 13 synthetic tests include normal and interrupted sweep and
+The 14 synthetic tests include normal and interrupted sweep and
 map and ring ownership at lengths 0, 1, 11, 12 and 256.
 
 ### Collection and buffer growth in the same build
 
 [collect.py](collect.py) follows the actual removal and lookup symbols,
-including cleanup on exceptional exits. The 17 distinct FDEs below have
-6894/7295 raw-equal bytes. Applying 107 PC32, PLT32 and GOTPCREL fields
+including cleanup on exceptional exits. The 21 distinct FDEs below have
+8617/9151 raw-equal bytes. Applying 141 PC32, PLT32 and GOTPCREL fields
 reproduces the remaining bytes. Each binding must match an instruction
 operand, relocation kind, addend and expected destination in order.
 The checker compares the linked frame programs without trailing zero
-padding and the LSDA call-site prefixes. It rejects 7295 one-bit
-changes, 107 shifted bindings and 17 truncations. No registry additions.
+padding and the LSDA call-site prefixes. It rejects 9151 one-bit
+changes, 141 shifted bindings and 21 truncations. No registry additions.
 The generic library bodies include existing dependency coverage.
 In particular the slice drop at 0x23261c0 belongs with core drop glue.
 Its appearance here does not establish assets ownership.
 
 | #115 ELF VA range | From | Raw equal | RELA fields |
 | --- | --- | ---: | ---: |
+| 0x2db1cb0..0x2db2088 | 0x2d2f535 | 928/984 | 14 |
+| 0x23a8ae0..0x23a8cb8 | 0x2db1ded | 415/472 | 15 |
+| 0x26c7130..0x26c726a | 0x23a8c36 | 310/314 | 1 |
+| 0x2433b90..0x2433be6 | 0x23a8ae0 | 70/86 | 4 |
 | 0x24c55a0..0x24c5767 | 0x2d2d195, 0x2d2d7d6, 0x2db1da4 | 435/455 | 5 |
 | 0x2346150..0x2346471 | 0x2d2f821 | 750/801 | 14 |
 | 0x237a500..0x237a851 | 0x2d2d4b1 | 798/849 | 14 |
@@ -226,26 +230,40 @@ ordinary growth, length preservation, capacity overflow and alignment.
 These probe types constrain optimization and do not identify original
 application types. The external allocator implementations remain open.
 
-### Remaining lookup difference
+### Trigger-account lookup and promotion
 
-Of the direct helpers examined by removal.py, only 0x2db1cb0 has
-unplaced differences. It has 925/984 raw-equal bytes and three
-remaining differences at +0x2ba, +0x2bb and +0x2bd after placing
-14 fields. Taking both concrete function addresses left 38 residual
-bytes. Calling the entry operation directly without exposing its
-address removes 35 register-dependent differences while keeping
-both stores, both views and the cleanup paths.
-At lookup +0x2ba the target uses JNE then JMP and the model uses JE
-then JMP. Both route equality to +0x2df and inequality to +0x2c8.
-The [sweep write model](../RE-004-node115-spot-sweep-trees/entry.py)
-also agrees on the symbolic output and spill writes along five paths
-under its entry assumptions. The lookup remains unqualified.
-Its two checked calls select 0x247b480, which references
-the same iterator as 0x2470130 at +104 and +177.
+The call at 0x2d2f535 now selects a fully placed lookup in the
+same build. The [foundation packet](../RE-008-node115-l1map-entry-layouts/)
+already covers this address. Here the lookup accepts the actual
+20-byte account key and the removal model's nested trigger store.
+[lookup.rs](lookup.rs) specializes the patched node115-base entry
+method directly inside the map module. The method demotes below
+32 entries (0x2db1cdd), searches a compact map at 0x2db1da4 and
+promotes on a miss above 63 (0x2db1dae). Tests cover both map
+representations, sizes 0, 1, 31, 32, 63, 64 and 65, boundary keys,
+and preservation of all rows. These fixtures exercise the model only.
 
-The generic helpers, panic data outside the checked paths, transitive
-calls, dynamic dispatch and full ELF placement remain open. Next compare the tree search branch at 0x2db1f6a under
-different inlining contexts while keeping both cleanup routes. No claims about unobserved variants or runtime behavior.
+Taking both concrete function addresses originally left 38 residual
+bytes. Keeping just the removal pointer left three at +0x2ba,
++0x2bb and +0x2bd. In that build JE and JMP reached the same blocks
+as the target's JNE and JMP. Moving the same forwarding function
+into the map module still left three. Specializing the body there
+places both branches at 0x2db1f6a and 0x2db1f6c. Keeping the earlier
+six reserve specializations shortened both view functions by three
+bytes, so this probe retains just four. All 14 lookup fields and
+the [five write paths](../RE-004-node115-spot-sweep-trees/entry.py)
+agree. The two calls at 0x2db1d71 and 0x2db1dfd select 0x247b480,
+which shares the iterator reached from 0x2470130 at +104 and +177.
+
+The promotion call at 0x2db1ded selects 0x23a8ae0. Its insertion
+sort at 0x26c7130 uses the same memcmp slot as the search. Two
+insertion-sort names alias one 314-byte section. The alternate sort
+slot 0x64e5478 resolves to 0x4f40410. The promotion's two cleanup
+calls select 0x2433b90 and continue to 0x2329a40, also reached from
+the demotion cleanup. 0x64df490 resolves to 0x141e251. Dynamic
+dispatch, complete exception metadata, sort internals, bulk insertion
+and full ELF placement remain open. Next compare the collector
+at 0x2364270 called from 0x23a8b0c while retaining this promotion.
 
 Run from the repository root with the same toolchain as above.
 
@@ -259,4 +277,13 @@ objdump -d -Mintel --start-address=0x2d2f510 --stop-address=0x2d2fa7b artifacts/
 objdump -d -Mintel --start-address=0x2470130 --stop-address=0x2470559 artifacts/node/115/hl-node
 ```
 
-Initial recording used check.sh --trees --generate on base 79e524f97f.
+Additional static checks used the following commands.
+
+```sh
+objdump -d -Mintel --start-address=0x2db1cb0 --stop-address=0x2db2088 artifacts/node/115/hl-node
+objdump -d -Mintel --start-address=0x23a8ae0 --stop-address=0x23a8cb8 artifacts/node/115/hl-node
+objdump -d -Mintel --start-address=0x24c55a0 --stop-address=0x24c5767 artifacts/node/115/hl-node
+readelf -rW artifacts/node/115/hl-node | grep ' memcmp@'
+```
+
+Initial recording used check.sh --trees --generate on base 5d14f4bb42.

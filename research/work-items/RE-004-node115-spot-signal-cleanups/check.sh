@@ -40,6 +40,7 @@ if [[ $units == 6 ]]; then
         /black_box(sweep as/i\    black_box(remove_entry as *const ());\
     reserve_layouts();
     ' "$h/src/lib.rs"
+    cat "$packet/lookup.rs" >>"$h/src/l1_map.rs"
     cat "$packet/entry.rs" >>"$h/src/lib.rs"
 fi
 dep=research/work-items/RE-012-info-error-cleanup-115

@@ -21,6 +21,12 @@ def account(drop, release):
 
 
 EDGES = {
+    0x2db1cb0: [0x23590b0, 0x247b480, 0x24c55a0, 0x23a8ae0, 0x247b480, 0x24b16a0,
+                0x24b16a0, FREE, 0x64dfb50, 0x24b16a0, FREE, PANIC, RESUME, RESUME],
+    0x23a8ae0: [0x2364270, 0x64df480, 0x1d38ed0, 0x2329a40, FREE, 0x26c7130,
+                0x64df490, 0x64e5478, 0x2433b90, PANIC, FREE, RESUME, 0x2433b90, RESUME, PANIC],
+    0x26c7130: [0x64dfb50],
+    0x2433b90: [0x2329a40, FREE, FREE, RESUME],
     0x24c55a0: [0x64dfb50] * 5,
     0x2346150: quantity(0x2442070),
     0x237a500: quantity(0x244ea80),
@@ -40,6 +46,8 @@ EDGES = {
     0x231dc90: [0x64df580, 0x64df588, 0x64df590, 0x64df480],
 }
 EXTERNAL = {
+    0x64df490: "handle_alloc_error", 0x64e5478: "driftsort_main",
+    0x2364270: "9from_iter", 0x1d38ed0: "9bulk_push",
     0x64dfb50: "memcmp", FREE: "_rjem_sdallocx", PANIC: "panic_in_cleanup",
     RESUME: "_Unwind_Resume", 0x64df498: "handle_error", 0x64df480: "_rjem_malloc",
     0x64df580: "_rjem_rallocx", 0x64df588: "_rjem_realloc", 0x64df590: "_rjem_mallocx",
@@ -58,7 +66,7 @@ def collectors(objects, image, node, model, linked, helpers, stores):
                 definitions.setdefault(s.name, []).append((obj, s))
     names = {int(a, 16): h["symbol"] for a, h in helpers.items()}
     lookup = helpers["0x2db1cb0"]["edges"]
-    for va in (0x23590b0, 0x24b16a0, 0x24c55a0):
+    for va in (0x23590b0, 0x24b16a0, 0x24c55a0, 0x247b480):
         name, = {s for _, s, dest in lookup if dest == hex(va)}
         if va == 0x24c55a0:
             (owner, alias), = definitions[names[va]]
@@ -73,17 +81,28 @@ def collectors(objects, image, node, model, linked, helpers, stores):
     check(rel["r_info_type"] == 6 and rel["r_addend"] == 0 and
           elf.get_section(dyn["sh_link"]).get_symbol(rel["r_info_sym"]).name == "memcmp",
           "memcmp GLOB_DAT")
-    for slot, target in [(0x64df498, 0x141e264), (0x64df480, 0x6355830), (FREE, 0x635de30),
+    for slot, target in [(0x64df490, 0x141e251), (0x64e5478, 0x4f40410),
+                         (0x64df498, 0x141e264), (0x64df480, 0x6355830), (FREE, 0x635de30),
                          (0x64df580, 0x635a790), (0x64df588, 0x635a7a0), (0x64df590, 0x63577f0)]:
         check(image.relative()[slot] == target, "allocator slot")
     records = {}
+    check("9entry_ref" in names[0x2db1cb0], "concrete account lookup")
     for va, expected in EDGES.items():
         name = names[va]
+        if va == 0x23a8ae0:
+            check("BTreeMap" in name and "9from_iter" in name, "promotion target")
         (obj, sym), = definitions[name]
         idx = sym["st_shndx"]
         section = obj.get_section(idx)
         raw, native = section.data(), node.code(va)
-        check(section.name in (".text." + name, ".text.unlikely." + name) and
+        owner = name
+        if va == 0x26c7130:
+            owner = section.name.removeprefix(".text.")
+            (other, canonical), = definitions[owner]
+            check("insertion_sort_shift_left" in owner and "insertion_sort_shift_left" in name
+                  and other is obj and canonical["st_shndx"] == idx and
+                  canonical["st_value"] == 0 and canonical["st_size"] == len(raw), "sort alias")
+        check(section.name in (".text." + owner, ".text.unlikely." + owner) and
               sym["st_value"] == 0 and sym["st_size"] == len(raw) == len(native), "FDE extent")
         table, = [r for r in obj.iter_sections() if r["sh_type"] == "SHT_RELA" and r["sh_info"] == idx]
         ins = list(md.disasm(raw, 0))

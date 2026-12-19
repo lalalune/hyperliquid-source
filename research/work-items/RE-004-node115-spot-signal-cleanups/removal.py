@@ -45,7 +45,7 @@ def removal_paths(objects, image, node, stores, find, signal, base):
         print(hex(va), row["raw_equal_bytes"], section.data_size, "placed", controls)
     residual = {hex(k): len(v["non_relocation_difference_offsets"]) for k, v in helpers.items()
                 if not v["relocation_qualified"]}
-    check(residual == {"0x2db1cb0": 3}, "removal helper differences")
+    check(not residual, "removal helper differences")
     print("Helper residuals", residual)
     verify_entry(helpers[0x2db1cb0], base, stores)
     result["helpers"] = {hex(k): v for k, v in helpers.items()}
@@ -53,7 +53,7 @@ def removal_paths(objects, image, node, stores, find, signal, base):
 
 
 def verify_entry(entry, base, stores):
-    """Separate register changes from the inverted branch pair at +0x2ba."""
+    """Keep the result-path and branch checks after full placement."""
     import capstone as cs
 
     check = stores.check
@@ -62,8 +62,8 @@ def verify_entry(entry, base, stores):
     md.detail = True
     spans = {i for ranges in prior.PATHS.values() for a, b in ranges for i in range(a, b)}
     residual = set(entry["non_relocation_difference_offsets"])
-    check(residual == {0x2ba, 0x2bb, 0x2bd}, "unexpected entry difference")
-    for key, cond, taken, other in [("source", "je", 0x2df, 0x2c8), ("target", "jne", 0x2c8, 0x2df)]:
+    check(not residual, "unexpected entry difference")
+    for key, cond, taken, other in [("source", "jne", 0x2c8, 0x2df), ("target", "jne", 0x2c8, 0x2df)]:
         code = bytes.fromhex(entry[key])
         ins = {x.address: x for x in md.disasm(code, 0)}
         check(sum(x.size for x in ins.values()) == len(code) == 984, "lookup extent")
@@ -81,4 +81,4 @@ def verify_entry(entry, base, stores):
     check(paths["occupied"][-1] == ("out", 0, 8, 1), "occupied tag")
     for p in ("empty", "vacant"):
         check(paths[p][-1] == ("out", 0, 8, 0), "vacant tag")
-    print("0x2db1cb0 five write paths agree, inverted branch pair, unqualified")
+    print("0x2db1cb0 five write paths and both branch destinations agree")

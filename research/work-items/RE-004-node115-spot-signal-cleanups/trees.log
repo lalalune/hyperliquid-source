@@ -16,15 +16,16 @@ d9bba5c32e071766b75119413b23854bf89cbec29ec026b34ef019006e13c67d  research/work-
 c542175626307220df5170ff813c7579cade412c3b3b8251f8e86a11fd47d270  research/work-items/RE-004-node115-spot-trigger-removal/census.py
 75457b1a88f9ab20e74e4d18778be24efd1b0e9a5cda0cae02554926420770ff  research/work-items/RE-005-node115-error-drop-glue/candidate/src/tags.rs
 c697f9a3d9d9bbb855f3e9b00f52c4890c2aeefad2a9dbf53212fc78a61d2e3d  research/work-items/RE-010-i3919-exchange-flush-records/probe/exch/src/lib.rs
-8c83804efe418e4642bb31123cdbe7cf975526b6a16067f6d9ca11d9ce24a4f3  src/lib.rs
-4ae329aa4b0e47dbaa66ff16f4d446794f264009ebff4ac456f27e30205a161b  src/l1_map.rs
+1e0826d8b3c77ca40b06427ef430777b11dbc71a938e5550a702e26a0ba521df  src/lib.rs
+35a8744feea9c24d0c936ef35fae3ad25330bc2db4a1d53232d7ae795952b366  src/l1_map.rs
 160d2c9ddbe9d110425246a09578fd75a4592c2bfa6f6cf00cfd58a599b78435  probe/main.rs
 Two identical twap_views object sets
 
-running 13 tests
+running 14 tests
 test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
 test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
 test l1_map::tests::small_and_large_entry_operations_match ... ok
+test tests::account_lookup_transitions ... ok
 test tests::alternative_cleanup_layouts ... ok
 test tests::drop_event_tree_and_ring ... ok
 test tests::layout ... ok
@@ -36,13 +37,13 @@ test tests::reserve_boundaries ... ok
 test tests::sweep_interrupted_before_clear ... ok
 test tests::sweep_order_and_repeat ... ok
 
-test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
 
 0x2d32af0 748 112 raw positions, unqualified
 0x2d2f510 1326 1387 placed {'rejected_byte_flips': 1387, 'rejected_binding_changes': 16, 'rejected_short': True}
 0x2d2d020 2292 2361 placed {'rejected_byte_flips': 2361, 'rejected_binding_changes': 18, 'rejected_short': True}
-Helper residuals {'0x2db1cb0': 3}
-0x2db1cb0 five write paths agree, inverted branch pair, unqualified
+Helper residuals {}
+0x2db1cb0 five write paths and both branch destinations agree
 0x2df6730 488 448 raw, 12 fields, placed
 0x2ddd6e0 1226 1150 raw, 20 fields, placed
 0x2dfd080 388 360 raw, 8 fields, placed
@@ -61,6 +62,10 @@ Helper residuals {'0x2db1cb0': 3}
 0x2442b80 906 938 8 placed [['0x642fba8', '0x43a956', '00000000000000005f000000000000005802000030000000', '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 600, 48], ['0x642fc20', '0x43a956', '00000000000000005f00000000000000c600000027000000', '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 198, 39]]
 0x2442070 906 938 8 placed [['0x642fba8', '0x43a956', '00000000000000005f000000000000005802000030000000', '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 600, 48], ['0x642fc20', '0x43a956', '00000000000000005f00000000000000c600000027000000', '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 198, 39]]
 0x244ea80 906 938 8 placed [['0x642fba8', '0x43a956', '00000000000000005f000000000000005802000030000000', '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 600, 48], ['0x642fc20', '0x43a956', '00000000000000005f00000000000000c600000027000000', '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 198, 39]]
+0x2db1cb0 928 984 14 placed
+0x23a8ae0 415 472 15 placed
+0x26c7130 310 314 1 placed
+0x2433b90 70 86 4 placed
 0x24c55a0 435 455 5 placed
 0x2346150 750 801 14 placed
 0x237a500 798 849 14 placed
@@ -78,4 +83,4 @@ Helper residuals {'0x2db1cb0': 3}
 0x24b0880 163 171 2 placed
 0x231e050 130 142 3 placed
 0x231dc90 217 233 4 placed
-trees.json 41e44ee3508132d26c6b0d9c4b49272a9b199cf06da231c9d68558e6ec9109cb
+trees.json 26f62726e9342af2954874595bf10513005819c63e1f6e4d4560f87c76ce468c
