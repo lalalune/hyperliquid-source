@@ -160,6 +160,37 @@ def main():
     except ValueError:
         check(True, "bool hook pointer refused")
 
+    # Int-subclass/float pointer spellings refuse: a subclass
+    # __and__ can spell a live hook pointer as null (skipping
+    # the hook) or a null hook as live (crashing on the call),
+    # and a float 0.0 hash-equals the null qword.
+    class _LyingAnd(int):
+        def __and__(self, other):
+            return 0
+
+    class _LyingAndLive(int):
+        def __and__(self, other):
+            return 1
+
+    expect_raises(lambda: destroy_chain(Node("s", hook=_LyingAnd(0x1234))),
+                  "int-subclass hook pointer refused")
+    expect_raises(lambda: destroy_chain(Node("s", hook=_LyingAndLive(0))),
+                  "int-subclass null hook pointer refused")
+    expect_raises(lambda: destroy_chain(Node("s", hook=0.0)),
+                  "float hook pointer refused")
+    expect_raises(lambda: destroy_chain(Node("s", child=0.0)),
+                  "float child pointer refused")
+    expect_raises(lambda: destroy_chain(0.0),
+                  "float head pointer refused")
+    # A refused next spelling leaves no hook already called.
+    refused_calls = []
+    bad_next = Node("p", hook=lambda *a: refused_calls.append(a),
+                    next_=0.0)
+    expect_raises(lambda: destroy_chain(bad_next),
+                  "float next pointer refused")
+    check(refused_calls == [],
+          "refused next spelling calls no hook")
+
     # A child chain far deeper than the eight unrolled links (and
     # deeper than the Python recursion limit) destroys innermost
     # first, exactly like the native recursion.
