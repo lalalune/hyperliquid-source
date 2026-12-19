@@ -1,0 +1,200 @@
+start_va	end_va	bytes	status	kind	window_id	registry_file	site	ref	text_va	evidence	re001_owner	re001_rule
+0x1813e00	0x1814067	615	lead-called-only-by-risk	first-party	node115-harness-rematch-03-1813e00	research/byte-windows/harness-rematch-03.json				callers: 1	component:risk	registered-claim
+0x182a150	0x182a3b7	615	registered-only	first-party	node115-harness-rematch-03-182a150	research/byte-windows/harness-rematch-03.json				callers: 1	component:risk	registered-claim
+0x18382c0	0x183867a	954	lead-called-only-by-risk	first-party	node115-harness-rematch-03-18382c0	research/byte-windows/harness-rematch-03.json				callers: 1	component:risk	registered-component
+0x18446c0	0x1844866	422	registered-only	first-party	node115-harness-rematch-03-18446c0	research/byte-windows/harness-rematch-03.json				callers: 1	component:risk	registered-component
+0x184d290	0x184d3c1	305	lead-called-only-by-risk	first-party	elf-rmp-message-readers-184d290	research/byte-windows/fp-foundation.json				callers: 1	component:foundation	inventory
+0x184f460	0x184f5f4	404	lead-called-only-by-risk	first-party	elf-rmp-message-readers-184f460	research/byte-windows/fp-foundation.json				callers: 1	component:foundation	inventory
+0x184fcf0	0x184fe4f	351	lead-called-only-by-risk	first-party	elf-rmp-action-readers-184fcf0	research/byte-windows/fp-foundation.json				callers: 1	component:foundation	inventory
+0x18643a0	0x1864443	163	lead-called-only-by-risk	first-party	node115-fp-elf-rmp-struct-reader-18643a0	research/byte-windows/fp-foundation.json				callers: 1	component:foundation	inventory
+0x1864450	0x18644f9	169	lead-called-only-by-risk	first-party	elf-rmp-message-readers-1864450	research/byte-windows/fp-foundation.json				callers: 1	component:foundation	inventory
+0x18796c0	0x1879988	712	lead-risk-among-callers	dependency	node115-risk-settled-outcome-drop-18796c0	research/byte-windows/fp-risk.json				callers: 4, risk 1	crate:hashbrown	library-location
+0x18a4100	0x18a43e1	737	lead-risk-among-callers	drop-glue	node115-xcopy-18a4100	research/byte-windows/exact-copies.json				callers: 5, risk 3	component:risk	registered-claim
+0x18a5220	0x18a5591	881	lead-risk-among-callers	first-party	node115-dcopy-18a5220	research/byte-windows/exact-copies-differing-callees.json				callers: 2, risk 1	component:risk	registered-claim
+0x18a7b40	0x18a7d60	544	lead-risk-among-callers	dependency	node115-risk-reference-oracle-messagepack-18a7b40	research/byte-windows/fp-risk.json				callers: 5, risk 3		none
+0x18a7e30	0x18a84f2	1730	lead-risk-among-callers	dependency	node115-risk-spot-clearinghouse-drop-18a7e30	research/byte-windows/fp-risk.json				callers: 4, risk 1	crate:hashbrown	library-location
+0x1932410	0x1932d5a	2378	lead-risk-among-callers	dependency	node115-risk-usdc-scale-decoder-1932410	research/byte-windows/fp-risk.json				callers: 2, risk 1	component:assets	own-type
+0x1d927d0	0x1d92a98	712	lead-risk-among-callers	dependency	node115-risk-spot-cleanup-placements-1d927d0	research/byte-windows/fp-risk.json				callers: 4, risk 1	crate:hashbrown	library-location
+0x1d9fd20	0x1d9fd85	101	registered-only	dependency	node115-oracle-result-drop-1d9fd20	research/byte-windows/risk-oracle-result-drop.json				callers: 1	crate:serde_json	callers-dependency
+0x1db20b0	0x1db2391	737	lead-risk-among-callers	drop-glue	node115-xcopy-1db20b0	research/byte-windows/exact-copies.json				callers: 4, risk 2	component:risk	registered-claim
+0x1db2fe0	0x1db3351	881	lead-risk-among-callers	first-party	node115-dcopy-1db2fe0	research/byte-windows/exact-copies-differing-callees.json				callers: 2, risk 1	component:risk	registered-claim
+0x1db52c0	0x1db54e0	544	lead-risk-among-callers	dependency	node115-risk-reference-oracle-json-drop-1db52c0	research/byte-windows/fp-risk.json				callers: 4, risk 2		none
+0x1db5790	0x1db5e52	1730	lead-risk-among-callers	dependency	node115-risk-spot-cleanup-placements-1db5790	research/byte-windows/fp-risk.json				callers: 4, risk 1	crate:hashbrown	library-location
+0x1e2aa20	0x1e2b3b2	2450	registered-only	dependency	node115-risk-oracle-snapshot-json-1e2aa20	research/byte-windows/fp-risk.json				callers: 2	crate:serde_json	library-location
+0x21fd150	0x21fd39d	589	registered-only	dependency	node115-xcopy-21fd150	research/byte-windows/exact-copies.json				callers: 2	crate:rmp_serde	library-location
+0x220e4a0	0x220e97b	1243	registered-only	dependency	node115-dcopy-220e4a0	research/byte-windows/exact-copies-differing-callees.json				callers: 1	crate:rmp_serde	library-location
+0x2219e00	0x221a5b8	1976	registered-only	dependency	node115-dcopy-2219e00	research/byte-windows/exact-copies-differing-callees.json				callers: 1	crate:rmp_serde	library-location
+0x221d1f0	0x221d58a	922	lead-risk-among-callers	dependency	node115-risk-codecs-221d1f0	research/byte-windows/risk-state-codecs.json				callers: 2, risk 1	crate:rmp_serde	registered-symbol
+0x2231320	0x2231767	1095	registered-only	dependency	node115-risk-margin-seq-2231320	research/byte-windows/fp-risk.json				callers: 1	crate:rmp_serde	library-location
+0x22379b0	0x2238168	1976	registered-only	dependency	node115-dcopy-22379b0	research/byte-windows/exact-copies-differing-callees.json				callers: 1	crate:rmp_serde	library-location
+0x2242b80	0x2242dcd	589	registered-only	dependency	node115-xcopy-2242b80	research/byte-windows/exact-copies.json				callers: 1	crate:rmp_serde	library-location
+0x2246990	0x2246bdd	589	registered-only	dependency	node115-xcopy-2246990	research/byte-windows/exact-copies.json				callers: 3	crate:rmp_serde	library-location
+0x224b440	0x224b68d	589	registered-only	dependency	node115-xcopy-224b440	research/byte-windows/exact-copies.json				callers: 2	crate:rmp_serde	library-location
+0x224dc40	0x224e370	1840	registered-only	dependency	node115-dcopy-224dc40	research/byte-windows/exact-copies-differing-callees.json				callers: 1	crate:rmp_serde	library-location
+0x22661c0	0x2266965	1957	registered-only	dependency	node115-dcopy-22661c0	research/byte-windows/exact-copies-differing-callees.json				callers: 1	crate:rmp_serde	library-location
+0x226ad90	0x226b56b	2011	registered-only	dependency	node115-risk-codecs-226ad90	research/byte-windows/risk-state-codecs.json				callers: 1	crate:rmp_serde	registered-symbol
+0x226e4c0	0x226e64c	396	registered-only	dependency	node115-risk-codecs-226e4c0	research/byte-windows/risk-state-codecs.json				callers: 1	crate:rmp_serde	registered-symbol
+0x22725e0	0x2272766	390	registered-only	dependency	node115-risk-codecs-22725e0	research/byte-windows/risk-state-codecs.json				callers: 2	crate:rmp_serde	registered-symbol
+0x2290d80	0x2290ec0	320	registered-only	dependency	node115-risk-margin-pair-2290d80	research/byte-windows/fp-risk.json				callers: 2	crate:rmp_serde	callers-dependency
+0x22931a0	0x22933a6	518	registered-only	dependency	node115-risk-codecs-22931a0	research/byte-windows/risk-state-codecs.json				callers: 1	sysroot:core	registered-symbol
+0x22e1f90	0x22e20cc	316	registered-only	first-party	node115-risk-oracle-kind-visit-bytes-22e1f90	research/byte-windows/fp-risk.json				callers: 1	component:risk	registered-component
+0x22e20d0	0x22e213e	110	registered-only	first-party	node115-fp-spot-mark-rmp-22e20d0	research/byte-windows/fp-risk.json				callers: 1	component:risk	registered-component
+0x22fa010	0x22fa11a	266	lead-risk-among-callers	dependency	node115-risk-spot-clearinghouse-drop-22fa010	research/byte-windows/fp-risk.json				callers: 25, risk 2		none
+0x23cac60	0x23caeed	653	registered-only	first-party	node115-trading-state-encode-23cac60	research/byte-windows/trading-state-encoders.json				callers: 1	crate:rmp_serde	callers-dependency
+0x23caef0	0x23cb229	825	registered-only	first-party	node115-trading-state-encode-23caef0	research/byte-windows/trading-state-encoders.json				callers: 1	crate:serde_json	library-location
+0x23cc000	0x23cc3ab	939	registered-only	first-party	node115-trading-state-encode-23cc000	research/byte-windows/trading-state-encoders.json				callers: 1	component:risk	registered-claim
+0x2680850	0x2680aed	669	registered-only	dependency	node115-clearinghouse-visitor-2680850	research/byte-windows/dep-vendored-crates-05.json				callers: 1	crate:rmp_serde	callers-dependency
+0x2684b60	0x2684d1f	447	registered-only	dependency	node115-risk-oracle-kind-bytes-2684b60	research/byte-windows/fp-risk.json				callers: 1	crate:serde_core	library-location
+0x26866a0	0x26869cd	813	registered-only	dependency	node115-clearinghouse-visitor-26866a0	research/byte-windows/dep-vendored-crates-05.json				callers: 1	crate:rmp_serde	callers-dependency
+0x2745a50	0x2745bab	347	registered-only	first-party	node115-serde-fields-2745a50	research/byte-windows/serde-field-visitors.json				callers: 1	component:risk	registered-claim
+0x2752810	0x2752b5c	844	registered-only	first-party	node115-fp-i3920-reference-oracle-configs-2752810	research/byte-windows/fp-dex-registry.json				callers: 1	component:risk	registered-claim
+0x282e080	0x282e1a1	289	registered-only	first-party	node115-fp-i3913-fees-rmp-w2-282e080	research/byte-windows/fp-risk.json				callers: 1	component:risk	registered-claim
+0x282ec90	0x282edb1	289	registered-only	first-party	node115-fp-i3913-fees-rmp-w2-282ec90	research/byte-windows/fp-risk.json				callers: 1	component:risk	registered-claim
+0x28983a0	0x2898522	386	registered-only	first-party	node115-risk-codecs-28983a0	research/byte-windows/risk-state-codecs.json				callers: 1	component:risk	registered-component
+0x2898900	0x2898aa3	419	registered-only	first-party	node115-risk-codecs-2898900	research/byte-windows/risk-state-codecs.json				callers: 1	component:risk	registered-component
+0x2a92e30	0x2a930f8	712	registered-only	dependency	node115-risk-spot-cleanup-placements-2a92e30	research/byte-windows/fp-risk.json				callers: 1	crate:hashbrown	library-location
+0x2bb0220	0x2bb03ae	398	registered-only	first-party	node115-risk-outcome-rmp-2bb0220	research/byte-windows/fp-risk-outcome-rmp.json				callers: 1	component:risk	registered-claim
+0x2bb0660	0x2bb095f	767	registered-only	first-party	node115-risk-outcome-rmp-2bb0660	research/byte-windows/fp-risk-outcome-rmp.json				callers: 1	component:risk	registered-claim
+0x2bb09f0	0x2bb0cfd	781	registered-only	first-party	node115-dcopy-2bb09f0	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
+0x2bb0d00	0x2bb0ec1	449	registered-only	first-party	node115-dcopy-2bb0d00	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
+0x2bb1880	0x2bb1ac2	578	registered-only	first-party	node115-risk-outcome-rmp-2bb1880	research/byte-windows/fp-risk-outcome-rmp.json				callers: 2	component:risk	registered-claim
+0x2bb1ad0	0x2bb1e72	930	registered-only	first-party	node115-risk-outcome-rmp-2bb1ad0	research/byte-windows/fp-risk-outcome-rmp.json				callers: 2	component:risk	registered-claim
+0x2bb1fb0	0x2bb21ed	573	registered-only	first-party	node115-dcopy-2bb1fb0	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
+0x2bb21f0	0x2bb23eb	507	registered-only	first-party	node115-dcopy-2bb21f0	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
+0x2bb23f0	0x2bb2500	272	registered-only	first-party	node115-dcopy-2bb23f0	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
+0x2bb26e0	0x2bb28db	507	registered-only	first-party	node115-dcopy-2bb26e0	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
+0x2bb28e0	0x2bb2c2b	843	registered-only	first-party	node115-dcopy-2bb28e0	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
+0x2c81cd0	0x2c81f98	712	registered-only	dependency	node115-risk-spot-cleanup-placements-2c81cd0	research/byte-windows/fp-risk.json				callers: 1	crate:hashbrown	library-location
+0x2ca4320	0x2ca4540	544	registered-only	dependency	node115-xcopy-2ca4320	research/byte-windows/exact-copies.json				callers: 2		none
+0x2d17770	0x2d17781	17	registered-only	first-party	node115-risk-oracle-ema-2d17770	research/byte-windows/fp-risk.json				callers: 1	crate:rmp_serde	callers-dependency
+0x2d20ef0	0x2d2118d	669	registered-only	first-party	abci-p02-json-writer-2d20ef0	research/byte-windows/abci-p02.json				callers: 1	component:risk	registered-claim
+0x2d21190	0x2d214a5	789	registered-only	first-party	node115-i3923-risk-oracle-ror-vmb-2d21190	research/byte-windows/abci-p02.json				callers: 1	crate:rmp_serde	callers-dependency
+0x2dd6f00	0x2dd71c8	712	registered-only	dependency	node115-risk-spot-cleanup-placements-2dd6f00	research/byte-windows/fp-risk.json				callers: 1	crate:hashbrown	library-location
+0x2e48b30	0x2e48c5a	298	registered-only	first-party	node115-i3923-risk-mpcg-2e48b30	research/byte-windows/abci-p02.json				callers: 1	component:risk	registered-claim
+0x2f98dc0	0x2f99027	615	lead-called-only-by-risk	first-party	node115-harness-rematch-03-2f98dc0	research/byte-windows/harness-rematch-03.json				callers: 1	component:risk	registered-claim
+0x2faff20	0x2fb0187	615	registered-only	first-party	node115-harness-rematch-03-2faff20	research/byte-windows/harness-rematch-03.json				callers: 1	component:risk	registered-claim
+0x2fbe500	0x2fbe8ba	954	lead-called-only-by-risk	first-party	node115-harness-rematch-03-2fbe500	research/byte-windows/harness-rematch-03.json				callers: 1	component:risk	registered-component
+0x2fcb100	0x2fcb2a6	422	lead-called-only-by-risk	first-party	node115-harness-rematch-03-2fcb100	research/byte-windows/harness-rematch-03.json				callers: 1	component:risk	registered-component
+0x2fd3ac0	0x2fd3bf1	305	lead-called-only-by-risk	first-party	elf-rmp-message-readers-2fd3ac0	research/byte-windows/fp-foundation.json				callers: 1	component:foundation	inventory
+0x2fd61a0	0x2fd6334	404	lead-called-only-by-risk	first-party	elf-rmp-message-readers-2fd61a0	research/byte-windows/fp-foundation.json				callers: 1	component:foundation	inventory
+0x2fd6950	0x2fd6aaf	351	lead-called-only-by-risk	first-party	elf-rmp-action-readers-2fd6950	research/byte-windows/fp-foundation.json				callers: 1	component:foundation	inventory
+0x2feb720	0x2feb7c3	163	lead-called-only-by-risk	first-party	node115-fp-elf-rmp-struct-reader-2feb720	research/byte-windows/fp-foundation.json				callers: 1	component:foundation	inventory
+0x2feb7d0	0x2feb879	169	lead-called-only-by-risk	first-party	elf-rmp-message-readers-2feb7d0	research/byte-windows/fp-foundation.json				callers: 1	component:foundation	inventory
+0x30138b0	0x3013a38	392	registered-only	dependency	node115-risk-spot-result-30138b0	research/byte-windows/fp-risk.json				callers: 1	crate:hashbrown	library-location
+0x30302e0	0x30305e4	772	lead-risk-among-callers	dependency	node115-risk-reference-oracle-guard-drop-30302e0	research/byte-windows/fp-risk.json				callers: 5, risk 3		none
+0x30306c0	0x3030d2a	1642	lead-risk-among-callers	dependency	node115-risk-spot-clearinghouse-dispatch-30306c0	research/byte-windows/fp-risk.json				callers: 5, risk 1	sysroot:core	copy
+0x30546c0	0x305500a	2378	lead-risk-among-callers	dependency	node115-risk-usdc-scale-decoder-30546c0	research/byte-windows/fp-risk.json				callers: 2, risk 1	component:assets	own-type
+0x35bf030	0x35bf182	338	lead-risk-among-callers	dependency	node115-risk-oracle-tree-search-35bf030	research/byte-windows/fp-risk.json				callers: 4, risk 1		none
+0x366cc80	0x366ce1c	412	registered-only	first-party	node115-risk-mark-clear-366cc80	research/byte-windows.json				callers: 1	component:assets	callers-first-party
+0x3672410	0x367260b	507	registered-only	first-party	node115-dcopy-3672410	research/byte-windows/exact-copies-differing-callees.json				callers: 1	crate:serde_core	callers-dependency
+0x3672870	0x3672b0d	669	registered-only	first-party	abci-p02-json-writer-3672870	research/byte-windows/abci-p02.json				callers: 1	component:risk	registered-claim
+0x369a210	0x369a3c2	434	registered-only	first-party	node115-i3925-vaults-amount-lookup-369a210	research/byte-windows/fp-vaults.json				callers: 47	component:risk	registered-claim
+0x3714110	0x3714141	49	registered-only	first-party	node115-i3925-vaults-third-default-3714110	research/byte-windows/fp-vaults.json				callers: 8	component:risk	registered-claim
+0x389d4a0	0x389d7cd	813	registered-only	dependency	node115-dcopy-389d4a0	research/byte-windows/exact-copies-differing-callees.json				callers: 1	crate:rmp_serde	callers-dependency
+0x3902270	0x39023e0	368	registered-only	dependency	node115-risk-oracle-tracker-remove-3902270	research/byte-windows/fp-risk.json				callers: 1	sysroot:alloc	symbol-order
+0x391ad00	0x391ae2a	298	registered-only	first-party	node115-i3923-risk-mpcg-391ad00	research/byte-windows/abci-p02.json				callers: 1	component:risk	registered-claim
+0x3c02f50	0x3c0324f	767	registered-only	first-party	node115-risk-outcome-rmp-3c02f50	research/byte-windows/fp-risk-outcome-rmp.json				callers: 1	component:risk	registered-component
+0x3c04aa0	0x3c04e4e	942	registered-only	first-party	node115-risk-outcome-rmp-3c04aa0	research/byte-windows/fp-risk-outcome-rmp.json				callers: 2	component:risk	registered-claim
+0x3cebeb0	0x3cec4d4	1572	registered-only	first-party	node115-risk-spot-split-3cebeb0	research/byte-windows/fp-risk.json				callers: 1	sysroot:alloc	library-location
+0x3d12d90	0x3d133fa	1642	registered-only	dependency	node115-xcopy-3d12d90	research/byte-windows/exact-copies.json				callers: 2	sysroot:core	drop-slot
+0x3d47cb0	0x3d47d1e	110	registered-only	first-party	node115-fp-spot-mark-rmp-3d47cb0	research/byte-windows/fp-risk.json				callers: 1	component:risk	registered-component
+0x3d4df00	0x3d4e33e	1086	registered-only	first-party	node115-risk-codecs-3d4df00	research/byte-windows/risk-state-codecs.json				callers: 1	component:risk	registered-claim
+0x3d96a20	0x3d96ad9	185	lead-risk-among-callers	drop-glue	node115-xcopy-3d96a20	research/byte-windows/exact-copies.json				callers: 16, risk 1	component:risk	registered-claim
+0x3d987f0	0x3d98b32	834	confirmed-location	first-party	node115-re006-obfde-3d987f0	research/byte-windows/fp-orderbook.json	0x3d98976	0x647a6c8	0x44f75e	l1/src/clearinghouse/clearinghouse.rs:544:18	component:risk	own-location
+0x3f29ba0	0x3f29c2b	139	registered-only	dependency	node115-oracle-result-drop-3f29ba0	research/byte-windows/risk-oracle-result-drop.json				callers: 1	crate:serde_json	callers-dependency
+0x3f42d40	0x3f43044	772	lead-risk-among-callers	dependency	node115-xcopy-3f42d40	research/byte-windows/exact-copies.json				callers: 4, risk 2		none
+0x3f43120	0x3f4378a	1642	lead-risk-among-callers	dependency	node115-xcopy-3f43120	research/byte-windows/exact-copies.json				callers: 4, risk 1	sysroot:core	copy
+0x412d100	0x412d830	1840	registered-only	dependency	node115-risk-question-pairs-412d100	research/byte-windows/dep-vendored-crates-06.json				callers: 1	crate:rmp_serde	library-location
+0x4138f30	0x413917d	589	lead-called-only-by-risk	dependency	node115-risk-set-rmp-4138f30	research/byte-windows/dep-vendored-crates-06.json				callers: 2	crate:rmp_serde	library-location
+0x413e790	0x413ec6b	1243	registered-only	dependency	node115-risk-question-pairs-413e790	research/byte-windows/dep-vendored-crates-06.json				callers: 1	crate:rmp_serde	library-location
+0x413f570	0x413fd28	1976	registered-only	dependency	node115-risk-outcome-pairs-413f570	research/byte-windows/dep-vendored-crates-06.json				callers: 1	crate:rmp_serde	library-location
+0x4151ca0	0x4151eed	589	lead-called-only-by-risk	dependency	node115-risk-set-rmp-4151ca0	research/byte-windows/dep-vendored-crates-06.json				callers: 1	crate:rmp_serde	library-location
+0x415b170	0x415b928	1976	registered-only	dependency	node115-risk-outcome-pairs-415b170	research/byte-windows/dep-vendored-crates-06.json				callers: 1	crate:rmp_serde	library-location
+0x415e620	0x415edc5	1957	registered-only	dependency	node115-risk-question-pairs-415e620	research/byte-windows/dep-vendored-crates-06.json				callers: 1	crate:rmp_serde	library-location
+0x4162220	0x41625ba	922	lead-risk-among-callers	dependency	node115-risk-codecs-4162220	research/byte-windows/risk-state-codecs.json				callers: 2, risk 1	crate:rmp_serde	registered-symbol
+0x4175910	0x4175b5d	589	registered-only	dependency	node115-xcopy-4175910	research/byte-windows/exact-copies.json				callers: 2	crate:rmp_serde	library-location
+0x4177e10	0x417805d	589	registered-only	dependency	node115-xcopy-4177e10	research/byte-windows/exact-copies.json				callers: 3	crate:rmp_serde	library-location
+0x4199450	0x4199636	486	registered-only	dependency	node115-risk-borrowed-f64-4199450	research/byte-windows/dep-vendored-crates-06.json				callers: 39		none
+0x419b780	0x419bf5b	2011	registered-only	dependency	node115-risk-codecs-419b780	research/byte-windows/risk-state-codecs.json				callers: 1	crate:rmp_serde	registered-symbol
+0x419cb90	0x419cd16	390	registered-only	dependency	node115-risk-codecs-419cb90	research/byte-windows/risk-state-codecs.json				callers: 2	crate:rmp_serde	registered-symbol
+0x419ed60	0x419eeec	396	registered-only	dependency	node115-risk-codecs-419ed60	research/byte-windows/risk-state-codecs.json				callers: 1	crate:rmp_serde	registered-symbol
+0x41c4830	0x41c4970	320	registered-only	dependency	node115-dcopy-41c4830	research/byte-windows/exact-copies-differing-callees.json				callers: 2	crate:rmp_serde	callers-dependency
+0x41c7cc0	0x41c7ec6	518	registered-only	dependency	node115-risk-codecs-41c7cc0	research/byte-windows/risk-state-codecs.json				callers: 1	sysroot:core	registered-symbol
+0x41ca180	0x41ca1f8	120	lead-called-only-by-risk	first-party	node115-dcopy-41ca180	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
+0x41ca500	0x41ca578	120	lead-called-only-by-risk	first-party	node115-dcopy-41ca500	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
+0x41ca980	0x41ca9f8	120	lead-called-only-by-risk	first-party	node115-dcopy-41ca980	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
+0x41caa80	0x41caaf8	120	lead-risk-among-callers	first-party	node115-dcopy-41caa80	research/byte-windows/exact-copies-differing-callees.json				callers: 2, risk 1	component:risk	registered-claim
+0x41cab80	0x41cabf8	120	lead-called-only-by-risk	first-party	node115-dcopy-41cab80	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
+0x41cac00	0x41cac78	120	lead-called-only-by-risk	first-party	node115-dcopy-41cac00	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
+0x4206910	0x4206c49	825	registered-only	first-party	node115-trading-state-encode-4206910	research/byte-windows/trading-state-encoders.json				callers: 1	crate:serde_json	library-location
+0x4206c50	0x4206edd	653	registered-only	first-party	node115-trading-state-encode-4206c50	research/byte-windows/trading-state-encoders.json				callers: 1	crate:rmp_serde	callers-dependency
+0x4458570	0x44589d8	1128	registered-only	first-party	node115-serde-fields-4458570	research/byte-windows/serde-field-visitors.json				callers: 1	component:risk	registered-claim
+0x44589e0	0x4458b3b	347	registered-only	first-party	node115-serde-fields-44589e0	research/byte-windows/serde-field-visitors.json				callers: 1	component:risk	registered-claim
+0x4458b40	0x4458c9b	347	registered-only	first-party	node115-serde-fields-4458b40	research/byte-windows/serde-field-visitors.json				callers: 1	component:risk	registered-claim
+0x4493920	0x4493ccb	939	registered-only	first-party	node115-trading-state-encode-4493920	research/byte-windows/trading-state-encoders.json				callers: 1	component:risk	registered-claim
+0x44f5e80	0x44f5fa1	289	registered-only	first-party	node115-fp-i3913-fees-rmp-w2-44f5e80	research/byte-windows/fp-risk.json				callers: 1	component:risk	registered-claim
+0x44f8850	0x44f8971	289	registered-only	first-party	node115-fp-i3913-fees-rmp-w2-44f8850	research/byte-windows/fp-risk.json				callers: 1	component:risk	registered-claim
+0x4644880	0x4644da1	1313	lead-called-only-by-risk	dependency	node115-risk-question-sets-4644880	research/byte-windows/dep-vendored-crates-06.json				callers: 2	sysroot:alloc	masked-twin
+0x4665b40	0x4665efb	955	registered-only	first-party	node115-dcopy-4665b40	research/byte-windows/exact-copies-differing-callees.json				callers: 2	component:risk	registered-claim
+0x4666160	0x4666681	1313	lead-called-only-by-risk	dependency	node115-risk-question-sets-4666160	research/byte-windows/dep-vendored-crates-06.json				callers: 1	sysroot:alloc	masked-twin
+0x469b020	0x469b0ad	141	registered-only	first-party	node115-market-id-469b020	research/byte-windows/fp-risk.json				callers: 1		none
+0x469b0b0	0x469b13d	141	registered-only	first-party	node115-market-id-469b0b0	research/byte-windows/fp-risk.json				callers: 3		none
+0x469b140	0x469b1ca	138	registered-only	first-party	node115-market-id-469b140	research/byte-windows/fp-risk.json				callers: 1		none
+0x469b4b0	0x469b53a	138	registered-only	first-party	node115-market-id-469b4b0	research/byte-windows/fp-risk.json				callers: 8		none
+0x469b730	0x469b7d8	168	registered-only	first-party	node115-market-id-469b730	research/byte-windows/fp-risk.json				callers: 1		none
+0x469c500	0x469c6f6	502	registered-only	first-party	node115-risk-codecs-469c500	research/byte-windows/risk-state-codecs.json				callers: 2	component:risk	registered-component
+0x47eb610	0x47eb877	615	lead-called-only-by-risk	first-party	node115-harness-rematch-03-47eb610	research/byte-windows/harness-rematch-03.json				callers: 1	component:risk	registered-claim
+0x4803630	0x4803897	615	registered-only	first-party	node115-harness-rematch-03-4803630	research/byte-windows/harness-rematch-03.json				callers: 1	component:risk	registered-claim
+0x48106d0	0x4810a8a	954	lead-called-only-by-risk	first-party	node115-harness-rematch-03-48106d0	research/byte-windows/harness-rematch-03.json				callers: 1	component:risk	registered-component
+0x481c640	0x481c7e6	422	registered-only	first-party	node115-harness-rematch-03-481c640	research/byte-windows/harness-rematch-03.json				callers: 1	component:risk	registered-component
+0x4824890	0x48249c1	305	lead-called-only-by-risk	first-party	elf-rmp-message-readers-4824890	research/byte-windows/fp-foundation.json				callers: 1	component:foundation	inventory
+0x4826db0	0x4826f44	404	lead-called-only-by-risk	first-party	elf-rmp-message-readers-4826db0	research/byte-windows/fp-foundation.json				callers: 1	component:foundation	inventory
+0x4827560	0x48276bf	351	lead-called-only-by-risk	first-party	elf-rmp-action-readers-4827560	research/byte-windows/fp-foundation.json				callers: 1	component:foundation	inventory
+0x4838520	0x48385c3	163	lead-called-only-by-risk	first-party	node115-fp-elf-rmp-struct-reader-4838520	research/byte-windows/fp-foundation.json				callers: 1	component:foundation	inventory
+0x48385d0	0x4838679	169	lead-called-only-by-risk	first-party	elf-rmp-message-readers-48385d0	research/byte-windows/fp-foundation.json				callers: 1	component:foundation	inventory
+0x48784c0	0x48787a1	737	lead-risk-among-callers	drop-glue	node115-xcopy-48784c0	research/byte-windows/exact-copies.json				callers: 5, risk 3	component:risk	registered-claim
+0x4879320	0x4879691	881	lead-risk-among-callers	first-party	node115-dcopy-4879320	research/byte-windows/exact-copies-differing-callees.json				callers: 2, risk 1	component:risk	registered-claim
+0x487bb50	0x487bd70	544	lead-risk-among-callers	dependency	node115-xcopy-487bb50	research/byte-windows/exact-copies.json				callers: 5, risk 3		none
+0x487be40	0x487c502	1730	lead-risk-among-callers	dependency	node115-dcopy-487be40	research/byte-windows/exact-copies-differing-callees.json				callers: 4, risk 1	crate:hashbrown	library-location
+0x49fabc0	0x49fb50a	2378	lead-risk-among-callers	dependency	node115-dcopy-49fabc0	research/byte-windows/exact-copies-differing-callees.json				callers: 2, risk 1	component:assets	own-type
+0x4d713c0	0x4d71712	850	registered-only	first-party	node115-dcopy-4d713c0	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
+0x4d71720	0x4d71b23	1027	registered-only	first-party	node115-dcopy-4d71720	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
+0x4d797f0	0x4d79aef	767	registered-only	first-party	node115-risk-outcome-rmp-4d797f0	research/byte-windows/fp-risk-outcome-rmp.json				callers: 1	component:risk	registered-component
+0x4d79da0	0x4d79f2e	398	registered-only	first-party	node115-risk-outcome-rmp-4d79da0	research/byte-windows/fp-risk-outcome-rmp.json				callers: 1	component:risk	registered-component
+0x4d7a080	0x4d7a241	449	registered-only	first-party	node115-dcopy-4d7a080	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
+0x4d7a250	0x4d7a55d	781	registered-only	first-party	node115-dcopy-4d7a250	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
+0x4d7aa20	0x4d7ac6e	590	registered-only	first-party	node115-risk-outcome-rmp-4d7aa20	research/byte-windows/fp-risk-outcome-rmp.json				callers: 2	component:risk	registered-claim
+0x4d7adf0	0x4d7b19e	942	registered-only	first-party	node115-risk-outcome-rmp-4d7adf0	research/byte-windows/fp-risk-outcome-rmp.json				callers: 2	component:risk	registered-claim
+0x4d7b1c0	0x4d7b3bb	507	registered-only	first-party	node115-dcopy-4d7b1c0	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
+0x4d7b600	0x4d7b710	272	registered-only	first-party	node115-dcopy-4d7b600	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
+0x4d7cf80	0x4d7d2cb	843	registered-only	first-party	node115-dcopy-4d7cf80	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
+0x4d7d450	0x4d7d64b	507	registered-only	first-party	node115-dcopy-4d7d450	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
+0x4d9cfe0	0x4d9d3a4	964	registered-only	first-party	node115-xcopy-4d9cfe0	research/byte-windows/exact-copies.json				callers: 2		none
+0x4dbf480	0x4dbf661	481	registered-only	first-party	node115-dcopy-4dbf480	research/byte-windows/exact-copies-differing-callees.json				callers: 2	component:dex-registry	callers-first-party
+0x517cb90	0x517ce1d	653	registered-only	first-party	node115-trading-state-encode-517cb90	research/byte-windows/trading-state-encoders.json				callers: 1	crate:rmp_serde	callers-dependency
+0x517ce20	0x517d159	825	registered-only	first-party	node115-trading-state-encode-517ce20	research/byte-windows/trading-state-encoders.json				callers: 1	crate:serde_json	library-location
+0x520d3d0	0x520d4fa	298	registered-only	first-party	node115-i3923-risk-mpcg-520d3d0	research/byte-windows/abci-p02.json				callers: 1	component:risk	registered-claim
+0x5280b80	0x5280dcd	589	registered-only	dependency	node115-xcopy-5280b80	research/byte-windows/exact-copies.json				callers: 2	crate:rmp_serde	library-location
+0x52921f0	0x529243d	589	registered-only	dependency	node115-xcopy-52921f0	research/byte-windows/exact-copies.json				callers: 2	crate:rmp_serde	library-location
+0x52998b0	0x5299c4a	922	lead-risk-among-callers	dependency	node115-risk-codecs-52998b0	research/byte-windows/risk-state-codecs.json				callers: 2, risk 1	crate:rmp_serde	registered-symbol
+0x52b7b50	0x52b7d9d	589	registered-only	dependency	node115-xcopy-52b7b50	research/byte-windows/exact-copies.json				callers: 3	crate:rmp_serde	library-location
+0x52eb140	0x52eb38d	589	registered-only	dependency	node115-xcopy-52eb140	research/byte-windows/exact-copies.json				callers: 1	crate:rmp_serde	symbol-order
+0x52f9ed0	0x52fa056	390	registered-only	dependency	node115-risk-codecs-52f9ed0	research/byte-windows/risk-state-codecs.json				callers: 2	crate:rmp_serde	registered-symbol
+0x53128d0	0x5312a10	320	registered-only	dependency	node115-dcopy-53128d0	research/byte-windows/exact-copies-differing-callees.json				callers: 2	crate:rmp_serde	callers-dependency
+0x535bee0	0x535bf4e	110	registered-only	first-party	node115-fp-spot-mark-rmp-535bee0	research/byte-windows/fp-risk.json				callers: 1	component:risk	registered-component
+0x53601d0	0x5360373	419	registered-only	first-party	node115-risk-codecs-53601d0	research/byte-windows/risk-state-codecs.json				callers: 1	component:risk	registered-component
+0x53604c0	0x5360642	386	registered-only	first-party	node115-risk-codecs-53604c0	research/byte-windows/risk-state-codecs.json				callers: 1	component:risk	registered-component
+0x5361320	0x536175e	1086	registered-only	first-party	node115-risk-codecs-5361320	research/byte-windows/risk-state-codecs.json				callers: 1	component:risk	registered-claim
+0x537de20	0x537e1cb	939	registered-only	first-party	node115-trading-state-encode-537de20	research/byte-windows/trading-state-encoders.json				callers: 1	component:risk	registered-claim
+0x563fab0	0x563fcd0	544	registered-only	dependency	node115-xcopy-563fab0	research/byte-windows/exact-copies.json				callers: 2		none
+0x563fe00	0x56404c2	1730	registered-only	dependency	node115-dcopy-563fe00	research/byte-windows/exact-copies-differing-callees.json				callers: 3	crate:hashbrown	library-location
+0x57c91d0	0x57c91e1	17	registered-only	first-party	node115-xcopy-57c91d0	research/byte-windows/exact-copies.json				callers: 1	crate:rmp_serde	callers-dependency
+0x58cbfb0	0x58cc2dd	813	registered-only	dependency	node115-dcopy-58cbfb0	research/byte-windows/exact-copies-differing-callees.json				callers: 1	crate:rmp_serde	callers-dependency
+0x5a02860	0x5a02a5b	507	registered-only	first-party	node115-stream-latest-5a02860	research/byte-windows/fp-risk.json				callers: 1	crate:serde_core	callers-dependency
+0x5a03bf0	0x5a03e8d	669	registered-only	first-party	abci-p02-json-writer-5a03bf0	research/byte-windows/abci-p02.json				callers: 1	component:risk	registered-claim
+0x5b26130	0x5b26350	544	registered-only	dependency	node115-xcopy-5b26130	research/byte-windows/exact-copies.json				callers: 2		none
+0x5b2e9a0	0x5b2ead5	309	registered-only	dependency	node115-dcopy-5b2e9a0	research/byte-windows/exact-copies-differing-callees.json				callers: 1	sysroot:alloc	registered-symbol
+0x5b319f0	0x5b31b25	309	registered-only	dependency	node115-dcopy-5b319f0	research/byte-windows/exact-copies-differing-callees.json				callers: 1	sysroot:alloc	registered-symbol
+0x5b68f20	0x5b69041	289	registered-only	first-party	node115-fp-i3913-fees-rmp-w2-5b68f20	research/byte-windows/fp-risk.json				callers: 1	component:risk	registered-claim
+0x5b6ad90	0x5b6aeb1	289	registered-only	first-party	node115-fp-i3913-fees-rmp-w2-5b6ad90	research/byte-windows/fp-risk.json				callers: 1	component:risk	registered-claim
+0x5b6ca80	0x5b6cc80	512	registered-only	first-party	node115-dcopy-5b6ca80	research/byte-windows/exact-copies-differing-callees.json				callers: 1	component:risk	registered-claim
