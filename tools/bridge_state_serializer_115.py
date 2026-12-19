@@ -299,6 +299,8 @@ KNOBS = dict(DEFAULT_KNOBS)
 
 
 def ring_words(w160, w168, w170, w178):
+    if type(w160) is not int or type(w168) is not int or type(w170) is not int or type(w178) is not int:
+        raise ValueError('ring_words requires exact int words')
     """The nine word slice descriptor the body builds at rsp for the ring member."""
     k = KNOBS
     if w160 == k['niche']:
@@ -411,6 +413,8 @@ class Run:
 
 
 def norm(v):
+    if type(v) is not int:
+        raise ValueError('norm requires exact int value')
     if v == SER_ADDR:
         return 'ser'
     if STATE_ADDR <= v < STATE_ADDR + STATE_SIZE:
@@ -628,6 +632,8 @@ def inline_map(bodies):
 
 
 def check_sha(data):
+    if type(data) is not bytes:
+        raise ValueError('check_sha requires exact bytes data')
     if hashlib.sha256(data).hexdigest() != SHA115:
         raise Reject('input is not node #115')
 
@@ -835,10 +841,14 @@ def _unset_state(image, bodies):
 # ---------------------------------------------------------------- build
 
 def hexs(vals):
+    if type(vals) not in (list, tuple):
+        raise ValueError('hexs requires exact list/tuple values')
     return ','.join('%x' % v for v in vals)
 
 
 def build(data):
+    if type(data) is not bytes:
+        raise ValueError('build requires exact bytes data')
     check_sha(data)
     image = B.Image(data)
     _, recs, _ = fde_extents.fde_extents(data)
@@ -948,10 +958,14 @@ def build(data):
 
 
 def tsv(header, rows):
+    if type(header) not in (list, tuple) or type(rows) is not list:
+        raise ValueError('tsv requires exact list/tuple header and list rows')
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return {
         'functions.tsv': tsv(('entry', 'fde_end', 'bytes', 'instructions', 'sha256', 'direct_calls'), result['functions']),
         'instructions.tsv': tsv(('function', 'va', 'length', 'bytes', 'op', 'target'), result['instructions']),
