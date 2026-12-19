@@ -165,8 +165,16 @@ TYPE_RANGE_DELETION = 0x0F
 
 
 def pack_sequence_and_type(seq, typ):
-    """PackSequenceAndType: (seq << 8) | type, little-endian u64."""
-    return ((seq << 8) | typ).to_bytes(8, "little")
+    """PackSequenceAndType: (seq << 8) | type, little-endian u64.
+
+    The packed word is 56 bits of sequence above an 8-bit type, so
+    both fields are read at that native width: bits above bit 55 of
+    ``seq`` and above bit 7 of ``typ`` never reach the trailer (a
+    wide spelling wraps inside its field instead of overflowing
+    the 8-byte encoding or spilling into the sequence).
+    """
+    packed = ((seq & ((1 << 56) - 1)) << 8) | (typ & 0xFF)
+    return packed.to_bytes(8, "little")
 
 
 class FragmentedRangeTombstoneIterator:
