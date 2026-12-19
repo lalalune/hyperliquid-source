@@ -494,5 +494,47 @@ class StaticEvidenceTests(unittest.TestCase):
             self.assertEqual(imported['name'], 'memmove')
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(subject.subject_call_target([('a', 1), ('b', 2)], 'b'), 2)
+        self.assertEqual(subject.fixed_division_model(1 << 63, 2, 0), 1)
+        self.assertEqual(subject.field_key_model(b'a'), 0)
+        self.assertEqual(subject.field_key_model(b'twapId'), 1)
+        self.assertEqual(subject.compact_remove_plan(4, 0, 3, 1), (1, [(1, 0, 1)]))
+        self.assertEqual(subject.record_arithmetic_model(5, 1, 10, 3), 51)
+        self.assertEqual(subject.as_hex(5), '0x5')
+        for fn, args in ((subject.subject_call_target, (Keys([('b', 2)]), 'b')),
+                         (subject.subject_call_target, ([('b', 2)], Text('b'))),
+                         (subject.fixed_division_model, (True, 2, 0)),
+                         (subject.fixed_division_model, (1 << 63, Va(2), 0)),
+                         (subject.fixed_division_model, (1 << 63, 2, Va(0))),
+                         (subject.field_key_model, (Blob(b'a'),)),
+                         (subject.compact_remove_plan, (Va(4), 0, 3, 1)),
+                         (subject.compact_remove_plan, (4, True, 3, 1)),
+                         (subject.record_arithmetic_model, (Va(5), 1, 10, 3)),
+                         (subject.record_arithmetic_model, (5, True, 10, 3)),
+                         (subject.record_arithmetic_model, (5, 1, 10, Va(3))),
+                         (subject.as_hex, (True,)),
+                         (subject.as_hex, (Va(5),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
