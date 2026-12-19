@@ -109,6 +109,8 @@ CALL_SITES = {
 
 
 def frame_start(fdes, va):
+    if type(fdes) is not list or type(va) is not int:
+        raise ValueError('frame_start requires exact list fdes and int va')
     hits = [f['start'] for f in fdes if f['start'] <= va < f['end']]
     if len(hits) != 1:
         raise ValueError(f'{va:#x} has no unique FDE')
@@ -116,6 +118,8 @@ def frame_start(fdes, va):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -164,6 +168,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

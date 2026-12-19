@@ -80,5 +80,36 @@ class L1HashInputTests(unittest.TestCase):
         self._rejects(self._patch(packet.LOG[0] + 11, b'2'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        from unittest import mock
+        class ResultDict(dict): pass
+        class FdesList(list): pass
+        data = bytes(64)
+        fdes = [{'start': 0x1000, 'end': 0x2000}]
+        self.assertEqual(packet.frame_start(fdes, 0x1800), 0x1000)
+        for args in ((FdesList(fdes), 0x1800), ([{'start': 0, 'end': 2}], True)):
+            with self.assertRaises(ValueError):
+                packet.frame_start(*args)
+        def fake_read(d, va, n):
+            return packet.LOG[1] if va == packet.LOG[0] else bytes.fromhex('ba01000000')
+        calls = {packet.L1: [0x452ac61, 0x452ad4f],
+                 packet.HELPER: sorted(packet.CALL_SITES)}
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+             mock.patch.object(packet, 'rip_target',
+                               lambda d, va, p, l: next(x[3] for x in packet.REFERENCES if x[0] == va)), \
+             mock.patch.object(packet, 'read_va', fake_read), \
+             mock.patch.object(packet, 'direct_calls', lambda d, target: calls[target]), \
+             mock.patch.object(packet, 'frame_start',
+                               lambda f, va: packet.CALL_SITES[va][0]):
+            self.assertEqual(packet.bind(data, fdes)['sha256'], packet.SHA256)
+            for args in ((bytearray(data), fdes), (data, FdesList(fdes))):
+                with self.assertRaises(ValueError):
+                    packet.bind(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
