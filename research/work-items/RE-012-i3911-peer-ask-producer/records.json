@@ -1,0 +1,932 @@
+{
+ "caller": {
+  "caller_fde": [
+   "0x5a79730",
+   "0x5a7b155"
+  ],
+  "direct_calls_to_producer": [
+   "0x5a7a262"
+  ],
+  "empty_branch": {
+   "jump": "0x5a7a278 -> 0x5a7a4d6",
+   "tag_store": "0x5a7a505 mov r14b,0x12",
+   "test": "0x5a7a275"
+  },
+  "label_0x93b24d": "rpc_client_get_peers",
+  "limit_store": {
+   "bytes": "48c78424a800000002000000",
+   "iterator_offset": "0x28",
+   "va": "0x5a7a23e",
+   "value": 2
+  }
+ },
+ "cases": [
+  {
+   "allocs": [],
+   "case": "empty_cap0",
+   "empty_ptr": 8,
+   "frees": [],
+   "futures": [],
+   "grows": [],
+   "input": [],
+   "input_cap": 0,
+   "limit": 2,
+   "out_cap": 0,
+   "out_len": 0,
+   "produced": []
+  },
+  {
+   "allocs": [],
+   "case": "empty_cap3",
+   "empty_ptr": 8,
+   "frees": [
+    [
+     "input",
+     60
+    ]
+   ],
+   "futures": [],
+   "grows": [],
+   "input": [],
+   "input_cap": 3,
+   "limit": 2,
+   "out_cap": 0,
+   "out_len": 0,
+   "produced": []
+  },
+  {
+   "allocs": [],
+   "case": "limit0",
+   "empty_ptr": 8,
+   "frees": [
+    [
+     "input",
+     40
+    ]
+   ],
+   "futures": [],
+   "grows": [],
+   "input": [
+    "A",
+    "B"
+   ],
+   "input_cap": 2,
+   "limit": 0,
+   "out_cap": 0,
+   "out_len": 0,
+   "produced": []
+  },
+  {
+   "allocs": [
+    10752,
+    32
+   ],
+   "case": "one",
+   "empty_ptr": null,
+   "frees": [
+    [
+     "input",
+     20
+    ]
+   ],
+   "futures": [
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    }
+   ],
+   "grows": [],
+   "input": [
+    "A"
+   ],
+   "input_cap": 1,
+   "limit": 2,
+   "out_cap": 4,
+   "out_len": 1,
+   "produced": [
+    "A"
+   ]
+  },
+  {
+   "allocs": [
+    10752,
+    32,
+    10752
+   ],
+   "case": "two",
+   "empty_ptr": null,
+   "frees": [
+    [
+     "input",
+     40
+    ]
+   ],
+   "futures": [
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    },
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    }
+   ],
+   "grows": [],
+   "input": [
+    "A",
+    "B"
+   ],
+   "input_cap": 2,
+   "limit": 2,
+   "out_cap": 4,
+   "out_len": 2,
+   "produced": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "allocs": [
+    10752,
+    32,
+    10752
+   ],
+   "case": "three_take_two",
+   "empty_ptr": null,
+   "frees": [
+    [
+     "input",
+     60
+    ]
+   ],
+   "futures": [
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    },
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    }
+   ],
+   "grows": [],
+   "input": [
+    "A",
+    "B",
+    "C"
+   ],
+   "input_cap": 3,
+   "limit": 2,
+   "out_cap": 4,
+   "out_len": 2,
+   "produced": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "allocs": [
+    10752,
+    32,
+    10752
+   ],
+   "case": "self_first",
+   "empty_ptr": null,
+   "frees": [
+    [
+     "input",
+     60
+    ]
+   ],
+   "futures": [
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    },
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    }
+   ],
+   "grows": [],
+   "input": [
+    "S",
+    "A",
+    "B"
+   ],
+   "input_cap": 3,
+   "limit": 2,
+   "out_cap": 4,
+   "out_len": 2,
+   "produced": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "allocs": [
+    10752,
+    32,
+    10752
+   ],
+   "case": "self_middle",
+   "empty_ptr": null,
+   "frees": [
+    [
+     "input",
+     60
+    ]
+   ],
+   "futures": [
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    },
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    }
+   ],
+   "grows": [],
+   "input": [
+    "A",
+    "S",
+    "B"
+   ],
+   "input_cap": 3,
+   "limit": 2,
+   "out_cap": 4,
+   "out_len": 2,
+   "produced": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "allocs": [
+    10752,
+    32,
+    10752
+   ],
+   "case": "self_last",
+   "empty_ptr": null,
+   "frees": [
+    [
+     "input",
+     60
+    ]
+   ],
+   "futures": [
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    },
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    }
+   ],
+   "grows": [],
+   "input": [
+    "A",
+    "B",
+    "S"
+   ],
+   "input_cap": 3,
+   "limit": 2,
+   "out_cap": 4,
+   "out_len": 2,
+   "produced": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "allocs": [
+    10752,
+    32
+   ],
+   "case": "self_twice_then_one",
+   "empty_ptr": null,
+   "frees": [
+    [
+     "input",
+     60
+    ]
+   ],
+   "futures": [
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    }
+   ],
+   "grows": [],
+   "input": [
+    "S",
+    "S",
+    "A"
+   ],
+   "input_cap": 3,
+   "limit": 2,
+   "out_cap": 4,
+   "out_len": 1,
+   "produced": [
+    "A"
+   ]
+  },
+  {
+   "allocs": [],
+   "case": "only_self",
+   "empty_ptr": 8,
+   "frees": [
+    [
+     "input",
+     20
+    ]
+   ],
+   "futures": [],
+   "grows": [],
+   "input": [
+    "S"
+   ],
+   "input_cap": 1,
+   "limit": 2,
+   "out_cap": 0,
+   "out_len": 0,
+   "produced": []
+  },
+  {
+   "allocs": [],
+   "case": "all_self",
+   "empty_ptr": 8,
+   "frees": [
+    [
+     "input",
+     60
+    ]
+   ],
+   "futures": [],
+   "grows": [],
+   "input": [
+    "S",
+    "S",
+    "S"
+   ],
+   "input_cap": 3,
+   "limit": 2,
+   "out_cap": 0,
+   "out_len": 0,
+   "produced": []
+  },
+  {
+   "allocs": [
+    10752,
+    32,
+    10752
+   ],
+   "case": "duplicates_kept",
+   "empty_ptr": null,
+   "frees": [
+    [
+     "input",
+     60
+    ]
+   ],
+   "futures": [
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    },
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    }
+   ],
+   "grows": [],
+   "input": [
+    "A",
+    "A",
+    "B"
+   ],
+   "input_cap": 3,
+   "limit": 2,
+   "out_cap": 4,
+   "out_len": 2,
+   "produced": [
+    "A",
+    "A"
+   ]
+  },
+  {
+   "allocs": [
+    10752,
+    32,
+    10752
+   ],
+   "case": "near_byte0",
+   "empty_ptr": null,
+   "frees": [
+    [
+     "input",
+     40
+    ]
+   ],
+   "futures": [
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    },
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    }
+   ],
+   "grows": [],
+   "input": [
+    "S0",
+    "A"
+   ],
+   "input_cap": 2,
+   "limit": 2,
+   "out_cap": 4,
+   "out_len": 2,
+   "produced": [
+    "S0",
+    "A"
+   ]
+  },
+  {
+   "allocs": [
+    10752,
+    32
+   ],
+   "case": "near_byte15",
+   "empty_ptr": null,
+   "frees": [
+    [
+     "input",
+     40
+    ]
+   ],
+   "futures": [
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    }
+   ],
+   "grows": [],
+   "input": [
+    "S15",
+    "S"
+   ],
+   "input_cap": 2,
+   "limit": 2,
+   "out_cap": 4,
+   "out_len": 1,
+   "produced": [
+    "S15"
+   ]
+  },
+  {
+   "allocs": [
+    10752,
+    32
+   ],
+   "case": "near_byte16",
+   "empty_ptr": null,
+   "frees": [
+    [
+     "input",
+     40
+    ]
+   ],
+   "futures": [
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    }
+   ],
+   "grows": [],
+   "input": [
+    "S",
+    "S16"
+   ],
+   "input_cap": 2,
+   "limit": 2,
+   "out_cap": 4,
+   "out_len": 1,
+   "produced": [
+    "S16"
+   ]
+  },
+  {
+   "allocs": [
+    10752,
+    32,
+    10752
+   ],
+   "case": "near_byte19",
+   "empty_ptr": null,
+   "frees": [
+    [
+     "input",
+     60
+    ]
+   ],
+   "futures": [
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    },
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    }
+   ],
+   "grows": [],
+   "input": [
+    "S19",
+    "S0",
+    "S"
+   ],
+   "input_cap": 3,
+   "limit": 2,
+   "out_cap": 4,
+   "out_len": 2,
+   "produced": [
+    "S19",
+    "S0"
+   ]
+  },
+  {
+   "allocs": [
+    10752,
+    32
+   ],
+   "case": "limit1_after_self",
+   "empty_ptr": null,
+   "frees": [
+    [
+     "input",
+     60
+    ]
+   ],
+   "futures": [
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    }
+   ],
+   "grows": [],
+   "input": [
+    "S",
+    "A",
+    "B"
+   ],
+   "input_cap": 3,
+   "limit": 1,
+   "out_cap": 4,
+   "out_len": 1,
+   "produced": [
+    "A"
+   ]
+  },
+  {
+   "allocs": [
+    10752,
+    32,
+    10752,
+    10752,
+    10752
+   ],
+   "case": "limit4",
+   "empty_ptr": null,
+   "frees": [
+    [
+     "input",
+     120
+    ]
+   ],
+   "futures": [
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    },
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    },
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    },
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    }
+   ],
+   "grows": [],
+   "input": [
+    "A",
+    "S",
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "input_cap": 6,
+   "limit": 4,
+   "out_cap": 4,
+   "out_len": 4,
+   "produced": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ]
+  },
+  {
+   "allocs": [
+    10752,
+    32,
+    10752,
+    10752,
+    10752,
+    10752
+   ],
+   "case": "limit5_grows",
+   "empty_ptr": null,
+   "frees": [
+    [
+     "input",
+     140
+    ]
+   ],
+   "futures": [
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    },
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    },
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    },
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    },
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    }
+   ],
+   "grows": [
+    [
+     4,
+     4,
+     1,
+     8,
+     8,
+     8
+    ]
+   ],
+   "input": [
+    "A",
+    "B",
+    "S",
+    "C",
+    "D",
+    "E",
+    "F"
+   ],
+   "input_cap": 7,
+   "limit": 5,
+   "out_cap": 8,
+   "out_len": 5,
+   "produced": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+   ]
+  },
+  {
+   "allocs": [
+    10752,
+    32,
+    10752
+   ],
+   "case": "spare_capacity",
+   "empty_ptr": null,
+   "frees": [
+    [
+     "input",
+     160
+    ]
+   ],
+   "futures": [
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    },
+    {
+     "capture": true,
+     "state_29f8": 0,
+     "word0": true
+    }
+   ],
+   "grows": [],
+   "input": [
+    "A",
+    "B",
+    "C"
+   ],
+   "input_cap": 8,
+   "limit": 2,
+   "out_cap": 4,
+   "out_len": 2,
+   "produced": [
+    "A",
+    "B"
+   ]
+  }
+ ],
+ "controls": [
+  {
+   "changed_cases": [
+    "one",
+    "two",
+    "three_take_two",
+    "self_first",
+    "self_middle",
+    "self_last",
+    "self_twice_then_one",
+    "only_self",
+    "all_self",
+    "duplicates_kept",
+    "near_byte0",
+    "near_byte15",
+    "near_byte16",
+    "near_byte19",
+    "limit1_after_self",
+    "limit4",
+    "limit5_grows",
+    "spare_capacity"
+   ],
+   "name": "first_filter_inverted",
+   "sites": [
+    {
+     "new": "7445",
+     "old": "7545",
+     "va": "0x5b3122f"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "two",
+    "three_take_two",
+    "self_first",
+    "self_middle",
+    "self_last",
+    "duplicates_kept",
+    "near_byte0",
+    "near_byte15",
+    "near_byte19",
+    "limit4",
+    "limit5_grows",
+    "spare_capacity"
+   ],
+   "name": "later_filter_inverted",
+   "sites": [
+    {
+     "new": "740e",
+     "old": "750e",
+     "va": "0x5b313a0"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "three_take_two",
+    "duplicates_kept",
+    "limit4",
+    "limit5_grows",
+    "spare_capacity"
+   ],
+   "name": "later_no_decrement",
+   "sites": [
+    {
+     "new": "0f1f00",
+     "old": "49ffcd",
+     "va": "0x5b31366"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "near_byte16",
+    "near_byte19"
+   ],
+   "name": "compare_16_bytes",
+   "sites": [
+    {
+     "new": "660f6fda",
+     "old": "660fdbda",
+     "va": "0x5b31221"
+    },
+    {
+     "new": "660f6fda",
+     "old": "660fdbda",
+     "va": "0x5b31392"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "two",
+    "three_take_two",
+    "self_first",
+    "self_middle",
+    "self_last",
+    "duplicates_kept",
+    "near_byte0",
+    "near_byte19",
+    "limit4",
+    "limit5_grows",
+    "spare_capacity"
+   ],
+   "name": "later_state_byte",
+   "sites": [
+    {
+     "new": "c68424602a000001",
+     "old": "c68424602a000000",
+     "va": "0x5b31408"
+    }
+   ]
+  }
+ ],
+ "coverage": {
+  "executed": 177,
+  "instructions": 230
+ },
+ "entry": "0x5b311b0",
+ "fde": [
+  "0x5b311b0",
+  "0x5b315ae"
+ ],
+ "records": {
+  "A": "559aead08264d5795d3909718cdd05abd49572e8",
+  "B": "df7e70e5021544f4834bbee64a9e3789febc4be8",
+  "C": "6b23c0d5f35d1b11f9b683f0b0a617355deb1127",
+  "D": "3f39d5c348e5b79d06e842c114e6cc571583bbf4",
+  "E": "a9f51566bd6705f7ea6ad54bb9deb449f795582d",
+  "F": "f67ab10ad4e4c53121b6a5fe4da9c10ddee905b9",
+  "S": "8de0b3c47f112c59745f717a626932264c422a75",
+  "S0": "8ce0b3c47f112c59745f717a626932264c422a75",
+  "S15": "8de0b3c47f112c59745f717a626932274c422a75",
+  "S16": "8de0b3c47f112c59745f717a626932264d422a75",
+  "S19": "8de0b3c47f112c59745f717a626932264c422a74"
+ },
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "vectors_sha256": "d2bc5dd826f3c9df5691ca5255be1ffe2de52bc021eae74c6866c3996177f79c"
+}

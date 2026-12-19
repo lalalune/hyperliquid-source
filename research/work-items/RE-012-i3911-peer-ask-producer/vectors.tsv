@@ -1,0 +1,22 @@
+case	input	limit	input_cap	produced	out_cap	futures_ok	allocs	frees	grows
+empty_cap0		2	0		0	yes			
+empty_cap3		2	3		0	yes		input:60	
+limit0	A,B	0	2		0	yes		input:40	
+one	A	2	1	A	4	yes	10752,32	input:20	
+two	A,B	2	2	A,B	4	yes	10752,32,10752	input:40	
+three_take_two	A,B,C	2	3	A,B	4	yes	10752,32,10752	input:60	
+self_first	S,A,B	2	3	A,B	4	yes	10752,32,10752	input:60	
+self_middle	A,S,B	2	3	A,B	4	yes	10752,32,10752	input:60	
+self_last	A,B,S	2	3	A,B	4	yes	10752,32,10752	input:60	
+self_twice_then_one	S,S,A	2	3	A	4	yes	10752,32	input:60	
+only_self	S	2	1		0	yes		input:20	
+all_self	S,S,S	2	3		0	yes		input:60	
+duplicates_kept	A,A,B	2	3	A,A	4	yes	10752,32,10752	input:60	
+near_byte0	S0,A	2	2	S0,A	4	yes	10752,32,10752	input:40	
+near_byte15	S15,S	2	2	S15	4	yes	10752,32	input:40	
+near_byte16	S,S16	2	2	S16	4	yes	10752,32	input:40	
+near_byte19	S19,S0,S	2	3	S19,S0	4	yes	10752,32,10752	input:60	
+limit1_after_self	S,A,B	1	3	A	4	yes	10752,32	input:60	
+limit4	A,S,B,C,D,E	4	6	A,B,C,D	4	yes	10752,32,10752,10752,10752	input:120	
+limit5_grows	A,B,S,C,D,E,F	5	7	A,B,C,D,E	8	yes	10752,32,10752,10752,10752,10752	input:140	4,4,1,8,8,8
+spare_capacity	A,B,C	2	8	A,B	4	yes	10752,32,10752	input:160	
