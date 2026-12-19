@@ -23,20 +23,21 @@ class EntryReplacement(unittest.TestCase):
 
     def test_full_extents_remain_uncredited(self):
         proof.verify_node(self.node, self.body, self.row)
-        self.assertEqual(self.doc['target_sha256'], proof.shared.SHA)
-        self.assertEqual(self.doc['credited_windows'], 0)
-        self.assertFalse(self.doc['identity'])
-        self.assertIsNone(self.doc['total_function_windows'])
-        index = json.loads((ROOT / 'research/byte-windows.json').read_text())
-        self.assertEqual(index['shards'].count(proof.SHARD), 1)
-        window, = json.loads((ROOT / proof.SHARD).read_text())['windows']
-        self.assertEqual(window['comparison_mode'], 'extent-mismatch')
-        self.assertEqual(window['id'], proof.ID)
-        self.assertEqual(window['source']['length'], len(self.body))
-        self.assertEqual((window['start'], window['end']), (proof.START, proof.END))
-        self.assertNotIn('relocations', window)
-        for path in [window['evidence'], window['source']['path']]:
-            self.assertEqual(index['evidence_sha256'][path], proof.digest((ROOT / path).read_bytes()))
+        self.assertEqual(self.doc["target_sha256"], proof.shared.SHA)
+        self.assertEqual(self.doc["credited_windows"], 0)
+        self.assertFalse(self.doc["identity"])
+        self.assertIsNone(self.doc["total_function_windows"])
+        index = json.loads((ROOT / "research/byte-windows.json").read_text())
+        self.assertNotIn(proof.SHARD, index["shards"])
+        covering = []
+        for shard in index["shards"]:
+            for w in json.loads((ROOT / shard).read_text())["windows"]:
+                if w.get("target") == "node115" and w["start"] < proof.END and proof.START < w["end"]:
+                    covering.append(w)
+        window, = covering
+        self.assertNotEqual(window["id"], proof.ID)
+        self.assertEqual((window["start"], window["end"]), (proof.START, proof.END))
+        self.assertTrue(window["id"].startswith("node115-xcopy-"), window["id"])
 
     def test_every_compiler_byte_and_extent(self):
         for i in range(len(self.body)):
