@@ -61,9 +61,18 @@ def _exact(value, name, mask):
     return value & mask
 
 
+def _pair(value, name):
+    if type(value) is not tuple or len(value) != 2:
+        raise ValueError("%s must be an exact (data, size) tuple" % name)
+    data, size = value
+    if type(data) is not bytes:
+        raise ValueError("%s data must be exact bytes" % name)
+    return data, size
+
+
 def user_slice(key):
     """(data, size) entry key -> compared slice (data, size - 8 wrapping)."""
-    data, size = key
+    data, size = _pair(key, "entry key")
     # Entry key sizes are qwords (+0x38/+0x48).
     return (data, (_exact(size, "entry key size", MASK64) - 8) & MASK64)
 
@@ -71,7 +80,7 @@ def user_slice(key):
 def _slice(value):
     if value is None:
         return None
-    data, length = value
+    data, length = _pair(value, "slice")
     if type(length) is not int:
         raise ValueError("slice length must be an integer")
     # Slice lengths are qwords.
@@ -103,7 +112,10 @@ class SelectorDispatch:
         # keeps construction from validating before the native read.
         self.flag = flag
         self.count = count
-        self.entries = list(entries)
+        # Stored raw like flag/count: entries are read only by the
+        # arm that walks them, and _entry reads them as an exact
+        # list so a subclass/iterable cannot spell the file array.
+        self.entries = entries
         # Slice lengths are read (and masked) only by the arm that
         # actually reads each slice; storing them raw keeps a
         # malformed length on an unread slice from raising here,
@@ -114,15 +126,22 @@ class SelectorDispatch:
         self.find = find
 
     def _compare(self, left, right):
+        if not callable(self.compare):
+            raise ValueError("compare oracle is not callable")
         # test eax and the sign-bit extraction at 0x5f6aa1d use
         # the signed low dword of the comparator result.
         result = _exact(self.compare(left, right), "compare result", MASK32)
         return result - (1 << 32) if result & (1 << 31) else result
 
     def _entry(self, index):
+        if type(self.entries) is not list:
+            raise ValueError("entries must be an exact list")
         if index < 0 or index >= len(self.entries):
             raise ValueError("entry index out of range: %d" % index)
-        return self.entries[index]
+        entry = self.entries[index]
+        if type(entry) is not tuple or len(entry) != 2:
+            raise ValueError("entry must be an exact (key_a, key_b) tuple")
+        return entry
 
     def _scan_arm(self):
         # sil == 0; count > 0 already established by run().
@@ -160,6 +179,8 @@ class SelectorDispatch:
         if self.smallest is None:
             index = 0
         else:
+            if not callable(self.find):
+                raise ValueError("find oracle is not callable")
             built = _build(self.smallest)
             index = _exact(self.find(built), "find result", MASK32)
         self.count = _exact(self.count, "count", MASK64)
