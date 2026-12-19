@@ -96,6 +96,8 @@ def index_at(data, va):
 
 
 def pool(data):
+    if type(data) is not bytes:
+        raise ValueError('pool requires exact bytes data')
     blob = ''.join(POOL_NAMES).encode()
     if read_va(data, POOL, len(blob)) != blob:
         raise ValueError('field-name pool changed')
@@ -107,8 +109,10 @@ def pool(data):
 
 
 def matcher(data, fdes):
-    hits = [f for f in fdes if type(f['start']) is int and type(f['end']) is int
-            and f['start'] == MATCHER[0] and f['end'] == MATCHER[1]]
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('matcher requires exact bytes data and an exact fdes list')
+    hits = [f for f in fdes if type(f) is dict and type(f.get('start')) is int
+            and type(f.get('end')) is int and f['start'] == MATCHER[0] and f['end'] == MATCHER[1]]
     if len(hits) != 1:
         raise ValueError('matcher extent changed')
     seen = {}
@@ -128,8 +132,10 @@ def matcher(data, fdes):
 
 
 def builder(data, fdes):
-    hits = [f for f in fdes if type(f['start']) is int and type(f['end']) is int
-            and f['start'] == BUILDER[0] and f['end'] == BUILDER[1]]
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('builder requires exact bytes data and an exact fdes list')
+    hits = [f for f in fdes if type(f) is dict and type(f.get('start')) is int
+            and type(f.get('end')) is int and f['start'] == BUILDER[0] and f['end'] == BUILDER[1]]
     if len(hits) != 1:
         raise ValueError('builder extent changed')
     base, code = text(data)
@@ -144,6 +150,8 @@ def builder(data, fdes):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and an exact fdes list')
     starts = pool(data)
     seen = matcher(data, fdes)
     names = list(POOL_NAMES) + list(EXTRA_NAMES)
@@ -181,6 +189,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
