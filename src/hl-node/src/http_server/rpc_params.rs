@@ -1,13 +1,13 @@
 //! Parameter and failure handling for `eth_sendRawTransaction` and
 //! `eth_getLogs`. Raw transactions follow `RE-011-evm-raw-forward-115`; the
-//! filter limits follow `RE-011-evm-permit-routing-115` (`0x2a2cb70`).
+//! filter admission follows the interpreted poll `0x2a2cb70`
+//! (`RE-011-i3922-get-logs-limits`, shared with `evm_rpc::admit_log_filter`).
 
 use std::fmt;
 
 use evm_rpc::{
-    ForwardError, ForwardErrorKind, JSONRPC_INVALID_PARAMS, JSONRPC_SERVER_ERROR,
-    LOG_FILTER_LIMIT_ERROR, MAX_FILTER_ITEMS, decode_raw_tx_hex, forward_url_for_selector, parse_number_text,
-    validate_log_filter_limits,
+    ForwardError, ForwardErrorKind, JSONRPC_INVALID_PARAMS, JSONRPC_SERVER_ERROR, LogAdmission,
+    decode_raw_tx_hex, forward_url_for_selector, parse_number_text,
 };
 use serde::Deserialize;
 use serde_json::Value;
@@ -16,7 +16,8 @@ use serde_json::Value;
 pub(super) enum RpcError {
     MissingParams,
     InvalidParams,
-    FilterLimit,
+    /// An `eth_getLogs` admission error with the code and message of #115.
+    Log(evm_rpc::RpcError),
     Forward(ForwardError),
     /// The request needs EVM state that this engine does not hold. The message
     /// is local to the reconstruction, not a recovered #115 reply.
@@ -28,7 +29,8 @@ impl RpcError {
     pub(super) fn response(&self, id: &str) -> String {
         let (code, data) = match self {
             Self::MissingParams => (JSONRPC_INVALID_PARAMS, r#","data":"No more params""#),
-            Self::InvalidParams | Self::FilterLimit => (JSONRPC_INVALID_PARAMS, ""),
+            Self::InvalidParams => (JSONRPC_INVALID_PARAMS, ""),
+            Self::Log(error) => (error.code, ""),
             Self::Forward(error) => (error.jsonrpc_code, ""),
             Self::Unavailable(_) | Self::RateLimited => (JSONRPC_SERVER_ERROR, ""),
         };
@@ -42,7 +44,7 @@ impl fmt::Display for RpcError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::MissingParams | Self::InvalidParams => f.write_str("Invalid params"),
-            Self::FilterLimit => write!(f, "{LOG_FILTER_LIMIT_ERROR} {MAX_FILTER_ITEMS}"),
+            Self::Log(error) => f.write_str(&error.message),
             Self::Forward(error) => f.write_str(error.message()),
             Self::Unavailable(method) => {
                 write!(f, "{method} requires EVM state that is not loaded")
@@ -131,34 +133,13 @@ pub(super) fn send_raw_transaction(raw: Option<&[u8]>, selector: u8) -> RpcError
     })
 }
 
-fn one_or_many(value: Option<&Value>) -> Result<usize, RpcError> {
-    match value {
-        None | Some(Value::Null) => Ok(0),
-        Some(Value::String(_)) => Ok(1),
-        Some(Value::Array(items)) => Ok(items.len()),
-        Some(_) => Err(RpcError::InvalidParams),
-    }
-}
-
-pub(super) fn check_log_filter(raw: Option<&[u8]>) -> Result<(), RpcError> {
+/// Admit the `eth_getLogs` filter against the local head. No EVM block hash is
+/// indexed here, so every `blockHash` is unknown.
+pub(super) fn log_admission(raw: Option<&[u8]>, head: u64) -> Result<LogAdmission, RpcError> {
     let filter = first_param(raw, "filter")?;
-    let filter = filter.as_object().ok_or(RpcError::InvalidParams)?;
-    let addresses = one_or_many(filter.get("address"))?;
-    let mut topics = [0; 4];
-    match filter.get("topics") {
-        None | Some(Value::Null) => {}
-        Some(Value::Array(slots)) if slots.len() <= topics.len() => {
-            for (count, slot) in topics.iter_mut().zip(slots) {
-                *count = one_or_many(Some(slot))?;
-            }
-        }
-        Some(_) => return Err(RpcError::InvalidParams),
-    }
-    if validate_log_filter_limits(addresses, topics) {
-        Ok(())
-    } else {
-        Err(RpcError::FilterLimit)
-    }
+    let text = serde_json::to_string(&filter).map_err(|_| RpcError::InvalidParams)?;
+    let filter = evm_rpc::parse_json(&text).map_err(|_| RpcError::InvalidParams)?;
+    evm_rpc::admit_log_filter(&filter, head, |_| None).map_err(RpcError::Log)
 }
 
 #[cfg(test)]
@@ -211,27 +192,61 @@ mod tests {
 
     #[test]
     fn each_log_filter_position_has_its_own_thousand_item_limit() {
-        let many = |n: usize| format!("[{}]", vec![r#""0x00""#; n].join(","));
-        let check = |raw: String| check_log_filter(Some(raw.as_bytes()));
-        assert_eq!(check(format!(r#"[{{"address":{}}}]"#, many(1000))), Ok(()));
-        assert_eq!(
-            check(format!(r#"[{{"address":{}}}]"#, many(1001))),
-            Err(RpcError::FilterLimit)
-        );
+        // Distinct values: #115 counts hash-set items, so repeats count once.
+        let many = |n: usize, width: usize| {
+            let items: Vec<String> = (0..n).map(|k| format!(r#""0x{k:0width$x}""#)).collect();
+            format!("[{}]", items.join(","))
+        };
+        let check = |raw: String| log_admission(Some(raw.as_bytes()), 7).map(|query| query.to_block);
+        let limit = Err(RpcError::Log(evm_rpc::RpcError::new(
+            JSONRPC_INVALID_PARAMS,
+            "query exceeds max addresses or topics per position 1000",
+        )));
+        assert_eq!(check(format!(r#"[{{"address":{}}}]"#, many(1000, 40))), Ok(7));
+        assert_eq!(check(format!(r#"[{{"address":{}}}]"#, many(1001, 40))), limit);
+        let repeated = format!("[{}]", vec![r#""0x0000000000000000000000000000000000000001""#; 1001].join(","));
+        assert_eq!(check(format!(r#"[{{"address":{repeated}}}]"#)), Ok(7));
         for slot in 0..4 {
             let filter = |n| {
                 let mut slots = vec!["null".to_owned(); 4];
-                slots[slot] = many(n);
+                slots[slot] = many(n, 64);
                 format!(r#"[{{"topics":[{}]}}]"#, slots.join(","))
             };
-            assert_eq!(check(filter(1000)), Ok(()));
-            assert_eq!(check(filter(1001)), Err(RpcError::FilterLimit));
+            assert_eq!(check(filter(1000)), Ok(7));
+            assert_eq!(check(filter(1001)), limit);
         }
-        assert_eq!(check(r#"[{"topics":[[],[],[],[],[]]}]"#.into()), Err(RpcError::InvalidParams));
+        assert!(matches!(
+            check(r#"[{"topics":[[],[],[],[],[]]}]"#.into()),
+            Err(RpcError::Log(evm_rpc::RpcError { code: JSONRPC_INVALID_PARAMS, .. }))
+        ));
+        assert_eq!(check(r#"[{"address":["0x00"]}]"#.into()), Err(RpcError::Log(evm_rpc::RpcError::new(
+            JSONRPC_INVALID_PARAMS,
+            "Invalid params",
+        ))));
         assert_eq!(check("[]".into()), Err(RpcError::MissingParams));
+    }
+
+    #[test]
+    fn log_bounds_follow_the_interpreted_poll() {
+        let admit = |filter: &str, head| log_admission(Some(format!("[{filter}]").as_bytes()), head);
+        let err = |code, message: &str| Err(RpcError::Log(evm_rpc::RpcError::new(code, message)));
+        let query = admit("{}", 50).unwrap();
+        assert_eq!((query.from_block, query.to_block, query.needs_permit), (50, 50, false));
+        let query = admit(r#"{"fromBlock":"0x0","toBlock":"0x5"}"#, 50).unwrap();
+        assert_eq!((query.needs_permit, query.range_charge), (true, None));
+        let query = admit(r#"{"fromBlock":"earliest","toBlock":"0x3e8"}"#, 5000).unwrap();
+        assert_eq!((query.needs_permit, query.range_charge), (true, Some(199)));
+        assert_eq!(admit(r#"{"fromBlock":"0x4"}"#, 4).map(|q| q.needs_permit), Ok(false));
+        assert_eq!(admit(r#"{"fromBlock":"0x6","toBlock":"0x5"}"#, 50), err(JSONRPC_INVALID_PARAMS, "invalid block range"));
         assert_eq!(
-            RpcError::FilterLimit.to_string(),
-            "query exceeds max addresses or topics per position 1000"
+            admit(r#"{"fromBlock":"earliest"}"#, 1001),
+            err(JSONRPC_INVALID_PARAMS, "query exceeds max block range 1000")
+        );
+        assert_eq!(admit(r#"{"toBlock":"pending"}"#, 9), err(-32001, "block not found: pending"));
+        let hash = format!("0x{}", "11".repeat(32));
+        assert_eq!(
+            admit(&format!(r#"{{"blockHash":"{hash}"}}"#), 9),
+            err(-32001, &format!("block not found: hash {hash}"))
         );
     }
 }

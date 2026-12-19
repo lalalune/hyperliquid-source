@@ -1009,104 +1009,24 @@ impl EvmRpcServer {
     }
 
     /// `eth_getLogs` after the #115 poll `0x2a2cb70` (interpreted in
-    /// `research/work-items/RE-011-i3922-get-logs-limits`): the five set limits, then the block
-    /// bounds (`fromBlock` resolved first), the reversed-range and span checks, the range charge for
-    /// spans of 10 or more, and the filter permit only for spans above 4.
+    /// `research/work-items/RE-011-i3922-get-logs-limits`): [`admit_log_filter`], then the range
+    /// charge for spans of 10 or more and the filter permit only for spans above 4.
     fn handle_eth_get_logs(&mut self, params: &[JsonVal]) -> Result<String, RpcError> {
-        let Some(filter @ JsonVal::Object(_)) = params.first() else {
+        let Some(filter) = params.first() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
-        // Each position is a hash set in #115, so the limits count distinct values.
-        let mut addrs: BTreeSet<[u8; 20]> = BTreeSet::new();
-        if let Some(addr_v) = filter.get_field("address") {
-            match addr_v {
-                JsonVal::Str(s) => {
-                    addrs.insert(
-                        parse_address_str(s)
-                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
-                    );
-                }
-                JsonVal::Array(arr) => {
-                    for item in arr {
-                        let s = item
-                            .as_str()
-                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-                        addrs.insert(
-                            parse_address_str(s)
-                                .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
-                        );
-                    }
-                }
-                JsonVal::Null => {}
-                _ => return Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
-            }
-        }
-        let mut topic_filters: [BTreeSet<[u8; 32]>; 4] = Default::default();
-        if let Some(topics_v) = filter.get_field("topics") {
-            let Some(arr) = topics_v.as_array() else {
-                return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
-            };
-            if arr.len() > 4 {
-                return Err(RpcError::invalid_params("too many topic positions"));
-            }
-            for (pos, entry) in arr.iter().enumerate() {
-                match entry {
-                    JsonVal::Null => {}
-                    JsonVal::Str(s) => {
-                        let h = parse_hash32_str(s)
-                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-                        topic_filters[pos].insert(h);
-                    }
-                    JsonVal::Array(sub) => {
-                        for item in sub {
-                            let s = item
-                                .as_str()
-                                .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-                            let h = parse_hash32_str(s)
-                                .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-                            topic_filters[pos].insert(h);
-                        }
-                    }
-                    _ => return Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
-                }
-            }
-        }
-        // The block option is decoded with the filter, before any limit is checked.
-        let bounds = log_filter_bounds(filter)?;
-        let topic_counts = topic_filters.each_ref().map(BTreeSet::len);
-        if !validate_log_filter_limits(addrs.len(), topic_counts) {
-            return Err(RpcError::invalid_params(format!(
-                "{LOG_FILTER_LIMIT_ERROR} {MAX_FILTER_ITEMS}"
-            )));
-        }
-
-        let (from_block, to_block) = match bounds {
-            LogBounds::Hash(hash) => {
-                let number = self.backend.hash_to_number.get(&hash).copied().ok_or_else(|| {
-                    block_not_found(&format!("hash {}", encode_0x_bytes(&hash)))
-                })?;
-                (number, number)
-            }
-            LogBounds::Range(from, to) => {
-                let from = self.log_bound(from)?;
-                (from, self.log_bound(to)?)
-            }
-        };
-        let Some(span) = to_block.checked_sub(from_block) else {
-            return Err(RpcError::invalid_params("invalid block range"));
-        };
-        if span > MAX_LOG_BLOCK_RANGE {
-            return Err(RpcError::invalid_params(format!(
-                "{LOG_BLOCK_RANGE_ERROR} {MAX_LOG_BLOCK_RANGE}"
-            )));
-        }
-        if let Some(units) = log_range_charge(span) {
+        let backend = &self.backend;
+        let query = admit_log_filter(filter, backend.latest_block_number(), |hash| {
+            backend.hash_to_number.get(hash).copied()
+        })?;
+        let LogAdmission { addresses: addrs, topics: topic_filters, from_block, to_block, .. } = query;
+        let (range_charge, permit) = (query.range_charge, query.needs_permit);
+        if let Some(units) = range_charge {
             self.backend.log_range_charges.push(units);
             if self.backend.reject_log_range_charges {
                 return Err(RpcError::new(RATE_LIMITED_CODE, RATE_LIMITED_MESSAGE));
             }
         }
-        let permit = log_scan_needs_permit(span);
         if permit && self.limiter.try_acquire(LimiterSelector::FilterLogs) != PermitOutcome::Acquired
         {
             return Err(RpcError::new(RATE_LIMITED_CODE, RATE_LIMITED_MESSAGE));
@@ -1145,15 +1065,6 @@ impl EvmRpcServer {
         Ok(out)
     }
 
-    /// Resolver `0x232df90` for one `eth_getLogs` bound: absent and latest, finalized or safe give
-    /// the head, earliest gives 0, a number is kept as given and pending has no block.
-    fn log_bound(&self, bound: Option<NumberSelector>) -> Result<u64, RpcError> {
-        match bound {
-            None => Ok(self.backend.latest_block_number()),
-            Some(sel) if sel.raw_mode == 4 => Err(block_not_found("pending")),
-            Some(sel) => Ok(self.backend.resolve_number_selector(sel)),
-        }
-    }
     fn format_block_json(&self, b: &RpcBlock, full_txs: bool) -> String {
         let txs_json = if full_txs {
             let mut s = String::from("[");
@@ -1423,6 +1334,136 @@ fn format_hash_array(hashes: &[[u8; 32]]) -> String {
     }
     out.push(']');
     out
+}
+
+/// Admitted `eth_getLogs` query: distinct addresses and topics, resolved bounds, the units the
+/// poll charges to the client's range limiter and whether it takes the filter permit.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LogAdmission {
+    pub addresses: BTreeSet<[u8; 20]>,
+    pub topics: [BTreeSet<[u8; 32]>; 4],
+    pub from_block: u64,
+    pub to_block: u64,
+    pub range_charge: Option<u64>,
+    pub needs_permit: bool,
+}
+
+/// The #115 `eth_getLogs` admission (`0x2a2cb70` up to the charge `0x2502740` and permit
+/// `0x2a04070`): the block option is decoded with the filter, the five set limits are checked,
+/// `fromBlock` is resolved before `toBlock` (resolver `0x232df90`: absent, latest, finalized and
+/// safe give `head`, earliest 0, a number itself, pending no block), then the reversed-range and
+/// span checks. `block_by_hash` is the hash index.
+pub fn admit_log_filter(
+    filter: &JsonVal,
+    head: u64,
+    block_by_hash: impl Fn(&[u8; 32]) -> Option<u64>,
+) -> Result<LogAdmission, RpcError> {
+    let JsonVal::Object(_) = filter else {
+        return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+    };
+    // Each position is a hash set in #115, so the limits count distinct values.
+    let mut addrs: BTreeSet<[u8; 20]> = BTreeSet::new();
+    if let Some(addr_v) = filter.get_field("address") {
+        match addr_v {
+            JsonVal::Str(s) => {
+                addrs.insert(
+                    parse_address_str(s)
+                        .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
+                );
+            }
+            JsonVal::Array(arr) => {
+                for item in arr {
+                    let s = item
+                        .as_str()
+                        .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+                    addrs.insert(
+                        parse_address_str(s)
+                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
+                    );
+                }
+            }
+            JsonVal::Null => {}
+            _ => return Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
+        }
+    }
+    let mut topic_filters: [BTreeSet<[u8; 32]>; 4] = Default::default();
+    if let Some(topics_v) = filter.get_field("topics") {
+        let Some(arr) = topics_v.as_array() else {
+            return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+        };
+        if arr.len() > 4 {
+            return Err(RpcError::invalid_params("too many topic positions"));
+        }
+        for (pos, entry) in arr.iter().enumerate() {
+            match entry {
+                JsonVal::Null => {}
+                JsonVal::Str(s) => {
+                    let h = parse_hash32_str(s)
+                        .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+                    topic_filters[pos].insert(h);
+                }
+                JsonVal::Array(sub) => {
+                    for item in sub {
+                        let s = item
+                            .as_str()
+                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+                        let h = parse_hash32_str(s)
+                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+                        topic_filters[pos].insert(h);
+                    }
+                }
+                _ => return Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
+            }
+        }
+    }
+    // The block option is decoded with the filter, before any limit is checked.
+    let bounds = log_filter_bounds(filter)?;
+    let topic_counts = topic_filters.each_ref().map(BTreeSet::len);
+    if !validate_log_filter_limits(addrs.len(), topic_counts) {
+        return Err(RpcError::invalid_params(format!(
+            "{LOG_FILTER_LIMIT_ERROR} {MAX_FILTER_ITEMS}"
+        )));
+    }
+
+    let (from_block, to_block) = match bounds {
+        LogBounds::Hash(hash) => {
+            let number = block_by_hash(&hash).ok_or_else(|| {
+                block_not_found(&format!("hash {}", encode_0x_bytes(&hash)))
+            })?;
+            (number, number)
+        }
+        LogBounds::Range(from, to) => {
+            let from = log_bound(from, head)?;
+            (from, log_bound(to, head)?)
+        }
+    };
+    let Some(span) = to_block.checked_sub(from_block) else {
+        return Err(RpcError::invalid_params("invalid block range"));
+    };
+    if span > MAX_LOG_BLOCK_RANGE {
+        return Err(RpcError::invalid_params(format!(
+            "{LOG_BLOCK_RANGE_ERROR} {MAX_LOG_BLOCK_RANGE}"
+        )));
+    }
+    Ok(LogAdmission {
+        addresses: addrs,
+        topics: topic_filters,
+        from_block,
+        to_block,
+        range_charge: log_range_charge(span),
+        needs_permit: log_scan_needs_permit(span),
+    })
+}
+
+/// Resolver `0x232df90` for one `eth_getLogs` bound.
+fn log_bound(bound: Option<NumberSelector>, head: u64) -> Result<u64, RpcError> {
+    match bound {
+        None => Ok(head),
+        Some(sel) if sel.raw_mode == 4 => Err(block_not_found("pending")),
+        Some(NumberSelector { raw_mode: 3, .. }) => Ok(0),
+        Some(NumberSelector { raw_mode: 5, number }) => Ok(number.unwrap_or(0)),
+        Some(_) => Ok(head),
+    }
 }
 
 /// Block option of an `eth_getLogs` filter: a hash, or a `fromBlock`/`toBlock` pair where `None`

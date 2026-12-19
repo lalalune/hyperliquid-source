@@ -108,3 +108,12 @@ pinsrw xmm3, edx, 4: pinsrw ('x', 3) ('r', 2) -> 0x111122223333ef125555666677778
 
 $ python3 -m pytest -q tests/test_re003_x86_115_check.py
 63 passed in 2.55s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml (after admit_log_filter integration)
+test http_server::rpc_params::tests::admitted_transactions_end_in_the_chain_specific_forward_failure ... ok
+test http_server::rpc_params::tests::malformed_transactions_stop_before_chain_selection ... ok
+test http_server::rpc_params::tests::log_bounds_follow_the_interpreted_poll ... ok
+test http_server::rpc_params::tests::each_log_filter_position_has_its_own_thousand_item_limit ... ok
+test e2e_localhost_http_info_and_evm_rpc_across_restart ... ok
+EXIT 0
+all test binaries: passed 427 failed 0
