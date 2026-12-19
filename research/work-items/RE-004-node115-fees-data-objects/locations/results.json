@@ -257,5 +257,200 @@
    "paired_compiled_functions": 373,
    "tag": "fees-locations-shifted"
   }
+ },
+ "slice": {
+  "functions": {
+   "0x543dc50": {
+    "differing_data": [],
+    "verdict": "callee"
+   },
+   "0x543e100": {
+    "differing_data": [],
+    "verdict": "callee"
+   }
+  },
+  "objects": {
+   "0x6483fe0": {
+    "size": 24,
+    "verdict": "equal"
+   },
+   "0x6492e68": {
+    "size": 24,
+    "verdict": "equal"
+   },
+   "0x6493948": {
+    "size": 24,
+    "verdict": "equal"
+   },
+   "0x6493b30": {
+    "size": 24,
+    "verdict": "equal"
+   },
+   "0x64aa3c8": {
+    "size": 24,
+    "verdict": "equal"
+   }
+  },
+  "summary": {
+   "bytes": {
+    "callee .data": 216,
+    "equal .data.rel.ro": 632,
+    "equal .rodata": 198
+   },
+   "node_functions": 380,
+   "node_functions_with_data": {
+    "callee": 2,
+    "equal": 33
+   },
+   "objects": 9,
+   "paired_compiled_functions": 9,
+   "tag": "fees-locations-slice"
+  }
+ },
+ "slice-merged": {
+  "functions": {
+   "0x543dc50": {
+    "verdict": "not paired"
+   },
+   "0x543e100": {
+    "verdict": "not paired"
+   }
+  },
+  "objects": {
+   "0x6483fe0": {
+    "size": null,
+    "verdict": "not reached by a paired function"
+   },
+   "0x6492e68": {
+    "size": null,
+    "verdict": "not reached by a paired function"
+   },
+   "0x6493948": {
+    "size": null,
+    "verdict": "not reached by a paired function"
+   },
+   "0x6493b30": {
+    "size": 24,
+    "verdict": "equal"
+   },
+   "0x64aa3c8": {
+    "size": null,
+    "verdict": "not reached by a paired function"
+   }
+  },
+  "summary": {
+   "bytes": {
+    "equal .data.rel.ro": 408,
+    "equal .rodata": 135
+   },
+   "node_functions": 378,
+   "node_functions_with_data": {
+    "equal": 33
+   },
+   "objects": 8,
+   "paired_compiled_functions": 7,
+   "tag": "fees-locations-slice-merged"
+  }
+ },
+ "slice-original": {
+  "functions": {
+   "0x543dc50": {
+    "differing_data": [
+     [
+      "location: path and position",
+      "l1/src/lib.rs:87:5",
+      "l1/src/qtys/impl_ntl.rs:682:1"
+     ],
+     [
+      "location: path and position",
+      "l1/src/lib.rs:87:5",
+      "l1/src/qtys/impl_ntl.rs:682:1"
+     ],
+     [
+      "location: path and position",
+      "l1/src/lib.rs:107:6",
+      "l1/src/scaled_vlm.rs:16:21"
+     ],
+     [
+      "location: path and position",
+      "l1/src/lib.rs:107:22",
+      "l1/src/raw_vlm.rs:17:21"
+     ],
+     [
+      "location: path and position",
+      "l1/src/lib.rs:116:5",
+      "l1/src/qtys/impl_ntl.rs:682:1"
+     ]
+    ],
+    "verdict": "different"
+   },
+   "0x543e100": {
+    "differing_data": [
+     [
+      "location: path and position",
+      "l1/src/lib.rs:87:5",
+      "l1/src/qtys/impl_ntl.rs:682:1"
+     ],
+     [
+      "location: path and position",
+      "l1/src/lib.rs:87:5",
+      "l1/src/qtys/impl_ntl.rs:682:1"
+     ],
+     [
+      "location: path and position",
+      "l1/src/lib.rs:107:6",
+      "l1/src/scaled_vlm.rs:16:21"
+     ],
+     [
+      "location: path and position",
+      "l1/src/lib.rs:107:22",
+      "l1/src/raw_vlm.rs:17:21"
+     ],
+     [
+      "location: path and position",
+      "l1/src/lib.rs:116:5",
+      "l1/src/qtys/impl_ntl.rs:682:1"
+     ]
+    ],
+    "verdict": "different"
+   }
+  },
+  "objects": {
+   "0x6483fe0": {
+    "size": null,
+    "verdict": "not reached by a paired function"
+   },
+   "0x6492e68": {
+    "size": null,
+    "verdict": "not reached by a paired function"
+   },
+   "0x6493948": {
+    "size": null,
+    "verdict": "not reached by a paired function"
+   },
+   "0x6493b30": {
+    "size": 24,
+    "verdict": "equal"
+   },
+   "0x64aa3c8": {
+    "size": null,
+    "verdict": "not reached by a paired function"
+   }
+  },
+  "summary": {
+   "bytes": {
+    "callee .data": 216,
+    "equal .data.rel.ro": 536,
+    "equal .rodata": 135
+   },
+   "node_functions": 380,
+   "node_functions_with_data": {
+    "different": 2,
+    "equal": 33
+   },
+   "objects": 8,
+   "paired_compiled_functions": 9,
+   "tag": "fees-locations-slice-original"
+  }
  }
 }

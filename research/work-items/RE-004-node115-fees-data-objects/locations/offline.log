@@ -3,17 +3,32 @@ $ python3 -B research/work-items/RE-004-node115-fees-data-objects/locations/buil
 {"tag": "fees-locations-shifted", "objects": 20, "paired_compiled_functions": 373, "node_functions": 2153, "node_functions_with_data": {"equal": 352, "callee": 59, "open": 6, "different": 520}, "bytes": {"callee .data.rel.ro": 2880, "equal .data": 2440, "equal .data.rel.ro": 4784, "equal .rodata": 16853, "open .rodata": 112}}
 {"tag": "fees-locations-cap", "objects": 1, "paired_compiled_functions": 17, "node_functions": 99, "node_functions_with_data": {"equal": 47, "callee": 4, "different": 1}, "bytes": {"callee .data": 328, "equal .data.rel.ro": 760, "equal .rodata": 412}}
 {"tag": "fees-locations-cap-original", "objects": 1, "paired_compiled_functions": 17, "node_functions": 99, "node_functions_with_data": {"equal": 47, "different": 5}, "bytes": {"callee .data": 328, "equal .data.rel.ro": 688, "equal .rodata": 349}}
+{"tag": "fees-locations-slice", "objects": 9, "paired_compiled_functions": 9, "node_functions": 380, "node_functions_with_data": {"equal": 33, "callee": 2}, "bytes": {"callee .data": 216, "equal .data.rel.ro": 632, "equal .rodata": 198}}
+{"tag": "fees-locations-slice-merged", "objects": 8, "paired_compiled_functions": 7, "node_functions": 378, "node_functions_with_data": {"equal": 33}, "bytes": {"equal .data.rel.ro": 408, "equal .rodata": 135}}
+{"tag": "fees-locations-slice-original", "objects": 8, "paired_compiled_functions": 9, "node_functions": 380, "node_functions_with_data": {"equal": 33, "different": 2}, "bytes": {"callee .data": 216, "equal .data.rel.ro": 536, "equal .rodata": 135}}
 cap {'0x6483fe0': 'equal', '0x6492e68': 'equal', '0x6493948': 'equal', '0x648c4c0': 'equal', '0x6476b48': 'equal'} {'0x2a82220': 'callee', '0x5495210': 'callee', '0x5495680': 'callee', '0x2b91990': 'callee'}
 cap-original {'0x6483fe0': 'not reached by a paired function', '0x6492e68': 'not reached by a paired function', '0x6493948': 'not reached by a paired function', '0x648c4c0': 'equal', '0x6476b48': 'equal'} {'0x2a82220': 'different', '0x5495210': 'different', '0x5495680': 'different', '0x2b91990': 'different'}
+slice {'0x6483fe0': 'equal', '0x6492e68': 'equal', '0x6493948': 'equal', '0x64aa3c8': 'equal', '0x6493b30': 'equal'} {'0x543dc50': 'callee', '0x543e100': 'callee'}
+slice-merged {'0x6483fe0': 'not reached by a paired function', '0x6492e68': 'not reached by a paired function', '0x6493948': 'not reached by a paired function', '0x64aa3c8': 'not reached by a paired function', '0x6493b30': 'equal'} {'0x543dc50': 'not paired', '0x543e100': 'not paired'}
+slice-original {'0x6483fe0': 'not reached by a paired function', '0x6492e68': 'not reached by a paired function', '0x6493948': 'not reached by a paired function', '0x64aa3c8': 'not reached by a paired function', '0x6493b30': 'equal'} {'0x543dc50': 'different', '0x543e100': 'different'}
 exact column 57 0x6468b98 equal 0x36e1b10 equal
 shifted column 58 0x6468b98 not reached by a paired function 0x36e1b10 different
 
 $ python3 -B research/work-items/RE-004-node115-fees-data-objects/locations/check.py
 Location 0x6468b98 = l1/src/fees/fees.rs:259:57, referenced by 0x36e1b10+0x5a; equal at column 57, not paired at column 58 (control)
 open-order cap: 3 more Locations equal (0x6483fe0 0x6492e68 0x6493948) with the split source; the unsplit source leaves them unpaired (control)
+user-slice volume: 2 more Locations equal (0x64aa3c8, indexmap 0x6493b30); merged and unsplit controls do not pair
 OK
 
 $ python3 tools/run_tests.py --only tests/test_fees_locations_115.py
 OK
 
 Isolated unittest discovery: 1 files attempted; 0 failed.
+
+$ sizes of users_compact / users_extended in the slice builds (nm -S, hex)
+slice 00000000000004a4 _ZN17user_slice_volume13users_compact17he2c11b589c07f406E
+slice 00000000000004a4 _ZN17user_slice_volume14users_extended17hace04a1a17b689c8E
+slice-merged 000000000000047f _ZN17user_slice_volume13users_compact17he2c11b589c07f406E
+slice-merged 000000000000047f _ZN17user_slice_volume14users_extended17hace04a1a17b689c8E
+slice-original 00000000000004a4 _ZN17user_slice_volume13users_compact17he2c11b589c07f406E
+slice-original 00000000000004a4 _ZN17user_slice_volume14users_extended17hace04a1a17b689c8E

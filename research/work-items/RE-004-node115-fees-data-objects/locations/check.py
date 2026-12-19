@@ -39,6 +39,26 @@ def validate_cap(results, node):
     return len(CAP_LOCATIONS)
 
 
+SLICE_LOCATIONS = {"0x64aa3c8": ("l1/src/qtys/impl_ntl.rs", 682, 1),
+                   "0x6493b30": ("/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs", 762, 26)}
+SLICE_FUNCTIONS = ["0x543dc50", "0x543e100"]
+
+
+def validate_slice(results, node):
+    for a, want in SLICE_LOCATIONS.items():
+        assert location(node, a) == want, (a, location(node, a))
+    sl, merged, orig = results["slice"], results["slice-merged"], results["slice-original"]
+    for a in list(CAP_LOCATIONS)[:3] + ["0x64aa3c8", "0x6493b30"]:
+        assert sl["objects"][a]["verdict"] == "equal", (a, sl["objects"][a])
+    for a in list(CAP_LOCATIONS) + ["0x64aa3c8"]:
+        assert merged["objects"][a]["verdict"] == NOT_REACHED and orig["objects"][a]["verdict"] == NOT_REACHED, a
+    for a in SLICE_FUNCTIONS:
+        assert sl["functions"][a] == {"verdict": "callee", "differing_data": []}, (a, sl["functions"][a])
+        assert merged["functions"][a]["verdict"] == "not paired", (a, merged["functions"][a])
+        assert orig["functions"][a]["verdict"] == "different", (a, orig["functions"][a])
+    return len(SLICE_LOCATIONS)
+
+
 def validate(results, node):
     path, line, col = base.LOCATIONS[OBJECT]
     va = int(OBJECT, 16)
@@ -64,10 +84,13 @@ def main():
     node = base.Node(base.NODE)
     path, line, col = validate(results, node)
     n = validate_cap(results, node)
+    m = validate_slice(results, node)
     print(f"Location {OBJECT} = {path}:{line}:{col}, referenced by {FUNCTION}+0x5a; equal at column 57, "
           "not paired at column 58 (control)")
     print(f"open-order cap: {n} more Locations equal (0x6483fe0 0x6492e68 0x6493948) with the split source; "
           "the unsplit source leaves them unpaired (control)")
+    print(f"user-slice volume: {m} more Locations equal (0x64aa3c8, indexmap 0x6493b30); merged and unsplit controls "
+          "do not pair")
     print("OK")
 
 

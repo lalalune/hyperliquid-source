@@ -24,6 +24,7 @@ class FeesLocationsTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("equal at column 57", proc.stdout)
         self.assertIn("3 more Locations equal", proc.stdout)
+        self.assertIn("2 more Locations equal", proc.stdout)
 
     def test_changed_results_are_rejected(self):
         check = load_check()
@@ -36,6 +37,11 @@ class FeesLocationsTest(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 check.validate(bad, node)
         check.validate_cap(good, node)
+        check.validate_slice(good, node)
+        bad = copy.deepcopy(good)
+        bad["slice-merged"]["functions"]["0x543dc50"]["verdict"] = "callee"
+        with self.assertRaises(AssertionError):
+            check.validate_slice(bad, node)
         for tag, addr, verdict in (("cap", "0x6483fe0", "different"), ("cap-original", "0x6493948", "equal")):
             bad = copy.deepcopy(good)
             bad[tag]["objects"][addr]["verdict"] = verdict

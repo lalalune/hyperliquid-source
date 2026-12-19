@@ -55,9 +55,10 @@ the build, then does the same for the unmodified census source as a control. [re
 - Three fees-only vtables (96 bytes) now equal a build. The code pairing of 0x36ccc20 is unchanged (518 raw-equal bytes).
 - 0x64690b0 stays open: in this build `<&Vec<f64> as Debug>::fmt` inlines `DebugList::entry` and the float formatting (1,052 B);
   the node's 0x3d81880 (205 B) calls `entry` through the GOT. Unknown: which build condition keeps `entry` out of line there.
-- Panic locations 0x6468b98 (`l1/src/fees/fees.rs:259:57`) and 0x6483fe0 (`l1/src/raw_vlm.rs:17:21`), and the shared
-  0x6492e68 and 0x6493948, equal a build in the sub-packet [locations](locations/README.md).
-- Not compared: 0x6493610 (`l1/src/fees/compute.rs:45:42`), 0x64aa3c8 (`l1/src/qtys/impl_ntl.rs:682:1`) and 0x929d7c (literal
+- Panic locations 0x6468b98 (`l1/src/fees/fees.rs:259:57`), 0x6483fe0 (`l1/src/raw_vlm.rs:17:21`) and 0x64aa3c8
+  (`l1/src/qtys/impl_ntl.rs:682:1`), and the shared 0x6492e68, 0x6493948 and 0x6493b30, equal a build in the sub-packet
+  [locations](locations/README.md).
+- Not compared: 0x6493610 (`l1/src/fees/compute.rs:45:42`) and 0x929d7c (literal
   address constant of the 0xfe..fe account). The four vtables of 0x2d48450 and 0x2d48b00 are in the sub-packet
   [builders](builders/README.md): 0x64503a0, 0x6452ba8 and 0x64526c0 equal a two-crate build, and 0x6452bc8 stays open.
 - RE-002's own tables are not regenerated here; its next run picks this up only if this harness is added to its harnesses.txt.

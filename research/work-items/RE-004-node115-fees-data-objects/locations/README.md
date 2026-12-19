@@ -1,9 +1,10 @@
-# RE-004 · Fees data objects: four panic Locations at workspace paths (partial)
+# RE-004 · Fees data objects: six panic Locations at workspace and vendor paths (partial)
 
 - Issue #3913 (fees). Target: Linux x86-64 `artifacts/node/115/hl-node` #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. The node is only read.
-- Status: partial data closure. 4 panic Locations now equal a build: 0x6468b98, 0x6483fe0, 0x6492e68 and 0x6493948.
-  `l1/src/qtys/impl_ntl.rs:682:1` copy 0x64aa3c8 stays open. No window is registered or changed, and no gate is requested.
+- Status: partial data closure. 6 panic Locations now equal a build: 0x6468b98, 0x6483fe0, 0x6492e68, 0x6493948,
+  0x64aa3c8 and the indexmap Location 0x6493b30. `l1/src/fees/compute.rs:45:42` (0x6493610) stays open. No window is
+  registered or changed, and no gate is requested.
 - Parent packet: [RE-004-node115-fees-data-objects](../README.md), which listed the four Locations as "not compared".
 
 ## Observations (checked by `check.py` against the node)
@@ -58,7 +59,30 @@ The Once Locations 0x648c4c0 and 0x6476b48 (rust std `once.rs`) are equal in bot
 - Inference: the node source has these additions in `l1/src/raw_vlm.rs`, `l1/src/scaled_vlm.rs` and a macro in
   `l1/src/qtys/impl_ntl.rs` (column 1). The wrapper names are ours.
 - Not claimed: `l1/src/fees/compute.rs:45:42` (0x6493610, referenced by 0x46a6860, a near miss whose landing-pad tail
-  differs) and the impl_ntl copy 0x64aa3c8, which the volume folds 0x543dc50, 0x543e100, 0x56195a0 and 0x561dba0 reference.
+  differs).
+
+## User-slice volume Locations
+
+The volume folds 0x543dc50 and 0x543e100 are built with cargo from
+[RE-004-node115-user-slice-volume](../../RE-004-node115-user-slice-volume/README.md) (indexmap 2.10.0). Besides the three
+Locations above they reference 0x64aa3c8, a second copy of `l1/src/qtys/impl_ntl.rs:682:1` with the same content as 0x6493948,
+for the addition in `accumulate`, and 0x6493b30, `/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26`.
+
+[split_slice.py](split_slice.py) applies the same moves as `split_cap.py`. The `accumulate` addition goes through a plain
+function in its own module (`total::notional_total`). The build remaps `src` to `l1/src` and the indexmap registry directory
+to the vendored path. In RE-002 `compare.py` (the `slice` rows of [results.json](results.json)):
+
+| Build | 0x6483fe0 0x6492e68 0x6493948 0x64aa3c8 | 0x6493b30 | 0x543dc50 0x543e100 |
+| --- | --- | --- | --- |
+| slice | equal | equal | callee differs only: every data reference is equal |
+| slice-merged (control: accumulate calls add_notional directly) | not reached | equal | not paired (1,151 B instead of 1,188 B) |
+| slice-original (control: the packet source as it is) | not reached | equal | different (Locations name `src/lib.rs`) |
+
+- Observation from the merged control: with one shared Location constant LLVM merges the two overflow reports, and the body
+  shrinks by 37 bytes. #115 keeps two copies of the impl_ntl Location. Inference: the `accumulate` addition reached this
+  function from another codegen unit. The separate module is a build device that reproduces this. It is not a claim about the
+  node source.
+- Fresh boxes need `cargo fetch --locked` in the user-slice-volume packet once (indexmap 2.10.0); the builds run `--offline`.
 
 ## Reproduce
 
