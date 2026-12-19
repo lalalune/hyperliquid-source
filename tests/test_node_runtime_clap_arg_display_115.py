@@ -234,5 +234,82 @@ class NegativeControlTests(unittest.TestCase):
         self.assertTrue(rig.go(tool.F_FLAG)[0].startswith("halt"))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        _arg = {"skinny": False, "long": "chain", "short": 0x63, "flags": 0, "delim": None,
+                "names": None, "num": None, "name": "file"}
+        self.assertEqual(tool.fdiv(1.0, 2.0), 0.5)
+        self.assertEqual(tool.to_float(tool.to_bits(1.5)), 1.5)
+        self.assertEqual(tool.sse_arith("add", tool.to_bits(1.0), tool.to_bits(2.0)), tool.to_bits(3.0))
+        self.assertEqual(tool.values_in_order({2: "b", 1: "a"}), ["a", "b"])
+        self.assertEqual(tool.model_flag(_arg), ["--", "chain"])
+        self.assertEqual(tool.delimiter_char(_arg), " ")
+        self.assertEqual(tool.model_option(_arg), ["--", "chain", " ", "<", "file", ">", ""])
+        self.assertEqual(tool.model_positional(_arg), ["<", "file", ">"])
+        self.assertEqual(tool.model_name(_arg), ("borrowed", "file"))
+        self.assertEqual(tool.apply_failure(["a", "b"], 1), (1, ["a"]))
+        self.assertEqual(tool.apply_failure(["a"], None), (0, ["a"]))
+        self.assertEqual(tool.utf8("x"), b"x")
+        _shape = ("node", [("leaf", 2), ("leaf", 1)], 3)
+        self.assertEqual(tool.shape_height(_shape), 1)
+        self.assertEqual(tool.shape_count(_shape), 6)
+        self.assertEqual(tool.shape_text(_shape), "3[2,1]")
+        self.assertEqual(tool.show(("ok", ["a"], 0)), "ok|a|live=0")
+        self.assertIn("L=chain", tool.label(_arg, None))
+        self.assertEqual(tool.le(b"\x01\x02", 0, 2), 0x0201)
+        self.assertIsNone(tool.equivalence_reason(None, 0))
+        self.assertTrue(tool.is_mem(("m", tool.RDI, None, 0, 0)))
+        self.assertFalse(tool.is_mem(None))
+        for fn, args in ((tool.fdiv, (Real(1.0), 2.0)),
+                         (tool.fdiv, (1, 2.0)),
+                         (tool.sse_arith, (Text("add"), tool.to_bits(1.0), tool.to_bits(2.0))),
+                         (tool.sse_arith, ("add", Va(tool.to_bits(1.0)), tool.to_bits(2.0))),
+                         (tool.to_float, (Va(0),)),
+                         (tool.to_float, (True,)),
+                         (tool.to_bits, (Real(1.5),)),
+                         (tool.to_bits, (1,)),
+                         (tool.values_in_order, (Map({1: "a"}),)),
+                         (tool.model_flag, (Map(_arg),)),
+                         (tool.model_flag, (_arg, Text("x"))),
+                         (tool.delimiter_char, (Map(_arg),)),
+                         (tool.model_option, (Map(_arg),)),
+                         (tool.model_positional, (Map(_arg),)),
+                         (tool.model_name, (Map(_arg),)),
+                         (tool.apply_failure, (Got(["a"]), 0)),
+                         (tool.apply_failure, (["a"], Va(0))),
+                         (tool.apply_failure, (["a"], True)),
+                         (tool.utf8, (Text("x"),)),
+                         (tool.shape_height, (Got(_shape),)),
+                         (tool.shape_count, (Got(_shape),)),
+                         (tool.shape_text, (Got(_shape),)),
+                         (tool.show, (Got(("ok", ["a"], 0)),)),
+                         (tool.label, (Map(_arg), None)),
+                         (tool.label, (_arg, Va(0))),
+                         (tool.le, (Blob(b"\x01\x02"), 0, 2)),
+                         (tool.le, (b"\x01\x02", Va(0), 2)),
+                         (tool.le, (b"\x01\x02", 0, True)),
+                         (tool.equivalence_reason, (None, Va(0))),
+                         (tool.is_mem, (Got(("m", tool.RDI, None, 0, 0)),)),
+                         (tool.is_mem, (("m", tool.RDI, None, 0, 0), Va(tool.RDI)))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
