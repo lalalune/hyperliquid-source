@@ -330,3 +330,54 @@ def test_exact_shapes_refused_before_mutation():
     events = teardown_holder(holder)
     assert ("delete", 0x9000, 4) in events
     assert not [e for e in events if e[0] == "call"]
+
+
+def test_exact_documented_key_sets():
+    # Extra keys beside the documented holder/record/item shapes
+    # refuse before any mutation; unread slots stay unread.
+    holder = empty_holder()
+    holder["extra"] = 1
+    try:
+        teardown_holder(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("holder extra key accepted")
+
+    def base():
+        items = [_item(0x9000, 3, 0x4000, [])]
+        items += [_item(0x4010 + i * 0x30, True,
+                        0x4000 + i * 0x30, []) for i in range(1, 8)]
+        holder = empty_holder()
+        holder["records"] = [_record(items, [], [None] * 8, [])]
+        return holder
+
+    holder = base()
+    holder["records"][0]["extra"] = 1
+    try:
+        teardown_holder(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("record extra key accepted")
+    assert "heap_items_cleared" not in holder["records"][0]
+
+    holder = base()
+    holder["records"][0]["inline_items"][0]["extra"] = 1
+    try:
+        teardown_holder(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("item extra key accepted")
+    assert "heap_items_cleared" not in holder["records"][0]
+
+    # An inline-skipped item's field10 stays unread and may be
+    # absent; an unvisited item past the prefix stays unread.
+    holder = empty_holder()
+    record = _record(
+        [{"ptr": 0x4010, "addr": 0x4000, "target_pairs": []},
+         {"extra": 1}], [], [None] * 8, [])
+    record["inline_count"] = 1
+    holder["records"] = [record]
+    assert teardown_holder(holder) == []
