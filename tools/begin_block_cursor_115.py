@@ -130,7 +130,7 @@ def call_target(data, va):
     if type(data) is not bytes or type(va) is not int:
         raise ValueError('call target requires exact bytes data and int va')
     raw = read_va(data, va, 5)
-    if raw[0] != 0xe8:
+    if len(raw) < 5 or raw[0] != 0xe8:
         raise ValueError(f'call at {va:#x} changed')
     return va + 5 + int.from_bytes(raw[1:], 'little', signed=True)
 
@@ -149,7 +149,19 @@ def bind(data, fdes):
     rel = relative_relocations(data)
     if rel.get(PREDICATE_SLOT) != PREDICATE or rel.get(DEFAULT_SLOT) != DEFAULT_CELL:
         raise ValueError('slot relocations changed')
-    starts = sorted(f['start'] for f in fdes if f['start'] <= 0x54bffb9 < f['end'])
+    starts = []
+    for f in fdes:
+        if type(f) is not dict or 'start' not in f:
+            raise ValueError('fde records must be exact dicts with a start')
+        start = f['start']
+        if type(start) is not int:
+            raise ValueError('fde start must be an exact int')
+        if start <= 0x54bffb9:
+            if 'end' not in f or type(f['end']) is not int:
+                raise ValueError('reached fde end must be an exact int')
+            if 0x54bffb9 < f['end']:
+                starts.append(start)
+    starts.sort()
     if starts != [BEGIN_BLOCK_A]:
         raise ValueError('loop is not inside begin_block A')
     return {
@@ -188,6 +200,23 @@ def bind(data, fdes):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

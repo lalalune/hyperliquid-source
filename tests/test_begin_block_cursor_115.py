@@ -104,5 +104,30 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact'):
             packet.render(ResultDict(a=1))
 
+
+class FdeRecordControls(unittest.TestCase):
+    def _bind(self, fdes):
+        from unittest import mock
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+             mock.patch.object(packet, 'call_target', lambda d, va: packet.CALLS[va]), \
+             mock.patch.object(packet, 'rip_target', lambda d, va, p, l: {v[0]: v[3] for v in packet.REFERENCES}[va]), \
+             mock.patch.object(packet, 'relative_relocations', lambda d: {packet.PREDICATE_SLOT: packet.PREDICATE, packet.DEFAULT_SLOT: packet.DEFAULT_CELL}), \
+             mock.patch.object(packet, 'direct_calls', lambda d, t: []):
+            return packet.bind(b'xx', fdes)
+
+    def test_fde_records_exact(self):
+        good = {'start': packet.BEGIN_BLOCK_A, 'end': packet.BEGIN_BLOCK_A + 0x10000}
+        self.assertEqual(self._bind([good])['function'], '0x54b66b0')
+        # An fde past the loop address never has its end read.
+        self.assertEqual(self._bind([good, {'start': 0x6000000}])['function'], '0x54b66b0')
+        for fdes in ([{'start': 0}], [{'end': 1}],
+                     [{'start': float(packet.BEGIN_BLOCK_A), 'end': packet.BEGIN_BLOCK_A + 0x10000}]):
+            with self.assertRaises(ValueError):
+                self._bind(fdes)
+        with self.assertRaises(ValueError):
+            packet.render({'a': b'x'})
+        with self.assertRaises(ValueError):
+            packet.render({1: 'a'})
+
 if __name__ == '__main__':
     unittest.main()
