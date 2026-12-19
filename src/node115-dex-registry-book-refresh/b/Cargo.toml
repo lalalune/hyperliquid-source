@@ -1,0 +1,13 @@
+[package]
+name = "dex_registry_book_refresh"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "recon"
+path = "src/main.rs"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"

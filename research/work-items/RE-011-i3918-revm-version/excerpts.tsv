@@ -1,0 +1,251 @@
+directory	file	line	column	release	present	text
+revm-bytecode	src/bytecode/mod.rs	276	54	11.0.1	1	            Some(Address::from_slice(&self.0.bytecode[3..23]))
+revm-bytecode	src/bytecode/mod.rs	342	25	11.0.1	1	        &self.0.bytecode[..self.0.original_len]
+revm-bytecode	src/legacy/analysis.rs	48	9	11.0.1	1	        // Add final STOP instruction and immediate for DUPN/SWAPN/EXCHANGE
+revm-bytecode	src/legacy/analysis.rs	51	9	11.0.1	1	
+revm-bytecode	src/legacy/analysis.rs	55	45	11.0.1	1	        padded.resize(padded.len() + padding, 0);
+revm-bytecode	src/legacy/analysis.rs	57	23	11.0.1	1	    } else {
+revm-bytecode	src/bytecode/mod.rs	276	54	41.0.0	1	            Some(Address::from_slice(&self.0.bytecode[3..23]))
+revm-bytecode	src/bytecode/mod.rs	342	25	41.0.0	1	        &self.0.bytecode[..self.0.original_len]
+revm-bytecode	src/legacy/analysis.rs	48	9	41.0.0	1	        padding += is_dupn_swapn_exchange(prev_byte) as usize;
+revm-bytecode	src/legacy/analysis.rs	51	9	41.0.0	1	        padding += 1 + is_dupn_swapn_exchange(last_byte) as usize;
+revm-bytecode	src/legacy/analysis.rs	55	45	41.0.0	1	        let mut padded = Vec::with_capacity(bytecode.len() + padding);
+revm-bytecode	src/legacy/analysis.rs	57	23	41.0.0	1	        padded.resize(padded.len() + padding, 0);
+revm-context	src/journal/inner.rs	356	52	18.0.3	1	        let account = self.state.get_mut(&address).unwrap();
+revm-context	src/journal/inner.rs	439	52	18.0.3	1	            let from_balance = self.state.get(&to).unwrap().info.balance;
+revm-context	src/journal/inner.rs	448	80	18.0.3	1	            Self::touch_account(&mut self.journal, to, self.state.get_mut(&to).unwrap());
+revm-context	src/journal/inner.rs	453	54	18.0.3	1	        let from_account = self.state.get_mut(&from).unwrap();
+revm-context	src/journal/inner.rs	462	50	18.0.3	1	        let to_account = self.state.get_mut(&to).unwrap();
+revm-context	src/journal/inner.rs	522	62	18.0.3	1	        let target_acc = self.state.get_mut(&target_address).unwrap();
+revm-context	src/journal/inner.rs	563	58	18.0.3	1	        let caller_account = self.state.get_mut(&caller).unwrap();
+revm-context	src/journal/inner.rs	583	9	18.0.3	1	        self.depth += 1;
+revm-context	src/journal/inner.rs	643	56	18.0.3	1	            let acc_balance = self.state.get(&address).unwrap().info.balance;
+revm-context	src/journal/inner.rs	645	62	18.0.3	1	            let target_account = self.state.get_mut(&target).unwrap();
+revm-context	src/journal/inner.rs	650	48	18.0.3	1	        let acc = self.state.get_mut(&address).unwrap();
+revm-context	src/local.rs	27	44	18.0.3	1	        unsafe { self.shared_memory_buffer.borrow_mut().set_len(0) };
+revm-context	src/tx.rs	93	33	18.0.3	1	        Self::builder().build().unwrap()
+revm-context	src/journal/inner.rs	356	52	41.0.0	1	        let account = self.state.get_mut(&address).unwrap();
+revm-context	src/journal/inner.rs	439	52	41.0.0	1	            let from_balance = self.state.get(&to).unwrap().info.balance;
+revm-context	src/journal/inner.rs	448	80	41.0.0	1	            Self::touch_account(&mut self.journal, to, self.state.get_mut(&to).unwrap());
+revm-context	src/journal/inner.rs	453	54	41.0.0	1	        let from_account = self.state.get_mut(&from).unwrap();
+revm-context	src/journal/inner.rs	462	50	41.0.0	1	        let to_account = self.state.get_mut(&to).unwrap();
+revm-context	src/journal/inner.rs	522	62	41.0.0	1	        let target_acc = self.state.get_mut(&target_address).unwrap();
+revm-context	src/journal/inner.rs	563	58	41.0.0	1	        let caller_account = self.state.get_mut(&caller).unwrap();
+revm-context	src/journal/inner.rs	583	9	41.0.0	1	        self.depth += 1;
+revm-context	src/journal/inner.rs	643	56	41.0.0	1	            let acc_balance = self.state.get(&address).unwrap().info.balance;
+revm-context	src/journal/inner.rs	645	62	41.0.0	1	            let target_account = self.state.get_mut(&target).unwrap();
+revm-context	src/journal/inner.rs	650	48	41.0.0	1	        let acc = self.state.get_mut(&address).unwrap();
+revm-context	src/local.rs	27	44	41.0.0	1	        unsafe { self.shared_memory_buffer.borrow_mut().set_len(0) };
+revm-context	src/tx.rs	93	33	41.0.0	1	        Self::builder().build().unwrap()
+revm-context-interface	src/cfg/gas.rs	167	9	19.0.3	1	        self.refunded += refund;
+revm-context-interface	src/cfg/gas.rs	173	9	19.0.3	1	        self.remaining += returned;
+revm-context-interface	src/cfg/gas.rs	354	9	19.0.3	1	        self.initial_state_gas - self.state_refund
+revm-context-interface	src/cfg/gas.rs	366	9	19.0.3	1	        self.initial_regular_gas + self.initial_state_gas_final()
+revm-context-interface	src/cfg/gas.rs	431	29	19.0.3	1	        let execution_gas = tx_gas_limit - self.initial_regular_gas();
+revm-context-interface	src/cfg/gas.rs	443	29	19.0.3	1	        let mut reservoir = execution_gas - regular_gas_limit;
+revm-context-interface	src/cfg/gas.rs	450	13	19.0.3	1	            regular_gas_limit -= self.initial_state_gas - reservoir;
+revm-context-interface	src/cfg/gas.rs	457	9	19.0.3	1	        reservoir += self.state_refund;
+revm-context-interface	src/cfg/gas.rs	509	5	19.0.3	1	    zero_data_len + non_zero_data_len * non_zero_data_multiplier
+revm-context-interface	src/cfg/gas.rs	509	21	19.0.3	1	    zero_data_len + non_zero_data_len * non_zero_data_multiplier
+revm-context-interface	src/cfg/gas_params.rs	405	9	19.0.3	1	        self.cold_account_additional_cost() + self.warm_storage_read_cost()
+revm-context-interface	src/cfg/gas_params.rs	424	13	19.0.3	1	            gas += self.selfdestruct_cold_cost();
+revm-context-interface	src/cfg/gas_params.rs	503	13	19.0.3	1	            gas += if vals.is_original_zero() {
+revm-context-interface	src/cfg/gas_params.rs	546	17	19.0.3	1	                refund -= sstore_clearing_slot_refund;
+revm-context-interface	src/cfg/gas_params.rs	559	17	19.0.3	1	                refund += self.sstore_set_refund() as i64;
+revm-context-interface	src/cfg/gas_params.rs	563	17	19.0.3	1	                refund += self.sstore_reset_refund() as i64;
+revm-context-interface	src/cfg/gas_params.rs	574	29	19.0.3	1	            .saturating_add(self.get(GasId::logtopic()) * n as u64)
+revm-context-interface	src/cfg/gas_params.rs	592	22	19.0.3	1	                    .saturating_div(self.get(GasId::memory_quadratic_reduction())),
+revm-context-interface	src/cfg/gas_params.rs	627	21	19.0.3	1	        gas_limit - gas_limit / self.get(GasId::call_stipend_reduction())
+revm-context-interface	src/cfg/gas_params.rs	849	13	19.0.3	1	            input.len() as u64 * non_zero_multiplier
+revm-context-interface	src/cfg/gas_params.rs	859	9	19.0.3	1	        self.tx_floor_cost_per_token() * tokens + self.tx_floor_cost_base_gas()
+revm-context-interface	src/cfg/gas_params.rs	975	31	19.0.3	1	        let auth_total_cost = authorization_list_num * self.tx_eip7702_per_empty_account_cost();
+revm-context-interface	src/cfg/gas_params.rs	976	30	19.0.3	1	        let auth_state_gas = authorization_list_num * self.tx_eip7702_state_gas();
+revm-context-interface	src/cfg/gas_params.rs	978	33	19.0.3	1	        let auth_regular_cost = auth_total_cost - auth_state_gas;
+revm-context-interface	src/cfg/gas_params.rs	980	39	19.0.3	1	        let mut initial_regular_gas = tokens_in_calldata * self.tx_token_cost()
+revm-context-interface	src/cfg/gas_params.rs	982	15	19.0.3	1	            + access_list_accounts * self.tx_access_list_address_cost()
+revm-context-interface	src/cfg/gas_params.rs	984	15	19.0.3	1	            + access_list_storages * self.tx_access_list_storage_key_cost()
+revm-context-interface	src/cfg/gas_params.rs	994	13	19.0.3	1	            initial_regular_gas += self.tx_create_cost();
+revm-context-interface	src/cfg/gas_params.rs	997	13	19.0.3	1	            initial_regular_gas += self.tx_initcode_cost(input.len());
+revm-context-interface	src/cfg/gas_params.rs	1001	13	19.0.3	1	            initial_state_gas += self.create_state_gas();
+revm-context-interface	src/cfg/gas_params.rs	1009	13	19.0.3	1	            self.tx_floor_cost(input) + access_list_floor_tokens * self.tx_floor_cost_per_token();
+revm-context-interface	src/cfg/gas_params.rs	1009	41	19.0.3	1	            self.tx_floor_cost(input) + access_list_floor_tokens * self.tx_floor_cost_per_token();
+revm-context-interface	src/cfg/gas_params.rs	1032	29	19.0.3	1	                            num_storage_slots + item.storage_slots().count() as u64,
+revm-context-interface	src/journaled_state.rs	384	13	19.0.3	1	"            panic!(""Expected DBError"");"
+revm-context-interface	src/journaled_state/entry.rs	319	41	19.0.3	1	            }
+revm-context-interface	src/journaled_state/entry.rs	326	41	19.0.3	1	            }
+revm-context-interface	src/journaled_state/entry.rs	334	55	19.0.3	1	                // set previous state of selfdestructed flag, as there could be multiple
+revm-context-interface	src/journaled_state/entry.rs	352	57	19.0.3	1	                    target.info.balance -= had_balance;
+revm-context-interface	src/journaled_state/entry.rs	360	55	19.0.3	1	                account.info.balance = old_balance;
+revm-context-interface	src/journaled_state/entry.rs	365	49	19.0.3	1	                from.info.balance += balance;
+revm-context-interface	src/journaled_state/entry.rs	367	45	19.0.3	1	                to.info.balance -= balance;
+revm-context-interface	src/journaled_state/entry.rs	374	41	19.0.3	1	            }
+revm-context-interface	src/journaled_state/entry.rs	377	58	19.0.3	1	                *nonce = nonce.saturating_sub(1);
+revm-context-interface	src/journaled_state/entry.rs	384	60	19.0.3	1	                account.unmark_created_locally();
+revm-context-interface	src/journaled_state/entry.rs	395	22	19.0.3	1	                    .storage
+revm-context-interface	src/journaled_state/entry.rs	398	22	19.0.3	1	                    .mark_cold();
+revm-context-interface	src/journaled_state/entry.rs	408	22	19.0.3	1	                    .storage
+revm-context-interface	src/journaled_state/entry.rs	411	22	19.0.3	1	                    .present_value = had_value;
+revm-context-interface	src/journaled_state/entry.rs	431	51	19.0.3	1	                let acc = state.get_mut(&address).unwrap();
+revm-context-interface	src/local.rs	82	41	19.0.3	1	        let index = self.index.as_mut().unwrap();
+revm-context-interface	src/local.rs	83	9	19.0.3	1	        *index += 1;
+revm-context-interface	src/local.rs	115	63	19.0.3	1	        unsafe { &mut *self.stack.as_mut_ptr().add(self.index.unwrap()) }
+revm-context-interface	src/local.rs	121	12	19.0.3	1	        if self.index.unwrap() + 1 == self.stack.capacity() {
+revm-context-interface	src/local.rs	125	27	19.0.3	1	        self.out_frame_at(self.index.unwrap() + 1)
+revm-context-interface	src/local.rs	125	38	19.0.3	1	        self.out_frame_at(self.index.unwrap() + 1)
+revm-context-interface	src/local.rs	210	9	19.0.3	1	"        assert!(self.0, ""FrameToken must be initialized before use"");"
+revm-context-interface	src/local.rs	221	53	19.0.3	1	        Ref::filter_map(self.shared_memory_buffer().borrow(), |b| b.get(range)).ok()
+revm-context-interface	src/transaction.rs	107	9	19.0.3	1	        GAS_PER_BLOB * self.blob_versioned_hashes().len() as u64
+revm-context-interface	src/cfg/gas.rs	167	9	41.0.0	1	        self.refunded += refund;
+revm-context-interface	src/cfg/gas.rs	173	9	41.0.0	1	        self.remaining += returned;
+revm-context-interface	src/cfg/gas.rs	354	9	41.0.0	1	        self.initial_state_gas - self.state_refund
+revm-context-interface	src/cfg/gas.rs	366	9	41.0.0	1	        self.initial_regular_gas + self.initial_state_gas_final()
+revm-context-interface	src/cfg/gas.rs	431	29	41.0.0	1	        let execution_gas = tx_gas_limit - self.initial_regular_gas();
+revm-context-interface	src/cfg/gas.rs	443	29	41.0.0	1	        let mut reservoir = execution_gas - regular_gas_limit;
+revm-context-interface	src/cfg/gas.rs	450	13	41.0.0	1	            regular_gas_limit -= self.initial_state_gas - reservoir;
+revm-context-interface	src/cfg/gas.rs	457	9	41.0.0	1	        reservoir += self.state_refund;
+revm-context-interface	src/cfg/gas.rs	509	5	41.0.0	1	    zero_data_len + non_zero_data_len * non_zero_data_multiplier
+revm-context-interface	src/cfg/gas.rs	509	21	41.0.0	1	    zero_data_len + non_zero_data_len * non_zero_data_multiplier
+revm-context-interface	src/cfg/gas_params.rs	405	9	41.0.0	1	        self.cold_account_additional_cost() + self.warm_storage_read_cost()
+revm-context-interface	src/cfg/gas_params.rs	424	13	41.0.0	1	            gas += self.selfdestruct_cold_cost();
+revm-context-interface	src/cfg/gas_params.rs	503	13	41.0.0	1	            gas += if vals.is_original_zero() {
+revm-context-interface	src/cfg/gas_params.rs	546	17	41.0.0	1	                refund -= sstore_clearing_slot_refund;
+revm-context-interface	src/cfg/gas_params.rs	559	17	41.0.0	1	                refund += self.sstore_set_refund() as i64;
+revm-context-interface	src/cfg/gas_params.rs	563	17	41.0.0	1	                refund += self.sstore_reset_refund() as i64;
+revm-context-interface	src/cfg/gas_params.rs	574	29	41.0.0	1	            .saturating_add(self.get(GasId::logtopic()) * n as u64)
+revm-context-interface	src/cfg/gas_params.rs	592	22	41.0.0	1	                    .saturating_div(self.get(GasId::memory_quadratic_reduction())),
+revm-context-interface	src/cfg/gas_params.rs	627	21	41.0.0	1	        gas_limit - gas_limit / self.get(GasId::call_stipend_reduction())
+revm-context-interface	src/cfg/gas_params.rs	849	13	41.0.0	1	            input.len() as u64 * non_zero_multiplier
+revm-context-interface	src/cfg/gas_params.rs	859	9	41.0.0	1	        self.tx_floor_cost_per_token() * tokens + self.tx_floor_cost_base_gas()
+revm-context-interface	src/cfg/gas_params.rs	975	31	41.0.0	1	        let auth_total_cost = authorization_list_num * self.tx_eip7702_per_empty_account_cost();
+revm-context-interface	src/cfg/gas_params.rs	976	30	41.0.0	1	        let auth_state_gas = authorization_list_num * self.tx_eip7702_state_gas();
+revm-context-interface	src/cfg/gas_params.rs	978	33	41.0.0	1	        let auth_regular_cost = auth_total_cost - auth_state_gas;
+revm-context-interface	src/cfg/gas_params.rs	980	39	41.0.0	1	        let mut initial_regular_gas = tokens_in_calldata * self.tx_token_cost()
+revm-context-interface	src/cfg/gas_params.rs	982	15	41.0.0	1	            + access_list_accounts * self.tx_access_list_address_cost()
+revm-context-interface	src/cfg/gas_params.rs	984	15	41.0.0	1	            + access_list_storages * self.tx_access_list_storage_key_cost()
+revm-context-interface	src/cfg/gas_params.rs	994	13	41.0.0	1	            initial_regular_gas += self.tx_create_cost();
+revm-context-interface	src/cfg/gas_params.rs	997	13	41.0.0	1	            initial_regular_gas += self.tx_initcode_cost(input.len());
+revm-context-interface	src/cfg/gas_params.rs	1001	13	41.0.0	1	            initial_state_gas += self.create_state_gas();
+revm-context-interface	src/cfg/gas_params.rs	1009	13	41.0.0	1	            self.tx_floor_cost(input) + access_list_floor_tokens * self.tx_floor_cost_per_token();
+revm-context-interface	src/cfg/gas_params.rs	1009	41	41.0.0	1	            self.tx_floor_cost(input) + access_list_floor_tokens * self.tx_floor_cost_per_token();
+revm-context-interface	src/cfg/gas_params.rs	1032	29	41.0.0	1	                            num_storage_slots + item.storage_slots().count() as u64,
+revm-context-interface	src/journaled_state.rs	384	13	41.0.0	1	"            panic!(""Expected DBError"");"
+revm-context-interface	src/journaled_state/entry.rs	319	41	41.0.0	1	                state.get_mut(&address).unwrap().mark_cold();
+revm-context-interface	src/journaled_state/entry.rs	326	41	41.0.0	1	                state.get_mut(&address).unwrap().unmark_touch();
+revm-context-interface	src/journaled_state/entry.rs	334	55	41.0.0	1	                let account = state.get_mut(&address).unwrap();
+revm-context-interface	src/journaled_state/entry.rs	352	57	41.0.0	1	                    let target = state.get_mut(&target).unwrap();
+revm-context-interface	src/journaled_state/entry.rs	360	55	41.0.0	1	                let account = state.get_mut(&address).unwrap();
+revm-context-interface	src/journaled_state/entry.rs	365	49	41.0.0	1	                let from = state.get_mut(&from).unwrap();
+revm-context-interface	src/journaled_state/entry.rs	367	45	41.0.0	1	                let to = state.get_mut(&to).unwrap();
+revm-context-interface	src/journaled_state/entry.rs	374	41	41.0.0	1	                state.get_mut(&address).unwrap().info.nonce = previous_nonce;
+revm-context-interface	src/journaled_state/entry.rs	377	58	41.0.0	1	                let nonce = &mut state.get_mut(&address).unwrap().info.nonce;
+revm-context-interface	src/journaled_state/entry.rs	384	60	41.0.0	1	                let account = &mut state.get_mut(&address).unwrap();
+revm-context-interface	src/journaled_state/entry.rs	395	22	41.0.0	1	                    .unwrap()
+revm-context-interface	src/journaled_state/entry.rs	398	22	41.0.0	1	                    .unwrap()
+revm-context-interface	src/journaled_state/entry.rs	408	22	41.0.0	1	                    .unwrap()
+revm-context-interface	src/journaled_state/entry.rs	411	22	41.0.0	1	                    .unwrap()
+revm-context-interface	src/journaled_state/entry.rs	431	51	41.0.0	1	                let acc = state.get_mut(&address).unwrap();
+revm-context-interface	src/local.rs	82	41	41.0.0	1	        let index = self.index.as_mut().unwrap();
+revm-context-interface	src/local.rs	83	9	41.0.0	1	        *index += 1;
+revm-context-interface	src/local.rs	115	63	41.0.0	1	        unsafe { &mut *self.stack.as_mut_ptr().add(self.index.unwrap()) }
+revm-context-interface	src/local.rs	121	12	41.0.0	1	        if self.index.unwrap() + 1 == self.stack.capacity() {
+revm-context-interface	src/local.rs	125	27	41.0.0	1	        self.out_frame_at(self.index.unwrap() + 1)
+revm-context-interface	src/local.rs	125	38	41.0.0	1	        self.out_frame_at(self.index.unwrap() + 1)
+revm-context-interface	src/local.rs	210	9	41.0.0	1	"        assert!(self.0, ""FrameToken must be initialized before use"");"
+revm-context-interface	src/local.rs	221	53	41.0.0	1	        Ref::filter_map(self.shared_memory_buffer().borrow(), |b| b.get(range)).ok()
+revm-context-interface	src/transaction.rs	107	9	41.0.0	1	        GAS_PER_BLOB * self.blob_versioned_hashes().len() as u64
+revm-handler	src/frame.rs	214	48	20.0.3	1	                logs = ctx.journal_mut().logs()[checkpoint.log_i..].to_vec();
+revm-handler	src/frame.rs	385	34	20.0.3	1	            FrameInput::Empty => unreachable!(),
+revm-handler	src/frame.rs	404	29	20.0.3	1	                let depth = self.depth + 1;
+revm-handler	src/frame.rs	478	21	20.0.3	1	"                    panic!(""Fatal external error in insert_call_outcome"");"
+revm-handler	src/frame.rs	494	74	20.0.3	1	                        .set(mem_start, &interpreter.return_data.buffer()[..target_len]);
+revm-handler	src/frame.rs	518	17	20.0.3	1	                assert_ne!(
+revm-handler	src/post_execution.rs	90	24	20.0.3	1	    let reimbursable = gas.remaining() + gas.reservoir() + gas.refunded() as u64;
+revm-handler	src/post_execution.rs	130	34	20.0.3	1	        .incr_balance(U256::from(coinbase_gas_price * effective_used as u128));
+revm-handler	src/post_execution.rs	185	13	20.0.3	1	            panic!(
+revm-handler	src/pre_execution.rs	151	10	20.0.3	1	"        .expect(""effective balance is always smaller than max balance so it can't overflow"");"
+revm-handler	src/pre_execution.rs	223	9	20.0.3	1	        init_and_floor_gas.state_refund += params
+revm-handler	src/pre_execution.rs	296	13	20.0.3	1	            refunded_accounts += 1;
+revm-handler	src/pre_execution.rs	300	13	20.0.3	1	            refunded_bytecodes += 1;
+revm-handler	src/frame.rs	214	48	41.0.0	1	                logs = ctx.journal_mut().logs()[checkpoint.log_i..].to_vec();
+revm-handler	src/frame.rs	385	34	41.0.0	1	            FrameInput::Empty => unreachable!(),
+revm-handler	src/frame.rs	404	29	41.0.0	1	                let depth = self.depth + 1;
+revm-handler	src/frame.rs	478	21	41.0.0	1	"                    panic!(""Fatal external error in insert_call_outcome"");"
+revm-handler	src/frame.rs	494	74	41.0.0	1	                        .set(mem_start, &interpreter.return_data.buffer()[..target_len]);
+revm-handler	src/frame.rs	518	17	41.0.0	1	                assert_ne!(
+revm-handler	src/post_execution.rs	90	24	41.0.0	1	    let reimbursable = gas.remaining() + gas.reservoir() + gas.refunded() as u64;
+revm-handler	src/post_execution.rs	130	34	41.0.0	1	        .incr_balance(U256::from(coinbase_gas_price * effective_used as u128));
+revm-handler	src/post_execution.rs	185	13	41.0.0	1	            panic!(
+revm-handler	src/pre_execution.rs	151	10	41.0.0	1	"        .expect(""effective balance is always smaller than max balance so it can't overflow"");"
+revm-handler	src/pre_execution.rs	223	9	41.0.0	1	        init_and_floor_gas.state_refund += params
+revm-handler	src/pre_execution.rs	296	13	41.0.0	1	            refunded_accounts += 1;
+revm-handler	src/pre_execution.rs	300	13	41.0.0	1	            refunded_bytecodes += 1;
+revm-inspector	src/handler.rs	190	30	21.0.3	1	        FrameInput::Empty => unreachable!(),
+revm-inspector	src/handler.rs	206	17	21.0.3	1	"                panic!(""FrameInput::Call expected {frame_input:?}"");"
+revm-inspector	src/handler.rs	212	17	21.0.3	1	"                panic!(""FrameInput::Create expected {frame_input:?}"");"
+revm-inspector	src/handler.rs	296	51	21.0.3	1	    let log = context.journal_mut().logs().last().unwrap().clone();
+revm-inspector	src/traits.rs	121	56	21.0.3	1	                    let logs = ctx.journal_mut().logs()[logs_i..].to_vec();
+revm-inspector	src/handler.rs	190	30	41.0.0	1	        FrameInput::Empty => unreachable!(),
+revm-inspector	src/handler.rs	206	17	41.0.0	1	"                panic!(""FrameInput::Call expected {frame_input:?}"");"
+revm-inspector	src/handler.rs	212	17	41.0.0	1	"                panic!(""FrameInput::Create expected {frame_input:?}"");"
+revm-inspector	src/handler.rs	296	51	41.0.0	1	    let log = context.journal_mut().logs().last().unwrap().clone();
+revm-inspector	src/traits.rs	121	56	41.0.0	1	                    let logs = ctx.journal_mut().logs()[logs_i..].to_vec();
+revm-interpreter	src/instructions/arithmetic.rs	131	26	37.0.3	1	        let bit_index = (8 * ext + 7) as usize;
+revm-interpreter	src/instructions/block_info.rs	54	62	37.0.3	1	        push!(context.interpreter, context.host.prevrandao().unwrap());
+revm-interpreter	src/instructions/contract/call_helpers.rs	50	16	37.0.3	1	    Ok(offset..offset + len)
+revm-interpreter	src/instructions/contract/call_helpers.rs	170	9	37.0.3	1	        cost += host
+revm-interpreter	src/instructions/contract/call_helpers.rs	182	9	37.0.3	1	        cost += warm_storage_read_cost;
+revm-interpreter	src/instructions/contract/call_helpers.rs	188	46	37.0.3	1	        let skip_cold_load = remaining_gas < cost + additional_cold_cost;
+revm-interpreter	src/instructions/control.rs	64	20	37.0.3	1	        U256::from(context.interpreter.bytecode.pc() - 1)
+revm-interpreter	src/instructions/host.rs	67	45	37.0.3	1	
+revm-interpreter	src/instructions/host.rs	115	38	37.0.3	1	
+revm-interpreter	src/instructions/stack.rs	100	51	37.0.3	1	        if !context.interpreter.stack.exchange(n, m - n) {
+revm-interpreter	src/interpreter.rs	198	62	37.0.3	1	"        let action = core::mem::take(self.bytecode.action()).expect(""Interpreter to set action"");"
+revm-interpreter	src/interpreter/shared_memory.rs	228	25	37.0.3	1	            let range = range.start + base..range.end + base;
+revm-interpreter	src/interpreter/shared_memory.rs	228	45	37.0.3	1	            let range = range.start + base..range.end + base;
+revm-interpreter	src/interpreter/shared_memory.rs	244	13	37.0.3	1	"            panic!(""new_child_context was already called without freeing child context"");"
+revm-interpreter	src/interpreter/shared_memory.rs	272	9	37.0.3	1	        self.full_len() - self.my_checkpoint
+revm-interpreter	src/interpreter/shared_memory.rs	290	21	37.0.3	1	            .resize(self.my_checkpoint + new_size, 0);
+revm-interpreter	src/interpreter/shared_memory.rs	353	29	37.0.3	1	            match b.get_mut(self.my_checkpoint + offset..self.my_checkpoint + offset + size) {
+revm-interpreter	src/interpreter/shared_memory.rs	353	58	37.0.3	1	            match b.get_mut(self.my_checkpoint + offset..self.my_checkpoint + offset + size) {
+revm-interpreter	src/interpreter/shared_memory.rs	460	33	37.0.3	1	        let (src, dst) = buffer.split_at_mut(self.my_checkpoint);
+revm-interpreter	src/interpreter/shared_memory.rs	464	37	37.0.3	1	            src.get_mut(data_range).unwrap()
+revm-interpreter	src/interpreter/shared_memory.rs	477	35	37.0.3	1	        self.context_memory_mut().copy_within(src..src + len, dst);
+revm-interpreter	src/interpreter/shared_memory.rs	477	52	37.0.3	1	        self.context_memory_mut().copy_within(src..src + len, dst);
+revm-interpreter	src/interpreter/shared_memory.rs	536	33	37.0.3	1	        dst.get_mut(dst_offset..dst_offset + len).unwrap().fill(0);
+revm-interpreter	src/interpreter/shared_memory.rs	536	51	37.0.3	1	        dst.get_mut(dst_offset..dst_offset + len).unwrap().fill(0);
+revm-interpreter	src/interpreter/shared_memory.rs	539	23	37.0.3	1	    let src_end = min(src_offset + len, src.len());
+revm-interpreter	src/interpreter/shared_memory.rs	544	43	37.0.3	1	        dst.get_unchecked_mut(dst_offset..dst_offset + src_len)
+revm-interpreter	src/interpreter/shared_memory.rs	551	53	37.0.3	1	        dst.get_unchecked_mut(dst_offset + src_len..dst_offset + len)
+revm-interpreter	src/interpreter/shared_memory.rs	603	19	37.0.3	1	    memory.resize(new_num_words * 32);
+revm-interpreter	src/interpreter_types.rs	142	28	37.0.3	1	        self.slice(offset..offset + len)
+revm-interpreter	src/instructions/arithmetic.rs	131	26	41.0.0	1	        let bit_index = (8 * ext + 7) as usize;
+revm-interpreter	src/instructions/block_info.rs	54	62	41.0.0	1	        push!(context.interpreter, context.host.prevrandao().unwrap());
+revm-interpreter	src/instructions/contract/call_helpers.rs	50	16	41.0.0	1	    Ok(offset..offset + len)
+revm-interpreter	src/instructions/contract/call_helpers.rs	170	9	41.0.0	1	        cost += host
+revm-interpreter	src/instructions/contract/call_helpers.rs	182	9	41.0.0	1	        cost += warm_storage_read_cost;
+revm-interpreter	src/instructions/contract/call_helpers.rs	188	46	41.0.0	1	        let skip_cold_load = remaining_gas < cost + additional_cold_cost;
+revm-interpreter	src/instructions/control.rs	64	20	41.0.0	1	        U256::from(context.interpreter.bytecode.pc() - 1)
+revm-interpreter	src/instructions/host.rs	67	45	41.0.0	1	    *top = U256::from(account.code.as_ref().unwrap().len());
+revm-interpreter	src/instructions/host.rs	115	38	41.0.0	1	    let code = account.code.as_ref().unwrap().original_bytes();
+revm-interpreter	src/instructions/stack.rs	100	51	41.0.0	1	        if !context.interpreter.stack.exchange(n, m - n) {
+revm-interpreter	src/interpreter.rs	198	62	41.0.0	1	"        let action = core::mem::take(self.bytecode.action()).expect(""Interpreter to set action"");"
+revm-interpreter	src/interpreter/shared_memory.rs	228	25	41.0.0	1	            let range = range.start + base..range.end + base;
+revm-interpreter	src/interpreter/shared_memory.rs	228	45	41.0.0	1	            let range = range.start + base..range.end + base;
+revm-interpreter	src/interpreter/shared_memory.rs	244	13	41.0.0	1	"            panic!(""new_child_context was already called without freeing child context"");"
+revm-interpreter	src/interpreter/shared_memory.rs	272	9	41.0.0	1	        self.full_len() - self.my_checkpoint
+revm-interpreter	src/interpreter/shared_memory.rs	290	21	41.0.0	1	            .resize(self.my_checkpoint + new_size, 0);
+revm-interpreter	src/interpreter/shared_memory.rs	353	29	41.0.0	1	            match b.get_mut(self.my_checkpoint + offset..self.my_checkpoint + offset + size) {
+revm-interpreter	src/interpreter/shared_memory.rs	353	58	41.0.0	1	            match b.get_mut(self.my_checkpoint + offset..self.my_checkpoint + offset + size) {
+revm-interpreter	src/interpreter/shared_memory.rs	460	33	41.0.0	1	        let (src, dst) = buffer.split_at_mut(self.my_checkpoint);
+revm-interpreter	src/interpreter/shared_memory.rs	464	37	41.0.0	1	            src.get_mut(data_range).unwrap()
+revm-interpreter	src/interpreter/shared_memory.rs	477	35	41.0.0	1	        self.context_memory_mut().copy_within(src..src + len, dst);
+revm-interpreter	src/interpreter/shared_memory.rs	477	52	41.0.0	1	        self.context_memory_mut().copy_within(src..src + len, dst);
+revm-interpreter	src/interpreter/shared_memory.rs	536	33	41.0.0	1	        dst.get_mut(dst_offset..dst_offset + len).unwrap().fill(0);
+revm-interpreter	src/interpreter/shared_memory.rs	536	51	41.0.0	1	        dst.get_mut(dst_offset..dst_offset + len).unwrap().fill(0);
+revm-interpreter	src/interpreter/shared_memory.rs	539	23	41.0.0	1	    let src_end = min(src_offset + len, src.len());
+revm-interpreter	src/interpreter/shared_memory.rs	544	43	41.0.0	1	        dst.get_unchecked_mut(dst_offset..dst_offset + src_len)
+revm-interpreter	src/interpreter/shared_memory.rs	551	53	41.0.0	1	        dst.get_unchecked_mut(dst_offset + src_len..dst_offset + len)
+revm-interpreter	src/interpreter/shared_memory.rs	603	19	41.0.0	1	    memory.resize(new_num_words * 32);
+revm-interpreter	src/interpreter_types.rs	142	28	41.0.0	1	        self.slice(offset..offset + len)
+revm-state	src/lib.rs	60	21	12.0.1	1	"            None => panic!(""transaction id overflow""),"
+revm-state	src/lib.rs	60	21	41.0.0	1	"            None => panic!(""transaction id overflow""),"

@@ -26,6 +26,18 @@ class InfoApiCoreOwners115Test(unittest.TestCase):
             self.assertLess(by[twin]["crates"]["info_server"], by[twin]["crates"]["node"])
             self.assertEqual({c["fde"] for c in by[twin]["direct_callers"]}, {caller})
         self.assertEqual(by["0x2c7fd80"]["location_files"]["info_server/src/f_types/position.rs"], 1)
+        spot = by["0x296a390"]
+        self.assertEqual(spot["crates"], {"l1": 4, "sysroot": 2})
+        self.assertEqual({c["fde"] for c in spot["direct_callers"]}, {"0x2a3af70", "0x2b7d0a0", "0x2cfa630", "0x2cfa800"})
+        self.assertEqual({c["fde"] for c in by["0x2b7d0a0"]["direct_callers"]}, {"0x2a56420"})
+        self.assertEqual(by["0x2b7d0a0"]["role"], "context")
+        self.assertIn("base/src/l1_map/entry.rs", by["0x2cfa800"]["location_files"])
+        self.assertEqual(by["0x2972390"]["location_refs"], 0)
+        self.assertEqual({c["fde"] for c in by["0x2972390"]["direct_callers"]}, {"0x2994e90"})
+        revm = by["0x29837a0"]
+        self.assertNotIn("info_server", revm["crates"])
+        self.assertTrue(all(k.startswith("z_vendor:revm") for k in revm["crates"]))
+        self.assertEqual({c["fde"] for c in revm["direct_callers"]}, {"0x2962aa0"})
         for ctl in ("0x2e3ed10", "0x29738e0"):
             self.assertEqual(by[ctl]["role"], "control")
             self.assertEqual(max(by[ctl]["crates"], key=by[ctl]["crates"].get), "info_server")

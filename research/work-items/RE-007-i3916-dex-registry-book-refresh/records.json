@@ -1,0 +1,227 @@
+{
+ "work_item": "RE-007-i3916-dex-registry-book-refresh",
+ "task": "RE-007",
+ "component": "dex-registry",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-dex-registry-book-refresh",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "cargo": [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-q",
+   "--release",
+   "--locked",
+   "--offline",
+   "--bin",
+   "recon"
+  ],
+  "rustc_flags": [
+   "-C",
+   "save-temps",
+   "-C",
+   "symbol-mangling-version=v0",
+   "-A",
+   "warnings"
+  ],
+  "profile": {
+   "opt_level": 3,
+   "overflow_checks": true,
+   "lto": "thin",
+   "codegen_units": 16
+  },
+  "locked": {
+   "tikv-jemallocator": "0.6.0"
+  }
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 2,
+  "target_bytes": 709,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 2,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 663,
+  "relocation_bytes": 48,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-dex-registry-book-refresh-274f9d0",
+   "function": "dex-registry wrapper: two collects, then 0x2d193f0 with a 120-byte argument struct",
+   "component": "dex-registry",
+   "role": "dex-registry wrapper: Vec over 0..n via 0x3d6f260, L1Map via 0x2cfc8c0 when the +0x378 map is a BTreeMap, factor 1.0 or 1.5 by mode 2, then 0x2d193f0 with a 120-byte argument struct",
+   "attribution": "No string in this body. Only caller 0x2bf2ed0 (dex-registry in the RE-001 owner table, rule callers-first-party for this function). Names and value types are layout stand-ins.",
+   "dependency": null,
+   "start": 41220560,
+   "end": 41221010,
+   "start_hex": "0x274f9d0",
+   "end_hex": "0x274fb92",
+   "target_fde_bytes": 450,
+   "built_bytes": 450,
+   "source_offset": 0,
+   "source_body_sha256": "7c1797e26a47264778674d923ab773d6ccb2daad126b21cf66baad4b0cbd0cd4",
+   "target_body_sha256": "a9d13d149a8bbcd9231846fcfb2458e0701954e40ebd948ca63b2af10fdbd865",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 86,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecyEINtB4_18SpecFromIterNestedyINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapIB1x_INtNtNtB1F_3ops5range5RangejENCNvMs1_NtCsbUXblIIiOCV_5recon7refreshNtB30_3Dex6prices0ENCB2U_s_0EE9from_iterB32_",
+     "data": null,
+     "resolved": "0x3d6f260"
+    },
+    {
+     "offset": 93,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI7_0",
+     "data": [
+      "000000000000f03f000000000000f83f",
+      []
+     ],
+     "resolved": "0x451c00",
+     "content": "'\\x00\\x00\\x00\\x00\\x00\\x00\u00f0?\\x00\\x00\\x00\\x00\\x00\\x00\u00f8?'"
+    },
+    {
+     "offset": 186,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._RINvXs0_NtCsbUXblIIiOCV_5recon7refreshINtB6_5L1MapyNtB6_4MarkEINtNtNtNtCsgEmfK2I1SDS_4core4iter6traits7collect12FromIteratorTyBN_EE9from_iterINtNtNtB15_8adapters3map3MapIB2g_INtNtNtB17_3ops5range5RangejENCNvMs3_B6_NtB6_5State7refresh0ENCB3h_s_0EEB8_",
+     "data": null,
+     "resolved": "0x2cfc8c0"
+    },
+    {
+     "offset": 384,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._RNvMs2_NtCsbUXblIIiOCV_5recon7refreshNtB5_4Book6update",
+     "data": null,
+     "resolved": "0x2d193f0"
+    },
+    {
+     "offset": 438,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "data": null,
+     "resolved": "0x64df4a0",
+     "function": "0x635de30"
+    },
+    {
+     "offset": 446,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "data": null,
+     "resolved": "0x63f0a50"
+    }
+   ],
+   "bytes": 450,
+   "raw_equal_bytes": 428,
+   "relocation_bytes": 24,
+   "non_relocation_bytes": 426,
+   "equal_non_relocation_bytes": 426,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-dex-registry-book-refresh-3d6f260",
+   "function": "Vec<u64>::from_iter (SpecFromIterNested) over the per-dex asset-id price map",
+   "component": "dex-registry",
+   "role": "Vec<u64>::from_iter over (0..n).map(asset id dex*10000+i).map(book lookup or 0); allocates n*8 bytes and calls the fold 0x37bfc90",
+   "attribution": "alloc SpecFromIterNested instantiated with first-party closures. Direct call sites 0x274fa26 (in 0x274f9d0), 0x3d6f1cc (in 0x3d6eee0), 0x5aeb936 (in 0x5aeb8e0) and 0x5aebb16 (in 0x5aebac0); dex-registry in the RE-001 owner table by the callers rule. The fold 0x37bfc90 is registered by RE-004-node115-book-amount-extend and not credited here.",
+   "dependency": "rust-alloc",
+   "start": 64418400,
+   "end": 64418659,
+   "start_hex": "0x3d6f260",
+   "end_hex": "0x3d6f363",
+   "target_fde_bytes": 259,
+   "built_bytes": 259,
+   "source_offset": 450,
+   "source_body_sha256": "72b2985dbe0622ef08f847ef30c91e790b5f2c35e5e3795a8a3776bd58bf7918",
+   "target_body_sha256": "4d0aa3d0cd555db875bd9d1841f15153b852c095f54da8ea5ff59b6db00708de",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 71,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "data": null,
+     "resolved": "0x64df498",
+     "function": "0x141e264"
+    },
+    {
+     "offset": 91,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "data": null,
+     "resolved": "0x64df480",
+     "function": "0x6355830"
+    },
+    {
+     "offset": 168,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters3mapINtB6_3MapIBO_INtNtNtBc_3ops5range5RangejENCNvMs1_NtCsbUXblIIiOCV_5recon7refreshNtB1B_3Dex6prices0ENCB1v_s_0ENtNtNtBa_6traits8iterator8Iterator4folduNCINvNvB2y_8for_each4callyNCINvMsj_NtCslNYArtu3iFV_5alloc3vecINtB3L_3VecyE14extend_trustedBN_E0E0EB1D_",
+     "data": null,
+     "resolved": "0x37bfc90"
+    },
+    {
+     "offset": 217,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "data": null,
+     "resolved": "0x64df498",
+     "function": "0x141e264"
+    },
+    {
+     "offset": 247,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "data": null,
+     "resolved": "0x64df4a0",
+     "function": "0x635de30"
+    },
+    {
+     "offset": 255,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "data": null,
+     "resolved": "0x63f0a50"
+    }
+   ],
+   "bytes": 259,
+   "raw_equal_bytes": 235,
+   "relocation_bytes": 24,
+   "non_relocation_bytes": 235,
+   "equal_non_relocation_bytes": 235,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+$ python3 -B research/work-items/RE-012-i3921-l1map-option-clear-2f0ed60/verify.py --rebuild --self-test
+      with the dependency requirements. If the patch has a different version from
+rebuild: identical bodies and records
+rejected: target digest (target identity)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+8 negative controls rejected
+0x2f0ed60..0x2f0eea2 322 B, 314 raw-equal, 8 relocation bytes, clear_flags
+symbol 0x2ecf770 _ZN92_$LT$state..base..IterMut$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h688f6f60b8cef520E
+symbol 0x2f0ed60 clear_flags
+constants compared: 0
+PASS: 1 FDEs, 322 B compared, 314 raw-equal, 8 relocation bytes, 0 other differences
+exit 0
+
+# Scratch variants (not part of verify.py). cmpo.py compares normalized instruction text of one
+# rebuilt symbol with the node range (SequenceMatcher ratio). Built with the same rlib + thin-LTO bin model.
+$ bash mt-bin.sh variants/per-arm-stores.rs; cmpo.py <obj> clear_flags 0x2f0ed60 0x2f0eea2
+0.425 mine 97 insns, target 96
+$ bash mt-bin.sh variants/bool-flag.rs; cmpo.py <obj> clear_flags 0x2f0ed60 0x2f0eea2
+0.990 mine 96 insns, target 96
+$ bash mt-bin.sh harness/state.rs; cmpo.py <obj> clear_flags 0x2f0ed60 0x2f0eea2
+1.000 mine 96 insns, target 96

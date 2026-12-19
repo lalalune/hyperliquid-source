@@ -79,5 +79,32 @@ class AbciDigestQuorumLogTests(unittest.TestCase):
         self._rejects(self._patch(0x5a6c42c + 2, b'\x00\x00\x00\x00'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_bind_and_render_require_exact_types(self):
+        from unittest import mock
+        class ResultDict(dict):
+            pass
+        refs = {va: target for va, prefix, length, target in packet.REFERENCES}
+        calls = {packet.WRITE: [0x5a05c5e, 0x5a0748e],
+                 packet.SERIALISE: [0x4e3a15c], packet.RECORD: [0x50e702e]}
+        frames = {0x5a05c5e: packet.WRAP_A, 0x5a0748e: packet.WRAP_B,
+                  0x5a6c42c: packet.BUILDER}
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+                mock.patch.object(packet, 'rip_target', lambda data, va, prefix, length: refs[va]), \
+                mock.patch.object(packet, 'relative_relocations', lambda data: dict(packet.RELOCATIONS)), \
+                mock.patch.object(packet, 'read_va',
+                                  lambda data, va, n: packet.STRINGS.get(va, b'\x00' * n)), \
+                mock.patch.object(packet, 'direct_calls', lambda data, target: calls[target]), \
+                mock.patch.object(packet, 'frame', lambda fdes, va: frames[va]):
+            result = packet.bind(b'xx', [])
+            self.assertEqual(result['writes']['calls'],
+                             {'0x5a05c5e': hex(packet.WRAP_A), '0x5a0748e': hex(packet.WRAP_B)})
+            with self.assertRaises(ValueError):
+                packet.bind(bytearray(b'xx'), [])
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()

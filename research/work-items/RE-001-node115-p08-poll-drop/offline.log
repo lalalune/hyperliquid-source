@@ -1,0 +1,13 @@
+$ bash build.sh SCRATCH
+14
+$ python3 -B tools/packet.py PACKET --write --objects SCRATCH/objects --lib SCRATCH/lib
+objects 14 functions 111; free FDEs 1; hits 1 / 204 B ; no contradicted reference 1 / 204 B ; every reference equal 1 / 204 B
+wrote 1 windows; superseded 0 ; matched but not taken: []
+$ python3 -B tools/packet.py PACKET --rebuild --objects SCRATCH/objects
+rebuild: all 1 distinct compiled bodies reproduced
+$ python3 -B tools/packet.py PACKET --check
+    1 functions    204 bytes  core::ptr::drop_in_place::<Poll<Result<Result<Vec<[u8; 20]>, E>, JoinError>>>, E with the anyhow::Error thin-pointer representation, JoinError with the tokio Cancelled/Panic(Box<dyn Any + Send>) repr and NonZeroU64 id (layout stand-ins)
+check: 1 functions, 204 bytes, 192 raw-equal, 0 differences outside 4 relocation fields
+operands: {'equal': 4} ; controls: 12 one-bit changes and 1 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+$ overlaps.py (node115 overlapping windows, empty = none)

@@ -1,0 +1,100 @@
+{
+ "work_item": "RE-012-i3921-l1map-option-clear-2f0ed60",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": [
+  [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "--offline",
+   "--locked",
+   "--release",
+   "-j5",
+   "--manifest-path",
+   "research/work-items/RE-010-i3924-json-struct-variant-fields/harness/Cargo.toml"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-O",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=8",
+   "--crate-type=rlib",
+   "research/work-items/RE-012-i3921-l1map-option-clear-2f0ed60/harness/state.rs"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-O",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=5",
+   "-C",
+   "lto=thin",
+   "-C",
+   "save-temps",
+   "-C",
+   "link-arg=-Wl,--unresolved-symbols=ignore-all",
+   "--crate-type=bin",
+   "--crate-name=m",
+   "--extern",
+   "tikv_jemallocator",
+   "--extern",
+   "state",
+   "research/work-items/RE-012-i3921-l1map-option-clear-2f0ed60/harness/top.rs"
+  ]
+ ],
+ "bodies_sha256": "347a4a504ded3d317139128bcbdaf6635e01ef176f95011417b82e8ae45b3ecd",
+ "sources": {
+  "research/work-items/RE-012-i3921-l1map-option-clear-2f0ed60/harness/state.rs": "67169e8b2ea422f41604d623a058e858fcd3a3ef56c7c60b24b2693ba661fcae",
+  "research/work-items/RE-012-i3921-l1map-option-clear-2f0ed60/harness/top.rs": "d46260bfa4c908503c07fac1ab2046e6ce3903cd7d34e284774ec202e9449d8b"
+ },
+ "records": [
+  {
+   "start": 49343840,
+   "end": 49344162,
+   "symbol": "clear_flags",
+   "source_offset": 0,
+   "target_sha256": "a3d16ef2271ba87f1edbb4c99bcc4f8369320413a68d5ed61587b730c143d130",
+   "source_body_sha256": "347a4a504ded3d317139128bcbdaf6635e01ef176f95011417b82e8ae45b3ecd",
+   "relocations": [
+    {
+     "offset": 215,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN92_$LT$state..base..IterMut$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h688f6f60b8cef520E",
+     "constant": null
+    },
+    {
+     "offset": 244,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN92_$LT$state..base..IterMut$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h688f6f60b8cef520E",
+     "constant": null
+    }
+   ],
+   "destinations": [
+    49084272,
+    49084272
+   ],
+   "comparison": {
+    "bytes": 322,
+    "raw_equal_bytes": 314,
+    "relocation_bytes": 8,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

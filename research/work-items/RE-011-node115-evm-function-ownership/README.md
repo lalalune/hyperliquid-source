@@ -101,6 +101,52 @@ wrong type, a wrong table slot, a short extent, a wrong status and a shared call
   `0x43c8b20` references the decimal digit table `0x46ea12`; its users are four revm
   interpreter instances. `0x43c89a0` has one info-api and one evm user.
 
+## Fifth pass (2026-12-19, evm-lead)
+
+- The EVM state LtHash helpers move from abci to evm. Nine windows registered by the RE-009 #3923 LtHash packets
+  (`0x3c27a20` remove_slot, `0x3c27ba0` remove_account, `0x3c27d10` remove_batch, `0x3c287d0` storage update,
+  `0x3c28a90` bytecode replacement, `0x3c28d80` account replacement, and the stores `0x3d48af0`, `0x3d49270`,
+  `0x3d49a60`; 9,335 bytes) operate on EVM state. Observed: their direct callers are only `0x38c2a40`, `0x38c3240`
+  and `0x434d2c0`; each store has one caller, the replacement or update above it; four of them call the registered evm
+  table readers `Table<SlotKey, U256>::get` (`0x3d48700`), `Table<Address, Account>::get` (`0x3d48970`) or
+  `Table<B256, Bytecode>::get` (`0x3d48830`). Their own packets say that no first-party Location proves a crate and that
+  the abci allocation followed an inventory. Inferred: they are EVM state-hash code (`l1/src/evm/hash.rs` is the only
+  first-party hash file that pairs with them; `0x38c2580`, hash.rs:68, writes the three EVM hash records). The `LtHash`
+  type itself, its MessagePack writer `0x36c5b50` and its serde visitors stay with abci: many abci state readers use them.
+  Bytes, labels apart from the leading component word, and evidence are unchanged. Moves are in
+  `RE-001-node115-function-owners/moved-windows.tsv` with the old labels. The RE-009 check scripts still describe the
+  windows as abci; rerunning them in check mode reports registry drift for these nine, as for earlier moves.
+- `0x38c2a40` (open) is evm, inferred: it is reached only through GOT slot `0x64e9530` from `0x38c3240`, and it calls
+  the account and bytecode LtHash replacements. For each changed account it reads the stored account (rocksdb
+  `get_pinned` `0x3d5e960`) and compares the code hash with the empty-code hash before replacing entries.
+- Two unlisted callers are added as evm, inferred: `0x38c3240` (2,129 bytes), reached only through GOT slot
+  `0x64e9538` from `0x433e7a0`, the revm transaction loop that the block builders `0x29a6b90`, `0x5601e50` and
+  `0x5605ee0` call; and `0x434d2c0` (1,648 bytes), whose sole caller is the system-contract function `0x434bda0`.
+  Both drive the LtHash operations above. The owners table had `0x38c3240` as a storage lead.
+- Unknown: whether `0x422f030` (storage, "Write checkpoint LtHashes by extension", sole caller `0x38c2580`) is storage
+  or evm code. It stays with storage (#3910).
+- Four more open rows are placed. `0x433bcf0` (2,265 bytes) is evm, inferred: it is reached only through GOT slot
+  `0x64e6d98` from the opcode handlers `0x4326080`, `0x4330ea0`, `0x4f00c30`, `0x4f04140` and from `0x2977cd0`,
+  `0x2993bd0`; it hashes the key into an in-memory cache and on a miss calls `Table<Address, Account>::get` and
+  `Table<SlotKey, U256>::get`, so it is the node database's storage load. `0x43c89a0` (375 bytes) is evm, inferred:
+  reached only through GOT slot `0x64e7060` (users `0x2a39b80`, `0x5441fe0`), it calls the same two table readers
+  (`EvmDb::storage_ref`, from the evm-p01 analysis). `0x1834fa0` and `0x480d3a0` are the IpOverrides sequence
+  visitors that `RE-012-node115-ip-overrides-bytes-seq` registered under node-runtime; other, inferred.
+- `0x43c8b20` (920 bytes) and `0x518d140` (305 bytes) are evm, inferred, and belong to one database wrapper. Observed:
+  `0x43c8b20` is reached only through GOT slot `0x64e6450` (users `0x29951e0`, `0x2995350`, `0x43319a0`,
+  `0x4f04fc0`); it searches an L1Map at `self+0x1b20` (BTreeMap search `0x35bf5a0` or VecDeque binary search
+  `0x4559810`), and on a miss writes the block number in decimal (digit table `0x46ea12`) and hashes it with Keccak
+  (`0x633a380`, `0x633a460`). `0x518d140` clones a 0x1b40-byte value: an EvmDb through `0x3915d30` (evm) and an L1Map
+  at `+0x1b20`. Inferred: the wrapper is EvmDb plus a block-hash map, and `0x43c8b20` is its `block_hash`, with
+  revm's `keccak256(number.to_string())` fallback. The wrapper's type name is not in the binary.
+- `0x42106a0` (345 bytes) is evm, inferred: its sole caller is the pool retain `0x3d98660` below the mempool insert
+  `0x4212270`, and the #3929 denominators work has since registered it as the EVM pool one-day expiry predicate.
+- `0x433e7a0` (22,684 bytes, added) is revm-handler code, intrinsic: it carries revm-handler pre_execution, post_execution and
+  frame Locations and revm-interpreter Locations, is reached only through GOT slot `0x64e6e38`, read by the block builders `0x29a6b90`, `0x5601e50`, `0x5605ee0`
+  and `0x4344040`, and commits through `0x38c3240` (GOT). It is the revm execute-and-commit path instantiated for the
+  node database: a dependency, not first-party evm credit, although its database calls lead into evm code.
+- 5 rows (3,426 bytes) are still open, all serde helpers whose type is not named.
+
 ## Limits
 
 - A type name shows what a decoder builds, not which crate it was compiled in.
@@ -109,4 +155,4 @@ wrong type, a wrong table slot, a short extent, a wrong status and a shared call
 
 ## Next
 
-Place the 13 open functions.
+Place the 5 open functions.
