@@ -1,0 +1,73 @@
+# RE-012-i3911-outbound-worker-replay offline log (static; hl-node never executed)
+## python3 verify.py --self-test
+control stale_equality_drops       changed 1/19 cases
+control cooldown_equality_waits    changed 3/19 cases
+control connect_seconds            changed 18/19 cases
+control write_seconds              changed 16/19 cases
+control fence_on_first_connect     changed 15/19 cases
+control drops_not_reset            changed 17/19 cases
+control fence_equality_rejects     changed 4/19 cases
+control write_error_as_success     changed 4/19 cases
+0x5a7f6f0 executed 425/596 instructions
+0x5ab2e60 executed 317/588 instructions
+cases=19 controls=8 vectors_sha256=0dbbd5b5ee96182bb767dd3665a8b4fee339234cf28c2b5d1dfcbab9faa3a9b5
+
+## cargo +1.95.0 test --no-fail-fast (this branch), failing tests and lib totals
+== cargo test --no-fail-fast --all-features
+test rw_lock::minute::tests::reset_before_first_increment_and_saturate_within_bucket ... FAILED
+test ip_semaphore::tests::competing_clones_share_limits_and_close_survives_refunds ... FAILED
+test result: FAILED. 167 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test promotion_preserves_each_live_owner_and_refunds_failed_requests ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test metadata_errors_advance_cadence_but_only_success_advances_version ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== cargo test --no-fail-fast --features tcp-client
+test ip_semaphore::tests::competing_clones_share_limits_and_close_survives_refunds ... FAILED
+test result: FAILED. 104 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test metadata_errors_advance_cadence_but_only_success_advances_version ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== cargo test --no-fail-fast --features tcp-client,channels
+test ip_semaphore::tests::competing_clones_share_limits_and_close_survives_refunds ... FAILED
+test result: FAILED. 116 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test metadata_errors_advance_cadence_but_only_success_advances_version ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== release build
+    Finished `release` profile [optimized] target(s) in 5.94s
+lib replay test:
+test tcp::client::outbound_replay_115::outbound_send_matches_the_115_worker_replay ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.00s
+
+## same three runs on origin/main 49fa6600b0 (baseline): failing tests
+== --all-features
+test ip_semaphore::tests::competing_clones_share_limits_and_close_survives_refunds ... FAILED
+test rw_lock::minute::tests::reset_before_first_increment_and_saturate_within_bucket ... FAILED
+test result: FAILED. 166 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test promotion_preserves_each_live_owner_and_refunds_failed_requests ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test metadata_errors_advance_cadence_but_only_success_advances_version ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== --features tcp-client
+test ip_semaphore::tests::competing_clones_share_limits_and_close_survives_refunds ... FAILED
+test result: FAILED. 103 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test metadata_errors_advance_cadence_but_only_success_advances_version ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== --features tcp-client,channels
+test ip_semaphore::tests::competing_clones_share_limits_and_close_survives_refunds ... FAILED
+test result: FAILED. 115 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test metadata_errors_advance_cadence_but_only_success_advances_version ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+## mutations.sh
+baseline test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.00s
+connect seconds 3.0                      test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.00s
+write seconds 21.0                       test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.00s
+stale gate >= 5.0                        test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.00s
+cooldown <= 2.0                          test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.00s
+fence queued <= start                    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.00s
+no drop reset on connect                 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.00s
+fence on first connect                   test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.00s
+failure checks cache every time          test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.00s
+write error not counted                  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.00s
+vector: dropped count                    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.00s
+vector: write seconds                    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.00s
+restored: client.rs and vectors.tsv unchanged
