@@ -111,5 +111,41 @@ class AbciStepObserverWindow115Tests(unittest.TestCase):
         self._rejects(self._patch(pad, b'\xff\x15' + struct.pack('<i', disp)))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_read_rip_fixed_census_byte_stores_require_exact_types(self):
+        import struct
+        from unittest import mock
+        class HexStr(str):
+            pass
+        data = (b'\xe8' + struct.pack('<i', 0x100 - 5) + b'\x90\x90'
+                + b'\xff\x15' + struct.pack('<i', 0x200 - 13))
+        store = b'\xc6\x80\x5c\x02\x00\x00\x01'
+        secs = lambda raw: [{'type': 1, 'address': 0, 'size': len(raw),
+                             'offset': 0, 'name': '.text'}]
+        with mock.patch.object(packet, 'sections', secs):
+            self.assertEqual(packet.read_va(data, 5, 2), (5, b'\x90\x90'))
+            self.assertEqual(packet.rip_target(data, 0, b'\xe8', 5), 0x100)
+            self.assertIsNone(packet.fixed(data, 5, '9090'))
+            self.assertEqual(packet.text(data), (0, data))
+            self.assertEqual(packet.census(data, 0x100, 0x200),
+                             ([(0, 'e8')], [(7, 'ff15')]))
+            self.assertEqual(packet.byte_stores(store, 0x25c), [0])
+            for fn, args in ((packet.read_va, (bytearray(data), 5, 2)),
+                             (packet.read_va, (data, 5.0, 2)),
+                             (packet.read_va, (data, 5, True)),
+                             (packet.rip_target, (data, 0, bytearray(b'\xe8'), 5)),
+                             (packet.rip_target, (data, 0, b'\xe8', 5.0)),
+                             (packet.fixed, (data, 5.0, '9090')),
+                             (packet.fixed, (data, 5, HexStr('9090'))),
+                             (packet.text, (bytearray(data),)),
+                             (packet.census, (bytearray(data), 0x100, 0x200)),
+                             (packet.census, (data, float(0x100), 0x200)),
+                             (packet.census, (data, 0x100, float(0x200))),
+                             (packet.byte_stores, (bytearray(store), 0x25c)),
+                             (packet.byte_stores, (store, True))):
+                with self.assertRaises(ValueError):
+                    fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
