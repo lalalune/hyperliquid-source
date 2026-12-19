@@ -38,6 +38,7 @@ pub mod spot_routes;
 pub mod stake_delta;
 pub mod tiers;
 pub mod token_ledger;
+pub mod token_settlement;
 pub mod token_state;
 pub mod trial_rates;
 pub mod vlm;
