@@ -34,7 +34,17 @@ INSTRUCTIONS = [
 ]
 
 
+def _exact_bytes(value, name):
+    # Evidence is the documented plain buffer: a bytes/bytearray
+    # subclass spells the window/frame it yields through slicing
+    # and equality.
+    if type(value) not in (bytes, bytearray):
+        raise ValueError(name + ' must be exact bytes')
+    return value
+
+
 def decode(body):
+    body = _exact_bytes(body, 'body')
     if len(body) != END - START:
         raise ValueError('window extent')
     result, pos, branches = [], 0, []
@@ -59,6 +69,8 @@ def decode(body):
 
 
 def check_frame(frame, cie):
+    frame = _exact_bytes(frame, 'FDE')
+    cie = _exact_bytes(cie, 'CIE')
     # zR CIE, signed PC-relative 4-byte FDE start, unsigned 4-byte range, empty augmentation.
     if cie != bytes.fromhex('1400000000000000017a5200017810011b0c070890010000'):
         raise ValueError('unexpected CIE')
@@ -70,12 +82,17 @@ def check_frame(frame, cie):
 
 
 def rel32_target(site, raw):
+    raw = _exact_bytes(raw, 'rel32 instruction')
+    if type(site) is not int:
+        raise ValueError('rel32 site must be an exact integer')
     if len(raw) != 5 or raw[0] not in (0xe8, 0xe9):
         raise ValueError('invalid rel32 instruction')
     return site + 5 + struct.unpack_from('<i', raw, 1)[0]
 
 
 def direct_hits(data):
+    if type(data) not in (bytes, bytearray, mmap.mmap):
+        raise ValueError('image must be exact bytes')
     # Bytewise scan, including potentially unaligned opcode-looking bytes. It is
     # an over-approximation, not a whole-program instruction-boundary census.
     end = TEXT_FILE + TEXT_END - TEXT_START
@@ -95,6 +112,10 @@ def direct_hits(data):
 
 
 def check_callers(hits):
+    # The census is the documented list of plain dicts: subclass
+    # spellings compare equal to the pinned census they imitate.
+    if type(hits) is not list or any(type(h) is not dict for h in hits):
+        raise ValueError('caller census must be exact shapes')
     if hits != [
         {'site': '0x28d37b2', 'opcode': '0xe8', 'bytes': 'e88992b6ff'},
         {'site': '0x2c49c8d', 'opcode': '0xe8', 'bytes': 'e8ae2d7fff'},
@@ -103,6 +124,8 @@ def check_callers(hits):
 
 
 def authenticate(data):
+    if type(data) not in (bytes, bytearray, mmap.mmap):
+        raise ValueError('image must be exact bytes')
     if len(data) != 105896032 or hashlib.sha256(data).hexdigest() != DIGEST:
         raise ValueError('target digest/size mismatch')
 
@@ -152,20 +175,61 @@ def build(data):
 
 def search(root, depth, query, nodes):
     """Model valid memory: nodes map addresses to (keys, children). Returns value address or zero."""
+    # Exact qword shapes: a bool/float root, depth or query spelled
+    # the registers, a dict/list subclass spelled the nodes/keys/
+    # children it yields, a bool dict key aliased address 1, and a
+    # missing node or short children list crashed raw instead of
+    # refusing. The null root still returns before depth, query or
+    # nodes are read, exactly as the je at 0x243ca45 does.
+    mask = (1 << 64) - 1
+    if type(root) is not int:
+        raise ValueError('root must be an exact integer')
+    root &= mask
     if root == 0:
         return 0
+    if type(depth) is not int or depth < 0:
+        raise ValueError('depth must be an exact non-negative integer')
+    if type(query) is not int:
+        raise ValueError('query must be an exact integer')
+    query &= mask
+    if type(nodes) is not dict:
+        raise ValueError('nodes must be an exact dict')
     while True:
-        keys, children = nodes[root]
+        node = None
+        for address, candidate in nodes.items():
+            if type(address) is int and address & mask == root:
+                node = candidate
+                break
+        if node is None:
+            raise ValueError('node address is not mapped')
+        if type(node) is not tuple or len(node) != 2:
+            raise ValueError('node must be an exact (keys, children) pair')
+        keys, children = node
+        if type(keys) is not list or type(children) is not list:
+            raise ValueError('node keys/children must be exact lists')
         index = 0
-        while index < len(keys) and query > keys[index]:
+        while index < len(keys):
+            key = keys[index]
+            if type(key) is not int:
+                raise ValueError('node key must be an exact integer')
+            if query <= key & mask:
+                break
             index += 1
-        if index < len(keys) and query == keys[index]:
-            return root + 0x64
+        if index < len(keys) and query == keys[index] & mask:
+            return (root + 0x64) & mask
         if depth == 0:
             return 0
         depth -= 1
-        root = children[index]
-
+        if index >= len(children):
+            raise ValueError('node child is not mapped')
+        child = children[index]
+        if type(child) is not int:
+            raise ValueError('node child must be an exact integer')
+        root = child & mask
+        if root == 0:
+            # The descent jumps back past the null test, so a null
+            # child faults on the key load rather than returning 0.
+            raise ValueError('node child is null')
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
