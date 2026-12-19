@@ -334,6 +334,50 @@ def main():
         else:
             n += check("exact shape refused", False)
 
+    # --- gate flags / emit status / owner bytes are exact words:
+    # an int subclass cannot invent the == 0 comparison, and a bool
+    # kind cannot emit kind 1 yet install a holder/array.
+    class _LyingEq(int):
+        def __new__(cls, real, eq_zero):
+            obj = int.__new__(cls, real)
+            obj.eq_zero = eq_zero
+            return obj
+        def __eq__(self, other):
+            return self.eq_zero if other == 0 else int.__eq__(self, other)
+        def __ne__(self, other):
+            return not self.__eq__(other)
+        def __hash__(self):
+            return int.__hash__(self)
+    for fn in (
+            lambda: set_parameter({"params": {}, 0xE18: _LyingEq(0, False),
+                                   0x388: 0}, 201, 1),
+            lambda: set_parameter({"params": {}, 0xE18: 0,
+                                   0x388: _LyingEq(0, False)}, 400, 1),
+            lambda: set_parameter({"params": {}, 0xE18: True,
+                                   0x388: 0}, 201, 1),
+            lambda: add_compression_type_record(
+                {"kind": 7, "flag18": 1, "holder": None, "array": None},
+                lambda t, p: _LyingEq(5, True), mk_create(), set_parameter),
+            lambda: add_compression_type_record(
+                {"kind": True, "flag18": 1, "holder": None, "array": None},
+                emit_ok, mk_create(), set_parameter),
+            lambda: add_compression_type_record(
+                {"kind": 7, "flag18": _LyingEq(1, True),
+                 "holder": None, "array": None},
+                emit_ok, mk_create(), set_parameter)):
+        try:
+            fn()
+        except ValueError:
+            n += check("exact gate/status word refused", True)
+        else:
+            n += check("exact gate/status word refused", False)
+    owner_ok = {"kind": 7, "flag44": 1, "flag18": 1,
+                "holder": None, "array": None}
+    n += check("exact words still refresh",
+               add_compression_type_record(owner_ok, emit_ok, mk_create(),
+                                           set_parameter) == 0
+               and owner_ok["holder"] is not None)
+
     print("all %d tests passed" % n)
     return 0
 
