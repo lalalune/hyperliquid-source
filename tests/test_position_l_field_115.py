@@ -84,5 +84,32 @@ class PositionLFieldTests(unittest.TestCase):
         self._rejects(self._patch(0x25eb59b + 3, b'\x7b'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        from unittest import mock
+        class FdesList(list): pass
+        writers = [hex(packet.PACK_WRITER), hex(packet.JSON_WRITER)]
+        census = {va: (['0x25eb590', '0x4229220', '0x5b097d0']
+                       if va == packet.KEY_STRINGS['enum Leverage'] else writers)
+                  for va in packet.KEY_STRINGS.values()}
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+             mock.patch.object(packet, 'rip_target',
+                               lambda d, va, p, l: next(x[3] for x in packet.REFERENCES if x[0] == va)), \
+             mock.patch.object(packet, 'read_va', lambda d, va, n: packet.STRINGS[va]), \
+             mock.patch.object(packet, 'relative_relocations', lambda d: {}), \
+             mock.patch.object(packet, 'name_list', lambda d, r, va, c: packet.NAME_LISTS[va]), \
+             mock.patch.object(packet, 'direct_calls',
+                               lambda d, w: {packet.JSON_WRITER: [0x448afdc],
+                                             packet.PACK_WRITER: [0x448ab8f]}[w]), \
+             mock.patch.object(packet, 'frame',
+                               lambda f, c: {0x448afdc: packet.JSON_ITEM,
+                                             0x448ab8f: packet.PACK_ITEM}[c]), \
+             mock.patch.object(packet, 'lea_census', lambda d, f, t: census):
+            self.assertEqual(packet.bind(bytes(64), [])['sha256'], packet.SHA256)
+            for args in ((bytearray(64), []), (bytes(64), FdesList())):
+                with self.assertRaises(ValueError):
+                    packet.bind(*args)
+
 if __name__ == '__main__':
     unittest.main()
