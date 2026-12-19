@@ -442,5 +442,55 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 evidence.verify_window(data, secs, window)
 
+
+class ExactSectionAndJoinRowsTest(unittest.TestCase):
+    SECS = [{'name': '.text', 'type': 1, 'flags': 6, 'address': 0,
+             'size': 0x100, 'offset': 0x40}]
+
+    def test_mapping_and_section_require_exact_rows(self):
+        self.assertEqual(evidence.mapping(self.SECS, 0, 4)[1], 0x40)
+        for secs in ([dict(self.SECS[0], type='8')],
+                     [dict(self.SECS[0], flags='6')],
+                     [dict(self.SECS[0], offset=64.0)],
+                     [{'name': '.text'}],
+                     None):
+            with self.assertRaises(ValueError):
+                evidence.mapping(secs, 0, 4)
+        with self.assertRaises(ValueError):
+            evidence.unique_section([dict(self.SECS[0], type='8')], '.text')
+        with self.assertRaises(ValueError):
+            evidence.verify_window(bytes(0x140), self.SECS, ('w', 0))
+
+    def test_projection_rows_must_be_exact_and_bounded(self):
+        def field(label, disp):
+            return [label, '0x0', '0x0', '4889', disp]
+        fields = [field('context_record_source', '0x0')]
+        for index, (_, source, destination) in enumerate(evidence.PROJECTION):
+            fields.append(field(source, hex(0x10 + 8 * index)))
+            fields.append(field(destination, hex(8 * index)))
+        copies = [['a_context_forward', '0x0', '0x0', 'ba', '32']]
+        self.assertEqual(evidence.projection_table(fields, copies)[0][2], '0x10')
+        negative = [row[:] for row in fields]
+        negative[1][4] = '-0x10'
+        boolean = [row[:] for row in fields]
+        boolean[1][4] = True
+        for bad_fields, bad_copies in (
+                (negative, copies),
+                ([['context_record_source']], copies),
+                (fields[:-1], copies),
+                (boolean, copies),
+                (fields, [['a_context_forward', '0x0', '0x0', 'ba', '-16']]),
+                (fields + [fields[1]], copies)):
+            with self.assertRaises(ValueError):
+                evidence.projection_table(bad_fields, bad_copies)
+
+    def test_location_relocations_must_be_exact(self):
+        with self.assertRaises(ValueError):
+            evidence.locations_table(bytes(0x140), self.SECS, {})
+        label, va = evidence.LOCATIONS[0][0], evidence.LOCATIONS[0][1]
+        with self.assertRaises(ValueError):
+            evidence.locations_table(bytes(0x140), self.SECS, {va: (0, 8.0, 0, va)})
+
+
 if __name__ == '__main__':
     unittest.main()
