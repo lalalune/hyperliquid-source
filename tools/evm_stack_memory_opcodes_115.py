@@ -176,10 +176,14 @@ class Skip(Exception):
 
 
 def words_for(end_bytes):
+    if type(end_bytes) is not int:
+        raise ValueError('words_for requires exact int end_bytes')
     return (end_bytes >> 5) + (1 if end_bytes & 31 else 0)
 
 
 def limbs_ok(word):
+    if type(word) is not int:
+        raise ValueError('limbs_ok requires exact int word')
     return word >> 64 == 0
 
 
@@ -635,6 +639,8 @@ COUNTS = {"mem": 250, "jump": 180, "push": 50, "other": 50}
 
 
 def count_for(op):
+    if type(op) is not int:
+        raise ValueError('count_for requires exact int op')
     if op in (0x51, 0x52, 0x53):
         return COUNTS["mem"]
     if op in (0x56, 0x57):
@@ -645,6 +651,8 @@ def count_for(op):
 
 
 def digest(res):
+    if type(res) is not dict:
+        raise ValueError('digest requires exact dict res')
     h = hashlib.sha256()
     h.update(repr((res["ret"], res["len"], res["pc"], res["borrow"], res["words"], res["events"],
                    res["boundary"], res["mlen"])).encode())
@@ -654,6 +662,8 @@ def digest(res):
 
 
 def result_text(res):
+    if type(res) is not dict:
+        raise ValueError('result_text requires exact dict res')
     if res["boundary"] is not None:
         return f"panic:{res['boundary'][1]:#x}"
     return f"{res['ret']:#04x}"
