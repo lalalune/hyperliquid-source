@@ -128,11 +128,10 @@ pub fn aggregate_l2_levels(
     let Some(sig_figs) = n_sig_figs else {
         return levels.iter().take(max_levels).copied().collect();
     };
-    let mut grouped: BTreeMap<i64, L2Level> = BTreeMap::new();
+    let mut grouped: BTreeMap<u64, L2Level> = BTreeMap::new();
     for lvl in levels {
         let bucket_px = bucket_l2_px(lvl.px, side, sig_figs, mantissa);
-        let key = side.signed_price_key(bucket_px.raw());
-        let entry = grouped.entry(key).or_insert(L2Level {
+        let entry = grouped.entry(bucket_px.raw()).or_insert(L2Level {
             px: bucket_px,
             sz: Sz::ZERO,
             n_orders: 0,
@@ -140,5 +139,8 @@ pub fn aggregate_l2_levels(
         entry.sz = Sz(entry.sz.raw().saturating_add(lvl.sz.raw()));
         entry.n_orders = entry.n_orders.saturating_add(lvl.n_orders);
     }
-    grouped.into_values().take(max_levels).collect()
+    match side {
+        Side::Ask => grouped.into_values().take(max_levels).collect(),
+        Side::Bid => grouped.into_values().rev().take(max_levels).collect(),
+    }
 }
