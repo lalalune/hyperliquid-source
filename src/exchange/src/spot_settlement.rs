@@ -197,6 +197,7 @@ impl Exchange {
         let exempt = !order_state.quote_halted.contains_key(&pair.base)
             && (order_state.classified.contains(&pair.base)
                 || order_state.token_outcomes.contains_key(&pair.base));
+        let mut plans = [(false, 0u64, 0u64); 2];
         for (i, (user, builder)) in sides.into_iter().enumerate() {
             let side = Side::from_raw_byte(i as u8);
             if !exempt {
@@ -216,12 +217,31 @@ impl Exchange {
             let (charge, rebate) = fee_delta(&mut totals, side, charges[i], scale, price)?;
             let received = gross[i].checked_sub(charge).ok_or(InvalidLayout)?;
             let spent = tokens[1 - i];
-            if let Some(amount) = rebate {
-                let balance = credit(accounts, user, spent);
-                *balance = balance.checked_add(amount).ok_or(InvalidLayout)?;
+            let user_balances = accounts.rewards.spot.user_states.get(&user);
+            let spent_total = user_balances
+                .and_then(|b| b.get(&(spent.0 as usize)))
+                .ok_or(InvalidLayout)?
+                .total;
+            let spent_after_rebate = match rebate {
+                Some(amount) => spent_total.checked_add(amount).ok_or(InvalidLayout)?,
+                None => spent_total,
+            };
+            let new_spent = spent_after_rebate
+                .checked_sub(gross[1 - i])
+                .ok_or(InvalidLayout)?;
+            let received_total = user_balances
+                .and_then(|b| b.get(&(tokens[i].0 as usize)))
+                .map_or(0, |b| b.total);
+            let new_received = received_total.checked_add(received).ok_or(InvalidLayout)?;
+            plans[i] = (rebate.is_some(), new_received, new_spent);
+        }
+        for (i, (user, _)) in sides.into_iter().enumerate() {
+            let (has_rebate, new_received, new_spent) = plans[i];
+            let spent = tokens[1 - i];
+            if has_rebate {
+                let _ = credit(accounts, user, spent);
             }
-            let balance = credit(accounts, user, tokens[i]);
-            *balance = balance.checked_add(received).ok_or(InvalidLayout)?;
+            *credit(accounts, user, tokens[i]) = new_received;
             let row = accounts
                 .rewards
                 .spot
@@ -229,7 +249,7 @@ impl Exchange {
                 .get_mut(&user)
                 .and_then(|b| b.get_mut(&(spent.0 as usize)))
                 .ok_or(InvalidLayout)?;
-            row.total = row.total.checked_sub(gross[1 - i]).ok_or(InvalidLayout)?;
+            row.total = new_spent;
             row.hold = Wei(row.hold).sat_sub(Wei(gross[1 - i]), sink).0;
         }
         let fee_deficits = [
@@ -252,5 +272,77 @@ impl Exchange {
             charges,
             fee_deficits,
         }))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use node115_assets::{NoopOverflowSink, SpotPairMeta, SpotTokenMeta};
+
+    #[test]
+    fn settle_spot_fill_leaves_state_unchanged_when_ask_credit_overflows() {
+        let mut ex = Exchange::new();
+        ex.spot_meta.tokens = vec![
+            SpotTokenMeta {
+                sz_decimals: 2,
+                wei_decimals: 8,
+            },
+            SpotTokenMeta {
+                sz_decimals: 2,
+                wei_decimals: 8,
+            },
+        ];
+        ex.spot_meta.universe = vec![SpotPairMeta {
+            base: Token(1),
+            quote: Token(0),
+        }];
+        // Mark base token classified so settlement runs without fee table setup.
+        ex.spot_orders.classified.insert(Token(1));
+
+        let buyer = [0x11; 20];
+        let seller = [0x22; 20];
+        let mut accounts = AccountState::default();
+        {
+            let buyer_quote = accounts
+                .rewards
+                .spot
+                .user_states
+                .entry(buyer)
+                .or_default()
+                .entry(0)
+                .or_default();
+            buyer_quote.total = 500_000;
+            buyer_quote.hold = 500_000;
+
+            let seller_state = accounts.rewards.spot.user_states.entry(seller).or_default();
+            let seller_base = seller_state.entry(1).or_default();
+            seller_base.total = 10_000_000;
+            seller_base.hold = 10_000_000;
+            let seller_quote = seller_state.entry(0).or_default();
+            seller_quote.total = u64::MAX;
+        }
+        let before_states = accounts.rewards.spot.user_states.clone();
+        let before_credited = accounts.rewards.credited_tokens.clone();
+
+        let trade = SpotTrade {
+            asset: SpotAsset(0),
+            price: 100,
+            lots: 1,
+            taker_side: Side::Bid,
+            sides: [(buyer, None), (seller, None)],
+        };
+        let err = ex
+            .settle_spot_fill(&mut accounts, trade, 0, &mut NoopOverflowSink)
+            .unwrap_err();
+        assert_eq!(err, InvalidLayout);
+        assert_eq!(
+            accounts.rewards.spot.user_states, before_states,
+            "buyer balances must not be partially mutated when ask side fails"
+        );
+        assert_eq!(
+            accounts.rewards.credited_tokens, before_credited,
+            "credited_tokens must not be dirtied when settlement fails"
+        );
     }
 }
