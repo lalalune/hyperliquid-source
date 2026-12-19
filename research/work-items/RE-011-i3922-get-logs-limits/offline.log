@@ -1,0 +1,110 @@
+# RE-011-i3922-get-logs-limits offline log
+# base 918ed17a89, target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# Python 3.12.3, capstone 5.0.7, rustc 1.95.0 (59807616e 2026-04-14). No target execution.
+
+$ python3 -B research/work-items/RE-011-i3922-get-logs-limits/verify.py
+ok   FDE 0x2a2cb70..0x2a2f0c7
+ok   FDE 0x294a360..0x294a3d8
+ok   FDE 0x232df90..0x232dfee
+ok   FDE 0x1705060..0x170517c
+ok   FDE 0x5bdbf30..0x5bdcfbf
+ok   lea at 0x2a2cff5 -> 0x459c00
+ok   lea at 0x2a2d013 -> 0x433a74
+ok   lea at 0x2a2d828 -> 0x459c00
+ok   lea at 0x294a36d -> 0x444d10
+ok   lea at 0x294a39b -> 0x444d10
+ok   call at 0x2a2d856 -> 0x294a360
+ok   call at 0x2a2d528 -> 0x2a04070
+ok   call at 0x2a2d8ec -> 0x2502740
+ok   call at 0x2a2d3f6 -> 0x232df90
+ok   call at 0x2a2d44a -> 0x232df90
+ok   call at 0x2a2d347 -> 0x232df90
+ok   call at 0x2a2d63c -> 0x5c842e0
+ok   template at 0x433a74 b'3query exceeds max addresses or topics per position \xc0\x00'
+ok   template at 0x444d10 b'\x1equery exceeds max block range \xc0\x00'
+ok   template at 0x43807b b'\x11block not found: \xc0\x00'
+ok   u64 at 0x459c00 = 1000
+ok   RELATIVE 0x64e2230 -> 0x1705060
+ok   RELATIVE 0x64e2238 -> 0x5bdbf30
+ok   RELATIVE 0x64df6c8 -> 0x1689420
+ok   RELATIVE 0x64e0a98 -> 0x1689420
+ok   Location 0x6445070 = evm_rpc/src/evm_store.rs:155:37
+ok   EthApiError tag 4 -> arm 0x5bdc158
+ok   EthApiError tag 9 -> arm 0x5bdbf5a
+ok   EthApiError tag 21 -> arm 0x5bdc392
+ok   code word 0x454470 = kind 5 code -32602
+ok   code word 0x452880 = kind 7 code -32001
+vectors: 48 rows equal to vectors.jsonl
+mutation set-limit-1000-to-999        changes 2 of 48 rows
+mutation span-limit-1000-to-999       changes 3 of 48 rows
+mutation permit-threshold-4-to-5      changes 3 of 48 rows
+mutation reversed-range-tag-9-to-8    changes 1 of 48 rows
+ok   emulate.py --check
+0 failures
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml
+     Running unittests src/lib.rs (work/target/debug/deps/evm_rpc-3b1a8ab99a4a9b42)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/base_fee_params_native.rs (work/target/debug/deps/base_fee_params_native-49c2a285dcc88d2a)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/behavior_emulation_115.rs (work/target/debug/deps/behavior_emulation_115-6cf4212e63fee5c9)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_id_text.rs (work/target/debug/deps/block_id_text-3649843adad3583f)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_query.rs (work/target/debug/deps/block_query-f66a3223092399a9)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_read.rs (work/target/debug/deps/block_read-dab672c5b1d073cb)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fee_history_block_native.rs (work/target/debug/deps/fee_history_block_native-aa4ffc83cd0e4d2d)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/fee_history_future_native.rs (work/target/debug/deps/fee_history_future_native-01f7f1c861fd9116)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/fee_history_handler.rs (work/target/debug/deps/fee_history_handler-9ac08eec19a71e1d)
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fee_history_native.rs (work/target/debug/deps/fee_history_native-95d5b9663028dbc2)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fee_history_result.rs (work/target/debug/deps/fee_history_result-588f82bb289c1bfe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fee_history_zero_count.rs (work/target/debug/deps/fee_history_zero_count-14d76d0f3d371400)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/forward_params.rs (work/target/debug/deps/forward_params-ea910916f0ce0343)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/forward_response.rs (work/target/debug/deps/forward_response-70156e52762bd595)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/get_logs_limits_115.rs (work/target/debug/deps/get_logs_limits_115-6085a9bef927f2af)
+test get_logs_matches_the_interpreted_poll ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/handlers_and_routing.rs (work/target/debug/deps/handlers_and_routing-d8c4f5a1c8c9786c)
+test adversarial_jsonrpc_errors_batch_limits_and_limiter_throttling ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/target/debug/deps/integration-2f624338af352ccc)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/permit_refresh.rs (work/target/debug/deps/permit_refresh-5a3a12c3119813f4)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/registration.rs (work/target/debug/deps/registration-100b968d6534d4e3)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/request_future.rs (work/target/debug/deps/request_future-54d6c5df7d14f8e1)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/request_poll.rs (work/target/debug/deps/request_poll-627831d939a520d9)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/transaction.rs (work/target/debug/deps/transaction-eef3b8dd6a549fa4)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B research/work-items/RE-011-i3922-get-logs-limits/rust_mutations.py
+mutation permit-span-above-5          replay fails; first difference: "span-5: no permit None != Some((-32005, \"rate limited\"))",
+mutation block-range-999              replay fails; first difference: "span-1000: Some((-32602, \"query exceeds max block range 999\")) != None",
+mutation charge-span-div-4            replay fails; first difference: "span-9: charges [1] != []",
+mutation pending-is-latest            replay fails; first difference: "from-pending: None != Some((-32001, \"block not found: pending\"))",
+mutation reversed-old-message         replay fails; first difference: "reversed-by-one: Some((-32602, \"fromBlock > toBlock\")) != Some((-32602, \"invalid block range\"))",
+mutation limit-message-prefix-only    replay fails; first difference: "set0-1001: Some((-32602, \"query exceeds max addresses or topics per position\")) != Some((-32602, \"query exceeds max addresses or topics per position 1000\"))",
+mutation permit-error-old-code        replay fails; first difference: "span-5: no permit Some((-32000, \"expensive call rate limit exceeded\")) != Some((-32005, \"rate limited\"))",
+mutation unknown-hash-old-error       replay fails; first difference: "hash-unknown: Some((-32602, \"unknown block hash\")) != Some((-32001, \"block not found: hash 0x1111111111111111111111111111111111111111111111111111111111111111\"))",
+unmutated replay: ok
+
+$ tools/x86_115.py pinsrw decode (memory form at 0x1689495, register form synthetic)
+0x1689495 pinsrw ('x', 0) ('m', 7, 11, 2, 0, False) imm 1 size 7
+pinsrw xmm3, edx, 4: pinsrw ('x', 3) ('r', 2) -> 0x111122223333ef125555666677778888
+
+$ python3 -m pytest -q tests/test_re003_x86_115_check.py
+63 passed in 2.55s

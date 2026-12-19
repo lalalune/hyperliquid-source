@@ -40,8 +40,10 @@ pub use forwarder::{
     ForwardError, ForwardErrorKind, HexDecodeError, MAINNET_EVM_RPC_URL, TESTNET_EVM_RPC_URL,
 };
 pub use limiter::{
-    validate_log_filter_limits, ExpensiveCallLimiter, LimiterSelector, PermitOutcome,
-    EXPENSIVE_CALL_PERMIT_METRIC, LOG_FILTER_LIMIT_ERROR, MAX_FILTER_ITEMS, MAX_PERMIT_COUNT,
+    log_range_charge, log_scan_needs_permit, validate_log_filter_limits, ExpensiveCallLimiter,
+    LimiterSelector, PermitOutcome, EXPENSIVE_CALL_PERMIT_METRIC, LOG_BLOCK_RANGE_ERROR,
+    LOG_FILTER_LIMIT_ERROR, MAX_FILTER_ITEMS, MAX_LOG_BLOCK_RANGE, MAX_PERMIT_COUNT,
+    RATE_LIMITED_CODE, RATE_LIMITED_MESSAGE,
 };
 pub use method_router::{
     MethodRouter, RouterError, EVM_RPC_ALL_METHOD_COUNT, EVM_RPC_CORE_METHODS,
@@ -56,7 +58,7 @@ pub use node115_storage_key_builder::{
 pub use store::{build_block_height_key, decode_block_height_suffix, SYSTEM_TXS_BY_BLOCK_TABLE};
 
 pub use handlers::{
-    evm_chain_id_for, parse_json, EvmRpcServer, InMemoryEvmRpcBackend, JsonVal, ResolvedBlock,
+    evm_chain_id_for, parse_json, EvmRpcServer, BLOCK_NOT_FOUND_CODE, InMemoryEvmRpcBackend, JsonVal, ResolvedBlock,
     RpcBlock, RpcError, RpcLog, RpcReceipt, RpcTransaction, EVM_RPC_MAX_BODY_BYTES,
     HYPER_EVM_MAINNET_CHAIN_ID, HYPER_EVM_TESTNET_CHAIN_ID, MSG_INTERNAL_ERROR, MSG_INVALID_PARAMS,
     MSG_INVALID_REQUEST, MSG_METHOD_NOT_FOUND, MSG_PARSE_ERROR,

@@ -108,8 +108,37 @@ impl ExpensiveCallLimiter {
     }
 }
 
+/// Largest `toBlock - fromBlock` the #115 `eth_getLogs` poll accepts (`cmpq $0x3e8` at `0x2a2d820`).
+pub const MAX_LOG_BLOCK_RANGE: u64 = 1000;
+
+/// Message prefix for a span above [`MAX_LOG_BLOCK_RANGE`] (`.rodata` `0x444d11`, formatted with the
+/// `u64` 1000 at `0x459c00` by `0x294a360`). The full native message appends `" 1000"`.
+pub const LOG_BLOCK_RANGE_ERROR: &str = "query exceeds max block range";
+
+/// JSON-RPC code of the EthApiError rate-limit arm (tag 38, `0x1705060`): a rejected range charge
+/// or a closed or timed-out permit. Interpreted in `RE-011-i3922-get-logs-limits`.
+pub const RATE_LIMITED_CODE: i32 = -32005;
+
+/// Message of the same arm.
+pub const RATE_LIMITED_MESSAGE: &str = "rate limited";
+
+/// `eth_getLogs` takes the filter permit only when `toBlock - fromBlock > 4` (`0x2a2d37c`); shorter
+/// spans start the scan without one.
+pub fn log_scan_needs_permit(span: u64) -> bool {
+    span > 4
+}
+
+/// Units the `eth_getLogs` poll charges to the client's lock-scoped range limiter before the permit
+/// (`0x2a2d89a..0x2a2d8ec` calls `0x2502740` at `evm_store.rs:155`): `span / 5 - 1`, skipped when that
+/// is zero or the span is below 5. Only spans up to [`MAX_LOG_BLOCK_RANGE`] reach this point.
+pub fn log_range_charge(span: u64) -> Option<u64> {
+    (span / 5).checked_sub(1).filter(|&units| units != 0)
+}
+
 /// Validate the 5 filter counts (addresses + 4 topic slots) against `MAX_FILTER_ITEMS` (1000),
-/// matching the five unsigned comparisons in `0x2a2cb70`.
+/// matching the five unsigned comparisons in `0x2a2cb70`. Each count is the `items` word of a
+/// hash set (`0x2a2d692..0x2a2d6dd` iterates the first table from the same fields), so callers
+/// pass distinct values.
 pub fn validate_log_filter_limits(addresses_len: usize, topic_lens: [usize; 4]) -> bool {
     addresses_len <= MAX_FILTER_ITEMS && topic_lens.iter().all(|&n| n <= MAX_FILTER_ITEMS)
 }

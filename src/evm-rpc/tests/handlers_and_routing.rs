@@ -295,8 +295,9 @@ fn adversarial_jsonrpc_errors_batch_limits_and_limiter_throttling() {
     let (_, bad_raw) = srv.handle_http_body(br#"{"jsonrpc":"2.0","id":9,"method":"eth_sendRawTransaction","params":["0xzz"]}"#);
     assert!(bad_raw.contains(&JSONRPC_INVALID_PARAMS.to_string()));
 
+    // #115 counts distinct addresses (hash-set items), so the 1001 entries must differ.
     let too_many_addrs: Vec<String> = (0..=MAX_FILTER_ITEMS)
-        .map(|_| format!(r#""0x{}""#, "11".repeat(20)))
+        .map(|i| format!(r#""0x{i:040x}""#))
         .collect();
     let log_req = format!(
         r#"{{"jsonrpc":"2.0","id":10,"method":"eth_getLogs","params":[{{"address":[{}]}}]}}"#,
