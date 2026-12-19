@@ -350,7 +350,7 @@ Three label-only `Chain` candidates were checked through their specialized `vari
 inputs by component. `moved.py` `restore()` gives them the registry as they saw it, so their replays still reproduce. These scripts and tests call it:
 `RE-001-i3925-vaults-relocations`, `RE-004-node115-assets-mapped-inventory`, `RE-006-i3915-orderbook-relocations-wave1`, `RE-007-i3916-risk-relocations`,
 `RE-007-node115-dex-registry-cgu-unwind-identity`, `RE-001-i3928-staking-relocations`, `RE-009-i3910-storage-relocations-wave4`,
-`RE-009-i3923-abci-relocations`, `RE-009-i3923-abci-relocations-wave2-115`, `RE-010-i3919-exchange-serialize-relocations`, `RE-010-i3919-exchange-remaining-relocations`, `RE-009-i3928-staking-relocations-wave2-115`, `RE-001-i3917-bridge-relocations-raw-equal`, `RE-006-i3915-orderbook-relocations-raw-equal`, `RE-007-node115-dex-registry-owned-inventory`,
+`RE-009-i3923-abci-relocations`, `RE-009-i3923-abci-relocations-wave2-115`, `RE-010-i3919-exchange-serialize-relocations`, `RE-010-i3919-exchange-remaining-relocations`, `RE-012-i3927-node-runtime-relocations-wave2`, `RE-002-i3929-wave20-sysroot-peer-relocations`, `RE-002-i3929-wave20-serde-peer-relocations`, `RE-009-i3928-staking-relocations-wave2-115`, `RE-001-i3917-bridge-relocations-raw-equal`, `RE-006-i3915-orderbook-relocations-raw-equal`, `RE-007-node115-dex-registry-owned-inventory`,
 `RE-012-node115-node-runtime-expecting-placements`, and the tests of the alt state decoders, the exact-copy registration, the order-book FDE rebuild,
 the abci visitor placement and the node-runtime expecting placements. The staking identity batch 17 test now expects exchange for its one moved window.
 

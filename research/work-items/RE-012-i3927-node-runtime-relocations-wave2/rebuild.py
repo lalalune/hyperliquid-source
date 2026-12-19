@@ -55,6 +55,8 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 
 import byte_progress as bp  # noqa: E402
 from elf_index import sections  # noqa: E402
+sys.path.append(str(REPO_ROOT / "research/work-items/RE-001-node115-function-owners"))
+from moved import restore  # noqa: E402  (windows moved to other owners since this packet was built)
 
 import capstone  # noqa: E402
 
@@ -242,7 +244,10 @@ def run_placement(
 
     rel_reg = str(registry_path.resolve().relative_to(repo_root.resolve()))
     reg = bp.load_registry(repo_root, rel_reg)
-    rows = [_load_original_window(r) for r in reg["windows"]]
+    # Later owner moves (e.g. the transport Debug witnesses 0x5a2d540 and 0x5a2e730 now under
+    # node-runtime) are replayed with the owners this packet was built with; the delta keeps live owners.
+    live_by_id = {r["id"]: r for r in reg["windows"]}
+    rows = [_load_original_window(r) for r in restore(reg["windows"])]
     reloc_cache: dict[str, object] = {}
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
@@ -833,6 +838,11 @@ def run_placement(
         })
 
         dw = copy.deepcopy(w)
+        live = live_by_id[w["id"]]
+        for key in ("component", "label", "dependency"):
+            dw.pop(key, None)
+            if key in live:
+                dw[key] = live[key]
         dw["evidence"] = f"{PACKET_REL}/comparison.json"
         dw["source"] = {
             "path": f"{PACKET_REL}/placed.bin",
