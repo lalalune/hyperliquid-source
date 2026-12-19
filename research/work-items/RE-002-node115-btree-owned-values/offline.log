@@ -63,3 +63,23 @@ limit70 HIT 0x1d4a390 954 MINE <alloc::collections::btree::node::Handle<alloc::c
 limit70 HIT 0x1d50600 839 MINE <alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut, sweep_lib::Words<4: usize>, sweep_lib::C3<u64, al
 limit70 HIT 0x26dcd90 452  <alloc::collections::btree::map::entry::VacantEntry<sweep_lib::Words<4: usize>, sweep_lib::C3<u64, alloc::collections::btree::set::BTreeSet<u8>, sweep_lib::Bytes<32: usize>>>>::inse
 limit70 hits 3 2245 mine 1793
+
+## 2026-12-18 (2): value Four<u64, BTreeSet<u8>, Words<3>, bool>
++ python3 -B research/work-items/RE-002-node115-btree-owned-values/rebuild.py --build work/build --write --discover
+    Finished `release` profile [optimized] target(s) in 30.41s
+    Finished `release` profile [optimized] target(s) in 28.86s
+{"functions": 22, "windows": 29, "bytes": 84531, "relocation_fields": 1156, "bulk_push": {"windows": 14, "bytes": 36237}, "insert_entry": {"windows": 2, "bytes": 965}, "insert_recursing": {"windows": 10, "bytes": 45196}, "remove_leaf_kv": {"windows": 2, "bytes": 1793}, "tree_remove": {"windows": 1, "bytes": 340}}
++ python3 -B research/work-items/RE-002-node115-btree-owned-values/rebuild.py
+{"functions": 22, "windows": 29, "bytes": 84531, "relocation_fields": 1156, "bulk_push": {"windows": 14, "bytes": 36237}, "insert_entry": {"windows": 2, "bytes": 965}, "insert_recursing": {"windows": 10, "bytes": 45196}, "remove_leaf_kv": {"windows": 2, "bytes": 1793}, "tree_remove": {"windows": 1, "bytes": 340}}
++ python3 tools/run_tests.py --only tests/test_node115_btree_owned_values.py
+(run before the registry rows were written: KeyError 29849776 = 0x1c778b0, then rerun after registering)
+Isolated unittest discovery: 1 files attempted; 0 failed.
+# h35 near miss for 0x1c778b0 (node 4,998 B), value C3<u64, BTreeSet<u8>, [u64;4] or Bytes<32>> (one body, listed under one name): similarity, built length, function
+0x1c778b0 4998 0.566 4373 insert_recursing Words<4>, C3<u64, set::BTreeSet<u8>, Bytes<32>>
+0x1c778b0 4998 0.525 4430 insert_recursing Words<4>, C3<u64, set::BTreeSet<u8>, Bytes<32>>
+# h36 scratch sweep: key Bytes<32>, value C4<u64, BTreeSet<u8>, [u64;3], X> for five X with a bool first:
+default HIT 0x243e020 340  sweep_lib::call::tree_remove::<sweep_lib::Bytes<32: usize>, sweep_lib::C4<u64, alloc::collections::btree::set::BTreeSet<u8>, [u64; 3: usize], bool>>
+default hits 1 340 mine 0
+limit70 HIT 0x1c778b0 4998 MINE <alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut, sweep_lib::Bytes<32: usize>, sweep_lib::C4<u64, 
+limit70 HIT 0x243e020 340  sweep_lib::call::tree_remove::<sweep_lib::Bytes<32: usize>, sweep_lib::C4<u64, alloc::collections::btree::set::BTreeSet<u8>, [u64; 3: usize], bool>>
+limit70 hits 2 5338 mine 4998

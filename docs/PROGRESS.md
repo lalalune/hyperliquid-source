@@ -48,15 +48,15 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 68,367,616/83,719,936 | 81.66229% |
-| Target .text bytes raw-equal | 65,515,817/83,719,936 | 78.25593% |
-| Target .text bytes relocation-qualified | 68,294,761/83,719,936 | 81.57527% |
+| Target .text bytes compared | 68,372,954/83,719,936 | 81.66866% |
+| Target .text bytes raw-equal | 65,520,931/83,719,936 | 78.26204% |
+| Target .text bytes relocation-qualified | 68,300,099/83,719,936 | 81.58164% |
 | Non-.text file-backed bytes compared | 6,542,437/22,176,096 | 29.50220% |
 | Non-.text file-backed bytes raw-equal | 6,542,437/22,176,096 | 29.50220% |
-| Whole-ELF bytes compared | 74,910,053/105,896,032 | 70.73924% |
-| Whole-ELF bytes raw-equal | 72,058,254/105,896,032 | 68.04623% |
+| Whole-ELF bytes compared | 74,915,391/105,896,032 | 70.74429% |
+| Whole-ELF bytes raw-equal | 72,063,368/105,896,032 | 68.05106% |
 | First-party .text bytes compared | 19,393,688/83,719,936 | 23.16496% |
-| Indexed unwind starts with a comparison window at the same address | 126,751/135,313 | 93.67245% |
+| Indexed unwind starts with a comparison window at the same address | 126,753/135,313 | 93.67393% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 379/382 | 99.21% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,077/12,205 | 98.95% |
@@ -81,7 +81,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,541,092/6,689,805 (97.78%) | 5,584/10,390 (53.74%) | 10,384/10,390 (99.94%) |
+| node115 | rust-alloc | 6,546,206/6,695,143 (97.78%) | 5,584/10,392 (53.73%) | 10,386/10,392 (99.94%) |
 | node115 | rust-core | 7,032,388/7,240,297 (97.13%) | 9,827/19,836 (49.54%) | 19,824/19,836 (99.94%) |
 | node115 | rust-std | 517,008/537,384 (96.21%) | 610/1,290 (47.29%) | 1,287/1,290 (99.77%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -148,11 +148,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 68,367,616/83,719,936 bytes (81.66229%). Raw-equal positions: 65,515,817/83,719,936 (78.25593%). Whole ELF reproduced: no.
+Compared .text: 68,372,954/83,719,936 bytes (81.66866%). Raw-equal positions: 65,520,931/83,719,936 (78.26204%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,542,437/22,176,096 bytes (29.50220%). Raw-equal positions: 6,542,437/22,176,096 (29.50220%).
 
-Of 135,313 node #115 unwind-index entries, 126,751 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 126,753 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -23831,6 +23831,7 @@ Of 135,313 node #115 unwind-index entries, 126,751 start at the address of a com
 | [<alloc::vec::Vec<(alt_state_decode::rows::ReadPrecompileInput, alt_state_decode::rows::ReadPrecompileResult)> as core::ops::drop::Drop>::drop (0x5b4b7f0)](../research/work-items/RE-008-node115-vendored-p02-decoders/census.json) | `0x5b4b7f0..0x5b4b8aa` | sysroot and published-crate rebuild | 173/186 (93.01%) |
 | [alloc (rustc-1.95.0-sysroot) BTreeMap insert_recursing for a value that owns heap data [stand-in types] (0x1c6a640)](../research/work-items/RE-002-node115-btree-owned-values/records.json) | `0x1c6a640..0x1c6b625` | sysroot-crate rebuild | 3,781/4,069 (92.92%) |
 | [alloc (rustc-1.95.0-sysroot) BTreeMap insert_recursing for a value that owns heap data [stand-in types] (0x1c73bf0)](../research/work-items/RE-002-node115-btree-owned-values/records.json) | `0x1c73bf0..0x1c74fe3` | sysroot-crate rebuild | 4,877/5,107 (95.50%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap insert_recursing for a value that owns heap data [stand-in types, probe built with a non-default ThinLTO import limit] (0x1c778b0)](../research/work-items/RE-002-node115-btree-owned-values/records.json) | `0x1c778b0..0x1c78c36` | sysroot-crate rebuild | 4,781/4,998 (95.66%) |
 | [alloc (rustc-1.95.0-sysroot) BTreeMap insert_recursing for a value that owns heap data [stand-in types] (0x1c85030)](../research/work-items/RE-002-node115-btree-owned-values/records.json) | `0x1c85030..0x1c862be` | sysroot-crate rebuild | 4,524/4,750 (95.24%) |
 | [alloc (rustc-1.95.0-sysroot) BTreeMap insert_recursing for a value that owns heap data [stand-in types] (0x1c862c0)](../research/work-items/RE-002-node115-btree-owned-values/records.json) | `0x1c862c0..0x1c87800` | sysroot-crate rebuild | 5,208/5,440 (95.74%) |
 | [alloc (rustc-1.95.0-sysroot) BTreeMap insert_recursing for a value that owns heap data [stand-in types, probe built with a non-default ThinLTO import limit] (0x1c97a60)](../research/work-items/RE-002-node115-btree-owned-values/records.json) | `0x1c97a60..0x1c98c39` | sysroot-crate rebuild | 4,345/4,569 (95.10%) |
@@ -23847,6 +23848,7 @@ Of 135,313 node #115 unwind-index entries, 126,751 start at the address of a com
 | [alloc (rustc-1.95.0-sysroot) BTreeMap bulk_push for a value that owns heap data [stand-in types, probe built with a non-default ThinLTO import limit] (0x1d445e0)](../research/work-items/RE-002-node115-btree-owned-values/records.json) | `0x1d445e0..0x1d44fa5` | sysroot-crate rebuild | 2,364/2,501 (94.52%) |
 | [alloc (rustc-1.95.0-sysroot) BTreeMap remove_leaf_kv for a value that owns heap data [stand-in types, probe built with a non-default ThinLTO import limit] (0x1d4a390)](../research/work-items/RE-002-node115-btree-owned-values/records.json) | `0x1d4a390..0x1d4a74a` | sysroot-crate rebuild | 887/954 (92.98%) |
 | [alloc (rustc-1.95.0-sysroot) BTreeMap remove_leaf_kv for a value that owns heap data [stand-in types, probe built with a non-default ThinLTO import limit] (0x1d50600)](../research/work-items/RE-002-node115-btree-owned-values/records.json) | `0x1d50600..0x1d50947` | sysroot-crate rebuild | 796/839 (94.87%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap tree_remove for a value that owns heap data [stand-in types] (0x243e020)](../research/work-items/RE-002-node115-btree-owned-values/records.json) | `0x243e020..0x243e174` | sysroot-crate rebuild | 333/340 (97.94%) |
 | [alloc (rustc-1.95.0-sysroot) BTreeMap insert_entry for a value that owns heap data [stand-in types] (0x26d7800)](../research/work-items/RE-002-node115-btree-owned-values/records.json) | `0x26d7800..0x26d7a01` | sysroot-crate rebuild | 469/513 (91.42%) |
 | [alloc (rustc-1.95.0-sysroot) BTreeMap insert_entry for a value that owns heap data [stand-in types, probe built with a non-default ThinLTO import limit] (0x26dcd90)](../research/work-items/RE-002-node115-btree-owned-values/records.json) | `0x26dcd90..0x26dcf54` | sysroot-crate rebuild | 408/452 (90.27%) |
 | [alloc (rustc-1.95.0-sysroot) BTreeMap insert_recursing for a value that owns heap data [stand-in types] (0x34bf110)](../research/work-items/RE-002-node115-btree-owned-values/records.json) | `0x34bf110..0x34c026c` | sysroot-crate rebuild | 4,217/4,444 (94.89%) |
