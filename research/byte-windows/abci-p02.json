@@ -191,6 +191,33 @@
       }
     },
     {
+      "id": "node115-i3923-risk-ror-vmb-owned-2d214b0",
+      "label": "Clearinghouse oracle ror.ktm row writer: owned-Vec rmp_serde Serialize for {v: L1Map<u64, 40-byte row>, m: Option<NonZeroU64>, b: BucketGuard} (0x2d214b0)",
+      "component": "risk",
+      "target": "node115",
+      "start": 47322288,
+      "end": 47323218,
+      "target_body_sha256": "9fce6caa0539b8985b8c0c0c5bb156e9452d1fd6a5b29d6aa3b76b2c74e70482",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-risk-oracle-ror-vmb-owned-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 930,
+        "body_sha256": "d1a180f4d9651e407e0ba7604f39ef4fa3abb16d3bc442245b940a4e24cb90c8"
+      },
+      "source_kind": "Independent Rust 1.95.0 layout model",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+      "evidence": "research/work-items/RE-009-i3923-risk-oracle-ror-vmb-owned-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-risk-oracle-ror-vmb-owned-115/records.json",
+        "pointer": [
+          "models",
+          0,
+          "fields"
+        ]
+      }
+    },
+    {
       "id": "node115-fp-i3923-root-map-w2-2d4fc80",
       "label": "Root map visitor, keys then values then length (0x2d4fc80)",
       "component": "abci",
@@ -618,6 +645,33 @@
         "pointer": [
           "models",
           0,
+          "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-node-runtime-prdp-json-3bef4a0",
+      "label": "node-runtime derived serde_json Serialize for PriorityRateDelayParams {d, D, r: f64, b: Option<f64>, a: bool, A: Option<f64>}, field r=prp of the pt struct writer (0x3bef4a0)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 62846112,
+      "end": 62846538,
+      "target_body_sha256": "82f6bdb9e175662c585b241995732fe5e0c874f2d959d83e7840a4233220c429",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-node-runtime-prdp-json-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 1549,
+        "length": 426,
+        "body_sha256": "0583fee6ea3b7b96d4101d33c6f5c9cdcf9feb0dd6d2a68aec12b70941ed9e09"
+      },
+      "source_kind": "Independent Rust 1.95.0 layout model",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+      "evidence": "research/work-items/RE-009-i3923-node-runtime-prdp-json-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-node-runtime-prdp-json-115/records.json",
+        "pointer": [
+          "models",
+          4,
           "fields"
         ]
       }
