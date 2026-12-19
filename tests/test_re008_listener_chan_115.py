@@ -798,5 +798,50 @@ class MutantPlanTests(unittest.TestCase):
             self.assertLessEqual(int(row["new_value"], 16), 0xFF)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(tool.fdiv(1.0, 2.0), 0.5)
+        self.assertEqual(tool.sse_arith('add', 0, 0), 0)
+        self.assertEqual(tool.to_float(0), 0.0)
+        self.assertEqual(tool.to_bits(1.0), 0x3FF0000000000000)
+        _img = tool.blank_image()
+        tool.put64(_img, tool.HEAP_BASE, 7)
+        self.assertEqual(tool.get64(_img, tool.HEAP_BASE), 7)
+        self.assertGreater(tool.init_channel(tool.blank_image(), None), tool.HEAP_BASE)
+        for fn, args in ((tool.fdiv, (Real(1.0), 2.0)),
+                         (tool.fdiv, (1.0, True)),
+                         (tool.sse_arith, (Text('add'), 0, 0)),
+                         (tool.sse_arith, ('add', Va(0), 0)),
+                         (tool.sse_arith, ('add', 0, True)),
+                         (tool.to_float, (True,)),
+                         (tool.to_bits, (True,)),
+                         (tool.to_bits, (Real(1.0),)),
+                         (tool.put64, (Buf(tool.blank_image()), tool.HEAP_BASE, 7)),
+                         (tool.put64, (tool.blank_image(), Va(tool.HEAP_BASE), 7)),
+                         (tool.put64, (tool.blank_image(), tool.HEAP_BASE, True)),
+                         (tool.get64, (Buf(tool.blank_image()), tool.HEAP_BASE)),
+                         (tool.get64, (tool.blank_image(), True)),
+                         (tool.init_channel, (Buf(tool.blank_image()), None)),
+                         (lambda: tool.init_channel(tool.blank_image(), None, sem=True), ())):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
