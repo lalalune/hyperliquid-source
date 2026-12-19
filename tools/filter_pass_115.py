@@ -73,7 +73,10 @@ class LengthError_(Exception):
 
 
 def _wrap64(value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact native qword: an int subclass is not a qword spelling --
+    # its __and__ could report a different masked value than it
+    # holds -- so refuse it like bool/non-int.
+    if type(value) is not int:
         raise ValueError("field is not a qword: %r" % (value,))
     return value & MASK64
 
@@ -164,7 +167,7 @@ def filter_pass(obj, predicate):
         # The slot's first qword is the limit, compared unsigned.
         # The element base is a qword pointer when given as an int.
         limit = _wrap64(limit)
-        if isinstance(base, int) and not isinstance(base, bool):
+        if type(base) is int:
             base = base & MASK64
         r12 = 0
         while r12 < limit:
