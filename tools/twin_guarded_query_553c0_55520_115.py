@@ -58,16 +58,36 @@ def _is_null(value):
 
 
 def _code(value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: an int subclass can lie through __and__
+    # about the int32 that moves into the output.
+    if type(value) is not int:
         raise ValueError("code is not an int32: %r" % (value,))
     value &= (1 << 32) - 1
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
 def _tag(value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("tag is not a uint16: %r" % (value,))
     return value & ((1 << 16) - 1)
+
+
+def _check_holder_out(holder, out):
+    """Exact modelled shapes before the entry zeroing lands.
+
+    A fake holder/out spelling flag/zero/ops otherwise drives
+    the twin unchecked, and a tuple ops/freed or a pre-locked
+    holder dies part-way (after the zeroing, or masking the
+    inner result from the release path).
+    """
+    if type(holder) is not Holder:
+        raise ValueError("holder is not an exact modelled holder")
+    if type(out) is not Triple:
+        raise ValueError("out is not an exact modelled triple")
+    if type(holder.ops) is not list or type(holder.freed) is not list:
+        raise ValueError("holder ops/freed must be exact lists")
+    if holder.locked is not False:
+        raise ValueError("holder mutex is not in the unlocked state")
 
 
 class Holder:
@@ -94,6 +114,7 @@ def guarded_query(holder, out, inner, key_struct, caller_arg, key16, pair16):
     ``inner`` receives (flag_value, key_struct, caller_arg, key16,
     pair16) and returns a Triple. Returns ``out``.
     """
+    _check_holder_out(holder, out)
     out.zero()  # step 1: unconditional entry zeroing
     if _is_null(holder.flag):  # step 2
         return out
@@ -103,8 +124,24 @@ def guarded_query(holder, out, inner, key_struct, caller_arg, key16, pair16):
         flag = holder.flag_at_reread
         if _is_null(flag):  # step 4: re-read null
             return out
+        # The inner query is read only on this arm: a
+        # non-callable inner on the null-flag arms above stays
+        # unread, as pinned, and refuses here instead of
+        # crashing raw with the mutex held.
+        if not callable(inner):
+            raise ValueError("inner query is not callable")
         temp = inner(flag, key_struct, caller_arg, key16, pair16)
+        if type(holder.ops) is not list or holder.locked is not True:
+            raise ValueError("inner query broke the holder state")
         holder.ops.append("inner")  # step 5
+        # The temp is the stack record the move reads: a fake
+        # spelling code/tag/ptr/zero, or the output itself
+        # (whose zeroing after the move would erase the moved
+        # record), refuses before either store.
+        if type(temp) is not Triple or temp is out:
+            raise ValueError("inner query did not return an exact temp triple")
+        if type(temp.ptr) in (bool, float):
+            raise ValueError("temp pointer is not a pointer token/qword")
         old_ptr = out.ptr  # always None after step 1: the conditional
         # delete[] in the binary never fires on this path.
         # The record copy reads code as int32 and tag as uint16;
@@ -121,9 +158,10 @@ def guarded_query(holder, out, inner, key_struct, caller_arg, key16, pair16):
     finally:
         # Normal path releases here; the exception path releases via the
         # cleanup fragment and rethrows (the output stays zeroed).
-        if holder.locked:
+        if holder.locked is True:
             holder.locked = False
-            holder.ops.append("release")
+            if type(holder.ops) is list:
+                holder.ops.append("release")
 
 
 def probe_call(holder, out, inner, key_struct, caller_arg, key16, pair16):
