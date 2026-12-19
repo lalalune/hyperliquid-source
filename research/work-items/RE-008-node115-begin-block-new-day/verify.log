@@ -1,0 +1,8 @@
+cases 89 new-day 49 panics 2 fan-outs 87
+control jge 0x54acd51 inverted, case 0-prev: differs
+control jge 0x54acd51 inverted, case 0-same: differs
+control jge 0x54acbb4 inverted, case rows3-same: differs
+control -21 days at 0x54acd57, case 0-prev: differs
+control -20 days unchanged control, case 0-prev: same
+functions executed 32
+vectors sha256 1f92e63c284c8d8c0991392a3508b050343776a14c5d8bc93d1603445030a43c

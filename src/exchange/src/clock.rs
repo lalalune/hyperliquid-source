@@ -16,6 +16,11 @@ fn days_before_year(year: i32) -> i32 {
     365 * y + y.div_euclid(4) - y.div_euclid(100) + y.div_euclid(400)
 }
 
+/// Day count of a packed date word; node115_date_from_ce_days inverts it.
+pub(crate) fn ce_day(date: i32) -> i32 {
+    days_before_year(date >> 13) + ((date >> 4) & 511)
+}
+
 impl From<dex_registry::disabled_record::Timestamp> for ExchangeTime {
     fn from(timestamp: dex_registry::disabled_record::Timestamp) -> Self {
         let (year, ordinal) = timestamp.date.year_ordinal();
@@ -49,7 +54,7 @@ impl ExchangeTime {
     };
 
     fn day(self) -> i32 {
-        days_before_year(self.date >> 13) + ((self.date >> 4) & 511)
+        ce_day(self.date)
     }
 
     /// The raw words use Chrono's packed ordinal, seconds-of-day and
