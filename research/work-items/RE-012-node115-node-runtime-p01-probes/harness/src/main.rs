@@ -8,4 +8,7 @@ fn main() {
     std::hint::black_box(probes::c297::keep as fn() -> usize);
     std::hint::black_box(probes::d113::keep as fn() -> usize);
     std::hint::black_box(probes::e338::keep as fn() -> usize);
+    std::hint::black_box(probes::g438::keep as fn() -> usize);
+    std::hint::black_box(probes::i419::keep as fn() -> usize);
+    std::hint::black_box(dep::exercise as fn(bool));
 }

@@ -9,6 +9,7 @@ license = "MIT"
 name = "probes"
 path = "src/lib.rs"
 [dependencies]
+dep = { path = "dep" }
 tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
 [patch.crates-io]
 cc = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0" }

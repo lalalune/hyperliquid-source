@@ -11,6 +11,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "dep"
+version = "0.1.0"
+
+[[package]]
 name = "find-msvc-tools"
 version = "0.1.18"
 
@@ -22,6 +26,7 @@ version = "0.2.191"
 name = "node-runtime-p01-probes"
 version = "0.1.0"
 dependencies = [
+ "dep",
  "tikv-jemallocator",
 ]
 

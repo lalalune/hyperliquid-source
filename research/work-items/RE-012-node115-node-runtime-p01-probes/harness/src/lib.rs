@@ -181,3 +181,90 @@ pub mod e338 {
     #[inline(never)]
     pub fn keep() -> usize { black_box(coll as fn(_) -> _); glue(efut) ^ pin::<super::a280::Unw<330, 133>>() ^ pin::<super::a280::Leaf<331, 145>>() }
 }
+
+/// 0x2abfa20: drop glue of an async fn state machine (state byte +0x98). Probe g438.
+pub mod g438 {
+    use std::hint::black_box;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use super::a280::{leaf, Leaf, Unw};
+    #[repr(C)]
+    pub struct Vt { f: [usize; 4], slow: unsafe fn(*const Hdr) }
+    #[repr(C)]
+    pub struct Hdr { state: AtomicUsize, q: usize, vt: &'static Vt }
+    /// Join handle stand-in: drop is tokio drop_join_handle_fast / drop_join_handle_slow.
+    pub struct Jh(*const Hdr);
+    unsafe impl Send for Jh {}
+    impl Drop for Jh {
+        fn drop(&mut self) {
+            let h = unsafe { &*self.0 };
+            if h.state.compare_exchange(0xcc, 0x84, Ordering::Release, Ordering::Relaxed).is_ok() { return; }
+            unsafe { (h.vt.slow)(self.0) }
+        }
+    }
+    impl std::future::Future for Jh {
+        type Output = ();
+        fn poll(self: std::pin::Pin<&mut Self>, _: &mut std::task::Context<'_>) -> std::task::Poll<()> {
+            if black_box(false) { std::task::Poll::Ready(()) } else { std::task::Poll::Pending }
+        }
+    }
+    #[inline(never)]
+    pub fn spawn(a: Arc<dep::P0>, n: Option<Box<str>>) -> Jh { black_box((a, n)); Jh(black_box(std::ptr::null())) }
+    #[inline(never)]
+    pub fn spawn2(n: Option<Box<str>>, a: Arc<dep::P0>) -> Jh { spawn(a, n) }
+    fn jfut(a: Arc<dep::P0>, n: Option<Box<str>>, m: [u64; 4]) -> impl std::future::Future<Output = ()> { async move { let h = spawn2(n, a); h.await; black_box(m); } }
+    /// Stand-in for the awaited future whose glue is 0x2abfeb0 (0x3a8 bytes, state byte +0x3a0).
+    pub enum Tag { T0, T1, T2, T3 }
+    pub struct Kf(Unw<350, 114>, Tag);
+    impl std::future::Future for Kf {
+        type Output = ();
+        fn poll(self: std::pin::Pin<&mut Self>, _: &mut std::task::Context<'_>) -> std::task::Poll<()> {
+            if black_box(false) { std::task::Poll::Ready(()) } else { std::task::Poll::Pending }
+        }
+    }
+    pub fn kfut() -> Kf { Kf(super::a280::unw(), Tag::T0) }
+    pub async fn gfut(s: String, c: [u64; 3]) {
+        let mut a: Arc<dep::P0> = black_box(Arc::new(dep::P0([0; 4])));
+        let w: [u64; 3] = black_box([0; 3]);
+        let v: [u64; 3] = black_box([0; 3]);
+        let mut n: Option<Box<str>>;
+        jfut(a.clone(), black_box(None), black_box([0; 4])).await;
+        {
+            let x: [u64; 5] = black_box([0; 5]);
+            n = black_box(None);
+            let l = kfut();
+            drop(super::a280::Z::<351, 0>(0));
+            l.await;
+            black_box(x);
+            black_box(n);
+        }
+        {
+            let y: u64 = black_box(0);
+            kfut().await;
+            black_box(y);
+        }
+        black_box(&s);
+        if black_box(false) { drop(a); a = black_box(Arc::new(dep::P0([0; 4]))); }
+        black_box((c, w, v));
+    }
+    fn pin<T>() -> usize { black_box(std::ptr::drop_in_place::<T> as *const () as usize) }
+    fn glue<A, B, F>(_: fn(A, B) -> F) -> usize { pin::<F>() }
+    #[inline(never)]
+    pub fn keep() -> usize { glue(gfut) ^ pin::<Kf>() }
+}
+
+/// 0x29ede50 / 0x5637fd0: drop glue of a struct with an enum (Vec of 32-byte values or BTreeMap), a Vec of 72-byte
+/// Copy values and a Vec of 0x128-byte values with out-of-line glue. Layout stand-in. Probe i419.
+pub mod i419 {
+    use std::collections::BTreeMap;
+    use std::hint::black_box;
+    use super::a280::Unw;
+    pub struct T(pub Unw<419, 35>);
+    pub enum E { V(Vec<[u64; 4]>, u32), M(BTreeMap<u64, u64>) }
+    pub struct S { pub e: E, pub a: Vec<[u64; 9]>, pub b: Vec<T> }
+    #[inline(never)]
+    pub fn collect(m: BTreeMap<u64, u64>) -> Vec<(u64, u64)> { m.into_iter().collect() }
+    fn pin<X>() -> usize { black_box(std::ptr::drop_in_place::<X> as *const () as usize) }
+    #[inline(never)]
+    pub fn keep() -> usize { pin::<S>() ^ pin::<T>() ^ pin::<Unw<419, 35>>() ^ black_box(collect as fn(BTreeMap<u64, u64>) -> Vec<(u64, u64)>) as usize }
+}
