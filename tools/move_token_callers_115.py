@@ -104,7 +104,45 @@ SITES = {
 }
 
 
+def _exact_bytes(raw, name):
+    # Pinned instruction bytes are exact bytes: a bytearray/memoryview
+    # (or bytes subclass) spelling must not alias the pinned encoding.
+    if type(raw) is not bytes:
+        raise ValueError('%s must be exact bytes' % name)
+    return raw
+
+
+def _operand(pair, name, const_range, allow_sete=False):
+    # Operands come only from decode_r8/decode_arg: an exact
+    # (tag, payload) tuple whose constant fits the native encoding --
+    # r8 constants are mov r8d, imm32 (zero-extended, unsigned dword)
+    # or xor r8d, r8d; argument-0 constants are mov qword [rsp],
+    # imm32 / push imm8 (sign-extended, signed dword). A bool, int
+    # subclass, list pair or out-of-width/sign constant can never be
+    # produced by those encodings, so it must not be classified.
+    if type(pair) is not tuple or len(pair) != 2 \
+            or type(pair[0]) is not str:
+        raise ValueError('%s must be an exact (tag, payload) tuple' % name)
+    tag, payload = pair
+    if tag == 'const':
+        if type(payload) is not int \
+                or not const_range[0] <= payload <= const_range[1]:
+            raise ValueError('%s constant out of native range' % name)
+    elif tag == 'sete' and allow_sete:
+        if type(payload) is not tuple or len(payload) != 2 \
+                or any(type(v) is not int for v in payload) \
+                or payload != (0, 1):
+            raise ValueError('%s sete payload must be exactly (0, 1)' % name)
+    elif tag == 'value':
+        if payload is not None:
+            raise ValueError('%s value payload must be None' % name)
+    else:
+        raise ValueError('unknown %s tag: %r' % (name, tag))
+    return pair
+
+
 def decode_r8(raw):
+    raw = _exact_bytes(raw, 'r8 instruction')
     if raw[:2] == b'\x41\xb8' and len(raw) == 6:
         return ('const', struct.unpack_from('<I', raw, 2)[0])
     if raw == b'\x45\x31\xc0':
@@ -115,6 +153,7 @@ def decode_r8(raw):
 
 
 def decode_arg(raw):
+    raw = _exact_bytes(raw, 'argument-0 instruction')
     if raw[:4] == b'\x48\xc7\x04\x24' and len(raw) == 8:
         return ('const', struct.unpack_from('<i', raw, 4)[0])
     if raw[:1] == b'\x6a' and len(raw) == 2:
@@ -123,6 +162,8 @@ def decode_arg(raw):
 
 
 def classify(r8, a0):
+    r8 = _operand(r8, 'r8', (0, 0xFFFFFFFF), allow_sete=True)
+    a0 = _operand(a0, 'argument 0', (-0x80000000, 0x7FFFFFFF))
     if r8[0] == 'const' and a0[0] == 'const':
         if r8[1] != a0[1]:
             return 'can-move'

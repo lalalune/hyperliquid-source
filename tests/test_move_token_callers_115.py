@@ -37,6 +37,45 @@ class MoveTokenCallersTests(unittest.TestCase):
         self.assertEqual(packet.classify(('sete', (0, 1)), ('const', 1)), 'can-move')
         self.assertEqual(packet.classify(('const', 1), ('value', None)), 'unresolved')
 
+    def test_classifier_rejects_non_native_operands(self):
+        # r8 constants are unsigned dword (mov r8d, imm32 zero-extends);
+        # argument-0 constants are signed dword (imm32/imm8 sign-extend).
+        # Bool/subclass/list spellings and out-of-width/sign constants
+        # cannot come from the pinned encodings and must not classify.
+        class Dword(int):
+            pass
+
+        for r8, a0 in [
+                (('const', True), ('const', 1)),
+                (('const', Dword(1)), ('const', 0)),
+                (('const', 1 << 32), ('const', 0)),
+                (('const', -1), ('const', -1)),
+                (('const', 0), ('const', True)),
+                (('const', 0), ('const', 1 << 31)),
+                (('const', 0), ('const', -(1 << 31) - 1)),
+                (('sete', (0, True)), ('const', 1)),
+                (('sete', (0, 2)), ('const', 1)),
+                (['const', 0], ['const', 0]),
+                (('value', 0), ('const', 0)),
+                (('bogus', 0), ('const', 0)),
+        ]:
+            with self.assertRaises(ValueError):
+                packet.classify(r8, a0)
+        # Boundary constants the encodings really produce still classify.
+        self.assertEqual(packet.classify(('const', 0xFFFFFFFF),
+                                         ('const', -1)), 'can-move')
+        self.assertEqual(packet.classify(('const', 0),
+                                         ('const', -0x80000000)), 'can-move')
+        with self.assertRaises(ValueError):
+            packet.decode_r8(bytearray(b'\x41\xb8\x01\x00\x00\x00'))
+        with self.assertRaises(ValueError):
+            packet.decode_arg(memoryview(b'\x6a\x01'))
+        self.assertEqual(packet.decode_r8(b'\x41\xb8\xff\xff\xff\xff'),
+                         ('const', 0xFFFFFFFF))
+        self.assertEqual(
+            packet.decode_arg(b'\x48\xc7\x04\x24\xff\xff\xff\xff'),
+            ('const', -1))
+
     def test_committed_packet_matches(self):
         self.assertEqual(packet.render(self.result), PACKET.read_bytes())
         with tempfile.TemporaryDirectory() as tmp:
