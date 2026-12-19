@@ -94,12 +94,17 @@ class TestTransportLz4ErrorAndLimitedDisplay115(unittest.TestCase):
         if not new_ids.issubset(existing_ids):
             base_reg["evidence_sha256"][f"{packet_rel}/bodies.bin"] = bodies_sha
             base_reg["evidence_sha256"][f"{packet_rel}/records.json"] = records_sha
-            # Only an identical node #115 FDE twin can give way to this candidate.
+            # Replace only matching FDE twins or the known display copy in this temporary registry.
             # A reviewed prior_candidate stays with its canonical owner and adds no second window.
             twins = {
                 (f"node115-fde-twin-{r['start']:x}", r["start"], r["end"], r["target_body_sha256"])
                 for r in doc["records"] if r["id"] not in existing_ids
             }
+            twins.update(
+                ("node115-dcopy-477e770", r["start"], r["end"], r["target_body_sha256"])
+                for r in doc["records"] if r["start"] == 0x477e770
+                and r["id"] not in existing_ids and r["id"] not in prior_owners
+            )
             base_reg["windows"] = [
                 w for w in base_reg["windows"]
                 if w["target"] != "node115"
