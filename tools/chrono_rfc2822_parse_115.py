@@ -89,6 +89,8 @@ def initial_state(case):
 
 
 def word(flag, value):
+    if type(flag) is not int or type(value) is not int:
+        raise ValueError('word requires exact int flag/value')
     return struct.pack("<II", flag & 0xFFFFFFFF, value & 0xFFFFFFFF)
 
 
@@ -624,6 +626,8 @@ class Harness:
 # ---------------------------------------------------------------- generated inputs
 
 def lcg(seed):
+    if type(seed) is not int:
+        raise ValueError('lcg requires exact int seed')
     state = seed & U64
     while True:
         state = (state * 6364136223846793005 + 1442695040888963407) & U64
@@ -631,6 +635,8 @@ def lcg(seed):
 
 
 def pick(stream, options):
+    if type(options) not in (tuple, list, str):
+        raise ValueError('pick requires exact tuple/list/str options')
     return options[next(stream) % len(options)]
 
 
@@ -792,6 +798,8 @@ def comment_cases(stream):
 
 
 def name_cases(kind, table):
+    if type(kind) is not int or type(table) is not dict:
+        raise ValueError('name cases requires exact int kind and dict table')
     values = list(range(0x20, 0x7F)) + [0x80, 0xBF, 0xC3]
     for name in table:
         word_text = name.decode()
@@ -812,6 +820,8 @@ def name_cases(kind, table):
 
 
 def raw_cases(scale=1):
+    if type(scale) is not int:
+        raise ValueError('raw cases requires exact int scale')
     stream = lcg(0x115)
     for _ in range(14000 * scale):
         yield main_case(stream)
@@ -826,6 +836,8 @@ def raw_cases(scale=1):
 
 
 def all_cases(scale=1):
+    if type(scale) is not int:
+        raise ValueError('all cases requires exact int scale')
     yield from admitted(raw_cases(scale))
 
 
@@ -856,10 +868,14 @@ def named_cases():
 # ---------------------------------------------------------------- checking
 
 def digest(outcome):
+    if type(outcome) is not tuple:
+        raise ValueError('digest requires exact tuple outcome')
     return hashlib.sha256(repr(outcome).encode()).hexdigest()[:12]
 
 
 def classify(case, outcome):
+    if type(outcome) is not tuple:
+        raise ValueError('classify requires exact tuple outcome')
     if outcome[0] == "panic":
         return "panic-" + outcome[1], 0
     if outcome[0] == "hour":
@@ -1087,6 +1103,8 @@ def analyse(image, mutate=True):
 
 
 def tsv(header, rows):
+    if type(header) is not tuple or type(rows) is not list:
+        raise ValueError('tsv requires exact tuple header and list rows')
     return ["\t".join(header)] + ["\t".join(str(cell) for cell in row) for row in rows]
 
 

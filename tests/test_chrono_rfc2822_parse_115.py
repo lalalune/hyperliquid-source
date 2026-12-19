@@ -267,5 +267,45 @@ class Controls(Fixture):
             self.assertEqual(path.read_text().count("\n"), len(first))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        self.assertEqual(tool.word(1, 2), struct.pack('<II', 1, 2))
+        self.assertEqual(next(tool.lcg(0x115)), next(tool.lcg(0x115)))
+        self.assertEqual(tool.pick(iter([0]), ('a', 'b')), 'a')
+        self.assertEqual(tool.pick(iter([1]), ['a', 'b']), 'b')
+        self.assertEqual(tool.pick(iter([2]), 'abc'), 'c')
+        self.assertEqual(next(tool.name_cases(tool.WEEK, tool.WEEKDAYS)).kind, tool.WEEK)
+        self.assertEqual(len(tool.digest(('ok', 1))), 12)
+        self.assertEqual(tool.classify(tool.Case(tool.NUM), ('hour', 3)), ('ret-3', 0))
+        self.assertEqual(tool.tsv(('a', 'b'), [('x', 1)]), ['a\tb', 'x\t1'])
+        for fn, args in ((tool.word, (True, 2)),
+                         (tool.word, (1, Va(2))),
+                         (lambda: next(tool.lcg(True)), ()),
+                         (lambda: next(tool.lcg(Va(1))), ()),
+                         (tool.pick, (iter([0]), Keys(['a', 'b']))),
+                         (tool.pick, (iter([0]), Got(('a', 'b')))),
+                         (tool.pick, (iter([0]), Text('ab'))),
+                         (lambda: next(tool.name_cases(True, tool.WEEKDAYS)), ()),
+                         (lambda: next(tool.name_cases(tool.WEEK, Map(tool.WEEKDAYS))), ()),
+                         (lambda: next(tool.raw_cases(True)), ()),
+                         (lambda: next(tool.all_cases(Va(1))), ()),
+                         (tool.digest, (['ok', 1],)),
+                         (tool.classify, (tool.Case(tool.NUM), ['hour', 3])),
+                         (tool.tsv, (['a', 'b'], [('x', 1)])),
+                         (tool.tsv, (('a', 'b'), Keys([('x', 1)])))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
