@@ -55,6 +55,16 @@ def record_teardown(holder):
     """holder: {"elements": [[field x 4] per record],
     "buffer": None|size}.
     Returns the ordered op list."""
+    # The holder is the documented plain dict: a dict subclass
+    # spells elements/buffer through __getitem__ (answering a
+    # different buffer on the post-traversal reload), and a
+    # list/string/bool holder or a missing field crashed raw
+    # instead of refusing. Both fields are read on every arm.
+    if type(holder) is not dict or not all(
+            any(type(key) is str and key == field for key in holder)
+            for field in ("elements", "buffer")):
+        raise ValueError(
+            "holder must be an exact dict with elements/buffer")
     elements = holder["elements"]
     buffer = holder["buffer"]
     if type(elements) is not list:
