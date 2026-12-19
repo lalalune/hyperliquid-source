@@ -32,7 +32,39 @@ JSON_SOURCES = [
     ("RE-010-node115-key-selector/records.json", "source_table_offsets"),
     ("RE-010-node115-special-addresses/records.json", "source_table_offsets"),
     ("RE-010-node115-admission-freeze/records.json", "table_relocations"),
+    ("RE-010-node115-admission-user-class/records.json", "table_relocations"),
+    ("RE-010-node115-timed-recording-routers-and-admission/records.json", "compiled_table_offsets"),
 ]
+# Compiled cells kept without a reader start in the record. The reader is the one that packet's verifier checks the
+# cells against: dispatch-admission audit() requires 0x36c30f0 + offset == the 0x79afb0 targets; nested-group-selection
+# validate_table() checks tables.timed / tables.recording against routers 0x4d90ba0 / 0x4d90d40;
+# timed-router-second-instance rust_bodies() requires the shifted build's jumps == the 0x55faa80 landing offsets.
+FIXED_SOURCES = [
+    ("RE-010-node115-dispatch-admission/records.json", ("classifier_rust_offsets",), 0x36C30F0),
+    ("RE-010-node115-nested-group-selection/census.json", ("tables", "timed", "compiled_offsets"), 0x4D90BA0),
+    ("RE-010-node115-nested-group-selection/census.json", ("tables", "recording", "compiled_offsets"), 0x4D90D40),
+    ("RE-010-node115-timed-router-second-instance/rebuild.json", ("shifted", "jumps"), 0x55FAA80),
+]
+# compiled_table_hex: the compiled .rodata table; cells are relative to relocations[0].compiled_destination and
+# compiled_start is the compiled function (decode_table() in that packet's verify.py).
+HEX_SOURCES = ["RE-010-node115-dispatch-low-group-router/records.json"]
+
+
+def fixed_lists():
+    out = []
+    for path, keys, reader in FIXED_SOURCES:
+        x = json.loads((ITEMS / path).read_text())
+        for k in keys:
+            x = x[k]
+        out.append((path, reader, list(x)))
+    for path in HEX_SOURCES:
+        for r in json.loads((ITEMS / path).read_text())["records"]:
+            raw = bytes.fromhex(r["compiled_table_hex"])
+            base = r["relocations"][0]["compiled_destination"]
+            assert r["relocations"][0]["role"] == "table"
+            cells = struct.unpack("<%di" % (len(raw) // 4), raw)
+            out.append((path, r["start"], [base + c - r["compiled_start"] for c in cells]))
+    return out
 
 
 def nested(x, key):
@@ -88,6 +120,10 @@ def compiled_tables():
             out.setdefault(("json", start), ([], []))
             out[("json", start)][0].append(cells)
             out[("json", start)][1].append(path.split("/")[0])
+    for path, start, cells in fixed_lists():
+        out.setdefault(("json", start), ([], []))
+        out[("json", start)][0].append(cells)
+        out[("json", start)][1].append(path.split("/")[0])
     return out
 
 

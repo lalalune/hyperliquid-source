@@ -1,0 +1,22 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+== #115 facts (static reads of artifacts/node/115/hl-node; no execution) ==
+0x43506c0..0x4350751 (145 B) is called twice, from 0x3d1940c and 0x3d19481 inside 0x3d19370 (Option<T> Debug, 344 B).
+operands: name text, its length 3, the Name pad adapter 0x46dd7f0 (19 B), the u64 Display GOT slot, core::fmt::write, then write_str of the closing text:
+b'Wei'
+b')'
+owners.tsv: 0x43506c0 unknown (callers have other owners). Wei is the assets spot-balance newtype (src/node115-assets/src/qtys.rs).
+
+== packet build ==
+$ python3 run.py --build $TMPDIR/weib
+$ python3 run.py --write $TMPDIR/weib
+('assets', '') 1 145
+windows 1 bytes 145 {'operand or attribution check': 1}
+(the operand-check rejection is the plain <Wei as Debug>::fmt of the same object; it equals 0x434eaa0, which RE-001-i11355-w15n1-wei-format already compares and which is not credited here)
+$ python3 run.py --verify --rebuild $TMPDIR/weib
+verified 1 windows 145 bytes 122 raw-equal
+
+== negative control: the same Debug impl in a cargo bin with thin LTO (16 units) ==
+00000000000626a0 0000000000000091 t <&wei_debug::Wei as core::fmt::Debug>::fmt
+thin-LTO body: 145 B, 62 bytes differ outside relocated fields (f.buf loads scheduled before the argument stores)
