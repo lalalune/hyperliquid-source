@@ -1,0 +1,52 @@
+== offline log for research/work-items/RE-011-node115-evm-db-pair-clone (static analysis only; checkout root printed as .)
+== rustc: rustc 1.95.0 (59807616e 2026-04-14)
+== target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-011-node115-evm-db-pair-clone/run.py --build $TMPDIR/dbb2
+   Compiling find-msvc-tools v0.1.18 (./src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (./src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling libc v0.2.191 (./src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.14.0 (./src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling db v0.0.0 (./research/work-items/RE-011-node115-evm-db-pair-clone/harness/db)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (./src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (./src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> ./src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> ./src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling evm_db_pair_clone v0.0.0 (./research/work-items/RE-011-node115-evm-db-pair-clone/harness)
+    Finished `release` profile [optimized] target(s) in 19.75s
+$ python3 research/work-items/RE-011-node115-evm-db-pair-clone/run.py --verify --rebuild $TMPDIR/dbb2/release/deps
+verified 1 windows 305 bytes 272 raw-equal
+$ python3 research/work-items/RE-011-node115-evm-db-pair-clone/run.py --dests $TMPDIR/dbb2/release/deps
+0x518d166 GOT slot 0x64e95a0 -> 0x3915d30 _RNvXCsj8WrkH81EGo_2dbNtB2_5EvmDbNtNtCsgEmfK2I1SDS_4core5clone5Clone5clone
+0x518d19d direct 0x5228f80 _RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK
+0x518d1b1 direct 0x5832030 _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTyAyj3_EENtNtCsgEmfK2I1
+0x518d216 GOT slot 0x64df508 -> 0x0 memcpy
+0x518d24a direct 0x64a3eb8 anon.4d6c95ce723ced97ba4ed74045d8bf8f.7.llvm.18221567415862312120
+0x518d250 GOT slot 0x64df830 -> 0x1680c10 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+0x518d25f direct 0x51c3190 
+0x518d267 direct 0x63f0a50 _Unwind_Resume
+0x518d26d GOT slot 0x64df4c0 -> 0x1680cab _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+$ python3 tools/byte_progress.py-equivalent summary from census.json
+window 0x518d140 0x518d271 305 bytes 272 raw-equal 9 relocation fields {'function': 3, 'got-external': 1, 'got-function': 3, 'plt-or-data': 2}
+not selected {'already registered': 78}
