@@ -81,27 +81,28 @@ wrapper/impl argument slots (arg0 = out Status*, arg1 = the
 rsi-object, arg2 = the rdx-object, arg3/arg4/arg5 = op
 arguments); the batch's post-append hash-combine epilogue.
 """
+from types import MappingProxyType
 
 # Operation table: name -> (vtable slot, type byte default CF,
 # type byte with CF, flag bit in batch +0x24, inner appender).
 # Slots are counted from the vtable pointer 0x64cd498 (slot 0
 # = the destructor); they are the RELATIVE relocation offsets
 # (reloc vaddr - 0x64cd498) / 8, verified by census.py.
-OPS = {
+OPS = MappingProxyType({
     "put": (2, 0x01, 0x05, 0x0002, 0x5FBF0B0),
     "putentity": (7, 0x16, 0x17, 0x1000, 0x5FC46C0),
     "delete": (13, 0x00, 0x04, 0x0004, 0x5FBFF40),
     "singledelete": (18, 0x07, 0x08, 0x0008, 0x5FC0C30),
     "deleterange": (23, 0x0F, 0x0E, 0x0200, 0x5FC1980),
     "merge": (8, 0x02, 0x06, 0x0010, 0x5FC3B00),
-}
+})
 
 # WriteBatch vtable (rocksdb::WriteBatch), from the RELATIVE
 # relocations at 0x64cd498..: slot -> function address.
-VTABLE = {
+VTABLE = MappingProxyType({
     2: 0x5FBF5D0, 7: 0x5FC4DB0, 8: 0x5FC4020, 13: 0x5FC0320,
     18: 0x5FC1010, 23: 0x5FC1E60,
-}
+})
 VTABLE_ADDR = 0x64CD498
 TYPEINFO_NAME = "rocksdb::WriteBatch"
 
@@ -137,6 +138,10 @@ class Status:
     message pointer +0x08."""
 
     def __init__(self, code=OK, subcode=0, message=None):
+        if type(code) is not int or type(subcode) is not int:
+            raise ValueError("status code/subcode must be exact integers")
+        if message is not None and type(message) is not str:
+            raise ValueError("status message must be an exact str or None")
         self.code = code
         self.subcode = subcode
         self.message = message
@@ -207,6 +212,13 @@ class WriteBatch:
         the tail callee wrote the record with the plain key.
         Returns (record bytes, path) where path is "inner" or
         "tail"."""
+        if type(op) is not str or op not in OPS:
+            raise ValueError("unknown WriteBatch operation %r" % (op,))
+        if type(self.rep) is not bytearray or len(self.rep) < 12 \
+                or type(self.flags) is not int:
+            raise ValueError("batch rep/flags shape is not the modelled one")
+        if type(key) is not bytes:
+            raise ValueError("record key must be exact bytes")
         _slot, type_default, type_cf, flag, _inner = OPS[op]
         # The record shape is fixed per op (module docstring):
         # put/merge/putentity carry a value and deleterange its
@@ -216,10 +228,17 @@ class WriteBatch:
         if op in ("put", "merge", "putentity", "deleterange"):
             if value is None:
                 raise ValueError("%s record requires a value" % op)
+            if type(value) is not bytes:
+                raise ValueError("%s record value must be exact bytes" % op)
         else:
             value = None
         cf_id = _exact(cf_id, 0xFFFFFFFF, "column-family id")
         ts_size = _ts_size(ts_size)
+        if op == "putentity" and ts_size != 0:
+            # PutEntity never takes a timestamp: its middle returns
+            # InvalidArgument and its inner is the plain-key path, so
+            # a direct append must not suffix the key either.
+            raise ValueError("putentity record takes no timestamp suffix")
         if op == "putentity" or ts_size > 0:
             path = "inner"
         else:
@@ -262,6 +281,11 @@ class CfResolve:
     +0x18."""
 
     def __init__(self, ts_size=0, cf_id=0, code=OK, message=None):
+        if type(ts_size) is not int or type(cf_id) is not int \
+                or type(code) is not int:
+            raise ValueError("resolve fields must be exact integers")
+        if message is not None and type(message) is not str:
+            raise ValueError("resolve message must be an exact str or None")
         self.ts_size = ts_size
         self.cf_id = cf_id
         self.code = code
@@ -286,6 +310,14 @@ def run_operation(op, guard_status, resolve, key, value=None,
     Returns (Status, WriteBatch or None, dispatch record or None,
     path or None) where path is "inner" or "tail".
     """
+    if type(guard_status) is not Status:
+        raise ValueError("guard status must be an exact Status")
+    if resolve is not None and type(resolve) is not CfResolve:
+        raise ValueError("resolve must be an exact CfResolve or None")
+    if type(merge_operator_present) is not bool:
+        raise ValueError("merge_operator_present must be an exact bool")
+    if dispatch is not None and not callable(dispatch):
+        raise ValueError("dispatch must be callable or None")
     out = Status()
     if not guard_status.ok:
         # Wrapper: copy the guard Status (message deep-copied).
@@ -294,6 +326,8 @@ def run_operation(op, guard_status, resolve, key, value=None,
                              "status subcode")
         out.message = guard_status.message
         return out, None, None, None
+    if type(op) is not str or op not in OPS:
+        raise ValueError("unknown WriteBatch operation %r" % (op,))
     if op == "merge" and not merge_operator_present:
         # Merge wrapper's second gate (slot 0x30 + +0x5c8 null).
         out.code = NOT_SUPPORTED
