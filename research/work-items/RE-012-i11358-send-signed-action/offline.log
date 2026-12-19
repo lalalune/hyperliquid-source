@@ -1,0 +1,28 @@
+# Offline run, d726a72333 + working tree; target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-012-i11358-send-signed-action/check.py
+dispatch entry, 52 instruction anchors, 8 slots, 3 data items, 2 x 92 table entries (20 exempt, 21 signer arms) and 10 FDE starts match; 266 changed bytes and 8 moved slots are each reported once
+$ CARGO_TARGET_DIR=work/target cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib send_signed
+test send_signed::tests::the_window_saturates_at_the_top ... ok
+test send_signed::tests::nonces_count_up_inside_the_window ... ok
+test send_signed::tests::a_stale_counter_moves_to_the_clock ... ok
+test send_signed::tests::exemption_matches_the_target_table ... ok
+test send_signed::tests::action_index_reads_the_tag ... ok
+test send_signed::tests::signing_is_deterministic_and_low_s ... ok
+test send_signed::tests::own_signer_arms_match_the_target_table ... ok
+test send_signed::tests::other_routes_and_bodies_stop_before_signing ... ok
+test send_signed::tests::unit_bodies_and_digests_match_the_named_wire_rows ... ok
+test send_signed::tests::a_bad_action_panics_with_the_target_message - should panic ... ok
+test send_signed::tests::signed_requests_recover_to_the_wallet ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 157 filtered out; finished in 0.12s
+$ CARGO_TARGET_DIR=work/target cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test send_signed_action
+test actions_without_a_reconstructed_signer_or_body_stop_unsigned ... ok
+test the_wallet_is_loaded_before_the_action_is_read ... ok
+test unit_actions_are_signed_and_not_sent ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+$ hl-node --chain Testnet --key 0x11 x 32 (test key) send-signed-action <action>
+hl-node: send-signed-action noop signer=0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a nonce=1797643580237 expires_after=1797643610237 r=0x0ef378246c71f4710f7f326c050e78b97908a1850868629ae27c9d0f5ac15e65 s=0x1a0ddf77d2fd131605eb648d3e040d12106af82fb230458e6d6b608eb0f21e3d v=28; not sent: networking is disabled offline
+exit 3
+hl-node: send-signed-action cancel: its MessagePack body is not built from JSON in this reconstruction; nothing was signed or sent
+exit 3
+$ full suite: cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml
+passed 450 failed 0 in 65 test binaries

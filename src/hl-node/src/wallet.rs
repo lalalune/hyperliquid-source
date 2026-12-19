@@ -119,9 +119,15 @@ pub fn secret_key_to_address(secret: &[u8; 32]) -> Result<[u8; 20], InvalidKey> 
 /// signing key and the address; `print-address` reads only the address
 /// (wallet `+0x80`).
 pub fn load_wallet(key: Option<&str>) -> [u8; 20] {
+    load_signing_key(key).1
+}
+
+/// The same loader, keeping the signing key for `send-signed-action`.
+pub fn load_signing_key(key: Option<&str>) -> ([u8; 32], [u8; 20]) {
     let key = key.expect("no wallet key provided");
     let key = parse_h256(key).expect("could not parse wallet key");
-    secret_key_to_address(&key).expect("invalid wallet key")
+    let address = secret_key_to_address(&key).expect("invalid wallet key");
+    (key, address)
 }
 
 /// `<H160 as Debug>::fmt` (`0x5bb78a0`), reached through `0x4301af0` and

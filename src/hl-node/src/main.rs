@@ -198,6 +198,15 @@ fn main() -> ExitCode {
                     hl_node::wallet::print_address(cmd.key.as_deref());
                     ExitCode::SUCCESS
                 }
+                Subcommand::SendSignedAction => {
+                    use hl_node::send_signed;
+                    let action = cmd.values.get("action").expect("required action");
+                    let chain = send_signed::selector(cmd.chain);
+                    match send_signed::run(cmd.key.as_deref(), action, chain) {
+                        Ok(line) | Err(line) => eprintln!("{line}"),
+                    }
+                    ExitCode::from(3)
+                }
                 other => {
                     eprintln!(
                         "hl-node: validated arguments for {} (chain={}); offline execution only — live network/signing actions are disabled",
