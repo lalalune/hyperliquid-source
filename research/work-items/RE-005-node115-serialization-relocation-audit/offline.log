@@ -1,0 +1,27 @@
+# RE-005 relocation audit, offline run
+# 2026-12-19T05:10Z main 9ec5f3d02e
+# Python 3.12.3 capstone 5.0.7
+# a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-005-node115-serialization-relocation-audit/verify.py --snapshot
+snapshot 9ec5f3d02e problems 0
+windows 192, 101429 bytes, FDE extents exact; rebuild equals target in 186
+row basis: current relocations 7, prior candidate 155, evidence record 30, none 0
+relocation rows 1637 on matching fields (PLT32 802, PC32 305, GOTPCREL 320, untyped 210)
+prior-to-current rebuild changes: 155 windows, 4525 bytes, 1279 fields, all inside relocation fields
+PC-relative fields leaving a window without a row: 0
+recorded destinations 770/770; data 20/20; callee 50/50; target_size 21/21; constant_va 12/12
+function destinations 333, all FDE starts; registered at snapshot 332; unregistered 0x57dbf80
+sysroot and C symbols 21, each at one address
+rebuild excerpts re-read 155 of 155 diffed windows
+PASS, 7 of 7 corrupted controls rejected
+$ python3 -B research/work-items/RE-005-node115-serialization-relocation-audit/verify.py
+windows 192, 101429 bytes, FDE extents exact; rebuild equals target in 186
+row basis: current relocations 7, prior candidate 155, evidence record 30, none 0
+relocation rows 1637 on matching fields (PLT32 802, PC32 305, GOTPCREL 320, untyped 210)
+prior-to-current rebuild changes: 155 windows, 4525 bytes, 1279 fields, all inside relocation fields
+PC-relative fields leaving a window without a row: 0
+recorded destinations 770/770; data 20/20; callee 50/50; target_size 21/21; constant_va 12/12
+function destinations 333, all FDE starts; registered at snapshot 332; unregistered 0x57dbf80
+sysroot and C symbols 21, each at one address
+rebuild excerpts re-read 155 of 155 diffed windows
+PASS, 7 of 7 corrupted controls rejected
