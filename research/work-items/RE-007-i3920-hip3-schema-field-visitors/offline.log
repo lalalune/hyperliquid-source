@@ -1,0 +1,64 @@
+$ python3 -B research/work-items/RE-007-i3920-hip3-schema-field-visitors/verify.py --check
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+vectors 1102 x visitors 5 = 5510 runs
+0x2b949e0 discriminant byte(s) ['00']
+0x2b94b40 discriminant byte(s) ['09']
+0x443fe60 discriminant byte(s) ['00']
+0x443ffc0 discriminant byte(s) ['09']
+0x5469cd0 discriminant byte(s) ['09']
+field index 0: ['name']
+field index 1: ['full_name']
+field index 2: ['deployer']
+field index 3: ['oracle_updater']
+field index 4: ['fee_recipient', 'override_fee_recipient']
+field index 5: ['asset_to_oi_cap']
+field index 6: ['sub_deployers']
+every other input -> index 7 (1094 vectors)
+oracle.tsv re-derived: MATCH
+
+$ python3 -B research/work-items/RE-007-i3920-hip3-schema-field-visitors/verify.py --self-test
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+vectors 1102 x visitors 5 = 5510 runs
+0x2b949e0 discriminant byte(s) ['00']
+0x2b94b40 discriminant byte(s) ['09']
+0x443fe60 discriminant byte(s) ['00']
+0x443ffc0 discriminant byte(s) ['09']
+0x5469cd0 discriminant byte(s) ['09']
+field index 0: ['name']
+field index 1: ['full_name']
+field index 2: ['deployer']
+field index 3: ['oracle_updater']
+field index 4: ['fee_recipient', 'override_fee_recipient']
+field index 5: ['asset_to_oi_cap']
+field index 6: ['sub_deployers']
+every other input -> index 7 (1094 vectors)
+mutation 0x2b94a03 ('name' immediate low byte n->m): 1 rows differ -> REJECTED
+mutation 0x2b94a3b (asset_to_oi_cap index 5->6): 1 rows differ -> REJECTED
+mutation 0x2b94a57 (deployer index 2->3): 1 rows differ -> REJECTED
+mutation 0x2b94aa5 (full_name ninth byte e->f): 1 rows differ -> REJECTED
+mutation 0x2b94b1e (ignore index 7->0): 1094 rows differ -> REJECTED
+mutation 0x2b94b74 (rmp Ok discriminant 9->8 in 'name' arm): 1 rows differ -> REJECTED
+mutation 0x2b94b4a (length bound 0x12->0x11): 1 rows differ -> REJECTED
+mutation 0x2b94c90 (oracle_updater index 3->1): 1 rows differ -> REJECTED
+mutation 0x443fe62 (sret base rdi->rsi (mov %rsi,%rax)): 1102 rows differ -> REJECTED
+mutation 0x4440062 (alias mask compare 0xffff->0xfffe): 4 rows differ -> REJECTED
+mutation 0x5469de5 (sub_deployers index 6->5): 1 rows differ -> REJECTED
+mutation 0x5469cd6 (length bias -4 -> -5): 51 rows differ -> REJECTED
+mutation rodata 0x454390 'override_fee_rec' o->O: 2 rows differ -> REJECTED
+mutation rodata 0x452ab0 'de_fee_recipient' t->T: 2 rows differ -> REJECTED
+mutation rodata 0x7cc1b0 length-13 jump entry low byte +0x10: 121 rows differ -> REJECTED
+controls rejected 15/15
+
+$ (cd src/dex-registry && cargo +1.95.0 test --offline --locked --test hip3_schema_field_emulated)
+
+running 5 tests
+test header_names_the_five_visitors ... ok
+test unknown_and_near_miss_names_are_ignored_not_rejected ... ok
+test altered_models_are_rejected ... ok
+test only_eight_names_select_a_field ... ok
+test every_oracle_row_matches_the_model ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+python3 3.12.3, rustc 1.95.0 (59807616e 2026-04-14)
