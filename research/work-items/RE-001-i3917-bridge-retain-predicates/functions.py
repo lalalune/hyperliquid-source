@@ -4,9 +4,9 @@ A, L1 = "[u8; 20]", "l1-shared"
 MARKS = {"deque": ("9vec_deque21VecDeque", "retain_mut17h"), "tree": ("map..ExtractIf", "4next17h"),
          "plain": ("9vec_deque21VecDeque", "6retain17h")}
 FUNCTIONS = (
-    ("drop_listed_rows", "deque", L1, f"VecDeque<({A}, 88-byte row)>::retain_mut, !set.contains(k)",
+    ("drop_listed_rows", "deque", "orderbook", f"VecDeque<({A}, 88-byte row)>::retain_mut, !set.contains(k)",
      (0x24C08F0, 0x24C10A0, 0x57F0A90, 0x57F2020)),
-    ("drop_listed_rows", "tree", L1, f"BTreeMap<{A}, 88-byte row> ExtractIf::next, !set.contains(k)",
+    ("drop_listed_rows", "tree", "orderbook", f"BTreeMap<{A}, 88-byte row> ExtractIf::next, !set.contains(k)",
      (0x239C260, 0x239C580, 0x51506D0, 0x51509F0)),
     ("keep_listed_users", "deque", "bridge", f"VecDeque<({A}, 32 bytes)>::retain_mut, set.contains(k)",
      (0x24C26D0, 0x57F1080)),
