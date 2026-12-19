@@ -1,0 +1,154 @@
+{
+  "artifact": {
+    "declared_oid_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "declared_size": 105896032,
+    "is_lfs_pointer": true,
+    "path": "artifacts/node/115/hl-node",
+    "pointer_version": "https://git-lfs.github.com/spec/v1",
+    "sha256": "ee8e8dce60b77e09c651ad07f5498816d2c2c8cfe9bd88e920f62594c2489f0e",
+    "size": 134,
+    "target_bytes_present": false
+  },
+  "components": {
+    "implementation_paths_count": 52,
+    "node115_u128_binary64_in_implementation_paths": true,
+    "retired_node94_u128_paths_in_implementation_paths": []
+  },
+  "files_containing_target_sha256": [
+    "artifacts/node/115/hl-node",
+    "research/migration.json",
+    "research/work-items/RE-002-node115-u128-division-source/README.md",
+    "research/work-items/RE-002-node115-umodti3-source-build/README.md"
+  ],
+  "filesystem_checks": {
+    "anchor_udivti3_work_item_present": true,
+    "anchor_umodti3_work_item_present": true,
+    "node115_u128_binary64_present": true,
+    "node115_u128_remainder_present": false,
+    "retired_node94_u128_division_present": false,
+    "retired_node94_u128_remainder_present": false,
+    "retired_u128_remainder_work_item_present": false
+  },
+  "migration": {
+    "additional_retained_packet_migrations_count": 1,
+    "closed_out_of_scope_prs_count": 14,
+    "historical_source_commit": "2c75904241b9165693d40dea8b0d0d340f8e22b3",
+    "migrated_components_count": 2,
+    "migrated_pull_requests_count": 1,
+    "path": "research/migration.json",
+    "policy": "Only validated #115 implementations and their required support remain active; retired work remains in Git history.",
+    "remaining_rust_components": 7,
+    "retired_tracked_paths": 27026,
+    "selected_candidate": "u128-remainder",
+    "selected_candidate_unmatched": true,
+    "sha256": "099098d3bd52e22210f08790d7ac8c1289bc17d577a7983b5f904fa199691f7d",
+    "sibling_candidate_out_of_scope": "u128-division",
+    "source_commit": "c3b77a8e",
+    "target": "node115",
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "unmatched_migration_candidates": [
+      "u128-division",
+      "u128-remainder"
+    ]
+  },
+  "progress_re014": {
+    "keyword_line_counts": {
+      "node94-u128": 0,
+      "u128-division": 0,
+      "u128-remainder": 0,
+      "udivti3": 0,
+      "umodti3": 0
+    },
+    "row_count": 1,
+    "selected_anchor_rows": [
+      {
+        "line": 15356,
+        "line_sha256": "c276218fdefd3f839d058c89a0c01127e34aca34ddb1dcd2468725da3b475d41",
+        "symbol": "__udivti3",
+        "text": "| [Rust 1.95.0 compiler-builtins __udivti3](../research/work-items/RE-002-node115-compiler-runtime-source-cohort/build-results.json) | `0x63efec0..0x63eff7e` | licensed-source build | 190/190 (100.00%) |"
+      },
+      {
+        "line": 15357,
+        "line_sha256": "e18905fc58c8d5f99c2a38316b5d16804d648473ff3ef707ac140790d45df21a",
+        "symbol": "__umodti3",
+        "text": "| [Rust 1.95.0 compiler-builtins __umodti3](../research/work-items/RE-002-node115-umodti3-source-build/build-results.json) | `0x63efd70..0x63efe35` | licensed-source build | 197/197 (100.00%) |"
+      }
+    ],
+    "token_work_item_ids": {
+      "node94-u128": [],
+      "u128-division": [],
+      "u128-remainder": [],
+      "udivti3": [],
+      "umodti3": []
+    },
+    "unique_work_item_ids": 1,
+    "unique_work_item_ids_sorted": [
+      "RE-014-i3924-template-instance-slice-eq"
+    ],
+    "zero_keyword_tokens": [
+      "node94-u128",
+      "u128-division",
+      "u128-remainder",
+      "udivti3",
+      "umodti3"
+    ]
+  },
+  "schema": "cairn-hyperliquid-re014-u128-remainder-migration-census-v1",
+  "source_files": {
+    "artifacts/node/115/hl-node": {
+      "lines": 3,
+      "sha256": "ee8e8dce60b77e09c651ad07f5498816d2c2c8cfe9bd88e920f62594c2489f0e",
+      "size": 134
+    },
+    "docs/COMPONENTS.md": {
+      "lines": 235,
+      "sha256": "5131338be353eb2746b17f490d8dee84dbfd690711d3ea72d9ead0ef6a29353d",
+      "size": 19496
+    },
+    "docs/PROGRESS.md": {
+      "lines": 144479,
+      "sha256": "f26a6c6a56d51d469483a008ff1ae0e991a57f2e27c5936f3cb1f938dbd207d4",
+      "size": 41147707
+    },
+    "docs/TASKS.md": {
+      "lines": 36,
+      "sha256": "be59f71108672f65aa347cde555ba3056b92216f4a733de81d9a8d231d003ec6",
+      "size": 4363
+    },
+    "research/migration.json": {
+      "lines": 176,
+      "sha256": "099098d3bd52e22210f08790d7ac8c1289bc17d577a7983b5f904fa199691f7d",
+      "size": 8481
+    },
+    "research/work-items/RE-002-node115-u128-division-source/README.md": {
+      "lines": 17,
+      "sha256": "31b7a22eaef9c7b3667009880bd81752561b4f49522c1739b059873fb90a2c25",
+      "size": 1376
+    },
+    "research/work-items/RE-002-node115-umodti3-source-build/README.md": {
+      "lines": 65,
+      "sha256": "0c029fe45ea0f0fbf47c2dee9de6e028fd23cd92dffdb312268949365afb6d66",
+      "size": 6147
+    }
+  },
+  "target": {
+    "platform": "linux-x86-64",
+    "release": 115,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "tasks_re014_rows": [
+    {
+      "line": 30,
+      "line_sha256": "1ec0f8f03f7705e5fffa45eb33ec1d96f26df9b5f50f1aee25ae21cb0484a5cf",
+      "text": "| RE-014 | P2 | Migration validation | Historical code in Git plus #115 work-item records | Validate a bounded reusable implementation against #115; preserve mismatches and do not inherit old addresses | RE-001 |"
+    }
+  ],
+  "work_item": "RE-014-node115-u128-remainder-migration-validation",
+  "work_items": {
+    "existing_re014_dirs_matching_overlap_tokens": [],
+    "existing_re014_files_matching_overlap_tokens": [],
+    "existing_re014_files_scanned": 692,
+    "existing_re014_work_item_dirs_excluding_self": 51
+  }
+}

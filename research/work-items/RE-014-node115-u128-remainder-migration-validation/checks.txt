@@ -1,0 +1,65 @@
+# RE-014 node #115 u128 remainder migration validation packet - local checks
+timestamp_utc: 2026-12-19T07:46:00Z
+host: Darwin arm64 (macOS 26.4.1)
+python: Python 3.14.5
+work_item: RE-014-node115-u128-remainder-migration-validation
+target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+target_size: 105896032
+
+$ git rev-parse HEAD
+16cc9cde27905dd56a2e5b9a04f1f684f0131f7d
+$ git branch --show-current
+re014-node115-u128-remainder-migration-packet
+
+$ sha256sum docs/TASKS.md docs/PROGRESS.md docs/COMPONENTS.md research/migration.json artifacts/node/115/hl-node
+be59f71108672f65aa347cde555ba3056b92216f4a733de81d9a8d231d003ec6  docs/TASKS.md
+f26a6c6a56d51d469483a008ff1ae0e991a57f2e27c5936f3cb1f938dbd207d4  docs/PROGRESS.md
+5131338be353eb2746b17f490d8dee84dbfd690711d3ea72d9ead0ef6a29353d  docs/COMPONENTS.md
+099098d3bd52e22210f08790d7ac8c1289bc17d577a7983b5f904fa199691f7d  research/migration.json
+ee8e8dce60b77e09c651ad07f5498816d2c2c8cfe9bd88e920f62594c2489f0e  artifacts/node/115/hl-node
+
+$ wc -c artifacts/node/115/hl-node
+     134 artifacts/node/115/hl-node
+$ cat artifacts/node/115/hl-node
+version https://git-lfs.github.com/spec/v1
+oid sha256:a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+size 105896032
+
+$ for f in README.md input_only_driver.rs lib.rs unit-vectors.tsv; do git show c3b77a8e84c3f2b10db7a2a69b6b66bfddea93d4:src/node94-u128-remainder/$f | shasum -a 256; done
+741020112d66de68b097309eccdfdfe388fff3ad4c9d50592c51547375321b6b  -
+2b61af32482b6ea6c3c7f358c5366ec9a14565d1364e42d9d07a667885219395  -
+3646981ca7eb1a1cac4ebca77d26b035dc58ca49cb3a88e8d2263f64fc353b3c  -
+8331af3b177680a02da0bea4da6681bade4c6c94c0e620846dc714a2092cec89  -
+
+$ (cd research/work-items/RE-014-node115-u128-remainder-migration-validation && sha256sum -c MANIFEST.sha256)
+README.md: OK
+cases.json: OK
+census.json: OK
+checks.txt: OK
+plan.json: OK
+records.json: OK
+verify_packet.py: OK
+
+$ python3 research/work-items/RE-014-node115-u128-remainder-migration-validation/verify_packet.py --packet-dir research/work-items/RE-014-node115-u128-remainder-migration-validation --repo .
+{
+  "failures": [],
+  "manifest_entries": 7,
+  "ok": true,
+  "packet_dir": "/private/tmp/i097-hl/research/work-items/RE-014-node115-u128-remainder-migration-validation",
+  "repo_census_checked": true
+}
+
+$ python3 -m unittest discover -s tests -p 'test_re014_node115_u128_remainder_migration_validation.py' -v
+test_case_value_mutation_rejected (test_re014_node115_u128_remainder_migration_validation.PacketTests.test_case_value_mutation_rejected) ... ok
+test_census_mutation_rejected (test_re014_node115_u128_remainder_migration_validation.PacketTests.test_census_mutation_rejected) ... ok
+test_claimed_boundaries_and_frozen_cases (test_re014_node115_u128_remainder_migration_validation.PacketTests.test_claimed_boundaries_and_frozen_cases) ... ok
+test_executable_payload_rejected (test_re014_node115_u128_remainder_migration_validation.PacketTests.test_executable_payload_rejected) ... ok
+test_manifest_mutation_rejected (test_re014_node115_u128_remainder_migration_validation.PacketTests.test_manifest_mutation_rejected) ... ok
+test_no_gate_mutation_rejected (test_re014_node115_u128_remainder_migration_validation.PacketTests.test_no_gate_mutation_rejected) ... ok
+test_old_address_inheritance_mutation_rejected (test_re014_node115_u128_remainder_migration_validation.PacketTests.test_old_address_inheritance_mutation_rejected) ... ok
+test_packet_verifies_with_pinned_repo_census (test_re014_node115_u128_remainder_migration_validation.PacketTests.test_packet_verifies_with_pinned_repo_census) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.584s
+
+OK
