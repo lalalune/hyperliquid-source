@@ -95,6 +95,53 @@ runtime effects remain open. Next separate lazy acquisition from
 record release while retaining both error copies. No identity or
 other gate requested.
 
+## Four codegen units
+
+The [four-unit probe](twins.rs) keeps the same inputs, including the
+external factor, but separates the observer constructor and release
+roots from lazy acquisition. The release module retains buffer drop,
+error drop and flush as well as the observer and record writer. All
+three constructor and release layouts use the same 608-byte witness.
+The earlier build inputs and raw comparison files remain in this packet.
+
+The [four-unit record](twins.json) and [replay](twins.log) distinguish
+the two buffer drops by caller. At 0x14c3a1b the lazy writer reaches
+0x14c48d0. The two release calls at 0x154f2c9 and 0x154f2fd reach
+0x154ea30. These are different linked addresses. There is a third
+133-byte symbol in this build. It earns no credit. All three attempts
+to redirect these target calls to the other buffer copy fail.
+Both selected drops resolve to 0x1533e80 and 0x1538380, while release
+still reaches 0x14c4d00 directly. The two error destructors remain
+distinct. Replay checks the fourth error call from 0x14c48d0 as well.
+
+| Additional target | Function | Bytes | Object raw | Linked raw | Fixed |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 0x14c48d0 | Optional buffer drop used by lazy acquisition | 133 | 107 | 107 | 105 |
+| 0x15b6b70 | OpenOptions::open | 292 | 256 | 256 | 256 |
+
+The open path binds the 42-byte NUL diagnostic and its trailing words,
+the CStr conversion and allocator slots, memcpy, unwind and three
+sysroot destinations. The latter comprise open_c at 0x5c97060 (454
+bytes), the address taken at 0x5c810e0 (33) and allocating C string
+handling at 0x5c78c10 (184). Their reference kinds, linked symbols and
+extents are checked. Their bodies are outside this comparison.
+
+This link covers **11** functions and 2,213 bytes. Of those, 1,885
+raw object bytes and 1,896 raw linked bytes agree. All 1,869 fixed
+bytes, 86 four-byte fields, fixed frame payloads and 264 LSDA bytes
+check. Replay again rejects each single low-bit flip, extension,
+truncation and each of 17 internal redirects. The totals overlap
+the earlier builds. None are new registrations.
+
+The 103-byte open failure closure still has a binding discrepancy.
+At displacement +85 its target is 0x14c4d00. In this link it calls
+a third, 173-byte error destructor instead of the 209-byte copy used
+by release. The replay requires that mismatch and excludes the
+closure. Constructor cleanup binds at all four sites, but the body
+remains 808 vs 909 bytes. The next open question is whether the
+cold path can use the release error copy while preserving the buffer
+split. No ownership, identity or progress gate changes follow.
+
 ## Reproduce
 
 Use the [driver packet](../../README.md) tool versions and its two
@@ -109,6 +156,8 @@ for x in a b; do
     python3 -B "$p/bind.py" "$w/linked-$x" | diff -u "$p/link.log" -
     bash "$p/build.sh" "$w/deps-$x" "$w/split-$x" split
     python3 -B "$p/bind.py" "$w/split-$x" --split | diff -u "$p/split.log" -
+    bash "$p/build.sh" "$w/deps-$x" "$w/twins-$x" twins
+    python3 -B "$p/bind.py" "$w/twins-$x" --twins | diff -u "$p/twins.log" -
 done
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```

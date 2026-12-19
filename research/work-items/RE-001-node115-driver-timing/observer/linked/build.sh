@@ -10,7 +10,12 @@ for name in chrono anyhow node115_base tikv_jemallocator; do
     test "${#files[@]}" = 1 && test -f "${files[0]}" || exit 1
     deps+=(--extern "$name=${files[0]}")
 done
+source="$p/observer.rs"
 flags=(-Ccodegen-units=1)
 if [[ ${3:-} == split ]]; then flags=(--cfg split -Ccodegen-units=3); fi
+if [[ ${3:-} == twins ]]; then
+    source="$p/twins.rs"
+    flags=(--crate-name observer -Ccodegen-units=4)
+fi
 rustc +1.95.0 --edition=2024 -O -Coverflow-checks=yes -Clto=thin -Csave-temps \
-    --crate-type=cdylib "${flags[@]}" --out-dir "$2" "${deps[@]}" -L "dependency=$lib" "$p/observer.rs"
+    --crate-type=cdylib "${flags[@]}" --out-dir "$2" "${deps[@]}" -L "dependency=$lib" "$source"
