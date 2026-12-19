@@ -120,5 +120,27 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.bind(bytearray(b'xx'))
 
+
+class MalformedTableControls(unittest.TestCase):
+    def test_truncated_tables_refuse_with_value_error(self):
+        import struct
+        from unittest import mock
+        def entry(code):
+            with mock.patch.object(packet, 'read_va', lambda d, va, n: code):
+                return packet.entry_table(b'xx')
+        def builder(code):
+            with mock.patch.object(packet, 'read_va', lambda d, va, n: code):
+                return packet.builder_pointers(b'xx')
+        for fn, code in ((entry, b'\x48'), (entry, b'\x48\x89\x7c\x24\x10'),
+                         (entry, b'\x48\x89\x84\x24' + struct.pack('<i', 0x18)),
+                         (builder, b'\x49\x8d\x87\x01')):
+            with self.assertRaises(ValueError):
+                fn(code)
+        with self.assertRaises(ValueError):
+            packet.render([1, 2])
+        with self.assertRaises(ValueError):
+            packet.render({'a': b'x'})
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
