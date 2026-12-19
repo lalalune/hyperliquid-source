@@ -1,0 +1,28 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+slice 0x2be3e9c..0x2be4149: 145 instructions, sha256 9ecdc7b520f5600fb46d833b3401c07a5c846b3136c2458408ba0f1e8261b466
+executed callee FDEs: 0x1567ad0, 0x16290d0, 0x162a160, 0x162a9a0
+cases 524: sweep 170, skip 354; mismatches 0
+slice instructions visited 145 of 145; total visited 402, steps 193654
+slice instructions not visited: 
+variant hour_not_delayed           refuted by 37 cases
+variant no_epoch_clamp             refuted by 77 cases
+variant clamp_includes_epoch_day   refuted by 21 cases
+variant day_not_hour               refuted by 152 cases
+variant counter_mod_5              refuted by 152 cases
+variant counter_wraps              refuted by 32 cases
+variant counter_new_passed         refuted by 170 cases
+variant floor_no_margin            refuted by 167 cases
+variant floor_no_clamp             refuted by 3 cases
+variant floor_whole_seconds        refuted by 103 cases
+case tags: back 1, counter 12, days 2, edge 48, epoch 9, floor 22, leap 4, random 420, range 6
+mutant 0x2be3ef8 ba0a -> ba0b (first duration 10 s -> 11 s (previous clock)): 16 cases changed
+mutant 0x2be3f85 ba0a -> ba0b (second duration 10 s -> 11 s (exchange clock)): 36 cases changed
+mutant 0x2be3fef 38c3 -> 38c0 (cmp bl, al -> cmp al, al (hours always equal)): 170 cases changed
+mutant 0x2be4029 480f45c8 -> 480f44c8 (cmovne -> cmove (saturation test inverted)): 166 cases changed
+mutant 0x2be403d 48c1ea02 -> 48c1ea03 (shr rdx, 2 -> 3 (modulus 80)): 92 cases changed
+mutant 0x2be412a 480f4ed0 -> 480f4dd0 (cmovle -> cmovge (millisecond clamp inverted)): 141 cases changed
+mutant 0x2be4132 b8 -> 4d (two-day margin 0xa4cb800 -> 0xa4c4d00): 142 cases changed
+mutant 0x2be4135 480f42d0 -> 480f40d0 (cmovb -> cmovo (margin no longer saturates)): 30 cases changed
+mutant 0x2be412e 4881ea00b84c0a -> 4881ea00b84c0a (control: identical bytes): 0 cases changed
+records and vectors match
+OK

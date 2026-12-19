@@ -1,0 +1,180 @@
+{
+ "cases": 524,
+ "executed_functions": {
+  "0x1567ad0": {
+   "end": "0x1567b94",
+   "sha256": "1c40eb321e4ae81144d7199392e3294281f22a618155a9cba1e5b211f53fca87"
+  },
+  "0x16290d0": {
+   "end": "0x16292fc",
+   "sha256": "ca0c4f9ba83eb79ccf579c5ea99f4ccf66611d02eff500cd4ea84ef0697db72b"
+  },
+  "0x162a160": {
+   "end": "0x162a284",
+   "sha256": "37fce94be88ae5f2998c2da6c31a510a0d37ed2f03cacaa3f387dd72a9b81990"
+  },
+  "0x162a9a0": {
+   "end": "0x162ab02",
+   "sha256": "ade932303d2cb70bf81c37659061e07cc9a312321e7a3fb1b2a3ffdeba5c348b"
+  }
+ },
+ "facts": {
+  "fallback_time": {
+   "address": "0x7bd538",
+   "words": [
+    16138266,
+    0,
+    0
+   ]
+  },
+  "fde": [
+   "0x2bdf8f0",
+   "0x2beafa1"
+  ],
+  "slice": [
+   "0x2be3e9c",
+   "0x2be4149"
+  ],
+  "slice_instructions": 145,
+  "slice_sha256": "9ecdc7b520f5600fb46d833b3401c07a5c846b3136c2458408ba0f1e8261b466",
+  "slots": {
+   "0x64e0aa0": "0x16290d0",
+   "0x64e0f58": "0x1567ad0",
+   "0x64e0f78": "0x162a9a0",
+   "0x64e1270": "0x162a160",
+   "0x64e7900": "0x3be8660",
+   "0x64e7908": "0x3be7fc0"
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "mutants": [
+  {
+   "address": "0x2be3ef8",
+   "bytes": "ba0b",
+   "changed": 16,
+   "control": false,
+   "original": "ba0a",
+   "what": "first duration 10 s -> 11 s (previous clock)"
+  },
+  {
+   "address": "0x2be3f85",
+   "bytes": "ba0b",
+   "changed": 36,
+   "control": false,
+   "original": "ba0a",
+   "what": "second duration 10 s -> 11 s (exchange clock)"
+  },
+  {
+   "address": "0x2be3fef",
+   "bytes": "38c0",
+   "changed": 170,
+   "control": false,
+   "original": "38c3",
+   "what": "cmp bl, al -> cmp al, al (hours always equal)"
+  },
+  {
+   "address": "0x2be4029",
+   "bytes": "480f44c8",
+   "changed": 166,
+   "control": false,
+   "original": "480f45c8",
+   "what": "cmovne -> cmove (saturation test inverted)"
+  },
+  {
+   "address": "0x2be403d",
+   "bytes": "48c1ea03",
+   "changed": 92,
+   "control": false,
+   "original": "48c1ea02",
+   "what": "shr rdx, 2 -> 3 (modulus 80)"
+  },
+  {
+   "address": "0x2be412a",
+   "bytes": "480f4dd0",
+   "changed": 141,
+   "control": false,
+   "original": "480f4ed0",
+   "what": "cmovle -> cmovge (millisecond clamp inverted)"
+  },
+  {
+   "address": "0x2be4132",
+   "bytes": "4d",
+   "changed": 142,
+   "control": false,
+   "original": "b8",
+   "what": "two-day margin 0xa4cb800 -> 0xa4c4d00"
+  },
+  {
+   "address": "0x2be4135",
+   "bytes": "480f40d0",
+   "changed": 30,
+   "control": false,
+   "original": "480f42d0",
+   "what": "cmovb -> cmovo (margin no longer saturates)"
+  },
+  {
+   "address": "0x2be412e",
+   "bytes": "4881ea00b84c0a",
+   "changed": 0,
+   "control": true,
+   "original": "4881ea00b84c0a",
+   "what": "control: identical bytes"
+  }
+ ],
+ "skip": 354,
+ "sweep": 170,
+ "tags": {
+  "back": 1,
+  "counter": 12,
+  "days": 2,
+  "edge": 48,
+  "epoch": 9,
+  "floor": 22,
+  "leap": 4,
+  "random": 420,
+  "range": 6
+ },
+ "variants": {
+  "clamp_includes_epoch_day": {
+   "reading": "a delayed time on 1970-01-01 also falls back to midnight",
+   "refuted_by": 21
+  },
+  "counter_mod_5": {
+   "reading": "the stored counter is reduced modulo 5",
+   "refuted_by": 152
+  },
+  "counter_new_passed": {
+   "reading": "the owner-set builder is handed the updated counter",
+   "refuted_by": 170
+  },
+  "counter_wraps": {
+   "reading": "the counter increment wraps to 0 at u64::MAX instead of saturating",
+   "refuted_by": 32
+  },
+  "day_not_hour": {
+   "reading": "the gate compares calendar days instead of hours",
+   "refuted_by": 152
+  },
+  "floor_no_clamp": {
+   "reading": "a clock before 1970 is not clamped to 0 before the margin is subtracted",
+   "refuted_by": 3
+  },
+  "floor_no_margin": {
+   "reading": "the nonce floor is the clock in milliseconds without the two-day margin",
+   "refuted_by": 167
+  },
+  "floor_whole_seconds": {
+   "reading": "the floor drops the millisecond part of the nanoseconds",
+   "refuted_by": 103
+  },
+  "hour_not_delayed": {
+   "reading": "the hour is taken from the clock itself, not ten seconds earlier",
+   "refuted_by": 37
+  },
+  "no_epoch_clamp": {
+   "reading": "times before 1970 keep their own hour instead of the midnight fallback",
+   "refuted_by": 77
+  }
+ },
+ "vectors_sha256": "989e79ca92db9e92c0d6fc9c9bf8da8a66023d778a20eb25ec8085e9f697ec22"
+}
