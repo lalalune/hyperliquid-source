@@ -24,6 +24,31 @@ def fixture_lsda(raw):
         'start': 0x100, 'end': 0x110, 'lsda': 0x500}
 
 
+class ExactPostRootTest(unittest.TestCase):
+    def test_exact_transfer_and_digest_operands(self):
+        class FakeInt(int):
+            pass
+        class FakeStr(str):
+            pass
+        raw = bytes.fromhex('e801000000')
+        self.assertEqual(re115.decode_transfer(raw, 0x1000), ('call', 0x1006))
+        self.assertEqual(re115.transfer_length('call', 0xe8), 5)
+        self.assertTrue(re115.equal_saved_digest(b'\\x02' * 32, b'\\x02' * 32))
+        self.assertFalse(re115.equal_saved_digest(b'\\x02' * 32, b'\\x03' * 32))
+        for bad_raw, va in ((bytearray(raw), 0x1000), (memoryview(raw), 0x1000),
+                            (raw, FakeInt(0x1000)), (raw, True)):
+            with self.assertRaises(ValueError):
+                re115.decode_transfer(bad_raw, va)
+        with self.assertRaises(ValueError):
+            re115.transfer_length(FakeStr('call'), 0xe8)
+        with self.assertRaises(ValueError):
+            re115.transfer_length('call', FakeInt(0xe8))
+        with self.assertRaises(ValueError):
+            re115.equal_saved_digest(bytearray(b'\\x02' * 32), b'\\x02' * 32)
+        with self.assertRaises(ValueError):
+            re115.equal_saved_digest(b'\\x02' * 32, memoryview(b'\\x02' * 32))
+
+
 class GateTests(unittest.TestCase):
     def test_divisibility_matches_independent_modulo(self):
         # Unlike the machine-code model, the oracle uses integer remainder.
