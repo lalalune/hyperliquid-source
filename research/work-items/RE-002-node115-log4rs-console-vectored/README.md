@@ -7,6 +7,10 @@ rustc 1.95.0, ThinLTO, 16 codegen units, overflow checks, jemalloc and log4rs fe
 Every byte outside the 12 relocation fields is equal (587/587); 541 of 587 bytes are raw-equal. The relocation fields
 are left unfilled in the stored body; none are taken from node 115.
 
+Second record (added 2026-12-19): the 300-byte function at `0x474e140` (complete FDE) is relocation-qualified equal
+to core 1.95.0 `drop_in_place<Vec<log4rs::encode::pattern::parser::Piece>>` from the same build: 300/300 outside the
+8 relocation fields, 270 of 300 raw-equal. Packet totals: 2 functions, 887 bytes, 811 raw-equal.
+
 ## Observations (offline.log, census.py)
 
 - `0x4746200` is the slot at `0x64950e0` of the vtable whose previous slots `0x64950d0` and `0x64950d8` hold the
@@ -21,7 +25,21 @@ are left unfilled in the stored body; none are taken from node 115.
   Exploration probes (not stored) with log4rs `all_components` or only `console_appender` + `pattern_encoder` gave
   842/843 and 627-byte instances.
 
+- `0x474e140`: relocation field 1 reaches `0x474e6c0` and field 4 reaches `0x474dde0`; in the build those fields
+  name `<Vec<T> as Drop>::drop` and `drop_in_place<Piece>` (objdump in offline.log). census.py checks both referents
+  and that the registered log4rs `Parser::next` `0x4744b60` contains a direct call to `0x474dde0`.
+- The callees themselves are not matched here: node `0x474dde0` is 58 bytes (it tail-jumps to `0x474dae0`) and
+  `0x474e6c0` is 474 bytes; this build has 140/241-byte `drop_in_place<Piece>` and a 458-byte `Vec::drop`.
+  `0x474dae0` (already registered by another packet under a probe-type label) has the same size and is
+  relocation-qualified equal to this build's `drop_in_place<Vec<Vec<Piece>>>` (192 bytes, exploration check, not
+  stored); it is not re-registered here.
+
 ## Inferences and unknowns
+
+- The Piece type of `0x474e140` follows from the layout (80-byte elements, niche in the `Option<usize>` at offset 0
+  giving Text = 2 with nothing to drop, Error = 3 with a String at +8, Argument holding `Vec<Vec<Piece>>` at +0x28)
+  and from the `Parser::next` caller of its element drop. The current label of `0x474dde0` (descriptor stream record
+  cleanup, type unknown) names other code; that window belongs to another packet and is not changed here.
 
 - Which log4rs features node 115 enables is inferred: its strings name `append/rolling_file/mod.rs`,
   `policy/compound/roll/fixed_window.rs`, `encode/pattern/mod.rs` and `encode/writer/ansi.rs`, and it contains

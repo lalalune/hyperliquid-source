@@ -4,6 +4,10 @@
 and write_all 0x4747680). Both WriterLock arms call the one StdWriterLock::write 0x474a5f0 through GOT slot 0x64eaf98,
 and the error path calls drop_in_place<io::Error> 0x4746700 by reference.
 
+0x474e140 is core drop_in_place<Vec<log4rs::encode::pattern::parser::Piece>> from the same build. Its two direct
+callees are <Vec<Vec<Piece>> as Drop>::drop 0x474e6c0 and drop_in_place<Piece> 0x474dde0; the latter is called by
+the registered log4rs Parser::next 0x4744b60, which verify() checks.
+
 census.py                          verify stored records against the authenticated capture
 census.py --write BUILD [BUILD2]   extract from build.sh output; BUILD2 must reproduce BUILD
 """
@@ -24,10 +28,15 @@ KINDS = dict([(ONE, "rustc 1.95.0 ThinLTO build (16 codegen units) of log4rs 1.3
 ENTRY = "_ZN3std2io5Write18write_all_vectored17h"
 LABEL = ("log4rs 1.3.0 append::console::WriterLock: std 1.95.0 io::Write::write_all_vectored default method (vtable slot 0x64950e0); "
          "both writer arms reach StdWriterLock::write 0x474a5f0 through one GOT slot")
+DROP_VEC_PIECE = "_ZN4core3ptr82drop_in_place$LT$alloc..vec..Vec$LT$log4rs..encode..pattern..parser..Piece$GT$$GT$17h"
+PIECE_LABEL = ("log4rs 1.3.0 encode::pattern::parser: core 1.95.0 drop_in_place<Vec<Piece>> (80-byte Piece: Text, Argument, Error); "
+               "calls Vec<Vec<Piece>>::drop 0x474e6c0 and drop_in_place<Piece> 0x474dde0")
+PARSER_NEXT, DROP_PIECE, DROP_ARGS = 0x4744B60, 0x474DDE0, 0x474E6C0
 VTABLE_SLOTS = dict([(0x64950D0, 0x47475C0), (0x64950D8, 0x4747680), (0x64950E0, 0x4746200)])
 WRITE_SLOT, WRITE, DROP_ERROR = 0x64EAF98, 0x474A5F0, 0x4746700
 TARGETS = dict((row[0], row[1:]) for row in [
     (0x4746200, ONE, ENTRY, LABEL, "vendored-crates", ()),
+    (0x474E140, ONE, DROP_VEC_PIECE, PIECE_LABEL, "vendored-crates", ((1, DROP_ARGS), (4, DROP_PIECE))),
 ])
 
 
@@ -143,8 +152,17 @@ def verify(doc, blob):
     reach = [reached(data, shift, slots, r, i) for i in range(len(r["relocations"]))]
     require(WRITE_SLOT in reach and DROP_ERROR in reach, "StdWriterLock::write GOT slot and io::Error drop")
     require(got_target(data, WRITE_SLOT) == WRITE, "GOT slot holds StdWriterLock::write")
+    require(calls(data, shift, frames, PARSER_NEXT, DROP_PIECE), "Parser::next calls drop_in_place<Piece>")
     require(doc["totals"] == totals(doc["records"]), "totals")
     return doc["totals"]
+
+
+def calls(data, shift, frames, caller, callee):
+    """True when the complete FDE at caller holds a direct call or jmp rel32 to callee."""
+    end = frames[caller]
+    code = data[caller + shift:end + shift]
+    return any(code[i] in (0xE8, 0xE9) and caller + i + 5 + struct.unpack_from("<i", code, i + 1)[0] == callee
+               for i in range(len(code) - 4))
 
 
 def windows(doc):

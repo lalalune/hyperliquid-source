@@ -20,7 +20,7 @@ class Log4rsConsoleVectoredTests(unittest.TestCase):
         cls.blob = (PACKET / "bodies.bin").read_bytes()
 
     def test_records(self):
-        self.assertEqual(self.m.verify(self.doc, self.blob), dict(fdes=1, bytes=587, raw_equal_bytes=541))
+        self.assertEqual(self.m.verify(self.doc, self.blob), dict(fdes=2, bytes=887, raw_equal_bytes=811))
 
     def test_changed_code_symbol_extent_or_mask_is_rejected(self):
         for index, row in enumerate(self.doc["records"]):
@@ -45,7 +45,8 @@ class Log4rsConsoleVectoredTests(unittest.TestCase):
         for name, value, message in (
                 ("VTABLE_SLOTS", dict(list(slots.items()) + [(0x64950E0, 0x4746210)]), "vtable"),
                 ("WRITE", self.m.WRITE + 16, "GOT slot"),
-                ("DROP_ERROR", self.m.DROP_ERROR + 16, "io::Error drop")):
+                ("DROP_ERROR", self.m.DROP_ERROR + 16, "io::Error drop"),
+                ("PARSER_NEXT", self.m.WRITE, "Parser::next")):
             keep = getattr(self.m, name)
             setattr(self.m, name, value)
             try:
