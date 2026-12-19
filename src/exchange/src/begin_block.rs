@@ -508,3 +508,84 @@ pub fn cancel_aggressive_orders_at_oi_cap(
     }
     Ok(true)
 }
+
+/// How a book's `user_states` map (book +0xe8) is stored: a B-tree behind the
+/// niche word `i64::MIN`, or a sorted ring of 0x70-byte entries.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UserStatesForm {
+    Tree,
+    Ring,
+}
+
+/// One `user_states` entry as the prune step reads it: the 20-byte user and
+/// the length words of the value's `b` (+0x38) and `u` (+0x50) maps. The
+/// value's `r` vector plays no part.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PruneUser {
+    pub user: [u8; 20],
+    pub b_len: u64,
+    pub u_len: u64,
+}
+
+/// The parts of a 0x120-byte book the step reads.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PruneBook {
+    pub form: UserStatesForm,
+    /// In user order.
+    pub users: Vec<PruneUser>,
+    /// Slab slots (+0x88, 0x110 bytes each): the state word at +0 and the
+    /// user at +0xf8. Only the first `slab_len` (+0x90) are read.
+    pub slab: Vec<(u64, [u8; 20])>,
+    pub slab_len: usize,
+}
+
+/// A B-tree left with fewer entries than this is stored as a ring
+/// (`cmp rax, 0x20; setb` at 0x4de14e8 / 0x4de35e8).
+pub const USER_STATES_TREE_MIN: usize = 32;
+
+/// The per-book work of 0x5942dc0 (perp) and 0x5943f40 (spot): an entry is
+/// removed when its `b` and `u` lengths are both zero and no slab slot among
+/// the first `slab_len` with a low state dword other than 2 (vacant) holds its
+/// user. A tree then holding fewer than 32 entries becomes a ring, whether or
+/// not anything was removed; a ring stays a ring. Returns the removed users.
+pub fn prune_book_user_states(book: &mut PruneBook) -> Vec<[u8; 20]> {
+    let held: BTreeSet<[u8; 20]> = book
+        .slab
+        .iter()
+        .take(book.slab_len)
+        .filter(|(state, _)| *state as u32 != 2)
+        .map(|(_, user)| *user)
+        .collect();
+    let mut removed = vec![];
+    book.users.retain(|entry| {
+        let keep = entry.b_len != 0 || entry.u_len != 0 || held.contains(&entry.user);
+        if !keep {
+            removed.push(entry.user);
+        }
+        keep
+    });
+    if book.form == UserStatesForm::Tree && book.users.len() < USER_STATES_TREE_MIN {
+        book.form = UserStatesForm::Ring;
+    }
+    removed
+}
+
+/// The step `prune_book_empty_user_states` of begin_block 0x54a9c70
+/// (0x54abc85..0x54ac215; bucket at owner +0x4cf8, the exchange clock). When
+/// the guard admits it, every book of every perp book row (owner +0x4638,
+/// driver 0x5b3d500) and then every spot book (owner +0x4650, driver
+/// 0x5b34420) is pruned. Returns whether the guard admitted the step.
+pub fn prune_book_empty_user_states(
+    bucket: &mut Bucket,
+    exchange_ms: u64,
+    perp_rows: &mut [Vec<PruneBook>],
+    spot_books: &mut [PruneBook],
+) -> bool {
+    if !bucket.advance(exchange_ms) {
+        return false;
+    }
+    for book in perp_rows.iter_mut().flatten().chain(spot_books.iter_mut()) {
+        prune_book_user_states(book);
+    }
+    true
+}

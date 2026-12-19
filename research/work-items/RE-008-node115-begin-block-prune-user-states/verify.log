@@ -1,0 +1,14 @@
+cases 37 books 68 forms after r/t
+exchange ms 1704067225000
+control jbe 0x54abdcd inverted (step entry), guard-fire: differs
+control jbe 0x54abdcd inverted (step entry), guard-equal: differs
+control jbe 0x54abd88 inverted (bucket store), guard-fire: differs
+control perp vacant state 2 -> 3 at 0x5942fa3, slab-vacant: differs
+control spot vacant state 2 -> 3 at 0x5944123, spot-slab: differs
+control perp tree minimum 32 -> 31 at 0x4de14e8, tree32-drop1: differs
+control spot tree minimum 32 -> 31 at 0x4de35e8, tree32-drop1: differs
+control one-thread registry, rows: stops rayon join reached
+control one-thread registry, ring49: same
+control unchanged, rows: same
+functions executed 74
+vectors sha256 30d0a0f8bba91ad211507dfea1b36206b18afd5fcf348d773bfc20656e756832
