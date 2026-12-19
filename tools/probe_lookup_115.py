@@ -124,6 +124,11 @@ def probe_check(words, count, rounds, hash32):
     after each passing round, round 0 always tested even when
     rounds is 0.
     """
+    # The probe table words are an exact list/tuple of qwords:
+    # a dict would alias slots by key and a list subclass can
+    # spell a different word on each round's read.
+    if type(words) not in (list, tuple):
+        raise ValueError("probe words must be an exact list/tuple")
     count = _exact(count, "probe count", MASK32)
     rounds = _exact(rounds, "probe rounds", MASK32)
     hash32 = _exact(hash32, "hash", MASK32)
@@ -132,7 +137,10 @@ def probe_check(words, count, rounds, hash32):
     k = 0
     while True:
         mask = (1 << (prod & 63)) | (1 << ((prod >> 6) & 63))
-        word = _exact(words[base ^ k], "probe word")
+        index = base ^ k
+        if index >= len(words):
+            raise ValueError("probe word index out of range")
+        word = _exact(words[index], "probe word")
         if k + 1 < rounds:
             if mask & (~word & MASK64):
                 return False
@@ -178,6 +186,15 @@ def move_record(dst, src):
     """
     if dst is src:
         return None
+    # Records are [header, pointer] lists: a tuple record
+    # crashes the stores with a raw TypeError, a dict record
+    # reads by key, and a list subclass can spell its slots.
+    if type(dst) is not list or len(dst) != 2:
+        raise ValueError("record destination must be an exact "
+                         "[header, pointer] list")
+    if type(src) is not list or len(src) != 2:
+        raise ValueError("record source must be an exact "
+                         "[header, pointer] list")
     # The header is 6 raw bytes and the pointer a qword (or null):
     # validate both before either record changes.
     header = _bytes_like(src[0], "record header")
@@ -232,20 +249,53 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
     # raw-mode byte only where this path reads it (a probe table
     # is present), so a refused spelling leaves outputs untouched.
     r9_first_byte = _exact(r9_first_byte, "r9 first byte", 0xFF)
+    timer_start = _exact(timer_start, "timer start")
     if not _is_null_pointer(probe_table):
         raw_mode = _exact(raw_mode, "raw-mode byte", 0xFF)
+        # The probe table is the modelled record: a subclass can
+        # spell its words/count/rounds, and a foreign table
+        # crashes the reads with a raw TypeError/KeyError.
+        if type(probe_table) is not dict:
+            raise ValueError("probe table must be an exact dict")
+        for field in ("words", "count", "rounds"):
+            if field not in probe_table:
+                raise ValueError("probe table is missing %r" % field)
     out82 = 0
     out81 = 0
     member_resolved = not _is_null_pointer(member)
     if member_resolved:
-        if transform_result is not None and transform_result > out_max[0]:
-            out_max[0] = transform_result
-            if out_string is not None:
-                idx = pair_index(member90_ptr, table18_base)
-                out_string[0] = pairs[idx]
-                res.events.append("string_replaced")
-        elif transform_result is not None:
-            res.events.append("max_unchanged")
+        if transform_result is not None:
+            # The transform result max-updates a qword output
+            # slot: refuse a bool/float/str spelling instead of
+            # storing it as the max or crashing the comparison.
+            transform_result = _exact(transform_result,
+                                      "transform result")
+            if type(out_max) is not list or not out_max:
+                raise ValueError("out max must be an exact "
+                                 "one-element list")
+            if transform_result > _exact(out_max[0], "out max"):
+                replacement = None
+                if out_string is not None:
+                    # Validate the whole string replacement
+                    # before the max store, so a refused
+                    # spelling cannot leave the max updated
+                    # with the string unreplaced.
+                    if type(pairs) not in (list, tuple):
+                        raise ValueError("pairs must be an exact "
+                                         "list/tuple")
+                    if type(out_string) is not list or not out_string:
+                        raise ValueError("out string must be an "
+                                         "exact one-element list")
+                    idx = pair_index(member90_ptr, table18_base)
+                    if idx >= len(pairs):
+                        raise ValueError("pair index out of range")
+                    replacement = pairs[idx]
+                out_max[0] = transform_result
+                if out_string is not None:
+                    out_string[0] = replacement
+                    res.events.append("string_replaced")
+            else:
+                res.events.append("max_unchanged")
     out81 = 1 if r9_first_byte == 6 else 0
     probe_len = probe_length(range_start, range_end, holder_adj)
     hit = None
@@ -253,14 +303,35 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
     if _is_null_pointer(probe_table):
         driver_called = True
     elif raw_mode:
+        if not callable(hash_fn):
+            raise ValueError("hash function is not callable")
         hash32 = hash_fn(range_start, probe_len, SEED)
         hit = probe_check(probe_table["words"], probe_table["count"],
                           probe_table["rounds"], hash32)
     else:
-        if not predicate_result:
+        # The virtual predicate result is a byte (a bool is the
+        # pinned Python spelling of it): a truthy string/list
+        # must not take the hash arm by truthiness.
+        if type(predicate_result) is bool:
+            predicate_byte = 1 if predicate_result else 0
+        elif type(predicate_result) is int:
+            predicate_byte = predicate_result & 0xFF
+        else:
+            raise ValueError("predicate result must be a bool or "
+                             "exact integer byte")
+        if not predicate_byte:
             driver_called = True
         else:
+            # The transform returns a (pointer, length) pair:
+            # unpacking alone would hash a dict by its keys or
+            # a list by its elements.
+            if type(transform_pair) is not tuple or \
+                    len(transform_pair) != 2:
+                raise ValueError("transform pair must be an exact "
+                                 "(pointer, length) tuple")
             ptr, length = transform_pair
+            if not callable(hash_fn):
+                raise ValueError("hash function is not callable")
             hash32 = hash_fn(ptr, length, SEED)
             hit = probe_check(probe_table["words"], probe_table["count"],
                               probe_table["rounds"], hash32)
@@ -276,8 +347,18 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
         res.events.append("probe_hit")
         driver_called = True
     if driver_called:
+        if not callable(driver):
+            raise ValueError("driver is not callable")
         res.events.append("driver_called")
-        out82, out81 = driver()
+        driver_result = driver()
+        # The driver writes the -0x82/-0x81 out bytes: unpacking
+        # alone would read a dict by its keys or a list by its
+        # elements, and a wide/bool spelling is not the byte.
+        if type(driver_result) is not tuple or len(driver_result) != 2:
+            raise ValueError("driver must return an exact "
+                             "(out82, out81) tuple")
+        out82 = _exact(driver_result[0], "driver out82 byte", 0xFF)
+        out81 = _exact(driver_result[1], "driver out81 byte", 0xFF)
         if out82:
             res.events.append("driver_done")
         elif out81:
