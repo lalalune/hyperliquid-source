@@ -1,0 +1,372 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "build": [
+  "cargo",
+  "+1.95.0",
+  "build",
+  "--release",
+  "--offline",
+  "--locked",
+  "-q"
+ ],
+ "records": [
+  {
+   "name": "<AbciContext as Serialize>::serialize, rmp_serde 1.3.0 writer: 13 fields hardfork_height..mac (JSON twin 0x4d92d00)",
+   "component": "abci",
+   "dependency": null,
+   "start": 81342512,
+   "end": 81343413,
+   "source_symbol": "_ZN3ctx1_73_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ctx..AbciContext$GT$9serialize",
+   "codegen_units": 16,
+   "source_offset": 0,
+   "source_body_sha256": "d8f51f0fe06532fddc4cbf96f60d53a586657c1917dd4a615734989e686dc432",
+   "target_body_sha256": "b85bbcaf13f449316432e5a343737b2178ea9d60868be8f2b3689738319b7541",
+   "comparison": {
+    "bytes": 901,
+    "raw_equal_bytes": 797,
+    "relocation_bytes": 124,
+    "non_relocation_bytes": 777,
+    "equal_non_relocation_bytes": 777,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     52,
+     53,
+     54,
+     106,
+     107,
+     108,
+     135,
+     136,
+     137,
+     138,
+     148,
+     149,
+     150,
+     174,
+     175,
+     176,
+     210,
+     211,
+     212,
+     239,
+     240,
+     241,
+     242,
+     252,
+     253,
+     254,
+     278,
+     279,
+     280,
+     307,
+     308,
+     309,
+     310,
+     320,
+     321,
+     322,
+     349,
+     350,
+     351,
+     383,
+     384,
+     385,
+     461,
+     462,
+     463,
+     464,
+     474,
+     475,
+     476,
+     501,
+     502,
+     503,
+     527,
+     528,
+     529,
+     530,
+     545,
+     546,
+     547,
+     567,
+     568,
+     569,
+     570,
+     585,
+     586,
+     587,
+     607,
+     608,
+     609,
+     610,
+     625,
+     626,
+     627,
+     647,
+     648,
+     649,
+     650,
+     665,
+     666,
+     667,
+     687,
+     688,
+     689,
+     690,
+     705,
+     706,
+     707,
+     729,
+     730,
+     731,
+     747,
+     748,
+     749,
+     750,
+     765,
+     766,
+     767,
+     783,
+     784,
+     785,
+     786,
+     801,
+     802,
+     803
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "destinations": [
+    "+52 0x57ce100 identified callee _ZN3rmp6encode13write_map_len [body differs; rmp 0.8.14 write_map_len; #115 body registered as node115-rmp-encode-57ce100 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]",
+    "+106 0x57ceba0 identified callee _ZN3rmp6encode15write_array_len [body differs; rmp 0.8.14 write_array_len; #115 body registered as node115-rmp-encode-57ceba0 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]",
+    "+135 string 'hardfork_height'",
+    "+148 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]",
+    "+174 0x57d00b0 identified callee _ZN3rmp6encode4uint10write_uint [body differs; rmp write_uint; #115 body registered as node115-zforks-w4-vendored-crates-57d00b0; the #115 instance calls its fixed-width writers out of line, the harness instance inlines them]",
+    "+210 0x4e0bdb0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+    "+239 string 'height'",
+    "+252 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]",
+    "+278 0x57d00b0 identified callee _ZN3rmp6encode4uint10write_uint [body differs; rmp write_uint; #115 body registered as node115-zforks-w4-vendored-crates-57d00b0; the #115 instance calls its fixed-width writers out of line, the harness instance inlines them]",
+    "+307 string 'tx_index'",
+    "+320 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]",
+    "+349 0x57d00b0 identified callee _ZN3rmp6encode4uint10write_uint [body differs; rmp write_uint; #115 body registered as node115-zforks-w4-vendored-crates-57d00b0; the #115 instance calls its fixed-width writers out of line, the harness instance inlines them]",
+    "+383 0x52f0080 body equal to $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_none",
+    "+461 string 'round'",
+    "+474 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]",
+    "+501 0x57d00b0 identified callee _ZN3rmp6encode4uint10write_uint [body differs; rmp write_uint; #115 body registered as node115-zforks-w4-vendored-crates-57d00b0; the #115 instance calls its fixed-width writers out of line, the harness instance inlines them]",
+    "+527 string 'time'",
+    "+545 0x4e0da40 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+    "+567 string 'prev_time'",
+    "+585 0x4e0da40 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+    "+607 string 'next_oid'",
+    "+625 0x4e0dd00 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+    "+647 string 'next_lid'",
+    "+665 0x4e0dd00 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+    "+687 string 'next_twap_id'",
+    "+705 0x4e0dd00 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+    "+729 0x4e0cab0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+    "+747 string 'use_system_nonce'",
+    "+765 0x4e0f0d0 identified callee _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field [body differs; rmp_serde 1.3.0 Compound::serialize_field<bool> (registered as node115-ser-w14-4e0f0d0, 9 callers in #115 incl. Vault::serialize): key in rdx/rcx, bool in r8d, writes marker 0xc2 + b; the #115 copy inlines rmp write_marker and the Vec push, the harness copy calls write_marker]",
+    "+783 string 'mac'",
+    "+801 0x4e0b920 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field"
+   ],
+   "relocations": [
+    {
+     "offset": 52,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 106,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 135,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 148,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 174,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 210,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 239,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 252,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 278,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 307,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 320,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 349,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 383,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 461,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 474,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 501,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 527,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 545,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 567,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 585,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 607,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 625,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 647,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 665,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 687,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 705,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 729,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 747,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 765,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 783,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 801,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    }
+   ]
+  }
+ ],
+ "harness_sha256": {
+  "harness/Cargo.lock": "398afb9272681f8882efa61837b9d3470a40bb8ed3ee2466bdf6ce8eccda597d",
+  "harness/Cargo.toml": "6da83f3aa4fd34dc246bb7ac1a91bb5a14f8def6e805a0c80e0a28cd9d6ecdeb",
+  "harness/app/Cargo.toml": "509ce6ff8ffc5983e3ee8b44de1e7820a128184eed3956b037e85cf7b9d13319",
+  "harness/app/build.rs": "1d99eb793ef7b8d779f22c15349d613393a1dd913e4906b5c85b85c5e5ba32ec",
+  "harness/app/src/main.rs": "eb03d66498dc6d369f660fc841c41ec363e4c5df61c10a96c6a2846eba9f3d63",
+  "harness/ctx/Cargo.toml": "0e5e8cf5a37c4534ec4a71d8ec906e4333acefc7c5f12f72b8c0e3ea515fa726",
+  "harness/ctx/src/lib.rs": "4668208546a1e216f7b1b7a944cda1de3c72f849268ee0920f494d85d05b03e7"
+ }
+}
