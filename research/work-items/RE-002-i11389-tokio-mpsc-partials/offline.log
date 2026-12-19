@@ -1,0 +1,56 @@
+# RE-002 #11389 tokio-mpsc-partials offline log (static; no node execution)
+$ rustc -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ two clean builds (harness objects removed; build.py --build): sha256 of bodies.bin, bodies.json
+3fba5620c437c02bbdb2158a7b2a804e96ee301ebc5229043f26f7640cb4c727  research/work-items/RE-002-i11389-tokio-mpsc-partials/bodies.bin
+34164e176d1fcedf5177e8caccdab2d0912196aae45351e7ecfc3b14fb2b57ea  research/work-items/RE-002-i11389-tokio-mpsc-partials/bodies.json
+second build:
+3fba5620c437c02bbdb2158a7b2a804e96ee301ebc5229043f26f7640cb4c727  research/work-items/RE-002-i11389-tokio-mpsc-partials/bodies.bin
+34164e176d1fcedf5177e8caccdab2d0912196aae45351e7ecfc3b14fb2b57ea  research/work-items/RE-002-i11389-tokio-mpsc-partials/bodies.json
+identical
+$ python3 research/work-items/RE-002-i11389-tokio-mpsc-partials/build.py --match
+{
+ "windows": 2,
+ "replaced": 2,
+ "new": 0,
+ "bytes": 427,
+ "raw_equal_bytes": 402,
+ "replaced_non_relocation_differences": 12,
+ "by_role_length": {
+  "raw_into_iter_drop/214": 1,
+  "unbounded_sender_drop/213": 1
+ },
+ "compiled_bodies": 464,
+ "rejected": 2,
+ "callee_conflicts": 0,
+ "relocation_fields": 7
+}
+rejected (census.json):
+{'0x14e2080': 'destination or FDE check', '0x16f6460': 'destination or FDE check'}
+$ python3 research/work-items/RE-002-i11389-tokio-mpsc-partials/verify.py
+{"records_verified": 2, "raw_equal_bytes": 402, "relocation_fields": 7, "other_body_rejections": 0, "mutation_rejections": 6, "replaced_candidates_still_partial": 2, "data_checks": 0, "confirmed_other_packet_windows": 0, "caller_checks": 0, "bytes": 427}
+
+## Negative result: Tx::send 0x14e2080 / 0x16f6460 (618 B) against the 618-byte 4-unit body _ZN5tokio4sync4mpsc4chan15Tx$LT$T$C$S$GT$4send17ha270eb34b10785a8E
+$ per-field destination check at 0x14e2080
+fde? True
+157 9 _rjem_malloc 0x64df480 .got OK
+428 9 memcpy 0x64df568 .got FAIL
+570 9 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x64df490 .got OK
+579 2 anon.b7641a1a4aa0d4fca73a4ced5891cd4f.19.llvm.7727190421317156724 0x64009e8 .data.rel.ro OK
+585 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow 0x64df520 .got OK
+600 4 _ZN4core3ptr40drop_in_place$LT$hl_tmpsc4_bin..M288$GT$17hbb46bcbd6945b769E.llvm.7851168068 0x14d4620 .text OK
+608 4 _Unwind_Resume 0x63f0a50 .plt OK
+614 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 .got OK
+$ per-field destination check at 0x16f6460
+fde? True
+157 9 _rjem_malloc 0x64df480 .got OK
+428 9 memcpy 0x64df568 .got FAIL
+570 9 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x64df490 .got OK
+579 2 anon.b7641a1a4aa0d4fca73a4ced5891cd4f.19.llvm.7727190421317156724 0x6409380 .data.rel.ro OK
+585 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow 0x64df520 .got OK
+600 4 _ZN4core3ptr40drop_in_place$LT$hl_tmpsc4_bin..M288$GT$17hbb46bcbd6945b769E.llvm.7851168068 0x16f1eb0 .text OK
+608 4 _Unwind_Resume 0x63f0a50 .plt OK
+614 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 .got OK
+0x14e2080 byte comparison outside relocation fields: relocation_qualified True raw_equal_bytes 586
+0x16f6460 byte comparison outside relocation fields: relocation_qualified True raw_equal_bytes 586
+GOT slot 0x64df568 GLOB_DAT symbol: memmove (compiled body calls memcpy at offset 428)

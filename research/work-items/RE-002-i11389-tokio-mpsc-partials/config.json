@@ -1,0 +1,47 @@
+{
+ "target_dir": "work/i11389-tmpsc-target",
+ "pattern": "tokio|hashbrown|hl_tmpsc",
+ "min_len": 48,
+ "roles": {
+  "tx_send": "mpsc4chan15Tx\\$LT\\$T\\$C\\$S\\$GT\\$4send",
+  "unbounded_sender_drop": "drop_in_place\\$LT\\$tokio\\.\\.sync\\.\\.mpsc\\.\\.unbounded\\.\\.UnboundedSender",
+  "raw_into_iter_drop": "RawIntoIter",
+  "other": "."
+ },
+ "prefix": "node115-i11389-tmpsc-",
+ "shard": "research/byte-windows/vendored-crates-i11389-tokio-mpsc-partials.json",
+ "standin_callees": "hl_tmpsc_bin|hl_tmpsc8_bin|hl_tmpsc4_bin|hl_mpstub",
+ "labels": {
+  "tx_send": {
+   "dependency": "vendored-crates",
+   "label": "tokio (1.53.1) tokio::sync::mpsc::chan::Tx::<T, S>::send [not registered: see README]"
+  },
+  "unbounded_sender_drop": {
+   "dependency": "vendored-crates",
+   "label": "tokio (1.53.1) core::ptr::drop_in_place::<tokio::sync::mpsc::UnboundedSender<T>> for an 8-byte message T (32-slot block, header at +0x100), find_block out of line, Arc<Chan>::drop_slow through the GOT [T: layout stand-in Box<u64> defined with the channel release in a separate crate]"
+  },
+  "raw_into_iter_drop": {
+   "dependency": "vendored-crates",
+   "label": "hashbrown <RawIntoIter<T> as Drop>::drop (as used by std HashMap::into_iter) for 216-byte elements whose drop is one out-of-line call at element +0x18 [T: layout stand-in ([u8; 20], V) with a 192-byte V; the #115 callee 0x29ef890 is the registered account-override drop, so T = (Address, AccountOverride) is inferred, not compiled]"
+  },
+  "other": {
+   "dependency": "vendored-crates",
+   "label": "compiled body"
+  }
+ },
+ "callers": {},
+ "bins": [
+  [
+   "hl_tmpsc_bin",
+   16
+  ],
+  [
+   "hl_tmpsc8_bin",
+   8
+  ],
+  [
+   "hl_tmpsc4_bin",
+   4
+  ]
+ ]
+}
