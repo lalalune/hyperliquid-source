@@ -307,12 +307,16 @@ def decode_location(image, va):
 # Independent specification, written from the listing
 # ---------------------------------------------------------------------------
 def trunc_signed(v):
+    if type(v) is not float:
+        raise ValueError('trunc_signed requires exact float operand')
     if v != v or not -(2.0 ** 63) <= v < 2.0 ** 63:
         return 1 << 63
     return int(v) & U64
 
 
 def saturate(x, consts, mut=()):
+    if type(x) is not float or type(consts) is not tuple or type(mut) is not tuple:
+        raise ValueError('saturate requires exact float x, tuple consts and tuple mut')
     """max(x, 0) with NaN -> 0, +inf -> 0, clamp to 2^64, then the double-to-u64 sequence."""
     cinf, cmax, c63, csat = consts
     v = x if x > 0.0 else 0.0
@@ -329,6 +333,8 @@ def saturate(x, consts, mut=()):
 
 
 def libm_round(x, mut=()):
+    if type(x) is not float or type(mut) is not tuple:
+        raise ValueError('libm_round requires exact float x and tuple mut')
     """Round half away from zero; values at or above 2^52 and non-finite values pass through."""
     if x != x or x in (math.inf, -math.inf) or abs(x) >= 2.0 ** 52:
         return x
@@ -340,6 +346,8 @@ def libm_round(x, mut=()):
 
 
 def digits_tick(price, mut=()):
+    if type(price) is not int or type(mut) is not tuple:
+        raise ValueError('digits_tick requires exact int price and tuple mut')
     """Five significant digits: 10 ** (digits - 5), at least 1 and at most 10 ** 15."""
     drop = 6 if "dig6" in mut else 5
     return 10 ** min(max(len(str(price)) - drop, 0), 15)
@@ -384,6 +392,8 @@ def spec_tick(case, price, tok, calls, t, mut=()):
 
 
 def floor_to(price, tick, mut=()):
+    if type(price) is not int or type(tick) is not int or type(mut) is not tuple:
+        raise ValueError('floor_to requires exact int price/tick and tuple mut')
     out = (price // tick) * tick
     return max(out, 1) if "min1_off" not in mut else out
 
@@ -603,6 +613,8 @@ def patched_image(image, patch):
 
 
 def check_digest(data):
+    if type(data) is not bytes:
+        raise ValueError('check_digest requires exact bytes data')
     return hashlib.sha256(data).hexdigest() == SHA
 
 
