@@ -60,6 +60,8 @@ TEMPLATES = {
 
 
 def movabs(reg_byte, value):
+    if type(reg_byte) is not int or type(value) is not int:
+        raise ValueError('movabs requires exact int reg_byte/value')
     return (b'\x48' + bytes([reg_byte]) + struct.pack('<Q', value)).hex()
 
 
@@ -133,6 +135,8 @@ REFERENCES = (
 
 
 def call_census(data, targets):
+    if type(data) is not bytes or type(targets) is not tuple:
+        raise ValueError('call_census requires exact bytes data and tuple targets')
     base, code = text(data)
     want = set(targets)
     out = {t: [] for t in targets}
@@ -146,6 +150,8 @@ def call_census(data, targets):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -200,6 +206,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
