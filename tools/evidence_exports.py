@@ -8,28 +8,66 @@ import hashlib
 from pathlib import Path
 import re
 
+from artifacts import canonical_manifest_path, manifest_path_key
+
 
 def comparable_export(path):
     path = Path(path)
     raw = path.read_bytes()
     if path.name == 'MANIFEST.sha256':
+        try:
+            text = raw.decode()
+        except UnicodeDecodeError:
+            raise ValueError('export manifest is not valid UTF-8') from None
+        lines = text.splitlines()
+        # An empty manifest authenticates nothing: two empty exports
+        # would compare as the same evidence.
+        if not lines:
+            raise ValueError('export manifest is empty')
         rows = []
         seen = set()
-        for line in raw.decode().splitlines():
+        targets = set()
+        for line in lines:
             parts = line.split('  ', 1)
-            if len(parts) != 2 or not parts[0] or not parts[1]:
+            if len(parts) != 2 or not parts[1] or len(parts[0]) != 64 or any(
+                    ch not in '0123456789abcdef' for ch in parts[0]):
                 raise ValueError('export manifest entry is malformed: ' + line)
             digest, name = parts
-            # One entry per file: a repeated name would duplicate its
-            # row in the comparable digest, so two manifests listing
-            # the same authenticated file once vs twice would compare
-            # as different evidence for the same export.
-            if name in seen:
+            # One entry per file, under its one canonical spelling (the
+            # identity artifacts.load_manifest enforces): a repeated or
+            # respelled name would duplicate its row in the comparable
+            # digest, so two manifests listing the same authenticated
+            # file once vs twice would compare as different evidence
+            # for the same export.
+            try:
+                canonical_manifest_path(name)
+            except ValueError:
+                segments = name.replace('\\', '/').split('/')
+                if name.startswith(('/', '\\')) or '..' in segments:
+                    raise ValueError(
+                        'export manifest entry escapes its directory: '
+                        + name) from None
+                raise ValueError(
+                    'export manifest entry is not a canonical path: '
+                    + name) from None
+            key = manifest_path_key(name)
+            if key in seen:
                 raise ValueError('export manifest entry is duplicated: ' + name)
-            seen.add(name)
+            seen.add(key)
             target = (path.parent / name).resolve()
             if not target.is_relative_to(path.parent.resolve()):
                 raise ValueError('export manifest entry escapes its directory: ' + name)
+            if target == path.resolve():
+                raise ValueError('export manifest entry lists itself: ' + name)
+            if not target.is_file():
+                raise ValueError('export manifest entry is not a file: ' + name)
+            # A symlink alias is the same authenticated file under a
+            # second name, so it duplicates the row just as a respelling
+            # would.
+            stat = target.stat()
+            if (stat.st_dev, stat.st_ino) in targets:
+                raise ValueError('export manifest entry is duplicated: ' + name)
+            targets.add((stat.st_dev, stat.st_ino))
             if hashlib.sha256(target.read_bytes()).hexdigest() != digest:
                 raise ValueError('export manifest digest mismatch: ' + name)
             normalized = comparable_export(target)
