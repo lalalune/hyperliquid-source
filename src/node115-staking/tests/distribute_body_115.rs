@@ -1,7 +1,10 @@
 //! Replays RE-008-i3928-reward-distribution-emulation/vectors.tsv: the node #115 staged-reward
 //! distribution body 0x422abf0 interpreted on its own bytes (history lookup, ring searches,
 //! balance entry/or_insert, checked stake sum and row growth on target bytes; 0x3c37ae0
-//! recorded) against `StagedRewardState::distribute_staged_rewards`.
+//! recorded) against `StagedRewardState::distribute_staged_rewards`. The second table,
+//! RE-008-i3928-reward-distribution-btree-emulation/vectors.tsv, runs the same body with the
+//! staged, profile, delegation, inner delegator and balance maps in their B-tree form (and the
+//! +0x228 ring-to-tree promotion); the model is shape-independent, so the same comparison applies.
 
 use std::collections::{BTreeMap, VecDeque};
 
@@ -11,6 +14,9 @@ use node115_staking::{Address, EpochMinStake, JailingTime};
 
 const VECTORS: &str = include_str!(
     "../../../research/work-items/RE-008-i3928-reward-distribution-emulation/vectors.tsv"
+);
+const BTREE_VECTORS: &str = include_str!(
+    "../../../research/work-items/RE-008-i3928-reward-distribution-btree-emulation/vectors.tsv"
 );
 
 fn key(hex: &str) -> Address {
@@ -191,10 +197,11 @@ fn run(inputs: &str) -> (String, String, String) {
     (status, rows, post)
 }
 
-#[test]
-fn distribution_body_matches_target_vectors() {
-    let mut lines = VECTORS.lines();
-    assert_eq!(lines.next(), Some("case\tinputs\tstatus\trows\tpost"));
+/// Replays one table; columns 2..=4 (status, rows, post) are compared, any later column is
+/// target-only (container shapes, freed nodes).
+fn replay(vectors: &str, header: &str, min: usize) {
+    let mut lines = vectors.lines();
+    assert_eq!(lines.next(), Some(header));
     let mut count = 0;
     let mut failures = Vec::new();
     for line in lines {
@@ -208,11 +215,21 @@ fn distribution_body_matches_target_vectors() {
         }
         count += 1;
     }
-    assert!(count >= 50, "only {count} vectors");
+    assert!(count >= min, "only {count} vectors");
     assert!(
         failures.is_empty(),
         "{} of {count} vectors diverge:\n{}",
         failures.len(),
         failures.join("\n")
     );
+}
+
+#[test]
+fn distribution_body_matches_target_vectors() {
+    replay(VECTORS, "case\tinputs\tstatus\trows\tpost", 50);
+}
+
+#[test]
+fn distribution_body_btree_maps_match_target_vectors() {
+    replay(BTREE_VECTORS, "case\tinputs\tstatus\trows\tpost\tshapes", 40);
 }
