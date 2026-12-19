@@ -1,0 +1,113 @@
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ diff -r research/work-items/RE-001-i3906-foundation-l1map-drops-wave2/crate research/work-items/RE-001-node115-p06-l1map-drops-ptr/crate (the only source changes)
+diff -r research/work-items/RE-001-i3906-foundation-l1map-drops-wave2/crate/bin/src/main.rs research/work-items/RE-001-node115-p06-l1map-drops-ptr/crate/bin/src/main.rs
+7a8
+>     foundation_l1map_drops_w2_lib::run_p06();
+diff -r research/work-items/RE-001-i3906-foundation-l1map-drops-wave2/crate/lib/src/lib.rs research/work-items/RE-001-node115-p06-l1map-drops-ptr/crate/lib/src/lib.rs
+298a299,387
+> /// Part 06: the same templates with the address of the io::Error destructor taken in the caller unit.
+> #[inline(never)] fn p_rmp_in_vd<K: 'static, V: 'static>(items: &mut Vec<Box<dyn Erased>>) {
+>     black_box((it_a::<K, V> as *const () as usize, it_b::<K, V> as *const () as usize,
+>                vd_a::<(K, V)> as *const () as usize, vd_b::<(K, V)> as *const () as usize,
+>                core::ptr::drop_in_place::<std::io::Error> as *const () as usize));
+>     items.push(erase(Result::<L1Map<K, V>, rmp_serde::decode::Error>::Ok(L1Map::new())));
+> }
+> #[inline(never)] fn p_rmp_in<K: 'static, V: 'static>(items: &mut Vec<Box<dyn Erased>>) {
+>     black_box((it_a::<K, V> as *const () as usize, it_b::<K, V> as *const () as usize,
+>                core::ptr::drop_in_place::<std::io::Error> as *const () as usize));
+>     items.push(erase(Result::<L1Map<K, V>, rmp_serde::decode::Error>::Ok(L1Map::new())));
+> }
+> pub fn run_p06() {
+>     let mut items: Vec<Box<dyn Erased>> = Vec::new();
+>     p_rmp_in_vd::<(), DropVal8<1>>(&mut items);
+>     p_rmp_in::<(), DropVal8<1>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<1>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<2>>(&mut items);
+>     p_rmp_in::<(), DropVal8<2>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<2>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<3>>(&mut items);
+>     p_rmp_in::<(), DropVal8<3>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<3>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<4>>(&mut items);
+>     p_rmp_in::<(), DropVal8<4>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<4>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<5>>(&mut items);
+>     p_rmp_in::<(), DropVal8<5>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<5>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<6>>(&mut items);
+>     p_rmp_in::<(), DropVal8<6>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<6>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<7>>(&mut items);
+>     p_rmp_in::<(), DropVal8<7>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<7>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<8>>(&mut items);
+>     p_rmp_in::<(), DropVal8<8>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<8>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<9>>(&mut items);
+>     p_rmp_in::<(), DropVal8<9>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<9>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<10>>(&mut items);
+>     p_rmp_in::<(), DropVal8<10>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<10>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<11>>(&mut items);
+>     p_rmp_in::<(), DropVal8<11>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<11>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<12>>(&mut items);
+>     p_rmp_in::<(), DropVal8<12>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<12>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<13>>(&mut items);
+>     p_rmp_in::<(), DropVal8<13>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<13>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<14>>(&mut items);
+>     p_rmp_in::<(), DropVal8<14>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<14>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<15>>(&mut items);
+>     p_rmp_in::<(), DropVal8<15>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<15>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<16>>(&mut items);
+>     p_rmp_in::<(), DropVal8<16>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<16>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<17>>(&mut items);
+>     p_rmp_in::<(), DropVal8<17>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<17>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<18>>(&mut items);
+>     p_rmp_in::<(), DropVal8<18>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<18>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<19>>(&mut items);
+>     p_rmp_in::<(), DropVal8<19>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<19>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<20>>(&mut items);
+>     p_rmp_in::<(), DropVal8<20>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<20>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<21>>(&mut items);
+>     p_rmp_in::<(), DropVal8<21>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<21>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<22>>(&mut items);
+>     p_rmp_in::<(), DropVal8<22>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<22>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<23>>(&mut items);
+>     p_rmp_in::<(), DropVal8<23>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<23>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal8<24>>(&mut items);
+>     p_rmp_in::<(), DropVal8<24>>(&mut items);
+>     p_rmp_in_vd::<(), DropVal4<24>>(&mut items);
+>     black_box(&items);
+> }
+> 
++ (cd research/work-items/RE-001-node115-p06-l1map-drops-ptr/crate && CARGO_INCREMENTAL=0 RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offline --locked --target-dir $TMPDIR/l1p)
+    Finished `release` profile [optimized] target(s) in 0.04s
++ python3 research/work-items/RE-001-node115-p06-l1map-drops-ptr/census.py --packet research/work-items/RE-001-node115-p06-l1map-drops-ptr --write $TMPDIR/l1p/release/deps
+('foundation', 'rust-core') 19 5236
+windows 19 bytes 5236 {}
++ python3 research/work-items/RE-001-node115-p06-l1map-drops-ptr/census.py --packet research/work-items/RE-001-node115-p06-l1map-drops-ptr --register
+registered research/byte-windows/p06-l1map-drops-ptr.json 19 windows
++ python3 research/work-items/RE-001-node115-p06-l1map-drops-ptr/census.py --packet research/work-items/RE-001-node115-p06-l1map-drops-ptr --verify --rebuild $TMPDIR/l1p/release/deps
+verified 19 windows 5236 bytes 4754 raw-equal
++ overlaps.py (must print nothing)
