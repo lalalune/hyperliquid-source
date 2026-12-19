@@ -79,8 +79,10 @@ def record_loop_teardown(holder):
     """holder: {"records": [[field per record, in FIELDS order], ...],
     "buffer_size": int | None (None = null begin, plain return)}.
     Returns the ordered op list."""
-    if type(holder) is not dict:
-        raise ValueError("holder is not a map: %r" % (holder,))
+    if type(holder) is not dict or set(holder) != {
+            "records", "buffer_size"} or any(
+            type(key) is not str for key in holder):
+        raise ValueError("holder is not an exact map: %r" % (holder,))
     if type(holder["records"]) is not list:
         raise ValueError("records is not a list: %r" % (holder["records"],))
     if holder["buffer_size"] is None and holder["records"]:
