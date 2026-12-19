@@ -91,9 +91,20 @@ raise the equal bytes; this packet does not do it.
 Unknowns: data reached only through other data (vtable slots, pointer tables) and objects referenced only by
 unregistered alloc functions are not counted here.
 
+## Indirect calls through the GOT ([got.py](got.py), [got-summary.json](got-summary.json), [got-targets.tsv](got-targets.tsv))
+
+Method: keep every `call/jmp [rip+X]` of the pinned alloc extents whose slot lies in `.got` and resolve the slot through
+`.rela.dyn`. RELATIVE slots hold an address in the binary and are classified like the direct targets (rows pinned in
+[got-projection.tsv](got-projection.tsv)). GLOB_DAT slots are imports.
+
+Observations: 37,552 sites use RELATIVE slots and 12,729 use GLOB_DAT slots (imports). 8,327 register-indirect and 251
+other memory-indirect calls are counted but not followed. The RELATIVE slots hold 812 distinct functions: 802 are
+registered window starts (rust-core 438, rust-alloc 326, vendored-crates 14, native-libraries 10, rust-std 9, first-party 5),
+and 10 are unregistered FDE starts (9,406 bytes: unknown 6, chrono 1, std 1, alloc 1, action-wire 1).
+
 ## Unknowns
 
-- Indirect calls (GOT slots, vtables, `call reg`) are not followed. Data references are counted in the section above.
+- Register-indirect calls (vtables, closures through `call reg`) are not followed.
 - The 178 unknown destinations have no owner in the RE-001 table. Their owner is not established here.
 - Owner labels of unregistered destinations come from `owners.tsv.gz` as pinned; they are leads, not proof.
 
