@@ -12,12 +12,12 @@ base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
 
 VTABLES = {a: base.VTABLES[a] for a in ('0x64503a0', '0x64526c0', '0x6452ba8', '0x6452bc8')}
-EXPECT = {'split': {'equal': ['0x64503a0', '0x64526c0', '0x6452ba8'], 'callee': ['0x6452bc8']},
-          'single': {'equal': ['0x64526c0', '0x6452ba8'], 'callee': ['0x64503a0', '0x6452bc8']}}
-EXPECT_FN = {'split': {'0x2d48450': 'callee', '0x2d48b00': 'equal', '0x4301aa0': 'equal', '0x2e21fb0': 'equal',
-                       '0x2c7c7e0': 'equal', '0x22f4a30': 'not paired'},
+EXPECT = {'split': {'equal': ['0x64503a0', '0x64526c0', '0x6452ba8', '0x6452bc8'], 'callee': []},
+          'single': {'equal': ['0x64526c0', '0x6452ba8', '0x6452bc8'], 'callee': ['0x64503a0']}}
+EXPECT_FN = {'split': {'0x2d48450': 'equal', '0x2d48b00': 'equal', '0x4301aa0': 'equal', '0x2e21fb0': 'equal',
+                       '0x2c7c7e0': 'equal', '0x22f4a30': 'equal'},
              'single': {'0x2d48450': 'callee', '0x2d48b00': 'callee', '0x4301aa0': 'not paired',
-                        '0x2e21fb0': 'equal', '0x2c7c7e0': 'equal', '0x22f4a30': 'not paired'}}
+                        '0x2e21fb0': 'equal', '0x2c7c7e0': 'equal', '0x22f4a30': 'equal'}}
 # (va, string) pairs the two Debug bodies pass: struct name, then field names in call order.
 NAMES = {0x454e40: b'OrderBuilderInfo', 0x616851: b'builder', 0x4599b8: b'fee_rate', 0x617d3b: b'sub_builders',
          0x616d67: b'SubBuilder', 0x6175d4: b'share'}
@@ -49,8 +49,8 @@ def main():
     assert hashlib.sha256(base.NODE.read_bytes()).hexdigest() == base.SHA
     results = json.loads((HERE / 'results.json').read_text())
     n = validate(results, base.Node(base.NODE), base.registered())
-    print(f'decoded vtables: {n}; equal with Addr in its own crate: 3 (0x64503a0 0x64526c0 0x6452ba8); '
-          'one-crate control: 2; still callee-differs: 0x6452bc8 (0x22f4a30 <&Vec<SubBuilder> as Debug>::fmt)')
+    print(f'decoded vtables: {n}; equal with Addr in its own crate: 4 (0x64503a0 0x64526c0 0x6452ba8 0x6452bc8); '
+          'one-crate control: 3; 0x22f4a30 <&Vec<SubBuilder> as Debug>::fmt equal')
     print('OK')
 
 
