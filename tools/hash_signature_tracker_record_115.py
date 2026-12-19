@@ -102,6 +102,8 @@ CLEAR_FIXED = {
 
 
 def slot_calls(data, slot):
+    if type(data) is not bytes or type(slot) is not int:
+        raise ValueError('slot-call census requires exact bytes data and int slot')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'\xff\x15', code):
@@ -112,6 +114,8 @@ def slot_calls(data, slot):
 
 
 def map_references(data):
+    if type(data) is not bytes:
+        raise ValueError('map census requires exact bytes data')
     """Every RIP-relative mov/lea or lock cmpxchg whose target is the lock, map or Once word."""
     base, code = text(data)
     targets = {LOCK: 'lock', MAP: 'map', MAP + 8: 'map', ONCE: 'once'}
@@ -132,6 +136,8 @@ def map_references(data):
 
 
 def bind(data):
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     for va, expect in {**FIXED, **CLEAR_FIXED}.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -195,6 +201,8 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
