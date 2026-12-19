@@ -48,6 +48,12 @@ FIXED_SOURCES = [
 # compiled_table_hex: the compiled .rodata table; cells are relative to relocations[0].compiled_destination and
 # compiled_start is the compiled function (decode_table() in that packet's verify.py).
 HEX_SOURCES = ["RE-010-node115-dispatch-low-group-router/records.json"]
+# copies[].relocations[] rows labelled jump_table keep arms that the venue verifier requires to equal the compiled
+# object's .rodata relocation arms (target_arms == arms in its verify.py).
+ARMS_SOURCES = ["RE-010-node115-venue-name-handlers/records.json"]
+# records[] named nested_router keep the target table_words; routers.py requires each word == start + jump - table for
+# the jumps of its compiled object (compile_nested), so the words stand for the compiled cells.
+WORDS_SOURCES = ["RE-010-node115-recording-key-pair/census.json"]
 
 
 def fixed_lists():
@@ -64,6 +70,15 @@ def fixed_lists():
             assert r["relocations"][0]["role"] == "table"
             cells = struct.unpack("<%di" % (len(raw) // 4), raw)
             out.append((path, r["start"], [base + c - r["compiled_start"] for c in cells]))
+    for path in ARMS_SOURCES:
+        for c in json.loads((ITEMS / path).read_text())["copies"]:
+            for r in c["relocations"]:
+                if r.get("label") == "jump_table":
+                    out.append((path, c["start"], [int(a, 16) for a in r["arms"]]))
+    for path in WORDS_SOURCES:
+        for r in json.loads((ITEMS / path).read_text())["records"]:
+            if r.get("name") == "nested_router":
+                out.append((path, r["start"], [r["table"] + w - r["start"] for w in r["table_words"]]))
     return out
 
 

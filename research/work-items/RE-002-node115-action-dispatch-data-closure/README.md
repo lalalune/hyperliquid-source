@@ -50,14 +50,15 @@ extent equals the target), [RE-010-node115-vote-event-handlers](../RE-010-node11
 [RE-010-node115-admission-freeze](../RE-010-node115-admission-freeze/README.md) (table_relocations, cell = addend - offset). Each of those
 lists comes from the .rodata relocations of the packet's compiled object. Result in [jump-tables.tsv](jump-tables.tsv):
 
-- 27 jump tables, 5,532 B. 22 tables, 4,748 B, equal a compiled table in every cell: the 92-cell tables 0x609f00
+- 27 jump tables, 5,532 B. All 27 equal a compiled table in every cell: the 92-cell tables 0x609f00
   (central router), 0x60a360 (direct router), 0x927b08 (timed router 0x55f99b0), 0x927c78 (timed router 0x55faa80,
   +0xb70 layout build), 0x60a080 (key selector 0x2bdb5b0), 0x60a1f0 (low group router 0x2bdb920), 0x79afb0 (classifier
-  0x36c30f0), 0x914eb8 / 0x915028 (nested group routers 0x4d90ba0 / 0x4d90d40) and 0x92688c / 0x92671c (timed / recording
-  outer routers 0x54a3a00 / 0x54a2f90); the 30-cell table 0x7c7548 (special_keys 0x4200a50); the 5-cell tables 0x60a730
-  (freeze admission 0x2c202b0), 0x60a744 (user-class admission 0x2c206b0), 0x926b2c (freeze 0x5551140) and 0x926b40 /
-  0x926b54 (user-class 0x5551540 / 0x5551920); and the 24-cell event drop tables 0x60b434, 0x7bf998, 0x91d8dc,
-  0x9282d0, 0x93d6c0.
+  0x36c30f0), 0x914eb8 / 0x915028 (nested group routers 0x4d90ba0 / 0x4d90d40), 0x92688c / 0x92671c (timed / recording
+  outer routers 0x54a3a00 / 0x54a2f90) and 0x915b34 / 0x915ca4 (nested key routers 0x4e0fd10 / 0x4e10080); the 30-cell
+  table 0x7c7548 (special_keys 0x4200a50); the 5-cell tables 0x60a730 (freeze admission 0x2c202b0), 0x60a744 (user-class
+  admission 0x2c206b0), 0x926b2c (freeze 0x5551140) and 0x926b40 / 0x926b54 (user-class 0x5551540 / 0x5551920); the
+  4-cell venue tables 0x5f270c, 0x9386b8, 0x9386c8 (0x2668210, 0x59f6fa0, 0x59f7180); and the 24-cell event drop
+  tables 0x60b434, 0x7bf998, 0x91d8dc, 0x9282d0, 0x93d6c0.
 - Sources added in run 5 of the lead: admission-user-class table_relocations; timed-recording-routers-and-admission
   compiled_table_offsets (that packet now keeps the cells read from its compiled objects' .rodata relocations instead of
   only a count); low-group-router compiled_table_hex (decoded against relocations[0].compiled_destination and
@@ -66,9 +67,10 @@ lists comes from the .rodata relocations of the packet's compiled object. Result
   nested-group-selection tables.timed / tables.recording compiled_offsets (0x4d90ba0 / 0x4d90d40) and
   timed-router-second-instance rebuild.json shifted.jumps (0x55faa80).
 - No committed compiled list of the right length differs from the target.
-- The other 5 tables (784 B) have no committed compiled cells: 0x915b34 / 0x915ca4 (recording key pair 0x4e0fd10 /
-  0x4e10080; that packet's table_words are read from the target) and the 4-cell venue tables 0x5f270c, 0x9386b8,
-  0x9386c8 (0x2668210, 0x59f6fa0, 0x59f7180). They are not shown to differ.
+- Two sources keep target cells rather than compiled ones, and count only because their own verifier requires the
+  target cells to equal the compiled object's .rodata relocation arms: venue-name-handlers copies[].relocations[].arms
+  (verify.py: target_arms == arms) and recording-key-pair census.json table_words (routers.py: entries == start + jump
+  - table for the compile_nested() jumps). ARMS_SOURCES and WORDS_SOURCES in jumptables.py.
 
 These comparisons are not reflected in the RE-002 partition's equal column, which is why the summary above shows 0.
 
