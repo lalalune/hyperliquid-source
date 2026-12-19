@@ -1,0 +1,46 @@
+functions 40, instructions executed 3922/6947; not executed: ['0x392ffe0', '0x3ddcee0', '0x3edbd80', '0x43bbe90', '0x63efe40']
+  0x15ed960..0x15edb81   545 B   48/ 140
+  0x16290d0..0x16292fc   556 B   98/ 145
+  0x162a9a0..0x162ab02   354 B   49/  87
+  0x34bd400..0x34bdd9a  2458 B  184/ 539
+  0x34bdda0..0x34be763  2499 B  190/ 538
+  0x34d4d40..0x34d579e  2654 B  284/ 564
+  0x370cdc0..0x370cedd   285 B   61/  68
+  0x370e9c0..0x370ead5   277 B   60/  67
+  0x3710f00..0x371102b   299 B   64/  71
+  0x3900b00..0x3900c4f   335 B   75/  89
+  0x3900d60..0x3900ee5   389 B  104/ 106
+  0x39052e0..0x390568a   938 B  150/ 225
+  0x39094e0..0x390988a   938 B  150/ 225
+  0x392ffe0..0x3930331   849 B    0/ 209
+  0x3be7fc0..0x3be8654  1684 B  279/ 322
+  0x3d3a760..0x3d3a92b   459 B  101/ 116
+  0x3d83c80..0x3d83cf8   120 B   41/  42
+  0x3d97260..0x3d973ce   366 B   91/ 104
+  0x3d973d0..0x3d97647   631 B  147/ 153
+  0x3d97890..0x3d97a86   502 B  124/ 142
+  0x3d97a90..0x3d97f81  1265 B  227/ 291
+  0x3da7d60..0x3da8138   984 B  225/ 259
+  0x3ddcee0..0x3ddcffe   286 B    0/  79
+  0x3ddd030..0x3ddd0d2   162 B   36/  44
+  0x3ec7f10..0x3ec8316  1030 B  200/ 248
+  0x3ed2380..0x3ed24a2   290 B   62/  76
+  0x3ed3100..0x3ed33e9   745 B   96/ 180
+  0x3ed33f0..0x3ed36c9   729 B   98/ 178
+  0x3ed36d0..0x3ed39b9   745 B   96/ 180
+  0x3ed39c0..0x3ed3ca9   745 B   23/ 181
+  0x3edbd80..0x3edc1bc  1084 B    0/ 251
+  0x3ee2470..0x3ee2c11  1953 B  158/ 455
+  0x3ee64f0..0x3ee661c   300 B   62/  76
+  0x43bbe90..0x43bbef4   100 B    0/  27
+  0x43bc600..0x43bc664   100 B   24/  27
+  0x43bd550..0x43bd639   233 B   54/  74
+  0x45927a0..0x4592977   471 B   57/ 141
+  0x4716520..0x47166c5   421 B  113/ 113
+  0x4717440..0x47175ab   363 B   91/  91
+  0x63efe40..0x63efeb1   113 B    0/  24
+cases 508, all equal to the model; coverage {"deadline_crosses_midnight": 149, "deadline_from_leap_second": 131, "deadline_max_fallback": 17, "links_scheduled": 2226, "named_owners_dropped": 593, "named_rows_removed": 1148, "nonce_rows_dropped": 690, "nonce_value_equal_floor": 345, "nonce_values_pruned": 352, "pending_owners_added": 691, "primary_removed": 610, "rows_absent_owner": 1507, "rows_until_equal_now": 525}
+alternative readings refuted (cases): {"absent_owner_kept": 333, "deadline_is_now": 440, "empty_named_owner_kept": 297, "empty_nonce_row_kept": 320, "expired_at_equality": 150, "nonce_floor_inclusive": 231, "pairs_by_owner_only": 144, "pairs_in_link_order": 135, "pending_replaced": 210, "unsigned_date": 41}
+mutants killed: 6/6
+vectors src/node115-agent-erase-state/tests/sweep_vectors.tsv sha256 8d83cd84c861135ac671761c232da2549f6b5c24e53a5b17742eafdad13d2058
+OK
