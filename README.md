@@ -67,7 +67,7 @@ masking linked addresses. Another 10.2 MB is not yet assigned to a module or a m
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **99%** | 192 of 193 | 102 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **87%** | 4,153 of 4,411 | 4,641 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **86%** | 6,104 of 6,644 | 5,319 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **86%** | 818 of 860 | 826 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **86%** | 819 of 861 | 827 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **85%** | 416 of 441 | 467 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 732 of 763 | 1,128 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **83%** | 127 of 147 | 115 KB |
@@ -80,7 +80,7 @@ masking linked addresses. Another 10.2 MB is not yet assigned to a module or a m
 | [Block execution and state](docs/COMPONENTS.md#abci) | **72%** | 2,212 of 2,394 | 1,173 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **72%** | 643 of 756 | 973 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **70%** | 876 of 983 | 728 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **70%** | 1,282 of 1,427 | 1,988 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **70%** | 1,283 of 1,428 | 1,989 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **65%** | 156 of 173 | 278 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **52%** | 551 of 647 | 477 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **48%** | 882 of 1,198 | 2,602 KB |
