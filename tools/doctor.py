@@ -9,81 +9,188 @@ import subprocess
 import sys
 
 
+# One identity table for every discovered tool. A probe used to accept any
+# program that exited 0 (a silent shim, an unrelated binary renamed to
+# `git`, LLVM objdump mentioning "GNU", GNU readelf answering for objdump),
+# so `available` attested to a name, not to the tool. Each row is the
+# canonical first version line the real tool prints; identity is read from
+# the first non-empty output line, except llvm-objdump, whose banner puts
+# the version on a following line. The GNU rows tolerate leading U+FFFD
+# replacement characters: non-UTF-8 bytes in a localized prefix decode to
+# those, and that must not turn a real GNU tool into a missing one.
+_VERSION_PATTERNS = {
+    'python': r'Python \d+\.\d+(?:\.\d+)?(?:[a-z]+\d*)?\b',
+    'git': r'git version \d+\.\d+(?:\.\d+)?\b',
+    'git-lfs': r'git-lfs/\d+\.\d+\.\d+\b',
+    'gpg': r'gpg \(GnuPG[^)]*\) \d+\.\d+',
+    'rg': r'ripgrep \d+\.\d+\.\d+\b',
+    'java': r'(?:openjdk|java) version "\d',
+    'llvm-objdump': r'(?:Apple |Homebrew )?LLVM version \d+',
+}
+_GNU_VERSION = r'\ufffd*\s*GNU {name}(?: \(GNU Binutils[^)]*\))? \d+\.\d+'
+
+
+def _version_pattern(name):
+    if name in ('objdump', 'readelf'):
+        return _GNU_VERSION.format(name=name)
+    if name.startswith('rust-'):
+        # rustup run <version> rustc must answer as exactly that rustc.
+        return r'rustc ' + re.escape(name[len('rust-'):]) + r'\b'
+    return _VERSION_PATTERNS.get(name)
+
+
+def _identified(name, text):
+    """True when `text` carries `name`'s canonical version identity."""
+    pattern = _version_pattern(name)
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if not lines:
+        return False
+    if pattern is None:
+        return True
+    if name == 'llvm-objdump':
+        return any(re.match(pattern, line) for line in lines[:4])
+    return re.match(pattern, lines[0]) is not None
+
+
+def _native_launcher(directory):
+    """The analyzeHeadless spelling this host can actually launch.
+
+    A Windows install tree (only analyzeHeadless.bat) discovered on POSIX,
+    or the reverse, is not an available Ghidra here; rea.py's npm_shim
+    selects the native shim the same way. Existence is the identity check:
+    doctor never launches the launcher, so no executable-bit demand is made
+    of a discovery fixture or a tarball extracted without modes.
+    """
+    name = 'support/analyzeHeadless.bat' if os.name == 'nt' else 'support/analyzeHeadless'
+    return (directory / name).is_file()
+
+
+_GHIDRA_DIR = re.compile(r'ghidra_(\d+(?:\.\d+)*)_PUBLIC')
+
+
 def _ghidra_version_key(directory):
     """Order auto-discovered installs by numeric version, newest first.
 
     Plain name ordering is lexicographic, so ghidra_9.2.4_PUBLIC would be
-    preferred over ghidra_12.1.4_PUBLIC (and 11.9 over 11.10).
+    preferred over ghidra_12.1.4_PUBLIC (and 11.9 over 11.10). Only the
+    canonical ghidra_<numeric version>_PUBLIC spelling is a release
+    directory; digits buried in other spellings (ghidra_x99_PUBLIC,
+    ghidra_1beta2_PUBLIC) do not make one, however large they look.
     """
-    version = directory.name[len('ghidra_'):-len('_PUBLIC')]
-    return tuple(int(part) for part in re.findall(r'\d+', version)), directory.name
+    match = _GHIDRA_DIR.fullmatch(directory.name)
+    if match is None:
+        return None
+    return tuple(int(part) for part in match.group(1).split('.')), directory.name
 
 
 def locate_ghidra():
-    explicit = os.environ.get('GHIDRA_INSTALL_DIR')
+    explicit = os.environ.get('GHIDRA_INSTALL_DIR', '').strip()
     if explicit:
         directory = Path(explicit)
-        return directory if any((directory / name).is_file() for name in
-                                ('support/analyzeHeadless', 'support/analyzeHeadless.bat')) else None
+        return directory if _native_launcher(directory) else None
     candidates = []
-    if os.environ.get('GHIDRA_HOME'):
-        candidates.append(Path(os.environ['GHIDRA_HOME']))
-    candidates.extend(sorted((Path.home() / '.local/share/rea-tools').glob('ghidra_*_PUBLIC'),
-                             key=_ghidra_version_key, reverse=True))
+    legacy = os.environ.get('GHIDRA_HOME', '').strip()
+    if legacy:
+        candidates.append(Path(legacy))
+    discovered = []
+    for directory in (Path.home() / '.local/share/rea-tools').glob('ghidra_*_PUBLIC'):
+        key = _ghidra_version_key(directory)
+        if key is not None:
+            discovered.append((key, directory))
+    candidates.extend(directory for _key, directory in sorted(discovered, reverse=True))
     for directory in candidates:
-        for script_name in ['support/analyzeHeadless', 'support/analyzeHeadless.bat']:
-            if (directory / script_name).is_file():
-                return directory
+        if _native_launcher(directory):
+            return directory
     return None
 
 
+def _executable_file(path):
+    return path.is_file() and os.access(path, os.X_OK)
+
+
 def locate_llvm():
-    if os.environ.get('LLVM_OBJDUMP'):
-        val = os.environ['LLVM_OBJDUMP']
-        if Path(val).is_file():
-            return val
-        return shutil.which(val)
+    explicit = os.environ.get('LLVM_OBJDUMP', '').strip()
+    if explicit:
+        # A named file must be runnable, not merely present: returning a
+        # non-executable path reports an llvm-objdump that cannot start.
+        if _executable_file(Path(explicit)):
+            return explicit
+        return shutil.which(explicit)
     fallback_paths = [
         Path('/opt/homebrew/opt/llvm/bin/llvm-objdump'),
         Path('/usr/local/opt/llvm/bin/llvm-objdump'),
         Path(os.environ.get('ProgramFiles', 'C:/Program Files')) / 'LLVM/bin/llvm-objdump.exe',
         Path(os.environ.get('ProgramFiles(x86)', 'C:/Program Files (x86)')) / 'LLVM/bin/llvm-objdump.exe',
     ]
-    return shutil.which('llvm-objdump') or next((str(p) for p in fallback_paths if p.is_file()), None)
+    return shutil.which('llvm-objdump') or next(
+        (str(p) for p in fallback_paths if _executable_file(p)), None)
 
 
 def probe(name, command):
-    if not command or not command[0]:
+    if (not isinstance(command, (list, tuple)) or not command
+            or not all(isinstance(part, str) for part in command)
+            or not command[0]):
         return {'name': name, 'available': False}
     try:
         p = subprocess.run(command, text=True, capture_output=True, timeout=10, encoding='utf-8', errors='replace')
-        lines = (p.stdout + p.stderr).splitlines()
-        return {'name': name, 'available': p.returncode == 0, 'version': lines[0] if lines else '', 'executable': command[0]}
+        text = p.stdout + p.stderr
+        lines = [line for line in text.splitlines() if line.strip()]
+        return {'name': name,
+                'available': p.returncode == 0 and _identified(name, text),
+                'version': lines[0] if lines else '', 'executable': command[0]}
     except (OSError, subprocess.TimeoutExpired) as exc:
         return {'name': name, 'available': False, 'error': str(exc)}
 
 
 def probe_git_lfs():
+    # A broken or impostor git-lfs shim on PATH must not mask a working
+    # `git lfs`: try both spellings and keep the first that identifies.
+    attempts = []
     lfs_bin = shutil.which('git-lfs')
     if lfs_bin:
-        return probe('git-lfs', [lfs_bin, 'version'])
+        attempts.append(probe('git-lfs', [lfs_bin, 'version']))
     git_bin = shutil.which('git')
     if git_bin:
-        res = probe('git-lfs', [git_bin, 'lfs', 'version'])
-        if res.get('available'):
-            return res
-    return {'name': 'git-lfs', 'available': False}
+        attempts.append(probe('git-lfs', [git_bin, 'lfs', 'version']))
+    for result in attempts:
+        if result['available']:
+            return result
+    return attempts[0] if attempts else {'name': 'git-lfs', 'available': False}
 
 
 def probe_gnu(name):
     # Analysis tools and tests invoke plain `objdump`/`readelf` with GNU-only
     # flags (-M intel, -wf, --debug-dump). macOS ships LLVM objdump under that name.
     result = probe(name, [shutil.which(name), '--version'])
-    if result['available'] and 'GNU' not in result['version']:
+    if result['available'] and not _identified(name, result.get('version', '')):
         result['available'] = False
     if not result['available']:
         result['hint'] = f'put GNU binutils {name} first on PATH (macOS: brew install binutils; export PATH="$(brew --prefix binutils)/bin:$PATH")'
     return result
+
+
+def _ghidra_version(ghidra):
+    """Read application.version the way a Java properties file spells it.
+
+    Optional whitespace and either separator, a BOM, non-UTF-8 bytes and a
+    repeated key (last one wins, as in java.util.Properties) must not crash
+    the preflight or report a stale/empty version. The value itself stays
+    opaque: doctor reports what the installation claims, it does not
+    second-guess the spelling.
+    """
+    properties = ghidra / 'Ghidra/application.properties'
+    if not properties.is_file():
+        return None
+    try:
+        text = properties.read_text(encoding='utf-8-sig', errors='replace')
+    except OSError:
+        return None
+    version = None
+    for line in text.splitlines():
+        match = re.match(r'\s*application\.version\s*[=:]\s*(.*?)\s*$', line)
+        if match:
+            version = match.group(1) or None
+    return version
 
 
 def report():
@@ -97,16 +204,12 @@ def report():
     for version in ['1.94.1', '1.95.0']:
         optional.append(probe('rust-' + version, [rustup, 'run', version, 'rustc', '--version']))
     ghidra = locate_ghidra()
-    ghidra_version = None
-    if ghidra:
-        properties = ghidra / 'Ghidra/application.properties'
-        if properties.is_file():
-            ghidra_version = next((line.split('=', 1)[1] for line in properties.read_text(encoding='utf-8').splitlines() if line.startswith('application.version=')), None)
     return {'analysis_ready': all(t['available'] for t in required) and sys.version_info >= (3, 10),
             'exact_rebuild_ready': False,
             'missing_rebuild_evidence': ['Recovered Cargo manifests and dependency locks', 'Target Linux build flags and exact LLVM/fork provenance', 'Accepted reconstructed implementation and comparison harness'],
             'required_tools': required, 'optional_tools': optional,
-            'ghidra': {'available': ghidra is not None, 'home': str(ghidra) if ghidra else None, 'version': ghidra_version, 'started': False},
+            'ghidra': {'available': ghidra is not None, 'home': str(ghidra) if ghidra else None,
+                       'version': _ghidra_version(ghidra) if ghidra else None, 'started': False},
             'captured_binaries_executed': False}
 
 
