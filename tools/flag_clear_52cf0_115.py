@@ -86,13 +86,22 @@ class Chunk:
         self.entries = entries
 
     def entry_at(self, address):
+        # Exact Chunk/entries only: a subclass lying through the
+        # entries list could spell an entry (or its key) the chunk
+        # does not hold, and a lying Entry could swallow the flag
+        # clear the walk reports.
+        if type(self) is not Chunk or type(self.entries) is not list:
+            raise ValueError("chunk must be an exact Chunk with an exact entries list")
         address = _exact("address", address, MASK64)
         index = (address - self.base) // ENTRY_SIZE
         if address < self.base or (address - self.base) % ENTRY_SIZE:
             raise ValueError("cursor %#x is not an entry start" % address)
         if index >= len(self.entries):
             raise ValueError("cursor %#x past chunk end" % address)
-        return self.entries[index]
+        entry = self.entries[index]
+        if type(entry) is not Entry:
+            raise ValueError("entry must be an exact Entry")
+        return entry
 
 
 def flag_clear(owner, threshold, events):
@@ -109,6 +118,12 @@ def flag_clear(owner, threshold, events):
     """
     if owner is None:
         raise ValueError("null owner pointer")
+    # Exact owner/slots only: a dict subclass lying through
+    # __getitem__ could spell the cursor/end/slots the owner does
+    # not hold, and a list subclass lying through __getitem__ /
+    # __len__ could spell the next map slot the walk jumps to.
+    if type(owner) is not dict:
+        raise ValueError("owner must be an exact dict")
     threshold = _exact("threshold", threshold, MASK64)
     if type(events) is not list:
         raise ValueError("events must be an exact list")
@@ -116,6 +131,8 @@ def flag_clear(owner, threshold, events):
     chunk_end = _exact("chunk_end", owner["chunk_end"], MASK64)
     end = _exact("end", owner["end"], MASK64)
     slots = owner["slots"]
+    if type(slots) is not list:
+        raise ValueError("slots must be an exact list")
     chunks = owner["chunks"]
     if not slots:
         raise ValueError("empty map slot list")
@@ -131,6 +148,11 @@ def flag_clear(owner, threshold, events):
         if cursor == end:
             break
         slot = _exact("slot", slots[slot_index], MASK64)
+        # Exact chunks mapping, checked only once the walk reads
+        # it: a dict subclass lying through get() could spell a
+        # chunk for a slot that holds none.
+        if type(chunks) is not dict:
+            raise ValueError("chunks must be an exact dict")
         chunk = chunks.get(slot)
         if chunk is None:
             raise ValueError("no chunk for slot %#x" % slot)
