@@ -241,7 +241,11 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
     res.out_max = out_max
     res.out_string = out_string
     res.out_sentinel = None
-    if not host_c18:
+    # host +0xc18 is a pointer slot: only the null spellings
+    # (None, False, or an exact integer wrapping to zero) take
+    # the early gate. Truthiness would also take it for a
+    # falsy opaque token ("", [], 0.0) the slot never spelled.
+    if host_c18 is False or _is_null_pointer(host_c18):
         res.return_value = 0
         res.events.append("early_gate")
         return res
@@ -297,7 +301,11 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
             else:
                 res.events.append("max_unchanged")
     out81 = 1 if r9_first_byte == 6 else 0
-    probe_len = probe_length(range_start, range_end, holder_adj)
+    # The probe slice length is read only where the probe
+    # hashes: a null probe table and the predicate-false arm
+    # never touch the range fields, so a malformed range
+    # cannot refuse those arms.
+    probe_len = None
     hit = None
     driver_called = False
     if _is_null_pointer(probe_table):
@@ -305,6 +313,7 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
     elif raw_mode:
         if not callable(hash_fn):
             raise ValueError("hash function is not callable")
+        probe_len = probe_length(range_start, range_end, holder_adj)
         hash32 = hash_fn(range_start, probe_len, SEED)
         hit = probe_check(probe_table["words"], probe_table["count"],
                           probe_table["rounds"], hash32)
