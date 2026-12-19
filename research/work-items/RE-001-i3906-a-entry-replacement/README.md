@@ -111,3 +111,13 @@ store ordering, corrupted unwind records and attempts to turn the negative
 candidate into an aligned match. The Rust tests are tests of the recovered
 operation; no captured-code execution or full behavior-equivalence claim is
 made. `offline.log` records exact commands, outcomes and repository blockers.
+
+##2 Registry update (2026-12-19)
+
+The hourly exact-copy registration (RE-001-node115-exact-copy-registration, commit `60f5eac789`) registered
+`node115-xcopy-2421010` over the same extent: the target bytes equal the matched window
+`node115-foundation-payload-insert-4da3b30` (0x4da3b30) with equivalent callees and data. The two windows overlapped
+and `make catalogue-check` failed with "Overlapping target windows would double count bytes". This uncredited
+`extent-mismatch` window and its shard `research/byte-windows/foundation-a-entry-replacement.json` were removed from
+the registry; the compiled candidate above still does not match and stays here as a record. The test now checks that
+the extent is covered by the exact copy alone.
