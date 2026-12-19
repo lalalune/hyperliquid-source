@@ -175,6 +175,17 @@ def main():
         else:
             check(False, "exact-key refusal")
 
+    # A huge shard_bits spelling refuses from the list length
+    # alone, without materialising 1 << shard_bits first.
+    try:
+        model.ticker_sum([{1: 1}], 10 ** 9, 1)
+    except ValueError:
+        check(True, "huge shard_bits refusal")
+    else:
+        check(False, "huge shard_bits refusal")
+    check(model.ticker_sum([{1: 3}, {1: 4}], 1, 1) == 7,
+          "genuine shard_bits still sums")
+
     print("%d checks passed" % CHECKS[0])
 
 
