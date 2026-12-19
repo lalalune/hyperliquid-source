@@ -143,6 +143,8 @@ INDEFINITE = 0xFFF8000000000000
 
 
 def fdiv(left, right):
+    if type(left) not in (int, float) or type(right) not in (int, float):
+        raise ValueError('fdiv requires exact numeric left/right')
     """Double division with the IEEE rules x86 follows: a zero divisor gives a signed infinity or NaN, never an exception."""
     if right == 0:
         if left == 0 or left != left:
@@ -152,6 +154,8 @@ def fdiv(left, right):
 
 
 def sse_arith(op, left_bits, right_bits):
+    if type(op) is not str or type(left_bits) is not int or type(right_bits) is not int:
+        raise ValueError('sse_arith requires exact str op and int bits')
     """Scalar double add/sub/mul/div on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite value."""
     for bits in (left_bits, right_bits):
         if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
@@ -169,10 +173,14 @@ def sse_arith(op, left_bits, right_bits):
 
 
 def to_float(bits):
+    if type(bits) is not int:
+        raise ValueError('to_float requires exact int bits')
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
 def to_bits(value):
+    if type(value) not in (int, float):
+        raise ValueError('to_bits requires exact numeric value')
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -1307,6 +1315,8 @@ class Mem:
 # ------------------------------------------------------------------------------------------------ model
 
 def slot_index(tag):
+    if type(tag) is not int:
+        raise ValueError('slot_index requires exact int tag')
     """Jump-table index the prologue computes: tag - 2^63 - 13 when above 2^63 + 12, else 5."""
     return (tag - NICHE - 13) & U64 if tag > NICHE + 12 else 5
 
@@ -1336,6 +1346,8 @@ def vec_model(mem, w, rec, start, end):
 
 
 def asset_id(index):
+    if type(index) is not int:
+        raise ValueError('asset_id requires exact int index')
     """Arm 0 mapping of a PDI index to the 32-bit id handed to the executor."""
     if index <= 9999:
         return index & 0xFFFFFFFF
@@ -1525,6 +1537,8 @@ def build_heap(case):
 
 
 def find_answer(string, ln):
+    if type(string) is not bytes or type(ln) is not int:
+        raise ValueError('find_answer requires exact bytes string and int ln')
     at = string[:ln].find(b":")
     return (1, at) if at >= 0 else (0, 0)
 
@@ -1910,6 +1924,8 @@ ARM_LABEL = ("name-to-asset-id", "event-0x2d-forward", "entry-insert", "flag-set
 
 
 def tsv(header, rows):
+    if type(header) not in (tuple, list) or type(rows) is not list:
+        raise ValueError('tsv requires exact tuple/list header and list rows')
     return "\n".join(["\t".join(header)] + ["\t".join(str(c) for c in row) for row in rows]) + "\n"
 
 
