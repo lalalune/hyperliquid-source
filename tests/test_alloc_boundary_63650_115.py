@@ -170,6 +170,41 @@ def main():
     except ValueError:
         check("bool count rejected", True)
 
+    # The initial struct is 24 raw bytes read through the buffer
+    # protocol: an int or a list of ints must not spell the
+    # struct, a string must not crash raw, and a non-callable
+    # allocator refuses on the dispatch arm while staying unread
+    # on the guard and zero-size arms.
+    def fresh_allocate(kind, args):
+        return NEW_PTR
+
+    for bad_initial in (24, [0] * 24, "x" * 24):
+        try:
+            alloc_boundary(0, OLD_PTR, 3, 8, 0x40, fresh_allocate,
+                           initial=bad_initial)
+            check("non-struct initial rejected", False)
+        except ValueError:
+            check("non-struct initial rejected", True)
+    result, calls = alloc_boundary(0, OLD_PTR, 3, 8, 0x40,
+                                   fresh_allocate,
+                                   initial=memoryview(POISON))
+    check("memoryview initial reads underlying bytes",
+          calls == [(PLAIN_ALLOC, (0xC0,))]
+          and words(result) == (0, NEW_PTR, 0xC0))
+    try:
+        alloc_boundary(0, OLD_PTR, 3, 8, 0x40, None, initial=POISON)
+        check("non-callable allocator rejected", False)
+    except ValueError:
+        check("non-callable allocator rejected", True)
+    result, calls = alloc_boundary(0, OLD_PTR, 1 << 63, 8, 0x40,
+                                   None, initial=POISON)
+    check("allocator unread on guard arm",
+          calls == [] and words(result) == (1, 0, 0xAAAAAAAAAAAAAAAA))
+    result, calls = alloc_boundary(0, OLD_PTR, 0, 8, 0x40,
+                                   None, initial=POISON)
+    check("allocator unread on zero arm",
+          calls == [] and words(result) == (0, 8, 0))
+
     print("%d checks pass" % len(CHECKS))
 
 
