@@ -1,0 +1,37 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU c++filt (GNU Binutils for Ubuntu) 2.42
+3.12.3 0.33
+20e0c81d36154d8aa033da39445260ec263d69d97b21f946f6f34eb6cbce75ca  research/work-items/RE-001-market-rows-38ee570/rows.rs
+c3af3ac21e524823e78e29f8adc43ad451650fcc69f7aa6a122614db9990a01a  research/work-items/RE-001-market-rows-38ee570/build.sh
+fbf2d301a6d7795993e8b6967cd2723098cd76564664e9ec99bc394939ab52c6  research/work-items/RE-001-market-rows-38ee570/census.py
+078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf  src/node115-base/src/l1_map.rs
+6fb976a2ad2daf0c8ae5d74f4ee4c9d7c6da5dff2d17f674e2d26ce7757d772b  research/work-items/RE-001-node115-l1map-sampler/jem.rs
+99ccbc84eda5ffc3347b31a48e1676da6b8f94723ead41905a73f3314b5316d9  research/work-items/RE-001-map-evm-state-378eb40/census.py
+9f10d830552984a8ee782328e715d4cd92d798a105b8507038143b22c12c4659  research/work-items/RE-002-node115-elf-json-small-map/replay.py
+4c7568455b24eefe14b907f51eae11db7ab97eef5f668f8ee59ad80ff14f2673  research/work-items/RE-002-node115-elf-root-visitors/replay.py
+a5063b06551365690ee6c941c01910b87ba0a346f613d1545606e76bf8f01782  research/work-items/RE-002-node115-wave20-mono-link/linked-code.bin
+b9123dc916b0f7a6746545e3abbaf0b3c1cedbe149d0983ceacf68cbb19970f0  research/work-items/RE-002-node115-wave20-mono-link/linked-comparison.json
+0x38ee570 object and ELF FDE lengths 76 76
+0x38ee690 object and ELF FDE lengths 76 76
+0x38ee570 object and ELF FDE lengths 76 76
+0x38ee690 object and ELF FDE lengths 76 76
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds 5e39f87a0584ee4776c5f2e9932cc19259fc908b9926f688417dd90808f6f246
+default threshold {'0x38ee570': 102, '0x38ee690': 102}
+0x38ee570 0x38ee68c raw 251 / 284 outside fields equal 244 LSDA ff9b25011f5508e101005d610000be0105810200c30141000084020a9602018e020e00007f00000000000000
+0x458e360 rows 278 target 262 direct raw 226 outside 226
+0x39089d0 rows 938 target 938 unmasked differences 771
+0x38fde50 rows 202 target 112 fields raw 86 outside 84
+0x38f3fb0 rows 95 target 95 rows raw 87 outside 83
+0x38ee690 0x38ee7ac raw 251 / 284 outside fields equal 244 LSDA ff9b25011f5508e101005d610000be0105810200c30141000084020a9602018e020e00007f00000000000000
+0x4591100 rows 278 target 262 direct raw 226 outside 226
+0x39089d0 rows 938 target 938 unmasked differences 771
+0x38fdec0 rows 202 target 112 fields raw 85 outside 84
+0x38f4010 rows 95 target 95 rows raw 87 outside 83
+prior linked iterator {'packet': 'RE-002-node115-wave20-mono-link', 'id': 'node115-w20-sysroot-mono-39089d0', 'offset': 192527, 'length': 938, 'sha256': '2af0d3b1d7c1e8e2cce1af9e2eef284c505c6df281ed19f67f2e5b014faeebfb'}
+PASS contexts, operands, CFI, LSDA, every byte flipped, shift and both length controls
