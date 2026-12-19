@@ -497,6 +497,10 @@ def decode(read, va):
         if two == 0x6E and opsize and not wide:
             reg, rm = modrm()
             return finish("movd", ("x", reg), rm, 4)
+        if two == 0xC4 and opsize:
+            reg, rm = modrm()  # pinsrw xmm, r32/m16, imm8: rm is a general register or memory
+            value = immediate(1) & 0xFF
+            return finish("pinsrw", ("x", reg), rm, 2, target=value)
         if two == 0x70 and (opsize or repne):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1126,6 +1130,9 @@ class Machine:
             self.xmm[row.a[1]] = (left & MASK[4]) | (right & MASK[4]) << 32 | ((left >> 32) & MASK[4]) << 64 | ((right >> 32) & MASK[4]) << 96
         elif op == "movd":
             self.xmm[row.a[1]] = self.get(row.b, 4)
+        elif op == "pinsrw":
+            shift = 16 * (row.target & 7)
+            self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
         elif op == "punpcklbw":
             left, right = self.xmm[row.a[1]].to_bytes(16, "little"), self.vector(row.b).to_bytes(16, "little")
             self.xmm[row.a[1]] = int.from_bytes(bytes(byte for pair in zip(left[:8], right[:8]) for byte in pair), "little")

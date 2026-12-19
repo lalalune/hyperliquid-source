@@ -39,9 +39,13 @@ use crate::forwarder::{
 };
 use crate::gas_price::{gas_price_quote, ParentGas};
 use crate::limiter::{
-    validate_log_filter_limits, ExpensiveCallLimiter, LimiterSelector, PermitOutcome,
-    LOG_FILTER_LIMIT_ERROR,
+    log_range_charge, log_scan_needs_permit, validate_log_filter_limits, ExpensiveCallLimiter,
+    LimiterSelector, PermitOutcome, LOG_BLOCK_RANGE_ERROR, LOG_FILTER_LIMIT_ERROR,
+    MAX_FILTER_ITEMS, MAX_LOG_BLOCK_RANGE, RATE_LIMITED_CODE, RATE_LIMITED_MESSAGE,
 };
+
+/// Code of the EthApiError `HeaderNotFound` arm (`0x5bdc158`, kind 7 with `.rodata` `0x452880`).
+pub const BLOCK_NOT_FOUND_CODE: i32 = -32001;
 use crate::method_router::{
     MethodRouter, EVM_RPC_CORE_METHODS, EVM_RPC_EXTRA_METHODS, EVM_RPC_WRITE_FORWARD_METHOD,
     JSONRPC_INTERNAL_ERROR, JSONRPC_INVALID_PARAMS, JSONRPC_INVALID_REQUEST,
@@ -285,6 +289,10 @@ pub struct InMemoryEvmRpcBackend {
     pub forwarded_raw_txs: Vec<Vec<u8>>,
     pub call_result_override: Option<Result<Vec<u8>, String>>,
     pub estimate_gas_override: Option<Result<u64, String>>,
+    /// Units `eth_getLogs` charged to the client's range limiter (`0x2502740`), oldest first.
+    pub log_range_charges: Vec<u64>,
+    /// Offline answer of that limiter: `true` rejects every charge (`rate limited`, -32005).
+    pub reject_log_range_charges: bool,
     /// Base-fee parameter kind of the chain spec, resolved for the fee-history next-block base
     /// fee by the lookup `0x2a212d6..0x2a21414` at the last block's timestamp. Default:
     /// [`BaseFeeParamsKind::HYPEREVM`], the constant (8, 2) of all four #115 chain specs.
@@ -318,6 +326,8 @@ impl InMemoryEvmRpcBackend {
             forwarded_raw_txs: Vec::new(),
             call_result_override: None,
             estimate_gas_override: None,
+            log_range_charges: Vec::new(),
+            reject_log_range_charges: false,
             base_fee_params: BaseFeeParamsKind::HYPEREVM,
             fork_conditions: BTreeMap::new(),
         }
@@ -998,23 +1008,30 @@ impl EvmRpcServer {
         outcome
     }
 
+    /// `eth_getLogs` after the #115 poll `0x2a2cb70` (interpreted in
+    /// `research/work-items/RE-011-i3922-get-logs-limits`): the five set limits, then the block
+    /// bounds (`fromBlock` resolved first), the reversed-range and span checks, the range charge for
+    /// spans of 10 or more, and the filter permit only for spans above 4.
     fn handle_eth_get_logs(&mut self, params: &[JsonVal]) -> Result<String, RpcError> {
         let Some(filter @ JsonVal::Object(_)) = params.first() else {
             return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
         };
-        let mut addrs: Vec<[u8; 20]> = Vec::new();
+        // Each position is a hash set in #115, so the limits count distinct values.
+        let mut addrs: BTreeSet<[u8; 20]> = BTreeSet::new();
         if let Some(addr_v) = filter.get_field("address") {
             match addr_v {
-                JsonVal::Str(s) => addrs.push(
-                    parse_address_str(s)
-                        .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
-                ),
+                JsonVal::Str(s) => {
+                    addrs.insert(
+                        parse_address_str(s)
+                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
+                    );
+                }
                 JsonVal::Array(arr) => {
                     for item in arr {
                         let s = item
                             .as_str()
                             .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-                        addrs.push(
+                        addrs.insert(
                             parse_address_str(s)
                                 .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
                         );
@@ -1024,8 +1041,7 @@ impl EvmRpcServer {
                 _ => return Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
             }
         }
-        let mut topic_counts = [0usize; 4];
-        let mut topic_filters: [Vec<[u8; 32]>; 4] = Default::default();
+        let mut topic_filters: [BTreeSet<[u8; 32]>; 4] = Default::default();
         if let Some(topics_v) = filter.get_field("topics") {
             let Some(arr) = topics_v.as_array() else {
                 return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
@@ -1039,8 +1055,7 @@ impl EvmRpcServer {
                     JsonVal::Str(s) => {
                         let h = parse_hash32_str(s)
                             .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-                        topic_filters[pos].push(h);
-                        topic_counts[pos] = 1;
+                        topic_filters[pos].insert(h);
                     }
                     JsonVal::Array(sub) => {
                         for item in sub {
@@ -1049,32 +1064,52 @@ impl EvmRpcServer {
                                 .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
                             let h = parse_hash32_str(s)
                                 .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-                            topic_filters[pos].push(h);
+                            topic_filters[pos].insert(h);
                         }
-                        topic_counts[pos] = topic_filters[pos].len();
                     }
                     _ => return Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
                 }
             }
         }
+        // The block option is decoded with the filter, before any limit is checked.
+        let bounds = log_filter_bounds(filter)?;
+        let topic_counts = topic_filters.each_ref().map(BTreeSet::len);
         if !validate_log_filter_limits(addrs.len(), topic_counts) {
-            return Err(RpcError::invalid_params(LOG_FILTER_LIMIT_ERROR));
+            return Err(RpcError::invalid_params(format!(
+                "{LOG_FILTER_LIMIT_ERROR} {MAX_FILTER_ITEMS}"
+            )));
         }
 
-        let from_block = match filter.get_field("fromBlock") {
-            Some(v) => self.backend.resolve_block_param(v)?,
-            None => self.backend.latest_block_number(),
+        let (from_block, to_block) = match bounds {
+            LogBounds::Hash(hash) => {
+                let number = self.backend.hash_to_number.get(&hash).copied().ok_or_else(|| {
+                    block_not_found(&format!("hash {}", encode_0x_bytes(&hash)))
+                })?;
+                (number, number)
+            }
+            LogBounds::Range(from, to) => {
+                let from = self.log_bound(from)?;
+                (from, self.log_bound(to)?)
+            }
         };
-        let to_block = match filter.get_field("toBlock") {
-            Some(v) => self.backend.resolve_block_param(v)?,
-            None => self.backend.latest_block_number(),
+        let Some(span) = to_block.checked_sub(from_block) else {
+            return Err(RpcError::invalid_params("invalid block range"));
         };
-        if from_block > to_block {
-            return Err(RpcError::invalid_params("fromBlock > toBlock"));
+        if span > MAX_LOG_BLOCK_RANGE {
+            return Err(RpcError::invalid_params(format!(
+                "{LOG_BLOCK_RANGE_ERROR} {MAX_LOG_BLOCK_RANGE}"
+            )));
         }
-
-        if self.limiter.try_acquire(LimiterSelector::FilterLogs) != PermitOutcome::Acquired {
-            return Err(RpcError::server("expensive call rate limit exceeded"));
+        if let Some(units) = log_range_charge(span) {
+            self.backend.log_range_charges.push(units);
+            if self.backend.reject_log_range_charges {
+                return Err(RpcError::new(RATE_LIMITED_CODE, RATE_LIMITED_MESSAGE));
+            }
+        }
+        let permit = log_scan_needs_permit(span);
+        if permit && self.limiter.try_acquire(LimiterSelector::FilterLogs) != PermitOutcome::Acquired
+        {
+            return Err(RpcError::new(RATE_LIMITED_CODE, RATE_LIMITED_MESSAGE));
         }
         let mut out = String::from("[");
         let mut first = true;
@@ -1104,10 +1139,21 @@ impl EvmRpcServer {
             out.push_str(&format_log_json(log));
         }
         out.push(']');
-        self.limiter.release(LimiterSelector::FilterLogs);
+        if permit {
+            self.limiter.release(LimiterSelector::FilterLogs);
+        }
         Ok(out)
     }
 
+    /// Resolver `0x232df90` for one `eth_getLogs` bound: absent and latest, finalized or safe give
+    /// the head, earliest gives 0, a number is kept as given and pending has no block.
+    fn log_bound(&self, bound: Option<NumberSelector>) -> Result<u64, RpcError> {
+        match bound {
+            None => Ok(self.backend.latest_block_number()),
+            Some(sel) if sel.raw_mode == 4 => Err(block_not_found("pending")),
+            Some(sel) => Ok(self.backend.resolve_number_selector(sel)),
+        }
+    }
     fn format_block_json(&self, b: &RpcBlock, full_txs: bool) -> String {
         let txs_json = if full_txs {
             let mut s = String::from("[");
@@ -1377,6 +1423,40 @@ fn format_hash_array(hashes: &[[u8; 32]]) -> String {
     }
     out.push(']');
     out
+}
+
+/// Block option of an `eth_getLogs` filter: a hash, or a `fromBlock`/`toBlock` pair where `None`
+/// is an absent bound.
+enum LogBounds {
+    Hash([u8; 32]),
+    Range(Option<NumberSelector>, Option<NumberSelector>),
+}
+
+fn log_filter_bounds(filter: &JsonVal) -> Result<LogBounds, RpcError> {
+    let bound = |key| match filter.get_field(key) {
+        None | Some(JsonVal::Null) => Ok(None),
+        Some(JsonVal::Str(text)) => parse_number_text(text)
+            .map(Some)
+            .map_err(|_| RpcError::invalid_params(MSG_INVALID_PARAMS)),
+        Some(_) => Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
+    };
+    let (from, to) = (bound("fromBlock")?, bound("toBlock")?);
+    match filter.get_field("blockHash") {
+        None | Some(JsonVal::Null) => Ok(LogBounds::Range(from, to)),
+        // `.rodata` 0x5f3e66: a hash with either bound is a decode error (reply text not interpreted).
+        Some(_) if from.is_some() || to.is_some() => {
+            Err(RpcError::invalid_params(MSG_INVALID_PARAMS))
+        }
+        Some(JsonVal::Str(text)) => parse_hash32_str(text)
+            .map(LogBounds::Hash)
+            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS)),
+        Some(_) => Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
+    }
+}
+
+/// EthApiError `HeaderNotFound` as converted by `0x5bdbf30`: -32001, `block not found: {id}`.
+fn block_not_found(id: &str) -> RpcError {
+    RpcError::new(BLOCK_NOT_FOUND_CODE, format!("block not found: {id}"))
 }
 
 fn encode_0x_bytes(bytes: &[u8]) -> String {

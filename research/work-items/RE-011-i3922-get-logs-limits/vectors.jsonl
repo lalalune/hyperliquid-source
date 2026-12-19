@@ -1,0 +1,48 @@
+{"charge": null, "input": {"from": 10, "sets": [1000, 0, 0, 0, 0], "to": 10}, "name": "set0-1000", "outcome": "scan", "permit_polls": 0}
+{"charge": null, "code": -32602, "data_tag": 2, "input": {"from": 10, "sets": [1001, 0, 0, 0, 0], "to": 10}, "kind": 5, "message": "query exceeds max addresses or topics per position 1000", "name": "set0-1001", "outcome": "error", "permit_polls": 0}
+{"charge": null, "input": {"from": 10, "sets": [0, 1000, 0, 0, 0], "to": 10}, "name": "set1-1000", "outcome": "scan", "permit_polls": 0}
+{"charge": null, "code": -32602, "data_tag": 2, "input": {"from": 10, "sets": [0, 1001, 0, 0, 0], "to": 10}, "kind": 5, "message": "query exceeds max addresses or topics per position 1000", "name": "set1-1001", "outcome": "error", "permit_polls": 0}
+{"charge": null, "input": {"from": 10, "sets": [0, 0, 1000, 0, 0], "to": 10}, "name": "set2-1000", "outcome": "scan", "permit_polls": 0}
+{"charge": null, "code": -32602, "data_tag": 2, "input": {"from": 10, "sets": [0, 0, 1001, 0, 0], "to": 10}, "kind": 5, "message": "query exceeds max addresses or topics per position 1000", "name": "set2-1001", "outcome": "error", "permit_polls": 0}
+{"charge": null, "input": {"from": 10, "sets": [0, 0, 0, 1000, 0], "to": 10}, "name": "set3-1000", "outcome": "scan", "permit_polls": 0}
+{"charge": null, "code": -32602, "data_tag": 2, "input": {"from": 10, "sets": [0, 0, 0, 1001, 0], "to": 10}, "kind": 5, "message": "query exceeds max addresses or topics per position 1000", "name": "set3-1001", "outcome": "error", "permit_polls": 0}
+{"charge": null, "input": {"from": 10, "sets": [0, 0, 0, 0, 1000], "to": 10}, "name": "set4-1000", "outcome": "scan", "permit_polls": 0}
+{"charge": null, "code": -32602, "data_tag": 2, "input": {"from": 10, "sets": [0, 0, 0, 0, 1001], "to": 10}, "kind": 5, "message": "query exceeds max addresses or topics per position 1000", "name": "set4-1001", "outcome": "error", "permit_polls": 0}
+{"charge": null, "input": {"from": 1, "sets": [1000, 1000, 1000, 1000, 1000], "to": 2}, "name": "sets-all-1000", "outcome": "scan", "permit_polls": 0}
+{"charge": null, "code": -32602, "data_tag": 2, "input": {"from": 1, "sets": [0, 0, 0, 0, 18446744073709551615], "to": 2}, "kind": 5, "message": "query exceeds max addresses or topics per position 1000", "name": "set-u64-max", "outcome": "error", "permit_polls": 0}
+{"charge": null, "code": -32602, "data_tag": 2, "input": {"from": "pending", "sets": [1001, 0, 0, 0, 0], "to": 6}, "kind": 5, "message": "query exceeds max addresses or topics per position 1000", "name": "set-limit-before-pending", "outcome": "error", "permit_polls": 0}
+{"charge": null, "input": {"from": 100, "to": 100}, "name": "span-0", "outcome": "scan", "permit_polls": 0}
+{"charge": null, "input": {"from": 100, "to": 101}, "name": "span-1", "outcome": "scan", "permit_polls": 0}
+{"charge": null, "input": {"from": 100, "to": 104}, "name": "span-4", "outcome": "scan", "permit_polls": 0}
+{"charge": null, "input": {"from": 100, "to": 105}, "name": "span-5", "outcome": "permit-pending", "permit_polls": 1}
+{"charge": null, "input": {"from": 100, "to": 109}, "name": "span-9", "outcome": "permit-pending", "permit_polls": 1}
+{"charge": 1, "input": {"from": 100, "to": 110}, "name": "span-10", "outcome": "permit-pending", "permit_polls": 1}
+{"charge": 1, "input": {"from": 100, "to": 114}, "name": "span-14", "outcome": "permit-pending", "permit_polls": 1}
+{"charge": 2, "input": {"from": 100, "to": 115}, "name": "span-15", "outcome": "permit-pending", "permit_polls": 1}
+{"charge": 198, "input": {"from": 100, "to": 1099}, "name": "span-999", "outcome": "permit-pending", "permit_polls": 1}
+{"charge": 199, "input": {"from": 100, "to": 1100}, "name": "span-1000", "outcome": "permit-pending", "permit_polls": 1}
+{"charge": null, "code": -32602, "data_tag": 2, "input": {"from": 100, "to": 1101}, "kind": 5, "message": "query exceeds max block range 1000", "name": "span-1001", "outcome": "error", "permit_polls": 0}
+{"charge": null, "code": -32602, "data_tag": 2, "input": {"from": 100, "to": 5100}, "kind": 5, "message": "query exceeds max block range 1000", "name": "span-5000", "outcome": "error", "permit_polls": 0}
+{"charge": null, "code": -32602, "data_tag": 2, "input": {"from": 101, "to": 100}, "kind": 5, "message": "invalid block range", "name": "reversed-by-one", "outcome": "error", "permit_polls": 0}
+{"charge": 1, "code": -32005, "data_tag": 2, "input": {"charge_rejects": true, "from": 100, "to": 110}, "kind": 7, "message": "rate limited", "name": "span-10-charge-rejected", "outcome": "error", "permit_polls": 0}
+{"charge": 199, "code": -32005, "data_tag": 2, "input": {"charge_rejects": true, "from": 0, "to": 1000}, "kind": 7, "message": "rate limited", "name": "span-1000-charge-rejected", "outcome": "error", "permit_polls": 0}
+{"charge": null, "input": {"from": 100, "permit": "acquired", "to": 105}, "name": "span-5-permit-acquired", "outcome": "scan", "permit_polls": 1}
+{"charge": null, "code": -32005, "data_tag": 2, "input": {"from": 100, "permit": "rejected", "to": 105}, "kind": 7, "message": "rate limited", "name": "span-5-permit-rejected", "outcome": "error", "permit_polls": 1}
+{"charge": 199, "code": -32005, "data_tag": 2, "input": {"from": 0, "permit": "rejected", "to": 1000}, "kind": 7, "message": "rate limited", "name": "span-1000-permit-rejected", "outcome": "error", "permit_polls": 1}
+{"charge": null, "input": {"from": null, "to": null}, "name": "defaults", "outcome": "scan", "permit_polls": 0}
+{"charge": null, "input": {"from": "latest", "to": null}, "name": "from-latest", "outcome": "scan", "permit_polls": 0}
+{"charge": null, "code": -32602, "data_tag": 2, "input": {"from": 0, "to": "latest"}, "kind": 5, "message": "query exceeds max block range 1000", "name": "to-latest", "outcome": "error", "permit_polls": 0}
+{"charge": null, "input": {"from": "finalized", "to": null}, "name": "from-finalized", "outcome": "scan", "permit_polls": 0}
+{"charge": null, "code": -32602, "data_tag": 2, "input": {"from": 0, "to": "finalized"}, "kind": 5, "message": "query exceeds max block range 1000", "name": "to-finalized", "outcome": "error", "permit_polls": 0}
+{"charge": null, "input": {"from": "safe", "to": null}, "name": "from-safe", "outcome": "scan", "permit_polls": 0}
+{"charge": null, "code": -32602, "data_tag": 2, "input": {"from": 0, "to": "safe"}, "kind": 5, "message": "query exceeds max block range 1000", "name": "to-safe", "outcome": "error", "permit_polls": 0}
+{"charge": null, "code": -32602, "data_tag": 2, "input": {"from": "earliest", "to": null}, "kind": 5, "message": "query exceeds max block range 1000", "name": "from-earliest", "outcome": "error", "permit_polls": 0}
+{"charge": null, "input": {"from": 0, "to": "earliest"}, "name": "to-earliest", "outcome": "scan", "permit_polls": 0}
+{"charge": null, "code": -32001, "data_tag": 2, "input": {"from": "pending", "to": null}, "kind": 7, "message": "block not found: pending", "name": "from-pending", "outcome": "error", "permit_polls": 0}
+{"charge": null, "code": -32001, "data_tag": 2, "input": {"from": 0, "to": "pending"}, "kind": 7, "message": "block not found: pending", "name": "to-pending", "outcome": "error", "permit_polls": 0}
+{"charge": null, "code": -32602, "data_tag": 2, "input": {"from": "earliest", "to": "latest"}, "kind": 5, "message": "query exceeds max block range 1000", "name": "earliest-to-latest", "outcome": "error", "permit_polls": 0}
+{"charge": null, "input": {"from": 1000005, "to": 1000006}, "name": "beyond-head", "outcome": "scan", "permit_polls": 0}
+{"charge": null, "code": -32001, "data_tag": 2, "input": {"from": 9, "to": "pending"}, "kind": 7, "message": "block not found: pending", "name": "pending-after-number", "outcome": "error", "permit_polls": 0}
+{"charge": null, "hash_queries": ["1111111111111111111111111111111111111111111111111111111111111111"], "input": {"hash": "1111111111111111111111111111111111111111111111111111111111111111", "hashes": {"1111111111111111111111111111111111111111111111111111111111111111": 42}}, "name": "hash-known", "outcome": "scan", "permit_polls": 0}
+{"charge": null, "code": -32001, "data_tag": 2, "hash_queries": ["1111111111111111111111111111111111111111111111111111111111111111"], "input": {"hash": "1111111111111111111111111111111111111111111111111111111111111111"}, "kind": 7, "message": "block not found: hash 0x1111111111111111111111111111111111111111111111111111111111111111", "name": "hash-unknown", "outcome": "error", "permit_polls": 0}
+{"charge": null, "code": -32602, "data_tag": 2, "input": {"hash": "1111111111111111111111111111111111111111111111111111111111111111", "hashes": {"1111111111111111111111111111111111111111111111111111111111111111": 42}, "sets": [0, 0, 1001, 0, 0]}, "kind": 5, "message": "query exceeds max addresses or topics per position 1000", "name": "hash-over-limit", "outcome": "error", "permit_polls": 0}
