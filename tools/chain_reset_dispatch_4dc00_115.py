@@ -127,8 +127,21 @@ def run(first_object, second_object, third_value, fourth_struct,
     lookup_result = lookup(third_value)
     trace.append(("lookup", third_value))
 
+    # The link is re-read after dispose, so dispose can relink the
+    # chain to a node the pre-walk never saw -- or back to one
+    # already torn down, which the pre-walk cycle guard cannot see
+    # and which would otherwise tear the same nodes down forever.
+    # Re-check membership and the string capacities at each node
+    # the teardown actually reaches, before disposing it.
+    torn_down = set()
     node = fourth_struct.head
     while node is not None:
+        if id(node) in torn_down:
+            raise ModelError("cycle in chain")
+        torn_down.add(id(node))
+        for string in (node.string40, node.string20):
+            if not _inline_flag(string.inline):
+                _exact(string.capacity, "string capacity", MASK64)
         argument = node.field18
         dispose(argument)
         trace.append(("dispose", argument))
@@ -157,12 +170,17 @@ def run(first_object, second_object, third_value, fourth_struct,
         acquire_arg = (first_object + 0x700) & MASK64
         acquire(acquire_arg)
         trace.append(("acquire", acquire_arg))
-        value = dispatch(produced.field8d8, lookup_result,
-                         third_value, fourth_struct)
-        trace.append(("dispatch", produced.field8d8, lookup_result,
-                      third_value, fourth_struct))
-        release(acquire_arg)
-        trace.append(("release", acquire_arg))
+        # The acquire/release pair wraps the dispatch: release runs
+        # even when the dispatch callee raises, so the acquired
+        # state is never leaked on the exception path.
+        try:
+            value = dispatch(produced.field8d8, lookup_result,
+                             third_value, fourth_struct)
+            trace.append(("dispatch", produced.field8d8, lookup_result,
+                          third_value, fourth_struct))
+        finally:
+            release(acquire_arg)
+            trace.append(("release", acquire_arg))
         # MOV EAX,EBX before release, then MOV EBX,EAX (AT&T order).
         return _exact(value, "dispatch return", 0xFFFFFFFF), trace
     value = dispatch(produced.field8d8, lookup_result,
