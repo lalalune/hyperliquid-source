@@ -6,11 +6,11 @@ compiled functions with complete functions of hl-node #115 (SHA-256 `a6e2897c...
 
 | Result | Count |
 |---|---|
-| Complete functions equal outside relocation fields | 190 (146,027 bytes) |
-| Bytes also equal without masking | 135,364 |
-| Distinct compiled bodies | 97 |
+| Complete functions equal outside relocation fields | 215 (170,881 bytes) |
+| Bytes also equal without masking | 158,687 |
+| Distinct compiled bodies | 115 |
 | Functions where several K, V pairs compile to the same code | 46 |
-| Callees whose own compiled body was compared / is equal | 1,097 / 846 |
+| Callees whose own compiled body was compared / is equal | 1,283 / 983 |
 
 Each function has the length of a complete `.eh_frame` function, the same bytes outside its relocation fields, and
 operands that name the right kind of object: constants, strings and jump tables are compared by content, calls must land
@@ -36,6 +36,13 @@ saved bodies and checks that one flipped byte per function is rejected; the oper
   `Unobserved12` (`[u32; 3]`) is a layout stand-in for the 12-byte value, not an identification of the value type.
   Rows readers of a zero-sized row need serde's `cautious` rule (no preallocation for zero-sized elements), now in
   `harness/m/src/read.rs`; `RE-001-node115-foundation-json-no-voter`, which builds this crate, replays unchanged.
+- The node holds the state decoders twice. In the second copy (about `0x596…–0x59c…`) a zero length hint stores the
+  register that holds the capacity instead of the constant 0, as `RE-005-i3912-l1map-rmp-visitors` found: the row vector
+  is allocated by a function of another module, which LLVM inlines only after the ThinLTO import. `harness/m2`
+  (crate `state_map_b`) is `harness/m` with that allocation moved to `prealloc.rs`, and `harness/l2` (crate
+  `alt_state_decode_b`) reads the same records' maps through it. Windows whose symbol comes from that crate are those
+  second-copy readers; the label names the key and value types only. The function name and module of the allocator are
+  mine.
 - Three extents that main held only as automatic copy entries (`node115-dcopy-27c5680`, `node115-xcopy-2814490`,
   `node115-xcopy-59c69e0`) are registered here from compiled source instead.
 - The final link ignores unresolved jemalloc symbols. The linked program is not used, only the post-ThinLTO objects.
