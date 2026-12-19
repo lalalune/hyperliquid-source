@@ -378,6 +378,47 @@ def test_malformed_size_refused_before_mmap_or_mutation():
                 arena.chunks) == before
 
 
+def test_duck_qwords_and_missing_slots_refuse_before_mutation():
+    # Hook results and tracker/field qwords are read at native
+    # width: a bool/float spelling must not alias a region
+    # address or the dormancy qwords, and a slot deleted after
+    # construction refuses before the append lands.
+    hooks, calls = make_hooks()
+    hooks.mmap = lambda size, prot, flags: True
+    arena = make_arena(hooks, [3], used=100)
+    before = (arena.finish_cur, arena.used, arena.elements())
+    try:
+        arena.grow(0x2000)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool mmap result accepted")
+    assert (arena.finish_cur, arena.used, arena.elements()) == before
+    hooks, calls = make_hooks()
+    tracker = NotifyTracker(head=0x90000, counter=10, head_first=1)
+    del tracker.head_first
+    arena = make_arena(hooks, [3], used=100, notify=tracker)
+    before = (arena.finish_cur, arena.used, arena.elements())
+    try:
+        arena.grow(0x2000)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("missing tracker slot not refused")
+    assert (arena.finish_cur, arena.used, arena.elements()) == before
+    # The produced region is unmapped by the cleanup pad.
+    assert ("munmap", REGION, 0x2000) in calls
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [3])
+    del arena.finish_cur
+    try:
+        arena.grow(0x2000)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("missing finish_cur slot not refused")
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
