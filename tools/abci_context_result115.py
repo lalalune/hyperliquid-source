@@ -298,6 +298,8 @@ def read_va(data, sec_rows, va, size, executable=False):
 
 
 def instruction_scope(va, length):
+    if type(va) is not int or type(length) is not int:
+        raise ValueError('scope operands must be exact int')
     return ('selected' if any(start <= va and va + length <= end
                               for _, start, end in FUNCTIONS) else 'context')
 
@@ -344,6 +346,8 @@ def pinned_read(read, va, size):
 
 
 def operand_value(read, va, prefix, width):
+    if type(va) is not int or type(width) is not int:
+        raise ValueError('operand address and width must be exact int')
     marker = bytes.fromhex(prefix)
     if width not in (1, 4, 8):
         raise ValueError('unsupported operand width')
@@ -354,6 +358,8 @@ def operand_value(read, va, prefix, width):
 
 
 def relative_target(read, va, branch=False):
+    if type(va) is not int or type(branch) is not bool:
+        raise ValueError('transfer address must be exact int and branch exact bool')
     prefix = pinned_read(read, va, 1)[0]
     if prefix == 0x0f:
         raw = pinned_read(read, va, 6)
