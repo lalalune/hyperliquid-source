@@ -811,7 +811,7 @@ impl EvmRpcServer {
             "eth_getTransactionReceipt" => {
                 let hash = parse_hash32_param(params.first())?;
                 Ok(match self.backend.receipts.get(&hash) {
-                    Some(r) => format_receipt_json(r),
+                    Some(r) => self.backend.receipt_reply(r)?,
                     None => "null".to_string(),
                 })
             }
@@ -829,7 +829,7 @@ impl EvmRpcServer {
                         if i != 0 {
                             out.push(',');
                         }
-                        out.push_str(&format_receipt_json(r));
+                        out.push_str(&self.backend.receipt_reply(r)?);
                     }
                 }
                 out.push(']');
@@ -1316,9 +1316,78 @@ pub fn format_log_json(log: &RpcLog) -> String {
     )
 }
 
-fn format_receipt_json(r: &RpcReceipt) -> String {
+/// The #115 receipt assembler `0x171f7e0` (inlined `z_forks/reth-rpc-eth-types/src/utils.rs`,
+/// RE-011-i3922-receipt-logs): walks the first `index` receipt rows of the block, given as
+/// `(cumulative_gas_used, log_count)`, and returns the last visited row's cumulative gas and
+/// the sum of their log counts. Index 0 or no rows gives `(0, 0)`; an index past the rows
+/// stops at the last row. The sum is a checked add (`add`/`jb` at `0x171f960`); `None` is the
+/// overflow that panics at `utils.rs:19:13` in #115.
+pub fn receipt_prefix(index: u64, rows: &[(u64, u64)]) -> Option<(u64, u64)> {
+    let take = usize::try_from(index).unwrap_or(usize::MAX);
+    let mut prior_cumulative = 0u64;
+    let mut first_log_index = 0u64;
+    for &(cumulative, log_count) in rows.iter().take(take) {
+        prior_cumulative = cumulative;
+        first_log_index = first_log_index.checked_add(log_count)?;
+    }
+    Some((prior_cumulative, first_log_index))
+}
+
+/// The #115 receipt log map `0x17177d0` (called from the builder `0x16c1830` at `0x16c2ea9`,
+/// RE-011-i3922-receipt-logs): every log of a receipt reply gets `blockHash`, `blockNumber`,
+/// `blockTimestamp` (always present: tag 1 at `0x1717996`), `transactionHash` and
+/// `transactionIndex` from the transaction's block metadata, `removed: false` (`0x1717a43`)
+/// and consecutive `logIndex` values from `first_log_index`, incremented with saturation at
+/// `u64::MAX` (`inc`/`cmove` at `0x1717945`).
+pub fn receipt_rpc_logs(r: &RpcReceipt, block_timestamp: u64, first_log_index: u64) -> Vec<RpcLog> {
+    let mut next = first_log_index;
+    r.logs
+        .iter()
+        .map(|log| {
+            let log_index = next;
+            next = next.saturating_add(1);
+            RpcLog {
+                block_number: r.block_number,
+                block_hash: r.block_hash,
+                tx_hash: Some(r.tx_hash),
+                tx_index: r.tx_index,
+                log_index,
+                block_timestamp: Some(block_timestamp),
+                removed: false,
+                ..log.clone()
+            }
+        })
+        .collect()
+}
+
+impl InMemoryEvmRpcBackend {
+    /// One `eth_getTransactionReceipt` / `eth_getBlockReceipts` element as #115 assembles it
+    /// (RE-011-i3922-receipt-logs): with the receipt's block stored, `gasUsed` is the
+    /// cumulative gas minus the prior row's, clamped at zero (`sub`/`cmovae` at `0x171f9b2`),
+    /// and the logs come from [`receipt_rpc_logs`] with the block timestamp and the first log
+    /// index of [`receipt_prefix`]. Without the block the stored receipt is written as is.
+    /// Assumption: the log-count overflow (a panic in #115) replies `Internal error`.
+    pub fn receipt_reply(&self, r: &RpcReceipt) -> Result<String, RpcError> {
+        let Some(block) = self.blocks_by_number.get(&r.block_number).filter(|b| b.hash == r.block_hash)
+        else {
+            return Ok(format_receipt_json(r, &r.logs, r.gas_used));
+        };
+        let rows: Vec<(u64, u64)> = block
+            .tx_hashes
+            .iter()
+            .map_while(|h| self.receipts.get(h))
+            .map(|row| (row.cumulative_gas_used, row.logs.len() as u64))
+            .collect();
+        let (prior_cumulative, first_log_index) = receipt_prefix(r.tx_index, &rows)
+            .ok_or_else(|| RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR))?;
+        let logs = receipt_rpc_logs(r, block.timestamp, first_log_index);
+        Ok(format_receipt_json(r, &logs, r.cumulative_gas_used.saturating_sub(prior_cumulative)))
+    }
+}
+
+fn format_receipt_json(r: &RpcReceipt, logs: &[RpcLog], gas_used: u64) -> String {
     let mut logs_json = String::from("[");
-    for (i, log) in r.logs.iter().enumerate() {
+    for (i, log) in logs.iter().enumerate() {
         if i != 0 {
             logs_json.push(',');
         }
@@ -1340,7 +1409,7 @@ fn format_receipt_json(r: &RpcReceipt) -> String {
         r.tx_index,
         encode_0x_bytes(&r.block_hash),
         r.block_number,
-        r.gas_used,
+        gas_used,
     )
 }
 
