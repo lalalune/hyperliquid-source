@@ -1,0 +1,32 @@
+$ python3 -B research/work-items/RE-004-node115-fees-data-objects/builders/build_compare.py
+{"tag": "fees-builder-vtables-split", "objects": 21, "paired_compiled_functions": 379, "node_functions": 2154, "node_functions_with_data": {"different": 529, "equal": 342, "callee": 61, "open": 6}, "bytes": {"callee .data.rel.ro": 2944, "equal .data": 2440, "equal .data.rel.ro": 4976, "equal .rodata": 16958, "open .rodata": 112}}
+{"tag": "fees-builder-vtables-single", "objects": 20, "paired_compiled_functions": 378, "node_functions": 2152, "node_functions_with_data": {"equal": 339, "callee": 63, "open": 6, "different": 528}, "bytes": {"callee .data.rel.ro": 3008, "equal .data": 2440, "equal .data.rel.ro": 4912, "equal .rodata": 16948, "open .rodata": 112}}
+0x64503a0 equal | single crate: callee
+0x64526c0 equal | single crate: equal
+0x6452ba8 equal | single crate: equal
+0x6452bc8 callee | single crate: callee
+0x2d48450 callee | single crate: callee
+0x2d48b00 equal | single crate: callee
+0x4301aa0 equal | single crate: not paired
+0x2e21fb0 equal | single crate: equal
+0x2c7c7e0 equal | single crate: equal
+0x22f4a30 not paired | single crate: not paired
+
+$ relocations of our <&Vec<SubBuilder> as Debug>::fmt (split build, fp_debug_bo object; nm size, then relocation kinds)
+0000000000000202 t _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hf0b45131ce71ba0dE
+      2 R_X86_64_PC32	anon.58baeeae7d5fe476157d296c9f08f803.102.llvm-0x4
+      1 R_X86_64_PC32	anon.58baeeae7d5fe476157d296c9f08f803.151.llvm-0x4
+      1 R_X86_64_PC32	anon.58baeeae7d5fe476157d296c9f08f803.37.llvm-0x4
+      2 R_X86_64_PC32	anon.58baeeae7d5fe476157d296c9f08f803.40.llvm-0x4
+      1 R_X86_64_PC32	anon.58baeeae7d5fe476157d296c9f08f803.43.llvm-0x4
+      1 R_X86_64_PC32	anon.58baeeae7d5fe476157d296c9f08f803.65.llvm-0x4
+      4 R_X86_64_PLT32	.text._ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h6136ccbffa75218cE-0x4
+
+$ python3 -B research/work-items/RE-004-node115-fees-data-objects/builders/check.py
+decoded vtables: 4; equal with Addr in its own crate: 3 (0x64503a0 0x64526c0 0x6452ba8); one-crate control: 2; still callee-differs: 0x6452bc8 (0x22f4a30 <&Vec<SubBuilder> as Debug>::fmt)
+OK
+
+$ python3 tools/run_tests.py --only tests/test_fees_builder_vtables_115.py
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
