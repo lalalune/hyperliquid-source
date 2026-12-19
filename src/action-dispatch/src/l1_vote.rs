@@ -9,7 +9,7 @@
 //! research/work-items/RE-010-node115-validator-l1-vote-behaviour.
 use crate::selection::{load, ActionView, DispatchError};
 use action_wire::Address;
-use node115_staking::ActiveValidatorStake;
+use node115_staking::{ActiveValidatorStake, DelegationState, ValidatorLifecycleState};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Tag word of variant 0 (`D`); 0x285c314 + 0x1a.
@@ -487,5 +487,62 @@ pub fn tracker_vote<K: Ord, F: Fn(&Address) -> Option<Address>>(
                 voter,
             )
         },
+    )
+}
+
+/// The active-signer map builder 0x4224b30 (slot 0x64e8d08) as the tracker
+/// calls it, at 0x369196d and inside 0x4224130 (0x4224150): with (staking,
+/// chain, staking), so the staking state is its own stake-history row. The row
+/// cap is the live one at staking +0x00 (tag byte, value +0x08; `live_limit`),
+/// the stakes are the live map at +0x10 (`delegations.active_stakes`), and the
+/// protected keys are the chain's (0x46f3fc0 through slot 0x64e5be8, or the
+/// OnceLock at 0x64fdb90 for chain 3; here `state.protected_validators`). The
+/// tracker only tests keys, so this is the key set of node115-staking's
+/// `select_epoch_owners` followed by `signer_weights`: a selected owner's
+/// profile signer (the owner itself without a record, as for protected keys
+/// without one), whatever its scaled weight, zero included. Evidence:
+/// research/work-items/RE-010-node115-vote-tracker-live-signers.
+pub fn live_active_signers(
+    state: &ValidatorLifecycleState,
+    delegations: &DelegationState,
+    live_limit: Option<usize>,
+) -> BTreeSet<Address> {
+    let selected = state.select_epoch_owners(&delegations.active_stakes, live_limit, delegations);
+    state.signer_weights(&selected).into_keys().collect()
+}
+
+/// `tracker_vote` on a live staking state: the stakes at +0x10, the profile
+/// signers of the validator records at +0xd0 and `live_active_signers` for the
+/// active-signer map. An owner that was not selected (row cap, self-delegation
+/// minimum) still gets a weight and may open a new entry when its profile
+/// signer is the signer of a selected owner or a protected key without a
+/// record. Evidence: research/work-items/RE-010-node115-vote-tracker-live-signers.
+#[allow(clippy::too_many_arguments)]
+pub fn tracker_vote_live<K: Ord>(
+    tracked: &mut BTreeMap<K, TrackedVote>,
+    key: K,
+    word: u64,
+    voter: &Address,
+    time: TrackerTime,
+    signer_fraction: f64,
+    state: &ValidatorLifecycleState,
+    delegations: &DelegationState,
+    live_limit: Option<usize>,
+    signer_set: &BTreeSet<Address>,
+) -> Result<bool, DispatchError> {
+    let staking = TrackerStaking {
+        stakes: &delegations.active_stakes,
+        signer_set,
+        signer_of: |owner: &Address| state.validators.get(owner).map(|v| v.profile.signer),
+    };
+    tracker_vote(
+        tracked,
+        key,
+        word,
+        voter,
+        time,
+        signer_fraction,
+        &staking,
+        || live_active_signers(state, delegations, live_limit),
     )
 }
