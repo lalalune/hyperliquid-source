@@ -1,0 +1,343 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+trim
+FDE 0x38dfb50..0x38e00fa node 1450 4f490566d815fba8da0f6ed6b8a7bfa063db7139aa6e38d8edd2be8bb7ef8f38 rust 1483 e6b1fc9628ca6d132309d085fd706658a9dcfbffce2942c15fe03eb274c2ea4a unwind ['range', 'cfa', 'lsda']
+  60 2 12 60 a08cb7fc 0x458830 .Lanon.09d9298dd981ee5835d09120bd94318d.9 0000000000000000080000000000000000000000000000000000000000000000
+  67 2 -4 67 898cb7fc 0x458820 .Lanon.09d9298dd981ee5835d09120bd94318d.9 0000000000000000080000000000000000000000000000000000000000000000
+  186 9 -4 177 9bf8bf02 0x64df4a0 _rjem_sdallocx 0x635de30
+  359 4 -4 342 46e3e2ff 0x370dff0 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17hb2c85922415f23fbE
+  479 4 -4 448 bc1e4d00 0x3db1bd0 _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h33428b17184f1339E
+  490 4 -4 459 b15e3e00 0x3cc5bd0 _ZN6margin7convert17h3d9baace8241f90fE
+  1371 9 -4 1338 7af4bf02 0x64df508 memcpy
+  1417 9 -4 1384 e4f3bf02 0x64df4a0 _rjem_sdallocx 0x635de30
+  1424 2 -4 1391 fdeab802 0x646ebc0 anon.b25786f6a535df21556406174290937d.2 00000000000000005f000000000000005802000030000000 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 600 48
+  1430 9 -4 1397 67f7bf02 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x1680c10
+  1445 4 -4 1412 780a0100 0x38f0b50 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb33d5cec87008165E
+  1463 4 -4 1430 a6120100 0x38f1390 _ZN4core3ptr57drop_in_place$LT$$u5b$margin..Table$u3b$$u20$256$u5d$$GT$17hae4e1ba963c621cbE
+  1471 4 -4 1438 5e09b102 0x63f0a50 _Unwind_Resume
+  1477 9 -4 1444 c8f3bf02 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x1680cab
+FDE 0x370dff0..0x370e114 node 292 eaa0ab7ea7d4bff22d652955b6ba5002279ef5f2675ff6e4dc6aded6ee83d62d rust 292 55822166b7b7d4ba8bc129f36abb59d194cfc3efdbd020e608ad82256a124a91 unwind []
+length raw fields outside (292, 268, 6, 268) candidates 10
+  73 4 -4 73 5333e0ff 0x3511390 _ZN5alloc11collections5btree4node210Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..Edge$GT$16insert_recursing17hc49c03246bac6a71E
+  107 9 -4 107 2114dd02 0x64df480 _rjem_malloc 0x6355830
+  263 9 -4 263 9513dd02 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x141e251
+  270 2 -4 270 bea4d4fc 0x4585c0 anon.2adfe4bfe32dfcb0896632d9d4997898.5 617373657274696f6e206661696c65643a20696478203c204341504143495459
+  277 2 -4 277 776fd502 0x6465080 anon.2adfe4bfe32dfcb0896632d9d4997898.6 00000000000000005b000000000000009e02000009000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 670 9
+  288 9 -4 288 1c16dd02 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x1680e60
+FDE 0x3db1bd0..0x3db1e81 node 689 75ac72ff100f413296ef548ff1cd142643934109a38b597cf93f5a7a8ee0f180 rust 689 1e9314a4c361a4dc54cb39b1de8115c4f08f2b83f70791bd1060828259364e85 unwind []
+length raw fields outside (689, 634, 14, 633) candidates 1
+  54 9 -4 54 8ed87202 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x141e264
+  76 9 -4 76 60d87202 0x64df480 _rjem_malloc 0x6355830
+  279 4 -4 279 d55ab5ff 0x39077c0 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hd351a13b8b9b1803E
+  423 4 -4 423 455ab5ff 0x39077c0 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hd351a13b8b9b1803E
+  494 4 -4 494 4ebb6000 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h572a562c68aaf1cfE
+  536 4 -4 536 d459b5ff 0x39077c0 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hd351a13b8b9b1803E
+  552 9 -4 552 c4d67202 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x1680cab
+  583 4 -4 583 a559b5ff 0x39077c0 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hd351a13b8b9b1803E
+  602 9 -4 602 92d67202 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x1680cab
+  636 9 -4 636 50d67202 0x64df4a0 _rjem_sdallocx 0x635de30
+  644 4 -4 644 f8eb6302 0x63f0a50 _Unwind_Resume
+  663 4 -4 663 5559b5ff 0x39077c0 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hd351a13b8b9b1803E
+  679 4 -4 679 d5eb6302 0x63f0a50 _Unwind_Resume
+  685 9 -4 685 3fd67202 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x1680cab
+FDE 0x3cc5bd0..0x3cc5cf6 node 294 75b34ab4522c1918189538cbfb6eb712abcab738c3dad0530d6f192a0bbc72e5 rust 294 f8d61200554a0fb92e8f26d0ade1ae912de4fe210758f1ae5727b089522f79a1 unwind []
+length raw fields outside (294, 269, 7, 266) candidates 2
+  47 4 -4 47 1d450d00 0x3d9a120 _ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17hf6ca39e37eef8632E
+  106 4 -4 106 2257bbff 0x387b360 _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hce68e367e5888f02E
+  157 4 -4 157 1ff98900 0x4565590 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17h215e273208eb66b4E
+  208 4 -4 208 cca66a00 0x4370370 _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h0cf1f447bba5c5f8E
+  227 9 -4 227 69348202 0x64e9120 _ZN4core5slice4sort6stable14driftsort_main17ha1054e147b8ff678E 0x36eac80
+  282 9 -4 282 b2978102 0x64df4a0 _rjem_sdallocx 0x635de30
+  290 4 -4 290 5aad7202 0x63f0a50 _Unwind_Resume
+FDE 0x38f0b50..0x38f0bdb node 139 924f73e50446dec22a46e036ae726083064aa4ea01e8010ed94ebcb1a081b4c9 rust 139 28797cd934ce3b7f8b8dd9ecfc6eff979efe7bb9b25b0144651bde863aad366a unwind []
+length raw fields outside (139, 136, 1, 135) candidates 175
+  119 4 -4 119 f56b0100 0x39077c0 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hd351a13b8b9b1803E
+FDE 0x38f1390..0x38f173d node 941 f9464b97af5dc0a06cb042737f659f64b21194c92300e187c4f66de26a24f977 rust 941 6a0779b430cf68edfeaae3a743e0418c092f968459332b90a98d23cd40dd83a9 unwind []
+length raw fields outside (941, 925, 4, 925) candidates 1
+  23 9 -4 23 f5e0be02 0x64df4a0 _rjem_sdallocx 0x635de30
+  920 9 -4 920 74ddbe02 0x64df4a0 _rjem_sdallocx 0x635de30
+  927 2 -4 927 8dd4b702 0x646ebc0 anon.b25786f6a535df21556406174290937d.2 00000000000000005f000000000000005802000030000000 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 600 48
+  933 9 -4 933 f7e0be02 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x1680c10
+FDE 0x3511390..0x35120da node 3402 2dc8d41fcacfb39be7d7697b9e2ade7d606e499c3b95cf4eb833e312940209be rust 3402 6c5fca58a600499f2526b4240583ad18243f83aa5c83ad9260851103df2f80c3 unwind []
+length raw fields outside (3402, 3226, 44, 3226) candidates 1
+  166 9 -4 166 2ee1fc02 0x64df568 memmove
+  409 9 -4 409 53dffc02 0x64df480 _rjem_malloc 0x6355830
+  577 9 -4 577 33dffc02 0x64df508 memcpy
+  732 9 -4 732 f8defc02 0x64df568 memmove
+  1136 9 -4 1136 64ddfc02 0x64df568 memmove
+  1203 9 -4 1203 21ddfc02 0x64df568 memmove
+  1735 9 -4 1735 25dafc02 0x64df480 _rjem_malloc 0x6355830
+  1905 9 -4 1905 03dafc02 0x64df508 memcpy
+  1931 9 -4 1931 e9d9fc02 0x64df508 memcpy
+  2038 9 -4 2038 7ed9fc02 0x64df508 memcpy
+  2207 9 -4 2207 35d9fc02 0x64df568 memmove
+  2270 9 -4 2270 f6d8fc02 0x64df568 memmove
+  2335 9 -4 2335 b5d8fc02 0x64df568 memmove
+  2819 9 -4 2819 e9d5fc02 0x64df480 _rjem_malloc 0x6355830
+  3068 2 -4 3068 8d5e28fd 0x797e1d .rodata..Lanon.2adfe4bfe32dfcb0896632d9d4997898.15 617373657274696f6e206661696c65643a20656467652e686569676874203d3d2073656c662e6e6f64652e686569676874202d2031
+  3075 2 -4 3075 c131f502 0x6465158 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.16 00000000000000005b000000000000000304000009000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1027 9
+  3086 9 -4 3086 8ed7fc02 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x1680e60
+  3093 2 -4 3093 7f31f502 0x6465128 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.13 00000000000000005b00000000000000d004000023000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1232 35
+  3109 9 -4 3109 b7d5fc02 0x64df570 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail 0x16817e0
+  3121 2 -4 3121 7b31f502 0x6465140 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.14 00000000000000005b000000000000001305000024000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1299 36
+  3137 9 -4 3137 9bd5fc02 0x64df570 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail 0x16817e0
+  3158 9 -4 3158 a6d4fc02 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x141e251
+  3165 2 -4 3165 045e28fd 0x797df5 .rodata..Lanon.2adfe4bfe32dfcb0896632d9d4997898.11 617373657274696f6e206661696c65643a207372632e6c656e2829203d3d206473742e6c656e2829
+  3172 2 -4 3172 1831f502 0x6465110 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.12 00000000000000005b000000000000005407000005000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1876 5
+  3183 9 -4 3183 2dd7fc02 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x1680e60
+  3192 2 -4 3192 1c31f502 0x6465128 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.13 00000000000000005b00000000000000d004000023000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1232 35
+  3208 9 -4 3208 54d5fc02 0x64df570 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail 0x16817e0
+  3226 9 -4 3226 62d4fc02 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x141e251
+  3233 2 -4 3233 3330f502 0x6465068 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.4 00000000000000006000000000000000a00100002e000000 0x430444 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map/entry.rs 416 46
+  3239 9 -4 3239 f5d7fc02 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x1680c10
+  3255 9 -4 3255 45d4fc02 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x141e251
+  3264 2 -4 3264 7430f502 0x64650c8 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.10 00000000000000005b00000000000000f00000004d000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 240 77
+  3270 9 -4 3270 d6d7fc02 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x1680c10
+  3279 2 -4 3279 045d28fd 0x797d67 .rodata..Lanon.2adfe4bfe32dfcb0896632d9d4997898.7 617373657274696f6e206661696c65643a20656467652e686569676874203d3d2073656c662e686569676874202d2031
+  3286 2 -4 3286 2e30f502 0x6465098 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.8 00000000000000005b00000000000000b602000009000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 694 9
+  3297 9 -4 3297 bbd6fc02 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x1680e60
+  3304 2 -4 3304 4465f4fc 0x4585c0 anon.2adfe4bfe32dfcb0896632d9d4997898.5 617373657274696f6e206661696c65643a20696478203c204341504143495459
+  3311 2 -4 3311 2d30f502 0x64650b0 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.9 00000000000000005b00000000000000ba02000009000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 698 9
+  3322 9 -4 3322 a2d6fc02 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x1680e60
+  3338 9 -4 3338 02d4fc02 0x64df4a0 _rjem_sdallocx 0x635de30
+  3361 9 -4 3361 ebd3fc02 0x64df4a0 _rjem_sdallocx 0x635de30
+  3369 4 -4 3369 93e9ed02 0x63f0a50 _Unwind_Resume
+  3390 9 -4 3390 ced3fc02 0x64df4a0 _rjem_sdallocx 0x635de30
+  3398 4 -4 3398 76e9ed02 0x63f0a50 _Unwind_Resume
+FDE 0x39077c0..0x3907b6a node 938 6a38722989505df752377c540cbfbd8c3a2a31b2c7f5eec8645b2c4cd2676c71 rust 938 b3d3da77e2d006b8eeae04589a6aea55672f29756b3a96a0d20bfa83a0a9986b unwind []
+length raw fields outside (938, 906, 8, 906) candidates 3
+redirect +279 to 0x2444fa0 passes masked bytes and fails placement
+  233 9 -4 233 f37bbd02 0x64df4a0 _rjem_sdallocx 0x635de30
+  302 9 -4 302 ae7bbd02 0x64df4a0 _rjem_sdallocx 0x635de30
+  499 9 -4 499 e97abd02 0x64df4a0 _rjem_sdallocx 0x635de30
+  904 9 -4 904 5479bd02 0x64df4a0 _rjem_sdallocx 0x635de30
+  911 2 -4 911 6d70b602 0x646ebc0 anon.b25786f6a535df21556406174290937d.2 00000000000000005f000000000000005802000030000000 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 600 48
+  917 9 -4 917 d77cbd02 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x1680c10
+  926 2 -4 926 d670b602 0x646ec38 anon.b25786f6a535df21556406174290937d.3 00000000000000005f00000000000000c600000027000000 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 198 39
+  932 9 -4 932 c87cbd02 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x1680c10
+FDE 0x43bd910..0x43bd99e node 142 4340441d13ff0af9c5b2e030543065f4df5b4dedb16f44eb462d264ec3658503 rust 142 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 unwind []
+length raw fields outside (142, 130, 3, 130) candidates 35
+  19 9 -4 19 711b1202 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x141e264
+  96 4 -4 96 dcfbffff 0x43bd550 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h9b79b49020229cc1E
+  138 9 -4 138 fa1a1202 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x141e264
+FDE 0x3d9a120..0x3d9a219 node 249 316d8bb2377690520c323d2467e87004cac8ed1e39705be6fcef66b10dd9d06c rust 249 316d8bb2377690520c323d2467e87004cac8ed1e39705be6fcef66b10dd9d06c unwind []
+length raw fields outside (249, 249, 0, 249) candidates 1
+FDE 0x387b360..0x387b4ea node 394 55e75caa50d22f3f6fab25fa5fe961a910620f48ce24d94eea0a6a6520cf849d rust 688 7e1beb0fcf3faf0b7e3a7ae3eb5ffb80c293cb64435bb4e04bb499884cec218d unwind ['range', 'cfa', 'lsda']
+FDE 0x4565590..0x45656fa node 362 6189023f072331637fb243c193ff0d02e5077b1ff34dbb3412fc45c434931957 rust 362 2ca4335402eac42e59b0580302a9a177dd29ecf8b1adbdf6c83eb8fe91e3cd86 unwind []
+length raw fields outside (362, 330, 8, 330) candidates 36
+  105 9 -4 105 0b9ff701 0x64df508 memcpy
+  156 9 -4 156 d89ef701 0x64df508 memcpy
+  225 9 -4 225 f39ef701 0x64df568 memmove
+  274 9 -4 274 e29ef701 0x64df588 _rjem_realloc 0x635a7a0
+  293 9 -4 293 df9df701 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x141e264
+  311 9 -4 311 d59df701 0x64df4a0 _rjem_sdallocx 0x635de30
+  350 4 -4 350 3ea6fbff 0x451fd30 _ZN125_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$..shrink_to..Guard$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb1e6ea4b78a2d563E
+  358 4 -4 358 56b3e801 0x63f0a50 _Unwind_Resume
+FDE 0x4370370..0x437042f node 191 ea15bcdcf54fee271b20f8bfb7246bed1d6ea8c1c651c18b8ac70a7ee48081df rust 191 ea15bcdcf54fee271b20f8bfb7246bed1d6ea8c1c651c18b8ac70a7ee48081df unwind []
+length raw fields outside (191, 191, 0, 191) candidates 14
+FDE 0x43bd550..0x43bd639 node 233 0742b62dc51be48f2bfc7f3a3287af8edc2db69a134aaaf8e55333f9a74414fd rust 233 2a1792761f9d4084463a4e1493fd2adac08d397bf6b18c1bc946738c13b2e778 unwind []
+length raw fields outside (233, 217, 4, 217) candidates 37
+  111 9 -4 111 bd1f1202 0x64df580 _rjem_rallocx 0x635a790
+  125 9 -4 125 b71f1202 0x64df588 _rjem_realloc 0x635a7a0
+  168 9 -4 168 941f1202 0x64df590 _rjem_mallocx 0x63577f0
+  179 9 -4 179 791e1202 0x64df480 _rjem_malloc 0x6355830
+FDE 0x451fd30..0x451fdbb node 139 bdcffbe2f64cb27b3016fb7f84973617124cd09ca2a95aade3105975bfe14f9c rust 139 93164b7b2f8d029edb0ac7d03d03dd57580f2aeae3c8a9992fe7c01bd13e7a7e unwind []
+length raw fields outside (139, 131, 2, 131) candidates 39
+  94 9 -4 94 d6f7fb01 0x64df568 memmove
+  135 9 -4 135 4df7fb01 0x64df508 memcpy
+total 13 length raw fields outside (8011, 7612, 101, 7607)
+reuse
+FDE 0x38dfb50..0x38e00fa node 1450 4f490566d815fba8da0f6ed6b8a7bfa063db7139aa6e38d8edd2be8bb7ef8f38 rust 1483 e6b1fc9628ca6d132309d085fd706658a9dcfbffce2942c15fe03eb274c2ea4a unwind ['range', 'cfa', 'lsda']
+  60 2 12 60 a08cb7fc 0x458830 .Lanon.56795192060e56d2faf43f0eb397f16c.9 0000000000000000080000000000000000000000000000000000000000000000
+  67 2 -4 67 898cb7fc 0x458820 .Lanon.56795192060e56d2faf43f0eb397f16c.9 0000000000000000080000000000000000000000000000000000000000000000
+  186 9 -4 177 9bf8bf02 0x64df4a0 _rjem_sdallocx 0x635de30
+  359 4 -4 342 46e3e2ff 0x370dff0 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17hb2c85922415f23fbE
+  479 4 -4 448 bc1e4d00 0x3db1bd0 _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h33428b17184f1339E
+  490 4 -4 459 b15e3e00 0x3cc5bd0 _ZN6margin7convert17h3d9baace8241f90fE
+  1371 9 -4 1338 7af4bf02 0x64df508 memcpy
+  1417 9 -4 1384 e4f3bf02 0x64df4a0 _rjem_sdallocx 0x635de30
+  1424 2 -4 1391 fdeab802 0x646ebc0 anon.8ca7e171aa57d19fc27fbd6d06b29bec.2 00000000000000005f000000000000005802000030000000 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 600 48
+  1430 9 -4 1397 67f7bf02 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x1680c10
+  1445 4 -4 1412 780a0100 0x38f0b50 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb33d5cec87008165E
+  1463 4 -4 1430 a6120100 0x38f1390 _ZN4core3ptr57drop_in_place$LT$$u5b$margin..Table$u3b$$u20$256$u5d$$GT$17hae4e1ba963c621cbE
+  1471 4 -4 1438 5e09b102 0x63f0a50 _Unwind_Resume
+  1477 9 -4 1444 c8f3bf02 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x1680cab
+FDE 0x370dff0..0x370e114 node 292 eaa0ab7ea7d4bff22d652955b6ba5002279ef5f2675ff6e4dc6aded6ee83d62d rust 292 55822166b7b7d4ba8bc129f36abb59d194cfc3efdbd020e608ad82256a124a91 unwind []
+length raw fields outside (292, 268, 6, 268) candidates 10
+  73 4 -4 73 5333e0ff 0x3511390 _ZN5alloc11collections5btree4node210Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..Edge$GT$16insert_recursing17hc49c03246bac6a71E
+  107 9 -4 107 2114dd02 0x64df480 _rjem_malloc 0x6355830
+  263 9 -4 263 9513dd02 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x141e251
+  270 2 -4 270 bea4d4fc 0x4585c0 anon.2adfe4bfe32dfcb0896632d9d4997898.5 617373657274696f6e206661696c65643a20696478203c204341504143495459
+  277 2 -4 277 776fd502 0x6465080 anon.2adfe4bfe32dfcb0896632d9d4997898.6 00000000000000005b000000000000009e02000009000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 670 9
+  288 9 -4 288 1c16dd02 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x1680e60
+FDE 0x3db1bd0..0x3db1e81 node 689 75ac72ff100f413296ef548ff1cd142643934109a38b597cf93f5a7a8ee0f180 rust 689 1e9314a4c361a4dc54cb39b1de8115c4f08f2b83f70791bd1060828259364e85 unwind []
+length raw fields outside (689, 634, 14, 633) candidates 1
+  54 9 -4 54 8ed87202 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x141e264
+  76 9 -4 76 60d87202 0x64df480 _rjem_malloc 0x6355830
+  279 4 -4 279 d55ab5ff 0x39077c0 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hd351a13b8b9b1803E
+  423 4 -4 423 455ab5ff 0x39077c0 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hd351a13b8b9b1803E
+  494 4 -4 494 4ebb6000 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h572a562c68aaf1cfE
+  536 4 -4 536 d459b5ff 0x39077c0 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hd351a13b8b9b1803E
+  552 9 -4 552 c4d67202 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x1680cab
+  583 4 -4 583 a559b5ff 0x39077c0 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hd351a13b8b9b1803E
+  602 9 -4 602 92d67202 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x1680cab
+  636 9 -4 636 50d67202 0x64df4a0 _rjem_sdallocx 0x635de30
+  644 4 -4 644 f8eb6302 0x63f0a50 _Unwind_Resume
+  663 4 -4 663 5559b5ff 0x39077c0 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hd351a13b8b9b1803E
+  679 4 -4 679 d5eb6302 0x63f0a50 _Unwind_Resume
+  685 9 -4 685 3fd67202 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x1680cab
+FDE 0x3cc5bd0..0x3cc5cf6 node 294 75b34ab4522c1918189538cbfb6eb712abcab738c3dad0530d6f192a0bbc72e5 rust 294 f8d61200554a0fb92e8f26d0ade1ae912de4fe210758f1ae5727b089522f79a1 unwind ['cfa']
+length raw fields outside (294, 269, 7, 266) candidates 2
+  47 4 -4 47 1d450d00 0x3d9a120 _ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17hf6ca39e37eef8632E
+  106 4 -4 106 2257bbff 0x387b360 _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hce68e367e5888f02E
+  157 4 -4 157 1ff98900 0x4565590 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17h215e273208eb66b4E
+  208 4 -4 208 cca66a00 0x4370370 _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h0cf1f447bba5c5f8E
+  227 9 -4 227 69348202 0x64e9120 _ZN4core5slice4sort6stable14driftsort_main17ha1054e147b8ff678E 0x36eac80
+  282 9 -4 282 b2978102 0x64df4a0 _rjem_sdallocx 0x635de30
+  290 4 -4 290 5aad7202 0x63f0a50 _Unwind_Resume
+FDE 0x38f0b50..0x38f0bdb node 139 924f73e50446dec22a46e036ae726083064aa4ea01e8010ed94ebcb1a081b4c9 rust 139 28797cd934ce3b7f8b8dd9ecfc6eff979efe7bb9b25b0144651bde863aad366a unwind []
+length raw fields outside (139, 136, 1, 135) candidates 175
+  119 4 -4 119 f56b0100 0x39077c0 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hd351a13b8b9b1803E
+FDE 0x38f1390..0x38f173d node 941 f9464b97af5dc0a06cb042737f659f64b21194c92300e187c4f66de26a24f977 rust 941 6a0779b430cf68edfeaae3a743e0418c092f968459332b90a98d23cd40dd83a9 unwind []
+length raw fields outside (941, 925, 4, 925) candidates 1
+  23 9 -4 23 f5e0be02 0x64df4a0 _rjem_sdallocx 0x635de30
+  920 9 -4 920 74ddbe02 0x64df4a0 _rjem_sdallocx 0x635de30
+  927 2 -4 927 8dd4b702 0x646ebc0 anon.8ca7e171aa57d19fc27fbd6d06b29bec.2 00000000000000005f000000000000005802000030000000 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 600 48
+  933 9 -4 933 f7e0be02 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x1680c10
+FDE 0x3511390..0x35120da node 3402 2dc8d41fcacfb39be7d7697b9e2ade7d606e499c3b95cf4eb833e312940209be rust 3402 6c5fca58a600499f2526b4240583ad18243f83aa5c83ad9260851103df2f80c3 unwind []
+length raw fields outside (3402, 3226, 44, 3226) candidates 1
+  166 9 -4 166 2ee1fc02 0x64df568 memmove
+  409 9 -4 409 53dffc02 0x64df480 _rjem_malloc 0x6355830
+  577 9 -4 577 33dffc02 0x64df508 memcpy
+  732 9 -4 732 f8defc02 0x64df568 memmove
+  1136 9 -4 1136 64ddfc02 0x64df568 memmove
+  1203 9 -4 1203 21ddfc02 0x64df568 memmove
+  1735 9 -4 1735 25dafc02 0x64df480 _rjem_malloc 0x6355830
+  1905 9 -4 1905 03dafc02 0x64df508 memcpy
+  1931 9 -4 1931 e9d9fc02 0x64df508 memcpy
+  2038 9 -4 2038 7ed9fc02 0x64df508 memcpy
+  2207 9 -4 2207 35d9fc02 0x64df568 memmove
+  2270 9 -4 2270 f6d8fc02 0x64df568 memmove
+  2335 9 -4 2335 b5d8fc02 0x64df568 memmove
+  2819 9 -4 2819 e9d5fc02 0x64df480 _rjem_malloc 0x6355830
+  3068 2 -4 3068 8d5e28fd 0x797e1d .rodata..Lanon.2adfe4bfe32dfcb0896632d9d4997898.15 617373657274696f6e206661696c65643a20656467652e686569676874203d3d2073656c662e6e6f64652e686569676874202d2031
+  3075 2 -4 3075 c131f502 0x6465158 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.16 00000000000000005b000000000000000304000009000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1027 9
+  3086 9 -4 3086 8ed7fc02 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x1680e60
+  3093 2 -4 3093 7f31f502 0x6465128 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.13 00000000000000005b00000000000000d004000023000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1232 35
+  3109 9 -4 3109 b7d5fc02 0x64df570 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail 0x16817e0
+  3121 2 -4 3121 7b31f502 0x6465140 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.14 00000000000000005b000000000000001305000024000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1299 36
+  3137 9 -4 3137 9bd5fc02 0x64df570 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail 0x16817e0
+  3158 9 -4 3158 a6d4fc02 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x141e251
+  3165 2 -4 3165 045e28fd 0x797df5 .rodata..Lanon.2adfe4bfe32dfcb0896632d9d4997898.11 617373657274696f6e206661696c65643a207372632e6c656e2829203d3d206473742e6c656e2829
+  3172 2 -4 3172 1831f502 0x6465110 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.12 00000000000000005b000000000000005407000005000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1876 5
+  3183 9 -4 3183 2dd7fc02 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x1680e60
+  3192 2 -4 3192 1c31f502 0x6465128 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.13 00000000000000005b00000000000000d004000023000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1232 35
+  3208 9 -4 3208 54d5fc02 0x64df570 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail 0x16817e0
+  3226 9 -4 3226 62d4fc02 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x141e251
+  3233 2 -4 3233 3330f502 0x6465068 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.4 00000000000000006000000000000000a00100002e000000 0x430444 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map/entry.rs 416 46
+  3239 9 -4 3239 f5d7fc02 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x1680c10
+  3255 9 -4 3255 45d4fc02 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x141e251
+  3264 2 -4 3264 7430f502 0x64650c8 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.10 00000000000000005b00000000000000f00000004d000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 240 77
+  3270 9 -4 3270 d6d7fc02 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x1680c10
+  3279 2 -4 3279 045d28fd 0x797d67 .rodata..Lanon.2adfe4bfe32dfcb0896632d9d4997898.7 617373657274696f6e206661696c65643a20656467652e686569676874203d3d2073656c662e686569676874202d2031
+  3286 2 -4 3286 2e30f502 0x6465098 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.8 00000000000000005b00000000000000b602000009000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 694 9
+  3297 9 -4 3297 bbd6fc02 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x1680e60
+  3304 2 -4 3304 4465f4fc 0x4585c0 anon.2adfe4bfe32dfcb0896632d9d4997898.5 617373657274696f6e206661696c65643a20696478203c204341504143495459
+  3311 2 -4 3311 2d30f502 0x64650b0 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.9 00000000000000005b00000000000000ba02000009000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 698 9
+  3322 9 -4 3322 a2d6fc02 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x1680e60
+  3338 9 -4 3338 02d4fc02 0x64df4a0 _rjem_sdallocx 0x635de30
+  3361 9 -4 3361 ebd3fc02 0x64df4a0 _rjem_sdallocx 0x635de30
+  3369 4 -4 3369 93e9ed02 0x63f0a50 _Unwind_Resume
+  3390 9 -4 3390 ced3fc02 0x64df4a0 _rjem_sdallocx 0x635de30
+  3398 4 -4 3398 76e9ed02 0x63f0a50 _Unwind_Resume
+FDE 0x39077c0..0x3907b6a node 938 6a38722989505df752377c540cbfbd8c3a2a31b2c7f5eec8645b2c4cd2676c71 rust 938 b3d3da77e2d006b8eeae04589a6aea55672f29756b3a96a0d20bfa83a0a9986b unwind []
+length raw fields outside (938, 906, 8, 906) candidates 3
+redirect +279 to 0x2444fa0 passes masked bytes and fails placement
+  233 9 -4 233 f37bbd02 0x64df4a0 _rjem_sdallocx 0x635de30
+  302 9 -4 302 ae7bbd02 0x64df4a0 _rjem_sdallocx 0x635de30
+  499 9 -4 499 e97abd02 0x64df4a0 _rjem_sdallocx 0x635de30
+  904 9 -4 904 5479bd02 0x64df4a0 _rjem_sdallocx 0x635de30
+  911 2 -4 911 6d70b602 0x646ebc0 anon.8ca7e171aa57d19fc27fbd6d06b29bec.2 00000000000000005f000000000000005802000030000000 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 600 48
+  917 9 -4 917 d77cbd02 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x1680c10
+  926 2 -4 926 d670b602 0x646ec38 anon.8ca7e171aa57d19fc27fbd6d06b29bec.3 00000000000000005f00000000000000c600000027000000 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 198 39
+  932 9 -4 932 c87cbd02 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x1680c10
+FDE 0x43bd910..0x43bd99e node 142 4340441d13ff0af9c5b2e030543065f4df5b4dedb16f44eb462d264ec3658503 rust 142 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 unwind []
+length raw fields outside (142, 130, 3, 130) candidates 35
+  19 9 -4 19 711b1202 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x141e264
+  96 4 -4 96 dcfbffff 0x43bd550 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h9b79b49020229cc1E
+  138 9 -4 138 fa1a1202 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x141e264
+FDE 0x3d9a120..0x3d9a219 node 249 316d8bb2377690520c323d2467e87004cac8ed1e39705be6fcef66b10dd9d06c rust 249 316d8bb2377690520c323d2467e87004cac8ed1e39705be6fcef66b10dd9d06c unwind []
+length raw fields outside (249, 249, 0, 249) candidates 1
+FDE 0x387b360..0x387b4ea node 394 55e75caa50d22f3f6fab25fa5fe961a910620f48ce24d94eea0a6a6520cf849d rust 393 e9ed00d16295c08d9bad09bad9dd96b766f2955eed2f903b67ccec0d53a23bf9 unwind ['range', 'lsda']
+unmatched direct call at +338 versus indirect, no credit
+  23 4 -4 23 150b5000 0x3d7be90 _ZN137_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$alloc..vec..into_iter..IntoIter$LT$T$GT$$GT$$GT$9from_iter17h5aee978bc7d229aeE
+  78 9 -4 78 ce40c602 0x64df480 _rjem_malloc 0x6355830
+  190 4 -4 190 6e8eceff 0x3564290 _ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9bulk_push17h11d65fa77f71784fE
+  255 9 -4 255 3d40c602 0x64df4a0 _rjem_sdallocx 0x635de30
+  300 4 -4 300 e04eaf00 0x4370370 _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hb62fad73d9381e95E
+  321 9 -4 321 eb3fc602 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x141e251
+  339 4 -4 340 f8dec602 0x64e93b0 _ZN4core5slice4sort6stable14driftsort_main17hda9548fabd9af2b9E node GOT -> 0x36fb630
+  381 9 -4 382 be3fc602 0x64df4a0 _rjem_sdallocx 0x635de30
+  389 4 -4 390 6655b702 0x63f0a50 _Unwind_Resume
+FDE 0x4565590..0x45656fa node 362 6189023f072331637fb243c193ff0d02e5077b1ff34dbb3412fc45c434931957 rust 362 2ca4335402eac42e59b0580302a9a177dd29ecf8b1adbdf6c83eb8fe91e3cd86 unwind []
+length raw fields outside (362, 330, 8, 330) candidates 36
+  105 9 -4 105 0b9ff701 0x64df508 memcpy
+  156 9 -4 156 d89ef701 0x64df508 memcpy
+  225 9 -4 225 f39ef701 0x64df568 memmove
+  274 9 -4 274 e29ef701 0x64df588 _rjem_realloc 0x635a7a0
+  293 9 -4 293 df9df701 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x141e264
+  311 9 -4 311 d59df701 0x64df4a0 _rjem_sdallocx 0x635de30
+  350 4 -4 350 3ea6fbff 0x451fd30 _ZN125_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$..shrink_to..Guard$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb1e6ea4b78a2d563E
+  358 4 -4 358 56b3e801 0x63f0a50 _Unwind_Resume
+FDE 0x4370370..0x437042f node 191 ea15bcdcf54fee271b20f8bfb7246bed1d6ea8c1c651c18b8ac70a7ee48081df rust 191 ea15bcdcf54fee271b20f8bfb7246bed1d6ea8c1c651c18b8ac70a7ee48081df unwind []
+length raw fields outside (191, 191, 0, 191) candidates 14
+FDE 0x43bd550..0x43bd639 node 233 0742b62dc51be48f2bfc7f3a3287af8edc2db69a134aaaf8e55333f9a74414fd rust 233 2a1792761f9d4084463a4e1493fd2adac08d397bf6b18c1bc946738c13b2e778 unwind []
+length raw fields outside (233, 217, 4, 217) candidates 37
+  111 9 -4 111 bd1f1202 0x64df580 _rjem_rallocx 0x635a790
+  125 9 -4 125 b71f1202 0x64df588 _rjem_realloc 0x635a7a0
+  168 9 -4 168 941f1202 0x64df590 _rjem_mallocx 0x63577f0
+  179 9 -4 179 791e1202 0x64df480 _rjem_malloc 0x6355830
+FDE 0x3d7be90..0x3d7c031 node 417 c265be7f3696806966bf73a6d4a9e312a19b74b81446239977762c426a387c6e rust 417 5365a23ab9f4f047e4ebc205e908bc3610a5f8f13569c8342a619a166cf3a994 unwind []
+length raw fields outside (417, 386, 8, 385) candidates 18
+  159 9 -4 159 6d357602 0x64df4a0 _rjem_sdallocx 0x635de30
+  224 9 -4 224 f4357602 0x64df568 memmove
+  279 4 -4 279 65196400 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h572a562c68aaf1cfE
+  316 9 -4 316 38357602 0x64df508 memcpy
+  350 4 -4 350 5e4a6702 0x63f0a50 _Unwind_Resume
+  374 9 -4 374 96347602 0x64df4a0 _rjem_sdallocx 0x635de30
+  405 9 -4 405 77347602 0x64df4a0 _rjem_sdallocx 0x635de30
+  413 4 -4 413 1f4a6702 0x63f0a50 _Unwind_Resume
+FDE 0x3564290..0x3564b5f node 2255 a8d448f2c84cc48b49d70623e1cd9b2aca4c0d52a9666eccbf1569f7b2fd19ec rust 2255 40d879d2b20cdbaa63bc8e82918bb4a0195b46697362ca8604c83e60e3f5c885 unwind []
+length raw fields outside (2255, 2147, 27, 2147) candidates 1
+  683 9 -4 683 41aff702 0x64df480 _rjem_malloc 0x6355830
+  769 9 -4 769 ebaef702 0x64df480 _rjem_malloc 0x6355830
+  839 9 -4 839 a5aef702 0x64df480 _rjem_malloc 0x6355830
+  1312 9 -4 1312 ecacf702 0x64df4a0 _rjem_sdallocx 0x635de30
+  1510 9 -4 1510 eeacf702 0x64df568 memmove
+  1536 9 -4 1536 d4acf702 0x64df568 memmove
+  1588 9 -4 1588 40acf702 0x64df508 memcpy
+  1622 9 -4 1622 1eacf702 0x64df508 memcpy
+  1824 9 -4 1824 b4abf702 0x64df568 memmove
+  1860 9 -4 1860 30abf702 0x64df508 memcpy
+  2046 2 -4 2046 6a3223fd 0x797cfc .rodata..Lanon.2adfe4bfe32dfcb0896632d9d4997898.0 617373657274696f6e206661696c65643a206c656e203e2030
+  2053 2 -4 2053 9f05f002 0x6465038 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.2 00000000000000005b000000000000006f01000009000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 367 9
+  2064 9 -4 2064 8cacf702 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x1680e60
+  2080 9 -4 2080 dca9f702 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x141e251
+  2089 2 -4 2089 173423fd 0x797ed4 .rodata..Lanon.2adfe4bfe32dfcb0896632d9d4997898.17 617373657274696f6e206661696c65643a206f6c645f6c6566745f6c656e203e3d20636f756e74
+  2096 2 -4 2096 dc06f002 0x64651a0 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.18 00000000000000005b00000000000000020600000d000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1538 13
+  2107 9 -4 2107 61acf702 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x1680e60
+  2123 9 -4 2123 b1a9f702 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x141e251
+  2132 2 -4 2132 d83aeffc 0x4585c0 anon.2adfe4bfe32dfcb0896632d9d4997898.5 617373657274696f6e206661696c65643a20696478203c204341504143495459
+  2139 2 -4 2139 c105f002 0x64650b0 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.9 00000000000000005b00000000000000ba02000009000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 698 9
+  2150 9 -4 2150 36acf702 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x1680e60
+  2168 9 -4 2168 84a9f702 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x141e251
+  2177 2 -4 2177 b305f002 0x64650c8 rel.ro..Lanon.2adfe4bfe32dfcb0896632d9d4997898.10 00000000000000005b00000000000000f00000004d000000 0x4344f8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 240 77
+  2183 9 -4 2183 15adf702 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x1680c10
+  2201 9 -4 2201 73a9f702 0x64df4a0 _rjem_sdallocx 0x635de30
+  2241 9 -4 2241 4ba9f702 0x64df4a0 _rjem_sdallocx 0x635de30
+  2249 4 -4 2249 f3bee802 0x63f0a50 _Unwind_Resume
+FDE 0x451fd30..0x451fdbb node 139 bdcffbe2f64cb27b3016fb7f84973617124cd09ca2a95aade3105975bfe14f9c rust 139 93164b7b2f8d029edb0ac7d03d03dd57580f2aeae3c8a9992fe7c01bd13e7a7e unwind []
+length raw fields outside (139, 131, 2, 131) candidates 39
+  94 9 -4 94 d6f7fb01 0x64df568 memmove
+  135 9 -4 135 4df7fb01 0x64df508 memcpy
+two insertion-sort symbols resolve to the same section and FDE
+total 15 length raw fields outside (10683, 10145, 136, 10139)
