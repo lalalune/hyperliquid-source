@@ -853,7 +853,7 @@ pub fn parse_stamp(text: &str) -> Result<Stamp, &'static str> {
         return Err(TRAILING);
     }
     let year = i32::try_from(year).map_err(|_| RANGE)?;
-    if !((i32::MIN >> 13)..=(i32::MAX >> 13)).contains(&year) {
+    if !(((i32::MIN >> 13) + 1)..=((i32::MAX >> 13) - 1)).contains(&year) {
         return Err(RANGE);
     }
     let leap = year.rem_euclid(4) == 0 && (year.rem_euclid(100) != 0 || year.rem_euclid(400) == 0);
@@ -887,4 +887,39 @@ pub fn parse_stamp(text: &str) -> Result<Stamp, &'static str> {
         secs: field[2] * 3600 + field[3] * 60 + sec,
         nanos,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_stamp_enforces_chrono_naive_date_year_bounds() {
+        assert_eq!(
+            parse_stamp("+262143-01-01T00:00:00"),
+            Err("input is out of range")
+        );
+        assert_eq!(
+            parse_stamp("-262144-01-01T00:00:00"),
+            Err("input is out of range")
+        );
+        assert_eq!(
+            parse_stamp("+262142-12-31T23:59:59"),
+            Ok(Stamp {
+                year: 262_142,
+                ordinal: 365,
+                secs: 86_399,
+                nanos: 0,
+            })
+        );
+        assert_eq!(
+            parse_stamp("-262143-01-01T00:00:00"),
+            Ok(Stamp {
+                year: -262_143,
+                ordinal: 1,
+                secs: 0,
+                nanos: 0,
+            })
+        );
+    }
 }
