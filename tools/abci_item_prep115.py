@@ -698,6 +698,15 @@ def make_joins(v):
 
 def model_bucket(parent_tag, first_predicate, second_predicate, special_tag):
     """Model the selected classifier with predicate returns supplied by the caller."""
+    if (type(parent_tag) is not int or parent_tag < 0
+            or type(special_tag) is not int or special_tag < 0
+            or not (type(first_predicate) is bool
+                    or (type(first_predicate) is int
+                        and 0 <= first_predicate <= 255))
+            or not (type(second_predicate) is bool
+                    or (type(second_predicate) is int
+                        and 0 <= second_predicate <= 255))):
+        raise ValueError('bucket operands must be exact tag and byte predicates')
     if parent_tag == special_tag:
         return 0
     if first_predicate:
@@ -709,8 +718,13 @@ def model_bucket(parent_tag, first_predicate, second_predicate, special_tag):
 
 def model_order(rows, special_tag):
     """Group (identity, parent tag, predicate 1, predicate 2) records stably."""
+    if type(rows) not in (list, tuple) or type(special_tag) is not int \
+            or special_tag < 0:
+        raise ValueError('order rows must be exact records')
     buckets = [[], [], [], []]
     for row in rows:
+        if type(row) not in (list, tuple) or len(row) != 4:
+            raise ValueError('order rows must be exact records')
         buckets[model_bucket(row[1], row[2], row[3], special_tag)].append(row[0])
     return [item for bucket in buckets for item in bucket]
 
@@ -735,6 +749,18 @@ def model_three_key_writes(key, joins):
     """Model only the stores on the documented success branch."""
     if type(key) is not bytes or len(key) != 20:
         raise ValueError('expected a 20-byte key')
+    if (type(joins) is not dict
+            or type(joins.get('prepared_tag')) is not int
+            or not 0 <= joins['prepared_tag'] <= 0xffff
+            or type(joins.get('simple_precheck_flag_offset')) is not int
+            or joins['simple_precheck_flag_offset'] < 0
+            or type(joins.get('simple_precheck_flag_value')) is not int
+            or not 0 <= joins['simple_precheck_flag_value'] <= 255
+            or type(joins.get('simple_precheck_key_offsets')) not in (list, tuple)
+            or not joins['simple_precheck_key_offsets']
+            or any(type(offset) is not int or offset < 0
+                   for offset in joins['simple_precheck_key_offsets'])):
+        raise ValueError('key write joins must be exact bounded int')
     writes = {0: joins['prepared_tag'].to_bytes(2, 'little'),
               joins['simple_precheck_flag_offset']: bytes([joins['simple_precheck_flag_value']])}
     for offset in joins['simple_precheck_key_offsets']:
@@ -745,6 +771,15 @@ def model_three_key_writes(key, joins):
 def model_simple_case(key, joins, *, parent_tag, action_tag, category, map_marker, map_count,
                       scan_marker, scan_count, mode, parent_option):
     """Model only the explicitly documented empty-map/empty-scan success case."""
+    if (any(type(x) is not int or x < 0 for x in (
+            parent_tag, action_tag, category, map_marker, map_count,
+            scan_marker, scan_count, mode, parent_option))
+            or type(joins) is not dict
+            or any(type(joins.get(k)) is not int or joins[k] < 0 for k in (
+                'first_bucket_parent_tag', 'prepared_tag',
+                'common_selector_threshold', 'high_bit_sentinel',
+                'mode_skip_value'))):
+        raise ValueError('simple case operands must be exact int')
     if (parent_tag != joins['first_bucket_parent_tag'] or action_tag != joins['prepared_tag'] or
         category != joins['common_selector_threshold'] or
         map_marker == joins['high_bit_sentinel'] or map_count != 0 or
@@ -757,9 +792,14 @@ def model_simple_case(key, joins, *, parent_tag, action_tag, category, map_marke
 def model_allocation_bytes(count, stride, maximum):
     """Evaluate the selected count guard without allocating or executing target code."""
     if (type(count) is not int or type(stride) is not int or type(maximum) is not int
-            or count < 0 or stride <= 0 or maximum < 0):
+            or count < 0 or stride <= 0 or maximum < 0
+            or stride >= 1 << 64 or maximum >= 1 << 64):
         raise ValueError('invalid modeled count')
-    return None if count > maximum else count * stride
+    if count > maximum:
+        return None
+    if count * stride >= 1 << 64:
+        raise ValueError('invalid modeled count')
+    return count * stride
 
 
 def model_saturating_increment64(value):

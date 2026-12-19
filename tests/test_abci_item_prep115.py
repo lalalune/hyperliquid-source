@@ -429,5 +429,66 @@ class ModelExactTypeTest(unittest.TestCase):
         self.assertTrue(item.model_equal20(bytes(20), bytes(20)))
         self.assertEqual(item.model_three_key_writes(bytes(20), joins)[4], bytes(20))
 
+
+class ExactModelOperandsTest(unittest.TestCase):
+    JOINS = {'prepared_tag': 0x1a2, 'simple_precheck_flag_offset': 2,
+             'simple_precheck_flag_value': 3,
+             'simple_precheck_key_offsets': [4, 20],
+             'first_bucket_parent_tag': 7,
+             'common_selector_threshold': 2,
+             'high_bit_sentinel': 1 << 63, 'mode_skip_value': 3}
+    ARGS = dict(parent_tag=7, action_tag=0x1a2, category=2, map_marker=0,
+                map_count=0, scan_marker=0, scan_count=0, mode=3,
+                parent_option=0)
+
+    def test_bucket_and_order_operands_must_be_exact(self):
+        for call in (
+            lambda: item.model_bucket(True, False, False, 1),
+            lambda: item.model_bucket(1.0, False, False, 1),
+            lambda: item.model_bucket(9, "yes", False, 7),
+            lambda: item.model_bucket(9, 256, False, 7),
+            lambda: item.model_order(["abcd"], 7),
+            lambda: item.model_order(None, 7),
+            lambda: item.model_order([('a', 1)], 7),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertEqual(item.model_bucket(8, 200, 1, 7), 2)
+        self.assertEqual(item.model_bucket(7, True, True, 7), 0)
+        self.assertEqual(
+            item.model_order([('c1', 0, 1, 1), ('a1', 7, 1, 1)], 7),
+            ['a1', 'c1'])
+
+    def test_key_write_and_simple_case_joins_must_be_exact(self):
+        joins = self.JOINS
+        for call in (
+            lambda: item.model_three_key_writes(bytes(20), {'prepared_tag': 1}),
+            lambda: item.model_three_key_writes(
+                bytes(20), dict(joins, prepared_tag=True)),
+            lambda: item.model_three_key_writes(
+                bytes(20), dict(joins, prepared_tag=0x10000)),
+            lambda: item.model_three_key_writes(
+                bytes(20), dict(joins, simple_precheck_key_offsets="ab")),
+            lambda: item.model_three_key_writes(
+                bytes(20), dict(joins, simple_precheck_key_offsets=[-4])),
+            lambda: item.model_simple_case(
+                bytes(20), joins, **dict(self.ARGS, map_count=False)),
+            lambda: item.model_simple_case(bytes(20), {}, **self.ARGS),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertEqual(item.model_three_key_writes(bytes(20), joins)[4],
+                         bytes(20))
+        self.assertEqual(item.model_simple_case(bytes(20), joins, **self.ARGS),
+                         item.model_three_key_writes(bytes(20), joins))
+        self.assertIsNone(item.model_simple_case(
+            bytes(20), joins, **dict(self.ARGS, map_count=1)))
+
+    def test_allocation_product_must_fit_u64(self):
+        with self.assertRaises(ValueError):
+            item.model_allocation_bytes(1 << 62, 8, 1 << 62)
+        self.assertEqual(item.model_allocation_bytes(2, 3, 10), 6)
+        self.assertIsNone(item.model_allocation_bytes(11, 3, 10))
+
 if __name__ == '__main__':
     unittest.main()
