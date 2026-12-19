@@ -162,7 +162,19 @@ fn fill<R: Read>(
                     },
                 });
             }
-            Ok(count) => filled += count,
+            Ok(count) => {
+                if count > output.len() - filled {
+                    return Err(FrameError {
+                        kind: FrameErrorKind::Io {
+                            stage,
+                            kind: ErrorKind::InvalidData,
+                        },
+                        bytes_consumed: prior_bytes + filled as u64,
+                        disposition: StreamDisposition::DiscardStream,
+                    });
+                }
+                filled += count;
+            }
             Err(error) if error.kind() == ErrorKind::Interrupted => continue,
             Err(error) => {
                 return Err(FrameError {
