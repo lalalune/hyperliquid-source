@@ -1,0 +1,120 @@
+"""Re-derive the static claims of this packet from node #115 (never executed). Exit 1 on any mismatch.
+
+    python3 -B verify.py
+"""
+import hashlib
+import re
+import struct
+import sys
+from pathlib import Path
+
+from capstone import CS_ARCH_X86, CS_MODE_64, Cs
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / 'RE-012-node115-state-encoders'))
+import engine  # noqa: E402
+
+SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+data = engine.S.NODE.read_bytes()
+assert hashlib.sha256(data).hexdigest() == SHA
+image = engine.Image(data)
+md = Cs(CS_ARCH_X86, CS_MODE_64)
+failures = []
+
+
+def check(what, ok):
+    print(('ok   ' if ok else 'FAIL ') + what)
+    if not ok:
+        failures.append(what)
+
+
+def insns(start):
+    return list(md.disasm(image.body(start), start))
+
+
+def target(x):
+    """Absolute target of a rip-relative operand or a direct branch."""
+    m = re.search(r'rip ([+-]) (0x[0-9a-f]+)', x.op_str)
+    if m:
+        return x.address + x.size + (1 if m.group(1) == '+' else -1) * int(m.group(2), 16)
+    m = re.fullmatch(r'0x[0-9a-f]+', x.op_str)
+    return int(x.op_str, 16) if m else None
+
+
+def callers(callee):
+    """Direct E8 call sites in .text."""
+    sec = next(s for s in image.sections if s['name'] == '.text')
+    lo, hi = sec['offset'], sec['offset'] + sec['size']
+    base = sec['address'] - sec['offset']
+    out = []
+    for m in re.finditer(rb'\xe8', data[lo:hi]):
+        o = lo + m.start()
+        if base + o + 5 + struct.unpack_from('<i', data, o + 1)[0] == callee:
+            out.append(base + o)
+    return out
+
+
+def qword(va):
+    return image.slots.get(va, struct.unpack('<Q', image.at(va, 8))[0])
+
+
+def location(va):
+    n, line, col = struct.unpack('<QII', image.at(va + 8, 16))
+    return '%s:%d:%d' % (image.at(qword(va), n).decode(), line, col)
+
+
+# Extents: complete .eh_frame FDEs.
+for start, end in [(0x57d1dc0, 0x57d21ff), (0x57d2200, 0x57d25d4), (0x57d25e0, 0x57d27c8)]:
+    check(f'FDE {start:#x}..{end:#x} ({end - start} B)', image.ends.get(start) == end)
+
+# Callers.
+check('0x57d1dc0 has one direct caller, 0x5a72115', callers(0x57d1dc0) == [0x5a72115])
+check('0x57d2200 has one direct caller, 0x5644e73', callers(0x57d2200) == [0x5644e73])
+check('0x57d25e0 is called from 0x56450c3 and from 0x57d2392 inside 0x57d2200', callers(0x57d25e0) == [0x56450c3, 0x57d2392])
+
+# The heartbeat call site: name, Location and the create byte of the by-value spec.
+pre = list(md.disasm(image.at(0x5a720f6, 0x24), 0x5a720f6))
+check('0x5a720f6 stores create = 1 at spec+0x18 (rsp+0x118, spec at rsp+0x100)', pre[0].mnemonic == 'mov' and pre[0].op_str == 'byte ptr [rsp + 0x118], 1')
+check('0x5a720fe passes Location 0x64b8d08 in rdx', target(pre[1]) == 0x64b8d08 and pre[1].op_str.startswith('rdx'))
+check('Location 0x64b8d08 = node/src/consensus/heartbeat_tracker.rs:59:39', location(0x64b8d08) == 'node/src/consensus/heartbeat_tracker.rs:59:39')
+name = qword(0x64b89c0)
+check('0x64b89c0 is the &str heartbeat_jailing_config', name is not None and image.at(name, 24) == b'heartbeat_jailing_config'
+      and qword(0x64b89c8) == 24)
+
+# Body of 0x57d1dc0.
+body = insns(0x57d1dc0)
+ops = [x.mnemonic + ' ' + x.op_str for x in body]
+calls = [(x.address, target(x), '[' in x.op_str) for x in body if x.mnemonic == 'call']
+got = {t: image.slots.get(t) for _, t, ind in calls if ind}
+check('rdx (the caller Location) is kept in rbp: unwrap_failed gets it in r8, the writer in rcx',
+      ops[7] == 'mov rbp, rdx' and 'mov r8, rbp' in ops and 'mov rcx, rbp' in ops)
+check('regular-file test through GOT 0x64e0950 -> 0x1500d20', got.get(0x64e0950) == 0x1500d20)
+check('modification time through GOT 0x64e0a10, report through GOT 0x64e0b18',
+      0x64e0a10 in got and 0x64e0b18 in got)
+direct = sorted({t for _, t, ind in calls if not ind})
+check('direct calls: writer 0x50dd6e0, reader 0x50dce20 and _Unwind_Resume only (the loader is inlined; no call to 0x57d25e0)',
+      direct == [0x50dce20, 0x50dd6e0, 0x63f0a50])
+check('default value 0.15 (0x3fc3333333333333) written 3 times, flag byte 1 with it',
+      sum('0x3fc3333333333333' in o for o in ops) == 3)
+check('interval 5.0 (0x4014000000000000) on 3 routes', sum('0x4014000000000000' in o for o in ops) == 3)
+check('epoch stamp 0xf6401a on the two fallback routes', sum('0xf6401a' in o for o in ops) == 2)
+locs = {target(x) for x in body if x.mnemonic == 'lea' and target(x) in (0x64b0c00,)}
+check('report Location 0x64b0c00 = base/src/file_mod_time_tracker.rs:119:17', locs == {0x64b0c00}
+      and location(0x64b0c00) == 'base/src/file_mod_time_tracker.rs:119:17')
+check('template 0x43dc01 (could not load file, using default value. Error: ) referenced',
+      any(target(x) == 0x43dc01 for x in body) and b'could not load file, using default value. Error: ' in image.at(0x43dc01, 60))
+check('build-mode Once state 0x64f01d8 read directly (not through the GOT) twice',
+      sum(x.mnemonic == 'mov' and target(x) == 0x64f01d8 for x in body) == 2)
+check('three Once::call_once_force routes through GOT 0x64df9f0', sum(t == 0x64df9f0 for _, t, _ in calls) == 3)
+# Error-route store order, the residual of the rebuild.
+err = [x for x in body if 0x57d1ff6 <= x.address < 0x57d2040]
+order = [re.search(r'\[rbx(?: \+ (0x[0-9a-f]+|\d+))?\]', x.op_str) for x in err if x.mnemonic in ('mov', 'movabs') and '[rbx' in x.op_str]
+check('error route stores: path, interval, gate, mtime, value, error (offsets 0,8,0x10,0x28,0x30,0x50,0x48,0x18,0x20,0x40)',
+      [int(m.group(1) or '0', 0) for m in order] == [0, 8, 0x10, 0x28, 0x30, 0x50, 0x48, 0x18, 0x20, 0x40])
+
+# The same function for GossipConfig calls the out-of-line loader, and the heartbeat reload uses the same reader.
+check('0x57d2200 calls the loader 0x57d25e0 directly', any(x.mnemonic == 'call' and target(x) == 0x57d25e0 for x in insns(0x57d2200)))
+check('reload 0x57d37c0 (LatencyJail) calls reader 0x50dce20 directly', any(x.mnemonic == 'call' and target(x) == 0x50dce20 for x in insns(0x57d37c0)))
+
+print('failures:', len(failures))
+sys.exit(1 if failures else 0)
