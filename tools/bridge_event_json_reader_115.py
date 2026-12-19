@@ -288,6 +288,8 @@ def run_case(image, entry, stubs, buf, pos):
 # ---------------------------------------------------------------- case inputs
 
 def utf8_ok(t):
+    if type(t) is not bytes:
+        raise ValueError('utf8_ok requires exact bytes operand')
     try:
         t.decode('utf-8')
         return True
@@ -296,6 +298,8 @@ def utf8_ok(t):
 
 
 def case_inputs(kind):
+    if type(kind) is not str:
+        raise ValueError('case_inputs requires exact str kind')
     """(buffer, start position) pairs: byte sweeps, whitespace runs, name mutations, positions, escapes."""
     seen, out = set(), []
 
@@ -374,10 +378,14 @@ def visitor_call_census(data, recs):
 # ---------------------------------------------------------------- evidence assembly
 
 def esc(b):
+    if type(b) is not bytes:
+        raise ValueError('esc requires exact bytes operand')
     return b.hex() if b else '-'
 
 
 def tsv(header, rows):
+    if type(header) not in (list, tuple) or type(rows) is not list:
+        raise ValueError('tsv requires exact list/tuple header and list rows')
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
@@ -434,6 +442,8 @@ def visitor_damage_sites(rows):
 
 
 def build(data, step=8):
+    if type(data) is not bytes or type(step) is not int:
+        raise ValueError('build requires exact bytes data and int step')
     if hashlib.sha256(data).hexdigest() != SHA115 or jr.SHA115 != SHA115:
         raise Reject('input is not node #115')
     image = jr.PatchedImage(data)
@@ -636,6 +646,8 @@ def build(data, step=8):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     f = result['functions']
     keys = list(f[0].keys())
     s = result['summary']

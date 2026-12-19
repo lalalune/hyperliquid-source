@@ -267,5 +267,40 @@ class EvidenceTests(unittest.TestCase):
                 self.assertEqual(p.read_bytes(), (folder / p.name).read_bytes(), p.name)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        self.assertTrue(tool.utf8_ok(b'abc'))
+        self.assertFalse(tool.utf8_ok(b'\xff'))
+        self.assertTrue(tool.case_inputs('key'))
+        self.assertEqual(tool.esc(b'\x01'), '01')
+        self.assertEqual(tool.esc(b''), '-')
+        self.assertEqual(tool.tsv(['a'], [['b']]), 'a\nb\n')
+        for fn, args, kw in ((tool.utf8_ok, (Blob(b'abc'),), {}),
+                         (tool.utf8_ok, (bytearray(b'abc'),), {}),
+                         (tool.case_inputs, (Text('key'),), {}),
+                         (tool.esc, (Blob(b'\x01'),), {}),
+                         (tool.esc, (bytearray(b'\x01'),), {}),
+                         (tool.tsv, (Keys(['a']), [['b']]), {}),
+                         (tool.tsv, (['a'], Keys([['b']])), {}),
+                         (tool.build, (Blob(b'x'),), {}),
+                         (tool.build, (bytearray(b'x'),), {}),
+                         (tool.build, (b'x',), {'step': True}),
+                         (tool.render, (Map({'a': 1}),), {})):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args, **kw)
+
 if __name__ == '__main__':
     unittest.main()
