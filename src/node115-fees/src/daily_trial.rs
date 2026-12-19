@@ -1,8 +1,10 @@
 //! Daily trial overlay in #115 ELF VA 0x54c3d45..0x54c3ee8.
 //! Dates here are native packed-date bits, compared as i32, not CE day counts.
 //! Evidence: RE-004-i3913-fees-rebuild-daily-trial.
+use crate::UserAddress;
 use crate::selection::{FeeState, StakeRow, TierTables, select_state, stake_discount};
 use node115_assets::qtys::OverflowSink;
+use std::num::NonZeroU32;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TrialTransition {
@@ -89,6 +91,77 @@ pub fn select_daily_state(
     let selected = select_state(tables, lanes, exchange_lane0, level, &without_trial, sink)
         .expect("trial-free input is accepted");
     overlay_daily_trial(selected, old, tables.stake, today_packed)
+}
+
+/// One 0x98-byte record returned by `0x54c2af0` (`0x54c40b6..0x54c4139` for a sub-account,
+/// `0x54c4264..0x54c42e5` for the user): tag `+0`, day `+4`, state `+0x08..+0x80` and address
+/// `+0x80`. Every record of one selection carries the user's tag and day. The trial words of a
+/// record without a trial date are stale frame values in the target; this model leaves them out.
+/// Evidence: RE-004-i3913-selection-trial-records.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DailyRecord {
+    pub tag: u8,
+    pub day: u32,
+    pub state: FeeState,
+    pub user: UserAddress,
+}
+
+#[allow(clippy::float_cmp)]
+fn same_rates_level_factor(new: &FeeState, old: &FeeState) -> bool {
+    // ucomisd/jne/jp and cmpeqpd: ordered equality, NaN never equal, -0.0 == +0.0.
+    new.factor == old.factor && new.rates == old.rates && new.level == old.level
+}
+
+fn same_trial(new: &(NonZeroU32, [f64; 8]), old: &(NonZeroU32, [f64; 8])) -> bool {
+    // cmpeqpd over the request (+0x30) and saved rates (+0x50), then the dates.
+    new.1 == old.1 && new.0 == old.0
+}
+
+/// The records `0x54c2af0` emits for `selection` (the user's [`select_daily_state`] result):
+/// first each sub-account, in list order, whose current state differs (`0x54c3f9a..0x54c407b`),
+/// then the user (`0x54c4158..0x54c4238`). `current` is the state reader `0x3c18260`
+/// (see [`crate::selection::current_state`]).
+///
+/// Both tests first compare factor, rates and level. With a trial date on both sides they compare
+/// the trial words and dates. Otherwise a sub-account differs when either side has a trial date
+/// (`or eax, r13d`), while the user differs only when its old state has one (`test ecx, ecx` at
+/// `0x54c4236`). The user's new date is 0 or its own old date, so the two rules agree for it.
+pub fn daily_records(
+    selection: &DailySelection,
+    user: UserAddress,
+    subs: &[UserAddress],
+    current: impl Fn(&UserAddress) -> FeeState,
+) -> Vec<DailyRecord> {
+    let new = &selection.state;
+    let record = |address: UserAddress| DailyRecord {
+        tag: selection.record_tag,
+        day: selection.record_day,
+        state: *new,
+        user: address,
+    };
+    let mut records = Vec::new();
+    for &sub in subs {
+        let old = current(&sub);
+        let differs = !same_rates_level_factor(new, &old)
+            || match (&new.trial, &old.trial) {
+                (Some(a), Some(b)) => !same_trial(a, b),
+                (None, None) => false,
+                _ => true,
+            };
+        if differs {
+            records.push(record(sub));
+        }
+    }
+    let old = current(&user);
+    let differs = !same_rates_level_factor(new, &old)
+        || match (&new.trial, &old.trial) {
+            (Some(a), Some(b)) => !same_trial(a, b),
+            (_, old_trial) => old_trial.is_some(),
+        };
+    if differs {
+        records.push(record(user));
+    }
+    records
 }
 
 #[cfg(test)]
