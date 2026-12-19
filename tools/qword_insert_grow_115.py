@@ -45,6 +45,17 @@ class LengthError(Exception):
     """The native __throw_length_error arm (size == maximum)."""
 
 
+def _exact_shape(value, kind, name):
+    # Documented containers are plain lists/dicts: a bytes
+    # ``elements`` would be copied as its byte values, a dict as
+    # its keys, and a list ``refcounts`` indexed by value -- none
+    # is the container the caller window walks.
+    if type(value) is not kind:
+        raise QwordInsertGrowError(
+            "%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
 def _exact_qword(value, name):
     """Read a native qword field/operand at exact integer width."""
     if type(value) is not int:
@@ -84,8 +95,13 @@ def insert_grow(elements, index, value, old_begin_null=True):
 
     Returns (new_elements, new_capacity_elements, freed_old_buffer).
     """
-    if not isinstance(index, int) or isinstance(index, bool):
-        raise QwordInsertGrowError("index must be an integer")
+    _exact_shape(elements, list, "elements")
+    if type(index) is not int:
+        raise QwordInsertGrowError("index must be an exact integer")
+    if type(old_begin_null) is not bool:
+        # The freed-old-buffer arm turns on this flag alone for an
+        # empty container: 1/0 spellings must not alias it.
+        raise QwordInsertGrowError("old_begin_null must be a bool")
     if index < 0 or index > len(elements):
         raise QwordInsertGrowError("insert position outside [begin, end]")
     # The inserted value and every copied element are qword loads:
@@ -124,11 +140,14 @@ def append_group_element(groups, capacities, index, value, refcounts):
     the group had spare capacity and "grow" when the realloc-insert
     helper ran. The helper's capacity rule applies on the grow arm.
     """
-    if not isinstance(index, int) or isinstance(index, bool):
-        raise QwordInsertGrowError("group index must be an integer")
-    if index < 0 or index >= len(groups):
+    _exact_shape(groups, list, "groups")
+    _exact_shape(capacities, list, "capacities")
+    _exact_shape(refcounts, dict, "refcounts")
+    if type(index) is not int:
+        raise QwordInsertGrowError("group index must be an exact integer")
+    if index < 0 or index >= len(groups) or index >= len(capacities):
         raise QwordInsertGrowError("group index outside the entry array")
-    elements = groups[index]
+    elements = _exact_shape(groups[index], list, "group elements")
     # Capacity and the appended value pointer are qwords: a
     # wide-zero capacity reads as 0 (grow arm), and the refcount
     # key is the masked value pointer, not its wide spelling.
