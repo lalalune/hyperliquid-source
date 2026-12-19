@@ -176,6 +176,17 @@ def test_parse_rejects_non_bytes_text():
     # Bytes-like views still parse, and rest is always bytes.
     assert parse_decimal_u64(bytearray(b"42x")) == (True, 42, b"x")
     assert parse_decimal_u64(memoryview(b"")) == (False, 0, b"")
+    # A bytes subclass substitutes its digits through
+    # __bytes__, and a memoryview over wider elements
+    # reinterprets its storage as digit bytes; neither is
+    # the byte view the parser reads.
+    import array
+    class EvilBytes(bytes):
+        def __bytes__(self):
+            return b"999"
+    _assert_raises(TypeError, parse_decimal_u64, EvilBytes(b"1"))
+    _assert_raises(TypeError, parse_decimal_u64,
+                   memoryview(array.array("H", [0x3231])))
 
 
 def test_bound_must_be_exact_int():
