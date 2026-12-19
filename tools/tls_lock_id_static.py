@@ -8,6 +8,7 @@ import re
 import struct
 import subprocess
 import tempfile
+from types import MappingProxyType
 from artifacts import ROOT
 from elf_index import sections
 from fde_extents import fde_extents
@@ -16,24 +17,26 @@ from foundation_millis import decode_export
 TARGET = ROOT/'artifacts/node/115/hl-node'
 PACKET = ROOT/'research/work-items/RE-001-node115-tls-lock-id'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-OWNERS = {'probe':(0x154cd10,0x154ce3b,'2c00741fbd09b30733a9b6bb922e630f40ed166a9e82f5e46e83e650554d0f79'),
+OWNERS = MappingProxyType({'probe':(0x154cd10,0x154ce3b,'2c00741fbd09b30733a9b6bb922e630f40ed166a9e82f5e46e83e650554d0f79'),
           'caller_three':(0x14c2a40,0x14c2b4c,'3859bdfff5581cd4525e6c586973fbf0e01d847b4f676b5afcefd76137bb1d84'),
-          'caller_two':(0x14c2b50,0x14c2c47,'074affff6e4b9cdde4a45cde23119c255abf8f58d91fed46e8362100e5af0efc')}
-LOCATIONS = {0x63f8db0:('base/src/lazy_mutex.rs',46,17),0x64015b8:('base/src/lock_id.rs',52,49)}
-BINDINGS = {0x64dffe0:0x154cd10,0x64df4b8:0x5c9b900,0x64df4a0:0x635de30,
-            0x64e1090:0x1680ba0,0x64e09a8:0x5c9d1c0,0x64e0510:0x5ca0d20}
-RIP_SITES = {0x14c2a69:0x64dffe0,0x14c2b79:0x64dffe0,
+          'caller_two':(0x14c2b50,0x14c2c47,'074affff6e4b9cdde4a45cde23119c255abf8f58d91fed46e8362100e5af0efc')})
+LOCATIONS = MappingProxyType({0x63f8db0:('base/src/lazy_mutex.rs',46,17),0x64015b8:('base/src/lock_id.rs',52,49)})
+BINDINGS = MappingProxyType({0x64dffe0:0x154cd10,0x64df4b8:0x5c9b900,0x64df4a0:0x635de30,
+            0x64e1090:0x1680ba0,0x64e09a8:0x5c9d1c0,0x64e0510:0x5ca0d20})
+RIP_SITES = MappingProxyType({0x14c2a69:0x64dffe0,0x14c2b79:0x64dffe0,
              0x14c2a91:0x64df4b8,0x14c2ba1:0x64df4b8,
              0x14c2aa5:0x64df4a0,0x14c2aba:0x64df4a0,0x14c2ad1:0x64df4a0,
              0x14c2bb5:0x64df4a0,0x14c2bcc:0x64df4a0,
-             0x154cdfb:0x64df9f8,0x154cd42:0x64e09a8,0x154cd68:0x64e0510,0x154ce35:0x64e1090}
-DIRECT = {0x14c2b1d:0x154c2c0,0x14c2c18:0x154c4e0,
+             0x154cdfb:0x64df9f8,0x154cd42:0x64e09a8,0x154cd68:0x64e0510,0x154ce35:0x64e1090})
+DIRECT = MappingProxyType({0x14c2b1d:0x154c2c0,0x14c2c18:0x154c4e0,
           0x14c2b2f:0x15d3214,0x14c2c2a:0x15d32ae,
           0x14c2b3f:0x14c5640,0x14c2c3a:0x14c56b0,
-          0x14c2b47:0x63f0a50,0x14c2c42:0x63f0a50}
+          0x14c2b47:0x63f0a50,0x14c2c42:0x63f0a50})
 
 
 def read(data,va,n):
+    if type(data) not in (bytes,bytearray) or type(va) is not int or type(n) is not int or va<0 or n<0:
+        raise ValueError('read requires exact image bytes and exact non-negative va/n')
     rows=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(rows)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -42,6 +45,8 @@ def read(data,va,n):
 
 
 def probe_layout(body):
+    if type(body) not in (bytes,bytearray) or len(body)<0xdc:
+        raise ValueError('probe layout requires the exact 299-byte probe body')
     fields=[]
     for at,opcode,width in [(0xc9,'4d397c1d',8),(0xd0,'4539641d',4),(0xd7,'4d39741d',8)]:
         if body[at:at+4]!=bytes.fromhex(opcode):
@@ -55,11 +60,20 @@ def probe_layout(body):
 
 def scalar_identity(layout,record,key):
     """Independent field projection used in corruption controls, not a CPU model."""
+    if type(layout) is not dict or type(layout.get('fields')) is not list \
+            or type(record) not in (bytes,bytearray) or type(key) not in (bytes,bytearray) \
+            or any(type(f) is not dict or type(f.get('record_offset')) is not int
+                   or type(f.get('input_offset')) is not int or type(f.get('width')) is not int
+                   or f['record_offset']<0 or f['input_offset']<0 or f['width']<=0
+                   for f in layout['fields']):
+        raise ValueError('scalar identity requires exact layout/record/key shapes')
     return all(record[f['record_offset']:f['record_offset']+f['width']]
                ==key[f['input_offset']:f['input_offset']+f['width']] for f in layout['fields'])
 
 
 def analyze(data):
+    if type(data) not in (bytes,bytearray):
+        raise ValueError('analyze requires exact image bytes')
     _,fs,_=fde_extents(data)
     fdes={(f['start'],f['end']):f for f in fs}
     secs=sections(data);rs=next(s for s in secs if s['name']=='.rela.dyn')
