@@ -82,28 +82,18 @@ def require(cond, what):
         raise Mismatch(what)
 
 
-# The shared decoder (tools/x86_115.py, whose digest RE-003-shared-x86-interpreter-115 pins)
-# stops at two forms reached here: `lock cmpxchg r/m8, r8` (f0 0f b0, the lock fast path in
-# 0x2e19920, also with REX.B) and `shld r/m64, r64, cl` (48 0f a5, in 0x15ed960). Only these forms are
-# decoded locally: the bytes are re-decoded as the 0f b1 / 0f ad forms the shared decoder
-# models, then narrowed to byte width or turned into a left shift. Machine.step already
-# executes cmpxchg at any width and shld with a CL count. Each local site is recorded.
+# When this packet was written the shared decoder (tools/x86_115.py, whose digest
+# RE-003-shared-x86-interpreter-115 pins) stopped at two forms reached here: `lock cmpxchg r/m8, r8`
+# (f0 0f b0, the lock fast path in 0x2e19920, also with REX.B) and `shld r/m64, r64, cl` (48 0f a5, in
+# 0x15ed960), and this file decoded them locally as the 0f b1 / 0f ad forms narrowed to byte width or
+# turned into a left shift. Since e8c0cda104 (RE-011 #3922) the shared decoder decodes 0f b0 and 0f a5
+# itself, at any prefix. The packet still admits only the two audited forms: every 0f b0 / 0f a5
+# instruction the shared decoder returns must be one of them, must equal the former local decoding,
+# and is recorded as a `local_decode` site. Any other form of the two opcodes is refused.
 LOCAL_SITES = {}
 
 
-def decode_local_forms(read, va):
-    try:
-        return SHARED_DECODE(read, va)
-    except x.EvidenceError:
-        raw = bytes(read(va, 16))
-    lock = raw[0] == 0xF0
-    p = 1 if lock else 0
-    rex = raw[p] if 0x40 <= raw[p] <= 0x4F else 0
-    p += 1 if rex else 0
-    byte_cmpxchg = raw[p + 1] == 0xB0 and lock and rex in (0, 0x41)
-    shld_cl = raw[p + 1] == 0xA5 and not lock and rex == 0x48
-    if raw[p] != 0x0F or not (byte_cmpxchg or shld_cl):
-        raise x.EvidenceError("undecodable form at %#x: %s" % (va, raw[:6].hex()))
+def former_local_decoding(raw, va, p):
     sub = raw[:p + 1] + bytes([0xB1 if raw[p + 1] == 0xB0 else 0xAD]) + raw[p + 2:]
     row = SHARED_DECODE(lambda at, count: sub[at - va:at - va + count], va)
     if raw[p + 1] == 0xB0:
@@ -112,6 +102,28 @@ def decode_local_forms(read, va):
     else:
         require(row.op == "shrd" and row.target is None, "shld by cl")
         row.op = "shld"
+    return row
+
+
+def decode_local_forms(read, va):
+    row = SHARED_DECODE(read, va)
+    raw = bytes(read(va, 16))
+    p = 0
+    while raw[p] in (0x66, 0xF2, 0xF3, 0xF0, 0x2E):
+        p += 1
+    prefixes = raw[:p]
+    rex = raw[p] if 0x40 <= raw[p] <= 0x4F else 0
+    p += 1 if rex else 0
+    if raw[p] != 0x0F or raw[p + 1] not in (0xB0, 0xA5):
+        return row
+    byte_cmpxchg = raw[p + 1] == 0xB0 and prefixes == b"\xf0" and rex in (0, 0x41)
+    shld_cl = raw[p + 1] == 0xA5 and prefixes == b"" and rex == 0x48
+    if not (byte_cmpxchg or shld_cl):
+        raise x.EvidenceError("undecodable form at %#x: %s" % (va, raw[:6].hex()))
+    local = former_local_decoding(raw, va, p)
+    require((row.size, row.op, row.width, row.a, row.b, row.target)
+            == (local.size, local.op, local.width, local.a, local.b, local.target),
+            "shared decoding of %#x differs from the audited local decoding" % va)
     LOCAL_SITES[va] = (raw[:row.size].hex(), row.op, row.width, repr(row.a), repr(row.b))
     return row
 

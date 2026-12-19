@@ -82,28 +82,39 @@ def require(cond, what):
 
 
 # ---------------------------------------------------------------- local decode
-# tools/x86_115.py (digest pinned by RE-003) has no `lock cmpxchg r/m8, r8` (f0 [41] 0f b0),
-# the lock and unlock fast paths of both builders. Such a site is re-decoded here as the
-# 0f b1 form the shared decoder models and narrowed to byte width; Machine.step executes
-# cmpxchg at any width. Each decoded site is recorded in facts.tsv.
+# When this packet was written tools/x86_115.py (digest pinned by RE-003) had no
+# `lock cmpxchg r/m8, r8` (f0 [41] 0f b0), the lock and unlock fast paths of both builders, and this
+# file re-decoded such a site as the 0f b1 form the shared decoder models, narrowed to byte width.
+# Since e8c0cda104 (RE-011 #3922) the shared decoder decodes 0f b0 itself, at any prefix. The packet
+# still admits only the audited form: every 0f b0 instruction the shared decoder returns must be
+# `lock cmpxchg r/m8, cl` (no REX or REX.B), must equal the former local decoding, and is recorded
+# in facts.tsv. Any other 0f b0 form, and anything the shared decoder refuses, is a Mismatch.
 SHARED_DECODE = x.decode
 LOCAL_SITES = {}
 
 
 def decode_local(read, va):
+    raw = bytes(read(va, 16))
     try:
-        return SHARED_DECODE(read, va)
+        row = SHARED_DECODE(read, va)
     except x.EvidenceError:
-        raw = bytes(read(va, 16))
-    p = 1 if raw[0] == 0xF0 else 0
+        raise Mismatch("undecodable form at %#x: %s" % (va, raw[:6].hex()))
+    p = 0
+    while raw[p] in (0x66, 0xF2, 0xF3, 0xF0, 0x2E):
+        p += 1
+    prefixes = raw[:p]
     rex = raw[p] if 0x40 <= raw[p] <= 0x4F else 0
     p += 1 if rex else 0
-    require(raw[0] == 0xF0 and rex in (0, 0x41) and raw[p:p + 2] == b"\x0f\xb0",
-            "undecodable form at %#x: %s" % (va, raw[:6].hex()))
+    if raw[p:p + 2] != b"\x0f\xb0":
+        return row
+    require(prefixes == b"\xf0" and rex in (0, 0x41), "undecodable form at %#x: %s" % (va, raw[:6].hex()))
     sub = raw[:p + 1] + b"\xb1" + raw[p + 2:]
-    row = SHARED_DECODE(lambda at, count: sub[at - va:at - va + count], va)
-    require(row.op == "cmpxchg" and row.b == ("r", x.RCX), "byte cmpxchg source must be cl")
-    row.width = 1
+    local = SHARED_DECODE(lambda at, count: sub[at - va:at - va + count], va)
+    require(local.op == "cmpxchg" and local.b == ("r", x.RCX), "byte cmpxchg source must be cl")
+    local.width = 1
+    require((row.size, row.op, row.width, row.a, row.b, row.target)
+            == (local.size, local.op, local.width, local.a, local.b, local.target),
+            "shared decoding of %#x differs from the audited local decoding" % va)
     LOCAL_SITES[va] = raw[:row.size].hex()
     return row
 

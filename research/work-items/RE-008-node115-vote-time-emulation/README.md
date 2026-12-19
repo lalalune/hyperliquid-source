@@ -46,11 +46,12 @@ python3 $p/rust_controls.py     # 24 model mutations, each must fail the replay
 ```
 
 `verify.py --write` regenerates the four TSV files. The binary is only read. The shared
-decoder stops at `shld r/m64, r64, cl` in `0x15ed960`, and the shared machine refuses the
-32-bit `cvtsi2sd` (`f2 0f 2a c6`) at `0x1567bcd`. It also stopped at `movmskps r32, xmm`
-(`0f 50 c1`) in `0x2e20b00` until 220d93a97d taught it that form with the same lane sign-bit
-result, so `facts.tsv` no longer lists the two `movmskps` sites; vote, tree and control vectors
-are unchanged. `verify.py` handles the remaining sites locally and lists them in `facts.tsv`; this packet does not modify `tools/x86_115.py` (RE-003 pins its digest). `rust-controls.log`
+machine refuses the 32-bit `cvtsi2sd` (`f2 0f 2a c6`) at `0x1567bcd`. The shared decoder also
+stopped at `movmskps r32, xmm` (`0f 50 c1`) in `0x2e20b00` until 220d93a97d taught it that form
+with the same lane sign-bit result, and at `shld r/m64, r64, cl` (`48 0f a5`) in `0x15ed960`
+until e8c0cda104 taught it that form with the same CL-count left shift. `facts.tsv` therefore no
+longer lists the two `movmskps` sites or the `shld` site at `0x15eda7e`; vote, tree and control
+vectors are unchanged. `verify.py` handles the remaining sites locally and lists them in `facts.tsv`; this packet does not modify `tools/x86_115.py` (RE-003 pins its digest). `rust-controls.log`
 is the retained output of `rust_controls.py`.
 
 ## Evidence
