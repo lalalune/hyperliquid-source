@@ -1,4 +1,4 @@
-"""serde_json 1.0.154 pretty sequence writers over a vector map of (value, key) rows, compared with node #115.
+"""serde_json 1.0.152 pretty sequence writers over a vector map of (value, key) rows, compared with node #115.
 
 Without arguments: replay bodies.bin and comparison.json against the target.
 --build DIR compiles the harness and searches the target functions that no other packet holds; the
@@ -245,7 +245,7 @@ def windows(report):
         start = r['start']
         out.append(dict(
             id=f'{PREFIX}{start:x}', component='foundation', dependency='vendored-crates', target='node115', start=start, end=r['end'],
-            label=f'serde_json 1.0.154 PrettyFormatter collect_seq over a Vec of {shape(r)} ({start:#x})',
+            label=f'serde_json 1.0.152 PrettyFormatter collect_seq over a Vec of {shape(r)} ({start:#x})',
             target_body_sha256=r['target_body_sha256'], source_kind='published-crate rebuild',
             source=dict(path=f'{REL}/bodies.bin', encoding='binary', offset=r['source_offset'], length=r['end'] - start, body_sha256=r['source_body_sha256']),
             boundary_basis='Complete #115 .text FDE; whole STT_FUNC of a rustc 1.95.0 ThinLTO build',
