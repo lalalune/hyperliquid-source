@@ -38,13 +38,26 @@ def dispatch(obj, arg, flag_value, scan, prologue):
     arg2 is (obj[0x10] + 0x368) mod 2**64. Its return value is the
     dispatcher's return value.
     """
+    # Exact dict only: a subclass lying through __contains__/
+    # __getitem__ could spell the obj+0x10 qword the object does
+    # not hold, feeding a bogus arg2 to the prologue.
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict")
     if 0x10 not in obj:
         raise ValueError("obj is missing field 0x10")
     # The flag register reads before the scan; obj+0x10 reads after
     # it, in the modelled order, so a scan that updates the field is
     # honoured and a malformed field refuses only after the scan.
     flag = _qword("flag_value", flag_value)
+    # The prologue is called on every arm, so refuse a
+    # non-callable one before the scan side effect; the scan
+    # must be callable only on the nonzero arm that calls it
+    # and stays unread on the zero arm.
+    if not callable(prologue):
+        raise ValueError("prologue is not callable")
     if flag & 0xFF != 0:
+        if not callable(scan):
+            raise ValueError("scan is not callable")
         scan(obj)
     field = _qword("obj[0x10]", obj[0x10])
     arg2 = (field + 0x368) & MASK64
