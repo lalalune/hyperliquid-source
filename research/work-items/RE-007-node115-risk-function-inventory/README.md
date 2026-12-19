@@ -77,3 +77,30 @@ the functions they call (call/jmp rel32, call/jmp through a RELATIVE pointer slo
   The script checks one known edge (0x29f9d9f calls 0x24e5d00) and fails if the scan misses it.
 - Gate effect: none. The identity gate needs these targets closed or registered under their real owners;
   this list says which ones are still open.
+
+## Recount against the registry (snapshot, registry at commit a24933b007)
+
+[recount.py](recount.py) counts the inventory rows that a registered node115 window now covers (a window starting at the
+row's start_va). Output in [offline.log](offline.log); the rows still open are in [recount.tsv](recount.tsv).
+
+| Status | Functions | Covered, risk | Covered, other component | Open | Open bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| confirmed-type | 233 | 175 | 40 | 18 | 249,140 |
+| confirmed-location | 42 | 26 | 0 | 16 | 78,015 |
+| confirmed-registered | 548 | 527 | 21 | 0 | 0 |
+| lead-called-only-by-risk | 87 | 36 | 27 | 24 | 57,013 |
+| lead-risk-among-callers | 13 | 4 | 3 | 6 | 9,940 |
+
+- 34 confirmed functions (327,155 B) are open. 18 of them (249,140 B) are the MessagePack and JSON decoders of
+  `Clearinghouse`, `SpotClearinghouse`, `Oracle` and `ReferenceOracle`; the other 16 carry first-party Locations in
+  `l1/src/clearinghouse/` or `l1/src/spot_clearinghouse/`, led by 0x446c200 (auto-deleveraging, 24,065 B) and 0x4473d10 (13,269 B).
+- The 61 confirmed functions now covered under another component were read one by one (observation from their window
+  labels and the evidence of their rows): serde and serde_core generic instances of risk types (`RawMarginTable`,
+  `RawMarginTier`, `MarginTierSerde`, `ScalarUpdates`) registered as dependencies, `Visitor::expecting` of action structs
+  (`LiquidateAction`, `UpdateUserLeverageAction`, `TopUpStrictIsolatedMarginAction`, `ValidatorL1UpdateReferenceOracleAction`)
+  under action-wire, `Clearinghouses` under dex-registry, `PerpData` and `ReferenceOracleConfigChange` decoders of other
+  type families, copies of risk bodies registered under exchange and foundation, and 0x3c43150, whose only first-party
+  Location is `l1/src/perp_meta.rs:247:72` (assets). None was moved.
+- The registry holds 998 risk windows; 184 of them (124,898 B) start outside the inventory's candidate set, so the inventory
+  is no longer a complete candidate list. `total_function_windows` stays `null` until a new inventory includes them.
+- Gate effect: none.
