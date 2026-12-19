@@ -40,7 +40,10 @@ FORMS = [
 
 
 def _bytes_like(value, name):
-    if not isinstance(value, (bytes, bytearray, memoryview)):
+    # Exact buffer only: a bytes/bytearray subclass spells the
+    # buffer through its own __len__/__getitem__ instead of the
+    # raw slot bytes the movups pair copies.
+    if type(value) not in (bytes, bytearray, memoryview):
         raise ValueError(f"{name} must be a byte buffer")
     return bytes(value)
 
@@ -139,6 +142,11 @@ def model(index, slots):
     # Index is the qword at [rdi+0x30] (mov rax,[rdi+0x30]):
     # read it at native qword width.
     index &= (1 << 64) - 1
+    # The slot range is the exact list: list(slots) iterated a
+    # string/dict/generator/tuple or list subclass into slots
+    # the [rdi+0x28] range never held.
+    if type(slots) is not list:
+        raise ValueError('slots must be an exact list')
     result = list(slots)
     if index < 4 or index > 1023:
         return 45, index, result
