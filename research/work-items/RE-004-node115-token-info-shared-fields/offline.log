@@ -1,0 +1,59 @@
+$ date -u
+Sat Dec 19 05:27:27 AM UTC 2026
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-004-node115-token-info-shared-fields/check.py --check OBJ
+Linux AMD64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3d4f6d0 713 713  _ZN3rmp6encode13write_map_len17he0910d0322cf1453E
+0x3d50270 713 713  _ZN3rmp6encode15write_array_len17hb6193d56a3fea6cfE
+0x41c6110 1270 1270  _ZN3rmp6encode3str9write_str17hefa56470dcff9d9dE
+0x3c453f0 360 340  _ZN7replies1_75_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$replies..TokenSpec$GT$
+0x4138c30 858 767  _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..s
+0x41a0380 189 172  _ZN7replies5timed17h09f3d59252cfad63E.llvm.2664716937366848930
+0x3d517e0 788 626  _ZN3rmp6encode4uint10write_uint17he888c4d4a76a09b0E
+0x3d371f0 145 145  .text._ZN7replies5field17h35d16aad96ee6703E
+0x3d341a0 313 313  .text._ZN7replies5field17h418c77858807ef2eE
+0x3d304f0 309 309  .text._ZN7replies5field17hb6636491a39d3f2cE
+0x3d30690 324 324 key argument .text._ZN7replies5field17h333d3d8caa7c85c8E
+0x3d35e90 86 86 key argument .text._ZN7replies5field17hbb005dc7a2ee395eE
+0x3d30bc0 145 145  .text._ZN7replies5field17h40dc8a7181f985dfE
+0x3d370b0 319 319  .text._ZN7replies5field17hd28c81e7c24ae0d3E
+0x3d346a0 299 299  .text._ZN7replies5field17h30daed941f0ab938E
+0x43bd550 233 233  _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h53726b1e475d1d04E.llvm.120807842379
+0x43bd910 142 142  _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h7b2f4d19cc1541f7E
+0x3c44290 1076 fallible shared-field 976 raw 952 fixed 16 CFI rows 31 relocations
+1077 negatives rejected
+$ bash ctl/run.sh  (controls; sources in this log below are research/work-items/RE-004-node115-token-info-shared-fields/replies.rs minus Sib, and minus the inline(never) on Sib::serialize)
+control nosib: TokenInfo::serialize symbols (size bytes):
+  1052
+  1211
+control inline: TokenInfo::serialize symbols (size bytes):
+  1072
+  1211
+target sizes: 0x3c44290 1076 (this window), 0x5a28c40 1052 (node115-token-info-writers-dual-5a28c40, constant-key field writers)
+$ diff <dual replies.rs> <this replies.rs>
+1c1,2
+< //! Writer of the spot token record (TokenInfo) of node #115.
+---
+> //! Writer of the spot token record (TokenInfo) of node #115, with field writers shared by a second record.
+> //! Adapted from RE-001-node115-token-info-writers-dual/replies.rs (adds Sib).
+135a137
+>     keep(rmp_serde::to_vec_named::<Sib> as *const ());
+162a165,181
+> 
+> /// Build device: a second record that writes Option<Wei> and BTreeSet<User> fields through the same
+> /// field() instances, so they take the key as an argument (as #115 0x3d30690 and 0x3d35e90 do).
+> /// It stands for the other #115 caller of those writers (0x3c13960); its fields are not claimed.
+> pub struct Sib {
+>     pub a: Option<Wei>,
+>     pub b: BTreeSet<User>,
+> }
+> impl Serialize for Sib {
+>     #[inline(never)]
+>     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+>         let mut z = s.serialize_struct("Sib", 2)?;
+>         field(&mut z, "a", &self.a)?;
+>         field(&mut z, "b", &self.b)?;
+>         z.end()
+>     }
+> }
