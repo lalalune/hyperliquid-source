@@ -96,8 +96,9 @@ def _check_bits(bits):
     if isinstance(bits, bool) or not isinstance(bits, int):
         raise TypeError("bits must be an int")
     # The f64 at +0x00 is one qword: read its bit pattern at
-    # native 64-bit width.
-    return bits & _MASK64
+    # native 64-bit width. Base-type masking bypasses a subclass's
+    # __and__ while retaining its stored integer value.
+    return int.__and__(bits, _MASK64)
 
 
 def convert_f64_seconds(bits):
@@ -174,7 +175,9 @@ def convert_f64_seconds(bits):
 def _byte(value, field):
     if isinstance(value, bool) or not isinstance(value, int):
         raise ValueError(f"{field} must be an integer byte")
-    return value & 0xFF
+    # Read the stored integer's low byte without dispatching to a
+    # subclass's __and__.
+    return int.__and__(value, 0xFF)
 
 
 def _tag(value):
@@ -208,6 +211,12 @@ def step(obj, predicate_result, counter_reaches_zero=True,
     tag = _tag(obj.tag)
     if tag in (1, 2):
         raise GuardPanic(tag)
+    # on_call stands in for the callee invocations below: a
+    # non-callable spelling is not a callee failure, so refuse
+    # it before any effect instead of letting its TypeError be
+    # caught as one, run the cleanup arm, and poison the tag.
+    if on_call is not None and not callable(on_call):
+        raise ValueError("on_call is not callable")
     effects = []
 
     def call(event, cleanup=None):
