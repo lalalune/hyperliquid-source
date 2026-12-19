@@ -185,3 +185,40 @@ if __name__ == "__main__":
     for test in tests:
         test()
     print("all %d tests passed" % len(tests))
+
+
+def test_exact_dict_shapes_and_callable_callees():
+    class Lying(dict):
+        def __getitem__(self, key):
+            return {"slot478": lambda obj: 7, "field788":
+                    {"field28": 1}, "field700": None,
+                    "field1440": 3}[key]
+
+    calls = []
+    for run in (lambda: virtual_getter([None], Lying()),
+                lambda: virtual_getter(
+                    [None], {"vptr": Lying(slot478=lambda o: 7)}),
+                lambda: virtual_getter(
+                    [None], {"vptr": {"slot478": 7}}),
+                lambda: delegating_getter(
+                    Lying(), [None], lambda sub: calls.append(1) or 7),
+                lambda: delegating_getter(
+                    {"field788": Lying(field28=1)}, [None],
+                    lambda sub: calls.append(1) or 7),
+                lambda: delegating_getter(
+                    {"field788": {"field28": 1}}, [None], 7),
+                lambda: refresh_field_getter(
+                    [None], Lying(),
+                    lambda arg: calls.append(1)),
+                lambda: refresh_field_getter(
+                    [None], {"field700": None, "field1440": 3}, 7)):
+        try:
+            run()
+        except ValueError:
+            continue
+        raise AssertionError("lying shape or non-callable accepted")
+    assert calls == []
+    out = [None]
+    assert virtual_getter(
+        out, {"vptr": {"slot478": lambda obj: 0x107}}) == 1
+    assert out == [7]
