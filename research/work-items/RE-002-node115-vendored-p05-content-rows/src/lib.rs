@@ -148,6 +148,8 @@ pub mod walk {
         rows::<Address, u64>(black_box(BTreeMap::new()));
         rows::<Hash, Signature>(black_box(BTreeMap::new()));
         rows::<Index, bool>(black_box(BTreeMap::new()));
+        rows::<Address, bool>(black_box(BTreeMap::new()));
+        rows::<Hash, bool>(black_box(BTreeMap::new()));
     }
 }
 
