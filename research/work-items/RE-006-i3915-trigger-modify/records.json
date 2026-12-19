@@ -1,0 +1,369 @@
+{
+ "bodies_digest": "acc8da911a9649228065963477d38f18f057890592026746a874a43df18d5aa5",
+ "entry": "0x555d440",
+ "function_digest": "adc4f137343cfca8ef07608a12560ccde0c0d1eacc851eb9626529deb2dd010b",
+ "functions": 299,
+ "instructions": 2605376,
+ "main": [
+  {
+   "at": "0x555d440",
+   "sha256": "6fe4a6a050134474658b8ae6513f7548046e55e9bb53495960770c96d0059fca",
+   "size": 7297
+  },
+  {
+   "at": "0x58f9900",
+   "sha256": "e7d6360045afd95d86ae07147e51f90d111efb81dac3e91e1e8ce25a49acceb6",
+   "size": 1672
+  },
+  {
+   "at": "0x58fc770",
+   "sha256": "1dc31ed992d33dcc88bcfcc5c6241333df3d8d9d088903c5038881a983e7591d",
+   "size": 7515
+  },
+  {
+   "at": "0x58e0280",
+   "sha256": "1fff7a3fc10833e7ed084b0ab34c1bf2bb73fbb3755c4217d60e0b956daa89df",
+   "size": 1120
+  }
+ ],
+ "modify_calls": 324,
+ "modify_replies": {
+  "limit 0x1a2": 18,
+  "limit 0x3b": 56,
+  "limit 0x3c": 11,
+  "limit 0x3d 1": 7,
+  "limit 0x3d 5": 2,
+  "limit 0x3d 6": 7,
+  "limit 0x3d 8": 13,
+  "trigger 0x1a2": 105,
+  "trigger 0x3b": 82,
+  "trigger 0x3c": 15,
+  "trigger 0x3d 24": 3,
+  "trigger 0x62": 1,
+  "trigger 0x63": 3,
+  "trigger 0xc8": 1
+ },
+ "mutations": {
+  "named": [
+   {
+    "at": "0x58f9f4d",
+    "scenario": "limit_to_trigger",
+    "why": "old order resting in the book: a new order of kind != 2 (trigger) gives 0x3c"
+   },
+   {
+    "at": "0x58f9f71",
+    "scenario": "trigger_to_limit",
+    "why": "old order stored: a new order of kind 2 (limit) gives 0x3c"
+   },
+   {
+    "at": "0x58f9e66",
+    "scenario": "trigger_to_trigger",
+    "why": "owner order map searched by 0x57fbf50: a miss gives 0x3b"
+   },
+   {
+    "at": "0x58f9eb0",
+    "scenario": "limit_to_trigger",
+    "why": "a miss with always places the new order without a removal"
+   },
+   {
+    "at": "0x58fc931",
+    "scenario": "trigger_to_trigger",
+    "why": "0x58fc770: kind 2 takes the limit arm, otherwise the trigger arm at 0x58fc97e"
+   },
+   {
+    "at": "0x58fc9f0",
+    "scenario": "cap",
+    "why": "0x58fc770 trigger arm: 0x5495210 result other than LIMIT+0x1b is the error (rejection 24)"
+   }
+  ],
+  "swept": {
+   "0x555d440": {
+    "differs": 5,
+    "jumps": 19,
+    "rows": {
+     "0x555d48f": {
+      "cancel": "differs",
+      "client_ids": "differs",
+      "limit_to_trigger": "differs",
+      "trigger_to_limit": "differs",
+      "trigger_to_trigger": "differs"
+     },
+     "0x555d496": {
+      "cancel": "differs",
+      "client_ids": "differs",
+      "limit_to_trigger": "differs",
+      "trigger_to_limit": "differs",
+      "trigger_to_trigger": "differs"
+     },
+     "0x555d546": {
+      "cancel": "differs",
+      "client_ids": "differs",
+      "limit_to_trigger": "differs",
+      "trigger_to_limit": "differs",
+      "trigger_to_trigger": "differs"
+     },
+     "0x555d682": {
+      "cancel": "stops",
+      "client_ids": "stops",
+      "limit_to_trigger": "stops",
+      "trigger_to_limit": "stops",
+      "trigger_to_trigger": "stops"
+     },
+     "0x555d764": {
+      "cancel": "stops",
+      "client_ids": "stops",
+      "limit_to_trigger": "stops",
+      "trigger_to_limit": "stops",
+      "trigger_to_trigger": "stops"
+     },
+     "0x555dcc2": {
+      "client_ids": "differs",
+      "limit_to_trigger": "differs",
+      "trigger_to_limit": "differs",
+      "trigger_to_trigger": "differs"
+     },
+     "0x555dd3a": {
+      "cancel": "stops",
+      "client_ids": "stops",
+      "trigger_to_limit": "stops",
+      "trigger_to_trigger": "stops"
+     },
+     "0x555dd44": {
+      "client_ids": "stops",
+      "limit_to_trigger": "stops",
+      "trigger_to_limit": "stops",
+      "trigger_to_trigger": "stops"
+     },
+     "0x555dd5e": {
+      "cancel": "stops",
+      "client_ids": "stops",
+      "limit_to_trigger": "stops",
+      "trigger_to_limit": "stops",
+      "trigger_to_trigger": "stops"
+     },
+     "0x555e02f": {
+      "trigger_to_limit": "stops"
+     },
+     "0x555e062": {
+      "cancel": "stops",
+      "client_ids": "stops",
+      "limit_to_trigger": "stops",
+      "trigger_to_limit": "stops",
+      "trigger_to_trigger": "stops"
+     },
+     "0x555e07e": {},
+     "0x555e094": {
+      "cancel": "stops",
+      "client_ids": "stops",
+      "trigger_to_limit": "stops",
+      "trigger_to_trigger": "stops"
+     },
+     "0x555e1aa": {},
+     "0x555e23e": {
+      "trigger_to_limit": "differs"
+     },
+     "0x555e382": {},
+     "0x555e399": {
+      "cancel": "stops",
+      "client_ids": "stops",
+      "limit_to_trigger": "stops",
+      "trigger_to_limit": "stops",
+      "trigger_to_trigger": "stops"
+     },
+     "0x555e42f": {
+      "cancel": "stops",
+      "client_ids": "stops",
+      "limit_to_trigger": "stops",
+      "trigger_to_limit": "stops",
+      "trigger_to_trigger": "stops"
+     },
+     "0x555ed6b": {
+      "cancel": "stops",
+      "client_ids": "stops",
+      "limit_to_trigger": "stops",
+      "trigger_to_limit": "stops",
+      "trigger_to_trigger": "stops"
+     }
+    },
+    "stops_only": 11,
+    "unchanged": [
+     "0x555e07e",
+     "0x555e1aa",
+     "0x555e382"
+    ]
+   },
+   "0x58f9900": {
+    "differs": 19,
+    "jumps": 30,
+    "rows": {
+     "0x58f991d": {
+      "client_ids": "differs",
+      "limit_to_trigger": "differs",
+      "trigger_to_limit": "differs",
+      "trigger_to_trigger": "differs"
+     },
+     "0x58f9953": {
+      "client_ids": "stops"
+     },
+     "0x58f996d": {
+      "cancel": "stops",
+      "client_ids": "stops"
+     },
+     "0x58f99bf": {
+      "client_ids": "stops",
+      "limit_to_trigger": "stops"
+     },
+     "0x58f9aaa": {},
+     "0x58f9abc": {},
+     "0x58f9b02": {
+      "cancel": "stops",
+      "client_ids": "stops",
+      "limit_to_trigger": "stops",
+      "trigger_to_limit": "stops",
+      "trigger_to_trigger": "stops"
+     },
+     "0x58f9b82": {},
+     "0x58f9b88": {},
+     "0x58f9baf": {
+      "client_ids": "differs",
+      "limit_to_trigger": "differs",
+      "trigger_to_limit": "differs",
+      "trigger_to_trigger": "differs"
+     },
+     "0x58f9bf9": {
+      "cancel": "stops",
+      "client_ids": "differs",
+      "limit_to_trigger": "differs",
+      "trigger_to_limit": "stops",
+      "trigger_to_trigger": "stops"
+     },
+     "0x58f9c06": {
+      "client_ids": "stops",
+      "limit_to_trigger": "stops"
+     },
+     "0x58f9c20": {
+      "client_ids": "differs",
+      "limit_to_trigger": "differs"
+     },
+     "0x58f9c38": {
+      "client_ids": "differs",
+      "limit_to_trigger": "differs"
+     },
+     "0x58f9c6e": {
+      "client_ids": "differs",
+      "limit_to_trigger": "differs"
+     },
+     "0x58f9c95": {
+      "client_ids": "differs",
+      "limit_to_trigger": "differs"
+     },
+     "0x58f9cae": {
+      "client_ids": "stops",
+      "limit_to_trigger": "differs",
+      "trigger_to_limit": "differs",
+      "trigger_to_trigger": "differs"
+     },
+     "0x58f9d89": {
+      "client_ids": "differs",
+      "limit_to_trigger": "differs",
+      "trigger_to_limit": "differs",
+      "trigger_to_trigger": "differs"
+     },
+     "0x58f9d96": {
+      "client_ids": "differs",
+      "limit_to_trigger": "differs",
+      "trigger_to_limit": "differs",
+      "trigger_to_trigger": "differs"
+     },
+     "0x58f9dd8": {
+      "cancel": "stops",
+      "client_ids": "stops",
+      "limit_to_trigger": "stops",
+      "trigger_to_limit": "stops",
+      "trigger_to_trigger": "stops"
+     },
+     "0x58f9e66": {
+      "client_ids": "differs",
+      "limit_to_trigger": "differs",
+      "trigger_to_limit": "differs",
+      "trigger_to_trigger": "differs"
+     },
+     "0x58f9e6d": {
+      "client_ids": "differs",
+      "limit_to_trigger": "differs",
+      "trigger_to_limit": "differs",
+      "trigger_to_trigger": "differs"
+     },
+     "0x58f9eb0": {
+      "cancel": "differs",
+      "client_ids": "differs",
+      "limit_to_trigger": "differs",
+      "trigger_to_limit": "differs",
+      "trigger_to_trigger": "differs"
+     },
+     "0x58f9eef": {
+      "client_ids": "differs",
+      "limit_to_trigger": "differs",
+      "trigger_to_limit": "differs",
+      "trigger_to_trigger": "differs"
+     },
+     "0x58f9efb": {
+      "client_ids": "differs",
+      "limit_to_trigger": "differs",
+      "trigger_to_limit": "differs",
+      "trigger_to_trigger": "differs"
+     },
+     "0x58f9f0c": {
+      "client_ids": "differs",
+      "limit_to_trigger": "differs",
+      "trigger_to_limit": "differs",
+      "trigger_to_trigger": "differs"
+     },
+     "0x58f9f34": {
+      "client_ids": "differs",
+      "limit_to_trigger": "differs",
+      "trigger_to_limit": "differs",
+      "trigger_to_trigger": "differs"
+     },
+     "0x58f9f49": {
+      "client_ids": "differs",
+      "limit_to_trigger": "differs",
+      "trigger_to_limit": "differs",
+      "trigger_to_trigger": "differs"
+     },
+     "0x58f9f4d": {
+      "limit_to_trigger": "stops"
+     },
+     "0x58f9f71": {
+      "client_ids": "differs",
+      "limit_to_trigger": "differs",
+      "trigger_to_limit": "differs",
+      "trigger_to_trigger": "differs"
+     }
+    },
+    "stops_only": 7,
+    "unchanged": [
+     "0x58f9aaa",
+     "0x58f9abc",
+     "0x58f9b82",
+     "0x58f9b88"
+    ]
+   }
+  }
+ },
+ "operations": 530,
+ "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "stored_order_lines": 693,
+ "stored_status_lines": 6,
+ "stubs": {
+  "alloc": 2400,
+  "free": 909,
+  "getrandom": 30,
+  "memcmp": 1717,
+  "memcpy": 6784,
+  "memset": 295,
+  "realloc": 267
+ },
+ "trigger_modifies": 210,
+ "vectors": "91c4df32c7bbc95154533d3c0469725e541140c14f5b10836178dde6df3f1f37"
+}

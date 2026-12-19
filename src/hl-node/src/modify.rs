@@ -9,7 +9,7 @@ use action_wire::Address;
 use action_wire::user::orders::{Modification, OrderId};
 use exchange::action_dispatch::accounts::AccountState;
 use exchange::action_dispatch::selection::{ActionView, DispatchError, SelectorState};
-use exchange::perp_modify::{ModifyTarget, PerpModifyError};
+use exchange::perp_modify::{ModifyOld, ModifyTarget, PerpModifyError};
 use exchange::perp_pretrade::PerpPretrade;
 use exchange::placement::PlacementRequest;
 use exchange::trading::OrderError;
@@ -147,7 +147,9 @@ fn replace(
     };
     match venue.perp_modify_target(&user, target, &mut order, always) {
         Ok(None) => {}
-        Ok(Some(oid)) => {
+        // The venue keeps no stored trigger orders.
+        Ok(Some(ModifyOld::Stored(_))) => return Err("stored trigger orders are not kept here".into()),
+        Ok(Some(ModifyOld::Resting(oid))) => {
             let asset = order.asset.0 as u32;
             perp_ledger::cancel(venue, &user, asset, OrderId::Numeric(oid))?
                 .map_err(|error| format!("order not removed: {error:?}"))?;

@@ -498,6 +498,29 @@ impl Book {
         fits
     }
 
+    /// Point `(user, cloid)` at `oid`, which may name an order kept outside
+    /// the book. Node #115 has one tracker per book for resting and stored
+    /// (trigger) orders, and the newest order with a client ID takes the
+    /// entry (RE-006-i3915-trigger-modify).
+    pub fn track_cloid(&mut self, user: UserAddress, cloid: [u8; 16], oid: u64) {
+        self.cloid_tracker.insert((user, cloid), oid);
+    }
+
+    /// Remove `(user, cloid)` if it still names `oid`. Returns whether it did.
+    pub fn untrack_cloid(&mut self, user: UserAddress, cloid: [u8; 16], oid: u64) -> bool {
+        let named = self.cloid_tracker.get(&(user, cloid)) == Some(&oid);
+        if named {
+            self.cloid_tracker.remove(&(user, cloid));
+        }
+        named
+    }
+
+    /// The order ID tracked for `(user, cloid)`: a resting or a stored order.
+    #[inline]
+    pub fn cloid_oid(&self, user: &UserAddress, cloid: [u8; 16]) -> Option<u64> {
+        self.cloid_tracker.get(&(*user, cloid)).copied()
+    }
+
     /// Lookup resting order by `(user, cloid)` via `cloid_tracker`.
     #[inline]
     pub fn get_order_by_cloid(&self, user: &UserAddress, cloid: [u8; 16]) -> Option<&OrderRecord> {
