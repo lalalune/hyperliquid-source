@@ -1,0 +1,31 @@
+$ python3 -B research/work-items/RE-007-i3920-register-asset-dispatch/verify.py --check --self-test
+35 dispatcher runs: 13 0xe, 22 0xf; 26 reached the handler, 15 the transfer; 15 equal to joined.py
+mutant raw 0: add cl,cl -> add cl,dl at 0x2c4882f                     changes raw0-b1/one-row-300 -> halt: handler arguments differ from the image: spec
+mutant disabled test: cmpb $0 -> $1 at 0x2c4835f                      changes raw1/disabled-1 -> result 0xe iso=1
+mutant name bound 0x65 -> 0x66 at 0x2c47764                           changes raw1/name-101 -> result 0xf:0x156 -
+mutant error result tag 0xf -> 0xe at 0x2c492b5                       changes raw1/token-past-count-p0 -> result 0xe iso=1
+oracle corruption control: detected
+exit 0
+
+$ (cd src/dex-registry && cargo test --offline --locked --test register_asset_dispatch_emulated)
+test register_asset_dispatch_matches_node115 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ (cd src/hl-node && cargo test --offline --locked --lib register_asset_fee)
+test register_asset_fee::tests::a_failed_reservation_keeps_the_entry_it_created ... ok
+test register_asset_fee::tests::handler_with_the_real_transfer_matches_node115 ... ok
+test register_asset_fee::tests::dispatcher_returns_the_transfer_failure_with_the_record_kept ... ok
+test register_asset_fee::tests::registration_fee_transfer_matches_node115 ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 196 filtered out; finished in 0.00s
+
+$ sh research/work-items/RE-007-i3920-register-asset-dispatch/mutants.sh
+killed (dex-registry): s/        0 => Some(image_byte.wrapping_add(image_byte)),/        0 => Some(image_byte),/ -> panicked at tests/register_asset_dispatch_emulated.rs:164:9:
+killed (dex-registry): s/        1 => Some(image_byte),/        1 => Some(image_byte.wrapping_add(image_byte)),/ -> panicked at tests/register_asset_dispatch_emulated.rs:164:9:
+killed (dex-registry): s/                    Self::require_enabled(state.disabled_state)?;/                    let _ = state.disabled_state;/ -> panicked at tests/register_asset_dispatch_emulated.rs:151:30:
+killed (dex-registry): s/                    self.authorize_hip3_action(pdi, Hip3DeployAction::RegisterAsset, caller)?;/                    self.authorize_hip3_action(pdi, Hip3DeployAction::SetOracle, caller)?;/ -> panicked at tests/register_asset_dispatch_emulated.rs:157:54:
+killed (dex-registry): s/                (AssetRegistrationRoute::Existing(pdi), schema.deployer)/                (AssetRegistrationRoute::Existing(pdi), *caller)/ -> panicked at tests/register_asset_dispatch_emulated.rs:160:9:
+killed (hl-node): s/    if token >= spot.tokens.len() {/    if token > spot.tokens.len() {/ -> panicked at src/register_asset_fee.rs:89:28:
+killed (hl-node): s/filter(|\&hold| hold <= balance.total)/filter(|\&hold| hold < balance.total)/ -> panicked at src/register_asset_fee.rs:337:21:
+
+$ (cd src/dex-registry && cargo test --offline --locked)
+29 suites 85 passed 0 failed

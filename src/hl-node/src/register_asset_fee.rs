@@ -288,6 +288,63 @@ mod tests {
         assert_eq!(reached, 9);
     }
 
+    const DISPATCH: &str =
+        include_str!("../../../research/work-items/RE-007-i3920-register-asset-dispatch/dispatch.tsv");
+
+    /// The deploy dispatcher `0x2c47660` run around the handler
+    /// (RE-007-i3920-register-asset-dispatch, raw tags 0 and 1): the signer
+    /// pays, a sub-deployer from its own spot row while the deployer stays the
+    /// owner, and where the transfer fails after the commit the dispatcher
+    /// returns its 0x18f as the error result with the record kept. Nothing
+    /// above the handler undoes the commit, and the model, which appends the
+    /// record before `pay_registration_fee` runs, does not either.
+    #[test]
+    fn dispatcher_returns_the_transfer_failure_with_the_record_kept() {
+        let mut lines = DISPATCH.lines();
+        let head: Vec<&str> = lines.next().unwrap().split('\t').collect();
+        let col = |name: &str| head.iter().position(|h| *h == name).unwrap();
+        let specs = tokens(ORACLE.lines().next().unwrap());
+        let (mut reached, mut kept, mut by_sub_deployer) = (0, 0, 0);
+        for line in lines {
+            let f: Vec<&str> = line.split('\t').collect();
+            let label = f[col("label")];
+            let result = f[col("result")];
+            let transfer = f[col("transfer")];
+            if transfer == "-" {
+                assert_eq!(f[col("users_after")], f[col("users_before")], "{label}");
+                continue;
+            }
+            reached += 1;
+            let payer = address(transfer.rsplit_once("payer=").unwrap().1);
+            let signer: String = payer.iter().map(|b| format!("{b:02x}")).collect();
+            assert_eq!(signer, f[col("caller")], "{label}: the signer pays");
+            if f[col("subs")] != "-" {
+                by_sub_deployer += 1;
+            }
+            let mut spot = SpotClearinghouse { tokens: specs.clone(), ..Default::default() };
+            spot.user_states = joined_users(f[col("users_before")]);
+            spot.token_fees_collected = fees(&format!("deque:{}", f[col("fees_before")].replace('-', "")));
+            let charge = RegistrationCharge {
+                price: f[col("price")].parse().unwrap(),
+                token: f[col("token")].parse().unwrap(),
+                reserve: true,
+            };
+            let got = pay_registration_fee(&mut spot, payer, charge, None);
+            assert_eq!(f[col("effect")], "row-2", "{label}: the record stays after the dispatcher");
+            match got {
+                Ok(_) => assert_eq!(result, "0xe", "{label}"),
+                Err(code) => {
+                    assert_eq!(result, format!("0xf:{code:#x}"), "{label}");
+                    kept += 1;
+                }
+            }
+            assert_eq!(spot.user_states, joined_users(f[col("users_after")]), "{label}");
+            let after = f[col("fees_after")].replace('-', "");
+            assert_eq!(spot.token_fees_collected, fees(&format!("deque:{after}")), "{label}");
+        }
+        assert_eq!((reached, kept, by_sub_deployer), (15, 5, 2));
+    }
+
     #[test]
     fn a_failed_reservation_keeps_the_entry_it_created() {
         let mut spot = SpotClearinghouse {
