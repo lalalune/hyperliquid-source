@@ -1,0 +1,29 @@
+{
+ "identified_callees": {
+  "0x57cf860": {
+   "symbol": "rmp6encode3str9write_str",
+   "why": "rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently"
+  },
+  "0x6355830": {
+   "symbol": "_rjem_malloc$",
+   "why": "registered window: tikv-jemalloc"
+  },
+  "0x635de30": {
+   "symbol": "_rjem_sdallocx$",
+   "why": "registered window: tikv-jemalloc"
+  }
+ },
+ "codegen_units": [
+  16
+ ],
+ "windows": [
+  {
+   "start": "0x4e0fc50",
+   "codegen_units": 16,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "rmp_serde..encode..Compound.*SerializeStruct.GT.15serialize_field",
+   "label": "rmp_serde 1.3.0 Compound::serialize_field(\"data\", &H256) with the key folded in; impl-serde 0.4.0 hex string (governanceProposal response data)"
+  }
+ ]
+}
