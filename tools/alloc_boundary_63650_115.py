@@ -115,7 +115,20 @@ def alloc_boundary(old_size, old_ptr, count, align, width, allocate,
     count = _word("count", count)
     align = _word("align", align)
     width = _word("width", width)
-    out = bytearray(initial if initial is not None else bytes(24))
+    if initial is None:
+        out = bytearray(24)
+    else:
+        # The result struct is 24 raw bytes: read it through the
+        # buffer protocol (underlying bytes, never a __bytes__
+        # substitution). bytearray(initial) would spell an int
+        # or a list of ints as struct bytes and crash raw on a
+        # string, none of which is the caller's struct.
+        try:
+            raw = memoryview(initial).cast("B").tobytes()
+        except (TypeError, ValueError):
+            raise ValueError("initial is not a 24-byte struct: %r"
+                             % (initial,))
+        out = bytearray(raw)
     if len(out) != 24:
         raise ValueError("result struct is 24 bytes")
     calls = []
@@ -148,6 +161,8 @@ def alloc_boundary(old_size, old_ptr, count, align, width, allocate,
             kind, args = PLAIN_ALLOC, (p,)
         else:
             kind, args = ALIGNED_ALLOC, (p, tz)
+    if not callable(allocate):
+        raise ValueError("allocate is not callable: %r" % (allocate,))
     calls.append((kind, args))
     result = _word("allocator return", allocate(kind, args))
     if result != 0:
