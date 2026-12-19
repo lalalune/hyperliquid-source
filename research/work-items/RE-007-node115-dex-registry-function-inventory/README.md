@@ -1,10 +1,10 @@
 # RE-007 #3920 · dex-registry function inventory and `total_function_windows` bound
 
 Component `dex-registry`, Linux x86-64 node #115, SHA-256
-`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `2aea4c2465` (plus this commit).
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `eb0c057503` (plus this commit).
 
 This packet decides **every** candidate function of the registry by fixed rules and **narrows**
-`total_function_windows` to exactly **564** (no undecided row left). It compares no bodies, registers no window, and does not
+`total_function_windows` to exactly **566** (no undecided row left). It compares no bodies, registers no window, and does not
 set `total_function_windows` or any gate in `research/progress.json`.
 
 ## Why a new inventory
@@ -54,12 +54,12 @@ Rules, in order:
 
 | Decision | Functions | Bytes |
 | --- | ---: | ---: |
-| registered `dex-registry` first-party | 560 | 642,787 |
-| registered `dex-registry` dependency | 118 | 66,337 |
-| registered under another component (17 classes in the log) | 212 | 205,209 |
+| registered `dex-registry` first-party | 562 | 643,611 |
+| registered `dex-registry` dependency | 122 | 67,682 |
+| registered under another component (17 classes in the log) | 214 | 206,556 |
 | open, registry | 4 | 34,671 |
-| open, other components (callers or body) | 308 | 833,970 |
-| open, dependency | 22 | 23,426 |
+| open, other components (callers or body) | 303 | 832,875 |
+| open, dependency | 20 | 21,675 |
 | open, undecided | 0 | 0 |
 
 Open registry rows (4, 34,671 B):
@@ -97,7 +97,7 @@ with `assets` by their `perp_meta.rs` Locations although their callers are regis
 
 ## Inference
 
-`total_function_windows` = 560 registered + 4 open registry = **564**. It was 645 before
+`total_function_windows` = 562 registered + 4 open registry = **566**. It was 645 before
 [RE-007-node115-dex-registry-outcome-owners](../RE-007-node115-dex-registry-outcome-owners/README.md) moved 81
 first-party outcome windows to `exchange`, `action-wire` and `info-api`; 2 more outcome windows stay registered here
 unresolved and would lower it further if they leave. The owned term grows when parts register the open rows; copies

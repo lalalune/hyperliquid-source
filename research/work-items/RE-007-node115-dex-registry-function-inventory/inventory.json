@@ -3,12 +3,12 @@
  "summary": {
   "classes": {
    "callers (other components)": [
-    308,
-    835181
+    303,
+    832875
    ],
    "dependency": [
-    21,
-    22149
+    20,
+    21675
    ],
    "registered:abci": [
     2,
@@ -35,12 +35,12 @@
     5624
    ],
    "registered:dex-registry": [
-    560,
-    642787
+    562,
+    643611
    ],
    "registered:dex-registry/dependency": [
-    118,
-    66337
+    122,
+    67682
    ],
    "registered:exchange": [
     24,
@@ -55,8 +55,8 @@
     30785
    ],
    "registered:foundation/dependency": [
-    48,
-    37263
+    49,
+    37737
    ],
    "registered:info-api": [
     16,
@@ -79,8 +79,8 @@
     3131
    ],
    "registered:risk": [
-    1,
-    481
+    2,
+    1354
    ],
    "registered:risk/dependency": [
     4,
@@ -91,12 +91,12 @@
     34671
    ]
   },
-  "registered_first_party": 560,
+  "registered_first_party": 562,
   "open_registry": 4,
   "undecided": 0,
   "total_function_windows": [
-   564,
-   564
+   566,
+   566
   ]
  },
  "rows": [
@@ -1370,8 +1370,8 @@
   {
    "start": 41220560,
    "end": 41221010,
-   "decision": "callers:action-dispatch+assets+exchange",
-   "why": "callers 0x2bf2ed0",
+   "decision": "registered:dex-registry",
+   "why": "dex-registry wrapper: Vec over 0..n via 0x3d6f260, L1Map via 0x2cfc8c0 when the ",
    "owners": "lead:callers-first-party"
   },
   {
@@ -1562,6 +1562,13 @@
    "decision": "callers:action-dispatch+assets+exchange",
    "why": "callers 0x282abb0",
    "owners": "lead:callers-first-party"
+  },
+  {
+   "start": 41438800,
+   "end": 41439162,
+   "decision": "registered:dex-registry/dependency",
+   "why": "Dex-registry key-set collect try_process into BTreeSet (direct copy) at 0x2784e5",
+   "owners": "lead:inventory"
   },
   {
    "start": 41440288,
@@ -3211,8 +3218,8 @@
   {
    "start": 49008320,
    "end": 49008794,
-   "decision": "dependency",
-   "why": "scope-split body: library Locations of serde-json",
+   "decision": "registered:foundation/dependency",
+   "why": "serde_core::ser::SerializeMap::serialize_entry (serde 1.0.229 / serde_json 1.0.1",
    "owners": "lead:library-location"
   },
   {
@@ -3741,6 +3748,13 @@
    "owners": "lead:registered-claim"
   },
   {
+   "start": 57232304,
+   "end": 57232678,
+   "decision": "registered:dex-registry",
+   "why": "Dex-registry three-state limit update: IndexMap<u64, 32-byte value> entry at +0x",
+   "owners": "lead:inventory"
+  },
+  {
    "start": 59457424,
    "end": 59458886,
    "decision": "registered:dex-registry",
@@ -3785,8 +3799,8 @@
   {
    "start": 59463168,
    "end": 59464041,
-   "decision": "callers:assets+foundation",
-   "why": "callers 0x3f17df0 0x4477d00",
+   "decision": "registered:risk",
+   "why": "Leverage limit comparison of two margin tables",
    "owners": "lead:inventory"
   },
   {
@@ -4044,8 +4058,8 @@
   {
    "start": 64418400,
    "end": 64418659,
-   "decision": "callers:action-dispatch+assets+exchange",
-   "why": "callers 0x274f9d0 0x5aeb8e0 0x5aebac0",
+   "decision": "registered:dex-registry/dependency",
+   "why": "Vec<u64>::from_iter over (0..n).map(asset id dex*10000+i).map(book lookup or 0);",
    "owners": "lead:callers-first-party"
   },
   {
@@ -6004,15 +6018,15 @@
   {
    "start": 84908320,
    "end": 84908682,
-   "decision": "callers:assets",
-   "why": "callers 0x55ac680",
+   "decision": "registered:dex-registry/dependency",
+   "why": "Dex-registry key-set collect try_process into BTreeSet (timed copy) at 0x50f9920",
    "owners": "lead:callers-first-party"
   },
   {
    "start": 84914400,
    "end": 84914762,
-   "decision": "callers:assets",
-   "why": "callers 0x55ac2e0",
+   "decision": "registered:dex-registry/dependency",
+   "why": "Dex-registry key-set collect try_process into BTreeSet (timed copy) at 0x50fb0e0",
    "owners": "lead:callers-first-party"
   },
   {
@@ -6299,7 +6313,7 @@
    "start": 87325440,
    "end": 87325920,
    "decision": "callers:assets",
-   "why": "callers 0x50fb0e0",
+   "why": "first-party code above generic callers: assets",
    "owners": "lead:callers-first-party"
   },
   {
@@ -6313,7 +6327,7 @@
    "start": 87332848,
    "end": 87333328,
    "decision": "callers:assets",
-   "why": "callers 0x50f9920",
+   "why": "first-party code above generic callers: assets",
    "owners": "lead:callers-first-party"
   },
   {
@@ -8567,14 +8581,14 @@
    "start": 95617728,
    "end": 95618243,
    "decision": "callers:assets",
-   "why": "callers 0x53497f0",
+   "why": "first-party code above generic callers: assets",
    "owners": "lead:callers-first-party"
   },
   {
    "start": 95618592,
    "end": 95619107,
    "decision": "callers:assets",
-   "why": "callers 0x5347b00",
+   "why": "first-party code above generic callers: assets",
    "owners": "lead:callers-first-party"
   },
   {
