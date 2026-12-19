@@ -1,0 +1,237 @@
+$ rustup component add rust-src --toolchain 1.95.0
+info: downloading component rust-src (static.rust-lang.org; no Hyperliquid networking)
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 provenance.py --write
+{
+ "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "comment_section": [
+  "rustc version 1.95.0 (59807616e 2026-04-14)",
+  "Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)",
+  "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "clang version 22.1.0-rc2"
+ ],
+ "distinct_locations_by_crate": {
+  "alloc": 68,
+  "core": 134,
+  "std": 159
+ },
+ "files_by_crate": {
+  "alloc": 15,
+  "core": 39,
+  "std": 56
+ },
+ "licence_by_crate": {
+  "alloc": "MIT OR Apache-2.0",
+  "core": "MIT OR Apache-2.0",
+  "std": "MIT OR Apache-2.0"
+ },
+ "location_records": 1209,
+ "location_status_by_crate": {
+  "alloc": {
+   "panic-site": 418
+  },
+  "core": {
+   "call-index-or-arith": 238,
+   "panic-site": 147
+  },
+  "std": {
+   "call-index-or-arith": 80,
+   "panic-site": 326
+  }
+ },
+ "rust_library_locations_by_crate": {
+  "alloc": 418,
+  "core": 385,
+  "std": 406
+ },
+ "rustc_hashes_in_binary": {
+  "59807616e1fa2540724bfbac14d7976d7e4a3860": 110
+ },
+ "rustc_vV": [
+  "rustc 1.95.0 (59807616e 2026-04-14)",
+  "binary: rustc",
+  "commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860",
+  "commit-date: 2026-04-14",
+  "host: x86_64-unknown-linux-gnu",
+  "release: 1.95.0",
+  "LLVM version: 22.1.2"
+ ],
+ "shifted_line_status_by_crate": {
+  "alloc": {
+   "-1 call-index-or-arith": 119,
+   "-1 other": 184,
+   "-1 panic-site": 22,
+   "-1 past-eol": 82,
+   "-1 space": 11,
+   "1 call-index-or-arith": 60,
+   "1 other": 70,
+   "1 panic-site": 23,
+   "1 past-eol": 257,
+   "1 space": 8
+  },
+  "core": {
+   "-1 call-index-or-arith": 19,
+   "-1 other": 237,
+   "-1 panic-site": 20,
+   "-1 past-eol": 76,
+   "-1 space": 33,
+   "1 call-index-or-arith": 105,
+   "1 other": 122,
+   "1 panic-site": 21,
+   "1 past-eol": 97,
+   "1 space": 40
+  },
+  "std": {
+   "-1 call-index-or-arith": 14,
+   "-1 other": 157,
+   "-1 panic-site": 3,
+   "-1 past-eol": 182,
+   "-1 space": 50,
+   "1 call-index-or-arith": 27,
+   "1 other": 56,
+   "1 panic-site": 3,
+   "1 past-eol": 301,
+   "1 space": 19
+  }
+ },
+ "source_sha256": {
+  "alloc/Cargo.toml": "2c36877c9260cf171707280dc12f72cb022e96ca26ed9f91a42e3baf594274f8",
+  "alloc/src/borrow.rs": "7b47e196e702444553c86ff05b8b58a832a19a1028dea2b948ed7e696c2d32bd",
+  "alloc/src/collections/btree/map.rs": "22491e7cf174ca53d6a752f072b264cc54656df8b8a9ea2e4cd47150052d5eee",
+  "alloc/src/collections/btree/map/entry.rs": "cbdc9c4304c5925d43eeaf2af6d415ff0be122bbd7669689a71f56d2996106cd",
+  "alloc/src/collections/btree/navigate.rs": "930d1f8c072be5456a9aab02b6ab7f5f620151e0e280db896ef6654cb3ab53f8",
+  "alloc/src/collections/btree/node.rs": "2200ca0a4fe38592c314dc7f5f40bbb160e06b6f9e4abd1eb5bc40701540ab25",
+  "alloc/src/collections/btree/search.rs": "687b99a6f5f146591738c8039371499d5c5ca9adfdb47b9519694aba62387021",
+  "alloc/src/collections/vec_deque/mod.rs": "b166418e66bb4069f2e9284dc8c02ae788517888c4980554396bcc53a13ae0f6",
+  "alloc/src/fmt.rs": "5787ee1ac366050193db15b5ac46d74fde2bdcc0ce096e9962b2bf39c5d49510",
+  "alloc/src/raw_vec/mod.rs": "76011c902ab137f3c1ab91432133d1f4ff6038e33fa60bf62a5e325bd12981a4",
+  "alloc/src/slice.rs": "b1f0a5f6e3d104d6176699cf05efdfe1725095cd984fdf4422ddc3093726361c",
+  "alloc/src/str.rs": "599f837e2f40d77eb9c3dd0da1ef19b968a7d8259b6c5fcde405f98634ac6e99",
+  "alloc/src/string.rs": "f26867da19450cb50a549373c0bc29d1ac4911035e262f0854b2319edb5afd24",
+  "alloc/src/sync.rs": "428c037ce6557d87cfb388ca596fcf24fdfb3341e2cfb6be8199a30c16739fb8",
+  "alloc/src/vec/mod.rs": "11ae2680d2cd4b58528ef608c1a3a3607fb0a20dc9f4bfd21d0a2d270b9cf572",
+  "alloc/src/vec/spec_from_iter_nested.rs": "f3c1a06f43734a65e102b6a107e2fd5adadd7d94d9a226d6ffe1610d1e7e1466",
+  "core/Cargo.toml": "234c3bd2559267eefe9daf6f2b96c63ce4c3e8cb79c11a9d871ed2a493c9413a",
+  "core/src/array/mod.rs": "67c051d28fd7a68b7ea49088918a5076329483a95c6d27200078963fcb1c374b",
+  "core/src/cell/once.rs": "d2432271f2979484f95a7e9737f42d9448cb9edef723d7fab287611431e7294e",
+  "core/src/char/methods.rs": "e35b00ae84a500853d73b1b508c8107209857bc6d67382a963725f3401fde35c",
+  "core/src/fmt/builders.rs": "5f2017e6e210e66bceea73e0d7a141ae2be9f15e56a2b5c6ba77ab361b909930",
+  "core/src/fmt/mod.rs": "ff56f0d7f3ce245b6171f2b742bfa07e1a7596158e43a9917a0340c7e9eb8a27",
+  "core/src/fmt/num.rs": "0beb56ce116b6dcee9c25677aca707ec28aa5ff0ec5fd7d5255f212c392022cb",
+  "core/src/future/ready.rs": "36af52bccc7cd42664a7fc3c08cbe3a3a23dfe9d4aa7b0180280cedcf3463f00",
+  "core/src/iter/adapters/enumerate.rs": "82b139ab80c433cb095adca865ddd19db80ebdd6e0c05be95f097401877d0a3a",
+  "core/src/iter/adapters/filter.rs": "b400a7c52019b96ca4097c3fc66dfbf3703992d2ed45e6d4e1e07d45a877007b",
+  "core/src/iter/range.rs": "3ac6d6ed9fd857c524f00bba0bbd762b9f3b6448b5327921aab04246497644b9",
+  "core/src/iter/traits/accum.rs": "ded19e8fda12eb066c97d237afcdfe3c44d058494e3e51f4e291807bcbba08a0",
+  "core/src/iter/traits/exact_size.rs": "dc571034e322a6899c3c60eedcb0521b2b04fb1c9478c83ca51a134adc653a95",
+  "core/src/iter/traits/iterator.rs": "1fcbfed5f20731317a924faaee562c7586ba7454d6cd7749bfbc731114db8abd",
+  "core/src/net/display_buffer.rs": "a660ca3302111df1760bdb73cc18a1a130373ba4010d2685e7e407f53f2d562d",
+  "core/src/net/ip_addr.rs": "d221659a29c532221b9b28363e587c9296f543164e43027ec04d21bd27400051",
+  "core/src/net/parser.rs": "49857a0f2d7bdfede62c5a33aef404bdc65ab6cefd7668e9ce52193aab95b600",
+  "core/src/net/socket_addr.rs": "d85f7765b0c03e27e2ed1a6c6b1e2279749e6bf4a534ac5cdfba626adad436fc",
+  "core/src/num/bignum.rs": "3bd2fe8996f18a031d55ee151b1b0a9565c94f7a8ec48fb941292596fd770af3",
+  "core/src/num/dec2flt/decimal_seq.rs": "084e8679a66d41c6d549e0213e4b4259595557fff6d43552f6f8d8a916820d70",
+  "core/src/num/dec2flt/parse.rs": "e13165d1c2a0bcf909621bb77a97970d00e335917c3607909f31af15b05aa46a",
+  "core/src/num/diy_float.rs": "e56e094d5c84c61787c01700efc97f287069da2696980bf11dcf09fbab57debe",
+  "core/src/num/f64.rs": "b1197398d005aa84e35006d3b428ccad84634f83378d8b7cc1d4949eac4629c0",
+  "core/src/num/flt2dec/mod.rs": "155bd4953edc4ef8fe004376b4fba894bb478ff853bcb7cb44cc6bdb3325fe03",
+  "core/src/num/flt2dec/strategy/dragon.rs": "dda81282dd61bdd33ca1fb86cbefbc4135fd4ec9b5e0efd25748a9bbaec65130",
+  "core/src/num/flt2dec/strategy/grisu.rs": "3955b90116e363f151316c6bf78a52c1ddc9c0e20afae06e4744b61e1de4aa6b",
+  "core/src/num/mod.rs": "6cc32b5143b27ad7691df0ebef327bbf8f4aaae9f07e37636f3ad27872d1aac7",
+  "core/src/num/wrapping.rs": "e440fcee9eeb2b8aa7d831f044a7c69a3bcbfa319529fceb7b7f32323d682586",
+  "core/src/ops/bit.rs": "4f5b77d7d7781766862967dc9859702fd9647b39f459f86be8c192a87c9c8c1c",
+  "core/src/ops/function.rs": "de71bdb131d527fae027f1eb32fc98cbff261bdc471f6786bbd59d6759814cf3",
+  "core/src/panicking.rs": "805a33d479ebcdf2c640f43fb01b7a6707038bc248b4830d15f30a8a60d40303",
+  "core/src/slice/index.rs": "a0bfeaa6feb406ea78de3bbaa78f78f5ad63020b4ace4c6d85bfe570885c9f67",
+  "core/src/slice/memchr.rs": "c2bc761de734a9e25e02b45b199be8ec4cf3d8730da70b0d6847e4a02745eae7",
+  "core/src/slice/sort/shared/smallsort.rs": "32574fd06623190132f213cbfeaeca5bd466e3c802ca97a2174e24fd3c240959",
+  "core/src/slice/sort/stable/quicksort.rs": "4a41df6bc7c4e0a6fcb655fde9bf73ed62f3a675ca805f2f766919ce249d8f4c",
+  "core/src/str/lossy.rs": "9b11eff024d0e51447aa7d68033fc6b82707bf19783a59e0bf9f3741e2e52a4e",
+  "core/src/str/mod.rs": "07c46d0464ad0fc29ca043a85b4922360ce7a7548f6a0d0221be0be105060a91",
+  "core/src/str/pattern.rs": "2b463002282828eb4b5494bfb3900943e1a818e688f3ec01424f83432c452e88",
+  "core/src/time.rs": "9a1e1af183bc067eca08d9bd1b4f0bc62def95b82e4298f0f0093b47f032e6a9",
+  "core/src/unicode/printable.rs": "491bb78890521eab319bd4c45c6c33ab4c3eedd6aff4b5de2b8ddfda8abe7d78",
+  "std/Cargo.toml": "b3d276b6dcebf517a7dd87adffdfb6be08319ddb26acbad17d476aa2cab0322a",
+  "std/src/../../backtrace/src/backtrace/libunwind.rs": "827c5188e2b80c2a6d06cee4b00f7cfcb38a94c5ab83f2b139cd3afe40e4662e",
+  "std/src/../../backtrace/src/symbolize/gimli.rs": "33e0b9377b5e7b1f4f47aaa9296335ab44d69be632a2db54cac86d566817ffc3",
+  "std/src/../../backtrace/src/symbolize/gimli/elf.rs": "5756c67611635cea51380e2db1cdfd44186fa5cde289c90226e208df5dce9dbf",
+  "std/src/../../backtrace/src/symbolize/gimli/lru.rs": "2ca20aacc9b1ac71fb5bedc3a85b82fc12e7d283ae68136df0316c07735b6b5c",
+  "std/src/../../backtrace/src/symbolize/gimli/stash.rs": "e9b4c8b5849fda70c25a40be2f9a16473b601926cf96909087cfff25a8ab42b5",
+  "std/src/../../backtrace/src/symbolize/mod.rs": "20e6a965457e1deb516a7c1fe52f7b40e8720a421ee92e0557afa8b75bc90ddf",
+  "std/src/backtrace.rs": "b1d5bdb5db8b622ab022ac0d6d29b6022b5b4a1001e6c5d28c66ca81d9ae262a",
+  "std/src/env.rs": "6a400a2643398dcffef0e8fce71c71325d6d97ee00a91e134b4d86e6657b7b40",
+  "std/src/ffi/os_str.rs": "989605ed249b857607aa9d96067a91f882d448eec5c59726b8fda80bc1cccbfb",
+  "std/src/io/buffered/bufwriter.rs": "743f9f2d6270bbdb623fd13d437efca531c48b120b7438ff25fc60bc484927f4",
+  "std/src/io/buffered/linewritershim.rs": "fd927da2f7c40c2aac375fdf26363c768c51ac9c946645526f37010edc95cabd",
+  "std/src/io/mod.rs": "6dc2214a87c8f1b1b90c99f1a447ce76e7dfcf0c762fc46b9432343525491fdf",
+  "std/src/io/stdio.rs": "83a4386e70e8d7127213c24854ffb985beac0efac8b8617275db0cc16babe040",
+  "std/src/os/unix/net/stream.rs": "aaeb8a11bc9ad71cca92fe33717795198beb58b0ccd27544482605fb8b678dcd",
+  "std/src/panicking.rs": "8aa4e1a2a94dec487185e927606fc449602aeb8bd49e4d26f9789c184376cbb1",
+  "std/src/path.rs": "2c41294523392663a73fa3da08864427a05bdd8ff0fff0bd157c0236680593bf",
+  "std/src/rt.rs": "f435576c645fb30eaca560e819c2a113b556452d79c0303f49ffd4487018c01f",
+  "std/src/sync/lazy_lock.rs": "63d689dc1740418bcc2de8f1ea5969c8b9ccebe427c22d4ff9152649cd166b32",
+  "std/src/sync/mpmc/array.rs": "3b7cce4fa348ff357658c44fa9def9bffe7ed6ff97a6ab4be74da3a0350e804c",
+  "std/src/sync/mpmc/context.rs": "39824ab45c2d37b458a0f45fac94cf632b1fd2a45199d0693e0fd246eed8a5d9",
+  "std/src/sync/mpmc/list.rs": "e3326365823c323f776f923d554ae48d82e5843c4992f5e4d587fc8726a00cd9",
+  "std/src/sync/mpmc/mod.rs": "8f86a5acbd62310fae7f7f2fc7cb8d5b931f9e7189ac2a3caa4a8aa28d13b9a3",
+  "std/src/sync/mpmc/waker.rs": "743d2bd01f85f28f5b275e14b237fb60f840fa01619d776c80dca185c866bf00",
+  "std/src/sync/mpmc/zero.rs": "ebdcaf9b91ca138867083a723070c3289902ff3d0bee1a8d0ed52eed6e459fb2",
+  "std/src/sync/once.rs": "648eac3cda716284da25246f3a14e420fd644b91287f9481138e3e891a10df3e",
+  "std/src/sync/once_lock.rs": "7d8fdb47c28498eb28407402488b630c86734ca1f682892f9d05edd12a746d43",
+  "std/src/sync/reentrant_lock.rs": "ade7f5a8328c7e6bdbe301f97ac5cf9d01a08536b145cd5653e68911fc039518",
+  "std/src/sys/env/unix.rs": "e5064454406e01abf75dbdde672fe82f789c58924eb2105ee5097e096b3a21c6",
+  "std/src/sys/fd/unix.rs": "2ee7c01303945c9ab29c6d6269b07d7c244f6d6e689e3de2c2acc72cddf3415a",
+  "std/src/sys/fs/unix.rs": "77c6419ee048c348d9ed4bef226ce6ceb735d6077d0eb9f6bcac0ef46fa7b86d",
+  "std/src/sys/io/error/unix.rs": "3007a63d24d2730a86de4e811c88d4cfd4dce37d5400057578b642786c5657a2",
+  "std/src/sys/io/io_slice/iovec.rs": "b2dfa86f03e329c501bf95309d0d5c0c1b6a63bca821bb420d0f466d4e1441dc",
+  "std/src/sys/io/kernel_copy/linux.rs": "3f43af862110447cdbc8e21800ed873b2cf7e40ce1dfa739753f4000e2779480",
+  "std/src/sys/net/connection/socket/mod.rs": "09c99b4e2060d825de761a5cd839e6dae61242afa7e698e8e4562ed015b0cd1b",
+  "std/src/sys/pal/unix/linux/pidfd.rs": "49d01d4b1d48bda937f87efd979d0380c193f8cf73ae516c81cef89c93318c1c",
+  "std/src/sys/pal/unix/mod.rs": "4a0fe2ece40299f70a5c4a028154c36d318153d2da3d72b88e0e578454ba6c83",
+  "std/src/sys/pal/unix/stack_overflow.rs": "4b194ef991ea330619c86a6893544ac9bb598802ef2f8e52a215a5cbf7a52d5a",
+  "std/src/sys/pal/unix/stack_overflow/thread_info.rs": "96744c68778f452bd0a3bd447acb1448bc2493eb68637f7371f55e57acf190fe",
+  "std/src/sys/pal/unix/time.rs": "4f48c25a49fedfba0ac1c33bbe10374c7e31ea0282cb98ef1cc2b9ae52cc345d",
+  "std/src/sys/process/mod.rs": "1258bf11fd2830ee0ef2aa8857abf9b8bdc835459a290f61511f5cbd13fa2425",
+  "std/src/sys/process/unix/common/cstring_array.rs": "3aafeda1861686a00841100822d2819825ee21ae0888695f3d3708a9d5080d2b",
+  "std/src/sys/process/unix/unix.rs": "cabba94153bcdae7674f5743886d518db848710aee0ee20abfecf8bb159d3c4b",
+  "std/src/sys/random/linux.rs": "a35f347a072df13548621dc8ce3b0e7daf96b202d799f622d169158dd1ea3f21",
+  "std/src/sys/sync/once/futex.rs": "8d69ffa8d055bcc2f9dcde784b4f163fb1e0087837ac48cc65e49b597803f729",
+  "std/src/sys/sync/rwlock/futex.rs": "d330c43532dbb68a64d1b621f15e9a008bb82d1b9d5ee850992be7d8691605a5",
+  "std/src/sys/thread/unix.rs": "95920ddfd37a3864783624e0fa8df849fe919a8c5a9b733892e1bea38c0f411d",
+  "std/src/sys/thread_local/destructors/list.rs": "7cd14315086dec9883a8caf5e0f5c37bf5acf20e18a8e827c9272d8bae501c69",
+  "std/src/sys/thread_local/native/lazy.rs": "e6761399a1d10000230f7ae5ef717ea556e0ff24237abdf4d607e73e820df496",
+  "std/src/thread/current.rs": "1084535565799fa30c42320309fa2cf4d95aacdfb022ce301b17b0a299e52109",
+  "std/src/thread/functions.rs": "a25faa275fe76f0970c2b798527a316af48987944afc9430815d81239f0ae4e2",
+  "std/src/thread/id.rs": "d90dd05673d052597802f3f3f16a88aa0ed0647b59ef72253ec7c1c66c1f8bfa",
+  "std/src/thread/lifecycle.rs": "5026b291e05e1f2ecce494a573ec1c073527be38e40a63095e0c9e77b4c769cb",
+  "std/src/thread/local.rs": "c6f0a1e8fdcd7da04a4d15f74376c634e8cbbecede0418183b29403ef3227783",
+  "std/src/thread/scoped.rs": "5030a18b1ae9745b48e98b06c0877f31d010ad8838796a5f79685a01f1cf92bb",
+  "std/src/thread/thread.rs": "d011159a57f3501648af6f7010b8b19bdf6430a1725af87847a8753dcc718539",
+  "std/src/time.rs": "28a33c12597bbbb33342681696734d83d1a8045c0b6f8d70e7bfb468161eae62"
+ }
+}
+$ python3 provenance.py --check
+CHECK OK
+$ awk sample of library-locations.tsv (first 12 alloc rows)
+slot	section	crate	file	line	col	status	token
+0x63f3cc0	.data.rel.ro	alloc	src/borrow.rs	288	37	panic-site	unreachable!(),
+0x63f3cd8	.data.rel.ro	alloc	src/sync.rs	400	50	panic-site	unwrap().0.pad_to_align(
+0x63f3cf0	.data.rel.ro	alloc	src/raw_vec/mod.rs	28	5	panic-site	panic!("capacity overflo
+0x63f3d08	.data.rel.ro	alloc	src/str.rs	414	63	panic-site	[..i].chars().rev())
+0x63f3d20	.data.rel.ro	alloc	src/str.rs	415	51	panic-site	[i + const { 'Σ'.len_utf
+0x63f3d38	.data.rel.ro	alloc	src/vec/mod.rs	2202	13	panic-site	panic!("swap_remove inde
+0x63f3d80	.data.rel.ro	alloc	src/fmt.rs	655	14	panic-site	expect("a formatting tra
+0x63f5bd0	.data.rel.ro	alloc	src/collections/btree/navigate.rs	600	48	panic-site	unwrap()
+0x63f5be8	.data.rel.ro	alloc	src/collections/btree/navigate.rs	198	39	panic-site	unwrap();
+0x63f71c0	.data.rel.ro	alloc	src/string.rs	2916	14	panic-site	expect("a Display implem
+0x63f8290	.data.rel.ro	alloc	src/collections/btree/node.rs	367	9	panic-site	assert!(len > 0);
+0x63f82a8	.data.rel.ro	alloc	src/collections/btree/map/entry.rs	416	46	panic-site	unwrap(); // same as ins
+$ RUSTUP_TOOLCHAIN check without rust-src: simulated by PATH without rustc
+CHECK OK (binary side only; rust-src 1.95.0 not installed)
