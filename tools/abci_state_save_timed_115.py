@@ -91,6 +91,8 @@ def body_insns(image, start):
     out, va = [], lo
     while va < hi:
         insn = image.fetch(va)
+        if type(insn.size) is not int or insn.size <= 0:
+            raise Fail(f"instruction at {va:#x} has no positive size")
         out.append(insn)
         if insn.key == 0xCC:
             break
@@ -101,9 +103,13 @@ def body_insns(image, start):
 def slot_of(image, insn):
     if insn.modrm is None:
         return None
+    if type(insn.modrm) is not int or not 0 <= insn.modrm < len(image.data):
+        raise Fail("modrm offset is outside the image")
     modrm = image.data[insn.modrm]
     if modrm & 0xC7 != 0x05:
         return None
+    if insn.modrm + 5 > len(image.data):
+        raise Fail("rip-relative displacement is truncated")
     return insn.va + insn.size + struct.unpack_from("<i", image.data, insn.modrm + 1)[0]
 
 
@@ -112,9 +118,9 @@ def call_rows(image, start):
     for insn in body_insns(image, start)[2]:
         if insn.key == 0xE8:
             rows.append((insn.va, "call", insn.target, ""))
-        elif insn.key == 0xFF and (image.data[insn.modrm] >> 3) & 7 == 2:
+        elif insn.key == 0xFF:
             slot = slot_of(image, insn)
-            if slot is not None:
+            if slot is not None and (image.data[insn.modrm] >> 3) & 7 == 2:
                 rows.append((insn.va, "slot_call", image.slots.get(slot, 0), f"slot={slot:#x}"))
     return rows
 
@@ -136,13 +142,22 @@ def jcc_sites(image, start):
 
 
 def rodata_bytes(image, va, n):
+    if type(n) is not int or n < 0:
+        raise Fail("rodata read requires an exact non-negative length")
     off = image.file_offset(va)
-    return bytes(image.data[off:off + n])
+    raw = bytes(image.data[off:off + n])
+    if len(raw) != n:
+        raise Fail(f"rodata read at {va:#x} is truncated")
+    return raw
 
 
 def roles_for(image, start):
+    if type(start) is not int or start not in DIRECT:
+        raise Fail(f"{start!r} is not a reconstructed body")
     roles = {v: k for k, v in DIRECT[start].items()}
     for name in USED_SLOTS[start]:
+        if SLOTS[name] not in image.slots:
+            raise Fail(f"slot {SLOTS[name]:#x} has no relocation")
         roles[image.slots[SLOTS[name]]] = name
     return roles
 
@@ -160,6 +175,58 @@ def eq_ignore_ascii_case(a, b):
         raise ValueError('ascii-case equality requires exact bytes operands')
     return len(a) == len(b) and all((x | 0x20 if 0x41 <= x <= 0x5A else x) == (y | 0x20 if 0x41 <= y <= 0x5A else y)
                                     for x, y in zip(a, b))
+
+
+# ---------------------------------------------------------------- case records
+# Case fields model native words: path/norm are byte strings, dur is the
+# duration pair (u64 secs, u32 nanos), ts three u32 timestamp words, once a
+# dword flag, the rest qwords.  Fields are read through these accessors at
+# the same program points the reconstructions and stubs read them today, so
+# fields on unreached arms stay unread.
+
+def _field(case, name):
+    if type(case) is not dict or name not in case or type(case[name]) is not int:
+        raise Fail(f"case field {name} must be an exact int")
+    return case[name]
+
+
+def _qword(case, name):
+    return _field(case, name) & U64
+
+
+def _flag(case, name):
+    return _field(case, name) != 0
+
+
+def _bytes_field(case, name):
+    if type(case) is not dict or name not in case or type(case[name]) is not bytes:
+        raise Fail(f"case field {name} must be exact bytes")
+    return case[name]
+
+
+def _opt_bytes_field(case, name):
+    if type(case) is not dict or name not in case or \
+            (case[name] is not None and type(case[name]) is not bytes):
+        raise Fail(f"case field {name} must be exact bytes or None")
+    return case[name]
+
+
+def _dur_field(case):
+    if type(case) is not dict or "dur" not in case:
+        raise Fail("case field dur is required")
+    dur = case["dur"]
+    if dur is None:
+        return None
+    if type(dur) is not tuple or len(dur) != 2 or type(dur[0]) is not int or type(dur[1]) is not int:
+        raise Fail("case field dur must be None or an exact (secs, nanos) tuple")
+    return dur[0] & U64, dur[1] & 0xFFFF_FFFF
+
+
+def _ts_field(case):
+    if type(case) is not dict or "ts" not in case or type(case["ts"]) is not tuple or len(case["ts"]) != 3 \
+            or any(type(w) is not int for w in case["ts"]):
+        raise Fail("case field ts must be an exact tuple of three ints")
+    return tuple(w & 0xFFFF_FFFF for w in case["ts"])
 
 
 class Machine(cpu.Machine):
@@ -284,7 +351,7 @@ class Machine(cpu.Machine):
         end = (self.load(a[1], 8), self.load(a[1] + 8, 4))
         start = (self.load(a[2], 8), self.load(a[2] + 8, 4))
         self.log.append(("dur", end, start))
-        d = self.case["dur"]
+        d = _dur_field(self.case)
         self.store(a[0], 1, 0 if d is not None else 1)
         if d is not None:
             self.store(a[0] + 8, 8, d[0])
@@ -292,7 +359,7 @@ class Machine(cpu.Machine):
 
     def stub_utcnow(self, a):
         self.log.append(("utcnow", self.rel(a[0])))
-        for i, w in enumerate(self.case["ts"]):
+        for i, w in enumerate(_ts_field(self.case)):
             self.store(a[0] + 4 * i, 4, w)
 
     def stub_once(self, a):
@@ -321,13 +388,13 @@ class Machine(cpu.Machine):
     # plain twins
     def stub_ser(self, a):
         self.log.append(("ser", self.rel(a[0]), self.load(a[0], 8), self.load(a[0] - 8, 8), a[1], a[2], a[3]))
-        return {cpu.RAX: self.case["ser_err"]}
+        return {cpu.RAX: _qword(self.case, "ser_err")}
 
     # full body
     def stub_norm(self, a):
         self.log.append(("norm", self.load(a[1], 8), self.load(a[1] + 8, 8), self.load(a[1] + 0x10, 1),
                          self.load(a[1] + 0x38, 2), self.load(a[1] + 0x3A, 1)))
-        norm = self.case["norm"]
+        norm = _opt_bytes_field(self.case, "norm")
         if norm is None:
             self.store(a[0], 1, 5)
         else:
@@ -348,16 +415,16 @@ class Machine(cpu.Machine):
                          self.load(self.load(cfg, 8) + 16, 8)))
         c = self.case
         vec = self.load(cfg, 8)
-        if c["fmt_err"]:
+        if _flag(c, "fmt_err"):
             self.store(a[0], 8, NONE_CAP + 1)
             self.store(a[0] + 8, 8, SER_ERR_WORDS[0])
             self.store(a[0] + 16, 8, SER_ERR_WORDS[1])
-            self.store(vec, 8, c["cap"])
+            self.store(vec, 8, _qword(c, "cap"))
         else:
             self.store(a[0], 8, OK_TAG)
-            self.store(vec, 8, c["cap"])
+            self.store(vec, 8, _qword(c, "cap"))
             self.store(vec + 8, 8, BUF)
-            self.store(vec + 16, 8, c["len"])
+            self.store(vec + 16, 8, _qword(c, "len"))
 
     def stub_ser_json(self, a):
         w = a[1]
@@ -365,17 +432,17 @@ class Machine(cpu.Machine):
                          self.load(a[0] + 24, 8), self.rel(self.load(w, 8)), self.load(w + 8, 8), self.load(w + 16, 8),
                          self.load(w + 24, 8), self.load(w + 32, 1)))
         c = self.case
-        if c["fmt_err"]:
+        if _flag(c, "fmt_err"):
             return {cpu.RAX: JSON_ERR}
         vec = self.load(w, 8)
-        self.store(vec, 8, c["cap"])
+        self.store(vec, 8, _qword(c, "cap"))
         self.store(vec + 8, 8, BUF)
-        self.store(vec + 16, 8, c["len"])
+        self.store(vec + 16, 8, _qword(c, "len"))
         return {cpu.RAX: 0}
 
     def stub_malloc(self, a):
         self.log.append(("malloc", a[0]))
-        return {cpu.RAX: 0 if self.case["oom"] else BUF + 0x400}
+        return {cpu.RAX: 0 if _flag(self.case, "oom") else BUF + 0x400}
 
     def stub_err_a(self, a):
         self.log.append(("err_a", self.rel(a[0]), a[1]))
@@ -387,19 +454,21 @@ class Machine(cpu.Machine):
 
     def stub_prep(self, a):
         self.log.append(("prep", a[0], a[1]))
-        return {cpu.RAX: PREP_ERR if self.case["prep_err"] else 0}
+        return {cpu.RAX: PREP_ERR if _flag(self.case, "prep_err") else 0}
 
     def stub_write(self, a):
         self.log.append(("write", a[0], a[1], a[2], a[3], a[4]))
-        return {cpu.RAX: WRITE_ERR if self.case["write_err"] else 0}
+        return {cpu.RAX: WRITE_ERR if _flag(self.case, "write_err") else 0}
 
 
 # ---------------------------------------------------------------- running a body
 
 def setup(m, case, start):
+    if type(start) is not int or start not in DIRECT:
+        raise Fail(f"{start!r} is not a reconstructed body")
     for reg in range(16):
         m.set_reg(reg, 0x0BAD_0000 + reg * 0x100)
-    path = case["path"]
+    path = _bytes_field(case, "path")
     m.set_reg(cpu.RDI, TRIPLE)
     m.set_reg(cpu.RSP, ENTRY_SP)
     m.store(ENTRY_SP, 8, cpu.RETURN_MARK)
@@ -410,10 +479,12 @@ def setup(m, case, start):
     m.store(SOBJ + 0x28, 8, OBJ_VALUE)
     for i, b in enumerate(path):
         m.store(PATH_ADDR + i, 1, b)
-    if start == FULL and case["norm"] is not None:
-        for i, b in enumerate(case["norm"]):
-            m.store(NORM_ADDR + i, 1, b)
-    m.store(ONCE_FLAG, 4, case["once"])
+    if start == FULL:
+        norm = _opt_bytes_field(case, "norm")
+        if norm is not None:
+            for i, b in enumerate(norm):
+                m.store(NORM_ADDR + i, 1, b)
+    m.store(ONCE_FLAG, 4, _field(case, "once") & 0xFFFF_FFFF)
 
 
 def run_body(image, start, case, seen=None):
@@ -476,9 +547,13 @@ def run_eq(image, a, b, seen=None):
 
 def duration_seconds(dur, variant=None):
     """What the timed log record reports: whole seconds plus nanoseconds / 1e9 (0.0 on an Err)."""
+    if variant is not None and variant not in FULL_VARIANTS:
+        raise Fail(f"unknown duration variant {variant!r}")
     if dur is None:
         return 0.0
-    secs, nanos = dur
+    if type(dur) is not tuple or len(dur) != 2 or type(dur[0]) is not int or type(dur[1]) is not int:
+        raise Fail("duration must be None or an exact (secs, nanos) tuple")
+    secs, nanos = dur[0] & U64, dur[1] & 0xFFFF_FFFF
     if variant == "unsigned_nanos":
         pass
     elif nanos >> 31:
@@ -494,11 +569,11 @@ def duration_seconds(dur, variant=None):
 def tail_rows(case, consts, frame_ts, variant=None):
     c = consts
     rows = [("now",), ("dur", (END_SECS, 0x1001), (START_SECS, 0x1000)), ("utcnow", ("sp", frame_ts))]
-    if case["once"] or variant == "once_always":
+    if _field(case, "once") & 0xFFFF_FFFF or variant == "once_always":
         rows.append(("once", ONCE_FLAG, 1, True))
-    ts = case["ts"]
+    ts = _ts_field(case)
     tsb = ts[1] | (ts[2] << 32)
-    rows.append(("log", c["target"], c["msg"], 0x2B, f64_bits(duration_seconds(case["dur"], variant)), 1,
+    rows.append(("log", c["target"], c["msg"], 0x2B, f64_bits(duration_seconds(_dur_field(case), variant)), 1,
                  tsb, ts[0], c["fmt"], 0x16, 8, 0))
     return rows
 
@@ -517,6 +592,8 @@ def extension_of(name, variant=None):
     """The extension the body hands to the comparison, or None when it falls back to the default."""
     if type(name) is not bytes:
         raise ValueError('extension lookup requires an exact bytes name')
+    if variant is not None and variant not in FULL_VARIANTS:
+        raise Fail(f"unknown full variant {variant!r}")
     if len(name) == 2 and name == b".." and variant != "dotdot_allowed":
         return None
     i = last_dot(name)
@@ -531,19 +608,25 @@ def extension_of(name, variant=None):
 
 def full_consts(image):
     L = rip_leas(image, FULL)
+    if len(L) < 14:
+        raise Fail("full body has fewer than fourteen rip-relative leas")
     return {"rmp": L[0], "indent": L[1], "write_loc": L[2], "fmt": L[3], "msg": L[4], "target": L[10],
             "uw_msg": L[11], "uw_vt": L[12], "uw_loc": L[13]}
 
 
 def plain_consts(image, start):
     L = rip_leas(image, start)
+    if len(L) < 12:
+        raise Fail("plain body has fewer than twelve rip-relative leas")
     return {"ser_vt": L[0], "fmt": L[1], "msg": L[2], "target": L[8], "uw_msg": L[9], "uw_vt": L[10],
             "uw_loc": L[11]}
 
 
 def model_full(case, c, variant=None):
+    if variant is not None and variant not in FULL_VARIANTS:
+        raise Fail(f"unknown full variant {variant!r}")
     F = -0x128
-    path, log = case["path"], [("now",)]
+    path, log = _bytes_field(case, "path"), [("now",)]
     null = path == b"/dev/null"
     if variant == "devnull_prefix":
         null = path[:8] == b"/dev/nul"
@@ -557,8 +640,9 @@ def model_full(case, c, variant=None):
         absf = 1
     log.append(("norm", PATH_ADDR, len(path), 6, 0x201, absf))
     use_rmp = False
-    if case["norm"] is not None:
-        ext = extension_of(case["norm"], variant)
+    norm = _opt_bytes_field(case, "norm")
+    if norm is not None:
+        ext = extension_of(norm, variant)
         if ext is not None:
             log.append(("eq", ext, c["rmp"], 3))
             if variant == "case_sensitive":
@@ -567,22 +651,22 @@ def model_full(case, c, variant=None):
                 use_rmp = ext[:3].lower() == RMP_EXT
             else:
                 use_rmp = eq_ignore_ascii_case(ext, RMP_EXT)
-    cap, ln, ptr = case["cap"], case["len"], BUF
+    cap, ln, ptr = _qword(case, "cap"), _qword(case, "len"), BUF
     unwrap = lambda err: ("unwrap", tuple(log + [("unwrap", c["uw_msg"], 0x2B, err, c["uw_vt"], c["uw_loc"])]))
     if use_rmp:
         log.append(("ser_rmp", SOBJ, PATH_ADDR, len(path), OBJ_VALUE, ("sp", F + 0x68), 0x1000400, 0, 0, 1, 0))
-        if case["fmt_err"]:
+        if _flag(case, "fmt_err"):
             if cap:
                 log.append(("free", 1, cap, 0))
             log.append(("err_b", ("sp", F + 0xC8), NONE_CAP + 1, SER_ERR_WORDS[0], SER_ERR_WORDS[1]))
             return unwrap(ERR_B_RET)
     else:
         log.append(("malloc", 0x80))
-        if case["oom"] and variant != "oom_ignored":
+        if _flag(case, "oom") and variant != "oom_ignored":
             log.append(("oom", 1, 0x80))
             return ("oom", tuple(log))
         log.append(("ser_json", SOBJ, PATH_ADDR, len(path), OBJ_VALUE, ("sp", F + 0x68), c["indent"], 2, 0, 0))
-        if case["fmt_err"]:
+        if _flag(case, "fmt_err"):
             log.append(("free", BUF + 0x400, 0x80, 0))
             log.append(("err_a", ("sp", F + 0xC8), JSON_ERR))
             return unwrap(ERR_A_RET)
@@ -593,25 +677,32 @@ def model_full(case, c, variant=None):
     if variant == "write_first":
         log.pop()
     free = [("free", ptr, cap, 0)] if (cap or variant == "free_always") else []
-    if case["prep_err"]:
+    if _flag(case, "prep_err"):
         log.extend(free)
         return unwrap(PREP_ERR)
     log.append(("write", ptr, ln, PATH_ADDR, len(path), c["write_loc"]))
     log.extend(free)
-    if case["write_err"]:
+    if _flag(case, "write_err"):
         return unwrap(WRITE_ERR)
     return tail()
 
 
 def model_plain(case, c, variant=None):
+    if variant is not None and variant not in PLAIN_VARIANTS:
+        raise Fail(f"unknown plain variant {variant!r}")
     F = -0x118
-    log = [("now",), ("ser", ("sp", F + 0x70), SOBJ, OBJ_VALUE, PATH_ADDR, len(case["path"]), c["ser_vt"])]
-    if case["ser_err"]:
-        return ("unwrap", tuple(log + [("unwrap", c["uw_msg"], 0x2B, case["ser_err"], c["uw_vt"], c["uw_loc"])]))
+    log = [("now",), ("ser", ("sp", F + 0x70), SOBJ, OBJ_VALUE, PATH_ADDR, len(_bytes_field(case, "path")), c["ser_vt"])]
+    ser_err = _qword(case, "ser_err")
+    if ser_err:
+        return ("unwrap", tuple(log + [("unwrap", c["uw_msg"], 0x2B, ser_err, c["uw_vt"], c["uw_loc"])]))
     return ("ret", tuple(log + tail_rows(case, c, F + 0x18, variant)))
 
 
 def model_eq(a, b, variant=None):
+    if type(a) is not bytes or type(b) is not bytes:
+        raise ValueError('ascii-case equality requires exact bytes operands')
+    if variant is not None and variant not in EQ_VARIANTS:
+        raise Fail(f"unknown equality variant {variant!r}")
     if len(a) != len(b):
         return 0
     fold = (lambda x: x) if variant == "case_sensitive" else (lambda x: x | 0x20 if 0x41 <= x <= 0x5A else x)
@@ -621,6 +712,8 @@ def model_eq(a, b, variant=None):
 
 
 def reconstruct(image, start, case, variant=None):
+    if type(start) is not int or start not in DIRECT:
+        raise Fail(f"{start!r} is not a reconstructed body")
     if start == FULL:
         return model_full(case, full_consts(image), variant)
     return model_plain(case, plain_consts(image, start), variant)
@@ -740,6 +833,8 @@ def describe(case):
 
 
 def flipped(image, off):
+    if type(off) is not int or not 0 <= off < len(image.data):
+        raise Fail("flip offset is outside the image")
     data = bytearray(image.data)
     data[off] ^= 1
     mutant = copy.copy(image)
