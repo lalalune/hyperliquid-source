@@ -232,3 +232,16 @@ python3 tools/catalogue.py
 Catalogue and progress tables regenerated.
 python3 tools/catalogue.py --check
 Catalogue and progress tables match pinned inputs.
+
+Rerun 2026-12-18 after #11964 (55622beffe) changed src/net-utils/src/rate_limiter.rs (RateLimiter::new floors the window at 1 s).
+The packet Cargo.lock no longer resolves with --locked on current main, so this rerun used --offline only and restored the lock afterwards.
++ cargo +1.95.0 rustc --manifest-path research/work-items/RE-012-node115-rate-buckets/Cargo.toml --offline --release --bin rate-buckets (target in a scratch dir)
++ python3 -B research/work-items/RE-012-node115-rate-buckets/replay.py <target>
+25 direct calls, four indirect calls, 12 mutations verified
+0x59db990 ip 653 653 622
+0x5b98500 ip 1414 465 extent mismatch
+0x4e527a0 ip 404 404 390
+0x59db700 key20 653 653 622
+0x5b6e420 key20 1249 1230 extent mismatch
+0x4e52940 key20 325 326 extent mismatch
+Output equals the first run above: the change does not reach the compared bodies.
