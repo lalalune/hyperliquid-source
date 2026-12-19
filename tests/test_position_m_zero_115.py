@@ -55,6 +55,27 @@ class PositionMZeroTests(unittest.TestCase):
         finally:
             packet.PINS = saved
 
+    def test_exact_native_width_inputs(self):
+        va = 0x34862ee
+        self.assertEqual(packet.read_va(self.data, va, 2), bytes.fromhex('84c9'))
+        for bad_data, bad_va, bad_size in (
+                (bytearray(self.data), va, 2), (self.data, True, 2),
+                (self.data, float(va), 2), (self.data, -1, 2),
+                (self.data, 1 << 64, 2), (self.data, va, True),
+                (self.data, va, -1), (self.data, va, 2.0)):
+            with self.assertRaises(ValueError):
+                packet.read_va(bad_data, bad_va, bad_size)
+        for bad_length in (True, 3, 8, 5.0):
+            with self.assertRaises(ValueError):
+                packet.rel_target(self.data, va, bad_length)
+        for bad_index in (True, -1, 0x21, 1.0):
+            with self.assertRaises(ValueError):
+                packet.table(self.data, packet.MARKER_TABLE, bad_index)
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(self.data))
+        with self.assertRaises(ValueError):
+            packet.render(type('Result', (dict,), {})(self.result))
+
     def test_pin_alone_rejects(self):
         # u32: je error -> jne error
         self._rejects(self._patch(self.data, 0x34862ad, b'\x85'))
