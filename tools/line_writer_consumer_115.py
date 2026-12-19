@@ -181,6 +181,8 @@ REFERENCES = (
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read_va requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -190,6 +192,8 @@ def read_va(data, va, size):
 
 
 def rip_target(data, va, prefix, length):
+    if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
+        raise ValueError('rip_target requires exact bytes data/prefix and int va/length')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -197,6 +201,8 @@ def rip_target(data, va, prefix, length):
 
 
 def relative_relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relative_relocations requires exact bytes data')
     rel = {}
     for sec in sections(data):
         if sec['type'] != 4:
@@ -210,11 +216,15 @@ def relative_relocations(data):
 
 
 def text(data):
+    if type(data) is not bytes:
+        raise ValueError('text requires exact bytes data')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
 def callers(data, target, slot=None):
+    if type(data) is not bytes or type(target) is not int or (slot is not None and type(slot) is not int):
+        raise ValueError('callers requires exact bytes data and int target/slot')
     """Direct `call rel32` sites, plus `call [rip+slot]` sites when a slot is given."""
     base, code = text(data)
     out = []
@@ -231,6 +241,8 @@ def callers(data, target, slot=None):
 
 
 def frame_of(fdes):
+    if type(fdes) is not list:
+        raise ValueError('frame_of requires exact list fdes')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 
@@ -243,12 +255,16 @@ def frame_of(fdes):
 
 
 def pattern_sites(data, lo, hi, pattern):
+    if type(data) is not bytes or type(lo) is not int or type(hi) is not int or type(pattern) is not bytes:
+        raise ValueError('pattern_sites requires exact bytes data/pattern and int lo/hi')
     base, code = text(data)
     window = code[lo - base:hi - base]
     return [lo + m.start() for m in re.finditer(re.escape(pattern), window)]
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
             raise ValueError(f'instruction at {va:#x} changed')
@@ -338,6 +354,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
