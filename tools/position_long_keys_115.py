@@ -150,6 +150,8 @@ L_UNSET_SITE = 0x1bb7b4c    # cmp ebp, 2 (l tag 2 = not seen)
 
 
 def read_va(data, va, size):
+    if type(va) is not int or type(size) is not int:
+        raise ValueError('read_va requires exact int va/size')
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -159,10 +161,14 @@ def read_va(data, va, size):
 
 
 def rel32(data, va, length):
+    if type(va) is not int or type(length) is not int:
+        raise ValueError('rel32 requires exact int va/length')
     return va + length + struct.unpack('<i', read_va(data, va + length - 4, 4))[0]
 
 
 def table(data, base, i):
+    if type(base) is not int or type(i) is not int:
+        raise ValueError('table requires exact int base/i')
     return base + struct.unpack('<i', read_va(data, base + 4 * i, 4))[0]
 
 
@@ -192,6 +198,8 @@ def strings(data):
 
 
 def index_at(data, m, site):
+    if type(m) is not dict or type(site) is not int:
+        raise ValueError('index_at requires exact dict m and int site')
     raw = read_va(data, site, 2)
     if raw[0] == m['index_op']:
         return raw[1]
@@ -201,6 +209,8 @@ def index_at(data, m, site):
 
 
 def spell_bytes(data, sites):
+    if type(sites) is not list:
+        raise ValueError('spell_bytes requires exact list sites')
     out = b''
     for site in sites:
         raw = read_va(data, site, 4)
@@ -217,6 +227,8 @@ def spell_bytes(data, sites):
 
 
 def spell_string(data, parts):
+    if type(parts) is not list:
+        raise ValueError('spell_string requires exact list parts')
     key = bytearray(max(off + size for _, size, off in parts))
     for site, size, off in parts:
         key[off:off + size] = read_va(data, site, size)
@@ -224,6 +236,8 @@ def spell_string(data, parts):
 
 
 def matcher(data, name, m):
+    if type(name) is not str or type(m) is not dict:
+        raise ValueError('matcher requires exact str name and dict m')
     cap = read_va(data, m['cap_site'], len(m['cap_op']) + 1)
     if cap[:-1] != m['cap_op']:
         raise ValueError(f'{name} matcher length check changed')
@@ -294,6 +308,8 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
