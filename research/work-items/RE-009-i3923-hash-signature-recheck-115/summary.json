@@ -1,0 +1,108 @@
+{
+ "bodies": {
+  "0x5afa3b0": {
+   "body_sha256": "eeaa97badb05e71208b33b1d33487489b65306c2069714dba63bf1d42e2a7c8a",
+   "direct_calls": [
+    "0x5373e40",
+    "0x4dbe1e0",
+    "0x5376f80",
+    "0x5b18960",
+    "0x59d11c0",
+    "0x5b18960",
+    "0x59d11c0",
+    "0x63f0a50"
+   ],
+   "fde": [
+    "0x5afa3b0",
+    "0x5afa5cf"
+   ],
+   "instructions": 120,
+   "instructions_reached": 110,
+   "producer_instructions_reached": 573
+  },
+  "0x5afa5d0": {
+   "body_sha256": "b51b7201449766fa3edf762025c5dfa66c1322534cf8a0fc8e7cb71849e9d0ba",
+   "direct_calls": [
+    "0x5374b70",
+    "0x4dbe1e0",
+    "0x5376540",
+    "0x5b18960",
+    "0x59d11c0",
+    "0x5b18960",
+    "0x59d11c0",
+    "0x63f0a50"
+   ],
+   "fde": [
+    "0x5afa5d0",
+    "0x5afa7ef"
+   ],
+   "instructions": 120,
+   "instructions_reached": 110,
+   "producer_instructions_reached": 573
+  }
+ },
+ "cases": 381,
+ "copy_disagreements": 0,
+ "halts": 0,
+ "mismatches_vs_model": 0,
+ "mutants": {
+  "killed": 61,
+  "sites": 71,
+  "survived_reached": [],
+  "unreached": [
+   "0x5373e40:0x53741eb",
+   "0x5373e40:0x53742ed",
+   "0x5373e40:0x537452d",
+   "0x5373e40:0x5374610",
+   "0x5373e40:0x5374757",
+   "0x5373e40:0x5374769",
+   "0x5373e40:0x5374899",
+   "0x5373e40:0x53748a2",
+   "0x5373e40:0x5374961",
+   "0x5373e40:0x537496a"
+  ]
+ },
+ "mutation_sample_cases": 181,
+ "negative_controls_caught_cases": {
+  "count_all_short": 72,
+  "count_ge": 42,
+  "cutoff_from_watermark": 45,
+  "keep_old_time": 46,
+  "last_digest_first": 249,
+  "no_count_gate": 149,
+  "prune_schedule": 76,
+  "recheck_selected": 162,
+  "seal_on_watermark": 20
+ },
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "totals": {
+  "producer_rows": 300,
+  "pruned_heights": 223,
+  "replaced_schedule": 57,
+  "schedule_kept_below_cutoff": 193,
+  "seals": 72,
+  "stake_calls": 1579
+ },
+ "twin_shape": {
+  "0x5373e40~0x5374b70": {
+   "bytes": 3363,
+   "differing_instructions": {
+    "rel32_target": 17,
+    "rip_displacement": 17
+   },
+   "equal_length": true,
+   "instructions": 722,
+   "shape_equal": true
+  },
+  "0x5afa3b0~0x5afa5d0": {
+   "bytes": 543,
+   "differing_instructions": {
+    "rel32_target": 8,
+    "rip_displacement": 10
+   },
+   "equal_length": true,
+   "instructions": 120,
+   "shape_equal": true
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "cases": 381,
+ "mismatches_vs_model": 0,
+ "copy_disagreements": 0,
+ "halts": 0,
+ "totals": {
+  "producer_rows": 300,
+  "stake_calls": 1579,
+  "pruned_heights": 223,
+  "schedule_kept_below_cutoff": 193,
+  "seals": 72,
+  "replaced_schedule": 57
+ },
+ "negative_controls_caught_cases": {
+  "last_digest_first": 249,
+  "recheck_selected": 162,
+  "no_count_gate": 149,
+  "count_all_short": 72,
+  "count_ge": 42,
+  "keep_old_time": 46,
+  "seal_on_watermark": 20,
+  "cutoff_from_watermark": 45,
+  "prune_schedule": 76
+ },
+ "mutants": {
+  "sites": 71,
+  "killed": 61,
+  "survived_reached": [],
+  "unreached": [
+   "0x5373e40:0x53741eb",
+   "0x5373e40:0x53742ed",
+   "0x5373e40:0x537452d",
+   "0x5373e40:0x5374610",
+   "0x5373e40:0x5374757",
+   "0x5373e40:0x5374769",
+   "0x5373e40:0x5374899",
+   "0x5373e40:0x53748a2",
+   "0x5373e40:0x5374961",
+   "0x5373e40:0x537496a"
+  ]
+ }
+}
+exit=0

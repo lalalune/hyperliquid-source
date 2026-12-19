@@ -479,7 +479,12 @@ fn validator_recheck_uses_promoted_height_for_seal_and_cutoff() {
     assert_eq!(e.recheck_candidates(&s), [60_000]);
     assert!(e.tracker.seal_marker);
     assert_eq!(e.tracker.max_watermark, 99_000);
-    assert_eq!(e.tracker.pending_heights, BTreeSet::from([10_000, 60_000]));
+    // The cutoff 10_000 prunes only the height map: #115 keeps the +0x60
+    // schedule row 9_999 (RE-009-i3923-hash-signature-recheck-115).
+    assert_eq!(
+        e.tracker.pending_heights,
+        BTreeSet::from([9_999, 10_000, 60_000])
+    );
     assert!(e.recheck_candidates(&s).is_empty());
 }
 
