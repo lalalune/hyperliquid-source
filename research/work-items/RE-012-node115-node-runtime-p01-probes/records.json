@@ -2,17 +2,17 @@
  "work_item": "RE-012-node115-node-runtime-p01-probes",
  "issue": 3927,
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "bodies_sha256": "84e83783b64715053f69dc91f2704bbfee80f9c5213899da65b0ddab4802cc35",
- "placed_sha256": "e846b2a49e308698db6ffaba543c69f494b8215aeebe7c71af16e3ee7fb3a771",
+ "bodies_sha256": "509ea550bf5c6929237017e411e891aec9d8c403472d2e74813a389c32541474",
+ "placed_sha256": "713e8f6eb06fa2807b7d15df413239267ad10f47426166a7ded763e2090c0c4b",
  "destination_source": "read from node #115 operands",
  "summary": {
-  "window_count": 4,
-  "total_bytes": 748,
+  "window_count": 7,
+  "total_bytes": 1639,
   "bytes_by_owner": {
    "foundation/rust-core": 188,
-   "node-runtime": 560
+   "node-runtime": 1451
   },
-  "relocation_bytes": 76,
+  "relocation_bytes": 244,
   "non_relocation_diffs": 0
  },
  "negative_controls": {
@@ -348,6 +348,612 @@
      "destination": "63f0a50",
      "resolved": "63f0a50",
      "registered_window": null
+    }
+   ]
+  },
+  {
+   "id": "node115-p01-probe-2ac6d10",
+   "key": "c297",
+   "label": "drop_in_place of an async fn future holding rocksdb options, a path and a DB (layout stand-in) (0x2ac6d10)",
+   "component": "node-runtime",
+   "dependency": null,
+   "start": 44854544,
+   "end": 44854841,
+   "compiled_symbol": "_ZN4core3ptr69drop_in_place$LT$probes..c297..outer..$u7b$$u7b$closure$u7d$$u7d$$GT$17h8d45cc317fd41601E",
+   "target_body_sha256": "b5a5f73284828cdcc9873ba7649444ec7c183e03b623ab1d7d86978de13b5736",
+   "source_body_sha256": "b5a5f73284828cdcc9873ba7649444ec7c183e03b623ab1d7d86978de13b5736",
+   "source_offset": 748,
+   "length": 297,
+   "unplaced_raw_equal_bytes": 241,
+   "relocation_bytes": 56,
+   "relocations": [
+    {
+     "offset": 59,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 81,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 108,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 127,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 148,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 162,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 177,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 207,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 231,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 257,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 271,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 279,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 287,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 293,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 59,
+     "symbol": "_ZN4core3ptr66drop_in_place$LT$probes..a280..Leaf$LT$311_usize$C$4_usize$GT$$GT$17h1cfad9f73b75c559E",
+     "destination": "2aaa0e0",
+     "resolved": "2aaa0e0",
+     "registered_window": "node115-frame-read-2aaa0e0"
+    },
+    {
+     "offset": 81,
+     "symbol": "_ZN4core3ptr67drop_in_place$LT$probes..a280..Leaf$LT$312_usize$C$54_usize$GT$$GT$17h58177d3b0bfe9040E",
+     "destination": "2aa8ca0",
+     "resolved": "2aa8ca0",
+     "registered_window": "node115-frame-read-2aa8ca0"
+    },
+    {
+     "offset": 108,
+     "symbol": "_rjem_sdallocx",
+     "destination": "64df4a0",
+     "resolved": "635de30",
+     "registered_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 127,
+     "symbol": "_ZN4core3ptr37drop_in_place$LT$probes..c297..Db$GT$17h855d8a58f6dbade4E",
+     "destination": "2a98450",
+     "resolved": "2a98450",
+     "registered_window": "node115-i3910-rocks-2a98450"
+    },
+    {
+     "offset": 148,
+     "symbol": "_rjem_sdallocx",
+     "destination": "64df4a0",
+     "resolved": "635de30",
+     "registered_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 162,
+     "symbol": "free",
+     "destination": "64e4fb8",
+     "resolved": "5d35930",
+     "registered_window": "node115-vendor-5d35930"
+    },
+    {
+     "offset": 177,
+     "symbol": "_ZN4core3ptr39drop_in_place$LT$probes..c297..Must$GT$17hbc7d1e90e86fd3a2E",
+     "destination": "2abad80",
+     "resolved": "2abad80",
+     "registered_window": "node115-fde-deptwin-2abad80"
+    },
+    {
+     "offset": 207,
+     "symbol": "_rjem_sdallocx",
+     "destination": "64df4a0",
+     "resolved": "635de30",
+     "registered_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 231,
+     "symbol": "_ZN4core3ptr37drop_in_place$LT$probes..c297..Db$GT$17h855d8a58f6dbade4E",
+     "destination": "2a98450",
+     "resolved": "2a98450",
+     "registered_window": "node115-i3910-rocks-2a98450"
+    },
+    {
+     "offset": 257,
+     "symbol": "_rjem_sdallocx",
+     "destination": "64df4a0",
+     "resolved": "635de30",
+     "registered_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 271,
+     "symbol": "free",
+     "destination": "64e4fb8",
+     "resolved": "5d35930",
+     "registered_window": "node115-vendor-5d35930"
+    },
+    {
+     "offset": 279,
+     "symbol": "_ZN4core3ptr39drop_in_place$LT$probes..c297..Must$GT$17hbc7d1e90e86fd3a2E",
+     "destination": "2abad80",
+     "resolved": "2abad80",
+     "registered_window": "node115-fde-deptwin-2abad80"
+    },
+    {
+     "offset": 287,
+     "symbol": "_Unwind_Resume",
+     "destination": "63f0a50",
+     "resolved": "63f0a50",
+     "registered_window": null
+    },
+    {
+     "offset": 293,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "64df4c0",
+     "resolved": "1680cab",
+     "registered_window": "node115-std-1680cab"
+    }
+   ]
+  },
+  {
+   "id": "node115-p01-probe-2ca9d90",
+   "key": "c297",
+   "label": "drop_in_place of an async fn future holding rocksdb options, a path and a DB (layout stand-in) (0x2ca9d90)",
+   "component": "node-runtime",
+   "dependency": null,
+   "start": 46833040,
+   "end": 46833337,
+   "compiled_symbol": "_ZN4core3ptr69drop_in_place$LT$probes..c297..outer..$u7b$$u7b$closure$u7d$$u7d$$GT$17h8d45cc317fd41601E",
+   "target_body_sha256": "36ffafab6d68dd5a587ed56eff97114b271f367b11f6364ca5befa8df6dfd116",
+   "source_body_sha256": "36ffafab6d68dd5a587ed56eff97114b271f367b11f6364ca5befa8df6dfd116",
+   "source_offset": 1045,
+   "length": 297,
+   "unplaced_raw_equal_bytes": 241,
+   "relocation_bytes": 56,
+   "relocations": [
+    {
+     "offset": 59,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 81,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 108,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 127,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 148,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 162,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 177,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 207,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 231,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 257,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 271,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 279,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 287,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 293,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 59,
+     "symbol": "_ZN4core3ptr66drop_in_place$LT$probes..a280..Leaf$LT$311_usize$C$4_usize$GT$$GT$17h1cfad9f73b75c559E",
+     "destination": "2c92940",
+     "resolved": "2c92940",
+     "registered_window": "node115-fde-deptwin-2c92940"
+    },
+    {
+     "offset": 81,
+     "symbol": "_ZN4core3ptr67drop_in_place$LT$probes..a280..Leaf$LT$312_usize$C$54_usize$GT$$GT$17h58177d3b0bfe9040E",
+     "destination": "2c91ef0",
+     "resolved": "2c91ef0",
+     "registered_window": "node115-fde-deptwin-2c91ef0"
+    },
+    {
+     "offset": 108,
+     "symbol": "_rjem_sdallocx",
+     "destination": "64df4a0",
+     "resolved": "635de30",
+     "registered_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 127,
+     "symbol": "_ZN4core3ptr37drop_in_place$LT$probes..c297..Db$GT$17h855d8a58f6dbade4E",
+     "destination": "2c869b0",
+     "resolved": "2c869b0",
+     "registered_window": "node115-i3910-rocks-2c869b0"
+    },
+    {
+     "offset": 148,
+     "symbol": "_rjem_sdallocx",
+     "destination": "64df4a0",
+     "resolved": "635de30",
+     "registered_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 162,
+     "symbol": "free",
+     "destination": "64e4fb8",
+     "resolved": "5d35930",
+     "registered_window": "node115-vendor-5d35930"
+    },
+    {
+     "offset": 177,
+     "symbol": "_ZN4core3ptr39drop_in_place$LT$probes..c297..Must$GT$17hbc7d1e90e86fd3a2E",
+     "destination": "2c9e5c0",
+     "resolved": "2c9e5c0",
+     "registered_window": "node115-fde-deptwin-2c9e5c0"
+    },
+    {
+     "offset": 207,
+     "symbol": "_rjem_sdallocx",
+     "destination": "64df4a0",
+     "resolved": "635de30",
+     "registered_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 231,
+     "symbol": "_ZN4core3ptr37drop_in_place$LT$probes..c297..Db$GT$17h855d8a58f6dbade4E",
+     "destination": "2c869b0",
+     "resolved": "2c869b0",
+     "registered_window": "node115-i3910-rocks-2c869b0"
+    },
+    {
+     "offset": 257,
+     "symbol": "_rjem_sdallocx",
+     "destination": "64df4a0",
+     "resolved": "635de30",
+     "registered_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 271,
+     "symbol": "free",
+     "destination": "64e4fb8",
+     "resolved": "5d35930",
+     "registered_window": "node115-vendor-5d35930"
+    },
+    {
+     "offset": 279,
+     "symbol": "_ZN4core3ptr39drop_in_place$LT$probes..c297..Must$GT$17hbc7d1e90e86fd3a2E",
+     "destination": "2c9e5c0",
+     "resolved": "2c9e5c0",
+     "registered_window": "node115-fde-deptwin-2c9e5c0"
+    },
+    {
+     "offset": 287,
+     "symbol": "_Unwind_Resume",
+     "destination": "63f0a50",
+     "resolved": "63f0a50",
+     "registered_window": null
+    },
+    {
+     "offset": 293,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "64df4c0",
+     "resolved": "1680cab",
+     "registered_window": "node115-std-1680cab"
+    }
+   ]
+  },
+  {
+   "id": "node115-p01-probe-5a5a3e0",
+   "key": "c297",
+   "label": "drop_in_place of an async fn future holding rocksdb options, a path and a DB (layout stand-in) (0x5a5a3e0)",
+   "component": "node-runtime",
+   "dependency": null,
+   "start": 94741472,
+   "end": 94741769,
+   "compiled_symbol": "_ZN4core3ptr69drop_in_place$LT$probes..c297..outer..$u7b$$u7b$closure$u7d$$u7d$$GT$17h8d45cc317fd41601E",
+   "target_body_sha256": "8d22b6fabd5a8900c8a8de23817b1419b14075a89fb3af579a0786d8bce8134a",
+   "source_body_sha256": "8d22b6fabd5a8900c8a8de23817b1419b14075a89fb3af579a0786d8bce8134a",
+   "source_offset": 1342,
+   "length": 297,
+   "unplaced_raw_equal_bytes": 249,
+   "relocation_bytes": 56,
+   "relocations": [
+    {
+     "offset": 59,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 81,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 108,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 127,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 148,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 162,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 177,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 207,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 231,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 257,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 271,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 279,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 287,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 293,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 59,
+     "symbol": "_ZN4core3ptr66drop_in_place$LT$probes..a280..Leaf$LT$311_usize$C$4_usize$GT$$GT$17h1cfad9f73b75c559E",
+     "destination": "5a47120",
+     "resolved": "5a47120",
+     "registered_window": "node115-frame-read-5a47120"
+    },
+    {
+     "offset": 81,
+     "symbol": "_ZN4core3ptr67drop_in_place$LT$probes..a280..Leaf$LT$312_usize$C$54_usize$GT$$GT$17h58177d3b0bfe9040E",
+     "destination": "5a462f0",
+     "resolved": "5a462f0",
+     "registered_window": "node115-frame-read-5a462f0"
+    },
+    {
+     "offset": 108,
+     "symbol": "_rjem_sdallocx",
+     "destination": "64df4a0",
+     "resolved": "635de30",
+     "registered_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 127,
+     "symbol": "_ZN4core3ptr37drop_in_place$LT$probes..c297..Db$GT$17h855d8a58f6dbade4E",
+     "destination": "5a3e6f0",
+     "resolved": "5a3e6f0",
+     "registered_window": "node115-i3910-rocks-5a3e6f0"
+    },
+    {
+     "offset": 148,
+     "symbol": "_rjem_sdallocx",
+     "destination": "64df4a0",
+     "resolved": "635de30",
+     "registered_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 162,
+     "symbol": "free",
+     "destination": "64e4fb8",
+     "resolved": "5d35930",
+     "registered_window": "node115-vendor-5d35930"
+    },
+    {
+     "offset": 177,
+     "symbol": "_ZN4core3ptr39drop_in_place$LT$probes..c297..Must$GT$17hbc7d1e90e86fd3a2E",
+     "destination": "5a51180",
+     "resolved": "5a51180",
+     "registered_window": "node115-deps-wave-copies-5a51180"
+    },
+    {
+     "offset": 207,
+     "symbol": "_rjem_sdallocx",
+     "destination": "64df4a0",
+     "resolved": "635de30",
+     "registered_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 231,
+     "symbol": "_ZN4core3ptr37drop_in_place$LT$probes..c297..Db$GT$17h855d8a58f6dbade4E",
+     "destination": "5a3e6f0",
+     "resolved": "5a3e6f0",
+     "registered_window": "node115-i3910-rocks-5a3e6f0"
+    },
+    {
+     "offset": 257,
+     "symbol": "_rjem_sdallocx",
+     "destination": "64df4a0",
+     "resolved": "635de30",
+     "registered_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 271,
+     "symbol": "free",
+     "destination": "64e4fb8",
+     "resolved": "5d35930",
+     "registered_window": "node115-vendor-5d35930"
+    },
+    {
+     "offset": 279,
+     "symbol": "_ZN4core3ptr39drop_in_place$LT$probes..c297..Must$GT$17hbc7d1e90e86fd3a2E",
+     "destination": "5a51180",
+     "resolved": "5a51180",
+     "registered_window": "node115-deps-wave-copies-5a51180"
+    },
+    {
+     "offset": 287,
+     "symbol": "_Unwind_Resume",
+     "destination": "63f0a50",
+     "resolved": "63f0a50",
+     "registered_window": null
+    },
+    {
+     "offset": 293,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "64df4c0",
+     "resolved": "1680cab",
+     "registered_window": "node115-std-1680cab"
     }
    ]
   }
