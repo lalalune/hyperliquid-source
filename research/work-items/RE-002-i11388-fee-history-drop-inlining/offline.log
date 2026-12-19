@@ -1,0 +1,8 @@
+#115 poll 0x2a1fd20: 8013 B, 19 direct callees; 7 kept out of line, 28 sdallocx GOT calls
+probe cgu4: 7862 B, ratio 0.7481, sdallocx 33, Tables drop calls 0
+probe cgu1: 8210 B, ratio 0.5143, sdallocx 23, Tables drop calls 0
+probe cgu16: 7862 B, ratio 0.7481, sdallocx 33, Tables drop calls 0
+probe opt2_cgu4: 9105 B, ratio 0.4255, sdallocx 19, Tables drop calls 0
+probe opts_cgu4: 6723 B, ratio 0.3766, sdallocx 1, Tables drop calls 0
+probe share_generics_cgu4: 9246 B, ratio 0.4524, sdallocx 19, Tables drop calls 0
+controls rejected: tampered_target_digest, wrong_poll_call_count, claimed_out_of_line_tables_drop, claimed_positive_result

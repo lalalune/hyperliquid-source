@@ -1,0 +1,195 @@
+{
+ "schema_version": 1,
+ "issue": "#11388",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "target_facts": {
+  "poll": {
+   "start": "0x2a1fd20",
+   "fde_size": 8013,
+   "instructions": 1508,
+   "direct_calls": {
+    "0x14258d0": 2,
+    "0x230e6e0": 4,
+    "0x2310540": 2,
+    "0x234ae90": 1,
+    "0x2355610": 1,
+    "0x2692260": 1,
+    "0x26ce540": 1,
+    "0x29e4c10": 2,
+    "0x29e7380": 2,
+    "0x29e99b0": 1,
+    "0x29eaf30": 2,
+    "0x29ef330": 2,
+    "0x29efcc0": 1,
+    "0x29f1000": 1,
+    "0x29f33e0": 1,
+    "0x2a06530": 1,
+    "0x2a0acc0": 1,
+    "0x2a21c70": 1,
+    "0x63f0a50": 1
+   },
+   "got_sdallocx_calls": 28
+  },
+  "out_of_line_callees": {
+   "0x14258d0": {
+    "fde_size": 4108,
+    "calls_from_poll": 2,
+    "role_inferred": "out-of-line arithmetic helper (4,108 B)"
+   },
+   "0x230e6e0": {
+    "fde_size": 555,
+    "calls_from_poll": 4,
+    "role_inferred": "drop of a stored block row"
+   },
+   "0x2310540": {
+    "fde_size": 239,
+    "calls_from_poll": 2,
+    "role_inferred": "drop of a Vec of 0x50-byte elements (vtable call +0x20)"
+   },
+   "0x29e4c10": {
+    "fde_size": 190,
+    "calls_from_poll": 2,
+    "role_inferred": "drop_in_place<table triple> (3 x {Vec<u8>, Arc, u64}, 0x78 B)"
+   },
+   "0x29e7380": {
+    "fde_size": 235,
+    "calls_from_poll": 2,
+    "role_inferred": "drop of the range awaitee"
+   },
+   "0x29eaf30": {
+    "fde_size": 785,
+    "calls_from_poll": 2,
+    "role_inferred": "drop of the fee-history coroutine (state byte +0x2a0)"
+   },
+   "0x29ef330": {
+    "fde_size": 388,
+    "calls_from_poll": 2,
+    "role_inferred": "drop of the error enum (tag byte, 0x24-entry jump table)"
+   }
+  },
+  "got_slots": {
+   "0x64df4a0": "0x635de30",
+   "0x64e20f0": "0x1697b60"
+  },
+  "table_triple_drop": {
+   "start": "0x29e4c10",
+   "fde_size": 190,
+   "sdallocx_got_calls": 3,
+   "arc_drop_slow_got_calls_or_jumps": 3,
+   "arc_decrements": [
+    "qword ptr [rax]",
+    "qword ptr [rax]",
+    "qword ptr [rax]"
+   ],
+   "cleanup_calls": [
+    "0x29f5570",
+    "0x29f5570",
+    "0x63f0a50"
+   ]
+  },
+  "fee_history_future_drop": {
+   "start": "0x29eaf30",
+   "fde_size": 785,
+   "state_byte": "0x2a0",
+   "direct_calls": [
+    "0x29e4c10",
+    "0x29e7380",
+    "0x29f1000",
+    "0x63f0a50"
+   ]
+  }
+ },
+ "probe": {
+  "cgu4": {
+   "poll_size": 7862,
+   "direct_calls": {
+    "Arc::drop_slow": 3,
+    "drop_in_place<Block>": 4,
+    "drop_range_awaitee": 2
+   },
+   "got_sdallocx_calls": 33,
+   "skeleton_ratio": 0.7481,
+   "config": {
+    "codegen_units": 4,
+    "opt_level": "3",
+    "share_generics": false
+   }
+  },
+  "cgu1": {
+   "poll_size": 8210,
+   "direct_calls": {},
+   "got_sdallocx_calls": 23,
+   "skeleton_ratio": 0.5143,
+   "config": {
+    "codegen_units": 1,
+    "opt_level": "3",
+    "share_generics": false
+   }
+  },
+  "cgu16": {
+   "poll_size": 7862,
+   "direct_calls": {
+    "Arc::drop_slow": 3,
+    "drop_in_place<Block>": 4,
+    "drop_range_awaitee": 2
+   },
+   "got_sdallocx_calls": 33,
+   "skeleton_ratio": 0.7481,
+   "config": {
+    "codegen_units": 16,
+    "opt_level": "3",
+    "share_generics": false
+   }
+  },
+  "opt2_cgu4": {
+   "poll_size": 9105,
+   "direct_calls": {
+    "Arc::drop_slow": 3,
+    "drop_in_place<Block>": 4,
+    "drop_range_awaitee": 2,
+    "other drop_in_place": 2
+   },
+   "got_sdallocx_calls": 19,
+   "skeleton_ratio": 0.4255,
+   "config": {
+    "codegen_units": 4,
+    "opt_level": "2",
+    "share_generics": false
+   }
+  },
+  "opts_cgu4": {
+   "poll_size": 6723,
+   "direct_calls": {
+    "drop_range_awaitee": 2
+   },
+   "got_sdallocx_calls": 1,
+   "skeleton_ratio": 0.3766,
+   "config": {
+    "codegen_units": 4,
+    "opt_level": "s",
+    "share_generics": false
+   }
+  },
+  "share_generics_cgu4": {
+   "poll_size": 9246,
+   "direct_calls": {
+    "Arc::drop_slow": 3,
+    "drop_in_place<Block>": 4,
+    "drop_range_awaitee": 2,
+    "other drop_in_place": 2
+   },
+   "got_sdallocx_calls": 19,
+   "skeleton_ratio": 0.4524,
+   "config": {
+    "codegen_units": 4,
+    "opt_level": "3",
+    "share_generics": true
+   }
+  }
+ },
+ "result": "negative"
+}
