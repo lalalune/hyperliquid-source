@@ -7,6 +7,7 @@ RE-001-node115-fde-component-ownership, the RE-001 mapped inventory, and the byt
     inventory.py --check     recompute from registry.tsv (the registry snapshot) and compare with the files
     inventory.py --live      report rows whose registration changed since the snapshot (never fails)
     inventory.py --self-test check plus negative controls
+    callers.py --write       refresh callers.tsv (direct callers, decoded from the image) before --write
 """
 import collections
 import csv
@@ -20,6 +21,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 OWNERS = ROOT / "research/work-items/RE-001-node115-function-owners/owners.tsv.gz"
 LOCATIONS = ROOT / "research/work-items/RE-001-node115-fde-component-ownership/location-functions.tsv"
+CALLERS = HERE / "callers.tsv"
 MAPPED = ROOT / "research/work-items/RE-001-node115-foundation-mapped-inventory/inventory.tsv"
 COMPONENT = "component:foundation"
 NOT_COUNTED = ("registered_elsewhere", "owner-elsewhere", "lead-elsewhere", "unknown")
@@ -64,7 +66,22 @@ def universe(owners):
     return sources, base_only
 
 
-def classify(owners, sources, base_only, registry):
+def read_callers():
+    return {int(r["start_va"], 16): [int(c, 16) for c in r["callers"].split()] for r in read_tsv(CALLERS)}
+
+
+def caller_owner(start, callers, registry):
+    """The one first-party component that every direct caller is registered to, if it is not foundation."""
+    cs = callers.get(start, [])
+    owners = {registry[c][1] if c in registry else "" for c in cs}
+    if cs and len(owners) == 1:
+        (x,) = owners
+        if x and x != "foundation" and not x.startswith("dependency:"):
+            return x, len(cs)
+    return None
+
+
+def classify(owners, sources, base_only, registry, callers):
     rows = []
     for start in sorted(sources):
         o = owners[start]
@@ -79,13 +96,18 @@ def classify(owners, sources, base_only, registry):
             cls = "owner-elsewhere"
         elif start in base_only:
             cls = "base-location"
+        elif o["class"] == "lead" and o["owner"] == COMPONENT and caller_owner(start, callers, registry):
+            cls = "lead-elsewhere"
+            x, n = caller_owner(start, callers, registry)
+            owner_note = "all %d direct callers registered %s" % (n, x)
         elif o["class"] == "lead" and o["owner"] == COMPONENT:
             cls = "lead-" + o["rule"]
         elif o["class"] == "lead":
             cls = "lead-elsewhere"
         else:
             cls = "unknown"
-        owner_note = o["owner"] if o["owner"] != COMPONENT else ""
+        if not cls == "lead-elsewhere" or o["owner"] != COMPONENT:
+            owner_note = o["owner"] if o["owner"] != COMPONENT else ""
         evidence = "; ".join(x for x in (owner_note, o["evidence"], reg_owner if cls == "registered_elsewhere" else "") if x)
         rows.append({"start_va": o["start_va"], "end_va": o["end_va"], "size": o["size"], "class": cls,
                      "rule": o["class"] + "/" + o["rule"], "evidence": evidence.replace("\t", " "),
@@ -116,10 +138,13 @@ def summary(rows):
 def build(registry):
     owners = {int(r["start_va"], 16): r for r in read_tsv(OWNERS)}
     sources, base_only = universe(owners)
-    rows = classify(owners, sources, base_only, registry)
+    callers = read_callers()
+    rows = classify(owners, sources, base_only, registry, callers)
     counted = [r for r in rows if is_counted(r["class"])]
     others = [r for r in rows if not is_counted(r["class"])]
-    snap = sorted((int(r["start_va"], 16), r["registered_id"]) for r in rows if r["registered_id"])
+    keep = {int(r["start_va"], 16) for r in rows if r["registered_id"]}
+    keep |= {c for r in rows if r["rule"].startswith("lead/") for c in callers.get(int(r["start_va"], 16), [])}
+    snap = sorted((s, registry[s][0]) for s in keep if s in registry)
     snapshot = "start_va\tregistered_id\towner\n" + "".join(
         f"0x{s:x}\t{i}\t{registry[s][1]}\n" for s, i in snap)
     return {"inventory.tsv": render(counted), "candidates.tsv": render(others), "registry.tsv": snapshot,
@@ -156,7 +181,13 @@ def main(argv):
             dropped = dict(snap)
             del dropped[first]
             assert build(dropped)["registry.tsv"] != files["registry.tsv"], "dropped window not noticed"
-            print("self-test ok: 2 negative controls fail as expected")
+            row = next(r for r in read_tsv(HERE / "candidates.tsv") if "direct callers registered" in r["evidence"])
+            s = int(row["start_va"], 16)
+            back = dict(snap)
+            for c in read_callers()[s]:
+                back[c] = (snap[c][0], "foundation")
+            assert row["start_va"] in build(back)["inventory.tsv"], "caller rule not noticed"
+            print("self-test ok: 3 negative controls fail as expected")
     elif mode == "--live":
         snap, live = snapshot_registry(), live_registry()
         rows = read_tsv(HERE / "inventory.tsv") + read_tsv(HERE / "candidates.tsv")

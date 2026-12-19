@@ -22,6 +22,19 @@ class FoundationOwnedInventory(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn("self-test ok", run.stdout)
 
+    @unittest.skipUnless((ROOT / "artifacts/node/115/hl-node").is_file()
+                         and (ROOT / "artifacts/node/115/hl-node").stat().st_size > 1 << 20, "target binary is not present")
+    def test_callers_decode_again(self):
+        run = subprocess.run([sys.executable, "-B", str(PACKET / "callers.py"), "--check"],
+                             capture_output=True, text=True, cwd=ROOT)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+
+    def test_caller_rule_rows_are_not_counted(self):
+        moved = [r for r in rows("candidates.tsv") if "direct callers registered" in r["evidence"]]
+        self.assertEqual(len(moved), 9)
+        self.assertEqual(sum(int(r["size"]) for r in moved), 13236)
+        self.assertTrue(all(r["class"] == "lead-elsewhere" for r in moved))
+
     def test_split_and_totals(self):
         records = json.loads((PACKET / "records.json").read_text())
         inventory, candidates = rows("inventory.tsv"), rows("candidates.tsv")

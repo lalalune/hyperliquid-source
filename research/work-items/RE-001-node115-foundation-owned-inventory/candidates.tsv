@@ -25,6 +25,7 @@ start_va	end_va	size	class	rule	evidence	registered_id	sources
 0x15444b0	0x15444c9	25	registered_elsewhere	proved/registered-symbol	crate:serde_core; symbol; dependency:vendored-crates	node115-alt-dupkey-w1-15444b0	mapped-inventory
 0x1547530	0x1548ba3	5747	unknown	unknown/none	listed by several inventories: foundation, abci, transport		mapped-inventory
 0x1548bb0	0x1548f3d	909	lead-elsewhere	lead/library-location	crate:chrono; Locations of crate:chrono		mapped-inventory
+0x15494d0	0x1549602	306	lead-elsewhere	lead/inventory	all 1 direct callers registered info-api; only this inventory lists it		mapped-inventory,owner-table
 0x1549760	0x1549946	486	registered_elsewhere	lead/registered-claim	component:node-runtime; component of the window; its label names no type or path that agrees; node-runtime	node115-harness-rematch-05-1549760	mapped-inventory
 0x154c700	0x154cd0b	1547	lead-elsewhere	lead/library-location	sysroot:std; Locations of sysroot:std		mapped-inventory
 0x154d390	0x154e96a	5594	registered_elsewhere	proved/registered-component	component:bridge; label; bridge	node115-i3917-bridge-arbitrum-contract-registry-154d390	base-location
@@ -533,9 +534,12 @@ start_va	end_va	size	class	rule	evidence	registered_id	sources
 0x239eff0	0x239f1c5	469	registered_elsewhere	lead/callers-first-party	all 1 callers; dependency:rust-alloc	node115-dcopy-239eff0	owner-table
 0x239f4d0	0x239f67f	431	registered_elsewhere	lead/callers-first-party	all 1 callers; dependency:rust-alloc	node115-alloc-p03-drops-239f4d0	owner-table
 0x23a0ce0	0x23a0e72	402	registered_elsewhere	lead/callers-first-party	all 1 callers; dependency:rust-alloc	alt-state-extra-23a0ce0	owner-table
+0x23a1720	0x23a18ae	398	registered_elsewhere	lead/callers-first-party	all 1 callers; dependency:rust-alloc	node115-wide-promotion-23a1720	owner-table
 0x23a6010	0x23a61bb	427	registered_elsewhere	lead/callers-first-party	all 1 callers; dependency:rust-alloc	node115-map-promotion-23a6010	owner-table
 0x23a61c0	0x23a634f	399	registered_elsewhere	lead/callers-first-party	all 1 callers; dependency:rust-alloc	node115-dcopy-23a61c0	owner-table
+0x23a6b40	0x23a6cd2	402	registered_elsewhere	lead/callers-first-party	all 1 callers; dependency:rust-alloc	node115-wide-promotion-23a6b40	owner-table
 0x23aad80	0x23aaf1d	413	registered_elsewhere	lead/callers-first-party	all 1 callers; dependency:rust-alloc	node115-dcopy-23aad80	owner-table
+0x23ad0f0	0x23ad27e	398	registered_elsewhere	lead/callers-first-party	all 1 callers; dependency:rust-alloc	node115-wide-promotion-23ad0f0	owner-table
 0x23b5020	0x23b51cf	431	registered_elsewhere	lead/callers-first-party	all 1 callers; dependency:rust-alloc	node115-alloc-p03-drops-23b5020	owner-table
 0x23be040	0x23be110	208	registered_elsewhere	lead/callers-first-party	all 2 callers; dependency:vendored-crates	alt-trading-json-23be040	owner-table
 0x23fcd50	0x23fd47e	1838	lead-elsewhere	lead/inlined-location	component:dex-registry; most Locations; they can be inlined		mapped-inventory
@@ -548,6 +552,7 @@ start_va	end_va	size	class	rule	evidence	registered_id	sources
 0x24c4df0	0x24c4f84	404	registered_elsewhere	lead/callers-first-party	all 1 callers; dependency:rust-alloc	node115-foundation-address-range-24c4df0	owner-table
 0x24cc260	0x24cc5b0	848	registered_elsewhere	lead/callers-first-party	all 1 callers; dependency:rust-alloc	node115-xcopy-24cc260	owner-table
 0x24cd150	0x24cd449	761	registered_elsewhere	lead/callers-first-party	all 1 callers; dependency:rust-alloc	node115-btree-search-keys-24cd150	owner-table
+0x26aa030	0x26aa13b	267	lead-elsewhere	lead/inventory	all 1 direct callers registered transport; only this inventory lists it		mapped-inventory,owner-table
 0x2700cc0	0x2701045	901	registered_elsewhere	lead/registered-claim	component:transport; component of the window; its label names no type or path that agrees; transport	node115-fp-greeting-write-2700cc0	base-location
 0x2701050	0x27013d5	901	registered_elsewhere	proved/registered-component	component:transport; label; transport	node115-i3911-tcp-write-encode-2701050	base-location
 0x27013e0	0x2701765	901	registered_elsewhere	proved/registered-component	component:transport; label; transport	node115-i3911-tcp-write-encode-27013e0	base-location
@@ -583,6 +588,7 @@ start_va	end_va	size	class	rule	evidence	registered_id	sources
 0x2b94600	0x2b949d7	983	registered_elsewhere	lead/inventory	only this inventory lists it; dex-registry	elf-rmp-message-readers-2b94600	mapped-inventory,owner-table
 0x2b949e0	0x2b94b38	344	registered_elsewhere	proved/registered-component	component:dex-registry; label; dex-registry	elf-rmp-message-readers-2b949e0	mapped-inventory
 0x2b94b40	0x2b94c98	344	registered_elsewhere	proved/registered-component	component:dex-registry; label; dex-registry	elf-rmp-message-readers-2b94b40	mapped-inventory
+0x2c7e9d0	0x2c7ee87	1207	lead-elsewhere	lead/inventory	all 1 direct callers registered node-runtime; only this inventory lists it		mapped-inventory,owner-table
 0x2c86d90	0x2c86dea	90	registered_elsewhere	proved/copy	same code and destinations as 0x2308050; exchange	node115-i3919-w1-exchange-2c86d90	owner-table
 0x2c8f7c0	0x2c8f961	417	registered_elsewhere	proved/copy	same code and destinations as 0x2308d40; node-runtime	node115-nr-w10-2c8f7c0	owner-table
 0x2ca3780	0x2ca383b	187	registered_elsewhere	proved/copy	same code and destinations as 0x29339e0; node-runtime	node115-nr-w9-2ca3780	owner-table
@@ -720,6 +726,7 @@ start_va	end_va	size	class	rule	evidence	registered_id	sources
 0x2fc67b0	0x2fc687d	205	registered_elsewhere	lead/inventory	only this inventory lists it; exchange	elf-rmp-message-readers-2fc67b0	mapped-inventory,owner-table
 0x2fc6df0	0x2fc6fd8	488	registered_elsewhere	lead/inventory	only this inventory lists it; orderbook	elf-rmp-message-readers-2fc6df0	mapped-inventory,owner-table
 0x2fc6fe0	0x2fc7210	560	registered_elsewhere	proved/own-type	component:staking; L1VoteStakes (reviewed); staking	node115-staking-vote-map-bytes-2fc6fe0	mapped-inventory
+0x2fc7210	0x2fc7bfb	2539	lead-elsewhere	lead/inventory	all 1 direct callers registered risk; only this inventory lists it		mapped-inventory,owner-table
 0x2fc7c00	0x2fc800a	1034	registered_elsewhere	proved/own-type	component:assets; TokenGenesis (reviewed); assets	node115-map-drop-visit-seq-2fc7c00	mapped-inventory
 0x2fc8010	0x2fc81e0	464	registered_elsewhere	lead/registered-claim	component:dex-registry; component of the window; its label names no type or path that agrees; dex-registry	node115-harness-rematch-03-2fc8010	mapped-inventory
 0x2fc81e0	0x2fc8252	114	registered_elsewhere	lead/inventory	only this inventory lists it; orderbook	elf-rmp-message-readers-2fc81e0	mapped-inventory,owner-table
@@ -856,6 +863,7 @@ start_va	end_va	size	class	rule	evidence	registered_id	sources
 0x3342410	0x334397d	5485	registered_elsewhere	lead/type-unsettled	ValueState (split); dependency:vendored-crates	node115-foundation-vote-field-readers-3342410	owner-table
 0x33486f0	0x3349db5	5829	registered_elsewhere	proved/own-type	component:action-wire; VoteGlobalAction (file); action-wire	elf-rmp-action-readers-33486f0	mapped-inventory
 0x3349dc0	0x334b85d	6813	registered_elsewhere	proved/own-type	component:risk; MarginTableSerde (file); risk	elf-rmp-action-readers-3349dc0	mapped-inventory
+0x334d170	0x334e53d	5069	lead-elsewhere	lead/type-unsettled	all 1 direct callers registered exchange; MedianStreamTracker (split)		owner-table
 0x3351410	0x335283b	5163	registered_elsewhere	proved/own-type	component:action-wire; VoteGlobalAction (file); action-wire	elf-rmp-action-readers-3351410	mapped-inventory
 0x3355140	0x33563d7	4759	registered_elsewhere	proved/own-type	component:transport; GossipPriorityGasAuctionChange (reviewed); transport	elf-rmp-action-readers-3355140	mapped-inventory
 0x33582f0	0x3359a55	5989	registered_elsewhere	proved/own-type	component:action-wire; BoleAction (reviewed); action-wire	elf-rmp-action-readers-33582f0	mapped-inventory
@@ -955,6 +963,7 @@ start_va	end_va	size	class	rule	evidence	registered_id	sources
 0x3dbe210	0x3dbe4ae	670	registered_elsewhere	lead/callers-first-party	all 1 callers; dependency:rust-alloc	node115-foundation-vector-entries-3dbe210	owner-table
 0x3dc6170	0x3dc6481	785	registered_elsewhere	lead/callers-first-party	all 1 callers; dependency:rust-alloc	node115-foundation-vector-entries-3dc6170	owner-table
 0x3dce8f0	0x3dceba4	692	registered_elsewhere	lead/callers-first-party	all 1 callers; dependency:rust-alloc	node115-i3917-bridge-library-3dce8f0	owner-table
+0x3f297d0	0x3f298d6	262	registered_elsewhere	lead/callers-first-party	all 1 callers; dependency:rust-core	node115-json-row-result-drops-3f297d0	owner-table
 0x3f30500	0x3f30551	81	registered_elsewhere	proved/registered-symbol	sysroot:core; symbol; dependency:rust-core	node115-upper-twin-3f30500	mapped-inventory
 0x3f351d0	0x3f3524c	124	registered_elsewhere	lead/callers-first-party	all 1 callers; dependency:rust-alloc	node115-vote-reader-tags-3f351d0	owner-table
 0x3f38da0	0x3f38e52	178	registered_elsewhere	proved/registered-symbol	sysroot:core; symbol; dependency:rust-core	node115-upper-twin-3f38da0	mapped-inventory
@@ -1498,6 +1507,7 @@ start_va	end_va	size	class	rule	evidence	registered_id	sources
 0x4dce580	0x4dce7aa	554	registered_elsewhere	lead/library-location	sysroot:core; Locations of sysroot:core; orderbook	node115-re006-priority-range-ctor-4dce580	mapped-inventory
 0x4ddc580	0x4ddc85d	733	registered_elsewhere	lead/inventory	only this inventory lists it; orderbook	node115-re006-user-remove-4ddc580	mapped-inventory,owner-table
 0x4ddcae0	0x4ddcd68	648	registered_elsewhere	lead/inventory	only this inventory lists it; orderbook	node115-re006-trigger-remove-4ddcae0	mapped-inventory,owner-table
+0x4dddf70	0x4dde1b3	579	lead-elsewhere	lead/inventory	all 1 direct callers registered orderbook; only this inventory lists it		mapped-inventory,owner-table
 0x4dde1c0	0x4dde448	648	registered_elsewhere	lead/inventory	only this inventory lists it; orderbook	node115-re006-trigger-remove-4dde1c0	mapped-inventory,owner-table
 0x4dde9a0	0x4dded38	920	registered_elsewhere	lead/inventory	only this inventory lists it; orderbook	node115-re006-level-remove-tree-4dde9a0	mapped-inventory,owner-table
 0x4dded40	0x4ddf0d8	920	registered_elsewhere	lead/inventory	only this inventory lists it; orderbook	node115-re006-level-remove-tree-4dded40	mapped-inventory,owner-table
@@ -1571,6 +1581,9 @@ start_va	end_va	size	class	rule	evidence	registered_id	sources
 0x4fc62e0	0x4fc6ac1	2017	lead-elsewhere	lead/library-location	sysroot:std; Locations of sysroot:std		mapped-inventory
 0x4fc6ad0	0x4fc7291	1985	lead-elsewhere	lead/library-location	sysroot:std; Locations of sysroot:std		mapped-inventory
 0x50d9080	0x50d9099	25	registered_elsewhere	lead/type-unsettled	SignedIndexedUpload (split); node-runtime	node115-fp-w4-50d9080	mapped-inventory,owner-table
+0x50d9c50	0x50da0d2	1154	lead-elsewhere	lead/callers-first-party	all 1 direct callers registered abci; all 1 callers		owner-table
+0x50e3dc0	0x50e4173	947	lead-elsewhere	lead/inventory	all 1 direct callers registered consensus; only this inventory lists it		mapped-inventory,owner-table
+0x50e7c90	0x50e8120	1168	lead-elsewhere	lead/inventory	all 1 direct callers registered node-runtime; only this inventory lists it		mapped-inventory,owner-table
 0x50eea40	0x50eeabc	124	registered_elsewhere	lead/callers-first-party	all 4 callers; dependency:rust-alloc	node115-vec-optional-144-50eea40	owner-table
 0x50eef30	0x50eefac	124	registered_elsewhere	lead/callers-first-party	all 1 callers; dependency:rust-alloc	node115-vec-optional-144-50eef30	owner-table
 0x50eefb0	0x50ef027	119	registered_elsewhere	lead/callers-first-party	all 1 callers; dependency:rust-alloc	node115-filtered-iter-drop-50eefb0	owner-table

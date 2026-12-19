@@ -154,3 +154,85 @@ before (mapped inventory): 6529 functions, 5901645 bytes, 4569307 matched bytes,
 after (owned inventory): 6620 functions, 5310548 bytes, 4569307 matched bytes, 86.0%
 left scope: 130 functions, 798397 bytes
 joined scope: 221 functions, 207300 bytes
+
+Caller rule (2026-12-19): lead rows whose direct callers are all registered to one other first-party component become lead-elsewhere
+$ git rev-parse --short HEAD
+09c88fd0e3
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/callers.py --write
+callers write: 8234 functions, 8010 with callers
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/inventory.py --write
+{
+ "functions": 8234,
+ "bytes": 9488546,
+ "counted_functions": 6460,
+ "counted_bytes": 5214045,
+ "classes": {
+  "base-location": [
+   114,
+   240639
+  ],
+  "lead-callers-first-party": [
+   198,
+   151039
+  ],
+  "lead-elsewhere": [
+   55,
+   151571
+  ],
+  "lead-inlined-location": [
+   1,
+   871
+  ],
+  "lead-inventory": [
+   171,
+   249749
+  ],
+  "lead-type-unsettled": [
+   18,
+   59585
+  ],
+  "owner-elsewhere": [
+   77,
+   649583
+  ],
+  "proved-own-type": [
+   8,
+   18605
+  ],
+  "registered": [
+   5950,
+   4493557
+  ],
+  "registered_elsewhere": [
+   1635,
+   3462868
+  ],
+  "unknown": [
+   7,
+   10479
+  ]
+ },
+ "replaces_scope_of": [
+  "RE-001-node115-foundation-mapped-inventory"
+ ]
+}
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/inventory.py --self-test
+check ok: {"functions": 8234, "bytes": 9488546, "counted_functions": 6460, "counted_bytes": 5214045, "replaces_scope_of": ["RE-001-node115-foundation-mapped-inventory"]}
+self-test ok: 3 negative controls fail as expected
+$ grep -c "direct callers registered" research/work-items/RE-001-node115-foundation-owned-inventory/candidates.tsv
+9
+$ grep "direct callers registered" research/work-items/RE-001-node115-foundation-owned-inventory/candidates.tsv | cut -f1,3,6
+0x15494d0	306	all 1 direct callers registered info-api; only this inventory lists it
+0x26aa030	267	all 1 direct callers registered transport; only this inventory lists it
+0x2c7e9d0	1207	all 1 direct callers registered node-runtime; only this inventory lists it
+0x2fc7210	2539	all 1 direct callers registered risk; only this inventory lists it
+0x334d170	5069	all 1 direct callers registered exchange; MedianStreamTracker (split)
+0x4dddf70	579	all 1 direct callers registered orderbook; only this inventory lists it
+0x50d9c50	1154	all 1 direct callers registered abci; all 1 callers
+0x50e3dc0	947	all 1 direct callers registered consensus; only this inventory lists it
+0x50e7c90	1168	all 1 direct callers registered node-runtime; only this inventory lists it
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/scope.py
+before (mapped inventory): 6530 functions, 5902571 bytes, 4572971 matched bytes, 77.5%
+after (owned inventory): 6608 functions, 5296778 bytes, 4572971 matched bytes, 86.3%
+left scope: 137 functions, 805410 bytes
+joined scope: 215 functions, 199617 bytes
