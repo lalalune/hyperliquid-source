@@ -48,6 +48,20 @@ def paths(g, start, cache={}):
     return cache[start]
 
 
+def locations(g, start):
+    """Distinct (file, line) panic Locations of one function: (in consensus files, in other first-party files)."""
+    own, other = set(), set()
+    for t in g.refs(start)[1]:
+        blob = g.read(t, 24) if t in g.rel and t + 8 not in g.rel else b""
+        n = int.from_bytes(blob[8:16], "little")
+        text = g.read(g.rel[t], n).decode("latin1") if len(blob) == 24 and 4 < n < 200 else ""
+        m = FIRST.search(text)
+        if m and "z_vendor" not in text and "z_forks" not in text:
+            key = (m.group(1), int.from_bytes(blob[16:20], "little"))
+            (own if key[0].startswith(OWN) else other if not key[0].startswith(SHARED) else set()).add(key)
+    return len(own), len(other)
+
+
 def type_names():
     with (HERE / "types.tsv").open() as handle:
         rows = list(csv.DictReader(handle, delimiter="\t"))
@@ -89,7 +103,11 @@ def classify(g, registered, frontier, leads, types=None, generics=None, proved=N
     for s in source - set(rows) - frontier:
         own_only = all(p.startswith((OWN,) + SHARED) for p in paths(g, s)[0])
         rows[s] = "source-path" if own_only else "mixed-source"
-    grown = set(rows)
+    for s in [s for s, c in rows.items() if c == "mixed-source"]:
+        own_n, other_n = locations(g, s)
+        if other_n > own_n and not g.callers_of.get(s, set()) & set(rows):
+            rows[s] = "inlined-into-other"
+    grown = {s for s, c in rows.items() if c != "inlined-into-other"}
     while True:
         new = {}
         reach = {c for s in grown for c in g.calls.get(s, ())} | leads
@@ -120,7 +138,7 @@ def classify(g, registered, frontier, leads, types=None, generics=None, proved=N
 
 
 def table(g, rows):
-    grown = {s for s, c in rows.items() if not c.startswith(("lead", "other"))}
+    grown = {s for s, c in rows.items() if not c.startswith(("lead", "other", "inlined"))}
     out = []
     for s in sorted(rows):
         callers = g.callers_of.get(s, set())
@@ -151,6 +169,10 @@ def controls(g, registered, frontier, leads, rows):
     yield "caller outside consensus", classify(other, registered, frontier, leads).get(inner) != rows[inner]
     yield "generic helper withheld", classify(g, registered, frontier, leads, generics=set()) != rows
     yield "variant names withheld", classify(g, registered, frontier, leads, {"none": ["\0"]}) != rows
+    mixed = next(s for s in sorted(rows) if rows[s] == "inlined-into-other")
+    called = copy(g)
+    called.callers_of = {**g.callers_of, mixed: g.callers_of.get(mixed, set()) | {min(registered)}}
+    yield "consensus caller of inlined row", classify(called, registered, frontier, leads).get(mixed) != rows[mixed]
     yield "owner table withheld", classify(g, registered, frontier, leads, proved={}) != rows
 
 

@@ -1,34 +1,34 @@
 command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --write   (new snapshot, live registry 2026-12-18)
-base-instance 11 12064
-caller-only 141 99217
-generic-instance 13 23804
-lead 139 78136
-lead-library 24 33448
-library-instance 55 76056
-mixed-source 2 32736
+base-instance 10 9072
+caller-only 129 91189
+generic-instance 12 23232
+inlined-into-other 2 32736
+lead 141 81502
+lead-library 25 33921
+library-instance 50 72153
 other-source 15 93327
-owner-table 8 5535
-registered 694 284280
+owner-table 7 5185
+registered 695 284501
 source-path 30 163868
 type-strings 4 31334
-functions 1136 inventory matches
+functions 1120 inventory matches
 registered since the snapshot: consensus 0 elsewhere 0
 consensus windows no longer registered to consensus: 0
 
 command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --self-test
-base-instance 11 12064
-caller-only 141 99217
-generic-instance 13 23804
-lead 139 78136
-lead-library 24 33448
-library-instance 55 76056
-mixed-source 2 32736
+base-instance 10 9072
+caller-only 129 91189
+generic-instance 12 23232
+inlined-into-other 2 32736
+lead 141 81502
+lead-library 25 33921
+library-instance 50 72153
 other-source 15 93327
-owner-table 8 5535
-registered 694 284280
+owner-table 7 5185
+registered 695 284501
 source-path 30 163868
 type-strings 4 31334
-functions 1136 inventory matches
+functions 1120 inventory matches
 registered since the snapshot: consensus 0 elsewhere 0
 consensus windows no longer registered to consensus: 0
 variant names ConsensusError 0x25fbb90 46/46 type-strings callers 0x25ed1c0,0x25eeb10,0x2e21840
@@ -42,24 +42,28 @@ variant names ConsensusError 0x5a72eb0 46/46 type-strings callers 0x59f6ce0
 variant names ConsensusError fields 0x5a72eb0 15/19 type-strings callers 0x59f6ce0
 variant names ConsensusError 0x5a758f0 13/46 type-strings callers 0x5106050
 variant names ConsensusError fields 0x5a758f0 19/19 type-strings callers 0x5106050
-generic 0x14c37f0 callers 96 undecided rows 13 registered elsewhere 4 registered consensus 0
+generic 0x14c37f0 callers 96 undecided rows 12 registered elsewhere 5 registered consensus 0
 control dropped window rejected
 control window registered elsewhere rejected
 control caller outside consensus rejected
 control generic helper withheld rejected
 control variant names withheld rejected
+control consensus caller of inlined row rejected
 control owner table withheld rejected
 
 command (live registry, 2026-12-18): python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/generic_owners.py
 helper 0x14c37f0 registered as foundation
-callers 96 {'transport': 4, 'unregistered': 46, 'foundation': 43, 'storage': 3}
+callers 96 {'transport': 4, 'unregistered': 44, 'foundation': 45, 'storage': 3}
 
 command: owner-table rows (class, owner and rule from RE-001 owners.tsv.gz)
 0x2ab4180 1290 proved sysroot:core copy same code and destinations as 0x2c99a40
 0x2c99a40 1290 proved sysroot:core drop-slot first slot of a vtable
 0x2dfcbc0 830 proved sysroot:core drop-slot first slot of a vtable
 0x2dfcf00 85 proved sysroot:core drop-slot first slot of a vtable
-0x5a3ede0 350 proved sysroot:core drop-slot first slot of a vtable
 0x5a5c3f0 395 proved sysroot:core drop-slot first slot of a vtable
 0x5a5c580 144 proved sysroot:core drop-slot first slot of a vtable
 0x5a5c610 1151 proved sysroot:core drop-slot first slot of a vtable
+
+command: distinct first-party panic Locations and callers of inlined-into-other rows (inventory.locations)
+0x2af0660 consensus 6 other 10 files base/src/lu.rs,node/src/consensus/server.rs,node/src/startup.rs callers 0x2aeaef0
+0x2cbbbe0 consensus 6 other 11 files node/src/consensus/server.rs,node/src/startup.rs callers 0x2cb6500
