@@ -167,19 +167,24 @@ impl<K: Hash + Eq + Copy, C: LimitSource, O: ExcessObserver<K>> RateBuckets<K, C
         if self.window.guard(unix_millis) {
             self.reset();
         }
-        self.charge(&key, amount, limit)
+        self.charge(&key, amount, limit).0
     }
 
-    fn charge(&mut self, key: &K, amount: u64, limit: u64) -> bool {
+    /// Returns `(excess, alert_newly_raised)`. The alert map stays populated
+    /// for the rest of the window (it backs `alert_limit`), so callers that
+    /// surface an alert must use the second flag: keying off the map alone
+    /// re-alerts on every later charge in the window.
+    fn charge(&mut self, key: &K, amount: u64, limit: u64) -> (bool, bool) {
         if (self.exempt)(*key) {
-            return false;
+            return (false, false);
         }
         let row = self.usage.entry(*key).or_default();
         row.amount = row.amount.saturating_add(amount);
+        let mut alert_newly_raised = false;
         if let Some(config) = self.alert
             && row.amount as f64 > limit as f64 * config.bucket_limit_mult_threshold
         {
-            self.alerts.insert(*key, limit);
+            alert_newly_raised = self.alerts.insert(*key, limit).is_none();
         }
         row.requests = row.requests.saturating_add(1);
         if let Some(source) = &self.source
@@ -188,14 +193,14 @@ impl<K: Hash + Eq + Copy, C: LimitSource, O: ExcessObserver<K>> RateBuckets<K, C
             self.over_multiplier.insert(*key, limit);
         }
         if row.amount <= limit {
-            return false;
+            return (false, alert_newly_raised);
         }
         if self.rejected.insert(*key)
             && let Some(observer) = &mut self.observer
         {
             observer.exceeded(self.window.last_bucket_start_time(), *key);
         }
-        true
+        (true, alert_newly_raised)
     }
 }
 
@@ -374,13 +379,18 @@ impl RateLimiter {
         let ip = canonical_rate_limit_ip(ip);
         self.maybe_reset(now);
         let next_global = self.global_bytes.saturating_add(bytes);
+        let (excess, alert_newly_raised) = if next_global > self.global_bytes_limit {
+            (false, false)
+        } else {
+            self.buckets.charge(&ip, bytes, self.per_ip_bytes_limit)
+        };
         let rejection = if next_global > self.global_bytes_limit {
             RateLimitDecision::RejectedGlobal
-        } else if self.buckets.charge(&ip, bytes, self.per_ip_bytes_limit) {
+        } else if excess {
             RateLimitDecision::RejectedPerIp
         } else {
             self.global_bytes = next_global;
-            return if self.buckets.alert_limit(&ip).is_some() {
+            return if alert_newly_raised {
                 RateLimitDecision::AllowedWithAlert
             } else {
                 RateLimitDecision::Allowed
@@ -431,6 +441,31 @@ mod tests {
         );
         assert_eq!(limiter.ip_bytes(ip), 11);
         assert_eq!(limiter.global_bytes(), 10);
+    }
+    #[test]
+    fn alert_fires_once_on_the_crossing_charge_not_every_later_charge() {
+        let now = Instant::now();
+        let ip: IpAddr = "203.0.113.7".parse().unwrap();
+        let mut limiter = RateLimiter::new(
+            Duration::from_secs(60),
+            10,
+            1_000,
+            Some(AlertConfig {
+                bucket_limit_mult_threshold: 0.5,
+            }),
+        );
+        // 6 > 10 * 0.5 crosses the alert threshold.
+        assert_eq!(
+            limiter.check_and_charge(ip, 6, now),
+            RateLimitDecision::AllowedWithAlert
+        );
+        // Later charges in the same window are plain Allowed even though
+        // the alert record remains for `alert_limit`.
+        assert_eq!(
+            limiter.check_and_charge(ip, 1, now),
+            RateLimitDecision::Allowed
+        );
+        assert_eq!(limiter.buckets.alert_limit(&ip), Some(10));
     }
 }
 
