@@ -208,6 +208,23 @@ def main():
         except ValueError:
             check(True, "malformed buffer spelling refused")
 
+    # Exact buffer shapes: a subclass spells the input slot and a
+    # bytearray subclass drops the output stores.
+    class LyingBytes(bytes):
+        pass
+
+    class LyingBytearray(bytearray):
+        def __setitem__(self, index, value):
+            pass
+
+    for bad_in, bad_out in ((LyingBytes(raw), bytearray(24)),
+                            (raw, LyingBytearray(24))):
+        try:
+            widen(bad_in, bad_out)
+            check(False, "buffer subclass spelling accepted")
+        except ValueError:
+            check(True, "buffer subclass spelling refused")
+
     print("%d checks pass" % CHECKS)
     return 0
 
