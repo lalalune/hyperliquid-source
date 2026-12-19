@@ -209,11 +209,10 @@ fn cold_keys_force_an_epoch_that_votes_at_once_and_opens_its_round() {
     assert_eq!(store.history.keys().copied().collect::<Vec<_>>(), [1, 2, EPOCH]);
     assert_eq!(store.history[&EPOCH].members, store.active);
     // 2025-01-02 is ordinal 2; one period later is ordinal 3 (`0x36c9417..0x36c9527`).
-    // Only the year and ordinal are compared: the calendar arithmetic of #115
-    // sets the four low flag bits, which the block clock here leaves zero.
+    // Both dates carry the calendar flags of 2025 (E, 0o11).
     assert_eq!(store.history[&EPOCH].moment, day2);
-    let date = |moment: Moment| (moment.packed_date >> 4, moment.seconds, moment.nanos);
-    assert_eq!(date(store.moment), ((day2.packed_date >> 4) + 1, day2.seconds, day2.nanos));
+    assert_eq!(day2.packed_date, 2025 << 13 | 2 << 4 | 0o11);
+    assert_eq!(store.moment, Moment { packed_date: day2.packed_date + (1 << 4), ..day2 });
     assert_eq!(engine.perps_mut().balances.get(&USER).copied(), Some(7_000_000));
     assert_eq!(engine.bridge2_state().bal, 7_000_000);
 
