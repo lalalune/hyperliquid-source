@@ -147,8 +147,12 @@ impl HeartbeatTracker {
                     rec.last_seen_secs = now_secs;
                 }
                 if valid_latency {
-                    rec.latency_ema_ms =
-                        self.ema_alpha * latency_ms + (1.0 - self.ema_alpha) * rec.latency_ema_ms;
+                    if rec.sample_count == 0 {
+                        rec.latency_ema_ms = latency_ms;
+                    } else {
+                        rec.latency_ema_ms =
+                            self.ema_alpha * latency_ms + (1.0 - self.ema_alpha) * rec.latency_ema_ms;
+                    }
                     rec.sample_count = rec.sample_count.saturating_add(1);
                 }
             })
