@@ -137,10 +137,29 @@ impl<'a> NamedAction<'a> {
                 if fields != 3 {
                     return None;
                 }
-                let body = r.multi_sig(None)?;
-                let Body::MultiSig { inner, .. } = body else {
+                let mut signatures = Vec::new();
+                let body = r.multi_sig(Some(&mut signatures))?;
+                let Body::MultiSig {
+                    mut chain_id_be,
+                    payload,
+                    inner,
+                    ..
+                } = body
+                else {
                     return None;
                 };
+                chain_id_be.reverse();
+                let canonical = MultiSigEnvelope {
+                    signature_chain_id_le: chain_id_be,
+                    signatures: &signatures,
+                    payload,
+                    msgpack_action: inner,
+                }
+                .encode()
+                .ok()?;
+                if canonical != bytes {
+                    return None;
+                }
                 // External tags can leave compact arrays inside an outer map.
                 // Never use one of those representations for a signing digest.
                 // Nested MultiSig is rejected separately by the admission check.
@@ -938,5 +957,78 @@ impl<'a> super::SignedAction<'a> {
             records.push(action);
         }
         r.input.is_empty().then_some(records)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn named_action_parse_rejects_noncanonical_multisig_outer_encoding() {
+        let mut chain_id_le = [0u8; 32];
+        chain_id_le[0] = 1;
+        let payload = MultiSigPayload {
+            payload_multi_sig_user: [0x11; 20],
+            outer_signer: [0x22; 20],
+        };
+        let inner = b"\x81\xa4type\xa4noop";
+
+        // 1) Empty signatures array spliced from fixarray (0x90) to array16 (0xdc, 0x00, 0x00).
+        let canonical_empty = MultiSigEnvelope {
+            signature_chain_id_le: chain_id_le,
+            signatures: &[],
+            payload,
+            msgpack_action: inner,
+        }
+        .encode()
+        .unwrap();
+        assert!(NamedAction::parse(&canonical_empty).is_some());
+
+        let sig_pos = canonical_empty.iter().position(|&b| b == 0x90).unwrap();
+        let mut bad_array = canonical_empty.clone();
+        bad_array.splice(sig_pos..sig_pos + 1, [0xdc, 0x00, 0x00]);
+        assert!(DecodedMultiSig::decode(&bad_array).is_none());
+        assert!(
+            NamedAction::parse(&bad_array).is_none(),
+            "NamedAction::parse must reject non-canonical array16 signatures header"
+        );
+
+        // 2) Non-minimal uint8 v=27 ([0xcc, 0x1b]) and non-canonical str8 "type" key.
+        let mut sig = [0u8; 65];
+        sig[0] = 1;
+        sig[32] = 2;
+        sig[64] = 27;
+        let canonical_one = MultiSigEnvelope {
+            signature_chain_id_le: chain_id_le,
+            signatures: &[sig],
+            payload,
+            msgpack_action: inner,
+        }
+        .encode()
+        .unwrap();
+        assert!(NamedAction::parse(&canonical_one).is_some());
+
+        let v_pos = canonical_one
+            .windows(3)
+            .position(|w| w == [0xa1, b'v', 27])
+            .unwrap()
+            + 2;
+        let mut bad_v = canonical_one.clone();
+        bad_v.splice(v_pos..v_pos + 1, [0xcc, 27]);
+        assert!(DecodedMultiSig::decode(&bad_v).is_none());
+        assert!(
+            NamedAction::parse(&bad_v).is_none(),
+            "NamedAction::parse must reject non-minimal uint8 v encoding"
+        );
+
+        let mut bad_key = canonical_one.clone();
+        assert_eq!(&bad_key[1..6], b"\xa4type");
+        bad_key.splice(1..2, [0xd9, 0x04]);
+        assert!(DecodedMultiSig::decode(&bad_key).is_none());
+        assert!(
+            NamedAction::parse(&bad_key).is_none(),
+            "NamedAction::parse must reject non-canonical str8 key encoding"
+        );
     }
 }
