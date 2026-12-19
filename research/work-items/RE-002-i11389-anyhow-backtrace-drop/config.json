@@ -1,0 +1,54 @@
+{
+ "bin": "ahtfi",
+ "target_dir": "work/i11389-anyhow-target",
+ "codegen_units": 2,
+ "pattern": "anyhow5error11object_drop|anyhow5error17object_drop_front|drop_in_place\\$LT\\$core\\.\\.option\\.\\.Option\\$LT\\$std\\.\\.backtrace\\.\\.Backtrace",
+ "min_len": 48,
+ "roles": {
+  "object_drop": "anyhow5error11object_drop",
+  "object_drop_front": "anyhow5error17object_drop_front",
+  "option_backtrace_drop": "Option\\$LT\\$std\\.\\.backtrace\\.\\.Backtrace"
+ },
+ "window_roles": {
+  "0x2a018e0": [
+   "object_drop"
+  ],
+  "0x2a01f70": [
+   "object_drop_front"
+  ]
+ },
+ "prefix": "node115-i11389-anyhow-",
+ "shard": "research/byte-windows/rust-core-i11389-anyhow-backtrace-drop.json",
+ "standin_callees": "$^",
+ "labels": {
+  "object_drop": {
+   "dependency": "vendored-crates",
+   "label": "anyhow (1.0.86) anyhow::error::object_drop::<E> for a zero-sized E without drop glue (vtable 0x6444ca8: E = core::num::TryFromIntError), Option<Backtrace> drop partly inlined"
+  },
+  "object_drop_front": {
+   "dependency": "vendored-crates",
+   "label": "anyhow (1.0.86) anyhow::error::object_drop_front::<E> (ErrorVTable object_drop_rest) for a zero-sized E without drop glue (vtable 0x6444ca8: E = core::num::TryFromIntError), Option<Backtrace> drop partly inlined"
+  },
+  "option_backtrace_drop": {
+   "dependency": "rust-core",
+   "label": "core (rustc-1.95.0) core::ptr::drop_in_place::<core::option::Option<std::backtrace::Backtrace>>, instantiated by anyhow 1.0.86"
+  }
+ },
+ "data_checks": [
+  {
+   "va": "0x602708",
+   "text": "internal error: entered unreachable code: invalid Once state",
+   "note": "PC32 message of the inlined LazyLock<Capture> drop"
+  },
+  {
+   "va": "0x442e47",
+   "text": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/sync/once/futex.rs",
+   "note": "R_X86_64_RELATIVE value of the Location at 0x64450b8 (line 91, column 18)"
+  }
+ ],
+ "confirm": {
+  "0x2a018e0": "object_drop",
+  "0x2a01f70": "object_drop_front"
+ },
+ "confirm_note": "registered by RE-002-node115-anyhow-tryfromint-drops (c97f30b8dd) while this packet was built; verify.py checks that this harness qualifies them too, they are not re-registered"
+}

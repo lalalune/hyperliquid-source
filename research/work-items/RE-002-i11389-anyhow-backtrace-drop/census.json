@@ -1,0 +1,176 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-002",
+ "issue": 11389,
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "config": {
+  "bin": "ahtfi",
+  "target_dir": "work/i11389-anyhow-target",
+  "codegen_units": 2,
+  "pattern": "anyhow5error11object_drop|anyhow5error17object_drop_front|drop_in_place\\$LT\\$core\\.\\.option\\.\\.Option\\$LT\\$std\\.\\.backtrace\\.\\.Backtrace",
+  "min_len": 48,
+  "roles": {
+   "object_drop": "anyhow5error11object_drop",
+   "object_drop_front": "anyhow5error17object_drop_front",
+   "option_backtrace_drop": "Option\\$LT\\$std\\.\\.backtrace\\.\\.Backtrace"
+  },
+  "window_roles": {
+   "0x2a018e0": [
+    "object_drop"
+   ],
+   "0x2a01f70": [
+    "object_drop_front"
+   ]
+  },
+  "prefix": "node115-i11389-anyhow-",
+  "shard": "research/byte-windows/rust-core-i11389-anyhow-backtrace-drop.json",
+  "standin_callees": "$^",
+  "labels": {
+   "object_drop": {
+    "dependency": "vendored-crates",
+    "label": "anyhow (1.0.86) anyhow::error::object_drop::<E> for a zero-sized E without drop glue (vtable 0x6444ca8: E = core::num::TryFromIntError), Option<Backtrace> drop partly inlined"
+   },
+   "object_drop_front": {
+    "dependency": "vendored-crates",
+    "label": "anyhow (1.0.86) anyhow::error::object_drop_front::<E> (ErrorVTable object_drop_rest) for a zero-sized E without drop glue (vtable 0x6444ca8: E = core::num::TryFromIntError), Option<Backtrace> drop partly inlined"
+   },
+   "option_backtrace_drop": {
+    "dependency": "rust-core",
+    "label": "core (rustc-1.95.0) core::ptr::drop_in_place::<core::option::Option<std::backtrace::Backtrace>>, instantiated by anyhow 1.0.86"
+   }
+  },
+  "data_checks": [
+   {
+    "va": "0x602708",
+    "text": "internal error: entered unreachable code: invalid Once state",
+    "note": "PC32 message of the inlined LazyLock<Capture> drop"
+   },
+   {
+    "va": "0x442e47",
+    "text": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/sync/once/futex.rs",
+    "note": "R_X86_64_RELATIVE value of the Location at 0x64450b8 (line 91, column 18)"
+   }
+  ],
+  "confirm": {
+   "0x2a018e0": "object_drop",
+   "0x2a01f70": "object_drop_front"
+  },
+  "confirm_note": "registered by RE-002-node115-anyhow-tryfromint-drops (c97f30b8dd) while this packet was built; verify.py checks that this harness qualifies them too, they are not re-registered"
+ },
+ "summary": {
+  "windows": 1,
+  "replaced": 0,
+  "new": 1,
+  "bytes": 100,
+  "raw_equal_bytes": 80,
+  "replaced_non_relocation_differences": 0,
+  "by_role_length": {
+   "option_backtrace_drop/100": 1
+  },
+  "compiled_bodies": 15,
+  "rejected": 0,
+  "callee_conflicts": 0,
+  "relocation_fields": 5
+ },
+ "callee_conflicts": {},
+ "records": [
+  {
+   "id": "node115-i11389-anyhow-29f19b0",
+   "start": 43981232,
+   "end": 43981332,
+   "role": "option_backtrace_drop",
+   "body": "_ZN4core3ptr74drop_in_place$LT$core..option..Option$LT$std..backtrace..Backtrace$GT$$GT$17h9d7050030497051fE.llvm.13079885348153152389",
+   "source_offset": 0,
+   "source_body_sha256": "f98d6712c0b55f425f58f6721e158752d77bc95ee83de52edd96a25d7344e806",
+   "target_body_sha256": "4df182f699b482e337d643a0339092f0c62c76cf24880e9d56c691ffa306a387",
+   "comparison": {
+    "bytes": 100,
+    "raw_equal_bytes": 80,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "qualifying_bodies": 1,
+   "replaces": null,
+   "relocations": [
+    {
+     "offset": 43,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 69,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 78,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 85,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 96,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 43,
+     "kind": 4,
+     "callee": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hbe54f6db2adf4698E",
+     "node": "0x2325e00",
+     "section": ".text",
+     "registered_label": "alloc (rustc-1.95.0-sysroot) _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h4b92b51c46acb"
+    },
+    {
+     "offset": 69,
+     "kind": 9,
+     "callee": "_rjem_sdallocx",
+     "node": "0x635de30",
+     "got_slot": "0x64df4a0",
+     "section": ".text",
+     "registered_label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx"
+    },
+    {
+     "offset": 78,
+     "kind": 2,
+     "callee": "anon.3a6c3bf88daa406b561ffefc314f1932.71",
+     "node": "0x602708",
+     "section": ".rodata"
+    },
+    {
+     "offset": 85,
+     "kind": 2,
+     "callee": "anon.3a6c3bf88daa406b561ffefc314f1932.73",
+     "node": "0x64450b8",
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 96,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+     "node": "0x1680e80",
+     "got_slot": "0x64df6b8",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+    }
+   ]
+  }
+ ],
+ "rejected": {},
+ "captured_binary_executed": false
+}
