@@ -1,0 +1,67 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "id": "node115-re006-twapefield-2e47ba0",
+   "label": "<rmp_serde::encode::Compound<Vec<u8>, StructMapConfig> as SerializeStruct>::serialize_field::<u64 newtype>, key pointer as argument; called once, for TwapState E (0x2e47ba0)",
+   "start": 48528288,
+   "end": 48528544,
+   "symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h008c6ac946d659a4E",
+   "body_offset": 0,
+   "body_sha256": "61246155f5ed76dfb7cf8792156f59944dfe49b9937b78be230a14da3b34360b",
+   "source_offset": 0,
+   "source_body_sha256": "61246155f5ed76dfb7cf8792156f59944dfe49b9937b78be230a14da3b34360b",
+   "relocations": [
+    {
+     "offset": 88,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN3rmp6encode4uint10write_uint17h1ba161872410fed6E"
+    },
+    {
+     "offset": 169,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h746ddc61ea7dfc05E"
+    },
+    {
+     "offset": 228,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h746ddc61ea7dfc05E"
+    }
+   ],
+   "literals": 0,
+   "callees_equal": 0,
+   "callees_other": [
+    [
+     88,
+     "_ZN3rmp6encode4uint10write_uint17h1ba161872410fed6E",
+     "0x25e9f10",
+     [
+      926
+     ],
+     901
+    ],
+    [
+     169,
+     "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h746ddc61ea7dfc05E",
+     "0x231e050",
+     [],
+     142
+    ],
+    [
+     228,
+     "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h746ddc61ea7dfc05E",
+     "0x231e050",
+     [],
+     142
+    ]
+   ],
+   "raw_equal_bytes": 244
+  }
+ ]
+}

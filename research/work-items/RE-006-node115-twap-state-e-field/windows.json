@@ -1,0 +1,34 @@
+{
+ "target": {
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "windows": [
+  {
+   "id": "node115-re006-twapefield-2e47ba0",
+   "label": "<rmp_serde::encode::Compound<Vec<u8>, StructMapConfig> as SerializeStruct>::serialize_field::<u64 newtype>, key pointer as argument; called once, for TwapState E (0x2e47ba0)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 48528288,
+   "end": 48528544,
+   "target_body_sha256": "e6d48371ab0d049463c52988e3939b2bbca35644d98391466ca08d01c4630e99",
+   "source": {
+    "path": "research/work-items/RE-006-node115-twap-state-e-field/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "61246155f5ed76dfb7cf8792156f59944dfe49b9937b78be230a14da3b34360b"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete node #115 .text FDE, rustc 1.95.0 ThinLTO rebuild, literals compared",
+   "evidence": "research/work-items/RE-006-node115-twap-state-e-field/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-twap-state-e-field/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  }
+ ]
+}
