@@ -1,0 +1,81 @@
+{
+ "controls": {
+  "named_jumps": [
+   {
+    "at": "0x555f130",
+    "original": "0x555d4a0",
+    "outcome": "differs",
+    "scenario": "replace"
+   },
+   {
+    "at": "0x55602c7",
+    "original": "0x555e637",
+    "outcome": "differs",
+    "scenario": "always"
+   },
+   {
+    "at": "0x55604f7",
+    "original": "0x555e867",
+    "outcome": "stops read outside every mapping: 0x258",
+    "scenario": "alo_cross"
+   }
+  ],
+  "sink 0x3b0 = 0": {
+   "alo_cross": "same",
+   "always": "stops read of skipped exchange bytes +0x1328 at 0x51fb0d3",
+   "partial": "same"
+  },
+  "sink 0x478 = 0": {
+   "alo_cross": "same",
+   "always": "stops read of skipped exchange bytes +0x1328 at 0x51fab42",
+   "partial": "same"
+  },
+  "sink 0x540 = 0": {
+   "alo_cross": "stops read of skipped exchange bytes +0x1328 at 0x51fa967",
+   "always": "stops read of skipped exchange bytes +0x1328 at 0x51fa967",
+   "partial": "stops read of skipped exchange bytes +0x1328 at 0x51fa967"
+  },
+  "sink 0x6d0 = 0": {
+   "alo_cross": "stops unmodelled indirect call at 0x5c842ed",
+   "always": "stops unmodelled indirect call at 0x5c842ed",
+   "partial": "stops unmodelled indirect call at 0x5c842ed"
+  },
+  "unshifted_world": "stops unmodelled indirect call at 0x5c8198d"
+ },
+ "entry": "0x555f0d0",
+ "function_digest": "b85841683659f334a4dbfb79be07f069781a4be8fbc170457d62a8c3d3d52055",
+ "functions": 253,
+ "instructions": 2467070,
+ "operations": 435,
+ "sequences": 32,
+ "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "shift": "0xb70",
+ "sink_reads": [
+  {
+   "at": "0x51cee40",
+   "fde": "0x51cee20",
+   "field": "0x6d0"
+  },
+  {
+   "at": "0x51fa839",
+   "fde": "0x51fa7a0",
+   "field": "0x478"
+  },
+  {
+   "at": "0x51fa84d",
+   "fde": "0x51fa7a0",
+   "field": "0x3b0"
+  },
+  {
+   "at": "0x51fa921",
+   "fde": "0x51fa7a0",
+   "field": "0x540"
+  }
+ ],
+ "twin": {
+  "at": "0x555f0d0",
+  "sha256": "c45d053893ad3d9a166ecf56bb0e20523563be3f5dc7443ecebfcaea0e58b15e",
+  "size": 7297
+ },
+ "vectors": "38329f9477fed893ae10cb849d3fef1fd9e2d3e788a83177fb0acd98663f90b5"
+}
