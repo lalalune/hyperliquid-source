@@ -315,6 +315,16 @@ begin with the new one.
   The other transport rows of `proposed-moves.tsv` stay: `0x4770c90` (tokio Location only) is the net_utils lock-profile counter rebuilt in
   RE-012-node115-lock-profiles and reached through slot `0x64eb1a8`; the gossip-priority rows wait for the type decisions.
 
+- exchange-lead review (issue 3919, 2026-12-19) applied the dependency-tag rule to all 79 exchange rows of proposed-moves.tsv (252,871 B):
+  decoders of RawRateCurve, Template, TemplateRole, UnvalidatedTemplateRole, TemplateTracker, OutcomeSpec, SettledOutcomeSpec, OutcomeSideSpec,
+  UnvalidatedTemplateInstance, UnvalidatedNamedOutcomeTemplateInstance, UnvalidatedOutcomeNameAndDescription, UnvalidatedAnnotation,
+  ReserveLegState and GossipPriorityParams go from foundation (70) and action-wire (9), each with the vendored-crates tag, to exchange without a tag.
+  [exchange_moves.py](exchange_moves.py) checks every one: each body has a RIP-relative load that reaches its own type's derive string
+  ("struct RawRateCurve with 4 elements", "struct variant TemplateRole::QuestionOutcome", ...), in all 79 cases through a .data.rel.ro slot
+  filled by an R_X86_64_RELATIVE relocation, which the census string scan does not read. The output is exchange-lead-moves.log; the moves are
+  rows of moved-windows.tsv. Ids, extents, labels, sources and evidence are unchanged. That the types are exchange's comes from owners.tsv.gz
+  (rule own-type); this review did not test the type owners again.
+
 - action-wire-lead review (issue 3912, 2026-12-17) moved 6 windows from foundation (`vendored-crates` tag) to action-wire, appended to
   `moved-windows.tsv`: the `VoteGlobalAction` decoders `0x2871710`, `0x4686df0`, `0x534f7a0` and the `ValidatorL1VoteAction` decoders
   `0x2888ae0`, `0x4694200`, `0x50b9730` (RE-008-alt-global-votes). The census tags derive visitors as serde code unless their `.rodata`
