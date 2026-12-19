@@ -88,6 +88,36 @@ or three users take `0x46dc450>0x4717440>0x3ed26e0`: a known user is pushed, an 
 | `0x4717449` | `75 -> 76` | SipHash constant `v0` changed |
 | `0x3ed27b5` | `10 -> 00` | the stride no longer grows |
 
+**Every form of `multi_sig_tracker` and `locus.vlt` (`forms.py`, `forms.tsv`).** `gate.py` uses one B-tree leaf
+(height 0) and ring buffers with head 0. `forms.py` runs `0x3bf1e20` and `0x3cb1c20` with their searches
+`0x4554610` and `0x4553090` as real code (only the `memcmp` import, GOT `0x64dfb50`, is served) on deeper forms:
+
+- B-tree (first word `0x8000000000000000`; root `+8`, height `+0x10`). In a node the keys are scanned in order
+  with `memcmp` (20 bytes). A match ends the search. Otherwise the search descends through edge `[node+0x248+8*i]`
+  for `multi_sig_tracker` (`0x3bf1ee8`) or `[node+0x8d0+8*i]` for `locus.vlt` (`0x3cb1cd0`), where `i` is the
+  number of smaller keys. Height 0 ends with no match (`0x3bf1edd`, `0x3cb1cc9`).
+  Shapes: height 1 with 3 leaves of 5 keys, height 1 with 12 full leaves of 11 keys, height 2 (3 x 3 leaves of 4).
+- Ring buffer (first word = capacity; buffer `+8`, head `+0x10`, length `+0x18`). `0x4553090` (0xd0-byte
+  rows) and `0x4554610` (the same code shape for 0x38-byte rows: `0x4554633`, `0x4554652`, `0x4554670`) split the
+  contents at the wrap, compare the user with `buf[0]` (`0x45530d2`) and binary-search the front or back part.
+  `0x3bf1e20` maps the logical index the search returns to `head + index`, minus the capacity when that is not below
+  it (`0x3bf1f07..0x3bf1f16`). Shapes: 9 per map (capacity 5 to 32, head 0 to 20, 1 to 29 users), 7 of them
+  wrapped.
+
+Every stored key and every gap (below the first key, between keys, after the last) is looked up: 1156 lookups,
+283 present and 295 absent per map, all equal to plain membership. For `multi_sig_tracker`, the returned pointer
+is the 0x20-byte value of the matched user: `node + 0x20*i` in the B-tree (values from node `+0`), and
+`buffer + 0x38*slot + 0x18` in the ring buffer (key at `+0`), where `slot` is the wrapped physical slot. So both
+forms keep the same 0x20-byte value per user.
+
+| Byte | Patch | Effect, each changes both listed outcomes |
+| --- | --- | --- |
+| `0x3bf1eec` | `48 -> 50` | `multi_sig_tracker` edge offset `0x248 -> 0x250` |
+| `0x3cb1cd4` | `d0 -> d8` | `locus.vlt` edge offset `0x8d0 -> 0x8d8` |
+| `0x3bf1f18` | `43 -> 42` | the wrap `cmovae` of `0x3bf1e20` becomes `cmovb` |
+| `0x45530b5` | `43 -> 42` | the head wrap `cmovae` of `0x4553090` becomes `cmovb` |
+| `0x3bf1edd` | `72 -> 73` | the stop at height 0 is inverted |
+
 **Cases (`gate.tsv`, 121).** Seven actions (ids 1, 2, 4, 6, 9, 13 and 17) are each run under all 8 combinations
 of the three conditions (multi-sig member, user state present, vault), and each combination under both map forms
 (112 rows). Six extra rows cover a known user that is a different key, empty maps of both forms, a tracker or
@@ -112,12 +142,14 @@ python3 tools/artifacts.py verify
 (cd research/work-items/RE-011-i3918-corewriter-user-gate && sha256sum -c MANIFEST.sha256)
 python3 -B research/work-items/RE-011-i3918-corewriter-user-gate/gate.py      # ~12 s; compares with gate.tsv
 python3 -B research/work-items/RE-011-i3918-corewriter-user-gate/hashed.py    # ~10 s; compares with hashed.tsv, hashes.tsv
+python3 -B research/work-items/RE-011-i3918-corewriter-user-gate/forms.py     # ~3 s; compares with forms.tsv
 (cd src/evm && cargo +1.95.0 test --offline --locked --test core_writer_user_gate_115 --test core_writer_ust_hashed_115)
 ```
 
 `gate.py` reuses the round-1 harness module by path for the frame helpers and constants, and `hashed.py` to
 build hashed maps. `hashed.py` fails on a hasher or lookup difference from its model, on a path class with no case,
-on a difference from its tables, or on an undetected control. It fails on a halt, on
+on a difference from its tables, or on an undetected control. `forms.py` fails on a difference from membership
+(or from the expected value pointer), from `forms.tsv`, or on an undetected control. It fails on a halt, on
 a model mismatch, on a difference from `gate.tsv`, or on an undetected control. `offline.log` holds the commands
 and output.
 
