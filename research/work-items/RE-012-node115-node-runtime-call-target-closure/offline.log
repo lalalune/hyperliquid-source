@@ -1,0 +1,59 @@
+$ git rev-parse HEAD
+26ad4208547a3b355e16651f0729525705838cee
+$ python3 calltargets.py
+{"counted_functions": 872, "distinct_targets": 2333, "by_class": {"counted": {"targets": 480, "bytes": 500918}, "registered": {"targets": 1660, "bytes": 686737}, "unregistered": {"targets": 193, "bytes": 248436}}, "unregistered_by_inventory_set": {"library": {"targets": 22, "bytes": 20420}, "not listed": {"targets": 145, "bytes": 163189}, "open": {"targets": 26, "bytes": 64827}}, "unregistered_called_from_a_compared_window": {"targets": 49, "bytes": 49020}}
+$ python3 verify.py
+functions decoded 872, call/jump/lea sites 7787, targets 2333, disagreements 0, class drift since written 0
+control drop caller of 0x14994f0: detected
+control move 0x141c980 by 1: detected
+$ python3 -c <summary of unregistered targets called from a registered window, largest first>
+49 49020
+0x5b1d0f0 4460 call - - unknown 5
+0x2309b80 4242 call - - unknown 2
+0x2ac3a80 3464 call - - unknown 1
+0x2ca6e30 3464 call - - unknown 2
+0x5642360 3451 call - - unknown 1
+0x2244970 1937 call library crate:rmp_serde lead 1
+0x595a6b0 1397 call library crate:chrono lead 1
+0x2c7e9d0 1207 call open component:foundation lead 1
+0x57d27d0 1207 call open sysroot:std lead 1
+0x2aa59f0 1206 call,jmp - - unknown 1
+0x2aa7750 1206 call,jmp - - unknown 1
+0x5078c20 1183 call library crate:serde_json lead 1
+0x5631080 1150 call,jmp library crate:hashbrown lead 1
+0x2aa1640 1113 call,jmp - - unknown 1
+0x2aa3920 1113 call,jmp - - unknown 1
+0x57d2200 980 call - component:foundation lead 1
+0x4847fc0 913 call library component:node-runtime proved 1
+0x2c9e880 861 call library crate:hashbrown lead 1
+0x5639d80 861 call library crate:hashbrown lead 1
+0x2aa96b0 850 jmp - component:transport lead 1
+0x5b1bb70 795 call,jmp library crate:hashbrown lead 1
+0x50785c0 758 call library crate:serde_json lead 1
+0x2c8a330 711 call,jmp - - unknown 6
+0x2aac510 698 jmp - component:transport lead 1
+0x506ff00 654 call library crate:serde_json lead 1
+0x5095d50 654 call library crate:serde_json lead 1
+0x509e370 654 call library crate:serde_json lead 1
+0x5b21c50 608 call - crate:hashbrown lead 1
+0x5a3ae50 596 call,jmp - - unknown 1
+0x2cdb600 581 call - crate:tokio proved 1
+0x5a5ae00 531 call,jmp - - unknown 1
+0x15ae7f0 522 call - - unknown 1
+0x2ac0500 515 call,jmp - - unknown 1
+0x2ca4090 493 call - - unknown 1
+0x4f33ea0 465 call - - unknown 1
+0x2a9d0a0 455 call,jmp - - unknown 6
+0x5a41000 455 call,jmp - - unknown 7
+0x5a59630 451 jmp - - unknown 1
+0x4d9a8d0 328 call open sysroot:core lead 1
+0x4d6d740 326 call - component:consensus lead 1
+0x2aa1c40 316 call,jmp - - unknown 1
+0x5a5b750 304 jmp - - unknown 1
+0x5b1be90 296 call - component:bridge lead 6
+0x5a40910 225 call,jmp - - unknown 1
+0x5a45d00 195 jmp - - unknown 1
+0x2ac0710 154 call - - unknown 2
+0x22a76c0 5 call - - unknown 1
+0x4514e70 5 call - - unknown 1
+0x4d440e0 5 call - - unknown 1
