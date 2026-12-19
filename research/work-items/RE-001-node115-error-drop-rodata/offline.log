@@ -1,0 +1,10 @@
+drop 7 6300
+control 13 11700
+20 original input hashes, 7 address and 13 value consumers
+Code differences [300, 301, 381, 382, 449] all 225 local destinations agree at 20 placements
+First and last local offsets 197 394 distinct 15
+18 additional placements, 4050 cells reject reuse of first placement
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{'bytes': 18000, 'sections': 20, 'consumers': 20, 'cells': 4500, 'references': 80, 'bases': 80, 'wrong_with_first_base': 1380, 'small': 0, 'distinct_code_hashes': 2, 'multiple_bases': 20} badc952f974ec016994221b97cc7299b2d70d3695708213f8b2284c32172eaf9
+All linked bytes equal without masks. Both shifts and three bit flips per section rejected.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 20 objdump ranges 20 tables 80 refs 4500 cells 1380 invalid targets with section base
