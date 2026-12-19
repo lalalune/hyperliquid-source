@@ -121,3 +121,60 @@ def test_base_near_top_of_address_space_wraps():
     record = Record(base=(1 << 64) - 0x10)
     record.init()
     assert record.short_string(0x08) == (0x8, 0, 0)
+
+
+def test_exact_base_mem_and_read_shapes_refuse():
+    class EvilInt(int):
+        def __and__(self, other):
+            return 0x100000
+
+    class LyingDict(dict):
+        pass
+
+    for bad_base in (EvilInt(0x100000), 1.5, "0x100000"):
+        try:
+            Record(base=bad_base)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed base accepted: %r" % (bad_base,))
+    record = _fresh()
+    for offset, width in ((1.0, 8), (True, 8), (-1, 8), (0, 0), (0, -1),
+                          (0, 1.5), (0, True)):
+        try:
+            record.read(offset, width)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed read accepted: %r" % ((offset, width),))
+    try:
+        record.is_established(8.0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("float offset spelled an established byte")
+    record = Record(base=0x100000)
+    record.mem = LyingDict()
+    try:
+        record.init()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("lying mem dict accepted")
+    record = Record(base=0x100000)
+    record.mem[0x04] = 0x100
+    try:
+        record.init()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("wide mem byte accepted")
+    assert record.mem == {0x04: 0x100}, "refused init wrote nothing"
+    record = _fresh()
+    record.base = 1.5
+    try:
+        record.read(0x08, 8)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("mutated float base accepted")
