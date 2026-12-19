@@ -33,14 +33,19 @@ def run_wrapper(op, mutex, result, error_text):
     events lists the observable steps in order; on the fatal
     path the final event is "abort", after which nothing runs.
     """
-    if op not in OPS:
+    # op names the wrapper: an unhashable spelling (a list or
+    # dict) must refuse like any unknown op, not crash the
+    # membership test with TypeError.
+    if type(op) is not str or op not in OPS:
         raise ValueError("unknown op: %r" % (op,))
     # The mutex argument is a pointer: None and any qword-zero
     # spelling are the null pointer; opaque tokens pass through.
     if isinstance(mutex, bool):
         raise ValueError("mutex pointer must not be a bool")
+    # Read the qword through int.__and__ so an int subclass cannot
+    # invent a null (or non-null) pointer through an __and__ override.
     if mutex is None or (isinstance(mutex, int)
-                         and mutex & ((1 << 64) - 1) == 0):
+                         and int.__and__(mutex, (1 << 64) - 1) == 0):
         raise ValueError("null mutex pointer")
     # The pthread result is tested at dword width; a bool result
     # must not alias the accepted 0 / fatal 1 codes.
@@ -51,6 +56,13 @@ def run_wrapper(op, mutex, result, error_text):
         result -= 1 << 32
     if result in ACCEPTED_RESULTS:
         return "ok", []
+    # The fatal report interpolates the error text: a bytes or
+    # int spelling would render its repr ("b'boom'", "123")
+    # into the fprintf event instead of the error string.
+    # The accepted arm never reads it, so it stays unchecked
+    # there.
+    if type(error_text) is not str:
+        raise ValueError("error_text must be an exact string")
     return "fatal", [
         "build_error_string:%d" % result,
         "fprintf:" + ERROR_FORMAT % (op, error_text),
