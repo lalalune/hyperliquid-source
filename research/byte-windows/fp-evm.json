@@ -16272,31 +16272,6 @@
       }
     },
     {
-      "id": "node115-evm-pool-replace-4210ce0",
-      "label": "EVM pool counted replacement of a per-address transaction vector",
-      "component": "evm",
-      "target": "node115",
-      "start": 69274848,
-      "end": 69275134,
-      "target_body_sha256": "d257bb0d72e47ebec9671fff16ca33562b6b64b0107cc4944a700a4a9907e184",
-      "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
-      "boundary_basis": "Complete FDE, STT_FUNC, nine callers, CFI and operand checks",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-replace/records.json",
-      "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-replace/body.bin",
-        "encoding": "binary",
-        "offset": 0,
-        "length": 286,
-        "body_sha256": "06cdbc5e774b7816ca1e0c8b0ae50d4db90471020ef2cbd26fd6823d76fac724"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-replace/records.json",
-        "pointer": [
-          "relocations"
-        ]
-      }
-    },
-    {
       "id": "node115-evm-compact-block-5b63c30",
       "component": "evm",
       "target": "node115",
@@ -16378,32 +16353,6 @@
       }
     },
     {
-      "id": "node115-evm-pool-submit-434daa0",
-      "label": "EVM small/big pool insertion, conditional trim and membership status",
-      "component": "evm",
-      "target": "node115",
-      "start": 70572704,
-      "end": 70573203,
-      "target_body_sha256": "e2501b269943fb0e79fdffe3bf7168f0c6ee7bb84dfdc6b1092a6f3dfd18522f",
-      "source_kind": "Rust 1.95.0 caller layout probe",
-      "boundary_basis": "Complete FDE and STT_FUNC, three GOT callers, CFI, LSDA and operand checks",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-submit/records.json",
-      "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-submit/body.bin",
-        "encoding": "binary",
-        "offset": 0,
-        "length": 499,
-        "body_sha256": "320057afb1684513f6059ab3936e963fa6f5739f31436349b50708b55bd8f079"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-submit/records.json",
-        "pointer": [
-          "submit",
-          "relocations"
-        ]
-      }
-    },
-    {
       "id": "node115-evm-json-fields-5b640d0",
       "component": "evm",
       "target": "node115",
@@ -16426,6 +16375,111 @@
         "pointer": [
           "records",
           0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-pool-replace-4210ce0",
+      "label": "EVM pool counted replacement of a per-address transaction vector",
+      "component": "evm",
+      "target": "node115",
+      "start": 69274848,
+      "end": 69275134,
+      "target_body_sha256": "d257bb0d72e47ebec9671fff16ca33562b6b64b0107cc4944a700a4a9907e184",
+      "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
+      "boundary_basis": "Complete FDE, STT_FUNC, nine callers, CFI and operand checks",
+      "evidence": "research/work-items/RE-001-node115-evm-pool-replace/records.json",
+      "source": {
+        "path": "research/work-items/RE-001-node115-evm-pool-replace/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 286,
+        "body_sha256": "06cdbc5e774b7816ca1e0c8b0ae50d4db90471020ef2cbd26fd6823d76fac724"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-evm-pool-replace/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-wire-json-5b61290",
+      "component": "evm",
+      "target": "node115",
+      "label": "Compact TransactionWire JSON (0x5b61290)",
+      "start": 95818384,
+      "end": 95822441,
+      "target_body_sha256": "86943688a7b49a371d1fa038cefeda65b4addb683b151cb653a16d8d2a680479",
+      "source": {
+        "path": "research/work-items/RE-011-evm-wire-json-5b61290/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 4057,
+        "body_sha256": "b87badcbf6f5333c4ba65aa2c9edac4d453ee91e9c00d5c2e999b7d421caf476"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO wire reconstruction",
+      "evidence": "research/work-items/RE-011-evm-wire-json-5b61290/census.json",
+      "boundary_basis": "Complete #115 FDE, CFI, archive writer edges and equal STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-wire-json-5b61290/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-wire-json-5b62270",
+      "component": "evm",
+      "target": "node115",
+      "label": "Pretty TransactionWire JSON (0x5b62270)",
+      "start": 95822448,
+      "end": 95828893,
+      "target_body_sha256": "e66d27b8cc378b4eccfa6bed63b86fa3d87f10f3145e693462627324270499d2",
+      "source": {
+        "path": "research/work-items/RE-011-evm-wire-json-5b61290/bodies.bin",
+        "encoding": "binary",
+        "offset": 4057,
+        "length": 6445,
+        "body_sha256": "7f7644f7465033ac9489c21836fd7f527b5f865d50f3662d8d931bb694b8a893"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO wire reconstruction",
+      "evidence": "research/work-items/RE-011-evm-wire-json-5b61290/census.json",
+      "boundary_basis": "Complete #115 FDE, CFI, archive writer edges and equal STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-wire-json-5b61290/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-pool-submit-434daa0",
+      "label": "EVM small/big pool insertion, conditional trim and membership status",
+      "component": "evm",
+      "target": "node115",
+      "start": 70572704,
+      "end": 70573203,
+      "target_body_sha256": "e2501b269943fb0e79fdffe3bf7168f0c6ee7bb84dfdc6b1092a6f3dfd18522f",
+      "source_kind": "Rust 1.95.0 caller layout probe",
+      "boundary_basis": "Complete FDE and STT_FUNC, three GOT callers, CFI, LSDA and operand checks",
+      "evidence": "research/work-items/RE-001-node115-evm-pool-submit/records.json",
+      "source": {
+        "path": "research/work-items/RE-001-node115-evm-pool-submit/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 499,
+        "body_sha256": "320057afb1684513f6059ab3936e963fa6f5739f31436349b50708b55bd8f079"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-evm-pool-submit/records.json",
+        "pointer": [
+          "submit",
           "relocations"
         ]
       }
