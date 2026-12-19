@@ -1,0 +1,11 @@
+$ python3 -B research/work-items/RE-004-i3913-selection-trial-records/verify.py
+{'functions': ['0x54c2af0', '0x54c4510'], 'cases': 32, 'records': 37, 'records_by_tag': {0: 6, 1: 8, 2: 23}, 'trial_branch_instructions': '93 of 93', 'change_test_instructions': '84 of 85', 'controls_detected': '10 of 10', 'outputs_sha256': 'c73c4f396a25b10eb5970d13a6b2e5f117ca6661629f975f0a34bab72830fda2', 'cases_tsv_sha256': '2fe55a9c3c07c79349013b4f60c58506e008625d4a73595165da09df95abee58'}
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/Cargo.toml --test daily_trial_records_emulation --test daily_settlement_emulation
+     Running tests/daily_settlement_emulation.rs (work/target/debug/deps/daily_settlement_emulation-2e998957b4458d30)
+test tag_two_never_touches_the_ledger_and_tag_bit_zero_decides_the_destination ... ok
+test rust_settlement_reproduces_the_interpreted_cases ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/daily_trial_records_emulation.rs (work/target/debug/deps/daily_trial_records_emulation-75ccf86454b94ed5)
+test daily_records_replay_the_interpreted_selection ... ok
+test trial_records_drive_the_daily_ledger_settlement ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
