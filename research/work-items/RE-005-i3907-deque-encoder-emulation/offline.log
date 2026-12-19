@@ -1,0 +1,17 @@
+$ python3 -B research/work-items/RE-005-i3907-deque-encoder-emulation/verify.py
+OK: 1064 rows from #115 0x5826dc0; 3 target mutants detected
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-deque-encoder-emulation/rust_mutants.py
+exact reserve instead of amortized growth -> thread 'ring_sequence_encoder_matches_node115_bytes_capacity_and_allocations' panicked at tests/deque_encoder_emulation_115.rs:125:9: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test deque_encoder_emulatio
+u64 marker and payload in one write -> thread 'ring_sequence_encoder_matches_node115_bytes_capacity_and_allocations' panicked at tests/deque_encoder_emulation_115.rs:127:9: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test deque_encoder_emulatio
+byte array written one byte at a time -> thread 'ring_sequence_encoder_matches_node115_bytes_capacity_and_allocations' panicked at tests/deque_encoder_emulation_115.rs:125:9: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test deque_encoder_emulatio
+ring slices in the wrong order -> thread 'ring_sequence_encoder_matches_node115_bytes_capacity_and_allocations' panicked at tests/deque_encoder_emulation_115.rs:123:9: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test deque_encoder_emulatio
+killed 4 of 4 Rust mutants
+exit 0
+$ (cd src/bincode-fork && cargo test --offline --test deque_encoder_emulation_115)
+test ring_sequence_encoder_matches_node115_bytes_capacity_and_allocations ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+python 3.12.3 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
