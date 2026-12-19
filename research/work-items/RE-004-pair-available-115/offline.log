@@ -1,0 +1,57 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+7f02615e7f63da2508d1afc193b35e1e5d7cb9fa96156d7ab79dc9fa1ad05059  research/work-items/RE-004-pair-available-115/balances.rs
+863d4bb3ab1a247b9634915223d50a3b1706bc943840448828da1e1e801b0a66  research/work-items/RE-004-pair-available-115/controls.rs
+560f2851736a6f53e0fe60aa25e3599c895cc89f4a2b511d53683454186e29b4  src/node115-risk-spot-hold-reserve/Cargo.lock
+0a041fb0cefbb64cf0e4c48692b77cfe80beea1e3de9abda7b71cfe0c2be6a21  research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/Cargo.lock
+902b605dc883f87b0866475bc5303591651990d98146a865673b060a11b7ca4f  research/work-items/RE-010-node115-system-full-balance-identity/harness/l1/src/lib.rs
+    Finished `release` profile [optimized] target(s) in 0.00s
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /home/user/w/assets-2/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /home/user/w/assets-2/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 0.00s
+
+running 5 tests
+test controls::layout ... ok
+test controls::multiple_users ... ok
+test controls::overflow_boundary ... ok
+test controls::single_user ... ok
+test controls::wrapped ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-004 #3908 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x420d5b6 pair followed by unsigned minimum e8b5124d00488b442428488b4c24304839c1480f42c1
+Rejected length 0x4716cc0 525 vs 205
+0x46de870 721 / 799 raw, 20 placed, CFI matches, 1 masked FDEs, 799 mutations and 20 shifts rejected
+Unique among 49 equal-size text FDEs, no LSDA
+0x45584b0 289 / 289 raw, 0 placed, CFI matches, 15 masked FDEs, 289 mutations and 0 shifts rejected
+bodies.bin 7c96735acee19eb18e21d3a5ea0d58ebf3f53b826b3f40aa8aa44e838e038c68
+census.json 265d4a5b0548a72b0b9fcddb880a2acccdf4d015bc6f95a89a85a6ed0d70fd2c
