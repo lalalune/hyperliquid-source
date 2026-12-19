@@ -91,10 +91,15 @@ impl<'de> Deserialize<'de> for ValidatorProfile {
             const_hex::decode_to_slice(next()?, &mut bytes).map_err(D::Error::custom)?;
             Ok(Address(H160(bytes)))
         };
+        let validator = address()?;
+        let signer = address()?;
+        if parts.next().is_some() {
+            return Err(D::Error::custom("invalid validator profile"));
+        }
         Ok(Self {
             power,
-            validator: address()?,
-            signer: address()?,
+            validator,
+            signer,
         })
     }
 }
