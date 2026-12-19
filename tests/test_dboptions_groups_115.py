@@ -161,3 +161,23 @@ def test_exact_groups_vector_and_capacity_bound():
     else:
         raise AssertionError("capacity above MAX_SIZE accepted")
     assert vec.size == 0 and vec.capacity == MAX_SIZE + 1
+
+
+def test_surrogate_name_refused_before_register_mutates():
+    # A lone-surrogate name has no std::string bytes: refuse it
+    # at construction/register time, not in heap_backed later.
+    try:
+        OptionGroup("\ud800", 0, 0, 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("surrogate name accepted")
+    vec = GroupVector()
+    vec.register("a", 0x20, 0x1000, 1)
+    try:
+        vec.register("\ud800", 0x20, 0x1000, 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("surrogate register accepted")
+    assert (vec.size, vec.capacity) == (1, 1)
