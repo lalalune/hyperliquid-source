@@ -22,7 +22,8 @@ PACKETS = {"RE-009-node115-abci-config-readers": (10, 5968),
            "RE-009-node115-abci-frozen-users-field": (3, 957),
            "RE-009-node115-abci-l1map16-field": (6, 1626),
            "RE-009-node115-abci-const-key-l1map-fields": (7, 2432),
-           "RE-009-node115-abci-multisig-signers-json": (3, 1554)}
+           "RE-009-node115-abci-multisig-signers-json": (3, 1554),
+           "RE-009-node115-abci-nm-pair-json": (3, 1785)}
 
 
 class AbciObjectPackets115(unittest.TestCase):
