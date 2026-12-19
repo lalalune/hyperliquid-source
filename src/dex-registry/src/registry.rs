@@ -596,6 +596,72 @@ pub const fn deploy_account_gate_allows(record_byte: u8, flag_7b8: u8, flag_7b9:
     }
 }
 
+/// Record byte the deploy adapter `0x29467e0` reads for a signer with no
+/// entry in the account map: the lookup `0x2a8a770` returns the static record
+/// `0x64fd9b0` (GOT `0x64e71a8`), whose byte +0x3c is 0 in the file
+/// (RE-007-i3920-register-asset-adapter).
+pub const DEPLOY_ACCOUNT_FALLBACK_RECORD_BYTE: u8 = 0;
+
+/// The two RegisterAsset variants of the deploy action value. The serializer
+/// `0x28c25c0` names variant 0 `registerAsset` and variant 1 `registerAsset2`
+/// (table `0x5fbdf4`), both with the fields `maxGas` (+0x90), `assetRequest`
+/// (+0x40), `dex` (+0x78) and `schema` (+8).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RegisterAssetVariant {
+    RegisterAsset,
+    RegisterAsset2,
+}
+
+impl RegisterAssetVariant {
+    pub const fn from_value_tag(tag: u8) -> Option<Self> {
+        match tag {
+            0 => Some(Self::RegisterAsset),
+            1 => Some(Self::RegisterAsset2),
+            _ => None,
+        }
+    }
+
+    /// Tag byte of the raw image the adapter passes to the dispatcher
+    /// `0x2c47660`: an immediate per arm (`movb $0` at `0x294794d`,
+    /// `movb $1` at `0x2947a54`), equal to the variant index.
+    pub const fn image_tag(self) -> u8 {
+        match self {
+            Self::RegisterAsset => 0,
+            Self::RegisterAsset2 => 1,
+        }
+    }
+
+    /// Flag the committed record holds for assetRequest byte +0x34.
+    pub const fn record_flag(self, asset_byte: u8) -> u8 {
+        match self {
+            Self::RegisterAsset => asset_byte.wrapping_add(asset_byte),
+            Self::RegisterAsset2 => asset_byte,
+        }
+    }
+}
+
+/// The deploy adapter `0x29467e0` on a RegisterAsset value: the account gate
+/// first (a refusal returns [`DEPLOY_ACCOUNT_GATE_STATUS`] before the value is
+/// read), then arm 0 / 1 of table `0x5fe548`, which clones the value into the
+/// raw image and calls the dispatcher with the image tag returned here. The
+/// clone gives every String a fresh buffer with capacity = length and copies
+/// the other fields; the dispatcher's result is returned unchanged
+/// (RE-007-i3920-register-asset-adapter: 35 dispatcher vectors run under two
+/// stack fills and 18 gate rows, each equal to the dispatcher run on the
+/// same image).
+pub const fn adapt_register_asset(
+    variant: RegisterAssetVariant,
+    record_byte: u8,
+    flag_7b8: u8,
+    flag_7b9: u8,
+) -> Result<u8, u16> {
+    if deploy_account_gate_allows(record_byte, flag_7b8, flag_7b9) {
+        Ok(variant.image_tag())
+    } else {
+        Err(DEPLOY_ACCOUNT_GATE_STATUS)
+    }
+}
+
 /// Rejections of the raw 11 (`setSubDeployers`) action, in the order the
 /// #115 deploy dispatcher `0x2c47660` reaches them
 /// (RE-010-node115-set-sub-deployers-action).

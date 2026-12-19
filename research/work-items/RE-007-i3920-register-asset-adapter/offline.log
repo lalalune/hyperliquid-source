@@ -1,0 +1,22 @@
+$ python3 -B research/work-items/RE-007-i3920-register-asset-adapter/verify.py --check --self-test
+53 adapter rows (35 dispatch vectors x 2 stack fills, 18 gate rows): 25 0xe, 6 0xf:0x185; 38 reached the handler; 47 equal to dispatch.tsv; 4 schema rows
+mutant arm 0 image tag 0 -> 1 at 0x294794d              changes raw0-b1/one-row-300 -> halt: image tag 1, value variant 0
+mutant arm 0 reads +0x75 for +0x74 at 0x294692d         changes raw0-b1/one-row-300 -> halt: handler arguments differ from the image: spec
+mutant gate: cmp $3 -> $5 at 0x294683c                  changes raw1/one-row-300/gate-3-0-0 -> result 0xe iso=1
+mutant gate: +0x7b8 -> +0x7b9 at 0x2946821              changes raw1/one-row-300/gate-4-1-0 -> result 0xf:0x185 -
+oracle corruption control: detected
+exit 0
+
+$ (cd src/dex-registry && cargo test --offline --locked --test register_asset_adapter_emulated)
+test register_asset_adapter_matches_node115 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ sh research/work-items/RE-007-i3920-register-asset-adapter/mutants.sh
+killed (dex-registry): s/        4 => flag_7b8 != 0,/        4 => flag_7b9 != 0,/ -> panicked at tests/register_asset_adapter_emulated.rs:57:17:
+killed (dex-registry): s/        byte => byte < 3 || flag_7b9 != 0,/        byte => byte < 4 || flag_7b9 != 0,/ -> panicked at tests/register_asset_adapter_emulated.rs:64:17:
+killed (dex-registry): s/            Self::RegisterAsset => asset_byte.wrapping_add(asset_byte),/            Self::RegisterAsset => asset_byte,/ -> panicked at tests/register_asset_adapter_emulated.rs:80:13:
+killed (dex-registry): s/            1 => Some(Self::RegisterAsset2),/            1 => Some(Self::RegisterAsset),/ -> panicked at tests/register_asset_adapter_emulated.rs:63:17:
+killed (dex-registry): s/pub const DEPLOY_ACCOUNT_FALLBACK_RECORD_BYTE: u8 = 0;/pub const DEPLOY_ACCOUNT_FALLBACK_RECORD_BYTE: u8 = 4;/ -> panicked at tests/register_asset_adapter_emulated.rs:57:17:
+
+$ (cd src/dex-registry && cargo test --offline --locked)
+30 test binaries: 86 passed, 0 failed
