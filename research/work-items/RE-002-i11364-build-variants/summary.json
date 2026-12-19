@@ -3,22 +3,22 @@
  "rustc": "1.95.0 (59807616e 2026-04-14)",
  "totals": {
   "improved.equal": {
-   "windows": 11,
-   "fde_bytes": 764,
-   "lsda_bytes": 384,
+   "windows": 14,
+   "fde_bytes": 992,
+   "lsda_bytes": 497,
    "under_8_literal_bytes": 0
   },
   "open.call-site-ranges": {
-   "windows": 5,
-   "fde_bytes": 396,
-   "lsda_bytes": 340,
+   "windows": 6,
+   "fde_bytes": 464,
+   "lsda_bytes": 366,
    "under_8_literal_bytes": 0
   },
   "open.equal": {
-   "windows": 4080,
-   "fde_bytes": 265756,
-   "lsda_bytes": 135648,
-   "under_8_literal_bytes": 96
+   "windows": 4840,
+   "fde_bytes": 319992,
+   "lsda_bytes": 158180,
+   "under_8_literal_bytes": 98
   },
   "open.padding": {
    "windows": 6,
@@ -37,14 +37,14 @@
   "RE-002-node115-harness-rematch-05": {
    "reason": "not-built",
    "windows": 448,
-   "with_result": 76,
-   "equal": 74
+   "with_result": 130,
+   "equal": 128
   },
   "RE-010-alt-action-serializers": {
    "reason": "other-build",
    "windows": 400,
-   "with_result": 393,
-   "equal": 393
+   "with_result": 394,
+   "equal": 394
   },
   "RE-002-node115-elf-root-constructors": {
    "reason": "other-build",
@@ -61,8 +61,8 @@
   "RE-008-node115-vendored-p02-decoders": {
    "reason": "not-built",
    "windows": 276,
-   "with_result": 65,
-   "equal": 65
+   "with_result": 174,
+   "equal": 174
   },
   "RE-002-node115-deps-wave-alloy-serde": {
    "reason": "other-build",
@@ -79,8 +79,8 @@
   "RE-001-node115-foundation-l1-map-serde-visitors": {
    "reason": "not-built",
    "windows": 178,
-   "with_result": 6,
-   "equal": 6
+   "with_result": 17,
+   "equal": 17
   },
   "RE-002-node115-deps-wave-tasks": {
    "reason": "other-build",
@@ -103,14 +103,14 @@
   "RE-002-node115-rust-core-p02-state-drops": {
    "reason": "not-built",
    "windows": 147,
-   "with_result": 12,
-   "equal": 12
+   "with_result": 27,
+   "equal": 27
   },
   "RE-001-node115-p06-l1map-readers": {
    "reason": "not-built",
    "windows": 135,
-   "with_result": 27,
-   "equal": 27
+   "with_result": 39,
+   "equal": 39
   },
   "RE-002-node115-harness-rematch-01": {
    "reason": "not-built",
@@ -139,8 +139,8 @@
   "RE-010-i3912-direct-action-serializers": {
    "reason": "other-build",
    "windows": 104,
-   "with_result": 2,
-   "equal": 2
+   "with_result": 104,
+   "equal": 104
   },
   "RE-002-i3929-json-collect-seq-p10": {
    "reason": "other-build",
@@ -163,8 +163,8 @@
   "RE-002-node115-harness-rematch-02": {
    "reason": "not-built",
    "windows": 81,
-   "with_result": 3,
-   "equal": 3
+   "with_result": 81,
+   "equal": 81
   },
   "RE-002-node115-json-l1map-pair-seq": {
    "reason": "not-built",
@@ -175,20 +175,20 @@
   "RE-002-node115-wave20-mono-link": {
    "reason": "not-built",
    "windows": 81,
-   "with_result": 6,
-   "equal": 6
+   "with_result": 10,
+   "equal": 10
   },
   "RE-001-node115-vendored-p05-json-access": {
    "reason": "not-built",
    "windows": 79,
-   "with_result": 20,
-   "equal": 20
+   "with_result": 61,
+   "equal": 61
   },
   "RE-002-node115-thinlto-external-slots-link": {
    "reason": "not-built",
    "windows": 79,
-   "with_result": 4,
-   "equal": 4
+   "with_result": 8,
+   "equal": 8
   },
   "RE-008-node115-serde-json-newtype-variant": {
    "reason": "not-built",
@@ -205,8 +205,8 @@
   "RE-002-node115-harness-rematch-03": {
    "reason": "not-built",
    "windows": 75,
-   "with_result": 60,
-   "equal": 60
+   "with_result": 63,
+   "equal": 63
   },
   "RE-002-node115-alloc-p03-row-layouts": {
    "reason": "not-built",
@@ -225,6 +225,12 @@
    "windows": 71,
    "with_result": 71,
    "equal": 70
+  },
+  "RE-002-i3929-rmp-seq-layouts": {
+   "reason": "not-built",
+   "windows": 66,
+   "with_result": 7,
+   "equal": 7
   },
   "RE-005-i3912-action-payload-links": {
    "reason": "not-built",
@@ -274,6 +280,12 @@
    "with_result": 53,
    "equal": 53
   },
+  "RE-001-node115-foundation-map-promotion": {
+   "reason": "build-failed",
+   "windows": 48,
+   "with_result": 15,
+   "equal": 15
+  },
   "RE-008-alt-spot-evm-outcome": {
    "reason": "other-build",
    "windows": 47,
@@ -292,11 +304,23 @@
    "with_result": 10,
    "equal": 10
   },
+  "RE-007-node115-dex-registry-identity-batch-9": {
+   "reason": "other-build",
+   "windows": 40,
+   "with_result": 40,
+   "equal": 39
+  },
+  "RE-007-node115-risk-state-codecs": {
+   "reason": "not-built",
+   "windows": 40,
+   "with_result": 21,
+   "equal": 21
+  },
   "RE-007-node115-serde-field-visitors": {
    "reason": "not-built",
    "windows": 40,
-   "with_result": 28,
-   "equal": 28
+   "with_result": 33,
+   "equal": 33
   },
   "RE-002-i3929-harness-same-extent-census": {
    "reason": "not-built",
@@ -322,6 +346,12 @@
    "with_result": 28,
    "equal": 28
   },
+  "RE-011-i3917-bridge-relocations-wave1": {
+   "reason": "not-built",
+   "windows": 32,
+   "with_result": 2,
+   "equal": 2
+  },
   "RE-001-node115-foundation-seqmap-bin-visitors": {
    "reason": "not-built",
    "windows": 31,
@@ -331,8 +361,8 @@
   "RE-007-node115-serde-field-visitors-2": {
    "reason": "not-built",
    "windows": 29,
-   "with_result": 15,
-   "equal": 15
+   "with_result": 18,
+   "equal": 18
   },
   "RE-001-node115-alt-l1map-insert": {
    "reason": "other-build",
@@ -364,6 +394,12 @@
    "with_result": 2,
    "equal": 2
   },
+  "RE-008-fam-a-order-decoders": {
+   "reason": "other-build",
+   "windows": 23,
+   "with_result": 23,
+   "equal": 23
+  },
   "RE-002-node115-data-equal-functions": {
    "reason": "not-built",
    "windows": 21,
@@ -379,14 +415,14 @@
   "RE-002-node115-vendored-p16-json-readers": {
    "reason": "not-built",
    "windows": 20,
-   "with_result": 1,
-   "equal": 1
+   "with_result": 3,
+   "equal": 3
   },
   "RE-002-node115-deps-wave-codec": {
    "reason": "build-failed",
    "windows": 19,
-   "with_result": 8,
-   "equal": 8
+   "with_result": 14,
+   "equal": 14
   },
   "RE-002-node115-hashbrown-alloy-drop-variants": {
    "reason": "not-built",
@@ -421,8 +457,14 @@
   "RE-005-i3912-alt-serializers-u10": {
    "reason": "not-built",
    "windows": 16,
-   "with_result": 12,
-   "equal": 12
+   "with_result": 15,
+   "equal": 15
+  },
+  "RE-012-i3911-transport-fp-bound-relocations": {
+   "reason": "not-built",
+   "windows": 16,
+   "with_result": 1,
+   "equal": 1
   },
   "RE-009-i3910-storage-snapshot-drops-wave2": {
    "reason": "not-built",
@@ -448,6 +490,12 @@
    "with_result": 7,
    "equal": 7
   },
+  "RE-001-node115-l1map-hinted-rows": {
+   "reason": "not-built",
+   "windows": 12,
+   "with_result": 3,
+   "equal": 3
+  },
   "RE-002-node115-hashbrown-wave20-owned-link": {
    "reason": "not-built",
    "windows": 12,
@@ -459,6 +507,12 @@
    "windows": 12,
    "with_result": 4,
    "equal": 4
+  },
+  "RE-008-alt-order-tuple-decoders": {
+   "reason": "not-built",
+   "windows": 12,
+   "with_result": 12,
+   "equal": 12
   },
   "RE-008-node115-indexmap-struct-drop": {
    "reason": "not-built",
@@ -484,17 +538,29 @@
    "with_result": 3,
    "equal": 3
   },
+  "RE-002-node115-indexmap-wave21-map-link": {
+   "reason": "not-built",
+   "windows": 11,
+   "with_result": 1,
+   "equal": 1
+  },
   "RE-002-node115-vendored-p16-alt-instances": {
    "reason": "not-built",
    "windows": 11,
-   "with_result": 5,
-   "equal": 5
+   "with_result": 11,
+   "equal": 11
   },
   "RE-007-node115-dex-registry-identity-batch-5": {
    "reason": "not-built",
    "windows": 11,
    "with_result": 7,
    "equal": 7
+  },
+  "RE-008-alt-serializer-abi": {
+   "reason": "not-built",
+   "windows": 10,
+   "with_result": 3,
+   "equal": 3
   },
   "RE-002-node115-btree-data-link": {
    "reason": "not-built",
@@ -505,8 +571,8 @@
   "RE-001-node115-state-json-readers": {
    "reason": "not-built",
    "windows": 8,
-   "with_result": 2,
-   "equal": 2
+   "with_result": 3,
+   "equal": 3
   },
   "RE-002-i3929-http-crypto-vendor-wave1": {
    "reason": "other-build",
@@ -527,6 +593,18 @@
    "equal": 3
   },
   "RE-001-node115-foundation-small-map-json-wave2": {
+   "reason": "other-build",
+   "windows": 7,
+   "with_result": 1,
+   "equal": 1
+  },
+  "RE-006-node115-order-wire-try-from": {
+   "reason": "not-built",
+   "windows": 7,
+   "with_result": 5,
+   "equal": 5
+  },
+  "RE-007-node115-dex-registry-identity-batch-10": {
    "reason": "other-build",
    "windows": 7,
    "with_result": 1,
@@ -565,8 +643,8 @@
   "RE-001-node115-foundation-bytes-visit-seq-cgu": {
    "reason": "not-built",
    "windows": 5,
-   "with_result": 1,
-   "equal": 1
+   "with_result": 3,
+   "equal": 3
   },
   "RE-002-node115-deps-wave-operations": {
    "reason": "other-build",
@@ -616,6 +694,30 @@
    "with_result": 1,
    "equal": 1
   },
+  "RE-005-i3912-multisig-rmp-link": {
+   "reason": "not-built",
+   "windows": 3,
+   "with_result": 3,
+   "equal": 3
+  },
+  "RE-005-i3912-node-ip-owned": {
+   "reason": "not-built",
+   "windows": 3,
+   "with_result": 1,
+   "equal": 1
+  },
+  "RE-005-i3912-tagged-order-arms": {
+   "reason": "not-built",
+   "windows": 3,
+   "with_result": 1,
+   "equal": 1
+  },
+  "RE-006-node115-orderbook-serde-types": {
+   "reason": "other-build",
+   "windows": 3,
+   "with_result": 3,
+   "equal": 3
+  },
   "RE-007-i3920-outcome-spec-bin-visitors": {
    "reason": "not-built",
    "windows": 3,
@@ -631,6 +733,12 @@
   "RE-012-node115-report-timestamps": {
    "reason": "not-built",
    "windows": 3,
+   "with_result": 2,
+   "equal": 2
+  },
+  "RE-002-node115-elf-rmp-message-readers": {
+   "reason": "other-build",
+   "windows": 2,
    "with_result": 2,
    "equal": 2
   },
@@ -744,6 +852,12 @@
   },
   "RE-005-node115-action-serialize-dispatch": {
    "reason": "build-failed",
+   "windows": 1,
+   "with_result": 1,
+   "equal": 1
+  },
+  "RE-008-node115-lifecycle-btreemap-from-vecdeque": {
+   "reason": "not-built",
    "windows": 1,
    "with_result": 1,
    "equal": 1
@@ -1200,6 +1314,69 @@
    "bound": 3292,
    "new_windows": 662,
    "new_equal": 656
+  },
+  {
+   "name": "RE-010-i3912-direct-action-serializers@units-2",
+   "functions": 32656,
+   "bound": 6112,
+   "new_windows": 414,
+   "new_equal": 414
+  },
+  {
+   "name": "RE-010-i3912-direct-action-serializers@units-4",
+   "functions": 36482,
+   "bound": 7535,
+   "new_windows": 217,
+   "new_equal": 217
+  },
+  {
+   "name": "RE-010-i3912-direct-action-serializers@units-5",
+   "functions": 37552,
+   "bound": 8936,
+   "new_windows": 104,
+   "new_equal": 104
+  },
+  {
+   "name": "RE-010-i3912-direct-action-serializers@units-6-inline-maps",
+   "functions": 37165,
+   "bound": 8681,
+   "new_windows": 100,
+   "new_equal": 100
+  },
+  {
+   "name": "RE-007-node115-dex-registry-identity-batch-9@limit70",
+   "functions": 27949,
+   "bound": 11827,
+   "new_windows": 400,
+   "new_equal": 399
+  },
+  {
+   "name": "RE-008-fam-a-order-decoders@exchange",
+   "functions": 27979,
+   "bound": 22773,
+   "new_windows": 986,
+   "new_equal": 986
+  },
+  {
+   "name": "RE-008-fam-a-order-decoders@second",
+   "functions": 16494,
+   "bound": 13404,
+   "new_windows": 72,
+   "new_equal": 73
+  },
+  {
+   "name": "RE-008-fam-a-order-decoders@state",
+   "functions": 16487,
+   "bound": 13393,
+   "new_windows": 0,
+   "new_equal": 0
+  },
+  {
+   "name": "RE-008-fam-a-order-decoders@wires",
+   "functions": 3320,
+   "bound": 2290,
+   "new_windows": 265,
+   "new_equal": 266
   }
  ]
 }

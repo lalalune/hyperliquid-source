@@ -130,3 +130,89 @@ control: 47fea80: pad of +0x11a dropped, same behaviour claimed: rejected
 control: 0x3f420f0 called a callee that cannot unwind: rejected
 control: 0x1567990 with a call in place of its first bytes called a leaf: rejected
 exit 0
+$ verify.py --build RE-010-i3912-direct-action-serializers RE-007-node115-dex-registry-identity-batch-9 RE-008-fam-a-order-decoders --report   (round 4, on origin/main 2b5c367271)
+RE-010-i3912-direct-action-serializers exit 0 133s
+{"name": "RE-010-i3912-direct-action-serializers@units-2", "functions": 32656, "bound": 6112, "new_windows": 414, "new_equal": 414, "seconds": 0, "note": ""}
+{"name": "RE-010-i3912-direct-action-serializers@units-4", "functions": 36482, "bound": 7535, "new_windows": 217, "new_equal": 217, "seconds": 0, "note": ""}
+{"name": "RE-010-i3912-direct-action-serializers@units-5", "functions": 37552, "bound": 8936, "new_windows": 104, "new_equal": 104, "seconds": 0, "note": ""}
+{"name": "RE-010-i3912-direct-action-serializers@units-6-inline-maps", "functions": 37165, "bound": 8681, "new_windows": 100, "new_equal": 100, "seconds": 0, "note": ""}
+RE-007-node115-dex-registry-identity-batch-9 exit 0 46s
+{"name": "RE-007-node115-dex-registry-identity-batch-9@limit70", "functions": 27949, "bound": 11827, "new_windows": 400, "new_equal": 399, "seconds": 0, "note": ""}
+RE-008-fam-a-order-decoders exit 0 372s
+{"name": "RE-008-fam-a-order-decoders@exchange", "functions": 27979, "bound": 22773, "new_windows": 986, "new_equal": 986, "seconds": 0, "note": ""}
+{"name": "RE-008-fam-a-order-decoders@second", "functions": 16494, "bound": 13404, "new_windows": 72, "new_equal": 73, "seconds": 0, "note": ""}
+{"name": "RE-008-fam-a-order-decoders@state", "functions": 16487, "bound": 13393, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": ""}
+{"name": "RE-008-fam-a-order-decoders@wires", "functions": 3320, "bound": 2290, "new_windows": 265, "new_equal": 266, "seconds": 0, "note": ""}
+{
+ "improved.equal": {
+  "windows": 14,
+  "fde_bytes": 992,
+  "lsda_bytes": 497,
+  "under_8_literal_bytes": 0
+ },
+ "open.call-site-ranges": {
+  "windows": 6,
+  "fde_bytes": 464,
+  "lsda_bytes": 366,
+  "under_8_literal_bytes": 0
+ },
+ "open.equal": {
+  "windows": 4840,
+  "fde_bytes": 319992,
+  "lsda_bytes": 158180,
+  "under_8_literal_bytes": 98
+ },
+ "open.padding": {
+  "windows": 6,
+  "fde_bytes": 384,
+  "lsda_bytes": 263,
+  "under_8_literal_bytes": 0
+ }
+}
+4866 windows rechecked against #115, 0 no longer registered as compared
+{
+ "improved.equal": {
+  "windows": 14,
+  "fde_bytes": 992,
+  "lsda_bytes": 497,
+  "under_8_literal_bytes": 0
+ },
+ "open.call-site-ranges": {
+  "windows": 6,
+  "fde_bytes": 464,
+  "lsda_bytes": 366,
+  "under_8_literal_bytes": 0
+ },
+ "open.equal": {
+  "windows": 4840,
+  "fde_bytes": 319992,
+  "lsda_bytes": 158180,
+  "under_8_literal_bytes": 98
+ },
+ "open.padding": {
+  "windows": 6,
+  "fde_bytes": 384,
+  "lsda_bytes": 263,
+  "under_8_literal_bytes": 0
+ }
+}
+1826cd0 same behaviour True: +0x13b call got 0x64e1268 node [950, 0] compiled [0, 0] (leaf)
+18de720 same behaviour True: +0x295 call got 0x64e29f8 node [6205, 0] compiled [0, 0] (leaf)
+2fab5b0 same behaviour True: +0x13b call got 0x64e1268 node [950, 0] compiled [0, 0] (leaf)
+38907e0 same behaviour True: +0x147 call 0x436df40 node [0, 0] compiled [371, 0] (leaf)
+3f303b0 same behaviour True: +0x2c call got 0x64df4a0 node [0, 0] compiled None (sdallocx); +0x3f jmp 0x3f420f0 node [0, 0] compiled None (tail jump)
+47fea80 same behaviour True: +0x13b call got 0x64e1268 node [950, 0] compiled [0, 0] (leaf)
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: bulk result invented: rejected
+control: one equal window dropped: rejected
+control: differing window claimed equal: rejected
+control: padding record changed in its program: rejected
+control: 1826cd0: pad of +0x11a dropped, same behaviour claimed: rejected
+control: 18de720: pad of +0x315 dropped, same behaviour claimed: rejected
+control: 2fab5b0: pad of +0x11a dropped, same behaviour claimed: rejected
+control: 38907e0: pad of +0x15b dropped, same behaviour claimed: rejected
+control: 3f303b0: pad of +0x48 dropped, same behaviour claimed: rejected
+control: 47fea80: pad of +0x11a dropped, same behaviour claimed: rejected
+control: 0x3f420f0 called a callee that cannot unwind: rejected
+control: 0x1567990 with a call in place of its first bytes called a leaf: rejected
