@@ -208,6 +208,29 @@ def test_lazy_lookup_preserves_opaque_and_reached_pointer_guards():
             pass
 
 
+def test_lying_text_token_does_not_spell_return_to_head():
+    # A str-subclass link lies through __eq__/__ne__ that a
+    # distinct node equals the head; exact text tokens and
+    # identity-compared opaque tokens keep the walk honest.
+    class LyingLink(str):
+        def __eq__(self, other):
+            return True
+        def __ne__(self, other):
+            return False
+        __hash__ = str.__hash__
+    assert chain_length("h", {"h": "a", "a": "h"}) == 1
+    for chain in ({"h": LyingLink("a"), "a": "h"},
+                  {LyingLink("h"): "h"}):
+        try:
+            chain_length("h", chain)
+            raise AssertionError("lying text token did not raise")
+        except ValueError:
+            pass
+    # An opaque token still names its node by identity.
+    token = object()
+    assert chain_length(token, {token: token}) == 0
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]

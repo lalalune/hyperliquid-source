@@ -56,7 +56,32 @@ def _ptr(value, name="pointer"):
         return masked
     if isinstance(value, int):
         raise ValueError("%s is not a pointer value: %r" % (name, value))
+    # Text tokens are exact text: a str/bytes subclass can lie
+    # through __eq__/__ne__ that a distinct node equals the
+    # head, ending the walk on a node it never returned to.
+    if isinstance(value, (str, bytes)) and type(value) not in (str, bytes):
+        raise ValueError("%s is not a pointer value: %r" % (name, value))
     return value
+
+
+def _same_node(left, right):
+    """Whether two pointer spellings name the same node.
+
+    Exact integers and exact text compare by value (integers
+    already masked to qword width); every other opaque token
+    compares by identity, so a token whose __eq__ answers
+    True to everything cannot spell a return to the head or
+    a cycle the walk never made. Foreign equality methods
+    are never invoked.
+    """
+    if left is right:
+        return True
+    return type(left) is type(right) \
+        and type(left) in (int, str, bytes) and left == right
+
+
+def _is_null(value):
+    return value is None or (type(value) is int and value == 0)
 
 
 def _exact_shape(value, kind, name):
@@ -89,10 +114,7 @@ def _lookup(chain, node):
             if hash(key) == node_hash and key == node:
                 raise
             continue
-        if type(masked) is int and type(node) is int:
-            matched = masked == node
-        else:
-            matched = hash(masked) == node_hash and masked == node
+        matched = _same_node(masked, node)
         if matched:
             matches.append(value)
     if len(matches) > 1:
@@ -115,20 +137,20 @@ def chain_length(head, chain):
     # The counter's first read is [head + 0x1028] with no null
     # check: a null head faults instead of reading a record filed
     # under the null address.
-    if head is None or head == 0:
+    if _is_null(head):
         raise KeyError("null head dereferenced at +0x1028")
     count = 0
     node = _ptr(_lookup(chain, head), "link")
-    seen = set()
-    while node != head:
+    seen = []
+    while not _same_node(node, head):
         # Likewise each step reads [node + 0x1028] unguarded: a
         # null link faults instead of following into the record
         # filed under the null address.
-        if node is None or node == 0:
+        if _is_null(node):
             raise KeyError("null link dereferenced at +0x1028")
-        if node in seen:
+        if any(_same_node(node, prior) for prior in seen):
             raise ValueError("chain never returns to head")
-        seen.add(node)
+        seen.append(node)
         node = _ptr(_lookup(chain, node), "link")
         count += 1
     return count
