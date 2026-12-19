@@ -1,0 +1,14 @@
+{
+ "id_prefix": "node115-deque-pair-vec-drop-",
+ "shard": "research/byte-windows/dep-rust-alloc-deque-pair-vec-drop.json",
+ "source_kind": "Rust 1.95.0 standard-library generic instantiated for a layout-equivalent probe type",
+ "min_bytes": 10,
+ "symbol": "",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x2324580": {"instance": "<Vec<(K, M)> as Drop>::drop, 0x38-byte pair whose M at +0x18 is a VecDeque of 0x58-byte (Bytes, (u64, tagged result)) pairs or, by capacity niche, a BTreeMap (layout stand-ins)", "component": "foundation", "dependency": "rust-alloc"},
+  "0x3da5080": {"instance": "<Vec<(K, M)> as Drop>::drop, the same code for another 0x38-byte pair type of the same shape (layout stand-ins)", "component": "foundation", "dependency": "rust-alloc"},
+  "0x5b4f8c0": {"instance": "<Vec<(K, M)> as Drop>::drop, the same code for another 0x38-byte pair type of the same shape (layout stand-ins)", "component": "foundation", "dependency": "rust-alloc"}
+ }
+}

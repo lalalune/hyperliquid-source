@@ -1,0 +1,17 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-002-node115-deque-pair-vec-drop/build.sh OUT
+$ python3 -B research/work-items/RE-002-node115-deque-pair-vec-drop/tools/packet.py research/work-items/RE-002-node115-deque-pair-vec-drop --rebuild --objects OUT/objects
+rebuild: all 1 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-002-node115-deque-pair-vec-drop/crosscheck.py OUT/objects
+0x24af750 388 B | probe units16 388 B: 0 byte differences outside relocation fields
+0x4530ce0 388 B | probe units16 388 B: 0 byte differences outside relocation fields
+0x57dcb00 388 B | probe units16 388 B: 0 byte differences outside relocation fields
+0x2344d70 1133 B | probe units1 856 B: 1029 byte differences outside relocation fields
+0x2344d70 1133 B | probe units16 628 B: 1033 byte differences outside relocation fields
+$ python3 -B research/work-items/RE-002-node115-deque-pair-vec-drop/verify.py
+    1 functions    404 bytes  <Vec<(K, M)> as Drop>::drop, 0x38-byte pair whose M at +0x18 is a VecDeque of 0x58-byte (Bytes, (u64, tagged result)) pairs or, by capacity niche, a BTreeMap (layout stand-ins)
+    2 functions    808 bytes  <Vec<(K, M)> as Drop>::drop, the same code for another 0x38-byte pair type of the same shape (layout stand-ins)
+check: 3 functions, 1212 bytes, 1104 raw-equal, 0 differences outside 30 relocation fields
+operands: {'equal': 18, 'registered': 12} ; controls: 69 one-bit changes and 3 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+verify: target observations hold for 3 Vec drops and 6 unmatched from_iter copies
