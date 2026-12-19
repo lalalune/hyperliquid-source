@@ -64,20 +64,22 @@ def _is_null_ptr(value):
                              and value & MASK64 == 0)
 
 
-def _exact_dict(value, what):
+def _exact_dict(value, what, allowed):
     # The outer, member and node records are the plain dicts
     # of the documented shapes. A list or string record
     # crashes raw on its first field read and a dict subclass
     # spells its reads; a missing field keeps its KeyError,
     # mirroring a fault on a record the model was not handed.
-    if type(value) is not dict:
+    if type(value) is not dict or any(
+            type(key) is not str for key in value) or not (
+            set(value) <= allowed):
         raise ValueError("%s must be an exact dict" % what)
     return value
 
 
 def head_value(outer):
     """Head helper 0x5eee5b0: [[outer + 0x788] + 0x6b0]."""
-    return _exact_dict(_exact_dict(outer, "outer")["member788"], "member")["head6b0"]
+    return _exact_dict(_exact_dict(outer, "outer", {"member788"})["member788"], "member", {"head6b0"})["head6b0"]
 
 
 def run_getter(outer, slot_offset, out):
@@ -102,7 +104,7 @@ def run_getter(outer, slot_offset, out):
     for i in range(MAX_NODES):
         if _is_null_ptr(node):
             raise ValueError("chain exhausted before the walk resolved")
-        _exact_dict(node, "node")
+        _exact_dict(node, "node", {"slot_id", "handler", "next"})
         # The slot is the qword at vtable + SLOT, so compare it
         # at 64-bit width: a slot value differing from the
         # sentinel only above bit 63 is the same qword and the
