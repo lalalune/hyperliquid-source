@@ -265,23 +265,25 @@ pub fn distribute_validator_staged_reward(
     let delegator_pool_wei = staged_reward_wei.saturating_sub(raw_commission);
     let validator_commission_wei = staged_reward_wei - delegator_pool_wei;
 
-    let total_stake: u64 = delegator_stakes
+    let total_stake = delegator_stakes
         .values()
         .copied()
-        .fold(0u64, u64::saturating_add);
+        .try_fold(0u64, u64::checked_add);
     let mut delegator_payouts = BTreeMap::new();
-    if total_stake > 0 && delegator_pool_wei > 0 {
-        let total_f = total_stake as f64;
-        let pool_f = delegator_pool_wei as f64;
-        for (&user, &stake) in delegator_stakes {
-            let share = (stake as f64) / total_f;
-            let payout = if (0.0..=REWARD_FRACTION_CEILING).contains(&share) {
-                clamp_f64_to_u64(share * pool_f)
-            } else {
-                0
-            };
-            if payout > 0 {
-                delegator_payouts.insert(user, payout);
+    if let Some(total_stake) = total_stake {
+        if total_stake > 0 && delegator_pool_wei > 0 {
+            let total_f = total_stake as f64;
+            let pool_f = delegator_pool_wei as f64;
+            for (&user, &stake) in delegator_stakes {
+                let share = (stake as f64) / total_f;
+                let payout = if (0.0..=REWARD_FRACTION_CEILING).contains(&share) {
+                    clamp_f64_to_u64(share * pool_f)
+                } else {
+                    0
+                };
+                if payout > 0 {
+                    delegator_payouts.insert(user, payout);
+                }
             }
         }
     }
