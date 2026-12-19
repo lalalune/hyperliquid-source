@@ -112,6 +112,8 @@ pub enum Unexpected {
     Bytes,
     Unit,
     NewtypeStruct,
+    /// An array (only the `Time` reader names it; see `state_times`).
+    Seq,
     Map,
 }
 
@@ -126,6 +128,7 @@ impl fmt::Display for Unexpected {
             Self::Bytes => f.write_str("bytes"),
             Self::Unit => f.write_str("unit"),
             Self::NewtypeStruct => f.write_str("newtype_struct"),
+            Self::Seq => f.write_str("seq"),
             Self::Map => f.write_str("map"),
         }
     }
@@ -174,7 +177,7 @@ impl std::error::Error for ScalarError {}
 
 /// A MessagePack scalar as the helpers see it.
 #[derive(Clone, Copy, Debug)]
-enum Token {
+pub(super) enum Token {
     Unsigned(u64),
     Signed(i64),
     F32(u32),
@@ -190,13 +193,13 @@ enum Token {
     Reserved,
 }
 
-struct Cursor<'a> {
-    bytes: &'a [u8],
-    at: usize,
+pub(super) struct Cursor<'a> {
+    pub(super) bytes: &'a [u8],
+    pub(super) at: usize,
 }
 
 impl<'a> Cursor<'a> {
-    fn take(&mut self, n: usize) -> Result<&'a [u8], ScalarError> {
+    pub(super) fn take(&mut self, n: usize) -> Result<&'a [u8], ScalarError> {
         let end = self.at.checked_add(n).filter(|&e| e <= self.bytes.len());
         let end = end.ok_or(ScalarError::DataEof)?;
         let out = &self.bytes[self.at..end];
@@ -204,7 +207,7 @@ impl<'a> Cursor<'a> {
         Ok(out)
     }
 
-    fn be(&mut self, n: usize) -> Result<u64, ScalarError> {
+    pub(super) fn be(&mut self, n: usize) -> Result<u64, ScalarError> {
         Ok(self
             .take(n)?
             .iter()
@@ -213,7 +216,7 @@ impl<'a> Cursor<'a> {
 
     /// Reads the marker and, for scalars, its data. For a container only the
     /// marker is read, as the helpers that refuse it do.
-    fn token(&mut self) -> Result<(u8, Token), ScalarError> {
+    pub(super) fn token(&mut self) -> Result<(u8, Token), ScalarError> {
         let marker = *self.bytes.get(self.at).ok_or(ScalarError::MarkerEof)?;
         self.at += 1;
         let token = match marker {
@@ -305,7 +308,7 @@ fn widen(bits: u32) -> u64 {
 }
 
 /// `Unexpected` for a scalar token the helper refuses by type.
-fn unexpected(token: Token) -> Option<Unexpected> {
+pub(super) fn unexpected(token: Token) -> Option<Unexpected> {
     Some(match token {
         Token::Unsigned(v) => Unexpected::Unsigned(v),
         Token::Signed(v) => Unexpected::Signed(v),
