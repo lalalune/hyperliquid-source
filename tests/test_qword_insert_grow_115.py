@@ -152,7 +152,27 @@ def main():
     test_native_width_exactness()
     test_group_refcount_is_a_dword()
     test_container_shapes()
+    test_size_read_at_qword_width()
     print("%d checks passed" % len(CHECKS))
+
+
+def test_size_read_at_qword_width():
+    # Size is the qword (end - begin) >> 3 value: wide spellings
+    # wrap and negative spellings are two's-complement qwords.
+    check("wide-zero size -> capacity 1",
+          new_capacity_for_size(1 << 64) == 1)
+    check("wide size wraps", new_capacity_for_size((1 << 64) + 3) == 6)
+    check("negative zero size -> capacity 1",
+          new_capacity_for_size(-(1 << 64)) == 1)
+    check("size -1 is qword max -> maximum capacity",
+          new_capacity_for_size(-1) == 0x0FFFFFFFFFFFFFFF)
+    for wide_max in ((1 << 64) + 0x0FFFFFFFFFFFFFFF,
+                     0x0FFFFFFFFFFFFFFF - (1 << 64)):
+        try:
+            new_capacity_for_size(wide_max)
+            check("wide maximum size raises LengthError", False)
+        except LengthError:
+            check("wide maximum size raises LengthError", True)
 
 
 
