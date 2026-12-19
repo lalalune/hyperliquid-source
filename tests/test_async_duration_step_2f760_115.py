@@ -42,4 +42,21 @@ raises(lambda: m.convert_f64_seconds(True), TypeError, "bool bits rejected")
 raises(lambda: m._byte(True, "x"), ValueError, "bool byte rejected")
 raises(lambda: m.convert_f64_seconds(1.5), TypeError, "float bits rejected")
 raises(lambda: m._byte(1.5, "x"), ValueError, "float byte rejected")
+# step()/unwind shapes: exact StepObject and exact bool outcomes.
+class LyingStep(m.StepObject):
+    pass
+
+raises(lambda: m.step(LyingStep(3), True), ValueError, "subclass obj rejected")
+raises(lambda: m.step({"tag": 3}, True), ValueError, "dict obj rejected")
+raises(lambda: m.unwind_poisons_tag(LyingStep(3)), ValueError,
+       "subclass unwind obj rejected")
+for bad in ("false", [0], 2, None):
+    raises(lambda bad=bad: m.step(m.StepObject(3), bad), ValueError,
+           "truthy predicate_result rejected")
+    raises(lambda bad=bad: m.step(m.StepObject(3), False, bad), ValueError,
+           "truthy counter_reaches_zero rejected")
+ok(m.step(m.StepObject(3), True) == (True, [("predicate", m.PREDICATE)]),
+   "plain predicate-true step")
+ok(m.step(m.StepObject(3), False, False)[0] is False,
+   "plain predicate-false step")
 print(f"PASS {checks} checks")
