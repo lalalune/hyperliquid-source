@@ -152,6 +152,38 @@ class TargetEvidenceTests(unittest.TestCase):
             research.produce(altered)
 
 
+class ExactResultSortTest(unittest.TestCase):
+    def test_exact_decision_and_run_operands(self):
+        class FakeInt(int):
+            pass
+        c = {'ring_conversion_count': 64,
+             'run_power_scale': 0x4000000000000000}
+        self.assertEqual(research.ring_decision(0, 0, c), 'replace')
+        self.assertEqual(research.ring_decision(1, 64, c), 'convert')
+        self.assertEqual(research.ring_decision(1, 63, c), 'insert')
+        self.assertEqual(research.run_power(64, 0, 0, 32, c), 2)
+        self.assertEqual(
+            research.merge_forward([(1, 'l')], [(1, 'r')]),
+            [(1, 'l'), (1, 'r')])
+        self.assertEqual(
+            research.merge_forward([(1, 'l')], [(1, 'r')],
+                                   left_wins_tie=False),
+            [(1, 'r'), (1, 'l')])
+        for found_tag, count in ((True, 64), (1.0, 64), (FakeInt(1), 64),
+                                 (1, 64.0), (1, FakeInt(64)), (1, True)):
+            with self.assertRaises(ValueError):
+                research.ring_decision(found_tag, count, c)
+        for args in ((FakeInt(64), 0, 0, 32), (64, FakeInt(0), 0, 32),
+                     (64, 0, FakeInt(0), 32), (64, 0, 0, FakeInt(32)),
+                     (64, False, 0, 32)):
+            with self.assertRaises(ValueError):
+                research.run_power(*args, c)
+        for flag in (1, 0):
+            with self.assertRaises(ValueError):
+                research.merge_forward([(1, 'l')], [(1, 'r')],
+                                       left_wins_tie=flag)
+
+
 class SyntheticBranchModelTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
