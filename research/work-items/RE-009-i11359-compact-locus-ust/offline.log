@@ -1,0 +1,136 @@
+# RE-009-i11359-compact-locus-ust offline log
+# 2026-12-19T10:29:47Z base 66a9542745
+$ python3 -B research/work-items/RE-009-i11359-compact-locus-ust/verify.py --cargo
+     Running tests/checkpoint_locus.rs 
+running 9 tests
+test locus_children_follow_the_pinned_group_order ... ok
+test zero_image_supplies_eleven_children_and_slot_zero_stays_missing ... ok
+test locus_scalars_use_their_own_widths ... ok
+test hardfork_version_precedes_round ... ok
+test tx_index_tests_only_the_low_tag_dword_and_keeps_zero_distinct_from_absent ... ok
+test qus_streams_members_in_tree_order_and_hashes_the_count_separately ... ok
+test invalid_context_values_leave_only_the_context_child_unknown ... ok
+test local_engine_reports_every_locus_child_missing ... ok
+test context_hashes_each_input_at_its_pinned_offset ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/checkpoint_locus_msc.rs 
+running 5 tests
+test uts_tree_form_reads_separate_value_and_key_arrays ... ok
+test zero_field_is_known_with_a_count_only_map ... ok
+test uts_ring_streams_keys_and_values_in_visit_order ... ok
+test invalid_bools_leave_only_msc_unknown ... ok
+test scalars_use_their_own_offsets_and_keep_signed_zero ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/checkpoint_locus_uac.rs 
+running 5 tests
+test count_word_is_hashed_independently_of_the_dense_length ... ok
+test empty_table_hashes_only_the_count_word ... ok
+test rows_stream_each_of_the_23_leaves_in_dense_order ... ok
+test inconsistent_tables_leave_only_uac_unknown ... ok
+test unread_bytes_do_not_change_the_tree ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/checkpoint_locus_uar.rs 
+running 6 tests
+test empty_map_hashes_only_the_user_count ... ok
+test users_without_records_leave_the_enum_branch_absent ... ok
+test set_records_follow_in_order_traversal_across_users ... ok
+test tree_backed_map_uses_separate_key_and_value_arrays ... ok
+test ring_rows_stream_addresses_records_and_counts_in_visit_order ... ok
+test inconsistent_sets_leave_only_uar_unknown ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/checkpoint_locus_ust.rs 
+running 5 tests
+test rows_stream_each_column_in_dense_order ... ok
+test option_payload_appears_only_once_some_row_has_a_value ... ok
+test empty_table_hashes_only_the_count_word ... ok
+test inconsistent_tables_leave_only_ust_unknown ... ok
+test count_word_and_unread_bytes ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/checkpoint_locus_vlt.rs 
+running 6 tests
+test empty_map_hashes_only_the_vault_count ... ok
+test followers_and_parent_sets_share_one_destination_across_vaults ... ok
+test vaults_without_followers_or_parents_omit_those_branches ... ok
+test tree_forms_of_the_vault_and_follower_maps ... ok
+test wrapped_ring_of_two_vaults_streams_each_column ... ok
+test corruptions_leave_only_vlt_unknown ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/checkpoint_root.rs 
+running 53 tests
+test compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves ... ok
+test adjacent_clocks_hash_their_own_signed_epoch_and_raw_fraction ... ok
+test both_address_sets_stream_all_twenty_bytes_in_tree_order ... ok
+test both_compact_signature_trackers_match_the_independent_raw_oracle ... ok
+test every_position_agrees_with_the_pinned_writer_join ... ok
+test empty_address_sets_are_count_only_but_missing_nodes_stay_unknown ... ok
+test funding_error_clocks_keep_independent_niches_and_duration_bits ... ok
+test compact_sub_accounts_hash_dense_members_and_each_separate_vector_length ... ok
+test guards_use_two_distinct_raw_qwords_in_native_child_order ... ok
+test bridge2_keeps_all_fifteen_children_and_zero_child_branches ... ok
+test compact_agents_visit_five_dense_tables_and_fan_out_optional_times ... ok
+test bridge2_populated_trackers_keep_unit_keys_and_raw_record_columns_distinct ... ok
+test malformed_or_wrong_height_image_does_not_yield_a_report ... ok
+test c_staking_follows_each_nested_map_and_both_variant_tables ... ok
+test hyperliquidity_nested_ranges_preserve_both_option_levels_and_real_empty_vectors ... ok
+test exchange_msc_preserves_all_twelve_children_and_a_fixed_array_of_three_vectors ... ok
+test initial_usdc_amount_has_a_real_empty_leaf_and_excludes_its_neighbors ... ok
+test one_materialized_flag_only_changes_its_own_capture ... ok
+test names_hash_stored_utf8_byte_lengths_and_ignore_unvisited_data ... ok
+test multi_sig_map_concatenates_members_but_counts_each_tree_individually ... ok
+test dexes_reduce_four_groups_and_share_book_values_without_losing_per_dex_lengths ... ok
+test oh_keeps_row_counts_vector_lengths_triples_and_two_quantity_streams_separate ... ok
+test c_staking_keeps_twenty_six_positions_and_historical_sets_distinct ... ok
+test all_three_gas_auctions_share_the_nested_option_and_six_group_layout ... ok
+test pt_missing_vector_ignores_payload_and_differs_from_a_present_empty_vector ... ok
+test both_clocks_agree_with_the_independent_slot_15_projection_on_packed_boundaries ... ok
+test reserve_accumulators_reorder_all_eight_word_columns_and_handle_absent_clocks ... ok
+test partial_cooldown_uses_the_low_dword_and_preserves_signed_zero ... ok
+test funding_error_presence_checks_the_whole_date_word_before_clock_conversion ... ok
+test pt_permutations_preserve_sparse_options_and_zero_word_partners ... ok
+test staking_traverses_three_map_levels_with_a_separate_clocked_map_and_wide_set ... ok
+test spot_twap_tracker_keeps_two_map_shapes_and_seven_common_children_distinct ... ok
+test user_evm_state_orders_bool_before_time_and_rejects_malformed_flags_locally ... ok
+test partial_or_inconsistent_address_trees_never_publish_a_partial_member_digest ... ok
+test validator_stream_preserves_its_single_child_and_reverse_ordered_clock_fields ... ok
+test signature_tracker_rejects_a_partial_corrupt_or_aliased_allocation ... ok
+test two_visited_rows_with_one_address_do_not_materialize_a_map ... ok
+test wrapped_scheduled_cancels_skip_absent_times_but_keep_all_tags_and_counts ... ok
+test remaining_amount_map_hashes_ordered_columns_across_the_ring_boundary ... ok
+test validator_vote_tracker_keeps_sparse_keys_and_traverses_both_member_columns ... ok
+test vtg_fixture::complete_vtg_subtrees_match_both_preserved_oracles ... ok
+test spot_books_keep_paired_side_wrapper_and_dense_indices_across_books ... ok
+test delayed_actions_mix_supported_variants_without_renumbering_or_reordering_tags ... ok
+test all_five_map_iterators_visit_left_separator_right_in_the_same_order_as_ring_rows ... ok
+test wrapped_staking_links_keep_tag_positions_and_only_visited_payload_streams ... ok
+test vtg_fixture::unavailable_vtg_variants_and_short_outer_buffers_keep_the_tracker_missing ... ok
+test remaining_amount_map_skips_empty_streams_and_rejects_incomplete_buffers ... ok
+test vtg_fixture::materialized_candidate_streams_match_all_119_preserved_p_cases ... ok
+test pmi_distinguishes_absence_and_a_zero_address_and_ignores_storage_padding ... ok
+test default_hip3_limits_order_is_not_memory_order ... ok
+test hil_modes_keep_a_single_nested_child_before_the_optional_half_life ... ok
+test each_guard_input_bit_changes_only_its_native_child ... ok
+test local_roots_and_restart_never_supply_native_captures ... ok
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.43s
+PASS: authenticated node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 (105,896,032 bytes)
+PASS: upstream RE-009-node115-locus-context-root-captures/verify.py
+PASS: clock descriptor 0x6482708 is the Context time descriptor (captures row 0.0.5)
+PASS: 13 descriptors, 5 relocation slots, 3 thunks, 2 tag tuples and 56 instruction sites
+PASS: value visitor 0x4307310: 10 children: +0x0:0x64839e0, +0x8:0x6482968, +0x10:0x6484a60, +0x18:0x6484a60, +0x30:0x6482708, +0x20:0x6482968, +0x3e:0x64828a0, +0x28:0x6482968, +0x3c:0x6483a08, +0x3d:0x6484a88
+PASS: enum 0x3bcca10: jump table 0x7b1ea8 has 5 arms, arm i stores LE64 i
+PASS: payload writer 0x41f9590 equals the vlt status writer 0x43d1450 after normalization
+  FDE 0x46a4900..0x46a4b8f sha256 c546af96941f6edd0ada898c2de57d3ea4a999198e8eb9973c941a565d0ee052 (163 instructions)
+  FDE 0x41adc70..0x41ade81 sha256 cf9b49208386db0185f55a4c6afee7f6fc7db94edfdeba957228e6e2540eba46 (138 instructions)
+  FDE 0x4307310..0x430762b sha256 9c5406abd0eb651233a53116e804015ec356b3486ac0b8110be036a197e1e1d9 (149 instructions)
+  FDE 0x3bcca10..0x3bccc05 sha256 3726a8549fd5b5f8e2059dfad7a2c145b63861ca07be0cc181bcb9a3d473881b (120 instructions)
+  FDE 0x4513b70..0x4513be2 sha256 a29fba6f6776931c38eb5147de48d4a980e168fa73e3eb82cf07012574acd11a (22 instructions)
+  FDE 0x41f9590..0x41f9660 sha256 0901574cf1f494960582899f9f9ac4c7c55a816f9fdb4dcaaeb459a4374a1a38 (57 instructions)
+  FDE 0x41ae280..0x41ae3db sha256 1c2714c273caaf7ecc9e78d715eca1b8a6f6b761962b4b7c9e608504c92f2336 (97 instructions)
+  FDE 0x3d1dbd0..0x3d1dc19 sha256 a95331a14b135d9bdd34c7f0cf4037cfae42a65d5d5e3184a3170a06036311f5 (17 instructions)
+  FDE 0x41f91c0..0x41f9209 sha256 9f7e1473de559c2bf4716e2ca59c06af602dc93cdbd7d94ec1584e2fff621bb1 (17 instructions)
+  FDE 0x4512870..0x45128bd sha256 27be19545d27e0696f5c49173f2870420191cef0ded7c5d9611c287395d47291 (18 instructions)
+  FDE 0x41f8050..0x41f8056 sha256 f81ece905404f8266044762805a7a0486e8141c4ffae4bc20d7ccf6b822496e9 (1 instructions)
+  FDE 0x44e99f0..0x44e99f6 sha256 16880120ba419ce1c88dff8436c68e1e753426126c523d8bb78c95cbbdef8074 (1 instructions)
+  FDE 0x459ca40..0x459ca46 sha256 e586633d38054fccd2697614ba6ba9b9b96409b19b241d14074d3ce6f55fc078 (1 instructions)
+PASS: Rust table words, row geometry, value offsets, column order, enum and option arms and child 4 wiring match
+PASS: 30/30 mutation controls rejected
+PASS: hl-node checkpoint_locus_ust, checkpoint_locus_uac, checkpoint_locus, checkpoint_locus_vlt, checkpoint_locus_uar, checkpoint_locus_msc and checkpoint_root tests

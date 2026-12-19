@@ -25,6 +25,12 @@ impl Layout {
             72 => (0x210, 0x218, 0, 48, 0x2f6, 0x2f8),
             // Locus vlt, iterator 0x37c7f00.
             208 => (0, 0x7f0, 8, 0xb8, 0x8ce, 0x8d0),
+            // Locus blp Address map at +0x88, iterator 0x37c8120.
+            80 => (0, 0x270, 8, 56, 0x34e, 0x350),
+            // Locus blp qword-keyed maps: in blp +0x88 values, iterator
+            // 0x37c9030; at blp +0x58, iterator 0x37ccd60.
+            40 => (0x160, 0x168, 0, 32, 0x1c2, 0x1c8),
+            184 => (0x790, 0x798, 0, 176, 0x7f2, 0x7f8),
             _ => return None,
         };
         Some(Self {
@@ -40,6 +46,7 @@ impl Layout {
 
 struct Walk<'a, F> {
     layout: Layout,
+    key: usize,
     nodes: &'a BTreeMap<u64, &'a [u8]>,
     seen: BTreeSet<u64>,
     remaining: usize,
@@ -74,9 +81,9 @@ impl<'a, F: FnMut(&'a [u8], &'a [u8]) -> Option<()>> Walk<'a, F> {
                 self.visit(next, height - 1, id, i)?;
             }
             if i < len {
-                let k = self.layout.keys + i * 20;
+                let k = self.layout.keys + i * self.key;
                 let v = self.layout.values + i * self.layout.width;
-                (self.append)(b.get(k..k + 20)?, b.get(v..v + self.layout.width)?)?;
+                (self.append)(b.get(k..k + self.key)?, b.get(v..v + self.layout.width)?)?;
             }
         }
         Some(())
@@ -86,6 +93,7 @@ impl<'a, F: FnMut(&'a [u8], &'a [u8]) -> Option<()>> Walk<'a, F> {
 pub(super) fn visit<'a>(
     field: &[u8],
     stride: usize,
+    key: usize,
     nodes: &'a BTreeMap<u64, &'a [u8]>,
     append: impl FnMut(&'a [u8], &'a [u8]) -> Option<()>,
 ) -> Option<()> {
@@ -98,6 +106,7 @@ pub(super) fn visit<'a>(
     }
     let mut walk = Walk {
         layout: Layout::for_stride(stride)?,
+        key,
         nodes,
         seen: BTreeSet::new(),
         remaining: count,

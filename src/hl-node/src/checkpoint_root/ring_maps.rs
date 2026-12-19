@@ -77,6 +77,27 @@ pub(super) fn entries<'a>(
     field: &[u8],
     stride: usize,
     allocations: &'a BTreeMap<u64, &[u8]>,
+    append: impl FnMut(&'a [u8], &'a [u8]) -> Option<()>,
+) -> Option<()> {
+    keyed(field, stride, 20, allocations, append)
+}
+
+/// As `entries` for maps keyed by a qword: ring rows hold the key at +0
+/// and the value at +8; tree nodes hold 8-byte key slots (Locus `blp`).
+pub(super) fn word_entries<'a>(
+    field: &[u8],
+    stride: usize,
+    allocations: &'a BTreeMap<u64, &[u8]>,
+    append: impl FnMut(&'a [u8], &'a [u8]) -> Option<()>,
+) -> Option<()> {
+    keyed(field, stride, 8, allocations, append)
+}
+
+fn keyed<'a>(
+    field: &[u8],
+    stride: usize,
+    key: usize,
+    allocations: &'a BTreeMap<u64, &[u8]>,
     mut append: impl FnMut(&'a [u8], &'a [u8]) -> Option<()>,
 ) -> Option<()> {
     if word(field, 24) == 0 {
@@ -92,11 +113,12 @@ pub(super) fn entries<'a>(
         append(key, value)
     };
     if word(field, 0) == 1 << 63 {
-        trees::visit(field, stride, allocations, unique)
+        trees::visit(field, stride, key, allocations, unique)
     } else {
         let offset = if stride == 41 { 20 } else { 24 };
+        let offset = if key == 8 { 8 } else { offset };
         for item in ring(field, stride, allocations)? {
-            unique(&item[..20], &item[offset..])?;
+            unique(&item[..key], &item[offset..])?;
         }
         Some(())
     }
