@@ -1,0 +1,30 @@
+$ python3 -B research/work-items/RE-008-i3928-lifecycle-body-emulation/emulate.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cases 87 (change 59, unregister 13, register 15); statuses 0x12f x2, 0x130 x4, 0x131 x1, 0x132 x4, 0x133 x3, 0x134 x4, 0x135 x3, 0x136 x1, 0x137 x2, 0x144 x2, 0x154 x2, 0x155 x4, 0x158 x3, 0x1a2 x49, 0x95 x2, 0x97 x1
+body instructions executed 858 of 1517; real callees entered 38 of 38
+control unregister_total_test_inverted   0x3c3dad2 0x74 -> 0x75: 12 rows changed
+control name_guard_0x64                  0x3c3e164 0x65 -> 0x64: 1 rows changed
+control description_guard_0x3e8          0x3c3e2ff 0xe9 -> 0xe8: 1 rows changed
+control commission_fallback_inverted     0x3c3e7ca 0x00 -> 0x01: 33 rows changed
+control signer_guard_inverted            0x3c3e96b 0x84 -> 0x85: 14 rows changed
+control ip_jail_skip_ignored             0x3c3e9dd 0x00 -> 0x02: 5 rows changed
+control retire_unchanged_signer          0x3c3ea32 0x84 -> 0x85: 31 rows changed
+control local_cooldown_jae               0x3c3ebaf 0x87 -> 0x83: 3 rows changed
+control global_cooldown_jae              0x3c3ec2d 0x87 -> 0x83: 2 rows changed
+control register_jail_flag_inverted      0x3c3f022 0x00 -> 0x01: 7 rows changed
+controls detected 10/10
+vectors.tsv matches
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test lifecycle_body_115
+running 1 test
+test lifecycle_body_vectors_match_the_model ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ sh research/work-items/RE-008-i3928-lifecycle-body-emulation/mutants.sh
+local_deadline_gt_to_ge: killed
+name_guard_100_to_101: killed
+empty_history_round_1: killed
+ip_jail_ignores_skip: killed
+unregister_total_gt_1: killed
+signer_always_changed: killed
+register_clock_now: killed
+global_clock_not_stored: killed
+unmutated: pass
