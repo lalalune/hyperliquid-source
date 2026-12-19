@@ -43,7 +43,7 @@ for row in rejected:
     print("rejected", *row)
 print()
 
-print("== value layouts for the 1-byte key that do not give the node body (insert_recursing; node 3711 bytes)")
+print("== value layouts for the 1-byte key that do not give the node body (insert_recursing; node 3711 bytes for the u8 key, 3569 for the sender row)")
 copy = DIR/"negative"
 shutil.rmtree(copy, ignore_errors=True)
 shutil.copytree(HERE, copy, ignore=shutil.ignore_patterns("*.bin", "*.json", "*.log", "__pycache__"))
@@ -53,6 +53,9 @@ extra = "".join(f"        u8 =" + chr(62) + f" {v};\n" for v in (
     "Three" + chr(60) + "Option" + chr(60) + "u64" + chr(62) + ", String, OutOfLine" + chr(60) + "71" + chr(62) + chr(62),
     "Four" + chr(60) + "Option" + chr(60) + "u64" + chr(62) + ", Vec" + chr(60) + "u64" + chr(62) + ", String, Words" + chr(60) + "68" + chr(62) + chr(62)))
 print(extra, end="")
+sender = "        Bytes" + chr(60) + "20" + chr(62) + " =" + chr(62) + " Two" + chr(60) + "tokio::sync::mpsc::Sender" + chr(60) + "u64" + chr(62) + ", u64" + chr(62) + ";\n"
+print(sender, end="")
+extra += sender
 lib = lib.replace("        u8 =", extra + "        u8 =", 1).replace("../../RE-001-node115-alt-l1map-rows", str(HERE.parent/"RE-001-node115-alt-l1map-rows"))
 (copy/"src/lib.rs").write_text(lib)
 toml = (copy/"Cargo.toml").read_text().replace("../../../src", str(ROOT/"src"))
@@ -63,7 +66,7 @@ seen = set()
 for obj in sorted((copy/"t/release/deps").glob("btree_owned_values_probe-*.o")):
     for line in subprocess.run(["nm", "-S", "--defined-only", obj], capture_output=True, text=True).stdout.splitlines():
         f = line.split()
-        if len(f) == 4 and "16insert_recursing" in f[3] and "insert_entry0" in f[3] and "11VacantEntryh" in f[3]:
+        if len(f) == 4 and "16insert_recursing" in f[3] and "insert_entry0" in f[3] and ("11VacantEntryh" in f[3] or "6SenderyEyE" in f[3]):
             seen.add((int(f[1], 16), f[3][:f[3].index("16insert_recursing")][-140:]))
 for size, name in sorted(seen):
     print(size, "...", name)
