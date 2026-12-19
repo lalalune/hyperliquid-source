@@ -1,0 +1,63 @@
+# RE-012-i3911-frame-reader-replay offline log (2026-12-19T00:52Z, base c260e052ca)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-012-i3911-frame-reader-replay/verify.py --self-test
+control rpc      limit_compare_inclusive    changed 3/31 cases
+control rpc      marker_compare             changed 8/31 cases
+control rpc      header_len_5               changed 26/31 cases
+control rpc      chunk_cap                  changed 16/31 cases
+control rpc      header_bswap_skip          changed 19/31 cases
+control rpc      read_exact_eof_kind        changed 4/31 cases
+control rpc      read_exact_pending_code    changed 8/31 cases
+control rpc      timed_header_bypass        changed 31/31 cases
+rpc      cases=31 executed 751/1109 poll instructions
+control listener limit_compare_inclusive    changed 3/31 cases
+control listener marker_compare             changed 8/31 cases
+control listener header_len_5               changed 31/31 cases
+control listener chunk_cap                  changed 16/31 cases
+control listener header_bswap_skip          changed 22/31 cases
+control listener header_eof_kind            changed 3/31 cases
+control listener body_eof_kind              changed 1/31 cases
+control listener header_pending_tag         changed 4/31 cases
+control listener timed_header_bypass        changed 31/31 cases
+listener cases=31 executed 682/1001 poll instructions
+cases=62 controls=17 vectors_sha256=ce906a18d5e4693d0e2d6abc9852cd4957f2590a2c1733f296778f0751cb348c
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features --test frame_reader_replay_115
+test frame_readers_match_the_115_poll_replay ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features async-tcp --test frame_reader_replay_115
+test frame_readers_match_the_115_poll_replay ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tcp-client,channels --test frame_reader_replay_115
+test frame_readers_match_the_115_poll_replay ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+# vector mutations (each must fail)
+== s/P5:5+6+4:11/P5:5+6+4:10/
+test frame_readers_match_the_115_poll_replay ... FAILED
+thread 'frame_readers_match_the_115_poll_replay' (1311890) panicked at tests/frame_reader_replay_115.rs:217:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== s/R1:5+4+2:9/R1:5+4+2+0:9/
+test frame_readers_match_the_115_poll_replay ... FAILED
+thread 'frame_readers_match_the_115_poll_replay' (1311907) panicked at tests/frame_reader_replay_115.rs:217:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== s/\t11:16$/\t11:15/
+test frame_readers_match_the_115_poll_replay ... FAILED
+thread 'frame_readers_match_the_115_poll_replay' (1311924) panicked at tests/frame_reader_replay_115.rs:245:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== s/6c753a3a74696d656f7574207463705f6279746573/6c753a3a74696d656f7574207463705f6279746574/
+test frame_readers_match_the_115_poll_replay ... FAILED
+thread 'frame_readers_match_the_115_poll_replay' (1311941) panicked at tests/frame_reader_replay_115.rs:230:13:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+# reconstruction mutations of src/net-utils/src/tcp/asynchronous.rs (each must fail; file restored)
+== s/20.0, "tcp_read_exact"/20.0, "tcp_read_exacT"/
+test frame_readers_match_the_115_poll_replay ... FAILED
+  left: ["err", "message", "lu::timeout tcp_read_exacT: deadline has elapsed", ""]
+ right: ["err", "message", "lu::timeout tcp_read_exact: deadline has elapsed", ""]
+== s/        if !decompress {/        if decompress {/
+test frame_readers_match_the_115_poll_replay ... FAILED
+  left: ["err", "lz4", "Header", ""]
+ right: ["ok", "616263"]
+== s/let count = (len - read).min(CHUNK_BYTES as usize);/let count = (len - read).min(3);/
+test frame_readers_match_the_115_poll_replay ... FAILED
+  left: [("R", "5+3+1", 9)]
+ right: [("R", "5+4", 9)]
