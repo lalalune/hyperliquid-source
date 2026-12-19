@@ -413,7 +413,7 @@ def authenticate(data, expected=SHA256):
 
 
 def mapping(secs, va, size):
-    if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
+    if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid VA range')
     if va + size > 1 << 64:
         raise ValueError('VA range overflow')
@@ -434,6 +434,8 @@ def read_va(data, secs, va, size):
 
 
 def unique_section(secs, name):
+    if type(name) is not str:
+        raise ValueError('section name must be exact str')
     found = [s for s in secs if s['name'] == name]
     if len(found) != 1 or found[0]['type'] == 8:
         raise ValueError('missing, duplicate or NOBITS section: ' + name)
@@ -468,6 +470,8 @@ def selected_fdes(data, secs):
 
 def verify_window(data, secs, window):
     label, address, expected = window
+    if type(label) is not str or type(expected) is not str:
+        raise ValueError('window label and expected bytes must be exact str')
     actual = read_va(data, secs, address, len(bytes.fromhex(expected)))
     if actual.hex() != expected:
         raise ValueError('selected bytes changed: ' + label)

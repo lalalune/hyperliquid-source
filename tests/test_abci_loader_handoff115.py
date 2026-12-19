@@ -420,5 +420,27 @@ class LoaderEvidenceTests(unittest.TestCase):
                 self.assertEqual(len(list(csv.DictReader(handle, delimiter='\t'))), 122)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_mapping_section_and_window_require_exact_types(self):
+        secs = [{'name': '.text', 'type': 1, 'flags': 6, 'address': 0,
+                 'size': 0x100, 'offset': 0x40}]
+        data = bytes(0x140)
+        self.assertEqual(evidence.mapping(secs, 0, 4)[1], 0x40)
+        for va, size in ((True, 4), (0, True), (0.0, 4), (0, 4.0)):
+            with self.assertRaises(ValueError):
+                evidence.mapping(secs, va, size)
+        self.assertEqual(evidence.unique_section(secs, '.text')['name'], '.text')
+        class Name(str):
+            pass
+        with self.assertRaises(ValueError):
+            evidence.unique_section(secs, Name('.text'))
+        self.assertEqual(evidence.verify_window(data, secs, ('w', 0, '0000')),
+                         b'\x00\x00')
+        for window in ((Name('w'), 0, '0000'), ('w', True, '0000'),
+                       ('w', 0, Name('0000'))):
+            with self.assertRaises(ValueError):
+                evidence.verify_window(data, secs, window)
+
 if __name__ == '__main__':
     unittest.main()
