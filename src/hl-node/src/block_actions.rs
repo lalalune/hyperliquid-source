@@ -776,7 +776,7 @@ fn begin_block(
     previous_ms: u64,
     time_ms: u64,
     now: JailingTime,
-    publish: impl FnOnce(&mut L1Validators),
+    publish: impl FnOnce(&mut L1Validators) -> Option<u64>,
 ) -> bool {
     let guard = &mut ledgers.begin_block;
     let Some(bucket) = time_ms.checked_div(guard.bucket_millis) else {
@@ -786,7 +786,11 @@ fn begin_block(
         return false;
     }
     guard.last_bucket = bucket;
-    publish(&mut ledgers.l1_validators);
+    // `0x2bdf996`: a round that is open already (`0x9e`) is dropped
+    // (`0x2c94f00`) and the block goes on.
+    if let Some(epoch) = publish(&mut ledgers.l1_validators) {
+        let _ = ledgers.bridge.open_signature_round(epoch);
+    }
     for agent in ledgers.agents.begin_block(previous_ms, ledgers.replay.time_ms) {
         // The nonces stay if the key has used an account of its own.
         if !ledgers.replay.usage.contains_key(&agent) {
@@ -2428,5 +2432,29 @@ mod tests {
         assert_eq!(samples(&ledgers).len(), 0);
         at(&mut ledgers, START + 60_000, vec![]);
         assert_eq!(changes(&ledgers), [0; 3]);
+    }
+
+    /// `RE-011-i3917-bridge-begin-block-round`: a block that publishes a
+    /// validator snapshot opens the bridge round of the newest epoch
+    /// (`0x2bdf8f0` -> `0x36c8780` -> `0x3688f90`); an open round is kept.
+    #[test]
+    fn a_published_snapshot_opens_the_bridge_round_of_its_epoch() {
+        let mut ledgers = with_owner();
+        ledgers.l1_validators = L1Validators::sample();
+        let rounds = |ledgers: &Ledgers| ledgers.bridge.validator_set_signatures.clone();
+        assert!(rounds(&ledgers).is_empty());
+        // START is 80 s into a 190-second bucket of the sample store.
+        assert_eq!(at(&mut ledgers, START, vec![]), []);
+        assert_eq!(rounds(&ledgers), [(191, bridge::SignatureRound::default())].into());
+        let signed = bridge::SignatureRound { decided: true, signatures: [([9; 32], [8; 65])].into() };
+        ledgers.bridge.validator_set_signatures.insert(192, signed.clone());
+        at(&mut ledgers, START + 109_000, vec![]);
+        assert_eq!(ledgers.l1_validators.store.as_ref().unwrap().next_epoch, 192);
+        assert_eq!(rounds(&ledgers).len(), 2);
+        // Epoch 192 is published, its round is open already (`0x9e`): the
+        // error is dropped and the round keeps its signatures.
+        assert_eq!(at(&mut ledgers, START + 110_000, vec![]), []);
+        assert_eq!(ledgers.l1_validators.store.as_ref().unwrap().next_epoch, 193);
+        assert_eq!(rounds(&ledgers), [(191, bridge::SignatureRound::default()), (192, signed)].into());
     }
 }

@@ -337,5 +337,10 @@ fn contract_signatures_are_checked_in_blocks() {
     let before = engine.bridge2_state().clone();
     let actions = [(&bodies[0][..], NOW), (&bodies[1][..], NOW)];
     assert_eq!(run(&mut engine, &actions, NOW).unwrap(), [rejected(0x12e), rejected(0x154)]);
-    assert_eq!(engine.bridge2_state(), &before);
+    // The block published epoch 1 of the store, and its begin block opened the
+    // bridge round of that epoch (`0x2bdf8f0` -> `0x36c8780` -> `0x3688f90`).
+    // The refused signatures changed nothing else.
+    let mut after = engine.bridge2_state().clone();
+    assert_eq!(after.validator_set_signatures.remove(&1), Some(bridge::SignatureRound::default()));
+    assert_eq!(after, before);
 }
