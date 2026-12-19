@@ -250,3 +250,27 @@ def test_entries_and_fallbacks_are_exact_shapes():
     assert calls == []
     with pytest.raises(ValueError):
         last_slot_scan(2, {1: (0, 0)}, None, _never_count)
+
+
+def test_sparse_table_keys_are_exact_integer_indices():
+    import pytest
+
+    # A sparse table keyed by True/1.0 hash-equals index 1
+    # without being it, and a missing index crashes with a raw
+    # KeyError/IndexError: the read index must be an exact
+    # integer key, or in range for a list/tuple table.
+    for entries in ({True: (0, 16)}, {1.0: (0, 16)}, {2: (0, 16)},
+                    [(0, 0)]):
+        with pytest.raises(ValueError):
+            last_slot_scan(2, entries, _never, _never_count)
+    # Exact integer keys and in-range tables still scan, and
+    # keys at indices the scan never reads stay unread.
+    result, _events = last_slot_scan(2, {1: (0, 16)}, _never, _never_count)
+    assert result == 2
+    result, _events = last_slot_scan(2, {0.0: "bad", 1: (0, 16)},
+                                     _never, _never_count)
+    assert result == 2
+    # The wrapped count reads the highest index: a list table
+    # too short for it refuses instead of crashing.
+    with pytest.raises(ValueError):
+        last_slot_scan(0x80000000, [(0, 0), (0, 8)], _never, _never_count)

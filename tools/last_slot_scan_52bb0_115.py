@@ -87,6 +87,19 @@ def last_slot_scan(count, entries, first, second):
         return count, events
     entries = _exact_entries(entries)
     while True:
+        # A sparse dict keyed by True/1.0 hash-equals index 1
+        # without being it, and a missing index crashes with a
+        # raw KeyError/IndexError: the read index must be an
+        # exact integer key (dict) or in range (list/tuple).
+        # Only the index actually read is checked, so unread
+        # keys stay unread.
+        if type(entries) is dict:
+            if not any(type(key) is int and key == idx
+                       for key in entries):
+                raise ValueError(
+                    "entries has no exact integer index %d" % idx)
+        elif idx >= len(entries):
+            raise ValueError("entries index out of range: %d" % idx)
         low, high = _exact_pair(entries[idx])
         _exact_int(low, "entry low")
         _exact_int(high, "entry high")
