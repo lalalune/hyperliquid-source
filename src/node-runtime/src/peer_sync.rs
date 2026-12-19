@@ -54,6 +54,9 @@ impl MemoryBlockStore {
     }
 
     pub fn get_range(&self, start: u64, end: u64) -> Vec<ByteVec> {
+        if start > end {
+            return Vec::new();
+        }
         self.blocks
             .range(start..=end)
             .map(|(_, v)| ByteVec(v.clone()))
