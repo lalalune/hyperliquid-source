@@ -1,0 +1,77 @@
+# RE-011: caller- and data-backed function inventory of evm-rpc in node #115
+
+- Component: `evm-rpc` (issue #3922). The identity gate stays false.
+- Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual
+  addresses. The binary is read as data and never run.
+- Question: which functions make up evm-rpc, so that `total_function_windows` is a count from rules
+  and not a guess?
+- Claim status: the set is an observation under the rules below. It is a lower bound (see the Limits section).
+
+## Rules
+
+The rules and scripts are those of
+[RE-012 node-runtime function inventory](../RE-012-node115-node-runtime-function-inventory/README.md),
+with `ME = evm-rpc`. Functions are the 135,313 complete `.text` FDEs decoded by
+[RE-001 function owners](../RE-001-node115-function-owners/README.md). A caller is a direct call, a
+RIP-relative address reference, or a function that references a `.data.rel.ro` vtable holding it.
+
+| Set | Rule |
+| --- | --- |
+| A | Registered window with component `evm-rpc` and no `dependency` tag. |
+| B `own-location` | Not registered. Its only non-travelling first-party panic Locations are `evm_rpc/src/`. |
+| B `own-location-majority`, `own-location-upward` | As in RE-012. For upward, the other Locations must all belong to crates that `evm_rpc` may use and that cannot use it: base, bincode_fork, db, net_utils, global_constants and l1 (every component except node-runtime, consensus and info-api). No row needed these two rules. |
+| C | Not registered, no panic Location, and every caller is in A, B or C (repeated until nothing is added). A windows that owners.tsv proves belong to someone else do not admit callees. |
+| library (not counted) | As C, but with a Location of a vendored or forked crate. |
+| open (not counted) | As C, but with only `/rustc/` Locations, or a proved other owner in owners.tsv. |
+
+[inventory.py](inventory.py) applies the rules, [inventory.tsv](inventory.tsv) lists every row with the
+owners-table verdict, and [summary.json](summary.json) holds the totals.
+
+## Result
+
+| Set | Functions | Bytes | Compared |
+| --- | ---: | ---: | ---: |
+| A registered | 154 | 175,572 | 154 (10 raw-equal) |
+| B own-location | 16 | 87,160 | 0 |
+| C private callee | 28 | 11,548 | 0 |
+| **Counted** | **198** | **274,280** | **154** |
+| library, only evm-rpc callers | 29 | 56,129 | not counted |
+| open | 4 | 5,776 | not counted |
+
+`total_function_windows` for evm-rpc is 198. 154 are compared (175,572 B): 10 raw-equal and 144 equal
+outside relocation fields. 44 functions (98,708 B) are not compared. The 16 B rows are the uncompared
+functions with an `evm_rpc/src` Location: the eth_sendRawTransaction forwarder 0x17480e0, evm_store
+0x232dff0, the handlers 0x2a1fd20 0x2a225c0 0x2a238e0 0x2a26d40 0x2a2a0e0 0x2a2cb70, the evm_rpc.rs:466
+closures 0x2b215d0 0x2b29f80, the request polls 0x2d062f0 0x2d06f90 0x2d087e0 and the router functions
+0x2e375a0 0x2e38640 0x2e3cb60. The library rows are mostly jsonrpsee-core (17), then tokio, serde_json and
+the hyper fork.
+
+## Checks that do not use the rules
+
+[verify.py](verify.py) checks the table against the binary only (not the registry): every row is a complete
+FDE, every B row fits its Location rule, every C row has no Location and only counted callers, and the totals
+equal summary.json. Negative controls: removing one B seed breaks the caller rule of some C row, and moving
+one C start by 4 bytes is rejected. Both controls fire, and there are no failures.
+[checks.py](checks.py):
+
+- All 48 functions of the Location closure
+  ([RE-011 closure](../RE-011-node115-evm-rpc-closure/README.md)) are in A (32) or B (16).
+- Against the reachability inventory of [RE-011 owned inventory](../RE-011-i3922-evm-rpc-owned-inventory/README.md):
+  4 counted rows (2,058 B) are not among the 3,908 functions reached only through evm_rpc roots. 91
+  referrers-only functions are not counted here: they are registered under another component or as a
+  dependency, or they carry a Location.
+- 16 A windows (2,506 B) are drops of evm-rpc handler futures (cancellation paths: 0x174dad0 and
+  0x29ea680..0x29ebee0) that owners.tsv gives to `sysroot:core` by its drop-slot rule. They stay counted:
+  like the node-runtime async-future drops, they are drop glue of evm-rpc types. If they moved out, the
+  denominator would become 182.
+
+All commands and outputs are in [offline.log](offline.log).
+
+## Limits
+
+- Not searched: evm-rpc code inlined completely into another component function, and Location-free
+  evm-rpc helpers that are also called from outside the set. Both would raise the count.
+- C admits generic instantiations over other component types when only evm-rpc calls them.
+- A, and therefore the total, follows the registry at the commit in offline.log. Rerun
+  `inventory.py --write` after owner moves or new registrations of evm-rpc functions.
