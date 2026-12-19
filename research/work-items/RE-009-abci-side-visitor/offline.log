@@ -1,0 +1,14 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+0x5106a30 raw 2 / 5 outside 1 fields 1 mutations 5 redirects [(1, '0x2392310')]
+0x5869e80 raw 444 / 475 outside 439 fields 9 mutations 475 redirects [(193, '0x4d9e340'), (224, '0x4d9db00'), (352, '0x4d9e340'), (380, '0x4d9db00')]
+rejected {'before': 'x.len() as u64', 'after': '1u64', 'size': 487, 'sha256': '787117c3e45aedff3e1fa6610cb20c74af3200231e605d29e162f3d53acf4107'}
+rejected {'before': '&x[0], &x[1]', 'after': '&x[1], &x[0]', 'size': 486, 'sha256': '20c591d571a1261a1344f2ab522c44743eb84022358b7f285f8d9114846cbb0a'}
+bodies.bin 5137f71977ecbc5a44a44d06020d1e781ab3398286f7ef137cd4403444c18d15
+census.json 794b1b768d6f9ca450506b1953ce1a9c71ed9642da5337992a23de41196978d6

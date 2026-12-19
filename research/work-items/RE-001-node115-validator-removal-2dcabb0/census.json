@@ -1,0 +1,404 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "crate": "vote_maps",
+  "windows_total": 1,
+  "bytes_total": 1163,
+  "raw_equal_bytes": 1129,
+  "unique_bodies": 1,
+  "windows": [
+    {
+      "start": 48016304,
+      "end": 48017467,
+      "rust_symbol": "<vote_maps::l1_map::L1Map<vote_maps::action::ValidatorL1VoteAction, vote_maps::Tracker>>::remove",
+      "comparison": {
+        "bytes": 1163,
+        "raw_equal_bytes": 1129,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 1127,
+        "equal_non_relocation_bytes": 1127,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          132,
+          134,
+          135,
+          195,
+          196,
+          197,
+          198,
+          272,
+          273,
+          274,
+          275,
+          333,
+          334,
+          335,
+          336,
+          451,
+          452,
+          453,
+          454,
+          540,
+          541,
+          542,
+          543,
+          786,
+          787,
+          788,
+          789,
+          847,
+          848,
+          849,
+          850,
+          1037,
+          1038,
+          1039
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "component": "foundation",
+      "dependency": null,
+      "offset": 0,
+      "helpers": {
+        "0x1d6ac70": {
+          "source": "eee4bab96d149daedb10ee0789a52d46a12cff04b562ab64254097e2f5d3870f",
+          "target": "a08c327e1f56fab17ab1f1cbdbb131a4aecc152b4a9c2ba337490e6c695592b7",
+          "compiled": 558,
+          "linked": 558,
+          "raw": 519,
+          "fields": 10,
+          "outside": 518,
+          "differences": [],
+          "operands": {
+            "jump-table": 1,
+            "got-external": 8,
+            "function": 1
+          },
+          "bad": [],
+          "status": "qualified",
+          "unwind": {
+            "fde": 13526840,
+            "cie": 13266648,
+            "start": 30846064,
+            "end": 30846622,
+            "lsda": null,
+            "cfi_hex": "420e10420e18410e2083048e038f0202950e18420e10420e08410e20430e18420e10420e08410e2002d50e18420e10420e08410e20410e18420e10420e08450e20028b0e18420e10420e08410e2000",
+            "extra_source_nops": 0
+          },
+          "references": [
+            "0x5cd68c",
+            "0x64dfb50",
+            "0x64dfb50",
+            "0x64dfb50",
+            "0x64dfb50",
+            "0x64dfb50",
+            "0x1d6a220",
+            "0x64dfb50",
+            "0x64dfb50",
+            "0x64dfb50"
+          ],
+          "symbol": "<vote_maps::action::ValidatorL1VoteAction as core::cmp::Ord>::cmp"
+        },
+        "0x24ca9c0": {
+          "source": "d2d263af27120a2259a780156e4048100ba041bf4a253bb00587080a99b540bb",
+          "target": "c977c64c019ba4603d6906b45d6ffc6bd32d7483a64a4a4605a9e02e87098aec",
+          "compiled": 433,
+          "linked": 433,
+          "raw": 418,
+          "fields": 5,
+          "outside": 413,
+          "differences": [],
+          "operands": {
+            "function": 5
+          },
+          "bad": [],
+          "status": "qualified",
+          "unwind": {
+            "fde": 13731108,
+            "cie": 13266648,
+            "start": 38578624,
+            "end": 38579057,
+            "lsda": null,
+            "cfi_hex": "410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f038602039b010e38410e30420e28420e20420e18420e10410e08000000",
+            "extra_source_nops": 0
+          },
+          "references": [
+            "0x24e9af0",
+            "0x24e9af0",
+            "0x24e9af0",
+            "0x24e9af0",
+            "0x24e9af0"
+          ],
+          "comparison_helper": {
+            "source": "eee4bab96d149daedb10ee0789a52d46a12cff04b562ab64254097e2f5d3870f",
+            "target": "6e80cf9c195c1d165984939595e6185cb06f0f0e04729d1fbdad98cb03bf9828",
+            "compiled": 558,
+            "linked": 558,
+            "raw": 518,
+            "fields": 10,
+            "outside": 518,
+            "differences": [],
+            "operands": {
+              "jump-table": 1,
+              "got-external": 8,
+              "function": 1
+            },
+            "bad": [],
+            "status": "qualified",
+            "unwind": {
+              "fde": 13743532,
+              "cie": 13266648,
+              "start": 38705904,
+              "end": 38706462,
+              "lsda": null,
+              "cfi_hex": "420e10420e18410e2083048e038f0202950e18420e10420e08410e20430e18420e10420e08410e2002d50e18420e10420e08410e20410e18420e10420e08450e20028b0e18420e10420e08410e2000",
+              "extra_source_nops": 0
+            },
+            "references": [
+              "0x5ee9c0",
+              "0x64dfb50",
+              "0x64dfb50",
+              "0x64dfb50",
+              "0x64dfb50",
+              "0x64dfb50",
+              "0x24e8f10",
+              "0x64dfb50",
+              "0x64dfb50",
+              "0x64dfb50"
+            ]
+          },
+          "symbol": "<alloc::collections::vec_deque::VecDeque<(vote_maps::action::ValidatorL1VoteAction, vote_maps::Tracker)>>::binary_search_by::<<vote_maps::l1_map::L1Map<vote_maps::action::ValidatorL1VoteAction, vote_maps::Tracker>>::remove::{closure#0}>"
+        },
+        "0x26dfbe0": {
+          "source": "c8a46cb4de9dfbbab32d38fc22e1147daf442793422cd98015e7b197d99ed57e",
+          "target": "0d85d541d9fc661a3121ec43757cc0715e4c1f52e01699bfafa8c9d557ba5106",
+          "compiled": 240,
+          "linked": 240,
+          "raw": 192,
+          "fields": 12,
+          "outside": 192,
+          "differences": [],
+          "operands": {
+            "function": 2,
+            "got-external": 2,
+            "got-function": 4,
+            "relocated-data": 1,
+            "plt-or-data": 3
+          },
+          "bad": [],
+          "status": "qualified",
+          "cie": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+          "unwind": {
+            "fde": 18027772,
+            "cie": 17028612,
+            "start": 40762336,
+            "end": 40762576,
+            "lsda": 2291700,
+            "lsda_hex": "ff9b1d011600ab010000ab0128d50100d8010aea0101e2010e00007f0000000000000000",
+            "cfi_hex": "420e10420e18410e20470ea00583048e038f0202990e20410e18420e10420e08410ea005000000",
+            "extra_source_nops": 0
+          },
+          "references": [
+            "0x1d62040",
+            "0x64df508",
+            "0x64df4a0",
+            "0x64df508",
+            "0x64376d0",
+            "0x64df830",
+            "0x5cd788",
+            "0x641fb30",
+            "0x64df730",
+            "0x26aa9d0",
+            "0x63f0a50",
+            "0x64df4c0"
+          ],
+          "symbol": "<alloc::collections::btree::map::entry::OccupiedEntry<vote_maps::action::ValidatorL1VoteAction, vote_maps::Tracker>>::remove_kv"
+        },
+        "0x2439e00": {
+          "source": "9ab5b14b799d75605c2637d4e7498dab51553f71a79cf29ae64a8101a3ac2278",
+          "target": "0e09e42989963610dcad4436ca975f395982e58bfe1dec6aa6e0046ec4b0f305",
+          "compiled": 82,
+          "linked": 82,
+          "raw": 70,
+          "fields": 3,
+          "outside": 70,
+          "differences": [],
+          "operands": {
+            "jump-table": 1,
+            "got-function": 1,
+            "function": 1
+          },
+          "bad": [],
+          "status": "qualified",
+          "unwind": {
+            "fde": 13693612,
+            "cie": 13266648,
+            "start": 37985792,
+            "end": 37985874,
+            "lsda": null,
+            "cfi_hex": "000000",
+            "extra_source_nops": 0
+          },
+          "references": [
+            "0x5ed0c4",
+            "0x64df4a0",
+            "0x2439290"
+          ],
+          "symbol": "core::ptr::drop_in_place::<vote_maps::action::ValidatorL1VoteAction>"
+        },
+        "0x24e44d0": {
+          "source": "f774fd60b5e5a6d545386c1c1c6605aa4464676e91163749ee998526da61b80c",
+          "target": "cf96148b973f9f0bfb0160f30a9cc63128faf716c77f9a368c46cdabc743295e",
+          "compiled": 657,
+          "linked": 657,
+          "raw": 622,
+          "fields": 9,
+          "outside": 621,
+          "differences": [],
+          "operands": {
+            "got-external": 9
+          },
+          "bad": [],
+          "status": "qualified",
+          "unwind": {
+            "fde": 13740676,
+            "cie": 13266648,
+            "start": 38683856,
+            "end": 38684513,
+            "lsda": null,
+            "cfi_hex": "410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202b90e38410e30420e28420e20420e18420e10410e08410e4002ed0e38410e30420e28420e20420e18420e10410e08460e4002b90e38410e30420e28420e20420e18420e10410e080000",
+            "extra_source_nops": 0
+          },
+          "references": [
+            "0x64df568",
+            "0x64df568",
+            "0x64df568",
+            "0x64df568",
+            "0x64df568",
+            "0x64df568",
+            "0x64df568",
+            "0x64df568",
+            "0x64df568"
+          ],
+          "symbol": "<alloc::collections::vec_deque::VecDeque<(vote_maps::action::ValidatorL1VoteAction, vote_maps::Tracker)>>::wrap_copy"
+        },
+        "0x2dff560": {
+          "source": "9ab5b14b799d75605c2637d4e7498dab51553f71a79cf29ae64a8101a3ac2278",
+          "target": "17e507c1799fe7085dcbee1b608d96239349eb554480a31b240569758817a454",
+          "compiled": 82,
+          "linked": 82,
+          "raw": 70,
+          "fields": 3,
+          "outside": 70,
+          "differences": [],
+          "operands": {
+            "jump-table": 1,
+            "got-function": 1,
+            "function": 1
+          },
+          "bad": [],
+          "status": "qualified",
+          "unwind": {
+            "fde": 14251140,
+            "cie": 13266648,
+            "start": 48231776,
+            "end": 48231858,
+            "lsda": null,
+            "cfi_hex": "000000",
+            "extra_source_nops": 0
+          },
+          "references": [
+            "0x616024",
+            "0x64df4a0",
+            "0x2dfed20"
+          ],
+          "symbol": "core::ptr::drop_in_place::<vote_maps::action::ValidatorL1VoteAction>"
+        }
+      },
+      "caller": "0x28cd7a0",
+      "call_site": "0x28cf3af",
+      "operands": {
+        "function": 6,
+        "got-external": 3
+      },
+      "symbol": "L1Map removal of a ValidatorL1VoteAction with a 128-byte tracker",
+      "raw_equal_bytes": 1129,
+      "unwind": {
+        "fde": 14241552,
+        "cie": 13266648,
+        "start": 48016304,
+        "end": 48017467,
+        "lsda": null,
+        "cfi_hex": "410e10420e18420e20420e28420e30410e38470ee00883078c068d058e048f038602035f040e38410e30420e28420e20420e18420e10410e08410ee0080000",
+        "extra_source_nops": 0
+      },
+      "relocations": [
+        {
+          "offset": 132,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<vote_maps::action::ValidatorL1VoteAction as core::cmp::Ord>::cmp",
+          "destination": "0x1d6ac70"
+        },
+        {
+          "offset": 195,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<alloc::collections::vec_deque::VecDeque<(vote_maps::action::ValidatorL1VoteAction, vote_maps::Tracker)>>::binary_search_by::<<vote_maps::l1_map::L1Map<vote_maps::action::ValidatorL1VoteAction, vote_maps::Tracker>>::remove::{closure#0}>",
+          "destination": "0x24ca9c0"
+        },
+        {
+          "offset": 272,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<alloc::collections::btree::map::entry::OccupiedEntry<vote_maps::action::ValidatorL1VoteAction, vote_maps::Tracker>>::remove_kv",
+          "destination": "0x26dfbe0"
+        },
+        {
+          "offset": 333,
+          "type": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "destination": "0x64df508"
+        },
+        {
+          "offset": 451,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<vote_maps::action::ValidatorL1VoteAction>",
+          "destination": "0x2439e00"
+        },
+        {
+          "offset": 540,
+          "type": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "destination": "0x64df508"
+        },
+        {
+          "offset": 786,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<alloc::collections::vec_deque::VecDeque<(vote_maps::action::ValidatorL1VoteAction, vote_maps::Tracker)>>::wrap_copy",
+          "destination": "0x24e44d0"
+        },
+        {
+          "offset": 847,
+          "type": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "destination": "0x64df508"
+        },
+        {
+          "offset": 1037,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<vote_maps::action::ValidatorL1VoteAction>",
+          "destination": "0x2dff560"
+        }
+      ],
+      "body_sha256": "1ac6e234be0a20236f5afec702167d48fa471f34e236a35cdbe6b2b8f354fbd9",
+      "target_body_sha256": "f17de6769f09333a0a8e3c9e675d3062a9ab0479ef7f5a17ba97e2ee8501f0f1"
+    }
+  ]
+}

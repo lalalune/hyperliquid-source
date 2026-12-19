@@ -1,0 +1,189 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+slot 0x2b2b3f0 _ZN5tokio7runtime4task3raw4poll17h2f53d51036089c5dE 1262 8c35bb5f734750008860ee0c9da1bd40538d18adb07abee4da3eb5bb9f9d8c49
+slot 0x2b2d620 _ZN5tokio7runtime4task3raw8schedule17hc1f2f9cad625eb9cE 21 93a0c27cdaab1f20c910e99e36824cde2aaa6f3d774cb81f6537315a10fa3db6
+0x2b2d631 9 -4 0x64e64c8 <tokio::runtime::blocking::schedule::BlockingSchedule as tokio::runtime::task::Schedule>::schedule::h1bb96f2996d45971
+0x2b2d620 {'bytes': 21, 'raw_equal_bytes': 17, 'relocation_bytes': 4, 'non_relocation_bytes': 17, 'equal_non_relocation_bytes': 17, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [17, 18, 19, 20], 'non_relocation_difference_offsets': []}
+slot 0x2b2d3a0 _ZN5tokio7runtime4task3raw7dealloc17h889cecae9498037fE 68 171c06444000442e331e4224e8b4e27e16f5b78d07d9c8970af14a63eb40ab1c
+0x2b2d3a8 4 -4 0x2aae3b0 core::ptr::drop_in_place<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<worker::discard::{{closure}}>,tokio::runtime::blocking::schedule::BlockingSchedule>>::h033589c0214dca85
+0x2b2d3c2 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b2d3d8 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b2d3e0 4 -4 0x63f0a50 _Unwind_Resume
+0x2b2d3a0 {'bytes': 68, 'raw_equal_bytes': 52, 'relocation_bytes': 16, 'non_relocation_bytes': 52, 'equal_non_relocation_bytes': 52, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [8, 9, 10, 11, 34, 35, 36, 37, 56, 57, 58, 59, 64, 65, 66, 67], 'non_relocation_difference_offsets': []}
+slot 0x2b15f60 _ZN5tokio7runtime4task3raw15try_read_output17ha04de9df4aea4f76E 348 58cedd37a6d21a17bc0c4fb44e59907ced9d206b9e00bc90f74e7753765c3b4f
+0x2b15f79 9 -4 0x64dfe80 tokio::runtime::task::harness::can_read_output::h49cb0feacf6381d2
+0x2b16031 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b1603a 2 -4 0x6068d2 JoinHandle polled after completion
+0x2b16041 2 -4 0x644a460 /src/runtime/task/core.rs:427:22
+0x2b1604c 9 -4 0x64df6b8 core::panicking::panic_fmt
+0x2b1607b 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b1609d 4 -4 0x63f0a50 _Unwind_Resume
+0x2b160aa 4 -4 0x2aad5d0 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<worker::discard::{{closure}}>>>::h7461c1c2743b92f3
+0x2b160b2 4 -4 0x63f0a50 _Unwind_Resume
+0x2b160b8 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2b15f60 {'bytes': 348, 'raw_equal_bytes': 308, 'relocation_bytes': 40, 'non_relocation_bytes': 308, 'equal_non_relocation_bytes': 308, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [25, 26, 27, 28, 209, 210, 211, 212, 218, 219, 220, 221, 225, 226, 227, 228, 236, 237, 238, 239, 283, 284, 285, 286, 317, 318, 319, 320, 330, 331, 332, 333, 338, 339, 340, 341, 344, 345, 346, 347], 'non_relocation_difference_offsets': []}
+slot 0x2b19ea0 _ZN5tokio7runtime4task3raw21drop_join_handle_slow17h220487c5ef9de7b0E 670 df6789516450f7df807d42a6a186b4b3028b1497e5df83acbb3f148b87c6f3e8
+0x2b19efb 22 -4 -0x1130 tokio::runtime::context::CONTEXT::{{constant}}::{{closure}}::__RUST_STD_INTERNAL_VAL::h93f7be9a9c6b3fc5
+0x2b19f23 2 -4 0x94cfc6 assertion failed: snapshot.is_join_interested()
+0x2b19f2a 2 -4 0x64c5f08 /src/runtime/task/state.rs:387:13
+0x2b19f35 9 -4 0x64df730 core::panicking::panic
+0x2b19f3c 2 -4 0x5cdf410 std::sys::thread_local::native::eager::destroy::hb9bc613ce5d755b2
+0x2b19f45 9 -4 0x64e0510 std::sys::thread_local::destructors::linux_like::register
+0x2b19f68 4 -4 0x2aad5d0 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<worker::discard::{{closure}}>>>::h7461c1c2743b92f3
+0x2b19f93 2 -4 0x5cdf410 std::sys::thread_local::native::eager::destroy::hb9bc613ce5d755b2
+0x2b19f9c 9 -4 0x64e0510 std::sys::thread_local::destructors::linux_like::register
+0x2b19ff9 4 -4 0x2aae3b0 core::ptr::drop_in_place<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<worker::discard::{{closure}}>,tokio::runtime::blocking::schedule::BlockingSchedule>>::h033589c0214dca85
+0x2b1a01a 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b1a021 2 -4 0x94cff5 assertion failed: prev.ref_count() >= 1
+0x2b1a028 2 -4 0x64c5f20 /src/runtime/task/state.rs:502:9
+0x2b1a033 9 -4 0x64df730 core::panicking::panic
+0x2b1a045 4 -4 0x2aad5d0 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<worker::discard::{{closure}}>>>::h7461c1c2743b92f3
+0x2b1a057 4 -4 0x63f0a50 _Unwind_Resume
+0x2b1a06d 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b1a075 4 -4 0x63f0a50 _Unwind_Resume
+0x2b1a094 9 -4 0x64e18e0 <tokio::runtime::task::core::TaskIdGuard as core::ops::drop::Drop>::drop::h2d07d5cd17299103
+0x2b1a09d 9 -4 0x64dfe88 __rustc::__rust_panic_cleanup
+0x2b1a0a4 9 -4 0x64dfe90 std::panicking::panic_count::GLOBAL_PANIC_COUNT
+0x2b1a0b4 23 0 -0x460 std::panicking::panic_count::LOCAL_PANIC_COUNT::{K#0}::{closure#1}::__RUST_STD_INTERNAL_VAL
+0x2b1a0bf 23 8 -0x458 std::panicking::panic_count::LOCAL_PANIC_COUNT::{K#0}::{closure#1}::__RUST_STD_INTERNAL_VAL
+0x2b1a0fd 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b1a13a 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2b19ea0 {'bytes': 670, 'raw_equal_bytes': 567, 'relocation_bytes': 103, 'non_relocation_bytes': 567, 'equal_non_relocation_bytes': 567, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [88, 89, 90, 91, 92, 93, 94, 131, 132, 133, 134, 138, 139, 140, 141, 149, 150, 151, 152, 156, 157, 158, 159, 165, 166, 167, 168, 200, 201, 202, 203, 243, 244, 245, 246, 252, 253, 254, 255, 345, 346, 347, 348, 378, 379, 380, 381, 385, 386, 387, 388, 392, 393, 394, 395, 403, 404, 405, 406, 421, 422, 423, 424, 439, 440, 441, 442, 461, 462, 463, 464, 469, 470, 471, 472, 500, 501, 502, 503, 509, 510, 511, 512, 516, 517, 518, 519, 532, 533, 534, 535, 543, 544, 545, 546, 605, 606, 607, 608, 666, 667, 668, 669], 'non_relocation_difference_offsets': []}
+FDE 0x117ede4 LSDA 0x2625e8 ff9b4d013f00990100009901109c0305c40108d90305f00110970307a00203ab0300d50208bb0300dd024200009f030a980501a903460000ef0309980501ac0405e604007f000000017d01000000000000000000
+rejected 0x2b19f68 0x2aade80
+rejected 0x2b19ff9 0x2aaf040
+peer changes [('0xc8', '0x2aad5d0', '0x2aade80'), ('0x159', '0x2aae3b0', '0x2aaf040'), ('0x1a5', '0x2aad5d0', '0x2aade80')]
+rejected 670 flips, short and long bodies, peer 0x2b1ba90
+slot 0x2b17330 _ZN5tokio7runtime4task3raw17drop_abort_handle17hf85018634438e54aE 128 610e102edec7ee36648259a1a8a35b8ca093cbbd6a958faec26c4d1540c1c582
+0x2b1735b 4 -4 0x2aae3b0 core::ptr::drop_in_place<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<worker::discard::{{closure}}>,tokio::runtime::blocking::schedule::BlockingSchedule>>::h033589c0214dca85
+0x2b17375 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b1737c 2 -4 0x94cff5 assertion failed: prev.ref_count() >= 1
+0x2b17383 2 -4 0x64c5f20 /src/runtime/task/state.rs:502:9
+0x2b1738e 9 -4 0x64df730 core::panicking::panic
+0x2b173a4 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b173ac 4 -4 0x63f0a50 _Unwind_Resume
+0x2b17330 {'bytes': 128, 'raw_equal_bytes': 100, 'relocation_bytes': 28, 'non_relocation_bytes': 100, 'equal_non_relocation_bytes': 100, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [43, 44, 45, 46, 69, 70, 71, 72, 76, 77, 78, 79, 83, 84, 85, 86, 94, 95, 96, 97, 116, 117, 118, 119, 124, 125, 126, 127], 'non_relocation_difference_offsets': []}
+slot 0x2b2dfd0 _ZN5tokio7runtime4task3raw8shutdown17had4f0df6ef4c9e96E 200 0ecb7309d9927fdfa9bf1df0f22c93fee6a32a4cb4e1e89ada1d6cb0d14b858e
+0x2b2e02c 4 -4 0x2b32cf0 tokio::runtime::task::harness::cancel_task::h043ddd36e46fb2e6
+0x2b2e03b 4 -4 0x2b39820 tokio::runtime::task::harness::Harness<T,S>::complete::h9d6242d7b8d9eafc
+0x2b2e043 4 -4 0x2aae3b0 core::ptr::drop_in_place<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<worker::discard::{{closure}}>,tokio::runtime::blocking::schedule::BlockingSchedule>>::h033589c0214dca85
+0x2b2e05d 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b2e064 2 -4 0x94cff5 assertion failed: prev.ref_count() >= 1
+0x2b2e06b 2 -4 0x64c5f20 /src/runtime/task/state.rs:502:9
+0x2b2e076 9 -4 0x64df730 core::panicking::panic
+0x2b2e08c 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b2e094 4 -4 0x63f0a50 _Unwind_Resume
+0x2b2dfd0 {'bytes': 200, 'raw_equal_bytes': 168, 'relocation_bytes': 36, 'non_relocation_bytes': 164, 'equal_non_relocation_bytes': 164, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [92, 93, 107, 108, 115, 116, 117, 118, 141, 142, 143, 144, 148, 149, 150, 151, 155, 156, 157, 158, 166, 167, 168, 169, 188, 189, 190, 191, 196, 197, 198, 199], 'non_relocation_difference_offsets': []}
+one-unit reader length miss 369 a2a675cb265fa4c3633ceda259dd04728c4e1e57b761923a16b6a243943d7fc9
+helper 0x2aade80 208 193 True
+0x2aadee0 9 -4 0x64df4a0 _rjem_sdallocx
+0x2aadeff 9 -4 0x64df4a0 _rjem_sdallocx
+0x2aadf44 9 -4 0x64df4a0 _rjem_sdallocx
+0x2aadf4c 4 -4 0x63f0a50 _Unwind_Resume
+0x2b157c7 9 -4 0x64dfe80 tokio::runtime::task::harness::can_read_output::h49cb0feacf6381d2
+0x2b1587b 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b15896 2 -4 0x6068d2 JoinHandle polled after completion
+0x2b1589d 2 -4 0x644a460 /src/runtime/task/core.rs:427:22
+0x2b158a8 9 -4 0x64df6b8 core::panicking::panic_fmt
+0x2b158de 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b15901 4 -4 0x63f0a50 _Unwind_Resume
+0x2b1590e 4 -4 0x2aade80 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<worker::make::{{closure}}>>>::h1f967e18b8a88604
+0x2b15916 4 -4 0x63f0a50 _Unwind_Resume
+0x2b1591c 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+reader 0x2b157b0 {'bytes': 368, 'raw_equal_bytes': 328, 'relocation_bytes': 40, 'non_relocation_bytes': 328, 'equal_non_relocation_bytes': 328, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [23, 24, 25, 26, 203, 204, 205, 206, 230, 231, 232, 233, 237, 238, 239, 240, 248, 249, 250, 251, 302, 303, 304, 305, 337, 338, 339, 340, 350, 351, 352, 353, 358, 359, 360, 361, 364, 365, 366, 367], 'non_relocation_difference_offsets': []}
+FDE 0x117dc78 LSDA 0x261e4c ff9b2d0127009e0100009e0105830200d90105fe0100e30119d50200fc015c0000d8020aea0201e2020e00007f00000000000000
+rejected 368 flips, short and long bodies and redirected Stage 0x2b1590e 0x2aad5d0
+slot 0x2b2b3f0 _ZN5tokio7runtime4task3raw4poll17h2f53d51036089c5dE 1262 8c35bb5f734750008860ee0c9da1bd40538d18adb07abee4da3eb5bb9f9d8c49
+slot 0x2b2d620 _ZN5tokio7runtime4task3raw8schedule17hc1f2f9cad625eb9cE 21 93a0c27cdaab1f20c910e99e36824cde2aaa6f3d774cb81f6537315a10fa3db6
+0x2b2d631 9 -4 0x64e64c8 <tokio::runtime::blocking::schedule::BlockingSchedule as tokio::runtime::task::Schedule>::schedule::h1bb96f2996d45971
+0x2b2d620 {'bytes': 21, 'raw_equal_bytes': 17, 'relocation_bytes': 4, 'non_relocation_bytes': 17, 'equal_non_relocation_bytes': 17, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [17, 18, 19, 20], 'non_relocation_difference_offsets': []}
+slot 0x2b2d3a0 _ZN5tokio7runtime4task3raw7dealloc17h889cecae9498037fE 68 171c06444000442e331e4224e8b4e27e16f5b78d07d9c8970af14a63eb40ab1c
+0x2b2d3a8 4 -4 0x2aae3b0 core::ptr::drop_in_place<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<worker::discard::{{closure}}>,tokio::runtime::blocking::schedule::BlockingSchedule>>::h033589c0214dca85
+0x2b2d3c2 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b2d3d8 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b2d3e0 4 -4 0x63f0a50 _Unwind_Resume
+0x2b2d3a0 {'bytes': 68, 'raw_equal_bytes': 52, 'relocation_bytes': 16, 'non_relocation_bytes': 52, 'equal_non_relocation_bytes': 52, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [8, 9, 10, 11, 34, 35, 36, 37, 56, 57, 58, 59, 64, 65, 66, 67], 'non_relocation_difference_offsets': []}
+slot 0x2b15f60 _ZN5tokio7runtime4task3raw15try_read_output17ha04de9df4aea4f76E 348 58cedd37a6d21a17bc0c4fb44e59907ced9d206b9e00bc90f74e7753765c3b4f
+0x2b15f79 9 -4 0x64dfe80 tokio::runtime::task::harness::can_read_output::h49cb0feacf6381d2
+0x2b16031 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b1603a 2 -4 0x6068d2 JoinHandle polled after completion
+0x2b16041 2 -4 0x644a460 /src/runtime/task/core.rs:427:22
+0x2b1604c 9 -4 0x64df6b8 core::panicking::panic_fmt
+0x2b1607b 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b1609d 4 -4 0x63f0a50 _Unwind_Resume
+0x2b160aa 4 -4 0x2aad5d0 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<worker::discard::{{closure}}>>>::h7461c1c2743b92f3
+0x2b160b2 4 -4 0x63f0a50 _Unwind_Resume
+0x2b160b8 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2b15f60 {'bytes': 348, 'raw_equal_bytes': 308, 'relocation_bytes': 40, 'non_relocation_bytes': 308, 'equal_non_relocation_bytes': 308, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [25, 26, 27, 28, 209, 210, 211, 212, 218, 219, 220, 221, 225, 226, 227, 228, 236, 237, 238, 239, 283, 284, 285, 286, 317, 318, 319, 320, 330, 331, 332, 333, 338, 339, 340, 341, 344, 345, 346, 347], 'non_relocation_difference_offsets': []}
+slot 0x2b19ea0 _ZN5tokio7runtime4task3raw21drop_join_handle_slow17h220487c5ef9de7b0E 670 df6789516450f7df807d42a6a186b4b3028b1497e5df83acbb3f148b87c6f3e8
+0x2b19efb 22 -4 -0x1130 tokio::runtime::context::CONTEXT::{{constant}}::{{closure}}::__RUST_STD_INTERNAL_VAL::h93f7be9a9c6b3fc5
+0x2b19f23 2 -4 0x94cfc6 assertion failed: snapshot.is_join_interested()
+0x2b19f2a 2 -4 0x64c5f08 /src/runtime/task/state.rs:387:13
+0x2b19f35 9 -4 0x64df730 core::panicking::panic
+0x2b19f3c 2 -4 0x5cdf410 std::sys::thread_local::native::eager::destroy::hb9bc613ce5d755b2
+0x2b19f45 9 -4 0x64e0510 std::sys::thread_local::destructors::linux_like::register
+0x2b19f68 4 -4 0x2aad5d0 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<worker::discard::{{closure}}>>>::h7461c1c2743b92f3
+0x2b19f93 2 -4 0x5cdf410 std::sys::thread_local::native::eager::destroy::hb9bc613ce5d755b2
+0x2b19f9c 9 -4 0x64e0510 std::sys::thread_local::destructors::linux_like::register
+0x2b19ff9 4 -4 0x2aae3b0 core::ptr::drop_in_place<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<worker::discard::{{closure}}>,tokio::runtime::blocking::schedule::BlockingSchedule>>::h033589c0214dca85
+0x2b1a01a 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b1a021 2 -4 0x94cff5 assertion failed: prev.ref_count() >= 1
+0x2b1a028 2 -4 0x64c5f20 /src/runtime/task/state.rs:502:9
+0x2b1a033 9 -4 0x64df730 core::panicking::panic
+0x2b1a045 4 -4 0x2aad5d0 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<worker::discard::{{closure}}>>>::h7461c1c2743b92f3
+0x2b1a057 4 -4 0x63f0a50 _Unwind_Resume
+0x2b1a06d 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b1a075 4 -4 0x63f0a50 _Unwind_Resume
+0x2b1a094 9 -4 0x64e18e0 <tokio::runtime::task::core::TaskIdGuard as core::ops::drop::Drop>::drop::h2d07d5cd17299103
+0x2b1a09d 9 -4 0x64dfe88 __rustc::__rust_panic_cleanup
+0x2b1a0a4 9 -4 0x64dfe90 std::panicking::panic_count::GLOBAL_PANIC_COUNT
+0x2b1a0b4 23 0 -0x460 std::panicking::panic_count::LOCAL_PANIC_COUNT::{K#0}::{closure#1}::__RUST_STD_INTERNAL_VAL
+0x2b1a0bf 23 8 -0x458 std::panicking::panic_count::LOCAL_PANIC_COUNT::{K#0}::{closure#1}::__RUST_STD_INTERNAL_VAL
+0x2b1a0fd 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b1a13a 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2b19ea0 {'bytes': 670, 'raw_equal_bytes': 567, 'relocation_bytes': 103, 'non_relocation_bytes': 567, 'equal_non_relocation_bytes': 567, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [88, 89, 90, 91, 92, 93, 94, 131, 132, 133, 134, 138, 139, 140, 141, 149, 150, 151, 152, 156, 157, 158, 159, 165, 166, 167, 168, 200, 201, 202, 203, 243, 244, 245, 246, 252, 253, 254, 255, 345, 346, 347, 348, 378, 379, 380, 381, 385, 386, 387, 388, 392, 393, 394, 395, 403, 404, 405, 406, 421, 422, 423, 424, 439, 440, 441, 442, 461, 462, 463, 464, 469, 470, 471, 472, 500, 501, 502, 503, 509, 510, 511, 512, 516, 517, 518, 519, 532, 533, 534, 535, 543, 544, 545, 546, 605, 606, 607, 608, 666, 667, 668, 669], 'non_relocation_difference_offsets': []}
+FDE 0x117ede4 LSDA 0x2625e8 ff9b4d013f00990100009901109c0305c40108d90305f00110970307a00203ab0300d50208bb0300dd024200009f030a980501a903460000ef0309980501ac0405e604007f000000017d01000000000000000000
+rejected 0x2b19f68 0x2aade80
+rejected 0x2b19ff9 0x2aaf040
+peer changes [('0xc8', '0x2aad5d0', '0x2aade80'), ('0x159', '0x2aae3b0', '0x2aaf040'), ('0x1a5', '0x2aad5d0', '0x2aade80')]
+rejected 670 flips, short and long bodies, peer 0x2b1ba90
+slot 0x2b17330 _ZN5tokio7runtime4task3raw17drop_abort_handle17hf85018634438e54aE 128 610e102edec7ee36648259a1a8a35b8ca093cbbd6a958faec26c4d1540c1c582
+0x2b1735b 4 -4 0x2aae3b0 core::ptr::drop_in_place<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<worker::discard::{{closure}}>,tokio::runtime::blocking::schedule::BlockingSchedule>>::h033589c0214dca85
+0x2b17375 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b1737c 2 -4 0x94cff5 assertion failed: prev.ref_count() >= 1
+0x2b17383 2 -4 0x64c5f20 /src/runtime/task/state.rs:502:9
+0x2b1738e 9 -4 0x64df730 core::panicking::panic
+0x2b173a4 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b173ac 4 -4 0x63f0a50 _Unwind_Resume
+0x2b17330 {'bytes': 128, 'raw_equal_bytes': 100, 'relocation_bytes': 28, 'non_relocation_bytes': 100, 'equal_non_relocation_bytes': 100, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [43, 44, 45, 46, 69, 70, 71, 72, 76, 77, 78, 79, 83, 84, 85, 86, 94, 95, 96, 97, 116, 117, 118, 119, 124, 125, 126, 127], 'non_relocation_difference_offsets': []}
+slot 0x2b2dfd0 _ZN5tokio7runtime4task3raw8shutdown17had4f0df6ef4c9e96E 200 0ecb7309d9927fdfa9bf1df0f22c93fee6a32a4cb4e1e89ada1d6cb0d14b858e
+0x2b2e02c 4 -4 0x2b32cf0 tokio::runtime::task::harness::cancel_task::h043ddd36e46fb2e6
+0x2b2e03b 4 -4 0x2b39820 tokio::runtime::task::harness::Harness<T,S>::complete::h9d6242d7b8d9eafc
+0x2b2e043 4 -4 0x2aae3b0 core::ptr::drop_in_place<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<worker::discard::{{closure}}>,tokio::runtime::blocking::schedule::BlockingSchedule>>::h033589c0214dca85
+0x2b2e05d 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b2e064 2 -4 0x94cff5 assertion failed: prev.ref_count() >= 1
+0x2b2e06b 2 -4 0x64c5f20 /src/runtime/task/state.rs:502:9
+0x2b2e076 9 -4 0x64df730 core::panicking::panic
+0x2b2e08c 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b2e094 4 -4 0x63f0a50 _Unwind_Resume
+0x2b2dfd0 {'bytes': 200, 'raw_equal_bytes': 168, 'relocation_bytes': 36, 'non_relocation_bytes': 164, 'equal_non_relocation_bytes': 164, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [92, 93, 107, 108, 115, 116, 117, 118, 141, 142, 143, 144, 148, 149, 150, 151, 155, 156, 157, 158, 166, 167, 168, 169, 188, 189, 190, 191, 196, 197, 198, 199], 'non_relocation_difference_offsets': []}
+one-unit reader length miss 369 a2a675cb265fa4c3633ceda259dd04728c4e1e57b761923a16b6a243943d7fc9
+helper 0x2aade80 208 193 True
+0x2aadee0 9 -4 0x64df4a0 _rjem_sdallocx
+0x2aadeff 9 -4 0x64df4a0 _rjem_sdallocx
+0x2aadf44 9 -4 0x64df4a0 _rjem_sdallocx
+0x2aadf4c 4 -4 0x63f0a50 _Unwind_Resume
+0x2b157c7 9 -4 0x64dfe80 tokio::runtime::task::harness::can_read_output::h49cb0feacf6381d2
+0x2b1587b 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b15896 2 -4 0x6068d2 JoinHandle polled after completion
+0x2b1589d 2 -4 0x644a460 /src/runtime/task/core.rs:427:22
+0x2b158a8 9 -4 0x64df6b8 core::panicking::panic_fmt
+0x2b158de 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b15901 4 -4 0x63f0a50 _Unwind_Resume
+0x2b1590e 4 -4 0x2aade80 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<worker::make::{{closure}}>>>::h1f967e18b8a88604
+0x2b15916 4 -4 0x63f0a50 _Unwind_Resume
+0x2b1591c 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+reader 0x2b157b0 {'bytes': 368, 'raw_equal_bytes': 328, 'relocation_bytes': 40, 'non_relocation_bytes': 328, 'equal_non_relocation_bytes': 328, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [23, 24, 25, 26, 203, 204, 205, 206, 230, 231, 232, 233, 237, 238, 239, 240, 248, 249, 250, 251, 302, 303, 304, 305, 337, 338, 339, 340, 350, 351, 352, 353, 358, 359, 360, 361, 364, 365, 366, 367], 'non_relocation_difference_offsets': []}
+FDE 0x117dc78 LSDA 0x261e4c ff9b2d0127009e0100009e0105830200d90105fe0100e30119d50200fc015c0000d8020aea0201e2020e00007f00000000000000
+rejected 368 flips, short and long bodies and redirected Stage 0x2b1590e 0x2aad5d0
+bodies.bin 725c4f37bbd382616f4e4efac05a2a0e28d4bb74f92f4797b49b19357d23bc13
+census.json 531d2c3c430aef79278f44b67444a2b78e352de917a3fe9352ec7f83412bdaae

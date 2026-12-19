@@ -1,0 +1,497 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "task_table": 105161024,
+  "slot_identities": [
+    [
+      45265904,
+      "_ZN5tokio7runtime4task3raw4poll17h2f53d51036089c5dE",
+      "8c35bb5f734750008860ee0c9da1bd40538d18adb07abee4da3eb5bb9f9d8c49"
+    ],
+    [
+      45274656,
+      "_ZN5tokio7runtime4task3raw8schedule17hc1f2f9cad625eb9cE",
+      "93a0c27cdaab1f20c910e99e36824cde2aaa6f3d774cb81f6537315a10fa3db6"
+    ],
+    [
+      45274016,
+      "_ZN5tokio7runtime4task3raw7dealloc17h889cecae9498037fE",
+      "171c06444000442e331e4224e8b4e27e16f5b78d07d9c8970af14a63eb40ab1c"
+    ],
+    [
+      45178720,
+      "_ZN5tokio7runtime4task3raw15try_read_output17ha04de9df4aea4f76E",
+      "58cedd37a6d21a17bc0c4fb44e59907ced9d206b9e00bc90f74e7753765c3b4f"
+    ],
+    [
+      45194912,
+      "_ZN5tokio7runtime4task3raw21drop_join_handle_slow17h220487c5ef9de7b0E",
+      "df6789516450f7df807d42a6a186b4b3028b1497e5df83acbb3f148b87c6f3e8"
+    ],
+    [
+      45183792,
+      "_ZN5tokio7runtime4task3raw17drop_abort_handle17hf85018634438e54aE",
+      "610e102edec7ee36648259a1a8a35b8ca093cbbd6a958faec26c4d1540c1c582"
+    ],
+    [
+      45277136,
+      "_ZN5tokio7runtime4task3raw8shutdown17had4f0df6ef4c9e96E",
+      "0ecb7309d9927fdfa9bf1df0f22c93fee6a32a4cb4e1e89ada1d6cb0d14b858e"
+    ]
+  ],
+  "windows_total": 2,
+  "bytes_total": 1038,
+  "raw_equal_bytes": 895,
+  "windows": [
+    {
+      "start": 45176752,
+      "end": 45177120,
+      "offset": 0,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "symbol": "Marker result tokio::runtime::task::harness::Harness<T,S>::try_read_output::hd369502a5c429004",
+      "body_sha256": "4e6bf2aeaeabc8c66c6f03beda8e90f290e219f802a8838e2a0960e5edc17df5",
+      "target_body_sha256": "20d448101b6cfa0d077eccc8620cc8d142476d771a05f62808aed6f3d570ac8a",
+      "relocations": [
+        {
+          "offset": 23,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 203,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 230,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 302,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 350,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 364,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "destinations": [
+        "0x64dfe80",
+        "0x64df4a0",
+        "0x6068d2",
+        "0x644a460",
+        "0x64df6b8",
+        "0x64df4a0",
+        "0x63f0a50",
+        "0x2aade80",
+        "0x63f0a50",
+        "0x64df4c0"
+      ],
+      "names": [
+        "tokio::runtime::task::harness::can_read_output::h49cb0feacf6381d2",
+        "_rjem_sdallocx",
+        "JoinHandle polled after completion",
+        "/src/runtime/task/core.rs:427:22",
+        "core::panicking::panic_fmt",
+        "_rjem_sdallocx",
+        "_Unwind_Resume",
+        "core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<worker::make::{{closure}}>>>::h1f967e18b8a88604",
+        "_Unwind_Resume",
+        "core::panicking::panic_in_cleanup"
+      ],
+      "exception_table": "ff9b2d0127009e0100009e0105830200d90105fe0100e30119d50200fc015c0000d8020aea0201e2020e00007f00000000000000",
+      "cie": 17028612,
+      "fde": 18340984,
+      "lsda": 2498124,
+      "bytes": 368,
+      "raw_equal_bytes": 328,
+      "relocation_bytes": 40,
+      "non_relocation_bytes": 328,
+      "equal_non_relocation_bytes": 328,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        23,
+        24,
+        25,
+        26,
+        203,
+        204,
+        205,
+        206,
+        230,
+        231,
+        232,
+        233,
+        237,
+        238,
+        239,
+        240,
+        248,
+        249,
+        250,
+        251,
+        302,
+        303,
+        304,
+        305,
+        337,
+        338,
+        339,
+        340,
+        350,
+        351,
+        352,
+        353,
+        358,
+        359,
+        360,
+        361,
+        364,
+        365,
+        366,
+        367
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "start": 45194912,
+      "end": 45195582,
+      "offset": 368,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "symbol": "Marker discard tokio::runtime::task::raw::drop_join_handle_slow::h220487c5ef9de7b0",
+      "body_sha256": "df6789516450f7df807d42a6a186b4b3028b1497e5df83acbb3f148b87c6f3e8",
+      "target_body_sha256": "407286e8056982a5ffbb5aa0066dcca1f3b0ee00026da56d3f5caccc12ea9d10",
+      "relocations": [
+        {
+          "offset": 91,
+          "type": 22,
+          "addend": -4,
+          "relaxation": "gottpoff-ie-le"
+        },
+        {
+          "offset": 131,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 138,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 165,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 252,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 378,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 392,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 403,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 421,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 439,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 461,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 469,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 500,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 509,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 516,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 532,
+          "type": 23,
+          "addend": 0,
+          "tls_offset": -1120
+        },
+        {
+          "offset": 543,
+          "type": 23,
+          "addend": 8,
+          "tls_offset": -1120
+        },
+        {
+          "offset": 605,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 666,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "destinations": [
+        "-0x1130",
+        "0x94cfc6",
+        "0x64c5f08",
+        "0x64df730",
+        "0x5cdf410",
+        "0x64e0510",
+        "0x2aad5d0",
+        "0x5cdf410",
+        "0x64e0510",
+        "0x2aae3b0",
+        "0x64df4a0",
+        "0x94cff5",
+        "0x64c5f20",
+        "0x64df730",
+        "0x2aad5d0",
+        "0x63f0a50",
+        "0x64df4a0",
+        "0x63f0a50",
+        "0x64e18e0",
+        "0x64dfe88",
+        "0x64dfe90",
+        "-0x460",
+        "-0x458",
+        "0x64df4a0",
+        "0x64df4c0"
+      ],
+      "names": [
+        "tokio::runtime::context::CONTEXT::{{constant}}::{{closure}}::__RUST_STD_INTERNAL_VAL::h93f7be9a9c6b3fc5",
+        "assertion failed: snapshot.is_join_interested()",
+        "/src/runtime/task/state.rs:387:13",
+        "core::panicking::panic",
+        "std::sys::thread_local::native::eager::destroy::hb9bc613ce5d755b2",
+        "std::sys::thread_local::destructors::linux_like::register",
+        "core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<worker::discard::{{closure}}>>>::h7461c1c2743b92f3",
+        "std::sys::thread_local::native::eager::destroy::hb9bc613ce5d755b2",
+        "std::sys::thread_local::destructors::linux_like::register",
+        "core::ptr::drop_in_place<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<worker::discard::{{closure}}>,tokio::runtime::blocking::schedule::BlockingSchedule>>::h033589c0214dca85",
+        "_rjem_sdallocx",
+        "assertion failed: prev.ref_count() >= 1",
+        "/src/runtime/task/state.rs:502:9",
+        "core::panicking::panic",
+        "core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<worker::discard::{{closure}}>>>::h7461c1c2743b92f3",
+        "_Unwind_Resume",
+        "_rjem_sdallocx",
+        "_Unwind_Resume",
+        "<tokio::runtime::task::core::TaskIdGuard as core::ops::drop::Drop>::drop::h2d07d5cd17299103",
+        "__rustc::__rust_panic_cleanup",
+        "std::panicking::panic_count::GLOBAL_PANIC_COUNT",
+        "std::panicking::panic_count::LOCAL_PANIC_COUNT::{K#0}::{closure#1}::__RUST_STD_INTERNAL_VAL",
+        "std::panicking::panic_count::LOCAL_PANIC_COUNT::{K#0}::{closure#1}::__RUST_STD_INTERNAL_VAL",
+        "_rjem_sdallocx",
+        "core::panicking::panic_in_cleanup"
+      ],
+      "exception_table": "ff9b4d013f00990100009901109c0305c40108d90305f00110970307a00203ab0300d50208bb0300dd024200009f030a980501a903460000ef0309980501ac0405e604007f000000017d01000000000000000000",
+      "cie": 17028612,
+      "fde": 18345444,
+      "lsda": 2500072,
+      "bytes": 670,
+      "raw_equal_bytes": 567,
+      "relocation_bytes": 103,
+      "non_relocation_bytes": 567,
+      "equal_non_relocation_bytes": 567,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        131,
+        132,
+        133,
+        134,
+        138,
+        139,
+        140,
+        141,
+        149,
+        150,
+        151,
+        152,
+        156,
+        157,
+        158,
+        159,
+        165,
+        166,
+        167,
+        168,
+        200,
+        201,
+        202,
+        203,
+        243,
+        244,
+        245,
+        246,
+        252,
+        253,
+        254,
+        255,
+        345,
+        346,
+        347,
+        348,
+        378,
+        379,
+        380,
+        381,
+        385,
+        386,
+        387,
+        388,
+        392,
+        393,
+        394,
+        395,
+        403,
+        404,
+        405,
+        406,
+        421,
+        422,
+        423,
+        424,
+        439,
+        440,
+        441,
+        442,
+        461,
+        462,
+        463,
+        464,
+        469,
+        470,
+        471,
+        472,
+        500,
+        501,
+        502,
+        503,
+        509,
+        510,
+        511,
+        512,
+        516,
+        517,
+        518,
+        519,
+        532,
+        533,
+        534,
+        535,
+        543,
+        544,
+        545,
+        546,
+        605,
+        606,
+        607,
+        608,
+        666,
+        667,
+        668,
+        669
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+56565c96679c592bdcb7ba7720d07813049fa9e4ee8e4bac89980af4fb14366b  research/work-items/RE-005-i3912-csigner-pretty/driver.rs
+pretty
+0000000000434192 0000000000001121 t <tagged_arm_rmp::signer::CSignerAction as serde_core::ser::Serialize>::serialize::<serde::private::ser::TaggedSerializer<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>>
+control
+0000000000434096 0000000000001121 t <tagged_arm_rmp::signer::CSignerAction as serde_core::ser::Serialize>::serialize::<serde::private::ser::TaggedSerializer<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>>
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+56565c96679c592bdcb7ba7720d07813049fa9e4ee8e4bac89980af4fb14366b  research/work-items/RE-005-i3912-csigner-pretty/driver.rs
+pretty
+0000000000434192 0000000000001121 t <tagged_arm_rmp::signer::CSignerAction as serde_core::ser::Serialize>::serialize::<serde::private::ser::TaggedSerializer<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>>
+control
+0000000000434096 0000000000001121 t <tagged_arm_rmp::signer::CSignerAction as serde_core::ser::Serialize>::serialize::<serde::private::ser::TaggedSerializer<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>>
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1121 4d3c0c23ca18e2469f86316c64aabd4aef88b618a68747037b80ad8ee78e54ad
+Without struct variant root 487 differences starting at 82
+0x46da510 999 of 1121 raw, 993 of 993 outside RELA, CFI and 97 LSDA bytes equal
+0x471c540 target 924 compiled 691 differences extent mismatch
+0x471d200 target 595 compiled 670 differences extent mismatch
+0x459eb40 target 295 compiled 295 differences []
+0x43bc0c0 target 100 compiled 88 differences extent mismatch
+0x45a08d0 target 279 compiled 615 differences extent mismatch
+0x3d90d10 target 1005 compiled 1101 differences extent mismatch
+0x467e840 target 568 compiled 244 differences extent mismatch
+0x141e251 target 19 compiled 19 differences []
+0x46ecd10 target 1005 compiled 1101 differences extent mismatch
+0x1680cab target 20 compiled 20 differences []
+0x46eb8b0 target 192 compiled 176 differences extent mismatch
+One bit per byte tested. Masked mutations change resolved operands. Both length controls rejected.
