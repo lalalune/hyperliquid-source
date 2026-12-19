@@ -1,0 +1,17 @@
+[
+ {
+  "role": "async fn future awaiting a 4 KiB inner future while it holds an argument record (Vec<u32> and a u32 set)",
+  "rust_type": "g7::f::{{closure}} (async fn f(s: S, k: u64, j: [u64; 2]) -> u64)",
+  "codegen_units": 1,
+  "symbol": "drop_in_place\\$LT\\$m..g7..f..\\$u7b\\$\\$u7b\\$closure",
+  "bytes": 148,
+  "addresses": [
+   {
+    "start": "0x5a3f2b0",
+    "component": "node-runtime",
+    "dependency": "rust-core",
+    "owner_evidence": "only caller 0x5a82670 (node/src/gossip_config.rs:103, node-runtime by RE-001); out-of-line callees 0x5a509e0 (registered Vec32Tail drop) and 0x5249e80 (BTreeMap drop)"
+   }
+  ]
+ }
+]
