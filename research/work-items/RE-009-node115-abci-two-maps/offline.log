@@ -1,0 +1,21 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 --edition=2024 --cfg small_payload --emit=obj -O -Coverflow-checks=true -Ccodegen-units=4 -Clto=thin -Cllvm-args=-threads=2
+Rust tests passed at opt-level 0
+Rust tests passed at opt-level 3
+0x2392310 475 raw 443 outside 439 fields 9 placed 475 peers 47 hits 2 unwind []
+0x2330440 5 raw 2 outside 1 fields 1 placed 5 peers 543 hits 321 unwind []
+0x2d4fbc0 81 raw 73 outside 73 fields 2 placed 81 peers 227 hits 85 unwind []
+0x23303f0 77 raw 69 outside 69 fields 2 placed 77 peers 244 hits 160 unwind []
+0x2392310 475 raw 443 outside 439 fields 9 placed 475 peers 47 hits 2 unwind []
+0x2330440 5 raw 2 outside 1 fields 1 placed 5 peers 543 hits 321 unwind []
+0x2d4fbc0 81 raw 73 outside 73 fields 2 placed 81 peers 227 hits 85 unwind []
+0x23303f0 77 raw 69 outside 69 fields 2 placed 77 peers 244 hits 160 unwind []
+upper pair 0x5106a30 / 0x5869e80 has the same unplaced bodies 5137f71977ecbc5a44a44d06020d1e781ab3398286f7ef137cd4403444c18d15
+count one 487 787117c3e45aedff3e1fa6610cb20c74af3200231e605d29e162f3d53acf4107

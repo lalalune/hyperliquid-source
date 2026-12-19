@@ -1,0 +1,22 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 --edition=2024 --cfg small_payload --emit=obj -O -Coverflow-checks=true -Ccodegen-units=4 -Clto=thin -Cllvm-args=-threads=2
+Rust tests passed at opt-level 0
+Rust tests passed at opt-level 3
+0x24578e0 357 raw 328 outside 325 fields 8 placed 357 peers 124 hits 2 unwind []
+0x2607560 114 raw 106 outside 106 fields 2 placed 114 peers 2392 hits 10 unwind []
+0x26075e0 471 raw 432 outside 431 fields 10 placed 471 peers 91 hits 3 unwind []
+0x26304c0 458 raw 458 outside 458 fields 0 placed 458 peers 51 hits 3 unwind ['cfa']
+0x262f860 1312 raw 1312 outside 1312 fields 0 placed 1312 peers 5 hits 2 unwind []
+0x24578e0 357 raw 328 outside 325 fields 8 placed 357 peers 124 hits 2 unwind []
+0x2607560 114 raw 106 outside 106 fields 2 placed 114 peers 2392 hits 10 unwind []
+0x26075e0 471 raw 432 outside 431 fields 10 placed 471 peers 91 hits 3 unwind []
+0x26304c0 458 raw 458 outside 458 fields 0 placed 458 peers 51 hits 3 unwind ['cfa']
+0x262f860 1312 raw 1312 outside 1312 fields 0 placed 1312 peers 5 hits 2 unwind []
+swapped tail 357 27b3b2cc89ca8bd3f0d2bb80fe1f5cd6a96728e6ffa93f2771f5cab14d426ce4
