@@ -6,11 +6,11 @@ compiled functions with complete functions of hl-node #115 (SHA-256 `a6e2897c...
 
 | Result | Count |
 |---|---|
-| Complete functions equal outside relocation fields | 215 (170,881 bytes) |
-| Bytes also equal without masking | 158,687 |
-| Distinct compiled bodies | 115 |
+| Complete functions equal outside relocation fields | 216 (171,810 bytes) |
+| Bytes also equal without masking | 159,550 |
+| Distinct compiled bodies | 116 |
 | Functions where several K, V pairs compile to the same code | 46 |
-| Callees whose own compiled body was compared / is equal | 1,283 / 983 |
+| Callees whose own compiled body was compared / is equal | 1,289 / 987 |
 
 Each function has the length of a complete `.eh_frame` function, the same bytes outside its relocation fields, and
 operands that name the right kind of object: constants, strings and jump tables are compared by content, calls must land
