@@ -1,0 +1,53 @@
+same limit_to_trigger 9 ops 66 lines 41892 instructions
+same trigger_to_trigger 9 ops 55 lines 43523 instructions
+same trigger_to_limit 8 ops 68 lines 97900 instructions
+same client_ids 11 ops 103 lines 68381 instructions
+same duplicates 7 ops 66 lines 59550 instructions
+same reduce_only 10 ops 115 lines 102930 instructions
+same conversion 9 ops 52 lines 22008 instructions
+same cancel 11 ops 100 lines 44609 instructions
+same cap 11 ops 69 lines 51665 instructions
+same clock 6 ops 29 lines 32212 instructions
+same many 19 ops 306 lines 147055 instructions
+same random_0 18 ops 150 lines 60777 instructions
+same random_1 12 ops 122 lines 45180 instructions
+same random_2 12 ops 218 lines 114202 instructions
+same random_3 18 ops 301 lines 87452 instructions
+same random_4 24 ops 359 lines 135259 instructions
+same random_5 12 ops 73 lines 32161 instructions
+same random_6 12 ops 112 lines 33127 instructions
+same random_7 12 ops 93 lines 30331 instructions
+same random_8 18 ops 269 lines 124704 instructions
+same random_9 18 ops 206 lines 69398 instructions
+same random_10 24 ops 359 lines 132051 instructions
+same random_11 12 ops 100 lines 49614 instructions
+same random_12 18 ops 218 lines 77945 instructions
+same random_13 18 ops 192 lines 84275 instructions
+same random_14 24 ops 298 lines 167398 instructions
+same random_15 18 ops 229 lines 63688 instructions
+same random_16 24 ops 337 lines 158345 instructions
+same random_17 18 ops 147 lines 40589 instructions
+same random_18 24 ops 143 lines 55846 instructions
+same random_19 24 ops 265 lines 108355 instructions
+same random_20 12 ops 144 lines 86884 instructions
+same random_21 12 ops 134 lines 46188 instructions
+same random_22 12 ops 104 lines 37053 instructions
+same random_23 24 ops 232 lines 60005 instructions
+control jump 0x58f9f4d inverted (shared lookup): limit_to_trigger stops write outside stack and heap: 0x5937dea; trigger_to_trigger same; trigger_to_limit same; client_ids same; cancel same; cap same
+control jump 0x58f9f71 inverted (shared lookup): limit_to_trigger differs; trigger_to_trigger differs; trigger_to_limit differs; client_ids differs; cancel same; cap differs
+control jump 0x58f9e66 inverted (shared lookup): limit_to_trigger differs; trigger_to_trigger differs; trigger_to_limit differs; client_ids differs; cancel same; cap differs
+control jump 0x58f9eb0 inverted (shared lookup): limit_to_trigger differs; trigger_to_trigger differs; trigger_to_limit differs; client_ids differs; cancel differs; cap stops open-order row
+control jump 0x5900231 inverted (copy of 0x58fc931): limit_to_trigger stops stored flags; trigger_to_trigger stops high byte register at 0x593b51d; trigger_to_limit stops high byte register at 0x593b51d; client_ids stops stored flags; cancel stops write outside stack and heap: 0x59370ca; cap stops high byte register at 0x593b51d
+control jump 0x58fc931 inverted (original only): limit_to_trigger same; trigger_to_trigger same; trigger_to_limit same; client_ids same; cancel same; cap same
+control jump 0x59002f0 inverted (copy of 0x58fc9f0): limit_to_trigger differs; trigger_to_trigger differs; trigger_to_limit differs; client_ids differs; cancel differs; cap stops open-order row
+control jump 0x58fc9f0 inverted (original only): limit_to_trigger same; trigger_to_trigger same; trigger_to_limit same; client_ids same; cancel same; cap same
+control fields at the original offsets: limit_to_trigger stops unmodelled indirect call at 0x5c8198d; trigger_to_trigger stops read of skipped exchange bytes +0x978 at 0x5560a7f; trigger_to_limit stops read of skipped exchange bytes +0x978 at 0x5560a7f; client_ids stops unmodelled indirect call at 0x5c8198d; cancel stops read of skipped exchange bytes +0x978 at 0x5560a7f; cap stops read of skipped exchange bytes +0x978 at 0x5560a7f
+sink read 0x3b0 at 0x51f9dc7
+sink read 0x478 at 0x51f9dae
+sink read 0x540 at 0x51f9e98
+sink read 0x6d0 at 0x51cee40
+sink read 0x9f0 at 0x51f9d04
+sequences 35 same 35 operations 530 modify calls 324 stored-order lines 693
+functions executed 299 instructions 2612552 originals executed []
+vectors sha256 91c4df32c7bbc95154533d3c0469725e541140c14f5b10836178dde6df3f1f37
+seconds 16
