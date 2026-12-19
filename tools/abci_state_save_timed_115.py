@@ -150,10 +150,14 @@ def roles_for(image, start):
 # ---------------------------------------------------------------- evaluator with stubs
 
 def f64_bits(x):
+    if type(x) is not float:
+        raise ValueError('f64 bits require an exact float')
     return struct.unpack("<Q", struct.pack("<d", x))[0]
 
 
 def eq_ignore_ascii_case(a, b):
+    if type(a) is not bytes or type(b) is not bytes:
+        raise ValueError('ascii-case equality requires exact bytes operands')
     return len(a) == len(b) and all((x | 0x20 if 0x41 <= x <= 0x5A else x) == (y | 0x20 if 0x41 <= y <= 0x5A else y)
                                     for x, y in zip(a, b))
 
@@ -501,6 +505,8 @@ def tail_rows(case, consts, frame_ts, variant=None):
 
 def last_dot(name):
     """Index of the last '.' scanning down to index 0, or None."""
+    if type(name) is not bytes:
+        raise ValueError('last-dot scan requires an exact bytes name')
     for i in range(len(name) - 1, -1, -1):
         if name[i] == 0x2E:
             return i
@@ -509,6 +515,8 @@ def last_dot(name):
 
 def extension_of(name, variant=None):
     """The extension the body hands to the comparison, or None when it falls back to the default."""
+    if type(name) is not bytes:
+        raise ValueError('extension lookup requires an exact bytes name')
     if len(name) == 2 and name == b".." and variant != "dotdot_allowed":
         return None
     i = last_dot(name)
