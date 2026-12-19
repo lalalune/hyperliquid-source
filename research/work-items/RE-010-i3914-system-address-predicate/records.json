@@ -1,0 +1,359 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "fde": [
+  "0x421a680",
+  "0x421a732"
+ ],
+ "size": 178,
+ "body_sha256": "86d163051d70f09c2eafd1561f64e8e3360f76f8fc4e3f91f117471b1d695578",
+ "instructions": 40,
+ "rip_operands": [
+  {
+   "offset": 9,
+   "mnemonic": "pcmpeqb",
+   "target": "0x451390"
+  },
+  {
+   "offset": 17,
+   "mnemonic": "pcmpeqb",
+   "target": "0x450f20"
+  },
+  {
+   "offset": 129,
+   "mnemonic": "call",
+   "target": "0x64dfb50"
+  },
+  {
+   "offset": 152,
+   "mnemonic": "call",
+   "target": "0x64dfb50"
+  }
+ ],
+ "constants": {
+  "0x450f20": "22222222222222222222222222222222",
+  "0x451390": "22222222000000000000000000000000"
+ },
+ "memcmp_got": "0x64dfb50",
+ "slot": "0x64e7b70",
+ "slot_call_sites": [
+  "0x2c352f4",
+  "0x557975b",
+  "0x557babb"
+ ],
+ "caller_fdes": [
+  "0x2c343b0",
+  "0x55788e0",
+  "0x557ac40"
+ ],
+ "listing": [
+  {
+   "offset": 0,
+   "bytes": "f30f6f07",
+   "text": "movdqu xmm0, xmmword ptr [rdi]"
+  },
+  {
+   "offset": 4,
+   "bytes": "660f6e4f10",
+   "text": "movd xmm1, dword ptr [rdi + 0x10]"
+  },
+  {
+   "offset": 9,
+   "bytes": "660f740dff6c23fc",
+   "text": "pcmpeqb xmm1, xmmword ptr [rip - 0x3dc9301]"
+  },
+  {
+   "offset": 17,
+   "bytes": "660f7405876823fc",
+   "text": "pcmpeqb xmm0, xmmword ptr [rip - 0x3dc9779]"
+  },
+  {
+   "offset": 25,
+   "bytes": "660fdbc1",
+   "text": "pand xmm0, xmm1"
+  },
+  {
+   "offset": 29,
+   "bytes": "660fd7c0",
+   "text": "pmovmskb eax, xmm0"
+  },
+  {
+   "offset": 33,
+   "bytes": "3dffff0000",
+   "text": "cmp eax, 0xffff"
+  },
+  {
+   "offset": 38,
+   "bytes": "747f",
+   "text": "je 0x421a727"
+  },
+  {
+   "offset": 40,
+   "bytes": "53",
+   "text": "push rbx"
+  },
+  {
+   "offset": 41,
+   "bytes": "4883ec30",
+   "text": "sub rsp, 0x30"
+  },
+  {
+   "offset": 45,
+   "bytes": "4889fb",
+   "text": "mov rbx, rdi"
+  },
+  {
+   "offset": 48,
+   "bytes": "c744241000000000",
+   "text": "mov dword ptr [rsp + 0x10], 0"
+  },
+  {
+   "offset": 56,
+   "bytes": "48c744240900000000",
+   "text": "mov qword ptr [rsp + 9], 0"
+  },
+  {
+   "offset": 65,
+   "bytes": "48c744241d00000000",
+   "text": "mov qword ptr [rsp + 0x1d], 0"
+  },
+  {
+   "offset": 74,
+   "bytes": "c744242400000000",
+   "text": "mov dword ptr [rsp + 0x24], 0"
+  },
+  {
+   "offset": 82,
+   "bytes": "c644241c20",
+   "text": "mov byte ptr [rsp + 0x1c], 0x20"
+  },
+  {
+   "offset": 87,
+   "bytes": "48b8000000000001869f",
+   "text": "movabs rax, 0x9f86010000000000"
+  },
+  {
+   "offset": 97,
+   "bytes": "4889442428",
+   "text": "mov qword ptr [rsp + 0x28], rax"
+  },
+  {
+   "offset": 102,
+   "bytes": "c644240820",
+   "text": "mov byte ptr [rsp + 8], 0x20"
+  },
+  {
+   "offset": 107,
+   "bytes": "48c744241400000000",
+   "text": "mov qword ptr [rsp + 0x14], 0"
+  },
+  {
+   "offset": 116,
+   "bytes": "488d7c2408",
+   "text": "lea rdi, [rsp + 8]"
+  },
+  {
+   "offset": 121,
+   "bytes": "ba14000000",
+   "text": "mov edx, 0x14"
+  },
+  {
+   "offset": 126,
+   "bytes": "4889de",
+   "text": "mov rsi, rbx"
+  },
+  {
+   "offset": 129,
+   "bytes": "ff1549542c02",
+   "text": "call qword ptr [rip + 0x22c5449]"
+  },
+  {
+   "offset": 135,
+   "bytes": "85c0",
+   "text": "test eax, eax"
+  },
+  {
+   "offset": 137,
+   "bytes": "7f1f",
+   "text": "jg 0x421a72a"
+  },
+  {
+   "offset": 139,
+   "bytes": "488d74241c",
+   "text": "lea rsi, [rsp + 0x1c]"
+  },
+  {
+   "offset": 144,
+   "bytes": "ba14000000",
+   "text": "mov edx, 0x14"
+  },
+  {
+   "offset": 149,
+   "bytes": "4889df",
+   "text": "mov rdi, rbx"
+  },
+  {
+   "offset": 152,
+   "bytes": "ff1532542c02",
+   "text": "call qword ptr [rip + 0x22c5432]"
+  },
+  {
+   "offset": 158,
+   "bytes": "c1e81f",
+   "text": "shr eax, 0x1f"
+  },
+  {
+   "offset": 161,
+   "bytes": "4883c430",
+   "text": "add rsp, 0x30"
+  },
+  {
+   "offset": 165,
+   "bytes": "5b",
+   "text": "pop rbx"
+  },
+  {
+   "offset": 166,
+   "bytes": "c3",
+   "text": "ret"
+  },
+  {
+   "offset": 167,
+   "bytes": "b001",
+   "text": "mov al, 1"
+  },
+  {
+   "offset": 169,
+   "bytes": "c3",
+   "text": "ret"
+  },
+  {
+   "offset": 170,
+   "bytes": "31c0",
+   "text": "xor eax, eax"
+  },
+  {
+   "offset": 172,
+   "bytes": "4883c430",
+   "text": "add rsp, 0x30"
+  },
+  {
+   "offset": 176,
+   "bytes": "5b",
+   "text": "pop rbx"
+  },
+  {
+   "offset": 177,
+   "bytes": "c3",
+   "text": "ret"
+  }
+ ],
+ "vectors": {
+  "count": 570,
+  "true": 107,
+  "false": 463,
+  "executed_instructions": 40,
+  "sign_only_memcmp_same": true,
+  "file": "src/l1-shared/tests/system_address_vectors.tsv",
+  "file_sha256": "6e49775d69f5d8f1fc0ab45debaf12007a8f85e653db306b392ee7510d0389c1"
+ },
+ "mutation_controls": [
+  {
+   "mutant": "upper bound 0x01869f -> 0x00869f",
+   "changed_vectors": 61
+  },
+  {
+   "mutant": "upper bound prefix 0x20 -> 0x21",
+   "changed_vectors": 216
+  },
+  {
+   "mutant": "lower bound prefix 0x20 -> 0x1f",
+   "changed_vectors": 1
+  },
+  {
+   "mutant": "lower test jg -> jge",
+   "changed_vectors": 1
+  },
+  {
+   "mutant": "upper test shr 31 -> 30",
+   "changed_vectors": 106
+  },
+  {
+   "mutant": "equality arm returns 0",
+   "changed_vectors": 1
+  },
+  {
+   "mutant": "rodata 0x22 byte 3 -> 0x23",
+   "changed_vectors": 2
+  }
+ ],
+ "probe": {
+  "status": "partial, not registered",
+  "source": "probe/src/main.rs",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "comparison": {
+   "size": 178,
+   "extent_match": true,
+   "relocation_fields": [
+    {
+     "offset": 13,
+     "type": 2,
+     "addend": -4,
+     "symbol": ".LCPI0_0"
+    },
+    {
+     "offset": 21,
+     "type": 2,
+     "addend": -4,
+     "symbol": ".LCPI0_1"
+    },
+    {
+     "offset": 131,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcmp"
+    },
+    {
+     "offset": 154,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcmp"
+    }
+   ],
+   "masked_bytes": 16,
+   "raw_equal": 135,
+   "non_relocation_compared": 162,
+   "non_relocation_differences": [
+    85,
+    88,
+    89,
+    90,
+    91,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115
+   ],
+   "relocation_qualified": false,
+   "body_sha256": "2e3b903f979abacc8246ee544d70908e2e113e79fbeaae1aead6a3f77fc9846a",
+   "builds": 2
+  }
+ }
+}

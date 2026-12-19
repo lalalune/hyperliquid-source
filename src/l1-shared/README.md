@@ -13,6 +13,8 @@ reconstructions of the binary-verified #115 L1 shared helpers:
   - `l1-shared-f64-to-decimal-115` (`0x5c43c60`, `0x43099f0` — 13,310 cases)
 - `nonce_set`:
   - `action-wire-nonce-admission-115` (`0x4228080`, `0x4228310`, 19 expanded-window addresses — 29,600 cases, `l1/src/nonce_set.rs`)
+- `system_address`:
+  - `RE-010-i3914-system-address-predicate` (`0x421a680` — 570 vectors executed on the target bytes)
 - `hyperliquidity`:
   - `exchange-hyperliquidity-ladder-115` (`0x3be2a50`, `0x38bddf0`, `0x38bcb80` — 12,000 cases)
   - `exchange-hyperliquidity-seed-115` (`0x38bc000`, `0x38bcaa0` — 12,000 cases, `l1/src/hyperliquidity.rs:360`)

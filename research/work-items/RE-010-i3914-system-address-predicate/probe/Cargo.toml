@@ -1,0 +1,13 @@
+[package]
+name = "system_address_probe"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[workspace]
