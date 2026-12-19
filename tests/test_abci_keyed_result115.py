@@ -495,3 +495,54 @@ class ExactDecodeTransferTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ExactSectionAndSpanOperandsTest(unittest.TestCase):
+    def _sec(self, **kw):
+        row = {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x1000, 'offset': 0, 'size': 0x100}
+        row.update(kw)
+        return row
+
+    def test_require_fixed_rejects_fabricated_expectations(self):
+        data = bytes(range(256))
+        secs = [self._sec()]
+        self.assertEqual(packet.require_fixed(data, secs, 0x1000, '00010203'), b'\x00\x01\x02\x03')
+        self.assertEqual(packet.require_fixed(data, secs, 0x1000, b'\x00\x01'), b'\x00\x01')
+        for bad in (5, [0, 1], '00 01', '', bytearray(b'\x00'), None):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                packet.require_fixed(data, secs, 0x1000, bad)
+        # An int expectation must not fabricate zero bytes that happen to match.
+        with self.assertRaises(ValueError):
+            packet.require_fixed(b'\x00' * 64, secs, 0x1000, 5)
+
+    def test_file_offset_rejects_malformed_sections_and_data(self):
+        data = bytes(range(256))
+        self.assertEqual(packet.file_offset(data, [self._sec()], 0x1000, 4), 0)
+        for bad_data, bad_secs, kw in [
+                ('x' * 256, [self._sec()], {}), (data, [{'name': '.text'}], {}),
+                (data, [self._sec(offset=-4)], {}), (data, [self._sec()], {'executable': 1}),
+                (data, [self._sec(type='1')], {})]:
+            with self.subTest(kw=kw), self.assertRaises(ValueError):
+                packet.file_offset(bad_data, bad_secs, 0x1000, 4, **kw)
+
+    def test_lsda_and_relocation_rows_are_exact(self):
+        sec = self._sec(name='.gcc_except_table', address=0x500, size=5)
+        fde = {'role': 'r', 'start': 0, 'end': 16, 'lsda': 0x500}
+        self.assertEqual(packet.lsda_rows(b'\xff\xff\x01\x00\x00', [sec], fde), [])
+        with self.assertRaises(ValueError):
+            packet.lsda_rows(b'\xff\xff\x01\x00', [self._sec(name='.gcc_except_table', address=0x500, size=0x100)], fde)
+        with self.assertRaises(ValueError):
+            packet.lsda_rows(b'\xff\xff\x01\x00\x00', [sec], dict(fde, start=True))
+        rela = self._sec(name='.rela.dyn', type=4, address=0x2000, offset=-24, size=24)
+        with self.assertRaises(ValueError):
+            packet.relocations(bytes(range(256)), [rela])
+
+    def test_verify_joins_and_tsv_reject_duplicate_or_bool_rows(self):
+        with self.assertRaises(ValueError):
+            packet.verify_joins({'a': True}, [], {}, [], ('0x1',), ('0x1',))
+        dup = [('k', '0x1', 'x', '0x1', '0x2', '0x3', '0x4', '0x5')] * 2
+        with self.assertRaises(ValueError):
+            packet.verify_joins({}, dup, {}, [], ('0x1',), ('0x1',))
+        with self.assertRaises(ValueError):
+            packet.tsv(('a', 'b'), [{'a': 1}])
+        self.assertEqual(packet.tsv(('a',), [('x',)]), b'a\nx\n')
