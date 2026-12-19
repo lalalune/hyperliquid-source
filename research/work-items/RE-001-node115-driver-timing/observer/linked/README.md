@@ -142,6 +142,49 @@ remains 808 vs 909 bytes. The next open question is whether the
 cold path can use the release error copy while preserving the buffer
 split. No ownership, identity or progress gate changes follow.
 
+## Binding the cold open failure at 0x14c3ac0
+
+Reference revision `5b75fa47b95c32c2886c75532a326a384631fcd3`. In the
+[additional four-unit build](failure.rs) the Liner implementation from
+`src/node115-base/src/liner.rs` passes the borrowed path and owned error
+to a cold function in the release module. The outer retention function
+also takes the address of the I/O error destructor. This is a compiler
+experiment. Neither module organization nor retention is inferred as
+original source. The earlier builds and their recorded failures remain
+unchanged.
+
+The [complete comparison](failure.json) checks the two bodies below in
+addition to all eleven above. Both are existing registrations. The new
+evidence is that one linked build satisfies the call and address
+constraints together. It uses the [diagnostic](../../../RE-001-node115-foundation-io-diagnostics/)
+and [liner](../../../RE-001-node115-foundation-liner/) object digests
+and operand destinations as independent expectations.
+
+| Target | Function | Bytes | Object raw | Linked raw | Fixed |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 0x14c3ac0 | Open failure | 103 | 74 | 71 | 71 |
+| 0x1500960 | Borrowed name display | 23 | 19 | 19 | 19 |
+
+The call at 0x14c3a57 enters the diagnostic. Its unwind call at
+0x14c3b14 now reaches the same 209-byte destructor as 0x154f2a0.
+Redirecting either to the equal-sized buffer error copy fails. The
+diagnostic takes 0x1500960 by address at 0x14c3acf. That formatter
+jumps through 0x64df720 to 0x167fa70. The other slots select I/O
+error display, panic formatting and cleanup panic. The six format
+bytes at 0x4304a5 agree. The panic Location differs. The two records
+are checked separately against their files and line and column,
+including `base/src/liner.rs` 75:29 at 0x63f8e10 in the node.
+
+[Replay](failure.log) covers 13 FDEs and 2,339 bytes once, including
+1,978 raw object and 1,983 raw linked equal bytes. All 1,959 fixed
+bytes, 95 four-byte fields, 20 internal references (including the
+formatter address), fixed frame payloads and 288 LSDA bytes check.
+Each target byte flip, extension and truncation is rejected. The
+constructor remains 808 vs 909. The display and error destructors
+stay dependencies. This result changes no denominator or gate.
+Nested sysroot code, the differing Location, observer construction,
+CIEs and whole-image layout remain open.
+
 ## Reproduce
 
 Use the [driver packet](../../README.md) tool versions and its two
@@ -158,6 +201,8 @@ for x in a b; do
     python3 -B "$p/bind.py" "$w/split-$x" --split | diff -u "$p/split.log" -
     bash "$p/build.sh" "$w/deps-$x" "$w/twins-$x" twins
     python3 -B "$p/bind.py" "$w/twins-$x" --twins | diff -u "$p/twins.log" -
+    bash "$p/build.sh" "$w/deps-$x" "$w/failure-$x" failure
+    python3 -B "$p/bind.py" "$w/failure-$x" --failure | diff -u "$p/failure.log" -
 done
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```

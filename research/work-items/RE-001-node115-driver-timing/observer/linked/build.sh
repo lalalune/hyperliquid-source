@@ -13,9 +13,10 @@ done
 source="$p/observer.rs"
 flags=(-Ccodegen-units=1)
 if [[ ${3:-} == split ]]; then flags=(--cfg split -Ccodegen-units=3); fi
-if [[ ${3:-} == twins ]]; then
+if [[ ${3:-} == twins || ${3:-} == failure ]]; then
     source="$p/twins.rs"
     flags=(--crate-name observer -Ccodegen-units=4)
+    if [[ $3 == failure ]]; then source="$p/failure.rs"; fi
 fi
 rustc +1.95.0 --edition=2024 -O -Coverflow-checks=yes -Clto=thin -Csave-temps \
     --crate-type=cdylib "${flags[@]}" --out-dir "$2" "${deps[@]}" -L "dependency=$lib" "$source"
