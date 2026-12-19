@@ -1,0 +1,55 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ CARGO_TARGET_DIR=<target> RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path harness/Cargo.toml
+   Compiling thiserror v2.0.21
+   Compiling thiserror-impl v2.0.21
+    Finished `release` profile [optimized] target(s) in 1m 16s
+$ census.py --generate <target>/x86_64-unknown-linux-gnu/release/deps
+{'window_count': 1, 'total_bytes': 256, 'raw_equal_bytes': 224, 'unique_bodies': 1, 'callee_rows': {'equal outside relocations': 2, 'not compared': 1}}
+$ CARGO_TARGET_DIR=<target> census.py --verify --rebuild
+    Finished `release` profile [optimized] target(s) in 0.19s
+VERIFIED: 1 FDEs, 256 B (224 raw-equal), every body rebuilt
+$ drop_in_place sizes in <target>/release/hl_i11389_revm_outcome (bytes, symbol without hash)
+239 _ZN4core3ptr70drop_in_place$LT$alloc..vec..Vec$LT$alloy_primitives..log..Log$GT$$GT$
+256 _ZN4core3ptr84drop_in_place$LT$revm_interpreter..interpreter_action..call_outcome..CallOutcome$GT$
+288 _ZN4core3ptr58drop_in_place$LT$revm_handler..frame_data..FrameResult$GT$
+57 _ZN4core3ptr47drop_in_place$LT$alloy_primitives..log..Log$GT$
+$ insn_diff.py 0x4357a90 0x4357b90 <target>/release/hl_i11389_revm_outcome CallOutcome$GT$17 4   (registered by this packet)
+_ZN4core3ptr84drop_in_place$LT$revm_interpreter..interpreter_action..call_outcome..CallOutcome$GT$: target 256 B, built 256 B
+
+instructions: target 78, built 78, equal in place 78
+$ insn_diff.py 0x4357180 0x435726f <target>/release/hl_i11389_revm_outcome Vec$LT$alloy_primitives..log..Log 4   (callee, already registered as node115-alt-decode13-4357180)
+_ZN4core3ptr70drop_in_place$LT$alloc..vec..Vec$LT$alloy_primitives..log..Log$GT$$GT$: target 239 B, built 239 B
+
+instructions: target 75, built 75, equal in place 75
+$ insn_diff.py 0x43565a0 0x43565c2 <target>/release/hl_i11389_revm_outcome FrameResult 6   (0x43565a0 tail-calls 0x4357a90; not matched, ours inlines CallOutcome drop)
+_ZN4core3ptr58drop_in_place$LT$revm_handler..frame_data..FrameResult$GT$: target 34 B, built 288 B
+@@ -0,0 +1,6 @@
++push   r15
++push   r14
++push   r13
++push   r12
++push   rbx
+instructions: target 10, built 93, equal in place 0
+--- negative controls (copies of the harness in <ctl>, built the same way) ---
+$ control default-units: codegen-units line removed from Cargo.toml
+   Compiling thiserror v2.0.21
+   Compiling thiserror-impl v2.0.21
+    Finished `release` profile [optimized] target(s) in 1m 17s
+105 _ZN4core3ptr58drop_in_place$LT$revm_handler..frame_data..FrameResult$GT$
+239 _ZN4core3ptr70drop_in_place$LT$alloc..vec..Vec$LT$alloy_primitives..log..Log$GT$$GT$
+57 _ZN4core3ptr47drop_in_place$LT$alloy_primitives..log..Log$GT$
+66 _ZN4core3ptr84drop_in_place$LT$revm_interpreter..interpreter_action..call_outcome..CallOutcome$GT$
+$ control bytes-1.12.2: cargo update -p bytes --precise 1.12.2
+   Compiling thiserror v2.0.21
+    Finished `release` profile [optimized] target(s) in 49.86s
+239 _ZN4core3ptr70drop_in_place$LT$alloc..vec..Vec$LT$alloy_primitives..log..Log$GT$$GT$
+271 _ZN4core3ptr84drop_in_place$LT$revm_interpreter..interpreter_action..call_outcome..CallOutcome$GT$
+316 _ZN4core3ptr58drop_in_place$LT$revm_handler..frame_data..FrameResult$GT$
+51 _ZN4core3ptr47drop_in_place$LT$alloy_primitives..log..Log$GT$
