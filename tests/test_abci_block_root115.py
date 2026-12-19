@@ -438,5 +438,22 @@ class ExactIntModelTest(unittest.TestCase):
         self.assertEqual(study.begin_height_model(100), 101)
 
 
+class ExactMagicThresholdTest(unittest.TestCase):
+    def test_magic_and_threshold_must_be_exact_u64(self):
+        for call in (
+            lambda: study.periodic_test(10000, True, 13, 1 << 63),
+            lambda: study.periodic_test(10000, 1.5, 13, 1 << 63),
+            lambda: study.periodic_test(10000, -1, 13, 1 << 63),
+            lambda: study.periodic_test(10000, 7, 13, "x"),
+            lambda: study.periodic_test(10000, 7, 13, 1.5),
+            lambda: study.periodic_test(10000, 7, 13, -1),
+            lambda: study.begin_words_model(5, (0, 0, 0)),
+            lambda: study.begin_words_model(None, (0, 0, 0)),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertFalse(study.periodic_test(10000, 0x9e3779b97f4a7c15, 13, 1 << 63))
+        self.assertTrue(study.begin_words_model((0, 0, 1), (0, 0, 0)))
+
 if __name__ == '__main__':
     unittest.main()

@@ -680,7 +680,9 @@ def constants(image, count, alloc_size, group_size):
 def periodic_test(height, magic, rotate, threshold):
     """Model only the pinned unsigned multiply/rotate comparison."""
     need(type(height) is int and 0 <= height < 1 << 64, 'height is not u64')
+    need(type(magic) is int and 0 <= magic < 1 << 64, 'magic is not u64')
     need(type(rotate) is int and 0 < rotate < 64, 'bad rotate')
+    need(type(threshold) is int and 0 <= threshold < 1 << 64, 'threshold is not u64')
     mask = (1 << 64) - 1
     product = (height * magic) & mask
     rotated = ((product >> rotate) | (product << (64 - rotate))) & mask
@@ -705,7 +707,8 @@ def begin_height_model(height):
 
 def begin_words_model(incoming, current):
     """Return whether the selected mixed-signedness comparison replaces words."""
-    need(len(incoming) == 3 and len(current) == 3, 'word tuple length is not three')
+    need(type(incoming) in (list, tuple) and type(current) in (list, tuple)
+         and len(incoming) == 3 and len(current) == 3, 'word tuple length is not three')
     for value in (*incoming, *current):
         need(type(value) is int and 0 <= value < 1 << 32, 'word is not u32')
     def signed32(value):
