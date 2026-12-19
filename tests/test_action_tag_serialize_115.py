@@ -120,5 +120,42 @@ class ActionTagSerializeTest(unittest.TestCase):
                 tool.build(tmp)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_serialize_helpers_exact(self):
+        class Tag(int):
+            pass
+        class Spec(dict):
+            pass
+        class Rows(list):
+            pass
+        spec = tool.default_spec()
+        self.assertEqual(tool.wire_name(spec, "Order"), "order")
+        self.assertEqual(tool.spec_serialize(spec, 0x86)[2], "Noop")
+        self.assertEqual(tool.tags_for(2, 0x86), list(range(0x86)) + [0x86, 0x87, 0x88])
+        self.assertEqual(tool.tsv([("a", 1)]), "a\t1\n")
+        img = tool.Image(b"\x00\x01\x02\x03", secs=[{"address": 0x1000, "size": 4, "offset": 0}], fdes={})
+        self.assertEqual(img.read(0x1001, 2), b"\x01\x02")
+        self.assertEqual(img.patched(0x1000, b"\xff").read(0x1000, 1), b"\xff")
+        for fn, args in ((tool.wire_name, (Spec(spec), "Order")),
+                         (tool.wire_name, (spec, b"Order")),
+                         (tool.spec_serialize, (spec, True)),
+                         (tool.spec_serialize, (spec, Tag(0x86))),
+                         (tool.spec_serialize, (spec, 0x86, True)),
+                         (tool.tags_for, (True, 0x86)),
+                         (tool.tags_for, (2, 134.0)),
+                         (tool.tsv, ((("a",),),)),
+                         (tool.tsv, (Rows([("a",)]),)),
+                         (img.read, (True, 1)),
+                         (img.read, (0x1000, 1.0)),
+                         (img.patched, (0x1000, bytearray(b"\xff"))),
+                         (img.patched, (Tag(0x1000), b"\xff"))):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fn(*args)
+        with self.assertRaisesRegex(ValueError, "exact"):
+            tool.Image(bytearray(b"\x00"), secs=[], fdes={})
+        with self.assertRaisesRegex(ValueError, "exact"):
+            tool.Image(b"\x00", secs=(), fdes={})
+
 if __name__ == '__main__':
     unittest.main()
