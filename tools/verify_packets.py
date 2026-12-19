@@ -8,8 +8,9 @@ tooling gate stays green. Each manifest line must be sha256sum format
 (`<64 lowercase hex digits>  <relative path>`); rows resolve against the
 manifest directory, then its ancestors up to the repository root, matching
 the spellings the packets actually use; a row that resolves anywhere must
-name an existing file whose digest matches, duplicated entries and empty
-manifests are rejected, and no path may leave the repository. Rows that
+name an existing file whose digest matches, duplicated entries -- under
+any accepted spelling or alias of the same file -- and empty manifests
+are rejected, and no path may leave the repository. Rows that
 resolve nowhere — historical snapshots whose payload was never committed —
 are grandfathered: they are counted and reported, since inventing an anchor
 would falsify what the packet attests.
@@ -17,6 +18,7 @@ would falsify what the packet attests.
 import hashlib
 import os
 import re
+import unicodedata
 from pathlib import Path
 import sys
 
@@ -76,20 +78,57 @@ def resolved(root, packet, relative):
     return None
 
 
+def entry_key(relative):
+    """Identity of one manifest entry, across its accepted spellings.
+
+    Packets spell entries from several anchors ('./README.md',
+    '../sibling/records.json', 'tools/probe.py'), so those spellings stay
+    readable; what must not happen is one file entering a manifest twice
+    under two of them. The key therefore collapses the lexical aliases
+    ('./a.txt', 'sub/../a.txt', 'sub//b.txt', 'a.txt/') and NFC/NFD twins
+    to one identity. Spellings that only alias on another platform -- a
+    backslash or drive/ADS colon that separates on Windows, a segment
+    Windows strips trailing dots/spaces from, an absolute path -- and
+    control characters are refused rather than grandfathered as rows
+    that resolve nowhere on this host. Case is deliberately preserved:
+    case-differing entries are distinct files on POSIX, and verify()
+    still catches the alias on hosts where they are one file, through
+    the resolved target.
+    """
+    if (relative.startswith('/') or '\\' in relative or ':' in relative
+            or any(ord(ch) < 0x20 or ord(ch) == 0x7f for ch in relative)):
+        raise ValueError(f'Invalid manifest entry path: {relative!r}')
+    for segment in relative.split('/'):
+        if segment in ('', '.', '..'):
+            continue  # '//' and a trailing '/' collapse in the key below.
+        if segment != segment.strip() or segment.endswith('.'):
+            raise ValueError(f'Invalid manifest entry path: {relative!r}')
+    return unicodedata.normalize('NFC', os.path.normpath(relative))
+
+
 def parse_manifest(path):
     """Return [(digest, relative)] for readable, duplicate-free entries."""
+    try:
+        text = path.read_bytes().decode('utf-8')
+    except UnicodeDecodeError:
+        # errors='replace' mangled the row into a spelling that resolves
+        # nowhere, so an unreadable entry was grandfathered unchecked.
+        raise ValueError(f'Manifest is not valid UTF-8: {path}') from None
     rows, seen = [], set()
-    for line in path.read_text(encoding='utf-8', errors='replace').splitlines():
-        text = line.strip()
-        if not text or text.startswith('#'):
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith('#'):
             continue
-        match = ENTRY.match(text)
+        # Match the raw line: stripping first let '  <digest>  a.txt  '
+        # attest a.txt while spelling a different, space-padded name.
+        match = ENTRY.match(line)
         if not match:
             raise ValueError(f'Malformed manifest entry in {path}: {line}')
         want, relative = match.groups()
-        if relative in seen:
+        key = entry_key(relative)
+        if key in seen:
             raise ValueError(f'Duplicate manifest entry: {relative}')
-        seen.add(relative)
+        seen.add(key)
         rows.append((want, relative))
     if not rows:
         raise ValueError(f'Empty packet manifest: {path}')
@@ -102,6 +141,7 @@ def verify(root):
     checked = total = dangling = 0
     for path in manifests_under(root):
         checked += 1
+        seen_targets = set()
         for want, relative in parse_manifest(path):
             target = resolved(root, path.parent, relative)
             if target is None:
@@ -109,6 +149,17 @@ def verify(root):
                 continue
             if not target.is_file():
                 raise ValueError(f'Manifest lists a missing file: {relative}')
+            # Lexical identity cannot see anchor, symlink or hardlink
+            # aliases ('a.txt' beside 'research/work-items/pkt/a.txt',
+            # '../pkt/a.txt', a link to a.txt): the resolved file is
+            # the identity those spellings share.
+            info = target.stat()
+            identity = (info.st_dev, info.st_ino)
+            if identity in seen_targets:
+                raise ValueError(
+                    f'Duplicate manifest entry: {relative} '
+                    f'resolves to a file an earlier entry already lists')
+            seen_targets.add(identity)
             if digest(target) != want:
                 raise ValueError(f'Packet file digest mismatch: {relative}')
             total += 1
