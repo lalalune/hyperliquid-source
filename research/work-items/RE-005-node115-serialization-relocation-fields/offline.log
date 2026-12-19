@@ -1,0 +1,5 @@
+$ python3 -B research/work-items/RE-005-node115-serialization-relocation-fields/place.py
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "windows": 84, "placed_windows": 80, "placed_bytes": 64678, "fields": 950, "destination_classes": {"call: function start": 551, "call: plt": 40, "got slot": 181, "pc32: .data.rel.ro": 26, "pc32: .rodata": 129, "pc32: function start": 23}, "predicted_confirmed": 25, "predicted_refuted": 9, "not_predicted": 916}
+not placed: 0x2cf04a0 0x542bfd0 0x542c290 0x542efe0
+skipped, registered by the copy pipeline: 0x26e2c30 0x2a95010 0x2dd2980 0x4f2f630 0x4f353a0
+control: one flipped non-field byte rejected
