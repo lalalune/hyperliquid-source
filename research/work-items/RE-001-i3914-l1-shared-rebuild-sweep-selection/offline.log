@@ -1,0 +1,36 @@
+$ python3 -B research/work-items/RE-001-i3914-l1-shared-rebuild-sweep-selection/verify.py --build
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x24e5f90..0x24e61af: 543 B, 144 instructions, sha256 17758cb49747523312890db7ddb3792459272c8e0ab87a43cc6322434ba0369a
+target facts: key copies at 0x24e6016 and 0x24e6097, grow via GOT 0x64e4d30 -> 0x43bc600 (20 B, align 1), sdallocx via GOT 0x64df4a0 with flags 0
+probe _ZN5rayon4iter8plumbing6Folder12consume_iter17h7cce944828de6268E: 515 B, 137 instructions, sha256 032ce950fe633e337ff0c50a8980327efb55bb4e4f0f664ad978d0b43dabc1ee
+masked instruction text equal: 90 of 144 target instructions; 28 differing hunks
+  replace mov qword ptr [rsp + 0x38], rdi ; mov rbp, qword ptr [rdx] ; mov rax, qword ptr [rdx + 8] ; mov qword ptr [rsp + 0x48], rax ; cmp rbp, rax  =>  mov qword ptr [rsp + 0x40], rdi ; mov r15, qword ptr [rdx] ; mov rbx, qword ptr [rdx + 8] ; cmp r15, rbx
+  replace mov qword ptr [rsp + 0x40], rax  =>  mov qword ptr [rsp + 0x48], rax ; add r15, 0x48
+  replace lea r15, [rbp + 0x48] ; mov rax, qword ptr [rsp + 0x40]  =>  mov rax, qword ptr [rsp + 0x48]
+  replace mov rcx, qword ptr [rbp + 0x54]  =>  mov rcx, qword ptr [r15 + 0xc]
+  replace mov rbx, qword ptr [r14] ; mov r12, qword ptr [r14 + 8] ; mov r13, qword ptr [rsi + 8] ; mov eax, dword ptr [r15 + 0x10] ; mov dword ptr [rsp + 0x10], eax ; movups xmm0, xmmword ptr [r15] ; movaps xmmword ptr [rsp], xmm0 ; mov rdi, r13  =>  mov r12, qword ptr [r14] ; mov r13, qword ptr [r14 + 8] ; mov rbp, qword ptr [rsi + 8] ; mov rdi, rbp
+  replace mov rdx, rsp  =>  mov rdx, r15
+  replace mov rdi, r13  =>  mov rdi, rbp
+  replace mov rdx, rsp  =>  mov rdx, r15
+  replace mov rdi, r13  =>  mov rdi, rbp
+  replace mov rdx, rsp  =>  mov rdx, r15
+  replace mov rdi, r13  =>  mov rdi, rbp
+  replace mov rdx, rsp  =>  mov rdx, r15
+  replace mov rdi, r13  =>  mov rdi, rbp
+  replace mov rdx, rsp  =>  mov rdx, r15
+  replace add r13, ADDR ; mov eax, dword ptr [r15 + 0x10] ; mov dword ptr [rsp + 0x10], eax ; movups xmm0, xmmword ptr [r15] ; movaps xmmword ptr [rsp], xmm0 ; mov rdi, r13 ; mov rsi, rsp  =>  add rbp, ADDR ; mov rdi, rbp ; mov rsi, r15
+  replace nop dword ptr [rax + rax]  =>  nop word ptr cs:[rax + rax]
+  replace mov rbx, qword ptr [r14 + 0x10] ; mov qword ptr [rsp + 0x10], rbx ; cmp rbx, qword ptr [rsp]  =>  mov r12, qword ptr [r14 + 0x10] ; mov qword ptr [rsp + 0x10], r12 ; cmp r12, qword ptr [rsp]
+  replace call qword ptr [rip + ADDR]  =>  call ADDR
+  replace lea rcx, [rbx + rbx*4]  =>  lea rcx, [r12 + r12*4]
+  replace inc rbx ; mov qword ptr [rsp + 0x30], rbx  =>  inc r12 ; mov qword ptr [rsp + 0x30], r12
+  delete  add rbp, 0x60  =>  
+  replace cmp rbp, qword ptr [rsp + 0x48]  =>  lea rax, [r15 + 0x60] ; add r15, 0x18 ; cmp r15, rbx ; mov r15, rax
+  replace mov rax, qword ptr [rsp + 0x38]  =>  mov rax, qword ptr [rsp + 0x40]
+  replace mov r14, rax ; mov rbx, qword ptr [rsp] ; test rbx, rbx  =>  mov rbx, rax ; mov r12, qword ptr [rsp] ; test r12, r12
+  replace mov r12, qword ptr [rsp + 8]  =>  mov r13, qword ptr [rsp + 8]
+  replace mov r14, rax ; test rbx, rbx  =>  mov rbx, rax ; test r12, r12
+  replace shl rbx, 2 ; lea rsi, [rbx + rbx*4] ; mov rdi, r12  =>  shl r12, 2 ; lea rsi, [r12 + r12*4] ; mov rdi, r13
+  replace mov rdi, r14  =>  mov rdi, rbx
+records match
+OK
