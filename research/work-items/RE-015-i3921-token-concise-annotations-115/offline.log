@@ -1,0 +1,13 @@
+$ python3 -B research/work-items/RE-015-i3921-token-concise-annotations-115/verify.py
+#115 ELF sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+replay.py output equals observations.txt
+vectors.tsv re-derived from #115, sha256 2066a8f755f2909618db11d84581d345f54f830d8f4dde40e3d1603efe39c997
+test node115_token_concise_annotation_vectors_match_handler ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+verify: ok
+
+$ bash research/work-items/RE-015-i3921-token-concise-annotations-115/controls.sh
+control concise-unfiltered: rejected
+control empty-keywords-written: rejected
+control concise-description: rejected
+controls done
