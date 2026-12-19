@@ -25,6 +25,29 @@ uses object identity, as the window compares pointers.
 MASK = (1 << 64) - 1
 
 
+def _qword(value, label):
+    # Exact int only: an int subclass masks through its own
+    # __and__, so its face value is not the qword in the object,
+    # and a float/str spelling would fault raw in the mask.
+    if type(value) is not int:
+        raise ValueError("%s must be an integer qword" % label)
+    return value & MASK
+
+
+def _need(obj, cls, label):
+    if not isinstance(obj, cls):
+        raise ValueError("%s must be a %s" % (label, cls.__name__))
+    return obj
+
+
+def _exact_list(value, label):
+    # Exact list only: a dict spells entries by key, a tuple or a
+    # list subclass can lie about the modelled array's contents.
+    if type(value) is not list:
+        raise ValueError("%s must be a list" % label)
+    return value
+
+
 class KeyRecord:
     """One outer-list node's key record (the pointer at node + 0x10).
 
@@ -37,8 +60,8 @@ class KeyRecord:
         # `mov 0xc38(%rdi),%rax` and key_id stands in for the
         # 64-bit pointer the hash mode divides, so neither can
         # carry bits above bit 63.
-        self.value_c38 = value_c38 & MASK
-        self.key_id = key_id & MASK
+        self.value_c38 = _qword(value_c38, "value_c38")
+        self.key_id = _qword(key_id, "key_id")
 
 
 class ChainEntry:
@@ -68,13 +91,16 @@ class HashQuery:
         # The bucket count is `mov 0x8(%rbp),%r8` feeding the
         # 64-bit `div %r8`, so it is a native qword too: 2**64
         # reads back as 0 and faults like any zero divisor.
-        self.divisor = divisor & MASK
-        self.buckets = buckets
+        self.divisor = _qword(divisor, "divisor")
+        self.buckets = _exact_list(buckets, "buckets")
 
 
 def value_of(key_record):
     """The 0x5f0a1d0 value callee: the qword at key-record + 0xc38."""
-    return key_record.value_c38
+    _need(key_record, KeyRecord, "key record")
+    # Re-read at native width so post-construction mutation
+    # cannot alias a float or int-subclass spelling.
+    return _qword(key_record.value_c38, "value_c38")
 
 
 def match_linear(node, query):
@@ -82,6 +108,7 @@ def match_linear(node, query):
     + 0x08 field equals the node's key record."""
     entry = query.head
     while entry is not None:
+        _need(entry, ChainEntry, "chain entry")
         if entry.key is node:
             return True
         entry = entry.nxt
@@ -100,26 +127,34 @@ def match_hash(node, query):
     matching entry itself by construction, so a hit always counts
     here, and the zero arm is recorded as an open unknown.
     """
-    if query.divisor == 0:
+    # Re-read the divisor, key, and bucket array at their native
+    # shapes so post-construction mutation cannot alias them.
+    divisor = _qword(query.divisor, "divisor")
+    if divisor == 0:
         raise ValueError(
             "hash mode with bucket count 0 faults on div (no guard)")
-    bucket = node.key_id % query.divisor
-    if bucket >= len(query.buckets):
+    bucket = _qword(node.key_id, "key_id") % divisor
+    buckets = _exact_list(query.buckets, "buckets")
+    if bucket >= len(buckets):
         raise ValueError("bucket index outside the modelled array")
-    slot = query.buckets[bucket]
+    slot = buckets[bucket]
     if slot is None:
         return False
+    _need(slot, HashBucket, "bucket")
     cur = slot.head
     if cur is None:
         raise ValueError(
             "bucket wrapper with null head would fault reading its key")
+    _need(cur, ChainEntry, "chain entry")
     if cur.key is node:
         return slot.head is not None
     while True:
         nxt = cur.nxt
         if nxt is None:
             return False
-        if nxt.key.key_id % query.divisor != bucket:
+        _need(nxt, ChainEntry, "chain entry")
+        _need(nxt.key, KeyRecord, "chain entry key")
+        if _qword(nxt.key.key_id, "key_id") % divisor != bucket:
             return False
         prev = cur
         cur = nxt
@@ -131,8 +166,10 @@ def scan(nodes, query):
     """The 0x5f134b0 scan: minimum nonzero 0xc38 value over the
     unmatched nodes, or 0 when there is none (including an empty
     outer list and a null query counting every node)."""
+    _exact_list(nodes, "nodes")
     best = 0
     for node in nodes:
+        _need(node, KeyRecord, "node")
         if query is None:
             matched = False
         elif isinstance(query, LinearQuery):
@@ -166,15 +203,21 @@ def caller_min(flag_nonzero, field948, scan_nodes, record8e8_value):
     # after the scan on the nonzero arm; masking it eagerly crashed
     # the zero-flag arm on a placeholder for a field the caller
     # never reads there.
-    field948 &= MASK
+    field948 = _qword(field948, "field948")
     # The flag is one byte (`cmpb $0x0,0x978(%rdi)` at 0x5d8bd38),
     # so only its low 8 bits decide the arm: 256 reads back as the
-    # zero byte and returns field948 without scanning.
+    # zero byte and returns field948 without scanning. An exact
+    # int (or the bool spelling of the byte) only: a float/str or
+    # int-subclass spelling is not the byte in the object.
+    if type(flag_nonzero) is bool:
+        flag_nonzero = int(flag_nonzero)
+    if type(flag_nonzero) is not int:
+        raise ValueError("flag must be an integer byte")
     if not flag_nonzero & 0xFF:
         return field948
     s = scan(scan_nodes, None)
     candidate = s if (s != 0 and s < field948) else field948
-    v = record8e8_value & MASK
+    v = _qword(record8e8_value, "record8e8_value")
     if v != 0 and v < candidate:
         return v
     return candidate

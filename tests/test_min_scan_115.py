@@ -210,6 +210,68 @@ def test_caller_flag_read_at_native_byte_width():
     assert caller_min(257, 42, [KeyRecord(5, 1)], 7) == 5
 
 
+def test_inexact_shapes_refuse():
+    # Every qword field is a native 64-bit load: an int subclass
+    # masks through its own __and__, so its face value is not the
+    # qword in the object, and float/str spellings faulted raw.
+    class LyingInt(int):
+        def __and__(self, other):
+            return 999
+
+    class LyingList(list):
+        def __iter__(self):
+            return iter([KeyRecord(1, 1)])
+
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError for inexact shape")
+
+    refuses(lambda: KeyRecord(1.5, 1))
+    refuses(lambda: KeyRecord("7", 1))
+    refuses(lambda: KeyRecord(LyingInt(5), 1))
+    refuses(lambda: KeyRecord(True, 1))
+    refuses(lambda: KeyRecord(5, 2.5))
+    refuses(lambda: HashQuery(4.0, []))
+    refuses(lambda: HashQuery(4, {2: HashBucket(None)}))
+    refuses(lambda: HashQuery(4, (None, None)))
+    refuses(lambda: scan({KeyRecord(3, 6): 1}, None))
+    refuses(lambda: scan((KeyRecord(5, 1),), None))
+    refuses(lambda: scan(LyingList([KeyRecord(50, 1)]), None))
+    refuses(lambda: scan([{"value_c38": 3}], None))
+    refuses(lambda: scan([KeyRecord(5, 1)], LinearQuery(7)))
+    refuses(lambda: scan([KeyRecord(5, 1)],
+                         LinearQuery(ChainEntry(KeyRecord(0, 9), 7))))
+    refuses(lambda: scan([KeyRecord(3, 6)],
+                         HashQuery(4, [None, None, 7, None])))
+    refuses(lambda: scan([KeyRecord(3, 10)],
+                         HashQuery(4, [None, None,
+                                       HashBucket(ChainEntry(
+                                           KeyRecord(0, 6),
+                                           ChainEntry({"k": 1}))),
+                                       None])))
+    # Post-construction mutation is re-read at native shape.
+    mutated = KeyRecord(50, 1)
+    mutated.value_c38 = 1.5
+    refuses(lambda: scan([mutated], None))
+    query = HashQuery(4, [None] * 4)
+    query.divisor = 4.5
+    refuses(lambda: scan([KeyRecord(3, 6)], query))
+    query.buckets = {2: HashBucket(None)}
+    query.divisor = 4
+    refuses(lambda: scan([KeyRecord(3, 6)], query))
+    # The caller reads its field and flag byte as exact ints; the
+    # zero-flag arm still never reads the scan list or record.
+    refuses(lambda: caller_min(False, 42.5, None, None))
+    refuses(lambda: caller_min(1.5, 42, [KeyRecord(5, 1)], 7))
+    refuses(lambda: caller_min(LyingInt(256), 42, None, None))
+    refuses(lambda: caller_min(True, 9, [KeyRecord(5, 1)], 3.5))
+    assert caller_min(False, 42, None, None) == 42
+    assert scan([KeyRecord(9, 1), KeyRecord(4, 2)], None) == 4
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
