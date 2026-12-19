@@ -182,5 +182,50 @@ class AtomicWriteTest(unittest.TestCase):
         self.assertGreaterEqual(summary["negative_controls"], 30)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(tool._abs(b'/a', None), 1)
+        self.assertEqual(tool.normalise(tool.base_case(), b'/a/b', [], None)[1], 4)
+        self.assertEqual(tool.make_dir(tool.base_case(exists=1), (1, 2), [], None), (True, 0))
+        self.assertEqual(tool.ensure_model(tool.base_case())[0], 'ret')
+        self.assertEqual(tool.write_model(tool.base_case())[0], 'ret')
+        self.assertTrue(tool.describe(tool.base_case()).startswith('/a/b'))
+        self.assertEqual(tool.outcome(('ret', 1, ())), '0x1/')
+        for fn, args in ((tool._abs, (Blob(b'/a'), None)),
+                         (tool._abs, (b'/a', Text('x'))),
+                         (tool.normalise, (Map(tool.base_case()), b'/a/b', [], None)),
+                         (tool.normalise, (tool.base_case(), Blob(b'/a/b'), [], None)),
+                         (tool.normalise, (tool.base_case(), b'/a/b', Keys([]), None)),
+                         (tool.normalise, (tool.base_case(), b'/a/b', [], Text('x'))),
+                         (tool.make_dir, (Map(tool.base_case()), (1, 2), [], None)),
+                         (tool.make_dir, (tool.base_case(), Got((1, 2)), [], None)),
+                         (tool.make_dir, (tool.base_case(), (1, 2), Keys([]), None)),
+                         (tool.make_dir, (tool.base_case(), (1, 2), [], Text('x'))),
+                         (tool.ensure_model, (Map(tool.base_case()),)),
+                         (lambda: tool.ensure_model(tool.base_case(), variant=Text('x')), ()),
+                         (tool.write_model, (Map(tool.base_case()),)),
+                         (lambda: tool.write_model(tool.base_case(), variant=Text('x')), ()),
+                         (tool.describe, (Map(tool.base_case()),)),
+                         (tool.outcome, (Got(('ret', 1, ())),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
