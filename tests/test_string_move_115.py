@@ -229,5 +229,26 @@ for _null_ptr in (0, 2 ** 64):
         check("null qword dst copy raises: %r" % _null_ptr, True)
 
 
+# Exact-type reads: size/capacity are native qwords, so an int
+# subclass must be refused like bool -- its __and__ can lie about
+# the masked value (here reporting size 0 for a 3-byte source).
+class _LyingInt(int):
+    def __and__(self, other):
+        return 0
+
+
+_src = inline(b"abc")
+_src.size = _LyingInt(3)
+try:
+    move_assign(inline(b"0123456789"), _src)
+    check("int subclass size refused", False)
+except ValueError:
+    check("int subclass size refused", True)
+try:
+    HeapBuffer(b"abc", capacity=_LyingInt(20))
+    check("int subclass capacity refused", False)
+except ValueError:
+    check("int subclass capacity refused", True)
+
 if __name__ == "__main__":
     sys.exit(main())
