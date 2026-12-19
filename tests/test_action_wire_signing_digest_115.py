@@ -248,5 +248,52 @@ class OtherFamiliesTests(unittest.TestCase):
         self.assertEqual(T.cover([]), ([], None))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        self.assertEqual(T.to_float(T.to_bits(1.5)), 1.5)
+        self.assertEqual(len(T.keccak256(b'abc')), 32)
+        self.assertEqual(T.parse_encode_type(b'HyperliquidTransaction:Order(uint64 a)'),
+                         ('Order', [('a', 'uint64')]))
+        self.assertEqual(T.cover([(0, 8), (0, 8), (8, 4)]), ([(0, 8), (8, 4)], 0))
+        self.assertEqual(T.be32(1), bytes(31) + b'\x01')
+        self.assertEqual(len(T.struct_hash(b'enc', [T.be32(1)])), 32)
+        self.assertEqual(len(T.domain_separator(42161)), 32)
+        for fn, args, kw in ((T.to_float, (True,), {}),
+                         (T.to_float, (Va(0),), {}),
+                         (T.to_bits, (1,), {}),
+                         (T.to_bits, (Real(1.5),), {}),
+                         (T.keccak256, (Blob(b'abc'),), {}),
+                         (T.keccak256, (bytearray(b'abc'),), {}),
+                         (T.parse_encode_type, (Blob(b'HyperliquidTransaction:Order(uint64 a)'),), {}),
+                         (T.split_events, (Keys([]),), {}),
+                         (T.split_events, ((),), {}),
+                         (T.cover, (Keys([(0, 8)]),), {}),
+                         (T.be32, (True,), {}),
+                         (T.be32, (Va(1),), {}),
+                         (T.struct_hash, (Blob(b'enc'), [T.be32(1)]), {}),
+                         (T.struct_hash, (b'enc', Keys([T.be32(1)])), {}),
+                         (T.domain_separator, (True,), {}),
+                         (T.domain_separator, (Va(42161),), {}),
+                         (T.domain_separator, (42161,), {'name': Blob(b'x')}),
+                         (T.domain_separator, (42161,), {'version': bytearray(b'1')}),
+                         (T.domain_separator, (42161,), {'prefix_type': Blob(b'x')})):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args, **kw)
+
 if __name__ == "__main__":
     unittest.main()
