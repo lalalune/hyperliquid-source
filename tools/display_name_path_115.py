@@ -242,6 +242,8 @@ INDIRECTS = (
 
 
 def verify_digest(data):
+    if type(data) is not bytes:
+        raise ValueError('verify_digest requires exact bytes data')
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise ValueError('node 115 SHA-256 mismatch')
 
@@ -524,6 +526,8 @@ def facts(image):
 
 
 def table_index(tag, values, count):
+    if type(values) is not dict or type(count) is not int:
+        raise ValueError('table_index requires exact dict values and int count')
     """Decode supported input tags; refuse to model a high out-of-range tag."""
     if type(tag) is not int or not 0 <= tag < 2 ** 64:
         raise ValueError('tag must be an unsigned 64-bit integer')
@@ -534,6 +538,8 @@ def table_index(tag, values, count):
 
 
 def predict(length, duplicate, prior_rejection, values):
+    if type(values) is not dict:
+        raise ValueError('predict requires exact dict values')
     """Evaluate the recorded branch predicates, not the captured executable."""
     if type(length) is not int or not 0 <= length < 2 ** 64:
         raise ValueError('length must be an unsigned 64-bit integer')
@@ -556,6 +562,8 @@ def predict(length, duplicate, prior_rejection, values):
 
 
 def write_tsv(path, header, rows):
+    if type(path) not in (Path, type(Path())) or type(header) not in (list, tuple) or type(rows) is not list:
+        raise ValueError('write_tsv requires exact Path path, list/tuple header and list rows')
     with path.open('w', encoding='utf-8', newline='') as handle:
         writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
         writer.writerow(header)
