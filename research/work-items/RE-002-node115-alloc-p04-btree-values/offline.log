@@ -1,12 +1,15 @@
 $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.py --build DIR/probe
-{"functions": 4, "windows": 6, "bytes": 9086, "relocation_fields": 198, "drop": {"windows": 2, "bytes": 874}, "insert_entry": {"windows": 2, "bytes": 790}, "insert_recursing": {"windows": 2, "bytes": 7422}}
-    Finished `release` profile [optimized] target(s) in 25.63s
-    Finished `release` profile [optimized] target(s) in 25.61s
+{"functions": 7, "windows": 9, "bytes": 17396, "relocation_fields": 357, "drop": {"windows": 2, "bytes": 874}, "insert_entry": {"windows": 3, "bytes": 1185}, "insert_recursing": {"windows": 4, "bytes": 15337}}
+    Finished `release` profile [optimized] target(s) in 24.49s
+    Finished `release` profile [optimized] target(s) in 25.82s
 exit 0
 
 $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.py --compare-builds DIR/probe
 0x4c47d10  3711  insert_recursing  default equal  limit70 equal
+0x4c552b0  4157  insert_recursing  default equal  limit70 equal
 0x4c741e0  3711  insert_recursing  default equal  limit70 equal
+0x4c82320  3758  insert_recursing  default equal  limit70 equal
+0x51ef6f0  395  insert_entry  default equal  limit70 equal
 0x51f16c0  395  insert_entry  default equal  limit70 equal
 0x51f1d30  395  insert_entry  default equal  limit70 equal
 0x5b4cbe0  429  drop  default equal  limit70 equal
@@ -14,27 +17,32 @@ $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.p
 exit 0
 
 $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.py
-{"functions": 4, "windows": 6, "bytes": 9086, "relocation_fields": 198, "drop": {"windows": 2, "bytes": 874}, "insert_entry": {"windows": 2, "bytes": 790}, "insert_recursing": {"windows": 2, "bytes": 7422}}
+{"functions": 7, "windows": 9, "bytes": 17396, "relocation_fields": 357, "drop": {"windows": 2, "bytes": 874}, "insert_entry": {"windows": 3, "bytes": 1185}, "insert_recursing": {"windows": 4, "bytes": 15337}}
 exit 0
 
 $ python3 -B -m unittest tests.test_node115_alloc_p04_btree_values
 ....
 ----------------------------------------------------------------------
-Ran 4 tests in 3.264s
+Ran 4 tests in 3.629s
 OK
 exit 0
 
-== discovery: every free FDE that a function of both builds equals (records.json keeps the six on this part list)
+== discovery: every free FDE that a function of both builds equals (records.json keeps the ones on this part list)
 0x26d7800 513 insert_entry
 0x2826430 426 drop
 0x2826870 426 drop
 0x3d63250 426 drop
 0x3d653a0 426 drop
 0x4c47d10 3711 insert_recursing
+0x4c552b0 4157 insert_recursing
 0x4c741e0 3711 insert_recursing
+0x4c82320 3758 insert_recursing
+0x51ef6f0 395 insert_entry
 0x51f16c0 395 insert_entry
 0x51f1d30 395 insert_entry
 0x59cfcf0 426 drop
+0x59d0070 194 drop
+0x59d23e0 194 drop
 0x59d5460 426 drop
 0x5b4cbe0 429 drop
 0x5b4ea10 445 drop
