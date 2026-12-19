@@ -8,8 +8,8 @@
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - Source commit: origin/main `1a26ae162f`.
 - Claim status: observation for the executed results (branch taken, counter handed to `0x2a8ccc0`, stored counter,
-  RDX/RCX/RSI/RDI at the sweep call), plus a static binding of stack `+0x480` to begin_block's copy of the
-  exchange clock taken before the update (section below). No gate change, no window registered.
+  RDX/RCX/RSI/RDI at the sweep call). Static bindings: stack `+0x480` is begin_block's copy of the exchange
+  clock taken before the update; stack `+0x1c0` is begin_block's new-time argument (section below). No gate change, no window registered.
 - Scope included: every instruction of `0x2be3e9c..0x2be4149` (145 instructions, all visited), run from the
   tracker/owner-map address setup to the stop before the sweep call `0x2be4149` or the skip target `0x2be4243`.
   Executed for real with it: `NaiveDateTime::checked_sub_signed` `0x162a160` (slot `0x64e1270`), the chrono helpers
@@ -17,8 +17,8 @@
   `0x1567ad0` (slot `0x64e0f58`). Hooked: the pending pass `0x3be8660` (slot `0x64e7900`, already executed in
   RE-001-i3914-l1-shared-pending-expiry-exec; arguments recorded), `Instant::now` `0x5c842e0`, the owner-set builder
   `0x2a8ccc0` (RE-001-i3914-l1-shared-owner-set-exec; arguments and the counter it is handed recorded), the error
-  formatter `0x150d950` and the panic slots. Excluded: the rest of `0x2bdf8f0` (stack `+0x480` is bound
-  statically only), the source of stack `+0x1c0`, and the sweep itself (RE-001-i3914-l1-shared-agent-sweep-exec).
+  formatter `0x150d950` and the panic slots. Excluded: the rest of `0x2bdf8f0` (stack `+0x480` and `+0x1c0`
+  are bound statically only), and the sweep itself (RE-001-i3914-l1-shared-agent-sweep-exec).
 
 ## Reproduce
 
@@ -74,7 +74,7 @@ the same counter, the packed date from `node115_date_from_ce_days` equals the ta
 `prune_nonces` with the exchange clock keeps exactly the values at or above the target's RDX. rust_mutants.sh
 applies ten one-rule mutants to `cleanup.rs` and `nonce.rs`; all ten fail the test.
 
-## Source of the previous time (static)
+## Sources of the previous and pending times (static)
 
 verify.py also binds the gate's first input. `0x2bdf8f0` has exactly one `call rel32` (`0x2bdf499`, a byte scan of
 `.text`) and no RELATIVE slot. The caller is `State::begin_block` `0x2bdf270` (RE-010-node115-begin-block-identity).
@@ -85,9 +85,24 @@ is written nowhere else in the FDE. The function then builds the closure at `+0x
 
 A control-flow reachability check over the whole FDE covers the three later stores to `+0x2f8`
 (`0x2be2f85`, `0x2be5901`, `0x2be9182`). None reaches either load, and none reaches the two indirect jumps
-`0x2be1f0c` and `0x2be1ffb`, which count as reaching everything. The gate's "previous time" is therefore the
-exchange clock before begin_block's update. Per RE-010-node115-begin-block-identity, `+0x60` becomes the new time
-only when that time is later. Otherwise `+0x60` is unchanged, both hours are equal and the sweep is skipped.
+`0x2be1f0c` and `0x2be1ffb`, which count as reaching everything.
+
+The address of `+0x480` is taken once, at `0x2be3b26`, and passed as RSI to `0x2bed270`. In that FDE RSI is parked
+only in R14 (`0x2bed337`, restored at `0x2bed35c`/`0x2bed51b`) and read at `0x2bed3b6` and `0x2bed42d`. No
+instruction there writes memory based on RSI or R14. The check does not trace the pointer past those registers;
+the manual reading is that RSI is overwritten at `0x2bed3cc`/`0x2bed440` and R14 at `0x2bed44c`. Neither reaches
+an argument register of a call first. The one call made while R14 still holds the pointer, `0x2bed447`, sees it only
+as a callee-saved register. The gate's "previous time" is therefore the exchange clock before begin_block's update. Per
+RE-010-node115-begin-block-identity, `+0x60` becomes the new time only when that time is later. Otherwise `+0x60` is
+unchanged, both hours are equal and the sweep is skipped.
+
+The time given to the pending pass (stack `+0x1c0`, read at `0x2be3eaa`/`0x2be3eb5`) has the same shape. It is
+copied at `0x2be1dd0..0x2be1de9` from `[[+0x2f8] + 0x08]`, the closure's second field. That field is begin_block's
+RSI (`0x2bdf423`), the new block time it compares with `+0x60` at `0x2bdf29e`. It is the requested time, not
+the maximum stored in `+0x60`. Its stores are only `0x2be1ddf`/`0x2be1de9`. Its address is taken only at
+`0x2bea07d` (RDX of `0x2dcf770`), and that site cannot reach `0x2be3eaa` in the CFG. No later `+0x2f8` store reaches
+`0x2be1dd0`. A block time earlier than the stored clock therefore still drives the pending pass, while the gate
+and the sweep use `+0x60`.
 
 ## Corrections during the work
 
@@ -104,8 +119,8 @@ second 59 are likewise not in the vector set.
   floor of `prune_nonces` agree on all 524 vectors. This supersedes the arithmetic-only check of
   RE-010-node115-part-l1-shared-01-proof for the gate and counter, and closes the floor gap noted in
   RE-001-i3914-l1-shared-agent-sweep-exec.
-- Not covered: where stack `+0x1c0` (the pending-pass time) comes from, the code after `0x2be4243` and
+- Not covered: the code after `0x2be4243` and
   `0x2be414f`, Instant timing use, invalid chrono values (only valid `Moment`s are compared), unwinding.
   No byte identity, window or gate change is claimed.
-- Next question: which value fills stack `+0x1c0` in `0x2bdf8f0`, the time handed to the pending pass
-  `0x3be8660` at `0x2be3ecd`.
+- Next question: what `0x2bed270` (called with the exchange and the previous time at `0x2be3b26`) decides from the
+  minute and second of the two clocks (`0x2bed3b6..0x2bed418`).

@@ -333,6 +333,8 @@ def previous_time_binding(image):
         0x2bdf28b: ("mov", "dword ptr [rsp + 0xb0], eax"),
         0x2bdf292: ("mov", "rax, qword ptr [rdi + 0x60]"),
         0x2bdf296: ("mov", "qword ptr [rsp + 0xa8], rax"),
+        0x2bdf29e: ("mov", "eax, dword ptr [rsi]"),            # RSI = the new block time, compared with +0x60
+        0x2bdf2a0: ("cmp", "eax, dword ptr [rdi + 0x60]"),
         0x2bdf41b: ("mov", "qword ptr [rsp + 0xc8], rbx"),
         0x2bdf423: ("mov", "qword ptr [rsp + 0xd0], rsi"),
         0x2bdf42b: ("lea", "rdx, [rsp + 0xa8]"),
@@ -365,6 +367,18 @@ def previous_time_binding(image):
         0x2be2908: ("mov", "dword ptr [rsp + 0x488], eax"),
         0x2be3ed3: ("mov", "eax, dword ptr [rsp + 0x488]"),
         0x2be3ede: ("mov", "rax, qword ptr [rsp + 0x480]"),
+        # stack +0x1c0: [closure +0x08] (begin_block's new-time argument), read back at 0x2be3eaa/0x2be3eb5
+        0x2be1dd0: ("mov", "rax, qword ptr [rsp + 0x2f8]"),
+        0x2be1dd8: ("mov", "rax, qword ptr [rax + 8]"),
+        0x2be1ddc: ("mov", "ecx, dword ptr [rax + 8]"),
+        0x2be1ddf: ("mov", "dword ptr [rsp + 0x1c8], ecx"),
+        0x2be1de6: ("mov", "rcx, qword ptr [rax]"),
+        0x2be1de9: ("mov", "qword ptr [rsp + 0x1c0], rcx"),
+        0x2be3eaa: ("mov", "eax, dword ptr [rsp + 0x1c8]"),
+        0x2be3eb5: ("mov", "rax, qword ptr [rsp + 0x1c0]"),
+        # the one place the address of +0x480 is taken: RSI of 0x2bed270 (checked below)
+        0x2be3b26: ("lea", "rsi, [rsp + 0x480]"),
+        0x2be3b31: ("call", "0x2bed270"),
     }
     for va, w in want1.items():
         require(ins1.get(va) == w, "0x2bdf8f0 instruction at %#x: %s" % (va, w))
@@ -404,22 +418,49 @@ def previous_time_binding(image):
         if not i.mnemonic.startswith("mov") and i.mnemonic not in ("lea",):
             continue
         dst = i.op_str.split(", ")[0]
-        for off, name in [(0x2f8 + k, "0x2f8") for k in range(8)] + [(0x480 + k, "0x480") for k in range(12)]:
+        src = i.op_str.split(", ")[-1]
+        for off, name in ([(0x2f8 + k, "0x2f8") for k in range(8)] + [(0x480 + k, "0x480") for k in range(12)] +
+                          [(0x1c0 + k, "0x1c0") for k in range(12)]):
             if dst.endswith("ptr [rsp + %#x]" % off):
                 slot_writes.setdefault(name, []).append(i.address)
+            if i.mnemonic == "lea" and src == "[rsp + %#x]" % off:
+                slot_writes.setdefault("lea " + name, []).append(i.address)
     require(slot_writes.get("0x2f8", [])[:1] == [0x2bdf90e], "first +0x2f8 store at entry")
+    require(slot_writes.get("0x1c0") == [0x2be1ddf, 0x2be1de9], "+0x1c0 stored only at 0x2be1ddf/0x2be1de9")
+    require(slot_writes.get("lea 0x480") == [0x2be3b26] and "lea 0x2f8" not in slot_writes and
+            slot_writes.get("lea 0x1c0") == [0x2bea07d], "addresses of +0x480/+0x1c0 taken only at 0x2be3b26/0x2bea07d")
+    # 0x2bed270 receives &+0x480 in RSI: no instruction in its FDE writes memory based on RSI or R14 (the register it
+    # parks RSI in at 0x2bed337); the pointer is read at 0x2bed3b6 and 0x2bed42d.
+    lo2, hi2, callee = body(0x2bed270)
+    ins2 = {i.address: (i.mnemonic, i.op_str) for i in callee}
+    for va, w in {0x2bed337: ("mov", "r14, rsi"), 0x2bed35c: ("mov", "rsi, r14"), 0x2bed51b: ("mov", "rsi, r14"),
+                  0x2bed3b6: ("mov", "eax, dword ptr [rsi + 4]"), 0x2bed42d: ("cmp", "dword ptr [rsi], ebp")}.items():
+        require(ins2.get(va) == w, "0x2bed270 instruction at %#x: %s" % (va, w))
+    via = [hex(i.address) for i in callee if i.mnemonic not in ("cmp", "test") and
+           any(i.op_str.startswith("%s ptr [%s" % (w, r)) for w in ("byte", "word", "dword", "qword", "xmmword")
+               for r in ("rsi", "r14"))]
+    require(not via, "0x2bed270 never stores through rsi or r14: %s" % via)
     late = {}
     for name, sites in slot_writes.items():
-        load = PREV_LOAD if name == "0x2f8" else 0x2be3ed3
+        if name.startswith("lea"):
+            continue
+        load = {"0x2f8": PREV_LOAD, "0x480": 0x2be3ed3, "0x1c0": 0x2be3eaa}[name]
         for a in sites:
-            if a in (0x2bdf90e, 0x2be28fd, 0x2be2908):
+            if a in (0x2bdf90e, 0x2be28fd, 0x2be2908, 0x2be1ddf, 0x2be1de9):
                 continue
             r = reachable(a)
             # an indirect jump could go anywhere: reaching one counts as reaching the load
             late[hex(a)] = load in r or any(j in r for j in indirect)
     require(not any(late.values()), "no later store to +0x2f8 / +0x480 reaches the loads: %s" % late)
+    esc = reachable(0x2bea07d)    # &+0x1c0 goes to 0x2dcf770 at 0x2bea088: only after the pending pass
+    require(0x2be3eaa not in esc and not any(j in esc for j in indirect), "&+0x1c0 escape cannot reach 0x2be3eaa")
+    r2f8 = [a for a in slot_writes["0x2f8"] if a != 0x2bdf90e]
+    require(not any(0x2be1dd0 in reachable(a) or any(j in reachable(a) for j in indirect) for a in r2f8),
+            "no later +0x2f8 store reaches the +0x1c0 copy at 0x2be1dd0")
     return dict(begin_block=hex(BEGIN_BLOCK), call_site="0x2bdf499", indirect_jumps=[hex(a) for a in indirect], closure="stack +0xc8 = (state, new time ptr, "
                 "&copy of state +0x60 taken at 0x2bdf288..0x2bdf296, &flag)", previous_time_load=hex(PREV_LOAD),
+                pending_time_load="0x2be1dd0", address_taken={"0x480": "0x2be3b26 -> rsi of 0x2bed270 (read only)",
+                               "0x1c0": "0x2bea07d -> rdx of 0x2dcf770 (cannot reach 0x2be3eaa)"},
                 other_slot_stores_unreachable=sorted(late))
 
 
@@ -555,6 +596,8 @@ def main():
     print("previous time: stack +0x480 <- [closure +0x10] <- begin_block 0x2bdf270 copy of exchange +0x60 at entry;",
           "call 0x2bdf499 is the only caller; later slot stores reaching the loads: none of",
           len(fact["previous_time"]["other_slot_stores_unreachable"]))
+    print("pending time: stack +0x1c0 <- [closure +0x08] (begin_block's new-time argument);",
+          "&+0x480 escapes only to 0x2bed270, which never stores through it")
     funcs = reach(image)
     rng = random.Random(3914_0715)
     cases = fixed_cases() + random_cases(rng, 420)
