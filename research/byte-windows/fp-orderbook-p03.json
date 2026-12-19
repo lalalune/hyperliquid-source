@@ -657,6 +657,34 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-fp-exchange-row288-intoiter-drop-59ce340",
+   "component": "exchange",
+   "target": "node115",
+   "start": 94167872,
+   "end": 94168138,
+   "label": "<vec::IntoIter<T> as Drop>::drop, 0x288-byte element of two optional 32-byte-row vector records (0x59ce340)",
+   "source_kind": "Independent Rust 1.95.0 layout model",
+   "target_body_sha256": "f9a1a794d6020e993539fec073a2604752b8456b8bcddd837a0898f5d05efde6",
+   "boundary_basis": "Full node #115 .text FDE body (266 B) and whole rustc 1.95.0 STT_FUNC <IntoIter<T> as Drop>::drop from a two-crate ThinLTO build",
+   "evidence": "research/work-items/RE-010-node115-exchange-row288-intoiter-drop-59ce340/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-010-node115-exchange-row288-intoiter-drop-59ce340/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 266,
+    "body_sha256": "e92e91c218ba8f3e77ab4f43a6bece474667312dd44a36ea7b5aa765adb6aafc"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-exchange-row288-intoiter-drop-59ce340/compiled.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-alloc"
   }
  ]
 }
