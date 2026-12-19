@@ -278,6 +278,35 @@ def alerter_table(image):
     return rows
 
 
+# 0x2aeaef0 only: the tracker returned by 0x2c7ee90 into rsp+0x3e0 is copied (0x80 bytes) to rsp+0x3210; its +0x30
+# (ValidatorConfig +0x18) feeds the key parser and its +0x68 word is displayed as an anyhow::Error and dropped.
+TRACKER_USE = [
+    (0x2AEB611, 'cmp qword ptr [rsp + 0x3e0], rax'), (0x2AEB627, 'movaps xmmword ptr [rsp + 0x3280], xmm0'),
+    (0x2AEB61F, 'movups xmm0, xmmword ptr [rsp + 0x450]'), (0x2AEB65F, 'movdqu xmm0, xmmword ptr [rsp + 0x3e0]'),
+    (0x2AEB69E, 'movdqa xmmword ptr [rsp + 0x3210], xmm0'), (0x2AEB683, 'movapd xmmword ptr [rsp + 0x3240], xmm3'),
+    (0x2AEB6A7, 'cmp qword ptr [rsp + 0x3278], 0'), (0x2AEB6B6, 'lea rax, [rsp + 0x3278]'),
+    (0x2AEB768, 'movdqa xmm0, xmmword ptr [rsp + 0x3240]'), (0x2AEB771, 'movdqa xmm1, xmmword ptr [rsp + 0x3250]'),
+    (0x2AEB783, 'movdqa xmmword ptr [rsp + 0x1bd0], xmm0'), (0x2AEB77A, 'movdqa xmmword ptr [rsp + 0x1be0], xmm1'),
+    (0x2AEB794, 'lea rsi, [rsp + 0x1bd0]'), (0x2AEB79C, 'call 0x15ae7f0'),
+    (0x2AEBAEC, 'mov rdi, qword ptr [rsp + 0x3278]'), (0x2AEBAF9, 'mov rax, qword ptr [rdi]'),
+    (0x2AEBAFC, 'call qword ptr [rax]'),
+]
+TRACKER_LEAS = {0x2AEB6F7: 0x29B0270, 0x2AEB706: 0x443C67}
+WARNING = b'(Last load of FileModTimeTracker failed: '
+
+
+def tracker_use(elf, insns, only):
+    for va, want in TRACKER_USE:
+        need(va in only and text(insns[va]) == want, f'tracker use {va:#x}: {text(insns[va]) if va in insns else None}')
+    for va, target in TRACKER_LEAS.items():
+        i = insns[va]
+        need(i.mnemonic == 'lea' and va + i.size + i.operands[1].mem.disp == target, f'tracker lea {va:#x}')
+    need(elf.read(0x443C67, len(WARNING)) == WARNING, 'tracker warning template')
+    return {'copy': 'rsp+0x3e0 (0x80 bytes) -> rsp+0x3210', 'key_argument': 'tracker +0x30 (ValidatorConfig +0x18), 32 bytes',
+            'last_load_error': 'tracker +0x68: nonzero -> Display 0x29b0270 in template 0x443c67, dropped via vtable slot 0',
+            'checked_instructions': len(TRACKER_USE) + len(TRACKER_LEAS)}
+
+
 def derive(data, extents, authenticate=True):
     if authenticate:
         need(hashlib.sha256(data).hexdigest() == G.DIGEST, 'target digest mismatch')
@@ -293,6 +322,8 @@ def derive(data, extents, authenticate=True):
         insns, rj, only, row = poller_record(elf, extents, lo, p)
         row['executor_mode_stores'] = execs
         row['carry'] = carry(elf, insns, lo, p)
+        if lo == 0x2AEAEF0:
+            row['tracker_use'] = tracker_use(elf, insns, only)
         a, b = fragment_inputs(insns, p, only)
         table = assertion_table(image, p, a, b)
         bad = [r for r in table if r[2] != (any(r[0]) or r[1])]
@@ -321,6 +352,7 @@ CONTROLS = [
     ('assertion "or al, dl" -> "and al, dl"', 0x2AEBA80, b'\x20\xd0'),
     ('alerter mode test immediate 2 -> 1', 0x5A69F04, b'\x01'),
     ('carry: alerter pointer +0x140 -> +0x148 (twin)', None, None),
+    ('tracker error word +0x68 -> +0x60 (rsp+0x3278 -> 0x3270)', 0x2AEB6AB, struct.pack('<i', 0x3270)),
 ]
 
 
@@ -355,6 +387,8 @@ def main():
             need(elf.read(va, 2) == b'\x08\xd0', 'or al, dl bytes')
         elif name.startswith('alerter'):
             need(elf.read(va, 1) == b'\x02', 'alerter immediate')
+        elif name.startswith('tracker'):
+            need(elf.read(va, 4) == struct.pack('<i', 0x3278), 'tracker displacement')
         elif va is None:
             va, patch = add[0] + 2, struct.pack('<i', 0x148)
             need(elf.read(va, 4) == struct.pack('<i', 0x140), 'add rax, 0x140 immediate')
