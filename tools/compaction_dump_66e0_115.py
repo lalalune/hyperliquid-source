@@ -52,16 +52,25 @@ STRUCT_SIZE = 192
 
 
 def u64(v):
+    # Exact int only: bool and int subclasses are not qwords -- a
+    # subclass could spell a different value through __and__ than
+    # its face value when masked below.
+    if type(v) is not int:
+        raise ValueError("value is not an exact integer: %r" % (v,))
     return v & MASK64
 
 
 def i64(v):
+    if type(v) is not int:
+        raise ValueError("value is not an exact integer: %r" % (v,))
     v &= MASK64
     return v - (1 << 64) if v >> 63 else v
 
 
 def u64_to_double(v):
     """The binary's u64 -> double fixup (used whenever the high bit is set)."""
+    if type(v) is not int:
+        raise ValueError("value is not an exact integer: %r" % (v,))
     v &= MASK64
     if v >> 63:
         t = (v >> 1) | (v & 1)
@@ -107,6 +116,8 @@ def digit_count(v):
 
 def to_decimal(v):
     """Literal emulation of the binary's u64 -> decimal string."""
+    if type(v) is not int:
+        raise ValueError("value is not an exact integer: %r" % (v,))
     v &= MASK64
     if v <= 9:
         return chr(ord("0") + v)
