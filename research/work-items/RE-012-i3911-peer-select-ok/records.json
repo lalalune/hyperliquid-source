@@ -1,0 +1,511 @@
+{
+ "cases": [
+  {
+   "case": "empty",
+   "drops": [],
+   "frees": [],
+   "inner_after": {
+    "cap": 1,
+    "futures": [],
+    "len": 0
+   },
+   "polls": [],
+   "tag": "0x2f"
+  },
+  {
+   "case": "all_pending",
+   "drops": [],
+   "frees": [],
+   "inner_after": {
+    "cap": 3,
+    "futures": [
+     0,
+     1,
+     2
+    ],
+    "len": 3
+   },
+   "polls": [
+    0,
+    1,
+    2
+   ],
+   "tag": "0x2f"
+  },
+  {
+   "case": "first_ok",
+   "drops": [
+    0
+   ],
+   "frees": [],
+   "inner_after": {
+    "cap": 0,
+    "futures": [],
+    "len": 0
+   },
+   "polls": [
+    0
+   ],
+   "response": {
+    "from": 0,
+    "len": 2
+   },
+   "rest": [
+    1,
+    2
+   ],
+   "tag": "0x2e"
+  },
+  {
+   "case": "second_ok",
+   "drops": [
+    1
+   ],
+   "frees": [],
+   "inner_after": {
+    "cap": 0,
+    "futures": [],
+    "len": 0
+   },
+   "polls": [
+    0,
+    1
+   ],
+   "response": {
+    "from": 1,
+    "len": 1
+   },
+   "rest": [
+    0,
+    2
+   ],
+   "tag": "0x2e"
+  },
+  {
+   "case": "last_ok",
+   "drops": [
+    2
+   ],
+   "frees": [],
+   "inner_after": {
+    "cap": 0,
+    "futures": [],
+    "len": 0
+   },
+   "polls": [
+    0,
+    1,
+    2
+   ],
+   "response": {
+    "from": 2,
+    "len": 3
+   },
+   "rest": [
+    0,
+    1
+   ],
+   "tag": "0x2e"
+  },
+  {
+   "case": "err_then_ok",
+   "drops": [
+    0,
+    1
+   ],
+   "frees": [
+    [
+     "e0",
+     2
+    ]
+   ],
+   "inner_after": {
+    "cap": 0,
+    "futures": [],
+    "len": 0
+   },
+   "polls": [
+    0,
+    1
+   ],
+   "response": {
+    "from": 1,
+    "len": 2
+   },
+   "rest": [
+    2
+   ],
+   "tag": "0x2e"
+  },
+  {
+   "case": "err_then_pending",
+   "drops": [
+    0
+   ],
+   "frees": [
+    [
+     "e0",
+     2
+    ]
+   ],
+   "inner_after": {
+    "cap": 3,
+    "futures": [
+     1,
+     2
+    ],
+    "len": 2
+   },
+   "polls": [
+    0,
+    1,
+    2
+   ],
+   "tag": "0x2f"
+  },
+  {
+   "case": "pending_err_ok",
+   "drops": [
+    1,
+    2
+   ],
+   "frees": [],
+   "inner_after": {
+    "cap": 0,
+    "futures": [],
+    "len": 0
+   },
+   "polls": [
+    0,
+    1,
+    0,
+    2
+   ],
+   "response": {
+    "from": 2,
+    "len": 1
+   },
+   "rest": [
+    0
+   ],
+   "tag": "0x2e"
+  },
+  {
+   "case": "pending_err_pending",
+   "drops": [
+    1
+   ],
+   "frees": [],
+   "inner_after": {
+    "cap": 3,
+    "futures": [
+     0,
+     2
+    ],
+    "len": 2
+   },
+   "polls": [
+    0,
+    1,
+    0,
+    2
+   ],
+   "tag": "0x2f"
+  },
+  {
+   "case": "all_err_last_wins",
+   "drops": [
+    0,
+    1,
+    2
+   ],
+   "error_strings": [
+    "last"
+   ],
+   "frees": [
+    [
+     "first",
+     5
+    ]
+   ],
+   "inner_after": {
+    "cap": 3,
+    "futures": [],
+    "len": 0
+   },
+   "polls": [
+    0,
+    1,
+    2
+   ],
+   "tag": "0x13"
+  },
+  {
+   "case": "all_err_last_untagged",
+   "drops": [
+    0,
+    1
+   ],
+   "error_strings": [],
+   "frees": [
+    [
+     "first",
+     5
+    ]
+   ],
+   "inner_after": {
+    "cap": 2,
+    "futures": [],
+    "len": 0
+   },
+   "polls": [
+    0,
+    1
+   ],
+   "tag": "0x11"
+  },
+  {
+   "case": "single_err",
+   "drops": [
+    0
+   ],
+   "error_strings": [
+    "only"
+   ],
+   "frees": [],
+   "inner_after": {
+    "cap": 1,
+    "futures": [],
+    "len": 0
+   },
+   "polls": [
+    0
+   ],
+   "tag": "0x13"
+  },
+  {
+   "case": "single_ok_empty",
+   "drops": [
+    0
+   ],
+   "frees": [],
+   "inner_after": {
+    "cap": 0,
+    "futures": [],
+    "len": 0
+   },
+   "polls": [
+    0
+   ],
+   "response": {
+    "from": 0,
+    "len": 0
+   },
+   "rest": [],
+   "tag": "0x2e"
+  },
+  {
+   "case": "err_0x20_string",
+   "drops": [
+    0,
+    1
+   ],
+   "error_strings": [],
+   "frees": [
+    [
+     "wrapped",
+     7
+    ]
+   ],
+   "inner_after": {
+    "cap": 2,
+    "futures": [],
+    "len": 0
+   },
+   "polls": [
+    0,
+    1
+   ],
+   "tag": "0x14"
+  },
+  {
+   "case": "err_0x10_two_strings",
+   "drops": [
+    0,
+    1
+   ],
+   "error_strings": [],
+   "frees": [
+    [
+     "aa",
+     2
+    ],
+    [
+     "bbbb",
+     4
+    ]
+   ],
+   "inner_after": {
+    "cap": 2,
+    "futures": [],
+    "len": 0
+   },
+   "polls": [
+    0,
+    1
+   ],
+   "tag": "0x11"
+  },
+  {
+   "case": "err_0x10_empty_strings",
+   "drops": [
+    0,
+    1
+   ],
+   "error_strings": [],
+   "frees": [],
+   "inner_after": {
+    "cap": 2,
+    "futures": [],
+    "len": 0
+   },
+   "polls": [
+    0,
+    1
+   ],
+   "tag": "0x11"
+  },
+  {
+   "case": "ok_after_two_errs",
+   "drops": [
+    0,
+    1,
+    2
+   ],
+   "frees": [],
+   "inner_after": {
+    "cap": 0,
+    "futures": [],
+    "len": 0
+   },
+   "polls": [
+    0,
+    1,
+    2
+   ],
+   "response": {
+    "from": 2,
+    "len": 4
+   },
+   "rest": [
+    3
+   ],
+   "tag": "0x2e"
+  }
+ ],
+ "controls": [
+  {
+   "changed_cases": [
+    "all_pending",
+    "first_ok",
+    "second_ok",
+    "last_ok",
+    "err_then_ok",
+    "err_then_pending",
+    "pending_err_ok",
+    "pending_err_pending",
+    "single_ok_empty",
+    "ok_after_two_errs"
+   ],
+   "name": "pending_tag_0x2e",
+   "sites": [
+    {
+     "new": "4183fc2e",
+     "old": "4183fc2f",
+     "va": "0x58629e6"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "first_ok",
+    "second_ok",
+    "last_ok",
+    "err_then_ok",
+    "pending_err_ok",
+    "single_ok_empty",
+    "ok_after_two_errs"
+   ],
+   "name": "ok_tag_0x2f",
+   "sites": [
+    {
+     "new": "4180fc2f",
+     "old": "4180fc2e",
+     "va": "0x5862a9b"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "err_then_ok",
+    "err_then_pending",
+    "pending_err_ok",
+    "pending_err_pending",
+    "all_err_last_wins",
+    "all_err_last_untagged",
+    "err_0x20_string",
+    "err_0x10_two_strings",
+    "err_0x10_empty_strings",
+    "ok_after_two_errs"
+   ],
+   "name": "no_restart_on_err",
+   "sites": [
+    {
+     "new": "4831ed",
+     "old": "4885ed",
+     "va": "0x5862aa5"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "empty",
+    "all_pending",
+    "err_then_pending",
+    "pending_err_pending"
+   ],
+   "name": "empty_output_tag_0x2e",
+   "sites": [
+    {
+     "new": "c6002e",
+     "old": "c6002f",
+     "va": "0x5862b31"
+    }
+   ]
+  }
+ ],
+ "coverage": {
+  "executed": 178,
+  "instructions": 196
+ },
+ "entry": "0x5862980",
+ "fde": [
+  "0x5862980",
+  "0x5862cda"
+ ],
+ "location": {
+  "column": 37,
+  "line": 59,
+  "path": "z_vendor/futures-util/src/future/select_ok.rs",
+  "slot": "0x64b1140"
+ },
+ "scripted": {
+  "0x594bfe0": "boxed future drop: recorded",
+  "0x59f73d0": "exchange poll: the case's next outcome"
+ },
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "vectors_sha256": "b0bc32c3482b2ea8b16e6e70a779eb1c268256e61e30806f6923ec784945d14c"
+}

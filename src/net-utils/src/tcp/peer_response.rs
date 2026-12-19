@@ -9,7 +9,12 @@
 //! payload with 0x57e8d40 (label `Hyperliquid Consensus Payload`), which is
 //! passed in here. The #115 names of the types below are unknown.
 
-use std::sync::Arc;
+use super::ask_peer::PeerReply;
+use std::{
+    pin::Pin,
+    sync::Arc,
+    task::{Context, Poll},
+};
 use tiny_keccak::{Hasher, Keccak};
 
 /// A 32-byte hash.
@@ -110,5 +115,74 @@ where
     Some(out)
 }
 
+impl<E> PeerReply<E> {
+    /// The exchange output as the `Result` its caller selects on: only the
+    /// response (tag 0x2e) is a success (RE-012-i3911-peer-select-ok).
+    pub fn into_result(self) -> Result<Vec<E>, PeerReply<E>> {
+        match self {
+            PeerReply::Response(items) => Ok(items),
+            other => Err(other),
+        }
+    }
+}
+
+/// Ask several peers at once and take the first response, as the caller of
+/// the exchange, 0x5862980, does. #115 links futures-util
+/// `SelectOk::poll` there (its `Vec::remove` panic Location is
+/// `z_vendor/futures-util/src/future/select_ok.rs:59:37`); this is an
+/// independently written future with the behaviour replayed in
+/// RE-012-i3911-peer-select-ok.
+///
+/// On each poll the futures are polled in order; a ready one is removed and
+/// dropped at once. A response ends the poll and returns the remaining
+/// futures, leaving none behind; any other output is dropped and the scan
+/// restarts from the first remaining future, so earlier pending ones are
+/// polled again. When the last future fails, its output is the error. A
+/// poll with nothing ready, or with no futures, is pending.
+pub fn first_peer_response<E, F>(asks: impl IntoIterator<Item = F>) -> FirstPeerResponse<F>
+where
+    F: Future<Output = Result<Vec<E>, PeerReply<E>>>,
+{
+    FirstPeerResponse {
+        inner: asks.into_iter().map(Box::pin).collect(),
+    }
+}
+
+/// The future returned by [`first_peer_response`].
+pub struct FirstPeerResponse<F> {
+    inner: Vec<Pin<Box<F>>>,
+}
+
+impl<E, F> Future for FirstPeerResponse<F>
+where
+    F: Future<Output = Result<Vec<E>, PeerReply<E>>>,
+{
+    type Output = Result<(Vec<E>, Vec<Pin<Box<F>>>), PeerReply<E>>;
+
+    fn poll(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output> {
+        loop {
+            let ready = self
+                .inner
+                .iter_mut()
+                .enumerate()
+                .find_map(|(index, ask)| match ask.as_mut().poll(cx) {
+                    Poll::Pending => None,
+                    Poll::Ready(result) => Some((index, result)),
+                });
+            let Some((index, result)) = ready else {
+                return Poll::Pending;
+            };
+            drop(self.inner.remove(index));
+            match result {
+                Ok(items) => return Poll::Ready(Ok((items, std::mem::take(&mut self.inner)))),
+                Err(error) if self.inner.is_empty() => return Poll::Ready(Err(error)),
+                Err(_) => {}
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod replay_115;
+#[cfg(test)]
+mod select_ok_115;

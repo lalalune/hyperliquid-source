@@ -1,0 +1,24 @@
+coverage 0x5862980 {"executed": 178, "instructions": 196}
+control pending_tag_0x2e       changed 10/17 cases: all_pending,first_ok,second_ok,last_ok,err_then_ok,err_then_pending,pending_err_ok,pending_err_pending,single_ok_empty,ok_after_two_errs
+control ok_tag_0x2f            changed 7/17 cases: first_ok,second_ok,last_ok,err_then_ok,pending_err_ok,single_ok_empty,ok_after_two_errs
+control no_restart_on_err      changed 10/17 cases: err_then_ok,err_then_pending,pending_err_ok,pending_err_pending,all_err_last_wins,all_err_last_untagged,err_0x20_string,err_0x10_two_strings,err_0x10_empty_strings,ok_after_two_errs
+control empty_output_tag_0x2e  changed 4/17 cases: empty,all_pending,err_then_pending,pending_err_pending
+case	tag	polls	drops	response_from	response_len	rest	error_strings	frees	inner_after
+empty	0x2f								
+all_pending	0x2f	0,1,2							0,1,2
+first_ok	0x2e	0	0	0	2	1,2			
+second_ok	0x2e	0,1	1	1	1	0,2			
+last_ok	0x2e	0,1,2	2	2	3	0,1			
+err_then_ok	0x2e	0,1	0,1	1	2	2		e0:2	
+err_then_pending	0x2f	0,1,2	0					e0:2	1,2
+pending_err_ok	0x2e	0,1,0,2	1,2	2	1	0			
+pending_err_pending	0x2f	0,1,0,2	1						0,2
+all_err_last_wins	0x13	0,1,2	0,1,2				last	first:5	
+all_err_last_untagged	0x11	0,1	0,1					first:5	
+single_err	0x13	0	0				only		
+single_ok_empty	0x2e	0	0	0	0				
+err_0x20_string	0x14	0,1	0,1					wrapped:7	
+err_0x10_two_strings	0x11	0,1	0,1					aa:2,bbbb:4	
+err_0x10_empty_strings	0x11	0,1	0,1						
+ok_after_two_errs	0x2e	0,1,2	0,1,2	2	4	3			
+cases=17 controls=4 vectors_sha256=b0bc32c3482b2ea8b16e6e70a779eb1c268256e61e30806f6923ec784945d14c
