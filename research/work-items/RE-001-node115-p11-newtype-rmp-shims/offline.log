@@ -1,0 +1,23 @@
+$ rustc +1.95.0 -V; cargo +1.95.0 -V; sha256sum artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-001-node115-p11-newtype-rmp-shims/rebuild.py --build $TMPDIR/r1 --write   (clean build)
+compiled functions 665 matched FDEs 6
+{"functions": 6, "bytes": 102, "raw_equal": 54, "checked_literals": 6, "callee_extent_equal": 0, "callee_extent_differs": 6, "negative_controls_failed_as_expected": 12, "distinct_bodies": 1}
+registered functions, bytes: 6 102
+$ python3 research/work-items/RE-001-node115-p11-newtype-rmp-shims/rebuild.py --build $TMPDIR/r2   (second clean build, must reproduce the stored result)
+compiled functions 665 matched FDEs 6
+build reproduces the stored result
+{"functions": 6, "bytes": 102, "raw_equal": 54, "checked_literals": 6, "callee_extent_equal": 0, "callee_extent_differs": 6, "negative_controls_failed_as_expected": 12, "distinct_bodies": 1}
+$ python3 research/work-items/RE-001-node115-p11-newtype-rmp-shims/rebuild.py   (replay from committed files)
+{"functions": 6, "bytes": 102, "raw_equal": 54, "checked_literals": 6, "callee_extent_equal": 0, "callee_extent_differs": 6, "negative_controls_failed_as_expected": 12, "distinct_bodies": 1}
+(the replay adds two negative controls per window: one flipped byte outside relocations, and the target start shifted by one; both must fail)
+$ string operands and readers (objdump of each target window; registry sizes of the readers)
+0x25dfac0 'UsdcRoughNtli' 0x5f2080 -> 0x17db960 (718)
+0x2d15d00 'MarginTableId' 0x616a3f -> 0x17e4bb0 (768)
+0x4483100 'MarginTableId' 0x7d251f -> 0x2f6e330 (768)
+0x46a8160 'UsdcRoughNtli' 0x7db4d4 -> 0x2f58130 (718)
+0x50bf030 'UsdcRoughNtli' 0x91bfc0 -> 0x47c6cf0 (718)
+0x5aed070 'MarginTableId' 0x93ea19 -> 0x47a8990 (768)
+compiled reader deserialize_newtype_struct: 0x2c3 = 707 bytes
