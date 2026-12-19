@@ -1,0 +1,17 @@
+case	arm	keys	result	epoch
+ring-empty	ring	-	none	-
+ring-empty-nonzero-head	ring	-	none	-
+ring-one	ring	182	some	182
+ring-sorted	ring	182,185,191	some	191
+ring-wrapped	ring	10,11,12	some	12
+ring-wrapped-full	ring	5,6,7,8	some	8
+ring-head-at-end-no-wrap	ring	40,41	some	41
+ring-zero-and-max	ring	0,18446744073709551615	some	18446744073709551615
+ring-epoch-zero	ring	0	some	0
+tree-empty	tree	-	none	-
+tree-one	tree	7	some	7
+tree-sorted	tree	3,8,1000	some	1000
+ring-control-unsorted	ring	9,3,5	some	9
+ring-control-unsigned	ring	18446744073709551615,1	some	18446744073709551615
+ring-control-wrapped-unsorted	ring	1,9,2	some	9
+tree-control-unsorted	tree	8,2,4	some	8
