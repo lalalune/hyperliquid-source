@@ -30,8 +30,8 @@ class L1SharedDropsAndCmpWave1Tests(unittest.TestCase):
         self.assertEqual((PACKET / "records.json").read_bytes(), self.rec_bytes)
         s = self.rec["summary"]
         self.assertEqual(s["fdes_matched"], 8)
-        self.assertEqual(s["l1_shared_fdes"], 6)
-        self.assertEqual(s["action_wire_fdes"], 2)
+        self.assertEqual(s["l1_shared_fdes"], 5)
+        self.assertEqual(s["action_wire_fdes"], 3)
         self.assertEqual(s["raw_equal_fdes"], 3)
         self.assertEqual(s["total_bytes"], 583)
         self.assertEqual(s["non_reloc_mismatch_bytes"], 0)

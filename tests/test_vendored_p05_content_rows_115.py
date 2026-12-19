@@ -24,8 +24,8 @@ class ContentRowsTests(unittest.TestCase):
 
     def test_records(self):
         totals = self.m["verify"](self.doc, self.blob)
-        self.assertEqual((totals["fdes"], totals["bytes"], totals["raw_equal_bytes"], totals["shapes"]), (3, 4572, 4178, 2))
-        self.assertEqual([r["start"] for r in self.doc["records"]], [0x1FB6F30, 0x1FBDC20, 0x568B0A0])
+        self.assertEqual((totals["fdes"], totals["bytes"], totals["raw_equal_bytes"], totals["shapes"]), (9, 13794, 12611, 6))
+        self.assertEqual([r["start"] for r in self.doc["records"]], [0x1FB3AB0, 0x1FB6F30, 0x1FBDC20, 0x1FC14D0, 0x1FC6BB0, 0x1FC85D0, 0x5688E50, 0x5689BB0, 0x568B0A0])
         for r in self.doc["records"]:
             self.assertIn("ContentDeserializer", r["symbol"])
             self.assertIn("deserialize_any", r["symbol"])

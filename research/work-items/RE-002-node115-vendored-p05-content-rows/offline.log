@@ -5,19 +5,25 @@ binary: rustc
 commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
 host: x86_64-unknown-linux-gnu
 LLVM version: 22.1.2
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.38s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.92s
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-    Finished `release` profile [optimized] target(s) in 51.13s
-$ census.py --write DIR1 DIR2 (selection against origin/main 444b563671)
+    Finished `release` profile [optimized] target(s) in 1m 03s
+$ census.py --write DIR1 DIR2 (selection against origin/main 9ab5edd5f3)
 2 identical builds; excluded {}
-verified {"fdes": 3, "bytes": 4572, "raw_equal_bytes": 4178, "shapes": 2}
+verified {"fdes": 9, "bytes": 13794, "raw_equal_bytes": 12611, "shapes": 6}
 $ census.py
-verified {"fdes": 3, "bytes": 4572, "raw_equal_bytes": 4178, "shapes": 2}
+verified {"fdes": 9, "bytes": 13794, "raw_equal_bytes": 12611, "shapes": 6}
 $ records: start bytes raw-equal symbol
+0x1fb3ab0 1526 1416 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17he5d30bc1a5baf7e7E
 0x1fb6f30 1533 1387 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17hef5473b920f3d258E
 0x1fbdc20 1506 1397 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17h2acd444759138c1bE
+0x1fc14d0 1539 1393 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17hf57a300f70dd20ddE
+0x1fc6bb0 1553 1407 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17hfbf41d22b74a55bbE
+0x1fc85d0 1512 1403 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17h28e793e75c3cc19cE
+0x5688e50 1539 1400 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17hf57a300f70dd20ddE
+0x5689bb0 1553 1414 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17hfbf41d22b74a55bbE
 0x568b0a0 1533 1394 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any17hef5473b920f3d258E
 $ overlaps.py | grep content-rows
 no overlap with these windows

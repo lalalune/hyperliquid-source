@@ -1,0 +1,25 @@
+$ python3 verify.py --build
+two clean builds agree, 8503 compiled bytes
+0x1558050 1383 bytes, 1347 equal outside 9 operands
+0x15585c0 1431 bytes, 1395 equal outside 9 operands
+0x1559270 1359 bytes, 1315 equal outside 11 operands
+0x1559e80 1446 bytes, 1406 equal outside 10 operands
+0x155abb0 1454 bytes, 1414 equal outside 10 operands
+0x155b160 1430 bytes, 1394 equal outside 9 operands
+6 functions, 8503 bytes; {'byte_flips_rejected': 8503, 'omitted_operands_rejected': 58}
+
+$ LK_CODEGEN_UNITS=2 python3 controls.py
+2lk2a1 0x1558050 compiled 1394 target 1383 size differs
+2lk2a2 0x15585c0 compiled 1441 target 1431 size differs
+2lk2a3 0x1559270 compiled 1385 target 1359 size differs
+2lk2a4 0x1559e80 compiled 1445 target 1446 size differs
+2lk2a5 0x155abb0 compiled 1458 target 1454 size differs
+2lk2a6 0x155b160 compiled 1434 target 1430 size differs
+
+$ LK_CODEGEN_UNITS=4 python3 controls.py
+2lk2a1 0x1558050 compiled 1394 target 1383 size differs
+2lk2a2 0x15585c0 compiled 1441 target 1431 size differs
+2lk2a3 0x1559270 compiled 1385 target 1359 size differs
+2lk2a4 0x1559e80 compiled 1445 target 1446 size differs
+2lk2a5 0x155abb0 compiled 1458 target 1454 size differs
+2lk2a6 0x155b160 compiled 1434 target 1430 size differs
