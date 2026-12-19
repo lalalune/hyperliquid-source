@@ -243,6 +243,21 @@ pub fn decimal_from_binary_exp(
     if mantissa > MAX_MANTISSA_96 {
         return None;
     }
+    // Zero is zero at every exponent, and an exponent this far out can
+    // only overflow the 96-bit mantissa (positive) or round to zero at
+    // scale 28 (negative). Returning early also keeps the loops below
+    // bounded: `exp2 == i32::MIN` would overflow negating it, and a
+    // huge exponent otherwise spins billions of iterations.
+    if mantissa == 0 || exp2 < -512 {
+        return Some(Decimal96 {
+            negative: !positive,
+            scale: 0,
+            mantissa: 0,
+        });
+    }
+    if exp2 > 512 {
+        return None;
+    }
     let mut exp10: i32 = exp2;
 
     if exp2 > 0 {
@@ -353,4 +368,41 @@ pub fn decimal_from_f64(value: f64) -> Result<Decimal96, u16> {
         (u128::from(frac | (1u64 << 52)), biased - 1075)
     };
     decimal_from_binary_exp(mantissa, exp2, positive, true, true).ok_or(TAG_F64_PARSE_REFUSED)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn extreme_binary_exponents_do_not_overflow_or_spin() {
+        // `i32::MIN` overflowed negating it in the negative-exponent
+        // loop; a huge positive exponent spun the scaling loop.
+        let zero = Decimal96 {
+            negative: true,
+            scale: 0,
+            mantissa: 0,
+        };
+        assert_eq!(
+            decimal_from_binary_exp(1, i32::MIN, false, true, true),
+            Some(zero)
+        );
+        assert_eq!(
+            decimal_from_binary_exp(0, i32::MAX, false, true, true),
+            Some(zero)
+        );
+        assert_eq!(
+            decimal_from_binary_exp(1, i32::MAX, true, true, true),
+            None
+        );
+        // Ordinary exponents still convert: 1 * 2^-1 = 0.5.
+        assert_eq!(
+            decimal_from_binary_exp(1, -1, true, true, true),
+            Some(Decimal96 {
+                negative: false,
+                scale: 1,
+                mantissa: 5,
+            })
+        );
+    }
 }
