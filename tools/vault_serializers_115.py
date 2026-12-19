@@ -186,7 +186,21 @@ class Predicted:
         self.buf = bytearray()
 
 
+def _flag_byte(flag):
+    """The serializer flag is one byte (ser+0xb tagged / ser+0x1b packed).
+
+    Read it at native byte width from an exact int: a wide value such
+    as 0x100 or 0x101 must behave as the stored byte 0 or 1, and a
+    bool/int subclass must not steer the named-form branches through
+    a lying __eq__.
+    """
+    if type(flag) is not int:
+        raise ValueError("serializer flag must be an exact integer")
+    return flag & 0xFF
+
+
 def packed_header(flag, m):
+    flag = _flag_byte(flag)
     if "hdr_const" in m:
         return 0x9D
     inverted = flag if "hdr_not_inverted" in m else flag ^ 1
@@ -202,7 +216,7 @@ def model(image, case, m=frozenset()):
     p.cap, p.length = (case.cap, case.length) if packed else (0, 0)
     p.buf = bytearray(pattern(BUF_SIZE, 0x21))
     obj = case.obj
-    flag = case.flag
+    flag = _flag_byte(case.flag)
     named = flag != 0 if "named_nonzero" in m else flag == 1
     state = {"calls": 0}
 
@@ -413,7 +427,7 @@ class Harness:
         ser = bytearray(pattern(0x40, 0x11))
         if case.entry == PACKED:
             struct.pack_into("<QQQ", ser, 0, case.cap, BUF, case.length)
-        ser[FLAG_AT[case.entry]] = case.flag
+        ser[FLAG_AT[case.entry]] = _flag_byte(case.flag)
         memory.put_bytes(OBJ, case.obj)
         memory.put_bytes(STRS, case.strs)
         memory.put_bytes(SER, bytes(ser))
@@ -449,7 +463,7 @@ def prefix_run(harness, case):
     machine.xmm = [base.POISON | base.POISON << 64] * 16
     harness.case, harness.log, harness.failable = case, [], 0
     ser = bytearray(pattern(0x40, 0x11))
-    ser[0xB] = case.flag
+    ser[0xB] = _flag_byte(case.flag)
     value = get64(case.obj, 0)
     memory.put_bytes(SER, bytes(ser))
     memory.put_bytes(OUT, pattern(OUT_SIZE, 0x60))
@@ -470,7 +484,8 @@ def prefix_model(image, case, m=frozenset()):
     key = bytes(image.blob[image.offset(start):image.offset(start) + size])
     value = get64(case.obj, 0)
     p = Predicted(pattern(OUT_SIZE, 0x60))
-    keyed = case.flag == 0 if "prefix_flag_inverted" in m else case.flag != 0
+    flag = _flag_byte(case.flag)
+    keyed = flag == 0 if "prefix_flag_inverted" in m else flag != 0
     if keyed:
         p.log.append(("write_str", "ser", ("S", key)))
         if case.fail_at == 0:
