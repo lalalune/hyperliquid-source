@@ -3,7 +3,7 @@
 The harness, matcher, evidence rules and labels are those of RE-002-node115-trading-state-encoders
 (imported, not copied). Only scope.txt differs: the 659 FDEs allocated to vendored-crates-p12.
 Without arguments: replay bodies.bin and comparison.json against the target and run the controls.
---build DIR compiles the harness in the four recorded layouts and searches again; the result must
+--build DIR compiles the harness in its four recorded layouts and at codegen units 4, 12 and 32 and searches again; the result must
 equal the stored one. With --write it is stored and the windows are registered in SHARD.
 """
 import argparse
@@ -24,6 +24,7 @@ ts.SCOPE = {int(start, 16): int(end, 16) for start, end in map(str.split, (HERE 
 ts.FIXED = Path('/tmp/node115-re002-p12-trading-state-rematch')
 ts.SHARD = 'research/byte-windows/dep-vendored-crates-p12-state.json'
 ts.SLUG = 'p12-state-encode'
+ts.BUILDS = ts.BUILDS + (('', 4), ('', 12), ('', 32))
 
 
 def mine():
