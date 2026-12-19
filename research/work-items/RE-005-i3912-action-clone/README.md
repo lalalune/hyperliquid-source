@@ -33,6 +33,26 @@ the vtable reference (the niche field) first, which gives the word order #115 us
 Second change (follow-up, same day): `Cancel`, `Asset` and `Oid` are `Copy`; `Action::clone` is unchanged by it.
 Inference: alloy-primitives `Bytes`, a newtype of `bytes::Bytes`, is the real type of `EvmRawTxAction.data`.
 
+### Follow-up 2026-12-19: `SpotDeployAction::clone` (3 copies)
+
+`0x5b59990`, `0x52037d0` and `0x3d20900` (1,928 B each; on the rust-core part 6 list by address) are
+`<SpotDeployAction as Clone>::clone`, the callee of the `SpotDeploy` arm of `Action::clone` (`0x5b3ee1e` calls
+`0x5b59990`; `0x52037d0` and `0x3d20900` are called from two other, unregistered `Action::clone` instances at
+`0x51f5970` and `0x3d17fc0`). Same 16-entry jump table as the harness. Two source changes give the #115 body:
+
+- `main.rs` no longer instantiates `traits::<UnvalidatedAnnotation>()`. With those extra users rustc keeps
+  `UnvalidatedAnnotation::clone` out of line (1,508 B body, one call in arm 8); #115 inlines it into arm 8. This is a
+  build device: the binary does not show whether #115 has other users of that clone.
+- `User` (vote_global.rs) is `Copy`. #115 clones the 21-byte `(User, bool)` rows of `UserGenesis.blacklist_users`
+  with one allocation and one `memcpy` (the `Copy` specialisation); with `User: Clone` only, the build copies row by
+  row (1,954 B). Inference: `User` is `Copy` in #115.
+
+The three windows are one compiled body; `clones.py` resolves the operands of each copy against its own callees
+(5 calls, 22 GOT function and 13 GOT data loads, 1 jump table, 2 data references), and all pass. They are first party,
+component action-wire (`plan.json` first_party += `SpotDeployAction`). The two earlier windows reproduce unchanged
+with the new source. Packet total: 5 windows, 10,870 B, 10,217 B raw-equal; the 3 new windows are 5,784 B
+(1,793 + 1,759 + 1,759 B raw-equal). The two calling `Action::clone` instances stay unregistered.
+
 ### Checks
 
 `clones.py` (after RE-005-i3912-indexmap-clones/clones.py) finds post-ThinLTO functions of equal length whose bytes

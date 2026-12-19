@@ -13,7 +13,7 @@ use serde::Serialize;
 use std::collections::BTreeSet;
 use std::num::NonZeroU64;
 
-#[derive(Serialize, Clone, Debug, PartialEq)]
+#[derive(Serialize, Clone, Copy, Debug, PartialEq)]
 pub struct User(pub Address);
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct Broadcaster(pub Address);
