@@ -123,6 +123,24 @@ def main():
     expect_raise("dict-subclass node refused",
                  lambda: destroy_list(0x1000, {
                      0x1000: D(next=0, child=0)}))
+    # Address keys are exact integers: True/1.0 hash-equal
+    # address 1 without being it, so neither spells the node.
+    expect_raise("bool address key refused",
+                 lambda: destroy_list(1, {True: {"next": 0,
+                                                 "child": 0}}))
+    expect_raise("float address key refused",
+                 lambda: destroy_list(1, {1.0: {"next": 0,
+                                                "child": 0}}))
+    expect_raise("wide address key refused",
+                 lambda: destroy_list(
+                     0x1000, {(1 << 64) + 0x1000: {"next": 0,
+                                                   "child": 0}}))
+    # Unread keys stay unread, and a null head reads no map.
+    check("unread bool key ignored",
+          destroy_list(0x1000, {0x1000: {"next": 0, "child": 0},
+                                True: {"next": 0, "child": 0}}),
+          [(0x1000, 0x30)])
+    check("null head reads no map", destroy_list(0, "junk"), [])
     print("%d checks passed" % len(CHECKS))
 
 
