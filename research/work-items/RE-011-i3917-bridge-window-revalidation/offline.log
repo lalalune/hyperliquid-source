@@ -1,0 +1,34 @@
+# offline.log: bridge-window-revalidation (RE-011, #3917)
+date (UTC): 2026-12-19T01:21:17Z
+repository base: 0d3bec25ac2335f8a534d3a93cbf25a3e78f6f9e
+host: Linux x86_64; Python 3.12.3; capstone 5.0.7
+tools/x86_115.py sha256: 9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f
+tools/byte_progress.py sha256: 0980f6442245508e9947c8c77a94be496e44f1f13cc28ca5e9d0401b12332775
+target: 105896032 bytes, sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Static reads only. The node binary was read as bytes and never executed.
+
+## python3 research/work-items/RE-011-i3917-bridge-window-revalidation/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x370d730 node115-i3917-bridge-event-vacancy-370d730 bridge     523 B: 11 fields,  41 differing bytes all in fields,  479 other bytes equal; {'fde': 3, 'got:RELATIVE': 5, 'data:.rodata': 1, 'location': 1, 'plt': 1}; callees registered 8, unregistered -
+0x3daacf0 node115-i3917-voter-vector-3daacf0 bridge     840 B:  8 fields,  30 differing bytes all in fields,  808 other bytes equal; {'fde': 3, 'got:RELATIVE': 4, 'plt': 1}; callees registered 7, unregistered -
+0x3daf460 node115-i3917-bridge-library-3daf460 foundation 1028 B: 15 fields,  58 differing bytes all in fields,  968 other bytes equal; {'got:RELATIVE': 6, 'got:GLOB_DAT': 3, 'fde': 5, 'plt': 1}; callees registered 11, unregistered -
+0x3dd9f10 node115-i3917-voter-vector-3dd9f10 bridge     784 B:  8 fields,  29 differing bytes all in fields,  752 other bytes equal; {'fde': 3, 'got:RELATIVE': 4, 'plt': 1}; callees registered 7, unregistered -
+0x4351f60 node115-i3917-bridge-finalized-count-4351f60 bridge    1134 B: 11 fields,  38 differing bytes all in fields, 1090 other bytes equal; {'fde': 7, 'location': 2, 'got:RELATIVE': 2}; callees registered 9, unregistered -
+0x43523d0 node115-i3917-bridge-outstanding-43523d0 bridge    1150 B: 11 fields,  39 differing bytes all in fields, 1106 other bytes equal; {'fde': 7, 'location': 2, 'got:RELATIVE': 2}; callees registered 9, unregistered -
+0x4352bd0 node115-i3917-bridge-outstanding-4352bd0 bridge    1342 B: 15 fields,  53 differing bytes all in fields, 1282 other bytes equal; {'fde': 11, 'location': 2, 'got:RELATIVE': 2}; callees registered 13, unregistered -
+control 0x370d730 flip +0x0: rejected (0x370d730: 1 differing bytes outside relocation fields, first +0x0)
+control 0x370d730 target_va +0x10: rejected (0x370d730+0x75: target destination 0x34c8cd0, record 0x34c8ce0)
+control 0x3daacf0 flip +0x0: rejected (0x3daacf0: 1 differing bytes outside relocation fields, first +0x0)
+control 0x3daacf0 target_va +0x10: rejected (0x3daacf0+0x60: target destination 0x37c5530, record 0x37c5540)
+control 0x3daf460 flip +0x0: rejected (0x3daf460: 1 differing bytes outside relocation fields, first +0x0)
+control 0x3daf460 target_va +0x10: rejected (0x3daf460+0x36: target destination 0x64df498, record 0x64df4a8)
+control 0x3dd9f10 flip +0x0: rejected (0x3dd9f10: 1 differing bytes outside relocation fields, first +0x0)
+control 0x3dd9f10 target_va +0x10: rejected (0x3dd9f10+0x60: target destination 0x37c9490, record 0x37c94a0)
+control 0x4351f60 flip +0x0: rejected (0x4351f60: 1 differing bytes outside relocation fields, first +0x0)
+control 0x4351f60 target_va +0x10: rejected (0x4351f60+0xc6: target destination 0x37c5300, record 0x37c5310)
+control 0x43523d0 flip +0x0: rejected (0x43523d0: 1 differing bytes outside relocation fields, first +0x0)
+control 0x43523d0 target_va +0x10: rejected (0x43523d0+0xc6: target destination 0x37c5300, record 0x37c5310)
+control 0x4352bd0 flip +0x0: rejected (0x4352bd0: 1 differing bytes outside relocation fields, first +0x0)
+control 0x4352bd0 target_va +0x10: rejected (0x4352bd0+0x76: target destination 0x37c7af0, record 0x37c7b00)
+records.json matches
+PASS

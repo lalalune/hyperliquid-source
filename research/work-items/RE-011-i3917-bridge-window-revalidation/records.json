@@ -1,0 +1,219 @@
+{
+ "controls": [
+  {
+   "control": "flip +0x0",
+   "rejected": "0x370d730: 1 differing bytes outside relocation fields, first +0x0",
+   "window": "0x370d730"
+  },
+  {
+   "control": "target_va +0x10",
+   "rejected": "0x370d730+0x75: target destination 0x34c8cd0, record 0x34c8ce0",
+   "window": "0x370d730"
+  },
+  {
+   "control": "flip +0x0",
+   "rejected": "0x3daacf0: 1 differing bytes outside relocation fields, first +0x0",
+   "window": "0x3daacf0"
+  },
+  {
+   "control": "target_va +0x10",
+   "rejected": "0x3daacf0+0x60: target destination 0x37c5530, record 0x37c5540",
+   "window": "0x3daacf0"
+  },
+  {
+   "control": "flip +0x0",
+   "rejected": "0x3daf460: 1 differing bytes outside relocation fields, first +0x0",
+   "window": "0x3daf460"
+  },
+  {
+   "control": "target_va +0x10",
+   "rejected": "0x3daf460+0x36: target destination 0x64df498, record 0x64df4a8",
+   "window": "0x3daf460"
+  },
+  {
+   "control": "flip +0x0",
+   "rejected": "0x3dd9f10: 1 differing bytes outside relocation fields, first +0x0",
+   "window": "0x3dd9f10"
+  },
+  {
+   "control": "target_va +0x10",
+   "rejected": "0x3dd9f10+0x60: target destination 0x37c9490, record 0x37c94a0",
+   "window": "0x3dd9f10"
+  },
+  {
+   "control": "flip +0x0",
+   "rejected": "0x4351f60: 1 differing bytes outside relocation fields, first +0x0",
+   "window": "0x4351f60"
+  },
+  {
+   "control": "target_va +0x10",
+   "rejected": "0x4351f60+0xc6: target destination 0x37c5300, record 0x37c5310",
+   "window": "0x4351f60"
+  },
+  {
+   "control": "flip +0x0",
+   "rejected": "0x43523d0: 1 differing bytes outside relocation fields, first +0x0",
+   "window": "0x43523d0"
+  },
+  {
+   "control": "target_va +0x10",
+   "rejected": "0x43523d0+0xc6: target destination 0x37c5300, record 0x37c5310",
+   "window": "0x43523d0"
+  },
+  {
+   "control": "flip +0x0",
+   "rejected": "0x4352bd0: 1 differing bytes outside relocation fields, first +0x0",
+   "window": "0x4352bd0"
+  },
+  {
+   "control": "target_va +0x10",
+   "rejected": "0x4352bd0+0x76: target destination 0x37c7af0, record 0x37c7b00",
+   "window": "0x4352bd0"
+  }
+ ],
+ "packets": [
+  "RE-010-i3917-bridge-outstanding-counts",
+  "RE-010-i3917-bridge-finalized-count",
+  "RE-010-i3917-bridge-event-ring",
+  "RE-010-i3917-bridge-voter-vectors",
+  "RE-010-i3917-bridge-event-vacancy"
+ ],
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "totals": {
+  "bytes": 6801,
+  "differing_bytes": 288,
+  "relocation_fields": 79,
+  "windows": 7
+ },
+ "windows": [
+  {
+   "callees_registered": 8,
+   "callees_unregistered": [],
+   "component": "bridge",
+   "destinations": {
+    "data:.rodata": 1,
+    "fde": 3,
+    "got:RELATIVE": 5,
+    "location": 1,
+    "plt": 1
+   },
+   "differing_bytes": 41,
+   "end": "0x370d93b",
+   "field_bytes": 44,
+   "id": "node115-i3917-bridge-event-vacancy-370d730",
+   "non_relocation_bytes_equal": 479,
+   "relocation_fields": 11,
+   "size": 523,
+   "start": "0x370d730"
+  },
+  {
+   "callees_registered": 7,
+   "callees_unregistered": [],
+   "component": "bridge",
+   "destinations": {
+    "fde": 3,
+    "got:RELATIVE": 4,
+    "plt": 1
+   },
+   "differing_bytes": 30,
+   "end": "0x3dab038",
+   "field_bytes": 32,
+   "id": "node115-i3917-voter-vector-3daacf0",
+   "non_relocation_bytes_equal": 808,
+   "relocation_fields": 8,
+   "size": 840,
+   "start": "0x3daacf0"
+  },
+  {
+   "callees_registered": 11,
+   "callees_unregistered": [],
+   "component": "foundation",
+   "destinations": {
+    "fde": 5,
+    "got:GLOB_DAT": 3,
+    "got:RELATIVE": 6,
+    "plt": 1
+   },
+   "differing_bytes": 58,
+   "end": "0x3daf864",
+   "field_bytes": 60,
+   "id": "node115-i3917-bridge-library-3daf460",
+   "non_relocation_bytes_equal": 968,
+   "relocation_fields": 15,
+   "size": 1028,
+   "start": "0x3daf460"
+  },
+  {
+   "callees_registered": 7,
+   "callees_unregistered": [],
+   "component": "bridge",
+   "destinations": {
+    "fde": 3,
+    "got:RELATIVE": 4,
+    "plt": 1
+   },
+   "differing_bytes": 29,
+   "end": "0x3dda220",
+   "field_bytes": 32,
+   "id": "node115-i3917-voter-vector-3dd9f10",
+   "non_relocation_bytes_equal": 752,
+   "relocation_fields": 8,
+   "size": 784,
+   "start": "0x3dd9f10"
+  },
+  {
+   "callees_registered": 9,
+   "callees_unregistered": [],
+   "component": "bridge",
+   "destinations": {
+    "fde": 7,
+    "got:RELATIVE": 2,
+    "location": 2
+   },
+   "differing_bytes": 38,
+   "end": "0x43523ce",
+   "field_bytes": 44,
+   "id": "node115-i3917-bridge-finalized-count-4351f60",
+   "non_relocation_bytes_equal": 1090,
+   "relocation_fields": 11,
+   "size": 1134,
+   "start": "0x4351f60"
+  },
+  {
+   "callees_registered": 9,
+   "callees_unregistered": [],
+   "component": "bridge",
+   "destinations": {
+    "fde": 7,
+    "got:RELATIVE": 2,
+    "location": 2
+   },
+   "differing_bytes": 39,
+   "end": "0x435284e",
+   "field_bytes": 44,
+   "id": "node115-i3917-bridge-outstanding-43523d0",
+   "non_relocation_bytes_equal": 1106,
+   "relocation_fields": 11,
+   "size": 1150,
+   "start": "0x43523d0"
+  },
+  {
+   "callees_registered": 13,
+   "callees_unregistered": [],
+   "component": "bridge",
+   "destinations": {
+    "fde": 11,
+    "got:RELATIVE": 2,
+    "location": 2
+   },
+   "differing_bytes": 53,
+   "end": "0x435310e",
+   "field_bytes": 60,
+   "id": "node115-i3917-bridge-outstanding-4352bd0",
+   "non_relocation_bytes_equal": 1282,
+   "relocation_fields": 15,
+   "size": 1342,
+   "start": "0x4352bd0"
+  }
+ ]
+}
