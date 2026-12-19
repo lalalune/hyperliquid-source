@@ -1,0 +1,51 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-002-node115-deps-wave-join-jobdrops/build.sh BUILD1 && bash research/work-items/RE-002-node115-deps-wave-join-jobdrops/build.sh BUILD2   (cargo output: 4 + 4 release builds finished, codegen units 16 1 2 3)
+$ python3 research/work-items/RE-002-node115-deps-wave-join-jobdrops/census.py --write BUILD1 BUILD2
+2 identical builds; excluded {'probe or sysroot symbol': 8}
+verified {"fdes": 9, "bytes": 1666, "raw_equal_bytes": 1554, "shapes": 4}
+0x29e93f0 192 180 16 _ZN4core3ptr596drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..LatchRef$LT$rayon_core..latch..LockLatch$GT$$C$rayon_core..registry..R
+0x3cee7b0 160 149 3 _ZN4core3ptr292drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..join..join_context..call_b$LT$bool$C$cold_join
+0x3f339e0 192 180 16 _ZN4core3ptr596drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..LatchRef$LT$rayon_core..latch..LockLatch$GT$$C$rayon_core..registry..R
+0x4f31380 192 180 16 _ZN4core3ptr596drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..LatchRef$LT$rayon_core..latch..LockLatch$GT$$C$rayon_core..registry..R
+0x4f34df0 138 126 2 _ZN4core3ptr323drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..join..join_context..call_b$LT$bool$C$rayon_cor
+0x4f35c20 236 216 16 _ZN4core3ptr553drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..registry..Registry..in_worker_cross$LT$rayon_c
+0x5621ea0 160 151 3 _ZN4core3ptr292drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..join..join_context..call_b$LT$bool$C$cold_join
+0x5a3cb60 160 151 3 _ZN4core3ptr292drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..join..join_context..call_b$LT$bool$C$cold_join
+0x5a574d0 236 221 16 _ZN4core3ptr553drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..registry..Registry..in_worker_cross$LT$rayon_c
+$ python3 research/work-items/RE-002-node115-deps-wave-join-jobdrops/census.py
+verified {"fdes": 9, "bytes": 1666, "raw_equal_bytes": 1554, "shapes": 4}
+0x29e93f0 192 180 16 _ZN4core3ptr596drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..LatchRef$LT$rayon_core..latch..LockLatch$GT$$C$rayon_core..registry..R
+0x3cee7b0 160 149 3 _ZN4core3ptr292drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..join..join_context..call_b$LT$bool$C$cold_join
+0x3f339e0 192 180 16 _ZN4core3ptr596drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..LatchRef$LT$rayon_core..latch..LockLatch$GT$$C$rayon_core..registry..R
+0x4f31380 192 180 16 _ZN4core3ptr596drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..LatchRef$LT$rayon_core..latch..LockLatch$GT$$C$rayon_core..registry..R
+0x4f34df0 138 126 2 _ZN4core3ptr323drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..join..join_context..call_b$LT$bool$C$rayon_cor
+0x4f35c20 236 216 16 _ZN4core3ptr553drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..registry..Registry..in_worker_cross$LT$rayon_c
+0x5621ea0 160 151 3 _ZN4core3ptr292drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..join..join_context..call_b$LT$bool$C$cold_join
+0x5a3cb60 160 151 3 _ZN4core3ptr292drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..join..join_context..call_b$LT$bool$C$cold_join
+0x5a574d0 236 221 16 _ZN4core3ptr553drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..registry..Registry..in_worker_cross$LT$rayon_c
+$ callers of each window (direct call rel32 in .text) and their registry state
+0x29e93f0 ['0x2959ec9']
+0x3cee7b0 ['0x3b8af01']
+0x3f339e0 ['0x3f11286']
+0x4f31380 ['0x4f09126']
+0x4f34df0 ['0x4f0a53b']
+0x4f35c20 ['0x4f0b0ad']
+0x5621ea0 ['0x544bc84']
+0x5a3cb60 ['0x59df921']
+0x5a574d0 ['0x59e907f']
+$ registry windows holding each call site
+0x2959ec9 [('0x2959d30', '0x2959edc', 'small-deps-p01.json', 'node115-deps-wave-join-owners-2959d30')]
+0x3b8af01 UNCOVERED
+0x3f11286 [('0x3f11110', '0x3f11299', 'small-deps-p01.json', 'node115-deps-wave-join-owners-3f11110')]
+0x4f09126 [('0x4f08fb0', '0x4f09139', 'small-deps-p01.json', 'node115-deps-wave-join-owners-4f08fb0')]
+0x4f0a53b [('0x4f0a400', '0x4f0a54e', 'small-deps-p01.json', 'node115-deps-wave-join-owners-4f0a400')]
+0x4f0b0ad [('0x4f0ae80', '0x4f0b0c0', 'small-deps-p01.json', 'node115-deps-wave-join-owners-4f0ae80')]
+0x544bc84 UNCOVERED
+0x59df921 UNCOVERED
+0x59e907f [('0x59e8e90', '0x59e9092', 'small-deps-p01.json', 'node115-deps-wave-join-owners-59e8e90')]
+$ overlaps.py (overlapping node115 windows; empty = none)
+$ python3 tools/run_tests.py --only tests/test_deps_wave_join_jobdrops_115.py
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
