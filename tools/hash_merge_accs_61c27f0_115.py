@@ -123,7 +123,12 @@ def merge_accs(acc, secret, start):
     # qword as a single byte.
     if type(acc) not in (list, tuple) or len(acc) != 8:
         raise ValueError("merge body reads exactly 8 accumulators")
-    if not isinstance(secret, (bytes, bytearray, memoryview)):
+    # Exact buffer types only, like the exact list/tuple and
+    # exact-int checks above: a bytes/bytearray subclass can
+    # override __bytes__ so bytes(secret) below reads a secret
+    # window that is not the buffer handed in, which the native
+    # body's plain 64-byte read at rsi can never do.
+    if type(secret) not in (bytes, bytearray, memoryview):
         raise ValueError("secret must be a bytes-like buffer")
     # Normalize first so a multi-byte-format memoryview reads as
     # its underlying secret bytes, not as oversized elements.
