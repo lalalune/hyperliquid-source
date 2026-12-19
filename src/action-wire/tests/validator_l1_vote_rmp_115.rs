@@ -1,7 +1,7 @@
 //! ValidatorL1VoteAction MessagePack bytes of the four #115 rmp-serde serializers 0x50cd9b0, 0x50d0cc0, 0x46d0470
 //! and 0x46cde00, interpreted from the pinned ELF by
-//! research/work-items/RE-010-i3912-validator-l1-vote-rmp-bytes/verify.py (D, Q, C, P, G and E; struct-map flag
-//! clear and set). `NestedAction::ValidatorL1Vote(..).encode(mode)` must write the same bytes and decode them back.
+//! research/work-items/RE-010-i3912-validator-l1-vote-rmp-bytes/verify.py (D, Q, C, P, G, E and the 13 O operations;
+//! struct-map flag clear and set). `NestedAction::ValidatorL1Vote(..).encode(mode)` must write the same bytes and decode them back.
 use action_wire::user::{
     nested::{
         outcome::{EvmRebalance, ValidatorL1Vote as Vote},
@@ -46,9 +46,41 @@ fn flag(text: &str) -> bool {
 #[test]
 fn validator_l1_vote_matches_115_rmp_serde_serializers() {
     let mut counts = std::collections::BTreeMap::new();
+    let mut operations = std::collections::BTreeMap::new();
     for line in VECTORS.lines().skip(1) {
         let r: Vec<&str> = line.split('\t').collect();
         assert_eq!(r.len(), 5, "{line}");
+        if r[0] == "O" {
+            // O rows: the value was built by RE-005-node115-outcome-wire/outcomes.py (operation r[2], case r[3]); the
+            // bytes must decode to an O vote, encode back unchanged, and both modes must give the same value.
+            let expected = hex(r[4]);
+            let mode = if r[1] == "1" {
+                ContainerMode::Map
+            } else {
+                ContainerMode::Array
+            };
+            let action = NestedAction::decode(&expected)
+                .unwrap_or_else(|| panic!("O {} case {} named={}", r[2], r[3], r[1]));
+            assert!(matches!(action, NestedAction::ValidatorL1Vote(Vote::O(_))));
+            assert_eq!(
+                action.encode(mode).unwrap(),
+                expected,
+                "O {} case {}",
+                r[2],
+                r[3]
+            );
+            let shown = format!("{action:?}");
+            match operations.entry((r[2], r[3])) {
+                std::collections::btree_map::Entry::Vacant(slot) => {
+                    slot.insert(shown);
+                }
+                std::collections::btree_map::Entry::Occupied(slot) => {
+                    assert_eq!(slot.get(), &shown)
+                }
+            }
+            *counts.entry((r[0], r[1])).or_insert(0) += 1;
+            continue;
+        }
         let a = if r[0] == "E" { Vec::new() } else { hex(r[2]) };
         let text = std::str::from_utf8(&a).unwrap_or("");
         let b = r[3];
@@ -93,13 +125,22 @@ fn validator_l1_vote_matches_115_rmp_serde_serializers() {
         );
         *counts.entry((r[0], r[1])).or_insert(0) += 1;
     }
-    let want = [("C", 3), ("D", 9), ("E", 12), ("G", 3), ("P", 3), ("Q", 4)];
+    assert_eq!(operations.len(), 13 * 8);
+    let want = [
+        ("C", 3),
+        ("D", 9),
+        ("E", 12),
+        ("G", 3),
+        ("O", 104),
+        ("P", 3),
+        ("Q", 4),
+    ];
     for (vote, n) in want {
         for named in ["0", "1"] {
             assert_eq!(counts.get(&(vote, named)), Some(&n), "{vote} named={named}");
         }
     }
-    assert_eq!(counts.len(), 12);
+    assert_eq!(counts.len(), 14);
 }
 
 #[test]

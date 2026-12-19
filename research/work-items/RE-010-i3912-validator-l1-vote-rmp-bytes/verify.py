@@ -4,7 +4,8 @@
 0x50cd9b0, 0x50d0cc0, 0x46d0470 and 0x46cde00 are `<ValidatorL1VoteAction as Serialize>::serialize` for a
 `TaggedSerializer` (tag "type", variant "validatorL1Vote") over an rmp-serde `Serializer`; each has one caller, an
 `Action` serializer arm (0x4d84400, 0x4d86d80, 0x36b1600, 0x36b3f80). This script reads the pinned ELF as data and
-interprets each copy with tools/x86_115.py on ValidatorL1VoteAction values of the D, Q, C, P, G and E variants, with
+interprets each copy with tools/x86_115.py on ValidatorL1VoteAction values of the D, Q, C, P, G, E and O variants (O
+values built by RE-005-node115-outcome-wire/outcomes.py and checked against its signing-writer bytes), with
 the rmp-serde struct-map flag off and on. Every function the copy reaches runs from #115 bytes; only jemalloc
 (malloc, realloc, sdallocx) and libc memcpy/memmove/memset are served by Python. The binary is never executed.
 
@@ -19,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import importlib.util
 import struct
 import sys
 from pathlib import Path
@@ -29,6 +31,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import x86_115 as X  # noqa: E402
 
 VECTORS = HERE / 'vectors.tsv'
+OUTCOMES = HERE.parent / 'RE-005-node115-outcome-wire'
 # copy -> (caller, call offset in the caller, writer layout of the rmp-serde Serializer the delegate points to)
 COPIES = {
     0x50cd9b0: (0x4d84400, 0x1a1a, 'ref'),
@@ -42,7 +45,8 @@ ALLOCATOR = {  # RELATIVE target -> role (GOT slots 0x64df480 0x64df588 0x64df4a
 }
 SERVED = ('malloc', 'realloc', 'sdallocx')
 H = X.HEAP_BASE
-OUT, VALUE, TAGGED, SER, VEC, ARENA = H + 0x100, H + 0x200, H + 0x300, H + 0x400, H + 0x500, H + 0x10000
+OUT, TAGGED, SER, VEC, VALUE, ARENA = H + 0x100, H + 0x200, H + 0x280, H + 0x2E0, H + 0x400, H + 0x200000
+# RE-005-node115-outcome-wire builds the O payload as 512 bytes at VALUE and its heap objects at H + 0x100000 + 4096 k.
 OK = 0x8000000000000004
 NICHE = 0x800000000000000D  # word 0 of a dataless-niche variant: NICHE + jump-table entry
 ENTRIES = 'DQCPGOE'
@@ -131,6 +135,28 @@ def machine(img, patches=None):
     need(found == set(hooks), 'libc slots %s' % sorted(found))
     m.real = frozenset(img.starts) - set(ALLOCATOR)
     return m, heap
+
+
+def load_outcomes():
+    """RE-005-node115-outcome-wire/outcomes.py: `setup(21, 5, operation, case)` builds a ValidatorL1VoteAction::O value
+    (OutcomeDeployOperation at offset 0) and `records.tsv` holds what the signing writer 0x2912e50 wrote for it."""
+    saved = sys.modules.pop('verify', None)
+    try:
+        spec = importlib.util.spec_from_file_location('re005_outcomes', OUTCOMES / 'outcomes.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+    finally:
+        sys.modules.pop('verify', None)
+        if saved is not None:
+            sys.modules['verify'] = saved
+    need(module.P == H + 0x100000, 'outcome objects at %#x' % module.P)
+    signed = {}
+    for line in (OUTCOMES / 'records.tsv').read_text().splitlines()[1:]:
+        r = line.split('\t')
+        if r[0] == '21' and r[1] == '5':
+            signed[(int(r[2]), int(r[3]))] = (r[4], r[5])
+    need(len(signed) == 13 * 8, 'outcome records %d' % len(signed))
+    return module, signed
 
 
 def text(img, va, size):
@@ -225,6 +251,12 @@ class Run:
         mem, at = self.m.memory, VALUE
         mem.put_bytes(at, b'\xa5' * 0xB0)
         tag, *f = vote
+        if tag == 'O':
+            raw, objects = f[0].setup(21, 5, f[1], f[2])
+            mem.put_bytes(at, bytes(raw))
+            for ptr, data in objects:
+                mem.put_bytes(ptr, bytes(data))
+            return
         mem.write(at, 8, NICHE + ENTRIES.index(tag))
         if tag == 'D':
             self.string(at + 8, f[0])
@@ -319,20 +351,29 @@ def columns(vote):
         return f[0].hex(), str(f[1])
     if tag in 'PG':
         return packed(f[0]), str(f[1])
+    if tag == 'O':
+        return str(f[1]), str(f[2])
     return str(f[0]), b''.join(f[1:]).hex()
 
 
 def generate(img, copies=COPIES, patches=None):
+    outcomes, signed = load_outcomes()
+    operations = [('O', outcomes, operation, case) for operation in range(13) for case in range(8)]
     rows, steps = [], 0
     for named in (0, 1):
-        for vote in votes():
+        for vote in votes() + operations:
             seen = {}
             for copy in copies:
                 run = Run(img, copy, named, patches=patches)
                 seen[copy] = run.go(vote, tagged_strings(img, copy))
                 steps += run.m.steps
             need(len(set(seen.values())) == 1, 'copies disagree on %s named=%d' % (vote[0], named))
-            rows.append((vote[0], named, *columns(vote), packed(seen[next(iter(copies))])))
+            body = seen[next(iter(copies))]
+            if vote[0] == 'O':
+                # The signing writer 0x2912e50 wrote the same value: compact (struct-map flag clear) and named (set).
+                need(body.hex() == signed[(vote[2], vote[3])][named], 'O %d case %d named=%d differs from the signing writer'
+                     % (vote[2], vote[3], named))
+            rows.append((vote[0], named, *columns(vote), packed(body)))
     return rows, steps
 
 
@@ -387,6 +428,8 @@ def main():
     need(VECTORS.read_text() == data, 'vectors.tsv differs from the recomputed bytes')
     print('%d vectors x 2 struct-map settings x %d copies: equal bytes in every copy, %d steps interpreted'
           % (len(rows) // 2, len(COPIES), steps))
+    print('O: %d of %d rows equal the RE-005-node115-outcome-wire signing-writer bytes'
+          % (sum(r[0] == 'O' for r in rows), 13 * 8 * 2))
     results = controls(img, rows)
     for name, outcome in results:
         print('control:', name, '->', outcome)
