@@ -32,9 +32,23 @@ def _is_null_pointer(value):
 def _bytes_like(value, name):
     # A raw byte buffer: list spellings refuse, multi-byte-format
     # memoryviews are measured in underlying bytes, not elements.
-    if not isinstance(value, (bytes, bytearray, memoryview)):
-        raise ValueError("%s must be a byte buffer" % name)
-    return bytes(value)
+    # Exact shapes only: a bytes/bytearray subclass, or a strided /
+    # multi-dimensional memoryview compacted by bytes(), would spell
+    # key/record bytes other than the contiguous buffer X points at.
+    if type(value) in (bytes, bytearray):
+        return bytes(value)
+    if type(value) is memoryview:
+        if value.ndim != 1 or not value.c_contiguous:
+            raise ValueError(
+                "%s must be a one-dimensional contiguous buffer" % name)
+        return value.tobytes()
+    raise ValueError("%s must be a byte buffer" % name)
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s must be an exact list" % name)
+    return value
 
 
 def _qword(value, name):
@@ -90,6 +104,8 @@ def getter(holder):
     """The getter 0x5d54890: return [H+0x540]."""
     if holder is None:
         raise ValueError("null holder")
+    if type(holder) is not Holder:
+        raise ValueError("holder must be an exact Holder")
     return holder.g540
 
 
@@ -97,9 +113,11 @@ def build_record(g, x, y, events):
     """The builder 0x61bc290: new+0 = G, new+8..0x27 = X[0..31],
     new+0x28 = [Y], then [Y] = 0. y is a one-element list modelling
     the qword at Y, so the zeroing is observable."""
+    _exact_list(events, "events")
     x = _bytes_like(x, "X")
     if len(x) < 32:
         raise ValueError("X shorter than 32 bytes")
+    _exact_list(y, "Y")
     if len(y) != 1:
         raise ValueError("Y must hold exactly one qword")
     moved = _qword(y[0], "[Y]")
@@ -117,6 +135,9 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
     builder supplies the record object on success."""
     if slot is None or out is None:
         raise ValueError("null slot or out")
+    if type(out) is not Out:
+        raise ValueError("out must be an exact Out")
+    _exact_list(events, "events")
     events.append(("acquire",))
     if not _is_null_pointer(slot.record):
         out.write_dword(0x00, 11)
@@ -135,9 +156,20 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
     # other refused fresh-path spelling.
     if len(x) < 32:
         raise ValueError("X shorter than the 32-byte record blob")
+    _exact_list(y, "Y")
     if len(y) != 1:
         raise ValueError("Y must hold exactly one qword")
     _qword(y[0], "[Y]")
+    # Fresh-path callees and the key buffer are read here, before
+    # the key copy: a non-callable notifier/allocate must refuse
+    # with the slot untouched, not crash after publication or
+    # unwind as if the callee had run; a lying key buffer could
+    # swallow the copy. The cached arm above leaves all unread.
+    for callee, name in ((allocate, "allocate"), (notifier, "notifier")):
+        if callee is not None and not callable(callee):
+            raise ValueError("%s is not callable" % name)
+    if type(slot.key) is not bytearray or len(slot.key) != KEY_SIZE:
+        raise ValueError("slot key must be an exact 25-byte bytearray")
     slot.key[0:16] = x[0:16]
     slot.key[9:25] = x[9:25]
     events.append(("alloc", RECORD_SIZE))
@@ -174,6 +206,7 @@ def cleanup(record, events):
     """The owned-record landing pad 0x61bcda6. It loads the saved
     pointer and calls sized delete without a null branch, then releases
     and resumes. Other exception paths enter at 0x61bcdb5 instead."""
+    _exact_list(events, "events")
     _unwind(True, events)
 
 
@@ -189,6 +222,8 @@ def adapter(out, holder, x, y, notifier, events, *, allocate=None):
     routine and return out unchanged."""
     if holder is None:
         raise ValueError("null holder")
+    if type(holder) is not Holder:
+        raise ValueError("holder must be an exact Holder")
     slot = holder.cache
     g = getter(holder)
     cache_ensure(out, slot, g, x, y, notifier, events, allocate=allocate)

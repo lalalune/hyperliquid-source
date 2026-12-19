@@ -327,3 +327,55 @@ def test_null_qword_record_takes_fresh_path():
         assert holder.cache.present == 1
         assert calls == [holder.cache.record]
         assert ("alloc", 0x30) in events
+
+
+def test_exact_shapes_refuse_before_mutation():
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError")
+
+    class BytesSub(bytes):
+        pass
+
+    class LyingList(list):
+        def append(self, item):
+            pass
+
+    class OutSub(Out):
+        pass
+
+    class HolderSub(Holder):
+        pass
+
+    for bad_x in (BytesSub(_x()), memoryview(_x())[::2],
+                  memoryview(_x()).cast("B", [8, 8])):
+        holder = _fresh_holder()
+        events = []
+        refuses(lambda: adapter(Out("o"), holder, bad_x, [7], None,
+                                events))
+        assert holder.cache.record is None and holder.cache.present == 0
+        assert ("alloc", 0x30) not in events
+    for kwargs in (dict(notifier=42), dict(allocate=42)):
+        holder = _fresh_holder()
+        events = []
+        refuses(lambda: adapter(Out("o"), holder, _x(), [7],
+                                kwargs.get("notifier"), events,
+                                allocate=kwargs.get("allocate")))
+        assert holder.cache.key == bytearray(25)
+        assert holder.cache.record is None and holder.cache.present == 0
+        assert events == [("acquire",)]
+    holder = _fresh_holder()
+    refuses(lambda: adapter(Out("o"), holder, _x(), (7,), None, []))
+    refuses(lambda: adapter(Out("o"), holder, _x(), [7], None,
+                            LyingList()))
+    refuses(lambda: adapter(OutSub("o"), holder, _x(), [7], None, []))
+    refuses(lambda: adapter(Out("o"), HolderSub(1), _x(), [7], None, []))
+    # The cached arm still leaves the fresh-path callees unread.
+    holder = _fresh_holder()
+    holder.cache.record = "already-cached"
+    out = Out("o")
+    adapter(out, holder, b"", [], 42, [], allocate=42)
+    assert out.writes[0x00] == ("dword", 11)
