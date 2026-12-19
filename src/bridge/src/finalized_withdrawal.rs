@@ -185,7 +185,13 @@ pub trait LineWriter {
     fn event_line(&mut self, now: &Clock, record: &LedgerRecord);
     /// `0x4e3be20`, given `local_time` and the block line.
     fn block_line(&mut self, local_time: &Clock, line: &BlockLine<'_>);
-    /// `0x4e3d4a0`, given `local_time` and the drained buffer's line.
+    /// `0x4e3d4a0`, given `local_time` and the drained buffer's line. After
+    /// the line it syncs the stream as [`flush`](Self::flush) does when the
+    /// writer byte +0xaa and the global byte `0x64ffe50` are both set
+    /// (`0x4e3d5f6..0x4e3d632`). `0x51cf360` sets +0xaa in each of the eight
+    /// ledger recorders and sets `0x64ffe50` from
+    /// `--disable-output-file-buffering`, so an implementation for such a
+    /// recorder flushes after the line exactly when that flag is set.
     fn events_line(&mut self, local_time: &Clock, line: &EventsLine<'_>);
     /// The flush of the stream at writer +0x48 (`0x51fe0ed..0x51fe119` for
     /// this recorder). A `None` stream (`i64::MIN` at +0x48) does nothing.

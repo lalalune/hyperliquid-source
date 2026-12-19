@@ -1,0 +1,11 @@
+# RE-005 varint completeness search, offline run
+# 2026-12-19T05:45Z main bbe6537039
+# Python 3.12.3 capstone 5.0.7
+# a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+# 97ac992fda5129f957fbeeca851d9112e9d0271d814f03c681640f917a3149e3  research/work-items/RE-005-node115-serialization-codec-closure/inventory.tsv
+$ python3 -B research/work-items/RE-005-node115-serialization-varint-completeness/verify.py
+FDEs scanned 135313, prefilter candidates 7226, varint fingerprint hits 22 (consensus 1, dependency:vendored-crates 5, outside 1, serialization 15; decode 11, encode 11)
+candidates with a 0xfa/0xfb cmp but no dispatch or range test (not varint code): 4
+closed list 337 functions, 21 carry any varint immediate, all 21 are hits
+outside the closed list: 0x44ad030 (reviewed: not a codec)
+PASS, 4 of 4 corrupted controls rejected

@@ -8,7 +8,9 @@ bytes under recording stubs (the stub contracts are assumptions, listed in the R
   drop    0x14c4d00, the io::Error drop, and its twin 0x1538380 (every row must agree)
   drain   the drain 0x51fd0d0 with lazy, flush and drop real, on recorder +0x798 (W = self +0x7e0)
   writer  0x4e3d4a0, the events-line writer of recorder +0x798, rotation/prepare/release/line stubbed, its tail real
-Each byte control patches target bytes and must change at least one row of its unit.
+Each byte control patches target bytes and must change at least one row of its unit. The static part also checks who
+sets the two bytes that gate 0x4e3d4a0's sync: the constructor 0x51cf360's stores, and a search of .text (numpy and
+capstone) for every operand that names the byte 0x64ffe50 or its slot 0x64e0f88.
 
     python3 research/work-items/RE-005-node115-bridge-request-mutation/ledger-writer-sync/verify.py [--write]
 """
@@ -39,10 +41,12 @@ OPEN_PANIC, OPEN, WRITER_DROP = 0x14C3AC0, 0x15B6B70, 0x14C48D0
 EVENTS_WRITER, LINE, RELEASE, ROTATION, PREPARE = 0x4E3D4A0, 0x50E91B0, 0x4E507B0, 0x1546570, 0x14C3B30
 SIBLINGS = (0x4E3D2C0, 0x4E3B880)
 DRAIN = 0x51FD0D0
+# The recorder constructor (../ledger-recorder-constructor/) and its writer helper, which stores +0xaa = 0.
+CTOR, WRITER_NEW = 0x51CF360, 0x1546700
 FDE_ENDS = {LAZY: 0x14C3AB2, FLUSH: 0x1533FDA, ERROR_DROP: 0x14C4DD1, ERROR_DROP_TWIN: 0x1538451,
             OPEN_PANIC: 0x14C3B27, OPEN: 0x15B6C94, WRITER_DROP: 0x14C4955, EVENTS_WRITER: 0x4E3D67D,
             LINE: 0x50E9334, RELEASE: 0x4E50885, ROTATION: 0x15466F3, PREPARE: 0x14C3C86, DRAIN: 0x51FE96D,
-            0x4E3D2C0: 0x4E3D49D, 0x4E3B880: 0x4E3BA5D}
+            0x4E3D2C0: 0x4E3D49D, 0x4E3B880: 0x4E3BA5D, CTOR: 0x51D0F70, WRITER_NEW: 0x1546A6A}
 ALLOC_SLOT, DEALLOC_SLOT, OOM_SLOT, INDEX_SLOT = 0x64DF480, 0x64DF4A0, 0x64DF498, 0x64DF570
 PANIC_SLOT, DISPLAY_SLOT, ROTATION_SLOT, PREPARE_SLOT, EXTRA_SLOT = 0x64DF6B8, 0x64DF4B0, 0x64E0F80, 0x64E0020, 0x64E0F88
 MEMCPY_SLOT, MEMMOVE_SLOT, WRITE_SLOT, ERRNO_SLOT, CLOSE_SLOT = 0x64DF508, 0x64DF568, 0x64DFFC0, 0x64DFFC8, 0x64DFE78
@@ -77,7 +81,14 @@ PINNED = (
     (0x4E3D4E6, "31c0493b4648", "cmp rax(0), [r14+0x48] (the stream word)"),
     (0x4E3D5F6, "4180beaa00000000743748" "8b0581396a01" "0fb60084c074294c392b7424",
      "byte +0xaa, the byte behind slot 0x64e0f88, then the stream word gate the flush"),
+    (0x51CF3DA, "807e2000740a" "488b35a11b3101" "c60601",
+     "constructor: if argument byte +0x20 (disable-output-file-buffering) is set, store 1 through slot 0x64e0f88"),
+    (0x51D01C8, "ff15ca0d3101" "488dbc2488020000" "488db42420060000" "ff15bc0d3101" "c684243203000001",
+     "constructor: build the misc_events writer (slots 0x64e0f98, 0x64e0fa0) into rsp+0x288, then its +0xaa = 1"),
+    (0x1546970, "c683aa00000000", "writer helper 0x1546700: +0xaa = 0, before the constructor's store"),
 )
+# The constructor's writer helpers: slot -> RELATIVE target.
+CTOR_SLOTS = {0x64E0F98: WRITER_NEW, 0x64E0FA0: 0x1546000}
 
 MIN, M64 = 1 << 63, (1 << 64) - 1
 EINTR, EIO, ENOSPC, EACCES = ("err", 4), ("err", 5), ("err", 28), ("err", 13)
@@ -610,6 +621,88 @@ def drain_sync_sites(image_):
     return sites
 
 
+def flush_byte_references(image_):
+    """Every rip-relative operand in .text that names the slot 0x64e0f88 or the byte 0x64ffe50 itself.
+
+    numpy finds each offset whose 4 bytes, read as a displacement, resolve to either address for an instruction that
+    ends 0, 1, 2 or 4 bytes after them. capstone then decodes each candidate's whole FDE linearly; a candidate counts
+    only if it is the displacement of a rip-relative operand of the instruction that contains it. A load of the slot
+    is classified by the instruction after it: a byte read through the loaded register, or a byte store."""
+    import capstone
+    import numpy as np
+
+    text = image_.named[".text"]
+    base, off, size = text["address"], text["offset"], text["size"]
+    candidates, chunk = set(), 1 << 22
+    for start in range(0, size - 3, chunk):
+        count = min(chunk, size - 3 - start)
+        raw = np.frombuffer(image_.blob, dtype=np.uint8, count=count + 3, offset=off + start).astype(np.int64)
+        disp = raw[:count] | raw[1:count + 1] << 8 | raw[2:count + 2] << 16 | raw[3:count + 3] << 24
+        disp -= (disp >= 1 << 31) * (1 << 32)
+        resolved = np.arange(count, dtype=np.int64) + (base + start + 4) + disp
+        for tail in (0, 1, 2, 4):
+            for target in (EXTRA_SLOT, EXTRA_BYTE):
+                candidates.update(base + start + int(i) for i in np.nonzero(resolved + tail == target)[0])
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    md.detail = True
+    functions, reads, stores, other = {}, [], [], []
+    for at in sorted(candidates):
+        start, end = image_.fde(at)
+        if start not in functions:
+            rows = list(md.disasm(bytes(image_.blob[image_.offset(start):image_.offset(end)]), start))
+            if not rows or rows[-1].address + rows[-1].size != end:
+                raise Failure("capstone does not decode the FDE of %#x to its end" % start)
+            functions[start] = rows
+        rows = functions[start]
+        index = next(i for i, row in enumerate(rows) if row.address <= at < row.address + row.size)
+        row = rows[index]
+        if "rip" not in row.op_str or row.address + row.disp_offset != at:
+            other.append("%#x: displacement bytes inside %s %s" % (at, row.mnemonic, row.op_str))
+            continue
+        target = row.address + row.size + struct.unpack_from("<i", image_.blob, image_.offset(at))[0]
+        if target != EXTRA_SLOT:
+            other.append("%#x: %s %s names %#x" % (row.address, row.mnemonic, row.op_str, target))
+            if target == EXTRA_BYTE:
+                raise Failure("%#x names 0x64ffe50 directly" % row.address)
+            continue
+        loaded = row.operands[0]
+        nxt = rows[index + 1]
+        if row.mnemonic != "mov" or loaded.type != capstone.x86.X86_OP_REG or loaded.size != 8:
+            raise Failure("%#x uses slot 0x64e0f88 other than as a pointer load" % row.address)
+        memory = [op for op in nxt.operands if op.type == capstone.x86.X86_OP_MEM]
+        through = len(memory) == 1 and memory[0].mem.base == loaded.reg and memory[0].mem.disp == 0 \
+            and memory[0].mem.index == 0 and memory[0].size == 1
+        if through and nxt.mnemonic == "movzx" and nxt.operands[1].type == capstone.x86.X86_OP_MEM:
+            reads.append(row.address)
+        elif through and nxt.mnemonic == "mov" and nxt.operands[0].type == capstone.x86.X86_OP_MEM:
+            stores.append("%#x: %s %s" % (nxt.address, nxt.mnemonic, nxt.op_str))
+        else:
+            raise Failure("%#x: slot 0x64e0f88 loaded, then %s %s" % (row.address, nxt.mnemonic, nxt.op_str))
+    return dict(candidates=len(candidates), slot_loads=len(reads) + len(stores), byte_reads=len(reads),
+                byte_stores=stores, functions=len(functions), not_these_addresses=other)
+
+
+def byte_stores_at_0xaa(image_, start):
+    """Instructions of the FDE at start whose memory destination covers displacement 0xaa from a register other
+    than rsp (decoded by capstone; compares and tests write nothing)."""
+    import capstone
+
+    end = FDE_ENDS[start]
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    md.detail = True
+    rows = list(md.disasm(bytes(image_.blob[image_.offset(start):image_.offset(end)]), start))
+    if not rows or rows[-1].address + rows[-1].size != end:
+        raise Failure("capstone does not decode %#x to its end" % start)
+    found = []
+    for row in rows:
+        if not row.operands or row.mnemonic in ("cmp", "test") or row.operands[0].type != capstone.x86.X86_OP_MEM:
+            continue
+        operand = row.operands[0]
+        if operand.mem.base != capstone.x86.X86_REG_RSP and operand.mem.disp <= 0xAA < operand.mem.disp + operand.size:
+            found.append("%#x: %s %s" % (row.address, row.mnemonic, row.op_str))
+    return found
+
+
 def check_static(image_, relative):
     facts = {}
     for start, end in FDE_ENDS.items():
@@ -647,6 +740,29 @@ def check_static(image_, relative):
         raise Failure("the open panic location or template: %s" % (location,))
     facts["open_panic"] = dict(location="%s:%d:%d" % location, template="%#x: c0023a20c000" % OPEN_TEMPLATE)
     facts["drain_sync_sites"] = drain_sync_sites(image_)
+    # Who sets the two bytes that gate 0x4e3d4a0's sync. 0x64ffe50 is zero-initialised .bss, only the RELATIVE
+    # slot 0x64e0f88 names it, and the constructor's store at 0x51cf3e7 is the only store through that slot.
+    bss = image_.named[".bss"]
+    naming = sorted("%#x" % slot for slot, kind, addend, _ in image_.relocations() if addend == EXTRA_BYTE)
+    if bss["type"] != 8 or not bss["address"] <= EXTRA_BYTE < bss["address"] + bss["size"] or naming != ["0x64e0f88"]:
+        raise Failure("0x64ffe50 is not .bss named only by slot 0x64e0f88: %s" % naming)
+    for slot, target in CTOR_SLOTS.items():
+        if relocations.get(slot)[:2] != (8, target):
+            raise Failure("slot %#x: %s" % (slot, relocations.get(slot)))
+    if 0x51CF3E7 + struct.unpack_from("<i", raw(image_, 0x51CF3E3, 4))[0] != EXTRA_SLOT:
+        raise Failure("0x51cf3e0 does not load slot 0x64e0f88")
+    for site, slot in ((0x51D01C8, 0x64E0F98), (0x51D01DE, 0x64E0FA0)):
+        if site + 6 + struct.unpack_from("<i", raw(image_, site + 2, 4))[0] != slot:
+            raise Failure("%#x does not call through slot %#x" % (site, slot))
+    references = flush_byte_references(image_)
+    if references["byte_stores"] != ["0x51cf3e7: mov byte ptr [rsi], 1"] or references["byte_reads"] != 100:
+        raise Failure("users of 0x64ffe50: %s" % references)
+    facts["flush_byte"] = dict(section=".bss (NOBITS)", relocations=naming, **references)
+    facts["byte_0xaa_stores"] = {"%#x" % start: byte_stores_at_0xaa(image_, start)
+                                 for start in (WRITER_NEW, ROTATION, EVENTS_WRITER)}
+    if facts["byte_0xaa_stores"] != {"0x1546700": ["0x1546970: mov byte ptr [rbx + 0xaa], 0"], "0x1546570": [],
+                                     "0x4e3d4a0": []}:
+        raise Failure("stores to +0xaa: %s" % facts["byte_0xaa_stores"])
     # The three 477-byte line writers decode to one instruction sequence. Branch targets are compared as offsets
     # from the function start and RIP-relative operands as absolute addresses; only the line call differs.
     def shape(row, start):
