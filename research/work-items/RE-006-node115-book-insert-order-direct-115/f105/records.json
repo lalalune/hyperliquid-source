@@ -1,0 +1,1095 @@
+{
+ "abi": {
+  "entry": "0x5901dd0",
+  "entry_registers": {
+   "r8": 0,
+   "r9": "0x600011000 (exchange S)",
+   "rcx": 0,
+   "rdi": "0x7fefff970 (reply/sret slot)",
+   "rdx": "0x7fefffac8 (0xe0-byte request)",
+   "return_address": "0x58fcdd3",
+   "rsi": "0x60001acd0 (scratch pointer)",
+   "rsp": "0x7fefff7f0",
+   "stack_arg7": "0x60001afe0 (journal Vec)"
+  },
+  "prologue": [
+   {
+    "at": "0x5901dd0",
+    "bytes": "55",
+    "cc": null,
+    "op": "push",
+    "target": null,
+    "width": 8
+   },
+   {
+    "at": "0x5901dd1",
+    "bytes": "4157",
+    "cc": null,
+    "op": "push",
+    "target": null,
+    "width": 8
+   },
+   {
+    "at": "0x5901dd3",
+    "bytes": "4156",
+    "cc": null,
+    "op": "push",
+    "target": null,
+    "width": 8
+   },
+   {
+    "at": "0x5901dd5",
+    "bytes": "4155",
+    "cc": null,
+    "op": "push",
+    "target": null,
+    "width": 8
+   },
+   {
+    "at": "0x5901dd7",
+    "bytes": "4154",
+    "cc": null,
+    "op": "push",
+    "target": null,
+    "width": 8
+   },
+   {
+    "at": "0x5901dd9",
+    "bytes": "53",
+    "cc": null,
+    "op": "push",
+    "target": null,
+    "width": 8
+   },
+   {
+    "at": "0x5901dda",
+    "bytes": "4881ec980e0000",
+    "cc": null,
+    "op": "sub",
+    "target": null,
+    "width": 8
+   }
+  ],
+  "request_layout": {
+   "base_hex": "0100000000000000e8030000000000000000000000000000a5a5a5a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a500000000000000000800000000000000000000000000000000000000000000000800000000000000000000000000008050c300000000000091919191919191919191919191919191000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a550c3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a500a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5919191919191919191919191919191919191919102a5a5a5",
+   "base_sha256": "e2c438bb68b30855402102e4998d1be11ab750c22601b9548454bf19a6dc493f",
+   "offset_0x08": "lots (u64)",
+   "offset_0x38": "fixed 8",
+   "offset_0x48": "market flag (TIF 3/4)",
+   "offset_0x50": "fixed 8",
+   "offset_0x58": "signed key marker 0x8000000000000000",
+   "offset_0x60": "limit price (u64)",
+   "offset_0x68": "owner prefix 16 bytes",
+   "offset_0x98": "fixed 25000 in this exchange build",
+   "offset_0xa0": "reduce-only byte",
+   "offset_0xa1": "client-id present byte",
+   "offset_0xa2": "client-id 16 bytes",
+   "offset_0xb2": "side byte (0 bid, 1 ask)",
+   "offset_0xc8": "owner address 20 bytes",
+   "offset_0xdc": "TIF byte (0 ALO, 1 IOC, 2 GTC, 3 FrontendMarket, 4 LiquidationMarket)",
+   "priority": "two dwords in rcx and r8"
+  },
+  "returns_into": "0x58fcdd3 (caller 0x58fc770 + 0x65e)"
+ },
+ "binary_path": "/opt/cairn-fleet/workspace/proj_002/i084/evidence/hl-node",
+ "boundaries": {
+  "authorization": {
+   "github_access": "read-only LFS download; no writes, PRs, issues, comments, reviews, approvals, merges or deployments.",
+   "local_writes": "only files under i084/evidence/book-insert-order-direct and the recovered binary copy under i084/evidence/.",
+   "scope": "RE-006 node #115 insert-order FDE only; kept distinct from RE-003 and RE-008."
+  },
+  "not_run": [
+   "Native execution of artifacts/node/115/hl-node (forbidden; ELF bytes only interpreted offline).",
+   "The exhausted original 10 fixture IDs from the absent digest-bound i004 plan; no claim is made that those IDs were run.",
+   "Other insert call sites/copies: 0x58f3542, 0x58f4ff2, 0x58f57d2, perp engine copy 0x23ebea0, third-layout copy 0x5909b30.",
+   "Whole-caller matching-engine semantics beyond the equivalence control, cancellation path 0x58e0280, RE-003 and RE-008 component claims.",
+   "Risk/pre-trade paths not reached by these direct fixtures (e.g. min-notional, margin, funding, cap/other reason paths), network writes, PR/issue/comment/approval/merge/deploy/money actions."
+  ],
+  "run": [
+   "Direct call of 0x5901dd0 only, with calls into real dependency functions stubbed by the offline interpreter scaffolding from RE-006-node115-whole-match-call/replay.py.",
+   "All 10 fixed fixture sequences F01-F10 executed once in base sweep and under single-jump mutation controls.",
+   "Direct-vs-caller equivalence control executed at each fixture final transition.",
+   "GitHub LFS object read-only recovery and SHA-256 verification only."
+  ]
+ },
+ "equivalence_control": {
+  "all_pass": true,
+  "call_site": "0x58fcdce",
+  "caller": "0x58fc770",
+  "caller_post_return_next_order_id": {
+   "accepted_fixtures": 0,
+   "note": "After a target error return the pinned caller advances exchange next-order-id S+0x38 by one; direct target leaves it unchanged.",
+   "rejected_fixtures": 1
+  },
+  "note": "For every fixture final transition, reply, fills, remaining book-local state, target-emitted event/tag prefix, and all state except the caller-only next-order-id allocation match the same target entered through the pinned caller. The caller also appends post-return order/end/open/fill response records."
+ },
+ "fixtures": [
+  {
+   "caller_equivalence": {
+    "caller_next_order_id_delta": 0,
+    "fills": true,
+    "reply": true,
+    "state_tail": true,
+    "tags_prefix": true,
+    "target_events_prefix": true
+   },
+   "events": [
+    "change 0000000000000000................e80300000000000050c300000000000000000000000000006400000000000000919191919191919191919191919191919191919100"
+   ],
+   "fills": [],
+   "final_state": [
+    "book 101 0 1000",
+    "level 0 50000 1000 1 100,A,1000,1000,0,-,2,0,25000,-,0",
+    "user A 100000000 0 0 1 -",
+    "index A 2500000 50000 50000000 0 1000 0 0 20",
+    "house 0 0 0 0 0"
+   ],
+   "id": "F01_gtc_bid_empty_rest",
+   "incoming": {
+    "cloid": null,
+    "lots": 1000,
+    "prio": 0,
+    "px": 50000,
+    "red": 0,
+    "request_hex": "0100000000000000e803000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000800000000000000000000000000008050c300000000000091919191919191919191919191919191000000000000a5a5a5a5a5a5a5a5a5a5000000000000000050c3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a500a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5919191919191919191919191919191919191919102a5a5a5",
+    "request_sha256": "a181915851c7edbb787c1080ed214e006666fe0adb3a5530104927f54eb8e508",
+    "side": 0,
+    "tif": 2,
+    "user": "A"
+   },
+   "instructions": 7847,
+   "pre_ops": [],
+   "reply": "ok 100 1",
+   "tags": [
+    2
+   ]
+  },
+  {
+   "caller_equivalence": {
+    "caller_next_order_id_delta": 0,
+    "fills": true,
+    "reply": true,
+    "state_tail": true,
+    "tags_prefix": true,
+    "target_events_prefix": true
+   },
+   "events": [
+    "change 0000000000000000................e80300000000000050c300000000000000000000000000006400000000000000919191919191919191919191919191919191919101"
+   ],
+   "fills": [],
+   "final_state": [
+    "book 101 0 1000",
+    "level 1 50000 1000 1 100,A,1000,1000,0,-,2,0,25000,-,0",
+    "user A 100000000 0 0 1 -",
+    "index A 2500000 50000 0 50000000 0 1000 0 20",
+    "house 0 0 0 0 0"
+   ],
+   "id": "F02_gtc_ask_empty_rest",
+   "incoming": {
+    "cloid": null,
+    "lots": 1000,
+    "prio": 0,
+    "px": 50000,
+    "red": 0,
+    "request_hex": "0100000000000000e803000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000800000000000000000000000000008050c300000000000091919191919191919191919191919191000000000000a5a5a5a5a5a5a5a5a5a5000000000000000050c3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a501a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5919191919191919191919191919191919191919102a5a5a5",
+    "request_sha256": "44443d591269bbb58ada6bd151892214c323e596cb53dca66616548f609693e5",
+    "side": 1,
+    "tif": 2,
+    "user": "A"
+   },
+   "instructions": 7810,
+   "pre_ops": [],
+   "reply": "ok 100 1",
+   "tags": [
+    2
+   ]
+  },
+  {
+   "caller_equivalence": {
+    "caller_next_order_id_delta": 0,
+    "fills": true,
+    "reply": true,
+    "state_tail": true,
+    "tags_prefix": true,
+    "target_events_prefix": true
+   },
+   "events": [
+    "change 0000000000000000................e80300000000000050c300000000000000000000000000006500000000000000232323232323232323232323232323232323232300"
+   ],
+   "fills": [],
+   "final_state": [
+    "book 102 0 1500",
+    "level 0 50000 1000 1 101,B,1000,1000,0,-,0,0,25000,-,0",
+    "level 1 50010 500 1 100,A,500,500,0,-,2,0,25000,-,0",
+    "user B 100000000 0 0 1 -",
+    "user A 100000000 0 0 1 -",
+    "index B 2500000 50000 50000000 0 1000 0 0 20",
+    "index A 1250250 50000 0 25005000 0 500 0 20",
+    "house 0 0 0 0 0"
+   ],
+   "id": "F03_alo_noncross_bid_rest",
+   "incoming": {
+    "cloid": null,
+    "lots": 1000,
+    "prio": 0,
+    "px": 50000,
+    "red": 0,
+    "request_hex": "0100000000000000e803000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000800000000000000000000000000008050c300000000000023232323232323232323232323232323000000000000a5a5a5a5a5a5a5a5a5a5000000000000000050c3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a500a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5232323232323232323232323232323232323232300a5a5a5",
+    "request_sha256": "47a4864e27c456afb3bc5a37350eb3c50f7730644009b810d33b0dede4035514",
+    "side": 0,
+    "tif": 0,
+    "user": "B"
+   },
+   "instructions": 14334,
+   "pre_ops": [
+    {
+     "cloid": null,
+     "lots": 500,
+     "prio": 0,
+     "px": 50010,
+     "red": 0,
+     "request_hex": "0100000000000000f401000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000080000000000000000000000000000805ac300000000000091919191919191919191919191919191000000000000a5a5a5a5a5a5a5a5a5a500000000000000005ac3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a501a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5919191919191919191919191919191919191919102a5a5a5",
+     "request_sha256": "41f6e3c55de5365d51c98ea3ee83c3e40ebc9a77190800887087282c606861a4",
+     "side": 1,
+     "tif": 2,
+     "user": "A"
+    }
+   ],
+   "reply": "ok 101 1",
+   "tags": [
+    2
+   ]
+  },
+  {
+   "caller_equivalence": {
+    "caller_next_order_id_delta": 1,
+    "fills": true,
+    "reply": true,
+    "state_tail": true,
+    "tags_prefix": true,
+    "target_events_prefix": true
+   },
+   "events": [],
+   "fills": [],
+   "final_state": [
+    "book 101 0 500",
+    "level 1 50000 500 1 100,A,500,500,0,-,2,0,25000,-,0",
+    "user A 100000000 0 0 1 -",
+    "index A 1250000 50000 0 25000000 0 500 0 20",
+    "house 0 0 0 0 0"
+   ],
+   "id": "F04_alo_cross_bid_reject",
+   "incoming": {
+    "cloid": null,
+    "lots": 1000,
+    "prio": 0,
+    "px": 50000,
+    "red": 0,
+    "request_hex": "0100000000000000e803000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000800000000000000000000000000008050c300000000000023232323232323232323232323232323000000000000a5a5a5a5a5a5a5a5a5a5000000000000000050c3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a500a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5232323232323232323232323232323232323232300a5a5a5",
+    "request_sha256": "47a4864e27c456afb3bc5a37350eb3c50f7730644009b810d33b0dede4035514",
+    "side": 0,
+    "tif": 0,
+    "user": "B"
+   },
+   "instructions": 8273,
+   "pre_ops": [
+    {
+     "cloid": null,
+     "lots": 500,
+     "prio": 0,
+     "px": 50000,
+     "red": 0,
+     "request_hex": "0100000000000000f401000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000800000000000000000000000000008050c300000000000091919191919191919191919191919191000000000000a5a5a5a5a5a5a5a5a5a5000000000000000050c3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a501a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5919191919191919191919191919191919191919102a5a5a5",
+     "request_sha256": "f821ba740b048bdf5ee8ff12a849f0e679a4cbc56f5706b47d423b7de8837874",
+     "side": 1,
+     "tif": 2,
+     "user": "A"
+    }
+   ],
+   "reply": "error 6 0000000000000000 4014000000000000",
+   "tags": []
+  },
+  {
+   "caller_equivalence": {
+    "caller_next_order_id_delta": 1,
+    "fills": true,
+    "reply": true,
+    "state_tail": true,
+    "tags_prefix": true,
+    "target_events_prefix": true
+   },
+   "events": [],
+   "fills": [],
+   "final_state": [
+    "book 101 0 500",
+    "level 1 50000 500 1 100,A,500,500,0,-,2,0,25000,-,0",
+    "user A 100000000 0 0 1 -",
+    "index A 1250000 50000 0 25000000 0 500 0 20",
+    "house 0 0 0 0 0"
+   ],
+   "id": "F05_ioc_noncross_bid_reject",
+   "incoming": {
+    "cloid": null,
+    "lots": 1000,
+    "prio": 0,
+    "px": 49999,
+    "red": 0,
+    "request_hex": "0100000000000000e803000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000080000000000000000000000000000804fc300000000000023232323232323232323232323232323000000000000a5a5a5a5a5a5a5a5a5a500000000000000004fc3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a500a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5232323232323232323232323232323232323232301a5a5a5",
+    "request_sha256": "863d337d4675ff2bdd4be7cf4e166b41fa97b2eb7d556c7f66ad8dbc6cd69913",
+    "side": 0,
+    "tif": 1,
+    "user": "B"
+   },
+   "instructions": 8104,
+   "pre_ops": [
+    {
+     "cloid": null,
+     "lots": 500,
+     "prio": 0,
+     "px": 50000,
+     "red": 0,
+     "request_hex": "0100000000000000f401000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000800000000000000000000000000008050c300000000000091919191919191919191919191919191000000000000a5a5a5a5a5a5a5a5a5a5000000000000000050c3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a501a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5919191919191919191919191919191919191919102a5a5a5",
+     "request_sha256": "f821ba740b048bdf5ee8ff12a849f0e679a4cbc56f5706b47d423b7de8837874",
+     "side": 1,
+     "tif": 2,
+     "user": "A"
+    }
+   ],
+   "reply": "error 8",
+   "tags": []
+  },
+  {
+   "caller_equivalence": {
+    "caller_next_order_id_delta": 0,
+    "fills": true,
+    "reply": true,
+    "state_tail": true,
+    "tags_prefix": true,
+    "target_events_prefix": true
+   },
+   "events": [
+    "change 02000000000000009001000000000000000000000000000050c300000000000000000000000000006400000000000000919191919191919191919191919191919191919101",
+    "change 0300000000000000................................50c300000000000000000000000000006400000000000000919191919191919191919191919191919191919101",
+    "status A ABC Limit 100 25000 16138266/25/0 4014000000000000 0000000000000000 4010000000000000 1 0 0 - 2 1",
+    "status B ABC Market 101 25000 16138266/25/0 4014000000000000 4018000000000000 4024000000000000 0 0 0 - 3 1"
+   ],
+   "fills": [
+    "fill B 101 0 9000 A 100 0 2999 50000 400 20000000 16138266/25/0 0"
+   ],
+   "final_state": [
+    "book 102 50000 0",
+    "user B 79991000 1 1 0 400 0 20 - 50",
+    "user A 119997001 1 1 0 -400 0 20 - 50",
+    "user fefefefefefefefefefefefefefefefefefefefe 11999 0 1 0 -",
+    "house 800 40000000 0 0 11999"
+   ],
+   "id": "F06_frontend_market_partial",
+   "incoming": {
+    "cloid": null,
+    "lots": 1000,
+    "prio": 0,
+    "px": 50000,
+    "red": 0,
+    "request_hex": "0100000000000000e803000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000000000000000000000000000000000000000000000000800000000000000000000000000000001000000000000000800000000000000000000000000008050c300000000000023232323232323232323232323232323000000000000a5a5a5a5a5a5a5a5a5a5000000000000000050c3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a500a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5232323232323232323232323232323232323232303a5a5a5",
+    "request_sha256": "6077613cfd0286fba4f9d7a38cc12a1c99431da191b80f7d327964388407ea2c",
+    "side": 0,
+    "tif": 3,
+    "user": "B"
+   },
+   "instructions": 32852,
+   "pre_ops": [
+    {
+     "cloid": null,
+     "lots": 400,
+     "prio": 0,
+     "px": 50000,
+     "red": 0,
+     "request_hex": "01000000000000009001000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000800000000000000000000000000008050c300000000000091919191919191919191919191919191000000000000a5a5a5a5a5a5a5a5a5a5000000000000000050c3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a501a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5919191919191919191919191919191919191919102a5a5a5",
+     "request_sha256": "bc7cd19004b9b86664a660fdd4a4d4e2765120bf9fdf3a25a6a1c27a8332d9ff",
+     "side": 1,
+     "tif": 2,
+     "user": "A"
+    }
+   ],
+   "reply": "ok 101 0",
+   "tags": [
+    2,
+    2,
+    3,
+    3
+   ]
+  },
+  {
+   "caller_equivalence": {
+    "caller_next_order_id_delta": 0,
+    "fills": true,
+    "reply": true,
+    "state_tail": true,
+    "tags_prefix": true,
+    "target_events_prefix": true
+   },
+   "events": [
+    "change 0200000000000000f401000000000000000000000000000050c300000000000000000000000000006400000000000000919191919191919191919191919191919191919101",
+    "change 0300000000000000................................50c300000000000000000000000000006400000000000000919191919191919191919191919191919191919101",
+    "status A ABC Limit 100 25000 16138266/25/0 4014000000000000 0000000000000000 4014000000000000 1 0 0 - 2 1",
+    "status B ABC Market 101 25000 16138266/25/0 4014000000000000 0000000000000000 4014000000000000 0 0 0 - 4 1"
+   ],
+   "fills": [
+    "fill B 101 0 11250 A 100 0 3749 50000 500 25000000 16138266/25/0 0"
+   ],
+   "final_state": [
+    "book 102 50000 0",
+    "user B 74988750 1 1 0 500 0 20 - 50",
+    "user A 124996251 1 1 0 -500 0 20 - 50",
+    "user fefefefefefefefefefefefefefefefefefefefe 14999 0 1 0 -",
+    "house 1000 50000000 0 0 14999"
+   ],
+   "id": "F07_liquidation_market_full",
+   "incoming": {
+    "cloid": null,
+    "lots": 500,
+    "prio": 0,
+    "px": 50000,
+    "red": 0,
+    "request_hex": "0100000000000000f401000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000000000000000000000000000000000000000000000000800000000000000000000000000000001000000000000000800000000000000000000000000008050c300000000000023232323232323232323232323232323000000000000a5a5a5a5a5a5a5a5a5a5000000000000000050c3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a500a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5232323232323232323232323232323232323232304a5a5a5",
+    "request_sha256": "c214d6a4aa7c469ca7735b847b06168562e674bcf03d8aadba329a9dc41557f1",
+    "side": 0,
+    "tif": 4,
+    "user": "B"
+   },
+   "instructions": 32816,
+   "pre_ops": [
+    {
+     "cloid": null,
+     "lots": 500,
+     "prio": 0,
+     "px": 50000,
+     "red": 0,
+     "request_hex": "0100000000000000f401000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000800000000000000000000000000008050c300000000000091919191919191919191919191919191000000000000a5a5a5a5a5a5a5a5a5a5000000000000000050c3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a501a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5919191919191919191919191919191919191919102a5a5a5",
+     "request_sha256": "f821ba740b048bdf5ee8ff12a849f0e679a4cbc56f5706b47d423b7de8837874",
+     "side": 1,
+     "tif": 2,
+     "user": "A"
+    }
+   ],
+   "reply": "ok 101 0",
+   "tags": [
+    2,
+    2,
+    3,
+    3
+   ]
+  },
+  {
+   "caller_equivalence": {
+    "caller_next_order_id_delta": 0,
+    "fills": true,
+    "reply": true,
+    "state_tail": true,
+    "tags_prefix": true,
+    "target_events_prefix": true
+   },
+   "events": [
+    "change 02000000000000009001000000000000000000000000000050c300000000000000000000000000006400000000000000919191919191919191919191919191919191919101",
+    "change 0300000000000000................................50c300000000000000000000000000006400000000000000919191919191919191919191919191919191919101",
+    "status A ABC Limit 100 25000 16138266/25/0 4014000000000000 0000000000000000 4010000000000000 1 0 0 - 2 1",
+    "change 0000000000000000................580200000000000050c300000000000000000000000000006500000000000000232323232323232323232323232323232323232300"
+   ],
+   "fills": [
+    "fill B 101 0 9000 A 100 0 2999 50000 400 20000000 16138266/25/0 0"
+   ],
+   "final_state": [
+    "book 102 50000 600",
+    "level 0 50000 600 1 101,B,600,1000,0,-,2,0,25000,-,0",
+    "user B 79991000 1 1 1 400 0 20 - 50",
+    "user A 119997001 1 1 0 -400 0 20 - 50",
+    "user fefefefefefefefefefefefefefefefefefefefe 11999 0 1 0 -",
+    "index B 2500000 50000 50000000 0 1000 0 400 20",
+    "house 800 40000000 0 0 11999"
+   ],
+   "id": "F08_gtc_partial_fill_rest",
+   "incoming": {
+    "cloid": null,
+    "lots": 1000,
+    "prio": 0,
+    "px": 50000,
+    "red": 0,
+    "request_hex": "0100000000000000e803000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000800000000000000000000000000008050c300000000000023232323232323232323232323232323000000000000a5a5a5a5a5a5a5a5a5a5000000000000000050c3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a500a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5232323232323232323232323232323232323232302a5a5a5",
+    "request_sha256": "a71289aff1095e764898fe466987d080df1bfa2d835df98fbafacf45cb837fdd",
+    "side": 0,
+    "tif": 2,
+    "user": "B"
+   },
+   "instructions": 37137,
+   "pre_ops": [
+    {
+     "cloid": null,
+     "lots": 400,
+     "prio": 0,
+     "px": 50000,
+     "red": 0,
+     "request_hex": "01000000000000009001000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000800000000000000000000000000008050c300000000000091919191919191919191919191919191000000000000a5a5a5a5a5a5a5a5a5a5000000000000000050c3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a501a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5919191919191919191919191919191919191919102a5a5a5",
+     "request_sha256": "bc7cd19004b9b86664a660fdd4a4d4e2765120bf9fdf3a25a6a1c27a8332d9ff",
+     "side": 1,
+     "tif": 2,
+     "user": "A"
+    }
+   ],
+   "reply": "ok 101 1",
+   "tags": [
+    2,
+    2,
+    3,
+    2
+   ]
+  },
+  {
+   "caller_equivalence": {
+    "caller_next_order_id_delta": 0,
+    "fills": true,
+    "reply": true,
+    "state_tail": true,
+    "tags_prefix": true,
+    "target_events_prefix": true
+   },
+   "events": [
+    "change 0200000000000000f401000000000000000000000000000046c300000000000000000000000000006400000000000000919191919191919191919191919191919191919101",
+    "change 0300000000000000................................46c300000000000000000000000000006400000000000000919191919191919191919191919191919191919101",
+    "status A ABC Limit 100 25000 16138266/25/0 4013fef9db22d0e5 0000000000000000 4014000000000000 1 0 0 - 2 1",
+    "status B ABC Limit 101 25000 16138266/25/0 4014000000000000 0000000000000000 4014000000000000 0 0 0 - 2 1"
+   ],
+   "fills": [
+    "fill B 101 0 11247 A 100 0 3749 49990 500 24995000 16138266/25/0 0"
+   ],
+   "final_state": [
+    "book 102 49990 0",
+    "user B 74993753 1 1 0 500 0 20 - 50",
+    "user A 124991251 1 1 0 -500 0 20 - 50",
+    "user fefefefefefefefefefefefefefefefefefefefe 14996 0 1 0 -",
+    "house 1000 49990000 0 0 14996"
+   ],
+   "id": "F09_gtc_full_fill_price_improvement",
+   "incoming": {
+    "cloid": null,
+    "lots": 500,
+    "prio": 0,
+    "px": 50000,
+    "red": 0,
+    "request_hex": "0100000000000000f401000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000800000000000000000000000000008050c300000000000023232323232323232323232323232323000000000000a5a5a5a5a5a5a5a5a5a5000000000000000050c3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a500a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5232323232323232323232323232323232323232302a5a5a5",
+    "request_sha256": "d011bbddf21b09419e5563fa6d721024112e3e3dd4020f81c2cd7f1a9ff2a843",
+    "side": 0,
+    "tif": 2,
+    "user": "B"
+   },
+   "instructions": 32476,
+   "pre_ops": [
+    {
+     "cloid": null,
+     "lots": 500,
+     "prio": 0,
+     "px": 49990,
+     "red": 0,
+     "request_hex": "0100000000000000f401000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000800000000000000000000000000008046c300000000000091919191919191919191919191919191000000000000a5a5a5a5a5a5a5a5a5a5000000000000000046c3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a501a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5919191919191919191919191919191919191919102a5a5a5",
+     "request_sha256": "2a1095195dc6ba673f6a405294ccfac76eed43dbd1860b7fd2901d587a55e8a4",
+     "side": 1,
+     "tif": 2,
+     "user": "A"
+    }
+   ],
+   "reply": "ok 101 0",
+   "tags": [
+    2,
+    2,
+    3,
+    3
+   ]
+  },
+  {
+   "caller_equivalence": {
+    "caller_next_order_id_delta": 0,
+    "fills": true,
+    "reply": true,
+    "state_tail": true,
+    "tags_prefix": true,
+    "target_events_prefix": true
+   },
+   "events": [
+    "change 02000000000000002c01000000000000000000000000000050c300000000000000000000000000006400000000000000919191919191919191919191919191919191919101",
+    "change 02000000000000002c0100000000000000000000000000005ac300000000000000000000000000006500000000000000575757575757575757575757575757575757575701",
+    "change 0300000000000000................................50c300000000000000000000000000006400000000000000919191919191919191919191919191919191919101",
+    "status A ABC Limit 100 25000 16138266/25/0 4014000000000000 0000000000000000 4008000000000000 1 0 0 - 2 1",
+    "change 0300000000000000................................5ac300000000000000000000000000006500000000000000575757575757575757575757575757575757575701",
+    "status C ABC Limit 101 25000 16138266/25/0 4014010624dd2f1b 0000000000000000 4008000000000000 1 0 0 - 2 1",
+    "change 0000000000000000................90010000000000005ac300000000000000000000000000006600000000000000232323232323232323232323232323232323232300"
+   ],
+   "fills": [
+    "fill B 102 0 6750 A 100 0 2250 50000 300 15000000 16138266/25/0 0",
+    "fill B 102 300 6751 C 101 0 2250 50010 300 15003000 16138266/25/0 0"
+   ],
+   "final_state": [
+    "book 103 50010 400",
+    "level 0 50010 400 1 102,B,400,1000,0,-,2,0,25000,-,0",
+    "user B 69983499 1 1 1 600 0 20 - 50",
+    "user C 115000750 1 1 0 -300 0 20 - 50",
+    "user A 114997750 1 1 0 -300 0 20 - 50",
+    "user fefefefefefefefefefefefefefefefefefefefe 18001 0 1 0 -",
+    "index B 2500500 50000 50010000 0 1000 0 600 20",
+    "house 1200 60006000 0 0 18001"
+   ],
+   "id": "F10_gtc_sweep_two_levels_rest",
+   "incoming": {
+    "cloid": null,
+    "lots": 1000,
+    "prio": 0,
+    "px": 50010,
+    "red": 0,
+    "request_hex": "0100000000000000e803000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000080000000000000000000000000000805ac300000000000023232323232323232323232323232323000000000000a5a5a5a5a5a5a5a5a5a500000000000000005ac3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a500a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5232323232323232323232323232323232323232302a5a5a5",
+    "request_sha256": "91eb2cbad5cb10dd702201883ec11e7f4698194d5203d515c006b0587ef97feb",
+    "side": 0,
+    "tif": 2,
+    "user": "B"
+   },
+   "instructions": 66484,
+   "pre_ops": [
+    {
+     "cloid": null,
+     "lots": 300,
+     "prio": 0,
+     "px": 50000,
+     "red": 0,
+     "request_hex": "01000000000000002c01000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a50000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000800000000000000000000000000008050c300000000000091919191919191919191919191919191000000000000a5a5a5a5a5a5a5a5a5a5000000000000000050c3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a501a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5919191919191919191919191919191919191919102a5a5a5",
+     "request_sha256": "f3834750d13c58faa0e50f30bee6eff418630acfaf11fcd075b412055dbf065a",
+     "side": 1,
+     "tif": 2,
+     "user": "A"
+    },
+    {
+     "cloid": null,
+     "lots": 300,
+     "prio": 0,
+     "px": 50010,
+     "red": 0,
+     "request_hex": "01000000000000002c01000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000080000000000000000000000000000805ac300000000000057575757575757575757575757575757000000000000a5a5a5a5a5a5a5a5a5a500000000000000005ac3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a501a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5575757575757575757575757575757575757575702a5a5a5",
+     "request_sha256": "57f5db3fa6aead12079ab7e369385b63e476e03d5ab023fc43550b0ba2036f6a",
+     "side": 1,
+     "tif": 2,
+     "user": "C"
+    }
+   ],
+   "reply": "ok 102 1",
+   "tags": [
+    2,
+    2,
+    2,
+    3,
+    2,
+    3,
+    2
+   ]
+  }
+ ],
+ "instructions": 248133,
+ "mutations": {
+  "named": [
+   {
+    "at": "0x59025cb",
+    "fixture": "F04_alo_cross_bid_reject",
+    "outcome": "differs",
+    "why": "ALO crossing gate (would_cross byte at +0x70)"
+   },
+   {
+    "at": "0x59025bb",
+    "fixture": "F05_ioc_noncross_bid_reject",
+    "outcome": "differs",
+    "why": "immediate-TIF crossing gate (would_cross byte at +0x70)"
+   },
+   {
+    "at": "0x590265d",
+    "fixture": "F01_gtc_bid_empty_rest",
+    "outcome": "differs",
+    "why": "price upper-cap compare against 10^15"
+   }
+  ],
+  "recipe": "invert each conditional jump executed by any of the 10 fixture sequences, one at a time; probe only fixtures that executed that address; compare full sequence observations (reply, fills, journal events/tags, final state) to base.",
+  "swept": {
+   "differs": 34,
+   "executed_conditional_jumps": 99,
+   "fde": [
+    "0x5901dd0",
+    "0x5905ce9"
+   ],
+   "function": "0x5901dd0",
+   "jumps": 99,
+   "probe_runs": 264,
+   "results": {
+    "0x5901e10": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "stops Halt"
+    },
+    "0x5901e6a": null,
+    "0x5901ecd": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "stops Halt"
+    },
+    "0x5901f19": null,
+    "0x5902184": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "stops Halt"
+    },
+    "0x59021d5": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "stops Halt"
+    },
+    "0x59022b2": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "differs"
+    },
+    "0x59022e7": {
+     "fixture": "F03_alo_noncross_bid_rest",
+     "outcome": "stops Halt"
+    },
+    "0x5902382": {
+     "fixture": "F04_alo_cross_bid_reject",
+     "outcome": "stops Halt"
+    },
+    "0x5902398": {
+     "fixture": "F04_alo_cross_bid_reject",
+     "outcome": "stops Halt"
+    },
+    "0x59023b8": {
+     "fixture": "F04_alo_cross_bid_reject",
+     "outcome": "stops Halt"
+    },
+    "0x59023d3": {
+     "fixture": "F04_alo_cross_bid_reject",
+     "outcome": "stops Halt"
+    },
+    "0x590241e": {
+     "fixture": "F04_alo_cross_bid_reject",
+     "outcome": "differs"
+    },
+    "0x590243c": null,
+    "0x59024da": {
+     "fixture": "F04_alo_cross_bid_reject",
+     "outcome": "differs"
+    },
+    "0x59024df": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "stops Halt"
+    },
+    "0x5902512": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "stops Halt"
+    },
+    "0x5902536": {
+     "fixture": "F04_alo_cross_bid_reject",
+     "outcome": "differs"
+    },
+    "0x59025bb": {
+     "fixture": "F05_ioc_noncross_bid_reject",
+     "outcome": "differs"
+    },
+    "0x59025cb": {
+     "fixture": "F03_alo_noncross_bid_rest",
+     "outcome": "differs"
+    },
+    "0x5902624": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "differs"
+    },
+    "0x5902642": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "stops Halt"
+    },
+    "0x5902649": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "differs"
+    },
+    "0x590265d": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "differs"
+    },
+    "0x5902680": null,
+    "0x5902765": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "stops Halt"
+    },
+    "0x5902788": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "differs"
+    },
+    "0x5902858": null,
+    "0x59028c3": null,
+    "0x59028e5": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "differs"
+    },
+    "0x59028fe": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "differs"
+    },
+    "0x5902908": null,
+    "0x5902945": null,
+    "0x590295f": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "differs"
+    },
+    "0x590297f": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "differs"
+    },
+    "0x5902a98": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "differs"
+    },
+    "0x5902ab9": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "differs"
+    },
+    "0x5902af7": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "stops Halt"
+    },
+    "0x5902e52": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "stops Halt"
+    },
+    "0x5902e79": {
+     "fixture": "F03_alo_noncross_bid_rest",
+     "outcome": "differs"
+    },
+    "0x5902ee4": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "differs"
+    },
+    "0x5902efd": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "stops Halt"
+    },
+    "0x5902f0f": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "stops Halt"
+    },
+    "0x5902f28": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "stops Halt"
+    },
+    "0x5902f6b": null,
+    "0x59030e9": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "differs"
+    },
+    "0x5903146": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "stops Halt"
+    },
+    "0x59031c5": null,
+    "0x590320d": {
+     "fixture": "F08_gtc_partial_fill_rest",
+     "outcome": "differs"
+    },
+    "0x5903236": null,
+    "0x59032a9": null,
+    "0x59032e2": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "differs"
+    },
+    "0x5903322": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "stops Halt"
+    },
+    "0x5903393": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "stops Halt"
+    },
+    "0x59035fd": null,
+    "0x5903608": {
+     "fixture": "F08_gtc_partial_fill_rest",
+     "outcome": "differs"
+    },
+    "0x5903617": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "stops Halt"
+    },
+    "0x590368a": null,
+    "0x5903700": null,
+    "0x59037d2": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "stops Halt"
+    },
+    "0x59037ec": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "stops AssertionError"
+    },
+    "0x5903a47": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "stops Halt"
+    },
+    "0x5903a9d": {
+     "fixture": "F10_gtc_sweep_two_levels_rest",
+     "outcome": "differs"
+    },
+    "0x5903b12": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "differs"
+    },
+    "0x5903b1b": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "differs"
+    },
+    "0x5903b50": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "stops Halt"
+    },
+    "0x5903bae": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "differs"
+    },
+    "0x5903bff": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "differs"
+    },
+    "0x5903d03": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "differs"
+    },
+    "0x5903d91": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "differs"
+    },
+    "0x5903fd6": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "differs"
+    },
+    "0x59040cd": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "differs"
+    },
+    "0x5904177": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "differs"
+    },
+    "0x590433c": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "differs"
+    },
+    "0x5904416": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "differs"
+    },
+    "0x590448b": null,
+    "0x59045eb": null,
+    "0x590463b": null,
+    "0x5904667": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "stops Halt"
+    },
+    "0x59046d0": null,
+    "0x59046dc": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "stops Halt"
+    },
+    "0x59046e5": null,
+    "0x5904780": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "stops Halt"
+    },
+    "0x59047af": null,
+    "0x59048ee": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "stops Halt"
+    },
+    "0x5904928": null,
+    "0x5904a17": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "stops Halt"
+    },
+    "0x5904a48": null,
+    "0x5904a88": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "stops Halt"
+    },
+    "0x5904aa2": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "stops Halt"
+    },
+    "0x5904da7": null,
+    "0x5904dc8": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "stops Halt"
+    },
+    "0x5904e07": {
+     "fixture": "F06_frontend_market_partial",
+     "outcome": "stops Halt"
+    },
+    "0x5905036": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "stops Halt"
+    },
+    "0x5905656": null,
+    "0x5905670": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "stops Halt"
+    },
+    "0x5905691": {
+     "fixture": "F01_gtc_bid_empty_rest",
+     "outcome": "stops Halt"
+    },
+    "0x59056ae": null,
+    "0x5905762": null
+   },
+   "stops": 38,
+   "unchanged": 27,
+   "unchanged_addresses": [
+    "0x5901e6a",
+    "0x5901f19",
+    "0x590243c",
+    "0x5902680",
+    "0x5902858",
+    "0x59028c3",
+    "0x5902908",
+    "0x5902945",
+    "0x5902f6b",
+    "0x59031c5",
+    "0x5903236",
+    "0x59032a9",
+    "0x59035fd",
+    "0x590368a",
+    "0x5903700",
+    "0x590448b",
+    "0x59045eb",
+    "0x590463b",
+    "0x59046d0",
+    "0x59046e5",
+    "0x59047af",
+    "0x5904928",
+    "0x5904a48",
+    "0x5904da7",
+    "0x5905656",
+    "0x59056ae",
+    "0x5905762"
+   ]
+  }
+ },
+ "plan_boundary": {
+  "digest_bound_plan_present": false,
+  "note": "HYPERLIQUID-RESEARCH-PLAN-i004.md and the Mac-local RE-006-node115-book-insert-order-direct-115 evidence directory are absent on this host; fixture IDs F01-F10 are authored here from the pinned target and graph facts and must not be reported as the absent plan's named IDs."
+ },
+ "recovered_lfs_object": {
+  "in_tree_pointer_sha256": "ee8e8dce60b77e09c651ad07f5498816d2c2c8cfe9bd88e920f62594c2489f0e",
+  "local_bytes": 105896032,
+  "local_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "schema": "RE-006-node115-book-insert-order-direct-i084/1",
+ "target": {
+  "bytes": 105896032,
+  "entry": "0x5901dd0",
+  "fde": [
+   "0x5901dd0",
+   "0x5905ce9"
+  ],
+  "fde_bytes": 16153,
+  "fde_sha256": "69712a6423044cdfd8b9a5ddf17ffa1a7c6346381471234df8aa587d04e4b2c6",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ }
+}

@@ -1,0 +1,93 @@
+# RE-006 node #115 direct insertion artifact/provenance checks
+# Captured 2026-12-19 UTC; target binary was not executed.
+
+## Pinned target identity
+expected_sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+expected_size=105896032
+expected_fde=0x5901dd0..0x5905ce9
+expected_fde_sha256=69712a6423044cdfd8b9a5ddf17ffa1a7c6346381471234df8aa587d04e4b2c6
+expected_caller_call_site=0x58fc770 / 0x58fcdce
+
+## Shared worker evidence store (read-only verification)
+host=holoio-qwen4-specialists (e27f98359a77)
+$ stat -c '%s %n' /opt/cairn-fleet/workspace/proj_002/i084/evidence/hl-node
+105896032 /opt/cairn-fleet/workspace/proj_002/i084/evidence/hl-node
+$ sha256sum /opt/cairn-fleet/workspace/proj_002/i084/evidence/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  /opt/cairn-fleet/workspace/proj_002/i084/evidence/hl-node
+match=size+sha256 exact
+
+$ stat -c '%s %n' /opt/cairn-fleet/workspace/proj_002/i084/evidence/lfs-batch.json
+751 /opt/cairn-fleet/workspace/proj_002/i084/evidence/lfs-batch.json
+$ sha256sum /opt/cairn-fleet/workspace/proj_002/i084/evidence/lfs-batch.json
+7d93ff0bf0cf981395d50c73033a6b4135bd4ed0d57417199675a0f92349170b  /opt/cairn-fleet/workspace/proj_002/i084/evidence/lfs-batch.json
+note=lfs-batch.json records the read-only LFS batch response for oid a6e289... size 105896032; raw file not committed because it contains an ephemeral signed URL.
+
+## Local Mac evidence copy (moved outside git packet)
+$ stat -f '%z %N' /Users/stacc/cairn/cairn/proj_002/i111/evidence/hl-node
+105896032 /Users/stacc/cairn/cairn/proj_002/i111/evidence/hl-node
+$ sha256sum /Users/stacc/cairn/cairn/proj_002/i111/evidence/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  /Users/stacc/cairn/cairn/proj_002/i111/evidence/hl-node
+match=size+sha256 exact
+packet_commits_binary=false
+
+## In-tree LFS pointer unchanged
+$ git -C /Users/stacc/slop-work/hyperliquid-source cat-file -p upstream/main:artifacts/node/115/hl-node | wc -c
+134
+$ git -C /Users/stacc/slop-work/hyperliquid-source cat-file -p upstream/main:artifacts/node/115/hl-node | sha256sum
+ee8e8dce60b77e09c651ad07f5498816d2c2c8cfe9bd88e920f62594c2489f0e  -
+pointer_content:
+version https://git-lfs.github.com/spec/v1
+oid sha256:a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+size 105896032
+
+## Verbatim i084/f105 evidence bundle
+origin=/opt/cairn-fleet/workspace/proj_002/i084/evidence/book-insert-order-direct
+packet=f105/
+$ cd f105 && sha256sum -c MANIFEST.sha256
+README.md: OK
+fixtures.json: OK
+records.json: OK
+direct.log: OK
+run.py: OK
+$ sha256sum f105/MANIFEST.sha256
+29f83fcb12a9d4818f3582f895ce78a704cb739081f9bf32b076454207dd5cbe  f105/MANIFEST.sha256
+bundle_files_exact=true
+
+## f105 summary facts verified from its records.json/direct.log
+fixtures=10 (F01..F10)
+replies: F01 ok 100 1; F02 ok 100 1; F03 ok 101 1; F04 error 6 with BBO payload; F05 error 8; F06 ok 101 0; F07 ok 101 0; F08 ok 101 1; F09 ok 101 0; F10 ok 102 1
+accepted_fixtures=8; rejected_fixtures=2 (F04,F05)
+caller_next_id_delta: F04=1, F05=1, all other 8=0
+direct_vs_caller_equivalence_all_pass=true (reply, fills, target events/tags prefix, state tail)
+total_base_instructions=248133
+mutations_named=3 (all outcome=differs)
+mutations_swept: conditional_jumps=99; differs=34; stops=38; unchanged=27; probe_runs=264
+f105_metadata_note=f105/records.json equivalence_control.caller_post_return_next_order_id aggregate field says accepted_fixtures=0,rejected_fixtures=1; this conflicts with its own 10 per-fixture caller_equivalence rows and f105/direct.log. Root records.json uses the verified per-fixture 8 accepted / 2 rejected counts; f105 bundle remains verbatim.
+
+## Overlap and open-PR audit (2026-12-19 UTC)
+upstream_repo=lalalune/hyperliquid-source
+upstream_main=89a700c0debf20b7fa852a320c44a0d17b849f9b
+packet_path_absent_at_upstream_main=true
+re003_path_or_scope_overlap=0
+re003_incidental_references=1
+  note=RE-003-pr-integration-20261103/native-review.json lists 0x5901dd0..0x5905ce9 in a general function-window index; no direct insert fixtures, packet path, test, or scope claim.
+re008_path_or_scope_overlap=0
+re008_incidental_references=2
+  note=RE-008-clearinghouse-list-115 README/evidence cite 0x5901dd0 as a reachable callee from 0x5588d90; no direct insert fixture, packet path, test, or scope claim.
+open_prs_checked=7
+open_pr_numbers=12358,12607,12843,12846,12886,13012,13018
+open_pr_path_overlap=0
+open_pr_token_overlap=0
+open_pr_search_RE-006=0 results
+open_pr_search_book-insert-order=0 results
+open_pr_search_0x5901dd0=0 results
+re006_scaffolding_note=RE-006-node115-whole-match-call covers whole-caller sequence; this packet is direct 0x5901dd0 F01-F10 only, uses replay.py by reference, and claims no duplicate whole-caller equivalence.
+
+## Packet verifier and mutation tests
+$ python3 research/work-items/RE-006-node115-book-insert-order-direct-115/verify_packet.py --json
+ok=true manifest_entries=10 f105_manifest_entries=5 fixtures=10 accepted_fixtures=8 rejected_fixtures=2 native_target_execution=not-run-not-authorized failures=[]
+$ python3 tests/test_re006_book_insert_order_direct_packet_115.py -v
+Ran 9 tests ... OK
+
+## Superseded stale premise
+i039 Phase 0 fail-closed was caused by that host being offline (DNS failure), lacking git-lfs and lacking local object copies. i084 recovered the exact pinned object read-only from GitHub LFS and both shared-store and local copies now verify at the pinned size and SHA-256. The earlier "artifact unavailable / failed closed" premise is historical and superseded; native target execution remains not-run and not-authorized.
