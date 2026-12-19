@@ -46,6 +46,215 @@
    ]
   },
   {
+   "id": "node115-rust-core-enum-drop-2a9da10",
+   "start": 44685840,
+   "end": 44686136,
+   "instance": "a 0x6b8-byte struct: an Option<u64>-like 16-byte field, a String, an Option, None in a nanosecond field, of a record with a 48-byte-bucket hash table and the 0xb0-byte value, a lock-registered field whose Drop is called through the GOT, two 0x2a8-byte values dropped out of line, an 8-byte field and an Arc dropped first",
+   "probe_symbol": "core::ptr::drop_in_place<app::sx::S2a9da10>",
+   "same_code": [
+    "core::ptr::drop_in_place<app::sx::S2a9da10>",
+    "core::ptr::drop_in_place<app::sx::S2c8abe0>",
+    "core::ptr::drop_in_place<app::sx::S5a416b0>"
+   ],
+   "symbol": "_ZN4core3ptr38drop_in_place$LT$app..sx..S2a9da10$GT$17h39aa5e4ce370b575E",
+   "source_offset": 164,
+   "source_body_sha256": "16cde94b0a2f88f925211e874f130d2afc4732fde268cc1310544b0aa59bcabd",
+   "relocations": [
+    {
+     "offset": 29,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 50,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 63,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 75,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 87,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 171,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 190,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 214,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 227,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 254,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 266,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 278,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 286,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 29,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2ee4040; destination 0x2ee4040 is that address",
+     "symbol": "n115_2ee4040",
+     "field_target": 105799560,
+     "named": 49168448
+    },
+    {
+     "offset": 50,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 63,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_15516f0; destination 0x15516f0 is that address",
+     "symbol": "n115_15516f0",
+     "field_target": 105779336,
+     "named": 22353648
+    },
+    {
+     "offset": 75,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2a931a0; destination 0x2a931a0 is that address",
+     "symbol": "n115_2a931a0",
+     "field_target": 44642720,
+     "named": 44642720
+    },
+    {
+     "offset": 87,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2a931a0; destination 0x2a931a0 is that address",
+     "symbol": "n115_2a931a0",
+     "field_target": 44642720,
+     "named": 44642720
+    },
+    {
+     "offset": 171,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 190,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2ab4880; destination 0x2ab4880 is that address",
+     "symbol": "n115_2ab4880",
+     "field_target": 44779648,
+     "named": 44779648
+    },
+    {
+     "offset": 214,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 227,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_15516f0; destination 0x15516f0 is that address",
+     "symbol": "n115_15516f0",
+     "field_target": 105779336,
+     "named": 22353648
+    },
+    {
+     "offset": 254,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2a931a0; destination 0x2a931a0 is that address",
+     "symbol": "n115_2a931a0",
+     "field_target": 44642720,
+     "named": 44642720
+    },
+    {
+     "offset": 266,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2a931a0; destination 0x2a931a0 is that address",
+     "symbol": "n115_2a931a0",
+     "field_target": 44642720,
+     "named": 44642720
+    },
+    {
+     "offset": 278,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::option::Option<app::sx::A97i<app::X1>>>",
+     "symbol": "",
+     "field_target": 44859584
+    },
+    {
+     "offset": 286,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 292,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
    "id": "node115-rust-core-enum-drop-2a9e540",
    "start": 44688704,
    "end": 44688935,
@@ -59,7 +268,7 @@
     "core::ptr::drop_in_place<core::option::Option<app::S5a41e20>>"
    ],
    "symbol": "_ZN4core3ptr62drop_in_place$LT$core..option..Option$LT$app..S2a9e540$GT$$GT$17h55a26e01ae221cbfE",
-   "source_offset": 164,
+   "source_offset": 460,
    "source_body_sha256": "b4624c03da900a40bf7a5e9c5710f8a1b39af867eba5e25395125609672f4f42",
    "relocations": [
     {
@@ -144,7 +353,7 @@
     "core::ptr::drop_in_place<app::E5a510e0>"
    ],
    "symbol": "_ZN4core3ptr34drop_in_place$LT$app..E2abace0$GT$17h168b3c83562b9c6eE",
-   "source_offset": 395,
+   "source_offset": 691,
    "source_body_sha256": "949a60757a0f47469c09ebe9f3d34425f1bf5e0753dd2da187ba5a331505d45a",
    "relocations": [
     {
@@ -283,7 +492,7 @@
     "core::ptr::drop_in_place<app::tb::T2dff5c0>"
    ],
    "symbol": "_ZN4core3ptr38drop_in_place$LT$app..tb..T2abdc20$GT$17hf32f57d0ed132250E",
-   "source_offset": 548,
+   "source_offset": 844,
    "source_body_sha256": "1db217020218724f22a9c962877a6f14e7324d456475c18ae772856a698f22b3",
    "relocations": [
     {
@@ -616,6 +825,215 @@
    ]
   },
   {
+   "id": "node115-rust-core-enum-drop-2c8abe0",
+   "start": 46705632,
+   "end": 46705928,
+   "instance": "a 0x6b8-byte struct: an Option<u64>-like 16-byte field, a String, an Option, None in a nanosecond field, of a record with a 48-byte-bucket hash table and the 0xb0-byte value, a lock-registered field whose Drop is called through the GOT, two 0x2a8-byte values dropped out of line, an 8-byte field and an Arc dropped first",
+   "probe_symbol": "core::ptr::drop_in_place<app::sx::S2a9da10>",
+   "same_code": [
+    "core::ptr::drop_in_place<app::sx::S2a9da10>",
+    "core::ptr::drop_in_place<app::sx::S2c8abe0>",
+    "core::ptr::drop_in_place<app::sx::S5a416b0>"
+   ],
+   "symbol": "_ZN4core3ptr38drop_in_place$LT$app..sx..S2a9da10$GT$17h39aa5e4ce370b575E",
+   "source_offset": 164,
+   "source_body_sha256": "16cde94b0a2f88f925211e874f130d2afc4732fde268cc1310544b0aa59bcabd",
+   "relocations": [
+    {
+     "offset": 29,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 50,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 63,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 75,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 87,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 171,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 190,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 214,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 227,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 254,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 266,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 278,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 286,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 29,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2ee4040; destination 0x2ee4040 is that address",
+     "symbol": "n115_2ee4040",
+     "field_target": 105799560,
+     "named": 49168448
+    },
+    {
+     "offset": 50,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 63,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_15516f0; destination 0x15516f0 is that address",
+     "symbol": "n115_15516f0",
+     "field_target": 105779336,
+     "named": 22353648
+    },
+    {
+     "offset": 75,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2a931a0; destination 0x2c820f0 is another function (window node115-fp-re008-nested-future-drop-2c820f0)",
+     "symbol": "n115_2a931a0",
+     "field_target": 46670064,
+     "named": 44642720
+    },
+    {
+     "offset": 87,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2a931a0; destination 0x2c820f0 is another function (window node115-fp-re008-nested-future-drop-2c820f0)",
+     "symbol": "n115_2a931a0",
+     "field_target": 46670064,
+     "named": 44642720
+    },
+    {
+     "offset": 171,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 190,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2ab4880; destination 0x2c9a120 is another function (window node115-fp-re008-nested-future-drop-2c9a120)",
+     "symbol": "n115_2ab4880",
+     "field_target": 46768416,
+     "named": 44779648
+    },
+    {
+     "offset": 214,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 227,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_15516f0; destination 0x15516f0 is that address",
+     "symbol": "n115_15516f0",
+     "field_target": 105779336,
+     "named": 22353648
+    },
+    {
+     "offset": 254,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2a931a0; destination 0x2c820f0 is another function (window node115-fp-re008-nested-future-drop-2c820f0)",
+     "symbol": "n115_2a931a0",
+     "field_target": 46670064,
+     "named": 44642720
+    },
+    {
+     "offset": 266,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2a931a0; destination 0x2c820f0 is another function (window node115-fp-re008-nested-future-drop-2c820f0)",
+     "symbol": "n115_2a931a0",
+     "field_target": 46670064,
+     "named": 44642720
+    },
+    {
+     "offset": 278,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::option::Option<app::sx::A97i<app::X1>>>",
+     "symbol": "",
+     "field_target": 46837488
+    },
+    {
+     "offset": 286,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 292,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
    "id": "node115-rust-core-enum-drop-2c8b4f0",
    "start": 46707952,
    "end": 46708183,
@@ -629,7 +1047,7 @@
     "core::ptr::drop_in_place<core::option::Option<app::S5a41e20>>"
    ],
    "symbol": "_ZN4core3ptr62drop_in_place$LT$core..option..Option$LT$app..S2a9e540$GT$$GT$17h55a26e01ae221cbfE",
-   "source_offset": 164,
+   "source_offset": 460,
    "source_body_sha256": "b4624c03da900a40bf7a5e9c5710f8a1b39af867eba5e25395125609672f4f42",
    "relocations": [
     {
@@ -714,7 +1132,7 @@
     "core::ptr::drop_in_place<app::E5a510e0>"
    ],
    "symbol": "_ZN4core3ptr34drop_in_place$LT$app..E2abace0$GT$17h168b3c83562b9c6eE",
-   "source_offset": 395,
+   "source_offset": 691,
    "source_body_sha256": "949a60757a0f47469c09ebe9f3d34425f1bf5e0753dd2da187ba5a331505d45a",
    "relocations": [
     {
@@ -853,7 +1271,7 @@
     "core::ptr::drop_in_place<app::tb::T2dff5c0>"
    ],
    "symbol": "_ZN4core3ptr38drop_in_place$LT$app..tb..T2abdc20$GT$17hf32f57d0ed132250E",
-   "source_offset": 548,
+   "source_offset": 844,
    "source_body_sha256": "1db217020218724f22a9c962877a6f14e7324d456475c18ae772856a698f22b3",
    "relocations": [
     {
@@ -1154,7 +1572,7 @@
     "core::ptr::drop_in_place<app::tb::T2dff5c0>"
    ],
    "symbol": "_ZN4core3ptr38drop_in_place$LT$app..tb..T2abdc20$GT$17hf32f57d0ed132250E",
-   "source_offset": 548,
+   "source_offset": 844,
    "source_body_sha256": "1db217020218724f22a9c962877a6f14e7324d456475c18ae772856a698f22b3",
    "relocations": [
     {
@@ -1500,7 +1918,7 @@
     "core::ptr::drop_in_place<core::option::Option<app::S5a41e20>>"
    ],
    "symbol": "_ZN4core3ptr62drop_in_place$LT$core..option..Option$LT$app..S2a9e540$GT$$GT$17h55a26e01ae221cbfE",
-   "source_offset": 164,
+   "source_offset": 460,
    "source_body_sha256": "b4624c03da900a40bf7a5e9c5710f8a1b39af867eba5e25395125609672f4f42",
    "relocations": [
     {
@@ -1630,7 +2048,7 @@
     "core::ptr::drop_in_place<core::option::Option<app::S5a41e20>>"
    ],
    "symbol": "_ZN4core3ptr62drop_in_place$LT$core..option..Option$LT$app..S2a9e540$GT$$GT$17h55a26e01ae221cbfE",
-   "source_offset": 164,
+   "source_offset": 460,
    "source_body_sha256": "b4624c03da900a40bf7a5e9c5710f8a1b39af867eba5e25395125609672f4f42",
    "relocations": [
     {
@@ -1747,6 +2165,215 @@
    ]
   },
   {
+   "id": "node115-rust-core-enum-drop-5a416b0",
+   "start": 94639792,
+   "end": 94640088,
+   "instance": "a 0x6b8-byte struct: an Option<u64>-like 16-byte field, a String, an Option, None in a nanosecond field, of a record with a 48-byte-bucket hash table and the 0xb0-byte value, a lock-registered field whose Drop is called through the GOT, two 0x2a8-byte values dropped out of line, an 8-byte field and an Arc dropped first",
+   "probe_symbol": "core::ptr::drop_in_place<app::sx::S2a9da10>",
+   "same_code": [
+    "core::ptr::drop_in_place<app::sx::S2a9da10>",
+    "core::ptr::drop_in_place<app::sx::S2c8abe0>",
+    "core::ptr::drop_in_place<app::sx::S5a416b0>"
+   ],
+   "symbol": "_ZN4core3ptr38drop_in_place$LT$app..sx..S2a9da10$GT$17h39aa5e4ce370b575E",
+   "source_offset": 164,
+   "source_body_sha256": "16cde94b0a2f88f925211e874f130d2afc4732fde268cc1310544b0aa59bcabd",
+   "relocations": [
+    {
+     "offset": 29,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 50,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 63,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 75,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 87,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 171,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 190,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 214,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 227,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 254,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 266,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 278,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 286,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 29,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2ee4040; destination 0x2ee4040 is that address",
+     "symbol": "n115_2ee4040",
+     "field_target": 105799560,
+     "named": 49168448
+    },
+    {
+     "offset": 50,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 63,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_15516f0; destination 0x15516f0 is that address",
+     "symbol": "n115_15516f0",
+     "field_target": 105779336,
+     "named": 22353648
+    },
+    {
+     "offset": 75,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2a931a0; destination 0x5a39fb0 is another function (window node115-foundation-lock-observers-5a39fb0)",
+     "symbol": "n115_2a931a0",
+     "field_target": 94609328,
+     "named": 44642720
+    },
+    {
+     "offset": 87,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2a931a0; destination 0x5a39fb0 is another function (window node115-foundation-lock-observers-5a39fb0)",
+     "symbol": "n115_2a931a0",
+     "field_target": 94609328,
+     "named": 44642720
+    },
+    {
+     "offset": 171,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 190,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2ab4880; destination 0x5a4d200 is another function (window node115-fp-rejection-task-5a4d200)",
+     "symbol": "n115_2ab4880",
+     "field_target": 94687744,
+     "named": 44779648
+    },
+    {
+     "offset": 214,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 227,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_15516f0; destination 0x15516f0 is that address",
+     "symbol": "n115_15516f0",
+     "field_target": 105779336,
+     "named": 22353648
+    },
+    {
+     "offset": 254,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2a931a0; destination 0x5a39fb0 is another function (window node115-foundation-lock-observers-5a39fb0)",
+     "symbol": "n115_2a931a0",
+     "field_target": 94609328,
+     "named": 44642720
+    },
+    {
+     "offset": 266,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2a931a0; destination 0x5a39fb0 is another function (window node115-foundation-lock-observers-5a39fb0)",
+     "symbol": "n115_2a931a0",
+     "field_target": 94609328,
+     "named": 44642720
+    },
+    {
+     "offset": 278,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<core::option::Option<app::sx::A97i<app::X1>>>",
+     "symbol": "",
+     "field_target": 94745056
+    },
+    {
+     "offset": 286,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 292,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
    "id": "node115-rust-core-enum-drop-5a41e20",
    "start": 94641696,
    "end": 94641927,
@@ -1760,7 +2387,7 @@
     "core::ptr::drop_in_place<core::option::Option<app::S5a41e20>>"
    ],
    "symbol": "_ZN4core3ptr62drop_in_place$LT$core..option..Option$LT$app..S2a9e540$GT$$GT$17h55a26e01ae221cbfE",
-   "source_offset": 164,
+   "source_offset": 460,
    "source_body_sha256": "b4624c03da900a40bf7a5e9c5710f8a1b39af867eba5e25395125609672f4f42",
    "relocations": [
     {
@@ -1845,7 +2472,7 @@
     "core::ptr::drop_in_place<app::E5a510e0>"
    ],
    "symbol": "_ZN4core3ptr34drop_in_place$LT$app..E2abace0$GT$17h168b3c83562b9c6eE",
-   "source_offset": 395,
+   "source_offset": 691,
    "source_body_sha256": "949a60757a0f47469c09ebe9f3d34425f1bf5e0753dd2da187ba5a331505d45a",
    "relocations": [
     {
