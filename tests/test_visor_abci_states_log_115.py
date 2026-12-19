@@ -137,5 +137,83 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+
+import struct
+from unittest import mock
+
+
+class TruncatedInputRegressionTests(unittest.TestCase):
+
+    SECTIONS = [
+        {'name': '.text', 'type': 1, 'address': 0x100000, 'offset': 0, 'size': 0x8000},
+        {'name': '.rodata', 'type': 1, 'address': 0x200000, 'offset': 0x8000, 'size': 0x4000},
+        {'name': '.rela.dyn', 'type': 4, 'address': 0x300000, 'offset': 0xC000, 'size': 96},
+        {'name': '.dynsym', 'type': 11, 'address': 0x310000, 'offset': 0xC100, 'size': 96},
+        {'name': '.dynstr', 'type': 3, 'address': 0x320000, 'offset': 0xC200, 'size': 0x100},
+    ]
+
+    def _data(self):
+        data = bytearray(0x10000)
+        data[0x10:0x16] = b'\xff\x15' + struct.pack('<i', 10)
+        return bytes(data)
+
+    def _patch_sections(self, secs):
+        return mock.patch.object(packet, 'sections', lambda data: secs)
+
+    def _glob_data(self, index=1, nul=True):
+        data = bytearray(self._data())
+        struct.pack_into('<QQq', data, 0xC000, 0x64E11E8, (index << 32) | 6, 0)
+        struct.pack_into('<I', data, 0xC100 + 24, 1)
+        if nul:
+            data[0xC200:0xC200 + 17] = b'\x00clock_nanosleep\x00'
+        else:
+            data[0xC200:0xC300] = b'\x00' + b'A' * 0xFF
+        return bytes(data)
+
+    def _patch_elf_sections(self, secs):
+        return mock.patch('elf_index.sections', lambda data: secs)
+
+    def test_glob_dat_symbol_refuses_truncated_tables(self):
+        data = self._glob_data()
+        with self._patch_elf_sections(self.SECTIONS):
+            self.assertEqual(packet.glob_dat_symbol(data, 0x64E11E8), 'clock_nanosleep')
+            with self.assertRaises(ValueError):
+                packet.glob_dat_symbol(self._glob_data(index=99), 0x64E11E8)
+            with self.assertRaises(ValueError):
+                packet.glob_dat_symbol(self._glob_data(nul=False), 0x64E11E8)
+        with self._patch_elf_sections([{'name': '.text', 'type': 1, 'address': 0x100000, 'offset': 0, 'size': 0x100}]):
+            with self.assertRaises(ValueError):
+                packet.glob_dat_symbol(data, 0x64E11E8)
+        rela = [{'name': '.rela.dyn', 'type': 4, 'address': 0x300000, 'offset': 0, 'size': 25},
+                {'name': '.dynsym', 'type': 11, 'address': 0x310000, 'offset': 0xC100, 'size': 96},
+                {'name': '.dynstr', 'type': 3, 'address': 0x320000, 'offset': 0xC200, 'size': 0x100}]
+        with self._patch_elf_sections(rela):
+            with self.assertRaises(ValueError):
+                packet.glob_dat_symbol(data, 0x64E11E8)
+
+    def test_field_table_refuses_truncated_lea(self):
+        with mock.patch.object(packet, 'read_va', lambda d, va, n: b'\x48\x8d\x35\x00\x00\x00\x00\xba\x05\x00\x00\x00'):
+            self.assertEqual(packet.field_table(b'xx', 0x1000, 12), [(0x1007, 5)])
+        with mock.patch.object(packet, 'read_va', lambda d, va, n: b'\x48\x8d\x35\x00'):
+            with self.assertRaises(ValueError):
+                packet.field_table(b'xx', 0x1000, 4)
+        with self.assertRaises(ValueError):
+            packet.field_table(b'xx', 0x1000, -1)
+
+    def test_location_refuses_missing_relocation(self):
+        fake = lambda d, va, n: struct.pack('<QII', 4, 914, 42) if n == 16 else b'node'
+        with mock.patch.object(packet, 'read_va', fake):
+            self.assertEqual(packet.location(b'xx', 0x1000, {0x1000: 0x2000}), (b'node', 914, 42))
+            with self.assertRaises(ValueError):
+                packet.location(b'xx', 0x1000, {})
+            with self.assertRaises(ValueError):
+                packet.location(b'xx', 0x1000, {0x1000: float(0x2000)})
+
+    def test_render_rejects_fabricated_values(self):
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
