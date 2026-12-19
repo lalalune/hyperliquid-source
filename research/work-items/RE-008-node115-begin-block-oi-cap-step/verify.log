@@ -1,5 +1,7 @@
 cases 32 outcomes asset-add=1 asset-mul=1 book=2 bookrow=3 dex=2 done=19 nodex=2 price=2
 exchange ms 1704067225000
+copy 0x54b66b0 segment 0x54b7e57..0x54b8627: 32 of 32 lines equal
+copy 0x2bdf8f0 segment 0x2be106f..0x2be1831: 32 of 32 lines equal
 panic 0x54af5f2 book at l1/src/books.rs:19:47
 panic 0x54b5407 asset-mul at l1/src/asset/pdi.rs:32:14
 panic 0x54b5419 asset-add at l1/src/asset/pdi.rs:32:14
@@ -13,5 +15,11 @@ control je 0x54ab6e5 inverted (at-cap result), two: differs
 control je 0x54ab845 inverted (stored set), stored: differs
 control ecx 1 -> 0 at 0x54ab859, all-oracle: differs
 control unchanged, two: same
+control 0x54b66b0: je 0x54b8095 inverted (at-cap result), two: differs
+control 0x54b66b0: je 0x54b81f5 inverted (stored set), stored: differs
+control 0x54b66b0: unchanged, two: same
+control 0x2bdf8f0: je 0x2be12b5 inverted (at-cap result), two: differs
+control 0x2bdf8f0: je 0x2be1415 inverted (stored set), stored: differs
+control 0x2bdf8f0: unchanged, two: same
 functions executed 22
 vectors sha256 980007ad6dd6e2a1416a8a962a6a3ccfcb3b85728454ec2f63c95cc5195efaa6
