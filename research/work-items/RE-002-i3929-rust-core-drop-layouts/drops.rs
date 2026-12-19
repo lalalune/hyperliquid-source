@@ -75,32 +75,6 @@ pub mod t24b67c0_R0 {
         keep(std::ptr::drop_in_place::<IntoIter<S5, S6>>);
     }
 }
-pub mod t230b5f0_R0 {
-    use super::*;
-    pub struct S1(pub Vec<u8>);
-    pub struct S2(pub [u64; 1]);
-    pub struct S3(pub Vec<u8>);
-    pub struct S4(pub [u64; 1]);
-    pub struct S5(pub Vec<u8>);
-    pub struct S6(pub [u64; 1]);
-    pub struct S7(pub Vec<u8>);
-    pub struct S8(pub [u64; 4]);
-    pub struct S9(pub Vec<u8>);
-    pub struct S10(pub [u64; 4]);
-    pub struct S11(pub Vec<u8>);
-    pub struct S12(pub [u64; 4]);
-    #[repr(C)] pub struct S13(pub Map<S7, S8>, pub Map<S9, S10>, pub Map<S11, S12>);
-    #[repr(C)] pub struct S14(pub Map<S1, S2>, pub Map<S3, S4>, pub Map<S5, S6>, pub S13);
-    pub fn run() {
-        keep(std::ptr::drop_in_place::<S14>);
-        keep(std::ptr::drop_in_place::<IntoIter<S1, S2>>);
-        keep(std::ptr::drop_in_place::<IntoIter<S3, S4>>);
-        keep(std::ptr::drop_in_place::<IntoIter<S5, S6>>);
-        keep(std::ptr::drop_in_place::<IntoIter<S7, S8>>);
-        keep(std::ptr::drop_in_place::<IntoIter<S9, S10>>);
-        keep(std::ptr::drop_in_place::<IntoIter<S11, S12>>);
-    }
-}
 pub mod t230b5f0_R1 {
     use super::*;
     pub struct S1(pub [u64; 1]);
@@ -3791,11 +3765,22 @@ pub mod kvlib {
         keep(std::ptr::drop_in_place::<IntoIter<[u128; 2], [u64; 47]>>); keep(std::ptr::drop_in_place::<BTreeMap<[u128; 2], [u64; 47]>>);
     }
 }
+pub mod t230b5f0_R0S {
+    use super::*;
+    pub struct S1(pub Vec<u8>); pub struct S2(pub [u64; 1]);
+    pub struct S7(pub Vec<u8>); pub struct S8(pub [u64; 4]);
+    #[repr(C)] pub struct S13(pub Map<S7, S8>, pub Map<S7, S8>, pub Map<S7, S8>);
+    #[repr(C)] pub struct S14(pub Map<S1, S2>, pub Map<S1, S2>, pub Map<S1, S2>, pub S13);
+    pub fn run() {
+        keep(std::ptr::drop_in_place::<S14>);
+        keep(std::ptr::drop_in_place::<IntoIter<S1, S2>>);
+        keep(std::ptr::drop_in_place::<IntoIter<S7, S8>>);
+    }
+}
 fn main() {
     t230ec40_R0::run();
     t230ec40_R1::run();
     t24b67c0_R0::run();
-    t230b5f0_R0::run();
     t230b5f0_R1::run();
     t230b5f0_C0::run();
     t230b5f0_C1::run();
@@ -3946,4 +3931,5 @@ fn main() {
     t2433140_C2::run();
     t2433140_C3::run();
     kvlib::run();
+    t230b5f0_R0S::run();
 }
