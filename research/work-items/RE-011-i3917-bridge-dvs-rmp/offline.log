@@ -1,0 +1,34 @@
+$ python3 research/work-items/RE-011-i3917-bridge-dvs-rmp/verify.py
+oracle.tsv rows 132 sha256 078e192ccd904470122780593652662d09ede78726473dd4df39e2fff4d4cfee
+functions.tsv rows 28 sha256 eb4312e5cec1cef4a69b599e233502af84b721d986f89d0b5ff329b897e785d8
+controls.tsv rows 2 sha256 07afd94289a9e012e00ac7c518e2f6d979984f2eb43d49bfb863ad11016295ae
+controls:
+0x3c6f106	38->30	row stride 0x38 -> 0x30 (first slice start)	changed=0	stopped=12	of=126
+0x3c6f0dc	43->42	head normalisation cmovae -> cmovb	changed=0	stopped=62	of=126
+0x3c6f0a1	71->70	form test jno -> jo (deque read as tree and back)	changed=0	stopped=126	of=126
+ok
+$ cd src/bridge && cargo +1.95.0 test --offline --locked --test dvs_rmp_emulated
+test a_time_without_text_is_refused ... ok
+test every_omission_combination_is_in_the_oracle ... ok
+test every_row_matches_interpreted_115_bytes ... ok
+test controls_are_told_apart_by_the_oracle ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+# Rust mutations of src/bridge/src/dvs.rs (each: cargo +1.95.0 test --offline --locked --test dvs_rmp_emulated)
+# 1: s/let kept = .*/let kept = 3usize;/
+test every_row_matches_interpreted_115_bytes ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--test dvs_rmp_emulated`
+# 2: s/if field != 0 {/if true {/
+test every_row_matches_interpreted_115_bytes ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--test dvs_rmp_emulated`
+# 3: s/\[(b"nv", value.nv), (b"ne", value.ne)\]/[(b"ne", value.ne), (b"nv", value.nv)]/
+test every_row_matches_interpreted_115_bytes ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--test dvs_rmp_emulated`
+# 4: s/encode_0x_hex(key).as_bytes()/\&key[..]/
+test every_row_matches_interpreted_115_bytes ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--test dvs_rmp_emulated`
+# restored
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
