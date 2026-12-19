@@ -1,0 +1,28 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+interpreted (exact FDEs): 0x4505080:94 0x452b0a0:2603 0x458b180:265
+not interpreted (exact FDE starts): 0x38ff720 0x3d1af20 0x3d1b7a0 0x4545280 0x457d640
+outer table 0x7d3764: D:0x452b24b Q:0x452b1b6 C:0x452b153 P:0x452b0fe G:0x452b0fe O:0x452b1f3 E:0x452b286
+kind table 0x7d3780: 0:0x452b69b 1:0x452b6c2 2:0x452b4c7 3:0x452b63d 4:0x452b232 5:0x452b47a 6:0x452b232 7:0x452b4a0 8:0x452b8ba 9:0x452b406 10:0x452b877 11:0x452b330 12:0x452b370
+witness instructions: 17
+pairs: 5184; -1 2555, 0 60, 1 2555, unmodelled 14 ; guards reached: 0x38ff720 0x3d1af20 0x457d640
+model agrees on all 5184 pairs
+functions interpreted: 0x4505080 0x452b0a0 0x458b180
+control variant_limit_0x18       0x452b0c5: 0x19 -> 0x18 changes 976 pairs
+control q_user_19_bytes          0x452b1c5: 0x14 -> 0x13 changes 4 pairs
+control pg_flag_offset_0x21      0x452b142: 0x20 -> 0x21 changes 12 pairs
+control e_token_signed           0x452b292: 0x97 -> 0x9f changes 12 pairs
+control o_dataful_kind_7         0x452b201: 0x08 -> 0x07 changes 2 pairs
+control o4_number_offset_0x28    0x452b235: 0x20 -> 0x28 changes 9 pairs
+control o12_stride_0x15          0x452b3f8: 0x16 -> 0x15 changes 5 pairs
+control length_compare_setb      0x452b972: 0x97 -> 0x92 changes 28 pairs
+control args_quote_offset_0x68   0x458b188: 0x60 -> 0x68 changes 14 pairs
+control o1_pair_stride_0x28      0x452b800: 0x30 -> 0x28 changes 1 pairs
+votes.tsv and pairs.tsv match
+
+running 2 tests
+test vote_key_order_matches_interpreted_pairs ... ok
+model controls (rows changed): [6, 12, 20, 6, 6, 30, 10]
+test vote_key_order_model_controls ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

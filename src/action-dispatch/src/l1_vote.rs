@@ -546,3 +546,137 @@ pub fn tracker_vote_live<K: Ord>(
         || live_active_signers(state, delegations, live_limit),
     )
 }
+
+/// A text field of a vote (Rust `String` in node #115; compared bytewise, then
+/// by length).
+pub type VoteText = Vec<u8>;
+
+/// The key of the l1 vote tracker map: the whole vote, ordered as the key
+/// compare 0x452b0a0 orders it (the compact-row search 0x4555d80 and the
+/// B-tree search 0x35bfc20 use that order). It is the declaration order of
+/// `ValidatorL1VoteAction` (D, Q, C, P, G, O, E), then each variant's fields
+/// in declaration order: so two votes share a tracked entry only when every
+/// field is equal (a P and a G vote with the same text and flag, or two P
+/// votes that differ only in the flag, are separate entries). Evidence:
+/// research/work-items/RE-010-node115-vote-key-order (5,184 interpreted pairs).
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum VoteKey {
+    /// Text at +0x10 / +0x18.
+    D(VoteText),
+    /// User at +9 (compared first), flag at +8.
+    Q(Address, bool),
+    /// Name at +0x10 / +0x18, then the user at +0x20.
+    C(VoteText, Address),
+    /// Text, then the flag at +0x20.
+    P(VoteText, bool),
+    G(VoteText, bool),
+    O(OutcomeKey),
+    /// Token u64 at +8 (unsigned), then the four addresses at +0x10, +0x24,
+    /// +0x38 and +0x4c.
+    E {
+        token: u64,
+        technical_staker: Address,
+        treasury_staker: Address,
+        treasury_evm_address: Address,
+        evm_rebalance_contract: Address,
+    },
+}
+
+/// `OutcomeArgs` (0x458b180): quote token at +0x60, then the four texts.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct OutcomeArgsKey {
+    pub quote_token: u64,
+    pub name_and_description: (VoteText, VoteText),
+    pub side_names: (VoteText, VoteText),
+}
+
+/// `OutcomeSettlement`: outcome at vote +0x98, then six texts.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct SettlementKey {
+    pub outcome: u64,
+    pub settle_fraction: VoteText,
+    pub details: VoteText,
+    pub name_and_description: (VoteText, VoteText),
+    pub side_names: (VoteText, VoteText),
+}
+
+/// One `SetSubDeployerInput` (0x16 bytes: allowed +0, variant +1, user +2),
+/// compared variant, user, allowed.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct SubDeployerKey {
+    pub variant: u8,
+    pub user: Address,
+    pub allowed: bool,
+}
+
+/// A text-to-text L1Map as its entries in key order. Its compare 0x3d1af20 is
+/// not interpreted: the entry-wise order is assumed, not derived.
+pub type VoteTextMap = Vec<(VoteText, VoteText)>;
+
+/// `TemplateInstance`: id, then the keyword map (0x4505080).
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct InstanceKey {
+    pub id: VoteText,
+    pub keyword_to_value: VoteTextMap,
+}
+
+/// `PricedTemplateInstance`: id (+0x10), keyword map (+0x38, 0x3d1af20), fee
+/// scale (+0x28).
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct PricedInstanceKey {
+    pub id: VoteText,
+    pub keyword_to_value: VoteTextMap,
+    pub deployer_fee_scale: VoteText,
+}
+
+/// A `Template`, compared by 0x457d640, which is not interpreted: the bytes
+/// stand in for its fields and their order is not derived.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct TemplateKey(pub Vec<u8>);
+
+/// The O payload (`OutcomeDeployOperation`), kinds in declaration order
+/// 0..=12. Kind k has the word i64::MIN + k, except kind 8, which is dataful
+/// (its first word is the template id's capacity) and is ranked as 8 (`mov
+/// $0x8` / `cmovns` at 0x452b200). Kinds 3, 7, 8, 9, 10 and 11 reach compares
+/// that are not interpreted once their leading fields are equal (see the
+/// types above); every other field order is interpreted.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum OutcomeKey {
+    RegisterTokensAndStandaloneOutcome(OutcomeArgsKey),
+    /// Quote token at +0x80, four texts, then the named outcomes (0x30 B each).
+    RegisterTokensAndQuestion {
+        quote_token: u64,
+        question_name_and_description: (VoteText, VoteText),
+        fallback_name_and_description: (VoteText, VoteText),
+        named_outcomes: Vec<(VoteText, VoteText)>,
+    },
+    SettleOutcome(SettlementKey),
+    /// Question at +0x38, then the settlement set (0x38ff720, not interpreted;
+    /// assumed to compare as its elements in order), then the two texts.
+    SettleQuestion2 {
+        question: u64,
+        outcome_settlements: Vec<SettlementKey>,
+        name_and_description: (VoteText, VoteText),
+    },
+    /// Number at +0x20, then the text.
+    ChangeOutcomeDescription { outcome: u64, description: VoteText },
+    /// Question at +0x70, then the arguments at +8.
+    RegisterAndAssociateNamedOutcome { question: u64, args: OutcomeArgsKey },
+    ChangeQuestionDescription { question: u64, description: VoteText },
+    RegisterTemplate(TemplateKey),
+    RegisterTemplateGroup {
+        question_template: TemplateKey,
+        named_outcome_templates: Vec<TemplateKey>,
+    },
+    RegisterStandaloneOutcomeFromTemplate(PricedInstanceKey),
+    RegisterQuestionFromTemplate {
+        question_template_instance: PricedInstanceKey,
+        named_outcome_template_instances: Vec<InstanceKey>,
+    },
+    /// Question at +0x40, then the instance at +8.
+    RegisterAndAssociateNamedOutcomeFromTemplate {
+        question: u64,
+        named_outcome_template_instance: InstanceKey,
+    },
+    SetSubDeployers(Vec<SubDeployerKey>),
+}

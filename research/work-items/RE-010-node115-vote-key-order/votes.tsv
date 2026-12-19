@@ -1,0 +1,73 @@
+name	spec
+D_empty	D -
+D_a	D 61
+D_ab	D 6162
+D_b	D 62
+D_ff	D ff
+Q_a1_0	Q a1 0
+Q_a1_1	Q a1 1
+Q_a2_0	Q a2 0
+Q_a0_1	Q a0 1
+C_A_a2	C 41 a2
+C_A_a1	C 41 a1
+C_AB_a0	C 4142 a0
+C_B_a0	C 42 a0
+P_a_1	P 61 1
+P_a_0	P 61 0
+P_ab_0	P 6162 0
+P_empty_1	P - 1
+G_a_1	G 61 1
+G_a_0	G 61 0
+G_ab_0	G 6162 0
+G_empty_1	G - 1
+E_1	E 1 a0 a0 a0 a0
+E_top	E 9223372036854775808 a0 a0 a0 a0
+E_rebalance	E 1 a0 a0 a0 a1
+E_technical	E 1 a1 a0 a0 a0
+E_treasury	E 1 a0 a1 a0 a0
+E_evm	E 1 a0 a0 a1 a0
+E_max_technical	E 9223372036854775807 a3 a0 a0 a0
+O0_base	O0 1 6e 64 61 62
+O0_side_b	O0 1 6e 64 61 63
+O0_quote0	O0 0 7a 7a 7a 7a
+O0_desc_empty	O0 1 6e - 61 62
+O1_base	O1 1 71 64 66 67 []
+O1_one	O1 1 71 64 66 67 61/62
+O1_one_c	O1 1 71 64 66 67 61/63
+O1_two	O1 1 71 64 66 67 61/62,61/62
+O1_quote0	O1 0 7a 7a 7a 7a []
+O1_fallback	O1 1 71 64 66 68 []
+O2_base	O2 5 31 32 33 34 35 36
+O2_fraction	O2 5 30 32 33 34 35 36
+O2_name	O2 5 31 32 39 34 35 36
+O2_side_b	O2 5 31 32 33 34 35 -
+O2_outcome	O2 4 39 39 39 39 39 39
+O3_q1	O3 1 6e 64
+O3_q2	O3 2 6e 64
+O3_q1_e	O3 1 6e 65
+O4_1_x	O4 1 78
+O4_2_a	O4 2 61
+O4_1_y	O4 1 79
+O5_base	O5 1 1 6e 64 61 62
+O5_q0	O5 0 1 6e 64 61 62
+O5_quote2	O5 1 2 6e 64 61 62
+O5_side_b	O5 1 1 6e 64 61 63
+O6_1_x	O6 1 78
+O6_0_z	O6 0 7a
+O7	O7 74
+O8	O8 74
+O9_i1	O9 6931 66
+O9_i2	O9 6932 66
+O10_i1	O10 6931 66
+O10_i0	O10 6930 66
+O11_q1_i1	O11 1 6931
+O11_q1_i2	O11 1 6932
+O11_q0_i9	O11 0 6939
+O12_empty	O12 []
+O12_v0_a0_0	O12 0/a0/0
+O12_v0_a0_1	O12 0/a0/1
+O12_v1_a0_0	O12 1/a0/0
+O12_v0_a1_0	O12 0/a1/0
+O12_two	O12 0/a0/0,0/a0/0
+O12_two_user	O12 0/a0/0,0/a1/0
+O12_two_allowed	O12 0/a0/0,0/a0/1
