@@ -1,0 +1,28 @@
+$ python3 research/work-items/RE-010-i3912-validator-l1-vote-json-bytes/verify.py
+142 values x 3 copies: indented copies equal, compact = indented without whitespace, 6962927 steps interpreted
+142 of 142 values: compact and indented text equal the serde_json rendering of the named rmp-serde bytes
+control: 0x50cee10 E with indent "\t" -> equals transcode(indent="\t"): True, differs from "  ": True
+control: 0x50cee10 with niche base 0x8000000000000001 (D, Q, E) -> 3 of 3 outputs changed
+control: E transcoded from the struct-map-clear rmp bytes -> 12 of 12 differ from the node text
+OK
+exit 0
+
+$ CARGO_TARGET_DIR=work/target cargo +1.95.0 test --offline --locked --manifest-path src/action-wire/Cargo.toml --test validator_l1_vote_json_115 --test validator_l1_vote_rmp_115
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/validator_l1_vote_json_115.rs (work/target/debug/deps/validator_l1_vote_json_115-ff26378a927c257f)
+
+running 2 tests
+test validator_l1_vote_json_vectors_reject_other_forms ... ok
+test validator_l1_vote_matches_115_serde_json_serializers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/validator_l1_vote_rmp_115.rs (work/target/debug/deps/validator_l1_vote_rmp_115-4cd32f55780f16e5)
+
+running 2 tests
+test validator_l1_vote_rmp_vectors_reject_corruption ... ok
+test validator_l1_vote_matches_115_rmp_serde_serializers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+exit 0
