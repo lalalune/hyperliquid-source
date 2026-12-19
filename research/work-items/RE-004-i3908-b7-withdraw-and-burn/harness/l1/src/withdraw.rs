@@ -5,7 +5,7 @@ use std::hint::black_box;
 
 use crate::err::L1Err;
 use crate::ledger::{can_spend, record, token_name, Ledger, SpotMeta, TokenInfo, User};
-use crate::qty::Amount;
+use crate::qtys::Amount;
 
 /// Request read through a reference (amount `+0x00`, token `+0x08`, flag `+0x10`).
 #[repr(C)]
