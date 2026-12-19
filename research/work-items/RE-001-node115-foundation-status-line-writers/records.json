@@ -1,0 +1,297 @@
+{
+ "work_item": "RE-001-node115-foundation-status-line-writers",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "start": 39777824,
+   "end": 39778396,
+   "function": "JSON line writer of (time, status), the generic put of the tuple line writers",
+   "symbol": "_ZN4base7records3put17h0130c073d1fb68e4E",
+   "source_offset": 0,
+   "source_body_sha256": "c6a66b948a89eb16025f41559dd5b484269660d789b72205e902e2cf55acae21",
+   "target_body_sha256": "ea134916d5f112289d00c42333aa9d12882b2c9cd13ce19da22370fb782dedc1",
+   "raw_equal_bytes": 519,
+   "has_lsda": true,
+   "relocations": [
+    {
+     "offset": 27,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "got": "0x64df480",
+     "check": "GOT to a complete function"
+    },
+    {
+     "offset": 99,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_str17hbc84d2af0b4f5054E",
+     "target": "0x2506050",
+     "check": "call to a complete function"
+    },
+    {
+     "offset": 157,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4node5pairs1_76_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..pairs..Status$GT$9serialize17h34b3ccfedd06ad3fE",
+     "target": "0x2e13c40",
+     "check": "call to a complete function"
+    },
+    {
+     "offset": 187,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "got": "0x64df4a0",
+     "check": "GOT to a complete function"
+    },
+    {
+     "offset": 222,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "got": "0x64df4a0",
+     "check": "GOT to a complete function"
+    },
+    {
+     "offset": 233,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17hdcea56f9c6484f45E",
+     "target": "0x25f9bf0",
+     "check": "call to a complete function"
+    },
+    {
+     "offset": 249,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "got": "0x64df4a0",
+     "check": "GOT to a complete function"
+    },
+    {
+     "offset": 381,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records5Liner4line17hbcc10369afc06ce9E.llvm.1467692693880932950",
+     "target": "0x14c37f0",
+     "check": "call to a complete function"
+    },
+    {
+     "offset": 423,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h78ab729da55cf8c9E.llvm.7753867145887713768",
+     "target": "0x231e050",
+     "check": "call to a complete function"
+    },
+    {
+     "offset": 456,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h78ab729da55cf8c9E.llvm.7753867145887713768",
+     "target": "0x231e050",
+     "check": "call to a complete function"
+    },
+    {
+     "offset": 489,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h0230569763a036f5E.llvm.6509547390325577946",
+     "target": "0x14cac50",
+     "check": "call to a complete function"
+    },
+    {
+     "offset": 520,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "got": "0x64df498",
+     "check": "GOT to a complete function"
+    },
+    {
+     "offset": 560,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "got": "0x64df4a0",
+     "check": "GOT to a complete function"
+    },
+    {
+     "offset": 568,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50",
+     "check": "call"
+    }
+   ]
+  },
+  {
+   "start": 84830048,
+   "end": 84830620,
+   "function": "JSON line writer of (time, signed actions), the generic put of the tuple line writers",
+   "symbol": "_ZN4base7records3put17hf8677b4a47185f7fE",
+   "source_offset": 572,
+   "source_body_sha256": "c6a66b948a89eb16025f41559dd5b484269660d789b72205e902e2cf55acae21",
+   "target_body_sha256": "806394bf91b7048e77728cfff8c9d2cc2c7584c85f52ff3b45a76601166e99ab",
+   "raw_equal_bytes": 521,
+   "has_lsda": true,
+   "relocations": [
+    {
+     "offset": 27,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "got": "0x64df480",
+     "check": "GOT to a complete function"
+    },
+    {
+     "offset": 99,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_str17hbc84d2af0b4f5054E",
+     "target": "0x4fcd860",
+     "check": "call to a complete function"
+    },
+    {
+     "offset": 157,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4node5pairs1_76_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node..pairs..Signed$GT$9serialize17h5f80fa11820b864fE",
+     "target": "0x5a80250",
+     "check": "call to a complete function"
+    },
+    {
+     "offset": 187,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "got": "0x64df4a0",
+     "check": "GOT to a complete function"
+    },
+    {
+     "offset": 222,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "got": "0x64df4a0",
+     "check": "GOT to a complete function"
+    },
+    {
+     "offset": 233,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17hdcea56f9c6484f45E",
+     "target": "0x50f0580",
+     "check": "call to a complete function"
+    },
+    {
+     "offset": 249,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "got": "0x64df4a0",
+     "check": "GOT to a complete function"
+    },
+    {
+     "offset": 381,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4base7records5Liner4line17hbcc10369afc06ce9E.llvm.1467692693880932950",
+     "target": "0x14c37f0",
+     "check": "call to a complete function"
+    },
+    {
+     "offset": 423,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h78ab729da55cf8c9E.llvm.7753867145887713768",
+     "target": "0x5963a10",
+     "check": "call to a complete function"
+    },
+    {
+     "offset": 456,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h78ab729da55cf8c9E.llvm.7753867145887713768",
+     "target": "0x5963a10",
+     "check": "call to a complete function"
+    },
+    {
+     "offset": 489,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h0230569763a036f5E.llvm.6509547390325577946",
+     "target": "0x14cac50",
+     "check": "call to a complete function"
+    },
+    {
+     "offset": 520,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "got": "0x64df498",
+     "check": "GOT to a complete function"
+    },
+    {
+     "offset": 560,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "got": "0x64df4a0",
+     "check": "GOT to a complete function"
+    },
+    {
+     "offset": 568,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50",
+     "check": "call"
+    }
+   ]
+  }
+ ]
+}
