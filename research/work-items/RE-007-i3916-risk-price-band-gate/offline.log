@@ -1,0 +1,49 @@
+$ python3 research/work-items/RE-007-i3916-risk-price-band-gate/verify.py
+fde 0x4488e00..0x44895ee 2030 B ok
+fde 0x38bb170..0x38bb325 437 B ok
+fde 0x4551d60..0x4551e81 289 B ok
+fde 0x3c43150..0x3c432f4 420 B ok
+fde 0x15ed960..0x15edb81 545 B ok
+fde 0x162a9a0..0x162ab02 354 B ok
+fde 0x16290d0..0x16292fc 556 B ok
+const 0x4488ece -> 0x459490 = 0.5 ok
+const 0x4489227 -> 0x459490 = 0.5 ok
+const 0x44891be -> 0x4592d8 = 0.2 ok
+const 0x448927a -> 0x4592b0 = 1.0 ok
+const 0x4489348 -> 0x458dc8 = -1.0 ok
+const 0x4489388 -> 0x458eb0 = 2.0 ok
+const 0x44894c7 -> 0x458eb0 = 2.0 ok
+const 0x38bb1b9 -> 0x459718 = 60.0 ok
+const 0x38bb1c3 -> 0x4592f8 = 1800.0 ok
+got 0x64e78b0 -> 0x38bb170 ok
+got 0x64e6dc0 -> 0x3c43150 ok
+vectors 192 allow=101 deny=87 panic=4
+live FDEs entered: 0x15ed960 0x16290d0 0x162a9a0 0x38bb170 0x3c43150 0x4488e00 0x4551d60 0x4556c50
+live FDEs not entered: none
+instructions executed (distinct addresses): 746
+mutation main_tag_jno_to_jo             changed 13
+mutation flag_je_to_jne                 changed 49
+mutation tier_cmp_6_to_7                changed 2
+mutation side_je_to_jne                 changed 65
+mutation secondary_jb_to_jae            changed 49
+mutation timed_jne_to_je                changed 9
+mutation mark_timed_jne_to_je           changed 45
+mutation deadline_date_setle_to_setge   changed 1
+mutation deadline_nanos_ja_to_jae       changed 4
+mutation dual_side_cmp_0_to_1           changed 60
+mutation ttl_main_60_to_1800            changed 5
+mutation primary_default_0p5_to_0p2     changed 2
+mutation secondary_default_2_to_0p5     changed 2
+verify: ok
+
+$ cargo +1.95.0 test --offline --manifest-path src/exchange/Cargo.toml --test price_band_115
+running 1 test
+test price_band_gate_matches_115_emulation ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+model mutation controls (sed on src/exchange/src/perp_match_entry.rs, test rerun, file restored):
+  ttl 60 -> 61: price_band_gate_matches_115_emulation FAILED (assert at tests/price_band_115.rs:167)
+  adverse <= width -> <: price_band_gate_matches_115_emulation FAILED (assert at tests/price_band_115.rs:167)
+  tier max(5) -> max(6): price_band_gate_matches_115_emulation FAILED (assert at tests/price_band_115.rs:167)
+  primary default 0.5 -> 0.4: price_band_gate_matches_115_emulation FAILED (assert at tests/price_band_115.rs:167)
+  dual first reference oracle -> mark: price_band_gate_matches_115_emulation FAILED (assert at tests/price_band_115.rs:167)
