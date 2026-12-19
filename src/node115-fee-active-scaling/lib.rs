@@ -309,6 +309,9 @@ impl SecondaryEntry {
     ) -> Result<(), L::Stop> {
         let total = self.remaining as f64;
         let mut remaining = self.remaining;
+        if self.end.wrapping_sub(self.cursor) & 31 != 0 {
+            return credit_secondary(ledger, &self.destination, key, remaining, overflow);
+        }
         let mut cursor = self.cursor;
         while cursor != self.end {
             let row = read(cursor)?;
