@@ -713,6 +713,62 @@
     ]
    },
    "dependency": "rust-alloc"
+  },
+  {
+   "id": "node115-dep-serde-ipv4-vec-visitor-58c8060",
+   "component": "foundation",
+   "target": "node115",
+   "start": 93093984,
+   "end": 93094293,
+   "label": "serde_core (1.0.229) VecVisitor<std::net::Ipv4Addr>::visit_seq over serde_json SeqAccess<StrRead> (0x58c8060)",
+   "source_kind": "Independent Rust 1.95.0 rebuild of published-crate code",
+   "target_body_sha256": "2cbf782d1ac4d32b23c6e88b704f971a7153f1a32bcda6f1b2624d784f6815d8",
+   "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from a cargo ThinLTO build",
+   "evidence": "research/work-items/RE-001-node115-serde-ipv4-vec-visitors-58c8060/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-001-node115-serde-ipv4-vec-visitors-58c8060/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 309,
+    "body_sha256": "32505b219381f84d58be5e9d38ded70cf6e7e02c3f0849a15549085f2124c69c"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-serde-ipv4-vec-visitors-58c8060/compiled.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-dep-serde-key-vec-visitor-58cb880",
+   "component": "foundation",
+   "target": "node115",
+   "start": 93108352,
+   "end": 93108649,
+   "label": "serde_core (1.0.229) VecVisitor<Key = enum { Ip(Ipv4Addr) }>::visit_seq over serde_json SeqAccess<StrRead> (0x58cb880)",
+   "source_kind": "Independent Rust 1.95.0 rebuild of published-crate code",
+   "target_body_sha256": "f7c942591ac1260e55cd22fc6b3f276ca3b52ffaee606159c8ebdbaff00019df",
+   "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from a cargo ThinLTO build",
+   "evidence": "research/work-items/RE-001-node115-serde-ipv4-vec-visitors-58c8060/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-001-node115-serde-ipv4-vec-visitors-58c8060/bodies.bin",
+    "encoding": "binary",
+    "offset": 309,
+    "length": 297,
+    "body_sha256": "2b54199c13f1ca97ba39c41a5af6c9d8bb0e5525636d509ed6b8e17aa3d03673"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-serde-ipv4-vec-visitors-58c8060/compiled.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
   }
  ]
 }
