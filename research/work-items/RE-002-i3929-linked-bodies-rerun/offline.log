@@ -305,3 +305,236 @@ distinct object pairs compared and corresponding 395 first-party 2 bytes 18152
 relocation slots inside them by destination kind {'symbol': 257, 'data .rodata': 434, 'object': 120, 'function': 1108}
   first-party object 0x10651f0 -> 0x6403308 extent 104 section .data.rel.ro slots [(0, '0x10e960', '0x46a9fb'), (8, '0x10e962', '0x46a9fd'), (16, '0x10e965', '0x46aa00'), (24, '0x10e968', '0x46aa03'), (32, '0xe3684', '0x459fb4'), (40, '0x10
   first-party object 0x10697d8 -> 0x6403308 extent 104 section .data.rel.ro slots [(0, '0x116002', '0x46a9fb'), (8, '0x116004', '0x46a9fd'), (16, '0x116007', '0x46aa00'), (24, '0x11600a', '0x46aa03'), (32, '0xe3684', '0x459fb4'), (40, '0x11
+
+## round 5: short constants. Source origin/main a0165e0944 (checkout ff419e425f = a0165e0944 + this packet), rustc 1.95.0 (59807616e 2026-04-14), capstone 5.0.7
+## builds (offline, locked)
+f554630097c36d55e43e7ccb5ecfda0378cf96ce500119a55160fe530204505f  build: work/rel/release/hl-node
+152d76962e5cc26d025a5e5491568c3bd43b246b1b16579f1d8938e91c8f9e3b  build: work/thin/release/hl-node
+38a43617519aa86440517c45fbbc52d65d53c057c9a2b60fbcb66a843b8f845b  cc5c7fb130 ThinLTO build kept from round 3: work/keep/hl-node-thin
+## trace_pair.py <cc5c7fb130 ThinLTO> Hip3DeployAction 0x21d5180 (4-byte floor)
+6 bodies named *Hip3DeployAction*; 0 not decoded
+0x664b00 (218 B) _ZN337_$LT$$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_tradin
+  vs #115 0x21d5180 (218 B): first=True final=True
+  +0x27: ours 0xfd174 ('data', '.rodata') | #115 0x5e49b8 ('data', '.rodata') ok
+  +0x37: ours 0xfd8c4 ('data', '.rodata') | #115 0x5e5560 ('data', '.rodata') ok
+  +0x43: ours 0x1064438 ('import', 'bcmp') | #115 0x64df9f8 ('import', 'bcmp') ok
+  +0x60: ours 0x100d19 ('data', '.rodata') | #115 0x5e77a4 ('data', '.rodata') ok
+  +0x6c: ours 0x1064438 ('import', 'bcmp') | #115 0x64df9f8 ('import', 'bcmp') ok
+  +0x83: ours 0x100d22 ('data', '.rodata') | #115 0x5e77ad ('data', '.rodata') ok
+  +0x8f: ours 0x1064438 ('import', 'bcmp') | #115 0x64df9f8 ('import', 'bcmp') ok
+  +0xa0: ours 0xfeccb ('data', '.rodata') | #115 0x5e611d ('data', '.rodata') ok
+  +0xac: ours 0x1064438 ('import', 'bcmp') | #115 0x64df9f8 ('import', 'bcmp') ok
+0x664be0 (174 B) _ZN337_$LT$$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_tradin: no masked pair with 0x21d5180
+0x668f10 (2393 B) _ZN4core3ptr98drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3DeployAction$GT$17h903a8515d194dd8dE: no masked pair with 0x21d5180
+0x780370 (1902 B) _ZN266_$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_ac: no masked pair with 0x21d5180
+0x780ae0 (2924 B) _ZN271_$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_ac: no masked pair with 0x21d5180
+0x781650 (904 B) _ZN271_$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_ac: no masked pair with 0x21d5180
+## trace_pair.py <a0165e0944 ThinLTO> Hip3DeployAction 0x21d5180 (4-byte floor)
+6 bodies named *Hip3DeployAction*; 0 not decoded
+0x671ef0 (174 B) _ZN337_$LT$$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_tradin: no masked pair with 0x21d5180
+0x671fa0 (218 B) _ZN337_$LT$$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_tradin
+  vs #115 0x21d5180 (218 B): first=True final=False
+  +0x27: ours 0xffec4 ('data', '.rodata') | #115 0x5e49b8 ('data', '.rodata') ok
+  +0x37: ours 0x100614 ('data', '.rodata') | #115 0x5e5560 ('data', '.rodata') DIFFERS (constant)
+    ours b'dextokenleaderrequestoutPathincl'
+    #115 b'dexincludeDebugDetailsonly_use_d'
+  +0x43: ours 0x108ca18 ('import', 'bcmp') | #115 0x64df9f8 ('import', 'bcmp') ok
+  +0x60: ours 0x103a98 ('data', '.rodata') | #115 0x5e77a4 ('data', '.rodata') ok
+  +0x6c: ours 0x108ca18 ('import', 'bcmp') | #115 0x64df9f8 ('import', 'bcmp') ok
+  +0x83: ours 0x103aa1 ('data', '.rodata') | #115 0x5e77ad ('data', '.rodata') ok
+  +0x8f: ours 0x108ca18 ('import', 'bcmp') | #115 0x64df9f8 ('import', 'bcmp') ok
+  +0xa0: ours 0x101a1b ('data', '.rodata') | #115 0x5e611d ('data', '.rodata') ok
+  +0xac: ours 0x108ca18 ('import', 'bcmp') | #115 0x64df9f8 ('import', 'bcmp') ok
+0x676320 (2393 B) _ZN4core3ptr98drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3DeployAction$GT$17h8f1f89495420dc99E: no masked pair with 0x21d5180
+0x794f00 (1902 B) _ZN266_$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_ac: no masked pair with 0x21d5180
+0x795670 (2924 B) _ZN271_$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_ac: no masked pair with 0x21d5180
+0x7961e0 (904 B) _ZN271_$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_ac: no masked pair with 0x21d5180
+## the same, short constants
+6 bodies named *Hip3DeployAction*; 0 not decoded
+0x671ef0 (174 B) _ZN337_$LT$$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_tradin: no masked pair with 0x21d5180
+0x671fa0 (218 B) _ZN337_$LT$$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_tradin
+  vs #115 0x21d5180 (218 B): first=True final=True
+  +0x27: ours 0xffec4 ('data', '.rodata') | #115 0x5e49b8 ('data', '.rodata') ok
+  +0x37: ours 0x100614 ('data', '.rodata') | #115 0x5e5560 ('data', '.rodata') ok
+  +0x43: ours 0x108ca18 ('import', 'bcmp') | #115 0x64df9f8 ('import', 'bcmp') ok
+  +0x60: ours 0x103a98 ('data', '.rodata') | #115 0x5e77a4 ('data', '.rodata') ok
+  +0x6c: ours 0x108ca18 ('import', 'bcmp') | #115 0x64df9f8 ('import', 'bcmp') ok
+  +0x83: ours 0x103aa1 ('data', '.rodata') | #115 0x5e77ad ('data', '.rodata') ok
+  +0x8f: ours 0x108ca18 ('import', 'bcmp') | #115 0x64df9f8 ('import', 'bcmp') ok
+  +0xa0: ours 0x101a1b ('data', '.rodata') | #115 0x5e611d ('data', '.rodata') ok
+  +0xac: ours 0x108ca18 ('import', 'bcmp') | #115 0x64df9f8 ('import', 'bcmp') ok
+0x676320 (2393 B) _ZN4core3ptr98drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3DeployAction$GT$17h8f1f89495420dc99E: no masked pair with 0x21d5180
+0x794f00 (1902 B) _ZN266_$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_ac: no masked pair with 0x21d5180
+0x795670 (2924 B) _ZN271_$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_ac: no masked pair with 0x21d5180
+0x7961e0 (904 B) _ZN271_$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_ac: no masked pair with 0x21d5180
+## .rodata bounds around "dex": our builds and #115
+cc5c7fb130 ThinLTO 0xfd8c4 referenced True next referenced at + ['0x3', '0x5', '0xc'] b' variantdexidbuildertokenincludeDebugDet'
+a0165e0944 ThinLTO 0x100614 referenced True next referenced at + ['0x3', '0x8', '0xe'] b' variantdextokenleaderrequestoutPathincl'
+#115 0x5e5560 referenced True next referenced at + ['0x3', '0x16', '0x21'] b'elementsdexincludeDebugDetailsonly_use_d'
+## #115 0x21d5180 and ours 0x671fa0, first instructions
+work/thin/release/hl-node 0x671fa0
+  0x671fa0 55 push rbp
+  0x671fa1 4157 push r15
+  0x671fa3 4156 push r14
+  0x671fa5 53 push rbx
+  0x671fa6 50 push rax
+  0x671fa7 4889fb mov rbx, rdi
+  0x671faa 488d42fd lea rax, [rdx - 3]
+  0x671fae 48d1c8 ror rax, 1
+  0x671fb1 40b504 mov bpl, 4
+  0x671fb4 4883f806 cmp rax, 6
+  0x671fb8 0f87aa000000 ja 0x672068
+  0x671fbe 4989d6 mov r14, rdx
+  0x671fc1 4989f7 mov r15, rsi
+  0x671fc4 488d0df9dea8ff lea rcx, [rip - 0x572107]
+  0x671fcb 48630481 movsxd rax, dword ptr [rcx + rax*4]
+  0x671fcf 4801c8 add rax, rcx
+  0x671fd2 ffe0 jmp rax
+  0x671fd4 488d3539e6a8ff lea rsi, [rip - 0x5719c7]
+  0x671fdb 4c89ff mov rdi, r15
+  0x671fde 4c89f2 mov rdx, r14
+  0x671fe1 ff1531aaa100 call qword ptr [rip + 0xa1aa31]
+  0x671fe7 85c0 test eax, eax
+  0x671fe9 747b je 0x672066
+  0x671feb 4983fe07 cmp r14, 7
+  0x671fef 742f je 0x672020
+artifacts/node/115/hl-node 0x21d5180
+  0x21d5180 55 push rbp
+  0x21d5181 4157 push r15
+  0x21d5183 4156 push r14
+  0x21d5185 53 push rbx
+  0x21d5186 50 push rax
+  0x21d5187 4889fb mov rbx, rdi
+  0x21d518a 488d42fd lea rax, [rdx - 3]
+  0x21d518e 48d1c8 ror rax, 1
+  0x21d5191 40b504 mov bpl, 4
+  0x21d5194 4883f806 cmp rax, 6
+  0x21d5198 0f87aa000000 ja 0x21d5248
+  0x21d519e 4989d6 mov r14, rdx
+  0x21d51a1 4989f7 mov r15, rsi
+  0x21d51a4 488d0d0df840fe lea rcx, [rip - 0x1bf07f3]
+  0x21d51ab 48630481 movsxd rax, dword ptr [rcx + rax*4]
+  0x21d51af 4801c8 add rax, rcx
+  0x21d51b2 ffe0 jmp rax
+  0x21d51b4 488d35a50341fe lea rsi, [rip - 0x1befc5b]
+  0x21d51bb 4c89ff mov rdi, r15
+  0x21d51be 4c89f2 mov rdx, r14
+  0x21d51c1 ff1531a83004 call qword ptr [rip + 0x430a831]
+  0x21d51c7 85c0 test eax, eax
+  0x21d51c9 747b je 0x21d5246
+  0x21d51cb 4983fe07 cmp r14, 7
+  0x21d51cf 742f je 0x21d5200
+## trace_pair.py <a0165e0944 ThinLTO> LimitedDisplay Display 0x16e4190 (short constants), and its vtable
+2 bodies named *LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display*; 0 not decoded
+0x710e10 (120 B) _ZN93_$LT$node115_base..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17h0280ea78ffbf38abE
+  vs #115 0x16e4190 (120 B): first=True final=True
+  +0x1a: ours 0x108db90 ('function', 4787568) | #115 0x64e0120 ('function', 23627552) ok
+  +0x26: ours 0x106ad88 ('object', <linked_bodies.Elf object at 0x78289bc4ad50>, 172 | #115 0x640afa8 ('object', <linked_bodies.Elf object at 0x78289bc5f080>, 104 ok
+  +0x2d: ours 0xd53f3 ('data', '.rodata') | #115 0x43b857 ('data', '.rodata') ok
+  +0x3d: ours 0x108cdf8 ('function', 4755008) | #115 0x64df6f0 ('function', 23594240) ok
+  +0x67: ours 0x106d89 ('data', '.rodata') | #115 0x47d194 ('data', '.rodata') ok
+0x9672a0 (120 B) _ZN93_$LT$node115_base..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17h8ea7fab7d2da9ff4E
+  vs #115 0x16e4190 (120 B): first=True final=False
+  +0x1a: ours 0x108db90 ('function', 4787568) | #115 0x64e0120 ('function', 23627552) ok
+  +0x26: ours 0x1074fd0 ('object', <linked_bodies.Elf object at 0x78289bc4ad50>, 172 | #115 0x640afa8 ('object', <linked_bodies.Elf object at 0x78289bc5f080>, 104 ok
+  +0x2d: ours 0xd53f3 ('data', '.rodata') | #115 0x43b857 ('data', '.rodata') ok
+  +0x3d: ours 0x108cdf8 ('function', 4755008) | #115 0x64df6f0 ('function', 23594240) ok
+  +0x67: ours 0x116d5e ('data', '.rodata') | #115 0x47d194 ('data', '.rodata') DIFFERS (constant)
+    ours b'[...]\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x05\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+    #115 b'[...]\x00\x00\x00 \x99&\x01\x04\x99&\x01Z\x99&\x01\x04\x99&\x01\x04\x99&\x01\x04\x99&\x01'
+extent 48 layout True
+24 0x98c1f0 0x14cd3b0 function
+32 0x6eae20 0x16d9690 function
+40 0x6eb110 0x16d97d0 function
+## rerun.py --controls work/rel/release/hl-node
+control original resolution: 2183 lost (expected > 0 on a build that links C++)
+control patched self-match: 20811 bodies, 0 lost
+control flip fdeless symbol 0x1071220: 217 lost, 217 expected, ok
+control flip inside host 0xb953c0: 3 lost, 3 expected, ok
+control flip byte 4 of .rodata 0x103a5e b'basic_st' (297 direct referrers), full constants: 2305 lost, 2305 expected, ok
+control flip byte 4 of .rodata 0x103a5e b'basic_st' (297 direct referrers), prefix constants: 0 lost, 0 expected, ok
+control flip byte 0xfc97b after the 1-byte constant 0xfc97a b'\x00 is ' (595 direct referrers), full constants: 25 lost, 25 expected, ok
+control flip byte 0xfc97b after the 1-byte constant 0xfc97a b'\x00 is ' (595 direct referrers), full4 constants: 9461 lost, 9461 expected, ok
+control flip object byte 0x1074df8 (object 0x1074df8), relocs data: 483 lost, 483 expected, ok
+control flip object byte 0x1074df8 (object 0x1074df8), section data: 0 lost, 0 expected, ok
+control redirect slot 0x1074e10 (object 0x1074df8) 0xfab4b0 -> 0xfab4d0, relocs data: 483 lost, 483 expected, ok
+control redirect slot 0x1074e10 (object 0x1074df8) 0xfab4b0 -> 0xfab4d0, section data: 0 lost, 0 expected, ok
+## rerun.py --floor4-constants --run (not written)
+346 recorded first-party body placements replayed on #115
+release first-party now {'functions': 2717, 'bytes': 2098044, 'masked': 175, 'masked_bytes': 63014, 'consistent': 15, 'consistent_bytes': 4493}
+release first-party in original packet {'functions': 1451, 'bytes': 1179928, 'masked': 19, 'masked_bytes': 5836, 'consistent': 4, 'consistent_bytes': 2403}
+release with references corresponding: gained ['_ZN12node115_base4time11unix_millisE', '_ZN237_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventId$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN248_$LT$node115_alt_trading_action_deserialize..out
+release registered first-party windows reached {'masked': 628, 'consistent': 31} of 23454
+thin-lto first-party now {'functions': 2384, 'bytes': 2179727, 'masked': 154, 'masked_bytes': 63719, 'consistent': 15, 'consistent_bytes': 4224}
+thin-lto first-party in original packet {'functions': 1325, 'bytes': 1204124, 'masked': 29, 'masked_bytes': 7508, 'consistent': 8, 'consistent_bytes': 2608}
+thin-lto with references corresponding: gained ['_ZN237_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventId$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN248_$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..D
+thin-lto registered first-party windows reached {'masked': 2321, 'consistent': 412} of 23454
+
+real	1m45.910s
+user	1m45.003s
+sys	0m0.722s
+## rerun.py --run (written to records.json)
+348 recorded first-party body placements replayed on #115
+release first-party now {'functions': 2717, 'bytes': 2098044, 'masked': 175, 'masked_bytes': 63014, 'consistent': 15, 'consistent_bytes': 4493}
+release first-party in original packet {'functions': 1451, 'bytes': 1179928, 'masked': 19, 'masked_bytes': 5836, 'consistent': 4, 'consistent_bytes': 2403}
+release with references corresponding: gained ['_ZN12node115_base4time11unix_millisE', '_ZN237_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventId$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN248_$LT$node115_alt_trading_action_deserialize..out
+release registered first-party windows reached {'masked': 628, 'consistent': 32} of 23454
+thin-lto first-party now {'functions': 2384, 'bytes': 2179727, 'masked': 154, 'masked_bytes': 63719, 'consistent': 17, 'consistent_bytes': 4562}
+thin-lto first-party in original packet {'functions': 1325, 'bytes': 1204124, 'masked': 29, 'masked_bytes': 7508, 'consistent': 8, 'consistent_bytes': 2608}
+thin-lto with references corresponding: gained ['_ZN237_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventId$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN248_$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..D
+thin-lto registered first-party windows reached {'masked': 2321, 'consistent': 419} of 23454
+
+real	6m12.560s
+user	6m11.684s
+sys	0m0.835s
+## 4-byte floor vs short constants, same builds and registry
+release dependency windows consistent 9160 -> 10109 first-party windows consistent 31 -> 32
+   library/large consistent 3520 -> 4214 bytes 1063686 -> 1593808
+   library/small consistent 769 -> 805 bytes 11944 -> 12804
+   native/large consistent 2760 -> 2960 bytes 1336115 -> 1521235
+   native/small consistent 926 -> 941 bytes 12520 -> 12756
+thin-lto dependency windows consistent 9897 -> 11130 first-party windows consistent 412 -> 419
+   library/large consistent 3703 -> 4506 bytes 1143580 -> 1742829
+   library/small consistent 1081 -> 1121 bytes 19493 -> 20414
+   native/large consistent 2769 -> 2984 bytes 1339948 -> 1542492
+   native/small consistent 927 -> 944 bytes 12544 -> 12798
+   own/large consistent 15 -> 17 bytes 4224 -> 4562
+## round 4 records (5de5e7f0fb builds, 4-byte floor) vs 4-byte floor on a0165e0944 builds
+release dependency windows consistent 9160 -> 9160 first-party windows consistent 31 -> 31
+   library/large consistent 3520 -> 3520 bytes 1063347 -> 1063686
+   library/small consistent 767 -> 769 bytes 11902 -> 11944
+thin-lto dependency windows consistent 9899 -> 9897 first-party windows consistent 412 -> 412
+   library/large consistent 3701 -> 3703 bytes 1142941 -> 1143580
+   library/small consistent 1079 -> 1081 bytes 19453 -> 19493
+   own/large consistent 16 -> 15 bytes 4268 -> 4224
+   first-party _ZN7hl_node6agents1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node..agents..NamedAgent$GT$9serializeE None -> []
+## short_gained.py work/rel/release/hl-node
+pairs kept by the short-constant rule, removed by the 4-byte floor: 2205 bodies 949
+pairs removed by the short-constant rule, kept by the 4-byte floor: 0
+387 direct: a 1-byte constant
+     ('0x855420', '0x5d2ca10', b'\x00 is no', b'\x00/home/')
+     ('0x855420', '0x609f080', b'\x00 is no', b'\x00/home/')
+     ('0x855420', '0x5fcc0d0', b'\x00 is no', b'\x00/home/')
+     ('0x855510', '0x5d2cb00', b'\x00 is no', b'\x00/home/')
+     ('0x855510', '0x6171b70', b'\x00 is no', b'\x00/home/')
+64 direct: a 2-byte constant
+     ('0x70c960', '0x16e4ba0', b'()intern', b'()bytes ')
+     ('0x70c960', '0x24a76a0', b'()intern', b'()Unvali')
+     ('0x70c960', '0x15eb8a0', b'()intern', b'()FieldS')
+     ('0x70c960', '0x2e8b220', b'()intern', b'()messag')
+     ('0x70c960', '0x5615c00', b'()intern', b'()\xff\xff\xff\xff\xff\xff')
+1 direct: a 3-byte constant
+     ('0x576d70', '0x3b55420', b'dexidoutc', b'dexntlstr')
+1753 indirect: through a callee, object or object slot
+## object_stats.py work/rel/release/hl-node
+surviving pairs 106143 operand kinds {'data .rodata': 14901, 'import': 136554, 'function': 27236, 'inside': 3571, 'object': 11236, 'fdeless': 1, 'data .bss': 36331}
+first-party operand kinds {'data .rodata': 80, 'import': 12, 'function': 5}
+distinct object pairs compared and corresponding 451 first-party 0 bytes 29688
+relocation slots inside them by destination kind {'symbol': 308, 'data .rodata': 228, 'object': 188, 'function': 2617}
+## object_stats.py work/thin/release/hl-node
+surviving pairs 121966 operand kinds {'import': 137871, 'data .rodata': 32083, 'function': 32728, 'object': 11444, 'data .bss': 36438, 'inside': 3962, 'fdeless': 1}
+first-party operand kinds {'data .rodata': 83, 'function': 7, 'import': 12, 'object': 2}
+distinct object pairs compared and corresponding 544 first-party 2 bytes 35824
+relocation slots inside them by destination kind {'function': 2955, 'object': 200, 'symbol': 308, 'data .rodata': 437}
+  first-party object 0x106ad88 -> 0x640afa8 extent 48 section .data.rel.ro slots [(24, '0x98c1f0', '0x14cd3b0'), (32, '0x6eae20', '0x16d9690'), (40, '0x6eb110', '0x16d97d0')]
+  first-party object 0x1075578 -> 0x6403308 extent 104 section .data.rel.ro slots [(0, '0x1171b6', '0x46a9fb'), (8, '0x1171b8', '0x46a9fd'), (16, '0x1171bb', '0x46aa00'), (24, '0x1171be', '0x46aa03'), (32, '0xe49c4', '0x459fb4'), (40, '0x1171c1', '0x46aa06'), (48, '0x1171c6', '0x46aa0b'), (56, '0x11
