@@ -202,6 +202,7 @@ def build():
                      rule + ": " + evidence])
     rows.sort(key=lambda r: int(r[0], 16))
     candidates = []
+    elsewhere = proved_elsewhere()
     for start in sorted(code):
         if start in windows or start in pointed or start in owned:
             continue
@@ -211,7 +212,7 @@ def build():
                         if copies[x] <= CODE_COPIES} - {None}
             candidates.append([hex(start), hex(ENDS[start]), ENDS[start] - start,
                                " ".join(hex(c) for c in sorted(incoming[start])[:4]), " ".join(kinds),
-                               " ".join(sorted(specific))])
+                               " ".join(sorted(specific)), elsewhere.get(start, "")])
     shared = sorted((x[0].split("/src/")[-1], x[1], n) for x, n in copies.items()
                     if n > CODE_COPIES and component_of(x[0], patterns) == "exchange")
     callers = {r[0]: sorted(incoming[int(r[0], 16)]) for r in rows if r[3].startswith(("open", "other"))}
@@ -225,6 +226,16 @@ def proved_owners():
     with gzip.open(path, "rt") as fh:
         return {int(r["start_va"], 16): (r["rule"], r["evidence"]) for r in csv.DictReader(fh, delimiter="	")
                 if r["class"] == "proved" and r["owner"] == "component:exchange"}
+
+
+def proved_elsewhere():
+    """Rule 7: candidates that RE-001-node115-function-owners proves to belong to another component or crate
+    (class proved, owner not exchange) are that owner's code, not exchange leads."""
+    path = HERE.parent / "RE-001-node115-function-owners/owners.tsv.gz"
+    with gzip.open(path, "rt") as fh:
+        return {int(r["start_va"], 16): r["owner"] + " (" + r["rule"] + ")"
+                for r in csv.DictReader(fh, delimiter="	")
+                if r["class"] == "proved" and r["owner"] != "component:exchange"}
 
 
 def render(header, rows):
@@ -259,6 +270,11 @@ def main():
     specific = collections.Counter(c[5] or "none" for c in candidates)
     print("candidates by specific Location owner", sorted(specific.items()),
           "bytes", sum(c[2] for c in candidates if c[5]))
+    proved = collections.Counter(c[6].split()[0] for c in candidates if c[6])
+    print("candidates proved for another owner (rule 7)", sorted(proved.items()),
+          "functions", sum(proved.values()), "bytes", sum(c[2] for c in candidates if c[6]))
+    left = [c for c in candidates if not c[5] and not c[6]]
+    print("candidates left after rules 5 and 7", len(left), "bytes", sum(c[2] for c in left))
     prior = list(csv.DictReader((HERE.parent / "RE-010-node115-exchange-mapped-inventory/inventory.tsv").open(), delimiter="\t"))
     state = {r[0]: r[3] for r in rows} | {c[0]: "candidate" for c in candidates}
     for source in ("bracketed", "src_cited"):
@@ -267,7 +283,7 @@ def main():
     tables = {"inventory.tsv": render(["start", "end", "bytes", "state", "registry", "exchange_locations",
                                          "other_components", "other_specific_locations", "type_owner_evidence"], rows),
               "candidates.tsv": render(["start", "end", "bytes", "callers", "location_owners",
-                                          "specific_location_owners"], candidates)}
+                                          "specific_location_owners", "proved_owner"], candidates)}
     if args.check:
         old = {r["start"]: r for r in csv.DictReader((HERE / "inventory.tsv").open(), delimiter="\t")}
         new = {r["start"]: r for r in csv.DictReader(io.StringIO(tables["inventory.tsv"]), delimiter="\t")}

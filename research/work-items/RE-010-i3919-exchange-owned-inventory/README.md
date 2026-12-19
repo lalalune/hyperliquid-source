@@ -2,7 +2,7 @@
 
 Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
-Partial: 26 functions and 269 candidates are undecided, so `total_function_windows` stays null and
+Partial: 26 functions and 253 candidates are undecided, so `total_function_windows` stays null and
 the identity gate stays false.
 
 ## Result
@@ -26,6 +26,9 @@ type-proved, mostly the exchange state decoders.
 They are leads, not members. Nine of them (67,566 B) have Locations seen in at most three functions, and those
 name one other component each (risk 2, vaults 2, bridge 2, evm, l1-shared, node-runtime): by rule 5 they are that
 component's own functions, not exchange leads. Column specific_location_owners lists them.
+Rule 7 takes out 15 candidates (139,650 B) that the owner table proves for another owner: risk 6, bridge 2, fees 2,
+l1-shared 2, vaults 2, node-runtime 1 (column proved_owner; 8 of them are also among the nine above). 253 candidates
+(671,539 B) are left undecided.
 
 Five type-proved functions have a window under another owner: 0x1864ff0 (dex-registry), and 0x19d6150, 0x30865f0,
 0x3feea40 and 0x493b470 (vendored-crates tag). They are not among the rows of proposed-moves.tsv that the owner
@@ -55,6 +58,8 @@ packet applied, so their windows are left as registered.
    not decide, is owned. Column type_owner_evidence gives that packet's rule and evidence. Most are decoders of
    exchange types, which hold no panic Location of their own. The owner packet's hold-out for own-type agrees with
    first-party labels in 1,278 / 1,278; this packet does not retest it.
+7. A candidate (below) that owners.tsv.gz puts in class proved with an owner other than exchange is that owner's
+   code and is not an exchange lead. Calls from exchange alone do not make a function exchange code.
 
 Callers are taken from direct calls, jumps, address loads and GOT slots. Functions that a data pointer reaches are
 left out of the candidates, because their callers are not all visible. Address order is not used.
@@ -118,4 +123,4 @@ Callers come from the same graph as the candidates; owners of callers are from
 ## Next
 
 Decide the 26 shared-line functions from what their bodies do: match one of each family (handlers, trading,
-outcome) and read the type it works on. Then decide the 269 candidates the same way.
+outcome) and read the type it works on. Then decide the 253 remaining candidates the same way.
