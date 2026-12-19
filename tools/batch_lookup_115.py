@@ -60,7 +60,20 @@ def probe_passes(hash32, count, words, rounds):
     n = max(1, rounds & MASK32)
     for k in range(n):
         mask = probe_mask(prod)
-        if _exact(words[base ^ k], "probe word") & MASK64 & mask != mask:
+        index = base ^ k
+        # A plain dict/list/tuple table missing the probed index
+        # is a malformed model input, refused like the count,
+        # rounds and word spellings above instead of crashing
+        # with KeyError/IndexError mid-probe. A float/bool dict
+        # key hashes equal to the index, so only an exact-int
+        # key counts as present. Custom tables keep their own
+        # __getitem__ contract.
+        if type(words) is dict and not any(
+                type(key) is int and key == index for key in words):
+            raise ValueError("probe word %d is missing" % index)
+        if type(words) in (list, tuple) and index >= len(words):
+            raise ValueError("probe word %d is missing" % index)
+        if _exact(words[index], "probe word") & MASK64 & mask != mask:
             return False
         prod = ror12(prod)
     return True

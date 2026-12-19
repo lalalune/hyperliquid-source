@@ -170,6 +170,18 @@ def test_probe_filter():
     words[base] ^= 1 << (probe_mask((h * MASK_CONST) & MASK64).bit_length() - 1)
     check("corrupted probe word fails",
           probe_passes(h, count, words, 1) is False)
+    # A missing probe word refuses with ValueError, whether the
+    # table is a dict (including a float key aliasing index 0)
+    # or a short list; a present exact word still probes.
+    for table in ({}, {0.0: 1}, {True: 1}, [], [1][1:]):
+        try:
+            probe_passes(0, 1, table, 1)
+        except ValueError:
+            check("missing probe word refused", True)
+        else:
+            check("missing probe word refused", False)
+    check("present probe word still passes",
+          probe_passes(0, 1, {0: 1}, 1) is True)
 
 
 def test_driver_outcomes():
