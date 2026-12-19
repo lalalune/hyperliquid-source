@@ -1,0 +1,9 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-002-node115-rust-core-event-sort/build.sh OUT
+    Finished release builds (2 units, 3 units, 2 units with feature harness)
+$ python3 -B research/work-items/RE-002-node115-rust-core-event-sort/tools/packet.py research/work-items/RE-002-node115-rust-core-event-sort --rebuild --objects OUT/objects
+rebuild: all 2 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-002-node115-rust-core-event-sort/tools/packet.py research/work-items/RE-002-node115-rust-core-event-sort --check
+    2 functions   4863 bytes  32 bytes: f64 ordered by its bits at 0, then Option<[u8; 20]>
+check: 2 functions, 4863 bytes, 4753 raw-equal, 0 differences outside 28 relocation fields
+operands: {'equal': 28} ; controls: 279 one-bit changes and 2 one-byte shifts rejected

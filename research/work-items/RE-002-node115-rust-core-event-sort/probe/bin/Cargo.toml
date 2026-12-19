@@ -1,0 +1,10 @@
+[package]
+name = "p07_bin"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+p07_probe = { path = "../probe" }
+
+[features]
+harness = ["p07_probe/harness"]
