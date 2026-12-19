@@ -1,0 +1,28 @@
+$ python3 -B research/work-items/RE-012-i3921-margin-table-query-297c430/verify.py --rebuild --self-test
+rejected: target digest (target identity)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+8 negative controls rejected
+0x297c430..0x297c65c 556 B, 528 raw-equal, 28 relocation bytes, _ZN5state12margin_table17h5d2000b50a5bbca3E
+symbol 0x297c430 _ZN5state12margin_table17h5d2000b50a5bbca3E
+symbol 0x4556c50 .text._ZN5state6search17h887c00d1183a4117E
+symbol 0x63f0a50 _Unwind_Resume
+symbol 0x64df4a0 _rjem_sdallocx
+symbol 0x64e6a68 lookup
+symbol 0x64e6dc0 resolve
+symbol 0x64e6dc8 view
+constants compared: 0
+PASS: 1 FDEs, 556 B compared, 528 raw-equal, 28 relocation bytes, 0 other differences
+
+# Scratch variants (not part of verify.py): cmpo.py ratio of normalized instruction text, same bin thin-LTO model.
+$ build variants/error-in-crate.rs; cmpo.py <obj> margin_table 0x297c430 0x297c65c
+0.905 mine 131 insns, target 132
+$ build variants/resolved-in-block.rs; cmpo.py <obj> margin_table 0x297c430 0x297c65c
+0.977 mine 132 insns, target 132
+$ build harness/state.rs; cmpo.py <obj> margin_table 0x297c430 0x297c65c
+1.000 mine 132 insns, target 132
