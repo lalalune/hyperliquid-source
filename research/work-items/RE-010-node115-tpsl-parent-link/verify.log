@@ -1,0 +1,40 @@
+input artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+call sites (only calls of a link function in each consumer):
+  0x2c28f20: perp 0x2c2a74c spot 0x2c2ad32
+  0x5561980: perp 0x5563242 spot 0x55637c2
+  0x55650b0: perp 0x5566972 spot 0x5566ef2
+perp / spot:
+  perp: 0x23dfa20..0x23e02b6 (2198 B, 499 instructions)
+  spot: 0x23df180..0x23dfa16 (same size and instructions)
+  differences: 88 instructions, internal branch targets only (shifted by 0x8a0)
+  direct calls: 0x24c68e0 0x24c6ea0 0x26f5c10 0x63f0a50
+  oid hash (movabs K, imul, rol 0x14): 0x23dfa95 0x23dfe23
+timed perp / timed spot:
+  timed perp: 0x58edb20..0x58ee311 (2033 B, 465 instructions)
+  timed spot: 0x58ee320..0x58eeb11 (same size and instructions)
+  differences: 77 instructions, internal branch targets only (shifted by -0x800)
+  direct calls: 0x4ef4010 0x57f7bd0 0x57fbf50 0x63f0a50
+  oid hash (movabs K, imul, rol 0x14): 0x4ef4042
+index probe 0x26f5c10 on a constructed 5-entry index: 555->0 777->1 999->2 4242->3 13->4 31337->absent
+book fields read (offset:width): 0x8:8 0x10:8 0x18:8 0x20:8 0x88:8 0x90:8 0xe8:8 0xf0:8 0xf8:8 0x100:8
+vectors: 104 rows (26 cases x perp, spot, timed perp, timed spot)
+the four link functions give the same after/writes/calls in every case
+control perp child parent tag 0 at 0x23e0106                       rejected: s0=A:777[101;102] A=101,102
+control spot child parent tag 0 at 0x23df866                       rejected: A=101,102,777[101;102]
+control perp child parent read from [rsp+0x28] at 0x23e010e        rejected: A=101^101,102^102
+control spot child parent read from [rsp+0x28] at 0x23df86e        rejected: s0=A:777[101;102] s1=A:101^101 A=102^102
+control perp duplicate test jne -> je at 0x23e01ed                 rejected: s0=A:777[101;101] A=101^777,102^777
+control spot duplicate test jne -> je at 0x23df94d                 rejected: s0=A:777[101;101] A=101^777
+control perp vacant tag cmp 3 at 0x23dfaf3                         rejected: s0=vacant A=101^777,102^777,777
+control perp vacant slot je 0x23dfb3c (off-book map) at 0x23dfaf7  rejected: s0=vacant A=101^777,102^777,777[101;102]
+control spot user compare cmp eax, 0xfffe at 0x23df288             rejected: s0=A:777 A=101^777,102^777
+control perp parent value tag cmp 3 at 0x23e0159                   rejected: stops (read outside every mapping: 0x0)
+control spot child value tag cmp 3 at 0x23df85c                    rejected: stops (unattributed write at 0x600001450)
+control spot child user-map variant jne -> je at 0x23df645         rejected: s0=A:777[101;102] A=101,102
+control index probe compares the value (+0x10) at 0x26f5c8f        rejected: s0=A:777 s1=A:555 s2=B:999 A=101^777,102^777
+control user search memcmp 16 bytes in 0x24c6ea0                   rejected: s0=A:777[101;102] C=101,102 A=101,103 B=101^777,102^777
+control timed perp child parent tag 0 at 0x58ede7c                 rejected: A=101,102
+control timed spot child parent tag 0 at 0x58ee67c                 rejected: s0=A:777[101;102] A=101,102
+control timed spot duplicate test jne -> je at 0x58eea4d           rejected: s0=A:777[101;101] A=101^777,102^777
+control timed perp vacant tag cmp 3 at 0x58edbb2                   rejected: s0=vacant A=101^777,102^777,777
+controls 18 rejected 0 accepted

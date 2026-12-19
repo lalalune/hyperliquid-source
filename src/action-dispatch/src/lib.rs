@@ -36,6 +36,7 @@ mod signer;
 pub mod spot_classes;
 pub mod sub_accounts;
 mod system_bole;
+pub mod tpsl_link;
 pub mod trailing_stop;
 pub mod transfers;
 pub mod twap_order;

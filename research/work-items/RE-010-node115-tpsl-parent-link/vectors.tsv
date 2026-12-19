@@ -1,0 +1,105 @@
+kind	case	state	user	parent	children	after	writes	calls
+perp	resting parent, two children off the book	index=777>0 s0=A:777 A=101,102	A	777	101,102	s0=A:777[101;102] A=101^777,102^777	A:101.parent A:102.parent s0:777.children	grow free:16
+perp	resting parent, index of three entries	index=555>1,777>0,999>2 s0=A:777 s1=A:555 s2=B:999 A=101,102	A	777	101,102	s0=A:777[101;102] s1=A:555 s2=B:999 A=101^777,102^777	A:101.parent A:102.parent s0:777.children	grow free:16
+perp	parent off the book	A=101,102,777	A	777	101,102	A=101^777,102^777,777[101;102]	A:101.parent A:102.parent A:777.children	grow free:16
+perp	parent off the book, tag-2 values	A=101*,102,777*	A	777	101,102	A=101^777*,102^777,777[101;102]*	A:101.parent A:102.parent A:777.children	grow free:16
+perp	resting parent of another user	index=777>0 s0=B:777 A=101,102,777	A	777	101,102	s0=B:777 A=101^777,102^777,777	A:101.parent A:102.parent	free:16
+perp	indexed parent slot vacant	index=777>0 s0=vacant A=101,102,777	A	777	101,102	s0=vacant A=101^777,102^777,777	A:101.parent A:102.parent	free:16
+perp	indexed parent slot out of range	index=777>3 s0=A:555 A=101,102,777	A	777	101,102	s0=A:555 A=101^777,102^777,777	A:101.parent A:102.parent	free:16
+perp	parent missing	A=101,102	A	777	101,102	A=101^777,102^777	A:101.parent A:102.parent	free:16
+perp	user missing	index=777>0 s0=A:777 B=101,102	A	777	101,102	s0=A:777[101;102] B=101,102	s0:777.children	grow free:16
+perp	child already listed	index=777>0 s0=A:777[101] A=101,102	A	777	101,102	s0=A:777[101;102] A=101^777,102^777	A:101.parent A:102.parent s0:777.children	grow free:16
+perp	duplicate child in the argument	index=777>0 s0=A:777 A=101	A	777	101,101	s0=A:777[101] A=101^777	A:101.parent s0:777.children	grow free:16
+perp	one child missing	index=777>0 s0=A:777 A=102	A	777	101,102	s0=A:777[101;102] A=102^777	A:102.parent s0:777.children	grow free:16
+perp	child resting in the book	index=777>0,101>1 s0=A:777 s1=A:101 A=102	A	777	101,102	s0=A:777[101;102] s1=A:101^777 A=102^777	A:102.parent s0:777.children s1:101.parent	grow free:16
+perp	indexed child of another user	index=777>0,101>1 s0=A:777 s1=B:101 A=101,102	A	777	101,102	s0=A:777[101;102] s1=B:101 A=101,102^777	A:102.parent s0:777.children	grow free:16
+perp	child with an earlier parent	index=777>0 s0=A:777 A=101^555,102	A	777	101,102	s0=A:777[101;102] A=101^777,102^777	A:101.parent A:102.parent s0:777.children	grow free:16
+perp	three children, parent holds five	index=777>0 s0=A:777[1;2;3;4;5] A=101,102,103	A	777	101,102,103	s0=A:777[1;2;3;4;5;101;102;103] A=101^777,102^777,103^777	A:101.parent A:102.parent A:103.parent s0:777.children	grow free:24
+perp	no children	index=777>0 s0=A:777 A=101,102	A	777	-	s0=A:777 A=101,102	-	-
+perp	no children, spare capacity	index=777>0 s0=A:777 A=101,102	A	777	-	s0=A:777 A=101,102	-	free:16
+perp	parent is its own child	index=777>0 s0=A:777 A=101	A	777	777	s0=A:777^777[777] A=101	s0:777.children s0:777.parent	grow free:8
+perp	three users, B last	index=777>0 s0=B:777 C=101,102 A=101,103 B=101,102	B	777	101,102	s0=B:777[101;102] C=101,102 A=101,103 B=101^777,102^777	B:101.parent B:102.parent s0:777.children	grow free:16
+perp	three users, A in the middle	index=777>0 s0=A:777 C=101,102 A=101,103 B=101,102	A	777	101,102	s0=A:777[101;102] C=101,102 A=101^777,103 B=101,102	A:101.parent s0:777.children	grow free:16
+perp	user btree	users=btree index=777>0 s0=A:777 C=101 A=101,102 B=102	A	777	101,102	s0=A:777[101;102] C=101 A=101^777,102^777 B=102	A:101.parent A:102.parent s0:777.children	grow free:16
+perp	user btree of two levels	users=btree2 C=101 A=101,102,777 B=102	B	777	102	C=101 A=101,102,777 B=102^777	B:102.parent	free:16
+perp	oid btree of two levels	oids=btree2 A=5,101,102,200,777,900	A	777	101,102	A=5,101^777,102^777,200,777[101;102],900	A:101.parent A:102.parent A:777.children	grow free:16
+perp	oid btree, tag-2 values	oids=btree A=101*,102,777*	A	777	101,102	A=101^777*,102^777,777[101;102]*	A:101.parent A:102.parent A:777.children	grow free:16
+perp	wrapped deques	users=deque@2 oids=deque@3 C=1 A=101,102,103,777 B=9	A	777	101,103	C=1 A=101^777,102,103^777,777[101;103] B=9	A:101.parent A:103.parent A:777.children	grow free:16
+spot	resting parent, two children off the book	index=777>0 s0=A:777 A=101,102	A	777	101,102	s0=A:777[101;102] A=101^777,102^777	A:101.parent A:102.parent s0:777.children	grow free:16
+spot	resting parent, index of three entries	index=555>1,777>0,999>2 s0=A:777 s1=A:555 s2=B:999 A=101,102	A	777	101,102	s0=A:777[101;102] s1=A:555 s2=B:999 A=101^777,102^777	A:101.parent A:102.parent s0:777.children	grow free:16
+spot	parent off the book	A=101,102,777	A	777	101,102	A=101^777,102^777,777[101;102]	A:101.parent A:102.parent A:777.children	grow free:16
+spot	parent off the book, tag-2 values	A=101*,102,777*	A	777	101,102	A=101^777*,102^777,777[101;102]*	A:101.parent A:102.parent A:777.children	grow free:16
+spot	resting parent of another user	index=777>0 s0=B:777 A=101,102,777	A	777	101,102	s0=B:777 A=101^777,102^777,777	A:101.parent A:102.parent	free:16
+spot	indexed parent slot vacant	index=777>0 s0=vacant A=101,102,777	A	777	101,102	s0=vacant A=101^777,102^777,777	A:101.parent A:102.parent	free:16
+spot	indexed parent slot out of range	index=777>3 s0=A:555 A=101,102,777	A	777	101,102	s0=A:555 A=101^777,102^777,777	A:101.parent A:102.parent	free:16
+spot	parent missing	A=101,102	A	777	101,102	A=101^777,102^777	A:101.parent A:102.parent	free:16
+spot	user missing	index=777>0 s0=A:777 B=101,102	A	777	101,102	s0=A:777[101;102] B=101,102	s0:777.children	grow free:16
+spot	child already listed	index=777>0 s0=A:777[101] A=101,102	A	777	101,102	s0=A:777[101;102] A=101^777,102^777	A:101.parent A:102.parent s0:777.children	grow free:16
+spot	duplicate child in the argument	index=777>0 s0=A:777 A=101	A	777	101,101	s0=A:777[101] A=101^777	A:101.parent s0:777.children	grow free:16
+spot	one child missing	index=777>0 s0=A:777 A=102	A	777	101,102	s0=A:777[101;102] A=102^777	A:102.parent s0:777.children	grow free:16
+spot	child resting in the book	index=777>0,101>1 s0=A:777 s1=A:101 A=102	A	777	101,102	s0=A:777[101;102] s1=A:101^777 A=102^777	A:102.parent s0:777.children s1:101.parent	grow free:16
+spot	indexed child of another user	index=777>0,101>1 s0=A:777 s1=B:101 A=101,102	A	777	101,102	s0=A:777[101;102] s1=B:101 A=101,102^777	A:102.parent s0:777.children	grow free:16
+spot	child with an earlier parent	index=777>0 s0=A:777 A=101^555,102	A	777	101,102	s0=A:777[101;102] A=101^777,102^777	A:101.parent A:102.parent s0:777.children	grow free:16
+spot	three children, parent holds five	index=777>0 s0=A:777[1;2;3;4;5] A=101,102,103	A	777	101,102,103	s0=A:777[1;2;3;4;5;101;102;103] A=101^777,102^777,103^777	A:101.parent A:102.parent A:103.parent s0:777.children	grow free:24
+spot	no children	index=777>0 s0=A:777 A=101,102	A	777	-	s0=A:777 A=101,102	-	-
+spot	no children, spare capacity	index=777>0 s0=A:777 A=101,102	A	777	-	s0=A:777 A=101,102	-	free:16
+spot	parent is its own child	index=777>0 s0=A:777 A=101	A	777	777	s0=A:777^777[777] A=101	s0:777.children s0:777.parent	grow free:8
+spot	three users, B last	index=777>0 s0=B:777 C=101,102 A=101,103 B=101,102	B	777	101,102	s0=B:777[101;102] C=101,102 A=101,103 B=101^777,102^777	B:101.parent B:102.parent s0:777.children	grow free:16
+spot	three users, A in the middle	index=777>0 s0=A:777 C=101,102 A=101,103 B=101,102	A	777	101,102	s0=A:777[101;102] C=101,102 A=101^777,103 B=101,102	A:101.parent s0:777.children	grow free:16
+spot	user btree	users=btree index=777>0 s0=A:777 C=101 A=101,102 B=102	A	777	101,102	s0=A:777[101;102] C=101 A=101^777,102^777 B=102	A:101.parent A:102.parent s0:777.children	grow free:16
+spot	user btree of two levels	users=btree2 C=101 A=101,102,777 B=102	B	777	102	C=101 A=101,102,777 B=102^777	B:102.parent	free:16
+spot	oid btree of two levels	oids=btree2 A=5,101,102,200,777,900	A	777	101,102	A=5,101^777,102^777,200,777[101;102],900	A:101.parent A:102.parent A:777.children	grow free:16
+spot	oid btree, tag-2 values	oids=btree A=101*,102,777*	A	777	101,102	A=101^777*,102^777,777[101;102]*	A:101.parent A:102.parent A:777.children	grow free:16
+spot	wrapped deques	users=deque@2 oids=deque@3 C=1 A=101,102,103,777 B=9	A	777	101,103	C=1 A=101^777,102,103^777,777[101;103] B=9	A:101.parent A:103.parent A:777.children	grow free:16
+timed perp	resting parent, two children off the book	index=777>0 s0=A:777 A=101,102	A	777	101,102	s0=A:777[101;102] A=101^777,102^777	A:101.parent A:102.parent s0:777.children	grow free:16
+timed perp	resting parent, index of three entries	index=555>1,777>0,999>2 s0=A:777 s1=A:555 s2=B:999 A=101,102	A	777	101,102	s0=A:777[101;102] s1=A:555 s2=B:999 A=101^777,102^777	A:101.parent A:102.parent s0:777.children	grow free:16
+timed perp	parent off the book	A=101,102,777	A	777	101,102	A=101^777,102^777,777[101;102]	A:101.parent A:102.parent A:777.children	grow free:16
+timed perp	parent off the book, tag-2 values	A=101*,102,777*	A	777	101,102	A=101^777*,102^777,777[101;102]*	A:101.parent A:102.parent A:777.children	grow free:16
+timed perp	resting parent of another user	index=777>0 s0=B:777 A=101,102,777	A	777	101,102	s0=B:777 A=101^777,102^777,777	A:101.parent A:102.parent	free:16
+timed perp	indexed parent slot vacant	index=777>0 s0=vacant A=101,102,777	A	777	101,102	s0=vacant A=101^777,102^777,777	A:101.parent A:102.parent	free:16
+timed perp	indexed parent slot out of range	index=777>3 s0=A:555 A=101,102,777	A	777	101,102	s0=A:555 A=101^777,102^777,777	A:101.parent A:102.parent	free:16
+timed perp	parent missing	A=101,102	A	777	101,102	A=101^777,102^777	A:101.parent A:102.parent	free:16
+timed perp	user missing	index=777>0 s0=A:777 B=101,102	A	777	101,102	s0=A:777[101;102] B=101,102	s0:777.children	grow free:16
+timed perp	child already listed	index=777>0 s0=A:777[101] A=101,102	A	777	101,102	s0=A:777[101;102] A=101^777,102^777	A:101.parent A:102.parent s0:777.children	grow free:16
+timed perp	duplicate child in the argument	index=777>0 s0=A:777 A=101	A	777	101,101	s0=A:777[101] A=101^777	A:101.parent s0:777.children	grow free:16
+timed perp	one child missing	index=777>0 s0=A:777 A=102	A	777	101,102	s0=A:777[101;102] A=102^777	A:102.parent s0:777.children	grow free:16
+timed perp	child resting in the book	index=777>0,101>1 s0=A:777 s1=A:101 A=102	A	777	101,102	s0=A:777[101;102] s1=A:101^777 A=102^777	A:102.parent s0:777.children s1:101.parent	grow free:16
+timed perp	indexed child of another user	index=777>0,101>1 s0=A:777 s1=B:101 A=101,102	A	777	101,102	s0=A:777[101;102] s1=B:101 A=101,102^777	A:102.parent s0:777.children	grow free:16
+timed perp	child with an earlier parent	index=777>0 s0=A:777 A=101^555,102	A	777	101,102	s0=A:777[101;102] A=101^777,102^777	A:101.parent A:102.parent s0:777.children	grow free:16
+timed perp	three children, parent holds five	index=777>0 s0=A:777[1;2;3;4;5] A=101,102,103	A	777	101,102,103	s0=A:777[1;2;3;4;5;101;102;103] A=101^777,102^777,103^777	A:101.parent A:102.parent A:103.parent s0:777.children	grow free:24
+timed perp	no children	index=777>0 s0=A:777 A=101,102	A	777	-	s0=A:777 A=101,102	-	-
+timed perp	no children, spare capacity	index=777>0 s0=A:777 A=101,102	A	777	-	s0=A:777 A=101,102	-	free:16
+timed perp	parent is its own child	index=777>0 s0=A:777 A=101	A	777	777	s0=A:777^777[777] A=101	s0:777.children s0:777.parent	grow free:8
+timed perp	three users, B last	index=777>0 s0=B:777 C=101,102 A=101,103 B=101,102	B	777	101,102	s0=B:777[101;102] C=101,102 A=101,103 B=101^777,102^777	B:101.parent B:102.parent s0:777.children	grow free:16
+timed perp	three users, A in the middle	index=777>0 s0=A:777 C=101,102 A=101,103 B=101,102	A	777	101,102	s0=A:777[101;102] C=101,102 A=101^777,103 B=101,102	A:101.parent s0:777.children	grow free:16
+timed perp	user btree	users=btree index=777>0 s0=A:777 C=101 A=101,102 B=102	A	777	101,102	s0=A:777[101;102] C=101 A=101^777,102^777 B=102	A:101.parent A:102.parent s0:777.children	grow free:16
+timed perp	user btree of two levels	users=btree2 C=101 A=101,102,777 B=102	B	777	102	C=101 A=101,102,777 B=102^777	B:102.parent	free:16
+timed perp	oid btree of two levels	oids=btree2 A=5,101,102,200,777,900	A	777	101,102	A=5,101^777,102^777,200,777[101;102],900	A:101.parent A:102.parent A:777.children	grow free:16
+timed perp	oid btree, tag-2 values	oids=btree A=101*,102,777*	A	777	101,102	A=101^777*,102^777,777[101;102]*	A:101.parent A:102.parent A:777.children	grow free:16
+timed perp	wrapped deques	users=deque@2 oids=deque@3 C=1 A=101,102,103,777 B=9	A	777	101,103	C=1 A=101^777,102,103^777,777[101;103] B=9	A:101.parent A:103.parent A:777.children	grow free:16
+timed spot	resting parent, two children off the book	index=777>0 s0=A:777 A=101,102	A	777	101,102	s0=A:777[101;102] A=101^777,102^777	A:101.parent A:102.parent s0:777.children	grow free:16
+timed spot	resting parent, index of three entries	index=555>1,777>0,999>2 s0=A:777 s1=A:555 s2=B:999 A=101,102	A	777	101,102	s0=A:777[101;102] s1=A:555 s2=B:999 A=101^777,102^777	A:101.parent A:102.parent s0:777.children	grow free:16
+timed spot	parent off the book	A=101,102,777	A	777	101,102	A=101^777,102^777,777[101;102]	A:101.parent A:102.parent A:777.children	grow free:16
+timed spot	parent off the book, tag-2 values	A=101*,102,777*	A	777	101,102	A=101^777*,102^777,777[101;102]*	A:101.parent A:102.parent A:777.children	grow free:16
+timed spot	resting parent of another user	index=777>0 s0=B:777 A=101,102,777	A	777	101,102	s0=B:777 A=101^777,102^777,777	A:101.parent A:102.parent	free:16
+timed spot	indexed parent slot vacant	index=777>0 s0=vacant A=101,102,777	A	777	101,102	s0=vacant A=101^777,102^777,777	A:101.parent A:102.parent	free:16
+timed spot	indexed parent slot out of range	index=777>3 s0=A:555 A=101,102,777	A	777	101,102	s0=A:555 A=101^777,102^777,777	A:101.parent A:102.parent	free:16
+timed spot	parent missing	A=101,102	A	777	101,102	A=101^777,102^777	A:101.parent A:102.parent	free:16
+timed spot	user missing	index=777>0 s0=A:777 B=101,102	A	777	101,102	s0=A:777[101;102] B=101,102	s0:777.children	grow free:16
+timed spot	child already listed	index=777>0 s0=A:777[101] A=101,102	A	777	101,102	s0=A:777[101;102] A=101^777,102^777	A:101.parent A:102.parent s0:777.children	grow free:16
+timed spot	duplicate child in the argument	index=777>0 s0=A:777 A=101	A	777	101,101	s0=A:777[101] A=101^777	A:101.parent s0:777.children	grow free:16
+timed spot	one child missing	index=777>0 s0=A:777 A=102	A	777	101,102	s0=A:777[101;102] A=102^777	A:102.parent s0:777.children	grow free:16
+timed spot	child resting in the book	index=777>0,101>1 s0=A:777 s1=A:101 A=102	A	777	101,102	s0=A:777[101;102] s1=A:101^777 A=102^777	A:102.parent s0:777.children s1:101.parent	grow free:16
+timed spot	indexed child of another user	index=777>0,101>1 s0=A:777 s1=B:101 A=101,102	A	777	101,102	s0=A:777[101;102] s1=B:101 A=101,102^777	A:102.parent s0:777.children	grow free:16
+timed spot	child with an earlier parent	index=777>0 s0=A:777 A=101^555,102	A	777	101,102	s0=A:777[101;102] A=101^777,102^777	A:101.parent A:102.parent s0:777.children	grow free:16
+timed spot	three children, parent holds five	index=777>0 s0=A:777[1;2;3;4;5] A=101,102,103	A	777	101,102,103	s0=A:777[1;2;3;4;5;101;102;103] A=101^777,102^777,103^777	A:101.parent A:102.parent A:103.parent s0:777.children	grow free:24
+timed spot	no children	index=777>0 s0=A:777 A=101,102	A	777	-	s0=A:777 A=101,102	-	-
+timed spot	no children, spare capacity	index=777>0 s0=A:777 A=101,102	A	777	-	s0=A:777 A=101,102	-	free:16
+timed spot	parent is its own child	index=777>0 s0=A:777 A=101	A	777	777	s0=A:777^777[777] A=101	s0:777.children s0:777.parent	grow free:8
+timed spot	three users, B last	index=777>0 s0=B:777 C=101,102 A=101,103 B=101,102	B	777	101,102	s0=B:777[101;102] C=101,102 A=101,103 B=101^777,102^777	B:101.parent B:102.parent s0:777.children	grow free:16
+timed spot	three users, A in the middle	index=777>0 s0=A:777 C=101,102 A=101,103 B=101,102	A	777	101,102	s0=A:777[101;102] C=101,102 A=101^777,103 B=101,102	A:101.parent s0:777.children	grow free:16
+timed spot	user btree	users=btree index=777>0 s0=A:777 C=101 A=101,102 B=102	A	777	101,102	s0=A:777[101;102] C=101 A=101^777,102^777 B=102	A:101.parent A:102.parent s0:777.children	grow free:16
+timed spot	user btree of two levels	users=btree2 C=101 A=101,102,777 B=102	B	777	102	C=101 A=101,102,777 B=102^777	B:102.parent	free:16
+timed spot	oid btree of two levels	oids=btree2 A=5,101,102,200,777,900	A	777	101,102	A=5,101^777,102^777,200,777[101;102],900	A:101.parent A:102.parent A:777.children	grow free:16
+timed spot	oid btree, tag-2 values	oids=btree A=101*,102,777*	A	777	101,102	A=101^777*,102^777,777[101;102]*	A:101.parent A:102.parent A:777.children	grow free:16
+timed spot	wrapped deques	users=deque@2 oids=deque@3 C=1 A=101,102,103,777 B=9	A	777	101,103	C=1 A=101^777,102,103^777,777[101;103] B=9	A:101.parent A:103.parent A:777.children	grow free:16
