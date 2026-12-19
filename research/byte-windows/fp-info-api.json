@@ -15112,6 +15112,33 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3921-evm-arc-pair-drop-29eed20",
+      "label": "drop glue releasing an Arc at +0x130 (0x800-byte no-drop payload) and an Arc at +0x208 with no landing pad between them (layout model; struct unknown; only caller is an evm cleanup pad in 0x29a6b90)",
+      "component": "evm",
+      "target": "node115",
+      "start": 43969824,
+      "end": 43969889,
+      "target_body_sha256": "3cc40b811586251cb2b703fa0c92a95b0cf9f818e7f8338b51aa5e0814efb013",
+      "source": {
+        "path": "research/work-items/RE-012-i3921-evm-arc-pair-drop-29eed20/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 65,
+        "body_sha256": "7c93da3f2268659f9d2717f799ec7904b5d7354bbc9fcfbcdd521f83adbde822"
+      },
+      "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-012-i3921-evm-arc-pair-drop-29eed20/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3921-evm-arc-pair-drop-29eed20/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
