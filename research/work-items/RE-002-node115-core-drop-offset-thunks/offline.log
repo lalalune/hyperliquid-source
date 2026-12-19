@@ -1,0 +1,9 @@
+$ bash research/work-items/RE-002-node115-core-drop-offset-thunks/build.sh work/core-drop-offset-thunks
+rustc 1.95.0 (59807616e 2026-04-14)
+8c9afc417bf22666822a837f6f0ad6e99789dadc66d1fb37df0cfc13155d2449  work/core-drop-offset-thunks/off.o
+$ python3 research/work-items/RE-002-node115-core-drop-offset-thunks/thunks.py build work/core-drop-offset-thunks/off.o
+$ python3 research/work-items/RE-002-node115-core-drop-offset-thunks/thunks.py verify
+0x3d95580 add rdi,16; jmp 0x3d85960 (node115-evm-context-seq-3d85960); vtable slot 0x647a060 size 352 align 16; non-relocation 5/5
+0x5b0c560 add rdi,8; jmp 0x5b0d830 (node115-l1pair-variant-5b0d830); vtable slot 0x64bb2b0 size 104 align 8; non-relocation 5/5
+0x3d908a0 rejected: jmp target is not a registered drop-glue window
+2 windows, 18 bytes, relocation-qualified; 1 rejected
