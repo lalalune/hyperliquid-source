@@ -148,6 +148,24 @@ def main():
     check(mem_mapping_release(fresh_mem(0, 0x1000), PAIR, None) == 0,
           "null arm never touches env")
 
+    # The pair address is the rdi qword and munmap's result the
+    # rax qword: wide spellings wrap at 64 bits instead of
+    # addressing a different pair or returning a wider result.
+    mem = fresh_mem(0x7F0000001000, 0x1000)
+    for wide_pair in ((1 << 64) + PAIR, PAIR - (1 << 64)):
+        env = Env((1 << 64) + 0x1234)
+        ret = mem_mapping_release(mem, wide_pair, env)
+        check(env.events == [("munmap", 0x7F0000001000, 0x1000)],
+              "wide pair spelling reads the masked pair")
+        check(ret == 0x1234, "oversized munmap result wraps at qword")
+    env = Env(-1)
+    ret = mem_mapping_release(mem, PAIR, env)
+    check(ret == 0xFFFFFFFFFFFFFFFF,
+          "munmap result -1 reads as the all-ones rax pattern")
+    check(mem_mapping_release(fresh_mem(0, 0x1000),
+                              (1 << 64) + PAIR, None) == 0,
+          "wide pair spelling on the null arm still returns 0")
+
     print("%d checks pass" % CHECKS[0])
     print("ALL TESTS PASSED")
     return 0

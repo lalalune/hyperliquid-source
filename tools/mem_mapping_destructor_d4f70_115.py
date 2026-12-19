@@ -89,6 +89,12 @@ def mem_mapping_release(mem, pair, env):
     """
     if type(pair) is not int:
         raise ValueError("pair address must be an exact integer")
+    # The pair address arrives in rdi, a qword: bits above bit 63
+    # in a Python spelling cannot address a different pair, so a
+    # wide spelling reads the masked pair (and a wide negative
+    # spelling wraps the same way) instead of faulting outside
+    # model memory for an address the register never held.
+    pair &= (1 << 64) - 1
     # Exact buffer types only: a bytes/bytearray subclass can
     # lie through __len__/__getitem__ about the pair words, so
     # munmap would be called on a pointer/length that are not
@@ -108,7 +114,9 @@ def mem_mapping_release(mem, pair, env):
         raise ValueError("env must supply a callable munmap")
     result = munmap(ptr, length)
     # munmap's rax is a native integer; a bool/int-subclass
-    # stub result must not alias it.
+    # stub result must not alias it. Read it at qword width:
+    # an oversized spelling wraps and -1 reads as the all-ones
+    # rax pattern the caller actually observes.
     if type(result) is not int:
         raise ValueError("munmap result must be an exact integer")
-    return result
+    return result & ((1 << 64) - 1)
