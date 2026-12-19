@@ -28,6 +28,7 @@ macro_rules! trees { ($($k:ty => $v:ty),*) => { $(
 
 type Map = BTreeMap<u64, u64>;
 
+
 pub fn keep() {
     trees!(u64 => P2<Vec<[u64; 3]>, u64>,
            u64 => P3<[u64; 10], String, [u64; 3]>,
@@ -48,5 +49,8 @@ pub fn keep() {
            (u64, bool) => P3<Map, Vec<String>, u64>,
            (u64, char) => P3<Map, Vec<String>, u64>,
            (u64, u8) => P3<Map, Vec<String>, u64>,
-           (u64, std::cmp::Ordering) => P3<Map, Vec<String>, u64>);
+           (u64, std::cmp::Ordering) => P3<Map, Vec<String>, u64>,
+           [char; 0] => P3<Option<Box<dyn Fn()>>, [u64; 29], Vec<u8>>,
+           [u64; 4] => P3<Option<Box<dyn Fn()>>, [u64; 42], Vec<u8>>,
+           u64 => P3<[u64; 2], String, [u64; 10]>);
 }
