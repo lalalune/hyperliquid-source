@@ -1,0 +1,47 @@
+$ python3 research/work-items/RE-002-node115-alloc-reference-inventory/inventory.py --write
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "list_sha256": "3b5e67a992b4c83bcc11c070f40be75c7d15bc0ecccc0fed40ff99c435550df5",
+ "functions": 1793,
+ "bytes": 1733207,
+ "one_complete_fde": 1793,
+ "byte_hits": 4995,
+ "byte_hits_outside_unwind_ranges": 0,
+ "byte_hits_not_an_instruction": 0,
+ "by_class": {
+  "called": {
+   "functions": 1732,
+   "bytes": 1706452
+  },
+  "data-only": {
+   "functions": 7,
+   "bytes": 2151
+  },
+  "got-only": {
+   "functions": 50,
+   "bytes": 23746
+  },
+  "tail-jumped": {
+   "functions": 4,
+   "bytes": 858
+  }
+ },
+ "with_data_refs": 10,
+ "data_ref_sections": {
+  ".data.rel.ro": 31
+ }
+}
+exit 0
+$ python3 research/work-items/RE-002-node115-alloc-reference-inventory/inventory.py
+inventory.py: OK
+exit 0
+$ objdump -d --no-show-raw-insn --start-address=0x2384b20 --stop-address=0x2386000 artifacts/node/115/hl-node | grep -m1 2322f80
+ 2384ba7:	call   2322f80 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a254b0>
+$ objdump -d --no-show-raw-insn --start-address=0x29e4f10 --stop-address=0x29e5200 artifacts/node/115/hl-node | grep -m1 2472b70
+ 29e4f29:	jmp    2472b70 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x38d58c0>
+$ cut -f13 research/work-items/RE-002-node115-alloc-reference-inventory/inventory.tsv | sort | uniq -c
+   1732 called
+      1 class
+      7 data-only
+     50 got-only
+      4 tail-jumped
