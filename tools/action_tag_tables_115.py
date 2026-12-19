@@ -365,6 +365,8 @@ class Emu:
 
 
 def tag_index(tag):
+    if type(tag) is not int:
+        raise ValueError('tag_index requires exact int tag')
     """Index used by both functions for a first-word discriminant."""
     return tag - TAG_BASE if tag >= TAG_BASE else DEFAULT_INDEX
 
@@ -454,6 +456,8 @@ CLASSIFIER_ARMS = {
 
 
 def stack_view(words):
+    if type(words) is not dict:
+        raise ValueError('stack_view requires exact dict words')
     """Six stack qwords at the body stack pointer; unwritten words keep the poison byte."""
     poison = int.from_bytes(bytes([POISON]) * 8, 'little')
     return tuple(words.get(8 * k, poison) for k in range(6))
@@ -584,6 +588,8 @@ def compare(image, spec, n, seed0, arms=None, knobs=None, stop_at_first=False):
 # --- negative controls ------------------------------------------------------
 
 def with_arm(arms, idx, entry):
+    if type(arms) is not dict or type(idx) is not int:
+        raise ValueError('with_arm requires exact dict arms and int idx')
     new = dict(arms)
     if entry is None:
         new.pop(idx, None)
@@ -737,6 +743,8 @@ def generate(out, cases_per_function=6000, sample_every=12):
 
 
 def digest(obs):
+    if type(obs) is not tuple:
+        raise ValueError('digest requires exact tuple observation')
     return hashlib.sha256(repr(obs).encode()).hexdigest()[:16]
 
 
