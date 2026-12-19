@@ -276,5 +276,44 @@ class PacketTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), listed[name], name)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Frozen(frozenset):
+            pass
+        self.assertEqual(t.words_for(32), 1)
+        self.assertEqual(t.words_for(33), 2)
+        self.assertTrue(t.limbs_ok(5))
+        self.assertFalse(t.limbs_ok(1 << 64))
+        self.assertEqual(t.count_for(0x51), 250)
+        self.assertEqual(t.result_text({'boundary': None, 'ret': 0x50}), '0x50')
+        _res = {'ret': 0, 'len': 0, 'pc': 0, 'borrow': 0, 'words': 0, 'events': [],
+                'boundary': None, 'mlen': 0, 'stack': b'', 'mem': b''}
+        self.assertEqual(len(t.digest(_res)), 16)
+        for fn, args in ((t.words_for, (True,)),
+                         (t.words_for, (Va(32),)),
+                         (t.limbs_ok, (True,)),
+                         (t.limbs_ok, (Va(5),)),
+                         (t.count_for, (True,)),
+                         (t.count_for, (Va(0x51),)),
+                         (t.result_text, (Map({'boundary': None, 'ret': 0x50}),)),
+                         (t.digest, (Map(_res),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
