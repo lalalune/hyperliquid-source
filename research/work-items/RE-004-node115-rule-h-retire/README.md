@@ -87,3 +87,20 @@ records in `retired.json`, so `check.py` can still be rerun after the retirement
 - `retire.py`: removes the different windows from the registry; `retired.json` holds the removed records.
 - `offline.log`: commands and outputs of all passes (depth 1 in fdca652008, depth 2 in b3b9a02fef, then pairs.json), spot checks, tests.
 - `tests/test_assets_rule_h_retire_115.py`: reruns the check and asserts the registry state.
+
+## Correction (#11355)
+
+`check.py` reads 8 words at every data referent and does not stop where the object ends. Two of its verdicts
+are wrong for that reason; the text above, `check.py` and `verdicts.json` are kept as they were.
+
+- 0x5afb3b0 reads past a 24-byte panic Location; its Locations are `l1/src/qtys/mod.rs:831` and `:833`, like
+  the reference's (RE-001-node115-exact-copy-registration, now `node115-xcopy-5afb3b0`).
+- 0x41fbd60 and 0x4d61a50 (784 B) are copies of 0x25cdde0: their 32-byte vtables hold one method that loads
+  `u64 for WeiPriv` (0x43df38), as the reference's does. The 64-byte read takes in the next vtable, whose
+  method loads `i64 for SziPriv` on the reference side, and reads the 19- and 16-byte functions that LEAs
+  name as raw data. The sentence above that these two load other type names is wrong; for 41fb6d0, 4d61300
+  and 50b3910 it holds. Both windows are registered today as `node115-alt-decode7-*` by
+  RE-008-alt-global-votes.
+- The other 36 verdicts (28,099 B) hold with object-bounded data and depth 6.
+
+Evidence: [RE-001-node115-rule-h-retire-review](../RE-001-node115-rule-h-retire-review/README.md).
