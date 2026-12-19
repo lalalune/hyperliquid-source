@@ -21,6 +21,7 @@ mod locus;
 mod locus_msc;
 mod locus_uac;
 mod locus_uar;
+mod locus_ust;
 mod locus_vlt;
 mod oh;
 mod perp_dexs;
