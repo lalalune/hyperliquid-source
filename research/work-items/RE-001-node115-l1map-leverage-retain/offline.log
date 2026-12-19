@@ -1,0 +1,46 @@
+RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+research/work-items/RE-001-node115-l1map-leverage-retain/leverage.rs e88c5ff3a9079f191daf864db11d03da0822ebcb464b949e9264edf06f40cfb2
+research/work-items/RE-001-node115-l1map-spot-retain/spot.rs 01f2d1652b506f424f34d2de79e30f83b7623dad6f7cf7db730787c80b580472
+research/work-items/RE-004-i3908-perp-and-spot-meta-wave2/assets_wave2.rs 6486a3aed7c2ff4689fabc192d15812fe513703e5078d34ea716f996883883b0
+src/node115-base/src/l1_map.rs 078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf
+research/work-items/RE-001-node115-oracle-row-cleanup/cleanup.rs e5133baf1a7aab733d20a6918e5b257452c442df75fb655c62f9b777f1072c9a
+research/work-items/RE-001-node115-l1map-vector-entries/census.py d18e50efe34f52406b0dfb8f65b607ce95542a42088bfcca01344f44bfb538f0
+research/work-items/RE-001-node115-l1map-vote-order/census.py bb471dc84b2e4bf6c313cc18594f7825495bd06e2157c3dfa0aa0454b5e6345c
+research/work-items/RE-010-i3919-exchange-scan-map/census.py 1ac76d98f861dfc403c0144bb4b0c241c6d3c9528a8033dd36fe46285e5095e4
+
+running 5 tests
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test tests::compare_to_empty_tier_fixture ... ok
+test tests::observed_offsets_short_circuit_the_lookup ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+0x3cea900 909 906 same outside fields ['0x3cea900']
+frame 0x3cea900 32 84 additional object padding 4 LSDA 32
+0x454f450 653 652 same outside fields ['0x454f450']
+frame 0x454f450 24 80 additional object padding 0 LSDA 0
+0x448b970 89 89 same outside fields ['0x448b970']
+frame 0x448b970 24 52 additional object padding 0 LSDA 0
+0x3db0ea0 698 697 same outside fields ['0x3db0ea0']
+frame 0x3db0ea0 32 76 additional object padding 4 LSDA 64
+0x3cea900 909 906 same outside fields ['0x3cea900']
+frame 0x3cea900 32 84 additional object padding 4 LSDA 32
+0x38789d0 655 654 same outside fields ['0x38789d0']
+frame 0x38789d0 24 80 additional object padding 0 LSDA 0
+0x448b970 89 89 same outside fields ['0x448b970']
+frame 0x448b970 24 52 additional object padding 0 LSDA 0
+helper 0x38789d0 556 662 common-prefix differences outside fields 514
+helper 0x390eca0 958 938 common-prefix differences outside fields 822
+helper 0x454f450 884 672 common-prefix differences outside fields 629
+helper 0x390eca0 958 938 common-prefix differences outside fields 822
+tail 0x448b970 93 [3]
+tail 0x38789d0 662 [180]
