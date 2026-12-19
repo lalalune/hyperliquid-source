@@ -5,11 +5,12 @@
 - Target: Linux x86-64 hl-node #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - Source commit: repository base 697fc96b55; no reference source used, nothing copied.
-- Claim status: observation (99 vectors interpreted on the #115 bytes, with 8 instruction mutation
-  controls) and implementation (`clearinghouse::oracle_write`, which reproduces all 99 rows; 15
-  model mutants each fail the replay). Names are inferences; the unknowns are listed at the end.
-- Scope: the loop 0x2d193f0 (3,872 B, complete FDE) from entry to return, and the mark-override
-  pass 0x38bb330 (1,343 B) that it calls. No byte window is registered and no gate changes.
+- Claim status: observation (99 vectors interpreted on the #115 bytes of the loop and of its twin,
+  with 10 instruction mutation controls) and implementation (`clearinghouse::oracle_write`, which
+  reproduces all 99 rows; 15 model mutants each fail the replay). Names are inferences; the unknowns are listed at the end.
+- Scope: the loop 0x2d193f0 (3,872 B, complete FDE) and its twin 0x5180e40 (3,935 B) from entry
+  to return, and the mark-override pass 0x38bb330 (1,343 B) that both call. No byte window is
+  registered and no gate changes.
 
 ## Reproduce
 
@@ -87,12 +88,18 @@ below the row count, slot 1's price and stamp, and only then checks the metadata
 set to 0; if it is not empty and the guard is absent, +0x198 is set to the stamp when its word 0
 is 0, +0x1a4 is set to the stamp, and 0x162a290 is called (`window-*`).
 
+**Twin.** 0x5180e40 (callers 0x5aeb8e0 and 0x5aebac0) calls the same oracle slots
+(0x64e8080, 0x64e80a0, 0x64e80a8) and reaches the same computation 0x38b97a0, but has its own copies of the ring search
+(0x57f47c0, 0x57fb910, 289 B each) and of the set drop (0x51b50f0, 849 B) and inlines the key
+search. Run live with those copies, it gives all 99 rows identical to 0x2d193f0.
+
 **Mutation controls** (`emulate.py --self-test`, edits of the #115 code in the interpreter's
 copy, each changes at least one row): `minsd` -> `maxsd` at 0x2d19b60 (19 rows), the kind compare
 at 0x2d19aa7 set to 2 (20), the band mask compare at 0x2d19a69 set to 1 (65), the stamp store
 offset at 0x2d1a032 (94), the override kind compare at 0x2d1967f (3), the rows bound `jae` -> `jb`
 at 0x2d1976b (97), the minimum-of-one compare at 0x2d19c15 (1), and the band failure storing the
-new price at 0x2d19df7 (18).
+new price at 0x2d19df7 (18); in the twin, the rows bound `jae` at 0x51811b6 (97) and the clamp
+kind compare at 0x5181541 (20).
 
 ## Implementation and comparison
 
@@ -118,8 +125,7 @@ override check order, window rules, display id, scale index); each fails the rep
 - Hooked, not modelled: the price computation 0x38b97a0 (1,940 B; the model takes its result),
   the batch pass 0x38bb870 (its result set is an input; see
   [RE-007-risk-oracle-batch](../RE-007-risk-oracle-batch/README.md)), the slot +0x40 pass
-  0x38ba5d0, 0x162a290 and the formatted text. The twin 0x5180e40 (3,935 B) calls the same oracle
-  slots but is not emulated.
+  0x38ba5d0, 0x162a290 and the formatted text.
 - Who writes slot word +0x08 (`daily`) and what sets the guard configuration and the override map
   is not established here. Names (`daily`, guard, exempt, override, Mark) are inferences from the
   message text and label order.

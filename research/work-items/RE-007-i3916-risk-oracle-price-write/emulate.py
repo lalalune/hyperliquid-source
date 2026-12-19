@@ -22,6 +22,9 @@ each with a recorded contract:
     python3 emulate.py              # rebuild vectors.tsv and compare with the committed copy
     python3 emulate.py --write      # rewrite vectors.tsv
     python3 emulate.py --self-test  # also run the instruction-mutation controls
+
+Every vector also runs on the twin 0x5180e40 (callers 0x5aeb8e0, 0x5aebac0) with its own copies
+of the ring search and set drop; its rows must equal those of 0x2d193f0.
 """
 
 import pathlib
@@ -38,7 +41,11 @@ from x86_115 import (  # noqa: E402
 )
 
 LOOP = 0x2D193F0
-LIVE = frozenset({LOOP, 0x38BB330, 0x63EFE40, 0x24C5280, 0x1D66A60, 0x2478180})
+# The twin 0x5180e40 has its own copies of the ring search (0x57f47c0, 0x57fb910) and of the set
+# drop (0x51b50f0), and inlines the key search; the hooked slots are shared.
+TWIN = 0x5180E40
+LIVE = frozenset({LOOP, 0x38BB330, 0x63EFE40, 0x24C5280, 0x1D66A60, 0x2478180,
+                  TWIN, 0x57F47C0, 0x57FB910, 0x51B50F0})
 COMPUTE, BATCH, POST = 0x38B97A0, 0x38BB870, 0x38BA5D0
 FORMAT, FREE, GROW_LOCAL, GROW_MSG, NOTIFY = 0x141E3A0, 0x635DE30, 0x43BBBF0, 0x5C8B150, 0x162A290
 PANICS = (0x1680C10, 0x1681E40)
@@ -58,8 +65,9 @@ def ffrom(bits):
 
 
 class Emu:
-    def __init__(self, image, patches=None):
+    def __init__(self, image, patches=None, entry=LOOP):
         self.image = image
+        self.entry = entry
         self.m = Machine(image, patches=patches)
         self.m.real = LIVE
         rel = image.relative()
@@ -235,7 +243,7 @@ class Emu:
         self.put(inp + 0x38, "<QQQQ", lists, ref, meta, 0x77)
         self.put(inp + 0x60, "<QIIIB", msgs, *NOW, v["mode"])
         try:
-            self.m.run(LOOP, {RDI: oracle, RSI: inp})
+            self.m.run(self.entry, {RDI: oracle, RSI: inp})
             status = "ok"
         except Panicked as exc:
             status = "panic " + str(exc)
@@ -451,13 +459,13 @@ def mutation_patches(image):
 
     controls = []
 
-    def put(label, *edits):
+    def put(label, *edits, entry=LOOP):
         patch = {}
         for va, old, new in edits:
             if byte(va) != old:
                 raise SystemExit("mutation %s: byte at %#x is %#x, expected %#x" % (label, va, byte(va), old))
             patch[va] = new
-        controls.append((label, patch))
+        controls.append((label, patch, entry))
 
     # Clamp upper bound: `minsd %xmm1, %xmm0` (f2 0f 5d c1) at 0x2d19b60 -> maxsd (5f).
     put("clamp-min-to-max", (0x2D19B62, 0x5D, 0x5F))
@@ -475,6 +483,9 @@ def mutation_patches(image):
     put("min-one", (0x2D19C18, 0x01, 0x00))
     # Band failure keeps the previous price: `movq %r14, %rdx` (4c 89 f2) at 0x2d19df7 -> `movq %rbp, %rdx`.
     put("far-stores-new", (0x2D19DF7, 0x4C, 0x48), (0x2D19DF9, 0xF2, 0xEA))
+    # Twin: rows bound `jae` (0f 83) at 0x51811b6 -> `jb`; clamp kind `cmpb $0x1, 0x17(%rsp)` -> 2.
+    put("twin-rows-bound", (0x51811B7, 0x83, 0x82), entry=TWIN)
+    put("twin-clamp-kind", (0x5181545, 0x01, 0x02), entry=TWIN)
     return controls
 
 
@@ -530,6 +541,13 @@ def main(argv):
             status = 1
         else:
             print("vectors: %d equal to vectors.tsv" % len(vs))
+    twin = Emu(image, entry=TWIN)
+    twin_text = table(row_of(v, twin.run(v)) for v in vs)
+    if twin_text != text:
+        print("twin %#x differs from %#x" % (TWIN, LOOP))
+        status = 1
+    else:
+        print("twin %#x: %d vectors equal to %#x" % (TWIN, len(vs), LOOP))
     kinds = {}
     for r in results:
         key = r["status"].split(" ", 1)[0] if r["status"] != "ok" else ("msg" if r["messages"] else "ok")
@@ -537,8 +555,8 @@ def main(argv):
     print("outcomes:", ", ".join("%s %d" % kv for kv in sorted(kinds.items())))
     if self_test:
         base_rows = [row_of(v, r) for v, r in zip(vs, results)]
-        for label, patch in mutation_patches(image):
-            mutant = Emu(image, patches=patch)
+        for label, patch, entry in mutation_patches(image):
+            mutant = Emu(image, patches=patch, entry=entry)
             changed = 0
             for v, b in zip(vs, base_rows):
                 try:
