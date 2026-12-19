@@ -90,7 +90,15 @@ def destroy(wrapper, dispatch_fn):
     on the fallback path; it stands for the indirect tail jump to
     the embedded object's slot-0 function.
     """
+    # Exact Wrapper/Subobject only: a subclass lying through
+    # properties could spell the slot-0 value or the released
+    # fields, or swallow the vptr writes the inline path
+    # reports; a list subclass could swallow a release record.
+    if type(wrapper) is not Wrapper:
+        raise ValueError("wrapper must be an exact Wrapper")
     sub = wrapper.sub
+    if type(sub) is not Subobject:
+        raise ValueError("sub must be an exact Subobject")
     if not _is_derived(sub.slot0):
         if not callable(dispatch_fn):
             raise ValueError("dispatch_fn is not callable: %r"
@@ -98,6 +106,8 @@ def destroy(wrapper, dispatch_fn):
         dispatch_fn(wrapper)
         wrapper.dispatched_with = wrapper
         return "dispatched"
+    if type(wrapper.released) is not list:
+        raise ValueError("released must be an exact list")
     release_48 = _non_null(sub.field_48)
     release_38 = _non_null(sub.field_38)
     sub.vptr = DERIVED_TABLE
