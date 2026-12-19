@@ -135,5 +135,46 @@ class TestNativeWidthExactness(unittest.TestCase):
             trim_history(history, True)
         self.assertEqual(len(history.slices), 1)
 
+class TestExactShapes(unittest.TestCase):
+    def test_sso_flag_is_exact_bool_at_construction_and_reread(self):
+        for bad in ("false", 1, 0, None):
+            with self.assertRaises(ValueError):
+                Entry(bad, 100)
+        entry = Entry(False, 100)
+        entry.sso = "false"
+        with self.assertRaises(ValueError):
+            stats_history_size(hist([entry]))
+
+    def test_containers_and_items_exact(self):
+        with self.assertRaises(ValueError):
+            Slice({Entry(True): 1})
+        with self.assertRaises(ValueError):
+            Slice("ab")
+        with self.assertRaises(ValueError):
+            Slice([object()])
+        with self.assertRaises(ValueError):
+            History({Slice(): 1})
+        with self.assertRaises(ValueError):
+            History([object()])
+        with self.assertRaises(ValueError):
+            stats_history_size(object())
+        history = hist([Entry(True)])
+        history.slices = "ab"
+        with self.assertRaises(ValueError):
+            stats_history_size(history)
+        history = hist([Entry(True)])
+        history.slices[0].entries = [object()]
+        with self.assertRaises(ValueError):
+            stats_history_size(history)
+
+    def test_non_oldest_entries_unread_by_size_but_checked_by_trim(self):
+        history = hist([Entry(True)], [Entry(False, 1000)])
+        history.slices[1].entries = [object()]
+        self.assertEqual(stats_history_size(history), 2 * (56 + 55))
+        with self.assertRaises(ValueError):
+            trim_history(history, 0)
+        self.assertEqual(len(history.slices), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
