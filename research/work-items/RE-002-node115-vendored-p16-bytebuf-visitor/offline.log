@@ -8,15 +8,15 @@ rejected target +3 - difference outside relocation fields
 rejected short - extent
 rejected swapped bodies - extent
 rejected missing relocations - difference outside relocation fields
-rejected PLT32 kind - relocation kind at +24
+rejected R_X86_64_64 kind - relocation kind at +24
 0x3f47580 <serde_bytes::bytebuf::ByteBufVisitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error> 107 B: 95 raw equal, 95/95 outside relocation fields equal
 0x3f47980 <serde_bytes::bytebuf::ByteBufVisitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error> 112 B: 100 raw equal, 100/100 outside relocation fields equal
-ok 2 windows 219 bytes
-exit 0
+0x3f475f0 <serde_bytes::bytebuf::ByteBufVisitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>> 379 B: 351 raw equal, 351/351 outside relocation fields equal
+0x3f47770 <serde_bytes::bytebuf::ByteBufVisitor as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>> 528 B: 496 raw equal, 496/496 outside relocation fields equal
+ok 4 windows 1126 bytes
 $ python3 tests/test_vendored_p16_bytebuf_visitor_115.py
 ...
 ----------------------------------------------------------------------
-Ran 3 tests in 0.692s
+Ran 3 tests in 0.670s
 
 OK
-exit 0
