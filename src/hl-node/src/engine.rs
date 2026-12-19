@@ -884,6 +884,17 @@ impl NodeEngine {
         self.ledgers.vaults.equities(user, &self.ledgers.perps, &self.ledgers.spot)
     }
 
+    /// The `userRateLimit` reply of `user` (`0x2a3bf20` -> `0x2b91990`).
+    pub(crate) fn user_rate_limit_json(&self, user: &[u8; 20]) -> String {
+        // `0x2b91990` adds the scaled volume of every perp DEX and of spot to
+        // the third fill amount of every perp DEX. This engine refuses spot
+        // orders and has only Main, whose third amount has scale 0.0.
+        let total = self.ledgers.perps.trading.as_ref().map_or(0, |trading| trading.volume(user));
+        // Row +0x28 grows only by reserveRequestWeight, which refuses the block here.
+        let reserved = 0;
+        crate::user_rate_limit::json(total, self.ledgers.replay.charged(user), reserved)
+    }
+
     pub fn display_name(&self, user: &[u8; 20]) -> Option<&str> {
         self.ledgers.settings.names.get(user).map(String::as_str)
     }

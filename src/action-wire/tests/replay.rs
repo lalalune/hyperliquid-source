@@ -104,9 +104,69 @@ fn expiry_follows_nonce_admission_in_both_callers() {
         assert_eq!((counters.attempts, counters.admitted), (num(9), num(10)));
         assert_eq!(ring.len() as u64, num(11));
         assert!(ring.iter().all(|n| n == context.nonce));
-        assert_eq!(usage.weight, num(12));
-        assert_eq!(usage.last_charge, (num(13) == 1).then_some(clock));
+        // expiry.tsv stops at the ordinary branch, before its charge; that
+        // charge is checked by the next test.
+        let (weight, stamped) = if status == ACTION_SUCCESS_TAG {
+            (num(4).saturating_add(num(3).max(1)), true)
+        } else {
+            (num(12), num(13) == 1)
+        };
+        assert_eq!(usage.weight, weight);
+        assert_eq!(usage.last_charge, stamped.then_some(clock));
         count += 1;
     }
     assert_eq!(count, 20);
+}
+
+/// Rows from the #115 emulation of the ordinary branch through the dispatch
+/// call. A present row is charged in place; a vacant one starts from zero.
+#[test]
+fn ordinary_actions_charge_their_weight_before_dispatch() {
+    let clock = BlockClock {
+        date: (2026 << 13) | 0x13,
+        seconds: 1,
+        nanos: 123456789,
+    };
+    let now = clock.millis();
+    let mut count = 0;
+    for line in include_str!(
+        "../../../research/work-items/RE-012-i11361-action-usage-charge/ordinary.tsv"
+    )
+    .lines()
+    .skip(1)
+    {
+        let row: Vec<_> = line.split('\t').collect();
+        let num = |i: usize| row[i].parse::<u64>().unwrap();
+        let context = ActionContext {
+            chain: ChainSelector::Mainnet,
+            nonce: now,
+            vault_address: None,
+            expires_after: (row[1] != "None").then(|| num(1)),
+        };
+        let mut ring = NonceRing::from_deserialized(vec![]).unwrap();
+        let mut usage = ExpiryUsage {
+            weight: if num(4) == 1 { num(3) } else { 0 },
+            last_charge: None,
+        };
+        let mut counters = ReplayCounters {
+            attempts: 3,
+            admitted: 2,
+        };
+        let result = ReplayAdmission {
+            counters: &mut counters,
+            ring: &mut ring,
+            signer: [0x77; 20],
+            usage: &mut usage,
+        }
+        .admit(&context, clock, ActionWeight::from_count(num(2)));
+        match row[5] {
+            "dispatch" => assert_eq!(result, Ok(()), "{line}"),
+            "error" => assert_eq!(result.map_err(ReplayError::tag), Err(0xd0), "{line}"),
+            other => panic!("{other}"),
+        }
+        assert_eq!(usage.weight, num(7), "{line}");
+        assert_eq!(usage.last_charge, (num(8) == 1).then_some(clock), "{line}");
+        count += 1;
+    }
+    assert_eq!(count, 26);
 }
