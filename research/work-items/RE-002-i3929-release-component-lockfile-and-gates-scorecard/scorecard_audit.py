@@ -271,21 +271,23 @@ def build_scorecard(repo_root: Path) -> dict:
         {
             'id': 'RR-09',
             'name': 'Synchronization and validation',
-            'status': 'approved',
+            'status': 'partial',
             'summary': (
-                'Approved by verifier (400ff1992b, RE-012-i3929-hl-node-sync-and-validation): '
+                'Partial: verifier 400ff1992b (RE-012-i3929-hl-node-sync-and-validation) covered '
                 '8 suites / 41 offline & loopback-process sync tests (0 remote, 6/6 negative controls), '
-                'checkpoint bootstrap, BLAKE3 ABCI state-root verification, corrupt rejection, and crash/restart recovery.'
+                'checkpoint bootstrap, local BLAKE3 root verification, corrupt rejection, and crash/restart recovery. '
+                'RR-08 remains open; these local formats and roots do not establish synchronization with a #115 node.'
             ),
         },
         {
             'id': 'RR-10',
             'name': 'APIs and operations',
-            'status': 'approved',
+            'status': 'partial',
             'summary': (
-                'Approved by verifier (400ff1992b, RE-012-i3929-hl-node-apis-and-operations): '
-                '11 suites / 30 tests (0 remote, 6/6 negative controls) covering /health, /info (55 variants), '
-                '/evm (29 methods), persistence across restarts, resource limits (incl. 431 single-packet header limit), and fail-closed errors.'
+                'Partial: verifier 400ff1992b (RE-012-i3929-hl-node-apis-and-operations) covered '
+                '11 suites / 30 local tests (0 remote, 6/6 negative controls) for /health, /info, /evm, '
+                'persistence, resource limits, and fail-closed errors. RR-08 remains open; serving local state '
+                'does not establish the required APIs and operations from #115-synchronized state.'
             ),
         },
         {
@@ -372,6 +374,17 @@ def assert_scorecard_invariants(doc: dict) -> None:
         raise ValueError('src/hl-node/Cargo.lock missing or contains external sources')
     if doc['release_requirements_count'] != 11:
         raise ValueError('Expected 11 release requirements')
+    requirements = {row['id']: row for row in doc['release_requirements']}
+    if requirements['RR-08']['status'] != 'approved':
+        premature = [
+            requirement for requirement in ('RR-09', 'RR-10')
+            if requirements[requirement]['status'] == 'approved'
+        ]
+        if premature:
+            raise ValueError(
+                'Network-dependent release requirements approved while RR-08 is open: '
+                + ', '.join(premature)
+            )
 
 
 def assert_no_lock_regression(live: dict, committed: dict) -> None:
@@ -424,6 +437,13 @@ def run_negative_controls(doc: dict) -> dict:
         'missing_release_requirement',
         lambda d: d.__setitem__('release_requirements_count', 10),
     )
+    expect_fail(
+        'network_dependent_delivery_approved',
+        lambda d: [
+            row.__setitem__('status', 'approved')
+            for row in d['release_requirements'] if row['id'] in ('RR-09', 'RR-10')
+        ],
+    )
     mut = json.loads(json.dumps(doc))
     mut['offline_locked_crates'].remove('action-dispatch')
     try:
@@ -439,7 +459,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--generate', action='store_true', help='Write scorecard.json')
     parser.add_argument('--verify', action='store_true', help='Verify live scorecard + monotonic baseline')
-    parser.add_argument('--self-test', action='store_true', help='Verify + 7 negative controls')
+    parser.add_argument('--self-test', action='store_true', help='Verify + 8 negative controls')
     args = parser.parse_args()
 
     packet_dir = Path(__file__).resolve().parent
@@ -474,7 +494,7 @@ def main() -> int:
         )
         if args.self_test:
             controls = run_negative_controls(live)
-            print(f'Negative controls rejected ({len(controls)}/7): {", ".join(sorted(controls))}')
+            print(f'Negative controls rejected ({len(controls)}/8): {", ".join(sorted(controls))}')
         return 0
 
     parser.print_help()

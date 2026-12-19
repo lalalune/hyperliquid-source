@@ -9,6 +9,10 @@ What is the current live acceptance posture across all 92 component gates (`rese
 
 Measured directly from the repository by [scorecard_audit.py](scorecard_audit.py) and preserved in [scorecard.json](scorecard.json):
 
+### Acceptance-status correction
+
+RR-09 and RR-10 are **partial**, not approved. Their offline and loopback evidence remains valid, but the integrated node states that its local blocks and roots cannot synchronize with #115. RR-08 is open, so those checks do not satisfy synchronization from the chosen network or APIs served from #115-synchronized state. The scorecard now rejects either network-dependent requirement becoming `approved` while RR-08 is open. This correction changes no component gate or byte-comparison credit.
+
 ### 1. 92 Component Acceptance Gates (`research/progress.json` vs `research/components.json`)
 
 | Gate | Passed | Open | Invariant verified |
@@ -16,8 +20,8 @@ Measured directly from the repository by [scorecard_audit.py](scorecard_audit.py
 | `mapped` | 23 / 23 | 0 | All 23 components listed in both registries |
 | `built` | 23 / 23 | 0 | Zero missing evidence files referenced in `progress.json` |
 | `behavior` | 23 / 23 | 0 | Target-grounded behavioral test packets on disk |
-| `identity` | 0 / 23 | 23 | 23 / 23 still have `total_function_windows: null` (0 invalid gate flips) |
-| **Total** | **69 / 92** | **23 / 92** | Registry count only; the [December 11 review](../RE-001-node115-progress-review-2026-12-11/README.md#gate-status-finding) rates 10 of the 69 fully supported |
+| `identity` | 1 / 23 | 22 | 21 / 23 still have `total_function_windows: null` (0 invalid gate flips) |
+| **Total** | **70 / 92** | **22 / 92** | Registry count only; the [December 11 review](../RE-001-node115-progress-review-2026-12-11/README.md#gate-status-finding) rated 10 gates fully supported at that earlier snapshot |
 
 ### 2. Offline `Cargo.lock` Containment Audit (27 Core Crates & 361 Top-Level `src/` Crates)
 
@@ -58,7 +62,7 @@ are not claimed to be the versions in the captured binary.
 
 | ID | Release Requirement | Status | Grounded evidence / primary blocker |
 | --- | --- | --- | --- |
-| RR-01 | First-party implementation | open | 69/92 gates (`0/23` `identity`), 0 unlisted `src/` dirs |
+| RR-01 | First-party implementation | open | 70/92 gates (`1/23` `identity`), 0 unlisted `src/` dirs |
 | RR-02 | Private forks & unassigned code | open | 8/8 `z_forks` audited ([RE-002-i3929-zforks-closure-and-license-audit](../RE-002-i3929-zforks-closure-and-license-audit/README.md)): 8/8 permissive upstream licenses, 180/382 Location-FDEs matched, 1/8 reconstructed (`bincode-fork`), 7/8 bounded open |
 | RR-03 | Public dependencies & system libs | open | 361/361 top-level and 42/42 nested locks offline (224 vendored packages); 4/7 `DT_NEEDED`, 104/131 `z_vendor` crates remain |
 | RR-04 | Data & executable integration | open | 100% `.got`/`.got.plt`/C++ CIE (`4,677/4,677`) audited ([RE-002-i3929-release-relro-vtable-unwind-audit](../RE-002-i3929-release-relro-vtable-unwind-audit/README.md)); Rust `rust_eh_personality` 42.48 MB & `hl-node` `.text` (4.28% of the target in size) remain |
@@ -73,7 +77,7 @@ are not claimed to be the versions in the captured binary.
 ## Controls and limits
 
 1. Duplicate-key-safe JSON parsing (`_unique_object` hook) and live verification of every `research/progress.json` evidence file path.
-2. **Negative & corruption controls** (`scorecard_audit.py --self-test` and `tests/test_audit_i8595_component_gates_scorecard_115.py`): rejects missing progress evidence file, `identity=true` without a measured `total_function_windows` denominator, regressed `behavior` gate count, missing component in `progress.json`, external `source` in `src/hl-node/Cargo.lock`, missing release requirement entry, and a crate that loses its offline lock (7/7 fail closed). New crates that lock registry packages are listed, not rejected.
+2. **Negative & corruption controls** (`scorecard_audit.py --self-test` and `tests/test_audit_i8595_component_gates_scorecard_115.py`): rejects missing progress evidence file, `identity=true` without a measured `total_function_windows` denominator, regressed `behavior` gate count, missing component in `progress.json`, external `source` in `src/hl-node/Cargo.lock`, missing release requirement entry, network-dependent delivery approved while RR-08 is open, and a crate that loses its offline lock (8/8 fail closed). New crates that lock registry packages are listed, not rejected.
 3. **Limits:** This packet audits and enforces release-gate accounting invariants without claiming closure of any open `identity` gate or release requirement.
 
 ## Offline replay
