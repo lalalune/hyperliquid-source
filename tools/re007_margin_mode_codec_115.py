@@ -78,10 +78,14 @@ class Reject(Exception):
 
 
 def u64(x):
+    if type(x) is not int:
+        raise ValueError('u64 requires exact int x')
     return x & MASK
 
 
 def sx(value, bits):
+    if type(value) is not int or type(bits) is not int:
+        raise ValueError('sx requires exact int value/bits')
     value &= (1 << bits) - 1
     return value - (1 << bits) if value >> (bits - 1) else value
 
@@ -569,11 +573,15 @@ def unknown_fill_stub(machine, args):
 # ---------------------------------------------------------------- reconstruction
 
 def arm(tag):
+    if type(tag) is not int:
+        raise ValueError('arm requires exact int tag')
     """Tag dispatch: 0 -> normal, 1 -> noCross, every other byte -> strictIsolated."""
     return tag if tag < 2 else 2
 
 
 def recon_serialize(tag, cap, length):
+    if type(tag) is not int or type(cap) is not int or type(length) is not int:
+        raise ValueError('recon_serialize requires exact int tag/cap/length')
     """msgpack fixstr of the tag's name appended to a Vec<u8>; returns
     (appended bytes, grow calls as (length, additional), final length, result word)."""
     name = NAMES[arm(tag)]
@@ -590,11 +598,15 @@ def recon_serialize(tag, cap, length):
 
 
 def recon_classify(text):
+    if type(text) is not bytes:
+        raise ValueError('recon_classify requires exact bytes text')
     """Exact byte-for-byte match against the three names; declaration order is the tag."""
     return NAMES.index(text) if text in NAMES else None
 
 
 def lossy(text):
+    if type(text) is not bytes:
+        raise ValueError('lossy requires exact bytes text')
     try:
         text.decode('utf-8')
         return text, False
@@ -603,6 +615,8 @@ def lossy(text):
 
 
 def recon_visitor(kind, form, text, classify=recon_classify):
+    if type(kind) is not str or type(form) is not str or type(text) is not bytes:
+        raise ValueError('recon_visitor requires exact str kind/form and bytes text')
     """Observable outcome of one visitor: (status, value, error text, freed owned copy)."""
     tag = classify(text)
     if tag is not None:
@@ -825,6 +839,8 @@ def serializer_inputs():
 
 
 def esc(b):
+    if type(b) is not bytes:
+        raise ValueError('esc requires exact bytes b')
     return b.hex() if b else '-'
 
 
@@ -1059,6 +1075,8 @@ def build(data):
 
 
 def tsv(header, rows):
+    if type(header) not in (tuple, list) or type(rows) is not list:
+        raise ValueError('tsv requires exact tuple/list header and list rows')
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
