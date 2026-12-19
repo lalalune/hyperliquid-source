@@ -525,6 +525,8 @@ def classify_exchange(data, secs, key):
 
 def classify_locus_ctx(data, secs, key):
     """Evaluate the selected c/t/x arm only; other first bytes are unmodeled."""
+    if type(key) is not bytes:
+        raise ValueError('locus ctx key must be exact bytes')
     head = next(raw for name, _, raw in WINDOWS if name == 'ctx_selector')
     body = next(raw for name, _, raw in WINDOWS if name == 'ctx_literal')
     bytes_at(data, secs, 0x2fbbd20, head)
