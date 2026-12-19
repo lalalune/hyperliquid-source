@@ -149,8 +149,8 @@ impl AssetRegistration {
     ///   (`exchange_tag == 2`) is 0x190 on this route too (0x2c4e307,
     ///   0x2c4e310). Fewer than [`FREE_ASSET_COUNT`] records is exempt
     ///   (byte +0x2d at 0x2c4e312).
-    /// - Otherwise the request takes the charge path, which is not
-    ///   modelled: [`RegistrationFee::Charge`].
+    /// - Otherwise the request takes the charge path:
+    ///   [`RegistrationFee::Charge`].
     pub fn existing_registration_fee(
         &self,
         metadata: &DexMetadata,
@@ -192,9 +192,74 @@ pub enum RegistrationFee {
     /// Byte 2: plain success after the commit (0x2c46e33).
     Exempt,
     /// The charge path through the gas price 0x3be5790 (`priced`) and the
-    /// charge 0x3bf4fa0. Not modelled. `reserve` is byte +0x2c, which the
-    /// tail 0x2c47160 uses to add one to `n_reserve_deployments_used`.
+    /// charge check 0x3bf4fa0 ([`RegistrationFee::fixed_charge`],
+    /// [`registration_charge_affordable`]). `reserve` is byte +0x2c, which
+    /// the tail 0x2c47160 uses to add one to `n_reserve_deployments_used`
+    /// ([`note_reserve_deployment`]).
     Charge { reserve: bool, priced: bool },
+}
+
+/// The fee context at exchange +0x3a40 when present (tag dword != 2):
+/// the tag (0x2c4e341 tests its first byte), the fixed price at +0x08 and
+/// the token at +0x30.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RegistrationContext {
+    pub tag: u32,
+    pub price: u64,
+    pub token: u64,
+}
+
+impl RegistrationFee {
+    /// Price and token of a [`RegistrationFee::Charge`] before the charge
+    /// check, from 0x2c4e2c0. A reserve request on a context whose first
+    /// byte is nonzero uses the context's fixed price and token
+    /// (0x2c4e341, 0x2c4e38b, 0x2c4e38f). Every other charge calls the gas
+    /// price 0x3be5790, which returns 0x18c for a nonzero first byte
+    /// (0x3be57a5) and otherwise reaches its time/price helpers, which are
+    /// not modelled: `Ok(None)`. `Exempt` has no charge: `Ok(None)`.
+    pub fn fixed_charge(
+        self,
+        context: RegistrationContext,
+    ) -> Result<Option<(u64, u64)>, RegistryError> {
+        match self {
+            RegistrationFee::Exempt => Ok(None),
+            RegistrationFee::Charge { priced: false, .. } => {
+                Ok(Some((context.price, context.token)))
+            }
+            RegistrationFee::Charge { priced: true, .. } if context.tag as u8 != 0 => {
+                Err(RegistryError::RegistrationPriceClosed)
+            }
+            RegistrationFee::Charge { priced: true, .. } => Ok(None),
+        }
+    }
+}
+
+/// The charge check 0x3bf4fa0 on the payer's spot entry for the token:
+/// `(total, hold)` (entry words +0x08 / +0x10), or `None` when the payer
+/// has no spot row or no entry for the token (the lazy default row
+/// 0x64fd958 is empty). The payer can be charged when `hold + price` does
+/// not wrap and is at most `total` (0x3bf50b6..0x3bf50c2); a missing entry
+/// therefore passes only a zero price. The check writes nothing.
+pub const fn registration_charge_affordable(entry: Option<(u64, u64)>, price: u64) -> bool {
+    let (total, hold) = match entry {
+        Some(entry) => entry,
+        None => (0, 0),
+    };
+    match hold.checked_add(price) {
+        Some(needed) => needed <= total,
+        None => false,
+    }
+}
+
+/// The handler's tail after the commit of a charged registration and a
+/// successful transfer 0x2a80930 (0x2c4714d..0x2c4719f): a reserve request
+/// adds one to `n_reserve_deployments_used`, saturating at `u64::MAX`; a
+/// Main row (+0x378 niche) is skipped. A plain charge changes nothing here.
+/// The handler does not undo the commit when the transfer fails.
+pub fn note_reserve_deployment(metadata: &mut DexMetadata, reserve: bool) {
+    if let (true, DexMetadata::Hip3 { state, .. }) = (reserve, metadata) {
+        state.n_reserve_deployments_used = state.n_reserve_deployments_used.saturating_add(1);
+    }
 }
 
 /// Reserve deployments a HIP-3 DEX with `assets` records may have used
@@ -471,6 +536,12 @@ pub enum RegistryError {
     DexNotDisabled,
     /// The quote token has already been migrated.
     DexAlreadyMigrated,
+    /// The gas price 0x3be5790 refuses a context whose first byte is
+    /// nonzero (0x18c at 0x3be57aa).
+    RegistrationPriceClosed,
+    /// The charge check 0x3bf4fa0 failed: the payer cannot hold the price
+    /// (0x18f at 0x2c4e3c4).
+    RegistrationChargeUnaffordable,
 }
 
 /// `setOpenInterestCaps` rejects `Some(cap)` at or above this bound with
