@@ -24,3 +24,17 @@ Ran 4 tests in 91.073s
 OK
 
 Isolated unittest discovery: 1 files attempted; 0 failed.
+--- 2026-12-19 release check (harness-41/ copied over harness/ in a scratch copy of this packet) ---
+$ cargo +1.95.0 update -p alloy-eip2930 --precise 0.2.3; -p alloy-eip7702 --precise 0.6.3; -p alloy-primitives --precise 1.6.1
+(alloy-primitives 1.5.2 refused: alloy-eip7928 0.4.5 needs ^1.6; alloy-eip7928 0.4.14 does not build revm-state 41.0.0: E0616 private field new_code)
+$ bash build.sh $TMPDIR/rvA   (harness-41)
+    Finished `release` profile [optimized] target(s) in 39.32s
+260
+$ nm -S on the post-LTO objects: verify_kzg_proof 0xf0c (3852 B); secp256r1::verify_signature 0x2dd (733 B). Node: 0x5c1eae0 762 B, 0x5bebb30 3550 B
+(36.0.3 harness: verify_signature 0x2fa = 762 B, verify_kzg_proof 3852 B, read_scalar_canonical 259 B; 41.0.0 without asm-keccak: verify_signature 733 B)
+$ python3 census.py --write $TMPDIR/rvA/target/release/deps   (scratch copy)
+1 agreeing builds
+verified {"fdes": 3, "bytes": 1453, "raw_equal_bytes": 1276, "linked_fields": 51, "shifted_controls_rejected": 50}
+external field: 0x5bed640+0xb -> 0x5c1eae0 _ZN15revm_precompile9secp256r116verify_signature17hfefc647bd12ee2a8E
+$ cmp bodies.bin (scratch) bodies.bin (packet)
+bodies-identical
