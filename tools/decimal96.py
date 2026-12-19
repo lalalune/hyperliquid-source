@@ -88,8 +88,33 @@ def parameters(data):
     take = lambda va, size: int.from_bytes(mapped(data, secs, va, size)[1], 'little')
     return take(0x3be4c73, 4), take(0x3be4c79, 8), take(0x3be4c83, 8)
 
+def _exact_word(value, name):
+    """Refuse inexact spellings of a u32 Decimal96 word.
+
+    The binary limbs and flags are unsigned 32-bit integers. A bool
+    aliases 0/1, a float raises a raw TypeError from the shifts, and
+    a negative or over-u32 limb yields a negative or oversized
+    "limb" the binary cannot produce (string_spec(-1, 0, 0, 0)
+    returned (0, 0, -1, 0)), so only an exact int in u32 range is
+    a word. Reserved flag bits stay accepted, as cases() produces
+    them.
+    """
+    need(type(value) is int and 0 <= value <= U32,
+         "%s must be an exact u32 word" % name)
+    return value
+
+
+def _exact_words(lo, mid, hi, flags):
+    return (_exact_word(lo, "lo"), _exact_word(mid, "mid"),
+            _exact_word(hi, "hi"), _exact_word(flags, "flags"))
+
+
 def limb_relation(lo, mid, hi, flags, params):
     """Hand-authored scalar equations for the selected path, not an emulator."""
+    lo, mid, hi, flags = _exact_words(lo, mid, hi, flags)
+    need(type(params) is tuple and len(params) == 3
+         and all(type(p) is int and p >= 0 for p in params),
+         "params must be exact non-negative integers")
     if not (lo | mid | hi):
         return (0, 0, 0, 0)
     scale = (flags >> 16) & 255
@@ -111,6 +136,7 @@ def limb_relation(lo, mid, hi, flags, params):
     return (flags & 0x80000000) | (scale << 16), hi, lo, mid
 
 def string_spec(lo, mid, hi, flags):
+    lo, mid, hi, flags = _exact_words(lo, mid, hi, flags)
     n = (hi << 64) | (mid << 32) | lo
     if not n:
         return (0, 0, 0, 0)
