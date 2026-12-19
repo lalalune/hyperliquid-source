@@ -26,6 +26,7 @@ import argparse
 import json
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
@@ -38,10 +39,10 @@ SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 ENGINE_NAME = (0x4519a0, b'fast_abci_engine')
 HEIGHT_NAME = (0x93afb9, b'fast_height')
 SOURCE = (0x44aca3, b'node/src/node.rs')
-LOCATIONS = {0x64b89d0: (608, 9), 0x64b89e8: (623, 40)}
+LOCATIONS = MappingProxyType({0x64b89d0: (608, 9), 0x64b89e8: (623, 40)})
 MAGIC, LIMIT = 0xd288ce703afb7e91, 0x68db8bac710cc
 
-FIXED = {
+FIXED = MappingProxyType({
     # 0x548ce30: box allocation, returned in rax
     0x548d82f: 'bf384e0000',                  # mov edi, 0x4e38
     0x548d847: 'ba384e0000',                  # mov edx, 0x4e38
@@ -88,8 +89,8 @@ FIXED = {
     0x5a08750: '48c1c804',                    # ror rax, 4
     0x5a0875e: '4839c8',                      # cmp rax, rcx
     0x5a08761: '7222',                        # jb 0x5a08785
-}
-IMMEDIATES = {0x5a08742: (b'\x48\xb8', MAGIC), 0x5a08754: (b'\x48\xb9', LIMIT)}
+})
+IMMEDIATES = MappingProxyType({0x5a08742: (b'\x48\xb8', MAGIC), 0x5a08754: (b'\x48\xb9', LIMIT)})
 REFERENCES = (
     # (instruction va, prefix, length, target)
     (0x548d834, b'\xff\x15', 6, 0x64df480),       # allocator slot
@@ -145,6 +146,9 @@ def location(data, rel, va):
 
 def divisor(magic, limit):
     """x * magic rotated right by 4 is below limit exactly when x % (16 * inverse) == 0."""
+    if type(magic) is not int or type(limit) is not int \
+            or not 0 < magic < (1 << 64) or not 0 <= limit < (1 << 64):
+        raise ValueError('divisibility limit changed')
     odd = pow(magic, -1, 1 << 64)
     n = odd << 4
     if limit != (2**64 - 1) // n + 1:
@@ -153,7 +157,10 @@ def divisor(magic, limit):
 
 
 def divisible(x):
-    v = (x * MAGIC) & (2**64 - 1)
+    if type(x) is not int:
+        raise ValueError('height must be an exact integer')
+    # The height is the qword at box +0x28: read it at native width.
+    v = ((x & (2**64 - 1)) * MAGIC) & (2**64 - 1)
     v = ((v >> 4) | (v << 60)) & (2**64 - 1)
     return v < LIMIT
 

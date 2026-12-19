@@ -83,5 +83,29 @@ class OutputSetterStateTests(unittest.TestCase):
         self._rejects(self._patch(packet.HEIGHT_NAME[0] + 5, b'w'))
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_pinned_tables_read_only(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x548d82f] = '00'
+        with self.assertRaises(TypeError):
+            packet.LOCATIONS[0x64b89d0] = (1, 1)
+        with self.assertRaises(TypeError):
+            packet.IMMEDIATES[0x5a08742] = (b'', 0)
+
+    def test_divisible_exact_qword_height(self):
+        with self.assertRaisesRegex(ValueError, 'exact integer'):
+            packet.divisible(True)
+        self.assertTrue(packet.divisible(10000))
+        self.assertFalse(packet.divisible(10001))
+        # A height differing only above bit 63 is the same qword.
+        self.assertTrue(packet.divisible(10000 + (1 << 64)))
+
+    def test_divisor_rejects_lying_words(self):
+        with self.assertRaisesRegex(ValueError, 'divisibility'):
+            packet.divisor(True, packet.LIMIT)
+        with self.assertRaisesRegex(ValueError, 'divisibility'):
+            packet.divisor(packet.MAGIC, packet.LIMIT + (1 << 64))
+
 if __name__ == '__main__':
     unittest.main()
