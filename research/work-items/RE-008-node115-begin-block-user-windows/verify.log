@@ -1,0 +1,10 @@
+cases 42 user visits 79 tree heights out [0, 1]
+control one-thread registry, case users2-1: stops rayon join reached
+control one-thread registry, case user-wrap: same
+control user kept limit 30 at 0x3cec1d2, case tree-t31: differs
+control user kept limit 32 at 0x3cec1d2, case tree-t32: differs
+control top kept limit 30 at 0x3cebba2, case tree-t31: differs
+control user residual limit 30 at 0x3cec00e, case tree-tres31: same
+control -21 days at 0x54acd57, case users2-1: differs
+functions executed 42
+vectors sha256 93c9dd35002ec6235a3cde2894752abc65e3ec3a8d3e01e69d554d96905d1471
