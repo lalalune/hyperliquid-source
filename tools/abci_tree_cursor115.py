@@ -268,10 +268,33 @@ def checked_hash(data, expected):
     return actual
 
 
+def _exact_section_rows(secs, fields):
+    if type(secs) not in (list, tuple):
+        raise ValueError('invalid section rows')
+    for sec in secs:
+        if type(sec) is not dict or type(sec.get('name')) is not str:
+            raise ValueError('invalid section rows')
+        for key in fields:
+            if type(sec.get(key)) is not int or sec[key] < 0:
+                raise ValueError('invalid section rows')
+        for key in ('flags', 'address', 'offset', 'size'):
+            if key in sec and (type(sec[key]) is not int or sec[key] < 0):
+                raise ValueError('invalid section rows')
+    return secs
+
+
+def _exact_data(data):
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('invalid input bytes')
+    return data
+
+
 def read_va(data, secs, va, size):
     """Resolve a nonempty span only when exactly one file-backed section covers it."""
-    require(isinstance(va, int) and isinstance(size, int) and va >= 0 and size > 0,
+    require(type(va) is int and type(size) is int and va >= 0 and size > 0,
             'invalid virtual-address span')
+    _exact_data(data)
+    _exact_section_rows(secs, ('type', 'address', 'offset', 'size'))
     end = va + size
     require(end <= 1 << 64, 'virtual-address span overflows')
     matches = [s for s in secs if s['type'] != 8 and s['size'] and
@@ -286,13 +309,17 @@ def read_va(data, secs, va, size):
 
 
 def check_exact(actual, expected_hex, label):
+    if type(actual) not in (bytes, bytearray) or type(expected_hex) is not str \
+            or type(label) is not str:
+        raise ValueError('exact byte operands must be exact')
     expected = bytes.fromhex(expected_hex)
-    require(actual == expected, 'unexpected bytes: ' + label)
+    require(bytes(actual) == expected, 'unexpected bytes: ' + label)
 
 
 def displacement(site, raw, opcode):
     """Decode only the explicitly selected x86 encodings, not arbitrary bytes."""
-    if type(site) is not int or type(raw) is not bytes or type(opcode) is not str:
+    if type(site) is not int or not 0 <= site <= (1 << 64) - 1 \
+            or type(raw) is not bytes or type(opcode) is not str:
         raise ValueError('transfer site, bytes, and opcode must be exact')
     prefix = bytes.fromhex(opcode)
     require(raw.startswith(prefix), 'unexpected transfer opcode')
@@ -307,14 +334,23 @@ def displacement(site, raw, opcode):
         disp = struct.unpack_from('<i', raw, 1)[0]
     else:
         raise ValueError('unsupported transfer opcode')
-    return site + len(raw) + disp
+    target = site + len(raw) + disp
+    if not 0 <= target <= (1 << 64) - 1:
+        raise ValueError('transfer target outside address space')
+    return target
 
 
 def selected_relocations(data, secs, wanted):
+    _exact_data(data)
+    if type(wanted) not in (list, tuple) or any(
+            type(slot) is not int or not 0 <= slot <= (1 << 64) - 1 for slot in wanted):
+        raise ValueError('invalid relocation targets')
+    _exact_section_rows(secs, ('type', 'offset', 'size'))
     names = [s for s in secs if s['name'] == '.rela.dyn' and s['type'] == 4]
     require(len(names) == 1, 'missing or duplicate relocation section')
     rel = names[0]
-    require(rel['size'] % 24 == 0, 'invalid relocation size')
+    require(rel['size'] % 24 == 0 and rel['offset'] + rel['size'] <= len(data),
+            'invalid relocation size')
     found = {a: [] for a in wanted}
     for off in range(rel['offset'], rel['offset'] + rel['size'], 24):
         target, info, addend = struct.unpack_from('<QQq', data, off)
@@ -331,6 +367,12 @@ def selected_relocations(data, secs, wanted):
 
 
 def symbol_relocation(data, secs, target, expected_name):
+    _exact_data(data)
+    if type(target) is not int or not 0 <= target <= (1 << 64) - 1 \
+            or type(expected_name) is not str:
+        raise ValueError('invalid symbol relocation operands')
+    _exact_section_rows(secs, ('type', 'offset', 'size'))
+
     def unique(name, typ):
         matches = [s for s in secs if s['name'] == name and s['type'] == typ]
         require(len(matches) == 1, 'missing or duplicate symbol section')
@@ -338,7 +380,11 @@ def symbol_relocation(data, secs, target, expected_name):
     rel = unique('.rela.dyn', 4)
     sym = unique('.dynsym', 11)
     strings = unique('.dynstr', 3)
-    require(rel['size'] % 24 == 0 and sym['size'] % 24 == 0, 'invalid dynamic table size')
+    require(rel['size'] % 24 == 0 and sym['size'] % 24 == 0
+            and rel['offset'] + rel['size'] <= len(data)
+            and sym['offset'] + sym['size'] <= len(data)
+            and strings['offset'] + strings['size'] <= len(data),
+            'invalid dynamic table size')
     found = []
     for off in range(rel['offset'], rel['offset'] + rel['size'], 24):
         where, info, addend = struct.unpack_from('<QQq', data, off)
@@ -364,7 +410,17 @@ def location(data, secs, relocs, addr, suffix):
     raw, off, secname = read_va(data, secs, addr, 24)
     pointer_word, length, line, column = struct.unpack('<QQII', raw)
     require(pointer_word == 0 and 0 < length <= 256, 'invalid Location record')
-    target = int(relocs[addr]['addend'], 16)
+    if type(relocs) is not dict or type(suffix) is not str:
+        raise ValueError('invalid Location operands')
+    entry = relocs.get(addr)
+    if type(entry) is not dict or type(entry.get('addend')) is not str:
+        raise ValueError('missing Location relocation')
+    try:
+        target = int(entry['addend'], 16)
+    except ValueError:
+        raise ValueError('invalid Location addend')
+    if target < 0 or entry['addend'] != hex(target):
+        raise ValueError('invalid Location addend')
     path, pathoff, pathsec = read_va(data, secs, target, length)
     suffix_bytes = suffix.encode('ascii')
     require(path.endswith(suffix_bytes), 'unexpected Location suffix')
@@ -380,8 +436,15 @@ def location(data, secs, relocs, addr, suffix):
 
 def selected_lsda(data, secs, fde):
     """Read the selected omit/omit/ULEB call-site tables only; no action decoding."""
+    _exact_data(data)
+    if type(fde) is not dict or 'lsda' not in fde:
+        raise ValueError('invalid FDE record')
     addr = fde['lsda']
     require(addr is not None, 'selected FDE lacks LSDA')
+    if type(addr) is not int or not 0 <= addr <= (1 << 64) - 1 \
+            or type(fde.get('start')) is not int or type(fde.get('end')) is not int \
+            or not 0 <= fde['start'] < fde['end'] <= (1 << 64) - 1:
+        raise ValueError('invalid FDE record')
     head, off, name = read_va(data, secs, addr, 4)
     require(name == '.gcc_except_table' and head[0] == 0xff and head[1] in (0xff, 0x9b),
             'unexpected LSDA encodings')
@@ -389,6 +452,7 @@ def selected_lsda(data, secs, fde):
     require(len(matches) == 1, 'missing or duplicate exception section')
     section = matches[0]
     limit = section['offset'] + section['size']
+    require(limit <= len(data), 'LSDA section outside input')
     pos = off + 2
     if head[1] != 0xff:
         type_offset, pos = uleb(data, pos, limit)
@@ -421,6 +485,8 @@ def selected_lsda(data, secs, fde):
 
 def parse_fields(body):
     """Decode the selected, pinned instruction operands shared by the two bodies."""
+    if type(body) not in (bytes, bytearray):
+        raise ValueError('unexpected body length')
     require(len(body) == 0x2b4, 'unexpected body length')
     # Prefix and suffix checks prevent decoding an unrelated byte sequence.
     def extract(offset, prefix, size, suffix=b''):
