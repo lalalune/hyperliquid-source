@@ -85,5 +85,30 @@ class PeriodicStatePathTests(unittest.TestCase):
         self._rejects(self._patch(0x7a1586 + 27, b'S'))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_pinned_tables_read_only(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x5485faa] = '00'
+        with self.assertRaises(TypeError):
+            packet.RELOCATIONS[0x64e4f30] = 0
+        with self.assertRaises(TypeError):
+            packet.STRINGS[0x929ae3] = b'x'
+        with self.assertRaises(TypeError):
+            packet.LOCATIONS[0x649db00] = (0, 0, 0, 0)
+
+    def test_slot_calls_exact_qword(self):
+        for slot in (True, float(0x64e4f30), -1, 1 << 64):
+            with self.assertRaisesRegex(ValueError, 'exact qword'):
+                packet.slot_calls(b'', slot)
+
+    def test_str_name_exact_qwords(self):
+        with self.assertRaisesRegex(ValueError, 'exact qword'):
+            packet.str_name(b'', {}, True)
+        with self.assertRaisesRegex(ValueError, 'no relocation'):
+            packet.str_name(b'', {}, 0x64aa220)
+        with self.assertRaisesRegex(ValueError, 'exact qword'):
+            packet.str_name(b'', {0x64aa220: float(0x929ae3)}, 0x64aa220)
+
+
 if __name__ == '__main__':
     unittest.main()
