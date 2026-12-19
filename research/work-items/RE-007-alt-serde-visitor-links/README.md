@@ -95,3 +95,10 @@ to `exchange` in previous.json, comparison.json and the fp-risk.json shard. Thei
 `max_rate`, `kink_rate` and `kink_utilization`: the borrow-lend reserve `RateCurve`, which the reviewed RE-001 type table
 (`type-owners.tsv`) gives to `component:exchange`. Bytes, placed.bin and window ids are unchanged; the replay of `build()`
 reproduces placed.bin and the new comparison.json (offline.log).
+
+Second correction, same day: the borrowLend action windows. The ten `Operation` / `[borrow, supply, repay, ...]` identifier
+visitors (0x2691210, 0x3d440a0, 0x57c3760, 0x2691150, 0x3d44140, 0x2690fb0, 0x3d43d70, 0x57c35c0, 0x2690e20, 0x3d43f10) load the
+variant names `borrow`, `supply`, `repay`, `withdraw` of `BoleOperation` and move to `exchange`; the three `BorrowLendField`
+visitors (0x2869450, 0x467fba0, 0x534bf90) load the field names `operation`, `token`, `amount` of `BoleAction` and move to
+`action-wire`. Both owners come from the reviewed RE-001 type table. The crate `src/node115-borrow-lend-codec`, which models
+these names, is still listed under risk in research/components.json; that listing is not changed here.
