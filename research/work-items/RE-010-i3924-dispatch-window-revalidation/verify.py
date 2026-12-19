@@ -22,12 +22,15 @@ The registry's comparison results, difference offsets and the packets' own
 verdicts are not read. Addends enter only the symbol address of check 8. The
 ELF is read as data; nothing is executed.
 
-    python3 -B research/work-items/RE-010-i3924-dispatch-window-revalidation/verify.py [--write]
+    python3 -B research/work-items/RE-010-i3924-dispatch-window-revalidation/verify.py [--write | --current]
 
---write selects the windows from git history at BASE and rewrites
-records.json. The default mode re-derives every record from the current
-registry and requires equality with records.json, except the callee
-registration counts, which grow as other windows are registered. MIT.
+The default mode reads the registry, the probe excerpts and the relocation
+records as they were at the review base REVIEW (git history), re-derives every
+record and requires equality with records.json. --write selects the windows
+present at REVIEW and absent at BASE and rewrites records.json. --current
+re-derives the same windows from the working-tree registry and its files and
+prints the summary without comparing it with records.json; later re-sourcing
+of an excerpt changes its counts there. MIT.
 """
 import argparse
 import functools
@@ -51,6 +54,7 @@ import x86_115 as X  # noqa: E402
 PIN = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 BINARY = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
 BASE = '62701879d07a6c743cd0538ec0da4eb49dbec58e'
+REVIEW = '77f62e5459b6989bf37c4b861b6cddb71f7d6c6f'
 COMPONENT = 'action-dispatch'
 RECORDS = HERE / 'records.json'
 KIND_NAMES = {2: 'PC32', 4: 'PLT32', 9: 'GOTPCREL', 23: 'TPOFF32', 41: 'GOTPCRELX', 42: 'REX_GOTPCRELX'}
@@ -74,14 +78,32 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+# Commit whose files are read; None reads the working tree.
+REV = REVIEW
+
+
 @functools.lru_cache(maxsize=None)
+def blob(rev, path):
+    if rev is None:
+        return (ROOT / path).read_bytes()
+    data = subprocess.run(['git', '-C', str(ROOT), 'show', '%s:%s' % (rev, path)],
+                          capture_output=True, check=True).stdout
+    if data.startswith(b'version https://git-lfs'):
+        raise SystemExit('%s is an LFS pointer at %s' % (path, rev))
+    return data
+
+
+@functools.lru_cache(maxsize=None)
+def parsed(rev, path):
+    return json.loads(blob(rev, path))
+
+
 def read_json(path):
-    return json.loads((ROOT / path).read_text())
+    return parsed(REV, path)
 
 
-@functools.lru_cache(maxsize=None)
 def read_bytes(path):
-    return (ROOT / path).read_bytes()
+    return blob(REV, path)
 
 
 def relocation_rows(item):
@@ -400,24 +422,24 @@ def controls(t, item, rows, probe, registered, fields):
     return {name: first_failure(result) for name, result in out.items()}
 
 
-def ids_at(rev):
-    def show(path):
-        return json.loads(subprocess.run(['git', '-C', str(ROOT), 'show', '%s:%s' % (rev, path)],
-                                         capture_output=True, check=True).stdout)
-    index = show('research/byte-windows.json')
-    ids = {w['id'] for w in index.get('windows', [])}
+def windows_at(rev):
+    """Registry windows (index and shards) at a commit, or in the working tree."""
+    if rev is None:
+        return byte_progress.load_registry(ROOT)['windows']
+    index = json.loads(blob(rev, 'research/byte-windows.json'))
+    windows = list(index.get('windows', []))
     for shard in index.get('shards', []):
-        ids |= {w['id'] for w in show(shard if isinstance(shard, str) else shard['path']).get('windows', [])}
-    return ids
+        windows += json.loads(blob(rev, shard if isinstance(shard, str) else shard['path'])).get('windows', [])
+    return windows
 
 
 def build(selected=None):
     t = Target()
-    windows = byte_progress.load_registry(ROOT)['windows']
+    windows = windows_at(REV)
     registered = {w['start'] for w in windows if w.get('target', 'node115') == 'node115'}
     by_id = {w['id']: w for w in windows}
     if selected is None:
-        before = ids_at(BASE)
+        before = {w['id'] for w in windows_at(BASE)}
         selected = sorted((w for w in windows if w.get('component') == COMPONENT and w['id'] not in before),
                           key=lambda w: (w['start'], w['id']))
         selected = [w['id'] for w in selected]
@@ -453,7 +475,8 @@ def summary(doc):
         for name, check in r.get('controls', {}).items():
             ctl[(name, check)] += 1
     callees = {c for r in rows for c in r.get('callees', {}).get('unregistered', [])}
-    lines = ['target %s base %s component %s' % (doc['target'], doc['base'][:10], doc['component']),
+    lines = ['target %s base %s review %s component %s' % (doc['target'], doc['base'][:10],
+                                                           REV[:10] if REV else 'working-tree', doc['component']),
              'windows %d confirmed %d bytes %d fields %d' % (len(rows), len(good), total['bytes'], total['fields']),
              'fields by kind ' + ' '.join('%s %d' % kv for kv in sorted(kinds.items())),
              'destinations ' + ' '.join('%s %d' % kv for kv in sorted(dests.items())),
@@ -476,24 +499,26 @@ def summary(doc):
     return lines
 
 
-def strip(doc):
-    return {**doc, 'windows': [{k: v for k, v in r.items() if k != 'callees'} for r in doc['windows']]}
-
-
 def main():
+    global REV
     parser = argparse.ArgumentParser()
-    parser.add_argument('--write', action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--write', action='store_true')
+    mode.add_argument('--current', action='store_true')
     args = parser.parse_args()
     if args.write:
         doc = build()
         RECORDS.write_text(json.dumps(doc, indent=1) + '\n')
+    elif args.current:
+        REV = None
+        doc = build([r['id'] for r in json.loads(RECORDS.read_text())['windows']])
     else:
         recorded = json.loads(RECORDS.read_text())
         doc = build([r['id'] for r in recorded['windows']])
-        if strip(doc) != strip(recorded):
+        if doc != recorded:
             print('records.json differs from the re-derived records')
             for old, new in zip(recorded['windows'], doc['windows']):
-                if strip({'windows': [old]}) != strip({'windows': [new]}):
+                if old != new:
                     print(' ', old['id'])
             return 1
     print('\n'.join(summary(doc)))

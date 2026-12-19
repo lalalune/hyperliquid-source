@@ -15,7 +15,9 @@
   committed excerpts that the registry names. Nothing was rebuilt.
 - Claim status: observation. `verify.py` reads the ELF and, for each
   window, the registry entry (extent, digests, excerpt, relocation list) and
-  the per-field records it points to. It does not read the registry's
+  the per-field records it points to, all as committed at the review base
+  (read from git history, so later registry edits do not change the
+  result). It does not read the registry's
   comparison results or the packets' difference offsets and verdicts. It uses
   `tools/x86_115.py` to load the image and read FDE extents and `.rela.dyn`,
   parses `.rela.plt`, `.dynsym` and `.dynstr` itself, and decodes with
@@ -29,8 +31,8 @@
 
 ## Reproduce
 
-From the repository root, with Python 3 and capstone. The node binary is read
-as bytes and never executed. About 4 s.
+From the repository root of a full (not shallow) clone, with Python 3, git
+and capstone. The node binary is read as bytes and never executed. About 8 s.
 
 ```sh
 p=research/work-items/RE-010-i3924-dispatch-window-revalidation
@@ -38,11 +40,27 @@ p=research/work-items/RE-010-i3924-dispatch-window-revalidation
 python3 -B "$p/verify.py" | diff "$p/verify.log" -
 ```
 
-The default mode re-derives every record from the current registry and
-requires equality with `records.json`. Callee registration is excluded from
-that equality: the `callees registered` line of the log grows as other work
-registers the callees listed below. `--write` selects the windows again from
-git history and rewrites `records.json`.
+The default mode reads the registry, the excerpts and the relocation records
+at the review base with `git show`, re-derives every record, including the
+callee registration counts at that commit, and requires equality with
+`records.json`. `--write` selects the windows present at the review base and
+absent at the selection base and rewrites `records.json` (it rewrites the
+same bytes). `--current` re-derives the same 82 windows from the working-tree
+registry and its files and prints the summary without comparing it with
+`records.json`.
+
+The first version of this packet read the working-tree registry. Commit
+`84bae5372e` (RE-001 #11355, 2026-12-19 05:19 UTC) then re-sourced three
+of these windows to new excerpts (`placed-differing.bin`,
+`placed-strict.bin`), and the default mode failed on main with
+`records.json differs from the re-derived records` (review finding on
+`94c21dc5ae`). At main `4d6d4d4bf8`, `verify.py --current` exits 0: 82 of
+82 windows confirmed, all 45,656 bytes outside fields equal, all 548
+controls rejected, and 2,075 differing bytes instead of 2,098, because
+`node115-dcopy-2d55d30`, `node115-xcopy-43be790` and
+`node115-xcopy-564c870` now differ in 22, 8 and 7 field bytes instead of
+38, 12 and 10 (the `RE-001-node115-exact-copy-registration` row below then
+reads 49).
 
 ## Evidence
 
@@ -73,7 +91,8 @@ For each window, `verify.py` checks:
    names the dynamic symbol that the slot binds.
 
 Code destinations, direct or through a RELATIVE slot, are then looked up
-among the registered windows of every component.
+among the registered windows of every component at the review base.
+The table gives the figures at the review base.
 
 | Packet | Windows | Starts | Bytes | Fields | Differing | Claims | Imports |
 |---|---:|---|---:|---:|---:|---:|---:|
@@ -140,8 +159,9 @@ must fail. All 548 runs fail.
 ## Results and limitations
 
 - 82 of 82 windows confirmed, 48,080 B. 606 fields: PLT32 322, GOTPCREL
-  205, PC32 79. 2,098 bytes differ, all inside fields. All 45,656 bytes
-  outside fields are equal.
+  205, PC32 79. At the review base 2,098 bytes differ, all inside fields
+  (2,075 with the excerpts re-sourced on main, see Reproduce). All 45,656
+  bytes outside fields are equal in both.
 - Every field is the rel32 or disp32 of its instruction, and every kind fits.
   PLT32 reaches 288 FDE starts and 34 PLT entries. GOTPCREL reads filled
   slots: 181 hold FDE starts, 4 hold `.data` addresses, 20 are imports. PC32
