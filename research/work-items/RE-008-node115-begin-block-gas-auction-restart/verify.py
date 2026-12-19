@@ -19,8 +19,8 @@ every other timed phase skipped) and stops at the first rayon fan-out
 
 The wrapper runs from its entry on real bytes. At 0x422d055, after the work
 and before its second clock read, the run returns from it through its own
-epilogue (rsp += 0x98, six pops, ret): the elapsed-time observer is out of
-scope. A false flag returns through 0x422d38c without reading the clock.
+epilogue (eax = r14d, rsp += 0x98, six pops, ret): the elapsed-time
+observer is out of scope. A false flag returns through 0x422d38c without reading the clock.
 
 The same step is inlined in begin_block copy 0x54b66b0 and the driver
 0x2bdf8f0 on the original layout (slots +0x3a00/+0x3a40/+0x3a80); each is run
@@ -78,8 +78,10 @@ class Gas(nd.Day):
             flag=s.memory.read(rec+0x20,1)
             s.log.append("%d:%d"%(i,flag))
         elif row.va==WORK_DONE:
-            # Leave the wrapper through its epilogue at 0x422d38f.
+            # Leave the wrapper through its epilogue at 0x422d38c: eax = r14d,
+            # the flag byte loaded at 0x422d001 (callers such as 0x4230896 test al).
             s.work+=1
+            s.regs[x.RAX]=s.regs[x.R14]&0xffffffff
             s.regs[x.RSP]+=0x98
             for reg in (x.RBX,x.R12,x.R13,x.R14,x.R15,x.RBP): s.regs[reg]=s.pop()
             return s.pop()

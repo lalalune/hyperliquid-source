@@ -57,8 +57,9 @@ At the wrapper's entry the script checks its record (name
 `gas_auction_restart` at `0x7bac52`, the limits 0.01 and 0.05 at
 `0x453530`, the flag byte `+0x20`) and that the closure holds
 `(slot+0x28, slot, slot+0x20, slot+0x38)`, and logs `slot:flag`. At
-`0x422d055` (`mov edi, 1`, after the work) it leaves the wrapper through the
-wrapper's own epilogue (`add rsp, 0x98`, six pops, `ret`). After the run it
+`0x422d055` (`mov edi, 1`, after the work) it leaves the wrapper as its
+epilogue `0x422d38c` does (`eax = r14d`, the flag; `add rsp, 0x98`, six
+pops, `ret`). After the run it
 checks that an absent slot is byte-for-byte unchanged and that a present
 slot changed only in the words `+0`, `+8`, `+0x18`, `+0x28` (`+0x30` keeps
 its fill).

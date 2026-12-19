@@ -649,3 +649,84 @@ pub fn restart_gas_auctions(
     }
     calls
 }
+
+/// A token gas-auction row (0x50 bytes) of the list at owner +0x38e0
+/// (`Option<Vec<_>>`, absent when the capacity word is `i64::MIN`). The
+/// auction words are those of [`GasAuction`]; +0x30 indexes the spot token
+/// records (0x158 bytes, precision byte +0x49) behind owner +0x90.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TokenGasAuction {
+    pub auction: GasAuction,
+    /// +0x30
+    pub token: usize,
+    /// +0x40..+0x45
+    pub pending: [u8; 5],
+    /// +0x45..+0x4a
+    pub previous: [u8; 5],
+}
+
+/// One kept item of the collect 0x3d72dd0 (0x20 bytes): the row's position
+/// in the list, the five bytes moved to `previous`, and the amount divided
+/// by ten to the token's precision when the row had one.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TokenGasAuctionRow {
+    pub index: u64,
+    pub previous: [u8; 5],
+    pub amount: Option<f64>,
+}
+
+/// The bounds check of `l1/src/spot_meta.rs:119:33` (0x423090e / 0x3d732c6).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TokenIndexOutOfRange {
+    pub row: usize,
+    pub token: usize,
+}
+
+/// Ten to the `precision`, by repeated multiplication: the table at
+/// 0x7cab68 holds exactly these 256 values.
+fn ten_to(precision: u8) -> f64 {
+    (0..precision).fold(1.0_f64, |v, _| v * 10.0)
+}
+
+/// The collect 0x3d72dd0 run by begin_block 0x54a9c70 at 0x54ac527 (first
+/// kept row through 0x42306f0, the rest through its copy inlined at
+/// 0x3d72fd0). For each row in order: a present amount is scaled first
+/// (and its token index checked, also when the bucket does not move); the
+/// bucket advances on the argument time; the timed wrapper 0x422cff0 is
+/// called with the decision (`on_call`), and when set the auction restarts,
+/// `previous` takes `pending`, the first pending byte is cleared, and the row
+/// is kept. Rows before a failed index check keep their changes.
+pub fn restart_token_gas_auctions(
+    rows: &mut [TokenGasAuction],
+    argument_time: ExchangeTime,
+    precisions: &[u8],
+    mut on_call: impl FnMut(usize, bool),
+) -> Result<Vec<TokenGasAuctionRow>, TokenIndexOutOfRange> {
+    let millis = argument_time.unix_millis();
+    let mut kept = vec![];
+    for (i, row) in rows.iter_mut().enumerate() {
+        let amount = match row.auction.amount {
+            Some(amount) => {
+                let precision = *precisions.get(row.token).ok_or(TokenIndexOutOfRange {
+                    row: i,
+                    token: row.token,
+                })?;
+                Some(amount as f64 / ten_to(precision))
+            }
+            None => None,
+        };
+        let restart = row.auction.bucket.advance(millis);
+        on_call(i, restart);
+        if restart {
+            row.auction.restart();
+            row.previous = row.pending;
+            row.pending[0] = 0;
+            kept.push(TokenGasAuctionRow {
+                index: i as u64,
+                previous: row.previous,
+                amount,
+            });
+        }
+    }
+    Ok(kept)
+}
