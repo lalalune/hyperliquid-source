@@ -1,0 +1,23 @@
+$ ./build.sh SCRATCH   (objects copied; last lines of build.log with scratch paths removed)
+15
+0
+    Finished `release` profile [optimized] target(s) in 1m 53s
+$ python3 match.py SCRATCH/objects --register
+{
+ "sort_functions_compiled": 11,
+ "registered_windows_reproduced_as_controls": 13,
+ "windows": 7,
+ "bytes": 8863,
+ "raw_equal_bytes": 8673,
+ "no_contradicted_callee": [
+  7,
+  8863
+ ],
+ "distinct_bodies": 5
+}
+$ overlaps.py (node115 overlapping windows, empty = none)
+$ python3 tests/test_observer_floatord_sorts_115.py
+----------------------------------------------------------------------
+Ran 4 tests in 16.784s
+
+OK

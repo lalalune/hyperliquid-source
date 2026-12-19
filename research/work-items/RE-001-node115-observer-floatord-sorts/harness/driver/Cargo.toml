@@ -1,0 +1,9 @@
+[package]
+name = "driver"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+stats = { path = "../stats" }
+chrono.workspace = true
+tikv-jemallocator = "=0.6.0"
