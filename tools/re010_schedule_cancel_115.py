@@ -299,6 +299,8 @@ CONDITIONS = ('o', 'no', 'b', 'ae', 'e', 'ne', 'be', 'a',
 
 
 def decode_control(site, raw):
+    if type(site) is not int or type(raw) not in (bytes, bytearray):
+        raise ValueError('decode_control requires exact int site and exact bytes/bytearray raw')
     """Decode the small rel8/rel32 control-transfer subset selected above."""
     if len(raw) < 2:
         raise ValueError('truncated control transfer')
@@ -320,6 +322,8 @@ def decode_control(site, raw):
 
 
 def decode_rip(site, raw, prefix):
+    if type(site) is not int or type(raw) is not bytes or type(prefix) is not bytes:
+        raise ValueError('decode_rip requires exact int site and exact bytes raw/prefix')
     if len(raw) != len(prefix) + 4 or not raw.startswith(prefix):
         raise ValueError('unexpected RIP-relative instruction')
     return site + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0]
@@ -528,12 +532,16 @@ def check_lazy_relocations(relocations, expectations):
 
 
 def signed32(v):
+    if type(v) is not int:
+        raise ValueError('signed32 requires exact int v')
     if not 0 <= v <= 0xffffffff:
         raise ValueError('expected unsigned 32-bit value')
     return v if v < 0x80000000 else v - 0x100000000
 
 
 def packed_later(deadline, cutoff):
+    if type(deadline) not in (list, tuple) or type(cutoff) not in (list, tuple):
+        raise ValueError('packed_later requires exact list/tuple deadline/cutoff')
     """The selected date/seconds/nanoseconds compares; not a date decoder."""
     if len(deadline) != 3 or len(cutoff) != 3:
         raise ValueError('expected three fields')
@@ -553,6 +561,8 @@ def ordinal_year_gate(c, candidate):
 
 
 def due_at(deadline, now):
+    if type(deadline) not in (list, tuple) or type(now) not in (list, tuple):
+        raise ValueError('due_at requires exact list/tuple deadline/now')
     """Selected scan predicate over already decoded date/time fields."""
     return deadline[0] != 0 and not packed_later(deadline, now)
 
@@ -591,6 +601,8 @@ def abstract_case(c, volume, present, time_valid, ordering, found, counter):
 
 
 def saturating_add_on_return(left, right):
+    if type(left) is not int or type(right) is not int:
+        raise ValueError('saturating_add_on_return requires exact int left/right')
     """Model one add assuming the observed overflow hook returns normally."""
     if not 0 <= left < 1 << 64 or not 0 <= right < 1 << 64:
         raise ValueError('out-of-range synthetic addend')
@@ -700,6 +712,8 @@ def dispatch_context(data, secs):
 
 
 def tsv(header, rows):
+    if type(header) not in (list, tuple) or type(rows) not in (list, tuple):
+        raise ValueError('tsv requires exact list/tuple header/rows')
     buf = io.StringIO(newline='')
     writer = csv.writer(buf, delimiter='\t', lineterminator='\n')
     writer.writerow(header)
