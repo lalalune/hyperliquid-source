@@ -137,6 +137,8 @@ def unique_sections(data):
 
 
 def file_offset(secs, va, size):
+    if type(secs) is not dict or type(va) is not int or type(size) is not int:
+        raise ValueError('file offset requires exact dict secs and int va/size')
     for sec in secs.values():
         start, end = sec['address'], sec['address'] + sec['size']
         if start <= va and va + size <= end:
@@ -147,10 +149,14 @@ def file_offset(secs, va, size):
 
 
 def _bswap64(value):
+    if type(value) is not int:
+        raise ValueError('bswap64 requires exact int value')
     return struct.unpack('<Q', struct.pack('>Q', value & MASK64))[0]
 
 
 def _avalanche(h):
+    if type(h) is not int:
+        raise ValueError('avalanche requires exact int h')
     """XXH3_avalanche: xorshift 37, * 0x165667919E3779F9, xorshift 32."""
     h ^= h >> 37
     h = (h * AVALANCHE_MULT) & MASK64
@@ -159,6 +165,8 @@ def _avalanche(h):
 
 
 def bijective_hash2x64(a, b, c):
+    if type(a) is not int or type(b) is not int or type(c) is not int:
+        raise ValueError('bijective hash requires exact int a/b/c')
     """Transliteration of 0x61c3e10..0x61c3f55, instruction by instruction.
 
     Returns (out1, out2): out1 is stored through rcx, out2 through r8.
@@ -204,6 +212,8 @@ def bijective_hash2x64(a, b, c):
 
 
 def bijective_hash2x64_structured(a, b, c):
+    if type(a) is not int or type(b) is not int or type(c) is not int:
+        raise ValueError('structured bijective hash requires exact int a/b/c')
     """Independent structured re-implementation, from the stage reading.
 
     Stage 1 mixes the inputs into one 64-bit word ``s`` and splits it
@@ -247,6 +257,8 @@ def bijective_hash2x64_structured(a, b, c):
 
 
 def seed0_adapter(a, b):
+    if type(a) is not int or type(b) is not int:
+        raise ValueError('seed0 adapter requires exact int a/b')
     """The 0x61c3f60 adapter: (a, b, out1, out2) with c fixed to 0."""
     return bijective_hash2x64(a, b, 0)
 
@@ -260,11 +272,15 @@ def window_hashes(data, secs):
 
 
 def body_hash(data, secs, start, end):
+    if type(secs) is not dict or type(start) is not int or type(end) is not int:
+        raise ValueError('body hash requires exact dict secs and int start/end')
     off = file_offset(secs, start, end - start)
     return hashlib.sha256(data[off:off + (end - start)]).hexdigest()
 
 
 def fde_extent(data, start):
+    if type(start) is not int:
+        raise ValueError('fde extent requires exact int start')
     """Return the .eh_frame extent starting at start, or None."""
     _, fdes = eh_frame_records(data)
     for rec in fdes:
@@ -274,12 +290,16 @@ def fde_extent(data, start):
 
 
 def _imm64(data, secs, va, off):
+    if type(secs) is not dict or type(va) is not int or type(off) is not int:
+        raise ValueError('imm64 requires exact dict secs and int va/off')
     """The 8-byte little-endian immediate at va+off."""
     base = file_offset(secs, va, off + 8)
     return struct.unpack_from('<Q', data, base + off)[0]
 
 
 def _transfer_target(data, secs, va):
+    if type(secs) is not dict or type(va) is not int:
+        raise ValueError('transfer target requires exact dict secs and int va')
     """The E8/E9 relative target at va (5-byte relative transfer)."""
     off = file_offset(secs, va, 5)
     if data[off] not in (0xE8, 0xE9):
@@ -323,6 +343,8 @@ def verify(data):
 
 
 def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
+    if type(count) is not int or type(seed) is not int:
+        raise ValueError('generate cases requires exact int count/seed')
     """Deterministic (a, b, c) cases: boundary triples, then random."""
     rng = random.Random(seed)
     cases = []
@@ -346,6 +368,8 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
 
 
 def run_cases(cases):
+    if type(cases) is not list:
+        raise ValueError('run cases requires exact list cases')
     """Run the transliteration against the structured model; return rows."""
     rows = []
     for a, b, c in cases:
@@ -359,6 +383,8 @@ def run_cases(cases):
 
 
 def case_aggregate(rows):
+    if type(rows) is not list:
+        raise ValueError('case aggregate requires exact list rows')
     hasher = hashlib.sha256()
     for a, b, c, out1, out2 in rows:
         for value in (a, b, c, out1, out2):
