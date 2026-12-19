@@ -76,6 +76,9 @@ pub(crate) fn run(
 }
 
 #[cfg(test)]
+mod recovery_vectors;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::bridge_ledger::empty;
