@@ -1,0 +1,393 @@
+{
+ "caller": {
+  "fde": "0x2bdf8f0",
+  "site": "0x2be4149",
+  "slot": "0x64e7908"
+ },
+ "cases": 508,
+ "coverage": {
+  "deadline_crosses_midnight": 149,
+  "deadline_from_leap_second": 131,
+  "deadline_max_fallback": 17,
+  "links_scheduled": 2226,
+  "named_owners_dropped": 593,
+  "named_rows_removed": 1148,
+  "nonce_rows_dropped": 690,
+  "nonce_value_equal_floor": 345,
+  "nonce_values_pruned": 352,
+  "pending_owners_added": 691,
+  "primary_removed": 610,
+  "rows_absent_owner": 1507,
+  "rows_until_equal_now": 525
+ },
+ "duration_literal": 6.0,
+ "functions": {
+  "0x15ed960": {
+   "body_sha256": "5df08bc22d9dc4ca7ada201a6f3772b6c2df78611093e2527f575ae01485c42e",
+   "end": "0x15edb81",
+   "executed": 48,
+   "instructions": 140,
+   "size": 545
+  },
+  "0x16290d0": {
+   "body_sha256": "ca0c4f9ba83eb79ccf579c5ea99f4ccf66611d02eff500cd4ea84ef0697db72b",
+   "end": "0x16292fc",
+   "executed": 98,
+   "instructions": 145,
+   "size": 556
+  },
+  "0x162a9a0": {
+   "body_sha256": "ade932303d2cb70bf81c37659061e07cc9a312321e7a3fb1b2a3ffdeba5c348b",
+   "end": "0x162ab02",
+   "executed": 49,
+   "instructions": 87,
+   "size": 354
+  },
+  "0x34bd400": {
+   "body_sha256": "70dbbc605ca98bac1c1035de9621a3a0e80ab5706aa2d20d8a72fc9b03598d18",
+   "end": "0x34bdd9a",
+   "executed": 184,
+   "instructions": 539,
+   "size": 2458
+  },
+  "0x34bdda0": {
+   "body_sha256": "dc0b44cf1c506cb2b0840f4c6c813c7ce5ac1033d794a965c9701f2a5a9e6769",
+   "end": "0x34be763",
+   "executed": 190,
+   "instructions": 538,
+   "size": 2499
+  },
+  "0x34d4d40": {
+   "body_sha256": "cf124c6025296e8a2d6ed99c6a568ff2fe13972eebf9cb2deaf2410b64b327e8",
+   "end": "0x34d579e",
+   "executed": 284,
+   "instructions": 564,
+   "size": 2654
+  },
+  "0x370cdc0": {
+   "body_sha256": "1dadbdd17a37cf1a9d46301ae49af8a40ac890152ac72561251b32adf5aeadc8",
+   "end": "0x370cedd",
+   "executed": 61,
+   "instructions": 68,
+   "size": 285
+  },
+  "0x370e9c0": {
+   "body_sha256": "b3aad197e943994de28c4ca3684eb50a4d9609ff7eb316ca16135f46dfffae60",
+   "end": "0x370ead5",
+   "executed": 60,
+   "instructions": 67,
+   "size": 277
+  },
+  "0x3710f00": {
+   "body_sha256": "6be3383aa4dcd654f0a310fad6875a5791d1e123d31611bdb0ad7af53ed50126",
+   "end": "0x371102b",
+   "executed": 64,
+   "instructions": 71,
+   "size": 299
+  },
+  "0x3900b00": {
+   "body_sha256": "afdc0088210507a6d633077477f3a8083a1852db442afe094c658b70df8279fb",
+   "end": "0x3900c4f",
+   "executed": 75,
+   "instructions": 89,
+   "size": 335
+  },
+  "0x3900d60": {
+   "body_sha256": "ccab6cff0b0f15a3dd8f4daa8ecf0a806b6ccbed0f5d5cd423b7d8ec43fad03f",
+   "end": "0x3900ee5",
+   "executed": 104,
+   "instructions": 106,
+   "size": 389
+  },
+  "0x39052e0": {
+   "body_sha256": "28871315de1eb329f739f613dc346fbfc060712fcbcf30f3a3ef39f333e91f16",
+   "end": "0x390568a",
+   "executed": 150,
+   "instructions": 225,
+   "size": 938
+  },
+  "0x39094e0": {
+   "body_sha256": "fbb775b53f3715a254e21c890f6f50772350b225339e01ef71c2b99e2cff3002",
+   "end": "0x390988a",
+   "executed": 150,
+   "instructions": 225,
+   "size": 938
+  },
+  "0x392ffe0": {
+   "body_sha256": "ed7022697048dd55d79643496efb4abd48536de66e37dea05e61a60c2adb71be",
+   "end": "0x3930331",
+   "executed": 0,
+   "instructions": 209,
+   "size": 849
+  },
+  "0x3be7fc0": {
+   "body_sha256": "d040230d9649e857307070aaab0888f9615f766f4caaad35b4b47aa06fff7bba",
+   "end": "0x3be8654",
+   "executed": 279,
+   "instructions": 322,
+   "size": 1684
+  },
+  "0x3d3a760": {
+   "body_sha256": "9d39c91eb763f05d4a6a956ad1f5aab74844e8910391903aa3d58d69dea1e962",
+   "end": "0x3d3a92b",
+   "executed": 101,
+   "instructions": 116,
+   "size": 459
+  },
+  "0x3d83c80": {
+   "body_sha256": "18061f64524d5a297ac5e84b1e0825cd378144ab56b768e8c501bcd1b96a4df8",
+   "end": "0x3d83cf8",
+   "executed": 41,
+   "instructions": 42,
+   "size": 120
+  },
+  "0x3d97260": {
+   "body_sha256": "aaa64f1acf9b80ccb2539a184de5084d973cbc524d596044884c23d1b69b0b24",
+   "end": "0x3d973ce",
+   "executed": 91,
+   "instructions": 104,
+   "size": 366
+  },
+  "0x3d973d0": {
+   "body_sha256": "85c5451a73bbb024646968615f141834956215f865db7acb8aa735c2dc2c698e",
+   "end": "0x3d97647",
+   "executed": 147,
+   "instructions": 153,
+   "size": 631
+  },
+  "0x3d97890": {
+   "body_sha256": "47e2a843e3b24cc01475ed13dd86a858a1667dd196a71463b18050f4b6bc6985",
+   "end": "0x3d97a86",
+   "executed": 124,
+   "instructions": 142,
+   "size": 502
+  },
+  "0x3d97a90": {
+   "body_sha256": "4fdd860ef1764e4bfe02849153cc42e016e6cae06dc7a55867ff0a1ef1bd78b0",
+   "end": "0x3d97f81",
+   "executed": 227,
+   "instructions": 291,
+   "size": 1265
+  },
+  "0x3da7d60": {
+   "body_sha256": "dfa7c96b6f66be3924c44b4df3f3b52bdb6b4704ac6e29bf58a62e59e642f4b8",
+   "end": "0x3da8138",
+   "executed": 225,
+   "instructions": 259,
+   "size": 984
+  },
+  "0x3ddcee0": {
+   "body_sha256": "2aae3a1e5b59dc9bb843e04f70d343692437f6adde05e06a05132b542bfdcbd1",
+   "end": "0x3ddcffe",
+   "executed": 0,
+   "instructions": 79,
+   "size": 286
+  },
+  "0x3ddd030": {
+   "body_sha256": "56d8e7710c71217c4824450af0bebc813aadddae1a080902ad6e7ec9247f1795",
+   "end": "0x3ddd0d2",
+   "executed": 36,
+   "instructions": 44,
+   "size": 162
+  },
+  "0x3ec7f10": {
+   "body_sha256": "357b8928a233e9ddf5a35b4b085eff128cd347d401b74bd7e42a6e5204556b1c",
+   "end": "0x3ec8316",
+   "executed": 200,
+   "instructions": 248,
+   "size": 1030
+  },
+  "0x3ed2380": {
+   "body_sha256": "e4e794b0e76b134076674a4692cfc3190247cf851fae2ed5deb3196ae6153f4a",
+   "end": "0x3ed24a2",
+   "executed": 62,
+   "instructions": 76,
+   "size": 290
+  },
+  "0x3ed3100": {
+   "body_sha256": "892f91daccc6fc027a69d1eed241f443d21ecec34150afb133b28d1d708e64c5",
+   "end": "0x3ed33e9",
+   "executed": 96,
+   "instructions": 180,
+   "size": 745
+  },
+  "0x3ed33f0": {
+   "body_sha256": "1c677368c5c88281e9dd974d8064318b8fd044abf5feaad452f10184ffece2ab",
+   "end": "0x3ed36c9",
+   "executed": 98,
+   "instructions": 178,
+   "size": 729
+  },
+  "0x3ed36d0": {
+   "body_sha256": "11112351b5bf94211be05e4223e0c06a2b6a03fd3b0cf9366c2a9928e55c737e",
+   "end": "0x3ed39b9",
+   "executed": 96,
+   "instructions": 180,
+   "size": 745
+  },
+  "0x3ed39c0": {
+   "body_sha256": "a976a8af2ea6ec655e5e77bb474f96fd5276ebc401620079a82afea1252c92ed",
+   "end": "0x3ed3ca9",
+   "executed": 23,
+   "instructions": 181,
+   "size": 745
+  },
+  "0x3edbd80": {
+   "body_sha256": "8da39ef876dfa092c84e3ef6ba5d25686078145de9927f66c09505a7730c0f6e",
+   "end": "0x3edc1bc",
+   "executed": 0,
+   "instructions": 251,
+   "size": 1084
+  },
+  "0x3ee2470": {
+   "body_sha256": "de1199259467b869e6abfb2958f884df82d4db150d25800824cc2a542d6f8694",
+   "end": "0x3ee2c11",
+   "executed": 158,
+   "instructions": 455,
+   "size": 1953
+  },
+  "0x3ee64f0": {
+   "body_sha256": "ac478b22101603d5f22d91500572691e06bdd34008b4d55bd28816e84d413c5c",
+   "end": "0x3ee661c",
+   "executed": 62,
+   "instructions": 76,
+   "size": 300
+  },
+  "0x43bbe90": {
+   "body_sha256": "dac4ad921be7436351969f1e7c6fed7c6522e60e8a91bd0240c1fec1598f3bd9",
+   "end": "0x43bbef4",
+   "executed": 0,
+   "instructions": 27,
+   "size": 100
+  },
+  "0x43bc600": {
+   "body_sha256": "14f137e5c45089f9ba88acfc6e68d726bc96161d76713f8cba086c0282133b3f",
+   "end": "0x43bc664",
+   "executed": 24,
+   "instructions": 27,
+   "size": 100
+  },
+  "0x43bd550": {
+   "body_sha256": "0742b62dc51be48f2bfc7f3a3287af8edc2db69a134aaaf8e55333f9a74414fd",
+   "end": "0x43bd639",
+   "executed": 54,
+   "instructions": 74,
+   "size": 233
+  },
+  "0x45927a0": {
+   "body_sha256": "46001f65ce48b616e874560625e13f23d66afeb8acc11f10e0b26be987353ea3",
+   "end": "0x4592977",
+   "executed": 57,
+   "instructions": 141,
+   "size": 471
+  },
+  "0x4716520": {
+   "body_sha256": "1a815f77b611423187c6521126328f4e151ecb8ef2df6c36bfa827c906e9fc10",
+   "end": "0x47166c5",
+   "executed": 113,
+   "instructions": 113,
+   "size": 421
+  },
+  "0x4717440": {
+   "body_sha256": "3f621caba6f50fd5cacd184a1748efb0c12582e595915a58cc28bf793a074ec3",
+   "end": "0x47175ab",
+   "executed": 91,
+   "instructions": 91,
+   "size": 363
+  },
+  "0x63efe40": {
+   "body_sha256": "dd46dae4d1f2461cfc75bdecf58b1d395710f64ea9c824a6b8e77f98b72d565f",
+   "end": "0x63efeb1",
+   "executed": 0,
+   "instructions": 24,
+   "size": 113
+  }
+ },
+ "max_time": {
+  "address": "0x4679d0",
+  "words": [
+   2147473118,
+   86399,
+   999999999
+  ]
+ },
+ "mutants": {
+  "0x3be8344": {
+   "first_case": 1,
+   "meaning": "deadline nanos scale 10^9 -> 10^9 + 1",
+   "patch": "00->01"
+  },
+  "0x3d97b34": {
+   "first_case": 1,
+   "meaning": "primary: owner-set result inverted",
+   "patch": "75->74"
+  },
+  "0x3d97b41": {
+   "first_case": 10,
+   "meaning": "primary expiry: date setl -> setg",
+   "patch": "9c->9f"
+  },
+  "0x3d97b6a": {
+   "first_case": 1,
+   "meaning": "primary expiry: nanos jbe -> jb (equal is expired)",
+   "patch": "76->72"
+  },
+  "0x3da7d8d": {
+   "first_case": 1,
+   "meaning": "named: owner-set result inverted",
+   "patch": "85->84"
+  },
+  "0x3da7e2a": {
+   "first_case": 1,
+   "meaning": "named expiry: nanos jbe -> jb",
+   "patch": "76->72"
+  }
+ },
+ "not_executed": [
+  "0x392ffe0",
+  "0x3ddcee0",
+  "0x3edbd80",
+  "0x43bbe90",
+  "0x63efe40"
+ ],
+ "readings": {
+  "absent_owner_kept": "agents of owners missing from the owner set are kept unless expired",
+  "deadline_is_now": "the deadline is the sweep time itself",
+  "empty_named_owner_kept": "an owner whose named list becomes empty keeps its entry",
+  "empty_nonce_row_kept": "a nonce row with no values left is kept",
+  "expired_at_equality": "an agent whose valid_until equals now is already expired",
+  "nonce_floor_inclusive": "nonces equal to the floor are pruned too",
+  "pairs_by_owner_only": "a link is scheduled only when its owner is missing (removed keys ignored)",
+  "pairs_in_link_order": "links are scheduled in agent_to_user order instead of (agent, owner) order",
+  "pending_replaced": "a scheduled owner's pending set is replaced, not extended",
+  "unsigned_date": "the packed date word compares unsigned"
+ },
+ "refuted_readings": {
+  "absent_owner_kept": 333,
+  "deadline_is_now": 440,
+  "empty_named_owner_kept": 297,
+  "empty_nonce_row_kept": 320,
+  "expired_at_equality": 150,
+  "nonce_floor_inclusive": 231,
+  "pairs_by_owner_only": 144,
+  "pairs_in_link_order": 135,
+  "pending_replaced": 210,
+  "unsigned_date": 41
+ },
+ "slots_executed": {
+  "0x64e0aa0": "0x16290d0",
+  "0x64e0f70": "0x15ed960",
+  "0x64e0f78": "0x162a9a0",
+  "0x64e1890": "0x63efe40",
+  "0x64e63c8": "0x43bbe90",
+  "0x64e63d0": "0x3ee2470",
+  "0x64e9588": "0x43bc600",
+  "0x64ea660": "0x3edbd80"
+ },
+ "steps": 5453098,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vectors": {
+  "path": "src/node115-agent-erase-state/tests/sweep_vectors.tsv",
+  "sha256": "8d83cd84c861135ac671761c232da2549f6b5c24e53a5b17742eafdad13d2058"
+ }
+}
