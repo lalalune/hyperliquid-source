@@ -1,0 +1,19 @@
+[package]
+name = "sighash_probe"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+alloy-consensus = { version = "=2.1.1", features = ["std", "serde", "k256"] }
+alloy-primitives = { version = "=1.6.1", features = ["std", "rlp", "serde", "asm-keccak", "k256", "map", "map-foldhash", "map-fxhash"] }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[workspace]
