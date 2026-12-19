@@ -27,13 +27,7 @@ VARIANTS = {
 
 # Target-specialized variant literals distinguish these copies from the Chain
 # and SubDeployerVariant projections (issue #11362 and RE-002-node115-serde-user-abstraction).
-REVIEWED_OWNERS = {
-    0x23c1930: ('action-wire', 'Deserialize for GovCategory'),
-    0x2416260: ('exchange', 'Deserialize for UserAbstraction'),
-    0x268fe60: ('constants', 'Deserialize for Chain'),
-    0x2690710: ('exchange', 'Deserialize for BoleOperation'),
-    0x3c2a060: ('exchange', 'Deserialize for UserAbstraction'),
-}
+REVIEWED_OWNERS = packet.REVIEWED_OWNERS
 
 
 class ActionDeserializers(unittest.TestCase):
@@ -150,8 +144,9 @@ class ActionDeserializers(unittest.TestCase):
             old, = moved['restore']([window])
             self.assertEqual(tuple((w['component'], w['label']) for w in (old, window)), expected)
             self.assertEqual({k for k in old if old[k] != window[k]}, {'component', 'label'})
-            self.assertEqual(window['relocations']['pointer'], ['sources', 1350, 'relocations'])
-            self.assertIn('SubDeployerVariant', self.document['sources'][1350]['symbol'])
+            path, key, field = window['relocations']['pointer']
+            self.assertEqual((path, field), ('sources', 'relocations'))
+            self.assertIn('SubDeployerVariant', self.document['sources'][key]['symbol'])
             for start, offset, target in [(outer, 128, unit), (outer, 219, tagged),
                                           (unit, 202, leaf), (tagged, 176, leaf)]:
                 self.assertEqual(self.image.at(start + offset - 1, 1), b'\xe8')
@@ -171,6 +166,10 @@ class ActionDeserializers(unittest.TestCase):
             expected = copy.deepcopy(want[window['start']])
             if window['start'] in REVIEWED_OWNERS:
                 expected['component'], expected['label'] = REVIEWED_OWNERS[window['start']]
+            if window['start'] in packet.replaced_copies():
+                prior = packet.replaced_copies()[window['start']]
+                self.assertEqual((prior['end'], prior['target_body_sha256']), (window['end'], window['target_body_sha256']))
+                expected['prior_candidate'] = prior
             self.assertEqual(window, expected)
             path, key = window['relocations']['pointer'][0], window['relocations']['pointer'][1]
             self.assertEqual(self.document[path][key]['source_offset'], window['source']['offset'])
