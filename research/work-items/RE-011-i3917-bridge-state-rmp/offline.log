@@ -1,47 +1,66 @@
+# revision 2 (finished maps)
 $ python3 research/work-items/RE-011-i3917-bridge-state-rmp/verify.py
-oracle.tsv rows 138 sha256 d4835b20e5a4bc010a7c24783f361d3ddc674a09bd94463b84a2c0e298b0ee31
-functions.tsv rows 63 sha256 ba415a88f46d8f87935dc2a26ce222d460c1044912ac7f62a9845f0423af06b2
-controls.tsv rows 4 sha256 6c546a46cdcacc4b50cdc750d52f350096754ab8f0a2e4247c0d1f450a391fa5
+oracle.tsv rows 174 sha256 670b14907d76aa6914750d517d4babe12c919ecfa697c81bdb8f77b9737cb68f
+functions.tsv rows 68 sha256 2aeae9b65a4ed03cfb2a9162cf8f470f3ba37b8990576be4049799601d2c6c30
+controls.tsv rows 6 sha256 72c958cbfced3d66be544bf43c0b621119905162adc1a235b435ae9906246b5f
 controls:
-0x44d25d5	c0->c8	dvpd read from +0x1c8 instead of +0x1c0	changed=46	stopped=0	of=138
-0x419947d	cb->ca	f64 marker 0xcb -> 0xca	changed=138	stopped=0	of=138
-0x44fb73d	c2->c0	bool marker or 0xc2 -> or 0xc0	changed=138	stopped=0	of=138
-0x44f9c16	75->74	r variant test jne -> je	changed=138	stopped=0	of=138
-0x3685a53	38->40	hsc at tracker +0x38 -> +0x40	changed=22	stopped=0	of=138
+0x44d25d5	c0->c8	dvpd read from +0x1c8 instead of +0x1c0	changed=46	stopped=0	of=174
+0x419947d	cb->ca	f64 marker 0xcb -> 0xca	changed=174	stopped=0	of=174
+0x44fb73d	c2->c0	bool marker or 0xc2 -> or 0xc0	changed=174	stopped=0	of=174
+0x44f9c16	75->74	r variant test jne -> je	changed=174	stopped=0	of=174
+0x3685a53	38->40	hsc at tracker +0x38 -> +0x40	changed=22	stopped=0	of=174
+0x44d250a	68->60	finished_deposits_data row stride 0x68 -> 0x60	changed=0	stopped=2	of=174
+0x44f7dd6	04->03	finished_withdrawal_to_time row stride 0x30 -> 0x18 (shl $4 -> $3)	changed=2	stopped=0	of=174
 ok
 $ cd src/bridge && cargo +1.95.0 test --offline --locked --test state_rmp_emulated
 test a_state_with_unmodelled_rows_is_refused ... ok
-test every_member_is_varied_by_some_row ... ok
+test finished_rows_with_changed_values_differ ... ok
 test every_row_matches_interpreted_115_bytes ... ok
 test controls_are_told_apart_by_the_oracle ... ok
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test every_member_is_varied_by_some_row ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 # Rust mutations of src/bridge/src/state_rmp.rs (each: cargo +1.95.0 test --offline --locked --test state_rmp_emulated)
 # 1: s/out.push(0xcb);/out.push(0xca);/
 test every_row_matches_interpreted_115_bytes ... FAILED
-test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 error: test failed, to rerun pass `--test state_rmp_emulated`
 # 2: s/out.push(if state.oaw { 0xc3 } else { 0xc2 });/out.push(if state.oaw { 0xc2 } else { 0xc3 });/
 test every_row_matches_interpreted_115_bytes ... FAILED
-test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 error: test failed, to rerun pass `--test state_rmp_emulated`
 # 3: s/Some((votes.member_fraction, votes.hsc_i))/Some((votes.hsc_i, votes.member_fraction))/
 test every_row_matches_interpreted_115_bytes ... FAILED
-test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test controls_are_told_apart_by_the_oracle ... FAILED
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 error: test failed, to rerun pass `--test state_rmp_emulated`
 # 4: s/StateR::B => put_str(&mut out, b"b"),/StateR::B => out.push(0xc0),/
 test every_row_matches_interpreted_115_bytes ... FAILED
-test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 error: test failed, to rerun pass `--test state_rmp_emulated`
 # 5: s/out.push(if named { 0x8f } else { 0x9f });/out.push(0x8f);/
 test every_row_matches_interpreted_115_bytes ... FAILED
-test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 error: test failed, to rerun pass `--test state_rmp_emulated`
 # 6: s/tracker(\&mut out, named, \&names\[4\], None);/tracker(\&mut out, named, \&names[3], None);/
 test every_row_matches_interpreted_115_bytes ... FAILED
-test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: test failed, to rerun pass `--test state_rmp_emulated`
+# 7: s/key(out, named, "n");/key(out, named, "nonce");/
+test every_row_matches_interpreted_115_bytes ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: test failed, to rerun pass `--test state_rmp_emulated`
+# 8: s/event(id)?.encode_msgpack(named, out);/event(id)?.encode_msgpack(true, out);/
+test every_row_matches_interpreted_115_bytes ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: test failed, to rerun pass `--test state_rmp_emulated`
+# 9: s/put_uint(out, deposit.payload.usd);/put_uint(out, deposit.payload.usd.rotate_left(8));/
+test every_row_matches_interpreted_115_bytes ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 error: test failed, to rerun pass `--test state_rmp_emulated`
 # restored
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+# revision 1 hl-node run (after the oaw type change; revision 2 changes no hl-node code or public bridge API)
 $ cd src/hl-node && cargo +1.95.0 test --offline --locked --lib --test bridge_restart --test deposit_votes --test s7_bridge_evm_rpc_integration
 test result: ok. 191 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.03s
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
