@@ -132,8 +132,15 @@ def _addr(mem, addr, width, label="address"):
     # spellings never alias, negative spellings never wrap from
     # the end, and a truncated field at the end refuses instead
     # of zero-padding.
-    if not isinstance(mem, (bytearray, memoryview)) or \
-            (isinstance(mem, memoryview) and mem.readonly):
+    # The memory is the documented bytearray (or a writable byte
+    # view of one): a bytearray subclass spells the bytes it
+    # yields through __len__/__getitem__, and a multi-byte-format
+    # or multi-dimensional memoryview slices in elements, not in
+    # the byte addresses this model reads and writes.
+    if type(mem) not in (bytearray, memoryview) or \
+            (type(mem) is memoryview and
+             (mem.readonly or mem.ndim != 1 or
+              mem.format not in (None, "B", "b"))):
         raise ValueError("memory must be a writable bytes-like buffer")
     if type(addr) is not int or addr < 0 or addr + width > len(mem):
         raise ValueError("%s out of range: %r" % (label, addr))
@@ -219,6 +226,12 @@ def list_copy_range(mem, dest_base, dest_header, src_first, src_header,
         node = _rd64(mem, node)
     tail = _rd64(mem, dest_header + 8)
     _addr(mem, tail, 8, "dest tail next")
+    # The allocator is only read on this non-empty arm (an empty
+    # range above never touches it): refuse a missing/non-callable
+    # alloc before the first allocation or store, instead of
+    # crashing raw mid-copy.
+    if not callable(getattr(alloc, "alloc", None)):
+        raise ValueError("allocator must provide a callable alloc")
     fresh_nodes = []
     for node in src_nodes:
         fresh = _addr(mem, alloc.alloc(NODE_SIZE), NODE_SIZE,
