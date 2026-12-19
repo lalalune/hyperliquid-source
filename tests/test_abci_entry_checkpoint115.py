@@ -344,5 +344,65 @@ class ExactProjectionFieldsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.projection(FakeDict(base))
 
+
+class ExactCopyProjectionBucketTest(unittest.TestCase):
+    VALUES = dict(
+        parent_result_stack=0x100, builder_height_offset=0,
+        builder_flag_offset=8, height_lane_source=0x100,
+        height_lane_destination=0x100, flag_word_source=0x108,
+        flag_word_destination=0x108, copy_a_source=0, copy_a_destination=0,
+        copy_a_length=0x200, copy_b_destination=0, copy_b_length=0x200,
+        copy_c_source=0, copy_c_destination=0, copy_c_length=0x200,
+        parent_source=0, parent_destination=0, parent_copy_length=0x200,
+        callback_parent_source=0, callback_stack_destination=0,
+        callback_parent_length=0x200, allocation_stack_source=0,
+        allocation_copy_length=0x200, allocation_size=0x200,
+        worker_sink_offset=0x80, sink_marker_offset=0x80,
+        sink_marker_store_offset=0x80, sink_flag_offset=0x88,
+        parent_mode_saved=1, checkpoint_mode_argument=1,
+        builder_frame_size=0x40, builder_stack_argument=0x78,
+        mode_compare=2, worker_mode_one=1, worker_mode_two=2)
+
+    def test_map_copy_operands_must_be_exact(self):
+        for call in (
+            lambda: packet.map_copy(264.5, 0x100, 0x200, 0x18, 8),
+            lambda: packet.map_copy(0x110, 0x100, 0x200, 0x18, True),
+            lambda: packet.map_copy(0x110, "256", 0x200, 0x18, 8),
+            lambda: packet.map_copy(0x110, 0x100, -0x200, 0x18, 8),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertEqual(packet.map_copy(0x110, 0x100, 0x200, 0x18, 8), 0x210)
+
+    def test_projection_fields_must_be_present_and_non_negative(self):
+        values = dict(self.VALUES)
+        stages = packet.projection(values)
+        self.assertEqual((stages[-1]['height'], stages[-1]['flag']),
+                         ('0x100', '0x108'))
+        missing = dict(values)
+        del missing['copy_a_length']
+        with self.assertRaises(ValueError):
+            packet.projection(missing)
+        negative = dict(values, worker_sink_offset=-0x80,
+                        sink_marker_offset=0x180,
+                        sink_marker_store_offset=0x180,
+                        sink_flag_offset=0x188)
+        with self.assertRaises(ValueError):
+            packet.projection(negative)
+
+    def test_bucket_constants_must_be_bounded(self):
+        multiplier = 0x346dc5d63886594b
+        for call in (
+            lambda: packet.bucket_formula(20001, -1, 11, 10000),
+            lambda: packet.bucket_formula(20001, multiplier, -1, 10000),
+            lambda: packet.bucket_formula(20001, multiplier, 11, -10000),
+            lambda: packet.bucket_formula(20001, 1 << 64, 11, 10000),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertEqual(packet.bucket_formula(20001, multiplier, 11, 10000),
+                         20000)
+        self.assertEqual(packet.bucket_formula(10001, 0, 11, 10000), 0)
+
 if __name__ == '__main__':
     unittest.main()

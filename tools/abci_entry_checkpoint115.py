@@ -461,7 +461,11 @@ def dispatch_tables(data, secs):
 
 
 def map_copy(position, source, destination, length, width):
-    require(width > 0 and source <= position and position + width <= source + length,
+    require(all(type(x) is int
+                for x in (position, source, destination, length, width))
+            and position >= 0 and source >= 0 and destination >= 0
+            and length >= 0 and width > 0
+            and source <= position and position + width <= source + length,
             'tracked field falls outside copy')
     return destination + position - source
 
@@ -471,6 +475,21 @@ def projection(values):
             and all(type(field) is int for field in values.values()),
             'projection fields must be exact int')
     v = values
+    require(all(key in v and v[key] >= 0 for key in (
+        'parent_result_stack', 'builder_height_offset', 'builder_flag_offset',
+        'height_lane_source', 'height_lane_destination', 'flag_word_source',
+        'flag_word_destination', 'copy_a_source', 'copy_a_destination',
+        'copy_a_length', 'copy_b_destination', 'copy_b_length',
+        'copy_c_source', 'copy_c_destination', 'copy_c_length',
+        'parent_source', 'parent_destination', 'parent_copy_length',
+        'callback_parent_source', 'callback_stack_destination',
+        'callback_parent_length', 'allocation_stack_source',
+        'allocation_copy_length', 'allocation_size', 'worker_sink_offset',
+        'sink_marker_offset', 'sink_marker_store_offset', 'sink_flag_offset',
+        'parent_mode_saved', 'checkpoint_mode_argument',
+        'builder_stack_argument', 'builder_frame_size', 'mode_compare',
+        'worker_mode_one', 'worker_mode_two')),
+        'projection fields must be present and non-negative')
     height = v['parent_result_stack'] + v['builder_height_offset']
     flag = v['parent_result_stack'] + v['builder_flag_offset']
     height = map_copy(height, v['height_lane_source'], v['height_lane_destination'], 16, 8)
@@ -507,8 +526,10 @@ def projection(values):
 def bucket_formula(n, multiplier, shift, period):
     require(type(n) is int and 0 <= n < 1 << 64,
             'value outside unsigned 64-bit range')
-    require(type(multiplier) is int and type(shift) is int
-            and type(period) is int, 'bucket constants must be exact int')
+    require(type(multiplier) is int and 0 <= multiplier < 1 << 64
+            and type(shift) is int and 0 <= shift <= 64
+            and type(period) is int and 0 <= period < 1 << 64,
+            'bucket constants must be exact int')
     prior = n - 1 if n else 0
     return ((prior * multiplier) >> (64 + shift)) * period
 
