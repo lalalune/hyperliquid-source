@@ -9,4 +9,5 @@ fn main() {
     println!("{}", s2::run());
     println!("{}", s3::run());
     println!("{}", s4::run());
+    println!("{}", s5::run());
 }
