@@ -6,6 +6,8 @@ fde	0x15ed960	0x15edb81	545	5df08bc22d9dc4ca7ada201a6f3772b6c2df78611093e2527f57
 fde	0x16290d0	0x16292fc	556	ca0c4f9ba83eb79ccf579c5ea99f4ccf66611d02eff500cd4ea84ef0697db72b
 fde	0x162a290	0x162a42b	411	4e6a48de01cb915adb84718584904b4aa3546e1507b109ac85851f7e2247d0f5
 fde	0x162a9a0	0x162ab02	354	ade932303d2cb70bf81c37659061e07cc9a312321e7a3fb1b2a3ffdeba5c348b
+fde	0x238f9a0	0x238fbcb	555	748785e2b50cfbabdb8bccfc4ca4b8028cb4a5583e63977c0e2517e0d00ffbbe
+fde	0x243cbb0	0x243cc7a	202	8b0b396fc31bbeb135e05a084a31555fcd6ad2c3cde52ab10496ff20746d5ce9
 fde	0x24c5ba0	0x24c5d7d	477	537c013ac15f21821946a1b9fc9c4062086fde2a232f97e961e55076d8cdbaef
 fde	0x2786530	0x27865c1	145	bd2651288506b489716544b5d3c88e15e152ffc249fd674fefd650dd2f6c688a
 fde	0x2e20b00	0x2e210ef	1519	8be9594ba9cc594303aeaebc482a21d4e1281cfc2ade9f8f7b5faaf5a9656a83
@@ -37,6 +39,25 @@ f64	0x458d50	1000000000.0	0000000065cdcd41	-
 mask	0x450180	ffffffffffffff7fffffffffffffff7f	-	-
 year_deltas	0x46bcaa	401	25aaa39a8eb1ce46f7d87855944e78f393cc34f6077d322918ad212015ad9f46	(y+3)/4-(y+99)/100+(y+399)/400
 fallback	0x4679d0	ded6ff7f7f510100ffc99a3b	-	-
+node_len	0x243cbdc	440fb7a692110000	0x1192	movzwl 0x1192(%rsi): key count of the node searched
+node_keys	0x243cc09	ba20000000	0x0	memcmp length 0x20; the next key is node+0x20 (0x243cc05)
+node_vals	0x243cbe4	4c8d76f0	0x168	node-0x10 plus 0x178 per key compared: values from node+0x168
+node_vals	0x243cc21	4981c678010000	0x168	value stride 0x178
+node_edges	0x243cc58	488bb4ee98110000	0x1198	movq 0x1198(%rsi,%rbp,8): the child left of key idx
+node_len	0x238f9cb	0fb78a92110000	0x1192	key count of the front leaf
+node_edges	0x238fa10	488b9298110000	0x1198	edge 0 on the descent to the first leaf
+node_parent	0x238faa0	488b8a60010000	0x160	parent pointer on the ascent (None: unwrap panic)
+node_parent_idx	0x238fab3	0fb78290110000	0x1190	u16 index of the node in its parent
+node_edges	0x238facf	4881c2a0110000	0x1198	edge idx+1 at node+0x1198+8*(idx+1)
+node_vals	0x238fb71	4869d078010000	0x168	value stride 0x178
+node_keys	0x238fb78	48c1e005	0x0	key stride 0x20
+node_vals	0x238fb82	4881c268010000	0x168	values from node+0x168
+node_len	0x2e20c6c	410fb7ac2492110000	0x1192	0x2e20b00's own B-tree search: key count
+node_vals	0x2e20c75	4d8d6c24f0	0x168	0x2e20b00's own B-tree search: node-0x10, then +0x178
+node_edges	0x2e20cff	4d8ba4dc98110000	0x1198	0x2e20b00's own B-tree search: child edge
+dispatch	0x2e07aa6	752b	0x8000000000000000	candidate scan: jne to the ring iterator, else 0x238f9a0 at 0x2e07cc3
+dispatch	0x2e07e5d	753f	0x8000000000000000	parent lookup: jne to 0x24c5ba0 at 0x2e07ea6, else 0x243cbb0 at 0x2e07e6e
+dispatch	0x2e20c50	0f85ba000000	0x8000000000000000	0x2e20b00: jne to 0x24c5ba0 at 0x2e20d1a, else its own B-tree search
 local_decode	0x1567bcd	f20f2ac6	cvtsi2sd/4	x0 r6
 local_decode	0x15eda7e	480fa5c7	shld/8	('r', 7) ('r', 0)
 local_decode	0x2e20bba	0f50c1	movmskps/4	('r', 0) ('x', 1)

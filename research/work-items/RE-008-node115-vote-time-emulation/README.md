@@ -7,24 +7,27 @@
   `9d1b5c9ae6` (vote time through `RoundState`), `f20daf2ba1` (packed block time in
   `PendingBlockHeader`), `fa3c1d496d` (parent time order over ancestor chains, V47..V70); the
   genesis bound's own date comparison `0x2e07e93`, V71..V74, C18 and R20..R22 (review fix,
-  this update).
+  `fcc70df016`); the tree form of the pending map, T01..T76, C19..C21 and L01..L06 (this
+  update).
 - Claim status: observations from interpreting the target bytes with stubbed callees. Helper
   names (chrono `signed_duration_since`, time addition) and the packed date encoding are
   inferences that the executed helpers and the `.rodata` table support.
 - Scope: `0x2e07a00..0x2e08745` (3,397 B, FDE-exact) from entry, with the drift helper
   `0x1567ba0` and `0x162a290`, the time addition `0x1570f30` with `0x15ed960`, `0x162a9a0` and
   `0x16290d0`, the vote data builder `0x59608b0`, the block clone `0x2e32e60`, the ancestor
-  walk `0x2e20b00`, the signed vote wrapper `0x2786530`, the queue push `0x2e223f0` and the
-  pending ring search `0x24c5ba0` (477 B, FDE-exact) executed. Recording stubs stand in for
-  hashing (`0x57e8d40`), signing (`0x1588750`), the stake set lookup (`0x595e5c0`),
-  membership (`0x4d3e310`), proposer selection (`0x595cb30`), the lazy read `0x1560a40`,
-  the request helper `0x2e20050` (records the reason and hash, returns no message), drops,
-  `free` and `memcpy`; `memcmp` (GLOB_DAT slot `0x64dfb50`) is a byte comparison returning
-  -1, 0 or 1. Blocks carry no transactions, so the batch loops are not exercised (other
-  packets cover them). V01..V46, V71, V73 and V74 have a zero parent hash; V47..V70 and V72
-  link the candidate to one or two ancestors stored in the pending ring (or, in V65 and V70,
-  missing from it). The tree form of the pending map (`+0x2c0 = 0x8000000000000000`, lookup
-  `0x243cbb0`) is not exercised.
+  walk `0x2e20b00`, the signed vote wrapper `0x2786530`, the queue push `0x2e223f0`, the
+  pending ring search `0x24c5ba0` (477 B, FDE-exact) and, for the tree form, the B-tree
+  iterator `0x238f9a0` (555 B) and lookup `0x243cbb0` (202 B, both FDE-exact) executed.
+  Recording stubs stand in for hashing (`0x57e8d40`), signing (`0x1588750`), the stake set
+  lookup (`0x595e5c0`), membership (`0x4d3e310`), proposer selection (`0x595cb30`), the lazy
+  read `0x1560a40`, the request helper `0x2e20050` (records the reason and hash, returns no
+  message), drops, `free` and `memcpy`; `memcmp` (GLOB_DAT slot `0x64dfb50`) is a byte
+  comparison returning -1, 0 or 1. Blocks carry no transactions, so the batch loops are not
+  exercised (other packets cover them). V01..V46, V71, V73 and V74 have a zero parent hash;
+  V47..V70 and V72 link the candidate to one or two ancestors stored in the pending ring
+  (or, in V65 and V70, missing from it). T01..T74 repeat V01..V74 with the pending map in
+  its tree form (`+0x2c0 = 0x8000000000000000`, one leaf); T75 and T76 repeat V68 and V65
+  over a two-level tree with filler blocks (`tree.tsv`).
 
 ## Reproduce
 
@@ -32,7 +35,7 @@ Python 3.12.3, Capstone 5.0.7 (decoder in `tools/x86_115.py`), rustc/cargo 1.95.
 
 ```sh
 p=research/work-items/RE-008-node115-vote-time-emulation
-python3 $p/verify.py            # re-derives facts.tsv, vote.tsv, controls.tsv; fails on drift
+python3 $p/verify.py            # re-derives the four TSV files; fails on drift
 python3 $p/verify.py --print    # the vote table only
 cargo +1.95.0 test --offline --locked --manifest-path src/node115-consensus/Cargo.toml \
   --test vote_time_vectors
@@ -40,7 +43,7 @@ python3 $p/rust_controls.py     # 22 model mutations, each must fail the replay
 (cd $p && sha256sum -c MANIFEST.sha256)
 ```
 
-`verify.py --write` regenerates the three TSV files. The binary is only read. The shared
+`verify.py --write` regenerates the four TSV files. The binary is only read. The shared
 decoder stops at `shld r/m64, r64, cl` in `0x15ed960` and `movmskps r32, xmm` (`0f 50 c1`) in
 `0x2e20b00`, and the shared machine refuses the 32-bit `cvtsi2sd` (`f2 0f 2a c6`) at
 `0x1567bcd`. `verify.py` handles exactly these three sites locally and lists them in
@@ -135,16 +138,47 @@ against `0xf6401a:0:0`).
    second edge with equal times) and ends at a parent on the committed round without looking
    up its own parent (V70, `p`, whose grandparent is missing). A wrapped ring (V66, capacity
    2, head 1) and a parent key below the candidate's (V67) give V47's result.
+8. Tree form (`tree.tsv`). Three sites compare `+0x2c0` with `0x8000000000000000` and take the
+   ring path only when it differs (`facts.tsv` `dispatch`): the candidate scan (`jne`
+   `0x2e07aa6`; the tree path builds an iterator at `rsp+0x80`, std's `btree_map::Iter` by its
+   shape, from root `+0x2c8`, height `+0x2d0` and length `+0x2d8` and calls `0x238f9a0` at
+   `0x2e07cc3`), the parent lookup (`jne` `0x2e07e5d`; `0x243cbb0(state+0x2c8, hash)` at
+   `0x2e07e6e` returns the block or 0) and `0x2e20b00` (called with `state+0xb8` at
+   `0x2e0808b`; `jne` `0x2e20c50` on `+0x208` of it, else its own inlined B-tree search with
+   `memcmp` at `0x2e20ca3`). A node holds up to 11 keys of 32 bytes from `+0x0`, the parent
+   pointer at `+0x160`, 0x178-byte blocks from `+0x168`, the u16 parent index at `+0x1190`, the
+   u16 key count at `+0x1192` and, in an internal node, edges from `+0x1198`: the displacements
+   of sixteen instructions in the three routines (`facts.tsv` `node_*` rows) give these
+   offsets. The emulated nodes follow them, with the root's parent None. All 76 tree vectors
+   end exactly as their ring vectors (exit, time comparison order, last voted round, earliest
+   vote time, drift, message and every stub call); no tree vector reaches `0x24c5ba0` (`via`
+   column), and `verify.py` also requires that no ring vector reaches `0x238f9a0`, `0x243cbb0`
+   or `0x2e20c6c`. T75 (13 blocks) and T76 (12) put a filler key in the root: the scan descends
+   edge 0, climbs back through the parent pointer and index to the root and descends edge 1
+   before it reaches the candidate; the lookups of `0x77` and `0x22` (in `0x243cbb0` and
+   `0x2e20b00`) descend edges 1 and 0, and T76's absent `0x77` fails in the leaf below the root
+   and goes to the request with reason 4, as V65 does. The model's `pending_blocks`
+   (`BTreeMap<[u8; 32], PendingBlockHeader>`, `voting.rs`) has no form, so the Rust replay of
+   the 74 ring vectors also stands for the tree vectors; `vote.tsv` and the replay are
+   unchanged.
 
-`controls.tsv`: eighteen single-instruction mutations each change 1 to 47 vector outcomes:
+`controls.tsv`: twenty-one single-instruction mutations each change 2 to 133 vector
+outcomes (the counts include the tree vectors):
 signed and unsigned comparisons of the pacing gate, the equal-time pass, the last voted
 bound, the strict time order (genesis and parent equality, C05), the inclusive 3.5 s bound,
 the pacing byte sense, the timeout byte, the next leader offset, the non-finite branch of
 `0x1567ba0`, the leap-second rule and the leap-day table address of `0x162a290`, the date
 signedness of the parent order (C13 at `0x2e07f08`: V59, V60) and, separately, of the
 genesis bound (C18 at `0x2e07e93`: V71, V72), the second and nanosecond signedness the two
-share (C14: V63, V73; C15: V64, V74), the ring search result flag (C16: 24 vectors) and the
-direction of the binary search step in `0x24c5ba0` (C17: V67..V69).
+share (C14: V63, V73; C15: V64, V74), the ring search result flag (C16: 24 vectors), the
+direction of the binary search step in `0x24c5ba0` (C17: V67..V69), the two form dispatches
+(C19 `jne` -> `je` at `0x2e07e5d`: 51 vectors of both forms; C20 at `0x2e07aa6`: 133) and the
+search direction of `0x243cbb0` (C21 `cmp $1` -> `cmp $-1` at `0x243cc32`: 24 tree vectors).
+Six model controls (L01..L06) move one node field of the emulated tree each (keys, blocks,
+key count, parent pointer, parent index, edges) and each changes at least one tree vector;
+the last four change only T75 and T76 (in a single leaf an unwritten key count reads as
+`0xa5a5`, and both the lookups and the scan, which stops at the map length `+0x2d8`, still
+meet the stored keys first).
 
 Correction (review of `f20daf2ba1` and `fa3c1d496d`): those commits gave the genesis bound as
 a (signed date, second, nanosecond) comparison and said C13..C17 pin the date signedness, but
@@ -213,8 +247,9 @@ their retained `trace.log` and `compare.log` unchanged.
 
 ## Results and limitations
 
-- 74/74 vectors run to a classified exit; 18/18 target mutations are detected. V01..V70 keep
-  their earlier results.
+- 74/74 vectors run to a classified exit; 76/76 tree-form vectors equal their ring vectors;
+  21/21 target mutations and 6/6 layout controls are detected. V01..V74 keep their earlier
+  results.
 - Rust: 74/74 vectors replayed through `try_vote` with matching exits, round state, calls and
   votes (34 votes, V38 included; each writes the earliest vote time, 33 change it and V02
   rewrites the epoch); all 46 emulated drift values match bit for bit; 22/22 model mutations
@@ -222,10 +257,11 @@ their retained `trace.log` and `compare.log` unchanged.
 - The vote message is returned in `VoteEmitted`, not queued in `RoundState::outbound`.
 - Stubs stand in for hashing, signing, the stake set, membership, proposer selection and the
   request helper, so their own semantics are not checked here; the hashing stub returns the
-  same digest for every block, so ancestors are linked by ring key. Batches and the tree form
-  of the pending map (`0x243cbb0`, the B-tree iterator `0x238f9a0`) are not exercised. No
-  byte-window registration or progress gate is claimed.
+  same digest for every block, so ancestors are linked by ring key. Batches are not
+  exercised. The emulated trees have at most two levels and are built directly, not by
+  insertions, so splits, merges and the conversion between the two forms are not covered.
+  No byte-window registration or progress gate is claimed.
 
-Next question: does the tree form of the pending map (`+0x2c0 = 0x8000000000000000`: the
-candidate scan through `0x238f9a0`, the parent lookup `0x243cbb0` and the inline B-tree
-search of `0x2e20b00`) give the same results on V47..V70?
+Next question: with transaction hashes in the candidate block, what does the per-hash check
+`0x2e1f740(state+0xb8, hash)` at `0x2e07db3` decide, and where does its exit `0x2e07f73`
+lead?

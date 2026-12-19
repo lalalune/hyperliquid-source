@@ -7,15 +7,18 @@ The captured binary is never executed: tools/x86_115.py interprets the bytes of 
 and of the helpers listed in EXECUTED (the drift helper 0x1567ba0 with chrono's
 signed_duration_since 0x162a290, the time addition 0x1570f30 with its three helpers, the
 vote data builder 0x59608b0, the block clone 0x2e32e60, the ancestor walk 0x2e20b00, the
-signed vote wrapper 0x2786530, the queue push 0x2e223f0 and the pending ring search
-0x24c5ba0). Every other callee is a recording stub; memcmp (GLOB_DAT slot 0x64dfb50) is served
-by a byte comparison. The state starts from the constructor values of 0x2e1b6b0: earliest
-vote time (+0xb90) and clock (+0xb9c) at 1970-01-01 00:00:00 (0xf6401a, 0, 0) unless a vector
-overrides them. Vectors V47..V70 add ancestors to the pending ring, so the parent time order
-at 0x2e07eeb..0x2e07f48 runs on real lookups; V71..V74 put the genesis bound (its own date
+signed vote wrapper 0x2786530, the queue push 0x2e223f0, the pending ring search 0x24c5ba0,
+and for the tree form of the pending map the B-tree iterator 0x238f9a0 and lookup 0x243cbb0).
+Every other callee is a recording stub; memcmp (GLOB_DAT slot 0x64dfb50) is served by a byte
+comparison. The state starts from the constructor values of 0x2e1b6b0: earliest vote time
+(+0xb90) and clock (+0xb9c) at 1970-01-01 00:00:00 (0xf6401a, 0, 0) unless a vector overrides
+them. Vectors V47..V70 add ancestors to the pending ring, so the parent time order at
+0x2e07eeb..0x2e07f48 runs on real lookups; V71..V74 put the genesis bound (its own date
 comparison at 0x2e07e93) on a negative date and on out-of-range second and nanosecond fields.
-The default mode re-derives facts.tsv, vote.tsv and controls.tsv and fails on any difference;
---write regenerates them.
+T01..T74 repeat V01..V74 with the pending map in its tree form (+0x2c0 = 0x8000000000000000,
+one leaf), T75 and T76 repeat V68 and V65 over a two-level tree with ten filler blocks; each
+must end exactly as its ring vector. The default mode re-derives facts.tsv, vote.tsv,
+tree.tsv and controls.tsv and fails on any difference; --write regenerates them.
 """
 from __future__ import annotations
 
@@ -36,6 +39,7 @@ VOTE, VOTE_END = 0x2E07A00, 0x2E08745
 HASH, ANCESTORS, CLONE, SIGNED_VOTE, PUSH = 0x57E8D40, 0x2E20B00, 0x2E32E60, 0x2786530, 0x2E223F0
 DROP_SET, DROP_JUSTIFICATION, DROP_ERROR = 0x246FA80, 0x2DFC290, 0x2DFA490
 SEARCH_RING, REQUEST = 0x24C5BA0, 0x2E20050  # ring binary search (executed), request (stub)
+TREE_NEXT, SEARCH_TREE = 0x238F9A0, 0x243CBB0  # B-tree Iter::next and get (both executed)
 DRIFT_CMP = 0x2E0849C  # ucomisd .rodata 0x459518, xmm0
 PARENT_CMP, GENESIS_CMP = 0x2E07EEB, 0x2E07E7D  # the two entries of the time comparison
 SLOTS = {  # slot -> R_X86_64_RELATIVE target
@@ -58,13 +62,13 @@ SLOTS = {  # slot -> R_X86_64_RELATIVE target
     0x64DF830: 0x1680C10,  # overflow panic
 }
 EXECUTED = frozenset({0x1567BA0, 0x162A290, 0x1570F30, 0x15ED960, 0x162A9A0, 0x16290D0, 0x59608B0,
-                      ANCESTORS, CLONE, SIGNED_VOTE, PUSH, SEARCH_RING})
+                      ANCESTORS, CLONE, SIGNED_VOTE, PUSH, SEARCH_RING, TREE_NEXT, SEARCH_TREE})
 MEMCPY_SLOT, MEMCMP_SLOT = 0x64DF508, 0x64DFB50  # imported symbols, no RELATIVE record
 MEMCPY_MARK, MEMCMP_MARK = x.MARK_BASE + 0x500, x.MARK_BASE + 0x600
 DRIFT_LIMIT, PACING_F64, NANOS_F64, ABS_MASK = 0x459518, 0x459038, 0x458D50, 0x450180
 YEAR_DELTAS, FALLBACK_TIME = 0x46BCAA, 0x4679D0
 NONE_QC = 0x8000000000000001  # justification tag of a QC block (+0x18) and empty extra QC (+0xa8)
-TREE = 0x8000000000000000  # signature collection tag of an empty tree form
+TREE = 0x8000000000000000  # tree-form tag: QC signature collection (+0x20) and pending map (+0x2c0)
 U64 = (1 << 64) - 1
 
 STATE = x.HEAP_BASE + 0x10000
@@ -72,11 +76,40 @@ STATE_SIZE = 0x1000
 RING = x.HEAP_BASE + 0x20000
 QUEUE = x.HEAP_BASE + 0x30000
 STAKE_SET = x.HEAP_BASE + 0x38000
+NODES = x.HEAP_BASE + 0x40000  # B-tree nodes of the tree form, NODE_STRIDE apart
+NODE_STRIDE = 0x1200  # an internal node is 0x1198 + 12 edges * 8 = 0x11f8 bytes
 QUEUE_CAP = 4
 SELF = bytes(range(0x31, 0x31 + 20))
 OTHER = bytes(range(0x61, 0x61 + 20))
 BLOCK_KEY = bytes([0x4B]) * 32
 ELEMENT = 0x198  # ring element: 32-byte key, then the 0x178-byte block
+# B-tree node of the tree form (std LeafNode / InternalNode for 32-byte keys and 0x178-byte
+# blocks, B = 6): the field offsets the executed code reads, see LAYOUT_SITES.
+LAYOUT = {"keys": 0x0, "parent": 0x160, "vals": 0x168, "parent_idx": 0x1190, "len": 0x1192, "edges": 0x1198}
+NODE_CAPACITY = 11
+LAYOUT_SITES = [  # (va, instruction bytes, field, what the displacement or immediate gives)
+    (0x243CBDC, "440fb7a692110000", "len", "movzwl 0x1192(%rsi): key count of the node searched"),
+    (0x243CC09, "ba20000000", "keys", "memcmp length 0x20; the next key is node+0x20 (0x243cc05)"),
+    (0x243CBE4, "4c8d76f0", "vals", "node-0x10 plus 0x178 per key compared: values from node+0x168"),
+    (0x243CC21, "4981c678010000", "vals", "value stride 0x178"),
+    (0x243CC58, "488bb4ee98110000", "edges", "movq 0x1198(%rsi,%rbp,8): the child left of key idx"),
+    (0x238F9CB, "0fb78a92110000", "len", "key count of the front leaf"),
+    (0x238FA10, "488b9298110000", "edges", "edge 0 on the descent to the first leaf"),
+    (0x238FAA0, "488b8a60010000", "parent", "parent pointer on the ascent (None: unwrap panic)"),
+    (0x238FAB3, "0fb78290110000", "parent_idx", "u16 index of the node in its parent"),
+    (0x238FACF, "4881c2a0110000", "edges", "edge idx+1 at node+0x1198+8*(idx+1)"),
+    (0x238FB71, "4869d078010000", "vals", "value stride 0x178"),
+    (0x238FB78, "48c1e005", "keys", "key stride 0x20"),
+    (0x238FB82, "4881c268010000", "vals", "values from node+0x168"),
+    (0x2E20C6C, "410fb7ac2492110000", "len", "0x2e20b00's own B-tree search: key count"),
+    (0x2E20C75, "4d8d6c24f0", "vals", "0x2e20b00's own B-tree search: node-0x10, then +0x178"),
+    (0x2E20CFF, "4d8ba4dc98110000", "edges", "0x2e20b00's own B-tree search: child edge"),
+]
+DISPATCH_SITES = [  # (va, bytes, what): ring form unless +0x2c0 holds TREE
+    (0x2E07AA6, "752b", "candidate scan: jne to the ring iterator, else 0x238f9a0 at 0x2e07cc3"),
+    (0x2E07E5D, "753f", "parent lookup: jne to 0x24c5ba0 at 0x2e07ea6, else 0x243cbb0 at 0x2e07e6e"),
+    (0x2E20C50, "0f85ba000000", "0x2e20b00: jne to 0x24c5ba0 at 0x2e20d1a, else its own B-tree search"),
+]
 
 EPOCH = 0xF6401A  # 1970-01-01 as year << 13 | ordinal << 4 | flags
 D_2026_12_16 = 2026 << 13 | 350 << 4 | 0o12
@@ -184,8 +217,8 @@ class LocalMachine(x.Machine):
 
 
 class Run:
-    def __init__(self, img, case, patches=None):
-        self.img, self.case, self.events = img, case, []
+    def __init__(self, img, case, patches=None, layout=LAYOUT):
+        self.img, self.case, self.events, self.layout, self.height = img, case, [], layout, None
         m = LocalMachine(img, patches)
         m.drift_bits = None
         m.order = []
@@ -289,11 +322,12 @@ def cases():
     of the block's QC; time: packed block time at block +0x110; chain: the ancestors the
     parent hashes link, nearest first (empty: zero parent hash); ring: (capacity, head) of the
     pending ring, None for the default; stake/member/timed_out/proposer: stub answers and the
-    byte at +0x8d0."""
+    byte at +0x8d0; form: the pending map's ring or tree form (tree_cases); fill: filler
+    blocks that are neither candidates nor ancestors."""
     epoch = (EPOCH, 0, 0)
     base = dict(cur=10, voted=9, committed=8, zero=8, min=epoch, clock=T0, pacing=1,
                 qc=(9, 8, 7), time=T0, chain=(), ring=None, stake=True, member=True, timed_out=0,
-                proposer="other")
+                proposer="other", form="ring", fill=0)
     d16, d17 = D_2026_12_16, D_2026_12_17
     leap = (d16, 86_399, 1_500_000_000)  # 23:59:60.5
     m1 = (D_YEAR_M1, 0, 0)
@@ -408,6 +442,20 @@ def cases():
     return [(ident, {**base, **over}) for ident, over in rows]
 
 
+def tree_cases():
+    """(id, ring vector it must equal, case): every ring vector again with the pending map in
+    its tree form (one leaf), then V68 with 10 and V65 with 11 filler blocks (keys 0x30..),
+    13 and 12 blocks, over a two-level tree whose root key is a filler: the scan descends
+    edge 0, climbs back to the root and descends edge 1 before it reaches the candidate 0x4b;
+    the lookups of 0x77 and of 0x22 descend edges 1 and 0, and V65's absent 0x77 fails in a
+    leaf below the root."""
+    ring = dict(cases())
+    rows = [("T" + ident[1:], ident, {**case, "form": "tree"}) for ident, case in ring.items()]
+    rows += [("T75", "V68", {**ring["V68"], "form": "tree", "fill": 10}),
+             ("T76", "V65", {**ring["V65"], "form": "tree", "fill": 11})]
+    return rows
+
+
 def put_time(mem, at, t):
     mem.write(at, 4, t[0])
     mem.write(at + 4, 4, t[1])
@@ -447,12 +495,45 @@ def put_block(mem, block, qc_rounds, parent, time):
 
 
 def ring_elements(c):
-    """(key, QC rounds, parent hash, time) of the candidate and every stored ancestor."""
+    """(key, QC rounds, parent hash, time) of the candidate, every stored ancestor and the
+    fillers (QC round 1, so never a candidate, and a zero parent hash)."""
     chain = c["chain"]
     link = [bytes([a["key"]]) * 32 for a in chain] + [bytes(32)]
     rows = [(BLOCK_KEY, c["qc"], link[0], c["time"])]
     rows += [(link[i], a["qc"], link[i + 1], a["time"]) for i, a in enumerate(chain) if not a["absent"]]
+    rows += [(bytes([0x30 + i]) * 32, (1, 0, 0), bytes(32), T0) for i in range(c["fill"])]
+    keys = [row[0] for row in rows]
+    require(len(set(keys)) == len(keys), "distinct keys")
     return sorted(rows, key=lambda row: row[0])
+
+
+def build_tree(mem, elements, layout):
+    """Write the tree form's nodes: one leaf for up to 11 blocks, otherwise a root holding the
+    middle block over two leaves of at least five (std's B = 6 bounds). Children record their
+    parent and index; the root's parent is None and its parent index is left unwritten (std
+    leaves it uninitialized). Returns (root, height)."""
+    def fill(at, rows, parent, idx):
+        mem.write(at + layout["parent"], 8, parent)
+        if parent:
+            mem.write(at + layout["parent_idx"], 2, idx)
+        mem.write(at + layout["len"], 2, len(rows))
+        for i, (key, qc_rounds, parent_hash, time) in enumerate(rows):
+            mem.put_bytes(at + layout["keys"] + 0x20 * i, key)
+            put_block(mem, at + layout["vals"] + 0x178 * i, qc_rounds, parent_hash, time)
+
+    root = NODES
+    if len(elements) <= NODE_CAPACITY:
+        fill(root, elements, 0, 0)
+        return root, 0
+    mid = len(elements) // 2
+    halves = (elements[:mid], elements[mid + 1:])
+    require(all(5 <= len(h) <= NODE_CAPACITY for h in halves), "two-level tree bounds")
+    fill(root, elements[mid:mid + 1], 0, 0)
+    for i, rows in enumerate(halves):
+        leaf = NODES + (i + 1) * NODE_STRIDE
+        fill(leaf, rows, root, i)
+        mem.write(root + layout["edges"] + 8 * i, 8, leaf)
+    return root, 1
 
 
 def setup(run):
@@ -467,26 +548,35 @@ def setup(run):
     w(STATE + 0xBD4, 1, c["pacing"])
     w(STATE + 0x8D0, 1, c["timed_out"])
     mem.put_bytes(STATE + 0xBC0, SELF)
+    # Outbound queue at +0x3c0: capacity, buffer, length.
+    w(STATE + 0x3C0, 8, QUEUE_CAP)
+    w(STATE + 0x3C8, 8, QUEUE)
+    w(STATE + 0x3D0, 8, 0)
+    elements = ring_elements(c)
+    if c["form"] == "tree":
+        # Pending blocks at +0x2c0 in the tree form: the tag, then root, height and length.
+        root, height = build_tree(mem, elements, run.layout)
+        w(STATE + 0x2C0, 8, TREE)
+        w(STATE + 0x2C8, 8, root)
+        w(STATE + 0x2D0, 8, height)
+        w(STATE + 0x2D8, 8, len(elements))
+        run.height = height
+        return
     # Pending blocks at +0x2c0 in the ring form: capacity, buffer, head, length. Elements are
     # sorted by key in logical order; logical i sits at physical (head + i) mod capacity.
-    elements = ring_elements(c)
     cap, head = c["ring"] or (max(2, len(elements)), 0)
     w(STATE + 0x2C0, 8, cap)
     w(STATE + 0x2C8, 8, RING)
     w(STATE + 0x2D0, 8, head)
     w(STATE + 0x2D8, 8, len(elements))
-    # Outbound queue at +0x3c0: capacity, buffer, length.
-    w(STATE + 0x3C0, 8, QUEUE_CAP)
-    w(STATE + 0x3C8, 8, QUEUE)
-    w(STATE + 0x3D0, 8, 0)
     for i, (key, qc_rounds, parent, time) in enumerate(elements):
         at = RING + (head + i) % cap * ELEMENT
         mem.put_bytes(at, key)
         put_block(mem, at + 0x20, qc_rounds, parent, time)
 
 
-def run_case(img, ident, case, patches=None):
-    run = Run(img, case, patches)
+def run_case(img, ident, case, patches=None, layout=LAYOUT):
+    run = Run(img, case, patches, layout)
     setup(run)
     mem = run.m.memory
     before = mem.bytes_at(STATE, STATE_SIZE)
@@ -520,7 +610,14 @@ def run_case(img, ident, case, patches=None):
     out["order"] = ",".join(run.m.order) or "-"
     out["exit"] = classify(run.m.seen)
     out["events"] = run.events
+    out["height"] = run.height
+    out["via"] = ",".join("%#x" % va for va in MAP_CODE if va in run.m.seen) or "-"
     return out
+
+
+# Map code a vector reaches: the B-tree iterator and lookup, 0x2e20b00's own B-tree search
+# (its key count load), and the ring search.
+MAP_CODE = (TREE_NEXT, SEARCH_TREE, 0x2E20C6C, SEARCH_RING)
 
 
 EXITS = [  # (label, first address that the path must reach, first address it must not reach)
@@ -570,20 +667,57 @@ def fmt_ring(c):
     return "%d/%d" % (cap, head)
 
 
-def vote_table(img, patches=None):
+OUTCOME = COLUMNS[COLUMNS.index("exit"):]  # what a tree vector must share with its ring vector
+
+
+def outcome(img, ident, c, patches=None, layout=LAYOUT):
+    """The outcome columns of one run, plus the map code reached; a halt fills the columns."""
+    try:
+        out = run_case(img, ident, c, patches, layout)
+        fields = describe(out)
+        return tuple(fields[k] for k in OUTCOME), out["via"], out["height"]
+    except (x.Halt, x.Panicked, x.EvidenceError, Mismatch) as exc:
+        return (("halt",) + ("-",) * (len(OUTCOME) - 2)
+                + (type(exc).__name__ + ":" + str(exc)[:60].replace(" ", "_"),)), "-", None
+
+
+def vote_table(img, patches=None, via=None):
     rows = []
     for ident, c in cases():
         head = (ident, str(c["cur"]), str(c["voted"]), str(c["committed"]), str(c["zero"]), fmt_time(c["min"]),
                 fmt_time(c["clock"]), str(c["pacing"]), "%d:%d:%d" % c["qc"], fmt_time(c["time"]),
                 fmt_chain(c["chain"]), fmt_ring(c),
                 "ok" if c["stake"] else "err", str(int(c["member"])), str(c["timed_out"]), c["proposer"])
-        try:
-            fields = describe(run_case(img, ident, c, patches))
-            rows.append(head + tuple(fields[k] for k in COLUMNS[len(head):]))
-        except (x.Halt, x.Panicked, x.EvidenceError, Mismatch) as exc:
-            rows.append(head + ("halt",) + ("-",) * (len(COLUMNS) - len(head) - 2)
-                        + (type(exc).__name__ + ":" + str(exc)[:60].replace(" ", "_"),))
+        fields, reached, _ = outcome(img, ident, c, patches)
+        rows.append(head + fields)
+        if via is not None:
+            via[ident] = reached
     return rows
+
+
+TREE_COLUMNS = ("id", "ring_vector", "blocks", "height", "via") + OUTCOME
+
+
+def tree_table(img, patches=None, layout=LAYOUT):
+    rows = []
+    for ident, mirror, c in tree_cases():
+        fields, reached, height = outcome(img, ident, c, patches, layout)
+        rows.append((ident, mirror, str(len(ring_elements(c))), "-" if height is None else str(height), reached)
+                    + fields)
+    return rows
+
+
+def check_tree(table, tree, via):
+    """Every tree vector ends as its ring vector; each form reaches only its own map code."""
+    ring = {row[0]: row[COLUMNS.index("exit"):] for row in table}
+    for row in tree:
+        ident, mirror, reached = row[0], row[1], row[4]
+        require(row[5:] == ring[mirror], f"{ident}: differs from {mirror}")
+        require("%#x" % SEARCH_RING not in reached, f"{ident}: ring search in the tree form")
+        require("%#x" % TREE_NEXT in reached or row[5] in ("pacing", "voted", "committed"),
+                f"{ident}: B-tree iterator not reached")
+    for ident, reached in via.items():
+        require(all("%#x" % va not in reached for va in MAP_CODE[:3]), f"{ident}: tree code in the ring form")
 
 
 CONTROLS = [
@@ -605,18 +739,38 @@ CONTROLS = [
     ("C16", 0x2E07EAD, "0f85", "0f84", "the ring search result read inverted: found parents missing"),
     ("C17", 0x24C5C8F, "4d0f4fec", "4d0f4cec", "cmovg->cmovl: the ring binary search halves the wrong way"),
     ("C18", 0x2E07E93, "400f9ec6", "400f96c6", "setle->setbe: unsigned date in the genesis bound"),
+    ("C19", 0x2E07E5D, "753f", "743f", "jne->je: the parent lookup dispatch reads each form as the other"),
+    ("C20", 0x2E07AA6, "752b", "742b", "jne->je: the candidate scan dispatch reads each form as the other"),
+    ("C21", 0x243CC32, "3c01", "3cff", "cmp $1->$-1: 0x243cbb0 descends on Greater and walks on Less"),
+]
+# Model controls: each inferred node field moved by 8 bytes (16 for the edges) must change a
+# tree vector, so every offset of LAYOUT is load-bearing in tree.tsv.
+LAYOUT_CONTROLS = [
+    ("L01", "keys", 0x8, "keys written 8 bytes later"),
+    ("L02", "vals", 0x8, "values written at +0x170"),
+    ("L03", "len", -0x2, "key count written at +0x1190"),
+    ("L04", "parent", -0x8, "parent pointer written at +0x158"),
+    ("L05", "parent_idx", 0x4, "parent index written at +0x1194"),
+    ("L06", "edges", 0x10, "edges written from +0x11a8"),
 ]
 
 
-def control_table(img, base):
+def control_table(img, base, tree):
     rows = []
     for ident, va, old, new, label in CONTROLS:
         got = bytes(img.blob[img.offset(va):img.offset(va) + len(old) // 2]).hex()
         require(got == old, f"{ident}: original bytes at {va:#x} are {got}")
         patches = {va + i: b for i, b in enumerate(bytes.fromhex(new))}
         changed = [a[0] for a, b in zip(base, vote_table(img, patches)) if a != b]
+        changed += [a[0] for a, b in zip(tree, tree_table(img, patches)) if a != b]
         require(changed, f"{ident}: mutation not detected")
         rows.append((ident, f"{va:#x}", old, new, label, str(len(changed)), ",".join(changed)))
+    for ident, field, delta, label in LAYOUT_CONTROLS:
+        layout = {**LAYOUT, field: LAYOUT[field] + delta}
+        changed = [a[0] for a, b in zip(tree, tree_table(img, layout=layout)) if a != b]
+        require(changed, f"{ident}: layout change not detected")
+        rows.append((ident, "model", "%s+%#x" % (field, LAYOUT[field]), "%s+%#x" % (field, layout[field]), label,
+                     str(len(changed)), ",".join(changed)))
     return rows
 
 
@@ -672,12 +826,21 @@ def static_facts(img):
                  "(y+3)/4-(y+99)/100+(y+399)/400"))
     rows.append(("fallback", f"{FALLBACK_TIME:#x}",
                  img.blob[img.offset(FALLBACK_TIME):img.offset(FALLBACK_TIME) + 12].hex(), "-", "-"))
+    for va, raw, field, what in LAYOUT_SITES:
+        got = bytes(img.blob[img.offset(va):img.offset(va) + len(raw) // 2]).hex()
+        require(got == raw, f"layout site {va:#x}: {got}")
+        rows.append(("node_" + field, f"{va:#x}", raw, "%#x" % LAYOUT[field], what))
+    for va, raw, what in DISPATCH_SITES:
+        got = bytes(img.blob[img.offset(va):img.offset(va) + len(raw) // 2]).hex()
+        require(got == raw, f"dispatch site {va:#x}: {got}")
+        rows.append(("dispatch", f"{va:#x}", raw, "%#x" % TREE, what))
     return rows
 
 
 FILES = {
     "facts.tsv": ("kind", "a", "b", "c", "d"),
     "vote.tsv": COLUMNS,
+    "tree.tsv": TREE_COLUMNS,
     "controls.tsv": ("id", "va", "original", "patched", "mutation", "changed_vectors", "vector_ids"),
 }
 
@@ -689,14 +852,18 @@ def render(header, rows):
 def derive(img, with_controls=True):
     LOCAL_SITES.clear()
     with local_forms():
-        table = vote_table(img)
+        via = {}
+        table = vote_table(img, via=via)
         for row in table:
             require(row[COLUMNS.index("exit")] != "halt", f"{row[0]} halted: {row[-1]}")
+        tree = tree_table(img)
+        check_tree(table, tree, via)
         local = [("local_decode", f"{va:#x}", raw, f"{op}/{width}", f"{a} {b}")
                  for va, (raw, op, width, a, b) in sorted(LOCAL_SITES.items())]
-        controls = control_table(img, table) if with_controls else []
+        controls = control_table(img, table, tree) if with_controls else []
     return {"facts.tsv": render(FILES["facts.tsv"], static_facts(img) + local),
             "vote.tsv": render(FILES["vote.tsv"], table),
+            "tree.tsv": render(FILES["tree.tsv"], tree),
             "controls.tsv": render(FILES["controls.tsv"], controls)}
 
 
@@ -720,7 +887,8 @@ def main():
         elif not path.exists() or path.read_text(encoding="utf-8") != text:
             print(f"MISMATCH {name}")
             status = 1
-    print(f"vote vectors {len(texts['vote.tsv'].splitlines()) - 1}; controls "
+    print(f"vote vectors {len(texts['vote.tsv'].splitlines()) - 1}; tree-form vectors "
+          f"{len(texts['tree.tsv'].splitlines()) - 1} equal to their ring vectors; controls "
           f"{len(texts['controls.tsv'].splitlines()) - 1} detected")
     print("OK" if status == 0 else "FAILED")
     return status

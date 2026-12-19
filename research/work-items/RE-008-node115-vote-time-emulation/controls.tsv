@@ -1,19 +1,28 @@
 id	va	original	patched	mutation	changed_vectors	vector_ids
-C01	0x2e07a20	0f9c	0f92	setl->setb: unsigned date comparison in the pacing gate	2	V08,V59
-C02	0x2e07a31	0f92	0f9c	setb->setl: signed second comparison in the pacing gate	1	V10
-C03	0x2e07a42	73	77	jae->ja: an equal clock no longer passes the pacing gate	9	V01,V02,V06,V15,V16,V46,V58,V60,V71
-C04	0x2e07a75	0f86	0f82	jbe->jb: a current round equal to the last voted round passes	1	V11
-C05	0x2e07f2f	77	73	ja->jae: an equal time passes the genesis bound and the parent order	4	V15,V48,V55,V69
-C06	0x2e084a4	0f87	0f83	ja->jae: a drift of exactly 3.5 s is rejected	5	V21,V23,V25,V27,V30
-C07	0x2e0854d	0f85	0f84	pacing byte sense inverted for the earliest vote time	34	V01,V02,V06,V07,V08,V16,V21,V23,V25,V27,V30,V32,V34,V35,V36,V37,V38,V39,V40,V42,V47,V50,V51,V52,V53,V54,V57,V58,V59,V62,V66,V67,V68,V70
-C08	0x2e08463	00	01	timeout byte compared with 1	47	V01,V02,V06,V07,V08,V16,V20,V21,V22,V23,V24,V25,V26,V27,V28,V29,V30,V31,V32,V33,V34,V35,V36,V37,V38,V39,V40,V41,V42,V43,V44,V45,V46,V47,V50,V51,V52,V53,V54,V57,V58,V59,V62,V66,V67,V68,V70
-C09	0x2e084e8	02	01	next leader round is the QC round plus 1	34	V01,V02,V06,V07,V08,V16,V21,V23,V25,V27,V30,V32,V34,V35,V36,V37,V38,V39,V41,V42,V47,V50,V51,V52,V53,V54,V57,V58,V59,V62,V66,V67,V68,V70
-C10	0x1567bfc	7c	7d	jl->jge: every finite drift becomes 0.0	25	V01,V02,V16,V21,V22,V23,V24,V25,V26,V27,V28,V29,V30,V31,V32,V33,V35,V36,V37,V38,V43,V44,V45,V46,V50
-C11	0x162a37b	01	00	no forward leap-second adjustment in 0x162a290	2	V30,V31
-C12	0x162a2e3	c3	c4	leap-day table at 0x46bcaa read one entry later	2	V43,V45
-C13	0x2e07f08	400f9ec6	400f96c6	setle->setbe: unsigned date order against the parent	2	V59,V60
-C14	0x2e07f14	400f96c6	400f9ec6	setbe->setle: signed second order in the time comparison	2	V63,V73
-C15	0x2e07f2f	77	7f	ja->jg: signed nanosecond order in the time comparison	2	V64,V74
+C01	0x2e07a20	0f9c	0f92	setl->setb: unsigned date comparison in the pacing gate	4	V08,V59,T08,T59
+C02	0x2e07a31	0f92	0f9c	setb->setl: signed second comparison in the pacing gate	2	V10,T10
+C03	0x2e07a42	73	77	jae->ja: an equal clock no longer passes the pacing gate	18	V01,V02,V06,V15,V16,V46,V58,V60,V71,T01,T02,T06,T15,T16,T46,T58,T60,T71
+C04	0x2e07a75	0f86	0f82	jbe->jb: a current round equal to the last voted round passes	2	V11,T11
+C05	0x2e07f2f	77	73	ja->jae: an equal time passes the genesis bound and the parent order	8	V15,V48,V55,V69,T15,T48,T55,T69
+C06	0x2e084a4	0f87	0f83	ja->jae: a drift of exactly 3.5 s is rejected	10	V21,V23,V25,V27,V30,T21,T23,T25,T27,T30
+C07	0x2e0854d	0f85	0f84	pacing byte sense inverted for the earliest vote time	69	V01,V02,V06,V07,V08,V16,V21,V23,V25,V27,V30,V32,V34,V35,V36,V37,V38,V39,V40,V42,V47,V50,V51,V52,V53,V54,V57,V58,V59,V62,V66,V67,V68,V70,T01,T02,T06,T07,T08,T16,T21,T23,T25,T27,T30,T32,T34,T35,T36,T37,T38,T39,T40,T42,T47,T50,T51,T52,T53,T54,T57,T58,T59,T62,T66,T67,T68,T70,T75
+C08	0x2e08463	00	01	timeout byte compared with 1	95	V01,V02,V06,V07,V08,V16,V20,V21,V22,V23,V24,V25,V26,V27,V28,V29,V30,V31,V32,V33,V34,V35,V36,V37,V38,V39,V40,V41,V42,V43,V44,V45,V46,V47,V50,V51,V52,V53,V54,V57,V58,V59,V62,V66,V67,V68,V70,T01,T02,T06,T07,T08,T16,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,T46,T47,T50,T51,T52,T53,T54,T57,T58,T59,T62,T66,T67,T68,T70,T75
+C09	0x2e084e8	02	01	next leader round is the QC round plus 1	69	V01,V02,V06,V07,V08,V16,V21,V23,V25,V27,V30,V32,V34,V35,V36,V37,V38,V39,V41,V42,V47,V50,V51,V52,V53,V54,V57,V58,V59,V62,V66,V67,V68,V70,T01,T02,T06,T07,T08,T16,T21,T23,T25,T27,T30,T32,T34,T35,T36,T37,T38,T39,T41,T42,T47,T50,T51,T52,T53,T54,T57,T58,T59,T62,T66,T67,T68,T70,T75
+C10	0x1567bfc	7c	7d	jl->jge: every finite drift becomes 0.0	50	V01,V02,V16,V21,V22,V23,V24,V25,V26,V27,V28,V29,V30,V31,V32,V33,V35,V36,V37,V38,V43,V44,V45,V46,V50,T01,T02,T16,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T35,T36,T37,T38,T43,T44,T45,T46,T50
+C11	0x162a37b	01	00	no forward leap-second adjustment in 0x162a290	4	V30,V31,T30,T31
+C12	0x162a2e3	c3	c4	leap-day table at 0x46bcaa read one entry later	4	V43,V45,T43,T45
+C13	0x2e07f08	400f9ec6	400f96c6	setle->setbe: unsigned date order against the parent	4	V59,V60,T59,T60
+C14	0x2e07f14	400f96c6	400f9ec6	setbe->setle: signed second order in the time comparison	4	V63,V73,T63,T73
+C15	0x2e07f2f	77	7f	ja->jg: signed nanosecond order in the time comparison	4	V64,V74,T64,T74
 C16	0x2e07ead	0f85	0f84	the ring search result read inverted: found parents missing	24	V47,V48,V49,V50,V51,V52,V53,V54,V55,V56,V57,V58,V59,V60,V61,V62,V63,V64,V66,V67,V68,V69,V70,V72
 C17	0x24c5c8f	4d0f4fec	4d0f4cec	cmovg->cmovl: the ring binary search halves the wrong way	3	V67,V68,V69
-C18	0x2e07e93	400f9ec6	400f96c6	setle->setbe: unsigned date in the genesis bound	2	V71,V72
+C18	0x2e07e93	400f9ec6	400f96c6	setle->setbe: unsigned date in the genesis bound	4	V71,V72,T71,T72
+C19	0x2e07e5d	753f	743f	jne->je: the parent lookup dispatch reads each form as the other	51	V47,V48,V49,V50,V51,V52,V53,V54,V55,V56,V57,V58,V59,V60,V61,V62,V63,V64,V66,V67,V68,V69,V70,V72,T47,T48,T49,T50,T51,T52,T53,T54,T55,T56,T57,T58,T59,T60,T61,T62,T63,T64,T65,T66,T67,T68,T69,T70,T72,T75,T76
+C20	0x2e07aa6	752b	742b	jne->je: the candidate scan dispatch reads each form as the other	133	V01,V02,V06,V07,V08,V15,V16,V17,V18,V19,V20,V21,V22,V23,V24,V25,V26,V27,V28,V29,V30,V31,V32,V33,V34,V35,V36,V37,V38,V39,V40,V41,V42,V43,V44,V45,V46,V47,V48,V49,V50,V51,V52,V53,V54,V55,V56,V57,V58,V59,V60,V61,V62,V63,V64,V65,V66,V67,V68,V69,V70,V71,V72,V73,V74,T01,T02,T06,T07,T08,T14,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,T46,T47,T48,T49,T50,T51,T52,T53,T54,T55,T56,T57,T58,T59,T60,T61,T62,T63,T64,T65,T66,T67,T68,T69,T70,T71,T72,T73,T74,T75,T76
+C21	0x243cc32	3c01	3cff	cmp $1->$-1: 0x243cbb0 descends on Greater and walks on Less	24	T47,T48,T49,T50,T51,T52,T53,T54,T55,T56,T57,T58,T59,T60,T61,T62,T63,T64,T66,T68,T69,T70,T72,T75
+L01	model	keys+0x0	keys+0x8	keys written 8 bytes later	25	T47,T48,T49,T50,T51,T52,T53,T54,T55,T56,T57,T58,T59,T60,T61,T62,T63,T64,T66,T67,T68,T69,T70,T72,T75
+L02	model	vals+0x168	vals+0x170	values written at +0x170	67	T01,T02,T06,T07,T08,T15,T16,T17,T18,T19,T20,T21,T22,T23,T24,T25,T26,T27,T28,T29,T30,T31,T32,T33,T34,T35,T36,T37,T38,T39,T40,T41,T42,T43,T44,T45,T46,T47,T48,T49,T50,T51,T52,T53,T54,T55,T56,T57,T58,T59,T60,T61,T62,T63,T64,T65,T66,T67,T68,T69,T70,T71,T72,T73,T74,T75,T76
+L03	model	len+0x1192	len+0x1190	key count written at +0x1190	2	T75,T76
+L04	model	parent+0x160	parent+0x158	parent pointer written at +0x158	2	T75,T76
+L05	model	parent_idx+0x1190	parent_idx+0x1194	parent index written at +0x1194	2	T75,T76
+L06	model	edges+0x1198	edges+0x11a8	edges written from +0x11a8	2	T75,T76
