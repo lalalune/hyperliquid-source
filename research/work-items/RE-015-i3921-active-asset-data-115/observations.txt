@@ -1,0 +1,46 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# FDE extents
+FDE 0x2f00c30..0x2f018b9
+FDE 0x2eff4f0..0x2eff89b
+FDE 0x2f13e00..0x2f13fab
+FDE 0x2ec45d0..0x2ec4772
+FDE 0x2ec25a0..0x2ec27b4
+FDE 0x2ec2ac0..0x2ec2c40
+FDE 0x2f061b0..0x2f063ed
+FDE 0x2ebdee0..0x2ebe13c
+FDE 0x2ebfd30..0x2ebfeb0
+# arm 13 of the selector table 0x642598 copies the 0x68-byte payload at reply +8
+arm 13 -> 0x2f011d5
+0x2f011d5 498b4668 mov rax, qword ptr [r14 + 0x68] ; last payload word
+0x2f0121f e8cce2ffff call 0x2eff4f0 ; activeAssetData reply constructor
+0x2eff541 e8ba480100 call 0x2f13e00 ; body writer
+# writer 0x2f13e00: key, payload offset
+0x2f13e37 488d4b50 lea rcx, [rbx + 0x50] ; user [u8; 20] at +0x50
+0x2f13e4c e87f07fbff call 0x2ec45d0 ; address field
+0x2f13e76 4889d9 mov rcx, rbx ; coin String at +0
+0x2f13e79 e822e7faff call 0x2ec25a0 ; string field
+0x2f13e92 488d4b18 lea rcx, [rbx + 0x18] ; leverage at +0x18
+0x2f13ea7 e814ecfaff call 0x2ec2ac0 ; leverage field (0x2f061b0)
+0x2f13ec0 488d4b28 lea rcx, [rbx + 0x28] ; maxTradeSzs (f64, f64) at +0x28
+0x2f13ed0 ba0b000000 mov edx, 0xb ; key length
+0x2f13ed5 e806a0faff call 0x2ebdee0 ; pair field
+0x2f13eea 488d4b38 lea rcx, [rbx + 0x38] ; availableToTrade (f64, f64) at +0x38
+0x2f13efa ba10000000 mov edx, 0x10 ; key length
+0x2f13eff e8dc9ffaff call 0x2ebdee0 ; pair field
+0x2f13f10 4883c348 add rbx, 0x48 ; markPx f64 at +0x48
+0x2f13f28 e803befaff call 0x2ebfd30 ; f64 field
+0x459fa4 literal 'user'
+0x459ec0 literal 'coin'
+0x458f18 literal 'leverage'
+0x644263 literal 'maxTradeSzs'
+0x452e70 literal 'availableToTrade'
+0x64426e literal 'markPx'
+# interpreted: 6 activeAssetData replies (arm 13)
+{"user":"0x5ac99df645f3414876c816caa18b2d234024b487","coin":"ETH","leverage":{"type":"cross","value":20},"maxTradeSzs":["12.5","3.25"],"availableToTrade":["1000.5","250.25"],"markPx":"2500.25"}
+mutant 0x2f13e3a 0x50->0x48 rejected
+mutant 0x2f13e95 0x18->0x20 rejected
+mutant 0x2f13ec3 0x28->0x30 rejected
+mutant 0x2f13eed 0x38->0x30 rejected
+mutant 0x2f13f13 0x48->0x40 rejected
+mutant 0x2f13ed1 0x0b->0x0a rejected
+mutant 0x2f13efb 0x10->0x0f rejected

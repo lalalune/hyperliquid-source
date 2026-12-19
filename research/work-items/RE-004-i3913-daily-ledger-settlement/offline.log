@@ -1,0 +1,80 @@
+$ python3 -B research/work-items/RE-004-i3913-daily-ledger-settlement/verify.py
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "fdes_checked": 14,
+ "instruction_facts": 96,
+ "names": [
+  "0x3c2e3f6 0x7b9f2d cls",
+  "0x3c2e45f 0x7b9f30 scl",
+  "0x3c2e4c8 0x7b9f33 ftr",
+  "0x3bfd196 0x7baa2c token_fees_collected"
+ ],
+ "twin_instructions": 650,
+ "twin_differences": {
+  "same": 594,
+  "branch": 0,
+  "rip": 25,
+  "disp": 15,
+  "call": 1,
+  "target": 15
+ },
+ "dataflow": [
+  "0x4489b71 rdx def@0x4489b3e",
+  "0x4489d83 rdx def@0x4489b3e",
+  "0x3c10834 rdx def@0x3c1064e",
+  "0x3c10bc9 rdx def@0x3c1064e",
+  "0x3c1af32 rdx entry:rdx",
+  "0x3c1b0fb rdx entry:rdx",
+  "0x3c1b29b rdx entry:rdx",
+  "0x3c1b315 rdx entry:rdx",
+  "0x3c1af2a [rsp+0x8] unknown",
+  "0x54c80cf rbx entry:rdi",
+  "0x54c85b5 rsi entry:rdi",
+  "0x54c74cf rbx entry:rdi",
+  "0x54c79b5 rsi entry:rdi",
+  "0x2bedbb5 rsi entry:rdi"
+ ],
+ "cases": 58,
+ "functions_run_as_target_code": 26,
+ "distinct_instructions_run": 2417,
+ "instructions_run_in": {
+  "0x34bc6e0": 299,
+  "0x355e0f0": 298,
+  "0x36e4e90": 36,
+  "0x370a7b0": 40,
+  "0x3886390": 61,
+  "0x3906900": 148,
+  "0x3cd7aa0": 167,
+  "0x3db50f0": 99,
+  "0x3ddb620": 155,
+  "0x3e25990": 135,
+  "0x3f14bc0": 62,
+  "0x43bbbf0": 24,
+  "0x43bbe90": 24,
+  "0x43bd550": 44,
+  "0x4549480": 53,
+  "0x455aff0": 65,
+  "0x455cfe0": 16,
+  "0x45615f0": 16,
+  "0x4576560": 20,
+  "0x4da6840": 34,
+  "0x4dc0cd0": 54,
+  "0x54c6f10": 216,
+  "0x54c7b10": 216,
+  "0x57e9f40": 49,
+  "0x57f47c0": 66,
+  "0x580cf10": 20
+ },
+ "controls_detected": "10 of 10",
+ "outputs_sha256": "b18977773f1e961bcf37199f28aebbd686b0be8c58d18b459b53d3737a945d99",
+ "cases_tsv_sha256": "4529425956a20a15bfa0d4668003c014e16ff27eb7cc8c9185f67e01a3d71b0f"
+}
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/Cargo.toml --test daily_settlement_emulation
+
+running 2 tests
+test tag_two_never_touches_the_ledger_and_tag_bit_zero_decides_the_destination ... ok
+test rust_settlement_reproduces_the_interpreted_cases ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

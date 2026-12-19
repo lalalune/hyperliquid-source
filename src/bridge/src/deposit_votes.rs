@@ -86,6 +86,9 @@ pub struct DepositTracker {
     pub entries: BTreeMap<EthEventKey, DepositEntry>,
     /// The `f64` at `Bridge2 +0x50`. Where #115 sets it is not known.
     pub member_fraction: f64,
+    /// The `f64` at `Bridge2 +0x58`, written as `hsc.i` after `member_fraction` (`hsc.q`) by
+    /// `0x420ccf0` (RE-011-i3917-bridge-state-rmp). No read of it is known.
+    pub hsc_i: f64,
 }
 
 /// `0x41f7c40`: a fraction of zero needs no member votes. Otherwise the

@@ -27,3 +27,12 @@ and Capstone 5.0.7
 
     python3 research/work-items/RE-001-i3906-vec-signed-capacities/verify.py
     PYTHONPATH=tests python3 -m unittest test_vec_signed_capacities_115
+
+## Isolating each guard
+
+The all-plain control does not test whether the first field could also
+be optional. Recompiling with just the first field optional flips only
+the opcode at +68 from JE to JLE. Making only the second or third field
+plain flips only +88 or +108 respectively from JLE to JE. Each comparison
+checks the entire non-relocated body, including the branch displacements.
+This distinguishes all three guard choices within the model.

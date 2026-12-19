@@ -3,7 +3,7 @@
 - Component ID: exchange (issue #3919, `begin_block` item).
 - Target release and full SHA-256: Linux x86-64 hl-node #115,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-- Source commit: origin/main after merged PR #12316 (oi-cap step copies). No
+- Source commit: origin/main with open PR #12316 (oi-cap step copies). No
   reference source.
 - Claim status: the guard, the book traversal order, which entries leave a
   book's `user_states`, the tree-to-ring change, which allocations are freed
@@ -20,11 +20,13 @@
   `in_worker` `0x5aac120` and join `0x59dce30` on a one-worker deque), run
   from the function entry with every other timed phase skipped, on the same
   day, up to the fan-out `0x54aeeef`.
-- Scope excluded: the split arms of the two drivers (`0x59eeab0`,
+- Also included: the same step inlined in begin_block copy `0x54b66b0`
+  (`0x54b8627..0x54b8b72`) and in the driver `0x2bdf8f0`
+  (`0x2be1831..0x2be1dbc`), each run as a segment on the original layout.
+- Scope excluded: the split arms of the drivers of `0x54a9c70` (`0x59eeab0`,
   `0x59ef100`, `0x59eef80` halt the run); real thread pools (only the
-  current worker exists; nothing is stolen); allocator failure; the copies of
-  this step in `0x54b66b0` and `0x2bdf8f0` (their visits are other closures,
-  e.g. `0x2425d20` / `0x2425870` of RE-006); everything else in begin_block.
+  current worker exists; nothing is stolen); allocator failure; everything
+  else in begin_block.
 
 ## Reproduce
 
@@ -33,7 +35,7 @@ executed.
 
 ```sh
 P=research/work-items/RE-008-node115-begin-block-prune-user-states
-python3 -B $P/verify.py --check          # about 6 s; writes nothing
+python3 -B $P/verify.py --check          # about 15 s; writes nothing
 cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --test begin_block_prune_user_states_115
 sha256sum -c $P/MANIFEST.sha256          # from the repository root
 ```
@@ -113,10 +115,27 @@ trees kept by 31 and 32 held slab users; rings of 40 and 49; three rows
    its own job back (`0x4e2cc90`) and runs it. The tree form passes an
    empty first slice and takes `0x5b3db60` instead.
 
+6. The other two hosts inline the same step on the original layout
+   (fields from `0x7c0` up at `-0xb70`): bucket `+0x4188/+0x4190`, perp
+   book rows `+0x3ac0`, spot books `+0x3ad8`. Copy `0x54b66b0` uses the
+   row driver `0x5b35340` with the same visits `0x5942dc0` / `0x5943f40`;
+   the driver `0x2bdf8f0` uses `0x29f89a0` / `0x29fb4b0` and the closures
+   `0x2425d20` (perp) / `0x2425870` (spot) of
+   [RE-006-user-states-prune-115](../RE-006-user-states-prune-115/), its
+   timer through the registry-entry copy `0x26d4660`. Run as a segment from
+   the label the oi-cap step's guard skips to (`rbx` = `[rsp+0x18]` = a
+   state block chosen by the script, time words at `rbx+0x60`) to the label
+   this step's guard skips to, each copy gives the same line as `0x54a9c70`
+   on all 37 cases. In `0x2bdf8f0` the ring-form cases run the joins
+   `0x2e41e50` / `0x2e41cf0` that RE-006 left unmodelled, so RE-006's rule
+   also holds for the ring form of its closures (on these cases). The
+   segment bounds are choices of the script, not function boundaries.
+
 ## Results
 
 37 cases, 68 books, all reach the fan-out; forms after: both. 74 functions
-of the target executed. Vectors sha256 `30d0a0f8...e756832` (full value in
+of the target executed in `0x54a9c70`'s runs. 37 of 37 segment runs of each
+other host give the same line. Vectors sha256 `30d0a0f8...e756832` (full value in
 `verify.log`).
 
 Rust: `exchange::begin_block::{prune_book_empty_user_states,
@@ -142,6 +161,10 @@ Controls in `verify.py`:
 | registry with one thread | `rows` | stops at a driver's join |
 | registry with one thread | `ring49` | same |
 | unchanged | `rows` | same |
+| `0x54b66b0`: `jbe 0x54b8744` inverted (step entry) | `guard-equal` | differs |
+| `0x54b66b0`: unchanged | `rows` | same |
+| `0x2bdf8f0`: `jbe 0x2be194e` inverted (step entry) | `guard-equal` | differs |
+| `0x2bdf8f0`: unchanged | `rows` | same |
 
 With one thread the ring collect of `ring49` splits and runs rayon's join
 code for real (`0x59ee850`, `0x59eed20`, `0x5446b60`, `0x5447230`,
@@ -156,7 +179,5 @@ No byte window, identity or gate change is claimed.
 
 ## Next question
 
-Run the next timed step of the same copy after `0x54ac215` (or the copies of
-this step in `0x54b66b0` and `0x2bdf8f0` on the original layout, with
-their own drivers and the closures `0x2425d20` / `0x2425870`) and compare
-with the line above.
+Run the next timed step of `0x54a9c70` after `0x54ac215` up to the fan-out
+`0x54aeeef`, or the fan-out itself with the same one-worker registry.

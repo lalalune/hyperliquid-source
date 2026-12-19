@@ -46,7 +46,7 @@ and negative evidence are unchanged.
 
 | FDE start | Role | Raw equal | Equal outside link fields | Fields | LSDA rows |
 | --- | --- | ---: | ---: | ---: | ---: |
-| 0x4784750 | conversion | 496/552 | 488/488 | 16 | 5 |
+| 0x4784750 | conversion | 495/552 | 488/488 | 16 | 5 |
 | 0x4784980 | Fn and FnMut | 56/56 | 56/56 | 0 | 0 |
 | 0x47832b0 | core FnOnce shim | 189/211 | 187/187 | 6 | 5 |
 | 0x47835b0 | core mutex drop | 162/188 | 156/156 | 8 | 4 |
@@ -76,6 +76,20 @@ Its independently compiled DailyLiner counterpart has 282 bytes versus
 all transitive helpers, CFI programs, full transport census and identity
 remain open. The next comparison needs the outer lock's drop order and
 value layout. The selected bodies do not change a gate.
+
+Rebuild on main (2026-12-19). net-utils now pins `serde_json =1.0.152`, so
+the original manifest no longer resolved `--locked`. `Cargo.toml` now patches
+`serde_json` to `src/global-constants/vendor/serde_json-1.0.152`, and the
+regenerated `Cargo.lock` differs only in that version (1.0.154 to 1.0.152).
+At origin/main `4d6d4d4bf8` two passes give the same executable (SHA-256
+`ea813f2c…`). All five bodies remain equal outside link fields, with the same
+sizes, relocation offsets, kinds and LSDA rows. The link layout moved: source
+addresses, addends and symbol hashes changed, and the bytes differ only inside
+relocation fields. One of those bytes, at offset 495 of `0x4784750`, now
+differs from the target, so the raw count is 495, not 496. `rebuilt.hex`,
+`records.json`, the three changed window digests in the shard and the two
+evidence pins were refreshed together. The previous values are in Git
+history. No window extent, owner or credit changed.
 
 ## Evidence
 

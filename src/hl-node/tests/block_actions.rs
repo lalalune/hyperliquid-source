@@ -416,6 +416,47 @@ fn user_to_multi_sig_signers_reads_the_tracker_after_a_restart() {
     server.stop();
 }
 
+/// `userRateLimit` reports the weight that each admitted action charged to its
+/// signer, five times over when expired (RE-012-i11361-action-usage-charge).
+#[test]
+fn user_rate_limit_counts_the_weight_of_each_admitted_action_after_a_restart() {
+    let dir = Dir::new("rate-limit");
+    let mut engine = dir.open();
+    let noop = signed(NOOP, NOW);
+    let rows = cancel(&[1, 2, 3], false);
+    let three = signed(&rows, NOW);
+    let expired = SignedAction { expires_after: Some(NOW - 1), ..noop };
+    place(&mut engine, signer(&three), 1, None);
+    open_accounts(&mut engine, &[noop, three, expired]);
+    let results = run(&mut engine, NOW, &[noop, three, expired]);
+    assert_eq!(results[0], ActionResult::Noop);
+    assert!(matches!(&results[1], ActionResult::Cancelled(rows) if rows.len() == 3));
+    assert_eq!(results[2], ActionResult::Rejected(0xd0));
+    // A refused nonce is not charged.
+    assert_eq!(run(&mut engine, NOW, &[noop]), [ActionResult::Rejected(0xcd)]);
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+
+    let config = HttpServerConfig {
+        bind_addr: ([127, 0, 0, 1], 0).into(),
+        serve_info: true,
+        serve_evm_rpc: false,
+    };
+    let server = LocalHttpServer::start(Arc::new(RwLock::new(dir.open())), config).unwrap();
+    let ask = |user: &Address| {
+        let body = format!(r#"{{"type":"userRateLimit","user":"{}"}}"#, format_hex_20(user));
+        let reply = http_post(server.local_addr(), "/info", &body).unwrap();
+        (reply.status_code, reply.body)
+    };
+    for (user, used) in [(signer(&noop), 1), (signer(&three), 3), (signer(&expired), 5), ([9; 20], 0)] {
+        let expected = format!(
+            r#"{{"cumVlm":"0.0","nRequestsUsed":{used},"nRequestsCap":10000,"nRequestsSurplus":0}}"#
+        );
+        assert_eq!(ask(&user), (200, expected));
+    }
+    server.stop();
+}
+
 /// Every reply of the interpreted #115 writer `0x2f19210`, byte for byte.
 #[test]
 fn the_multi_sig_signers_writer_matches_node_115() {

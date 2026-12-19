@@ -589,3 +589,144 @@ pub fn prune_book_empty_user_states(
     }
     true
 }
+
+/// A gas-auction slot (0x40 bytes at owner +0x3a00, +0x3a40, +0x3a80; the
+/// whole slot is absent when its first dword is 2). Field names describe how
+/// the restart uses the words; +0x30 is never read or written by the step.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct GasAuction {
+    /// Tag word +0 (1 = present) and +8.
+    pub amount: Option<u64>,
+    /// +0x10 (period) and +0x18 (last bucket).
+    pub bucket: Bucket,
+    /// +0x20
+    pub multiplier: u64,
+    /// +0x28, written by the restart.
+    pub value: u64,
+    /// +0x38
+    pub fallback: u64,
+}
+
+impl GasAuction {
+    /// The work 0x422d025..0x422d04e inside the timed wrapper 0x422cff0: a
+    /// present amount times the multiplier replaces the value unless the
+    /// product overflows (then the value is kept); with no amount the
+    /// fallback does. The tag word is cleared in both cases (the amount word
+    /// +8 is left as it was).
+    pub fn restart(&mut self) {
+        match self.amount.take() {
+            Some(amount) => {
+                if let Some(value) = amount.checked_mul(self.multiplier) {
+                    self.value = value;
+                }
+            }
+            None => self.value = self.fallback,
+        }
+    }
+}
+
+/// The step `gas_auction_restart` of begin_block 0x54a9c70
+/// (0x54ac215..0x54ac48d), also inlined at 0x54b8b72 (copy 0x54b66b0) and
+/// 0x2be1dbc (driver 0x2bdf8f0). The slots are visited +0x3a40, +0x3a00,
+/// +0x3a80 (indices 1, 0, 2 of the address-ordered array); each present slot
+/// advances its bucket on the argument time and calls the timed wrapper with
+/// the decision, which restarts the auction only when it is set. Returns the
+/// wrapper calls as (slot index, restarted).
+pub fn restart_gas_auctions(
+    slots: &mut [Option<GasAuction>; 3],
+    argument_time: ExchangeTime,
+) -> Vec<(usize, bool)> {
+    let millis = argument_time.unix_millis();
+    let mut calls = vec![];
+    for i in [1, 0, 2] {
+        if let Some(slot) = &mut slots[i] {
+            let restart = slot.bucket.advance(millis);
+            if restart {
+                slot.restart();
+            }
+            calls.push((i, restart));
+        }
+    }
+    calls
+}
+
+/// A token gas-auction row (0x50 bytes) of the list at owner +0x38e0
+/// (`Option<Vec<_>>`, absent when the capacity word is `i64::MIN`). The
+/// auction words are those of [`GasAuction`]; +0x30 indexes the spot token
+/// records (0x158 bytes, precision byte +0x49) behind owner +0x90.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TokenGasAuction {
+    pub auction: GasAuction,
+    /// +0x30
+    pub token: usize,
+    /// +0x40..+0x45
+    pub pending: [u8; 5],
+    /// +0x45..+0x4a
+    pub previous: [u8; 5],
+}
+
+/// One kept item of the collect 0x3d72dd0 (0x20 bytes): the row's position
+/// in the list, the five bytes moved to `previous`, and the amount divided
+/// by ten to the token's precision when the row had one.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TokenGasAuctionRow {
+    pub index: u64,
+    pub previous: [u8; 5],
+    pub amount: Option<f64>,
+}
+
+/// The bounds check of `l1/src/spot_meta.rs:119:33` (0x423090e / 0x3d732c6).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TokenIndexOutOfRange {
+    pub row: usize,
+    pub token: usize,
+}
+
+/// Ten to the `precision`, by repeated multiplication: the table at
+/// 0x7cab68 holds exactly these 256 values.
+fn ten_to(precision: u8) -> f64 {
+    (0..precision).fold(1.0_f64, |v, _| v * 10.0)
+}
+
+/// The collect 0x3d72dd0 run by begin_block 0x54a9c70 at 0x54ac527 (first
+/// kept row through 0x42306f0, the rest through its copy inlined at
+/// 0x3d72fd0). For each row in order: a present amount is scaled first
+/// (and its token index checked, also when the bucket does not move); the
+/// bucket advances on the argument time; the timed wrapper 0x422cff0 is
+/// called with the decision (`on_call`), and when set the auction restarts,
+/// `previous` takes `pending`, the first pending byte is cleared, and the row
+/// is kept. Rows before a failed index check keep their changes.
+pub fn restart_token_gas_auctions(
+    rows: &mut [TokenGasAuction],
+    argument_time: ExchangeTime,
+    precisions: &[u8],
+    mut on_call: impl FnMut(usize, bool),
+) -> Result<Vec<TokenGasAuctionRow>, TokenIndexOutOfRange> {
+    let millis = argument_time.unix_millis();
+    let mut kept = vec![];
+    for (i, row) in rows.iter_mut().enumerate() {
+        let amount = match row.auction.amount {
+            Some(amount) => {
+                let precision = *precisions.get(row.token).ok_or(TokenIndexOutOfRange {
+                    row: i,
+                    token: row.token,
+                })?;
+                Some(amount as f64 / ten_to(precision))
+            }
+            None => None,
+        };
+        let restart = row.auction.bucket.advance(millis);
+        on_call(i, restart);
+        if restart {
+            row.auction.restart();
+            row.previous = row.pending;
+            row.pending[0] = 0;
+            kept.push(TokenGasAuctionRow {
+                index: i as u64,
+                previous: row.previous,
+                amount,
+            });
+        }
+    }
+    Ok(kept)
+}

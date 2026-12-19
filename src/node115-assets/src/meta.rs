@@ -576,11 +576,11 @@ impl SpotMeta {
     }
 
     /// Build a `node115-spot-scalar-conversions::Metadata` view over this `SpotMeta`'s
-    /// base-token indices and `(sz_decimals, wei_decimals)` table.
+    /// quote-token indices and `(sz_decimals, wei_decimals)` table.
     pub fn to_scalar_conversion_tables(
         &self,
     ) -> (Vec<u64>, Vec<node115_spot_scalar_conversions::Decimals>) {
-        let pair_tokens = self.universe.iter().map(|p| p.base.0).collect();
+        let pair_tokens = self.universe.iter().map(|p| p.quote.0).collect();
         let tokens = self
             .tokens
             .iter()

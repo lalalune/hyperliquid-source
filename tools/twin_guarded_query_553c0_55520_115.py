@@ -27,7 +27,10 @@ research/work-items/RE-001-twin-guarded-query-553c0-55520-115/):
      (post-acquire region) and rethrows; the output stays zeroed.
 
 Pointers are opaque tokens in this model; only identity (None vs a
-token, and which token) is modelled, never addresses.
+token, and which token) is modelled, never addresses. A pointer slot
+holding the qword 0 is null however spelled (0 or a wide value
+wrapping to it), for the holder flag and for the returned pointer
+alike: probe_call frees nothing for such a spelling.
 """
 
 
@@ -132,7 +135,7 @@ def probe_call(holder, out, inner, key_struct, caller_arg, key16, pair16):
     pointer token, or None when nothing was freed.
     """
     guarded_query(holder, out, inner, key_struct, caller_arg, key16, pair16)
-    if out.ptr is not None:
+    if not _is_null(out.ptr):
         freed = out.ptr
         holder.freed.append(freed)
         return freed

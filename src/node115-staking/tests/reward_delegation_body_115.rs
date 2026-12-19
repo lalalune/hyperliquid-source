@@ -5,6 +5,9 @@
 //! Rows whose entry is 0x422abf0 start at the staged-reward distribution body and run through
 //! 0x3c37ae0 on target bytes; they go through `StagedRewardState::distribute_staged_rewards` and
 //! then `delegate_rewards` on the rows it returns.
+//! The second table, RE-008-i3928-reward-delegation-btree-emulation/vectors.tsv, runs the same
+//! chain with the +0x10, +0xd0, +0xf0, +0x110, +0x268, +0x288 maps and the inner maps as B-trees;
+//! the model holds `BTreeMap`s, so the same comparison applies (its `shapes` column is target-only).
 
 use std::collections::{BTreeMap, VecDeque};
 
@@ -22,6 +25,9 @@ const VECTORS: &str = include_str!(
     "../../../research/work-items/RE-008-i3928-reward-delegation-emulation/vectors.tsv"
 );
 const HEADER: &str = "case\tentry\tinputs\tresult\trows\ttags\tpost";
+const BTREE_VECTORS: &str = include_str!(
+    "../../../research/work-items/RE-008-i3928-reward-delegation-btree-emulation/vectors.tsv"
+);
 
 fn key(hex: &str) -> Address {
     [u8::from_str_radix(hex, 16).unwrap(); 20]
@@ -481,10 +487,9 @@ fn strip_shape(name: &str, post: &str) -> String {
     kept.join(";")
 }
 
-#[test]
-fn reward_delegation_body_matches_target_vectors() {
-    let mut lines = VECTORS.lines();
-    assert_eq!(lines.next(), Some(HEADER));
+fn replay(vectors: &str, header: &str, min: usize, min_e2e: usize) {
+    let mut lines = vectors.lines();
+    assert_eq!(lines.next(), Some(header));
     let mut count = 0;
     let mut e2e = 0;
     let mut failures = Vec::new();
@@ -492,7 +497,11 @@ fn reward_delegation_body_matches_target_vectors() {
         let cols: Vec<&str> = line.split('\t').collect();
         let out = run(cols[1], cols[2]);
         let target_post = strip_shape(cols[0], cols[6]);
-        let (want_post, got_post) = if UNMODELLED_NOTES.contains(&cols[0]) {
+        // B-tree rows are named <shape>_<ring case>; the ring case decides.
+        let unmodelled = UNMODELLED_NOTES
+            .iter()
+            .any(|n| cols[0] == *n || cols[0].ends_with(&format!("_{n}")));
+        let (want_post, got_post) = if unmodelled {
             assert_ne!(
                 cols[6].split(';').find(|kv| kv.starts_with("notes=")),
                 Some("notes=-"),
@@ -527,7 +536,7 @@ fn reward_delegation_body_matches_target_vectors() {
         e2e += usize::from(cols[1] == "0x422abf0");
     }
     assert!(
-        count >= 50 && e2e >= 15,
+        count >= min && e2e >= min_e2e,
         "only {count} vectors ({e2e} end to end)"
     );
     assert!(
@@ -536,4 +545,14 @@ fn reward_delegation_body_matches_target_vectors() {
         failures.len(),
         failures.join("\n")
     );
+}
+
+#[test]
+fn reward_delegation_body_matches_target_vectors() {
+    replay(VECTORS, HEADER, 50, 15);
+}
+
+#[test]
+fn reward_delegation_body_btree_maps_match_target_vectors() {
+    replay(BTREE_VECTORS, &format!("{HEADER}\tshapes"), 40, 10);
 }

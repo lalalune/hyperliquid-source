@@ -1,0 +1,33 @@
+$ python3 -B research/work-items/RE-008-i3928-reward-delegation-btree-emulation/emulate.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cases 49 (0x3c37ae0 x33, 0x422abf0 x16); delegation calls 168 (0x10b x13, 0x10c x6, 0x1a2 x142, 0x95 x7)
+large_tree rows equal to their large_ring twins: 12
+B-tree callees entered 20 of 20
+control vals_demotion_never          0x3cce710 0x20 -> 0x00: 22 rows changed
+control dlg_demotion_never           0x3cd4250 0x20 -> 0x00: 22 rows changed
+control dlg_inner_demotion_never     0x3cc7c70 0x20 -> 0x00: 17 rows changed
+control vals_inner_demotion_never    0x3ccd240 0x20 -> 0x00: 21 rows changed
+control pending_value_offset         0x3c35700 0xf0 -> 0xf8: 3 rows changed
+control runtime_value_offset         0x3c354ec 0xc8 -> 0xcc: 3 rows changed
+control active_value_offset          0x4225a8e 0xf0 -> 0xf8: 33 rows changed
+control active_order_inverted        0x3c350cd 0x9f -> 0x9c: 1 rows changed
+controls detected 8/8
+vectors.tsv matches
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test reward_delegation_body_115
+running 2 tests
+test reward_delegation_body_matches_target_vectors ... ok
+test reward_delegation_body_btree_maps_match_target_vectors ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+$ sh research/work-items/RE-008-i3928-reward-delegation-btree-emulation/mutants.sh
+key_ignores_flag: killed
+key_sum_wraps: killed
+key_total_overwritten: killed
+lockup_requested: killed
+profile_not_bypassed: killed
+debit_skipped: killed
+active_overflow_saturates: killed
+no_lockup_relocks: killed
+unmutated: pass
+$ python3 -B research/work-items/RE-008-i3928-reward-delegation-emulation/emulate.py | tail -2
+controls detected 11/11
+vectors.tsv matches

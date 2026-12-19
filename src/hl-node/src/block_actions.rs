@@ -191,6 +191,12 @@ impl ReplayLedger {
     pub(crate) fn time_ms(&self) -> u64 {
         self.time_ms
     }
+
+    /// Usage row +0x08 of `user`: the weight that every admitted action has
+    /// charged, five times over when expired (RE-012-i11361-action-usage-charge).
+    pub(crate) fn charged(&self, user: &Address) -> u64 {
+        self.usage.get(user).map_or(0, |usage| usage.weight)
+    }
 }
 
 fn selector(chain: ChainName) -> ChainSelector {
