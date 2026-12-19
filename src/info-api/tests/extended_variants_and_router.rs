@@ -13,12 +13,12 @@ use info_api::response::extended::{
     ActiveAssetDataSnapshot, ActiveLeverage, Aqav2InterestEntry, AssetAnnotationSnapshot,
     BorrowLendAmount, BorrowLendHealth, BorrowLendReserveStateSnapshot, BorrowLendTokenState,
     BorrowLendUserStateSnapshot, ClearinghouseStateReply, DailyUserVlmEntry, DelegationEntry, DeployAuctionStatusSnapshot,
-    FeeScheduleSnapshot, GossipPriorityAuctionStatusSnapshot, GovernanceVoteEntry,
+    FeeScheduleSnapshot, FeeTrialSnapshot, GossipPriorityAuctionStatusSnapshot, GovernanceVoteEntry,
     MarginSummaryReply, MarginTableSnapshot, MarginTierEntry, MultiSigSignersSnapshot, OutcomeDeployerEntry,
     OutcomeDeployerLimitsSnapshot, OutcomeMetaSnapshot, OutcomeQuestionEntry, OutcomeSpecEntry,
     OutcomeTemplateEntry, PerpDexLimitsSnapshot, PerpDexStatusSnapshot, SettledOutcomeQuestionRef,
     SettledOutcomeSnapshot, SettledQuestionSnapshot, SpotDeployStateSnapshot, SpotDeployTokenState,
-    StakingLinkStatus, SubAccount2Entry, SubAccountAbstraction, SubAccountEntry, UserFeesSnapshot, UserRateLimitSnapshot,
+    StakingDiscountTier, StakingLinkStatus, SubAccount2Entry, SubAccountAbstraction, SubAccountEntry, UserFeesSnapshot, UserRateLimitSnapshot,
     UserStarDexState, UserStarStateSnapshot, UserVaultEquityEntry, ValidatorL1VoteAction,
     ValidatorL1VoteEntry, VoteChoice,
 };
@@ -164,11 +164,20 @@ fn populated_extended_server() -> InfoApiServer {
             user_spot_cross_rate: "0.0006".into(),
             user_spot_add_rate: "0.0003".into(),
             active_referral_discount: "0.04".into(),
-            trial: Some("active".into()),
+            trial: Some(FeeTrialSnapshot {
+                perp_cross_base_rate: "0.0003".into(),
+                perp_add_base_rate: "0.0001".into(),
+                spot_cross_base_rate: "0.0005".into(),
+                spot_add_base_rate: "0.0002".into(),
+                end_timestamp: 1_716_000_000_000,
+            }),
             fee_trial_escrow: "100.0".into(),
             next_trial_available_timestamp: Some(1_715_000_000_000),
             staking_link: Some(StakingLinkStatus::TradingUser { staking_user: val }),
-            active_staking_discount: Some("0.1".into()),
+            active_staking_discount: StakingDiscountTier {
+                bps_of_max_supply: "0.5".into(),
+                discount: "0.1".into(),
+            },
         },
     );
 
@@ -521,11 +530,17 @@ fn all_32_extended_variants_emit_node115_wire_schemas() {
     assert!(uf.starts_with(r#"{"dailyUserVlm":[{"date":"2026-12-17""#));
     assert!(uf.contains(r#""feeSchedule":{"cross":"0.00045""#));
     assert!(uf.contains(r#""userCrossRate":"0.00035""#));
-    assert!(uf.contains(r#""trial":"active""#));
+    // #115 writes the trial as an object and the staking discount as {bpsOfMaxSupply, discount}
+    // (RE-012-i11361-user-fees-reply).
+    assert!(uf.contains(
+        r#""trial":{"perpCrossBaseRate":"0.0003","perpAddBaseRate":"0.0001","spotCrossBaseRate":"0.0005","spotAddBaseRate":"0.0002","endTimestamp":1716000000000}"#
+    ));
+    assert!(uf.ends_with(
+        r#""activeStakingDiscount":{"bpsOfMaxSupply":"0.5","discount":"0.1"}}"#
+    ));
     assert!(uf.contains(&format!(
         r#""stakingLink":{{"type":"tradingUser","stakingUser":"{val}"}}"#
     )));
-    assert!(uf.ends_with(r#","activeStakingDiscount":"0.1"}"#));
 
     // 8. userRateLimit
     assert_eq!(

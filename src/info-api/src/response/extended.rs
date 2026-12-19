@@ -566,9 +566,15 @@ pub fn sub_accounts2_json(rows: Option<&[SubAccount2Entry]>) -> String {
     out
 }
 
+// 7. UserFees (`jt[21]`, `0x2ef9110` -> `0x2ed6f70` + `0x2ed7620` + `0x2ed7210` + `0x2ed73c0`)
 // ============================================================================
-// 7. UserFees (`jt[21]`, `0x2ed6f70` + `0x2ed7620` + `0x2ed7210` + `0x2ed73c0`)
-// ============================================================================
+//
+// Layout and text from `RE-012-i11361-user-fees-reply`, which interpreted the #115 selector arm 21
+// on five payloads: every key is always written (`0x2ed6f70` has no skip test); `trial`,
+// `nextTrialAvailableTimestamp` and `stakingLink` are `null` when empty; `feeSchedule` carries
+// `tiers` {`vip`, `mm`} and `stakingDiscountTiers`; `activeStakingDiscount` is always the object
+// `{bpsOfMaxSupply, discount}`. Decimal fields hold the node's quoted f64 text; `date` holds
+// chrono's `NaiveDate` text (`0x1628bc0`).
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DailyUserVlmEntry {
@@ -578,13 +584,49 @@ pub struct DailyUserVlmEntry {
     pub exchange: String,
 }
 
+/// `feeSchedule.tiers.vip` row (0x28 bytes in #115, writer `0x2ed6b50`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct VipFeeTier {
+    pub ntl_cutoff: String,
+    pub cross: String,
+    pub add: String,
+    pub spot_cross: String,
+    pub spot_add: String,
+}
+
+/// `feeSchedule.tiers.mm` row (0x10 bytes, writer `0x2ed6a30`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MmFeeTier {
+    pub maker_fraction_cutoff: String,
+    pub add: String,
+}
+
+/// `stakingDiscountTiers` row and `activeStakingDiscount` (writer `0x2ed6910`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StakingDiscountTier {
+    pub bps_of_max_supply: String,
+    pub discount: String,
+}
+
+impl Default for StakingDiscountTier {
+    fn default() -> Self {
+        Self {
+            bps_of_max_supply: "0.0".to_string(),
+            discount: "0.0".to_string(),
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FeeScheduleSnapshot {
     pub cross: String,
     pub add: String,
     pub spot_cross: String,
     pub spot_add: String,
+    pub vip: Vec<VipFeeTier>,
+    pub mm: Vec<MmFeeTier>,
     pub referral_discount: String,
+    pub staking_discount_tiers: Vec<StakingDiscountTier>,
 }
 
 impl Default for FeeScheduleSnapshot {
@@ -594,9 +636,22 @@ impl Default for FeeScheduleSnapshot {
             add: "0.00015".to_string(),
             spot_cross: "0.0007".to_string(),
             spot_add: "0.0004".to_string(),
+            vip: Vec::new(),
+            mm: Vec::new(),
             referral_discount: "0.04".to_string(),
+            staking_discount_tiers: Vec::new(),
         }
     }
+}
+
+/// `trial` (writer `0x2ed6df0`): four quoted rates and a bare `endTimestamp`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FeeTrialSnapshot {
+    pub perp_cross_base_rate: String,
+    pub perp_add_base_rate: String,
+    pub spot_cross_base_rate: String,
+    pub spot_add_base_rate: String,
+    pub end_timestamp: u64,
 }
 
 /// Staking link enum matching `0x2ed73c0` (`RE-011-i3921-info-api-json-serializers-wave1-115`).
@@ -616,11 +671,11 @@ pub struct UserFeesSnapshot {
     pub user_spot_cross_rate: String,
     pub user_spot_add_rate: String,
     pub active_referral_discount: String,
-    pub trial: Option<String>,
+    pub trial: Option<FeeTrialSnapshot>,
     pub fee_trial_escrow: String,
     pub next_trial_available_timestamp: Option<u64>,
     pub staking_link: Option<StakingLinkStatus>,
-    pub active_staking_discount: Option<String>,
+    pub active_staking_discount: StakingDiscountTier,
 }
 
 impl Default for UserFeesSnapshot {
@@ -638,9 +693,31 @@ impl Default for UserFeesSnapshot {
             fee_trial_escrow: "0.0".to_string(),
             next_trial_available_timestamp: None,
             staking_link: None,
-            active_staking_discount: None,
+            active_staking_discount: StakingDiscountTier::default(),
         }
     }
+}
+
+/// `"key":"text"` pairs joined by commas, each value through `write_json_str`.
+fn quoted_fields(out: &mut String, fields: &[(&str, &str)]) {
+    for (i, (key, value)) in fields.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
+        }
+        out.push('"');
+        out.push_str(key);
+        out.push_str("\":");
+        write_json_str(out, value);
+    }
+}
+
+fn staking_discount_json(out: &mut String, t: &StakingDiscountTier) {
+    out.push('{');
+    quoted_fields(
+        out,
+        &[("bpsOfMaxSupply", &t.bps_of_max_supply), ("discount", &t.discount)],
+    );
+    out.push('}');
 }
 
 impl UserFeesSnapshot {
@@ -650,42 +727,92 @@ impl UserFeesSnapshot {
             if i != 0 {
                 out.push(',');
             }
-            out.push_str(r#"{"date":"#);
-            write_json_str(&mut out, &d.date);
-            out.push_str(r#","userCross":"#);
-            write_json_str(&mut out, &d.user_cross);
-            out.push_str(r#","userAdd":"#);
-            write_json_str(&mut out, &d.user_add);
-            out.push_str(r#","exchange":"#);
-            write_json_str(&mut out, &d.exchange);
+            out.push('{');
+            quoted_fields(
+                &mut out,
+                &[
+                    ("date", &d.date),
+                    ("userCross", &d.user_cross),
+                    ("userAdd", &d.user_add),
+                    ("exchange", &d.exchange),
+                ],
+            );
             out.push('}');
         }
-        out.push_str(r#"],"feeSchedule":{"cross":"#);
-        write_json_str(&mut out, &self.fee_schedule.cross);
-        out.push_str(r#","add":"#);
-        write_json_str(&mut out, &self.fee_schedule.add);
-        out.push_str(r#","spotCross":"#);
-        write_json_str(&mut out, &self.fee_schedule.spot_cross);
-        out.push_str(r#","spotAdd":"#);
-        write_json_str(&mut out, &self.fee_schedule.spot_add);
-        out.push_str(r#","referralDiscount":"#);
-        write_json_str(&mut out, &self.fee_schedule.referral_discount);
-        out.push_str(r#"},"userCrossRate":"#);
-        write_json_str(&mut out, &self.user_cross_rate);
-        out.push_str(r#","userAddRate":"#);
-        write_json_str(&mut out, &self.user_add_rate);
-        out.push_str(r#","userSpotCrossRate":"#);
-        write_json_str(&mut out, &self.user_spot_cross_rate);
-        out.push_str(r#","userSpotAddRate":"#);
-        write_json_str(&mut out, &self.user_spot_add_rate);
-        out.push_str(r#","activeReferralDiscount":"#);
-        write_json_str(&mut out, &self.active_referral_discount);
-        if let Some(trial) = &self.trial {
-            out.push_str(r#","trial":"#);
-            write_json_str(&mut out, trial);
+        let s = &self.fee_schedule;
+        out.push_str(r#"],"feeSchedule":{"#);
+        quoted_fields(
+            &mut out,
+            &[
+                ("cross", &s.cross),
+                ("add", &s.add),
+                ("spotCross", &s.spot_cross),
+                ("spotAdd", &s.spot_add),
+            ],
+        );
+        out.push_str(r#","tiers":{"vip":["#);
+        for (i, t) in s.vip.iter().enumerate() {
+            out.push_str(if i == 0 { "{" } else { ",{" });
+            quoted_fields(
+                &mut out,
+                &[
+                    ("ntlCutoff", &t.ntl_cutoff),
+                    ("cross", &t.cross),
+                    ("add", &t.add),
+                    ("spotCross", &t.spot_cross),
+                    ("spotAdd", &t.spot_add),
+                ],
+            );
+            out.push('}');
         }
-        out.push_str(r#","feeTrialEscrow":"#);
-        write_json_str(&mut out, &self.fee_trial_escrow);
+        out.push_str(r#"],"mm":["#);
+        for (i, t) in s.mm.iter().enumerate() {
+            out.push_str(if i == 0 { "{" } else { ",{" });
+            quoted_fields(
+                &mut out,
+                &[("makerFractionCutoff", &t.maker_fraction_cutoff), ("add", &t.add)],
+            );
+            out.push('}');
+        }
+        out.push_str("]},");
+        quoted_fields(&mut out, &[("referralDiscount", &s.referral_discount)]);
+        out.push_str(r#","stakingDiscountTiers":["#);
+        for (i, t) in s.staking_discount_tiers.iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            staking_discount_json(&mut out, t);
+        }
+        out.push_str("]},");
+        quoted_fields(
+            &mut out,
+            &[
+                ("userCrossRate", &self.user_cross_rate),
+                ("userAddRate", &self.user_add_rate),
+                ("userSpotCrossRate", &self.user_spot_cross_rate),
+                ("userSpotAddRate", &self.user_spot_add_rate),
+                ("activeReferralDiscount", &self.active_referral_discount),
+            ],
+        );
+        out.push_str(r#","trial":"#);
+        match &self.trial {
+            None => out.push_str("null"),
+            Some(t) => {
+                out.push('{');
+                quoted_fields(
+                    &mut out,
+                    &[
+                        ("perpCrossBaseRate", &t.perp_cross_base_rate),
+                        ("perpAddBaseRate", &t.perp_add_base_rate),
+                        ("spotCrossBaseRate", &t.spot_cross_base_rate),
+                        ("spotAddBaseRate", &t.spot_add_base_rate),
+                    ],
+                );
+                let _ = write!(out, r#","endTimestamp":{}}}"#, t.end_timestamp);
+            }
+        }
+        out.push(',');
+        quoted_fields(&mut out, &[("feeTrialEscrow", &self.fee_trial_escrow)]);
         out.push_str(r#","nextTrialAvailableTimestamp":"#);
         match self.next_trial_available_timestamp {
             Some(ts) => {
@@ -693,30 +820,27 @@ impl UserFeesSnapshot {
             }
             None => out.push_str("null"),
         }
-        if let Some(link) = &self.staking_link {
-            out.push_str(r#","stakingLink":"#);
-            match link {
-                StakingLinkStatus::Requested { staking_user } => {
-                    out.push_str(r#"{"type":"requested","stakingUser":"#);
-                    write_0x_addr(&mut out, staking_user);
-                    out.push('}');
-                }
-                StakingLinkStatus::TradingUser { staking_user } => {
-                    out.push_str(r#"{"type":"tradingUser","stakingUser":"#);
-                    write_0x_addr(&mut out, staking_user);
-                    out.push('}');
-                }
-                StakingLinkStatus::StakingUser { trading_user } => {
-                    out.push_str(r#"{"type":"stakingUser","tradingUser":"#);
-                    write_0x_addr(&mut out, trading_user);
-                    out.push('}');
-                }
+        out.push_str(r#","stakingLink":"#);
+        match &self.staking_link {
+            None => out.push_str("null"),
+            Some(StakingLinkStatus::Requested { staking_user }) => {
+                out.push_str(r#"{"type":"requested","stakingUser":"#);
+                write_0x_addr(&mut out, staking_user);
+                out.push('}');
+            }
+            Some(StakingLinkStatus::TradingUser { staking_user }) => {
+                out.push_str(r#"{"type":"tradingUser","stakingUser":"#);
+                write_0x_addr(&mut out, staking_user);
+                out.push('}');
+            }
+            Some(StakingLinkStatus::StakingUser { trading_user }) => {
+                out.push_str(r#"{"type":"stakingUser","tradingUser":"#);
+                write_0x_addr(&mut out, trading_user);
+                out.push('}');
             }
         }
-        if let Some(disc) = &self.active_staking_discount {
-            out.push_str(r#","activeStakingDiscount":"#);
-            write_json_str(&mut out, disc);
-        }
+        out.push_str(r#","activeStakingDiscount":"#);
+        staking_discount_json(&mut out, &self.active_staking_discount);
         out.push('}');
         out
     }
