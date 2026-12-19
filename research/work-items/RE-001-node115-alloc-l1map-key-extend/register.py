@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Write the registry shard for the windows in records.json and pin the evidence digests.
+
+  python3 -B research/work-items/RE-001-node115-alloc-l1map-key-extend/register.py          check only
+  python3 -B research/work-items/RE-001-node115-alloc-l1map-key-extend/register.py --write  rewrite names.json, shard and digests
+
+--write demangles the recorded symbols with GNU c++filt (Rust v0) into names.json; the check reads names.json.
+"""
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ITEM = "research/work-items/RE-001-node115-alloc-l1map-key-extend"
+SHARD = "research/byte-windows/dep-rust-alloc-l1map-key-extend.json"
+UNITS = {"u16": 16}
+
+
+def clean(name):
+    return re.sub(r"\[[0-9a-f]{1,16}\]", "", name).replace(": usize", "")
+
+
+def describe(name):
+    """Key and value stand-ins from a demangled Vec<&K>::extend_desugared over L1Map keys."""
+    m = re.fullmatch(r"<alloc::vec::Vec<&(.+?)>>::extend_desugared::<core::iter::adapters::map::Map<keyextend::l1_map::Iter<(.+), (.+)>, "
+                     r"keyextend::e\d+::\{closure#0\}>>", name)
+    if not m:
+        raise ValueError(name)
+    return m[2], m[3]
+
+
+def demangle(symbols):
+    out = subprocess.run(["c++filt"], input="\n".join(symbols) + "\n", capture_output=True, text=True, check=True).stdout
+    return dict(zip(symbols, [clean(x) for x in out.splitlines()]))
+
+
+def windows(root=Path(".")):
+    report = json.loads((root / ITEM / "records.json").read_text())
+    blob = (root / ITEM / "bodies.bin").read_bytes()
+    names = json.loads((root / ITEM / "names.json").read_text())
+    out = []
+    for i, r in enumerate(report["records"]):
+        f = report["functions"][r["function"]]
+        profile, symbol = f["symbol"].split(":", 1)
+        key, value = describe(names[symbol])
+        code = blob[f["source_offset"]:f["source_offset"] + f["length"]]
+        assert hashlib.sha256(code).hexdigest() == r["source_body_sha256"]
+        label = ("alloc (rustc 1.95.0 sysroot) Vec<&K>::extend_desugared over the keys of a foundation L1Map "
+                 "(map(|(k, _)| k)), stand-in key %s and value %s (48-byte rows), %d codegen units (0x%x)" % (key, value, UNITS[profile], r["start"]))
+        out.append({"id": "node115-alloc-l1map-key-extend-%x" % r["start"], "label": label,
+                    "component": "foundation", "dependency": "rust-alloc", "target": "node115",
+                    "start": r["start"], "end": r["end"], "target_body_sha256": r["target_body_sha256"],
+                    "source": {"path": ITEM + "/bodies.bin", "encoding": "binary", "offset": f["source_offset"],
+                               "length": f["length"], "body_sha256": r["source_body_sha256"]},
+                    "source_kind": "sysroot-crate rebuild",
+                    "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO Vec::extend_desugared of the key-extend probe (cargo, tikv-jemallocator 0.6.0) outside its relocation fields; exception tables are equal and every operand resolves consistently",
+                    "evidence": ITEM + "/records.json",
+                    "relocations": {"path": ITEM + "/records.json", "pointer": ["records", i, "relocations"]}})
+    return out
+
+
+def main():
+    if "--write" in sys.argv:
+        report = json.loads(Path(ITEM, "records.json").read_text())
+        symbols = sorted({f["symbol"].split(":", 1)[1] for f in report["functions"]})
+        Path(ITEM, "names.json").write_text(json.dumps(demangle(symbols), indent=1, sort_keys=True) + "\n")
+    shard = json.dumps({"schema_version": 1, "windows": windows()}, separators=(",", ":"), ensure_ascii=False) + "\n"
+    digests = {ITEM + "/records.json": hashlib.sha256(Path(ITEM, "records.json").read_bytes()).hexdigest(),
+               ITEM + "/bodies.bin": hashlib.sha256(Path(ITEM, "bodies.bin").read_bytes()).hexdigest()}
+    if "--write" in sys.argv:
+        Path(SHARD).write_text(shard)
+        reg = json.loads(Path("research/byte-windows.json").read_text())
+        if SHARD not in reg["shards"]:
+            reg["shards"].append(SHARD)
+        reg["evidence_sha256"].update(digests)
+        Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n")
+    reg = json.loads(Path("research/byte-windows.json").read_text())
+    assert Path(SHARD).read_text() == shard, "shard is stale"
+    assert SHARD in reg["shards"] and all(reg["evidence_sha256"].get(k) == v for k, v in digests.items())
+    print("windows", len(json.loads(shard)["windows"]), "bytes", sum(w["end"] - w["start"] for w in json.loads(shard)["windows"]), "shard ok")
+
+
+if __name__ == "__main__":
+    main()
