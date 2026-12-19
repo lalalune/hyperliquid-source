@@ -9,6 +9,7 @@ pub mod permissions;
 pub mod registry;
 pub mod scan;
 pub mod schema;
+pub mod schema_reader;
 pub mod sub_deployers;
 pub mod sweep;
 pub mod transfer;
