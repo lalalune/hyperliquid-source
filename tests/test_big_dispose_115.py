@@ -559,6 +559,60 @@ def test_vtables_and_typeinfo():
     check(m.CONTROL_COUNTS == 0x100000001, "control counts")
 
 
+def test_big_dispose_refuses_unresolvable_and_cyclic_shapes():
+    # A disposer address with no registered callable refuses
+    # before the flag clear or any disposer call lands, instead
+    # of a raw KeyError after earlier disposers ran.
+    mem = m.Memory()
+    ctrl = mem.alloc(0x48)
+    st = mem.alloc(0xE8)
+    mem.write_qword(ctrl + m.STATE_PTR_OFF, st)
+    mem.write_byte(st + m.STATE_FLAG, 1)
+    buf = mem.alloc(0x30)
+    for i, (arg, fn) in enumerate(((10, 0xAAAA), (20, 0xBBBB))):
+        mem.write_qword(buf + i * 16, arg)
+        mem.write_qword(buf + i * 16 + 8, fn)
+    mem.write_qword(st + m.STATE_PAIRS_BEGIN, buf)
+    mem.write_qword(st + m.STATE_PAIRS_END, buf + 0x20)
+    mem.write_qword(st + m.STATE_PAIRS_CAP, buf + 0x20)
+    mem.write_qword(st + m.STATE_STRING_LIST, st + m.STATE_STRING_LIST)
+    calls = []
+    try:
+        m.big_dispose(mem, ctrl, {0xAAAA: lambda a: calls.append(a)})
+        check("missing disposer fn refused", False)
+    except ValueError:
+        check("missing disposer fn refused", True)
+    check(calls == [], "refusal precedes every disposer call")
+    check(mem.read_byte(st + m.STATE_FLAG) == 1,
+          "refusal precedes the flag clear")
+    check(mem.freed == [], "refusal precedes every free")
+    # A cyclic string list refuses instead of walking forever.
+    mem.write_qword(st + m.STATE_FLAG, 0)
+    mem.write_qword(st + m.STATE_PAIRS_BEGIN, 0)
+    mem.write_qword(st + m.STATE_PAIRS_END, 0)
+    mem.write_qword(st + m.STATE_PAIRS_CAP, 0)
+    node = mem.alloc(0x30)
+    mem.write_qword(st + m.STATE_STRING_LIST, node)
+    mem.write_qword(node, node)
+    mem.write_qword(node + 0x10, node + 0x20)
+    try:
+        m.big_dispose(mem, ctrl, {})
+        check("cyclic string list refused", False)
+    except ValueError:
+        check("cyclic string list refused", True)
+    # An inverted pair range refuses instead of freeing a
+    # negative size.
+    mem.write_qword(st + m.STATE_STRING_LIST, st + m.STATE_STRING_LIST)
+    mem.write_qword(st + m.STATE_PAIRS_BEGIN, buf)
+    mem.write_qword(st + m.STATE_PAIRS_END, buf - 16)
+    mem.write_qword(st + m.STATE_PAIRS_CAP, buf - 16)
+    try:
+        m.big_dispose(mem, ctrl, {})
+        check("inverted pair range refused", False)
+    except ValueError:
+        check("inverted pair range refused", True)
+
+
 def main():
     test_pair_less_and_depth()
     test_insertion_sort()
@@ -574,6 +628,7 @@ def main():
     test_big_dispose_flag_set_null_head()
     test_big_dispose_flag_set_empty_pairs()
     test_big_dispose_lists_and_vectors()
+    test_big_dispose_refuses_unresolvable_and_cyclic_shapes()
     test_vtables_and_typeinfo()
     print("all %d checks passed" % CHECKS)
     return 0
