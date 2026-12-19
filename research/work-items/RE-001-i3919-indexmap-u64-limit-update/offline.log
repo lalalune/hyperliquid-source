@@ -1,0 +1,200 @@
+$ python3 research/work-items/RE-001-i3919-indexmap-u64-limit-update/verify.py --write
+RE-001-i3919-indexmap-u64-limit-update a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.14.0 (src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling equivalent v1.0.3 (src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)
+   Compiling hashbrown v0.15.2 (src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)
+   Compiling chrono v0.4.38 (src/node115-base/vendor/chrono-0.4.38)
+   Compiling indexmap v2.7.1 (src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+   Compiling node115-indexmap-u64-limit-update v0.1.0 (research/work-items/RE-001-i3919-indexmap-u64-limit-update)
+    Finished `release` profile [optimized] target(s) in 29.32s
+clean cargo +1.95.0 build --release --offline --locked
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.14.0 (src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling hashbrown v0.15.2 (src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)
+   Compiling equivalent v1.0.3 (src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)
+   Compiling chrono v0.4.38 (src/node115-base/vendor/chrono-0.4.38)
+   Compiling indexmap v2.7.1 (src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+   Compiling node115-indexmap-u64-limit-update v0.1.0 (research/work-items/RE-001-i3919-indexmap-u64-limit-update)
+    Finished `release` profile [optimized] target(s) in 28.43s
+rejected update opcode +0 - difference outside relocation fields
+rejected update target +100 - difference outside relocation fields
+rejected update target end - difference outside relocation fields
+rejected update short - extent
+rejected update placed - unplaced field
+rejected update missing relocation - relocation layout
+rejected update other callee - source symbol at +48: <indexmap::map::core::IndexMapCore<u64, limit_update::Limits>>::entry
+rejected update other line - Location line and column at +348
+update object 554157415641554154534883ec684c89cb4d89c74989ce4989d44989f5488d6f10488b4748488b77504889c74c89eae8000000004889e74889ee4889c24c89e9e800000000488b742408488b542410833c24017575488b4c24184c8b44242048c7442428000000000f57c00f11442438488d7c24484c8d4c2428e800000000488b442448488b4c2450488b79f8488b70104839f70f83bf000000488d0c7f48c1e104480348084d85e474414983fc0175034531f6488b31488b51084d85ff743c4983ff01753a31dbeb4b488b7af8488b46104839c70f838b000000488d0c7f48c1e10448034e084d85e475bf4c8b7110488b31488b51084d85ff75c4488b59184885db400f95c74c39f3410f92c0b0044184f87535488b8424a00000004885c074174883f801750431f6eb0d488b9424a8000000be01000000488931488951084c89711048895918b0114883c4685b415c415d415e415f5dc3488d1500000000ff1500000000488d15000000004889c6ff1500000000
+update target 554157415641554154534883ec684c89cb4d89c74989ce4989d44989f5488d6f10488b4748488b77504889c74c89eae8dc2608014889e74889ee4889c24c89e9e85b178400488b742408488b542410833c24017575488b4c24184c8b44242048c7442428000000000f57c00f11442438488d7c24484c8d4c2428e8a12a8300488b442448488b4c2450488b79f8488b70104839f70f83bf000000488d0c7f48c1e104480348084d85e474414983fc0175034531f6488b31488b51084d85ff743c4983ff01753a31dbeb4b488b7af8488b46104839c70f838b000000488d0c7f48c1e10448034e084d85e475bf4c8b7110488b31488b51084d85ff75c4488b59184885db400f95c74c39f3410f92c0b0044184f87535488b8424a00000004885c074174883f801750431f6eb0d488b9424a8000000be01000000488931488951084c89711048895918b0114883c4685b415c415d415e415f5dc3488d1550eedf02ff150aa9e402488d1543eedf024889c6ff15faa8e402
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "update",
+      "component": "dex-registry",
+      "start": 57232304,
+      "end": 57232678,
+      "symbol": "<limit_update::Owner>::update",
+      "source_sha256": "5d8c5aa4bf02eea0a4978ffb413de44aeee4195989db935a58865aae3cb25c0f",
+      "target_body_sha256": "4b936ce39dd4338dbd15428fb8001fcf5fbeb7e38b33702a903675c7a73d4cfd",
+      "raw_equal": 348,
+      "non_relocation_equal": 346,
+      "differing_offsets": [
+        48,
+        49,
+        50,
+        51,
+        65,
+        66,
+        67,
+        123,
+        124,
+        125,
+        348,
+        349,
+        350,
+        351,
+        354,
+        355,
+        356,
+        357,
+        361,
+        362,
+        363,
+        364,
+        370,
+        371,
+        372,
+        373
+      ],
+      "got_slot": 105802728,
+      "callers": [
+        42825678,
+        87648363,
+        87692939
+      ],
+      "caller_fdes": [
+        [
+          42784672,
+          42830532
+        ],
+        [
+          87608624,
+          87653197
+        ],
+        [
+          87653200,
+          87697773
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 65,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 348,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 354,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 361,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 370,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 48,
+          "source": "<indexmap::map::IndexMap<u64, limit_update::Limits>>::hash::<u64>",
+          "target": "direct call to FDE 0x47172c0..0x4717433"
+        },
+        {
+          "offset": 65,
+          "source": "<indexmap::map::core::IndexMapCore<u64, limit_update::Limits>>::entry",
+          "target": "direct call to FDE 0x3ed6350..0x3ed6498"
+        },
+        {
+          "offset": 123,
+          "source": "<indexmap::map::core::RefMut<u64, limit_update::Limits>>::insert_unique",
+          "target": "direct call to FDE 0x3ec76d0..0x3ec7a8b"
+        },
+        {
+          "offset": 348,
+          "source": "compiler data, 24 bytes",
+          "target": "Location 0x6493b60: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core/entry.rs:202:26"
+        },
+        {
+          "offset": 354,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 0x64df620 -> RELATIVE 0x1680cbf (FDE start)"
+        },
+        {
+          "offset": 361,
+          "source": "compiler data, 24 bytes",
+          "target": "Location 0x6493b60: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core/entry.rs:202:26"
+        },
+        {
+          "offset": 370,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 0x64df620 -> RELATIVE 0x1680cbf (FDE start)"
+        }
+      ],
+      "data_hex": {
+        "348": "00000000000000006800000000000000ca0000001a000000",
+        "361": "00000000000000006800000000000000ca0000001a000000"
+      }
+    }
+  ]
+}
+update: 348/374 raw equal, 346/346 outside relocation fields
+$ CARGO_TARGET_DIR=work/lu cargo +1.95.0 test --release --offline --locked --manifest-path research/work-items/RE-001-i3919-indexmap-u64-limit-update/Cargo.toml
+test tests::keep_clear_set_and_rejected_bounds ... ok
+test tests::layout_matches_node ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 tests/test_indexmap_u64_limit_update_115.py
+Ran 2 tests in 0.388s
+
+OK

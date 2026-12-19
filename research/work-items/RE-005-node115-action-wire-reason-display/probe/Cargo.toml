@@ -1,0 +1,12 @@
+[package]
+name = "p07_aw"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[profile.release]
+lto = "thin"
+overflow-checks = true

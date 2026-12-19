@@ -33,6 +33,7 @@ state decoder. The `BTreeSet<AbstractionKind>` body matches at two, 0x1aea270 an
 | 0x1a90990 | 5,932 | record `OpenOrderTracker` | "struct OpenOrderTracker with 1 element", field name `user_to_data` compared byte by byte, map reader 0x1b65690 |
 | 0x1b486b0 | 11,857 | record `SettleOutcomeArgs` | called by the `OutcomeDeployOperation` variant visitor 0x2884690 at +0x1d3; names `details`, `nameAndDescription` |
 | 0x1b44f30 | 5,239 | record `AbciStateDe` | "struct AbciStateDe with 1 element", field name `exchange` compared as one 8-byte word; called by 0x26a3610, 0x422e410 and the ABCI state decoding thread body 0x4d99190 (copies 0x3266520, 0x4bacee0) |
+| 0x1c2bdd0 | 5,352 | `BTreeSet<(Address, Time)>` | only caller the row `(User, BTreeSet<(Address, Time)>)` 0x1ad33f0 at +0x4c6; calls `BTreeMap<(Address, Time), SetValZST>::insert` 0x243d6e0 and the byte-sequence visitor 0x1848a10 (copies 0x3273980, 0x49b6ea0) |
 
 * `Delegations.validator_to_state` is keyed by `CValidator`, not by `User` as in
   the earlier harnesses: 0x1b03a10 passes the ten-byte name `CValidator`.
@@ -71,6 +72,16 @@ state decoder. The `BTreeSet<AbstractionKind>` body matches at two, 0x1aea270 an
   the GOT (three 6-byte calls); drop glue that cannot unwind changes the
   cleanup blocks. The real exchange fields are not modelled.
 * `OpenOrderTracker` has a single field `user_to_data` without a short name.
+* The `BTreeSet<(Address, Time)>` reader 0x1c2bdd0 has the `(Address, Time)`
+  element reader (tuple `any_inner` and its `any_num`) inlined; it makes no call
+  to an out-of-line `SeqAccess::next_element::<(Address, Time)>`. In the harness
+  that function had a second user, `AgentTracker.user_to_pending_agent_removals`
+  (`SeqMap<User, (Address, Time)>`), stayed out of line, and the body was 2,225
+  bytes. The harness now reads those rows through a stand-in tuple struct
+  `PendingRemoval(Address, Time)`. This is a build device: the real type of that
+  field is not established here. With it the reader is 5,352 bytes and equal
+  outside relocations at all three addresses; the 58 windows registered before
+  still verify against the new objects (offline.log).
 * The compared objects come from the full harness. With only these roots
   (feature `only-pairs`) `Time::deserialize` has few callers and is inlined,
   while #115 calls it out of line (0x269ee20, 17 bytes), so the deque body differs.
@@ -80,14 +91,14 @@ state decoder. The `BTreeSet<AbstractionKind>` body matches at two, 0x1aea270 an
 <!-- table -->
 | Attribution | Windows | Bytes | Raw-equal bytes |
 |---|---:|---:|---:|
-| vendored-crates | 33 | 97,293 | 92,369 |
+| vendored-crates | 36 | 113,349 | 107,612 |
 | exchange | 6 | 55,959 | 53,871 |
 | orderbook | 3 | 17,796 | 16,883 |
 | abci | 3 | 15,717 | 14,681 |
 | rust-alloc | 9 | 4,652 | 4,360 |
 | foundation | 2 | 1,718 | 1,624 |
 | rust-core | 2 | 786 | 750 |
-| Total | 58 | 193,921 | 184,538 |
+| Total | 61 | 209,977 | 199,781 |
 <!-- /table -->
 
 Only windows that were not registered before are counted; census.json
