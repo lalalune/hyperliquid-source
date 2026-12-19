@@ -53,6 +53,12 @@ def clone_string(text, tracker):
     # would alias the clone to a live string and overwrite its entry.
     if type(text) is not str:
         raise ValueError("cloned text must be a string")
+    # Exact tracker/strings only: a dict subclass lying through
+    # __contains__/__getitem__ could spell a tracked string or
+    # swallow the clone's fresh allocation entry.
+    if type(tracker) is not dict \
+            or type(tracker.get("strings")) is not dict:
+        raise ValueError("tracker and its strings must be exact dicts")
     suffix = len(tracker["strings"])
     new_id = f"alloc{suffix}"
     while new_id in tracker["strings"]:
@@ -71,6 +77,16 @@ def copy_record(dest, src, tracker):
     """
     if dest is None or src is None:
         raise NullRecordError("record copy on a null record pointer")
+    # Exact dest/src/tracker only: a dict subclass lying through
+    # get()/__getitem__ could spell the source fields or text,
+    # swallow the destination writes through __setitem__ while
+    # the copy reported them stored, or spell/swallow the
+    # tracker's string table. Refused before any write.
+    if type(dest) is not dict or type(src) is not dict \
+            or type(tracker) is not dict \
+            or type(tracker.get("strings")) is not dict:
+        raise ValueError(
+            "dest, src, tracker and its strings must be exact dicts")
     # Native widths: mov (%rsi),%eax / mov %eax,(%rdi) for the u32
     # and movzwl 0x4(%rsi),%eax / mov %ax,0x4(%rdi) for the u16, so
     # bits above the field width never reach the destination. Both
