@@ -1,0 +1,374 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "1.95.0",
+ "flags": [
+  "--edition=2024",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Clto=thin"
+ ],
+ "records": [
+  {
+   "start": 44618832,
+   "end": 44618968,
+   "symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17he5cf5abef726e855E",
+   "source_offset": 0,
+   "source_body_sha256": "e7595e6b23d344df11a2f9b57e53b107522f2540e4e49613254de2116f806339",
+   "target_body_sha256": "59e61e7f27aeef3abe5049dbd9ef6b8dd0928f283c8db3710468ff8cd2dfc746",
+   "relocations": [
+    {
+     "offset": 38,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN104_$LT$p..L1Map$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hbe25f47816e7a210E",
+     "destination": "0x2cfddf0",
+     "callee_equal": false
+    },
+    {
+     "offset": 49,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN58_$LT$p..L1Map$LT$K$C$V$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17hb271a5249537c0c0E",
+     "destination": "0x2e36b70",
+     "callee_equal": false
+    },
+    {
+     "offset": 74,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h238b2ce98d270d95E",
+     "destination": "0x246fde0",
+     "callee_equal": false
+    },
+    {
+     "offset": 95,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "slot_value": "0x635de30"
+    },
+    {
+     "offset": 118,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr54drop_in_place$LT$p..L1Map$LT$$RF$u64$C$$RF$u64$GT$$GT$17h396d942c1a5a1da9E",
+     "destination": "0x2a9abb0",
+     "callee_equal": true
+    },
+    {
+     "offset": 126,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50"
+    },
+    {
+     "offset": 132,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "slot_value": "0x1680cab"
+    }
+   ]
+  },
+  {
+   "start": 44619200,
+   "end": 44619335,
+   "symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h7466a727104fd8ebE",
+   "source_offset": 136,
+   "source_body_sha256": "1ec128db41c3404c6b9ac1b83e7cb80e2dde80fb21020fc91072fda1f32f87ba",
+   "target_body_sha256": "fecd4f7c3c54514cac49b49bef2933bc14c0bea16685508f3e9ed0e4384285d2",
+   "relocations": [
+    {
+     "offset": 37,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN104_$LT$p..L1Map$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hd7924a989c6a9a7aE",
+     "destination": "0x2cfbdd0",
+     "callee_equal": false
+    },
+    {
+     "offset": 48,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN58_$LT$p..L1Map$LT$K$C$V$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h99f5d54e60b95c77E",
+     "destination": "0x2e35fc0",
+     "callee_equal": false
+    },
+    {
+     "offset": 73,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc454f743be691c8eE",
+     "destination": "0x246fde0",
+     "callee_equal": false
+    },
+    {
+     "offset": 94,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "slot_value": "0x635de30"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr60drop_in_place$LT$p..L1Map$LT$$RF$p..Hash16$C$$RF$u64$GT$$GT$17h64e669c6f41f7a74E",
+     "destination": "0x2a93660",
+     "callee_equal": true
+    },
+    {
+     "offset": 125,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50"
+    },
+    {
+     "offset": 131,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "slot_value": "0x1680cab"
+    }
+   ]
+  },
+  {
+   "start": 44619344,
+   "end": 44619483,
+   "symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hc3f487cdc6db1349E",
+   "source_offset": 271,
+   "source_body_sha256": "b7d0f68fb773e1bda73ade77b817f401a14932458771032c52b1e8242cf2c3be",
+   "target_body_sha256": "5c455d4deee8c047abdc9860d6d42c2e6a4d41cb2f59021331d819a7aa9bfaec",
+   "relocations": [
+    {
+     "offset": 41,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN104_$LT$p..L1Map$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h4a62ac2f2fb3619eE",
+     "destination": "0x2cfc550",
+     "callee_equal": false
+    },
+    {
+     "offset": 52,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN58_$LT$p..L1Map$LT$K$C$V$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17ha1dc268f1fdd70eeE",
+     "destination": "0x2e36d80",
+     "callee_equal": false
+    },
+    {
+     "offset": 77,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd88c402ee65e6714E",
+     "destination": "0x246fde0",
+     "callee_equal": false
+    },
+    {
+     "offset": 98,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "slot_value": "0x635de30"
+    },
+    {
+     "offset": 121,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr83drop_in_place$LT$p..L1Map$LT$$RF$p..Address$C$$RF$$u5b$u64$u3b$$u20$17$u5d$$GT$$GT$17ha64edc3e5180dd5aE",
+     "destination": "0x2a9b570",
+     "callee_equal": true
+    },
+    {
+     "offset": 129,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50"
+    },
+    {
+     "offset": 135,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "slot_value": "0x1680cab"
+    }
+   ]
+  },
+  {
+   "start": 82023008,
+   "end": 82023147,
+   "symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hc3f487cdc6db1349E",
+   "source_offset": 271,
+   "source_body_sha256": "b7d0f68fb773e1bda73ade77b817f401a14932458771032c52b1e8242cf2c3be",
+   "target_body_sha256": "83cc1db1dbe061b6f3701b0bd74c6835c2bac57dc66ffe489b2519d44ec03a29",
+   "relocations": [
+    {
+     "offset": 41,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN104_$LT$p..L1Map$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h4a62ac2f2fb3619eE",
+     "destination": "0x4d549e0",
+     "callee_equal": false
+    },
+    {
+     "offset": 52,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN58_$LT$p..L1Map$LT$K$C$V$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17ha1dc268f1fdd70eeE",
+     "destination": "0x4e04910",
+     "callee_equal": false
+    },
+    {
+     "offset": 77,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd88c402ee65e6714E",
+     "destination": "0x52448f0",
+     "callee_equal": false
+    },
+    {
+     "offset": 98,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "slot_value": "0x635de30"
+    },
+    {
+     "offset": 121,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr83drop_in_place$LT$p..L1Map$LT$$RF$p..Address$C$$RF$$u5b$u64$u3b$$u20$17$u5d$$GT$$GT$17ha64edc3e5180dd5aE",
+     "destination": "0x4e4ebb0",
+     "callee_equal": true
+    },
+    {
+     "offset": 129,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50"
+    },
+    {
+     "offset": 135,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "slot_value": "0x1680cab"
+    }
+   ]
+  },
+  {
+   "start": 82023712,
+   "end": 82023847,
+   "symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h7466a727104fd8ebE",
+   "source_offset": 136,
+   "source_body_sha256": "1ec128db41c3404c6b9ac1b83e7cb80e2dde80fb21020fc91072fda1f32f87ba",
+   "target_body_sha256": "a3abe48f9a9ef7dcbfa5b6378f7e1fe197e63342033dbc804d5223fc0ca049bd",
+   "relocations": [
+    {
+     "offset": 37,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN104_$LT$p..L1Map$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hd7924a989c6a9a7aE",
+     "destination": "0x4d546c0",
+     "callee_equal": false
+    },
+    {
+     "offset": 48,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN58_$LT$p..L1Map$LT$K$C$V$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h99f5d54e60b95c77E",
+     "destination": "0x4e044f0",
+     "callee_equal": false
+    },
+    {
+     "offset": 73,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc454f743be691c8eE",
+     "destination": "0x52448f0",
+     "callee_equal": false
+    },
+    {
+     "offset": 94,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "slot_value": "0x635de30"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr60drop_in_place$LT$p..L1Map$LT$$RF$p..Hash16$C$$RF$u64$GT$$GT$17h64e669c6f41f7a74E",
+     "destination": "0x4e4db20",
+     "callee_equal": true
+    },
+    {
+     "offset": 125,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50"
+    },
+    {
+     "offset": 131,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "slot_value": "0x1680cab"
+    }
+   ]
+  }
+ ]
+}
