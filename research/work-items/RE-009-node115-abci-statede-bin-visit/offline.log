@@ -1,0 +1,46 @@
+rustc:
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+build: (cd research/work-items/RE-008-alt-pair-contexts/harness && CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu)
+undefined _rjem symbols at link (expected): 6
+error: could not compile `alt_state_decode_bin` (bin "alt_state_decode_bin") due to 1 previous error
+
+object holding the function:
+alt_state_decode_bin-HASH.alt_state_decode-HASH.alt_state_decode.cdac6bf00a77e23a-cgu.00.rcgu.o.rcgu.o 0000000000000000 0000000000000074 t <<alt_state_decode[cdac6bf00a77e23a]::abci::AbciStateDe as serde_core[a5309ad966739961]::de::Deserialize>::deserialize::_
+
+$ python3 research/work-items/RE-009-node115-abci-statede-bin-visit/select.py $T/x86_64-unknown-linux-gnu/release/deps
+0x47e33c0 0x47e3434 116 B raw-equal 102 operands {'function': 2, 'relocated-data': 2}
+expected text struct AbciStateDe with 1 element
+symbol <<alt_state_decode::abci::AbciStateDe as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+
+target bytes 0x47e33c0..0x47e3434:
+0x47e33c0 push rbx 
+0x47e33c1 sub rsp, 0x20 
+0x47e33c5 mov rbx, rdi 
+0x47e33c8 mov rdi, rsp 
+0x47e3416 ret  
+0x47e3417 lea rdx, [T=0x6497c68]   ; .data.rel.ro
+0x47e341e lea rcx, [T=0x64978f8]   ; .data.rel.ro
+0x47e3425 mov rdi, rbx 
+0x47e3428 xor esi, esi 
+0x47e342a add rsp, 0x20 
+0x47e342e pop rbx 
+
+callers of 0x47e33c0 (rel32 call/jmp scan of .text):
+0x47e33c0 1 0x4badc01
+0x4badc01 lies in 0x4bacee0..0x4bae357 (node115-alt-pairctx-4bacee0, abci, rmp-serde any_inner for AbciStateDe)
+
+same shape elsewhere (116-byte FDEs equal outside the four rel32 fields):
+['0x47e33c0']
+
+$ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-009-node115-abci-statede-bin-visit --verify --rebuild $T/x86_64-unknown-linux-gnu/release/deps
+verified 1 windows 116 bytes 102 raw-equal
+
+$ overlaps.py (node115 window overlap check)
+(no output: no overlaps)
