@@ -194,6 +194,57 @@ def main():
         else:
             check(False, label + " refused")
 
+    # Exact callees and wrap result: a non-callable wrap was
+    # masked by the landing pad, a non-callable cleanup masked
+    # the wrap's exception, a bool/string result spelled rax,
+    # and a non-callable drop crashed raw on its arm. Drops an
+    # arm never reaches stay unread.
+    for label, mutate in (
+            ("non-callable wrap", lambda e: setattr(e, "wrap", None)),
+            ("non-callable cleanup",
+             lambda e: setattr(e, "cleanup", None))):
+        mem = bytearray(MEM_SIZE)
+        wr64(mem, VALUE, 0)
+        env = Env(0)
+        mutate(env)
+        try:
+            error_wrap(mem, OUT, VALUE, env)
+        except ValueError:
+            check(True, label + " refused")
+        else:
+            check(False, label + " refused")
+        check(env.events == [], label + " runs no callee")
+    for bad_result in (True, 1.0, "result", None):
+        mem = bytearray(MEM_SIZE)
+        wr64(mem, VALUE, SIGN)
+        env = Env(bad_result)
+        try:
+            error_wrap(mem, OUT, VALUE, env)
+        except ValueError:
+            check(True, "malformed wrap result refused")
+        else:
+            check(False, "malformed wrap result refused")
+        check([e[0] for e in env.events] == ["wrap"],
+              "malformed wrap result runs no drop")
+    for tag, attr in ((SIGN, "drop_b"), (1, "drop_tagged")):
+        mem = bytearray(MEM_SIZE)
+        wr64(mem, VALUE, tag)
+        env = Env(0)
+        setattr(env, attr, None)
+        try:
+            error_wrap(mem, OUT, VALUE, env)
+        except ValueError:
+            check(True, "non-callable " + attr + " refused")
+        else:
+            check(False, "non-callable " + attr + " refused")
+    mem = bytearray(MEM_SIZE)
+    wr64(mem, VALUE, SIGN | 1)
+    env = Env(7)
+    env.drop_b = None
+    env.drop_tagged = None
+    check(error_wrap(mem, OUT, VALUE, env) == 7,
+          "unreached drops stay unread")
+
     print("%d checks pass" % CHECKS[0])
 
 
