@@ -1,0 +1,12 @@
+# sh research/work-items/RE-009-i3910-par-collect/probe.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 facts 16 functions 3 twin rel32 bytes 36 helper split Location rayon/src/slice/mod.rs:843:40
+vectors 120 target instructions covered 553
+Rust vec_append model equals the target for 111 vectors over 39 layouts
+mutant rejected: sum overflow not checked (jae -> jmp)    3 vectors differ
+mutant rejected: splits = min (cmova -> cmovb)            26 vectors differ
+mutant rejected: LengthSplitter min 2                     37 vectors differ
+mutant rejected: node size 0x20 freed                     36 vectors differ
+mutant rejected: reserve elem size 0x48                   34 vectors differ
+mutant rejected: registry count at +0x200                 37 vectors differ
