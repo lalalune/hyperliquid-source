@@ -270,6 +270,8 @@ class Memory:
         self._next = 0x100000000
 
     def alloc(self, size, addr=None):
+        if type(size) is not int or (addr is not None and type(addr) is not int):
+            raise ValueError('alloc requires exact int size/addr')
         if addr is None:
             addr = self._next
             self._next += max(size, 0x1000)
@@ -278,37 +280,57 @@ class Memory:
         return addr
 
     def write_qword(self, addr, value):
+        if type(addr) is not int or type(value) is not int:
+            raise ValueError('write_qword requires exact int addr/value')
         for i in range(8):
             self._bytes[addr + i] = (value >> (8 * i)) & 0xFF
 
     def write_u16(self, addr, value):
+        if type(addr) is not int or type(value) is not int:
+            raise ValueError('write_u16 requires exact int addr/value')
         self._bytes[addr] = value & 0xFF
         self._bytes[addr + 1] = (value >> 8) & 0xFF
 
     def write_u32(self, addr, value):
+        if type(addr) is not int or type(value) is not int:
+            raise ValueError('write_u32 requires exact int addr/value')
         for i in range(4):
             self._bytes[addr + i] = (value >> (8 * i)) & 0xFF
 
     def write_byte(self, addr, value):
+        if type(addr) is not int or type(value) is not int:
+            raise ValueError('write_byte requires exact int addr/value')
         self._bytes[addr] = value & 0xFF
 
     def write_bytes(self, addr, blob):
+        if type(addr) is not int or type(blob) is not bytes:
+            raise ValueError('write_bytes requires exact int addr and bytes blob')
         for i, byte in enumerate(blob):
             self._bytes[addr + i] = byte
 
     def read_qword(self, addr):
+        if type(addr) is not int:
+            raise ValueError('read_qword requires exact int addr')
         return sum(self._bytes.get(addr + i, 0) << (8 * i) for i in range(8))
 
     def read_u16(self, addr):
+        if type(addr) is not int:
+            raise ValueError('read_u16 requires exact int addr')
         return self._bytes.get(addr, 0) | (self._bytes.get(addr + 1, 0) << 8)
 
     def read_u32(self, addr):
+        if type(addr) is not int:
+            raise ValueError('read_u32 requires exact int addr')
         return sum(self._bytes.get(addr + i, 0) << (8 * i) for i in range(4))
 
     def read_byte(self, addr):
+        if type(addr) is not int:
+            raise ValueError('read_byte requires exact int addr')
         return self._bytes.get(addr, 0)
 
     def read_bytes(self, addr, size):
+        if type(addr) is not int or type(size) is not int:
+            raise ValueError('read_bytes requires exact int addr/size')
         return bytes(self._bytes.get(addr + i, 0) for i in range(size))
 
 
@@ -365,6 +387,8 @@ class Control:
 
 
 def _double_from_u64(value):
+    if type(value) is not int:
+        raise ValueError('_double_from_u64 requires exact int value')
     """cvtsi2sd of an unsigned 64-bit value (the predicate's
     unsigned fixups halve, convert and double; float() of the
     unsigned value rounds the same way)."""
@@ -372,6 +396,8 @@ def _double_from_u64(value):
 
 
 def _double_from_i64(value):
+    if type(value) is not int:
+        raise ValueError('_double_from_i64 requires exact int value')
     """cvtsi2sd of a signed 64-bit value, via the unsigned
     fixup the binary uses when the input is negative."""
     signed = value - (1 << 64) if value >= (1 << 63) else value
@@ -471,12 +497,16 @@ def region_init(mem, owner, arg4_first, arg9):
 
 
 def elem_ctor_ok(rc):
+    if type(rc) is not int:
+        raise ValueError('elem_ctor_ok requires exact int rc')
     """0x60d5880: pthread_rwlock_init return codes 0, 0x10 and
     0x6e are accepted; anything else prints and aborts."""
     return rc in ELEM_RWLOCK_OK
 
 
 def element_array(mem, owner, count, gate_byte, elem_ctor):
+    if type(owner) is not int or type(count) is not int or type(gate_byte) is not int:
+        raise ValueError('element_array requires exact int owner/count/gate_byte')
     """Phase B (0x5f1076c..0x5f10838): build the 0xc40 element
     array. `elem_ctor` is called once per element with its
     address. Returns (begin, end, cap); raises LengthError
@@ -527,12 +557,16 @@ def tail_init(mem, owner, options, arg4):
 
 
 def small_install_gate(field20, field30, fieldc58):
+    if type(field20) is not int or type(field30) is not int or type(fieldc58) is not int:
+        raise ValueError('small_install_gate requires exact int fields')
     """The +0xc60 rebuild gate: small iff (+0x20 != 0) and
     (+0xc58 != 0 or +0x30 != 0)."""
     return field20 != 0 and (fieldc58 != 0 or field30 != 0)
 
 
 def descriptor_size(value20):
+    if type(value20) is not int:
+        raise ValueError('descriptor_size requires exact int value20')
     """0x61c26f0: the arena allocation size and the stored
     count for a given owner+0x20 input. Returns (n, size)
     with n = 4*ceil(value20/256) and size = 32*ceil(value20/
@@ -564,6 +598,8 @@ def build_small_descriptor(mem, block, arena, value20, value28,
 
 
 def once_predicate(mem, owner, slot15_returns=(0, 0)):
+    if type(owner) is not int or type(slot15_returns) is not tuple:
+        raise ValueError('once_predicate requires exact int owner and tuple slot15_returns')
     """0x5f07300: the once predicate. `slot15_returns` are the
     two slot-15 call results (both 0 in the binary: slot 15 is
     `endbr64; xor %eax,%eax; ret`). Stores +0xcd0 and returns
@@ -588,6 +624,8 @@ def once_predicate(mem, owner, slot15_returns=(0, 0)):
 
 
 def once_helper(mem, owner, slot15_returns=(0, 0)):
+    if type(owner) is not int or type(slot15_returns) is not tuple:
+        raise ValueError('once_helper requires exact int owner and tuple slot15_returns')
     """0x5f07490: returns the latched flag value after the call.
     When the flag is already nonzero it returns at once; else
     it runs the predicate and latches 1 only on true."""
@@ -599,6 +637,8 @@ def once_helper(mem, owner, slot15_returns=(0, 0)):
 
 
 def install_table(mem, owner, table, log_k, entries):
+    if type(owner) is not int or type(table) is not int or type(log_k) is not int or type(entries) is not dict:
+        raise ValueError('install_table requires exact int owner/table/log_k and dict entries')
     """The main install loop (0x5f1093e..0x5f10b30): allocate the
     0x48-byte big control, then for each of the N = 1 << log_k
     entries allocate a 0x20-byte small control, bump the big
@@ -643,6 +683,8 @@ def owner_epilogue_release(big):
 
 
 def caller_args(base, arg2, arg3):
+    if type(base) is not dict:
+        raise ValueError('caller_args requires exact dict base')
     """The owner's non-rdi arguments as the two callers build
     them: (base+0x40, base+0x368, arg2, *(base+0x8e0), arg3,
     *(base)). `base` is a dict of the caller's object fields;
