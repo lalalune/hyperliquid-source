@@ -74,6 +74,8 @@ EXC = 0xe0c0_0000_0001        # exception object token handed to landing pads
 
 
 def pattern(*key, n=32):
+    if type(n) is not int:
+        raise ValueError('pattern requires exact int n')
     """Deterministic stub bytes: sha256 stream keyed by the case words."""
     h, k = b'', 0
     while len(h) < n:
@@ -159,6 +161,8 @@ def fde_of(data, start):
 
 
 def sx(v, bits):
+    if type(v) is not int or type(bits) is not int:
+        raise ValueError('sx requires exact int v/bits')
     v &= (1 << bits) - 1
     return v - (1 << bits) if v >> (bits - 1) else v
 
@@ -404,6 +408,8 @@ def reloc_name(img, slot):
 
 
 def h16(b):
+    if type(b) not in (bytes, bytearray):
+        raise ValueError('h16 requires exact bytes/bytearray b')
     return hashlib.sha256(bytes(b)).hexdigest()[:16]
 
 
@@ -486,6 +492,8 @@ class Stop(Exception):
 
 
 def read_bytes(ordinal, ev):
+    if type(ordinal) is not int or type(ev) not in (int, str):
+        raise ValueError('read_bytes requires exact int ordinal and int/str ev')
     """The value reader stub's 0x28-byte result for one scripted event (int tag or 'E')."""
     head = struct.pack('<I', 1 if ev == 'E' else 0) + pattern('pad', ordinal, n=4)
     if ev == 'E':
@@ -1025,6 +1033,8 @@ SEQ_GO = (0x00, 0x0c, 0x14, 0x15, 0x17)
 
 
 def map_entries(depth):
+    if type(depth) is not int:
+        raise ValueError('map_entries requires exact int depth')
     """Every read script of `depth` map entries: (events, finished) pairs."""
     stops = [('E',), (NONE_TAG,)] + [(ERR_NICHE, v) for v in ('E', 0x05, 0x16, ERR_NICHE)] + \
             [(k, 'E') for k in MAP_KEYS_GO]
@@ -1039,6 +1049,8 @@ def map_entries(depth):
 
 
 def seq_entries(depth):
+    if type(depth) is not int:
+        raise ValueError('seq_entries requires exact int depth')
     stops = [('E',), (NONE_TAG,)]
     if depth == 1:
         return [(s, True) for s in stops] + [((g,), False) for g in SEQ_GO]
@@ -1234,21 +1246,29 @@ def run_mutant(img, fn, m, cases):
 
 # outputs -------------------------------------------------------------------------
 def hx(v):
+    if type(v) is not int:
+        raise ValueError('hx requires exact int v')
     return '%#x' % v
 
 
 def reads_text(reads):
+    if type(reads) not in (list, tuple):
+        raise ValueError('reads_text requires exact list/tuple reads')
     if len(reads) > 16:
         return '%d events, sha %s' % (len(reads), h16(repr(reads).encode()))
     return ','.join(e if e == 'E' else '%02x' % e for e in reads) or '-'
 
 
 def case_row(c):
+    if type(c) is not dict:
+        raise ValueError('case_row requires exact dict c')
     return [hx(c['left']), reads_text(c['reads']), 'alloc_ok' if c.get('alloc_ok', True) else 'alloc_fail',
             ','.join(map(str, c.get('throws', ()))) or '-']
 
 
 def calls_text(calls):
+    if type(calls) not in (list, tuple):
+        raise ValueError('calls_text requires exact list/tuple calls')
     if len(calls) > 24:
         return '%d calls, first %s, sha %s' % (len(calls), '/'.join(str(x) for x in calls[0]),
                                                 h16(repr(calls).encode()))
