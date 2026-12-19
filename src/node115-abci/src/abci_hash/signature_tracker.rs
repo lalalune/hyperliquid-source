@@ -154,8 +154,13 @@ pub fn ring_visit_indices(capacity: usize, head: u64, len: u64) -> Option<Vec<us
     if first > capacity {
         return None;
     }
+    let start = if first == capacity { 0 } else { first };
+    let tail = capacity - start;
     (0..len)
-        .map(|i| usize::try_from((first + i) % capacity).ok())
+        .map(|i| {
+            let idx = if i < tail { start + i } else { i - tail };
+            usize::try_from(idx).ok()
+        })
         .collect()
 }
 
