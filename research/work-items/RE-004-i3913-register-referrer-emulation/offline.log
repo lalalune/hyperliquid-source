@@ -1,0 +1,120 @@
+$ python3 research/work-items/RE-004-i3913-register-referrer-emulation/verify.py
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "function": "0x3c193d0..0x3c1a24b",
+ "instructions": 748,
+ "interpreted_instructions": 670,
+ "uninterpreted_ranges": [
+  "0x3c19582..0x3c19582 (1)",
+  "0x3c19a4e..0x3c19a58 (3)",
+  "0x3c19b7d..0x3c19b7d (1)",
+  "0x3c19bda..0x3c19bf4 (5)",
+  "0x3c19d80..0x3c19d82 (2)",
+  "0x3c19dda..0x3c19e13 (10)",
+  "0x3c19e4c..0x3c19e9d (19)",
+  "0x3c1a04f..0x3c1a05d (4)",
+  "0x3c1a079..0x3c1a079 (1)",
+  "0x3c1a1a6..0x3c1a246 (32)"
+ ],
+ "cases": 213,
+ "hand_cases": 53,
+ "statuses": {
+  "0x1a2": 77,
+  "0xa4": 6,
+  "0xa7": 34,
+  "0xa8": 23,
+  "0xa9": 73
+ },
+ "cases_with_hook": {
+  "code-entry": 101,
+  "code-insert": 75,
+  "free": 29,
+  "next": 48,
+  "overflow": 21,
+  "ref-entry": 134,
+  "ref-insert": 45,
+  "tree-collect": 8,
+  "tree-drain": 8,
+  "tree-remove": 13,
+  "user": 142
+ },
+ "real_callees": [
+  "0x455c290",
+  "0x4556ea0",
+  "0x4579e10"
+ ],
+ "controls_detected": "14 of 14",
+ "controls": [
+  "mode test inverted",
+  "modify length limit 101",
+  "volume threshold 1,000,001",
+  "volume threshold strict",
+  "saturating-add carry test inverted",
+  "register length limit 99",
+  "register length limit exclusive",
+  "already-registered test inverted",
+  "occupied-code test inverted",
+  "owner comparison inverted",
+  "tree conversion threshold 33",
+  "deque removal side inverted",
+  "quota written to the bucket slot",
+  "bucket reset hits the remaining slot"
+ ],
+ "static_facts": [
+  "FDE 0x3c193d0..0x3c1a24b (3707 B)",
+  "callee FDE 0x4716f00..0x4716fd3",
+  "callee FDE 0x37c6220..0x37c6448",
+  "callee FDE 0x3ccb770..0x3ccbba4",
+  "callee FDE 0x3cc9c90..0x3cca3a2",
+  "callee FDE 0x455c290..0x455c503",
+  "callee FDE 0x4556ea0..0x4557162",
+  "callee FDE 0x4579e10..0x457a106",
+  "callee FDE 0x39023e0..0x390253f",
+  "callee FDE 0x3dd33c0..0x3dd3672",
+  "callee FDE 0x3904b80..0x3904f2a",
+  "callee FDE 0x4548960..0x4548aa0",
+  "callee FDE 0x370b790..0x370b963",
+  "callee FDE 0x45479a0..0x4547aca",
+  "callee FDE 0x3709200..0x3709386",
+  "overflow reporter slot 0x64e4ea8 -> 0x4524e40, Location l1/src/qtys/impl_ntl.rs:682:1",
+  "bounds panic 'Out of bounds access' at base/src/l1_map/entry.rs:64:17",
+  "0x3c1961a 48 81 fb 40 42 0f 00",
+  "0x3c193fc 49 83 fc 64",
+  "0x3c19636 49 83 fc 64",
+  "0x3c19c5b 48 83 f8 20",
+  "0x3c1a110 49 89 5d 48",
+  "0x3c1a114 49 c7 45 40 00 00 00 00",
+  "0x3c1a11c 66 c7 45 00 a2 01"
+ ],
+ "outputs_sha256": "44e32f08dad9337e75279baea20176ccdef5f18f8c16a66668e280f246f8512b",
+ "vectors_tsv_sha256": "80dec0adca5c1a7d1a7c7b901122e01fd9e2689391f45a4e96bdf44ccf2210bf"
+}
+$ cargo test --offline --locked --manifest-path src/node115-referral-code/Cargo.toml --test emulated_115
+
+running 1 test
+test interpreted_target_vectors_replay ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ cargo test --offline --locked --manifest-path src/node115-fees/Cargo.toml --test register_referrer_emulation
+
+running 1 test
+test interpreted_target_vectors_replay_through_the_lifecycle_tracker ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ bash research/work-items/RE-004-i3913-register-referrer-emulation/mutants.sh
+rejected: s/total < 1_000_000/total < 1_000_001/
+rejected: s/code.len() > 100/code.len() > 101/
+rejected: s/record.bucket = 0;/record.bucket = record.bucket;/
+rejected: s/state.codes.remove(&record.code);/let _ = \&record.code;/
+rejected: s/record.configured_quota = quota;/record.configured_quota = record.configured_quota;/
+rejected: s/is_some_and(|owner| \*owner != user)/is_some_and(|_owner| false)/
+rejected: s/sum.saturating_add(v)/sum.wrapping_add(v)/
+rejected: s/if mode == Mode::Register \&\& state.referrers/if mode != Mode::Modify \&\& false \&\& state.referrers/
+rejected: s/if state.codes.contains_key(code) {/if state.codes.get(code).is_some_and(|o| *o != user) {/
+rejected (fees): s/        state.last_bucket = 0;//
+rejected (fees): s/        state.custom_bucket_limit = quota;//
+rejected (fees): s/self.register_referrer_code(code, user, quota);/self.register_referrer_code(code, user, 0);/
+rejected (fees): s/if cum_raw_vlm < REGISTER_REFERRER_MIN_VLM_RAW/if cum_raw_vlm <= REGISTER_REFERRER_MIN_VLM_RAW/
+rejected (fees): s/.is_some_and(|state| state.referrer != user)/.is_some_and(|_state| false)/
