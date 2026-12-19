@@ -1,0 +1,211 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "fde": [
+  "0x2c32960",
+  "0x2c3323d"
+ ],
+ "size": 2269,
+ "body_sha256": "b41372b433fcdd8f1dea0efe6ca533b0172b987c6fa6283bbecf138aa6a94ccf",
+ "instructions": 466,
+ "unwinding_only": [
+  "0x2c331e2",
+  "0x2c3323d"
+ ],
+ "instructions_before_landing": 443,
+ "dispatch_table": "0x60a778",
+ "arms": [
+  "0x2c3298b",
+  "0x2c32dc7",
+  "0x2c32cb4",
+  "0x2c32d7b",
+  "0x2c32be0"
+ ],
+ "slots": {
+  "value": [
+   "0x64e6d20",
+   "0x3beb980"
+  ],
+  "diag": [
+   "0x64e4ea8",
+   "0x4524e40"
+  ],
+  "neg": [
+   "0x64e00c0",
+   "0x1681de0"
+  ],
+  "unwrap": [
+   "0x64df6a0",
+   "0x1680c30"
+  ],
+  "none": [
+   "0x64df830",
+   "0x1680c10"
+  ],
+  "tag1": [
+   "0x64e7b60",
+   "0x3bf4cb0"
+  ],
+  "t2_lookup": [
+   "0x64e7b50",
+   "0x3c3bf50"
+  ],
+  "t2_rate": [
+   "0x64e78d0",
+   "0x3bf61d0"
+  ],
+  "t2_scale": [
+   "0x64e71b8",
+   "0x434f790"
+  ],
+  "t3_lookup": [
+   "0x64e6498",
+   "0x369a210"
+  ],
+  "t3_net": [
+   "0x64e7b58",
+   "0x36931e0"
+  ],
+  "dealloc": [
+   "0x64df4a0",
+   "0x635de30"
+  ],
+  "once": [
+   "0x64df9f0",
+   "0x5c87d50"
+  ]
+ },
+ "direct_calls": {
+  "lookup": "0x4716be0",
+  "error_drop": "0x44e0810",
+  "collect": "0x23659e0"
+ },
+ "statics": {
+  "once_state": "0x64fdaf8",
+  "default_value": "0x64fda80"
+ },
+ "f64_constants": {
+  "0x459808": -9.223372036854776e+18,
+  "0x459360": 9.223372036854776e+18,
+  "0x458e50": 9.223372036854775e+18
+ },
+ "locations": {
+  "0x6493650": "library/core/src/num/mod.rs:418:5",
+  "0x644d660": "l1/src/qtys/mod.rs:834:1",
+  "0x644d5f0": "l1/src/qtys/mod.rs:833:1",
+  "0x6432f58": "l1/src/qtys/mod.rs:847:1",
+  "0x644d6c0": "l1/src/qtys/mod.rs:847:1",
+  "0x648b990": "l1/src/dex_registry/clearinghouses.rs:11:29",
+  "0x64768d8": "l1/src/spot_meta.rs:119:33",
+  "0x648c4c0": "library/std/src/sync/once.rs:219:20"
+ },
+ "rel32_callers": [
+  {
+   "site": "0x24e602e",
+   "fde": "0x24e5f90"
+  },
+  {
+   "site": "0x24e6047",
+   "fde": "0x24e5f90"
+  },
+  {
+   "site": "0x24e605c",
+   "fde": "0x24e5f90"
+  },
+  {
+   "site": "0x24e6071",
+   "fde": "0x24e5f90"
+  },
+  {
+   "site": "0x24e6086",
+   "fde": "0x24e5f90"
+  }
+ ],
+ "vectors": {
+  "count": 1557,
+  "outcomes": {
+   "tag0 ok": 456,
+   "tag0 panic:neg": 91,
+   "tag1 ok": 37,
+   "tag1 panic:unwrap": 29,
+   "tag2 ok": 341,
+   "tag2 panic:none": 53,
+   "tag2 panic:unwrap": 6,
+   "tag3 ok": 35,
+   "tag4 ok": 317,
+   "tag4 panic:neg": 19,
+   "tag4 panic:unwrap": 173
+  },
+  "rust_replayed": 1122,
+  "file": "src/l1-shared/tests/sweep_valuation_vectors.tsv",
+  "file_sha256": "0f89e82184ce9b1da27be37c94cf98e9ac1eb7a253f227e363086005e07dc68b"
+ },
+ "executed": {
+  "reachable_without_unwinding": 443,
+  "executed": 430,
+  "not_executed": [
+   "0x2c32aa2",
+   "0x2c32b2e",
+   "0x2c330a4",
+   "0x2c3315f",
+   "0x2c331b2",
+   "0x2c331b4",
+   "0x2c331bb",
+   "0x2c331c2",
+   "0x2c331c9",
+   "0x2c331d0",
+   "0x2c331d5",
+   "0x2c331da",
+   "0x2c331e0"
+  ]
+ },
+ "mutation_controls": [
+  {
+   "mutant": "tag0 jo -> jno at 0x2c32b10",
+   "changed_vectors": 5
+  },
+  {
+   "mutant": "tag0 upper clamp value low byte 0xae -> 0xad at 0x2c32b02",
+   "changed_vectors": 142
+  },
+  {
+   "mutant": "tag0 i64::MIN je -> jne at 0x2c32abd",
+   "changed_vectors": 212
+  },
+  {
+   "mutant": "tag0 non-finite jg -> jmp at 0x2c32a44",
+   "changed_vectors": 387
+  },
+  {
+   "mutant": "tag1 jns -> js at 0x2c32dfa",
+   "changed_vectors": 66
+  },
+  {
+   "mutant": "tag2 index==1 -> index==2 at 0x2c32d46",
+   "changed_vectors": 20
+  },
+  {
+   "mutant": "tag2 cap low byte 0x00 -> 0x01 at 0x2c33127",
+   "changed_vectors": 1
+  },
+  {
+   "mutant": "tag4 max(0) jg -> jmp at 0x2c33044",
+   "changed_vectors": 21
+  },
+  {
+   "mutant": "tag4 bypass low byte 0x5c -> 0x5b at 0x2c32f46",
+   "changed_vectors": 36
+  },
+  {
+   "mutant": "tag4 carry jb -> jae at 0x2c3304f",
+   "changed_vectors": 47
+  },
+  {
+   "mutant": "tag4 final js -> jns at 0x2c330d6",
+   "changed_vectors": 489
+  },
+  {
+   "mutant": "dispatch table tags 0 and 4 swapped",
+   "changed_vectors": 933
+  }
+ ]
+}
