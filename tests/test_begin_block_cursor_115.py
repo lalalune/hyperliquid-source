@@ -76,5 +76,33 @@ class BeginBlockCursorTests(unittest.TestCase):
         self._rejects(self._patch(0x54c0345 + 1, b'\x37'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_call_bind_render_exact(self):
+        import struct
+        from unittest import mock
+        class Va(int):
+            pass
+        class Fdes(list):
+            pass
+        class ResultDict(dict):
+            pass
+        data = b'\x00' * 16
+        raw = b'\xe8' + struct.pack('<i', 0x3000 - 0x2005)
+        with mock.patch.object(packet, 'read_va', lambda data, va, size: raw):
+            self.assertEqual(packet.call_target(data, 0x2000), 0x3000)
+            for fn, args in ((packet.call_target, (bytearray(data), 0x2000)),
+                             (packet.call_target, (data, True)),
+                             (packet.call_target, (data, Va(0x2000))),
+                             (packet.call_target, (data, 8192.0)),
+                             (packet.bind, (bytearray(data), [])),
+                             (packet.bind, (data, Fdes())),
+                             (packet.bind, (data, ()))):
+                with self.assertRaisesRegex(ValueError, 'exact'):
+                    fn(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
