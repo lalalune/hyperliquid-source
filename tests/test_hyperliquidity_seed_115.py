@@ -106,5 +106,38 @@ class NegativeControls(unittest.TestCase):
             m.call(0, h.ENTRY + 2)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        self.assertEqual(h.tree_search(0, [1, 5, 9], None, 5), ([1, 5, 9], 1))
+        self.assertEqual(h.find_value(0, [1, 5], [10, 50], None, 5), 50)
+        self.assertTrue(h.band_ok(1, 1, 0xaae60 * 100))
+        self.assertEqual(h.split_children([1, 2, 3, 4], [1]), [[1], [3, 4]])
+        self.assertEqual(h.classify(('ok', 1)), 'ok')
+        self.assertFalse(h.check_digest(b'x'))
+        for fn, args in ((h.tree_search, (True, [1, 5, 9], None, 5)),
+                         (h.tree_search, (0, Keys([1, 5, 9]), None, 5)),
+                         (h.tree_search, (0, [1, 5, 9], None, Va(5))),
+                         (h.band_ok, (True, 1, 0xaae60 * 100)),
+                         (h.band_ok, (1, 1, Va(0xaae60 * 100))),
+                         (h.band_ok, (1, 1, 0xaae60 * 100, [])),
+                         (h.find_value, (0, Keys([1, 5]), [10, 50], None, 5)),
+                         (h.find_value, (0, [1, 5], Keys([10, 50]), None, 5)),
+                         (h.find_value, (Va(0), [1, 5], [10, 50], None, 5)),
+                         (h.split_children, (Keys([1, 2, 3, 4]), [1])),
+                         (h.split_children, ([1, 2, 3, 4], Keys([1]))),
+                         (h.classify, (Got(('ok', 1)),)),
+                         (h.check_digest, (bytearray(b'x'),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
