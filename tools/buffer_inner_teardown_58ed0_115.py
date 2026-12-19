@@ -29,6 +29,13 @@ def buffer_inner_teardown(holder):
     if holder is None or (type(holder) is int
                           and holder & MASK64 == 0):
         return []
+    # The holder is the documented plain dict: a dict subclass
+    # spells buffer_begin/buffer_cap_end through __getitem__, a
+    # list/string/bool crashes raw on the field read, and a
+    # missing field crashed with KeyError instead of refusing.
+    if type(holder) is not dict or not any(
+            type(key) is str and key == "buffer_begin" for key in holder):
+        raise ValueError("holder must be an exact dict with buffer_begin")
     ops = []
     begin = holder["buffer_begin"]
     if begin is not None:
@@ -40,6 +47,11 @@ def buffer_inner_teardown(holder):
             raise ValueError("buffer_begin must be a qword pointer")
         begin &= MASK64
     if begin:
+        # buffer_cap_end is loaded only on this arm (a null begin
+        # skips it), so its presence is required only here.
+        if not any(type(key) is str and key == "buffer_cap_end"
+                   for key in holder):
+            raise ValueError("holder is missing buffer_cap_end")
         cap_end = holder["buffer_cap_end"]
         if type(cap_end) is not int:
             raise ValueError("buffer_cap_end must be a qword pointer")

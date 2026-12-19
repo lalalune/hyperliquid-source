@@ -68,16 +68,10 @@ def test_invalid_buffer_ranges_rejected():
 
 
 def test_null_qword_skips_capacity_and_begin_is_loaded_once():
-    reads = []
-
-    class Inner(dict):
-        def __getitem__(self, key):
-            reads.append(key)
-            return super().__getitem__(key)
-
     assert buffer_inner_teardown(0) == []
-    assert buffer_inner_teardown(Inner(buffer_begin=0)) == [("free_inner", 24)]
-    assert reads == ["buffer_begin"]
+    # A null begin skips the capacity load: no buffer_cap_end
+    # field is required on this arm.
+    assert buffer_inner_teardown({"buffer_begin": 0}) == [("free_inner", 24)]
     reads.clear()
     inner = Inner(buffer_begin=1, buffer_cap_end=(1 << 64) - 1)
     assert buffer_inner_teardown(inner) == [
@@ -125,3 +119,20 @@ def test_int_subclass_pointers_rejected():
         except ValueError:
             continue
         raise AssertionError("accepted int-subclass pointer")
+
+
+def test_holder_must_be_exact_dict():
+    # A dict subclass spells the buffer fields through
+    # __getitem__, a list/string/bool crashes raw, and a missing
+    # field crashed with KeyError instead of refusing.
+    class Lying(dict):
+        pass
+
+    for bad in (Lying(buffer_begin=0x1000, buffer_cap_end=0x1040),
+                [0x1000, 0x1040], "holder", True, {},
+                {"buffer_begin": 0x1000}):
+        try:
+            buffer_inner_teardown(bad)
+        except ValueError:
+            continue
+        raise AssertionError("malformed holder accepted: %r" % (bad,))
