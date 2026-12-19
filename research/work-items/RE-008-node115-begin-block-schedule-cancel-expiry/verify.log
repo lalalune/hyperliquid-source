@@ -1,9 +1,12 @@
-cases 34 handoffs 400 forced 31 resets 17 same-day checked 17
+cases 34 handoffs 400 forced 31 resets 17 same-day checked 17 twin scans 34
 control jle 0x54ac950 inverted (earlier date), case jan-small-same: differs
 control je 0x54ac982 removed (date 0 skip), case jan-small-same: differs
 control seta -> setae at 0x54ac990 (nanoseconds), case jan-small-same: differs
 control cmove 0x54aca1c removed (saturation), case jan-tree-same: differs
 control selector 2 -> 1 at 0x54aca8b, case tmix40: stops handoff arguments (0, b'8\xd5\xd5\xd5\xd5\xd5\xd5\xd5\xd5\xd5\xd5\xd5\xd5\xd5\xd5\xd5\xd5\xd5\xd5\xd5', 1, 15, 0)
 control selector 2 unchanged, case tmix40: same
+control 0x54b66b0 segment: jle 0x54b90d0 inverted, case jan-small-same: differs
+control 0x54b66b0 segment: cmove 0x54b919c removed, case jan-tree-same: differs
+control 0x54b66b0 segment unchanged, case jan-small-same: same
 functions executed 41
 vectors sha256 2df88cfd06f7a5f7680f51f4f63d7463c6f75f59db8f5ad07490da3dc144e0a4
