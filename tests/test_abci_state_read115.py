@@ -426,5 +426,66 @@ class ExactFileMappingTest(unittest.TestCase):
         self.assertEqual(m.file_mapping(bytes(100), [dict(row)], 110, 5, True),
                          (20, '.text'))
 
+
+class ExactSectionConsumersTest(unittest.TestCase):
+    SEC = {'name': '.rela.dyn', 'type': 4, 'offset': 0, 'size': 24}
+
+    def test_one_section_requires_exact_rows(self):
+        self.assertEqual(m.one_section([dict(self.SEC)], '.rela.dyn')['type'], 4)
+        for rows, name in (([{'name': '.rela.dyn'}], '.rela.dyn'),
+                           ([5], 'x'),
+                           ([dict(self.SEC, type='8')], '.rela.dyn'),
+                           ([dict(self.SEC, type=True)], '.rela.dyn'),
+                           ([dict(self.SEC, size=24.0)], '.rela.dyn'),
+                           ([dict(self.SEC, offset=-1)], '.rela.dyn'),
+                           (None, 'x'),
+                           ([], 5)):
+            with self.assertRaises(ValueError):
+                m.one_section(rows, name)
+
+    def test_relocation_slot_and_tables_must_be_exact(self):
+        record = struct.pack('<QQq', 1, 8, 0x2000)
+        self.assertEqual(m.one_relocation(record, [dict(self.SEC)], 1), 0x2000)
+        for call in (lambda: m.one_relocation(record, [dict(self.SEC)], True),
+                     lambda: m.one_relocation(record, [dict(self.SEC)], 1.0),
+                     lambda: m.one_relocation(record, [dict(self.SEC, size=24.0)], 1),
+                     lambda: m.one_relocation('x' * 24, [dict(self.SEC)], 1)):
+            with self.assertRaises(ValueError):
+                call()
+        rows = [dict(self.SEC),
+                {'name': '.dynsym', 'type': 11, 'address': 0, 'offset': 24, 'size': 24},
+                {'name': '.dynstr', 'type': 3, 'address': 0, 'offset': 48, 'size': 8}]
+        data = struct.pack('<QQq', 0x64df508, (1 << 32) | 6, 0) + bytes(48)
+        with self.assertRaises(ValueError):
+            m.external_copy_symbol(data, [dict(self.SEC, offset=-72)] + rows[1:])
+        with self.assertRaises(ValueError):
+            m.external_copy_symbol(data, [dict(self.SEC, offset=1000)] + rows[1:])
+
+    def test_lsda_and_witness_operands_must_be_exact(self):
+        payload = bytes([0xff, 0xff, 0x01, 0x04, 0, 1, 1, 0])
+        sec = {'name': '.gcc_except_table', 'type': 1, 'flags': 2,
+               'address': 0x100, 'offset': 0, 'size': len(payload)}
+        fde = {'start': 0x200, 'end': 0x210, 'lsda': 0x100}
+        record = m.lsda_table(payload, [sec], fde)
+        self.assertEqual(record[0]['landing_va'], '0x201')
+        for call in (lambda: m.lsda_table(payload, [sec], {}),
+                     lambda: m.lsda_table(payload, [sec], dict(fde, lsda=True)),
+                     lambda: m.lsda_table(payload, [dict(sec, size=100)], fde),
+                     lambda: m.lsda_table(payload, [sec], dict(fde, start=0x210))):
+            with self.assertRaises(ValueError):
+                call()
+        record[0]['role'] = 'synthetic'
+        record[0]['action'] = 1
+        self.assertEqual(m.selected_unwind_witnesses(
+            record, [('good', 0x200, 0x201, 1)])[0]['witness'], 'good')
+        for unwind, pins in (([dict(record[0], action=True)], [('w', 0x200, 0x201, 1)]),
+                             (record, [('w', 0x200, True, 1)]),
+                             ([{k: v for k, v in record[0].items() if k != 'role'}],
+                              [('w', 0x200, 0x201, 1)]),
+                             ([dict(record[0], start_va=' 0x200 ')], [('w', 0x200, 0x201, 1)])):
+            with self.assertRaises(ValueError):
+                m.selected_unwind_witnesses(unwind, pins)
+
+
 if __name__ == '__main__':
     unittest.main()

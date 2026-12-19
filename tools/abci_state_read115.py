@@ -385,7 +385,43 @@ def authenticate(data, expected=TARGET_SHA256):
         raise ValueError('input SHA-256 mismatch')
 
 
+def _exact_section_rows(rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid section rows')
+    for row in rows:
+        if type(row) is not dict or type(row.get('name')) is not str:
+            raise ValueError('invalid section rows')
+        for key in ('type', 'offset', 'size'):
+            if type(row.get(key)) is not int or row[key] < 0:
+                raise ValueError('invalid section rows')
+        for key in ('flags', 'address'):
+            if key in row and (type(row[key]) is not int or row[key] < 0):
+                raise ValueError('invalid section rows')
+    return rows
+
+
+def _section_address(sec):
+    if type(sec.get('address')) is not int or sec['address'] < 0:
+        raise ValueError('invalid section rows')
+    return sec['address']
+
+
+def _canonical_hex(value):
+    if type(value) is not str:
+        raise ValueError('invalid hex field')
+    try:
+        number = int(value, 16)
+    except ValueError:
+        raise ValueError('invalid hex field')
+    if number < 0 or value != hex(number):
+        raise ValueError('invalid hex field')
+    return number
+
+
 def one_section(rows, name):
+    if type(name) is not str:
+        raise ValueError('invalid section name')
+    _exact_section_rows(rows)
     matches = [row for row in rows if row['name'] == name and row['type'] != 8]
     if len(matches) != 1:
         raise ValueError('missing, duplicate, or fileless section: ' + name)
@@ -606,8 +642,12 @@ def trace_height_offsets(data, rows):
 
 
 def one_relocation(data, rows, slot):
+    if type(slot) is not int or not 0 <= slot <= MASK64:
+        raise ValueError('invalid relocation slot')
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('invalid relocation input')
     sec = one_section(rows, '.rela.dyn')
-    if sec['size'] % 24 or sec['offset'] < 0 or sec['offset'] + sec['size'] > len(data):
+    if sec['size'] % 24 or sec['offset'] + sec['size'] > len(data):
         raise ValueError('truncated RELA section')
     found = []
     for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
@@ -621,9 +661,17 @@ def one_relocation(data, rows, slot):
 
 def external_copy_symbol(data, rows, slot=0x64df508):
     """Resolve a contextual import; the runtime binding is still a boundary."""
+    if type(slot) is not int or not 0 <= slot <= MASK64:
+        raise ValueError('invalid copy slot')
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('invalid copy input')
     rel = one_section(rows, '.rela.dyn')
     symbols = one_section(rows, '.dynsym')
     strings = one_section(rows, '.dynstr')
+    for sec in (rel, symbols, strings):
+        _section_address(sec)
+        if sec['offset'] + sec['size'] > len(data):
+            raise ValueError('malformed dynamic tables')
     if rel['size'] % 24 or symbols['size'] % 24:
         raise ValueError('malformed dynamic tables')
     matches = []
@@ -774,14 +822,22 @@ def normalize_pair(data, rows):
 
 
 def lsda_table(data, rows, fde):
+    if type(fde) is not dict or 'lsda' not in fde:
+        raise ValueError('invalid FDE record')
     if fde['lsda'] is None:
         return []
+    if type(fde.get('start')) is not int or type(fde.get('end')) is not int \
+            or not 0 <= fde['start'] < fde['end'] <= MASK64 \
+            or type(fde['lsda']) is not int or not 0 <= fde['lsda'] <= MASK64:
+        raise ValueError('invalid FDE record')
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('invalid LSDA input')
     sec = one_section(rows, '.gcc_except_table')
     off, secname = file_mapping(data, rows, fde['lsda'], 1)
     if secname != sec['name']:
         raise ValueError('LSDA outside exception table')
     limit = sec['offset'] + sec['size']
-    if off + 2 > limit or data[off] != 0xff:
+    if limit > len(data) or off + 2 > limit or data[off] != 0xff:
         raise ValueError('unsupported LSDA base')
     pos = off + 1
     encoding = data[pos]
@@ -851,10 +907,29 @@ LSDA_WITNESSES = [
 
 
 def selected_unwind_witnesses(unwind, pins=LSDA_WITNESSES):
+    if type(unwind) not in (list, tuple) or type(pins) not in (list, tuple):
+        raise ValueError('invalid witness input')
+    rows = []
+    for row in unwind:
+        if type(row) is not dict or type(row.get('role')) is not str \
+                or type(row.get('landing_va')) is not str \
+                or type(row.get('action')) is not int or row['action'] < 0:
+            raise ValueError('invalid witness row')
+        start = _canonical_hex(row.get('start_va'))
+        end = _canonical_hex(row.get('end_va_exclusive'))
+        if start >= end or (row['landing_va'] != '' and _canonical_hex(row['landing_va']) < 0):
+            raise ValueError('invalid witness row')
+        rows.append((start, end, row))
     out = []
-    for name, site, landing, action in pins:
-        matches = [row for row in unwind if int(row['start_va'], 16) <= site
-                   < int(row['end_va_exclusive'], 16)]
+    for pin in pins:
+        if type(pin) not in (list, tuple) or len(pin) != 4:
+            raise ValueError('invalid witness pin')
+        name, site, landing, action = pin
+        if type(name) is not str or type(site) is not int or not 0 <= site <= MASK64 \
+                or (landing is not None and (type(landing) is not int or not 0 <= landing <= MASK64)) \
+                or type(action) is not int or action < 0:
+            raise ValueError('invalid witness pin')
+        matches = [row for start, end, row in rows if start <= site < end]
         if len(matches) != 1:
             raise ValueError('missing or ambiguous LSDA witness: ' + name)
         row = matches[0]
