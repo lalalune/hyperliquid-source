@@ -141,6 +141,33 @@ def main():
           element_visit_reset({0x00: 7, 0x08: 0x1000, 0x10: 0x1000},
                               None) == [])
 
+    # Exact dict: a subclass lying through
+    # __contains__/__getitem__/__setitem__ must not spell the
+    # range or swallow the reset stores, and store_byte must be
+    # callable on the arm that calls it (unread on the null arm).
+    class LyingDict(dict):
+        def __contains__(self, key):
+            return True
+
+        def __getitem__(self, key):
+            return 0x1000
+
+        def __setitem__(self, key, value):
+            pass
+
+    try:
+        element_visit_reset(LyingDict(), lambda p: None)
+        check("lying obj refused", False)
+    except ValueError:
+        check("lying obj refused", True)
+    try:
+        site1_call_arg(0x6000, store_byte=5)
+        check("non-callable store_byte refused", False)
+    except ValueError:
+        check("non-callable store_byte refused", True)
+    check("null arm leaves store_byte unread",
+          site1_call_arg(0, store_byte=5) is None)
+
     # Packet checks: semantic records only, no per-instruction list.
     import json
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-element-visit-reset-115"
