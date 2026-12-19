@@ -147,6 +147,57 @@ def test_non_tuple_callee_result_refuses():
     header = _chain(["a"])
     assert list_scaled_pair_sum(header, lambda *a: (5, 7), 0, 0) == (5, 7)
 
+def test_exact_header_and_node_types_refuse():
+    # A non-header raised a raw AttributeError on .first, and an
+    # object merely spelling first/payload/next_node was summed
+    # as a chain nobody modelled.
+    for bad_header in (None, 5, "x"):
+        try:
+            list_scaled_pair_sum(bad_header, lambda *a: (5, 7), 0, 0)
+            raise AssertionError("malformed header did not raise")
+        except ValueError:
+            pass
+
+    class FakeHeader:
+        def __init__(self):
+            self.first = self
+
+    try:
+        list_scaled_pair_sum(FakeHeader(), lambda *a: (5, 7), 0, 0)
+        raise AssertionError("fake header did not raise")
+    except ValueError:
+        pass
+
+    class FakeNode:
+        def __init__(self, payload, next_node):
+            self.payload = payload
+            self.next_node = next_node
+
+    header = ListHeader()
+    header.first = FakeNode("a", header)
+    try:
+        list_scaled_pair_sum(header, lambda *a: (5, 7), 0, 0)
+        raise AssertionError("fake node did not raise")
+    except ValueError:
+        pass
+    header = ListHeader()
+    header.first = 5
+    try:
+        list_scaled_pair_sum(header, lambda *a: (5, 7), 0, 0)
+        raise AssertionError("non-node chain entry did not raise")
+    except ValueError:
+        pass
+    # A non-callable callee refuses on the arm that calls it; the
+    # empty list never calls it and still returns (0, 0).
+    header = _chain(["a"])
+    try:
+        list_scaled_pair_sum(header, 5, 0, 0)
+        raise AssertionError("non-callable callee did not raise")
+    except ValueError:
+        pass
+    assert list_scaled_pair_sum(ListHeader(), None, 0, 0) == (0, 0)
+    assert list_scaled_pair_sum(_chain(["a"]), lambda *a: (5, 7), 0, 0) == (5, 7)
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]

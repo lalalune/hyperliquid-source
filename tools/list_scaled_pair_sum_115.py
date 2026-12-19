@@ -62,6 +62,14 @@ def list_scaled_pair_sum(header, pair_total, arg1, arg2):
     clamped) pair, the contract of 0x5f09a50. Returns
     (scaled_sum, clamped_sum) in 64-bit wrapping arithmetic.
     """
+    # The header is the modelled list header and each node a
+    # modelled list node: any other object either crashes on the
+    # attribute reads below with a raw AttributeError or, when it
+    # happens to spell first/payload/next_node, is silently summed
+    # as a chain nobody modelled. Refuse inexactly shaped inputs
+    # the same way malformed chains and callee results refuse.
+    if type(header) is not ListHeader:
+        raise ValueError("header is not an exact list header")
     scaled_sum = 0
     clamped_sum = 0
     node = header.first
@@ -69,9 +77,13 @@ def list_scaled_pair_sum(header, pair_total, arg1, arg2):
     while node is not header:
         if node is None:
             raise ValueError("list chain does not terminate at the header")
+        if type(node) is not ListNode:
+            raise ValueError("list chain holds a node that is not an exact list node")
         guard += 1
         if guard > 1 << 20:
             raise ValueError("list chain does not terminate at the header")
+        if not callable(pair_total):
+            raise ValueError("callee is not callable")
         result = pair_total(node.payload, arg1, arg2)
         # The callee returns the (rax, rdx) register pair: unpacking
         # alone would silently sum a dict by its keys, a str by its
