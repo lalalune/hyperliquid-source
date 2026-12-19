@@ -135,9 +135,31 @@ def _signed64(value, name):
 
 
 def _bytes_like(value, name):
-    if not isinstance(value, (bytes, bytearray, memoryview)):
-        raise ValueError(f"{name} must be a byte buffer")
-    return bytes(value)
+    # A segment is the raw byte buffer memcpy copies, measured
+    # in underlying bytes (a wide-element memoryview reads as
+    # its storage). Read it through the buffer protocol:
+    # bytes() on a bytes subclass substitutes whatever its
+    # __bytes__ returns, so a subclass segment would copy
+    # bytes it never held.
+    if isinstance(value, (bytes, bytearray, memoryview)):
+        return memoryview(value).tobytes()
+    raise ValueError(f"{name} must be a byte buffer")
+
+
+def _exact_dict(value, name):
+    # out, the group entry and each element are plain dicts: a
+    # dict subclass can spell the fields it never held through
+    # __getitem__ and swallow the out stores through
+    # __setitem__, and a non-mapping faults raw.
+    if type(value) is not dict:
+        raise ValueError(f"{name} must be an exact dict")
+    return value
+
+
+def _field(record, name, owner):
+    if name not in record:
+        raise ValueError(f"{owner} is missing field {name!r}")
+    return record[name]
 
 
 def u64(value):
@@ -181,8 +203,12 @@ def materialize(out, group, allocator):
     init slots (overwritten by the fill phase when count > 0), the
     concatenation buffers, and the call log.
     """
-    if allocator is None:
+    if allocator is None or not callable(allocator):
+        # A non-callable allocator otherwise faults raw at the
+        # bulk call, after out["count"] was already stored.
         raise ValueError("allocator oracle is required")
+    _exact_dict(out, "out")
+    _exact_dict(group, "group")
 
     # The documented size-only form is wrapped by arity, decided
     # from the signature up front: probing by calling would either
@@ -203,13 +229,22 @@ def materialize(out, group, allocator):
         def alloc(size, rdx, rcx):
             return allocator(size, rdx, rcx)
 
-    byte_span = _signed64(group["byte_span"], "byte_span")
-    elements = group["elements"]
+    byte_span = _signed64(_field(group, "byte_span", "group"),
+                          "byte_span")
+    elements = _field(group, "elements", "group")
+    if type(elements) not in (list, tuple):
+        # The element range is an exact list/tuple: a dict range
+        # faults raw on the fill slice and a custom sequence can
+        # answer differently on each read.
+        raise ValueError("elements must be an exact list/tuple")
     span_u = u64(byte_span)
     count = byte_span >> 3  # arithmetic shift of the signed difference
-    # Validate the elements the fill phase will read before writing
-    # out or calling the allocator; elements past the fill count
-    # and, on the overlong-span throw arm, every element stay unread.
+    # Capture the elements the fill phase will read before writing
+    # out or calling the allocator, so an allocator that rewrites
+    # an element cannot change what the fill copies; elements past
+    # the fill count and, on the overlong-span throw arm, every
+    # element stay unread.
+    snapshot = []
     if span_u != 0 and span_u <= SPAN_LIMIT:
         iterations = max(count, 1)
         if len(elements) < iterations:
@@ -217,10 +252,16 @@ def materialize(out, group, allocator):
                 "group supplies %d elements, fill phase reads %d"
                 % (len(elements), iterations))
         for elt in elements[:iterations]:
-            for field in ("f00", "f08", "f10", "f18", "f20"):
-                _exact(elt[field], 64, field)
-            _bytes_like(elt["seg1"], "seg1")
-            _bytes_like(elt["seg2"], "seg2")
+            _exact_dict(elt, "element")
+            snapshot.append((
+                _exact(_field(elt, "f00", "element"), 64, "f00"),
+                _exact(_field(elt, "f08", "element"), 64, "f08"),
+                _exact(_field(elt, "f10", "element"), 64, "f10"),
+                _exact(_field(elt, "f18", "element"), 64, "f18"),
+                _exact(_field(elt, "f20", "element"), 64, "f20"),
+                _bytes_like(_field(elt, "seg1", "element"), "seg1"),
+                _bytes_like(_field(elt, "seg2", "element"), "seg2"),
+            ))
     out["count"] = count
     calls = {"allocator": [], "factory": 0, "memcpy": []}
 
@@ -242,14 +283,8 @@ def materialize(out, group, allocator):
         return {"out": out, "slots": slots, "init_slots": init_slots,
                 "concats": concats, "calls": calls}
     iterations = max(count, 1)
-    if len(elements) < iterations:
-        raise ValueError(
-            "group supplies %d elements, fill phase reads %d"
-            % (len(elements), iterations))
     for index in range(iterations):
-        elt = elements[index]
-        seg1 = _bytes_like(elt["seg1"], "seg1")
-        seg2 = _bytes_like(elt["seg2"], "seg2")
+        f00, f08, f10, f18, f20, seg1, seg2 = snapshot[index]
         size = u64(len(seg1) + len(seg2))
         concat = alloc(size, 0, 0)
         calls["allocator"].append((size, 0, 0))
@@ -257,11 +292,11 @@ def materialize(out, group, allocator):
         calls["memcpy"].append((concat, "seg2", len(seg2)))
         concats.append(seg1 + seg2)
         slot = {
-            0x00: _exact(elt["f00"], 64, "f00"),
-            0x08: _exact(elt["f08"], 64, "f08"),
-            0x10: _exact(elt["f10"], 64, "f10"),
-            0x18: _exact(elt["f18"], 64, "f18"),
-            0x20: _exact(elt["f20"], 64, "f20"),
+            0x00: f00,
+            0x08: f08,
+            0x10: f10,
+            0x18: f18,
+            0x20: f20,
             0x28: ("element", index),
             0x30: ("buffer", concat),
             0x38: len(seg1),
