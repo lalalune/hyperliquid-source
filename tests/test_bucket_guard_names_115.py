@@ -124,5 +124,56 @@ class BucketGuardNamesTests(unittest.TestCase):
                 packet.generate(binary=path, output=Path(tmp) / 'out')
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_read_pin_frame_call_bind_render_exact(self):
+        import struct
+        from unittest import mock
+        class Va(int):
+            pass
+        class Pin(tuple):
+            pass
+        class Fdes(list):
+            pass
+        class Name(str):
+            pass
+        class ResultDict(dict):
+            pass
+        data = b'\xe8' + struct.pack('<i', 0x200 - 5) + b'\x90' * 27
+        secs = [{'name': '.text', 'type': 1, 'address': 0, 'offset': 0, 'size': len(data)}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 0, 1), (0, b'\xe8'))
+            self.assertEqual(packet.pinned(data, (0, 'e8')), b'\xe8')
+            self.assertEqual(packet.call_target(data, 0), 0x200)
+            self.assertEqual(packet.direct_calls(data, {0x200}), {0x200: [0]})
+            self.assertEqual(packet.relocations(data), ({}, {}))
+            self.assertEqual(packet.frame([{'start': 0, 'end': 16}], 5), (0, 16))
+            self.assertEqual(packet.rsp_disp(b'\x48\x44\x24\x08'), 8)
+            self.assertEqual(packet.clock_calls(data, (0, len(data))), 0)
+            for fn, args in ((packet.read_va, (bytearray(data), 0, 1)),
+                             (packet.read_va, (data, True, 1)),
+                             (packet.read_va, (data, 0, Va(1))),
+                             (packet.pinned, (data, Pin((0, 'e8')))),
+                             (packet.pinned, (bytearray(data), (0, 'e8'))),
+                             (packet.rip, (data, [0, 'e8'])),
+                             (packet.rsp_disp, (bytearray(b'\x48\x44\x24\x08'),)),
+                             (packet.relocations, (bytearray(data),)),
+                             (packet.dynamic_symbol, (bytearray(data), 0)),
+                             (packet.dynamic_symbol, (data, Va(0))),
+                             (packet.frame, (Fdes([{'start': 0, 'end': 16}]), 5)),
+                             (packet.frame, ([{'start': 0, 'end': 16}], 5.0)),
+                             (packet.direct_calls, (bytearray(data), {0x200})),
+                             (packet.call_target, (data, Va(0))),
+                             (packet.clock_calls, (data, [0, len(data)])),
+                             (packet.record_follows, (bytearray(data), 0)),
+                             (packet.name_struct, (data, (0, 'e8'), (0, 'e8'), (0, 'e8'), (0, 'e8'), (0, 'e8'), Name('x'))),
+                             (packet.bind, (bytearray(data), [])),
+                             (packet.bind, (data, Fdes()))):
+                with self.assertRaisesRegex(ValueError, 'exact'):
+                    fn(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
