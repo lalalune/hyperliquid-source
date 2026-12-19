@@ -1790,11 +1790,6 @@ impl NodeEngine {
     }
 
     fn upsert_evm_kv(&mut self, k: Vec<u8>, v: Vec<u8>) -> Result<(), EngineError> {
-        let old_enc = self.evm_kvs.get(&k).map(|old_v| encode_kv_entry(&k, old_v));
-        let new_enc = encode_kv_entry(&k, &v);
-        self.lt_hashes
-            .storage_hash
-            .replace(old_enc.as_deref(), &new_enc);
         if let Some(store) = &mut self.evm_kv_store {
             store.write_batch(&[DbWriteBatchOp::Put {
                 cf: EVM_KV_FAMILY.to_string(),
@@ -1802,6 +1797,11 @@ impl NodeEngine {
                 value: v.clone(),
             }])?;
         }
+        let old_enc = self.evm_kvs.get(&k).map(|old_v| encode_kv_entry(&k, old_v));
+        let new_enc = encode_kv_entry(&k, &v);
+        self.lt_hashes
+            .storage_hash
+            .replace(old_enc.as_deref(), &new_enc);
         self.evm_kvs.insert(k, v);
         Ok(())
     }
@@ -2134,3 +2134,80 @@ mod leading_vaults_tests;
 
 #[cfg(test)]
 mod user_vault_equities_tests;
+
+#[cfg(test)]
+mod evm_kv_atomicity_tests {
+    use super::*;
+    use std::io;
+    use std::sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    };
+
+    struct ToggleFailStore {
+        fail: Arc<AtomicBool>,
+    }
+
+    impl ShardKvStore for ToggleFailStore {
+        fn get(&self, _cf: &str, _key: &[u8]) -> io::Result<Option<Vec<u8>>> {
+            Ok(None)
+        }
+
+        fn keys(&self, _cf: &str) -> io::Result<Vec<Vec<u8>>> {
+            Ok(Vec::new())
+        }
+
+        fn write_batch(&mut self, _ops: &[DbWriteBatchOp]) -> io::Result<()> {
+            if self.fail.load(Ordering::SeqCst) {
+                Err(io::Error::other("injected write_batch failure"))
+            } else {
+                Ok(())
+            }
+        }
+    }
+
+    #[test]
+    fn upsert_evm_kv_write_failure_preserves_storage_hash_and_state_root() {
+        let dir = std::env::temp_dir().join(format!(
+            "hl-upsert-evm-kv-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir(&dir).unwrap();
+
+        let mut engine = NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap();
+        let fail = Arc::new(AtomicBool::new(true));
+        engine.evm_kv_store = Some(Box::new(ToggleFailStore { fail: fail.clone() }));
+
+        let before_storage = engine.lt_hashes().storage_hash.clone();
+        let before_root = engine.compute_state_root().unwrap();
+        assert_eq!(before_storage.n_elements, 0);
+
+        let err = engine.set_evm_code([0xaa; 20], vec![0x60, 0x00]);
+        assert!(err.is_err());
+        assert_eq!(engine.evm_kv_count(), 0);
+        assert_eq!(
+            engine.lt_hashes().storage_hash,
+            before_storage,
+            "storage_hash must not mutate when write_batch fails"
+        );
+        assert_eq!(
+            engine.compute_state_root().unwrap(),
+            before_root,
+            "state root must not mutate when write_batch fails"
+        );
+
+        // Retry after store recovers: entry is counted exactly once, not double-added.
+        fail.store(false, Ordering::SeqCst);
+        engine.set_evm_code([0xaa; 20], vec![0x60, 0x00]).unwrap();
+        assert_eq!(engine.evm_kv_count(), 1);
+        assert_eq!(engine.lt_hashes().storage_hash.n_elements, 1);
+
+        drop(engine);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
