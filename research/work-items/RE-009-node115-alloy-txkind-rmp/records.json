@@ -1,0 +1,119 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 40785424,
+   "end": 40785677,
+   "target_body_sha256": "e2c7d98db3394a2b20f1fe41acc0aad17b102657d4e3d4e4bd72301540d1f0cf",
+   "source_length": 253,
+   "source_body_sha256": "43a50c112eb8616784b712e5db812d66a1564bbf13df3dee1a27207f9537fb0a",
+   "symbol": "_ZN79_$LT$alloy_primitives..common..TxKind$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h2b1ebd3b32fa52d1E",
+   "relocations": [
+    {
+     "offset": 23,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 144,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 237,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 23,
+     "kind": 4,
+     "symbol": "_ZN16alloy_primitives4bits5serde107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$9serialize17hbe3b79bde090f61bE",
+     "node": "0x298ac30"
+    },
+    {
+     "offset": 144,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h68797aed32abee83E.llvm.15783902729666737834",
+     "node": "0x231dc90"
+    },
+    {
+     "offset": 237,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h1ad05a57ac7fb288E",
+     "node": "0x231e050"
+    }
+   ],
+   "consistent": true,
+   "comparison": {
+    "bytes": 253,
+    "raw_equal_bytes": 242,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 241,
+    "equal_non_relocation_bytes": 241,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "source_offset": 0,
+   "role": "alloy-primitives 1.7.3 TxKind::serialize (self.to().serialize) for &mut rmp_serde::Serializer<&mut Vec<u8>>, callers HyperEVM Legacy/Eip2930 writers 0x2331bf0, 0x2332eb0, 0x233af30; Address writer 0x298ac30"
+  },
+  {
+   "start": 66351120,
+   "end": 66351373,
+   "target_body_sha256": "1c1a454dc936ea01fe86082f2587c15a44ef4027327cb66474292f113e13ba16",
+   "source_length": 253,
+   "source_body_sha256": "43a50c112eb8616784b712e5db812d66a1564bbf13df3dee1a27207f9537fb0a",
+   "symbol": "_ZN79_$LT$alloy_primitives..common..TxKind$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h2b1ebd3b32fa52d1E",
+   "relocations": [
+    {
+     "offset": 23,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 144,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 237,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 23,
+     "kind": 4,
+     "symbol": "_ZN16alloy_primitives4bits5serde107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$9serialize17hbe3b79bde090f61bE",
+     "node": "0x3d40000"
+    },
+    {
+     "offset": 144,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h68797aed32abee83E.llvm.15783902729666737834",
+     "node": "0x43bd550"
+    },
+    {
+     "offset": 237,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h1ad05a57ac7fb288E",
+     "node": "0x43bd910"
+    }
+   ],
+   "consistent": true,
+   "comparison": {
+    "bytes": 253,
+    "raw_equal_bytes": 243,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 241,
+    "equal_non_relocation_bytes": 241,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "source_offset": 0,
+   "role": "alloy-primitives 1.7.3 TxKind::serialize (self.to().serialize) for &mut rmp_serde::Serializer<&mut Vec<u8>>, callers 0x44ec9f0, 0x44ed9b0, 0x44fbeb0; Address writer 0x3d40000"
+  }
+ ]
+}
