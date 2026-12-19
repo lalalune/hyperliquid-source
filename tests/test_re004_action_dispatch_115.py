@@ -368,5 +368,51 @@ class ImageGuard(unittest.TestCase):
             T.Image.offset(Fake, 0x1000)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(T.fdiv(1.0, 2.0), 0.5)
+        self.assertEqual(T.sse_arith('add', 0, 0), 0)
+        self.assertEqual(T.to_float(0), 0.0)
+        self.assertEqual(T.to_bits(1.0), 0x3FF0000000000000)
+        self.assertEqual(T.slot_index(T.NICHE + 13), 0)
+        self.assertEqual(T.asset_id(0), 0)
+        self.assertEqual(T.find_answer(b'a:b', 3), (1, 1))
+        self.assertEqual(T.tsv(('a',), [('1',)]), 'a\n1\n')
+        for fn, args in ((T.fdiv, (Real(1.0), 2.0)),
+                         (T.fdiv, (1.0, True)),
+                         (T.sse_arith, (Text('add'), 0, 0)),
+                         (T.sse_arith, ('add', Va(0), 0)),
+                         (T.sse_arith, ('add', 0, True)),
+                         (T.to_float, (True,)),
+                         (T.to_bits, (True,)),
+                         (T.to_bits, (Real(1.0),)),
+                         (T.slot_index, (True,)),
+                         (T.slot_index, (Va(T.NICHE + 13),)),
+                         (T.asset_id, (True,)),
+                         (T.asset_id, (Va(0),)),
+                         (T.find_answer, (Blob(b'a:b'), 3)),
+                         (T.find_answer, (b'a:b', True)),
+                         (T.tsv, (Got(('a',)), [('1',)])),
+                         (T.tsv, (('a',), Keys([('1',)])))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
