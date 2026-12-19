@@ -1,0 +1,28 @@
+RE-007 node #115 ADL multi-user ranking boundary packet checks
+
+manifest:
+- MANIFEST.sha256 lists exactly 7 packet files (README.md, cases.json, census.json, checks.txt, plan.json, records.json, verify_packet.py)
+- sha256sum -c MANIFEST.sha256: OK
+- manifest byte mutation: rejected
+- manifest missing/extra entry: rejected
+
+schema and pinned-state checks:
+- target digest and size pinned in plan/cases/records/census/README
+- 12 frozen fixture IDs match across plan/cases/records
+- all 12 fixtures and records remain not_run with zero outputs/observations
+- plan target_execution remains not_authorized; approval required; hydration not_done
+- GitHub issues/comments/PRs: none; gate effect: none
+- census counts: 2163 RE-007 progress rows, 0 naming 0x446c200, 359 work items, 9 dirs/18 files, 0 rank-loop items, 0 overlapping open PRs
+- registered byte windows: no window for 0x446c200
+- repository evidence files: 9/9 SHA-256 and byte sizes match
+- artifact: pinned 134-byte Git LFS pointer; hydrated=false; target_execution_performed=false
+- target execution: not_run (execution_authorized=false)
+
+offline mutation/negative controls (unittest):
+- manifest byte mutation: rejected
+- census semantic mutation with refreshed manifest: rejected
+- non-not_run case mutation with refreshed manifest: rejected
+- authorization/target-digest mutation with refreshed manifest: rejected
+- fake ELF and wrong LFS pointer: rejected
+- standalone packet verification outside repository: OK
+- current-repository evidence and artifact verification: OK

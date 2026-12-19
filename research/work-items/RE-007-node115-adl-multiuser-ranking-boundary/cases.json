@@ -1,0 +1,181 @@
+{
+  "schema": "re007-adl-multiuser-ranking-cases-v1",
+  "status": "frozen_not_run",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "executed_count": 0,
+  "not_run_count": 12,
+  "blocked_by": [
+    "target_artifact_is_git_lfs_pointer_not_hydrated",
+    "target_execution_not_approved"
+  ],
+  "cases": [
+    {
+      "id": "adl-rank-01-empty-candidate-set",
+      "status": "not_run",
+      "question": "For an empty candidate map or empty opposite-side position set, does 0x446c200 return a no-candidate result without mutating account words, and what return values are handed to its caller?",
+      "inputs_to_construct": [
+        "Empty candidate account map plus a nonzero deficit budget",
+        "Nonzero candidate map with positions only on the caller side"
+      ],
+      "observation_fields": [
+        "return registers and stack outputs",
+        "account-word reads and writes",
+        "branch trace and call sequence"
+      ]
+    },
+    {
+      "id": "adl-rank-02-single-underwater-opposite-side",
+      "status": "not_run",
+      "question": "For one eligible underwater account on the opposite side of one asset, which exact fields are read, which price/size/notional/wei units are applied, and what output or mutation is produced?",
+      "inputs_to_construct": [
+        "One candidate user with balance, one opposite-side position, and one positive integer mark price",
+        "Boundary values around the underwater threshold recorded as unresolved inputs"
+      ],
+      "observation_fields": [
+        "unit source for price, size, notional, equity, and deficit",
+        "read/write addresses and field offsets",
+        "helper calls and dispatch targets"
+      ]
+    },
+    {
+      "id": "adl-rank-03-same-side-exclusion",
+      "status": "not_run",
+      "question": "Does 0x446c200 exclude accounts whose position is on the same side as the liquidated side, and at which branch does that filtering occur?",
+      "inputs_to_construct": [
+        "Mixed candidate set with one same-side and one opposite-side user",
+        "Mixed candidate set with only same-side users"
+      ],
+      "observation_fields": [
+        "candidate iteration count",
+        "filter branch outcomes",
+        "output user order and mutation set"
+      ]
+    },
+    {
+      "id": "adl-rank-04-ranked-product-ordering",
+      "status": "not_run",
+      "question": "How does 0x446c200 sort candidates when two accounts have distinct positive equity and distinct opposite-side notional? Record the exact comparison key, direction, width, and rounding/clamping points.",
+      "inputs_to_construct": [
+        "Two candidates with distinct positive equity and notional product order",
+        "Candidate pair selected to distinguish cross multiplication from rounded ratio output"
+      ],
+      "observation_fields": [
+        "sort comparator arithmetic and operand widths",
+        "order of candidate consumption",
+        "overflow, truncation, or saturation branches"
+      ]
+    },
+    {
+      "id": "adl-rank-05-tie-break-user-order",
+      "status": "not_run",
+      "question": "When two candidates compare equal on the ranking key, how does the loop break the tie relative to user-map iteration order, and is the ordering deterministic across map layouts?",
+      "inputs_to_construct": [
+        "Two candidates with equal score fields in repeated map insertion orders",
+        "Equal-score candidates with different user keys"
+      ],
+      "observation_fields": [
+        "tie comparison branch",
+        "final candidate order",
+        "map iteration path and hash-seed inputs"
+      ]
+    },
+    {
+      "id": "adl-rank-06-zero-equity-boundary",
+      "status": "not_run",
+      "question": "At zero account value, zero notional, or a zero deficit budget, which branches skip mutation versus select a candidate, and how are division-by-zero or negative-value paths handled?",
+      "inputs_to_construct": [
+        "Candidate with zero account value",
+        "Candidate with zero notional or zero deficit budget"
+      ],
+      "observation_fields": [
+        "guard branches before arithmetic",
+        "signed versus unsigned interpretations",
+        "error, default, or panic outcome"
+      ]
+    },
+    {
+      "id": "adl-rank-07-deficit-budget-partial-fill",
+      "status": "not_run",
+      "question": "When the first candidate can absorb only part of the deficit budget, what position and balance fields are decremented or incremented, and what units are used for the partial amount?",
+      "inputs_to_construct": [
+        "One candidate whose available notional is smaller than the requested deficit",
+        "A second candidate left for the next iteration"
+      ],
+      "observation_fields": [
+        "budget and position mutations per iteration",
+        "unit conversion factors and rounding",
+        "events, logs, or panic Locations"
+      ]
+    },
+    {
+      "id": "adl-rank-08-deficit-budget-exhausted",
+      "status": "not_run",
+      "question": "When the deficit budget reaches zero after one candidate, does the loop stop immediately, and are remaining candidates untouched?",
+      "inputs_to_construct": [
+        "Two candidates where the first exactly satisfies the budget",
+        "Two candidates where the first over-satisfies the budget"
+      ],
+      "observation_fields": [
+        "early-exit branch and remaining-iteration count",
+        "residual budget output",
+        "untouched candidate fields"
+      ]
+    },
+    {
+      "id": "adl-rank-09-isolated-position-exclusion",
+      "status": "not_run",
+      "question": "Does 0x446c200 exclude isolated positions or treat them through a separate branch, and where is the margin-mode field inspected?",
+      "inputs_to_construct": [
+        "Cross-margin candidate paired with an isolated-margin candidate",
+        "Candidate with only isolated positions"
+      ],
+      "observation_fields": [
+        "margin-mode field offset and branch target",
+        "cross versus isolated summary helper calls",
+        "resulting mutation set"
+      ]
+    },
+    {
+      "id": "adl-rank-10-notional-overflow-branch",
+      "status": "not_run",
+      "question": "For extreme marks, sizes, balances, or products, which checked or saturating arithmetic branches are reachable inside 0x446c200, and do they report a saturation event or take a panic Location?",
+      "inputs_to_construct": [
+        "Boundary inputs around signed 64-bit notional products",
+        "Non-finite or out-of-range values only if the input representation permits them"
+      ],
+      "observation_fields": [
+        "checked arithmetic flags and saturation event calls",
+        "panic Location addresses",
+        "output mutation suppression"
+      ]
+    },
+    {
+      "id": "adl-rank-11-residual-account-handoff",
+      "status": "not_run",
+      "question": "At loop exit, which register or state-word values are returned to the caller and how is residual deficit or remaining account value handed to the backstop residual step?",
+      "inputs_to_construct": [
+        "Partial absorption leaving a nonzero residual",
+        "Complete absorption leaving a zero residual"
+      ],
+      "observation_fields": [
+        "return registers and caller stack slots",
+        "account-word writes at the loop exit",
+        "direct call sequence back to caller and residual helper boundary"
+      ]
+    },
+    {
+      "id": "adl-rank-12-missing-oracle-panic-location",
+      "status": "not_run",
+      "question": "When a referenced asset, oracle entry, or user state is missing, which conditions take a panic Location path versus a skip/default branch?",
+      "inputs_to_construct": [
+        "Candidate asset index outside the oracle vector",
+        "Candidate user missing from the referenced map"
+      ],
+      "observation_fields": [
+        "panic Location addresses and message pointers",
+        "bounds-check branches",
+        "state mutation absent on panic paths"
+      ]
+    }
+  ]
+}

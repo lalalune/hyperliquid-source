@@ -1,0 +1,79 @@
+{
+  "schema": "re007-adl-multiuser-ranking-census-v1",
+  "generated_from_commit": "25c55fd3c2f99d70984c6934ba8aa517ee2ea7c7",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "task_queue": {
+    "id": "RE-007",
+    "priority": "P1",
+    "scope": "Risk/oracles/liquidation",
+    "source": "docs/TASKS.md",
+    "first_evidence": "l1/clearinghouse/*",
+    "deliverable": "Explicit price/size/wei units, one margin or liquidation path, all called helpers and unknown branches",
+    "depends_on": ["RE-001", "RE-004"]
+  },
+  "justification": {
+    "bounded_gap": "0x446c200 is cited as a 24,065-byte unregistered auto-deleveraging loop in existing RE-007 inventory and cleanup packets, but existing work covers only its caller relationship, one 60-byte callee destruction, or the separate 0x446b840 single-position rank function.",
+    "why_not_re_003_004_005_006_008": "This packet is RE-007 risk/clearinghouse work; it does not touch RE-003 harness protocol, RE-004 quantity families, RE-005 serialization/signing, RE-006 book transitions, or RE-008 consensus wire/state.",
+    "progress_gap_signal": "docs/PROGRESS.md has 2,163 RE-007 rows but 0 rows naming 0x446c200/446c200 and 0 rows naming a rank loop."
+  },
+  "progress_census": {
+    "source": "docs/PROGRESS.md",
+    "source_sha256": "23b117baa7f2a1119a70be6de788e5f6f45f169ec4b4766d0bed3abd88fce2bf",
+    "re007_rows_total": 2163,
+    "re007_rows_0x446c200": 0,
+    "re007_rows_auto_deleveraging": 1,
+    "re007_rows_liquidation": 7,
+    "re007_rows_backstop": 29,
+    "re007_rows_deficit": 3,
+    "re007_rows_adl_case_insensitive": 4,
+    "re007_rows_rank": 5
+  },
+  "work_item_census": {
+    "source": "research/work-items",
+    "prefix": "RE-007",
+    "re007_work_item_dirs_total": 359,
+    "dirs_referencing_0x446c200": [
+      "RE-007-node115-dex-registry-clearinghouses-identity",
+      "RE-007-node115-liquidation-bole-and-block-lifecycle",
+      "RE-007-node115-risk-adl-slice-drop",
+      "RE-007-node115-risk-closure",
+      "RE-007-node115-risk-function-inventory",
+      "RE-007-node115-risk-mapped-inventory",
+      "RE-007-node115-risk-ntl-value-readers",
+      "RE-007-node115-risk-position-readers",
+      "RE-007-node115-risk-upper-cleanup-closure"
+    ],
+    "files_referencing_0x446c200": 18,
+    "dirs_with_rank_loop": 0,
+    "nearest_items": {
+      "RE-007-node115-risk-function-inventory": "Maps 0x446c200 as confirmed-location auto-deleveraging (clearinghouse.rs:1832/1903) and lists it as unregistered; does not freeze or verify its loop.",
+      "RE-007-node115-risk-adl-slice-drop": "Reconstructs only 0x3da3bd0..0x3da3c0c, a 60-byte slice destructor called from 0x44713b0 inside 0x446c200; explicitly excludes caller remaining code.",
+      "RE-007-node115-liquidation-bole-and-block-lifecycle": "Names the full multi-user ADL ranking loop inside 0x446c200 (24,065 B) as a remaining unknown.",
+      "RE-007-node115-position-rank": "Reconstructs 0x446b840 (1,008 B), a single-position leverage-times-profit score, not the 0x446c200 multi-user loop.",
+      "RE-007-node115-risk-rank-collect": "Matches rayon fold helpers around 0x446b840; does not match or execute 0x446c200.",
+      "RE-007-node115-risk-rank-scan": "Matches rayon bridge helpers around 0x446b840; does not match or execute 0x446c200."
+    }
+  },
+  "registered_window_census": {
+    "source": "research/byte-windows.json and research/byte-windows/*.json",
+    "registered_window_for_0x446c200": false
+  },
+  "overlap_checks": {
+    "new_packet_path": "research/work-items/RE-007-node115-adl-multiuser-ranking-boundary",
+    "new_packet_path_preexisted": false,
+    "open_prs_at_census": 4,
+    "open_prs_overlapping_this_packet": 0,
+    "github_actions_performed": []
+  },
+  "evidence_files": [
+    {"path": "docs/TASKS.md", "sha256": "be59f71108672f65aa347cde555ba3056b92216f4a733de81d9a8d231d003ec6", "bytes": 4363},
+    {"path": "docs/PROGRESS.md", "sha256": "23b117baa7f2a1119a70be6de788e5f6f45f169ec4b4766d0bed3abd88fce2bf", "bytes": 40715057},
+    {"path": "research/work-items/RE-007-node115-risk-function-inventory/README.md", "sha256": "90d00c12b8731cd80de57fc171f73b033bf386f895e56ef3a64c0cb0adaaa846", "bytes": 11786},
+    {"path": "research/work-items/RE-007-node115-risk-function-inventory/inventory.tsv", "sha256": "bbd9fe49a09002a90a675e4d014fb2be6b6a2ad88ed6d9f7d1d28325018b9dcf", "bytes": 110659},
+    {"path": "research/work-items/RE-007-node115-risk-adl-slice-drop/README.md", "sha256": "31a0ffa5e8f3f7af0adf5ae7483f0885d1f5a7fc7a014f9ba37b6b8d8d330c8b", "bytes": 4493},
+    {"path": "research/work-items/RE-007-node115-position-rank/README.md", "sha256": "2ee66fcea82167ec5b3b330bc6562ab3a175f3e8c65b3ad181d3f264f2655584", "bytes": 2561},
+    {"path": "research/work-items/RE-007-node115-liquidation-bole-and-block-lifecycle/README.md", "sha256": "2b6b36ae901951fe8bd19346cc0d0e0a63bfebacc8b64a077151bdad3fe0ab10", "bytes": 4246},
+    {"path": "research/work-items/RE-007-node115-risk-rank-collect/README.md", "sha256": "91f2d42f9bfd9870abcab04a7f22c326f73d094c8e8d452cf1c2b6f4c61b6a41", "bytes": 5741},
+    {"path": "research/work-items/RE-007-node115-risk-rank-scan/README.md", "sha256": "f22ca3bfa77640587a4d6294cff77680e54b786ed27a665d3cd06c01d176827a", "bytes": 8286}
+  ]
+}

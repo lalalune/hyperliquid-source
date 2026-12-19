@@ -1,0 +1,43 @@
+{
+  "schema": "re007-adl-multiuser-ranking-records-v1",
+  "target": {
+    "release": "Linux x86-64 hl-node #115",
+    "path": "artifacts/node/115/hl-node",
+    "expected_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "expected_size_bytes": 105896032,
+    "available": false
+  },
+  "artifact_observation": {
+    "path": "artifacts/node/115/hl-node",
+    "kind": "git_lfs_pointer",
+    "size_bytes": 134,
+    "pointer_sha256": "ee8e8dce60b77e09c651ad07f5498816d2c2c8cfe9bd88e920f62594c2489f0e",
+    "lfs_oid_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "lfs_declared_size_bytes": 105896032,
+    "hydrated": false,
+    "target_execution_performed": false
+  },
+  "claim_status": "unresolved_not_run",
+  "summary": {
+    "total": 12,
+    "not_run": 12,
+    "passed": 0,
+    "failed": 0,
+    "blocked": 12,
+    "gate_effect": "none"
+  },
+  "records": [
+    {"id": "adl-rank-01-empty-candidate-set", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "adl-rank-02-single-underwater-opposite-side", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "adl-rank-03-same-side-exclusion", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "adl-rank-04-ranked-product-ordering", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "adl-rank-05-tie-break-user-order", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "adl-rank-06-zero-equity-boundary", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "adl-rank-07-deficit-budget-partial-fill", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "adl-rank-08-deficit-budget-exhausted", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "adl-rank-09-isolated-position-exclusion", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "adl-rank-10-notional-overflow-branch", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "adl-rank-11-residual-account-handoff", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"},
+    {"id": "adl-rank-12-missing-oracle-panic-location", "status": "not_run", "outputs": [], "observations": [], "blocker": "target_artifact_not_hydrated_and_execution_not_approved"}
+  ]
+}
