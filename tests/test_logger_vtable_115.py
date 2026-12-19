@@ -317,5 +317,35 @@ class TestNativeWidth(unittest.TestCase):
                 bad()
 
 
+class TestLevelByteAndExactFlags(unittest.TestCase):
+    def test_level_argument_read_as_byte(self):
+        # sil == 0 for 256: DEBUG does not pass an ERROR gate.
+        self.assertFalse(m.level_gate(m.ERROR_LEVEL, 256))
+        self.assertTrue(m.level_gate(m.ERROR_LEVEL, 256 + m.ERROR_LEVEL))
+        # 261 is HEADER at byte width, so the second INFO gate applies.
+        self.assertFalse(m.envlogger_emission_gate(m.ERROR_LEVEL, 261))
+        self.assertTrue(m.envlogger_emission_gate(m.INFO_LEVEL, 261))
+
+    def test_boolean_flags_must_be_exact_bools(self):
+        for bad in ("false", 1, 256, None):
+            with self.assertRaises(ValueError):
+                m.writer_append(bad)
+            with self.assertRaises(ValueError):
+                m.close_impl(bad)
+            with self.assertRaises(ValueError):
+                m.roll_needed(0, 0, bad)
+            with self.assertRaises(ValueError):
+                m.autoroll_set_log_level(bad)
+            with self.assertRaises(ValueError):
+                m.autoroll_close_impl(bad)
+            with self.assertRaises(ValueError):
+                m.autoroll_get_log_file_size(bad, 123)
+        # Genuine bools and unread arms behave as before.
+        self.assertEqual(m.writer_append(False), (0, ""))
+        self.assertEqual(m.close_impl(True), (False, True))
+        self.assertTrue(m.roll_needed("bogus", "bogus", True))
+        self.assertEqual(m.autoroll_get_log_file_size(False, "bogus"), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

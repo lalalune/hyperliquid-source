@@ -150,19 +150,33 @@ def _byte(value, name):
     return _exact(value, name) & 0xFF
 
 
+def _flag(value, name):
+    # Boolean model flags (closed_ +0x10, writer previous-error
+    # +0x89, wrapped-logger presence, the time-check result) are
+    # carried as exact bools: a truthy spelling such as "false"
+    # or 256 must not alias a set flag any more than a bool may
+    # alias a native integer field.
+    if type(value) is not bool:
+        raise ValueError("%s must be a bool" % name)
+    return value
+
+
 def level_gate(log_level, level):
     """Initial slot-5 admission at 0x5fcd400, before virtual dispatch.
 
     The supplied threshold is the object's own +0x11 byte. Subsequent
     EnvLogger HEADER dispatch applies the INFO-level gate again.
     """
-    return _exact(level, "level") >= _byte(log_level, "log level")
+    # Slot 5 compares sil against the +0x11 byte (cmp 0x11(%rdi),
+    # %sil), so the level is read at byte width too: 256 is DEBUG.
+    return _byte(level, "level") >= _byte(log_level, "log level")
 
 
 def envlogger_emission_gate(log_level, level):
     """The two established level gates for EnvLogger, before file I/O."""
     return level_gate(log_level, level) and (
-        level != HEADER_LEVEL or level_gate(log_level, INFO_LEVEL))
+        _byte(level, "level") != HEADER_LEVEL
+        or level_gate(log_level, INFO_LEVEL))
 
 
 def perf_timing_active(perf_level):
@@ -196,7 +210,7 @@ def roll_needed(size, log_max_size, time_check):
     (when +0xe0 != 0) or the size gate fires (+0xd8 != 0 and the wrapped
     size >= +0xd8).  `time_check` is the 0x6057310 result (0 = no roll);
     pass False when +0xe0 == 0 (no time roll configured)."""
-    if time_check:
+    if _flag(time_check, "time check"):
         return True
     size = _qword(size, "size")
     log_max_size = _qword(log_max_size, "log max size")
@@ -207,7 +221,7 @@ def writer_append(has_previous_error):
     """WritableFileWriter Append (0x6054680): if the writer's previous-
     error flag (+0x89) is set, the append fails with kIOError and the
     'Writer has previous error.' message; otherwise it proceeds."""
-    if has_previous_error:
+    if _flag(has_previous_error, "previous error flag"):
         return (K_IO_ERROR, WRITER_PREVIOUS_ERROR)
     return (0, "")
 
@@ -224,7 +238,7 @@ def close_impl(closed):
     it returns OK without calling CloseImpl; otherwise CloseImpl runs.
     `closed` is the current closed_ flag; returns
     (close_impl_called, closed_after)."""
-    if closed:
+    if _flag(closed, "closed flag"):
         return (False, True)
     return (True, True)  # CloseImpl runs; closed_ becomes set
 
@@ -242,20 +256,22 @@ def autoroll_set_log_level(wrapped_present):
     the own +0x11; additionally forwards it to the wrapped logger's
     slot 9 when present.  Returns whether the wrapped logger is
     updated."""
-    return wrapped_present
+    return _flag(wrapped_present, "wrapped logger present")
 
 
 def autoroll_close_impl(wrapped_present):
     """AutoRollLogger slot 10 (0x60551d0): when no wrapped logger is
     present the status is OK; otherwise the wrapped logger's Close
     (slot 2, NOT CloseImpl) produces the status."""
-    return "OK" if not wrapped_present else "delegated to wrapped Close"
+    if not _flag(wrapped_present, "wrapped logger present"):
+        return "OK"
+    return "delegated to wrapped Close"
 
 
 def autoroll_get_log_file_size(wrapped_present, wrapped_size):
     """AutoRollLogger slot 6 (0x6057590): null wrapped logger -> 0;
     otherwise the wrapped logger's size."""
-    if not wrapped_present:
+    if not _flag(wrapped_present, "wrapped logger present"):
         return 0
     return _qword(wrapped_size, "wrapped file size")
 
