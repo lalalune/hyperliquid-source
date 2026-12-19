@@ -194,6 +194,33 @@ def main():
         check("refused triple applies no store", obj, before)
     count += 1
 
+    # The object is the documented plain dict keyed by exact
+    # integer offset: a dict subclass spells the field, a
+    # list/string crashes raw, and a float key hash-equals the
+    # offset without being it.
+    class LyingDict(dict):
+        pass
+
+    for leaf, bad in ((advance_past, LyingDict({0xD8: 0})),
+                      (advance_past, [0] * 0xD9),
+                      (advance_past, "obj"),
+                      (advance_past, {float(0xD8): 0}),
+                      (max_store, LyingDict({0xE0: 0})),
+                      (max_store, {float(0xE0): 0})):
+        try:
+            leaf(bad, 9)
+            raise AssertionError("malformed obj accepted: %r" % (bad,))
+        except ValueError:
+            pass
+    bad = {0xD8: 0, float(0xE0): 0}
+    try:
+        shared_caller_sequence(bad, 10, 20, 30)
+        raise AssertionError("float-key triple accepted")
+    except ValueError:
+        pass
+    check("refused float-key triple applies no store", bad[0xD8], 0)
+    count += 1
+
     # Packet checks: records bind the digest and both censuses.
     records = json.loads((PACKET / "records.json").read_text())
     check("records digest", records["artifact_sha256"],
