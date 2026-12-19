@@ -21,6 +21,7 @@ mod k109;
 mod o187;
 mod q193;
 mod r291;
+mod r291b;
 // END
 #[inline(never)]
 pub(crate) fn pin<T: ?Sized>() -> usize { black_box(drop_in_place::<T> as *const () as usize) }
@@ -41,6 +42,7 @@ pub fn run() {
     k ^= o187::go();
     k ^= q193::go();
     k ^= r291::go();
+    k ^= r291b::go();
     // DONE
     black_box(k);
 }

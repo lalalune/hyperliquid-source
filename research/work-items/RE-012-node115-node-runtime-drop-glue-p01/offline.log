@@ -20,30 +20,30 @@ double build: identical bodies
 2c8ce70  102 info-api     -          2/2 destinations are registered windows  drop_in_place::<Vec<T>>, T with six Strings (0x2c8ce70)
 2aac2e0  291 foundation   rust-core  4/5 destinations are registered windows  core drop_in_place::<Result<Result<Vec<_>, _>, JoinError>> (0x2aac2e0)
 2ab1c00  106 foundation   rust-core  2/3 destinations are registered windows  core drop_in_place of a tokio blocking-task stage (0x2ab1c00)
+2ab1fe0  106 foundation   rust-core  2/3 destinations are registered windows  core drop_in_place of a tokio blocking-task CoreStage (0x2ab1fe0)
 2ab55e0  274 foundation   rust-core  9/12 destinations are registered windows  core drop_in_place of a tokio task cell (0x2ab55e0)
 2aaf100  188 foundation   rust-core  2/5 destinations are registered windows  core drop_in_place of a tokio task stage (0x2aaf100)
 2a92960  137 node-runtime rust-std   3/5 destinations are registered windows  std __rust_begin_short_backtrace running a spawned node-runtime closure (0x2a92960)
-{"window_count": 23, "total_bytes": 2586, "bytes_by_owner": {"node-runtime": 510, "exchange": 876, "info-api": 204, "foundation/rust-core": 859, "node-runtime/rust-std": 137}, "relocation_bytes": 376, "non_relocation_diffs": 0} {"accepts_true_window": true, "rejects_bitflip": true, "rejects_moved_relocation": true, "rejects_shifted_start": true, "rejects_bad_kind": true, "rejects_truncation": true}
-exit 0
+{"window_count": 24, "total_bytes": 2692, "bytes_by_owner": {"node-runtime": 510, "exchange": 876, "info-api": 204, "foundation/rust-core": 965, "node-runtime/rust-std": 137}, "relocation_bytes": 388, "non_relocation_diffs": 0} {"accepts_true_window": true, "rejects_bitflip": true, "rejects_moved_relocation": true, "rejects_shifted_start": true, "rejects_bad_kind": true, "rejects_truncation": true}
 $ python3 verify.py --self-test
 {
  "work_item": "RE-012-node115-node-runtime-drop-glue-p01",
  "issue": 3927,
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "bodies_sha256": "9758c7ddb0b0e67a58045bd136aa7ce5e71425a4cd46155c68ffae3f6e4a5237",
- "placed_sha256": "1a4944538ac6f20a05c7dfeddde83633729a9cd9760ed8751a3afa594f4d3958",
+ "bodies_sha256": "7bbdbcd49a8851648c1dfd5287f51a9da21406f375335303ff8e255ed3f937d4",
+ "placed_sha256": "ce63333357974bd2e785f32969ab60e963ff24d316e52af5dbed85429c2af177",
  "destination_source": "read from node #115 operands",
  "summary": {
-  "window_count": 23,
-  "total_bytes": 2586,
+  "window_count": 24,
+  "total_bytes": 2692,
   "bytes_by_owner": {
    "node-runtime": 510,
    "exchange": 876,
    "info-api": 204,
-   "foundation/rust-core": 859,
+   "foundation/rust-core": 965,
    "node-runtime/rust-std": 137
   },
-  "relocation_bytes": 376,
+  "relocation_bytes": 388,
   "non_relocation_diffs": 0
  },
  "negative_controls": {
@@ -55,4 +55,3 @@ $ python3 verify.py --self-test
   "rejects_truncation": true
  }
 }
-exit 0

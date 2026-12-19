@@ -24,8 +24,8 @@ class DropGlueP01Tests(unittest.TestCase):
     def test_self_test(self) -> None:
         out = subprocess.check_output([sys.executable, str(PACKET / "verify.py"), "--self-test"], text=True)
         doc = json.loads(out)
-        self.assertEqual(doc["summary"]["window_count"], 23)
-        self.assertEqual(doc["summary"]["total_bytes"], 2586)
+        self.assertEqual(doc["summary"]["window_count"], 24)
+        self.assertEqual(doc["summary"]["total_bytes"], 2692)
         self.assertTrue(all(doc["negative_controls"].values()))
 
 
