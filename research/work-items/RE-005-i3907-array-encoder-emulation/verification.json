@@ -1,0 +1,333 @@
+{
+ "coverage": {
+  "0x231dc90": {
+   "instructions": 74,
+   "interpreted": 57,
+   "not_reached": [
+    "0x231dcca",
+    "0x231dccf",
+    "0x231dcd2",
+    "0x231dced",
+    "0x231dcf2",
+    "0x231dcf5",
+    "0x231dcf7",
+    "0x231dcfa",
+    "0x231dcfd",
+    "0x231dd03",
+    "0x231dd29",
+    "0x231dd2e",
+    "0x231dd31",
+    "0x231dd33",
+    "0x231dd36",
+    "0x231dd3c",
+    "0x231dd57"
+   ]
+  },
+  "0x231e050": {
+   "instructions": 41,
+   "interpreted": 39,
+   "not_reached": [
+    "0x231e05f",
+    "0x231e061"
+   ]
+  },
+  "0x2787fd0": {
+   "instructions": 35,
+   "interpreted": 35,
+   "not_reached": []
+  },
+  "0x2788050": {
+   "instructions": 48,
+   "interpreted": 44,
+   "not_reached": [
+    "0x27880ca",
+    "0x27880ce",
+    "0x27880d3",
+    "0x27880d7"
+   ]
+  },
+  "0x27880f0": {
+   "instructions": 11,
+   "interpreted": 11,
+   "not_reached": []
+  },
+  "0x2788120": {
+   "instructions": 35,
+   "interpreted": 35,
+   "not_reached": []
+  },
+  "0x29360e0": {
+   "instructions": 48,
+   "interpreted": 48,
+   "not_reached": []
+  },
+  "0x5822160": {
+   "instructions": 36,
+   "interpreted": 36,
+   "not_reached": []
+  },
+  "0x58221e0": {
+   "instructions": 35,
+   "interpreted": 35,
+   "not_reached": []
+  },
+  "0x5822260": {
+   "instructions": 35,
+   "interpreted": 35,
+   "not_reached": []
+  },
+  "0x58222e0": {
+   "instructions": 43,
+   "interpreted": 39,
+   "not_reached": [
+    "0x582234f",
+    "0x5822353",
+    "0x5822358",
+    "0x582235c"
+   ]
+  },
+  "0x5822370": {
+   "instructions": 11,
+   "interpreted": 11,
+   "not_reached": []
+  },
+  "0x58223a0": {
+   "instructions": 11,
+   "interpreted": 11,
+   "not_reached": []
+  },
+  "0x58223d0": {
+   "instructions": 44,
+   "interpreted": 40,
+   "not_reached": [
+    "0x5822442",
+    "0x5822446",
+    "0x582244b",
+    "0x582244f"
+   ]
+  },
+  "0x5822460": {
+   "instructions": 12,
+   "interpreted": 12,
+   "not_reached": []
+  },
+  "0x5822850": {
+   "instructions": 53,
+   "interpreted": 53,
+   "not_reached": []
+  },
+  "0x5822b90": {
+   "instructions": 53,
+   "interpreted": 53,
+   "not_reached": []
+  },
+  "0x5963650": {
+   "instructions": 74,
+   "interpreted": 57,
+   "not_reached": [
+    "0x596368a",
+    "0x596368f",
+    "0x5963692",
+    "0x59636ad",
+    "0x59636b2",
+    "0x59636b5",
+    "0x59636b7",
+    "0x59636ba",
+    "0x59636bd",
+    "0x59636c3",
+    "0x59636e9",
+    "0x59636ee",
+    "0x59636f1",
+    "0x59636f3",
+    "0x59636f6",
+    "0x59636fc",
+    "0x5963717"
+   ]
+  },
+  "0x5963a10": {
+   "instructions": 41,
+   "interpreted": 39,
+   "not_reached": [
+    "0x5963a1f",
+    "0x5963a21"
+   ]
+  }
+ },
+ "mutants": [
+  {
+   "changed_rows": 8,
+   "from": "0xfb",
+   "label": "0x5822160: one-byte threshold 252 instead of 251",
+   "to": "0xfc",
+   "va": "0x5822169"
+  },
+  {
+   "changed_rows": 2,
+   "from": "0xfb",
+   "label": "0x5822160: 5-byte overflow check at -4 instead of -5",
+   "to": "0xfc",
+   "va": "0x58221b4"
+  },
+  {
+   "changed_rows": 34,
+   "from": "0x08",
+   "label": "0x58222e0: second element read from +0x10 instead of +8",
+   "to": "0x10",
+   "va": "0x582230a"
+  },
+  {
+   "changed_rows": 1,
+   "from": "0xe0",
+   "label": "0x5822370: [u8; 32] overflow check at -31 instead of -32",
+   "to": "0xe1",
+   "va": "0x5822377"
+  },
+  {
+   "changed_rows": 1,
+   "from": "0xe0",
+   "label": "0x27880f0: [u8; 32] overflow check at -31 instead of -32",
+   "to": "0xe1",
+   "va": "0x27880f7"
+  },
+  {
+   "changed_rows": 1,
+   "from": "0xec",
+   "label": "0x58223a0: [u8; 20] overflow check at -19 instead of -20",
+   "to": "0xed",
+   "va": "0x58223a7"
+  },
+  {
+   "changed_rows": 1,
+   "from": "0xe0",
+   "label": "0x5822460: [u8; 32] overflow check at -31 instead of -32",
+   "to": "0xe1",
+   "va": "0x582246a"
+  },
+  {
+   "changed_rows": 11,
+   "from": "0xf7",
+   "label": "0x29360e0: 9-byte overflow check at -8 instead of -9",
+   "to": "0xf8",
+   "va": "0x293615c"
+  },
+  {
+   "changed_rows": 4,
+   "from": "0x13",
+   "label": "0x58221e0: grow only when 20 or fewer bytes are free",
+   "to": "0x14",
+   "va": "0x58221f6"
+  },
+  {
+   "changed_rows": 2,
+   "from": "0x13",
+   "label": "0x2787fd0: grow when 18 or fewer bytes are free",
+   "to": "0x12",
+   "va": "0x2787fe6"
+  },
+  {
+   "changed_rows": 4,
+   "from": "0x1f",
+   "label": "0x5822260: grow only when 32 or fewer bytes are free",
+   "to": "0x20",
+   "va": "0x5822279"
+  },
+  {
+   "changed_rows": 2,
+   "from": "0x1f",
+   "label": "0x2788120: grow when 30 or fewer bytes are free",
+   "to": "0x1e",
+   "va": "0x2788139"
+  },
+  {
+   "changed_rows": 71,
+   "from": "0x18",
+   "label": "0x58223d0: fourth element read from +0x10 instead of +0x18",
+   "to": "0x10",
+   "va": "0x5822427"
+  },
+  {
+   "changed_rows": 71,
+   "from": "0x18",
+   "label": "0x2788050: fourth element read from +0x10 instead of +0x18",
+   "to": "0x10",
+   "va": "0x27880ad"
+  }
+ ],
+ "outcomes": {
+  "u32_size_ref": {
+   "ok": 50,
+   "overflow": 22
+  },
+  "u64_size_ord": {
+   "ok": 80,
+   "overflow": 64
+  },
+  "u64x4_size": {
+   "ok": 101,
+   "overflow": 94
+  },
+  "u64x4_size_b": {
+   "ok": 101,
+   "overflow": 94
+  },
+  "u64x4_size_ref": {
+   "ok": 101,
+   "overflow": 94
+  },
+  "u8x20_size": {
+   "ok": 4,
+   "overflow": 3
+  },
+  "u8x20_vec": {
+   "ok": 44,
+   "refused": 40
+  },
+  "u8x20_vec_b": {
+   "ok": 44,
+   "refused": 40
+  },
+  "u8x32_size": {
+   "ok": 4,
+   "overflow": 3
+  },
+  "u8x32_size_b": {
+   "ok": 4,
+   "overflow": 3
+  },
+  "u8x32_size_ref": {
+   "ok": 4,
+   "overflow": 3
+  },
+  "u8x32_vec": {
+   "ok": 68,
+   "refused": 64
+  },
+  "u8x32_vec_b": {
+   "ok": 68,
+   "refused": 64
+  }
+ },
+ "overflow_locations": {
+  "0x643b688": {
+   "column": 9,
+   "file": "z_forks/bincode-fork/src/enc/write.rs",
+   "file_ptr": "0x439c31",
+   "line": 78
+  },
+  "0x6440bd8": {
+   "column": 9,
+   "file": "z_forks/bincode-fork/src/enc/write.rs",
+   "file_ptr": "0x439c31",
+   "line": 78
+  },
+  "0x64b0ef0": {
+   "column": 9,
+   "file": "z_forks/bincode-fork/src/enc/write.rs",
+   "file_ptr": "0x439c31",
+   "line": 78
+  }
+ },
+ "rows": 1261,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vectors_sha256": "5328bef39ff24c605a856fdf06b0299dfc0ecee6ec92eecb209b0b2dd430131e"
+}

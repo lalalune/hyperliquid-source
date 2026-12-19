@@ -1,0 +1,17 @@
+$ python3 -B research/work-items/RE-005-i3907-array-encoder-emulation/verify.py
+OK: 1261 rows from 13 #115 encoder bodies (10 fully interpreted); 14 target mutants detected
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-array-encoder-emulation/rust_mutants.py
+byte array written one element at a time -> thread 'array_and_u32_encoders_match_node115_counter_bytes_capacity_and_allocations' panicked at tests/array_encoder_emulation_115.rs:115:5: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test array_encoder_e
+size counter saturates instead of refusing the add -> thread 'array_and_u32_encoders_match_node115_counter_bytes_capacity_and_allocations' panicked at tests/array_encoder_emulation_115.rs:109:23: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test array_encoder_
+fixed array prefixed with its length -> thread 'array_and_u32_encoders_match_node115_counter_bytes_capacity_and_allocations' panicked at tests/array_encoder_emulation_115.rs:115:5: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test array_encoder_e
+exact reserve instead of amortized growth -> thread 'array_and_u32_encoders_match_node115_counter_bytes_capacity_and_allocations' panicked at tests/array_encoder_emulation_115.rs:153:5: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | error: test failed, to rerun pass `--test array_encoder_e
+killed 4 of 4 Rust mutants
+exit 0
+$ (cd src/bincode-fork && cargo test --offline --test array_encoder_emulation_115)
+test array_and_u32_encoders_match_node115_counter_bytes_capacity_and_allocations ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+python 3.12.3 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
