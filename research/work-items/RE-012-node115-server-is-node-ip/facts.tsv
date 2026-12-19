@@ -84,7 +84,11 @@ fact	0x4fc50b0	mov rcx, qword ptr [rbx + 0x6c0]
 fact	0x4fc50bc	cmovae rdx, rax
 fact	0x4fc5123	mov rsi, qword ptr [rbx + 0x6b8]
 fact	0x4fc5142	mov r8d, 2
+fact	0x4fc514d	lea r15, [rsp + 0x18]
+fact	0x4fc5188	lea r14, [rsp + 0x10]
+fact	0x4fc51d0	lea rdx, [rax + 0x14]
 fact	0x4fc51e3	call 0x5135060
+fact	0x4fc51e8	test rax, rax
 fact	0x4fc51f1	cmp dword ptr [rdx], ebp
 fact	0x4fc5200	cmp dword ptr [rcx + 0x14], ebp
 fact	0x4fc5212	lea rdx, [rcx + 0x18]
@@ -99,7 +103,11 @@ fact	0x4fc533f	call qword ptr [rip + 0x151bce3] => 0x64e1028
 fact	0x4fc5392	call qword ptr [rip + 0x1521cc0] => 0x64e7058
 fact	0x4fc53ab	ucomisd xmm0, qword ptr [rip - 0x4b6bdab] => 0x459608
 fact	0x4fc53ef	mov eax, r12d
+fact	0x4fc543b	lea r13, [rsp + 0x18]
+fact	0x4fc5483	lea r14, [rsp + 0x10]
+fact	0x4fc54d1	lea rdx, [rax + 0x14]
 fact	0x4fc54e3	call 0x5135060
+fact	0x4fc54e8	test rax, rax
 fact	0x4fc54f1	cmp dword ptr [rdx], ebp
 fact	0x4fc5500	cmp dword ptr [rcx + 0x14], ebp
 fact	0x4fc5554	mov r12b, 1
@@ -130,6 +138,7 @@ slot	0x64e7058	RELATIVE 0x4771f70
 slot	0x64e1760	RELATIVE 0x5cf9600
 census	r12_writes	0x4fc4eaf:mov r12d, edx | 0x4fc51eb:setne r12b | 0x4fc524f:xor r12d, r12d | 0x4fc5254:mov r12b, 1 | 0x4fc53fa:pop r12 | 0x4fc54eb:setne r12b | 0x4fc5554:mov r12b, 1 | 0x4fc556c:xor r12d, r12d | 0x4fc564c:xor r12d, r12d
 census	closure_rbx_fields	0x48,0x50,0x118,0x120,0x128,0x6a0,0x6a8,0x6b0,0x6b8,0x6c0,0x6c8,0x718
+census	scan_entry_reads	0x4fc51f1:cmp dword ptr [rdx], ebp | 0x4fc5200:cmp dword ptr [rcx + 0x14], ebp | 0x4fc54f1:cmp dword ptr [rdx], ebp | 0x4fc5500:cmp dword ptr [rcx + 0x14], ebp
 census	rel32_to	0x24535c0	0x2ae2306
 census	rel32_to	0x2ae1690	0x2cd83a2
 census	rel32_to	0x2ae41e0	0x2ae1a47,0x2b40577

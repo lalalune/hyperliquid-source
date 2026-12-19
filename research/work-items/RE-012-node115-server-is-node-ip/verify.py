@@ -199,15 +199,16 @@ A, B, C, D = "192.0.2.10", "192.0.2.20", "198.51.100.7", "203.0.113.9"
 
 
 def cases():
-    """Rows 1..94 as retained, then the round-4 rows; a round-4 case equal to an earlier one is skipped."""
+    """Rows 1..94 as retained, then the round-4 and round-5 rows; a case equal to an earlier one is skipped."""
     seen = []
     for name, case in retained_cases():
         seen.append(case)
         yield name, case
-    for name, case in round4_cases():
-        if case not in seen:
-            seen.append(case)
-            yield name, case
+    for later in (round4_cases, round5_cases):
+        for name, case in later():
+            if case not in seen:
+                seen.append(case)
+                yield name, case
 
 
 def retained_cases():
@@ -303,7 +304,32 @@ def round4_cases():
             yield "tree_near_miss_" + value, dict(base, form="tree", live=[entry(1, value)], query=A)
 
 
-HEADER = "case\tform\tpath\tlock_in\tobj_118\tobj_6a0\tobj_718\tcap\thead\tlive\tstale\tquery\tal\tlock_out\tevents"
+ZERO_KEY = bytes(20)
+ASCENDING_KEY = bytes(range(20))  # 00 01 .. 13
+FF_00_KEY = b"\xff" * 19 + b"\x00"
+
+
+def round5_cases():
+    # Round-5 review rows (key independence), after rows 1..184. Every hit above matches an entry
+    # whose key is twenty equal non-zero bytes (0x01..0x04); the only zero-prefixed key, in the
+    # ip_in_key_only rows, sits in a miss. Here the matching entry's key is all zero, 00 01 .. 13
+    # or ff .. ff 00: alone, in ring slot 1 behind a non-matching entry, in slot 0 of a ring
+    # wrapped at head 3, and first of two in key order in the tree, on both timing paths.
+    for path in ("A", "B"):
+        base = dict(path=path, lock=0)
+        ring = dict(base, form="ring", cap=4, head=0)
+        tree = dict(base, form="tree")
+        yield "ring_zero_key_hit", dict(ring, live=[entry(ZERO_KEY, A)], query=A)
+        yield "tree_zero_key_hit", dict(tree, live=[entry(ZERO_KEY, A)], query=A)
+        yield "ring_zero_key_hit_second", dict(ring, live=[entry(1, B), entry(ZERO_KEY, A)], query=A)
+        yield "ring_zero_key_hit_wrapped", dict(ring, head=3, live=[entry(1, B), entry(ZERO_KEY, A)], query=A)
+        yield "tree_zero_key_hit_first_of_two", dict(tree, live=[entry(ZERO_KEY, A), entry(1, B)], query=A)
+        for label, key in (("ascending", ASCENDING_KEY), ("ff_00", FF_00_KEY)):
+            yield "ring_key_%s_hit" % label, dict(ring, live=[entry(key, A)], query=A)
+            yield "tree_key_%s_hit" % label, dict(tree, live=[entry(key, A)], query=A)
+
+
+HEADER ="case\tform\tpath\tlock_in\tobj_118\tobj_6a0\tobj_718\tcap\thead\tlive\tstale\tquery\tal\tlock_out\tevents"
 
 
 def render(img, patches=None):
@@ -526,7 +552,11 @@ FACTS = {
     0x4FC50BC: "cmovae rdx, rax",
     0x4FC5123: "mov rsi, qword ptr [rbx + 0x6b8]",
     0x4FC5142: "mov r8d, 2",
+    0x4FC514D: "lea r15, [rsp + 0x18]",
+    0x4FC5188: "lea r14, [rsp + 0x10]",
+    0x4FC51D0: "lea rdx, [rax + 0x14]",
     0x4FC51E3: "call 0x5135060",
+    0x4FC51E8: "test rax, rax",
     0x4FC51F1: "cmp dword ptr [rdx], ebp",
     0x4FC5200: "cmp dword ptr [rcx + 0x14], ebp",
     0x4FC5212: "lea rdx, [rcx + 0x18]",
@@ -541,7 +571,11 @@ FACTS = {
     0x4FC5392: "call qword ptr [rip + 0x1521cc0] => 0x64e7058",
     0x4FC53AB: "ucomisd xmm0, qword ptr [rip - 0x4b6bdab] => 0x459608",
     0x4FC53EF: "mov eax, r12d",
+    0x4FC543B: "lea r13, [rsp + 0x18]",
+    0x4FC5483: "lea r14, [rsp + 0x10]",
+    0x4FC54D1: "lea rdx, [rax + 0x14]",
     0x4FC54E3: "call 0x5135060",
+    0x4FC54E8: "test rax, rax",
     0x4FC54F1: "cmp dword ptr [rdx], ebp",
     0x4FC5500: "cmp dword ptr [rcx + 0x14], ebp",
     0x4FC5554: "mov r12b, 1",
@@ -696,7 +730,27 @@ def static_rows(img):
     fields = sorted({op.mem.disp for i in insns.values() for op in i.operands
                      if op.type == capstone.x86.X86_OP_MEM and op.mem.base == capstone.x86.X86_REG_RBX})
     rows.append("census\tclosure_rbx_fields\t%s" % ",".join("%#x" % f for f in fields))
+    # Entry reads in the two scan loops: every memory operand whose base is not the object (rbx),
+    # RIP or a stack address (rsp, and r13/r14/r15, set to rsp+0x10/+0x18 before the loops and not
+    # written inside them); lea and nop access no memory. Neither the key bytes at entry+0..0x13
+    # nor the key pointer the tree iterator returns in rax are read.
+    reads = []
+    for lo, hi in SCAN_LOOPS:
+        for va in sorted(v for v in insns if lo <= v < hi):
+            i = insns[va]
+            _, written = i.regs_access()
+            require(not {i.reg_name(r) for r in written} & {"r13", "r14", "r15"}, "stack base kept at %#x" % va)
+            if i.mnemonic == "lea" or i.mnemonic.startswith("nop"):
+                continue
+            if any(op.type == capstone.x86.X86_OP_MEM and i.reg_name(op.mem.base) not in STACK_BASES
+                   for op in i.operands):
+                reads.append("%#x:%s" % (va, text(i)))
+    rows.append("census\tscan_entry_reads\t%s" % " | ".join(reads))
     return rows
+
+
+SCAN_LOOPS = ((0x4FC5190, 0x4FC5257), (0x4FC5490, 0x4FC5557))  # path A and path B scans
+STACK_BASES = ("rbx", "rip", "rsp", "r13", "r14", "r15")
 
 
 CLOSURE_CONTROLS = [

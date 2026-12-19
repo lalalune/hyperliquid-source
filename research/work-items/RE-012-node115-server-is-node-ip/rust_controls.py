@@ -92,6 +92,16 @@ CONTROLS = [
      "table.into_iter().any(|(_, ip)| ip.octets()[..2] == peer.octets()[..2] && ip.octets()[3] == peer.octets()[3])"),
     ("ignores_octet_3", "table.into_iter().any(|(_, ip)| ip.octets()[..3] == peer.octets()[..3])"),
     ("ignores_lowest_bit", "table.into_iter().any(|(_, ip)| u32::from(*ip) >> 1 == u32::from(peer) >> 1)"),
+    # Round-5 review (key independence): every hit row of rows 1..184 matched an entry whose key is
+    # twenty equal non-zero bytes (0x01..0x04), and the only zero-prefixed key (ip_in_key_only)
+    # sits in a miss, so predicates gated on the key survived (rust-controls-184-rows.log). The
+    # closure never reads the key: it compares dword [entry+0x14] (0x4fc5200) and the value
+    # pointer the tree iterator returns (0x4fc51f1). Rows 185..202 hit on entries keyed all zero,
+    # 00 01 .. 13 and ff .. ff 00.
+    ("key_first_byte_nonzero", "table.into_iter().any(|(key, ip)| key[0] != 0 && *ip == peer)"),
+    ("key_nonzero", "table.into_iter().any(|(key, ip)| *key != [0u8; 20] && *ip == peer)"),
+    ("key_uniform", "table.into_iter().any(|(key, ip)| key.iter().all(|b| *b == key[0]) && *ip == peer)"),
+    ("key_last_byte_nonzero", "table.into_iter().any(|(key, ip)| key[19] != 0 && *ip == peer)"),
 ]
 
 

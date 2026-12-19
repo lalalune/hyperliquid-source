@@ -44,9 +44,10 @@ EAX after its own bookkeeping. The closure:
 3. releases with `lock xadd -0x10` (`0x4fc5265`), calling slot `0x64e0fe8`
    (RELATIVE `0x5bb2110`) only when the old word masked with `...f2` equals
    `0x12` (one reader, bit 1 set);
-4. returns AL. The 20-byte key is never compared, the octets are compared as
-   stored (reversed octets miss), and stale ring slots outside the live window
-   are never read.
+4. returns AL. The 20-byte key is never read (the scans' only entry reads
+   are the two value compares, census `scan_entry_reads`), the octets are
+   compared as stored (reversed octets miss), and stale ring slots outside the
+   live window are never read.
 
 The second copy of the scan (`0x4fc5430..`) runs when the `Option`-like field
 at object+0x120/+0x128 is set; it gives the same answers and, when
@@ -92,7 +93,7 @@ hydrated. The binary is only read.
 ```sh
 p=research/work-items/RE-012-node115-server-is-node-ip
 python3 $p/verify.py                  # re-derives vectors.tsv, facts.tsv, controls.tsv (~3 s)
-python3 $p/rust_controls.py --check   # 39 Rust model mutants must fail (restores admission.rs)
+python3 $p/rust_controls.py --check   # 43 Rust model mutants must fail (restores admission.rs)
 (cd src/net-utils && cargo test --offline --features async-tcp --lib tcp::admission)
 python3 -m unittest tests/test_node115_server_is_node_ip.py
 (cd $p && sha256sum -c MANIFEST.sha256)
@@ -106,7 +107,7 @@ refused otherwise) and stubs the clock `0x5c842e0`, the duration helper
 
 ## Evidence
 
-- `vectors.tsv`, 184 rows. The first 40 are the original rows, unchanged:
+- `vectors.tsv`, 202 rows. The first 40 are the original rows, unchanged:
   17 cases on each timing path (ring and tree,
   empty, hits, misses, a ring wrapping at head 6 of 8 with stale slots, head
   equal to capacity, the peer address only inside a key, reversed octets) and
@@ -115,18 +116,19 @@ refused otherwise) and stubs the clock `0x5c842e0`, the duration helper
   the 0x6a0/0x718 flags (one slot `0x64e1028` call), and the stats record on hit
   and miss. Rows 41..58 (round-2 review correction, below) add 9 cases on
   each timing path, rows 59..94 (round-3 review correction, below) 18
-  more, and rows 95..184 (round-4 review correction, below) 45 more. Every
-  row answers `al` = 1 exactly when a live value equals the query; paths A
-  and B agree on every shared case.
-- `facts.tsv`, 158 rows: the ELF entry, 13 FDE extents, 108 exact Capstone
+  more, rows 95..184 (round-4 review correction, below) 45 more, and rows
+  185..202 (round-5 review correction, below) 9 more. Every row answers
+  `al` = 1 exactly when a live value equals the query; paths A and B agree on
+  every shared case.
+- `facts.tsv`, 167 rows: the ELF entry, 13 FDE extents, 116 exact Capstone
   instructions, two literals, the Location, five slot relocations, the
-  closure's r12 writes and
+  closure's r12 writes, its
   object fields (0x48/0x50 belong to the tracing global loaded into rbx at
-  `0x4fc53b5`), the rel32/`ff 15`/`lea` reference censuses over `.text`, and
-  the derived route rows.
+  `0x4fc53b5`) and the scans' entry reads, the rel32/`ff 15`/`lea` reference
+  censuses over `.text`, and the derived route rows.
 - `controls.tsv`: 7 closure byte patches (flat compare at +0x10, tree compare
   on the key pointer, `cmovb` wrap, hit stores 0, path B flat compare, writer
-  bit ignored, parked-unlock test) change 1..22 of 184 vector rows; 3 route
+  bit ignored, parked-unlock test) change 1..27 of 202 vector rows; 3 route
   patches (builder kind 0, `jne` → `je` at `0x2ae18d9`, `cmp dl, 1`) change
   6, 6 and 2 of 10 route rows.
 
@@ -136,10 +138,10 @@ refused otherwise) and stubs the clock `0x5c842e0`, the duration helper
 `table.any(|(_, ip)| ip == peer)` over `NodeIpEntry = ([u8; 20], Ipv4Addr)`
 entries in table order; callers pass it to `admit_network_peer`. The test
 `tcp::admission::node_ip_vectors` reads every row of `vectors.tsv`
-(119 misses, 65 hits). `rust_controls.py` kills thirty-nine mutants:
+(119 misses, 83 hits). `rust_controls.py` kills forty-three mutants:
 comparing the key's last four bytes, byte-swapped comparison, `all` for
-`any`, first entry only, and the five, eight and twenty-two listed in the
-three corrections below. The module documentation records the route result. No compiled-code
+`any`, first entry only, and the five, eight, twenty-two and four listed in
+the four corrections below. The module documentation records the route result. No compiled-code
 comparison or byte-identity claim is made.
 
 ## Correction: round-2 review (loopback and 0.0.0.0 rows)
@@ -243,14 +245,49 @@ compare the whole dword (`cmp dword ptr [rcx + 0x14], ebp` at `0x4fc5200`,
 Rows 1..164 are unchanged. The eight edits are in `rust_controls.py` and all
 thirty-nine mutants are killed.
 
+## Correction: round-5 review (key independence)
+
+A bytes review and an evidence review of `e657dbd867` found that no row
+pinned the key's irrelevance for hits: every one of the 65 `al` = 1 rows
+matched an entry whose key is twenty equal non-zero bytes (0x01..0x04), and
+the only key starting with a zero byte (the `ip_in_key_only` rows: 16 zero
+bytes, then 192.0.2.10) sits in a miss. Predicates gated on the key therefore
+passed. Reproduced with `rust_controls.py` over rows 1..184 (raw output
+retained in `rust-controls-184-rows.log`): `key[0] != 0 && *ip == peer`,
+`*key != [0u8; 20] && ...`, `key.iter().all(|b| *b == key[0]) && ...` and
+`key[19] != 0 && ...` SURVIVED. This lane's status message after
+`e657dbd867` reported the first survivor, but this packet did not record it.
+
+The scans never read the key. In the loops `0x4fc5190..0x4fc5257` (path A)
+and `0x4fc5490..0x4fc5557` (path B), the only memory operands that are not
+stack slots (rsp, and r13/r14/r15 = rsp+0x10/+0x18 from `0x4fc514d`,
+`0x4fc5188`, `0x4fc543b` and `0x4fc5483`, unchanged inside the loops), object
+fields or RIP-relative are the value compares `cmp dword ptr [rcx + 0x14],
+ebp` (`0x4fc5200`, `0x4fc5500`) and `cmp dword ptr [rdx], ebp` (`0x4fc51f1`,
+`0x4fc54f1`); rdx is entry+0x14 (`lea rdx, [rax + 0x14]` at `0x4fc51d0`,
+`0x4fc54d1`) or the value pointer the tree iterator returns, and the key
+pointer it returns in rax is only tested for null (`test rax, rax` at
+`0x4fc51e8`, `0x4fc54e8`). `verify.py` derives this census
+(`scan_entry_reads`) and the eight instruction facts.
+
+`verify.py` now appends, on each timing path, hits on an entry holding
+192.0.2.10 under the key 00 .. 00 (alone in a ring and in a tree, in ring
+slot 1 behind 192.0.2.20, in slot 0 of a ring wrapped at head 3 of 4, and
+first of two in the tree), 00 01 .. 13 and ff .. ff 00 (each alone in a ring
+and in a tree), queried with 192.0.2.10. The closure answers AL 1 on all 18
+rows. Rows 1..184 are unchanged (`head -185 vectors.tsv` equals `vectors.tsv`
+at commit `e657dbd867`), and the 7 closure byte controls now change 1..27 of
+202 rows. The four edits are in `rust_controls.py` and all forty-three
+mutants are killed.
+
 ## Results and limitations
 
 | Metric | Value |
 | --- | --- |
-| Closure vectors (path A / B / lock and flag rows) | 89 / 89 / 6 |
-| Static facts, censuses and route rows | 158 |
+| Closure vectors (path A / B / lock and flag rows) | 98 / 98 / 6 |
+| Static facts, censuses and route rows | 167 |
 | Byte-patch controls changing rows | 10 / 10 |
-| Rust model mutants killed | 39 / 39 |
+| Rust model mutants killed | 43 / 43 |
 
 Unresolved:
 

@@ -33,10 +33,20 @@ class ServerIsNodeIp(unittest.TestCase):
 
     def test_answer_is_any_value_equal_to_the_peer(self):
         rows = table("vectors.tsv")
-        self.assertEqual(len(rows), 184)
+        self.assertEqual(len(rows), 202)
         for r in rows:
             values = [] if r["live"] == "-" else [item.split(":")[1] for item in r["live"].split(",")]
             self.assertEqual(r["al"] == "1", ipaddress.IPv4Address(r["query"]) in map(ipaddress.IPv4Address, values), r)
+
+    def test_key_does_not_gate_a_hit(self):
+        rows = table("vectors.tsv")
+        keys = {item.split(":")[0] for r in rows if r["al"] == "1" for item in r["live"].split(",")
+                if item.split(":")[1] == r["query"]}
+        self.assertLessEqual({"00" * 20, bytes(range(20)).hex(), "ff" * 19 + "00"}, keys)
+        facts = (PACKET / "facts.tsv").read_text(encoding="utf-8").splitlines()
+        reads = next(line for line in facts if line.startswith("census\tscan_entry_reads\t")).split("\t")[2]
+        self.assertEqual([item.split(":", 1)[1] for item in reads.split(" | ")],
+                         ["cmp dword ptr [rdx], ebp", "cmp dword ptr [rcx + 0x14], ebp"] * 2)
 
     def test_both_timing_paths_agree(self):
         rows = table("vectors.tsv")
@@ -61,7 +71,7 @@ class ServerIsNodeIp(unittest.TestCase):
             self.assertIn("\tchanged ", line)
         log = (PACKET / "rust-controls.log").read_text(encoding="utf-8").splitlines()
         self.assertTrue(log[0].startswith("baseline\tpass\t"))
-        self.assertEqual([line.split("\t")[1] for line in log[1:]], ["killed"] * 39)
+        self.assertEqual([line.split("\t")[1] for line in log[1:]], ["killed"] * 43)
 
     def test_xadd_site_refuses_other_bytes(self):
         module = load_verifier()

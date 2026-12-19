@@ -10,7 +10,8 @@
 //! value and 192.0.2.10 is queried: the closure has no address-class test in
 //! either direction, and arm 1 exempts only exactly 127.0.0.1 before the call
 //! (0x2afa760). Values equal to the query 192.0.2.10 except in one octet, or
-//! in octets 0 and 2, miss: all 32 bits are compared.
+//! in octets 0 and 2, miss: all 32 bits are compared. The key is never read:
+//! entries keyed all zero, 00 01 .. 13 and ff .. ff 00 hit like any other.
 
 use std::net::Ipv4Addr;
 
@@ -59,5 +60,5 @@ fn lookups_match_the_emulated_closure() {
         );
         seen[usize::from(expected)] += 1;
     }
-    assert_eq!(seen, [119, 65]);
+    assert_eq!(seen, [119, 83]);
 }
