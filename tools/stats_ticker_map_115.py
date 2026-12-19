@@ -126,7 +126,13 @@ def ticker_sum(shards, shard_bits, ticker):
     dicts {ticker: count}; missing entries count as 0."""
     if type(shard_bits) is not int or shard_bits < 0:
         raise ValueError("shard_bits must be an exact non-negative integer")
-    if (1 << shard_bits) > len(shards):
+    # Bound shard_bits against the shard list before shifting:
+    # 1 << shard_bits for a huge spelling allocates an integer
+    # with shard_bits bits just to discover it exceeds the list.
+    # bits above bit_length(len) always name more shards than
+    # the list holds; at or below it the shift stays list-sized.
+    if shard_bits > len(shards).bit_length() or \
+            (1 << shard_bits) > len(shards):
         raise ValueError("shard_bits exceeds the shard list")
     ticker = _exact(ticker, "ticker")
     total = 0
