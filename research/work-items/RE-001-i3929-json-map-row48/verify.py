@@ -1,7 +1,6 @@
 """Rebuild two JSON Result cleanups and check all eight parent calls."""
 import csv
 import os
-import os
 import re
 import shutil
 import tomllib
@@ -19,6 +18,7 @@ import capstone
 sys.path.insert(0, "tools")
 from byte_progress import compare, load_registry
 from elf_index import sections
+from map_probe_symbols import portable_packet
 
 
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
@@ -164,6 +164,11 @@ print("registered", len(records), len(archive_data),
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
+if not emit:
+    pinned = evidence.read_bytes()
+    check(sha(pinned) == db["evidence_sha256"][str(evidence)], "pinned record")
+    check(portable_packet(pinned) == portable_packet(files[evidence]), "recompiled record")
+    files[evidence] = pinned
 for file in (archive, evidence):
     db["evidence_sha256"][str(file)] = sha(files[file])
 if str(shard) not in db["shards"]:
