@@ -1,0 +1,86 @@
+$ git rev-parse HEAD
+6c531543a619a70d41da40e0bebd6eb578562b8d
+$ python3 inventory.py --write
+{
+ "by_rule": {
+  "A registered": {
+   "functions": 154,
+   "bytes": 175572,
+   "compared": 154,
+   "raw_equal": 10,
+   "compared_bytes": 175572
+  },
+  "B own-location": {
+   "functions": 16,
+   "bytes": 87160,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "C private-callee": {
+   "functions": 28,
+   "bytes": 11548,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "library only-evm-rpc-callers": {
+   "functions": 29,
+   "bytes": 56129,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "open only-evm-rpc-callers": {
+   "functions": 4,
+   "bytes": 5776,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  }
+ },
+ "total_function_windows": {
+  "functions": 198,
+  "bytes": 274280,
+  "compared": 154,
+  "raw_equal": 10,
+  "normalized_only": 144,
+  "compared_bytes": 175572
+ }
+}
+$ python3 verify.py
+{
+ "rows": 231,
+ "counted": {
+  "functions": 198,
+  "bytes": 274280
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_one_B_seed_breaks_C": true,
+  "shift_C_start_rejected": true
+ }
+}
+exit 0
+$ python3 checks.py
+closure FDEs 48 {'A': 32, 'B': 16}
+reachability classes against this inventory
+  28 ('evm_rpc-referrers-only', 'A')
+  23 ('evm_rpc-referrers-only', 'C')
+  91 ('evm_rpc-referrers-only', 'not listed')
+  1 ('evm_rpc-referrers-only', 'open')
+  32 ('evm_rpc-source', 'A')
+  16 ('evm_rpc-source', 'B')
+  1 ('method-registration', 'A')
+  11 ('names-other-source', 'A')
+  29 ('names-other-source', 'library')
+  725 ('names-other-source', 'not listed')
+  21 ('params-object-visitor', 'A')
+  57 ('unattributed', 'A')
+  5 ('unattributed', 'C')
+  2865 ('unattributed', 'not listed')
+  3 ('unattributed', 'open')
+counted rows not reached only through evm_rpc roots 4 2058
+A windows whose owners.tsv proved owner is not evm-rpc 16 2506
+  16 2506 ('sysroot:core', 'drop-slot')
