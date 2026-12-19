@@ -20,6 +20,22 @@ class CatalogueTests(unittest.TestCase):
         self.components = json.loads((ROOT / 'research/components.json').read_text())['components']
         self.progress = json.loads((ROOT / 'research/progress.json').read_text())
 
+    def test_published_code_windows_keep_comparisons_and_raw_source_kinds(self):
+        raw = dict(id='raw', raw_equal=True, source_kind='sysroot', raw_difference_offsets=[])
+        qualified = dict(id='qualified', raw_equal=False, source_kind='probe',
+                         raw_difference_offsets=[3], relocation_qualified=True)
+        data = dict(id='data', raw_equal=False, source_kind='constants')
+        coverage = dict(windows=[raw, qualified], data_windows=[data])
+        original = copy.deepcopy(coverage)
+        published = catalogue.published_coverage(coverage)
+        self.assertEqual(coverage, original)
+        self.assertNotIn('source_kind', published['windows'][1])
+        kinds = {row['id']: row['source_kind'] for row in original['windows']}
+        restored = copy.deepcopy(published)
+        row = restored['windows'][1]
+        row['source_kind'] = kinds[row['id']]
+        self.assertEqual(restored, original)
+
     def test_all_scope_is_node115_with_no_unearned_gates(self):
         self.assertEqual(len(self.components), 23)
         self.assertEqual({c['artifact'] for c in self.components}, {'node115'})
@@ -316,9 +332,19 @@ class CatalogueTests(unittest.TestCase):
     def test_census_relocation_pointer_must_name_the_window_record(self):
         with tempfile.TemporaryDirectory() as folder:
             root, registry = self.stage_registry(folder)
-            windows = [w for w in registry['windows'] if (w.get('relocations') or {}).get('pointer', [None])[0] == 'records']
-            first, second = windows[0], next(w for w in windows[1:]
-                                               if w['relocations']['path'] == windows[0]['relocations']['path'])
+            # A shard may start with a single-record packet. Find two
+            # different records sharing one census regardless of shard order.
+            seen = {}
+            for second in registry['windows']:
+                ref = second.get('relocations') or {}
+                pointer = ref.get('pointer', [])
+                if len(pointer) != 3 or pointer[::2] != ['records', 'relocations']:
+                    continue
+                first = seen.setdefault(ref['path'], second)
+                if first['relocations']['pointer'] != pointer:
+                    break
+            else:
+                self.fail('No two distinct records in one relocation census')
             first['relocations'] = dict(second['relocations'])
             (root / 'research/byte-windows.json').write_text(json.dumps(registry))
             with self.assertRaisesRegex(ValueError, 'Relocation record belongs to another window'):
