@@ -256,7 +256,7 @@ fn populated_extended_server() -> InfoApiServer {
     });
 
     snap.margin_tables.insert(
-        ("".into(), 7),
+        ("".into(), 57),
         MarginTableSnapshot {
             description: "tier-50x".into(),
             margin_tiers: vec![
@@ -592,7 +592,7 @@ fn all_32_extended_variants_emit_node115_wire_schemas() {
 
     // 17. marginTable
     assert_eq!(
-        post(r#"{"type":"marginTable","dex":"","id":7}"#),
+        post(r#"{"type":"marginTable","dex":"","id":57}"#),
         r#"{"description":"tier-50x","marginTiers":[{"lowerBound":"0.0","maxLeverage":50},{"lowerBound":"10000000.0","maxLeverage":25}]}"#
     );
 

@@ -1208,6 +1208,26 @@ impl MarginTableSnapshot {
     }
 }
 
+/// Lowest custom margin-table id: #115 `0x297c430` compares the id with 50 (`cmp $0x32` at
+/// `0x297c476`) and answers a lower id without consulting the DEX's custom map.
+pub const FIRST_CUSTOM_MARGIN_TABLE_ID: u32 = 50;
+
+/// The #115 built-in margin table `id` (< 50): the resolver `0x3c43150` returns an empty
+/// description and the row the initializer `0x38dfb50` built, which is empty for 0 and one tier
+/// at lower bound 0 with leverage `id` otherwise (RE-007-node115-margin-search-users,
+/// RE-012-i11361-built-in-margin-tables). The bound is written as the quoted decimal `"0.0"`.
+pub fn builtin_margin_table(id: u32) -> MarginTableSnapshot {
+    assert!(id < FIRST_CUSTOM_MARGIN_TABLE_ID, "built-in margin table id {id}");
+    let mut table = MarginTableSnapshot::default();
+    if id != 0 {
+        table.margin_tiers.push(MarginTierEntry {
+            lower_bound: "0.0".to_string(),
+            max_leverage: id as u8,
+        });
+    }
+    table
+}
+
 // ============================================================================
 // 18. PerpDexStatus (`jt[38]`, `0x2f15560`)
 // ============================================================================
