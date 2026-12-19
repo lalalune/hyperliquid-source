@@ -1,0 +1,25 @@
+$ bash research/work-items/RE-012-node115-rw-write-sampling-builder/build.sh $TMPDIR/wb1; bash research/work-items/RE-012-node115-rw-write-sampling-builder/build.sh $TMPDIR/wb2   (two fresh output directories)
+$TMPDIR/wb1.log:    Finished `release` profile [optimized] target(s) in 20.05s
+$TMPDIR/wb1.log:    Finished `release` profile [optimized] target(s) in 2.81s
+$TMPDIR/wb2.log:    Finished `release` profile [optimized] target(s) in 22.41s
+$TMPDIR/wb2.log:    Finished `release` profile [optimized] target(s) in 1.88s
+$ python3 -B research/work-items/RE-012-node115-rw-write-sampling-builder/compare.py $TMPDIR/wb1 $TMPDIR/wb2 --register
+RE-012-node115-rw-write-sampling-builder a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds agree
+0x567bb70 208 raw 175 fields 10 outside 168 / 168 LSDA ranges 5
+  +0x30 memcpy memcpy
+  +0x3e 0x4784750 _ZN8boundary7Profile16without_sampling17h5774805e4c8287cdE
+  +0x4a memcpy memcpy
+  +0x84 0x5628d20 _ZN60_$LT$rw_tracking..State$u20$as$u20$core..ops..drop..Drop$GT$4drop17h959a6df305c8bb05E
+  +0x99 0x635de30 _rjem_sdallocx
+  +0xa6 0x15516f0 _ZN57_$LT$boundary..Guard$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3446db6950bca4aaE
+  +0xb2 0x5620af0 _ZN4core3ptr38drop_in_place$LT$boundary..Profile$GT$17h5e005f54cf28ac8eE
+  +0xbe 0x5643bf0 _ZN4core3ptr64drop_in_place$LT$core..option..Option$LT$model..Tracking$GT$$GT$17h4017dada8
+  +0xc6 0x63f0a50 722432
+  +0xcc 0x1680cab _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+Opaque profile control 209 bytes rejected
+Rejected 208 single-bit changes, short, long and shifted bodies
+$ nm -S (symbol sizes of the builder in both links of wb1)
+0000000000035f70 00000000000000d0 t _ZN11rw_tracking4Lock22without_write_sampling17h556bc35daa74bc39E
+0000000000035eb0 00000000000000d1 t _ZN11rw_tracking4Lock22without_write_sampling17h556bc35daa74bc39E
+$ python3 -B compare.py   (replay of records.json without building)
+replay 0x567bb70 208 raw 175 outside 168 / 168 controls rejected

@@ -1,0 +1,25 @@
+$ bash build.sh $TMPDIR/pb1; bash build.sh $TMPDIR/pb2   (two fresh output directories)
+    Finished `release` profile [optimized] target(s) in 23.60s
+    Finished `release` profile [optimized] target(s) in 2.09s
+    Finished `release` profile [optimized] target(s) in 22.95s
+    Finished `release` profile [optimized] target(s) in 1.81s
+cmp probe-bin: identical
+$ nm -S probe-bin direct-bin | rg ProfiledMutex (sizes; 0x426 = 1062, 0x3e6 = 998, control 0x3c0 = 960)
+000000000003afa0 00000000000003e6 t _ZN24ip_semaphore_constructor12ip_semaphore22ProfiledMutex$LT$T$GT$3new17h3a09f5eaf22b41a7E
+000000000003b390 0000000000000426 t _ZN24ip_semaphore_constructor12ip_semaphore22ProfiledMutex$LT$T$GT$3new17ha28a2295f08f8d6eE
+000000000003b7c0 00000000000000ef t _ZN24ip_semaphore_constructor12ip_semaphore22ProfiledMutex$LT$T$GT$5named28_$u7b$$u7b$closure$u7d$$u7d$17h11f2a9634e06ff8cE
+000000000003af90 00000000000003c0 t _ZN24ip_semaphore_constructor12ip_semaphore22ProfiledMutex$LT$T$GT$3new17h3a09f5eaf22b41a7E
+000000000003b350 00000000000003c0 t _ZN24ip_semaphore_constructor12ip_semaphore22ProfiledMutex$LT$T$GT$3new17ha28a2295f08f8d6eE
+000000000003b710 00000000000000ef t _ZN24ip_semaphore_constructor12ip_semaphore22ProfiledMutex$LT$T$GT$3new28_$u7b$$u7b$closure$u7d$$u7d$17h812452ce25e32e44E
+$ python3 -B compare.py $TMPDIR/pb1 $TMPDIR/pb2 --write --register
+RE-012-node115-profiled-mutex-site-constructors a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds agree
+0x5ab20d0 1062 raw 973 fields 28 outside 950 / 950 LSDA ranges 11
+0x5ab1ce0 998 raw 909 fields 28 outside 886 / 886 LSDA ranges 11
+direct-name control sizes [960, 960] rejected
+single-bit, short, long and shifted copies of both bodies rejected
+$ python3 -B compare.py   (replay without building)
+replay RE-012-node115-profiled-mutex-site-constructors
+0x5ab20d0 1062 raw 973 fields 28 outside 950 / 950 LSDA ranges 11
+0x5ab1ce0 998 raw 909 fields 28 outside 886 / 886 LSDA ranges 11
+direct-name control sizes [960, 960] rejected
+single-bit, short, long and shifted copies of both bodies rejected

@@ -515,6 +515,60 @@
    }
   },
   {
+   "id": "node115-transport-p01-bundle-53cad70",
+   "label": "MessagePack Serialize for SignedActionBundle {signed_actions, broadcaster: H160, broadcaster_nonce} (0x53cad70)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 87862640,
+   "end": 87863051,
+   "target_body_sha256": "09d770694a116232fdcde1f7099b4fae592633186b7d9a2c2a46df5335cc3a0a",
+   "source": {
+    "path": "research/work-items/RE-012-node115-bundle-rmp/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 411,
+    "body_sha256": "2f661062d5eb45307927da434fac8bc410d0b568a32b41259ece2cc1a160078c"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+   "evidence": "research/work-items/RE-012-node115-bundle-rmp/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-bundle-rmp/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-transport-p01-bundle-53cb060",
+   "label": "MessagePack Serialize for SignedActionBundle {signed_actions, broadcaster: H160, broadcaster_nonce} (0x53cb060)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 87863392,
+   "end": 87864161,
+   "target_body_sha256": "b1478fecd66984eb29c6fa5e34a90dec4eb9d34e2f747c98e1aac4e2c80f54d1",
+   "source": {
+    "path": "research/work-items/RE-012-node115-bundle-rmp/bodies.bin",
+    "encoding": "binary",
+    "offset": 411,
+    "length": 769,
+    "body_sha256": "4784b49513639b72e6a8c2ac96a0551955c2c7936878477a6a17d8f4f36a2298"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+   "evidence": "research/work-items/RE-012-node115-bundle-rmp/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-bundle-rmp/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
    "id": "node115-transport-p01-enc-54a9b20",
    "label": "Serialize for an unnamed unit enum with the names s and v (0x54a9b20)",
    "component": "action-wire",
