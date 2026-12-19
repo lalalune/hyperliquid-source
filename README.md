@@ -69,7 +69,7 @@ masking linked addresses. Another 10.2 MB is not yet assigned to a module or a m
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **86%** | 6,104 of 6,643 | 5,318 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **86%** | 819 of 861 | 827 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **85%** | 416 of 441 | 467 KB |
-| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 732 of 763 | 1,128 KB |
+| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 733 of 763 | 1,128 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **83%** | 127 of 147 | 115 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **82%** | 666 of 717 | 811 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **82%** | 260 of 287 | 371 KB |
@@ -85,7 +85,7 @@ masking linked addresses. Another 10.2 MB is not yet assigned to a module or a m
 | [Info API](docs/COMPONENTS.md#info-api) | **52%** | 551 of 647 | 477 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **48%** | 882 of 1,198 | 2,602 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **46%** | 699 of 788 | 623 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **33%** | 774 of 1,022 | 1,330 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **33%** | 774 of 1,021 | 1,330 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
