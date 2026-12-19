@@ -261,5 +261,18 @@ class TestExactShapes(unittest.TestCase):
                          [el(1, 0x8000), el(2, "bad")])
         self.assertEqual(holder.flag, 1)
 
+
+    def test_missing_holder_slots_refuse(self):
+        # A holder slot deleted after construction refuses
+        # with ValueError instead of a raw AttributeError.
+        holder = Holder([el(0, 0x8000)], flag=0)
+        del holder.flag
+        with self.assertRaises(ValueError):
+            check(holder)
+        holder = Holder([el(0, 0x8000)], flag=0)
+        del holder.range_pair
+        with self.assertRaises(ValueError):
+            check(holder)
+
 if __name__ == "__main__":
     unittest.main()

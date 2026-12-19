@@ -148,15 +148,25 @@ def check(holder, global_pair=()):
     """
     # The holder is the modelled record: a subclass can spell
     # the flag/range through its own attributes, and a holder
-    # rewritten after construction must be re-read exactly.
+    # rewritten after construction must be re-read exactly. A
+    # slot deleted after construction refuses with ValueError
+    # like the other malformed spellings, not a raw
+    # AttributeError.
     if type(holder) is not Holder:
         raise ValueError("holder is not an exact Holder")
-    flag = _exact_int(holder.flag, "flag") & 0xFF
-    if holder.range_pair is None:
+    missing = object()
+    flag_value = getattr(holder, "flag", missing)
+    if flag_value is missing:
+        raise ValueError("holder is missing slot 'flag'")
+    range_pair = getattr(holder, "range_pair", missing)
+    if range_pair is missing:
+        raise ValueError("holder is missing slot 'range_pair'")
+    flag = _exact_int(flag_value, "flag") & 0xFF
+    if range_pair is None:
         # Globals path: the flag byte is never read or written.
         return None, flag, evaluate_range(
             _elements(global_pair, "global_pair"))
-    elements = list(_elements(holder.range_pair, "range_pair"))
+    elements = list(_elements(range_pair, "range_pair"))
     # Decide before mutating the holder: the sum is order-
     # independent, so a refused element cannot leave the range
     # reversed and the flag cleared behind it.
