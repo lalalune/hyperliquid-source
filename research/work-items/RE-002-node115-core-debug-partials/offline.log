@@ -1,0 +1,15 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-002-node115-core-debug-partials/build.sh OUT
+$ python3 -B research/work-items/RE-002-node115-core-debug-partials/tools/packet.py research/work-items/RE-002-node115-core-debug-partials --rebuild --objects OUT/objects
+rebuild: all 4 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-002-node115-core-debug-partials/verify.py
+    1 functions    518 bytes  <&E as Debug>::fmt, derived Debug of a two-variant enum InvalidIndex(u64) / InvalidWord(String), InvalidIndex in the String capacity niche; crate not established
+    1 functions    516 bytes  <&E as Debug>::fmt, derived Debug of a two-variant enum Pct(..) / Px(..), u32 tag at +0 (1 = Px), payloads at +8; field formatters 0x26a0db0 and 0x2c7c7e0 (layout stand-ins)
+    1 functions    516 bytes  <&E as Debug>::fmt, derived Debug of a two-variant enum Pct(..) / Px(..), u32 tag at +0 (1 = Px), payloads at +8; field formatters 0x26a1110 and 0x2c7c7e0 (layout stand-ins)
+    1 functions    516 bytes  <&E as Debug>::fmt, derived Debug of a two-variant enum Static(..) / Trailing(..), Static as niche value 2 of a u32 at +0; field formatters 0x241ef70 and 0x2d47e90 (layout stand-ins)
+    1 functions    516 bytes  <&E as Debug>::fmt, derived Debug of a two-variant enum Static(..) / Trailing(..), Static as niche value 2 of a u32 at +0; field formatters 0x241f6f0 and 0x2d47f50 (layout stand-ins)
+    1 functions    294 bytes  core <core::net::parser::AddrParseError as core::fmt::Debug>::fmt, AddrKind Debug inlined (rustc 1.95.0, real type)
+check: 6 functions, 2876 bytes, 2558 raw-equal, 0 differences outside 81 relocation fields
+operands: {'equal': 65, 'stand-in': 16} ; controls: 150 one-bit changes and 6 one-byte shifts rejected
+superseded: 6 partial windows removed from the registry; 6 prior candidate bodies re-read, each still differs outside the new relocation fields
+verify: target observations hold for 6 functions
