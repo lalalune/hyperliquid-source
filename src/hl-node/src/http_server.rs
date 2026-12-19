@@ -22,7 +22,7 @@ use evm_rpc::{
     EVM_RPC_CORE_METHODS, EVM_RPC_EXTRA_METHODS, EVM_RPC_MAX_BODY_BYTES,
     EVM_RPC_WRITE_FORWARD_METHOD, ExpensiveCallLimiter, FeeHistoryResult, JSONRPC_INVALID_PARAMS,
     JSONRPC_INVALID_REQUEST, JSONRPC_METHOD_NOT_FOUND, JSONRPC_PARSE_ERROR, LimiterSelector,
-    MethodRouter, PermitOutcome,
+    MethodRouter, PermitOutcome, RATE_LIMITED_CODE, RATE_LIMITED_MESSAGE,
 };
 use global_constants::ChainName;
 use info_api::handler::{PerpMetaEntry, perp_meta_json};
@@ -753,10 +753,10 @@ fn dispatch_evm_call(
         );
     };
 
-    // Enforce `evm_rpc::ExpensiveCallLimiter` on call/estimateGas/getLogs paths.
+    // Enforce `evm_rpc::ExpensiveCallLimiter` on call/estimateGas. `eth_getLogs` takes its
+    // permit after admission and only for spans above 4 (#115 `0x2a2d37c`).
     let selector = match canonical_method {
         "eth_call" | "eth_estimateGas" => Some(LimiterSelector::CallOrEstimateGas),
-        "eth_getLogs" => Some(LimiterSelector::FilterLogs),
         _ => None,
     };
     if let Some(sel) = selector {
@@ -852,7 +852,19 @@ fn evm_result(
             }
         }
         "eth_getLogs" => {
-            rpc_params::check_log_filter(params)?;
+            let query = rpc_params::log_admission(params, eng.latest_height())?;
+            // #115 also charges spans of 10 or more to a per-client range limiter
+            // (`0x2502740`); its budget is not reconstructed, so no charge is refused here.
+            if query.needs_permit {
+                let mut limiter = state.evm_limiter.lock().expect("limiter lock");
+                if limiter.try_acquire(LimiterSelector::FilterLogs) != PermitOutcome::Acquired {
+                    return Err(RpcError::Log(evm_rpc::RpcError::new(
+                        RATE_LIMITED_CODE,
+                        RATE_LIMITED_MESSAGE,
+                    )));
+                }
+                limiter.release(LimiterSelector::FilterLogs);
+            }
             // No EVM block has been executed, so the local log set is empty.
             "[]".to_string()
         }

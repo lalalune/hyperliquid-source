@@ -108,6 +108,14 @@ Mutations of the target (`emulate.py --check`): set limit 1000->999 (2 rows chan
   permit only above span 4, with -32005 `rate limited` when it is not granted.
 - `src/evm-rpc/tests/handlers_and_routing.rs`: the over-limit request used 1001 copies of one
   address. #115 counts that as one address, so the test now uses 1001 distinct addresses.
+- The admission is the public `evm_rpc::admit_log_filter` (returns `LogAdmission`: distinct
+  sets, bounds, `range_charge`, `needs_permit`). `src/hl-node` now uses it for its own
+  `eth_getLogs` (`http_server/rpc_params.rs::log_admission`, head = the engine's latest height,
+  no indexed EVM hashes). It takes the filter permit only when `needs_permit`, with -32005
+  `rate limited` when refused; previously it took the permit before parsing for every request
+  and answered -32000. Its old count-only check accepted 1001 copies of the invalid address
+  `0x00` as an over-limit filter; it now returns invalid params, and 1001 copies of one valid
+  address are accepted (one set item). The per-client charge has no budget model in `hl-node`.
 - `tools/x86_115.py`: `pinsrw` (66 0F C4) was undecodable. The blocker: u64 Display `0x1689420`
   uses it at `0x1689495`, so the messages could not be produced by target code. The decoder now
   inserts the word. offline.log records a memory-form and a register-form decode and
@@ -121,8 +129,7 @@ Mutations of the target (`emulate.py --check`): set limit 1000->999 (2 rows chan
   later resolved, the scan and its result encoding, the reply for a `blockHash` combined with a
   bound (`.rodata` `0x5f3e66` holds alloy's message; the handler returns invalid params), and the
   mapping of the five native tables to address and topic positions (identical checks).
-- `src/hl-node` has its own `eth_getLogs` admission (`rpc_params.rs`) and does not yet apply the
-  bounds, span limit or -32005 code.
+- `src/hl-node` still returns an empty log list: it holds no EVM headers, receipts or logs.
 
 Next question: interpret the scan after `0x2a2d637` (it builds a hash-set iterator over the
 address table; the poll also references Location `0x6445088`, `evm_store.rs:113`) so `eth_getLogs` results,
