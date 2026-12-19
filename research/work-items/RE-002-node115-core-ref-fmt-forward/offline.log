@@ -1,0 +1,22 @@
+$ bash research/work-items/RE-002-node115-core-ref-fmt-forward/build.sh work/core-ref-fmt-forward
+rustc 1.95.0 (59807616e 2026-04-14)
+ead0479e720e07abcca3bb481f8954e956302d35ca5139f222cb94d88c765811  work/core-ref-fmt-forward/reffmt.o
+$ python3 research/work-items/RE-002-node115-core-ref-fmt-forward/refs.py build work/core-ref-fmt-forward/reffmt.o
+$ python3 research/work-items/RE-002-node115-core-ref-fmt-forward/refs.py verify
+0x14c29f0 deref2: jmp 0x1456ae0 (node115-vendor-1456ae0); vtables none; equal bytes 7/11 (rel32 4)
+0x1529570 deref1: jmp 0x152e7c0 (node115-w2-thinlto-152e7c0); vtables 0x6400bb8(drop 0 size 8 align 8); equal bytes 6/8 (rel32 4)
+0x15eb1b0 deref1: jmp 0x154f9b0 (node115-zforks-w3-rust-core-154f9b0); vtables 0x6401f80(drop 0 size 8 align 8); equal bytes 4/8 (rel32 4)
+0x15eb560 deref1: jmp 0x154fa90 (node115-w4-thinlto-rust-core-154fa90); vtables 0x63fd440(drop 0 size 8 align 8) 0x6401710(drop 0 size 8 align 8); equal bytes 4/8 (rel32 4)
+0x16c6660 deref1: jmp 0x16ca3e0 (node115-rust-vendor-w5-vendored-crates-16ca3e0); vtables 0x640faf0(drop 0 size 8 align 8); equal bytes 6/8 (rel32 4)
+0x16c6d30 deref1: jmp 0x1734600 (node115-w4-thinlto-rust-core-1734600); vtables 0x6409270(drop 0 size 8 align 8) 0x6409b00(drop 0 size 8 align 8); equal bytes 5/8 (rel32 4)
+0x16cb760 deref2: jmp 0x1456ae0 (node115-vendor-1456ae0); vtables none; equal bytes 7/11 (rel32 4)
+0x17a4560 deref2: jmp 0x17aad90 (node115-w4-thinlto-rust-core-17aad90); vtables 0x641cc28(drop 0 size 8 align 8); equal bytes 9/11 (rel32 4)
+0x17a46a0 deref1: jmp 0x17aad90 (node115-w4-thinlto-rust-core-17aad90); vtables 0x641b588(drop 0 size 8 align 8); equal bytes 6/8 (rel32 4)
+0x24a7480 deref1: jmp 0x24e67c0 (node115-rust-vendor-w5-vendored-crates-24e67c0); vtables 0x643b740(drop 0 size 8 align 8) 0x643b760(drop 0 size 8 align 8); equal bytes 5/8 (rel32 4)
+0x29afec0 deref1: jmp 0x29fc8c0 (node115-w4-thinlto-vendored-crates-29fc8c0); vtables 0x644f190(drop 0 size 8 align 8); equal bytes 5/8 (rel32 4)
+0x2a8dd40 deref1: jmp 0x2b417f0 (node115-w4-thinlto-rust-core-2b417f0); vtables none; equal bytes 5/8 (rel32 4)
+0x2c7cb40 deref2: jmp 0x29fc8c0 (node115-w4-thinlto-vendored-crates-29fc8c0); vtables 0x64451d0(drop 0 size 8 align 8); equal bytes 7/11 (rel32 4)
+0x2cd3e50 deref1: jmp 0x29fc8c0 (node115-w4-thinlto-vendored-crates-29fc8c0); vtables 0x64451b0(drop relocated size 8 align 8); equal bytes 4/8 (rel32 4)
+0x4746660 deref2: jmp 0x1456ae0 (node115-vendor-1456ae0); vtables none; equal bytes 7/11 (rel32 4)
+0x4d99a40 deref2: jmp 0x4fb1330 (node115-w4-thinlto-vendored-crates-4fb1330); vtables 0x64ab6c8(drop 0 size 8 align 8); equal bytes 8/11 (rel32 4)
+16 windows, 146 bytes, relocation-qualified; 0 rejected
