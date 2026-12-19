@@ -1,0 +1,18 @@
+case	result	displayed	alerts_hex	stream_drop_tag	description_freed	teardown_executed
+unknown_validator	exchange_err0x20			-	0	0
+connect_error	exchange_err0x20	connectscripted		-	1	1
+connect_pending_then_ok	ok0x100x51510x2020			0	1	1
+ok	ok0x100x51510x2020			0	1	1
+ok_split_read	ok0x100x51510x2020			0	1	1
+ok_empty_body	ok0x100x51510x2020			0	1	1
+ok_lz4_body	ok0x100x51510x2020			0	1	1
+write_error	exchange_err0x20	ioscripted		-	1	1
+read_io_error	exchange_err0x20	ioscripted		-	1	1
+read_eof	exchange_err0x20	io37early eof		-	1	1
+read_over_limit	exchange_err0x20	messagetcp::read_bytes over limit @@ [len: 40000001] @ [max_len: 40000000]	7463702072656164206279746573206f766572206c696d6974204040205b646573633a202248313630283131313131313131313131313131313131313131313131313131313131313131313131313131313129202d3e20483136302832323232323232323232323232323232323232323232323232323232323232323232323232323037293a20727063225d2040205b6c656e3a2034303030303030315d2040205b6d61785f6c656e3a2034303030303030305d	-	1	1
+decode_error	exchange_err0x20	decodescripted		-	1	1
+read_deadline	exchange_err0x20	messagelu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed		-	1	1
+read_deadline_after_progress	exchange_err0x20	messagelu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed		-	1	1
+all_deadlines_in_read	exchange_err0x20	messagelu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed		-	1	1
+exchange_deadline_in_read	exchange_deadline0x2f0x1bc8			-	0	0
+write_deadline	exchange_err0x20	messagelu::timeout TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed		-	1	1

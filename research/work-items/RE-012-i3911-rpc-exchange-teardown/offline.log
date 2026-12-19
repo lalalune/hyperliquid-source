@@ -1,0 +1,234 @@
+# RE-012-i3911-rpc-exchange-teardown offline log. Part 1: origin/main 8eca1a963a + this change + local uncommitted tcp.rs:868 compile fix (later fixed on main in fa9bd15de2). Rust 1.95.0; no binary execution.
+$ python3 $P/verify.py --self-test
+control skip_stream_drop         changed 5/17 cases
+control skip_description_free    changed 15/17 cases
+control read_invalidation        changed 7/17 cases
+case	result	displayed	alerts_hex	stream_drop_tag	description_freed	teardown_executed
+unknown_validator	exchange_err0x20			-	0	0
+connect_error	exchange_err0x20	connectscripted		-	1	1
+connect_pending_then_ok	ok0x100x51510x2020			0	1	1
+ok	ok0x100x51510x2020			0	1	1
+ok_split_read	ok0x100x51510x2020			0	1	1
+ok_empty_body	ok0x100x51510x2020			0	1	1
+ok_lz4_body	ok0x100x51510x2020			0	1	1
+write_error	exchange_err0x20	ioscripted		-	1	1
+read_io_error	exchange_err0x20	ioscripted		-	1	1
+read_eof	exchange_err0x20	io37early eof		-	1	1
+read_over_limit	exchange_err0x20	messagetcp::read_bytes over limit @@ [len: 40000001] @ [max_len: 40000000]	7463702072656164206279746573206f766572206c696d6974204040205b646573633a202248313630283131313131313131313131313131313131313131313131313131313131313131313131313131313129202d3e20483136302832323232323232323232323232323232323232323232323232323232323232323232323232323037293a20727063225d2040205b6c
+decode_error	exchange_err0x20	decodescripted		-	1	1
+read_deadline	exchange_err0x20	messagelu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed		-	1	1
+read_deadline_after_progress	exchange_err0x20	messagelu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed		-	1	1
+all_deadlines_in_read	exchange_err0x20	messagelu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed		-	1	1
+exchange_deadline_in_read	exchange_deadline0x2f0x1bc8			-	0	0
+write_deadline	exchange_err0x20	messagelu::timeout TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed		-	1	1
+cases=17 controls=3 vectors_sha256=7f06fddb75e1edf740119bce040c53af097eb5ab3e5a909067664d2fd758c657
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tcp-client --lib tcp::client
+test tcp::client::retry_tests::initial_success_checks_arguments_and_resets_drops_without_a_cutoff ... ok
+test tcp::client::retry_tests::recovery_checks_arguments_before_committing_the_reset ... ok
+test tcp::client::retry_tests::recovery_rearms_first_failure_check_before_sampling_time ... ok
+test tcp::client::tests::disconnected_budget_counts_quotes_escapes_and_complete_code_points ... ok
+test tcp::client::tests::disconnected_diagnostic_is_quoted_and_byte_limited ... ok
+test tcp::client::tests::rpc_alert_distinguishes_wire_rejection_from_codec_failure ... ok
+test tcp::client::tests::forced_raw_and_automatic_writes_share_the_outer_framing ... ok
+test tcp::client::outbound_replay_115::outbound_send_matches_the_115_worker_replay ... ok
+test tcp::client::tests::cancelled_read_retains_socket_but_elapsed_deadline_clears_it ... ok
+test tcp::client::tests::failed_replacement_preserves_first_stream_success_drops_it ... ok
+test tcp::client::tests::read_deadline_precedes_decode_and_decode_or_limit_failure_clears_stream ... ok
+test tcp::client::tests::queue_rechecks_age_after_connect_and_saturates_drop_count ... ok
+test tcp::client::tests::exchange_matches_the_115_teardown_replay ... ok
+test tcp::client::tests::failed_write_clears_stream_even_before_the_first_byte ... ok
+test tcp::client::tests::retry_at_two_seconds_discards_preconnect_items_including_first_recovery ... ok
+test tcp::client::read_replay_115::client_request_matches_the_115_exchange_replay ... ok
+test tcp::client::tests::v6_validation_is_after_dial_and_disposes_successful_socket ... ok
+test tcp::client::write_replay_115::client_write_matches_the_115_poll_replay ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 89 filtered out; finished in 0.01s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml 
+      1 error: test failed, to rerun pass `--test rate_config`
+      1 test metadata_errors_advance_cadence_but_only_success_advances_version ... FAILED
+      1 test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      5 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      3 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+      1 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 thread 'metadata_errors_advance_cadence_but_only_success_advances_version' (2777353) panicked at tests/rate_config.rs:159:5:
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features
+      1 error: test failed, to rerun pass `--lib`
+      1 test result: FAILED. 171 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+      1 test rw_lock::minute::tests::reset_before_first_increment_and_saturate_within_bucket ... FAILED
+      1 thread 'rw_lock::minute::tests::reset_before_first_increment_and_saturate_within_bucket' (2781364) panicked at src/rw_lock/minute.rs:179:9:
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --release --all-features
+      1 error: test failed, to rerun pass `--lib`
+      1 test result: FAILED. 171 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+      1 test rw_lock::minute::tests::reset_before_first_increment_and_saturate_within_bucket ... FAILED
+      1 thread 'rw_lock::minute::tests::reset_before_first_increment_and_saturate_within_bucket' (2784577) panicked at src/rw_lock/minute.rs:179:9:
+$ bash $P/mutations.sh
+mutation fails the test: vector_alert_text
+mutation fails the test: vector_ok_keeps_stream
+mutation fails the test: vector_description_kept
+mutation fails the test: vector_over_limit_text
+mutation fails the test: keep_connection
+mutation fails the test: drop_alert
+mutation fails the test: encode_before_connect
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 106 filtered out; finished in 0.02s
+
+$ cargo +1.95.0 test --offline --locked --no-fail-fast --manifest-path src/net-utils/Cargo.toml --all-features  (this change, then main client files)
+== this change, --all-features --no-fail-fast
+      1 test metadata_errors_advance_cadence_but_only_success_advances_version ... FAILED
+      1 test promotion_preserves_each_live_owner_and_refunds_failed_requests ... FAILED
+      1 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: FAILED. 171 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+      1 test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+      5 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      4 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      3 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+      1 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test rw_lock::minute::tests::reset_before_first_increment_and_saturate_within_bucket ... FAILED
+== origin/main client files + tcp.rs:868 fix, --all-features --no-fail-fast
+      1 test metadata_errors_advance_cadence_but_only_success_advances_version ... FAILED
+      1 test promotion_preserves_each_live_owner_and_refunds_failed_requests ... FAILED
+      1 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: FAILED. 171 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+      1 test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+      4 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+      4 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      3 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+      1 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test rw_lock::minute::tests::reset_before_first_increment_and_saturate_within_bucket ... FAILED
+ 4 files changed, 131 insertions(+), 31 deletions(-)
+
+$ RE-012-i3911-b-rpc-alert/rebuild.sh with serde_json patched to 1.0.152 (temporary), this change
+records.json: FAILED
+rebuilt.hex: FAILED
+edges.tsv: FAILED
+25d9ac4f2eb93e4f12daa296efe35b132ce79380c8f9b04e781e07028b002546  records.json
+528b0ceee54e498555b87cdcf4b4e41a77fc5aec81cfd60ba5fe405308173f15  rebuilt.hex
+88035ffa95b051fb8c0fcda638177c5a4a6958e539ec4a61675e3f74411afcc8  edges.tsv
+$ same, main client files
+records.json: FAILED
+rebuilt.hex: FAILED
+edges.tsv: FAILED
+25d9ac4f2eb93e4f12daa296efe35b132ce79380c8f9b04e781e07028b002546  records.json
+528b0ceee54e498555b87cdcf4b4e41a77fc5aec81cfd60ba5fe405308173f15  rebuilt.hex
+88035ffa95b051fb8c0fcda638177c5a4a6958e539ec4a61675e3f74411afcc8  edges.tsv
+$ same on 4c2f04470f, client before #12110, then #12110
+1c79e12dfa07c3e0733f1734e1e02fc3ba4163dea9d9b3811b54ac6b35adab2a  records.json
+d2bf6d6cbaa48978b911d08b32aa958dfb25e385bb8361cc6ae6762cbc436cd6  rebuilt.hex
+f5223dabe22dfb7fa035cf39f6963cb712996ffdcc9b9185ec48c19cd884f3c1  edges.tsv
+1c79e12dfa07c3e0733f1734e1e02fc3ba4163dea9d9b3811b54ac6b35adab2a  records.json
+d2bf6d6cbaa48978b911d08b32aa958dfb25e385bb8361cc6ae6762cbc436cd6  rebuilt.hex
+f5223dabe22dfb7fa035cf39f6963cb712996ffdcc9b9185ec48c19cd884f3c1  edges.tsv
+
+# Part 2: final tree, no local fixes
+# rebased on origin/main db60fb4564
+$ python3 $P/verify.py --self-test
+control skip_stream_drop         changed 5/17 cases
+control skip_description_free    changed 15/17 cases
+control read_invalidation        changed 7/17 cases
+cases=17 controls=3 vectors_sha256=7f06fddb75e1edf740119bce040c53af097eb5ab3e5a909067664d2fd758c657
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tcp-client --lib tcp::client
+test tcp::client::retry_tests::initial_success_checks_arguments_and_resets_drops_without_a_cutoff ... ok
+test tcp::client::retry_tests::recovery_rearms_first_failure_check_before_sampling_time ... ok
+test tcp::client::retry_tests::recovery_checks_arguments_before_committing_the_reset ... ok
+test tcp::client::tests::disconnected_budget_counts_quotes_escapes_and_complete_code_points ... ok
+test tcp::client::tests::disconnected_diagnostic_is_quoted_and_byte_limited ... ok
+test tcp::client::tests::failed_write_clears_stream_even_before_the_first_byte ... ok
+test tcp::client::outbound_replay_115::outbound_send_matches_the_115_worker_replay ... ok
+test tcp::client::tests::forced_raw_and_automatic_writes_share_the_outer_framing ... ok
+test tcp::client::tests::read_deadline_precedes_decode_and_decode_or_limit_failure_clears_stream ... ok
+test tcp::client::tests::queue_rechecks_age_after_connect_and_saturates_drop_count ... ok
+test tcp::client::tests::v6_validation_is_after_dial_and_disposes_successful_socket ... ok
+test tcp::client::tests::retry_at_two_seconds_discards_preconnect_items_including_first_recovery ... ok
+test tcp::client::tests::failed_replacement_preserves_first_stream_success_drops_it ... ok
+test tcp::client::read_replay_115::client_request_matches_the_115_exchange_replay ... ok
+test tcp::client::tests::rpc_alert_distinguishes_wire_rejection_from_codec_failure ... ok
+test tcp::client::write_replay_115::client_write_matches_the_115_poll_replay ... ok
+test tcp::client::tests::cancelled_read_retains_socket_but_elapsed_deadline_clears_it ... ok
+test tcp::client::tests::exchange_matches_the_115_teardown_replay ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 90 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --no-fail-fast --manifest-path src/net-utils/Cargo.toml 
+     12 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      4 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      2 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      2 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+$ cargo +1.95.0 test --offline --locked --no-fail-fast --manifest-path src/net-utils/Cargo.toml --all-features
+      1 error: 2 targets failed:
+      1 error: test failed, to rerun pass `--lib`
+      1 error: test failed, to rerun pass `--test ip_registry_promotion`
+      1 test promotion_preserves_each_live_owner_and_refunds_failed_requests ... FAILED
+      1 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: FAILED. 173 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      5 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      4 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      2 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      2 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      4 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test rw_lock::minute::tests::reset_before_first_increment_and_saturate_within_bucket ... FAILED
+      1 thread 'promotion_preserves_each_live_owner_and_refunds_failed_requests' (2859554) panicked at tests/ip_registry_promotion.rs:17:58:
+      1 thread 'rw_lock::minute::tests::reset_before_first_increment_and_saturate_within_bucket' (2859423) panicked at src/rw_lock/minute.rs:179:9:
+$ cargo +1.95.0 test --offline --locked --no-fail-fast --manifest-path src/net-utils/Cargo.toml --release --all-features
+      1 error: 2 targets failed:
+      1 error: test failed, to rerun pass `--lib`
+      1 error: test failed, to rerun pass `--test ip_registry_promotion`
+      1 test promotion_preserves_each_live_owner_and_refunds_failed_requests ... FAILED
+      1 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: FAILED. 173 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      5 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      4 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      2 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      2 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      4 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+      1 test rw_lock::minute::tests::reset_before_first_increment_and_saturate_within_bucket ... FAILED
+      1 thread 'promotion_preserves_each_live_owner_and_refunds_failed_requests' (2861426) panicked at tests/ip_registry_promotion.rs:17:58:
+      1 thread 'rw_lock::minute::tests::reset_before_first_increment_and_saturate_within_bucket' (2861289) panicked at src/rw_lock/minute.rs:179:9:
+$ bash $P/mutations.sh
+mutation fails the test: vector_alert_text
+mutation fails the test: vector_ok_keeps_stream
+mutation fails the test: vector_description_kept
+mutation fails the test: vector_over_limit_text
+mutation fails the test: keep_connection
+mutation fails the test: drop_alert
+mutation fails the test: encode_before_connect
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 107 filtered out; finished in 0.00s
+$ python3 -B -m unittest tests/test_transport_b_rpc_alert_115.py
+OK
