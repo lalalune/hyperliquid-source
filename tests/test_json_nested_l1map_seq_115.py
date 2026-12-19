@@ -70,6 +70,21 @@ class NestedSequences(unittest.TestCase):
             swapped = dict(c, relocations=[dict(x, symbol='memcpy') if x['symbol'].startswith('core::panicking') else x for x in c['relocations']])
             self.assertTrue(packet.bind(self.t, r['start'], swapped, self.code, self.by_name, self.others)[1])
 
+    def test_zmij_slot(self):
+        """The f64 writers call zmij through the GOT slot of the registered write_to_zmij_buffer window."""
+        hits = [r for r in self.doc["records"] if any(b["symbol"] == packet.ZMIJ_WRITE for b in r["bindings"])]
+        self.assertEqual(sorted(hex(r["start"]) for r in hits), ["0x25303e0", "0x500af80"])
+        for r in hits:
+            c = self.body(r)
+            b = next(b for b in r["bindings"] if b["symbol"] == packet.ZMIJ_WRITE)
+            self.assertEqual(b["va"], "0x64e13d0")
+            self.assertIn("RELATIVE 0x5d0e4c0", b["bound"])
+            swapped = dict(c, relocations=[dict(x, symbol="memcpy") if x["symbol"] == packet.ZMIJ_WRITE else x for x in c["relocations"]])
+            self.assertTrue(packet.bind(self.t, r["start"], swapped, self.code, self.by_name, self.others)[1])
+            self.assertEqual(self.by_name[packet.ZMIJ_WRITE][0]["length"], 945)
+            others = {k: v for k, v in self.others.items() if k != 0x5d0e4c0}
+            self.assertTrue(packet.bind(self.t, r["start"], c, self.code, self.by_name, others)[1])
+
     def test_summary_and_registry(self):
         records, s = self.doc['records'], self.doc['summary']
         self.assertEqual((s['windows'], s['bytes']), (len(records), sum(r['end'] - r['start'] for r in records)))

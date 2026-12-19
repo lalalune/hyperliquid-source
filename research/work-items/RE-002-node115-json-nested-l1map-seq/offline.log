@@ -1,38 +1,54 @@
 $ rustc +1.95.0 -vV
 rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
 commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
 LLVM version: 22.1.2
 $ python3 -B research/work-items/RE-002-node115-json-nested-l1map-seq/compare.py --check work/nested-d
+bodies.bin 60865 dc6f6f81ee1a5e52c36b346e77067b777aaaafc41ab4486bd75ba4caa4f353ec
+bodies.json 36f738fe082492e43b78d51d36298dba08aa2c10fc17c162d6c3fb10ae8894ce
     Finished `release` profile [optimized] target(s) in N
-bodies.bin 45140 a0c2573e291cd097348a7e71a48e601e236e631b6ed0298bcf806313df5bb847
-bodies.json eb7595e39b69c614dc55369682d38d0bafbc387c9bc1746b921643e7c7cff616
+$ python3 -B research/work-items/RE-002-node115-json-nested-l1map-seq/compare.py --probe-default-zmij work/nested-z
+default zmij split: 0x25303e0 target 2825 bytes, compiled 2825 bytes, relocation_qualified False, equal outside relocations 2540 of 2657
+default zmij split: 0x500af80 target 2825 bytes, compiled 2825 bytes, relocation_qualified False, equal outside relocations 2540 of 2657
+zmij callees: ['zmij::write::<f64>']
+    Finished `release` profile [optimized] target(s) in N
 $ python3 -B research/work-items/RE-002-node115-json-nested-l1map-seq/compare.py --match
 {
- "targets": 6,
- "windows": 5,
- "bytes": 10550,
- "raw_equal_bytes": 10126,
- "non_relocation_bytes": 10070,
- "distinct_bodies": 2,
- "relocations": 120,
+ "targets": 12,
+ "windows": 11,
+ "bytes": 23036,
+ "raw_equal_bytes": 21965,
+ "non_relocation_bytes": 21844,
+ "distinct_bodies": 5,
+ "relocations": 298,
  "bindings": {
-  "GLOB_DAT memcpy": 5,
-  "Location": 10,
-  "RELATIVE": 10,
-  "callee equals compiled callee": 85,
-  "registered": 10
+  "GLOB_DAT memcpy": 27,
+  "Location": 22,
+  "RELATIVE": 24,
+  "callee equals compiled callee": 207,
+  "registered": 18
  },
  "rejected": 1
 }
 rejected 0x2524320 relocation binding
 $ overlaps.py
+
 $ python3 tools/run_tests.py --only tests/test_json_nested_l1map_seq_115.py
+
 [1/1] test_json_nested_l1map_seq_115.py
 test_controls (test_json_nested_l1map_seq_115.NestedSequences.test_controls) ... ok
 test_sources (test_json_nested_l1map_seq_115.NestedSequences.test_sources) ... ok
 test_summary_and_registry (test_json_nested_l1map_seq_115.NestedSequences.test_summary_and_registry) ... ok
 test_windows_and_bindings (test_json_nested_l1map_seq_115.NestedSequences.test_windows_and_bindings) ... ok
+test_zmij_slot (test_json_nested_l1map_seq_115.NestedSequences.test_zmij_slot)
+The f64 writers call zmij through the GOT slot of the registered write_to_zmij_buffer window. ... ok
+
 ----------------------------------------------------------------------
-Ran 4 tests in Ns
+Ran 5 tests in N
+
 OK
+
 Isolated unittest discovery: 1 files attempted; 0 failed.
