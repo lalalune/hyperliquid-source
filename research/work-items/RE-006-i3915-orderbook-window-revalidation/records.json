@@ -85,41 +85,30 @@
    "id": "node115-alt-decode16-194c500",
    "start": "0x194c500",
    "end": "0x194e29f",
-   "packet": "RE-006-book-cleanup-194c500",
+   "packet": "RE-006-book-visitors-194c500",
    "failures": [],
    "bytes": 7583,
-   "fields": 17,
-   "kinds": {
-    "PC32": 1,
-    "PLT32": 16
-   },
-   "roles": {
-    "branch": 16,
-    "rip": 1
-   },
-   "destinations": {
-    "data:.rodata": 1,
-    "fde": 16
-   },
-   "differing_bytes": 57,
-   "equal_outside_fields": 7515,
+   "fields": 0,
+   "kinds": {},
+   "roles": {},
+   "destinations": {},
+   "differing_bytes": 0,
+   "equal_outside_fields": 7583,
    "claims": {},
    "symbols": 0,
    "imports": {},
    "callees": {
-    "total": 10,
-    "registered": 9,
-    "unregistered": [
-     "0x1836860"
-    ]
+    "total": 0,
+    "registered": 0,
+    "unregistered": []
    },
    "pc_relative": {
     "operands": 90,
-    "without_field": 73,
+    "without_field": 90,
     "destinations_without_field": {
      "data:.data.rel.ro": 11,
-     "data:.rodata": 10,
-     "fde": 28,
+     "data:.rodata": 11,
+     "fde": 44,
      "got-relative": 23,
      "plt": 1
     },
@@ -128,8 +117,6 @@
    },
    "controls": {
     "probe byte outside fields": "mask",
-    "first field moved by one byte": "mask",
-    "first field kind swapped": "kind",
     "field over an opcode": "position",
     "window one byte short": "fde"
    }
@@ -138,41 +125,30 @@
    "id": "node115-alt-decode16-1a31200",
    "start": "0x1a31200",
    "end": "0x1a32f9f",
-   "packet": "RE-006-book-cleanup-194c500",
+   "packet": "RE-006-book-visitors-194c500",
    "failures": [],
    "bytes": 7583,
-   "fields": 17,
-   "kinds": {
-    "PC32": 1,
-    "PLT32": 16
-   },
-   "roles": {
-    "branch": 16,
-    "rip": 1
-   },
-   "destinations": {
-    "data:.rodata": 1,
-    "fde": 16
-   },
-   "differing_bytes": 59,
-   "equal_outside_fields": 7515,
+   "fields": 0,
+   "kinds": {},
+   "roles": {},
+   "destinations": {},
+   "differing_bytes": 0,
+   "equal_outside_fields": 7583,
    "claims": {},
    "symbols": 0,
    "imports": {},
    "callees": {
-    "total": 10,
-    "registered": 9,
-    "unregistered": [
-     "0x1836360"
-    ]
+    "total": 0,
+    "registered": 0,
+    "unregistered": []
    },
    "pc_relative": {
     "operands": 90,
-    "without_field": 73,
+    "without_field": 90,
     "destinations_without_field": {
      "data:.data.rel.ro": 11,
-     "data:.rodata": 10,
-     "fde": 28,
+     "data:.rodata": 11,
+     "fde": 44,
      "got-relative": 23,
      "plt": 1
     },
@@ -181,8 +157,6 @@
    },
    "controls": {
     "probe byte outside fields": "mask",
-    "first field moved by one byte": "mask",
-    "first field kind swapped": "kind",
     "field over an opcode": "position",
     "window one byte short": "fde"
    }
@@ -210,7 +184,7 @@
     "got->fde": 15,
     "plt": 2
    },
-   "differing_bytes": 108,
+   "differing_bytes": 40,
    "equal_outside_fields": 713,
    "claims": {},
    "symbols": 0,
@@ -509,7 +483,7 @@
     "got->fde": 2,
     "plt": 1
    },
-   "differing_bytes": 21,
+   "differing_bytes": 9,
    "equal_outside_fields": 293,
    "claims": {},
    "symbols": 0,
@@ -557,7 +531,7 @@
     "got->fde": 2,
     "plt": 1
    },
-   "differing_bytes": 21,
+   "differing_bytes": 9,
    "equal_outside_fields": 293,
    "claims": {},
    "symbols": 0,
@@ -605,7 +579,7 @@
     "got->fde": 2,
     "plt": 1
    },
-   "differing_bytes": 21,
+   "differing_bytes": 9,
    "equal_outside_fields": 344,
    "claims": {},
    "symbols": 0,
@@ -653,7 +627,7 @@
     "got->fde": 2,
     "plt": 1
    },
-   "differing_bytes": 21,
+   "differing_bytes": 9,
    "equal_outside_fields": 344,
    "claims": {},
    "symbols": 0,
@@ -700,7 +674,7 @@
     "fde": 3,
     "got-import": 2
    },
-   "differing_bytes": 20,
+   "differing_bytes": 12,
    "equal_outside_fields": 236,
    "claims": {},
    "symbols": 0,
@@ -747,7 +721,7 @@
     "fde": 3,
     "got-import": 2
    },
-   "differing_bytes": 20,
+   "differing_bytes": 12,
    "equal_outside_fields": 236,
    "claims": {},
    "symbols": 0,
@@ -794,7 +768,7 @@
     "fde": 2,
     "got-import": 1
    },
-   "differing_bytes": 11,
+   "differing_bytes": 7,
    "equal_outside_fields": 589,
    "claims": {},
    "symbols": 0,
@@ -815,7 +789,7 @@
    },
    "controls": {
     "probe byte outside fields": "mask",
-    "first field moved by one byte": "mask",
+    "first field moved by one byte": "position",
     "first field kind swapped": "kind",
     "field over an opcode": "position",
     "window one byte short": "fde"
@@ -846,7 +820,7 @@
     "got-import": 4,
     "plt": 1
    },
-   "differing_bytes": 121,
+   "differing_bytes": 77,
    "equal_outside_fields": 949,
    "claims": {},
    "symbols": 0,
@@ -898,7 +872,7 @@
     "got-import": 4,
     "plt": 1
    },
-   "differing_bytes": 121,
+   "differing_bytes": 77,
    "equal_outside_fields": 949,
    "claims": {},
    "symbols": 0,
@@ -1038,7 +1012,7 @@
     "got->fde": 4,
     "plt": 1
    },
-   "differing_bytes": 36,
+   "differing_bytes": 16,
    "equal_outside_fields": 388,
    "claims": {},
    "symbols": 0,
@@ -1088,7 +1062,7 @@
     "got->fde": 4,
     "plt": 1
    },
-   "differing_bytes": 41,
+   "differing_bytes": 21,
    "equal_outside_fields": 323,
    "claims": {},
    "symbols": 0,
@@ -1138,7 +1112,7 @@
     "got->fde": 4,
     "plt": 1
    },
-   "differing_bytes": 41,
+   "differing_bytes": 21,
    "equal_outside_fields": 323,
    "claims": {},
    "symbols": 0,
@@ -1190,7 +1164,7 @@
     "got-import": 1,
     "plt": 2
    },
-   "differing_bytes": 53,
+   "differing_bytes": 8,
    "equal_outside_fields": 629,
    "claims": {},
    "symbols": 0,
@@ -1211,7 +1185,7 @@
    },
    "controls": {
     "probe byte outside fields": "mask",
-    "first field moved by one byte": "mask",
+    "first field moved by one byte": "position",
     "first field kind swapped": "kind",
     "field over an opcode": "position",
     "window one byte short": "fde"
@@ -1395,7 +1369,7 @@
     "got->fde": 3,
     "got-import": 1
    },
-   "differing_bytes": 64,
+   "differing_bytes": 48,
    "equal_outside_fields": 543,
    "claims": {},
    "symbols": 0,
@@ -1583,7 +1557,7 @@
     "got->fde": 3,
     "got-import": 1
    },
-   "differing_bytes": 80,
+   "differing_bytes": 64,
    "equal_outside_fields": 668,
    "claims": {},
    "symbols": 0,
@@ -1728,7 +1702,7 @@
     "got->fde": 2,
     "plt": 2
    },
-   "differing_bytes": 42,
+   "differing_bytes": 26,
    "equal_outside_fields": 302,
    "claims": {},
    "symbols": 0,
@@ -1778,7 +1752,7 @@
     "got->fde": 2,
     "plt": 2
    },
-   "differing_bytes": 42,
+   "differing_bytes": 30,
    "equal_outside_fields": 302,
    "claims": {},
    "symbols": 0,
@@ -2368,7 +2342,7 @@
     "got-import": 1,
     "plt": 1
    },
-   "differing_bytes": 34,
+   "differing_bytes": 18,
    "equal_outside_fields": 1125,
    "claims": {},
    "symbols": 0,
@@ -2419,7 +2393,7 @@
     "got-import": 1,
     "plt": 1
    },
-   "differing_bytes": 34,
+   "differing_bytes": 18,
    "equal_outside_fields": 1125,
    "claims": {},
    "symbols": 0,
@@ -2822,41 +2796,30 @@
    "id": "node115-alt-decode16-3157750",
    "start": "0x3157750",
    "end": "0x31594ef",
-   "packet": "RE-006-book-cleanup-194c500",
+   "packet": "RE-006-book-visitors-194c500",
    "failures": [],
    "bytes": 7583,
-   "fields": 18,
-   "kinds": {
-    "PC32": 1,
-    "PLT32": 17
-   },
-   "roles": {
-    "branch": 17,
-    "rip": 1
-   },
-   "destinations": {
-    "data:.rodata": 1,
-    "fde": 17
-   },
-   "differing_bytes": 61,
-   "equal_outside_fields": 7511,
+   "fields": 0,
+   "kinds": {},
+   "roles": {},
+   "destinations": {},
+   "differing_bytes": 0,
+   "equal_outside_fields": 7583,
    "claims": {},
    "symbols": 0,
    "imports": {},
    "callees": {
-    "total": 11,
-    "registered": 10,
-    "unregistered": [
-     "0x2fbc7f0"
-    ]
+    "total": 0,
+    "registered": 0,
+    "unregistered": []
    },
    "pc_relative": {
     "operands": 90,
-    "without_field": 72,
+    "without_field": 90,
     "destinations_without_field": {
      "data:.data.rel.ro": 11,
-     "data:.rodata": 10,
-     "fde": 27,
+     "data:.rodata": 11,
+     "fde": 44,
      "got-relative": 23,
      "plt": 1
     },
@@ -2865,8 +2828,6 @@
    },
    "controls": {
     "probe byte outside fields": "mask",
-    "first field moved by one byte": "mask",
-    "first field kind swapped": "kind",
     "field over an opcode": "position",
     "window one byte short": "fde"
    }
@@ -2875,41 +2836,30 @@
    "id": "node115-alt-decode16-31a8300",
    "start": "0x31a8300",
    "end": "0x31aa09f",
-   "packet": "RE-006-book-cleanup-194c500",
+   "packet": "RE-006-book-visitors-194c500",
    "failures": [],
    "bytes": 7583,
-   "fields": 18,
-   "kinds": {
-    "PC32": 1,
-    "PLT32": 17
-   },
-   "roles": {
-    "branch": 17,
-    "rip": 1
-   },
-   "destinations": {
-    "data:.rodata": 1,
-    "fde": 17
-   },
-   "differing_bytes": 65,
-   "equal_outside_fields": 7511,
+   "fields": 0,
+   "kinds": {},
+   "roles": {},
+   "destinations": {},
+   "differing_bytes": 0,
+   "equal_outside_fields": 7583,
    "claims": {},
    "symbols": 0,
    "imports": {},
    "callees": {
-    "total": 11,
-    "registered": 10,
-    "unregistered": [
-     "0x2fbc2f0"
-    ]
+    "total": 0,
+    "registered": 0,
+    "unregistered": []
    },
    "pc_relative": {
     "operands": 90,
-    "without_field": 72,
+    "without_field": 90,
     "destinations_without_field": {
      "data:.data.rel.ro": 11,
-     "data:.rodata": 10,
-     "fde": 27,
+     "data:.rodata": 11,
+     "fde": 44,
      "got-relative": 23,
      "plt": 1
     },
@@ -2918,8 +2868,6 @@
    },
    "controls": {
     "probe byte outside fields": "mask",
-    "first field moved by one byte": "mask",
-    "first field kind swapped": "kind",
     "field over an opcode": "position",
     "window one byte short": "fde"
    }
@@ -3161,7 +3109,7 @@
     "got-import": 1,
     "plt": 2
    },
-   "differing_bytes": 53,
+   "differing_bytes": 25,
    "equal_outside_fields": 629,
    "claims": {},
    "symbols": 0,
@@ -3184,7 +3132,7 @@
    },
    "controls": {
     "probe byte outside fields": "mask",
-    "first field moved by one byte": "mask",
+    "first field moved by one byte": "position",
     "first field kind swapped": "kind",
     "field over an opcode": "position",
     "window one byte short": "fde"
@@ -3215,7 +3163,7 @@
     "got-import": 1,
     "plt": 2
    },
-   "differing_bytes": 53,
+   "differing_bytes": 21,
    "equal_outside_fields": 629,
    "claims": {},
    "symbols": 0,
@@ -3238,7 +3186,7 @@
    },
    "controls": {
     "probe byte outside fields": "mask",
-    "first field moved by one byte": "mask",
+    "first field moved by one byte": "position",
     "first field kind swapped": "kind",
     "field over an opcode": "position",
     "window one byte short": "fde"
@@ -3268,7 +3216,7 @@
     "got-import": 1,
     "plt": 2
    },
-   "differing_bytes": 52,
+   "differing_bytes": 16,
    "equal_outside_fields": 622,
    "claims": {},
    "symbols": 0,
@@ -3289,7 +3237,7 @@
    },
    "controls": {
     "probe byte outside fields": "mask",
-    "first field moved by one byte": "mask",
+    "first field moved by one byte": "position",
     "first field kind swapped": "kind",
     "field over an opcode": "position",
     "window one byte short": "fde"
@@ -3319,7 +3267,7 @@
     "got-import": 1,
     "plt": 2
    },
-   "differing_bytes": 52,
+   "differing_bytes": 20,
    "equal_outside_fields": 622,
    "claims": {},
    "symbols": 0,
@@ -3340,7 +3288,7 @@
    },
    "controls": {
     "probe byte outside fields": "mask",
-    "first field moved by one byte": "mask",
+    "first field moved by one byte": "position",
     "first field kind swapped": "kind",
     "field over an opcode": "position",
     "window one byte short": "fde"
@@ -4262,7 +4210,7 @@
     "got->fde": 4,
     "plt": 1
    },
-   "differing_bytes": 41,
+   "differing_bytes": 5,
    "equal_outside_fields": 323,
    "claims": {},
    "symbols": 0,
@@ -4283,7 +4231,7 @@
    },
    "controls": {
     "probe byte outside fields": "mask",
-    "first field moved by one byte": "mask",
+    "first field moved by one byte": "position",
     "first field kind swapped": "kind",
     "field over an opcode": "position",
     "window one byte short": "fde"
@@ -4439,7 +4387,7 @@
     "got->fde": 2,
     "plt": 2
    },
-   "differing_bytes": 38,
+   "differing_bytes": 14,
    "equal_outside_fields": 302,
    "claims": {},
    "symbols": 0,
@@ -5207,41 +5155,30 @@
    "id": "node115-alt-decode16-4a20980",
    "start": "0x4a20980",
    "end": "0x4a2271f",
-   "packet": "RE-006-book-cleanup-194c500",
+   "packet": "RE-006-book-visitors-194c500",
    "failures": [],
    "bytes": 7583,
-   "fields": 17,
-   "kinds": {
-    "PC32": 1,
-    "PLT32": 16
-   },
-   "roles": {
-    "branch": 16,
-    "rip": 1
-   },
-   "destinations": {
-    "data:.rodata": 1,
-    "fde": 16
-   },
-   "differing_bytes": 56,
-   "equal_outside_fields": 7515,
+   "fields": 0,
+   "kinds": {},
+   "roles": {},
+   "destinations": {},
+   "differing_bytes": 0,
+   "equal_outside_fields": 7583,
    "claims": {},
    "symbols": 0,
    "imports": {},
    "callees": {
-    "total": 10,
-    "registered": 9,
-    "unregistered": [
-     "0x480ec70"
-    ]
+    "total": 0,
+    "registered": 0,
+    "unregistered": []
    },
    "pc_relative": {
     "operands": 90,
-    "without_field": 73,
+    "without_field": 90,
     "destinations_without_field": {
      "data:.data.rel.ro": 11,
-     "data:.rodata": 10,
-     "fde": 28,
+     "data:.rodata": 11,
+     "fde": 44,
      "got-relative": 23,
      "plt": 1
     },
@@ -5250,8 +5187,6 @@
    },
    "controls": {
     "probe byte outside fields": "mask",
-    "first field moved by one byte": "mask",
-    "first field kind swapped": "kind",
     "field over an opcode": "position",
     "window one byte short": "fde"
    }
@@ -5260,41 +5195,30 @@
    "id": "node115-alt-decode16-4c02160",
    "start": "0x4c02160",
    "end": "0x4c03eff",
-   "packet": "RE-006-book-cleanup-194c500",
+   "packet": "RE-006-book-visitors-194c500",
    "failures": [],
    "bytes": 7583,
-   "fields": 17,
-   "kinds": {
-    "PC32": 1,
-    "PLT32": 16
-   },
-   "roles": {
-    "branch": 16,
-    "rip": 1
-   },
-   "destinations": {
-    "data:.rodata": 1,
-    "fde": 16
-   },
-   "differing_bytes": 63,
-   "equal_outside_fields": 7515,
+   "fields": 0,
+   "kinds": {},
+   "roles": {},
+   "destinations": {},
+   "differing_bytes": 0,
+   "equal_outside_fields": 7583,
    "claims": {},
    "symbols": 0,
    "imports": {},
    "callees": {
-    "total": 10,
-    "registered": 9,
-    "unregistered": [
-     "0x480e770"
-    ]
+    "total": 0,
+    "registered": 0,
+    "unregistered": []
    },
    "pc_relative": {
     "operands": 90,
-    "without_field": 73,
+    "without_field": 90,
     "destinations_without_field": {
      "data:.data.rel.ro": 11,
-     "data:.rodata": 10,
-     "fde": 28,
+     "data:.rodata": 11,
+     "fde": 44,
      "got-relative": 23,
      "plt": 1
     },
@@ -5303,8 +5227,6 @@
    },
    "controls": {
     "probe byte outside fields": "mask",
-    "first field moved by one byte": "mask",
-    "first field kind swapped": "kind",
     "field over an opcode": "position",
     "window one byte short": "fde"
    }
@@ -5330,7 +5252,7 @@
     "got->fde": 2,
     "plt": 2
    },
-   "differing_bytes": 36,
+   "differing_bytes": 24,
    "equal_outside_fields": 302,
    "claims": {},
    "symbols": 0,
@@ -5380,7 +5302,7 @@
     "got->fde": 2,
     "plt": 2
    },
-   "differing_bytes": 37,
+   "differing_bytes": 21,
    "equal_outside_fields": 302,
    "claims": {},
    "symbols": 0,
@@ -5865,7 +5787,7 @@
     "got->fde": 7,
     "plt": 1
    },
-   "differing_bytes": 41,
+   "differing_bytes": 0,
    "equal_outside_fields": 195,
    "claims": {},
    "symbols": 0,
@@ -5886,7 +5808,7 @@
    },
    "controls": {
     "probe byte outside fields": "mask",
-    "first field moved by one byte": "mask",
+    "first field moved by one byte": "position",
     "first field kind swapped": "kind",
     "field over an opcode": "position",
     "window one byte short": "fde"
@@ -6174,7 +6096,7 @@
     "got->fde": 3,
     "got-import": 1
    },
-   "differing_bytes": 63,
+   "differing_bytes": 47,
    "equal_outside_fields": 743,
    "claims": {},
    "symbols": 0,
@@ -6224,7 +6146,7 @@
     "got->fde": 4,
     "plt": 1
    },
-   "differing_bytes": 43,
+   "differing_bytes": 23,
    "equal_outside_fields": 323,
    "claims": {},
    "symbols": 0,
@@ -6276,7 +6198,7 @@
     "got->fde": 4,
     "plt": 1
    },
-   "differing_bytes": 43,
+   "differing_bytes": 23,
    "equal_outside_fields": 323,
    "claims": {},
    "symbols": 0,
@@ -6367,7 +6289,7 @@
     "got->fde": 2,
     "got-import": 1
    },
-   "differing_bytes": 40,
+   "differing_bytes": 28,
    "equal_outside_fields": 474,
    "claims": {},
    "symbols": 0,
@@ -6415,7 +6337,7 @@
     "got->fde": 2,
     "plt": 1
    },
-   "differing_bytes": 20,
+   "differing_bytes": 11,
    "equal_outside_fields": 344,
    "claims": {},
    "symbols": 0,
@@ -6463,7 +6385,7 @@
     "got->fde": 2,
     "plt": 1
    },
-   "differing_bytes": 20,
+   "differing_bytes": 11,
    "equal_outside_fields": 344,
    "claims": {},
    "symbols": 0,
@@ -6514,7 +6436,7 @@
     "got-import": 1,
     "plt": 2
    },
-   "differing_bytes": 42,
+   "differing_bytes": 18,
    "equal_outside_fields": 622,
    "claims": {},
    "symbols": 0,
@@ -6535,7 +6457,7 @@
    },
    "controls": {
     "probe byte outside fields": "mask",
-    "first field moved by one byte": "mask",
+    "first field moved by one byte": "position",
     "first field kind swapped": "kind",
     "field over an opcode": "position",
     "window one byte short": "fde"
@@ -6565,7 +6487,7 @@
     "got-import": 1,
     "plt": 2
    },
-   "differing_bytes": 39,
+   "differing_bytes": 15,
    "equal_outside_fields": 622,
    "claims": {},
    "symbols": 0,
@@ -6586,7 +6508,7 @@
    },
    "controls": {
     "probe byte outside fields": "mask",
-    "first field moved by one byte": "mask",
+    "first field moved by one byte": "position",
     "first field kind swapped": "kind",
     "field over an opcode": "position",
     "window one byte short": "fde"
@@ -6617,7 +6539,7 @@
     "got-import": 1,
     "plt": 2
    },
-   "differing_bytes": 44,
+   "differing_bytes": 23,
    "equal_outside_fields": 629,
    "claims": {},
    "symbols": 0,
@@ -6638,7 +6560,7 @@
    },
    "controls": {
     "probe byte outside fields": "mask",
-    "first field moved by one byte": "mask",
+    "first field moved by one byte": "position",
     "first field kind swapped": "kind",
     "field over an opcode": "position",
     "window one byte short": "fde"
@@ -6669,7 +6591,7 @@
     "got-import": 1,
     "plt": 2
    },
-   "differing_bytes": 44,
+   "differing_bytes": 20,
    "equal_outside_fields": 629,
    "claims": {},
    "symbols": 0,
@@ -6690,7 +6612,7 @@
    },
    "controls": {
     "probe byte outside fields": "mask",
-    "first field moved by one byte": "mask",
+    "first field moved by one byte": "position",
     "first field kind swapped": "kind",
     "field over an opcode": "position",
     "window one byte short": "fde"
@@ -6716,7 +6638,7 @@
     "fde": 3,
     "got-import": 2
    },
-   "differing_bytes": 18,
+   "differing_bytes": 12,
    "equal_outside_fields": 236,
    "claims": {},
    "symbols": 0,
@@ -6763,7 +6685,7 @@
     "fde": 3,
     "got-import": 2
    },
-   "differing_bytes": 18,
+   "differing_bytes": 12,
    "equal_outside_fields": 236,
    "claims": {},
    "symbols": 0,
@@ -7681,7 +7603,7 @@
     "fde": 15,
     "got->fde": 3
    },
-   "differing_bytes": 101,
+   "differing_bytes": 89,
    "equal_outside_fields": 713,
    "claims": {},
    "symbols": 0,
@@ -7729,7 +7651,7 @@
     "fde": 15,
     "got->fde": 3
    },
-   "differing_bytes": 104,
+   "differing_bytes": 92,
    "equal_outside_fields": 713,
    "claims": {},
    "symbols": 0,
@@ -7778,7 +7700,7 @@
     "got->fde": 3,
     "got-import": 1
    },
-   "differing_bytes": 47,
+   "differing_bytes": 35,
    "equal_outside_fields": 539,
    "claims": {},
    "symbols": 0,
@@ -7829,7 +7751,7 @@
     "got->fde": 3,
     "got-import": 1
    },
-   "differing_bytes": 47,
+   "differing_bytes": 35,
    "equal_outside_fields": 539,
    "claims": {},
    "symbols": 0,
@@ -7879,7 +7801,7 @@
     "fde": 12,
     "got->fde": 2
    },
-   "differing_bytes": 66,
+   "differing_bytes": 58,
    "equal_outside_fields": 572,
    "claims": {},
    "symbols": 0,
@@ -7927,7 +7849,7 @@
     "fde": 12,
     "got->fde": 2
    },
-   "differing_bytes": 70,
+   "differing_bytes": 62,
    "equal_outside_fields": 572,
    "claims": {},
    "symbols": 0,
@@ -7975,7 +7897,7 @@
     "fde": 11,
     "got->fde": 3
    },
-   "differing_bytes": 84,
+   "differing_bytes": 72,
    "equal_outside_fields": 517,
    "claims": {},
    "symbols": 0,
@@ -8023,7 +7945,7 @@
     "fde": 11,
     "got->fde": 3
    },
-   "differing_bytes": 84,
+   "differing_bytes": 72,
    "equal_outside_fields": 517,
    "claims": {},
    "symbols": 0,

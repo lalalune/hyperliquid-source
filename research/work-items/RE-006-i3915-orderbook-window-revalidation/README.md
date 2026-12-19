@@ -4,12 +4,12 @@
   closes the gate only after an independent review with reproducible commands.
   This packet re-derives the comparison of the 205 `orderbook` windows
   (198,346 B, 53 packets) that were missing from the registry at `6bc3e49351`
-  (main on 2026-12-18 05:00 UTC) and present at `cc5c7fb130`.
+  (main on 2026-12-18 05:00 UTC) and present at `7278bdc256`.
 - Target release and full SHA-256: Linux x86-64 node #115,
   `artifacts/node/115/hl-node`,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - Source commit / reference commit: review base
-  `cc5c7fb130` (origin/main, 2026-12-19), selection base
+  `7278bdc256` (origin/main, 2026-12-19), selection base
   `6bc3e493511d23402f4d67afc545009dde782961`. The probe bytes are the
   committed excerpts that the registry names. Nothing was rebuilt.
 - Claim status: observation. `verify.py` reads the ELF and, for each window,
@@ -77,33 +77,40 @@ Three changes for the orderbook packets:
 
 `verify.log` holds the full output. Checks 1 to 9:
 
-- 205 of 205 windows confirmed, 198,346 B. 1,714 declared fields (PLT32 826,
-  GOTPCREL 504, PC32 384) decode as their kinds. Destinations: FDE start 748,
-  GOT slot holding an FDE start 438, `.rodata` 210, `.data.rel.ro` 170, PLT
+- 205 of 205 windows confirmed, 198,346 B. 1,610 declared fields (PLT32 728,
+  GOTPCREL 504, PC32 378) decode as their kinds. Destinations: FDE start 650,
+  GOT slot holding an FDE start 438, `.rodata` 204, `.data.rel.ro` 170, PLT
   82, imported GOT slot 66.
-- 6,220 bytes differ, all inside fields; all 191,490 bytes outside fields are
+- 4,902 bytes differ, all inside fields; all 191,906 bytes outside fields are
   equal.
 - 467 recorded claims equal the decode: `dest` 134, `destination` 123,
   `expected` 54, `section` 45, `literal` 43, `target` 42, `target_fn` 20,
   `callee_bytes` 4, `plt` 1, `resolved` 1. 273 probe symbols each reach one
   address. 148 fields land on an imported GOT slot or PLT entry; the 32 that
   name a symbol name the one the target binds.
-- 724 of 765 code destinations of declared fields are registered windows; 38
+- 668 of 703 code destinations of declared fields are registered windows; 32
   distinct callees are not (`records.json`, `callees`).
-- Controls: 925 corruptions (probe byte, field moved, kind swapped, field
+- Controls: 913 corruptions (probe byte, field moved, kind swapped, field
   over an opcode, window one byte short, recorded destination or GOT value
   moved, symbol of another field, import renamed), all rejected.
 
 Check 10 (observation): the 205 bodies hold 3,729 PC-relative operands that
-leave their window. Every declared field is one of them. 2,015 have no field,
-in 92 windows (126,772 B): 83 windows (79,507 B) register no relocation rows at
-all, and 9 declare some. Their destinations: FDE start 831, GOT slot filled
-by a RELATIVE relocation 497, `.rodata` 336, `.data.rel.ro` 256, PLT 55,
+leave their window. Every declared field is one of them. 2,119 have no field,
+in 92 windows (126,772 B): 89 windows (125,005 B) register no relocation rows at
+all, and 3 declare some. Their destinations: FDE start 929, GOT slot filled
+by a RELATIVE relocation 497, `.rodata` 342, `.data.rel.ro` 256, PLT 55,
 imported GOT slot 40. No branch leaves a window through a rel8.
+
+These figures are for main `7278bdc256`. At `cc5c7fb130` (first version of
+this packet, `dbd01714cd`) 1,714 fields were declared and 2,015 operands had
+none: since then `3d74f9521f` placed the last 104 operands of the six
+`book-cleanup` windows, and #12105 (`84bae5372e`, RE-001 #11355) filled the
+operand fields of the copy windows from their source windows' #115
+destinations, keeping their rows (6,220 differing bytes became 4,902).
 
 | Packet | Windows | Bytes | Raw-compared / PC-relative operands | File named `unplaced` |
 |---|---:|---:|---:|---|
-| RE-006-book-cleanup-194c500 | 6 | 45,498 | 436 / 540 | no |
+| RE-006-book-cleanup-194c500 | 6 | 45,498 | 540 / 540 | no |
 | RE-006-user-remove-4ddf270 | 10 | 9,176 | 116 / 116 | no |
 | RE-006-twap-json-2d27b80 | 12 | 8,345 | 251 / 251 | no |
 | RE-006-i3915-twap-sweep | 4 | 6,376 | 52 / 52 | `unplaced.bin` |
@@ -130,17 +137,20 @@ imported GOT slot 40. No branch leaves a window through a rel8.
 | RE-006-order-convert-3b83d70 | 1 | 417 | 5 / 5 | no |
 | RE-006-twap-duration-391ac90 | 1 | 99 | 4 / 4 | no |
 
-The six `book-cleanup` windows declare 17 or 18 of 90 operands each, and the
-three `point-json` windows 2 of 14. `book-cleanup` commits `placed.bin` and
+The three `point-json` windows declare 2 of 14 operands each; the six
+`book-cleanup` windows declared 17 or 18 of 90 before `3d74f9521f`. `book-cleanup` commits `placed.bin` and
 `twap-json` a `raw.bin` (generated with `bodies.bin`); neither was read here.
 
 What this means (inference from the packets' own READMEs, for example
 `RE-006-i3915-twap-take`: "Placements use observed #115 targets"): these
 packets compile a relocatable body, then write each relocation field as the
 #115 destination minus the field address, and register the placed bytes. A
-compiler cannot produce a #115 displacement any other way. So for these 2,015
-fields the registered bytes come from the target, the registry records no
-symbol, kind or addend for them, and the catalogue counts them as raw-equal.
+relocatable compile leaves these fields to the linker, so a probe can hold
+the #115 displacement only if it was filled or linked at the #115
+destination. So for these 2,119 fields the registered bytes come from the
+target, the registry records no symbol, kind or addend for them, and the
+catalogue counts them as raw-equal. (#12105 also fills copy fields from #115
+destinations but keeps their rows, so checks 1 to 9 still cover those.)
 The windows are still equal outside relocation fields, which is what
 checks 1 to 9 confirm. But for these fields "each relocation destination
 checked" cannot be re-derived from the registry. It rests on each packet's own
