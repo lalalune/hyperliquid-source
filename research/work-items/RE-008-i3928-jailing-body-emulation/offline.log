@@ -1,0 +1,20 @@
+$ python3 -B research/work-items/RE-008-i3928-jailing-body-emulation/emulate.py
+OK: 70 #115 vectors through 0x3c3c260 match the model {'unjail': 43, 'self_jail': 3, 'median': 17, 'vote_gate': 7}; 7/7 byte-patch controls detected; 18 callees entered on target bytes; body instructions executed 656/739
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test jailing_body_115
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running tests/jailing_body_115.rs (work/target/debug/deps/jailing_body_115-4d3e65514f950c5e)
+
+running 1 test
+test jailing_body_vectors_match_the_model ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ sh research/work-items/RE-008-i3928-jailing-body-emulation/mutants.sh
+interval_300_to_299: killed
+until_gt_to_ge: killed
+median_ge_to_gt: killed
+unmutated: pass
+$ rustc --version; python3 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
