@@ -71,11 +71,35 @@ def section_bytes(data, sec):
 def program_headers(data):
     phoff = struct.unpack_from('<Q', data, 32)[0]
     entsize, count = struct.unpack_from('<HH', data, 54)
+    if count == 0xFFFF:  # PN_XNUM: the real count is section header 0's sh_info
+        shoff = struct.unpack_from('<Q', data, 40)[0]
+        shentsize = struct.unpack_from('<H', data, 58)[0]
+        if shentsize < 64 or shoff + 64 > len(data):
+            raise ValueError('Invalid or unsupported ELF64 program-header table')
+        count = struct.unpack_from('<I', data, shoff + 44)[0]
     if not count:
         return []
     if entsize != 56 or phoff < 64 or phoff + entsize * count > len(data):
         raise ValueError('Invalid or unsupported ELF64 program-header table')
     return [struct.unpack_from('<IIQQQQQQ', data, phoff + i * entsize) for i in range(count)]
+
+
+def _section_header(data, index):
+    """Raw section header fields sections() does not retain (link/entsize/align)."""
+    shoff = struct.unpack_from('<Q', data, 40)[0]
+    shentsize = struct.unpack_from('<H', data, 58)[0]
+    return struct.unpack_from('<IIQQQQIIQQ', data, shoff + index * shentsize)
+
+
+def _exact_text(raw, context):
+    """Decode one fact string; control bytes are not a stamp or a path."""
+    try:
+        text = raw.decode('utf-8')
+    except UnicodeDecodeError:
+        raise ValueError(f'Invalid {context} encoding') from None
+    if any(ord(ch) < 0x20 and ch != '\t' or ord(ch) == 0x7F for ch in text):
+        raise ValueError(f'Invalid {context}: control character')
+    return text
 
 
 def dynamic_string(table, offset, context):
@@ -92,10 +116,23 @@ def dynamic_string(table, offset, context):
         raise ValueError(f'{context} string is not UTF-8') from error
 
 
-def dynamic(data, by_name):
+# Tags the linker emits at most once; a second, possibly conflicting, entry
+# would be silently dropped by the first-match reads in derive() below.
+_SINGLETON_TAGS = {15: 'DT_RPATH', 24: 'DT_BIND_NOW', 29: 'DT_RUNPATH',
+                   30: 'DT_FLAGS', 0x6FFFFFFB: 'DT_FLAGS_1'}
+
+
+def dynamic(data, by_name, secs=()):
     if '.dynstr' not in by_name:
         raise ValueError('Missing .dynstr section for .dynamic')
-    dyn, dstr = by_name['.dynamic'], section_bytes(data, by_name['.dynstr'])
+    dyn = by_name['.dynamic']
+    if dyn['type'] != 6 or by_name['.dynstr']['type'] != 3:
+        raise ValueError('.dynamic/.dynstr section has the wrong type')
+    if secs:
+        header = _section_header(data, secs.index(dyn))
+        if header[9] != 16 or header[6] != secs.index(by_name['.dynstr']):
+            raise ValueError('.dynamic entry size or string-table link is invalid')
+    dstr = section_bytes(data, by_name['.dynstr'])
     raw = section_bytes(data, dyn)
     if len(raw) % 16:
         raise ValueError('Incomplete .dynamic entry')
@@ -107,9 +144,22 @@ def dynamic(data, by_name):
         tags.append(tag)
     else:
         raise ValueError('Missing DT_NULL terminator in .dynamic')
+    seen = set()
+    for tag, _value in tags:
+        if tag in _SINGLETON_TAGS:
+            if tag in seen:
+                raise ValueError(f'Duplicate {_SINGLETON_TAGS[tag]} entry in .dynamic')
+            seen.add(tag)
+    if 15 in seen and 29 in seen:
+        # derive() reports one runpath fact; RPATH and RUNPATH have
+        # different loader semantics, so neither may masquerade as it.
+        raise ValueError('Both DT_RPATH and DT_RUNPATH present in .dynamic')
 
     def name(value, context):
-        return dynamic_string(dstr, value, context)
+        text = dynamic_string(dstr, value, context)
+        if not text:
+            raise ValueError(f'{context} string is empty')
+        return _exact_text(text.encode('utf-8'), context)
 
     return tags, name
 
@@ -122,8 +172,9 @@ def has_gnu_property_note(data, secs):
     for index, sec in enumerate(secs):
         if sec['type'] != 7:  # SHT_NOTE is file-backed; sections() checks its span.
             continue
-        declared_alignment = struct.unpack_from('<Q', data, shoff + index * shentsize + 48)[0]
-        alignment = 8 if declared_alignment == 8 else 4
+        alignment = struct.unpack_from('<Q', data, shoff + index * shentsize + 48)[0]
+        if alignment not in (4, 8):
+            raise ValueError('Note section alignment is not 4 or 8')
         offset, end = sec['offset'], sec['offset'] + sec['size']
         while offset < end:
             if end - offset < 12:
@@ -136,6 +187,22 @@ def has_gnu_property_note(data, secs):
             if name_end > end or desc_end > end:
                 raise ValueError('Note payload outside section')
             if kind == 5 and data[name_start:name_end] == b'GNU\0':
+                # A GNU property note is a tiling of pr_type/pr_datasz
+                # records; an empty or ragged descriptor records no
+                # property, whatever the note header claims.
+                pos = desc_start
+                if desc_end == desc_start:
+                    raise ValueError('GNU property note has an empty descriptor')
+                while pos < desc_end:
+                    if desc_end - pos < 8:
+                        raise ValueError('GNU property record outside descriptor')
+                    _pr_type, pr_datasz = struct.unpack_from('<II', data, pos)
+                    pos += 8 + pr_datasz
+                    # ELF64 property records pad to 8 bytes (gABI),
+                    # whatever the note section alignment declares.
+                    pos = desc_start + ((pos - desc_start + 7) // 8) * 8
+                    if pos > desc_end:
+                        raise ValueError('GNU property record outside descriptor')
                 found = True
             offset = (end if desc_end == end else sec['offset'] +
                       ((desc_end - sec['offset'] + alignment - 1) // alignment) * alignment)
@@ -155,8 +222,15 @@ def derive(data):
     by_name = {s['name']: s for s in secs}
     f = Facts(data, secs)
 
-    f.exact('elf.type', {2: 'EXEC', 3: 'DYN'}.get(struct.unpack_from('<H', data, 16)[0]), 16)
-    f.exact('elf.machine', {0x3E: 'x86-64'}.get(struct.unpack_from('<H', data, 18)[0]), 18)
+    # An unrecognised type/machine is not an exact fact with value None;
+    # this reader only derives provenance for x86-64 EXEC/DYN captures.
+    elf_type = {2: 'EXEC', 3: 'DYN'}.get(struct.unpack_from('<H', data, 16)[0])
+    if elf_type is None:
+        raise ValueError('Unsupported ELF type for build provenance')
+    if struct.unpack_from('<H', data, 18)[0] != 0x3E:
+        raise ValueError('Unsupported ELF machine for build provenance')
+    f.exact('elf.type', elf_type, 16)
+    f.exact('elf.machine', 'x86-64', 18)
     f.exact('elf.has_symtab', any(s['type'] == 2 for s in secs), note='section table lookup')
     f.exact('elf.debug_sections', sorted(n for n in by_name if n.startswith(('.debug', '.zdebug'))),
             note='section table lookup')
@@ -165,34 +239,49 @@ def derive(data):
 
     comment = by_name.get('.comment')
     if comment:
+        raw = section_bytes(data, comment)
+        if raw and not raw.endswith(b'\0'):
+            raise ValueError('Unterminated .comment string')
         pos = comment['offset']
-        for chunk in section_bytes(data, comment).split(b'\0'):
+        for chunk in raw.split(b'\0'):
             if chunk:
-                try:
-                    text = chunk.decode()
-                except UnicodeDecodeError:
-                    raise ValueError('Invalid comment encoding')
-                f.exact('comment', text, data.index(chunk, pos))
+                f.exact('comment', _exact_text(chunk, 'comment'),
+                        data.index(chunk, pos))
             pos += len(chunk) + 1
 
     interp = by_name.get('.interp')
     if interp:
-        try:
-            text = section_bytes(data, interp).rstrip(b'\0').decode()
-        except UnicodeDecodeError:
-            raise ValueError('Invalid interp encoding')
+        raw = section_bytes(data, interp)
+        # Exactly one NUL-terminated absolute loader path: padding NULs,
+        # a second string, a relative or empty path are not that fact.
+        if len(raw) < 2 or not raw.endswith(b'\0') or b'\0' in raw[:-1]:
+            raise ValueError('Invalid .interp: not one NUL-terminated path')
+        text = _exact_text(raw[:-1], 'interp')
+        if not text.startswith('/'):
+            raise ValueError('Invalid .interp: loader path is not absolute')
         f.exact('interp', text, interp['offset'])
 
     phdrs = program_headers(data)
     kinds = {0x6474E552: 'GNU_RELRO', 0x6474E551: 'GNU_STACK', 0x6474E550: 'GNU_EH_FRAME'}
-    for p_type, p_flags, *_ in phdrs:
+    seen_segments = set()
+    for p_type, p_flags, p_offset, _vaddr, _paddr, p_filesz, p_memsz, _align in phdrs:
         if p_type in kinds:
+            if p_type in seen_segments:
+                raise ValueError(f'Duplicate {kinds[p_type]} segment')
+            seen_segments.add(p_type)
+            if p_flags & ~0x7:
+                raise ValueError(f'{kinds[p_type]} segment has unknown permission bits')
+            if p_filesz > p_memsz or p_offset + p_filesz > len(data):
+                raise ValueError(f'{kinds[p_type]} segment lies outside the file')
             perms = ''.join(c for bit, c in ((4, 'R'), (2, 'W'), (1, 'X')) if p_flags & bit)
             f.exact(f'segment.{kinds[p_type]}', perms, note='program header')
 
     if '.dynamic' in by_name:
-        tags, name = dynamic(data, by_name)
-        f.exact('dynamic.needed', [name(v, 'DT_NEEDED') for t, v in tags if t == 1], by_name['.dynamic']['offset'])
+        tags, name = dynamic(data, by_name, secs)
+        needed = [name(v, 'DT_NEEDED') for t, v in tags if t == 1]
+        if len(set(needed)) != len(needed):
+            raise ValueError('Duplicate DT_NEEDED entry in .dynamic')
+        f.exact('dynamic.needed', needed, by_name['.dynamic']['offset'])
         flags = [v for t, v in tags if t == 30]
         flags1 = [v for t, v in tags if t == 0x6FFFFFFB]
         f.exact('dynamic.bind_now', any(t == 24 for t, _ in tags)  # DT_BIND_NOW
@@ -205,7 +294,11 @@ def derive(data):
         f.exact('dynamic.hardening_imports', sorted({n for n in names if re.fullmatch(r'__stack_chk_fail|__[a-z]+_chk', n)}),
                 by_name['.dynstr']['offset'])
         versions = collections.defaultdict(list)
-        for lib, ver in (m.groups() for n in names if (m := re.fullmatch(r'(GLIBC|GLIBCXX|CXXABI|GCC|OPENSSL)_([0-9.]+)', n))):
+        # Only a canonical dotted version counts: a stray dynstr string
+        # like GLIBC_2..39 or GLIBC_02.039 is not a symbol version, and
+        # must neither crash the derivation nor inflate the maximum.
+        for lib, ver in (m.groups() for n in names if (m := re.fullmatch(
+                r'(GLIBC|GLIBCXX|CXXABI|GCC|OPENSSL)_((?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*))*)', n))):
             versions[lib].append(ver)
         f.exact('dynamic.max_symbol_versions', {k: max(v, key=lambda s: tuple(map(int, s.split('.'))))
                 for k, v in sorted(versions.items())}, by_name['.dynstr']['offset'])
@@ -340,9 +433,12 @@ def diff(old, new):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='compare with committed records')
-    parser.add_argument('--diff', nargs=2, metavar=('OLD', 'NEW'), help='print facts that differ between two releases')
-    parser.add_argument('releases', nargs='*', default=list(TARGETS))
+    parser.add_argument('--diff', nargs=2, metavar=('OLD', 'NEW'), choices=sorted(TARGETS), help='print facts that differ between two releases')
+    parser.add_argument('releases', nargs='*', choices=sorted(TARGETS))
     args = parser.parse_args()
+    if args.check and args.diff:
+        parser.error('--check and --diff are mutually exclusive')
+    args.releases = list(dict.fromkeys(args.releases)) or list(TARGETS)
     if args.diff:
         removed, added = diff(*(record(r) for r in args.diff))
         for sign, rows in (('-', removed), ('+', added)):
