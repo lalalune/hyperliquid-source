@@ -1,0 +1,27 @@
+$ python3 research/work-items/RE-007-i3916-info-vault-summaries-select/verify.py
+RE-007-i3916-info-vault-summaries-select: 3/3 complete FDEs relocation-qualified (0 raw-equal), 852 target bytes, 806 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 0 data fields equal, 9 negative controls rejected
+
+$ python3 research/work-items/RE-007-i3916-info-vault-summaries-select/verify.py --report
+node115-info-vault-summaries-select-294ef80 0x294ef80..0x294f19e status=relocation-qualified built=542 target=542
+  reloc +0x00b6 kind=9  addend=-4  built=00000000 target=4604b903 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x00d1 kind=9  addend=-4  built=00000000 target=b304b903 -> 0x64df508 memcpy -> import
+  reloc +0x0133 kind=4  addend=-4  built=00000000 target=a9f6b0ff -> 0x245e760 _RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK2I1SDS_4core5clone5Clone5clone13clone_subtreeAhj14_NtNtBa_7s
+  reloc +0x01e6 kind=2  addend=-4  built=00000000 target=5613ae03 -> 0x64304c0 anon.e63e8f5deeb11b9e75b0043b49f55175.7.llvm.5265227857183764539
+  reloc +0x01ec kind=9  addend=-4  built=00000000 target=c006b903 -> 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed -> 0x1680c10
+  reloc +0x01fc kind=9  addend=-4  built=00000000 target=1803b903 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x0212 kind=9  addend=-4  built=00000000 target=0a03b903 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x021a kind=4  addend=-4  built=00000000 target=b218aa03 -> 0x63f0a50 _Unwind_Resume
+  bytes=542 raw_equal=510 relocation_field=32 non_relocation_differences=[]
+node115-info-vault-summaries-select-230f770 0x230f770..0x230f80b status=relocation-qualified built=155 target=155
+  reloc +0x001b kind=9  addend=-4  built=00000000 target=11fd1c04 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0087 kind=4  addend=-4  built=00000000 target=95871300 -> 0x2447f90 _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_NtNtB7_7set_val9SetValZSTE10dying_nextCs3T9AoSiBdH9_22vault_summaries_se
+  bytes=155 raw_equal=148 relocation_field=8 non_relocation_differences=[]
+node115-info-vault-summaries-select-5b23760 0x5b23760..0x5b237fb status=relocation-qualified built=155 target=155
+  reloc +0x001b kind=9  addend=-4  built=00000000 target=21bd9b00 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0087 kind=4  addend=-4  built=00000000 target=858c6bff -> 0x51dc470 _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_NtNtB7_7set_val9SetValZSTE10dying_nextCs3T9AoSiBdH9_22vault_summaries_se
+  bytes=155 raw_equal=148 relocation_field=8 non_relocation_differences=[]
+RE-007-i3916-info-vault-summaries-select: 3/3 complete FDEs relocation-qualified (0 raw-equal), 852 target bytes, 806 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 0 data fields equal, 9 negative controls rejected
+
+$ python3 research/work-items/RE-007-i3916-info-vault-summaries-select/verify.py --rebuild
+RE-007-i3916-info-vault-summaries-select: 3/3 complete FDEs relocation-qualified (0 raw-equal), 852 target bytes, 806 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 0 data fields equal, 9 negative controls rejected, rebuild identical
+
