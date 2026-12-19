@@ -1,0 +1,23 @@
+cases 75, outcomes no-dex 2, skip 47, spot 26
+add_days calls 73
+unwrap Location l1/src/dex_registry/clearinghouses.rs:11:29
+0x54a9c70 from its entry with no dex: unwrap block 0x54b58ee (test 0x54ab477, before 0x54ac70a)
+copy 0x54b66b0: 75 of 75 lines equal
+copy 0x2bdf8f0: 75 of 75 lines equal
+control 0x54a9c70: jne 0x54ace1f inverted (chain 2), c2-next-minute: differs
+control 0x54a9c70: jne 0x54ace8b inverted (minute), c2-next-minute: differs
+control 0x54a9c70: jge 0x54ace9c inverted (date), c0-prev-day: differs
+control 0x54a9c70: je 0x54ac70a inverted (dex count), c0-equal: differs
+control 0x54a9c70: unchanged, c2-midnight: same
+control 0x54b66b0: jne 0x54b9701 inverted (chain 2), c2-next-minute: differs
+control 0x54b66b0: jne 0x54b976d inverted (minute), c2-next-minute: differs
+control 0x54b66b0: jge 0x54b977b inverted (date), c0-prev-day: differs
+control 0x54b66b0: je 0x54b8e82 inverted (dex count), c0-equal: differs
+control 0x54b66b0: unchanged, c2-midnight: same
+control 0x2bdf8f0: jne 0x2be291c inverted (chain 2), c2-next-minute: differs
+control 0x2bdf8f0: jne 0x2be2988 inverted (minute), c2-next-minute: differs
+control 0x2bdf8f0: jge 0x2be2996 inverted (date), c0-prev-day: differs
+control 0x2bdf8f0: je 0x2be20c2 inverted (dex count), c0-equal: differs
+control 0x2bdf8f0: unchanged, c2-midnight: same
+functions executed 10
+vectors sha256 126bb43acf7bddcaa59b1d5e692d79548a7c23151b6a65b4e14837d5741a6187

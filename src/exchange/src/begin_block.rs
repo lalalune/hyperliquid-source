@@ -730,3 +730,22 @@ pub fn restart_token_gas_auctions(
     }
     Ok(kept)
 }
+
+/// The gate of the spot period step of begin_block 0x54a9c70
+/// (0x54acdf4..0x54acee6), inlined at 0x54b96cb (copy 0x54b66b0) and
+/// 0x2be28e6 (driver 0x2bdf8f0). `previous` is the time behind the third
+/// context word, `now` the exchange time at owner +0x60, both as
+/// (packed date, seconds, nanoseconds) words; `chain` is the byte at owner
+/// +0xb9a (+0x170a in the copy layout). For byte 2 (Testnet) the step is due
+/// when `hour * 60 + minute` of the two seconds words differ; dates and
+/// nanoseconds are not read. For every other byte it is due when the previous
+/// date is before today, as signed words. When due, the target calls
+/// 0x3bf6950(spot clearinghouse +0x80, copy of now, chain, owner +0x3ad8).
+pub fn spot_period_step_due(chain: u8, previous: [u32; 3], now: [u32; 3]) -> bool {
+    if chain == 2 {
+        let minute_of_day = |seconds: u32| (seconds / 3600) * 60 + (seconds / 60) % 60;
+        minute_of_day(previous[1]) != minute_of_day(now[1])
+    } else {
+        (previous[0] as i32) < (now[0] as i32)
+    }
+}
