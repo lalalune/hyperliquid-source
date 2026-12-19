@@ -10,6 +10,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,13 +54,54 @@ def _unique_object(pairs):
     return result
 
 
+def canonical_manifest_path(relative):
+    """Return the one canonical spelling of a manifest entry path.
+
+    Both manifest readers (this module's provenance/artifacts.json and
+    evidence_exports' MANIFEST.sha256) identify an entry by this spelling.
+    Alternate spellings of one file -- './bin/node', 'bin//node',
+    'bin/./node', 'bin/node/', a backslash or drive/ADS colon that only
+    separates on Windows, a segment Windows strips trailing dots/spaces
+    from -- are refused rather than normalized, so one file cannot enter
+    a manifest twice under two names or slip past the signature pairing
+    and item lookup that match entry paths exactly. The returned path's
+    POSIX spelling is the entry string itself.
+    """
+    if not isinstance(relative, str) or not relative:
+        raise ValueError(f'Invalid manifest path: {relative!r}')
+    if '\\' in relative or ':' in relative or any(
+            ord(ch) < 0x20 or ord(ch) == 0x7f for ch in relative):
+        raise ValueError(f'Invalid manifest path: {relative!r}')
+    parts = relative.split('/')
+    if any(part in ('', '.', '..') or part != part.strip()
+           or part != part.rstrip('.') for part in parts):
+        raise ValueError(f'Invalid manifest path: {relative!r}')
+    return Path(*parts)
+
+
+def manifest_path_key(relative):
+    """Identity key for duplicate detection across entry spellings.
+
+    Case-folded spellings are one file on a case-insensitive host, and
+    NFC/NFD spellings are one file on a normalization-insensitive host,
+    so both are duplicates there even though POSIX keeps them distinct.
+    """
+    return unicodedata.normalize(
+        'NFC', canonical_manifest_path(relative).as_posix().casefold())
+
+
 def _relative_artifact_path(relative):
     if not isinstance(relative, str) or not relative:
         raise ValueError(f'Invalid artifact path: {relative!r}')
-    path = Path(relative)
-    if path.is_absolute() or path.drive or path.anchor or '..' in path.parts or not path.parts:
-        raise ValueError(f'Artifact path escapes repository root: {relative}')
-    return path
+    try:
+        return canonical_manifest_path(relative)
+    except ValueError:
+        segments = relative.replace('\\', '/').split('/')
+        if (relative.startswith(('/', '\\')) or '..' in segments
+                or relative == '.'):
+            raise ValueError(
+                f'Artifact path escapes repository root: {relative}') from None
+        raise ValueError(f'Invalid artifact path: {relative!r}') from None
 
 
 def _contained_path(root, relative):
@@ -83,8 +125,27 @@ def _contained_path(root, relative):
 
 def load_manifest(root=ROOT):
     """Load artifact identities without ambiguous keys, paths or record shapes."""
-    manifest = json.loads(_contained_path(root, 'provenance/artifacts.json').read_text(encoding='utf-8'), object_pairs_hook=_unique_object)
+    def reject_constant(name):
+        raise ValueError(f'Invalid artifact manifest: {name} is not JSON')
+
+    def finite_float(text):
+        value = float(text)
+        if value != value or value in (float('inf'), float('-inf')):
+            raise ValueError(f'Invalid artifact manifest: {text} is not finite')
+        return value
+
+    manifest = json.loads(
+        _contained_path(root, 'provenance/artifacts.json').read_text(encoding='utf-8'),
+        object_pairs_hook=_unique_object, parse_constant=reject_constant,
+        parse_float=finite_float)
     if not isinstance(manifest, dict) or not isinstance(manifest.get('files'), list):
+        raise ValueError('Invalid artifact manifest')
+    # Presence is main()'s gate; a fingerprint that is present must still
+    # be an exact non-empty string, never a number or null that only
+    # fails later as a fingerprint that matches no signature.
+    if 'signing_fingerprint' in manifest and (
+            not isinstance(manifest['signing_fingerprint'], str)
+            or not manifest['signing_fingerprint']):
         raise ValueError('Invalid artifact manifest')
     if any(not isinstance(item, dict) or 'path' not in item for item in manifest['files']):
         raise ValueError('Invalid artifact record')
@@ -99,10 +160,9 @@ def load_manifest(root=ROOT):
                 or any(ch not in '0123456789abcdef' for ch in item['sha256'])
                 or (item.get('recovery_url') is not None and not isinstance(item['recovery_url'], str))):
             raise ValueError('Invalid artifact record')
-    paths = [_relative_artifact_path(item['path']) for item in manifest['files']]
-    # Case-folded spellings are one file on a case-insensitive host, so
-    # they are duplicates there even though POSIX keeps them distinct.
-    folded = [path.as_posix().casefold() for path in paths]
+    for item in manifest['files']:
+        _relative_artifact_path(item['path'])
+    folded = [manifest_path_key(item['path']) for item in manifest['files']]
     if len(set(folded)) != len(folded):
         raise ValueError('Duplicate path in artifact manifest')
     return manifest
