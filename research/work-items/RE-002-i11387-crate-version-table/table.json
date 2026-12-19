@@ -1,0 +1,6311 @@
+{
+ "directories": 131,
+ "inputs": {
+  "research/work-items/RE-002-i11387-serde-release-bound/records.json": "b2106c42cde70df12d159a3df84e66d4b0c4cb9afca331c46b813bdc7f59b3f9",
+  "research/work-items/RE-002-node115-data-objects/crate-releases.json": "3c6413ba1e84e8955e99dddd603d107cf488df00cfb47dbffe73fc3ac7ae90e5"
+ },
+ "issue": 11387,
+ "rows": [
+  {
+   "basis": [],
+   "crate": "alloy-consensus",
+   "directory": "alloy-consensus",
+   "evidence": {
+    "descriptors": 58,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x63f43e8",
+     "file": "src/block/header.rs",
+     "line": 296,
+     "path_va": "0x43fd72"
+    },
+    "positions": 33,
+    "positions_sha256": "d401a4daedd506ca4ae77c32ee448d20b7690a9187a074097c35a13d1946980b"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.7.3": 22,
+     "2.1.1": 22,
+     "2.5.0": 22
+    },
+    "fits": [],
+    "status": "no cached release fits"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "2.1.1": {
+      "agreeing": 22,
+      "sources": [
+       "src/node115-db/vendor/alloy-consensus-2.1.1"
+      ]
+     }
+    }
+   },
+   "status": "unknown",
+   "strength": "positions",
+   "versions": []
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "alloy-eip2930",
+   "directory": "alloy-eip2930",
+   "evidence": {
+    "descriptors": 8,
+    "example": {
+     "column": 68,
+     "descriptor_va": "0x63f4710",
+     "file": "src/lib.rs",
+     "line": 15,
+     "path_va": "0x44e296"
+    },
+    "positions": 2,
+    "positions_sha256": "6748836847dfb83c57c8d039290497b01909c9e70d046d58cc3884917f62fc32"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.2.4": 0
+    },
+    "fits": [
+     "0.2.3"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "0.2.4": {
+      "agreeing": 0,
+      "sources": [
+       "src/node115-db/vendor/alloy-eip2930-0.2.4"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.2.3"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "alloy-eip7702",
+   "directory": "alloy-eip7702",
+   "evidence": {
+    "descriptors": 2,
+    "example": {
+     "column": 23,
+     "descriptor_va": "0x63f52a0",
+     "file": "src/auth_list.rs",
+     "line": 155,
+     "path_va": "0x442cf8"
+    },
+    "positions": 2,
+    "positions_sha256": "0617884248c00994cbb8a0930b498b42a09d915f00b0c4962de855f3976f72bd"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.6.4": 0
+    },
+    "fits": [
+     "0.6.3"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "0.6.4": {
+      "agreeing": 0,
+      "sources": [
+       "src/node115-db/vendor/alloy-eip7702-0.6.4"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.6.3"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "alloy-eips",
+   "directory": "alloy-eips",
+   "evidence": {
+    "descriptors": 24,
+    "example": {
+     "column": 5,
+     "descriptor_va": "0x63f4358",
+     "file": "src/eip4844/mod.rs",
+     "line": 491,
+     "path_va": "0x448a4a"
+    },
+    "positions": 15,
+    "positions_sha256": "eb7bf3eb1e50b611a5a3cf9d1166c4c49d7199cc1d667afa722bb13e7bbd7ebd"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.8.3": 3,
+     "2.0.4": 3,
+     "2.5.0": 14
+    },
+    "fits": [
+     "2.1.1"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "2.1.1"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "2.1.1": {
+      "agreeing": 15,
+      "sources": [
+       "src/node115-db/vendor/alloy-eips-2.1.1"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "2.1.1"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "alloy-evm",
+   "directory": "alloy-evm",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 21,
+     "descriptor_va": "0x648f510",
+     "file": "src/eth/env.rs",
+     "line": 136,
+     "path_va": "0x435c90"
+    },
+    "positions": 1,
+    "positions_sha256": "7fe91d8dc5ac75e20949a5c1ce28a26a8655596ca8cb199fea724ac5bbf8506c"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "0.37.1",
+     "0.39.0"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "range",
+   "strength": "weak",
+   "versions": [
+    "0.37.1",
+    "0.39.0"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "alloy-primitives",
+   "directory": "alloy-primitives",
+   "evidence": {
+    "descriptors": 3,
+    "example": {
+     "column": 13,
+     "descriptor_va": "0x63f6038",
+     "file": "src/log/mod.rs",
+     "line": 195,
+     "path_va": "0x447a1a"
+    },
+    "positions": 3,
+    "positions_sha256": "b6c75174b3ba528b251df92e5a60605b13f762c30e7005c51d96f65e225f4095"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "1.5.2",
+     "1.6.1",
+     "1.7.3"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "1.7.3"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "1.7.3": {
+      "agreeing": 3,
+      "sources": [
+       "src/node115-db/vendor/alloy-primitives-1.7.3",
+       "src/node115-l1-block-number-precompile/vendor/alloy-primitives-1.7.3"
+      ]
+     }
+    }
+   },
+   "status": "range",
+   "strength": "weak",
+   "versions": [
+    "1.5.2",
+    "1.6.1",
+    "1.7.3"
+   ]
+  },
+  {
+   "basis": [],
+   "crate": "alloy-rlp",
+   "directory": "alloy-rlp",
+   "evidence": {
+    "descriptors": 29,
+    "example": {
+     "column": 5,
+     "descriptor_va": "0x63f4788",
+     "file": "src/encode.rs",
+     "line": 354,
+     "path_va": "0x43a8e0"
+    },
+    "positions": 3,
+    "positions_sha256": "f5ecc407d703a4a9934cb20660736c430defd84590724cb5248fa1d141e31b99"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.3.10": 0,
+     "0.3.17": 0
+    },
+    "fits": [],
+    "status": "no cached release fits"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "0.3.17": {
+      "agreeing": 0,
+      "sources": [
+       "src/node115-db/vendor/alloy-rlp-0.3.17"
+      ]
+     }
+    }
+   },
+   "status": "unknown",
+   "strength": "weak",
+   "versions": []
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "alloy-rpc-types-eth",
+   "directory": "alloy-rpc-types-eth",
+   "evidence": {
+    "descriptors": 2,
+    "example": {
+     "column": 17,
+     "descriptor_va": "0x640b6e0",
+     "file": "src/transaction/mod.rs",
+     "line": 194,
+     "path_va": "0x44f436"
+    },
+    "positions": 2,
+    "positions_sha256": "9d2edeee56fbffe3a99cf9bfe5bf2a2f36e7daecca0bd5649e9361fe2bf4e04b"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "1.7.3",
+     "2.1.1",
+     "2.5.0"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "range",
+   "strength": "weak",
+   "versions": [
+    "1.7.3",
+    "2.1.1",
+    "2.5.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "alloy-sol-types",
+   "directory": "alloy-sol-types",
+   "evidence": {
+    "descriptors": 7,
+    "example": {
+     "column": 1,
+     "descriptor_va": "0x646a908",
+     "file": "src/abi/token.rs",
+     "line": 702,
+     "path_va": "0x442470"
+    },
+    "positions": 7,
+    "positions_sha256": "994c7704ebb652e97e2f158868feccaf975db003d1305b1744499e8302b50749"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.5.2": 2,
+     "1.7.3": 6
+    },
+    "fits": [
+     "1.6.1"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "1.7.3": {
+      "agreeing": 6,
+      "sources": [
+       "src/node115-l1-block-number-precompile/vendor/alloy-sol-types-1.7.3"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.6.1"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "alloy-trie",
+   "directory": "alloy-trie",
+   "evidence": {
+    "descriptors": 199,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x63f3d98",
+     "file": "src/hash_builder/mod.rs",
+     "line": 472,
+     "path_va": "0x446886"
+    },
+    "positions": 54,
+    "positions_sha256": "8fa03abf3f6b9b28b9acdb304413448d229c75c1c7472a9c9956c478d11c9ed2"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.9.9": 13
+    },
+    "fits": [
+     "0.9.4",
+     "0.9.5"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "0.9.9": {
+      "agreeing": 13,
+      "sources": [
+       "src/node115-db/vendor/alloy-trie-0.9.9"
+      ]
+     }
+    }
+   },
+   "status": "range",
+   "strength": "positions",
+   "versions": [
+    "0.9.4",
+    "0.9.5"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "anyhow",
+   "directory": "anyhow",
+   "evidence": {
+    "descriptors": 3,
+    "example": {
+     "column": 31,
+     "descriptor_va": "0x63f7228",
+     "file": "src/fmt.rs",
+     "line": 54,
+     "path_va": "0x43258c"
+    },
+    "positions": 3,
+    "positions_sha256": "b5fab413af16d5b55de9df5e73ab2e29f7c8a592a79330da55080f7997690c52"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.0.104": 2,
+     "1.0.105": 2,
+     "1.0.97": 2
+    },
+    "fits": [
+     "1.0.86"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "1.0.86"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "1.0.86": {
+      "agreeing": 3,
+      "sources": [
+       "src/node115-base/vendor/anyhow-1.0.86"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "1.0.86"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "arc-swap",
+   "directory": "arc-swap",
+   "evidence": {
+    "descriptors": 9,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x63f72e8",
+     "file": "src/debt/list.rs",
+     "line": 117,
+     "path_va": "0x4398b5"
+    },
+    "positions": 9,
+    "positions_sha256": "31768571c7bb274848d62d512f2dc294b4c44ef213a660e81382487c87531ce8"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.9.5": 3
+    },
+    "fits": [
+     "1.7.1"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.7.1"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "ark-bn254",
+   "directory": "ark-bn254",
+   "evidence": {
+    "descriptors": 8,
+    "example": {
+     "column": 10,
+     "descriptor_va": "0x63f7330",
+     "file": "src/fields/fq.rs",
+     "line": 3,
+     "path_va": "0x443b53"
+    },
+    "positions": 2,
+    "positions_sha256": "928bd43468cb3f48be91d59a55ad63f41a50c8260acc6ab26b8b244729a405d4"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "0.4.0",
+     "0.5.0",
+     "0.6.0"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "range",
+   "strength": "weak",
+   "versions": [
+    "0.4.0",
+    "0.5.0",
+    "0.6.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "ark-ec",
+   "directory": "ark-ec",
+   "evidence": {
+    "descriptors": 7,
+    "example": {
+     "column": 38,
+     "descriptor_va": "0x64c0008",
+     "file": "src/models/short_weierstrass/affine.rs",
+     "line": 341,
+     "path_va": "0x44b015"
+    },
+    "positions": 7,
+    "positions_sha256": "8309a09006ee472051f21d2136e745ecf636dfa08c9d3f076012a3ed9361cc3c"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.4.2": 1,
+     "0.6.0": 5
+    },
+    "fits": [
+     "0.5.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.5.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit",
+    "directory_label"
+   ],
+   "crate": "ark-ff",
+   "directory": "ark-ff-0.5.0",
+   "evidence": {
+    "descriptors": 7,
+    "example": {
+     "column": 18,
+     "descriptor_va": "0x63f7360",
+     "file": "src/bits.rs",
+     "line": 32,
+     "path_va": "0x430405"
+    },
+    "positions": 6,
+    "positions_sha256": "c8ae167eb99aaef9d10914b3969ddd946dbcb5e2a2f9e7b10d47960c45beba0b"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.3.0": 0,
+     "0.4.2": 3,
+     "0.6.0": 1
+    },
+    "fits": [
+     "0.5.0"
+    ],
+    "status": "exact"
+   },
+   "label": "0.5.0",
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.5.0"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "arrayvec",
+   "directory": "arrayvec",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 33,
+     "descriptor_va": "0x64c13c8",
+     "file": "src/array_string.rs",
+     "line": 234,
+     "path_va": "0x44dd1d"
+    },
+    "positions": 1,
+    "positions_sha256": "3781d09f674e912b0dadba2485b9e4ef4dd63a67d71afa5b829f3a3f8eb5a987"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "0.7.4",
+     "0.7.8",
+     "0.7.9"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "0.7.9"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "0.7.9": {
+      "agreeing": 1,
+      "sources": [
+       "src/hl-node/vendor/arrayvec-0.7.9"
+      ]
+     }
+    }
+   },
+   "status": "range",
+   "strength": "weak",
+   "versions": [
+    "0.7.4",
+    "0.7.8",
+    "0.7.9"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "aurora-engine-modexp",
+   "directory": "aurora-engine-modexp",
+   "evidence": {
+    "descriptors": 54,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x63f7378",
+     "file": "src/arith.rs",
+     "line": 156,
+     "path_va": "0x43769f"
+    },
+    "positions": 54,
+    "positions_sha256": "784fd8ab4ba8f6861bb0324cfd6d0660067ab92d2afbe1a6987235998a24c393"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.3.0": 24
+    },
+    "fits": [
+     "1.2.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.2.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "axum",
+   "directory": "axum",
+   "evidence": {
+    "descriptors": 14,
+    "example": {
+     "column": 62,
+     "descriptor_va": "0x63f79f0",
+     "file": "src/routing/route.rs",
+     "line": 191,
+     "path_va": "0x445703"
+    },
+    "positions": 14,
+    "positions_sha256": "cfed1c54b6b0804761c5eba574d27b9341d0c439e38f50b48b5dc5def69de137"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.8.4": 2,
+     "0.8.9": 1
+    },
+    "fits": [
+     "0.6.20"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.6.20"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "axum-core",
+   "directory": "axum-core",
+   "evidence": {
+    "descriptors": 6,
+    "example": {
+     "column": 15,
+     "descriptor_va": "0x6430508",
+     "file": "src/body.rs",
+     "line": 32,
+     "path_va": "0x4339cb"
+    },
+    "positions": 6,
+    "positions_sha256": "d91e4afefb9f17ee86275f94f0ad863b2110fd758ad8116c95e7380c62e2c43b"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.5.6": 1
+    },
+    "fits": [
+     "0.3.4"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.3.4"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "axum-extra",
+   "directory": "axum-extra",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 88,
+     "descriptor_va": "0x6450470",
+     "file": "src/extract/with_rejection.rs",
+     "line": 121,
+     "path_va": "0x43f18f"
+    },
+    "positions": 1,
+    "positions_sha256": "e0addaf8c2c60a33f97fd2978f5cbaf5c006045c2352905f1f685dfdce5db3dd"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.12.6": 0
+    },
+    "fits": [
+     "0.8.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.8.0"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit",
+    "directory_label"
+   ],
+   "crate": "base64",
+   "directory": "base64-0.20.0",
+   "evidence": {
+    "descriptors": 15,
+    "example": {
+     "column": 13,
+     "descriptor_va": "0x6403070",
+     "file": "src/engine/fast_portable/mod.rs",
+     "line": 146,
+     "path_va": "0x4389f6"
+    },
+    "positions": 12,
+    "positions_sha256": "a75b5ac2fb82cc8952392f2f966a7e9c7df7d169b644c9578d73344798e9a0a9"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.12.3": 1,
+     "0.21.7": 1,
+     "0.22.1": 1
+    },
+    "fits": [
+     "0.20.0"
+    ],
+    "status": "exact"
+   },
+   "label": "0.20.0",
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "0.20.0"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "0.20.0": {
+      "agreeing": 12,
+      "sources": [
+       "src/node115-db/vendor/base64-0.20.0"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.20.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "bitvec",
+   "directory": "bitvec",
+   "evidence": {
+    "descriptors": 12,
+    "example": {
+     "column": 3,
+     "descriptor_va": "0x6444d38",
+     "file": "src/vec/api.rs",
+     "line": 447,
+     "path_va": "0x4403c6"
+    },
+    "positions": 9,
+    "positions_sha256": "e859b0e584e3c5c2b7a66eef3b34ec63dd0135eda3c7c325155aff61a6ae52b7"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.1.1": 6
+    },
+    "fits": [
+     "1.0.1"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "1.1.1": {
+      "agreeing": 6,
+      "sources": [
+       "src/node115-db/vendor/bitvec-1.1.1"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.0.1"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "blake3",
+   "directory": "blake3",
+   "evidence": {
+    "descriptors": 46,
+    "example": {
+     "column": 17,
+     "descriptor_va": "0x64033d0",
+     "file": "src/lib.rs",
+     "line": 540,
+     "path_va": "0x444a84"
+    },
+    "positions": 46,
+    "positions_sha256": "c73d827e0c1199c59fa8557a79289f28f77611e2594c9e72cf169e68ae8a6fdc"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.8.5": 18,
+     "1.8.7": 16
+    },
+    "fits": [
+     "1.7.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.7.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit",
+    "directory_label"
+   ],
+   "crate": "block-buffer",
+   "directory": "block-buffer-0.9.0",
+   "evidence": {
+    "descriptors": 5,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x64c28d8",
+     "file": "src/lib.rs",
+     "line": 132,
+     "path_va": "0x43c1a3"
+    },
+    "positions": 5,
+    "positions_sha256": "1db3e7e9ee65ca08eb2a4642c71bd89844bdde22773ce15511c699589a00be28"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.10.4": 1,
+     "0.12.1": 1
+    },
+    "fits": [
+     "0.9.0"
+    ],
+    "status": "exact"
+   },
+   "label": "0.9.0",
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "0.10.4": {
+      "agreeing": 1,
+      "sources": [
+       "src/node115-db/vendor/block-buffer-0.10.4"
+      ]
+     },
+     "0.12.1": {
+      "agreeing": 1,
+      "sources": [
+       "src/node115-db/vendor/block-buffer-0.12.1"
+      ]
+     },
+     "0.12.2": {
+      "agreeing": 1,
+      "sources": [
+       "src/node115-l1-block-number-precompile/vendor/block-buffer-0.12.2"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.9.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "blst",
+   "directory": "blst",
+   "evidence": {
+    "descriptors": 11,
+    "example": {
+     "column": 1,
+     "descriptor_va": "0x6403cb0",
+     "file": "src/pippenger.rs",
+     "line": 477,
+     "path_va": "0x43dd16"
+    },
+    "positions": 11,
+    "positions_sha256": "12f6df88c97d4cccb24e2eed3afbb64ba69e8c1a94cdb59f30d24b3081f6c057"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.3.16": 0
+    },
+    "fits": [
+     "0.3.17"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.3.17"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "bs58",
+   "directory": "bs58",
+   "evidence": {
+    "descriptors": 5,
+    "example": {
+     "column": 11,
+     "descriptor_va": "0x6403f90",
+     "file": "src/decode.rs",
+     "line": 448,
+     "path_va": "0x443028"
+    },
+    "positions": 5,
+    "positions_sha256": "1737d836aa4c9537d78719e32b85388034bac61116e7e99468817b23dee67047"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "0.5.1"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.5.1"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "bytes",
+   "directory": "bytes",
+   "evidence": {
+    "descriptors": 204,
+    "example": {
+     "column": 25,
+     "descriptor_va": "0x63f4680",
+     "file": "src/buf/buf_mut.rs",
+     "line": 1609,
+     "path_va": "0x443af6"
+    },
+    "positions": 47,
+    "positions_sha256": "e32e0565e32f86f042ba2450f7f9b9d2daf49951bd0af62d2ba2d24ec77ca29e"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.12.1": 17,
+     "1.12.2": 17
+    },
+    "fits": [
+     "1.11.1"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "1.11.1"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "1.11.1": {
+      "agreeing": 47,
+      "sources": [
+       "src/node115-l1-block-number-precompile/vendor/bytes-1.11.1"
+      ]
+     },
+     "1.12.2": {
+      "agreeing": 17,
+      "sources": [
+       "src/net-utils/vendor/bytes-1.12.2"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.11.1"
+   ]
+  },
+  {
+   "basis": [],
+   "crate": "bzip2-sys",
+   "directory": "bzip2-sys",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 5,
+     "descriptor_va": "0x64043a8",
+     "file": "lib.rs",
+     "line": 74,
+     "path_va": "0x43069a"
+    },
+    "positions": 1,
+    "positions_sha256": "76ecedff6ee502e05dee2879d8e76349a35d6890fa732f27846b383729a32cf6"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.1.13+1.0.8": 0
+    },
+    "fits": [],
+    "status": "no cached release fits"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "0.1.13+1.0.8": {
+      "agreeing": 0,
+      "sources": [
+       "src/node115-db/vendor/bzip2-sys-0.1.13+1.0.8"
+      ]
+     }
+    }
+   },
+   "status": "unknown",
+   "strength": "weak",
+   "versions": []
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "chrono",
+   "directory": "chrono",
+   "evidence": {
+    "descriptors": 167,
+    "example": {
+     "column": 46,
+     "descriptor_va": "0x63fa468",
+     "file": "src/format/formatting.rs",
+     "line": 383,
+     "path_va": "0x43db3d"
+    },
+    "positions": 127,
+    "positions_sha256": "1cf1c81f4eff473f51bf388270f71a5b452f3b8c4104904173cfbdc37a66332a"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.4.41": 66,
+     "0.4.45": 50,
+     "0.4.46": 49
+    },
+    "fits": [
+     "0.4.38"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "0.4.38"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "0.4.38": {
+      "agreeing": 127,
+      "sources": [
+       "src/node115-base/vendor/chrono-0.4.38"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.4.38"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "clap",
+   "directory": "clap",
+   "evidence": {
+    "descriptors": 66,
+    "example": {
+     "column": 22,
+     "descriptor_va": "0x6405a00",
+     "file": "src/app/parser.rs",
+     "line": 830,
+     "path_va": "0x446ca3"
+    },
+    "positions": 66,
+    "positions_sha256": "af548b459a030277a570d164c94d46e273e8a331a66a82ea3ca6308ccd05ef82"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "4.5.42": 0,
+     "4.6.10": 0
+    },
+    "fits": [
+     "2.34.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "2.34.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "const-hex",
+   "directory": "const-hex",
+   "evidence": {
+    "descriptors": 8,
+    "example": {
+     "column": 20,
+     "descriptor_va": "0x63f6020",
+     "file": "src/lib.rs",
+     "line": 561,
+     "path_va": "0x4499cb"
+    },
+    "positions": 3,
+    "positions_sha256": "32a68000234904033260c1b1e68da6c96de9e9a3050047bcb7ae7598fdf5c9c0"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.19.3": 2,
+     "1.20.0": 0
+    },
+    "fits": [
+     "1.14.0",
+     "1.14.1"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "1.20.0": {
+      "agreeing": 0,
+      "sources": [
+       "src/node115-db/vendor/const-hex-1.20.0",
+       "src/node115-l1-block-number-precompile/vendor/const-hex-1.20.0"
+      ]
+     }
+    }
+   },
+   "status": "range",
+   "strength": "weak",
+   "versions": [
+    "1.14.0",
+    "1.14.1"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "const-oid",
+   "directory": "const-oid",
+   "evidence": {
+    "descriptors": 4,
+    "example": {
+     "column": 25,
+     "descriptor_va": "0x6407680",
+     "file": "src/arcs.rs",
+     "line": 109,
+     "path_va": "0x44104c"
+    },
+    "positions": 4,
+    "positions_sha256": "7ec11ac280ebb7597daf84a4844bebbca8b37f72a4d45d9927a2ae2044479949"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.10.2": 0,
+     "0.10.3": 1
+    },
+    "fits": [
+     "0.9.6"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.9.6"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "crossbeam-deque",
+   "directory": "crossbeam-deque",
+   "evidence": {
+    "descriptors": 13,
+    "example": {
+     "column": 33,
+     "descriptor_va": "0x63fbb88",
+     "file": "src/deque.rs",
+     "line": 64,
+     "path_va": "0x4355b7"
+    },
+    "positions": 5,
+    "positions_sha256": "3342305d27059f1de88a06ca6b4eeb800f5b8c4b34fa8b1eeded84c600ba78e5"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.8.6": 0,
+     "0.8.8": 0
+    },
+    "fits": [
+     "0.8.5"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "0.8.8": {
+      "agreeing": 0,
+      "sources": [
+       "src/net-utils/vendor/crossbeam-deque-0.8.8"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.8.5"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "crossbeam-epoch",
+   "directory": "crossbeam-epoch",
+   "evidence": {
+    "descriptors": 25,
+    "example": {
+     "column": 19,
+     "descriptor_va": "0x64081a8",
+     "file": "src/sync/once_lock.rs",
+     "line": 66,
+     "path_va": "0x444b7f"
+    },
+    "positions": 7,
+    "positions_sha256": "591a926791df65ef7b001d09133e51abc18b1e927a77fb01362448404e89d956"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.9.18": 5,
+     "0.9.21": 4
+    },
+    "fits": [
+     "0.9.20"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "0.9.21": {
+      "agreeing": 4,
+      "sources": [
+       "src/net-utils/vendor/crossbeam-epoch-0.9.21"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.9.20"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "curve25519-dalek-ng",
+   "directory": "curve25519-dalek-ng",
+   "evidence": {
+    "descriptors": 69,
+    "example": {
+     "column": 21,
+     "descriptor_va": "0x6408298",
+     "file": "src/backend/serial/u64/field.rs",
+     "line": 133,
+     "path_va": "0x44c7a0"
+    },
+    "positions": 69,
+    "positions_sha256": "692ae68eda212adef31b2310018428f8fdb619d97d7133a70eefa11c8a7ceb6b"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "4.1.1"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "4.1.1"
+   ]
+  },
+  {
+   "basis": [],
+   "crate": "ethabi",
+   "directory": "ethabi",
+   "evidence": {
+    "descriptors": 14,
+    "example": {
+     "column": 6,
+     "descriptor_va": "0x6408d70",
+     "file": "src/encoder.rs",
+     "line": 26,
+     "path_va": "0x441145"
+    },
+    "positions": 14,
+    "positions_sha256": "e5468def2d6b1619f2ee9d17674d6f4268d757b5df5aaa2f694d7a620df6003b"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "18.0.0": 1
+    },
+    "fits": [],
+    "status": "no cached release fits"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "unknown",
+   "strength": "positions",
+   "versions": []
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "ethers-core",
+   "directory": "ethers-core",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 5,
+     "descriptor_va": "0x6408f68",
+     "file": "src/utils/mod.rs",
+     "line": 406,
+     "path_va": "0x44f3f3"
+    },
+    "positions": 1,
+    "positions_sha256": "11937d2e4d733a6a6ca45d9d70b13a460fab38cb7aee550c57cedfd99490062b"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "2.0.14"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "2.0.14"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "foldhash",
+   "directory": "foldhash",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 55,
+     "descriptor_va": "0x6410ac0",
+     "file": "src/lib.rs",
+     "line": 334,
+     "path_va": "0x438b11"
+    },
+    "positions": 1,
+    "positions_sha256": "db883aa85bce32c51db718a4878ac43a15b412e51c7490218d944fff9425c18c"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.1.5": 0
+    },
+    "fits": [
+     "0.2.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "0.2.0"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "0.2.0": {
+      "agreeing": 1,
+      "sources": [
+       "src/node115-transient-rollback-branches/physical/vendor/foldhash-0.2.0"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.2.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "form_urlencoded",
+   "directory": "form_urlencoded",
+   "evidence": {
+    "descriptors": 3,
+    "example": {
+     "column": 10,
+     "descriptor_va": "0x640c210",
+     "file": "src/lib.rs",
+     "line": 361,
+     "path_va": "0x43cd88"
+    },
+    "positions": 2,
+    "positions_sha256": "fd25a4dfab0317097ec699372ec273600082e9a342b943617e5196592ff7a879"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.2.3": 1
+    },
+    "fits": [
+     "1.2.1",
+     "1.2.2"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "range",
+   "strength": "weak",
+   "versions": [
+    "1.2.1",
+    "1.2.2"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "futures-channel",
+   "directory": "futures-channel",
+   "evidence": {
+    "descriptors": 56,
+    "example": {
+     "column": 13,
+     "descriptor_va": "0x63fc960",
+     "file": "src/oneshot.rs",
+     "line": 130,
+     "path_va": "0x4376fe"
+    },
+    "positions": 14,
+    "positions_sha256": "a4a6df219ed48fe4538cd31c30e80056cad06f1c99e8dad8e2eb8811351ff434"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.3.34": 3
+    },
+    "fits": [
+     "0.3.31"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.3.31"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "futures-core",
+   "directory": "futures-core",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 68,
+     "descriptor_va": "0x6410ad8",
+     "file": "src/task/__internal/atomic_waker.rs",
+     "line": 311,
+     "path_va": "0x4347d5"
+    },
+    "positions": 1,
+    "positions_sha256": "a5ce999052ad50e3becec384c373b4e802db8e25535bb24a98eee86626fdd9e0"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "0.3.31",
+     "0.3.34"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "0.3.34"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "0.3.34": {
+      "agreeing": 1,
+      "sources": [
+       "src/net-utils/vendor/futures-core-0.3.34"
+      ]
+     }
+    }
+   },
+   "status": "range",
+   "strength": "weak",
+   "versions": [
+    "0.3.31",
+    "0.3.34"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "futures-util",
+   "directory": "futures-util",
+   "evidence": {
+    "descriptors": 33,
+    "example": {
+     "column": 42,
+     "descriptor_va": "0x63fd5d8",
+     "file": "src/future/select.rs",
+     "line": 112,
+     "path_va": "0x44f148"
+    },
+    "positions": 12,
+    "positions_sha256": "81a47adc4510321b06b75bf2126020f7d499300775becb7c3b119ecf103252ea"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.3.34": 10
+    },
+    "fits": [
+     "0.3.31"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "0.3.31"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "0.3.31": {
+      "agreeing": 12,
+      "sources": [
+       "src/net-utils/vendor/futures-util-0.3.31"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.3.31"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "h2",
+   "directory": "h2",
+   "evidence": {
+    "descriptors": 874,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x63fa628",
+     "file": "src/proto/streams/send.rs",
+     "line": 185,
+     "path_va": "0x441e34"
+    },
+    "positions": 475,
+    "positions_sha256": "b67abd8229ca4627f03aa4996d1b0967e594eaf98abb9a67ae1b451a757a8ca8"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.3.27": 402,
+     "0.4.11": 253,
+     "0.4.14": 217
+    },
+    "fits": [
+     "0.3.26"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.3.26"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit",
+    "directory_label"
+   ],
+   "crate": "hashbrown",
+   "directory": "hashbrown-0.15.2",
+   "evidence": {
+    "descriptors": 154,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x63fe008",
+     "file": "src/raw/mod.rs",
+     "line": 2489,
+     "path_va": "0x43b901"
+    },
+    "positions": 26,
+    "positions_sha256": "0a368cc9c95d1e669eeb1b4b52debb64a5a536ab2efaf8835a7fb15aa7e04513"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.12.3": 2,
+     "0.15.5": 6,
+     "0.16.1": 5
+    },
+    "fits": [
+     "0.15.2"
+    ],
+    "status": "exact"
+   },
+   "label": "0.15.2",
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "0.15.2"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "0.15.2": {
+      "agreeing": 26,
+      "sources": [
+       "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2"
+      ]
+     },
+     "0.15.4": {
+      "agreeing": 6,
+      "sources": [
+       "src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4"
+      ]
+     },
+     "0.17.2": {
+      "agreeing": 0,
+      "sources": [
+       "src/node115-transient-rollback-branches/physical/vendor/hashbrown-0.17.2"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.15.2"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit",
+    "directory_label"
+   ],
+   "crate": "hashbrown",
+   "directory": "hashbrown-0.16.1",
+   "evidence": {
+    "descriptors": 35,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x6431978",
+     "file": "src/raw/mod.rs",
+     "line": 90,
+     "path_va": "0x449d98"
+    },
+    "positions": 24,
+    "positions_sha256": "61cd4902490aff0386745f956a2f0c9cec9ea86760b7aea8d65e2ea88db7b5b0"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.14.5": 5,
+     "0.15.2": 7,
+     "0.15.5": 7
+    },
+    "fits": [
+     "0.16.1"
+    ],
+    "status": "exact"
+   },
+   "label": "0.16.1",
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "0.15.2": {
+      "agreeing": 7,
+      "sources": [
+       "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2"
+      ]
+     },
+     "0.15.4": {
+      "agreeing": 7,
+      "sources": [
+       "src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4"
+      ]
+     },
+     "0.17.2": {
+      "agreeing": 0,
+      "sources": [
+       "src/node115-transient-rollback-branches/physical/vendor/hashbrown-0.17.2"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.16.1"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit",
+    "directory_label"
+   ],
+   "crate": "http",
+   "directory": "http-0.2.12",
+   "evidence": {
+    "descriptors": 342,
+    "example": {
+     "column": 35,
+     "descriptor_va": "0x63f7a08",
+     "file": "src/header/map.rs",
+     "line": 1228,
+     "path_va": "0x43c9be"
+    },
+    "positions": 87,
+    "positions_sha256": "fb7e4f10159eda773ffb6ae689fa9533da9e7957e8fcc305a1c8bb7f21546c68"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.4.2": 17,
+     "1.5.0": 17,
+     "1.6.0": 17
+    },
+    "fits": [
+     "0.2.12"
+    ],
+    "status": "exact"
+   },
+   "label": "0.2.12",
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.2.12"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "httparse",
+   "directory": "httparse",
+   "evidence": {
+    "descriptors": 10,
+    "example": {
+     "column": 40,
+     "descriptor_va": "0x6453d10",
+     "file": "src/iter.rs",
+     "line": 172,
+     "path_va": "0x446fcd"
+    },
+    "positions": 10,
+    "positions_sha256": "e7c4705b8f0ae5989fe97eb514896c742bea83898836efa51a30c54b43817061"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.10.1": 1
+    },
+    "fits": [
+     "1.9.4"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.9.4"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "httpdate",
+   "directory": "httpdate",
+   "evidence": {
+    "descriptors": 5,
+    "example": {
+     "column": 51,
+     "descriptor_va": "0x6453e80",
+     "file": "src/date.rs",
+     "line": 227,
+     "path_va": "0x43e118"
+    },
+    "positions": 5,
+    "positions_sha256": "b34acf21078d6548b717fd1ed49f1ba3ca619604c05775a23a8b3253106d4527"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "1.0.3"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.0.3"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "hyper",
+   "directory": "hyper",
+   "evidence": {
+    "descriptors": 192,
+    "example": {
+     "column": 18,
+     "descriptor_va": "0x6445288",
+     "file": "src/proto/h2/mod.rs",
+     "line": 330,
+     "path_va": "0x445cc2"
+    },
+    "positions": 192,
+    "positions_sha256": "598b543380ee940cc8171ac3e498ab109058ca98df1438214051601af63ddd15"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.14.16": 76,
+     "0.14.32": 148,
+     "1.10.1": 35
+    },
+    "fits": [
+     "0.14.29"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.14.29"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "iana-time-zone",
+   "directory": "iana-time-zone",
+   "evidence": {
+    "descriptors": 4,
+    "example": {
+     "column": 29,
+     "descriptor_va": "0x645fe08",
+     "file": "src/tz_linux.rs",
+     "line": 149,
+     "path_va": "0x449081"
+    },
+    "positions": 4,
+    "positions_sha256": "0211d56584ff2371337591f915cd13a62917803d070942f9f32c1ffd72c172ee"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "0.1.60",
+     "0.1.65"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "range",
+   "strength": "positions",
+   "versions": [
+    "0.1.60",
+    "0.1.65"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "icu_collections",
+   "directory": "icu_collections",
+   "evidence": {
+    "descriptors": 26,
+    "example": {
+     "column": 13,
+     "descriptor_va": "0x645fe98",
+     "file": "src/char16trie/trie.rs",
+     "line": 435,
+     "path_va": "0x437cdb"
+    },
+    "positions": 19,
+    "positions_sha256": "55935a00481eeb1efe2bc775df823f53c7913f95928af1cc58b62b567cb8227d"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "2.0.0": 6,
+     "2.4.0": 5
+    },
+    "fits": [
+     "1.5.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.5.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "icu_normalizer",
+   "directory": "icu_normalizer",
+   "evidence": {
+    "descriptors": 6,
+    "example": {
+     "column": 21,
+     "descriptor_va": "0x64603e8",
+     "file": "src/lib.rs",
+     "line": 1175,
+     "path_va": "0x43aee8"
+    },
+    "positions": 6,
+    "positions_sha256": "2dcd77b85c97b2c071366911bc71be3ba639fdb7a8d147a535010279ddbd9ecc"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "2.0.1": 0,
+     "2.4.0": 0
+    },
+    "fits": [
+     "1.5.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.5.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "idna",
+   "directory": "idna",
+   "evidence": {
+    "descriptors": 54,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x64600d0",
+     "file": "src/uts46.rs",
+     "line": 443,
+     "path_va": "0x44e768"
+    },
+    "positions": 53,
+    "positions_sha256": "bc2184f93104df5f5ec6695231158894122abbea5142b1c30345b1485827397a"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.1.0": 29
+    },
+    "fits": [
+     "1.0.3"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.0.3"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "idna_adapter",
+   "directory": "idna_adapter",
+   "evidence": {
+    "descriptors": 2,
+    "example": {
+     "column": 5,
+     "descriptor_va": "0x6460118",
+     "file": "src/lib.rs",
+     "line": 50,
+     "path_va": "0x4490c6"
+    },
+    "positions": 2,
+    "positions_sha256": "62937f611a76252fce7ed482a67369e37439eb8ba93bcb5c362302a9dca2c64c"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.2.1": 0,
+     "1.2.2": 0
+    },
+    "fits": [
+     "1.2.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "1.2.0"
+   ]
+  },
+  {
+   "basis": [],
+   "crate": "impl-serde",
+   "directory": "impl-serde",
+   "evidence": {
+    "descriptors": 23,
+    "example": {
+     "column": 45,
+     "descriptor_va": "0x63fc6a8",
+     "file": "src/serialize.rs",
+     "line": 265,
+     "path_va": "0x43ec23"
+    },
+    "positions": 12,
+    "positions_sha256": "b6bf3fc739e078163df977158d1b1b19f4074daf6d79c4132fa42893a33081f5"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.4.0": 6
+    },
+    "fits": [],
+    "status": "no cached release fits"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "0.4.0": {
+      "agreeing": 6,
+      "sources": [
+       "src/node115-risk-outcome-rmp/vendor/impl-serde-0.4.0"
+      ]
+     }
+    }
+   },
+   "status": "unknown",
+   "strength": "positions",
+   "versions": []
+  },
+  {
+   "basis": [
+    "replayed_location_fit"
+   ],
+   "crate": "indexmap",
+   "directory": "indexmap",
+   "evidence": {
+    "descriptors": 52,
+    "example": {
+     "column": 22,
+     "descriptor_va": "0x63fb248",
+     "file": "src/map/core/entry.rs",
+     "line": 176,
+     "path_va": "0x44b746"
+    },
+    "positions": 14,
+    "positions_sha256": "3664d5a7386ac161a6e9f5a4310e476f4b96f82180900af4a794f4a93a6bc143"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.9.3": 2,
+     "2.5.0": 2,
+     "2.7.1": 10
+    },
+    "fits": [],
+    "status": "no cached release fits"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "2.10.0"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "2.10.0": {
+      "agreeing": 14,
+      "sources": [
+       "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0"
+      ]
+     },
+     "2.14.2": {
+      "agreeing": 0,
+      "sources": [
+       "src/node115-db/vendor/indexmap-2.14.2"
+      ]
+     },
+     "2.15.0": {
+      "agreeing": 0,
+      "sources": [
+       "src/node115-l1-block-number-precompile/vendor/indexmap-2.15.0"
+      ]
+     },
+     "2.7.1": {
+      "agreeing": 10,
+      "sources": [
+       "src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "2.10.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit",
+    "directory_label"
+   ],
+   "crate": "itertools",
+   "directory": "itertools-0.13.0",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 17,
+     "descriptor_va": "0x64c0178",
+     "file": "src/zip_eq_impl.rs",
+     "line": 49,
+     "path_va": "0x44610d"
+    },
+    "positions": 1,
+    "positions_sha256": "7e240301fc6a7a72b479beb76b3978a3f66f8ec8df1a9d3cf5ebb395ee52d757"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.10.5": 0,
+     "0.12.1": 0,
+     "0.14.0": 0
+    },
+    "fits": [
+     "0.13.0"
+    ],
+    "status": "exact"
+   },
+   "label": "0.13.0",
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.13.0"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "itoa",
+   "directory": "itoa",
+   "evidence": {
+    "descriptors": 38,
+    "example": {
+     "column": 1,
+     "descriptor_va": "0x63f7b28",
+     "file": "src/lib.rs",
+     "line": 224,
+     "path_va": "0x43eb44"
+    },
+    "positions": 2,
+    "positions_sha256": "873c9f386661b82ace4e92fd29f712480bd431367c3448eb65ee33cc71282aea"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.4.8": 0,
+     "1.0.18": 1,
+     "1.0.19": 1
+    },
+    "fits": [
+     "1.0.11"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "1.0.11"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "1.0.11": {
+      "agreeing": 2,
+      "sources": [
+       "src/node115-risk-question-entry/vendor/itoa-1.0.11"
+      ]
+     },
+     "1.0.19": {
+      "agreeing": 1,
+      "sources": [
+       "src/node-runtime/vendor/itoa-1.0.19"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "1.0.11"
+   ]
+  },
+  {
+   "basis": [],
+   "crate": "jsonrpsee-core",
+   "directory": "jsonrpsee-core",
+   "evidence": {
+    "descriptors": 17,
+    "example": {
+     "column": 18,
+     "descriptor_va": "0x6409170",
+     "file": "src/server/rpc_module.rs",
+     "line": 634,
+     "path_va": "0x43583d"
+    },
+    "positions": 12,
+    "positions_sha256": "969300ebcd3e808b504b0065b964394b4bc987395557ada687606323ee39d6dd"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.24.7": 1,
+     "0.26.0": 6,
+     "0.26.1": 6
+    },
+    "fits": [],
+    "status": "no cached release fits"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "unknown",
+   "strength": "positions",
+   "versions": []
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "jsonrpsee-types",
+   "directory": "jsonrpsee-types",
+   "evidence": {
+    "descriptors": 4,
+    "example": {
+     "column": 31,
+     "descriptor_va": "0x640e3d0",
+     "file": "src/params.rs",
+     "line": 183,
+     "path_va": "0x44e593"
+    },
+    "positions": 2,
+    "positions_sha256": "63bed9ea113b9a2fb54a61fc530b935a657ee33107251c78eab6f9b7c5da615d"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "0.24.7",
+     "0.24.11",
+     "0.26.0",
+     "0.26.1"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "range",
+   "strength": "weak",
+   "versions": [
+    "0.24.7",
+    "0.24.11",
+    "0.26.0",
+    "0.26.1"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "k256",
+   "directory": "k256",
+   "evidence": {
+    "descriptors": 70,
+    "example": {
+     "column": 13,
+     "descriptor_va": "0x6461bf0",
+     "file": "src/arithmetic/field/field_5x52.rs",
+     "line": 271,
+     "path_va": "0x435b0c"
+    },
+    "positions": 45,
+    "positions_sha256": "335ea9320be2cffcb1f66dfcf0607ac8ef9b53ecbe4fc911e5d14b55f36ff194"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "0.13.3",
+     "0.13.4"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "range",
+   "strength": "positions",
+   "versions": [
+    "0.13.3",
+    "0.13.4"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "keccak-asm",
+   "directory": "keccak-asm",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 40,
+     "descriptor_va": "0x63f6008",
+     "file": "src/state.rs",
+     "line": 113,
+     "path_va": "0x43fdc1"
+    },
+    "positions": 1,
+    "positions_sha256": "35340701517642bf6ee0ba18bc3555f4b431ed971e368f5b62eea422fc1ff276"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.1.4": 0,
+     "0.1.9": 0
+    },
+    "fits": [
+     "0.1.6"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.1.6"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "log-mdc",
+   "directory": "log-mdc",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 22,
+     "descriptor_va": "0x6495178",
+     "file": "src/lib.rs",
+     "line": 140,
+     "path_va": "0x437ea0"
+    },
+    "positions": 1,
+    "positions_sha256": "420b587a2b5ac749c7ce6c11e598b74f7fe0c25e6bfc7cea09be4959cf191554"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "0.1.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.1.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "log4rs",
+   "directory": "log4rs",
+   "evidence": {
+    "descriptors": 24,
+    "example": {
+     "column": 34,
+     "descriptor_va": "0x63fec30",
+     "file": "src/append/mod.rs",
+     "line": 51,
+     "path_va": "0x447b86"
+    },
+    "positions": 21,
+    "positions_sha256": "aab185ebb710c5d5dd94d669824002b7bcf7ea11fa571e400f39a850826c711e"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "1.3.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.3.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "lru",
+   "directory": "lru",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 54,
+     "descriptor_va": "0x6431418",
+     "file": "src/lib.rs",
+     "line": 404,
+     "path_va": "0x446e98"
+    },
+    "positions": 1,
+    "positions_sha256": "7f68710c2dfcff265ad87dd3b04355987b28eef72981f8a75f1bdea6ed123356"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.18.5": 0,
+     "0.19.0": 0
+    },
+    "fits": [
+     "0.16.3"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.16.3"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "lz4_flex",
+   "directory": "lz4_flex",
+   "evidence": {
+    "descriptors": 51,
+    "example": {
+     "column": 15,
+     "descriptor_va": "0x644ac38",
+     "file": "src/block/compress.rs",
+     "line": 629,
+     "path_va": "0x44acb4"
+    },
+    "positions": 47,
+    "positions_sha256": "3b4503e2199b1b08818422f7f9d530dc44c97fecf1225e17ef29f15902b75103"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.12.1": 29,
+     "0.14.0": 14
+    },
+    "fits": [
+     "0.11.6"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.11.6"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "matchit",
+   "directory": "matchit",
+   "evidence": {
+    "descriptors": 57,
+    "example": {
+     "column": 87,
+     "descriptor_va": "0x63f7960",
+     "file": "src/tree.rs",
+     "line": 509,
+     "path_va": "0x4334dd"
+    },
+    "positions": 57,
+    "positions_sha256": "a29bb9a8bd356d08eb6b70fe651788e8c3c5f5255402c2f9f3fc63889a8b19d4"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.8.4": 9
+    },
+    "fits": [
+     "0.7.3"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.7.3"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "memchr",
+   "directory": "memchr",
+   "evidence": {
+    "descriptors": 9,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x6495a10",
+     "file": "src/arch/generic/memchr.rs",
+     "line": 399,
+     "path_va": "0x433c51"
+    },
+    "positions": 9,
+    "positions_sha256": "0d52007aca4b99abb8748ca05487f47cf7c935ea53d81ff544db444267efa384"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "2.8.3": 8,
+     "2.8.4": 7
+    },
+    "fits": [
+     "2.8.2"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "2.8.2"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "2.8.2": {
+      "agreeing": 9,
+      "sources": [
+       "src/global-constants/vendor/memchr-2.8.2"
+      ]
+     },
+     "2.8.3": {
+      "agreeing": 8,
+      "sources": [
+       "src/node-runtime/vendor/memchr-2.8.3"
+      ]
+     },
+     "2.8.4": {
+      "agreeing": 7,
+      "sources": [
+       "src/node115-db/vendor/memchr-2.8.4"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "2.8.2"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "mime",
+   "directory": "mime",
+   "evidence": {
+    "descriptors": 16,
+    "example": {
+     "column": 42,
+     "descriptor_va": "0x63f7b58",
+     "file": "src/lib.rs",
+     "line": 141,
+     "path_va": "0x447a9a"
+    },
+    "positions": 16,
+    "positions_sha256": "a25a3517216ff52b4ca5dc0d93fcbe4773bb91548bf96c72b6c27a54c7db4ba6"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.3.18": 2
+    },
+    "fits": [
+     "0.3.17"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.3.17"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "mio",
+   "directory": "mio",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x64c64e0",
+     "file": "src/event/events.rs",
+     "line": 212,
+     "path_va": "0x44fb1a"
+    },
+    "positions": 1,
+    "positions_sha256": "0d1361c9fff967d4fbdfe95a5d4187158e788eb6f7ddc03829ac964f5355d68c"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "1.0.2",
+     "1.2.4",
+     "1.2.5",
+     "1.2.6"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "1.2.5"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "1.2.5": {
+      "agreeing": 1,
+      "sources": [
+       "src/net-utils/vendor/mio-1.2.5"
+      ]
+     }
+    }
+   },
+   "status": "range",
+   "strength": "weak",
+   "versions": [
+    "1.0.2",
+    "1.2.4",
+    "1.2.5",
+    "1.2.6"
+   ]
+  },
+  {
+   "basis": [],
+   "crate": "native-tls",
+   "directory": "native-tls",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 10,
+     "descriptor_va": "0x64960b8",
+     "file": "src/imp/openssl.rs",
+     "line": 90,
+     "path_va": "0x44057f"
+    },
+    "positions": 1,
+    "positions_sha256": "d6147e8fc25a05b43d52daaf142f5522bd95ada20fb351610f8243a2eecc64fc"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.2.14": 0,
+     "0.2.18": 0
+    },
+    "fits": [],
+    "status": "no cached release fits"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "unknown",
+   "strength": "weak",
+   "versions": []
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "num_cpus",
+   "directory": "num_cpus",
+   "evidence": {
+    "descriptors": 2,
+    "example": {
+     "column": 17,
+     "descriptor_va": "0x64bcd08",
+     "file": "src/linux.rs",
+     "line": 45,
+     "path_va": "0x44af91"
+    },
+    "positions": 2,
+    "positions_sha256": "3fb0d0f9f0f7d029f0a68d47aee685eda4f13bcfbb9bb57d4be2ed11fda73ce9"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "1.17.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "1.17.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "nybbles",
+   "directory": "nybbles",
+   "evidence": {
+    "descriptors": 13,
+    "example": {
+     "column": 26,
+     "descriptor_va": "0x63f4328",
+     "file": "src/nibbles.rs",
+     "line": 169,
+     "path_va": "0x439827"
+    },
+    "positions": 7,
+    "positions_sha256": "f665f534bc53f11a2c65cb32bf237e2ec3ed09a73ea887ecae58887c4b9fba72"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.4.9": 4
+    },
+    "fits": [
+     "0.4.8"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "0.4.9": {
+      "agreeing": 4,
+      "sources": [
+       "src/node115-db/vendor/nybbles-0.4.9"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.4.8"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "once_cell",
+   "directory": "once_cell",
+   "evidence": {
+    "descriptors": 5,
+    "example": {
+     "column": 25,
+     "descriptor_va": "0x64622c0",
+     "file": "src/lib.rs",
+     "line": 1321,
+     "path_va": "0x434b91"
+    },
+    "positions": 3,
+    "positions_sha256": "94e7272467118d3355984afe8c2fabd4ba763db8be4bf1916b92bf71c32773e7"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.20.2": 2
+    },
+    "fits": [
+     "1.21.4"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "1.21.4"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "1.21.4": {
+      "agreeing": 3,
+      "sources": [
+       "src/node115-db/vendor/once_cell-1.21.4"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "1.21.4"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "openssl",
+   "directory": "openssl",
+   "evidence": {
+    "descriptors": 13,
+    "example": {
+     "column": 48,
+     "descriptor_va": "0x63fa4e0",
+     "file": "src/ssl/mod.rs",
+     "line": 4054,
+     "path_va": "0x43fe2c"
+    },
+    "positions": 9,
+    "positions_sha256": "c2f38822963b3d8ec9bf51d33f6e4158ab23c2d9bf619a81bddadca7877b16f1"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.10.82": 1
+    },
+    "fits": [
+     "0.10.73"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.10.73"
+   ]
+  },
+  {
+   "basis": [],
+   "crate": "openssl-sys",
+   "directory": "openssl-sys",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 14,
+     "descriptor_va": "0x64bd1b8",
+     "file": "src/lib.rs",
+     "line": 145,
+     "path_va": "0x43b1a4"
+    },
+    "positions": 1,
+    "positions_sha256": "7b98fd5dbe7adcee2fb6aedc6f3fefeadb4de78ceddea2484ec201f4513425db"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.9.118": 0
+    },
+    "fits": [],
+    "status": "no cached release fits"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "unknown",
+   "strength": "weak",
+   "versions": []
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "parking_lot",
+   "directory": "parking_lot",
+   "evidence": {
+    "descriptors": 5,
+    "example": {
+     "column": 45,
+     "descriptor_va": "0x648f4e0",
+     "file": "src/raw_rwlock.rs",
+     "line": 1145,
+     "path_va": "0x43bdae"
+    },
+    "positions": 5,
+    "positions_sha256": "873d952144b9c1d664d9fef108141c3fefbb674fc57bf48d16ebdd3dfb17c42a"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.12.5": 2
+    },
+    "fits": [
+     "0.12.3"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "0.12.3"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "0.12.3": {
+      "agreeing": 5,
+      "sources": [
+       "src/net-utils/vendor/parking_lot-0.12.3"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.12.3"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "parking_lot_core",
+   "directory": "parking_lot_core",
+   "evidence": {
+    "descriptors": 24,
+    "example": {
+     "column": 45,
+     "descriptor_va": "0x64bd260",
+     "file": "src/parking_lot.rs",
+     "line": 352,
+     "path_va": "0x44f892"
+    },
+    "positions": 14,
+    "positions_sha256": "830927b57bbf0c58bba77862e927f7a26da8573285b8bd6e092a294fb6ad4055"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "0.9.10",
+     "0.9.12"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "0.9.12"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "0.9.12": {
+      "agreeing": 14,
+      "sources": [
+       "src/net-utils/vendor/parking_lot_core-0.9.12"
+      ]
+     }
+    }
+   },
+   "status": "range",
+   "strength": "positions",
+   "versions": [
+    "0.9.10",
+    "0.9.12"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "percent-encoding",
+   "directory": "percent-encoding",
+   "evidence": {
+    "descriptors": 4,
+    "example": {
+     "column": 43,
+     "descriptor_va": "0x64bd610",
+     "file": "src/lib.rs",
+     "line": 412,
+     "path_va": "0x4416ae"
+    },
+    "positions": 4,
+    "positions_sha256": "7c51326566e407cd3a198c9ba4b890cd605618e07457984d91557caefd2d325a"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "2.3.2": 0
+    },
+    "fits": [
+     "2.3.1"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "2.3.1"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "primitive-types",
+   "directory": "primitive-types",
+   "evidence": {
+    "descriptors": 5,
+    "example": {
+     "column": 2,
+     "descriptor_va": "0x63f8730",
+     "file": "src/lib.rs",
+     "line": 97,
+     "path_va": "0x44f098"
+    },
+    "positions": 2,
+    "positions_sha256": "aab6570a183407e5dfab0ad475995cbc8427010a90fd90d24e5c5d114edd6a88"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "0.12.2"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "0.12.2"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "0.12.2": {
+      "agreeing": 2,
+      "sources": [
+       "src/node115-risk-outcome-rmp/vendor/primitive-types-0.12.2"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.12.2"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit",
+    "directory_label"
+   ],
+   "crate": "rand",
+   "directory": "rand-0.8.5",
+   "evidence": {
+    "descriptors": 8,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x6440b78",
+     "file": "src/rng.rs",
+     "line": 134,
+     "path_va": "0x4480d1"
+    },
+    "positions": 6,
+    "positions_sha256": "f6c2ec3377651257d40396f5f6ea33f6864b2fe2a75549b65eed23428ad415a8"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.10.3": 1,
+     "0.10.4": 1,
+     "0.8.8": 3
+    },
+    "fits": [
+     "0.8.5"
+    ],
+    "status": "exact"
+   },
+   "label": "0.8.5",
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "0.8.5"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "0.10.5": {
+      "agreeing": 1,
+      "sources": [
+       "src/node115-l1-block-number-precompile/vendor/rand-0.10.5"
+      ]
+     },
+     "0.8.5": {
+      "agreeing": 6,
+      "sources": [
+       "src/net-utils/vendor/rand-0.8.5"
+      ]
+     },
+     "0.8.8": {
+      "agreeing": 3,
+      "sources": [
+       "src/node115-l1-block-number-precompile/vendor/rand-0.8.8"
+      ]
+     },
+     "0.9.5": {
+      "agreeing": 1,
+      "sources": [
+       "src/node115-l1-block-number-precompile/vendor/rand-0.9.5"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.8.5"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit",
+    "directory_label"
+   ],
+   "crate": "rand_chacha",
+   "directory": "rand_chacha-0.3.1",
+   "evidence": {
+    "descriptors": 2,
+    "example": {
+     "column": 31,
+     "descriptor_va": "0x64bd758",
+     "file": "src/guts.rs",
+     "line": 243,
+     "path_va": "0x43f6e0"
+    },
+    "positions": 2,
+    "positions_sha256": "fd5ad5b3911a70c15437954afff74f5442ebea53fe69109116d6c1042d239c8d"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.2.2": 0,
+     "0.9.0": 0
+    },
+    "fits": [
+     "0.3.1"
+    ],
+    "status": "exact"
+   },
+   "label": "0.3.1",
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "0.3.1"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "0.3.1": {
+      "agreeing": 2,
+      "sources": [
+       "src/net-utils/vendor/rand_chacha-0.3.1"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.3.1"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit",
+    "directory_label"
+   ],
+   "crate": "rand_core",
+   "directory": "rand_core-0.6.4",
+   "evidence": {
+    "descriptors": 3,
+    "example": {
+     "column": 13,
+     "descriptor_va": "0x64bd788",
+     "file": "src/os.rs",
+     "line": 63,
+     "path_va": "0x44cd8c"
+    },
+    "positions": 3,
+    "positions_sha256": "5f76efb158c48c45a64fd0f787ee6192bb912d1150e97aac9e216a20b1fe3435"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.10.1": 0,
+     "0.5.1": 1,
+     "0.9.5": 0
+    },
+    "fits": [
+     "0.6.4"
+    ],
+    "status": "exact"
+   },
+   "label": "0.6.4",
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "0.6.4"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "0.10.1": {
+      "agreeing": 0,
+      "sources": [
+       "src/node115-l1-block-number-precompile/vendor/rand_core-0.10.1"
+      ]
+     },
+     "0.6.4": {
+      "agreeing": 3,
+      "sources": [
+       "src/net-utils/vendor/rand_core-0.6.4"
+      ]
+     },
+     "0.9.5": {
+      "agreeing": 0,
+      "sources": [
+       "src/node115-l1-block-number-precompile/vendor/rand_core-0.9.5"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.6.4"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "rayon",
+   "directory": "rayon",
+   "evidence": {
+    "descriptors": 55,
+    "example": {
+     "column": 25,
+     "descriptor_va": "0x642c260",
+     "file": "src/iter/enumerate.rs",
+     "line": 129,
+     "path_va": "0x443126"
+    },
+    "positions": 18,
+    "positions_sha256": "fa4f21b10d8ef47acd7e213fbfa40ba5dcbe50d5cb397ae3ba508cbcfe50799f"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.12.0": 8
+    },
+    "fits": [
+     "1.10.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "1.10.0"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "1.10.0": {
+      "agreeing": 18,
+      "sources": [
+       "src/node115-risk-spot-keyed-refresh/vendor/rayon-1.10.0"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.10.0"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "rayon-core",
+   "directory": "rayon-core",
+   "evidence": {
+    "descriptors": 53,
+    "example": {
+     "column": 54,
+     "descriptor_va": "0x63fc6f0",
+     "file": "src/registry.rs",
+     "line": 299,
+     "path_va": "0x446b4e"
+    },
+    "positions": 24,
+    "positions_sha256": "577cf040d62bdc0e51c50bad2d55800d5f9ba5b2511668ff02a8fc870c3e43e6"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.13.0": 6
+    },
+    "fits": [
+     "1.12.1"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "1.12.1"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "1.12.1": {
+      "agreeing": 24,
+      "sources": [
+       "src/net-utils/vendor/rayon-core-1.12.1"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.12.1"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "revm-bytecode",
+   "directory": "revm-bytecode",
+   "evidence": {
+    "descriptors": 13,
+    "example": {
+     "column": 25,
+     "descriptor_va": "0x642cd90",
+     "file": "src/bytecode/mod.rs",
+     "line": 342,
+     "path_va": "0x4358c8"
+    },
+    "positions": 6,
+    "positions_sha256": "4d4d5d0a060cbaf2b6346cb7325fd4711843e657ad0326b481a7c30a2146f84e"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "11.0.1": 2
+    },
+    "fits": [
+     "41.0.0",
+     "43.0.0"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "41.0.0"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "41.0.0": {
+      "agreeing": 6,
+      "sources": [
+       "src/node115-db/vendor/revm-bytecode-41.0.0"
+      ]
+     }
+    }
+   },
+   "status": "range",
+   "strength": "positions",
+   "versions": [
+    "41.0.0",
+    "43.0.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "revm-context",
+   "directory": "revm-context",
+   "evidence": {
+    "descriptors": 35,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x6441be8",
+     "file": "src/journal/inner.rs",
+     "line": 583,
+     "path_va": "0x44d907"
+    },
+    "positions": 13,
+    "positions_sha256": "406c9bc3790207486afd62824629a8b831c41a6565b1ec40ca84c3196c367a7a"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "43.0.3": 4
+    },
+    "fits": [
+     "18.0.3",
+     "41.0.0"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "range",
+   "strength": "positions",
+   "versions": [
+    "18.0.3",
+    "41.0.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "revm-context-interface",
+   "directory": "revm-context-interface",
+   "evidence": {
+    "descriptors": 107,
+    "example": {
+     "column": 29,
+     "descriptor_va": "0x6437408",
+     "file": "src/cfg/gas_params.rs",
+     "line": 1032,
+     "path_va": "0x438be7"
+    },
+    "positions": 58,
+    "positions_sha256": "a02f3dd6f8220ca44111b1f5ecfddcbac7afa6e2a8357d8d5400bd5d261706f3"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "19.0.3": 48,
+     "43.0.2": 13
+    },
+    "fits": [
+     "41.0.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "41.0.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "revm-handler",
+   "directory": "revm-handler",
+   "evidence": {
+    "descriptors": 39,
+    "example": {
+     "column": 13,
+     "descriptor_va": "0x6441cf0",
+     "file": "src/pre_execution.rs",
+     "line": 296,
+     "path_va": "0x44319c"
+    },
+    "positions": 13,
+    "positions_sha256": "661213f6dfb2863088cdb622952225133088ba283eb868b2cb54882d6dc75ee6"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "43.0.3": 1
+    },
+    "fits": [
+     "20.0.3",
+     "41.0.0"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "range",
+   "strength": "positions",
+   "versions": [
+    "20.0.3",
+    "41.0.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "revm-inspector",
+   "directory": "revm-inspector",
+   "evidence": {
+    "descriptors": 10,
+    "example": {
+     "column": 30,
+     "descriptor_va": "0x642ce40",
+     "file": "src/handler.rs",
+     "line": 190,
+     "path_va": "0x444012"
+    },
+    "positions": 5,
+    "positions_sha256": "d1ccd16d55fc9d2065cb250313c2d44c5cacc6a60198fbdab1155caee3de0c22"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "43.0.3": 1
+    },
+    "fits": [
+     "21.0.3",
+     "41.0.0"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "range",
+   "strength": "positions",
+   "versions": [
+    "21.0.3",
+    "41.0.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "revm-interpreter",
+   "directory": "revm-interpreter",
+   "evidence": {
+    "descriptors": 59,
+    "example": {
+     "column": 62,
+     "descriptor_va": "0x642d0e8",
+     "file": "src/interpreter.rs",
+     "line": 198,
+     "path_va": "0x4421a8"
+    },
+    "positions": 29,
+    "positions_sha256": "22f2363364415e64fcc67f2ae14f65b3c9fd4b1905845f931f4ec9cbefcc4f8f"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "37.0.3": 27,
+     "43.0.2": 27
+    },
+    "fits": [
+     "41.0.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "41.0.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "revm-state",
+   "directory": "revm-state",
+   "evidence": {
+    "descriptors": 3,
+    "example": {
+     "column": 21,
+     "descriptor_va": "0x6440eb0",
+     "file": "src/lib.rs",
+     "line": 60,
+     "path_va": "0x44abe5"
+    },
+    "positions": 1,
+    "positions_sha256": "41d233386d592123ef0d36aec3ea6a3bf371136dfecf157361dd9b65b22c7f6c"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "43.0.1": 0
+    },
+    "fits": [
+     "12.0.1",
+     "41.0.0"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "range",
+   "strength": "weak",
+   "versions": [
+    "12.0.1",
+    "41.0.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "ripemd",
+   "directory": "ripemd",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 1,
+     "descriptor_va": "0x64c00e8",
+     "file": "src/lib.rs",
+     "line": 160,
+     "path_va": "0x4460d5"
+    },
+    "positions": 1,
+    "positions_sha256": "576f07f86ff6df6b635d4a185592960f7cab2691539897dacf29e9fa3158109b"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.2.0": 0
+    },
+    "fits": [
+     "0.1.3"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.1.3"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "rmp-serde",
+   "directory": "rmp-serde",
+   "evidence": {
+    "descriptors": 31,
+    "example": {
+     "column": 17,
+     "descriptor_va": "0x63f85b0",
+     "file": "src/decode.rs",
+     "line": 621,
+     "path_va": "0x43ca47"
+    },
+    "positions": 6,
+    "positions_sha256": "6c829a8bf21173acd950a0714a6d6aaf359b585bcc0be9b3ab9a9964e2c69dc2"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.3.1": 1
+    },
+    "fits": [
+     "1.3.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "1.3.0"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "1.3.0": {
+      "agreeing": 6,
+      "sources": [
+       "src/node-runtime/vendor/rmp-serde-1.3.0"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.3.0"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "rocksdb",
+   "directory": "rocksdb",
+   "evidence": {
+    "descriptors": 8,
+    "example": {
+     "column": 51,
+     "descriptor_va": "0x64301c0",
+     "file": "src/db_iterator.rs",
+     "line": 109,
+     "path_va": "0x44d8a0"
+    },
+    "positions": 6,
+    "positions_sha256": "09c44a19a2aec4fc5bbb72b405c5357de77996c23ea44931363e885a039a28ca"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "0.21.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "0.21.0"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "0.21.0": {
+      "agreeing": 6,
+      "sources": [
+       "src/node115-db/vendor/rocksdb-0.21.0"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.21.0"
+   ]
+  },
+  {
+   "basis": [],
+   "crate": "ruint",
+   "directory": "ruint",
+   "evidence": {
+    "descriptors": 132,
+    "example": {
+     "column": 24,
+     "descriptor_va": "0x63f4668",
+     "file": "src/algorithms/mul.rs",
+     "line": 73,
+     "path_va": "0x442c71"
+    },
+    "positions": 32,
+    "positions_sha256": "b017eed72192125ee8388d3d90d8f6d04f457eb410268887c0676a2bbcbe7816"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.12.3": 5,
+     "1.18.0": 19,
+     "1.21.1": 16
+    },
+    "fits": [],
+    "status": "no cached release fits"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "1.21.1": {
+      "agreeing": 16,
+      "sources": [
+       "src/node115-db/vendor/ruint-1.21.1",
+       "src/node115-l1-block-number-precompile/vendor/ruint-1.21.1"
+      ]
+     }
+    }
+   },
+   "status": "unknown",
+   "strength": "positions",
+   "versions": []
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "rust_decimal",
+   "directory": "rust_decimal",
+   "evidence": {
+    "descriptors": 68,
+    "example": {
+     "column": 18,
+     "descriptor_va": "0x64c0f60",
+     "file": "src/str.rs",
+     "line": 275,
+     "path_va": "0x436e67"
+    },
+    "positions": 68,
+    "positions_sha256": "848e1cc9aceb333824da731e5d5591ccc1dd9e690cb9d37d2d2a0ce86ca4dd4c"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "1.36.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "1.36.0"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "1.36.0": {
+      "agreeing": 68,
+      "sources": [
+       "src/hl-node/vendor/rust_decimal-1.36.0"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.36.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "rustc-hex",
+   "directory": "rustc-hex",
+   "evidence": {
+    "descriptors": 2,
+    "example": {
+     "column": 40,
+     "descriptor_va": "0x64c1cc0",
+     "file": "src/lib.rs",
+     "line": 254,
+     "path_va": "0x43a0f6"
+    },
+    "positions": 2,
+    "positions_sha256": "5a548ee6976d02e52cf4bbc3a3ef41f7e14b4908390b09307c0e7d78b5f589b6"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "2.1.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "2.1.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "sec1",
+   "directory": "sec1",
+   "evidence": {
+    "descriptors": 2,
+    "example": {
+     "column": 37,
+     "descriptor_va": "0x6408f50",
+     "file": "src/point.rs",
+     "line": 193,
+     "path_va": "0x44b9d8"
+    },
+    "positions": 1,
+    "positions_sha256": "3e50f27ac54636a21be30928a24f750f4d1def0fb47715c1101eb93598e0217e"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.8.1": 0
+    },
+    "fits": [
+     "0.7.3"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.7.3"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "secp256k1",
+   "directory": "secp256k1",
+   "evidence": {
+    "descriptors": 4,
+    "example": {
+     "column": 73,
+     "descriptor_va": "0x64c1d88",
+     "file": "src/context.rs",
+     "line": 168,
+     "path_va": "0x4380a9"
+    },
+    "positions": 4,
+    "positions_sha256": "e598de650848269aad9535f3b8bf7531cf7ed483738365de46daee66c06b7111"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.29.0": 0,
+     "0.30.0": 3
+    },
+    "fits": [
+     "0.31.1"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "0.29.0": {
+      "agreeing": 0,
+      "sources": [
+       "src/node115-consensus/vendor/secp256k1-0.29.0"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.31.1"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit",
+    "directory_label"
+   ],
+   "crate": "secp256k1",
+   "directory": "secp256k1-0.29.0",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 73,
+     "descriptor_va": "0x64c1d10",
+     "file": "src/context.rs",
+     "line": 204,
+     "path_va": "0x44f9da"
+    },
+    "positions": 1,
+    "positions_sha256": "5bebf01f041113856614f7023a42e75466ec819720f01aacf1467c7328649ca5"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.30.0": 0,
+     "0.31.1": 0
+    },
+    "fits": [
+     "0.29.0"
+    ],
+    "status": "exact"
+   },
+   "label": "0.29.0",
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "0.29.0"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "0.29.0": {
+      "agreeing": 1,
+      "sources": [
+       "src/node115-consensus/vendor/secp256k1-0.29.0"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.29.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit",
+    "directory_label"
+   ],
+   "crate": "secp256k1",
+   "directory": "secp256k1-0.30.0",
+   "evidence": {
+    "descriptors": 4,
+    "example": {
+     "column": 73,
+     "descriptor_va": "0x64c1e48",
+     "file": "src/context.rs",
+     "line": 178,
+     "path_va": "0x430dbd"
+    },
+    "positions": 4,
+    "positions_sha256": "81a178d28cac31075e4cd9123159d7547d6fce43446cb0917beb549bada4800c"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.29.0": 1,
+     "0.31.1": 1
+    },
+    "fits": [
+     "0.30.0"
+    ],
+    "status": "exact"
+   },
+   "label": "0.30.0",
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "0.29.0": {
+      "agreeing": 1,
+      "sources": [
+       "src/node115-consensus/vendor/secp256k1-0.29.0"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.30.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "secp256k1-sys",
+   "directory": "secp256k1-sys",
+   "evidence": {
+    "descriptors": 3,
+    "example": {
+     "column": 5,
+     "descriptor_va": "0x64c1ef0",
+     "file": "src/lib.rs",
+     "line": 1004,
+     "path_va": "0x432f87"
+    },
+    "positions": 3,
+    "positions_sha256": "dbbb301171d882c048b21e3e79c3bec89610983cf833090261c805ee4717b27a"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.10.0": 0,
+     "0.10.1": 0
+    },
+    "fits": [
+     "0.11.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "0.10.0": {
+      "agreeing": 0,
+      "sources": [
+       "src/node115-consensus/vendor/secp256k1-sys-0.10.0"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.11.0"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit",
+    "directory_label"
+   ],
+   "crate": "secp256k1-sys",
+   "directory": "secp256k1-sys-0.10.0",
+   "evidence": {
+    "descriptors": 3,
+    "example": {
+     "column": 5,
+     "descriptor_va": "0x64c1ea8",
+     "file": "src/lib.rs",
+     "line": 990,
+     "path_va": "0x44b11a"
+    },
+    "positions": 3,
+    "positions_sha256": "0b4b64821a4f75506c76926bfd51f1f1798927684e128796aebc313ac4d5eaf4"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.11.0": 2
+    },
+    "fits": [
+     "0.10.0",
+     "0.10.1"
+    ],
+    "status": "range"
+   },
+   "label": "0.10.0",
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "0.10.0"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "0.10.0": {
+      "agreeing": 3,
+      "sources": [
+       "src/node115-consensus/vendor/secp256k1-sys-0.10.0"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.10.0"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit",
+    "refinement_exclusion"
+   ],
+   "crate": "serde",
+   "directory": "serde",
+   "evidence": {
+    "descriptors": 28,
+    "example": {
+     "column": 21,
+     "descriptor_va": "0x63ff1d8",
+     "file": "src/private/de.rs",
+     "line": 2576,
+     "path_va": "0x443ca6"
+    },
+    "positions": 11,
+    "positions_sha256": "374a00a01b3bf232f5b2bba5b76172a38b917e5acbb267f6ef31105ea4403f74"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.0.217": 0
+    },
+    "fits": [
+     "1.0.228",
+     "1.0.229",
+     "1.0.230"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [
+    "1.0.230"
+   ],
+   "replayed": {
+    "fits": [
+     "1.0.228",
+     "1.0.229"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "1.0.228": {
+      "agreeing": 11,
+      "sources": [
+       "src/node115-db/vendor/serde-1.0.228"
+      ]
+     },
+     "1.0.229": {
+      "agreeing": 11,
+      "sources": [
+       "src/node-runtime/vendor/serde-1.0.229"
+      ]
+     }
+    }
+   },
+   "status": "range",
+   "strength": "positions",
+   "versions": [
+    "1.0.228",
+    "1.0.229"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit",
+    "refinement_exclusion"
+   ],
+   "crate": "serde_core",
+   "directory": "serde_core",
+   "evidence": {
+    "descriptors": 38,
+    "example": {
+     "column": 17,
+     "descriptor_va": "0x63fecb0",
+     "file": "src/de/value.rs",
+     "line": 1096,
+     "path_va": "0x4366e1"
+    },
+    "positions": 13,
+    "positions_sha256": "187a5924a75b68908f50951907708a74c2d29829f1008aa0fc601544902b4274"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.0.230": 10
+    },
+    "fits": [
+     "1.0.228",
+     "1.0.229"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [
+    "1.0.230"
+   ],
+   "replayed": {
+    "fits": [
+     "1.0.228",
+     "1.0.229"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "1.0.228": {
+      "agreeing": 13,
+      "sources": [
+       "src/node115-db/vendor/serde_core-1.0.228"
+      ]
+     },
+     "1.0.229": {
+      "agreeing": 13,
+      "sources": [
+       "src/node-runtime/vendor/serde_core-1.0.229"
+      ]
+     },
+     "1.0.230": {
+      "agreeing": 10,
+      "sources": [
+       "src/node115-l1-block-number-precompile/vendor/serde_core-1.0.230"
+      ]
+     }
+    }
+   },
+   "status": "range",
+   "strength": "positions",
+   "versions": [
+    "1.0.228",
+    "1.0.229"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "serde_json",
+   "directory": "serde_json",
+   "evidence": {
+    "descriptors": 372,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x63f9460",
+     "file": "src/read.rs",
+     "line": 570,
+     "path_va": "0x4365e0"
+    },
+    "positions": 59,
+    "positions_sha256": "ef02adee644d39deef971aa1438e0a7c2eb952dae42d927ab725f795113e647a"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.0.140": 39,
+     "1.0.154": 41,
+     "1.0.157": 23
+    },
+    "fits": [
+     "1.0.151",
+     "1.0.152"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "1.0.152"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "1.0.152": {
+      "agreeing": 59,
+      "sources": [
+       "src/global-constants/vendor/serde_json-1.0.152"
+      ]
+     },
+     "1.0.154": {
+      "agreeing": 41,
+      "sources": [
+       "src/node-runtime/vendor/serde_json-1.0.154"
+      ]
+     },
+     "1.0.157": {
+      "agreeing": 23,
+      "sources": [
+       "src/node115-db/vendor/serde_json-1.0.157"
+      ]
+     }
+    }
+   },
+   "status": "range",
+   "strength": "positions",
+   "versions": [
+    "1.0.151",
+    "1.0.152"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "serde_path_to_error",
+   "directory": "serde_path_to_error",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x6437850",
+     "file": "src/de.rs",
+     "line": 1463,
+     "path_va": "0x44032e"
+    },
+    "positions": 1,
+    "positions_sha256": "57f945c3f22c66b4caca6a6a760f23af2869b1bf539beff5ba883a23115d1af9"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.1.20": 0
+    },
+    "fits": [
+     "0.1.16",
+     "0.1.17"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "range",
+   "strength": "weak",
+   "versions": [
+    "0.1.16",
+    "0.1.17"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "sha2",
+   "directory": "sha2",
+   "evidence": {
+    "descriptors": 6,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x64000a8",
+     "file": "src/core_api.rs",
+     "line": 36,
+     "path_va": "0x448c35"
+    },
+    "positions": 3,
+    "positions_sha256": "5667b811fc53790b7e1ff2d0f77962e3421399583cae0f94cf3ef265504946c1"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.11.1": 0,
+     "0.11.3": 0,
+     "0.9.9": 0
+    },
+    "fits": [
+     "0.10.9"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "0.10.9"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "0.10.9": {
+      "agreeing": 3,
+      "sources": [
+       "src/node115-db/vendor/sha2-0.10.9"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.10.9"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit",
+    "directory_label"
+   ],
+   "crate": "sha2",
+   "directory": "sha2-0.9.9",
+   "evidence": {
+    "descriptors": 3,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x64c2950",
+     "file": "src/sha512.rs",
+     "line": 30,
+     "path_va": "0x434f6d"
+    },
+    "positions": 3,
+    "positions_sha256": "deaa79da0005d6fa8c199e75b6212120fdcc90e0d4210c2c26e1a34bc288d631"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.11.1": 0,
+     "0.11.3": 0
+    },
+    "fits": [
+     "0.9.9",
+     "0.10.9"
+    ],
+    "status": "range"
+   },
+   "label": "0.9.9",
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "0.10.9"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "0.10.9": {
+      "agreeing": 3,
+      "sources": [
+       "src/node115-db/vendor/sha2-0.10.9"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.9.9"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit",
+    "directory_label"
+   ],
+   "crate": "shlex",
+   "directory": "shlex-1.3.0",
+   "evidence": {
+    "descriptors": 3,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x64c2998",
+     "file": "src/bytes.rs",
+     "line": 410,
+     "path_va": "0x44431b"
+    },
+    "positions": 3,
+    "positions_sha256": "738f4ab954773eb5910a643c935c8b4b80d6696df020655febb71a2e8bca143d"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "2.0.1": 1
+    },
+    "fits": [
+     "1.3.0"
+    ],
+    "status": "exact"
+   },
+   "label": "1.3.0",
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "1.3.0"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "1.3.0": {
+      "agreeing": 3,
+      "sources": [
+       "src/node115-db/vendor/shlex-1.3.0"
+      ]
+     },
+     "2.0.1": {
+      "agreeing": 1,
+      "sources": [
+       "src/node115-consensus/vendor/shlex-2.0.1"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "1.3.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "signal-hook-registry",
+   "directory": "signal-hook-registry",
+   "evidence": {
+    "descriptors": 5,
+    "example": {
+     "column": 39,
+     "descriptor_va": "0x64c29e0",
+     "file": "src/lib.rs",
+     "line": 291,
+     "path_va": "0x43a131"
+    },
+    "positions": 5,
+    "positions_sha256": "cd0758d818d84b2aca5e605da27bde6f24f76d0feabc4947021fe8b471c20d4d"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.4.8": 0,
+     "1.4.9": 0
+    },
+    "fits": [
+     "1.4.2"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.4.2"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "slab",
+   "directory": "slab",
+   "evidence": {
+    "descriptors": 12,
+    "example": {
+     "column": 21,
+     "descriptor_va": "0x6400610",
+     "file": "src/lib.rs",
+     "line": 1065,
+     "path_va": "0x44a96c"
+    },
+    "positions": 3,
+    "positions_sha256": "6a250317c50f3684c4af10f1beede9f3e134a9de49e26f1363de5ad9c00377a5"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.4.12": 1
+    },
+    "fits": [
+     "0.4.9"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.4.9"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "smallvec",
+   "directory": "smallvec",
+   "evidence": {
+    "descriptors": 18,
+    "example": {
+     "column": 13,
+     "descriptor_va": "0x64603d0",
+     "file": "src/lib.rs",
+     "line": 1124,
+     "path_va": "0x44e7a0"
+    },
+    "positions": 10,
+    "positions_sha256": "3f25b58432f0e8c49e0ed9b25580e1d04e4ee073de7013a5f58d2fb52779ad1f"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.16.2": 2,
+     "1.16.4": 2,
+     "1.16.6": 4
+    },
+    "fits": [
+     "1.13.2"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "1.16.6": {
+      "agreeing": 4,
+      "sources": [
+       "src/net-utils/vendor/smallvec-1.16.6"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.13.2"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "socket2",
+   "directory": "socket2",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x64c6fc0",
+     "file": "src/sockref.rs",
+     "line": 88,
+     "path_va": "0x44c128"
+    },
+    "positions": 1,
+    "positions_sha256": "13877f63e90bd8a161f0c66b61b1c2c0111345f0a0f6bc919566043a9678fcc3"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "0.4.10",
+     "0.5.7",
+     "0.5.10",
+     "0.6.5",
+     "0.6.7"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "0.6.5"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "0.6.5": {
+      "agreeing": 1,
+      "sources": [
+       "src/net-utils/vendor/socket2-0.6.5"
+      ]
+     }
+    }
+   },
+   "status": "range",
+   "strength": "weak",
+   "versions": [
+    "0.4.10",
+    "0.5.7",
+    "0.5.10",
+    "0.6.5",
+    "0.6.7"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit",
+    "directory_label"
+   ],
+   "crate": "socket2",
+   "directory": "socket2-0.4.10",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 17,
+     "descriptor_va": "0x64c2ad0",
+     "file": "src/socket.rs",
+     "line": 105,
+     "path_va": "0x4435cb"
+    },
+    "positions": 1,
+    "positions_sha256": "922d24a8a9e601e261ba3d27a6944a0c3ce55b1a70f2f31501d7968d3388671d"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.6.5": 0,
+     "0.6.7": 0
+    },
+    "fits": [
+     "0.4.10",
+     "0.5.7",
+     "0.5.10"
+    ],
+    "status": "range"
+   },
+   "label": "0.4.10",
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "0.6.5": {
+      "agreeing": 0,
+      "sources": [
+       "src/net-utils/vendor/socket2-0.6.5"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.4.10"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit",
+    "directory_label"
+   ],
+   "crate": "socket2",
+   "directory": "socket2-0.5.7",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x6458ff8",
+     "file": "src/sockref.rs",
+     "line": 89,
+     "path_va": "0x437c59"
+    },
+    "positions": 1,
+    "positions_sha256": "b13807268d01986527191559a2e2b231fd97b84c35a6ad155a3a89ddabd05d8b"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.4.10": 0
+    },
+    "fits": [
+     "0.5.7",
+     "0.5.10",
+     "0.6.5",
+     "0.6.7"
+    ],
+    "status": "range"
+   },
+   "label": "0.5.7",
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "0.6.5"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "0.6.5": {
+      "agreeing": 1,
+      "sources": [
+       "src/net-utils/vendor/socket2-0.6.5"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.5.7"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "subtle",
+   "directory": "subtle",
+   "evidence": {
+    "descriptors": 9,
+    "example": {
+     "column": 1,
+     "descriptor_va": "0x63fc690",
+     "file": "src/lib.rs",
+     "line": 541,
+     "path_va": "0x441f21"
+    },
+    "positions": 2,
+    "positions_sha256": "bdbc7403b2783844bf952e0235e81fa31fb8bf39d6bc34514b71c64fefc0fa45"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "2.6.1"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "2.6.1"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "sysinfo",
+   "directory": "sysinfo",
+   "evidence": {
+    "descriptors": 31,
+    "example": {
+     "column": 29,
+     "descriptor_va": "0x64c45b8",
+     "file": "src/linux/cpu.rs",
+     "line": 100,
+     "path_va": "0x44ebc1"
+    },
+    "positions": 28,
+    "positions_sha256": "af2a7ba04f2cb30aea982f6053b9ed5774c3009ebb93fa5a38dd22aee64cee21"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "0.29.11"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.29.11"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "textwrap",
+   "directory": "textwrap",
+   "evidence": {
+    "descriptors": 21,
+    "example": {
+     "column": 20,
+     "descriptor_va": "0x6406840",
+     "file": "src/lib.rs",
+     "line": 495,
+     "path_va": "0x440021"
+    },
+    "positions": 21,
+    "positions_sha256": "9aaf9c05a212cb9dd3ca9e8e956baf4b39bef1ad4ae0f45a221548ea8e686d33"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.16.4": 0
+    },
+    "fits": [
+     "0.11.0"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.11.0"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "threadpool",
+   "directory": "threadpool",
+   "evidence": {
+    "descriptors": 5,
+    "example": {
+     "column": 14,
+     "descriptor_va": "0x6403e68",
+     "file": "src/lib.rs",
+     "line": 434,
+     "path_va": "0x44f2b7"
+    },
+    "positions": 5,
+    "positions_sha256": "8b9128802dceac917894d68124a9ee2d4ab31f78bd94071d828fbf830aaf8d16"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "1.8.1"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.8.1"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "tiny-keccak",
+   "directory": "tiny-keccak",
+   "evidence": {
+    "descriptors": 10,
+    "example": {
+     "column": 24,
+     "descriptor_va": "0x64c5350",
+     "file": "src/lib.rs",
+     "line": 416,
+     "path_va": "0x431eed"
+    },
+    "positions": 10,
+    "positions_sha256": "919808e1a7cff3ab7e99998f83b18ed44adc8833103e52fe563d25e65a75dfc1"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "2.0.2"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "2.0.2"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "2.0.2": {
+      "agreeing": 10,
+      "sources": [
+       "src/node115-l1-block-number-precompile/vendor/tiny-keccak-2.0.2"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "2.0.2"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "tokio",
+   "directory": "tokio",
+   "evidence": {
+    "descriptors": 399,
+    "example": {
+     "column": 22,
+     "descriptor_va": "0x63f8278",
+     "file": "src/runtime/task/core.rs",
+     "line": 427,
+     "path_va": "0x446a26"
+    },
+    "positions": 247,
+    "positions_sha256": "6b011b7a522369b8be1cb50ae781bfd763925b8b3bbcf5c8b9f6048aeab0bd00"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "1.44.2": 77,
+     "1.52.3": 120,
+     "1.54.1": 136
+    },
+    "fits": [
+     "1.53.1"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "1.53.1"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "1.44.2": {
+      "agreeing": 77,
+      "sources": [
+       "src/node115-evm-rpc-expensive-call-limiter/vendor/tokio-1.44.2"
+      ]
+     },
+     "1.52.3": {
+      "agreeing": 120,
+      "sources": [
+       "src/node115-db/vendor/tokio-1.52.3"
+      ]
+     },
+     "1.53.1": {
+      "agreeing": 247,
+      "sources": [
+       "src/net-utils/vendor/tokio-1.53.1"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.53.1"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "tokio-native-tls",
+   "directory": "tokio-native-tls",
+   "evidence": {
+    "descriptors": 18,
+    "example": {
+     "column": 35,
+     "descriptor_va": "0x6400f50",
+     "file": "src/lib.rs",
+     "line": 274,
+     "path_va": "0x442f84"
+    },
+    "positions": 6,
+    "positions_sha256": "f1521dca4efe77a73630b6d56deef5cdb70492812b289d3c1946dd9cbdcf2c31"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "0.3.1"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.3.1"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "tokio-util",
+   "directory": "tokio-util",
+   "evidence": {
+    "descriptors": 9,
+    "example": {
+     "column": 9,
+     "descriptor_va": "0x63fafd0",
+     "file": "src/util/poll_buf.rs",
+     "line": 69,
+     "path_va": "0x43661d"
+    },
+    "positions": 5,
+    "positions_sha256": "b6a92dd8823947cc5e72c824398faf2071218580891b331900fee4f278d80345"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.7.15": 0,
+     "0.7.18": 0,
+     "0.7.20": 0
+    },
+    "fits": [
+     "0.7.11"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "0.7.11"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit",
+    "directory_label"
+   ],
+   "crate": "tower",
+   "directory": "tower-0.4.13",
+   "evidence": {
+    "descriptors": 2,
+    "example": {
+     "column": 49,
+     "descriptor_va": "0x64531f0",
+     "file": "src/util/oneshot.rs",
+     "line": 93,
+     "path_va": "0x44daa7"
+    },
+    "positions": 2,
+    "positions_sha256": "451e0f6d084fb919cb8ce0ea140aff68db10110ed805dcb883bf3dc9b9a696d8"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.5.3": 1
+    },
+    "fits": [
+     "0.4.13"
+    ],
+    "status": "exact"
+   },
+   "label": "0.4.13",
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.4.13"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "tracing-core",
+   "directory": "tracing-core",
+   "evidence": {
+    "descriptors": 3,
+    "example": {
+     "column": 38,
+     "descriptor_va": "0x64c71a0",
+     "file": "src/dispatcher.rs",
+     "line": 872,
+     "path_va": "0x4381c6"
+    },
+    "positions": 2,
+    "positions_sha256": "b5cab2f90992413c476ee46ad52de541068f687fdf148a432244f7d386bc0bbe"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.1.36": 0,
+     "0.1.37": 0
+    },
+    "fits": [
+     "0.1.34"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {
+     "0.1.36": {
+      "agreeing": 0,
+      "sources": [
+       "src/node115-db/vendor/tracing-core-0.1.36"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.1.34"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "unicode-width",
+   "directory": "unicode-width",
+   "evidence": {
+    "descriptors": 3,
+    "example": {
+     "column": 29,
+     "descriptor_va": "0x6406810",
+     "file": "src/tables.rs",
+     "line": 45,
+     "path_va": "0x446ce0"
+    },
+    "positions": 2,
+    "positions_sha256": "c43edfb08f1111ec5e92d2b538d87633285af319cc3e38dae1ca2d5d898395c2"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "0.1.14": 1,
+     "0.2.3": 1
+    },
+    "fits": [
+     "0.1.13"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "weak",
+   "versions": [
+    "0.1.13"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "url",
+   "directory": "url",
+   "evidence": {
+    "descriptors": 85,
+    "example": {
+     "column": 11,
+     "descriptor_va": "0x6400090",
+     "file": "src/lib.rs",
+     "line": 2865,
+     "path_va": "0x439a4f"
+    },
+    "positions": 83,
+    "positions_sha256": "d06fccaef3fe4ce7ada95c0febadb85befb05a5222229029036e8e8d917b5e0b"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {
+     "2.5.8": 11,
+     "2.5.9": 7
+    },
+    "fits": [
+     "2.5.4"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "2.5.4"
+   ]
+  },
+  {
+   "basis": [
+    "imported_location_fit"
+   ],
+   "crate": "want",
+   "directory": "want",
+   "evidence": {
+    "descriptors": 1,
+    "example": {
+     "column": 18,
+     "descriptor_va": "0x64c7f28",
+     "file": "src/lib.rs",
+     "line": 164,
+     "path_va": "0x436043"
+    },
+    "positions": 1,
+    "positions_sha256": "adca38ea28c90ebb8fad58d99bd386ab5c0d7f1f6a0fb31270eb2bd13416734a"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "0.3.1",
+     "0.3.2"
+    ],
+    "status": "range"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [],
+    "sources_disagree": [],
+    "tested": {}
+   },
+   "status": "range",
+   "strength": "weak",
+   "versions": [
+    "0.3.1",
+    "0.3.2"
+   ]
+  },
+  {
+   "basis": [
+    "replayed_location_fit",
+    "imported_location_fit"
+   ],
+   "crate": "zmij",
+   "directory": "zmij",
+   "evidence": {
+    "descriptors": 24,
+    "example": {
+     "column": 17,
+     "descriptor_va": "0x64c7f58",
+     "file": "src/lib.rs",
+     "line": 483,
+     "path_va": "0x444502"
+    },
+    "positions": 24,
+    "positions_sha256": "1e738698f912090257cc9565e23091e51e9a03e01d833f9c906a994cae9a1f78"
+   },
+   "features": "unrecovered",
+   "imported": {
+    "contradicted_here": [],
+    "failing_sample": {},
+    "fits": [
+     "1.0.23"
+    ],
+    "status": "exact"
+   },
+   "label": null,
+   "refinement_excluded": [],
+   "replayed": {
+    "fits": [
+     "1.0.23"
+    ],
+    "sources_disagree": [],
+    "tested": {
+     "1.0.23": {
+      "agreeing": 24,
+      "sources": [
+       "src/node-runtime/vendor/zmij-1.0.23"
+      ]
+     }
+    }
+   },
+   "status": "exact",
+   "strength": "positions",
+   "versions": [
+    "1.0.23"
+   ]
+  }
+ ],
+ "rule": "a release fits when a token starts at every (file, line, column) of the directory's Location descriptors (RE-002-node115-data-objects/versions.py token_starts)",
+ "summary": {
+  "exact": 97,
+  "range": 25,
+  "unknown": 9
+ },
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "task": "RE-002"
+}
