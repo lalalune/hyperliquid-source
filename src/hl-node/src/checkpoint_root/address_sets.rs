@@ -82,7 +82,7 @@ pub(super) fn append_members(
     Some(())
 }
 
-fn subtree(field: &[u8], nodes: &BTreeMap<u64, &[u8]>) -> Option<ReductionNode> {
+pub(super) fn subtree(field: &[u8], nodes: &BTreeMap<u64, &[u8]>) -> Option<ReductionNode> {
     let mut members = Stream::new();
     append_members(field, nodes, &mut BTreeSet::new(), &mut members)?;
     let mut children = Vec::with_capacity(2);

@@ -17,6 +17,7 @@ mod funding_error;
 mod hil;
 mod hyperliquidity;
 mod initial_balance;
+mod locus;
 mod oh;
 mod perp_dexs;
 mod pmi;
@@ -155,6 +156,15 @@ pub struct RootSlot<'a> {
     pub capture: Option<&'a CaptureSlot>,
 }
 
+/// One of the sixteen Locus children grouped under root slot 0.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LocusChild<'a> {
+    pub index: usize,
+    pub field: &'static str,
+    /// None means no established reader supplied this child.
+    pub capture: Option<&'a ReductionNode>,
+}
+
 /// A diagnostic only. Neither source supplies all the inputs to a #115 root.
 /// No partial digest, local fallback or reference-root comparison is provided.
 #[derive(Debug, PartialEq, Eq)]
@@ -162,6 +172,7 @@ pub struct Node115RootReport {
     height: u64,
     source: RootInputSource,
     slots: [Option<CaptureSlot>; ROOT_CAPTURE_SLOT_COUNT],
+    locus: locus::LocusChildren,
 }
 
 impl NodeEngine {
@@ -172,6 +183,7 @@ impl NodeEngine {
             height: self.latest_height(),
             source: RootInputSource::LocalEngine,
             slots: std::array::from_fn(|_| None),
+            locus: std::array::from_fn(|_| None),
         }
     }
 }
@@ -254,10 +266,16 @@ impl Node115RootReport {
             assert!(slot.is_none(), "duplicate compact Exchange visitor");
             *slot = Some(CaptureSlot::Value(row.value));
         }
+        let locus = locus::children(image, nodes);
+        if let Some(group) = locus::group(&locus) {
+            assert!(slots[0].is_none(), "duplicate Locus capture");
+            slots[0] = Some(CaptureSlot::Value(group));
+        }
         Ok(Self {
             height,
             source: RootInputSource::CompactExchange,
             slots,
+            locus,
         })
     }
 
@@ -279,6 +297,20 @@ impl Node115RootReport {
 
     pub fn missing_slots(&self) -> impl Iterator<Item = RootSlot<'_>> {
         self.slots().filter(|slot| slot.capture.is_none())
+    }
+
+    /// The sixteen Locus children of slot 0 in native order. Slot 0 is
+    /// present exactly when every child is present.
+    pub fn locus_children(&self) -> impl ExactSizeIterator<Item = LocusChild<'_>> {
+        self.locus.iter().enumerate().map(|(index, child)| LocusChild {
+            index,
+            field: locus::LOCUS_FIELDS[index],
+            capture: child.as_ref(),
+        })
+    }
+
+    pub fn missing_locus_children(&self) -> impl Iterator<Item = LocusChild<'_>> {
+        self.locus_children().filter(|child| child.capture.is_none())
     }
 
     /// Reduce exactly 59 established inputs. Unknown inputs are not native Empty
@@ -318,6 +350,17 @@ impl fmt::Display for Node115RootReport {
         )?;
         for slot in self.missing_slots() {
             write!(f, " [{}] {}", slot.index, slot.field)?;
+        }
+        if self.slots[0].is_none() {
+            write!(
+                f,
+                "; locus missing {}/{} children",
+                self.missing_locus_children().count(),
+                locus::LOCUS_CHILD_COUNT
+            )?;
+            for child in self.missing_locus_children() {
+                write!(f, " [0.{}] {}", child.index, child.field)?;
+            }
         }
         Ok(())
     }
@@ -407,6 +450,7 @@ mod root_completion_tests {
             height: 41,
             source: RootInputSource::CompactExchange,
             slots,
+            locus: std::array::from_fn(|_| None),
         }
     }
 
