@@ -332,6 +332,45 @@ def test_native_width_exactness():
     assert arena.allocate_aligned(0x30, 16, None) == 0x1000
 
 
+def test_missing_slots_and_dead_hooks_refuse_cleanly():
+    # A slot deleted after construction refuses with ValueError
+    # before any field write lands, instead of a raw
+    # AttributeError part-way through the window; slots on arms
+    # the binary does not read stay unread.
+    arena, _ = make_arena(cursor=0x1000, remaining=0x100, gate=0)
+    del arena.gate
+    try:
+        arena.allocate_aligned(0x30, 16, None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("missing gate slot not refused")
+    assert arena.cursor == 0x1000 and arena.remaining == 0x100
+    arena, _ = make_arena(cursor=0x1000, remaining=0x100,
+                          block_hint=0x1000)
+    del arena.big_counter  # unread on the non-big slow arm
+    assert arena.slow_allocate(0x30, 1) == 0x10000
+    arena, _ = make_arena(block_hint=0x40)
+    del arena.big_counter  # read (and incremented) on the big arm
+    try:
+        arena.slow_allocate(0x30, 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("missing big_counter slot not refused")
+    arena, _ = make_arena(cursor=0x1000, remaining=0x100, gate=1)
+    arena.hooks.grow = None
+    try:
+        arena.allocate_aligned(0x30, 16, None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable grow hook not refused")
+    arena, _ = make_arena(cursor=0x1000, remaining=0x100, gate=0)
+    arena.hooks.grow = None  # unread on the gate-clear bump arm
+    assert arena.allocate_aligned(0x30, 16, None) == 0x1000
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
