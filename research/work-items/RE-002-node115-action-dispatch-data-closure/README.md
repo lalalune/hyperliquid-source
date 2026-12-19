@@ -38,6 +38,23 @@ routers. Eight carry the partition owner action-dispatch; the other five (0x60a1
 the 1,840 shared bytes above) carry the partition owner
 "(uncompared function)" although a registered action-dispatch window reads them now; the partition predates those windows.
 
+## Jump tables already compared with a compiled object
+
+[jumptables.py](jumptables.py) turns each table's cells into block offsets from the start of the reading function and
+looks for the same list in two committed compiled-object outputs: the router arms of
+[RE-010-node115-dispatch-switches](../RE-010-node115-dispatch-switches/README.md) (arms.tsv, only routers whose compiled
+extent equals the target) and the drop tables of [RE-010-node115-vote-event-handlers](../RE-010-node115-vote-event-handlers/README.md)
+(records.json). Result in [jump-tables.tsv](jump-tables.tsv):
+
+- 27 jump tables, 5,532 B. 6 tables, 848 B, equal a compiled table in every cell: the central router table 0x609f00
+  (92 cells) and the event drop tables 0x60b434, 0x7bf998, 0x91d8dc, 0x9282d0, 0x93d6c0 (24 cells each).
+- The direct and timed router tables 0x60a360 and 0x927b08 are left out: dispatch-switches builds those routers 120 B
+  shorter than the target, so its compiled cells are not the target's (76 of 92 differ). Their registered windows come
+  from other packets that keep no table cells.
+- The other 19 tables (4,316 B) have no committed compiled cells. They are not shown to differ.
+
+These comparisons are not reflected in the RE-002 partition's equal column, which is why the summary above shows 0.
+
 ## Inference
 
 The 0 equal bytes for exclusive objects follow from the partition's inputs: its [harnesses.txt](../RE-002-node115-data-objects/harnesses.txt)
@@ -52,6 +69,7 @@ timed/recording wrapper harnesses) to the RE-002 comparison, then rerun this scr
 
     python3 research/work-items/RE-002-node115-action-dispatch-data-closure/data.py            # check against pinned inputs
     python3 research/work-items/RE-002-node115-action-dispatch-data-closure/data.py --refresh  # re-read registry and partition
+    python3 research/work-items/RE-002-node115-action-dispatch-data-closure/jumptables.py      # check jump-tables.tsv
     python3 -m unittest tests/test_action_dispatch_data_closure_115.py
 
-[offline.log](offline.log) holds both runs.
+[offline.log](offline.log) holds every run.
