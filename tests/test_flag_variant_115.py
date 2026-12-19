@@ -163,6 +163,17 @@ def main():
     check("subclass virtual unread on mismatch",
           site_disposition(9, 8, _Flip(0)), "away")
     count += 1
+    # The object is the documented plain dict keyed by exact
+    # integer offset: a dict subclass spells the field, a
+    # list/string crashes raw, and a float key hash-equals the
+    # offset without being it.
+    class _LyingDict(dict):
+        pass
+
+    for bad in (_LyingDict({0x10: 10}), [0] * 0x11, "obj",
+                {float(0x10): 10}):
+        expect_raises("malformed obj", flag_variant, bad, 0)
+        count += 1
     # Packet checks: digest-bound semantic records, single site.
     records = json.loads((PACKET / "records.json").read_text())
     check("records digest", records["artifact_sha256"],
