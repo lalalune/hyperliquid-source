@@ -1,0 +1,21 @@
+$ python3 research/work-items/RE-011-i3914-evm-bn254-istanbul-thunks/verify.py
+0x46e8790 14 B run_add(ISTANBUL_ADD_GAS_COST) raw_equal_bytes=10/14 masked GOTPCREL +10; GOT 0x64eaec8 -> 0x5c15e20 = node115-thinlto-5c15e20; table record 0x6492f80 addr 0x06
+0x46e7fe0 14 B run_mul(ISTANBUL_MUL_GAS_COST) raw_equal_bytes=10/14 masked GOTPCREL +10; GOT 0x64eaec0 -> 0x5c16080 = node115-thinlto-5c16080; table record 0x6492fa8 addr 0x07
+0x46e87a0 20 B run_pair(ISTANBUL_PAIR_PER_POINT, ISTANBUL_PAIR_BASE) raw_equal_bytes=16/20 masked GOTPCREL +16; GOT 0x64eaed0 -> 0x5c162b0 = node115-thinlto-5c162b0; table record 0x6492fd0 addr 0x08
+negative controls rejected 9 of 9
+CHECK PASS
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x46e7fe0 --stop-address=0x46e7fee artifacts/node/115/hl-node (and 0x46e8790..0x46e879e, 0x46e87a0..0x46e87b4)
+ 46e7fe0:	mov    r8,rcx
+ 46e7fe3:	mov    ecx,0x1770
+ 46e7fe8:	jmp    QWORD PTR [rip+0x1e02ed2]        # 64eaec0 <__register_atfork@plt+0xf9330>
+ 46e8790:	mov    r8,rcx
+ 46e8793:	mov    ecx,0x96
+ 46e8798:	jmp    QWORD PTR [rip+0x1e0272a]        # 64eaec8 <__register_atfork@plt+0xf9338>
+ 46e87a0:	mov    r9,rcx
+ 46e87a3:	mov    ecx,0x84d0
+ 46e87a8:	mov    r8d,0xafc8
+ 46e87ae:	jmp    QWORD PTR [rip+0x1e0271c]        # 64eaed0 <__register_atfork@plt+0xf9340>
+$ readelf -rW artifacts/node/115/hl-node | grep -E "^0000000006492f(98|c0|e8) "
+0000000006492f98  0000000000000008 R_X86_64_RELATIVE                         46e8790
+0000000006492fc0  0000000000000008 R_X86_64_RELATIVE                         46e7fe0
+0000000006492fe8  0000000000000008 R_X86_64_RELATIVE                         46e87a0
