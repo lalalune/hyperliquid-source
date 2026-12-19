@@ -142,9 +142,11 @@ def replay(directory):
     first, second, third = children(charge, '6insert')
     require(first == second and first != third, 'distinct map and set')
     entry, = children(charge, '11rustc_entry')
-    error, = children(reload, 'anyhow..Error$GT$3fmt')
-    path, = children(reload, 'String')
-    display, = children(charge, 'Display')
+    # One distinct callee each; later sources call it from more than one site.
+    error, = dict.fromkeys(children(reload, 'anyhow..Error$GT$3fmt'))
+    path, = dict.fromkeys(children(reload, 'String'))
+    # <&T as Display>::fmt; a later charge also calls LimitedDisplay's fmt.
+    display, = children(charge, '$RF$T$u20$as$u20$core..fmt..Display')
     helpers = {0x4ef76e0: pick(entry), 0x4ef7fb0: pick(first), 0x4ef8bb0: pick(third),
                0x4e395b0: pick(display), 0x57b97a0: pick(path),
                0x1457050: select(groups['anyhow'], error, 0)}

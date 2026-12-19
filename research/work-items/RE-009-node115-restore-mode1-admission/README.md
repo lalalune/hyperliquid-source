@@ -84,8 +84,10 @@ diagnostic only. That is the decision recorded here. No byte comparison is claim
 native reader tests is_file before reading. The model's caller passes the result of reading
 the path instead. A directory fails either way and is rebuilt; the test
 `directory_at_lt_hashes_json_is_rebuilt` in
-[tests/cache.rs](../../../src/node115-db/checkpoint-hash/tests/cache.rs) checks this. Not
-tested: a FIFO would block a plain read, whereas the native reports `missing file`.
+[tests/cache.rs](../../../src/node115-db/checkpoint-hash/tests/cache.rs) checks this. A FIFO
+would block a plain read, whereas the native reports `missing file`; `read_sidecar` in cache.rs
+tests is_file first, and `fifo_at_lt_hashes_json_is_missing_without_blocking` checks the FIFO
+case (see [sidecar reader](../RE-009-node115-sidecar-reader/README.md)).
 
 ## Results and limitations
 

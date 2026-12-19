@@ -78,11 +78,21 @@ format pieces: a length-prefixed literal, `0xc0` for one argument, `0x00` at the
 
 ## Implementation and comparison
 
-No Rust change in this packet. `load_or_rebuild` in
-[cache.rs](../../../src/node115-db/checkpoint-hash/cache.rs) takes the read result from its caller,
-which reads the path directly; for a FIFO without a writer that read blocks, while #115 reports
-`missing file`. The next step is a reader in cache.rs that tests is_file first and then uses
-read_to_string, with a FIFO test. No byte comparison is claimed.
+`read_sidecar` in [cache.rs](../../../src/node115-db/checkpoint-hash/cache.rs) models the JSON
+arm for `{dir}/lt_hashes.json`: is_file first (`missing file: {path}`), then read_to_string
+(`read_to_string: {path}: {error}`) and the JSON reader with its end check
+(`serde_json::from_str: {path}: {error}`). It omits the `rmp` arm, which this name cannot reach,
+the `~/` expansion of `0x1500c10` and the 10,000-byte cut of the missing-file text: `0x422e7ba`
+passes `0x41ca900` as the formatter of the nested arguments, and that function stores
+`0x2710` (`0x41ca909`) and appends `[...]` (`0x7c7014`). The anyhow error is a String here.
+Three tests in [tests/cache.rs](../../../src/node115-db/checkpoint-hash/tests/cache.rs) put a
+FIFO at the path (`missing file` within a 10 s limit, after which `load_or_rebuild` rebuilds once
+and saves), invalid UTF-8, and invalid JSON (truncated, a trailing value, an empty object). Each
+fails under a model mutation: without the is_file gate the FIFO read blocks until the limit,
+bytes with `from_slice` give a JSON error instead of the read_to_string error, and a
+deserializer without the end check accepts the trailing value. The function is `#[inline]`, and
+the crate's ten release object files are byte-identical with and without it, so the probes that
+compile the crate are unchanged. No byte comparison is claimed.
 
 ## Results and limitations
 

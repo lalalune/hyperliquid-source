@@ -168,3 +168,34 @@ In this probe it is 545 bytes and shifts code between units. The six helpers
 and the reset keep their exact results. Five other bodies that never had a
 comparable extent change size, so the replay does not pin unmatched bodies for
 the later source.
+
+## Replay after later source edits (2026-12-19)
+
+`replay.py` stopped before its comparisons after later edits to net-utils:
+- `--locked` builds refused the lock, which lacked the path package
+  `node115-checkpoint-clock-text` (now a dependency of
+  `node115-latency-ema-projection`). `Cargo.lock` adds it.
+- From 7444817c86 the charge also calls `LimitedDisplay`'s `fmt`, so the
+  `Display` lookup matched two symbols. The replay now selects the charge's
+  `<&T as Display>::fmt` by name.
+- From e71a47c8cb the reload called anyhow's `Display::fmt` (and at ecc2f75ef0
+  `String`'s) from two sites. The replay now takes the one distinct callee of
+  each reload lookup.
+- d2df247734 replaced the charge's two `HashMap::insert` calls with
+  `contains_key` and `entry().or_insert`, so the probe called `insert` once.
+  #115 calls `HashMap::insert` 0x4ef7fb0 at 0x59db54f (alerts, `+0x1d0`) and at
+  0x59db624 (over-multiplier, `+0x170`), then the set insert 0x4ef8bb0 at
+  0x59db64a. Both inserts overwrite, so `rate_limiter.rs` again calls
+  `insert` at both crossings. The alert call's result is unused in #115
+  (0x59db554 reloads the row without testing `rax`).
+
+The replay passes on both builds with the sources of 5de5e7f0fb and this
+change ([log](validation.txt)); with 5de5e7f0fb's `rate_limiter.rs` it stops
+with "not enough values to unpack (expected 3, got 1)". It also passed at
+b79bcc3d07 for each `rate_config.rs` revision 4bd010d16c, 7444817c86,
+aa552c5e71, e71a47c8cb and ecc2f75ef0. In every run the six helpers stay
+relocation-qualified (1,702/1,702 non-relocation bytes; 26 calls, 6 opcode and
+11 operand mutations). Only unmatched extents change. The charge is 833 bytes
+at 4bd010d16c and 877 bytes afterwards (FDE `0x59db3a0` is 852 bytes). The
+reload is 545 bytes at 4bd010d16c, 623 at ecc2f75ef0 and 548 now (FDE
+`0x57d32a0` is 598 bytes).

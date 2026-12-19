@@ -1,6 +1,8 @@
 use node115_abci::lt_hash::{LT_HASH_BYTES, LtHashes};
-use node115_checkpoint_hash::cache::{decode, encode, load_or_rebuild};
+use node115_checkpoint_hash::cache::{decode, encode, load_or_rebuild, read_sidecar};
 use std::io;
+use std::sync::mpsc;
+use std::time::Duration;
 
 fn document(first: &str) -> String {
     let empty = "a".repeat(LT_HASH_BYTES);
@@ -246,4 +248,85 @@ fn directory_at_lt_hashes_json_is_rebuilt() {
     assert_eq!(saved.unwrap_err().kind(), io::ErrorKind::IsADirectory);
     assert!(path.is_dir());
     std::fs::remove_dir_all(&parent).unwrap();
+}
+
+fn sidecar_dir(tag: &str) -> String {
+    let dir = std::env::temp_dir().join(format!("hl115-sidecar-{tag}-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    dir.into_os_string().into_string().unwrap()
+}
+
+// is_file (0x1500d20, at 0x422e76e) runs before any open, so a FIFO is a
+// "missing file" (template 0x446b15) and the loader rebuilds. A plain read
+// would wait for a writer; the timeout turns that into a failure.
+#[test]
+fn fifo_at_lt_hashes_json_is_missing_without_blocking() {
+    let dir = sidecar_dir("fifo");
+    let path = format!("{dir}/lt_hashes.json");
+    let made = std::process::Command::new("mkfifo").arg(&path).status();
+    assert!(made.unwrap().success());
+    let (sent, received) = mpsc::channel();
+    let probe = dir.clone();
+    std::thread::spawn(move || sent.send(read_sidecar(&probe)).unwrap());
+    let read = received
+        .recv_timeout(Duration::from_secs(10))
+        .expect("read_sidecar opened the FIFO");
+    let message = read.unwrap_err();
+    assert_eq!(message, format!("missing file: {path}"));
+    let mut rebuilds = 0;
+    let (selected, saved) = load_or_rebuild::<()>(
+        Err(io::Error::other(message)),
+        || {
+            rebuilds += 1;
+            Ok(LtHashes::new())
+        },
+        |bytes| {
+            assert_eq!(bytes, encode(&LtHashes::new()).unwrap());
+            Ok(())
+        },
+    )
+    .unwrap();
+    saved.unwrap();
+    assert_eq!((rebuilds, selected), (1, LtHashes::new()));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+// read_to_string fails on invalid UTF-8 before the JSON reader (template
+// 0x43aa89). The path precedes the I/O error.
+#[test]
+fn invalid_utf8_sidecar_reports_read_to_string() {
+    let dir = sidecar_dir("utf8");
+    let path = format!("{dir}/lt_hashes.json");
+    let mut bytes = quoted(&"a".repeat(LT_HASH_BYTES)).into_bytes();
+    let at = bytes.len() - 10;
+    assert_eq!(&bytes[at..], b"aaaaaaa\"]]");
+    bytes[at] = 0xff;
+    std::fs::write(&path, &bytes).unwrap();
+    let error = std::fs::read_to_string(&path).unwrap_err();
+    assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+    let expected = format!("read_to_string: {path}: {error}");
+    assert_eq!(read_sidecar(&dir).unwrap_err(), expected);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+// Valid UTF-8 reaches serde_json::from_str, whose error follows the path
+// (template 0x434554). A complete document decodes as decode() does.
+#[test]
+fn invalid_json_sidecar_reports_from_str() {
+    let dir = sidecar_dir("json");
+    let path = format!("{dir}/lt_hashes.json");
+    let good = quoted(&"a".repeat(LT_HASH_BYTES));
+    for text in [
+        good[..good.len() - 1].to_owned(),
+        format!("{good} 0"),
+        "{}".into(),
+    ] {
+        std::fs::write(&path, &text).unwrap();
+        let error = decode(text.as_bytes()).unwrap_err();
+        let expected = format!("serde_json::from_str: {path}: {error}");
+        assert_eq!(read_sidecar(&dir).unwrap_err(), expected);
+    }
+    std::fs::write(&path, &good).unwrap();
+    assert_eq!(read_sidecar(&dir), Ok(decode(good.as_bytes()).unwrap()));
+    std::fs::remove_dir_all(&dir).unwrap();
 }

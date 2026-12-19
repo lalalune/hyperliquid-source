@@ -114,6 +114,27 @@ pub fn decode(bytes: &[u8]) -> serde_json::Result<LtHashes> {
     serde_json::from_str::<Records>(text).map(Into::into)
 }
 
+/// The JSON arm of read_from_file::<LtHashes> (0x422e730), which the EVM
+/// loader calls at 0x38c2749 for `{dir}/lt_hashes.json` (template 0x44f3c9).
+/// A path that is not a regular file after following links, such as a
+/// directory or a FIFO, is reported without being opened: is_file 0x1500d20
+/// at 0x422e76e, template 0x446b15. The other messages use the templates at
+/// 0x43aa89 and 0x434554. The `.rmp` arm cannot be reached for this name.
+/// Not modelled: the `~/` expansion 0x1500c10 and the 10,000-byte
+/// LimitedDisplay cut of the missing-file message.
+#[inline]
+pub fn read_sidecar(dir: &str) -> Result<LtHashes, String> {
+    let path = format!("{dir}/lt_hashes.json");
+    if !std::path::Path::new(&path).is_file() {
+        return Err(format!("missing file: {path}"));
+    }
+    let text =
+        std::fs::read_to_string(&path).map_err(|e| format!("read_to_string: {path}: {e}"))?;
+    serde_json::from_str::<Records>(&text)
+        .map(Into::into)
+        .map_err(|e| format!("serde_json::from_str: {path}: {e}"))
+}
+
 /// 0x422f1cd installs two ASCII spaces as the indent. This writer emits
 /// one decimal byte per line, with no newline following the outer brace.
 pub fn encode(hashes: &LtHashes) -> serde_json::Result<Vec<u8>> {
