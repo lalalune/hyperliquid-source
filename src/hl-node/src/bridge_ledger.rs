@@ -157,7 +157,7 @@ pub(crate) fn encode(state: &Bridge2State) -> Vec<u8> {
             .collect::<Vec<_>>(),
     );
     put(&mut out, (state.bal, state.last_pruned_deposit_block_number));
-    put(&mut out, state.oaw);
+    put(&mut out, u32::from(state.oaw));
     out
 }
 
@@ -213,6 +213,6 @@ pub(crate) fn decode(chain: ChainName, input: &mut &[u8]) -> Result<Bridge2State
         })
         .collect();
     (state.bal, state.last_pruned_deposit_block_number) = take(input)?;
-    state.oaw = take(input)?;
+    state.oaw = take::<u32>(input)? != 0;
     Ok(state)
 }
