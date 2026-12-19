@@ -1,0 +1,56 @@
+$ python3 -B research/work-items/RE-004-i3913-referral-ledger-writers/verify.py
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "fdes_checked": 10,
+ "byte_facts": 17,
+ "direct_callers": {
+  "0x3c1a3f0": [
+   "0x4489b71"
+  ],
+  "0x3c1a250": [
+   "0x3c1b29b",
+   "0x3c1b315"
+  ],
+  "0x3cd7aa0": [
+   "0x2bed98a",
+   "0x3c10834",
+   "0x3c1093e",
+   "0x3c1a327",
+   "0x3c1a4bc",
+   "0x3c1af32",
+   "0x3c1b0fb",
+   "0x54c76a1",
+   "0x54c82a1"
+  ]
+ },
+ "cases": 27,
+ "functions_run_as_target_code": 34,
+ "distinct_instructions_run": 2822,
+ "interpreted_instructions": {
+  "0x3c1a3f0": 70,
+  "0x3c1a250": 92,
+  "0x3c17390": 131,
+  "0x3cd7aa0": 168,
+  "0x3f14bc0": 62,
+  "0x3cd5840": 59,
+  "0x3f171d0": 48,
+  "0x3cd0da0": 54,
+  "0x3f14f20": 34,
+  "0x37c6220": 89
+ },
+ "controls_detected": "7 of 7",
+ "outputs_sha256": "b2a26a693cd09c2eb322ba698ddf140b241fe8781b8cf20b83c4dc64fc12bae7",
+ "cases_tsv_sha256": "345f44ae70d187856b47164ad491d3266c5970739a93a280200d7888fce10738"
+}
+exit 0
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/Cargo.toml --test referral_ledger_emulation
+
+running 2 tests
+test referral_ledger_writers_match_the_interpreted_target ... ok
+test other_representation_limits_are_refuted ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ rustc --version
+rustc 1.95.0 (59807616e 2026-04-14)
+3.12.3
