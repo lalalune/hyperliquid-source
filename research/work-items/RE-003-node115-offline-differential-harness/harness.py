@@ -231,14 +231,48 @@ def expected_limits(spec: CaseSpec) -> dict[str, Any]:
     }
 
 
-def apply_process_limits(spec: CaseSpec) -> None:
-    """Apply CPU, memory, file/process-count, and descriptor rlimits."""
+def tasks_owned_by_real_uid(uid: int) -> int:
+    """Count the threads whose real uid is uid; 0 where /proc is absent.
+
+    Linux checks RLIMIT_NPROC against every task the real uid owns, not just
+    the children of this harness. A CI runner user already owns dozens of
+    threads, so an absolute limit of 16 makes bwrap's clone() fail with
+    EAGAIN before the case starts.
+    """
+    total = 0
+    proc = pathlib.Path("/proc")
+    if not proc.is_dir():
+        return 0
+    for entry in proc.iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            status = (entry / "status").read_text()
+        except OSError:
+            continue
+        real_uid = threads = None
+        for line in status.splitlines():
+            if line.startswith("Uid:"):
+                real_uid = int(line.split()[1])
+            elif line.startswith("Threads:"):
+                threads = int(line.split()[1])
+        if real_uid == uid and threads:
+            total += threads
+    return total
+
+
+def apply_process_limits(spec: CaseSpec, nproc_baseline: int = 0) -> None:
+    """Apply CPU, memory, file/process-count, and descriptor rlimits.
+
+    RLIMIT_NPROC is per real uid, so the case gets spec.process_limit new
+    tasks on top of nproc_baseline, the tasks that uid already owned.
+    """
     limit_values = {
         "RLIMIT_CPU": spec.cpu_limit_seconds,
         "RLIMIT_AS": spec.memory_limit_bytes,
         "RLIMIT_FSIZE": spec.fsize_limit_bytes,
         "RLIMIT_NOFILE": spec.nofile_limit,
-        "RLIMIT_NPROC": spec.process_limit,
+        "RLIMIT_NPROC": nproc_baseline + spec.process_limit,
     }
     for name, value in limit_values.items():
         rlimit = getattr(resource, name, None)
@@ -540,8 +574,10 @@ def run_isolated(
         else:
             cmd.extend([f"/input/{prog_name}", "/input/fixture.dat", "/scratch"])
 
+        nproc_baseline = tasks_owned_by_real_uid(os.getuid())
+
         def _set_limits() -> None:
-            apply_process_limits(spec)
+            apply_process_limits(spec, nproc_baseline)
 
         timed_out = False
         exit_code: int | None = None
