@@ -90,11 +90,12 @@ def _need(mapping, field):
 
 
 def _int_field(name, value):
-    # Raw byte/qword fields: bool must not alias 1/0 and a
-    # float/str/None must refuse, not crash in the mask. Int
-    # subclasses keep their face value; callers mask through
-    # int.__and__ so an overridden __and__ cannot respell it.
-    if isinstance(value, bool) or not isinstance(value, int):
+    # Raw byte/qword fields are native-width integers: only an
+    # exact int models one. Bool must not alias 1/0, an int
+    # subclass must not alias the plain field (its overridden
+    # operators could respell the value), and a float/str/None
+    # must refuse, not crash in the mask.
+    if type(value) is not int:
         raise ValueError("%s must be an integer field" % name)
     return value
 
@@ -134,16 +135,15 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
         elt[FLAG_FIELD] = 1
         raise ValueError("oracle must return a (status, result) tuple")
     status, result = raw
-    if isinstance(status, bool) or not isinstance(status, int):
+    # The status is a native byte: only an exact int models it,
+    # so bool and int subclasses refuse like any non-integer.
+    if type(status) is not int:
         elt[FLAG_FIELD] = 1
         raise ValueError("status must be an integer byte")
     # The native compare (0x5f77214) runs before the attempt
     # store below, so compare through the status value first;
     # the branch itself is decided by the byte's face value,
-    # masked through int.__and__ like the raw fields above,
-    # so a subclass whose __and__/__ne__ respells the byte
-    # cannot turn an error status into a success copy (or a
-    # success into an error report).
+    # masked through int.__and__ like the raw fields above.
     failed = (status & 0xFF) != 0  # 0x5f77214
     status = int.__and__(status, 0xFF)
     failed = status != 0
