@@ -96,5 +96,45 @@ class OwnedDbOpenBudgetTests(unittest.TestCase):
         self.assertEqual(completed.returncode, 0, completed.stdout)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        _row = {'name': '.text', 'type': 1, 'address': 0x1000, 'size': 6, 'offset': 0}
+        self.assertEqual(subject.read_va(b'abcdef', [_row], 0x1000, 2), (b'ab', '.text'))
+        self.assertEqual(subject._text(b'abcdef', [_row]), (b'abcdef', 0x1000))
+        self.assertEqual(subject._direct_calls(b'\xe8\x00\x00\x00\x00', 0x1000, 0x1005), [0x1000])
+        for fn, args, kw in ((subject.authenticate, (Blob(b'x'),), {}),
+                             (subject.authenticate, (bytearray(b'x'),), {}),
+                             (subject.read_va, (b'abcdef', Keys([_row]), 0x1000, 2), {}),
+                             (subject.read_va, (b'abcdef', [_row], Va(0x1000), 2), {}),
+                             (subject.read_va, (b'abcdef', [_row], 0x1000, True), {}),
+                             (subject._relatives, (b'', Keys([])), {}),
+                             (subject._text, (b'abcdef', Keys([_row])), {}),
+                             (subject._direct_calls, (Blob(b'\xe8\x00\x00\x00\x00'), 0x1000, 0x1005), {}),
+                             (subject._direct_calls, (bytearray(b'\xe8\x00\x00\x00\x00'), 0x1000, 0x1005), {}),
+                             (subject._direct_calls, (b'\xe8\x00\x00\x00\x00', Va(0x1000), 0x1005), {}),
+                             (subject._direct_calls, (b'\xe8\x00\x00\x00\x00', 0x1000, True), {}),
+                             (subject._fde, (b'', Keys([]), 0), {}),
+                             (subject._fde, (b'', [], Va(0)), {}),
+                             (subject.inspect, (b'x',), {'authenticated': 1})):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args, **kw)
+
 if __name__ == "__main__":
     unittest.main()
