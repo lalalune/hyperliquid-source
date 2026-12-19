@@ -1,0 +1,66 @@
+$ python3 -B research/work-items/RE-011-i3918-executor-l1-wiring/verify.py
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+RE-011 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE [0x2c71250,0x2c71ea5) 3157 bytes sha256 a94a85af1fb68f0afdab2729d7d4f0016c3a21d80ad864e337528fc49b0f1800
+2c71326 488dbc2408050000         lea rdi, [rsp + 0x508]
+2c71336 e85558d3ff               call 0x29a6b90
+2c7135b 4c8bbc2418050000         mov r15, qword ptr [rsp + 0x518]
+2c71363 4c897c2440               mov qword ptr [rsp + 0x40], r15
+2c71368 0f10842408050000         movups xmm0, xmmword ptr [rsp + 0x508]
+2c71370 0f29442430               movaps xmmword ptr [rsp + 0x30], xmm0
+2c71375 488b842430050000         mov rax, qword ptr [rsp + 0x530]
+2c7137d 4889442470               mov qword ptr [rsp + 0x70], rax
+2c71382 0f10842420050000         movups xmm0, xmmword ptr [rsp + 0x520]
+2c7138a 0f29442460               movaps xmmword ptr [rsp + 0x60], xmm0
+2c71746 488b5c2440               mov rbx, qword ptr [rsp + 0x40]
+2c7174b 4c8b6c2470               mov r13, qword ptr [rsp + 0x70]
+2c71750 4e8d3c2b                 lea r15, [rbx + r13]
+2c71754 4969f730010000           imul rsi, r15, 0x130
+2c71779 4c89ac2480000000         mov qword ptr [rsp + 0x80], r13
+2c717a6 4c897c2408               mov qword ptr [rsp + 8], r15
+2c717ab 4889442410               mov qword ptr [rsp + 0x10], rax
+2c717b0 48c744241800000000       mov qword ptr [rsp + 0x18], 0
+2c717cd 4885db                   test rbx, rbx
+2c717d0 0f847c030000             je 0x2c71b52
+2c71810 4969fc30010000           imul rdi, r12, 0x130
+2c71817 48037c2410               add rdi, qword ptr [rsp + 0x10]
+2c7181c ba30010000               mov edx, 0x130
+2c71826 49ffc4                   inc r12
+2c71829 4c89642418               mov qword ptr [rsp + 0x18], r12
+2c7182e 4983c748                 add r15, 0x48
+2c71832 4c3b3c24                 cmp r15, qword ptr [rsp]
+2c7183e 0f840e030000             je 0x2c71b52
+2c71b52 488b442420               mov rax, qword ptr [rsp + 0x20]
+2c71b6b ff152fd98603             call qword ptr [rip + 0x386d92f]
+2c71b76 488b5c2468               mov rbx, qword ptr [rsp + 0x68]
+2c71b7b 488b8c2480000000         mov rcx, qword ptr [rsp + 0x80]
+2c71b83 4c69e128010000           imul r12, rcx, 0x128
+2c71bd0 4969fd30010000           imul rdi, r13, 0x130
+2c71bd7 48037c2410               add rdi, qword ptr [rsp + 0x10]
+2c71bdc ba30010000               mov edx, 0x130
+2c71bea 49ffc5                   inc r13
+2c71bed 4c896c2418               mov qword ptr [rsp + 0x18], r13
+2c71bf2 4881c328010000           add rbx, 0x128
+2c71c10 483de2000000             cmp rax, 0xe2
+entries into the CoreWriter loop: 0x2c717d0, 0x2c7183e
+PASS mutation 0x2c7183f 0x84 -> 0x85 detected
+PASS mutation 0x2c71831 0x48 -> 0x40 detected
+PASS mutation 0x2c71b86 0x28 -> 0x30 detected
+pinned research/work-items/RE-011-i3918-builder-log-scan/cases.tsv c97399657becefd00ca0c36a6fb21746dc34a798926c737057a20e1feafae68f
+OK
+
+$ python3 -B research/work-items/RE-011-i3918-executor-l1-wiring/mutate.py
+actions before deposits: detected 
+no CoreWriter user checks: detected assertion `left == right` failed: 0x29a6b90 user-multisig-continue: actions
+zero context instead of the tx hash: detected assertion `left == right` failed
+no token map: detected assertion `left == right` failed: 0x29a6b90 mixed-success: deposits
+scan reverted and halted transactions: NOT detected 
+
+$ (cd src/hl-node && cargo +1.95.0 test --offline --locked --test evm_executor)
+     Running tests/evm_executor.rs (../../work/target-i3918-hl/debug/deps/evm_executor-2426f97f016f03ad)
+test node_engine_executes_small_and_big_evm_blocks_and_extracts_l1_effects ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
