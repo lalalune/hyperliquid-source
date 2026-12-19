@@ -137,6 +137,8 @@ INDEFINITE = 0xFFF8000000000000
 
 
 def fdiv(left, right):
+    if type(left) not in (int, float) or type(right) not in (int, float):
+        raise ValueError('fdiv requires exact numeric left/right')
     """Double division with the IEEE rules x86 follows: a zero divisor gives a signed infinity or NaN, never an exception."""
     if right == 0:
         if left == 0 or left != left:
@@ -146,6 +148,8 @@ def fdiv(left, right):
 
 
 def sse_arith(op, left_bits, right_bits):
+    if type(op) is not str or type(left_bits) is not int or type(right_bits) is not int:
+        raise ValueError('sse_arith requires exact str op and int bits')
     """Scalar double add/sub/mul/div on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite value."""
     for bits in (left_bits, right_bits):
         if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
@@ -163,10 +167,14 @@ def sse_arith(op, left_bits, right_bits):
 
 
 def to_float(bits):
+    if type(bits) is not int:
+        raise ValueError('to_float requires exact int bits')
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
 def to_bits(value):
+    if type(value) not in (int, float):
+        raise ValueError('to_bits requires exact numeric value')
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -1400,16 +1408,22 @@ def blank_image():
 
 
 def put64(data, addr, value):
+    if type(data) is not bytearray or type(addr) is not int or type(value) is not int:
+        raise ValueError('put64 requires exact bytearray data and int addr/value')
     at = addr - HEAP_BASE
     data[at:at + 8] = (value & M64).to_bytes(8, "little")
 
 
 def get64(data, addr):
+    if type(data) not in (bytes, bytearray) or type(addr) is not int:
+        raise ValueError('get64 requires exact bytes/bytearray data and int addr')
     at = addr - HEAP_BASE
     return int.from_bytes(data[at:at + 8], "little")
 
 
 def init_channel(data, rng, sem=0):
+    if type(data) is not bytearray or type(sem) is not int:
+        raise ValueError('init_channel requires exact bytearray data and int sem')
     """Fresh channel: one block at BLOCKS, tail and head at index 0; returns the next free block address."""
     put64(data, SENDER, CHAN)
     put64(data, SENDER + 8, ARC)
