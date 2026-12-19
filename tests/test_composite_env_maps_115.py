@@ -171,3 +171,20 @@ def test_lookup_returns_a_copy_not_the_pinned_entry():
     assert lookup(0x6504C60, "target")["pack"] == 0x10000001A
     assert option_type(0x6504C60) == 26
     assert sorted(all_keys()) == ["clock", "file_system", "target"]
+
+
+def test_pinned_tables_are_read_only():
+    for mutate in (lambda: MAPS.__setitem__(0x6504C00, {}),
+                   lambda: MAPS[0x6504C60].__setitem__("pack", 0),
+                   lambda: REGISTRATIONS_3950.__setitem__(0, {}),
+                   lambda: REGISTRATIONS_3950[0].__setitem__("map", 0),
+                   lambda: CALLBACK_PAIRS[0].__setitem__(
+                       "resolved", ())):
+        try:
+            mutate()
+        except TypeError:
+            continue
+        raise AssertionError("pinned table mutated in place")
+    assert option_type(0x6504C60) == 26
+    assert lookup(0x6504C60, "target")["pack"] == 0x10000001A
+    assert sorted(all_keys()) == ["clock", "file_system", "target"]
