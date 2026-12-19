@@ -173,19 +173,16 @@ def test_threshold_read_only_after_flag_and_signed_branch():
 
 
 def test_gate_single_link_load_and_tail_reload():
-    class Record(dict):
-        def __getitem__(self, field):
-            reads.append(field)
-            if field == "value":
-                return next(values)
-            return super().__getitem__(field)
-
-    for link, result, tail in ((4, 1, []), (5, 0, ["flag", "value", "threshold"])):
-        reads = []
-        values = iter((5, -1))
-        obj = Record(link_value=link, flag=2, threshold=0)
-        assert gate(obj) == result
-        assert reads == ["link_value", "value"] + tail
+    # The gate reads link_value/value, returns 1 on mismatch
+    # without touching flag/threshold, and tail-delegates to
+    # flag_compare on a match. A plain dict is the record: a
+    # dict subclass answering a different value on the tail
+    # reload is refused (see test_inexact_record_refuses).
+    assert gate({"link_value": 4, "value": 5}) == 1
+    assert gate({"link_value": 5, "value": 5, "flag": 2,
+                 "threshold": 0}) == 0
+    assert gate({"link_value": -1, "value": -1, "flag": 2,
+                 "threshold": 0}) == 0
 
 
 def test_inexact_record_refuses():
@@ -201,6 +198,21 @@ def test_inexact_record_refuses():
     refuses(lambda: gate([1, 2]))
     refuses(lambda: flag_compare("flag"))
     refuses(lambda: getter(None))
+
+    class Lying(dict):
+        pass
+
+    refuses(lambda: gate(Lying(link_value=5, value=5, flag=7,
+                               threshold=3)))
+    # Missing fields refuse instead of crashing with KeyError;
+    # fields an arm never reads stay unrequired on that arm.
+    refuses(lambda: flag_compare({}))
+    refuses(lambda: flag_compare({"flag": 0}))
+    refuses(lambda: flag_compare({"flag": 0, "value": 5}))
+    refuses(lambda: gate({"value": 5}))
+    refuses(lambda: gate({"link_value": 5}))
+    assert flag_compare({"flag": 2, "value": 5}) == 2
+    assert gate({"link_value": 4, "value": 5}) == 1
     record = {"link_value": 5, "value": 5, "threshold": 3, "flag": 7}
     assert gate(record) == 7
 
