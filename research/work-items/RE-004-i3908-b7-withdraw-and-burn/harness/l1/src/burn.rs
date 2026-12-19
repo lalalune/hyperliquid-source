@@ -7,7 +7,7 @@ use std::hint::black_box;
 use indexmap::IndexMap;
 
 use crate::ledger::{spend, Ledger, User};
-use crate::qty::Amount;
+use crate::qtys::Amount;
 
 /// Sorted map kept in a deque while small and in a B-tree afterwards.
 pub enum SmallMap {
