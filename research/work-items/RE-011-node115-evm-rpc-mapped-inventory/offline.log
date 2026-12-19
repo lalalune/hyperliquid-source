@@ -1,1 +1,12 @@
 PASS: unified=352 FDEs (300,053 B), closure=48, registered=332, bracketed=5, method_xref=11, methods=29, controls=7/7 rejected
+
+$ date -u; git rev-parse --short HEAD
+Sat Dec 19 12:38:56 AM UTC 2026
+4122803eb0
+$ python3 research/work-items/RE-011-node115-evm-rpc-mapped-inventory/verify.py --write
+PASS: unified=432 FDEs (353,095 B), closure=48, registered=414, bracketed=5, method_xref=11, methods=29, controls=7/7 rejected
+$ python3 research/work-items/RE-011-node115-evm-rpc-mapped-inventory/verify.py --self-test
+PASS: unified=432 FDEs (353,095 B), closure=48, registered=414, bracketed=5, method_xref=11, methods=29, controls=7/7 rejected
+$ grep lock-scoped research/work-items/RE-011-node115-evm-rpc-mapped-inventory/inventory.tsv | cut -f1-3,8-9
+0x2a07040	0x2a098a7	10343	1	unreached
+0x2a098b0	0x2a0acb9	5129	1	unreached
