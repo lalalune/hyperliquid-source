@@ -1,0 +1,21 @@
+cwd research/work-items/RE-007-node115-dex-registry-register-main-asset
+$ python3 verify.py
+0x55a9d60..0x55a9f48 488 B: 482 raw equal, 8 relocation, 480 single-byte changes rejected
+0x55a9f50..0x55aa138 488 B: 482 raw equal, 8 relocation, 480 single-byte changes rejected
+0x2c46080..0x2c46268 488 B: 480 raw equal, 8 relocation, 480 single-byte changes rejected
+PASS 3 windows, 1464 B, 1444 raw equal, 24 relocation
+exit 0
+
+$ python3 verify.py --rebuild
+rebuild reproduces bodies.bin and the relocation lists
+control --cfg ctx_u64: 0x55a9d60 lengths [488] against 488, not qualified
+control --cfg ctx_u64: 0x55a9f50 lengths [488] against 488, not qualified
+control --cfg ctx_u64: 0x2c46080 lengths [488] against 488, not qualified
+control --cfg meta_u8: 0x55a9d60 lengths [488] against 488, not qualified
+control --cfg meta_u8: 0x55a9f50 lengths [488] against 488, not qualified
+control --cfg meta_u8: 0x2c46080 lengths [488] against 488, not qualified
+0x55a9d60..0x55a9f48 488 B: 482 raw equal, 8 relocation, 480 single-byte changes rejected
+0x55a9f50..0x55aa138 488 B: 482 raw equal, 8 relocation, 480 single-byte changes rejected
+0x2c46080..0x2c46268 488 B: 480 raw equal, 8 relocation, 480 single-byte changes rejected
+PASS 3 windows, 1464 B, 1444 raw equal, 24 relocation
+exit 0

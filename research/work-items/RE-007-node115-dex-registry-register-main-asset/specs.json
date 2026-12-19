@@ -1,0 +1,35 @@
+{
+ "windows": [
+  {
+   "id": "node115-fp-dexreg-register-main-asset-st2-55a9d60",
+   "start": "0x55a9d60",
+   "end": "0x55a9f48",
+   "probe": "probe",
+   "symbol": "register_main_asset_st2"
+  },
+  {
+   "id": "node115-fp-dexreg-register-main-asset-st1-55a9f50",
+   "start": "0x55a9f50",
+   "end": "0x55aa138",
+   "probe": "probe",
+   "symbol": "register_main_asset_st1"
+  },
+  {
+   "id": "node115-fp-dexreg-register-main-asset-st1-2c46080",
+   "start": "0x2c46080",
+   "end": "0x2c46268",
+   "probe": "probe",
+   "symbol": "register_main_asset_st1"
+  }
+ ],
+ "negatives": [
+  [
+   "probe",
+   "--cfg ctx_u64"
+  ],
+  [
+   "probe",
+   "--cfg meta_u8"
+  ]
+ ]
+}
