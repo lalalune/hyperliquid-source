@@ -37,6 +37,21 @@ def _inline_flag(value):
     return _exact(value, "inline flag", 0xFF) != 0
 
 
+def _exact_shape(value, kind, name):
+    # A subclass/duck object spells the modelled fields through
+    # attribute access, answering a different head/capacity/gate
+    # on a later read than the validation walk saw.
+    if type(value) is not kind:
+        raise ModelError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
+def _callable(value, name):
+    if not callable(value):
+        raise ModelError("%s must be callable" % name)
+    return value
+
+
 class ChainString:
     """One SSO string: pointer field plus capacity-or-inline-buffer.
 
@@ -51,6 +66,7 @@ class ChainString:
         self.inline = inline
 
     def dispose(self, trace):
+        _exact_shape(self, ChainString, "string")
         if _inline_flag(self.inline):
             return
         capacity = _exact(self.capacity, "string capacity", MASK64)
@@ -110,6 +126,10 @@ def run(first_object, second_object, third_value, fourth_struct,
     if fourth_struct is None or second_object is None:
         raise ModelError("null struct or second object")
     first_object = _exact(first_object, "first object", MASK64)
+    _exact_shape(fourth_struct, FourthStruct, "fourth struct")
+    _callable(lookup, "lookup")
+    _callable(dispose, "dispose")
+    _callable(produce, "produce")
     # Validate the chain's string capacities before lookup/dispose so
     # a malformed spelling is refused with no callee run and no node
     # torn down; inline strings never read their capacity slot.
@@ -118,8 +138,10 @@ def run(first_object, second_object, third_value, fourth_struct,
     while node is not None:
         if id(node) in seen:
             raise ModelError("cycle in chain")
+        _exact_shape(node, ChainNode, "chain node")
         seen.add(id(node))
         for string in (node.string40, node.string20):
+            _exact_shape(string, ChainString, "string")
             if not _inline_flag(string.inline):
                 _exact(string.capacity, "string capacity", MASK64)
         node = node.next_node
@@ -129,11 +151,16 @@ def run(first_object, second_object, third_value, fourth_struct,
 
     node = fourth_struct.head
     while node is not None:
+        # Dispose may swap the link/strings, so the shape it
+        # hands back is re-checked before it is walked/disposed.
+        _exact_shape(node, ChainNode, "chain node")
         argument = node.field18
         dispose(argument)
         trace.append(("dispose", argument))
         # 0x5d4dc45 reads the link after dispose, before either delete.
         next_node = node.next_node
+        _exact_shape(node.string40, ChainString, "string")
+        _exact_shape(node.string20, ChainString, "string")
         node.string40.dispose(trace)
         node.string20.dispose(trace)
         trace.append(("delete-node", node, 0x60))
@@ -151,9 +178,14 @@ def run(first_object, second_object, third_value, fourth_struct,
 
     if lookup_result is None:
         return 0, trace
+    _exact_shape(lookup_result, LookupResult, "lookup result")
     if _exact(lookup_result.field28, "field28", MASK64) == 0:
         return 0, trace
     if _exact(lookup_result.first_byte, "first byte", 0xFF) == 0:
+        _exact_shape(produced, ProduceResult, "produce result")
+        _callable(acquire, "acquire")
+        _callable(dispatch, "dispatch")
+        _callable(release, "release")
         acquire_arg = (first_object + 0x700) & MASK64
         acquire(acquire_arg)
         trace.append(("acquire", acquire_arg))
@@ -170,6 +202,8 @@ def run(first_object, second_object, third_value, fourth_struct,
             trace.append(("release", acquire_arg))
         # MOV EAX,EBX before release, then MOV EBX,EAX (AT&T order).
         return _exact(value, "dispatch return", 0xFFFFFFFF), trace
+    _exact_shape(produced, ProduceResult, "produce result")
+    _callable(dispatch, "dispatch")
     value = dispatch(produced.field8d8, lookup_result,
                      third_value, fourth_struct)
     trace.append(("dispatch", produced.field8d8, lookup_result,
