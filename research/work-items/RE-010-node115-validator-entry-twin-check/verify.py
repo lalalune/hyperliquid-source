@@ -14,13 +14,20 @@ the registered source bodies, without reading the registry's comparison results:
   equivalent when their FDEs have the same size, equal bytes outside their outgoing fields and equivalent
   destinations in every field; a GOT slot is followed through its R_X86_64_RELATIVE addend (a GLOB_DAT import must
   be the same slot); a Location record compares by path, line and column;
-* the relocation lists the registry cites (offset, width and, where recorded, the bound target) against the
-  derived fields.
+* the relocation lists the registry cites (offset, width and, where recorded, the bound target, address, GOT slot
+  value or referent pair) against the derived fields.
+
+The registered windows are read through tools/byte_progress.load_registry by window id: each window's own source
+excerpt and relocation pointer are followed, and a per-record pointer must name the record of that window (same
+start, end, source offset and source digest), the rule the catalogue applies. A missing window, a moved extent, a
+pointer to another record or a relocation row without an integer offset and width fails the check.
 
 Writes nothing unless --write is given, which regenerates pairs.tsv; without it the derived table must match.
 The captured binary is not executed.
 """
 import argparse
+import copy
+import hashlib
 import json
 import pathlib
 import sys
@@ -32,20 +39,17 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
+import byte_progress  # noqa: E402
 from x86_115 import SHA256, Image, load_image  # noqa: E402
 
 TABLE = HERE / "pairs.tsv"
-PAIRS = (  # original (matched window), twin (registered copy), registered source excerpt and relocation list
+PAIRS = (  # original (matched window), twin (registered copy) and the registry windows of both
     dict(name="validator entry", original=0x2C77640, twin=0x560FA10, size=1381,
-         source=("research/work-items/RE-010-node115-callers-and-handler-twins-wave3/rebuilt.hex", 4850),
-         original_source=("research/work-items/RE-008-node115-staking-identity-batch-8/bodies.bin", 0),
-         records=[("research/work-items/RE-010-node115-callers-and-handler-twins-wave3/records.json", 4, "twin"),
-                  ("research/work-items/RE-008-node115-staking-identity-batch-8/records.json", 0, "original")]),
+         windows=(("node115-fp-action-dispatch-timed-cvalidator-560fa10", "twin"),
+                  ("node115-exchange-validator-action-2c77640", "original"))),
     dict(name="self-delegation wrapper", original=0x2C6BAD0, twin=0x55FBB50, size=285,
-         source=("research/work-items/RE-010-i3919-exchange-ok-or-forward/rebuilt.hex", 0),
-         original_source=("research/work-items/RE-010-i3919-exchange-ok-or-forward/rebuilt.hex", 0),
-         records=[("research/work-items/RE-001-node115-exact-copy-registration/strict.json", 706, "twin"),
-                  ("research/work-items/RE-010-i3919-exchange-ok-or-forward/bindings.json", 0, "original")]),
+         windows=(("node115-xcopy-55fbb50", "twin"),
+                  ("node115-i3919-exchange-ok-or-forward-2c6bad0", "original"))),
 )
 GLOB_DAT, RELATIVE = 6, 8
 DEPTH = 12
@@ -180,19 +184,83 @@ class Checker:
             self.rows.append((sa, sb, offset, width, kind, da, db, why))
 
 
-def hex_or_binary(path, offset, size):
-    raw = (ROOT / path).read_bytes()
-    if path.endswith(".hex"):
-        raw = bytes.fromhex(raw.decode("ascii").strip())
-    return raw[offset:offset + size]
+class Registry:
+    """Registry windows by id and the JSON evidence their relocation pointers reach."""
+
+    def __init__(self, windows, documents=None):
+        self.windows = windows
+        self.documents = {} if documents is None else documents
+
+    @classmethod
+    def load(cls):
+        wanted = {wid for pair in PAIRS for wid, _ in pair["windows"]}
+        found = {}
+        for w in byte_progress.load_registry(str(ROOT))["windows"]:
+            if w.get("id") in wanted:
+                if w["id"] in found:
+                    raise Failure("window %s is registered twice" % w["id"])
+                found[w["id"]] = w
+        missing = sorted(wanted - set(found))
+        if missing:
+            raise Failure("windows not in the registry: %s" % ", ".join(missing))
+        return cls(found)
+
+    def resolve(self, path, pointer):
+        if path not in self.documents:
+            self.documents[path] = json.loads((ROOT / path).read_text())
+        node = self.documents[path]
+        try:
+            for key in pointer:
+                node = node[key]
+        except (KeyError, IndexError, TypeError):
+            raise Failure("%s: pointer %s does not resolve" % (path, pointer)) from None
+        return node
+
+    def window(self, wid, va, size):
+        """Source body, relocation rows, owner record and evidence path of window wid, checked as the window of
+        [va, va + size)."""
+        w = self.windows[wid]
+        if (w.get("target"), w.get("start"), w.get("end")) != ("node115", va, va + size):
+            raise Failure("%s: registered as %s %s..%s, not node115 %#x..%#x"
+                          % (wid, w.get("target"), w.get("start"), w.get("end"), va, va + size))
+        source = w.get("source") or {}
+        path, offset = source.get("path"), source.get("offset", 0)
+        if not isinstance(path, str) or source.get("encoding") not in ("hex", "binary") or type(offset) is not int:
+            raise Failure("%s: unreadable source entry %s" % (wid, source))
+        raw = (ROOT / path).read_bytes()
+        if source["encoding"] == "hex":
+            raw = bytes.fromhex(raw.decode("ascii").strip())
+        body = raw[offset:offset + size]
+        if len(body) != size or hashlib.sha256(body).hexdigest() != source.get("body_sha256"):
+            raise Failure("%s: source %s+%d does not match its registered digest" % (wid, path, offset))
+        reference = w.get("relocations") or {}
+        evidence, pointer = reference.get("path"), reference.get("pointer")
+        if not isinstance(evidence, str) or not isinstance(pointer, list):
+            raise Failure("%s: no relocation pointer" % wid)
+        rows, owner = self.resolve(evidence, pointer), {}
+        if len(pointer) == 3 and pointer[0] == "records" and pointer[2] == "relocations":
+            owner = self.resolve(evidence, pointer[:2])
+            identity = (owner.get("start"), owner.get("end"), owner.get("source_offset"),
+                        owner.get("source_body_sha256"))
+            if identity != (va, va + size, offset, source["body_sha256"]):
+                raise Failure("%s: %s record %s belongs to another window (start %s, end %s)"
+                              % (wid, evidence, pointer[1], *(hex(v) if type(v) is int else v for v in identity[:2])))
+        rows = [rows] if isinstance(rows, dict) else rows
+        if not isinstance(rows, list) or not all(isinstance(r, dict) and type(r.get("offset")) is int
+                                                 and type(r.get("width", 4)) is int for r in rows):
+            raise Failure("%s: %s relocation rows lack an integer offset or width" % (wid, evidence))
+        return body, rows, owner, evidence
 
 
-def record(path, index):
-    data = json.loads((ROOT / path).read_text())
-    return data["records"][index]
+def address(value, what):
+    if isinstance(value, str):
+        return int(value, 16)
+    if type(value) is int:
+        return value
+    raise Failure("%s is not an address: %r" % (what, value))
 
 
-def derive(image):
+def derive(image, registry):
     check = Checker(image)
     lines = ["pair\tfield\twidth\tkind\toriginal_dest\ttwin_dest\tequivalence"]
     notes = []
@@ -205,35 +273,48 @@ def derive(image):
         check.compare(fo, ft, 0)
         top = [row for row in check.rows[start:] if row[0] == o and row[1] == t]
         mask = {row[2] + i for row in top for i in range(row[3])}
-        for label, (path, offset) in (("twin", pair["source"]), ("original", pair["original_source"])):
-            body = hex_or_binary(path, offset, size)
-            target = check.code(t if label == "twin" else o, (t if label == "twin" else o) + size)
+        cited = [(wid, side, t if side == "twin" else o) + registry.window(wid, t if side == "twin" else o, size)
+                 for wid, side in pair["windows"]]
+        for wid, side, va, body, _, _, _ in cited:
+            target = check.code(va, va + size)
             diff = [i for i in range(size) if i not in mask and body[i] != target[i]]
-            if len(body) != size or diff:
-                raise Failure("%s: %s source body differs outside fields at %s" % (pair["name"], label, diff[:8]))
+            if diff:
+                raise Failure("%s: %s source body differs outside fields at %s" % (pair["name"], side, diff[:8]))
             raw = sum(1 for i in range(size) if body[i] == target[i])
             notes.append("%s %#x: registered source equal outside %d fields (%d B); %d/%d B raw-equal"
-                         % (pair["name"], t if label == "twin" else o, len(top), len(mask), raw, size))
-        for path, index, side in pair["records"]:
-            rec = record(path, index)
-            got = [(r["offset"], r["width"]) for r in rec["relocations"]]
+                         % (pair["name"], va, len(top), len(mask), raw, size))
+        both = {row[2]: (row[5], row[6]) for row in top}
+        for wid, side, va, _, rows, owner, path in cited:
+            got = [(r["offset"], r.get("width", 4)) for r in rows]
             want = [(row[2], row[3]) for row in top]
             if got != want:
                 raise Failure("%s: %s relocations %s differ from the derived fields %s" % (pair["name"], path, got, want))
-            both = {row[2]: (row[5], row[6]) for row in top}
             dest = {offset: pair_[0 if side == "original" else 1] for offset, pair_ in both.items()}
-            bound = [r for r in rec.get("bindings", []) + rec["relocations"] if "target" in r]
-            for r in bound:
-                if int(r["target"], 16) != dest[r["offset"]]:
-                    raise Failure("%s: %s binds offset %d to %s, the target reaches %#x"
-                                  % (pair["name"], path, r["offset"], r["target"], dest[r["offset"]]))
-            referents = rec.get("referents", [])
-            for offset, _, a, b in referents:
-                if (a, b) != both[offset]:
-                    raise Failure("%s: %s referent at %d is %#x/%#x" % (pair["name"], path, offset, a, b))
-            notes.append("%s: %s record %d (%s): %d relocations at the derived offsets and widths; %d bound "
-                         "targets and %d referent pairs equal to the derived destinations"
-                         % (pair["name"], path.split("/")[2], index, side, len(got), len(bound), len(referents)))
+            bound, slots = 0, 0
+            for r in owner.get("bindings", []) + rows:
+                for key in ("target", "address"):
+                    if key not in r:
+                        continue
+                    if r.get("offset") not in dest or address(r[key], key) != dest[r["offset"]]:
+                        raise Failure("%s: %s binds offset %s to %s, the target reaches %s"
+                                      % (pair["name"], path, r.get("offset"), r[key], dest.get(r.get("offset"))))
+                    bound += 1
+                    if "slot_value" in r:
+                        held = check.relative.get(dest[r["offset"]])
+                        if address(r["slot_value"], "slot_value") != held:
+                            raise Failure("%s: %s slot %s holds %s, not %s"
+                                          % (pair["name"], path, r[key], held, r["slot_value"]))
+                        slots += 1
+            referents = owner.get("referents", [])
+            for referent in referents:
+                if (not isinstance(referent, list) or len(referent) != 4
+                        or tuple(referent[2:]) != both.get(referent[0])):
+                    raise Failure("%s: %s referent %s is not the derived pair" % (pair["name"], path, referent))
+            notes.append("%s: %s (%s) cites %s, %s: %d relocations at the derived offsets and widths; %d bound "
+                         "destinations, %d GOT slot values and %d referent pairs equal to the derived ones"
+                         % (pair["name"], wid, side, "/".join(path.split("/")[2:]),
+                            "the record of %#x..%#x" % (va, va + size) if owner else "a relocation list",
+                            len(got), bound, slots, len(referents)))
     seen = set()
     for sa, sb, offset, width, kind, da, db, why in check.rows:
         if (sa, sb, offset) in seen:
@@ -254,8 +335,27 @@ def retarget(image, start, end, offset, destination):
     raise Failure("control field +%d not found" % offset)
 
 
-def controls(image):
-    """Each corruption must make derive() fail."""
+def moved_pointer(registry, wid, other):
+    """The registry with window wid's relocation pointer replaced by that of window other (another record)."""
+    windows = dict(registry.windows)
+    windows[wid] = copy.deepcopy(windows[wid])
+    windows[wid]["relocations"] = copy.deepcopy(windows[other]["relocations"])
+    return Registry(windows, registry.documents)
+
+
+def row_without_offset(registry, wid):
+    """The registry with the first relocation row of window wid's record missing its offset."""
+    reference = registry.windows[wid]["relocations"]
+    registry.resolve(reference["path"], [])
+    documents = dict(registry.documents)
+    documents[reference["path"]] = copy.deepcopy(registry.documents[reference["path"]])
+    changed = Registry(registry.windows, documents)
+    del changed.resolve(reference["path"], reference["pointer"])[0]["offset"]
+    return changed
+
+
+def controls(image, registry):
+    """Each corruption of the target or of the cited registry records must make derive() fail."""
     rows = []
     table = image.offset(0x927EFC)
     entry = int.from_bytes(image.blob[table:table + 4], "little", signed=True)
@@ -273,7 +373,18 @@ def controls(image):
             at = image.offset(va)
             blob[at:at + len(data)] = data
         try:
-            derive(Image(bytes(blob)))
+            derive(Image(bytes(blob)), registry)
+        except Failure as error:
+            rows.append("control %s: rejected (%s)" % (name, error))
+            continue
+        raise Failure("control %s was not detected" % name)
+    for name, changed in (
+            ("wrapper twin pointer moved to the validator entry's record",
+             moved_pointer(registry, "node115-xcopy-55fbb50", "node115-exchange-validator-action-2c77640")),
+            ("entry twin relocation row without an offset",
+             row_without_offset(registry, "node115-fp-action-dispatch-timed-cvalidator-560fa10"))):
+        try:
+            derive(image, changed)
         except Failure as error:
             rows.append("control %s: rejected (%s)" % (name, error))
             continue
@@ -286,12 +397,13 @@ def main():
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     image = load_image()
-    text, notes, check = derive(image)
+    registry = Registry.load()
+    text, notes, check = derive(image, registry)
     if args.write:
         TABLE.write_text(text)
     elif TABLE.read_text() != text:
         raise Failure("pairs.tsv differs from the derived table")
-    notes += controls(image)
+    notes += controls(image, registry)
     print("target %s" % SHA256)
     for note in notes:
         print(note)
