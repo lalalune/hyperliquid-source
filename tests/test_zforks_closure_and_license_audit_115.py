@@ -48,7 +48,7 @@ class TestZforksClosureAndLicenseAudit115(unittest.TestCase):
     def test_negative_controls_fail_closed(self):
         live = audit.build_audit(REPO_ROOT)
         caught = audit.run_negative_controls(live, REPO_ROOT)
-        self.assertEqual(len(caught), 7)
+        self.assertEqual(len(caught), 9)
 
 
 if __name__ == "__main__":
