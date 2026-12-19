@@ -37,8 +37,23 @@ class Ref:
 
 
 def _check_ref(ref):
+    # The payload is the modelled Ref: a fake object spelling
+    # owners/destroyed/name fed its own values into the release,
+    # and destroyed read by truthiness (0 spelled a live ref).
+    if type(ref) is not Ref:
+        raise ValueError("ref must be an exact Ref")
+    if type(ref.destroyed) is not bool:
+        raise ValueError("destroyed must be an exact bool")
     if type(ref.owners) is not int or ref.owners < 1 or ref.destroyed:
         raise ValueError(f"ref {ref.name!r} has no live owner to release")
+
+
+def _check_events(events):
+    # The event sink is a list (a subclass stays readable, as
+    # the pinned load-order trace reads through one): anything
+    # else crashed raw on append, after owners had moved.
+    if not isinstance(events, list):
+        raise ValueError("events must be a list")
 
 
 def release(ref, events):
@@ -46,6 +61,7 @@ def release(ref, events):
     if ref is None:
         return
     _check_ref(ref)
+    _check_events(events)
     ref.owners -= 1
     events.append(("release", ref.name))
     if ref.owners == 0:
@@ -74,6 +90,13 @@ class Node:
 
 
 def _check_node(node):
+    # The node is the modelled Node: a fake object spelling the
+    # slots walked the teardown as a node, and disposed read by
+    # truthiness (0 spelled a live node, "false" a disposed one).
+    if type(node) is not Node:
+        raise ValueError("node must be an exact Node")
+    if type(node.disposed) is not bool:
+        raise ValueError("disposed must be an exact bool")
     if node.disposed:
         raise ValueError(f"node {node.name!r} is already disposed")
     if type(node.heap_string) is not bool:
@@ -116,6 +139,7 @@ def _validate_tree(node):
 def dispose_node(node, events):
     """Dispose one node: release +0x48, free a heap string buffer, delete node."""
     _check_node(node)
+    _check_events(events)
     release(node.ref, events)
     if node.heap_string:
         events.append(("delete_string", (_qword("capacity", node.capacity) + 1) & MASK64))
@@ -131,6 +155,7 @@ def teardown(node, events):
     """
     if node is None:
         return
+    _check_events(events)
     _validate_tree(node)
 
     parents = []
