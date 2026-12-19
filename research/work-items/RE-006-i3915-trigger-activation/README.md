@@ -83,7 +83,11 @@ Observed rules (each visible in `vectors.tsv`):
 ## Controls
 
 - Named jumps (each changes the lines or stops the run when inverted): `0x58f1d8a` (owner found),
-  `0x58f1edb` (oid found), `0x58f2037` (tag 2), `0x58f2a12` (price check result).
+  `0x58f1edb` (oid found), `0x58f203b` (tag 2), `0x58f2a12` (price check result). Correction:
+  the first version named `0x58f2037`, the `cmp` before the tag-2 `jne`; `inverted()` refused
+  it inside the `try` and the refusal counted as a change, so that control was vacuous (see
+  [`RE-006-i3915-activation-twin`](../RE-006-i3915-activation-twin/README.md)). It now names
+  `0x58f203b`, which changes five of the seven probes, and a non-jump address fails.
 - Sweep: every executed conditional jump of `0x58f1c20`, inverted, over seven probe sequences.
   Of 61 jumps, 19 change lines, 27 only stop the run and 15 leave all seven probes unchanged (not
   shown equivalent; listed in `records.json`, `mutations.swept.unchanged`, with every per-jump
