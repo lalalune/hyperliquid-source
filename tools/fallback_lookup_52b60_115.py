@@ -45,6 +45,11 @@ MASK64 = (1 << 64) - 1
 def _ptr(value, name):
     # Pointer slots/returns are qwords: a wide-zero integer
     # spelling is null; opaque tokens pass through unchanged.
+    # A float spelling is neither: 0.0 is not the null qword and
+    # 1.0 hashes/compares equal to pointer 1, so it would alias
+    # a distinct slot instead of naming one.
+    if isinstance(value, float):
+        raise ValueError("%s is not a pointer value: %r" % (name, value))
     if isinstance(value, bool):
         raise ValueError("%s is not a pointer value: %r" % (name, value))
     if isinstance(value, int) and type(value) is not int:
@@ -81,10 +86,12 @@ def fallback_lookup(obj, query, index, callee):
     index &= MASK64
     if type(query) is int:
         query &= MASK64
-    elif isinstance(query, int):
-        # Bool and int-subclass spellings never reach the callee
-        # as the qword they claim to be.
+    elif isinstance(query, (int, float)):
+        # Bool, int-subclass and float spellings never reach the
+        # callee as the qword they claim to be.
         raise ValueError("query is not a pointer value: %r" % (query,))
+    if not callable(callee):
+        raise ValueError("callee is not callable")
     result = _ptr(callee(query, index), "callee result")
     if result is not None:
         return result
@@ -93,9 +100,22 @@ def fallback_lookup(obj, query, index, callee):
     # array, default and callee-result slots in this model.
     if _ptr(obj, "object") is None:
         raise ValueError("null object pointer")
+    # The object record is the documented plain dict, read only
+    # on this miss path: a list or string object crashes raw on
+    # its field read and a dict subclass spells the array and
+    # default slots it yields; a missing field keeps its
+    # KeyError, mirroring a fault.
+    if type(obj) is not dict:
+        raise ValueError("object must be an exact dict")
     array = _ptr(obj["array_0xd10"], "array")
     if array is None:
         raise ValueError("null array pointer at +0xd10")
+    # The pointer array at +0xd10 is the documented entry list:
+    # a dict aliases it by index, a string yields its characters
+    # as entries, a tuple aliases the list shape, and a list
+    # subclass spells the entry it yields.
+    if type(array) is not list:
+        raise ValueError("array must be an exact list")
     # A masked -1 is the maximum qword: out of range, raising
     # IndexError from the list rather than wrapping to the end.
     entry = _ptr(array[index], "array entry")
