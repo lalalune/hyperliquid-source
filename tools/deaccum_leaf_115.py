@@ -24,6 +24,15 @@ def _flag(value):
     return value & 0xFF
 
 
+def _exact_dict(value, name):
+    # The counter/element records are plain dicts: a dict
+    # subclass can lie through __getitem__/__contains__ about
+    # the flag byte and counters the leaf reads and stores.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
 def deaccumulate(base, element):
     """Apply the leaf to base counters for one element.
 
@@ -36,6 +45,7 @@ def deaccumulate(base, element):
     Raises KeyError when a required field is absent, so a caller
     cannot silently model a partially known object.
     """
+    _exact_dict(element, "element")
     if "b5" not in element:
         raise KeyError("element is missing b5")
     # The flag byte gates the whole update: a zero byte returns
@@ -43,6 +53,7 @@ def deaccumulate(base, element):
     # presence is only required on the taken arm below.
     if _flag(element["b5"]) == 0:
         return False
+    _exact_dict(base, "base")
     for field in ("fb0", "fb8", "fc0"):
         if field not in base:
             raise KeyError("base is missing %s" % field)
@@ -70,12 +81,14 @@ def deaccumulate_from_obj(obj, element):
     convention). The element mapping is the same as deaccumulate's.
     Returns True when the update applied, False on a zero flag byte.
     """
+    _exact_dict(element, "element")
     if "b5" not in element:
         raise KeyError("element is missing b5")
     # Same gate as deaccumulate: a zero flag byte reads no obj
     # counter fields either.
     if _flag(element["b5"]) == 0:
         return False
+    _exact_dict(obj, "obj")
     for field in ("ff0", "ff8", "1000"):
         if field not in obj:
             raise KeyError("obj is missing %s" % field)
