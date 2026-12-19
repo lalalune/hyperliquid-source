@@ -7,6 +7,7 @@
 
 pub mod contracts;
 pub mod deposit_votes;
+pub mod dvp;
 pub mod eth_event;
 pub mod finalize_set;
 pub mod finalize_vote;

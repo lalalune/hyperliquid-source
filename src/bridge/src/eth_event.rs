@@ -152,7 +152,7 @@ pub fn encode_0x_hex(bytes: &[u8]) -> String {
     out
 }
 
-fn put_str(out: &mut Vec<u8>, bytes: &[u8]) {
+pub(crate) fn put_str(out: &mut Vec<u8>, bytes: &[u8]) {
     let len = bytes.len();
     if len < 32 {
         out.push(0xa0 | (len as u8));
@@ -167,6 +167,19 @@ fn put_str(out: &mut Vec<u8>, bytes: &[u8]) {
         out.extend_from_slice(&(len as u32).to_be_bytes());
     }
     out.extend_from_slice(bytes);
+}
+
+/// MessagePack array header (fixarray, array 16, array 32), as rmp `write_array_len`.
+pub(crate) fn put_array_len(out: &mut Vec<u8>, len: u32) {
+    if len < 16 {
+        out.push(0x90 | len as u8);
+    } else if len < 0x1_0000 {
+        out.push(0xdc);
+        out.extend_from_slice(&(len as u16).to_be_bytes());
+    } else {
+        out.push(0xdd);
+        out.extend_from_slice(&len.to_be_bytes());
+    }
 }
 
 fn put_uint(out: &mut Vec<u8>, value: u64) {

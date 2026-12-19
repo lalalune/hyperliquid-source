@@ -1,0 +1,87 @@
+//! MessagePack bytes of the Bridge2 `dvp` member (state +0x60) on node #115.
+//!
+//! Grounded in `research/work-items/RE-011-i3917-bridge-dvp-rmp`: the state serializer `0x44d2370`
+//! writes the key `dvp` and calls the sequence writer `0x413b940` with state +0x60 (`0x44d259c`).
+//! `0x413b940` writes an array header with the element count, then every 80-byte record in logical
+//! deque order (the slice from the head, then the wrapped slice). Each record is a two-element tuple
+//! (`0x41abee0`): the time stored at record +0 and the `EthEventId` stored at record +0x10. The time
+//! is written as one string, the chrono `NaiveDate` Debug text, `T`, and the `NaiveTime` Debug text
+//! (`0x41b0a80`). The tuple header is `0x92` in both serializer modes. Only the `EthEventId` changes
+//! between the named (map) and compact (array) modes.
+
+use std::collections::VecDeque;
+use std::fmt::Write;
+
+use crate::eth_event::{put_array_len, put_str};
+use crate::{BridgeTime, EthEventId};
+
+/// One `dvp` record: the time at record +0 and the event id at record +0x10 (80 bytes in #115).
+pub type DvpRecord = (BridgeTime, EthEventId);
+
+/// Days before each month in a common year and in a leap year.
+const MONTH_STARTS: [[u32; 13]; 2] = [
+    [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365],
+    [0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335, 366],
+];
+
+/// Text #115 writes for a time: the date word is the chrono 0.4.38 packed date (`year << 13 |
+/// ordinal << 4 | flags`, flag bit 8 marks a common year), then seconds of the day and the
+/// fraction (a fraction of at least 10^9 is a leap second). `None` when the words do not hold a
+/// time of day or an ordinal of that year; #115 never stores such a value.
+pub fn time_text(time: &BridgeTime) -> Option<String> {
+    let packed = time.days_or_signed;
+    let year = packed >> 13;
+    let ordinal = ((packed >> 4) & 0x1ff) as u32;
+    let starts = &MONTH_STARTS[usize::from(packed & 8 == 0)];
+    if ordinal == 0 || ordinal > starts[12] || time.secs >= 86_400 || time.nanos >= 2_000_000_000 {
+        return None;
+    }
+    let month = starts.iter().rposition(|&start| start < ordinal)?;
+    let day = ordinal - starts[month];
+    let mut text = String::with_capacity(32);
+    if (0..=9999).contains(&year) {
+        write!(text, "{year:04}").ok()?;
+    } else {
+        write!(text, "{year:+05}").ok()?;
+    }
+    let (second, nanos) = if time.nanos >= 1_000_000_000 {
+        (time.secs % 60 + 1, time.nanos - 1_000_000_000)
+    } else {
+        (time.secs % 60, time.nanos)
+    };
+    write!(
+        text,
+        "-{:02}-{:02}T{:02}:{:02}:{:02}",
+        month + 1,
+        day,
+        time.secs / 3600,
+        time.secs / 60 % 60,
+        second
+    )
+    .ok()?;
+    if nanos == 0 {
+    } else if nanos % 1_000_000 == 0 {
+        write!(text, ".{:03}", nanos / 1_000_000).ok()?;
+    } else if nanos % 1_000 == 0 {
+        write!(text, ".{:06}", nanos / 1_000).ok()?;
+    } else {
+        write!(text, ".{nanos:09}").ok()?;
+    }
+    Some(text)
+}
+
+/// Append the `dvp` value as `0x413b940` writes it (`named` is the serializer's struct-map flag).
+/// `None` when a time has no text (see [`time_text`]); `out` is then left unchanged. Counts above
+/// `u32::MAX` take another path in #115 (an owned buffer); they are not modelled and refused.
+pub fn encode_dvp_msgpack(records: &VecDeque<DvpRecord>, named: bool, out: &mut Vec<u8>) -> Option<()> {
+    let count = u32::try_from(records.len()).ok()?;
+    let mut bytes = Vec::with_capacity(5 + records.len() * 192);
+    put_array_len(&mut bytes, count);
+    for (time, event) in records {
+        bytes.push(0x92);
+        put_str(&mut bytes, time_text(time)?.as_bytes());
+        event.encode_msgpack(named, &mut bytes);
+    }
+    out.extend_from_slice(&bytes);
+    Some(())
+}

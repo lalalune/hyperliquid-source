@@ -1,0 +1,39 @@
+$ python3 research/work-items/RE-011-i3917-bridge-dvp-rmp/verify.py
+oracle.tsv rows 142 sha256 8537b15692556393905dcdd4ae655bcad83ded9449b2d13637ad167f866d3e08
+functions.tsv rows 28 sha256 acb4f21b4e406c646c12516b5f06c65354626827448689cf130d13338b9b1140
+controls.tsv rows 4 sha256 4fc3c3b40ce16f3f8dd3acef83d699727fa93f2c92c7265ec8420ec76c3613a9
+controls:
+0x413baa6	50->48	first-slice record stride 0x50 -> 0x48	changed=0	stopped=48	of=130
+0x413bb00	50->48	wrapped-slice record stride 0x50 -> 0x48	changed=0	stopped=48	of=130
+0x413b96f	43->42	head normalisation cmovae -> cmovb	changed=0	stopped=130	of=130
+0x41ac060	10->18	event id at record +0x10 -> +0x18	changed=0	stopped=130	of=130
+0x41b0af2	54->20	date/time separator 'T' -> ' '	changed=130	stopped=0	of=130
+ok
+$ cd src/bridge && cargo +1.95.0 test --offline --locked --test dvp_rmp_emulated --test state_machine
+     Running tests/dvp_rmp_emulated.rs (../../work/target-bridge/debug/deps/dvp_rmp_emulated-5e13a97e2dff90b3)
+test date_text_agrees_with_the_generator_calendar ... ok
+test controls_are_told_apart_by_the_oracle ... ok
+test times_outside_the_chrono_domain_have_no_text ... ok
+test every_row_matches_interpreted_115_bytes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_machine.rs (../../work/target-bridge/debug/deps/state_machine-1adcfbca2b2014e9)
+test bridge2_field_offsets_match_node115_serializer_layout ... ok
+test quorum_strict_two_thirds_and_u128_overflow_boundaries ... ok
+test a_finished_deposit_is_credited_once ... ok
+test validator_epoch_crossing_after_reweight ... ok
+test validator_set_signing_finalization_and_pruning_match_node115 ... ok
+test withdrawal_request_signing_adversarial_errors_and_finalization ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+# Rust mutations of src/bridge/src/dvp.rs (each run: cargo +1.95.0 test --offline --locked --test dvp_rmp_emulated)
+# 1: leap second kept in second 59 (s/time.secs % 60 + 1/time.secs % 60/)
+test every_row_matches_interpreted_115_bytes ... FAILED
+test controls_are_told_apart_by_the_oracle ... FAILED
+# 2: no millisecond form (s/nanos % 1_000_000 == 0/false/)
+test every_row_matches_interpreted_115_bytes ... FAILED
+# 3: event id always compact (s/event.encode_msgpack(named,/event.encode_msgpack(false,/)
+test every_row_matches_interpreted_115_bytes ... FAILED
+test controls_are_told_apart_by_the_oracle ... FAILED
+# 4: years above 9999 without the + sign (s/if (0..=9999).contains(&year)/if year >= 0/)
+test date_text_agrees_with_the_generator_calendar ... FAILED
+test every_row_matches_interpreted_115_bytes ... FAILED
+# restored: test result: ok. 4 passed; 0 failed
