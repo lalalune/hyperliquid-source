@@ -1,0 +1,97 @@
+{
+  "schema": "re009-exchange-rmp-writer-cases-v1",
+  "status": "frozen_not_run",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "executed_count": 0,
+  "not_run_count": 12,
+  "blocked_by": [
+    "target_artifact_is_git_lfs_pointer_not_hydrated",
+    "target_execution_not_approved"
+  ],
+  "cases": [
+    {
+      "id": "rmp-state-01-outer-inner-map-headers",
+      "status": "not_run",
+      "question": "With options bytes 00 04 00 01 and normal capacity, does 0x3c13960 emit outer map header 81, the exchange key, and inner map16 header de003b, and how do capacity boundaries change this?",
+      "inputs_to_construct": ["Options bytes 00 04 00 01 followed by zero", "Empty buffer with front and back capacity boundaries"],
+      "observation_fields": ["emitted header bytes and order", "map-header helper calls", "buffer pointer, length and capacity"]
+    },
+    {
+      "id": "rmp-state-02-exchange-key-writer",
+      "status": "not_run",
+      "question": "Which string-writer helper receives the exact exchange literal bytes from 0x3c13960, and how are nonzero helper results propagated?",
+      "inputs_to_construct": ["Normal outer-map options", "String-writer stub returning Ok then each observed failure shape"],
+      "observation_fields": ["literal address and length arguments", "call site and destination", "result branch"]
+    },
+    {
+      "id": "rmp-state-03-options-named-flag-one",
+      "status": "not_run",
+      "question": "When options byte +0xb is one, does 0x3c13960 emit named inner fields and preserve that flag across helper returns?",
+      "inputs_to_construct": ["Options with +0xb equal to one", "Deterministic state object", "Helper sentinel-return sequence"],
+      "observation_fields": ["flag reads and writes", "named-versus-positional markers", "first branch divergence"]
+    },
+    {
+      "id": "rmp-state-04-options-named-flag-zero",
+      "status": "not_run",
+      "question": "When options byte +0xb is zero, which outer and inner headers and field-name or positional encodings does 0x3c13960 emit?",
+      "inputs_to_construct": ["Options with +0xb equal to zero", "Same deterministic state object as flag-one fixture"],
+      "observation_fields": ["header bytes", "field-name call presence", "result marker and buffer length"]
+    },
+    {
+      "id": "rmp-state-05-complete-field-order",
+      "status": "not_run",
+      "question": "What is the complete ordered list of the 59 inner field names and dereferenced input offsets on the successful named path?",
+      "inputs_to_construct": ["State with distinguishable values for every field", "Literal-name and offset access trace"],
+      "observation_fields": ["ordered string bytes and lengths", "input offset per field", "count reconciliation to 59"]
+    },
+    {
+      "id": "rmp-state-06-known-field-offsets",
+      "status": "not_run",
+      "question": "Do the ten recorded named fields match their operand offsets and inferred value types across boundary values?",
+      "inputs_to_construct": ["Variations of cls, spot_infos, token_infos, canonical_tokens2, allow_duplicate_token_names, fee_schedule, unrewarded_users, user_states, user_to_main_agent, address_to_nonce_set"],
+      "observation_fields": ["dereferenced offset", "value-callee argument pointer", "encoded field bytes"]
+    },
+    {
+      "id": "rmp-state-07-map-header-growth-error",
+      "status": "not_run",
+      "question": "How do map-header helper 0x3d4f6d0 and marker packer 0x3d52310 behave on growth and error-result stores, and how does 0x3c13960 propagate each failure?",
+      "inputs_to_construct": ["Capacities forcing growth before outer, inner and packed markers", "Success, short-write and sentinel header results"],
+      "observation_fields": ["growth requests and reallocations", "error-result store", "returned result words and branch"]
+    },
+    {
+      "id": "rmp-state-08-first-field-failure",
+      "status": "not_run",
+      "question": "When the first inner field writer fails, where does 0x3c13960 stop, what result words return, and are remaining fields skipped?",
+      "inputs_to_construct": ["First field writer returning each failure shape", "Buffer prepopulated with sentinel bytes"],
+      "observation_fields": ["result registers and stack words", "remaining field call count", "partial buffer bytes and length"]
+    },
+    {
+      "id": "rmp-state-09-child-writer-dispatch",
+      "status": "not_run",
+      "question": "Which direct callees of 0x3c13960 are registered child writers or helpers, which remain unregistered, and in what order are they called?",
+      "inputs_to_construct": ["Successful path with all direct callees instrumented", "Failure-at-each-callee fixtures"],
+      "observation_fields": ["ordered call sites and destinations", "registered versus unregistered status", "branch after each call"]
+    },
+    {
+      "id": "rmp-state-10-buffer-capacity-state",
+      "status": "not_run",
+      "question": "Does 0x3c13960 keep buffer pointer, length and capacity valid across growth and failure exits, and what ownership does the caller receive?",
+      "inputs_to_construct": ["Repeated growth and near-overflow capacities", "Error injected after successful growth"],
+      "observation_fields": ["Vec three-word state at call boundaries and exits", "allocation and deallocation calls", "ownership on success and failure"]
+    },
+    {
+      "id": "rmp-state-11-caller-and-reachability",
+      "status": "not_run",
+      "question": "Is 0x422ed40 the only direct caller of 0x3c13960, and what static paths lead from the state.rs writer call sites to it?",
+      "inputs_to_construct": ["Full aligned-transfer call census", "Paths from recorded callers 0x2ae4f3f and 0x2cdf03b"],
+      "observation_fields": ["all call sites resolving to 0x3c13960", "direct and transitive paths", "entry reachability or open boundary"]
+    },
+    {
+      "id": "rmp-state-12-success-result-cleanup",
+      "status": "not_run",
+      "question": "Does successful serialization return marker 0x8000000000000004 with a valid buffer, and what cleanup occurs in 0x3c13960 and caller 0x422ed40?",
+      "inputs_to_construct": ["Nontrivial successful serialization", "Failure immediately before success return", "Caller tracking returned Vec words"],
+      "observation_fields": ["result words to 0x422ed40", "buffer ownership handoff and free sites", "caller wrapper or write branch"]
+    }
+  ]
+}
