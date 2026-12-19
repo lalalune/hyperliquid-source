@@ -1,0 +1,24 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-box-new-uninit/census.py --build ../../tmp/vendored-crates-p13/b/bn-1
+built codegen-units 16 objects 27
+built codegen-units 1 objects 23
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-box-new-uninit/census.py --build ../../tmp/vendored-crates-p13/b/bn-2
+built codegen-units 16 objects 27
+built codegen-units 1 objects 23
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-box-new-uninit/census.py --write ../../tmp/vendored-crates-p13/b/bn-1 ../../tmp/vendored-crates-p13/b/bn-2
+2 identical builds; excluded {}
+verified {"fdes": 3, "bytes": 132, "raw_equal_bytes": 108, "shapes": 1, "by_crate": {"alloc": [3, 132]}}
+$ objdump -dr <harness cgu1 object holding box_new_uninit> (relocation lines of that function)
+f: R_X86_64_GOTPCREL _rjem_malloc-0x4
+28: R_X86_64_GOTPCREL _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error-0x4
+$ GOT slots read by the two indirect calls of each node window (.rela.dyn R_X86_64_RELATIVE addends)
+0x2b7b820 +13 GOT slot 0x64df480 -> R_X86_64_RELATIVE 0x6355830
+0x2b7b820 +38 GOT slot 0x64df490 -> R_X86_64_RELATIVE 0x141e251
+0x37be1f0 +13 GOT slot 0x64df480 -> R_X86_64_RELATIVE 0x6355830
+0x37be1f0 +38 GOT slot 0x64df490 -> R_X86_64_RELATIVE 0x141e251
+0x543bf40 +13 GOT slot 0x64df480 -> R_X86_64_RELATIVE 0x6355830
+0x543bf40 +38 GOT slot 0x64df490 -> R_X86_64_RELATIVE 0x141e251
+$ registered node115 windows at the two GOT targets
+0x6355830 node115-native-w3-tls-0315 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc
+0x141e251 node115-reserve-failure-141e251 alloc::alloc::handle_alloc_error
