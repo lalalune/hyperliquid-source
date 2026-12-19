@@ -303,6 +303,53 @@ def test_native_width_exactness():
         raise AssertionError("bool dispatch return accepted")
 
 
+def test_dispatch_exception_still_releases():
+    # The acquire/release pair wraps the dispatch on the
+    # first-byte-zero path: a dispatch callee that raises must
+    # still see the matching release, with the same argument.
+    calls, lookup, dispose, produce, acquire, _dispatch, release = \
+        harness(LookupResult(0, 7))
+
+    def dispatch(target, lookup_value, third, fourth):
+        calls.append(("dispatch-callee", target))
+        raise RuntimeError("dispatch failed")
+
+    try:
+        run(0x1000, "obj", 7, FourthStruct(None),
+            lookup, dispose, produce, acquire, dispatch, release)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("dispatch exception swallowed")
+    check("release runs when dispatch raises",
+          calls == [("acquire-callee", 0x1700),
+                    ("dispatch-callee", "target-8d8"),
+                    ("release-callee", 0x1700)])
+
+
+def test_dispose_relink_cycle_refused():
+    # Dispose may relink the chain (the link is re-read after it),
+    # but relinking back to a node already torn down must refuse
+    # with ModelError instead of tearing it down forever.
+    inline = ChainString("inline", 0, inline=True)
+    head = ChainNode(None, "first", inline, inline)
+    fourth = FourthStruct(head)
+    seen = []
+    def dispose(argument):
+        seen.append(argument)
+        head.next_node = head
+    _, lookup, _, _, acquire, dispatch, release = harness(None)
+    args = (0x1000, "obj", 7, fourth, lookup, dispose,
+            lambda obj: ProduceResult(1), acquire, dispatch, release)
+    try:
+        run(*args)
+    except ModelError:
+        pass
+    else:
+        raise AssertionError("dispose-created cycle not refused")
+    check("cycle node disposed once", seen == ["first"])
+
+
 def main():
     test_empty_chain_flag_zero()
     test_chain_teardown_order_and_sso()
@@ -313,8 +360,10 @@ def main():
     test_first_byte_and_field28_read_at_native_width()
     test_null_inputs_raise()
     test_teardown_reloads_link_and_clears_head_before_produce()
+    test_dispose_relink_cycle_refused()
     test_saved_address_and_return_register_widths()
     test_native_width_exactness()
+    test_dispatch_exception_still_releases()
     print("ALL MODEL TESTS PASSED")
 
 
