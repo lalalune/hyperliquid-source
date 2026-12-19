@@ -9,12 +9,12 @@ Status: partial. No gate is claimed.
 
 | Metric | Value |
 | --- | ---: |
-| Target FDEs examined (`targets.json`) | 6 |
-| Windows registered here | 5 (10,550 bytes) |
-| Equal outside relocation fields | 10,070 of 10,070 bytes |
-| Raw-equal bytes, relocation fields included | 10,126 |
-| Distinct compiled bodies | 2 |
-| Relocation fields, each bound (table below) | 120 |
+| Target FDEs examined (`targets.json`) | 8 |
+| Windows registered here | 7 (16,200 bytes) |
+| Equal outside relocation fields | 15,384 of 15,384 bytes |
+| Raw-equal bytes, relocation fields included | 15,468 |
+| Distinct compiled bodies | 3 |
+| Relocation fields, each bound (table below) | 204 |
 | Rejected | 1 (0x2524320) |
 
 The windows are in `research/byte-windows/dep-json-nested-l1map-seq.json`. All numbers are in `offline.log`.
@@ -23,7 +23,8 @@ Question
 --------
 
 Which source gives the 2,110-byte `Serializer::collect_seq` functions of shapes 213a331c00 (0x25217f0, 0x2529130,
-0x500ba90, 0x5055050) and c1fc52804c (0x2524320, 0x50013d0)?
+0x500ba90, 0x5055050) and c1fc52804c (0x2524320, 0x50013d0), and the 2,825-byte ones of shape 09ed75082e
+(0x25303e0, 0x500af80)?
 
 Observations
 ------------
@@ -46,11 +47,12 @@ Observations
 
 | Field | Requirement | Count |
 | --- | --- | ---: |
-| memcpy GOT slot | GLOB_DAT relocation for `memcpy` | 5 |
-| overflow panic GOT slot | RELATIVE value is the add or sub overflow panic | 10 |
-| panic `Location` | same line and column in serde_json `src/ser.rs` | 10 |
-| RawVec grow, string writers and the inner `collect_seq` | target callee FDE equals the compiled callee outside that callee's relocation fields | 85 |
-| hex `serialize_raw`, B-tree `Iter::next` | callee is a registered window of that function; for `next` the node `len`/`parent_idx` offsets are equal | 10 |
+| memcpy GOT slot | GLOB_DAT relocation for `memcpy` | 23 |
+| overflow panic GOT slot | RELATIVE value is the add or sub overflow panic | 14 |
+| zmij GOT slot (0x64e13d0) | RELATIVE value is the registered `write_to_zmij_buffer` window 0x5d0e4c0, and that FDE equals the compiled 945-byte callee | 2 |
+| panic `Location` | same line and column in serde_json `src/ser.rs` | 14 |
+| RawVec grow, string writers, itoa and the inner `collect_seq` | target callee FDE equals the compiled callee outside that callee's relocation fields | 139 |
+| hex `serialize_raw`, B-tree `Iter::next` | callee is a registered window of that function; for `next` the node `len`/`parent_idx` offsets are equal | 12 |
 
 | Window | Inner `collect_seq` callee (equal to compiled) | Compiled body | Replaces copy entry |
 | --- | --- | --- | --- |
@@ -59,10 +61,25 @@ Observations
 | 0x500ba90 | 0x50099e0 | `Iter<User, L1Map<TwapId, TwapState<M>>>` | node115-dcopy-500ba90 |
 | 0x5055050 | 0x504b7b0 | `Iter<User, L1Map<TwapId, TwapState<M>>>` | node115-dcopy-5055050 |
 | 0x50013d0 | 0x50302c0 | `Iter<User, L1Map<Token, Wei>>` | node115-xcopy-50013d0 |
+| 0x25303e0 | none (elements written inline) | `Iter<Perp, Vec<f64>>` | none (not registered before) |
+| 0x500af80 | none (elements written inline) | `Iter<Perp, Vec<f64>>` | none (not registered before) |
 
 `TwapState<PerpMarket>` and `TwapState<SpotMarket>` compile to the same bytes; the record lists the second as an
 equivalent body.
 
+* Shape 09ed75082e (added in run 5 of p09) is the harness's `FundingTracker.asset_to_premiums:
+  L1Map<Perp, Vec<f64>>` writer: each pair is `[asset, [f64, ...]]`, the u64 key through itoa and each float through
+  zmij. With the harness as it is, the body is equal except one call: the build calls `zmij::write::<f64>` directly
+  (`e8`, 5 bytes), the node calls `<f64 as zmij::private::Sealed>::write_to_zmij_buffer` through the GOT slot
+  0x64e13d0 (`ff 15`, 6 bytes). The following code is one byte off until a padding nop absorbs it, so
+  only 2,540 of 2,657 bytes outside relocation fields are equal (`compare.py --probe-default-zmij`, in `offline.log`). In the default zmij split, `write::<f64>` (945 bytes)
+  and the 5-byte `write_to_zmij_buffer` jump land in different units, and ThinLTO inlines the jump into the
+  caller. The node's registered `write_to_zmij_buffer` at 0x5d0e4c0 is itself 945 bytes, so there `write` was
+  inlined into it. `compare.py` therefore adds `[profile.release.package.zmij] codegen-units = 1` to the copied
+  harness. The compiled 945-byte `write_to_zmij_buffer` then equals 0x5d0e4c0 outside its relocation fields, and
+  both 2,825-byte writers are equal at every byte outside relocation fields. Adding this profile entry leaves the
+  five earlier bodies unchanged (same digests in `bodies.json`). The node's zmij unit count is inferred from this
+  one function; other settings that keep `write` in the same unit would give the same bytes.
 * Rejected: 0x2524320 is equal outside relocations, but its inner callee 0x2565080 (1,984 bytes) is not equal to the
   compiled `collect_seq<Iter<Token, Wei>>`. Its inner map has 16-byte pairs of some other type. It keeps its
   existing `node115-dcopy-2524320` entry.
@@ -88,6 +105,7 @@ Run from the repository root (Linux x86-64, rustc 1.95.0, Python 3):
 ```sh
 p=research/work-items/RE-002-node115-json-nested-l1map-seq
 python3 -B $p/compare.py --check work/nested-d   # rebuild, must equal bodies.bin and bodies.json
+python3 -B $p/compare.py --probe-default-zmij work/nested-z   # negative control: default zmij split
 python3 -B $p/compare.py --match                 # rewrites windows.json; must be unchanged
 python3 tools/run_tests.py --only tests/test_json_nested_l1map_seq_115.py
 (cd $p && sha256sum -c MANIFEST.sha256)

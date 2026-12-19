@@ -38,6 +38,12 @@ CRATE = 'trading_state_encoders_one'
 HARNESS = ROOT / 'research/work-items/RE-002-node115-trading-state-encoders/harness'
 UNITS = '24'
 NESTED = 'collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<'
+# FundingTracker.asset_to_premiums: an L1Map of Vec<f64> written through zmij.
+PREMIUMS = 'collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::exch::Perp, alloc::vec::Vec<f64>>>'
+# zmij in one codegen unit keeps write::<f64> inside the 945-byte write_to_zmij_buffer, as in the node (0x5d0e4c0),
+# so ThinLTO does not import the wrapper and the writer calls it through the GOT.
+ZMIJ = '\n[profile.release.package.zmij]\ncodegen-units = 1\n'
+ZMIJ_WRITE = '<f64 as zmij::private::Sealed>::write_to_zmij_buffer'
 ARM = 'Entries::Large(e) => e.next()'
 TREE = '''
 // Only the large-map arm calls out (#115 calls the B-tree Iter::next out of line).
@@ -133,21 +139,25 @@ def harness_digest():
     return h.hexdigest()
 
 
-def prepare(copy):
+def prepare(copy, zmij=True):
     """Copy the harness, point its relative path dependencies at this checkout and add the tree_next wrapper."""
     shutil.copytree(HARNESS, copy, ignore=shutil.ignore_patterns('target'))
     for m in copy.rglob('Cargo.toml'):
         origin = HARNESS / m.relative_to(copy).parent
         m.write_text(re.sub(r'path = "(\.\./\.\./[^"]+)"', lambda x: 'path = "%s"' % (origin / x[1]).resolve(), m.read_text()))
+    top = copy / 'Cargo.toml'
+    text = top.read_text()
+    require(text.count('lto = "thin"\n') == 1 and 'package.zmij' not in text, 'harness profile')
+    top.write_text(text.replace('lto = "thin"\n', 'lto = "thin"\n' + (ZMIJ if zmij else '')))
     it = copy / 'l/src/l1_map.rs'
     text = it.read_text()
     require(text.count(ARM) == 1, 'L1Map iterator arm')
     it.write_text(text.replace(ARM, 'Entries::Large(e) => tree_next(e)') + TREE)
 
 
-def build(out):
+def build(out, zmij=True):
     require(not out.exists(), 'build directory must not exist')
-    prepare(out / 'harness')
+    prepare(out / 'harness', zmij)
     env = dict(os.environ, CARGO_TARGET_DIR=str(out / 'target'), CARGO_INCREMENTAL='0', CARGO_PROFILE_RELEASE_CODEGEN_UNITS=UNITS,
                RUSTFLAGS='-Csave-temps -Csymbol-mangling-version=v0')
     subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--target', 'x86_64-unknown-linux-gnu',
@@ -166,7 +176,7 @@ def build(out):
                             locs[s] = loc
                             break
     dem = demangle(set(funcs) | {r[3] for _, rels in funcs.values() for r in rels})
-    top = [n for n in funcs if 'PrettyFormatter> as serde_core::ser::Serializer>::' + NESTED in dem[n]]
+    top = [n for n in funcs if any('PrettyFormatter> as serde_core::ser::Serializer>::' + w in dem[n] for w in (NESTED, PREMIUMS))]
     # A wrapper that is only a jump to another function stands for that function.
     final = {}
     for n, (body, rels) in funcs.items():
@@ -255,7 +265,12 @@ def bind(t, start, body, code, index, registered):
         sym, ok, bound = r['symbol'], False, None
         if r['kind'] == 9:
             kind, dyn, add = t.rela.get(d, (0, 0, 0))
-            if sym == 'memcpy':
+            if sym == ZMIJ_WRITE:
+                w = registered.get(add) if kind == 8 else None
+                c = index[sym][0] if index.get(sym) else None
+                ok = bool(w and c) and 'write_to_zmij_buffer' in w['label'] and t.fde.get(add) == add + c['length'] and compare(code(c), t.read(add, c['length']), strip(c))['relocation_qualified']
+                bound = 'RELATIVE %#x, registered %s, equals compiled callee' % (add, w['id'] if w else None)
+            elif sym == 'memcpy':
                 ok = kind == 6 and t.dyn(dyn) == 'memcpy'
                 bound = 'GLOB_DAT memcpy'
             else:
@@ -385,6 +400,7 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--build', type=Path)
     cli.add_argument('--check', type=Path)
+    cli.add_argument('--probe-default-zmij', type=Path, help='negative control: build without the zmij profile entry')
     cli.add_argument('--match', action='store_true')
     cli.add_argument('--register', action='store_true')
     a = cli.parse_args()
@@ -397,6 +413,20 @@ def main():
             require((HERE / 'bodies.bin').read_bytes() == blob and (HERE / 'bodies.json').read_bytes() == meta, 'rebuild differs')
         print('bodies.bin', len(blob), digest(blob))
         print('bodies.json', digest(meta))
+    if a.probe_default_zmij:
+        blob, meta = build(a.probe_default_zmij.resolve(), zmij=False)
+        t = Target()
+        for c in json.loads(meta)['bodies']:
+            if c['writer'] and 'Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::' + PREMIUMS in c['name']:
+                body = blob[c['offset']:c['offset'] + c['length']]
+                for start in (0x25303e0, 0x500af80):
+                    if len(body) != t.fde[start] - start:
+                        print('default zmij split: %#x target %d bytes, compiled %d bytes' % (start, t.fde[start] - start, len(body)))
+                        continue
+                    res = compare(body, t.read(start, t.fde[start] - start), strip(c))
+                    print('default zmij split: %#x target %d bytes, compiled %d bytes, relocation_qualified %s, equal outside relocations %d of %d' % (
+                        start, t.fde[start] - start, len(body), res['relocation_qualified'], res['equal_non_relocation_bytes'], res['non_relocation_bytes']))
+                print('zmij callees:', sorted({r['symbol'] for r in c['relocations'] if 'zmij' in r['symbol']}))
     if a.match or a.register:
         records, blob = match()
         if a.register:
