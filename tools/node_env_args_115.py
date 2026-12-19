@@ -62,6 +62,8 @@ class Case:
 # ---- the written rule list -------------------------------------------------------------------------------------------------------
 
 def utf8_error(data):
+    if type(data) is not bytes:
+        raise ValueError('utf8_error requires exact bytes data')
     """Rust str::from_utf8 rule: (valid_up_to, error_len) with error_len None for a truncated tail, or None when valid."""
     i, n = 0, len(data)
     while i < n:
@@ -359,9 +361,13 @@ def spec_run(case):
 
 class Lcg:
     def __init__(self, seed):
+        if type(seed) is not int:
+            raise ValueError('Lcg requires exact int seed')
         self.state = seed & MASK[8]
 
     def next(self, bound):
+        if type(bound) is not int:
+            raise ValueError('Lcg.next requires exact int bound')
         self.state = (self.state * 6364136223846793005 + 1442695040888963407) & MASK[8]
         return (self.state >> 33) % bound
 
@@ -450,6 +456,8 @@ def validate_edge_cases():
 
 
 def case_stream(total, seed=0x115A9C5):
+    if type(total) is not int or type(seed) is not int:
+        raise ValueError('case_stream requires exact int total/seed')
     """Yield `total` cases: a fixed prefix of three kinds, then boundary validator cases, then the mixed random tail."""
     rng = Lcg(seed)
     produced = 0
@@ -492,6 +500,8 @@ def digest_of(value):
 
 
 def spec_variant(case, variant):
+    if type(variant) is not str:
+        raise ValueError('spec_variant requires exact str variant')
     """The rule list with one deliberately wrong rule; every variant must disagree with the evaluator somewhere."""
     global utf8_error
     saved = utf8_error
@@ -536,6 +546,8 @@ def spec_variant(case, variant):
 
 
 def variant_utf8(data, variant):
+    if type(data) is not bytes or type(variant) is not str:
+        raise ValueError('variant_utf8 requires exact bytes data and str variant')
     i, n = 0, len(data)
     while i < n:
         b = data[i]
@@ -703,6 +715,8 @@ def analyse(image):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     image = result["image"]
     table = result["table"]
     files = {}
