@@ -1,10 +1,10 @@
 # RE-007 #3920 · dex-registry function inventory and `total_function_windows` bound
 
 Component `dex-registry`, Linux x86-64 node #115, SHA-256
-`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `a24933b007`.
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `a189075291`.
 
 This packet decides **every** candidate function of the registry by fixed rules and **narrows**
-`total_function_windows` to **635..647**. It compares no bodies, registers no window, and does not
+`total_function_windows` to **641..643**. It compares no bodies, registers no window, and does not
 set `total_function_windows` or any gate in `research/progress.json`.
 
 ## Why a new inventory
@@ -26,7 +26,7 @@ first-party registry with that evidence.
 
 ## Method (`verify.py`, output pinned in [inventory.json](inventory.json))
 
-Candidates (1,206): RE-001 owners rows owned by `dex-registry` (`proved` and `lead`), the scope-closure callee
+Candidates (1,216): RE-001 owners rows owned by `dex-registry` (`proved` and `lead`), the scope-closure callee
 rows, every registered `dex-registry` window, and every open function with the same length and the same
 bytes as a registered first-party registry window once rip-relative and rel32 call/jump fields are zeroed,
 whose registry names and whose string bytes behind each rip-relative `lea` (as many as the length loaded
@@ -38,27 +38,31 @@ Rules, in order:
 2. an RE-001 `proved` own-type row of `dex-registry` is registry;
 3. a reviewed scope-split row keeps its class (`0x3c48b40` registry, `0x44ad030` undecided);
 4. an open copy (above) of a first-party registry window is registry;
-5. the two read precompiles `0x38e06a0`/`0x38e2e10` go to `evm` (table `0x646e4e0`, state-index ledger);
+5. this packet's REVIEWED table: the two read precompiles `0x38e06a0`/`0x38e2e10` go to `evm` (table `0x646e4e0`, state-index ledger),
+   and `0x4102fb0` stays undecided (below);
 6. a scope-split row with another component's Location or a generic body keeps that class;
 7. otherwise the owner follows the direct callers, iterated to a fixpoint over open candidates: registry only
    when every caller is registry and the body holds a registry or foundation Location or a registry name
    (none: dependency; another component's Location: that component); any caller in another first-party
    component gives that component; callers that are only unknown, undecided, sysroot, crate or dependency
-   leave the row undecided.
+   leave the row undecided;
+8. a row still undecided is decided by the first first-party owners found by walking up at most four levels
+   of generic callers (sysroot, crate or dependency): the code that instantiated the generic. Only registry
+   owners above it: registry, or dependency when the body has no first-party Location and no registry name.
 
 ## Observations
 
 | Decision | Functions | Bytes |
 | --- | ---: | ---: |
-| registered `dex-registry` first-party | 624 | 682,779 |
-| registered `dex-registry` dependency | 114 | 63,745 |
-| registered under another component (14 classes in the log) | 107 | 137,019 |
-| open, registry | 11 | 45,512 |
-| open, other components (callers or body) | 315 | 830,276 |
-| open, dependency | 23 | 21,322 |
-| open, undecided | 12 | 16,506 |
+| registered `dex-registry` first-party | 636 | 686,749 |
+| registered `dex-registry` dependency | 118 | 67,837 |
+| registered under another component (16 classes in the log) | 117 | 142,403 |
+| open, registry | 5 | 43,366 |
+| open, other components (callers or body) | 314 | 830,038 |
+| open, dependency | 24 | 23,689 |
+| open, undecided | 2 | 8,356 |
 
-Open registry rows (11, 45,512 B):
+Open registry rows (5, 43,366 B):
 
 | Function | Bytes | Rule |
 | --- | ---: | --- |
@@ -66,14 +70,19 @@ Open registry rows (11, 45,512 B):
 | `0x1e14ba0` | 8,281 | own-type `MainOrHip3` |
 | `0x4042ae0` | 8,695 | own-type `PerpDex` |
 | `0x3c48b40` | 1,746 | deploy checks (scope split, reviewed) |
-| `0x4207750`, `0x4d72a90` | 501 each | copies of `0x2751a50` (keys m n r k c) |
-| `0x2750eb0`, `0x433d0c0` | 350 each | copies of `0x5360d60` (Hip3BackstopLiquidatorState owned Serialize) |
-| `0x2751270`, `0x433d220` | 222 each | copies of `0x5360a20` (Hip3BackstopLiquidatorState borrowed Serialize) |
 
-Undecided (12, 16,506 B): `0x26b45b0`, `0x294c250`, `0x297bfa0`, `0x2c2ebc0`, `0x2d1c6e0`, `0x2ec5f70`,
-`0x4102fb0` (RE-001 `type-unsettled`), `0x43bd1d0`, `0x44ad030`, `0x543f7c0`, `0x54413e0`, `0x556df00`.
-Their callers have no owner in RE-001 (`unknown`), are generic (`sysroot:alloc`, crate) or are themselves
-undecided. `0x294c250`/`0x543f7c0`/`0x54413e0` are the 455-byte group of the issue.
+Undecided (2, 8,356 B): `0x44ad030` (2,468 B, only a std `once.rs` Location; callers are the parked tag-52
+vault lookup group; RE-001 lists it in the vaults inventory) and `0x4102fb0` (5,888 B, JSON decoder of
+`struct DeployerState`, RE-001 `type-unsettled`). `DeployerState` has no reviewed owner: its other decoder
+`0x1ecec00` is registered under `assets`, its three `Visitor::expecting` windows under `dex-registry`.
+
+The six open copies found at the first pin (`0x4207750`/`0x4d72a90` of `0x2751a50`, keys m n r k c;
+`0x2750eb0`/`0x433d0c0` of `0x5360d60`; `0x2751270`/`0x433d220` of `0x5360a20`) were registered by the copy
+job before this pin and now count as registered.
+
+Rule 8 decided nine rows (all in the log). The 455-byte group `0x294c250`/`0x543f7c0`/`0x54413e0` and `0x556df00` are closures run
+by `alloc`/`indexmap` generics that `action-dispatch` and `action-wire` code instantiates; `0x2ec5f70` and
+`0x2d1c6e0` are generic bodies under registry code (dependency).
 
 Changes against the split: `0x2a88650` (registry-location there) goes to `assets`: its body holds the
 `l1/qtys/impl_ntl.rs` Location besides the inlined `clearinghouses.rs` one. `0x4477d00` and `0x4202c80` stay
@@ -81,18 +90,18 @@ with `assets` by their `perp_meta.rs` Locations although their callers are regis
 
 ## Inference
 
-`total_function_windows` = 624 registered + 11 open registry = **635** if all 12 undecided rows belong
-elsewhere, **647** if all are registry. The owned term grows when parts register the open rows; copies
+`total_function_windows` = 636 registered + 5 open registry = **641** if both undecided rows belong
+elsewhere, **643** if both are registry. The owned term grows when parts register the open rows; copies
 (`xcopy`/`dcopy`) move from `open, registry` to `registered` without changing the total.
 
 ## Limits
 
-- Rule 7 decides by direct callers (direct `call`/`jmp` and GOT calls); vtable and function-pointer uses
-  are not followed. A registry helper called from other components' code is given to those components.
+- Rules 7 and 8 decide by direct callers (direct `call`/`jmp` and GOT calls); vtable and function-pointer uses
+  are not followed. Rule 8 credits a closure to the code that instantiated the generic around it. A registry helper called from other components' code is given to those components.
 - Location-to-component mapping uses `research/components.json`; a Location can come from inlining, so a
   foreign Location (rules 6, 7) is evidence, not proof.
 - RE-001 owners is the Dec-18 table in the repository; `lead` rows are only candidates here, never decisions.
-- 107 rows that RE-001 leads to `dex-registry` are registered under other components; this packet does not
+- 117 rows that RE-001 leads to `dex-registry` are registered under other components; this packet does not
   re-own registered windows, it only counts them.
 - `verify.py` reports decisions that changed since pinning (`DRIFT`) and still exits 0, because parts keep
   registering open rows; it fails only on a different target.
