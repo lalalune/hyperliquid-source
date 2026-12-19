@@ -264,4 +264,29 @@ mod tests {
         assert!(error(r#"{"type":"cancelEverything"}"#).contains("unknown variant"));
         assert!(error(r#"{"cancels":[]}"#).contains("missing field `type`"));
     }
+
+    #[test]
+    fn validator_profile_rejects_trailing_segments() {
+        use crate::types::ValidatorProfile;
+        let val = format!("0x{}", "11".repeat(20));
+        let signer = format!("0x{}", "22".repeat(20));
+
+        let Ok(profile) =
+            serde_json::from_str::<ValidatorProfile>(&format!(r#""100-{val}-{signer}""#))
+        else {
+            panic!("valid 3-part validator profile must deserialize");
+        };
+        assert_eq!(profile.power, 100);
+        assert_eq!(profile.validator.0 .0, [0x11; 20]);
+        assert_eq!(profile.signer.0 .0, [0x22; 20]);
+
+        assert!(
+            serde_json::from_str::<ValidatorProfile>(&format!(r#""100-{val}-{signer}-extra""#))
+                .is_err()
+        );
+        assert!(
+            serde_json::from_str::<ValidatorProfile>(&format!(r#""100-{val}-{signer}-""#))
+                .is_err()
+        );
+    }
 }
