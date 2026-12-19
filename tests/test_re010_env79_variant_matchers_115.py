@@ -150,5 +150,42 @@ class Env79VariantMatcherTests(unittest.TestCase):
                              f'MANIFEST entry for {name} does not verify')
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(m.sx(0xFF, 8), -1)
+        self.assertEqual(m.variant_table([b'a', b'b', b'c'], frozenset({1})), [(b'a', 0), (b'b', 0), (b'c', 1)])
+        self.assertEqual(m.reconstructed_match(b'a', [(b'a', 0)]), ('ok', 0))
+        self.assertEqual(m._positional([b'a', b'b']), [(b'a', 0), (b'b', 1)])
+        self.assertEqual(m.build_cases([b'a'])[0], ('exact', b'a'))
+        self.assertEqual(m.fmt(('ok', 1)), 'ok:1')
+        self.assertEqual(m.fmt(None), '-')
+        for fn, args in ((m.sx, (True, 8)),
+                         (m.sx, (1, Va(8))),
+                         (m.variant_table, (Keys([b'a']), frozenset())),
+                         (m.reconstructed_match, (Blob(b'a'), [(b'a', 0)])),
+                         (m.reconstructed_match, (b'a', Keys([(b'a', 0)]))),
+                         (m._positional, (Keys([b'a']),)),
+                         (m.build_cases, (Got([b'a']),)),
+                         (m.fmt, (Got(('ok', 1)),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
