@@ -1,0 +1,13 @@
+# RE-005 jump tables wave 1, offline run
+# 2026-12-19T05:55Z main db60fb4564
+# Python 3.12.3 capstone 5.0.7 rustc 1.95.0 (59807616e 2026-04-14)
+# a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-005-node115-serialization-jump-tables-wave1/verify.py
+0x58200f0 enum6_usize            table 0x935b9c:  6 entries equal (64 302 278 290 266 451)
+0x2cd6aa0 enum6_ordered          table 0x60be4c:  6 entries equal (107 326 61 61 61 61)
+0x542cfc0 enum12_boxed           table 0x924150: 12 entries equal (37 481 220 337 150 566 575 469 669 208 584 95)
+0x581ec90 forward_frame_size     table 0x935b24:  7 entries equal (98 697 363 531 191 849 1030)
+0x581f160 forward_frame_vec      table 0x935b40:  7 entries equal (132 729 415 573 253 871 1033)
+0x581dc30 body9_size             table 0x935b00:  9 entries equal (66 799 362 537 239 860 1037 714 1276)
+windows 6, jump tables 6, entries 47 equal; bodies equal outside relocation fields
+PASS, 4 of 4 corrupted controls rejected
