@@ -156,6 +156,27 @@ def test_groups_and_pair_shapes_refused():
     assert decimal_index_group_count(10, [(1000, 1024)], b"0") == (True, "3")
 
 
+def test_text_buffer_must_be_exact_bytes_like():
+    # A bytes subclass substitutes its digits through
+    # __bytes__, and a memoryview over wider elements
+    # reinterprets its storage as digit bytes; neither is
+    # the byte view the parser reads.
+    import array
+    class EvilBytes(bytes):
+        def __bytes__(self):
+            return b"999"
+    for text in (EvilBytes(b"1"),
+                 memoryview(array.array("H", [0x3231]))):
+        try:
+            parse_decimal_u64(text)
+        except TypeError:
+            pass
+        else:
+            raise AssertionError("inexact text buffer accepted")
+    assert parse_decimal_u64(bytearray(b"42")) == (True, 42, b"")
+    assert parse_decimal_u64(memoryview(b"42")) == (True, 42, b"")
+
+
 TESTS = [
     test_parse_plain_index,
     test_parse_leading_zeros,
@@ -175,6 +196,7 @@ TESTS = [
     test_packet_excerpts_present,
     test_native_width_exactness,
     test_groups_and_pair_shapes_refused,
+    test_text_buffer_must_be_exact_bytes_like,
 ]
 
 
