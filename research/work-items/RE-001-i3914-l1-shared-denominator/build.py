@@ -49,6 +49,17 @@ def packet_evidence():
     return ev
 
 
+def sole_callers():
+    """Residual-ownership verdicts whose only evidence is their one referrer (grade sole-caller-owned)."""
+    out = {}
+    for r in tsv_rows(WI / "RE-001-i3914-l1-shared-residual-ownership/verdicts.tsv"):
+        if r["owner"] == COMP and r["grade"] == "sole-caller-owned":
+            (anchor,) = r["anchors"].split()
+            assert anchor.startswith("O:"), anchor
+            out[int(r["start_va"], 16)] = int(anchor[2:], 16)
+    return out
+
+
 def reviewed_elsewhere():
     """Starts that the residual-ownership packet gives to another owner (a component or a dependency)."""
     out = {}
@@ -76,6 +87,25 @@ def build():
     evidence = packet_evidence()
     elsewhere = reviewed_elsewhere()
     by_id = {w["id"]: w for ws in live.values() for w in ws}
+
+    def tied_here(va):
+        """The caller counts only when it is itself proved here, or packet-proved, or a copy of such a window."""
+        o = owners.get(va)
+        if o and o["class"] == "proved" and o["owner"] == "component:" + COMP:
+            return True
+        if va in evidence:
+            return True
+        return any(src in by_id and by_id[src]["start"] in evidence
+                   for src in (copy_source(w) for w in live.get(va, []) if w["component"] == COMP))
+
+    pending = sole_callers()
+    while True:
+        done = {va: caller for va, caller in pending.items() if tied_here(caller)}
+        if not done:
+            break
+        for va, caller in done.items():
+            evidence[va] = "residual-ownership sole-caller-owned (only referrer %#x)" % caller
+            del pending[va]
     starts = set()
     for va, row in owners.items():
         if row["owner"] == "component:" + COMP:

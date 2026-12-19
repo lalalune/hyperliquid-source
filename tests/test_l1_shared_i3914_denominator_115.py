@@ -66,5 +66,17 @@ class L1SharedDenominator115(unittest.TestCase):
             self.assertIn("\n" + start + "\t", files[key], r["start"])
 
 
+    def test_sole_caller_evidence_rests_on_a_tied_caller(self):
+        rows = {r["start"]: r for r in csv.DictReader((PACKET / "inventory.tsv").open(), delimiter="\t")}
+        seen = 0
+        for r in rows.values():
+            ev = r["packet_evidence"]
+            if "sole-caller-owned" not in ev:
+                continue
+            seen += 1
+            caller = rows[ev.rsplit(" ", 1)[1].rstrip(")")]
+            self.assertTrue(caller["state"].startswith(("proved", "packet-proved")), r["start"])
+        self.assertGreater(seen, 0)
+
 if __name__ == "__main__":
     unittest.main()

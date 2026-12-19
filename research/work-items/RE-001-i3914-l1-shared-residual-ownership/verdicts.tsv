@@ -12,6 +12,11 @@ start_va	end_va	owner	grade	reason	anchors
 0x1e2e860	0x1e2ebb3	dependency	library-location	serde_json map/sequence entry instance; only hashbrown and serde_json Locations; sole caller is the AgentTracker JSON visitor	L:/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1750 C:0x1ed1180
 0x1e3c060	0x1e3c722	dependency	library-location	serde_json sequence access instance; only serde_json Locations, no first-party text; builds a BTreeMap	L:/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1750 T:0x246fa80
 0x1ed1180	0x1ed3f0e	l1-shared	named-string	AgentTracker JSON struct visitor; struct and field texts	S:struct_AgentTracker S:user_to_main_agent S:address_to_nonce_set
+0x2214ca0	0x2214ebb	l1-shared	sole-caller-owned	only referrer is 0x289dea0 (node115-fp-consensus-b31-289dea0, RE-008 type family ValueState)	O:0x289dea0
+0x221f590	0x221f78a	l1-shared	sole-caller-owned	only referrer is 0x289efe0 (node115-fp-consensus-b31-289efe0, RE-008 type family ValueState)	O:0x289efe0
+0x2226020	0x222623b	l1-shared	sole-caller-owned	only referrer is 0x289ced0 (node115-fp-consensus-b31-289ced0, RE-008 type family ValueState)	O:0x289ced0
+0x2226d40	0x2226f52	l1-shared	sole-caller-owned	only referrer is 0x289c690 (node115-fp-consensus-b31-289c690, RE-008 type family ValueState)	O:0x289c690
+0x225bc90	0x225bea2	l1-shared	sole-caller-owned	only referrer is 0x289e6e0 (node115-fp-consensus-b31-289e6e0, RE-008 type family ValueState)	O:0x289e6e0
 0x274b760	0x274b889	l1-shared	prior-packet	decimal scaling wrapper around the core 0x421e9d0	T:0x421e9d0
 0x28aa370	0x28ab093	l1-shared	same-code-copy	same-code copy of a tracker-run body (equal after branch, call and rip-relative displacements are masked)	C:0x2760380 M:0x5373e40
 0x28ab0a0	0x28abdc3	l1-shared	same-code-copy	same-code copy of a tracker-run body (equal after branch, call and rip-relative displacements are masked)	C:0x2760230 M:0x5373e40
@@ -41,6 +46,11 @@ start_va	end_va	owner	grade	reason	anchors
 0x2d22a10	0x2d22d7d	unresolved	field-names	array form of a record ending in ema; same body shape in three code units	S:ema
 0x2f88180	0x2f8874d	assets	named-string	PerpMeta sequence visitor; its caller owns the PerpMeta field and expectation texts	SC:0x30e94a0:struct_PerpMeta_with_5_elements
 0x2f88750	0x2f88885	assets	named-string	two-element SpotInfo sequence visitor; its caller owns the SpotInfo texts	SC:0x3103d60:struct_SpotInfo_with_2_elements
+0x3003e70	0x3003fef	l1-shared	sole-caller-owned	only referrer is 0x3090750 (no window, owner table proved l1-shared)	O:0x3090750
+0x30051b0	0x30052b9	l1-shared	sole-caller-owned	only referrer is 0x33c1930 (elf-rmp-message-readers-33c1930, owner table proved l1-shared)	O:0x33c1930
+0x3686fc0	0x36872be	l1-shared	sole-caller-owned	only referrer is 0x368eeb0 (node115-i3914-l1-shared-tracker-add-368eeb0, owner table proved l1-shared)	O:0x368eeb0
+0x36874e0	0x3687704	l1-shared	sole-caller-owned	only referrer is 0x368fa30 (node115-i3914-l1-shared-tracker-add-368fa30, owner table proved l1-shared)	O:0x368fa30
+0x3687710	0x368799e	l1-shared	sole-caller-owned	only referrer is 0x368d380 (no window, residual-ownership own-location)	O:0x368d380
 0x36879a0	0x368851f	l1-shared	tracker-run	tracker pruning or removal body between the vote quorum and tracker add instances of one code run; no own Location, callers are other modules	T:0x36c7f70 R:0x3687710:0x368acd0
 0x3688520	0x3688f8c	l1-shared	tracker-run	tracker pruning or removal body between the vote quorum and tracker add instances of one code run; no own Location, callers are other modules	R:0x3687710:0x368acd0
 0x368acd0	0x368b9c4	l1-shared	own-location	raw signature tracker add instance	L:l1/src/raw_signature_tracker.rs:231
@@ -54,8 +64,10 @@ start_va	end_va	owner	grade	reason	anchors
 0x38bbd70	0x38bbffc	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x38bc000	0x38bca91	l1-shared	own-location	liquidity seeding checks with hyperliquidity.rs source line and error texts	L:l1/src/hyperliquidity.rs:360 S:insufficient_usdc_for_seeding_hyperliquidity
 0x38bcaa0	0x38bcb74	l1-shared	sole-caller-in-file	market-cap band used only by the hyperliquidity.rs seeding check	CL:0x38bc000:l1/src/hyperliquidity.rs
+0x38bcb80	0x38bcbee	l1-shared	sole-caller-owned	only referrer is 0x38bc000 (no window, residual-ownership own-location)	O:0x38bc000
 0x38bd690	0x38bd89c	l1-shared	field-names	Hyperliquidity state serializer: spot_to_range, ensure_order_bucket_guard	S:spot_to_range S:ensure_order_bucket_guard C:0x3d33c60
 0x38bdbe0	0x38bddee	assets	own-location	spot_meta.rs source line	L:l1/src/spot_meta.rs:590
+0x38bddf0	0x38be029	l1-shared	sole-caller-owned	only referrer is 0x38bc000 (no window, residual-ownership own-location)	O:0x38bc000
 0x38d3310	0x38d348c	l1-shared	named-string	l1 utils abi_decode: its caller passes the context string utils::abi_decode	SC:0x4345480:utils::abi_decode C:0x4345480 T:0x452a890 T:0x1560a40 T:0x5bb19f0 B:0x38d3100:0x38d7f20:l1/src/utils.rs
 0x38d3490	0x38d3877	l1-shared	file-bracket	decodes one Solidity type and returns None on error or panic; same catch, summary and panic-text calls as the instance that receives the context string utils::abi_decode	C:0x38bf120 T:0x452a890 T:0x1560a40 T:0x5bb19f0 B:0x38d3100:0x38d7f20:l1/src/utils.rs
 0x38d3880	0x38d3987	l1-shared	file-bracket	decodes one Solidity type and returns None on error or panic; same catch, summary and panic-text calls as the instance that receives the context string utils::abi_decode	C:0x38bf120 T:0x452a890 T:0x1560a40 T:0x5bb19f0 B:0x38d3100:0x38d7f20:l1/src/utils.rs
@@ -73,6 +85,7 @@ start_va	end_va	owner	grade	reason	anchors
 0x38d7830	0x38d7b9b	l1-shared	file-bracket	decodes one Solidity type and returns None on error or panic; same catch, summary and panic-text calls as the instance that receives the context string utils::abi_decode	C:0x38bf120 T:0x452a890 T:0x1560a40 T:0x5bb19f0 B:0x38d3100:0x38d7f20:l1/src/utils.rs
 0x38d7ba0	0x38d7f11	l1-shared	file-bracket	decodes one Solidity type and returns None on error or panic; same catch, summary and panic-text calls as the instance that receives the context string utils::abi_decode	C:0x38bf120 T:0x452a890 T:0x1560a40 T:0x5bb19f0 B:0x38d3100:0x38d7f20:l1/src/utils.rs
 0x38f7260	0x38f7423	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
+0x39139b0	0x3913c00	l1-shared	sole-caller-owned	only referrer is 0x3d96e50 (node115-i3914-l1shared-low-pending-prune-3d96e50, residual-ownership prior-packet)	O:0x3d96e50
 0x3be6f50	0x3be71fc	dependency	library-location	alloc BTreeMap range navigation instance; only alloc and core Locations; callers are staking	L:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:94 C:0x3c3f780
 0x3be7200	0x3be7996	l1-shared	prior-packet	agent tracker write, expiry or maintenance pass described by the module packets; no own Location	N:0x3be79a0:l1/src/agent_tracker.rs:8
 0x3be7e80	0x3be7fb9	l1-shared	prior-packet	agent tracker write, expiry or maintenance pass described by the module packets; no own Location	N:0x3be79a0:l1/src/agent_tracker.rs:8
@@ -84,8 +97,16 @@ start_va	end_va	owner	grade	reason	anchors
 0x3d96e50	0x3d97260	l1-shared	prior-packet	named-agent expiry step: reached only from the expiry sweep 0x3be8660	CC:0x3ed2e10:0x3be8660
 0x3d97650	0x3d9788c	unresolved	caller-only	not an agent pass: reached only through 0x44da740 from a function with books.rs and spot_meta.rs Locations	CC:0x44da740:0x2c22790
 0x3d97a90	0x3d97f81	l1-shared	prior-packet	primary-agent retain step: reached only from the maintenance pass 0x3be7fc0	CC:0x3ed36d0:0x3be7fc0
+0x3dd47d0	0x3dd4b12	l1-shared	sole-caller-owned	only referrer is 0x368eeb0 (node115-i3914-l1-shared-tracker-add-368eeb0, owner table proved l1-shared)	O:0x368eeb0
 0x3f19f10	0x3f19f9d	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
+0x41437a0	0x41439b1	l1-shared	sole-caller-owned	only referrer is 0x367bf90 (node115-fp-consensus-b31-367bf90, RE-008 type family ValueState)	O:0x367bf90
+0x415f210	0x415f421	l1-shared	sole-caller-owned	only referrer is 0x3679670 (node115-dcopy-3679670, copy of 0x289c690: RE-008 type family ValueState)	O:0x3679670
+0x4172320	0x417253a	l1-shared	sole-caller-owned	only referrer is 0x367bcf0 (node115-fp-consensus-b31-367bcf0, RE-008 type family ValueState)	O:0x367bcf0
+0x4191d40	0x4191f5a	l1-shared	sole-caller-owned	only referrer is 0x36799d0 (node115-dcopy-36799d0, copy of 0x289ced0: RE-008 type family ValueState)	O:0x36799d0
+0x4194c60	0x4194e50	l1-shared	sole-caller-owned	only referrer is 0x367aca0 (node115-fp-consensus-b31-367aca0, RE-008 type family ValueState)	O:0x367aca0
 0x41d4b30	0x41d4c61	dependency	library-callees	serde Serialize for a 2-tuple through rmp-serde 1.3.0: array length, then two Tuple elements; no first-party Location or text; sole caller is utils rmp_keccak256	T:0x3d50270 T:0x41d2670 T:0x41d3f60 C:0x38d2ce0
+0x41d4c70	0x41d4eae	l1-shared	sole-caller-owned	only referrer is 0x38d2ef0 (node115-i3914-utils-rmp-keccak-38d2ef0, owner table proved l1-shared)	O:0x38d2ef0
+0x41d4eb0	0x41d4ff7	l1-shared	sole-caller-owned	only referrer is 0x38d3100 (node115-i3914-utils-rmp-keccak-38d3100, owner table proved l1-shared)	O:0x38d3100
 0x420eb90	0x420eefd	unresolved	field-names	array form of a record ending in ema; same body shape in three code units	S:ema
 0x421a680	0x421a732	l1-shared	value-constants	system address test: twenty 0x22 bytes, or 0x20..00 through 0x20..01869f	K:0x421a6d7:48b8000000000001869f
 0x421dc00	0x421e171	l1-shared	prior-packet	event context id builder; hashes through its own rmp_keccak256 instance	T:0x38d3100
@@ -113,6 +134,11 @@ start_va	end_va	owner	grade	reason	anchors
 0x4e55ff0	0x4e56693	dependency	library-location	Iterator::eq_by over an L1Map BTreeMap; only alloc Locations; already registered as rust-core	L:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:161 C:0x4e079e0
 0x51f57d0	0x51f583e	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x51f5970	0x51f6cbe	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
+0x527b340	0x527b5ce	l1-shared	sole-caller-owned	only referrer is 0x5369540 (node115-dcopy-5369540, copy of 0x367bcf0: RE-008 type family ValueState)	O:0x5369540
+0x52926d0	0x52928e2	l1-shared	sole-caller-owned	only referrer is 0x5366fc0 (node115-fp-consensus-b31-5366fc0, RE-008 type family ValueState)	O:0x5366fc0
+0x52c1330	0x52c1521	l1-shared	sole-caller-owned	only referrer is 0x53697e0 (node115-xcopy-53697e0, copy of 0x289f5d0: RE-008 type family ValueState)	O:0x53697e0
+0x52ccbf0	0x52cce7e	l1-shared	sole-caller-owned	only referrer is 0x5366180 (node115-dcopy-5366180, copy of 0x289ced0: RE-008 type family ValueState)	O:0x5366180
+0x52ecc20	0x52ece32	l1-shared	sole-caller-owned	only referrer is 0x5368ac0 (node115-fp-consensus-b31-5368ac0, RE-008 type family ValueState)	O:0x5368ac0
 0x5373ab0	0x5373e34	l1-shared	tracker-run	vote quorum set used only by the large tracker add	CL:0x5378220:l1/src/raw_signature_tracker.rs T:0x36c7f70
 0x5373e40	0x5374b63	l1-shared	tracker-run	tracker pruning or removal body between the vote quorum and tracker add instances of one code run; no own Location, callers are other modules	C:0x5afa3b0 T:0x36c7f70 R:0x5373810:0x5378220
 0x5374b70	0x5375893	l1-shared	tracker-run	tracker pruning or removal body between the vote quorum and tracker add instances of one code run; no own Location, callers are other modules	C:0x5afa5d0 T:0x36c7f70 R:0x5373810:0x5378220
@@ -123,6 +149,8 @@ start_va	end_va	owner	grade	reason	anchors
 0x5378220	0x537aa59	l1-shared	own-location	raw signature tracker add instance	L:l1/src/raw_signature_tracker.rs:231
 0x537aa60	0x537b867	l1-shared	own-location	raw signature tracker add instance	L:l1/src/raw_signature_tracker.rs:231
 0x537b870	0x537c677	l1-shared	own-location	raw signature tracker add instance	L:l1/src/raw_signature_tracker.rs:231
+0x5429c60	0x5429cc9	l1-shared	sole-caller-owned	only referrer is 0x5378220 (no window, residual-ownership own-location)	O:0x5378220
+0x5436860	0x54368b6	l1-shared	sole-caller-owned	only referrer is 0x5378220 (no window, residual-ownership own-location)	O:0x5378220
 0x5483f50	0x5484663	l1-shared	own-location	block start copy with simulate_panic.rs inlined; its two sibling copies 0x2bdf270 and 0x5483850 are registered here	L:l1/src/simulate_panic.rs:10 S:begin_block
 0x5484670	0x54848d5	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x54848e0	0x548519f	abci	own-location	state.rs source line; applies one action and admits its nonce	L:l1/src/abci/state.rs:460 T:0x4228310
@@ -152,3 +180,4 @@ start_va	end_va	owner	grade	reason	anchors
 0x5b07530	0x5b07642	staking	field-names	delegation state serializer	S:user_to_delegations S:validator_to_state
 0x5b07650	0x5b0775f	staking	field-names	validator delegation serializer	S:total_delegated S:delegator_to_epoch_delegation
 0x5b08a40	0x5b08af6	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
+0x5b30f30	0x5b3104d	l1-shared	sole-caller-owned	only referrer is 0x5483850 (node115-i3914-l1-shared-begin-block-5483850, owner table proved l1-shared)	O:0x5483850
