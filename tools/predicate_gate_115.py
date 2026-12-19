@@ -20,12 +20,19 @@ def _exact_int(value, name):
     return value
 
 
-def _exact_dict(value, name):
-    # A record is a mapping: a non-mapping faults raw on the
-    # field loads. Dict subclasses stay readable, as the pinned
-    # load-count test reads the record through one.
-    if not isinstance(value, dict):
-        raise ValueError(f"{name} must be a dict")
+def _exact_dict(value, name, keys=()):
+    # A record is the documented plain dict: a dict subclass
+    # spells flag/value/threshold/link_value through __getitem__
+    # (the same record can answer a different value on the
+    # gate's tail reload), a non-mapping faults raw on the field
+    # loads, and a missing field crashed with KeyError instead
+    # of refusing. Only the fields the caller actually reads
+    # are required, so unread arms stay unread.
+    if type(value) is not dict:
+        raise ValueError(f"{name} must be an exact dict")
+    for key in keys:
+        if not any(type(k) is str and k == key for k in value):
+            raise ValueError(f"{name} is missing field {key}")
     return value
 
 
@@ -36,19 +43,21 @@ def _s32(value):
 
 def flag_compare(record):
     """The 0x5f132a0 window. Returns a byte value (0..255)."""
-    _exact_dict(record, "record")
+    _exact_dict(record, "record", ("flag", "value"))
     flag = _exact_int(record["flag"], "flag") & 0xFF
     value = _s32(_exact_int(record["value"], "value"))
     if flag != 0 and value > 0:
         return flag
-    # The signed jg at 0x5f132b1 skips the +0x04 load.
+    # The signed jg at 0x5f132b1 skips the +0x04 load, so the
+    # threshold field is required only on this compare arm.
+    _exact_dict(record, "record", ("threshold",))
     threshold = _s32(_exact_int(record["threshold"], "threshold"))
     return 1 if threshold <= value else 0
 
 
 def gate(record):
     """The 0x5f132c0 window. Returns a byte value (0..255)."""
-    _exact_dict(record, "record")
+    _exact_dict(record, "record", ("link_value", "value"))
     link_value = record["link_value"]
     if link_value is None:
         raise ValueError("gate dereferences record + 0x08 with no guard")
