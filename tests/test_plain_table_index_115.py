@@ -188,6 +188,22 @@ def test_hex_encode():
     assert hex_encode(b"\x0a\x1b", 2) == b"0A1B"
 
 
+def test_hex_encode_reads_slice_and_flag_exactly():
+    # Exact byte slices still encode on both arms.
+    assert hex_encode(bytearray(b"ab"), 0) == b"ab"
+    assert hex_encode(memoryview(b"ab"), 1) == b"6162"
+    # A list/str is not the slice, a bytes subclass can spell
+    # contents it does not hold, and bool/float/str flags must
+    # not choose the raw/hex arm by equality.
+    class LyingBytes(bytes):
+        pass
+
+    for data, flag in (([97, 98], 0), ("ab", 1), (LyingBytes(b"ab"), 1),
+                       (b"ab", True), (b"ab", 0.0), (b"ab", "0")):
+        with pytest.raises(ValueError):
+            hex_encode(data, flag)
+
+
 # ---------------------------------------------------------------- bucket index
 
 def test_bucket_index_boundaries():
