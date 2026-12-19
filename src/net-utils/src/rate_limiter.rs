@@ -311,6 +311,13 @@ impl RateLimiter {
         global_bytes_limit: u64,
         alert_config: Option<AlertConfig>,
     ) -> Self {
+        // A zero window makes `maybe_reset` fire on every charge
+        // (`elapsed >= 0` always), clearing the per-IP buckets and the
+        // global counter before each request so neither limit ever
+        // accumulates. The bucket guard below already floors its
+        // interval at one second (`NonZeroU64::MIN`); floor the facade
+        // window the same way.
+        let window = window.max(Duration::from_secs(1));
         Self {
             window,
             window_start: Instant::now(),
@@ -386,5 +393,30 @@ impl RateLimiter {
 
     pub fn global_bytes(&self) -> u64 {
         self.global_bytes
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_zero_window_does_not_reset_the_limiter_on_every_charge() {
+        let now = Instant::now();
+        let ip: IpAddr = "203.0.113.7".parse().unwrap();
+        let mut limiter = RateLimiter::new(Duration::ZERO, 10, 1_000, None);
+        assert_eq!(
+            limiter.check_and_charge(ip, 10, now),
+            RateLimitDecision::Allowed
+        );
+        // Same instant, same window: the first charge still counts, so
+        // one more byte is over the per-IP limit instead of starting
+        // from a freshly reset bucket.
+        assert_eq!(
+            limiter.check_and_charge(ip, 1, now),
+            RateLimitDecision::RejectedPerIp
+        );
+        assert_eq!(limiter.ip_bytes(ip), 11);
+        assert_eq!(limiter.global_bytes(), 10);
     }
 }
