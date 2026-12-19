@@ -30,6 +30,7 @@ pub mod solvency;
 pub mod spot;
 pub mod spot_balance;
 pub mod spot_books;
+pub mod spot_fill;
 pub mod spot_exclusion;
 pub mod spot_index;
 pub mod spot_levels;
