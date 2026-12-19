@@ -1,4 +1,5 @@
 """Node #115 abci box height advance. Mutations stay in a copied image."""
+import struct
 import sys
 import tempfile
 import unittest
@@ -88,6 +89,46 @@ class HeightAdvanceTests(unittest.TestCase):
         # call 0x54a9c70 -> next byte
         self._rejects(self._patch(0x5484194 + 1, b'\xd8'))
 
+
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        from unittest import mock
+        class ResultDict(dict): pass
+        class FdesList(list): pass
+        data = bytes(64)
+        run = bytes.fromhex(packet.ADVANCE_RUN)
+        code = run + bytes(0x700 - len(run)) + run
+        def fake_read(d, va, n):
+            if va == packet.PANIC_MSG[0]: return packet.PANIC_MSG[1]
+            if va == packet.LOC[1]: return packet.LOC[2]
+            if va == packet.LOC[0] + 16:
+                return struct.pack('<II', packet.LOC[3], packet.LOC[4])
+            if va == packet.BB_PATH[0]: return packet.BB_PATH[1]
+            return b''
+        calls = {packet.BEGIN[k]: [packet.WRAPPER_CALL[k]] for k in ('A', 'B')}
+        calls.update({bb: [site] for site, bb in packet.BEGIN_BLOCK.values()})
+        frames = {}
+        for k in ('A', 'B'):
+            frames[packet.WRAPPER_CALL[k]] = packet.WRAPPER[k]
+            frames[packet.HEIGHT_READ[k]] = packet.WRAPPER[k]
+            frames[packet.BEGIN_BLOCK[k][0]] = packet.BEGIN[k]
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+             mock.patch.object(packet, 'rip_target',
+                               lambda d, va, p, l: next(x[3] for x in packet.REFERENCES if x[0] == va)), \
+             mock.patch.object(packet, 'read_va', fake_read), \
+             mock.patch.object(packet, 'relative_relocations',
+                               lambda d: {packet.LOC[0]: packet.LOC[1]}), \
+             mock.patch.object(packet, 'text', lambda d: (0x54838d3, code)), \
+             mock.patch.object(packet, 'direct_calls', lambda d, target: calls[target]), \
+             mock.patch.object(packet, 'frame', lambda f, va: frames[va]):
+            self.assertEqual(packet.bind(data, [])['sha256'], packet.SHA256)
+            for args in ((bytearray(data), []), (data, FdesList())):
+                with self.assertRaises(ValueError):
+                    packet.bind(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
 
 if __name__ == '__main__':
     unittest.main()
