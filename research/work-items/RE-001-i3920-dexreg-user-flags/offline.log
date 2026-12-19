@@ -1,0 +1,340 @@
+$ python3 research/work-items/RE-001-i3920-dexreg-user-flags/verify.py
+RE-001-i3920-dexreg-user-flags a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling find-msvc-tools v0.1.18 (src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling cc v1.14.0 (src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling anyhow v1.0.86 (src/node115-base/vendor/anyhow-1.0.86)
+   Compiling node115-time-producer v0.1.0 (src/node115-time-producer)
+   Compiling node115-date-time-display v0.1.0 (src/node115-date-time-display)
+   Compiling node115-checkpoint-clock-text v0.1.0 (src/node115-checkpoint-clock-text)
+   Compiling node115-nonce-ring v0.1.0 (src/node115-nonce-ring)
+   Compiling node115-owned-cstring v0.1.0 (src/node115-owned-cstring)
+   Compiling node115-rng-refill v0.1.0 (src/node115-rng-refill)
+   Compiling node115-rng-buffer-selection v0.1.0 (src/node115-rng-buffer-selection)
+   Compiling node115-command-construction v0.1.0 (src/node115-command-construction)
+   Compiling node115-nonce-text v0.1.0 (src/node115-nonce-text)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling chrono v0.4.38 (src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   Compiling node115-latency-ema-projection v0.1.0 (src/node115-latency-ema-projection)
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+   Compiling node115-reverse-path-components v0.1.0 (src/node115-reverse-path-components)
+   Compiling node115-host-ip-gates v0.1.0 (src/node115-host-ip-gates)
+   Compiling node115-json-error-position v0.1.0 (src/node115-json-error-position)
+   Compiling node115-scalar-reduction v0.1.0 (src/node115-scalar-reduction)
+   Compiling node115-wide-byte-select v0.1.0 (src/node115-wide-byte-select)
+   Compiling node115-u128-binary64 v0.1.0 (src/node115-u128-binary64)
+   Compiling node115-tagged-count v0.1.0 (src/node115-tagged-count)
+   Compiling node115-byte-prefix-step-projection v0.1.0 (src/node115-byte-prefix-step-projection)
+warning: `chrono` (lib) generated 1 warning
+   Compiling node115-recursive-directory-create v0.1.0 (src/node115-recursive-directory-create)
+   Compiling node115-iso-week-date v0.1.0 (src/node115-iso-week-date)
+   Compiling node115-timespec-difference v0.1.0 (src/node115-timespec-difference)
+   Compiling node115-three-digit-decimal v0.1.0 (src/node115-three-digit-decimal)
+   Compiling node115-numeric-selector v0.1.0 (src/node115-numeric-selector)
+   Compiling node115-billion-remainder v0.1.0 (src/node115-billion-remainder)
+   Compiling node115-bounded-offset v0.1.0 (src/node115-bounded-offset)
+   Compiling node115-reverse-word256 v0.1.0 (src/node115-reverse-word256)
+   Compiling node115-file-write-lifecycle v0.1.0 (src/node115-file-write-lifecycle)
+   Compiling node115-f64-powi-leaf v0.1.0 (src/node115-f64-powi-leaf)
+   Compiling node115-gated-byte-consume v0.1.0 (src/node115-gated-byte-consume)
+   Compiling node115-newline-requests v0.1.0 (src/node115-newline-requests)
+   Compiling node115-buffer-hash32 v0.1.0 (src/node115-buffer-hash32)
+   Compiling node115-daycount-date v0.1.0 (src/node115-daycount-date)
+   Compiling node115-ready-identity v0.1.0 (src/node115-ready-identity)
+   Compiling node115-elf-build-id v0.1.0 (src/node115-elf-build-id)
+   Compiling node115-utf8-admission v0.1.0 (src/node115-utf8-admission)
+   Compiling node115-shortstring-intern v0.1.0 (src/node115-shortstring-intern)
+   Compiling node115-stable-record-insertion v0.1.0 (src/node115-stable-record-insertion)
+   Compiling node115-two-span-projection v0.1.0 (src/node115-two-span-projection)
+   Compiling node115-json-string-scanner v0.1.0 (src/node115-json-string-scanner)
+   Compiling node115-cpu-quota v0.1.0 (src/node115-cpu-quota)
+   Compiling node115-base v0.1.0 (src/node115-base)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling node115-dexreg-user-flags v0.1.0 (research/work-items/RE-001-i3920-dexreg-user-flags)
+    Finished `release` profile [optimized] target(s) in 23.39s
+clean cargo +1.95.0 build --release --offline --locked
+   Compiling find-msvc-tools v0.1.18 (src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling cc v1.14.0 (src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling node115-time-producer v0.1.0 (src/node115-time-producer)
+   Compiling node115-date-time-display v0.1.0 (src/node115-date-time-display)
+   Compiling anyhow v1.0.86 (src/node115-base/vendor/anyhow-1.0.86)
+   Compiling node115-checkpoint-clock-text v0.1.0 (src/node115-checkpoint-clock-text)
+   Compiling node115-rng-refill v0.1.0 (src/node115-rng-refill)
+   Compiling node115-owned-cstring v0.1.0 (src/node115-owned-cstring)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling node115-nonce-ring v0.1.0 (src/node115-nonce-ring)
+   Compiling node115-command-construction v0.1.0 (src/node115-command-construction)
+   Compiling chrono v0.4.38 (src/node115-base/vendor/chrono-0.4.38)
+   Compiling node115-nonce-text v0.1.0 (src/node115-nonce-text)
+warning: unexpected `cfg` condition value: `bench`
+   Compiling node115-rng-buffer-selection v0.1.0 (src/node115-rng-buffer-selection)
+   Compiling node115-latency-ema-projection v0.1.0 (src/node115-latency-ema-projection)
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+   Compiling node115-billion-remainder v0.1.0 (src/node115-billion-remainder)
+   Compiling node115-host-ip-gates v0.1.0 (src/node115-host-ip-gates)
+   Compiling node115-three-digit-decimal v0.1.0 (src/node115-three-digit-decimal)
+   Compiling node115-reverse-path-components v0.1.0 (src/node115-reverse-path-components)
+   Compiling node115-timespec-difference v0.1.0 (src/node115-timespec-difference)
+   Compiling node115-shortstring-intern v0.1.0 (src/node115-shortstring-intern)
+warning: `chrono` (lib) generated 1 warning
+   Compiling node115-iso-week-date v0.1.0 (src/node115-iso-week-date)
+   Compiling node115-byte-prefix-step-projection v0.1.0 (src/node115-byte-prefix-step-projection)
+   Compiling node115-utf8-admission v0.1.0 (src/node115-utf8-admission)
+   Compiling node115-elf-build-id v0.1.0 (src/node115-elf-build-id)
+   Compiling node115-json-error-position v0.1.0 (src/node115-json-error-position)
+   Compiling node115-cpu-quota v0.1.0 (src/node115-cpu-quota)
+   Compiling node115-json-string-scanner v0.1.0 (src/node115-json-string-scanner)
+   Compiling node115-newline-requests v0.1.0 (src/node115-newline-requests)
+   Compiling node115-f64-powi-leaf v0.1.0 (src/node115-f64-powi-leaf)
+   Compiling node115-two-span-projection v0.1.0 (src/node115-two-span-projection)
+   Compiling node115-bounded-offset v0.1.0 (src/node115-bounded-offset)
+   Compiling node115-wide-byte-select v0.1.0 (src/node115-wide-byte-select)
+   Compiling node115-ready-identity v0.1.0 (src/node115-ready-identity)
+   Compiling node115-scalar-reduction v0.1.0 (src/node115-scalar-reduction)
+   Compiling node115-recursive-directory-create v0.1.0 (src/node115-recursive-directory-create)
+   Compiling node115-buffer-hash32 v0.1.0 (src/node115-buffer-hash32)
+   Compiling node115-daycount-date v0.1.0 (src/node115-daycount-date)
+   Compiling node115-gated-byte-consume v0.1.0 (src/node115-gated-byte-consume)
+   Compiling node115-numeric-selector v0.1.0 (src/node115-numeric-selector)
+   Compiling node115-tagged-count v0.1.0 (src/node115-tagged-count)
+   Compiling node115-file-write-lifecycle v0.1.0 (src/node115-file-write-lifecycle)
+   Compiling node115-u128-binary64 v0.1.0 (src/node115-u128-binary64)
+   Compiling node115-reverse-word256 v0.1.0 (src/node115-reverse-word256)
+   Compiling node115-stable-record-insertion v0.1.0 (src/node115-stable-record-insertion)
+   Compiling node115-base v0.1.0 (src/node115-base)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling node115-dexreg-user-flags v0.1.0 (research/work-items/RE-001-i3920-dexreg-user-flags)
+    Finished `release` profile [optimized] target(s) in 24.81s
+rejected set_first opcode +0 - difference outside relocation fields
+rejected set_first target +100 - difference outside relocation fields
+rejected set_first target end - difference outside relocation fields
+rejected set_first short - extent
+rejected set_first placed - unplaced field
+rejected set_first missing relocation - relocation layout
+rejected set_first other callee - source symbol at +314: core::ptr::drop_in_place::<user_flags::DexError>
+rejected set_first other import - source symbol at +195: bcmp
+rejected set_first swapped calls - source symbol at +406: <alloc::collections::vec_deque::VecDeque<([u8; 20], core::option::Option<user_flags::Flags>)>>::binary_search_by::<<node115_base::l1_map::L1Map<[u8; 20], core::option::Option<user_flags::Flags>>>::get_mut::{closure#0}>
+set_first object 554157415641554154534881eca80000004889fb6641bf9e0131c0483b86780300000f807b01000089cd48b800000000000000804c8ba608040000488d48014939cc0f845b0100004989d64939c40f85d8000000488b86100400006641bf9d014885c00f843a010000896c240c48895c2410488b8e1804000048894c2418488d70084c8da8e600000048894424280fb780e600000048894424208d048500000000488d2c8049c7c4ffffffff0f1f40004885ed7447488d5e14ba140000004c89f7ff150000000048984885c00f98c10f9fc028c84983c50249ffc44883c5ec4889de3c0174ca0fb6c085c0488b5c24108b6c240c0f8483000000eb0a4c8b642420488b5c2410488b4424184883e8010f828e0000004889442418488b4424284a8b84e000010000e952ffffff4989f5488dbe080400004c89f6e8000000006641bf9d01a801755c493b952004000073534903951804000031c94c39e2490f43cc4829ca498b8510040000488d0c92488d0c8a4801d14c8d2c084983c5146641bf9d0141807d0002741a66c74424309d01488d7c2430e80000000041886d006641bfa2016644893b4889d84881c4a80000005b415c415d415e415f5dc3
+set_first target 554157415641554154534881eca80000004889fb6641bf9e0131c0483b86780300000f807b01000089cd48b800000000000000804c8ba608040000488d48014939cc0f845b0100004989d64939c40f85d8000000488b86100400006641bf9d014885c00f843a010000896c240c48895c2410488b8e1804000048894c2418488d70084c8da8e600000048894424280fb780e600000048894424208d048500000000488d2c8049c7c4ffffffff0f1f40004885ed7447488d5e14ba140000004c89f7ff159928050248984885c00f98c10f9fc028c84983c50249ffc44883c5ec4889de3c0174ca0fb6c085c0488b5c24108b6c240c0f8483000000eb0a4c8b642420488b5c2410488b4424184883e8010f828e0000004889442418488b4424284a8b84e000010000e952ffffff4989f5488dbe080400004c89f6e872da0c006641bf9d01a801755c493b952004000073534903951804000031c94c39e2490f43cc4829ca498b8510040000488d0c92488d0c8a4801d14c8d2c084983c5146641bf9d0141807d0002741a66c74424309d01488d7c2430e88634050041886d006641bfa2016644893b4889d84881c4a80000005b415c415d415e415f5dc3
+rejected set_second opcode +0 - difference outside relocation fields
+rejected set_second target +100 - difference outside relocation fields
+rejected set_second target end - difference outside relocation fields
+rejected set_second short - extent
+rejected set_second placed - unplaced field
+rejected set_second missing relocation - relocation layout
+rejected set_second other callee - source symbol at +314: core::ptr::drop_in_place::<user_flags::DexError>
+rejected set_second other import - source symbol at +195: bcmp
+rejected set_second swapped calls - source symbol at +406: <alloc::collections::vec_deque::VecDeque<([u8; 20], core::option::Option<user_flags::Flags>)>>::binary_search_by::<<node115_base::l1_map::L1Map<[u8; 20], core::option::Option<user_flags::Flags>>>::get_mut::{closure#0}>
+set_second object 554157415641554154534881eca80000004889fb6641bf9e0131c0483b86780300000f807b01000089cd48b800000000000000804c8ba608040000488d48014939cc0f845b0100004989d64939c40f85d8000000488b86100400006641bf9d014885c00f843a010000896c240c48895c2410488b8e1804000048894c2418488d70084c8da8e600000048894424280fb780e600000048894424208d048500000000488d2c8049c7c4ffffffff0f1f40004885ed7447488d5e14ba140000004c89f7ff150000000048984885c00f98c10f9fc028c84983c50249ffc44883c5ec4889de3c0174ca0fb6c085c0488b5c24108b6c240c0f8483000000eb0a4c8b642420488b5c2410488b4424184883e8010f828e0000004889442418488b4424284a8b84e000010000e952ffffff4989f5488dbe080400004c89f6e8000000006641bf9d01a801755c493b952004000073534903951804000031c94c39e2490f43cc4829ca498b8510040000488d0c92488d0c8a4801d14c8d2c084983c5146641bf9d0141807d0002741a66c74424309d01488d7c2430e80000000041886d016641bfa2016644893b4889d84881c4a80000005b415c415d415e415f5dc3
+set_second target 554157415641554154534881eca80000004889fb6641bf9e0131c0483b86780300000f807b01000089cd48b800000000000000804c8ba608040000488d48014939cc0f845b0100004989d64939c40f85d8000000488b86100400006641bf9d014885c00f843a010000896c240c48895c2410488b8e1804000048894c2418488d70084c8da8e600000048894424280fb780e600000048894424208d048500000000488d2c8049c7c4ffffffff0f1f40004885ed7447488d5e14ba140000004c89f7ff15d926050248984885c00f98c10f9fc028c84983c50249ffc44883c5ec4889de3c0174ca0fb6c085c0488b5c24108b6c240c0f8483000000eb0a4c8b642420488b5c2410488b4424184883e8010f828e0000004889442418488b4424284a8b84e000010000e952ffffff4989f5488dbe080400004c89f6e8b2d80c006641bf9d01a801755c493b952004000073534903951804000031c94c39e2490f43cc4829ca498b8510040000488d0c92488d0c8a4801d14c8d2c084983c5146641bf9d0141807d0002741a66c74424309d01488d7c2430e8c632050041886d016641bfa2016644893b4889d84881c4a80000005b415c415d415e415f5dc3
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "set_first",
+      "component": "dex-registry",
+      "start": 71881200,
+      "end": 71881644,
+      "symbol": "<user_flags::PerpDex>::set_first",
+      "source_sha256": "fbf75abc1e5b17665a007201aa1e2150db188186a308ade482177ff8133b5b96",
+      "target_body_sha256": "3939474e71138e4c78346d62aac8741754233bf44765992ed2d5e256a2f7bcce",
+      "raw_equal": 434,
+      "non_relocation_equal": 432,
+      "differing_offsets": [
+        195,
+        196,
+        197,
+        198,
+        314,
+        315,
+        316,
+        406,
+        407,
+        408
+      ],
+      "got_slot": 105806984,
+      "callers": [
+        46454820,
+        89885012,
+        89889060
+      ],
+      "caller_fdes": [
+        [
+          46453488,
+          46457528
+        ],
+        [
+          89883680,
+          89887720
+        ],
+        [
+          89887728,
+          89891768
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 195,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 406,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 195,
+          "source": "memcmp",
+          "target": "GOT 0x64dfb50 -> GLOB_DAT memcmp"
+        },
+        {
+          "offset": 314,
+          "source": "<alloc::collections::vec_deque::VecDeque<([u8; 20], core::option::Option<user_flags::Flags>)>>::binary_search_by::<<node115_base::l1_map::L1Map<[u8; 20], core::option::Option<user_flags::Flags>>>::get_mut::{closure#0}>",
+          "target": "direct call to FDE 0x455ada0..0x455afe1"
+        },
+        {
+          "offset": 406,
+          "source": "core::ptr::drop_in_place::<user_flags::DexError>",
+          "target": "direct call to FDE 0x44e0810..0x44e0b5a"
+        }
+      ],
+      "data_hex": {}
+    },
+    {
+      "key": "set_second",
+      "component": "dex-registry",
+      "start": 71881648,
+      "end": 71882092,
+      "symbol": "<user_flags::PerpDex>::set_second",
+      "source_sha256": "4061ae08bfaf55a40573a6ce6f448de6a2dc567c2fb375b6f7c8779e6d1ce34b",
+      "target_body_sha256": "8bc5c15876bb1dbc8b3e6011c18678f0543f2530824e2a2ef5834ce85801d054",
+      "raw_equal": 434,
+      "non_relocation_equal": 432,
+      "differing_offsets": [
+        195,
+        196,
+        197,
+        198,
+        314,
+        315,
+        316,
+        406,
+        407,
+        408
+      ],
+      "got_slot": 105806992,
+      "callers": [
+        46454869,
+        89885061,
+        89889109
+      ],
+      "caller_fdes": [
+        [
+          46453488,
+          46457528
+        ],
+        [
+          89883680,
+          89887720
+        ],
+        [
+          89887728,
+          89891768
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 195,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 406,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 195,
+          "source": "memcmp",
+          "target": "GOT 0x64dfb50 -> GLOB_DAT memcmp"
+        },
+        {
+          "offset": 314,
+          "source": "<alloc::collections::vec_deque::VecDeque<([u8; 20], core::option::Option<user_flags::Flags>)>>::binary_search_by::<<node115_base::l1_map::L1Map<[u8; 20], core::option::Option<user_flags::Flags>>>::get_mut::{closure#0}>",
+          "target": "direct call to FDE 0x455ada0..0x455afe1"
+        },
+        {
+          "offset": 406,
+          "source": "core::ptr::drop_in_place::<user_flags::DexError>",
+          "target": "direct call to FDE 0x44e0810..0x44e0b5a"
+        }
+      ],
+      "data_hex": {}
+    }
+  ]
+}
+set_first: 434/444 raw equal, 432/432 outside relocation fields
+set_second: 434/444 raw equal, 432/432 outside relocation fields
+
+$ CARGO_TARGET_DIR=work/uf cargo +1.95.0 test --release --offline --locked --manifest-path research/work-items/RE-001-i3920-dexreg-user-flags/Cargo.toml
+running 3 tests
+test tests::layout_matches_node ... ok
+test tests::both_storage_modes ... ok
+test tests::missing_deployer_or_table ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
