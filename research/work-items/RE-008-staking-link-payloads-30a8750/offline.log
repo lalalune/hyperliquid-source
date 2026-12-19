@@ -1,0 +1,23 @@
+RE-008 #3928 StakingLink #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+start length raw_equal outside_fields LSDA numeric
+0x30a8750 6571 6319 6315 80 ['0x344d1c0', '0x348ae40']
+0x31311b0 6571 6320 6315 80 ['0x3477520', '0x33e1880']
+0x32624a0 1769 1645 1645 52 ['0x33df510']
+0x338e710 6571 6317 6315 80 ['0x33d2170', '0x33dcf00']
+0x33d2170 699 635 635 0 []
+0x33dcf00 626 582 582 0 []
+0x33df510 944 880 880 0 []
+0x33e1880 626 582 582 0 []
+0x344d1c0 699 635 635 0 []
+0x3477520 699 635 635 0 []
+0x348ae40 626 582 582 0 []
+0x468cd50 153 145 145 0 []
+0x491a300 6571 6329 6315 80 ['0x33d2170', '0x33dcf00']
+0x4a33560 6571 6326 6315 80 ['0x344d1c0', '0x348ae40']
+0x4bca7f0 6571 6325 6315 80 ['0x3477520', '0x33e1880']
+Old selector numeric length 969
+0x30a8750 struct variant StakingLink::Linked with 1 element struct variant StakingLink::TradingUser with 1 element
+0x338e710 struct variant StakingLink::Staker with 1 element struct variant StakingLink::StakingUser with 1 element
+0x491a300 struct variant StakingLink::Staker with 1 element struct variant StakingLink::StakingUser with 1 element
+0x4a33560 struct variant StakingLink::Linked with 1 element struct variant StakingLink::TradingUser with 1 element
+Two builds, descriptor and unwind checks, shifted and shortened ranges and opcode mutations passed
