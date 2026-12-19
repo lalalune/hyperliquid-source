@@ -59,10 +59,14 @@ class Reject(Exception):
 
 
 def u64(x):
+    if type(x) is not int:
+        raise ValueError('u64 requires exact int operand')
     return x & MASK
 
 
 def sx(value, bits):
+    if type(value) is not int or type(bits) is not int:
+        raise ValueError('sx requires exact int value and bits')
     value &= (1 << bits) - 1
     return value - (1 << bits) if value >> (bits - 1) else value
 
@@ -669,10 +673,14 @@ class Script:
 
 
 def on_stack(x):
+    if type(x) is not int:
+        raise ValueError('on_stack requires exact int operand')
     return STACK_TOP - 0x1000 <= x < STACK_TOP
 
 
 def norm(x):
+    if type(x) is not int:
+        raise ValueError('norm requires exact int operand')
     return STK if on_stack(x) else x
 
 
@@ -795,6 +803,8 @@ class Writer:
 
 
 def oi_iterator(words, v):
+    if type(words) is not tuple or type(v) is not dict:
+        raise ValueError('oi_iterator requires exact tuple words and dict variant')
     """The nine-word iterator handed to the map writer.
 
     `words` are the four container words (+0, +8, +0x10, +0x18).  A first
@@ -947,6 +957,8 @@ def recon(helper, inp, fail_at, variant=None):
 
 
 def name_is_ext(name, v):
+    if type(name) is not bytes or type(v) is not dict:
+        raise ValueError('name_is_ext requires exact bytes name and dict variant')
     if v.get('ext_prefix9'):
         return len(name) == len(EXT_NAME) and name[:9] == EXT_NAME[:9]
     return name == EXT_NAME
@@ -1117,6 +1129,8 @@ def fmt_arg(a):
 
 
 def fmt_log(log):
+    if type(log) is not list:
+        raise ValueError('fmt_log requires exact list log')
     parts = []
     for e in log:
         if e[0] == 'grow':
@@ -1186,6 +1200,8 @@ def resolve_roles(image, helper, rows, slot_target):
 
 
 def build(data):
+    if type(data) is not bytes:
+        raise ValueError('build requires exact bytes data')
     if hashlib.sha256(data).hexdigest() != SHA115:
         raise Reject('input is not node #115')
     image = Image(data)
@@ -1306,6 +1322,8 @@ def build(data):
 
 
 def tsv(header, rows):
+    if type(header) not in (list, tuple) or type(rows) is not list:
+        raise ValueError('tsv requires exact list/tuple header and list rows')
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(x) for x in r) + '\n' for r in rows)
 
 
