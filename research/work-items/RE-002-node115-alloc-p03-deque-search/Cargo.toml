@@ -12,7 +12,6 @@ trees = []
 
 [dependencies]
 tikv-jemallocator = "=0.6.0"
-ruint = { path = "../../../src/node115-db/vendor/ruint-1.21.1", default-features = false }
 [profile.release]
 lto = "thin"
 overflow-checks = true

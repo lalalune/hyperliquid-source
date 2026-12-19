@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild VecDeque::partition_point for row layouts read from node #115 and compare it.
+"""Rebuild VecDeque::binary_search_by for a row layout read from node #115 and compare it.
 
 Static only: the probe is compiled, never run, and the node is read as bytes.
   --build DIR   compile with cargo once per entry of BUILDS into DIR/<build> and take the functions from there

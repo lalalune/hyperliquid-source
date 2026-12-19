@@ -1,4 +1,4 @@
-"""Check the functions built for rows read from node VecDeque::partition_point code, their constants and the registry shard that uses them."""
+"""Check the functions built for a row read from node VecDeque::binary_search_by code, their constants and the registry shard that uses them."""
 import importlib.util
 import json
 from pathlib import Path
