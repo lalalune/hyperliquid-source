@@ -1,0 +1,28 @@
+$ python3 tools/artifacts.py verify (node 115 lines)
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+
+$ python3 -B research/work-items/RE-011-i3918-builder-receipt-row/emulate.py
+static checks: ok
+mutation detected: 0x29a817f cmovbe -> cmova: min(spent-refunded, floor) instead of max
+mutation detected: 0x29a8178 cmovae -> cmovb: keep the wrapped difference when refunded > spent
+mutation detected: 0x29a8195 cmovb -> cmovae: cumulative gas wraps instead of saturating
+mutation detected: 0x29a815d jne -> je: revert and halt read each other's gas offset
+mutation detected: 0x29a83e4 setns bl -> sets bl: the row's success byte (stored at 0x29a8443) inverted
+rows 54, halts 0, builders disagreeing on 0 cases [], logs differing in 0 rows, mutations detected 5/5
+exit 0
+
+$ (cd src/evm && cargo +1.95.0 test --offline --locked --test builder_receipt_row_115)
+test gas_used_edges ... ok
+test every_interpreted_block_matches ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ model mutation: cumulative_gas_used.saturating_add -> wrapping_add (src/evm/src/block_receipts.rs); cargo test --test builder_receipt_row_115
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ model mutation: ignore the floor (used = spent - refunded) (src/evm/src/block_receipts.rs); cargo test --test builder_receipt_row_115
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ model mutation: drop the logs of failed transactions (src/evm/src/block_receipts.rs); cargo test --test builder_receipt_row_115
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+(model restored)
+restored-identical
