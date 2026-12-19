@@ -14767,6 +14767,60 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-info-perp-collect-2351960",
+      "component": "info-api",
+      "dependency": "rust-alloc",
+      "label": "Vec collect limited open orders for nonzero DEX",
+      "target": "node115",
+      "start": 37034336,
+      "end": 37035346,
+      "evidence": "research/work-items/RE-012-info-perp-collect-115/census.json",
+      "target_body_sha256": "30f3df8ac1f50640b1468817182a65eb36530b74ceb51f5911d4d9e27d3412b0",
+      "source_kind": "Rust 1.95.0 sysroot instantiated for openOrders",
+      "boundary_basis": "Full #115 FDE, post-ThinLTO symbol, CIE, CFI, LSDA and caller",
+      "source": {
+        "path": "research/work-items/RE-012-info-perp-collect-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "57d75b84e9cc327f024237c6b50d9aa1a7a115cfe708a64e00b4232a92ddd379"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-perp-collect-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-perp-collect-230c250",
+      "component": "info-api",
+      "dependency": "rust-core",
+      "label": "Drop Take over perpetual market FlatMap on unwind",
+      "target": "node115",
+      "start": 36749904,
+      "end": 36749997,
+      "evidence": "research/work-items/RE-012-info-perp-collect-115/census.json",
+      "target_body_sha256": "2d9f1ab8e06276831c6555a5c7120d19e2d867640b93f9adc45900f4fd8939c5",
+      "source_kind": "Rust 1.95.0 sysroot instantiated for openOrders",
+      "boundary_basis": "Full #115 FDE, post-ThinLTO symbol, CIE, CFI, LSDA and caller",
+      "source": {
+        "path": "research/work-items/RE-012-info-perp-collect-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 1010,
+        "body_sha256": "b9387f9b573c243fd94b48a9ec22c1144c133e4ff1c99b8704d7957a5d53552c"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-perp-collect-115/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
     }
   ]
 }
