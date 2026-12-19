@@ -85,6 +85,7 @@ fn backend_for(blocks: &str, chain: &str) -> InMemoryEvmRpcBackend {
                     gas_used: 0,
                     blob_gas_price: None,
                     cumulative_gas_used: hex64(cumulative),
+                    tx_type: 0,
                     logs: Vec::new(),
                 },
             );

@@ -34,6 +34,7 @@ fn server_with_missing_first_tx() -> EvmRpcServer {
             gas_used: 21_000,
             blob_gas_price: None,
             cumulative_gas_used: 21_000,
+            tx_type: 0,
             logs: vec![],
         },
     );

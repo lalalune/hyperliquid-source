@@ -69,8 +69,9 @@ pub fn compute_fee_history_range(
             capped = capped.saturating_sub(1);
             latest_height
         }
-        // "earliest" (raw_mode 3) resolves to block zero, not the chain tip.
-        3 => 0,
+        // #115 0x2a1fea1..0x2a1fed0 compares only modes 5 and 4; every other
+        // mode, "earliest" (3) included, calls the eth_blockNumber resolver
+        // 0x2a21c70(out, context), which takes no selector and returns the tip.
         _ => latest_height,
     };
     let end_exclusive = height
@@ -141,18 +142,23 @@ mod tests {
     }
 
     #[test]
-    fn earliest_resolves_to_block_zero_not_the_tip() {
-        // raw_mode 3 is "earliest" in node115-block-number-text.
+    fn earliest_resolves_to_the_tip_like_latest() {
+        // #115 0x2a1fea1/0x2a1fea6 branch only on modes 5 and 4; modes 0..=3
+        // all reach 0x2a21c70, whose only inputs are (rdi=out, rsi=context).
+        for mode in 0..=3 {
+            assert_eq!(
+                compute_fee_history_range(5, selector(mode, None), 1_000),
+                Ok(Some(FeeHistoryRange {
+                    oldest_block: 996,
+                    newest_block: 1_000,
+                    count: 5,
+                })),
+                "mode {mode}"
+            );
+        }
+        // Control: only a stored tip of zero makes earliest yield block 0.
         assert_eq!(
-            compute_fee_history_range(5, selector(3, None), 1_000),
-            Ok(Some(FeeHistoryRange {
-                oldest_block: 0,
-                newest_block: 0,
-                count: 1,
-            }))
-        );
-        assert_eq!(
-            compute_fee_history_range(1, selector(3, None), 1_000),
+            compute_fee_history_range(5, selector(3, None), 0),
             Ok(Some(FeeHistoryRange {
                 oldest_block: 0,
                 newest_block: 0,

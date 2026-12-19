@@ -60,6 +60,7 @@ fn transaction(
             gas_used: 0,
             blob_gas_price: None,
             cumulative_gas_used,
+            tx_type: 0,
             logs: Vec::new(),
         },
     )
