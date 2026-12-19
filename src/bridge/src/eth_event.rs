@@ -182,7 +182,7 @@ pub(crate) fn put_array_len(out: &mut Vec<u8>, len: u32) {
     }
 }
 
-fn put_uint(out: &mut Vec<u8>, value: u64) {
+pub(crate) fn put_uint(out: &mut Vec<u8>, value: u64) {
     if value < 0x80 {
         out.push(value as u8);
     } else if value < 0x100 {

@@ -19,14 +19,18 @@
 //! - `0x44d7f10..0x44d83e2` (`1,234 B`): `vote_validator_set_finalized`, which selects the epoch in
 //!   the validator history (`+0x58`).
 
-use std::collections::{btree_map::Entry, BTreeMap, BTreeSet};
+use std::collections::{btree_map::Entry, BTreeMap, BTreeSet, VecDeque};
 
 use global_constants::ChainName;
 
 use crate::deposit_votes::{
     DepositElectorate, DepositTracker, DepositVoteKey, DepositVoter, MIN_CREDITED_DEPOSIT_USD,
 };
+use crate::dvp::DvpRecord;
+use crate::dvs::DvsValue;
 use crate::finalize_vote::FinalizationAction;
+use crate::small_map::SmallMap;
+use crate::state_rmp::StateR;
 use crate::raw_signature_tracker::OUTSTANDING_VOTE_LIMIT;
 use crate::{
     debit_bridge2_balance, BridgeAgentPayload, BridgeRequest, BridgeRequestKey, EthEventId,
@@ -398,7 +402,8 @@ pub struct Bridge2State {
     pub bridge_contract: [u8; 20],
     pub bal: u64,
     pub last_pruned_deposit_block_number: u64,
-    pub oaw: u32,
+    /// A bool: `0x44fb6f0` writes `0xc2 | byte` (RE-011-i3917-bridge-state-rmp).
+    pub oaw: bool,
     pub eth_id_to_deposit_votes: DepositTracker,
     pub finished_deposits_data: BTreeMap<EthEventKey, FinishedDeposit>,
     pub pending_withdrawals: BTreeMap<BridgeRequestKey, PendingWithdrawal>,
@@ -408,6 +413,19 @@ pub struct Bridge2State {
     pub finished_withdrawal_to_time: BTreeMap<BridgeRequestKey, BridgeTime>,
     pub validator_set_signatures: BTreeMap<u64, SignatureRound>,
     pub validator_set_finalized_votes: BTreeMap<u64, EpochVotes>,
+    /// `dvp` (+0x60), written by `0x413b940`. Nothing in the crate changes it yet.
+    pub dvp: VecDeque<DvpRecord>,
+    /// `dvpd` (+0x1c0), written by `0x4199450`.
+    pub dvpd: f64,
+    /// `dvs` (+0x180), written by `0x3c6f090`.
+    pub dvs: SmallMap<[u8; 20], DvsValue>,
+    /// `lfd` (+0x1d8), `Option<NaiveDateTime>`, written by `0x44f9a70`.
+    pub lfd: Option<BridgeTime>,
+    /// `r` (+0), written by `0x44f9bd0`.
+    pub r: StateR,
+    /// The `name` String at +0 of the trackers at +0x18, +0x80, +0xb8, +0xf0 and +0x128. Their
+    /// values in a live #115 state are not known.
+    pub tracker_names: [String; 5],
 }
 
 impl Bridge2State {
@@ -417,7 +435,7 @@ impl Bridge2State {
             bridge_contract,
             bal: 0,
             last_pruned_deposit_block_number: 0,
-            oaw: 0,
+            oaw: false,
             eth_id_to_deposit_votes: DepositTracker::default(),
             finished_deposits_data: BTreeMap::new(),
             pending_withdrawals: BTreeMap::new(),
@@ -426,6 +444,12 @@ impl Bridge2State {
             finished_withdrawal_to_time: BTreeMap::new(),
             validator_set_signatures: BTreeMap::new(),
             validator_set_finalized_votes: BTreeMap::new(),
+            dvp: VecDeque::new(),
+            dvpd: 0.0,
+            dvs: SmallMap::Flat(VecDeque::new()),
+            lfd: None,
+            r: StateR::B,
+            tracker_names: Default::default(),
         }
     }
 

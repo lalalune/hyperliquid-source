@@ -883,7 +883,7 @@ mod tests {
         let next = ValidatorSetSnapshot { epoch: 64, ..two.clone() }.update().unwrap();
         b.sign_validator_set_update([52; 20], &next, [65; 65], &two, Some(&next), signer).unwrap();
         b.vote_validator_set_finalized([52; 20], &next, &two, Some(&next)).unwrap();
-        (b.last_pruned_deposit_block_number, b.oaw) = (58, 66);
+        (b.last_pruned_deposit_block_number, b.oaw) = (58, true);
         b
     }
 
