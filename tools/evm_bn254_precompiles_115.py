@@ -97,6 +97,8 @@ VT_SLOT = {"add": 0x30, "mul": 0x38, "pair": 0x40}
 
 # ---------------------------------------------------------------- pure reconstruction
 def stale(n):
+    if type(n) is not int:
+        raise ValueError('stale requires exact int n')
     return bytes([STACK_FILL]) * n
 
 
@@ -394,6 +396,8 @@ def run_case(m, c):
 
 
 def normalise_events(events):
+    if type(events) is not list:
+        raise ValueError('normalise_events requires exact list events')
     out = []
     for e in events:
         if e[0] == "noreturn" and e[1] != "alloc-error":
@@ -580,6 +584,8 @@ EQUIVALENT = {
 
 
 def byte_candidates(decoded):
+    if type(decoded) is not dict:
+        raise ValueError('byte_candidates requires exact dict decoded')
     """Single-byte edits of every condition, small immediate and mov immediate in the nine functions."""
     out = []
     for start in sorted(decoded):
@@ -643,6 +649,8 @@ def controls(image, cases, decoded):
 
 # ---------------------------------------------------------------- output
 def outcome(c, want):
+    if type(c) is not dict or type(want) is not tuple:
+        raise ValueError('outcome requires exact dict case and tuple want')
     out, events, panic = want
     pre = ("wrap/" if c["wrapper"] else "body/") + c["family"] + "/"
     if panic:
@@ -671,6 +679,8 @@ def arg_text(c):
 
 
 def result_text(got):
+    if type(got) is not dict:
+        raise ValueError('result_text requires exact dict got')
     if "error" in got:
         return got["error"]
     res = f"out={hashlib.sha256(got['out']).hexdigest()[:12]}"
@@ -680,6 +690,8 @@ def result_text(got):
 
 
 def event_text(got):
+    if type(got) is not dict:
+        raise ValueError('event_text requires exact dict got')
     if "error" in got:
         return "-"
     return ">".join(e[0] if e[0] != "noreturn" else "noreturn:" + e[1] for e in got["events"]) or "-"
