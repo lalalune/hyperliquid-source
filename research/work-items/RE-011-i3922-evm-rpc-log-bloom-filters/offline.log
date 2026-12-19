@@ -1,0 +1,32 @@
+$ python3 -B research/work-items/RE-011-i3922-evm-rpc-log-bloom-filters/verify.py
+functions 5 of 5 bytes 2953
+relocations 36 {'equal': 15, 'open': 21} | functions without any 0
+functions with every reference equal 0 bytes 0
+functions with more than one equal instance 1
+control: panic line number changed by one -> functions lost 1
+control: one character of a source path changed -> functions lost 1
+control: one code byte changed -> functions lost 1
+ok
+
+$ git rev-parse HEAD
+d4e45252a04fd95998a5b0ea019ecb1436dbf60e
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sh research/work-items/RE-011-i3922-evm-rpc-log-bloom-filters/build.sh BUILD_A ; sh research/work-items/RE-011-i3922-evm-rpc-log-bloom-filters/build.sh BUILD_B   (two directories, last lines of build.log)
+    Finished `release` profile [optimized] target(s) in 1m 10s
+    Finished `release` profile [optimized] target(s) in 46.52s
+$ PYTHONPATH=research/work-items/RE-011-i3922-evm-rpc-log-bloom-filters python3 -B research/work-items/RE-011-i3922-evm-rpc-log-bloom-filters/extract.py BUILD_A/target/release/deps/evm_rpc_api-*.rcgu.o OUT_A $(cat research/work-items/RE-011-i3922-evm-rpc-log-bloom-filters/addresses.txt)
+objects 795 nodes 525 code 206 bytes 70772
+$ (same for BUILD_B into OUT_B) ; cmp OUT_A and OUT_B objects.bin/objects.json against the packet copies
+identical
+
+Negative control: the same crate without the alloy-primitives asm-keccak feature (server-macro Cargo.lock).
+$ nm -S --defined-only BUILD_N/target/release/deps/evm_rpc_api-*.rcgu.o | grep -E make_bloom_filter0EE9from_iter|Bloom6accrue|topics_filter0EE9from_iter
+167 _RNvMs6_NtNtCs9lXXVBuyirf_16alloy_primitives4bits5bloomNtB5_5Bloom6accrue
+1178 _RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecNtNtNtCs9lXXVBuyirf_16alloy_primitives4bits5bloom5BloomEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtNtCsjrHSEGnQ3l9_3std11collections4hash3set4IterINtNtBY_5fixed10FixedBytesKj20_EENCNvMs8_NtCs7wr3IkeM6Ow_19alloy_rpc_types_eth6filterINtB4w_9FilterSetB3R_E17make_bloom_filter0EE9from_iterB4y_
+1167 _RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecNtNtNtCs9lXXVBuyirf_16alloy_primitives4bits5bloom5BloomEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtNtCsjrHSEGnQ3l9_3std11collections4hash3set4IterNtNtBY_7address7AddressENCNvMs8_NtCs7wr3IkeM6Ow_19alloy_rpc_types_eth6filterINtB4n_9FilterSetB3R_E17make_bloom_filter0EE9from_iterB4p_
+343 _RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecNtNtCs7wr3IkeM6Ow_19alloy_rpc_types_eth6filter11BloomFilterEINtB4_18SpecFromIterNestedB13_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtB2E_5slice4iter4IterINtB15_9FilterSetINtNtNtCs9lXXVBuyirf_16alloy_primitives4bits5fixed10FixedBytesKj20_EEENCNvMsI_B15_NtB15_14FilteredParams13topics_filter0EE9from_iterB17_
+$ PYTHONPATH=research/work-items/RE-011-i3922-evm-rpc-log-bloom-filters python3 -B research/work-items/RE-011-i3922-evm-rpc-log-bloom-filters/extract.py BUILD_N/target/release/deps/evm_rpc_api-*.rcgu.o OUT_N $(cat research/work-items/RE-011-i3922-evm-rpc-log-bloom-filters/addresses.txt)
+objects 793 nodes 516 code 200 bytes 67771
+$ sizes of the bloom/filter functions OUT_N kept (only those equal to a listed address are kept)
+[128, 128, 343]
