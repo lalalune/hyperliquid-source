@@ -97,14 +97,14 @@
     {
      "offset": 688,
      "kind": 2,
-     "symbol": "anon.7d8b482c26ccab2be4589538aacc71e3.0.llvm.2167628415860100264",
+     "symbol": "anon.af60e75d6e672bc06b4297be30f55ed2.0.llvm.5730563193048650996",
      "node": "0x7a160f",
      "literal": "6d6964203e206c656e"
     },
     {
      "offset": 695,
      "kind": 2,
-     "symbol": "anon.7d8b482c26ccab2be4589538aacc71e3.2.llvm.2167628415860100264",
+     "symbol": "anon.af60e75d6e672bc06b4297be30f55ed2.2.llvm.5730563193048650996",
      "node": "0x646f068"
     },
     {
@@ -224,14 +224,14 @@
     {
      "offset": 688,
      "kind": 2,
-     "symbol": "anon.7d8b482c26ccab2be4589538aacc71e3.0.llvm.2167628415860100264",
+     "symbol": "anon.af60e75d6e672bc06b4297be30f55ed2.0.llvm.5730563193048650996",
      "node": "0x7a160f",
      "literal": "6d6964203e206c656e"
     },
     {
      "offset": 695,
      "kind": 2,
-     "symbol": "anon.7d8b482c26ccab2be4589538aacc71e3.2.llvm.2167628415860100264",
+     "symbol": "anon.af60e75d6e672bc06b4297be30f55ed2.2.llvm.5730563193048650996",
      "node": "0x646f030"
     },
     {
@@ -252,8 +252,135 @@
     "raw_equal": false,
     "relocation_qualified": true
    },
-   "source_offset": 710,
+   "source_offset": 1332,
    "role": "rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<Bucket<User, V>>, MapConsumer<FilterMapConsumer<ListVecConsumer, F>, Bucket::refs>> for an IndexMap scan collected into 64-byte rows with an Option<Vec<16-byte>> at 0x18, buckets of 0x70 bytes (stand-in closure and row fields; only bucket stride, row size and row drop reach this body): fold_with 0x3914680, ListVecFolder::complete 0x35c3e40, join through in_worker 0x3b90e10, reached from par_extend 0x3d9c7d0 for the L1Map collect 0x3c6dac0"
+  },
+  {
+   "start": 65796928,
+   "end": 65797550,
+   "target_body_sha256": "8c109c54dd2ee599da76c26d0896f02dd7d01075d12074e50ab0e0e3137b6698",
+   "source_length": 622,
+   "source_body_sha256": "28ef37360d040385b1cab28e0d5e19860aedd5eb8517a2b2525e39d1265967d0",
+   "symbol": "_ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h15832eed1fc45872E",
+   "relocations": [
+    {
+     "offset": 122,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 161,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 188,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 224,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 388,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 482,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 600,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 607,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 618,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 122,
+     "kind": 4,
+     "symbol": "_ZN5rayon4iter8plumbing8Producer9fold_with17h581d96817a1f6f9cE",
+     "node": "0x3914f90"
+    },
+    {
+     "offset": 161,
+     "kind": 4,
+     "symbol": "_ZN102_$LT$rayon..iter..extend..ListVecFolder$LT$T$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$8complete17h7e00d5bb436cb896E",
+     "node": "0x35c3b40"
+    },
+    {
+     "offset": 188,
+     "kind": 4,
+     "symbol": "_ZN4core3ops8function6FnOnce9call_once17h0da94e563cec6564E.llvm.2320495675037054923",
+     "node": "0x5bbd780"
+    },
+    {
+     "offset": 224,
+     "kind": 9,
+     "symbol": "_ZN10rayon_core8registry15global_registry17h232842495bc4e056E",
+     "slot": "0x64e4e70",
+     "node": "0x5bbc210"
+    },
+    {
+     "offset": 388,
+     "kind": 4,
+     "symbol": "_ZN10rayon_core8registry9in_worker17h61752cf004d15047E",
+     "node": "0x3b92150"
+    },
+    {
+     "offset": 482,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    },
+    {
+     "offset": 600,
+     "kind": 2,
+     "symbol": "anon.af60e75d6e672bc06b4297be30f55ed2.0.llvm.5730563193048650996",
+     "node": "0x7a160f",
+     "literal": "6d6964203e206c656e"
+    },
+    {
+     "offset": 607,
+     "kind": 2,
+     "symbol": "anon.af60e75d6e672bc06b4297be30f55ed2.2.llvm.5730563193048650996",
+     "node": "0x646f068"
+    },
+    {
+     "offset": 618,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+     "slot": "0x64df6b8",
+     "node": "0x1680e80"
+    }
+   ],
+   "consistent": true,
+   "comparison": {
+    "bytes": 622,
+    "raw_equal_bytes": 586,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 586,
+    "equal_non_relocation_bytes": 586,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "source_offset": 710,
+   "role": "rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<Bucket<User, V>>, MapConsumer<FilterMapConsumer<ListVecConsumer, F>, Bucket::refs>> for an IndexMap scan collected into 20-byte rows (alignment 1, no drop; the user keys), buckets of 0x70 bytes (stand-in closure and row fields; only bucket stride, row size and row drop reach this body): fold_with 0x3914f90, ListVecFolder::complete 0x35c3b40, join through in_worker 0x3b92150, reached from par_extend 0x3d9e390 for the L1Map collect 0x3c6d7b0"
   }
  ]
 }

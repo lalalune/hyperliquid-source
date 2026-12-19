@@ -1,12 +1,14 @@
 //! Independently authored reconstruction (MIT) for research/work-items/RE-007-i3912-scan-bridge-helpers:
-//! rayon 1.10.0 bridge_producer_consumer::helper bodies of node 115 0x3ebf5a0 and 0x3ebf870.
+//! rayon 1.10.0 bridge_producer_consumer::helper bodies of node 115 0x3ebf5a0, 0x3ebf870 and 0x3ebfb40.
 //! Derived unchanged from src/node115-risk-deficit-scan (RE-007-node115-risk-deficit-scan), whose
-//! deficits_all reproduces the registered helper 0x3ebf2d0, plus two stand-in scans with the same
+//! deficits_all reproduces the registered helper 0x3ebf2d0, plus three stand-in scans with the same
 //! shape: IndexMap par_iter, filter_map, collect into a Vec of rows.
 //! - rows_all: buckets of IndexMap<User, Account> (0x98 bytes), 104-byte rows with a Vec of 72-byte
 //!   plain elements at 0x18 (node 115 0x3ebf5a0, reached from the L1Map collect 0x3c6d940).
 //! - rows2_all: buckets of 0x70 bytes, 64-byte rows with an Option<Vec<16-byte>> at 0x18 (node 115
 //!   0x3ebf870, reached from the L1Map collect 0x3c6dac0).
+//! - users_all: buckets of 0x70 bytes, 20-byte rows without drop (node 115 0x3ebfb40, reached from
+//!   the L1Map collect 0x3c6d7b0); its temporary vector keeps the fold out of line.
 //! The closures, row fields other than the vector, and map value types are stand-ins of the observed
 //! sizes; the helpers only depend on the bucket stride, the row size and the row drop. The folds they
 //! call (node 115 0x3914040, 0x3914680) are not compared.
@@ -101,6 +103,16 @@ pub mod scan {
             })
             .collect()
     }
+
+    pub fn users_all(states: &IndexMap<User, [u64; 10]>, k: &u64) -> Vec<User> {
+        states
+            .par_iter()
+            .filter_map(|(user, v)| {
+                let x: Vec<[u64; 2]> = v.iter().filter(|a| **a > *k).map(|a| [*a, a.wrapping_mul(*k)]).collect();
+                if x.len() > 3 && user[0] != 0 { Some(*user) } else { None }
+            })
+            .collect()
+    }
 }
 
 
@@ -118,5 +130,6 @@ fn main() {
         println!("{} {}", scan::deficits_all(s, p, o, st).len(), scan::rows_all(s, p, o, st).len());
         let m: &indexmap::IndexMap<state::User, [u64; 10]> = black_box(&*Box::leak(Box::new(indexmap::IndexMap::new())));
         println!("{}", scan::rows2_all(m, &black_box(5)).len());
+        println!("{}", scan::users_all(m, &black_box(6)).len());
     }
 }
