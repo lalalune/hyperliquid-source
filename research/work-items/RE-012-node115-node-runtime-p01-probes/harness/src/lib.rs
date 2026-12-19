@@ -156,3 +156,28 @@ pub mod d113 {
     #[inline(never)]
     pub fn keep() -> usize { glue0(afut) ^ pin::<Unw<330, 133>>() ^ pin::<Leaf<331, 145>>() }
 }
+
+/// 0x2aa3e30 / 0x2c8f290: drop glue of an async fn future (state byte +0xde0) that awaits the d113 future inside an
+/// 8-byte-tailed wrapper (+0x38) and keeps, across that await, an enum at +0x8 (a Vec of 56-byte values whose
+/// capacity hosts the niche, or a BTreeMap whose drop is inlined) and 16 Copy bytes. Stand-in types; the
+/// never-inlined BTreeMap consumer `coll` is a build device that makes rustc inline the map drop.
+pub mod e338 {
+    use std::hint::black_box;
+    use std::collections::BTreeMap;
+    pub struct Wrap<F>(pub F, pub u64);
+    impl<F: std::future::Future> std::future::Future for Wrap<F> {
+        type Output = F::Output;
+        fn poll(self: std::pin::Pin<&mut Self>, cx: &mut std::task::Context<'_>) -> std::task::Poll<F::Output> {
+            black_box(self.1);
+            unsafe { self.map_unchecked_mut(|w| &mut w.0) }.poll(cx)
+        }
+    }
+    pub enum M { L(Vec<[u64; 7]>, u32), Map(BTreeMap<u64, u64>) }
+    #[inline(never)]
+    pub fn coll(m: BTreeMap<u64, u64>) -> Vec<(u64, u64)> { m.into_iter().collect() }
+    pub async fn efut(u: u64) { black_box(u); let m: M = black_box(M::L(Vec::new(), 0)); let w: [u64; 2] = black_box(Default::default()); Wrap(super::d113::afut(), black_box(0)).await; black_box(&m); black_box(w); }
+    fn pin<T>() -> usize { black_box(std::ptr::drop_in_place::<T> as *const () as usize) }
+    fn glue<A, F>(_: fn(A) -> F) -> usize { pin::<F>() }
+    #[inline(never)]
+    pub fn keep() -> usize { black_box(coll as fn(_) -> _); glue(efut) ^ pin::<super::a280::Unw<330, 133>>() ^ pin::<super::a280::Leaf<331, 145>>() }
+}

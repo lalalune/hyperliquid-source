@@ -2,17 +2,17 @@
  "work_item": "RE-012-node115-node-runtime-p01-probes",
  "issue": 3927,
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "bodies_sha256": "10c75a5b8a368efcb8e27c3661f06e9804e324ead3167b298f349ddac79c69de",
- "placed_sha256": "0678c2f85473ed5b03d8ebcc4112c1c13b15bdad11d378eab3a387db2712db74",
+ "bodies_sha256": "cc907e698bf82543de54c20d5a2ab55babd85a6c20a007307496fbc9c6b04d86",
+ "placed_sha256": "a982c9f9215223ee9e936f8fc276ae90cd0aa1dbf78675577740e498025d5d5e",
  "destination_source": "read from node #115 operands",
  "summary": {
-  "window_count": 10,
-  "total_bytes": 1978,
+  "window_count": 12,
+  "total_bytes": 2654,
   "bytes_by_owner": {
    "foundation/rust-core": 188,
-   "node-runtime": 1790
+   "node-runtime": 2466
   },
-  "relocation_bytes": 292,
+  "relocation_bytes": 348,
   "non_relocation_diffs": 0
  },
  "negative_controls": {
@@ -1170,6 +1170,228 @@
      "destination": "63f0a50",
      "resolved": "63f0a50",
      "registered_window": null
+    }
+   ]
+  },
+  {
+   "id": "node115-p01-probe-2aa3e30",
+   "key": "e338",
+   "label": "drop_in_place of an async fn future awaiting the d113 future, holding a Vec-or-BTreeMap enum (layout stand-in) (0x2aa3e30)",
+   "component": "node-runtime",
+   "dependency": null,
+   "start": 44711472,
+   "end": 44711810,
+   "compiled_symbol": "_ZN4core3ptr68drop_in_place$LT$probes..e338..efut..$u7b$$u7b$closure$u7d$$u7d$$GT$17h938675df83dce183E",
+   "target_body_sha256": "efad678b3f84be268b3659f6461abf4cdae5ea6e1755d15f79cf5e734466a536",
+   "source_body_sha256": "efad678b3f84be268b3659f6461abf4cdae5ea6e1755d15f79cf5e734466a536",
+   "source_offset": 1978,
+   "length": 338,
+   "unplaced_raw_equal_bytes": 313,
+   "relocation_bytes": 28,
+   "relocations": [
+    {
+     "offset": 93,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 237,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 285,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 320,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 334,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 93,
+     "symbol": "_ZN4core3ptr67drop_in_place$LT$probes..a280..Unw$LT$330_usize$C$133_usize$GT$$GT$17h615c6f69dec7fcc1E",
+     "destination": "2a9d0a0",
+     "resolved": "2a9d0a0",
+     "registered_window": null
+    },
+    {
+     "offset": 215,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h2c0cbf0e3d793c9bE.llvm.6951444327792450961",
+     "destination": "2440ab0",
+     "resolved": "2440ab0",
+     "registered_window": "node115-w20-sysroot-mono-2440ab0"
+    },
+    {
+     "offset": 237,
+     "symbol": "_ZN4core3ptr68drop_in_place$LT$probes..a280..Leaf$LT$331_usize$C$145_usize$GT$$GT$17h8576e254c18da8b4E",
+     "destination": "2aa3f90",
+     "resolved": "2aa3f90",
+     "registered_window": "node115-nr-w9-2aa3f90"
+    },
+    {
+     "offset": 285,
+     "symbol": "_rjem_sdallocx",
+     "destination": "64df4a0",
+     "resolved": "635de30",
+     "registered_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 320,
+     "symbol": "_ZN4core3ptr36drop_in_place$LT$probes..e338..M$GT$17hef099fed717b82acE",
+     "destination": "2a96d00",
+     "resolved": "2a96d00",
+     "registered_window": "node115-fde-twin-2a96d00"
+    },
+    {
+     "offset": 328,
+     "symbol": "_Unwind_Resume",
+     "destination": "63f0a50",
+     "resolved": "63f0a50",
+     "registered_window": null
+    },
+    {
+     "offset": 334,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "64df4c0",
+     "resolved": "1680cab",
+     "registered_window": "node115-std-1680cab"
+    }
+   ]
+  },
+  {
+   "id": "node115-p01-probe-2c8f290",
+   "key": "e338",
+   "label": "drop_in_place of an async fn future awaiting the d113 future, holding a Vec-or-BTreeMap enum (layout stand-in) (0x2c8f290)",
+   "component": "node-runtime",
+   "dependency": null,
+   "start": 46723728,
+   "end": 46724066,
+   "compiled_symbol": "_ZN4core3ptr68drop_in_place$LT$probes..e338..efut..$u7b$$u7b$closure$u7d$$u7d$$GT$17h938675df83dce183E",
+   "target_body_sha256": "e738f37566dc527e4774c28f599b2042d1b095a0c1982789ed2e1255ff2a2446",
+   "source_body_sha256": "e738f37566dc527e4774c28f599b2042d1b095a0c1982789ed2e1255ff2a2446",
+   "source_offset": 2316,
+   "length": 338,
+   "unplaced_raw_equal_bytes": 315,
+   "relocation_bytes": 28,
+   "relocations": [
+    {
+     "offset": 93,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 237,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 285,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 320,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 334,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 93,
+     "symbol": "_ZN4core3ptr67drop_in_place$LT$probes..a280..Unw$LT$330_usize$C$133_usize$GT$$GT$17h615c6f69dec7fcc1E",
+     "destination": "2c8a330",
+     "resolved": "2c8a330",
+     "registered_window": null
+    },
+    {
+     "offset": 215,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h2c0cbf0e3d793c9bE.llvm.6951444327792450961",
+     "destination": "2440ab0",
+     "resolved": "2440ab0",
+     "registered_window": "node115-w20-sysroot-mono-2440ab0"
+    },
+    {
+     "offset": 237,
+     "symbol": "_ZN4core3ptr68drop_in_place$LT$probes..a280..Leaf$LT$331_usize$C$145_usize$GT$$GT$17h8576e254c18da8b4E",
+     "destination": "2c8f3f0",
+     "resolved": "2c8f3f0",
+     "registered_window": "node115-nr-w9-2c8f3f0"
+    },
+    {
+     "offset": 285,
+     "symbol": "_rjem_sdallocx",
+     "destination": "64df4a0",
+     "resolved": "635de30",
+     "registered_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 320,
+     "symbol": "_ZN4core3ptr36drop_in_place$LT$probes..e338..M$GT$17hef099fed717b82acE",
+     "destination": "2c84d00",
+     "resolved": "2c84d00",
+     "registered_window": "node115-fde-twin-2c84d00"
+    },
+    {
+     "offset": 328,
+     "symbol": "_Unwind_Resume",
+     "destination": "63f0a50",
+     "resolved": "63f0a50",
+     "registered_window": null
+    },
+    {
+     "offset": 334,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "64df4c0",
+     "resolved": "1680cab",
+     "registered_window": "node115-std-1680cab"
     }
    ]
   }
