@@ -633,6 +633,9 @@ fn handle_info_request(
                 Err(reason) => return unanswered(wire_name, reason),
             }
         }
+        // The closure `0x2a3bf20` copies the rate budget `0x2b91990` of the
+        // request user. See RE-012-i11361-action-usage-charge.
+        InfoRequest::UserRateLimit { user: User(user) } => eng.user_rate_limit_json(user),
         InfoRequest::DelegatorSummary { user: User(user) } => {
             let mut out = Vec::new();
             eng.delegator_summary(user).write_json(&mut out).expect("writing to memory");

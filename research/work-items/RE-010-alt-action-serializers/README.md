@@ -97,6 +97,22 @@ label says "same compiled body as a lower copy, but some callees differ: another
 three of them `SpotDeployAction` copies: compact and indented JSON and the two MessagePack forms call different writers
 from the same code. 17 new copies (library generics and records known only through a caller) are left out.
 
+**Rebuild check (2026-12-19, #3912).** The seven `separate-unit` copies above no longer come out of the current
+source. `build_all()`, `search()` and `records()` of this `rebuild.py`, run unchanged on main `5de5e7f0fb` (13 layouts),
+give the corrected record exactly (`require_corrected()` digests `efed573b…`, `7b2b153f…`; 4,169 functions,
+2,210,274 B), and that record lacks 0x3b57270, 0x53855a0, 0x538a2b0 (6,729 B, body `0b34fe0c…`) and 0x3b58cc0,
+0x3b5a630, 0x5386ff0, 0x5388950 (6,483 B, body `7492a15e…`). [order-wire/layouts.log](order-wire/layouts.log) already
+lists all seven as `absent`. The four copies 0x28c66b0, 0x28cb4b0, 0x28c8010 and 0x28c9a60 still come out. The cause is
+the `OrderWireSerde.a: Asset -> AssetWire` edit of `types.rs` in df04e8870d: the same harness with `types.rs` from
+df04e8870d^ gives all seven again, with the archived body digests, in its 3-unit `separate-unit` build (its 4-unit build
+gives none of the 11). With the current `types.rs` the main and `wide` binaries of the 3-unit `separate-unit` build hold
+8,624 to 8,841 B `SpotDeployAction` bodies instead of the 6,483/6,729 B ones. Negative tries: a separate `AssetWire`
+in `types.rs` (its 3- and 4-unit `separate-unit` and 24-unit builds give none of the seven, nor the Order field writers
+0x45a5a50, 0x45a76f0, 0x4fef040, 0x4ff0e80), and `BULK` of 100 or 400 functions instead of 200 (3- and 4-unit
+`separate-unit` builds unioned with the other 11 current builds: the 4,169-record result unchanged, none of the seven). The three windows registered from this packet's archived bodies (0x3b57270, 0x3b58cc0,
+0x3b5a630; 19,695 B) therefore rest on the source before df04e8870d, not on the current one. Nothing is withdrawn here.
+The other four copies are registered from RE-005-i3912-spot-deploy-json and -rmp, which pin their own tree.
+
 ### Correction of the first record
 
 The first record listed 2,453 functions as the result of one source. They came from two: the build directory
@@ -220,7 +236,8 @@ vectors only and two with wider ones.
 - Every `Action` variant has a payload type now. The `Action` enum itself matches in seven functions,
   `VoteGlobalAction` (114 variants) and `CSignerAction` in eight, `Hip3DeployAction`, `UserOutcomeAction` and
   `SpotUserAction` in eleven, `OutcomeDeployOperation` and `ValidatorL1VoteAction` in five.
-- `SpotDeployAction` matches in all 11 copies since 2026-12-17 (see the section of that date).
+- `SpotDeployAction` matches in all 11 copies since 2026-12-17 (see the section of that date); since df04e8870d the
+  current source gives only four of them (rebuild check of 2026-12-19 in that section).
 - The fourth word of `EvmBytes` stands in for a shared buffer. The leverage type is
   non-zero here because its position needs a niche; the real constraint is unknown.
 - `hex.rs` stands in for impl-serde 0.4.0. Its `serialize_uint` and `serialize_raw` compile to

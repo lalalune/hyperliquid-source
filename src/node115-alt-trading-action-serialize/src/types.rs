@@ -407,10 +407,11 @@ pub struct ValidatorProfile {
 
 impl Serialize for ValidatorProfile {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        s.serialize_str(&format!(
-            "{}-{:?}-{:?}",
-            self.power, self.validator, self.signer
-        ))
+        let mut validator_hex = [0u8; 42];
+        let mut signer_hex = [0u8; 42];
+        let validator = crate::hex::to_hex_raw(&mut validator_hex, &self.validator.0.0, false);
+        let signer = crate::hex::to_hex_raw(&mut signer_hex, &self.signer.0.0, false);
+        s.serialize_str(&format!("{}-{}-{}", self.power, validator, signer))
     }
 }
 

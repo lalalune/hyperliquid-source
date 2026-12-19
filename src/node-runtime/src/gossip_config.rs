@@ -21,7 +21,7 @@ mod file;
 mod startup;
 pub use file::{GossipConfigFile, RootNodeIp};
 #[cfg(unix)]
-pub use startup::GossipStartup;
+pub use startup::{GossipStartup, StartupReport, ValidatorGossip};
 
 /// Override config filename observed at `.rodata 0x92a85b`.
 pub const OVERRIDE_GOSSIP_CONFIG_FILENAME: &str = "override_gossip_config.json";
@@ -218,6 +218,52 @@ impl GossipConfigReloader {
             last_error: None,
         });
         Ok(tracker)
+    }
+
+    /// The watcher 0x57d2200 builds for run-validator's fallback (called from
+    /// 0x5644e73 with create = false). Without a regular file it keeps the
+    /// default value of 0x57d2274..0x57d22a9: no roots, discovery on, no
+    /// split, no reserved peers, no count. Neither branch applies the root
+    /// assertion. Both start at the epoch stamp 0xf6401a (0x57d2347,
+    /// 0x57d245e), so the first poll rereads a newer file.
+    ///
+    /// A regular file is loaded again (0x57d2392). The modification time is
+    /// read first. A failure is reported once and kept at +0x78 (0x57d2498).
+    #[cfg(unix)]
+    pub(crate) fn validator_fallback(
+        chain: Chain,
+        path: PathBuf,
+        report: impl FnOnce(&NodeError),
+    ) -> Self {
+        let mut tracker = Self {
+            current: GossipConfigInner::for_roots(chain, Vec::new()),
+            cached_stamp: file_mtime_stamp(0, 0).expect("the epoch is representable"),
+            file: None,
+        };
+        let mut last_error = None;
+        if path.is_file() {
+            let loaded = fs::metadata(&path)
+                .map_err(|err| NodeError::Config(format!("metadata for {}: {err}", path.display())))
+                .and_then(|metadata| metadata_stamp(&path, &metadata))
+                .and_then(|stamp| Ok((stamp, GossipConfigFile::read_resolved(&path)?)));
+            match loaded {
+                // 0x57d249e copies the loaded watcher without startup's checks.
+                Ok((stamp, file)) => {
+                    tracker.current = file.into_snapshot();
+                    tracker.cached_stamp = stamp;
+                }
+                Err(error) => {
+                    report(&error);
+                    last_error = Some(error);
+                }
+            }
+        }
+        tracker.file = Some(OverrideFile {
+            path,
+            last_check: None,
+            last_error,
+        });
+        tracker
     }
 
     /// The error at +0x78 is replaced on a failed parse and cleared on

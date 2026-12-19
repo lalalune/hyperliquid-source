@@ -155,3 +155,152 @@ pub fn tracker_admission(
     }
     Ok(())
 }
+
+/// Reply word of the profile lookup 0x3c3f5a0 (slot 0x64e4f48) when the voter
+/// has no validator profile at staking +0xd0; the tracker returns it as is.
+pub const TRACKER_NO_PROFILE: u16 = 0x95;
+/// Name given to the raw signature tracker of a new entry (0x79d37c, 15 bytes).
+pub const TRACKER_NAME: &str = "l1_vote_tracker";
+/// A new entry expires this long after the vote time (f64 at 0x4592f0).
+pub const TRACKER_EXPIRY_SECS: i64 = 604_800;
+/// Fractions of the dataful variant O by its inner kind (f64 table at
+/// 0x79dcf8). A first word below i64::MIN (O's own dataful kind) uses entry 8.
+pub const O_KIND_FRACTIONS: [f64; 13] = [
+    0.05, 0.05, 0.05, 0.05, 0.2, 0.2, 0.2, 0.05, 0.05, 0.05, 0.05, 0.2, 0.2,
+];
+
+/// Quorum fraction stored in a new entry (0x369189f..0x36918d3): 2/3 (f64 at
+/// 0x4591c0) for D, Q, C, P, G and E; the O table otherwise.
+pub fn quorum_fraction(word: u64) -> f64 {
+    if word >= NICHE_BASE {
+        2.0 / 3.0
+    } else if word >= 1 << 63 {
+        O_KIND_FRACTIONS[(word ^ 1 << 63) as usize]
+    } else {
+        O_KIND_FRACTIONS[8]
+    }
+}
+
+/// A chrono `NaiveDateTime` as days from the common era (0001-01-01 is day 1),
+/// seconds of the day and nanoseconds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TrackerTime {
+    pub days: i64,
+    pub secs: u32,
+    pub nanos: u32,
+}
+
+/// chrono 0.4.38 `NaiveDateTime::MAX` (262142-12-31T23:59:59.999999999), the
+/// constant at 0x4679d0.
+pub const TRACKER_TIME_MAX: TrackerTime = TrackerTime {
+    days: 95_745_399,
+    secs: 86_399,
+    nanos: 999_999_999,
+};
+
+/// Expiry of a new entry (0x3691c4e..0x3691d85): the vote time plus
+/// `TRACKER_EXPIRY_SECS`, or `TRACKER_TIME_MAX` when the sum is not a valid
+/// date. Leap-second times (nanos above 999,999,999) are not covered.
+pub fn tracker_expiry(time: TrackerTime) -> TrackerTime {
+    let days = time.days + TRACKER_EXPIRY_SECS / 86_400;
+    if days > TRACKER_TIME_MAX.days {
+        TRACKER_TIME_MAX
+    } else {
+        TrackerTime { days, ..time }
+    }
+}
+
+/// One tracked vote: the 0x80-byte value of the tracker map. The raw signature
+/// tracker at +0 (name `TRACKER_NAME`, the tracker's f64s at +0x30 and +0x38) is
+/// not modelled; `weights` is the map of the 0x4224130 struct at +0x48 whose
+/// f64 at +0x20 (+0x68) is replaced by `fraction`; `expires` is at +0x70 and
+/// `finished` at +0x7c.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TrackedVote {
+    pub weights: BTreeMap<Address, u64>,
+    pub fraction: f64,
+    pub expires: TrackerTime,
+    pub finished: bool,
+}
+
+/// The recording part of the tracker 0x3691520 (0x369189f..0x36920b4), after
+/// `tracker_admission`. The vote is looked up by its key (0x3cc87b0).
+///
+/// - Tracked already: the voter must be a key of the entry's `weights`, else
+///   0x98. The active map and the profile lookup are not consulted.
+/// - New: the active-signer map (slot 0x64e8d08) is built first, then the
+///   voter's current signer is read from its profile (slot 0x64e4f48; none gives
+///   `TRACKER_NO_PROFILE`), and the signer must be a key of the active map,
+///   else 0x98. Otherwise an entry with the weights of slot 0x64e8d10,
+///   `quorum_fraction(word)`, `tracker_expiry(time)` and `finished == false`
+///   is inserted.
+///
+/// Then the vote is added (0x3f0e460: `add`) and its answer is returned (reply
+/// 0x1a2 with that byte); a true answer sets `finished`, a false one leaves it.
+pub fn tracker_record<K: Ord>(
+    tracked: &mut BTreeMap<K, TrackedVote>,
+    key: K,
+    word: u64,
+    voter: &Address,
+    time: TrackerTime,
+    active_signers: impl FnOnce() -> BTreeSet<Address>,
+    signer_of: impl FnOnce(&Address) -> Option<Address>,
+    weights: impl FnOnce() -> BTreeMap<Address, u64>,
+    add: impl FnOnce(&mut TrackedVote, &Address) -> bool,
+) -> Result<bool, DispatchError> {
+    use std::collections::btree_map::Entry;
+    let entry = match tracked.entry(key) {
+        Entry::Occupied(occupied) => {
+            let entry = occupied.into_mut();
+            if !entry.weights.contains_key(voter) {
+                return Err(DispatchError::Rejected(TRACKER_NOT_ADMITTED));
+            }
+            entry
+        }
+        Entry::Vacant(vacant) => {
+            let active = active_signers();
+            let signer =
+                signer_of(voter).ok_or(DispatchError::Rejected(TRACKER_NO_PROFILE))?;
+            if !active.contains(&signer) {
+                return Err(DispatchError::Rejected(TRACKER_NOT_ADMITTED));
+            }
+            vacant.insert(TrackedVote {
+                weights: weights(),
+                fraction: quorum_fraction(word),
+                expires: tracker_expiry(time),
+                finished: false,
+            })
+        }
+    };
+    let reached = add(entry, voter);
+    if reached {
+        entry.finished = true;
+    }
+    Ok(reached)
+}
+
+/// The stake test 0x430a340 (slot 0x64e8ce8) the vote add 0x3f0e460 uses
+/// through 0x3686fc0, on a tracked vote's `weights` and `fraction`. `voted` is
+/// the checked sum of the weights of the voters found in `weights` (absent
+/// voters add nothing; 0x4351890), `total` the checked sum of all weights. An
+/// overflow of either sum gives false; otherwise the test is
+/// `voted as f64 > total as f64 * fraction` (`ucomisd`, `seta` at 0x430a569),
+/// so a NaN fraction gives false. Evidence:
+/// research/work-items/RE-010-node115-vote-quorum-weight.
+pub fn quorum_reached(
+    weights: &BTreeMap<Address, u64>,
+    fraction: f64,
+    voters: &BTreeSet<Address>,
+) -> bool {
+    let voted = voters
+        .iter()
+        .filter_map(|voter| weights.get(voter))
+        .try_fold(0u64, |sum, weight| sum.checked_add(*weight));
+    let total = weights
+        .values()
+        .try_fold(0u64, |sum, weight| sum.checked_add(*weight));
+    match (voted, total) {
+        (Some(voted), Some(total)) => voted as f64 > total as f64 * fraction,
+        _ => false,
+    }
+}

@@ -1,6 +1,7 @@
 //! `check-reachability` given a #115 `abci_state` file frames it and stops
 //! before reachability (`RE-012-i11358-state-file-framing`), reading its
-//! scalar Exchange fields as #115 does (`RE-012-i11358-state-file-scalars`).
+//! scalar Exchange fields as #115 does (`RE-012-i11358-state-file-scalars`)
+//! and its Time fields (`RE-012-i11358-state-file-times`).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -169,6 +170,40 @@ fn scalar_fields_are_read_as_115_does() {
     assert_eq!(code, Some(4));
     assert!(
         stdout.contains("scalars=refused:spot_disabled:invalid_type:unit"),
+        "{stdout}"
+    );
+}
+
+#[test]
+fn time_fields_are_read_as_115_does() {
+    let dir = Dir::new("times");
+    let state = |text: &str| {
+        encode_named_checkpoint(|field, out| {
+            match field {
+                CheckpointField::Exchange {
+                    slot: 15 | 16 | 45, ..
+                } => {
+                    out.push(0xa0 | text.len() as u8);
+                    out.extend_from_slice(text.as_bytes());
+                }
+                _ => out.push(0xc0),
+            }
+            Ok::<(), ()>(())
+        })
+        .unwrap()
+    };
+    let (code, stdout, _) = check(&dir.0, "ok.rmp", &state("2024-01-02T03:04:05.678"));
+    assert_eq!(code, Some(4));
+    assert!(stdout.contains(" times=3/3"), "{stdout}");
+    // `t` is not the `T` literal; a 30th of February is out of range.
+    let (_, stdout, _) = check(&dir.0, "t.rmp", &state("2024-01-02t03:04:05"));
+    assert!(
+        stdout.contains(" times=refused:last_hlp_cancel_time:parse:invalid"),
+        "{stdout}"
+    );
+    let (_, stdout, _) = check(&dir.0, "feb.rmp", &state("2024-02-30T00:00:00"));
+    assert!(
+        stdout.contains(" times=refused:last_hlp_cancel_time:parse:out_of_range"),
         "{stdout}"
     );
 }

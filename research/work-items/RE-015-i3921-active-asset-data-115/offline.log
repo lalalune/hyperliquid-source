@@ -1,0 +1,50 @@
+$ python3 research/work-items/RE-015-i3921-active-asset-data-115/verify.py
+#115 ELF sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+replay.py output equals observations.txt
+replies.tsv re-derived from #115, sha256 bd62de3f3c3ec306a9682dda6179cc41113b3091c3d92d8867b1bda07e662ca9
+test node115_default_payload_is_the_handler_default ... ok
+test node115_active_asset_data_matches_writer_and_handler ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+verify: ok
+
+$ bash research/work-items/RE-015-i3921-active-asset-data-115/controls.sh
+control mark-px-unquoted: rejected
+control max-trade-pair-order: rejected
+control available-key: rejected
+control cross-value-quoted: rejected
+control handler-coin-key: rejected
+controls done
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml (all targets)
+     Running unittests src/lib.rs (work/target/debug/deps/info_api-a5a3dd0f0b4a5447)
+test result: ok. 91 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/active_asset_data_115.rs (work/target/debug/deps/active_asset_data_115-e1c7d443097b63a0)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/asset_positions_115.rs (work/target/debug/deps/asset_positions_115-d9e7dc4840e8c0b5)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/behavior_emulation_115.rs (work/target/debug/deps/behavior_emulation_115-5f3ab2c6b90a703f)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/builder_approvals.rs (work/target/debug/deps/builder_approvals-79364ad9e11501b0)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/clearinghouse_positions.rs (work/target/debug/deps/clearinghouse_positions-81617a732579c416)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/extended_variants_and_router.rs (work/target/debug/deps/extended_variants_and_router-03f17bf70233cb0f)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/handler_and_variants.rs (work/target/debug/deps/handler_and_variants-aafbd27a027f0500)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/target/debug/deps/integration-c806a70845aac662)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome_fees.rs (work/target/debug/deps/outcome_fees-e106885119fcc61a)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reply_bytes_115.rs (work/target/debug/deps/reply_bytes_115-14b8632a59947d25)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/spot_state.rs (work/target/debug/deps/spot_state-f6cb4ee9b09cca65)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sub_accounts_115.rs (work/target/debug/deps/sub_accounts_115-73ff235894a9934e)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vault_summaries.rs (work/target/debug/deps/vault_summaries-a16ee01e1141a1b9)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/info-api/Cargo.toml --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.53s

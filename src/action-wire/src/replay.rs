@@ -92,7 +92,8 @@ pub struct ReplayCounters {
     pub admitted: u64,
 }
 
-/// Projection of the signer's usage row at +8 and +0x30.
+/// Projection of the signer's usage row at +8 and +0x30. Word +8 is what
+/// userRateLimit reports through 0x2b91990.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ExpiryUsage {
     pub weight: u64,
@@ -126,6 +127,10 @@ pub struct ReplayAdmission<'a> {
 impl ReplayAdmission<'_> {
     /// On expiry the nonce remains consumed. The equality boundary proceeds
     /// to ordinary dispatch. This stage does not execute that dispatch.
+    ///
+    /// The ordinary branch (0x5484e05, 0x54856c5) also charges the weight,
+    /// once, and stamps the clock before the dispatch call (0x5484f4d,
+    /// 0x548580d). See RE-012-i11361-action-usage-charge.
     pub fn admit(
         &mut self,
         context: &ActionContext,
@@ -138,12 +143,15 @@ impl ReplayAdmission<'_> {
             .admit(&self.signer, context.nonce, now, None)
             .map_err(ReplayError::Nonce)?;
         self.counters.admitted = self.counters.admitted.saturating_add(1);
-        if context.expires_after.is_some_and(|expiry| expiry < now) {
-            self.usage.weight = self
-                .usage
-                .weight
-                .saturating_add(weight.get().saturating_mul(5));
-            self.usage.last_charge = Some(clock);
+        let expired = context.expires_after.is_some_and(|expiry| expiry < now);
+        let charge = if expired {
+            weight.get().saturating_mul(5)
+        } else {
+            weight.get()
+        };
+        self.usage.weight = self.usage.weight.saturating_add(charge);
+        self.usage.last_charge = Some(clock);
+        if expired {
             return Err(ReplayError::Expired);
         }
         Ok(())

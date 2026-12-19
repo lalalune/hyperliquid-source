@@ -1,0 +1,35 @@
+functions 29, instructions executed 2918/4867
+  0x34bd400..0x34bdd9a  2458 B  187/ 539
+  0x34bdda0..0x34be763  2499 B  270/ 538
+  0x3526e50..0x35270d8   648 B   70/ 141
+  0x352a690..0x352a97f   751 B   66/ 158
+  0x3534340..0x35346f5   949 B  125/ 207
+  0x35aad30..0x35ab4da  1962 B  161/ 389
+  0x35bcbf0..0x35bce8d   669 B   89/ 138
+  0x35c0cf0..0x35c0f14   548 B   35/ 159
+  0x370cdc0..0x370cedd   285 B   61/  68
+  0x370e9c0..0x370ead5   277 B   60/  67
+  0x3900d60..0x3900ee5   389 B  104/ 106
+  0x39094e0..0x390988a   938 B  150/ 225
+  0x39139b0..0x3913c00   592 B  130/ 147
+  0x392ffe0..0x3930331   849 B   38/ 209
+  0x3be8660..0x3be8984   804 B  146/ 165
+  0x3d3a760..0x3d3a92b   459 B  101/ 116
+  0x3d96e50..0x3d97260  1040 B  185/ 226
+  0x3ec5d20..0x3ec5e93   371 B   68/  90
+  0x3ed26e0..0x3ed2802   290 B   62/  76
+  0x3ed2e10..0x3ed30f9   745 B  100/ 180
+  0x3ed4360..0x3ed463e   734 B  139/ 167
+  0x3ed5ab0..0x3ed5dd6   806 B  149/ 188
+  0x3ee6e80..0x3ee6fac   300 B   62/  76
+  0x3ee6fb0..0x3ee70ec   316 B   63/  78
+  0x43bc600..0x43bc664   100 B   24/  27
+  0x43bd550..0x43bd639   233 B   54/  74
+  0x45927a0..0x4592977   471 B   57/ 141
+  0x4715f30..0x4716066   310 B   71/  81
+  0x4717440..0x47175ab   363 B   91/  91
+cases 604, all equal to the model; coverage {"a2u_removed": 676, "a2u_removed_single_entry": 30, "due_keys": 1954, "entries_equal_to_now": 2335, "entries_negative_date": 326, "key_due_under_two_owners": 322, "multi_level_sets": 170, "nonce_kept_protected": 183, "nonce_removed": 471, "owners_dropped": 643}
+alternative readings refuted (cases): {"a2u_shift_remove": 163, "due_first_seen_order": 53, "ignore_protected": 138, "keep_empty_owner": 344, "nonce_shift_remove": 118, "pending_swap_remove": 137, "strict_before_now": 455, "unsigned_date": 199}
+mutants killed: 7/7
+vectors src/node115-agent-erase-state/tests/expiry_vectors.tsv sha256 984acd22ab67f50ea7327c86a2a887ece939f91efdf93a70ff27402f8247746e
+OK

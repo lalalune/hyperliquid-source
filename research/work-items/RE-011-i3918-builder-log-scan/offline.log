@@ -1,0 +1,24 @@
+$ python3 tools/artifacts.py verify (node 115 lines)
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+
+$ python3 -B research/work-items/RE-011-i3918-builder-log-scan/emulate.py
+static checks: ok
+mutation detected: 0x29a84af js -> jns: scan reverted/halted results instead of successful ones
+mutation detected: 0x29a8589 jne -> je: run the parser when the filter found a deposit
+mutation detected: 0x29a8528 add r15, 0x50 -> add r15, 0: every step re-reads the first log
+rows 48, halts 0, builders disagreeing on 0 cases, mutations detected 3/3
+exit 0
+
+$ (cd src/evm && cargo +1.95.0 test --offline --locked --test builder_log_scan_115)
+running 2 tests
+test failed_transactions_are_not_scanned ... ok
+test every_interpreted_block_matches ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+$ model mutation: sed 's/if !status.scans_logs() {/if false \&\& !status.scans_logs() {/' src/evm/src/block_log_scan.rs; cargo test --test builder_log_scan_115
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ model mutation: also call core_writer after a deposit is pushed (src/evm/src/block_log_scan.rs); cargo test --test builder_log_scan_115
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+(model restored)

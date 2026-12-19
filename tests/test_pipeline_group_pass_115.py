@@ -209,6 +209,24 @@ def test_stored_vectors_must_be_lists():
     assert calls[8] == (8, MARK, 8) and obj.f30 == 8
 
 
+def test_wide_cursor_reads_as_qword():
+    # f30 is a native qword: 2**64 + 5 is cursor 5, so a count-8
+    # run zero-fills slots 5..7 rather than treating the cursor as
+    # past the end and clamping it down with no fill.
+    obj = fresh(8, 2 ** 64 + 5)
+    calls = obj.run()
+    assert obj.f30 == 8
+    assert obj.inline[:5] == [MARK] * 5
+    assert obj.inline[5:] == [ZERO] * 3
+    assert [c[1] for c in calls] == [MARK] * 5 + [ZERO] * 3
+    # Same wrap on the count > 8 path: cursor 3 fills slots 3..7.
+    obj = fresh(10, 2 ** 64 + 3)
+    obj.run()
+    assert obj.f30 == 8
+    assert obj.inline[:3] == [MARK] * 3
+    assert obj.inline[3:] == [ZERO] * 5
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

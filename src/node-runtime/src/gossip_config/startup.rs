@@ -77,6 +77,61 @@ impl GossipStartup {
         GossipConfigInner::default_for_chain(chain, roots).map(|inner| Some(Self::Fixed(inner)))
     }
 
+    /// run-validator's file load, #115 0x5644c40 (`gossip_config.rs:113`).
+    /// Mode 1 reaches it after startup (0x2af1310, 0x2cbc9e5) and stores the
+    /// result without a test. The roots are absent, so the file is selected.
+    /// A missing or undecodable file therefore does not stop the node. It
+    /// warns and continues with an empty watcher on the override file.
+    ///
+    /// # Errors
+    /// Only the two assertions of the loader: a file for another chain
+    /// (`assert_eq!` at `gossip_config.rs:86:13`) or with no roots
+    /// (`gossip_config.rs:87:13`). #115 panics on both.
+    #[cfg(unix)]
+    pub fn for_validator(directory: &Path, chain: Chain) -> Result<ValidatorGossip, NodeError> {
+        let err = match Self::resolve(directory, chain, None) {
+            Ok(startup) => {
+                return Ok(ValidatorGossip {
+                    startup,
+                    reports: Vec::new(),
+                });
+            }
+            Err(err @ NodeError::Config(_)) => return Err(err),
+            Err(err) => err,
+        };
+        let mut reports = Vec::new();
+        if let NodeError::InvalidConfigFln { fln, err } = &err {
+            // Template 0x43f557, printed before tag 0x41 is returned.
+            reports.push(StartupReport::Error(limited(format_args!(
+                "failed to load gossip config file at {fln}: {err}"
+            ))));
+        }
+        // 0x5644d7f..0x5644df3, NodeError Display 0x564ad60.
+        reports.push(StartupReport::Warn(limited(format_args!(
+            "using default gossip config: {err}"
+        ))));
+        let path = if directory == Path::new(".") {
+            OVERRIDE_GOSSIP_CONFIG_FILENAME.into()
+        } else {
+            directory.join(OVERRIDE_GOSSIP_CONFIG_FILENAME)
+        };
+        let reloader = GossipConfigReloader::validator_fallback(chain, path, |error| {
+            // 0x43dc01 at base/src/file_mod_time_tracker.rs:119:17. The
+            // tracker formats its own error, without the NodeError wrapper.
+            let cause = match error {
+                NodeError::InvalidConfigFln { err, .. } => err.clone(),
+                other => other.to_string(),
+            };
+            reports.push(StartupReport::Log(limited(format_args!(
+                "could not load file, using default value. Error: {cause}"
+            ))));
+        });
+        Ok(ValidatorGossip {
+            startup: Self::Override(reloader),
+            reports,
+        })
+    }
+
     /// The run entry rejects Local at 0x2aeaf90 before reaching the root
     /// selector. Dry-run file inspection can still call resolve directly.
     pub fn for_non_validator(
@@ -93,6 +148,38 @@ impl GossipStartup {
             Err(err) => non_validator_gossip_error(err),
         }
     }
+}
+
+/// The gossip configuration run-validator continues with, and the lines
+/// #115 writes on the way. A fallback is always a watched override file.
+#[derive(Clone, Debug)]
+pub struct ValidatorGossip {
+    pub startup: GossipStartup,
+    pub reports: Vec<StartupReport>,
+}
+
+/// One diagnostic, without the time and program fields of its template.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum StartupReport {
+    /// `"{} ERROR >>> {} @@ {}\n\n"` (0x43aaa0) from the loader.
+    Error(String),
+    /// `"{} WARN >>> {} @@ {}\n\n"` (0x43460d) from 0x5644c40.
+    Warn(String),
+    /// Passed to the log sink 0x150b310, whose output format is not mapped.
+    Log(String),
+}
+
+impl StartupReport {
+    pub fn message(&self) -> &str {
+        match self {
+            Self::Error(text) | Self::Warn(text) | Self::Log(text) => text,
+        }
+    }
+}
+
+/// The three messages go through the 10,000-byte limiter (adapter 0x582a220).
+fn limited(message: std::fmt::Arguments<'_>) -> String {
+    node115_base::limited_display::LimitedDisplay(message).to_string()
 }
 
 #[cold]

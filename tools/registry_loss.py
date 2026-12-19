@@ -14,39 +14,116 @@ present locally. Exit status 1 when ids are missing or window
 records were changed back, 0 otherwise. Read-only.
 """
 import argparse, json, subprocess, sys
+from pathlib import PurePosixPath, PureWindowsPath
 
 REG = "research/byte-windows.json"
 DATA_REG = "research/data-windows.json"
 
 
+def _fail(rev, path, problem):
+    sys.exit(f"invalid registry at {rev}:{path}: {problem}")
+
+
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
 def load(rev, path):
     r = subprocess.run(["git", "show", rev + ":" + path], capture_output=True)
-    return json.loads(r.stdout) if r.returncode == 0 else None
+    if r.returncode != 0:
+        return None
+    try:
+        return json.loads(r.stdout, object_pairs_hook=_unique_object)
+    except ValueError as error:
+        _fail(rev, path, str(error))
+
+
+def _registry(rev, path, value, windows_required=False, allow_shards=False):
+    """One registry file judged by the reader contract (byte_progress).
+
+    Schema-less legacy revisions stay readable (this guard compares old
+    commits), but a recorded schema must be the reader's 1, and the
+    windows/data_windows/shards members must have the shapes the reader
+    requires -- a string "shards" must not iterate characters as paths
+    and an object "windows" must not iterate its keys as rows.
+    """
+    if not isinstance(value, dict):
+        _fail(rev, path, "registry is not an object")
+    if "schema_version" in value and not (
+            type(value["schema_version"]) is int and value["schema_version"] == 1):
+        _fail(rev, path, "unknown schema_version")
+    for member in ("windows", "data_windows"):
+        if member in value and not isinstance(value[member], list):
+            _fail(rev, path, f"{member} is not a list")
+    if windows_required and "windows" not in value:
+        _fail(rev, path, "shard has no windows list")
+    shards = value.get("shards", [])
+    if shards and not allow_shards:
+        # Only the index lists shards; a nested list was silently ignored,
+        # leaving every window it named outside the loss guard.
+        _fail(rev, path, "only the registry index may list shards")
+    if not isinstance(shards, list) or not all(isinstance(x, str) for x in shards):
+        _fail(rev, path, "shards is not a list of paths")
+    seen = set()
+    for shard in shards:
+        parts = PurePosixPath(shard).parts
+        if (not shard or shard in (REG, DATA_REG) or ".." in parts
+                or PurePosixPath(shard).is_absolute()
+                or PureWindowsPath(shard).drive or PureWindowsPath(shard).anchor
+                or "\\" in shard
+                or any(ord(c) < 32 or ord(c) == 127 for c in shard)):
+            _fail(rev, path, f"shard path escapes the repository: {shard!r}")
+        if shard.casefold() in seen:
+            _fail(rev, path, f"duplicate shard: {shard}")
+        seen.add(shard.casefold())
+    return value
 
 
 def windows(rev):
     top = load(rev, REG)
     if top is None:
         sys.exit("no " + REG + " at " + rev)
+    _registry(rev, REG, top, allow_shards=True)
 
-    def add(out, records, data=False):
+    def add(out, records, path, data=False):
         for w in records:
+            if not isinstance(w, dict) or not isinstance(w.get("id"), str) or not w["id"]:
+                _fail(rev, path, "window record without a non-empty string id")
             if data:
-                w = {**w, "start": w["address"], "end": w["address"] + w["size"]}
+                address, size = w.get("address"), w.get("size")
+                if not (type(address) is int and type(size) is int
+                        and address >= 0 and size > 0
+                        and "start" not in w and "end" not in w):
+                    _fail(rev, path, f"invalid data-window address/size: {w['id']}")
+                w = {**w, "start": address, "end": address + size}
+            # The guard itself must not lose rows: a repeated id (within a
+            # file, or across index/shard/companion) used to overwrite the
+            # earlier record silently, so a merge dropping one copy of a
+            # duplicated id reported no loss.
+            if w["id"] in out:
+                _fail(rev, path, f"duplicate window id: {w['id']}")
             out[w["id"]] = w
 
     out = {}
-    add(out, top.get("windows", []))
-    add(out, top.get("data_windows", []), data=True)
+    add(out, top.get("windows", []), REG)
+    add(out, top.get("data_windows", []), REG, data=True)
     companion = load(rev, DATA_REG)
     if companion is not None:
-        add(out, companion.get("data_windows", []), data=True)
+        _registry(rev, DATA_REG, companion)
+        add(out, companion.get("windows", []), DATA_REG)
+        add(out, companion.get("data_windows", []), DATA_REG, data=True)
     for shard in top.get("shards", []):
         data = load(rev, shard)
         if data is None:
             sys.exit("listed shard missing at " + rev + ": " + shard)
-        add(out, data["windows"])
-        add(out, data.get("data_windows", []), data=True)
+        _registry(rev, shard, data, windows_required=True)
+        add(out, data["windows"], shard)
+        add(out, data.get("data_windows", []), shard, data=True)
     return out
 
 

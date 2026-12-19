@@ -1,0 +1,51 @@
+Rebuild check of 2026-12-19 (#3912), box worktree at main 5de5e7f0fb; rustc 1.95.0, cargo --offline --locked.
+1. build_all()/search()/records() of rebuild.py, unchanged, 13 layouts (driver: import rebuild; build_all(DIR); records(image, search(image, fns), bodies.bin)):
+built 179117 records 4169 {"recorded_operands": 41658, "by_code": 2305, "functions": 4169, "bytes": 2210274, "raw_equal": 2001894, "checked_operands": 14263, "by_literals": 1754, "by_caller": 110}
+comparison text sha256 efed573b0fb7129884cfe07157bd27ebbb30188e46eaed99373c636ac7949878 bodies sha256 7b2b153fcbc756a1bf71ca872f33c118173cc6d488160174304f2709303ef249
+SpotDeployAction 0x28c66b0 (6483, '1f428528d204ac4436f22f8ff135a2a7960e8a150432ebb0977b3a21611df804')
+SpotDeployAction 0x28c8010 (6729, '4e2b7f7e892f99f4215d1c5fd7b319fcf9dae58452518cca2f23091705c81183')
+SpotDeployAction 0x28c9a60 (6729, '4e2b7f7e892f99f4215d1c5fd7b319fcf9dae58452518cca2f23091705c81183')
+SpotDeployAction 0x28cb4b0 (6483, '1f428528d204ac4436f22f8ff135a2a7960e8a150432ebb0977b3a21611df804')
+SpotDeployAction 0x3b57270 absent
+SpotDeployAction 0x3b58cc0 absent
+SpotDeployAction 0x3b5a630 absent
+SpotDeployAction 0x53855a0 absent
+SpotDeployAction 0x5386ff0 absent
+SpotDeployAction 0x5388950 absent
+SpotDeployAction 0x538a2b0 absent
+2. Control: types.rs from df04e8870d^ (OrderWireSerde.a: Asset), separate-unit builds at 4 and 3 units; search() hits:
+613fd43101b542c1c6f090a02ceb3e3aa95b9a2fd8b6639fefab36616eaf83ca  control: src/node115-alt-trading-action-serialize/src/types.rs
+f9bf1f187865cb1ab67d2887cf638f4e074fa89b2e1b08dc3509423c9bfd334b  src/node115-alt-trading-action-serialize/src/types.rs
+4 functions 13601 accepted 2958
+  0x28c66b0 absent
+  0x28c8010 absent
+  0x28c9a60 absent
+  0x28cb4b0 absent
+  0x3b57270 absent
+  0x3b58cc0 absent
+  0x3b5a630 absent
+  0x53855a0 absent
+  0x5386ff0 absent
+  0x5388950 absent
+  0x538a2b0 absent
+3 functions 12187 accepted 1778
+  0x28c66b0 absent
+  0x28c8010 absent
+  0x28c9a60 absent
+  0x28cb4b0 absent
+  0x3b57270 6729 0b34fe0ce7e740b9 literals
+  0x3b58cc0 6483 7492a15e32e18c47 literals
+  0x3b5a630 6483 7492a15e32e18c47 literals
+  0x53855a0 6729 0b34fe0ce7e740b9 literals
+  0x5386ff0 6483 7492a15e32e18c47 literals
+  0x5388950 6483 7492a15e32e18c47 literals
+  0x538a2b0 6729 0b34fe0ce7e740b9 literals
+3. Negative: separate AssetWire in types.rs, builds separate-unit 3, separate-unit 4, 24 (search over these three only):
+accepted 3754
+spot [('0x28c66b0', False), ('0x28c8010', False), ('0x28c9a60', False), ('0x28cb4b0', False), ('0x3b57270', False), ('0x3b58cc0', False), ('0x3b5a630', False), ('0x53855a0', False), ('0x5386ff0', False), ('0x5388950', False), ('0x538a2b0', False)]
+order [('0x25119a0', True, True), ('0x2514470', True, True), ('0x45a5a50', False, True), ('0x45a76f0', False, True), ('0x4fef040', False, True), ('0x4ff0e80', False, True), ('0x28926d0', True, True), ('0x3be3a60', True, True), ('0x51789b0', True, True), ('0x2893090', True, True), ('0x3be3f10', True, True), ('0x5179660', True, True)]
+4. Negative: separate.rs BULK 100 / 400, separate-unit 3 and 4 unioned with the other 11 current builds, compared with the 4,169-record result:
+BULK 100 records 4169 lost [] gained 0 [] changed 0
+  spot []
+BULK 400 records 4169 lost [] gained 0 [] changed 0
+  spot []

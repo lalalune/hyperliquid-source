@@ -1,0 +1,26 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ rustc +1.95.0 --edition=2021 -O --cfg layout -C link-arg=-Wl,--defsym=sink=main -o L/lay <probe/main.rs without the dep import>; L/lay  (the probe, not the node)
+d0 0x0 d1 0x3ac0 d2 0x3ad8 d3 0x3af0 d4 0x3c58 d5 0x41e8 d6 0xba0 d7 0x3f08 d8 0xd88 d9 0x3ce8 d10 0x3f88 d11 0x3fa8 d12 0x3fc8 d13 0x1108 d14 0x3d40 d15 0x3ff8 d16 0x4018 d17 0x4038 d18 0x4058 d19 0x40a0 d20 0x40c0 d21 0x4250 d22 0x37f0 d23 0x4138 d24 0x3d78 d25 0x3858 d26 0x3d98 d27 0x3e50 d28 0x3908 d29 0x4278 size 0x42c8 
+$ bash research/work-items/RE-002-node115-perpdex-owner-drop/build.sh OUT
+$ python3 -B research/work-items/RE-002-node115-perpdex-owner-drop/tools/packet.py research/work-items/RE-002-node115-perpdex-owner-drop --write --objects OUT/objects --lib OUT/lib
+objects 13 functions 246; free FDEs 10; hits 10 / 34588 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+wrote 10 windows; superseded 0 ; matched but not taken: []
+$ python3 -B research/work-items/RE-002-node115-perpdex-owner-drop/tools/packet.py research/work-items/RE-002-node115-perpdex-owner-drop --rebuild --objects OUT/objects
+rebuild: all 3 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-002-node115-perpdex-owner-drop/verify.py
+    1 functions   3464 bytes  core (rustc 1.95.0) drop of a by-value Box of a 0x42c8-byte struct holding a Vec of PerpDex (0x200-byte elements), a 0x26b0-byte block-building context at +0x1108, a SubAccountTracker, 10 ring-or-B-tree maps, two B-tree maps, a VecDeque and an Option<Box<dyn _>> (layout stand-ins)
+    1 functions   3464 bytes  core (rustc 1.95.0) drop of a by-value Box of the 0x27a8-byte instance of the same struct whose field at +0x1108 is a HyperEvm (dropped by 0x2ac2800) (layout stand-ins)
+    1 functions   3464 bytes  core (rustc 1.95.0) drop of the same boxed 0x27a8-byte HyperEvm instance, another codegen-unit copy (layout stand-ins)
+    3 functions  10392 bytes  core (rustc 1.95.0) drop of the same boxed 0x42c8-byte struct, another codegen-unit copy (layout stand-ins)
+    1 functions   3451 bytes  core (rustc 1.95.0) drop_in_place of the 0x27a8-byte HyperEvm instance of the same struct, out of line (no box free) (layout stand-ins)
+    3 functions  10353 bytes  core (rustc 1.95.0) drop_in_place of the same 0x27a8-byte HyperEvm instance, another codegen-unit copy (layout stand-ins)
+check: 10 functions, 34588 bytes, 31168 raw-equal, 0 differences outside 956 relocation fields
+operands: {'stand-in': 380, 'equal': 466, 'registered': 110} ; controls: 1728 one-bit changes and 10 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+  0x2ac3a80: 29 of 29 out-of-line field drops have the FDE size of 0x2ac3a80's callee
+  0x2ca6e30: 29 of 29 out-of-line field drops have the FDE size of 0x2ac3a80's callee
+  0x2e02d90: 29 of 29 out-of-line field drops have the FDE size of 0x2ac3a80's callee
+  0x5a57e10: 29 of 29 out-of-line field drops have the FDE size of 0x2ac3a80's callee
+  0x2a9ff60: 27 of 27 out-of-line field drops have the FDE size of 0x2ac3a80's callee
+  0x5634bf0: 19 of 27 out-of-line field drops have the FDE size of 0x2ac3a80's callee
+verify: target observations hold for 4 + 2 + 4 matched copies and the open 0x3007980 family (3 copies)

@@ -1,0 +1,36 @@
+# RE-002-i11389-tokio-spawn-async offline log (static; hl-node never executed)
+# host: Linux x86_64; rustc 1.95.0 (59807616e 2026-04-14); cargo 1.95.0 (f2d3ce0bd 2026-03-21); python Python 3.12.3
+$ make fde-index
+bb2dc2ed0f9871d854460d4ea04b8b9c8a7512b91e5b5dd5ee319f20ef566447  work/index/node-115-fde.tsv
+$ rm -rf work/i11389-tsasync-target; python3 research/work-items/RE-002-i11389-tokio-spawn-async/build.py --build --match
+    Finished `release` profile [optimized] target(s) in 27.97s
+objects 8 bodies 234 bytes 84933 roles {('other', 169): 18, ('other', 142): 1, ('other', 145): 1, ('other', 160): 4, ('other', 357): 12, ('other', 379): 24, ('other', 245): 1, ('other', 477): 1, ('other', 150): 1, ('other', 127): 1, ('other', 111): 1, ('other', 268): 1, ('other', 190): 1, ('other', 187): 1, ('other', 49): 1, ('task_spawn', 522): 4, ('task_spawn', 679): 1, ('task_spawn', 673): 1, ('other', 102): 2, ('other', 58): 24, ('other', 67): 1, ('other', 339): 8, ('other', 432): 2, ('other', 377): 2, ('core_poll', 278): 2, ('core_poll', 272): 2, ('core_poll', 284): 8, ('other', 404): 8, ('other', 490): 2, ('other', 458): 2, ('other', 580): 2, ('other', 395): 4, ('other', 443): 3, ('other', 498): 1, ('other', 364): 8, ('other', 410): 2, ('other', 421): 8, ('other', 415): 2, ('other', 418): 2, ('other', 1040): 5, ('other', 1063): 5, ('other', 1016): 1, ('other', 1001): 1, ('other', 706): 8, ('other', 710): 4, ('other', 256): 2, ('other', 262): 10, ('other', 351): 8, ('other', 454): 2, ('other', 399): 2, ('bind_new_task', 606): 4, ('bind_new_task', 774): 1, ('bind_new_task', 665): 1, ('other', 263): 6, ('other', 64): 2, ('other', 123): 1, ('other', 156): 1}
+{
+ "windows": 4,
+ "replaced": 2,
+ "new": 2,
+ "bytes": 1892,
+ "raw_equal_bytes": 1682,
+ "replaced_non_relocation_differences": 6,
+ "by_role_length": {
+  "bind_new_task/665": 2,
+  "core_poll/278": 1,
+  "core_poll/284": 1
+ },
+ "compiled_bodies": 234,
+ "rejected": 0,
+ "callee_conflicts": 0,
+ "relocation_fields": 52
+}
+$ sha256sum bodies.bin (first clean build)
+267587d3eee197377743feb6824d698267e07de433dff84a944f0260d61de30a  research/work-items/RE-002-i11389-tokio-spawn-async/bodies.bin
+$ rm -rf work/i11389-tsasync-target; python3 research/work-items/RE-002-i11389-tokio-spawn-async/build.py --build   # second clean build
+    Finished `release` profile [optimized] target(s) in 26.36s
+objects 8 bodies 234 bytes 84933 roles {('other', 169): 18, ('other', 142): 1, ('other', 145): 1, ('other', 160): 4, ('other', 357): 12, ('other', 379): 24, ('other', 245): 1, ('other', 477): 1, ('other', 150): 1, ('other', 127): 1, ('other', 111): 1, ('other', 268): 1, ('other', 190): 1, ('other', 187): 1, ('other', 49): 1, ('task_spawn', 522): 4, ('task_spawn', 679): 1, ('task_spawn', 673): 1, ('other', 102): 2, ('other', 58): 24, ('other', 67): 1, ('other', 339): 8, ('other', 432): 2, ('other', 377): 2, ('core_poll', 278): 2, ('core_poll', 272): 2, ('core_poll', 284): 8, ('other', 404): 8, ('other', 490): 2, ('other', 458): 2, ('other', 580): 2, ('other', 395): 4, ('other', 443): 3, ('other', 498): 1, ('other', 364): 8, ('other', 410): 2, ('other', 421): 8, ('other', 415): 2, ('other', 418): 2, ('other', 1040): 5, ('other', 1063): 5, ('other', 1016): 1, ('other', 1001): 1, ('other', 706): 8, ('other', 710): 4, ('other', 256): 2, ('other', 262): 10, ('other', 351): 8, ('other', 454): 2, ('other', 399): 2, ('bind_new_task', 606): 4, ('bind_new_task', 774): 1, ('bind_new_task', 665): 1, ('other', 263): 6, ('other', 64): 2, ('other', 123): 1, ('other', 156): 1}
+267587d3eee197377743feb6824d698267e07de433dff84a944f0260d61de30a  research/work-items/RE-002-i11389-tokio-spawn-async/bodies.bin
+$ python3 research/work-items/RE-002-i11389-tokio-spawn-async/build.py --register
+ "callee_conflicts": 0,
+ "relocation_fields": 52
+}
+$ python3 research/work-items/RE-002-i11389-tokio-spawn-async/verify.py
+{"records_verified": 4, "raw_equal_bytes": 1682, "relocation_fields": 52, "other_body_rejections": 6, "mutation_rejections": 12, "replaced_candidates_still_partial": 2, "data_checks": 0, "confirmed_other_packet_windows": 0, "bytes": 1892}

@@ -1,0 +1,38 @@
+coverage 0x4fae2f0 {"executed": 292, "instructions": 370}
+control max_len_299            changed 2/26 cases: empty,len_300
+control min_len_2              changed 9/26 cases: one,one_wrong_hash,round_first_unchecked,txs_ok,txs_empty_bytes,txs_wrong_second,txs_more_hashes,txs_more_txs,txs_last_ref
+control no_hash_check          changed 3/26 cases: one_wrong_hash,chain2_broken,chain3_broken_last
+control no_round_check         changed 3/26 cases: round_below_floor,round_max_saturates,variant_a_round_field
+control round_check_first      changed 14/26 cases: chain2,chain2_variant_a,chain2_variant_b,chain2_broken,chain3_broken_last,round_equal_floor,round_below_floor,round_first_unchecked,round_max_saturates,round_max_below_max,variant_a_round_field,variant_a_round_field_ok,chain_txs_second_bad,none_second
+control no_tx_count_check      changed 2/26 cases: txs_more_hashes,txs_more_txs
+control no_tx_hash_check       changed 3/26 cases: txs_wrong_second,txs_last_ref,chain_txs_second_bad
+control sha3_padding           changed 3/26 cases: txs_ok,txs_empty_bytes,chain_txs_second_bad
+control variant_a_link_0x60    changed 2/26 cases: chain2_variant_a,variant_a_round_field_ok
+case	out	len	cap	sources	hash_calls	tx_pairs	drops	arc_strong_after
+empty	none				0		input_elements	
+one	some	1	4	0	1		input_iter	
+one_wrong_hash	none				1		payload_tail,input_iter	
+chain2	some	2	4	0,1	2		input_iter	
+chain2_variant_a	some	2	4	0,1	2		input_iter	
+chain2_variant_b	some	2	4	0,1	2		input_iter	
+chain2_broken	none				2		payload_tail,input_iter,output_payload_tail	
+chain3_broken_last	none				3		payload_tail,input_iter,output_payload_tail,output_payload_tail	
+round_equal_floor	some	2	4	0,1	2		input_iter	
+round_below_floor	none				2		payload_tail,input_iter,output_payload_tail	
+round_first_unchecked	some	1	4	0	1		input_iter	
+round_max_saturates	none				2		payload_tail,input_iter,output_payload_tail	
+round_max_below_max	some	2	4	0,1	2		input_iter	
+variant_a_round_field	none				2		payload_tail,input_iter,output_payload_tail	
+variant_a_round_field_ok	some	2	4	0,1	2		input_iter	
+txs_ok	some	1	4	0	1	arc0.0,arc0.1	input_iter	2,2
+txs_empty_bytes	some	1	4	0	1	arc0.0	input_iter	2
+txs_wrong_second	none				1		payload_tail,input_iter	1,1
+txs_more_hashes	none				1		payload_tail,input_iter	1
+txs_more_txs	none				1		payload_tail,input_iter	1,1
+txs_last_ref	none				1		payload_tail,input_iter	0,0
+chain_txs_second_bad	none				2		payload_tail,input_iter,output_payload_tail	1,1
+none_first	some	0	0		0		input_iter	
+none_second	some	1	4	0	1		input_iter	
+len_300	some	300	512	0,1,2,3,4,5..299	300		input_iter	
+len_301	none				0		input_elements	
+cases=26 controls=9 vectors_sha256=cef627427a9613594c79428a89a8d82fc4cb8dc9df6222e1ec624133825ad6cf

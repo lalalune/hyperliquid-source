@@ -19,7 +19,7 @@ class WriteSampling(unittest.TestCase):
 
     def test_complete_comparisons_and_redirect_controls(self):
         self.assertEqual(bp.digest(self.node.data), VERIFY['SHA'])
-        expected = [(0x4784750, 552, 496), (0x47832b0, 211, 189), (0x4784980, 56, 56),
+        expected = [(0x4784750, 552, 495), (0x47832b0, 211, 189), (0x4784980, 56, 56),
                     (0x47835b0, 188, 162), (0x47837f0, 131, 119)]
         offset = 0
         for row, (start, size, raw) in zip(self.doc['records'], expected, strict=True):

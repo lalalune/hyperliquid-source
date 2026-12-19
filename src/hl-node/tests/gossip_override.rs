@@ -74,8 +74,36 @@ fn dry_run_uses_the_working_directory_override_before_restoring_state() {
     assert!(missing.status.success());
     assert!(String::from_utf8_lossy(&missing.stderr)
         .contains("Missing config file: override_gossip_config.json"));
+    // #115 0x5644c40: run-validator warns and keeps an empty watcher.
     let validator = run("Mainnet", "run-validator");
     assert!(validator.status.success());
-    assert!(!String::from_utf8_lossy(&validator.stderr).contains("Missing config file"));
+    assert!(String::from_utf8_lossy(&validator.stderr).contains(
+        "gossip WARN: using default gossip config: Missing config file: override_gossip_config.json"
+    ));
+    assert!(String::from_utf8_lossy(&validator.stdout)
+        .contains("gossip override loaded: chain=Mainnet roots=0 reserved=0"));
+    let builtin = run("Testnet", "run-validator");
+    assert!(builtin.status.success());
+    assert!(String::from_utf8_lossy(&builtin.stdout).contains("gossip built-in roots=2"));
+    fs::remove_dir(&path).unwrap();
+    fs::write(&path, b"truncated").unwrap();
+    let corrupt = run("Testnet", "run-validator");
+    let stderr = String::from_utf8_lossy(&corrupt.stderr);
+    assert!(corrupt.status.success(), "{stderr}");
+    let cause = "serde_json::from_str: override_gossip_config.json: ";
+    for line in [
+        format!("gossip ERROR: failed to load gossip config file at override_gossip_config.json: {cause}"),
+        format!("gossip WARN: using default gossip config: Invalid config file (override_gossip_config.json): {cause}"),
+        format!("gossip LOG: could not load file, using default value. Error: {cause}"),
+    ] {
+        assert!(stderr.contains(&line), "{line}\n{stderr}");
+    }
+    assert!(String::from_utf8_lossy(&corrupt.stdout)
+        .contains("gossip override loaded: chain=Testnet roots=0 reserved=0"));
+    // The loader's assert_eq! (gossip_config.rs:86:13) still stops the launch.
+    fs::write(&path, br#"{"root_node_ips":[{"Ip":"127.0.0.1"}],"try_new_peers":false,"chain":"Testnet"}"#).unwrap();
+    let mismatch = run("Mainnet", "run-validator");
+    assert_eq!(mismatch.status.code(), Some(4));
+    assert!(String::from_utf8_lossy(&mismatch.stderr).contains("specifies chain Testnet, expected Mainnet"));
     fs::remove_dir_all(dir).unwrap();
 }

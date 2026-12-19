@@ -1,0 +1,18 @@
+bounds panic Location l1/src/spot_meta.rs:119:33 (both 0x4230915 and 0x3d732cd)
+cases 26 outcomes done=23 precision-index=3
+wrapper calls 43, flag set 35, rows recorded 33
+copy 0x54b66b0 segment 0x54b8b72..0x54b8e7a: 26 of 26 lines equal, no row recorded
+copy 0x2bdf8f0 segment 0x2be1dbc..0x2be20ba: 26 of 26 lines equal, no row recorded
+control je 0x54ac4a3 inverted (option None), one: differs
+control je 0x54ac5de inverted (sink None), one: differs
+control jne 0x4230711 inverted (first row tag 1), one-absent-amount: differs
+control jne 0x3d72fd7 inverted (loop row tag 1), skip-first: differs
+control je 0x423089d inverted (first flag), one: differs
+control jne 0x3d73169 inverted (loop flag), three: differs
+control unchanged, five: same
+control 0x54b66b0: je 0x54b8dd3 inverted (option None), three: differs
+control 0x54b66b0: unchanged, five: same
+control 0x2bdf8f0: je 0x2be2013 inverted (option None), three: differs
+control 0x2bdf8f0: unchanged, five: same
+functions executed 20
+vectors sha256 6cd21c8c4bd24e68ffcddc17cf5a049d1843de5eb2c56c79cc5a3db66cbb1a96

@@ -1,0 +1,20 @@
+cases 40, wrapper calls 96, flag set 61
+argument ms at 2024-01-01 00:00:25: 1704067225000
+copy 0x54b66b0 segment 0x54b8b72..0x54b8dbd: 40 of 40 lines equal
+copy 0x2bdf8f0 segment 0x2be1dbc..0x2be1ffd: 40 of 40 lines equal
+control jbe 0x54ac3f4 inverted (64-bit divide), guard-fire: differs
+control ja 0x54ac3c7 inverted (32-bit divide), guard32-fire: differs
+control je 0x54ac3d3 inverted (absent tag), only-first: differs
+control jne 0x422d02d inverted (tag 1), mixed: differs
+control jno 0x422d03b inverted (product fits), restart-some: differs
+control unchanged, mixed: same
+control 0x54b66b0: jbe 0x54b8d24 inverted, guard-fire: differs
+control 0x54b66b0: ja 0x54b8cf7 inverted, guard32-fire: differs
+control 0x54b66b0: je 0x54b8d03 inverted (absent tag), only-first: differs
+control 0x54b66b0: unchanged, mixed: same
+control 0x2bdf8f0: jbe 0x2be1f64 inverted, guard-fire: differs
+control 0x2bdf8f0: ja 0x2be1f37 inverted, guard32-fire: differs
+control 0x2bdf8f0: je 0x2be1f43 inverted (absent tag), only-first: differs
+control 0x2bdf8f0: unchanged, mixed: same
+functions executed 17
+vectors sha256 b48c0e2ae856e2c04e90916c2b65753ceb8a4a69f2656b2937b12984ad1548a6

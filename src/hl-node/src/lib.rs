@@ -43,6 +43,7 @@ pub mod sub_accounts;
 pub mod trades;
 mod usd;
 pub mod user_vaults;
+mod user_rate_limit;
 mod vault_address;
 mod validators;
 pub mod wallet;

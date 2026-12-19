@@ -15,8 +15,6 @@ from elf_index import sections
 
 
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
-shard = Path("research/byte-windows/foundation-query-cleanup-pair.json")
-index = Path("research/byte-windows.json")
 evidence = here / "records.json"
 decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 decoder.detail = True
@@ -75,7 +73,7 @@ def matches(body, start):
             and slots(body, start, rel) == [0x5d02200, slot])
 
 
-records, rows = [], []
+records = []
 windows = load_registry(".")["windows"]
 for start, parent, pc, arg in [(0x2abc040, 0x2ae7fd0, 0x2aeaa3b, 0x200),
                                 (0x2c9fc60, 0x2cb37d0, 0x2cb611b, 0x2a0)]:
@@ -89,26 +87,30 @@ for start, parent, pc, arg in [(0x2abc040, 0x2ae7fd0, 0x2aeaa3b, 0x200),
         mutant = bytearray(body)
         mutant[offset] ^= 1
         check(not matches(bytes(mutant), start), offset)
-    ident = f"node115-query-cleanup-pair-{start:x}"
-    check(not any(w["target"] == "node115" and w["id"] != ident and
-                  w["start"] < ends[start] and w["end"] > start for w in windows), ident)
+    ident = f"node115-xcopy-{start:x}"
+    registered, = [w for w in windows if w["target"] == "node115" and
+                   w["start"] < ends[start] and w["end"] > start]
+    check(registered["id"] == ident and registered["start"] == start and
+          registered["end"] == ends[start] and registered["target_body_sha256"] == sha(body), ident)
+    decoded = {i.address: i for i in decoder.disasm(body, 0)}
+    branches = [(pos, i.mnemonic, i.operands[0].imm) for pos, i in decoded.items()
+                if i.mnemonic in ("je", "jne")]
+    check(branches == [(0x14, "jne", 0x17), (0x26, "je", 0x4f),
+                       (0x52, "je", 0x16), (0x57, "je", 0x16)], branches)
+    for pos, instruction in [(0x16, "ret"), (0x17, "mov rax, qword ptr [rdi + 0x18]"),
+                             (0x1b, "mov qword ptr [rdi + 0x18], 0"),
+                             (0x3c, "mov qword ptr [rdi], rcx"), (0x3f, "mov rsi, rsp"),
+                             (0x42, "mov rdi, rax"), (0x4e, "ret"),
+                             (0x59, "mov rdi, qword ptr [rdi + 8]")]:
+        i = decoded[pos]
+        check(f"{i.mnemonic} {i.op_str}".strip() == instruction, pos)
     stats = compare(obj, body, rel)
-    rows.append(dict(baseline, id=ident, component="foundation", start=start, end=ends[start],
-                     label=f"UrlQuery serializer cleanup at {start:#x} from {pc:#x}",
-                     evidence=str(evidence), target_body_sha256=sha(body),
-                     relocations=dict(path=str(evidence), pointer=["records", len(records), "relocations"])))
-    records.append(dict(start=start, end=ends[start], parent=parent, call=pc, stack_offset=arg,
+    records.append(dict(start=start, end=ends[start], registered=ident, branches=branches, parent=parent, call=pc, stack_offset=arg,
                         source_offset=source["offset"], source_body_sha256=sha(obj),
                         target_body_sha256=sha(body), relocations=rel, resolved=[0x5d02200, slot, relative[slot]], comparison=stats))
     print(hex(start), hex(pc), hex(arg), stats["raw_equal_bytes"], stats["equal_non_relocation_bytes"])
-db = json.loads(index.read_bytes())
-files = {evidence: encode(dict(records=records)), shard: encode(dict(schema_version=1, windows=rows))}
-db["evidence_sha256"][str(evidence)] = sha(files[evidence])
-if str(shard) not in db["shards"]:
-    db["shards"].append(str(shard))
-files[index] = encode(db)
-for file, payload in files.items():
-    if emit:
-        file.write_bytes(payload)
-    else:
-        check(file.read_bytes() == payload, file)
+payload = encode(dict(records=records))
+if emit:
+    evidence.write_bytes(payload)
+else:
+    check(evidence.read_bytes() == payload, evidence)

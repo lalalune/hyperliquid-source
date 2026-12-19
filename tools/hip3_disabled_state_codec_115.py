@@ -1052,6 +1052,10 @@ def recon_record(flag, tag, n_reserve, m_byte, fail_at, keys=REC_KEYS, names=NAM
                  header_rule='nonzero', field_order=('time8', 'time20', 'u64', 'enum', 'u8')):
     """Observable effect of the record writer: (result words, callee log).
     Keyword arguments only exist for the negative controls."""
+    # The serializer flag is the single byte at +0xb (run_record stores
+    # it with width 1; the writer cmpb's it), so only its low byte
+    # decides the header/key arms: 256 reads as flag 0, 257 as flag 1.
+    flag &= 0xff
     log = []
 
     def call(entry, kind):

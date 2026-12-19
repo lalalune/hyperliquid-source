@@ -62,3 +62,21 @@ Ran 3 tests in 0.276s
 OK
 python3 tools/byte_window_overlaps.py
 exit 0
+
+# 2026-12-19: rebuilt on origin/main 4d6d4d4bf8 with serde_json patched to src/global-constants/vendor/serde_json-1.0.152
+bash research/work-items/RE-012-i3911-b-write-sampling/rebuild.sh
+0x4784750 size 552 raw 495 relocations 16 LSDA rows 5
+0x47832b0 size 211 raw 189 relocations 6 LSDA rows 5
+0x4784980 size 56 raw 56 relocations 0 LSDA rows 0
+0x47835b0 size 188 raw 162 relocations 8 LSDA rows 4
+0x47837f0 size 131 raw 119 relocations 3 LSDA rows 2
+cmp a b: equal (rebuild.sh exit 0)
+ea813f2c19375339e8a4c319756f3f99f2abfb9a1e0d04f7feb7f43efa74c991  work/<tmp>/a/release/write-sampling
+python3 -B -m unittest -v tests/test_transport_b_write_sampling_115.py
+test_complete_comparisons_and_redirect_controls (tests.test_transport_b_write_sampling_115.WriteSampling.test_complete_comparisons_and_redirect_controls) ... ok
+test_factory_rejects_each_wrong_slot (tests.test_transport_b_write_sampling_115.WriteSampling.test_factory_rejects_each_wrong_slot) ... ok
+test_registry_excludes_preexisting_drop (tests.test_transport_b_write_sampling_115.WriteSampling.test_registry_excludes_preexisting_drop) ... ok
+Ran 3 tests in 0.197s
+OK
+python3 tools/byte_window_overlaps.py
+exit 0
