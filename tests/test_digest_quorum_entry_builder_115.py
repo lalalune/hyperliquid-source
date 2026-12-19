@@ -78,5 +78,36 @@ class DigestQuorumEntryBuilderTests(unittest.TestCase):
         self._rejects(self._patch(0x539b067 + 1, b'\xa3'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Frozen(frozenset):
+            pass
+        from pathlib import Path as _P
+        class _SubPath(_P):
+            pass
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for fn, args, kw in ((packet.bind, (Blob(b'x'), []), {}),
+                         (packet.bind, (bytearray(b'x'), []), {}),
+                         (packet.render, (Map({'a': 1}),), {}),
+                         (packet.generate, (_SubPath('x'),), {}),
+                         (packet.generate, (), {'output': _SubPath('y')})):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args, **kw)
+
 if __name__ == '__main__':
     unittest.main()
