@@ -228,3 +228,32 @@ def test_native_width_exactness():
     assert slot12_emit("", "id", ",", "x", 1) == "id"
     with _pytest.raises(ValueError):
         string_compare("\ud800", b"")
+
+
+def test_exact_span_shapes_and_nested_options_refused():
+    class SubStr(str):
+        def encode(self, *args, **kwargs):
+            return b"table_factory.id"
+
+    class SubBytes(bytes):
+        pass
+
+    class SubBytearray(bytearray):
+        pass
+
+    for make in (lambda: ends_with(SubStr("x"), ".id"),
+                 lambda: ends_with("x.id", SubStr(".id")),
+                 lambda: string_compare(SubBytes(b"abc"), b"ab"),
+                 lambda: string_compare(b"abc", SubBytearray(b"ab"))):
+        with pytest.raises(ValueError):
+            make()
+    assert ends_with(memoryview(b"x.id"), ".id") is True
+    # A falsy non-text nested spelling cannot take the bare arm
+    # when the long emission is otherwise selected...
+    for bad in (0, [], None, False):
+        with pytest.raises(ValueError):
+            slot12_emit("", "bbt", ";", bad, 0)
+    # ...but stays unread where the binary never consults it.
+    assert slot12_emit("", "bbt", ";", 0, 1) == "bbt"
+    assert slot12_emit("", "", ";", 0, 0) == ""
+    assert slot12_emit("", "bbt", ";", "", 0) == "bbt"
