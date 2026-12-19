@@ -127,16 +127,23 @@ def read_va(data, va, size):
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
+    if size < 0:
+        raise ValueError('read size must not be negative')
     off = matches[0]['offset'] + va - matches[0]['address']
-    return off, data[off:off + size]
+    raw = data[off:off + size]
+    if len(raw) != size:
+        raise ValueError(f'read at {va:#x} is truncated')
+    return off, raw
 
 
 def rip_target(data, va, prefix, length):
     if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes \
             or type(length) is not int:
         raise ValueError('rip target requires exact bytes data/prefix and int va/length')
+    if length < len(prefix) + 4:
+        raise ValueError(f'instruction at {va:#x} changed')
     _, raw = read_va(data, va, length)
-    if raw[:len(prefix)] != prefix:
+    if len(raw) < len(prefix) + 4 or raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
     return va + length + struct.unpack_from('<i', raw, len(prefix))[0]
 
@@ -148,24 +155,51 @@ def relocations(data):
             continue
         if sec['size'] % 24:
             raise ValueError(f"relocation section {sec['name']} is truncated")
-        rows.extend(struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]))
+        blob = data[sec['offset']:sec['offset'] + sec['size']]
+        if len(blob) != sec['size']:
+            raise ValueError(f"relocation section {sec['name']} is truncated")
+        rows.extend(struct.iter_unpack('<QQq', blob))
     return rows
 
 
 def dynamic_symbol(data, index):
-    by_name = {s['name']: s for s in sections(data)}
-    sym, strtab = by_name['.dynsym'], by_name['.dynstr']
-    name_off = struct.unpack_from('<I', data, sym['offset'] + 24 * index)[0]
+    if type(data) is not bytes or type(index) is not int:
+        raise ValueError('dynamic symbol requires exact bytes data and int index')
+    secs = sections(data)
+    syms = [s for s in secs if s['name'] == '.dynsym']
+    strtabs = [s for s in secs if s['name'] == '.dynstr']
+    if len(syms) != 1 or len(strtabs) != 1:
+        raise ValueError('dynamic symbol sections changed')
+    sym, strtab = syms[0], strtabs[0]
+    if not 0 <= index < sym['size'] // 24:
+        raise ValueError('dynamic symbol index is outside .dynsym')
+    entry = sym['offset'] + 24 * index
+    if entry + 4 > len(data):
+        raise ValueError('dynamic symbol entry is truncated')
+    name_off = struct.unpack_from('<I', data, entry)[0]
+    if name_off >= strtab['size']:
+        raise ValueError('dynamic symbol name is outside .dynstr')
     raw = data[strtab['offset'] + name_off:strtab['offset'] + strtab['size']]
-    return raw[:raw.index(b'\0')].decode('ascii')
+    end = raw.find(b'\0')
+    if end < 0:
+        raise ValueError('dynamic symbol name is not terminated in .dynstr')
+    try:
+        return raw[:end].decode('ascii')
+    except UnicodeDecodeError:
+        raise ValueError('dynamic symbol name is not ascii') from None
 
 
 def direct_branches(data, target):
     """E8/E9 rel32 instructions in .text whose target is `target`."""
     if type(data) is not bytes or type(target) is not int:
         raise ValueError('branch census requires exact bytes data and int target')
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    texts = [s for s in sections(data) if s['name'] == '.text']
+    if len(texts) != 1:
+        raise ValueError('expected exactly one .text section')
+    text = texts[0]
     raw = data[text['offset']:text['offset'] + text['size']]
+    if len(raw) != text['size']:
+        raise ValueError('.text section is truncated')
     hits = []
     for opcode in (b'\xe8', b'\xe9'):
         start = 0
@@ -181,18 +215,37 @@ def direct_branches(data, target):
 
 
 def f64(data, va):
-    return struct.unpack('<d', read_va(data, va, 8)[1])[0]
+    raw = read_va(data, va, 8)[1]
+    if len(raw) != 8:
+        raise ValueError(f'f64 read at {va:#x} is truncated')
+    return struct.unpack('<d', raw)[0]
 
 
 def fixed(data, va, expect):
     if type(data) is not bytes or type(va) is not int or type(expect) is not str:
         raise ValueError('fixed check requires exact bytes data, int va and str expect')
-    if read_va(data, va, len(expect) // 2)[1] != bytes.fromhex(expect):
+    try:
+        want = bytes.fromhex(expect)
+    except ValueError:
+        raise ValueError('fixed check requires a hex expectation') from None
+    if not want:
+        raise ValueError('fixed check requires a non-empty expectation')
+    if read_va(data, va, len(want))[1] != want:
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def frame(fdes, va):
-    rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
+    if type(fdes) is not list or type(va) is not int:
+        raise ValueError('frame requires an exact list of fdes and int va')
+    rows = []
+    for f in fdes:
+        if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
+            raise ValueError('fde records must be exact dicts with an exact int start')
+        if f['start'] <= va:
+            if 'end' not in f or type(f['end']) is not int:
+                raise ValueError('reached fde end must be an exact int')
+            if va < f['end']:
+                rows.append((f['start'], f['end']))
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
     return rows[0]
@@ -312,6 +365,8 @@ def bind_sites(data, fdes):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     recorder = bind_recorder(data, fdes)
     sites, checkpoints = bind_sites(data, fdes)
     tags = sorted(row['tag'] for row in sites)
@@ -337,6 +392,25 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
