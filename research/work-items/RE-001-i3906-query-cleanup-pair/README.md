@@ -15,8 +15,9 @@ entry resolves to 0x635de30.
 Reuse the [url 2.5.4 build](../RE-011-i3922-evm-rpc-url-query-drop/README.md)
 and its original object and relocation metadata. The open import annotation
 belongs to that build. The resolved array records the direct target, GOT
-slot and linked destination checked independently here. No credit for
-0x174ed40. Both new complete FDEs match the Serializer<UrlQuery> drop
+slot and linked destination checked independently here. The upstream exact-copy registry now covers both extents.
+This replay checks those entries and claims zero additional bytes.
+Both complete FDEs match the Serializer<UrlQuery> drop
 object, each 93/101 raw and 93/93 outside two fields. Flipping either
 displacement or the first opcode separately invalidates each match.
 Static only. The calls do not establish the surrounding application or
