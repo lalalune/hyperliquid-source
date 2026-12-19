@@ -49,8 +49,12 @@ def element_visit_reset(obj, visit):
     # report visits while the object still holds the old range.
     if type(obj) is not dict:
         raise ValueError("obj must be an exact dict")
+    # Exact offset keys only: False/0.0, 8.0 and 16.0 hash-equal
+    # 0x00/0x08/0x10, and an int-subclass key spells an offset
+    # without being it, so membership alone would let a non-offset
+    # key alias the field the routine reads or stores.
     for offset in (0x00, 0x08, 0x10):
-        if offset not in obj:
+        if not any(type(key) is int and key == offset for key in obj):
             raise ValueError("obj is missing field %#x" % offset)
     begin = _exact_int(obj[0x08], "begin") & MASK64
     end = _exact_int(obj[0x10], "end") & MASK64
