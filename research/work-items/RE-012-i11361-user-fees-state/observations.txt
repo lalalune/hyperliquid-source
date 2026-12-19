@@ -1,0 +1,46 @@
+anchor 0x297b028 8b4260                     today: exchange + 0x60 (u32 NaiveDate)
+anchor 0x2c810a6 f7deff15f2f98503           row date = today - i through add-days slot 0x64e0aa0
+anchor 0x2c810e1 498dbdc8470000             sub-account list: map at exchange + 0x47c8
+anchor 0x2c81106 498d85f0030000             spot users: map at exchange + 0x3f0
+anchor 0x2c812f1 4180bdf413000000           spot lanes doubled when tracker + 0xac is set
+anchor 0x2c813b6 498b8d38130000             DEX rows at exchange + 0x1338
+anchor 0x2c813e0 4180bd0a17000002           mode byte exchange + 0x170a compared with 2
+anchor 0x2c81457 f3410f6f8680000000         one-entry DEX user map: key at entry + 0x80
+anchor 0x2c8176a 4d8bb550050000             exchange spot total at + 0x550
+anchor 0x2c818f1 498bac24f8020000           DEX total at DEX + 0x2f8 (first lane)
+anchor 0x2c81b37 660f5e05                   user lanes divided by 100.0 (0x450270)
+anchor 0x2c81b14 f20f5e1d                   exchange volume divided by 100.0 (0x459498)
+anchor 0x2ed6648 f20f5ee2                   VIP cutoff divided by 1e6 (0x4599a0)
+anchor 0x2ed6816 48c784249000000001000000   stakingDiscountTiers start with one zero pair
+anchor 0x2ed67f8 f2410f108688000000         referralDiscount: tracker + 0x88
+anchor 0x3c173bf 80b8c400000001             activeReferralDiscount needs user field r (+0xc4) = 1
+anchor 0x3c17564 4981fdf8029500             and less than 0x9502f8 << 8 summed volume
+anchor 0x3c18343 48b8000000000000f03f       no stored state: base rates and factor 1.0
+constant 0x450270 = 100.0
+constant 0x459498 = 100.0
+constant 0x4599a0 = 1000000.0
+slot 0x64e6a50 -> 0x3c18260
+slot 0x64e6da0 -> 0x2ed6590
+slot 0x64e6da8 -> 0x3c17390
+slot 0x64e0aa0 -> 0x16290d0
+slot 0x64e4ea8 -> 0x4524e40
+lazy 0x64fd958 init 0x3d25c00, Once word 0x64fd9a8 = 3 in the image
+lazy 0x64fda80 init 0x44e9f40, Once word 0x64fdaf8 = 3 in the image
+case empty                              status 200, 1616 body bytes
+case own volume, stored rates           status 200, 2582 body bytes
+case volume of a sub-account            status 200, 2096 body bytes
+case a stored state at a stake row      status 200, 1873 body bytes
+case a level above every row            status 200, 1888 body bytes
+case special address                    status 200, 1960 body bytes
+case the other special address          status 200, 1648 body bytes
+case dates before 1970, wrapped deque   status 200, 1624 body bytes
+case B-tree day maps                    status 200, 2582 body bytes
+case mode 2, DEX 0                      status 200, 1619 body bytes
+OK: 10 userFees replies from reader 0x297b000; states.tsv sha256 f40826f44295712aae6ac8756ce620e46c175b379d7d395eff2ffc3b4b9ca180
+  control day range end 14 -> 13 (0x297b035)               changes 10/10 replies
+  control stake row test ja -> jae (0x297b551)             changes 1/10 replies
+  control no leading zero stake pair (0x2ed681e)           changes 10/10 replies
+  control referral slot +0x88 -> +0x80 (0x2ed67fd)         changes 10/10 replies
+  control user lane +0x10 -> +0x08 (0x2c81615 r14)         changes 7/10 replies
+  control row date today - i -> today + ~i (negl -> notl, 0x2c810a7) changes 10/10 replies
+OK: 6/6 mutation controls change the replies

@@ -6,9 +6,8 @@
 //! when it is empty: `trial`, `nextTrialAvailableTimestamp` and `stakingLink` are
 //! `null` then. Evidence: `research/work-items/RE-012-i11361-user-fees-reply`.
 //!
-//! `hl-node` does not answer `userFees` yet: the rows of `dailyUserVlm` come from
-//! `0x237c590` and `0x2c81080`, which read volume of sub-accounts and of every DEX,
-//! and the rates from the call through slot `0x64e6a50`; neither is interpreted.
+//! `FeeTiers::user_fees` fills it from the state of this engine, as the reader
+//! `0x297b000` does (`research/work-items/RE-012-i11361-user-fees-state`).
 
 use std::fmt::Write as _;
 

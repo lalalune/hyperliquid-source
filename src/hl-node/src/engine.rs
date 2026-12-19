@@ -896,6 +896,17 @@ impl NodeEngine {
         crate::user_rate_limit::json(total, self.ledgers.replay.charged(user), reserved)
     }
 
+    /// The `userFees` reply of `user` (reader `0x297b000`), for the day of the
+    /// latest block. Without a fee schedule this engine has no `referralDiscount`
+    /// to report. See `FeeTiers::user_fees`.
+    pub(crate) fn user_fees_json(&self, user: &[u8; 20]) -> Result<String, String> {
+        let trading = self.ledgers.perps.trading.as_ref().ok_or("no trades")?;
+        let tiers = trading.fee_tiers.as_ref().ok_or("no fee schedule")?;
+        let subs = self.ledgers.sub_accounts.addresses_of(user);
+        let today = crate::fee_tiers::day(self.exchange_time_ms());
+        Ok(tiers.user_fees(trading.base_rates(), user, &subs, today)?.json())
+    }
+
     pub fn display_name(&self, user: &[u8; 20]) -> Option<&str> {
         self.ledgers.settings.names.get(user).map(String::as_str)
     }
