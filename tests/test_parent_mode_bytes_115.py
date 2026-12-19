@@ -80,5 +80,36 @@ class ParentModeBytesTests(unittest.TestCase):
         self._rejects(self._patch(packet.ZERO_BLOCK, b'\x01'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        import struct
+        from unittest import mock
+        class ResultDict(dict): pass
+        class FdesList(list): pass
+        path = b'x/library/std/src/sys/thread/unix.rs'
+        def read_va(d, va, n):
+            return {packet.ZERO_BLOCK: bytes(16),
+                    packet.LOCATION + 8: struct.pack('<Q', len(path)),
+                    packet.LOCATION + 16: struct.pack('<II', 581, 17),
+                    0x1000: path}[va]
+        census = {p: list(s) for p, s in packet.POLLERS.items()}
+        census[packet.LOOP[0]] = [0x2c7d9fe]
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+             mock.patch.object(packet, 'relative_relocations',
+                               lambda d: {packet.LINE_SLOT: packet.LINE_FN, packet.LOCATION: 0x1000}), \
+             mock.patch.object(packet, 'call_census', lambda d, t: census), \
+             mock.patch.object(packet, 'writes_248',
+                               lambda d, lo, hi: [(v, 0x248) for v in packet.MODE_STORES if lo <= v < hi]), \
+             mock.patch.object(packet, 'read_va', read_va), \
+             mock.patch.object(packet, 'dynsym_name', lambda d, s: 'clock_nanosleep'):
+            self.assertEqual(packet.bind(bytes(64), [])['sha256'], packet.SHA256)
+            for args in ((bytearray(64), []), (bytes(64), FdesList())):
+                with self.assertRaises(ValueError):
+                    packet.bind(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
