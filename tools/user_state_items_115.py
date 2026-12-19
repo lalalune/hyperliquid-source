@@ -144,6 +144,8 @@ FIXED = {
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read requires exact bytes data and int va/size')
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -153,6 +155,8 @@ def read_va(data, va, size):
 
 
 def rip_target(data, va, prefix, length):
+    if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
+        raise ValueError('rip target requires exact bytes data/prefix and int va/length')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -160,6 +164,8 @@ def rip_target(data, va, prefix, length):
 
 
 def bind(data):
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     for va, expect in FIXED.items():
         if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
             raise ValueError(f'instruction at {va:#x} changed')
@@ -226,6 +232,8 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
