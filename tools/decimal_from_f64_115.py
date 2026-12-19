@@ -95,6 +95,7 @@ def finish(m, limit=2_000_000):
 
 def run_kernel(image, lo, mid, hi, e2, positive, is64, rounding):
     """Execute 0x5c43c60 on one input; returns (tag, flags, hi, lo_mid, steps, pcs)."""
+    check_kernel_args(lo, mid, hi, e2, positive, is64, rounding)
     m = Machine(image)
     wr(m, IN, struct.pack("<III", lo, mid, hi))
     wr(m, OUT, bytes(0x20))
@@ -129,6 +130,7 @@ def div10_round(x, mut=()):
 
 def spec_kernel(lo, mid, hi, e2, positive, is64, rounding, mut=()):
     """Return None for the refusal, else (flags, hi, lo_mid) of the produced decimal."""
+    check_kernel_args(lo, mid, hi, e2, positive, is64, rounding)
     m = lo | (mid << 32) | (hi << 64)
     e10 = e2
     top = 94 if "top_bit_94" in mut else 95
@@ -192,12 +194,12 @@ def spec_kernel(lo, mid, hi, e2, positive, is64, rounding, mut=()):
 
 def check_kernel_args(lo, mid, hi, e2, positive, is64, rounding):
     for word in (lo, mid, hi):
-        if not 0 <= word < 1 << 32:
+        if type(word) is not int or not 0 <= word < 1 << 32:
             raise cpu.ToolError("mantissa word outside u32")
-    if not -(1 << 31) <= e2 < (1 << 31):
+    if type(e2) is not int or not -(1 << 31) <= e2 < (1 << 31):
         raise cpu.ToolError("exponent outside i32")
     for flag in (positive, is64, rounding):
-        if flag not in (0, 1):
+        if type(flag) is not int or flag not in (0, 1):
             raise cpu.ToolError("flag byte is not 0 or 1")
 
 

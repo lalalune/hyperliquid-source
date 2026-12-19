@@ -154,6 +154,21 @@ class ControlTests(unittest.TestCase):
                 tool.check_kernel_args(*args)
         tool.check_kernel_args(0xffffffff, 0xffffffff, 0xffffffff, -(1 << 31), 0, 0, 0)
 
+    def test_inexact_inputs_are_rejected(self):
+        # Float/bool spellings alias exact words under range checks and
+        # `in (0, 1)`: check_kernel_args accepted 5.0, True and 1.0, the
+        # specification read a bool word as 1 and a float exponent as 0,
+        # and a float word raised a raw TypeError on |. Inexact inputs
+        # fail closed with the same ToolError as out-of-range ones.
+        for args in ((5.0, 0, 0, 0, 1, 1, 1), (True, 0, 0, 0, 1, 1, 1),
+                     (5, 0, 0, 0.0, 1, 1, 1), (5, 0, 0, 0, 1.0, 1, 1),
+                     (5, 0, 0, 0, True, 1, 1)):
+            with self.assertRaises(tool.cpu.ToolError):
+                tool.check_kernel_args(*args)
+            with self.assertRaises(tool.cpu.ToolError):
+                tool.spec_kernel(*args)
+        self.assertEqual(tool.spec_kernel(5, 0, 0, 0, 1, 1, 1), (0, 0, 5))
+
     def test_mutated_specification_differs_on_a_witness(self):
         self.assertNotEqual(tool.spec_kernel(5, 0, 0, 0, 0, 1, 1), tool.spec_kernel(5, 0, 0, 0, 0, 1, 1, mut=("ignore_sign",)))
 
