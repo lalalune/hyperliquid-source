@@ -40,9 +40,12 @@ class Wave20SerdePeerRelocations115Tests(unittest.TestCase):
         cls.secs = {s["name"]: s for s in sections(cls.node)}
         cls.shift = cls.secs[".text"]["offset"] - cls.secs[".text"]["address"]
         cls.frames = {f["start"]: f["end"] for f in fde_extents(cls.node)[1] if f["section"] == ".text"}
+        # Owners as when the packet was built: later recorded moves (moved-windows.tsv) and the
+        # RE-002-node115-library-owner-corrections retags are replayed by the packet itself.
+        mod = runpy.run_path(str(PACKET / "rebuild.py"))
         cls.registry = {
             w["start"]: w
-            for w in load_registry(ROOT)["windows"]
+            for w in mod["restore_library_owners"](mod["restore"](load_registry(ROOT)["windows"]))
             if w["target"] == "node115"
         }
 
