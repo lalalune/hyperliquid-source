@@ -64,11 +64,17 @@ class ReleaseObject:
         # and then read back empty, silently dropping every slot.
         if type(elements) not in (list, tuple):
             raise TypeError("elements must be a list or tuple of slots")
+        # Name and tokens are exact strings: a str subclass whose
+        # __eq__ matches anything would make the emitted release
+        # events compare equal to releases that never happened.
+        if type(name) is not str:
+            raise TypeError("object name must be an exact string")
         for token in [head, single] + list(elements):
-            if token is not None and not isinstance(token, str):
-                raise TypeError("member/element token must be a string or None")
-        if buffer is not None and not isinstance(buffer, str):
-            raise TypeError("buffer token must be a string or None")
+            if token is not None and type(token) is not str:
+                raise TypeError(
+                    "member/element token must be an exact string or None")
+        if buffer is not None and type(buffer) is not str:
+            raise TypeError("buffer token must be an exact string or None")
         capacity_slots = _qword("capacity_slots", capacity_slots)
         elements = list(elements)
         if len(elements) > capacity_slots:
@@ -91,28 +97,47 @@ def release_object(obj):
     The object is left unchanged: the routine writes no object
     slot; its only effects are the releases and the buffer delete.
     """
-    if not isinstance(obj, ReleaseObject):
-        raise TypeError("obj must be a ReleaseObject (the binary reads"
-                        " +0x20 immediately, so a null object is not"
-                        " a defined input)")
-    # Slots are public attributes, so re-check the vector shape at
-    # release time: a post-construction assignment of a string
-    # would otherwise release its characters one by one.
-    if type(obj.elements) not in (list, tuple):
+    # The exact record only: a subclass property could feed the
+    # release phases slot values that were never stored (and
+    # change them between the check and the event).
+    if type(obj) is not ReleaseObject:
+        raise TypeError("obj must be the exact ReleaseObject (the binary"
+                        " reads +0x20 immediately, so a null object is"
+                        " not a defined input)")
+    # Slots are public attributes, so re-check every slot shape
+    # and invariant at release time, then snapshot: a
+    # post-construction assignment (string elements, a non-string
+    # buffer/head, length past capacity, elements under a null
+    # buffer) must refuse instead of releasing invented slots.
+    name, head, single = obj.name, obj.head, obj.single
+    elements, buffer = obj.elements, obj.buffer
+    capacity_slots = _qword("capacity_slots", obj.capacity_slots)
+    if type(elements) not in (list, tuple):
         raise TypeError("elements must be a list or tuple of slots")
-    for token in [obj.head, obj.single] + list(obj.elements):
-        if token is not None and not isinstance(token, str):
-            raise TypeError("member/element token must be a string or None")
+    elements = list(elements)
+    if type(name) is not str:
+        raise TypeError("object name must be an exact string")
+    for token in [head, single] + elements:
+        if token is not None and type(token) is not str:
+            raise TypeError(
+                "member/element token must be an exact string or None")
+    if buffer is not None and type(buffer) is not str:
+        raise TypeError("buffer token must be an exact string or None")
+    if len(elements) > capacity_slots:
+        raise ValueError("vector length exceeds capacity_slots")
+    if buffer is None and (elements or capacity_slots):
+        raise ValueError("a null begin pointer cannot carry elements"
+                         " or capacity (the binary would not iterate"
+                         " such a vector)")
     events = []
-    if obj.single is not None:
-        events.append(("release", SINGLE_OFFSET, obj.single))
-    for token in obj.elements:
+    if single is not None:
+        events.append(("release", SINGLE_OFFSET, single))
+    for token in elements:
         if token is not None:
             events.append(("release", VECTOR_BEGIN_OFFSET, token))
-    if obj.buffer is not None:
-        events.append(("delete_buffer", obj.buffer,
-                       (_qword("capacity_slots", obj.capacity_slots)
-                        * ELEMENT_SIZE) & MASK64))
-    if obj.head is not None:
-        events.append(("release_tail", HEAD_OFFSET, obj.head))
+    if buffer is not None:
+        events.append(("delete_buffer", buffer,
+                       (capacity_slots * ELEMENT_SIZE) & MASK64))
+    if head is not None:
+        events.append(("release_tail", HEAD_OFFSET, head))
     return events

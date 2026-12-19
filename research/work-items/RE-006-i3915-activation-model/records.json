@@ -1,0 +1,59 @@
+{
+ "mutations": {
+  "market trigger inserted at its limit": "53 of 526 operations differ",
+  "own closing status keeps the plain description": "18 of 526 operations differ",
+  "owner lookup ignores the persistent user state": "9 of 526 operations differ",
+  "reduce-only check skipped": "42 of 526 operations differ",
+  "refusal text opp/limit swapped": "14 of 526 operations differ",
+  "resting activated order forgets its description": "4 of 526 operations differ",
+  "sell checks m instead of max(o, m)": "115 of 526 operations differ"
+ },
+ "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "static": {
+  "factor_buy": 1.1,
+  "factor_sell": 0.9,
+  "instructions": [
+   "0x58f2896 call qword ptr [rip + 0xbeeff4]",
+   "0x58f291b call 0x5a01110",
+   "0x58f2947 inc rdx",
+   "0x58f2958 cmove rdx, rax",
+   "0x58f2981 call 0x50eb690",
+   "0x58f2999 cmove r14, rbx",
+   "0x58f29a4 setb al",
+   "0x58f29a7 xor al, r13b",
+   "0x58f29af cmove r14, rbx",
+   "0x58f29c4 cmovne r15, rax",
+   "0x58f2a0a call qword ptr [rip + 0xbf3060]",
+   "0x58f2ac5 lea rax, [rax*2 + 3]"
+  ],
+  "price_check_slot": "0x4488e00",
+  "range": {
+   "end": "0x58f2b04",
+   "instructions": 149,
+   "sha256": "bfda5e1822a9aa821da1510b550e206d7b8d6ecb4a05071ec7ed552563c97299",
+   "start": "0x58f284b"
+  },
+  "round": "0x63efe40",
+  "round_slot": "0x64e1890",
+  "texts": {
+   "0x937fea": "limit",
+   "0x937fef": "opp"
+  }
+ },
+ "tests": {
+  "edited_activation_vectors_are_detected": "ok",
+  "edited_modify_vectors_are_detected": "ok",
+  "edited_trigger_vectors_are_detected": "ok",
+  "edited_vectors_are_detected": "ok",
+  "rust_engine_matches_target_call_for_call": "ok",
+  "rust_modify_matches_target_call_for_call": "ok",
+  "rust_trigger_activation_matches_target_call_for_call": "ok",
+  "rust_trigger_modify_matches_target_call_for_call": "ok"
+ },
+ "vectors": {
+  "activations": 92,
+  "operations": 526,
+  "path": "src/exchange/tests/data/activate_trigger_115.tsv",
+  "sha256": "a0e230f7a9726cc5962b6427face6430b0f00585a134a0ff174e0b886930a5e3"
+ }
+}

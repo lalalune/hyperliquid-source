@@ -14,7 +14,7 @@
 //! - Cancel order lookup (`0x23ce3e0`): OID hash `oid.wrapping_mul(0xf1357aea2e62a9c5).rotate_left(20)`,
 //!   slab bounds & vacant check, 20-byte SIMD owner check.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{OverflowSink, Px, Sz, Szi};
@@ -264,6 +264,12 @@ pub struct Book {
     /// Optional open-interest cap (`Perp` books; enforced via `open_interest_cap` guard).
     max_open_interest: Option<Sz>,
     current_open_interest: Sz,
+    /// Owners with an entry in the user states at book `+0xe8`. An entry
+    /// is made when an order of the owner rests or is stored, and outlives
+    /// its orders: the activation `0x58f1c20` answers `2^63+2` only for
+    /// owners never seen and `2^63+3` after their last order went
+    /// (RE-006-i3915-trigger-activation).
+    owners: HashSet<UserAddress>,
 }
 
 impl Book {
@@ -359,7 +365,18 @@ impl Book {
             self.reduce_only_orders.entry(user).or_default().push_back((oid, None));
         }
         self.user_slots.entry(user).or_default().insert(index);
+        self.owners.insert(user);
         Ok(())
+    }
+
+    /// Make the user-state entry of `user` (a stored order was kept).
+    pub fn note_owner(&mut self, user: UserAddress) {
+        self.owners.insert(user);
+    }
+
+    /// Whether `user` has an entry in the user states at book `+0xe8`.
+    pub fn has_owner(&self, user: &UserAddress) -> bool {
+        self.owners.contains(user)
     }
 
     #[inline]
@@ -919,6 +936,7 @@ impl Book {
             self.reduce_only_orders.entry(req.user).or_default().push_back((req.oid, Some(remaining)));
         }
         self.user_slots.entry(req.user).or_default().insert(index);
+        self.owners.insert(req.user);
         Ok(before)
     }
 

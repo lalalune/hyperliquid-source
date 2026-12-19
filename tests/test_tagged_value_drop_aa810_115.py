@@ -173,5 +173,55 @@ class TestUnwindCleanup(unittest.TestCase):
         self.assertEqual(seen, [("twin", BUF), ("twin", BUF + 0x20)])
 
 
+class TestExactShapes(unittest.TestCase):
+    def test_value_fields_are_exact_native_words(self):
+        for args in ((True,), (1.0,), ("3",)):
+            with self.assertRaises(ValueError):
+                Value(*args)
+        for kwargs in ({"a": True}, {"b": "ptr"}, {"c": 1.5}):
+            with self.assertRaises(ValueError):
+                Value(12, **kwargs)
+        # Wide spellings read at native width, as the fields do.
+        v = Value(0x100 + 12, a=(1 << 64) + 5, b=BUF + (1 << 64),
+                  c=(1 << 64) + 9)
+        self.assertEqual((v.tag, v.a, v.b, v.c), (12, 5, BUF, 9))
+        self.assertEqual(drop(v, EMPTY_HEAP), [("dealloc", BUF, 5)])
+
+    def test_drop_refuses_lying_shapes_before_effects(self):
+        class LyingValue(Value):
+            @property
+            def tag(self):
+                return 21
+
+            def __init__(self):
+                self.a = self.b = self.c = 0
+
+        seen = []
+        for value, heap, emit in (
+                (LyingValue(), EMPTY_HEAP, seen.append),
+                ({"tag": 0}, EMPTY_HEAP, seen.append),
+                (Value(20, a=1, b=BUF, c=1), EMPTY_HEAP, "emit"),
+                (Value(17, a=CHILD), None, seen.append),
+                (Value(17, a=CHILD), heap_of({CHILD: {"tag": 0}}),
+                 seen.append)):
+            with self.assertRaises(ValueError):
+                drop(value, heap, emit)
+        self.assertEqual(seen, [])
+
+    def test_emit_mutation_cannot_rewrite_the_drop(self):
+        v = Value(20, a=4, b=BUF, c=2)
+
+        def mutating_emit(effect):
+            v.a = 0
+            v.b = 0
+            v.c = 99
+            v.tag = 0
+
+        self.assertEqual(
+            drop(v, EMPTY_HEAP, mutating_emit),
+            [("twin", BUF), ("twin", BUF + 0x20),
+             ("dealloc", BUF, 4 << 5)])
+
+
 if __name__ == "__main__":
     unittest.main()

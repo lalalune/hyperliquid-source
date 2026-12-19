@@ -339,16 +339,15 @@ impl AbciCheckpointBundle {
             return Err(CheckpointBundleError::MissingCompleteMarker);
         }
         let meta_str = fs::read_to_string(checkpoint_dir.join("abci_state_meta.json"))?;
-        let height = extract_u64_field(&meta_str, "\"height\"")
-            .ok_or(CheckpointBundleError::CorruptPayload("height"))?;
-        let round = extract_u64_field(&meta_str, "\"round\"")
-            .ok_or(CheckpointBundleError::CorruptPayload("round"))?;
-        let hardfork_version = extract_u64_field(&meta_str, "\"hardfork_version\"")
-            .ok_or(CheckpointBundleError::CorruptPayload("hardfork_version"))?;
-        validate_state_hardfork_not_newer(hardfork_version, binary_hardfork_version)
+        let meta = parse_meta_json(&meta_str).map_err(CheckpointBundleError::CorruptPayload)?;
+        validate_state_hardfork_not_newer(meta.hardfork_version, binary_hardfork_version)
             .map_err(CheckpointBundleError::StateHardforkNewer)?;
-        let hardfork_height = extract_opt_u64_field(&meta_str, "\"hardfork_height\"")
-            .ok_or(CheckpointBundleError::CorruptPayload("hardfork_height"))?;
+        let (height, round, hardfork_version, hardfork_height) = (
+            meta.height,
+            meta.round,
+            meta.hardfork_version,
+            meta.hardfork_height,
+        );
 
         let sidecar = fs::read(checkpoint_dir.join("lt_hashes.json"))?;
         let accounts_hash = crate::lt_hash_sidecar::parse_section(&sidecar, b"accounts_hash")
@@ -400,36 +399,146 @@ fn encode_lt_hash_json(h: &LtHash) -> String {
     )
 }
 
-fn field_value<'a>(src: &'a str, quoted_key: &str) -> Option<&'a str> {
-    let suffix = src.split_once(quoted_key)?.1;
-    Some(suffix.trim_start().strip_prefix(':')?.trim_start())
+struct ParsedMeta {
+    height: u64,
+    round: u64,
+    hardfork_version: u64,
+    hardfork_height: Option<u64>,
+}
+
+enum MetaField {
+    Height,
+    Round,
+    HardforkVersion,
+    HardforkHeight,
+}
+
+fn skip_json_ws(src: &str) -> &str {
+    src.trim_start_matches([' ', '\t', '\n', '\r'])
 }
 
 fn json_value_ended(rest: &str) -> bool {
-    let rest = rest.trim_start_matches([' ', '\t', '\n', '\r']);
+    let rest = skip_json_ws(rest);
     rest.starts_with(',') || rest.starts_with('}')
 }
 
-fn parse_unsigned_value(rest: &str) -> Option<u64> {
+fn parse_unsigned_prefix(rest: &str) -> Option<(u64, &str)> {
     let end = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
     let digits = &rest[..end];
-    if digits.is_empty() || (digits.len() > 1 && digits.starts_with('0')) || !json_value_ended(&rest[end..]) {
+    if digits.is_empty()
+        || (digits.len() > 1 && digits.starts_with('0'))
+        || !json_value_ended(&rest[end..])
+    {
         return None;
     }
-    digits.parse().ok()
+    Some((digits.parse().ok()?, &rest[end..]))
 }
 
-fn extract_u64_field(src: &str, key: &str) -> Option<u64> {
-    parse_unsigned_value(field_value(src, key)?)
-}
+fn parse_meta_json(src: &str) -> Result<ParsedMeta, &'static str> {
+    let mut rest = skip_json_ws(src)
+        .strip_prefix('{')
+        .ok_or("abci_state_meta")?;
+    let mut height: Option<u64> = None;
+    let mut round: Option<u64> = None;
+    let mut hardfork_version: Option<u64> = None;
+    let mut hardfork_height: Option<Option<u64>> = None;
 
-fn extract_opt_u64_field(src: &str, key: &str) -> Option<Option<u64>> {
-    let rest = field_value(src, key)?;
-    if let Some(tail) = rest.strip_prefix("null") {
-        json_value_ended(tail).then_some(None)
-    } else {
-        parse_unsigned_value(rest).map(Some)
+    rest = skip_json_ws(rest);
+    if rest.starts_with('}') {
+        return Err("height");
     }
+
+    loop {
+        rest = skip_json_ws(rest);
+        let after_quote = rest.strip_prefix('"').ok_or("abci_state_meta")?;
+        let mut cursor = 0;
+        let mut scratch = Vec::new();
+        let field = match node115_json_string_scanner::scan(
+            after_quote.as_bytes(),
+            &mut cursor,
+            &mut scratch,
+        )
+        .map_err(|_| "abci_state_meta")?
+        {
+            node115_json_string_scanner::Output::Borrowed(b)
+            | node115_json_string_scanner::Output::Scratch(b) => {
+                match std::str::from_utf8(b).map_err(|_| "abci_state_meta")? {
+                    "height" => MetaField::Height,
+                    "round" => MetaField::Round,
+                    "hardfork_version" => MetaField::HardforkVersion,
+                    "hardfork_height" => MetaField::HardforkHeight,
+                    _ => return Err("abci_state_meta"),
+                }
+            }
+        };
+        rest = skip_json_ws(&after_quote[cursor..])
+            .strip_prefix(':')
+            .ok_or("abci_state_meta")?;
+        rest = skip_json_ws(rest);
+
+        match field {
+            MetaField::Height => {
+                if height.is_some() {
+                    return Err("height");
+                }
+                let (v, tail) = parse_unsigned_prefix(rest).ok_or("height")?;
+                height = Some(v);
+                rest = tail;
+            }
+            MetaField::Round => {
+                if round.is_some() {
+                    return Err("round");
+                }
+                let (v, tail) = parse_unsigned_prefix(rest).ok_or("round")?;
+                round = Some(v);
+                rest = tail;
+            }
+            MetaField::HardforkVersion => {
+                if hardfork_version.is_some() {
+                    return Err("hardfork_version");
+                }
+                let (v, tail) = parse_unsigned_prefix(rest).ok_or("hardfork_version")?;
+                hardfork_version = Some(v);
+                rest = tail;
+            }
+            MetaField::HardforkHeight => {
+                if hardfork_height.is_some() {
+                    return Err("hardfork_height");
+                }
+                if let Some(tail) = rest.strip_prefix("null") {
+                    if !json_value_ended(tail) {
+                        return Err("hardfork_height");
+                    }
+                    hardfork_height = Some(None);
+                    rest = tail;
+                } else {
+                    let (v, tail) = parse_unsigned_prefix(rest).ok_or("hardfork_height")?;
+                    hardfork_height = Some(Some(v));
+                    rest = tail;
+                }
+            }
+        }
+
+        rest = skip_json_ws(rest);
+        if let Some(after_comma) = rest.strip_prefix(',') {
+            rest = after_comma;
+            continue;
+        }
+        if let Some(after_close) = rest.strip_prefix('}') {
+            if !skip_json_ws(after_close).is_empty() {
+                return Err("abci_state_meta");
+            }
+            break;
+        }
+        return Err("abci_state_meta");
+    }
+
+    Ok(ParsedMeta {
+        height: height.ok_or("height")?,
+        round: round.ok_or("round")?,
+        hardfork_version: hardfork_version.ok_or("hardfork_version")?,
+        hardfork_height: hardfork_height.ok_or("hardfork_height")?,
+    })
 }
 
 /// Local freeze-height check. The periodic save FDE at 0x22ed1f0 logs a link instead.
