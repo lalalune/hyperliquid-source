@@ -56,6 +56,21 @@ pub enum AssetRegistrationRoute {
     PrepareNew,
 }
 
+/// The asset record's flag byte (the handler's asset argument `+0x34`, the
+/// record's second number) that the deploy dispatcher `0x2c47660` builds
+/// from byte `+0x74` of a RegisterAsset action image. Raw tag 0 doubles it
+/// (`add cl, cl` at `0x2c4882f`: 0 and 1 become 0 and 2); raw tag 1 copies
+/// it with the rest of the 0x38-byte argument (`0x2c49143`). Other tags are
+/// not RegisterAsset. Run on image bytes 0 and 1 only
+/// (RE-007-i3920-register-asset-dispatch).
+pub const fn register_asset_record_flag(raw_tag: u8, image_byte: u8) -> Option<u8> {
+    match raw_tag {
+        0 => Some(image_byte.wrapping_add(image_byte)),
+        1 => Some(image_byte),
+        _ => None,
+    }
+}
+
 /// Address inputs to 0x2c46270. A delegate remains the caller in RDX,
 /// while RCX points to the registered owner's address.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
