@@ -1,4 +1,4 @@
-# RE-011: node #115 0x29710e0 is revm-context 41.0.0 `JournalInner<JournalEntry>::checkpoint_revert`, relocation-qualified, with all six relocation destinations checked
+# RE-011: node #115 0x29710e0 is revm-context 41.0.0 `JournalInner<JournalEntry>::checkpoint_revert`, relocation-qualified, with all six relocation destinations checked; copies 0x4322f30 and 0x5463410 likewise
 
 - Component ID: `evm` (HyperEVM execution, issue #3918, task RE-011). Dependency attribution:
   `vendored-crates` (published revm-context 41.0.0, unmodified).
@@ -15,11 +15,13 @@
   controls (re-derived by `verify.py`). **Inference** for the reading of the tag-12 test as
   the `None` niche of the draining iterator, and for the cause of the 40.0.3 field shift
   (each stated below with its basis).
-- Scope included: the complete FDE `0x29710e0..0x29712bc` (476 bytes) and the six
-  relocation fields of the compiled body, with their #115 destinations. Excluded: the
-  callers `0x296eb7e` / `0x296f08f` (in FDE `0x296e2b0..0x297013f`), the rest of the
-  journal, and a window for any destination (three already have windows from other
-  packets; `0x5be3400` and `0x635de30` stay unregistered, see Limitations).
+- Scope included: the complete FDE `0x29710e0..0x29712bc` (476 bytes) and its two
+  byte copies, the FDEs `0x4322f30..0x432310c` and `0x5463410..0x54635ec` (476 bytes
+  each), with the six relocation fields of each and their #115 destinations. Excluded: the
+  callers `0x296eb7e` / `0x296f08f` (in FDE `0x296e2b0..0x297013f`) and those of the
+  copies, the rest of the journal, and a window for any destination (seven already have
+  windows from other packets; `0x5be3400` and `0x635de30` stay unregistered, see
+  Limitations).
 
 ## Question and answer
 
@@ -117,10 +119,31 @@ Each compiled symbol decodes to one destination, and the six destinations are di
   GOT `0x64df4a0` at `0x297122b`. That is jemalloc's sized `sdallocx` with zero flags,
   as `tikv_jemallocator::Jemalloc::dealloc` emits for 8-byte alignment.
 
+**Two more copies** (`records.json` → `records[1]`, `records[2]` and `copies`). The same
+compiled body is relocation-qualified at two other single FDEs of 476 bytes, which the
+evm inventories reach from the execution loop `0x433e7a0` and from `0x54647c0`
+(`RE-001-node115-evm-broadcaster/inventory.tsv`). `RE-011-journal-revert-write-115`
+listed them as byte copies of the revert body.
+
+| Copy | Raw-equal | `+0x1a9` drain drop | `+0x1cd` `Log` drop | Other four fields |
+| --- | --- | --- | --- | --- |
+| `0x4322f30..0x432310c` | 453/476 | `0x41ca020` (94 B, 90/94 raw) | `0x4355f10` (57 B, 53/57 raw) | as for `0x29710e0` |
+| `0x5463410..0x54635ec` | 455/476 | `0x5820920` (94 B, 91/94 raw) | `0x5632ee0` (57 B, 54/57 raw) | as for `0x29710e0` |
+
+In each copy the GOT fields reach the same slots and destinations as in `0x29710e0`
+(`0x64e6d68` → `0x5be3400`, `0x64df4a0` → `0x635de30`, `0x64df4c0` → `0x1680cab`), the
+`_Unwind_Resume` call goes to the same PLT entry, and the two direct calls go to that
+copy's own drop helpers. Each copy's six destinations are distinct. Its two drop helpers
+are relocation-qualified equal to the compiled `drop_in_place<Drain<JournalEntry>>` and
+`drop_in_place<Log>`; other packets register them as `node115-revm-w18-41ca020`,
+`node115-dep-i3918-evm-logdata-drop-4355f10`, `node115-revm-w18-5820920` and
+`node115-dep-i3918-evm-logdata-drop-5632ee0`. The corruption controls below run for each
+copy as well.
+
 **Controls.**
 
 - Corruption controls: 452 single-bit flips of non-relocation bytes, 6 omitted fields
-  and 32 target shifts (±1..16 bytes) are all rejected.
+  and 32 target shifts (±1..16 bytes) are all rejected, at each of the three copies.
 - Configuration controls, built by `--rebuild`, show two properties of #115:
   - With bytes 1.12.2 (the Wave 6 lock), the body is still 476 bytes, but 7 non-relocation
     bytes differ (+354..+363). There, 1.12.2 passes the `Bytes` vtable drop the value of
@@ -177,14 +200,17 @@ Raw comparison output: `records.json` (`comparison`, with raw and non-relocation
 difference offsets), `releases.json` (per release: lock changes and, per function, lengths
 and difference offsets) and `offline.log`.
 
-Normalization: only the six relocation fields of the compiled object are masked. For the
-`0x5be3400` destination check only, the TLS rewrite is also masked, after an exact byte
-check of that rewrite. Two clean builds produced identical captures.
+Normalization: only the six relocation fields of the compiled object are masked, at each
+copy. For the `0x5be3400` destination check only, the TLS rewrite is also masked, after an
+exact byte check of that rewrite. Two clean builds produced identical captures.
 
 ## Results and limitations
 
-- One window, `node115-evm-journal-checkpoint-revert-29710e0`, 476 bytes, inline in
-  `research/byte-windows.json` (component `evm`, dependency `vendored-crates`).
+- Three windows of 476 bytes each (1,428 bytes), inline in `research/byte-windows.json`
+  (component `evm`, dependency `vendored-crates`), all with source `bodies.bin`:
+  `node115-evm-journal-checkpoint-revert-29710e0` (`records[0]`),
+  `node115-evm-journal-checkpoint-revert-4322f30` (`records[1]`) and
+  `node115-evm-journal-checkpoint-revert-5463410` (`records[2]`).
 - `0x5be3400` (`JournalEntry::revert`, 1,865 bytes, `evm_owned` in
   `RE-011-node115-evm-mapped-inventory`) is not registered. `tools/byte_progress.compare`
   accepts TLSGD/GOTTPOFF relaxations but not TLSLD (kind 20) or DTPOFF32 (kind 21) fields.
