@@ -64,9 +64,20 @@ def _is_null_ptr(value):
                              and value & MASK64 == 0)
 
 
+def _exact_dict(value, what):
+    # The outer, member and node records are the plain dicts
+    # of the documented shapes. A list or string record
+    # crashes raw on its first field read and a dict subclass
+    # spells its reads; a missing field keeps its KeyError,
+    # mirroring a fault on a record the model was not handed.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % what)
+    return value
+
+
 def head_value(outer):
     """Head helper 0x5eee5b0: [[outer + 0x788] + 0x6b0]."""
-    return outer["member788"]["head6b0"]
+    return _exact_dict(_exact_dict(outer, "outer")["member788"], "member")["head6b0"]
 
 
 def run_getter(outer, slot_offset, out):
@@ -76,6 +87,13 @@ def run_getter(outer, slot_offset, out):
     `out` untouched when the head is null. `slot_offset` must be one of
     0x70, 0x78, 0x98.
     """
+    # The slot offset is one of the three exact vtable offsets:
+    # a float spelling hashes and compares equal to the offset
+    # it aliases (112.0 selects the 0x70 sentinel) and a bool
+    # or string spelling is not an offset at all. An unknown
+    # exact offset keeps its KeyError from the sentinel table.
+    if type(slot_offset) is not int:
+        raise ValueError("slot_offset must be an exact integer")
     sentinel = SENTINELS[slot_offset]
     node = head_value(outer)
     if _is_null_ptr(node):
@@ -84,18 +102,37 @@ def run_getter(outer, slot_offset, out):
     for i in range(MAX_NODES):
         if _is_null_ptr(node):
             raise ValueError("chain exhausted before the walk resolved")
+        _exact_dict(node, "node")
         # The slot is the qword at vtable + SLOT, so compare it
         # at 64-bit width: a slot value differing from the
         # sentinel only above bit 63 is the same qword and the
         # walk continues instead of invoking this node.
         slot_id = _exact_qword(node["slot_id"], "slot_id")
         if i == MAX_NODES - 1 or slot_id != prev:
+            # This arm stores to *out, so the store target and
+            # the slot callable are checked here, before the
+            # slot runs: out is the documented one-element list
+            # (a dict silently takes the store at key 0, an
+            # empty list crashes raw after the slot's side
+            # effects), and a non-callable handler crashes raw
+            # where the walk calls it. The null-head path and
+            # non-winning nodes never touch either.
+            if type(out) is not list or len(out) != 1:
+                raise ValueError("out must be an exact one-element list")
+            if not callable(node["handler"]):
+                raise ValueError("handler must be callable")
             result = node["handler"](node)
             # The store is a qword write: bool/float results are
             # malformed qwords and refuse with out untouched.
             # Integer results mask; opaque tokens (the model
             # stand-in for a pointer result, e.g. None) pass.
             if isinstance(result, (bool, float, complex)):
+                raise ValueError("handler result is not a qword: %r"
+                                 % (result,))
+            if isinstance(result, int) and type(result) is not int:
+                # An int subclass is not the exact qword either:
+                # it would be stored unmasked as an opaque token
+                # instead of the qword it spells.
                 raise ValueError("handler result is not a qword: %r"
                                  % (result,))
             out[0] = result & MASK64 if type(result) is int else result

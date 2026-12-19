@@ -169,6 +169,56 @@ def test_head_and_slot_values_at_qword_width():
     except ValueError:
         pass
 
+def test_inexact_shapes_refuse():
+    # The slot offset is an exact vtable offset (112.0 hashed
+    # and compared equal to 0x70 and selected its sentinel),
+    # the outer/member/node records are plain dicts, the
+    # invoked slot is callable, and out is the documented
+    # one-element list (a dict silently took the store at
+    # key 0 and an empty list crashed raw after the handler
+    # ran). Inexact shapes refuse with ValueError; the
+    # null-head path still never touches out, a non-winning
+    # node's handler stays unread, and an unknown exact
+    # offset keeps its KeyError.
+    class SubDict(dict):
+        pass
+
+    class SubInt(int):
+        pass
+
+    out = {}
+    assert run_getter(outer(None), 0x70, out) == 0
+    assert out == {}
+    head = {"slot_id": SENT, "handler": 5, "next": node(2, "y")}
+    assert run(head) == (1, "y")
+    try:
+        run(node(1, "x"), slot_offset=0x71)
+    except KeyError:
+        pass
+    else:
+        raise AssertionError("unknown offset should keep KeyError")
+    for bad in (
+        lambda: run(node(1, "x"), slot_offset=112.0),
+        lambda: run(node(1, "x"), slot_offset=True),
+        lambda: run(node(1, "x"), slot_offset="p"),
+        lambda: run_getter([], 0x70, [None]),
+        lambda: run_getter({"member788": []}, 0x70, [None]),
+        lambda: run([]),
+        lambda: run("ab"),
+        lambda: run(SubDict(node(1, "x"))),
+        lambda: run({"slot_id": 1, "handler": 5, "next": None}),
+        lambda: run_getter(outer(node(1, "x")), 0x70, {}),
+        lambda: run_getter(outer(node(1, "x")), 0x70, []),
+        lambda: run_getter(outer(node(1, "x")), 0x70, (None,)),
+        lambda: run(node(1, SubInt(7))),
+    ):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact shape accepted")
+
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
