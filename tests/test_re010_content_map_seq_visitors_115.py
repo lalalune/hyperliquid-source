@@ -80,5 +80,51 @@ class ContentVisitorTest(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), h, name)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(len(t.pattern('a', n=4)), 4)
+        self.assertEqual(t.sx(0xFF, 8), -1)
+        self.assertEqual(len(t.h16(b'a')), 16)
+        self.assertEqual(len(t.read_bytes(0, 5)), 40)
+        self.assertTrue(t.map_entries(1))
+        self.assertTrue(t.seq_entries(1))
+        self.assertEqual(t.hx(5), '0x5')
+        self.assertEqual(t.reads_text([5]), '05')
+        self.assertEqual(t.case_row({'left': 1, 'reads': [5]}), ['0x1', '05', 'alloc_ok', '-'])
+        self.assertEqual(t.calls_text([('a', 1)]), 'a/1')
+        for fn, args in ((lambda: t.pattern('a', n=Va(4)), ()),
+                         (t.sx, (True, 8)),
+                         (t.sx, (1, True)),
+                         (t.h16, (Blob(b'a'),)),
+                         (t.read_bytes, (True, 5)),
+                         (t.read_bytes, (0, True)),
+                         (t.read_bytes, (0, Text('E'))),
+                         (t.map_entries, (True,)),
+                         (t.seq_entries, (Va(1),)),
+                         (t.hx, (True,)),
+                         (t.hx, (Va(5),)),
+                         (t.reads_text, (Keys([5]),)),
+                         (t.case_row, (Map({'left': 1, 'reads': [5]}),)),
+                         (t.calls_text, (Keys([('a', 1)]),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
