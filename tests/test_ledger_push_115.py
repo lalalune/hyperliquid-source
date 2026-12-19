@@ -269,5 +269,51 @@ class EvidenceFiles(unittest.TestCase):
         self.assertIn('reserve_rehash_b:0x3ee2256:tag shift +1\tdetected', controls)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(t.check_digest(b'', 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'), 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')
+        self.assertEqual(t.uleb(b'\x80\x01', 0), (128, 2))
+        self.assertEqual(t.signed(0xff, 8), -1)
+        self.assertEqual(t.signed(0x7f, 8), 0x7f)
+        self.assertEqual(t.b2f(t.f2b(1.5)), 1.5)
+        self.assertEqual(t.full_cap(8), 7)
+        self.assertEqual(t.full_cap(16), 14)
+        self.assertEqual(t.buckets_for(3), 4)
+        self.assertEqual(t.buckets_for(7), 8)
+        self.assertEqual(t.buckets_for(8), 16)
+        for fn, args in ((t.check_digest, (Blob(b''),)),
+                         (t.check_digest, (b'', Text('e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'))),
+                         (t.sections, (Blob(b''),)),
+                         (t.sections, (bytearray(b''),)),
+                         (t.uleb, (Blob(b'\x80\x01'), 0)),
+                         (t.uleb, (b'\x80\x01', Va(0))),
+                         (t.signed, (Va(0xff), 8)),
+                         (t.signed, (0xff, True)),
+                         (t.f2b, (Real(1.5),)),
+                         (t.f2b, (1,)),
+                         (t.b2f, (Va(0),)),
+                         (t.full_cap, (Va(8),)),
+                         (t.full_cap, (True,)),
+                         (t.buckets_for, (Va(8),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
