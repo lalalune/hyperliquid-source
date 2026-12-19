@@ -272,11 +272,29 @@ class Memory:
         return bytes(self._bytes.get(addr + i, 0) for i in range(size))
 
 
+def _check_pair(pair):
+    """A pair is two qwords read from the 0x10-byte array slots:
+    an exact (arg, disposer) tuple of exact ints in qword range.
+    A bool/int subclass can lie through __eq__/__lt__ about the
+    qword it spells, and a negative or wider-than-qword int has
+    no slot spelling at all (the binary compares the unsigned
+    64 bits in the slot), so refuse those instead of sorting by
+    a value that is not in the array."""
+    if type(pair) is not tuple or len(pair) != 2:
+        raise ValueError("pair must be an (arg, disposer) tuple")
+    for value in pair:
+        if type(value) is not int or not 0 <= value < (1 << 64):
+            raise ValueError("pair fields must be qword ints")
+    return pair
+
+
 def pair_less(a, b):
     """Lexicographic unsigned comparison of two 16-byte pairs
     (arg, disposer): first qwords, then second qwords. This is
     the comparison the sort helpers use (insertion sort 0x5f05120,
     introsort 0x5f053d0, adjust-heap 0x5f04f80)."""
+    _check_pair(a)
+    _check_pair(b)
     if a[0] != b[0]:
         return a[0] < b[0]
     return a[1] < b[1]
@@ -287,6 +305,11 @@ def depth_limit(count):
     0x5f053d0: 2*floor(log2(count)) for count >= 1, or the literal
     -2 left in the register when the byte count is below 16
     (count == 0)."""
+    # The count is (end - begin) / 0x10 over qword pointers: an
+    # exact non-negative int. A bool spells count 1, and a
+    # negative count has no byte-count spelling.
+    if type(count) is not int or count < 0:
+        raise ValueError("count must be a non-negative integer")
     if count == 0:
         return -2
     return 2 * (count.bit_length() - 1)
@@ -454,6 +477,13 @@ def sort_pairs(pairs):
     """The dispose's whole sort phase for the pair array:
     __introsort_loop with the computed depth limit, then the
     final insertion sort. Returns the sorted list."""
+    # Validate every slot up front: ranges of at most one pair
+    # never reach a comparison, so pair_less alone would let a
+    # non-qword spelling through unsorted and undisposed-checked.
+    if type(pairs) is not list:
+        raise ValueError("pairs must be a list")
+    for pair in pairs:
+        _check_pair(pair)
     depth = depth_limit(len(pairs))
     introsort_loop(pairs, 0, len(pairs), depth)
     final_insertion_sort(pairs, 0, len(pairs))
@@ -465,8 +495,11 @@ def unique_pairs(pairs):
     each distinct pair, in order. (The binary compacts the kept
     pairs to the front; the duplicates beyond the new end are
     never disposed.)"""
+    if type(pairs) is not list:
+        raise ValueError("pairs must be a list")
     kept = []
     for pair in pairs:
+        _check_pair(pair)
         if not kept or kept[-1] != pair:
             kept.append(pair)
     return kept
