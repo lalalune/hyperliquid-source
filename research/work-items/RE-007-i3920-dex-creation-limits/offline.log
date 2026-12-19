@@ -1,0 +1,31 @@
+# offline run 2026-12-19T05:37:39Z at 8eca1a963a; python Python 3.12.3; rustc 1.95.0 (59807616e 2026-04-14); a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-007-i3920-dex-creation-limits/verify.py --write
+97 cases; 45 reached row construction; registry unchanged in 97
+$ python3 -B research/work-items/RE-007-i3920-dex-creation-limits/verify.py --check
+97 cases; 45 reached row construction; registry unchanged in 97
+$ python3 -B research/work-items/RE-007-i3920-dex-creation-limits/verify.py --self-test (oracle text on stdout omitted)
+mutant limit 0x7cf -> 0x7d0 at 0x4469e49          changes 5 rows, including limit-2000
+mutant migrated tag 3 -> 2 at 0x446b1c2           changes 4 rows, including owner-state-2
+mutant owner mask 0xffff -> 0xfffe at 0x446b21a   changes 11 rows, including owner-state-0
+mutant drop 'spot' contains jne at 0x446a91f      changes 1 rows, including name-spot
+mutant full-name bias -51 -> -52 at 0x446a246     changes 2 rows, including fullname-51
+oracle corruption control: detected
+97 cases; 45 reached row construction; registry unchanged in 97
+$ (cd src/dex-registry && CARGO_TARGET_DIR=../../work/target cargo test --offline --locked --test dex_creation_limits_emulated)
+
+running 1 test
+test creation_checks_match_node115_constructor ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+$ sh research/work-items/RE-007-i3920-dex-creation-limits/mutants.sh
+killed: s/input.perp_count >= 2000/input.perp_count > 2000/ -> panicked at tests/dex_creation_limits_emulated.rs:215:9:
+  left: ("0xf0", "unexpected")
+killed: s/state.disabled_state != DisabledState::M \&\& schema.deployer == \*deployer/schema.deployer == *deployer/ -> panicked at tests/dex_creation_limits_emulated.rs:215:9:
+  left: ("0xf0", "can deploy at most one DEX")
+killed: s/if name == "spot"/if name == "spt"/ -> panicked at tests/dex_creation_limits_emulated.rs:215:9:
+  left: ("reached", "pdi=2")
+killed: s/if !(1..=50).contains(\&input.full_name.len())/if !(0..=50).contains(\&input.full_name.len())/ -> panicked at tests/dex_creation_limits_emulated.rs:215:9:
+  left: ("reached", "pdi=2")
+killed: s/if input.perp_count != self.len()/if input.perp_count < self.len()/ -> panicked at tests/dex_creation_limits_emulated.rs:215:9:
+  left: ("reached", "pdi=1999")
