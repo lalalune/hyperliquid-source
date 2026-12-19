@@ -1,0 +1,17 @@
+$ sh research/work-items/RE-001-i3925-p01-dedup-iter-drop/rebuild.sh $TMPDIR/ddr/w
+rustc 1.95.0 (59807616e 2026-04-14)
+line added to keep() of the RE-002-node115-alloc-p03-unit-splits probe:
+267:    black_box(call::tree_rows::<Address, [u64; 3]> as *const ());
+cdafcf589de04ef7978cfab6ee81ecb17a38e1f038924363bced1d32febb8911  $TMPDIR/ddr/w/a/b/probe/src/lib.rs
+8906f6d853fb3b488c5ed0f56e6e40591128516a25cf78695fd375c0ea8dcab5  $TMPDIR/ddr/w/a/b/probe/Cargo.lock
+verified 1 windows 228 bytes 206 raw-equal; 204 one-bit changes rejected
+rebuild gives the same 1 bodies
+$ python3 -B research/work-items/RE-001-i3925-p01-dedup-iter-drop/packet.py --verify
+verified 1 windows 228 bytes 206 raw-equal; 204 one-bit changes rejected
+$ python3 -B research/work-items/RE-001-i3925-p01-dedup-iter-drop/packet.py --sizes $TMPDIR/ddr/w/t/release/deps "DedupSortedIter.*Kj14_.*L1MapB22_Ayj3_EyE|BTreeMap.*Drop.*Kj14_EAyj3_E"
+228 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree17dedup_sorted_iter15DedupSortedIterINtCs1eGRz6tvqSf_16alloc_p03_splits5BytesKj14_EINtB25_4PairINtNtB25_6l1_map5L1MapB22_Ayj3_EyEINtNtNtBP_3vec9into_iter8IntoIterT
+control: the unmodified probe (same Cargo.lock, 16 codegen units, no added line), built into $TMPDIR/ap3/full-16 with
+  (cd <probe copy laid out as in rebuild.sh> && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/ap3/full-16 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 RUSTFLAGS="-Csymbol-mangling-version=v0 -Csave-temps" cargo +1.95.0 build --release --locked --offline --bins)
+$ python3 -B research/work-items/RE-001-i3925-p01-dedup-iter-drop/packet.py --sizes $TMPDIR/ap3/full-16/release/deps "DedupSortedIter.*Kj14_.*L1MapB22_Ayj3_EyE"
+128 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree17dedup_sorted_iter15DedupSortedIterINtCsgABnvrGg2rV_16alloc_p03_splits5BytesKj14_EINtB25_4PairINtNtB25_6l1_map5L1MapB22_Ayj3_EyEINtNtNtBP_3vec9into_iter8IntoIterT
+(128 bytes: it tail-calls the out-of-line <BTreeMap<Bytes<20>, [u64; 3]> as Drop>::drop instead of draining with dying_next)
