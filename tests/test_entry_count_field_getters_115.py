@@ -201,6 +201,28 @@ def test_inexact_shapes_refuse():
         raise AssertionError("missing sub30 did not raise KeyError")
 
 
+
+def test_exact_documented_key_sets():
+    # Extra keys beside each getter's documented shape refuse; the
+    # sentinel arm still needs no field30.
+    for bad in (lambda: count_getter(
+                    {"sub30": {"begin": 0, "end": 16}, "extra": 1}),
+                lambda: count_getter(
+                    {"sub30": {"begin": 0, "end": 16, "extra": 1}}),
+                lambda: signed_field_getter({"f1438": 1, "extra": 1}),
+                lambda: field_770_getter({"f770": 1, "extra": 1}),
+                lambda: field_1228_getter({"f1228": 1, "extra": 1}),
+                lambda: guarded_field_getter(
+                    {"ptr": 1, "sentinel": 1, "extra": 1})):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("extra key accepted")
+    assert guarded_field_getter({"ptr": 1, "sentinel": 1}) == (1, 0)
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
