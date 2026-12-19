@@ -41,18 +41,18 @@ def _byte_sign(a, b):
 
 
 def _effective(record):
-    try:
-        buffer, length = record
-    except (TypeError, ValueError):
-        raise ValueError(
-            "record must be a (buffer, length) pair") from None
+    # A record is the documented (buffer, length) pair: a list
+    # spelling unpacks the same way but is not that pair.
+    if type(record) is not tuple or len(record) != 2:
+        raise ValueError("record must be a (buffer, length) pair")
+    buffer, length = record
     # The buffer is the record's data pointer target: only a
     # bytes-like buffer models it. bytes() alone would alias an
     # int buffer to that many NUL bytes (bytes(2) == b"\x00\x00",
     # a false exact match for a NUL key) and raise TypeError for
     # a str/None buffer instead of this refusal.
-    if not isinstance(buffer, (bytes, bytearray, memoryview)) or (
-            isinstance(buffer, memoryview) and buffer.itemsize != 1):
+    if type(buffer) not in (bytes, bytearray, memoryview) or (
+            type(buffer) is memoryview and buffer.itemsize != 1):
         raise ValueError("record buffer must be bytes-like")
     data = bytes(buffer)
     if type(length) is not int:
@@ -92,6 +92,12 @@ def key_less_candidate(key, cand):
 
 def lower_bound(records, key):
     """Index of the first record not less than key (len if none)."""
+    # The range is the documented list of records: a dict range
+    # is searched by integer key and a tuple range is not the
+    # walked array. Checked before the empty arm, which still
+    # leaves the key itself unread.
+    if type(records) is not list:
+        raise ValueError("records must be an exact list")
     # 0x5d5ad4f skips the key loads for an empty interval.
     first, count = 0, len(records)
     while count > 0:
