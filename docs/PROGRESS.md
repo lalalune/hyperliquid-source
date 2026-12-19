@@ -48,15 +48,15 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 68,789,821/83,719,936 | 82.16660% |
-| Target .text bytes raw-equal | 65,908,687/83,719,936 | 78.72520% |
-| Target .text bytes relocation-qualified | 68,719,180/83,719,936 | 82.08222% |
+| Target .text bytes compared | 68,792,577/83,719,936 | 82.16989% |
+| Target .text bytes raw-equal | 65,911,193/83,719,936 | 78.72819% |
+| Target .text bytes relocation-qualified | 68,721,936/83,719,936 | 82.08551% |
 | Non-.text file-backed bytes compared | 6,620,547/22,176,096 | 29.85443% |
 | Non-.text file-backed bytes raw-equal | 6,620,547/22,176,096 | 29.85443% |
-| Whole-ELF bytes compared | 75,410,368/105,896,032 | 71.21170% |
-| Whole-ELF bytes raw-equal | 72,529,234/105,896,032 | 68.49098% |
+| Whole-ELF bytes compared | 75,413,124/105,896,032 | 71.21431% |
+| Whole-ELF bytes raw-equal | 72,531,740/105,896,032 | 68.49335% |
 | First-party .text bytes compared | 19,851,977/83,719,936 | 23.71237% |
-| Indexed unwind starts with a comparison window at the same address | 127,303/135,313 | 94.08039% |
+| Indexed unwind starts with a comparison window at the same address | 127,313/135,313 | 94.08778% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 383/383 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,337/12,465 | 98.97% |
@@ -82,7 +82,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
 | node115 | rust-alloc | 6,584,574/6,735,921 (97.75%) | 5,585/10,443 (53.48%) | 10,439/10,443 (99.96%) |
-| node115 | rust-core | 7,052,692/7,262,490 (97.11%) | 9,827/19,922 (49.33%) | 19,917/19,922 (99.97%) |
+| node115 | rust-core | 7,055,198/7,265,246 (97.11%) | 9,827/19,932 (49.30%) | 19,927/19,932 (99.97%) |
 | node115 | rust-std | 517,117/537,506 (96.21%) | 610/1,292 (47.21%) | 1,290/1,292 (99.85%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 25,896,804/27,263,164 (94.99%) | 36,554/59,970 (60.95%) | 59,870/59,970 (99.83%) |
@@ -148,11 +148,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 68,789,821/83,719,936 bytes (82.16660%). Raw-equal positions: 65,908,687/83,719,936 (78.72520%). Whole ELF reproduced: no.
+Compared .text: 68,792,577/83,719,936 bytes (82.16989%). Raw-equal positions: 65,911,193/83,719,936 (78.72819%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,620,547/22,176,096 bytes (29.85443%). Raw-equal positions: 6,620,547/22,176,096 (29.85443%).
 
-Of 135,313 node #115 unwind-index entries, 127,303 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 127,313 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -37659,6 +37659,16 @@ Of 135,313 node #115 unwind-index entries, 127,303 start at the address of a com
 | [core drop_in_place of the QuestionSpec map result (0x3f32140)](../research/work-items/RE-002-i3929-elf-question-seq/records.json) | `0x3f32140..0x3f322d8` | Rust 1.95.0 ThinLTO RE-010 probe, serde_json 1.0.152, second feature, library CGU 4 | 354/408 (86.76%) |
 | [core drop_in_place of QuestionSpec via its sequenced map (0x3d94d60)](../research/work-items/RE-002-i3929-elf-question-seq/records.json) | `0x3d94d60..0x3d94e35` | Rust 1.95.0 ThinLTO RE-010 probe, serde_json 1.0.152, second feature, library CGU 4 | 185/213 (86.85%) |
 | [core drop_in_place of round-to-set map Result (0x2dee470, inferred types)](../research/work-items/RE-008-staking-round-map-result/census.json) | `0x2dee470..0x2dee59c` | rustc 1.95.0 sysroot with independent staking model | 274/300 (91.33%) |
+| [core drop_in_place<Result<maps::Row<3, 4>, serde_json::Error>> (layout model, 0x3f25470)](../research/work-items/RE-001-node115-json-row-result-drops/census.json) | `0x3f25470..0x3f25596` | rustc 1.95.0 ThinLTO core drop glue with representative payloads | 271/294 (92.18%) |
+| [core drop_in_place<Result<alloc::vec::Vec<vector::DelayedAction>, serde_json::Error>> (layout model, 0x3f25630)](../research/work-items/RE-001-node115-json-row-result-drops/census.json) | `0x3f25630..0x3f2572e` | rustc 1.95.0 ThinLTO core drop glue with representative payloads | 223/254 (87.80%) |
+| [core drop_in_place<Result<maps::Tracker, serde_json::Error>> (layout model, 0x3f25c50)](../research/work-items/RE-001-node115-json-row-result-drops/census.json) | `0x3f25c50..0x3f25d56` | rustc 1.95.0 ThinLTO core drop glue with representative payloads | 239/262 (91.22%) |
+| [core drop_in_place<Result<maps::Tracker, serde_json::Error>> (layout model, 0x3f297d0)](../research/work-items/RE-001-node115-json-row-result-drops/census.json) | `0x3f297d0..0x3f298d6` | rustc 1.95.0 ThinLTO core drop glue with representative payloads | 240/262 (91.60%) |
+| [core drop_in_place<Result<alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>, serde_json::Error>> (layout model, 0x3f2c9e0)](../research/work-items/RE-001-node115-json-row-result-drops/census.json) | `0x3f2c9e0..0x3f2cade` | rustc 1.95.0 ThinLTO core drop glue with representative payloads | 224/254 (88.19%) |
+| [core drop_in_place<Result<alloc::vec::Vec<core::option::Option<maps::Details>>, serde_json::Error>> (layout model, 0x3f2ff10)](../research/work-items/RE-001-node115-json-row-result-drops/census.json) | `0x3f2ff10..0x3f30033` | rustc 1.95.0 ThinLTO core drop glue with representative payloads | 269/291 (92.44%) |
+| [core drop_in_place<Result<(alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>), serde_json::Error>> (layout model, 0x3f32560)](../research/work-items/RE-001-node115-json-row-result-drops/census.json) | `0x3f32560..0x3f3265e` | rustc 1.95.0 ThinLTO core drop glue with representative payloads | 224/254 (88.19%) |
+| [core drop_in_place<Result<maps::Row<3, 5>, serde_json::Error>> (layout model, 0x3f32660)](../research/work-items/RE-001-node115-json-row-result-drops/census.json) | `0x3f32660..0x3f32786` | rustc 1.95.0 ThinLTO core drop glue with representative payloads | 272/294 (92.52%) |
+| [core drop_in_place<Result<maps::Large, serde_json::Error>> (layout model, 0x3f367a0)](../research/work-items/RE-001-node115-json-row-result-drops/census.json) | `0x3f367a0..0x3f368c9` | rustc 1.95.0 ThinLTO core drop glue with representative payloads | 272/297 (91.58%) |
+| [core drop_in_place<Result<maps::Row<2, 5>, serde_json::Error>> (layout model, 0x3f37010)](../research/work-items/RE-001-node115-json-row-result-drops/census.json) | `0x3f37010..0x3f37136` | rustc 1.95.0 ThinLTO core drop glue with representative payloads | 272/294 (92.52%) |
 | [core (rustc 1.95.0) drop glue for an enum whose data variant is a Vec of 0x140-byte rows with three Strings and that has at least two dataless variants in the capacity niche (0x2a961f0)](../research/work-items/RE-002-node115-rust-core-enum-drops/records.json) | `0x2a961f0..0x2a96294` | Rust drop glue (core::ptr::drop_in_place) of a layout-equivalent probe enum | 156/164 (95.12%) |
 | [core (rustc 1.95.0) drop glue for a 0x6b8-byte struct: an Option<u64>-like 16-byte field, a String, an Option, None in a nanosecond field, of a record with a 48-byte-bucket hash table and the 0xb0-byte value, a lock-registered field whose Drop is called through the GOT, two 0x2a8-byte values dropped out of line, an 8-byte field and an Arc dropped first (0x2a9da10)](../research/work-items/RE-002-node115-rust-core-enum-drops/records.json) | `0x2a9da10..0x2a9db38` | Rust drop glue (core::ptr::drop_in_place) of a layout-equivalent probe enum | 242/296 (81.76%) |
 | [core (rustc 1.95.0) drop glue for an Option, niche in the first field, of a struct holding a 0xb0-byte value dropped out of line and an enum whose data variant is a Vec of 0x140-byte rows with three Strings (0x2a9e540)](../research/work-items/RE-002-node115-rust-core-enum-drops/records.json) | `0x2a9e540..0x2a9e627` | Rust drop glue (core::ptr::drop_in_place) of a layout-equivalent probe enum | 212/231 (91.77%) |
