@@ -302,3 +302,36 @@ def test_null_qword_out_pair_second_element_not_freed():
         node = link_node(holder, 0x41, 1)
         assert node is not None
         assert holder.freed == [], null_qword
+
+
+def test_int_subclass_slot_and_anchor_raise():
+    # Slot/anchor qwords are exact integers: an int subclass is
+    # refused like bool, even one whose __and__ lies about its
+    # value, while plain ints still wrap at qword width.
+    class NamedInt(int):
+        pass
+
+    class LyingInt(int):
+        def __and__(self, other):
+            return 999
+
+    for bad in (NamedInt(7), LyingInt(7)):
+        chain = _chain([(bad, _handler("A")), (7, _handler("B")),
+                        (9, _handler("C")), (10, _handler("D")),
+                        (11, _handler("E"))])
+        holder, _tail = _holder(chain)
+        holder.global_slot = 7
+        try:
+            link_node(holder, 0x00, 1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("int-subclass slot value accepted")
+        holder, _tail = _holder(_std_chain())
+        holder.anchor_addr = bad
+        try:
+            link_node(holder, 0x00, 1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("int-subclass anchor accepted")
