@@ -253,6 +253,13 @@ impl DelegationState {
                         .validators
                         .get(&validator)
                         .ok_or(DelegationError::UnknownValidator)?;
+                    // 0x2c68da5 asks slot 0x64e7e80 (0x46f40b0 / 0x46f3fc0) for the chain's
+                    // protected set; chain byte 0 takes arm 0x46f401e, which panics through
+                    // 0x1680e80 with the &str at 0x7de6a6 (RE-008-i3928-token-delegate-emulation).
+                    if chain == StakingChain::Local {
+                        panic!("invalid chain");
+                    }
+                    // permanent_self_delegation_validators stands for the selected chain's set.
                     if self.permanent_self_delegation_validators.contains(&validator) {
                         self.self_delegation_requirement
                     } else {

@@ -1,0 +1,26 @@
+$ python3 -B research/work-items/RE-008-i3928-token-delegate-emulation/emulate.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+chain table 0 -> arm 0x46f401e, 1 -> 0x64fdb50, 2 -> 0x64fdb70, 3 -> 0x64fdb90
+cases 49; statuses 0x10a x3, 0x10c x1, 0x10e x2, 0x145 x12, 0x1a2 x25, 0x33 x1, 0x95 x4, panic:invalid chain x1
+0x2c68bb0..0x2c68e80 instructions executed 160 of 160
+added callees entered 7 of 7
+control token_flag_2               0x2c68bd3 0x01 -> 0x02: 47 rows changed
+control raw_1_compare_2            0x2c68bfe 0x01 -> 0x02: 19 rows changed
+control unchecked_mode_2           0x2c68c56 0x01 -> 0x02: 2 rows changed
+control deadline_date_unsigned     0x2c68e4f 0x9c -> 0x92: 1 rows changed
+control deadline_nanos_inverted    0x2c68e69 0x82 -> 0x83: 2 rows changed
+control protected_ignored          0x2c68db9 0x74 -> 0xeb: 5 rows changed
+controls detected 6/6
+vectors.tsv matches
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test token_delegate_front_115
+test token_delegate_front_matches_target_vectors ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+$ sh research/work-items/RE-008-i3928-token-delegate-emulation/mutants.sh
+local_chain_no_panic: killed
+deadline_inclusive: killed
+protected_ignored: killed
+raw_above_1_checked: killed
+self_rule_skipped: killed
+year_shortened: killed
+unmutated: pass
+exit=0
