@@ -34,7 +34,7 @@ pub(crate) fn record(ledger: &mut [u64; 285], mut user: User, a: usize, kind: u3
 }
 
 fn signed(value: u64) -> SignedNtl {
-    SignedNtl(i64::try_from(value).unwrap())
+    SignedNtl::from_unsigned(value)
 }
 
 /// Targets `0x2a83960` and `0x54e0ec0` (379 B each).

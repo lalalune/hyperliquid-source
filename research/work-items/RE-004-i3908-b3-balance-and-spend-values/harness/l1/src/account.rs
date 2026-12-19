@@ -2,7 +2,7 @@
 //! Per-user lookups that fall back to a lazily built default row.
 
 use std::hint::black_box;
-use std::ops::Sub;
+use crate::qtys::{quantity_alert, SignedNtl};
 use std::panic::Location;
 use std::sync::LazyLock;
 
@@ -87,10 +87,10 @@ pub fn base_balance_within_3c0f570(
 
 #[repr(C)]
 pub struct PerpUser {
-    pub words: [u64; 14],
+    pub words: [u64; 15],
 }
 
-static DEFAULT_PERP_USER: LazyLock<PerpUser> = LazyLock::new(|| PerpUser { words: black_box([0; 14]) });
+static DEFAULT_PERP_USER: LazyLock<PerpUser> = LazyLock::new(|| PerpUser { words: black_box([0; 15]) });
 
 /// Returned by memory; only the first two words are read by the caller.
 #[repr(C)]
@@ -115,41 +115,13 @@ pub fn account_sums(user: &PerpUser, a: bool, b: bool, c: bool, ctx: &[u64; 4], 
     Sums { value: black_box(0), used: black_box(0), rest: black_box([0; 2]) }
 }
 
-/// Exported (GOT-called) boundary for the arithmetic alert sink `0x4524e40`.
-#[inline(never)]
-pub fn quantity_alert(kind: u32, location: &'static Location<'static>) {
-    black_box((kind, location));
-}
-
-/// Signed notional whose overflowing subtraction alerts, then saturates.
-#[derive(Clone, Copy)]
-pub struct SignedNtl(pub i64);
-
-impl Sub for SignedNtl {
-    type Output = Self;
-    #[track_caller]
-    fn sub(self, rhs: Self) -> Self {
-        match self.0.checked_sub(rhs.0) {
-            Some(value) => Self(value),
-            None => {
-                quantity_alert(0, Location::caller());
-                Self(self.0.saturating_sub(rhs.0))
-            }
-        }
-    }
-}
-
-fn signed(value: u64) -> SignedNtl {
-    SignedNtl(i64::try_from(value).unwrap())
-}
-
 /// Target `0x4479470` (277 B): first sum minus second sum for a user; panics
 /// when the second exceeds `i64::MAX`.
 #[inline(never)]
 pub fn net_account_value_4479470(state: &PerpState, user: &User, b: bool, c: bool) -> i64 {
     let row = state.users.get(user).unwrap_or(&DEFAULT_PERP_USER);
     let sums = account_sums(row, false, b, c, &state.ctx, state);
-    (SignedNtl(sums.value) - signed(sums.used)).0
+    (SignedNtl(sums.value) - SignedNtl::from_unsigned(sums.used)).0
 }
 
 #[inline(never)]

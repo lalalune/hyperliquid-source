@@ -57,3 +57,13 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests.test_assets_i3908_b3_bala
 ```
 
 Negative controls in the test module: a flipped non-relocation byte in each window and a shifted FDE bound must each fail verification. Output: [offline.log](offline.log).
+
+## Operand content (2026-12-18)
+
+The windows above are byte-equal outside relocation fields. An operand-content audit (tools/operand_audit_115.py: it compares the constants, strings, statics and panic locations behind each relocation with what node 115 loads) found three things the masked compare hides, all now fixed in the harness:
+
+- Panic lines: node 115 reports the token lookup at l1/src/spot_meta.rs:119:33, the spot index at :590:25 and the decimals unwrap at :1206:57 (one helper inlined into both 0x3c479c0 and 0x3f10820). harness/l1/src/spot_meta.rs now puts those expressions on those lines and columns; the lines between are not recovered.
+- The default perp user static at 0x64fda80 used by 0x4479470 is a LazyLock whose Once state is at +0x78, so the value is 15 words (the harness had 14).
+- The overflowing subtraction in 0x4479470 reports l1/src/qtys/impl_ntl.rs:70:1 and the conversion l1/src/qtys/mod.rs:847:1 (macro-generated, not track_caller). The harness uses the qtys module shared with batches 6 and 7.
+
+After the change all 5 windows pass the audit and the rebuild reproduces every committed body; the log is at the end of offline.log. Byte counts are unchanged.
