@@ -1,0 +1,103 @@
+{
+ "schema_version": 1,
+ "issue": 11389,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "id": "node115-vps-2e223f0",
+   "start": 48374768,
+   "end": 48374860,
+   "bytes": 92,
+   "label": "alloc::vec::Vec<T>::push, T of 376 bytes (align 8) whose drop glue is the consensus Message drop at 0x2df9a70; layout stand-in, concrete type not established; RawVec::grow_one through the GOT (upstream instance)",
+   "component": "consensus",
+   "element_size": 376,
+   "element_drop": 48208496,
+   "source_symbol": "_ZN3vps2p117h6161cf24f27d97d7E",
+   "source_offset": 0,
+   "source_body_sha256": "a74df3e119685b3738a3eac9ef459abe8dcebbc658b690cdfe9151c3ba145569",
+   "target_body_sha256": "f9831587688504599c6ec04cd15fe01c46292e551f1632be67f5ac50fc62f78a",
+   "relocation_qualified": true,
+   "raw_equal": false,
+   "relocations": [
+    {
+     "offset": 25,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 50,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 74,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 82,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 88,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "id": "node115-vps-3913e20",
+   "start": 59850272,
+   "end": 59850364,
+   "bytes": 92,
+   "label": "alloc::vec::Vec<T>::push, T of 296 bytes (align 8) whose drop glue is at 0x38f74f0; layout stand-in, concrete type not established; RawVec::grow_one through the GOT (upstream instance)",
+   "component": "foundation",
+   "element_size": 296,
+   "element_drop": 59733232,
+   "source_symbol": "_ZN3vps2q117hdc398ed38454404fE",
+   "source_offset": 92,
+   "source_body_sha256": "3763c95b442e0c2fad2c6ada8c65c3a4c862b09e5c7d5d2f404e28f72ab72724",
+   "target_body_sha256": "2a2a2792abe772a2bd391aa8a83494dc6dde19d4d71554d6ade3c6c0e8e16e8c",
+   "relocation_qualified": true,
+   "raw_equal": false,
+   "relocations": [
+    {
+     "offset": 25,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 50,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 74,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 82,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 88,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  }
+ ]
+}
