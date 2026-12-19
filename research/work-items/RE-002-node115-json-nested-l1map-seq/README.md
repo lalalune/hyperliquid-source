@@ -1,5 +1,5 @@
-RE-002 · serde_json pretty sequence writers over nested L1Map pairs
-===================================================================
+RE-002 · serde_json pretty sequence writers over L1Map and SeqMap pairs
+=======================================================================
 
 Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301` (`artifacts/node/115/hl-node`).
@@ -9,12 +9,12 @@ Status: partial. No gate is claimed.
 
 | Metric | Value |
 | --- | ---: |
-| Target FDEs examined (`targets.json`) | 8 |
-| Windows registered here | 7 (16,200 bytes) |
-| Equal outside relocation fields | 15,384 of 15,384 bytes |
-| Raw-equal bytes, relocation fields included | 15,468 |
-| Distinct compiled bodies | 3 |
-| Relocation fields, each bound (table below) | 204 |
+| Target FDEs examined (`targets.json`) | 12 |
+| Windows registered here | 11 (23,036 bytes) |
+| Equal outside relocation fields | 21,844 of 21,844 bytes |
+| Raw-equal bytes, relocation fields included | 21,965 |
+| Distinct compiled bodies | 5 |
+| Relocation fields, each bound (table below) | 298 |
 | Rejected | 1 (0x2524320) |
 
 The windows are in `research/byte-windows/dep-json-nested-l1map-seq.json`. All numbers are in `offline.log`.
@@ -23,8 +23,9 @@ Question
 --------
 
 Which source gives the 2,110-byte `Serializer::collect_seq` functions of shapes 213a331c00 (0x25217f0, 0x2529130,
-0x500ba90, 0x5055050) and c1fc52804c (0x2524320, 0x50013d0), and the 2,825-byte ones of shape 09ed75082e
-(0x25303e0, 0x500af80)?
+0x500ba90, 0x5055050) and c1fc52804c (0x2524320, 0x50013d0), the 2,825-byte ones of shape 09ed75082e
+(0x25303e0, 0x500af80), and the SeqMap writers of shapes 29ab49d669 (0x2522930, 0x5010cf0; 1,685 bytes) and 7e2175426f
+(0x2541930, 0x503a750; 1,733 bytes)?
 
 Observations
 ------------
@@ -47,12 +48,12 @@ Observations
 
 | Field | Requirement | Count |
 | --- | --- | ---: |
-| memcpy GOT slot | GLOB_DAT relocation for `memcpy` | 23 |
-| overflow panic GOT slot | RELATIVE value is the add or sub overflow panic | 14 |
+| memcpy GOT slot | GLOB_DAT relocation for `memcpy` | 27 |
+| overflow panic GOT slot | RELATIVE value is the add or sub overflow panic | 22 |
 | zmij GOT slot (0x64e13d0) | RELATIVE value is the registered `write_to_zmij_buffer` window 0x5d0e4c0, and that FDE equals the compiled 945-byte callee | 2 |
-| panic `Location` | same line and column in serde_json `src/ser.rs` | 14 |
-| RawVec grow, string writers, itoa and the inner `collect_seq` | target callee FDE equals the compiled callee outside that callee's relocation fields | 139 |
-| hex `serialize_raw`, B-tree `Iter::next` | callee is a registered window of that function; for `next` the node `len`/`parent_idx` offsets are equal | 12 |
+| panic `Location` | same line and column in serde_json `src/ser.rs` | 22 |
+| RawVec grow, string writers, itoa and the inner `collect_seq` | target callee FDE equals the compiled callee outside that callee's relocation fields | 207 |
+| hex `serialize_raw`, B-tree `Iter::next` | callee is a registered window of that function; for `next` the node `len`/`parent_idx` offsets are equal | 18 |
 
 | Window | Inner `collect_seq` callee (equal to compiled) | Compiled body | Replaces copy entry |
 | --- | --- | --- | --- |
@@ -63,6 +64,10 @@ Observations
 | 0x50013d0 | 0x50302c0 | `Iter<User, L1Map<Token, Wei>>` | node115-xcopy-50013d0 |
 | 0x25303e0 | none (elements written inline) | `Iter<Perp, Vec<f64>>` | none (not registered before) |
 | 0x500af80 | none (elements written inline) | `Iter<Perp, Vec<f64>>` | none (not registered before) |
+| 0x2522930 | none | `&IndexMap<Address, User>` (same bytes as `&IndexMap<User, User>`) | none (not registered before) |
+| 0x5010cf0 | none | `&IndexMap<Address, User>` (same bytes as `&IndexMap<User, User>`) | none (not registered before) |
+| 0x2541930 | none | `&IndexMap<Cloid, Oid>` | none (not registered before) |
+| 0x503a750 | none | `&IndexMap<Cloid, Oid>` | none (not registered before) |
 
 `TwapState<PerpMarket>` and `TwapState<SpotMarket>` compile to the same bytes; the record lists the second as an
 equivalent body.
@@ -80,6 +85,15 @@ equivalent body.
   both 2,825-byte writers are equal at every byte outside relocation fields. Adding this profile entry leaves the
   five earlier bodies unchanged (same digests in `bodies.json`). The node's zmij unit count is inferred from this
   one function; other settings that keep `write` in the same unit would give the same bytes.
+* Shapes 29ab49d669 and 7e2175426f (also run 5 of p09) are pretty `collect_seq` writers over the harness's
+  `SeqMap` (an `IndexMap` newtype, buckets of 48 bytes for 20-byte keys and values). The node passes a pointer to the
+  map and reads the entries `Vec` (`ptr` at +8, `len` at +0x10) inside the writer; the harness's
+  `SeqMap::serialize` calls `s.collect_seq(self.0.iter())`, so its writers take a ready iterator by value and
+  do not match. `compare.py` changes that one line in the copied `l/src/exch.rs` to
+  `s.collect_seq(&self.0)`. The `&IndexMap<Address, User>`, `&IndexMap<User, User>` and `&IndexMap<Cloid, Oid>`
+  writers are then equal to the four extents at every byte outside relocation fields, with every field bound. This
+  edit leaves the seven L1Map bodies unchanged. It changes every other `SeqMap` writer in the build, so the
+  harness itself is not edited: other packets compare its `.iter()` form.
 * Rejected: 0x2524320 is equal outside relocations, but its inner callee 0x2565080 (1,984 bytes) is not equal to the
   compiled `collect_seq<Iter<Token, Wei>>`. Its inner map has 16-byte pairs of some other type. It keeps its
   existing `node115-dcopy-2524320` entry.

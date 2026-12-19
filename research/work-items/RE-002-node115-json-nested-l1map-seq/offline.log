@@ -7,8 +7,8 @@ host: x86_64-unknown-linux-gnu
 release: 1.95.0
 LLVM version: 22.1.2
 $ python3 -B research/work-items/RE-002-node115-json-nested-l1map-seq/compare.py --check work/nested-d
-bodies.bin 52284 b5e866588e3bce2f8311e0f8ff9dad1d39a6ff174f3113e64b8a4f3a24d91f77
-bodies.json 7d4d90d27553e551ce4225700b2ffefdb5d6b56dac746c3e3371f25a0ebb0cbf
+bodies.bin 60865 dc6f6f81ee1a5e52c36b346e77067b777aaaafc41ab4486bd75ba4caa4f353ec
+bodies.json 36f738fe082492e43b78d51d36298dba08aa2c10fc17c162d6c3fb10ae8894ce
     Finished `release` profile [optimized] target(s) in N
 $ python3 -B research/work-items/RE-002-node115-json-nested-l1map-seq/compare.py --probe-default-zmij work/nested-z
 default zmij split: 0x25303e0 target 2825 bytes, compiled 2825 bytes, relocation_qualified False, equal outside relocations 2540 of 2657
@@ -17,19 +17,19 @@ zmij callees: ['zmij::write::<f64>']
     Finished `release` profile [optimized] target(s) in N
 $ python3 -B research/work-items/RE-002-node115-json-nested-l1map-seq/compare.py --match
 {
- "targets": 8,
- "windows": 7,
- "bytes": 16200,
- "raw_equal_bytes": 15468,
- "non_relocation_bytes": 15384,
- "distinct_bodies": 3,
- "relocations": 204,
+ "targets": 12,
+ "windows": 11,
+ "bytes": 23036,
+ "raw_equal_bytes": 21965,
+ "non_relocation_bytes": 21844,
+ "distinct_bodies": 5,
+ "relocations": 298,
  "bindings": {
-  "GLOB_DAT memcpy": 23,
-  "Location": 14,
-  "RELATIVE": 16,
-  "callee equals compiled callee": 139,
-  "registered": 12
+  "GLOB_DAT memcpy": 27,
+  "Location": 22,
+  "RELATIVE": 24,
+  "callee equals compiled callee": 207,
+  "registered": 18
  },
  "rejected": 1
 }

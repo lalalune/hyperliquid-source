@@ -43,6 +43,13 @@ PREMIUMS = 'collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state
 # zmij in one codegen unit keeps write::<f64> inside the 945-byte write_to_zmij_buffer, as in the node (0x5d0e4c0),
 # so ThinLTO does not import the wrapper and the writer calls it through the GOT.
 ZMIJ = '\n[profile.release.package.zmij]\ncodegen-units = 1\n'
+# SeqMap (an IndexMap newtype) serialized by reference: #115 builds the iterator inside collect_seq, reading the
+# entries Vec {cap, ptr, len} through the pointer it is given; the harness passes a ready Iter by value.
+SEQ_OLD = 's.collect_seq(self.0.iter()) } }'
+SEQ_NEW = 's.collect_seq(&self.0) } }'
+SEQMAPS = ('collect_seq::<&indexmap::map::IndexMap<trading_state_encoders_one::User, trading_state_encoders_one::User>>',
+           'collect_seq::<&indexmap::map::IndexMap<trading_state_encoders_one::Address, trading_state_encoders_one::User>>',
+           'collect_seq::<&indexmap::map::IndexMap<trading_state_encoders_one::exch::Cloid, trading_state_encoders_one::Oid>>')
 ZMIJ_WRITE = '<f64 as zmij::private::Sealed>::write_to_zmij_buffer'
 ARM = 'Entries::Large(e) => e.next()'
 TREE = '''
@@ -149,6 +156,10 @@ def prepare(copy, zmij=True):
     text = top.read_text()
     require(text.count('lto = "thin"\n') == 1 and 'package.zmij' not in text, 'harness profile')
     top.write_text(text.replace('lto = "thin"\n', 'lto = "thin"\n' + (ZMIJ if zmij else '')))
+    ex = copy / 'l/src/exch.rs'
+    text = ex.read_text()
+    require(text.count(SEQ_OLD) == 1, 'SeqMap serialize')
+    ex.write_text(text.replace(SEQ_OLD, SEQ_NEW))
     it = copy / 'l/src/l1_map.rs'
     text = it.read_text()
     require(text.count(ARM) == 1, 'L1Map iterator arm')
@@ -176,7 +187,7 @@ def build(out, zmij=True):
                             locs[s] = loc
                             break
     dem = demangle(set(funcs) | {r[3] for _, rels in funcs.values() for r in rels})
-    top = [n for n in funcs if any('PrettyFormatter> as serde_core::ser::Serializer>::' + w in dem[n] for w in (NESTED, PREMIUMS))]
+    top = [n for n in funcs if any('PrettyFormatter> as serde_core::ser::Serializer>::' + w in dem[n] for w in (NESTED, PREMIUMS) + SEQMAPS)]
     # A wrapper that is only a jump to another function stands for that function.
     final = {}
     for n, (body, rels) in funcs.items():
@@ -366,11 +377,17 @@ def short(name):
     return s
 
 
+def shape(name):
+    return 'nested L1Map' if NESTED in name else 'L1Map of f64 vectors' if PREMIUMS in name else 'SeqMap by reference'
+
+
 def register(records, blob):
     ev, ws = REL + '/windows.json', []
     for i, r in enumerate(records):
         n = r['end'] - r['start']
-        ws.append({'id': r['id'], 'label': 'serde_json 1.0.154 Serializer<&mut Vec<u8>, PrettyFormatter>::collect_seq::<%s> [nested L1Map; types of the RE-002 trading-state harness] (%#x)' % (re.sub(r'<book::(Perp|Spot)Market>', '<M>', short(r['body'])), r['start']),
+        m = lambda x: re.sub(r'<book::(Perp|Spot)Market>', '<M>', short(x))
+        same = sorted({m(e) for e in r['equivalent_bodies']} - {m(r['body'])})
+        ws.append({'id': r['id'], 'label': 'serde_json 1.0.154 Serializer<&mut Vec<u8>, PrettyFormatter>::collect_seq::<%s> [%s; types of the RE-002 trading-state harness] (%#x)' % (re.sub(r'<book::(Perp|Spot)Market>', '<M>', short(r['body'])), shape(r['body']) + ''.join('; same bytes as ' + x for x in same), r['start']),
                    'component': 'foundation', 'dependency': 'vendored-crates', 'target': 'node115', 'start': r['start'], 'end': r['end'],
                    'target_body_sha256': r['target_body_sha256'],
                    'source': {'path': REL + '/bodies.bin', 'encoding': 'binary', 'offset': r['source_offset'], 'length': n, 'body_sha256': r['source_body_sha256']},
