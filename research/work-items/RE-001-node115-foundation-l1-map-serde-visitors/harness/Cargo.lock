@@ -19,10 +19,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "alt_state_decode_b"
+version = "0.0.0"
+dependencies = [
+ "alt_state_decode",
+ "rmp-serde",
+ "serde",
+ "state_map_b",
+]
+
+[[package]]
 name = "alt_state_decode_bin"
 version = "0.0.0"
 dependencies = [
  "alt_state_decode",
+ "alt_state_decode_b",
  "rmp-serde",
 ]
 
@@ -154,6 +165,13 @@ dependencies = [
 
 [[package]]
 name = "state_map"
+version = "0.0.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "state_map_b"
 version = "0.0.0"
 dependencies = [
  "serde",

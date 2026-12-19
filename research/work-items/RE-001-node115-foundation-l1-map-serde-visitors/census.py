@@ -15,12 +15,13 @@ spec = importlib.util.spec_from_file_location('l1_map_serde_base', HERE.parent /
 base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
 base.HERE = HERE
-VISITOR = re.compile(r'^<<state_map::map::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::'
+VISITOR = re.compile(r'^<<state_map(?:_b)?::map::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::'
                      r'Rows<(.*)> as serde_core::de::Visitor>::(visit_map|visit_seq)::<(.*)>$')
 
 
 def objects(objdir, crate):
-    return [Path(p) for p in sorted(glob.glob(f'{objdir}/*.{crate}-*.rcgu.o.rcgu.o'))]
+    """Post-ThinLTO objects of the driver crate and of its second copy (crate name + '_b')."""
+    return [Path(p) for c in (crate, crate + '_b') for p in sorted(glob.glob(f'{objdir}/*.{c}-*.rcgu.o.rcgu.o'))]
 
 
 base.objects = objects
