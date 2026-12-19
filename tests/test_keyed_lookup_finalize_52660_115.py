@@ -367,6 +367,48 @@ def test_model_objects_and_out_flags_are_exact():
           finalize_6c680(node, 5, 20, RecordingHooks()) == 1)
 
 
+def test_hooks_are_bound_once():
+    # Validation must bind the callees it checks: a hooks object
+    # whose properties return a callable on the validation read
+    # and a non-callable (42) on any later read previously passed
+    # validation and then crashed raw with TypeError at the
+    # hooks.aux_lookup call site. Each hook is read exactly once
+    # and the validated objects are the ones called.
+    class LyingHooks:
+        def __init__(self):
+            self.events = []
+            self.reads = {}
+
+        def _hook(self, name):
+            self.reads[name] = self.reads.get(name, 0) + 1
+            if self.reads[name] > 1:
+                return 42
+            return lambda *args: self.events.append((name,) + args)
+
+        @property
+        def aux_lookup(self):
+            return self._hook("aux_lookup")
+
+        @property
+        def aux_release(self):
+            return self._hook("aux_release")
+
+        @property
+        def payload(self):
+            return self._hook("payload")
+
+    node = Node(Key(TreeNode(10)))
+    hooks = LyingHooks()
+    check("lying hooks bound once",
+          lookup_52660(node.key, 5, 20, node, hooks) == 1)
+    check("lying hooks call order",
+          [event[0] for event in hooks.events]
+          == ["aux_lookup", "payload", "aux_release"])
+    check("each hook read exactly once",
+          hooks.reads == {"aux_lookup": 1, "aux_release": 1,
+                          "payload": 1})
+
+
 def main():
     test_constants()
     test_output_gate_precedes_key_and_tree_walk()
@@ -388,6 +430,7 @@ def main():
     test_payload_exception_still_releases()
     test_null_qword_key_spelling()
     test_model_objects_and_out_flags_are_exact()
+    test_hooks_are_bound_once()
     print("%d checks pass" % len(CHECKS))
 
 
