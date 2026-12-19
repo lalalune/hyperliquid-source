@@ -1,0 +1,18 @@
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+release: 1.95.0
+LLVM version: 22.1.2
+deps: cargo +1.95.0 build --release --locked --offline -j4 --manifest-path research/work-items/RE-001-node115-thread-rng-nonzero-scalar/Cargo.toml
+build a (nonzero.rs, probe codegen-units 16, relocation-model pie): NonZeroScalar::random 558 bytes; SigningKey::random  bytes; nonzero_draw  bytes
+0x273fe80 NonZeroScalar::random: 558 bytes, 515 raw equal, 44 relocation bytes in 11 fields, relocation-qualified True; 9/9 controls rejected
+build b (nonzero.rs, probe codegen-units 16, relocation-model pie): NonZeroScalar::random 558 bytes; SigningKey::random  bytes; nonzero_draw  bytes
+0x273fe80 NonZeroScalar::random: 558 bytes, 515 raw equal, 44 relocation bytes in 11 fields, relocation-qualified True; 9/9 controls rejected
+variant nonzero.rs, probe codegen-units 1, relocation-model pie: NonZeroScalar::random 586 bytes; SigningKey::random  bytes; nonzero_draw  bytes
+ValueError: rebuilt extent 586 bytes, target 558
+variant nonzero.rs, probe codegen-units 16, relocation-model pic: NonZeroScalar::random 558 bytes; SigningKey::random  bytes; nonzero_draw  bytes
+variant _ZN14elliptic_curve6scalar7nonzero22NonZeroScalar$LT$C$GT$6random17h41165080e1577d6bE: 558 bytes, 515 raw equal, 44 relocation bytes in 11 fields, relocation-qualified True; 9/9 controls rejected
+variant variant_wrapper.rs, probe codegen-units 16, relocation-model pie: NonZeroScalar::random 558 bytes; SigningKey::random  bytes; nonzero_draw 5 bytes
+variant _ZN14elliptic_curve6scalar7nonzero22NonZeroScalar$LT$C$GT$6random17h41165080e1577d6bE: 558 bytes, 515 raw equal, 44 relocation bytes in 11 fields, relocation-qualified True; 9/9 controls rejected
+variant variant_signing.rs, probe codegen-units 16, relocation-model pie: NonZeroScalar::random 558 bytes; SigningKey::random 63 bytes; nonzero_draw  bytes
+variant _ZN14elliptic_curve6scalar7nonzero22NonZeroScalar$LT$C$GT$6random17h41165080e1577d6bE: 558 bytes, 515 raw equal, 44 relocation bytes in 11 fields, relocation-qualified True; 9/9 controls rejected
+variant variant_signing.rs, probe codegen-units 1, relocation-model pie: NonZeroScalar::random  bytes; SigningKey::random 2321 bytes; nonzero_draw  bytes
+ValueError: one rebuilt NonZeroScalar::random

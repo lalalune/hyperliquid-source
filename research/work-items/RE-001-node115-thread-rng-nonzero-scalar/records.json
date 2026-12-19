@@ -1,0 +1,332 @@
+{
+ "binary": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "build": {
+  "counter_definition": [
+   ".bss._ZN4rand4rngs7adapter9reseeding4fork26RESEEDING_RNG_FORK_COUNTER17h6341bcd12ab58de4E.llvm.16290444923893444108",
+   1,
+   0,
+   8
+  ],
+  "locations": {
+   "anon.d46a147133bd8b7d62e75f6a47cc7404.14.llvm.15482098390866827649": [
+    "rand_core-0.6.4/src/impls.rs",
+    92,
+    79
+   ],
+   "anon.d46a147133bd8b7d62e75f6a47cc7404.15.llvm.15482098390866827649": [
+    "rand_core-0.6.4/src/impls.rs",
+    92,
+    64
+   ]
+  },
+  "object": "park.nonzero.nonzero.a5395a3fd52525c7-cgu.1.rcgu.o.rcgu.o",
+  "symbol": "_ZN14elliptic_curve6scalar7nonzero22NonZeroScalar$LT$C$GT$6random17h41165080e1577d6bE",
+  "toolchain": [
+   "commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860",
+   "release: 1.95.0",
+   "LLVM version: 22.1.2"
+  ]
+ },
+ "controls": [
+  [
+   "target 0x273fec3 cmp r12, 0x40 -> 0x3f (refill when the cursor reaches 63)",
+   "rejected: non-relocation bytes differ"
+  ],
+  [
+   "target 0x273fef9 mov esi, 6 -> 4 (ChaCha12 double rounds -> ChaCha8)",
+   "rejected: non-relocation bytes differ"
+  ],
+  [
+   "target 0x273ffbb movabs low limb of -n 0x402da1732fc9bebf -> 0x402da1732fc9bec0",
+   "rejected: non-relocation bytes differ"
+  ],
+  [
+   "target fork counter field +0x4c -> 0x64fff38",
+   "rejected: 26RESEEDING_RNG_FORK_COUNTER resolves to 0x64fff38"
+  ],
+  [
+   "target memcpy call +0xfd -> slot 0x64df510",
+   "rejected: memcpy resolves to 0x64df510"
+  ],
+  [
+   "target first black_box call +0x1a3 -> slot 0x64e0bb8",
+   "rejected: 6subtle9black_box resolves to 0x64e0bb8"
+  ],
+  [
+   "target first Location field +0x20a -> 0x64bd818 (the impls.rs:92:79 record)",
+   "rejected: anon. resolves to 0x64bd818"
+  ],
+  [
+   "rebuilt mov esi, 6 -> 7",
+   "rejected: non-relocation bytes differ"
+  ],
+  [
+   "relocation list without the memcpy field +0xfd",
+   "rejected: every expected binding used: {'26RESEEDING_RNG_FORK_COUNTER': 1, '11rand_chacha4guts11refill_wide': 1, '19reseed_and_generate': 1, '6subtle9black_box': 3, 'anon.': 2, '16slice_index_fail': 2}"
+  ]
+ ],
+ "reach": {
+  "raw_pointers": [],
+  "references": {
+   "0x273fe80": [
+    {
+     "fde": "0x2e22690",
+     "insn": "0x2e226b7",
+     "text": "call 0x273fe80"
+    }
+   ]
+  },
+  "slots": []
+ },
+ "records": [
+  {
+   "bindings": [
+    {
+     "destination": "0x64fff30",
+     "marker": "26RESEEDING_RNG_FORK_COUNTER",
+     "offset": 76
+    },
+    {
+     "destination": "0x64e0980",
+     "function": "0x5bba800",
+     "marker": "11rand_chacha4guts11refill_wide",
+     "offset": 131,
+     "window": [
+      "node115-vendor-5bba800",
+      "rand_chacha 0.3.1/0.9.0: one of 4 identical bodies, e.g. _ZN11rand_chacha4guts11refill_wide17h2800059e5fbeac31E"
+     ]
+    },
+    {
+     "destination": "0x64e0988",
+     "function": "0x5bb9850",
+     "marker": "19reseed_and_generate",
+     "offset": 156,
+     "window": [
+      "node115-zforks-w3-vendored-crates-5bb9850",
+      "rand (0.10.4,0.8.5) _ZN4rand4rngs7adapter9reseeding29ReseedingCore$LT$R$C$Rsdr$GT$19reseed_and_generate17hb9ddcc9944"
+     ]
+    },
+    {
+     "destination": "0x64df508",
+     "import": "memcpy",
+     "marker": "memcpy",
+     "offset": 253
+    },
+    {
+     "destination": "0x64e0bb0",
+     "function": "0x168be60",
+     "marker": "6subtle9black_box",
+     "offset": 419,
+     "window": [
+      "node115-choice-168be60",
+      "subtle 2.6.1 _ZN6subtle9black_box17h6e3ad7d4c0f32db0E"
+     ]
+    },
+    {
+     "destination": "0x64e0bb0",
+     "function": "0x168be60",
+     "marker": "6subtle9black_box",
+     "offset": 452,
+     "window": [
+      "node115-choice-168be60",
+      "subtle 2.6.1 _ZN6subtle9black_box17h6e3ad7d4c0f32db0E"
+     ]
+    },
+    {
+     "destination": "0x64e0bb0",
+     "function": "0x168be60",
+     "marker": "6subtle9black_box",
+     "offset": 465,
+     "window": [
+      "node115-choice-168be60",
+      "subtle 2.6.1 _ZN6subtle9black_box17h6e3ad7d4c0f32db0E"
+     ]
+    },
+    {
+     "destination": "0x64bd830",
+     "location": [
+      "rand_core-0.6.4/src/impls.rs",
+      92,
+      64
+     ],
+     "marker": "anon.",
+     "offset": 522
+    },
+    {
+     "destination": "0x64df570",
+     "function": "0x16817e0",
+     "marker": "16slice_index_fail",
+     "offset": 533,
+     "window": [
+      "node115-std-16817e0",
+      "rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail"
+     ]
+    },
+    {
+     "destination": "0x64bd818",
+     "location": [
+      "rand_core-0.6.4/src/impls.rs",
+      92,
+      79
+     ],
+     "marker": "anon.",
+     "offset": 540
+    },
+    {
+     "destination": "0x64df570",
+     "function": "0x16817e0",
+     "marker": "16slice_index_fail",
+     "offset": 554,
+     "window": [
+      "node115-std-16817e0",
+      "rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail"
+     ]
+    }
+   ],
+   "comparison": {
+    "bytes": 558,
+    "equal_non_relocation_bytes": 514,
+    "non_relocation_bytes": 514,
+    "non_relocation_difference_offsets": [],
+    "raw_difference_offsets": [
+     76,
+     78,
+     79,
+     131,
+     132,
+     133,
+     134,
+     156,
+     157,
+     158,
+     159,
+     253,
+     254,
+     255,
+     256,
+     419,
+     420,
+     421,
+     422,
+     452,
+     453,
+     454,
+     455,
+     465,
+     466,
+     467,
+     468,
+     522,
+     523,
+     524,
+     525,
+     533,
+     534,
+     535,
+     536,
+     540,
+     541,
+     542,
+     543,
+     554,
+     555,
+     556,
+     557
+    ],
+    "raw_equal": false,
+    "raw_equal_bytes": 515,
+    "relocation_bytes": 44,
+    "relocation_qualified": true
+   },
+   "end": 41156782,
+   "relocations": [
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 76,
+     "symbol": "_ZN4rand4rngs7adapter9reseeding4fork26RESEEDING_RNG_FORK_COUNTER17h6341bcd12ab58de4E.llvm.16290444923893444108",
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 131,
+     "symbol": "_ZN11rand_chacha4guts11refill_wide17he266be23a37e6eb0E",
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 156,
+     "symbol": "_ZN4rand4rngs7adapter9reseeding29ReseedingCore$LT$R$C$Rsdr$GT$19reseed_and_generate17h0e81d1be532493e3E",
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 253,
+     "symbol": "memcpy",
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 419,
+     "symbol": "_ZN6subtle9black_box17h56c6e64b48474459E",
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 452,
+     "symbol": "_ZN6subtle9black_box17h56c6e64b48474459E",
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 465,
+     "symbol": "_ZN6subtle9black_box17h56c6e64b48474459E",
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 522,
+     "symbol": "anon.d46a147133bd8b7d62e75f6a47cc7404.15.llvm.15482098390866827649",
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 533,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail",
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 540,
+     "symbol": "anon.d46a147133bd8b7d62e75f6a47cc7404.14.llvm.15482098390866827649",
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 554,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail",
+     "width": 4
+    }
+   ],
+   "source_body_sha256": "bca6ba571b876336f679407195eb6f29f2bd9da4b776a0ee10a728e02e78b98e",
+   "source_offset": 0,
+   "start": 41156224,
+   "symbol": "_ZN14elliptic_curve6scalar7nonzero22NonZeroScalar$LT$C$GT$6random17h41165080e1577d6bE",
+   "target_body_sha256": "787b5f5472da506114cd203aec57ae2a54e42519decf861dcaa19bfa6d9c288c",
+   "target_hex": "554157415641554154534883ec3848897c2408488b2e4c8d75104c8ba5100100000f57c00f294424200f2944241066904531ff666666662e0f1f8400000000004c89e34983fc407264488b156000dc03488b85580100004885c07e3448399560010000782b480500ffffff48898558010000488dbd20010000be060000004c89f2ff15790ada03eb170f1f8000000000488dbd200100004c89f6ff15680ada0348c785100100000000000031dbba400000004829da41bd200000004d29fd8d0495000000004939c54c0f43e8498d45034189c441c1ec024939d40f872701000083e07c4139c50f872d010000498d349e4a8d3c3c4883c7104c89eaff1587f5d9034901dc4c89a5100100004d01ef4983ff200f8228ffffff488b7424104c8b7c2418488b5c24204c8b6c2428480fce490fcf480fcb490fcd4c89e848b9bfbec92f73a12d404801c8b8000000004883d0ff48c1f83f4889d94801c14883d00048bac55fb750192351454801d14883d0ff48c1f83f4c89f94801c14883d0004883c1024883d0ff48c1f83f488934244889f14801c114004883c101140124010fb6f8ff15890bda033c010f8581feffff4c89f8480b04244809d831ff4c09e8400f94c7ff15680bda03f6d024010fb6f8ff155b0bda030f57c03c010f8544feffff488b4424084c8928488958084c897810488b0c24488948184883c4385b415c415d415e415f5dc3488d0da2d7d70331ff4c89e6ff15d7f4d903488d0d78d7d70331ff4c89ee4889c2ff15c2f4d903"
+  }
+ ]
+}

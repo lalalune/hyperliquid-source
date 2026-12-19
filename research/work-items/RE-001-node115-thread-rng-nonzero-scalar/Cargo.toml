@@ -1,0 +1,23 @@
+[workspace]
+
+[package]
+name = "nonzero-deps"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+# Dependency build only: deps.rs is never run. It makes cargo build rand 0.8.5 and
+# k256 0.13.4 (with rand_core 0.6.4 shared between them) into one release/deps
+# directory with the bitcode that build.sh's ThinLTO link needs.
+[[bin]]
+name = "nonzero-deps"
+path = "deps.rs"
+
+[dependencies]
+k256 = "=0.13.4"
+rand = "=0.8.5"
+
+[profile.release]
+overflow-checks = true
+lto = "thin"
