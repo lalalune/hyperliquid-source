@@ -9,7 +9,8 @@
 //! and `research/work-items/RE-001-i3914-l1-shared-ownership-spot-sum` (`0x3bf4cb0`, 903 vectors).
 //!
 //! [`select_owners`] is the selection callback itself (`0x24e5f90`, evidence
-//! `research/work-items/RE-001-i3914-l1-shared-sweep-selection-exec`).
+//! `research/work-items/RE-001-i3914-l1-shared-sweep-selection-exec`); [`owner_set`] is the set builder
+//! `0x2a8ccc0` around it (`research/work-items/RE-001-i3914-l1-shared-owner-set-exec`).
 //!
 //! Panics are returned as values so a caller can compare them with the target's panic sites.
 
@@ -41,6 +42,64 @@ pub fn select_owners(
             kept.push(*key);
         }
     }
+}
+
+/// `0x2a8ccc0`: the owner set the sweep `0x3be7fc0` receives. The target runs [`select_owners`] in
+/// parallel over the rows of exchange `+0x968` (rayon bridge `0x29f97e0`; the per-split Vecs are joined
+/// left to right), then builds an `IndexSet<[u8; 20]>` with a fresh `RandomState`. Its capacity is the
+/// number of kept keys, and the keys are inserted in input order, so a repeated key keeps its first
+/// position. Evidence: `research/work-items/RE-001-i3914-l1-shared-owner-set-exec`.
+pub fn owner_set(
+    keys: &[[u8; 20]],
+    old_counter: u64,
+    value: impl FnMut(&[u8; 20], u8) -> u64,
+    listed: impl FnMut(&[u8; 20]) -> bool,
+) -> Vec<[u8; 20]> {
+    let mut kept = Vec::new();
+    select_owners(&mut kept, keys, old_counter, value, listed);
+    let mut seen = std::collections::HashSet::with_capacity(kept.len());
+    kept.retain(|key| seen.insert(*key));
+    kept
+}
+
+/// The hash `0x2a8ccc0` computes inline for each owner key: SipHash-1-3 keyed with the set hasher
+/// `(k0, k1)` over exactly the 20 key bytes (no length prefix; the last block carries length 20 in its
+/// top byte). The set stores it with each entry.
+pub fn owner_key_hash(k0: u64, k1: u64, key: &[u8; 20]) -> u64 {
+    fn round(v: &mut [u64; 4]) {
+        v[0] = v[0].wrapping_add(v[1]);
+        v[1] = v[1].rotate_left(13) ^ v[0];
+        v[0] = v[0].rotate_left(32);
+        v[2] = v[2].wrapping_add(v[3]);
+        v[3] = v[3].rotate_left(16) ^ v[2];
+        v[0] = v[0].wrapping_add(v[3]);
+        v[3] = v[3].rotate_left(21) ^ v[0];
+        v[2] = v[2].wrapping_add(v[1]);
+        v[1] = v[1].rotate_left(17) ^ v[2];
+        v[2] = v[2].rotate_left(32);
+    }
+    let mut v = [
+        k0 ^ 0x736f_6d65_7073_6575,
+        k1 ^ 0x646f_7261_6e64_6f6d,
+        k0 ^ 0x6c79_6765_6e65_7261,
+        k1 ^ 0x7465_6462_7974_6573,
+    ];
+    let le8 = |at: usize| {
+        let mut b = [0u8; 8];
+        b.copy_from_slice(&key[at..at + 8]);
+        u64::from_le_bytes(b)
+    };
+    let tail = u64::from(u32::from_le_bytes([key[16], key[17], key[18], key[19]])) | 20 << 56;
+    for m in [le8(0), le8(8), tail] {
+        v[3] ^= m;
+        round(&mut v);
+        v[0] ^= m;
+    }
+    v[2] ^= 0xff;
+    for _ in 0..3 {
+        round(&mut v);
+    }
+    v[0] ^ v[1] ^ v[2] ^ v[3]
 }
 
 /// Largest magnitude a single scaled amount keeps (`0x147ae147ae147ae`, `i64::MAX / 100`).

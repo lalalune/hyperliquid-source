@@ -1,0 +1,806 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "functions": {
+  "0x2a8ccc0": {
+   "end": "0x2a8d335",
+   "size": 1653,
+   "body_sha256": "f1c051a79b042471a3e7e507a806f0521db831ecc8c2d648cd3b43a01ee577dc",
+   "instructions": 383
+  },
+  "0x29f97e0": {
+   "end": "0x29f9b67",
+   "size": 903,
+   "body_sha256": "edde2fc798742e6f776f4719b25313d7558eff87157a44edb60f9aa5ec1f1bd1",
+   "instructions": 200
+  },
+  "0x24e5f90": {
+   "end": "0x24e61af",
+   "size": 543,
+   "body_sha256": "17758cb49747523312890db7ddb3792459272c8e0ab87a43cc6322434ba0369a",
+   "instructions": 144
+  },
+  "0x2e22350": {
+   "end": "0x2e223e8",
+   "size": 152,
+   "body_sha256": "2f1d9d9f36f5eeae2c075cbe031afd69212f3c9f0d9178b421b70dafe4df2fbe",
+   "instructions": 46
+  },
+  "0x2a34bd0": {
+   "end": "0x2a34d14",
+   "size": 324,
+   "body_sha256": "0054ce273d0558a1dd839ff76f3be82764a05015dc18fd320bf3df86c01d918e",
+   "instructions": 90
+  },
+  "0x26f61e0": {
+   "end": "0x26f6352",
+   "size": 370,
+   "body_sha256": "8701204327b6b7bb919add8ab0c417669237e5052cbbcb1b91a9429ab9c9ba87",
+   "instructions": 94
+  },
+  "0x26f07b0": {
+   "end": "0x26f0b41",
+   "size": 913,
+   "body_sha256": "c8ab09af4359cd58cb3077ed09acd0af21b77020eeb3b2a20f003746d0b06ac8",
+   "instructions": 225
+  },
+  "0x5bbd780": {
+   "end": "0x5bbd791",
+   "size": 17,
+   "body_sha256": "6f06233e8fc7b357846e1ac3840628b33ca96e57bfe4813037f0de5c8c31cba7",
+   "instructions": 3
+  }
+ },
+ "build_caller": {
+  "site": "0x2be4066",
+  "fde": "0x2bdf8f0"
+ },
+ "bridge_rel32_callers": [
+  {
+   "site": "0x2958981",
+   "fde": "0x29587b0"
+  },
+  {
+   "site": "0x2958b78",
+   "fde": "0x29587b0"
+  },
+  {
+   "site": "0x2a12564",
+   "fde": "0x2a12500"
+  },
+  {
+   "site": "0x2a8cd71",
+   "fde": "0x2a8ccc0"
+  }
+ ],
+ "empty_table_header": {
+  "address": "0x644a810",
+  "words": [
+   "0x0",
+   "0x0",
+   "0x0",
+   "0x0"
+  ],
+  "ctrl_relative": "0x450150",
+  "ctrl_group": "ffffffffffffffffffffffffffffffff"
+ },
+ "overflow_location": {
+  "address": "0x6448388",
+  "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs",
+  "line": 204,
+  "column": 1
+ },
+ "table_overflow_message": {
+  "address": "0x602cfe",
+  "text": "Hash table capacity overflow"
+ },
+ "calls": {
+  "0x2a8ccc0": [
+   [
+    "0x2a8cd18",
+    "0x5bbd780"
+   ],
+   [
+    "0x2a8cd2d",
+    "qword ptr [rip + 0x3a5813d]"
+   ],
+   [
+    "0x2a8cd71",
+    "0x29f97e0"
+   ],
+   [
+    "0x2a8cdcf",
+    "qword ptr [rip + 0x3a5274b]"
+   ],
+   [
+    "0x2a8ce0b",
+    "0x2a34bd0"
+   ],
+   [
+    "0x2a8ce30",
+    "qword ptr [rip + 0x3a52662]"
+   ],
+   [
+    "0x2a8ce79",
+    "qword ptr [rip + 0x3a52601]"
+   ],
+   [
+    "0x2a8cf80",
+    "qword ptr [rip + 0x3a5251a]"
+   ],
+   [
+    "0x2a8cfb0",
+    "0x26f61e0"
+   ],
+   [
+    "0x2a8d19d",
+    "0x26f07b0"
+   ],
+   [
+    "0x2a8d1d3",
+    "rax"
+   ],
+   [
+    "0x2a8d24a",
+    "r14"
+   ],
+   [
+    "0x2a8d27c",
+    "r14"
+   ],
+   [
+    "0x2a8d28f",
+    "0x26a0430"
+   ],
+   [
+    "0x2a8d2e3",
+    "qword ptr [rip + 0x3a521b7]"
+   ],
+   [
+    "0x2a8d2ec",
+    "0x2e4bd10"
+   ],
+   [
+    "0x2a8d2f6",
+    "0x2abf170"
+   ],
+   [
+    "0x2a8d312",
+    "0x2a34910"
+   ],
+   [
+    "0x2a8d31c",
+    "0x2e4bd10"
+   ],
+   [
+    "0x2a8d324",
+    "0x63f0a50"
+   ],
+   [
+    "0x2a8d329",
+    "qword ptr [rip + 0x3a52191]"
+   ],
+   [
+    "0x2a8d32f",
+    "qword ptr [rip + 0x3a5218b]"
+   ]
+  ],
+  "0x29f97e0": [
+   [
+    "0x29f988e",
+    "0x24e5f90"
+   ],
+   [
+    "0x29f98cb",
+    "0x2e22350"
+   ],
+   [
+    "0x29f98f6",
+    "0x5bbd780"
+   ],
+   [
+    "0x29f9941",
+    "qword ptr [rip + 0x3ae5b59]"
+   ],
+   [
+    "0x29f994c",
+    "qword ptr [rip + 0x3aeb51e]"
+   ],
+   [
+    "0x29f9a13",
+    "qword ptr [rip + 0x3aeb457]"
+   ],
+   [
+    "0x29f9a45",
+    "0x29587b0"
+   ],
+   [
+    "0x29f9aaa",
+    "rbx"
+   ],
+   [
+    "0x29f9adb",
+    "rbx"
+   ],
+   [
+    "0x29f9b12",
+    "qword ptr [rip + 0x3ae5ba0]"
+   ],
+   [
+    "0x29f9b29",
+    "0x295a260"
+   ],
+   [
+    "0x29f9b44",
+    "0x295f0f0"
+   ],
+   [
+    "0x29f9b54",
+    "0x2e4bd10"
+   ],
+   [
+    "0x29f9b5c",
+    "0x63f0a50"
+   ],
+   [
+    "0x29f9b61",
+    "qword ptr [rip + 0x3ae5959]"
+   ]
+  ],
+  "0x24e5f90": [
+   [
+    "0x24e602e",
+    "0x2c32960"
+   ],
+   [
+    "0x24e6047",
+    "0x2c32960"
+   ],
+   [
+    "0x24e605c",
+    "0x2c32960"
+   ],
+   [
+    "0x24e6071",
+    "0x2c32960"
+   ],
+   [
+    "0x24e6086",
+    "0x2c32960"
+   ],
+   [
+    "0x24e60ad",
+    "0x4716880"
+   ],
+   [
+    "0x24e60eb",
+    "qword ptr [rip + 0x3ffec3f]"
+   ],
+   [
+    "0x24e61a1",
+    "qword ptr [rip + 0x3ff92f9]"
+   ],
+   [
+    "0x24e61aa",
+    "0x63f0a50"
+   ]
+  ],
+  "0x2e22350": [
+   [
+    "0x2e2236b",
+    "qword ptr [rip + 0x36bd10f]"
+   ],
+   [
+    "0x2e223bd",
+    "qword ptr [rip + 0x36bd0cd]"
+   ],
+   [
+    "0x2e223da",
+    "qword ptr [rip + 0x36bd0c0]"
+   ],
+   [
+    "0x2e223e3",
+    "0x63f0a50"
+   ]
+  ],
+  "0x2a34bd0": [
+   [
+    "0x2a34c90",
+    "qword ptr [rip + 0x3aaaa22]"
+   ],
+   [
+    "0x2a34c9f",
+    "qword ptr [rip + 0x3aaa7db]"
+   ],
+   [
+    "0x2a34cd8",
+    "qword ptr [rip + 0x3aaaa72]"
+   ],
+   [
+    "0x2a34d0e",
+    "qword ptr [rip + 0x3aaa77c]"
+   ]
+  ],
+  "0x26f61e0": [
+   [
+    "0x26f6271",
+    "0x231dc90"
+   ],
+   [
+    "0x26f62b9",
+    "0x231dc90"
+   ],
+   [
+    "0x26f6302",
+    "qword ptr [rip + 0x3defff8]"
+   ],
+   [
+    "0x26f631a",
+    "qword ptr [rip + 0x3de9528]"
+   ],
+   [
+    "0x26f6327",
+    "qword ptr [rip + 0x3de91f3]"
+   ],
+   [
+    "0x26f6334",
+    "qword ptr [rip + 0x3de950e]"
+   ],
+   [
+    "0x26f633c",
+    "qword ptr [rip + 0x3de9156]"
+   ],
+   [
+    "0x26f634c",
+    "qword ptr [rip + 0x3de9146]"
+   ]
+  ],
+  "0x26f07b0": [
+   [
+    "0x26f09bf",
+    "0x231dfc0"
+   ],
+   [
+    "0x26f09ff",
+    "0x231de40"
+   ],
+   [
+    "0x26f0a1f",
+    "qword ptr [rip + 0x3df58d3]"
+   ],
+   [
+    "0x26f0a98",
+    "qword ptr [rip + 0x3df5862]"
+   ],
+   [
+    "0x26f0ab0",
+    "qword ptr [rip + 0x3deea6a]"
+   ],
+   [
+    "0x26f0ac3",
+    "qword ptr [rip + 0x3deeb57]"
+   ],
+   [
+    "0x26f0ad0",
+    "qword ptr [rip + 0x3deea4a]"
+   ],
+   [
+    "0x26f0add",
+    "qword ptr [rip + 0x3deea3d]"
+   ],
+   [
+    "0x26f0aed",
+    "qword ptr [rip + 0x3deeb2d]"
+   ],
+   [
+    "0x26f0afa",
+    "qword ptr [rip + 0x3deea20]"
+   ],
+   [
+    "0x26f0b07",
+    "qword ptr [rip + 0x3deed3b]"
+   ],
+   [
+    "0x26f0b14",
+    "qword ptr [rip + 0x3deea06]"
+   ],
+   [
+    "0x26f0b21",
+    "qword ptr [rip + 0x3dee9f9]"
+   ],
+   [
+    "0x26f0b2e",
+    "qword ptr [rip + 0x3dee9ec]"
+   ],
+   [
+    "0x26f0b3b",
+    "qword ptr [rip + 0x3deed07]"
+   ]
+  ],
+  "0x5bbd780": []
+ },
+ "vectors": {
+  "cases": 228,
+  "bridge": 220,
+  "synthetic": 8,
+  "rows": 4609,
+  "set_entries": 4148,
+  "duplicates_dropped": 152,
+  "joins": 2294,
+  "cold_injections": 565,
+  "lazy_key_inits": 22,
+  "panics": 5,
+  "file": "src/l1-shared/tests/owner_set_vectors.tsv",
+  "file_sha256": "1fa6502a228ab4c90c869f1b5e86b8e385e447f3a7706d9a6102175d492b65a4"
+ },
+ "executed": {
+  "0x2a8ccc0": {
+   "instructions": 383,
+   "executed": 342,
+   "not_executed": [
+    "0x2a8cdd5",
+    "0x2a8ce2b",
+    "0x2a8ce36",
+    "0x2a8cf1d",
+    "0x2a8cf51",
+    "0x2a8d23d",
+    "0x2a8d2a3",
+    "0x2a8d2a5",
+    "0x2a8d2a8",
+    "0x2a8d2aa",
+    "0x2a8d2ad",
+    "0x2a8d2b2",
+    "0x2a8d2b6",
+    "0x2a8d2bb",
+    "0x2a8d2c0",
+    "0x2a8d2c5",
+    "0x2a8d2ca",
+    "0x2a8d2cf",
+    "0x2a8d2d2",
+    "0x2a8d2d4",
+    "0x2a8d2d8",
+    "0x2a8d2dc",
+    "0x2a8d2e1",
+    "0x2a8d2e3",
+    "0x2a8d2e9",
+    "0x2a8d2ec",
+    "0x2a8d2f1",
+    "0x2a8d2f6",
+    "0x2a8d2fb",
+    "0x2a8d2fd",
+    "0x2a8d300",
+    "0x2a8d305",
+    "0x2a8d308",
+    "0x2a8d30d",
+    "0x2a8d312",
+    "0x2a8d317",
+    "0x2a8d31c",
+    "0x2a8d321",
+    "0x2a8d324",
+    "0x2a8d329",
+    "0x2a8d32f"
+   ]
+  },
+  "0x29f97e0": {
+   "instructions": 200,
+   "executed": 154,
+   "not_executed": [
+    "0x29f9932",
+    "0x29f9937",
+    "0x29f993b",
+    "0x29f993f",
+    "0x29f9941",
+    "0x29f9947",
+    "0x29f9a29",
+    "0x29f9a30",
+    "0x29f9a8f",
+    "0x29f9a96",
+    "0x29f9a98",
+    "0x29f9aa0",
+    "0x29f9aa5",
+    "0x29f9aa8",
+    "0x29f9aaa",
+    "0x29f9aac",
+    "0x29f9aaf",
+    "0x29f9ab2",
+    "0x29f9ab4",
+    "0x29f9ab8",
+    "0x29f9abb",
+    "0x29f9abd",
+    "0x29f9ac5",
+    "0x29f9ac8",
+    "0x29f9acb",
+    "0x29f9acd",
+    "0x29f9ad1",
+    "0x29f9ad5",
+    "0x29f9ad9",
+    "0x29f9adb",
+    "0x29f9add",
+    "0x29f9aff",
+    "0x29f9b06",
+    "0x29f9b0d",
+    "0x29f9b12",
+    "0x29f9b33",
+    "0x29f9b37",
+    "0x29f9b3c",
+    "0x29f9b44",
+    "0x29f9b49",
+    "0x29f9b4e",
+    "0x29f9b51",
+    "0x29f9b54",
+    "0x29f9b59",
+    "0x29f9b5c",
+    "0x29f9b61"
+   ]
+  },
+  "0x24e5f90": {
+   "instructions": 144,
+   "executed": 128,
+   "not_executed": [
+    "0x24e6179",
+    "0x24e617c",
+    "0x24e6180",
+    "0x24e6183",
+    "0x24e6185",
+    "0x24e618a",
+    "0x24e618c",
+    "0x24e618f",
+    "0x24e6192",
+    "0x24e6194",
+    "0x24e6198",
+    "0x24e619c",
+    "0x24e619f",
+    "0x24e61a1",
+    "0x24e61a7",
+    "0x24e61aa"
+   ]
+  },
+  "0x2e22350": {
+   "instructions": 46,
+   "executed": 33,
+   "not_executed": [
+    "0x2e22396",
+    "0x2e2239a",
+    "0x2e223c3",
+    "0x2e223c5",
+    "0x2e223c8",
+    "0x2e223cb",
+    "0x2e223cd",
+    "0x2e223d1",
+    "0x2e223d5",
+    "0x2e223d8",
+    "0x2e223da",
+    "0x2e223e0",
+    "0x2e223e3"
+   ]
+  },
+  "0x2a34bd0": {
+   "instructions": 90,
+   "executed": 86,
+   "not_executed": [
+    "0x2a34bef",
+    "0x2a34bf6",
+    "0x2a34bf9",
+    "0x2a34bfc"
+   ]
+  },
+  "0x26f61e0": {
+   "instructions": 94,
+   "executed": 19,
+   "not_executed": [
+    "0x26f620e",
+    "0x26f6212",
+    "0x26f6216",
+    "0x26f621c",
+    "0x26f6226",
+    "0x26f6229",
+    "0x26f622d",
+    "0x26f6230",
+    "0x26f6236",
+    "0x26f6239",
+    "0x26f623c",
+    "0x26f623f",
+    "0x26f6241",
+    "0x26f6244",
+    "0x26f6247",
+    "0x26f6253",
+    "0x26f6256",
+    "0x26f6259",
+    "0x26f625d",
+    "0x26f6262",
+    "0x26f6268",
+    "0x26f626e",
+    "0x26f6271",
+    "0x26f6276",
+    "0x26f627b",
+    "0x26f627d",
+    "0x26f6280",
+    "0x26f6283",
+    "0x26f6287",
+    "0x26f628a",
+    "0x26f628d",
+    "0x26f6290",
+    "0x26f6293",
+    "0x26f6295",
+    "0x26f6298",
+    "0x26f629e",
+    "0x26f62a1",
+    "0x26f62a5",
+    "0x26f62aa",
+    "0x26f62b0",
+    "0x26f62b6",
+    "0x26f62b9",
+    "0x26f62be",
+    "0x26f62c3",
+    "0x26f62c5",
+    "0x26f62ca",
+    "0x26f62ce",
+    "0x26f62d0",
+    "0x26f62d5",
+    "0x26f62d8",
+    "0x26f62dc",
+    "0x26f62df",
+    "0x26f62e4",
+    "0x26f62e8",
+    "0x26f62ec",
+    "0x26f62f0",
+    "0x26f62f3",
+    "0x26f62f6",
+    "0x26f62f9",
+    "0x26f62fc",
+    "0x26f6302",
+    "0x26f6308",
+    "0x26f630b",
+    "0x26f630e",
+    "0x26f6313",
+    "0x26f631a",
+    "0x26f6320",
+    "0x26f6327",
+    "0x26f632d",
+    "0x26f6334",
+    "0x26f633a",
+    "0x26f633c",
+    "0x26f6342",
+    "0x26f6347",
+    "0x26f634c"
+   ]
+  },
+  "0x26f07b0": {
+   "instructions": 225,
+   "executed": 140,
+   "not_executed": [
+    "0x26f0894",
+    "0x26f08e7",
+    "0x26f0974",
+    "0x26f0978",
+    "0x26f097c",
+    "0x26f0982",
+    "0x26f098c",
+    "0x26f098f",
+    "0x26f0993",
+    "0x26f0996",
+    "0x26f099c",
+    "0x26f099f",
+    "0x26f09a3",
+    "0x26f09a5",
+    "0x26f09aa",
+    "0x26f09b0",
+    "0x26f09b3",
+    "0x26f09b6",
+    "0x26f09b9",
+    "0x26f09bc",
+    "0x26f09bf",
+    "0x26f09c4",
+    "0x26f09c7",
+    "0x26f09ca",
+    "0x26f09cd",
+    "0x26f09d0",
+    "0x26f09da",
+    "0x26f09de",
+    "0x26f09e1",
+    "0x26f09e3",
+    "0x26f09e6",
+    "0x26f09eb",
+    "0x26f09f0",
+    "0x26f09f6",
+    "0x26f09f9",
+    "0x26f09fc",
+    "0x26f09ff",
+    "0x26f0a04",
+    "0x26f0a07",
+    "0x26f0a0a",
+    "0x26f0a0d",
+    "0x26f0a16",
+    "0x26f0a19",
+    "0x26f0a1c",
+    "0x26f0a1f",
+    "0x26f0a25",
+    "0x26f0a28",
+    "0x26f0a2b",
+    "0x26f0a7a",
+    "0x26f0a7e",
+    "0x26f0a83",
+    "0x26f0a86",
+    "0x26f0a89",
+    "0x26f0a8c",
+    "0x26f0a8f",
+    "0x26f0a92",
+    "0x26f0a98",
+    "0x26f0a9e",
+    "0x26f0aa1",
+    "0x26f0aa4",
+    "0x26f0aa9",
+    "0x26f0ab0",
+    "0x26f0ab6",
+    "0x26f0abd",
+    "0x26f0ac0",
+    "0x26f0ac3",
+    "0x26f0ac9",
+    "0x26f0ad0",
+    "0x26f0ad6",
+    "0x26f0add",
+    "0x26f0ae3",
+    "0x26f0aea",
+    "0x26f0aed",
+    "0x26f0af3",
+    "0x26f0afa",
+    "0x26f0b00",
+    "0x26f0b07",
+    "0x26f0b0d",
+    "0x26f0b14",
+    "0x26f0b1a",
+    "0x26f0b21",
+    "0x26f0b27",
+    "0x26f0b2e",
+    "0x26f0b34",
+    "0x26f0b3b"
+   ]
+  },
+  "0x5bbd780": {
+   "instructions": 3,
+   "executed": 3,
+   "not_executed": []
+  }
+ },
+ "mutation_controls": [
+  {
+   "mutant": "length sum reads node +0x10 -> +0x08 at 0x2a8cdc2",
+   "changed_vectors": 218
+  },
+  {
+   "mutant": "KEYS k0 incq -> decq at 0x2a8cdfc",
+   "changed_vectors": 223
+  },
+  {
+   "mutant": "extend reserve (n+1)>>1 -> (n+1)<<1 at 0x2a8cf9d",
+   "changed_vectors": 160
+  },
+  {
+   "mutant": "hash tail word +0x10 -> +0x0c at 0x2a8cff8",
+   "changed_vectors": 214
+  },
+  {
+   "mutant": "hash length byte 0x14 -> 0x15 at 0x2a8cf01",
+   "changed_vectors": 214
+  },
+  {
+   "mutant": "SipHash finalisation 0xff -> 0xfe at 0x2a8d0ea",
+   "changed_vectors": 214
+  },
+  {
+   "mutant": "key stride 0x14 -> 0x10 at 0x2a8d1a2",
+   "changed_vectors": 214
+  },
+  {
+   "mutant": "list append next +0x18 -> +0x20 at 0x29f9a72",
+   "changed_vectors": 170
+  },
+  {
+   "mutant": "insert key tail compare +0x10 -> +0x0c at 0x26f086d",
+   "changed_vectors": 37
+  },
+  {
+   "mutant": "mirror control byte +0x10 -> +0x00 at 0x26f0942",
+   "changed_vectors": 214
+  }
+ ]
+}
