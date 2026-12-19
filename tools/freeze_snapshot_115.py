@@ -143,20 +143,39 @@ STRINGS = {
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read requires exact bytes data and int va/size')
+    if size < 0:
+        raise ValueError('read size must not be negative')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = matches[0]['offset'] + va - matches[0]['address']
-    return data[off:off + size]
+    raw = data[off:off + size]
+    if len(raw) != size:
+        raise ValueError(f'read at {va:#x} is truncated')
+    return raw
 
 
 def fixed(data, va, expect):
-    if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
+    if type(expect) is not str:
+        raise ValueError('fixed check requires an exact str expectation')
+    try:
+        raw = bytes.fromhex(expect)
+    except ValueError:
+        raise ValueError('fixed check requires a hex expectation') from None
+    if not raw:
+        raise ValueError('fixed check requires a non-empty expectation')
+    if read_va(data, va, len(raw)) != raw:
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def rip_target(data, va, prefix, length):
+    if type(prefix) is not bytes or type(length) is not int:
+        raise ValueError('rip target requires exact bytes prefix and int length')
+    if length < len(prefix) + 4:
+        raise ValueError(f'instruction at {va:#x} changed')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -170,25 +189,46 @@ def relative_relocations(data):
             continue
         if sec['size'] % 24:
             raise ValueError(f"relocation section {sec['name']} is truncated")
-        for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+        blob = data[sec['offset']:sec['offset'] + sec['size']]
+        if len(blob) != sec['size']:
+            raise ValueError(f"relocation section {sec['name']} is truncated")
+        for va, info, addend in struct.iter_unpack('<QQq', blob):
             if info & 0xffffffff == 8:
                 rel[va] = addend
     return rel
 
 
 def text(data):
-    sec = next(s for s in sections(data) if s['name'] == '.text')
-    return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
+    secs = [s for s in sections(data) if s['name'] == '.text']
+    if len(secs) != 1:
+        raise ValueError('expected exactly one .text section')
+    sec = secs[0]
+    raw = data[sec['offset']:sec['offset'] + sec['size']]
+    if len(raw) != sec['size']:
+        raise ValueError('.text section is truncated')
+    return sec['address'], raw
 
 
 def frame(fdes, va):
-    hits = [f for f in fdes if f['start'] <= va < f['end']]
+    if type(fdes) is not list or type(va) is not int:
+        raise ValueError('frame lookup requires an exact fdes list and int va')
+    hits = []
+    for f in fdes:
+        if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
+            raise ValueError('fde records must be exact dicts with an exact int start')
+        if f['start'] <= va:
+            if 'end' not in f or type(f['end']) is not int:
+                raise ValueError('reached fde end must be an exact int')
+            if va < f['end']:
+                hits.append(f['start'])
     if len(hits) != 1:
         raise ValueError(f'{va:#x} is not in exactly one FDE')
-    return hits[0]['start']
+    return hits[0]
 
 
 def direct_calls(data, target):
+    if type(data) is not bytes or type(target) is not int:
+        raise ValueError('call census requires exact bytes data and int target')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'\xe8', code):
@@ -200,6 +240,8 @@ def direct_calls(data, target):
 
 def disp32_stores(data, disp):
     """mov/movb [reg+disp32], src|imm without SIB, with or without REX. One entry per instruction."""
+    if type(data) is not bytes or type(disp) is not int or not 0 <= disp < 1 << 32:
+        raise ValueError('store census requires exact bytes data and a u32 displacement')
     base, code = text(data)
     found = set()
     for m in re.finditer(re.escape(struct.pack('<I', disp)), code):
@@ -295,6 +337,23 @@ def bind(data, fdes):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
