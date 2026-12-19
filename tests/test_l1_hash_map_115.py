@@ -101,7 +101,8 @@ class ExactTypeControls(unittest.TestCase):
         rel = {0x64e0990: 0x1629690, packet.NAME_SLICE: 0x1000,
                packet.LOCATION: 0x2000}
         calls = {0x4de4a60: [0x5a04d9a, 0x5a0584e, 0x5a0707c]}
-        frames = {0x5a0584e: packet.WRAPPER_A, 0x5a0707c: packet.WRAPPER_B,
+        frames = {0x5a04d9a: packet.L1_INSERT,
+                  0x5a0584e: packet.WRAPPER_A, 0x5a0707c: packet.WRAPPER_B,
                   0x5a08267: packet.STEP_A, 0x5a08ac7: packet.STEP_B,
                   packet.L1_INSERT: packet.L1_INSERT,
                   packet.DIGEST_INSERT: packet.DIGEST_INSERT}

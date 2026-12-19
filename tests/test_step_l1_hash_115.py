@@ -88,7 +88,7 @@ class ExactShapeTests(unittest.TestCase):
         for start, target in ((True, 0x93a687), (float(packet.STEP_A), 0x93a687),
                               (packet.STEP_A, float(0x93a687)), (packet.STEP_A, -1)):
             with self.assertRaises(ValueError):
-                packet.rip_loads(b'', start, target)
+                packet.rip_loads(b'', [], start, target)
         with self.assertRaises(ValueError):
             packet.bind('image', [])
         with self.assertRaises(ValueError):
