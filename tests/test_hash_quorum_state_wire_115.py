@@ -268,5 +268,49 @@ class TestEvidence(unittest.TestCase):
             self.assertEqual(hashlib.sha256((FOLDER / name).read_bytes()).hexdigest(), digest, name)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Frozen(frozenset):
+            pass
+        self.assertEqual(tool.u64(-1), (1 << 64) - 1)
+        self.assertEqual(tool.sx(0xff, 8), -1)
+        self.assertEqual(tool.err_words(0)[0][0], 0x0e100000000000a1)
+        self.assertTrue(tool.on_stack(tool.STACK_TOP - 1))
+        self.assertFalse(tool.on_stack(0))
+        self.assertEqual(tool.desc_word(tool.WORD_TAG | 0x10), 'w+0x10')
+        self.assertEqual(tool.fmt_log([('grow', 1, 2), ('x', 'call', ['a'])]), 'grow(1,+2) call(a)')
+        self.assertEqual(tool.fmt_tag((1, 'a')), '0x1:a')
+        self.assertEqual(tool.tsv(('a', 'b'), [['c', 1]]), 'a\tb\nc\t1\n')
+        for fn, args in ((tool.u64, (True,)),
+                         (tool.u64, (Va(5),)),
+                         (tool.sx, (Va(0xff), 8)),
+                         (tool.sx, (0xff, True)),
+                         (tool.check_digest, (Blob(b''),)),
+                         (tool.check_digest, (bytearray(b''),)),
+                         (tool.err_words, (Va(0),)),
+                         (tool.on_stack, (Va(0),)),
+                         (tool.desc_word, (Va(tool.WORD_TAG | 0x10),)),
+                         (tool.fmt_log, (Keys([]),)),
+                         (tool.fmt_tag, (Got((1, 'a')),)),
+                         (tool.tsv, (Got(('a',)), [['c']])),
+                         (tool.tsv, (('a',), Keys([['c']])))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
