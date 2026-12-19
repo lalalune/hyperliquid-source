@@ -95,5 +95,94 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+
+import struct
+from unittest import mock
+
+
+class TruncatedInputRegressionTests(unittest.TestCase):
+
+    SECTIONS = [
+        {'name': '.text', 'type': 1, 'address': 0x100000, 'offset': 0, 'size': 0x8000},
+        {'name': '.rodata', 'type': 1, 'address': 0x200000, 'offset': 0x8000, 'size': 0x4000},
+        {'name': '.rela.dyn', 'type': 4, 'address': 0x300000, 'offset': 0xC000, 'size': 96},
+        {'name': '.dynsym', 'type': 11, 'address': 0x310000, 'offset': 0xC100, 'size': 96},
+        {'name': '.dynstr', 'type': 3, 'address': 0x320000, 'offset': 0xC200, 'size': 0x100},
+    ]
+
+    def _data(self):
+        data = bytearray(0x10000)
+        data[0x10:0x16] = b'\xff\x15' + struct.pack('<i', 10)
+        return bytes(data)
+
+    def _patch_sections(self, secs):
+        return mock.patch.object(packet, 'sections', lambda data: secs)
+
+    def test_read_va_refuses_negative_float_and_truncated(self):
+        data = self._data()
+        with self._patch_sections(self.SECTIONS):
+            self.assertEqual(packet.read_va(data, 0x100010, 6).hex(), 'ff150a000000')
+            for args in ((data, 0x100010, -1), (data, float(0x100010), 6),
+                         (data, 0x100010, 6.0), (data, True, 6)):
+                with self.assertRaises(ValueError):
+                    packet.read_va(*args)
+        short = [{'name': '.text', 'type': 1, 'address': 0x100000, 'offset': 0, 'size': 0x8000}]
+        with self._patch_sections(short):
+            with self.assertRaises(ValueError):
+                packet.read_va(b'\x90' * 0x100, 0x107FF0, 16)
+
+    def test_fixed_and_rip_target_refuse_short_input(self):
+        data = self._data()
+        with self._patch_sections(self.SECTIONS):
+            self.assertIsNone(packet.fixed(data, 0x100010, 'ff15'))
+            with self.assertRaises(ValueError):
+                packet.fixed(data, 0x100010, '')
+            with self.assertRaises(ValueError):
+                packet.rip_target(data, 0x100010, b'\xff\x15', 5)
+
+    def test_text_requires_exactly_one_text_section(self):
+        data = self._data()
+        with self._patch_sections([{'name': '.rodata', 'type': 1, 'address': 0x200000, 'offset': 0, 'size': 0x100}]):
+            with self.assertRaises(ValueError):
+                packet.text(data)
+        dup = self.SECTIONS + [{'name': '.text', 'type': 1, 'address': 0x400000, 'offset': 0xD000, 'size': 0x100}]
+        with self._patch_sections(dup):
+            with self.assertRaises(ValueError):
+                packet.text(data)
+
+    def test_censuses_refuse_aliased_operands(self):
+        data = self._data()
+        with self._patch_sections(self.SECTIONS):
+            with self.assertRaises(ValueError):
+                packet.direct_calls(data, float(0x100000))
+            with self.assertRaises(ValueError):
+                packet.disp32_stores(data, -1)
+            with self.assertRaises(ValueError):
+                packet.disp32_stores(data, True)
+        rela = [{'name': '.rela.dyn', 'type': 4, 'address': 0x300000, 'offset': 0xC000, 'size': 48}]
+        with self._patch_sections(rela):
+            with self.assertRaises(ValueError):
+                packet.relative_relocations(b'\x00' * 0xC010)
+
+    def test_frame_validates_reached_records_only(self):
+        self.assertEqual(packet.frame([{'start': 0x1000, 'end': 0x2000}, {'start': 0x9000}], 0x1500), 0x1000)
+        for fdes, va in (([{'end': 0x2000}], 0x1500), ([{'start': 0x1000}], 0x1500),
+                         ([{'start': float(0x1000), 'end': 0x2000}], 0x1500),
+                         ([{'start': 0x1000, 'end': float(0x2000)}], 0x1500),
+                         ([(0x1000, 0x2000)], 0x1500), (None, 0x1500),
+                         ([{'start': 0x1000, 'end': 0x2000}], float(0x1500))):
+            with self.assertRaises(ValueError):
+                packet.frame(fdes, va)
+
+    def test_render_rejects_fabricated_values(self):
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+    def test_render_refuses_tuple_values(self):
+        with self.assertRaises(ValueError):
+            packet.render({'a': (1, 2)})
+
 if __name__ == '__main__':
     unittest.main()
