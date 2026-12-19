@@ -174,16 +174,23 @@ impl EpochLookup<'_> {
         if root == 0 || remaining == 0 {
             return Ok(false);
         }
-        let mut node = storage(root)?;
+        let mut addr = root;
+        let mut node = storage(addr)?;
         let mut height = position;
         let mut slot = 0usize;
+        let mut path = [(0u64, 0usize); 64];
+        let mut depth = 0usize;
         // Descend the left edge to the first leaf. A valid usize-sized tree
         // cannot exceed this height; the cap is a local view precondition.
         if height > 64 {
             return Err(bounds);
         }
         while height != 0 {
-            node = storage(word(node.get(..0x490).ok_or(bounds)?, 0x488))?;
+            let next = word(node.get(..0x490).ok_or(bounds)?, 0x488);
+            path[depth] = (addr, 0);
+            depth += 1;
+            addr = next;
+            node = storage(addr)?;
             height -= 1;
         }
         loop {
@@ -196,10 +203,19 @@ impl EpochLookup<'_> {
             if slot == count {
                 // Exhausted leaf/subtree: the parent edge index is the next
                 // parent value. It is not the index plus one.
+                if depth == 0 {
+                    return Err(bounds);
+                }
+                depth -= 1;
+                let (expected_parent, expected_slot) = path[depth];
                 let parent = word(node.get(..0x168).ok_or(bounds)?, 0x160);
                 slot = u16::from_le_bytes(node[0x480..0x482].try_into().unwrap()) as usize;
-                node = storage(parent)?;
-                height = height.checked_add(1).filter(|h| *h <= 64).ok_or(bounds)?;
+                if parent != expected_parent || slot != expected_slot {
+                    return Err(bounds);
+                }
+                addr = parent;
+                node = storage(addr)?;
+                height += 1;
                 continue;
             }
             let start = 0x168 + slot * 72 + 32;
@@ -211,10 +227,18 @@ impl EpochLookup<'_> {
             slot += 1;
             if height != 0 {
                 let edge = 0x488 + slot * 8;
-                node = storage(word(node.get(..edge + 8).ok_or(bounds)?, edge))?;
+                let next = word(node.get(..edge + 8).ok_or(bounds)?, edge);
+                path[depth] = (addr, slot);
+                depth += 1;
+                addr = next;
+                node = storage(addr)?;
                 height -= 1;
                 while height != 0 {
-                    node = storage(word(node.get(..0x490).ok_or(bounds)?, 0x488))?;
+                    let next = word(node.get(..0x490).ok_or(bounds)?, 0x488);
+                    path[depth] = (addr, 0);
+                    depth += 1;
+                    addr = next;
+                    node = storage(addr)?;
                     height -= 1;
                 }
                 slot = 0;
