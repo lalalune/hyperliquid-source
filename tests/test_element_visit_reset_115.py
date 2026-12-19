@@ -168,6 +168,25 @@ def main():
     check("null arm leaves store_byte unread",
           site1_call_arg(0, store_byte=5) is None)
 
+    # Exact offset keys: False/0.0, 8.0 and 16.0 hash-equal the
+    # 0x00/0x08/0x10 offsets, and an int-subclass key spells an
+    # offset without being it; none may alias a field, and a
+    # refusal must leave the object untouched.
+    class OffsetKey(int):
+        pass
+
+    for aliased in ({False: 7, 8.0: 0x1000, 16.0: 0x1180},
+                    {0.0: 7, 0x08: 0x1000, 0x10: 0x1000},
+                    {OffsetKey(0): 7, OffsetKey(8): 0x1000,
+                     OffsetKey(16): 0x1000}):
+        before = dict(aliased)
+        try:
+            element_visit_reset(aliased, lambda p: None)
+            raise AssertionError("aliased offset key not raised")
+        except ValueError:
+            pass
+        check("aliased offset key refused untouched", aliased == before)
+
     # Packet checks: semantic records only, no per-instruction list.
     import json
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-element-visit-reset-115"
