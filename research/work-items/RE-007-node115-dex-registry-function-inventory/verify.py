@@ -28,6 +28,8 @@ ME = "dex-registry"
 REVIEWED = {
     0x38e06a0: ("callers:evm", "read-precompile table 0x646e4e0 entry 0x0802 (state-index ledger)"),
     0x38e2e10: ("callers:evm", "read-precompile table 0x646e4e0 entry 0x080f (state-index ledger)"),
+    0x4102fb0: ("undecided", "JSON decoder of struct DeployerState; its owner is disputed (decoder 0x1ecec00 assets, "
+                "expecting windows dex-registry, RE-001 foundation-reader-caller-owners: no reviewed owner)"),
 }
 OWNERS = ROOT / "research/work-items/RE-001-node115-function-owners/owners.tsv.gz"
 
@@ -141,7 +143,7 @@ def derive():
                     else:
                         new = "registry" if (fp_loc or SC.names(s)) else "dependency"
                 elif definite:
-                    new = "callers:" + "+".join(definite)
+                    new = "callers:" + "+".join(sorted({x for k in definite for x in k.split("+")}))
                 else:
                     new = "undecided"
             if dec.get(s) != new:
@@ -151,6 +153,35 @@ def derive():
     for s in open_rows:
         if s not in dec:
             dec[s], why[s] = "undecided", "callers form an open cycle"
+    def generic(c):
+        k = caller_owner(c)
+        return k is not None and (k.endswith("/dependency") or k.startswith(("sysroot:", "crate:")))
+    for s in open_rows:
+        if dec[s] != "undecided" or s in SP.REVIEWED or s in REVIEWED:
+            continue
+        seen, frontier, reached = {s}, [s], set()
+        for _ in range(4):
+            nxt = []
+            for a in frontier:
+                for c in callers.get(a, ()):
+                    if c is None or c in seen:
+                        continue
+                    seen.add(c)
+                    if generic(c):
+                        nxt.append(c)
+                    else:
+                        reached.add(caller_owner(c) or "undecided")
+            frontier = nxt
+        if frontier or not reached or reached & {"undecided", "unknown"}:
+            continue
+        locs = {f for _, f in files.get(s, ())}
+        plain = not [f for f in locs if L.first_party(f)] and not SC.names(s)
+        others = sorted({x for k in reached - {ME} for x in k.split("+")})
+        if others:
+            dec[s] = "callers:" + "+".join(others)
+        else:
+            dec[s] = "dependency" if plain else "registry"
+        why[s] = "first-party code above generic callers: " + " ".join(sorted(reached))
     rows = [dict(start=s, end=L.END[s], decision=dec[s], why=why[s],
                  owners=(own[s]["class"] + ":" + own[s]["rule"]) if s in own else "") for s in sorted(cand)]
     cnt = Counter()
