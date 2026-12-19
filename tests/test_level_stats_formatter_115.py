@@ -119,6 +119,28 @@ def test_missing_group_raises():
         raise AssertionError("expected IndexError for a missing level group")
 
 
+def test_container_shapes():
+    # A dict `groups` is read by integer key and a dict
+    # `elements` walked by its keys; neither is the documented
+    # level array / element range. The non-positive count arm
+    # reads no group, so its groups shape stays unread, and a
+    # tuple array still formats.
+    one = group([1048576])
+    for fn in (lambda: format_levels(1, {0: one}),
+               lambda: leaf_sum({"elements": {0: {"size_field": 1}}}),
+               lambda: level_line(0, {"elements": b"\x01"}),
+               lambda: leaf_sum({"elements": [("size_field", 1)]})):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("container shape not refused")
+    assert format_levels(0, {0: one}) == HEADER_TEXT
+    assert format_levels(1, (one,)) == HEADER_TEXT + (
+        "%3d %8d %8.0f\n" % (0, 1, 1))
+
+
 def test_missing_field_guards():
     try:
         leaf_sum({})
