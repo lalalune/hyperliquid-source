@@ -244,5 +244,41 @@ class Controls(Fixture):
             self.assertEqual(path.read_text().count("\n"), len(first))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        self.assertEqual(tool.word(1, 2024), struct.pack('<II', 1, 2024))
+        self.assertEqual(next(tool.lcg(0x115)), next(tool.lcg(0x115)))
+        self.assertIn(tool.pick(tool.lcg(1), ('a', 'b')), ('a', 'b'))
+        self.assertEqual(len(tool.digest(('ok', 1))), 12)
+        self.assertEqual(tool.tsv(['a'], [['b']]), ['a', 'b'])
+        self.assertEqual(tool.first_name((tool.LITERAL, 0)), 'Literal')
+        for fn, args in ((tool.word, (True, 2024)),
+                         (tool.word, (1, Va(2024))),
+                         (tool.lcg, (True,)),
+                         (tool.lcg, (Va(1),)),
+                         (tool.pick, (tool.lcg(1), Keys(['a']))),
+                         (tool.digest, (Keys(['ok']),)),
+                         (tool.tsv, (Keys(['a']), [['b']])),
+                         (tool.tsv, (['a'], Keys([['b']]))),
+                         (tool.write_lines, (None, Keys(['a']))),
+                         (tool.first_name, (Keys([tool.LITERAL, 0]),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                list(fn(*args)) if fn is tool.lcg else fn(*args)
+
 if __name__ == "__main__":
     unittest.main()

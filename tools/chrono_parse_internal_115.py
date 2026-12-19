@@ -141,6 +141,8 @@ def initial_state(case):
 
 
 def word(flag, value):
+    if type(flag) is not int or type(value) is not int:
+        raise ValueError('word requires exact int flag and value')
     return struct.pack("<II", flag & 0xFFFFFFFF, value & 0xFFFFFFFF)
 
 
@@ -569,6 +571,8 @@ class Harness:
 # ---------------------------------------------------------------- generated inputs
 
 def lcg(seed):
+    if type(seed) is not int:
+        raise ValueError('lcg requires exact int seed')
     state = seed & U64
     while True:
         state = (state * 6364136223846793005 + 1442695040888963407) & U64
@@ -576,6 +580,8 @@ def lcg(seed):
 
 
 def pick(stream, options):
+    if type(options) not in (list, tuple):
+        raise ValueError('pick requires exact list/tuple options')
     return options[next(stream) % len(options)]
 
 
@@ -770,6 +776,8 @@ def named_cases():
 # ---------------------------------------------------------------- checking
 
 def digest(outcome):
+    if type(outcome) is not tuple:
+        raise ValueError('digest requires exact tuple outcome')
     return hashlib.sha256(repr(outcome).encode()).hexdigest()[:12]
 
 
@@ -1027,14 +1035,20 @@ def analyse(image, mutate=True):
 
 
 def tsv(header, rows):
+    if type(header) not in (list, tuple) or type(rows) is not list:
+        raise ValueError('tsv requires exact list/tuple header and list rows')
     return ["\t".join(header)] + ["\t".join(str(cell) for cell in row) for row in rows]
 
 
 def write_lines(path, lines):
+    if type(lines) is not list:
+        raise ValueError('write_lines requires exact list lines')
     path.write_text("\n".join(lines) + "\n")
 
 
 def first_name(first):
+    if type(first) is not tuple:
+        raise ValueError('first_name requires exact tuple first')
     tag, sub = first
     if tag == NUMERIC:
         return "Numeric." + NUMERIC_KINDS[sub][0]
