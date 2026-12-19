@@ -1,31 +1,272 @@
 $ git rev-parse --short HEAD
-4cd3dfd938
+17b20a9b13
 $ python3 research/work-items/RE-012-node115-transport-function-inventory/inventory.py
 compared-raw	92	48430
-compared-relocation	147	85605
+compared-relocation	148	85970
 compared-differs	0	0
 extent-mismatch	5	17796
-registered-not-in-catalogue	1	365
+registered-not-in-catalogue	0	0
 uncompared-proved	3	6634
-uncompared-lead	19	25076
-total	267	183906
+uncompared-lead	12	7217
+total	260	166047
 excluded-registered-elsewhere	37	55928
+excluded-reassigned-reviewed	7	17859
 $ python3 research/work-items/RE-012-node115-transport-function-inventory/inventory.py --check
 inventory files are current
 $ cut -f4 research/work-items/RE-012-node115-transport-function-inventory/inventory.tsv | sort | uniq -c
      92 compared-raw
-    147 compared-relocation
+    148 compared-relocation
       5 extent-mismatch
-      1 registered-not-in-catalogue
       1 state
-     19 uncompared-lead
+     12 uncompared-lead
       3 uncompared-proved
-$ cut -f6 research/work-items/RE-012-node115-transport-function-inventory/excluded.tsv | sort | uniq -c
-      1 action-wire/vendored-crates
-      1 basis
-      6 consensus
-      3 foundation/rust-core
-      8 foundation/vendored-crates
-      6 node-runtime
-      9 serialization
-      4 transport/vendored-crates
+$ cut -f4,6 research/work-items/RE-012-node115-transport-function-inventory/excluded.tsv | cut -d: -f1 | sort | uniq -c
+      7 reassigned-reviewed	component
+      1 registered-elsewhere	action-wire/vendored-crates
+      6 registered-elsewhere	consensus
+      3 registered-elsewhere	foundation/rust-core
+      8 registered-elsewhere	foundation/vendored-crates
+      6 registered-elsewhere	node-runtime
+      9 registered-elsewhere	serialization
+      4 registered-elsewhere	transport/vendored-crates
+      1 state	basis
+
+Lead review (owner leads re-checked against callers, callees and referenced strings):
+$ python3 research/work-items/RE-012-node115-transport-function-inventory/review_refs.py 0x232b9b0 0x25ec850 0x26a8070 0x26b0c40 0x2aa96b0 0x2aac510 0x2b67e50 0x2b69d20 0x2ceda40 0x2cedc50 0x2cedf60 0x477cb30 0x4d54eb0 0x50e9340 0x5626340 0x56419c0 0x5a48720 0x5a48950 0x5a6a640
+== 0x232b9b0 232 lead component:transport callers-first-party 
+  caller 0x2701490 0x27013e0 component:transport transport
+  caller 0x2701638 0x27013e0 component:transport transport
+  callee 0x2cd8270 0x2cd8270 component:node-runtime 
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+== 0x25ec850 947 lead component:transport callers-first-party 
+  caller 0x2d4e685 0x2d4e520 component:transport transport
+  callee 0x2506050 0x2506050 crate:serde_json vendored-crates
+  callee 0x25bf330 0x25bf330 crate:serde_json vendored-crates
+  callee 0x27860c0 0x27860c0 component:abci abci
+  callee 0x25f9bf0 0x25f9bf0 sysroot:core rust-core
+  callee 0x14c37f0 0x14c37f0 component:foundation foundation
+  callee 0x231e050 0x231e050 sysroot:alloc rust-alloc
+  callee 0x14cac50 0x14cac50 sysroot:alloc rust-alloc
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+== 0x26a8070 201 lead component:transport callers-first-party 
+  caller 0x26fffe3 0x26ff830 component:transport transport
+  callee 0x26ae520 0x26ae520 sysroot:core rust-core
+== 0x26b0c40 907 lead component:transport callers-first-party 
+  caller 0x2700c2f 0x27005e0 component:transport transport
+  caller 0x2700c5d 0x27005e0 component:transport transport
+  caller 0x2700c75 0x27005e0 component:transport transport
+  callee 0x26b1510 0x26b1510 sysroot:core rust-core
+  callee 0x26afee0 0x26afee0 sysroot:core rust-core
+  callee 0x2448aa0 0x2448aa0 sysroot:alloc rust-alloc
+  callee 0x2474d20 0x2474d20 sysroot:core rust-core
+  callee 0x2447f90 0x2447f90 sysroot:alloc rust-alloc
+  callee 0x2445350 0x2445350 sysroot:alloc rust-alloc
+  callee 0x246e3a0 0x246e3a0 sysroot:core rust-alloc
+  callee 0x26aa790 0x26aa790 sysroot:core rust-core
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+== 0x2aa96b0 850 lead component:transport inventory 
+  caller 0x2aadbcf 0x2aadba0 sysroot:core vendored-crates
+  caller 0x2aadd3f 0x2aadd10 sysroot:core vendored-crates
+  caller 0x2b13ab2 0x2b13a30 crate:tokio 
+  caller 0x2b13be4 0x2b13a30 crate:tokio 
+  caller 0x2b13bfb 0x2b13a30 crate:tokio 
+  caller 0x2b13c20 0x2b13a30 crate:tokio 
+  caller 0x2b30ead 0x2b30e30 crate:tokio vendored-crates
+  caller 0x2aac21f 0x2aac1b0 component:node-runtime node-runtime
+  callee 0x2aaa0e0 0x2aaa0e0 sysroot:core rust-core
+  callee 0x2ab9750 0x2ab9750 sysroot:core rust-core
+  callee 0x2ac1fb0 0x2ac1fb0 sysroot:core rust-core
+  callee 0x2ac1ea0 0x2ac1ea0 component:consensus consensus
+  callee 0x2aa8ca0 0x2aa8ca0 sysroot:core rust-core
+  callee 0x2ac9270 0x2ac9270 component:consensus consensus
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+== 0x2aac510 698 lead component:transport inventory 
+  caller 0x2aae61f 0x2aae5f0 sysroot:core vendored-crates
+  caller 0x2aaeeff 0x2aaeed0 sysroot:core vendored-crates
+  caller 0x2b13cc2 0x2b13c40 crate:tokio 
+  caller 0x2b13df4 0x2b13c40 crate:tokio 
+  caller 0x2b13e0b 0x2b13c40 crate:tokio 
+  caller 0x2b13e30 0x2b13c40 crate:tokio 
+  caller 0x2b3158d 0x2b31510 crate:tokio vendored-crates
+  caller 0x2aad58f 0x2aad520 component:node-runtime node-runtime
+  callee 0x2aaa0e0 0x2aaa0e0 sysroot:core rust-core
+  callee 0x2ab9750 0x2ab9750 sysroot:core rust-core
+  callee 0x2ac1fb0 0x2ac1fb0 sysroot:core rust-core
+  callee 0x2ac03f0 0x2ac03f0 component:consensus consensus
+  callee 0x2aa8ca0 0x2aa8ca0 sysroot:core rust-core
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+== 0x2b67e50 5161 lead component:transport inlined-location 
+  caller 0x2ad7ff7 0x2ad7140 component:node-runtime 
+  caller 0x2cc52bf 0x2cc1120 component:node-runtime 
+  callee 0x2ac3470 0x2ac3470 sysroot:core rust-core
+  callee 0x2b782e0 0x2b782e0 component:transport transport
+  callee 0x2a9e630 0x2a9e630 sysroot:core rust-core
+  ref 0x605523 b'%Y-%m-%dT%H:%M:%S%.3fZmid > lencalled `Result::unwrap()` on an `'
+  ref 0x444076 b'%could not establish abci stream from \xc0\x0c, retrying: \xc0'
+  ref 0x605523 b'%Y-%m-%dT%H:%M:%S%.3fZmid > lencalled `Result::unwrap()` on an `'
+  ref 0x60556d b'abci_stream send tcp greetingabci_stream recv greetingconnection'
+  callee 0x27013e0 0x27013e0 component:transport transport
+  callee 0x2b7a290 0x2b7a290 component:transport transport
+  callee 0x2ac5520 0x2ac5520 sysroot:core rust-core
+  ref 0x605523 b'%Y-%m-%dT%H:%M:%S%.3fZmid > lencalled `Result::unwrap()` on an `'
+  ref 0x44bbbd b"'could not send tcp greeting, retrying: \xc0"
+  ref 0x60558a b'abci_stream recv greetingconnection_checksconnection checks time'
+  callee 0x2b788e0 0x2b788e0 component:transport transport
+  callee 0x2aaa0e0 0x2aaa0e0 sysroot:core rust-core
+  callee 0x2aa8ca0 0x2aa8ca0 sysroot:core rust-core
+  callee 0x26fe940 0x26fe940 component:transport transport
+  callee 0x2b7a0b0 0x2b7a0b0 component:transport transport
+  ref 0x605523 b'%Y-%m-%dT%H:%M:%S%.3fZmid > lencalled `Result::unwrap()` on an `'
+  callee 0x2ab9750 0x2ab9750 sysroot:core rust-core
+  callee 0x2a90a50 0x2a90a50 component:foundation foundation
+  callee 0x2abc7e0 0x2abc7e0 sysroot:core rust-core
+  ref 0x605523 b'%Y-%m-%dT%H:%M:%S%.3fZmid > lencalled `Result::unwrap()` on an `'
+  callee 0x2ab9810 0x2ab9810 sysroot:core node-runtime
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+  callee 0x2abccf0 0x2abccf0 sysroot:core rust-core
+  callee 0x2a9ce70 0x2a9ce70 sysroot:core rust-core
+== 0x2b69d20 4479 lead component:transport inlined-location 
+  caller 0x2ae0454 0x2ae0100 component:node-runtime 
+  caller 0x2cb2101 0x2cb1eb0 component:node-runtime 
+  ref 0x444d45 b'%async_sleep_retry retries exhausted: \xc0'
+  callee 0x2a02000 0x2a02000 crate:anyhow vendored-crates
+  callee 0x2ac3470 0x2ac3470 sysroot:core rust-core
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+  callee 0x2aaece0 0x2aaece0  
+  callee 0x2abccf0 0x2abccf0 sysroot:core rust-core
+  callee 0x2a90a50 0x2a90a50 component:foundation foundation
+  callee 0x2abc7e0 0x2abc7e0 sysroot:core rust-core
+  callee 0x2b782e0 0x2b782e0 component:transport transport
+  callee 0x2a9e630 0x2a9e630 sysroot:core rust-core
+  ref 0x605abe b'send gossip rpc requestverify_peerEVM JSON-RPC/infoWeb /infoserv'
+  callee 0x2701770 0x2701770 component:transport transport
+  callee 0x2b7a290 0x2b7a290 component:transport transport
+  callee 0x2ac5520 0x2ac5520 sysroot:core rust-core
+  callee 0x2ab9750 0x2ab9750 sysroot:core rust-core
+  callee 0x2b788e0 0x2b788e0 component:transport transport
+  callee 0x2aaa0e0 0x2aaa0e0 sysroot:core rust-core
+  callee 0x2aa8ca0 0x2aa8ca0 sysroot:core rust-core
+  callee 0x26ff210 0x26ff210 component:transport transport
+  callee 0x2b7a0b0 0x2b7a0b0 component:transport transport
+  ref 0x605542 b'called `Result::unwrap()` on an `Err` valueabci_stream send tcp '
+  callee 0x2a9ce70 0x2a9ce70 sysroot:core rust-core
+== 0x2ceda40 525 lead component:transport inventory 
+  caller 0x2af93b6 0x2af8be0 component:consensus 
+  callee 0x2cd0010 0x2cd0010 crate:tokio vendored-crates
+  callee 0x2c995f0 0x2c995f0  
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+== 0x2cedc50 424 lead component:transport inventory 
+  caller 0x2af76e6 0x2af7150 component:consensus 
+  callee 0x2cd0390 0x2cd0390 crate:tokio vendored-crates
+  callee 0x2ca03a0 0x2ca03a0 component:consensus consensus
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+== 0x2cedf60 422 lead component:transport inventory 
+  caller 0x2e0dbfa 0x2e098e0 component:consensus 
+  caller 0x2e1b3dd 0x2e1a120 component:consensus 
+  caller 0x2e1e913 0x2e1da10 component:consensus 
+  callee 0x2ccfc90 0x2ccfc90 crate:tokio vendored-crates
+  callee 0x2c9b1b0 0x2c9b1b0 component:node-runtime node-runtime
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+== 0x477cb30 1788 lead component:transport callers-first-party 
+  caller 0x476be55 0x476be20 component:transport 
+  callee 0x4787e90 0x4787e90 sysroot:alloc rust-alloc
+  callee 0x4763bf0 0x4763bf0 component:transport vendored-crates
+  callee 0x477c420 0x477c420 sysroot:core rust-core
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+== 0x4d54eb0 392 lead component:transport callers-first-party 
+  caller 0x56497cb 0x5649680 component:transport 
+  callee 0x5b9f210 0x5b9f210 sysroot:alloc rust-alloc
+  callee 0x5b2d070 0x5b2d070  
+  callee 0x5165150 0x5165150 sysroot:alloc rust-alloc
+  callee 0x580ba80 0x580ba80 sysroot:alloc rust-alloc
+  callee 0x53ea580 0x53ea580 sysroot:core rust-core
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+== 0x50e9340 947 lead component:transport callers-first-party 
+  caller 0x4e40175 0x4e40010 component:transport transport
+  callee 0x4fcd860 0x4fcd860 crate:serde_json vendored-crates
+  callee 0x50a3510 0x50a3510 crate:serde_json vendored-crates
+  callee 0x5a2ff40 0x5a2ff40  
+  callee 0x50f0580 0x50f0580 sysroot:core rust-core
+  callee 0x14c37f0 0x14c37f0 component:foundation foundation
+  callee 0x5963a10 0x5963a10 sysroot:alloc rust-alloc
+  callee 0x14cac50 0x14cac50 sysroot:alloc rust-alloc
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+== 0x5626340 282 lead component:transport callers-first-party 
+  caller 0x567bd30 0x567bc40 component:transport transport
+  callee 0x5628d20 0x5628d20  
+  callee 0x5620af0 0x5620af0  
+  callee 0x5635ef0 0x5635ef0 component:consensus consensus
+  callee 0x5643bf0 0x5643bf0 sysroot:core rust-core
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+== 0x56419c0 150 lead component:transport callers-first-party 
+  caller 0x5649d4d 0x5649680 component:transport 
+  caller 0x5649d5a 0x5649680 component:transport 
+  caller 0x5649dad 0x5649680 component:transport 
+  callee 0x5642360 0x5642360  
+  callee 0x56324b0 0x56324b0 component:node-runtime node-runtime
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+== 0x5a48720 97 lead component:transport callers-first-party 
+  caller 0x5a6b096 0x5a6a640 component:transport 
+  callee 0x5a41000 0x5a41000  
+  callee 0x5a44990 0x5a44990 component:node-runtime node-runtime
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+== 0x5a48950 68 lead component:transport callers-first-party 
+  caller 0x5a6b084 0x5a6a640 component:transport 
+  callee 0x5a44990 0x5a44990 component:node-runtime node-runtime
+  callee 0x5a41000 0x5a41000  
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+== 0x5a6a640 6506 lead component:transport inlined-location 
+  caller 0x5a83698 0x5a82670 component:node-runtime 
+  caller 0x5a85a2c 0x5a82670 component:node-runtime 
+  ref 0x93af2a b'gossip_rpc_requestsend gossip rpc requestnode_gossip_priority_co'
+  callee 0x5c842e0 0x5c842e0 sysroot:std rust-std
+  ref 0x444d45 b'%async_sleep_retry retries exhausted: \xc0'
+  callee 0x4ece230 0x4ece230 crate:anyhow vendored-crates
+  ref 0x94ca6b b'A Tokio 1.x context was found, but timers are disabled. Call `en'
+  callee 0x5a57c90 0x5a57c90 sysroot:core rust-core
+  callee 0x5a4aa40 0x5a4aa40 component:abci 
+  callee 0x5cf1ce0 0x5cf1ce0 sysroot:core rust-core
+  callee 0x5a41000 0x5a41000  
+  callee 0x5a44990 0x5a44990 component:node-runtime node-runtime
+  callee 0x5a48950 0x5a48950 component:transport 
+  callee 0x5a48720 0x5a48720 component:transport 
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+  callee 0x5a52790 0x5a52790 sysroot:core rust-core
+  callee 0x5a2f550 0x5a2f550 component:foundation foundation
+  callee 0x5a52490 0x5a52490 sysroot:core rust-core
+  callee 0x5ab3b90 0x5ab3b90 component:transport transport
+  callee 0x5a41f10 0x5a41f10 sysroot:core rust-core
+  ref 0x93af3c b'send gossip rpc requestnode_gossip_priority_configheartbeat_jail'
+  callee 0x5861830 0x5861830 component:transport transport
+  callee 0x5ab6ce0 0x5ab6ce0 component:transport transport
+  callee 0x5a59590 0x5a59590 sysroot:core rust-core
+  callee 0x5a50650 0x5a50650 sysroot:core rust-core
+  callee 0x5ab4390 0x5ab4390 component:transport transport
+  callee 0x5a47120 0x5a47120 sysroot:core rust-core
+  callee 0x5a462f0 0x5a462f0 sysroot:core rust-core
+  callee 0x58606f0 0x58606f0 sysroot:std 
+  callee 0x5ab5b50 0x5ab5b50 component:transport transport
+  callee 0x5aa9050 0x5aa9050 crate:anyhow vendored-crates
+  callee 0x5c84210 0x5c84210 sysroot:std rust-std
+  ref 0x93a9f7 b'called `Result::unwrap()` on an `Err` value000102030405060708091'
+  callee 0x5a40000 0x5a40000 sysroot:core rust-core
+  callee 0x5a3b760 0x5a3b760 component:node-runtime node-runtime
+$ python3 research/work-items/RE-012-node115-transport-function-inventory/review_windows.py (registered owners of the callers and callees named above)
+0x27013e0 0x27013e0 transport  node115-i3911-tcp-write-encode-27013e0 | transport net_utils/src/tcp/write.rs shared encode wrapper (0x27013e0)
+0x26ff830 0x26ff830 transport  node115-i3911-evm-decode-26ff830 | EVM snapshot page limited decode wrapper (0x26ff830)
+0x2d4e520 0x2d4e520 transport  node115-dcopy-2d4e520 | same compiled body as node115-fp-report-lines-476f710 (0x476f710), but 2 of 11 callee/data referents differ: +
+0x27005e0 0x27005e0 transport  node115-i3911-limited-decode-27005e0 | net_utils::tcp::typed limited_decode (400 B 8-variant Drop enum)
+0x476be20 0x476be20 transport  node115-fp-delay-table-476be20 | Writer delay table construction and representation selection (0x476be20)
+0x4e40010 0x4e40010 transport  node115-dcopy-4e40010 | same compiled body as node115-fp-report-lines-476f710 (0x476f710), but 1 of 11 callee/data referents differ: +
+0x567bc40 0x567bc40 transport  node115-fp-rw-tracking-567bc40 | Profiled rw lock builder ProfiledRwLock<T>::with_tracking (0x567bc40)
+0x2aac1b0 0x2aac1b0 node-runtime  node115-fp-i3927-w8-drop-tag0-box-2aac1b0 | core::ptr::drop_in_place::<Tag0OrOptBoxDyn> (#3927 wave8)
+0x2aad520 0x2aad520 node-runtime  node115-fp-i3927-w8-drop-tag0-box-2aad520 | core::ptr::drop_in_place::<Tag0OrOptBoxDyn> (#3927 wave8)
+0x2aadba0 0x2aadba0 foundation vendored-crates node115-tokiocell-variant-2aadba0 | tokio (1.53.1) drop_in_place::<tokio::runtime::task::core::Cell<F, S>>, trailer hooks at 0x400, future size 0x
+0x2ac1ea0 0x2ac1ea0 consensus  node115-fp-consensus-2ac1ea0 | Consensus channels: drop Counted<UnboundedSender<Task>> (0x2ac1ea0)
+0x2ac9270 0x2ac9270 consensus  node115-fp-re008-nested-future-drop-2ac9270 | consensus drop_in_place of a struct { String, Arc<A>, Z with an outlined drop } (0x2ac9270)
+0x2ac03f0 0x2ac03f0 consensus  node115-fp-consensus-2ac03f0 | Consensus channels: drop Counted<UnboundedSender<String>> (0x2ac03f0)
+0x56324b0 0x56324b0 node-runtime  node115-nr-w11-56324b0 | drop_in_place::<S583> (0x56324b0)
+0x5a44990 0x5a44990 node-runtime  node115-dcopy-5a44990 | same compiled body as node115-fp-re008-nested-arc-enum-drop-5a41a80 (0x5a41a80), but 1 of 9 callee/data refere
+0x2ced6b0 0x2ced6b0 transport  node115-fp-channels-2ced6b0 | Metered unbounded receive poll (0x2ced6b0)
+0x2cede00 0x2cede00 transport  node115-transport-a-frame-send-2cede00 | Metered listener frame channel send (0x2cede00)
+0x2cee110 0x2cee110 transport  node115-fp-channel-forwarder-2cee110 | net_utils channel send, one-pointer item (0x2cee110)
