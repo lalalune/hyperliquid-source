@@ -685,6 +685,34 @@
     ]
    },
    "dependency": "rust-alloc"
+  },
+  {
+   "id": "node115-fp-exchange-event-chain-extend-5b6d600",
+   "component": "exchange",
+   "target": "node115",
+   "start": 95868416,
+   "end": 95868751,
+   "label": "Vec<0x2c8-byte event>::extend_trusted over Map<Chain<option::IntoIter<X>, option::IntoIter<X>>, Event::V7> (0x5b6d600)",
+   "source_kind": "Independent Rust 1.95.0 layout model",
+   "target_body_sha256": "5dc0bc47a4e6ab80d3c2201995d9a0ee37ac8fdb07b9abaec94ee50bf420e317",
+   "boundary_basis": "Full node #115 .text FDE body (335 B) and whole rustc 1.95.0 STT_FUNC Vec::extend_trusted from a two-crate ThinLTO build",
+   "evidence": "research/work-items/RE-010-node115-exchange-event-chain-extend-5b6d600/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-010-node115-exchange-event-chain-extend-5b6d600/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 335,
+    "body_sha256": "6023841c3fe1bf6f7d38cf14754a5ced059721e77d7d800de83758c1e8da0e44"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-exchange-event-chain-extend-5b6d600/compiled.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-alloc"
   }
  ]
 }
