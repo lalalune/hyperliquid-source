@@ -83,5 +83,39 @@ class HyperliquidDataFilesTests(unittest.TestCase):
         self._rejects(self._patch(0x4e4b6e8 + 3, b'\x18'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        _data = b'\x00' * 8 + (3).to_bytes(8, 'little') + b'\x00' * 8 + b'abc'
+        self.assertEqual(packet.render({'b': 1, 'a': 2}), b'{\n  "a": 2,\n  "b": 1\n}\n')
+        for fn, args in ((packet.str_record, (Blob(_data), {0: 24}, 0)),
+                         (packet.str_record, (bytearray(_data), {0: 24}, 0)),
+                         (packet.str_record, (_data, Map({0: 24}), 0)),
+                         (packet.str_record, (_data, {0: 24}, Va(0))),
+                         (packet.call_target, (Blob(b'\xe8\x01\x00\x00\x00'), 0)),
+                         (packet.call_target, (bytearray(b'\xe8\x01\x00\x00\x00'), 0)),
+                         (packet.call_target, (b'\xe8\x01\x00\x00\x00', Va(0))),
+                         (packet.bind, (Blob(b''), [])),
+                         (packet.bind, (bytearray(b''), [])),
+                         (packet.render, (Map({'a': 2}),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
