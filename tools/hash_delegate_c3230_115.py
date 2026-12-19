@@ -90,9 +90,20 @@ def _avalanche(x):
 
 def hash_delegate(data, seed):
     """Hash `data` (129..240 bytes) with the delegate at 0x61c3230."""
-    if not isinstance(data, (bytes, bytearray, memoryview)):
+    # Exact bytes-like only, as in the sibling hash models: a
+    # bytes/bytearray subclass can lie about the buffer, and a
+    # wider-element memoryview would be flattened by bytes() into
+    # a different byte string (and length) than the buffer holds
+    # -- 65 uint16 elements spell 130 bytes and slip into the
+    # 129..240 contract range the native len in rsi never had.
+    if type(data) is memoryview:
+        if data.ndim != 1 or data.format not in (None, "B", "b", "c"):
+            raise TypeError("data must be a one-dimensional byte buffer")
+        data = data.tobytes()
+    elif type(data) in (bytes, bytearray):
+        data = bytes(data)
+    else:
         raise TypeError("data must be bytes-like")
-    data = bytes(data)
     length = len(data)
     seed = _exact(seed, "seed") & MASK
     if not 129 <= length <= 240:
