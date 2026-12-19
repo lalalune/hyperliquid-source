@@ -1,0 +1,121 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "start": 83058480,
+   "end": 83058915,
+   "source_offset": 0,
+   "target_body_sha256": "31dabbec5f8ebb0ea17549202cfcbb06921da138b0a0a06036d9fa05f50b6e10",
+   "source_body_sha256": "7b3f51e2107846bd8773d6af8032544429b62213c85d9c5239c220ecfb3507d3",
+   "bytes": 435,
+   "relocation_bytes": 48,
+   "non_relocation_bytes": 387,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 46,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 80,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 155,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 244,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 323,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 331,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 365,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 399,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 411,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 419,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 425,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 431,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x5b0c670",
+    "0x64df4a0",
+    "0x64e5be0",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x5b0c670",
+    "0x64df4a0",
+    "0x4f2f730",
+    "0x63f0a50",
+    "0x64df4c0",
+    "0x64df4c0"
+   ],
+   "component": "abci",
+   "dependency": "vendored-crates",
+   "owner_evidence": "each element is dropped by 0x5b0c670, registered as the ABCI batch producer input vector drop; only caller 0x4f0d6b0; RE-001 lead abci (callers-first-party)",
+   "role": "rayon join job whose closure owns a vector of input vectors, result an optional (String, shared handle) record",
+   "rust_type": "rayon_core::job::StackJob<SpinLatch, call_b<Option<R>, ..>, Option<R>>",
+   "codegen_units": 6,
+   "operand_pairs": {
+    "0x5b0c670": "_ZN4core3ptr52drop_in_place$LT$alloc..vec..Vec$LT$m..g8..Y$GT$$GT$",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x64e5be0": "slot _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+    "0x63f0a50": "_Unwind_Resume",
+    "0x4f2f730": "_ZN4core3ptr121drop_in_place$LT$core..cell..UnsafeCell$LT$rayon_core..job..JobResult$LT$core..option..Option$LT$m..g8..R$GT$$GT$$GT$$GT$",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   },
+   "lsda_call_sites": 7,
+   "lsda_equal": true
+  }
+ ]
+}
