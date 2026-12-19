@@ -315,6 +315,45 @@ def main():
     else:
         check("truncated merge refused unmutated", False, True)
 
+    # Only the exact bucket list is the fixed array: tuple/dict
+    # aliases and a list subclass lying through __len__/__iter__
+    # refuse before anything moves (a tuple destination used to
+    # merge min/max/count/sum and only then raise TypeError on
+    # the bucket store), and an int percentile too wide for a
+    # double refuses as ValueError, not OverflowError.
+    class LyingBuckets(list):
+        def __len__(self):
+            return BUCKET_COUNT
+
+        def __iter__(self):
+            return iter([7] * BUCKET_COUNT)
+
+    for alias in (lambda h: tuple(h.buckets),
+                  lambda h: {i: 0 for i in range(BUCKET_COUNT)},
+                  lambda h: LyingBuckets([0] * 3)):
+        dest = Histogram(); dest.add(10)
+        dest.buckets = alias(dest)
+        other = Histogram(); other.add(20)
+        for fn in (lambda: dest.add(30),
+                   lambda: dest.percentile(50),
+                   lambda: dest.render(),
+                   lambda: dest.merge(other)):
+            try:
+                fn()
+            except ValueError:
+                check("non-exact buckets refused", True, True)
+            else:
+                check("non-exact buckets refused", False, True)
+        check("refused alias merge mutates nothing",
+              (dest.count, dest.min_value(), dest.max_value()),
+              (1, 10, 10))
+    try:
+        Histogram().percentile(10 ** 400)
+    except ValueError:
+        check("oversized int percentile refused", True, True)
+    else:
+        check("oversized int percentile refused", False, True)
+
     print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
     for failure in FAILURES:
         print("FAIL: " + failure)
