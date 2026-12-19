@@ -1,0 +1,994 @@
+{
+ "corruption_controls": {
+  "different probe compiler": true,
+  "mutation control not detected": true,
+  "one target Location dropped": true,
+  "release pair codegen difference": true,
+  "serde 1.0.229 pins another serde_core": true,
+  "serde_core positions moved one line up (1.0.230 numbering)": true,
+  "versioned __private module string in target": true
+ },
+ "fits": {
+  "serde": {
+   "1.0.228": {
+    "descriptors": 28,
+    "failing": [],
+    "fits_all": true,
+    "fitting": 11,
+    "positions": 11
+   },
+   "1.0.229": {
+    "descriptors": 28,
+    "failing": [],
+    "fits_all": true,
+    "fitting": 11,
+    "positions": 11
+   }
+  },
+  "serde_core": {
+   "1.0.228": {
+    "descriptors": 38,
+    "failing": [],
+    "fits_all": true,
+    "fitting": 13,
+    "positions": 13
+   },
+   "1.0.229": {
+    "descriptors": 38,
+    "failing": [],
+    "fits_all": true,
+    "fitting": 13,
+    "positions": 13
+   },
+   "1.0.230": {
+    "descriptors": 38,
+    "failing": [
+     "src/ser/impls.rs:838:13",
+     "src/ser/impls.rs:878:13",
+     "src/ser/impls.rs:897:13"
+    ],
+    "fits_all": false,
+    "fitting": 10,
+    "positions": 13
+   }
+  }
+ },
+ "harness": {
+  "builds": {
+   "1.0.228": {
+    "aliases": 13,
+    "aliases_sha256": "3c454de6fb02bbaebaa8c4f4c6cfb603b055c302fa62fbaafa86e275f5e0a8a1",
+    "asm_normalised_sha256": "3e1e3be8cee3fee02ff23498ebf0f6258f9f1e1e7ec5d87fb09920161de5296d",
+    "asm_raw_sha256": "269c7d234aa45cba6ca86f7d41b7aad5f2db666634b30eddca8dcde00e401c56",
+    "constant_digests_sha256": "1ae66e41091cc08a79ad7ca1371d86a62ac5035443179735ec31849a782e45f6",
+    "constants": 103,
+    "expanded_normalised_sha256": "952748c08d9bd401964c54f0ebbfe53b7640ed87a9174394a94447403ba08f75",
+    "expanded_sha256": "786d24387f5561eaaecf16cc6b5a939f0103d33c563e3ebb754a0b146296ce85",
+    "function_bodies": 125,
+    "function_digests_sha256": "f1868210f093e2e0d7981be0b105aa8a42779b79db04ef685458dbfdcd4bf4e1",
+    "lock_packages": [
+     [
+      "serde",
+      "1.0.228"
+     ],
+     [
+      "serde_core",
+      "1.0.228"
+     ],
+     [
+      "serde_derive",
+      "1.0.228"
+     ],
+     [
+      "syn",
+      "2.0.119"
+     ]
+    ],
+    "typed_functions": 138
+   },
+   "1.0.228-control": {
+    "aliases": 13,
+    "aliases_sha256": "3c454de6fb02bbaebaa8c4f4c6cfb603b055c302fa62fbaafa86e275f5e0a8a1",
+    "asm_normalised_sha256": "83f986edf2ef6615f789f03452a77838be64da17b87ac7bef32296a7839997f5",
+    "asm_raw_sha256": "b1f1bbaea170738ab619c9decc5d9ddf4bd55dbe6f04c81a007d907c05bea4a3",
+    "constant_digests_sha256": "bbc611e8b9c98c5b40b8a28bb6a7d43b0a48b2204314f69fc8defc36d1b831fc",
+    "constants": 106,
+    "expanded_normalised_sha256": "952748c08d9bd401964c54f0ebbfe53b7640ed87a9174394a94447403ba08f75",
+    "expanded_sha256": "786d24387f5561eaaecf16cc6b5a939f0103d33c563e3ebb754a0b146296ce85",
+    "function_bodies": 124,
+    "function_digests_sha256": "119d1f9344d699519e2b634ee3468e5bbac926d5ad35ae52c474734b38fceb0a",
+    "lock_packages": [
+     [
+      "serde",
+      "1.0.228"
+     ],
+     [
+      "serde_core",
+      "1.0.228"
+     ],
+     [
+      "serde_derive",
+      "1.0.228"
+     ],
+     [
+      "syn",
+      "2.0.119"
+     ]
+    ],
+    "typed_functions": 137
+   },
+   "1.0.229": {
+    "aliases": 13,
+    "aliases_sha256": "3c454de6fb02bbaebaa8c4f4c6cfb603b055c302fa62fbaafa86e275f5e0a8a1",
+    "asm_normalised_sha256": "8483496d412a2fb24a038ae6b6c755f41024e433a8dd090398a262486c431ec5",
+    "asm_raw_sha256": "aa2f1155e3469948a3e3ff35786f0bef822bab60c2e5d7c6d789c06184e5fd5b",
+    "constant_digests_sha256": "1ae66e41091cc08a79ad7ca1371d86a62ac5035443179735ec31849a782e45f6",
+    "constants": 103,
+    "expanded_normalised_sha256": "36a1744cf4b9c58a19c0c59fe00ddafce3731e8325ae1d19a0ffa20f6b930eed",
+    "expanded_sha256": "c6446724e43368ca3736d9dcb4eab01420d7f03ad6413edef60dfbf0e451301c",
+    "function_bodies": 125,
+    "function_digests_sha256": "f1868210f093e2e0d7981be0b105aa8a42779b79db04ef685458dbfdcd4bf4e1",
+    "lock_packages": [
+     [
+      "serde",
+      "1.0.229"
+     ],
+     [
+      "serde_core",
+      "1.0.229"
+     ],
+     [
+      "serde_derive",
+      "1.0.229"
+     ],
+     [
+      "syn",
+      "3.0.10"
+     ]
+    ],
+    "typed_functions": 138
+   }
+  },
+  "mutation_control": {
+   "alias_maps_equal": true,
+   "asm_normalised_equal": false,
+   "asm_raw_equal": false,
+   "constant_sets_equal": false,
+   "differing_functions": [
+    "_RNvCsX_11serde_probe13in_place_heap",
+    "_RNvCsX_11serde_probe13in_place_list",
+    "_RNvCsX_11serde_probe14in_place_deque",
+    "_RNvCsX_11serde_probe16in_place_hashset",
+    "_RNvCsX_11serde_probe17in_place_btreeset",
+    "_RNvMsz_NtNtNtCsX_5alloc11collections5btree3mapINtB5_8IntoItermNtNtB7_7set_val9SetValZSTE10dying_nextCsX_11serde_probe"
+   ],
+   "expanded_equal": true,
+   "expanded_normalised_equal": true,
+   "function_sets_equal": false
+  },
+  "release_pair": {
+   "alias_maps_equal": true,
+   "asm_normalised_equal": false,
+   "asm_raw_equal": false,
+   "constant_sets_equal": true,
+   "differing_functions": [],
+   "expanded_equal": false,
+   "expanded_normalised_diff_lines": 50,
+   "expanded_normalised_diff_sha256": "e275779adb696abf5527956a5e379992fc53278ca8dfd79b543965f250ed3998",
+   "expanded_normalised_equal": false,
+   "function_sets_equal": true
+  },
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+ },
+ "harness_result_sha256": "04f911a3069863367071840d01012598ce3f5687851248f1cb4cc93a4d99d178",
+ "locations": [
+  {
+   "column": 21,
+   "descriptor_va": "0x642c0e8",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 1532,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 21,
+   "descriptor_va": "0x6473b68",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 1532,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 21,
+   "descriptor_va": "0x64b01a8",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 1532,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 21,
+   "descriptor_va": "0x642c1c8",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 1575,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 21,
+   "descriptor_va": "0x6473fb8",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 1575,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 21,
+   "descriptor_va": "0x64b0258",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 1575,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 21,
+   "descriptor_va": "0x642c098",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 1630,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 21,
+   "descriptor_va": "0x6473b18",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 1630,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 21,
+   "descriptor_va": "0x64b0158",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 1630,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 21,
+   "descriptor_va": "0x642c0d0",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 1641,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 21,
+   "descriptor_va": "0x6473b50",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 1641,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 21,
+   "descriptor_va": "0x64b0190",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 1641,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 31,
+   "descriptor_va": "0x642c1b0",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 1716,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 31,
+   "descriptor_va": "0x6473fa0",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 1716,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 31,
+   "descriptor_va": "0x64b0240",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 1716,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 21,
+   "descriptor_va": "0x63ff228",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 2490,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 21,
+   "descriptor_va": "0x640bff0",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 2490,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 21,
+   "descriptor_va": "0x642c120",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 2490,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 21,
+   "descriptor_va": "0x640bc40",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 2533,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 21,
+   "descriptor_va": "0x6427190",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 2533,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 21,
+   "descriptor_va": "0x63ff1d8",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 2576,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 21,
+   "descriptor_va": "0x640bfa0",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 2576,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 21,
+   "descriptor_va": "0x63ff210",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 2587,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 21,
+   "descriptor_va": "0x640bfd8",
+   "directory": "serde",
+   "file": "src/private/de.rs",
+   "line": 2587,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+   "path_va": "0x443ca6"
+  },
+  {
+   "column": 70,
+   "descriptor_va": "0x6433c10",
+   "directory": "serde",
+   "file": "src/private/ser.rs",
+   "line": 283,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/ser.rs",
+   "path_va": "0x43ad4b"
+  },
+  {
+   "column": 67,
+   "descriptor_va": "0x6433c28",
+   "directory": "serde",
+   "file": "src/private/ser.rs",
+   "line": 293,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/ser.rs",
+   "path_va": "0x43ad4b"
+  },
+  {
+   "column": 67,
+   "descriptor_va": "0x6494258",
+   "directory": "serde",
+   "file": "src/private/ser.rs",
+   "line": 293,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/ser.rs",
+   "path_va": "0x43ad4b"
+  },
+  {
+   "column": 67,
+   "descriptor_va": "0x64a1f38",
+   "directory": "serde",
+   "file": "src/private/ser.rs",
+   "line": 293,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/ser.rs",
+   "path_va": "0x43ad4b"
+  },
+  {
+   "column": 18,
+   "descriptor_va": "0x64c1f50",
+   "directory": "serde_core",
+   "file": "src/de/mod.rs",
+   "line": 2340,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/mod.rs",
+   "path_va": "0x43d355"
+  },
+  {
+   "column": 17,
+   "descriptor_va": "0x63fecb0",
+   "directory": "serde_core",
+   "file": "src/de/value.rs",
+   "line": 1096,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs",
+   "path_va": "0x4366e1"
+  },
+  {
+   "column": 17,
+   "descriptor_va": "0x640cc00",
+   "directory": "serde_core",
+   "file": "src/de/value.rs",
+   "line": 1096,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs",
+   "path_va": "0x4366e1"
+  },
+  {
+   "column": 17,
+   "descriptor_va": "0x642e2b8",
+   "directory": "serde_core",
+   "file": "src/de/value.rs",
+   "line": 1096,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs",
+   "path_va": "0x4366e1"
+  },
+  {
+   "column": 17,
+   "descriptor_va": "0x6473f88",
+   "directory": "serde_core",
+   "file": "src/de/value.rs",
+   "line": 1096,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs",
+   "path_va": "0x4366e1"
+  },
+  {
+   "column": 17,
+   "descriptor_va": "0x6496cd8",
+   "directory": "serde_core",
+   "file": "src/de/value.rs",
+   "line": 1096,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs",
+   "path_va": "0x4366e1"
+  },
+  {
+   "column": 17,
+   "descriptor_va": "0x649cef8",
+   "directory": "serde_core",
+   "file": "src/de/value.rs",
+   "line": 1096,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs",
+   "path_va": "0x4366e1"
+  },
+  {
+   "column": 32,
+   "descriptor_va": "0x64c1f38",
+   "directory": "serde_core",
+   "file": "src/format.rs",
+   "line": 15,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/format.rs",
+   "path_va": "0x43c156"
+  },
+  {
+   "column": 12,
+   "descriptor_va": "0x64c1f68",
+   "directory": "serde_core",
+   "file": "src/format.rs",
+   "line": 22,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/format.rs",
+   "path_va": "0x43c156"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x6432818",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 773,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x64611f8",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 773,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x6491458",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 773,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x64a0d80",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 773,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x6432830",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 774,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x6461210",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 774,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x6491470",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 774,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x64a0d98",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 774,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x6432848",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 775,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x6461228",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 775,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x6491488",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 775,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x64a0db0",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 775,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x64327e8",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 779,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x64611c8",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 779,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x6491428",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 779,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x64a0d50",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 779,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x6432800",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 780,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x64611e0",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 780,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x6491440",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 780,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x64a0d68",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 780,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x64327d0",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 783,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x64611b0",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 783,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x6491410",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 783,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 9,
+   "descriptor_va": "0x64a0d38",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 783,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 13,
+   "descriptor_va": "0x64a0cf0",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 838,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 13,
+   "descriptor_va": "0x64327a0",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 878,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 13,
+   "descriptor_va": "0x64a0d08",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 878,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 13,
+   "descriptor_va": "0x64327b8",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 897,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  },
+  {
+   "column": 13,
+   "descriptor_va": "0x64a0d20",
+   "directory": "serde_core",
+   "file": "src/ser/impls.rs",
+   "line": 897,
+   "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs",
+   "path_va": "0x446ecd"
+  }
+ ],
+ "lockstep_pins": {
+  "serde 1.0.228": {
+   "serde_core": "=1.0.228",
+   "serde_derive": "1"
+  },
+  "serde 1.0.229": {
+   "serde_core": "=1.0.229",
+   "serde_derive": "1"
+  },
+  "serde_core 1.0.228": {
+   "serde_derive": "=1.0.228"
+  },
+  "serde_core 1.0.229": {
+   "serde_derive": "=1.0.229"
+  },
+  "serde_core 1.0.230": {
+   "serde_derive": "=1.0.230"
+  }
+ },
+ "serde_core_line_shift": [
+  {
+   "position": "src/de/mod.rs:2340:18",
+   "text_1.0.228_equals_1.0.229": true,
+   "text_1.0.229": "0 => panic!(), // special case elsewhere",
+   "text_1.0.230_previous_line_equal": false,
+   "text_1.0.230_same_line_equal": true
+  },
+  {
+   "position": "src/de/value.rs:1096:17",
+   "text_1.0.228_equals_1.0.229": true,
+   "text_1.0.229": "self.count += 1;",
+   "text_1.0.230_previous_line_equal": false,
+   "text_1.0.230_same_line_equal": true
+  },
+  {
+   "position": "src/format.rs:15:32",
+   "text_1.0.228_equals_1.0.229": true,
+   "text_1.0.229": "let slice = &self.bytes[..self.offset];",
+   "text_1.0.230_previous_line_equal": false,
+   "text_1.0.230_same_line_equal": true
+  },
+  {
+   "position": "src/format.rs:22:12",
+   "text_1.0.228_equals_1.0.229": true,
+   "text_1.0.229": "if self.offset + s.len() > self.bytes.len() {",
+   "text_1.0.230_previous_line_equal": false,
+   "text_1.0.230_same_line_equal": true
+  },
+  {
+   "position": "src/ser/impls.rs:773:9",
+   "text_1.0.228_equals_1.0.229": true,
+   "text_1.0.229": "out[0] = b'0' + n;",
+   "text_1.0.230_previous_line_equal": true,
+   "text_1.0.230_same_line_equal": false
+  },
+  {
+   "position": "src/ser/impls.rs:774:9",
+   "text_1.0.228_equals_1.0.229": true,
+   "text_1.0.229": "out[1] = DEC_DIGITS_LUT[d1];",
+   "text_1.0.230_previous_line_equal": true,
+   "text_1.0.230_same_line_equal": false
+  },
+  {
+   "position": "src/ser/impls.rs:775:9",
+   "text_1.0.228_equals_1.0.229": true,
+   "text_1.0.229": "out[2] = DEC_DIGITS_LUT[d1 + 1];",
+   "text_1.0.230_previous_line_equal": true,
+   "text_1.0.230_same_line_equal": false
+  },
+  {
+   "position": "src/ser/impls.rs:779:9",
+   "text_1.0.228_equals_1.0.229": true,
+   "text_1.0.229": "out[0] = DEC_DIGITS_LUT[d1];",
+   "text_1.0.230_previous_line_equal": true,
+   "text_1.0.230_same_line_equal": false
+  },
+  {
+   "position": "src/ser/impls.rs:780:9",
+   "text_1.0.228_equals_1.0.229": true,
+   "text_1.0.229": "out[1] = DEC_DIGITS_LUT[d1 + 1];",
+   "text_1.0.230_previous_line_equal": true,
+   "text_1.0.230_same_line_equal": false
+  },
+  {
+   "position": "src/ser/impls.rs:783:9",
+   "text_1.0.228_equals_1.0.229": true,
+   "text_1.0.229": "out[0] = b'0' + n;",
+   "text_1.0.230_previous_line_equal": true,
+   "text_1.0.230_same_line_equal": false
+  },
+  {
+   "position": "src/ser/impls.rs:838:13",
+   "text_1.0.228_equals_1.0.229": true,
+   "text_1.0.229": "serialize_display_bounded_length!(self, MAX_LEN, serializer)",
+   "text_1.0.230_previous_line_equal": true,
+   "text_1.0.230_same_line_equal": false
+  },
+  {
+   "position": "src/ser/impls.rs:878:13",
+   "text_1.0.228_equals_1.0.229": true,
+   "text_1.0.229": "serialize_display_bounded_length!(self, MAX_LEN, serializer)",
+   "text_1.0.230_previous_line_equal": true,
+   "text_1.0.230_same_line_equal": false
+  },
+  {
+   "position": "src/ser/impls.rs:897:13",
+   "text_1.0.228_equals_1.0.229": true,
+   "text_1.0.229": "serialize_display_bounded_length!(self, MAX_LEN, serializer)",
+   "text_1.0.230_previous_line_equal": true,
+   "text_1.0.230_same_line_equal": false
+  }
+ ],
+ "source_changes_1.0.228_to_1.0.229": {
+  "serde": {
+   "by_file": {
+    "core/de/impls.rs": {
+     "changed_lines": 8,
+     "sha256": "ceedad602ad78ac6b724fe61bcecd0405de6dd05c829448da4c150fd62dbb439"
+    },
+    "core/lib.rs": {
+     "changed_lines": 4,
+     "sha256": "016f50e15f2a2ce6f55d6f7b9e6b874cf4616b7835e3a672845d6265cd883e9e"
+    },
+    "lib.rs": {
+     "changed_lines": 6,
+     "sha256": "c53e2e9fb1a35ba19b11b1beb90f63d616c54813cdf1e99538dbac6ccc2dab89"
+    }
+   },
+   "changed_code_lines": 18,
+   "files_changed": 3,
+   "files_compared": 24
+  },
+  "serde_core": {
+   "by_file": {
+    "de/impls.rs": {
+     "changed_lines": 8,
+     "sha256": "ceedad602ad78ac6b724fe61bcecd0405de6dd05c829448da4c150fd62dbb439"
+    },
+    "lib.rs": {
+     "changed_lines": 4,
+     "sha256": "016f50e15f2a2ce6f55d6f7b9e6b874cf4616b7835e3a672845d6265cd883e9e"
+    }
+   },
+   "changed_code_lines": 12,
+   "files_changed": 2,
+   "files_compared": 19
+  },
+  "serde_derive": {
+   "by_file": {
+    "bound.rs": {
+     "changed_lines": 136,
+     "sha256": "5f24a5fa78f159a17d1c5251a38bcc1cbdb9f0990ad5997e7b6a6074d0c382e8"
+    },
+    "de.rs": {
+     "changed_lines": 17,
+     "sha256": "16e64437f68ba36a5ff670b7caf32fdc315072919cd1dbec93747499aaf44bc9"
+    },
+    "de/enum_adjacently.rs": {
+     "changed_lines": 92,
+     "sha256": "73738dc909291c4b66bcdf5bdd8fedebf9c5309971437d5ae83f594e49bfedf4"
+    },
+    "de/enum_externally.rs": {
+     "changed_lines": 5,
+     "sha256": "070cd201ddd6fb8dcd55ed7edd48aa894e51c5ffe5ff2216c3e69fa75ab6cd17"
+    },
+    "internals/ast.rs": {
+     "changed_lines": 23,
+     "sha256": "f8c85292e9d374a639d5a4fa511eb266ce913dc8f36caff9eceff2b917f92386"
+    },
+    "internals/attr.rs": {
+     "changed_lines": 47,
+     "sha256": "fa07ac43f9edb9de7be9d3792fc5d7b934991a2deff2b76e184229e4be24d113"
+    },
+    "internals/ctxt.rs": {
+     "changed_lines": 5,
+     "sha256": "ab73fc933be65fb196fe41cb2d53ddecb8583bc0b8a3572f22f5fe102086d8bc"
+    },
+    "internals/receiver.rs": {
+     "changed_lines": 4,
+     "sha256": "7f9196da0c538ddb536bda7987e734e5313910d9046b86347370ec937d62db9b"
+    },
+    "lib.rs": {
+     "changed_lines": 2,
+     "sha256": "b3001be56a8c44d7dbb6b83bc4e6927103ff6ee2ff4038c15d4882bc9c2322f7"
+    },
+    "pretend.rs": {
+     "changed_lines": 14,
+     "sha256": "a6ef7cf9f1e2789bc9e9352534c130b6542b44477710354ee2b8448e6fe0c3e1"
+    },
+    "ser.rs": {
+     "changed_lines": 186,
+     "sha256": "547eeea8dd8b48ad3259a01dff405c30ff597a12599d2c4e94cc4ffefa18d5ba"
+    }
+   },
+   "changed_code_lines": 531,
+   "files_changed": 11,
+   "files_compared": 28
+  }
+ },
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "target_strings": {
+  "absent": {
+   "__private2": 0,
+   "serde-1.0.": 0,
+   "serde::__private": 0,
+   "serde_core-1.0.": 0,
+   "serde_core::__private": 0,
+   "serde_derive": 0
+  },
+  "present": {
+   "z_vendor/serde/": 2,
+   "z_vendor/serde_core/": 4
+  }
+ }
+}
