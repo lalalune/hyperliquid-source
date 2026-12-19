@@ -122,6 +122,8 @@ CALLS = {
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read_va requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -131,11 +133,15 @@ def read_va(data, va, size):
 
 
 def fixed(data, va, expect):
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def call_target(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('call_target requires exact bytes data and int va')
     raw = read_va(data, va, 6)
     if raw[0] == 0xe8:
         return va + 5 + struct.unpack_from('<i', raw, 1)[0]
@@ -145,6 +151,8 @@ def call_target(data, va):
 
 
 def relative_relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relative_relocations requires exact bytes data')
     rel = {}
     for sec in sections(data):
         if sec['type'] != 4:
@@ -158,6 +166,8 @@ def relative_relocations(data):
 
 
 def frame_of(fdes, va):
+    if type(fdes) not in (list, tuple) or type(va) is not int:
+        raise ValueError('frame_of requires list/tuple fdes and an exact int va')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
     i = bisect.bisect_right(starts, va) - 1
@@ -168,6 +178,8 @@ def frame_of(fdes, va):
 
 def call_census(data, fdes, lo, hi):
     """E8 calls to an FDE start or PLT stub, and every FF 15 rip-relative call, inside [lo, hi)."""
+    if type(data) is not bytes or type(fdes) not in (list, tuple) or type(lo) is not int or type(hi) is not int:
+        raise ValueError('call_census requires exact bytes data, list/tuple fdes and int lo/hi')
     starts = {f['start'] for f in fdes}
     plt = next(s for s in sections(data) if s['name'] == '.plt')
     code = read_va(data, lo, hi - lo)
@@ -185,6 +197,8 @@ def call_census(data, fdes, lo, hi):
 
 
 def direct_calls(data, target):
+    if type(data) is not bytes or type(target) is not int:
+        raise ValueError('direct_calls requires exact bytes data and int target')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     base, code = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     return [base + m.start() for m in re.finditer(rb'\xe8', code)
@@ -203,6 +217,8 @@ SLOT_NAMES = {**ALLOC_SLOTS, 0x64df830: 'Option::unwrap panic slot (-> 0x1680c10
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) not in (list, tuple):
+        raise ValueError('bind requires exact bytes data and list/tuple fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, target in CALLS.items():
@@ -265,6 +281,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
