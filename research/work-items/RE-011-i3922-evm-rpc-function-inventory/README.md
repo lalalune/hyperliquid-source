@@ -34,13 +34,13 @@ owners-table verdict, and [summary.json](summary.json) holds the totals.
 | --- | ---: | ---: | ---: |
 | A registered | 154 | 175,572 | 154 (10 raw-equal) |
 | B own-location | 16 | 87,160 | 0 |
-| C private callee | 28 | 11,548 | 0 |
-| **Counted** | **198** | **274,280** | **154** |
+| C private callee | 24 | 9,086 | 0 |
+| **Counted** | **194** | **271,818** | **154** |
 | library, only evm-rpc callers | 29 | 56,129 | not counted |
 | open | 4 | 5,776 | not counted |
 
-`total_function_windows` for evm-rpc is 198. 154 are compared (175,572 B): 10 raw-equal and 144 equal
-outside relocation fields. 44 functions (98,708 B) are not compared. The 16 B rows are the uncompared
+`total_function_windows` for evm-rpc is 194. 154 are compared (175,572 B): 10 raw-equal and 144 equal
+outside relocation fields. 40 functions (96,246 B) are not compared. The 16 B rows are the uncompared
 functions with an `evm_rpc/src` Location: the eth_sendRawTransaction forwarder 0x17480e0, evm_store
 0x232dff0, the handlers 0x2a1fd20 0x2a225c0 0x2a238e0 0x2a26d40 0x2a2a0e0 0x2a2cb70, the evm_rpc.rs:466
 closures 0x2b215d0 0x2b29f80, the request polls 0x2d062f0 0x2d06f90 0x2d087e0 and the router functions
@@ -64,7 +64,10 @@ one C start by 4 bytes is rejected. Both controls fire, and there are no failure
 - 16 A windows (2,506 B) are drops of evm-rpc handler futures (cancellation paths: 0x174dad0 and
   0x29ea680..0x29ebee0) that owners.tsv gives to `sysroot:core` by its drop-slot rule. They stay counted:
   like the node-runtime async-future drops, they are drop glue of evm-rpc types. If they moved out, the
-  denominator would become 182.
+  denominator would become 178.
+
+The rerun after [RE-011 log bloom filters](../RE-011-i3922-evm-rpc-log-bloom-filters/README.md) moved four
+former C rows (0x1452780, 0x14528e0, 0x1452960, 0x1452d50: alloy library code) to dependency windows.
 
 All commands and outputs are in [offline.log](offline.log).
 
