@@ -4,17 +4,18 @@
   "dbcgu",
   "av",
   "alw",
-  "oo"
+  "oo",
+  "oor"
  ],
  "metrics": {
-  "bytes": 352,
-  "sections": 11,
-  "slots": 19,
+  "bytes": 488,
+  "sections": 16,
+  "slots": 25,
   "dependency_bytes": {
    "rust-alloc": 144,
    "rust-core": 88,
-   "rust-std": 88,
-   "vendored-crates": 32
+   "rust-std": 152,
+   "vendored-crates": 104
   },
   "consumers": 8
  },
@@ -72,6 +73,78 @@
    "instruction": "0x16931b7",
    "raw": "4c8d05bab0d604",
    "field": 458,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4514591,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4514591
+    }
+   ]
+  },
+  {
+   "va": "0x6408970",
+   "size": 40,
+   "build": "dbcgu",
+   "consumer": "0x5a007c0",
+   "consumer_dependency": null,
+   "dependency": "rust-std",
+   "section": ".data.rel.ro.anon.796b8f9b6e2e248d776f87bdb7307468.6.llvm.9040220916133716895",
+   "instruction": "0x5a00a30",
+   "raw": "488d0d397fa000",
+   "field": 627,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 23669808,
+     "kind": "function",
+     "name": "_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h0cd81005ee591e3fE.llvm.9040220916133716895"
+    },
+    {
+     "offset": 32,
+     "addend": 23669632,
+     "kind": "function",
+     "name": "_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17he357927bd22665a8E.llvm.9040220916133716895"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 23669808
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 23669632
+    }
+   ]
+  },
+  {
+   "va": "0x6408998",
+   "size": 24,
+   "build": "dbcgu",
+   "consumer": "0x5a007c0",
+   "consumer_dependency": null,
+   "dependency": "rust-std",
+   "section": ".data.rel.ro.anon.796b8f9b6e2e248d776f87bdb7307468.8.llvm.9040220916133716895",
+   "instruction": "0x5a00a37",
+   "raw": "4c8d055a7fa000",
+   "field": 634,
    "symbol_offset": 0,
    "addend": -4,
    "slots": [
@@ -442,6 +515,96 @@
      "width": 8,
      "kind": 8,
      "addend": 94223392
+    }
+   ]
+  },
+  {
+   "va": "0x64c0f00",
+   "size": 24,
+   "build": "oor",
+   "consumer": "0x57c6530",
+   "consumer_dependency": null,
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.ddc3a9dd1d4479e948e12de8ecf130b1.11.llvm.14494874671434114293",
+   "instruction": "0x57c6b87",
+   "raw": "488d1572a3cf00",
+   "field": 1626,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4454258,
+     "kind": "string",
+     "name": "/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_options.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4454258
+    }
+   ]
+  },
+  {
+   "va": "0x64c0f30",
+   "size": 24,
+   "build": "oor",
+   "consumer": "0x57c6530",
+   "consumer_dependency": null,
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.ddc3a9dd1d4479e948e12de8ecf130b1.18.llvm.14494874671434114293",
+   "instruction": "0x57c6bc3",
+   "raw": "488d3d66a3cf00",
+   "field": 1686,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4454258,
+     "kind": "string",
+     "name": "/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_options.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4454258
+    }
+   ]
+  },
+  {
+   "va": "0x64c0f48",
+   "size": 24,
+   "build": "oor",
+   "consumer": "0x57c6530",
+   "consumer_dependency": null,
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.ddc3a9dd1d4479e948e12de8ecf130b1.22.llvm.14494874671434114293",
+   "instruction": "0x57c6b54",
+   "raw": "488d15eda3cf00",
+   "field": 1575,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4454258,
+     "kind": "string",
+     "name": "/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_options.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4454258
     }
    ]
   }

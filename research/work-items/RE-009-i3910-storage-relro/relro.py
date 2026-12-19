@@ -23,12 +23,13 @@ import literals  # noqa: E402
 lit, bp, digest, require, scan, objects = (literals.literal, literals.bp, literals.digest, literals.require,
                                            literals.scan, literals.objects)
 INDEX = literals.INDEX
-BUILDS = literals.BUILDS
+BUILDS = dict(literals.BUILDS, oor="oor/target/release/deps")
 REPORT = (HERE / "records.json").relative_to(ROOT).as_posix()
 SOURCE = (HERE / "relro.bin").relative_to(ROOT).as_posix()
 SHARD = "research/data-windows/storage-relro.json"
 RULES = [
     (r"^/rustc/[0-9a-f]{40}/library/(core|alloc|std)/", None),
+    (r"^/home/ubuntu/hl/code_Mainnet/z_vendor/", "vendored-crates"),
     (r"rocksdb", "vendored-crates"),
     (r"alloc\.\.string\.\.String|alloc6string", "rust-alloc"),
     (r"4core3fmtNtB5_5ErrorNtB5_5Debug", "rust-core"),
@@ -50,6 +51,27 @@ def origin(names):
 def zero_fields(obj, sec):
     code = obj.body(sec)
     return all(not any(code[o:o + 4]) for o, k, _, _ in obj.rela(sec) if k in (2, 4, 9, 41, 42))
+
+
+VENDOR = "/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb"
+
+
+def build_remap(out):
+    """Owned-open variant a with the rocksdb crate root remapped to the node path prefix (oor)."""
+    import shutil
+    import subprocess
+    d = chr(36)
+    s = (HERE.with_name("RE-009-i3910-owned-open") / "build.sh").read_text().replace("work/core13-", "work/core13r-")
+    cp = next(line for line in s.splitlines() if line.startswith("cp -R"))
+    old = "--remap-path-prefix=" + chr(92) + chr(34) + d + "dst=" + d + "CARGO_MANIFEST_DIR" + chr(92) + chr(34)
+    new = "--remap-path-prefix=" + chr(92) + chr(34) + d + "dst=" + VENDOR + chr(92) + chr(34)
+    fix = "sed -i " + chr(34) + "s|" + old + "|" + new + "|" + chr(34) + " " + chr(34) + d + "p/open-build.sh" + chr(34)
+    check = "grep -q " + chr(34) + "dst=" + VENDOR + chr(34) + " " + chr(34) + d + "p/open-build.sh" + chr(34)
+    require(s.count(cp) == 1 and not (ROOT / "work/core13r-a").exists() and not (out / "oor").exists(), "remap build")
+    script = out / "oor-build.sh"
+    script.write_text(s.replace(cp, cp + chr(10) + fix + chr(10) + check))
+    subprocess.run(["bash", str(script), "a"], cwd=ROOT, check=True)
+    shutil.move(str(ROOT / "work/core13r-a"), str(out / "oor"))
 
 
 class Build:
@@ -122,28 +144,28 @@ def compare(out):
                         continue
                     sites = None
                     for off, kind, si, add in obj.rela(sec):
-                        sym = obj.syms[si]
-                        if kind != 2 or not 0 < sym[3] < len(obj.secs):
+                        hit = build.resolve(obj, si) if kind == 2 else None
+                        if hit is None or not 0 < hit[2] < len(hit[0].secs):
                             continue
-                        ro = sym[3]
-                        name, typ, _, _, n, _, align = obj.secs[ro]
+                        dobj, _, ro, val = hit
+                        name, typ, _, _, n, _, align = dobj.secs[ro]
                         if not name.startswith(".data.rel.ro") or typ != 1:
                             continue
-                        a = f + off + struct.unpack_from("<i", raw, off)[0] - sym[4] - add
+                        a = f + off + struct.unpack_from("<i", raw, off)[0] - val - add
                         if a in results or a % align or node.section(a) != ".data.rel.ro" \
                                 or node.section(a + n - 1) != ".data.rel.ro":
                             continue
                         sites = sites if sites is not None else literals.rip_sites(cs, raw, f)
                         i = sites.get(off)
-                        if i is None or i.address + i.size + i.disp != a + sym[4] + add + 4:
+                        if i is None or i.address + i.size + i.disp != a + val + add + 4:
                             continue
-                        body, slots, reason = bytearray(obj.body(ro)), [], None
-                        for o2, k2, s2, a2 in obj.rela(ro):
+                        body, slots, reason = bytearray(dobj.body(ro)), [], None
+                        for o2, k2, s2, a2 in dobj.rela(ro):
                             word = rel.get(a + o2)
                             if k2 != 1 or word is None or word[0] != 8:
                                 reason = "slot type"
                                 break
-                            what, label = check_slot(node, build, obj, s2, a2, word[2])
+                            what, label = check_slot(node, build, dobj, s2, a2, word[2])
                             if what is None:
                                 reason = label
                                 break
@@ -162,7 +184,7 @@ def compare(out):
                         tag = origin([s["name"] for s in slots])
                         results[a] = dict(va=hex(a), size=n, build=k, consumer=hex(f), consumer_dependency=dep,
                                           dependency=tag or dep, section=name, instruction=hex(i.address),
-                                          raw=i.bytes.hex(), field=off, symbol_offset=sym[4], addend=add,
+                                          raw=i.bytes.hex(), field=off, symbol_offset=val, addend=add,
                                           slots=slots), bytes(body)
                         taken[a:a + n] = b"\1" * n
         print(k, "cumulative", len(results), sum(len(b) for _, b in results.values()))
@@ -172,11 +194,14 @@ def compare(out):
     return results
 
 
-def describe(r):
+def describe(r, body):
     kinds = {s["kind"] for s in r["slots"]}
     names = [s["name"] for s in r["slots"]]
-    if kinds == {"string"} and r["size"] == 24 and names[0].startswith("/rustc/"):
-        return "Location " + names[0].split("/library/")[1]
+    if kinds == {"string"} and r["size"] == 24 and names[0].endswith(".rs") and r["slots"][0]["offset"] == 0:
+        length, line, column = struct.unpack_from("<QII", body, 8)
+        if length == len(names[0]):
+            path = names[0].split("/library/")[1] if names[0].startswith("/rustc/") else names[0].split("/z_vendor/")[-1]
+            return f"Location {path}:{line}:{column}"
     if kinds == {"string"}:
         return "str record " + json.dumps(names[0])
     return "vtable [" + ", ".join(f"+{s["offset"]} {s["name"][:60]}" for s in r["slots"]) + "]"
@@ -190,7 +215,7 @@ def register(results, write):
         records.append(r)
         n, h = len(body), digest(body)
         row = dict(id=f"node115-storage-relro-{a:x}", target="node115", component="storage",
-                   label=f"{describe(r)} read by {r["consumer"]}", section=".data.rel.ro", address=a, size=n,
+                   label=f"{describe(r, body)} read by {r["consumer"]}", section=".data.rel.ro", address=a, size=n,
                    target_body_sha256=h,
                    source=dict(path=SOURCE, encoding="binary", offset=len(data), length=n, body_sha256=h),
                    source_kind="rustc 1.95.0 .data.rel.ro input section of a storage harness build; slot "
@@ -208,7 +233,8 @@ def register(results, write):
     print("node #115", scan.SHA256)
     print(json.dumps(stats, sort_keys=True), digest(data))
     for r in records:
-        print(r["va"], r["size"], r["consumer"], r["instruction"], r["raw"], r["dependency"], describe(r))
+        print(r["va"], r["size"], r["consumer"], r["instruction"], r["raw"], r["dependency"],
+              describe(r, results[int(r["va"], 16)][1]))
         for s in r["slots"]:
             print("   slot", s["offset"], hex(s["addend"]), s["kind"], s["name"])
     report = (json.dumps(dict(target_sha256=scan.SHA256, builds=list(BUILDS), metrics=stats,
@@ -267,8 +293,11 @@ if __name__ == "__main__":
     ap.add_argument("out", type=Path, nargs="?")
     ap.add_argument("--register", action="store_true")
     ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--build-remap", type=Path)
     args = ap.parse_args()
-    if args.verify:
+    if args.build_remap:
+        build_remap(args.build_remap)
+    elif args.verify:
         print("verified", *verify())
     else:
         register(compare(args.out), args.register)

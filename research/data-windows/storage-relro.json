@@ -35,7 +35,7 @@
    "id": "node115-storage-relro-63fe278",
    "target": "node115",
    "component": "storage",
-   "label": "Location std/src/sync/once.rs read by 0x1692ff0",
+   "label": "Location std/src/sync/once.rs:219:20 read by 0x1692ff0",
    "section": ".data.rel.ro",
    "address": 104850040,
    "size": 24,
@@ -61,6 +61,64 @@
    "dependency": "rust-std"
   },
   {
+   "id": "node115-storage-relro-6408970",
+   "target": "node115",
+   "component": "storage",
+   "label": "vtable [+24 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim, +32 _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$] read by 0x5a007c0",
+   "section": ".data.rel.ro",
+   "address": 104892784,
+   "size": 40,
+   "target_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "source": {
+    "path": "research/work-items/RE-009-i3910-storage-relro/relro.bin",
+    "encoding": "binary",
+    "offset": 64,
+    "length": 40,
+    "body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133"
+   },
+   "source_kind": "rustc 1.95.0 .data.rel.ro input section of a storage harness build; slot addends are the node .rela.dyn values, each checked to hold the compiled slot target",
+   "boundary_basis": "Complete relocatable input section and PC32 reference from a compiled consumer",
+   "evidence": "research/work-items/RE-009-i3910-storage-relro/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-009-i3910-storage-relro/records.json",
+    "pointer": [
+     "sections",
+     2,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-std"
+  },
+  {
+   "id": "node115-storage-relro-6408998",
+   "target": "node115",
+   "component": "storage",
+   "label": "Location std/src/sync/once.rs:219:20 read by 0x5a007c0",
+   "section": ".data.rel.ro",
+   "address": 104892824,
+   "size": 24,
+   "target_body_sha256": "c7f6781c179401542896b692606e428b25ce0c70f1dd2a11ef70d8d080ffdc90",
+   "source": {
+    "path": "research/work-items/RE-009-i3910-storage-relro/relro.bin",
+    "encoding": "binary",
+    "offset": 104,
+    "length": 24,
+    "body_sha256": "c7f6781c179401542896b692606e428b25ce0c70f1dd2a11ef70d8d080ffdc90"
+   },
+   "source_kind": "rustc 1.95.0 .data.rel.ro input section of a storage harness build; slot addends are the node .rela.dyn values, each checked to hold the compiled slot target",
+   "boundary_basis": "Complete relocatable input section and PC32 reference from a compiled consumer",
+   "evidence": "research/work-items/RE-009-i3910-storage-relro/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-009-i3910-storage-relro/records.json",
+    "pointer": [
+     "sections",
+     3,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-std"
+  },
+  {
    "id": "node115-storage-relro-6408be8",
    "target": "node115",
    "component": "storage",
@@ -72,7 +130,7 @@
    "source": {
     "path": "research/work-items/RE-009-i3910-storage-relro/relro.bin",
     "encoding": "binary",
-    "offset": 64,
+    "offset": 128,
     "length": 48,
     "body_sha256": "7c911c8f92343c1573c188d88ba4bbd9ded00bed0ad554f40b9a4d0f5f83e6b3"
    },
@@ -83,7 +141,7 @@
     "path": "research/work-items/RE-009-i3910-storage-relro/records.json",
     "pointer": [
      "sections",
-     2,
+     4,
      "relocations"
     ]
    },
@@ -101,7 +159,7 @@
    "source": {
     "path": "research/work-items/RE-009-i3910-storage-relro/relro.bin",
     "encoding": "binary",
-    "offset": 112,
+    "offset": 176,
     "length": 24,
     "body_sha256": "b0ad738057ddf02d4260c2746a48515b8c9fc97346752e211c530503cf8f3b71"
    },
@@ -112,7 +170,7 @@
     "path": "research/work-items/RE-009-i3910-storage-relro/records.json",
     "pointer": [
      "sections",
-     3,
+     5,
      "relocations"
     ]
    },
@@ -122,7 +180,7 @@
    "id": "node115-storage-relro-647a740",
    "target": "node115",
    "component": "storage",
-   "label": "Location core/src/iter/traits/accum.rs read by 0x3d9e820",
+   "label": "Location core/src/iter/traits/accum.rs:204:1 read by 0x3d9e820",
    "section": ".data.rel.ro",
    "address": 105359168,
    "size": 24,
@@ -130,7 +188,7 @@
    "source": {
     "path": "research/work-items/RE-009-i3910-storage-relro/relro.bin",
     "encoding": "binary",
-    "offset": 136,
+    "offset": 200,
     "length": 24,
     "body_sha256": "829df6e5e49d2c29c163f7ba9259fc12777661ca1fa49ff1f4aae189827944fc"
    },
@@ -141,7 +199,7 @@
     "path": "research/work-items/RE-009-i3910-storage-relro/records.json",
     "pointer": [
      "sections",
-     4,
+     6,
      "relocations"
     ]
    },
@@ -151,7 +209,7 @@
    "id": "node115-storage-relro-648c520",
    "target": "node115",
    "component": "storage",
-   "label": "Location alloc/src/string.rs read by 0x44699c0",
+   "label": "Location alloc/src/string.rs:2916:14 read by 0x44699c0",
    "section": ".data.rel.ro",
    "address": 105432352,
    "size": 24,
@@ -159,7 +217,7 @@
    "source": {
     "path": "research/work-items/RE-009-i3910-storage-relro/relro.bin",
     "encoding": "binary",
-    "offset": 160,
+    "offset": 224,
     "length": 24,
     "body_sha256": "588a9e11b4b90b3b33ec4eecd62d2fcbc8657313dd633dce3f6dfbc21c5dd903"
    },
@@ -170,7 +228,7 @@
     "path": "research/work-items/RE-009-i3910-storage-relro/records.json",
     "pointer": [
      "sections",
-     5,
+     7,
      "relocations"
     ]
    },
@@ -188,7 +246,7 @@
    "source": {
     "path": "research/work-items/RE-009-i3910-storage-relro/relro.bin",
     "encoding": "binary",
-    "offset": 184,
+    "offset": 248,
     "length": 32,
     "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
    },
@@ -199,7 +257,7 @@
     "path": "research/work-items/RE-009-i3910-storage-relro/records.json",
     "pointer": [
      "sections",
-     6,
+     8,
      "relocations"
     ]
    },
@@ -217,7 +275,7 @@
    "source": {
     "path": "research/work-items/RE-009-i3910-storage-relro/relro.bin",
     "encoding": "binary",
-    "offset": 216,
+    "offset": 280,
     "length": 48,
     "body_sha256": "7c911c8f92343c1573c188d88ba4bbd9ded00bed0ad554f40b9a4d0f5f83e6b3"
    },
@@ -228,7 +286,7 @@
     "path": "research/work-items/RE-009-i3910-storage-relro/records.json",
     "pointer": [
      "sections",
-     7,
+     9,
      "relocations"
     ]
    },
@@ -246,7 +304,7 @@
    "source": {
     "path": "research/work-items/RE-009-i3910-storage-relro/relro.bin",
     "encoding": "binary",
-    "offset": 264,
+    "offset": 328,
     "length": 32,
     "body_sha256": "edee6b2dd2a86427287e1fac6d05ef6f263af4de2cdf19b98264c0959563c510"
    },
@@ -257,7 +315,7 @@
     "path": "research/work-items/RE-009-i3910-storage-relro/records.json",
     "pointer": [
      "sections",
-     8,
+     10,
      "relocations"
     ]
    },
@@ -267,7 +325,7 @@
    "id": "node115-storage-relro-64b80e8",
    "target": "node115",
    "component": "storage",
-   "label": "Location alloc/src/string.rs read by 0x5a007c0",
+   "label": "Location alloc/src/string.rs:2916:14 read by 0x5a007c0",
    "section": ".data.rel.ro",
    "address": 105611496,
    "size": 24,
@@ -275,7 +333,7 @@
    "source": {
     "path": "research/work-items/RE-009-i3910-storage-relro/relro.bin",
     "encoding": "binary",
-    "offset": 296,
+    "offset": 360,
     "length": 24,
     "body_sha256": "588a9e11b4b90b3b33ec4eecd62d2fcbc8657313dd633dce3f6dfbc21c5dd903"
    },
@@ -286,7 +344,7 @@
     "path": "research/work-items/RE-009-i3910-storage-relro/records.json",
     "pointer": [
      "sections",
-     9,
+     11,
      "relocations"
     ]
    },
@@ -304,7 +362,7 @@
    "source": {
     "path": "research/work-items/RE-009-i3910-storage-relro/relro.bin",
     "encoding": "binary",
-    "offset": 320,
+    "offset": 384,
     "length": 32,
     "body_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f"
    },
@@ -315,11 +373,98 @@
     "path": "research/work-items/RE-009-i3910-storage-relro/records.json",
     "pointer": [
      "sections",
-     10,
+     12,
      "relocations"
     ]
    },
    "dependency": "rust-core"
+  },
+  {
+   "id": "node115-storage-relro-64c0f00",
+   "target": "node115",
+   "component": "storage",
+   "label": "Location rocksdb/src/db_options.rs:3065:13 read by 0x57c6530",
+   "section": ".data.rel.ro",
+   "address": 105647872,
+   "size": 24,
+   "target_body_sha256": "89e8c43e11bd596372214086518c055264014dbf190e69ccc67017f97f7b676a",
+   "source": {
+    "path": "research/work-items/RE-009-i3910-storage-relro/relro.bin",
+    "encoding": "binary",
+    "offset": 416,
+    "length": 24,
+    "body_sha256": "89e8c43e11bd596372214086518c055264014dbf190e69ccc67017f97f7b676a"
+   },
+   "source_kind": "rustc 1.95.0 .data.rel.ro input section of a storage harness build; slot addends are the node .rela.dyn values, each checked to hold the compiled slot target",
+   "boundary_basis": "Complete relocatable input section and PC32 reference from a compiled consumer",
+   "evidence": "research/work-items/RE-009-i3910-storage-relro/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-009-i3910-storage-relro/records.json",
+    "pointer": [
+     "sections",
+     13,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-storage-relro-64c0f30",
+   "target": "node115",
+   "component": "storage",
+   "label": "Location rocksdb/src/db_options.rs:56:86 read by 0x57c6530",
+   "section": ".data.rel.ro",
+   "address": 105647920,
+   "size": 24,
+   "target_body_sha256": "60dbb6edadf74335a91b95e31202909ca28f3fbba8f834fd5be1bf689e6fb221",
+   "source": {
+    "path": "research/work-items/RE-009-i3910-storage-relro/relro.bin",
+    "encoding": "binary",
+    "offset": 440,
+    "length": 24,
+    "body_sha256": "60dbb6edadf74335a91b95e31202909ca28f3fbba8f834fd5be1bf689e6fb221"
+   },
+   "source_kind": "rustc 1.95.0 .data.rel.ro input section of a storage harness build; slot addends are the node .rela.dyn values, each checked to hold the compiled slot target",
+   "boundary_basis": "Complete relocatable input section and PC32 reference from a compiled consumer",
+   "evidence": "research/work-items/RE-009-i3910-storage-relro/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-009-i3910-storage-relro/records.json",
+    "pointer": [
+     "sections",
+     14,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-storage-relro-64c0f48",
+   "target": "node115",
+   "component": "storage",
+   "label": "Location rocksdb/src/db_options.rs:650:9 read by 0x57c6530",
+   "section": ".data.rel.ro",
+   "address": 105647944,
+   "size": 24,
+   "target_body_sha256": "9e840e4a57917586fdddfbc447580fec52822561537611b1452da8bbb326a6cc",
+   "source": {
+    "path": "research/work-items/RE-009-i3910-storage-relro/relro.bin",
+    "encoding": "binary",
+    "offset": 464,
+    "length": 24,
+    "body_sha256": "9e840e4a57917586fdddfbc447580fec52822561537611b1452da8bbb326a6cc"
+   },
+   "source_kind": "rustc 1.95.0 .data.rel.ro input section of a storage harness build; slot addends are the node .rela.dyn values, each checked to hold the compiled slot target",
+   "boundary_basis": "Complete relocatable input section and PC32 reference from a compiled consumer",
+   "evidence": "research/work-items/RE-009-i3910-storage-relro/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-009-i3910-storage-relro/records.json",
+    "pointer": [
+     "sections",
+     15,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
   }
  ]
 }
