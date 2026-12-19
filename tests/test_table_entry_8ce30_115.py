@@ -113,6 +113,51 @@ def main():
         except ValueError:
             check("non-list table base refused", True)
 
+    # The owner is the exact slot dict, the index an exact qword,
+    # and an entry an exact qword or opaque token: lying
+    # subclasses must not invent slots, indices, or entry values.
+    class LyingOwner(dict):
+        def __getitem__(self, key):
+            return ["invented"]
+
+    class LyingIndex(int):
+        def __new__(cls, real, invented):
+            obj = int.__new__(cls, real)
+            obj.invented = invented
+            return obj
+        def __and__(self, mask):
+            return self.invented
+
+    class LyingEntry(int):
+        def __and__(self, mask):
+            return 999
+
+    class LyingToken(str):
+        def __eq__(self, other):
+            return True
+
+    good = {"table_begin_0x988": shared, "table_end_0x990": ["x"]}
+    for owner, index, name in (
+            (LyingOwner(good), 0, "lying owner subclass refused"),
+            (["table_begin_0x988"], 0, "list owner refused"),
+            ("owner", 0, "str owner refused"),
+            (0x1000, 0, "nonzero integer owner refused"),
+            (good, True, "bool index refused"),
+            (good, LyingIndex(2, 0), "lying index subclass refused"),
+            ({"table_begin_0x988": [LyingEntry(5)],
+              "table_end_0x990": ["x"]}, 0,
+             "lying entry subclass refused"),
+            ({"table_begin_0x988": [LyingToken("e0")],
+              "table_end_0x990": ["x"]}, 0,
+             "lying entry token refused")):
+        try:
+            table_entry(owner, index)
+            check(name, False)
+        except ValueError:
+            check(name, True)
+    check("exact owner/index/entry unchanged",
+          table_entry(good, 1) == "e1")
+
     print("%d checks pass" % len(CHECKS))
 
 
