@@ -78,7 +78,7 @@ def new_capacity(size):
     """
     # Size is the element count from the qword vector triple.
     size = _exact(size, "size")
-    if size == MAX_SIZE:
+    if size >= MAX_SIZE:
         raise LengthError("vector::_M_realloc_insert")
     if size == 0:
         return 1
@@ -163,6 +163,15 @@ def key_from_chunks(chunk16, chunk8, store_offset, size):
     chunk8 = _bytes_like(chunk8, "chunk8")
     store_offset = _exact(store_offset, "store_offset")
     size = _exact(size, "size")
+    # The two stores are a 16-byte chunk and an 8-byte chunk into a
+    # 32-byte buffer. Without these bounds a short/long chunk, an
+    # offset past the buffer (Python slice assignment would append
+    # the tail instead of overwriting), or an oversize final length
+    # silently builds a key the routine never wrote.
+    if len(chunk16) != 16 or len(chunk8) != 8:
+        raise ValueError("key chunks must be exactly 16 and 8 bytes")
+    if store_offset > 24 or size > 32:
+        raise ValueError("key store offset/size outside the 32-byte buffer")
     buf = bytearray(chunk16 + b"\x00" * 16)
     buf[store_offset:store_offset + len(chunk8)] = chunk8
     return bytes(buf[:size]).decode()
