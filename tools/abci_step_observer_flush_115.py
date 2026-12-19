@@ -207,6 +207,8 @@ LOCATIONS = {LOC_PARSE: (b'base/src/liner.rs', 17, 74), LOC_CHECK: (b'base/src/l
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -216,6 +218,9 @@ def read_va(data, va, size):
 
 
 def rip_target(data, va, prefix, length):
+    if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes \
+            or type(length) is not int:
+        raise ValueError('rip target requires exact bytes data/prefix and int va/length')
     _, raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -225,12 +230,16 @@ def rip_target(data, va, prefix, length):
 
 
 def fixed(data, va, expect):
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed check requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2)[1] != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def relocations(data):
     """R_X86_64_RELATIVE addends and GLOB_DAT symbol indexes by slot."""
+    if type(data) is not bytes:
+        raise ValueError('relocations require exact bytes data')
     rel, glob = {}, {}
     for sec in sections(data):
         if sec['type'] != 4:
@@ -246,6 +255,8 @@ def relocations(data):
 
 
 def dynamic_symbol_name(data, index):
+    if type(data) is not bytes or type(index) is not int:
+        raise ValueError('dynamic symbol lookup requires exact bytes data and int index')
     secs = sections(data)
     dynsym = next(s for s in secs if s['name'] == '.dynsym')
     dynstr = next(s for s in secs if s['name'] == '.dynstr')
@@ -255,6 +266,8 @@ def dynamic_symbol_name(data, index):
 
 
 def frame(fdes, va):
+    if type(va) is not int:
+        raise ValueError('frame lookup requires an exact int va')
     rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
@@ -262,6 +275,8 @@ def frame(fdes, va):
 
 
 def text(data):
+    if type(data) is not bytes:
+        raise ValueError('text lookup requires exact bytes data')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
@@ -285,6 +300,8 @@ def rip_refs(data, lo, hi):
 
 def slot_calls(data, slot):
     """FF 15 rel32 calls in .text through a GOT slot."""
+    if type(data) is not bytes or type(slot) is not int:
+        raise ValueError('slot-call census requires exact bytes data and int slot')
     base, raw = text(data)
     out, start = [], 0
     while True:
@@ -329,6 +346,8 @@ def location(data, va):
 
 def accepted(value):
     """The initializer's check at 0x14c47f8..0x14c4845, as written."""
+    if type(value) is not float:
+        raise ValueError('flush-interval check requires an exact float value')
     bits = struct.unpack('<Q', struct.pack('<d', value))[0]
     subnormal = (bits - 1) % (1 << 64) < 0xfffffffffffff
     zero = bits & 0x7fffffffffffffff == 0
@@ -458,6 +477,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
