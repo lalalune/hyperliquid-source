@@ -38,3 +38,9 @@ Ran 4 tests in 1.747s
 OK
 $ overlaps of node115 windows
 (end)
+
+2026-12-19 owner correction (abci-lead, issue 3923): owners.json HashSignatureTracker consensus -> abci
+(type-owners.tsv in RE-001-node115-function-owners: HashSignatureTracker component:abci, basis file, l1/src/abci/hash_signature_tracker.rs).
+$ python3 -B register.py
+registered 12 in research/byte-windows/foundation-map-drop-visit-seq.json
+changed windows: 0x186a120 and 0x186a990, component consensus -> abci; no other field changed
