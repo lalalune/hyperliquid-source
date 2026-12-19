@@ -1,0 +1,88 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 43713136,
+   "end": 43713147,
+   "body": "488b07488b38e96568aafe",
+   "body_sha256": "c6c9bb027717805b8cdbe5f92f9fa69c18761bc799a309dda96af21bb286d0a2",
+   "jmp_destination": "0x1456ae0",
+   "destination_window": "node115-vendor-1456ae0",
+   "caller_references": {
+    "0x2a45950": [
+     "0x2a45ab0",
+     "0x2a45d9b"
+    ],
+    "0x2aeaef0": [
+     "0x2aeb6f7"
+    ],
+    "0x2cb6500": [
+     "0x2cb6d17"
+    ]
+   },
+   "same_shape_twins": [
+    {
+     "start": "0x14c29f0",
+     "registered": null
+    },
+    {
+     "start": "0x16cb760",
+     "registered": null
+    },
+    {
+     "start": "0x4746660",
+     "registered": null
+    },
+    {
+     "start": "0x4e395b0",
+     "registered": "node115-rateconfig-4e395b0"
+    }
+   ],
+   "source_offset": 0,
+   "source_body_sha256": "81106f4c91934eec6e94af023436742d162aa2ffa2bb3f6f9d03ef952678cb63",
+   "compiled": {
+    "compiled_va": "0x164e0",
+    "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h2387063473f2a0c7E",
+    "size": 11,
+    "body": "488b07488b38e9d5f1ffff",
+    "relocation": {
+     "offset": 7,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$7display17h7f6cd7bddde17ccfE",
+     "resolves_to_target": "0x1456ae0"
+    }
+   },
+   "comparison": {
+    "bytes": 11,
+    "raw_equal_bytes": 7,
+    "relocation_bytes": 4,
+    "non_relocation_bytes": 7,
+    "equal_non_relocation_bytes": 7,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     7,
+     8,
+     9,
+     10
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 7,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ]
+  }
+ ],
+ "controls": {
+  "bit_flips_rejected": 56,
+  "wrong_extents_rejected": 2,
+  "wrong_destination_rejected": 1
+ }
+}

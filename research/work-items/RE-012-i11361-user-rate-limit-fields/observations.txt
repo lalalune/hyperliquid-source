@@ -1,0 +1,48 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# FDE extents
+FDE 0x2a3bf20..0x2a3c5f8
+FDE 0x2b91990..0x2b91da2
+# closure 0x2a3bf20 (timed closure of request 21, w20 table): out = rdi
+0x2a3bf31 48897c2430 mov qword ptr [rsp + 0x30], rdi ; reply payload
+0x2a3bf36 4c8b36 mov r14, qword ptr [rsi] ; state
+0x2a3bf43 0f104610 movups xmm0, xmmword ptr [rsi + 0x10] ; user (20 bytes from capture +0x10)
+0x2a3c056 498bb6000b0000 mov rsi, qword ptr [r14 + 0xb00] ; exchange
+0x2a3c05d 488d7c2450 lea rdi, [rsp + 0x50] ; budget at rsp+0x50
+0x2a3c067 e824591500 call 0x2b91990 ; rate budget (also at 0x2a3c243 on the timed path)
+0x2a3c243 e848571500 call 0x2b91990 ; rate budget, second path
+0x2a3c06c 0f10442458 movups xmm0, xmmword ptr [rsp + 0x58] ; budget +0x08, +0x10
+0x2a3c079 f20f10442450 movsd xmm0, qword ptr [rsp + 0x50] ; budget +0x00 (u64)
+0x2a3c086 488b442468 mov rax, qword ptr [rsp + 0x68] ; budget +0x18
+0x2a3c093 660f5c05d540a1fd subpd xmm0, xmmword ptr [rip - 0x25ebf2b] ; u64 -> f64 (0x451210/0x450170)
+0x2a3c0a7 f20f5e0de9d3a1fd divsd xmm1, qword ptr [rip - 0x25e2c17] ; divided by the f64 at 0x459498
+0x459498 f64 100.0
+0x2a3c250 4c8b642450 mov r12, qword ptr [rsp + 0x50] ; second path: budget +0x00
+0x2a3c255 660f10442458 movupd xmm0, xmmword ptr [rsp + 0x58] ; second path: budget +0x08, +0x10
+0x2a3c264 488b442468 mov rax, qword ptr [rsp + 0x68] ; second path: budget +0x18
+0x2a3c4d4 f20f5e0dbccfa1fd divsd xmm1, qword ptr [rip - 0x25e3044] ; second path: total / 100.0 (0x459498)
+0x2a3c465 f2410f114500 movsd qword ptr [r13], xmm0 ; payload +0x00 = budget +0x00 / 100
+0x2a3c473 410f114508 movups xmmword ptr [r13 + 8], xmm0 ; payload +0x08, +0x10 = budget +0x08, +0x10
+0x2a3c480 49894518 mov qword ptr [r13 + 0x18], rax ; payload +0x18 = budget +0x18
+# rate budget 0x2b91990: words of the result
+0x2b919bd e83e8cefff call 0x2a8a600 ; account record of the user
+0x2b919dd e8be96efff call 0x2a8b0a0 ; user fold
+0x2b91ade 4d01f4 add r12, r14 ; total = DEX sum + fold (overflow checked at 0x2b91ae1)
+0x2b91aec 488b6a08 mov rbp, qword ptr [rdx + 8] ; record +0x08
+0x2b91af0 488b4a28 mov rcx, qword ptr [rdx + 0x28] ; record +0x28 (kept in rsp+0x30, r8)
+0x2b91cd6 48b9c3f5285c8fc2f528 movabs rcx, 0x28f5c28f5c28f5c3 ; (total >> 2) * this >> 66: total / 100
+0x2b91ce7 4881c210270000 add rdx, 0x2710 ; + 10000
+0x2b91cf3 4829e9 sub rcx, rbp ; +0x28 - +0x08
+0x2b91cf6 480f42c8 cmovb rcx, rax ; saturating at 0
+0x2b91cfa 4c29c5 sub rbp, r8 ; +0x08 - +0x28
+0x2b91cfd 480f42e8 cmovb rbp, rax ; saturating at 0
+0x2b91d0e 4c8926 mov qword ptr [rsi], r12 ; result +0x00 = total
+0x2b91d11 48896e08 mov qword ptr [rsi + 8], rbp ; result +0x08 = sat(+0x08 - +0x28)
+0x2b91d15 48895610 mov qword ptr [rsi + 0x10], rdx ; result +0x10 = 10000 + total / 100
+0x2b91d19 48894e18 mov qword ptr [rsi + 0x18], rcx ; result +0x18 = sat(+0x28 - +0x08)
+division by 0x28f5c28f5c28f5c3 equals // 100 on 9 edge values
+# payload order: interpreted arm-22 replies of RE-015-i3921-info-reply-bytes-115
+arm 22 [f0000000000000000,0,10000,0] -> {"cumVlm":"0.0","nRequestsUsed":0,"nRequestsCap":10000,"nRequestsSurplus":0}
+arm 22 [f410e848400000000,42,260000,100] -> {"cumVlm":"250000.5","nRequestsUsed":42,"nRequestsCap":260000,"nRequestsSurplus":100}
+arm 22 [f8000000000000000,18446744073709551615,1,7] -> {"cumVlm":"0.0","nRequestsUsed":18446744073709551615,"nRequestsCap":1,"nRequestsSurplus":7}
+# so: cumVlm = total / 100 (f64), nRequestsUsed = sat(record+0x08 - record+0x28),
+#     nRequestsCap = 10000 + total / 100 (u64), nRequestsSurplus = sat(record+0x28 - record+0x08)
