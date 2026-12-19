@@ -33,9 +33,15 @@ SENTRY = ('<hashbrown::map::HashMap<ruint::Uint<256, 4>, revm_state::EvmStorageS
 SREHASH = ('<hashbrown::raw::RawTable<(ruint::Uint<256, 4>, revm_state::EvmStorageSlot)>>::reserve_rehash::'
            '<hashbrown::map::make_hasher<ruint::Uint<256, 4>, revm_state::EvmStorageSlot, '
            'alloy_primitives::map::fixed::FbBuildHasher<32>>::{closure#0}>')
+HSET = 'std::collections::hash::set::HashSet<ruint::Uint<256, 4>, alloy_primitives::map::hasher::DefaultHashBuilder>'
+HREHASH = ('<hashbrown::raw::RawTable<(alloy_primitives::bits::address::Address, ' + HSET + ')>>::reserve_rehash::'
+           '<hashbrown::map::make_hasher<alloy_primitives::bits::address::Address, ' + HSET + ', '
+           'alloy_primitives::map::fixed::FbBuildHasher<20>>::{closure#0}>')
+HREHASH_GOT = 0x64E7030  # GOT slot that the AddressMap<HashSet<StorageKey>> rustc_entry copies 0x2a318d0 / 0x3ed6ee0 name
 FUNCS = [(0x3ED7040, 0x3ED71A8, ENTRY), (0x4EF78B0, 0x4EF7A18, ENTRY), (0x3EE52A0, 0x3EE596C, REHASH),
-         (0x3ED6D80, 0x3ED6EDC, SENTRY), (0x3EE1680, 0x3EE1CB6, SREHASH)]
-DIRECT_CALLS = {ENTRY: 1, REHASH: 0, SENTRY: 1, SREHASH: 0}  # reserve_rehash is reached only through the GOT slot rustc_entry names
+         (0x3ED6D80, 0x3ED6EDC, SENTRY), (0x3EE1680, 0x3EE1CB6, SREHASH),
+         (0x3EDA870, 0x3EDAE06, HREHASH)]
+DIRECT_CALLS = {ENTRY: 1, REHASH: 0, SENTRY: 1, SREHASH: 0, HREHASH: 0}  # reserve_rehash is reached only through the GOT slot rustc_entry names
 CALLERS = [(0x4323870, 0x4323F10), (0x5463980, 0x5463F8A), (0x433BCF0, 0x433C5C9)]
 PC_KINDS = (2, 4)
 GOT_KINDS = (9, 41, 42)
@@ -209,6 +215,8 @@ def main():
             print("   +%d type %d %s -> %s" % (r["offset"], r["type"], r["source"][:120], r["target"]))
     for rehash, entry_start in ((REHASH, FUNCS[2][0]), (SREHASH, FUNCS[4][0])):
         check(bindings.get(rehash, "").endswith("-> %#x" % entry_start), "rustc_entry GOT slot does not reach reserve_rehash")
+    check(tgt.relative.get(HREHASH_GOT) == FUNCS[5][0], "GOT slot %#x does not hold reserve_rehash" % HREHASH_GOT)
+    print("GOT %#x -> %#x (AddressMap<HashSet<StorageKey>> reserve_rehash)" % (HREHASH_GOT, FUNCS[5][0]))
     doc = dict(target_sha256=SHA, toolchain=rust, rustflags=RUSTFLAGS, windows=records)
     text = json.dumps(doc, indent=1) + "\n"
     for fname, content in [("bodies.bin", blob), ("records.json", text.encode())]:
