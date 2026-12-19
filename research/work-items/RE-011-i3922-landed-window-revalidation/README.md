@@ -19,11 +19,12 @@
 p=research/work-items/RE-011-i3922-landed-window-revalidation
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 python3 -B "$p/verify.py" --self-test
+python3 -B "$p/mutants.py"
 ```
 
-Python 3.12.3 with capstone 5.0.7 and the repository's `elf_index.py` and `fde_extents.py`. It runs in
-about one second. The node is never executed and nothing is fetched. [offline.log](offline.log) holds
-the run.
+Python 3.12.3 with capstone 5.0.7 and the repository's `elf_index.py` and `fde_extents.py`. `verify.py`
+runs in about two seconds and `mutants.py` in under a minute. The node is never executed and nothing
+is fetched. [offline.log](offline.log) holds the runs.
 
 ## Evidence
 
@@ -74,9 +75,26 @@ No Rust is changed. The comparison is the independent checker above, run on the 
 - 1,000 destinations are FDE starts, and 88 are imports through GOT slots. Calls to `.plt` are the
   `_Unwind_Resume` stub `0x63f0a50`, which has no FDE.
 - No window is raw-identical: every one depends on its relocation fields.
-- Corruption controls (`--self-test`, 5/5 rejected) change one copy of
-  `node115-i3922-log-bloom-144f960` each: a source byte outside every field, a field moved by one
-  byte, an FDE end shortened by one byte, a symbol given a second destination, and a removed field.
+- Corruption controls (`--self-test`, 17/17). Each changes one copy of a pinned row and must be
+  rejected by the check it targets; the message is matched. Most use
+  `node115-i3922-log-bloom-144f960`. A field-specific control takes the first row with such a field:
+  `0x2b1a8a0` for an `fs:` TPOFF32 field, `0x2a965b0` for an IE->LE load, and `0x1452780` for a
+  direct call. The controls are: wrong target or source digest, an FDE end one byte short with
+  matching digests, an FDE that ends inside the last instruction (added to a copy of the FDE table),
+  kind 1 on a field, a duplicated field, a field moved by one byte, TPOFF32 on a rip operand, PC32
+  on an `fs:` operand, REX.R flipped in the source of an IE->LE load, a GOT field aimed at `.text` or
+  at the TPOFF64 slot `0x64ed818` (no RELATIVE or import relocation), a data field aimed at address
+  0, a direct call aimed at `start+1`, a symbol given a second destination, a source byte flipped
+  outside every field, and a removed field. No row uses the `mov`->`lea` or `call` relaxation, so
+  those two byte rules are not exercised and have no control.
+- `mutants.py` disables 16 checks of `window()` and `relaxation_mask()` in turn (the `check(...)`
+  call becomes a bare tuple) and also flips the addend sign. Each mutant must make
+  `verify.py --self-test` fail. All 17 are killed. Not mutated: the "fully masked" check, which
+  check 4 implies, and the two unexercised relaxation rules.
+- Review finding (`17af557173`): the first self-test had five controls. Its FDE-end control kept the
+  old source digest, so the source-digest check rejected it before the FDE check ran. With the same
+  `mutants.py`, 13 of the 17 mutants survived that self-test, including the FDE extent, decode end,
+  IE->LE rule, call destination and GOT slot checks. The data results are unchanged.
 - An earlier version of the checker flagged 14 windows. The cause was the checker, not the windows:
   capstone reports `disp_size` 0 for SSE operands such as `pcmpeqb xmm0, [rip+x]`, and TPOFF32 fields
   are `fs:` displacements. Both are handled in check 4 now.
@@ -88,9 +106,12 @@ No Rust is changed. The comparison is the independent checker above, run on the 
 
 ## Results and limitations
 
-Metrics: 86/86 windows confirmed (53,654 B, 48,341 B raw-equal, 1,388 fields), 0 divergences, 5/5
-controls rejected. `verify.py` also reports how many pinned rows the live registry still carries
-unchanged (86/86 at `9ec5f3d02e`).
+Metrics: 86/86 windows confirmed (53,654 B, 48,341 B raw-equal, 1,388 fields), 0 divergences, 17/17
+controls rejected by their own checks, 17/17 mutants killed. `verify.py` also reports how many pinned
+rows the live registry still carries unchanged. That was 86/86 at `9ec5f3d02e` and 85/86 at
+`5894a10617`. The changed row is `node115-xcopy-29f2cc0`: `c80cb17e9c` (RE-001 exact-copy rerun) moved
+its source to `placed-strict.bin` at offset 595,711. The target extent and digest are unchanged, and
+the pinned row still passes against its pinned source.
 
 Limits:
 

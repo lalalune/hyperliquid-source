@@ -1,6 +1,63 @@
-# python3 3.12.3, capstone 5.0.7, registry at 9ec5f3d02e
+# python3 3.12.3, capstone 5.0.7, registry pinned at 9ec5f3d02e, run at 5894a10617
 $ python3 -B research/work-items/RE-011-i3922-landed-window-revalidation/verify.py --self-test
 PASS: 86/86 windows, 53654 B, 48341 B raw-equal, 1388 relocation fields on target rel32/disp32 operands, every window exactly one FDE, 0 differences outside 5579 masked bytes, 1000 destinations at FDE starts, 88 GOT imports, 0 symbols with two destinations in a window
-INFO: 86/86 pinned rows are unchanged in the live registry
-PASS (SELF-TEST): 5/5 corruptions of node115-i3922-log-bloom-144f960 rejected: source_byte, field_shift, fde_end, symbol_two_destinations, missing_field
+INFO: 85/86 pinned rows are unchanged in the live registry; changed or removed: node115-xcopy-29f2cc0
+PASS (SELF-TEST): 17/17 corruptions rejected, each by its own check:
+  target_digest (node115-i3922-log-bloom-144f960): 0x144f960 target digest
+  source_digest (node115-i3922-log-bloom-144f960): 0x144f960 source digest/extent
+  fde_end (node115-i3922-log-bloom-144f960): 0x144f960 is not one FDE [start, end)
+  decode_end (node115-i3922-log-bloom-144f960): 0x144f960 linear decode does not end at the FDE end
+  field_kind (node115-i3922-log-bloom-144f960): 0x144f960+0xb0 field kind
+  overlapping_field (node115-i3922-log-bloom-144f960): 0x144f960+0xb0 overlapping field
+  field_shift (node115-i3922-log-bloom-144f960): 0x144f960+0xb1 field is not an instruction rel32/disp32
+  tls_operand (node115-i3922-log-bloom-144f960): 0x144f960+0xea TLS field operand
+  not_pc_relative (node115-i3922-release-2b1a8a0): 0x2b1a8a0+0x218 not PC-relative
+  relaxation_byte (node115-i3922-task-consume-2a965b0): IE->LE relaxation bytes
+  got_outside (node115-i3922-log-bloom-144f960): 0x144f960+0xb0 GOT field outside .got
+  got_unresolved (node115-i3922-log-bloom-144f960): 0x144f960+0xb0 GOT slot without RELATIVE/import relocation
+  outside_image (node115-i3922-log-bloom-144f960): 0x144f960+0xea destination outside the image
+  call_not_fde (node115-i3922-log-bloom-1452780): 0x1452780+0xbf call not at an FDE start
+  symbol_two_destinations (node115-i3922-log-bloom-144f960): 0x144f960: memcpy resolves to two destinations
+  source_byte (node115-i3922-log-bloom-144f960): 0x144f960 differs outside masked fields at [0]
+  missing_field (node115-i3922-log-bloom-144f960): 0x144f960 differs outside masked fields at [176, 177, 178, 179]
 exit 0
+$ python3 -B research/work-items/RE-011-i3922-landed-window-revalidation/mutants.py
+killed: check: target digest: AssertionError: corruption accepted: target_digest
+killed: check: source digest/extent: AssertionError: corruption accepted: source_digest
+killed: check: is not one FDE: AssertionError: corruption accepted: fde_end
+killed: check: linear decode does not end: AssertionError: corruption accepted: decode_end
+killed: check: field kind: AssertionError: corruption accepted: field_kind
+killed: check: overlapping field: AssertionError: corruption accepted: overlapping_field
+killed: check: is not an instruction rel32/disp32: AttributeError: 'NoneType' object has no attribute 'op_str'
+killed: check: TLS field operand: AssertionError: corruption accepted: tls_operand
+killed: check: not PC-relative: AssertionError: corruption accepted: not_pc_relative
+killed: check: IE->LE relaxation bytes: AssertionError: corruption accepted: relaxation_byte
+killed: check: GOT field outside .got: AssertionError: corruption got_outside rejected by another check: 0x144f960+0xb0 GOT slot without RELATIVE/import relocation
+killed: check: GOT slot without: AssertionError: corruption accepted: got_unresolved
+killed: check: destination outside the image: AssertionError: corruption accepted: outside_image
+killed: check: call not at an FDE start: AssertionError: corruption accepted: call_not_fde
+killed: check: resolves to two destinations: AssertionError: corruption accepted: symbol_two_destinations
+killed: check: differs outside masked fields: AssertionError: corruption accepted: source_byte
+killed: addend sign flipped: ValueError: 0x144f960+0xb0 call not at an FDE start
+PASS: 17/17 mutants killed
+exit 0
+$ # the same mutants.py against verify.py as of 5894a10617 (git show 5894a10617:research/work-items/RE-011-i3922-landed-window-revalidation/verify.py), before this change
+SURVIVED: check: target digest: exit 0
+SURVIVED: check: source digest/extent: exit 0
+SURVIVED: check: is not one FDE: exit 0
+SURVIVED: check: linear decode does not end: exit 0
+SURVIVED: check: field kind: exit 0
+SURVIVED: check: overlapping field: exit 0
+killed: check: is not an instruction rel32/disp32: AttributeError: 'NoneType' object has no attribute 'op_str'
+SURVIVED: check: TLS field operand: exit 0
+SURVIVED: check: not PC-relative: exit 0
+SURVIVED: check: IE->LE relaxation bytes: exit 0
+SURVIVED: check: GOT field outside .got: exit 0
+SURVIVED: check: GOT slot without: exit 0
+SURVIVED: check: destination outside the image: exit 0
+SURVIVED: check: call not at an FDE start: exit 0
+killed: check: resolves to two destinations: AssertionError: corruption accepted: symbol_two_destinations
+killed: check: differs outside masked fields: AssertionError: corruption accepted: source_byte
+killed: addend sign flipped: ValueError: 0x144f960+0xb0 call not at an FDE start
+FAIL: 13 of 17 mutants survived: check: target digest, check: source digest/extent, check: is not one FDE, check: linear decode does not end, check: field kind, check: overlapping field, check: TLS field operand, check: not PC-relative, check: IE->LE relaxation bytes, check: GOT field outside .got, check: GOT slot without, check: destination outside the image, check: call not at an FDE start
+exit 1
