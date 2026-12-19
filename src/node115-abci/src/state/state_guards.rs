@@ -60,6 +60,9 @@ pub enum GuardError {
     MissingField(&'static str),
     /// `duplicate field `{}`` (0x43351a).
     DuplicateField(&'static str),
+    /// `invalid value {} for WeiPriv when visiting i64` (0x448f62), from the
+    /// `Wei` reader 0x2f782f0 of the gas auction fields.
+    WeiNegative(i64),
 }
 
 impl fmt::Display for GuardError {
@@ -70,6 +73,7 @@ impl fmt::Display for GuardError {
             Self::BodyEof => f.write_str("eof_data:simple"),
             Self::MissingField(name) => write!(f, "missing_field:{name}"),
             Self::DuplicateField(name) => write!(f, "duplicate_field:{name}"),
+            Self::WeiNegative(v) => write!(f, "wei_i64:{v}"),
         }
     }
 }
@@ -119,7 +123,7 @@ enum Elements<'a> {
 }
 
 /// One guard struct: its field names (index order) and how one field is read.
-trait Guard: Sized {
+pub(super) trait Guard: Sized {
     const NAMES: &'static [&'static str];
     type Partial: Default;
     /// Reads field `index` from the cursor or from a bin byte.
@@ -141,12 +145,15 @@ fn element(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<(u8, Token), Sca
     }
 }
 
-fn read_u64(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<u64, GuardError> {
+pub(super) fn read_u64(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<u64, GuardError> {
     let (marker, token) = element(cursor, byte)?;
     Ok(unsigned(marker, token)?)
 }
 
-fn read_nonzero(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<NonZeroU64, GuardError> {
+pub(super) fn read_nonzero(
+    cursor: &mut Cursor<'_>,
+    byte: Option<u8>,
+) -> Result<NonZeroU64, GuardError> {
     let (marker, token) = element(cursor, byte)?;
     let value = unsigned(marker, token)?;
     NonZeroU64::new(value).ok_or(GuardError::Scalar(ScalarError::InvalidValue(match token {
@@ -178,7 +185,7 @@ fn read_time(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<Option<DateTim
 }
 
 #[derive(Default)]
-struct BucketPartial {
+pub(super) struct BucketPartial {
     last_bucket: Option<u64>,
     bucket_millis: Option<NonZeroU64>,
 }
@@ -220,7 +227,7 @@ impl Guard for BucketGuard {
 }
 
 #[derive(Default)]
-struct ErrDurPartial {
+pub(super) struct ErrDurPartial {
     err_duration: Option<u64>,
     first_err_time: Option<Option<DateTime>>,
     last_err_time: Option<Option<DateTime>>,
@@ -311,7 +318,7 @@ fn key<G: Guard>(cursor: &mut Cursor<'_>) -> Result<Option<usize>, GuardError> {
 
 /// Reads one guard struct (map, array or bin form) as 0x2f413a0 and
 /// 0x32a9920 do. On success also returns the number of bytes read.
-fn decode<G: Guard>(bytes: &[u8]) -> Result<(G, usize), GuardError> {
+pub(super) fn decode<G: Guard>(bytes: &[u8]) -> Result<(G, usize), GuardError> {
     let mut cursor = Cursor { bytes, at: 0 };
     let (marker, token) = cursor.token()?;
     let mut partial = G::Partial::default();

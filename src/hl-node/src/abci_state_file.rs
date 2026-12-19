@@ -8,8 +8,9 @@
 //! twelve scalar Exchange fields with the rules #115's map reader follows
 //! ([`read_scalars`], `RE-012-i11358-state-file-scalars`) and its three
 //! `Time` fields ([`read_times`], `RE-012-i11358-state-file-times`) and its
-//! seven guard records ([`read_guards`], `RE-012-i11358-state-file-guards`); a value
-//! #115 refuses is reported with its field. The other value codecs are not
+//! seven guard records ([`read_guards`], `RE-012-i11358-state-file-guards`) and its
+//! three gas auctions ([`read_gas_auctions`], `RE-012-i11358-state-file-gas-auctions`);
+//! a value #115 refuses is reported with its field. The other value codecs are not
 //! reconstructed, so a framed file is reported and then refused: no local
 //! state is built from it (`RE-012-i11358-state-file-framing`).
 
@@ -17,6 +18,7 @@ use std::path::Path;
 
 use node115_abci::state::restore::CheckpointFormat;
 use node115_abci::state::state_file::{Layout, StateFile, read_state_file};
+use node115_abci::state::state_gas_auctions::read_gas_auctions;
 use node115_abci::state::state_guards::read_guards;
 use node115_abci::state::state_scalars::read_scalars;
 use node115_abci::state::state_times::read_times;
@@ -46,7 +48,7 @@ fn summary(state: &StateFile<'_>, size: usize) -> String {
     let present = |fields: &[Option<&[u8]>]| fields.iter().filter(|f| f.is_some()).count();
     let defaulted = state.defaulted();
     format!(
-        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} defaulted={} chain={} trailing={} scalars={} times={} guards={}",
+        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} defaulted={} chain={} trailing={} scalars={} times={} guards={} auctions={}",
         layout(state.exchange.layout),
         present(&state.exchange.fields[1..]),
         layout(state.locus.layout),
@@ -69,6 +71,10 @@ fn summary(state: &StateFile<'_>, size: usize) -> String {
         },
         match read_guards(state) {
             Ok(guards) => format!("{}/7", guards.count()),
+            Err((field, error)) => format!("refused:{field}:{error}"),
+        },
+        match read_gas_auctions(state) {
+            Ok(values) => format!("{}/3", values.iter().flatten().count()),
             Err((field, error)) => format!("refused:{field}:{error}"),
         },
     )

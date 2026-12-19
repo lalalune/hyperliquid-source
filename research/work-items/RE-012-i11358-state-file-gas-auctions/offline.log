@@ -1,0 +1,65 @@
+# RE-012-i11358-state-file-gas-auctions offline log (static interpretation and reconstruction tests only; hl-node #115 not executed)
+## git base: f1f5ddf0470e00e6af9aea1631e6935031e3121f
+## python3 -B research/work-items/RE-012-i11358-state-file-gas-auctions/verify.py
+field 28 register_token_gas_auction     duplicate_field=19 eof_data=8 eof_marker=7 ga=154 invalid_length=21 invalid_type=151 invalid_value=36 length_mismatch=9 marker=75 missing_field=13 wei_i64=30
+field 29 perp_deploy_gas_auction        duplicate_field=19 eof_data=8 eof_marker=7 ga=154 invalid_length=21 invalid_type=151 invalid_value=36 length_mismatch=9 marker=75 missing_field=13 wei_i64=30
+field 30 spot_pair_deploy_gas_auction   duplicate_field=19 eof_data=8 eof_marker=7 ga=154 invalid_length=21 invalid_type=151 invalid_value=36 length_mismatch=9 marker=75 missing_field=13 wei_i64=30
+fields 28, 29, 30 give identical outcomes: True
+control 1 (0x2fda4c2 field 28 Err test cmp $2 -> $1): caught
+control 2 (key perp_deploy_gas_auctioN): caught
+control 3 (0x3084084 min_gas matcher imm 'min_' -> 'oin_', field 30): caught
+control 4 (0x3083a34 duplicate test of a Wei field je -> jne, field 28): caught
+control 5 (records row min_gas 20 -> 21): caught
+rows=1569 fields=3 values=523 controls=5/5 OK
+## python3 -B (scalars, times, guards packets) verify.py
+rows=780 fields=12 values=65 controls=4/4 OK
+rows=573 fields=3 values=191 texts=83 controls=4/4 OK
+rows=2800 fields=7 values=400 controls=5/5 OK
+## cargo +1.95.0 test --offline --locked (node115-abci: state_gas_auctions state_guards state_scalars state_times)
+     Running tests/state_gas_auctions.rs (work/abci-target/debug/deps/state_gas_auctions-30d905392317774c)
+test focused_cases ... ok
+test a_whole_state_file_yields_its_gas_auctions ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_guards.rs (work/abci-target/debug/deps/state_guards-039c9c911450f1cd)
+test bucket_millis_is_non_zero_and_extra_bin_bytes_are_ignored ... ok
+test a_whole_state_file_yields_its_guards ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_scalars.rs (work/abci-target/debug/deps/state_scalars-686dbf736f23c64c)
+test codecs_differ_where_the_records_say ... ok
+test a_whole_state_file_yields_its_scalars ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_times.rs (work/abci-target/debug/deps/state_times-fea6b12bdb17793e)
+test range_checks_happen_while_scanning ... ok
+test a_whole_state_file_yields_its_times ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test a_changed_record_is_caught ... ok
+test the_checkpoint_clock_parser_agrees_on_every_text ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+## source mutations of src/node115-abci/src/state/state_gas_auctions.rs (record test must fail)
+## mutation: end_gas_wei nil not taken as None
+12 differ:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.01s
+## mutation: ratio read as a plain u64
+24 differ:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.01s
+## mutation: negative Wei reported as NtlPriv
+90 differ:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.01s
+restored
+## cargo +1.95.0 test --offline --locked (hl-node: abci_state_file)
+     Running tests/abci_state_file.rs (work/target/debug/deps/abci_state_file-8bbcfa541106017b)
+test chain_is_read_from_locus ... ok
+test writer_fixture_is_framed_and_then_refused ... ok
+test scalar_fields_are_read_as_115_does ... ok
+test absent_fields_are_defaulted_or_rejected_as_115_does ... ok
+test time_fields_are_read_as_115_does ... ok
+test json_names_and_corrupt_files_fail_without_framing ... ok
+test guard_fields_are_read_as_115_does ... ok
+test gas_auction_fields_are_read_as_115_does ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
