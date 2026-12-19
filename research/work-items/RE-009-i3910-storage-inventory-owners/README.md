@@ -32,18 +32,25 @@ the same extent.
 
 | Decision | Functions | Bytes | Compared functions | Compared bytes |
 | --- | ---: | ---: | ---: | ---: |
-| proved storage | 28 | 50,765 | 22 | 34,259 |
-| lead storage | 110 | 58,739 | 78 | 30,912 |
+| proved storage | 27 | 49,084 | 26 | 47,101 |
+| lead storage | 118 | 63,304 | 102 | 48,646 |
 | undecided | 3 | 1,490 | 0 | 0 |
-| upstream (dependency code) | 424 | 120,839 | n/a | n/a |
-| elsewhere (other component) | 70 | 43,443 | n/a | n/a |
+| upstream (dependency code) | 445 | 142,508 | n/a | n/a |
+| elsewhere (other component) | 70 | 45,567 | n/a | n/a |
 
-Of the 176 old inventory rows, 64 (41,332 B) are registered to or owned by another component
-(evm 32, foundation 21, info-api 6, abci 3, evm-rpc 1, assets 1), 8 (5,484 B) are upstream code
-and 3 (1,490 B) are undecided. 37 storage functions (29,853 B) are outside the old inventory.
+Refreshed 2026-12-18 with `--write` against the live registry (663 candidates, 301,953 B); the
+first pin (registry `9b586d10f9`) gave 28 proved (22 compared) and 110 lead (78 compared).
 
-The 6 proved functions that are not compared are the open `db/src` items of issue 3910
-(`0x25d3f20`, `0x59ffa30`, `0x4468e30`, `0x57c6530`, `0x2b2be60`) and `0x183e710` (own-type).
+Of the 176 old inventory rows, 67 (44,020 B) are registered to or owned by another component
+(evm 34, foundation 22, info-api 6, abci 3, evm-rpc 1, assets 1), 10 (6,109 B) are upstream code
+and 3 (1,490 B) are undecided. 49 storage functions (36,050 B) are outside the old inventory.
+
+The one proved function that is not compared is `0x183e710` (own-type, 1,983 B). The `db/src` items
+`0x25d3f20`, `0x59ffa30`, `0x4468e30` and `0x57c6530` are now compared. `0x2b2be60` (1,681 B,
+RE-001 own-location: it loads the `db/src/block_reader.rs:29` Location) is registered by
+[point-task](../RE-009-i3910-point-task/README.md) as a Tokio `raw::poll` dependency window, so it
+counts as upstream here; the closure inlined into it is storage code. 16 lead functions (14,658 B) are
+not compared; `offline.log` lists them.
 
 ## Observations, inferences, unknowns
 
@@ -59,8 +66,8 @@ The 6 proved functions that are not compared are the open `db/src` items of issu
   display 0x292c620; 0x1692bf0 uses 0x1696d50 and 0x43b857 instead. The live registry entry now reads
   component `foundation`, dependency `rust-core`, with that label; evidence and source are unchanged.
   `offline.log` holds the objdump destinations.
-- Inference: the 138 storage functions (proved plus lead) are an upper estimate of the first-party set
-  among these candidates. The 110 lead rows rest on registry claims or RE-001 lead rules, not proofs.
+- Inference: the 145 storage functions (proved plus lead) are an upper estimate of the first-party set
+  among these candidates. The 118 lead rows rest on registry claims or RE-001 lead rules, not proofs.
 - Unknown: storage functions that cite no `db/src` Location, are not registered and are not given to
   storage by RE-001 are not candidates here. `total_function_windows` therefore stays `null`.
 
