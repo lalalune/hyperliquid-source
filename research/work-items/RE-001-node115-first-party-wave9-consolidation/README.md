@@ -42,3 +42,10 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-001-node115-first-party
 (cd research/work-items/RE-001-node115-first-party-wave9-consolidation && sha256sum -c MANIFEST.sha256)
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_first_party_wave9_consolidation_115 -v
 ```
+
+## Owner correction (2026-12-19, risk lead, #3916)
+
+0x3692f30 (248 B, `BoleUserState::leg_shares`) moves from `risk` to `l1-shared`. Its label cites
+`l1/src/bole/user_state.rs`, and RE-001 settles that file under `component:l1-shared` (own-location rule, double-claims.tsv;
+the window is listed in RE-001 proposed-moves.tsv). Its own code has no Location, and its three callers have no window.
+Bytes and window id are unchanged.
