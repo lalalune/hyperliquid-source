@@ -21,10 +21,22 @@ for development but cannot establish Linux binary equivalence.
 Exact LLD/clang versions above are recorded requirements for a later matched
 build image. Merely matching the Rust release is insufficient for byte identity.
 
-The [node #115 entry-instruction survey](../research/work-items/RE-002-node115-entry-cfa/README.md)
-finds 1,142 FDE entries with immediate RBP setup, including 310 with a leading
-ENDBR64. A controlled Rust 1.95.0 build produced the same aligned-buffer object
-with frame pointers forced on and off. The original frame-pointer setting remains unknown.
+The [node #115 build plan](../research/work-items/RE-002-node115-build-plan/build-plan.json)
+is the record of build settings. Settings inferred from pair builds, where only
+one flag changes and only one value reproduces #115 bytes:
+
+| Setting | Value | Evidence |
+| --- | --- | --- |
+| `opt-level` | 3 | [zmij opt/overflow matrix](../research/work-items/RE-001-i11391-r6w12-opt-overflow-matrix/README.md) |
+| `overflow-checks` | on | same matrix |
+| `force-frame-pointers` | no | [frame-pointer control](../research/work-items/RE-002-node115-frame-pointer-control/README.md) |
+| `target-cpu` / features | x86-64 baseline; SIMD only in runtime-dispatched kernels | [CPU-feature census](../research/work-items/RE-002-i11391-cpu-feature-census/README.md) |
+
+Each covers the crates its test compiled; per-package overrides stay possible.
+LTO mode, `codegen-units`, other RUSTFLAGS and the dependency lock remain
+unresolved. The clang stamp comes from Rust's precompiled compiler-builtins
+`popcountdi2.o` ([stamp origin](../research/work-items/RE-001-i11391-r6w11-clang-stamp-origin/README.md)),
+not from a node C/C++ build; those objects carry the GCC 13.3.0 stamp.
 
 The official Rust 1.95.0 x86-64 Linux compiler package contains a candidate
 linker whose configured default reproduces all text in the node's LLD stamp.

@@ -1,0 +1,320 @@
+{
+ "schema": "re002-i11391-cpu-pair/v1",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "source_sha256": "0bdb8cd6a8835af08b5ca60956df283732f1b5aa940c750b1ec5dc78bf245b61",
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "windows": [
+  {
+   "start": "0x5d0e880",
+   "end": "0x5d0eadb",
+   "sha256": "f5957945f3e2ae2ee1e7360db1d3c76d4188c3c0dd7a69d20a94882cd553c491"
+  },
+  {
+   "start": "0x5d0eae0",
+   "end": "0x5d0ed54",
+   "sha256": "98f7a9a85a179c66e36ff82bcdfa5cef120ac4697b8c82a7e7e4e0427404a4df"
+  }
+ ],
+ "builds": [
+  {
+   "target_cpu": "x86-64",
+   "command": [
+    "rustc",
+    "src/node-runtime/vendor/zmij-1.0.23/src/lib.rs",
+    "--crate-name",
+    "zmij",
+    "--crate-type",
+    "rlib",
+    "--edition=2021",
+    "--target",
+    "x86_64-unknown-linux-gnu",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=yes",
+    "-C",
+    "debug-assertions=no",
+    "-C",
+    "codegen-units=16",
+    "-C",
+    "panic=unwind",
+    "-C",
+    "target-cpu=x86-64",
+    "-C",
+    "relocation-model=pic",
+    "-C",
+    "embed-bitcode=no",
+    "-o",
+    "work/i11391-cpu-pair/libzmij-x86-64.rlib"
+   ],
+   "candidates": [
+    {
+     "symbol": "_ZN4zmij10to_decimal17h35ef91dc0014b879E",
+     "length": 628,
+     "sha256": "7a2b6d756fb7507b8f06eed529ca643227590a9d66ba866e28970b030c633b41",
+     "masked_bytes": 72,
+     "non_baseline_instructions": {},
+     "relocation_mask_equal_to": [
+      "0x5d0eae0"
+     ],
+     "same_length_unmasked_difference_offsets": {}
+    },
+    {
+     "symbol": "_ZN4zmij10to_decimal17ha6660cbdda40558bE",
+     "length": 603,
+     "sha256": "a3dabcca4b7626d55928289ffd950352a970a3b4f4b15252cb842bf2f8460680",
+     "masked_bytes": 72,
+     "non_baseline_instructions": {},
+     "relocation_mask_equal_to": [
+      "0x5d0e880"
+     ],
+     "same_length_unmasked_difference_offsets": {}
+    }
+   ],
+   "windows_reproduced": [
+    "0x5d0e880",
+    "0x5d0eae0"
+   ]
+  },
+  {
+   "target_cpu": "x86-64-v2",
+   "command": [
+    "rustc",
+    "src/node-runtime/vendor/zmij-1.0.23/src/lib.rs",
+    "--crate-name",
+    "zmij",
+    "--crate-type",
+    "rlib",
+    "--edition=2021",
+    "--target",
+    "x86_64-unknown-linux-gnu",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=yes",
+    "-C",
+    "debug-assertions=no",
+    "-C",
+    "codegen-units=16",
+    "-C",
+    "panic=unwind",
+    "-C",
+    "target-cpu=x86-64-v2",
+    "-C",
+    "relocation-model=pic",
+    "-C",
+    "embed-bitcode=no",
+    "-o",
+    "work/i11391-cpu-pair/libzmij-x86-64-v2.rlib"
+   ],
+   "candidates": [
+    {
+     "symbol": "_ZN4zmij10to_decimal17hb3dc1ed4429bb034E",
+     "length": 603,
+     "sha256": "640542a78801dc930f2fc59ae8b910cbce147397498405902550d77367770444",
+     "masked_bytes": 72,
+     "non_baseline_instructions": {},
+     "relocation_mask_equal_to": [],
+     "same_length_unmasked_difference_offsets": {
+      "0x5d0e880": [
+       32,
+       96,
+       304,
+       327
+      ]
+     }
+    },
+    {
+     "symbol": "_ZN4zmij10to_decimal17hcceba09189000ee6E",
+     "length": 631,
+     "sha256": "f8f614a4936b84f83c9f3e11361d8b9d78a02177346b4d84489712900e4c460a",
+     "masked_bytes": 72,
+     "non_baseline_instructions": {},
+     "relocation_mask_equal_to": [],
+     "same_length_unmasked_difference_offsets": {}
+    }
+   ],
+   "windows_reproduced": []
+  },
+  {
+   "target_cpu": "x86-64-v3",
+   "command": [
+    "rustc",
+    "src/node-runtime/vendor/zmij-1.0.23/src/lib.rs",
+    "--crate-name",
+    "zmij",
+    "--crate-type",
+    "rlib",
+    "--edition=2021",
+    "--target",
+    "x86_64-unknown-linux-gnu",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=yes",
+    "-C",
+    "debug-assertions=no",
+    "-C",
+    "codegen-units=16",
+    "-C",
+    "panic=unwind",
+    "-C",
+    "target-cpu=x86-64-v3",
+    "-C",
+    "relocation-model=pic",
+    "-C",
+    "embed-bitcode=no",
+    "-o",
+    "work/i11391-cpu-pair/libzmij-x86-64-v3.rlib"
+   ],
+   "candidates": [
+    {
+     "symbol": "_ZN4zmij10to_decimal17hb3dc1ed4429bb034E",
+     "length": 618,
+     "sha256": "544ff346960c9542475d630999b81f02400c0095d90cf0e9679e6b56e9394f62",
+     "masked_bytes": 72,
+     "non_baseline_instructions": {
+      "bmi2": 10
+     },
+     "relocation_mask_equal_to": [],
+     "same_length_unmasked_difference_offsets": {}
+    },
+    {
+     "symbol": "_ZN4zmij10to_decimal17hcceba09189000ee6E",
+     "length": 637,
+     "sha256": "618b3d2f2152bddb6261cd78eb5ee8430db742cd4fbe4582d7a3e19246ba9164",
+     "masked_bytes": 72,
+     "non_baseline_instructions": {
+      "bmi2": 11
+     },
+     "relocation_mask_equal_to": [],
+     "same_length_unmasked_difference_offsets": {}
+    }
+   ],
+   "windows_reproduced": []
+  },
+  {
+   "target_cpu": "x86-64-v4",
+   "command": [
+    "rustc",
+    "src/node-runtime/vendor/zmij-1.0.23/src/lib.rs",
+    "--crate-name",
+    "zmij",
+    "--crate-type",
+    "rlib",
+    "--edition=2021",
+    "--target",
+    "x86_64-unknown-linux-gnu",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=yes",
+    "-C",
+    "debug-assertions=no",
+    "-C",
+    "codegen-units=16",
+    "-C",
+    "panic=unwind",
+    "-C",
+    "target-cpu=x86-64-v4",
+    "-C",
+    "relocation-model=pic",
+    "-C",
+    "embed-bitcode=no",
+    "-o",
+    "work/i11391-cpu-pair/libzmij-x86-64-v4.rlib"
+   ],
+   "candidates": [
+    {
+     "symbol": "_ZN4zmij10to_decimal17hb3dc1ed4429bb034E",
+     "length": 618,
+     "sha256": "544ff346960c9542475d630999b81f02400c0095d90cf0e9679e6b56e9394f62",
+     "masked_bytes": 72,
+     "non_baseline_instructions": {
+      "bmi2": 10
+     },
+     "relocation_mask_equal_to": [],
+     "same_length_unmasked_difference_offsets": {}
+    },
+    {
+     "symbol": "_ZN4zmij10to_decimal17hcceba09189000ee6E",
+     "length": 637,
+     "sha256": "618b3d2f2152bddb6261cd78eb5ee8430db742cd4fbe4582d7a3e19246ba9164",
+     "masked_bytes": 72,
+     "non_baseline_instructions": {
+      "bmi2": 11
+     },
+     "relocation_mask_equal_to": [],
+     "same_length_unmasked_difference_offsets": {}
+    }
+   ],
+   "windows_reproduced": []
+  }
+ ],
+ "bit_flip_controls_rejected": 2,
+ "count_ones_calibration": [
+  {
+   "target_cpu": "x86-64",
+   "command": [
+    "rustc",
+    "work/i11391-cpu-pair/popcount_probe.rs",
+    "--crate-type",
+    "lib",
+    "--edition=2021",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "target-cpu=x86-64",
+    "--emit",
+    "obj",
+    "-o",
+    "work/i11391-cpu-pair/popcount-x86-64.o"
+   ],
+   "length": 90,
+   "sha256": "a4549283e7a8d174c29cb7fd35ca0112fb1b9de2172a04fe24583868806e5822",
+   "popcnt": 0,
+   "swar_masks": [
+    "0x101010101010101",
+    "0x3333333333333333",
+    "0x5555555555555555",
+    "0xf0f0f0f0f0f0f0f"
+   ]
+  },
+  {
+   "target_cpu": "x86-64-v2",
+   "command": [
+    "rustc",
+    "work/i11391-cpu-pair/popcount_probe.rs",
+    "--crate-type",
+    "lib",
+    "--edition=2021",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "target-cpu=x86-64-v2",
+    "--emit",
+    "obj",
+    "-o",
+    "work/i11391-cpu-pair/popcount-x86-64-v2.o"
+   ],
+   "length": 6,
+   "sha256": "2faa72b2d757588383b3065398169353112f0ecda8d49becf74c6dbccf6021fd",
+   "popcnt": 1,
+   "swar_masks": []
+  }
+ ],
+ "blake3_merge_cv_stack_target": {
+  "extent": [
+   "0x160b0e0",
+   "0x160b39f"
+  ],
+  "sha256": "ce74eadb9c23d080b6653288df9711b5b7009972be33f8eb9bc521a8b8856b25",
+  "popcnt": 0,
+  "swar_masks": [
+   "0x101010101010101",
+   "0x3333333333333333",
+   "0x5555555555555555",
+   "0xf0f0f0f0f0f0f0f"
+  ]
+ }
+}
