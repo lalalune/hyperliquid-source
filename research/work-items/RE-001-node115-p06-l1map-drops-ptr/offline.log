@@ -102,12 +102,12 @@ diff -r research/work-items/RE-001-i3906-foundation-l1map-drops-wave2/crate/lib/
 > }
 > 
 + (cd research/work-items/RE-001-node115-p06-l1map-drops-ptr/crate && CARGO_INCREMENTAL=0 RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offline --locked --target-dir $TMPDIR/l1p)
-    Finished `release` profile [optimized] target(s) in 0.04s
+    Finished `release` profile [optimized] target(s) in 3.25s
 + python3 research/work-items/RE-001-node115-p06-l1map-drops-ptr/census.py --packet research/work-items/RE-001-node115-p06-l1map-drops-ptr --write $TMPDIR/l1p/release/deps
-('foundation', 'rust-core') 19 5236
-windows 19 bytes 5236 {}
+('foundation', 'rust-core') 18 4971
+windows 18 bytes 4971 {}
 + python3 research/work-items/RE-001-node115-p06-l1map-drops-ptr/census.py --packet research/work-items/RE-001-node115-p06-l1map-drops-ptr --register
-registered research/byte-windows/p06-l1map-drops-ptr.json 19 windows
+registered research/byte-windows/p06-l1map-drops-ptr.json 18 windows
 + python3 research/work-items/RE-001-node115-p06-l1map-drops-ptr/census.py --packet research/work-items/RE-001-node115-p06-l1map-drops-ptr --verify --rebuild $TMPDIR/l1p/release/deps
-verified 19 windows 5236 bytes 4754 raw-equal
+verified 18 windows 4971 bytes 4515 raw-equal
 + overlaps.py (must print nothing)

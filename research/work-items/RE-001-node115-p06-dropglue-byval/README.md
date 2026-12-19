@@ -20,10 +20,10 @@ similarity 0.95 to 0.99). What is the remaining difference, and does rustc 1.95.
   the RE-002 type list plus `L1<u64, O<n, w>>` for n = 5, 12, 16.
 - `match.py --match` (the RE-002 matcher, with its own window prefix and shard) compares every uncompared FDE of 40
   bytes or more with every compiled body of its length, with the same reference checks (imports, allocator, jump
-  tables, `io::Error` drop family, `dying_next` node sizes). Result: 10 windows, 3,701 bytes equal outside the
-  four-byte relocation fields, 3,386 bytes raw-equal, 8 distinct bodies, 0 refused. Three more extents
-  (0x3f25470, 0x3f32660, 0x3f37010) match the same way but were registered first by node115-json-row-result-drops
-  and are left to that entry.
+  tables, `io::Error` drop family, `dying_next` node sizes). Result: 9 windows, 3,391 bytes equal outside the
+  four-byte relocation fields, 3,103 bytes raw-equal, 7 distinct bodies, 0 refused. Four more extents
+  (0x3f25470, 0x3f32660, 0x3f37010; 0x3f1de30) match the same way but were registered first by
+  node115-json-row-result-drops and node115-fees-referrer-results and are left to those entries.
 - Row strides in the 0x3d0 band: 0x30, 0x68 and 0x88 (`u64` key and a 40, 96 or 128 byte value). The row-slice and
   IntoIter drops they call are registered under bridge vote-tracker labels, which suggests vote or signature row
   maps; that is not established here.

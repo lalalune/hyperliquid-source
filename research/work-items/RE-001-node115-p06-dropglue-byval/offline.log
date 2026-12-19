@@ -11,23 +11,23 @@ LLVM version: 22.1.2
     Finished `release` profile [optimized] target(s) in 1m 21s
 + python3 research/work-items/RE-001-node115-p06-dropglue-byval/match.py --match
 {
- "windows": 10,
- "bytes": 3701,
- "raw_equal_bytes": 3386,
- "distinct_bodies": 8,
+ "windows": 9,
+ "bytes": 3391,
+ "raw_equal_bytes": 3103,
+ "distinct_bodies": 7,
  "destinations": {
-  "allocator window": 30,
+  "allocator window": 26,
   "callee registered under another label": 26,
   "jump table equal": 1,
-  "plt import equal": 10,
-  "registered callee of the same family": 22
+  "plt import equal": 9,
+  "registered callee of the same family": 20
  },
  "refused_contradicted_reference": 0,
  "refused_bytes": 0
 }
-bodies.bin 6188934911d607f84d7e7b24c1474e96ec8dadb5679e8f4d2c147ed8680a07bf
+bodies.bin 5553632ea57916b1e559ce3a07130ceae8d1d88401e40d2d6579dac60e07d74d
 + python3 research/work-items/RE-001-node115-p06-dropglue-byval/match.py --register
-registered 10
+registered 9
 + python3 research/work-items/RE-001-node115-p06-dropglue-byval/match.py --check
-rechecked 10 windows 3701 bytes
-+ overlaps.py (node115 overlap check, must print nothing)
+rechecked 9 windows 3391 bytes
++ overlaps.py (must print nothing)

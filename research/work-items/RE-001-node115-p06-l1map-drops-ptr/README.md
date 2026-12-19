@@ -24,8 +24,9 @@ stride differs too. Can the wave2 templates produce them?
 
 ## Observations
 
-- 19 windows, 5,236 bytes equal outside relocation fields, 4,754 bytes raw-equal, none refused.
-- 16 of them are in 0x30051b0..0x30239f0 with the pointer ABI; three (0x2de9ee0, 0x2dee930, 0x2df54f0, 302 bytes)
+- 18 windows, 4,971 bytes equal outside relocation fields, 4,515 bytes raw-equal, none refused. 0x30134a0 matches
+  the same way but was registered first by node115-fees-referrer-map-result-30134a0 and is left to that entry.
+- 15 of them are in 0x30051b0..0x30239f0 with the pointer ABI; three (0x2de9ee0, 0x2dee930, 0x2df54f0, 302 bytes)
   come from unchanged wave2 templates and were uncompared until now.
 - Value sizes read off the matched templates: 32 to 152 bytes (`DropVal8<4>` to `DropVal8<19>`) with a zero-size
   key, i.e. the row is the value alone.
