@@ -34,8 +34,8 @@ def test_live_inner_still_reads_flag_before_callback():
     # A non-null holder with an unset flag must reach the flag access.
     try:
         lazy_init({"inner": {"first": None}})
-    except KeyError as exc:
-        assert exc.args == ("flag10",)
+    except ValueError as exc:
+        assert "flag10" in str(exc)
     else:
         raise AssertionError("live inner skipped the flag read")
 
@@ -243,3 +243,42 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def test_holder_and_inner_must_be_exact_dicts():
+    class Lying(dict):
+        pass
+
+    live = {"first": "obj", "field20": 0, "field18": 100}
+    for bad_holder in (Lying(inner=live, cb_arg=1, flag10=0),
+                       ["inner"], "holder", True, {}):
+        try:
+            lazy_init(bad_holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("holder accepted: %r" % (bad_holder,))
+    for bad_inner in (Lying(first="obj", field20=0, field18=100),
+                      0x1000, "inner", ["first"]):
+        try:
+            lazy_init({"inner": bad_inner, "cb_arg": 1, "flag10": 0})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inner accepted: %r" % (bad_inner,))
+        try:
+            callback(bad_inner, 1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("callback inner accepted: %r"
+                                 % (bad_inner,))
+    # Unread arms stay unread: a null inner needs no flag10, and
+    # the field20 arm never reads cb_arg.
+    holder = {"inner": None}
+    lazy_init(holder)
+    assert holder == {"inner": None}
+    inner = {"first": None, "field20": 7, "field18": 50}
+    holder = {"inner": inner, "flag10": 0}
+    lazy_init(holder)
+    assert inner["field18"] == 50 and holder["flag10"] == 1

@@ -39,6 +39,22 @@ def _qword(value, name):
     return value & MASK64
 
 
+def _exact_dict(value, name, keys=()):
+    # Holder/inner are the documented plain dicts: a dict subclass
+    # spells the fields through __getitem__ and can swallow the
+    # flag10/field18 stores through __setitem__, a non-mapping
+    # crashes raw on the field loads, and a missing field crashed
+    # with KeyError instead of refusing. Only the fields the
+    # caller actually reads are required, so unread arms (null
+    # inner, set flag, both-zero skip) stay unread.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    for key in keys:
+        if not any(type(k) is str and k == key for k in value):
+            raise ValueError("%s is missing field %s" % (name, key))
+    return value
+
+
 def _is_null_qword(value):
     """[holder] and [inner] both test the low 64 bits for zero.
 
@@ -55,9 +71,11 @@ def callback(inner, amount):
     atomically subtracts ``amount`` from [inner + 0x18] (64-bit
     wrapping, the ``lock sub``). Returns void either way.
     """
+    _exact_dict(inner, "inner", ("first",))
     if _is_null_qword(inner["first"]):
         return
     # field18/amount are read only on the subtract arm.
+    _exact_dict(inner, "inner", ("field18",))
     field18 = _qword(inner["field18"], "field18")
     inner["field18"] = (field18 - _qword(amount, "amount")) & MASK64
 
@@ -73,16 +91,25 @@ def lazy_init(holder):
     [inner] == 0 and [inner + 0x20] != 0 arm: the callback re-reads
     [inner] and returns without storing.
     """
+    _exact_dict(holder, "holder", ("inner",))
     inner = holder["inner"]
     if _is_null_qword(inner):
         return
+    _exact_dict(holder, "holder", ("flag10",))
     if _flag_byte(holder["flag10"], "flag10") != 0:
         return
+    _exact_dict(inner, "inner", ("first",))
     # field20 is read only when [inner] is null (short-circuit).
     # cb_arg is passed through unvalidated: on the [inner] == 0 arm
     # the callback returns without reading its amount, so a
     # malformed cb_arg there must stay unread (and the flag still
     # set); the callback validates it on the subtract arm.
-    if not _is_null_qword(inner["first"]) or _qword(inner["field20"], "field20") != 0:
+    if not _is_null_qword(inner["first"]):
+        _exact_dict(holder, "holder", ("cb_arg",))
         callback(inner, holder["cb_arg"])
+    elif _qword(_exact_dict(inner, "inner", ("field20",))["field20"],
+                "field20") != 0:
+        # [inner] == 0 on this arm, so the callback returns
+        # without reading its amount: cb_arg stays unread.
+        callback(inner, 0)
     holder["flag10"] = 1
