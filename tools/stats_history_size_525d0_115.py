@@ -62,11 +62,33 @@ def _exact(value, name):
     return value & MASK64
 
 
+def _exact_items(value, kind, name):
+    """Exact list/tuple of exact modelled items, copied.
+
+    list() alone walks a dict's keys, a string's characters or
+    a generator, and a fake slice/entry spelling the attribute
+    the walk reads feeds its own value into the estimate.
+    """
+    if type(value) not in (list, tuple):
+        raise ValueError("%s must be an exact list/tuple" % name)
+    items = list(value)
+    for item in items:
+        if type(item) is not kind:
+            raise ValueError("%s must hold exact %s items"
+                             % (name, kind.__name__))
+    return items
+
+
 class Entry:
     """One entry of a slice's embedded map: a key string."""
 
     def __init__(self, sso, capacity=0):
-        self.sso = bool(sso)
+        # The SSO test is the data-pointer compare, a boolean
+        # fact: "false"/1 must not spell the inline arm (and
+        # skip the capacity read) by truthiness.
+        if type(sso) is not bool:
+            raise ValueError("sso must be an exact bool")
+        self.sso = sso
         if not self.sso:
             if type(capacity) is not int or capacity < 0:
                 raise ValueError("heap capacity must be a non-negative int")
@@ -77,6 +99,11 @@ class Entry:
             self.capacity = None
 
     def contribution(self):
+        # Re-read the arm exactly: an sso replaced after
+        # construction must not select the SSO constant (and
+        # leave capacity unread) by truthiness.
+        if type(self.sso) is not bool:
+            raise ValueError("sso must be an exact bool")
         if self.sso:
             return SSO_ENTRY
         # mov 0x30(%rdi),%rax / lea 0x28(%rbx,%rax,1),%rbx at
@@ -93,14 +120,34 @@ class Slice:
     """One outer node: an ordered list of inner entries."""
 
     def __init__(self, entries=()):
-        self.entries = list(entries)
+        self.entries = _exact_items(entries, Entry, "entries")
 
 
 class History:
     """The history object: outer nodes in key order, oldest first."""
 
     def __init__(self, slices=()):
-        self.slices = list(slices)
+        self.slices = _exact_items(slices, Slice, "slices")
+
+
+def _check_history(history, all_entries=False):
+    """Re-read the modelled shapes before any walk or erase.
+
+    The slice count is the length of the stored list, so a
+    slices container replaced after construction (a dict, a
+    string, fake slices) otherwise spells the count and the
+    oldest slice. Only the oldest slice's entries are walked
+    by the size routine, so other slices' entries stay unread
+    unless all_entries (the trim consumer, where every slice
+    becomes the oldest in turn).
+    """
+    if type(history) is not History:
+        raise ValueError("history must be an exact History")
+    slices = _exact_items(history.slices, Slice, "slices")
+    walked = slices if all_entries else slices[:1]
+    for slice_ in walked:
+        _exact_items(slice_.entries, Entry, "entries")
+    return slices
 
     @property
     def slice_count(self):
@@ -109,10 +156,11 @@ class History:
 
 def oldest_slice_sum(history):
     """56 plus the per-entry sum over the oldest slice's entries."""
-    if not history.slices:
+    slices = _check_history(history)
+    if not slices:
         return BASE_PER_SLICE
     total = BASE_PER_SLICE
-    for entry in history.slices[0].entries:
+    for entry in slices[0].entries:
         # add $0x37,%rbx (0x5d5263d) and the heap lea above both
         # accumulate in the qword %rbx, wrapping mod 2**64.
         total = (total + entry.contribution()) & MASK64
@@ -121,7 +169,7 @@ def oldest_slice_sum(history):
 
 def stats_history_size(history):
     """The routine's return value, exactly as the binary computes it."""
-    count = history.slice_count
+    count = len(_check_history(history))
     if count == 0:
         return EMPTY_RESULT
     # mov %rbp,%rax / imul %rbx,%rax at 0x5d52628/0x5d5262b:
@@ -146,7 +194,11 @@ def trim_history(history, limit):
     the estimate exceeds limit and slices remain, Post-GC log.
     Returns the two log lines; history is mutated in place."""
     # The limit is a qword bound: validate before logging/erasing.
+    # Every slice becomes the oldest as the loop erases, so
+    # validate all entries up front: a malformed later slice
+    # otherwise raises only after earlier slices are erased.
     limit = _exact(limit, "limit")
+    _check_history(history, all_entries=True)
     lines = [pre_gc_log_line(history)]
     while history.slices and stats_history_size(history) > limit:
         history.slices.pop(0)
