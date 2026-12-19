@@ -26,14 +26,28 @@ def _u64(value, label):
     return value & MASK64
 
 
+def _exact_obj(obj, offsets):
+    # The object is the documented plain dict keyed by field
+    # offset: a dict subclass spells the field it yields through
+    # __contains__/__getitem__, a list/string crashes raw on the
+    # membership read, and a float key (216.0) hash-equals offset
+    # 0xd8 without being it, so the store would land under a key
+    # no field read names.
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict")
+    for offset in offsets:
+        if not any(type(key) is int and key == offset for key in obj):
+            raise ValueError("obj is missing field %#x" % offset)
+    return obj
+
+
 def advance_past(obj, value):
     """Apply the 0x5f6f400 rule to a mapping keyed by field offset.
 
     Raises ValueError when field 0xd8 is absent, so a caller cannot
     silently model a partially known object.
     """
-    if 0xD8 not in obj:
-        raise ValueError("obj is missing field 0xd8")
+    _exact_obj(obj, (0xD8,))
     value = _u64(value, "value")
     if value >= _u64(obj[0xD8], "field 0xd8"):
         obj[0xD8] = (value + 1) & MASK64
@@ -45,8 +59,7 @@ def max_store(obj, value):
     Raises ValueError when field 0xe0 is absent, so a caller cannot
     silently model a partially known object.
     """
-    if 0xE0 not in obj:
-        raise ValueError("obj is missing field 0xe0")
+    _exact_obj(obj, (0xE0,))
     value = _u64(value, "value")
     if _u64(obj[0xE0], "field 0xe0") < value:
         obj[0xE0] = value
@@ -60,10 +73,7 @@ def shared_caller_sequence(obj, value_max, value_adv1, value_adv2):
     # Validate both fields and all three values before the first
     # store, so a refusal leaves the object untouched instead of
     # applying the max-store and first advance first.
-    if 0xD8 not in obj:
-        raise ValueError("obj is missing field 0xd8")
-    if 0xE0 not in obj:
-        raise ValueError("obj is missing field 0xe0")
+    _exact_obj(obj, (0xD8, 0xE0))
     _u64(obj[0xD8], "field 0xd8")
     _u64(obj[0xE0], "field 0xe0")
     _u64(value_max, "value")
