@@ -15,22 +15,22 @@ name = "tokio"
 version = "1.53.1"
 
 $ rm -rf $TMPDIR/tc-target; CARGO_TARGET_DIR=$TMPDIR/tc-target RUSTFLAGS='-C save-temps' CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-002-i3929-p01-tokio-task-core/harness/Cargo.toml 2>&1 | tail -1
-    Finished `release` profile [optimized] target(s) in 28.59s
+    Finished `release` profile [optimized] target(s) in 25.83s
 
 $ (cd research/work-items/RE-002-i3929-p01-tokio-task-core && python3 match.py --generate $TMPDIR/tc-target/release/deps --packet . | tail -1)
-6 windows, 2378 bytes, 2070 raw-equal bytes, 0 raw-equal windows, 5 distinct bodies, references {"callee-differs": 3, "callee-equal": 46, "callee-not-in-build": 14, "data-equal": 2, "data-not-in-build": 7, "import-equal": 3, "location-equal-below-crate": 2, "tls": 2}
+8 windows, 4219 bytes, 3593 raw-equal bytes, 0 raw-equal windows, 7 distinct bodies, references {"callee-differs": 7, "callee-equal": 82, "callee-not-in-build": 14, "data-equal": 18, "data-not-in-build": 7, "import-equal": 3, "location-equal-below-crate": 14, "tls": 14, "zero-data": 4}
 
 $ (cd research/work-items/RE-002-i3929-p01-tokio-task-core && python3 match.py --packet . | tail -1)
-6 windows, 2378 bytes, 2070 raw-equal bytes, 0 raw-equal windows, 5 distinct bodies, references {"callee-differs": 3, "callee-equal": 46, "callee-not-in-build": 14, "data-equal": 2, "data-not-in-build": 7, "import-equal": 3, "location-equal-below-crate": 2, "tls": 2}
+8 windows, 4219 bytes, 3593 raw-equal bytes, 0 raw-equal windows, 7 distinct bodies, references {"callee-differs": 7, "callee-equal": 82, "callee-not-in-build": 14, "data-equal": 18, "data-not-in-build": 7, "import-equal": 3, "location-equal-below-crate": 14, "tls": 14, "zero-data": 4}
 
 $ # control: the same harness with tokio features rt-multi-thread, sync and time instead of full (copy in $TMPDIR/tcc)
 $ rm -rf $TMPDIR/tcc $TMPDIR/tcc-target; cp -r research/work-items/RE-002-i3929-p01-tokio-task-core/harness $TMPDIR/tcc; sed -i 's/features = \["full"\]/features = ["rt-multi-thread", "sync", "time"]/' $TMPDIR/tcc/Cargo.toml $TMPDIR/tcc/carrier/Cargo.toml; grep -h features $TMPDIR/tcc/Cargo.toml $TMPDIR/tcc/carrier/Cargo.toml; CARGO_TARGET_DIR=$TMPDIR/tcc-target RUSTFLAGS='-C save-temps' CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --manifest-path $TMPDIR/tcc/Cargo.toml 2>&1 | tail -1
 tokio = { version = "=1.53.1", features = ["rt-multi-thread", "sync", "time"] }
 tokio = { version = "=1.53.1", features = ["rt-multi-thread", "sync", "time"] }
-    Finished `release` profile [optimized] target(s) in 20.89s
+    Finished `release` profile [optimized] target(s) in 35.44s
 
 $ (cd research/work-items/RE-002-i3929-p01-tokio-task-core && cp census.json bodies.bin $TMPDIR/ && python3 match.py --generate $TMPDIR/tcc-target/release/deps --packet . | tail -1; cp $TMPDIR/census.json $TMPDIR/bodies.bin .)
-6 windows, 2378 bytes, 2070 raw-equal bytes, 0 raw-equal windows, 5 distinct bodies, references {"callee-differs": 8, "callee-equal": 41, "callee-not-in-build": 14, "data-equal": 2, "data-not-in-build": 7, "import-equal": 3, "location-equal-below-crate": 2, "tls": 2}
+8 windows, 4219 bytes, 3593 raw-equal bytes, 0 raw-equal windows, 7 distinct bodies, references {"callee-differs": 10, "callee-equal": 79, "callee-not-in-build": 14, "data-equal": 18, "data-not-in-build": 7, "import-equal": 3, "location-equal-below-crate": 14, "tls": 14, "zero-data": 4}
 
 $ # still unmatched: raw::dealloc pair 0x15e3f00/0x15e55f0 (339 B; this build has 372 B bodies)
 $ python3 research/work-items/RE-002-i3929-p01-tokio-task-core/near.py $TMPDIR/tc-target/release/deps 0x15e3f00:339,0x15e55f0:339 | cut -c1-160
@@ -39,7 +39,7 @@ $ python3 research/work-items/RE-002-i3929-p01-tokio-task-core/near.py $TMPDIR/t
 0x15e55f0 339 [(0.954, 372, '_ZN5tokio7runtime4task3raw7dealloc17hb23cfda5c264fc70E', 'cd447a00f78c688b-cgu.03.rcgu.o'), (0.954, 372, '_ZN5tokio7runtime4task3ra
 
 $ python3 tools/register_census_delta.py research/work-items/RE-002-i3929-p01-tokio-task-core
-registered 6 windows from research/work-items/RE-002-i3929-p01-tokio-task-core
+registered 8 windows from research/work-items/RE-002-i3929-p01-tokio-task-core
 
 $ overlaps.py
 

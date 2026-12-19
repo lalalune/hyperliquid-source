@@ -359,7 +359,7 @@ def scan(conf, t, sizes, objects, follow, best, refused):
                 continue
             rels, name = o.rels(sec), sorted(names)[0]
             rule = owner(conf, name)
-            if rule is None or any(k not in (*PCREL, 19, 22) for _, k, _, _ in rels):
+            if rule is None or any(k not in (*PCREL, 19, 22, 23) for _, k, _, _ in rels):
                 continue
             if len(b) - 4 * len(rels) < conf.get("min_unmasked", 20):
                 continue
@@ -373,7 +373,7 @@ def scan(conf, t, sizes, objects, follow, best, refused):
                     res = compare(b, tgt, rows)
                 except ValueError:
                     continue
-                if not res["relocation_qualified"]:
+                if not res["relocation_qualified"] or not local_exec_consistent(tgt, rels):
                     continue
                 stops = [i.address + i.size for i in DISASM.disasm(b, 0)]
                 follow.paths = set()
@@ -387,6 +387,15 @@ def scan(conf, t, sizes, objects, follow, best, refused):
                         refused[a] = (rank, name, [r for r in refs if r[2].split(":")[0] in BAD][:3])
                 elif a not in best or rank < best[a][0]:
                     best[a] = (rank, name, rule, b, rows, refs, res, o.build + "/" + o.name, count)
+
+
+def local_exec_consistent(target, rels):
+    """R_X86_64_TPOFF32 fields naming one symbol and addend must hold one thread-pointer offset in the target."""
+    seen = dict()
+    for off, kind, add, sym in rels:
+        if kind == 23 and seen.setdefault((sym, add), target[off:off + 4]) != target[off:off + 4]:
+            return False
+    return True
 
 
 def listing(refs):
@@ -451,6 +460,11 @@ def verify(here, target=None):
         assert res["relocation_qualified"] and res["raw_equal_bytes"] == r["raw_equal_bytes"], hex(a)
         assert owner(conf, r["source_symbol"])["crate"] == r["crate"]
         assert not any(r["reference_status"].get(k) for k in BAD)
+        tpoff = dict()
+        for row, (name, _, _) in zip(r["relocations"], r["references"], strict=True):
+            if row["kind"] == 23:
+                field = tgt[row["offset"]:row["offset"] + 4]
+                assert tpoff.setdefault((name, row["addend"]), field) == field, (hex(a), row)
         for row, (_, dest, _) in zip(r["relocations"], r["references"], strict=True):
             if dest is None or row["kind"] not in PCREL:
                 continue
