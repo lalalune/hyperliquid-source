@@ -41,6 +41,7 @@ mod usd;
 pub mod user_vaults;
 mod vault_address;
 mod validators;
+pub mod wallet;
 pub mod wiring;
 
 pub use action_dispatch;

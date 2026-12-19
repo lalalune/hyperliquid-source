@@ -194,6 +194,10 @@ fn main() -> ExitCode {
                         }
                     }
                 }
+                Subcommand::PrintAddress => {
+                    hl_node::wallet::print_address(cmd.key.as_deref());
+                    ExitCode::SUCCESS
+                }
                 other => {
                     eprintln!(
                         "hl-node: validated arguments for {} (chain={}); offline execution only — live network/signing actions are disabled",

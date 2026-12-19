@@ -40,6 +40,8 @@ node115-position-transition = { path = "../node115-position-transition" }
 node115-quantity-source = { path = "../node115-quantity-source" }
 node115-staking = { path = "../node115-staking" }
 node115-startup-output = { path = "../node115-startup-output" }
+# print-address derives the address of its key (RE-012-i11358-print-address).
+secp256k1 = { path = "../node115-consensus/vendor/secp256k1-0.29.0" }
 serde = { path = "../node-runtime/vendor/serde-1.0.229", features = ["derive"] }
 serde_json = { path = "../global-constants/vendor/serde_json-1.0.152" }
 vaults = { path = "../vaults" }
