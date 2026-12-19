@@ -125,6 +125,23 @@ p2_noflag = PatternEntry("1://test", [], flag=0)
 check(p2_noflag.matches("1://test"),
       "empty-vector exact match ignores the flag byte")
 
+# The +0x48 flag is one byte: 0x100 reads as 0 (equal-length match
+# refused), 0x101 reads as 1, and a wide value stored after
+# construction is still read at byte width. Bool refuses.
+check(not PatternEntry("CTR", [("://test", 2)], flag=256).matches("CTR"),
+      "flag 256 reads as zero byte")
+check(PatternEntry("CTR", [("://test", 2)], flag=257).matches("CTR"),
+      "flag 257 reads as one")
+p_wide = PatternEntry("CTR", [("://test", 2)], flag=1)
+p_wide.flag = 256
+check(not p_wide.matches("CTR"), "mutated wide flag reads as zero byte")
+try:
+    PatternEntry("CTR", [("://test", 2)], flag=True)
+except ValueError:
+    CHECKS[0] += 1
+else:
+    raise AssertionError("bool flag raises")
+
 # Entry 3: pattern ROT13, element (':', mode 3).  Matches the exact
 # pattern, and ROT13:<digits> (element at pos, mode-3 tail needs
 # digits after an optional '-').
