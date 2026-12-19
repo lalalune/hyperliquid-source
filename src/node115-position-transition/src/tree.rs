@@ -271,9 +271,15 @@ fn split_path(
             return Err(InvalidImage);
         }
         for i in 0..=n {
-            let child = word(data, CHILDREN + 8 * i).ok_or(InvalidImage)? as usize;
+            let child = usize::try_from(word(data, CHILDREN + 8 * i).ok_or(InvalidImage)?)
+                .map_err(|_| InvalidImage)?;
             let size = if level == 0 { CHILDREN } else { INTERNAL };
-            if child == 0 || child > image.len() - size {
+            if child == 0
+                || child == parent
+                || child > image.len() - size
+                || word(image, child + PARENT) != Some(parent as u64)
+                || edge_index(image, child) != i
+            {
                 return Err(InvalidImage);
             }
         }
@@ -641,7 +647,8 @@ pub fn merge_snapshot(image: &[u8]) -> Result<Vec<u8>, UpdateError> {
     if height >= 64 {
         return Err(InvalidImage);
     }
-    let (root, total) = clone_branch(image, word(image, 8).unwrap() as usize, height, &mut out)
+    let root_src = usize::try_from(word(image, 8).unwrap()).map_err(|_| InvalidImage)?;
+    let (root, total) = clone_branch(image, root_src, height, 0, 0, &mut out)
         .ok_or(InvalidImage)?;
     out[8..16].copy_from_slice(&root.to_le_bytes());
     out[16..24].copy_from_slice(&height.to_le_bytes());
@@ -653,18 +660,23 @@ fn clone_branch(
     image: &[u8],
     source: usize,
     height: usize,
+    parent: usize,
+    expected_edge: usize,
     out: &mut Vec<u8>,
 ) -> Option<(usize, usize)> {
     let size = if height == 0 { CHILDREN } else { INTERNAL };
     let data = image.get(source..)?.get(..size)?;
-    let n = length(data)?;
-    if source < 40 {
+    if source < 40
+        || word(data, PARENT)? != parent as u64
+        || (parent != 0 && edge_index(image, source) != expected_edge)
+    {
         return None;
     }
-    let child = |i| Some(word(data, CHILDREN + 8 * i)? as usize);
+    let n = length(data)?;
+    let child = |i| usize::try_from(word(data, CHILDREN + 8 * i)?).ok();
     // The left branch returns before the internal allocation at 0x39256f7.
     let first = if height > 0 {
-        Some(clone_branch(image, child(0)?, height - 1, out)?)
+        Some(clone_branch(image, child(0)?, height - 1, source, 0, out)?)
     } else {
         None
     };
@@ -684,7 +696,8 @@ fn clone_branch(
         link_child(out, node, 0, left);
         total += count;
         for edge in 1..=n {
-            let (right, count) = clone_branch(image, child(edge)?, height - 1, out)?;
+            let (right, count) =
+                clone_branch(image, child(edge)?, height - 1, source, edge, out)?;
             link_child(out, node, edge, right);
             total += count;
         }
@@ -957,4 +970,49 @@ impl SourceCursor {
         self.slot += 1;
         Some((key, row))
     }
+}
+
+#[cfg(test)]
+#[test]
+fn split_rejects_corrupted_sibling_backlink_before_mutation() {
+    let mut image = vec![0; 32];
+    for key in 0..88 {
+        upsert_growing(&mut image, 8, key, [0; 64]).unwrap();
+    }
+    let root = word(&image, 8).unwrap() as usize;
+    // Corrupt sibling slot 7 of the full root to self-reference `root`.
+    let slot = root + CHILDREN + 7 * 8;
+    image[slot..slot + 8].copy_from_slice(&(root as u64).to_le_bytes());
+    let before = image.clone();
+    assert_eq!(
+        upsert_growing(&mut image, 8, 88, [0; 64]),
+        Err(UpdateError::InvalidImage)
+    );
+    assert_eq!(image, before);
+}
+
+#[cfg(test)]
+#[test]
+fn merge_snapshot_rejects_aliased_children_and_corrupted_backlinks() {
+    let rows: Vec<_> = (0..12).map(|k| (k, [0; 64])).collect();
+    let image = bulk_from_sorted(&rows, 0).unwrap();
+    let root = word(&image, 8).unwrap() as usize;
+    let left = word(&image, root + CHILDREN).unwrap() as usize;
+
+    // Duplicate child edge: root.CHILDREN[1] aliases root.CHILDREN[0] (whose EDGE is 0, not 1).
+    let mut dag = image.clone();
+    let slot1 = root + CHILDREN + 8;
+    dag[slot1..slot1 + 8].copy_from_slice(&(left as u64).to_le_bytes());
+    assert_eq!(consume_order(&dag, |_| {}), Err(UpdateError::InvalidImage));
+    assert_eq!(merge_snapshot(&dag), Err(UpdateError::InvalidImage));
+
+    // Corrupted root parent pointer.
+    let mut bad_root_parent = image.clone();
+    bad_root_parent[root + PARENT..root + PARENT + 8].copy_from_slice(&1u64.to_le_bytes());
+    assert_eq!(merge_snapshot(&bad_root_parent), Err(UpdateError::InvalidImage));
+
+    // Corrupted child parent pointer.
+    let mut bad_child_parent = image;
+    bad_child_parent[left + PARENT..left + PARENT + 8].copy_from_slice(&99u64.to_le_bytes());
+    assert_eq!(merge_snapshot(&bad_child_parent), Err(UpdateError::InvalidImage));
 }
