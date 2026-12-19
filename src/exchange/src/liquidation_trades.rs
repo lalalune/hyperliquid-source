@@ -104,7 +104,14 @@ impl Market<'_> {
         }
         self.token(token)?;
         let pairs = &self.spot.meta.universe;
-        for &pair in &self.spot.token_spots[token as usize] {
+        let listed = usize::try_from(token)
+            .ok()
+            .and_then(|at| self.spot.token_spots.get(at))
+            .ok_or(MetaError::SpotTokenOutOfBounds {
+                token,
+                len: self.spot.token_spots.len(),
+            })?;
+        for &pair in listed {
             let row = pairs.get(pair).ok_or(MetaError::SpotPairOutOfBounds {
                 pair: pair as u64,
                 len: pairs.len(),
