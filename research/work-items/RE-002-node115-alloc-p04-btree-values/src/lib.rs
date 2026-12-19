@@ -88,8 +88,8 @@ fn from_sorted_rows<K: Ord, V>(rows: Vec<(K, V)>) -> L1Map<K, V> {
 
 mod call {
     use super::*;
-    pub fn tree_remove<K: Ord, V>(tree: &mut BTreeMap<K, V>, key: &K) -> Option<V> {
-        tree.remove(key)
+    pub fn tree_retain<K: Ord, V>(tree: &mut BTreeMap<K, V>, keep: fn(&K, &mut V) -> bool) {
+        tree.retain(keep)
     }
     pub fn tree_entry<K: Ord, V>(tree: &mut BTreeMap<K, V>, key: K, value: V) -> *mut V {
         tree.entry(key).or_insert(value)
@@ -152,10 +152,10 @@ pub fn builds() {
     }
 }
 
-/// Entry and removal callers for the sender row, so that the insertion and removal stay separate functions as in the node.
+/// Entry and retain callers for the sender row, so that insertion and removal stay separate functions as in the node.
 pub fn entries() {
     black_box(call::tree_entry::<Bytes<20>, Two<tokio::sync::mpsc::Sender<u64>, [u32; 2]>> as *const ());
-    black_box(call::tree_remove::<Bytes<20>, Two<tokio::sync::mpsc::Sender<u64>, [u32; 2]>> as *const ());
+    black_box(call::tree_retain::<Bytes<20>, Two<tokio::sync::mpsc::Sender<u64>, [u32; 2]>> as *const ());
 }
 
 pub fn keep() {

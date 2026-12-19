@@ -25,7 +25,7 @@ spec.loader.exec_module(ops)
 rows = ops.rows
 # The library, and the probe binary that names functions whose types all come from the standard library.
 CRATE = re.compile(r'(?:18btree_owned_values|24btree_owned_values_probe)')
-FAMILY = re.compile(r'(?<!\d)(?:16(?=insert_recursing)|9(?=bulk_push)|12(?=insert_entry)|4(?=drop)|18(?=remove_kv_tracking))(insert_recursing|bulk_push|insert_entry|drop|remove_kv_tracking)(?!_)')
+FAMILY = re.compile(r'(?<!\d)(?:16(?=insert_recursing)|9(?=bulk_push)|12(?=insert_entry)|4(?=drop)|18(?=remove_kv_tracking)|14(?=remove_leaf_kv))(insert_recursing|bulk_push|insert_entry|drop|remove_kv_tracking|remove_leaf_kv)(?!_)')
 # `limit70` lowers one LLVM ThinLTO threshold (the default is 100). It is not a setting known from the node.
 BUILDS = {'default': '', 'limit70': ' -Cllvm-args=-import-instr-limit=70'}
 
