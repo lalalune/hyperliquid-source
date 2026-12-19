@@ -1,0 +1,1354 @@
+{
+ "cases": [
+  {
+   "case": "unknown_validator",
+   "convert": "2",
+   "converted": [],
+   "displayed": [],
+   "fmt_writes": [
+    "RPC request error: BUG: unknown validator: H160(2222222222222222222222222222222222222207)"
+   ],
+   "lock_byte_after": 0,
+   "output": {
+    "status": "R",
+    "tag": "0x13",
+    "text": "RPC request error: BUG: unknown validator: H160(2222222222222222222222222222222222222207)",
+    "words": [
+     "0x59",
+     "0x600040050",
+     "0x59",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0"
+    ]
+   },
+   "polls": [
+    "R"
+   ],
+   "records": [
+    {
+     "flag": 2,
+     "label": "Peer response",
+     "last_hash": "",
+     "lock_byte": 1,
+     "lock_object": 24,
+     "request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+     "validator": "2222222222222222222222222222222222222207",
+     "word": "&result (rsp+0x1658)",
+     "writer": "0x4e3dda0"
+    }
+   ],
+   "script": "",
+   "teardown": [
+    [
+     "exchange drop",
+     "0x1bc8",
+     "0x13"
+    ]
+   ]
+  },
+  {
+   "case": "connect_error",
+   "convert": "2",
+   "converted": [],
+   "displayed": [
+    [
+     "connect",
+     "scripted"
+    ]
+   ],
+   "fmt_writes": [
+    "RPC request error: <client error connect/scripted>"
+   ],
+   "lock_byte_after": 0,
+   "output": {
+    "status": "R",
+    "tag": "0x13",
+    "text": "RPC request error: <client error connect/scripted>",
+    "words": [
+     "0x32",
+     "0x600040090",
+     "0x32",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0"
+    ]
+   },
+   "polls": [
+    "R"
+   ],
+   "records": [
+    {
+     "flag": 2,
+     "label": "Peer response",
+     "last_hash": "",
+     "lock_byte": 1,
+     "lock_object": 24,
+     "request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+     "validator": "2222222222222222222222222222222222222207",
+     "word": "&result (rsp+0x1658)",
+     "writer": "0x4e3dda0"
+    }
+   ],
+   "script": "cx",
+   "teardown": [
+    [
+     "error drop"
+    ],
+    [
+     "description free",
+     101
+    ],
+    [
+     "exchange drop",
+     "0x1bc8",
+     "0x13"
+    ]
+   ]
+  },
+  {
+   "case": "connect_pending_then_ok",
+   "convert": "2",
+   "converted": [
+    [
+     "0x10",
+     "0x5151",
+     "0x2020",
+     "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667"
+    ]
+   ],
+   "displayed": [],
+   "fmt_writes": [],
+   "lock_byte_after": 0,
+   "output": {
+    "status": "R",
+    "tag": "0x2e",
+    "words": [
+     "0x2",
+     "0x6000401a0",
+     "0x2",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0"
+    ]
+   },
+   "polls": [
+    "P",
+    "R"
+   ],
+   "records": [
+    {
+     "flag": 1,
+     "label": "Peer response",
+     "last_hash": "0202020202020202020202020202020202020202020202020202020202020202",
+     "lock_byte": 1,
+     "lock_object": 24,
+     "request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+     "validator": "2222222222222222222222222222222222222207",
+     "word": "0x2",
+     "writer": "0x4e3dda0"
+    }
+   ],
+   "script": "cp|c;w9;r0000000d00726573706f6e736520626f6479;D",
+   "teardown": [
+    [
+     "stream drop",
+     "0x1d10",
+     0
+    ],
+    [
+     "description free",
+     101
+    ],
+    [
+     "exchange drop",
+     "0x1bc8",
+     "0x2e"
+    ]
+   ]
+  },
+  {
+   "case": "ok",
+   "convert": "2",
+   "converted": [
+    [
+     "0x10",
+     "0x5151",
+     "0x2020",
+     "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667"
+    ]
+   ],
+   "displayed": [],
+   "fmt_writes": [],
+   "lock_byte_after": 0,
+   "output": {
+    "status": "R",
+    "tag": "0x2e",
+    "words": [
+     "0x2",
+     "0x6000401a0",
+     "0x2",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0"
+    ]
+   },
+   "polls": [
+    "R"
+   ],
+   "records": [
+    {
+     "flag": 1,
+     "label": "Peer response",
+     "last_hash": "0202020202020202020202020202020202020202020202020202020202020202",
+     "lock_byte": 1,
+     "lock_object": 24,
+     "request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+     "validator": "2222222222222222222222222222222222222207",
+     "word": "0x2",
+     "writer": "0x4e3dda0"
+    }
+   ],
+   "script": "c;w9;r0000000d00726573706f6e736520626f6479;D",
+   "teardown": [
+    [
+     "stream drop",
+     "0x1d10",
+     0
+    ],
+    [
+     "description free",
+     101
+    ],
+    [
+     "exchange drop",
+     "0x1bc8",
+     "0x2e"
+    ]
+   ]
+  },
+  {
+   "case": "ok_split_read",
+   "convert": "2",
+   "converted": [
+    [
+     "0x10",
+     "0x5151",
+     "0x2020",
+     "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667"
+    ]
+   ],
+   "displayed": [],
+   "fmt_writes": [],
+   "lock_byte_after": 0,
+   "output": {
+    "status": "R",
+    "tag": "0x2e",
+    "words": [
+     "0x2",
+     "0x6000401a0",
+     "0x2",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0"
+    ]
+   },
+   "polls": [
+    "P",
+    "R"
+   ],
+   "records": [
+    {
+     "flag": 1,
+     "label": "Peer response",
+     "last_hash": "0202020202020202020202020202020202020202020202020202020202020202",
+     "lock_byte": 1,
+     "lock_object": 24,
+     "request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+     "validator": "2222222222222222222222222222222222222207",
+     "word": "0x2",
+     "writer": "0x4e3dda0"
+    }
+   ],
+   "script": "c;w9;r0000000d007265;rp|r73706f6e736520626f6479;D",
+   "teardown": [
+    [
+     "stream drop",
+     "0x1d10",
+     0
+    ],
+    [
+     "description free",
+     101
+    ],
+    [
+     "exchange drop",
+     "0x1bc8",
+     "0x2e"
+    ]
+   ]
+  },
+  {
+   "case": "ok_empty_body",
+   "convert": "2",
+   "converted": [
+    [
+     "0x10",
+     "0x5151",
+     "0x2020",
+     "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667"
+    ]
+   ],
+   "displayed": [],
+   "fmt_writes": [],
+   "lock_byte_after": 0,
+   "output": {
+    "status": "R",
+    "tag": "0x2e",
+    "words": [
+     "0x2",
+     "0x600040190",
+     "0x2",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0"
+    ]
+   },
+   "polls": [
+    "R"
+   ],
+   "records": [
+    {
+     "flag": 1,
+     "label": "Peer response",
+     "last_hash": "0202020202020202020202020202020202020202020202020202020202020202",
+     "lock_byte": 1,
+     "lock_object": 24,
+     "request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+     "validator": "2222222222222222222222222222222222222207",
+     "word": "0x2",
+     "writer": "0x4e3dda0"
+    }
+   ],
+   "script": "c;w9;r0000000000;D",
+   "teardown": [
+    [
+     "stream drop",
+     "0x1d10",
+     0
+    ],
+    [
+     "description free",
+     101
+    ],
+    [
+     "exchange drop",
+     "0x1bc8",
+     "0x2e"
+    ]
+   ]
+  },
+  {
+   "case": "ok_lz4_body",
+   "convert": "2",
+   "converted": [
+    [
+     "0x10",
+     "0x5151",
+     "0x2020",
+     "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667"
+    ]
+   ],
+   "displayed": [],
+   "fmt_writes": [],
+   "lock_byte_after": 0,
+   "output": {
+    "status": "R",
+    "tag": "0x2e",
+    "words": [
+     "0x2",
+     "0x6000401b0",
+     "0x2",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0"
+    ]
+   },
+   "polls": [
+    "R"
+   ],
+   "records": [
+    {
+     "flag": 1,
+     "label": "Peer response",
+     "last_hash": "0202020202020202020202020202020202020202020202020202020202020202",
+     "lock_byte": 1,
+     "lock_object": 24,
+     "request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+     "validator": "2222222222222222222222222222222222222207",
+     "word": "0x2",
+     "writer": "0x4e3dda0"
+    }
+   ],
+   "script": "c;w9;r00000010010b000000b068656c6c6f206672616d65;D",
+   "teardown": [
+    [
+     "stream drop",
+     "0x1d10",
+     0
+    ],
+    [
+     "description free",
+     101
+    ],
+    [
+     "exchange drop",
+     "0x1bc8",
+     "0x2e"
+    ]
+   ]
+  },
+  {
+   "case": "write_error",
+   "convert": "2",
+   "converted": [],
+   "displayed": [
+    [
+     "io",
+     "scripted"
+    ]
+   ],
+   "fmt_writes": [
+    "RPC request error: <client error io/scripted>"
+   ],
+   "lock_byte_after": 0,
+   "output": {
+    "status": "R",
+    "tag": "0x13",
+    "text": "RPC request error: <client error io/scripted>",
+    "words": [
+     "0x2d",
+     "0x600040130",
+     "0x2d",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0"
+    ]
+   },
+   "polls": [
+    "R"
+   ],
+   "records": [
+    {
+     "flag": 2,
+     "label": "Peer response",
+     "last_hash": "",
+     "lock_byte": 1,
+     "lock_object": 24,
+     "request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+     "validator": "2222222222222222222222222222222222222207",
+     "word": "&result (rsp+0x1658)",
+     "writer": "0x4e3dda0"
+    }
+   ],
+   "script": "c;wx",
+   "teardown": [
+    [
+     "error drop"
+    ],
+    [
+     "description free",
+     101
+    ],
+    [
+     "exchange drop",
+     "0x1bc8",
+     "0x13"
+    ]
+   ]
+  },
+  {
+   "case": "read_io_error",
+   "convert": "2",
+   "converted": [],
+   "displayed": [
+    [
+     "io",
+     "scripted"
+    ]
+   ],
+   "fmt_writes": [
+    "RPC request error: <client error io/scripted>"
+   ],
+   "lock_byte_after": 0,
+   "output": {
+    "status": "R",
+    "tag": "0x13",
+    "text": "RPC request error: <client error io/scripted>",
+    "words": [
+     "0x2d",
+     "0x6000401b0",
+     "0x2d",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0"
+    ]
+   },
+   "polls": [
+    "R"
+   ],
+   "records": [
+    {
+     "flag": 2,
+     "label": "Peer response",
+     "last_hash": "",
+     "lock_byte": 1,
+     "lock_object": 24,
+     "request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+     "validator": "2222222222222222222222222222222222222207",
+     "word": "&result (rsp+0x1658)",
+     "writer": "0x4e3dda0"
+    }
+   ],
+   "script": "c;w9;rx",
+   "teardown": [
+    [
+     "error drop"
+    ],
+    [
+     "description free",
+     101
+    ],
+    [
+     "exchange drop",
+     "0x1bc8",
+     "0x13"
+    ]
+   ]
+  },
+  {
+   "case": "read_eof",
+   "convert": "2",
+   "converted": [],
+   "displayed": [
+    [
+     "io",
+     "37",
+     "early eof"
+    ]
+   ],
+   "fmt_writes": [
+    "RPC request error: <client error io/37/early eof>"
+   ],
+   "lock_byte_after": 0,
+   "output": {
+    "status": "R",
+    "tag": "0x13",
+    "text": "RPC request error: <client error io/37/early eof>",
+    "words": [
+     "0x31",
+     "0x6000401b0",
+     "0x31",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0"
+    ]
+   },
+   "polls": [
+    "R"
+   ],
+   "records": [
+    {
+     "flag": 2,
+     "label": "Peer response",
+     "last_hash": "",
+     "lock_byte": 1,
+     "lock_object": 24,
+     "request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+     "validator": "2222222222222222222222222222222222222207",
+     "word": "&result (rsp+0x1658)",
+     "writer": "0x4e3dda0"
+    }
+   ],
+   "script": "c;w9;r0000;re",
+   "teardown": [
+    [
+     "error drop"
+    ],
+    [
+     "description free",
+     101
+    ],
+    [
+     "exchange drop",
+     "0x1bc8",
+     "0x13"
+    ]
+   ]
+  },
+  {
+   "case": "read_over_limit",
+   "convert": "2",
+   "converted": [],
+   "displayed": [
+    [
+     "message",
+     "tcp::read_bytes over limit @@ [len: 40000001] @ [max_len: 40000000]"
+    ]
+   ],
+   "fmt_writes": [
+    "RPC request error: tcp::read_bytes over limit @@ [len: 40000001] @ [max_len: 40000000]"
+   ],
+   "lock_byte_after": 0,
+   "output": {
+    "status": "R",
+    "tag": "0x13",
+    "text": "RPC request error: tcp::read_bytes over limit @@ [len: 40000001] @ [max_len: 40000000]",
+    "words": [
+     "0x56",
+     "0x600040230",
+     "0x56",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0"
+    ]
+   },
+   "polls": [
+    "R"
+   ],
+   "records": [
+    {
+     "flag": 2,
+     "label": "Peer response",
+     "last_hash": "",
+     "lock_byte": 1,
+     "lock_object": 24,
+     "request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+     "validator": "2222222222222222222222222222222222222207",
+     "word": "&result (rsp+0x1658)",
+     "writer": "0x4e3dda0"
+    }
+   ],
+   "script": "c;w9;r02625a0100",
+   "teardown": [
+    [
+     "error drop"
+    ],
+    [
+     "description free",
+     101
+    ],
+    [
+     "exchange drop",
+     "0x1bc8",
+     "0x13"
+    ]
+   ]
+  },
+  {
+   "case": "decode_error",
+   "convert": "2",
+   "converted": [],
+   "displayed": [
+    [
+     "decode",
+     "scripted"
+    ]
+   ],
+   "fmt_writes": [
+    "RPC request error: <client error decode/scripted>"
+   ],
+   "lock_byte_after": 0,
+   "output": {
+    "status": "R",
+    "tag": "0x13",
+    "text": "RPC request error: <client error decode/scripted>",
+    "words": [
+     "0x31",
+     "0x6000401c0",
+     "0x31",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0"
+    ]
+   },
+   "polls": [
+    "R"
+   ],
+   "records": [
+    {
+     "flag": 2,
+     "label": "Peer response",
+     "last_hash": "",
+     "lock_byte": 1,
+     "lock_object": 24,
+     "request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+     "validator": "2222222222222222222222222222222222222207",
+     "word": "&result (rsp+0x1658)",
+     "writer": "0x4e3dda0"
+    }
+   ],
+   "script": "c;w9;r0000000d00726573706f6e736520626f6479;Dx",
+   "teardown": [
+    [
+     "error drop"
+    ],
+    [
+     "description free",
+     101
+    ],
+    [
+     "exchange drop",
+     "0x1bc8",
+     "0x13"
+    ]
+   ]
+  },
+  {
+   "case": "read_deadline",
+   "convert": "2",
+   "converted": [],
+   "displayed": [
+    [
+     "message",
+     "lu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed"
+    ]
+   ],
+   "fmt_writes": [
+    "RPC request error: lu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed"
+   ],
+   "lock_byte_after": 0,
+   "output": {
+    "status": "R",
+    "tag": "0x13",
+    "text": "RPC request error: lu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed",
+    "words": [
+     "0xa9",
+     "0x6000402d0",
+     "0xa9",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0"
+    ]
+   },
+   "polls": [
+    "P",
+    "R"
+   ],
+   "records": [
+    {
+     "flag": 2,
+     "label": "Peer response",
+     "last_hash": "",
+     "lock_byte": 1,
+     "lock_object": 24,
+     "request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+     "validator": "2222222222222222222222222222222222222207",
+     "word": "&result (rsp+0x1658)",
+     "writer": "0x4e3dda0"
+    }
+   ],
+   "script": "c;w9;rp|Rrp",
+   "teardown": [
+    [
+     "error drop"
+    ],
+    [
+     "description free",
+     101
+    ],
+    [
+     "exchange drop",
+     "0x1bc8",
+     "0x13"
+    ]
+   ]
+  },
+  {
+   "case": "read_deadline_after_progress",
+   "convert": "2",
+   "converted": [],
+   "displayed": [
+    [
+     "message",
+     "lu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed"
+    ]
+   ],
+   "fmt_writes": [
+    "RPC request error: lu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed"
+   ],
+   "lock_byte_after": 0,
+   "output": {
+    "status": "R",
+    "tag": "0x13",
+    "text": "RPC request error: lu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed",
+    "words": [
+     "0xa9",
+     "0x6000402d0",
+     "0xa9",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0"
+    ]
+   },
+   "polls": [
+    "P",
+    "R"
+   ],
+   "records": [
+    {
+     "flag": 2,
+     "label": "Peer response",
+     "last_hash": "",
+     "lock_byte": 1,
+     "lock_object": 24,
+     "request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+     "validator": "2222222222222222222222222222222222222207",
+     "word": "&result (rsp+0x1658)",
+     "writer": "0x4e3dda0"
+    }
+   ],
+   "script": "c;w9;r000000;rp|Rrp",
+   "teardown": [
+    [
+     "error drop"
+    ],
+    [
+     "description free",
+     101
+    ],
+    [
+     "exchange drop",
+     "0x1bc8",
+     "0x13"
+    ]
+   ]
+  },
+  {
+   "case": "all_deadlines_in_read",
+   "convert": "2",
+   "converted": [],
+   "displayed": [
+    [
+     "message",
+     "lu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed"
+    ]
+   ],
+   "fmt_writes": [
+    "RPC request error: lu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed"
+   ],
+   "lock_byte_after": 0,
+   "output": {
+    "status": "R",
+    "tag": "0x13",
+    "text": "RPC request error: lu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed",
+    "words": [
+     "0xa9",
+     "0x6000402d0",
+     "0xa9",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0"
+    ]
+   },
+   "polls": [
+    "P",
+    "R"
+   ],
+   "records": [
+    {
+     "flag": 2,
+     "label": "Peer response",
+     "last_hash": "",
+     "lock_byte": 1,
+     "lock_object": 24,
+     "request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+     "validator": "2222222222222222222222222222222222222207",
+     "word": "&result (rsp+0x1658)",
+     "writer": "0x4e3dda0"
+    }
+   ],
+   "script": "c;w9;rp|Trp",
+   "teardown": [
+    [
+     "error drop"
+    ],
+    [
+     "description free",
+     101
+    ],
+    [
+     "exchange drop",
+     "0x1bc8",
+     "0x13"
+    ]
+   ]
+  },
+  {
+   "case": "exchange_deadline_in_read",
+   "convert": "2",
+   "converted": [],
+   "displayed": [
+    [
+     "message",
+     "lu::timeout ask_peer: deadline has elapsed"
+    ]
+   ],
+   "fmt_writes": [],
+   "lock_byte_after": 0,
+   "output": {
+    "status": "R",
+    "tag": "0x13",
+    "text": "lu::timeout ask_peer: deadline has elapsed",
+    "words": [
+     "0x2a",
+     "0x6000401c0",
+     "0x2a",
+     "0x7feffc878",
+     "0x64b80b8",
+     "0x60000020",
+     "0x2222222222222222",
+     "0x7222222"
+    ]
+   },
+   "polls": [
+    "P",
+    "R"
+   ],
+   "records": [
+    {
+     "label": "Peer timed out",
+     "lock_byte": 1,
+     "lock_object": 24,
+     "request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+     "validator": "2222222222222222222222222222222222222207",
+     "writer": "0x4e40220"
+    }
+   ],
+   "script": "c;w9;rp|Xrp",
+   "teardown": [
+    [
+     "exchange drop",
+     "0x1bc8",
+     "0x2f"
+    ],
+    [
+     "error drop"
+    ]
+   ]
+  },
+  {
+   "case": "write_deadline",
+   "convert": "2",
+   "converted": [],
+   "displayed": [
+    [
+     "message",
+     "lu::timeout TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed"
+    ]
+   ],
+   "fmt_writes": [
+    "RPC request error: lu::timeout TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed"
+   ],
+   "lock_byte_after": 0,
+   "output": {
+    "status": "R",
+    "tag": "0x13",
+    "text": "RPC request error: lu::timeout TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed",
+    "words": [
+     "0xaa",
+     "0x600040250",
+     "0xaa",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0"
+    ]
+   },
+   "polls": [
+    "P",
+    "R"
+   ],
+   "records": [
+    {
+     "flag": 2,
+     "label": "Peer response",
+     "last_hash": "",
+     "lock_byte": 1,
+     "lock_object": 24,
+     "request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+     "validator": "2222222222222222222222222222222222222207",
+     "word": "&result (rsp+0x1658)",
+     "writer": "0x4e3dda0"
+    }
+   ],
+   "script": "c;wp|Wwp",
+   "teardown": [
+    [
+     "error drop"
+    ],
+    [
+     "description free",
+     101
+    ],
+    [
+     "exchange drop",
+     "0x1bc8",
+     "0x13"
+    ]
+   ]
+  },
+  {
+   "case": "ok_converted_empty",
+   "convert": "0",
+   "converted": [
+    [
+     "0x10",
+     "0x5151",
+     "0x2020",
+     "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667"
+    ]
+   ],
+   "displayed": [],
+   "fmt_writes": [],
+   "lock_byte_after": 0,
+   "output": {
+    "status": "R",
+    "tag": "0x2e",
+    "words": [
+     "0x0",
+     "0x6000401a0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0"
+    ]
+   },
+   "polls": [
+    "R"
+   ],
+   "records": [
+    {
+     "flag": 0,
+     "label": "Peer response",
+     "last_hash": "",
+     "lock_byte": 1,
+     "lock_object": 24,
+     "request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+     "validator": "2222222222222222222222222222222222222207",
+     "word": "0x0",
+     "writer": "0x4e3dda0"
+    }
+   ],
+   "script": "c;w9;r0000000d00726573706f6e736520626f6479;D",
+   "teardown": [
+    [
+     "stream drop",
+     "0x1d10",
+     0
+    ],
+    [
+     "description free",
+     101
+    ],
+    [
+     "exchange drop",
+     "0x1bc8",
+     "0x2e"
+    ]
+   ]
+  },
+  {
+   "case": "ok_converted_none",
+   "convert": "none",
+   "converted": [
+    [
+     "0x10",
+     "0x5151",
+     "0x2020",
+     "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667"
+    ]
+   ],
+   "displayed": [],
+   "fmt_writes": [],
+   "lock_byte_after": 0,
+   "output": {
+    "status": "R",
+    "tag": "0x14",
+    "words": [
+     "0x8000000000000000",
+     "0x8000000000000000",
+     "0x60002298c",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0"
+    ]
+   },
+   "polls": [
+    "R"
+   ],
+   "records": [
+    {
+     "flag": 2,
+     "label": "Peer response",
+     "last_hash": "",
+     "lock_byte": 1,
+     "lock_object": 24,
+     "request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+     "validator": "2222222222222222222222222222222222222207",
+     "word": "&result (rsp+0x1658)",
+     "writer": "0x4e3dda0"
+    }
+   ],
+   "script": "c;w9;r0000000d00726573706f6e736520626f6479;D",
+   "teardown": [
+    [
+     "stream drop",
+     "0x1d10",
+     0
+    ],
+    [
+     "description free",
+     101
+    ],
+    [
+     "exchange drop",
+     "0x1bc8",
+     "0x14"
+    ]
+   ]
+  },
+  {
+   "case": "ok_decoded_none",
+   "convert": "2",
+   "converted": [],
+   "displayed": [],
+   "fmt_writes": [],
+   "lock_byte_after": 0,
+   "output": {
+    "status": "R",
+    "tag": "0x11",
+    "words": [
+     "0x2020",
+     "0x5151",
+     "0x60002298c",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0",
+     "0x0"
+    ]
+   },
+   "polls": [
+    "R"
+   ],
+   "records": [
+    {
+     "flag": 2,
+     "label": "Peer response",
+     "last_hash": "",
+     "lock_byte": 1,
+     "lock_object": 24,
+     "request": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+     "validator": "2222222222222222222222222222222222222207",
+     "word": "&result (rsp+0x1658)",
+     "writer": "0x4e3dda0"
+    }
+   ],
+   "script": "c;w9;r0000000d00726573706f6e736520626f6479;Dn",
+   "teardown": [
+    [
+     "stream drop",
+     "0x1d10",
+     0
+    ],
+    [
+     "description free",
+     101
+    ],
+    [
+     "exchange drop",
+     "0x1bc8",
+     "0x11"
+    ]
+   ]
+  }
+ ],
+ "controls": [
+  {
+   "changed_cases": [
+    "connect_pending_then_ok",
+    "ok",
+    "ok_split_read",
+    "ok_empty_body",
+    "ok_lz4_body",
+    "exchange_deadline_in_read",
+    "ok_converted_empty"
+   ],
+   "name": "timeout_tag",
+   "sites": [
+    {
+     "new": "4080fd2e",
+     "old": "4080fd2f",
+     "va": "0x59f8a09"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "unknown_validator",
+    "connect_error",
+    "write_error",
+    "read_io_error",
+    "read_eof",
+    "read_over_limit",
+    "decode_error",
+    "read_deadline",
+    "read_deadline_after_progress",
+    "all_deadlines_in_read",
+    "write_deadline"
+   ],
+   "name": "error_tag",
+   "sites": [
+    {
+     "new": "40b512",
+     "old": "40b513",
+     "va": "0x59f895d"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "unknown_validator",
+    "connect_error",
+    "write_error",
+    "read_io_error",
+    "read_eof",
+    "read_over_limit",
+    "decode_error",
+    "read_deadline",
+    "read_deadline_after_progress",
+    "all_deadlines_in_read",
+    "write_deadline",
+    "ok_converted_none",
+    "ok_decoded_none"
+   ],
+   "name": "not_ok_flag",
+   "sites": [
+    {
+     "new": "b203",
+     "old": "b202",
+     "va": "0x59f8d3d"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "connect_pending_then_ok",
+    "ok",
+    "ok_split_read",
+    "ok_empty_body",
+    "ok_lz4_body"
+   ],
+   "name": "hash_flag",
+   "sites": [
+    {
+     "new": "b203",
+     "old": "b201",
+     "va": "0x59f8d6f"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "unknown_validator",
+    "connect_error",
+    "connect_pending_then_ok",
+    "ok",
+    "ok_split_read",
+    "ok_empty_body",
+    "ok_lz4_body",
+    "write_error",
+    "read_io_error",
+    "read_eof",
+    "read_over_limit",
+    "decode_error",
+    "read_deadline",
+    "read_deadline_after_progress",
+    "all_deadlines_in_read",
+    "write_deadline",
+    "ok_converted_empty",
+    "ok_converted_none",
+    "ok_decoded_none"
+   ],
+   "name": "response_unlock",
+   "sites": [
+    {
+     "new": "b101",
+     "old": "31c9",
+     "va": "0x59f8e0f"
+    }
+   ]
+  }
+ ],
+ "coverage": {
+  "0x59f73d0": {
+   "executed": 1114,
+   "executed_from_0x59f8836": 350,
+   "instructions": 1633
+  }
+ },
+ "entry": "0x59f73d0",
+ "real_beyond_teardown_replay": [
+  "0x5aa86a0"
+ ],
+ "scripted_beyond_teardown_replay": {
+  "0x1456ae0": "anyhow Display: harness placeholder text unless the error is a message",
+  "0x1680500": "core::fmt::write into a String: renders the observed template",
+  "0x4e3dda0": "Peer response record writer: fields and lock byte recorded",
+  "0x4e40220": "Peer timed out record writer: fields and lock byte recorded",
+  "0x4fae2f0": "response conversion behind slot 0x64ebb80: N elements of 0x1b0 bytes or the niche",
+  "0x59dbf00": "<String as fmt::Write>::write_str: append",
+  "0x5a411d0": "drop of the timed inner future at +0x1bc8: recorded, execution continues"
+ },
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "vectors_sha256": "091a244a06cf2f8b2522792680e9317ec70e7eeba73b5418f982d3765b692896"
+}
