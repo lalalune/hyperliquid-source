@@ -5,12 +5,14 @@
   reproducible commands. This packet re-derives the comparison of the 72
   `dex-registry` windows (70,508 B, 31 packets) that were missing from the
   registry at `62701879d0` (main on 2026-12-18 01:30 UTC) and present at
-  `16a103c42a` (main on 2026-12-19 05:08 UTC).
+  `16a103c42a` (main on 2026-12-19 05:08 UTC). The selection is the same
+  at `75d4d64948`, where `records.json` was last re-derived.
 - Target release and full SHA-256: Linux x86-64 node #115,
   `artifacts/node/115/hl-node`,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - Source commit / reference commit: review base
-  `16a103c42a17a63135d410c59c1542822e8992d4`, selection base
+  `75d4d64948` (records), `16a103c42a17a63135d410c59c1542822e8992d4`
+  (selection end), selection base
   `62701879d07a6c743cd0538ec0da4eb49dbec58e` (the same selection base as
   the action-dispatch packet `RE-010-i3924-dispatch-window-revalidation`).
   The probe bytes are the committed excerpts that the registry names.
@@ -111,7 +113,7 @@ among the registered windows of every component.
 | RE-001-i3920-dexreg-asset-settings | 2 | 0x448c930 0x448d090 | 755 | 15 | 56 | 0 | 0 |
 | RE-001-i3920-dexreg-user-flags | 2 | 0x448d1f0 0x448d3b0 | 888 | 6 | 20 | 0 | 2 |
 | RE-001-node115-deployer-pair | 2 | 0x17bf880 0x2bc3310 | 1,025 | 8 | 30 | 0 | 0 |
-| RE-001-node115-exact-copy-registration | 17 | 0x14bcbe0 0x224b130 0x2257290 0x225d4d0 0x23cd2b0 0x2750eb0 0x2751010 0x2751270 0x2d2ec90 0x4207750 0x433d0c0 0x433d220 0x4526210 0x4527360 0x4d72a90 0x52c0d40 0x58df340 | 8,405 | 169 | 609 | 0 | 9 |
+| RE-001-node115-exact-copy-registration | 17 | 0x14bcbe0 0x224b130 0x2257290 0x225d4d0 0x23cd2b0 0x2750eb0 0x2751010 0x2751270 0x2d2ec90 0x4207750 0x433d0c0 0x433d220 0x4526210 0x4527360 0x4d72a90 0x52c0d40 0x58df340 | 8,405 | 169 | 388 | 0 | 9 |
 | RE-001-node115-hip3-backstop-writers | 2 | 0x5360a20 0x5360d60 | 572 | 9 | 30 | 13 | 0 |
 | RE-001-node115-hip3-deposit-pretty | 1 | 0x5360b00 | 607 | 16 | 59 | 30 | 1 |
 | RE-001-node115-outcome-subdeployer-writers | 2 | 0x53629d0 0x5363610 | 1,365 | 26 | 85 | 38 | 0 |
@@ -139,10 +141,17 @@ among the registered windows of every component.
 | RE-010-dex-role | 2 | 0x44be0a0 0x466da10 | 1,702 | 42 | 158 | 0 | 3 |
 | RE-010-dex-sub-deployer-loop | 1 | 0x2255a40 | 1,284 | 19 | 67 | 0 | 2 |
 | RE-010-dex-upper-associations | 2 | 0x5274280 0x52df900 | 3,302 | 42 | 149 | 0 | 4 |
-| total | 72 | | 70,508 | 1,350 | 5,034 | 373 | 81 |
+| total | 72 | | 70,508 | 1,350 | 4,813 | 373 | 81 |
 
 Claims are the recorded per-field values of check 7 and of the table above.
 Imports are the fields check 9 names against a dynamic symbol.
+
+`84bae5372e` (RE-001 #11355, 2026-12-19 05:19 UTC) refilled the operand
+fields of 9 exact-copy excerpts (`0x14bcbe0`, `0x224b130`, `0x2257290`,
+`0x225d4d0`, `0x2751010`, `0x2d2ec90`, `0x4207750`, `0x4d72a90`,
+`0x52c0d40`) with their #115 destinations after the first records were
+written. Their differing bytes fell from 516 to 295; all 9 still confirm,
+and `records.json` was re-derived for the same 72 windows at `75d4d64948`.
 
 ## Controls
 
@@ -152,7 +161,7 @@ must fail. All 459 runs fail.
 | Control | Windows | First failing check |
 |---|---:|---|
 | One probe byte outside every field flipped, digest updated | 72 | 3 |
-| First field moved by one byte | 68 | 3 |
+| First field moved by one byte | 68 | 3 (67), 5 (1, `0x2257290`) |
 | First field kind swapped (PLT32 and GOTPCREL exchanged, PC32 to GOTPCREL) | 68 | 6 |
 | Extra field over an instruction start | 72 | 5 |
 | Window one byte short, digests updated | 72 | 1 |
@@ -173,7 +182,7 @@ first-field controls do not apply to them.
 ## Results and limitations
 
 - 72 of 72 windows confirmed, 70,508 B. 1,350 fields: PLT32 708, PC32 338,
-  GOTPCREL 300, relaxed GOTTPOFF 4. 5,034 bytes differ: 5,025 inside fields
+  GOTPCREL 300, relaxed GOTTPOFF 4. 4,813 bytes differ: 4,804 inside fields
   and 9 in the four relaxed TLS instructions. 65,099 of the 65,108 bytes
   outside fields are equal.
 - Every field is the rel32 or disp32 of its instruction, and every kind fits.
