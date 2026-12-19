@@ -3,26 +3,77 @@ Python 3.12.3
 $ python3 -c "import capstone; print(capstone.__version__)"
 5.0.7
 $ git rev-parse --short HEAD
-07b5569f37
+600962ef8d
 $ python3 research/work-items/RE-008-node115-link-staking-map-in-record/verify.py
-ok: the record pointer reaches 0x54f56c0 unchanged; finalize and request cores get REC+0x40a0 and pass it to the writer 0x3ce1080, which stores record words +0x40a0..+0x40c0; the whole-state encoder serializes that offset as staking_link_tracker; 15 controls rejected by their own checks
+ok: the record pointer reaches 0x54f56c0 unchanged (router word 0x91 arm; the chain's word is loaded, not a constant); finalize and request cores get REC+0x40a0 and pass it to the writer 0x3ce1080, which stores record words +0x40a0..+0x40c0; the whole-state encoder serializes that offset as staking_link_tracker (layout B: +0x4c10); 24 controls rejected by their own checks
 exit status 0
 $ python3 research/work-items/RE-008-node115-link-staking-map-in-record/verify.py   # rerun
-ok: the record pointer reaches 0x54f56c0 unchanged; finalize and request cores get REC+0x40a0 and pass it to the writer 0x3ce1080, which stores record words +0x40a0..+0x40c0; the whole-state encoder serializes that offset as staking_link_tracker; 15 controls rejected by their own checks
+ok: the record pointer reaches 0x54f56c0 unchanged (router word 0x91 arm; the chain's word is loaded, not a constant); finalize and request cores get REC+0x40a0 and pass it to the writer 0x3ce1080, which stores record words +0x40a0..+0x40c0; the whole-state encoder serializes that offset as staking_link_tracker (layout B: +0x4c10); 24 controls rejected by their own checks
 exit status 0
 $ python3 -c '<print each control and the check that rejected it, from records.json>'
+chain_word_constant_0xbf_0x5609533 -> action_word
 digest_flip -> sha256
 dispatch_edge_loads_other_spill_0x5489e9f -> edge_args
 encoder_field_offset_0x40a8_0x54813b9 -> snapshot_field
 encoder_gets_height_word_0x4e4b8d3 -> snapshot_field
 encoder_key_length_0x13_0x5675048 -> snapshot_field
+exec_router_word_0x91_0x560922e -> action_word
 finalize_map_from_r14_0x54f5d25 -> edge_args
 finalize_slot_relocation_retargeted -> chain_targets
+layout_b_encoder_offset_0x4c18_0x5482369 -> snapshot_field
+layout_b_request_offset_0x4c18_0x5611b82 -> slot_callers
 map_offset_0x40a8_0x54f5ceb -> map_offset
 mode_branch_jne_0x54f5ce5 -> mode_split
 mode_byte_0x3e_0x54f5ce1 -> mode_split
 request_map_offset_0x40a8_0x5611d32 -> map_offset
 router_call_to_other_function_0x54a3dbc -> chain_targets
+router_table_entry_12_to_handler_arm -> action_word
 router_table_first_entry_leaves_fde -> jump_tables
+router_word_base_0x87_0x54a3a6d -> action_word
+step_edge_rsi_from_r15_0x5601c67 -> edge_args
+wrap_router_call_to_layout_b_router_0x55f5281 -> chain_targets
 writer_store_below_value_0x3ce10cf -> writer_header_stores
 writer_store_past_value_0x3ce15a0 -> writer_header_stores
+zero_arm_jumps_to_finalize_arm_0x54f5ec9 -> mode_split
+$ python3 -B - <<'EOF'   # R4 against the vacuous-reachability mutant M1; the first version's chain row
+import copy, importlib.util, sys
+from pathlib import Path
+P = Path("research/work-items/RE-008-node115-link-staking-map-in-record/verify.py")
+def load(edit=None):
+    spec = importlib.util.spec_from_file_location("lsm", P)
+    M = importlib.util.module_from_spec(spec); spec.loader.exec_module(M)
+    if edit:
+        src = P.read_text()
+        for a, b in edit:
+            assert a in src
+            src = src.replace(a, b, 1)
+        exec(compile(src, str(P), "exec"), M.__dict__)
+    return M
+def run(M, img, edits):
+    d = bytearray(img.data)
+    for va, new in edits:
+        d[img.off(va):img.off(va) + len(new)] = new
+    m = copy.copy(img); m.data = bytes(d); m._relocs = None
+    try:
+        M.analyse(m, {}); return "UNDETECTED"
+    except M.CheckFailed as e:
+        return str(e)[:200]
+# M1: both mode_split reachability tests replaced by a vacuous edge; R4 must then go undetected.
+vac = "cfg.reach_without_edge(cfg.fn, (MODE_CMP, MODE_BRANCH))"
+M = load([("cfg.reach_without_edge(cfg.fn, (MODE_BRANCH, fall))", vac),
+          ("cfg.reach_without_edge(cfg.fn, (MODE_BRANCH, taken))", vac)])
+img = M.L.Image(M.ELF.read_bytes())
+print("M1 mutant, R4:", run(M, img, M.CONTROLS["zero_arm_jumps_to_finalize_arm_0x54f5ec9"][0]))
+M = load()
+print("verify.py, R4:", run(M, img, M.CONTROLS["zero_arm_jumps_to_finalize_arm_0x54f5ec9"][0]))
+# The first version's chain row: 0x5605ee0 -> router at 0x56092d9, without 0x5601be0 and 0x55f4d60.
+new = (0x56095CD, 0x5601C76, 0x55F50B4, 0x55F5281)
+M.EDGES[:] = [e for e in M.EDGES if e[1] not in new]
+M.EDGES.insert(2, (M.EXEC, 0x56092D9, M.ROUTER, "rsi", 0))
+M.FRAMES[:] = [f for f in M.FRAMES if f not in (M.STEP, M.WRAP)]
+print("old row 0x56092d9:", run(M, img, []))
+EOF
+M1 mutant, R4: UNDETECTED
+verify.py, R4: [mode_split] the finalize call is reachable without the nonzero arm
+old row 0x56092d9: [action_word] the action word at 0x56092d9 is a constant other than 0x91: [{'word': ['0x5605ee0', '0x56092d9', '[rsp+0x8e0]'], 'definitions': [['0x560922e', 'mov qword ptr [rsp + 0x8e0], 0xbf', 'const
+exit status 0
