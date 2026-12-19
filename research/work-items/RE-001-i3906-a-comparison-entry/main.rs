@@ -3,7 +3,7 @@
 static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 #[path = "base/src/l1_map/entry.rs"]
 mod l1_map;
-use entry_probe::{margin_resolver, position_summary};
+use entry_probe::{margin_resolver, margin_tiers, position_summary};
 mod comparison_entry;
 mod margin_comparison;
 use l1_map::{Entry, VacantEntry};

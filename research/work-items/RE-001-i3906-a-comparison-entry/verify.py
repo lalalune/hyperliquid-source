@@ -93,7 +93,7 @@ def build():
         (cwd / shared.PATH).parent.mkdir(parents=True)
         (cwd / shared.PATH).write_text(shared.project())
         risk = ROOT / "src/clearinghouse/src"
-        for name in ("margin_tiers", "margin_resolver", "margin_user_state", "position_summary"):
+        for name in ("margin_tiers", "margin_resolver", "margin_owned", "margin_user_state", "position_summary"):
             source = (risk / (name + ".rs")).read_text().replace("pub(crate)", "pub")
             (cwd / (name + ".rs")).write_text(source)
         source = (risk / "margin_comparison.rs").read_text()

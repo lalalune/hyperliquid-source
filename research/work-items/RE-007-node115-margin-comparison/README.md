@@ -41,10 +41,12 @@ register assignment in all four folds. With one on the entry step only the
 left pair agrees. The five sibling margin windows still compile identically.
 
 Of five complete functions, zero are raw-equal, four are relocation-qualified
-and one is unmatched. The parent 0x38b5600..0x38b5969 compiles to 876 bytes
-for 873 and is not registered. The source passes the folds an unused closure
-address in rsi and the target does not. Codegen unit counts from 2 to 32 did
-not remove it. [records.json](records.json) keeps both parent hashes.
+and one is unmatched in this build. Here the parent 0x38b5600..0x38b5969
+compiles to 880 bytes for 873, 876 before the row wrapper. The source passes
+the folds an unused closure address in rsi and the target does not.
+[RE-007-node115-margin-comparison-parent](../RE-007-node115-margin-comparison-parent/)
+matches and registers the parent from a build in which it shares a codegen
+unit with the folds. [records.json](records.json) keeps both parent hashes.
 
 The helper bodies, application Location data, exception metadata and
 whole-component identity remain open. Next compare 0x3cd80d0, which is

@@ -1,0 +1,97 @@
+# 2026-12-19T05:45Z base 3e9acc25d9, rustc 1.95.0 (59807616e 2026-04-14)
+
+$ objdump -d -Mintel --start-address=0x38b563b --stop-address=0x38b5648 artifacts/node/115/hl-node
+ 38b563b:	0f 95 c2             	setne  dl
+ 38b563e:	74 04                	je     38b5644 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2492dec>
+ 38b5640:	4c 8b 41 18          	mov    r8,QWORD PTR [rcx+0x18]
+ 38b5644:	41 88 d4             	mov    r12b,dl
+ 38b5647:	48                   	rex.W
+
+$ objdump -d -Mintel --start-address=0x38b575e --stop-address=0x38b5769 artifacts/node/115/hl-node
+ 38b575e:	0f 95 c0             	setne  al
+ 38b5761:	74 04                	je     38b5767 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2492cc9>
+ 38b5763:	48 8b 51 18          	mov    rdx,QWORD PTR [rcx+0x18]
+ 38b5767:	88 c3                	mov    bl,al
+
+$ python3 research/work-items/RE-007-node115-margin-comparison-parent/verify.py
+RE-007-node115-margin-comparison-parent a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two identical builds, 9 codegen units
+0x38b5600 873 bytes, 857 raw equal, 857 equal outside relocations, rejected ['short source', 'instruction', 'flag copy', 'shifted target', 'call destination', 'missing relocation', 'swapped call fields', 'returning Entries directly', 'own module, 9 codegen units', 'own module, 16 codegen units', 'colocated, 16 codegen units']
+ fold 0x37c1b60 left rows, any higher 481 bytes, 449 equal outside relocations
+ fold 0x37c0890 left rows, any lower 481 bytes, 449 equal outside relocations
+ fold 0x37c0bf0 right rows, any higher 481 bytes, 449 equal outside relocations
+ fold 0x37c0de0 right rows, any lower 481 bytes, 449 equal outside relocations
+ control returning Entries directly: 869 bytes, closure address False
+ control own module, 9 codegen units: 759 bytes, closure address False
+ control own module, 16 codegen units: 880 bytes, closure address True
+ control colocated, 16 codegen units: 880 bytes, closure address True
+
+$ codegen-unit sweep of the generated probe (parent bytes, closure address, qualified)
+colocated 2:1316 4:759 5:759 6:759 7:759 8:759 9:873= 10:759 11:759 12:759 13:880r 14:880r 15:880r 16:880r 20:880r 24:880r 32:880r
+own module 2:1316 4:759 5:759 6:759 7:759 8:880r 9:759 10:759 11:759 12:759 13:880r 14:880r 15:872r 16:880r 20:880r 24:880r 32:880r
+r = lea rsi,[rsp+7] present; = relocation-qualified match
+
+$ rustc -Zprint-mono-items placement of the parent and the four folds (generated probe)
+9 units: Map<Rows, closure@142>::try_fold<&mut ..> @@ cgu.6[External]
+9 units: Map<Rows, closure@145>::try_fold<..> @@ cgu.6[External]
+9 units: margin_resolver::compare_leverage @@ cgu.6[External]
+16 units: Map<Rows, closure@142>::try_fold<&mut ..> @@ cgu.09[External]
+16 units: Map<Rows, closure@145>::try_fold<..> @@ cgu.09[External]
+16 units: margin_resolver::compare_leverage @@ cgu.07[External]
+
+$ python3 research/work-items/RE-007-node115-margin-comparison/verify.py
+RE-007-node115-margin-comparison a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two identical builds
+0x37c1b60 481 bytes, 453 raw equal, 449 equal outside relocations, rejected ['short source', 'instruction', 'tree iterator call', 'range call', 'panic location', 'missing relocation', 'body of fold 2', 'body of fold 3', 'body of fold 4']
+0x37c0890 481 bytes, 452 raw equal, 449 equal outside relocations, rejected ['short source', 'instruction', 'tree iterator call', 'range call', 'panic location', 'missing relocation', 'body of fold 1', 'body of fold 3', 'body of fold 4']
+0x37c0bf0 481 bytes, 452 raw equal, 449 equal outside relocations, rejected ['short source', 'instruction', 'tree iterator call', 'range call', 'panic location', 'missing relocation', 'body of fold 1', 'body of fold 2', 'body of fold 4']
+0x37c0de0 481 bytes, 452 raw equal, 449 equal outside relocations, rejected ['short source', 'instruction', 'tree iterator call', 'range call', 'panic location', 'missing relocation', 'body of fold 1', 'body of fold 2', 'body of fold 3']
+0x38b5600 unmatched: 880 source bytes for 873
+
+$ python3 research/work-items/RE-001-i3906-a-comparison-entry/verify.py (cargo warnings omitted)
+   Compiling entry-probe v0.1.0 (work/foundation-a/<tmp>)
+    Finished `release` profile [optimized] target(s) in 3.42s
+   Compiling entry-probe v0.1.0 (work/foundation-a/<tmp>)
+    Finished `release` profile [optimized] target(s) in 3.09s
+rustc 1.95.0 (59807616e 2026-04-14)
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3f17df0..0x3f17f19 297 B, 271 raw equal
+269/269 outside seven references, CFI and four comparison folds checked. No helper credit.
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/clearinghouse/Cargo.toml
+     Running unittests src/lib.rs (src/clearinghouse/target/debug/deps/clearinghouse-5b25c9563408eb1c)
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/adversarial_risk.rs (src/clearinghouse/target/debug/deps/adversarial_risk-09feb894105530e6)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/backstop_residual.rs (src/clearinghouse/target/debug/deps/backstop_residual-9e8fdd8f611e9db5)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/behavior_differential_115.rs (src/clearinghouse/target/debug/deps/behavior_differential_115-e0499fc0c162a809)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/genesis_balance_writes.rs (src/clearinghouse/target/debug/deps/genesis_balance_writes-22233c5f35cb44b4)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (src/clearinghouse/target/debug/deps/integration-c839431e6edc36b2)
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/isolated_margin_limit.rs (src/clearinghouse/target/debug/deps/isolated_margin_limit-2e48b060542f7b51)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/margin_search.rs (src/clearinghouse/target/debug/deps/margin_search-52088404f4ec213a)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/margin_table_ids.rs (src/clearinghouse/target/debug/deps/margin_table_ids-e3f790ccf984d4a2)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/margin_table_snapshot.rs (src/clearinghouse/target/debug/deps/margin_table_snapshot-5495ca53285662be)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/margin_tag_115.rs (src/clearinghouse/target/debug/deps/margin_tag_115-fc782d73e1fbb9aa)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/margin_threshold.rs (src/clearinghouse/target/debug/deps/margin_threshold-7cae014e2ef7c5b2)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/oracle_update.rs (src/clearinghouse/target/debug/deps/oracle_update-55367c19c8f6c2c2)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/position_readers.rs (src/clearinghouse/target/debug/deps/position_readers-5cfd5de010fc9ece)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reference_oracle_binary_boundaries.rs (src/clearinghouse/target/debug/deps/reference_oracle_binary_boundaries-a5d2c80a22311db5)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/spot_clawback_115.rs (src/clearinghouse/target/debug/deps/spot_clawback_115-62a2c31b2d03e22b)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests clearinghouse
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -m unittest tests.test_risk_closure_115 tests.test_clearinghouse_margin_user_state_115
+Ran 5 tests in 4.029s
+
+OK
