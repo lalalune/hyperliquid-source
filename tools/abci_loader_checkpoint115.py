@@ -320,6 +320,8 @@ def config_model(marker, length, allocation_succeeds):
     """Selected global triple and allocation branches, with synthetic inputs."""
     if any(type(value) is not int or not 0 <= value < 1 << 64 for value in (marker, length)):
         raise ValueError('configuration words must be unsigned 64-bit integers')
+    if type(allocation_succeeds) is not bool:
+        raise ValueError('allocation outcome must be exact bool')
     sentinel = 1 << 63
     if marker == sentinel:
         return 'marker_sentinel', sentinel, None, sentinel
@@ -334,6 +336,9 @@ def config_model(marker, length, allocation_succeeds):
 
 def startup_model(mode, format_nonzero, config_sentinel, router_nonzero, followup_zero):
     """Selected simple-return branches only; router failure traps inside the writer."""
+    if any(type(value) is not bool for value in
+           (format_nonzero, config_sentinel, router_nonzero, followup_zero)):
+        raise ValueError('startup flags must be exact bool')
     flag = mode_result(mode)
     if format_nonzero:
         return 'format_failure', None
@@ -356,11 +361,16 @@ def compare_mask(left, right):
 
 
 def ascii_fold(data):
+    if type(data) is not bytes:
+        raise ValueError('fold input must be exact bytes')
     return bytes(x + 32 if 65 <= x <= 90 else x for x in data)
 
 
 def route_model(destination, parser_tag, component):
     """Model only pinned selection after the separately supplied parser result."""
+    if (type(destination) is not bytes or type(component) is not bytes
+            or type(parser_tag) is not int):
+        raise ValueError('route inputs must be exact bytes and int tag')
     if destination == bytes.fromhex('2f6465762f6e756c6c'):
         return 'shortcut'
     if parser_tag != 9 or component == b'..':

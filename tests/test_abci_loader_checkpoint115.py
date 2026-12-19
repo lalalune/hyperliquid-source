@@ -219,6 +219,38 @@ class CheckpointEvidenceTests(unittest.TestCase):
             with self.subTest(index=i):
                 self.assertEqual(probe.compare_mask(base, other), 0xffff ^ (1 << (i % 16)))
 
+    def test_route_and_flag_models_require_exact_types(self):
+        class FakeBytes(bytes):
+            pass
+        class FakeInt(int):
+            pass
+        target = bytes.fromhex('2f6465762f6e756c6c')
+        self.assertEqual(probe.ascii_fold(b'AbC'), b'abc')
+        self.assertEqual(probe.route_model(target, 0, b''), 'shortcut')
+        self.assertEqual(probe.route_model(b'x', 9, b'a.RMP'), 'binary')
+        self.assertEqual(probe.config_model(0, 7, True)[0],
+                         'allocated_after_copy')
+        self.assertEqual(probe.startup_model(1, False, False, False, False),
+                         ('selected_normal', 1))
+        for bad in (FakeBytes(b'AbC'), bytearray(b'AbC'), [65, 98, 67]):
+            with self.assertRaises(ValueError):
+                probe.ascii_fold(bad)
+        with self.assertRaises(ValueError):
+            probe.route_model(FakeBytes(target), 0, b'')
+        for bad in (FakeInt(9), 9.0, True):
+            with self.assertRaises(ValueError):
+                probe.route_model(b'x', bad, b'a.rmp')
+        with self.assertRaises(ValueError):
+            probe.route_model(b'x', 9, FakeBytes(b'a.rmp'))
+        for bad in (1, 0, 'yes', None):
+            with self.assertRaises(ValueError):
+                probe.config_model(0, 7, bad)
+        for index in range(4):
+            flags = [False, False, False, False]
+            flags[index] = 1
+            with self.assertRaises(ValueError):
+                probe.startup_model(1, *flags)
+
     def test_comparison_rejects_wrong_width(self):
         for left, right in ((b'', bytes(32)), (bytes(31), bytes(32)), (bytes(32), bytes(33))):
             with self.subTest(left=len(left), right=len(right)), self.assertRaises(ValueError):
