@@ -180,6 +180,63 @@ def test_record_fields_move_at_native_width():
     assert holder.ops == ["acquire", "inner", "release"]
 
 
+def test_exact_holder_out_inner_and_temp_shapes_refuse():
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError")
+
+    class Fake:
+        flag = "f"
+        locked = False
+        ops = []
+        freed = []
+
+        def zero(self):
+            pass
+
+    out = Triple(code=7, tag=3, ptr="stale")
+    refuses(lambda: guarded_query(Fake(), out, _inner(),
+                                  "ks", "ca", "k16", "p16"))
+    assert (out.code, out.tag, out.ptr) == (7, 3, "stale"), \
+        "refused holder left the output untouched"
+    holder = Holder(flag="f")
+    refuses(lambda: guarded_query(holder, Fake(), _inner(),
+                                  "ks", "ca", "k16", "p16"))
+    assert holder.ops == [] and holder.locked is False
+    holder = Holder(flag="f")
+    holder.ops = ()
+    refuses(lambda: guarded_query(holder, Triple(), _inner(),
+                                  "ks", "ca", "k16", "p16"))
+    # Non-callable inner: unread on the null-flag arm, refused
+    # on the live arm with the mutex released and output zeroed.
+    holder = Holder(flag=None)
+    out = Triple(code=7, tag=3, ptr="stale")
+    assert guarded_query(holder, out, 42, "ks", "ca", "k16", "p16") is out
+    assert (out.code, out.tag, out.ptr) == (0, 0, None)
+    holder = Holder(flag="f")
+    out = Triple(code=7, tag=3, ptr="stale")
+    refuses(lambda: guarded_query(holder, out, 42,
+                                  "ks", "ca", "k16", "p16"))
+    assert holder.ops == ["acquire", "release"]
+    assert holder.locked is False
+    assert (out.code, out.tag, out.ptr) == (0, 0, None)
+    # Fake temp, aliased temp, and bool/float pointer refuse
+    # before the move; the output stays zeroed.
+    for make_temp in (lambda out: {"code": 1, "tag": 2, "ptr": "p"},
+                      lambda out: out,
+                      lambda out: Triple(code=1, tag=2, ptr=False),
+                      lambda out: Triple(code=1, tag=2, ptr=0.0)):
+        holder = Holder(flag="f")
+        out = Triple()
+        refuses(lambda mt=make_temp, h=holder, o=out: guarded_query(
+            h, o, lambda *a: mt(o), "ks", "ca", "k16", "p16"))
+        assert (out.code, out.tag, out.ptr) == (0, 0, None)
+        assert holder.ops == ["acquire", "inner", "release"]
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
