@@ -20,6 +20,15 @@ def _exact_int(value, name):
     return value
 
 
+def _exact_dict(value, name):
+    # A record is a mapping: a non-mapping faults raw on the
+    # field loads. Dict subclasses stay readable, as the pinned
+    # load-count test reads the record through one.
+    if not isinstance(value, dict):
+        raise ValueError(f"{name} must be a dict")
+    return value
+
+
 def _s32(value):
     value &= 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
@@ -27,6 +36,7 @@ def _s32(value):
 
 def flag_compare(record):
     """The 0x5f132a0 window. Returns a byte value (0..255)."""
+    _exact_dict(record, "record")
     flag = _exact_int(record["flag"], "flag") & 0xFF
     value = _s32(_exact_int(record["value"], "value"))
     if flag != 0 and value > 0:
@@ -38,6 +48,7 @@ def flag_compare(record):
 
 def gate(record):
     """The 0x5f132c0 window. Returns a byte value (0..255)."""
+    _exact_dict(record, "record")
     link_value = record["link_value"]
     if link_value is None:
         raise ValueError("gate dereferences record + 0x08 with no guard")

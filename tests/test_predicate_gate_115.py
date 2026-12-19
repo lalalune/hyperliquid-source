@@ -188,7 +188,24 @@ def test_gate_single_link_load_and_tail_reload():
         assert reads == ["link_value", "value"] + tail
 
 
-TESTS = [
+def test_inexact_record_refuses():
+    # The record is a modelled mapping: a non-mapping faults raw
+    # on the field loads instead of refusing cleanly.
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError for inexact record")
+
+    refuses(lambda: gate([1, 2]))
+    refuses(lambda: flag_compare("flag"))
+    refuses(lambda: getter(None))
+    record = {"link_value": 5, "value": 5, "threshold": 3, "flag": 7}
+    assert gate(record) == 7
+
+
+TESTS = [test_inexact_record_refuses, 
     test_threshold_read_only_after_flag_and_signed_branch,
     test_gate_single_link_load_and_tail_reload,
     test_flag_zero_always_compares,
