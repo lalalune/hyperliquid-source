@@ -280,9 +280,10 @@ def derive(image, registry):
             diff = [i for i in range(size) if i not in mask and body[i] != target[i]]
             if diff:
                 raise Failure("%s: %s source body differs outside fields at %s" % (pair["name"], side, diff[:8]))
-            raw = sum(1 for i in range(size) if body[i] == target[i])
-            notes.append("%s %#x: registered source equal outside %d fields (%d B); %d/%d B raw-equal"
-                         % (pair["name"], va, len(top), len(mask), raw, size))
+            # The raw-equal count is left out: the registering packet may refill operand fields (84bae5372e did for
+            # 0x55fbb50), which changes it without changing a field or this claim.
+            notes.append("%s %#x: registered source equal outside %d fields (%d B of %d)"
+                         % (pair["name"], va, len(top), len(mask), size))
         both = {row[2]: (row[5], row[6]) for row in top}
         for wid, side, va, _, rows, owner, path in cited:
             got = [(r["offset"], r.get("width", 4)) for r in rows]

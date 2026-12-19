@@ -63,9 +63,10 @@ Result (`pairs.tsv`, 51 fields):
 | clone `0x2cd8480`/`0x5659f70` (671 B) | 14 | all: slots `0x64df480`, `0x64df508`, `0x64df498`, `0x64df4a0`, PLT `0x63f0a50` | none |
 | `0x2c96c90`/`0x5631740`, `0x2ca2460`/`0x563cec0` | 5, 4 | all | none |
 
-Raw-equal bytes against the registered source: `0x560fa10` 1,351/1,381, `0x2c77640` 1,344/1,381, `0x55fbb50`
-279/285 and `0x2c6bad0` 278/285. Outside the fields, every byte is equal (40 B of fields in the entry, 8 B in the
-wrapper). All four cited relocation lists agree with the derived fields. Wave3 and batch-8 each bind 10 targets,
+Against each registered source, every byte outside the fields is equal (40 B of fields in the entry, 8 B in the
+wrapper). The raw-equal byte counts of those sources are not part of the claim and are not printed: the registering
+packets refill operand fields of their copies (`84bae5372e` did for `0x55fbb50`), which changes the counts without
+changing a field. All four cited relocation lists agree with the derived fields. Wave3 and batch-8 each bind 10 targets,
 `bindings.json` binds 2 addresses (drop `0x2c94f00`, delegation slot `0x64e7e70` holding `0x3c34fd0`), and
 `strict.json` gives 2 referent pairs. Every one equals the derived destination.
 
@@ -92,6 +93,11 @@ window's own registry entry, and a record of another window is a failure, not a 
 the revised script prints the same output on main (pointer index 719) and on an archive of `ae724c1d8c` (index 706).
 Forcing index 706 on main fails with "record 706 belongs to another window (start 0x3d1ef80, end 0x3d1f0a4)".
 The binary claim did not change: `pairs.tsv` is byte-identical.
+
+A recheck on main `c36ad42fe0` found one line of `offline.log` that no longer reproduced: `84bae5372e` (RE-001
+operand refill) raised the registered source of `0x55fbb50` from 279/285 to 282/285 raw-equal bytes. Fields,
+relocations and destinations were unchanged. The raw-equal counts are therefore no longer printed or cited, so the
+log depends only on #115, the cited fields and their destinations.
 
 ## Implementation and comparison
 
