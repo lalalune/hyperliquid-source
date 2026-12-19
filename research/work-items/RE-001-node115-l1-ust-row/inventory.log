@@ -1,0 +1,28 @@
+addition 0x41fe460 0x41fe4fb exchange reloc
+addition 0x3f726a0 0x3f72afc vendored-crates reloc
+addition 0x40630d0 0x406416a exchange different
+addition 0x470ab70 0x470aef7 exchange reloc
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 aa193c41c46870da0a887dcfba57c7c8d91f579e 9f047fb382cddcff23cc33cc9e767c746468b0697552e632fa173c9c1473e094 135313 127177 19
+reader 0x4216900 8 15 edges 21 users 0x41d7a00 0x41dab00 0x41dcf20 0x41ddd70 0x41e5910 0x41e8770 0x41f0ef0 0x41f34e0 0x41fad00 0x4216900
+reader 0x4217050 8 15 edges 21 users 0x41d7e10 0x41d9ff0 0x41dc780 0x41de5f0 0x41e5600 0x41e7dc0 0x41f0b70 0x41f2ce0 0x41fae90 0x4217050
+reader 0x4217720 4 6 edges 21 users 0x41d8c30 0x41daf70 0x41db9d0 0x41dfb60 0x41e67e0 0x41e81e0 0x41f01d0 0x41f3b00 0x41fb9f0 0x4217720
+callers.tsv 20 f6e4a30a66659510b72980ed3b434b18d050ae32af976e45e7f1940587127955
+new 448 removed 7 changed 110
+action-wire 4161 4150 [('extent', 1), ('open', 11), ('raw', 734), ('reloc', 3415)] reachable 438 439 439
+action-dispatch 717 666 [('open', 51), ('raw', 29), ('reloc', 637)] reachable 1255 1271 1271
+exchange 891 883 [('different', 2), ('extent', 1), ('open', 8), ('raw', 255), ('reloc', 625)] reachable 683 697 697
+orderbook 1316 1310 [('different', 6), ('extent', 22), ('open', 6), ('raw', 641), ('reloc', 641)] reachable 476 484 484
+risk 906 901 [('different', 4), ('extent', 21), ('open', 5), ('raw', 365), ('reloc', 511)] reachable 312 317 317
+assets 828 820 [('extent', 4), ('open', 8), ('raw', 120), ('reloc', 696)] reachable 139 140 140
+fees 421 421 [('extent', 6), ('raw', 76), ('reloc', 339)] reachable 75 78 78
+vaults 260 260 [('raw', 245), ('reloc', 15)] reachable 24 26 26
+union 9500 9411 [('different', 12), ('extent', 55), ('open', 89), ('raw', 2465), ('reloc', 6879)] reachable 2258 2289 2289
+shared 638 mapped outside walk 221
+through vendor 18004 8 412 561876 9
+crossings.tsv 412 e93ed76723717dbc7591826d953f567eac882a584715b77091a6dfaa3f7cb37d
+unresolved including mapped and vendor paths 2853
+off FDE [('.plt', 3259)]
+members.tsv 9500 de0008573f57044f14e07638870ef9cd9a8e1e4a007bfbffa9e52307d953c706
+delta.tsv 51 a80e9f17f6aff7cda6f63486bf897319b590eea527cffa9f7a7183247142db9b
+pending.tsv 2510 596a4958ecf2c483017493b915ba2db948bfb44ef11b5933c412fd166f72a530
+changes.tsv 117 6f1746f431e262909a0725b38900bc48abcabb299fc9b46fbb1991f708eebe2d
