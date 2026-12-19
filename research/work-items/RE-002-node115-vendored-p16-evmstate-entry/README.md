@@ -1,9 +1,9 @@
-# RE-002 vendored-crates p16: revm `EvmState` `rustc_entry` (two copies)
+# RE-002 vendored-crates p16: revm `EvmState` `rustc_entry` (two copies) and `reserve_rehash`
 
 Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Nothing from the node is executed.
 
-Status: **two windows, relocation-qualified match** (every byte outside the two GOTPCREL fields is equal). Upstream
+Status: **three windows, relocation-qualified match** (every byte outside the recorded relocation fields is equal). Upstream
 code: the std/hashbrown `HashMap::rustc_entry` instance for `HashMap<Address, revm_state::Account, FbBuildHasher<20>>`
 (revm `EvmState`), called from revm-context 41.0.0 `JournalInner::load_account_mut_optional` (`self.state.entry(address)`).
 Tagged `dependency: vendored-crates`, component `foundation`. Not first-party credit.
@@ -12,6 +12,13 @@ Tagged `dependency: vendored-crates`, component `foundation`. Not first-party cr
 | --- | --- | --- | --- | --- |
 | `0x3ed7040..0x3ed71a8` | 360 | 352 | 352/352 (2 fields) | `0x4323870` (load_account_mut_optional, 1,696 B) |
 | `0x4ef78b0..0x4ef7a18` | 360 | 352 | 352/352 (2 fields) | `0x5463980` (load_account_mut_optional, 1,546 B) |
+| `0x3ee52a0..0x3ee596c` | 1,740 | 1,688 | 1,688/1,688 (13 fields) | none; reached through GOT slot `0x64e6d48` named by both rows above |
+
+The third row is `RawTable<(Address, revm_state::Account)>::reserve_rehash` with the FbBuildHasher<20> hasher closure,
+the grow path that `rustc_entry` calls. Its relocation fields resolve in #115 to `fallible_with_capacity` (`0x3ed8040`,
+direct call), the foldhash global seed, memcpy / memmove imports, `_rjem_sdallocx`, `panic_fmt`, the 16-byte EMPTY
+control-byte constant at `0x454f80` (`0x80` x16) and the "Hash table capacity overflow" message at `0x49bd80`
+(data read with pyelftools; the data bytes are not part of the window).
 
 The registry rows (`research/byte-windows/vendored-crates-p16-evmstate-entry.json`) use the linked harness body:
 relocation fields hold the displacements of the harness link, not values copied from #115.
@@ -37,6 +44,18 @@ alloy-eip7928 0.4.1 from the local cargo registry (Cargo.lock committed).
   neighbouring windows are revm-context 41.0.0 `JournalInner` functions).
 
 ## Inferences (what the build needed; reproduced, not proven unique)
+
+- `reserve_rehash` matches only when `RawTableInner::fallible_with_capacity` stays outlined (#115 calls it directly from
+  exactly three functions: `0x3eda870`, `0x3ee1680`, `0x3ee52a0`). The harness gets that with the `wc` module
+  (`with_capacity_and_hasher` users of `EvmState` and `EvmStorage`) plus the `company` module (four std-RandomState
+  maps with `insert`). Scratch builds during the search (not reproduced by verify.py): without `company` the body is
+  1,981 B; with `company` but without `wc` it is 2,006 B; replacing `company` with the real `EvmStorage` /
+  `AddressMap<HashSet<StorageKey>>` users outlines `rehash_in_place` and gives 857 B. `company` is a build device,
+  not a claim about node code.
+- The other two #115 callers of `fallible_with_capacity` are `reserve_rehash` for 0x68-byte buckets with a 32-byte
+  foldhash key (fits `(U256, EvmStorageSlot)` = revm `EvmStorage`, EvmStorageSlot is 72 B) and 0x40-byte buckets with
+  a 20-byte key and a 40-byte value (fits an `AddressMap<HashSet<StorageKey>>` or `AddressMap<StorageKeyMap<_>>`).
+  Not matched here.
 
 - The part list called these same-destination duplicates of 0x2a318d0. They are not: that window has 0x40 buckets.
 - `rustc_entry` stays outlined and calls `reserve_rehash` through the GOT only when the caller lives in a library crate,
