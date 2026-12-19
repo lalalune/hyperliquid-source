@@ -361,6 +361,43 @@ def main():
                     MEM_SIZE - 0x10, alloc)
     check(alloc.next == HEAP, "empty range at end copies nothing")
 
+    # The memory is an exact bytearray / writable byte view: a
+    # bytearray subclass spells the bytes it yields, and a
+    # multi-byte-format view slices in elements, not addresses.
+    class LyingMem(bytearray):
+        pass
+
+    mem = bytearray(MEM_SIZE)
+    wr64(mem, THIS, THIS)
+    wr64(mem, THIS + 8, THIS)
+    for bad_mem in (LyingMem(mem), "mem", [0] * MEM_SIZE):
+        try:
+            list_unhook(bad_mem, THIS)
+            check(False, "malformed memory refused")
+        except ValueError:
+            check(True, "malformed memory refused")
+    from array import array
+    words = array("H", bytes(MEM_SIZE))
+    try:
+        list_unhook(memoryview(words), THIS)
+        check(False, "multi-byte-format memory refused")
+    except ValueError:
+        check(True, "multi-byte-format memory refused")
+    # A non-empty copy refuses a missing allocator before any
+    # store; an empty range still never reads it.
+    mem = bytearray(MEM_SIZE)
+    wr64(mem, 0x3000, 0x3100)
+    wr64(mem, 0x3100, 0x3000)
+    wr64(mem, 0x3108, 0x3000)
+    before = bytes(mem)
+    try:
+        list_copy_range(mem, THIS, THIS, 0x3100, 0x3000, None)
+        check(False, "missing allocator refused")
+    except ValueError:
+        check(bytes(mem) == before, "missing allocator: untouched")
+    list_copy_range(mem, THIS, THIS, 0x3000, 0x3000, None)
+    check(bytes(mem) == before, "empty range never reads allocator")
+
     print("%d checks pass" % CHECKS[0])
 
 
