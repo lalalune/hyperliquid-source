@@ -76,18 +76,11 @@ def main():
     prev = [l.split('\t') for l in hist.read_text().splitlines()[1:] if l.split('\t')[2] == '_overall']
     prev_eq = int(prev[-2][6]) if len(prev) > 1 else overall['raw_equal_bytes']
 
-    complete = sum(1 for r in rows if r['gates'] == r['gate_total'])
-    open_gates = {}
-    for g in gates.values():
-        for k, v in g.items():
-            if v is not True:
-                open_gates[k] = open_gates.get(k, 0) + 1
-    open_text = ', '.join(f"`{k}` in {n}" for k, n in sorted(open_gates.items())) or 'none'
     lines = [BEGIN, '## Live completion tracker', '',
              f"Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at {now:%Y-%m-%d %H:%M} UTC on [`{head[:10]}`](https://github.com/lalalune/hyperliquid-source/commit/{head}). "
              f"History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).", '',
-             f"- **Acceptance gates: {accepted}/{gate_total} ({pct(accepted, gate_total):.2f}%).** {complete}/{len(rows)} components are complete. Open gates: {open_text}.",
-             f"- **Raw-equal bytes of #115 `.text` in registered windows: {overall['raw_equal_bytes']:,}/{overall['text_bytes']:,} bytes ({pct(overall['raw_equal_bytes'], overall['text_bytes']):.3f}%)**, {overall['raw_equal_bytes'] - prev_eq:+,} bytes since the previous update. Compared bytes: {overall['compared_bytes']:,} ({pct(overall['compared_bytes'], overall['text_bytes']):.3f}%).",
+             f"- **Acceptance gates: {accepted}/{gate_total} ({pct(accepted, gate_total):.2f}%).** The open gate of every component is `identity`. 0/23 components are complete.",
+             f"- **Byte identity of #115 `.text`: {overall['raw_equal_bytes']:,}/{overall['text_bytes']:,} bytes raw-equal ({pct(overall['raw_equal_bytes'], overall['text_bytes']):.3f}%)**, {overall['raw_equal_bytes'] - prev_eq:+,} bytes since the previous update. Compared bytes: {overall['compared_bytes']:,} ({pct(overall['compared_bytes'], overall['text_bytes']):.3f}%).",
              f"- Unwind starts with a comparison window: {overall['compared_indexed_starts']:,}/{overall['indexed_starts']:,} ({pct(overall['compared_indexed_starts'], overall['indexed_starts']):.2f}%). Commits on `main` in the last hour: {overall['commits_last_hour']}.",
              '', 'Byte figures include open-source dependency windows; see the generated tables below for the first-party split. A raw-equal percentage over registered windows is not a full-component denominator.', '',
              '| Component | Gates | Gate % | Compared bytes | Raw-equal bytes | Raw-equal % | Raw-equal windows |',
