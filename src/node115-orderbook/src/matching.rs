@@ -836,6 +836,9 @@ impl Book {
         if self.oid_to_slot.contains_key(&req.oid) {
             return Err(InsertError::DuplicateOid(req.oid));
         }
+        if (req.limit_px.raw() as i64) < 0 {
+            return Err(InsertError::Slab(SlabError::NegativePriceKey));
+        }
         // A repeated client ID rests: 0x58fc770 keeps both orders and the
         // tracker names the newer one (RE-006-node115-whole-match-call).
         let key = req.side.signed_price_key(req.limit_px.raw());
@@ -861,10 +864,26 @@ impl Book {
             Side::Bid => &mut self.bids,
             Side::Ask => &mut self.asks,
         };
-        let queue = half.entry(key).or_default();
-        let (index, before) = queue
-            .link_resting(&mut self.slab, record, priority, req.timestamp, &mut self.total_book_sz, sink)
-            .map_err(InsertError::Slab)?;
+        let existed = half.contains_key(&key);
+        let (index, before) = {
+            let queue = half.entry(key).or_default();
+            match queue.link_resting(
+                &mut self.slab,
+                record,
+                priority,
+                req.timestamp,
+                &mut self.total_book_sz,
+                sink,
+            ) {
+                Ok(linked) => linked,
+                Err(err) => {
+                    if !existed && queue.level.is_empty() {
+                        half.remove(&key);
+                    }
+                    return Err(InsertError::Slab(err));
+                }
+            }
+        };
         self.oid_to_slot.insert(req.oid, RestingSlot {
             index, priority, unspecified: false,
         });
