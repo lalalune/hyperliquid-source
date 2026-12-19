@@ -1,0 +1,11 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-009-node115-abci-nm-pair-json/check.py --out SCRATCH
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ 595 B  14 relocations _ZN3sig1_68_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$sig..NmPair$GT$9serialize17h777c349a8087d0b0E
+       census ['0x2756610', '0x420bfb0', '0x5184750']
+       0x2756610 Serialize (serde_json PrettyFormatter) of the struct with fields n (skipped when zero) and m: 539 of 539 bytes outside relocation fields equal, 540 raw-equal of 595
+       0x420bfb0 Serialize (serde_json PrettyFormatter) of the struct with fields n (skipped when zero) and m: 539 of 539 bytes outside relocation fields equal, 545 raw-equal of 595
+       0x5184750 Serialize (serde_json PrettyFormatter) of the struct with fields n (skipped when zero) and m: 539 of 539 bytes outside relocation fields equal, 544 raw-equal of 595
+bodies.bin 3b0c088e4a4a410adf620b6a7f9dd4eb22397eac7c69eb3067e759ac47e37e97
+records.json 757495298181c36614a69de55c0b4a9e103c4296500b87b763d90cf55c615b4e
+exit 0
