@@ -1,14 +1,16 @@
 $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.py --build DIR/probe
-{"functions": 7, "windows": 9, "bytes": 17396, "relocation_fields": 357, "drop": {"windows": 2, "bytes": 874}, "insert_entry": {"windows": 3, "bytes": 1185}, "insert_recursing": {"windows": 4, "bytes": 15337}}
-    Finished `release` profile [optimized] target(s) in 24.49s
-    Finished `release` profile [optimized] target(s) in 25.82s
+{"functions": 9, "windows": 11, "bytes": 22447, "relocation_fields": 437, "bulk_push": {"windows": 1, "bytes": 1482}, "drop": {"windows": 2, "bytes": 874}, "insert_entry": {"windows": 3, "bytes": 1185}, "insert_recursing": {"windows": 5, "bytes": 18906}}
+    Finished `release` profile [optimized] target(s) in 27.06s
+    Finished `release` profile [optimized] target(s) in 23.81s
 exit 0
 
 $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.py --compare-builds DIR/probe
+0x4c3d600  3569  insert_recursing  default equal  limit70 equal
 0x4c47d10  3711  insert_recursing  default equal  limit70 equal
 0x4c552b0  4157  insert_recursing  default equal  limit70 equal
 0x4c741e0  3711  insert_recursing  default equal  limit70 equal
 0x4c82320  3758  insert_recursing  default equal  limit70 equal
+0x4cc44d0  1482  bulk_push  default equal  limit70 equal
 0x51ef6f0  395  insert_entry  default equal  limit70 equal
 0x51f16c0  395  insert_entry  default equal  limit70 equal
 0x51f1d30  395  insert_entry  default equal  limit70 equal
@@ -17,13 +19,13 @@ $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.p
 exit 0
 
 $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.py
-{"functions": 7, "windows": 9, "bytes": 17396, "relocation_fields": 357, "drop": {"windows": 2, "bytes": 874}, "insert_entry": {"windows": 3, "bytes": 1185}, "insert_recursing": {"windows": 4, "bytes": 15337}}
+{"functions": 9, "windows": 11, "bytes": 22447, "relocation_fields": 437, "bulk_push": {"windows": 1, "bytes": 1482}, "drop": {"windows": 2, "bytes": 874}, "insert_entry": {"windows": 3, "bytes": 1185}, "insert_recursing": {"windows": 5, "bytes": 18906}}
 exit 0
 
 $ python3 -B -m unittest tests.test_node115_alloc_p04_btree_values
 ....
 ----------------------------------------------------------------------
-Ran 4 tests in 3.629s
+Ran 4 tests in 6.524s
 OK
 exit 0
 
@@ -33,10 +35,12 @@ exit 0
 0x2826870 426 drop
 0x3d63250 426 drop
 0x3d653a0 426 drop
+0x4c3d600 3569 insert_recursing
 0x4c47d10 3711 insert_recursing
 0x4c552b0 4157 insert_recursing
 0x4c741e0 3711 insert_recursing
 0x4c82320 3758 insert_recursing
+0x4cc44d0 1482 bulk_push
 0x51ef6f0 395 insert_entry
 0x51f16c0 395 insert_entry
 0x51f1d30 395 insert_entry
@@ -47,11 +51,13 @@ exit 0
 0x5b4cbe0 429 drop
 0x5b4ea10 445 drop
 
-== value layouts for the 1-byte key that do not give the node body (insert_recursing; node 3711 bytes)
+== value layouts for the 1-byte key that do not give the node body (insert_recursing; node 3711 bytes for the u8 key, 3569 for the sender row)
         u8 => Two<Option<u64>, OutOfLine<74>>;
         u8 => Three<Option<u64>, String, OutOfLine<71>>;
         u8 => Four<Option<u64>, Vec<u64>, String, Words<68>>;
-3647 ... 3E7Z_18btree_owned_values4FourINtNtCsgEmfK2I1SDS_4core6option6OptionyEINtNtBc_3vec3VecyENtNtBc_6string6StringAyj44_ENtB1n_4LeafENtB1n_4EdgeE
-3693 ... 3E7Z_18btree_owned_values5ThreeINtNtCsgEmfK2I1SDS_4core6option6OptionyENtNtBc_6string6StringINtB1H_9OutOfLineKj47_EENtB1n_4LeafENtB1n_4EdgeE
-3711 ... nJ7Z3E7Z_18btree_owned_values4FiveINtNtCsgEmfK2I1SDS_4core6option6OptionyEINtB1H_9OutOfLineKj14_EB2Y_B2Y_IB2Z_Kje_EENtB1n_4LeafENtB1n_4EdgeE
-3739 ... marker3MuthINtCse1HnJ7Z3E7Z_18btree_owned_values3TwoINtNtCsgEmfK2I1SDS_4core6option6OptionyEINtB1H_9OutOfLineKj4a_EENtB1n_4LeafENtB1n_4EdgeE
+        Bytes<20> => Two<tokio::sync::mpsc::Sender<u64>, u64>;
+3593 ... tCs9n6Z2PlqIC0_18btree_owned_values5BytesKj14_EINtB1G_3TwoINtNtNtNtCsi5QVrWfEAcU_5tokio4sync4mpsc7bounded6SenderyEyENtB1n_4LeafENtB1n_4EdgeE
+3647 ... qIC0_18btree_owned_values4FourINtNtCsgEmfK2I1SDS_4core6option6OptionyEINtNtBc_3vec3VecyENtNtBc_6string6StringAyj44_ENtB1n_4LeafENtB1n_4EdgeE
+3693 ... qIC0_18btree_owned_values5ThreeINtNtCsgEmfK2I1SDS_4core6option6OptionyENtNtBc_6string6StringINtB1H_9OutOfLineKj47_EENtB1n_4LeafENtB1n_4EdgeE
+3711 ... Z2PlqIC0_18btree_owned_values4FiveINtNtCsgEmfK2I1SDS_4core6option6OptionyEINtB1H_9OutOfLineKj14_EB2Y_B2Y_IB2Z_Kje_EENtB1n_4LeafENtB1n_4EdgeE
+3739 ... marker3MuthINtCs9n6Z2PlqIC0_18btree_owned_values3TwoINtNtCsgEmfK2I1SDS_4core6option6OptionyEINtB1H_9OutOfLineKj4a_EENtB1n_4LeafENtB1n_4EdgeE

@@ -88,6 +88,12 @@ fn from_sorted_rows<K: Ord, V>(rows: Vec<(K, V)>) -> L1Map<K, V> {
 
 mod call {
     use super::*;
+    pub fn tree_remove<K: Ord, V>(tree: &mut BTreeMap<K, V>, key: &K) -> Option<V> {
+        tree.remove(key)
+    }
+    pub fn tree_entry<K: Ord, V>(tree: &mut BTreeMap<K, V>, key: K, value: V) -> *mut V {
+        tree.entry(key).or_insert(value)
+    }
     pub fn insert<K: Ord, V>(map: &mut L1Map<K, V>, key: K, value: V) -> Option<V> {
         map.insert(key, value)
     }
@@ -125,6 +131,7 @@ pub fn inserts() {
         Bytes<32> => Shared;
         u64 => Five<Option<u64>, OutOfLine<20>, OutOfLine<20>, OutOfLine<20>, OutOfLine<14>>;
         Bytes<20> => Five<Vec<u64>, OutOfLine<5>, OutOfLine<5>, OutOfLine<5>, OutOfLine<4>>;
+        Bytes<20> => Two<tokio::sync::mpsc::Sender<u64>, [u32; 2]>;
         u8 => Five<Option<u64>, OutOfLine<20>, OutOfLine<20>, OutOfLine<20>, OutOfLine<14>>;
     }
 }
@@ -145,7 +152,14 @@ pub fn builds() {
     }
 }
 
+/// Entry and removal callers for the sender row, so that the insertion and removal stay separate functions as in the node.
+pub fn entries() {
+    black_box(call::tree_entry::<Bytes<20>, Two<tokio::sync::mpsc::Sender<u64>, [u32; 2]>> as *const ());
+    black_box(call::tree_remove::<Bytes<20>, Two<tokio::sync::mpsc::Sender<u64>, [u32; 2]>> as *const ());
+}
+
 pub fn keep() {
     black_box(inserts as *const ());
     black_box(builds as *const ());
+    black_box(entries as *const ());
 }

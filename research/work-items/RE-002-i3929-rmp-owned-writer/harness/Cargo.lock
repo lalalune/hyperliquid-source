@@ -86,6 +86,7 @@ dependencies = [
  "s2",
  "s3",
  "s4",
+ "s5",
  "tikv-jemallocator",
 ]
 
@@ -254,6 +255,16 @@ dependencies = [
 
 [[package]]
 name = "s4"
+version = "0.0.0"
+dependencies = [
+ "base",
+ "rmp-serde",
+ "serde",
+ "vals",
+]
+
+[[package]]
+name = "s5"
 version = "0.0.0"
 dependencies = [
  "base",
