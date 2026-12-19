@@ -1,0 +1,243 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-002",
+ "issue": 11389,
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "config": {
+  "target_dir": "work/i11389-tmpsc-target",
+  "pattern": "tokio|hashbrown|hl_tmpsc",
+  "min_len": 48,
+  "roles": {
+   "tx_send": "mpsc4chan15Tx\\$LT\\$T\\$C\\$S\\$GT\\$4send",
+   "unbounded_sender_drop": "drop_in_place\\$LT\\$tokio\\.\\.sync\\.\\.mpsc\\.\\.unbounded\\.\\.UnboundedSender",
+   "raw_into_iter_drop": "RawIntoIter",
+   "other": "."
+  },
+  "prefix": "node115-i11389-tmpsc-",
+  "shard": "research/byte-windows/vendored-crates-i11389-tokio-mpsc-partials.json",
+  "standin_callees": "hl_tmpsc_bin|hl_tmpsc8_bin|hl_tmpsc4_bin|hl_mpstub",
+  "labels": {
+   "tx_send": {
+    "dependency": "vendored-crates",
+    "label": "tokio (1.53.1) tokio::sync::mpsc::chan::Tx::<T, S>::send [not registered: see README]"
+   },
+   "unbounded_sender_drop": {
+    "dependency": "vendored-crates",
+    "label": "tokio (1.53.1) core::ptr::drop_in_place::<tokio::sync::mpsc::UnboundedSender<T>> for an 8-byte message T (32-slot block, header at +0x100), find_block out of line, Arc<Chan>::drop_slow through the GOT [T: layout stand-in Box<u64> defined with the channel release in a separate crate]"
+   },
+   "raw_into_iter_drop": {
+    "dependency": "vendored-crates",
+    "label": "hashbrown <RawIntoIter<T> as Drop>::drop (as used by std HashMap::into_iter) for 216-byte elements whose drop is one out-of-line call at element +0x18 [T: layout stand-in ([u8; 20], V) with a 192-byte V; the #115 callee 0x29ef890 is the registered account-override drop, so T = (Address, AccountOverride) is inferred, not compiled]"
+   },
+   "other": {
+    "dependency": "vendored-crates",
+    "label": "compiled body"
+   }
+  },
+  "callers": {},
+  "bins": [
+   [
+    "hl_tmpsc_bin",
+    16
+   ],
+   [
+    "hl_tmpsc8_bin",
+    8
+   ],
+   [
+    "hl_tmpsc4_bin",
+    4
+   ]
+  ]
+ },
+ "summary": {
+  "windows": 2,
+  "replaced": 2,
+  "new": 0,
+  "bytes": 427,
+  "raw_equal_bytes": 402,
+  "replaced_non_relocation_differences": 12,
+  "by_role_length": {
+   "raw_into_iter_drop/214": 1,
+   "unbounded_sender_drop/213": 1
+  },
+  "compiled_bodies": 464,
+  "rejected": 2,
+  "callee_conflicts": 0,
+  "relocation_fields": 7
+ },
+ "callee_conflicts": {},
+ "records": [
+  {
+   "id": "node115-i3929-hse2-29e5a30",
+   "start": 43932208,
+   "end": 43932422,
+   "role": "raw_into_iter_drop",
+   "body": "_ZN82_$LT$hashbrown..raw..RawIntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h56a21f2778212bfcE@hl_tmpsc_bin",
+   "codegen_units": 16,
+   "source_offset": 143758,
+   "source_body_sha256": "7e59d053ec58bcc879e03c1f90748ba7fc4799ab4b75bd21ff89daad6849d47f",
+   "target_body_sha256": "d721174ca039478a37f324b3255682cbbcc1f4a93db623bde7232be719d16222",
+   "comparison": {
+    "bytes": 214,
+    "raw_equal_bytes": 208,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 206,
+    "equal_non_relocation_bytes": 206,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "qualifying_bodies": 3,
+   "replaces": {
+    "id": "node115-i3929-hse2-29e5a30",
+    "label": "hashbrown unmatched same-extent candidate: _ZN82_$LT$hashbrown..raw..RawIntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h4",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+    "source_body_sha256": "1195439b43d17a1ea0fda62f8cd48389d58b287ad10db1b4103f576464815fe9",
+    "non_relocation_differences": 3
+   },
+   "relocations": [
+    {
+     "offset": 91,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 201,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 91,
+     "kind": 4,
+     "callee": "_ZN60_$LT$hl_tmpsc_bin..V192$u20$as$u20$core..ops..drop..Drop$GT$4drop17h4a9fef4d1f3986bbE",
+     "node": "0x29ef890",
+     "section": ".text",
+     "registered_label": "core::ptr::drop_in_place of an account override {balance: Option<U256>, nonce: Option<u64>, code: Option<Bytes>, state and state_diff: Option<std HashMap<B256, "
+    },
+    {
+     "offset": 201,
+     "kind": 9,
+     "callee": "_rjem_sdallocx",
+     "node": "0x635de30",
+     "got_slot": "0x64df4a0",
+     "section": ".text",
+     "registered_label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx"
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-hse2-2c88f60",
+   "start": 46698336,
+   "end": 46698549,
+   "role": "unbounded_sender_drop",
+   "body": "_ZN4core3ptr102drop_in_place$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$alloc..boxed..Box$LT$u64$GT$$GT$$GT$17hd160f8030a761fefE@hl_tmpsc8_bin",
+   "codegen_units": 8,
+   "source_offset": 22871,
+   "source_body_sha256": "1533c2cc79d330c229d0720fbcd13813e2d7009d8c133e753b3671baf03bb4b4",
+   "target_body_sha256": "14c4c18a40553ec0b83b9ae013d86c15113563deeceb759516e534bd3c02a26d",
+   "comparison": {
+    "bytes": 213,
+    "raw_equal_bytes": 194,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 193,
+    "equal_non_relocation_bytes": 193,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "qualifying_bodies": 1,
+   "replaces": {
+    "id": "node115-i3929-hse2-2c88f60",
+    "label": "tokio unmatched same-extent candidate: _ZN4core3ptr226drop_in_place$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$hyper..client..",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+    "source_body_sha256": "e22c398b1a03f23eff000db102ddf6b1ac8cb8155e42732c38cf535d734360ad",
+    "non_relocation_differences": 9
+   },
+   "relocations": [
+    {
+     "offset": 42,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 166,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 195,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 203,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 209,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 42,
+     "kind": 4,
+     "callee": "_ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$10find_block17h8de0ffa562b84384E",
+     "node": "0x2ccf910",
+     "section": ".text",
+     "registered_label": "tokio (1.45.1) _ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$10find_block17h2b84265c15199d08E.llvm.2519749663608449599"
+    },
+    {
+     "offset": 166,
+     "kind": 9,
+     "callee": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h15f7c66669db566eE",
+     "node": "0x5a8c3e0",
+     "got_slot": "0x64e4ca0",
+     "section": ".text",
+     "registered_label": "Arc::drop_slow for Tokio channel of shared buffers (layout witness)"
+    },
+    {
+     "offset": 195,
+     "kind": 9,
+     "callee": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h15f7c66669db566eE",
+     "node": "0x5a8c3e0",
+     "got_slot": "0x64e4ca0",
+     "section": ".text",
+     "registered_label": "Arc::drop_slow for Tokio channel of shared buffers (layout witness)"
+    },
+    {
+     "offset": 203,
+     "kind": 4,
+     "callee": "_Unwind_Resume",
+     "node": "0x63f0a50",
+     "section": ".plt"
+    },
+    {
+     "offset": 209,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  }
+ ],
+ "rejected": {
+  "0x14e2080": "destination or FDE check",
+  "0x16f6460": "destination or FDE check"
+ },
+ "captured_binary_executed": false
+}
