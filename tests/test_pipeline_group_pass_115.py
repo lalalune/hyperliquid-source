@@ -227,6 +227,33 @@ def test_wide_cursor_reads_as_qword():
     assert obj.inline[3:] == [ZERO] * 5
 
 
+def test_slot_records_exact_and_refusal_mutates_nothing():
+    def expect_raises(fn, label):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
+
+    for bad_slot in ("M" * 16, 42, [0] * 16, b"short", bytearray(16)):
+        obj = fresh(3, 1, inline=[MARK, bad_slot] + [MARK] * 6)
+        expect_raises(obj.run, "malformed inline slot did not raise")
+        assert obj.inline[1] == bad_slot and obj.f30 == 1
+    obj = fresh(10, 8, heap=[MARK, "H" * 16])
+    expect_raises(obj.run, "malformed surviving heap slot did not raise")
+    assert obj.heap == [MARK, "H" * 16]
+    # Heap slots past the surviving prefix are truncated unread.
+    obj = fresh(9, 8, heap=[MARK, "junk"])
+    assert obj.run()[8] == (8, MARK, 8)
+    assert obj.heap == [MARK]
+    # A refused run stores neither the wrapped count nor cursor.
+    obj = fresh(2 ** 32 + 3, 2 ** 64 + 5,
+                inline=[MARK, "bad"] + [MARK] * 6)
+    expect_raises(obj.run, "malformed slot did not raise")
+    assert obj.count == 2 ** 32 + 3 and obj.f30 == 2 ** 64 + 5
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
