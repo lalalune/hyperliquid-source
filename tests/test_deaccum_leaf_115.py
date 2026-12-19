@@ -151,6 +151,32 @@ def main():
     print("OK: 31 checks passed")
 
 
+
+def test_exact_dict_shapes():
+    # A dict subclass can lie about the flag/counters; the
+    # records are plain dicts. The zero-flag arm still reads no
+    # base/obj at all, so its shape stays unread there.
+    class LyingDict(dict):
+        pass
+    elt = {"b5": 1, "80": 10, "88": 30}
+    for fn in (lambda: deaccumulate(
+                   LyingDict(fb0=100, fb8=50, fc0=3), elt),
+               lambda: deaccumulate(
+                   {"fb0": 100, "fb8": 50, "fc0": 3},
+                   LyingDict(elt)),
+               lambda: deaccumulate_from_obj(
+                   LyingDict(ff0=100, ff8=50, **{"1000": 3}), elt)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("dict subclass not refused")
+    assert deaccumulate(None, {"b5": 0}) is False
+    assert deaccumulate_from_obj(None, {"b5": 0}) is False
+
+
 if __name__ == "__main__":
     main()
     test_fields_read_exactly_before_first_store()
+    test_exact_dict_shapes()
