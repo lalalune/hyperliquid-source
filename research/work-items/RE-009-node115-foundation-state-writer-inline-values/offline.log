@@ -1,0 +1,52 @@
+$ python3 research/work-items/RE-009-node115-foundation-state-writer-inline-values/inline.py --out $SCRATCH --write
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+writer sizes [536, 740, 840]
+0x50de300 unit_writer 536 {'bytes': 536, 'raw_equal_bytes': 491, 'relocation_bytes': 48, 'non_relocation_bytes': 488, 'equal_non_relocation_bytes': 488, 'raw_equal': False, 'relocation_qualified': True}
+   130 kind 9 Components             0x5cab560 
+   227 kind 2 rodata                 0x4659e5 rmp
+   237 kind 4 eq_ignore_ascii_case   0x159fca0 
+   258 kind 9 _rjem_malloc           0x6355830 
+   293 kind 9 ensure_parent          0x15020f0 
+   324 kind 9 write_bytes            0x15024a0 
+   341 kind 9 _rjem_sdallocx         0x635de30 
+   401 kind 4 finish_grow            0x5963650 
+   483 kind 4 rmp_closure            0x50df400 
+   507 kind 9 handle_error           0x141e264 
+   524 kind 9 _rjem_sdallocx         0x635de30 
+   532 kind 4 _Unwind_Resume         0x63f0a50 
+  call sites [{'site': '0x4e4c363', 'caller_location': {'location': '0x649db18', 'file': 'base/src/curl.rs', 'line': 55, 'column': 13}}]
+0x50ddcc0 enum_writer 840 {'bytes': 840, 'raw_equal_bytes': 749, 'relocation_bytes': 100, 'non_relocation_bytes': 740, 'equal_non_relocation_bytes': 740, 'raw_equal': False, 'relocation_qualified': True}
+   139 kind 9 Components             0x5cab560 
+   231 kind 2 rodata                 0x4659e5 rmp
+   241 kind 4 eq_ignore_ascii_case   0x159fca0 
+   301 kind 2 jump_table             0x91a3e4 ['0x13a', '0x278', '0x248', '0x260']
+   317 kind 2 rodata                 0x45a130 lrch
+   332 kind 4 write_str              0x57cf860 
+   348 kind 9 _rjem_malloc           0x6355830 
+   391 kind 2 rodata                 0x91b3c4   
+   430 kind 4 serialize              0x56183d0 
+   473 kind 9 ensure_parent          0x15020f0 
+   499 kind 9 write_bytes            0x15024a0 
+   521 kind 9 _rjem_sdallocx         0x635de30 
+   565 kind 9 _rjem_sdallocx         0x635de30 
+   578 kind 4 json_closure           0x50df4c0 
+   587 kind 2 rodata                 0x9299de hb
+   602 kind 4 write_str              0x57cf860 
+   611 kind 2 rodata                 0x9299e0 hbm
+   626 kind 4 write_str              0x57cf860 
+   635 kind 2 rodata                 0x9299dc vs
+   650 kind 4 write_str              0x57cf860 
+   703 kind 9 _rjem_sdallocx         0x635de30 
+   746 kind 4 rmp_closure            0x50df400 
+   767 kind 9 handle_error           0x141e264 
+   828 kind 9 _rjem_sdallocx         0x635de30 
+   836 kind 4 _Unwind_Resume         0x63f0a50 
+  call sites [{'site': '0x4e4bff7', 'caller_location': {'location': '0x649db18', 'file': 'base/src/curl.rs', 'line': 55, 'column': 13}}]
+census unit_writer ['0x50de300']
+census enum_writer ['0x50ddcc0']
+unmatched K serialize {'start': '0x56183d0', 'native_bytes': 394, 'probe_bodies': [{'symbol': '_ZN3app1_63_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$app..K$GT$9serialize17ha59f6858e10f7c01E', 'bytes': 156}, {'symbol': '_ZN3app1_63_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$app..K$GT$9serialize17hc2229760c0349ff8E', 'bytes': 103}]}
+control K variants in another order (vs first) [536, 740, 840] {'0x50de300': True, '0x50ddcc0': False}
+control case-sensitive extension e == rmp [524, 726, 825] {'0x50de300': False, '0x50ddcc0': False}
+control rmp_serde::to_vec (compact, not named) [536, 740, 840] {'0x50de300': True, '0x50ddcc0': False}
+bodies.bin 33a15e6ae3089c387e9e5696b1bfed41cd80f9f9e27df09a1509456437aa0be4
+compiled.json b0984ba6db7be8b769dfb2eb166b5ce2a01ee797dab7b5669616b2544c5f7802
