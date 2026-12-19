@@ -438,6 +438,60 @@ fn the_multi_sig_signers_writer_matches_node_115() {
     assert_eq!(multisig_signers_json(None), "null");
 }
 
+/// Every interpreted #115 `subAccounts` reply (arm 19, row writer `0x2f135d0`) is the
+/// composition of the clearinghouseState (arm 8) and spotClearinghouseState (arm 9)
+/// replies that #115 gives for the same nested values.
+#[test]
+fn the_sub_accounts_row_writer_matches_node_115() {
+    let replies = include_str!("../../../research/work-items/RE-012-i11361-sub-accounts/vectors.tsv");
+    let rows = include_str!("../../../research/work-items/RE-012-i11361-sub-accounts/rows.tsv");
+    let hex = |text: &str| -> Vec<u8> {
+        (0..text.len() / 2).map(|i| u8::from_str_radix(&text[2 * i..2 * i + 2], 16).unwrap()).collect()
+    };
+    let address = |text: &str| -> Address { hex(text.strip_prefix("0x").unwrap()).try_into().unwrap() };
+    let mut checked = 0;
+    for line in replies.lines().skip(1) {
+        let [case, count, expected] = line.split('\t').collect::<Vec<_>>()[..] else { panic!("{line}") };
+        let parts: Vec<_> = rows
+            .lines()
+            .skip(1)
+            .map(|row| row.split('\t').collect::<Vec<_>>())
+            .filter(|row| row[0] == case)
+            .map(|row| {
+                let name = String::from_utf8(if row[2] == "-" { Vec::new() } else { hex(row[2]) }).unwrap();
+                hl_node::sub_accounts::info_row_json(&name, &address(row[3]), &address(row[4]), row[5], row[6])
+            })
+            .collect();
+        let composed = if count == "-" { "null".to_owned() } else { format!("[{}]", parts.join(",")) };
+        assert_eq!(composed, expected, "{case}");
+        checked += 1;
+    }
+    assert_eq!(checked, 6);
+}
+
+#[test]
+fn sub_accounts_select_the_dex_before_the_rows() {
+    let dir = Dir::new("sub-accounts-info");
+    let mut engine = dir.open();
+    list_market(&mut engine);
+    let config = HttpServerConfig {
+        bind_addr: ([127, 0, 0, 1], 0).into(),
+        serve_info: true,
+        serve_evm_rpc: false,
+    };
+    let server = LocalHttpServer::start(Arc::new(RwLock::new(engine)), config).unwrap();
+    let ask = |extra: &str| {
+        let body = format!(r#"{{"type":"subAccounts","user":"{}"{extra}}}"#, format_hex_20(&[9; 20]));
+        let reply = http_post(server.local_addr(), "/info", &body).unwrap();
+        (reply.status_code, reply.body)
+    };
+    // An account without rows is null on the first DEX, and an error on an unknown one.
+    assert_eq!(ask(""), (200, "null".to_owned()));
+    assert_eq!(ask(r#","dex":"""#), (200, "null".to_owned()));
+    assert_eq!(ask(r#","dex":"xyz""#).0, 500);
+    server.stop();
+}
+
 #[test]
 fn exchange_status_has_the_clock_of_the_blocks() {
     let dir = Dir::new("status");

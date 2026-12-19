@@ -2040,6 +2040,48 @@ mod tests {
         assert_eq!(totals(&ledgers), [Some(950_000_000), Some(50_000_000)]);
     }
 
+    /// `subAccounts` lists the rows of the owner, each with the clearinghouseState and
+    /// spotClearinghouseState replies of the sub-account (RE-012-i11361-sub-accounts).
+    #[test]
+    fn sub_accounts_info_nests_the_replies_of_each_sub_account() {
+        use clearinghouse::spot_clearinghouse::{SpotBalance, SpotTokenSpec};
+        let mut ledgers = traded();
+        ledgers.spot.tokens = vec![SpotTokenSpec { name: "USDC".into(), sz_decimals: 2, wei_decimals: 8 }];
+        let balance = SpotBalance { total: 1_000_000_000, hold: 0, entry_ntl: 0 };
+        ledgers.spot.user_states.entry(OWNER).or_default().insert(0, balance);
+        let (first, second) = (sub_account(0, START), sub_account(1, START));
+        stored(&mut ledgers, OWNER, START, [create("desk \"a\""), create("b")]);
+        let send = Step::SubAccountSpotSend(spot_send::SubAccountSend {
+            account: first,
+            is_deposit: true,
+            token: "USDC".into(),
+            amount: "1.25".into(),
+        });
+        assert_eq!(stored(&mut ledgers, OWNER, START + 10, [fund(first, true, 3_000_000), send]), [APPLIED, APPLIED]);
+
+        let time = START + 10;
+        let reply = |who: &Address, dex: &str| crate::sub_accounts::info_reply(&ledgers, who, dex, time);
+        let perp = |who: &Address| crate::clearinghouse_state::json(&ledgers.perps, who, "", time).unwrap();
+        let spot = |who: &Address| crate::spot_state::json(&ledgers.spot.tokens, ledgers.spot.user_balances(who)).unwrap();
+        let row = |who: &Address, name: &str| crate::sub_accounts::info_row_json(name, who, &OWNER, &perp(who), &spot(who));
+        let expected = format!("[{},{}]", row(&first, "desk \"a\""), row(&second, "b"));
+        assert_eq!(reply(&OWNER, ""), Ok(expected.clone()));
+        // The rows are in the order of creation, and carry what was moved to them.
+        let value: serde_json::Value = serde_json::from_str(&expected).unwrap();
+        assert_eq!(value[0]["name"], "desk \"a\"");
+        assert_eq!(value[0]["master"], crate::engine::format_hex_20(&OWNER));
+        assert_eq!(value[0]["subAccountUser"], crate::engine::format_hex_20(&first));
+        assert_eq!(value[0]["clearinghouseState"]["withdrawable"], "3.0");
+        assert_eq!(value[0]["spotState"]["balances"][0]["total"], "1.25");
+        assert_eq!(value[1]["spotState"], serde_json::json!({ "balances": [] }));
+        assert_eq!(value[1]["clearinghouseState"]["marginSummary"]["accountValue"], "0.0");
+        // A sub-account and an account without rows are null. The DEX is selected first.
+        assert_eq!(reply(&first, ""), Ok("null".into()));
+        assert_eq!(reply(&USER, ""), Ok("null".into()));
+        assert!(reply(&USER, "xyz").is_err());
+        assert!(reply(&OWNER, "xyz").is_err());
+    }
+
     #[test]
     fn a_sub_account_has_the_fees_of_its_owner() {
         let mut ledgers = traded();

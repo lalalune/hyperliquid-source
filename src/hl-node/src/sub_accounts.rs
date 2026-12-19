@@ -21,7 +21,7 @@ use exchange::action_dispatch::set_referrer::Moment;
 use exchange::action_dispatch::sub_accounts::{self as tracker, derive_address};
 use vaults::sub_account::ExistingSubAccount;
 
-use crate::ledgers::{put, take};
+use crate::ledgers::{Ledgers, put, take};
 use crate::trades::{Venue, main_dex};
 use crate::usd;
 
@@ -64,6 +64,12 @@ impl SubAccounts {
     /// The rows at +0x3c58 of `owner`.
     pub fn of(&self, owner: &Address) -> &[SubAccount] {
         self.0.get(owner).map_or(&[], Vec::as_slice)
+    }
+
+    /// The rows of `owner`, or `None` if it never created one. An owner is
+    /// stored with its first row, so `Some` is never empty here.
+    pub fn rows(&self, owner: &Address) -> Option<&[SubAccount]> {
+        self.0.get(owner).map(Vec::as_slice)
     }
 
     pub(crate) fn addresses_of(&self, owner: &Address) -> Vec<Address> {
@@ -215,6 +221,55 @@ impl SubAccounts {
         }
         Ok(out)
     }
+}
+
+/// One row of the `subAccounts` reply. The #115 row writer `0x2f135d0` writes the
+/// name, the two addresses, then the sub-account's clearinghouseState through the
+/// writer of that reply (`0x2ec96e0` -> `0x2f13fb0`) and its spot state through the
+/// writer of the spotClearinghouseState reply (`0x2f16000` -> `0x2ebd2c0` -> `0x2f0eb30`).
+/// Evidence: `research/work-items/RE-012-i11361-sub-accounts`.
+pub fn info_row_json(name: &str, account: &Address, master: &Address, clearinghouse_state: &str, spot_state: &str) -> String {
+    let name = serde_json::to_string(name).expect("a string serializes to memory");
+    format!(
+        r#"{{"name":{name},"subAccountUser":"{}","master":"{}","clearinghouseState":{clearinghouse_state},"spotState":{spot_state}}}"#,
+        crate::engine::format_hex_20(account),
+        crate::engine::format_hex_20(master),
+    )
+}
+
+/// The `subAccounts` reply of `owner`, as the #115 reader `0x297acc0` makes it. It
+/// selects the DEX before it looks at the rows (`0x297ad3a`), so an unknown DEX is an
+/// error also for an owner without rows. An owner without rows is `null`. Each row is
+/// asked for the replies that `clearinghouseState` (same call to `0x2b91f90` as
+/// `0x297bbf5`) and `spotClearinghouseState` (`0x296a390`, mode 1) give for it.
+pub(crate) fn info_json(
+    rows: Option<&[SubAccount]>,
+    owner: &Address,
+    dex: &str,
+    mut replies: impl FnMut(&Address) -> Result<(String, String), String>,
+) -> Result<String, String> {
+    // The first DEX has no name. No other one exists here.
+    if !dex.is_empty() {
+        return Err("unknown dex".into());
+    }
+    let Some(rows) = rows else { return Ok("null".into()) };
+    let mut out = Vec::with_capacity(rows.len());
+    for row in rows {
+        let (clearinghouse_state, spot_state) = replies(&row.address)?;
+        out.push(info_row_json(&row.name, &row.address, owner, &clearinghouse_state, &spot_state));
+    }
+    Ok(format!("[{}]", out.join(",")))
+}
+
+/// `info_json` on the stored state, with the replies of `clearinghouse_state` and
+/// `spot_state`. Mode 1 of `0x296a390` skips the portfolio-margin path (`0x296a535`),
+/// which no account here has a class for.
+pub(crate) fn info_reply(ledgers: &Ledgers, owner: &Address, dex: &str, time_ms: u64) -> Result<String, String> {
+    info_json(ledgers.sub_accounts.rows(owner), owner, dex, |account| {
+        let perp = crate::clearinghouse_state::json(&ledgers.perps, account, dex, time_ms)?;
+        let spot = crate::spot_state::json(&ledgers.spot.tokens, ledgers.spot.user_balances(account))?;
+        Ok((perp, spot))
+    })
 }
 
 pub(crate) fn moment(ms: u64) -> Option<Moment> {
