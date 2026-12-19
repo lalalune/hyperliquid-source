@@ -110,6 +110,12 @@ pub struct Others {
     pub c: Size,
     pub d: Size,
 }
+/// Other JSON users of the bog and uobc field types.
+#[derive(Serialize)]
+pub struct Others2 {
+    pub g0: Opaque<11, 16>,
+    pub c0: Opaque<12, 24>,
+}
 include!("records.rs");
 
 #[inline(never)]
@@ -120,6 +126,11 @@ fn run<T: Serialize>(v: &T) -> usize {
     let c = rmp_serde::to_vec(v).map(|x| x.len()).unwrap_or(0);
     b + c
 }
+#[inline(never)]
+fn run_json<T: Serialize>(v: &T) -> usize {
+    pin::<T, &'static mut serde_json::Serializer<&'static mut Vec<u8>, serde_json::ser::PrettyFormatter<'static>>>();
+    black_box(v as *const T as usize)
+}
 fn pin<T: Serialize, S: Serializer>() {
     black_box(T::serialize::<S> as fn(&T, S) -> Result<S::Ok, S::Error>);
 }
@@ -128,6 +139,8 @@ fn none<T>() -> Option<T> {
     black_box(None)
 }
 pub fn exercise_all(_: &[u8]) {
+    none::<Others>().iter().for_each(|v| drop(black_box(run_json(v))));
+    none::<Others2>().iter().for_each(|v| drop(black_box(run_json(v))));
     none::<TimeRecord>().iter().for_each(|v| drop(black_box(run(v))));
     none::<MultiSigSigners>().iter().for_each(|v| drop(black_box(run(v))));
     none::<NextSliceTwap>().iter().for_each(|v| drop(black_box(run(v))));
