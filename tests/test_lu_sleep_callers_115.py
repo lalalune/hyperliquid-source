@@ -82,5 +82,53 @@ class LuSleepCallersTests(unittest.TestCase):
         self._rejects(self._patch(0x6451af8 + 16, b'\x11'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(packet.render({'b': 1, 'a': 2}), b'{\n  "a": 2,\n  "b": 1\n}\n')
+        self.assertEqual(packet.seconds_model(1, 500000000), 1.5)
+        self.assertEqual(packet.seconds_model(-1, 0), 0.0)
+        _frame = packet.frame_starts([{'start': 0x1000, 'end': 0x1010}])
+        self.assertEqual(_frame(0x1008), (0x1000, 0x1010))
+        for fn, args in ((packet.read_va, (Blob(b''), 0, 0)),
+                         (packet.read_va, (b'', Va(0), 0)),
+                         (packet.fixed, (Blob(b''), 0, '')),
+                         (packet.fixed, (b'', 0, Text(''))),
+                         (packet.rip_target, (b'', 0, Blob(b''), 0)),
+                         (packet.relative_relocations, (Blob(b''),)),
+                         (packet.text, (bytearray(b''),)),
+                         (packet.slot_calls, (Blob(b''), 0)),
+                         (packet.slot_calls, (b'', Va(0))),
+                         (packet.frame_starts, (Keys([]),)),
+                         (packet.rel32_calls, (Blob(b''), 0)),
+                         (packet.rel32_calls, (b'', Va(0))),
+                         (packet.location, (Blob(b''), {}, 0)),
+                         (packet.location, (b'', Map(), 0)),
+                         (packet.location, (b'', {}, Va(0))),
+                         (packet.seconds_model, (Va(1), 0)),
+                         (packet.seconds_model, (1, Va(0))),
+                         (packet.seconds_model, (True, 0)),
+                         (packet.bind, (Blob(b''), [])),
+                         (packet.bind, (b'', Keys([]))),
+                         (packet.render, (Map(),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
