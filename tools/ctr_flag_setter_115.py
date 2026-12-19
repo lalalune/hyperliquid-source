@@ -109,12 +109,16 @@ LOCATIONS = {
 
 
 def location(data, rel, va):
+    if type(data) is not bytes or type(rel) is not dict or type(va) is not int:
+        raise ValueError('location requires exact bytes data, dict rel and int va')
     ptr = rel[va]
     n, line, col = __import__('struct').unpack('<QII', read_va(data, va + 8, 16))
     return read_va(data, ptr, n), line, col
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, target in CALLS:
@@ -174,6 +178,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
