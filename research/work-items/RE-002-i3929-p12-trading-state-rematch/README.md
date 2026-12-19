@@ -5,27 +5,30 @@ Issue #3929, part list vendored-crates-p12.
 
 What this shows
 ---------------
-71 whole #115 functions (42,684 bytes) on part list p12 match the committed harness of
-RE-002-node115-trading-state-encoders outside relocation fields. 39,053 of those bytes are raw-equal.
+75 whole #115 functions (45,128 bytes) on part list p12 match the committed harness of
+RE-002-node115-trading-state-encoders outside relocation fields. 41,376 of those bytes are raw-equal.
 No other packet had registered them, because that packet only keeps functions in its own scope.txt.
 A first build found 81. Before this landed, other packets registered 10 of them (fp-staking.json, fp-assets.json),
-so the build was repeated against the new registry and only the 71 still free are registered here.
+so the build was repeated against the new registry and only the 71 still free were registered. A later run added
+  three layouts (codegen units 4, 12 and 32) and found 4 more (2,444 bytes): two ValidatorState copies (0x276cc30,
+  0x51a82f0) and two rmp-serde serialize_field generics (0x282f800, 0x4308c80). Total 75.
 
-- 50 are first-party Serialize bodies (37,860 bytes): EvmContract, UserBalance, EpochState, ValidatorState,
+- 52 are first-party Serialize bodies (39,690 bytes): EvmContract, UserBalance, EpochState, ValidatorState,
   HashHardQuorum, HardforkHashTracker, DepositStats, FinishedDeposit, ScaledAndRawVlm, AddCrossScaledVlm,
   UserTokenLegState, VaultRelationship, MainAgent, ExtraAgent.
   Components come from that packet's components.json: staking, foundation, assets, evm, bridge, fees, vaults, l1-shared.
-- 21 are rmp-serde and serde generics (4,824 bytes, dependency vendored-crates). Their type arguments are not established.
-- The windows rest on 25 distinct compiled bodies. 44 windows reuse a body for another #115 copy. Their
+- 23 are rmp-serde and serde generics (5,438 bytes, dependency vendored-crates). Their type arguments are not established.
+- The windows rest on 27 distinct compiled bodies. 48 windows reuse a body for another #115 copy. Their
   source_kind says so.
 
 Method
 ------
 Nothing in this packet is new source. rebuild.py imports the rebuild.py of RE-002-node115-trading-state-encoders
-and uses its harness, its four build layouts (codegen units 16, 10 and 24, plus inline-maps at 16), its matcher,
+and uses its harness, its four build layouts (codegen units 16, 10 and 24, plus inline-maps at 16) plus
+three more of the same harness (codegen units 4, 12 and 32), its matcher,
 its evidence rules and its labels. Only scope.txt differs: it holds the 659 FDEs allocated to vendored-crates-p12.
-Evidence: 62 bodies have field-name literals and 9 are library generics of 64 bytes or more outside relocations.
-Operands: 178 are checked (string bytes, jump tables) and 787 are only recorded (calls, other data).
+Evidence: 64 bodies have field-name literals and 11 are library generics of 64 bytes or more outside relocations.
+Operands: 182 are checked (string bytes, jump tables) and 817 are only recorded (calls, other data).
 
 Not matched here: the FundingTracker rmp writer (0x276ac10, three copies), the FeeRateMap writer (0x29299e0)
 and one copy of UserBalance (0x2d1b220). They have the same shape but different operands.

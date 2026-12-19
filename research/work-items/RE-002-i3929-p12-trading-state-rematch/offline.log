@@ -15,3 +15,11 @@ $ python3 research/work-items/RE-002-i3929-p12-trading-state-rematch/rebuild.py 
 build equals the stored result
 {"by_code": 9, "by_literals": 62, "bytes": 42684, "checked_operands": 178, "distinct_bodies": 25, "first-party bytes": 37860, "first-party functions": 50, "functions": 71, "raw_equal": 39053, "recorded_operands": 787, "vendored-crates bytes": 4824, "vendored-crates functions": 21}
 rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
+(later run: rebuild.py gained codegen-unit layouts 4, 12 and 32)
+$ python3 research/work-items/RE-002-i3929-p12-trading-state-rematch/rebuild.py --build $TMPDIR/tsb --write
+{"by_code": 11, "by_literals": 64, "bytes": 45128, "checked_operands": 182, "distinct_bodies": 27, "first-party bytes": 39690, "first-party functions": 52, "functions": 75, "raw_equal": 41376, "recorded_operands": 817, "vendored-crates bytes": 5438, "vendored-crates functions": 23}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
+registered functions, bytes: 75 45128
+$ python3 research/work-items/RE-002-i3929-p12-trading-state-rematch/rebuild.py
+{"by_code": 11, "by_literals": 64, "bytes": 45128, "checked_operands": 182, "distinct_bodies": 27, "first-party bytes": 39690, "first-party functions": 52, "functions": 75, "raw_equal": 41376, "recorded_operands": 817, "vendored-crates bytes": 5438, "vendored-crates functions": 23}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
