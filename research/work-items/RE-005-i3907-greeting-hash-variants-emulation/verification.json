@@ -1,0 +1,229 @@
+{
+ "copies_agree_rows": 551,
+ "coverage": {
+  "0x14ca8c0": {
+   "instructions": 27,
+   "interpreted": 27,
+   "range": "0x14ca8c0..0x14ca924"
+  },
+  "0x14cab60": {
+   "instructions": 74,
+   "interpreted": 47,
+   "range": "0x14cab60..0x14cac49"
+  },
+  "0x232cfe0": {
+   "instructions": 154,
+   "interpreted": 138,
+   "range": "0x232cfe0..0x232d262"
+  },
+  "0x2941350": {
+   "instructions": 31,
+   "interpreted": 31,
+   "range": "0x2941350..0x29413c3"
+  },
+  "0x2c9cbb0": {
+   "instructions": 21,
+   "interpreted": 19,
+   "range": "0x2c9cbb0..0x2c9cbf0"
+  },
+  "0x2cd79c0": {
+   "instructions": 73,
+   "interpreted": 52,
+   "range": "0x2cd79c0..0x2cd7ab3"
+  },
+  "0x2cd7ac0": {
+   "instructions": 69,
+   "interpreted": 69,
+   "range": "0x2cd7ac0..0x2cd7ba5"
+  },
+  "0x2cd7bb0": {
+   "instructions": 69,
+   "interpreted": 69,
+   "range": "0x2cd7bb0..0x2cd7c95"
+  },
+  "0x2cd7ca0": {
+   "instructions": 37,
+   "interpreted": 37,
+   "range": "0x2cd7ca0..0x2cd7d13"
+  },
+  "0x2cd7d90": {
+   "instructions": 144,
+   "interpreted": 137,
+   "range": "0x2cd7d90..0x2cd7fac"
+  },
+  "0x2cd9710": {
+   "instructions": 84,
+   "interpreted": 83,
+   "range": "0x2cd9710..0x2cd9844"
+  },
+  "0x2ce1dc0": {
+   "instructions": 603,
+   "interpreted": 479,
+   "range": "0x2ce1dc0..0x2ce2a32"
+  },
+  "0x2e3c0f0": {
+   "instructions": 125,
+   "interpreted": 125,
+   "range": "0x2e3c0f0..0x2e3c2d2"
+  },
+  "0x4e05c10": {
+   "instructions": 94,
+   "interpreted": 94,
+   "range": "0x4e05c10..0x4e05dd8"
+  },
+  "0x542efe0": {
+   "instructions": 125,
+   "interpreted": 125,
+   "range": "0x542efe0..0x542f1c2"
+  },
+  "0x5434b30": {
+   "instructions": 31,
+   "interpreted": 31,
+   "range": "0x5434b30..0x5434ba3"
+  },
+  "0x57e26b0": {
+   "instructions": 21,
+   "interpreted": 19,
+   "range": "0x57e26b0..0x57e26f0"
+  },
+  "0x5821150": {
+   "instructions": 73,
+   "interpreted": 52,
+   "range": "0x5821150..0x5821243"
+  },
+  "0x5821250": {
+   "instructions": 69,
+   "interpreted": 69,
+   "range": "0x5821250..0x5821335"
+  },
+  "0x5821340": {
+   "instructions": 69,
+   "interpreted": 69,
+   "range": "0x5821340..0x5821425"
+  },
+  "0x5821430": {
+   "instructions": 37,
+   "interpreted": 37,
+   "range": "0x5821430..0x58214a3"
+  },
+  "0x58214b0": {
+   "instructions": 41,
+   "interpreted": 41,
+   "range": "0x58214b0..0x582153d"
+  },
+  "0x5821540": {
+   "instructions": 130,
+   "interpreted": 123,
+   "range": "0x5821540..0x582171f"
+  },
+  "0x5822490": {
+   "instructions": 88,
+   "interpreted": 22,
+   "range": "0x5822490..0x58225b5"
+  },
+  "0x58225c0": {
+   "instructions": 95,
+   "interpreted": 71,
+   "range": "0x58225c0..0x58226fc"
+  },
+  "0x5822700": {
+   "instructions": 5,
+   "interpreted": 5,
+   "range": "0x5822700..0x582270e"
+  },
+  "0x5822710": {
+   "instructions": 95,
+   "interpreted": 71,
+   "range": "0x5822710..0x582284c"
+  },
+  "0x58253f0": {
+   "instructions": 153,
+   "interpreted": 137,
+   "range": "0x58253f0..0x582566f"
+  },
+  "0x582b520": {
+   "instructions": 418,
+   "interpreted": 295,
+   "range": "0x582b520..0x582bce8"
+  },
+  "0x5968840": {
+   "instructions": 81,
+   "interpreted": 81,
+   "range": "0x5968840..0x5968980"
+  }
+ },
+ "mutants": [
+  {
+   "changed_rows": 12,
+   "from": "0xe3",
+   "label": "greet_b vector 0x58253f0: preallocated capacity cap 14563 -> 14564 signatures",
+   "to": "0xe4",
+   "va": "0x582547d"
+  },
+  {
+   "changed_rows": 12,
+   "from": "0xe3",
+   "label": "greet_a vector 0x232cfe0: preallocated capacity cap 14563 -> 14564 signatures",
+   "to": "0xe4",
+   "va": "0x232d06f"
+  },
+  {
+   "changed_rows": 57,
+   "from": "0x74",
+   "label": "greet_b drop 0x57e26b0: the left vector is never freed",
+   "to": "0xeb",
+   "va": "0x57e26ba"
+  },
+  {
+   "changed_rows": 57,
+   "from": "0x74",
+   "label": "greet_a drop 0x2c9cbb0: the left vector is never freed",
+   "to": "0xeb",
+   "va": "0x2c9cbba"
+  },
+  {
+   "changed_rows": 6,
+   "from": "0x30",
+   "label": "greet_b Fixed 0x4e05c10: box of 0x1830 -> 0x1838 bytes",
+   "to": "0x38",
+   "va": "0x4e05d94"
+  },
+  {
+   "changed_rows": 67,
+   "from": "0x01",
+   "label": "greet_b: the last-hash result test is inverted",
+   "to": "0x00",
+   "va": "0x582bc03"
+  },
+  {
+   "changed_rows": 78,
+   "from": "0x02",
+   "label": "greet_a: tag 2 no longer selects the Fixed variant",
+   "to": "0x03",
+   "va": "0x2ce1e3b"
+  }
+ ],
+ "outcomes": {
+  "greet_a": {
+   "err:InvalidIntegerType": 9,
+   "err:LimitExceeded": 332,
+   "err:UnexpectedEnd": 191,
+   "noreturn:handle_alloc_error": 1,
+   "noreturn:handle_error": 3,
+   "ok:fixed": 5,
+   "ok:signatures": 10
+  },
+  "greet_b": {
+   "err:InvalidIntegerType": 9,
+   "err:LimitExceeded": 332,
+   "err:UnexpectedEnd": 191,
+   "noreturn:handle_alloc_error": 1,
+   "noreturn:handle_error": 3,
+   "ok:fixed": 5,
+   "ok:signatures": 10
+  }
+ },
+ "rows": 1102,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vectors_sha256": "4ffaf18cec1d67db5b73ceab8757b1ca69636d1cd20b181feb50d1fb1946b3b5"
+}

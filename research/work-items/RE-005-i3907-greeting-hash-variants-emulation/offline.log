@@ -1,0 +1,20 @@
+$ python3 -B research/work-items/RE-005-i3907-greeting-hash-variants-emulation/verify.py
+OK: 1102 rows from the 2 #115 GreetingHash decoders on variants 0 and 2 (copies agree on 551 of 551); 7 target mutants detected
+
+$ python3 -B research/work-items/RE-005-i3907-greeting-hash-variants-emulation/rust_mutants.py
+signature fields decoded one by one (the earlier model) -> thread 'greeting_hash_signatures_and_fixed_match_node115_both_copies' (3969805) panicked at tests/greeting_hash_variants_emulation_115.rs:300:9: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0
+hash and vectors split into locals before the last hash -> thread 'greeting_hash_signatures_and_fixed_match_node115_both_copies' (3970083) panicked at tests/greeting_hash_variants_emulation_115.rs:300:9: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0
+fixed: only two records read -> thread 'greeting_hash_signatures_and_fixed_match_node115_both_copies' (3970353) panicked at tests/greeting_hash_variants_emulation_115.rs:219:21: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 
+record fields read with the u64 diagnostic -> thread 'greeting_hash_signatures_and_fixed_match_node115_both_copies' (3970635) panicked at tests/greeting_hash_variants_emulation_115.rs:297:22: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 
+signature limbs claimed as one group of eight -> thread 'greeting_hash_signatures_and_fixed_match_node115_both_copies' (3970943) panicked at tests/greeting_hash_variants_emulation_115.rs:307:9: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0
+vector preallocation one element larger -> thread 'greeting_hash_signatures_and_fixed_match_node115_both_copies' (3971414) panicked at tests/greeting_hash_variants_emulation_115.rs:292:21: | test result: FAILED. 0 passed; 1 failed; 0 ignored; 
+killed 6 of 6 Rust mutants
+
+$ (cd src/bincode-fork && cargo test --offline --test greeting_hash_variants_emulation_115)
+test greeting_hash_signatures_and_fixed_match_node115_both_copies ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+$ (cd src/bincode-fork && cargo test --offline)  # summary
+55 test targets: ok; 0 FAILED
+
+python3 --version: Python 3.12.3 ; capstone 5.0.7 ; rustc 1.95.0
