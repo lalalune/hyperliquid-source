@@ -1,0 +1,20 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-009-node115-abci-row-column-drop/check.py --out SCRATCH   (fresh scratch directory)
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ 359 B   5 relocations _ZN4core3ptr29drop_in_place$LT$app..Col$GT$17h5576f277be59d84dE
+       census ['0x2781f30', '0x2c9f490']
+       0x2781f30 drop_in_place of a byte-tagged column enum at +0xf0 of a 0x130-byte batch-runner row (IntoIter drops 0x2825da0, 0x28235c0, runner 0x231b820): 339 of 339 bytes outside relocation fields equal, 339 raw-equal of 359
+       0x2c9f490 drop_in_place of a byte-tagged column enum at +0xf0 of a 0x130-byte batch-runner row (callers 0x2c70fe0, 0x2c9b570): 339 of 339 bytes outside relocation fields equal, 339 raw-equal of 359
+bodies.bin 0509498e8376e361ba65f8a14cd3046bd0219037e7a0674a043ebd58d5041e32
+records.json 3f3395a52bd409492626f2fef56026f131baec6974e8094c67ef252c6a93ff85
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 python3 research/work-items/RE-009-node115-abci-row-column-drop/check.py --out SCRATCH16   (negative control)
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ 401 B   5 relocations _ZN4core3ptr29drop_in_place$LT$app..Col$GT$17hca5ddffe266ec16dE
+Traceback (most recent call last):
+ValueError: unmatched ['0x2781f30', '0x2c9f490']
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 python3 research/work-items/RE-009-node115-abci-row-column-drop/check.py --out SCRATCH1   (negative control)
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ 359 B   5 relocations _ZN4core3ptr29drop_in_place$LT$app..Col$GT$17h8ea933058855bb1bE
+Traceback (most recent call last):
+ValueError: unmatched ['0x2781f30', '0x2c9f490']
