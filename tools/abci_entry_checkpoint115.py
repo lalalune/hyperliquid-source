@@ -467,6 +467,9 @@ def map_copy(position, source, destination, length, width):
 
 
 def projection(values):
+    require(type(values) is dict
+            and all(type(field) is int for field in values.values()),
+            'projection fields must be exact int')
     v = values
     height = v['parent_result_stack'] + v['builder_height_offset']
     flag = v['parent_result_stack'] + v['builder_flag_offset']
