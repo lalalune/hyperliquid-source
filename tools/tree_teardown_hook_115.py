@@ -76,6 +76,31 @@ class Node:
         self.next = next_
 
 
+def _snapshot(node):
+    """Snapshot (name, hook, child, next) from an exact Node.
+
+    A Node subclass or duck-typed object spells the slots
+    through attribute access, answering a different hook or
+    successor after children run; only a plain Node carrying
+    exactly its four slots in a plain dict is read, once. The
+    hook slot is null or a callable: a live qword/string
+    spelling crashed raw on the call.
+    """
+    if type(node) is not Node:
+        raise ValueError("node must be an exact Node: %r" % (node,))
+    slots = object.__getattribute__(node, "__dict__")
+    if type(slots) is not dict or set(slots) != {
+            "name", "hook", "child", "next"} or any(
+            type(key) is not str for key in slots):
+        raise ValueError("node slots are not the exact plain slots")
+    name, hook = slots["name"], slots["hook"]
+    if type(name) is not str:
+        raise ValueError("node name must be an exact string")
+    if not _is_null_pointer(hook, "hook") and not callable(hook):
+        raise ValueError("hook must be null or callable")
+    return name, hook, slots["child"], slots["next"]
+
+
 def destroy_chain(head):
     """Destroy the sibling chain starting at ``head``.
 
@@ -86,8 +111,28 @@ def destroy_chain(head):
     per-node sequence. Nodes with a null hook slot produce no hook
     event.
     """
-    events = []
+    # Validate and snapshot the whole tree before any hook
+    # runs, so a malformed later sibling cannot leave earlier
+    # hooks already called behind it.
+    snapshots = {}
     seen = set()
+    pending = [head]
+    while pending:
+        node = pending.pop()
+        if _is_null_pointer(node, "next"):
+            continue
+        if isinstance(node, int):
+            raise ValueError("dangling node pointer: %r" % (node,))
+        name, hook, child, nxt = _snapshot(node)
+        if id(node) in seen:
+            raise ValueError("cyclic tree: node %r revisited" % name)
+        seen.add(id(node))
+        snapshots[id(node)] = (name, hook, child, nxt)
+        _is_null_pointer(child, "child")
+        _is_null_pointer(nxt, "next")
+        pending.append(nxt)
+        pending.append(child)
+    events = []
     # Explicit stack, not Python recursion: the binary unrolls eight
     # child links and recurses on its native stack for deeper ones,
     # so a deep +0x18 child chain is in-domain and must not exhaust
@@ -97,30 +142,21 @@ def destroy_chain(head):
     while stack:
         kind, node = stack.pop()
         if kind == "exit":
-            if not _is_null_pointer(node.hook, "hook"):
-                node.hook(node, node, _HOOK_THIRD_ARG)
-                events.append(("hook", node.name, _HOOK_THIRD_ARG))
-            events.append(("node", node.name, _DELETED_SIZE))
+            name, hook, _child, _nxt = snapshots[id(node)]
+            if not _is_null_pointer(hook, "hook"):
+                hook(node, node, _HOOK_THIRD_ARG)
+                events.append(("hook", name, _HOOK_THIRD_ARG))
+            events.append(("node", name, _DELETED_SIZE))
             continue
         if _is_null_pointer(node, "next"):
             continue
-        if isinstance(node, int):
-            raise ValueError("dangling node pointer: %r" % (node,))
-        if id(node) in seen:
-            raise ValueError("cyclic tree: node %r revisited" % node.name)
-        seen.add(id(node))
-        nxt = node.next  # loaded before hook call and delete
-        # Validate the next/hook spellings before any hook in
-        # this subtree runs, so a refused spelling cannot leave
-        # children already destroyed behind it.
-        _is_null_pointer(nxt, "next")
-        _is_null_pointer(node.hook, "hook")
+        _name, _hook, child, nxt = snapshots[id(node)]
         # Execution order: child chain, this node's exit, then the
         # successor chain; push in reverse.
         stack.append(("visit", nxt))
         stack.append(("exit", node))
-        if not _is_null_pointer(node.child, "child"):
-            stack.append(("visit", node.child))
+        if not _is_null_pointer(child, "child"):
+            stack.append(("visit", child))
     return events
 
 
