@@ -44,6 +44,28 @@ def _exact_qword(value, name):
     return value & MASK64
 
 
+_MISSING = object()
+
+
+def _attr(record, name, owner):
+    # A modelled record whose slot was deleted after
+    # construction crashes the walks with a raw AttributeError;
+    # refuse it like the other malformed shapes.
+    value = getattr(record, name, _MISSING)
+    if value is _MISSING:
+        raise ValueError("%s is missing slot %r" % (owner, name))
+    return value
+
+
+def _field(record, name, owner):
+    # A payload/record dict missing the qword the walk sums
+    # faults raw with KeyError; refuse it with the model's
+    # ValueError instead.
+    if name not in record:
+        raise ValueError("%s is missing field %r" % (owner, name))
+    return record[name]
+
+
 class Node:
     """One intrusive-list node: ``next`` node and a payload mapping."""
 
@@ -95,7 +117,7 @@ def _sum_field(header, field):
     if type(header) is not Header:
         raise ValueError("header is not an exact list header")
     total = 0
-    node = header.first
+    node = _attr(header, "first", "header")
     seen = set()
     while node is not header:
         if type(node) is not Node:
@@ -104,10 +126,12 @@ def _sum_field(header, field):
         if id(node) in seen:
             raise ValueError("non-terminating chain: node revisited")
         seen.add(id(node))
-        if type(node.payload) is not dict:
+        payload = _attr(node, "payload", "node")
+        if type(payload) is not dict:
             raise ValueError("node payload is not an exact dict")
-        total = (total + _exact_qword(node.payload[field], field)) & MASK64
-        node = node.next
+        total = (total + _exact_qword(
+            _field(payload, field, "payload"), field)) & MASK64
+        node = _attr(node, "next", "node")
     return total
 
 
@@ -144,19 +168,20 @@ def _inner(outer):
     # read as the modelled pair nobody built.
     if type(outer) is not Outer:
         raise ValueError("outer is not an exact outer object")
-    if type(outer.inner) is not Inner:
+    inner = _attr(outer, "inner", "outer")
+    if type(inner) is not Inner:
         raise ValueError("inner is not an exact inner object")
-    return outer.inner
+    return inner
 
 
 def getter_a(outer):
     """Getter 0x5eeb510: (window A sum, 1)."""
-    return sum_a70(_inner(outer).list_header), 1
+    return sum_a70(_attr(_inner(outer), "list_header", "inner")), 1
 
 
 def getter_b(outer):
     """Getter 0x5eeb540: (window B sum, 1)."""
-    return sum_a78(_inner(outer).list_header), 1
+    return sum_a78(_attr(_inner(outer), "list_header", "inner")), 1
 
 
 def composite(outer, g_func):
@@ -170,17 +195,22 @@ def composite(outer, g_func):
     # record is the plain dict at inner + 0x8e8: a list record
     # crashed on the reads below, and a dict subclass could spell
     # a different qword than the one stored.
-    if type(inner.record) is not dict:
+    record = _attr(inner, "record", "inner")
+    if type(record) is not dict:
         raise ValueError("record is not an exact dict")
-    record_a70 = _exact_qword(inner.record["a70"], "record a70")
-    record_a78 = _exact_qword(inner.record["a78"], "record a78")
-    field30 = _exact_qword(inner.field30, "field30")
+    record_a70 = _exact_qword(_field(record, "a70", "record"),
+                              "record a70")
+    record_a78 = _exact_qword(_field(record, "a78", "record"),
+                              "record a78")
+    field30 = _exact_qword(_attr(inner, "field30", "inner"),
+                           "field30")
+    list_header = _attr(inner, "list_header", "inner")
     if not callable(g_func):
         raise ValueError("G callee is not callable")
-    base = (record_a70 + sum_a70(inner.list_header)
+    base = (record_a70 + sum_a70(list_header)
             + _exact_qword(g_func((field30 + 0x40) & MASK64),
                            "G result")) & MASK64
-    doubled = (2 * ((sum_a78(inner.list_header)
+    doubled = (2 * ((sum_a78(list_header)
                      + record_a78) & MASK64)) & MASK64
     if doubled < base:
         result = (base - doubled) & MASK64
