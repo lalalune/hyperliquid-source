@@ -80,5 +80,39 @@ class BeginBlockKeyActionTests(unittest.TestCase):
         self._rejects(self._patch(0x3693150 + 3, b'\x18'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        import struct as _s
+        data = bytearray(200)
+        data[8:24] = _s.pack('<QII', 3, 6, 1)
+        data[100:103] = b'abc'
+        data = bytes(data)
+        self.assertEqual(packet.location(data, {0: 100}, 0), ('abc', 6, 1))
+        self.assertEqual(packet.render({'b': 1}), b'{\n  "b": 1\n}\n')
+        for fn, args in ((packet.location, (Blob(data), {0: 100}, 0)),
+                         (packet.location, (data, Map({0: 100}), 0)),
+                         (packet.location, (data, {0: 100}, True)),
+                         (packet.location, (data, {0: 100}, Va(0))),
+                         (packet.bind, (Blob(data), [])),
+                         (packet.bind, (data, ())),
+                         (packet.bind, (data, Keys([]))),
+                         (packet.render, (Map({'b': 1}),)),
+                         (packet.render, ([('b', 1)],))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
