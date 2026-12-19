@@ -93,6 +93,24 @@ def _u64(value):
     return _exact(value, 64, "value")
 
 
+def _exact_obj(obj):
+    # The object is the documented plain dict of layout fields: a
+    # dict subclass spells the field reads/writes through its own
+    # __getitem__/__setitem__, and a non-dict crashes raw.
+    if type(obj) is not dict:
+        raise ThresholdStoreError("obj must be an exact dict")
+    return obj
+
+
+def _exact_array(value, name):
+    # The inline/heap/scan arrays are plain lists of records: a
+    # str/dict/set spelling iterates into characters/keys/elements
+    # nobody stored, and a list subclass spells the reads.
+    if type(value) is not list:
+        raise ThresholdStoreError("%s must be an exact list" % name)
+    return value
+
+
 def make_obj(f28=0, f30=0, coll_size=0, coll_inline=None,
              coll_heap=None, coll_heap_capacity=0,
              scan_inline=None, scan_heap=None, scan_extra=0):
@@ -101,11 +119,15 @@ def make_obj(f28=0, f30=0, coll_size=0, coll_inline=None,
         "f28": _u64(f28),
         "f30": _u64(f30),
         "coll_size": _u64(coll_size),
-        "coll_inline": list(coll_inline) if coll_inline is not None else [],
-        "coll_heap": list(coll_heap) if coll_heap is not None else [],
+        "coll_inline": (list(_exact_array(coll_inline, "coll_inline"))
+                        if coll_inline is not None else []),
+        "coll_heap": (list(_exact_array(coll_heap, "coll_heap"))
+                      if coll_heap is not None else []),
         "coll_heap_capacity": _u64(coll_heap_capacity),
-        "scan_inline": list(scan_inline) if scan_inline is not None else [],
-        "scan_heap": list(scan_heap) if scan_heap is not None else [],
+        "scan_inline": (list(_exact_array(scan_inline, "scan_inline"))
+                        if scan_inline is not None else []),
+        "scan_heap": (list(_exact_array(scan_heap, "scan_heap"))
+                      if scan_heap is not None else []),
         "scan_extra": _u64(scan_extra),
     }
 
@@ -116,9 +138,11 @@ def make_element(flag, value):
 
 def collection(obj):
     """The rebuilt collection in scan order."""
+    _exact_obj(obj)
     size = _u64(obj["coll_size"])
-    head = obj["coll_inline"][:min(size, 8)]
-    tail = obj["coll_heap"][:max(size - 8, 0)] if size > 8 else []
+    head = _exact_array(obj["coll_inline"], "coll_inline")[:min(size, 8)]
+    tail = (_exact_array(obj["coll_heap"], "coll_heap")[:max(size - 8, 0)]
+            if size > 8 else [])
     return head + tail
 
 
@@ -152,6 +176,9 @@ def recompute(obj):
     """The 0x5f6bfe0 minimum recompute, exactly as traced."""
     # Validate every field the scan will read before clearing the
     # collection or the minimum: a refused spelling changes nothing.
+    _exact_obj(obj)
+    for _name in ("coll_inline", "coll_heap", "scan_inline", "scan_heap"):
+        _exact_array(obj[_name], _name)
     threshold = _u64(obj["f30"])
     coll_size = _u64(obj["coll_size"])
     coll_heap_capacity = _u64(obj["coll_heap_capacity"])
@@ -175,6 +202,10 @@ def recompute(obj):
             raise ThresholdStoreError("scan record is not a pair: %r" % (record,))
         if element is None:
             raise ThresholdStoreError("scan record element is null")
+        if type(element) is not dict:
+            # A dict subclass spells flag/value through __getitem__.
+            raise ThresholdStoreError(
+                "element must be an exact dict: %r" % (element,))
         try:
             flag = _exact(element["flag"], 8, "flag")
             value = _u64(element["value"])
@@ -213,6 +244,10 @@ def recompute(obj):
             raise ThresholdStoreError("scan record is not a pair: %r" % (record,))
         if element is None:
             raise ThresholdStoreError("scan record element is null")
+        if type(element) is not dict:
+            # A dict subclass spells flag/value through __getitem__.
+            raise ThresholdStoreError(
+                "element must be an exact dict: %r" % (element,))
         try:
             flag = _exact(element["flag"], 8, "flag")
             value = _u64(element["value"])
@@ -233,6 +268,7 @@ def set_threshold(obj, value):
     """The 0x5f6c270 threshold store with its recompute tail jump."""
     # Validate the new value and the old minimum before the store:
     # a refused spelling leaves +0xf30 untouched.
+    _exact_obj(obj)
     value = _u64(value)
     old_min = _u64(obj["f28"])
     obj["f30"] = value
