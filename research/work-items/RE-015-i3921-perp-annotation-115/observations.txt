@@ -1,0 +1,93 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# static anchors
+0x29758f6 e8c5720000 call 0x297cbc0 ; service arm 43 boxes the perpAnnotation future
+0x2975905 488d05e4d9ac03 lea rax, [rip + 0x3acd9e4] ; vtable 0x64432f0 (poll 0x297d420)
+0x2975916 e973ebffff jmp 0x297448e ; to the arm's poll site
+0x2974493 ff5018 call qword ptr [rax + 0x18] ; service polls the boxed future
+0x297449c 4981fda3010000 cmp r13, 0x1a3 ; Pending?
+0x29744a3 0f85f6100000 jne 0x297559f ; ready -> 0x297559f
+0x2975610 4181fda2010000 cmp r13d, 0x1a2 ; tag 0x1a2 (Ok) ...
+0x2975617 7537 jne 0x2975650 ; ... otherwise the error path
+0x2975623 41bd2d000000 mov r13d, 0x2d ; reply tag 0x2d (selector index 43)
+0x2975675 e96afeffff jmp 0x29754e4 ; error path joins the service error
+0x29754f8 41bd39000000 mov r13d, 0x39 ; error join: service output tag 0x39
+0x2975c0c 4d892e mov qword ptr [r14], r13 ; output tag
+0x2975c0f 49894608 mov qword ptr [r14 + 8], rax ; output word 8 = result word 8 (payload)
+0x297d4a3 488d057656ac03 lea rax, [rip + 0x3ac5676] ; inner vtable 0x6442b20 (poll 0x297abc0)
+0x297d5c5 410f2906 movaps xmmword ptr [r14], xmm0 ; outer poll copies the 0x70-byte result
+0x297ac30 e82b670300 call 0x29b1360 ; inner poll calls the span wrapper
+0x297ac7f 410f2906 movaps xmmword ptr [r14], xmm0 ; inner poll copies the 0x70-byte result
+0x29b13eb e860710900 call 0x2a48550 ; wrapper: closure on its own output (no span)
+0x29b1b8c e8bf690900 call 0x2a48550 ; wrapper: closure on its own output (span, r14 = [rsp+0x70])
+0x29b143b 4c89742470 mov qword ptr [rsp + 0x70], r14 ; wrapper saves its output pointer
+0x2a486da 498b96000b0000 mov rdx, qword ptr [r14 + 0xb00] ; closure: state pointer from +0xb00
+0x2a486f4 e8a738f3ff call 0x297bfa0 ; closure: query call 1
+0x2a48aec e8af34f3ff call 0x297bfa0 ; closure: query call 2
+0x2a48a3c 0f2903 movaps xmmword ptr [rbx], xmm0 ; closure copies the result to its output
+0x297bfbf 4983fc65 cmp r12, 0x65 ; a coin of 101 bytes or more ...
+0x297c181 6641c7075801 mov word ptr [r15], 0x158 ; ... fails with 0x158
+0x297bff8 48b83a0000003a000000 movabs rax, 0x3a0000003a ; char searcher for ':'
+0x297c01a e87112a501 call 0x43cd290 ; first ':' (CharSearcher)
+0x297c03e 490f45d6 cmovne rdx, r14 ; DEX name = coin before the ':', else empty
+0x297c04a ff1518aab603 call qword ptr [rip + 0x3b6aa18] ; PerpDexs::get_by_name (GOT 0x64e6a68)
+0x297c074 ff153ea9b603 call qword ptr [rip + 0x3b6a93e] ; PerpDex::parse_perp 0x421a8b0 (GOT 0x64e69b8) on the whole coin
+0x297c093 48b94b598638d6c56d34 movabs rcx, 0x346dc5d63886594b ; asset / 10000 ...
+0x297c0aa 493bad40460000 cmp rbp, qword ptr [r13 + 0x4640] ; ... indexes the annotation store (else unwrap panic)
+0x297c28b e840e1b4ff call 0x24ca3d0 ; VecDeque search
+0x297c128 4c3ba4cee0040000 cmp r12, qword ptr [rsi + rcx*8 + 0x4e0] ; B-tree search (inline)
+0x297c2ee ff15c4aab603 call qword ptr [rip + 0x3b6aac4] ; annotation clone 0x2f04f70 (GOT 0x64e6db8)
+0x297c34b 48b90000000000000080 movabs rcx, 0x8000000000000000 ; absent: None
+0x297c393 6641c707a201 mov word ptr [r15], 0x1a2 ; Ok
+0x297c248 66418907 mov word ptr [r15], ax ; lookup errors forwarded with their tag
+GOT 0x64e6a68 -> 0x446af70
+GOT 0x64e69b8 -> 0x421a8b0
+GOT 0x64e6db8 -> 0x2f04f70
+vtable 0x64432f0: drop 0x29e1040 size 0x48 align 8 poll 0x297d420
+vtable 0x6442b20: drop 0x29e1380 size 0x38 align 8 poll 0x297abc0
+FDE 0x297bfa0..0x297c428 (1160 B)
+FDE 0x297d420..0x297d68e (622 B)
+FDE 0x297abc0..0x297acb9 (249 B)
+FDE 0x29b1360..0x29b1d1d (2493 B)
+FDE 0x2a48550..0x2a48e74 (2340 B)
+FDE 0x297cbc0..0x297cc55 (149 B)
+FDE 0x43cd290..0x43cd582 (754 B)
+FDE 0x446af70..0x446b06e (254 B)
+FDE 0x421a8b0..0x421a9cc (284 B)
+FDE 0x24ca3d0..0x24ca4eb (283 B)
+FDE 0x2f04f70..0x2f05140 (464 B)
+# registry rows: niche (main, perps BTC ETH SOL), abc (abc:FOO abc:BAR abc:x:y), xyz (xyz:QQ), niche; annotations on assets 0, 2 (wrapped VecDeque), 10000, 10001 (height-1 B-tree), none on row 2 (no root) or row 3 (empty VecDeque)
+query 'BTC'                    -> Ok(Some); reply 200 {"category":"Layer 1","description":"Bitcoin \"digital gold\"","displayName":"BTC","keywords":["pow","store"]}
+query 'ETH'                    -> Ok(None); reply 200 null
+query 'SOL'                    -> Ok(Some); reply 200 {"category":"","description":""}
+query 'abc:FOO'                -> Ok(Some); reply 200 {"category":"x","description":"y\n","displayName":""}
+query 'abc:BAR'                -> Ok(Some); reply 200 {"category":"AI","description":"desc","keywords":["k1"]}
+query 'abc:x:y'                -> Ok(None); reply 200 null
+query 'xyz:QQ'                 -> Ok(None); reply 200 null
+query 'FOO'                    -> Err 0x68 (coin not in that DEX; copy 'FOO'); reply 500 null
+query 'abc:BTC'                -> Err 0x68 (coin not in that DEX; copy 'abc:BTC'); reply 500 null
+query ':BTC'                   -> Err 0x68 (coin not in that DEX; copy ':BTC'); reply 500 null
+query 'xyz'                    -> Err 0x68 (coin not in that DEX; copy 'xyz'); reply 500 null
+query ''                       -> Err 0x68 (coin not in that DEX; copy ''); reply 500 null
+query 'abc:'                   -> Err 0x68 (coin not in that DEX; copy 'abc:'); reply 500 null
+query 'BTC:'                   -> Err 0x156; reply 500 null
+query 'nope:BTC'               -> Err 0x156; reply 500 null
+query 'ABC:FOO'                -> Err 0x156; reply 500 null
+query 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' -> Err 0x68 (coin not in that DEX; copy 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'); reply 500 null
+query 'abc:qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq' -> Err 0x68 (coin not in that DEX; copy 'abc:qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq'); reply 500 null
+query 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' -> Err 0x158 len=101; reply 500 null
+query 'abc:qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq' -> Err 0x158 len=101; reply 500 null
+error reply (tag 0x39 -> handler tag 4, RE-015-i3921-dex-refusal-115): status 500 application/json body null
+query 'BTC' with an empty annotation store -> panic: unwrap_failed (GOT 0x64df6a0), message length 43
+poll inner Ok        -> out equals the inner result; box freed; state 1
+poll inner Err 0x68  -> out equals the inner result; box freed; state 1
+poll inner Err 0x156 -> out equals the inner result; box freed; state 1
+poll inner Pending   -> Pending; box kept; state 3
+# mutation controls
+control coin bound 0x65 -> 0x66: rejected (vectors differ)
+control separator ':' -> ';': rejected (vectors differ)
+control DEX prefix pointer cmovne -> cmove: rejected (run failed: read outside every mapping: 0x1)
+control parse_perp result jne -> je: rejected (run failed: sdallocx(0x0, 0x1, 0x0), live None)
+control B-tree hit je -> jne: rejected (vectors differ)
+control VecDeque search result jne -> je: rejected (vectors differ)
+control asset divisor 10000 -> 20000 (shr 0xb -> 0xc): rejected (vectors differ)
+control outer poll Pending compare 0x1a3 -> 0x1a2: rejected (run failed: FAILED: inner future dropped once ready)

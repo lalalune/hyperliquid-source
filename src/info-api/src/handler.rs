@@ -304,6 +304,10 @@ pub struct InfoStateSnapshot {
     pub borrow_lend_user_states: BTreeMap<[u8; 20], BorrowLendUserStateSnapshot>,
     pub borrow_lend_reserve_states: BTreeMap<u32, BorrowLendReserveStateSnapshot>,
     pub perp_annotations: BTreeMap<String, AssetAnnotationSnapshot>,
+    /// Registered perp names of each HIP-3 DEX, keyed by DEX name and written as the registry
+    /// holds them (`abc:FOO`); the main DEX's names are `perp_universe`. `perpAnnotation` refuses
+    /// a coin its DEX does not list (`PerpDex::parse_perp` `0x421a8b0`, error 0x68).
+    pub perp_dex_coins: BTreeMap<String, Vec<String>>,
     pub perp_categories: BTreeMap<String, String>,
     pub token_annotations: BTreeMap<u32, AssetAnnotationSnapshot>,
     pub settled_outcomes: BTreeMap<u32, SettledOutcomeSnapshot>,
@@ -360,6 +364,7 @@ impl InfoStateSnapshot {
             borrow_lend_user_states: BTreeMap::new(),
             borrow_lend_reserve_states: BTreeMap::new(),
             perp_annotations: BTreeMap::new(),
+            perp_dex_coins: BTreeMap::new(),
             perp_categories: BTreeMap::new(),
             token_annotations: BTreeMap::new(),
             settled_outcomes: BTreeMap::new(),
@@ -416,6 +421,29 @@ pub const MAX_DEX_NAME_LEN: usize = 100;
 pub fn dex_name_refused(perp_dexs: &[String], dex: &str) -> bool {
     dex.len() > MAX_DEX_NAME_LEN
         || (!dex.is_empty() && !perp_dexs.iter().any(|name| !name.is_empty() && name == dex))
+}
+
+/// Whether the #115 `perpAnnotation` query `0x297bfa0` refuses `coin` (500 `null`): a coin of
+/// more than 100 bytes (0x158), a DEX name (the bytes before the first `:`, else the main DEX)
+/// that `dex_name_refused` refuses (0x156), or a coin that DEX does not list, compared whole
+/// (`PerpDex::parse_perp` `0x421a8b0`, 0x68). Otherwise the answer is the coin's annotation or
+/// `null` (`RE-015-i3921-perp-annotation-115`).
+pub fn perp_coin_refused(snapshot: &InfoStateSnapshot, coin: &str) -> bool {
+    if coin.len() > MAX_DEX_NAME_LEN {
+        return true;
+    }
+    let dex = coin.split_once(':').map_or("", |(dex, _)| dex);
+    if dex_name_refused(&snapshot.perp_dexs, dex) {
+        return true;
+    }
+    if dex.is_empty() {
+        !snapshot.perp_universe.iter().any(|perp| perp.name == coin)
+    } else {
+        !snapshot
+            .perp_dex_coins
+            .get(dex)
+            .is_some_and(|coins| coins.iter().any(|name| name == coin))
+    }
 }
 
 /// Node #115 `/info` server coordinating strict request parsing, localhost gating,
@@ -1112,6 +1140,9 @@ impl InfoApiServer {
                     Ok(c) => c,
                     Err(resp) => return resp,
                 };
+                if perp_coin_refused(&self.snapshot, &coin) {
+                    return InfoHttpResponse::service_error();
+                }
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body: annotation_opt_json(self.snapshot.perp_annotations.get(&coin)),

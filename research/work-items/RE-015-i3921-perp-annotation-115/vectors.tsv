@@ -1,0 +1,21 @@
+coin	result	status	body
+BTC	Ok(Some)	200	{"category":"Layer 1","description":"Bitcoin \"digital gold\"","displayName":"BTC","keywords":["pow","store"]}
+ETH	Ok(None)	200	null
+SOL	Ok(Some)	200	{"category":"","description":""}
+abc:FOO	Ok(Some)	200	{"category":"x","description":"y\n","displayName":""}
+abc:BAR	Ok(Some)	200	{"category":"AI","description":"desc","keywords":["k1"]}
+abc:x:y	Ok(None)	200	null
+xyz:QQ	Ok(None)	200	null
+FOO	Err 0x68	500	null
+abc:BTC	Err 0x68	500	null
+:BTC	Err 0x68	500	null
+xyz	Err 0x68	500	null
+	Err 0x68	500	null
+abc:	Err 0x68	500	null
+BTC:	Err 0x156	500	null
+nope:BTC	Err 0x156	500	null
+ABC:FOO	Err 0x156	500	null
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx	Err 0x68	500	null
+abc:qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq	Err 0x68	500	null
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx	Err 0x158	500	null
+abc:qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq	Err 0x158	500	null
