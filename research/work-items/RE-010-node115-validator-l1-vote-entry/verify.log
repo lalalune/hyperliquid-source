@@ -1,0 +1,38 @@
+RE-010-node115-validator-l1-vote-entry node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7
+central 0x285c300+1071 caller 0x2c13877 callees 0x2938c20 0x2bef7b0 tables 0x5f7a1c 0x5f7a38 got 11 sha256 c343258dcb8727f0
+timed 0x50a4f80+1071 caller 0x5538697 callees 0x510e650 0x54cbc70 tables 0x919ce8 0x919d04 got 11 sha256 994c6b0654209ee9
+recording 0x50a53b0+1071 caller 0x5530fc7 callees 0x510e650 0x54cc2e0 tables 0x919d20 0x919d3c got 11 sha256 dcf27a4ea954c1d3
+probe 1071 B sha256 44a18e54d6f2e6c4 fields 15
+  field 0x03b type 2 addend -4 .rodata._ZN5probe17validator_l1_vote
+  field 0x04b type 2 addend 24 .rodata._ZN5probe17validator_l1_vote
+  field 0x067 type 9 addend -4 memcpy
+  field 0x09b type 9 addend -4 check_token
+  field 0x0d5 type 9 addend -4 _rjem_malloc
+  field 0x0f0 type 9 addend -4 memcpy
+  field 0x127 type 4 addend -4 .text._ZN53_$LT$probe..Outcome$u20$as$u20$core..clone..Clone
+  field 0x15c type 9 addend -4 _rjem_malloc
+  field 0x177 type 9 addend -4 memcpy
+  field 0x1a5 type 9 addend -4 _rjem_malloc
+  field 0x1c0 type 9 addend -4 memcpy
+  field 0x2bf type 9 addend -4 _rjem_malloc
+  field 0x2da type 9 addend -4 memcpy
+  field 0x38a type 4 addend -4 .text._ZN5probe5apply
+  field 0x42b type 9 addend -4 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+central: 1053/1071 bytes equal outside 15 fields; residual 18 B
+timed: 1053/1071 bytes equal outside 15 fields; residual 18 B
+recording: 1053/1071 bytes equal outside 15 fields; residual 18 B
+  +0x00a sub rsp, 0x148 | rsp, 0x1a8
+  +0x379 lea rdi, [rsp + 0xd0] | rdi, [rsp + 0x130]
+  +0x38e movzx ecx, word ptr [rsp + 0xd0] | ecx, word ptr [rsp + 0x130]
+  +0x396 movzx eax, byte ptr [rsp + 0xd2] | eax, byte ptr [rsp + 0x132]
+  +0x3ae movups xmm0, xmmword ptr [rsp + 0x130] | xmm0, xmmword ptr [rsp + 0x190]
+  +0x3ba movups xmm0, xmmword ptr [rsp + 0x123] | xmm0, xmmword ptr [rsp + 0x183]
+  +0x3c6 movups xmm0, xmmword ptr [rsp + 0x113] | xmm0, xmmword ptr [rsp + 0x173]
+  +0x3d2 movups xmm0, xmmword ptr [rsp + 0xd3] | xmm0, xmmword ptr [rsp + 0x133]
+  +0x3da movups xmm1, xmmword ptr [rsp + 0xe3] | xmm1, xmmword ptr [rsp + 0x143]
+  +0x3e2 movups xmm2, xmmword ptr [rsp + 0xf3] | xmm2, xmmword ptr [rsp + 0x153]
+  +0x3ea movups xmm3, xmmword ptr [rsp + 0x103] | xmm3, xmmword ptr [rsp + 0x163]
+  +0x40f add rsp, 0x148 | rsp, 0x1a8
+control D/G `>` form: residual grows by ['0x77', '0x79', '0x81', '0x83']
+control: 4 flipped target bytes change the residual
