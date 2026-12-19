@@ -1,0 +1,76 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# FDE extents
+FDE 0x2efa180..0x2efa52b
+FDE 0x2f13fb0..0x2f14148
+FDE 0x2ec8ab0..0x2ec8d3e
+FDE 0x2ee20a0..0x2ee21bc
+FDE 0x2ec9e60..0x2ec9fe0
+FDE 0x2f06b30..0x2f06d96
+FDE 0x2ec4170..0x2ec434e
+FDE 0x2f061b0..0x2f063ed
+FDE 0x2f071e0..0x2f07217
+FDE 0x2f070e0..0x2f07117
+FDE 0x2f182e0..0x2f18426
+# sequence writer 0x2ec8ab0: 144-byte rows, each through 0x2ee20a0, no filter
+0x2ec8b7d 4d85e4 test r12, r12 ; empty Vec: write []
+0x2ec8b8c e80f950100 call 0x2ee20a0 ; first row
+0x2ec8b9a 49c1e404 shl r12, 4 ; len * 16
+0x2ec8b9e 4f8d24e4 lea r12, [r12 + r12*8] ; * 9 = len * 0x90
+0x2ec8ba2 4981c690000000 add r14, 0x90 ; next row
+0x2ec8bd6 e8c5940100 call 0x2ee20a0 ; later rows
+# row 0x2ee20a0: {"type":"oneWay","position":<row at +0>}
+0x2ee20d7 488d35668057fd lea rsi, [rip - 0x2a87f9a] ; key 0x45a144
+0x2ee2100 488d35697757fd lea rsi, [rip - 0x2a88897] ; key 0x459870
+0x2ee210c ba08000000 mov edx, 8 ; key length
+0x2ee2111 4889d9 mov rcx, rbx ; the position is the row itself
+0x2ee2114 e8477dfeff call 0x2ec9e60 ; position entry
+0x45a144 literal 'type'
+0x459870 literal 'position'
+# position writer 0x2f06b30: key, row offset
+0x2f06b67 488d4b20 lea rcx, [rbx + 0x20] ; coin String at +0x20
+0x2f06b7c e81fbafbff call 0x2ec25a0 ; string field
+0x2f06b95 488d4b48 lea rcx, [rbx + 0x48] ; szi f64 at +0x48
+0x2f06bc3 488d4b38 lea rcx, [rbx + 0x38] ; leverage at +0x38
+0x2f06bd8 e8e3befbff call 0x2ec2ac0 ; leverage field (0x2f061b0)
+0x2f06c02 4889d9 mov rcx, rbx ; entryPx Option<f64> at +0
+0x2f06c05 e866d5fbff call 0x2ec4170 ; Option<f64> field
+0x2f06c1e 488d4b50 lea rcx, [rbx + 0x50] ; positionValue at +0x50
+0x2f06c4c 488d4b58 lea rcx, [rbx + 0x58] ; unrealizedPnl at +0x58
+0x2f06c7a 488d4b60 lea rcx, [rbx + 0x60] ; returnOnEquity at +0x60
+0x2f06ca8 488d4b10 lea rcx, [rbx + 0x10] ; liquidationPx Option<f64> at +0x10
+0x2f06cd2 488d4b68 lea rcx, [rbx + 0x68] ; marginUsed at +0x68
+0x2f06cf1 488db388000000 lea rsi, [rbx + 0x88] ; maxLeverage byte at +0x88
+0x2f06d07 4883c370 add rbx, 0x70 ; cumFunding at +0x70
+0x2f06d13 e8c8030000 call 0x2f070e0 ; cumFunding field
+0x2ec4216 803b00 cmp byte ptr [rbx], 0 ; Option tag: zero byte writes null
+0x2ec421b 4883c308 add rbx, 8 ; value at +8
+0x2f061bf 803f00 cmp byte ptr [rdi], 0 ; leverage tag: zero byte is cross
+0x2f061bb 488d5f04 lea rbx, [rdi + 4] ; leverage value u32 at +4
+0x2f071e0 803f00 cmp byte ptr [rdi], 0 ; maxLeverage entry state
+0x2f071f4 e91795fbff jmp 0x2ec0710 ; u8 field writer
+0x459ec0 literal 'coin'
+0x643477 literal 'szi'
+0x458f18 literal 'leverage'
+0x64347a literal 'entryPx'
+0x643481 literal 'positionValue'
+0x64348e literal 'unrealizedPnl'
+0x64349b literal 'returnOnEquity'
+0x6434a9 literal 'liquidationPx'
+0x6434b6 literal 'marginUsed'
+0x6434c0 literal 'maxLeverage'
+# interpreted: 9 clearinghouseState replies (arm 8), 16 position rows
+# the sequence writer writes every row it is given: a szi 0.0 row is written (case flat)
+{"marginSummary":{"accountValue":"1000.5","totalNtlPos":"250.25","totalRawUsd":"1000.5","totalMarginUsed":"12.0"},"crossMarginSummary":{"accountValue":"750.0","totalNtlPos":"0.0","totalRawUsd":"750.0","totalMarginUsed":"0.0"},"crossMaintenanceMarginUsed":"1.5","withdrawable":"1000.0","assetPositions":[{"type":"oneWay","position":{"coin":"BTC","szi":"0.5","leverage":{"type":"cross","value":20},"entryPx":"60000.0","positionValue":"31000.0","unrealizedPnl":"1000.0","returnOnEquity":"0.6666666667","liquidationPx":"48123.45","marginUsed":"1550.0","maxLeverage":40,"cumFunding":{"allTime":"-12.5","sinceOpen":"3.25","sinceChange":"0.0"}}},{"type":"oneWay","position":{"coin":"ETH","szi":"-2.0","leverage":{"type":"isolated","value":5,"rawUsd":"-1234.5"},"entryPx":"2500.25","positionValue":"5100.0","unrealizedPnl":"-99.5","returnOnEquity":"-0.0975","liquidationPx":"3100.0","marginUsed":"1020.0","maxLeverage":25,"cumFunding":{"allTime":"0.0","sinceOpen":"0.0","sinceChange":"0.0000000001"}}}],"time":18446744073709551615}
+mutant 0x2ec8ba5 0x90->0x88 rejected
+mutant 0x2f06b6a 0x20->0x28 rejected
+mutant 0x2f06b98 0x48->0x50 rejected
+mutant 0x2f06bc6 0x38->0x40 rejected
+mutant 0x2f06c21 0x50->0x58 rejected
+mutant 0x2f06c4f 0x58->0x50 rejected
+mutant 0x2f06c7d 0x60->0x68 rejected
+mutant 0x2f06cab 0x10->0x00 rejected
+mutant 0x2f06cd5 0x68->0x60 rejected
+mutant 0x2f06cf4 0x88->0x80 rejected
+mutant 0x2f06d0a 0x70->0x78 rejected
+mutant 0x2f061be 0x04->0x08 rejected
+mutant 0x2ec4218 0x00->0x01 rejected
