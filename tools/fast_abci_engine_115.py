@@ -129,7 +129,31 @@ REFERENCES = (
 ) + tuple((va, b'\xe8', 5, SAMPLER) for va in SAMPLER_SITES)
 
 
+def _exact_bytes(data, name='data'):
+    # Evidence bytes must be exact: a bytes subclass can override
+    # __getitem__/__len__ and make every pinned-instruction read lie,
+    # and a bytearray is mutable under the binder. Refuse both, like
+    # the hardened sibling binders (freeze_snapshot/fast_height).
+    if type(data) is not bytes:
+        raise ValueError(f'{name} must be exact bytes')
+    return data
+
+
+def _exact_int(value, name):
+    # Native addresses/widths are exact integers: bool and int
+    # subclasses (which can override arithmetic) are not spellings
+    # of a virtual address, size, target or displacement.
+    if type(value) is not int:
+        raise ValueError(f'{name} must be an exact integer')
+    return value
+
+
 def read_va(data, va, size):
+    _exact_bytes(data)
+    _exact_int(va, 'va')
+    _exact_int(size, 'size')
+    if size < 0:
+        raise ValueError('size must not be negative')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -139,6 +163,10 @@ def read_va(data, va, size):
 
 
 def rip_target(data, va, prefix, length):
+    _exact_bytes(prefix, 'prefix')
+    _exact_int(length, 'length')
+    if length < len(prefix) + 4:
+        raise ValueError('length must cover the prefix and disp32')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -146,6 +174,7 @@ def rip_target(data, va, prefix, length):
 
 
 def relative_relocations(data):
+    _exact_bytes(data)
     rel = {}
     for sec in sections(data):
         if sec['type'] != 4:
@@ -159,6 +188,8 @@ def relative_relocations(data):
 
 
 def direct_callers(data, target):
+    _exact_bytes(data)
+    _exact_int(target, 'target')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     code, base = data[sec['offset']:sec['offset'] + sec['size']], sec['address']
     out = []
@@ -170,6 +201,9 @@ def direct_callers(data, target):
 
 
 def disp_count(data, lo, hi, disp):
+    _exact_int(lo, 'lo')
+    _exact_int(hi, 'hi')
+    _exact_int(disp, 'disp')
     return read_va(data, lo, hi - lo).count(struct.pack('<I', disp))
 
 
@@ -177,6 +211,7 @@ FUNCTIONS = {DRIVER: 0x5a07eb6, STEP: 0x5a08f7c, TAG0_FN: 0x548660e}
 
 
 def bind(data):
+    _exact_bytes(data)
     for va, expect in FIXED.items():
         if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
             raise ValueError(f'instruction at {va:#x} changed')
@@ -252,6 +287,8 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('result must be an exact dict')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
