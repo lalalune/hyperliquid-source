@@ -83,5 +83,47 @@ class FramerWriterNamesTests(unittest.TestCase):
         self._rejects(self._patch(0x25ebe19, bytes([(raw[0] + 1) & 0xff])))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_index_frames_callees_twin_string_bind_render_exact(self):
+        import struct
+        from unittest import mock
+        class Va(int):
+            pass
+        class Fdes(list):
+            pass
+        class ResultDict(dict):
+            pass
+        data = b'\xe8' + struct.pack('<i', 0x200 - 5) + b'\x90' * 11 + b'abcdefgh\x00' + b'\x00' * 16
+        frame = lambda va: (0, 16) if va < 0x200 else (0x200, 0x210)
+        with mock.patch.object(packet, 'text', lambda data: (0, data)), \
+             mock.patch.object(packet, 'read_va', lambda data, va, size: data[va:va + size]):
+            self.assertEqual(packet.call_index(data), {0x200: [0]})
+            self.assertEqual(packet.frames([{'start': 0, 'end': 16}])(5), (0, 16))
+            self.assertEqual(packet.callees(data, frame, 0), [0x200])
+            self.assertEqual(packet.field_at(data, 1), (1, 'call'))
+            self.assertEqual(packet.twin(data, frame, 0, 0, 5)['differing_fields'], 0)
+            self.assertEqual(packet.printable(data, 16), 'abcdefgh')
+            for fn, args in ((packet.call_index, (bytearray(data),)),
+                             (packet.frames, (Fdes([{'start': 0, 'end': 16}]),)),
+                             (packet.frames, (( {'start': 0, 'end': 16},),)),
+                             (packet.callees, (bytearray(data), frame, 0)),
+                             (packet.callees, (data, frame, Va(0))),
+                             (packet.field_at, (bytearray(data), 1)),
+                             (packet.field_at, (data, True)),
+                             (packet.twin, (bytearray(data), frame, 0, 0, 5)),
+                             (packet.twin, (data, frame, 0, 0, 5.0)),
+                             (packet.printable, (data, Va(16))),
+                             (packet.printable, (data, 16, 24.0)),
+                             (packet.first_string, (bytearray(data), frame, 0)),
+                             (packet.first_string, (data, frame, 0, Va(8))),
+                             (packet.bind, (bytearray(data), [])),
+                             (packet.bind, (data, Fdes()))):
+                with self.assertRaisesRegex(ValueError, 'exact'):
+                    fn(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
