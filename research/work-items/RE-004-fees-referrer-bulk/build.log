@@ -1,0 +1,34 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+53d66ffbea6a114f3e761612758f7b6c178c8ed7f12919c955e8c86846a3c2b7  work/fees-referrer-bulk/model.rs
+1243d960274281551c14bcae6afb9d51c17335a2f89f8ef25dd309bb45743e06  load.rs
+7375b09c6b273f90adb26598d5d7f3dafd13bc3597e7b64ecea4d82614c3ae0e  entry.rs
+a bulk
+0000000000000acb t <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, [u8; 20], model::Referrer, alloc::collections::btree::node::marker::LeafOrInternal>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<[u8; 20], model::Referrer, alloc::vec::into_iter::IntoIter<([u8; 20], model::Referrer)>>, alloc::alloc::Global>
+0000000000000100 t core::ptr::drop_in_place::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<[u8; 20], model::Referrer, alloc::vec::into_iter::IntoIter<([u8; 20], model::Referrer)>>>
+00000000000001b0 t <alloc::vec::into_iter::IntoIter<([u8; 20], model::Referrer)> as core::ops::drop::Drop>::drop
+000000000000035b t <alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<[u8; 20], model::Referrer, alloc::vec::into_iter::IntoIter<([u8; 20], model::Referrer)>> as core::iter::traits::iterator::Iterator>::next
+a cleanup
+0000000000000acb t <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, [u8; 20], model::Referrer, alloc::collections::btree::node::marker::LeafOrInternal>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<[u8; 20], model::Referrer, alloc::vec::into_iter::IntoIter<([u8; 20], model::Referrer)>>, alloc::alloc::Global>
+0000000000000100 t core::ptr::drop_in_place::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<[u8; 20], model::Referrer, alloc::vec::into_iter::IntoIter<([u8; 20], model::Referrer)>>>
+00000000000001c0 t <alloc::vec::into_iter::IntoIter<([u8; 20], model::Referrer)> as core::ops::drop::Drop>::drop
+0000000000000691 t <alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<[u8; 20], model::Referrer, alloc::vec::into_iter::IntoIter<([u8; 20], model::Referrer)>> as core::iter::traits::iterator::Iterator>::next
+b bulk
+0000000000000acb t <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, [u8; 20], model::Referrer, alloc::collections::btree::node::marker::LeafOrInternal>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<[u8; 20], model::Referrer, alloc::vec::into_iter::IntoIter<([u8; 20], model::Referrer)>>, alloc::alloc::Global>
+0000000000000100 t core::ptr::drop_in_place::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<[u8; 20], model::Referrer, alloc::vec::into_iter::IntoIter<([u8; 20], model::Referrer)>>>
+00000000000001b0 t <alloc::vec::into_iter::IntoIter<([u8; 20], model::Referrer)> as core::ops::drop::Drop>::drop
+000000000000035b t <alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<[u8; 20], model::Referrer, alloc::vec::into_iter::IntoIter<([u8; 20], model::Referrer)>> as core::iter::traits::iterator::Iterator>::next
+b cleanup
+0000000000000acb t <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, [u8; 20], model::Referrer, alloc::collections::btree::node::marker::LeafOrInternal>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<[u8; 20], model::Referrer, alloc::vec::into_iter::IntoIter<([u8; 20], model::Referrer)>>, alloc::alloc::Global>
+0000000000000100 t core::ptr::drop_in_place::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<[u8; 20], model::Referrer, alloc::vec::into_iter::IntoIter<([u8; 20], model::Referrer)>>>
+00000000000001c0 t <alloc::vec::into_iter::IntoIter<([u8; 20], model::Referrer)> as core::ops::drop::Drop>::drop
+0000000000000691 t <alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<[u8; 20], model::Referrer, alloc::vec::into_iter::IntoIter<([u8; 20], model::Referrer)>> as core::iter::traits::iterator::Iterator>::next
+running 2 tests
+test tests::last_of_equal_run ... ok
+test tests::row_stride_and_drop_remaining ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
