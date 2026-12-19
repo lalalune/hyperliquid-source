@@ -10,6 +10,13 @@
 //! every poll_write call, the requested-byte counter after every poll, the
 //! exact bytes accepted by the socket (raw and LZ4 frames), the final result
 //! and the LZ4 output counters.
+//!
+//! The listener writer 0x2b7a290 (write_timed with the body inlined) gives
+//! the same vectors on the same scripts
+//! (research/work-items/RE-012-i3911-listener-writer-replay/vectors.tsv).
+//! Its chunks.tsv holds frames above one 4,000,000-byte chunk, replayed on
+//! both #115 writers; there the accepted bytes are given as a prefix length
+//! of the raw frame, which verify.py checks on the #115 side.
 #![cfg(feature = "async-tcp")]
 
 use std::collections::VecDeque;
@@ -27,6 +34,10 @@ use net_utils::tcp::asynchronous::Stream;
 use tokio::io::AsyncWrite;
 
 const VECTORS: &str = "../../research/work-items/RE-012-i3911-frame-writer-replay/vectors.tsv";
+const LISTENER_VECTORS: &str =
+    "../../research/work-items/RE-012-i3911-listener-writer-replay/vectors.tsv";
+const CHUNK_VECTORS: &str =
+    "../../research/work-items/RE-012-i3911-listener-writer-replay/chunks.tsv";
 
 enum Event {
     Accept(usize),
@@ -129,12 +140,29 @@ fn classify(error: &anyhow::Error) -> Vec<String> {
 
 #[test]
 fn frame_writer_matches_the_115_poll_replay() {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(VECTORS);
-    let tsv = std::fs::read_to_string(path).expect("vectors.tsv");
+    assert_eq!(replay(VECTORS, "written_hex", 115), 20);
+}
+
+#[test]
+fn frame_writer_matches_the_115_listener_writer_replay() {
+    assert_eq!(replay(LISTENER_VECTORS, "written_hex", 116), 20);
+}
+
+#[test]
+fn frame_writer_matches_the_115_multi_chunk_replay() {
+    assert_eq!(replay(CHUNK_VECTORS, "written_frame_prefix", 117), 8);
+}
+
+/// `written` names column 7: the accepted bytes in hex, or their length as a
+/// prefix of the uncompressed frame (big-endian length, marker 0, payload).
+/// `net` keeps the endpoints of concurrently running tests apart.
+fn replay(vectors: &str, written: &str, net: u8) -> usize {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(vectors);
+    let tsv = std::fs::read_to_string(path).expect("vectors");
     let mut lines = tsv.lines();
     assert_eq!(
         lines.next().unwrap(),
-        "case\tsize\tport\tseconds\tscript\tpolls\tresult_hex\twritten_hex\tobserver"
+        format!("case\tsize\tport\tseconds\tscript\tpolls\tresult_hex\t{written}\tobserver")
     );
     let rt = tokio::runtime::Builder::new_current_thread()
         .enable_all()
@@ -150,7 +178,7 @@ fn frame_writer_matches_the_115_poll_replay() {
         let wait = (!col[3].is_empty()).then(|| Duration::from_secs_f64(col[3].parse().unwrap()));
         let script = Arc::new(Mutex::new(Script::default()));
         // A distinct endpoint per case keeps the shared registry counters apart.
-        let ip = Ipv4Addr::new(198, 19, 115, index as u8);
+        let ip = Ipv4Addr::new(198, 19, net, index as u8);
         let mut stream = Stream::new(Socket(script.clone()), ip, port);
         let observer = Stream::new((), ip, port);
         let mut polls = Vec::new();
@@ -203,9 +231,19 @@ fn frame_writer_matches_the_115_poll_replay() {
             }
         };
         assert_eq!(got, expected, "{case}: result");
-        assert_eq!(
-            script.lock().unwrap().written,
-            hex(col[7]),
+        let accepted = if written == "written_hex" {
+            hex(col[7])
+        } else {
+            let mut frame = u32::try_from(data.len()).unwrap().to_be_bytes().to_vec();
+            frame.push(0);
+            frame.extend_from_slice(&data);
+            let prefix: usize = col[7].parse().unwrap();
+            assert!(prefix <= frame.len(), "{case}: prefix beyond the frame");
+            frame.truncate(prefix);
+            frame
+        };
+        assert!(
+            script.lock().unwrap().written == accepted,
             "{case}: bytes accepted by the socket"
         );
         let totals = observer.totals(Out);
@@ -218,5 +256,5 @@ fn frame_writer_matches_the_115_poll_replay() {
         assert_eq!(lz4, col[8], "{case}: LZ4 counters");
         checked += 1;
     }
-    assert_eq!(checked, 20);
+    checked
 }

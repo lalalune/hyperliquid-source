@@ -1,0 +1,66 @@
+$ python3 research/work-items/RE-012-i3911-listener-writer-replay/verify.py --self-test
+listener vs RPC writer: vectors.tsv equal=True, cases differing outside state bytes=0
+chunk cases=8 (listener == RPC writer for each)
+control compress_size_threshold    changed 1/20 cases
+control port_exclusion_base        changed 2/20 cases
+control requested_charge           changed 20/20 cases
+control write_zero_kind            changed 2/20 cases
+control header_marker_store        changed 6/20 cases
+control chunk_size                 changed 20/20 cases
+control pending_code               changed 5/20 cases
+0x2b7a290 executed 665/914 instructions
+cases=20 controls=7 vectors_sha256=6274a4dd9373d9d2cae46ba7b942204a288310b77c24085254398ec41514eef1
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features --test frame_writer_replay_115
+test frame_writer_matches_the_115_poll_replay ... ok
+test frame_writer_matches_the_115_listener_writer_replay ... ok
+test frame_writer_matches_the_115_multi_chunk_replay ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features async-tcp --test frame_writer_replay_115
+test frame_writer_matches_the_115_listener_writer_replay ... ok
+test frame_writer_matches_the_115_poll_replay ... ok
+test frame_writer_matches_the_115_multi_chunk_replay ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tcp-client,channels --test frame_writer_replay_115
+test frame_writer_matches_the_115_poll_replay ... ok
+test frame_writer_matches_the_115_listener_writer_replay ... ok
+test frame_writer_matches_the_115_multi_chunk_replay ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+# vector mutations (each must fail; file restored)
+== chunks.tsv s/R:4000000+1:4000001/R:4000000+1:4000000/
+test frame_writer_matches_the_115_multi_chunk_replay ... FAILED
+thread 'frame_writer_matches_the_115_multi_chunk_replay' (1363395) panicked at tests/frame_writer_replay_115.rs:219:9:
+  left: "R:4000000+1:4000001"
+ right: "R:4000000+1:4000000"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+== chunks.tsv s/\t4000001\t$/\t4000000\t/
+test frame_writer_matches_the_115_multi_chunk_replay ... FAILED
+thread 'frame_writer_matches_the_115_multi_chunk_replay' (1363413) panicked at tests/frame_writer_replay_115.rs:245:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+== chunks.tsv s/\t4000001\t$/\t4000002\t/
+test frame_writer_matches_the_115_multi_chunk_replay ... FAILED
+thread 'frame_writer_matches_the_115_multi_chunk_replay' (1363431) panicked at tests/frame_writer_replay_115.rs:241:13:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+== chunks.tsv s/P:4000000+5:4000005,R:5:0\t6572/P:4000000+5:4000005,R:5:5\t6572/
+test frame_writer_matches_the_115_multi_chunk_replay ... FAILED
+thread 'frame_writer_matches_the_115_multi_chunk_replay' (1363449) panicked at tests/frame_writer_replay_115.rs:219:9:
+  left: "P:4000000+5:4000005,R:5:0"
+ right: "P:4000000+5:4000005,R:5:5"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.02s
+== vectors.tsv s/R:15+14+10:15/R:15+14+9:15/
+test frame_writer_matches_the_115_listener_writer_replay ... FAILED
+thread 'frame_writer_matches_the_115_listener_writer_replay' (1363467) panicked at tests/frame_writer_replay_115.rs:219:9:
+  left: "R:15+14+10:15"
+ right: "R:15+14+9:15"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+# reconstruction mutations of src/net-utils/src/tcp/asynchronous.rs (each must fail; file restored)
+== s/let chunks = wire.chunks(CHUNK_BYTES as usize);/let chunks = wire.chunks(CHUNK_BYTES as usize + 1);/
+test frame_writer_matches_the_115_multi_chunk_replay ... FAILED
+thread 'frame_writer_matches_the_115_multi_chunk_replay' (1363808) panicked at tests/frame_writer_replay_115.rs:219:9:
+  left: "R:4000001+1:4000001"
+ right: "R:4000000+1:4000001"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+== s/let chunks = wire.chunks(CHUNK_BYTES as usize);/let chunks = wire.chunks(CHUNK_BYTES as usize - 1);/
+test frame_writer_matches_the_115_multi_chunk_replay ... FAILED
+thread 'frame_writer_matches_the_115_multi_chunk_replay' (1364161) panicked at tests/frame_writer_replay_115.rs:65:41:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+sources and vectors restored
