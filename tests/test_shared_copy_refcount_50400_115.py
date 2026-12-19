@@ -193,3 +193,42 @@ def test_native_width_exactness_2300():
         assert control["count"] == 41
     dest, _ = copy_shared(make_source(BASE, ALT, None), None, "unread")
     assert dest == BASE
+
+
+def test_exact_source_selector_control_and_record_shapes():
+    class LyingDict(dict):
+        pass
+
+    class LyingBytes(bytes):
+        pass
+
+    good = {"base": BASE, "alt": ALT, "selector": None}
+    for bad_source in (LyingDict(good), [BASE, ALT, None], "source"):
+        _assert_value_error(
+            lambda s=bad_source: copy_shared(s, None, True))
+    _assert_value_error(lambda: copy_shared(
+        {"base": BASE, "alt": ALT,
+         "selector": LyingDict(byte_68=1)}, None, True))
+    _assert_value_error(lambda: copy_shared(
+        {"base": LyingBytes(BASE), "alt": ALT, "selector": None},
+        None, True))
+    _assert_value_error(lambda: make_source(LyingBytes(BASE), ALT, None))
+    for bad_control in (LyingDict(count=41), [41], "control"):
+        _assert_value_error(
+            lambda c=bad_control: copy_shared(good, c, True))
+    # The address mapping needs the exact integer address key:
+    # True/1.0 hash-equal address 1 without being it.
+    one = bytes(8) + (1).to_bytes(8, "little")
+    source = {"base": one, "alt": ALT, "selector": None}
+    for bad_controls in ({True: {"count": 1}}, {1.0: {"count": 1}},
+                         LyingDict({1: {"count": 1}})):
+        try:
+            copy_shared_by_address(source, bad_controls, 1)
+        except (KeyError, ValueError):
+            pass
+        else:
+            raise AssertionError("malformed controls accepted")
+    # A null control / null copied pointer still reads neither
+    # the flag nor the mapping, exactly as pinned.
+    dest, _ = copy_shared(good, None, "unread")
+    assert dest == BASE
