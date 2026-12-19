@@ -335,3 +335,50 @@ def test_int_subclass_slot_and_anchor_raise():
             pass
         else:
             raise AssertionError("int-subclass anchor accepted")
+
+
+def test_exact_shapes_and_bool_outcomes():
+    # A Holder/Node subclass spells the fields it yields, a
+    # non-callable handler crashes raw, and "false"/[0]/2 spell
+    # the c98 / 17b2 outcomes through truthiness.
+    class LyingHolder(Holder):
+        pass
+
+    class LyingNode(Node):
+        pass
+
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("malformed shape accepted")
+
+    holder, _tail = _holder(_std_chain())
+    holder.__class__ = LyingHolder
+    refuses(lambda: link_node(holder, 0x00, 1))
+    holder, _tail = _holder(LyingNode(slot_id="A", slot_fn=_handler("A")))
+    refuses(lambda: link_node(holder, 0x00, 1))
+    chain = _chain([("A", None), ("B", _handler("B")),
+                    ("C", _handler("C")), ("D", _handler("D")),
+                    ("E", _handler("E"))])
+    holder, _tail = _holder(chain)
+    refuses(lambda: link_node(holder, 0x00, 1))
+    for bad in ("false", [0], 2, None):
+        holder, _tail = _holder(_std_chain())
+        holder.c98_nonzero = bad
+        refuses(lambda h=holder: link_node(h, 0x00, 1))
+        holder, _tail = _holder(_std_chain())
+        holder.flag_17b2_zero = bad
+        refuses(lambda h=holder: link_node(h, 0x00, 1))
+    holder, _tail = _holder(_std_chain(), slot480_same=False)
+    holder.slot480_fn = None
+    refuses(lambda: link_node(holder, 0x00, 1))
+    holder, _tail = _holder(_std_chain())
+    holder.anchor_tail = LyingNode()
+    refuses(lambda: link_node(holder, 0x00, 1))
+    # Unread arms stay unread: the 17b2 flag on the divergent
+    # slot480 arm.
+    holder, _tail = _holder(_std_chain(), slot480_same=False)
+    holder.flag_17b2_zero = "false"
+    assert link_node(holder, 0x00, 1).f08 == "slot480-result"
