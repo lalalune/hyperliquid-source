@@ -91,6 +91,11 @@ impl Exchange {
         order: &mut PerpOrder,
         always: bool,
     ) -> Result<Option<u64>, PerpModifyError> {
+        if matches!(order.order_type, PreparedType::Trigger { .. }) {
+            return Err(PerpModifyError::Unsupported(
+                "trigger orders are not implemented",
+            ));
+        }
         let book = self.perp_books.get(&order.asset);
         let old = book.and_then(|book| match target {
             ModifyTarget::Oid(oid) => book.get_order(oid).filter(|o| o.user == *user),
@@ -115,11 +120,6 @@ impl Exchange {
         }
         if old.side != order.side || old.reduce_only != order.reduce_only {
             return Err(PerpModifyError::NotAllowed);
-        }
-        if matches!(order.order_type, PreparedType::Trigger { .. }) {
-            return Err(PerpModifyError::Unsupported(
-                "trigger orders are not implemented",
-            ));
         }
         if !always {
             // ALO stays ALO and GTC becomes ALO; IOC and both market kinds

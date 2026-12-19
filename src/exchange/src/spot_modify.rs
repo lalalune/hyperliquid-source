@@ -79,6 +79,11 @@ impl Exchange {
         order: &mut SpotOrder,
         always: bool,
     ) -> Result<Option<u64>, SpotModifyError> {
+        if matches!(order.order_type, PreparedType::Trigger { .. }) {
+            return Err(SpotModifyError::Unsupported(
+                "trigger orders are not implemented",
+            ));
+        }
         let book = self.spot_orders.books.get(&order.asset);
         let old = book.and_then(|book| match target {
             ModifyTarget::Oid(oid) => book.get_order(oid).filter(|o| o.user == *user),
@@ -108,11 +113,7 @@ impl Exchange {
             order.order_type = match order.order_type {
                 PreparedType::Limit(ALO | GTC) => PreparedType::Limit(ALO),
                 PreparedType::Limit(_) => return Err(SpotModifyError::NotAllowed),
-                PreparedType::Trigger { .. } => {
-                    return Err(SpotModifyError::Unsupported(
-                        "trigger orders are not implemented",
-                    ))
-                }
+                PreparedType::Trigger { .. } => unreachable!(),
             };
         }
         Ok(Some(old.oid))
