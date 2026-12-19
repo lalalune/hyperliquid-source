@@ -53,3 +53,23 @@ registered 1 in research/byte-windows/action-wire-i3912-action-clone.json
 $ python3 tools/byte_window_overlaps.py   (one pre-existing overlap between two other shards; none involves this packet)
 node115-foundation-a-entry-replacement-2421010@research/byte-windows/foundation-a-entry-replacement.json [0x2421010,0x242120b) overlaps node115-xcopy-2421010@research/byte-windows/exact-copies.json [0x2421010,0x242120b)
 exit 1
+
+== follow-up 2026-12-18: Cancel, Asset, Oid Copy; plan.json first_party += CancelAction action-wire ==
+$ (cd research/work-items/RE-005-i3912-action-clone/harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=<scratch1> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked)
+    Finished release profile
+$ python3 <scan of every unregistered match of <scratch1>, any symbol; own prefix not excluded>
+0x5b3ea20 4898 1 <node115_action_traits::Action as core::clone::Clone>::clone::h139a27730fbd5ec6
+0x5b50b60 188 1 <node115_action_traits::payloads::cancel::CancelAction as core::clone::Clone>::clone::ha5d038874f8cd95b
+$ python3 research/work-items/RE-005-i3912-action-clone/clones.py --write <scratch1>/release/deps --build cgu16
+2 windows 5086 bytes 4906 raw-equal 2 bodies {'cgu16': {'registered': 172, 'operand': 0, 'not clone code': 2357, 'stored by an earlier build': 1}}
+  action-wire first-party cgu16 2 windows 5086 bytes
+$ rm -rf <scratch2>; (cd /tmp/node115-re005-i3912-action-clone/research/work-items/RE-005-i3912-action-clone/harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=<scratch2> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked)
+    Finished release profile
+$ python3 research/work-items/RE-005-i3912-action-clone/clones.py --verify --rebuild <scratch2>/release/deps --build cgu16
+rebuild cgu16 reproduces 2 windows
+$ python3 research/work-items/RE-005-i3912-action-clone/clones.py --verify --rebuild <scratch1>/release/deps --build cgu16
+rebuild cgu16 reproduces 2 windows
+$ python3 research/work-items/RE-005-i3912-action-clone/clones.py --register
+registered 2 in research/byte-windows/action-wire-i3912-action-clone.json
+$ python3 tools/byte_window_overlaps.py   (pre-existing overlap at 0x2421010 between two other shards only)
+exit 0

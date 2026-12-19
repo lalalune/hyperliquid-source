@@ -169,7 +169,7 @@ pub struct ValidatorSignature {
     pub s_bytes: [u8; 32],
 }
 
-#[derive(Serialize, Clone, Debug, PartialEq)]
+#[derive(Serialize, Clone, Copy, Debug, PartialEq)]
 pub struct Cancel {
     pub a: Asset,
     pub o: Oid,
@@ -456,3 +456,8 @@ pub enum RetracementWire {
     Pct(Text),
     Px(Text),
 }
+
+// Cancel lists are cloned with one memcpy in #115 (CancelAction::clone, 0x5b50b60): the order id and asset
+// newtypes are Copy there.
+impl Copy for Asset {}
+impl Copy for Oid {}
