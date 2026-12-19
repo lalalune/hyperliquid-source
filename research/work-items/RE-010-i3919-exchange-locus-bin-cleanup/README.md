@@ -96,3 +96,59 @@ differs, with equal value.rs suffix, line 1096 and column 17. GOT
 destinations and the unwind-resume PLT call are placement bindings.
 The length formatter, allocator, panic helpers, caller and overall
 link remain outside this comparison. No identity gate is changed.
+
+## Follow-up | Which error helpers do the three visitors call?
+
+The first builds retain the 101 and 157 byte mismatches above.
+combined_build.py compiles the three readers together. It retains
+the allocator adapter, removes the separate describe and wrong_length
+exports and takes the address of the inherited invalid_length method.
+This uses the same Error source split and length method root as the
+[RE-008 CStaking experiment](../RE-008-staking-cstaking-bin-48099b0/README.md).
+The two builds with six codegen units reproduce all three registered
+reader bodies and all eleven calls from those readers and their three
+nested visitors into invalid_length or custom. Both helpers now match
+within this build. This resolves a build
+context question. It adds no registry entries or byte credit.
+
+| Reader or helper | Bytes | Error path call sites | Destination |
+| --- | ---: | --- | --- |
+| 0x4814850 | 225 | 0x481487d, 0x48148fd | 0x47d2d20, 0x4892290 |
+| 0x48142e0 | 566 | 0x4814319, 0x4814392, 0x48144ed | 0x47d2d20, then 0x4892290 twice |
+| 0x50bed80 | 114 | 0x50bede4 | 0x4892290 |
+| 0x183c570 | 743 | 0x183c5a9, 0x183c713, 0x183c777 | 0x17fbb40, 0x18be120, 0x17fbb40 |
+| 0x276aa70 | 125 | 0x276aad8 | 0x18be120 |
+| 0x274c940 | 114 | 0x274c9a4 | 0x18be120 |
+
+One compiled 93-byte invalid_length explains two target copies.
+Offset 80 in that body resolves to the same 154-byte custom symbol
+that receives the direct error calls. A 157-byte rmp-serde custom
+also exists in this build. Following the actual relocations excludes
+it. One 16-byte display helper likewise explains both copies. Each
+pair is compared separately to its observed destinations. This does
+not demonstrate a link producing both addresses in one image.
+
+The two 114-byte visitors share their unlinked code. Their first
+operands and the corresponding Expected methods distinguish the keys
+"tuple struct Clearinghouses" and "tuple struct Ntl". The replay
+also checks the Context table, all three 25-byte formatter bodies,
+the invalid length format, four RELATIVE slots and the GLOB_DAT
+import of memcpy. Internal edges resolve to unique definitions.
+Unlinked comparison masks only the recorded four-byte RELA fields
+with addend -4. Placement compares every byte and rejects destination
+shifts, a shifted body and bit flips at every offset. The code, CIE,
+CFA and LSDA comparisons agree in the six-unit build. Requesting
+16 units emits 13 probe objects, with four bytes of CFA padding
+difference on custom and display. A single unit produces reader
+lengths 306, 718 and 781 and a 225-byte custom. The allocator and
+formatting implementations beyond the GOT, the element drop, full
+reader semantics and independent linking remain open.
+
+Use two completed build.py trees from the reproduction above.
+combined.log records symbol names, hashes, raw counts and both controls.
+
+```sh
+for n in a b; do python3 -B "$p/combined_build.py" "$d/$n"; done
+python3 -B "$p/combined.py" "$d/a" "$d/b" > "$d/combined.log"
+cmp "$p/combined.log" "$d/combined.log"
+```
