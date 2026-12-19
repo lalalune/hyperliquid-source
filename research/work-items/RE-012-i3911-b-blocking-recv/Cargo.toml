@@ -10,6 +10,7 @@ license = "MIT"
 [dependencies]
 net-utils = { path = "../../../src/net-utils", features = ["tcp-client", "channels", "tcp-reports"] }
 tikv-jemallocator = "=0.6.0"
+tokio = { version = ">=1.52.3, <=1.53.1", features = ["sync", "parking_lot"] }
 
 [profile.release]
 lto = "thin"
@@ -43,7 +44,7 @@ scopeguard = { path = "../../../src/net-utils/vendor/scopeguard-1.2.0" }
 serde = { path = "../../../src/node-runtime/vendor/serde-1.0.229" }
 serde_core = { path = "../../../src/node-runtime/vendor/serde_core-1.0.229" }
 serde_derive = { path = "../../../src/node-runtime/vendor/serde_derive-1.0.229" }
-serde_json = { path = "../../../src/node-runtime/vendor/serde_json-1.0.154" }
+serde_json = { path = "../../../src/global-constants/vendor/serde_json-1.0.152" }
 smallvec = { path = "../../../src/net-utils/vendor/smallvec-1.16.6" }
 socket2 = { path = "../../../src/net-utils/vendor/socket2-0.6.5" }
 syn = { path = "../../../src/node-runtime/vendor/syn-3.0.10" }
