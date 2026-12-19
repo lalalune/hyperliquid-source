@@ -173,6 +173,25 @@ def main():
     except ValueError:
         check("offset-key-refusal", dst, {})
 
+    # Exact histogram key set: extra/non-string keys and a dict
+    # subclass refuse; the unprinted fields may stay absent.
+    good = histogram_data(1.0, 2.0, 3.0, 0.0, 0.0, 4.0, 5, 6, 0.0)
+
+    class LyingDict(dict):
+        pass
+
+    for bad in (dict(good, extra=1), LyingDict(good),
+                dict(good, **{1: 2})):
+        try:
+            histogram_line("h", bad)
+            check("histogram-key-refusal", False, True)
+        except ValueError:
+            check("histogram-key-refusal", True, True)
+    printed_only = {k: good[k] for k in
+                    ("p50", "p95", "p99", "p100", "count", "sum")}
+    check("histogram-printed-only",
+          histogram_line("h", printed_only), histogram_line("h", good))
+
     print("%d checks, %d failed" % (CHECKS, FAILED))
     return 1 if FAILED else 0
 
