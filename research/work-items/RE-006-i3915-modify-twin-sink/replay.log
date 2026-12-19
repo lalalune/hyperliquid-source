@@ -1,0 +1,71 @@
+same replace 12 ops 89 lines 64768 instructions
+same bid_side 4 ops 33 lines 39323 instructions
+same alo_cross 5 ops 56 lines 71664 instructions
+same always 9 ops 97 lines 92001 instructions
+same client_ids 11 ops 112 lines 85724 instructions
+same partial 4 ops 48 lines 60684 instructions
+same margin 5 ops 42 lines 51008 instructions
+same reduce_only 8 ops 101 lines 113984 instructions
+same same_price 4 ops 60 lines 78593 instructions
+same clock 7 ops 38 lines 43045 instructions
+same checks_first 7 ops 45 lines 22900 instructions
+same self_cross 5 ops 50 lines 51680 instructions
+same levels 18 ops 343 lines 270190 instructions
+same fill_event_tail 12 ops 143 lines 92621 instructions
+same random_0 18 ops 253 lines 117237 instructions
+same random_1 18 ops 100 lines 34408 instructions
+same random_2 24 ops 265 lines 118845 instructions
+same random_3 12 ops 116 lines 49376 instructions
+same random_4 18 ops 183 lines 58621 instructions
+same random_5 12 ops 99 lines 48802 instructions
+same random_6 12 ops 96 lines 53579 instructions
+same random_7 12 ops 105 lines 41835 instructions
+same random_8 18 ops 152 lines 68048 instructions
+same random_9 12 ops 132 lines 72862 instructions
+same random_10 24 ops 218 lines 90394 instructions
+same random_11 24 ops 265 lines 130857 instructions
+same random_12 24 ops 258 lines 111320 instructions
+same random_13 18 ops 143 lines 71916 instructions
+same random_14 18 ops 189 lines 90525 instructions
+same random_15 12 ops 89 lines 24702 instructions
+same random_16 12 ops 147 lines 92044 instructions
+same random_17 12 ops 152 lines 53946 instructions
+same random_18 18 ops 258 lines 111777 instructions
+same random_19 18 ops 136 lines 50187 instructions
+same random_20 24 ops 291 lines 98154 instructions
+same random_21 24 ops 290 lines 140899 instructions
+same random_22 18 ops 209 lines 71235 instructions
+same random_23 24 ops 259 lines 183279 instructions
+control sentinel +0x3b0 absent: replace same; alo_cross stops read of skipped exchange bytes +0xb70 at 0x51f9dc7; always stops read of skipped exchange bytes +0xb70 at 0x51f9dc7
+control sentinel +0x3b0 = 0: replace same; alo_cross stops read of skipped exchange bytes +0x1328 at 0x51fa548; always stops read of skipped exchange bytes +0x1328 at 0x51fa548
+control jump 0x51f9dcb inverted: replace same; alo_cross stops read of skipped exchange bytes +0x1328 at 0x51fa548; always stops read of skipped exchange bytes +0x1328 at 0x51fa548
+control sentinel +0x478 absent: replace same; alo_cross stops read of skipped exchange bytes +0xc38 at 0x51f9dae; always stops read of skipped exchange bytes +0xc38 at 0x51f9dae
+control sentinel +0x478 = 0: replace same; alo_cross stops read of skipped exchange bytes +0x1328 at 0x51fa0c2; always stops read of skipped exchange bytes +0x1328 at 0x51fa0c2
+control jump 0x51f9dba inverted: replace same; alo_cross stops read of skipped exchange bytes +0x1328 at 0x51fa0c2; always stops read of skipped exchange bytes +0x1328 at 0x51fa0c2
+control sentinel +0x540 absent: replace stops read of skipped exchange bytes +0xd00 at 0x51f9e98; alo_cross stops read of skipped exchange bytes +0xd00 at 0x51f9e98; always stops read of skipped exchange bytes +0xd00 at 0x51f9e98
+control sentinel +0x540 = 0: replace stops read of skipped exchange bytes +0x1328 at 0x51f9edb; alo_cross stops read of skipped exchange bytes +0x1328 at 0x51f9edb; always stops read of skipped exchange bytes +0x1328 at 0x51f9edb
+control jump 0x51f9e9f inverted: replace stops read of skipped exchange bytes +0x1328 at 0x51f9edb; alo_cross stops read of skipped exchange bytes +0x1328 at 0x51f9edb; always stops read of skipped exchange bytes +0x1328 at 0x51f9edb
+control sentinel +0x6d0 absent: replace stops read of skipped exchange bytes +0xe90 at 0x51cee40; alo_cross stops read of skipped exchange bytes +0xe90 at 0x51cee40; always stops read of skipped exchange bytes +0xe90 at 0x51cee40
+control sentinel +0x6d0 = 0: replace stops unmodelled indirect call at 0x5c842ed; alo_cross stops unmodelled indirect call at 0x5c842ed; always stops unmodelled indirect call at 0x5c842ed
+control jump 0x51cee47 inverted: replace stops unmodelled indirect call at 0x5c842ed; alo_cross stops unmodelled indirect call at 0x5c842ed; always stops unmodelled indirect call at 0x5c842ed
+control sentinel +0x9f0 absent: replace same; alo_cross stops read of skipped exchange bytes +0x11b0 at 0x51f9d04; always stops read of skipped exchange bytes +0x11b0 at 0x51f9d04
+control sentinel +0x9f0 = 0: replace same; alo_cross stops read of skipped exchange bytes +0x11c0 at 0x50fd11c; always stops read of skipped exchange bytes +0x11c0 at 0x50fd11c
+control jump 0x51f9d0b inverted: replace same; alo_cross stops read of skipped exchange bytes +0x11c0 at 0x50fd11c; always stops read of skipped exchange bytes +0x11c0 at 0x50fd11c
+control jump 0x555f312 inverted (twin copy of 0x555d682): replace stops free 0x0 0x8; alo_cross differs; always differs
+control jump 0x555d682 inverted (original only): replace same; alo_cross same; always same
+control jump 0x555f952 inverted (twin copy of 0x555dcc2): replace differs; alo_cross differs; always differs
+control jump 0x555dcc2 inverted (original only): replace same; alo_cross same; always same
+control jump 0x555fcbf inverted (twin copy of 0x555e02f): replace stops free 0x4024000000000000 0x278; alo_cross stops read outside every mapping: 0x248; always stops read outside every mapping: 0x250
+control jump 0x555e02f inverted (original only): replace same; alo_cross same; always same
+control jump 0x555fece inverted (twin copy of 0x555e23e): replace differs; alo_cross differs; always differs
+control jump 0x555e23e inverted (original only): replace same; alo_cross same; always same
+control fields at the original offsets: replace stops unmodelled indirect call at 0x5c8198d; alo_cross stops unmodelled indirect call at 0x5c8198d; always stops unmodelled indirect call at 0x5c8198d
+sink read 0x3b0 at 0x51f9dc7
+sink read 0x478 at 0x51f9dae
+sink read 0x540 at 0x51f9e98
+sink read 0x6d0 at 0x51cee40
+sink read 0x9f0 at 0x51f9d04
+sequences 38 same 38 operations 537 modify calls 238
+functions executed 286 instructions 3123033 originals executed []
+vectors sha256 fae4316e890d079a558b256ea21be74b3a58043e4e1b857fb8c6ce2f480e9923
+seconds 28
