@@ -10,6 +10,7 @@ pub mod decimal_scaler;
 pub mod hyperliquidity;
 pub mod nonce_set;
 pub mod state_guards;
+pub mod system_address;
 pub mod utils;
 
 pub use node115_agent_erase_state as agent_erase;

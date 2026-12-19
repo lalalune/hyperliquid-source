@@ -1,0 +1,35 @@
+# RE-010 #3914 offline replay, rustc 1.95.0 (59807616e 2026-04-14), Python 3.12.3, 2026-12-19T01:26Z
+$ python3 -B research/work-items/RE-010-i3914-system-address-predicate/verify.py
+target 0x421a680 0x421a732 86d163051d70f09c2eafd1561f64e8e3360f76f8fc4e3f91f117471b1d695578
+callers 3 call sites in 3 FDEs
+vectors 570 true 107 all instructions executed 40
+mutants caught 7 of 7
+probe 178 B extent_match True raw_equal 135 relocation fields 4 non-relocation differences 27 relocation_qualified False
+$ CARGO_TARGET_DIR=work/target cargo +1.95.0 test --offline --manifest-path src/l1-shared/Cargo.toml
+     Running unittests src/lib.rs (work/target/debug/deps/l1_shared-ef02e74b229f53d3)
+test system_address::tests::bounds ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/adversarial_115.rs (work/target/debug/deps/adversarial_115-86b147848b50f149)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/band_force_115.rs (work/target/debug/deps/band_force_115-e4cb2ecb3b503275)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/behavior_emulation_115.rs (work/target/debug/deps/behavior_emulation_115-7c0d97afd2b4a0ef)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/chain_selectors.rs (work/target/debug/deps/chain_selectors-55ab46b0e89149a5)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/target/debug/deps/integration-83c3dd68e901309b)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/nonce_ring_target_vectors.rs (work/target/debug/deps/nonce_ring_target_vectors-38c8cad265b45802)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/system_address_115.rs (work/target/debug/deps/system_address_115-2d39dc6587195ba2)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ bash research/work-items/RE-010-i3914-system-address-predicate/rust_mutants.sh
+baseline passes
+caught: index end 99_999 -> 100_000
+caught: index end 99_999 -> 99_998
+caught: 0x22 address -> 0x23
+caught: prefix 0x20 -> 0x21
+caught: little-endian index
+caught: inclusive upper bound
+caught: lower index 0 -> 1
