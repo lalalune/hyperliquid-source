@@ -89,10 +89,36 @@ def covered(taken, start, end):
     return bool((i and taken[i - 1][1] > start) or (i < len(taken) and taken[i][0] < end))
 
 
+def is_copy(window):
+    """Automatic exact or differing-callee copy entry, which a compiled-from-source window replaces."""
+    return "-xcopy-" in window["id"] or "-dcopy-" in window["id"]
+
+
 def others():
-    """Windows of every other packet."""
+    """Windows of every other packet, except automatic copy entries."""
     return sorted((w["start"], w["end"]) for w in load_registry(ROOT)["windows"]
-                  if w["target"] == "node115" and not w["source"]["path"].startswith(REL + "/"))
+                  if w["target"] == "node115" and not w["source"]["path"].startswith(REL + "/") and not is_copy(w))
+
+
+def drop_copies(records):
+    """Remove automatic copy entries whose extent equals a record; return those entries by start."""
+    extents = sorted((r["start"], r["end"]) for r in records)
+    components = {}
+    for shard in sorted((ROOT / "research/byte-windows").glob("*.json")):
+        document = json.loads(shard.read_text())
+        windows = document.get("windows", [])
+        kept = []
+        for w in windows:
+            copy = w.get("target") == "node115" and is_copy(w)
+            if copy and (w["start"], w["end"]) in extents:
+                components[w["start"]] = w
+                continue
+            require(not (copy and covered(extents, w["start"], w["end"])), "partial overlap with " + w["id"])
+            kept.append(w)
+        if len(kept) != len(windows):
+            document["windows"] = kept
+            shard.write_text(json.dumps(document, separators=(",", ":")) + chr(10))
+    return components
 
 
 def search(image, functions, taken):
@@ -182,6 +208,7 @@ def register(records):
     sys.path.insert(0, str(ROOT / "tools"))
     import vaults_registry_i3925 as registry
     taken, seen, rows = others(), set(), []
+    components = drop_copies(records)
     for i, r in enumerate(records):
         reuse = r["source_offset"] in seen
         seen.add(r["source_offset"])
@@ -190,7 +217,8 @@ def register(records):
         rows.append(dict(
             id=PREFIX + format(r["start"], "x"),
             label=r["crate"] + " generic over layout stand-in types (" + r["symbol"] + ")",
-            component="foundation", dependency="vendored-crates", dependency_identity="vendored-crates:" + r["crate"],
+            component=components[r["start"]]["component"] if r["start"] in components else "foundation",
+            dependency="vendored-crates", dependency_identity="vendored-crates:" + r["crate"],
             target="node115", start=r["start"], end=r["end"], target_body_sha256=r["target_body_sha256"],
             source=dict(path=REL + "/bodies.bin", encoding="binary", offset=r["source_offset"],
                         body_sha256=r["source_body_sha256"]),
@@ -200,6 +228,9 @@ def register(records):
                            "are layout stand-ins, so element identity is not claimed",
             evidence=REL + "/records.json",
             relocations=dict(path=REL + "/records.json", pointer=["records", i, "relocations"])))
+        if r["start"] in components:
+            prior = components[r["start"]]
+            rows[-1]["prior_candidate"] = prior  # the complete automatic copy entry, archived
     pins = {f"{REL}/{n}": digest((HERE / n).read_bytes()) for n in ("records.json", "bodies.bin")}
     shard = ROOT / SHARD
     document = json.loads(shard.read_text())
@@ -208,7 +239,9 @@ def register(records):
     shard.write_text(json.dumps(document, separators=(",", ":")) + chr(10))
     replaced, added = registry.upsert_windows(rows, shard=SHARD, evidence=pins)
     print("registered:", len(rows), "windows,", sum(w["end"] - w["start"] for w in rows), "bytes;",
-          len(records) - len(rows), "records already registered by other packets")
+          len(records) - len(rows), "records already registered by other packets;",
+          len(components), "automatic copy entries replaced (",
+          sum(r["end"] - r["start"] for r in records if r["start"] in components), "bytes )")
 
 
 def main():
