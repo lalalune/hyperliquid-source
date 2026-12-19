@@ -33,6 +33,25 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _exact_dict(obj, name="obj"):
+    # Exact dict only: a subclass lying through __contains__/
+    # __getitem__ could spell a begin/capacity qword the object
+    # does not hold, and one lying through __setitem__ could
+    # swallow the clear leaf's zeroing stores.
+    if type(obj) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return obj
+
+
+def _exact_deletes(deletes):
+    # Exact list only, checked before the first leaf runs: a
+    # subclass lying through append could swallow a sized
+    # delete the sequence reports as recorded.
+    if type(deletes) is not list:
+        raise ValueError("deletes must be an exact list")
+    return deletes
+
+
 def release_storage(obj):
     """Apply the 0x5f78000 rule.
 
@@ -42,6 +61,7 @@ def release_storage(obj):
     caller cannot silently model a partially known object. The
     object mapping itself is never mutated: the leaf writes nothing.
     """
+    _exact_dict(obj)
     if 0x00 not in obj or 0x10 not in obj:
         raise ValueError("obj is missing field 0x00 or 0x10")
     begin = _qword("begin", obj[0x00])
@@ -56,6 +76,7 @@ def clear_container(obj):
     Raises ValueError when a field the leaf reads or writes is
     absent. Returns the object mapping, for chaining.
     """
+    _exact_dict(obj)
     if 0x00 not in obj or 0x190 not in obj or 0x198 not in obj:
         raise ValueError("obj is missing field 0x00, 0x190 or 0x198")
     field_0 = _qword("field_0x00", obj[0x00])
@@ -76,6 +97,7 @@ def cleanup_sequence(first, middle, third, deletes):
     This models only the three leaf calls and their order in that
     function; the function's wider behavior is not claimed.
     """
+    _exact_deletes(deletes)
     result = release_storage(first)
     if result is not None:
         deletes.append(result)
@@ -96,6 +118,7 @@ def landing_sequence(shared, cleared, slot8_zero, deletes):
     __cxa_rethrow) and the nonzero-slot arm are not modelled; only
     the leaf calls and their order are.
     """
+    _exact_deletes(deletes)
     result = release_storage(shared)
     if result is not None:
         deletes.append(result)
