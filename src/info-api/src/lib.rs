@@ -22,6 +22,9 @@ pub mod role_cache;
 pub mod router;
 pub mod save_l4_snapshots;
 pub mod service;
+// The reader signature in subaccounts.rs is pinned by
+// RE-012-i3921-info-api-rebuild-subaccount-reader; keep its text unchanged.
+#[allow(clippy::type_complexity)]
 pub mod subaccounts;
 
 pub use global_constants;

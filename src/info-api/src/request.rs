@@ -824,11 +824,11 @@ mod tests {
         // UTF-8 in a key, a payload value, or a skipped string was
         // dispatched on even though the serde enum rejects the body.
         for bad in [
-            &br#"{"type":"meta","x":"\xff"}"#[..],
-            br#"{"type":"meta","dex":"\xc3\x28"}"#,
-            br#"{"\xff":"meta","type":"meta"}"#,
-            br#"{"type":"meta","x":{"\xfe":1}}"#,
-            br#"{"type":"meta","x":["\xc0\xaf"]}"#,
+            &b"{\"type\":\"meta\",\"x\":\"\xff\"}"[..],
+            b"{\"type\":\"meta\",\"dex\":\"\xc3\x28\"}",
+            b"{\"\xff\":\"meta\",\"type\":\"meta\"}",
+            b"{\"type\":\"meta\",\"x\":{\"\xfe\":1}}",
+            b"{\"type\":\"meta\",\"x\":[\"\xc0\xaf\"]}",
         ] {
             assert!(
                 matches!(
@@ -840,8 +840,8 @@ mod tests {
         }
         // Valid multibyte UTF-8 in keys and skipped strings still parses.
         for good in [
-            &br#"{"type":"meta","x":"caf\xc3\xa9"}"#[..],
-            br#"{"caf\xc3\xa9":1,"type":"meta"}"#,
+            &b"{\"type\":\"meta\",\"x\":\"caf\xc3\xa9\"}"[..],
+            b"{\"caf\xc3\xa9\":1,\"type\":\"meta\"}",
         ] {
             assert_eq!(
                 parse_info_request_kind(good),

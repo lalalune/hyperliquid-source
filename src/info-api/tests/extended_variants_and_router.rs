@@ -411,9 +411,12 @@ fn zero_placeholder_type_chain_height_responses_across_all_55_variants() {
     let loopback = IpAddr::V4(Ipv4Addr::LOCALHOST);
     let u = hex_addr(0x11);
     let b = hex_addr(0x22);
+    // Carry every variant's required fields: the pre-handler deserialize
+    // checks (eb7ff263b0, f147a3ea15) answer 422 without venue, coin,
+    // request or outPath.
     for &kind in &ALL_INFO_REQUEST_KINDS {
         let req = format!(
-            r#"{{"type":"{}","user":"{}","builder":"{}","id":0,"token":0,"outcome":0,"question":0}}"#,
+            r#"{{"type":"{}","user":"{}","builder":"{}","id":0,"token":0,"outcome":0,"question":0,"venue":"x","coin":"BTC","request":{{"type":"referrerStates"}},"outPath":"x"}}"#,
             kind.as_wire_name(),
             u,
             b
