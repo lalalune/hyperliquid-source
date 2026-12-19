@@ -149,5 +149,55 @@ class OutputTests(unittest.TestCase):
                 self.assertNotIn(b, text, (path.name, b))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        _consts = (float('inf'), 1.8446744073709552e19, 9.223372036854776e18, 1.8446744073709552e19)
+        self.assertEqual(T.trunc_signed(2.5), 2)
+        self.assertEqual(T.trunc_signed(-1.5), (1 << 64) - 1)
+        self.assertEqual(T.saturate(5.0, _consts), 5)
+        self.assertEqual(T.saturate(-5.0, _consts), 0)
+        self.assertEqual(T.libm_round(2.5), 3.0)
+        self.assertEqual(T.libm_round(-2.5), -3.0)
+        self.assertEqual(T.digits_tick(123456), 10)
+        self.assertEqual(T.digits_tick(123), 1)
+        self.assertEqual(T.floor_to(123, 10), 120)
+        self.assertEqual(T.floor_to(5, 10), 1)
+        self.assertFalse(T.check_digest(b''))
+        for fn, args in ((T.trunc_signed, (Real(2.5),)),
+                         (T.trunc_signed, (2,)),
+                         (T.saturate, (Real(5.0), _consts)),
+                         (T.saturate, (5.0, Got(_consts))),
+                         (T.saturate, (5.0, _consts, Keys([]))),
+                         (T.libm_round, (Real(2.5),)),
+                         (T.libm_round, (2,)),
+                         (T.libm_round, (2.5, Keys([]))),
+                         (T.digits_tick, (Va(123456),)),
+                         (T.digits_tick, (True,)),
+                         (T.digits_tick, (123456, Keys([]))),
+                         (T.floor_to, (Va(123), 10)),
+                         (T.floor_to, (123, Va(10))),
+                         (T.floor_to, (123, 10, Keys([]))),
+                         (T.check_digest, (Blob(b''),)),
+                         (T.check_digest, (bytearray(b''),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
