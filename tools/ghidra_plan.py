@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import shlex
 
@@ -11,6 +12,12 @@ from doctor import locate_ghidra
 
 def render_import_plan(ghidra, project_dir, name, binary, log, *, windows):
     """Print for the native host shell; the plan itself launches nothing."""
+    # The project name is one analyzeHeadless argument identifying the
+    # project inside project_dir: a separator, a leading dash (an option
+    # spelling) or control characters would name a different project than
+    # the one the plan claims to create.
+    if not isinstance(name, str) or re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', name) is None:
+        raise ValueError(f'Invalid Ghidra project name: {name!r}')
     launcher = ghidra / 'support' / ('analyzeHeadless.bat' if windows else 'analyzeHeadless')
     if not launcher.is_file():
         raise ValueError(f'Selected Ghidra has no native headless launcher: {launcher}')
@@ -38,7 +45,7 @@ def main():
     args = p.parse_args()
     ghidra = locate_ghidra()
     if not ghidra:
-        raise SystemExit('Set GHIDRA_HOME to an installation with support/analyzeHeadless')
+        raise SystemExit('Set GHIDRA_INSTALL_DIR or GHIDRA_HOME to an installation with the native support/analyzeHeadless launcher')
     relative = f'artifacts/node/{args.release}/hl-node'
     item = manifest_item(ROOT, relative)
     missing = [field for field in ('size', 'sha256') if field not in item]
@@ -47,7 +54,7 @@ def main():
     check(ROOT / relative, item)
     project_dir = ROOT / 'work/ghidra'
     name = f"hl-node-{args.release}-{item['sha256'][:12]}"
-    if (project_dir / (name + '.gpr')).exists():
+    if os.path.lexists(project_dir / (name + '.gpr')):
         raise SystemExit('Existing Ghidra project found. Reuse it explicitly; do not reimport or overwrite it.')
     print(render_import_plan(ghidra, project_dir, name, ROOT / relative,
                              ROOT / 'work' / f'{name}.ghidra.log', windows=os.name == 'nt'))
