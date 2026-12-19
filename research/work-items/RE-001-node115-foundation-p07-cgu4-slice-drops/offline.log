@@ -1,0 +1,18 @@
+$ bash research/work-items/RE-001-node115-foundation-p07-cgu4-slice-drops/build.sh $OUT1
+    Finished `release` profile [optimized] target(s) in 1m 06s
+$ bash research/work-items/RE-001-node115-foundation-p07-cgu4-slice-drops/build.sh $OUT2
+    Finished `release` profile [optimized] target(s) in Ns
+objects digest build 1: 599b5242de56df5e66a8e05531baa047e98c83233ab15343b236ae1df10153c7  -
+objects digest build 2: 599b5242de56df5e66a8e05531baa047e98c83233ab15343b236ae1df10153c7  -
+$ python3 research/work-items/RE-001-node115-foundation-p07-cgu4-slice-drops/census.py --write $OUT1/release/deps
+('foundation', 'rust-core') 2 616
+windows 2 bytes 616 {'already registered': 9644}
+$ python3 research/work-items/RE-001-node115-foundation-p07-cgu4-slice-drops/census.py --register
+registered research/byte-windows/foundation-p07-cgu4-slice-drops.json 2 windows
+$ python3 research/work-items/RE-001-node115-foundation-p07-cgu4-slice-drops/census.py --verify --rebuild $OUT2/release/deps
+verified 2 windows 616 bytes 578 raw-equal
+$ overlaps.py
+(overlaps.py printed nothing)
+$ python3 research/work-items/RE-001-node115-foundation-p07-cgu4-slice-drops/nearmiss.py $OUT1/release/deps   (negative results)
+0x4013a70 target 3933 body 3945 differing-bytes 772 <&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h68cf2447cd2bd9e2
+0x40b3d90 target 7568 body 7568 differing-bytes 56 <&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h059ad086a19a226d
