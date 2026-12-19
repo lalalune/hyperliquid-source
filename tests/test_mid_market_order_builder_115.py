@@ -117,5 +117,68 @@ class MidMarketOrderBuilderTest(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(tool.to_float(tool.to_bits(1.5)), 1.5)
+        self.assertEqual(next(tool.lcg(0x1155)), next(tool.lcg(0x1155)))
+        self.assertEqual(tool.spec_round(2.5), 3.0)
+        self.assertEqual(tool.spec_round(-2.5), -3.0)
+        self.assertEqual(tool.spec_tick(123456, 2), 10)
+        self.assertEqual(tool.spec_tick(123, 2), 1)
+        self.assertEqual(tool.spec_millis((1970 << 13 | 1 << 4, 0, 1000000)), 1)
+        self.assertEqual(tool.spec_price(100, 1.03), 103)
+        self.assertEqual(tool.spec_limit(100, 0, 2, (1.03, 0.97)), 103)
+        self.assertEqual(tool.spec_limit(100, 1, 2, (1.03, 0.97)), 98)
+        self.assertEqual(tool.spec_mid(100, 102), 101)
+        self.assertEqual(tool.spec_tick_run(5, 123456, 2, 8, 0), {'tick': 10})
+        self.assertEqual(tool.outcome_name({'insert': 1}), 'insert')
+        self.assertEqual(tool.date_text((1970, 1, 2)), '0x7b2/1/2')
+        for fn, args in ((tool.to_float, (Va(0),)),
+                         (tool.to_float, (True,)),
+                         (tool.to_bits, (Real(1.5),)),
+                         (tool.to_bits, (1,)),
+                         (tool.spec_round, (Real(2.5),)),
+                         (tool.spec_round, (2,)),
+                         (tool.spec_tick, (Va(123456), 2)),
+                         (tool.spec_tick, (123456, Va(2))),
+                         (tool.spec_tick, (123456, 2, Text('tick cap seven'))),
+                         (tool.spec_millis, (Got((1970 << 13 | 1 << 4, 0, 1000000)),)),
+                         (tool.spec_millis, ((1970 << 13 | 1 << 4, 0, 1000000), Text('time not clamped'))),
+                         (tool.spec_price, (Va(100), 1.03)),
+                         (tool.spec_price, (100, Real(1.03))),
+                         (tool.spec_price, (100, 1)),
+                         (tool.spec_limit, (Va(100), 0, 2, (1.03, 0.97))),
+                         (tool.spec_limit, (100, True, 2, (1.03, 0.97))),
+                         (tool.spec_limit, (100, 0, Va(2), (1.03, 0.97))),
+                         (tool.spec_limit, (100, 0, 2, Keys([1.03, 0.97]))),
+                         (tool.spec_mid, (Va(100), 102)),
+                         (tool.spec_mid, (100, Va(102))),
+                         (tool.spec_tick_run, (Va(5), 123456, 2, 8, 0)),
+                         (tool.spec_tick_run, (5, Va(123456), 2, 8, 0)),
+                         (tool.spec_tick_run, (5, 123456, 2, Va(8), 0)),
+                         (tool.outcome_name, (Map({'insert': 1}),)),
+                         (tool.date_text, (Got((1970, 1, 2)),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            next(tool.lcg(Va(0x1155)))
+
 if __name__ == "__main__":
     unittest.main()
