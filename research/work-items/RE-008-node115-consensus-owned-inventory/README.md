@@ -8,7 +8,7 @@
 ## Result
 
 The set has 1,091 functions (snapshot of the live registry, 2026-12-19). [inventory.tsv](inventory.tsv) holds the 738 in
-the first three classes, which `tools/catalogue.py` counts as consensus scope. [candidates.tsv](candidates.tsv) holds the
+the first four classes, which `tools/catalogue.py` counts as consensus scope. [candidates.tsv](candidates.tsv) holds the
 other 353. The set starts from the consensus byte windows, the functions that name a `node/src/consensus/*.rs` panic
 location, and two lists of leads ([leads.tsv](leads.tsv)). It then adds every function whose callers are all in the set,
 until nothing changes. Last, it checks every function in the image against the variant and field names of the consensus
@@ -20,6 +20,7 @@ RE-001 owner table.
 | `registered` | 706 | 289,104 | compared window credited to consensus when the snapshot was written |
 | `source-path` | 29 | 162,748 | names a consensus source file and no file of another l1, node or API module |
 | `type-strings` | 3 | 27,362 | its `.rodata` operands start with at least 90% of the variant names, or of the field names, of a consensus type in [types.tsv](types.tsv) |
+| `emulated-entry` | 1 | 3,397 | entry point that a committed consensus emulation packet executes over #115 bytes, listed in [emulated.tsv](emulated.tsv) and checked against that packet's `verify.py` constants and the FDE |
 | `inlined-into-other` | 2 | 32,736 | names consensus files and others, has more distinct panic Locations in the other first-party files, and no caller in the set |
 | `caller-only` | 107 | 78,869 | every caller is in the set; no source path |
 | `generic-instance` | 12 | 23,232 | as `caller-only` or `lead`, but calls a generic helper of another component listed in [generics.tsv](generics.tsv) |
@@ -31,9 +32,15 @@ RE-001 owner table.
 | `other-source` | 15 | 93,327 | names a source file of another component |
 | `owner-table` | 6 | 4,355 | as `caller-only` or `lead`, but the [RE-001 owner table](../RE-001-node115-function-owners/README.md) marks it proved for another owner |
 
+- **Consensus by behaviour:** `emulated-entry`, 1 function. `0x2e07a00` (3,397 B, FDE end `0x2e08745`) is the vote
+  path that [vote-time emulation](../RE-008-node115-vote-time-emulation/README.md) interprets from the #115 bytes
+  (`VOTE, VOTE_END` in its `verify.py`): it reads the consensus state's earliest vote time and last-voted round and
+  queues the signed vote, and both callers (`0x2e098e0`, `0x2e157c0`) are `source-path` rows naming
+  `node/src/consensus/mempool.rs` ([offline.log](offline.log), report section). Inference: the row was
+  `caller-only`; the emulation adds behaviour evidence that it is the consensus vote, not a generic helper.
 - **Likely consensus:** `source-path`, 29 functions. An inlined helper also leaves its path in the caller, so one
   path is strong but not complete proof.
-- **Consensus by type:** `type-strings`, 4 functions (5 matched the type; `0x2e30d40` has since been registered to consensus). [types.tsv](types.tsv) has one type so far, the consensus error
+- **Consensus by type:** `type-strings`, 3 functions (5 matched the type; `0x2e30d40` and `0x5a2c270` have since been registered to consensus). [types.tsv](types.tsv) has one type so far, the consensus error
   enum with 46 variants and 19 field names (`QcNoQuorum`, `TcNoQuorum`, `VerifyTcSignature`, `Equivocation`, `BadHeartbeatAckDestination`,
   ...), as recovered by [RE-012 gossip error ownership](../RE-012-node115-gossip-error-ownership/README.md), which found it
   nested as the `Consensus` arm of the gossip error. Observation ([offline.log](offline.log)): `0x25fbb90`, `0x2e30d40`,
@@ -85,11 +92,13 @@ RE-001 owner table.
 python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --self-test
 python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --write   # new snapshot
 python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/generic_owners.py   # live registry owners
+python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/report.py   # per-row evidence of four classes
 python3 -B tools/run_tests.py --only test_consensus_owned_inventory_115.py
 ```
 
-Needs numpy. Five altered inputs change the result: a dropped window, a window registered elsewhere, an
-added outside caller, a withheld generic helper and a withheld variant-name list. Output: [offline.log](offline.log).
+Needs numpy. Every altered input in `controls()` changes the result: a dropped window, a window registered elsewhere, an
+added outside caller, a withheld generic helper, a withheld variant-name list, a consensus caller of an inlined row, an
+unregistered lead caller, a withheld owner table and a withheld emulation list. Output: [offline.log](offline.log).
 
 ## Next
 

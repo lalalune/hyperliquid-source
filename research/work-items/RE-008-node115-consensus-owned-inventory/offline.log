@@ -1,7 +1,8 @@
 command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --write   (new snapshot, live registry 2026-12-19)
 base-instance 10 9072
-caller-only 107 78869
+caller-only 106 75472
 callers-elsewhere 36 20739
+emulated-entry 1 3397
 generic-instance 12 23232
 inlined-into-other 2 32736
 lead 95 58383
@@ -15,3 +16,98 @@ type-strings 3 27362
 functions 1091 inventory matches
 registered since the snapshot: consensus 0 elsewhere 0
 consensus windows no longer registered to consensus: 0
+
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --self-test
+base-instance 10 9072
+caller-only 106 75472
+callers-elsewhere 36 20739
+emulated-entry 1 3397
+generic-instance 12 23232
+inlined-into-other 2 32736
+lead 95 58383
+lead-library 25 33921
+library-instance 45 63452
+other-source 15 93327
+owner-table 6 4355
+registered 706 289104
+source-path 29 162748
+type-strings 3 27362
+functions 1091 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+variant names ConsensusError 0x25fbb90 46/46 type-strings callers 0x25ed1c0,0x25eeb10,0x2e21840
+variant names ConsensusError fields 0x25fbb90 15/19 type-strings callers 0x25ed1c0,0x25eeb10,0x2e21840
+variant names ConsensusError 0x2e30d40 46/46 registered callers 0x2e1b6b0
+variant names ConsensusError fields 0x2e30d40 19/19 registered callers 0x2e1b6b0
+variant names ConsensusError fields 0x595f650 5/19 registered callers 0x4febca0,0x5105730
+variant names ConsensusError 0x5a2c270 46/46 registered callers 0x564a710,0x5a8a880
+variant names ConsensusError fields 0x5a2c270 19/19 registered callers 0x564a710,0x5a8a880
+variant names ConsensusError 0x5a72eb0 46/46 type-strings callers 0x59f6ce0
+variant names ConsensusError fields 0x5a72eb0 15/19 type-strings callers 0x59f6ce0
+variant names ConsensusError 0x5a758f0 13/46 type-strings callers 0x5106050
+variant names ConsensusError fields 0x5a758f0 19/19 type-strings callers 0x5106050
+generic 0x14c37f0 callers 96 undecided rows 12 registered elsewhere 6 registered consensus 0
+control dropped window rejected
+control window registered elsewhere rejected
+control caller outside consensus rejected
+control generic helper withheld rejected
+control variant names withheld rejected
+control consensus caller of inlined row rejected
+control lead caller unregistered rejected
+control owner table withheld rejected
+control emulation list withheld rejected
+
+command (live registry, 2026-12-19): python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/generic_owners.py
+helper 0x14c37f0 registered as foundation
+callers 96 {'transport': 4, 'unregistered': 44, 'foundation': 45, 'storage': 3}
+
+command (live registry, 2026-12-19): python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/report.py
+section: owner-table rows (class, owner and rule from RE-001 owners.tsv.gz)
+0x2ab4180 1290 proved sysroot:core copy
+0x2c99a40 1290 proved sysroot:core drop-slot
+0x2dfcf00 85 proved sysroot:core drop-slot
+0x5a5c3f0 395 proved sysroot:core drop-slot
+0x5a5c580 144 proved sysroot:core drop-slot
+0x5a5c610 1151 proved sysroot:core drop-slot
+section: distinct first-party panic Locations and callers of inlined-into-other rows (inventory.locations)
+0x2af0660 consensus 6 other 10 files base/src/lu.rs,node/src/consensus/server.rs,node/src/startup.rs callers 0x2aeaef0
+0x2cbbbe0 consensus 6 other 11 files node/src/consensus/server.rs,node/src/startup.rs callers 0x2cb6500
+section: callers-elsewhere rows and the live registered owner of each caller (dependency windows as dep)
+0x161b4b0 30 callers 0x1616e90=dep,0x1618070=dep
+0x18a49a0 696 callers 0x187f1b0=dep,0x1968f20=storage
+0x230eae0 206 callers 0x2313020=dep,0x243a7b0=dep
+0x24b4d50 206 callers 0x24ae430=dep,0x24b98a0=dep,0x2501670=dep
+0x2781e60 206 callers 0x2825260=dep
+0x29f5860 1222 callers 0x2515db0=dep,0x2516070=dep,0x2518400=dep,0x251a000=dep
+0x29f7dd0 814 callers 0x2c7bc70=dep
+0x2a93cb0 212 callers 0x2aaf230=node-runtime
+0x2ac88f0 35 callers 0x2a64130=node-runtime
+0x2c82830 212 callers 0x2c95690=node-runtime
+0x2c8e830 199 callers 0x2ceec90=transport
+0x2cab610 35 callers 0x2b905a0=node-runtime
+0x2daff70 281 callers 0x273bb10=info-api,0x273bd20=info-api
+0x2e6f390 490 callers 0x2e71ee0=dep,0x2e71fd0=dep
+0x3d5c680 814 callers 0x3c4ca70=dep
+0x4214250 549 callers 0x3d376b0=dep
+0x4214480 549 callers 0x3d2f030=dep
+0x4d6d740 326 callers 0x50e2f80=foundation,0x5a8b130=node-runtime
+0x4d6d890 828 callers 0x4e09ab0=node-runtime
+0x4d99670 965 callers 0x5a2d790=dep
+0x4f35690 194 callers 0x4f44670=dep
+0x4fbb4c0 362 callers 0x4f1e2d0=foundation
+0x4fbba00 949 callers 0x4f13fd0=foundation
+0x4fbbf50 1121 callers 0x4f11940=foundation,0x4f21110=foundation
+0x5347de0 504 callers 0x55cd8a0=assets,0x55cdd30=assets
+0x57d1630 521 callers 0x5b3e880=dep
+0x57e44e0 148 callers 0x4e49490=transport,0x57d8f30=dep
+0x57e7720 206 callers 0x4fca1c0=node-runtime
+0x57f35c0 234 callers 0x4dce480=foundation
+0x5828a30 1355 callers 0x5b57860=storage
+0x5962040 262 callers 0x50f9a90=dep,0x50fb4e0=dep
+0x5a45d00 195 callers 0x5a4bb50=node-runtime,0x5a4bf80=dep,0x5a4daa0=dep,0x5a90520=dep,0x5a99860=dep
+0x5aab4c0 628 callers 0x5a3a150=dep
+0x5b2d070 343 callers 0x4d54eb0=foundation,0x4d56560=foundation
+0x5b5a120 4664 callers 0x5b3ea20=action-wire
+0x5b5c430 178 callers 0x5b3ea20=action-wire
+section: emulated-entry rows (emulated.tsv, checked against the packet's verify.py constants and the FDE)
+0x2e07a00 0x2e08745 3397 RE-008-node115-vote-time-emulation callers 0x2e098e0=source-path,0x2e157c0=source-path
