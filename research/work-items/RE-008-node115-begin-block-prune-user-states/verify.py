@@ -12,6 +12,12 @@ every other timed phase skipped) and stops at the first rayon fan-out
              -> per book 0x5943f40(scratch, book)
   step timer `prune_book_empty_user_states` (0x929e38, 0x1c bytes)
 
+The same step inlined in begin_block copy 0x54b66b0 (0x54b8627..0x54b8b72;
+drivers 0x5b35340 / 0x5b34420, same visits) and in the driver 0x2bdf8f0
+(0x2be1831..0x2be1dbc; drivers 0x29f89a0 / 0x29fb4b0, the closures
+0x2425d20 / 0x2425870 of RE-006-user-states-prune-115) is run as a segment
+on the original layout and must give the same line on every case.
+
 Nothing is stubbed in between except the allocator, memcmp/memcpy, the step
 timer and rayon's WorkerThread::current 0x5bbd780, which reports a registry
 with zero threads, so both drivers and every nested parallel collect take
@@ -47,6 +53,8 @@ ROWS,SPOT=0x4630,0x4648          # Vec {cap, ptr, len}
 PERP_DRIVER,SPOT_DRIVER=0x5b3d500,0x5b34420
 PERP_VISIT,SPOT_VISIT=0x5942dc0,0x5943f40
 JOINS=(0x59eeab0,0x59ef100,0x59eef80)   # split arms of the two drivers
+# per-book code of the three hosts: the visits here, the RE-006 closures
+KNOWN_VISITS=(0x5942dc0,0x5943f40,0x2425d20,0x2425870)
 GUARD_JBE=0x54abd88              # cmp rax, rcx; jbe: bucket not stored
 VACANT=(0x5942fa3,0x5944123)     # cmp dword [rax], 2 in the perp / spot visit
 TREE_MIN=(0x4de14e8,0x4de35e8)   # cmp rax, 0x20; setb: tree arm of the two filters
@@ -197,19 +205,7 @@ def run(image,spec,patches=None,threads=0,strict=True):
     w.declare(0x12d8,(0x8000000000000001).to_bytes(8,"little"))
     ch=w.q(S+0x1338)
     w.words(ch+0x4fc,today|(nd.SECONDS<<32)); w.memory.write(ch+0x504,4,0)
-    owned={}; nodes=set(); books=[]
-    rows=spec["rows"]; rb=w.zero(0x200*max(1,len(rows)))
-    for i,row in enumerate(rows):
-        bb=w.zero(BOOK*max(1,len(row)))
-        for k,book in enumerate(row):
-            put_book(w,bb+BOOK*k,book,owned,nodes); books.append(("p",bb+BOOK*k))
-        w.words(rb+0x200*i,len(row),bb,len(row))
-    w.words(S+ROWS,len(rows),rb,len(rows))
-    sp=spec["spot"]; sb=w.zero(BOOK*max(1,len(sp)))
-    for k,book in enumerate(sp):
-        put_book(w,sb+BOOK*k,book,owned,nodes); books.append(("s",sb+BOOK*k))
-    w.words(S+SPOT,len(sp),sb,len(sp))
-    before={a:w.memory.bytes_at(a,BOOK) for _,a in books}
+    books,state=place_books(w,S,ROWS,SPOT,spec)
     times=[]
     for _ in range(2):
         t=w.zero(16); w.words(t,today|(nd.SECONDS<<32),0); times.append(t)
@@ -223,6 +219,32 @@ def run(image,spec,patches=None,threads=0,strict=True):
     if strict:
         require(entered==(w.q(S+BUCKET+8)!=last),"timer iff the bucket moved")
         require(w.visits==(books if entered else []),"every book visited once, rows then spot")
+    out=read_books(w,books,state)
+    return "done",w.q(S+BUCKET+8),entered,out,w
+
+
+def place_books(w,base,rows_at,spot_at,spec):
+    """Perp book rows (Vec {cap, ptr, len} of 0x200-byte rows) at base+rows_at,
+    spot books at base+spot_at; returns the books in visit order and the
+    allocations to account for."""
+    owned={}; nodes=set(); books=[]
+    rows=spec["rows"]; rb=w.zero(0x200*max(1,len(rows)))
+    for i,row in enumerate(rows):
+        bb=w.zero(BOOK*max(1,len(row)))
+        for k,book in enumerate(row):
+            put_book(w,bb+BOOK*k,book,owned,nodes); books.append(("p",bb+BOOK*k))
+        w.words(rb+0x200*i,len(row),bb,len(row))
+    w.words(base+rows_at,len(rows),rb,len(rows))
+    sp=spec["spot"]; sb=w.zero(BOOK*max(1,len(sp)))
+    for k,book in enumerate(sp):
+        put_book(w,sb+BOOK*k,book,owned,nodes); books.append(("s",sb+BOOK*k))
+    w.words(base+spot_at,len(sp),sb,len(sp))
+    before={a:w.memory.bytes_at(a,BOOK) for _,a in books}
+    return books,(owned,nodes,before)
+
+
+def read_books(w,books,state):
+    owned,nodes,before=state
     reach=set(); out=[]
     for _,a in books:
         out.append(get_book(w,a,reach))
@@ -236,7 +258,50 @@ def run(image,spec,patches=None,threads=0,strict=True):
     for p in nodes: require((p in w.live)==(p in reach),"tree node %#x freed iff unreachable"%p)
     for p in owned.get("ring",()): require((p in w.live)==(p in reach),"ring buffer %#x freed iff replaced"%p)
     for p in reach: require(p in w.live,"reachable %#x is live"%p)
-    return "done",w.q(S+BUCKET+8),entered,out,w
+    return out
+
+
+# The same step inlined in the other two hosts, original layout (fields from
+# 0x7c0 up at -0xb70): bucket +0x4188/+0x4190, perp book rows +0x3ac0, spot
+# books +0x3ad8. Each is run as a segment from the instruction after the oi-cap
+# step (the label that step's guard skips to, where rbx = [rsp+0x18] = the
+# state block and [rbx+0x60] the time words) to the label this step's guard
+# skips to.
+COPIES={
+    "0x54b66b0":dict(start=0x54b8627,end=0x54b8b72,enter=0x54b8744,stat=nd.STAT,
+                     drivers=(0x5b35340,0x5b34420,0x5942dc0,0x5943f40)),
+    "0x2bdf8f0":dict(start=0x2be1831,end=0x2be1dbc,enter=0x2be194e,stat=0x26d4660,
+                     drivers=(0x29f89a0,0x29fb4b0,0x2425d20,0x2425870,
+                              0x2e41e50,0x2e41cf0)),   # ring-form joins of RE-006's closures
+}
+ORIG_BUCKET,ORIG_ROWS,ORIG_SPOT=0x4188,0x3ac0,0x3ad8
+
+
+class Twin(Prune):
+    def __init__(s,image,copy,patches=None):
+        super().__init__(image,patches)
+        s.copy=copy
+        s.calls[copy["stat"]]=s.slots[copy["stat"]]=s.stat
+        s.real=r.Real(image,s.slots.keys()|s.calls.keys())
+    def step(s,row):
+        if row.va==s.copy["end"]: s.stopped="done"; raise nd.Stop
+        return super().step(row)
+
+
+def run_twin(image,spec,name,patches=None,threads=0):
+    copy=COPIES[name]
+    w=Twin(image,copy,patches); w.THREADS=threads; w.build([r.USERS["A"]])
+    w.setup_worker()
+    st=w.zero(0x5000); w.words(st+0x60,nd.TODAY0|(nd.SECONDS<<32))
+    period,last=spec["guard"]; w.words(st+ORIG_BUCKET,period,last)
+    books,state=place_books(w,st,ORIG_ROWS,ORIG_SPOT,spec)
+    frame=[0]*0x100; frame[(0x18-8)//8]=st
+    try: w.run(copy["start"],{x.RBX:st},stack=frame)
+    except nd.Stop: pass
+    else: raise AssertionError("segment returned")
+    require(set(w.timed)<={"prune_book_empty_user_states"},"no other timed phase")
+    entered=w.timed.count("prune_book_empty_user_states")
+    return w.stopped,w.q(st+ORIG_BUCKET+8),entered,read_books(w,books,state),w
 
 
 E=lambda tag,rl=0,rc=None,bl=0,ul=0: (tag,rl,rl if rc is None else rc,bl,ul)
@@ -345,9 +410,29 @@ def main():
               ("unchanged, rows",changed("rows"))]
     want=["differs"]*7+["stops rayon join reached","same","same"]
     require([c[1] for c in controls]==want,"controls %r"%controls)
+    # The other two hosts: every case gives the same line as 0x54a9c70.
+    twin={}
+    for name,copy in COPIES.items():
+        hits=set()
+        for i,case in enumerate(all_cases):
+            res=run_twin(image,case[1],name)
+            require(line(case,res)==lines[i],"%s differs on %s: %s"%(name,case[0],line(case,res)))
+            hits|=res[4].real.hit
+        for d in copy["drivers"]: require(d in hits,"%s: %#x executed"%(name,d))
+        def twin_changed(case,patches=None,threads=0,name=name):
+            try: res=run_twin(image,named[case],name,patches=patches,threads=threads)
+            except Exception as e: return "stops "+str(e).split(" at ")[0]
+            return "same" if line((case,named[case]),res)==lines[index[case]] else "differs"
+        tc=[("%s: jbe %#x inverted (step entry), guard-equal"%(name,copy["enter"]),twin_changed("guard-equal",v.inverted(image,copy["enter"]))),
+            ("%s: unchanged, rows"%name,twin_changed("rows"))]
+        require([c[1] for c in tc]==["differs","same"],"twin controls %r"%tc)
+        controls+=tc
+        twin[name]=(len(all_cases),sorted(hex(f) for f in hits&set(KNOWN_VISITS)))
     forms=sorted({b.split(":")[0] for l in lines for b in l.split("\t")[-1].split(",") if b!="-"})
     print("cases %d books %d forms after %s"%(len(lines),n_books,"/".join(forms)))
     print("exchange ms %d"%nd_ms(image))
+    for name,(n,visits) in twin.items():
+        print("copy %s segment %#x..%#x: %d of %d lines equal; per-book code run: %s"%(name,COPIES[name]["start"],COPIES[name]["end"],n,len(lines)," ".join(visits) or "-"))
     for k,o in controls: print(f"control {k}: {o}")
     print(f"functions executed {len(hit)}")
     print("vectors sha256",hashlib.sha256(text.encode()).hexdigest())

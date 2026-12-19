@@ -1,5 +1,7 @@
 cases 37 books 68 forms after r/t
 exchange ms 1704067225000
+copy 0x54b66b0 segment 0x54b8627..0x54b8b72: 37 of 37 lines equal; per-book code run: 0x5942dc0 0x5943f40
+copy 0x2bdf8f0 segment 0x2be1831..0x2be1dbc: 37 of 37 lines equal; per-book code run: 0x2425870 0x2425d20
 control jbe 0x54abdcd inverted (step entry), guard-fire: differs
 control jbe 0x54abdcd inverted (step entry), guard-equal: differs
 control jbe 0x54abd88 inverted (bucket store), guard-fire: differs
@@ -10,5 +12,9 @@ control spot tree minimum 32 -> 31 at 0x4de35e8, tree32-drop1: differs
 control one-thread registry, rows: stops rayon join reached
 control one-thread registry, ring49: same
 control unchanged, rows: same
+control 0x54b66b0: jbe 0x54b8744 inverted (step entry), guard-equal: differs
+control 0x54b66b0: unchanged, rows: same
+control 0x2bdf8f0: jbe 0x2be194e inverted (step entry), guard-equal: differs
+control 0x2bdf8f0: unchanged, rows: same
 functions executed 74
 vectors sha256 30d0a0f8bba91ad211507dfea1b36206b18afd5fcf348d773bfc20656e756832
