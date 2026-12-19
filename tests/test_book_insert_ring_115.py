@@ -199,5 +199,38 @@ class BookInsertRingTests(unittest.TestCase):
         self.assertTrue(all(tool.check_next(harness, case)[0] for case in deep))
 
 
+class ExactTypeControls(unittest.TestCase):
+    def test_image_helpers_exact(self):
+        class Bits(int):
+            pass
+        class Value(float):
+            pass
+        class Rel(dict):
+            pass
+        class Rows(list):
+            pass
+        class Cell(str):
+            pass
+        self.assertEqual(tool.to_float(0x3FF0000000000000), 1.0)
+        self.assertEqual(tool.to_bits(1.0), 0x3FF0000000000000)
+        self.assertEqual(len(tool.order_bytes(3)), tool.ORDER_SIZE)
+        self.assertEqual(len(tool.ring_slot(3)), tool.ELEMENT_SIZE)
+        self.assertEqual(tool.table([["a", 1]]), "a\t1\n")
+        self.assertEqual(tool.tsv_cell("a\tb"), "a b")
+        self.assertIsInstance(next(tool.lcg(1)), int)
+        for fn, args in ((tool.to_float, (True,)), (tool.to_float, (Bits(1),)),
+                         (tool.to_float, (1.0,)), (tool.to_bits, (1,)),
+                         (tool.to_bits, (True,)), (tool.to_bits, (Value(1.0),)),
+                         (tool.order_bytes, (True,)), (tool.order_bytes, (3.0,)),
+                         (tool.ring_slot, (Bits(3),)), (tool.table, ((["a"],),)),
+                         (tool.table, (Rows([["a"]]),)), (tool.tsv_cell, (1,)),
+                         (tool.tsv_cell, (Cell("a"),))):
+            with self.assertRaises(ValueError):
+                fn(*args)
+        with self.assertRaises(ValueError):
+            next(tool.lcg(True))
+        with self.assertRaises(ValueError):
+            tool.Image(bytearray(b"\x7fELF"))
+
 if __name__ == "__main__":
     unittest.main()
