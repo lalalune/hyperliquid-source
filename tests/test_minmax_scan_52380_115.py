@@ -208,3 +208,52 @@ def test_inexact_containers_refuse():
     refuses(lambda: scan_list([{"next": 0}], 0))
     refuses(lambda: walk_chain({1: LyingDict()}, 1, 99))
     assert scan_list(nodes, 0) == (4, 4)
+
+
+def test_ids_read_exactly_and_missing_nodes_refuse():
+    # Node ids are opaque tokens: a str subclass spelling
+    # return-to-root through __eq__, a float/bool alias of an
+    # integer id, and an unhashable link must not name a node;
+    # a missing node or field refuses with ValueError instead
+    # of a raw KeyError/TypeError.
+    class LyingStr(str):
+        def __eq__(self, other):
+            return True
+
+        def __hash__(self):
+            return hash("root")
+
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError for inexact id")
+
+    honest = {"root": {"next": "n1", "a": 0, "b": 0, "flag": 0},
+              "n1": {"next": "root", "a": 5, "b": 5, "flag": 0}}
+    assert scan_list(honest, "root") == (5, 5)
+    lying = {"root": {"next": LyingStr("n1"), "a": 0, "b": 0,
+                      "flag": 0},
+             "n1": {"next": "root", "a": 5, "b": 5, "flag": 0}}
+    refuses(lambda: scan_list(lying, "root"))
+    refuses(lambda: scan_list(
+        {1: {"next": 2, "a": 0, "b": 0, "flag": 0},
+         2: {"next": 1, "a": 5, "b": 5, "flag": 0}}, 1.0))
+    refuses(lambda: scan_list(
+        {"root": {"next": "ghost", "a": 0, "b": 0, "flag": 0}},
+        "root"))
+    refuses(lambda: scan_list(
+        {"root": {"next": ["n1"], "a": 0, "b": 0, "flag": 0}},
+        "root"))
+    refuses(lambda: scan_list(
+        {"root": {"next": "n1", "a": 0, "b": 0, "flag": 0},
+         "n1": {"next": "root", "a": 5, "b": 5}}, "root"))
+    refuses(lambda: walk_chain(
+        {1: {"kind": 4, "nxt": 3, "down": None},
+         3: {"kind": 3, "nxt": None, "down": None}}, 1, True))
+    # A scan cycle that never returns to the root refuses
+    # instead of looping.
+    refuses(lambda: scan_list(
+        {"root": {"next": "n1", "a": 0, "b": 0, "flag": 0},
+         "n1": {"next": "n1", "a": 5, "b": 5, "flag": 0}}, "root"))
