@@ -1,0 +1,16 @@
+$ python3 -B verify.py --build
+central 0x2cf0c40 FDE 1110 B raw-equal 1056 relocation bytes 56 non-relocation equal 1054/1054 mutations rejected 8432 approve 0x2c75620
+timed 0x532f3a0 FDE 1110 B raw-equal 1055 relocation bytes 56 non-relocation equal 1054/1054 mutations rejected 8432 approve 0x560c770
+recording 0x532ef40 FDE 1110 B raw-equal 1055 relocation bytes 56 non-relocation equal 1054/1054 mutations rejected 8432 approve 0x560b9f0
+negative control {"spelling": "empty test after the ? (r?.filter(|n| !n.is_empty()))", "bytes": 1110, "non_relocation_difference_offsets": [259, 261]}
+OK
+$ python3 -B verify.py
+central 0x2cf0c40 FDE 1110 B raw-equal 1056 relocation bytes 56 non-relocation equal 1054/1054 mutations rejected 8432 approve 0x2c75620
+timed 0x532f3a0 FDE 1110 B raw-equal 1055 relocation bytes 56 non-relocation equal 1054/1054 mutations rejected 8432 approve 0x560c770
+recording 0x532ef40 FDE 1110 B raw-equal 1055 relocation bytes 56 non-relocation equal 1054/1054 mutations rejected 8432 approve 0x560b9f0
+negative control {"spelling": "empty test after the ? (r?.filter(|n| !n.is_empty()))", "bytes": 1110, "non_relocation_difference_offsets": [259, 261]}
+OK
+
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+capstone 5.0.7 pyelftools 0.33
