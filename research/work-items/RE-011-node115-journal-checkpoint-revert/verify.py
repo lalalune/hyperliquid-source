@@ -8,9 +8,10 @@ Default mode re-derives every claim from the pinned binary and the committed com
 (decoded from #115 and, where a compiled body exists, compared with it), corruption controls and the two
 configuration controls. It checks records.json and bodies.bin byte for byte.
 
---rebuild builds harness/ twice and two configuration controls with cargo +1.95.0 --offline --locked under
-work/ (post-ThinLTO objects via -Csave-temps on the final crate), requires the two builds to agree and the
-capture to equal object.json. --write regenerates object.json (with --rebuild), records.json and bodies.bin.
+--rebuild builds harness/ twice, two configuration controls and two revm release controls with cargo +1.95.0
+--offline --locked under work/ (post-ThinLTO objects via -Csave-temps on the final crate), requires the two
+builds to agree and the capture to equal object.json. --write regenerates object.json (with --rebuild),
+records.json, releases.json and bodies.bin.
 """
 import argparse
 import hashlib
@@ -62,6 +63,24 @@ EXPECTED = {
 # psABI x86-64 TLS local-dynamic -> local-exec rewrite of "lea rdi,[rip+x@tlsld]; call __tls_get_addr":
 # data16 data16 data16 mov rax, qword ptr fs:[0] (12 bytes from the TLSLD field - 3).
 LD_LE = bytes.fromhex("666666" "64488b0425" "00000000")
+# Release controls: the revm releases on either side of 41.0.0 whose sources the offline Cargo cache holds.
+# Each changes only the harness's revm-context pin; cargo update --precise then moves the revm crates that
+# revm-context pins. The six versions are the ones each revm release pins in its own Cargo.toml.
+RELEASES = {
+    "revm_40_0_3": ("18.0.3", {"revm-bytecode": "11.0.1", "revm-context": "18.0.3", "revm-context-interface": "19.0.3",
+                               "revm-database-interface": "12.1.1", "revm-primitives": "24.0.1",
+                               "revm-state": "12.0.1"}),
+    "revm_43_0_3": ("43.0.3", {"revm-bytecode": "43.0.0", "revm-context": "43.0.3", "revm-context-interface": "43.0.2",
+                               "revm-database-interface": "43.0.1", "revm-primitives": "43.0.0",
+                               "revm-state": "43.0.1"}),
+}
+RELEASE_FUNCTIONS = (("checkpoint_revert", START), ("journal_entry_revert", 0x5BE3400), ("drain_drop", 0x29E1C30))
+# revm 40.0.3: the three JournalInner field reads of checkpoint_revert that differ (offset, 40.0.3, #115).
+FIELD_READS_40 = [
+    ("0x17", "movzx eax, byte ptr [rdi + 0x12e]", "movzx eax, byte ptr [rdi + 0x126]"),
+    ("0x22", "mov rax, qword ptr [rdi + 0x120]", "mov rax, qword ptr [rdi + 0x118]"),
+    ("0x35", "mov qword ptr [rdi + 0x120], rax", "mov qword ptr [rdi + 0x118], rax"),
+]
 
 
 def require(ok, message):
@@ -114,6 +133,23 @@ def functions(paths, needle):
     return dict(first, copies=len(rows))
 
 
+def lock_versions(path):
+    """Package name -> sorted versions of every [[package]] entry of a Cargo.lock."""
+    rows, name = {}, None
+    for line in Path(path).read_text().splitlines():
+        if line.startswith("name = "):
+            name = line.split('"')[1]
+        elif line.startswith("version = ") and name:
+            rows.setdefault(name, []).append(line.split('"')[1])
+            name = None
+    return {k: sorted(v) for k, v in rows.items()}
+
+
+def lock_changes(base, new):
+    a, b = lock_versions(base), lock_versions(new)
+    return {k: [a.get(k, []), b.get(k, [])] for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)}
+
+
 def cargo_build(harness, target_dir):
     env = dict(os.environ, CARGO_TARGET_DIR=str(target_dir))
     env.pop("RUSTFLAGS", None)
@@ -151,12 +187,26 @@ def rebuild(keep):
     subprocess.run(["cargo", "+1.95.0", "update", "--offline", "--quiet", "-p", "bytes", "--precise", "1.12.2",
                     "--manifest-path", str(newer / "Cargo.toml")], check=True)
     controls["bytes_1_12_2"] = functions(cargo_build(newer, WORK / "ctl-bytes-1.12.2"), NEEDLES["checkpoint_revert"])
+    # Controls 3 and 4: revm 40.0.3 and 43.0.3 in place of 41.0.0, everything else as locked.
+    releases = {}
+    for name, (context, _) in RELEASES.items():
+        tree = WORK / ("harness-" + name)
+        shutil.copytree(HERE / "harness", tree)
+        toml = (tree / "Cargo.toml").read_text()
+        pin = 'revm-context = { version = "=41.0.0"'
+        require(toml.count(pin) == 1, "revm-context pin not found")
+        (tree / "Cargo.toml").write_text(toml.replace(pin, 'revm-context = { version = "=%s"' % context))
+        subprocess.run(["cargo", "+1.95.0", "update", "--offline", "--quiet", "-p", "revm-context", "--precise", context,
+                        "--manifest-path", str(tree / "Cargo.toml")], check=True)
+        objects = cargo_build(tree, WORK / ("ctl-" + name))
+        releases[name] = dict(lock_changes=lock_changes(HERE / "harness/Cargo.lock", tree / "Cargo.lock"),
+                              functions={key: functions(objects, NEEDLES[key]) for key, _ in RELEASE_FUNCTIONS})
     if not keep:
-        for name in ("a", "b", "ctl-system-allocator", "ctl-bytes-1.12.2"):
+        for name in ("a", "b", "ctl-system-allocator", "ctl-bytes-1.12.2") + tuple("ctl-" + n for n in RELEASES):
             shutil.rmtree(WORK / name)
     inputs = {name: sha((HERE / "harness" / name).read_bytes()) for name in ("Cargo.toml", "Cargo.lock", "src/main.rs")}
     return dict(rustc=RUSTC, harness_sha256=inputs, functions=captures[0], controls=controls,
-                two_builds_identical=True)
+                release_controls=releases, two_builds_identical=True)
 
 
 # ---------------------------------------------------------------- target side
@@ -354,9 +404,11 @@ def analyse(capture):
             require(not cmp_["relocation_qualified"], name + " control matches")
         controls[name] = row
 
+    releases = release_controls(target, capture, md)
+
     record = dict(id=WINDOW_ID, start=START, end=END, source_offset=0, source_body_sha256=sha(code),
                   target_body_sha256=sha(native), symbol=main["symbol"], relocations=bare(fields), comparison=result)
-    return dict(
+    return releases, dict(
         target=dict(path="artifacts/node/115/hl-node", sha256=TARGET_SHA, fde=[START, END]),
         harness=dict(rustc=capture["rustc"], sha256=capture["harness_sha256"],
                      two_builds_identical=capture["two_builds_identical"]),
@@ -368,6 +420,54 @@ def analyse(capture):
                                  shifts_rejected=shifts),
         configuration_controls=controls,
     ), code
+
+
+def release_controls(target, capture, md):
+    """revm 40.0.3 and 43.0.3 builds of the three journal functions, each compared with its #115 FDE."""
+    out = dict(target_sha256=TARGET_SHA, harness_revm="41.0.0", releases={})
+    for name, (_, pins) in RELEASES.items():
+        item = capture["release_controls"][name]
+        changes = item["lock_changes"]
+        for crate, version in pins.items():
+            require(changes.get(crate) == [["41.0.0"], [version]], "%s does not move %s to %s" % (name, crate, version))
+        row = dict(lock_changes=changes, functions={})
+        for key, addr in RELEASE_FUNCTIONS:
+            fn = item["functions"][key]
+            c, n = bytes.fromhex(fn["hex"]), target.body(addr)
+            r = dict(symbol=fn["symbol"], length=len(c), target_start=addr, target_length=len(n),
+                     relocation_kinds=sorted({f["kind"] for f in fn["relocations"]}))
+            same = False
+            if len(c) == len(n):
+                if set(r["relocation_kinds"]) & {20, 21}:
+                    t = compare_tls(c, n, fn["relocations"])
+                    r["unmasked_difference_offsets"] = t["unmasked_difference_offsets"]
+                    same = not t["unmasked_difference_offsets"]
+                else:
+                    cmp_ = compare(c, n, bare(fn["relocations"]))
+                    r["non_relocation_difference_offsets"] = cmp_["non_relocation_difference_offsets"]
+                    same = cmp_["relocation_qualified"]
+            r["reproduces_target"] = same
+            row["functions"][key] = r
+        # Neither release reproduces the two journal bodies that the 41.0.0 harness reproduces.
+        require(not row["functions"]["checkpoint_revert"]["reproduces_target"], name + " checkpoint_revert matches")
+        require(not row["functions"]["journal_entry_revert"]["reproduces_target"], name + " JournalEntry::revert matches")
+        out["releases"][name] = row
+    old = out["releases"]["revm_40_0_3"]["functions"]
+    require(old["checkpoint_revert"]["length"] == 476 and old["checkpoint_revert"]["non_relocation_difference_offsets"]
+            == [0x1A, 0x25, 0x38], "revm 40.0.3 checkpoint_revert differences moved")
+    c = bytes.fromhex(capture["release_controls"]["revm_40_0_3"]["functions"]["checkpoint_revert"]["hex"])
+    native = target.body(START)
+    reads = []
+    for at, _, _ in FIELD_READS_40:
+        a = next(md.disasm(c[int(at, 16):int(at, 16) + 15], 0))
+        b = next(md.disasm(native[int(at, 16):int(at, 16) + 15], 0))
+        reads.append((at, a.mnemonic + " " + a.op_str, b.mnemonic + " " + b.op_str))
+    require(reads == FIELD_READS_40, "revm 40.0.3 field reads differ from the recorded ones")
+    out["releases"]["revm_40_0_3"]["checkpoint_revert_field_reads"] = [list(r) for r in reads]
+    lengths = {name: [row["functions"][key]["length"] for key, _ in RELEASE_FUNCTIONS]
+               for name, row in out["releases"].items()}
+    require(lengths == {"revm_40_0_3": [476, 1472, 94], "revm_43_0_3": [508, 1917, 316]}, "release lengths moved")
+    return out
 
 
 def dump(value):
@@ -389,11 +489,13 @@ def main():
     capture = json.loads((HERE / "object.json").read_text())
     for name, digest in capture["harness_sha256"].items():
         require(sha((HERE / "harness" / name).read_bytes()) == digest, "harness file changed: " + name)
-    records, body = analyse(capture)
+    releases, records, body = analyse(capture)
     if args.write:
         (HERE / "records.json").write_bytes(dump(records))
+        (HERE / "releases.json").write_bytes(dump(releases))
         (HERE / "bodies.bin").write_bytes(body)
     require((HERE / "records.json").read_bytes() == dump(records), "records.json differs")
+    require((HERE / "releases.json").read_bytes() == dump(releases), "releases.json differs")
     require((HERE / "bodies.bin").read_bytes() == body, "bodies.bin differs")
     r = records["records"][0]["comparison"]
     print("0x29710e0..0x29712bc checkpoint_revert: %d bytes, %d raw-equal, %d relocation bytes, relocation-qualified %s"
@@ -411,7 +513,18 @@ def main():
         cc["byte_flips_rejected"], cc["field_omissions_rejected"], cc["shifts_rejected"]))
     for name, c in records["configuration_controls"].items():
         print("configuration control %s: length %d, %s" % (name, c["length"], c.get("non_relocation_difference_offsets", "length differs")))
+    for name, row in releases["releases"].items():
+        moved = ", ".join("%s %s" % (k, v[1][0]) for k, v in row["lock_changes"].items() if k.startswith("revm-"))
+        print("release control %s (%s; %d lock entries change)" % (name, moved, len(row["lock_changes"])))
+        for key, r in row["functions"].items():
+            diff = r.get("non_relocation_difference_offsets", r.get("unmasked_difference_offsets"))
+            print("  %-20s %#x: length %d of %d, %s" % (key, r["target_start"], r["length"], r["target_length"],
+                  "reproduces #115" if r["reproduces_target"] else
+                  "length differs" if diff is None else "differs at %s" % diff))
+        for at, ours, theirs in row.get("checkpoint_revert_field_reads", []):
+            print("  checkpoint_revert +%s: %s (#115: %s)" % (at, ours, theirs))
     print("records.json", sha((HERE / "records.json").read_bytes()))
+    print("releases.json", sha((HERE / "releases.json").read_bytes()))
     print("bodies.bin", sha(body))
 
 

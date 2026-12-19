@@ -5,13 +5,16 @@
 - Target release and full SHA-256: node #115, `artifacts/node/115/hl-node`,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Coordinates are
   ELF virtual addresses; ends are exclusive. The node is never executed.
-- Source commit / reference commit: origin/main `49f22a9a53`. Published crates only
-  (revm-context 41.0.0, revm-context-interface 41.0.0, bytes 1.11.1, tikv-jemallocator 0.6.0
-  and their locked dependencies from the offline Cargo cache); no unlicensed or node source.
+- Source commit / reference commit: origin/main `49f22a9a53` (match); release controls
+  added on `9ec5f3d02e`. Published crates only (revm-context 41.0.0,
+  revm-context-interface 41.0.0, bytes 1.11.1, tikv-jemallocator 0.6.0 and their locked
+  dependencies from the offline Cargo cache; for the release controls, the revm 40.0.3 and
+  43.0.3 crates from the same cache); no unlicensed or node source.
 - Claim status: **observation** for the FDE extent, the relocation-qualified comparison,
-  each decoded relocation destination and every control (re-derived by `verify.py`).
-  **Inference** for the reading of the tag-12 test as the `None` niche of the draining
-  iterator (stated below with its basis).
+  each decoded relocation destination and every control, including the two revm release
+  controls (re-derived by `verify.py`). **Inference** for the reading of the tag-12 test as
+  the `None` niche of the draining iterator, and for the cause of the 40.0.3 field shift
+  (each stated below with its basis).
 - Scope included: the complete FDE `0x29710e0..0x29712bc` (476 bytes) and the six
   relocation fields of the compiled body, with their #115 destinations. Excluded: the
   callers `0x296eb7e` / `0x296f08f` (in FDE `0x296e2b0..0x297013f`), the rest of the
@@ -44,26 +47,31 @@ pub fn checkpoint_revert(&mut self, checkpoint: JournalCheckpoint) {
 pointer) and builds it with rustc 1.95.0. The post-ThinLTO body equals all 476 bytes of
 the FDE outside six four-byte relocation fields.
 
+Which revm release is vendored (issue #3918 lists 41.0.0 from the byte census against
+40.0.3 from the fork audit)? Built with only the revm release changed, 40.0.3 and 43.0.3
+reproduce neither `checkpoint_revert` nor `JournalEntry::revert` (`0x5be3400`); 41.0.0
+reproduces both (see **Release controls**). 42.0.x could not be built offline (Limitations).
+
 ## Reproduce
 
 From the repository root (Linux x86-64, Python 3.12.3, pyelftools 0.32, Capstone 5.0.7,
 cargo/rustc 1.95.0 `59807616e 2026-04-14`, offline Cargo cache with the locked crates):
 
     python3 research/work-items/RE-011-node115-journal-checkpoint-revert/verify.py            # ~2 s, static
-    python3 research/work-items/RE-011-node115-journal-checkpoint-revert/verify.py --rebuild  # ~2 min, 4 cargo builds under work/
+    python3 research/work-items/RE-011-node115-journal-checkpoint-revert/verify.py --rebuild  # ~2 min, 6 cargo builds under work/
     (cd research/work-items/RE-011-node115-journal-checkpoint-revert && sha256sum -c MANIFEST.sha256)
 
 The default mode reads only the pinned binary and the committed capture `object.json`.
 It re-derives the FDE extent with `tools/fde_extents.py`, then runs the comparison with
 `tools/byte_progress.compare`. It decodes the destinations from `.got`, `.plt`, `.rela.dyn`
-and `.rela.plt` and runs every control. Finally it checks `records.json` and `bodies.bin`
-byte for byte.
+and `.rela.plt` and runs every control. Finally it checks `records.json`, `releases.json`
+and `bodies.bin` byte for byte.
 
 `--rebuild` runs `cargo +1.95.0 rustc --release --offline --locked --bin
 re11_journal_revert_115 -- -Csave-temps` twice, in clean target directories. It requires
 the two captures to be identical and equal to `object.json`. It then builds the two
-configuration controls below. `--write` regenerates the outputs. `offline.log` holds
-the raw output of both modes.
+configuration controls and the two release controls below. `--write` regenerates the
+outputs. `offline.log` holds the raw output of both modes.
 
 Build settings: `harness/Cargo.toml` profile `release` with opt-level 3, overflow
 checks and `lto = "thin"`, and the default 16 codegen units. `harness/Cargo.lock` is the
@@ -121,6 +129,41 @@ Each compiled symbol decodes to one destination, and the six destinations are di
   - With the default system allocator, the body is 460 bytes and frees with `free(ptr)`.
     #115 uses jemalloc's sized `sdallocx`.
 
+**Release controls** (`releases.json`, built by `--rebuild`). Each changes only the
+harness's `revm-context` pin. `cargo update --offline -p revm-context --precise` then
+moves exactly the six revm crates that the release pins in its own `Cargo.toml`;
+`verify.py` checks those six versions in each control's lock. Three journal functions,
+each compared with its #115 FDE:
+
+| revm release (revm-* crates) | `checkpoint_revert` `0x29710e0` (476 B) | `JournalEntry::revert` `0x5be3400` (1,865 B) | `drop_in_place<Drain<JournalEntry>>` `0x29e1c30` (94 B) |
+| --- | --- | --- | --- |
+| 41.0.0 (all six 41.0.0): the harness | relocation-qualified | equal outside fields and the LD→LE rewrite | relocation-qualified |
+| 40.0.3 (bytecode 11.0.1, context 18.0.3, context-interface 19.0.3, database-interface 12.1.1, primitives 24.0.1, state 12.0.1; no other lock change) | 476 B; 3 non-relocation bytes differ (+0x1a, +0x25, +0x38) | 1,472 B | relocation-qualified |
+| 43.0.3 (bytecode 43.0.0, context 43.0.3, context-interface 43.0.2, database-interface 43.0.1, primitives 43.0.0, state 43.0.1; the lock also moves alloy-eip7928 to 0.4.13 and phf, phf_generator, phf_macros, phf_shared to 0.14.0, and adds triomphe 0.1.17) | 508 B | 1,917 B | 316 B |
+
+The three 40.0.3 differences are the displacements of the three `JournalInner` field
+accesses: `movzx eax, byte ptr [rdi + 0x12e]` at +0x17 (the spec byte), and
+`mov rax, [rdi + 0x120]` / `mov [rdi + 0x120], rax` at +0x22 / +0x35 (`depth`). #115 and
+41.0.0 use +0x126 and +0x118. Inference for the 8-byte shift: between the two releases,
+`TransientStorage` changed from `HashMap<(Address, StorageKey), StorageValue>` (revm-state
+12.0.1 `types.rs`) to `TransientStorage(AddressMap<StorageKeyMap<StorageValue>>)` (revm-state
+41.0.0), and the `JournalEntry::revert` transient arm changed with it (`remove_value` /
+`insert_value`); in revm-context, `src/journal/inner.rs` changed only in `tload`/`tstore`.
+In 43.0.3, `JournalEntry::CodeChange` gains `had_code_hash` and `had_code: Option<Bytecode>`
+(inference: the drain drop now has a `Bytecode` to drop, hence 316 bytes). Observed on the
+build box, not re-derived by `verify.py`: its crates.io index cache lists revm
+40.0.0..40.0.3, 41.0.0, 42.0.0, 42.0.1 and 43.0.0..43.0.3, and revm-context 41.0.0 as
+the only 41.x release.
+
+Earlier evidence points the same way from other angles:
+`RE-011-node115-revm-version-locations` (panic `Location` records: 41.0.0 fits 120 of
+120, 40.0.3 fits 100, 43.0.3 fits 45) and `RE-002-node115-tokio-revm-journal-probe`
+(`JournalEntry::revert` line/column pairs 15/15 for context-interface 41.0.0, 1/15 for
+19.0.3, 0/15 for 43.0.2, from different harnesses, without a body match). What these
+controls add is a byte-level comparison in which only the revm release changes: the
+41.0.0 build is relocation-qualified, and the 40.0.3 build differs in three
+non-relocation bytes of the same 476-byte body.
+
 **Tag 12** (inference, from the byte match). `cmp al, 0xc` / `je` at `0x29711a5`
 ends the backward walk. `part-evm-11` reads it as a stop marker. In the matched source,
 it is the `None` niche of `Drain<JournalEntry>::next()` inside `.rev().for_each(..)`:
@@ -131,7 +174,8 @@ carries the same instruction.
 
 There is no new Rust behaviour model. The harness is a build input only (MIT, 15 lines).
 Raw comparison output: `records.json` (`comparison`, with raw and non-relocation
-difference offsets) and `offline.log`.
+difference offsets), `releases.json` (per release: lock changes and, per function, lengths
+and difference offsets) and `offline.log`.
 
 Normalization: only the six relocation fields of the compiled object are masked. For the
 `0x5be3400` destination check only, the TLS rewrite is also masked, after an exact byte
@@ -149,9 +193,16 @@ check of that rewrite. Two clean builds produced identical captures.
   windows.
 - `_rjem_sdallocx` at `0x635de30` is identified by slot, call shape and the allocator
   control, not by body comparison.
+- revm release: 41.0.0 is the only release among 40.0.3, 41.0.0 and 43.0.3 that reproduces
+  the two journal bodies, which rules out 40.0.3 for revm-context / revm-context-interface /
+  revm-state. Not tested: 42.0.0 and 42.0.1 (listed in the index cache, sources not in the
+  offline Cargo cache; downloading needs approval) and releases before 40.0.3. The release
+  of crates other than these three (for example the revm-precompile fork) is not settled here.
 - Not established: the node's codegen-unit count, its full revm feature set and Context
   type, or anything about the callers. No gate change is requested.
 
-Next question: with a `tlsld-ld-le` relaxation in the shared comparer, register
-`0x5be3400`. Then check whether the other `JournalInner` methods reached from the
-callers (`checkpoint`, `checkpoint_commit`) reproduce from the same harness.
+Next question: build `checkpoint_revert` and `JournalEntry::revert` from revm 42.0.0 /
+42.0.1 once their sources are approved for the offline cache. With a `tlsld-ld-le`
+relaxation in the shared comparer, register `0x5be3400`. Then check whether the other
+`JournalInner` methods reached from the callers (`checkpoint`, `checkpoint_commit`)
+reproduce from the same harness.

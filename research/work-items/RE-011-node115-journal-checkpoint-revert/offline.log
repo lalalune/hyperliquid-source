@@ -22,7 +22,19 @@ rebuild: two clean builds identical; capture equals object.json
 controls: 452 byte flips, 6 field omissions, 32 shifts rejected
 configuration control bytes_1_12_2: length 476, [354, 355, 358, 359, 361, 362, 363]
 configuration control system_allocator: length 460, length differs
+release control revm_40_0_3 (revm-bytecode 11.0.1, revm-context 18.0.3, revm-context-interface 19.0.3, revm-database-interface 12.1.1, revm-primitives 24.0.1, revm-state 12.0.1; 6 lock entries change)
+  checkpoint_revert    0x29710e0: length 476 of 476, differs at [26, 37, 56]
+  journal_entry_revert 0x5be3400: length 1472 of 1865, length differs
+  drain_drop           0x29e1c30: length 94 of 94, reproduces #115
+  checkpoint_revert +0x17: movzx eax, byte ptr [rdi + 0x12e] (#115: movzx eax, byte ptr [rdi + 0x126])
+  checkpoint_revert +0x22: mov rax, qword ptr [rdi + 0x120] (#115: mov rax, qword ptr [rdi + 0x118])
+  checkpoint_revert +0x35: mov qword ptr [rdi + 0x120], rax (#115: mov qword ptr [rdi + 0x118], rax)
+release control revm_43_0_3 (revm-bytecode 43.0.0, revm-context 43.0.3, revm-context-interface 43.0.2, revm-database-interface 43.0.1, revm-primitives 43.0.0, revm-state 43.0.1; 12 lock entries change)
+  checkpoint_revert    0x29710e0: length 508 of 476, length differs
+  journal_entry_revert 0x5be3400: length 1917 of 1865, length differs
+  drain_drop           0x29e1c30: length 316 of 94, length differs
 records.json 99f383aee9140527872d6251d8e1f016a7b98a7ebb7d47e9ba1aa95eed0e668a
+releases.json 672e9183410c7ae6cca1cb46101926bf15dc8c5174d97762711bf0e45a7e68e9
 bodies.bin a1e621e97a3c26d7905a6b9aa41afbe7b03177f9107ebde3ab9d4fc2faeb0547
 exit 0
 $ python3 research/work-items/RE-011-node115-journal-checkpoint-revert/verify.py
@@ -41,6 +53,18 @@ $ python3 research/work-items/RE-011-node115-journal-checkpoint-revert/verify.py
 controls: 452 byte flips, 6 field omissions, 32 shifts rejected
 configuration control bytes_1_12_2: length 476, [354, 355, 358, 359, 361, 362, 363]
 configuration control system_allocator: length 460, length differs
+release control revm_40_0_3 (revm-bytecode 11.0.1, revm-context 18.0.3, revm-context-interface 19.0.3, revm-database-interface 12.1.1, revm-primitives 24.0.1, revm-state 12.0.1; 6 lock entries change)
+  checkpoint_revert    0x29710e0: length 476 of 476, differs at [26, 37, 56]
+  journal_entry_revert 0x5be3400: length 1472 of 1865, length differs
+  drain_drop           0x29e1c30: length 94 of 94, reproduces #115
+  checkpoint_revert +0x17: movzx eax, byte ptr [rdi + 0x12e] (#115: movzx eax, byte ptr [rdi + 0x126])
+  checkpoint_revert +0x22: mov rax, qword ptr [rdi + 0x120] (#115: mov rax, qword ptr [rdi + 0x118])
+  checkpoint_revert +0x35: mov qword ptr [rdi + 0x120], rax (#115: mov qword ptr [rdi + 0x118], rax)
+release control revm_43_0_3 (revm-bytecode 43.0.0, revm-context 43.0.3, revm-context-interface 43.0.2, revm-database-interface 43.0.1, revm-primitives 43.0.0, revm-state 43.0.1; 12 lock entries change)
+  checkpoint_revert    0x29710e0: length 508 of 476, length differs
+  journal_entry_revert 0x5be3400: length 1917 of 1865, length differs
+  drain_drop           0x29e1c30: length 316 of 94, length differs
 records.json 99f383aee9140527872d6251d8e1f016a7b98a7ebb7d47e9ba1aa95eed0e668a
+releases.json 672e9183410c7ae6cca1cb46101926bf15dc8c5174d97762711bf0e45a7e68e9
 bodies.bin a1e621e97a3c26d7905a6b9aa41afbe7b03177f9107ebde3ab9d4fc2faeb0547
 exit 0
