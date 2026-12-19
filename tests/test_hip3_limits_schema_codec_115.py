@@ -143,5 +143,48 @@ class Hip3LimitsSchemaCodecTest(unittest.TestCase):
             self.assertLessEqual(row['decoded_bytes'], row['fde_bytes'])
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(tool.u64(-1), (1 << 64) - 1)
+        self.assertEqual(tool.sx(0xff, 8), -1)
+        self.assertEqual(tool._swap_first_two((1, 2, 3, 4, 5)), (3, 4, 1, 2, 5))
+        self.assertEqual(tool.fmt_tags({0x20: 1}), '+0x20=1')
+        self.assertEqual(tool.fmt_tags({}), '-')
+        self.assertEqual(tool.counted_calls([('call', 'u64'), ('call', 'hex'), ('grow', 1, 2)]), 1)
+        self.assertEqual(tool.fmt_log([('grow', 1, 2), ('x', 'call', ['a'])]), 'grow(1,+2) call(a)')
+        self.assertEqual(tool.tsv(('a', 'b'), [['c', 1]]), 'a\tb\nc\t1\n')
+        for fn, args in ((tool.u64, (True,)),
+                         (tool.u64, (Va(5),)),
+                         (tool.sx, (Va(0xff), 8)),
+                         (tool.sx, (0xff, True)),
+                         (tool._swap_first_two, (Got((1, 2, 3, 4)),)),
+                         (tool._swap_first_two, ([1, 2, 3, 4],)),
+                         (tool.fmt_tags, (Map({0x20: 1}),)),
+                         (tool.counted_calls, (Keys([]),)),
+                         (tool.fmt_log, (Keys([]),)),
+                         (tool.build, (Blob(b''),)),
+                         (tool.build, (bytearray(b''),)),
+                         (tool.tsv, (Got(('a',)), [['c']])),
+                         (tool.tsv, (('a',), Keys([['c']])))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
