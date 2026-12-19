@@ -101,6 +101,25 @@ class DrainWait:
 
     def run(self, holder):
         """Run the routine to its normal return; returns None."""
+        # Exact DrainWait/Holder/trace only, hooks callable,
+        # all refused before the entry trace: a Holder subclass
+        # can spell both flag bytes or the watched field through
+        # properties (returning while work is still pending, or
+        # waiting on a field that already cleared), a trace list
+        # subclass can swallow the lock/teardown/wait sequence,
+        # and a non-callable hook would otherwise fail only
+        # after earlier steps already ran.
+        if type(self) is not DrainWait:
+            raise TypeError("routine must be an exact DrainWait")
+        if type(holder) is not Holder:
+            raise TypeError("holder must be an exact Holder")
+        if type(self.trace) is not list:
+            raise TypeError("trace must be an exact list")
+        for hook in (self.on_teardown, self.on_wait,
+                     self.on_mutex_lock, self.on_mutex_unlock,
+                     self.on_lock_700, self.on_unlock_700):
+            if not callable(hook):
+                raise ValueError("hooks must be callable")
         # Entry: call the five-byte no-op stub 0x60d5390 on H+0x700.
         self.trace.append(("entry_noop", LOCK_SLOT))
         # Drain path: if the drain flag byte reads nonzero, release

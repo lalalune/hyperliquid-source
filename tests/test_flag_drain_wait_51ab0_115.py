@@ -247,3 +247,64 @@ def test_flag_and_errno_exact_reads():
         pass
     else:
         raise AssertionError("bool errno accepted")
+
+
+def test_lying_subclasses_and_hooks_refused_before_entry():
+    # A Holder subclass could spell the flags/watched field, a
+    # trace subclass could swallow the operation sequence, and
+    # a non-callable hook would fail only after earlier steps.
+    class LyingHolder(Holder):
+        @property
+        def flag_drain(self):
+            return False
+        @flag_drain.setter
+        def flag_drain(self, value):
+            self._flag_drain = value
+        @property
+        def flag_wait(self):
+            return False
+        @flag_wait.setter
+        def flag_wait(self, value):
+            self._flag_wait = value
+
+    class LyingRoutine(DrainWait):
+        pass
+
+    class Swallowing(list):
+        def append(self, item):
+            pass
+
+    routine = DrainWait()
+    try:
+        routine.run(LyingHolder(flag_drain=True, flag_wait=True,
+                                watched=object()))
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("lying holder accepted")
+    assert routine.trace == []
+    try:
+        LyingRoutine().run(Holder())
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("lying routine accepted")
+    routine = DrainWait()
+    routine.trace = Swallowing()
+    try:
+        routine.run(Holder())
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("swallowing trace accepted")
+    routine = DrainWait(on_teardown=None)
+    # __init__ replaces a falsy hook with a no-op; swap in a
+    # non-callable directly to pin the run-time refusal.
+    routine.on_teardown = 0
+    try:
+        routine.run(Holder(flag_drain=True))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable hook accepted")
+    assert routine.trace == []
