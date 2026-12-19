@@ -136,7 +136,7 @@ the visor capture or to any other release.
 
 Machine-readable result: `build-plan.json` holds one row per field, and every row
 marked `exact` carries the key that `verify.py` re-derives. The plan has 33 rows:
-17 `exact`, 10 `inferred` and 6 `unresolved`.
+17 `exact`, 11 `inferred` and 5 `unresolved`.
 
 What passed: all 17 exact rows match the artifact, at the digest in the plan, and
 the corruption control is detected.
@@ -146,7 +146,6 @@ What remains unknown, and why the bytes cannot settle it:
 | Field | What would resolve it |
 | --- | --- |
 | `codegen_units` | function ordering and partitioning in a matched rebuild |
-| `lto` | cross-crate inlining evidence against a matched rebuild |
 | `RUSTFLAGS` | the original build configuration; it is not embedded |
 | vendored crate versions | vendor directory names that carry a version, or the original vendor plan |
 | first-party crate versions | the original workspace; first-party paths carry no version |
@@ -181,6 +180,12 @@ under relocation masks; unchecked builds do not emit a matching body. This
 moves `profile.opt_level` to inferred `3` and `profile.overflow_checks` to
 inferred `true`. Both remain open for first-party crates and per-package
 profile overrides, which the pair test does not observe.
+
+The [LTO mode pair](../RE-002-i11391-lto-mode-pair/README.md) builds the
+requests harness at 16 codegen units with only the LTO mode changed. Counting
+linked functions, thin reproduces 229 of its 250 registered FDEs; `false` 7,
+off 2 and fat 0. Across the whole image thin matches 29,005 FDEs against 21,697
+for `false`. This moves `profile.lto` to inferred `thin`.
 
 The [clang stamp packet](../RE-001-i11391-r6w11-clang-stamp-origin/README.md)
 shows that the `clang version 22.1.0-rc2` stamp comes with Rust 1.95.0's
@@ -234,4 +239,4 @@ states what a matched image must set, not that any image has matched.
 
 Next question: for one bounded function that this release's provenance record
 already binds, does a rebuild at the plan's settings reproduce its bytes, and
-which of the six unresolved inputs changes the result first?
+which of the five unresolved inputs changes the result first?
