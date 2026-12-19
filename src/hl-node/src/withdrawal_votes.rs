@@ -40,7 +40,7 @@ impl Request {
     }
 }
 
-fn recover(payload: &BridgeAgentPayload, signature: &[u8; 65]) -> Option<Address> {
+pub(crate) fn recover(payload: &BridgeAgentPayload, signature: &[u8; 65]) -> Option<Address> {
     static CURVE: LazyLock<RecoveryContext> = LazyLock::new(|| verification_primitives().curve);
     let digest = exchange_agent_digest(payload.source, payload.connection_id, payload.arb_chain_id);
     recover_address(&*CURVE, signature, &digest).ok()
@@ -76,13 +76,13 @@ pub(crate) fn run(
 }
 
 #[cfg(test)]
-mod recovery_vectors;
+pub(crate) mod recovery_vectors;
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::bridge_ledger::empty;
-    use crate::l1_validators::ValidatorStore;
+    use crate::l1_validators::{Profile, ValidatorStore};
     use global_constants::ChainName;
     use node115_staking::snapshot_publication::{Member, Moment, Snapshot};
     use std::num::NonZeroU64;
@@ -92,7 +92,8 @@ mod tests {
     const NOW: BlockClock = BlockClock { date: 10, seconds: 20, nanos: 30 };
 
     fn validators(signers: &[Address], selected_epoch: u64) -> L1Validators {
-        let member = |(index, &signer)| ([index as u8 + 1; 32], Member { signer, other: 100 });
+        let other = Profile { cold: [0xcc; 20], stakes: [([0xdd; 20], 100)].into() };
+        let member = |(index, &signer)| ([index as u8 + 1; 32], Member { signer, other: other.clone() });
         let moment = Moment { packed_date: 0, seconds: 0, nanos: 0 };
         let members = signers.iter().enumerate().map(member).collect();
         let store = ValidatorStore {

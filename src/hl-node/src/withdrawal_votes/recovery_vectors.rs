@@ -27,14 +27,14 @@ const USD: u64 = 900;
 const NONCE: u64 = 7;
 const OK: u16 = bridge::BRIDGE2_OK_DISCRIMINANT;
 
-struct Row {
-    case: String,
-    kind: String,
-    chain: ChainName,
-    domain: String,
-    signature: [u8; 65],
-    digest: [u8; 32],
-    result: Result<[u8; 20], u8>,
+pub(crate) struct Row {
+    pub(crate) case: String,
+    pub(crate) kind: String,
+    pub(crate) chain: ChainName,
+    pub(crate) domain: String,
+    pub(crate) signature: [u8; 65],
+    pub(crate) digest: [u8; 32],
+    pub(crate) result: Result<[u8; 20], u8>,
 }
 
 fn hex<const N: usize>(text: &str) -> [u8; N] {
@@ -42,7 +42,7 @@ fn hex<const N: usize>(text: &str) -> [u8; N] {
     std::array::from_fn(|i| u8::from_str_radix(&text[2 * i..2 * i + 2], 16).unwrap())
 }
 
-fn rows() -> Vec<Row> {
+pub(crate) fn rows() -> Vec<Row> {
     let rows: Vec<Row> = ROWS
         .lines()
         .skip(1)
@@ -74,25 +74,25 @@ fn rows() -> Vec<Row> {
     rows
 }
 
-fn row<'a>(rows: &'a [Row], case: &str, kind: &str, chain: ChainName, domain: &str) -> &'a Row {
+pub(crate) fn row<'a>(rows: &'a [Row], case: &str, kind: &str, chain: ChainName, domain: &str) -> &'a Row {
     let mut found = rows.iter().filter(|r| r.case == case && r.kind == kind && r.chain == chain && r.domain == domain);
     let row = found.next().unwrap();
     assert!(found.next().is_none());
     row
 }
 
-fn signer(rows: &[Row], case: &str, kind: &str, chain: ChainName) -> [u8; 20] {
+pub(crate) fn signer(rows: &[Row], case: &str, kind: &str, chain: ChainName) -> [u8; 20] {
     row(rows, case, kind, chain, "correct").result.unwrap()
 }
 
-fn bridge(chain: ChainName) -> Bridge2State {
+pub(crate) fn bridge(chain: ChainName) -> Bridge2State {
     let mut state = Bridge2State::new(chain, canonical_bridge2_address(chain).unwrap());
     state.bal = 1_000;
     state
 }
 
 /// The set that `vectors.py` signs: (power, hot, cold) rows.
-fn proposed() -> ValidatorSetUpdate {
+pub(crate) fn proposed() -> ValidatorSetUpdate {
     let members = [(100, 0xa1, 0xc1), (200, 0xa2, 0xc2), (300, 0xa3, 0xc3)];
     let members = members.map(|(p, h, c)| (p, [h; 20], [c; 20])).into();
     ValidatorSetUpdate { epoch: 64, members }

@@ -1,0 +1,37 @@
+# RE-011-i3917-bridge-validator-set-dispatch offline log
+# base: 6016a2eb75d943863edbe57b180734438b194086
+# Python 3.12.3 capstone 5.0.7 pyelftools 0.33 rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-011-i3917-bridge-validator-set-dispatch/verify.py
+5 FDEs, 55 instructions: rows of 0x36c7b30 are (sum 0x4351de0, value+0x20, value+0x34);
+0x44d69f0 and 0x44d7f10: voter at [history+0x58] first, then 0x36c7b30(proposed epoch), 0x37 on a difference;
+0x44d7f10: no-op at epoch <= selected, [history+0x58] = proposed epoch after a quorum (0x44d80da)
+55/55 single-byte mutations rejected
+$ cd src/hl-node && cargo test --offline --locked --lib -- validator_set_votes withdrawal_votes l1_validators ledgers
+     Running unittests src/lib.rs (../../work/target-hl/debug/deps/hl_node-0f2ae1392186bf7d)
+test validator_set_votes::tests::actions_decode_to_the_set_they_name ... ok
+test validator_set_votes::tests::the_recorded_set_has_the_cold_addresses ... ok
+test withdrawal_votes::tests::a_finalized_withdrawal_needs_no_signatures ... ok
+test ledgers::tests::repeated_client_ids_and_their_tracker_survive_a_round_trip ... ok
+test withdrawal_votes::tests::signers_equal_the_independent_vectors ... ok
+test withdrawal_votes::tests::signatures_for_the_contract_are_checked ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test validator_set_votes::tests::signed_and_finalized_sets_through_the_handlers ... ok
+test withdrawal_votes::recovery_vectors::withdrawal_signatures_through_real_recovery ... ok
+test withdrawal_votes::recovery_vectors::validator_set_signatures_through_real_recovery ... ok
+test withdrawal_votes::recovery_vectors::digests_and_signers_equal_the_independent_vectors ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 143 filtered out; finished in 2.10s
+$ cd src/hl-node && cargo test --offline --locked --test deposit_votes --test activation_fee
+     Running tests/activation_fee.rs (../../work/target-hl/debug/deps/activation_fee-0460cba371ff4263)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/deposit_votes.rs (../../work/target-hl/debug/deps/deposit_votes-9048cee639ef60ad)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+# Rust mutation runs (each source edit applied, the validator_set_votes tests run, the file restored)
+killed cold-is-signer: test validator_set_votes::tests::the_recorded_set_has_the_cold_addresses ... FAILED test validator_set_votes::tests::signed_and_finalized_sets_through_the_handlers ... FAILED test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 152 filtered out; finished in 0.01s 
+killed wrapping-power: test validator_set_votes::tests::the_recorded_set_has_the_cold_addresses ... FAILED test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 152 filtered out; finished in 0.02s 
+killed first-stake-only: test validator_set_votes::tests::the_recorded_set_has_the_cold_addresses ... FAILED test validator_set_votes::tests::signed_and_finalized_sets_through_the_handlers ... FAILED test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 152 filtered out; finished in 0.01s 
+killed no-selection: test validator_set_votes::tests::signed_and_finalized_sets_through_the_handlers ... FAILED test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 152 filtered out; finished in 0.01s 
+killed recorded-at-selected: test validator_set_votes::tests::signed_and_finalized_sets_through_the_handlers ... FAILED test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 152 filtered out; finished in 0.01s 
+killed no-panic: test validator_set_votes::tests::signed_and_finalized_sets_through_the_handlers ... FAILED test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 152 filtered out; finished in 0.01s 
+killed eager-panic: test validator_set_votes::tests::signed_and_finalized_sets_through_the_handlers ... FAILED test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 152 filtered out; finished in 0.01s 
+killed select-on-sign: test validator_set_votes::tests::signed_and_finalized_sets_through_the_handlers ... FAILED test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 152 filtered out; finished in 0.01s 

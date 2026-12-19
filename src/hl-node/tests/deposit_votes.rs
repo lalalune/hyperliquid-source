@@ -14,7 +14,7 @@ use exchange::perp_trade_limits::TradeTier;
 use global_constants::ChainName;
 use hl_node::block_actions::{ActionResult, encode_payload};
 use hl_node::engine::{NodeBlock, NodeEngine, format_hex_20};
-use hl_node::l1_validators::ValidatorStore;
+use hl_node::l1_validators::{Profile, ValidatorStore};
 use hl_node::perp_ledger::PerpMarket;
 use node115_consensus::verification_primitives;
 use node115_staking::snapshot_publication::{Member, Moment};
@@ -123,7 +123,10 @@ impl Drop for Dir {
 
 /// A store with daily epochs that has not published a snapshot yet.
 fn store(signers: &[(Address, u64)]) -> ValidatorStore {
-    let member = |(index, &(signer, other))| ([index as u8 + 1; 32], Member { signer, other });
+    let member = |(index, &(signer, stake))| {
+        let other = Profile { cold: [0xcc; 20], stakes: [([0xdd; 20], stake)].into() };
+        ([index as u8 + 1; 32], Member { signer, other })
+    };
     ValidatorStore {
         history: Default::default(),
         active: signers.iter().enumerate().map(member).collect(),
