@@ -92,6 +92,8 @@ ENTRY_FIELDS = [
 
 def builder_pointers(data):
     """Decode the builder's pointer stores; only three instruction forms are allowed."""
+    if type(data) is not bytes:
+        raise ValueError('builder pointers require exact bytes data')
     lo, hi = BUILDER_TABLE
     code = read_va(data, lo, hi - lo)
     i, rax, out = 0, None, {}
@@ -115,6 +117,8 @@ def builder_pointers(data):
 
 def entry_table(data):
     """Decode 0x54423c0's (data, vtable) stores: lea r,[rip+d32]; mov r,[rdi+d]; mov [rsp+d],r."""
+    if type(data) is not bytes:
+        raise ValueError('entry table requires exact bytes data')
     lo, hi = ENTRY_TABLE
     code = read_va(data, lo, hi - lo)
     i, regs, stores = 0, {}, {}
@@ -159,6 +163,8 @@ def entry_table(data):
 
 
 def bind(data):
+    if type(data) is not bytes:
+        raise ValueError('hash-slot bind requires exact bytes data')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     rel = relative_relocations(data)
