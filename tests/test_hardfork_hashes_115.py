@@ -82,5 +82,29 @@ class HardforkHashesTests(unittest.TestCase):
         self._rejects(self._patch(0x4fc3764 + 1, bytes([(packet.read_va(raw, 0x4fc3765, 1)[0] + 1) & 0xff])))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        import struct
+        from unittest import mock
+        class Va(int):
+            pass
+        class Fdes(list):
+            pass
+        class ResultDict(dict):
+            pass
+        data = b'\xe8' + struct.pack('<i', 0x200 - 5) + b'\x90' * 16
+        with mock.patch.object(packet, 'read_va', lambda data, va, size: data[va:va + size]):
+            self.assertEqual(packet.call_target(data, 0), 0x200)
+            self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+            for fn, args in ((packet.call_target, (bytearray(data), 0)),
+                             (packet.call_target, (data, True)),
+                             (packet.call_target, (data, Va(0))),
+                             (packet.bind, (bytearray(data), [])),
+                             (packet.bind, (data, Fdes())),
+                             (packet.render, (ResultDict(a=1),))):
+                with self.assertRaisesRegex(ValueError, 'exact'):
+                    fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
