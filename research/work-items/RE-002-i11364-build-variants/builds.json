@@ -1,0 +1,61 @@
+{
+ "RE-010-alt-action-serializers": {
+  "command": [
+   "python3",
+   "research/work-items/RE-010-alt-action-serializers/rebuild.py",
+   "--build",
+   "{out}"
+  ],
+  "variants": "14 target directories: 24, 15, 12, 6, 3, 2 codegen units; inline-maps with 16, 7, 5, 4, 2; separate-unit with 4, 3; built through the fixed path /tmp/node115-re010-action-serializers; RUSTFLAGS='-C save-temps'",
+  "check_may_fail": "rebuild.py compares its own result with order-wire/delta.json.gz after building, an LFS object that is a pointer file in a checkout without LFS smudge; the objects are complete before that step"
+ },
+ "RE-002-node115-elf-root-constructors": {
+  "command": [
+   "bash",
+   "-c",
+   "mkdir -p {out}/cgu4-thin && rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=true -Clto=thin -Ccodegen-units=4 --emit=obj --out-dir {out}/cgu4-thin research/work-items/RE-002-node115-elf-root-constructors/nodes.rs"
+  ],
+  "variants": "the packet's documented rustc line: edition 2024, thin LTO, 4 codegen units (compare.py --rustc uses edition 2021, no LTO, default units)"
+ },
+ "RE-002-node115-elf-root-shapes": {
+  "command": [
+   "bash",
+   "research/work-items/RE-002-node115-elf-root-shapes/build.sh",
+   "{out}"
+  ],
+  "variants": "large and small (--cfg small_payload) payloads, edition 2024, 1 codegen unit, thin LTO, root as an extern rlib"
+ },
+ "RE-002-node115-deps-wave-alloy-serde": {
+  "command": [
+   "bash",
+   "research/work-items/RE-002-node115-deps-wave-alloy-serde/build.sh",
+   "{out}"
+  ],
+  "variants": "all features at 64 and 8 codegen units, pack-slice at 4, json-str at 16; --remap-path-prefix of the checkout"
+ },
+ "RE-002-node115-serde-family-b": {
+  "command": [
+   "bash",
+   "-c",
+   "p=research/work-items/RE-002-node115-serde-family-b; for b in $(cat $p/builds.txt); do CARGO_INCREMENTAL=0 CARGO_TARGET_DIR={out}/${b/:/-} CARGO_PROFILE_RELEASE_CODEGEN_UNITS=${b#*:} CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS='-C save-temps -C symbol-mangling-version=v0' cargo +1.95.0 build -q --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path $p/harness/Cargo.toml --features \"$(echo \"${b%:*}\" | tr + ,)\" || echo \"link step of $b failed\"; done"
+  ],
+  "variants": "the features:codegen-unit pairs of builds.txt (rmp+content, json+content, second+content, each at 16) with symbol-mangling-version=v0, as build.sh. build.sh itself is not called: it sets the target linker to `true`, which on a Linux host is also the build scripts' linker, so their executables are never written (exit 101 here). With the host linker the final link of family_b_bin fails instead (undefined _rjem_* symbols); every object is written before that step, and the linker does not change any object read here.",
+  "check_may_fail": "the final link of family_b_bin, after all objects are written"
+ },
+ "RE-010-alt-trading-state-json-decoders": {
+  "command": [
+   "bash",
+   "-c",
+   "RUSTFLAGS='-C save-temps' CARGO_TARGET_DIR={out}/band2 cargo +1.95.0 build -q --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-010-alt-trading-state-json-decoders/harness/Cargo.toml --features alt_trading_json_decode/second"
+  ],
+  "variants": "Band 2 of the packet: --features alt_trading_json_decode/second (by-value io::Error drop); the bulk run built only the default Band 1"
+ },
+ "RE-002-node115-deps-wave-tasks": {
+  "command": [
+   "bash",
+   "research/work-items/RE-002-node115-deps-wave-tasks/build.sh",
+   "{out}"
+  ],
+  "variants": "structs and blocks future styles at 1 codegen unit with tokio at 2 or 16 units; the script also runs the harness's own offline tests"
+ }
+}

@@ -1,0 +1,63 @@
+# variants.py (now verify.py) runs on an x86-64 Ubuntu 24.04 host, offline; rustc 1.95.0 (59807616e 2026-04-14); checkout path replaced by <repo>
+$ verify.py --build RE-002-node115-elf-root-constructors RE-002-node115-elf-root-shapes --report
+(per-variant rows in summary.json builds)
+$ RE-010-alt-action-serializers/rebuild.py --build work/vb/action   # objects complete; final step stops at: ValueError: order wire evidence differs (LFS pointer)
+$ verify.py --ingest RE-010-alt-action-serializers work/vb/action
+{"name": "RE-010-alt-action-serializers@units-12", "functions": 24755, "bound": 14161, "new_windows": 7887, "new_equal": 7987, "seconds": 1, "note": ""}
+{"name": "RE-010-alt-action-serializers@units-15", "functions": 24736, "bound": 13545, "new_windows": 141, "new_equal": 144, "seconds": 1, "note": ""}
+{"name": "RE-010-alt-action-serializers@units-16-inline-maps", "functions": 24268, "bound": 12434, "new_windows": 61, "new_equal": 57, "seconds": 1, "note": ""}
+{"name": "RE-010-alt-action-serializers@units-2", "functions": 20133, "bound": 9617, "new_windows": 286, "new_equal": 294, "seconds": 0, "note": ""}
+{"name": "RE-010-alt-action-serializers@units-2-inline-maps", "functions": 19583, "bound": 9312, "new_windows": 39, "new_equal": 39, "seconds": 1, "note": ""}
+{"name": "RE-010-alt-action-serializers@units-24", "functions": 24846, "bound": 13672, "new_windows": 26, "new_equal": 26, "seconds": 1, "note": ""}
+{"name": "RE-010-alt-action-serializers@units-3", "functions": 21714, "bound": 10669, "new_windows": 115, "new_equal": 115, "seconds": 1, "note": ""}
+{"name": "RE-010-alt-action-serializers@units-3-separate-unit", "functions": 20980, "bound": 9814, "new_windows": 40, "new_equal": 40, "seconds": 1, "note": ""}
+{"name": "RE-010-alt-action-serializers@units-4-inline-maps", "functions": 22501, "bound": 10829, "new_windows": 40, "new_equal": 40, "seconds": 1, "note": ""}
+{"name": "RE-010-alt-action-serializers@units-4-separate-unit", "functions": 22753, "bound": 11197, "new_windows": 13, "new_equal": 13, "seconds": 1, "note": ""}
+{"name": "RE-010-alt-action-serializers@units-5-inline-maps", "functions": 23095, "bound": 11192, "new_windows": 9, "new_equal": 9, "seconds": 1, "note": ""}
+{"name": "RE-010-alt-action-serializers@units-6", "functions": 24047, "bound": 12049, "new_windows": 15, "new_equal": 15, "seconds": 1, "note": ""}
+{"name": "RE-010-alt-action-serializers@units-7-inline-maps", "functions": 23773, "bound": 11931, "new_windows": 48, "new_equal": 48, "seconds": 1, "note": ""}
+$ verify.py --build RE-010-alt-trading-state-json-decoders ...
+RE-010-alt-trading-state-json-decoders exit 0 69s
+{"name": "RE-010-alt-trading-state-json-decoders@band2", "functions": 11519, "bound": 6914, "new_windows": 12803, "new_equal": 12785, "seconds": 0, "note": ""}
+$ verify.py --build RE-002-node115-serde-family-b RE-002-node115-deps-wave-alloy-serde RE-002-node115-deps-wave-tasks --report
+RE-002-node115-serde-family-b exit 0 386s
+{"name": "RE-002-node115-serde-family-b@json+content-16", "functions": 14378, "bound": 7015, "new_windows": 3559, "new_equal": 3556, "seconds": 0, "note": ""}
+{"name": "RE-002-node115-serde-family-b@rmp+content-16", "functions": 30278, "bound": 25875, "new_windows": 38441, "new_equal": 38438, "seconds": 0, "note": ""}
+{"name": "RE-002-node115-serde-family-b@second+content-16", "functions": 14335, "bound": 7087, "new_windows": 141, "new_equal": 140, "seconds": 0, "note": ""}
+RE-002-node115-deps-wave-alloy-serde exit 0 136s
+{"name": "RE-002-node115-deps-wave-alloy-serde@all64", "functions": 62886, "bound": 7111, "new_windows": 1767, "new_equal": 1751, "seconds": 0, "note": ""}
+{"name": "RE-002-node115-deps-wave-alloy-serde@all8", "functions": 60914, "bound": 6626, "new_windows": 76, "new_equal": 79, "seconds": 0, "note": ""}
+{"name": "RE-002-node115-deps-wave-alloy-serde@json16", "functions": 49468, "bound": 2289, "new_windows": 3, "new_equal": 3, "seconds": 0, "note": ""}
+{"name": "RE-002-node115-deps-wave-alloy-serde@pack4", "functions": 50910, "bound": 3872, "new_windows": 24, "new_equal": 27, "seconds": 0, "note": ""}
+RE-002-node115-deps-wave-tasks exit 0 530s
+{"name": "RE-002-node115-deps-wave-tasks@blocks16", "functions": 14624, "bound": 4224, "new_windows": 916, "new_equal": 905, "seconds": 0, "note": ""}
+{"name": "RE-002-node115-deps-wave-tasks@blocks2", "functions": 14348, "bound": 3992, "new_windows": 56, "new_equal": 57, "seconds": 0, "note": ""}
+{"name": "RE-002-node115-deps-wave-tasks@structs2", "functions": 16498, "bound": 4957, "new_windows": 206, "new_equal": 206, "seconds": 0, "note": ""}
+{"name": "RE-002-node115-deps-wave-tasks@test", "functions": 650947, "bound": 114, "new_windows": 0, "new_equal": 0, "seconds": 3, "note": ""}
+$ verify.py
+2952 windows rechecked against #115, 0 no longer registered as compared
+{
+ "improved.equal": {
+  "windows": 7,
+  "fde_bytes": 420,
+  "lsda_bytes": 100,
+  "under_8_literal_bytes": 0
+ },
+ "open.call-site-ranges": {
+  "windows": 5,
+  "fde_bytes": 396,
+  "lsda_bytes": 340,
+  "under_8_literal_bytes": 0
+ },
+ "open.equal": {
+  "windows": 2940,
+  "fde_bytes": 186380,
+  "lsda_bytes": 90982,
+  "under_8_literal_bytes": 96
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: bulk result invented: rejected
+control: one equal window dropped: rejected
+control: differing window claimed equal: rejected
