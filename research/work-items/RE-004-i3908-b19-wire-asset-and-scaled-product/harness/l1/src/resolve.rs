@@ -30,7 +30,7 @@ impl SpotMeta {
     /// `100_000_000 + 10 * outcome + side` for an outcome pair, otherwise the pair number.
     #[inline]
     fn wire_spot(&self, spot: usize) -> u64 {
-        let token = self.spot_infos[spot][0];
+        let token = crate::spot_meta::spot(&self.spot_infos, spot)[0];
         if let Ok(Some((outcome, side))) = self.outcomes.side_of(token) {
             add_clamped(add_clamped(outcome.saturating_mul(10), side as u64), OUTCOME_BASE)
         } else {
