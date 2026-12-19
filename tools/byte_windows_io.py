@@ -3,6 +3,16 @@
 Windows live in the shard files listed under "shards" or in the inline "windows"
 list of the index. replace_windows() rewrites each entry in place, in the file
 that holds it, keeping the compact formats written by tools/shard_byte_windows.py.
+
+The writer applies the same registry contract as the reader
+(tools/byte_progress.py load_registry): every file it touches must resolve
+inside the repository, JSON objects may not repeat a key, "shards" is a list
+of unique repo-relative paths, "windows"/"data_windows" are lists, a recorded
+"schema_version" is 1, and every window row is an object with a string id.
+One shared validator checks the index and every shard before anything is
+written, so a malformed registry is refused whole instead of being partially
+rewritten, silently dropping the rows a repeated key shadowed, or writing
+through a shard path that leaves the repository.
 """
 import json
 from pathlib import Path
@@ -10,37 +20,127 @@ from pathlib import Path
 REGISTRY = "research/byte-windows.json"
 
 
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate key in byte registry: %r" % (key,))
+        result[key] = value
+    return result
+
+
+def _contained_file(root, relative, what):
+    """Resolve a registry path, refusing anything outside the repository.
+
+    Absolute paths, ".." spellings and symlinks are all judged by where
+    they resolve, matching load_registry's read side; the writer must not
+    rewrite a file the reader would refuse to read.
+    """
+    if not isinstance(relative, (str, Path)) or not str(relative):
+        raise ValueError("%s is not a registry path: %r" % (what, relative))
+    candidate = (root / relative).resolve()
+    if candidate == root or not candidate.is_relative_to(root):
+        raise ValueError("%s outside the repository: %s" % (what, relative))
+    if not candidate.is_file():
+        raise ValueError("%s is not a file: %s" % (what, relative))
+    return candidate
+
+
+def _window_rows(registry, what, required):
+    """Return the validated "windows" rows of one registry file."""
+    if "windows" not in registry:
+        if required:
+            raise ValueError("%s has no \"windows\" list" % what)
+        rows = []
+    else:
+        rows = registry["windows"]
+    if not isinstance(rows, list):
+        raise ValueError("%s \"windows\" is not a list of records" % what)
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("id"), str) \
+                or not row["id"]:
+            raise ValueError(
+                "%s window record has no string id: %r" % (what, row))
+    return rows
+
+
+def _load_registry_file(root, relative, what, windows_required):
+    """Load and validate one registry file; return (path, object, rows)."""
+    path = _contained_file(root, relative, what)
+    registry = json.loads(path.read_text(encoding="utf-8"),
+                          object_pairs_hook=_unique_object)
+    if not isinstance(registry, dict):
+        raise ValueError("%s is not a registry object" % what)
+    # Registries written before the schema field existed stay writable;
+    # a recorded schema other than the reader's 1 is drift, not a variant.
+    if "schema_version" in registry and (
+            type(registry["schema_version"]) is not int
+            or registry["schema_version"] != 1):
+        raise ValueError("unknown byte registry schema in %s" % what)
+    if "data_windows" in registry \
+            and not isinstance(registry["data_windows"], list):
+        raise ValueError(
+            "%s \"data_windows\" is not a list of records" % what)
+    return path, registry, _window_rows(registry, what, windows_required)
+
+
+def _shard_paths(index):
+    shards = index.get("shards", [])
+    if not isinstance(shards, list) or not all(
+            isinstance(shard, str) and shard for shard in shards):
+        raise ValueError("byte registry \"shards\" is not a list of paths")
+    if len(set(shards)) != len(shards):
+        raise ValueError("duplicate shard in byte registry")
+    return shards
+
+
 def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
     # A replacement filed under one id but carrying another (or no id)
     # would silently rename the registry entry it lands on, so refuse
     # it before reading or writing anything.
+    if not isinstance(by_id, dict):
+        raise ValueError("replacements must be a mapping by window id")
     for window_id, entry in by_id.items():
-        if not isinstance(entry, dict) or entry.get("id") != window_id:
+        if not isinstance(window_id, str) or not window_id \
+                or not isinstance(entry, dict) \
+                or entry.get("id") != window_id:
             raise ValueError(
                 "replacement for %r must be an entry with that id" % (window_id,)
             )
+    if evidence_sha256 is not None and (
+            not isinstance(evidence_sha256, dict)
+            or not all(isinstance(path, str) and isinstance(digest, str)
+                       for path, digest in evidence_sha256.items())):
+        raise ValueError("evidence_sha256 must map paths to digests")
     root = Path(root).resolve()
-    index_path = root / registry_rel
-    index = json.loads(index_path.read_text(encoding="utf-8"))
+    index_path, index, index_rows = _load_registry_file(
+        root, registry_rel, "byte registry index", windows_required=False)
+    # Read and validate every shard and resolve every requested id before
+    # writing anything: a malformed shard or a missing id must not leave
+    # earlier shards rewritten while the index still describes the old
+    # registry. Match against by_id, not pending: pending only tracks ids
+    # not seen yet, so an id duplicated across shards (or in a shard and
+    # the index) must still be replaced in every file that holds it, not
+    # just the first one.
     pending = set(by_id)
-    # Read every shard and resolve every requested id before writing
-    # anything: a missing id must not leave earlier shards rewritten
-    # while the index still describes the old registry.
     shards = []
-    for shard_rel in index.get("shards", []):
-        path = root / shard_rel
-        shard = json.loads(path.read_text(encoding="utf-8"))
-        # Match against by_id, not pending: pending only tracks ids not
-        # seen yet, so an id duplicated across shards (or in a shard and
-        # the index) must still be replaced in every file that holds it,
-        # not just the first one.
-        hit = [w["id"] for w in shard["windows"] if w["id"] in by_id]
+    seen_paths = {index_path}
+    for shard_rel in _shard_paths(index):
+        path, shard, rows = _load_registry_file(
+            root, shard_rel, "byte registry shard %s" % shard_rel,
+            windows_required=True)
+        if path in seen_paths:
+            raise ValueError(
+                "byte registry shard resolves to another registry file: %s"
+                % shard_rel)
+        seen_paths.add(path)
+        hit = [row["id"] for row in rows if row["id"] in by_id]
         if hit:
-            shard["windows"] = [by_id.get(w["id"], w) for w in shard["windows"]]
+            shard["windows"] = [by_id.get(row["id"], row) for row in rows]
             shards.append((path, shard))
             pending.difference_update(hit)
-    hit = [w["id"] for w in index.get("windows", []) if w["id"] in by_id]
-    index["windows"] = [by_id.get(w["id"], w) for w in index.get("windows", [])]
+    hit = [row["id"] for row in index_rows if row["id"] in by_id]
+    index["windows"] = [by_id.get(row["id"], row) for row in index_rows]
     pending.difference_update(hit)
     if pending:
         raise KeyError("windows not in registry: " + ", ".join(sorted(pending)))
