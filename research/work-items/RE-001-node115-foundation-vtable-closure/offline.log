@@ -54,3 +54,5 @@ $ python3 tools/run_tests.py --only tests/test_foundation_vtable_closure_115.py
 Isolated unittest discovery: 1 files attempted; 0 failed.
 $ python3 verify.py --seed   (after 1a44e1a09a added four SeqMap Debug windows)
 {"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "vtables": 660, "vtables_listed_not_rederived": [], "slots": 705, "slots_by_registered_component": 5, "uncompared_slot_targets": [], "foundation_owned_unregistered_functions_in_any_data_rel_ro_slot": ["0x1565360", "0x15d5b00"], "first_party_foundation_windows_referenced_from_data_rel_ro": 155, "of_those_outside_listed_vtables": []}
+$ python3 verify.py --seed   (after 13d4fcee0a moved node_artifacts windows to node-runtime)
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "vtables": 645, "vtables_listed_not_rederived": [], "slots": 690, "slots_by_registered_component": 5, "uncompared_slot_targets": [], "foundation_owned_unregistered_functions_in_any_data_rel_ro_slot": ["0x1565360", "0x15d5b00"], "first_party_foundation_windows_referenced_from_data_rel_ro": 141, "of_those_outside_listed_vtables": []}
