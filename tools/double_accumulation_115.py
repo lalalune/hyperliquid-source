@@ -80,6 +80,11 @@ def _s32(x, name="value"):
 
 
 def _group_sum(values):
+    # A group is the list of its elements' +0x10 values: bytes
+    # would sum as byte values, a dict as its keys, and a list
+    # subclass can spell different elements through iteration.
+    if type(values) not in (list, tuple):
+        raise ValueError("group must be an exact list/tuple")
     total = 0
     for v in values:
         # Check each element before it enters the sum: total + True
@@ -89,6 +94,12 @@ def _group_sum(values):
 
 
 def _require(obj, key):
+    # State is a plain dict (see the module docstring): a list or
+    # str crashes the membership test raw, and a dict subclass can
+    # spell different fields through its own __getitem__ on the
+    # repeated reads below (flag/count/level0/cache are re-read).
+    if type(obj) is not dict:
+        raise ValueError("state must be an exact dict")
     if key not in obj:
         raise ValueError("missing field: %s" % key)
     return obj[key]
@@ -108,6 +119,10 @@ def helper(obj):
 def index_leaf(obj, level):
     """The 0x5f6c740 leaf: index[level] with level sign-extended."""
     index = _require(obj, "index")
+    # The index array is a list of qwords: bytes would read as
+    # byte values and a dict by integer key.
+    if type(index) not in (list, tuple):
+        raise ValueError("index must be an exact list/tuple")
     level = _s32(level, "level")
     if level < 0 or level >= len(index):
         raise ValueError("index out of range: level %d" % level)
@@ -117,6 +132,8 @@ def index_leaf(obj, level):
 def group_sum(obj, level):
     """Wrapping sum of one group's element +0x10 fields."""
     groups = _require(obj, "groups")
+    if type(groups) not in (list, tuple):
+        raise ValueError("groups must be an exact list/tuple")
     level = _s32(level, "level")
     if level < 0 or level >= len(groups):
         raise ValueError("group out of range: level %d" % level)
@@ -136,9 +153,12 @@ def double_to_unsigned_bits(x):
     0x8000000000000000 on invalid input) and xors the sign bit.
     Otherwise it converts directly. Returns the 64-bit pattern.
     """
-    # The operand is a double: bool must not alias 1.0/0.0, and a
-    # non-number must refuse cleanly instead of crashing in isnan.
-    if isinstance(x, bool) or not isinstance(x, (int, float)):
+    # The operand is a double: bool must not alias 1.0/0.0, a
+    # non-number must refuse cleanly instead of crashing in
+    # isnan, and a numeric subclass compares/subtracts through
+    # its own dunders below, spelling a different operand than
+    # its face value.
+    if type(x) not in (int, float):
         raise ValueError("value must be a number")
     if math.isnan(x):
         return TWO63  # cvttsd2si indefinite value
@@ -182,6 +202,8 @@ def run(obj, arg2):
         obj["cache"] = 0
         return None
     groups = _require(obj, "groups")
+    if type(groups) not in (list, tuple):
+        raise ValueError("groups must be an exact list/tuple")
     count = _s32(_require(obj, "count"), "count")
     level0 = _s32(_require(obj, "level0"), "level0")
     _require(obj, "cache")
