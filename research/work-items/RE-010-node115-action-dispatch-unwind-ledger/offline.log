@@ -235,3 +235,214 @@ Rejected mutations: 9
  .../rebuilt.hex                                    |  2 +-
  .../records.json                                   | 26 +++++++++++-----------
  changed keys: compiled_start 217440 -> 217392, source_body_sha256, compiled_destination, compiled_jump_slot, compiled_relative, compiled_callee_sha256, symbol
+
+# 2026-12-19 extension: packets.txt gains 22 packets built by census.py (lines name the script). collect.py runs
+# incrementally: packets already in work/action-dispatch-unwind/ledger.pickle are skipped. The first run of
+# nested-group-selection failed (its relative source path broke under the old keep-dir depth; collect.py now creates
+# each kept directory where the script asks); its empty harness was renamed in the pickle and the packet rerun.
+# state-reply-fields and success-data-fields exit 1 on census.json: regenerated census differs only in mangled
+# symbol hashes (bodies.bin equal; compared bytes unchanged); objects are bound by body equality regardless.
+$ python3 collect.py
+RE-010-node115-link-admission-pair verify exit 0 objects 102
+RE-010-node115-reference-admission-pair verify exit 0 objects 68
+RE-010-node115-outcome-deploy-processors verify exit 0 objects 54
+RE-010-node115-deposit-vote-entry verify exit 0 objects 24
+RE-010-node115-spot-deploy-optional verify exit 0 objects 108
+RE-010-node115-cancel-batches verify exit 0 objects 132
+RE-010-node115-sub-spot-processors verify exit 0 objects 72
+RE-010-node115-hip3-transfer-processors verify exit 0 objects 42
+RE-010-node115-recording-key-pair verify exit 0 objects 2
+RE-010-node115-evm-action-product verify exit 0 objects 8
+RE-010-node115-deploy-admission verify exit 0 objects 24
+RE-010-node115-link-membership verify exit 0 objects 118
+RE-010-node115-link-request verify exit 0 objects 33
+RE-010-node115-dispatch-spot-pairs verify exit 0 objects 3
+RE-010-node115-spot-token-spec verify exit 0 objects 3
+RE-010-node115-cancel-oid-conversion verify exit 0 objects 32
+RE-010-node115-reassess-central verify exit 0 objects 132
+RE-010-node115-reassess-rows verify exit 0 objects 190
+RE-010-node115-liquidation-drop verify exit 0 objects 33
+RE-010-node115-nested-group-selection functions 0 bound 0 new_windows 0 new_equal 0
+RE-010-node115-link-admission-pair functions 882 bound 240 new_windows 69 new_equal 69
+RE-010-node115-reference-admission-pair functions 596 bound 194 new_windows 30 new_equal 30
+RE-010-node115-outcome-deploy-processors functions 102 bound 54 new_windows 3 new_equal 3
+RE-010-node115-deposit-vote-entry functions 48 bound 28 new_windows 3 new_equal 3
+RE-010-node115-spot-deploy-optional functions 1473 bound 1367 new_windows 80 new_equal 3
+RE-010-node115-cancel-batches functions 396 bound 176 new_windows 6 new_equal 6
+RE-010-node115-sub-spot-processors functions 198 bound 88 new_windows 3 new_equal 3
+RE-010-node115-hip3-transfer-processors functions 72 bound 46 new_windows 3 new_equal 3
+RE-010-node115-recording-key-pair functions 88 bound 16 new_windows 3 new_equal 3
+RE-010-node115-evm-action-product functions 16 bound 12 new_windows 6 new_equal 6
+RE-010-node115-deploy-admission functions 48 bound 28 new_windows 2 new_equal 2
+RE-010-node115-link-membership functions 1474 bound 1360 new_windows 5 new_equal 5
+RE-010-node115-link-request functions 54 bound 29 new_windows 1 new_equal 1
+RE-010-node115-dispatch-spot-pairs functions 27 bound 9 new_windows 3 new_equal 3
+RE-010-node115-spot-token-spec functions 18 bound 11 new_windows 2 new_equal 2
+RE-010-node115-cancel-oid-conversion functions 84 bound 56 new_windows 2 new_equal 2
+RE-010-node115-reassess-central functions 1497 bound 1296 new_windows 297 new_equal 270
+RE-010-node115-reassess-rows functions 2012 bound 1726 new_windows 3 new_equal 14
+RE-010-node115-liquidation-drop functions 54 bound 29 new_windows 4 new_equal 0
+exported 475 action-dispatch windows
+RE-010-node115-nested-group-selection verify exit 0 objects 34
+exported 475 action-dispatch windows
+# (the pickle still held the failed empty nested-group-selection harness; renamed it, then:)
+$ python3 collect.py
+RE-010-node115-nested-group-selection functions 104 bound 42 new_windows 15 new_equal 17
+exported 489 action-dispatch windows
+$ printf ... >> packets.txt   (state-reply-fields, success-data-fields with census.py work/action-dispatch-unwind/keep/target --build)
+$ python3 collect.py
+RE-001-node115-state-reply-fields verify exit 1 objects 338
+RE-001-node115-success-data-fields verify exit 1 objects 304
+RE-001-node115-state-reply-fields functions 20424 bound 1392 new_windows 146 new_equal 145
+RE-001-node115-success-data-fields functions 20338 bound 1344 new_windows 4 new_equal 4
+exported 498 action-dispatch windows
+$ python3 ledger.py --refresh
+windows 733 bytes 696755
+status call-site-ranges 1 bytes 4297
+status cfa-and-table 2 bytes 5328
+status equal 639 bytes 645017
+status open 61 bytes 20287
+status padding 30 bytes 21826
+source - 61 bytes 20287
+source RE-002-node115-unwind-comparison 46 bytes 37726
+source RE-010-node115-dispatch-unwind 83 bytes 113559
+source RE-010-node115-wrapper-unwind 180 bytes 371988
+source collect.py:RE-001-node115-state-reply-fields 5 bytes 1189
+source collect.py:RE-001-node115-success-data-fields 4 bytes 896
+source collect.py:RE-010-i3924-action-dispatch-admission-keys-wave1 23 bytes 2812
+source collect.py:RE-010-i3924-action-dispatch-perp-coin-parsers-wave4 9 bytes 3801
+source collect.py:RE-010-i3924-delayed-action-rmp-serialize 2 bytes 1021
+source collect.py:RE-010-node115-approve-agent-entry 3 bytes 3330
+source collect.py:RE-010-node115-asset-key-try-fold 15 bytes 6663
+source collect.py:RE-010-node115-asset-keys-285c210 2 bytes 450
+source collect.py:RE-010-node115-batch-and-link-handlers 10 bytes 4019
+source collect.py:RE-010-node115-callers-and-handler-twins-wave3 5 bytes 5845
+source collect.py:RE-010-node115-cancel-batches 6 bytes 2022
+source collect.py:RE-010-node115-cancel-oid-conversion 2 bytes 619
+source collect.py:RE-010-node115-class-gated-wrappers 16 bytes 6466
+source collect.py:RE-010-node115-deploy-admission 2 bytes 1300
+source collect.py:RE-010-node115-deposit-vote-entry 3 bytes 2436
+source collect.py:RE-010-node115-dispatch-spot-pairs 3 bytes 924
+source collect.py:RE-010-node115-event-log-callers 6 bytes 2537
+source collect.py:RE-010-node115-evm-action-product 6 bytes 4802
+source collect.py:RE-010-node115-evm-handlers 10 bytes 1495
+source collect.py:RE-010-node115-fallible-handlers 2 bytes 258
+source collect.py:RE-010-node115-fixed-range-42009d0 1 bytes 126
+source collect.py:RE-010-node115-forward-and-amount-handlers 6 bytes 3816
+source collect.py:RE-010-node115-gated-transfer-handler 1 bytes 495
+source collect.py:RE-010-node115-hip3-transfer-processors 3 bytes 1650
+source collect.py:RE-010-node115-link-admission-pair 2 bytes 4412
+source collect.py:RE-010-node115-link-membership 3 bytes 1275
+source collect.py:RE-010-node115-link-request 1 bytes 1069
+source collect.py:RE-010-node115-liquidation-drop 2 bytes 260
+source collect.py:RE-010-node115-margin-handlers 4 bytes 1346
+source collect.py:RE-010-node115-name-length-5342d80 1 bytes 173
+source collect.py:RE-010-node115-name-stamp-532ebc0 1 bytes 181
+source collect.py:RE-010-node115-nested-group-selection 17 bytes 5607
+source collect.py:RE-010-node115-option-and-vote-handlers 6 bytes 3234
+source collect.py:RE-010-node115-order-batch-and-validator-vote 6 bytes 4590
+source collect.py:RE-010-node115-outcome-deploy-processors 3 bytes 2838
+source collect.py:RE-010-node115-pair-clone-handlers 3 bytes 1263
+source collect.py:RE-010-node115-reassess-central 2 bytes 628
+source collect.py:RE-010-node115-reassess-rows 1 bytes 275
+source collect.py:RE-010-node115-recording-copies 16 bytes 4409
+source collect.py:RE-010-node115-recording-copies-2 6 bytes 2515
+source collect.py:RE-010-node115-recording-copies-3 38 bytes 11999
+source collect.py:RE-010-node115-recording-key-pair 2 bytes 1746
+source collect.py:RE-010-node115-reference-admission-pair 2 bytes 4152
+source collect.py:RE-010-node115-request-builders 9 bytes 4317
+source collect.py:RE-010-node115-request-wrappers-2 5 bytes 1629
+source collect.py:RE-010-node115-result-wrap-handlers 3 bytes 624
+source collect.py:RE-010-node115-router-request-wrappers 23 bytes 4641
+source collect.py:RE-010-node115-selection-collectors 18 bytes 6313
+source collect.py:RE-010-node115-selector-limits 15 bytes 1521
+source collect.py:RE-010-node115-special-addresses 2 bytes 1515
+source collect.py:RE-010-node115-spot-deploy-optional 3 bytes 2169
+source collect.py:RE-010-node115-spot-token-spec 2 bytes 744
+source collect.py:RE-010-node115-sub-spot-processors 3 bytes 1848
+source collect.py:RE-010-node115-timed-recording-routers-and-admission 5 bytes 8307
+source collect.py:RE-010-node115-timed-router-second-instance 1 bytes 4297
+source collect.py:RE-010-node115-token-keys-58693a0 2 bytes 166
+source collect.py:RE-010-node115-transfer-handlers 2 bytes 773
+source collect.py:RE-010-node115-user-entry-handlers 3 bytes 1602
+source collect.py:RE-010-node115-venue-name-handlers 3 bytes 1398
+source collect.py:RE-010-node115-zero-set-direct 3 bytes 387
+open no-record 4 bytes 1819
+open not-built 57 bytes 18468
+registry drift since ledger: added 0 removed 0
+ledger.py: OK
+$ python3 ledger.py
+windows 733 bytes 696755
+status call-site-ranges 1 bytes 4297
+status cfa-and-table 2 bytes 5328
+status equal 639 bytes 645017
+status open 61 bytes 20287
+status padding 30 bytes 21826
+source - 61 bytes 20287
+source RE-002-node115-unwind-comparison 46 bytes 37726
+source RE-010-node115-dispatch-unwind 83 bytes 113559
+source RE-010-node115-wrapper-unwind 180 bytes 371988
+source collect.py:RE-001-node115-state-reply-fields 5 bytes 1189
+source collect.py:RE-001-node115-success-data-fields 4 bytes 896
+source collect.py:RE-010-i3924-action-dispatch-admission-keys-wave1 23 bytes 2812
+source collect.py:RE-010-i3924-action-dispatch-perp-coin-parsers-wave4 9 bytes 3801
+source collect.py:RE-010-i3924-delayed-action-rmp-serialize 2 bytes 1021
+source collect.py:RE-010-node115-approve-agent-entry 3 bytes 3330
+source collect.py:RE-010-node115-asset-key-try-fold 15 bytes 6663
+source collect.py:RE-010-node115-asset-keys-285c210 2 bytes 450
+source collect.py:RE-010-node115-batch-and-link-handlers 10 bytes 4019
+source collect.py:RE-010-node115-callers-and-handler-twins-wave3 5 bytes 5845
+source collect.py:RE-010-node115-cancel-batches 6 bytes 2022
+source collect.py:RE-010-node115-cancel-oid-conversion 2 bytes 619
+source collect.py:RE-010-node115-class-gated-wrappers 16 bytes 6466
+source collect.py:RE-010-node115-deploy-admission 2 bytes 1300
+source collect.py:RE-010-node115-deposit-vote-entry 3 bytes 2436
+source collect.py:RE-010-node115-dispatch-spot-pairs 3 bytes 924
+source collect.py:RE-010-node115-event-log-callers 6 bytes 2537
+source collect.py:RE-010-node115-evm-action-product 6 bytes 4802
+source collect.py:RE-010-node115-evm-handlers 10 bytes 1495
+source collect.py:RE-010-node115-fallible-handlers 2 bytes 258
+source collect.py:RE-010-node115-fixed-range-42009d0 1 bytes 126
+source collect.py:RE-010-node115-forward-and-amount-handlers 6 bytes 3816
+source collect.py:RE-010-node115-gated-transfer-handler 1 bytes 495
+source collect.py:RE-010-node115-hip3-transfer-processors 3 bytes 1650
+source collect.py:RE-010-node115-link-admission-pair 2 bytes 4412
+source collect.py:RE-010-node115-link-membership 3 bytes 1275
+source collect.py:RE-010-node115-link-request 1 bytes 1069
+source collect.py:RE-010-node115-liquidation-drop 2 bytes 260
+source collect.py:RE-010-node115-margin-handlers 4 bytes 1346
+source collect.py:RE-010-node115-name-length-5342d80 1 bytes 173
+source collect.py:RE-010-node115-name-stamp-532ebc0 1 bytes 181
+source collect.py:RE-010-node115-nested-group-selection 17 bytes 5607
+source collect.py:RE-010-node115-option-and-vote-handlers 6 bytes 3234
+source collect.py:RE-010-node115-order-batch-and-validator-vote 6 bytes 4590
+source collect.py:RE-010-node115-outcome-deploy-processors 3 bytes 2838
+source collect.py:RE-010-node115-pair-clone-handlers 3 bytes 1263
+source collect.py:RE-010-node115-reassess-central 2 bytes 628
+source collect.py:RE-010-node115-reassess-rows 1 bytes 275
+source collect.py:RE-010-node115-recording-copies 16 bytes 4409
+source collect.py:RE-010-node115-recording-copies-2 6 bytes 2515
+source collect.py:RE-010-node115-recording-copies-3 38 bytes 11999
+source collect.py:RE-010-node115-recording-key-pair 2 bytes 1746
+source collect.py:RE-010-node115-reference-admission-pair 2 bytes 4152
+source collect.py:RE-010-node115-request-builders 9 bytes 4317
+source collect.py:RE-010-node115-request-wrappers-2 5 bytes 1629
+source collect.py:RE-010-node115-result-wrap-handlers 3 bytes 624
+source collect.py:RE-010-node115-router-request-wrappers 23 bytes 4641
+source collect.py:RE-010-node115-selection-collectors 18 bytes 6313
+source collect.py:RE-010-node115-selector-limits 15 bytes 1521
+source collect.py:RE-010-node115-special-addresses 2 bytes 1515
+source collect.py:RE-010-node115-spot-deploy-optional 3 bytes 2169
+source collect.py:RE-010-node115-spot-token-spec 2 bytes 744
+source collect.py:RE-010-node115-sub-spot-processors 3 bytes 1848
+source collect.py:RE-010-node115-timed-recording-routers-and-admission 5 bytes 8307
+source collect.py:RE-010-node115-timed-router-second-instance 1 bytes 4297
+source collect.py:RE-010-node115-token-keys-58693a0 2 bytes 166
+source collect.py:RE-010-node115-transfer-handlers 2 bytes 773
+source collect.py:RE-010-node115-user-entry-handlers 3 bytes 1602
+source collect.py:RE-010-node115-venue-name-handlers 3 bytes 1398
+source collect.py:RE-010-node115-zero-set-direct 3 bytes 387
+open no-record 4 bytes 1819
+open not-built 57 bytes 18468
+registry drift since ledger: added 0 removed 0
+ledger.py: OK

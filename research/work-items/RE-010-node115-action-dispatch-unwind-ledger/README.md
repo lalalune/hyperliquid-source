@@ -16,8 +16,9 @@ its shards, dependency-tagged ones included) and looks its start up in four sour
   must both match the window.
 - [RE-010-node115-wrapper-unwind](../RE-010-node115-wrapper-unwind/README.md) frames.json: 180 wrapper frames,
   equal or padding.
-- [objects.tsv](objects.tsv), written by [collect.py](collect.py): for the 56 packets in [packets.txt](packets.txt)
-  (open action-dispatch packets whose verify.py compiles in a temporary directory), collect.py runs that verify.py with
+- [objects.tsv](objects.tsv), written by [collect.py](collect.py): for the 78 packets in [packets.txt](packets.txt)
+  (open action-dispatch packets whose verify.py, or the script the line names, such as census.py, compiles in a
+  temporary directory), collect.py runs that script with
   its rebuild flag (never --write; packets that call another packet's main() take that one's --rebuild), keeps the directory, copies every ELF relocatable object out of it and passes them
   to the survey's own compare.py (Ledger.add_objects, a separate ledger in work/action-dispatch-unwind). That code
   binds a compiled function only where its body equals a registered window outside relocation fields, then compares
@@ -32,15 +33,15 @@ it reports registry windows added or removed since, without failing.
 
 | Status | Windows | Text bytes |
 | --- | ---: | ---: |
-| Unwind record equal | 564 | 602,416 |
-| Equal except end-of-object padding | 31 | 21,881 |
+| Unwind record equal | 639 | 645,017 |
+| Equal except end-of-object padding | 30 | 21,826 |
 | Compared, differs (call-site-ranges 1, cfa-and-table 2) | 3 | 9,625 |
-| No compared unwind record | 135 | 62,833 |
+| No compared unwind record | 61 | 20,287 |
 | **All action-dispatch windows** | **733** | **696,755** |
 
 Equal or padding by source: bulk survey 46 windows (37,726 B), dispatch-unwind 83 (113,559 B; of its other 22 records,
 20 are equal in the survey too and 2 are windows of other components now), wrapper-unwind 180 (371,988 B, 5 padding),
-collect.py 289 (110,649 B, from 39 of the 56 packets).
+collect.py 363 (153,195 B, from 60 of the 78 packets).
 
 The 3 differing windows are router copies: timed-second 0x55faa80 (call-site-ranges) and the outer routers 0x54a2f90 /
 0x54a3a00 (cfa-and-table). Their only compiled candidate is the roots::dispatch probe of
@@ -49,8 +50,16 @@ matches outside relocations but whose cleanup is not the node's. The sibling rou
 get the same differing candidate from that probe and an equal record from dispatch-unwind or the survey.
 
 Open: 57 windows (18,468 B) whose packet no source built (not-built in the survey and not in packets.txt, mostly
-packets that fill relocation fields from #115 or reuse a body compiled elsewhere, such as relocations-wave1), and 78
-(44,365 B) that the survey does not list (no-record).
+packets that fill relocation fields from #115 or reuse a body compiled elsewhere, such as relocations-wave1), and 4
+(1,819 B) that the survey does not list and no listed packet compiles (no-record: 0x2cfe960 l1-direct-link,
+0x557dbc0 recording-endpoints, 0x58c1ac0 evm-keys-recording, 0x59d9bb0 recording-spot-keys).
+
+2026-12-19 extension: 22 packets built by census.py were added (20 with their default run, state-reply-fields and
+success-data-fields with --build into work/action-dispatch-unwind/keep/target). They closed 74 of the 78 no-record
+windows (72 equal, 2 padding), and 3 padding windows became equal with a candidate from nested-group-selection (see
+the last sections of offline.log). state-reply-fields and success-data-fields exit 1 on their own census.json check:
+the regenerated census differs from the committed one only in mangled symbol hashes (bodies.bin is equal and every
+compared byte count is unchanged), so their windows still reproduce; the unwind comparison binds by body equality.
 
 Separate finding from the collect.py run (each verifier's raw log goes to work/action-dispatch-unwind/logs; exit codes
 are in offline.log): 10 verifiers exit non-zero under their rebuild flag on this host: evm-handlers, user-abstraction,
@@ -65,7 +74,7 @@ packet check cannot make a record equal.
 
 ## Inference and next step
 
-The only differing records come from a model probe, so no real action-dispatch function is known to differ. The 135
+The only differing records come from a model probe, so no real action-dispatch function is known to differ. The 61
 open windows were never compared; they are not evidence of a difference. Next: give the open relocation-placement
 windows a compiled source (the packet that compiled each body), and check the
 six failing rebuilds other than the four symbol-suffix ones.
