@@ -1,0 +1,24 @@
+$ python3 tools/artifacts.py verify (node 115 lines)
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+
+$ python3 -B research/work-items/RE-011-i3918-corewriter-parser-emulation/emulate.py
+cases 560, halts 0, pushed 286
+frame/word model agrees on 369 of 555; 186 model-accepted cases are refused after decoding
+action id -> first element byte: 1:94 2:b2 3:a8 4:c4 5:c3 6:bf 7:c1 8:c9 9:87 10:89 11:8a 12:cc 13:cd 15:be 16:d3 17:d5
+control version-imm-2 (0x38bf50b=0x02): 2 of 2 outcomes changed
+control action-bound-0f (0x38bf518=0x0f): 2 of 2 outcomes changed
+control scaled-bound-plus1 (0x38bfd4b=0xcd): 1 of 1 outcomes changed
+
+$ (cd src/evm && cargo +1.95.0 test --offline --locked)  [rustc 1.95.0]
+     Running tests/core_writer_parser_115.rs (work/target/debug/deps/core_writer_parser_115-d2c0b9ca28a7dd99)
+
+running 2 tests
+test core_writer_value_rules_boundaries ... ok
+test core_writer_parser_outcomes_match_node115_emulation ... ok
+all evm test binaries: 117 passed, 0 failed
+
+$ python3 -m unittest <163 tests of the tests/*.py files that import tools/x86_115.py>  (after the interpreter change)
+Ran 163 tests in 303.712s
+OK
