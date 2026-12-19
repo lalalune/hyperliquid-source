@@ -148,6 +148,31 @@ def main():
     check(byte_getter(ByteSource(0, 0, bytearray(b"\x41"), 0x77)) == 0x41,
           "exact bytearray vector still reads its first byte")
 
+    # Exact source only: a ByteSource subclass spelling its
+    # fields through properties returned a byte that is in
+    # neither the vector nor the default slot.
+    class LyingSource(ByteSource):
+        @property
+        def flag(self):
+            return 0
+
+        @flag.setter
+        def flag(self, value):
+            pass
+
+        @property
+        def vector(self):
+            return b"\x99"
+
+        @vector.setter
+        def vector(self, value):
+            pass
+
+    expect_raises(lambda: byte_getter(LyingSource(1, 0, b"\x41", 0x77)),
+                  "subclass source raises")
+    check(byte_getter(ByteSource(1, 0, b"\x41", 0x77)) == 0,
+          "exact source still reads the selector arm")
+
     print("%d checks pass" % CHECKS[0])
 
 
