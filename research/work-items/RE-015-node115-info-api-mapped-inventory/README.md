@@ -23,22 +23,22 @@ This packet unifies all binary-backed `info-api` inventories directly against ra
 | Metric | Count |
 | --- | ---: |
 | Legacy closure Location FDEs (`RE-015-node115-info-api-closure`) | 131 |
-| Live registered `info-api` byte-windows (`0` extent mismatches) | 481 (`202,104 B`) |
+| Live registered `info-api` byte-windows (`0` extent mismatches) | 578 (`281,187 B`) |
 | Dispatcher-map FDEs (`0x29738e0`, `0x29ebca0`, 53 vtables) | 79 |
 | Query-chain FDEs (outer/inner polls, locked wrappers, timed closures) | 184 |
 | State-pointer reader FDEs | 21 |
 | `InfoResponse::serialize` wrapper / inner serializer FDEs (`0x2f00c30`, 55 jt entries) | 53 / 53 |
 | `src/`-cited FDEs across 7 crate paths | 80 |
-| Strictly `info-api`-bracketed residual `.eh_frame` FDEs | 40 |
-| **Unified `info-api`-owned `.eh_frame` FDEs** | **621 (`496,151 B`)** |
-| Owned non-panicking FDEs (outside 131 panic-Location FDEs) | 490 |
+| Strictly `info-api`-bracketed residual `.eh_frame` FDEs | 23 |
+| **Unified `info-api`-owned `.eh_frame` FDEs** | **675 (`510,335 B`)** |
+| Owned non-panicking FDEs (outside 131 panic-Location FDEs) | 544 |
 | Sibling-owned FDEs cleanly excluded (`registered_elsewhere`) | 89 (`124,565 B`) |
-| Total inventory rows (`inventory.tsv`) | 710 |
+| Total inventory rows (`inventory.tsv`) | 764 |
 | Verified `.data.rel.ro` Locations / `InfoRequest` variants | 43/43 / 55/55 |
 | Verified `.rodata` literals / `.text` instruction anchors | 14/14 / 4/4 |
 | Verified `.rodata` jump tables (`0x5f45d0`, `0x5fff80`, `0x600060`, `0x600a70`, `0x642598`) | 5/5 (277 entries) |
-| Static `E8` call edges internal to owned set | 254 |
-| Distinct uncompared outbound `E8` callees | 167 |
+| Static `E8` call edges internal to owned set | 279 |
+| Distinct uncompared outbound `E8` callees | 119 |
 
 `registered_elsewhere` partition (`89` FDEs, excluded from `info-api` ownership): `foundation: 68`, `dex-registry: 9`, `exchange: 4`, `fees: 3`, `risk: 3`, `assets: 1`, `staking: 1`.
 
@@ -59,6 +59,13 @@ this rerun; that is the cause of the failure, not a change in #115.
 A later rerun at `5cb229b14d` failed the same way on one window, `0x2f162c0` (468 B), registered by `e6d52396a7`
 (info reply selector). `--generate` now gives 481 registered windows (`202,104 B`), 621 owned FDEs (`496,151 B`,
 490 non-panicking), 89 registered elsewhere and 710 rows; `--self-test` still rejects all seven corruption checks.
+
+On 18 December the check failed on three windows registered by the copy job: `0x2ed96d0`, `0x3dd4ec0`, `0x57cdcf0`.
+`--generate` now gives 578 registered windows (`281,187 B`), 675 owned FDEs (`510,335 B`, 544 non-panicking),
+89 registered elsewhere and 764 rows (offline.log). The table above shows these values. The owner table
+(RE-001-node115-function-owners) names `0x3dd4ec0` an l1-shared lead (one first-party caller) and leaves `0x57cdcf0`
+unknown; both inherited info-api from their source windows, so this inventory counts them only because they are
+registered under info-api.
 
 ## Reproduce & Verify
 
