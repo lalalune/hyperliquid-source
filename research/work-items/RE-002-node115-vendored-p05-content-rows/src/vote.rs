@@ -149,6 +149,42 @@ pub enum BridgeFlags {
     Other(bool),
 }
 
+/// The same variants with 21-byte rows (stand-in key and value).
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub enum BridgeAddressFlags {
+    #[serde(rename = "l")]
+    Account { a: Address },
+    #[serde(rename = "L")]
+    Flag(bool),
+    #[serde(rename = "i")]
+    Rows(L1Map<Address, bool>),
+    #[serde(rename = "d")]
+    D,
+    #[serde(rename = "b")]
+    B,
+    #[serde(rename = "o")]
+    Other(bool),
+}
+
+/// The same variants with 33-byte rows (stand-in key and value).
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub enum BridgeHashFlags {
+    #[serde(rename = "l")]
+    Account { a: Address },
+    #[serde(rename = "L")]
+    Flag(bool),
+    #[serde(rename = "i")]
+    Rows(L1Map<Hash, bool>),
+    #[serde(rename = "d")]
+    D,
+    #[serde(rename = "b")]
+    B,
+    #[serde(rename = "o")]
+    Other(bool),
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Hip3CrossMarginTradingMode {
@@ -516,6 +552,8 @@ pub enum VoteGlobalAction {
     AA(bool),
     BB(BridgeChange),
     BF(BridgeFlags),
+    BA(BridgeAddressFlags),
+    BH(BridgeHashFlags),
     CC(bool),
     DD(SetBole),
     EE(bool),
