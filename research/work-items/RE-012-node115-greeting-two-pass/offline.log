@@ -1,0 +1,137 @@
+$ python3 -B rebuild.py --build DIR --write   (DIR=$TMPDIR/gb5)
+registered 1 windows, 232 bytes
+$ python3 -B rebuild.py --build DIR   (second, independent DIR=$TMPDIR/gb6)
+build reproduces the stored result
+$ python3 -B rebuild.py --callees
+{"bytes": 232, "callees_equal_size": 1, "callees_other_size": 1, "callees_unsized": 3, "functions": 1, "literal_operands_equal": 0, "raw_equal_bytes": 209}
+negative controls rejected: 5
+0x232b9b0 232 units12 _ZN12bincode_fork3enc18encode_sized_value
+    _rjem_malloc None -> 0x6355830 194 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc
+    _ZN51_$LT$$RF$T$u20$as$u20$bincode_fork..enc..Encode$GT$6encode 257 -> 0x2cd8270 248 no window
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 21 -> 0x141e264 21 rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    _Unwind_Resume None -> 0x63f0a50 None no window
+$ python3 strings check (artifacts/node/115/hl-node)
+b'allocation failed' first offset None context b''
+b'size overflow' first offset 0x45b82e context b'valid `Allow` headersize overflows MAX_SIZE0called'
+b'encoded size exceeds usize' first offset None context b''
+$ disassemble 0x58228f7 0x5822905
+58228f7: lea rdi, [rip + 0xc8e5f2] ; 0x64b0ef0[.data.rel.ro] -> 0x439c31 
+58228fe: call qword ptr [rip + 0xcbcc1c] ; 0x64df520[.got] -> 0x1681da0 rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core3num14overflow_panic3add
+5822904: int3 
+$ disassemble 0x2cd82d2 0x2cd82fd
+2cd82d2: lea rdi, [rdx + 0x10]
+2cd82d6: mov r14, rdx
+2cd82d9: mov edx, 1
+2cd82de: mov ecx, 1
+2cd82e3: mov r8d, 1
+2cd82e9: mov r15, rax
+2cd82ec: call 0x231e050 ; 0x231e050 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82
+2cd82f1: mov rax, r15
+2cd82f4: mov rdx, r14
+2cd82f7: mov rsi, qword ptr [r14 + 0x20]
+2cd82fb: jmp 0x2cd828a ; 0x2cd828a 
+$ disassemble 0x232b9c7 0x232b9db
+232b9c7: mov edi, 3
+232b9cc: call qword ptr [rip + 0x41b3aae] ; 0x64df480[.got] -> 0x6355830 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc
+232b9d2: test rax, rax
+232b9d5: je 0x232ba66
+$ cross-check: other packets that build src/bincode-fork with default features, rebuilt after this change
+$ python3 -B research/work-items/RE-012-node115-transport-shared-encode/rebuild.py --target-dir DIR
+RE-012-node115-transport-shared-encode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x2700cc0 0x2701045
+object raw 706 placed {'bytes': 901, 'raw_equal_bytes': 901, 'relocation_bytes': 0, 'non_relocation_bytes': 901, 'equal_non_relocation_bytes': 901, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets
+$ python3 -B research/work-items/RE-012-node115-transport-message-encode/rebuild.py --target-dir DIR
+object raw 705 placed {'bytes': 901, 'raw_equal_bytes': 901, 'relocation_bytes': 0, 'non_relocation_bytes': 901, 'equal_non_relocation_bytes': 901, 'raw_equal':
+object raw 705 placed {'bytes': 901, 'raw_equal_bytes': 901, 'relocation_bytes': 0, 'non_relocation_bytes': 901, 'equal_non_relocation_bytes': 901, 'raw_equal':
+object raw 705 placed {'bytes': 901, 'raw_equal_bytes': 901, 'relocation_bytes': 0, 'non_relocation_bytes': 901, 'equal_non_relocation_bytes': 901, 'raw_equal':
+object raw None placed {'bytes': 383, 'raw_equal_bytes': 383, 'relocation_bytes': 0, 'non_relocation_bytes': 383, 'equal_non_relocation_bytes': 383, 'raw_equal'
+$ negative result: compiled <&TcpGreeting as Encode>::encode against 0x2cd8270 (normalised instructions, unified diff target vs mine)
+mine 257 72 target 79 equal-ins 20
+--- target
++++ mine
+@@ -6,23 +6,23 @@
+ mov rax, rdi
+-mov rbx, qword ptr [rsi]
+-movzx ebp, byte ptr [rbx]
+-mov rsi, qword ptr [rdx + 0x20]
+-cmp qword ptr [rdx + 0x10], rsi
++mov rcx, qword ptr [rsi]
++movzx ebp, byte ptr [rcx]
++movzx ebx, byte ptr [rcx + 1]
++mov rsi, qword ptr [rdx + 0x10]
++mov r9, qword ptr [rdx + 0x20]
++cmp rsi, r9
+ je X
+ mov rcx, qword ptr [rdx + 0x18]
+-mov byte ptr [rcx + rsi], bpl
+-inc rsi
+-mov qword ptr [rdx + 0x20], rsi
+-movzx ebx, byte ptr [rbx + 1]
+-mov r9, qword ptr [rdx + 0x10]
+-cmp r9, rsi
++mov byte ptr [rcx + r9], bpl
++inc r9
++mov qword ptr [rdx + 0x20], r9
++cmp rsi, r9
+ je X
+-mov byte ptr [rcx + rsi], bl
+-inc rsi
+-mov qword ptr [rdx + 0x20], rsi
+-cmp r9, rsi
++mov byte ptr [rcx + r9], bl
++inc r9
++mov qword ptr [rdx + 0x20], r9
++cmp rsi, r9
+ je X
+-mov byte ptr [rcx + rsi], 0
+-inc rsi
+-mov qword ptr [rdx + 0x20], rsi
++mov byte ptr [rcx + r9], 0
++inc r9
++mov qword ptr [rdx + 0x20], r9
+ mov qword ptr [rax], 8
+@@ -39,2 +39,3 @@
+ mov r8d, 1
++mov rsi, r9
+ mov r15, rax
+@@ -43,3 +44,4 @@
+ mov rdx, r14
+-mov rsi, qword ptr [r14 + 0x20]
++mov rsi, qword ptr [r14 + 0x10]
++mov r9, qword ptr [r14 + 0x20]
+ jmp X
+@@ -54,4 +56,4 @@
+ mov rdx, r14
+-mov rsi, qword ptr [r14 + 0x20]
+-mov r9, qword ptr [r14 + 0x10]
++mov r9, qword ptr [r14 + 0x20]
++mov rsi, qword ptr [r14 + 0x10]
+ mov rcx, qword ptr [r14 + 0x18]
+@@ -63,3 +65,2 @@
+ mov r8d, 1
+-mov rsi, r9
+ mov r14, rax
+@@ -69,11 +70,3 @@
+ mov rcx, qword ptr [rbx + 0x18]
+-mov rsi, qword ptr [rbx + 0x20]
++mov r9, qword ptr [rbx + 0x20]
+ jmp X
+-int3 
+-int3 
+-int3 
+-int3 
+-int3 
+-int3 
+-int3 
+-int3 
+$ cargo test --offline --no-fail-fast (src/bincode-fork, default features)
+      1 test result_diagnostics_and_units ... ok
+      1 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     19 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     12 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      3 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

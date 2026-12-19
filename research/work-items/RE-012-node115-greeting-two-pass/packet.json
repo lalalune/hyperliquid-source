@@ -1,0 +1,22 @@
+{
+ "id": "transport-p01-greeting",
+ "configurations": [
+  {
+   "name": "units12",
+   "units": 12
+  }
+ ],
+ "rules": [
+  {
+   "symbol": "bincode_fork3enc18encode_sized_value",
+   "label": "bincode-fork encode_sized_value::<&TcpGreeting> two-pass encoder (TcpGreeting typed write)",
+   "component": "transport"
+  },
+  {
+   "symbol": "LT.*RF.*T.*bincode_fork..enc..Encode.*6encode",
+   "label": "<&TcpGreeting as bincode_fork::Encode>::encode, VecWriter",
+   "component": "transport"
+  }
+ ],
+ "withheld": {}
+}

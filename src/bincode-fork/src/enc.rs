@@ -50,7 +50,7 @@ impl VecWriter {
     }
 }
 
-impl Writer for VecWriter {
+#[cfg(not(feature = "node115-writers"))] impl Writer for VecWriter {
     fn write(&mut self, bytes: &[u8]) -> Result<(), EncodeError> {
         self.inner
             .try_reserve(bytes.len())
@@ -111,7 +111,7 @@ impl SizeWriter {
     }
 }
 
-impl Writer for SizeWriter {
+#[cfg(not(feature = "node115-writers"))] impl Writer for SizeWriter {
     fn write(&mut self, bytes: &[u8]) -> Result<(), EncodeError> {
         let next = self
             .bytes_written
@@ -1049,4 +1049,57 @@ impl Encode for crate::de::ReplayWire {
             }
         }
     }
+}
+
+// Writers as node #115 has them, behind the opt-in `node115-writers` feature. The
+// default writers above stay as they are because existing packet rebuilds were
+// matched against them. In #115 the counter is a plain checked `+=` that panics
+// on overflow (0x5822850 calls core::num::overflow_panic::add at 0x58228fe;
+// z_forks/bincode-fork/src/enc/write.rs:78:9), and Vec growth is infallible
+// (0x2cd8270 calls RawVecInner::reserve::do_reserve_and_handle). Neither writer
+// returns an EncodeError, and the strings "size overflow" and "allocation failed"
+// do not occur in #115.
+#[cfg(feature = "node115-writers")]
+impl Writer for VecWriter {
+    fn write(&mut self, bytes: &[u8]) -> Result<(), EncodeError> {
+        self.inner.extend_from_slice(bytes);
+        Ok(())
+    }
+}
+
+#[cfg(feature = "node115-writers")]
+impl Writer for SizeWriter {
+    fn write(&mut self, bytes: &[u8]) -> Result<(), EncodeError> {
+        self.bytes_written += bytes.len() as u64;
+        Ok(())
+    }
+}
+
+/// Two-pass encoding of a value passed by value, usually a reference, so that
+/// `value.encode` borrows the callee copy. #115 0x232b9b0 (`&TcpGreeting`)
+/// spills the incoming pointer and passes the slot to the out-of-line
+/// `<&T as Encode>::encode` 0x2cd8270; `encode_to_vec_sized` takes `&E` instead.
+#[inline]
+pub fn encode_to_vec_sized_value<E: Encode>(
+    value: E,
+    config: Configuration,
+) -> Result<Vec<u8>, EncodeError> {
+    encode_sized_value(value, config.into())
+}
+
+fn encode_sized_value<E: Encode>(value: E, config: EncoderConfig) -> Result<Vec<u8>, EncodeError> {
+    let size = {
+        let mut measure = EncoderImpl {
+            writer: SizeWriter::new(),
+            config,
+        };
+        value.encode(&mut measure)?;
+        measure.into_writer().bytes_written
+    };
+    let mut encoder = EncoderImpl {
+        writer: VecWriter::with_capacity(size as usize),
+        config,
+    };
+    value.encode(&mut encoder)?;
+    Ok(encoder.into_writer().into_inner())
 }
