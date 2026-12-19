@@ -193,6 +193,26 @@ def test_non_plain_shapes_rejected():
 
 
 
+def test_exact_documented_key_sets():
+    # Extra keys beside the documented aggregate/member/outer shapes
+    # refuse; groups stays unread (and may be absent) at count <= 0.
+    for bad in (lambda: aggregate_sum(
+                    {"count": 1, "groups": [[5]], "extra": 1}),
+                lambda: forwarding_stub(
+                    {"field30": {"count": 0}, "extra": 1}),
+                lambda: aggregate_sum_getter(
+                    {"field788": {"field30": {"count": 0}},
+                     "extra": 1}, [None])):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("extra key accepted")
+    assert aggregate_sum({"count": 0}) == 0
+
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
