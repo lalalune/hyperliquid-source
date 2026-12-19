@@ -131,5 +131,40 @@ class FourSlotCopyTests(unittest.TestCase):
                                  len(bytes.fromhex(self.record['window']['padding_hex']))))
 
 
+
+
+class FourSlotExactShapesTests(unittest.TestCase):
+    def test_exact_slot_list_and_source_buffer(self):
+        slots = [bytes([i]) * 32 for i in range(5)]
+
+        class SubList(list):
+            pass
+
+        class SubBytes(bytes):
+            pass
+
+        class SubBytearray(bytearray):
+            pass
+
+        for bad in (tuple(slots), SubList(slots), "slots",
+                    {i: slot for i, slot in enumerate(slots)},
+                    (slot for slot in slots)):
+            with self.assertRaises(ValueError):
+                subject.model(4, bad)
+        for bad_source in (SubBytes(b'\x00' * 32),
+                           SubBytearray(b'\x00' * 32)):
+            with self.assertRaises(ValueError):
+                subject.model(4, [bad_source] + slots[1:])
+        body = b''.join(bytes.fromhex(raw) for raw, _ in subject.FORMS)
+        with self.assertRaises(ValueError):
+            subject.decode(SubBytes(body))
+        # Exact shapes still copy, and unread slots hold anything.
+        status, updated, result = subject.model(
+            4, [bytearray(b'\x07' * 32), 'unread', None, object(),
+                None])
+        self.assertEqual((status, updated), (0, 5))
+        self.assertEqual(result[4], b'\x07' * 32)
+
+
 if __name__ == '__main__':
     unittest.main()
