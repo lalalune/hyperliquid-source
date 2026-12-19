@@ -51,7 +51,11 @@ def _is_null_pointer(value):
 
 def _qword(name, value):
     """Read a size/capacity field at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only, like bool: an int subclass can override
+    # __and__ and lie about the masked qword (e.g. report a
+    # 3-byte source size as 0), so refuse it instead of letting
+    # the spelling drive the copy/allocation.
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
