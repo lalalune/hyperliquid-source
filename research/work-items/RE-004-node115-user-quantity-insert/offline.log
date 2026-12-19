@@ -1,0 +1,34 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+4ac27726fe95adf1bc3f0aeae4bc02bd4cad79915b3f577e85f0af50e26c0df7  research/work-items/RE-004-node115-user-quantity-credit/probe.rs
+52b2ed10ff10d1b3ddec107656bbde5f1c41ef127017ec2d0189901ea2fc454c  research/work-items/RE-004-node115-user-quantity-credit/main.rs
+5c689cbd3798bdebfd5bc6db3d5672e9e8c4531f8c78734ff309412e6b2e0c6f  research/work-items/RE-004-node115-user-quantity-credit/compare.py
+d471590169fd95e5ca39bd0d3d90a1fba691af43f099dc4123941b174d3f1684  research/work-items/RE-008-node115-l1map-entry-layouts/l1map.rs
+ec6bd97438585c9b137993a022887dabb9d0556bac1214d8682588b6448c5187  research/work-items/RE-004-node115-perp-twap-trigger/census.py
+c1b398a73fd8d28275ccded115eb6bd545dac94850598ead7af8dc93ada0f300  map.rs
+c5df5ed619cb8196c09c5b0b7842923ad2c6bb8bd78372755cf624c723882f86  probe.rs
+
+running 4 tests
+test map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test map::tests::small_and_large_entry_operations_match ... ok
+test tests::admission_only_on_miss ... ok
+test tests::two_promotions_and_saturation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+census.json b14f2e9f823050509040107114a99afe17d21179203cd1d12caa2b3232e9a01d
+bodies.bin 7b55804d7bd9d6ebcb2a949c391cceec89be094c5bb5a6abc3adfe185798c2d3
+0x3bfac10 618/682 raw, 17 RELAs, 0 residual. Two builds agree.
+rejected 692 byte direct variant, 682 bit edits and 17 destination shifts
+0x3cd5840 979 984 residual unaligned
+0x3710500 278 393 residual unaligned
+0x4548730 296 296 residual 0
+0x3cd0da0 979 995 residual unaligned
+0x3f14f20 345 206 residual unaligned
