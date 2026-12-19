@@ -1,0 +1,29 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+two builds agree {'total': 18, 'zr': 7, 'zplr': 11, 'cfa_exact': 18, 'lsda_exact': 11, 'code_bytes': 6669, 'cfa_bytes': 646, 'lsda_bytes': 307}
+8 CGUs {'0x2702800': 855, '0x2707930': 351, '0x2cf04a0': 741, '0x2dd27c0': 445}
+0x2702800 856 raw 817 fixed 812 fields 11
+0x2707930 353 raw 327 fixed 325 fields 7
+0x2cf04a0 741 raw 695 fixed 693 fields 12
+0x2dd27c0 445 raw 409 fixed 409 fields 9
+0x29356c0 228 raw 222 fixed 220 fields 2
+0x2784440 232 raw 208 fixed 208 fields 6
+0x2781da0 190 raw 172 fixed 170 fields 5
+0x2db0090 289 raw 261 fixed 261 fields 7
+0x2318720 312 raw 312 fixed 312 fields 0
+0x2777090 39 raw 31 fixed 31 fields 2
+0x2e064e0 232 raw 208 fixed 208 fields 6
+0x2cd7d20 102 raw 102 fixed 102 fields 0
+0x2447f90 938 raw 906 fixed 906 fields 8
+0x246e3a0 139 raw 135 fixed 135 fields 1
+0x2474d20 845 raw 821 fixed 821 fields 6
+0x24ce380 334 raw 302 fixed 302 fields 8
+0x26c6ef0 257 raw 253 fixed 253 fields 1
+0x2488570 137 raw 129 fixed 129 fields 2
+distinct starts, object hashes, raw bodies 18 17 2
+raw fixed fields 6310 6297 93
+rejected placements {'0x232cb60': [['0x2dd27c0', 26]], '0x232d520': [['0x2702800', 191]]}
+rejected placements {'0x2784440': [['0x2cf04a0', 705], ['0x2cf04a0', 723]], '0x2e064e0': [['0x2702800', 645], ['0x2781da0', 15]]}
+rejected placements {'0x239f350': [['0x2db0090', 105]], '0x23a87b0': [['0x2dd27c0', 170]]}
+mismatched children [('0x232cb60', 562, 547), ('0x232b4e0', 564, 885), ('0x232d520', 562, 547), ('0x239f350', 658, 384), ('0x2cd7ac0', 224, 229), ('0x23a87b0', 658, 384)]
+byte and frame controls (408, 6)
+records.json c94dcf2afaf63d54456b7358561689ca8c667082c7a558dfe85275e193436e70
