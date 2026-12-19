@@ -174,6 +174,24 @@ def test_array_pointer_read_at_qword_width():
         pass
     assert obj.vptr is None
 
+def test_exact_object_refuses_lying_subclass():
+    class Lying(Object):
+        @property
+        def array(self):
+            return None
+        @array.setter
+        def array(self, value):
+            pass
+    for fn in (destroy, deleting_destroy):
+        events = []
+        try:
+            fn(Lying(array="arr", member="m"), events, _member_stub)
+            raise AssertionError("lying Object did not raise")
+        except ValueError:
+            pass
+        assert events == []
+
+
 def _run():
     tests = [
         test_base_installs_vptr,
@@ -188,6 +206,7 @@ def _run():
         test_window_addresses,
         test_returns_none,
         test_array_pointer_read_at_qword_width,
+        test_exact_object_refuses_lying_subclass,
     ]
     for fn in tests:
         fn()

@@ -73,6 +73,13 @@ def destroy(obj, events, member_destroy):
     is the caller's hook for the 0x605cc30 step (it receives the member
     token and the event list). Returns None, as the window does.
     """
+    # Exact Object only, before any field is read: a subclass
+    # spelling `array`/`member` through properties could skip
+    # the array delete or feed a bogus member token, and one
+    # swallowing the vptr/array_deleted stores through no-op
+    # setters would report a teardown that never landed.
+    if type(obj) is not Object:
+        raise ValueError("obj must be an exact Object")
     # Validate the +0x48 slot before the first side effect: a
     # bool array refuses with the object untouched, not after
     # the member is destroyed and the vptr replaced.
