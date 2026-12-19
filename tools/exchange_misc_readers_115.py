@@ -82,16 +82,22 @@ GATE_HANDLERS = (0x57c9f60, 0x57ca550, 0x57caa40, 0x57caf30)
 
 
 def fixed(data, va, expect):
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def text(data):
+    if type(data) is not bytes:
+        raise ValueError('text requires exact bytes data')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
 def census(data, disp):
+    if type(data) is not bytes or type(disp) is not int:
+        raise ValueError('census requires exact bytes data and int disp')
     """[reg+disp32] operands (mod=10, rm!=4) carrying disp; returns operand-start addresses."""
     base, code = text(data)
     hits = []
@@ -107,6 +113,8 @@ def census(data, disp):
 
 
 def frame_of(fdes):
+    if type(fdes) is not list:
+        raise ValueError('frame_of requires exact list fdes')
     o = sorted(fdes, key=lambda f: f['start'])
     st = [f['start'] for f in o]
 
@@ -119,10 +127,14 @@ def frame_of(fdes):
 
 
 def naive_date(v):
+    if type(v) is not int:
+        raise ValueError('naive_date requires exact int operand')
     return v >> 13, (v >> 4) & 0x1ff
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     if struct.unpack('<d', read_va(data, F600[0], 8))[0] != F600[1]:
@@ -162,10 +174,14 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
+    if type(binary) not in (Path, type(Path())) or type(output) not in (Path, type(Path())):
+        raise ValueError('generate requires exact Path binary and output')
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
