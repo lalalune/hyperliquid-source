@@ -21,6 +21,10 @@ impl Layout {
             48 => (0, 0x110, 8, 24, 0x1ee, 0x1f0),
             56 => (0x160, 0x168, 0, 32, 0x246, 0x248),
             41 => (0, 8, 0xe8, 21, 0xe6, 0x1d0),
+            // Locus vlt follower map, iterator 0x37c2a90.
+            72 => (0x210, 0x218, 0, 48, 0x2f6, 0x2f8),
+            // Locus vlt, iterator 0x37c7f00.
+            208 => (0, 0x7f0, 8, 0xb8, 0x8ce, 0x8d0),
             _ => return None,
         };
         Some(Self {

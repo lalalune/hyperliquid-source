@@ -57,31 +57,49 @@ pub(super) fn project<'a>(
     let mut children = Vec::with_capacity(3);
     if word(field, 24) != 0 {
         let mut keys = Blake3Hasher::new();
-        let mut seen = BTreeSet::new();
         let mut ordered = Vec::new();
-        // Match the named map validators' uniqueness check without
-        // using the key set to establish the raw stream order.
-        let mut append = |key: &'a [u8], value: &'a [u8]| {
-            if !seen.insert(key) {
-                return None;
-            }
+        entries(field, stride, allocations, |key, value| {
             keys.update(key);
             ordered.push(value);
             Some(())
-        };
-        if word(field, 0) == 1 << 63 {
-            trees::visit(field, stride, allocations, append)?;
-        } else {
-            let offset = if stride == 41 { 20 } else { 24 };
-            for item in ring(field, stride, allocations)? {
-                append(&item[..20], &item[offset..])?;
-            }
-        }
+        })?;
         children.push(row(0, ReductionNode::Leaf(keys.finalize())));
         children.push(row(1, values(ordered.into_iter())?));
     }
     children.push(row(2, ReductionNode::Leaf(blake3_hash(&field[24..32]))));
     Some(row(index, ReductionNode::Nested(children)))
+}
+
+/// One map's (key, value) pairs in native visit order, ring spans or tree
+/// columns. An empty map reads nothing. Used directly where several maps
+/// share one destination node (a map nested in map values).
+pub(super) fn entries<'a>(
+    field: &[u8],
+    stride: usize,
+    allocations: &'a BTreeMap<u64, &[u8]>,
+    mut append: impl FnMut(&'a [u8], &'a [u8]) -> Option<()>,
+) -> Option<()> {
+    if word(field, 24) == 0 {
+        return Some(());
+    }
+    // Match the named map validators' uniqueness check without
+    // using the key set to establish the raw stream order.
+    let mut seen = BTreeSet::new();
+    let mut unique = |key: &'a [u8], value: &'a [u8]| {
+        if !seen.insert(key) {
+            return None;
+        }
+        append(key, value)
+    };
+    if word(field, 0) == 1 << 63 {
+        trees::visit(field, stride, allocations, unique)
+    } else {
+        let offset = if stride == 41 { 20 } else { 24 };
+        for item in ring(field, stride, allocations)? {
+            unique(&item[..20], &item[offset..])?;
+        }
+        Some(())
+    }
 }
 
 // #115 0x4da2e60. Each row appends a qword to the *same* quantity

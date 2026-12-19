@@ -20,6 +20,7 @@ mod initial_balance;
 mod locus;
 mod locus_msc;
 mod locus_uar;
+mod locus_vlt;
 mod oh;
 mod perp_dexs;
 mod pmi;
