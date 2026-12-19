@@ -1,0 +1,5536 @@
+{
+ "rustc": [
+  "rustc 1.95.0 (59807616e 2026-04-14)",
+  "commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860",
+  "LLVM version: 22.1.2"
+ ],
+ "harness": "research/work-items/RE-002-node115-trading-state-encoders/harness",
+ "harness_sha256": "84aa88236da529a4145013b589f43fe7339c8aa5b8d998f6e312846d6d7538c4",
+ "codegen_units": "24",
+ "bodies": [
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::Token, trading_state_encoders_one::Wei>>",
+   "writer": false,
+   "offset": 0,
+   "length": 1968,
+   "sha256": "8e51a3c23c7d9790822648c86bb1a3acf80f8db81c57b522ebc53a6037ab9ee8",
+   "relocations": [
+    {
+     "offset": 326,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::l1_map::tree_next::<trading_state_encoders_one::Token, trading_state_encoders_one::Wei>"
+    },
+    {
+     "offset": 493,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 527,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 680,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 703,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 766,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<u64 as itoa::private::Sealed>::write"
+    },
+    {
+     "offset": 812,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 900,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 927,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 990,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<u64 as itoa::private::Sealed>::write"
+    },
+    {
+     "offset": 1036,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 1119,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1151,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 1286,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1322,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1361,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1402,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1439,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1475,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1511,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1547,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1583,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1699,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1738,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 1818,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1857,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1890,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1929,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1945,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1951,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    },
+    {
+     "offset": 1958,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 1964,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>>",
+   "writer": false,
+   "offset": 1968,
+   "length": 1934,
+   "sha256": "26422f0a16010cbf4a0531f7b092a1dd1e5496b13e6f12064643a456683bb84d",
+   "relocations": [
+    {
+     "offset": 234,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::l1_map::tree_next::<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>"
+    },
+    {
+     "offset": 529,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 791,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<u64 as itoa::private::Sealed>::write"
+    },
+    {
+     "offset": 937,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1022,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 1129,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1280,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1316,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1353,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1392,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1428,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1464,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1500,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1536,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1709,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1796,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1826,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1859,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1895,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1911,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 1917,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    },
+    {
+     "offset": 1924,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1930,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::SpotMarket>>>",
+   "writer": false,
+   "offset": 3902,
+   "length": 1934,
+   "sha256": "26422f0a16010cbf4a0531f7b092a1dd1e5496b13e6f12064643a456683bb84d",
+   "relocations": [
+    {
+     "offset": 234,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::l1_map::tree_next::<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::SpotMarket>>"
+    },
+    {
+     "offset": 529,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 791,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<u64 as itoa::private::Sealed>::write"
+    },
+    {
+     "offset": 937,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1022,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::SpotMarket> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 1129,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1280,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1316,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1353,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1392,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1428,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1464,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1500,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1536,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1709,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1796,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1826,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1859,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1895,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1911,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 1917,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    },
+    {
+     "offset": 1924,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1930,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::PerpMarket>>>",
+   "writer": false,
+   "offset": 5836,
+   "length": 1934,
+   "sha256": "5618980cd63e88618cc25d223247774bfa0af13fbc2ab9e8cc955dee7cfe715d",
+   "relocations": [
+    {
+     "offset": 234,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::l1_map::tree_next::<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::PerpMarket>>"
+    },
+    {
+     "offset": 529,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 791,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<u64 as itoa::private::Sealed>::write"
+    },
+    {
+     "offset": 937,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1022,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::PerpMarket> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 1129,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1280,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1316,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1353,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1392,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1428,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1464,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1500,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1536,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1709,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1796,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1826,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1859,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1895,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1911,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 1917,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    },
+    {
+     "offset": 1924,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1930,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::SpotMarket>>>",
+   "writer": false,
+   "offset": 7770,
+   "length": 1934,
+   "sha256": "5618980cd63e88618cc25d223247774bfa0af13fbc2ab9e8cc955dee7cfe715d",
+   "relocations": [
+    {
+     "offset": 234,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::l1_map::tree_next::<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::SpotMarket>>"
+    },
+    {
+     "offset": 529,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 791,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<u64 as itoa::private::Sealed>::write"
+    },
+    {
+     "offset": 937,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1022,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::SpotMarket> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 1129,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1280,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1316,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1353,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1392,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1428,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1464,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1500,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1536,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1709,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1796,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1826,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1859,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1895,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1911,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 1917,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    },
+    {
+     "offset": 1924,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1930,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::UserDelegation>>",
+   "writer": false,
+   "offset": 9704,
+   "length": 1886,
+   "sha256": "41781c07b5110163b9b005dec3944633ef998a965eea66a651d74e6a0c60b1be",
+   "relocations": [
+    {
+     "offset": 238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::l1_map::tree_next::<trading_state_encoders_one::User, trading_state_encoders_one::UserDelegation>"
+    },
+    {
+     "offset": 531,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 821,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::hex::serialize_raw::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 929,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1006,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<trading_state_encoders_one::UserDelegation as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 1120,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1265,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1301,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1337,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1373,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1409,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1445,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1481,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1661,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1748,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1778,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1811,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1847,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1863,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 1869,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    },
+    {
+     "offset": 1876,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1882,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::Token, trading_state_encoders_one::Wei>>>",
+   "writer": true,
+   "offset": 11590,
+   "length": 2110,
+   "sha256": "c1fc52804ca17eb4b9e74d84dfb9d6f42ccd8b36de4ec6b96d38947bbbf26a0d",
+   "relocations": [
+    {
+     "offset": 238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::Token, trading_state_encoders_one::Wei>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 531,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 821,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::hex::serialize_raw::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 929,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1236,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::Token, trading_state_encoders_one::Wei>>"
+    },
+    {
+     "offset": 1350,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1489,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1525,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1561,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1597,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1633,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1669,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1705,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1885,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1972,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2002,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2035,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2071,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2087,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 2093,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    },
+    {
+     "offset": 2100,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 2106,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>>>",
+   "writer": true,
+   "offset": 13700,
+   "length": 2110,
+   "sha256": "213a331c000fccd28100cb5d457313698dca51f437026cacf6746f202933e813",
+   "relocations": [
+    {
+     "offset": 238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 531,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 821,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::hex::serialize_raw::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 929,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1236,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>>"
+    },
+    {
+     "offset": 1350,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1489,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1525,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1561,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1597,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1633,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1669,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1705,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1885,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1972,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2002,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2035,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2071,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2087,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 2093,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    },
+    {
+     "offset": 2100,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 2106,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::SpotMarket>>>>",
+   "writer": true,
+   "offset": 15810,
+   "length": 2110,
+   "sha256": "213a331c000fccd28100cb5d457313698dca51f437026cacf6746f202933e813",
+   "relocations": [
+    {
+     "offset": 238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::SpotMarket>>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 531,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 821,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::hex::serialize_raw::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 929,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1236,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::SpotMarket>>>"
+    },
+    {
+     "offset": 1350,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1489,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1525,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1561,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1597,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1633,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1669,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1705,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1885,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1972,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2002,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2035,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2071,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2087,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 2093,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    },
+    {
+     "offset": 2100,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 2106,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::PerpMarket>>>>",
+   "writer": true,
+   "offset": 17920,
+   "length": 2126,
+   "sha256": "314049e147c9780b9d5d8c7ef08e36ce25fef0fbae0d7b6473720ab03087b096",
+   "relocations": [
+    {
+     "offset": 238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::PerpMarket>>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 531,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 821,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::hex::serialize_raw::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 929,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1248,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::PerpMarket>>>"
+    },
+    {
+     "offset": 1362,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1505,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1541,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1577,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1613,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1649,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1685,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1721,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1901,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1988,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2018,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2051,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2087,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2103,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 2109,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    },
+    {
+     "offset": 2116,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 2122,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::SpotMarket>>>>",
+   "writer": true,
+   "offset": 20046,
+   "length": 2126,
+   "sha256": "314049e147c9780b9d5d8c7ef08e36ce25fef0fbae0d7b6473720ab03087b096",
+   "relocations": [
+    {
+     "offset": 238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::SpotMarket>>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 531,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 821,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::hex::serialize_raw::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 929,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1248,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::SpotMarket>>>"
+    },
+    {
+     "offset": 1362,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1505,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1541,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1577,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1613,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1649,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1685,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1721,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1901,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1988,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2018,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2051,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2087,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2103,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 2109,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    },
+    {
+     "offset": 2116,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 2122,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::User, trading_state_encoders_one::UserDelegation>>>",
+   "writer": true,
+   "offset": 22172,
+   "length": 2126,
+   "sha256": "3548edda1d04a80493cc3b0c9c89c3b6bf31852f732ea05cc90aa99219ab9122",
+   "relocations": [
+    {
+     "offset": 238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::User, trading_state_encoders_one::UserDelegation>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 531,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 821,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::hex::serialize_raw::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 929,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1248,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::UserDelegation>>"
+    },
+    {
+     "offset": 1362,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1505,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1541,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1577,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1613,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1649,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1685,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1721,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1901,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1988,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2018,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2051,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2087,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2103,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 2109,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    },
+    {
+     "offset": 2116,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 2122,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::Token, trading_state_encoders_one::Wei>>",
+   "writer": false,
+   "offset": 24298,
+   "length": 963,
+   "sha256": "c0fe64f7eec1885584640448d2f797ee3a4cd081b71178493ef1d16a27007428",
+   "relocations": [
+    {
+     "offset": 184,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 207,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 326,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::l1_map::tree_next::<trading_state_encoders_one::Token, trading_state_encoders_one::Wei>"
+    },
+    {
+     "offset": 529,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 643,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::Compound<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeTuple>::serialize_element::<&trading_state_encoders_one::Round>"
+    },
+    {
+     "offset": 665,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::Compound<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeSeq>::serialize_element::<&trading_state_encoders_one::UsdcBigSpotNtl>"
+    },
+    {
+     "offset": 709,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 752,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 757,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 782,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 799,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 804,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 836,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 854,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 876,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 883,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      524,
+      42
+     ]
+    },
+    {
+     "offset": 894,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic"
+    },
+    {
+     "offset": 901,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 914,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 946,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 953,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 959,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>>",
+   "writer": false,
+   "offset": 25261,
+   "length": 1255,
+   "sha256": "c1d2a16998d078a499ad9238a1a8980a3a108c2913420f02fb5ab6de1731fade",
+   "relocations": [
+    {
+     "offset": 202,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 225,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 326,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::l1_map::tree_next::<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>"
+    },
+    {
+     "offset": 529,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 640,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::Compound<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeTuple>::serialize_element::<&trading_state_encoders_one::Round>"
+    },
+    {
+     "offset": 820,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 853,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 889,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 914,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 940,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 992,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 997,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1026,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1043,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1048,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1077,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1094,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1099,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1128,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 1146,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1168,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1175,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      510,
+      42
+     ]
+    },
+    {
+     "offset": 1186,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic"
+    },
+    {
+     "offset": 1193,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1206,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1245,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1251,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::SpotMarket>>>",
+   "writer": false,
+   "offset": 26516,
+   "length": 1255,
+   "sha256": "c1d2a16998d078a499ad9238a1a8980a3a108c2913420f02fb5ab6de1731fade",
+   "relocations": [
+    {
+     "offset": 202,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 225,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 326,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::l1_map::tree_next::<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::SpotMarket>>"
+    },
+    {
+     "offset": 529,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 640,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::Compound<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeTuple>::serialize_element::<&trading_state_encoders_one::Round>"
+    },
+    {
+     "offset": 820,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 853,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 889,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::SpotMarket> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 914,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 940,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 992,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 997,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1026,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1043,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1048,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1077,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1094,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1099,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1128,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 1146,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1168,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1175,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      510,
+      42
+     ]
+    },
+    {
+     "offset": 1186,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic"
+    },
+    {
+     "offset": 1193,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1206,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1245,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1251,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::PerpMarket>>>",
+   "writer": false,
+   "offset": 27771,
+   "length": 1255,
+   "sha256": "67ef2d3c77b0e3b0f77c65633023ae9f9bc5810605a084838e1682f491850a09",
+   "relocations": [
+    {
+     "offset": 202,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 225,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 326,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::l1_map::tree_next::<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::PerpMarket>>"
+    },
+    {
+     "offset": 529,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 640,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::Compound<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeTuple>::serialize_element::<&trading_state_encoders_one::Round>"
+    },
+    {
+     "offset": 820,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 853,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 889,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::PerpMarket> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 914,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 940,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 992,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 997,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1026,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1043,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1048,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1077,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1094,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1099,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1128,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 1146,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1168,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1175,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      510,
+      42
+     ]
+    },
+    {
+     "offset": 1186,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic"
+    },
+    {
+     "offset": 1193,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1206,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1245,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1251,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::SpotMarket>>>",
+   "writer": false,
+   "offset": 29026,
+   "length": 1255,
+   "sha256": "67ef2d3c77b0e3b0f77c65633023ae9f9bc5810605a084838e1682f491850a09",
+   "relocations": [
+    {
+     "offset": 202,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 225,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 326,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::l1_map::tree_next::<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::SpotMarket>>"
+    },
+    {
+     "offset": 529,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 640,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::Compound<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeTuple>::serialize_element::<&trading_state_encoders_one::Round>"
+    },
+    {
+     "offset": 820,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 853,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 889,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::SpotMarket> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 914,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 940,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 992,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 997,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1026,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1043,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1048,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1077,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1094,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1099,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1128,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 1146,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1168,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1175,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      510,
+      42
+     ]
+    },
+    {
+     "offset": 1186,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic"
+    },
+    {
+     "offset": 1193,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1206,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1245,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1251,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::UserDelegation>>",
+   "writer": false,
+   "offset": 30281,
+   "length": 1255,
+   "sha256": "ba7150bb9e35f7739e8962c8ab4daa147a9c1a7341eda244c35ac083b0d3d944",
+   "relocations": [
+    {
+     "offset": 202,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 225,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 326,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::l1_map::tree_next::<trading_state_encoders_one::User, trading_state_encoders_one::UserDelegation>"
+    },
+    {
+     "offset": 529,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 640,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::Compound<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeSeq>::serialize_element::<&trading_state_encoders_one::H160>"
+    },
+    {
+     "offset": 820,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 853,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 889,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<trading_state_encoders_one::UserDelegation as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 914,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 940,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 992,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 997,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1026,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1043,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1048,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1077,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1094,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1099,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1128,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 1146,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1168,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1175,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      510,
+      42
+     ]
+    },
+    {
+     "offset": 1186,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic"
+    },
+    {
+     "offset": 1193,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1206,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1245,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1251,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::Token, trading_state_encoders_one::Wei>>>",
+   "writer": true,
+   "offset": 31536,
+   "length": 1484,
+   "sha256": "319994a384cb8dec8e38ad7adef4b5fbd5aaf484917e0bc55e31df1c4bee98af",
+   "relocations": [
+    {
+     "offset": 205,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 326,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::Token, trading_state_encoders_one::Wei>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 499,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 532,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 638,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::Compound<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeSeq>::serialize_element::<&trading_state_encoders_one::H160>"
+    },
+    {
+     "offset": 819,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 852,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1118,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::Token, trading_state_encoders_one::Wei>>"
+    },
+    {
+     "offset": 1144,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 1215,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1220,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1249,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1266,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1271,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1300,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1317,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1322,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1351,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 1369,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1394,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1401,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      510,
+      42
+     ]
+    },
+    {
+     "offset": 1412,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic"
+    },
+    {
+     "offset": 1419,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1432,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1467,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1474,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1480,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>>>",
+   "writer": true,
+   "offset": 33020,
+   "length": 1484,
+   "sha256": "7adcad87247bada83c4f46aa636ad4f9f37ec7cccbb7d4cc52620e97f896fed8",
+   "relocations": [
+    {
+     "offset": 205,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 326,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 499,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 532,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 638,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::Compound<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeSeq>::serialize_element::<&trading_state_encoders_one::H160>"
+    },
+    {
+     "offset": 819,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 852,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1118,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>>"
+    },
+    {
+     "offset": 1144,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 1215,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1220,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1249,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1266,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1271,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1300,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1317,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1322,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1351,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 1369,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1394,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1401,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      510,
+      42
+     ]
+    },
+    {
+     "offset": 1412,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic"
+    },
+    {
+     "offset": 1419,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1432,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1467,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1474,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1480,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::SpotMarket>>>>",
+   "writer": true,
+   "offset": 34504,
+   "length": 1484,
+   "sha256": "7adcad87247bada83c4f46aa636ad4f9f37ec7cccbb7d4cc52620e97f896fed8",
+   "relocations": [
+    {
+     "offset": 205,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 326,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::SpotMarket>>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 499,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 532,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 638,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::Compound<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeSeq>::serialize_element::<&trading_state_encoders_one::H160>"
+    },
+    {
+     "offset": 819,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 852,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1118,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::SpotMarket>>>"
+    },
+    {
+     "offset": 1144,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 1215,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1220,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1249,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1266,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1271,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1300,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1317,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1322,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1351,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 1369,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1394,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1401,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      510,
+      42
+     ]
+    },
+    {
+     "offset": 1412,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic"
+    },
+    {
+     "offset": 1419,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1432,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1467,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1474,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1480,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::PerpMarket>>>>",
+   "writer": true,
+   "offset": 35988,
+   "length": 1496,
+   "sha256": "574f30d633461f44f40c0d00a2d467ebbbc0842667b61c345a054e32e1846312",
+   "relocations": [
+    {
+     "offset": 205,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 326,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::PerpMarket>>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 499,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 532,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 638,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::Compound<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeSeq>::serialize_element::<&trading_state_encoders_one::H160>"
+    },
+    {
+     "offset": 819,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 852,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1130,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::PerpMarket>>>"
+    },
+    {
+     "offset": 1156,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 1227,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1232,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1261,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1278,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1283,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1312,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1329,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1334,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1363,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 1381,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1406,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1413,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      510,
+      42
+     ]
+    },
+    {
+     "offset": 1424,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic"
+    },
+    {
+     "offset": 1431,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1444,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1479,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1486,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1492,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::SpotMarket>>>>",
+   "writer": true,
+   "offset": 37484,
+   "length": 1496,
+   "sha256": "574f30d633461f44f40c0d00a2d467ebbbc0842667b61c345a054e32e1846312",
+   "relocations": [
+    {
+     "offset": 205,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 326,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::SpotMarket>>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 499,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 532,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 638,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::Compound<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeSeq>::serialize_element::<&trading_state_encoders_one::H160>"
+    },
+    {
+     "offset": 819,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 852,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1130,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::SpotMarket>>>"
+    },
+    {
+     "offset": 1156,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 1227,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1232,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1261,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1278,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1283,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1312,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1329,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1334,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1363,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 1381,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1406,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1413,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      510,
+      42
+     ]
+    },
+    {
+     "offset": 1424,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic"
+    },
+    {
+     "offset": 1431,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1444,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1479,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1486,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1492,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::User, trading_state_encoders_one::UserDelegation>>>",
+   "writer": true,
+   "offset": 38980,
+   "length": 1496,
+   "sha256": "ef5eaea431409b0a5245e7faf536edf531d849de325515fb8666187e21caa4f7",
+   "relocations": [
+    {
+     "offset": 205,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 326,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::User, trading_state_encoders_one::UserDelegation>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 499,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 532,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 638,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::Compound<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeSeq>::serialize_element::<&trading_state_encoders_one::H160>"
+    },
+    {
+     "offset": 819,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 852,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1130,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::UserDelegation>>"
+    },
+    {
+     "offset": 1156,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 1227,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1232,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1261,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1278,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1283,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1312,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1329,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1334,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1363,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>"
+    },
+    {
+     "offset": 1381,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1406,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1413,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      510,
+      42
+     ]
+    },
+    {
+     "offset": 1424,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic"
+    },
+    {
+     "offset": 1431,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 1444,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 1479,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    },
+    {
+     "offset": 1486,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1492,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::Token, trading_state_encoders_one::Wei>> as core::iter::traits::iterator::Iterator>::next",
+   "writer": false,
+   "offset": 40476,
+   "length": 520,
+   "sha256": "ea2bdd333aeb748bf6dcd2485ae8c601a82715fab3ce88970fb3df5a904e7403",
+   "relocations": [
+    {
+     "offset": 493,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      534,
+      47
+     ]
+    },
+    {
+     "offset": 499,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    },
+    {
+     "offset": 508,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      161,
+      36
+     ]
+    },
+    {
+     "offset": 514,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    }
+   ]
+  },
+  {
+   "name": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::PerpMarket>>> as core::iter::traits::iterator::Iterator>::next",
+   "writer": false,
+   "offset": 40996,
+   "length": 520,
+   "sha256": "ea2bdd333aeb748bf6dcd2485ae8c601a82715fab3ce88970fb3df5a904e7403",
+   "relocations": [
+    {
+     "offset": 493,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      534,
+      47
+     ]
+    },
+    {
+     "offset": 499,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    },
+    {
+     "offset": 508,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      161,
+      36
+     ]
+    },
+    {
+     "offset": 514,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    }
+   ]
+  },
+  {
+   "name": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::TwapState<trading_state_encoders_one::book::SpotMarket>>> as core::iter::traits::iterator::Iterator>::next",
+   "writer": false,
+   "offset": 41516,
+   "length": 520,
+   "sha256": "ea2bdd333aeb748bf6dcd2485ae8c601a82715fab3ce88970fb3df5a904e7403",
+   "relocations": [
+    {
+     "offset": 493,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      534,
+      47
+     ]
+    },
+    {
+     "offset": 499,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    },
+    {
+     "offset": 508,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      161,
+      36
+     ]
+    },
+    {
+     "offset": 514,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    }
+   ]
+  },
+  {
+   "name": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::PerpMarket>>> as core::iter::traits::iterator::Iterator>::next",
+   "writer": false,
+   "offset": 42036,
+   "length": 520,
+   "sha256": "ea2bdd333aeb748bf6dcd2485ae8c601a82715fab3ce88970fb3df5a904e7403",
+   "relocations": [
+    {
+     "offset": 493,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      534,
+      47
+     ]
+    },
+    {
+     "offset": 499,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    },
+    {
+     "offset": 508,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      161,
+      36
+     ]
+    },
+    {
+     "offset": 514,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    }
+   ]
+  },
+  {
+   "name": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::TwapId, trading_state_encoders_one::book::WaitingTwap<trading_state_encoders_one::book::SpotMarket>>> as core::iter::traits::iterator::Iterator>::next",
+   "writer": false,
+   "offset": 42556,
+   "length": 520,
+   "sha256": "ea2bdd333aeb748bf6dcd2485ae8c601a82715fab3ce88970fb3df5a904e7403",
+   "relocations": [
+    {
+     "offset": 493,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      534,
+      47
+     ]
+    },
+    {
+     "offset": 499,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    },
+    {
+     "offset": 508,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      161,
+      36
+     ]
+    },
+    {
+     "offset": 514,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    }
+   ]
+  },
+  {
+   "name": "<alloc::collections::btree::map::Iter<trading_state_encoders_one::User, trading_state_encoders_one::l1_map::L1Map<trading_state_encoders_one::User, trading_state_encoders_one::UserDelegation>> as core::iter::traits::iterator::Iterator>::next",
+   "writer": false,
+   "offset": 43076,
+   "length": 520,
+   "sha256": "ea2bdd333aeb748bf6dcd2485ae8c601a82715fab3ce88970fb3df5a904e7403",
+   "relocations": [
+    {
+     "offset": 493,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      534,
+      47
+     ]
+    },
+    {
+     "offset": 499,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    },
+    {
+     "offset": 508,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      161,
+      36
+     ]
+    },
+    {
+     "offset": 514,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    }
+   ]
+  },
+  {
+   "name": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+   "writer": false,
+   "offset": 43596,
+   "length": 142,
+   "sha256": "c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8",
+   "relocations": [
+    {
+     "offset": 19,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "alloc::raw_vec::handle_error"
+    },
+    {
+     "offset": 96,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner>::finish_grow"
+    },
+    {
+     "offset": 138,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "alloc::raw_vec::handle_error"
+    }
+   ]
+  },
+  {
+   "name": "<serde_json::error::Error>::io",
+   "writer": false,
+   "offset": 43738,
+   "length": 120,
+   "sha256": "9504a799777f2d36b2496a6ea8981857960a5bc98f47cbe07520bc9b438e2749",
+   "relocations": [
+    {
+     "offset": 34,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 87,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "alloc::alloc::handle_alloc_error"
+    },
+    {
+     "offset": 102,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::ptr::drop_in_place::<serde_json::error::ErrorImpl>"
+    },
+    {
+     "offset": 110,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 116,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "name": "<serde_json::ser::Compound<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeSeq>::serialize_element::<&trading_state_encoders_one::H160>",
+   "writer": false,
+   "offset": 43858,
+   "length": 397,
+   "sha256": "b04ecdd5baffd8342f6d8755a929e1ce91f0a791452ed9e425d8459bcbae627f",
+   "relocations": [
+    {
+     "offset": 131,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 209,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 276,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::hex::serialize_raw::<&mut serde_json::ser::Serializer<std::io::buffered::bufwriter::BufWriter<std::fs::File>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 309,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 316,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      510,
+      42
+     ]
+    },
+    {
+     "offset": 327,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic"
+    },
+    {
+     "offset": 334,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 348,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 361,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 393,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    }
+   ]
+  },
+  {
+   "name": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::end_array::<std::io::buffered::bufwriter::BufWriter<std::fs::File>>",
+   "writer": false,
+   "offset": 44255,
+   "length": 300,
+   "sha256": "9a4e7d57e55688768b927de35a9a324708ebc6c1d0080e76b1fb4da539bc7aef",
+   "relocations": [
+    {
+     "offset": 91,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 158,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 220,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 247,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 254,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 270,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold"
+    },
+    {
+     "offset": 290,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 296,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::write_all_cold",
+   "writer": false,
+   "offset": 44555,
+   "length": 258,
+   "sha256": "1b33a2af1e8772a9251b5257cb45ac80e61055de344cb71da5900dd1ef42a953",
+   "relocations": [
+    {
+     "offset": 39,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<std::io::buffered::bufwriter::BufWriter<std::fs::File>>::flush_buf"
+    },
+    {
+     "offset": 79,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 106,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "write"
+    },
+    {
+     "offset": 113,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 120,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "__errno_location"
+    },
+    {
+     "offset": 196,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::ptr::drop_in_place::<std::io::error::Error>"
+    },
+    {
+     "offset": 239,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/io/mod.rs",
+      1881,
+      36
+     ]
+    },
+    {
+     "offset": 254,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::slice::index::slice_index_fail"
+    }
+   ]
+  },
+  {
+   "name": "core::panicking::panic",
+   "writer": false,
+   "offset": 44813,
+   "length": 18,
+   "sha256": "2847a117052aa44dfaf1865debfd5362534ce72fd518b5e568c92265b4cb1060",
+   "relocations": [
+    {
+     "offset": 14,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_fmt"
+    }
+   ]
+  },
+  {
+   "name": "core::panicking::panic_const::panic_const_add_overflow",
+   "writer": false,
+   "offset": 44831,
+   "length": 25,
+   "sha256": "a57c2b7fd46fd0a8d7e41828c0bf199ca244b1c9b173adc45dabea3e8308be9d",
+   "relocations": [
+    {
+     "offset": 10,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 21,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_fmt"
+    }
+   ]
+  },
+  {
+   "name": "core::panicking::panic_const::panic_const_sub_overflow",
+   "writer": false,
+   "offset": 44856,
+   "length": 25,
+   "sha256": "856fab1c5b97132851478629e1af087b6a15100e64b7ec7b9994bad0ff1953a3",
+   "relocations": [
+    {
+     "offset": 10,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 21,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_fmt"
+    }
+   ]
+  },
+  {
+   "name": "trading_state_encoders_one::hex::serialize_raw::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "writer": false,
+   "offset": 44881,
+   "length": 259,
+   "sha256": "532f7b10f76a9b95a204cfe45310ff6460290dcf2ad3d1f529a8672890892f08",
+   "relocations": [
+    {
+     "offset": 17,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "trading_state_encoders_one::hex::to_hex_raw"
+    },
+    {
+     "offset": 59,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "serde_json::ser::format_escaped_str_contents::<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>"
+    },
+    {
+     "offset": 125,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 138,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "serde_json::ser::format_escaped_str_contents::<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>"
+    },
+    {
+     "offset": 171,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 207,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 246,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    }
+   ]
+  }
+ ]
+}
