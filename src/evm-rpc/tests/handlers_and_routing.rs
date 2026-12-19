@@ -343,7 +343,9 @@ fn block_number_archive_routes() {
         ("earliest", Some("0x0")),
         ("pending", None),
         ("0x1", Some("0x1")),
-        ("0xffffffffffffffff", None),
+        // #115 reads any height through 0x2a0bf50; an absent block is -32603
+        // (RE-011-i3922-block-number-missing), not null.
+        ("0xffffffffffffffff", Some("error")),
         ("0x0000000000000000000000000000000000000000000000000000000000000001", Some("0x1")),
     ] {
         for full in [true, false] {

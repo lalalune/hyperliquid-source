@@ -862,7 +862,15 @@ fn evm_result(
         }
         "eth_maxPriorityFeePerGas" => "\"0x0\"".to_string(),
         "eth_getBlockByNumber" => {
-            let height = match rpc_params::nth_string(params, 0)? {
+            let text = rpc_params::nth_string(params, 0)?;
+            // #115 0x2a0bf50: pending is null without a read (0x2a0c265); every other height
+            // is read without a head comparison and a missing block is -32603
+            // (RE-011-i3922-block-number-missing).
+            let pending = text.as_deref().and_then(|text| evm_rpc::parse_number_text(text).ok());
+            if pending.is_some_and(|sel| sel.raw_mode == 4) {
+                return Ok("null".to_string());
+            }
+            let height = match text {
                 Some(text) => rpc_params::block_number(&text)?.unwrap_or(eng.latest_height()),
                 None => eng.latest_height(),
             };
@@ -873,7 +881,7 @@ fn evm_result(
                     format_hex_32(&digest),
                     eng.evm_block_gas_limit(),
                 ),
-                None => "null".to_string(),
+                None => return Err(RpcError::Log(evm_rpc::invalid_block_height(height))),
             }
         }
         "eth_getTransactionCount" | "eth_getStorageAt" | "eth_getCode" => {

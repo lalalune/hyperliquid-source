@@ -145,7 +145,7 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
         assert_eq!(bf.status_code, 200);
         assert_eq!(bf.body, "50");
 
-        // /evm eth_getBlockByNumber: historical block 0x1, tip latest, and out-of-range null
+        // /evm eth_getBlockByNumber: historical block 0x1, tip latest, and the out-of-range error
         let blk1 = http_post(
             addr,
             "/evm",
@@ -161,7 +161,20 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
             r#"{"jsonrpc":"2.0","id":2,"method":"eth_getBlockByNumber","params":["0x99",false]}"#,
         )
         .expect("future blk");
-        assert_eq!(future.body, r#"{"jsonrpc":"2.0","id":2,"result":null}"#);
+        // #115 reads the height without a head comparison; the missing block is -32603
+        // (RE-011-i3922-block-number-missing).
+        assert_eq!(
+            future.body,
+            r#"{"jsonrpc":"2.0","id":2,"error":{"code":-32603,"message":"invalid block height: 153"}}"#
+        );
+        // pending is null without a read (0x2a0c265).
+        let pending = http_post(
+            addr,
+            "/evm",
+            r#"{"jsonrpc":"2.0","id":2,"method":"eth_getBlockByNumber","params":["PENDING",false]}"#,
+        )
+        .expect("pending blk");
+        assert_eq!(pending.body, r#"{"jsonrpc":"2.0","id":2,"result":null}"#);
 
         // /evm eth_getTransactionCount, eth_getStorageAt, eth_getCode
         let nonce_resp = http_post(
