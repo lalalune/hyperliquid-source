@@ -73,6 +73,12 @@ def _require(mapping, key):
     return mapping[key]
 
 
+def _exact_keys(entry, allowed, what):
+    if any(type(key) is not str for key in entry) or not (
+            set(entry) <= allowed):
+        raise ValueError("%s carries undocumented keys" % what)
+
+
 def _destroy(copies, head, deletes):
     """Post-order teardown of a copy chain: child, node, sibling."""
     node = _exact(head, "copy address") & MASK64
@@ -86,6 +92,9 @@ def _destroy(copies, head, deletes):
 
 def _check_source(nodes, address):
     entry = _require(nodes, address)
+    if type(entry) is not dict:
+        raise ValueError("node entry must be an exact dict")
+    _exact_keys(entry, {"w0", "tail", "next", "child"}, "node entry")
     word = _exact(_require(entry, "w0"), "w0 dword") & 0xFFFFFFFF
     tail = _require(entry, "tail")
     if not isinstance(tail, (bytes, bytearray, memoryview)):
@@ -190,7 +199,12 @@ def site_tails(copies, head_copy):
     # advance to an address that was never the checked link.
     node = head_copy
     while True:
-        nxt = _exact(_require(_require(copies, node), "next"),
+        entry = _require(copies, node)
+        if type(entry) is not dict:
+            raise ValueError("copy entry must be an exact dict")
+        _exact_keys(entry, {"w0", "tail", "prev", "next", "child"},
+                    "copy entry")
+        nxt = _exact(_require(entry, "next"),
                      "next address") & MASK64
         if nxt == 0:
             break
@@ -198,7 +212,12 @@ def site_tails(copies, head_copy):
     last_next = node
     node = head_copy
     while True:
-        child = _exact(_require(_require(copies, node), "child"),
+        entry = _require(copies, node)
+        if type(entry) is not dict:
+            raise ValueError("copy entry must be an exact dict")
+        _exact_keys(entry, {"w0", "tail", "prev", "next", "child"},
+                    "copy entry")
+        child = _exact(_require(entry, "child"),
                        "child address") & MASK64
         if child == 0:
             break
