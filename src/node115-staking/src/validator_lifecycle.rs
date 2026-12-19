@@ -226,6 +226,11 @@ pub struct RegisteredValidator {
 pub struct ValidatorLifecycleState {
     pub permissionless: bool,
     pub allowlist: BTreeSet<Address>,
+    /// Owner keys returned by chain-set selector A `0x46f3fc0` (slot `0x64e5be8`). Its staking
+    /// callers are the profile check `0x3c3a776` and the jailing body `0x3c3c260`: the vote-target
+    /// exemption (`0x3c3c5ab`) and the manual-unjail exemption (`0x3c3cc04`) read this set, not
+    /// [`Self::protected_validators`]. On Mainnet the two sets differ by one key
+    /// (RE-008-i3928-protected-set-selectors-emulation).
     pub private_ip_exempt: BTreeSet<Address>,
     pub native_token_exists: bool,
     pub self_delegation_requirement: u64,
@@ -241,7 +246,9 @@ pub struct ValidatorLifecycleState {
     /// Active profiles whose imported +0x288 row is absent. Both inline
     /// timestamps are ignored for these keys until registration restores the row.
     pub missing_time_rows: BTreeSet<Address>,
-    /// The chain-selected 20-byte keys consulted by the guard at `0x3c377b0`.
+    /// Owner keys returned by chain-set selector B `0x46f40b0` (slot `0x64e7e80`, or its inlined
+    /// `cmp chain, 3` copies): the guard at `0x3c377b0`, `jail_validator` `0x3c35a10` and the signer
+    /// weights `0x4224b30`. For Mainnet this is the selector-A set plus `66be52ec…98fd`.
     pub protected_validators: BTreeSet<Address>,
     /// Pending +0x98 votes by target signer, then voting signer.
     pub jail_votes: BTreeMap<Address, BTreeMap<Address, JailingTime>>,
@@ -339,7 +346,7 @@ impl ValidatorLifecycleState {
     }
 
     /// Manual action inside 0x3c3c260, after caller admission. The
-    /// protected set contains owners, whereas both time maps use signers.
+    /// selector-A set (0x3c3cc04) contains owners, whereas both time maps use signers.
     pub fn manual_unjail(&mut self, signer: Address, now: JailingTime) -> Result<(), JailingError> {
         crate::jailing::manual_unjail(
             signer,
@@ -347,7 +354,7 @@ impl ValidatorLifecycleState {
             self.retired_signers.contains(&signer)
                 || self.retired_signer_owners.contains_key(&signer),
             || {
-                self.protected_validators.iter().any(|key| {
+                self.private_ip_exempt.iter().any(|key| {
                     self.validators
                         .get(key)
                         .is_some_and(|v| v.profile.signer == signer)
@@ -841,9 +848,10 @@ impl ValidatorLifecycleState {
         self.apply_peer_vote(voter, target, jail_until, &weights);
     }
 
+    // 0x3c3c5ab asks selector A, not B, so a Mainnet owner only in the B set can be voted on.
     fn is_peer_target(&self, target: Address) -> bool {
         self.signer_owner(target)
-            .is_some_and(|owner| !self.protected_validators.contains(owner))
+            .is_some_and(|owner| !self.private_ip_exempt.contains(owner))
     }
 
     fn apply_peer_vote(

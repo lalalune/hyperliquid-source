@@ -1,0 +1,53 @@
+part	case	inputs	result	detail
+site	0x3c3a634	fde=0x3c3a3f0..0x3c3a6f2	A	c_staking +0xd0 owner scan;call [0x64e5be8]
+site	0x3c3a776	fde=0x3c3a700..0x3c3adf5	A	validate_profile (private-IP exemption);call [0x64e5be8]
+site	0x3c3c5ab	fde=0x3c3c260..0x3c3cfb1	A	jailing body arm 2: vote target exemption;call [0x64e5be8]
+site	0x3c3cc04	fde=0x3c3c260..0x3c3cfb1	A	jailing body arm 0: manual unjail exemption;call [0x64e5be8]
+site	0x3c35a2e	fde=0x3c35a10..0x3c35fdb	B	jail_validator guard;cmp r6,3; state 0x64fdba8 read at 0x3c35a38
+site	0x3c377c7	fde=0x3c377b0..0x3c37ad7	B	ChangeProfile protected signer guard;cmp r6,3; state 0x64fdba8 read at 0x3c377cd
+site	0x4224b4e	fde=0x4224b30..0x42258c8	B	signer weight builder (protected rows);cmp r5,3; state 0x64fdba8 read at 0x4224b5c
+site	0x4224ca0	fde=0x4224b30..0x42258c8	B	signer weight builder (second pass);cmp r5,3; state 0x64fdba8 read at 0x4224cae
+site	0x2c68da5	fde=0x2c68bb0..0x2c68e80	B	TokenDelegate self-undelegation;call [0x64e7e80]
+selector	A_chain0	entry=0x46f3fc0;chain=0	panic:invalid chain	allocs=0
+selector	A_chain1	entry=0x46f3fc0;chain=1	static=0x64fdb50;len=4	keys=7db9972a235370a311d0ae3dfc545a954c786599+a40cf273de4f77278b911dd4c6a023d60647d979+a89a7f8ab7bcf9c57542e22dc0e4b768b0101762+f027b2abfa8de836d8cdcce22af88bb8aacef849;completed=0x64fdb68=0;allocs=1
+selector	A_chain2	entry=0x46f3fc0;chain=2	static=0x64fdb70;len=4	keys=172054cfc01b32effe0bf6af7a15b36e1ad730b3+3c83a5cae32a05e88ca6a0350edb540194851a76+4dbf394da4b348b88e8090d22051af83e4cbaef4+946bf3135c7d15e4462b510f74b6e304aabb5b21;completed=0x64fdb88=0;allocs=1
+selector	A_chain3	entry=0x46f3fc0;chain=3	static=0x64fdb30;len=4	keys=5ac99df645f3414876c816caa18b2d234024b487+80f0cd23da5bf3a0101110cfd0f89c8a69a1384d+a82fe73bbd768bc15d1ef2f6142a21ff8bd762ad+df35aee8ef5658686142acd1e5ab5dbcdf8c51e8;completed=0x64fdb48=0;allocs=1
+selector	B_chain0	entry=0x46f40b0;chain=0	panic:invalid chain	allocs=0
+selector	B_chain1	entry=0x46f40b0;chain=1	static=0x64fdb50;len=4	keys=7db9972a235370a311d0ae3dfc545a954c786599+a40cf273de4f77278b911dd4c6a023d60647d979+a89a7f8ab7bcf9c57542e22dc0e4b768b0101762+f027b2abfa8de836d8cdcce22af88bb8aacef849;completed=0x64fdb68=0;allocs=1
+selector	B_chain2	entry=0x46f40b0;chain=2	static=0x64fdb70;len=4	keys=172054cfc01b32effe0bf6af7a15b36e1ad730b3+3c83a5cae32a05e88ca6a0350edb540194851a76+4dbf394da4b348b88e8090d22051af83e4cbaef4+946bf3135c7d15e4462b510f74b6e304aabb5b21;completed=0x64fdb88=0;allocs=1
+selector	B_chain3	entry=0x46f40b0;chain=3	static=0x64fdb90;len=5	keys=5ac99df645f3414876c816caa18b2d234024b487+66be52ec79f829cc88e5778a255e2cb9492798fd+80f0cd23da5bf3a0101110cfd0f89c8a69a1384d+a82fe73bbd768bc15d1ef2f6142a21ff8bd762ad+df35aee8ef5658686142acd1e5ab5dbcdf8c51e8;completed=0x64fdb48=0,0x64fdba8=0;allocs=4
+selector	A_then_B_chain3	A(3);B(3)	static=0x64fdb30,0x64fdb90	B_minus_A=66be52ec79f829cc88e5778a255e2cb9492798fd;A_minus_B=0;allocs=1+3
+unjail	chain1_mainnet0	chain=1;owner=5ac99df645f3414876c816caa18b2d234024b487;signer=55;other=10:11;jailed=55;last=now-10s	0x9f	jailed=55
+unjail	chain1_wrapper	chain=1;owner=66be52ec79f829cc88e5778a255e2cb9492798fd;signer=55;other=10:11;jailed=55;last=now-10s	0x9f	jailed=55
+unjail	chain1_sandbox0	chain=1;owner=7db9972a235370a311d0ae3dfc545a954c786599;signer=55;other=10:11;jailed=55;last=now-10s	0x1a2	jailed=-
+unjail	chain1_testnet0	chain=1;owner=172054cfc01b32effe0bf6af7a15b36e1ad730b3;signer=55;other=10:11;jailed=55;last=now-10s	0x9f	jailed=55
+unjail	chain1_plain	chain=1;owner=7070707070707070707070707070707070707070;signer=55;other=10:11;jailed=55;last=now-10s	0x9f	jailed=55
+unjail	chain2_mainnet0	chain=2;owner=5ac99df645f3414876c816caa18b2d234024b487;signer=55;other=10:11;jailed=55;last=now-10s	0x9f	jailed=55
+unjail	chain2_wrapper	chain=2;owner=66be52ec79f829cc88e5778a255e2cb9492798fd;signer=55;other=10:11;jailed=55;last=now-10s	0x9f	jailed=55
+unjail	chain2_sandbox0	chain=2;owner=7db9972a235370a311d0ae3dfc545a954c786599;signer=55;other=10:11;jailed=55;last=now-10s	0x9f	jailed=55
+unjail	chain2_testnet0	chain=2;owner=172054cfc01b32effe0bf6af7a15b36e1ad730b3;signer=55;other=10:11;jailed=55;last=now-10s	0x1a2	jailed=-
+unjail	chain2_plain	chain=2;owner=7070707070707070707070707070707070707070;signer=55;other=10:11;jailed=55;last=now-10s	0x9f	jailed=55
+unjail	chain3_mainnet0	chain=3;owner=5ac99df645f3414876c816caa18b2d234024b487;signer=55;other=10:11;jailed=55;last=now-10s	0x1a2	jailed=-
+unjail	chain3_wrapper	chain=3;owner=66be52ec79f829cc88e5778a255e2cb9492798fd;signer=55;other=10:11;jailed=55;last=now-10s	0x9f	jailed=55
+unjail	chain3_sandbox0	chain=3;owner=7db9972a235370a311d0ae3dfc545a954c786599;signer=55;other=10:11;jailed=55;last=now-10s	0x9f	jailed=55
+unjail	chain3_testnet0	chain=3;owner=172054cfc01b32effe0bf6af7a15b36e1ad730b3;signer=55;other=10:11;jailed=55;last=now-10s	0x9f	jailed=55
+unjail	chain3_plain	chain=3;owner=7070707070707070707070707070707070707070;signer=55;other=10:11;jailed=55;last=now-10s	0x9f	jailed=55
+vote	chain1_mainnet0	chain=1;target_owner=5ac99df645f3414876c816caa18b2d234024b487;target=77;voter=55;other=10:55	0x1a2	vote
+vote	chain1_wrapper	chain=1;target_owner=66be52ec79f829cc88e5778a255e2cb9492798fd;target=77;voter=55;other=10:55	0x1a2	vote
+vote	chain1_sandbox0	chain=1;target_owner=7db9972a235370a311d0ae3dfc545a954c786599;target=77;voter=55;other=10:55	0x1a2	no_vote
+vote	chain1_testnet0	chain=1;target_owner=172054cfc01b32effe0bf6af7a15b36e1ad730b3;target=77;voter=55;other=10:55	0x1a2	vote
+vote	chain1_plain	chain=1;target_owner=7070707070707070707070707070707070707070;target=77;voter=55;other=10:55	0x1a2	vote
+vote	chain2_mainnet0	chain=2;target_owner=5ac99df645f3414876c816caa18b2d234024b487;target=77;voter=55;other=10:55	0x1a2	vote
+vote	chain2_wrapper	chain=2;target_owner=66be52ec79f829cc88e5778a255e2cb9492798fd;target=77;voter=55;other=10:55	0x1a2	vote
+vote	chain2_sandbox0	chain=2;target_owner=7db9972a235370a311d0ae3dfc545a954c786599;target=77;voter=55;other=10:55	0x1a2	vote
+vote	chain2_testnet0	chain=2;target_owner=172054cfc01b32effe0bf6af7a15b36e1ad730b3;target=77;voter=55;other=10:55	0x1a2	no_vote
+vote	chain2_plain	chain=2;target_owner=7070707070707070707070707070707070707070;target=77;voter=55;other=10:55	0x1a2	vote
+vote	chain3_mainnet0	chain=3;target_owner=5ac99df645f3414876c816caa18b2d234024b487;target=77;voter=55;other=10:55	0x1a2	no_vote
+vote	chain3_wrapper	chain=3;target_owner=66be52ec79f829cc88e5778a255e2cb9492798fd;target=77;voter=55;other=10:55	0x1a2	vote
+vote	chain3_sandbox0	chain=3;target_owner=7db9972a235370a311d0ae3dfc545a954c786599;target=77;voter=55;other=10:55	0x1a2	vote
+vote	chain3_testnet0	chain=3;target_owner=172054cfc01b32effe0bf6af7a15b36e1ad730b3;target=77;voter=55;other=10:55	0x1a2	vote
+vote	chain3_plain	chain=3;target_owner=7070707070707070707070707070707070707070;target=77;voter=55;other=10:55	0x1a2	vote
+jail_validator	chain0	chain=0	panic:invalid chain	-
+jail_validator	chain1	chain=1	len=4	keys=7db9972a235370a311d0ae3dfc545a954c786599+a40cf273de4f77278b911dd4c6a023d60647d979+a89a7f8ab7bcf9c57542e22dc0e4b768b0101762+f027b2abfa8de836d8cdcce22af88bb8aacef849
+jail_validator	chain2	chain=2	len=4	keys=172054cfc01b32effe0bf6af7a15b36e1ad730b3+3c83a5cae32a05e88ca6a0350edb540194851a76+4dbf394da4b348b88e8090d22051af83e4cbaef4+946bf3135c7d15e4462b510f74b6e304aabb5b21
+jail_validator	chain3	chain=3	len=5	keys=5ac99df645f3414876c816caa18b2d234024b487+66be52ec79f829cc88e5778a255e2cb9492798fd+80f0cd23da5bf3a0101110cfd0f89c8a69a1384d+a82fe73bbd768bc15d1ef2f6142a21ff8bd762ad+df35aee8ef5658686142acd1e5ab5dbcdf8c51e8

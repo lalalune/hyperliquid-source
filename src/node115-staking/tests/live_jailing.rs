@@ -66,7 +66,9 @@ fn self_jail_uses_other_protected_owners_even_after_unregister() {
 #[test]
 fn votes_use_current_target_signer_and_separate_snapshot_then_gate_manual_release() {
     let mut s = pair();
+    // Chains 1 and 2: selector A (vote target, manual unjail) equals selector B.
     s.protected_validators.insert([2; 20]);
+    s.private_ip_exempt.insert([2; 20]);
     let weights = BTreeMap::from([(signer(3), 2), (signer(4), 1)]);
     let end = NOW.add_seconds(90);
     let vote = |target, jail_until| VoteToJail { target, jail_until };
