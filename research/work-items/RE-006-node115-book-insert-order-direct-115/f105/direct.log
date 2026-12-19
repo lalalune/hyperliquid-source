@@ -1,0 +1,13 @@
+F01_gtc_bid_empty_rest steps=7847 reply=ok 100 1 fills=0 events=1 caller_next_id_delta=0
+F02_gtc_ask_empty_rest steps=7810 reply=ok 100 1 fills=0 events=1 caller_next_id_delta=0
+F03_alo_noncross_bid_rest steps=14334 reply=ok 101 1 fills=0 events=1 caller_next_id_delta=0
+F04_alo_cross_bid_reject steps=8273 reply=error 6 0000000000000000 4014000000000000 fills=0 events=0 caller_next_id_delta=1
+F05_ioc_noncross_bid_reject steps=8104 reply=error 8 fills=0 events=0 caller_next_id_delta=1
+F06_frontend_market_partial steps=32852 reply=ok 101 0 fills=1 events=4 caller_next_id_delta=0
+F07_liquidation_market_full steps=32816 reply=ok 101 0 fills=1 events=4 caller_next_id_delta=0
+F08_gtc_partial_fill_rest steps=37137 reply=ok 101 1 fills=1 events=4 caller_next_id_delta=0
+F09_gtc_full_fill_price_improvement steps=32476 reply=ok 101 0 fills=1 events=4 caller_next_id_delta=0
+F10_gtc_sweep_two_levels_rest steps=66484 reply=ok 102 1 fills=2 events=7 caller_next_id_delta=0
+mutations_named=3
+mutations_swept={"differs": 34, "executed_conditional_jumps": 99, "fde": ["0x5901dd0", "0x5905ce9"], "function": "0x5901dd0", "jumps": 99, "probe_runs": 264, "stops": 38, "unchanged": 27}
+total_instructions=248133 elapsed=332.60s

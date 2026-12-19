@@ -1,0 +1,247 @@
+{
+ "base_request_hex": "0100000000000000e8030000000000000000000000000000a5a5a5a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a500000000000000000800000000000000000000000000000000000000000000000800000000000000000000000000008050c300000000000091919191919191919191919191919191000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a550c3000000000000a8610000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a500a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5919191919191919191919191919191919191919102a5a5a5",
+ "binary_bytes": 105896032,
+ "fixtures": [
+  {
+   "id": "F01_gtc_bid_empty_rest",
+   "incoming": {
+    "cloid": null,
+    "lots": 1000,
+    "prio": 0,
+    "px": 50000,
+    "red": 0,
+    "side": 0,
+    "tif": 2,
+    "user": "A"
+   },
+   "pre": []
+  },
+  {
+   "id": "F02_gtc_ask_empty_rest",
+   "incoming": {
+    "cloid": null,
+    "lots": 1000,
+    "prio": 0,
+    "px": 50000,
+    "red": 0,
+    "side": 1,
+    "tif": 2,
+    "user": "A"
+   },
+   "pre": []
+  },
+  {
+   "id": "F03_alo_noncross_bid_rest",
+   "incoming": {
+    "cloid": null,
+    "lots": 1000,
+    "prio": 0,
+    "px": 50000,
+    "red": 0,
+    "side": 0,
+    "tif": 0,
+    "user": "B"
+   },
+   "pre": [
+    {
+     "cloid": null,
+     "lots": 500,
+     "prio": 0,
+     "px": 50010,
+     "red": 0,
+     "side": 1,
+     "tif": 2,
+     "user": "A"
+    }
+   ]
+  },
+  {
+   "id": "F04_alo_cross_bid_reject",
+   "incoming": {
+    "cloid": null,
+    "lots": 1000,
+    "prio": 0,
+    "px": 50000,
+    "red": 0,
+    "side": 0,
+    "tif": 0,
+    "user": "B"
+   },
+   "pre": [
+    {
+     "cloid": null,
+     "lots": 500,
+     "prio": 0,
+     "px": 50000,
+     "red": 0,
+     "side": 1,
+     "tif": 2,
+     "user": "A"
+    }
+   ]
+  },
+  {
+   "id": "F05_ioc_noncross_bid_reject",
+   "incoming": {
+    "cloid": null,
+    "lots": 1000,
+    "prio": 0,
+    "px": 49999,
+    "red": 0,
+    "side": 0,
+    "tif": 1,
+    "user": "B"
+   },
+   "pre": [
+    {
+     "cloid": null,
+     "lots": 500,
+     "prio": 0,
+     "px": 50000,
+     "red": 0,
+     "side": 1,
+     "tif": 2,
+     "user": "A"
+    }
+   ]
+  },
+  {
+   "id": "F06_frontend_market_partial",
+   "incoming": {
+    "cloid": null,
+    "lots": 1000,
+    "prio": 0,
+    "px": 50000,
+    "red": 0,
+    "side": 0,
+    "tif": 3,
+    "user": "B"
+   },
+   "pre": [
+    {
+     "cloid": null,
+     "lots": 400,
+     "prio": 0,
+     "px": 50000,
+     "red": 0,
+     "side": 1,
+     "tif": 2,
+     "user": "A"
+    }
+   ]
+  },
+  {
+   "id": "F07_liquidation_market_full",
+   "incoming": {
+    "cloid": null,
+    "lots": 500,
+    "prio": 0,
+    "px": 50000,
+    "red": 0,
+    "side": 0,
+    "tif": 4,
+    "user": "B"
+   },
+   "pre": [
+    {
+     "cloid": null,
+     "lots": 500,
+     "prio": 0,
+     "px": 50000,
+     "red": 0,
+     "side": 1,
+     "tif": 2,
+     "user": "A"
+    }
+   ]
+  },
+  {
+   "id": "F08_gtc_partial_fill_rest",
+   "incoming": {
+    "cloid": null,
+    "lots": 1000,
+    "prio": 0,
+    "px": 50000,
+    "red": 0,
+    "side": 0,
+    "tif": 2,
+    "user": "B"
+   },
+   "pre": [
+    {
+     "cloid": null,
+     "lots": 400,
+     "prio": 0,
+     "px": 50000,
+     "red": 0,
+     "side": 1,
+     "tif": 2,
+     "user": "A"
+    }
+   ]
+  },
+  {
+   "id": "F09_gtc_full_fill_price_improvement",
+   "incoming": {
+    "cloid": null,
+    "lots": 500,
+    "prio": 0,
+    "px": 50000,
+    "red": 0,
+    "side": 0,
+    "tif": 2,
+    "user": "B"
+   },
+   "pre": [
+    {
+     "cloid": null,
+     "lots": 500,
+     "prio": 0,
+     "px": 49990,
+     "red": 0,
+     "side": 1,
+     "tif": 2,
+     "user": "A"
+    }
+   ]
+  },
+  {
+   "id": "F10_gtc_sweep_two_levels_rest",
+   "incoming": {
+    "cloid": null,
+    "lots": 1000,
+    "prio": 0,
+    "px": 50010,
+    "red": 0,
+    "side": 0,
+    "tif": 2,
+    "user": "B"
+   },
+   "pre": [
+    {
+     "cloid": null,
+     "lots": 300,
+     "prio": 0,
+     "px": 50000,
+     "red": 0,
+     "side": 1,
+     "tif": 2,
+     "user": "A"
+    },
+    {
+     "cloid": null,
+     "lots": 300,
+     "prio": 0,
+     "px": 50010,
+     "red": 0,
+     "side": 1,
+     "tif": 2,
+     "user": "C"
+    }
+   ]
+  }
+ ],
+ "note": "Frozen direct-call request buffers for 0x5901dd0; all unused/padding bytes are fixed to the observed caller frame pattern.",
+ "schema": "RE-006-node115-book-insert-order-direct-i084-fixtures/1",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

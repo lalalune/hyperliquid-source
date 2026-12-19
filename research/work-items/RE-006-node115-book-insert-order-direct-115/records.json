@@ -1,0 +1,237 @@
+{
+  "schema_version": 2,
+  "work_item": "RE-006-node115-book-insert-order-direct-115",
+  "component": "orderbook",
+  "issue": 3915,
+  "status": "artifact-availability-corrected",
+  "authorization_status": "target-execution-not-run-not-authorized",
+  "target": {
+    "binary": "artifacts/node/115/hl-node",
+    "node": 115,
+    "platform": "linux-x86-64",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032,
+    "insertion_fde": "0x5901dd0",
+    "insertion_fde_end": "0x5905ce9",
+    "insertion_fde_size": 16153,
+    "insertion_fde_sha256": "69712a6423044cdfd8b9a5ddf17ffa1a7c6346381471234df8aa587d04e4b2c6",
+    "pinned_caller": "0x58fc770",
+    "pinned_call_site": "0x58fcdce",
+    "call_site_return_address": "0x58fcdd3"
+  },
+  "pinned_tree": {
+    "repo": "https://github.com/lalalune/hyperliquid-source.git",
+    "head": "4db04c3016e49c1e92334226b8b55130122c6f0c",
+    "in_tree_artifact_kind": "git-lfs-pointer",
+    "in_tree_artifact_size": 134,
+    "in_tree_pointer_sha256": "ee8e8dce60b77e09c651ad07f5498816d2c2c8cfe9bd88e920f62594c2489f0e",
+    "in_tree_pointer_git_blob_sha1": "0042be9e3e16833a50e59624814a81c78dffb865",
+    "in_tree_pointer_oid_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "in_tree_pointer_size_field": 105896032
+  },
+  "artifact_provenance": {
+    "availability": "available-hash-verified",
+    "recovered_object": {
+      "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "size": 105896032,
+      "shared_store_path": "/opt/cairn-fleet/workspace/proj_002/i084/evidence/hl-node",
+      "shared_store_host": "holoio-qwen4-specialists (e27f98359a77)",
+      "shared_store_sha256_verified": true,
+      "local_copy_path": "/Users/stacc/cairn/cairn/proj_002/i111/evidence/hl-node",
+      "local_copy_sha256_verified": true,
+      "lfs_batch_response_path": "/opt/cairn-fleet/workspace/proj_002/i084/evidence/lfs-batch.json",
+      "lfs_batch_response_size": 751,
+      "lfs_batch_response_sha256": "7d93ff0bf0cf981395d50c73033a6b4135bd4ed0d57417199675a0f92349170b",
+      "artifact_committed_to_packet": false,
+      "substitute_binary_used": false
+    },
+    "previous_fail_closed_superseded": true,
+    "previous_premise": "i039 Phase 0 failed closed because the pinned LFS object was not recoverable offline on that host",
+    "updated_boundary": "the exact target bytes are available and hash-verified in shared i084 evidence storage and in the local Mac evidence copy; the in-tree path remains the unchanged 134-byte LFS pointer; future work must verify path/digest at entry and must not repeat unavailable-artifact claims"
+  },
+  "offline_evidence_bundle": {
+    "origin_path": "/opt/cairn-fleet/workspace/proj_002/i084/evidence/book-insert-order-direct",
+    "packet_path": "f105",
+    "manifest_sha256": "29f83fcb12a9d4818f3582f895ce78a704cb739081f9bf32b076454207dd5cbe",
+    "manifest_entries": 5,
+    "files": {
+      "README.md": "846ffd6d6e7faefc30b93a5500057106172dbab22fe240915fb140de90b129ed",
+      "fixtures.json": "375bca7b61f817faab1a8a3e181e848c4ce42b5b1daa6866f3d50cb928a59e16",
+      "records.json": "305cc958e4779f167014df6625dd8807a061293a6b4c2da7c48bca932c7cf0a3",
+      "direct.log": "461c677b88f81ce77da59cd2f630506caa68177663c3903964b11a83d01a93f9",
+      "run.py": "2028ecb52d60ab8f7db72b32fe66d9904d9e1987d73aa1d1f9db229d9d3e7de3"
+    }
+  },
+  "direct_abi_established": true,
+  "fixtures_run": true,
+  "fixtures_execution_boundary": "offline-interpreter-only-not-native-target-execution",
+  "native_target_execution": false,
+  "recovery_blockers": [],
+  "superseded_recovery_blockers": [
+    "i039 host could not resolve github.com for promisor/ls-remote",
+    "i039 host had no git-lfs executable or .git/lfs object store",
+    "i039 local worktrees/partial clone lacked the 105896032-byte object",
+    "i039 origin.git and packet archives lacked the LFS object"
+  ],
+  "phases": {
+    "phase0_artifact_recovery": "complete-hash-verified",
+    "phase1_direct_0x5901dd0_abi": "established-offline-interpreter-only",
+    "phase2_bounded_insert_order_fixtures": "recorded-offline-interpreter-only",
+    "phase2_mutation_controls": "recorded-offline-interpreter-only",
+    "native_target_execution": "not-run-not-authorized"
+  },
+  "fixture_summary": {
+    "count": 10,
+    "ids": [
+      "F01_gtc_bid_empty_rest",
+      "F02_gtc_ask_empty_rest",
+      "F03_alo_noncross_bid_rest",
+      "F04_alo_cross_bid_reject",
+      "F05_ioc_noncross_bid_reject",
+      "F06_frontend_market_partial",
+      "F07_liquidation_market_full",
+      "F08_gtc_partial_fill_rest",
+      "F09_gtc_full_fill_price_improvement",
+      "F10_gtc_sweep_two_levels_rest"
+    ],
+    "accepted_fixtures": 8,
+    "rejected_fixtures": 2,
+    "rejected_ids": [
+      "F04_alo_cross_bid_reject",
+      "F05_ioc_noncross_bid_reject"
+    ],
+    "caller_rejection_next_order_id_delta": 1,
+    "caller_acceptance_next_order_id_delta": 0,
+    "direct_vs_caller_equivalence_all_pass": true,
+    "total_instructions": 248133,
+    "f105_aggregate_note": "verbatim f105/records.json equivalence_control.caller_post_return_next_order_id says accepted_fixtures=0,rejected_fixtures=1; its own 10 per-fixture caller_equivalence rows and f105/direct.log show 8 accepted (delta 0) and 2 rejected (F04,F05, delta 1 each). Root records records the verified per-fixture counts.",
+    "reconstruction_boundary": "F01-F10 were authored in i084 because the digest-bound i004 plan and original Mac-local fixture directory were absent on that worker; they are not claimed as the absent plan's named fixture IDs"
+  },
+  "mutation_summary": {
+    "named_controls": 3,
+    "named_controls_all_differ": true,
+    "named_controls_detail": [
+      {
+        "at": "0x59025cb",
+        "fixture": "F04_alo_cross_bid_reject",
+        "outcome": "differs",
+        "why": "ALO crossing gate (would_cross byte at +0x70)"
+      },
+      {
+        "at": "0x59025bb",
+        "fixture": "F05_ioc_noncross_bid_reject",
+        "outcome": "differs",
+        "why": "immediate-TIF crossing gate (would_cross byte at +0x70)"
+      },
+      {
+        "at": "0x590265d",
+        "fixture": "F01_gtc_bid_empty_rest",
+        "outcome": "differs",
+        "why": "price upper-cap compare against 10^15"
+      }
+    ],
+    "swept_conditional_jumps": 99,
+    "differs": 34,
+    "stops": 38,
+    "unchanged": 27,
+    "probe_runs": 264
+  },
+  "bounded_questions": [
+    {
+      "id": "q1",
+      "question": "Does pinned caller call site 0x58fcdce establish a direct ABI for 0x5901dd0?",
+      "status": "answered-offline-interpreter-only",
+      "basis": "f105 call-site capture and prologue decode; native target execution not run"
+    },
+    {
+      "id": "q2",
+      "question": "Do direct 0x5901dd0 fixtures match Book::insert_order on replies, fills, events, and book-local state?",
+      "status": "answered-offline-interpreter-only",
+      "basis": "10 reconstructed fixtures F01-F10; all final transitions matched pinned caller except caller-only next-order-id advance on rejected returns and caller post-return wrapper events; native target execution not run"
+    },
+    {
+      "id": "q3",
+      "question": "Do mutation controls detect changed 0x5901dd0 branches?",
+      "status": "answered-offline-interpreter-only",
+      "basis": "3 named inversions all differ; 99 executed conditional jumps sweep: 34 differ, 38 stop, 27 unchanged; 264 probe runs"
+    }
+  ],
+  "authorization_boundaries": {
+    "execution_approval_required": true,
+    "execution_approval": "not-authorized",
+    "target_execution": "not-run-not-authorized",
+    "target_executable_run": false,
+    "native_target_execution": false,
+    "offline_interpreter_run": true,
+    "read_only_lfs_recovery_download": true,
+    "github_writes": "single-pr-only",
+    "pr_creation": "one-evidence-backed-pr-only",
+    "issues_or_pr_comments": false,
+    "reviews_or_self_approval": false,
+    "merge_or_deployment": false,
+    "keys_or_signing": false,
+    "chain_actions": false,
+    "money_movement": false,
+    "whole_node_equivalence_claimed": false,
+    "other_insert_callsites_run": false,
+    "cancellation_run": false,
+    "additional_prs": false
+  },
+  "overlap": {
+    "distinct_from": [
+      "RE-003",
+      "RE-008"
+    ],
+    "re006_whole_match_call_scaffolding": "used by reference only; this packet makes no duplicate whole-caller equivalence claim",
+    "scope": "RE-006 node #115 direct 0x5901dd0 insertion FDE only",
+    "audit_utc": "2026-12-19",
+    "upstream_repo": "lalalune/hyperliquid-source",
+    "upstream_main": "89a700c0debf20b7fa852a320c44a0d17b849f9b",
+    "packet_path_absent_at_upstream_main": true,
+    "re003_path_or_scope_overlap": 0,
+    "re003_incidental_references": 1,
+    "re008_path_or_scope_overlap": 0,
+    "re008_incidental_references": 2,
+    "open_prs_checked": 7,
+    "open_pr_numbers": [
+      12358,
+      12607,
+      12843,
+      12846,
+      12886,
+      13012,
+      13018
+    ],
+    "open_pr_path_overlap": 0,
+    "open_pr_token_overlap": 0,
+    "open_pr_search_queries": [
+      "RE-006",
+      "book-insert-order",
+      "0x5901dd0"
+    ],
+    "open_pr_search_results": 0,
+    "note": "RE-003 native-review.json window index and RE-008 clearinghouse-list README/evidence mention 0x5901dd0 incidentally; neither claims direct insert fixtures, packet path, test, or scope. Existing RE-006 whole-match-call covers a whole-caller sequence; this packet is direct 0x5901dd0 F01-F10 scope and uses replay.py by reference only."
+  },
+  "evidence": {
+    "readme": "README.md",
+    "recovery_checks": "recovery_checks.txt",
+    "verifier": "verify_packet.py",
+    "manifest": "MANIFEST.sha256",
+    "f105_bundle": "f105/README.md",
+    "f105_manifest": "f105/MANIFEST.sha256"
+  },
+  "disclosure": {
+    "provider": "divebar",
+    "model": "deepseek-flash",
+    "client": "pi-coding-agent"
+  },
+  "shipping_status": "shipping-ready-single-pr-only",
+  "shipping_boundary": {
+    "single_evidence_backed_pr_authorized": true,
+    "max_pull_requests": 1,
+    "issues": 0,
+    "comments": 0,
+    "reviews_or_self_approvals": 0,
+    "merges": 0
+  }
+}
