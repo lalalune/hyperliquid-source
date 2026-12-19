@@ -1,0 +1,35 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-rank-scan",
+ "windows": [
+  {
+   "id": "node115-risk-rank-scan-fold-3914de0",
+   "function": "fold_with",
+   "symbol": [
+    "12IterProducer",
+    "6Bucket",
+    "9fold_with",
+    "10ranked_all"
+   ],
+   "dependency": "vendored-crates",
+   "start": "0x3914de0",
+   "role": "rayon 1.10.0 IterProducer<Bucket<User, Account>>::fold_with into MapFolder<FilterMapFolder<ListVecFolder<(User, (f64, User))>, F>, Bucket::refs>, with both consume_iter loops and F (position rank 0x446b840 on a stack (User, &Account) pair) inlined",
+   "attribution": "Calls the registered risk window 0x446b840 (position rank), whose only two rel32 callers are this function (0x3914ebf) and the registered rank fold 0x3913ec0. Upstream rayon fold instantiated for a risk closure: dependency vendored-crates, not first-party credit."
+  },
+  {
+   "id": "node115-risk-rank-scan-helper-3ebe180",
+   "function": "bridge_producer_consumer::helper",
+   "symbol": [
+    "_RINvNvNtNtCs",
+    "24bridge_producer_consumer6helper",
+    "12IterProducer",
+    "10ranked_all"
+   ],
+   "dependency": "vendored-crates",
+   "start": "0x3ebe180",
+   "role": "rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<Bucket<User, Account>>, MapConsumer<FilterMapConsumer<ListVecConsumer, F>, Bucket::refs>> for the rank scan (split via join_context 0x3b92220, else fold_with 0x3914de0 and ListVecFolder::complete 0x35c3520)",
+   "attribution": "Only rel32 caller of 0x3914de0 (this packet) and of 0x35c3520 (ListVecFolder<(User, (f64, User))>::complete, registered foundation window node115-i3929-dw3-35c3520); same rank closure type. Upstream rayon code: dependency vendored-crates, not first-party credit."
+  }
+ ]
+}
