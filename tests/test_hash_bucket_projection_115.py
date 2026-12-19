@@ -124,6 +124,22 @@ def test_native_width_exactness():
     # Span/hash/base are qwords: bool must not alias 1 and a wide
     # base spelling wraps in the returned entry address.
     assert m.entry_address((1 << 64) + 0x1000, 0, 56) == 0x1000
+    # The key slice is exact bytes: a list of byte values hashes
+    # through a stub exactly like the bytes spelling, so it must
+    # refuse before the hash callee runs.
+    calls = []
+
+    def recording_hash(key):
+        calls.append(key)
+        return 0
+    for bad_key in ([104, 101], bytearray(b"k"), "k"):
+        try:
+            m.project(0x1000, 0x1000 + 56, bad_key, recording_hash)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-bytes key not refused")
+    assert calls == []
     for fn in (lambda: m.scaled_count(True),
                lambda: m.bucket_index(True, 56),
                lambda: m.entry_address(True, 0, 56),
