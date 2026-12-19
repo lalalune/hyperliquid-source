@@ -98,6 +98,41 @@ impl PendingBlockHeader {
     }
 }
 
+/// The vote fields `0x59608b0` (vote data, called at `0x2e08527`) writes besides the block
+/// digest at `+0x00`: the pair of the linking certificate at `+0x20`, the block round at `+0x30`,
+/// the linking certificate's own round at `+0x38`, the validator-set round at `+0x40` and the
+/// voter at `+0x48`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct VoteData {
+    pub pair: [u64; 2],
+    pub block_round: u64,
+    pub certificate_round: u64,
+    pub validator_set_round: u64,
+    pub voter: Address,
+}
+
+/// Reconstructs `0x59608b0`. The linking certificate is the QC, or for a TC-justified block its
+/// extra QC, else the TC's high QC (`0x59608c0..0x59608f3`); the block round is the QC or TC
+/// round plus 1, saturating (`0x59608eb..0x596090b`). `+0x38` is the certificate's round, not
+/// the TC round: node #115 trace G of `RE-008-node115-consensus-multistep-trace` votes for a
+/// block with TC round 3 and high QC round 2 with `2` there, while the next-leader query uses the
+/// TC round (`proposer:5`).
+pub fn vote_data(block: &ConsensusBlock, voter: Address) -> VoteData {
+    let (parent_round, certificate) = proposal_parent(block);
+    let validator_set_round = if certificate.f38.saturating_add(1) == certificate.f30 {
+        certificate.f38
+    } else {
+        certificate.f40
+    };
+    VoteData {
+        pair: certificate.pair,
+        block_round: parent_round.saturating_add(1),
+        certificate_round: certificate.f30,
+        validator_set_round,
+        voter,
+    }
+}
+
 /// Quorum Certificate summary processed by `0x2e08750` (`process_qc`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct QcSummary {
