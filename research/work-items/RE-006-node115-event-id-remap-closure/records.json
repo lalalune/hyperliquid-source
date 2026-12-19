@@ -1,0 +1,101 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "673ab8ce6be93614d52bcaa81cd6045040e9f92edea382d464a5ac309afb6730",
+ "records": [
+  {
+   "id": "node115-re006-evremap-22f22a0",
+   "label": "Vec<book event 0x2c8>::retain_mut closure: variant 6 payload refresh and id remap, variant 1 record reset from a template (0x22f22a0)",
+   "component": "orderbook",
+   "dependency": null,
+   "start": 36643488,
+   "end": 36643942,
+   "symbol": "_ZN11event_remap7rewrite28_$u7b$$u7b$closure$u7d$$u7d$17h1f28968e9f5b2537E.llvm.9708140997324076723",
+   "source_offset": 0,
+   "source_body_sha256": "673ab8ce6be93614d52bcaa81cd6045040e9f92edea382d464a5ac309afb6730",
+   "raw_equal_bytes": 427,
+   "relocations": [
+    {
+     "offset": 170,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN11event_remap4conv17h8be2a84cbb1195b5E",
+     "destination": 43705696,
+     "section": ".text",
+     "callee_bytes": 854,
+     "callee_equal": false
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr35drop_in_place$LT$event_remap..P$GT$17h7d0aea2fd74f4cc2E.llvm.9708140997324076723",
+     "destination": 36709280,
+     "section": ".text",
+     "callee_bytes": 175,
+     "callee_equal": false
+    },
+    {
+     "offset": 218,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": 105772296,
+     "section": ".got"
+    },
+    {
+     "offset": 344,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN53_$LT$event_remap..X$u20$as$u20$core..clone..Clone$GT$5clone17h7cb13c5f6f806e83E",
+     "destination": 36835808,
+     "section": ".text",
+     "callee_bytes": 892,
+     "callee_equal": false
+    },
+    {
+     "offset": 352,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr35drop_in_place$LT$event_remap..X$GT$17hac0f845d0b1c6a21E.llvm.9708140997324076723",
+     "destination": 36744976,
+     "section": ".text",
+     "callee_bytes": 297,
+     "callee_equal": false
+    },
+    {
+     "offset": 371,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": 105772296,
+     "section": ".got"
+    },
+    {
+     "offset": 442,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": 105772296,
+     "section": ".got"
+    },
+    {
+     "offset": 450,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704,
+     "section": ".plt",
+     "plt": true
+    }
+   ]
+  }
+ ]
+}
