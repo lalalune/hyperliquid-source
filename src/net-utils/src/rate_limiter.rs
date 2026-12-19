@@ -87,6 +87,19 @@ impl<K: Hash + Eq + Copy, C: LimitSource, O> RateBuckets<K, C, O> {
         source: Option<C>,
         observer: Option<O>,
     ) -> Self {
+        // A non-finite or non-positive alert threshold silently disables
+        // the alert (`amount > limit * NaN` is always false) or fires it
+        // on every charge (negative threshold); fall back to the default
+        // multiplier instead of trusting the configured value blindly.
+        let alert = alert.map(|mut config| {
+            if !config.bucket_limit_mult_threshold.is_finite()
+                || config.bucket_limit_mult_threshold <= 0.0
+            {
+                config.bucket_limit_mult_threshold =
+                    AlertConfig::default().bucket_limit_mult_threshold;
+            }
+            config
+        });
         // The constructor caps the interval before converting to milliseconds.
         let bucket_millis = seconds.get().min(0x2a300) * 1_000;
         Self {
@@ -194,7 +207,7 @@ impl<K: Hash + Eq + Copy, C: LimitSource, O: ExcessObserver<K>> RateBuckets<K, C
 /// limiter through a translator or tunnel and directly over IPv4 would
 /// otherwise hold two buckets and twice the budget by alternating
 /// spellings. Other IPv6 clients keep their own bucket.
-fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
+pub(crate) fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
     let ip = ip.to_canonical();
     if let IpAddr::V6(v6) = ip {
         let segments = v6.segments();
@@ -418,5 +431,36 @@ mod tests {
         );
         assert_eq!(limiter.ip_bytes(ip), 11);
         assert_eq!(limiter.global_bytes(), 10);
+    }
+}
+
+#[cfg(test)]
+mod alert_threshold_tests {
+    use super::*;
+
+    fn buckets(threshold: f64) -> RateBuckets<IpAddr> {
+        RateBuckets::new(
+            String::new(),
+            std::num::NonZeroU64::new(60).unwrap(),
+            |_| false,
+            Some(AlertConfig {
+                bucket_limit_mult_threshold: threshold,
+            }),
+            None,
+            None,
+        )
+    }
+
+    #[test]
+    fn non_finite_or_negative_alert_threshold_falls_back_to_default() {
+        let ip: IpAddr = "203.0.113.7".parse().unwrap();
+        // NaN must not disable the alert: 25 > 10 * 2.0 (the default).
+        let mut nan = buckets(f64::NAN);
+        nan.exceeds(ip, 25, 10, 1_700_000_000_000);
+        assert_eq!(nan.alert_limit(&ip), Some(10));
+        // A negative threshold must not alert on a trivial charge.
+        let mut negative = buckets(-1.0);
+        negative.exceeds(ip, 1, 10, 1_700_000_000_000);
+        assert_eq!(negative.alert_limit(&ip), None);
     }
 }

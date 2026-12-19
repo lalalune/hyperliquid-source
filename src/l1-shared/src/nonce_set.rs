@@ -239,9 +239,33 @@ impl NonceRing {
         } else {
             DEFAULT_WINDOW
         };
-        while self.ring.len() > limit {
+        let evicted = self.ring.len().saturating_sub(limit);
+        for _ in 0..evicted {
             self.ring.pop_front();
         }
-        Ok(pos)
+        // `pos` was the insertion index before trimming; every evicted
+        // front entry shifts the admitted nonce one slot left, so the
+        // returned index must shift with it or it points at the next
+        // nonce (or past the end) instead of the admitted one. The
+        // ring-floor check in `check` keeps `pos >= evicted`, so the
+        // admitted nonce itself is never the evicted entry.
+        Ok(pos - evicted)
+    }
+}
+
+#[cfg(test)]
+mod admit_index_tests {
+    use super::*;
+
+    #[test]
+    fn admit_returns_the_index_after_trimming_the_oldest() {
+        let base = 1_700_000_000_000u64;
+        let nonces: Vec<u64> = (0..100).map(|i| base + i * 2).collect();
+        let mut ring = NonceRing::from_deserialized(nonces).unwrap();
+        let signer: Address = [0u8; 20];
+        let pos = ring.admit(&signer, base + 1, base + 200, None).unwrap();
+        assert_eq!(ring.len(), 100);
+        assert_eq!(ring.iter().next(), Some(base + 1));
+        assert_eq!(pos, 0);
     }
 }
