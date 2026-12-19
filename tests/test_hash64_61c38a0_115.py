@@ -188,3 +188,21 @@ def _run_all():
 
 if __name__ == "__main__":
     sys.exit(_run_all())
+
+
+def test_exact_buffer_shapes_refused():
+    class SubBytes(bytes):
+        pass
+
+    class SubBytearray(bytearray):
+        pass
+
+    for bad in (SubBytes(b"abc"), SubBytearray(b"abc")):
+        try:
+            hash64(bad)
+        except TypeError:
+            pass
+        else:
+            raise AssertionError("buffer subclass accepted: %r" % (bad,))
+    assert hash64(memoryview(b"abc")) == hash64(b"abc")
+    assert hash64(bytearray(b"abc")) == hash64(b"abc")
