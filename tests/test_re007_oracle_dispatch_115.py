@@ -162,5 +162,60 @@ class Evidence(Base):
         self.assertGreaterEqual(measure["cases"], 10000)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(T.fdiv(1.0, 2.0), 0.5)
+        self.assertEqual(T.sse_arith('add', 0, 0), 0)
+        self.assertEqual(T.to_float(0), 0.0)
+        self.assertEqual(T.to_bits(1.0), 0x3FF0000000000000)
+        self.assertEqual(T.u16(b'\x01\x00', 0), 1)
+        self.assertEqual(T.u32(b'\x01\x00\x00\x00', 0), 1)
+        self.assertEqual(T.u64(b'\x01' + bytes(7), 0), 1)
+        self.assertEqual(T.p64(1), b'\x01' + bytes(7))
+        self.assertEqual(T.p16(1), b'\x01\x00')
+        self.assertEqual(T.p32(1), b'\x01\x00\x00\x00')
+        self.assertEqual(T.sext(0xFF, 8), -1)
+        self.assertEqual(T.find_all(b'aa', b'a'), [0, 1])
+        for fn, args in ((T.fdiv, (Real(1.0), 2.0)),
+                         (T.fdiv, (1.0, True)),
+                         (T.sse_arith, (Text('add'), 0, 0)),
+                         (T.sse_arith, ('add', Va(0), 0)),
+                         (T.sse_arith, ('add', 0, True)),
+                         (T.to_float, (True,)),
+                         (T.to_bits, (True,)),
+                         (T.to_bits, (Real(1.0),)),
+                         (T.u16, (Blob(b'\x01\x00'), 0)),
+                         (T.u16, (b'\x01\x00', True)),
+                         (T.u32, (Blob(b'\x01\x00\x00\x00'), 0)),
+                         (T.u32, (b'\x01\x00\x00\x00', Va(0))),
+                         (T.u64, (Blob(b'\x01' + bytes(7)), 0)),
+                         (T.u64, (b'\x01' + bytes(7), True)),
+                         (T.p64, (True,)),
+                         (T.p16, (Va(1),)),
+                         (T.p32, (True,)),
+                         (T.sext, (True, 8)),
+                         (T.sext, (1, True)),
+                         (T.find_all, (Blob(b'aa'), b'a')),
+                         (T.find_all, (b'aa', Blob(b'a')))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
