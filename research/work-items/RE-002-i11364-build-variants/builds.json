@@ -57,5 +57,75 @@
    "{out}"
   ],
   "variants": "structs and blocks future styles at 1 codegen unit with tokio at 2 or 16 units; the script also runs the harness's own offline tests"
+ },
+ "RE-002-i3929-json-collect-seq-p10": {
+  "command": [
+   "python3",
+   "-B",
+   "research/work-items/RE-002-i3929-json-collect-seq-p10/rebuild.py",
+   "--build",
+   "{out}/v0"
+  ],
+  "variants": "the packet's rebuild.py --build: release profile with -C save-temps, symbol-mangling-version=v0 and --remap-path-prefix of the checkout to /src (the bulk run used the legacy mangling and no remap)",
+  "check_may_fail": "rebuild.py compares its search with the packet's own record after building; the objects are complete before that step"
+ },
+ "RE-010-alt-action-deserializers": {
+  "command": [
+   "python3",
+   "-B",
+   "research/work-items/RE-010-alt-action-deserializers/rebuild.py",
+   "--build",
+   "{out}"
+  ],
+  "variants": "the packet's rebuild.py --build: 24, 16, 5, 4 and 3 codegen units, RUSTFLAGS='-C save-temps', built through the fixed path /tmp/node115-re010-action-deserializers (the bulk run used the checkout path and the profile's units)",
+  "check_may_fail": "rebuild.py compares its search with the packet's bodies.bin after building; the objects are complete before that step"
+ },
+ "RE-002-node115-elf-json-small-map": {
+  "command": [
+   "bash",
+   "research/work-items/RE-002-node115-elf-json-small-map/build.sh",
+   "{out}"
+  ],
+  "variants": "the packet's build.sh: value and reference (--features drop_by_reference) builds, v0 mangling, objects of json_small_map copied to <kind>/objects"
+ },
+ "RE-002-node115-elf-json-struct-readers": {
+  "command": [
+   "bash",
+   "research/work-items/RE-002-node115-elf-json-struct-readers/build.sh",
+   "{out}"
+  ],
+  "variants": "the packet's build.sh: first and second (--features second) builds, v0 mangling"
+ },
+ "RE-008-alt-state-type-decoders": {
+  "command": [
+   "bash",
+   "-c",
+   "set -e; bash research/work-items/RE-008-alt-state-type-decoders/build.sh artifacts {out}/artifacts; bash research/work-items/RE-008-alt-state-type-decoders/build.sh evm {out}/evm; bash research/work-items/RE-008-alt-state-type-decoders/build.sh state {out}/rmp-full --features full; CARGO_PROFILE_RELEASE_CODEGEN_UNITS=32 bash research/work-items/RE-008-alt-state-type-decoders/build.sh evm {out}/evm-32 --features inline-defaults; bash research/work-items/RE-008-alt-state-type-decoders/build.sh state {out}/json --features json; bash research/work-items/RE-008-alt-state-type-decoders/build.sh state {out}/json-value --features json,io-drop-value; bash research/work-items/RE-008-alt-state-type-decoders/build.sh state {out}/vt --features full,vote-tracker; bash research/work-items/RE-008-alt-state-type-decoders/build.sh state {out}/vt-rows --features vote-rows; bash research/work-items/RE-008-alt-state-type-decoders/build.sh state {out}/vt-rows-json --features json,vote-rows; bash research/work-items/RE-008-alt-state-type-decoders/build.sh state {out}/vt-rows-json-value --features json,io-drop-value,vote-rows; bash research/work-items/RE-008-alt-state-type-decoders/build.sh misc {out}/misc-snapshot --features snapshot; bash research/work-items/RE-008-alt-state-type-decoders/build.sh misc {out}/misc-rpc --features rpc; bash research/work-items/RE-008-alt-state-type-decoders/build.sh misc {out}/misc-alerts --features alerts; CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 bash research/work-items/RE-008-alt-state-type-decoders/build.sh misc {out}/misc-alerts-4 --features alerts; bash research/work-items/RE-008-alt-state-type-decoders/build.sh misc {out}/misc-alerts-json --features alerts-json,io-drop-value"
+  ],
+  "variants": "the 15 labelled builds of the packet's README (build.sh: -C save-temps, v0 mangling, release profile 16 units and ThinLTO unless stated; evm-32 at 32 units, misc-alerts-4 at 4)"
+ },
+ "RE-008-alt-spot-evm-outcome": {
+  "command": [
+   "bash",
+   "-c",
+   "set -e; for n in 16 8 4 1; do CARGO_TARGET_DIR={out}/units-$n CARGO_PROFILE_RELEASE_CODEGEN_UNITS=$n RUSTFLAGS='-C save-temps --cap-lints allow -C linker=/usr/bin/true' cargo +1.95.0 build -q --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-008-alt-spot-evm-outcome/harness/Cargo.toml; done"
+  ],
+  "variants": "codegen-units 16, 8, 4 and 1 as the packet's README states (the bulk run built only the profile's default, 16), the bulk run's RUSTFLAGS"
+ },
+ "RE-002-node115-elf-root-enums": {
+  "command": [
+   "bash",
+   "research/work-items/RE-002-node115-elf-root-enums/build.sh",
+   "{out}"
+  ],
+  "variants": "the packet's build.sh: large, small (--cfg small_payload) and constructors (--cfg constructors) payloads, edition 2024, 1 codegen unit, thin LTO, root as an extern rlib, v0 mangling"
+ },
+ "RE-001-node115-alt-l1map-insert": {
+  "command": [
+   "bash",
+   "-c",
+   "cd research/work-items/RE-001-node115-alt-l1map-insert && CARGO_TARGET_DIR={out}/cgu16 RUSTFLAGS=-Csymbol-mangling-version=v0 cargo +1.95.0 rustc -q --release --offline --locked --target x86_64-unknown-linux-gnu -- -Ccodegen-units=16 -Csave-temps"
+  ],
+  "variants": "the probe build of the packet's rebuild.py (compile_probe: cargo rustc with -Ccodegen-units=16 -Csave-temps, v0 mangling), run with --offline added"
  }
 }

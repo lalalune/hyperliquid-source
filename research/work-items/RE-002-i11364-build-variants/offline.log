@@ -61,3 +61,72 @@ control: equal window relabelled padding: rejected
 control: bulk result invented: rejected
 control: one equal window dropped: rejected
 control: differing window claimed equal: rejected
+
+# round 3, same host and toolchain
+$ verify.py --build RE-002-i3929-json-collect-seq-p10 RE-002-node115-elf-json-small-map RE-002-node115-elf-json-struct-readers RE-010-alt-action-deserializers RE-008-alt-spot-evm-outcome RE-008-alt-state-type-decoders --report
+RE-002-i3929-json-collect-seq-p10 exit 0 102s
+{"name": "RE-002-i3929-json-collect-seq-p10@v0", "functions": 11275, "bound": 1544, "new_windows": 377, "new_equal": 377, "seconds": 0, "note": ""}
+RE-002-node115-elf-json-small-map exit 0 19s
+{"name": "RE-002-node115-elf-json-small-map@reference", "functions": 5662, "bound": 2772, "new_windows": 428, "new_equal": 428, "seconds": 0, "note": ""}
+{"name": "RE-002-node115-elf-json-small-map@value", "functions": 5666, "bound": 2770, "new_windows": 134, "new_equal": 132, "seconds": 0, "note": ""}
+RE-002-node115-elf-json-struct-readers exit 0 25s
+{"name": "RE-002-node115-elf-json-struct-readers@first", "functions": 2920, "bound": 1646, "new_windows": 50, "new_equal": 50, "seconds": 0, "note": ""}
+{"name": "RE-002-node115-elf-json-struct-readers@second", "functions": 2452, "bound": 1530, "new_windows": 20, "new_equal": 21, "seconds": 0, "note": ""}
+RE-010-alt-action-deserializers exit 1 809s
+{"name": "RE-010-alt-action-deserializers@units-16", "functions": 20384, "bound": 15182, "new_windows": 3866, "new_equal": 3864, "seconds": 0, "note": ""}
+{"name": "RE-010-alt-action-deserializers@units-24", "functions": 20624, "bound": 15383, "new_windows": 18, "new_equal": 25, "seconds": 0, "note": ""}
+{"name": "RE-010-alt-action-deserializers@units-3", "functions": 18810, "bound": 13736, "new_windows": 135, "new_equal": 136, "seconds": 0, "note": ""}
+{"name": "RE-010-alt-action-deserializers@units-4", "functions": 19231, "bound": 14207, "new_windows": 7, "new_equal": 7, "seconds": 0, "note": ""}
+{"name": "RE-010-alt-action-deserializers@units-5", "functions": 19640, "bound": 14575, "new_windows": 56, "new_equal": 56, "seconds": 0, "note": ""}
+RE-008-alt-spot-evm-outcome exit 0 665s
+{"name": "RE-008-alt-spot-evm-outcome@units-1", "functions": 14660, "bound": 1927, "new_windows": 128, "new_equal": 128, "seconds": 0, "note": ""}
+{"name": "RE-008-alt-spot-evm-outcome@units-16", "functions": 29088, "bound": 24730, "new_windows": 35, "new_equal": 35, "seconds": 0, "note": ""}
+{"name": "RE-008-alt-spot-evm-outcome@units-4", "functions": 26701, "bound": 22192, "new_windows": 150, "new_equal": 150, "seconds": 0, "note": ""}
+{"name": "RE-008-alt-spot-evm-outcome@units-8", "functions": 28506, "bound": 24136, "new_windows": 14, "new_equal": 15, "seconds": 0, "note": ""}
+RE-008-alt-state-type-decoders exit 0 804s
+{"name": "RE-008-alt-state-type-decoders@artifacts", "functions": 942, "bound": 750, "new_windows": 170, "new_equal": 165, "seconds": 0, "note": ""}
+{"name": "RE-008-alt-state-type-decoders@evm", "functions": 10589, "bound": 9089, "new_windows": 630, "new_equal": 630, "seconds": 0, "note": ""}
+{"name": "RE-008-alt-state-type-decoders@evm-32", "functions": 10644, "bound": 9131, "new_windows": 19, "new_equal": 19, "seconds": 0, "note": ""}
+{"name": "RE-008-alt-state-type-decoders@json", "functions": 2548, "bound": 1637, "new_windows": 145, "new_equal": 143, "seconds": 0, "note": ""}
+{"name": "RE-008-alt-state-type-decoders@json-value", "functions": 2550, "bound": 1640, "new_windows": 13, "new_equal": 13, "seconds": 0, "note": ""}
+{"name": "RE-008-alt-state-type-decoders@misc-alerts", "functions": 761, "bound": 689, "new_windows": 6, "new_equal": 6, "seconds": 0, "note": ""}
+{"name": "RE-008-alt-state-type-decoders@misc-alerts-4", "functions": 772, "bound": 702, "new_windows": 2, "new_equal": 2, "seconds": 0, "note": ""}
+{"name": "RE-008-alt-state-type-decoders@misc-alerts-json", "functions": 665, "bound": 584, "new_windows": 1, "new_equal": 1, "seconds": 0, "note": ""}
+{"name": "RE-008-alt-state-type-decoders@misc-rpc", "functions": 863, "bound": 695, "new_windows": 8, "new_equal": 8, "seconds": 0, "note": ""}
+{"name": "RE-008-alt-state-type-decoders@misc-snapshot", "functions": 785, "bound": 631, "new_windows": 16, "new_equal": 16, "seconds": 0, "note": ""}
+{"name": "RE-008-alt-state-type-decoders@rmp-full", "functions": 29815, "bound": 25467, "new_windows": 91, "new_equal": 91, "seconds": 0, "note": ""}
+{"name": "RE-008-alt-state-type-decoders@vt", "functions": 30147, "bound": 25723, "new_windows": 181, "new_equal": 181, "seconds": 0, "note": ""}
+{"name": "RE-008-alt-state-type-decoders@vt-rows", "functions": 8111, "bound": 6977, "new_windows": 64, "new_equal": 64, "seconds": 0, "note": ""}
+{"name": "RE-008-alt-state-type-decoders@vt-rows-json", "functions": 3174, "bound": 2049, "new_windows": 9, "new_equal": 9, "seconds": 0, "note": ""}
+{"name": "RE-008-alt-state-type-decoders@vt-rows-json-value", "functions": 3176, "bound": 2049, "new_windows": 4, "new_equal": 4, "seconds": 0, "note": ""}
+$ verify.py --build RE-002-node115-elf-root-enums RE-001-node115-alt-l1map-insert --report
+RE-002-node115-elf-root-enums exit 0 14s
+{"name": "RE-002-node115-elf-root-enums@constructors", "functions": 524, "bound": 35, "new_windows": 31, "new_equal": 31, "seconds": 0, "note": ""}
+{"name": "RE-002-node115-elf-root-enums@large", "functions": 565, "bound": 86, "new_windows": 80, "new_equal": 76, "seconds": 0, "note": ""}
+{"name": "RE-002-node115-elf-root-enums@small", "functions": 56, "bound": 26, "new_windows": 20, "new_equal": 20, "seconds": 0, "note": ""}
+RE-001-node115-alt-l1map-insert exit 0 27s
+{"name": "RE-001-node115-alt-l1map-insert@cgu16", "functions": 4812, "bound": 3292, "new_windows": 662, "new_equal": 656, "seconds": 0, "note": ""}
+$ verify.py --report --rebuild-callsites   (after rebasing onto origin/main a9b5a57ccc)
+as-committed {"equal": 53965, "padding": 30, "call-site-ranges": 3}
+other-crate {"equal": 53968, "padding": 30}
+windows whose verdict changes when unix_millis is in another crate: {"1826cd0": ["call-site-ranges", "equal"], "2fab5b0": ["call-site-ranges", "equal"], "47fea80": ["call-site-ranges", "equal"]}
+4102 windows rechecked against #115, 0 no longer registered as compared
+1826cd0 same behaviour True: +0x13b call got 0x64e1268 node [950, 0] compiled [0, 0] (leaf)
+18de720 same behaviour True: +0x295 call got 0x64e29f8 node [6205, 0] compiled [0, 0] (leaf)
+2fab5b0 same behaviour True: +0x13b call got 0x64e1268 node [950, 0] compiled [0, 0] (leaf)
+3f303b0 same behaviour True: +0x2c call got 0x64df4a0 node [0, 0] compiled None (sdallocx); +0x3f jmp 0x3f420f0 node [0, 0] compiled None (tail jump)
+47fea80 same behaviour True: +0x13b call got 0x64e1268 node [950, 0] compiled [0, 0] (leaf)
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: bulk result invented: rejected
+control: one equal window dropped: rejected
+control: differing window claimed equal: rejected
+control: padding record changed in its program: rejected
+control: 1826cd0: pad of +0x11a dropped, same behaviour claimed: rejected
+control: 18de720: pad of +0x315 dropped, same behaviour claimed: rejected
+control: 2fab5b0: pad of +0x11a dropped, same behaviour claimed: rejected
+control: 3f303b0: pad of +0x48 dropped, same behaviour claimed: rejected
+control: 47fea80: pad of +0x11a dropped, same behaviour claimed: rejected
+control: 0x3f420f0 called a callee that cannot unwind: rejected
+control: 0x1567990 with a call in place of its first bytes called a leaf: rejected
+exit 0

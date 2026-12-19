@@ -1,0 +1,38 @@
+diff --git a/research/work-items/RE-002-node115-serde-family-b/harness/l/src/misc.rs b/research/work-items/RE-002-node115-serde-family-b/harness/l/src/misc.rs
+index 61e6e99d01..4a17b233f9 100644
+--- a/research/work-items/RE-002-node115-serde-family-b/harness/l/src/misc.rs
++++ b/research/work-items/RE-002-node115-serde-family-b/harness/l/src/misc.rs
+@@ -8,13 +8,10 @@ use std::num::NonZeroU64;
+ /// Midnight of 1971-01-01, the start value of every bucket guard.
+ static FIRST_YEAR: Time = Time(InnerTime(DateTime { date: std::num::NonZeroI32::new(0xf6601b).unwrap(), secs: 0, nanos: 0 }));
+ impl Time {
+-    /// Milliseconds since 1970; earlier times count as zero.
+-    #[inline(never)]
++    /// Milliseconds since 1970; earlier times count as zero. Experiment: the body lives in the crate alt_u256.
++    #[inline(always)]
+     pub fn unix_millis(&self) -> u64 {
+-        let DateTime { date, secs, nanos } = self.0 .0;
+-        let year = (date.get() >> 13) as i64;
+-        let days = year * 1461 / 4 - year / 100 + year / 400 + ((date.get() >> 4) & 0x1ff) as i64;
+-        std::hint::black_box(((days * 86_400 + secs as i64) * 1_000 + (nanos / 1_000_000) as i64).max(0) as u64)
++        alt_u256::unix_millis(unsafe { &*(self as *const Time as *const [u32; 3]) })
+     }
+ }
+ fn every_three_seconds() -> BucketGuard { BucketGuard::new(NonZeroU64::new(3_000).unwrap()) }
+diff --git a/research/work-items/RE-002-node115-serde-family-b/harness/u/src/lib.rs b/research/work-items/RE-002-node115-serde-family-b/harness/u/src/lib.rs
+index 69be28f9b6..963d2760a6 100644
+--- a/research/work-items/RE-002-node115-serde-family-b/harness/u/src/lib.rs
++++ b/research/work-items/RE-002-node115-serde-family-b/harness/u/src/lib.rs
+@@ -14,3 +14,12 @@ impl U256 {
+     }
+ }
+ impl From<&[u8]> for U256 { fn from(b: &[u8]) -> Self { Self::from_big_endian(b) } }
++
++/// Experiment: `Time::unix_millis` of the crate family_b, moved here so that its callers see only a declaration.
++#[inline(never)]
++pub fn unix_millis(w: &[u32; 3]) -> u64 {
++    let (date, secs, nanos) = (w[0] as i32, w[1], w[2]);
++    let year = (date >> 13) as i64;
++    let days = year * 1461 / 4 - year / 100 + year / 400 + ((date >> 4) & 0x1ff) as i64;
++    std::hint::black_box(((days * 86_400 + secs as i64) * 1_000 + (nanos / 1_000_000) as i64).max(0) as u64)
++}
