@@ -41,7 +41,11 @@ fn fmt_key(k: &Address) -> String {
 
 fn time(s: &str) -> JailingTime {
     let f: Vec<&str> = s.split(',').collect();
-    JailingTime::new(f[0].parse().unwrap(), f[1].parse().unwrap(), f[2].parse().unwrap())
+    JailingTime::new(
+        f[0].parse().unwrap(),
+        f[1].parse().unwrap(),
+        f[2].parse().unwrap(),
+    )
 }
 
 fn fmt_time(t: &JailingTime) -> String {
@@ -78,8 +82,15 @@ fn votes(s: &str) -> BTreeMap<Address, JailingTime> {
 }
 
 fn fmt_votes(v: &BTreeMap<Address, JailingTime>) -> String {
-    let s: Vec<String> = v.iter().map(|(k, t)| format!("{}@{}", fmt_key(k), fmt_time(t))).collect();
-    if s.is_empty() { "-".into() } else { s.join("+") }
+    let s: Vec<String> = v
+        .iter()
+        .map(|(k, t)| format!("{}@{}", fmt_key(k), fmt_time(t)))
+        .collect();
+    if s.is_empty() {
+        "-".into()
+    } else {
+        s.join("+")
+    }
 }
 
 type Pending = BTreeMap<Address, BTreeMap<Address, JailingTime>>;
@@ -93,7 +104,10 @@ fn pending(s: &str) -> Pending {
     for part in s.split('|') {
         if let Some(n) = part.strip_prefix("prefill*") {
             for i in 0..n.parse::<u16>().unwrap() {
-                out.insert(prefill_key(i), BTreeMap::from([([PREFILL_VOTER; 20], PREFILL_TIME)]));
+                out.insert(
+                    prefill_key(i),
+                    BTreeMap::from([([PREFILL_VOTER; 20], PREFILL_TIME)]),
+                );
             }
         } else {
             let (k, v) = part.split_once(':').unwrap();
@@ -118,21 +132,33 @@ fn fmt_pending(p: &Pending) -> String {
     if kept > 0 {
         rows.push(format!("prefill*{kept}"));
     }
-    if rows.is_empty() { "-".into() } else { rows.join("|") }
+    if rows.is_empty() {
+        "-".into()
+    } else {
+        rows.join("|")
+    }
 }
 
 #[test]
 fn vote_tracker_vectors_match_the_model() {
-    let rows: Vec<Vec<&str>> = VECTORS.lines().skip(1).map(|l| l.split('\t').collect()).collect();
+    let rows: Vec<Vec<&str>> = VECTORS
+        .lines()
+        .skip(1)
+        .map(|l| l.split('\t').collect())
+        .collect();
     let mut state: Option<JailingState> = None;
     let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
     let mut crossings = 0;
     let mut targets: BTreeMap<(&str, &str), BTreeSet<Address>> = BTreeMap::new();
     for col in &rows {
-        targets.entry((col[0], col[1])).or_default().insert(key(fields(col[3])["target"]));
+        targets
+            .entry((col[0], col[1]))
+            .or_default()
+            .insert(key(fields(col[3])["target"]));
     }
     for col in &rows {
-        let (kind, case, step, inputs, result, post) = (col[0], col[1], col[2], col[3], col[4], col[5]);
+        let (kind, case, step, inputs, result, post) =
+            (col[0], col[1], col[2], col[3], col[4], col[5]);
         *counts.entry(kind).or_default() += 1;
         let f = fields(inputs);
         if step == "0" {
@@ -170,7 +196,11 @@ fn vote_tracker_vectors_match_the_model() {
                 let (k, t) = r.strip_prefix("jail:").unwrap().split_once('@').unwrap();
                 assert!(crossed, "{ctx}: model did not jail");
                 assert_eq!(key(k), target, "{ctx}");
-                assert_eq!(st.jailed_until.get(&target), Some(&time(t)), "{ctx}: median");
+                assert_eq!(
+                    st.jailed_until.get(&target),
+                    Some(&time(t)),
+                    "{ctx}: median"
+                );
                 crossings += 1;
             }
             _ => panic!("{ctx}: unknown row"),

@@ -1,0 +1,22 @@
+$ python3 -B research/work-items/RE-008-i3928-signer-weights-emulation/emulate.py
+OK: 32 #115 cases through 0x4224b30 match the model; 6/6 byte-patch controls detected; 33 functions entered on target bytes; builder instructions executed 537/809
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test signer_weights_115
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running tests/signer_weights_115.rs (work/target/debug/deps/signer_weights_115-d94f8211a0396511)
+
+running 1 test
+test signer_weight_vectors_match_the_model ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ sh research/work-items/RE-008-i3928-signer-weights-emulation/mutants.sh
+scale_1000_to_999: killed
+protected_ge4_to_gt4: killed
+self_delegation_ge_to_gt: killed
+owner_tie_reversed: killed
+keep_first_signer: killed
+unmutated: pass
+$ rustc --version; python3 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
