@@ -16,6 +16,7 @@ Relocation fields of `placed.bin` hold destinations decoded from #115 operands (
 | `d113` | `0x2ac8ac0`, `0x2cab890`, `0x5a5bd80` | 113 | node-runtime | `drop_in_place` of four nested async fn futures (layout stand-in) |
 | `e338` | `0x2aa3e30`, `0x2c8f290` | 338 | node-runtime | `drop_in_place` of an async fn future awaiting the d113 future, holding a Vec-or-BTreeMap enum (layout stand-in) |
 | `g438` | `0x2abfa20` | 438 | node-runtime | `drop_in_place` of an async fn future awaiting a join-handle async block and two inner futures (layout stand-in) |
+| `i419`, `i419b` | `0x29ede50`, `0x5637fd0` | 419 | evm, node-runtime | `drop_in_place` of a struct holding a Vec-or-BTreeMap enum and two Vecs (layout stand-in) |
 
 ## g94: array clone unwind guard
 - Observation: `0x2c8eb50` is called once, from the landing pad of `0x2ceb900`, which clones three `Vec`s of 16-byte
@@ -141,3 +142,18 @@ Relocation fields of `placed.bin` hold destinations decoded from #115 operands (
   stand-ins, so `verify.py` does not compare them (`STANDIN_CALLEES`). The drop-flag order follows from rustc creating
   flags in basic-block order of the first drop that may or may not find the local initialised (seen in the
   `ElaborateDrops` MIR of a diagnostic build, which is not part of the recipe).
+
+## i419: struct with a Vec-or-BTreeMap enum and two Vecs
+- Observation: `0x29ede50` and `0x5637fd0` (419 bytes each, one FDE each) have the same code apart from call and GOT
+  fields. Order of drops: an enum at `+0x30` whose niche is the capacity at `+0x30` (`isize::MIN` selects a BTreeMap at
+  `+0x38`, dropped through the `IntoIter::dying_next` loop `0x2445350` with nothing dropped per entry; otherwise a Vec of
+  32-byte values is freed), then a Vec of 72-byte values without drop glue at `+0`, then a Vec of `0x128`-byte values at
+  `+0x18` whose element glue is `0x2309b80` (the landing pad calls the Vec glue `0x29e27a0`). Callers: `0x29ede50` from
+  `0x29a6b90` (owners.tsv: evm), `0x5637fd0` from code at `0x5605d78` and `0x5609c87` (owners.tsv lists `0x5637fd0` as
+  node-runtime by inventory). Each copy is registered under the owner that owners.tsv gives it.
+- Compiled: `probes::i419::S` = `S { e: E, a: Vec<[u64; 9]>, b: Vec<T> }` with `enum E { V(Vec<[u64; 4]>, u32),
+  M(BTreeMap<u64, u64>) }` (the extra `u32` makes `V` the dataful variant, so the niche sits in its capacity, as in
+  e338) and `T` a `0x128`-byte stand-in with out-of-line glue. A never-inlined `into_iter().collect()` user of the map
+  makes the map drop inline, as in #115. Rustc places the fields as #115 does without any `repr`.
+- Inference: stand-in types only (element types, map key and value, `T`). Callees are stand-ins, so `verify.py` does
+  not compare them (`STANDIN_CALLEES`).

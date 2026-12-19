@@ -16834,6 +16834,33 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-p01-probe-29ede50",
+      "label": "drop_in_place of a struct holding a Vec-or-BTreeMap enum and two Vecs (layout stand-in) (0x29ede50)",
+      "component": "evm",
+      "target": "node115",
+      "start": 43966032,
+      "end": 43966451,
+      "target_body_sha256": "38a70638fc42b1b73041f2fab2872dadd12bf6d6c06006cf3b3e0cd6c5b3a73a",
+      "source": {
+        "path": "research/work-items/RE-012-node115-node-runtime-p01-probes/placed.bin",
+        "encoding": "binary",
+        "offset": 3092,
+        "length": 419,
+        "body_sha256": "38a70638fc42b1b73041f2fab2872dadd12bf6d6c06006cf3b3e0cd6c5b3a73a"
+      },
+      "source_kind": "clean-room-rust-1.95.0",
+      "boundary_basis": "eh_frame_fde",
+      "evidence": "research/work-items/RE-012-node115-node-runtime-p01-probes/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-node-runtime-p01-probes/records.json",
+        "pointer": [
+          "records",
+          13,
+          "relocations"
+        ]
+      }
     }
   ]
 }

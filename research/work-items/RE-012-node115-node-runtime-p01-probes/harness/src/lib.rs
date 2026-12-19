@@ -252,3 +252,19 @@ pub mod g438 {
     #[inline(never)]
     pub fn keep() -> usize { glue(gfut) ^ pin::<Kf>() }
 }
+
+/// 0x29ede50 / 0x5637fd0: drop glue of a struct with an enum (Vec of 32-byte values or BTreeMap), a Vec of 72-byte
+/// Copy values and a Vec of 0x128-byte values with out-of-line glue. Layout stand-in. Probe i419.
+pub mod i419 {
+    use std::collections::BTreeMap;
+    use std::hint::black_box;
+    use super::a280::Unw;
+    pub struct T(pub Unw<419, 35>);
+    pub enum E { V(Vec<[u64; 4]>, u32), M(BTreeMap<u64, u64>) }
+    pub struct S { pub e: E, pub a: Vec<[u64; 9]>, pub b: Vec<T> }
+    #[inline(never)]
+    pub fn collect(m: BTreeMap<u64, u64>) -> Vec<(u64, u64)> { m.into_iter().collect() }
+    fn pin<X>() -> usize { black_box(std::ptr::drop_in_place::<X> as *const () as usize) }
+    #[inline(never)]
+    pub fn keep() -> usize { pin::<S>() ^ pin::<T>() ^ pin::<Unw<419, 35>>() ^ black_box(collect as fn(BTreeMap<u64, u64>) -> Vec<(u64, u64)>) as usize }
+}
