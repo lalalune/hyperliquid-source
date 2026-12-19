@@ -18,6 +18,7 @@ reconstructions of the binary-verified #115 L1 shared helpers:
 - `sweep_valuation`:
   - `RE-001-i3914-l1-shared-ownership-dispatch-tags` (`0x2c32960` tags 0, 1, 4 — 1,122 of 1,557 vectors executed on the target bytes)
   - `RE-001-i3914-l1-shared-ownership-spot-sum` (`0x3bf4cb0` tag-1 sum — 903 vectors executed on the target bytes)
+  - `RE-001-i3914-l1-shared-tag4-vault-equity` (tag 4 end to end: `0x2c32960` -> collector `0x23659e0` -> `Vault::follower_equity_projection` `0x44ab020`, 682 vectors; the test composes `tag4` with the `vaults` crate, a dev-dependency)
 - `hyperliquidity`:
   - `exchange-hyperliquidity-ladder-115` (`0x3be2a50`, `0x38bddf0`, `0x38bcb80` — 12,000 cases)
   - `exchange-hyperliquidity-seed-115` (`0x38bc000`, `0x38bcaa0` — 12,000 cases, `l1/src/hyperliquidity.rs:360`)

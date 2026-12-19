@@ -1,0 +1,404 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "fdes": {
+  "dispatcher": {
+   "fde": [
+    "0x2c32960",
+    "0x2c3323d"
+   ],
+   "size": 2269,
+   "sha256": "b41372b433fcdd8f1dea0efe6ca533b0172b987c6fa6283bbecf138aa6a94ccf",
+   "instructions": 466
+  },
+  "collector": {
+   "fde": [
+    "0x23659e0",
+    "0x2365dae"
+   ],
+   "size": 974,
+   "sha256": "69a9be8bc0f03901da792c421b5bb886ddfb63746086b61c677bf8885337cc34",
+   "instructions": 220
+  },
+  "btree_next": {
+   "fde": [
+    "0x2390bf0",
+    "0x2390e0f"
+   ],
+   "size": 543,
+   "sha256": "3772254b9c7c13cfb07409a01002e994eea030f9fe338033490c750922a8549d",
+   "instructions": 128
+  },
+  "grow": {
+   "fde": [
+    "0x231e050",
+    "0x231e0de"
+   ],
+   "size": 142,
+   "sha256": "7b5b854d582267ec58848028410466269d55ee53fc950f2551acf0a9dffbb484",
+   "instructions": 41
+  },
+  "projection": {
+   "fde": [
+    "0x44ab020",
+    "0x44ab49b"
+   ],
+   "size": 1147,
+   "sha256": "1ecadc8aad02c83dc95bb0add31e8362b8a89e3fbb5c12c9315d94c3375682a4",
+   "instructions": 276
+  },
+  "deque_search": {
+   "fde": [
+    "0x45578e0",
+    "0x4557acc"
+   ],
+   "size": 492,
+   "sha256": "d4fc25564263df3a893dda0cb6553772c0afa85415bb82051b320808b654e6e3",
+   "instructions": 136
+  }
+ },
+ "slots": {
+  "closure": [
+   "0x64e5070",
+   "0x44ab020"
+  ],
+  "alloc": [
+   "0x64df480",
+   "0x6355830"
+  ],
+  "alloc_error": [
+   "0x64df498",
+   "0x141e264"
+  ],
+  "dealloc": [
+   "0x64df4a0",
+   "0x635de30"
+  ],
+  "diag": [
+   "0x64e4ea8",
+   "0x4524e40"
+  ],
+  "unwrap": [
+   "0x64df6a0",
+   "0x1680c30"
+  ],
+  "none": [
+   "0x64df830",
+   "0x1680c10"
+  ],
+  "neg": [
+   "0x64e00c0",
+   "0x1681de0"
+  ]
+ },
+ "closure_slot_is_unique": true,
+ "memcmp_got": "0x64dfb50",
+ "collector_callers": [
+  {
+   "site": "0x2b8121f",
+   "fde": "0x2b80e80"
+  },
+  {
+   "site": "0x2c32eed",
+   "fde": "0x2c32960"
+  }
+ ],
+ "locations": {
+  "0x644d5f0": "l1/src/qtys/mod.rs:833:1",
+  "0x648b9c0": "l1/src/qtys/mod.rs:834:1",
+  "0x6432f58": "l1/src/qtys/mod.rs:847:1",
+  "0x648b990": "l1/src/dex_registry/clearinghouses.rs:11:29"
+ },
+ "vectors": {
+  "count": 682,
+  "vault_elements": 2768,
+  "follower_elements": 1738,
+  "outcomes": {
+   "btree ok": 172,
+   "btree panic:unwrap": 29,
+   "deque ok": 439,
+   "deque panic:unwrap": 38,
+   "empty ok": 2,
+   "empty panic:unwrap": 2
+  },
+  "file": "src/l1-shared/tests/sweep_tag4_vaults_vectors.tsv",
+  "file_sha256": "643aeab235b6c82e68e888c94f7506a556b270351bb974d1044cff12b03cd124"
+ },
+ "coverage": {
+  "collector": {
+   "instructions": 220,
+   "executed": 172,
+   "not_executed": [
+    "0x2365a3e",
+    "0x2365b1c",
+    "0x2365b1e",
+    "0x2365b21",
+    "0x2365bb3",
+    "0x2365bc0",
+    "0x2365bc5",
+    "0x2365bcb",
+    "0x2365bd0",
+    "0x2365bd3",
+    "0x2365bd8",
+    "0x2365c38",
+    "0x2365cab",
+    "0x2365cb1",
+    "0x2365cb3",
+    "0x2365cb8",
+    "0x2365cbd",
+    "0x2365cc2",
+    "0x2365cc6",
+    "0x2365ccb",
+    "0x2365cd5",
+    "0x2365cd9",
+    "0x2365cdd",
+    "0x2365ce1",
+    "0x2365ce4",
+    "0x2365ceb",
+    "0x2365cee",
+    "0x2365cf4",
+    "0x2365cf6",
+    "0x2365d00",
+    "0x2365d05",
+    "0x2365d0c",
+    "0x2365d0f",
+    "0x2365d15",
+    "0x2365d18",
+    "0x2365d7a",
+    "0x2365d7f",
+    "0x2365d82",
+    "0x2365d88",
+    "0x2365d8b",
+    "0x2365d90",
+    "0x2365d93",
+    "0x2365d95",
+    "0x2365d9a",
+    "0x2365d9e",
+    "0x2365da0",
+    "0x2365da6",
+    "0x2365da9"
+   ]
+  },
+  "btree_next": {
+   "instructions": 128,
+   "executed": 90,
+   "not_executed": [
+    "0x2390c7b",
+    "0x2390c80",
+    "0x2390c87",
+    "0x2390c8e",
+    "0x2390c95",
+    "0x2390c9c",
+    "0x2390ca3",
+    "0x2390caa",
+    "0x2390cb1",
+    "0x2390cb8",
+    "0x2390cbc",
+    "0x2390ce3",
+    "0x2390d5b",
+    "0x2390d5e",
+    "0x2390d62",
+    "0x2390d64",
+    "0x2390d66",
+    "0x2390d70",
+    "0x2390d73",
+    "0x2390d7a",
+    "0x2390d81",
+    "0x2390d88",
+    "0x2390d8f",
+    "0x2390d96",
+    "0x2390d9d",
+    "0x2390da4",
+    "0x2390dab",
+    "0x2390daf",
+    "0x2390ddf",
+    "0x2390de2",
+    "0x2390de6",
+    "0x2390dec",
+    "0x2390df1",
+    "0x2390df8",
+    "0x2390dfe",
+    "0x2390e00",
+    "0x2390e07",
+    "0x2390e0d"
+   ]
+  },
+  "grow": {
+   "instructions": 41,
+   "executed": 0,
+   "not_executed": [
+    "0x231e050",
+    "0x231e052",
+    "0x231e053",
+    "0x231e057",
+    "0x231e05a",
+    "0x231e05d",
+    "0x231e05f",
+    "0x231e061",
+    "0x231e067",
+    "0x231e06a",
+    "0x231e06c",
+    "0x231e06f",
+    "0x231e072",
+    "0x231e076",
+    "0x231e079",
+    "0x231e07d",
+    "0x231e07f",
+    "0x231e086",
+    "0x231e089",
+    "0x231e08d",
+    "0x231e092",
+    "0x231e097",
+    "0x231e09b",
+    "0x231e09e",
+    "0x231e0a2",
+    "0x231e0a5",
+    "0x231e0a9",
+    "0x231e0ac",
+    "0x231e0af",
+    "0x231e0b4",
+    "0x231e0b8",
+    "0x231e0ba",
+    "0x231e0bf",
+    "0x231e0c3",
+    "0x231e0c6",
+    "0x231e0ca",
+    "0x231e0cb",
+    "0x231e0cd",
+    "0x231e0ce",
+    "0x231e0d3",
+    "0x231e0d8"
+   ]
+  },
+  "projection": {
+   "instructions": 276,
+   "executed": 185,
+   "not_executed": [
+    "0x44ab0db",
+    "0x44ab0f5",
+    "0x44ab0fa",
+    "0x44ab102",
+    "0x44ab1c9",
+    "0x44ab1d9",
+    "0x44ab1dc",
+    "0x44ab1df",
+    "0x44ab1e3",
+    "0x44ab1e9",
+    "0x44ab1eb",
+    "0x44ab1f0",
+    "0x44ab1f7",
+    "0x44ab1fa",
+    "0x44ab1fd",
+    "0x44ab1ff",
+    "0x44ab202",
+    "0x44ab205",
+    "0x44ab209",
+    "0x44ab20b",
+    "0x44ab210",
+    "0x44ab217",
+    "0x44ab21e",
+    "0x44ab225",
+    "0x44ab22c",
+    "0x44ab233",
+    "0x44ab23a",
+    "0x44ab241",
+    "0x44ab248",
+    "0x44ab24c",
+    "0x44ab24e",
+    "0x44ab251",
+    "0x44ab253",
+    "0x44ab25a",
+    "0x44ab25d",
+    "0x44ab263",
+    "0x44ab27d",
+    "0x44ab280",
+    "0x44ab284",
+    "0x44ab287",
+    "0x44ab28d",
+    "0x44ab290",
+    "0x44ab297",
+    "0x44ab29a",
+    "0x44ab2a1",
+    "0x44ab2ac",
+    "0x44ab2b0",
+    "0x44ab2b7",
+    "0x44ab2ba",
+    "0x44ab2be",
+    "0x44ab2c4",
+    "0x44ab2c7",
+    "0x44ab2d0",
+    "0x44ab2d3",
+    "0x44ab2da",
+    "0x44ab2dd",
+    "0x44ab2e0",
+    "0x44ab2e2",
+    "0x44ab2e5",
+    "0x44ab2e8",
+    "0x44ab2ec",
+    "0x44ab2ee",
+    "0x44ab2f0",
+    "0x44ab2f3",
+    "0x44ab2fa",
+    "0x44ab301",
+    "0x44ab308",
+    "0x44ab30f",
+    "0x44ab316",
+    "0x44ab31d",
+    "0x44ab324",
+    "0x44ab32b",
+    "0x44ab32f",
+    "0x44ab331",
+    "0x44ab334",
+    "0x44ab336",
+    "0x44ab385",
+    "0x44ab390",
+    "0x44ab393",
+    "0x44ab397",
+    "0x44ab399",
+    "0x44ab39e",
+    "0x44ab3a1",
+    "0x44ab3a5",
+    "0x44ab3ab",
+    "0x44ab47d",
+    "0x44ab484",
+    "0x44ab48a",
+    "0x44ab48c",
+    "0x44ab493",
+    "0x44ab499"
+   ]
+  }
+ },
+ "mutation_controls": [
+  {
+   "mutant": "collector first element +0x18 -> +0x20 at 0x2365a35",
+   "changed_vectors": 476
+  },
+  {
+   "mutant": "collector next element +0x18 -> +0x20 at 0x2365c32",
+   "changed_vectors": 208
+  },
+  {
+   "mutant": "collector ring stride 0xd0 -> 0xc8 at 0x2365c26",
+   "changed_vectors": 208
+  },
+  {
+   "mutant": "collector minimum capacity 4 -> 5 at 0x2365aef",
+   "changed_vectors": 508
+  },
+  {
+   "mutant": "collector size hint shr 4 -> shr 5 at 0x2365ab6",
+   "changed_vectors": 144
+  },
+  {
+   "mutant": "btree next value stride 0xb8 -> 0xb0 at 0x2390dbf",
+   "changed_vectors": 105
+  },
+  {
+   "mutant": "btree next value base +8 -> +0x10 at 0x2390dc9",
+   "changed_vectors": 200
+  },
+  {
+   "mutant": "projection mulsd -> addsd at 0x44ab3f5",
+   "changed_vectors": 319
+  }
+ ]
+}

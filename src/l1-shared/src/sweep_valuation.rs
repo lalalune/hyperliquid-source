@@ -133,7 +133,9 @@ pub fn tag1(helper: u64) -> Result<u64, SweepPanic> {
     Ok(helper)
 }
 
-/// Tag 4: `values` are what the collector returns, `rate` is clearinghouse 0's rate and
+/// Tag 4: `values` are what the collector `0x23659e0` returns: one
+/// `Vault::follower_equity_projection` (`0x44ab020`) of the swept user per vault, in collection order
+/// (`RE-001-i3914-l1-shared-tag4-vault-equity`), `rate` is clearinghouse 0's rate and
 /// `clearinghouses` the registry length. Values above `UNSCALED_ABOVE` are added as they are; the
 /// others are scaled and floored at 0. The sum saturates at `u64::MAX` (one diagnostic each,
 /// Location `l1/src/qtys/mod.rs:833:1`) and must end below `2^63`.
