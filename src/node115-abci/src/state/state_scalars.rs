@@ -371,7 +371,7 @@ pub(super) fn duration_ok(bits: u64) -> bool {
     subnormal || magnitude == 0 || (normal && bits >> 63 == 0)
 }
 
-fn ntl(cursor: &mut Cursor<'_>, marker: u8, token: Token) -> Result<u64, ScalarError> {
+pub(super) fn ntl(cursor: &mut Cursor<'_>, marker: u8, token: Token) -> Result<u64, ScalarError> {
     match token {
         Token::Unsigned(v) => Ok(v),
         Token::Signed(v) if v >= 0 => Ok(v as u64),

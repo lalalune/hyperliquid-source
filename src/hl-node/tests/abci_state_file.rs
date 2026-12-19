@@ -2,7 +2,8 @@
 //! before reachability (`RE-012-i11358-state-file-framing`), reading its
 //! scalar Exchange fields as #115 does (`RE-012-i11358-state-file-scalars`)
 //! its Time fields (`RE-012-i11358-state-file-times`) and its guard records
-//! (`RE-012-i11358-state-file-guards`).
+//! (`RE-012-i11358-state-file-guards`) and its gas auctions
+//! (`RE-012-i11358-state-file-gas-auctions`).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -252,6 +253,49 @@ fn guard_fields_are_read_as_115_does() {
     );
     assert!(
         stdout.contains(" guards=refused:funding_err_dur_guard:custom:invalid Duration"),
+        "{stdout}"
+    );
+}
+
+#[test]
+fn gas_auction_fields_are_read_as_115_does() {
+    let dir = Dir::new("auctions");
+    let state = |auction: &[u8]| {
+        encode_named_checkpoint(|field, out| {
+            match field {
+                CheckpointField::Exchange {
+                    slot: 28 | 29 | 30, ..
+                } => out.extend_from_slice(auction),
+                _ => out.push(0xc0),
+            }
+            Ok::<(), ()>(())
+        })
+        .unwrap()
+    };
+    // [[last_bucket 5, bucket_millis 1000], start 100, end None, token 3, ratio 10, min 20]
+    let ok = [
+        0x96, 0x92, 0x05, 0xcd, 0x03, 0xe8, 0x64, 0xc0, 0x03, 0x0a, 0x14,
+    ];
+    let (code, stdout, _) = check(&dir.0, "ok.rmp", &state(&ok));
+    assert_eq!(code, Some(4));
+    assert!(stdout.contains(" auctions=3/3"), "{stdout}");
+    // nil is None, still a value read
+    let (_, stdout, _) = check(&dir.0, "nil.rmp", &state(&[0xc0]));
+    assert!(stdout.contains(" auctions=3/3"), "{stdout}");
+    // the ratio is a non-zero u64 in #115
+    let mut zero = ok;
+    zero[9] = 0x00;
+    let (_, stdout, _) = check(&dir.0, "zero.rmp", &state(&zero));
+    assert!(
+        stdout.contains(" auctions=refused:register_token_gas_auction:invalid_value:unsigned:0"),
+        "{stdout}"
+    );
+    // a negative Wei is refused by the WeiPriv visitor
+    let mut neg = ok;
+    neg[6] = 0xff;
+    let (_, stdout, _) = check(&dir.0, "neg.rmp", &state(&neg));
+    assert!(
+        stdout.contains(" auctions=refused:register_token_gas_auction:wei_i64:-1"),
         "{stdout}"
     );
 }
