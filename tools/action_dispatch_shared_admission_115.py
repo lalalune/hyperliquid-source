@@ -26,6 +26,8 @@ class EvidenceError(ValueError):
 
 
 def parse_site_values(value, fields):
+    if type(value) is not str or type(fields) is not int:
+        raise ValueError('site values require exact str value and int fields')
     if value == '-':
         return []
     result = []
@@ -38,6 +40,8 @@ def parse_site_values(value, fields):
 
 
 def verify_call(data, text, site, kind, expected):
+    if type(data) is not bytes or type(text) is not dict or type(site) is not int or type(kind) is not str or type(expected) is not int:
+        raise ValueError('call verify requires exact bytes data, dict text, int site/expected and str kind')
     offset = site - text['address'] + text['offset']
     if not text['address'] <= site < text['address'] + text['size']:
         raise EvidenceError(f'call outside .text: {site:#x}')
@@ -58,6 +62,8 @@ def verify_call(data, text, site, kind, expected):
 
 
 def verify_marker(data, text, site, expected, marker):
+    if type(data) is not bytes or type(text) is not dict or type(site) is not int or type(expected) is not bytes or type(marker) is not str:
+        raise ValueError('marker verify requires exact bytes data/expected, dict text, int site and str marker')
     offset = site - text['address'] + text['offset']
     if not text['address'] <= site < text['address'] + text['size']:
         raise EvidenceError(f'marker outside .text: {site:#x}')
@@ -76,6 +82,8 @@ def verify_marker(data, text, site, expected, marker):
 
 
 def verify_records(data, rows):
+    if type(data) is not bytes or type(rows) is not list:
+        raise ValueError('record verify requires exact bytes data and list rows')
     digest = hashlib.sha256(data).hexdigest()
     if digest != DIGEST:
         raise EvidenceError(f'node #115 digest mismatch: {digest}')
@@ -153,6 +161,8 @@ def verify_records(data, rows):
 
 
 def load_rows(path=TABLE):
+    if type(path) is not Path:
+        raise ValueError('row load requires an exact Path')
     with path.open(newline='') as handle:
         rows = list(csv.DictReader(handle, delimiter='\t'))
     required = {'index', 'tag', 'handler_va', 'fde_end', 'calls_to_second_gate', 'code120_sites', 'tag0f_sites'}
