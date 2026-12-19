@@ -23,6 +23,7 @@ class FeesLocationsTest(unittest.TestCase):
         proc = subprocess.run([sys.executable, "-B", str(HERE / "check.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("equal at column 57", proc.stdout)
+        self.assertIn("3 more Locations equal", proc.stdout)
 
     def test_changed_results_are_rejected(self):
         check = load_check()
@@ -34,6 +35,12 @@ class FeesLocationsTest(unittest.TestCase):
             bad[tag]["objects"]["0x6468b98"]["verdict"] = verdict
             with self.assertRaises(AssertionError):
                 check.validate(bad, node)
+        check.validate_cap(good, node)
+        for tag, addr, verdict in (("cap", "0x6483fe0", "different"), ("cap-original", "0x6493948", "equal")):
+            bad = copy.deepcopy(good)
+            bad[tag]["objects"][addr]["verdict"] = verdict
+            with self.assertRaises(AssertionError):
+                check.validate_cap(bad, node)
         bad = copy.deepcopy(good)
         bad["shifted"]["column"] = 57
         with self.assertRaises(AssertionError):
