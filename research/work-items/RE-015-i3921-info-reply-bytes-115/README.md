@@ -1,0 +1,130 @@
+# RE-015 #3921: complete /info reply bytes of node #115 from the reply selector
+
+- Component ID: RE-015 `info-api` ([#3921](https://github.com/lalalune/hyperliquid-source/issues/3921)), behavior gate.
+- Target release and full SHA-256: Linux x86-64 node #115,
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+- Source commit: based on `origin/main` at `ade3ebccfe`. No reference source for the node code.
+- Claim status: observation for the interpreted replies and the instruction facts cited below;
+  inference for reply names (from the selector packet's jump-table order); unresolved items listed
+  at the end.
+- Scope included: the selector `0x2f00c30` and everything it reaches for 11 of its 55 arms, with
+  45 replies; the info-api writers for those replies.
+- Scope excluded: the other 44 arms, the request handler and the state queries that build a reply,
+  every progress gate. No byte window is registered.
+
+## Why
+
+The behavior emulation packet (`RE-015-node115-info-api-behavior-emulation`) runs 11 reply
+serializers, but serves each field writer (`0x2ebfd30`, `0x2ebf720`, `0x2ec0710`, ...) with a
+Python model, so f64 text, string escaping, integer width and the outer constructor are modelled
+rather than taken from #115. The issue's behavior section asks for complete response bytes.
+
+## Reproduce
+
+From the repository root, Python 3 and the 1.95.0 toolchain:
+
+```sh
+packet=research/work-items/RE-015-i3921-info-reply-bytes-115
+python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 4 controls
+(cd "$packet" && sha256sum -c MANIFEST.sha256)
+cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115
+```
+
+`verify.py` reads the pinned ELF through `tools/x86_115.py` (SHA-256 checked; the binary is
+read as data, never executed). Output of the runs is in `offline.log`.
+
+## Evidence
+
+The interpreter starts at the selector `0x2f00c30` with a reply in memory: discriminant at +0
+(table index + 2, `subq $2` at `0x2f00c42`), payload from +8. Every call below it executes #115
+code: the arm, the reply constructor, the type's `Serialize`, serde_json's map and sequence code,
+the string escaper `0x2ecabd0`, the f64 text helper `0x44a61d0` with `core::fmt`'s float
+formatter, the `HeaderMap` insert and `Bytes::from`. Python serves only jemalloc `malloc`,
+`realloc`, `sdallocx` (slots `0x64df480`, `0x64df588`, `0x64df4a0`) and libc `memcpy`,
+`memmove`, `memset`. `mallocx`, `rallocx` and the allocation error handler are refused.
+
+Checks made on every run:
+
+- each arm's first call is the constructor listed below (decoded from the jump table `0x642598`);
+- the selector returns the out pointer, the header map has one entry whose value is the 16 bytes
+  `application/json` and whose key is the standard header with index 29, and the status at
+  out+0x88 is 200;
+- every heap block of the payload is freed with its exact size, and the only live blocks after the
+  reply are the body buffer, its 24-byte `Bytes` shared header (buffer, capacity, refcount 1),
+  and the header map's indices and entries. A wrong payload layout fails this check, so the
+  layouts below are tied to the node's own drop code.
+
+| index | reply (inferred name) | constructor | payload layout used |
+| ---: | --- | --- | --- |
+| 7 | outcomeDeployerLimits | `0x2efd690` | u64, u64 |
+| 16 | userVaultEquities | `0x2ef8d60` | Vec of 40-B rows: f64 +0, u64 +8, [u8;20] +0x10 (row writer `0x2ed8510`) |
+| 22 | userRateLimit | `0x2efe1a0` | f64, u64, u64, u64 |
+| 26 | votes | `0x2efcaa0` | Vec of 48-B rows: [u8;32] id +0, u64 amount +0x20, u8 choice +0x28 (row writer `0x2ed83c0`) |
+| 24, 25 | spotPair/perpDeployAuctionStatus | `0x2effc50` | Option: tag 2 at +0 (u32 compare at `0x2effc9c`) is None |
+| 27 | delegations | `0x2efbf90` | Vec of 40-B rows, same shape (row writer `0x2ed8120`) |
+| 28 | delegatorSummary | `0x2ef4290` | f64, f64, f64, u64 |
+| 29 | maxBuilderFee | `0x2f00030` | u64 |
+| 34 | marginTable | `0x2efb720` | String +0, Vec<tier> +0x18; tier 16 B: f64 +0, u8 +8 |
+| 38 | perpDexStatus | `0x2efc6f0` | f64 |
+
+`replies.tsv` holds the 45 rows: kind, input (f64 as bit patterns, strings as hex), arm, status,
+header key, Content-Type and body. sha256 of `replies.tsv`:
+`d19d2da88b1a0d421ec6a1cbbc322cd57a6d06ed26d97e13a314e0129dd88eb3`.
+
+### Findings
+
+1. **maxLeverage is one byte.** The tier writer `0x2f13a70` passes the field at +8 to
+   `0x2ec0710`, which loads it with `movzbl (%rbx)` at `0x2ec07b9`. With the seven padding
+   bytes after it set to `0xa5`, a tier of 255 gives `"maxLeverage":255`. The info-api model had
+   `MarginTierEntry::max_leverage: u32`; the earlier emulation served `0x2ec0710` as a 4-byte
+   read, which no vector up to 50 could reveal. Corrected to `u8`; the server's built-in margin
+   table converts its ID (guarded below 50) with `u8::try_from`.
+2. **Backspace and form feed are escaped by name.** The description
+   `q"b\s/ <BS><FF>\n\r\t<01><1F><DEL> é€` becomes
+   `q\"b\\s/ \b\f\n\r\t\u0001\u001f<DEL> é€` (serde_json's ESCAPE table, slot `0x64e13d8`;
+   DEL and non-ASCII are copied). The `extended.rs` string writer produced `\u0008` and
+   `\u000c`. Corrected. `handler.rs` `json_quote` has the same two arms; no vector here reaches it,
+   so it is left for a packet that does.
+3. The f64 text of every amount field matches `info_api::response::wire_amount` (now public for
+   this test) for 0, -0, 123456.78, 1.23456789016, -6e-11, -4e-11, 999.99999999999, 2^-11, 1e21,
+   2^70, ±inf and NaN, including `1180591620717411303424.0` for 2^70 and `0.0000000001` for 5e-11.
+4. **A vote row is a 32-byte id, an amount and a one-byte choice, not two strings.** Its drop
+   frees 48-byte rows and nothing inside them; `0x2ebd440` writes the id at +0 as `0x` and 64
+   lowercase hex digits, `0x2ebb830` the u64 at +0x20, and `0x2ec27c0` the byte at +0x28 as
+   `yes`, `no` or `abstain` (0, 1, 2). `GovernanceVoteEntry` held `id: String, choice: String`,
+   which accepts replies the node cannot produce (the old fixture used the id `prop-1`). It now
+   holds `id: [u8; 32]` and `choice: VoteChoice`. Choice bytes above 2 are not valid node state
+   and are not recorded.
+5. The None arm of both auction replies writes the literal `null` straight into the buffer
+   (`movl $0x6c6c756e` at `0x2effca6`); Some writes the five keys in the order the Rust writer uses.
+
+## Implementation and comparison
+
+`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 45 inputs, writes it with the crate's
+writer (`PerpDexStatusSnapshot`, `OutcomeDeployerLimitsSnapshot`, `UserRateLimitSnapshot`,
+`DelegatorSummary`, `MarginTableSnapshot`, `deploy_auction_status_json`, `votes_json`, `delegations_json`,
+`user_vault_equities_json`; `maxBuilderFee` is the decimal text the server writes) and requires the
+body to equal the #115 body byte for byte, plus status 200 and `application/json`. A second test
+pins the backspace/form-feed escape.
+
+Controls:
+
+- `verify.py --check` re-runs all 45 replies on four mutated inputs and requires each to change at
+  least one reply: selector bias `subq $2 -> $3` (41/45 change), margin-table key length
+  `0xb -> 0xa` at `0x2f13bd4` (5/45), the f64 trim byte `'0' -> '1'` at `0x44a6225` (25/45) and
+  serde_json `ESCAPE[0x08]` `b -> u` (1/45). 4/4 rejected.
+- With the two new escape arms removed from `extended.rs`, both Rust tests fail on the marginTable
+  row (`\u0008\u000c` against `\b\f`); see `offline.log`.
+
+## Results and limitations
+
+- 45 replies over 11 of 55 selector arms equal the info-api writers, after the three corrections above (u8 maxLeverage, `\b`/`\f` escapes, vote row types).
+- Not covered: the other 44 arms (most need nested maps, sets or `Arc` payloads), the request
+  handler `0x2e3ed10`, the service body `0x29738e0` and the state queries that produce a reply, so
+  the server's own choice of values (for example the empty margin-table description) is not tested
+  here. Reply names are those of the selector packet and are inferred.
+- No gate change requested; `behavior` stays as recorded, `identity` false.
+
+Next question: extend the same run to the arms with nested collections whose Rust writers exist
+(userToMultiSigSigners index 30, perpDexLimits 36, validatorL1Votes 33), whose payload layouts are
+the next unchecked models.

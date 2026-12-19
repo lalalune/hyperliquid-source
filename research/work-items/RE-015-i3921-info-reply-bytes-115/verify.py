@@ -1,0 +1,423 @@
+#!/usr/bin/env python3
+"""RE-015 #3921: complete /info reply bytes of node #115, interpreted from the selector 0x2f00c30.
+
+The reply selector 0x2f00c30 takes an info reply by value, jumps through its 55-entry table at
+0x642598 to one arm, and that arm calls the reply's JSON constructor (serde_json::to_vec, a
+HeaderMap with Content-Type, Bytes, status 200) and drops the payload. This script interprets
+that code from the pinned ELF with tools/x86_115.py (the binary is read as data, never run).
+Every function the selector reaches runs from #115 bytes: the arm, the constructor, the type's
+Serialize impl, serde_json's map/sequence/escape code, the f64 text helper 0x44a61d0 with the
+core::fmt float formatter, http's HeaderMap insert and Bytes::from. Only the allocator entry
+points (jemalloc malloc/realloc/sdallocx) and libc memcpy/memmove/memset are served by Python.
+
+Each case builds one reply in memory, runs the selector, and records the status, the
+Content-Type value and the body bytes. The payload's heap blocks are allocated by the served
+allocator; the run must free every one of them with its exact size, and leave live only the
+four blocks of the reply (body buffer, Bytes shared header, HeaderMap indices and entries).
+That check ties each payload layout used here to the node's own drop code.
+
+    python3 verify.py --write      # regenerate replies.tsv
+    python3 verify.py --check      # recompute, compare with replies.tsv, run mutation controls
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import hashlib
+import struct
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+import x86_115 as X  # noqa: E402
+
+OUT_TSV = HERE / 'replies.tsv'
+
+SELECTOR, TABLE, TABLE_LEN = 0x2F00C30, 0x642598, 55
+ESCAPE_SLOT = 0x64E13D8          # serde_json ESCAPE table, read by format_escaped_str 0x2ecabd0
+ALLOCATOR = {  # slot -> (RELATIVE target, role)
+    0x64DF480: (0x6355830, 'malloc'),
+    0x64DF588: (0x635A7A0, 'realloc'),
+    0x64DF4A0: (0x635DE30, 'sdallocx'),
+    0x64DF590: (0x63577F0, 'mallocx'),
+    0x64DF580: (0x635A790, 'rallocx'),
+    0x64DF498: (0x141E264, 'alloc_error'),
+}
+SERVED = ('malloc', 'realloc', 'sdallocx')
+H = X.HEAP_BASE
+OUT, REPLY, ARENA = H + 0x100, H + 0x400, H + 0x10000
+STEP_LIMIT = 3_000_000
+
+# Reply layout written by the constructors (observed in this run, offsets into OUT).
+HDR_ENTRIES_CAP, HDR_ENTRIES_PTR, HDR_ENTRIES_LEN = 0x20, 0x28, 0x30
+HDR_INDICES_PTR, HDR_INDICES_LEN = 0x50, 0x58
+BODY_VTABLE, BODY_PTR, BODY_LEN, BODY_DATA, STATUS = 0x68, 0x70, 0x78, 0x80, 0x88
+# HeaderMap bucket: value Bytes at +0x18 (vtable, ptr, len, data), key repr at +0x40/+0x48.
+BUCKET_VALUE_PTR, BUCKET_VALUE_LEN, BUCKET_KEY_TAG, BUCKET_KEY_STD = 0x20, 0x28, 0x40, 0x48
+
+# Jump-table index -> constructor the arm calls (read from the selector, checked below).
+ARMS = {
+    7: ('outcomeDeployerLimits', 0x2EFD690),
+    16: ('userVaultEquities', 0x2EF8D60),
+    22: ('userRateLimit', 0x2EFE1A0),
+    26: ('votes', 0x2EFCAA0),
+    24: ('spotPairDeployAuctionStatus', 0x2EFFC50),
+    25: ('perpDeployAuctionStatus', 0x2EFFC50),
+    27: ('delegations', 0x2EFBF90),
+    28: ('delegatorSummary', 0x2EF4290),
+    29: ('maxBuilderFee', 0x2F00030),
+    34: ('marginTable', 0x2EFB720),
+    38: ('perpDexStatus', 0x2EFC6F0),
+}
+
+
+class Fail(Exception):
+    pass
+
+
+def need(cond, why):
+    if not cond:
+        raise Fail(why)
+
+
+def f64(v: float) -> int:
+    return struct.unpack('<Q', struct.pack('<d', v))[0]
+
+
+class Heap:
+    """Bump allocator that never reuses memory; a free must name a live block and its size."""
+
+    def __init__(self):
+        self.calls = collections.Counter()
+        self.next, self.live = ARENA, {}
+
+    def take(self, size):
+        need(0 < size <= 0x10000, 'allocation of %#x bytes' % size)
+        at = self.next
+        self.next += -(-size // 16) * 16 + 16
+        need(self.next <= H + X.HEAP_SIZE, 'arena exhausted')
+        self.live[at] = size
+        return at
+
+    def malloc(self, m):
+        self.calls['malloc'] += 1
+        m.regs[X.RAX] = self.take(m.regs[X.RDI])
+
+    def realloc(self, m):
+        self.calls['realloc'] += 1
+        old, size = m.regs[X.RDI], m.regs[X.RSI]
+        need(old in self.live, 'realloc of %#x, not live' % old)
+        at = self.take(size)
+        m.memory.copy(at, old, min(size, self.live.pop(old)))
+        m.regs[X.RAX] = at
+
+    def sdallocx(self, m):
+        self.calls['sdallocx'] += 1
+        at, size, flags = m.regs[X.RDI], m.regs[X.RSI], m.regs[X.RDX] & 0xFFFFFFFF
+        need(self.live.get(at) == size and flags == 0, 'sdallocx(%#x, %#x, %#x), live %r' % (at, size, flags, self.live.get(at)))
+        del self.live[at]
+
+
+def refuse(role):
+    def hook(m):
+        raise Fail('unexpected %s call' % role)
+    return hook
+
+
+def memcpy(m):
+    m.memory.copy(m.regs[X.RDI], m.regs[X.RSI], m.regs[X.RDX])
+    m.regs[X.RAX] = m.regs[X.RDI]
+
+
+def memset(m):
+    m.memory.put_bytes(m.regs[X.RDI], bytes([m.regs[X.RSI] & 0xFF]) * m.regs[X.RDX])
+    m.regs[X.RAX] = m.regs[X.RDI]
+
+
+def machine(img, patches=None):
+    m = X.Machine(img, patches)
+    m.step_limit = STEP_LIMIT
+    m.memory.statics.update(img.relative())
+    heap = Heap()
+    replaced = set()
+    for _slot, (target, role) in ALLOCATOR.items():
+        m.slots[target] = m.calls[target] = getattr(heap, role) if role in SERVED else refuse(role)
+        replaced.add(target)
+    dynsym, dynstr = img.named['.dynsym'], img.named['.dynstr']
+    hooks = {b'memcpy': memcpy, b'memmove': memcpy, b'memset': memset}
+    found = set()
+    for slot, kind, _, sym in img.relocations():
+        if kind in (6, 7) and sym:
+            at = struct.unpack_from('<I', img.blob, dynsym['offset'] + 24 * sym)[0] + dynstr['offset']
+            name = img.blob[at:img.blob.index(b'\0', at)]
+            if name in hooks:
+                fake = 0xFEED0000 + 8 * len(found)
+                m.memory.statics[slot] = fake
+                m.slots[fake] = hooks[name]
+                found.add(name)
+    need(found == set(hooks), 'libc slots %s' % sorted(found))
+    m.real = frozenset(img.starts) - replaced
+    return m, heap
+
+
+# ---------------------------------------------------------------- payload builders
+
+class Builder:
+    def __init__(self, m, heap):
+        self.m, self.heap = m, heap
+
+    def string(self, dst, text: bytes):
+        """String {cap, ptr, len}; an empty String has no block (dangling ptr 1)."""
+        if text:
+            p = self.heap.take(len(text))
+            self.m.memory.put_bytes(p, text)
+            self.m.memory.put_bytes(dst, struct.pack('<3Q', len(text), p, len(text)))
+        else:
+            self.m.memory.put_bytes(dst, struct.pack('<3Q', 0, 1, 0))
+
+    def vec(self, dst, rows: list[bytes], stride: int, align: int = 8):
+        if rows:
+            p = self.heap.take(stride * len(rows))
+            for i, row in enumerate(rows):
+                need(len(row) == stride, 'row size')
+                self.m.memory.put_bytes(p + i * stride, row)
+            self.m.memory.put_bytes(dst, struct.pack('<3Q', len(rows), p, len(rows)))
+        else:
+            self.m.memory.put_bytes(dst, struct.pack('<3Q', 0, align, 0))
+
+
+def addr(hex40: str) -> bytes:
+    raw = bytes.fromhex(hex40)
+    need(len(raw) == 20, 'address')
+    return raw
+
+
+def amount_row(amount: float, ts: int, address: str) -> bytes:
+    # Delegation / vault equity row (40 B): f64 +0x00, u64 +0x08, [u8;20] +0x10 (0x2ed8120, 0x2ed8510)
+    return struct.pack('<dQ', amount, ts) + addr(address) + b'\0' * 4
+
+
+def fill(kind, args, b: Builder):
+    """Write the reply payload at REPLY+8; return the jump-table index."""
+    p = REPLY + 8
+    mem = b.m.memory
+    if kind == 'maxBuilderFee':
+        mem.write(p, 8, args[0])
+        return 29
+    if kind == 'perpDexStatus':
+        mem.write(p, 8, f64(args[0]))
+        return 38
+    if kind == 'outcomeDeployerLimits':
+        mem.put_bytes(p, struct.pack('<2Q', *args))
+        return 7
+    if kind == 'userRateLimit':
+        mem.put_bytes(p, struct.pack('<d3Q', *args))
+        return 22
+    if kind == 'delegatorSummary':
+        mem.put_bytes(p, struct.pack('<3dQ', *args))
+        return 28
+    if kind == 'marginTable':
+        desc, tiers = args
+        b.string(p, desc)
+        # Tier (16 B): f64 lowerBound +0x00, u8 maxLeverage +0x08 (0x2f13a70 -> u8 writer 0x2ec0710,
+        # movzbl at 0x2ec07b9). The 7 padding bytes are filled with 0xa5 so a wider read would show.
+        b.vec(p + 0x18, [struct.pack('<dB', lb, lev) + b'\xa5' * 7 for lb, lev in tiers], 16)
+        return 34
+    if kind in ('spotPairDeployAuctionStatus', 'perpDeployAuctionStatus'):
+        index = 24 if kind.startswith('spot') else 25
+        if args is None:
+            mem.write(p, 4, 2)  # niche: tag 2 of the first Option<f64> is the outer None
+            return index
+        start_t, dur, start_g, cur_g, end_g = args
+        mem.put_bytes(p, struct.pack('<QdQdQQd',
+                                     0 if cur_g is None else 1, cur_g or 0.0,
+                                     0 if end_g is None else 1, end_g or 0.0,
+                                     start_t, dur, start_g))
+        return index
+    if kind == 'delegations':
+        b.vec(p, [amount_row(*r) for r in args], 40)
+        return 27
+    if kind == 'votes':
+        # Vote row (48 B, row writer 0x2ed83c0): [u8;32] id +0x00 (0x2ebd440), u64 amount +0x20
+        # (0x2ebb830), u8 choice +0x28 (0x2ec27c0). Padding after the choice is 0xa5.
+        b.vec(p, [bytes.fromhex(i) + struct.pack('<QB', amt, c) + b'\xa5' * 7 for i, c, amt in args], 48)
+        return 26
+    if kind == 'userVaultEquities':
+        b.vec(p, [amount_row(*r) for r in args], 40)
+        return 16
+    raise Fail('unknown kind ' + kind)
+
+
+# ---------------------------------------------------------------- cases
+
+A = '5ac99df645f3414876c816caa18b2d234024b487'
+B = '000a1b2cff000a1b2cff000a1b2cff000a1b2cff'
+C = 'ffffffffffffffffffffffffffffffffffffffff'
+I1 = '0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20'
+I2 = '00' * 31 + '01'
+I3 = 'ff' * 32
+ESC = b'q"b\\s/ \x08\x0c\n\r\t\x01\x1f\x7f \xc3\xa9\xe2\x82\xac'
+
+AMOUNTS = [0.0, -0.0, 123456.78, 1.23456789016, -0.00000000006, -0.00000000004, 999.99999999999,
+           1.0 / 2048.0, 1e21, 2.0 ** 70, float('inf'), float('-inf'), float('nan')]
+
+CASES = (
+    [('maxBuilderFee', [v]) for v in (0, 1, 12345, 2 ** 64 - 1)]
+    + [('perpDexStatus', [v]) for v in AMOUNTS]
+    + [('outcomeDeployerLimits', list(v)) for v in ((0, 0), (4, 12), (2 ** 64 - 1, 1))]
+    + [('userRateLimit', list(v)) for v in ((0.0, 0, 10000, 0), (250000.5, 42, 260000, 100),
+                                            (-0.0, 2 ** 64 - 1, 1, 7))]
+    + [('delegatorSummary', list(v)) for v in ((0.0, 0.0, 0.0, 0),
+                                               (12060.16529862, -0.0, 100.0, 2 ** 64 - 1),
+                                               (1.23456789016, 1.23456789014, 0.00048828125, 3))]
+    + [('marginTable', v) for v in ((b'', []), (b'tiered 50x', [(0.0, 50)]),
+                                    (b'tiered 3', [(0.0, 40), (10000000.0, 20), (70000000.5, 10)]),
+                                    (b'x', [(0.0, 255), (5e-11, 0)]),
+                                    (ESC, [(1e-11, 1)]))]
+    + [('spotPairDeployAuctionStatus', v) for v in (None, (1710000000, 111600, 500.0, None, None),
+                                                   (1710000000, 111600, 500.0, 250.0, 100.5))]
+    + [('perpDeployAuctionStatus', v) for v in (None, (0, 0, 0.0, None, 0.0))]
+    + [('delegations', v) for v in ([], [(10000.5, 1700000000000, A)],
+                                    [(0.0, 0, B), (-0.0, 2 ** 64 - 1, C)])]
+    + [('votes', v) for v in ([], [(I1, 0, 12345)], [(I2, 1, 0), (I3, 2, 2 ** 64 - 1)])]
+    + [('userVaultEquities', v) for v in ([], [(1.5, 0, A)], [(123456.78, 1710000000000, B), (1e-11, 1, C)])]
+)
+
+
+def encode_input(kind, args) -> str:
+    """Compact, unambiguous text of a case: f64 as 16 hex digits, bytes as hex."""
+    def one(v):
+        if v is None:
+            return '-'
+        if isinstance(v, float):
+            return 'f' + '%016x' % f64(v)
+        if isinstance(v, int):
+            return str(v)
+        if isinstance(v, bytes):
+            return 'h' + v.hex()
+        if isinstance(v, str):
+            return 'a' + v
+        if isinstance(v, (list, tuple)):
+            return '[' + ','.join(one(x) for x in v) + ']'
+        raise Fail('encode %r' % (v,))
+    return one(args)
+
+
+def run_case(img, kind, args, patches=None):
+    m, heap = machine(img, patches)
+    b = Builder(m, heap)
+    m.memory.put_bytes(REPLY, b'\0' * 0x100)
+    index = fill(kind, args, b)
+    m.memory.write(REPLY, 8, index + 2)  # discriminant: table index + 2 (0x2f00c42)
+    payload_blocks = dict(heap.live)
+    rax = m.run(SELECTOR, {X.RDI: OUT, X.RSI: REPLY})
+    need(rax == OUT, 'selector returned %#x' % rax)
+    need(all(a not in heap.live for a in payload_blocks), 'payload blocks still live: %s' % heap.live)
+    rd = lambda o: m.memory.read(OUT + o, 8)  # noqa: E731
+    status = m.memory.read(OUT + STATUS, 2)
+    need(rd(HDR_ENTRIES_LEN) == 1, 'header entries %d' % rd(HDR_ENTRIES_LEN))
+    bucket = rd(HDR_ENTRIES_PTR)
+    hv = m.memory.bytes_at(m.memory.read(bucket + BUCKET_VALUE_PTR, 8), m.memory.read(bucket + BUCKET_VALUE_LEN, 8))
+    key = (m.memory.read(bucket + BUCKET_KEY_TAG, 8), m.memory.read(bucket + BUCKET_KEY_STD, 1))
+    body_ptr, body_len = rd(BODY_PTR), rd(BODY_LEN)
+    body = m.memory.bytes_at(body_ptr, body_len)
+    shared = rd(BODY_DATA)
+    buf, cap, refs = (m.memory.read(shared + o, 8) for o in (0, 8, 16))
+    need(buf == body_ptr and refs == 1, 'Bytes shared header')
+    expected_live = {body_ptr: cap, shared: 24, rd(HDR_ENTRIES_PTR): rd(HDR_ENTRIES_CAP) * 0x68,
+                     rd(HDR_INDICES_PTR): rd(HDR_INDICES_LEN) * 4}
+    need(heap.live == expected_live,
+         'live blocks after the reply: %s' % {hex(a): s for a, s in heap.live.items()})
+    return index, status, key, hv.decode(), body
+
+
+def generate(img, patches=None):
+    rows = []
+    for kind, args in CASES:
+        try:
+            index, status, key, ctype, body = run_case(img, kind, args, patches)
+            out = (str(index), str(status), '%d/%d' % key, ctype, body.decode('utf-8'))
+        except (Fail, X.Halt, X.EvidenceError, X.Panicked, UnicodeDecodeError) as e:
+            out = ('-', '-', '-', '-', 'FAIL: %s' % e)
+        rows.append((kind, encode_input(kind, args)) + out)
+    return rows
+
+
+def tsv(rows):
+    head = 'kind\tinput\tarm\tstatus\tkey\tcontent_type\tbody\n'
+    return head + ''.join('\t'.join(r) + '\n' for r in rows)
+
+
+def static_checks(img):
+    """Arm table and constructor calls that the cases rely on."""
+    off = img.offset(TABLE)
+    from x86_115 import decode
+    read = lambda va, n: bytes(img.blob[img.offset(va):img.offset(va) + n])  # noqa: E731
+    for index, (name, ctor) in ARMS.items():
+        arm = (TABLE + struct.unpack_from('<i', img.blob, off + 4 * index)[0]) & X.MASK[8]
+        va, calls = arm, []
+        for _ in range(16):
+            row = decode(read, va)
+            if row.op == 'call':
+                calls.append(row.target)
+                break
+            va = row.next
+        need(calls == [ctor], 'arm %d (%s) at %#x calls %s' % (index, name, arm, [hex(c) for c in calls]))
+    need(img.relative().get(ESCAPE_SLOT) is not None, 'escape slot')
+    return len(ARMS)
+
+
+CONTROLS = [
+    # (label, kind of mutation, address, new byte)
+    ('selector discriminant bias subq $2 -> $3', 'code', 0x2F00C45, 0x03),
+    ('margin table key length 0xb -> 0xa', 'code', 0x2F13BD4, 0x0A),
+    ('f64 text trims "1" instead of "0"', 'code', 0x44A6225, 0x31),
+    ('serde_json ESCAPE[0x08] b -> u', 'escape', 0x08, ord('u')),
+]
+
+
+def mutated_image(img, kind, at, value):
+    if kind == 'code':
+        return img, {at: value}
+    blob = bytearray(img.blob)
+    table = img.relative()[ESCAPE_SLOT]
+    blob[img.offset(table) + at] = value
+    return X.Image(bytes(blob)), None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--write', action='store_true')
+    ap.add_argument('--check', action='store_true')
+    a = ap.parse_args()
+    img = X.load_image()
+    arms = static_checks(img)
+    rows = generate(img)
+    text = tsv(rows)
+    fails = [r for r in rows if r[-1].startswith('FAIL')]
+    if a.write:
+        OUT_TSV.write_text(text)
+    if OUT_TSV.read_text() != text:
+        raise SystemExit('replies.tsv differs from the interpreted #115 replies')
+    print('OK: %d replies over %d selector arms interpreted from #115 (%d failed); replies.tsv sha256 %s'
+          % (len(rows), arms, len(fails), hashlib.sha256(text.encode()).hexdigest()))
+    if fails:
+        for r in fails:
+            print('  ', r[0], r[1], r[-1])
+        raise SystemExit(1)
+    if a.check:
+        rejected = 0
+        for label, kind, at, value in CONTROLS:
+            mimg, patches = mutated_image(img, kind, at, value)
+            changed = sum(1 for x, y in zip(generate(mimg, patches), rows) if x != y)
+            print('  control %-42s changes %2d/%d replies' % (label, changed, len(rows)))
+            rejected += changed > 0
+        if rejected != len(CONTROLS):
+            raise SystemExit('a mutation control left every reply unchanged')
+        print('OK: %d/%d mutation controls rejected' % (rejected, len(CONTROLS)))
+
+
+if __name__ == '__main__':
+    main()
