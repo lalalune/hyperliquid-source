@@ -420,13 +420,25 @@ impl<R: Reader> DecoderImpl<R> {
     pub fn decode_byte_vec(&mut self) -> Result<Vec<u8>, DecodeError> {
         let len = self.read_vector_len()?;
         self.claim_bytes_read(len)?;
-        if let Some(remaining) = self.reader.remaining_len()
-            && remaining < len
-        {
-            return Err(DecodeError::InvalidBytesLength);
+        if let Some(remaining) = self.reader.remaining_len() {
+            if remaining < len {
+                return Err(DecodeError::InvalidBytesLength);
+            }
+            let mut buf = vec![0u8; len];
+            self.reader.read(&mut buf)?;
+            return Ok(buf);
         }
-        let mut buf = vec![0u8; len];
-        self.reader.read(&mut buf)?;
+        let mut buf = Vec::new();
+        let mut remaining = len;
+        let mut chunk = [0u8; 8192];
+        while remaining > 0 {
+            let step = remaining.min(chunk.len());
+            self.reader.read(&mut chunk[..step])?;
+            buf.try_reserve(step)
+                .map_err(|_| DecodeError::Other("allocation failed"))?;
+            buf.extend_from_slice(&chunk[..step]);
+            remaining -= step;
+        }
         Ok(buf)
     }
 
@@ -1886,5 +1898,55 @@ impl Decode for GossipResponse {
 impl Decode for ReplayWire {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
         Self::decode_with_calendar(decoder, crate::calendar::packed_date)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{ByteVec, encode_to_vec, standard};
+    use std::{ffi::CString, io::Cursor};
+
+    #[test]
+    fn decode_byte_vec_on_io_reader_rejects_huge_len_without_oom_or_panic() {
+        // Varint u64 = 1 << 63 (exceeds isize::MAX) followed by EOF.
+        let huge = [253u8, 0, 0, 0, 0, 0, 0, 0, 0x80];
+
+        let mut dec = DecoderImpl::new(IoReader::new(Cursor::new(&huge[..])), standard());
+        assert!(matches!(
+            String::decode(&mut dec),
+            Err(DecodeError::UnexpectedEnd { .. })
+        ));
+
+        let mut dec = DecoderImpl::new(IoReader::new(Cursor::new(&huge[..])), standard());
+        assert!(matches!(
+            ByteVec::decode(&mut dec),
+            Err(DecodeError::UnexpectedEnd { .. })
+        ));
+
+        let mut dec = DecoderImpl::new(IoReader::new(Cursor::new(&huge[..])), standard());
+        assert!(matches!(
+            Box::<[u8]>::decode(&mut dec),
+            Err(DecodeError::UnexpectedEnd { .. })
+        ));
+
+        let mut dec = DecoderImpl::new(IoReader::new(Cursor::new(&huge[..])), standard());
+        assert!(matches!(
+            CString::decode(&mut dec),
+            Err(DecodeError::UnexpectedEnd { .. })
+        ));
+
+        // Round-trip a multi-chunk (> 16 KiB) string over IoReader.
+        let payload = "a".repeat(20_000);
+        let encoded = encode_to_vec(&payload, standard()).unwrap();
+        let mut dec = DecoderImpl::new(IoReader::new(Cursor::new(&encoded[..])), standard());
+        assert_eq!(String::decode(&mut dec).unwrap(), payload);
+
+        // Limit::Bytes still fails with LimitExceeded before reading payload bytes.
+        let mut dec = DecoderImpl::new(
+            IoReader::new(Cursor::new(&huge[..])),
+            standard().with_limit_bytes(64),
+        );
+        assert_eq!(String::decode(&mut dec), Err(DecodeError::LimitExceeded));
     }
 }
