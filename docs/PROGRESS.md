@@ -17,9 +17,9 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 858,129 | 2,231 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 4,075,306 | 4,176 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 667,255 | 666 |
-| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 1,284,971 | 907 |
+| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 1,286,642 | 913 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,393,851 | 1,283 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 501,709 | 863 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 500,038 | 857 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 715,670 | 827 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 399,339 | 420 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 303,825 | 260 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**384 active Rust implementation areas · 383 top-level Cargo manifests · 12577 #115 research work items.**
+**384 active Rust implementation areas · 383 top-level Cargo manifests · 12596 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 68,897,005/83,719,936 | 82.29462% |
-| Target .text bytes raw-equal | 66,077,505/83,719,936 | 78.92685% |
-| Target .text bytes relocation-qualified | 68,831,712/83,719,936 | 82.21663% |
-| Non-.text file-backed bytes compared | 6,640,031/22,176,096 | 29.94229% |
-| Non-.text file-backed bytes raw-equal | 6,640,031/22,176,096 | 29.94229% |
-| Whole-ELF bytes compared | 75,537,036/105,896,032 | 71.33132% |
-| Whole-ELF bytes raw-equal | 72,717,536/105,896,032 | 68.66880% |
+| Target .text bytes compared | 68,902,179/83,719,936 | 82.30080% |
+| Target .text bytes raw-equal | 66,082,478/83,719,936 | 78.93279% |
+| Target .text bytes relocation-qualified | 68,836,886/83,719,936 | 82.22281% |
+| Non-.text file-backed bytes compared | 6,641,183/22,176,096 | 29.94748% |
+| Non-.text file-backed bytes raw-equal | 6,641,183/22,176,096 | 29.94748% |
+| Whole-ELF bytes compared | 75,543,362/105,896,032 | 71.33729% |
+| Whole-ELF bytes raw-equal | 72,723,661/105,896,032 | 68.67459% |
 | First-party .text bytes compared | 19,917,336/83,719,936 | 23.79043% |
-| Indexed unwind starts with a comparison window at the same address | 127,421/135,313 | 94.16760% |
+| Indexed unwind starts with a comparison window at the same address | 127,426/135,313 | 94.17129% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 384/384 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,449/12,577 | 98.98% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,468/12,596 | 98.98% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -81,11 +81,11 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,619,077/6,767,302 (97.81%) | 5,673/10,520 (53.93%) | 10,519/10,520 (99.99%) |
+| node115 | rust-alloc | 6,621,506/6,769,780 (97.81%) | 5,673/10,522 (53.92%) | 10,521/10,522 (99.99%) |
 | node115 | rust-core | 7,078,476/7,278,753 (97.25%) | 9,903/19,941 (49.66%) | 19,936/19,941 (99.97%) |
 | node115 | rust-std | 494,944/514,578 (96.18%) | 565/1,234 (45.79%) | 1,232/1,234 (99.84%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 25,928,015/27,280,273 (95.04%) | 36,587/59,990 (60.99%) | 59,913/59,990 (99.87%) |
+| node115 | vendored-crates | 25,930,559/27,282,969 (95.04%) | 36,587/59,993 (60.99%) | 59,916/59,993 (99.87%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -151,11 +151,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 68,897,005/83,719,936 bytes (82.29462%). Raw-equal positions: 66,077,505/83,719,936 (78.92685%). Whole ELF reproduced: no.
+Compared .text: 68,902,179/83,719,936 bytes (82.30080%). Raw-equal positions: 66,082,478/83,719,936 (78.93279%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 6,640,031/22,176,096 bytes (29.94229%). Raw-equal positions: 6,640,031/22,176,096 (29.94229%).
+Compared non-.text file-backed data: 6,641,183/22,176,096 bytes (29.94748%). Raw-equal positions: 6,641,183/22,176,096 (29.94748%).
 
-Of 135,313 node #115 unwind-index entries, 127,421 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 127,426 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -23893,6 +23893,8 @@ Of 135,313 node #115 unwind-index entries, 127,421 start at the address of a com
 | [alloc NodeRef::bulk_push, nested map pair model (0x1d128e0)](../research/work-items/RE-001-foundation-map-promotion/census.json) | `0x1d128e0..0x1d1333b` | rustc 1.95.0 sysroot-crate rebuild | 2,517/2,651 (94.95%) |
 | [alloc BTreeMap::from_iter from VecDeque, nested map pair model (0x23a6010)](../research/work-items/RE-001-foundation-map-promotion/census.json) | `0x23a6010..0x23a61bb` | rustc 1.95.0 sysroot-crate rebuild | 382/427 (89.46%) |
 | [core::ptr::drop_in_place for InPlaceDrop of 432-byte consensus rows (layout stand-in)](../research/work-items/RE-001-node115-consensus-row-guard/census.json) | `0x27755c0..0x2775637` | sysroot-crate rebuild | 107/119 (89.92%) |
+| [alloc (rustc 1.95.0) Vec<(u64, Row216)>::dedup_by keep-last closure of L1Map::from_iter: swaps equal-key 224-byte rows and drops the duplicate; a dword 2 at row+8 selects Vec<u64> at +0x40 and Option<Vec<[u8;32]>> at +0x68, any other value the same fields at +0x38 and +0x60 [layout-equivalent representative] (0x3d9a220)](../research/work-items/RE-008-node115-l1map-row224-enum-dedup/records.json) | `0x3d9a220..0x3d9a6f7` | sysroot-crate rebuild (rustc 1.95.0) with a layout-equivalent row type | 1,211/1,239 (97.74%) |
+| [alloc (rustc 1.95.0) Vec<(u64, Row216)>::dedup_by keep-last closure of L1Map::from_iter: swaps equal-key 224-byte rows and drops the duplicate; a dword 2 at row+8 selects Vec<u64> at +0x40 and Option<Vec<[u8;32]>> at +0x68, any other value the same fields at +0x38 and +0x60 [layout-equivalent representative] (0x5b2c380)](../research/work-items/RE-008-node115-l1map-row224-enum-dedup/records.json) | `0x5b2c380..0x5b2c857` | sysroot-crate rebuild (rustc 1.95.0) with a layout-equivalent row type | 1,218/1,239 (98.31%) |
 | [alloc BTreeMap::from_iter from VecDeque, Value layout (0x23a1720)](../research/work-items/RE-001-foundation-wide-promotion/census.json) | `0x23a1720..0x23a18ae` | rustc 1.95.0 sysroot-crate rebuild | 364/398 (91.46%) |
 | [alloc BTreeMap::from_iter from VecDeque, Annotation layout (0x23a6b40)](../research/work-items/RE-001-foundation-wide-promotion/census.json) | `0x23a6b40..0x23a6cd2` | rustc 1.95.0 sysroot-crate rebuild | 368/402 (91.54%) |
 | [alloc BTreeMap::from_iter from VecDeque, Value layout (0x23ad0f0)](../research/work-items/RE-001-foundation-wide-promotion/census.json) | `0x23ad0f0..0x23ad27e` | rustc 1.95.0 sysroot-crate rebuild | 364/398 (91.46%) |
@@ -117413,7 +117415,7 @@ Of 135,313 node #115 unwind-index entries, 127,421 start at the address of a com
 | [risk risk enum visit_bytes [Cross, Isolated] (0x25d1bd0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25d1bd0..0x25d1cd4` | first-party clean-room rebuild | 260/260 (100.00%) |
 | [risk risk struct visit_bytes [asset, isCross, leverage] (0x25d3460)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25d3460..0x25d35b4` | first-party clean-room rebuild | 340/340 (100.00%) |
 | [risk risk struct visit_bytes [asset, isBuy, ntli] (0x25d3960)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25d3960..0x25d3a79` | first-party clean-room rebuild | 281/281 (100.00%) |
-| [risk risk enum visit_bytes [StandaloneOutcome, Question, QuestionOutcome] (0x25d3a80)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25d3a80..0x25d3c9c` | first-party clean-room rebuild | 540/540 (100.00%) |
+| [exchange TemplateRole enum visit_bytes [StandaloneOutcome, Question, QuestionOutcome] (0x25d3a80)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25d3a80..0x25d3c9c` | first-party clean-room rebuild | 540/540 (100.00%) |
 | [exchange risk enum visit_bytes [borrow, supply, repay, ... (4 total)] (0x2690fb0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2690fb0..0x269114d` | first-party clean-room rebuild | 413/413 (100.00%) |
 | [risk risk struct visit_bytes [oraclePxs, externalPerpPxs, scalarUpdates] (0x274a4f0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x274a4f0..0x274a6ee` | first-party clean-room rebuild | 510/510 (100.00%) |
 | [risk risk enum visit_bytes [normal, noCross, strictIsolated] (0x28687f0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x28687f0..0x2868986` | first-party clean-room rebuild | 406/406 (100.00%) |
@@ -117429,7 +117431,7 @@ Of 135,313 node #115 unwind-index entries, 127,421 start at the address of a com
 | [risk risk struct visit_bytes [oraclePxs, externalPerpPxs, scalarUpdates] (0x3be0de0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x3be0de0..0x3be0fde` | first-party clean-room rebuild | 510/510 (100.00%) |
 | [exchange risk enum visit_bytes [borrow, supply, repay, ... (4 total)] (0x3d43d70)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x3d43d70..0x3d43f0d` | first-party clean-room rebuild | 413/413 (100.00%) |
 | [risk risk enum visit_bytes [Spot, Mark, ExternalPerp] (0x3d47b50)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x3d47b50..0x3d47ca1` | first-party clean-room rebuild | 337/337 (100.00%) |
-| [risk risk enum visit_bytes [StandaloneOutcome, Question, QuestionOutcome] (0x44647c0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x44647c0..0x44649dc` | first-party clean-room rebuild | 540/540 (100.00%) |
+| [exchange TemplateRole enum visit_bytes [StandaloneOutcome, Question, QuestionOutcome] (0x44647c0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x44647c0..0x44649dc` | first-party clean-room rebuild | 540/540 (100.00%) |
 | [risk risk struct visit_bytes [operation, token, amount] (0x467f8d0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x467f8d0..0x467fa28` | first-party clean-room rebuild | 344/344 (100.00%) |
 | [risk risk struct visit_bytes [user, defaultLiquidator, request] (0x4684660)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x4684660..0x468480c` | first-party clean-room rebuild | 428/428 (100.00%) |
 | [risk risk enum visit_bytes [Cross, Isolated] (0x468b660)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x468b660..0x468b764` | first-party clean-room rebuild | 260/260 (100.00%) |
@@ -117444,7 +117446,7 @@ Of 135,313 node #115 unwind-index entries, 127,421 start at the address of a com
 | [risk risk struct visit_bytes [operation, token, wei] (0x5357500)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5357500..0x5357636` | first-party clean-room rebuild | 310/310 (100.00%) |
 | [risk risk enum visit_bytes [Spot, Mark, ExternalPerp] (0x535bd80)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x535bd80..0x535bed1` | first-party clean-room rebuild | 337/337 (100.00%) |
 | [risk risk struct visit_bytes [oraclePxs, externalPerpPxs, scalarUpdates] (0x535e720)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x535e720..0x535e91e` | first-party clean-room rebuild | 510/510 (100.00%) |
-| [risk risk enum visit_bytes [StandaloneOutcome, Question, QuestionOutcome] (0x54797f0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x54797f0..0x5479a0c` | first-party clean-room rebuild | 540/540 (100.00%) |
+| [exchange TemplateRole enum visit_bytes [StandaloneOutcome, Question, QuestionOutcome] (0x54797f0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x54797f0..0x5479a0c` | first-party clean-room rebuild | 540/540 (100.00%) |
 | [exchange risk enum visit_bytes [borrow, supply, repay, ... (4 total)] (0x57c35c0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x57c35c0..0x57c375d` | first-party clean-room rebuild | 413/413 (100.00%) |
 | [risk risk enum visit_bytes [normal, noCross, strictIsolated] (0x59fdd20)](../research/work-items/RE-007-i3916-risk-relocations/comparison.json) | `0x59fdd20..0x59fdeb6` | first-party clean-room rebuild | 406/406 (100.00%) |
 | [risk SpotClearinghouse::check_zero_balances (l1/src/spot_clearinghouse/spot_clearinghouse.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)](../research/work-items/RE-001-node115-first-party-wave7-consolidation/census.json) | `0x3bf48e0..0x3bf4948` | first-party clean-room rebuild | 96/104 (92.31%) |
@@ -127605,6 +127607,9 @@ Of 135,313 node #115 unwind-index entries, 127,421 start at the address of a com
 | [alloc::vec::Vec<T>::push, T of 296 bytes (align 8) whose drop glue is at 0x38f74f0; layout stand-in, concrete type not established; RawVec::grow_one through the GOT (upstream instance)](../research/work-items/RE-002-node115-vec-push-standins/census.json) | `0x3913e20..0x3913e7c` | layout stand-in rebuild (alloc Vec::push, rustc 1.95.0 ThinLTO, jemalloc) | 72/92 (78.26%) |
 | [anyhow 1.0.86 error::object_drop::<TryFromIntError> (ErrorVTable 0x6444ca8 slot 0): drops Option<Backtrace> with the LazyLock<Capture> drop inlined (calls <Vec<BacktraceFrame> as Drop>::drop 0x2325e00), frees the 0x38-byte box](../research/work-items/RE-002-node115-anyhow-tryfromint-drops/census.json) | `0x2a018e0..0x2a0196d` | published-crate rebuild (anyhow 1.0.86, rustc 1.95.0 ThinLTO, jemalloc, 4 codegen units) | 109/141 (77.30%) |
 | [anyhow 1.0.86 error::object_drop_front::<TryFromIntError> (ErrorVTable 0x6444ca8 slot 4, object_drop_rest): same body as object_drop because TryFromIntError is zero-sized](../research/work-items/RE-002-node115-anyhow-tryfromint-drops/census.json) | `0x2a01f70..0x2a01ffd` | published-crate rebuild (anyhow 1.0.86, rustc 1.95.0 ThinLTO, jemalloc, 4 codegen units) | 109/141 (77.30%) |
+| [ecdsa 0.16.9 SigningKey::<k256::Secp256k1>::random::<rand 0.8.5 ThreadRng>, PublicKey::from_secret_scalar inlined (0x2e22690)](../research/work-items/RE-001-node115-thread-rng-signing-key/records.json) | `0x2e22690..0x2e22d60` | Rust ecdsa, elliptic-curve and k256 helpers | 1,636/1,744 (93.81%) |
+| [revm-context 41.0.0 JournalInner<JournalEntry>::checkpoint_revert (copy)](../research/work-items/RE-011-node115-journal-checkpoint-revert/records.json) | `0x4322f30..0x432310c` | published-crate rebuild | 453/476 (95.17%) |
+| [revm-context 41.0.0 JournalInner<JournalEntry>::checkpoint_revert (copy)](../research/work-items/RE-011-node115-journal-checkpoint-revert/records.json) | `0x5463410..0x54635ec` | published-crate rebuild | 455/476 (95.59%) |
 
 ## Registered data windows
 
@@ -144257,6 +144262,30 @@ Of 135,313 node #115 unwind-index entries, 127,421 start at the address of a com
 | [Rust switch for 0x30fef80](../research/work-items/RE-001-node115-hip3-switch-rodata/records.json) | `.rodata` | `0x69757c..0x697d0c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,936/1,936 (100.00%) | 0 |
 | [Rust switch for 0x339a0a0](../research/work-items/RE-001-node115-hip3-switch-rodata/records.json) | `.rodata` | `0x75d9a8..0x75e118` | rustc 1.95.0 PC32 cells at #115 VAs | 1,904/1,904 (100.00%) | 0 |
 | [Rust switch for 0x3f8b430](../research/work-items/RE-001-node115-hip3-switch-rodata/records.json) | `.rodata` | `0x7bf5f4..0x7bf620` | rustc 1.95.0 PC32 cells at #115 VAs | 44/44 (100.00%) | 0 |
+| [clap validator closure vtable for NodeIp in hl_node.rs: null drop, size 0, align 1, call_once shim 0x561fc30, call_mut/call 0x56546c0 (0x64aa9c8)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aa9c8..0x64aa9f8` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, node crate in one codegen unit) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for Chain in hl_node.rs: null drop, size 0, align 1, call_once shim 0x561fca0, call_mut/call 0x564df90 (0x64aac08)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aac08..0x64aac38` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, node crate in one codegen unit) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for u64 in hl_node.rs: null drop, size 0, align 1, call_once shim 0x561fcb0, call_mut/call 0x56544b0 (0x64aa8d8)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aa8d8..0x64aa908` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, node crate in one codegen unit) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for u64 in hl_node.rs: null drop, size 0, align 1, call_once shim 0x561fcb0, call_mut/call 0x56544b0 (0x64aaab8)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aaab8..0x64aaae8` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, node crate in one codegen unit) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for u64 in hl_node.rs: null drop, size 0, align 1, call_once shim 0x561fcb0, call_mut/call 0x56544b0 (0x64aab48)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aab48..0x64aab78` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, node crate in one codegen unit) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for u64 in hl_node.rs: null drop, size 0, align 1, call_once shim 0x561fcb0, call_mut/call 0x56544b0 (0x64aac68)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aac68..0x64aac98` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, node crate in one codegen unit) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for Address in hl_node.rs: null drop, size 0, align 1, call_once shim 0x56200f0, call_mut/call 0x5654a90 (0x64aab78)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aab78..0x64aaba8` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, node crate in one codegen unit) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for bool in hl_node.rs: null drop, size 0, align 1, call_once shim 0x5620100, call_mut/call 0x56547d0 (0x64aaa58)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aaa58..0x64aaa88` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, node crate in one codegen unit) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for ReplicaCmdsStyle in hl_node.rs: null drop, size 0, align 1, call_once shim 0x5620110, call_mut/call 0x5659830 (0x64aa908)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aa908..0x64aa938` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, node crate in one codegen unit) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for User in hl_node.rs: null drop, size 0, align 1, call_once shim 0x56202e0, call_mut/call 0x5654920 (0x64aacc8)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aacc8..0x64aacf8` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, node crate in one codegen unit) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for String in hl_node.rs: null drop, size 0, align 1, call_once shim 0x561fb30, call_mut/call 0x564e0f0 (0x64aa8a8)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aa8a8..0x64aa8d8` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, default layout) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for String in hl_node.rs: null drop, size 0, align 1, call_once shim 0x561fb30, call_mut/call 0x564e0f0 (0x64aa938)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aa938..0x64aa968` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, default layout) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for String in hl_node.rs: null drop, size 0, align 1, call_once shim 0x561fb30, call_mut/call 0x564e0f0 (0x64aa968)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aa968..0x64aa998` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, default layout) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for String in hl_node.rs: null drop, size 0, align 1, call_once shim 0x561fb30, call_mut/call 0x564e0f0 (0x64aa998)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aa998..0x64aa9c8` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, default layout) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for String in hl_node.rs: null drop, size 0, align 1, call_once shim 0x561fb30, call_mut/call 0x564e0f0 (0x64aa9f8)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aa9f8..0x64aaa28` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, default layout) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for String in hl_node.rs: null drop, size 0, align 1, call_once shim 0x561fb30, call_mut/call 0x564e0f0 (0x64aaa28)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aaa28..0x64aaa58` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, default layout) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for String in hl_node.rs: null drop, size 0, align 1, call_once shim 0x561fb30, call_mut/call 0x564e0f0 (0x64aaa88)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aaa88..0x64aaab8` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, default layout) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for String in hl_node.rs: null drop, size 0, align 1, call_once shim 0x561fb30, call_mut/call 0x564e0f0 (0x64aaae8)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aaae8..0x64aab18` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, default layout) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for String in hl_node.rs: null drop, size 0, align 1, call_once shim 0x561fb30, call_mut/call 0x564e0f0 (0x64aab18)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aab18..0x64aab48` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, default layout) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for String in hl_node.rs: null drop, size 0, align 1, call_once shim 0x561fb30, call_mut/call 0x564e0f0 (0x64aaba8)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aaba8..0x64aabd8` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, default layout) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for String in hl_node.rs: null drop, size 0, align 1, call_once shim 0x561fb30, call_mut/call 0x564e0f0 (0x64aabd8)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aabd8..0x64aac08` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, default layout) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for String in hl_node.rs: null drop, size 0, align 1, call_once shim 0x561fb30, call_mut/call 0x564e0f0 (0x64aac38)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aac38..0x64aac68` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, default layout) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for String in hl_node.rs: null drop, size 0, align 1, call_once shim 0x561fb30, call_mut/call 0x564e0f0 (0x64aac98)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aac98..0x64aacc8` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, default layout) | 48/48 (100.00%) | 24 |
+| [clap validator closure vtable for String in hl_node.rs: null drop, size 0, align 1, call_once shim 0x561fb30, call_mut/call 0x564e0f0 (0x64aacf8)](../research/work-items/RE-012-i3927-validator-vtable-shims/records.json) | `.data.rel.ro` | `0x64aacf8..0x64aad28` | rustc 1.95.0 StructOpt probe vtable (RE-012-node115-cli-structopt-derive probe, default layout) | 48/48 (100.00%) | 24 |
 | [scheduled-factor f64 table (79 entries)](../research/work-items/RE-015-node115-constants-table-data-identity/records.json) | `.rodata` | `0x4671d0..0x467448` | Rust 1.95.0 offline release harness | 632/632 (100.00%) | 0 |
 | [AwsName serde VARIANTS table (79 string slices)](../research/work-items/RE-015-node115-constants-table-data-identity/records.json) | `.data.rel.ro` | `0x63f8788..0x63f8c78` | Rust 1.95.0 offline release harness | 1,264/1,264 (100.00%) | 632 |
 
