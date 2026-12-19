@@ -338,11 +338,11 @@ def decode(read, va):
         reg, rm = modrm()
         value = immediate(1)
         return finish("imul3", ("r", reg), rm, width, target=value)
-    if byte == 0xD3:
+    if byte in (0xD3, 0xD2):
         reg, rm = modrm()
         if reg & 7 not in SHIFTS:
             raise EvidenceError("unsupported shift at %#x" % va)
-        return finish(SHIFTS[reg & 7], rm, ("r", RCX), width)
+        return finish(SHIFTS[reg & 7], rm, ("r", RCX), 1 if byte == 0xD2 else width)
     if byte in (0xD1, 0xD0):
         reg, rm = modrm()
         if reg & 7 not in SHIFTS:
@@ -574,12 +574,15 @@ def decode(read, va):
             reg, rm = modrm()
             value = immediate(1) & 0xFF
             return finish("shrd", rm, ("r", reg), width, target=value)
-        if two == 0xB1:
+        if two in (0xB1, 0xB0):
             reg, rm = modrm()
-            return finish("cmpxchg", rm, ("r", reg), width)
+            return finish("cmpxchg", rm, ("r", reg), 1 if two == 0xB0 else width)
         if two == 0xAD:
             reg, rm = modrm()
             return finish("shrd", rm, ("r", reg), width)
+        if two == 0xA5:
+            reg, rm = modrm()
+            return finish("shld", rm, ("r", reg), width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             return finish("movzx", ("r", reg), rm, width, cc=1 if two == 0xB6 else 2)

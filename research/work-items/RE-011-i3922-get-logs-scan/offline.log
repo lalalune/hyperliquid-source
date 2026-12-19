@@ -1,0 +1,87 @@
+# RE-011-i3922-get-logs-scan offline log
+# base c5431d485c, target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# Python 3.12.3, capstone 5.0.7, rustc 1.95.0 (59807616e 2026-04-14). No target execution.
+
+$ python3 -B research/work-items/RE-011-i3922-get-logs-scan/verify.py
+ok   FDE 0x2a2cb70..0x2a2f0c7
+ok   FDE 0x16bffa0..0x16c0596
+ok   FDE 0x1450ad0..0x1450bfb
+ok   FDE 0x1452520..0x145264b
+ok   FDE 0x1452650..0x145277e
+ok   FDE 0x1452d50..0x1453136
+ok   FDE 0x1452780..0x14528d7
+ok   FDE 0x144f960..0x144fb4b
+ok   FDE 0x17024e0..0x1702680
+ok   FDE 0x5c84210..0x5c842d6
+ok   FDE 0x15ed960..0x15edb81
+ok   call at 0x2a2d63c -> 0x5c842e0
+ok   call at 0x2a2d6ed -> 0x1452d50
+ok   call at 0x2a2d70a -> 0x1452780
+ok   call at 0x2a2dafe -> 0x5c842e0
+ok   call at 0x2a2db39 -> 0x5c84210
+ok   call at 0x2a2dc3c -> 0x2a0acc0
+ok   call at 0x16c01e4 -> 0x1756f50
+ok   call at 0x16c0497 -> 0x17024e0
+ok   call at 0x1450afe -> 0x1452520
+ok   call at 0x1450b2d -> 0x1452650
+ok   call at 0x1450b6c -> 0x1452650
+ok   call at 0x1450b8f -> 0x1452650
+ok   call at 0x1450bb9 -> 0x1452650
+ok   RELATIVE 0x64e21c8 -> 0x16bffa0
+ok   RELATIVE 0x64dfbb8 -> 0x1450ad0
+ok   RELATIVE 0x64e0f70 -> 0x15ed960
+ok   RELATIVE 0x64e21d0 -> 0x16e0b00
+ok   RELATIVE 0x64dfa78 -> 0x64ffe90
+ok   bytes at 0x2a2d67e: 49 c7 84 24 c8 05 00 00 00 00 10 00
+ok   bytes at 0x2a2d70f: 49 c7 84 24 00 06 00 00 04 00 00 00
+ok   bytes at 0x2a2dbb5: 48 83 c0 04
+ok   bytes at 0x2a2e62b: 40 b5 1a
+ok   bytes at 0x16c006e: 48 83 f9 03
+ok   bytes at 0x16c016e: 48 01 c9
+ok   bytes at 0x16c0171: 48 81 c1 00 01 00 00
+ok   bytes at 0x16c018a: ba 42 00 00 00
+ok   bytes at 0x16c048f: be f8 82 ff ff
+ok   bytes at 0x16c04da: c6 07 24
+ok   bytes at 0x1450bf3: 4d 39 f7 0f 94 c0
+ok   string at 0x448d8a b'\x16Exceeded max limit of \xc0\x00'
+ok   string at 0x47c3cd b'Response is too big'
+ok   u64 at 0x4595c8 = 1048576
+vectors: 34 rows equal to scan_vectors.jsonl
+other foldhash seeds: 34 of 34 rows equal
+mutation budget-1MiB-to-1MiB-minus-1KiB   changes 2 of 34 rows
+mutation chunk-step-5-to-4                changes 4 of 34 rows
+mutation per-log-256-to-255               changes 1 of 34 rows
+mutation per-topic-66-to-65               changes 1 of 34 rows
+mutation earliest-to-tag-3-to-4           changes 1 of 34 rows
+ok   scan.py --check
+coverage 0x16bffa0..0x16c0596: 269 of 318 instructions executed
+coverage 0x1450ad0..0x1450bfb: 83 of 83 instructions executed
+coverage 0x1452520..0x145264b: 71 of 82 instructions executed
+coverage 0x1452650..0x145277e: 72 of 83 instructions executed
+all checks passed
+
+$ python3 -B research/work-items/RE-011-i3922-get-logs-scan/rust_mutations.py
+mutation five-topics-match            replay fails; first difference: "five-topics-never-match: [\n    \"0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1 [\\\"0x71717
+mutation budget-plus-1KiB             replay fails; first difference: "size-one-over: None != Some((\"-32008\", \"Response is too big\", Some(\"Str(\\\"Exceeded
+mutation per-log-255                  replay fails; first difference: "size-two-logs-one-over: None != Some((\"-32008\", \"Response is too big\", Some(\"Str(\\\
+mutation per-topic-65                 replay fails; first difference: "size-topics-one-over: None != Some((\"-32008\", \"Response is too big\", Some(\"Str(\\\"E
+mutation earliest-ignored             replay fails; first difference: "to-earliest: [\n    \"0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1 [\\\"0x71717171717171717
+mutation block-hash-ignored           replay fails; first difference: "hash-filter-row-hash-differs: [\n    \"0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1 [\\\"0x
+mutation missing-block-ignored        replay fails; first difference: build or assertion
+mutation store-order                  replay fails; first difference: "all-logs: [\n    \"0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1 [\\\"0x73737373737373737373
+mutation budget-error-without-data    replay fails; first difference: "size-one-over: Some((\"-32008\", \"Response is too big\", None)) != Some((\"-32008\", \"R
+unmutated replay: ok
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml --test get_logs_scan_115 --test get_logs_limits_115
+test get_logs_matches_the_interpreted_poll ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test get_logs_results_match_the_interpreted_scan ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+$ python3 -m pytest -q tests/test_re003_x86_115_check.py
+63 passed in 2.35s
+
+# decoder additions (tools/x86_115.py)
+0x1452107 shld ('r', 6) ('r', 0) 8
+0x144fae4 shl ('r', 2) ('r', 1) 1
+0x2a2e8de cmpxchg ('m', 13, None, 1, 0, False) ('r', 1) 1

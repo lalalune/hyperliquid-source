@@ -491,6 +491,12 @@ PROBES = (
         ({X.RDI: 0x4008000000000000, X.RSI: 0x4000000000000000}, {}, {"rax": 0x3FF0000000000000}),)),
     ("cvtsi2sd", "F2 48 0F 2A C7 66 48 0F 7E C0 C3", (
         ({X.RDI: 3}, {}, {"rax": 0x4008000000000000}), ({X.RDI: MAXQ}, {}, {"rax": 0xBFF0000000000000}))),
+    ("shld-cl", "48 89 F8 48 89 D1 48 0F A5 F0 C3", (
+        ({X.RDI: 1, X.RSI: 1 << 63, X.RDX: 4}, {}, {"rax": 0x18}), ({X.RDI: 5, X.RSI: MAXQ, X.RDX: 64}, {}, {"rax": 5}))),
+    ("shlb-cl", "48 89 F8 48 89 F1 D2 E0 C3", (({X.RDI: 0x1234, X.RSI: 3}, {}, {"rax": 0x12A0}),)),
+    ("cmpxchg-byte", "48 89 F8 0F B0 0E 48 0F B6 06 C3", (
+        ({X.RDI: 0, X.RCX: 7, X.RSI: X.HEAP_BASE}, {X.HEAP_BASE: (1, 0)}, {"rax": 7}),
+        ({X.RDI: 0, X.RCX: 7, X.RSI: X.HEAP_BASE}, {X.HEAP_BASE: (1, 5)}, {"rax": 5}))),
     ("xorps-clear", "66 48 0F 6E C7 0F 57 C0 66 48 0F 7E C0 C3", (({X.RDI: 99}, {}, {"rax": 0}),)),
     ("andpd", "66 48 0F 6E C7 66 48 0F 6E CE 66 0F 54 C1 66 48 0F 7E C0 C3", (({X.RDI: 0xF0F0, X.RSI: 0xFF00}, {}, {"rax": 0xF000}),)),
     ("orpd", "66 48 0F 6E C7 66 48 0F 6E CE 66 0F 56 C1 66 48 0F 7E C0 C3", (({X.RDI: 0xF0F0, X.RSI: 0xFF00}, {}, {"rax": 0xFFF0}),)),

@@ -171,6 +171,8 @@ impl JsonVal {
 pub struct RpcError {
     pub code: i32,
     pub message: String,
+    /// Raw JSON of the error object's `data` member, when the target sets one.
+    pub data: Option<String>,
 }
 
 impl RpcError {
@@ -178,6 +180,16 @@ impl RpcError {
         Self {
             code,
             message: message.into(),
+            data: None,
+        }
+    }
+
+    /// An error object with a `data` member (`data` is raw JSON).
+    pub fn with_data(code: i32, message: impl Into<String>, data: impl Into<String>) -> Self {
+        Self {
+            code,
+            message: message.into(),
+            data: Some(data.into()),
         }
     }
 
@@ -533,7 +545,14 @@ impl EvmRpcServer {
 
         match result {
             Ok(result_json) => format!(r#"{{"jsonrpc":"2.0","id":{id_json},"result":{result_json}}}"#),
-            Err(err) => error_envelope(&id_json, err.code, &err.message),
+            Err(err) => match err.data {
+                Some(data) => format!(
+                    r#"{{"jsonrpc":"2.0","id":{id_json},"error":{{"code":{},"message":{},"data":{data}}}}}"#,
+                    err.code,
+                    json_quote(&err.message)
+                ),
+                None => error_envelope(&id_json, err.code, &err.message),
+            },
         }
     }
 
@@ -1032,36 +1051,17 @@ impl EvmRpcServer {
             return Err(RpcError::new(RATE_LIMITED_CODE, RATE_LIMITED_MESSAGE));
         }
         let mut out = String::from("[");
-        let mut first = true;
-        for log in &self.backend.logs {
-            if log.block_number < from_block || log.block_number > to_block {
-                continue;
-            }
-            if !addrs.is_empty() && !addrs.contains(&log.address) {
-                continue;
-            }
-            let mut topics_ok = true;
-            for (pos, allowed) in topic_filters.iter().enumerate() {
-                if !allowed.is_empty() {
-                    if log.topics.get(pos).is_none_or(|t| !allowed.contains(t)) {
-                        topics_ok = false;
-                        break;
-                    }
-                }
-            }
-            if !topics_ok {
-                continue;
-            }
-            if !first {
-                out.push(',');
-            }
-            first = false;
-            out.push_str(&format_log_json(log));
-        }
-        out.push(']');
+        let scanned = scan_logs(&self.backend, filter, &addrs, &topic_filters, from_block, to_block);
         if permit {
             self.limiter.release(LimiterSelector::FilterLogs);
         }
+        for (i, log) in scanned?.into_iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            out.push_str(&format_log_json(log));
+        }
+        out.push(']');
         Ok(out)
     }
 
@@ -1334,6 +1334,106 @@ fn format_hash_array(hashes: &[[u8; 32]]) -> String {
     }
     out.push(']');
     out
+}
+
+/// The #115 log scan (`0x2a2cb70` from `0x2a2d637`, RE-011-i3922-get-logs-scan): blocks are
+/// read in inclusive chunks of `LOG_SCAN_CHUNK` from `from_block` (`step_by(5)` at
+/// `0x2a2d743`, end `start + 4` at `0x2a2dbb5`) and a chunk with a missing block fails as
+/// `invalid block range` (the archive read `0x2a0acc0` compares the row count). Per block the
+/// collector `0x16bffa0` skips a block whose hash differs from a `blockHash` filter and every
+/// block when `toBlock` is `earliest`; logs keep block, receipt and log order. The
+/// response budget (`LOG_RESPONSE_BUDGET`, `0x2a2d67e`) is charged per matching log.
+/// Not modelled: the header bloom prefilter (the in-memory store has no blooms; it only
+/// skips blocks whose bloom is inconsistent with their logs) and the permit's time budget.
+fn scan_logs<'a>(
+    backend: &'a InMemoryEvmRpcBackend,
+    filter: &JsonVal,
+    addresses: &BTreeSet<[u8; 20]>,
+    topics: &[BTreeSet<[u8; 32]>; 4],
+    from_block: u64,
+    to_block: u64,
+) -> Result<Vec<&'a RpcLog>, RpcError> {
+    let (block_hash, to_earliest) = match log_filter_bounds(filter)? {
+        LogBounds::Hash(hash) => (Some(hash), false),
+        LogBounds::Range(_, to) => (None, matches!(to, Some(NumberSelector { raw_mode: 3, .. }))),
+    };
+    let mut in_range: Vec<&RpcLog> = backend
+        .logs
+        .iter()
+        .filter(|log| (from_block..=to_block).contains(&log.block_number))
+        .collect();
+    in_range.sort_by_key(|log| (log.block_number, log.log_index));
+    let mut pending = in_range.into_iter().peekable();
+    let mut budget = LOG_RESPONSE_BUDGET;
+    let mut out = Vec::new();
+    for number in from_block..=to_block {
+        if (number - from_block) % LOG_SCAN_CHUNK == 0 {
+            let end = number.saturating_add(LOG_SCAN_CHUNK - 1).min(to_block);
+            let stored = backend.blocks_by_number.range(number..=end).count() as u64;
+            if stored != end - number + 1 {
+                // 0x2a0b0ec: a short archive read returns tag 9, converted like a reversed range.
+                return Err(invalid_block_range());
+            }
+        }
+        let header_hash = backend.blocks_by_number[&number].hash;
+        let skip = to_earliest || block_hash.is_some_and(|hash| hash != header_hash);
+        while let Some(log) = pending.next_if(|log| log.block_number == number) {
+            if skip || !log_matches(addresses, topics, &log.address, &log.topics) {
+                continue;
+            }
+            let cost = log_response_cost(log.topics.len(), log.data.len());
+            budget = budget.checked_sub(cost).ok_or_else(|| {
+                RpcError::with_data(
+                    OVERSIZED_RESPONSE_CODE,
+                    OVERSIZED_RESPONSE_MESSAGE,
+                    format!("\"Exceeded max limit of {LOG_RESPONSE_BUDGET}\""),
+                )
+            })?;
+            out.push(log);
+        }
+    }
+    Ok(out)
+}
+
+fn invalid_block_range() -> RpcError {
+    RpcError::invalid_params("invalid block range")
+}
+
+/// Response-size budget of one `eth_getLogs` request (`movq $0x100000, 0x5c8(%r12)` at
+/// `0x2a2d67e`), shared by every block of the scan.
+pub const LOG_RESPONSE_BUDGET: u64 = 0x10_0000;
+/// Blocks per archive read of the log scan (`step_by(5)`, chunk end `start + 4`).
+pub const LOG_SCAN_CHUNK: u64 = 5;
+/// jsonrpsee's oversized-response code and message, built by `0x17024e0` from `0x16c048f`
+/// (`-32008`) and `.rodata` `0x47c3cd`; the data member is `"Exceeded max limit of 1048576"`.
+pub const OVERSIZED_RESPONSE_CODE: i32 = -32008;
+pub const OVERSIZED_RESPONSE_MESSAGE: &str = "Response is too big";
+
+/// Budget charged for one matching log by the #115 collector `0x16bffa0`: 256 bytes plus two per
+/// data byte plus 66 per topic, each step saturating.
+pub fn log_response_cost(topics: usize, data_len: usize) -> u64 {
+    (data_len as u64)
+        .saturating_mul(2)
+        .saturating_add(256)
+        .saturating_add((topics as u64).saturating_mul(66))
+}
+
+/// The #115 log predicate (`0x1450ad0`): an empty set matches anything; a non-empty position
+/// needs a topic at that position; a log with more than four topics never matches.
+pub fn log_matches(
+    addresses: &BTreeSet<[u8; 20]>,
+    topics: &[BTreeSet<[u8; 32]>; 4],
+    address: &[u8; 20],
+    log_topics: &[[u8; 32]],
+) -> bool {
+    if !addresses.is_empty() && !addresses.contains(address) {
+        return false;
+    }
+    log_topics.len() <= 4
+        && topics.iter().enumerate().all(|(position, allowed)| match log_topics.get(position) {
+            Some(topic) => allowed.is_empty() || allowed.contains(topic),
+            None => allowed.is_empty(),
+        })
 }
 
 /// Admitted `eth_getLogs` query: distinct addresses and topics, resolved bounds, the units the
