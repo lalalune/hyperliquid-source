@@ -5,7 +5,7 @@ use std::hint::black_box;
 
 use indexmap::IndexMap;
 
-use crate::qty::SignedNtl;
+use crate::qtys::SignedNtl;
 
 pub type User = [u8; 20];
 
@@ -35,7 +35,7 @@ pub(crate) fn record(ledger: &mut [u64; 285], mut user: User, a: usize, kind: u3
 }
 
 fn signed(value: u64) -> SignedNtl {
-    SignedNtl(i64::try_from(value).unwrap())
+    SignedNtl::from_unsigned(value)
 }
 
 /// Target `0x2a83960` (379 B).

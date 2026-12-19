@@ -3,7 +3,7 @@
 
 pub mod ledger;
 pub mod names;
-pub mod qty;
+pub mod qtys;
 pub mod totals;
 pub mod volume;
 

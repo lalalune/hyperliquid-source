@@ -7,7 +7,7 @@ use indexmap::IndexMap;
 
 use crate::ledger::{amount_ntl, token_px, transfer, Books, Ledger, User};
 use crate::names::UNCAPPED;
-use crate::qty::SignedNtl;
+use crate::qtys::SignedNtl;
 
 #[derive(Default)]
 #[repr(C)]
@@ -34,7 +34,7 @@ pub struct State {
 }
 
 fn signed(value: u64) -> SignedNtl {
-    SignedNtl(i64::try_from(value).unwrap())
+    SignedNtl::from_unsigned(value)
 }
 
 fn token_ntl(ledger: &Ledger, books: &Books, token: usize, amount: u64) -> u64 {

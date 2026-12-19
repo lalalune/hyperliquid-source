@@ -81,3 +81,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests.test_assets_i3908_b6_user
 ```
 
 Negative controls in the test module: a flipped non-relocation byte in each window, a shifted FDE bound and a foreign dependency tag must each fail verification. Output: [offline.log](offline.log).
+
+## Panic-location content (2026-12-18)
+
+The windows above are byte-equal outside relocation fields, but an operand-content audit (tools/operand_audit_115.py: it compares the constants, strings and panic locations behind each relocation with what node 115 loads) showed that the harness reported overflow at its own files (l1/src/volume.rs, l1/src/totals.rs) while node 115 reports l1/src/qtys/impl_ntl.rs:683:1 for the signed notional add and l1/src/qtys/mod.rs:847:1 for the unsigned-to-signed conversion. Column 1 means a macro invocation: the impls are macro-generated and not track_caller. The harness now uses the qtys module shared with RE-004-i3908-b7-withdraw-and-burn (harness/l1/src/qtys/mod.rs and impl_ntl.rs, invocations on the node's lines; the lines between are not recovered). All 6 windows pass the audit with file, line and column, and the rebuild reproduces every committed body; the log is at the end of offline.log. Byte counts are unchanged.
