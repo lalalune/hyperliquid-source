@@ -27,6 +27,8 @@ FUNCTIONS = {
 
 
 def va_to_offset(data, secs, va, size=1):
+    if type(data) not in (bytes, bytearray) or type(secs) not in (list, tuple) or type(va) is not int or type(size) is not int:
+        raise ValueError('va_to_offset requires exact bytes/bytearray data, list/tuple secs and int va/size')
     hits = [s for s in secs if s['type'] != 8 and s['address'] <= va
             and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -36,6 +38,8 @@ def va_to_offset(data, secs, va, size=1):
 
 
 def read_va(data, secs, va, size):
+    if type(data) not in (bytes, bytearray) or type(secs) not in (list, tuple) or type(va) is not int or type(size) is not int:
+        raise ValueError('read_va requires exact bytes/bytearray data, list/tuple secs and int va/size')
     off = va_to_offset(data, secs, va, size)
     return data[off:off + size]
 
@@ -195,6 +199,8 @@ def extract(data):
 
 
 def write_tsv(path, header, rows):
+    if type(header) not in (list, tuple) or type(rows) not in (list, tuple):
+        raise ValueError('write_tsv requires exact list/tuple header/rows')
     with path.open('w', newline='') as f:
         w = csv.writer(f, delimiter='\t', lineterminator='\n')
         w.writerow(header)
