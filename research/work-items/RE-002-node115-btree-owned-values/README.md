@@ -2,14 +2,31 @@
 
 Issue #3929. Node #115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-**Result.** 18 key and value layouts, compiled with Rust 1.95.0, emit 16 functions that equal 23 complete `.eh_frame`
-FDEs (76,435 bytes). Every byte outside a relocation field and every exception table is equal. The bodies are
-relocation-qualified: the 1,048 operand fields are resolved, not placed. All 15 are code of Rust's `alloc` library.
+**Result.** 25 key and value layouts, compiled with Rust 1.95.0, emit 22 functions that equal 29 complete `.eh_frame`
+FDEs (84,531 bytes). Every byte outside a relocation field and every exception table is equal. The bodies are
+relocation-qualified: the 1,156 operand fields are resolved, not placed. All 29 are code of Rust's `alloc` library.
 
 | Family | Windows | Bytes |
 | --- | ---: | ---: |
-| `Handle::insert_recursing` | 9 | 40,198 |
+| `Handle::insert_recursing` | 10 | 45,196 |
 | `NodeRef::bulk_push` | 14 | 36,237 |
+| `Handle::remove_leaf_kv` | 2 | 1,793 |
+| `VacantEntry::insert_entry` | 2 | 965 |
+| `BTreeMap::remove` (inlined into the probe wrapper `remove::tree_remove`) | 1 | 340 |
+
+Added 2026-12-18: `removals()` compiles seven layouts with a 32-byte key and a value whose only owned field is a set of
+one-byte keys at offset 8. The node's unwind pads in `0x1d50600` and `0x1d4a390` drop exactly that field
+(`call 0x24716c0` on value + 8). The equal functions are all for `Bytes<32> => Three<u64, BTreeSet<u8>, Words<4>>`:
+`remove_leaf_kv` reached from `OccupiedEntry::remove_kv` (`0x1d50600`, 839 B, `limit70`), `remove_leaf_kv` reached
+from the `ExtractIfInner::next` that `retain` uses (`0x1d4a390`, 954 B, `limit70`) and `VacantEntry::insert_entry`
+(`0x26dcd90`, 452 B, `limit70`). `0x26d7800` (513 B, `default`) is `VacantEntry::insert_entry` for the existing layout
+`Bytes<32> => Two<(u64, u64), Shared>`; it is new only because the scan now reads `insert_entry`. 
+The seventh layout, `Bytes<32> => Four<u64, BTreeSet<u8>, Words<3>, bool>`, gives `insert_recursing` `0x1c778b0`
+(4,998 B, `limit70`) and `BTreeMap::remove` `0x243e020` (340 B, `default`). The node's `insert_recursing` copies the byte
+at value + 56 on its own and compares it with 2: an `Option` around the value uses a `bool` niche there. With `[u64; 4]`
+in place of `[u64; 3], bool` it builds 4,373 B. Both value layouts fit the removals above, which do not touch the niche;
+the node may use one type for all of them. The other five layouts in `removals()` (`Key4` keys, `Option<u64>` first
+field, `Bytes<32>` last field) claim no window.
 
 ## Two builds
 
