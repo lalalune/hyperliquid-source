@@ -325,10 +325,16 @@ impl HashSignatureTracker {
     }
 
     /// Prune tracker height entries strictly below `cutoff`.
+    ///
+    /// Only the `+0x18` height map is pruned. The four #115 prune bodies
+    /// (`0x5376540`/`0x5376f80`/`0x28ac490`/`0x28aced0`) write only
+    /// `tracker + 0x18..+0x38`, and executing the recheck bodies `0x5afa3b0`/`0x5afa5d0`
+    /// keeps every `+0x60` schedule row below the cutoff
+    /// (RE-009-i3923-hash-signature-prune-115, RE-009-i3923-hash-signature-recheck-115).
+    /// Scheduled heights leave only through the timer drain.
     pub fn prune_below(&mut self, cutoff: u64) {
         self.snapshot.retain(|&h, _| h >= cutoff);
         self.handoff.heights.retain(|&h, _| h >= cutoff);
-        self.pending_heights.retain(|&h| h >= cutoff);
     }
 
     /// Drain timer-eligible heights (`0x5afa030`), returning both the drained rows
