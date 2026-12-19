@@ -323,5 +323,46 @@ class CensusTests(unittest.TestCase):
         self.assertTrue(clone.disposed)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    class LyingStr(str):
+        def __eq__(self, other):
+            return True
+        __hash__ = str.__hash__
+
+    def test_lying_owner_cannot_unlock(self):
+        mem = m.Memory(); reg = m.Registry(mem, 0x1000000); reg.ctor()
+        reg.library_mutex.lock("AddLibrary")
+        with self.assertRaises(ValueError):
+            reg.library_mutex.unlock(self.LyingStr("intruder"))
+        self.assertEqual(reg.library_mutex.state, "locked")
+        reg.library_mutex.unlock("AddLibrary")
+
+    def test_lying_name_rejected_before_locking(self):
+        mem = m.Memory(); reg = m.Registry(mem, 0x1000000); reg.ctor()
+        with self.assertRaises(ValueError):
+            reg.add_library("AddLibrary", self.LyingStr("x"), "lib")
+        self.assertEqual(reg.library_mutex.state, "zeroed")
+        self.assertEqual(reg.libraries, [])
+
+    def test_bool_address_and_offset_rejected(self):
+        mem = m.Memory()
+        with self.assertRaises(ValueError):
+            m.Registry(mem, True)
+        with self.assertRaises(ValueError):
+            mem.put(True, 0, 1)
+        with self.assertRaises(ValueError):
+            mem.get(0x1000, False)
+
+    def test_clone_rejects_non_registry_before_zeroing(self):
+        mem = m.Memory(); clone = m.Registry(mem, 0x10000C0)
+        with self.assertRaises(ValueError):
+            clone.clone("singleton")
+        self.assertEqual(mem.ops, [])
+
+    def test_locker_table_entries_read_only(self):
+        with self.assertRaises(TypeError):
+            m.LIBRARY_LOCKERS[0]["lock"] = 0
+
 if __name__ == "__main__":
     unittest.main()

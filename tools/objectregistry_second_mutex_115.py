@@ -12,6 +12,7 @@ The model is a small explicit-memory simulation: flat address-keyed
 fields plus an ops log, so tests can assert the exact operation
 sequence the binary performs.
 """
+from types import MappingProxyType
 
 # --- pinned constants (see records.json) -----------------------------------
 
@@ -50,12 +51,12 @@ GETTER_FDE = (0x61F92B0, 0x61F93C5)
 # The three library-mutex lock sites (lea disp +0x98, then PLT lock),
 # with their unlock sites.
 LIBRARY_LOCKERS = (
-    {"lock": 0x61F8F09, "unlock": 0x61F8F4F, "fde": 0x61F8DC0,
-     "routine": "AddLibrary"},
-    {"lock": 0x5FF8A28, "unlock": 0x5FF8A7B, "fde": 0x5FF88C0,
-     "routine": "big registry method"},
-    {"lock": 0x6206B73, "unlock": 0x6206BB4, "fde": 0x62069F0,
-     "routine": "TTL registration"},
+    MappingProxyType({"lock": 0x61F8F09, "unlock": 0x61F8F4F, "fde": 0x61F8DC0,
+     "routine": "AddLibrary"}),
+    MappingProxyType({"lock": 0x5FF8A28, "unlock": 0x5FF8A7B, "fde": 0x5FF88C0,
+     "routine": "big registry method"}),
+    MappingProxyType({"lock": 0x6206B73, "unlock": 0x6206BB4, "fde": 0x62069F0,
+     "routine": "TTL registration"}),
 )
 
 # Census constants (reproduced by census.py).
@@ -90,6 +91,19 @@ SOLE_MANAGED_STRING = "Managed iterator is not supported anymore."
 SOLE_MANAGED_STRING_FILE_OFFSET = 0x95F620
 
 
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s must be an exact string" % name)
+    return value
+
+
 class MutexError(Exception):
     """A lock-discipline violation (double lock / wrong-owner unlock)."""
 
@@ -106,9 +120,13 @@ class Memory:
         self.ops = []
 
     def put(self, addr, off, value):
+        _exact_int(addr, "address")
+        _exact_int(off, "offset")
         self.fields[addr + off] = value
 
     def get(self, addr, off, default=None):
+        _exact_int(addr, "address")
+        _exact_int(off, "offset")
         return self.fields.get(addr + off, default)
 
 
@@ -122,6 +140,11 @@ class Mutex:
     """
 
     def __init__(self, mem, registry_addr, offset, name):
+        if type(mem) is not Memory:
+            raise ValueError("mem must be an exact Memory")
+        _exact_int(registry_addr, "registry address")
+        _exact_int(offset, "mutex offset")
+        _exact_str(name, "mutex name")
         self.mem = mem
         self.registry_addr = registry_addr
         self.offset = offset
@@ -141,6 +164,10 @@ class Mutex:
         self.holder = None
 
     def lock(self, owner):
+        _exact_str(owner, "lock owner")
+        _exact_str(self.state, "mutex state")
+        _exact_int(self.registry_addr, "registry address")
+        _exact_int(self.offset, "mutex offset")
         if self.state == "locked":
             raise MutexError("%s double-locked by %r" % (self.name, owner))
         if self.state != "zeroed" and self.state != "unlocked":
@@ -151,6 +178,10 @@ class Mutex:
         self.mem.ops.append(("lock", self.registry_addr, self.offset, owner))
 
     def unlock(self, owner):
+        _exact_str(owner, "lock owner")
+        _exact_str(self.state, "mutex state")
+        if self.holder is not None:
+            _exact_str(self.holder, "lock holder")
         if self.state != "locked" or self.holder != owner:
             raise MutexError("%s unlocked by non-holder %r"
                              % (self.name, owner))
@@ -170,6 +201,9 @@ class Registry:
     """An ObjectRegistry object with its two mutexes."""
 
     def __init__(self, mem, addr):
+        if type(mem) is not Memory:
+            raise ValueError("mem must be an exact Memory")
+        _exact_int(addr, "registry address")
         self.mem = mem
         self.addr = addr
         self.libraries = []
@@ -216,6 +250,8 @@ class Registry:
     def clone(self, singleton):
         """The clone 0x61f9400: a fresh zeroed registry whose parent is
         the singleton shared_ptr returned by the getter."""
+        if type(singleton) is not Registry:
+            raise ValueError("singleton must be an exact Registry")
         self._zero_fields()
         self.objects_mutex.zero()
         self.library_mutex.zero()
@@ -228,6 +264,11 @@ class Registry:
         """The shared shape of the three library-mutex lockers: lock,
         append the library, unlock. Raises unless the caller holds the
         library lock."""
+        _exact_str(owner, "lock owner")
+        _exact_str(name, "library name")
+        _exact_str(library, "library")
+        if type(record_name) is not bool:
+            raise ValueError("record_name must be an exact bool")
         if (self.library_mutex.state != "locked"
                 or self.library_mutex.holder != owner):
             raise MutexError(
@@ -239,6 +280,9 @@ class Registry:
 
     def add_library(self, owner, name, library):
         """AddLibrary 0x61f8dc0: lock +0x98, append name + library."""
+        _exact_str(owner, "lock owner")
+        _exact_str(name, "library name")
+        _exact_str(library, "library")
         self.library_mutex.lock(owner)
         try:
             self._locked_libraries_append(owner, name, library)
@@ -248,6 +292,8 @@ class Registry:
     def ttl_register(self, owner, library):
         """TTL registration 0x62069f0: lock +0x98, append ONLY to the
         libraries vector (not the names vector)."""
+        _exact_str(owner, "lock owner")
+        _exact_str(library, "library")
         self.library_mutex.lock(owner)
         try:
             self._locked_libraries_append(owner, "TTL", library,
@@ -257,6 +303,9 @@ class Registry:
 
     def big_method_register(self, owner, name, library):
         """Big registry method 0x5ff88c0: lock +0x98, append library."""
+        _exact_str(owner, "lock owner")
+        _exact_str(name, "library name")
+        _exact_str(library, "library")
         self.library_mutex.lock(owner)
         try:
             self._locked_libraries_append(owner, name, library)
@@ -282,6 +331,11 @@ class Registry:
         """Control-block _M_dispose 0x61f8760: destroy parent, map
         tree, names vector, libraries vector -- in that order -- and
         touch neither mutex."""
+        if type(self.disposed) is not bool:
+            raise ValueError("disposed must be an exact bool")
+        if type(self.libraries) is not list or type(self.names) is not list \
+                or type(self.managed) is not dict:
+            raise ValueError("registry containers must be exact list/dict")
         if self.disposed:
             raise AssertionError("double dispose")
         self.disposed = True
@@ -301,6 +355,8 @@ def lifecycle(mem):
     """A full registry lifecycle through the model, as the binary
     performs it: getter -> ctor -> AddLibrary -> TTL -> big method ->
     clone -> dispose. Returns (singleton, clone)."""
+    if type(mem) is not Memory:
+        raise ValueError("mem must be an exact Memory")
     singleton = Registry(mem, 0x1000000)
     singleton.ctor()
     singleton.libraries.append("default-library")
