@@ -96,6 +96,17 @@ def derive(callers, reg):
                 closure=rows)
 
 
+def token_info_transfer(reg, callers):
+    # RE-010-dex-token-owner: TokenInfo +0x118 has a distinct 26-byte key.
+    a, parent = 0x5ab0840, 0x5a28c40
+    w = reg.get(a, {})
+    return (w.get("component") == "assets" and not w.get("dependency")
+            and w.get("end") == END[a] == a + 145
+            and w.get("target_body_sha256") == "b33e1e0a17718eba215f84c656b27311946e23972a2b5599becc983cf3d1ad4c"
+            and parent in callers.get(a, ()) and reg.get(parent, {}).get("component") == "assets"
+            and NODE[LEDGER.offset(0x93a33b):LEDGER.offset(0x93a33b)+26] == b"deployer_trading_fee_share")
+
+
 def main():
     callers, _ = LEDGER.scan()
     reg = {w["start"]: w for w in LEDGER.byte_progress.load_registry(LEDGER.ROOT)["windows"] if w["target"] == "node115"}
@@ -122,6 +133,8 @@ def main():
         w = reg.get(a, {})
         if w.get("component") == "action-wire" and not w.get("dependency") and w["end"] == END[a]:
             withdrawn.discard(a)
+    if token_info_transfer(reg, callers):
+        withdrawn.discard(0x5ab0840)
     if withdrawn:
         bad.append("owned windows withdrawn: %s" % sorted(map(hex, withdrawn))[:8])
     for r in old["closure"]:
