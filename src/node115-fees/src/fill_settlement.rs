@@ -21,6 +21,10 @@
 //! to `U` (tag 1) or moves it to `token_fees_collected` (tag 0).
 //! `RE-004-i3913-perp-fill-trial-ledger` runs `0x44896f0` from entry to return with these
 //! functions as target code; [`settle_perp_fill`] reproduces every interpreted case.
+//!
+//! [`FeeUsers::claim_rewards`] is the claim writer `0x3c17fc0` on the same ledger: it moves `U`
+//! into `C` once `U` reaches the token's [`claim_floor`]. `RE-004-i3913-reward-claim-emulation`
+//! runs that writer as target code; the method reproduces all six words of every case.
 
 use std::collections::BTreeMap;
 
@@ -30,6 +34,7 @@ use crate::credit::{
     FeeDistributionRecord, FeeScaleError, SECONDARY_SPLIT_DENOM, SECONDARY_SPLIT_MAX_FRAC,
     SecondarySplitRow, float_to_u64_node115,
 };
+use crate::reward_claim::{Claims, Prices};
 use crate::token_settlement::{Address, UserEntry};
 use crate::token_state::UserTokenState;
 
@@ -185,4 +190,71 @@ pub fn settle_perp_fill(
     let scaled = record.scale_x100()?;
     fees.distribute(user, token, &scaled, sink);
     Ok(true)
+}
+
+/// The numerator of the claim floor (`0x3c1811e` `movl $100000000,%edi`).
+pub const CLAIM_UNIT: u64 = 100_000_000;
+
+/// The claim writer `0x3c17fc0` panicked: a token past the list, a negative exponent or a power
+/// of ten above `u64` (`0x3c49360`, `0x4217e60`). Rows written before stay written.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ClaimFault;
+
+/// The smallest claimable `U` of `token`, `floor(1e8 * 10^(w_k - d_k) / 10^(w_0 - d_k))` with
+/// `d`/`w` the token bytes `+0x48`/`+0x49` (`0x3c49360` gives the divisor, `0x4217e60` the
+/// quotient); `None` when it does not fit `u64`.
+pub fn claim_floor(prices: &Prices, token: u64) -> Result<Option<u64>, ClaimFault> {
+    let meta = |index: u64| {
+        usize::try_from(index)
+            .ok()
+            .and_then(|index| prices.0.get(index))
+            .ok_or(ClaimFault)
+    };
+    let power = |width: u8, decimals: u8| {
+        width
+            .checked_sub(decimals)
+            .and_then(|exponent| 10u64.checked_pow(exponent.into()))
+            .ok_or(ClaimFault)
+    };
+    let (first, own) = (meta(0)?, meta(token)?);
+    let divisor = power(first.width, own.decimals)?;
+    let numerator = u128::from(CLAIM_UNIT) * u128::from(power(own.width, own.decimals)?);
+    Ok(u64::try_from(numerator / u128::from(divisor)).ok())
+}
+
+impl FeeUsers {
+    /// `0x3c17fc0` on user field `"T"`: every row whose `U` is at least its claim floor moves `U`
+    /// into `C` (saturating, one report) and is returned as `(token, U)`. A missing user gives
+    /// `Empty` without an insertion; nonzero `U` left below the floor gives `Dust`.
+    pub fn claim_rewards(
+        &mut self,
+        user: Address,
+        prices: &Prices,
+        sink: &mut impl OverflowSink,
+    ) -> Result<Claims, ClaimFault> {
+        let Some((_, entry)) = self.users.iter_mut().find(|(address, _)| *address == user) else {
+            return Ok(Claims::Empty);
+        };
+        let (mut paid, mut pending) = (Vec::new(), false);
+        for (token, cell) in entry.tokens.iter_mut() {
+            if cell.u == 0 {
+                continue;
+            }
+            pending = true;
+            if let Some(floor) = claim_floor(prices, token)?
+                && cell.u >= floor
+            {
+                let amount = std::mem::take(&mut cell.u);
+                cell.c = add(cell.c, amount, sink);
+                paid.push((token, amount));
+            }
+        }
+        Ok(if !paid.is_empty() {
+            Claims::Paid(paid)
+        } else if pending {
+            Claims::Dust
+        } else {
+            Claims::Empty
+        })
+    }
 }

@@ -105,6 +105,15 @@ impl TokenStates {
             TokenStates::Tree(tree) => tree.iter().map(|(k, v)| (*k, *v)).collect(),
         }
     }
+
+    /// Mutable cells in the order of the iterator `0x4506370`: a deque from its head, a tree by
+    /// ascending key.
+    pub fn iter_mut(&mut self) -> Box<dyn Iterator<Item = (u64, &mut UserTokenState)> + '_> {
+        match self {
+            TokenStates::Deque(ring) => Box::new(ring.iter_mut().map(|(k, v)| (*k, v))),
+            TokenStates::Tree(tree) => Box::new(tree.iter_mut().map(|(k, v)| (*k, v))),
+        }
+    }
 }
 
 /// One 0x98-byte record of a batch.

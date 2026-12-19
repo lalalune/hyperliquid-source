@@ -99,7 +99,7 @@ byte `+0x48` (`0x3c4937e`) and a zero numerator exponent (`0x4217e85`).
 ## Implementation and comparison
 
 - `src/node115-fees/src/reward_claim.rs` (existing, byte-compared by
-  `../RE-004-node115-reward-writer`) is unchanged.
+  `../RE-004-node115-reward-writer`) and `reward_rows.rs` are unchanged.
 - New test `src/node115-fees/tests/reward_claim_emulation.rs`:
   - `claim_rewards_replays_the_interpreted_writer`: builds `Tracker`/`User`/`Ledger` (deque in
     stored order or B-tree) and `Prices` from each row and reproduces all 19 cases: result, claim
@@ -112,6 +112,21 @@ byte `+0x48` (`0x3c4937e`) and a zero numerator exponent (`0x4217e85`).
   `git checkout`): `>=` -> `>`, `U` not cleared, `C` wrapping, the denominator from the token's own
   width, the result amount = the new `C`, dust/empty swapped, floor 1e8 + 1, zero `U` not skipped:
   8/8 fail the tests.
+- The same semantics on the ledger that the fill and the daily settlement write (second commit):
+  `fill_settlement::claim_floor` and `FeeUsers::claim_rewards` (returns `reward_claim::Claims`, or
+  `ClaimFault` for the four panic paths with earlier rows kept; a missing user is `Empty` without an
+  insertion), and `token_settlement::TokenStates::iter_mut` (deque from its head, tree ascending).
+  Existing APIs are unchanged. Two more tests in the same file:
+  - `fee_users_claim_replays_every_word_and_report`: all 19 cases on `FeeUsers`, comparing the
+    result, the claim list, all six words of every row (the untouched words are the fixture's
+    `filler` values), the number of overflow reports, and that an unrelated user stays untouched;
+  - `trial_surcharge_reaches_c_through_the_daily_record_and_the_claim`: a perp fill with trial
+    surcharge 500,000 puts 50,000,000 in `T` (`settle_perp_fill`), a tag-1 record moves it to `U`
+    (`apply_batch`), a claim at floor 1e8 (token bytes `8:8`) returns `Dust`, a second day brings
+    `U` to 100,000,000 and the claim moves it to `C` (`Paid([(0, 100000000)])`), then `Empty`.
+- Mutation controls of the new code (each applied, test rerun, file restored): `>=` -> `>`, `U` not
+  cleared, `C` wrapping without a report, the divisor from the token's own width, no dust flag, the
+  fit check dropped, tree rows descending: 7/7 fail the tests.
 
 ## Results and limitations
 
@@ -120,8 +135,8 @@ byte `+0x48` (`0x3c4937e`) and a zero numerator exponent (`0x4217e85`).
 | Static | 5 FDE extents, 27 instruction facts, 1 slot with 3 call sites |
 | Cases | 19 (15 return, 4 panics), 56 claims |
 | Target code run | 7 functions, 494 distinct instructions (writer 154 / 169) |
-| Model agreement | 19 / 19 (Python), 19 / 19 (Rust) |
-| Controls | 10 / 10 target mutations, 8 / 8 Rust mutations |
+| Model agreement | 19 / 19 (Python), 19 / 19 (Rust `reward_claim`), 19 / 19 (Rust `FeeUsers`, six words and reports) |
+| Controls | 10 / 10 target mutations, 8 / 8 + 7 / 7 Rust mutations |
 | outputs SHA-256 | `bdd6f2ad42d1f2804ed983657e7a1f80adb8b62a8d3ff814135ec29f39f941e9` |
 | `cases.tsv` SHA-256 | `56e1ff25357eea0280ce7dfd645e3c5afe64e49c7934116d3508dad595dfab8c` |
 
@@ -133,7 +148,9 @@ least `floor(1e8 * 10^(w_k - d_k) / 10^(w_0 - d_k))` and that floor fits u64, an
 `(token, amount)` pairs for payment. Combined with the earlier packets, `U` is credited by
 `0x3c1a250` (referrer and builder shares of a fill) and by the tag-1 daily settlement (a held trial
 surcharge), and leaves through this writer into `C`. The Rust model `reward_claim` agrees with the
-interpreted writer on all 19 cases.
+interpreted writer on all 19 cases, and `FeeUsers::claim_rewards` applies the same writer to the
+ledger of `settle_perp_fill` and `apply_batch`, so `node115-fees` now carries a trial surcharge from
+`T` to `U` to `C`.
 
 Unresolved:
 

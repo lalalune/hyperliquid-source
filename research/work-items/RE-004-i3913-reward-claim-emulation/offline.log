@@ -54,17 +54,19 @@ $ python3 -B research/work-items/RE-004-i3913-reward-claim-emulation/verify.py
 $ cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/Cargo.toml --test reward_claim_emulation
      Running tests/reward_claim_emulation.rs 
 
-running 2 tests
+running 4 tests
+test trial_surcharge_reaches_c_through_the_daily_record_and_the_claim ... ok
 volume overflow 0 at src/reward_claim.rs:114:29
 volume overflow 0 at src/reward_claim.rs:114:29
 volume overflow 0 at src/reward_claim.rs:114:29
 volume overflow 0 at src/reward_claim.rs:114:29
-test every_claim_moves_u_into_c_once ... ok
 test claim_rewards_replays_the_interpreted_writer ... ok
+test fee_users_claim_replays_every_word_and_report ... ok
+test every_claim_moves_u_into_c_once ... ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-$ Rust mutation controls (each applied to src/node115-fees/src/reward_claim.rs, test rerun, file restored)
+$ Rust mutation controls of reward_claim.rs (each applied, test rerun, file restored)
 detected: U equal to the floor is dust
 detected: U not cleared
 detected: C wraps
@@ -73,6 +75,14 @@ detected: result amount is the new C
 detected: dust and empty swapped
 detected: floor 1e8 + 1
 detected: zero U not skipped
+$ Rust mutation controls of claim_floor / FeeUsers::claim_rewards / TokenStates::iter_mut (each applied, test rerun, file restored)
+detected: U equal to the floor is dust
+detected: U not cleared
+detected: C wraps without a report
+detected: divisor from the token own width
+detected: nonzero U below the floor is not dust
+detected: floor fit check dropped
+detected: tree rows in descending order
 
 Python 3.12.3
 capstone 5.0.7
