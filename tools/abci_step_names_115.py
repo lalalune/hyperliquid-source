@@ -93,14 +93,21 @@ def read_va(data, va, size):
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
+    if size < 0:
+        raise ValueError('read size must not be negative')
     off = matches[0]['offset'] + va - matches[0]['address']
-    return off, data[off:off + size]
+    raw = data[off:off + size]
+    if len(raw) != size:
+        raise ValueError(f'read at {va:#x} is truncated')
+    return off, raw
 
 
 def rip_target(body, start, offset, prefix, length):
     if type(body) is not bytes or type(start) is not int or type(offset) is not int \
             or type(prefix) is not bytes or type(length) is not int:
         raise ValueError('rip target requires exact bytes body/prefix and int start/offset/length')
+    if start < 0 or offset < 0 or length < len(prefix) + 4 or offset + length > len(body):
+        raise ValueError(f'instruction at {start + offset:#x} changed')
     if body[offset:offset + len(prefix)] != prefix:
         raise ValueError(f'instruction at {start + offset:#x} changed')
     return start + offset + length + struct.unpack_from('<i', body, offset + len(prefix))[0]
@@ -114,6 +121,8 @@ def relocations(data):
         if sec['size'] % 24:
             raise ValueError(f"relocation section {sec['name']} is truncated")
         blob = data[sec['offset']:sec['offset'] + sec['size']]
+        if len(blob) != sec['size']:
+            raise ValueError(f"relocation section {sec['name']} is truncated")
         rows.extend(struct.iter_unpack('<QQq', blob))
     return rows
 
@@ -126,10 +135,13 @@ def text_slot_loads(data, slot):
     """
     if type(data) is not bytes or type(slot) is not int:
         raise ValueError('slot-load census requires exact bytes data and int slot')
-    text = next((s for s in sections(data) if s['name'] == '.text'), None)
-    if text is None:
-        raise ValueError('no .text section')
+    texts = [s for s in sections(data) if s['name'] == '.text']
+    if len(texts) != 1:
+        raise ValueError('expected exactly one .text section')
+    text = texts[0]
     raw = data[text['offset']:text['offset'] + text['size']]
+    if len(raw) != text['size']:
+        raise ValueError('.text section is truncated')
     hits = []
     for prefix, extra in ((b'\x48\x8b', 1), (b'\x4c\x8b', 1), (b'\x48\x8d', 1), (b'\x4c\x8d', 1),
                           (b'\xff\x15', 0), (b'\xff\x25', 0)):
@@ -152,11 +164,23 @@ def text_slot_loads(data, slot):
 
 
 def f64(data, va):
-    return struct.unpack('<d', read_va(data, va, 8)[1])[0]
+    raw = read_va(data, va, 8)[1]
+    if len(raw) != 8:
+        raise ValueError(f'f64 read at {va:#x} is truncated')
+    return struct.unpack('<d', raw)[0]
 
 
 def bind_writer(data, fdes):
-    frames = [f for f in fdes if f['start'] == START]
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
+    frames = []
+    for f in fdes:
+        if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
+            raise ValueError('fde records must be exact dicts with an exact int start')
+        if f['start'] == START:
+            if 'end' not in f or type(f['end']) is not int:
+                raise ValueError('reached fde end must be an exact int')
+            frames.append(f)
     if len(frames) != 1 or frames[0]['end'] != END:
         raise ValueError('name-writer FDE changed')
     fileoff, body = read_va(data, START, END - START)
@@ -215,7 +239,17 @@ def bind_writer(data, fdes):
 
 
 def bind_host(data, fdes):
-    hosts = [f for f in fdes if f['start'] <= LOAD_SITE < f['end']]
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
+    hosts = []
+    for f in fdes:
+        if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
+            raise ValueError('fde records must be exact dicts with an exact int start')
+        if f['start'] <= LOAD_SITE:
+            if 'end' not in f or type(f['end']) is not int:
+                raise ValueError('reached fde end must be an exact int')
+            if LOAD_SITE < f['end']:
+                hosts.append(f)
     if len(hosts) != 1 or (hosts[0]['start'], hosts[0]['end']) != (HOST_START, HOST_END):
         raise ValueError('pointer load is not in the recorded host FDE')
     for va, expect in HOST_WINDOWS.items():
@@ -387,6 +421,25 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

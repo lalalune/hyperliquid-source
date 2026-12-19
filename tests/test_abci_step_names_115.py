@@ -122,5 +122,61 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.rip_target(*args)
 
+
+import struct
+from unittest import mock
+
+
+class TruncatedInputRegressionTests(unittest.TestCase):
+
+    SECTIONS = [
+        {'name': '.text', 'type': 1, 'address': 0x100000, 'offset': 0, 'size': 0x8000},
+        {'name': '.rodata', 'type': 1, 'address': 0x200000, 'offset': 0x8000, 'size': 0x4000},
+        {'name': '.rela.dyn', 'type': 4, 'address': 0x300000, 'offset': 0xC000, 'size': 96},
+        {'name': '.dynsym', 'type': 11, 'address': 0x310000, 'offset': 0xC100, 'size': 96},
+        {'name': '.dynstr', 'type': 3, 'address': 0x320000, 'offset': 0xC200, 'size': 0x100},
+    ]
+
+    def _data(self):
+        data = bytearray(0x10000)
+        data[0x10:0x16] = b'\xff\x15' + struct.pack('<i', 10)
+        return bytes(data)
+
+    def _patch_sections(self, secs):
+        return mock.patch.object(packet, 'sections', lambda data: secs)
+
+    def test_rip_target_refuses_aliased_offsets(self):
+        body = b'\xff\x15' + struct.pack('<i', 10) + b'\x90' * 10
+        self.assertEqual(packet.rip_target(body, 0x1000, 0, b'\xff\x15', 6), 0x1000 + 6 + 10)
+        for args in ((body, 0x1000, -16, b'\xff\x15', 6), (b'\xff\x15\x0a', 0x1000, 0, b'\xff\x15', 6),
+                     (body, 0x1000, 0, b'\xff\x15', 5), (body, -0x1000, 0, b'\xff\x15', 6)):
+            with self.assertRaises(ValueError):
+                packet.rip_target(*args)
+
+    def test_read_and_census_refuse_short_input(self):
+        with self._patch_sections(self.SECTIONS):
+            with self.assertRaises(ValueError):
+                packet.read_va(self._data(), 0x100010, -1)
+        dup = self.SECTIONS + [{'name': '.text', 'type': 1, 'address': 0x400000, 'offset': 0xD000, 'size': 0x100}]
+        with self._patch_sections(dup):
+            with self.assertRaises(ValueError):
+                packet.text_slot_loads(self._data(), 0x100000)
+
+    def test_binders_validate_reached_fde_records(self):
+        with self.assertRaises(ValueError):
+            packet.bind_writer(b'xx', [{'end': 1}])
+        with self.assertRaises(ValueError):
+            packet.bind_host(b'xx', [{'start': 0x1000}])
+
+    def test_render_rejects_fabricated_values(self):
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+    def test_render_refuses_non_dict(self):
+        with self.assertRaises(ValueError):
+            packet.render([1])
+
 if __name__ == '__main__':
     unittest.main()
