@@ -210,7 +210,7 @@ Agent, system-user, nonce, timing and other cross-cutting state.
 Read-only info requests and position responses.
 
 - Target: node115.
-- Implementation paths: `src/info-api`, `src/node115-position-integer`, `src/node115-risk-candidate-scan`, `src/node115-info-request-value`, `src/node115-info-margin-table-view`.
+- Implementation paths: `src/info-api`, `src/node115-position-integer`, `src/node115-risk-candidate-scan`, `src/node115-info-request-value`, `src/node115-info-margin-table-view`, `src/node115-info-vault-summaries-select`.
 - Observed diagnostic paths: 7.
 - First task: Recover request variants, response layouts and snapshot consistency.
 
