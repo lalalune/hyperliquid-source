@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the p11 derived newtype Deserialize shims (MarginTableId, UsdcRoughNtli over &mut rmp_serde::Deserializer) and compare them with node 115.
+"""Rebuild the p11 derived newtype Deserialize shims (MarginTableId, UsdcRoughNtli, DestinationChainId, AbstractionReturns over &mut rmp_serde::Deserializer) and compare them with node 115.
 
 Without arguments: replay bodies.bin and comparison.json against the target.
 --build DIR   compile harness/ with rustc 1.95.0 (offline, locked) into the new or empty DIR,
@@ -36,7 +36,7 @@ COPY_SHARDS = [ROOT / 'research/byte-windows/exact-copies.json', ROOT / 'researc
 # units depends on those names. Every checkout therefore builds through this one path, as RE-010 does.
 FIXED = Path('/tmp/node115-p11-newtype-rmp-shims')
 FLAGS = '-C save-temps -C symbol-mangling-version=v0 -C llvm-args=-import-instr-limit=38'  # import limit as in RE-001-node115-set-bole-content
-SELECT = [r'^<p11_newtype_rmp_shims\[[0-9a-f]+\]::(MarginTableId|UsdcRoughNtli) as serde_core\[[0-9a-f]+\]::de::Deserialize>::deserialize::<&mut rmp_serde\[[0-9a-f]+\]::decode::Deserializer<rmp_serde\[[0-9a-f]+\]::decode::ReadRefReader<\[u8\]>>>$']
+SELECT = [r'^<p11_newtype_rmp_shims\[[0-9a-f]+\]::(MarginTableId|UsdcRoughNtli|DestinationChainId|AbstractionReturns) as serde_core\[[0-9a-f]+\]::de::Deserialize>::deserialize::<&mut rmp_serde\[[0-9a-f]+\]::decode::Deserializer<rmp_serde\[[0-9a-f]+\]::decode::ReadRefReader<\[u8\]>>>$']
 
 
 class Image:
@@ -220,11 +220,11 @@ def measure(image, stored, data):
     return dict(total)
 
 
-OWNER = {'MarginTableId': ('risk', 'MarginTableId'), 'UsdcRoughNtli': ('assets', 'UsdcRoughNtli')}
+OWNER = {'MarginTableId': ('risk', 'MarginTableId'), 'UsdcRoughNtli': ('assets', 'UsdcRoughNtli'), 'DestinationChainId': ('evm', 'DestinationChainId'), 'AbstractionReturns': ('risk', 'AbstractionReturns')}
 
 
 def owner(r):
-    return OWNER[re.search(r'::(MarginTableId|UsdcRoughNtli) as ', r['name']).group(1)]
+    return OWNER[re.search(r'::(MarginTableId|UsdcRoughNtli|DestinationChainId|AbstractionReturns) as ', r['name']).group(1)]
 
 
 def label(image, r):

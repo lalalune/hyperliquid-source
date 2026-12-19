@@ -10,6 +10,12 @@ pub struct MarginTableId(pub u64);
 pub struct UsdcRoughNtli(pub u64);
 
 #[derive(Deserialize)]
+pub struct DestinationChainId(pub u64);
+
+#[derive(Deserialize)]
+pub struct AbstractionReturns(pub Vec<u64>);
+
+#[derive(Deserialize)]
 pub struct Record {
     pub a: MarginTableId,
     pub b: Option<MarginTableId>,
@@ -17,6 +23,10 @@ pub struct Record {
     pub d: UsdcRoughNtli,
     pub e: Option<UsdcRoughNtli>,
     pub f: Vec<UsdcRoughNtli>,
+    pub g: DestinationChainId,
+    pub h: Option<DestinationChainId>,
+    pub i: AbstractionReturns,
+    pub j: Option<AbstractionReturns>,
 }
 
 fn main() {

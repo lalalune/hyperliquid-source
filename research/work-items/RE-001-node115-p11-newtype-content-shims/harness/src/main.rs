@@ -11,10 +11,13 @@ pub struct Unvalidated<T>(pub T);
 pub struct BridgeEpoch(pub u64);
 
 #[derive(Deserialize)]
+pub struct Nonce(pub u64);
+
+#[derive(Deserialize)]
 #[serde(tag = "type")]
 pub enum Action {
-    A { a: Unvalidated<u64>, b: Option<Unvalidated<u64>>, e: BridgeEpoch },
-    B { a: Unvalidated<u64>, e: BridgeEpoch, f: Option<BridgeEpoch> },
+    A { a: Unvalidated<u64>, b: Option<Unvalidated<u64>>, e: BridgeEpoch, n: Nonce },
+    B { a: Unvalidated<u64>, e: BridgeEpoch, f: Option<BridgeEpoch>, n: Option<Nonce> },
     C { v: Vec<Unvalidated<u64>>, w: Vec<BridgeEpoch> },
 }
 
