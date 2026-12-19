@@ -1,0 +1,221 @@
+"""RE-001 #3929. Six or nine complete observer cleanup frames in one link, node #115. MIT."""
+import json
+import struct
+from pathlib import Path
+import sys
+
+BASE = Path('research/work-items')
+PARENT = BASE/'RE-001-node115-driver-timing/observer'
+sys.path.insert(0, str(PARENT))
+from compare115 import c, timer, compare, OUTER, OPTIONAL, TOKEN, STREAM, FREE, RELEASE, CLEAN, RESUME, CTOR, SLOTS
+
+OPEN, FLUSH, ERROR, BUFFER, OTHER, CLOSE = 0x14c3950, 0x1533e80, 0x14c4d00, 0x154ea30, 0x1538380, 0x64dfe78
+TAGS = {
+    CTOR: 'observe',
+    OUTER: 'drop_in_place$LT$observer..Observer',
+    OPTIONAL: 'Option$LT$observer..daily_liner..DailyLiner',
+    TOKEN: 'drop_in_place$LT$node115_base..registration..Registration',
+    STREAM: 'drop_in_place$LT$observer..record_writer..RecordWriter',
+    BUFFER: 'Option$LT$std..io..buffered..bufwriter..BufWriter',
+    OPEN: '5Liner6writer17h',
+    FLUSH: '9flush_buf17h',
+    ERROR: 'drop_in_place$LT$std..io..error..Error',
+}
+
+
+ALLOC,FAIL,OLDER,OPTIONS,PANIC = 0x64df480,0x64df498,0x14c48d0,0x15b6b70,0x14c3ac0
+IMPORTS={timer.COPY:'memcpy',CLOSE:'close',0x64dffc0:'write',0x64dffc8:'__errno_location',0x64df568:'memmove'}
+LOCAL={**SLOTS,ALLOC:0x6355830,FAIL:0x141e264,0x64df570:0x16817e0,0x64df578:0x5caa040}
+PREFIX=b'/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/'
+DATA={
+    0x63fd680:(b'failed to write the buffered data',23,0),
+    0x64c34d0:(PREFIX+b'std/src/io/buffered/bufwriter.rs',211,29),
+    0x64c3960:(PREFIX+b'core/src/slice/index.rs',1020,51),
+}
+
+
+def evidence(split):
+    std=json.loads((BASE/'RE-001-node115-foundation-liner/records.json').read_bytes())
+    row,=[r for r in std['records'] if r['start']==FLUSH]
+    assert std['target_sha256']==c.SHA
+    yield FLUSH,row['source_body_sha256'],[(v['offset'],v['target']) for v in row['bindings']]
+    if split:
+        lazy,=[r for r in std['records'] if r['start']==OPEN]
+        yield OPEN,lazy['source_body_sha256'],[(v['offset'],v['target']) for v in lazy['bindings']]
+        # Both sysroot copies have the same object bytes and destination vector.
+        err, = [r for r in std['rechecked'] if r['start']==ERROR]
+        for a in ERROR,OTHER:
+            yield a,err['source_body_sha256'],[(v['offset'],v['target']) for v in err['bindings']]
+    parent = json.loads((PARENT/'objects.json').read_bytes())
+    sibling = json.loads((BASE/'RE-001-node115-foundation-stream-release/records.json').read_bytes())
+    assert parent['target'] == sibling['target_sha256'] == c.SHA
+    for a in (OUTER, OPTIONAL, TOKEN):
+        r = parent['records'][hex(a)]
+        yield a, c.sha(bytes.fromhex(r['source'])), [(v['offset'],v['node']) for v in r['relocations']]
+    for r in sibling['records']:
+        if r['start'] in (STREAM, BUFFER):
+            yield r['start'], r['source_body_sha256'], [(v['offset'],v['destination']) for v in r['bindings']]
+
+
+def main(root,split):
+    assert __debug__
+    img = c.Image(c.TARGET.read_bytes())
+    assert c.sha(img.data) == c.SHA
+    print('node 115',c.SHA)
+    ends = dict(c.load_fdes(img.data))
+    ref = {a:(digest,bindings) for a,digest,bindings in evidence(split)}
+    assert set(ref)=={OUTER,OPTIONAL,TOKEN,STREAM,BUFFER,FLUSH} | ({OPEN,ERROR,OTHER} if split else set())
+    frames = {r['start']:r for r in c.eh_frame_records(img.data)[1] if r['start'] in ref}
+    linked = c.load(root/'libobserver.so')
+    imports = timer.imports(linked)
+    node = c.load(c.TARGET)
+    native = timer.imports(node)
+    timer.plt(node,RESUME,native)
+    assert native[CLOSE]==(6,'close')
+    funcs = {s.name:(s['st_value'],s['st_size']) for s in linked.get_section_by_name('.symtab').iter_symbols()
+             if s['st_info']['type']=='STT_FUNC' and s['st_size']}
+    local = {r['r_offset']:r['r_addend'] for r in linked.get_section_by_name('.rela.dyn').iter_relocations()
+             if r['r_info_type']==8}
+    objects = [c.load(o) for o in sorted(root.glob('observer.observer.*rcgu.o'))]
+    assert len(objects)==(3 if split else 1)
+    tags = dict(TAGS)
+    units = {a:0 for a in tags}
+    if split:
+        tags[OTHER]=tags[ERROR]
+        tags[OPTIONS]='11OpenOptions4open17h'
+        tags[PANIC]='5Liner6writer28_'
+        units[FLUSH]=units[OTHER]=units[OPTIONS]=2
+        units[PANIC]=0
+    symbols = list(linked.get_section_by_name('.symtab').iter_symbols())
+    parts = {}
+    for a,tag in tags.items():
+        obj=objects[units[a]]
+        sym, = [v for v in obj.get_section_by_name('.symtab').iter_symbols()
+                if v['st_info']['type']=='STT_FUNC' and v['st_size']
+                and (v.name==tag or a!=CTOR and tag in v.name)]
+        sec=obj.get_section(sym['st_shndx'])
+        assert sec.name==('.text.unlikely.' if a==PANIC else '.text.')+sym.name and sym['st_value']==0 and sym['st_size']==sec.data_size
+        pcs=[v['st_value'] for v in symbols if v.name==sym.name and v['st_size']==sec.data_size]
+        if split and a==BUFFER:
+            # Two local symbols have identical names and sizes. Follow release.
+            _,release,origin=parts[STREAM]
+            offsets=[o for o,d in ref[STREAM][1] if d==BUFFER]
+            assert len(offsets)==2
+            pc,={c.dest(timer.fetch(linked,origin,release.data_size),origin,o) for o in offsets}
+            assert len(pcs)==2 and pc in pcs
+        else:
+            pc,=pcs
+        parts[a]=(sym.name,sec,pc)
+    assert len(set(pc for _,_,pc in parts.values()))==len(parts)
+    result = {}
+    redirects = 0
+    for a,(digest,bound) in ref.items():
+        name,sec,pc = parts[a]
+        obj=objects[units[a]]
+        b = sec.data()
+        assert c.sha(b)==digest and ends[a]==a+len(b)
+        t = c.read(img,a,len(b))
+        y = timer.fetch(linked,pc,len(b))
+        masks=[]
+        for (o,k,add,sym),(index,d) in zip(c.raw(obj,sec)['fields'],bound,strict=True):
+            assert o==index and add==-4 and b[o:o+4]==bytes(4) and c.dest(t,a,o)==d
+            x=c.dest(y,pc,o)
+            if d==RESUME:
+                assert k==4 and sym=='_Unwind_Resume'
+                timer.plt(linked,x,imports)
+            elif d in IMPORTS:
+                assert k==9 and sym==IMPORTS[d] and imports[x]==native[d]==(6,sym)
+            elif d in DATA:
+                raw,line,col=DATA[d]
+                assert k==2 and timer.fetch(linked,x,24)==c.read(img,d,24)==struct.pack('<QQII',0,len(raw),line,col)
+                assert timer.fetch(linked,local[x],len(raw))==c.read(img,img.relative[d],len(raw))==raw
+            elif d in LOCAL:
+                assert k==9 and img.relative[d]==LOCAL[d] and local[x]==funcs[sym][0]
+                assert {ALLOC:'_rjem_malloc',FAIL:'handle_error',FREE:'_rjem_sdallocx', RELEASE:'registration..Registration$u20$as',
+                        CLEAN:'panic_in_cleanup',0x64df570:'slice_index_fail',0x64df578:'BufGuard'}[d] in sym
+            else:
+                # Single-unit compilation coalesces the two error destructors.
+                key=ERROR if not split and d==OTHER else d
+                # This compiler folds the two target buffer drops at the two callers.
+                target,_,expected=parts[BUFFER if d==OLDER else key]
+                # c.raw removes the .text. prefix from section references.
+                assert k==4 and sym.removeprefix('unlikely.' if d==PANIC else '.text.')==target
+                assert x==expected
+                if d in ref:
+                    redirects+=1
+                    flip=y[:o]+bytes([y[o]^1])+y[o+1:]
+                    assert c.dest(flip,pc,o)!=expected
+            masks.append(dict(offset=o,kind=k,addend=add,symbol=sym,node=d,linked=x))
+        metrics=compare(b,t,masks)
+        assert metrics['relocation_qualified'] and compare(y,t,masks)['relocation_qualified']
+        fixed=set(range(len(t)))-{m['offset']+i for m in masks for i in range(4)}
+        assert all(b[i]==t[i]==y[i] for i in fixed)
+        def valid(z):
+            return len(z)==len(t) and all(z[i]==b[i] for i in fixed) and all(c.dest(z,a,o)==d for o,d in bound)
+        assert valid(t) and not valid(t[:-1]) and not valid(t+b'\0')
+        assert all(not valid(t[:i]+bytes([v^1])+t[i+1:]) for i,v in enumerate(t))
+        if split and a in (STREAM,BUFFER,FLUSH):
+            o,d=next((o,d) for o,d in bound if d in (ERROR,OTHER))
+            wrong=OTHER if d==ERROR else ERROR
+            misroute=t[:o]+struct.pack('<i',wrong-a-o-4)+t[o+4:]
+            assert c.dest(misroute,a,o)==wrong and not valid(misroute)
+        unwind=c.unwind(img,obj,sec,frames[a])
+        assert unwind['same_fixed']
+        raw=sum(x==v for x,v in zip(y,t))
+        print(hex(a),len(t),metrics['raw_equal_bytes'],raw,len(fixed),len(masks),
+              len(unwind['lsda_hex'])//2,unwind['same_fixed'])
+        result[hex(a)]=dict(symbol=name,end=ends[a],linked=pc,linked_hex=y.hex(),source=b.hex(),
+                            target=t.hex(),metrics=metrics,linked_raw=raw,fields=masks,unwind=unwind)
+    assert redirects==(13 if split else 9)
+    print('direct internal redirects rejected',redirects)
+    ctor,pc=parts[CTOR][1:]
+    fields=[o for o,k,add,s in c.raw(objects[0],ctor)['fields'] if s.removeprefix('.text.')==parts[OPTIONAL][0]]
+    body=timer.fetch(linked,pc,ctor.data_size)
+    assert len(fields)==4
+    dests={c.dest(body,pc,o) for o in fields}
+    ctor_option,=dests
+    gaps={}
+    assert ctor_option==parts[OPTIONAL][2]
+    if split:
+        old,=[f for f in result[hex(OPEN)]['fields'] if f['node']==OLDER]
+        assert old['linked']==parts[BUFFER][2] and OLDER!=BUFFER
+        for target,extent in ((OPTIONS,292),(PANIC,103)):
+            name,sec,pc=parts[target]
+            assert sec.data_size==ends[target]-target==extent
+            gaps[hex(target)]=dict(symbol=name,end=ends[target],linked=pc,source=sec.data().hex(),
+                                   target=c.read(img,target,extent).hex(),fields=c.raw(objects[units[target]],sec)['fields'])
+        assert ends[OLDER]-OLDER==parts[BUFFER][1].data_size==133
+        twin=c.read(img,OLDER,133)
+        b=result[hex(BUFFER)]
+        assert compare(bytes.fromhex(b['source']),twin,b['fields'])['relocation_qualified']
+        assert all(c.dest(twin,OLDER,f['offset'])==f['node'] for f in b['fields'])
+        gaps[hex(OLDER)]=dict(end=ends[OLDER],linked=old['linked'],target=c.read(img,OLDER,133).hex(),
+                              also_called_as=BUFFER)
+        print('buffer drop collision',hex(OLDER),hex(BUFFER))
+        assert parts[ERROR][2]!=parts[OTHER][2]
+        assert parts[ERROR][1].data()==parts[OTHER][1].data()
+        for src in STREAM,BUFFER,FLUSH:
+            f,=[f for f in result[hex(src)]['fields'] if f['node'] in (ERROR,OTHER)]
+            wrong=OTHER if f['node']==ERROR else ERROR
+            assert f['linked']!=parts[wrong][2] and parts[wrong][0]!=f['symbol'].removeprefix('.text.')
+    for a in ((CTOR,) if split else (CTOR,OPEN,ERROR,OTHER)):
+        key=ERROR if a==OTHER else a
+        name,sec,pc=parts[key]
+        n=ends[a]-a
+        print('boundary',hex(a),n,sec.data_size)
+        gaps[hex(a)]=dict(end=ends[a],symbol=name,linked=pc,source=sec.data().hex(),
+                          target=c.read(img,a,n).hex(),fields=c.raw(objects[units[key]],sec)['fields'])
+    if not split:
+        assert gaps[hex(ERROR)]['linked']==gaps[hex(OTHER)]['linked']
+    return dict(target=c.SHA,matched=result,boundaries=gaps,constructor_fields=fields,
+                slots=LOCAL,imports=IMPORTS,data={k:[v.decode(),i,j] for k,(v,i,j) in DATA.items()})
+
+
+if __name__=='__main__':
+    split='--split' in sys.argv
+    report=main(Path(sys.argv[1]),split)
+    path=Path(__file__).with_name('split.json' if split else 'link.json')
+    data=json.dumps(report,sort_keys=True,indent=2)+'\n'
+    if '--write' in sys.argv:
+        path.write_text(data)
+    assert path.read_text()==data
