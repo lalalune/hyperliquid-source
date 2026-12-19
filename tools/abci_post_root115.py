@@ -309,17 +309,74 @@ OPERAND_PINS = (
 
 
 
+
+def _exact_section_rows(rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid section rows')
+    for row in rows:
+        if type(row) is not dict or type(row.get('name')) is not str:
+            raise ValueError('invalid section rows')
+        for key in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(row.get(key)) is not int or row[key] < 0:
+                raise ValueError('invalid section rows')
+    return rows
+
+
+def _exact_data(data):
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('invalid input data')
+    return data
+
+
+def _exact_hex(value):
+    if type(value) is not str or not value or len(value) % 2 \
+            or any(c not in '0123456789abcdefABCDEF' for c in value):
+        raise ValueError('invalid hex field')
+    return value
+
+
+def _canonical_hex(value):
+    if type(value) is not str:
+        raise ValueError('invalid hex field')
+    try:
+        number = int(value, 16)
+    except ValueError:
+        raise ValueError('invalid hex field')
+    if number < 0 or value != hex(number):
+        raise ValueError('invalid hex field')
+    return number
+
+
+def _exact_tsv(headers, rows):
+    if type(headers) not in (list, tuple) or not headers \
+            or any(type(h) is not str for h in headers):
+        raise ValueError('invalid TSV header')
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid TSV rows')
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != len(headers):
+            raise ValueError('invalid TSV rows')
+        if any(type(cell) not in (str, int) for cell in row):
+            raise ValueError('invalid TSV rows')
+    return rows
+
 def sha256(data):
-    return hashlib.sha256(data).hexdigest()
+    return hashlib.sha256(_exact_data(data)).hexdigest()
 
 
 def authenticate(data, expected=TARGET_SHA256, size=TARGET_SIZE):
+    _exact_data(data)
+    if type(expected) is not str:
+        raise ValueError('target digest or size mismatch')
+    if size is not None and (type(size) is not int or size < 0):
+        raise ValueError('target digest or size mismatch')
     if (size is not None and len(data) != size) or sha256(data) != expected:
         raise ValueError('target digest or size mismatch')
 
 
 def mapping(secs, address, size):
-    if not isinstance(address, int) or not isinstance(size, int) or address < 0 or size <= 0:
+    _exact_section_rows(secs)
+    if type(address) is not int or type(size) is not int or address < 0 or size <= 0:
         raise ValueError('invalid file-backed address range')
     matches = [s for s in secs if s['type'] != 8 and s['flags'] & 2 and s['size'] > 0
                and s['address'] <= address and address + size <= s['address'] + s['size']]
@@ -330,13 +387,17 @@ def mapping(secs, address, size):
 
 
 def read_at(data, secs, address, size):
+    _exact_data(data)
     _, off = mapping(secs, address, size)
     if off < 0 or off + size > len(data):
         raise ValueError('file range truncated')
-    return data[off:off + size]
+    return bytes(data[off:off + size])
 
 
 def unique_section(secs, name):
+    if type(name) is not str:
+        raise ValueError('invalid section name')
+    _exact_section_rows(secs)
     found = [s for s in secs if s['name'] == name and s['type'] != 8]
     if len(found) != 1:
         raise ValueError('missing or ambiguous section: ' + name)
@@ -344,6 +405,10 @@ def unique_section(secs, name):
 
 
 def check_body(data, secs, label, start, end, digest):
+    if type(label) is not str or type(digest) is not str:
+        raise ValueError('invalid FDE body check')
+    if type(start) is not int or type(end) is not int or not 0 <= start < end:
+        raise ValueError('invalid FDE body check')
     section, off = mapping(secs, start, end - start)
     if not section['flags'] & 4:
         raise ValueError('selected FDE is not executable: ' + label)
@@ -354,6 +419,19 @@ def check_body(data, secs, label, start, end, digest):
 
 
 def selected_fdes(data, secs, index, all_fdes):
+    _exact_data(data)
+    if type(all_fdes) not in (list, tuple) or type(index) not in (list, tuple):
+        raise ValueError('invalid FDE records')
+    for fde in all_fdes:
+        if type(fde) is not dict or type(fde.get('start')) is not int \
+                or type(fde.get('end')) is not int or type(fde.get('fde')) is not int \
+                or not 0 <= fde['start'] < fde['end'] or fde['fde'] < 0:
+            raise ValueError('invalid FDE records')
+    for row in index:
+        if type(row) is not dict or type(row.get('start')) is not int \
+                or type(row.get('fde')) is not int or type(row.get('index')) is not int \
+                or row['start'] < 0 or row['fde'] < 0 or row['index'] < 0:
+            raise ValueError('invalid FDE records')
     by_start = {}
     for fde in all_fdes:
         by_start.setdefault(fde['start'], []).append(fde)
@@ -377,6 +455,8 @@ def selected_fdes(data, secs, index, all_fdes):
 
 
 def decode_transfer(raw, va):
+    if type(raw) is not bytes or type(va) is not int or not 0 <= va <= MASK:
+        raise ValueError('transfer address and bytes must be exact')
     if len(raw) == 5 and raw[0] in (0xe8, 0xe9):
         kind = 'call' if raw[0] == 0xe8 else 'jump'
         disp = struct.unpack_from('<i', raw, 1)[0]
@@ -391,10 +471,15 @@ def decode_transfer(raw, va):
         disp = struct.unpack_from('<i', raw, 2)[0]
     else:
         raise ValueError('unsupported fixed transfer instruction')
-    return kind, va + len(raw) + disp
+    target = va + len(raw) + disp
+    if not 0 <= target <= MASK:
+        raise ValueError('transfer target outside address space')
+    return kind, target
 
 
 def transfer_length(kind, opcode):
+    if type(kind) is not str or type(opcode) is not int or not 0 <= opcode <= 0xff:
+        raise ValueError('unexpected transfer opcode')
     if kind in ('call', 'jump') and opcode in (0xe8, 0xe9):
         return 5
     if kind in ('branch', 'jump') and (opcode == 0xeb or 0x70 <= opcode <= 0x7f):
@@ -405,6 +490,9 @@ def transfer_length(kind, opcode):
 
 
 def checked_transfer(data, secs, label, va, kind, target, expected_hex):
+    if type(label) is not str or type(target) is not int or not 0 <= target <= MASK:
+        raise ValueError('invalid transfer check')
+    _exact_hex(expected_hex)
     first = read_at(data, secs, va, 1)[0]
     raw = read_at(data, secs, va, transfer_length(kind, first))
     got_kind, got_target = decode_transfer(raw, va)
@@ -415,8 +503,10 @@ def checked_transfer(data, secs, label, va, kind, target, expected_hex):
 
 
 def checked_operand(data, secs, label, va, expected, at, width):
-    expected = bytes.fromhex(expected)
-    if at < 0 or width <= 0 or at + width > len(expected):
+    if type(label) is not str:
+        raise ValueError('invalid operand definition')
+    expected = bytes.fromhex(_exact_hex(expected))
+    if type(at) is not int or type(width) is not int or at < 0 or width <= 0 or at + width > len(expected):
         raise ValueError('invalid operand definition')
     raw = read_at(data, secs, va, len(expected))
     if raw != expected:
@@ -427,6 +517,7 @@ def checked_operand(data, secs, label, va, expected, at, width):
 
 
 def tsv(headers, rows):
+    _exact_tsv(headers, rows)
     buf = io.StringIO(newline='')
     writer = csv.writer(buf, delimiter='\t', lineterminator='\n')
     writer.writerow(headers)
@@ -452,6 +543,10 @@ BOUNDARY_SLOTS = {
 
 
 def collect_relocations(data, secs, wanted):
+    _exact_data(data)
+    if type(wanted) is not dict or any(type(k) is not int or k < 0
+                                        or type(v) is not int for k, v in wanted.items()):
+        raise ValueError('invalid relocation expectations')
     sec = unique_section(secs, '.rela.dyn')
     if sec['type'] != 4 or sec['size'] % 24 or sec['offset'] + sec['size'] > len(data):
         raise ValueError('malformed .rela.dyn')
@@ -483,6 +578,8 @@ def location_record(data, secs, address, pointer):
 
 
 def checked_location_reference(data, secs, va, prefix, target):
+    if type(target) is not int or target < 0 or len(bytes.fromhex(_exact_hex(prefix))) != 3:
+        raise ValueError('invalid Location reference check')
     raw = read_at(data, secs, va, 7)
     if raw[:3] != bytes.fromhex(prefix):
         raise ValueError('unexpected Location reference opcode')
@@ -514,6 +611,14 @@ def check_historical(data):
 
 def parse_lsda(data, secs, fde):
     """Read the selected call-site table; action/type table meanings remain open."""
+    _exact_data(data)
+    if type(fde) is not dict or 'lsda' not in fde:
+        raise ValueError('invalid FDE record')
+    if fde['lsda'] is not None and (type(fde['lsda']) is not int or not 0 <= fde['lsda'] <= MASK):
+        raise ValueError('invalid FDE record')
+    if type(fde.get('start')) is not int or type(fde.get('end')) is not int \
+            or not 0 <= fde['start'] < fde['end'] <= MASK:
+        raise ValueError('invalid FDE record')
     address = fde['lsda']
     if address is None:
         return []
@@ -560,7 +665,12 @@ def parse_lsda(data, secs, fde):
 def callsite_witness(rows, address, size):
     if type(address) is not int or type(size) is not int:
         raise ValueError('call site address and size must be exact int')
-    if size <= 0:
+    if type(rows) not in (list, tuple) or any(
+            type(r) is not dict or type(r.get('start')) is not int
+            or type(r.get('end')) is not int or not 0 <= r['start'] <= r['end']
+            for r in rows):
+        raise ValueError('invalid call-site rows')
+    if address < 0 or size <= 0:
         raise ValueError('invalid call size')
     touching = [r for r in rows if address < r['end'] and r['start'] < address + size]
     complete = [r for r in touching if r['start'] <= address and address + size <= r['end']]
@@ -580,7 +690,13 @@ def project_copy(position, source, destination, size, width):
 
 
 def build_joins(operand_rows):
-    v = {r[0]: int(r[-1], 16) for r in operand_rows}
+    if type(operand_rows) not in (list, tuple):
+        raise ValueError('invalid operand rows')
+    v = {}
+    for r in operand_rows:
+        if type(r) not in (list, tuple) or len(r) < 2 or type(r[0]) is not str or not r[0]:
+            raise ValueError('invalid operand rows')
+        v[r[0]] = _canonical_hex(r[-1])
     if len(v) != len(operand_rows):
         raise ValueError('duplicate operand labels')
     task_input = v['callback_apply_task_slot'] - v['callback_apply_input_base']
