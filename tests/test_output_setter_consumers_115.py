@@ -85,5 +85,38 @@ class OutputSetterConsumersTests(unittest.TestCase):
         self._rejects(self._patch(0x56551ef + 3, b'\x04'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(packet.frame_of([{'start': 0x1000, 'end': 0x1010}], 0x1005), (0x1000, 0x1010))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for fn, args in ((packet.read_va, (b'', Va(0), 1)),
+                         (packet.read_va, (b'', 0, True)),
+                         (packet.rip_target, (b'', Va(0), b'\xe8', 5)),
+                         (packet.rip_target, (b'', 0, Blob(b'\xe8'), 5)),
+                         (packet.rip_target, (b'', 0, b'\xe8', True)),
+                         (packet.frame_of, (Keys([{'start': 0, 'end': 1}]), 0)),
+                         (packet.frame_of, ([{'start': 0, 'end': 1}], Va(0))),
+                         (packet.frame_of, ([{'start': 0, 'end': 1}], True)),
+                         (packet.render, (Map({'a': 1}),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
