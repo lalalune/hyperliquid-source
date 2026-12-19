@@ -112,3 +112,29 @@ class TLSLockIdTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'pinned node115'):
                 subject.generate(p,out)
             self.assertFalse(out.exists())
+
+class ExactShapeTests(unittest.TestCase):
+    def test_pinned_tables_read_only_and_exact_shapes(self):
+        for table in (subject.OWNERS,subject.LOCATIONS,subject.BINDINGS,
+                      subject.RIP_SITES,subject.DIRECT):
+            with self.assertRaises(TypeError):
+                table[0]=0
+        for va,n in ((True,4),(float(0x154cd10),4),(0x154cd10,True),
+                     (0x154cd10,-1),(-1,4)):
+            with self.assertRaises(ValueError):
+                subject.read(b'',va,n)
+        for body in (b'\x00'*16,[0]*299,'x'*299):
+            with self.assertRaises(ValueError):
+                subject.probe_layout(body)
+        layout={'fields':[{'record_offset':-8,'input_offset':-8,'width':8}]}
+        with self.assertRaises(ValueError):
+            subject.scalar_identity(layout,bytearray(56),bytearray(33))
+        layout={'fields':[{'record_offset':8,'input_offset':8,'width':8.0}]}
+        with self.assertRaises(ValueError):
+            subject.scalar_identity(layout,bytearray(56),bytearray(33))
+        class LayoutDict(dict):
+            pass
+        with self.assertRaises(ValueError):
+            subject.scalar_identity(LayoutDict(fields=[]),bytearray(56),bytearray(33))
+        with self.assertRaises(ValueError):
+            subject.analyze('image')
