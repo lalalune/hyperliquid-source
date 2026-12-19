@@ -237,6 +237,42 @@ def test_exact_fields_refuse_bool_and_float():
     run(obj, _arg2())
     assert obj["cache"] == 30
 
+def test_state_and_arrays_are_exact_shapes():
+    # Groups/index are lists of qwords and state is a plain dict:
+    # bytes/dict arrays spell values by byte/key, and a non-dict
+    # state crashes the field reads raw.
+    for fn in (lambda: group_sum(_obj([b"\x05\x07"], [0], 2, 0), 0),
+               lambda: group_sum(_obj([{5: 1, 7: 1}], [0], 2, 0), 0),
+               lambda: index_leaf(_obj([[1]], b"\x05", 2, 0), 0),
+               lambda: index_leaf(_obj([[1]], {0: 5}, 2, 0), 0),
+               lambda: helper(["flag"]),
+               lambda: helper(None),
+               lambda: run(_obj({0: [5]}, [0], 2, 0), _arg2())):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact state shape accepted")
+    # A set flag still returns before groups/index are read.
+    obj = _obj("not-groups", "not-index", 2, 0, cache=9, flag=1)
+    run(obj, _arg2())
+    assert obj["cache"] == 0
+
+
+def test_double_operand_refuses_numeric_subclasses():
+    class EvilFloat(float):
+        def __ge__(self, other):
+            return True
+
+    try:
+        double_to_unsigned_bits(EvilFloat(1.5))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("float subclass operand accepted")
+    assert double_to_unsigned_bits(1.5) == 1
+
 
 def main():
     tests = [v for k, v in sorted(globals().items())
