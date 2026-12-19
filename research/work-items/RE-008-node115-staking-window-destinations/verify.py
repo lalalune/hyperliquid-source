@@ -8,6 +8,9 @@ read as of that commit with `git cat-file`, so later registry edits do not chang
 and those files:
 
   digests       the target extent's SHA-256 and the cited source excerpt's SHA-256 equal the row's values;
+  fields        a linear sweep of the #115 extent decodes to its end; every rel32 call or jump that leaves the window
+                and every RIP-relative operand is a PC-relative field; a recorded field starts where a decoded field
+                starts, and no decoded field without a record overlaps a recorded one;
   masks         offset-aligned rows with relocation records differ from #115 only inside recorded 4-byte fields;
                 rows without records are raw-equal;
   destinations  each recorded field's symbol value S = P + value - addend and effective address E = P + 4 + value;
@@ -17,8 +20,10 @@ and those files:
                 and a call into .plt reaches a stub that jumps through an imported slot; a recorded symbol for an
                 imported slot equals the dynamic symbol (version suffix ignored).
 
-Rows without relocation records contribute the fields decoded from the #115 bytes: every rel32 call or jump that
-leaves the window and every RIP-relative operand. Each function reached by a call, jump, PC32 or a RELATIVE GOT slot
+Every PC-relative field of every audited row goes through `destinations`, `entries` and `got`. A field has one of
+three origins: a relocation record (the row's cited file); `placed without record`, a decoded field of a row with
+records that no record covers (its source bytes equal #115, so `masks` alone never sees it); or `raw-equal row`, a
+decoded field of a row without records. Each function reached by a call, jump, PC32 or a RELATIVE GOT slot
 is classed by how much of its FDE extent those windows cover: full, entry (a window holds the entry byte), partial or
 none. Each control mutates the snapshot or the bytes in memory and must be
 rejected by the check named for it.
@@ -50,6 +55,7 @@ spec = importlib.util.spec_from_file_location(
 L = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(L)
 ALIGNED = "offset-aligned"
+WAVE2 = "research/work-items/RE-009-i3928-staking-relocations-wave2-115/"
 GOTPCREL = (9, 41, 42)
 DIRECT = (2, 4, "call", "jmp")
 
@@ -117,27 +123,49 @@ def section_of(img, va):
     return None
 
 
-def fields_of(img, row, tgt):
-    """(offset, kind, S, E, recorded destination, recorded symbol, relaxation) for each PC-relative field."""
+def decoded_fields(img, row, tgt):
+    """(offset, kind, destination) of every rel32 call or jump leaving the window and every RIP-relative operand,
+    from a linear sweep of the #115 bytes. A RIP displacement is always 4 bytes (capstone reports 2 for some
+    0x66-prefixed SSE forms)."""
     start, end = row["start"], row["end"]
-    out = []
-    if row["relocation_rows"] is not None:
-        for r in row["relocation_rows"]:
-            off, a = r["offset"], r.get("addend", -4)
-            v, = struct.unpack_from("<i", tgt, off)
-            out.append((off, r.get("kind", r.get("type")), start + off + v - a, start + off + 4 + v,
-                        r.get("destination"), r.get("symbol"), r.get("relaxation")))
-        return out
+    out, last = [], start
     for i in img.md.disasm(tgt, start):
+        last = i.address + i.size
         for op in i.operands:
             if op.type == X86_OP_MEM and op.mem.base == X86_REG_RIP:
-                t = i.address + i.size + op.mem.disp
-                out.append((i.address - start + i.disp_offset, "rip", t, t, None, None, None))
+                out.append((i.address - start + i.disp_offset, "rip", i.address + i.size + op.mem.disp))
         if i.mnemonic == "call" or i.mnemonic.startswith("j"):
             op = i.operands[0]
             if op.type == X86_OP_IMM and not start <= op.imm < end:
-                out.append((i.address - start + i.imm_offset, "call" if i.mnemonic == "call" else "jmp", op.imm,
-                            op.imm, None, None, None))
+                require(i.imm_size == 4, "fields", f"{row['id']}: {i.imm_size}-byte branch at {i.address:#x} leaves it")
+                out.append((i.address - start + i.imm_offset, "call" if i.mnemonic == "call" else "jmp", op.imm))
+    require(last == end, "fields", f"{row['id']}: linear sweep stops at {last:#x}, window ends at {end:#x}")
+    return out
+
+
+def fields_of(img, row, tgt):
+    """(offset, kind, S, E, recorded destination, recorded symbol, relaxation, origin) for each PC-relative field:
+    the relocation records, then the decoded fields that no record covers."""
+    start = row["start"]
+    out, decoded = [], decoded_fields(img, row, tgt)
+    if row["relocation_rows"] is None:
+        return [(off, kind, t, t, None, None, None, "raw-equal row") for off, kind, t in decoded]
+    for r in row["relocation_rows"]:
+        off, a = r["offset"], r.get("addend", -4)
+        v, = struct.unpack_from("<i", tgt, off)
+        out.append((off, r.get("kind", r.get("type")), start + off + v - a, start + off + 4 + v,
+                    r.get("destination"), r.get("symbol"), r.get("relaxation"), "relocation record"))
+    starts = {f[0] for f in out}
+    covered = {o for f in out for o in range(f[0], f[0] + 4)}
+    found = {off for off, _, _ in decoded}
+    require(starts <= found | {f[0] for f in out if f[1] not in (2, 4, 9, 41, 42)}, "fields",
+            f"{row['id']}: records at {sorted(h(o) for o in starts - found)[:4]} start no decoded field")
+    for off, kind, t in decoded:
+        if off in starts:
+            continue
+        require(not covered & set(range(off, off + 4)), "fields", f"{row['id']} +{off:#x}: decoded field overlaps a "
+                "record that starts elsewhere")
+        out.append((off, kind, t, t, None, None, None, "placed without record"))
     return out
 
 
@@ -176,8 +204,10 @@ def classify(img, kind, s, e, relax):
 
 def audit(img, snap):
     res = {"windows": collections.Counter(), "fields": collections.Counter(), "recorded": collections.Counter(),
-           "field_sources": collections.Counter(), "per_window": {}}
-    reached = collections.defaultdict(list)
+           "field_sources": collections.Counter(), "placed_without_record": collections.Counter(), "per_window": {},
+           "rows_with_fields_placed_without_record": 0, "placed_without_record_by_source_file": collections.Counter(),
+           "placed_without_record_listed_in_wave2_specs": 0}
+    reached, origins = collections.defaultdict(list), collections.defaultdict(set)
     for row in snap["windows"]:
         if row.get("comparison_mode", ALIGNED) != ALIGNED:
             res["windows"]["skipped " + row["comparison_mode"]] += 1
@@ -192,13 +222,19 @@ def audit(img, snap):
         if row["relocation_rows"] is None:
             require(not diffs, "masks", f"{row['id']}: {len(diffs)} raw differences and no relocation records")
             res["windows"]["raw-equal, fields decoded from #115"] += 1
-            res["field_sources"]["decoded from #115"] += len(fields)
         else:
-            masked = {o for f in fields for o in range(f[0], f[0] + 4)}
+            masked = {o for f in fields if f[7] == "relocation record" for o in range(f[0], f[0] + 4)}
             require(not diffs - masked, "masks", f"{row['id']}: differences outside fields {sorted(diffs - masked)[:4]}")
             res["windows"]["relocation records"] += 1
-            res["field_sources"]["relocation records"] += len(fields)
-        for off, kind, s, e, dest, sym, relax in fields:
+            unrec = [f[0] for f in fields if f[7] == "placed without record"]
+            res["rows_with_fields_placed_without_record"] += bool(unrec)
+            if unrec:
+                res["placed_without_record_by_source_file"][row["source"]["path"]] += len(unrec)
+            if unrec and row["source"]["path"] == WAVE2 + "placed.bin":
+                listed = {e[0] for e in json.loads(BLOBS.get(WAVE2 + "specs.json")).get(row["id"], [])}
+                res["placed_without_record_listed_in_wave2_specs"] += sum(o in listed for o in unrec)
+        for off, kind, s, e, dest, sym, relax, origin in fields:
+            res["field_sources"][origin] += 1
             if dest is not None and not relax:
                 d = int(dest, 16) if isinstance(dest, str) else dest
                 require(d in (s, e), "destinations", f"{row['id']} +{off:#x}: recorded {d:#x}, #115 gives {s:#x}/{e:#x}")
@@ -210,11 +246,17 @@ def audit(img, snap):
             elif sym:
                 res["recorded"]["symbol not checkable (local destination)"] += 1
             res["fields"][("relaxed " if relax else "") + cls] += 1
+            if origin == "placed without record":
+                res["placed_without_record"][cls] += 1
             if cls in ("fn", "got-relative-fn"):
                 reached[a].append((row["id"], off))
-        res["per_window"][row["id"]] = [h(start), end - start, len(fields), len(diffs)]
+                origins[a].add(origin)
+        res["per_window"][row["id"]] = [h(start), end - start, len(fields), len(diffs),
+                                        sum(f[7] == "placed without record" for f in fields)]
     known = snap["destination_windows"]
     res["callees"], res["callee_cover"], res["callees_not_fully_covered"] = len(reached), collections.Counter(), {}
+    res["callees_reached_only_by_fields_placed_without_record"] = sum(o == {"placed without record"}
+                                                                      for o in origins.values())
     for a, sites in sorted(reached.items()):
         f = img.by_start[a]
         ws = [(w, int(b, 16), int(c, 16)) for w, b, c in known.get(h(a), [])]
@@ -227,7 +269,8 @@ def audit(img, snap):
                                                       "fields": sorted([w, h(o)] for w, o in sites)}
     res["fields_to_callees_not_fully_covered"] = sum(len(v["fields"])
                                                      for v in res["callees_not_fully_covered"].values())
-    for k in ("windows", "fields", "recorded", "field_sources", "callee_cover"):
+    for k in ("windows", "fields", "recorded", "field_sources", "placed_without_record",
+              "placed_without_record_by_source_file", "callee_cover"):
         res[k] = dict(res[k])
     return res, reached
 
@@ -309,6 +352,10 @@ def control_cases(img, snap):
     row["relocation_rows"].remove(r)
     cases[f"relocation_record_dropped_{row['id']}"] = (img, s, "masks")
     s = copy.deepcopy(snap)
+    row, r = first(s, lambda row, r: r.get("kind", r.get("type")) == 4)
+    r["offset"] += 1
+    cases[f"relocation_record_offset_plus_1_{row['id']}"] = (img, s, "fields")
+    s = copy.deepcopy(snap)
     row, r = first(s, lambda row, r: r.get("destination") is not None and not r.get("relaxation"))
     d0 = int(r["destination"], 16) if isinstance(r["destination"], str) else r["destination"]
     r["destination"] = h(d0 + 1)
@@ -347,7 +394,7 @@ def controls(img, snap):
         out[name] = {"rejected_by": got, "expected": want}
     bad = {k: v for k, v in out.items() if v["rejected_by"] != v["expected"]}
     require(not bad, "controls", f"controls not rejected by their own check: {bad}")
-    require({v["expected"] for v in out.values()} == {"digests", "masks", "destinations", "entries", "got"},
+    require({v["expected"] for v in out.values()} == {"digests", "fields", "masks", "destinations", "entries", "got"},
             "controls", "a check has no control")
     return out
 
@@ -375,7 +422,8 @@ def main():
     require(json.loads(RECORDS.read_text()) == json.loads(json.dumps(res)), "records",
             "records.json differs from the recomputed result")
     print(f"ok: {sum(res['windows'].values())} staking windows ({res['windows']}); {sum(res['fields'].values())} "
-          f"fields reach their recorded destinations, calls reach FDE starts, GOT symbols match ({res['recorded']}); "
+          f"fields ({res['field_sources']}) reach their recorded destinations, calls reach FDE starts, GOT symbols "
+          f"match ({res['recorded']}); fields placed without record by class: {res['placed_without_record']}; "
           f"{res['callees']} callees, cover at {commit[:10]}: {res['callee_cover']}, "
           f"{res['fields_to_callees_not_fully_covered']} fields reach the {len(res['callees_not_fully_covered'])} "
           f"not fully covered; "

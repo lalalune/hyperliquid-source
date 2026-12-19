@@ -2,7 +2,9 @@
 
 - Component ID: `staking` (issue #3928). The identity gate needs every compared window's relocation destinations
   checked; `tools/byte_progress.compare` masks relocation fields but never resolves where they point. This packet
-  resolves every PC-relative field of every staking window from #115 bytes and checks it against the records.
+  decodes every PC-relative field of every offset-aligned staking window from #115 bytes (every rel32 call or jump
+  that leaves the window and every RIP-relative operand), checks the recorded ones against their records, and checks
+  where every field, recorded or not, lands.
 - Target: node #115 `artifacts/node/115/hl-node`, 105,896,032 bytes, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. `Image` (imported from
   [RE-008-node115-link-staking-second-write-exits/verify.py](../RE-008-node115-link-staking-second-write-exits/verify.py))
@@ -14,10 +16,17 @@
 - Claim status: digests, raw differences, field values, destinations, FDE starts, GOT slot relocations, dynamic
   symbols, PLT stub slots and window extents at the commit are observations. The binary was not executed.
 - Scope: all 780 rows with `component: staking`, `target: node115` at the commit. 775 offset-aligned rows
-  (1,024,271 B) are audited: 469 with relocation records (11,966 fields) and 306 raw-equal rows without records,
-  whose 1,193 fields (every rel32 call or jump leaving the window and every RIP-relative operand) are decoded from
-  #115. The 5 `extent-mismatch` rows have no shared mask and are not audited. Excluded: rebuilding any
-  reconstruction, the contents of data destinations, and data windows.
+  (1,024,271 B) are audited, 16,641 PC-relative fields in all, by origin:
+  - `relocation record`: 11,966 fields recorded by the 469 rows with relocation records;
+  - `placed without record`: 3,482 decoded fields in 123 of those 469 rows that no record covers. Their source bytes
+    already equal #115 (the placement or link step wrote them), so the raw-difference mask never sees them;
+  - `raw-equal row`: 1,193 decoded fields of the 306 raw-equal rows without records.
+
+  The 5 `extent-mismatch` rows have no shared mask and are not audited. Excluded: rebuilding any reconstruction, the
+  contents of data destinations, and data windows.
+- Correction (review of 4256faeeea): the first version read only the relocation records of record-bearing rows, so
+  it audited 13,159 fields and 1,488 callees while claiming every field. The 3,482 fields placed without record were
+  never checked. They are now decoded and checked. All of them pass, and the 37 uncovered callees are unchanged.
 
 ## Answer
 
@@ -25,27 +34,38 @@ No divergence. For all 775 offset-aligned staking rows:
 
 - Target and source digests reproduce; the 469 rows with records differ from #115 only inside recorded 4-byte
   fields, and the 306 rows without records are raw-equal (check `digests`, `masks`).
+- A linear sweep of every #115 extent decodes to the window end. Each of the 11,966 records starts at a decoded
+  field. No decoded field without a record overlaps a recorded one, and every branch leaving a window is rel32
+  (check `fields`).
 - Each recorded field gives `S = P + value - addend` and `E = P + 4 + value`. All 1,288 recorded `destination` values
   equal one of them: 1,262 equal S and 26 equal E (check `destinations`).
-- All 13,159 fields land where their kind requires (checks `entries`, `got`):
+- All 16,641 fields land where their kind requires (checks `entries`, `got`):
 
-| Destination class | Fields |
-|---|---:|
-| function entry (FDE start) by call, jmp, PC32 or PLT32 | 5,492 |
-| `.got` slot with `R_X86_64_RELATIVE` to a function entry | 1,724 |
-| `.got` slot with `R_X86_64_RELATIVE` to data | 31 |
-| `.got` slot with `R_X86_64_GLOB_DAT` | 109 |
-| PLT stub that jumps through a `R_X86_64_JUMP_SLOT` slot | 301 |
-| `.rodata` | 2,610 |
-| `.data.rel.ro` | 2,851 |
-| `.data` | 41 |
+| Destination class | All fields | Placed without record |
+|---|---:|---:|
+| function entry (FDE start) by call, jmp, PC32 or PLT32 | 7,486 | 1,994 |
+| `.got` slot with `R_X86_64_RELATIVE` to a function entry | 3,039 | 1,315 |
+| `.got` slot with `R_X86_64_RELATIVE` to data | 31 | 0 |
+| `.got` slot with `R_X86_64_GLOB_DAT` | 157 | 48 |
+| PLT stub that jumps through a `R_X86_64_JUMP_SLOT` slot | 386 | 85 |
+| `.rodata` | 2,622 | 12 |
+| `.data.rel.ro` | 2,879 | 28 |
+| `.data` | 41 | 0 |
+| Total | 16,641 | 3,482 |
+
+- The fields placed without record come from four source files: 3,200 from
+  [RE-009-i3928-staking-relocations-wave2-115](../RE-009-i3928-staking-relocations-wave2-115/README.md)
+  `placed.bin` (88 rows), 182 from `RE-008-alt-serializer-abi/linked.bin`, 83 from
+  `RE-008-alt-serializer-reserve/linked.bin` and 17 from `RE-001-i3928-staking-serialize-relocations/placed.bin`.
+  All 3,200 in the wave-2 rows are listed placements in that packet's `specs.json` at the commit.
 
 - The 76 recorded symbols on imported slots equal the slot's dynamic symbol (version suffix ignored). 1,899 recorded
   symbols name local functions or data; #115 has no symbol table, so they are not checkable here.
 
-The 7,216 function fields reach 1,488 distinct functions. At the commit, 1,451 of them are fully covered by
-offset-aligned node115 windows of any component (no callee is partly covered). **37 functions (162,870 B), reached
-by 67 fields, have no window of any kind except four `extent-mismatch` rows:**
+The 10,525 function fields reach 2,014 distinct functions. 526 of them are reached only by fields placed without
+record. At the commit, 1,977 of the 2,014 are fully covered by offset-aligned node115 windows of any component,
+including all 526, and no callee is partly covered. **37 functions (162,870 B), reached by 67 fields, have no
+window of any kind except four `extent-mismatch` rows:**
 
 | Callee | FDE bytes | Fields | Staking windows that reach it | Note |
 |---|---:|---:|---|---|
@@ -95,9 +115,10 @@ python3 research/work-items/RE-008-node115-staking-window-destinations/verify.py
 python3 research/work-items/RE-008-node115-staking-window-destinations/verify.py --write --commit <sha>   # re-pin
 ```
 
-About 9 s and 525 MB on the swarm box (Python 3.12.3, capstone 5.0.7). The clone must contain commit `5cc8cf90ac`.
+About 10 s and 530 MB on the swarm box (Python 3.12.3, capstone 5.0.7). The clone must contain commit `5cc8cf90ac`.
 `offline.log` holds two runs, the environment, and the same audit at the earlier main commit `aff8f536f3`
-(801 staking rows then), which also passes.
+(801 staking rows then) and at the later main commit `d651bf0d8e` (786 rows, 16,680 fields, 2,021 callees, 32 with
+no window). Both also pass.
 
 ## Controls
 
@@ -108,6 +129,7 @@ check named for it, and every check to have a control.
 |---|---|---|
 | target_byte_flip_alt-state-type-1801a30 | flips one #115 byte at the row start | `digests` |
 | relocation_record_dropped_alt-state-type-1801a30 | drops the first record whose source and #115 bytes differ | `masks` |
+| relocation_record_offset_plus_1_alt-state-type-1801a30 | moves the first PLT32 record one byte forward | `fields` |
 | recorded_destination_plus_1_node115-staking-epoch-bytes-1802e30 | first recorded destination + 1 | `destinations` |
 | plt32_addend_plus_1_alt-state-type-1801a30 | first PLT32 addend + 1, so S lands one byte past the callee | `entries` |
 | plt32_read_as_gotpcrel_alt-state-type-1801a30 | the same field read as GOTPCREL | `got` |
@@ -118,12 +140,17 @@ check named for it, and every check to have a control.
 - The audit checks the census records and the #115 side. It does not rebuild the reconstructions, so it does not
   show that a local symbol in a rebuilt object (1,899 recorded) names the function at the #115 destination; an
   FDE start is a necessary condition only.
-- For the 306 raw-equal rows the fields come from #115 bytes; that the rebuilt code would link to the same
-  destinations rests on the placement packets ([RE-001-i3928-staking-relocations](../RE-001-i3928-staking-relocations/README.md),
+- For the 306 raw-equal rows and the 3,482 fields placed without record, the fields come from #115 bytes. That the
+  rebuilt code would link to the same destinations rests on the placement and link packets ([RE-001-i3928-staking-relocations](../RE-001-i3928-staking-relocations/README.md),
   [RE-001-i3928-staking-serialize-relocations](../RE-001-i3928-staking-serialize-relocations/README.md),
-  [RE-009-i3928-staking-relocations-wave2-115](../RE-009-i3928-staking-relocations-wave2-115/README.md)), which this
-  packet does not re-derive.
-- Data destinations (5,502 fields) are classed by section only; their bytes are not compared.
+  [RE-009-i3928-staking-relocations-wave2-115](../RE-009-i3928-staking-relocations-wave2-115/README.md),
+  [RE-008-alt-serializer-abi](../RE-008-alt-serializer-abi/README.md),
+  [RE-008-alt-serializer-reserve](../RE-008-alt-serializer-reserve/README.md)), which this packet does not
+  re-derive.
+- Data destinations (5,542 fields) are classed by section only; their bytes are not compared.
+- Fields are found by a linear sweep of each window. A PC-relative field inside bytes the sweep decodes as part of
+  another instruction would be missed. The sweep reaches every window end, and every record starts at a decoded
+  field.
 - Callee cover counts window extents at the commit. The covering windows of other components are not re-derived.
 - The 5 `extent-mismatch` staking rows are not audited.
 - Next step: match 0x3d517e0 (626 B), the rmp unsigned writer that 15 fields in 11 staking windows call; then
