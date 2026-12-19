@@ -9,7 +9,10 @@ from pathlib import Path
 import struct
 import sys
 
-from elf_index import sections, unwind_index
+from elf_index import expected_unwind_count, sections, unwind_index
+# Same one validated inventory reader as elf_index/reproduce; this module
+# used to carry its own weaker copy (see elf_index).
+from reproduce import load_inventory  # noqa: E402,F401  (re-exported)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -297,19 +300,6 @@ def generate(binary, prefix, *, expected_count=None, expected_artifact=None):
     return summary
 
 
-def _unique_object(pairs):
-    out = {}
-    for key, value in pairs:
-        if key in out:
-            raise ValueError(f'Duplicate key in inventory input: {key}')
-        out[key] = value
-    return out
-
-
-def load_inventory(path):
-    return json.loads(Path(path).read_text(), object_pairs_hook=_unique_object)
-
-
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--release', choices=['115'], required=True)
@@ -321,9 +311,7 @@ def main():
     prefix = f'node-{args.release}-fde'
     item = manifest_item(ROOT, rel)
     check(ROOT / rel, item)
-    expected = load_inventory(ROOT / inventory)['fde_count_eh_frame_hdr']
-    if type(expected) is not int or expected < 0:
-        raise ValueError('Invalid retained unwind count')
+    expected = expected_unwind_count(ROOT / inventory)
     summary = generate(ROOT / rel, args.output_dir / prefix,
                        expected_count=expected, expected_artifact=item)
     print(json.dumps(summary, indent=2))

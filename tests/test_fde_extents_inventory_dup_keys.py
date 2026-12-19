@@ -8,6 +8,7 @@ resolved to its last value — a corrupted inventory passes the gate
 whenever the last copy matches. Catalogue's loads of the same inventory
 files are covered by #142; this loader is not.
 """
+import json
 import sys
 import tempfile
 import unittest
@@ -37,7 +38,19 @@ class InventoryDuplicateKeyTests(unittest.TestCase):
                        ' "fde_count_eh_frame_hdr": 1}')
 
     def test_clean_inventory_still_loads(self):
-        doc = _load_text('{"first_party_files": {}, "fde_count_eh_frame_hdr": 1}')
+        # A complete inventory: the loader is the shared validated reader
+        # (tools/reproduce.py), so a truncated document no longer loads.
+        inventory = {
+            'file_size': 4096, 'elf_type': 'DYN (PIE)', 'machine': 'x86-64',
+            'entry': '0x1000', 'sections': {'.text': 1024},
+            'has_symtab': False, 'debug_sections': [],
+            'fde_count_eh_frame_hdr': 1, 'git_build_stamps': [],
+            'rustc_commits': [], 'source_roots': [],
+            'first_party_crates': {}, 'first_party_files': {},
+            'vendored_crates': {}, 'forked_crates': {}, 'std_deps': {},
+            'registry_crates': {},
+        }
+        doc = _load_text(json.dumps(inventory))
         self.assertEqual(doc['fde_count_eh_frame_hdr'], 1)
 
 

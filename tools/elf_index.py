@@ -11,6 +11,14 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# The retained inventories have one validated reader (reproduce.py, the
+# reproduction gate). This module used to carry a second, weaker copy --
+# duplicate keys refused, but NaN/Infinity/1e999, invalid UTF-8, a
+# top-level list and truncated or mistyped documents all loaded, so an
+# inventory reproduce would reject could still supply the unwind count
+# this gate compares against. Route through the one reader instead.
+from reproduce import load_inventory  # noqa: E402,F401  (re-exported)
+
 
 def sections(data):
     if data[:6] != b'\x7fELF\x02\x01' or len(data) < 64:
@@ -133,17 +141,20 @@ def target_for(release):
             f'node-{release}-unwind')
 
 
-def _unique_object(pairs):
-    out = {}
-    for key, value in pairs:
-        if key in out:
-            raise ValueError(f'Duplicate key in inventory input: {key}')
-        out[key] = value
-    return out
+def expected_unwind_count(path):
+    """Retained unwind count from one inventory, through the one reader.
 
-
-def load_inventory(path):
-    return json.loads(Path(path).read_text(), object_pairs_hook=_unique_object)
+    fde_count_eh_frame_hdr is optional in the writer's contract (an ELF
+    without .eh_frame_hdr has none), so a valid inventory may lack it;
+    the index gates cannot run without it and must say so as a
+    ValueError, not leak a KeyError traceback. When present, the reader
+    has already enforced an exact non-negative int -- never true, 1.0
+    or a negative spelling of the count.
+    """
+    inventory = load_inventory(path)
+    if 'fde_count_eh_frame_hdr' not in inventory:
+        raise ValueError(f'Invalid inventory {path}: missing fde_count_eh_frame_hdr')
+    return inventory['fde_count_eh_frame_hdr']
 
 
 def main():
@@ -155,9 +166,7 @@ def main():
     rel, inventory, prefix = target_for(args.release)
     item = manifest_item(ROOT, rel)
     check(ROOT / rel, item)
-    expected = load_inventory(ROOT / inventory)['fde_count_eh_frame_hdr']
-    if type(expected) is not int or expected < 0:
-        raise ValueError('Invalid retained unwind count')
+    expected = expected_unwind_count(ROOT / inventory)
     summary = generate(ROOT / rel, args.output_dir / prefix,
                        expected_count=expected, expected_artifact=item)
     print(json.dumps(summary, indent=2))
