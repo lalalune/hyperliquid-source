@@ -65,11 +65,15 @@ EIP712_TYPE = ('HyperliquidTransaction:SendToEvmWithData('
 
 
 def require(condition, message):
+    if type(condition) is not bool or type(message) is not str:
+        raise ValueError('require requires exact bool condition and str message')
     if not condition:
         raise ValueError(message)
 
 
 def read_at(data, section, va, size):
+    if type(data) is not bytes or type(section) is not dict or type(va) is not int or type(size) is not int:
+        raise ValueError('read_at requires exact bytes data, dict section and int va/size')
     require(section['address'] <= va and va + size <= section['address'] + section['size'],
             f'{va:#x}: span is outside {section["name"]}')
     offset = section['offset'] + va - section['address']
@@ -78,6 +82,8 @@ def read_at(data, section, va, size):
 
 
 def extract(data, *, expected_digest=TARGET_SHA256):
+    if type(data) is not bytes or (expected_digest is not None and type(expected_digest) is not str):
+        raise ValueError('extract requires exact bytes data and str expected_digest')
     digest = hashlib.sha256(data).hexdigest()
     if expected_digest is not None:
         require(len(data) == TARGET_SIZE and digest == expected_digest,
