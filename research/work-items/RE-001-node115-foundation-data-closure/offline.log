@@ -1,0 +1,39 @@
+$ git rev-parse HEAD
+5659ea6a9748b9114238d58e8e68a2e8edd8ef00
+$ python3 verify.py
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "first_party_foundation_windows": 6015, "bytes_scanned": 4511214, "distinct_rip_relative_targets": 2966, "by_section_and_status": {".bss open": 5, ".data open": 33, ".data.rel.ro open": 586, ".data.rel.ro vtable": 354, ".got got slot of registered code": 86, ".got open": 13, ".rodata data": 821, ".rodata open": 963, ".text code": 103, ".text open": 2}, "open_by_kind": {".bss .bss": 5, ".data .data": 33, ".data.rel.ro panic Location": 247, ".data.rel.ro pointer and word": 37, ".data.rel.ro pointer array": 3, ".data.rel.ro str slice array": 119, ".data.rel.ro unrelocated words": 5, ".data.rel.ro vtable-shaped, no drop, not listed": 175, ".got got slot, dynamic symbol": 4, ".got got slot, relative to unregistered code": 9, ".rodata binary": 340, ".rodata text": 623, ".text .text": 2}}
+$ tail -n +2 refs.tsv | cut -f2,3 | sort | uniq -c
+      5 .bss	open
+     33 .data	open
+    586 .data.rel.ro	open
+    354 .data.rel.ro	vtable
+     86 .got	got slot of registered code
+     13 .got	open
+    821 .rodata	data
+    963 .rodata	open
+    103 .text	code
+      2 .text	open
+$ tail -n +2 refs.tsv | awk -F"\t" "\$3==\"open\"" | cut -f2,4 | sort | uniq -c | sort -rn
+    623 .rodata	text
+    340 .rodata	binary
+    247 .data.rel.ro	panic Location
+    175 .data.rel.ro	vtable-shaped, no drop, not listed
+    119 .data.rel.ro	str slice array
+     37 .data.rel.ro	pointer and word
+     33 .data	.data
+      9 .got	got slot, relative to unregistered code
+      5 .data.rel.ro	unrelocated words
+      5 .bss	.bss
+      4 .got	got slot, dynamic symbol
+      3 .data.rel.ro	pointer array
+      2 .text	.text
+$ grep -P "^(0x4315c3|0x432625|0x63f8d58|0x64df4a0)\t" refs.tsv
+0x4315c3	.rodata	open	text		1	node115-foundation-registration-retry-1560ab0
+0x432625	.rodata	open	text		3	node115-transport-p01-fmt-57d2f80
+0x63f8d58	.data.rel.ro	open	panic Location		1	node115-i3906-liner-new-14c3b30
+0x64df4a0	.got	got slot of registered code		node115-native-w3-tls-0320	623	alt-trading-json-27e7000
+$ python3 -c (40 bytes at 0x4315c3 and 0x432625; .rodata file offset = VA)
+b' SingletonSet could not register \xc0\x02::\xc0\x00\xc0'
+b'&Error updating FileModTimeTracker for \xc0'
+$ python3 tools/run_tests.py --only tests/test_foundation_data_closure_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
