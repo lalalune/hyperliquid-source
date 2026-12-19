@@ -284,6 +284,33 @@ fn split_path(
             }
         }
         if n < CAPACITY {
+            let mut ancestor = parent;
+            for cur_level in level + 1..=height {
+                let anc_parent =
+                    usize::try_from(word(image, ancestor + PARENT).ok_or(InvalidImage)?)
+                        .map_err(|_| InvalidImage)?;
+                if cur_level == height {
+                    if anc_parent != 0 || word(image, header) != Some(ancestor as u64) {
+                        return Err(InvalidImage);
+                    }
+                    break;
+                }
+                if anc_parent == 0 {
+                    return Err(InvalidImage);
+                }
+                let anc_data = image
+                    .get(anc_parent..)
+                    .and_then(|p| p.get(..INTERNAL))
+                    .ok_or(InvalidImage)?;
+                let anc_n = length(anc_data).ok_or(InvalidImage)?;
+                let anc_edge = edge_index(image, ancestor);
+                if anc_edge > anc_n
+                    || word(anc_data, CHILDREN + 8 * anc_edge) != Some(ancestor as u64)
+                {
+                    return Err(InvalidImage);
+                }
+                ancestor = anc_parent;
+            }
             break;
         }
         left = parent;
