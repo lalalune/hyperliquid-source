@@ -16351,6 +16351,33 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-evm-json-fields-5b640d0",
+      "component": "evm",
+      "target": "node115",
+      "label": "TransactionSigned JSON (0x5b640d0)",
+      "start": 95830224,
+      "end": 95830623,
+      "target_body_sha256": "7d87a724375634947e2ed93f12523b8bd4c2003f75644f746f47047ef33fb2c7",
+      "source": {
+        "path": "research/work-items/RE-011-evm-json-fields-5b640d0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 399,
+        "body_sha256": "39b209fdbb6eaab373d3a5dd1a8593ddc0940be0a48be9d6a83ccd15e96ecc9e"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO wire reconstruction",
+      "evidence": "research/work-items/RE-011-evm-json-fields-5b640d0/census.json",
+      "boundary_basis": "Complete #115 FDE, CFI, archive writer edges and equal STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-json-fields-5b640d0/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
