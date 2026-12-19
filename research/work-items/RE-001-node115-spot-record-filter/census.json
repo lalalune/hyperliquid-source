@@ -1,0 +1,234 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "source_offset": 0,
+      "start": 72197952,
+      "end": 72198016,
+      "symbol": "_RNvCsjVdUYhaiZT9_6filter6update",
+      "object_sha256": "9aea089e24b4f363eb8459bb97746e40e23fde4a0392522049f36be127d44d5d",
+      "source_body_sha256": "26e5018aaffbd1fd8cd502a674c35fe91e9e05daf2e07899853312dbb51b6abd",
+      "target_body_sha256": "4277e2416540c1039feaf8f76864eab3c92617db4617d3493c08952d6e66aeb7",
+      "target_hex": "4883ec384889742410f20f114424188854240f488d4424104889442420488d44240f4889442428488d4424184889442430488d742420e8d5ce8bff4883c438c3",
+      "relocations": [
+        {
+          "offset": 55,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 64,
+        "raw_equal_bytes": 60,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 60,
+        "equal_non_relocation_bytes": 60,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          55,
+          56,
+          57,
+          58
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "cfa": "00440e407b0e0800",
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "slot": "0x64e7ad0",
+      "callers": [
+        {
+          "start": 46278544,
+          "end": 46289236,
+          "site": 46285850,
+          "clear": 37859488,
+          "stack": 1208,
+          "book": 37608640,
+          "locations": {
+            "0x2c24b98": [
+              "l1/src/books.rs",
+              19,
+              47
+            ],
+            "0x2c24bfc": [
+              "l1/src/books.rs",
+              19,
+              47
+            ],
+            "0x2c24c0b": [
+              "l1/src/books.rs",
+              19,
+              47
+            ],
+            "0x2c24c1a": [
+              "l1/src/spot_meta.rs",
+              119,
+              33
+            ]
+          },
+          "context_start": 46285791,
+          "context": "488dbc24b8040000e8b46c7fff31c0eb6031d248b800000000000000804939c60f95c2488dbc24b8040000b301488b742460660f288424c0020000ff15b0368c0341f6c4017412b3014c89ef488b7424604c89fae888987bff",
+          "clear_hex": "41574156415453504889f8488b7f084c8b781048c740100000000049ffc766904983ff017414488d9fc802000049ffcfe85b0401004889dfebe64883c4085b415c415e415fc34989c60f1f800000000049ffcf74144c8da3c80200004889dfe82c0401004c89e3ebe74c89f7e83f59fd03ff15a9430c04"
+        },
+        {
+          "start": 89478816,
+          "end": 89489888,
+          "site": 89485672,
+          "clear": 93575008,
+          "stack": 1128,
+          "book": 93242496,
+          "locations": {
+            "0x5557b93": [
+              "l1/src/books.rs",
+              19,
+              47
+            ],
+            "0x5557c1a": [
+              "l1/src/books.rs",
+              19,
+              47
+            ],
+            "0x5557c29": [
+              "l1/src/books.rs",
+              19,
+              47
+            ],
+            "0x5557c38": [
+              "l1/src/spot_meta.rs",
+              119,
+              33
+            ]
+          },
+          "context_start": 89485603,
+          "context": "488dbc2468040000e830663e0031c0488b742418eb6f31d248b8000000000000008048394424500f95c2488dbc2468040000b301488bb42498000000660f288424c0000000ff156209f90041f6c6017415b3014c89ef488bb424980000004c89fae8f7523900",
+          "clear_hex": "41574156415453504889f8488b7f084c8b781048c740100000000049ffc766904983ff017414488d9fc802000049ffcfe81bb600004889dfebe64883c4085b415c415e415fc34989c60f1f800000000049ffcf74144c8da3c80200004889dfe8ecb500004c89e3ebe74c89f7e87f32ab00ff15e91cba00"
+        },
+        {
+          "start": 89489888,
+          "end": 89500960,
+          "site": 89496744,
+          "clear": 93575008,
+          "stack": 1128,
+          "book": 93242496,
+          "locations": {
+            "0x555a6d3": [
+              "l1/src/books.rs",
+              19,
+              47
+            ],
+            "0x555a75a": [
+              "l1/src/books.rs",
+              19,
+              47
+            ],
+            "0x555a769": [
+              "l1/src/books.rs",
+              19,
+              47
+            ],
+            "0x555a778": [
+              "l1/src/spot_meta.rs",
+              119,
+              33
+            ]
+          },
+          "context_start": 89496675,
+          "context": "488dbc2468040000e8f03a3e0031c0488b742418eb6f31d248b8000000000000008048394424500f95c2488dbc2468040000b301488bb42498000000660f288424c0000000ff1522def80041f6c6017415b3014c89ef488bb424980000004c89fae8b7273900",
+          "clear_hex": "41574156415453504889f8488b7f084c8b781048c740100000000049ffc766904983ff017414488d9fc802000049ffcfe81bb600004889dfebe64883c4085b415c415e415fc34989c60f1f800000000049ffcf74144c8da3c80200004889dfe8ecb500004c89e3ebe74c89f7e87f32ab00ff15e91cba00"
+        }
+      ]
+    }
+  ],
+  "unmatched": {
+    "start": 64583248,
+    "end": 64583820,
+    "symbol": "_RINvMs_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecNtCsjVdUYhaiZT9_6filter3RowE10retain_mutNCNvBH_6update0EBH_",
+    "source_hex": "554157415641554154534883ec284c8b7f104d85ff0f84ca01000048bd00000000000000804c8b4708488b1e4c8b4e084c8b56104d8db0c80200004531e4b801000000eb2ef2410f1002f20f11818800000066666666662e0f1f84000000000049ffc44981c6c80200004d39e70f84720100004183be38fdffff0375e3498b9640fdffff4889d14831e94885d2480f49c84883f90274c94885c9741e4969ccc80200004c01c14883c108ba29010000488b7170483b3375a8eb15498d8e48fdffffba10010000488b7170483b337591418039000f846cffffff4180bc1638fdffff000f855dffffff4c895424184c894c24204c8944240848897c24104d8d6c2401498dbe38fdffffe8000000000f1f004d39fd0f83c300000041833e030f857d000000498b4e084889c84831e84885c9b901000000480f49c14883f80274614885c074204969c5c802000048034424084883c008b929010000488b5070483b137414eb3c498d4610b910010000488b5070483b13752a488b542420803a00740741803c0e00744b488b4c2418f20f1001f20f1180880000000f1f8400000000004969fcc802000048037c2408bac80200004c89f6ff150000000049ffc449ffc54981c6c80200004d39fd0f8249ffffffeb0a4c89f7e800000000ebe1488b4424104c8960104883c4285b415c415d415e415f5dc34989c649ffc5eb034989c64d29ef4969f5c8020000488b4424084801c64969fcc80200004801c74969d7c8020000ff15000000004d01e7488b4424104c8978104c89f7e800000000",
+    "target_hex": "554157415641554154534883ec284c8b7f104d85ff0f84ca01000048bd00000000000000804c8b4708488b1e4c8b4e084c8b56104d8db0c80200004531e4b801000000eb2ef2410f1002f20f11818800000066666666662e0f1f84000000000049ffc44981c6c80200004d39e70f84720100004183be38fdffff0375e3498b9640fdffff4889d14831e94885d2480f49c84883f90274c94883f901751e4969ccc80200004c01c14883c108ba29010000488b7170483b3375a7eb15498d8e48fdffffba10010000488b7170483b337590418039000f846bffffff4180bc1638fdffff000f855cffffff4c895424184c894c24204c8944240848897c24104d8d6c2401498dbe38fdffffe802d4feff66904d39fd0f83c300000041833e030f857d000000498b4e084889c84831e84885c9b901000000480f49c14883f80274614883f80175204969c5c802000048034424084883c008b929010000488b5070483b137414eb3b498d4610b910010000488b5070483b137529488b542420803a00740741803c0e00744a488b4c2418f20f1001f20f1180880000000f1f80000000004969fcc802000048037c2408bac80200004c89f6ff15fe7c740249ffc449ffc54981c6c80200004d39fd0f8249ffffffeb0a4c89f7e836d3feffebe1488b4424104c8960104883c4285b415c415d415e415f5dc34989c649ffc5eb034989c64d29ef4969f5c8020000488b4424084801c64969fcc80200004801c74969d7c8020000ff15f07c74024d01e7488b4424104c8978104c89f7e8c4916502",
+    "calls": [
+      {
+        "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCsjVdUYhaiZT9_6filter3RowEBI_",
+        "source_offset": 265,
+        "target_offset": 266,
+        "kind": 4,
+        "destination": "0x3d84b60"
+      },
+      {
+        "symbol": "memcpy",
+        "source_offset": 438,
+        "target_offset": 438,
+        "kind": 9,
+        "destination": "0x64df508"
+      },
+      {
+        "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCsjVdUYhaiZT9_6filter3RowEBI_",
+        "source_offset": 470,
+        "target_offset": 470,
+        "kind": 4,
+        "destination": "0x3d84b60"
+      },
+      {
+        "symbol": "memmove",
+        "source_offset": 548,
+        "target_offset": 548,
+        "kind": 9,
+        "destination": "0x64df568"
+      },
+      {
+        "symbol": "_Unwind_Resume",
+        "source_offset": 568,
+        "target_offset": 568,
+        "kind": 4,
+        "destination": "0x63f0a50"
+      }
+    ],
+    "differences": [
+      [
+        34,
+        [
+          "test",
+          "rcx, rcx"
+        ],
+        [
+          "cmp",
+          "rcx, 1"
+        ]
+      ],
+      [
+        35,
+        [
+          "je",
+          44
+        ],
+        [
+          "jne",
+          44
+        ]
+      ],
+      [
+        72,
+        [
+          "test",
+          "rax, rax"
+        ],
+        [
+          "cmp",
+          "rax, 1"
+        ]
+      ],
+      [
+        73,
+        [
+          "je",
+          82
+        ],
+        [
+          "jne",
+          82
+        ]
+      ]
+    ],
+    "unwind": "call-site-ranges"
+  }
+}

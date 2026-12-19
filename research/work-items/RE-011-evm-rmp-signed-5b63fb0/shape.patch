@@ -1,0 +1,144 @@
+--- a/w/src/lib.rs
++++ b/w/src/lib.rs
+@@ -14 +14 @@
+-pub struct BodyWire { pub transactions: Vec<TxWire>, pub ommers: Vec<HeaderWire>, pub withdrawals: Option<Vec<u64>> }
++pub struct BodyWire { pub transactions: Vec<TransactionSigned>, pub ommers: Vec<HeaderWire>, pub withdrawals: Option<Vec<u64>> }
+@@ -30,0 +31,114 @@
++}
++
++#[derive(Serialize)]
++pub struct TransactionSigned {
++    pub signature: alloy_primitives::Signature,
++    pub transaction: TransactionWire,
++}
++use alloy_primitives::TxKind;
++mod quantity {
++    #[inline(never)]
++    pub fn serialize<S: serde::Serializer>(v: &u64, s:S)->Result<S::Ok,S::Error>{
++        serde::Serialize::serialize(&alloy_primitives::U64::from(*v),s)
++    }
++}
++mod wide {
++    #[inline(never)]
++    pub fn serialize<S: serde::Serializer>(v: &u128, s:S)->Result<S::Ok,S::Error>{
++        serde::Serialize::serialize(&alloy_primitives::U128::from(*v),s)
++    }
++}
++mod optional {
++    #[inline(never)]
++    pub fn serialize<S: serde::Serializer>(v: &Option<u64>, s:S)->Result<S::Ok,S::Error>{
++        match v { Some(x)=>s.serialize_some(&alloy_primitives::U64::from(*x)),None=>s.serialize_none() }
++    }
++}
++#[derive(Serialize)] #[serde(rename_all = "camelCase")]
++pub struct AccessListItem { pub address: Address, pub storage_keys: Vec<B256> }
++#[derive(Serialize, Default)]
++pub struct AccessList(pub Vec<AccessListItem>);
++#[derive(Serialize)] #[serde(rename_all = "camelCase")]
++pub struct Withdrawal {
++    #[serde(with = "quantity")] pub index: u64,
++    #[serde(with = "quantity")] pub validator_index: u64,
++    pub address: Address,
++    #[serde(with = "quantity")] pub amount: u64,
++}
++#[derive(Serialize)]
++pub struct Withdrawals(pub Vec<Withdrawal>);
++#[derive(Serialize)] #[serde(rename_all = "camelCase")]
++pub struct TxLegacyWire {
++    #[serde(default, skip_serializing_if="Option::is_none", with = "optional")] pub chain_id: Option<u64>,
++    #[serde(with = "quantity")] pub nonce: u64,
++    #[serde(with = "wide")] pub gas_price: u128,
++    #[serde(with = "quantity", rename = "gas", alias = "gasLimit")] pub gas_limit: u64,
++    #[serde(default)] pub to: TxKind,
++    pub value: U256,
++    pub input: Bytes,
++}
++#[derive(Serialize)] #[serde(rename_all = "camelCase")]
++pub struct TxEip2930Wire {
++    #[serde(with = "quantity")] pub chain_id: u64,
++    #[serde(with = "quantity")] pub nonce: u64,
++    #[serde(with = "wide")] pub gas_price: u128,
++    #[serde(with = "quantity", rename = "gas", alias = "gasLimit")] pub gas_limit: u64,
++    #[serde(default)] pub to: TxKind,
++    pub value: U256,
++    pub access_list: AccessList,
++    pub input: Bytes,
++}
++#[derive(Serialize)] #[serde(rename_all = "camelCase")]
++pub struct TxEip1559Wire {
++    #[serde(with = "quantity")] pub chain_id: u64,
++    #[serde(with = "quantity")] pub nonce: u64,
++    #[serde(with = "quantity", rename = "gas", alias = "gasLimit")] pub gas_limit: u64,
++    #[serde(with = "wide")] pub max_fee_per_gas: u128,
++    #[serde(with = "wide")] pub max_priority_fee_per_gas: u128,
++    #[serde(default)] pub to: TxKind,
++    pub value: U256,
++    pub access_list: AccessList,
++    pub input: Bytes,
++}
++#[derive(Serialize)] #[serde(rename_all = "camelCase")]
++pub struct TxEip4844Wire {
++    #[serde(with = "quantity")] pub chain_id: u64,
++    #[serde(with = "quantity")] pub nonce: u64,
++    #[serde(with = "quantity", rename = "gas", alias = "gasLimit")] pub gas_limit: u64,
++    #[serde(with = "wide")] pub max_fee_per_gas: u128,
++    #[serde(with = "wide")] pub max_priority_fee_per_gas: u128,
++    pub to: Address,
++    pub value: U256,
++    pub access_list: AccessList,
++    pub blob_versioned_hashes: Vec<B256>,
++    #[serde(with = "wide")] pub max_fee_per_blob_gas: u128,
++    pub input: Bytes,
++}
++#[derive(Serialize)] #[serde(rename_all = "camelCase")]
++pub struct TxEip7702Wire {
++    #[serde(with = "quantity")] pub chain_id: u64,
++    #[serde(with = "quantity")] pub nonce: u64,
++    #[serde(with = "quantity", rename = "gas", alias = "gasLimit")] pub gas_limit: u64,
++    #[serde(with = "wide")] pub max_fee_per_gas: u128,
++    #[serde(with = "wide")] pub max_priority_fee_per_gas: u128,
++    pub to: Address,
++    pub value: U256,
++    pub access_list: AccessList,
++    pub authorization_list: Vec<SignedAuthorizationWire>,
++    pub input: Bytes,
++}
++#[derive(Serialize)] #[serde(rename_all = "camelCase")]
++pub struct SignedAuthorizationWire {
++    pub chain_id: U256,
++    pub address: Address,
++    #[serde(with = "quantity")] pub nonce: u64,
++    pub y_parity: u8,
++    pub r: U256,
++    pub s: U256,
++}
++#[derive(Serialize)]
++pub enum TransactionWire { Legacy(TxLegacyWire), Eip2930(TxEip2930Wire), Eip1559(TxEip1559Wire), Eip4844(TxEip4844Wire), Eip7702(TxEip7702Wire) }
++#[derive(Serialize)]
++pub struct PayloadPair {
++    pub tx: TransactionWire,
++    pub other: TransactionWire,
+--- a/l/src/lib.rs
++++ b/l/src/lib.rs
+@@ -25,0 +26,2 @@
++    if let Some(r) = black_box(None::<Vec<PayloadPair>>) { all(&r); }
++    if let Some(r) = black_box(None::<Vec<TransactionSigned>>) { all(&r); }
+@@ -32,0 +35,18 @@
++}
++mod reserves {
++macro_rules! grow { ($($m:ident $t:ty),*) => { $(pub mod $m {
++    #[inline(never)]
++    pub fn push(v: &mut Vec<$t>, x: $t) { v.push(x); v.reserve(std::hint::black_box(3)); }
++})* } }
++mod grow { grow!(b1 u8, b2 u16, b4 u32, b8 u64, b16 [u64; 2], b24 [u64; 3], b32 [u64; 4]); }
++pub fn grow_all() {
++    grow::b1::push(std::hint::black_box(&mut vec![]), 1);
++    grow::b2::push(std::hint::black_box(&mut vec![]), 1);
++    grow::b4::push(std::hint::black_box(&mut vec![]), 1);
++    grow::b8::push(std::hint::black_box(&mut vec![]), 1);
++    grow::b16::push(std::hint::black_box(&mut vec![]), [1; 2]);
++    grow::b24::push(std::hint::black_box(&mut vec![]), [1; 3]);
++    grow::b32::push(std::hint::black_box(&mut vec![]), [1; 4]);
++}
++#[used]
++static KEEP: fn() = grow_all;

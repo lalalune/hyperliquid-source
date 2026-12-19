@@ -323,3 +323,84 @@ Allocator bodies, indirect cleanup through vtables, personality code,
 data placement and the rest of the component remain open. Next test
 whether inlining the iterator step into tree_next preserves all three
 call sites and the 20 direct comparisons.
+
+## Can the same withdrawal build reproduce the policy panic and vector growth?
+
+Source base 5b75fa47b9, same Linux x86-64 #115 digest above. The earlier
+28 comparisons stop before three tree-to-vector conversions and the
+uninhabited-key panic behind the second clone. This experiment follows
+direct Rust calls from 0x368c5b0 through every matching body until a
+comparison fails. It includes shared library code as supporting evidence.
+It does not assign those bodies to bridge or add registry windows.
+
+From the repository root with the locked dependencies cached, Python
+3.12.3, pyelftools 0.33, Capstone 5.0.7 and Rust 1.95.0:
+
+```sh
+p=research/work-items/RE-010-i3917-bridge-linked-decisions
+python3 -B "$p/policy.py" >work/policy-replay.log
+cmp "$p/policy.log" work/policy-replay.log
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
+
+[policy.py](policy.py) runs the previous paired comparison in each fresh
+directory and checks both original withdrawal artifacts. It then compiles
+[the policy enum](../RE-010-i3917-bridge-vote-steps/policy.rs) as an rlib
+and imports that type in place of the local definition. The build retains
+the same optimization, overflow checks, MemorySSA limit, emitted relocations
+and source line coordinates. No target execution. Use `--write` to regenerate
+[the unmodified linked ranges](policy.bin) and [comparison records](policy.json).
+The [offline log](policy.log) summarizes the two-build replay.
+
+**Observations.** At 0x391cbb9 and 0x391cbd0 the displacement fields in
+the clone at 0x391ca70 both lead to 0x34affe0..0x34afff3. Its +9 byte
+is 0x47. The target at 0x797d20 contains the 71-byte diagnostic
+`` attempted to instantiate uninhabited type `hard_quorum_policy::NoVoter` ``.
+The local enum produces 0x33 and a 51-byte diagnostic, rejected even
+though the function lengths agree. The separate crate reproduces the
+literal, the immediate and the call through 0x64e1f18 to 0x1680c90.
+This supports the type path. It cannot establish the original crate graph.
+
+The three distinct conversion calls converge on one reserve and growth
+implementation. All coordinates below are ELF VAs. Fields point to the
+first byte of the displacement.
+
+| Map operation | Conversion field | Conversion FDE start | Reserve field |
+| --- | --- | --- | --- |
+| 0x3cd0480 | 0x3cd0542 | 0x3db4bb0 | 0x3db4dcd |
+| 0x3cd29b0 | 0x3cd2a6c | 0x3dc25e0 | 0x3dc2803 |
+| 0x3cdf6b0 | 0x3cdf774 | 0x3dc54a0 | 0x3dc564b |
+
+All three reach 0x43bd910. Its field at 0x43bd970 reaches 0x43bd550.
+The four slots 0x64df580, 0x64df588, 0x64df590 and 0x64df480 bind the
+rallocx, realloc, mallocx and malloc paths. These functions were studied
+[for voter vectors](../RE-010-i3917-bridge-voter-vectors/). Here all
+three conversions, the corresponding drop paths and the policy panic
+coexist with all 20 direct tracker callees in one linked image.
+
+| Selection | Raw equal bytes | Equal outside RELA | Four-byte fields |
+| --- | ---: | ---: | ---: |
+| 59 matched target FDEs | 32975/34894 | 32822/32822 | 518 |
+| 48 distinct layouts, lowest VA per group | 30646/32408 | 30508/30508 | 475 |
+
+Two layouts match raw. The remaining 46 require relocation qualification.
+The same per-field and unwind checks and corruption controls as above
+apply, including 37 FDEs with exception tables. The layout grouping uses
+complete non-field bytes and ordered field offsets and kinds. This
+conservatively folds even twins with different destinations. Each
+destination is checked separately before grouping. At 0x36d1a18 and
+0x36d3b78 the target refers to the same 0x36e1920 cleanup, while the
+build has two distinct copies. Both compare with the same symbol and
+call 0x3909ff0's counterpart. The extra copy is recorded as
+`alternative` and excluded from both counts. This remains a placement gap.
+
+**Limits.** The walk has 18 unmatched direct destinations, with source
+bytes and both hashes retained under `gaps`. Sixteen differ in length,
+including the staking stand-in and three iterator jumps. The other two
+are 0x392ffe0 and 0x3935fe0. Each differs at 14 non-field bytes. At +0x43
+and again at +0x1f4 or +0x1ac respectively, the target moves RBX into
+RDI before clearing EAX with MOV. The probe reverses these instructions.
+The caller still has six stack operand differences. None receive credit.
+No claim about callees beyond failed comparisons, indirect calls, allocator
+internals, vtables, whole-ELF placement, component denominator or gates.
+Next isolate the two drop schedules while retaining all three reserve paths.

@@ -1,0 +1,252 @@
+{
+ "catalogue_sha256": "0dc35f9bbe4030deb5269770f20036c881d221d21f0c3478b4ddb0323d9bd5d2",
+ "columns": [
+  "start",
+  "end",
+  "proposal",
+  "comparison",
+  "evidence",
+  "raw_group",
+  "locations",
+  "anchors",
+  "referrers",
+  "sample"
+ ],
+ "components": {
+  "bridge": {
+   "expanded": 72,
+   "indirect": 217,
+   "near": 46,
+   "peers": 0,
+   "split": {
+    "open": 12,
+    "raw": 144,
+    "reloc": 191
+   },
+   "total": 347
+  },
+  "dex-registry": {
+   "expanded": 299,
+   "indirect": 506,
+   "near": 217,
+   "peers": 1,
+   "split": {
+    "open": 3,
+    "raw": 182,
+    "reloc": 461
+   },
+   "total": 646
+  },
+  "evm": {
+   "expanded": 448,
+   "indirect": 1110,
+   "near": 297,
+   "peers": 15,
+   "split": {
+    "open": 47,
+    "raw": 170,
+    "reloc": 379
+   },
+   "total": 596
+  },
+  "evm-rpc": {
+   "expanded": 436,
+   "indirect": 308,
+   "near": 175,
+   "peers": 0,
+   "split": {
+    "open": 14,
+    "raw": 10,
+    "reloc": 146
+   },
+   "total": 170
+  },
+  "info-api": {
+   "expanded": 257,
+   "indirect": 507,
+   "near": 119,
+   "peers": 1,
+   "split": {
+    "raw": 99,
+    "reloc": 452
+   },
+   "total": 551
+  },
+  "l1-shared": {
+   "expanded": 841,
+   "indirect": 612,
+   "near": 652,
+   "peers": 6,
+   "split": {
+    "open": 46,
+    "raw": 48,
+    "reloc": 489
+   },
+   "total": 583
+  },
+  "staking": {
+   "expanded": 83,
+   "indirect": 598,
+   "near": 34,
+   "peers": 30,
+   "split": {
+    "miss": 6,
+    "open": 12,
+    "raw": 329,
+    "reloc": 402
+   },
+   "total": 749
+  }
+ },
+ "edges": {
+  "bridge": {
+   "address_slots": 70,
+   "call": 2571,
+   "got-call": 896,
+   "got-jmp": 57,
+   "got-ref": 18,
+   "jump": 11,
+   "ref": 180,
+   "table": 6,
+   "unresolved": 210,
+   "vtable": 182
+  },
+  "dex-registry": {
+   "address_slots": 106,
+   "call": 5387,
+   "got-call": 2225,
+   "got-jmp": 9,
+   "got-ref": 14,
+   "jump": 19,
+   "ref": 268,
+   "table": 41,
+   "unresolved": 480,
+   "vtable": 430
+  },
+  "evm": {
+   "address_slots": 144,
+   "call": 8138,
+   "got-call": 3281,
+   "got-jmp": 6,
+   "got-ref": 112,
+   "jump": 32,
+   "ref": 860,
+   "table": 153,
+   "unresolved": 945,
+   "vtable": 781
+  },
+  "evm-rpc": {
+   "address_slots": 109,
+   "call": 1922,
+   "got-call": 1980,
+   "got-jmp": 26,
+   "got-ref": 52,
+   "jump": 32,
+   "ref": 194,
+   "table": 34,
+   "unresolved": 454,
+   "vtable": 179
+  },
+  "info-api": {
+   "address_slots": 238,
+   "call": 1864,
+   "got-call": 2088,
+   "got-jmp": 89,
+   "got-ref": 66,
+   "jump": 65,
+   "ref": 5,
+   "table": 785,
+   "unresolved": 624,
+   "vtable": 421
+  },
+  "l1-shared": {
+   "address_slots": 144,
+   "call": 6633,
+   "got-call": 2940,
+   "got-jmp": 6,
+   "got-ref": 33,
+   "jump": 52,
+   "ref": 449,
+   "table": 41,
+   "unresolved": 491,
+   "vtable": 560
+  },
+  "staking": {
+   "address_slots": 172,
+   "call": 7450,
+   "got-call": 2931,
+   "got-jmp": 9,
+   "got-ref": 23,
+   "jump": 13,
+   "ref": 687,
+   "table": 23,
+   "unresolved": 429,
+   "vtable": 594
+  }
+ },
+ "prior_delta": "fa34c431702716f7be74b206c53982ac81364a84fae162a28d95310294dda6d1",
+ "reconstructed": {
+  "members.tsv": "3146ec82bd439d9e79d6319fca274c0f440c143b49c2a87f8bfee43ca349d3e9",
+  "paths.tsv": "d303c0c34fd34963ee862d987e5b604b365f4edf9a990b3fd7480c9e31efe382",
+  "xrefs.tsv": "76856284462b6b49e23c0212d5c9798e0b4573a0fbd3ac027846202c72e897be"
+ },
+ "revision": "5b75fa47b95c32c2886c75532a326a384631fcd3",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "total": {
+  "miss": 6,
+  "open": 134,
+  "raw": 982,
+  "reloc": 2520
+ },
+ "unassigned": 2126,
+ "upsert": [
+  [
+   "0x5b640d0",
+   "0x5b6425f",
+   "evm",
+   "reloc",
+   "node115-evm-json-fields-5b640d0",
+   "-",
+   "-",
+   "-",
+   "2",
+   "0x5051e60,0x5097b40"
+  ],
+  [
+   "0x5360b00",
+   "0x5360d5f",
+   "dex-registry",
+   "reloc",
+   "node115-hip3-deposit-pretty-5360b00",
+   "-",
+   "-",
+   "-",
+   "1",
+   "0x567b020"
+  ],
+  [
+   "0x38bcaa0",
+   "0x38bcb74",
+   "l1-shared",
+   "raw",
+   "node115-l1-market-band-38bcaa0",
+   "-",
+   "-",
+   "-",
+   "1",
+   "0x38bc000"
+  ],
+  [
+   "0x38d3490",
+   "0x38d3877",
+   "l1-shared",
+   "reloc",
+   "node115-i3914-abi-string-38d3490",
+   "-",
+   "-",
+   "-",
+   "1",
+   "0x38bf120"
+  ]
+ ]
+}

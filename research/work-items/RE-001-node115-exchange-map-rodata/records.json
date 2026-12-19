@@ -1,0 +1,123 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": [
+  "a",
+  "c"
+ ],
+ "metrics": {
+  "bytes": 5796,
+  "sections": 3,
+  "consumers": 3,
+  "cells": 1449,
+  "references": 12,
+  "bases": 12,
+  "wrong_with_first_base": 774,
+  "small": 0,
+  "distinct_code_hashes": 2,
+  "multiple_bases": 3
+ },
+ "sections": [
+  {
+   "va": "0x4f0734",
+   "size": 1932,
+   "build": "a",
+   "consumer": "0x197a6c0",
+   "length": 17315,
+   "component": "risk",
+   "dependency": "vendored-crates",
+   "symbol": "rmp_serde::decode::Deserializer<R,C>::any_inner",
+   "input_sha256": "10114f0707a7f1018b12ee64bb7a1951a6b27abaab942fb46809f96095a02d5b",
+   "refs": [
+    [
+     186,
+     0,
+     "488d0db35fb7fe"
+    ],
+    [
+     248,
+     900,
+     "488d15f962b7fe"
+    ],
+    [
+     2324,
+     972,
+     "488d3d255bb7fe"
+    ],
+    [
+     2384,
+     1872,
+     "488d0d6d5eb7fe"
+    ]
+   ],
+   "secondary_cells": 258
+  },
+  {
+   "va": "0x6cdfb8",
+   "size": 1932,
+   "build": "c",
+   "consumer": "0x31b5450",
+   "length": 17384,
+   "component": "risk",
+   "dependency": "vendored-crates",
+   "symbol": "rmp_serde::decode::Deserializer<R,C>::any_inner",
+   "input_sha256": "1bc0452285973ffcb09a65cb5986bbebb3d9f470ee65384215c918cb94c00711",
+   "refs": [
+    [
+     186,
+     0,
+     "488d0da78a51fd"
+    ],
+    [
+     248,
+     900,
+     "488d15ed8d51fd"
+    ],
+    [
+     2324,
+     972,
+     "488d3d198651fd"
+    ],
+    [
+     2384,
+     1872,
+     "488d0d618951fd"
+    ]
+   ],
+   "secondary_cells": 258
+  },
+  {
+   "va": "0x827620",
+   "size": 1932,
+   "build": "a",
+   "consumer": "0x4915f50",
+   "length": 17315,
+   "component": "risk",
+   "dependency": "vendored-crates",
+   "symbol": "rmp_serde::decode::Deserializer<R,C>::any_inner",
+   "input_sha256": "10114f0707a7f1018b12ee64bb7a1951a6b27abaab942fb46809f96095a02d5b",
+   "refs": [
+    [
+     186,
+     0,
+     "488d0d0f16f1fb"
+    ],
+    [
+     248,
+     900,
+     "488d155519f1fb"
+    ],
+    [
+     2324,
+     972,
+     "488d3d8111f1fb"
+    ],
+    [
+     2384,
+     1872,
+     "488d0dc914f1fb"
+    ]
+   ],
+   "secondary_cells": 258
+  }
+ ]
+}

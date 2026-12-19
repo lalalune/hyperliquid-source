@@ -1,0 +1,18 @@
+[workspace]
+[package]
+name="trie_drop"
+version="0.0.0"
+edition="2021"
+publish=false
+license="MIT"
+
+[dependencies]
+alloy-trie = { version="=0.9.5", default-features=false, features=["std"] }
+alloy-primitives = { version="=1.6.1", default-features=false, features=["std"] }
+nybbles="=0.4.8"
+bytes="=1.11.1"
+tikv-jemallocator="=0.6.0"
+
+[profile.release]
+lto="thin"
+overflow-checks=true

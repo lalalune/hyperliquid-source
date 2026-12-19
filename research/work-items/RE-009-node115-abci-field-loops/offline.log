@@ -1,0 +1,38 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 ['--edition=2024', '-Coverflow-checks=true', '-Ccodegen-units=1'] {True: ['--cfg=small_payload'], False: ['-Cllvm-args=-inline-threshold=50']} constructors ['--edition=2024', '--emit=obj', '-O', '-Coverflow-checks=true', '-Ccodegen-units=3', '-Clto=thin', '-Cllvm-args=-threads=2', '--crate-name=fixed']
+Rust controls passed ['--cfg=small_payload'] O0
+Rust controls passed ['--cfg=small_payload'] O3
+Rust controls passed ['-Cllvm-args=-inline-threshold=50'] O0
+Rust controls passed ['-Cllvm-args=-inline-threshold=50'] O3
+0x2a1abb0 fifteen constructor placed 156 unwind []
+0x26071c0 ten constructor placed 121 unwind []
+0x3715c50 ten constructor placed 121 unwind []
+0x37145d0 twenty_two constructor placed 209 unwind []
+qualified ['0x2607240', '0x5206e20']
+0x2607240 785 raw 753 outside 753 fields 8 placed 785 peers 22 hits 2 unwind []
+qualified ['0x2a1ac50', '0x566ff20']
+0x2a1ac50 1057 raw 1013 outside 1013 fields 11 placed 1057 peers 11 hits 2 unwind []
+qualified ['0x37146b0']
+0x37146b0 1467 raw 1412 outside 1411 fields 14 placed 1467 peers 8 hits 1 unwind ['cfa', 'personality']
+qualified ['0x3715cd0']
+0x3715cd0 795 raw 760 outside 759 fields 9 placed 795 peers 21 hits 1 unwind ['personality']
+0x2a1abb0 fifteen constructor placed 156 unwind []
+0x26071c0 ten constructor placed 121 unwind []
+0x3715c50 ten constructor placed 121 unwind []
+0x37145d0 twenty_two constructor placed 209 unwind []
+qualified ['0x2607240', '0x5206e20']
+0x2607240 785 raw 753 outside 753 fields 8 placed 785 peers 22 hits 2 unwind []
+qualified ['0x2a1ac50', '0x566ff20']
+0x2a1ac50 1057 raw 1013 outside 1013 fields 11 placed 1057 peers 11 hits 2 unwind []
+qualified ['0x37146b0']
+0x37146b0 1467 raw 1412 outside 1411 fields 14 placed 1467 peers 8 hits 1 unwind ['cfa', 'personality']
+qualified ['0x3715cd0']
+0x3715cd0 795 raw 760 outside 759 fields 9 placed 795 peers 21 hits 1 unwind ['personality']
+swapped repeated fields 795 a3aedcbd8521c65d0796238c37b0341adc2256534ee37088f290392ed12921cd
