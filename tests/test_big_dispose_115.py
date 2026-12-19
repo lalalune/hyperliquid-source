@@ -45,6 +45,47 @@ def test_pair_less_and_depth():
               "depth_limit(%d) == %d" % (count, want))
 
 
+def test_pair_qword_spellings():
+    # Pair fields are the unsigned qwords in the 0x10-byte slots:
+    # a bool/int subclass, a negative, or a wider-than-qword int
+    # has no slot spelling and must be refused, not sorted by a
+    # value that is not in the array.
+    class EvilInt(int):
+        def __lt__(self, other):
+            return True
+
+        def __eq__(self, other):
+            return True
+
+        __hash__ = int.__hash__
+
+    bad_pairs = [(True, 0), (1, False), (EvilInt(5), 0), (-1, 0),
+                 (0, -1), (1 << 64, 0), (0, 1 << 64), [1, 0],
+                 (1,), (1, 0, 0), "ab"]
+    for bad in bad_pairs:
+        for call in (lambda: m.pair_less(bad, (0, 0)),
+                     lambda: m.pair_less((0, 0), bad),
+                     lambda: m.sort_pairs([bad]),
+                     lambda: m.unique_pairs([bad])):
+            try:
+                call()
+                check(False, "non-qword pair %r refused" % (bad,))
+            except ValueError:
+                check(True, "non-qword pair %r refused" % (bad,))
+    for bad_count in (True, False, -1, EvilInt(4)):
+        try:
+            m.depth_limit(bad_count)
+            check(False, "non-count %r refused" % (bad_count,))
+        except ValueError:
+            check(True, "non-count %r refused" % (bad_count,))
+    # Exact qword extremes still compare as unsigned qwords.
+    check(m.pair_less((0, 0), ((1 << 64) - 1, 0)),
+          "pair_less qword max is greatest")
+    check(m.sort_pairs([((1 << 64) - 1, 0), (0, 0)])
+          == [(0, 0), ((1 << 64) - 1, 0)],
+          "sort_pairs qword extremes")
+
+
 def test_insertion_sort():
     for pairs in ([], [(5, 1)], [(1, 0), (2, 0)],
                   [(2, 0), (1, 0)],
@@ -615,6 +656,7 @@ def test_big_dispose_refuses_unresolvable_and_cyclic_shapes():
 
 def main():
     test_pair_less_and_depth()
+    test_pair_qword_spellings()
     test_insertion_sort()
     test_adjust_heap()
     test_introsort_loop()
