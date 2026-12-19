@@ -16,6 +16,7 @@ import subprocess
 
 from elf_index import sections
 from fde_extents import fde_extents
+from gnu_binutils import validated_banner
 
 ROOT = Path(__file__).resolve().parents[1]
 SHT_RELA, SHT_NOBITS = 4, 8
@@ -26,11 +27,34 @@ PREFIXES = {'data16', 'cs', 'ds'}
 FILL_MNEMONICS = {'int3', 'nop', 'nopl', 'nopw'}
 # Canonical NOP bodies after optional 0x66 prefixes and one optional 0x2e, longest first.
 NOP_BODIES = [bytes.fromhex(h) for h in ('0f1f840000000000', '0f1f8000000000', '0f1f440000', '0f1f4000', '0f1f00', '90')]
-INSN = re.compile(r'^\s*([0-9a-f]+):\t((?:[0-9a-f]{2} )+)\s*(?:\t(.*))?$')
-STREAM = re.compile(r'^\s*([0-9a-f]+):\t(.*)$')
-# objdump prints `1030 <sym+0x10>` when a symbol is near and `0x1030` when the file has none.
-BRANCH = re.compile(r'^(?:(?:bnd|notrack)\s+)?(call|jmp|j[a-z]{1,3}|loop[a-z]*|j[er]?cxz)\s+(?:0x)?([0-9a-f]+)(?:\s+<.*)?$')
-RIP_TARGET = re.compile(r'\(%rip\).*#\s+(?:0x)?([0-9a-f]+)(?:\s+<.*)?$')
+# One validated reader for the whole objdump-output family: the --version
+# banner, the raw instruction rows and the --no-show-raw-insn reference
+# stream are read through the same grammar table, so a line can never be
+# silently skipped as "not an instruction", a target can never be spelled
+# two ways, and a non-GNU tool can never attest the decode. Canonical
+# spellings are the positive controls: one file-format header, section and
+# label lines, minimal lowercase hex addresses, and a branch/RIP target in
+# exactly one spelling: `1030 <sym+0x10>` (symbol near), bare `1030`, or
+# `0x1030` (no symbol) -- never the mixed `0x1030 <sym>` objdump does not
+# print.
+_ADDR = r'(?:0|[1-9a-f][0-9a-f]*)'  # minimal lowercase hex, no leading zeros
+_SYMBOL = r'[^<>\s](?:[^<>]*[^<>\s])?'
+_TARGET = rf'(?:({_ADDR})(?: <{_SYMBOL}>)?|0x({_ADDR}))'
+_HEADER = re.compile(r'^.+:\s+file format \S+$')
+_SECTION = re.compile(r'^Disassembly of section (\S+):$')
+_LABEL = re.compile(rf'^([0-9a-f]{{16}}) <({_SYMBOL})>:$')
+_INSN = re.compile(rf'^ *({_ADDR}):\t((?:[0-9a-f]{{2}} )+) *\t(\S.*)$')
+_STREAM = re.compile(rf'^ *({_ADDR}):\t(\S.*)$')
+_TARGET_RE = re.compile(rf'^{_TARGET}$')
+_RIP_COMMENT = re.compile(rf' # {_TARGET}$')
+_BRANCH_MNEMONICS = frozenset(
+    'call jmp ja jae jb jbe jc je jg jge jl jle jna jnae jnb jnbe jnc jne jng '
+    'jnge jnl jnle jno jnp jns jnz jo jp jpe jpo js jz jcxz jecxz jrcxz '
+    'loop loope loopne loopnz loopz'.split())
+# Prefix words objdump prints before a mnemonic; bnd/notrack only ever
+# qualify the branches named here.
+_TEXT_PREFIXES = frozenset({'data16', 'cs', 'ds', 'ss', 'es', 'fs', 'gs', 'bnd', 'notrack'})
+_PREFIX_BRANCHES = {'bnd': {'call', 'jmp'}, 'notrack': {'jmp'}}
 UNLISTED_ROLES = ('internal_jump', 'internal_pointer')
 LIMITATIONS = ('An island is the non-fill bytes between int3 runs in one FDE gap, decoded by objdump from the '
                'gap start; it is not a validated function boundary. References are direct branches and '
@@ -44,23 +68,100 @@ LIMITATIONS = ('An island is the non-fill bytes between int3 runs in one FDE gap
 
 
 def objdump_version(objdump):
-    return subprocess.check_output([objdump, '--version'], text=True).splitlines()[0]
+    """The validated GNU objdump banner line; anything else attests nothing."""
+    proc = subprocess.run([objdump, '--version'], capture_output=True, text=True, errors='replace')
+    banner = validated_banner('objdump', proc.stdout) if proc.returncode == 0 else None
+    if banner is None:
+        lines = [line for line in (proc.stdout or '').splitlines() if line.strip()]
+        raise ValueError(f'objdump is not GNU binutils (got {lines[0] if lines else "(empty --version)"!r})')
+    return banner
+
+
+class _ObjdumpReader:
+    """Classify every objdump output line; an unclassified line is an error.
+
+    The old readers skipped any line their regex missed, so a truncated
+    final instruction, an uppercase-hex row or a second file-format header
+    (a concatenated decode of another binary) vanished silently and the
+    remaining rows still classified gaps and counted references.
+    """
+
+    def __init__(self):
+        self.seen_header = False
+        self.sections = set()
+        self.labels = set()
+        self.pending_labels = []
+        self.rows = 0
+        self.last_row_end = None
+
+    def feed(self, line):
+        """Return (kind, match) for one line, or raise ValueError."""
+        if line == '':
+            return 'blank', None
+        if _HEADER.match(line):
+            if self.seen_header or self.sections or self.labels or self.rows:
+                raise ValueError(f'Misplaced or duplicate objdump header: {line!r}')
+            self.seen_header = True
+            return 'header', None
+        match = _SECTION.match(line)
+        if match:
+            if match.group(1) in self.sections:
+                raise ValueError(f'Duplicate objdump section block: {line!r}')
+            self.sections.add(match.group(1))
+            return 'section', match
+        match = _LABEL.match(line)
+        if match:
+            va, symbol = int(match.group(1), 16), match.group(2)
+            if (va, symbol) in self.labels:
+                raise ValueError(f'Duplicate objdump label: {line!r}')
+            self.labels.add((va, symbol))
+            self.pending_labels.append(va)
+            return 'label', match
+        match = _INSN.match(line) or _STREAM.match(line)
+        if match:
+            va = int(match.group(1), 16)
+            if va >= 1 << 64:
+                raise ValueError(f'Objdump address out of range: {line!r}')
+            self.pending_labels = []
+            return 'insn', match
+        raise ValueError(f'Unrecognized objdump line: {line!r}')
+
+    def row(self, va, size):
+        self.rows += 1
+        self.last_row_end = va + size
+
+    def finish(self):
+        if self.pending_labels and self.rows:
+            raise ValueError('Objdump output ends at a label with no instruction row')
+        if not self.rows:
+            raise ValueError('Objdump output has no instruction rows')
+
+
+def _instruction_text(raw_text, line):
+    if any(ord(ch) < 0x20 and ch != '\t' for ch in raw_text):
+        raise ValueError(f'Control character in objdump instruction text: {line!r}')
+    return ' '.join(raw_text.split())
 
 
 def parse_instructions(text):
     """Parse `objdump -d -z --insn-width=15` lines into address, raw bytes and decoded text."""
+    reader = _ObjdumpReader()
     rows = []
     for line in text.splitlines():
-        match = INSN.match(line)
-        if not match:
+        kind, match = reader.feed(line)
+        if kind != 'insn':
             continue
-        if match.group(3) is None:
-            raise ValueError(f'Wrapped or empty instruction line: {line!r}')
-        rows.append({'va': int(match.group(1), 16), 'raw': bytes.fromhex(match.group(2)),
-                     'text': ' '.join(match.group(3).split())})
-    for previous, current in zip(rows, rows[1:]):
-        if current['va'] != previous['va'] + len(previous['raw']):
-            raise ValueError(f'Non-contiguous decode at {current["va"]:#x}')
+        if len(match.groups()) != 3:
+            raise ValueError(f'Instruction line without raw bytes: {line!r}')
+        raw = bytes.fromhex(match.group(2))
+        if not 1 <= len(raw) <= MAX_INSN:
+            raise ValueError(f'Instruction wider than {MAX_INSN} bytes: {line!r}')
+        va = int(match.group(1), 16)
+        if rows and va != rows[-1]['va'] + len(rows[-1]['raw']):
+            raise ValueError(f'Non-contiguous decode at {va:#x}')
+        rows.append({'va': va, 'raw': raw, 'text': _instruction_text(match.group(3), line)})
+        reader.row(va, len(raw))
+    reader.finish()
     return rows
 
 
@@ -158,6 +259,53 @@ def island_index(islands, target):
     return index if index >= 0 and target < islands[index]['end'] else None
 
 
+def _target_value(match):
+    value = int(match.group(1) or match.group(2), 16)
+    if value >= 1 << 64:
+        raise ValueError(f'Objdump target out of range: {match.group(0)!r}')
+    return value
+
+
+def _reference_target(text):
+    """(kind, target) for one instruction text, or None; malformed raises.
+
+    A branch-like or RIP-relative text that does not spell its target in
+    the one canonical form is an error, never a silently lost reference:
+    the old regexes accepted `jzz`, `bnd jne`, the mixed `0x2000 <x>`
+    spelling and trailing junk, and dropped `call 2000garbage` entirely.
+    """
+    words = text.split(' ')
+    prefixes = []
+    while words and words[0] in _TEXT_PREFIXES:
+        prefixes.append(words.pop(0))
+    if not words:
+        raise ValueError(f'Objdump instruction is only prefixes: {text!r}')
+    mnemonic, operand = words[0], ' '.join(words[1:])
+    for prefix in prefixes:
+        allowed = _PREFIX_BRANCHES.get(prefix)
+        if allowed is not None and mnemonic not in allowed:
+            raise ValueError(f'Objdump prefix {prefix} cannot qualify {mnemonic}: {text!r}')
+    rip = _RIP_COMMENT.search(text)
+    if '(%rip)' in text:
+        if rip is None or text.count(' # ') != 1:
+            raise ValueError(f'RIP-relative operand without one canonical target comment: {text!r}')
+        if mnemonic in _BRANCH_MNEMONICS and not operand.startswith('*'):
+            raise ValueError(f'Direct branch with a RIP-relative comment: {text!r}')
+        return 'rip', _target_value(rip)
+    if ' # ' in text:
+        raise ValueError(f'Objdump target comment without a RIP-relative operand: {text!r}')
+    if mnemonic in _BRANCH_MNEMONICS:
+        if operand.startswith('*'):
+            return None  # Indirect branch: no direct target to read.
+        match = _TARGET_RE.match(operand)
+        if match is None:
+            raise ValueError(f'Malformed direct-branch target: {text!r}')
+        return ('call' if mnemonic == 'call' else 'jump'), _target_value(match)
+    if mnemonic.startswith(('j', 'loop')):
+        raise ValueError(f'Unknown branch mnemonic: {text!r}')
+    return None
+
+
 def stream_references(lines, islands, slots=None):
     """Direct-branch and RIP-relative operands whose target lies inside an island.
 
@@ -165,29 +313,35 @@ def stream_references(lines, islands, slots=None):
     """
     slots = slots or {}
     lowers = [i['start'] for i in islands]
+    reader = _ObjdumpReader()
     found = []
+    previous_va = None
     for line in lines:
-        match = STREAM.match(line)
-        if not match:
+        kind, match = reader.feed(line.rstrip('\n'))
+        if kind != 'insn':
             continue
-        text = ' '.join(match.group(2).split())
-        branch = BRANCH.match(text)
-        if branch:
-            kind, target = ('call' if branch.group(1) == 'call' else 'jump'), int(branch.group(2), 16)
-        else:
-            rip = RIP_TARGET.search(text)
-            if not rip:
-                continue
-            kind, target = 'rip', int(rip.group(1), 16)
-            if target in slots:
-                pointer = slots[target]
-                found.append({'source': int(match.group(1), 16), 'target': pointer['target'], 'kind': 'slot_read',
-                              'slot': target, 'text': text, 'island': pointer['island']})
-                continue
+        if len(match.groups()) != 2:
+            raise ValueError(f'Stream line carries raw bytes: {line!r}')
+        source = int(match.group(1), 16)
+        if previous_va is not None and source <= previous_va:
+            raise ValueError(f'Objdump stream does not advance at {source:#x}')
+        previous_va = source
+        reader.row(source, 1)
+        text = _instruction_text(match.group(2), line)
+        reference = _reference_target(text)
+        if reference is None:
+            continue
+        kind, target = reference
+        if kind == 'rip' and target in slots:
+            pointer = slots[target]
+            found.append({'source': source, 'target': pointer['target'], 'kind': 'slot_read',
+                          'slot': target, 'text': text, 'island': pointer['island']})
+            continue
         index = bisect.bisect_right(lowers, target) - 1
         if index >= 0 and target < islands[index]['end']:
-            found.append({'source': int(match.group(1), 16), 'target': target, 'kind': kind, 'text': text,
+            found.append({'source': source, 'target': target, 'kind': kind, 'text': text,
                           'island': islands[index]['start']})
+    reader.finish()
     return found
 
 
@@ -272,6 +426,7 @@ def validate(binary, refs, ordered, islands, secs, objdump='objdump'):
 
 
 def analyze(binary, objdump='objdump'):
+    objdump_version(objdump)  # Identity first: never trust a non-GNU decode.
     data = binary.read_bytes()
     secs = sections(data)
     fde_summary, ordered, gaps = fde_extents(data)

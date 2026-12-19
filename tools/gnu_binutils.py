@@ -35,6 +35,21 @@ def _banner_pattern(name):
     )
 
 
+def validated_banner(name, text):
+    """The canonical GNU banner line for `name` in `--version` output, or None.
+
+    The one banner reader: callers that already hold version output (a
+    caller-chosen objdump path, say) validate identity through the same
+    grammar instead of trusting its first line.
+    """
+    if _validated_name(name) is None or not isinstance(text, str):
+        return None
+    lines = [candidate for candidate in text.splitlines() if candidate.strip()]
+    if not lines or re.fullmatch(_banner_pattern(name), lines[0]) is None:
+        return None
+    return lines[0]
+
+
 def _validated_name(name):
     """The plain tool name to look up, or None if `name` is not one.
 
@@ -73,7 +88,7 @@ def gnu_tool(name):
     # ("2.44evil", "2.44 extra words") or fused into the parenthetical
     # ("(GNU BinutilsXYZ)"). Leading U+FFFD is a non-UTF-8 localized
     # prefix after decoding; trailing U+FFFD is the same at line end.
-    if proc.returncode != 0 or not lines or re.fullmatch(_banner_pattern(name), line) is None:
+    if proc.returncode != 0 or validated_banner(name, text) is None:
         return None, f"{name} is not GNU binutils (got {line!r})"
     return path, line
 
