@@ -75,5 +75,63 @@ class LineFramerCensusTests(unittest.TestCase):
         self._rejects(self._patch(0x478316b + 2, b'\x00'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_index_frame_calls_display_name_ancestor_render_exact(self):
+        import struct
+        from unittest import mock
+        class LeasDict(dict):
+            pass
+        class CallsDict(dict):
+            pass
+        class ResultDict(dict):
+            pass
+        code = b'\xe8' + struct.pack('<i', 0x100 - 5) + b'\x90' * 20
+        lea = b'\x48\x8d\x05' + struct.pack('<i', 0x200 - 7) + b'\x90' * 20
+        self.assertEqual(packet.index_calls(0, code), {0x100: [0]})
+        self.assertEqual(packet.index_leas(0, lea), {0x200: [0]})
+        find = packet.frame_finder([{'start': 0, 'end': 16}])
+        self.assertEqual(find(5), (0, 16))
+        self.assertEqual(packet.calls_in(0, code, 0, len(code)), [(0, 0x100)])
+        raw = bytearray(0x60)
+        raw[0x13:0x15] = b'\xff\x15'
+        raw[0x24:0x29] = b'\xbe\x54\x00\x00\x00'
+        raw[0x4b:0x4d] = b'\xff\x25'
+        with mock.patch.object(packet, 'read_va', lambda data, va, size: bytes(raw)), \
+                mock.patch.object(packet, 'rip_target',
+                                  lambda data, va, prefix, length: packet.DATE_SLOT if prefix == b'\xff\x15' else packet.TIME_SLOT):
+            self.assertEqual(packet.display_steps(b'x', 0), (packet.DATE_SLOT, packet.TIME_SLOT))
+            for args in ((bytearray(b'x'), 0), (b'x', 0.0)):
+                with self.assertRaises(ValueError):
+                    packet.display_steps(*args)
+        blob = b'mempool_txs'
+        secs = [{'name': '.rodata', 'offset': 0, 'size': len(blob), 'address': 0x1000}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.name_functions(blob, {0x1000: [7]}, lambda site: (0x2000, 0x2010)),
+                             {'mempool_txs': {0x2000}})
+            for args in ((bytearray(blob), {0x1000: [7]}), (blob, LeasDict({0x1000: [7]}))):
+                with self.assertRaises(ValueError):
+                    packet.name_functions(args[0], args[1], lambda site: (0x2000, 0x2010))
+        self.assertEqual(packet.ancestors(0x1000, {0x1000: [0x2005]},
+                                          lambda c: (0x2000, 0x2010), 1), {0x1000, 0x2000})
+        for fn, args in ((packet.index_calls, (0.0, code)),
+                         (packet.index_calls, (0, bytearray(code))),
+                         (packet.index_leas, (0.0, lea)),
+                         (packet.index_leas, (0, bytearray(lea))),
+                         (packet.frame_finder, (({'start': 0, 'end': 16},),)),
+                         (find, (5.0,)),
+                         (packet.calls_in, (True, code, 0, len(code))),
+                         (packet.calls_in, (0, bytearray(code), 0, len(code))),
+                         (packet.calls_in, (0, code, True, len(code))),
+                         (packet.calls_in, (0, code, 0, True)),
+                         (packet.ancestors, (float(0x1000), {0x1000: [0x2005]}, lambda c: (0x2000, 0x2010), 1)),
+                         (packet.ancestors, (0x1000, CallsDict({0x1000: [0x2005]}), lambda c: (0x2000, 0x2010), 1)),
+                         (packet.ancestors, (0x1000, {0x1000: [0x2005]}, lambda c: (0x2000, 0x2010), True))):
+            with self.assertRaises(ValueError):
+                fn(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
