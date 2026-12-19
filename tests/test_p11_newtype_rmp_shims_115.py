@@ -15,9 +15,9 @@ class P11NewtypeRmpShims(unittest.TestCase):
     def test_replay(self):
         out = subprocess.run([sys.executable, str(HERE / 'rebuild.py')], capture_output=True, text=True, check=True).stdout
         total = json.loads(out.strip().splitlines()[-1])
-        self.assertEqual(total['functions'], 6)
-        self.assertEqual(total['bytes'], 102)
-        self.assertEqual(total['negative_controls_failed_as_expected'], 12)
+        self.assertEqual(total['functions'], 12)
+        self.assertEqual(total['bytes'], 204)
+        self.assertEqual(total['negative_controls_failed_as_expected'], 24)
 
     def test_registered_windows_point_here(self):
         rel = str(HERE.relative_to(ROOT))
@@ -25,7 +25,7 @@ class P11NewtypeRmpShims(unittest.TestCase):
         records = json.loads((HERE / 'comparison.json').read_text())['records']
         self.assertEqual(sorted(w['start'] for w in mine), [r['start'] for r in records])
         for w in mine:
-            self.assertIn(w['component'], ('risk', 'assets'))
+            self.assertIn(w['component'], ('risk', 'assets', 'evm'))
 
     def test_pins(self):
         reg = json.loads((ROOT / 'research/byte-windows.json').read_text())

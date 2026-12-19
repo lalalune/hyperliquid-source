@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the p11 derived newtype Deserialize shims (Unvalidated, BridgeEpoch over ContentDeserializer) and compare them with node 115.
+"""Rebuild the p11 derived newtype Deserialize shims (Unvalidated, BridgeEpoch, Nonce over ContentDeserializer) and compare them with node 115.
 
 Without arguments: replay bodies.bin and comparison.json against the target.
 --build DIR   compile harness/ with rustc 1.95.0 (offline, locked) into the new or empty DIR,
@@ -36,7 +36,7 @@ COPY_SHARDS = [ROOT / 'research/byte-windows/exact-copies.json', ROOT / 'researc
 # units depends on those names. Every checkout therefore builds through this one path, as RE-010 does.
 FIXED = Path('/tmp/node115-p11-newtype-content-shims')
 FLAGS = '-C save-temps -C symbol-mangling-version=v0 -C llvm-args=-import-instr-limit=38'  # import limit as in RE-001-node115-set-bole-content
-SELECT = [r'^<p11_newtype_shims\[[0-9a-f]+\]::(Unvalidated<u64>|BridgeEpoch) as serde_core\[[0-9a-f]+\]::de::Deserialize>::deserialize::<serde\[[0-9a-f]+\]::private::de::content::ContentDeserializer<serde_json\[[0-9a-f]+\]::error::Error>>$']
+SELECT = [r'^<p11_newtype_shims\[[0-9a-f]+\]::(Unvalidated<u64>|BridgeEpoch|Nonce) as serde_core\[[0-9a-f]+\]::de::Deserialize>::deserialize::<serde\[[0-9a-f]+\]::private::de::content::ContentDeserializer<serde_json\[[0-9a-f]+\]::error::Error>>$']
 
 
 class Image:
@@ -220,11 +220,11 @@ def measure(image, stored, data):
     return dict(total)
 
 
-OWNER = {'Unvalidated<u64>': ('action-wire', 'Unvalidated'), 'BridgeEpoch': ('bridge', 'BridgeEpoch')}
+OWNER = {'Unvalidated<u64>': ('action-wire', 'Unvalidated'), 'BridgeEpoch': ('bridge', 'BridgeEpoch'), 'Nonce': ('action-wire', 'Nonce')}
 
 
 def owner(r):
-    return OWNER[re.search(r'::(Unvalidated<u64>|BridgeEpoch) as ', r['name']).group(1)]
+    return OWNER[re.search(r'::(Unvalidated<u64>|BridgeEpoch|Nonce) as ', r['name']).group(1)]
 
 
 def label(image, r):
