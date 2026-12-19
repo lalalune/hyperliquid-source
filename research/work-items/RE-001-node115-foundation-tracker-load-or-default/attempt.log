@@ -1,0 +1,391 @@
+0x57d1dc0 load_or_default::<LatencyJail> (heartbeat_jailing_config)
+    node 1087 B 248 insns | ours _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$15load_or_default 1087 B 248 insns | differing normalized lines 6 | raw equal 907 | equal outside relocation fields (872, 927) | accepted False
+        --- node
+        +++ ours
+        @@ -133,5 +133,2 @@
+         mov qword ptr [rbx + 0x10], r14
+        -movabs rax, 0x4014000000000000
+        -mov qword ptr [rbx + 0x28], rax
+        -mov dword ptr [rbx + 0x30], 0
+         mov rax, qword ptr [rsp + 0x28]
+        @@ -142,2 +139,5 @@
+         mov byte ptr [rbx + 0x20], 1
+        +movabs rcx, 0x4014000000000000
+        +mov qword ptr [rbx + 0x28], rcx
+        +mov dword ptr [rbx + 0x30], 0
+         mov qword ptr [rbx + 0x40], rax
+0x57d2200 load_or_default::<GossipConfig> (override_gossip_config.json)
+    node 980 B 210 insns | ours _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$15load_or_default 986 B 209 insns | differing normalized lines 115 | raw equal None | equal outside relocation fields None | accepted False
+        --- node
+        +++ ours
+        @@ -6,3 +6,3 @@
+         push rbx
+        -sub rsp, 0x118
+        +sub rsp, 0xe8
+         mov r12, rcx
+        @@ -14,3 +14,3 @@
+         mov r15, qword ptr [rsi + 0x10]
+        -mov qword ptr [rsp + 0x10], rdi
+        +mov qword ptr [rsp], rdi
+         mov rsi, r15
+        @@ -27,3 +27,3 @@
+         mov rdi, rax
+        -mov rsi, qword ptr [rsp + 0x10]
+        +mov rsi, qword ptr [rsp]
+         mov rdx, r15
+        @@ -32,11 +32,10 @@
+         movzx eax, byte ptr [rbp]
+        -mov qword ptr [rsp + 0x40], 0
+        -mov qword ptr [rsp + 0x48], 1
+        +mov qword ptr [rsp + 0x58], 0
+        +mov qword ptr [rsp + 0x68], 0
+        +mov qword ptr [rsp + 0x70], 1
+        +mov qword ptr [rsp + 0x90], 0
+         xorps xmm0, xmm0
+        -movups xmmword ptr [rsp + 0x50], xmm0
+        -mov byte ptr [rsp + 0x70], 1
+        -mov byte ptr [rsp + 0x72], al
+        -mov qword ptr [rsp + 0x68], 0
+        -mov qword ptr [rsp + 0x30], 0
+        -mov byte ptr [rsp + 0x71], 0
+        +movups xmmword ptr [rsp + 0x78], xmm0
+        +mov word ptr [rsp + 0x98], 1
+        +mov byte ptr [rsp + 0x9a], al
+         mov eax, dword ptr [rip+X]
+        @@ -46,4 +45,4 @@
+         jne T
+        -lea rdi, [rsp + 0x30]
+        -mov rsi, qword ptr [rsp + 0x10]
+        +lea rdi, [rsp + 0x58]
+        +mov rsi, qword ptr [rsp]
+         mov rdx, r15
+        @@ -53,6 +52,6 @@
+         je T
+        -mov qword ptr [rsp], rax
+        +mov qword ptr [rsp + 0x10], rax
+         lea rdi, [rip+X]
+         lea rcx, [rip+X]
+        -mov rdx, rsp
+        +lea rdx, [rsp + 0x10]
+         mov esi, 0x2b
+        @@ -67,6 +66,6 @@
+         movups xmmword ptr [rbx + 0x48], xmm0
+        -movups xmm0, xmmword ptr [rsp + 0x30]
+        -movups xmm1, xmmword ptr [rsp + 0x40]
+        -movups xmm2, xmmword ptr [rsp + 0x50]
+        -movups xmm3, xmmword ptr [rsp + 0x60]
+        +movups xmm0, xmmword ptr [rsp + 0x58]
+        +movups xmm1, xmmword ptr [rsp + 0x68]
+        +movups xmm2, xmmword ptr [rsp + 0x78]
+        +movups xmm3, xmmword ptr [rsp + 0x88]
+         movups xmmword ptr [rbx], xmm0
+        @@ -75,3 +74,3 @@
+         movups xmmword ptr [rbx + 0x30], xmm3
+        -mov rax, qword ptr [rsp + 0x70]
+        +mov rax, qword ptr [rsp + 0x98]
+         mov qword ptr [rbx + 0x40], rax
+        @@ -85,3 +84,3 @@
+         mov r13d, 1
+        -lea rdi, [rsp + 0x88]
+        +lea rdi, [rsp + 0x58]
+         mov rsi, r14
+        @@ -89,25 +88,25 @@
+         call T
+        -cmp dword ptr [rsp + 0x88], 2
+        +cmp dword ptr [rsp + 0x58], 2
+         jne T
+        -mov rax, qword ptr [rsp + 0x90]
+        -mov qword ptr [rsp + 0x18], rax
+        -mov qword ptr [rsp + 0x30], 0
+        -mov dword ptr [rsp + 0x40], 0
+        -mov word ptr [rsp + 0x44], 0
+        -lea rax, [rsp + 0x18]
+        -mov qword ptr [rsp + 0x20], rax
+        +mov rax, qword ptr [rsp + 0x60]
+        +mov qword ptr [rsp + 8], rax
+        +mov qword ptr [rsp + 0x10], 0
+        +mov dword ptr [rsp + 0x20], 0
+        +mov word ptr [rsp + 0x24], 0
+        +lea rax, [rsp + 8]
+        +mov qword ptr [rsp + 0x48], rax
+         mov rax, qword ptr [rip+X]
+        +mov qword ptr [rsp + 0x50], rax
+        +lea rax, [rip+X]
+        +mov qword ptr [rsp + 0x38], rax
+        +lea rax, [rsp + 0x48]
+        +mov qword ptr [rsp + 0x40], rax
+        +lea rax, [rsp + 0x38]
+         mov qword ptr [rsp + 0x28], rax
+         lea rax, [rip+X]
+        -mov qword ptr [rsp + 0x78], rax
+        -lea rax, [rsp + 0x20]
+        -mov qword ptr [rsp + 0x80], rax
+        -lea rax, [rsp + 0x78]
+        -mov qword ptr [rsp], rax
+        -lea rax, [rip+X]
+        -mov qword ptr [rsp + 8], rax
+        +mov qword ptr [rsp + 0x30], rax
+         lea rsi, [rip+X]
+         lea rcx, [rip+X]
+        -lea rdi, [rsp + 0x30]
+        -mov rdx, rsp
+        +lea rdi, [rsp + 0x10]
+        +lea rdx, [rsp + 0x28]
+         call qword ptr [rip+X]
+        @@ -117,6 +116,5 @@
+         movzx eax, byte ptr [rbp]
+        -movabs rcx, 0x4014000000000000
+        -mov qword ptr [rbx + 0x60], rcx
+        -mov dword ptr [rbx + 0x68], 0
+        -mov rcx, qword ptr [rsp + 0x18]
+        +xorps xmm0, xmm0
+        +movups xmmword ptr [rbx + 0x20], xmm0
+        +mov rcx, qword ptr [rsp + 8]
+         mov dword ptr [rbx + 0x88], 0
+        @@ -127,9 +125,10 @@
+         mov qword ptr [rbx + 0x38], 0
+        -xorps xmm0, xmm0
+        -movups xmmword ptr [rbx + 0x20], xmm0
+         mov word ptr [rbx + 0x40], 1
+         mov byte ptr [rbx + 0x42], al
+        +movabs rax, 0x4014000000000000
+        +mov qword ptr [rbx + 0x60], rax
+        +mov dword ptr [rbx + 0x68], 0
+         mov qword ptr [rbx + 0x78], rcx
+         jmp T
+        -lea rsi, [rsp + 0x88]
+        +lea rsi, [rsp + 0x58]
+         mov edx, 0x90
+        @@ -144,3 +143,3 @@
+         mov rax, rbx
+        -add rsp, 0x118
+        +add rsp, 0xe8
+         pop rbx
+        @@ -153,5 +152,5 @@
+         lea rax, [rip+X]
+        -mov qword ptr [rsp + 0x20], rax
+        -lea rax, [rsp + 0x20]
+        -mov qword ptr [rsp], rax
+        +mov qword ptr [rsp + 0x28], rax
+        +lea rax, [rsp + 0x28]
+        +mov qword ptr [rsp + 0x10], rax
+         lea rdi, [rip+X]
+        @@ -159,3 +158,3 @@
+         lea r8, [rip+X]
+        -mov rdx, rsp
+        +lea rdx, [rsp + 0x10]
+         mov esi, 1
+        @@ -164,5 +163,5 @@
+         lea rax, [rip+X]
+        -mov qword ptr [rsp + 0x20], rax
+        -lea rax, [rsp + 0x20]
+        -mov qword ptr [rsp], rax
+        +mov qword ptr [rsp + 0x28], rax
+        +lea rax, [rsp + 0x28]
+        +mov qword ptr [rsp + 0x10], rax
+         lea rdi, [rip+X]
+        @@ -170,3 +169,3 @@
+         lea r8, [rip+X]
+        -mov rdx, rsp
+        +lea rdx, [rsp + 0x10]
+         mov esi, 1
+        @@ -179,3 +178,3 @@
+         mov rbx, rax
+        -mov rdi, qword ptr [rsp + 0x18]
+        +mov rdi, qword ptr [rsp + 8]
+         mov rax, qword ptr [rdi]
+        @@ -195,6 +194,6 @@
+         mov rbx, rax
+        -mov rdi, qword ptr [rsp]
+        +mov rdi, qword ptr [rsp + 0x10]
+         mov rax, qword ptr [rdi]
+         call qword ptr [rax]
+        -lea rdi, [rsp + 0x30]
+        +lea rdi, [rsp + 0x58]
+         call T
+        @@ -203,3 +202,3 @@
+         je T
+        -mov rdi, qword ptr [rsp + 0x10]
+        +mov rdi, qword ptr [rsp]
+         xor edx, edx
+0x57d25e0 load::<GossipConfig> (out of line, also called by 0x5644c40)
+    node 488 B 110 insns | ours _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$4load 533 B 121 insns | differing normalized lines 133 | raw equal None | equal outside relocation fields None | accepted False
+        --- node
+        +++ ours
+        @@ -6,34 +6,34 @@
+         push rbx
+        -sub rsp, 0xa8
+        -mov r13, rdx
+        -mov r15, rdi
+        -mov rbx, qword ptr [rsi]
+        +sub rsp, 0xb8
+        +mov r12, rdx
+        +mov r15, rsi
+        +mov rbx, rdi
+         mov r14, qword ptr [rsi + 8]
+        -mov r12, qword ptr [rsi + 0x10]
+        -lea rdi, [rsp + 0x18]
+        +mov r13, qword ptr [rsi + 0x10]
+        +mov rdi, rsp
+         mov rsi, r14
+        -mov rdx, r12
+        +mov rdx, r13
+         call qword ptr [rip+X]
+        -cmp dword ptr [rsp + 0x18], 1
+        +cmp dword ptr [rsp], 1
+         jne T
+        -mov rax, qword ptr [rsp + 0x20]
+        +mov rax, qword ptr [rsp + 8]
+         jmp T
+        -mov ebp, dword ptr [rsp + 0x1c]
+        -mov rax, qword ptr [rsp + 0x20]
+        -mov qword ptr [rsp + 8], rax
+        -lea rdi, [rsp + 0x18]
+        +mov ebp, dword ptr [rsp + 4]
+        +mov rax, qword ptr [rsp + 8]
+        +mov qword ptr [rsp + 0x60], rax
+        +mov rdi, rsp
+         mov rsi, r14
+        -mov rdx, r12
+        -mov rcx, r13
+        +mov rdx, r13
+        +mov rcx, r12
+         call T
+        -mov rcx, qword ptr [rsp + 0x18]
+        -mov rax, qword ptr [rsp + 0x20]
+        +mov rcx, qword ptr [rsp]
+        +mov rax, qword ptr [rsp + 8]
+         cmp rcx, 2
+         jne T
+        -mov qword ptr [r15 + 8], rax
+        -mov qword ptr [r15], 2
+        -test rbx, rbx
+        +mov qword ptr [rbx + 8], rax
+        +mov qword ptr [rbx], 2
+        +mov rsi, qword ptr [r15]
+        +test rsi, rsi
+         je T
+         mov rdi, r14
+        -mov rsi, rbx
+         xor edx, edx
+        @@ -41,12 +41,12 @@
+         jmp T
+        -mov rdx, qword ptr [rsp + 0x58]
+        -mov qword ptr [rsp + 0xa0], rdx
+        -movups xmm0, xmmword ptr [rsp + 0x28]
+        -movups xmm1, xmmword ptr [rsp + 0x38]
+        -movups xmm2, xmmword ptr [rsp + 0x48]
+        -movups xmmword ptr [rsp + 0x90], xmm2
+        -movups xmmword ptr [rsp + 0x80], xmm1
+        -movups xmmword ptr [rsp + 0x70], xmm0
+        -mov qword ptr [rsp + 0x60], rcx
+        -mov qword ptr [rsp + 0x68], rax
+        +mov rdx, qword ptr [rsp + 0x40]
+        +mov qword ptr [rsp + 0xb0], rdx
+        +movups xmm0, xmmword ptr [rsp + 0x10]
+        +movups xmm1, xmmword ptr [rsp + 0x20]
+        +movups xmm2, xmmword ptr [rsp + 0x30]
+        +movups xmmword ptr [rsp + 0xa0], xmm2
+        +movups xmmword ptr [rsp + 0x90], xmm1
+        +movups xmmword ptr [rsp + 0x80], xmm0
+        +mov qword ptr [rsp + 0x70], rcx
+        +mov qword ptr [rsp + 0x78], rax
+         mov eax, dword ptr [rip+X]
+        @@ -54,6 +54,8 @@
+         jne T
+        -mov rax, qword ptr [rsp + 0xa0]
+        -mov qword ptr [r15 + 0x40], rax
+        -mov rax, qword ptr [rsp + 0x60]
+        -mov rcx, qword ptr [rsp + 0x68]
+        +mov rax, qword ptr [r15 + 0x10]
+        +mov qword ptr [rsp + 0x58], rax
+        +movups xmm0, xmmword ptr [r15]
+        +movups xmmword ptr [rsp + 0x48], xmm0
+        +mov rax, qword ptr [rsp + 0xb0]
+        +mov qword ptr [rsp + 0x40], rax
+         movups xmm0, xmmword ptr [rsp + 0x70]
+        @@ -61,19 +63,28 @@
+         movups xmm2, xmmword ptr [rsp + 0x90]
+        -movups xmmword ptr [r15 + 0x30], xmm2
+        -movups xmmword ptr [r15 + 0x20], xmm1
+        -movups xmmword ptr [r15 + 0x10], xmm0
+        -mov qword ptr [r15], rax
+        -mov qword ptr [r15 + 8], rcx
+        -mov qword ptr [r15 + 0x48], rbx
+        -mov qword ptr [r15 + 0x50], r14
+        -mov qword ptr [r15 + 0x58], r12
+        +movups xmm3, xmmword ptr [rsp + 0xa0]
+        +movaps xmmword ptr [rsp + 0x30], xmm3
+        +movaps xmmword ptr [rsp + 0x20], xmm2
+        +movaps xmmword ptr [rsp + 0x10], xmm1
+        +movaps xmmword ptr [rsp], xmm0
+        +movups xmmword ptr [rbx + 0x30], xmm3
+        +movups xmmword ptr [rbx + 0x20], xmm2
+        +movups xmmword ptr [rbx + 0x10], xmm1
+        +movups xmmword ptr [rbx], xmm0
+        +mov rax, qword ptr [rsp + 0x50]
+        +mov qword ptr [rbx + 0x50], rax
+        +mov rax, qword ptr [rsp + 0x58]
+        +mov qword ptr [rbx + 0x58], rax
+        +mov rax, qword ptr [rsp + 0x40]
+        +mov qword ptr [rbx + 0x40], rax
+        +mov rax, qword ptr [rsp + 0x48]
+        +mov qword ptr [rbx + 0x48], rax
+         movabs rax, 0x4014000000000000
+        -mov qword ptr [r15 + 0x60], rax
+        -mov dword ptr [r15 + 0x68], 0
+        -mov qword ptr [r15 + 0x78], 0
+        -mov dword ptr [r15 + 0x80], ebp
+        -mov rax, qword ptr [rsp + 8]
+        -mov qword ptr [r15 + 0x84], rax
+        -mov rax, r15
+        -add rsp, 0xa8
+        +mov qword ptr [rbx + 0x60], rax
+        +mov dword ptr [rbx + 0x68], 0
+        +mov qword ptr [rbx + 0x78], 0
+        +mov dword ptr [rbx + 0x80], ebp
+        +mov rax, qword ptr [rsp + 0x60]
+        +mov qword ptr [rbx + 0x84], rax
+        +mov rax, rbx
+        +add rsp, 0xb8
+         pop rbx
+        @@ -86,5 +97,5 @@
+         lea rax, [rip+X]
+        -mov qword ptr [rsp + 0x10], rax
+        -lea rax, [rsp + 0x10]
+        -mov qword ptr [rsp + 0x18], rax
+        +mov qword ptr [rsp + 0x68], rax
+        +lea rax, [rsp + 0x68]
+        +mov qword ptr [rsp], rax
+         lea rdi, [rip+X]
+        @@ -92,3 +103,3 @@
+         lea r8, [rip+X]
+        -lea rdx, [rsp + 0x18]
+        +mov rdx, rsp
+         mov esi, 1
+        @@ -96,4 +107,4 @@
+         jmp T
+        -mov r15, rax
+        -lea rdi, [rsp + 0x60]
+        +mov rbx, rax
+        +lea rdi, [rsp + 0x70]
+         call T
+        @@ -101,10 +112,10 @@
+         call qword ptr [rip+X]
+        -mov r15, rax
+        -test rbx, rbx
+        +mov rbx, rax
+        +mov rsi, qword ptr [r15]
+        +test rsi, rsi
+         je T
+         mov rdi, r14
+        -mov rsi, rbx
+         xor edx, edx
+         call qword ptr [rip+X]
+        -mov rdi, r15
+        +mov rdi, rbx
+         call T
+0x57d37c0 control: reload_if_changed::<LatencyJail>, registered by RE-012
+    node 632 B 154 insns | ours _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$17reload_if_changed 632 B 154 insns | differing normalized lines 0 | raw equal 568 | equal outside relocation fields (552, 552) | accepted True
+0x50dce20 control: read_from_file::<LatencyJail>, registered by RE-012
+    node 789 B 189 insns | ours _ZN4base1u14read_from_file 789 B 189 insns | differing normalized lines 0 | raw equal 703 | equal outside relocation fields (693, 693) | accepted True
