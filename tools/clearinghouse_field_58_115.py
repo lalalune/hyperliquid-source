@@ -24,6 +24,7 @@ executed; objdump and readelf are not started.
 import argparse
 import json
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from freeze_snapshot_115 import read_va, fixed, rip_target
@@ -40,7 +41,7 @@ PM_SER = 0x3c40400
 PM_SEQ = 0x2f88180
 PM_MAP = 0x30e94a0
 
-FIXED = {
+FIXED = MappingProxyType({
     # matcher arms: mov cl, index
     0x445ddbb: 'b111',              # moh -> 17
     0x445de80: 'b10d',              # lnsgt -> 13
@@ -68,7 +69,7 @@ FIXED = {
     0x2f88574: 'be03000000',        # invalid_length(3)
     # PerpMeta map visitor output
     0x30eaddb: '48894358',          # mov [rbx+0x58], rax
-}
+})
 REFERENCES = (
     (0x44821c1, b'\x48\x8d\x35', 7, 0x459ef4, b'meta'),
     (0x4482226, b'\x48\x8d\x35', 7, 0x7d07c9, b'user_states'),
@@ -81,14 +82,16 @@ REFERENCES = (
     (0x3c4052d, b'\x48\x8d\x35', 7, 0x7bbf1c, b'collateralTokenName'),
     (0x445dd92, b'\x48\x8d\x0d', 7, MATCHER_TABLE, None),
 )
-MATCHER_NAMES = {          # arm compare immediate -> (name, index)
+MATCHER_NAMES = MappingProxyType({  # arm compare immediate -> (name, index)
     0x445ddbb: ('moh', 17),
     0x445de80: ('lnsgt', 13),
     0x445deae: ('halted_assets', 9),
     0x445df35: ('usdc_ntl_scale', 14),
-}
+})
 
 def bind(data):
+    if type(data) is not bytes:
+        raise ValueError("data must be exact bytes")
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     refs = {}
@@ -135,6 +138,8 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError("result must be an exact dict")
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
