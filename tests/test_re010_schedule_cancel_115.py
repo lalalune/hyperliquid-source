@@ -392,5 +392,46 @@ class ScheduleCancelEvidenceTests(unittest.TestCase):
         self.assertGreaterEqual(summary['time_arithmetic_vectors_synthetic'], 260)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(evidence.decode_control(0x1000, b'\xeb\x02'), ('jmp', 0x1004, b'\xeb\x02'))
+        self.assertEqual(evidence.decode_rip(0x1000, b'\x48\x8d\x05\x01\x00\x00\x00', b'\x48\x8d\x05'), 0x1008)
+        self.assertEqual(evidence.signed32(0x80000000), -2147483648)
+        self.assertTrue(evidence.packed_later((2, 0, 0), (1, 0, 0)))
+        self.assertTrue(evidence.due_at((1, 0, 0), (2, 0, 0)))
+        self.assertEqual(evidence.saturating_add_on_return(1, 2), 3)
+        self.assertEqual(evidence.tsv(['a'], [('1',)]), b'a\n1\n')
+        for fn, args in ((evidence.decode_control, (True, b'\xeb\x02')),
+                         (evidence.decode_control, (0x1000, Blob(b'\xeb\x02'))),
+                         (evidence.decode_rip, (Va(0x1000), b'\x48\x8d\x05\x01\x00\x00\x00', b'\x48\x8d\x05')),
+                         (evidence.decode_rip, (0x1000, Blob(b'\x48\x8d\x05\x01\x00\x00\x00'), b'\x48\x8d\x05')),
+                         (evidence.signed32, (True,)),
+                         (evidence.signed32, (Va(5),)),
+                         (evidence.packed_later, (Got((2, 0, 0)), (1, 0, 0))),
+                         (evidence.due_at, ((1, 0, 0), Keys([(2, 0, 0)][0]))),
+                         (evidence.saturating_add_on_return, (True, 2)),
+                         (evidence.saturating_add_on_return, (1, Va(2))),
+                         (evidence.tsv, (Keys(['a']), [('1',)])),
+                         (evidence.tsv, (['a'], Got([('1',)])))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
