@@ -72,10 +72,27 @@ def _check_out(out):
         raise ValueError("out must be a one-element list")
 
 
+def _exact_dict(value, name):
+    # The state shapes are plain dicts: a dict subclass can lie
+    # through __getitem__ about the member/slot/field a getter
+    # loads, and a foreign mapping spelling is not that shape.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
+def _callable(value, name):
+    if not callable(value):
+        raise ValueError("%s must be callable" % name)
+    return value
+
+
 def virtual_getter(out, obj):
     """Getter 0x5eeb220: *out = low_byte(virtual_slot_0x478(obj))."""
     _check_out(out)
-    slot = obj["vptr"]["slot478"]
+    _exact_dict(obj, "obj")
+    slot = _callable(_exact_dict(obj["vptr"], "vptr")["slot478"],
+                     "slot478")
     out[0] = _exact_int(slot(obj), "slot478 result") & 0xFF
     return 1
 
@@ -83,7 +100,9 @@ def virtual_getter(out, obj):
 def delegating_getter(outer, out, target):
     """Getter 0x5eeb3a0 via stub 0x5d8c9c0: *out = target([member + 0x28])."""
     _check_out(out)
-    member = outer["field788"]
+    _callable(target, "target")
+    member = _exact_dict(_exact_dict(outer, "outer")["field788"],
+                         "member")
     out[0] = _u64(target(member["field28"]))
     return 1
 
@@ -91,6 +110,8 @@ def delegating_getter(outer, out, target):
 def refresh_field_getter(out, obj, refresh):
     """Getter 0x5eeb3c0: refresh(obj + 0x700); *out = sign_extend32([obj + 0x1440])."""
     _check_out(out)
+    _callable(refresh, "refresh")
+    _exact_dict(obj, "obj")
     # Both fields must exist before refresh runs; the +0x1440
     # value itself is still read (and validated) after refresh,
     # preserving the native refresh-then-read order.
