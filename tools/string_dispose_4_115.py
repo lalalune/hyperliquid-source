@@ -37,7 +37,9 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read the +0x10 capacity field at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: an int subclass lying through __and__
+    # could invent the capacity the sized delete is passed.
+    if type(value) is not int:
         raise TypeError("%s must be an integer" % name)
     return value & MASK64
 
@@ -69,6 +71,11 @@ class Record:
     """
 
     def __init__(self, fields):
+        # Exact dict only: a subclass lying through __contains__/
+        # __getitem__ could spell a field slot the record does
+        # not hold.
+        if type(fields) is not dict:
+            raise ValueError("fields must be an exact dict")
         for offset in FIELD_OFFSETS:
             if offset not in fields:
                 raise ValueError("missing string field %#x" % offset)
@@ -83,11 +90,26 @@ def dispose_record_strings(record):
     The record's own slots are left unchanged, exactly as the
     routine leaves them.
     """
-    freed = []
+    # Exact Record/StringField only: a subclass lying through
+    # properties could spell an inline string over a heap one
+    # (skipping its delete) or invent the pointer/capacity the
+    # delete is passed. Validate every field before disposing
+    # any, so a lying later field cannot leave earlier frees
+    # reported for a refused record. Inline capacities and
+    # pointers stay unread, as the routine leaves them.
+    if type(record) is not Record or type(record.fields) is not dict:
+        raise ValueError("record must be an exact Record with an exact fields dict")
+    plan = []
     for offset in FIELD_OFFSETS:
         field = record.fields[offset]
+        if type(field) is not StringField:
+            raise ValueError("field must be an exact StringField")
+        if type(field.inline) is not bool:
+            raise ValueError("inline must be an exact bool")
         if field.inline:
             continue
-        freed.append((field.pointer,
-                      (_qword("capacity", field.capacity) + 1) & MASK64))
-    return freed
+        if type(field.pointer) is not str or not field.pointer:
+            raise ValueError("pointer must be a non-empty exact string")
+        plan.append((field.pointer,
+                     (_qword("capacity", field.capacity) + 1) & MASK64))
+    return plan

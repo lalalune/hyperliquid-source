@@ -101,6 +101,44 @@ def main():
                       make_record([False] * 4, ["x"] * 4)),
                   "non-integer heap capacity rejected")
 
+    # Exact shapes: lying Record/fields/StringField subclasses
+    # could spell an inline string over a heap one or invent
+    # the pointer/capacity; an int subclass could invent the
+    # capacity through __and__.
+    class LyingDict(dict):
+        def __contains__(self, key):
+            return True
+        def __getitem__(self, key):
+            return StringField("ptr", 7, True)
+
+    class LyingField(StringField):
+        @property
+        def inline(self):
+            return True
+        @inline.setter
+        def inline(self, value):
+            pass
+
+    class EvilAnd(int):
+        def __and__(self, other):
+            return 999
+        __rand__ = __and__
+
+    expect_raises(ValueError, lambda: Record(LyingDict()),
+                  "lying fields dict rejected")
+    lying = make_record([False] * 4, [7] * 4)
+    lying.fields[FIELD_OFFSETS[-1]] = LyingField("ptr", 7, False)
+    expect_raises(ValueError, lambda: dispose_record_strings(lying),
+                  "lying StringField rejected")
+    bad_inline = make_record([False] * 4, [7] * 4)
+    bad_inline.fields[FIELD_OFFSETS[0]].inline = 0
+    expect_raises(ValueError, lambda: dispose_record_strings(bad_inline),
+                  "non-bool inline rejected")
+    expect_raises(TypeError,
+                  lambda: dispose_record_strings(
+                      make_record([False] * 4, [EvilAnd(7)] * 4)),
+                  "int-subclass heap capacity rejected")
+
     print("%d checks pass" % CHECKS[0])
 
 
