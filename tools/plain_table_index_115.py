@@ -82,8 +82,18 @@ def rocksdb_hash(data, seed=HASH_SEED):
 def hex_encode(data, flag):
     """Hex encoder 0x61c7e30: flag 0 raw-copies the slice; any other
     flag renders each byte as two UPPERCASE hex characters."""
+    # The slice is a byte string and the flag an integer test:
+    # a list/str spelling is not the slice (bytes([97, 98]) would
+    # silently spell b"ab"), a bytes subclass can lie about its
+    # contents, and True/0.0/"0" must not choose the arm by
+    # equality with 0/1.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise ValueError("data must be an exact bytes-like slice")
+    if type(flag) is not int:
+        raise ValueError("flag must be an exact integer")
+    data = bytes(data)
     if flag == 0:
-        return bytes(data)
+        return data
     return "".join("%02X" % b for b in data).encode("ascii")
 
 
