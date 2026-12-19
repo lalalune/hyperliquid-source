@@ -1,0 +1,16 @@
+{
+ "id_prefix": "node115-core-debug-partial-",
+ "shard": "research/byte-windows/dep-rust-core-debug-partials.json",
+ "source_kind": "Rust 1.95.0 <&T as core::fmt::Debug>::fmt with the derived Debug inlined, compiled from a layout-equivalent probe enum",
+ "min_bytes": 10,
+ "symbol": "",
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x294a7e0": {"instance": "core <core::net::parser::AddrParseError as core::fmt::Debug>::fmt, AddrKind Debug inlined (rustc 1.95.0, real type)", "component": "foundation", "dependency": "rust-core", "replaces": "node115-i3929-hse-294a7e0"},
+  "0x1584de0": {"instance": "<&E as Debug>::fmt, derived Debug of a two-variant enum InvalidIndex(u64) / InvalidWord(String), InvalidIndex in the String capacity niche; crate not established", "component": "foundation", "dependency": "rust-core", "replaces": "node115-i3929-hse-1584de0"},
+  "0x241f7d0": {"instance": "<&E as Debug>::fmt, derived Debug of a two-variant enum Static(..) / Trailing(..), Static as niche value 2 of a u32 at +0; field formatters 0x241f6f0 and 0x2d47f50 (layout stand-ins)", "component": "orderbook", "replaces": "node115-i3929-hse2-241f7d0"},
+  "0x241fd30": {"instance": "<&E as Debug>::fmt, derived Debug of a two-variant enum Static(..) / Trailing(..), Static as niche value 2 of a u32 at +0; field formatters 0x241ef70 and 0x2d47e90 (layout stand-ins)", "component": "orderbook", "replaces": "node115-i3929-hse2-241fd30"},
+  "0x2d48d20": {"instance": "<&E as Debug>::fmt, derived Debug of a two-variant enum Pct(..) / Px(..), u32 tag at +0 (1 = Px), payloads at +8; field formatters 0x26a1110 and 0x2c7c7e0 (layout stand-ins)", "component": "assets", "replaces": "node115-i3929-hse2-2d48d20"},
+  "0x2d49140": {"instance": "<&E as Debug>::fmt, derived Debug of a two-variant enum Pct(..) / Px(..), u32 tag at +0 (1 = Px), payloads at +8; field formatters 0x26a0db0 and 0x2c7c7e0 (layout stand-ins)", "component": "assets", "replaces": "node115-i3929-hse2-2d49140"}
+ }
+}
