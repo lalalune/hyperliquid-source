@@ -28,14 +28,15 @@ orderbook types (RE-001-node115-function-owners/orderbook-lead-moves.log), with 
 | other file, exchange `impl_*` | 39 | 304,039 | not compared; names an `l1/src/exchange/impl_*` file, so a lead for exchange |
 | other file, other component | 28 | 230,350 | not compared; names a first-party file of another component (owner column), so not orderbook |
 | dispatch callee | 19 | 68,045 | not compared; every caller is a reviewed action-dispatch window, so not orderbook (owner open) |
-| caller component | 15 | 33,704 | not compared; every caller is a reviewed first-party window of one other component, so not orderbook (owner open) |
-| accessor file | 93 | 208,035 | not compared; names only files whose code is inlined everywhere |
-| no file | 105 | 189,310 | not compared; names no first-party file |
+| caller component | 15 | 33,704 |
+| caller file | 27 | 108,745 | not compared; every caller names first-party files of one other component only, so not orderbook (owner open) | not compared; every caller is a reviewed first-party window of one other component, so not orderbook (owner open) |
+| accessor file | 73 | 148,783 | not compared; names only files whose code is inlined everywhere |
+| no file | 98 | 139,817 | not compared; names no first-party file |
 | reviewed, other owner or library | 147 | 75,090 | in a source list, but not orderbook code |
 
-The accessor-file and no-file rows are open: 198 functions, 397,345 bytes. Until each has an owner, a total would be a guess.
+The accessor-file and no-file rows are open: 171 functions, 288,600 bytes. Until each has an owner, a total would be a guess.
 The first three rows, 1,398 functions (1,901,529 bytes), can be named today; the 67 other-file rows (534,389 bytes) are
-leads for other components and the 34 dispatch-callee and caller-component rows (101,749 bytes) are not orderbook; all
+leads for other components and the 61 dispatch-callee, caller-component and caller-file rows (210,494 bytes) are not orderbook; all
 of these stay out of any orderbook total.
 
 ## Why these rules and no others
@@ -68,6 +69,17 @@ of these stay out of any orderbook total.
   column says `elsewhere`. It is applied after the core-file, other-file, dispatch and calls-core rules, so a row that
   calls a core-file function stays a calls-core lead. Like the dispatch rule, a row can move if a caller's review state
   changes.
+- **A function whose every caller names files of one other component is not orderbook.** For each caller, take the
+  components of the non-accessor first-party files its own `Location`s name (none from `l1/src/book/`); if every
+  caller names exactly one such component, the same for all callers and not orderbook, the row is `caller-file`.
+  Of 1,203 reviewed windows that meet this and not the caller-component rule (functions reached through a pointer left
+  out), 7 are orderbook (0.6%), 270 belong to the named component, 309 to a third one and 617 are library code
+  (`caller_file_rule` in `records.json`). The 7 exceptions are book walks called by outcome or global exchange code
+  (0x50ea570, 0x50eab10, 0x50eb8f0 and 0x57cbc20 from the `impl_outcome.rs` bodies 0x5af2180/0x5af3990; the
+  `perp_op` bodies 0x2c3f390, 0x5593ec0, 0x559cb10), so a row here can still be a book helper: it is an exclusion with
+  a measured error, not a proof. It is applied last, after the caller-component rule. Largest rows: the state clone
+  0x55ea030 (40,220 B), and 0x55556a0 / 0x55581e0 (11,072 B each), which the `impl_outcome.rs:355` bodies 0x5af3990 /
+  0x5af2180 call and which call the spot placement 0x58fe4d0 three times each.
 - **Callees help, on a small sample.** All 20 reviewed functions that call a core-file function directly, and name no
   core file themselves, are orderbook. These rows are still leads: order modification may belong to exchange.
 - **Callers do not help.** Of 1,648 reviewed functions that only orderbook functions call, 427 are orderbook, 95 belong

@@ -1,11 +1,12 @@
 $ python3 research/work-items/RE-006-i3915-orderbook-ownership-inventory/inventory.py
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-accessor-file:unresolved                         93    208035
+accessor-file:unresolved                         73    148783
 caller-component:elsewhere                       15     33704
+caller-file:elsewhere                            27    108745
 calls-core:orderbook                             22    104610
 core-file:orderbook                              20    177045
 dispatch-callee:elsewhere                        19     68045
-no-file:unresolved                              105    189310
+no-file:unresolved                               98    139817
 other-file:action-wire                            3    135006
 other-file:dex-registry/exchange/foundation/risk     1     46769
 other-file:exchange                              39    304039
@@ -39,6 +40,7 @@ calls a core-file function, reviewed owner: {'orderbook': 20}
 names a non-accessor file outside l1/src/book, reviewed owner: {'file component': 1020, 'orderbook': 2, 'other': 110}
 all callers reviewed action-dispatch, reviewed owner: {'action-wire': 9, 'bridge': 1, 'dex-registry': 8, 'exchange': 8, 'fees': 4, 'foundation': 3, 'library': 46, 'staking': 3}
 all callers reviewed first-party of one other component, reviewed owner: {'caller component': 5951, 'library': 17958, 'orderbook': 38, 'third component': 1035}
+all callers name files of one other component, reviewed owner: {'caller file component': 270, 'library': 617, 'orderbook': 7, 'third component': 309}
 old inventory: 749 functions, 48 now reviewed as another owner or library, 793 owned windows missing from it
-inventory.tsv 38c093b04284003c063759aec8757f12d6efd40a0ae8b1348edc0357997f3886
+inventory.tsv dd452e08ad27c2e2cf26b75fd4f0cfb5cba5f04de6abc3870a9b64909b4c73a1
 6 corruptions rejected; total_function_windows stays null
