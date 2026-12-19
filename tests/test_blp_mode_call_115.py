@@ -79,5 +79,37 @@ class BlpModeCallTests(unittest.TestCase):
         self._rejects(self._patch(packet.FROM_SPOT[0] + 14, b'e'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        data = b'\xe8\x00\x00\x00\x00'
+        self.assertEqual(packet.call_target(data, 0), 5)
+        self.assertEqual(packet.render({'b': 1}), b'{\n  "b": 1\n}\n')
+        for fn, args in ((packet.call_target, (Blob(data), 0)),
+                         (packet.call_target, (data, True)),
+                         (packet.call_target, (data, Va(0))),
+                         (packet.table_arm, (Blob(data), 0)),
+                         (packet.table_arm, (data, True)),
+                         (packet.table_arm, (data, Va(0))),
+                         (packet.bind, (Blob(data), [])),
+                         (packet.bind, (data, ())),
+                         (packet.bind, (data, Keys([]))),
+                         (packet.render, (Map({'b': 1}),)),
+                         (packet.render, ([('b', 1)],))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
