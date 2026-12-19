@@ -239,7 +239,10 @@ impl<'a> Reader<'a> {
     pub(crate) fn skip(&mut self) -> Result<(), ReadError> {
         match self.head()? {
             Head::Array(n) => (0..n).try_for_each(|_| self.skip()),
-            Head::Map(n) => (0..2 * n).try_for_each(|_| self.skip()),
+            Head::Map(n) => (0..n).try_for_each(|_| {
+                self.skip()?;
+                self.skip()
+            }),
             Head::Ext => Err(ReadError::Unmodeled("ignored ext")),
             _ => Ok(()),
         }
@@ -583,5 +586,32 @@ impl<'a> Reader<'a> {
             other @ Head::Nil => Err(invalid_type(&other, "a sequence")),
             _ => Err(ReadError::Unmodeled("address set")),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn skip_map32_high_bit_length_returns_eof_instead_of_overflowing() {
+        // 4-entry fixmap containing valid name, full_name, deployer, and an
+        // unknown field `"x"` whose value is a truncated Map32 header with
+        // n = 0x8000_0000 (where `2 * n` overflows u32).
+        let mut bytes = Vec::new();
+        bytes.push(0x84);
+        // "name": "a"
+        bytes.extend_from_slice(&[0xa4, b'n', b'a', b'm', b'e', 0xa1, b'a']);
+        // "full_name": "b"
+        bytes.extend_from_slice(&[0xa9, b'f', b'u', b'l', b'l', b'_', b'n', b'a', b'm', b'e', 0xa1, b'b']);
+        // "deployer": bin8(20 zeros)
+        bytes.extend_from_slice(&[0xa8, b'd', b'e', b'p', b'l', b'o', b'y', b'e', b'r', 0xc4, 20]);
+        bytes.extend_from_slice(&[0u8; 20]);
+        // "x": map32(0x8000_0000) followed immediately by EOF
+        bytes.extend_from_slice(&[0xa1, b'x', 0xdf, 0x80, 0x00, 0x00, 0x00]);
+
+        let got = read_hip3_schema(&bytes);
+        assert_eq!(got.result, Err(ReadError::InvalidMarkerRead));
+        assert_eq!(got.consumed, bytes.len());
     }
 }
