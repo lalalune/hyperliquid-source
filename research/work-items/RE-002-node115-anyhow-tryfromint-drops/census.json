@@ -1,0 +1,137 @@
+{
+ "schema_version": 1,
+ "issue": 11389,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "id": "node115-ahtfd-2a018e0",
+   "start": 44046560,
+   "end": 44046701,
+   "bytes": 141,
+   "label": "anyhow 1.0.86 error::object_drop::<TryFromIntError> (ErrorVTable 0x6444ca8 slot 0): drops Option<Backtrace> with the LazyLock<Capture> drop inlined (calls <Vec<BacktraceFrame> as Drop>::drop 0x2325e00), frees the 0x38-byte box",
+   "source_symbol": "_ZN6anyhow5error11object_drop17h35ec851c6406d244E",
+   "source_offset": 0,
+   "source_body_sha256": "62cc2b300e313e892b2a64a6f72cfd3298fc6a5e4c888e8a8ac310fde945baae",
+   "target_body_sha256": "c4b70a3cc997f5fcce5cff27ef4f08cd24be0067ed67c3eb6fbce074a43cf413",
+   "relocation_qualified": true,
+   "raw_equal": false,
+   "relocations": [
+    {
+     "offset": 35,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 60,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 83,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 90,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 97,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 108,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 129,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 137,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "control_bytes": 72,
+   "control_body_sha256": "69ccf648661e4b77723f079290449ac5cefd46f8bdefcd61baed0fc2e0ce99ca"
+  },
+  {
+   "id": "node115-ahtfd-2a01f70",
+   "start": 44048240,
+   "end": 44048381,
+   "bytes": 141,
+   "label": "anyhow 1.0.86 error::object_drop_front::<TryFromIntError> (ErrorVTable 0x6444ca8 slot 4, object_drop_rest): same body as object_drop because TryFromIntError is zero-sized",
+   "source_symbol": "_ZN6anyhow5error17object_drop_front17h9df74d11450e52eeE",
+   "source_offset": 141,
+   "source_body_sha256": "62cc2b300e313e892b2a64a6f72cfd3298fc6a5e4c888e8a8ac310fde945baae",
+   "target_body_sha256": "b3f291f5ac98927065a4c801a287d4fa1c0b7a56ee0546002eace98dfad6fdb2",
+   "relocation_qualified": true,
+   "raw_equal": false,
+   "relocations": [
+    {
+     "offset": 35,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 60,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 83,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 90,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 97,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 108,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 129,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 137,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "control_bytes": 72,
+   "control_body_sha256": "69ccf648661e4b77723f079290449ac5cefd46f8bdefcd61baed0fc2e0ce99ca"
+  }
+ ]
+}
