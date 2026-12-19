@@ -1,26 +1,27 @@
+$ make fde-index
 $ python3 collect.py
 RE-010-node115-selection-collectors verify exit 0 objects 234
 RE-010-i3924-action-dispatch-admission-keys-wave1 verify exit 0 objects 1
 RE-010-node115-asset-key-try-fold verify exit 0 objects 220
 RE-010-node115-router-request-wrappers verify exit 0 objects 210
-RE-010-node115-batch-and-link-handlers verify exit 0 objects 0
+RE-010-node115-batch-and-link-handlers verify exit 0 objects 267
 RE-010-i3924-action-dispatch-perp-coin-parsers-wave4 verify exit 0 objects 27
-RE-010-node115-class-gated-wrappers verify exit 0 objects 0
+RE-010-node115-class-gated-wrappers verify exit 0 objects 212
 RE-010-node115-evm-handlers verify exit 1 objects 34
-RE-010-node115-recording-copies-3 verify exit 0 objects 0
+RE-010-node115-recording-copies-3 verify exit 0 objects 307
 RE-010-node115-user-abstraction verify exit 1 objects 34
-RE-010-node115-request-builders verify exit 0 objects 0
-RE-010-node115-recording-copies verify exit 0 objects 0
+RE-010-node115-request-builders verify exit 0 objects 207
+RE-010-node115-recording-copies verify exit 0 objects 448
 RE-010-node115-limit-handlers verify exit 0 objects 8
-RE-010-node115-option-and-vote-handlers verify exit 0 objects 0
-RE-010-node115-forward-and-amount-handlers verify exit 0 objects 0
-RE-010-node115-order-batch-and-validator-vote verify exit 0 objects 0
-RE-010-node115-request-wrappers-2 verify exit 0 objects 0
+RE-010-node115-option-and-vote-handlers verify exit 0 objects 264
+RE-010-node115-forward-and-amount-handlers verify exit 0 objects 408
+RE-010-node115-order-batch-and-validator-vote verify exit 0 objects 225
+RE-010-node115-request-wrappers-2 verify exit 0 objects 212
 RE-010-node115-signer-and-transfer-handlers verify exit 1 objects 34
 RE-010-node115-timed-recording-routers-and-admission verify exit 0 objects 35
 RE-010-node115-callers-and-handler-twins-wave3 verify exit 0 objects 76
 RE-010-node115-result-wrap-handlers verify exit 0 objects 8
-RE-010-node115-event-log-callers verify exit 0 objects 0
+RE-010-node115-event-log-callers verify exit 0 objects 435
 RE-010-node115-gossip-bid-validate verify exit 0 objects 0
 RE-010-node115-reserve-weight-handlers verify exit 0 objects 8
 RE-010-node115-single-order-handlers verify exit 1 objects 34
@@ -31,7 +32,7 @@ RE-010-node115-margin-handlers verify exit 0 objects 12
 RE-010-node115-zero-set-direct verify exit 0 objects 18
 RE-010-node115-user-entry-handlers verify exit 0 objects 26
 RE-010-node115-zero-set-handlers verify exit 0 objects 18
-RE-010-node115-recording-copies-2 verify exit 0 objects 0
+RE-010-node115-recording-copies-2 verify exit 0 objects 251
 RE-010-node115-dispatch-high-system-spot-send verify exit 1 objects 0
 RE-010-node115-dispatch-high-spot-user verify exit 0 objects 0
 RE-010-node115-selector-limits verify exit 0 objects 1
@@ -39,15 +40,15 @@ RE-010-node115-fallible-handlers verify exit 1 objects 17
 RE-010-node115-venue-name-handlers verify exit 0 objects 12
 RE-010-node115-pair-clone-handlers verify exit 0 objects 12
 RE-010-node115-dispatch-low-vault-scope verify exit 1 objects 372
-RE-010-node115-gated-transfer-handler verify exit 0 objects 0
+RE-010-node115-gated-transfer-handler verify exit 0 objects 196
 RE-010-node115-token-keys-58693a0 verify exit 0 objects 51
 RE-010-node115-asset-keys-285c210 verify exit 0 objects 51
-RE-010-node115-vote-event-handlers verify exit 0 objects 0
+RE-010-node115-vote-event-handlers verify exit 0 objects 456
 RE-010-node115-dispatch-switches verify exit 0 objects 1
 RE-010-node115-fixed-range-42009d0 verify exit 0 objects 12
 RE-010-node115-special-addresses verify exit 0 objects 7
 RE-010-i3924-delayed-action-rmp-serialize verify exit 1 objects 377
-RE-010-i3924-event-unwind verify exit 1 objects 0
+RE-010-i3924-event-unwind verify exit 0 objects 2
 RE-010-node115-name-stamp-532ebc0 verify exit 0 objects 14
 RE-010-node115-name-length-5342d80 verify exit 0 objects 14
 RE-010-node115-timed-router-second-instance verify exit 0 objects 3
@@ -59,67 +60,67 @@ RE-010-node115-selection-collectors functions 3707 bound 2638 new_windows 1611 n
 RE-010-i3924-action-dispatch-admission-keys-wave1 functions 9 bound 4 new_windows 23 new_equal 23
 RE-010-node115-asset-key-try-fold functions 3639 bound 2614 new_windows 189 new_equal 194
 RE-010-node115-router-request-wrappers functions 3509 bound 2562 new_windows 50 new_equal 42
-RE-010-node115-batch-and-link-handlers functions 0 bound 0 new_windows 0 new_equal 0
-RE-010-i3924-action-dispatch-perp-coin-parsers-wave4 functions 503 bound 360 new_windows 1862 new_equal 1858
-RE-010-node115-class-gated-wrappers functions 0 bound 0 new_windows 0 new_equal 0
+RE-010-node115-batch-and-link-handlers functions 4277 bound 2614 new_windows 66 new_equal 66
+RE-010-i3924-action-dispatch-perp-coin-parsers-wave4 functions 503 bound 360 new_windows 1870 new_equal 1866
+RE-010-node115-class-gated-wrappers functions 3493 bound 2559 new_windows 20 new_equal 20
 RE-010-node115-evm-handlers functions 176 bound 64 new_windows 41 new_equal 39
-RE-010-node115-recording-copies-3 functions 0 bound 0 new_windows 0 new_equal 0
-RE-010-node115-user-abstraction functions 160 bound 64 new_windows 14 new_equal 14
-RE-010-node115-request-builders functions 0 bound 0 new_windows 0 new_equal 0
-RE-010-node115-recording-copies functions 0 bound 0 new_windows 0 new_equal 0
+RE-010-node115-recording-copies-3 functions 3999 bound 2738 new_windows 176 new_equal 175
+RE-010-node115-user-abstraction functions 160 bound 64 new_windows 0 new_equal 0
+RE-010-node115-request-builders functions 3453 bound 2550 new_windows 11 new_equal 11
+RE-010-node115-recording-copies functions 7119 bound 5143 new_windows 16 new_equal 24
 RE-010-node115-limit-handlers functions 22 bound 14 new_windows 0 new_equal 0
-RE-010-node115-option-and-vote-handlers functions 0 bound 0 new_windows 0 new_equal 0
-RE-010-node115-forward-and-amount-handlers functions 0 bound 0 new_windows 0 new_equal 0
-RE-010-node115-order-batch-and-validator-vote functions 0 bound 0 new_windows 0 new_equal 0
-RE-010-node115-request-wrappers-2 functions 0 bound 0 new_windows 0 new_equal 0
-RE-010-node115-signer-and-transfer-handlers functions 174 bound 68 new_windows 132 new_equal 132
+RE-010-node115-option-and-vote-handlers functions 4170 bound 2682 new_windows 154 new_equal 146
+RE-010-node115-forward-and-amount-handlers functions 6549 bound 5301 new_windows 110 new_equal 111
+RE-010-node115-order-batch-and-validator-vote functions 3826 bound 2569 new_windows 10 new_equal 7
+RE-010-node115-request-wrappers-2 functions 3523 bound 2560 new_windows 5 new_equal 4
+RE-010-node115-signer-and-transfer-handlers functions 174 bound 68 new_windows 0 new_equal 0
 RE-010-node115-timed-recording-routers-and-admission functions 347 bound 33 new_windows 13 new_equal 6
-RE-010-node115-callers-and-handler-twins-wave3 functions 268 bound 117 new_windows 82 new_equal 75
+RE-010-node115-callers-and-handler-twins-wave3 functions 268 bound 117 new_windows 75 new_equal 68
 RE-010-node115-result-wrap-handlers functions 24 bound 14 new_windows 3 new_equal 3
-RE-010-node115-event-log-callers functions 0 bound 0 new_windows 0 new_equal 0
+RE-010-node115-event-log-callers functions 6550 bound 5340 new_windows 89 new_equal 86
 RE-010-node115-gossip-bid-validate functions 0 bound 0 new_windows 0 new_equal 0
 RE-010-node115-reserve-weight-handlers functions 18 bound 12 new_windows 0 new_equal 0
-RE-010-node115-single-order-handlers functions 160 bound 54 new_windows 5 new_equal 5
+RE-010-node115-single-order-handlers functions 160 bound 54 new_windows 0 new_equal 0
 RE-010-node115-approve-agent-entry functions 1395 bound 1005 new_windows 11 new_equal 7
 RE-010-node115-transfer-handlers functions 46 bound 22 new_windows 2 new_equal 0
-RE-010-node115-empty-key-handlers functions 85 bound 32 new_windows 17 new_equal 16
+RE-010-node115-empty-key-handlers functions 85 bound 32 new_windows 0 new_equal 0
 RE-010-node115-margin-handlers functions 38 bound 16 new_windows 4 new_equal 4
 RE-010-node115-zero-set-direct functions 54 bound 28 new_windows 28 new_equal 14
 RE-010-node115-user-entry-handlers functions 72 bound 28 new_windows 13 new_equal 13
 RE-010-node115-zero-set-handlers functions 52 bound 20 new_windows 3 new_equal 0
-RE-010-node115-recording-copies-2 functions 0 bound 0 new_windows 0 new_equal 0
+RE-010-node115-recording-copies-2 functions 3657 bound 2596 new_windows 8 new_equal 10
 RE-010-node115-dispatch-high-system-spot-send functions 0 bound 0 new_windows 0 new_equal 0
 RE-010-node115-dispatch-high-spot-user functions 0 bound 0 new_windows 0 new_equal 0
 RE-010-node115-selector-limits functions 8 bound 4 new_windows 15 new_equal 9
-RE-010-node115-fallible-handlers functions 105 bound 40 new_windows 22 new_equal 20
+RE-010-node115-fallible-handlers functions 105 bound 40 new_windows 13 new_equal 13
 RE-010-node115-venue-name-handlers functions 52 bound 32 new_windows 3 new_equal 3
 RE-010-node115-pair-clone-handlers functions 40 bound 30 new_windows 9 new_equal 9
 RE-010-node115-dispatch-low-vault-scope functions 6786 bound 5016 new_windows 0 new_equal 0
-RE-010-node115-gated-transfer-handler functions 0 bound 0 new_windows 0 new_equal 0
+RE-010-node115-gated-transfer-handler functions 3416 bound 2521 new_windows 1 new_equal 0
 RE-010-node115-token-keys-58693a0 functions 145 bound 48 new_windows 2 new_equal 2
 RE-010-node115-asset-keys-285c210 functions 159 bound 48 new_windows 2 new_equal 2
-RE-010-node115-vote-event-handlers functions 0 bound 0 new_windows 0 new_equal 0
+RE-010-node115-vote-event-handlers functions 6729 bound 5412 new_windows 0 new_equal 0
 RE-010-node115-dispatch-switches functions 275 bound 5 new_windows 1 new_equal 0
 RE-010-node115-fixed-range-42009d0 functions 16 bound 10 new_windows 1 new_equal 1
 RE-010-node115-special-addresses functions 10 bound 6 new_windows 2 new_equal 1
-RE-010-i3924-delayed-action-rmp-serialize functions 17599 bound 3436 new_windows 281 new_equal 272
-RE-010-i3924-event-unwind functions 0 bound 0 new_windows 0 new_equal 0
+RE-010-i3924-delayed-action-rmp-serialize functions 17599 bound 3436 new_windows 169 new_equal 158
+RE-010-i3924-event-unwind functions 2 bound 2 new_windows 0 new_equal 0
 RE-010-node115-name-stamp-532ebc0 functions 30 bound 18 new_windows 1 new_equal 1
 RE-010-node115-name-length-5342d80 functions 30 bound 18 new_windows 1 new_equal 1
 RE-010-node115-timed-router-second-instance functions 831 bound 19 new_windows 3 new_equal 0
 RE-010-node115-dispatch-high-preflight-drop functions 0 bound 0 new_windows 0 new_equal 0
-RE-010-node115-link-pair-58c06e0 functions 30 bound 18 new_windows 1 new_equal 1
+RE-010-node115-link-pair-58c06e0 functions 30 bound 18 new_windows 0 new_equal 0
 RE-010-node115-dispatch-high-timed-evm-guard functions 0 bound 0 new_windows 0 new_equal 0
 RE-010-node115-dispatch-high-spot-send-drop functions 0 bound 0 new_windows 0 new_equal 0
-exported 233 action-dispatch windows
+exported 332 action-dispatch windows
 $ python3 ledger.py --refresh
 windows 733 bytes 696755
 status call-site-ranges 1 bytes 4297
 status cfa-and-table 2 bytes 5328
-status equal 478 bytes 565457
-status open 228 bytes 103584
-status padding 24 bytes 18089
-source - 228 bytes 103584
+status equal 564 bytes 602416
+status open 135 bytes 62833
+status padding 31 bytes 21881
+source - 135 bytes 62833
 source RE-002-node115-unwind-comparison 46 bytes 37726
 source RE-010-node115-dispatch-unwind 83 bytes 113559
 source RE-010-node115-wrapper-unwind 180 bytes 371988
@@ -129,44 +130,51 @@ source collect.py:RE-010-i3924-delayed-action-rmp-serialize 2 bytes 1021
 source collect.py:RE-010-node115-approve-agent-entry 3 bytes 3330
 source collect.py:RE-010-node115-asset-key-try-fold 15 bytes 6663
 source collect.py:RE-010-node115-asset-keys-285c210 2 bytes 450
+source collect.py:RE-010-node115-batch-and-link-handlers 10 bytes 4019
 source collect.py:RE-010-node115-callers-and-handler-twins-wave3 5 bytes 5845
-source collect.py:RE-010-node115-empty-key-handlers 6 bytes 888
+source collect.py:RE-010-node115-class-gated-wrappers 16 bytes 6466
+source collect.py:RE-010-node115-event-log-callers 6 bytes 2537
 source collect.py:RE-010-node115-evm-handlers 10 bytes 1495
 source collect.py:RE-010-node115-fallible-handlers 2 bytes 258
 source collect.py:RE-010-node115-fixed-range-42009d0 1 bytes 126
-source collect.py:RE-010-node115-link-pair-58c06e0 1 bytes 232
+source collect.py:RE-010-node115-forward-and-amount-handlers 6 bytes 3816
+source collect.py:RE-010-node115-gated-transfer-handler 1 bytes 495
 source collect.py:RE-010-node115-margin-handlers 4 bytes 1346
 source collect.py:RE-010-node115-name-length-5342d80 1 bytes 173
 source collect.py:RE-010-node115-name-stamp-532ebc0 1 bytes 181
+source collect.py:RE-010-node115-option-and-vote-handlers 6 bytes 3234
+source collect.py:RE-010-node115-order-batch-and-validator-vote 6 bytes 4590
 source collect.py:RE-010-node115-pair-clone-handlers 3 bytes 1263
+source collect.py:RE-010-node115-recording-copies 16 bytes 4409
+source collect.py:RE-010-node115-recording-copies-2 6 bytes 2515
+source collect.py:RE-010-node115-recording-copies-3 38 bytes 11999
+source collect.py:RE-010-node115-request-builders 9 bytes 4317
+source collect.py:RE-010-node115-request-wrappers-2 5 bytes 1629
 source collect.py:RE-010-node115-result-wrap-handlers 3 bytes 624
 source collect.py:RE-010-node115-router-request-wrappers 23 bytes 4641
 source collect.py:RE-010-node115-selection-collectors 18 bytes 6313
 source collect.py:RE-010-node115-selector-limits 15 bytes 1521
-source collect.py:RE-010-node115-signer-and-transfer-handlers 9 bytes 2250
-source collect.py:RE-010-node115-single-order-handlers 5 bytes 1458
 source collect.py:RE-010-node115-special-addresses 2 bytes 1515
 source collect.py:RE-010-node115-timed-recording-routers-and-admission 5 bytes 8307
 source collect.py:RE-010-node115-timed-router-second-instance 1 bytes 4297
 source collect.py:RE-010-node115-token-keys-58693a0 2 bytes 166
 source collect.py:RE-010-node115-transfer-handlers 2 bytes 773
-source collect.py:RE-010-node115-user-abstraction 11 bytes 4447
 source collect.py:RE-010-node115-user-entry-handlers 3 bytes 1602
 source collect.py:RE-010-node115-venue-name-handlers 3 bytes 1398
 source collect.py:RE-010-node115-zero-set-direct 3 bytes 387
 source collect.py:RE-010-node115-zero-set-handlers 3 bytes 315
-open no-record 79 bytes 44413
-open not-built 149 bytes 59171
+open no-record 78 bytes 44365
+open not-built 57 bytes 18468
 registry drift since ledger: added 0 removed 0
 ledger.py: OK
 $ python3 ledger.py
 windows 733 bytes 696755
 status call-site-ranges 1 bytes 4297
 status cfa-and-table 2 bytes 5328
-status equal 478 bytes 565457
-status open 228 bytes 103584
-status padding 24 bytes 18089
-source - 228 bytes 103584
+status equal 564 bytes 602416
+status open 135 bytes 62833
+status padding 31 bytes 21881
+source - 135 bytes 62833
 source RE-002-node115-unwind-comparison 46 bytes 37726
 source RE-010-node115-dispatch-unwind 83 bytes 113559
 source RE-010-node115-wrapper-unwind 180 bytes 371988
@@ -176,34 +184,41 @@ source collect.py:RE-010-i3924-delayed-action-rmp-serialize 2 bytes 1021
 source collect.py:RE-010-node115-approve-agent-entry 3 bytes 3330
 source collect.py:RE-010-node115-asset-key-try-fold 15 bytes 6663
 source collect.py:RE-010-node115-asset-keys-285c210 2 bytes 450
+source collect.py:RE-010-node115-batch-and-link-handlers 10 bytes 4019
 source collect.py:RE-010-node115-callers-and-handler-twins-wave3 5 bytes 5845
-source collect.py:RE-010-node115-empty-key-handlers 6 bytes 888
+source collect.py:RE-010-node115-class-gated-wrappers 16 bytes 6466
+source collect.py:RE-010-node115-event-log-callers 6 bytes 2537
 source collect.py:RE-010-node115-evm-handlers 10 bytes 1495
 source collect.py:RE-010-node115-fallible-handlers 2 bytes 258
 source collect.py:RE-010-node115-fixed-range-42009d0 1 bytes 126
-source collect.py:RE-010-node115-link-pair-58c06e0 1 bytes 232
+source collect.py:RE-010-node115-forward-and-amount-handlers 6 bytes 3816
+source collect.py:RE-010-node115-gated-transfer-handler 1 bytes 495
 source collect.py:RE-010-node115-margin-handlers 4 bytes 1346
 source collect.py:RE-010-node115-name-length-5342d80 1 bytes 173
 source collect.py:RE-010-node115-name-stamp-532ebc0 1 bytes 181
+source collect.py:RE-010-node115-option-and-vote-handlers 6 bytes 3234
+source collect.py:RE-010-node115-order-batch-and-validator-vote 6 bytes 4590
 source collect.py:RE-010-node115-pair-clone-handlers 3 bytes 1263
+source collect.py:RE-010-node115-recording-copies 16 bytes 4409
+source collect.py:RE-010-node115-recording-copies-2 6 bytes 2515
+source collect.py:RE-010-node115-recording-copies-3 38 bytes 11999
+source collect.py:RE-010-node115-request-builders 9 bytes 4317
+source collect.py:RE-010-node115-request-wrappers-2 5 bytes 1629
 source collect.py:RE-010-node115-result-wrap-handlers 3 bytes 624
 source collect.py:RE-010-node115-router-request-wrappers 23 bytes 4641
 source collect.py:RE-010-node115-selection-collectors 18 bytes 6313
 source collect.py:RE-010-node115-selector-limits 15 bytes 1521
-source collect.py:RE-010-node115-signer-and-transfer-handlers 9 bytes 2250
-source collect.py:RE-010-node115-single-order-handlers 5 bytes 1458
 source collect.py:RE-010-node115-special-addresses 2 bytes 1515
 source collect.py:RE-010-node115-timed-recording-routers-and-admission 5 bytes 8307
 source collect.py:RE-010-node115-timed-router-second-instance 1 bytes 4297
 source collect.py:RE-010-node115-token-keys-58693a0 2 bytes 166
 source collect.py:RE-010-node115-transfer-handlers 2 bytes 773
-source collect.py:RE-010-node115-user-abstraction 11 bytes 4447
 source collect.py:RE-010-node115-user-entry-handlers 3 bytes 1602
 source collect.py:RE-010-node115-venue-name-handlers 3 bytes 1398
 source collect.py:RE-010-node115-zero-set-direct 3 bytes 387
 source collect.py:RE-010-node115-zero-set-handlers 3 bytes 315
-open no-record 79 bytes 44413
-open not-built 149 bytes 59171
+open no-record 78 bytes 44365
+open not-built 57 bytes 18468
 registry drift since ledger: added 0 removed 0
 ledger.py: OK
 $ for p in evm-handlers signer-and-transfer-handlers user-abstraction single-order-handlers; do (cd ../RE-010-node115-$p && python3 verify.py --rebuild --write; git diff -U0 . | grep '^[-+] ' | wc -l; git diff -U0 . | grep '^[-+] ' | grep -v '[.]llvm[.][0-9]' | wc -l; git checkout -- .); done
