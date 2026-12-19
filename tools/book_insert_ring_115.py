@@ -83,6 +83,8 @@ class Image:
     """Section, relocation and FDE views of one ELF byte string, through the shared parsers."""
 
     def __init__(self, blob):
+        if type(blob) is not bytes:
+            raise ValueError('image requires exact bytes blob')
         self.blob = blob
         self.sections = sections(blob)
         # SHT_NOBITS sections have no file bytes, so they never resolve an address.
@@ -97,18 +99,24 @@ class Image:
         self.starts = sorted(ends)
 
     def offset(self, va):
+        if type(va) is not int:
+            raise ValueError('offset lookup requires an exact int va')
         for section in self.mapped:
             if section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
         raise EvidenceError("address outside file-backed sections: %#x" % va)
 
     def fde(self, va):
+        if type(va) is not int:
+            raise ValueError('FDE lookup requires an exact int va')
         index = bisect.bisect_right(self.starts, va) - 1
         if index < 0 or va >= self.fde_ends[self.starts[index]]:
             raise EvidenceError("address outside every FDE: %#x" % va)
         return self.starts[index], self.fde_ends[self.starts[index]]
 
     def exact_fde(self, va):
+        if type(va) is not int:
+            raise ValueError('exact FDE lookup requires an exact int va')
         start, end = self.fde(va)
         if start != va:
             raise EvidenceError("not an FDE start: %#x" % va)
@@ -126,6 +134,8 @@ class Image:
             yield slot, info & 0xFFFFFFFF, addend, info >> 32
 
     def location(self, slot, relative):
+        if type(slot) is not int or type(relative) is not dict:
+            raise ValueError('location decode requires exact int slot and dict relative')
         """Decode one Location record; the path is kept only below the crate or std root."""
         size, line, column = struct.unpack_from("<QII", self.blob, self.offset(slot) + 8)
         start = self.offset(relative[slot])
@@ -146,10 +156,14 @@ def load_image(path=BINARY, expected=SHA256):
 
 
 def to_float(bits):
+    if type(bits) is not int:
+        raise ValueError('to_float requires exact int bits')
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
 def to_bits(value):
+    if type(value) is not float:
+        raise ValueError('to_bits requires an exact float value')
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -864,6 +878,8 @@ COPY_FILL = 0xA5
 
 def lcg(variant):
     """A small fixed generator so the sampled cases are the same on every run."""
+    if type(variant) is not int:
+        raise ValueError('lcg requires an exact int variant')
     state = (variant * 0x9E3779B97F4A7C15 + 0x1234567) & MASK[8]
     while True:
         state = (state * 6364136223846793005 + 1442695040888963407) & MASK[8]
@@ -871,10 +887,14 @@ def lcg(variant):
 
 
 def order_bytes(seed):
+    if type(seed) is not int:
+        raise ValueError('order bytes require an exact int seed')
     return bytes((seed * 31 + at * 7 + 5) & 0xFF for at in range(ORDER_SIZE))
 
 
 def ring_slot(slot):
+    if type(slot) is not int:
+        raise ValueError('ring slot requires an exact int slot')
     return bytes((slot * 29 + at * 7 + 3) & 0xFF for at in range(ELEMENT_SIZE))
 
 
@@ -1312,10 +1332,14 @@ def twin_differences(image):
 
 
 def table(rows):
+    if type(rows) is not list:
+        raise ValueError('table requires an exact list of rows')
     return "".join("\t".join(str(cell) for cell in row) + "\n" for row in rows)
 
 
 def tsv_cell(value):
+    if type(value) is not str:
+        raise ValueError('tsv cell requires an exact str value')
     return str(value).replace("\t", " ").replace("\n", " ")
 
 
