@@ -1,0 +1,121 @@
+RE-005 #3907 | serialization | static Linux x86-64 node #115 comparison
+Upstream base 1ec1bfc5f6fec5606eddc98d82068341297a706e
+Ubuntu 24.04 (WSL2)
+5.15.167.4-microsoft-standard-WSL2 x86_64
+Python 3.12.3
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU ar (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+2289a9a5a9f2553d40e365c5ed91397cc31392b9c1990e098729ec028ae9fd4d  src/net-utils/Cargo.lock
+0fd73a98398c790cf24dc333645e69dc183e1d997f7a3c8d95a83825591ece6f  src/net-utils/src/gossip/greeting.rs
+78a3352d27cea656c234c04656d846ee7ddfa31b4011b072e61ba5a71040f066  src/bincode-fork/src/error.rs
+da847ad4eb3176b2022c9c25e966ba821c6956838757f0b22c5dc8b2dd067935  research/work-items/RE-001-i11360-w14n7-greeting-growth/vectors.txt
+
+$ python3 -B research/work-items/RE-005-i3907-greeting-writer-rebuild-attempt/rebuild.py
+22 builds, lengths [184, 203, 209, 211, 257, 263, 312, 315], 0 reproduce the 248-byte target 0x2cd8270
+
+$ python3 -B -u research/work-items/RE-005-i3907-tcp-greeting-writer/verify.py
+RE-005 #3907 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+120 appends and codec checks passed, spare 0..4: [24, 24, 24, 24, 24]
+0x231e050..0x231e0de: raw 130/142, placed 142/142, unwind equal, 3 relocations
+0x2cd8270..0x2cd8368: raw 236/248, placed 248/248, unwind equal, 3 relocations
+120 appends and codec checks passed, spare 0..4: [24, 24, 24, 24, 24]
+0x231e050..0x231e0de: raw 130/142, placed 142/142, unwind equal, 3 relocations
+0x2cd8270..0x2cd8368: raw 236/248, placed 248/248, unwind equal, 3 relocations
+Two builds agree. Registered candidate: 3592324458d210970fe4ac55cf3a982db80d3dec3789f9a7f5b2b5745c9e0a7e
+finish_grow (outside comparison): {'local_length': 175, 'target_length': 233}
+Cargo warnings from vendored dependencies (local paths omitted):
+     18 warning: hiding a lifetime that's elided elsewhere is confusing
+      2 warning: unexpected `cfg` condition value: `bench`
+
+$ python3 -B tools/run_tests.py tests --only test_tcp_greeting_writer_115.py
+120 appends and codec checks passed, spare 0..4: [24, 24, 24, 24, 24]
+test_registered_bytes (test_tcp_greeting_writer_115.GreetingWriter.test_registered_bytes) ... ok
+test_reserve_and_unwind (test_tcp_greeting_writer_115.GreetingWriter.test_reserve_and_unwind) ... ok
+test_writer_bytes (test_tcp_greeting_writer_115.GreetingWriter.test_writer_bytes) ... ok
+test_writer_relocations (test_tcp_greeting_writer_115.GreetingWriter.test_writer_relocations) ... ok
+test_wrong_reserve_symbol (test_tcp_greeting_writer_115.GreetingWriter.test_wrong_reserve_symbol) ... ok
+Ran 5 tests in 7.528s
+OK
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+$ objdump -d -M intel --start-address=0x2cd8270 --stop-address=0x2cd8368 artifacts/node/115/hl-node
+Instruction rows only. Addresses are ELF VAs. Nearest-symbol annotations omitted.
+ 2cd8270:	55                   	push   rbp
+ 2cd8271:	41 57                	push   r15
+ 2cd8273:	41 56                	push   r14
+ 2cd8275:	53                   	push   rbx
+ 2cd8276:	50                   	push   rax
+ 2cd8277:	48 89 f8             	mov    rax,rdi
+ 2cd827a:	48 8b 1e             	mov    rbx,QWORD PTR [rsi]
+ 2cd827d:	0f b6 2b             	movzx  ebp,BYTE PTR [rbx]
+ 2cd8280:	48 8b 72 20          	mov    rsi,QWORD PTR [rdx+0x20]
+ 2cd8284:	48 39 72 10          	cmp    QWORD PTR [rdx+0x10],rsi
+ 2cd8288:	74 48                	je     2cd82d2
+ 2cd828a:	48 8b 4a 18          	mov    rcx,QWORD PTR [rdx+0x18]
+ 2cd828e:	40 88 2c 31          	mov    BYTE PTR [rcx+rsi*1],bpl
+ 2cd8292:	48 ff c6             	inc    rsi
+ 2cd8295:	48 89 72 20          	mov    QWORD PTR [rdx+0x20],rsi
+ 2cd8299:	0f b6 5b 01          	movzx  ebx,BYTE PTR [rbx+0x1]
+ 2cd829d:	4c 8b 4a 10          	mov    r9,QWORD PTR [rdx+0x10]
+ 2cd82a1:	49 39 f1             	cmp    r9,rsi
+ 2cd82a4:	74 57                	je     2cd82fd
+ 2cd82a6:	88 1c 31             	mov    BYTE PTR [rcx+rsi*1],bl
+ 2cd82a9:	48 ff c6             	inc    rsi
+ 2cd82ac:	48 89 72 20          	mov    QWORD PTR [rdx+0x20],rsi
+ 2cd82b0:	49 39 f1             	cmp    r9,rsi
+ 2cd82b3:	74 7e                	je     2cd8333
+ 2cd82b5:	c6 04 31 00          	mov    BYTE PTR [rcx+rsi*1],0x0
+ 2cd82b9:	48 ff c6             	inc    rsi
+ 2cd82bc:	48 89 72 20          	mov    QWORD PTR [rdx+0x20],rsi
+ 2cd82c0:	48 c7 00 08 00 00 00 	mov    QWORD PTR [rax],0x8
+ 2cd82c7:	48 83 c4 08          	add    rsp,0x8
+ 2cd82cb:	5b                   	pop    rbx
+ 2cd82cc:	41 5e                	pop    r14
+ 2cd82ce:	41 5f                	pop    r15
+ 2cd82d0:	5d                   	pop    rbp
+ 2cd82d1:	c3                   	ret
+ 2cd82d2:	48 8d 7a 10          	lea    rdi,[rdx+0x10]
+ 2cd82d6:	49 89 d6             	mov    r14,rdx
+ 2cd82d9:	ba 01 00 00 00       	mov    edx,0x1
+ 2cd82de:	b9 01 00 00 00       	mov    ecx,0x1
+ 2cd82e3:	41 b8 01 00 00 00    	mov    r8d,0x1
+ 2cd82e9:	49 89 c7             	mov    r15,rax
+ 2cd82ec:	e8 5f 5d 64 ff       	call   231e050
+ 2cd82f1:	4c 89 f8             	mov    rax,r15
+ 2cd82f4:	4c 89 f2             	mov    rdx,r14
+ 2cd82f7:	49 8b 76 20          	mov    rsi,QWORD PTR [r14+0x20]
+ 2cd82fb:	eb 8d                	jmp    2cd828a
+ 2cd82fd:	48 8d 7a 10          	lea    rdi,[rdx+0x10]
+ 2cd8301:	49 89 d6             	mov    r14,rdx
+ 2cd8304:	ba 01 00 00 00       	mov    edx,0x1
+ 2cd8309:	b9 01 00 00 00       	mov    ecx,0x1
+ 2cd830e:	41 b8 01 00 00 00    	mov    r8d,0x1
+ 2cd8314:	49 89 c7             	mov    r15,rax
+ 2cd8317:	e8 34 5d 64 ff       	call   231e050
+ 2cd831c:	4c 89 f8             	mov    rax,r15
+ 2cd831f:	4c 89 f2             	mov    rdx,r14
+ 2cd8322:	49 8b 76 20          	mov    rsi,QWORD PTR [r14+0x20]
+ 2cd8326:	4d 8b 4e 10          	mov    r9,QWORD PTR [r14+0x10]
+ 2cd832a:	49 8b 4e 18          	mov    rcx,QWORD PTR [r14+0x18]
+ 2cd832e:	e9 73 ff ff ff       	jmp    2cd82a6
+ 2cd8333:	48 8d 7a 10          	lea    rdi,[rdx+0x10]
+ 2cd8337:	48 89 d3             	mov    rbx,rdx
+ 2cd833a:	ba 01 00 00 00       	mov    edx,0x1
+ 2cd833f:	b9 01 00 00 00       	mov    ecx,0x1
+ 2cd8344:	41 b8 01 00 00 00    	mov    r8d,0x1
+ 2cd834a:	4c 89 ce             	mov    rsi,r9
+ 2cd834d:	49 89 c6             	mov    r14,rax
+ 2cd8350:	e8 fb 5c 64 ff       	call   231e050
+ 2cd8355:	4c 89 f0             	mov    rax,r14
+ 2cd8358:	48 89 da             	mov    rdx,rbx
+ 2cd835b:	48 8b 4b 18          	mov    rcx,QWORD PTR [rbx+0x18]
+ 2cd835f:	48 8b 73 20          	mov    rsi,QWORD PTR [rbx+0x20]
+ 2cd8363:	e9 4d ff ff ff       	jmp    2cd82b5
