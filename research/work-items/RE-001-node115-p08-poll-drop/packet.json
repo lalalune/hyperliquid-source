@@ -1,0 +1,16 @@
+{
+ "id_prefix": "node115-p08-poll-drop-",
+ "shard": "research/byte-windows/rust-core-p08-poll-drop.json",
+ "source_kind": "Rust 1.95.0 standard-library generic instantiated for a layout-equivalent probe type",
+ "min_bytes": 10,
+ "symbol": "",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x562d700": {
+   "instance": "core::ptr::drop_in_place::<Poll<Result<Result<Vec<[u8; 20]>, E>, JoinError>>>, E with the anyhow::Error thin-pointer representation, JoinError with the tokio Cancelled/Panic(Box<dyn Any + Send>) repr and NonZeroU64 id (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  }
+ }
+}
