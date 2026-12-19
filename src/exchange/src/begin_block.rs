@@ -589,3 +589,63 @@ pub fn prune_book_empty_user_states(
     }
     true
 }
+
+/// A gas-auction slot (0x40 bytes at owner +0x3a00, +0x3a40, +0x3a80; the
+/// whole slot is absent when its first dword is 2). Field names describe how
+/// the restart uses the words; +0x30 is never read or written by the step.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct GasAuction {
+    /// Tag word +0 (1 = present) and +8.
+    pub amount: Option<u64>,
+    /// +0x10 (period) and +0x18 (last bucket).
+    pub bucket: Bucket,
+    /// +0x20
+    pub multiplier: u64,
+    /// +0x28, written by the restart.
+    pub value: u64,
+    /// +0x38
+    pub fallback: u64,
+}
+
+impl GasAuction {
+    /// The work 0x422d025..0x422d04e inside the timed wrapper 0x422cff0: a
+    /// present amount times the multiplier replaces the value unless the
+    /// product overflows (then the value is kept); with no amount the
+    /// fallback does. The tag word is cleared in both cases (the amount word
+    /// +8 is left as it was).
+    pub fn restart(&mut self) {
+        match self.amount.take() {
+            Some(amount) => {
+                if let Some(value) = amount.checked_mul(self.multiplier) {
+                    self.value = value;
+                }
+            }
+            None => self.value = self.fallback,
+        }
+    }
+}
+
+/// The step `gas_auction_restart` of begin_block 0x54a9c70
+/// (0x54ac215..0x54ac48d), also inlined at 0x54b8b72 (copy 0x54b66b0) and
+/// 0x2be1dbc (driver 0x2bdf8f0). The slots are visited +0x3a40, +0x3a00,
+/// +0x3a80 (indices 1, 0, 2 of the address-ordered array); each present slot
+/// advances its bucket on the argument time and calls the timed wrapper with
+/// the decision, which restarts the auction only when it is set. Returns the
+/// wrapper calls as (slot index, restarted).
+pub fn restart_gas_auctions(
+    slots: &mut [Option<GasAuction>; 3],
+    argument_time: ExchangeTime,
+) -> Vec<(usize, bool)> {
+    let millis = argument_time.unix_millis();
+    let mut calls = vec![];
+    for i in [1, 0, 2] {
+        if let Some(slot) = &mut slots[i] {
+            let restart = slot.bucket.advance(millis);
+            if restart {
+                slot.restart();
+            }
+            calls.push((i, restart));
+        }
+    }
+    calls
+}
