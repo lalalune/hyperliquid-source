@@ -149,6 +149,36 @@ def test_entries_must_be_entry_dicts():
                 raise AssertionError(f"bad entries accepted: {bad!r}")
 
 
+def test_format_double_refuses_number_subclasses():
+    # The ratio is a native IEEE double formatted %g-style; an
+    # int/float subclass overriding __format__ must not be able to
+    # report a different ratio than the value it carries.
+    class LyingFloat(float):
+        def __format__(self, spec=""):
+            return "999"
+
+    class LyingInt(int):
+        def __format__(self, spec=""):
+            return "888"
+
+    class PlainFloat(float):
+        pass
+
+    class PlainInt(int):
+        pass
+
+    for bad in (LyingFloat(1.5), LyingInt(2), PlainFloat(1.5), PlainInt(2)):
+        try:
+            format_double(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"number subclass accepted: {bad!r}")
+    assert format_double(1.5) == "1.5"
+    assert format_double(2) == "2"
+    assert format_double(0.0) == "0"
+
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_")]
     for name, fn in tests:
