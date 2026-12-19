@@ -225,6 +225,41 @@ def main():
         else:
             check("non-positive weak count refused untouched", False)
 
+    # Missing/malformed slots refuse cleanly instead of crashing raw.
+    tampered = PatternEntry("BasicStatistics")
+    del tampered.extra_patterns
+    try:
+        tampered.matches("Nope")
+    except ValueError:
+        check("deleted extra-pattern slot refused", True)
+    else:
+        check("deleted extra-pattern slot refused", False)
+    tampered = PatternEntry("BasicStatistics")
+    tampered.extra_patterns = [5]
+    try:
+        tampered.matches("Nope")
+    except ValueError:
+        check("malformed extra-pattern entry refused", True)
+    else:
+        check("malformed extra-pattern entry refused", False)
+    try:
+        CountedPtr(5, COUNTED_IMPL_VPTR)
+    except ValueError:
+        check("duck managed object refused", True)
+    else:
+        check("duck managed object refused", False)
+    reset_for_tests()
+    register_builtin_statistics()
+    from basic_stats_factory_115 import _default_library as _dl
+    _dl.get().factories_for("Statistics")[0].destroy()
+    try:
+        create_by_name("SomethingElse")
+    except ValueError:
+        check("destroyed factory refused", True)
+    else:
+        check("destroyed factory refused", False)
+    reset_for_tests()
+
     print()
     if FAILURES:
         print("FAILED: %d (%s)" % (len(FAILURES), ", ".join(FAILURES)))
