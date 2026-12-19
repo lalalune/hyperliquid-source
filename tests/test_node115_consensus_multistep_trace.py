@@ -29,7 +29,7 @@ class MultistepTrace(unittest.TestCase):
 
     def test_trace_properties(self):
         rows = {r[0]: r for r in (line.split("\t") for line in self.texts["trace.tsv"].splitlines()[1:])}
-        self.assertEqual(len(rows), 248)
+        self.assertEqual(len(rows), 292)
         # Equivocating certificates are reported against the first hash and never stored.
         self.assertTrue(rows["A04"][17].startswith("conflict:2:b2x:b2"))
         self.assertIn("2=b2", rows["A04"][9])
@@ -89,10 +89,27 @@ class MultistepTrace(unittest.TestCase):
         self.assertEqual((rows["G26"][17], rows["G26"][19]), ("proposer:10:1008", "4"))
         self.assertEqual((rows["G29"][16], rows["G29"][18], rows["G29"][19]),
                          ("1,0=b1,0=b2,0=b4t,1,0=b5,0=b6,0=b8x", "tree0:b9/9,b8x/8", "8"))
+        # Transactions (trace H): unknown hashes are recorded and stored; a hash in neither map
+        # stops the vote (reason 3); the second batch loop refuses a disallowed broadcaster (error
+        # tag 38), a used (broadcaster, nonce) (tag 39), a committed hash, an uncommitted
+        # ancestor's hash and more than 5,000,000 size words; the commit removes the committed
+        # batches, records hashes and nonces, drops expired unreferenced batches and aborts on a
+        # missing batch (reason 1).
+        self.assertIn("liner:store_block_unknown_tx_hashes;send:b2", rows["H06"][17])
+        self.assertEqual([rows[i][3] for i in ("H07", "H10", "H12", "H27", "H29", "H31", "H36", "H38", "H42")],
+                         ["vote", "tx_missing", "vote", "batch_refused", "batch_refused", "batch_refused",
+                          "batch_refused", "vote", "batch_refused"])
+        self.assertTrue(rows["H27"][17].endswith("drop_error:38;drop_set"))
+        self.assertTrue(rows["H29"][17].endswith("drop_error:39;drop_set"))
+        self.assertIn("gauge:1:4;gauge:2:1000", rows["H16"][17])
+        self.assertIn("hist:21:4.55;hist:21:10.05", rows["H16"][17])
+        self.assertIn("drop_batch:x1;liner:dropping_txs", rows["H16"][17])
+        self.assertEqual(rows["H16"][20], "first:x3/1,x2/1|committed:t2,u1,t1,t3|nonces:p/1=t1,p/2=t2,p/3=t3,p/4=u1")
+        self.assertTrue(rows["H19"][17].startswith("hash:0;free:80;request:1:") and rows["H19"][19] == "2")
 
     def test_controls_detected(self):
         controls = [line.split("\t") for line in self.texts["controls.tsv"].splitlines()[1:]]
-        self.assertEqual(len(controls), 31)
+        self.assertEqual(len(controls), 39)
         for row in controls:
             self.assertGreater(int(row[5]), 0, row[0])
 

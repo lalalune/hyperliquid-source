@@ -323,6 +323,18 @@ pub enum TryVoteOutcome<PE> {
     IncompleteAncestorChain([u8; 32]),
     BatchInUncommittedAncestor([u8; 32]),
     BatchExcludedByState([u8; 32]),
+    /// `0x2e0859d`/`0x2e085c7`: the batch's (broadcaster, nonce) is in state+0x128; the target
+    /// builds and drops ConsensusError tag 39 `AddTxDuplicateBroadcasterNonce`.
+    DuplicateBroadcasterNonce {
+        tx_hash: [u8; 32],
+        existing: [u8; 32],
+    },
+    /// `0x2e0860a`: `0x57bbfd0` refused the broadcaster (ConsensusError tag 38
+    /// `TxUnexpectedBroadcaster`, dropped).
+    UnexpectedBroadcaster {
+        tx_hash: [u8; 32],
+        broadcaster: Address,
+    },
     BlockPayloadTooLarge { total_bytes: u64 },
     MissingStakeSet { round: u64 },
     NotInActiveStakeSet,
@@ -359,7 +371,35 @@ pub struct HotStuffVoteState {
     pub last_committed_block_time: Option<PackedDateTime>,
     /// State+0xbb4: the clock reading of the last commit (histogram 0x14).
     pub last_commit_clock: Option<PackedDateTime>,
+    /// Attributes of a batch in either map that the vote's second batch loop and the commit read
+    /// (trace H of RE-008-node115-consensus-multistep-trace). A batch without them skips the
+    /// nonce and broadcaster checks (callers that model sizes only).
+    pub batch_meta: BTreeMap<[u8; 32], BatchMeta>,
+    /// Insertion order of `excluded_batches`: the committed-hash FIFO at state+0xb8 (its set at
+    /// +0xd8, limit 100,000 from the constructor 0x2e1b6b0 at 0x2e1c00d). The commit appends each
+    /// committed hash that is not yet present (`0x2cad330`).
+    pub committed_order: Vec<[u8; 32]>,
+    /// State+0x128 (FIFO at +0x108, limit 100,000 from 0x2e1c069): (broadcaster, nonce) of each
+    /// committed batch -> its hash (`0x2cad030`).
+    pub committed_nonces: BTreeMap<(Address, u64), [u8; 32]>,
+    /// The first address set of the broadcaster check `0x57bbfd0` (state+0x300): a batch whose
+    /// broadcaster is in it passes. The second set (+0x318, passing only some action kinds) and
+    /// the action fast path (+0x338 byte, action kind 0xdc) are not modeled: they hold nothing.
+    pub allowed_broadcasters: BTreeSet<Address>,
 }
+
+/// Batch value fields read on the transaction path: nonce (+0x18), broadcaster (+0x20) and, in the
+/// first map (state+0x280) only, the arrival time in the element's 16-byte prefix.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct BatchMeta {
+    pub nonce: u64,
+    pub broadcaster: Address,
+    pub arrival: Option<PackedDateTime>,
+}
+
+/// The commit drops a first-map batch whose arrival is more than 20 s (`.rodata 0x459b70`,
+/// read at `0x24c312f`) before the clock unless a pending block carries it (`0x24c3050`).
+pub const BATCH_EXPIRY_NANOS: i128 = 20_000_000_000;
 
 /// The vote queries the stake map before checking the timeout flag.
 /// A missing snapshot (tag 0x28) is distinct from a missing key.
@@ -827,7 +867,7 @@ impl HotStuffVoteState {
     }
 
     // Both availability (0x2e07db3) and charging (0x2e08156) use 0x2e1f740.
-    fn batch_size(&self, hash: &[u8; 32]) -> Option<&u64> {
+    pub(crate) fn batch_size(&self, hash: &[u8; 32]) -> Option<&u64> {
         self.local_tx_sizes
             .get(hash)
             .or_else(|| self.fallback_tx_sizes.get(hash))
@@ -945,19 +985,35 @@ impl HotStuffVoteState {
             }
         };
 
+        // The second batch loop 0x2e080b6..0x2e082ea, in the target's order (trace H of
+        // RE-008-node115-consensus-multistep-trace): the batch (0x2e08156), its (broadcaster,
+        // nonce) in state+0x128 (0x24c9aa0 or 0x243cac0), the broadcaster check 0x57bbfd0, the
+        // ancestor set (0x2e0821a) and the committed hashes at state+0xd8; then the charge.
         let mut total_bytes = 0u64;
         for tx_hash in &block.tx_hashes {
-            // 0x2e0821a queries the ancestor set before charging this batch.
-            if ancestor_batches.contains(tx_hash) {
-                return TryVoteOutcome::BatchInUncommittedAncestor(*tx_hash);
-            }
-            // Both state representations reject a hit before the charge at 0x2e080db.
-            if self.excluded_batches.contains(tx_hash) {
-                return TryVoteOutcome::BatchExcludedByState(*tx_hash);
-            }
             let Some(batch) = lookup(self, tx_hash) else {
                 return TryVoteOutcome::MissingTxBatch(*tx_hash);
             };
+            if let Some(meta) = self.batch_meta.get(tx_hash) {
+                if let Some(existing) = self.committed_nonces.get(&(meta.broadcaster, meta.nonce)) {
+                    return TryVoteOutcome::DuplicateBroadcasterNonce {
+                        tx_hash: *tx_hash,
+                        existing: *existing,
+                    };
+                }
+                if !self.allowed_broadcasters.contains(&meta.broadcaster) {
+                    return TryVoteOutcome::UnexpectedBroadcaster {
+                        tx_hash: *tx_hash,
+                        broadcaster: meta.broadcaster,
+                    };
+                }
+            }
+            if ancestor_batches.contains(tx_hash) {
+                return TryVoteOutcome::BatchInUncommittedAncestor(*tx_hash);
+            }
+            if self.excluded_batches.contains(tx_hash) {
+                return TryVoteOutcome::BatchExcludedByState(*tx_hash);
+            }
             total_bytes = total_bytes.saturating_add(size(batch));
         }
         if total_bytes > MAX_BLOCK_TX_BYTES {
