@@ -109,3 +109,19 @@ def test_native_width_exactness_2300():
         pass
     else:
         raise AssertionError("accepted non-text key")
+
+
+def test_pinned_map_entries_are_read_only():
+    # MAP_ENTRIES pins the initializer's four inserts; rewriting an
+    # entry in place must not change what lookup/entry_for report.
+    for mutate in (lambda: MAP_ENTRIES.__setitem__(
+                       0x6509440, ("evil", 0, 0, 0, 0, 0)),
+                   lambda: MAP_ENTRIES.__delitem__(0x6509440)):
+        try:
+            mutate()
+        except TypeError:
+            pass
+        else:
+            raise AssertionError("MAP_ENTRIES is mutable")
+    assert entry_for(0x6509440)["key"] == "ttl"
+    assert lookup(0x6509440, "ttl")
