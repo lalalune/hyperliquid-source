@@ -10,7 +10,8 @@
 //! the date maximum `0x4679d0` when the date addition fails. An existing
 //! row's lockup restarts at `now` plus the lockup (`0x4222349`/`0x4222352`
 //! read `now` at block+0x58), also when its lock runs past `now` or past
-//! `now` plus the lockup; without lockup the row keeps its own time.
+//! `now` plus the lockup; without lockup the row keeps its own time, also
+//! when it runs past `now` plus the lockup (`0x42220da`/`0x42220e2`).
 //!
 //! The table's `changed` column lists every heap byte the target writes. The
 //! test maps those bytes to model fields and requires the whole model state
@@ -480,5 +481,5 @@ fn delegations_that_pass_the_balance_test_commit_without_refusal() {
         assert_eq!(s, target, "{name}: a field the target leaves unchanged");
         replayed += 1;
     }
-    assert_eq!((replayed, contract), (25, 1));
+    assert_eq!((replayed, contract), (26, 1));
 }

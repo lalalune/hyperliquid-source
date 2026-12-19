@@ -201,6 +201,10 @@ CONTROLS = (
     ("existing_row_base_is_row", 0x4222354, b"\x04\x24", b"\x45\x08"),
 )
 LOCKED_LATER = ("existing_lock_unexpired", "existing_lock_past_lockup")  # rows that control must change
+# Review finding on 514d848c37: rows without lockup whose lock runs past `now` (to now + 43200 s and to now + 604800 s,
+# beyond now + the lockup); the inverted no-lockup test 0x42220d5 must change both.
+KEPT_LATER = ("existing_no_lockup_unexpired", "existing_no_lockup_past_lockup")
+MUST_CHANGE = dict(existing_row_base_is_row=LOCKED_LATER, no_lockup_test_inverted=KEPT_LATER)
 
 
 def run_of(value):
@@ -254,6 +258,7 @@ SCENARIOS = (
     ("existing_lock_unexpired", dict(delegation=200, locked=UNEXPIRED, record=(200, 50, EPOCH))),
     ("existing_lock_past_lockup", dict(delegation=200, locked=BEYOND, record=(200, 50, EPOCH))),
     ("existing_no_lockup_unexpired", dict(no_lockup=1, delegation=200, locked=UNEXPIRED, record=(200, 50, EPOCH))),
+    ("existing_no_lockup_past_lockup", dict(no_lockup=1, delegation=200, locked=BEYOND, record=(200, 50, EPOCH))),
     ("lockup_local", dict(chain=0)),
     ("lockup_sandbox", dict(chain=1)),
     ("lockup_testnet", dict(chain=2)),
@@ -621,7 +626,7 @@ def main():
         changed_rows = [a.split("\t")[0] for a, b in zip(text.splitlines(), mutated.splitlines()) if a != b]
         if not changed_rows:
             raise Failure("control %s left the table unchanged" % name)
-        missed = sorted(set(LOCKED_LATER) - set(changed_rows)) if name == "existing_row_base_is_row" else []
+        missed = sorted(set(MUST_CHANGE.get(name, ())) - set(changed_rows))
         if missed:
             raise Failure("control %s left %s unchanged" % (name, ", ".join(missed)))
         print("control %-24s %#x %s -> %s: %d rows changed" % (name, va, shown(old), shown(new), len(changed_rows)))
