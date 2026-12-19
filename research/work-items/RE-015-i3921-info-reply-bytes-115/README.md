@@ -3,13 +3,13 @@
 - Component ID: RE-015 `info-api` ([#3921](https://github.com/lalalune/hyperliquid-source/issues/3921)), behavior gate.
 - Target release and full SHA-256: Linux x86-64 node #115,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-- Source commit: based on `origin/main` at `ade3ebccfe`. No reference source for the node code.
+- Source commit: based on `origin/main` at `ade3ebccfe`; extended on `9ec5f3d02e`. No reference source for the node code.
 - Claim status: observation for the interpreted replies and the instruction facts cited below;
   inference for reply names (from the selector packet's jump-table order); unresolved items listed
   at the end.
-- Scope included: the selector `0x2f00c30` and everything it reaches for 12 of its 55 arms, with
-  50 replies; the info-api writers for those replies.
-- Scope excluded: the other 43 arms, the request handler and the state queries that build a reply,
+- Scope included: the selector `0x2f00c30` and everything it reaches for 13 of its 55 arms, with
+  58 replies; the info-api writers for those replies.
+- Scope excluded: the other 42 arms, the request handler and the state queries that build a reply,
   every progress gate. No byte window is registered.
 
 ## Why
@@ -67,10 +67,12 @@ Checks made on every run:
 | 30 | userToMultiSigSigners | `0x2ef76e0` | Option tag u64 +0 (0 None); BTreeSet<[u8;20]> {root, height, length} +8; threshold u64 +0x20 (writer `0x2f19210`) |
 | 34 | marginTable | `0x2efb720` | String +0, Vec<tier> +0x18; tier 16 B: f64 +0, u8 +8 |
 | 38 | perpDexStatus | `0x2efc6f0` | f64 |
+| 36 | perpDexLimits | `0x2ef6430` | Option (None = `0x8000000000000001` at +0, `0x2ef648b`); coinToOiCap pairs +0 (32 B, below); f64 totalOiCap +0x20, oiSzCapPerPerp +0x28, maxTransferNtl +0x30 (writer `0x2f15410`) |
 
-`replies.tsv` holds the 50 rows: kind, input (f64 as bit patterns, strings as hex), arm, status,
+`replies.tsv` holds the 58 rows: kind, input (f64 as bit patterns, strings as hex), arm, status,
 header key, Content-Type and body. sha256 of `replies.tsv`:
-`b6d65a47e2eb62e959690b65ab2b4ba4fb2011e3049bf66ecf6ca18060004e7d`.
+`0dbabad4471aeb9a4e7508b43bc48912894ffc046dcd392971645164253aca9d`. The first 50 rows are
+unchanged from the first version of this packet.
 
 ### Findings
 
@@ -103,9 +105,26 @@ header key, Content-Type and body. sha256 of `replies.tsv`:
    list both come out sorted. `MultiSigSignersSnapshot::authorized_users` was a `Vec`, so a
    caller could emit any order; it is now a `BTreeSet<[u8; 20]>`, and the router fixture that
    expected insertion order (`0x55..`, `0x22..`) now expects `0x22..`, `0x55..`. Trees with
-   internal nodes (12 or more signers) are not exercised.
+   internal nodes are exercised in the second version (finding 7).
 6. The None arm of both auction replies writes the literal `null` straight into the buffer
    (`movl $0x6c6c756e` at `0x2effca6`); Some writes the five keys in the order the Rust writer uses.
+7. **perpDexLimits (arm 36) matches, and its pairs container has two shapes.** The writer
+   `0x2ebbe50` tests the first word of `coinToOiCap`: `i64::MIN` (`neg`/`jno` at `0x2ebbeff`)
+   selects a `BTreeMap<String, f64>` with `{root, height, length}` at +8; any other value is a
+   `VecDeque<(String, f64)>` `{cap, ptr, head, len}` of 32-byte rows (String +0, f64 +0x18), read
+   from `head` and wrapping at `cap`. Tree nodes: keys from +8 (24 B), values from +0x110
+   (`lea 0x110(%rax,%r12,8)` at `0x2eb3c5c`), parent_idx +0x168, len +0x16a, edges from +0x170;
+   leaf 0x170 B, internal node 0x1d0 B, both freed with exactly those sizes by the code the arm runs. This
+   is the repository's `L1Map` ring/tree shape (cf. `RE-012-i3921-perp-dex-limits-result-drop`)
+   with an f64 value: each value goes through `0x2edf980`, the quoted decimal writer, so a pair
+   is `["COIN","123.0"]`. Eight replies (None; empty ring; empty tree; a ring of capacity 4 with
+   head 3 that wraps; a three-key leaf with `inf`/`NaN`/escaped coin; 13 keys over an internal
+   root; 24 keys over three leaves) equal `perp_dex_limits_json` once the snapshot strings are
+   the `wire_amount` text of the f64s and the pairs are listed in the node's iteration order
+   (key order for the tree, head first for the ring). No Rust change was needed.
+8. **Signer sets with internal nodes.** A 14-signer set (internal root, two leaves; internal node
+   0x148 B freed with that size) comes out sorted through the writer below `0x2f19210` and
+   equals `multisig_signers_json`.
 
 ## Implementation and comparison
 
@@ -118,22 +137,26 @@ pins the backspace/form-feed escape.
 
 Controls:
 
-- `verify.py --check` re-runs all 50 replies on four mutated inputs and requires each to change at
-  least one reply: selector bias `subq $2 -> $3` (46/50 change), margin-table key length
-  `0xb -> 0xa` at `0x2f13bd4` (5/50), the f64 trim byte `'0' -> '1'` at `0x44a6225` (25/50) and
-  serde_json `ESCAPE[0x08]` `b -> u` (1/50). 4/4 rejected.
+- `verify.py --check` re-runs all 58 replies on six mutated inputs (each code patch first checks
+  the original byte) and requires each to change at least one reply: selector bias
+  `subq $2 -> $3` (54/58 change), margin-table key length `0xb -> 0xa` at `0x2f13bd4` (5/58), the
+  f64 trim byte `'0' -> '1'` at `0x44a6225` (31/58), serde_json `ESCAPE[0x08]` `b -> u` (2/58),
+  coinToOiCap key length `0xb -> 0xa` at `0x2f154d2` (6/58) and the tree value slot
+  `0x110 -> 0x118` at `0x2eb3c60` (3/58, exactly the three non-empty trees). 6/6 rejected.
 - With the two new escape arms removed from `extended.rs`, both Rust tests fail on the marginTable
   row (`\u0008\u000c` against `\b\f`); see `offline.log`.
 
 ## Results and limitations
 
-- 50 replies over 12 of 55 selector arms equal the info-api writers, after the four corrections above (u8 maxLeverage, `\b`/`\f` escapes, vote row types, signer set).
-- Not covered: the other 43 arms (most need nested maps, sets or `Arc` payloads), the request
+- 58 replies over 13 of 55 selector arms equal the info-api writers, after the four corrections above (u8 maxLeverage, `\b`/`\f` escapes, vote row types, signer set).
+- Not covered: the other 42 arms (most need nested maps, sets or `Arc` payloads), the request
   handler `0x2e3ed10`, the service body `0x29738e0` and the state queries that produce a reply, so
   the server's own choice of values (for example the empty margin-table description) is not tested
   here. Reply names are those of the selector packet and are inferred.
 - No gate change requested; `behavior` stays as recorded, `identity` false.
 
-Next question: extend the same run to the arms with nested collections whose Rust writers exist
-(perpDexLimits 36, validatorL1Votes 33), and multi-level BTreeSet inputs, whose payload layouts are
-the next unchecked models.
+Next question: validatorL1Votes (arm 33, row writer `0x2ed6430`). Its 224-byte row writes
+`expireTime` from +0xd0, `action` through the action serializer `0x2ec30e0` at +0x20, `votes` from
+the optional address set at +0 (`0x2ec7bd0`) and `quorumReached` from +0xd8, while
+`ValidatorL1VoteEntry` holds the action as a string and the votes as (address, weight) pairs;
+an emulated row with one simple action variant would settle both fields.

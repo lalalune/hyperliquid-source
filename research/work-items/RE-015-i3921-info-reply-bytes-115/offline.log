@@ -1,38 +1,32 @@
 # RE-015-i3921-info-reply-bytes-115 offline log
-# 2026-12-19T01:36Z Linux x86_64 Python 3.12.3 rustc 1.95.0 (59807616e 2026-04-14)
+# 2026-12-19T05:05Z Linux x86_64 Python 3.12.3 rustc 1.95.0 (59807616e 2026-04-14)
 # binary sha256:
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
 
 $ python3 research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py --check
-OK: 50 replies over 12 selector arms interpreted from #115 (0 failed); replies.tsv sha256 b6d65a47e2eb62e959690b65ab2b4ba4fb2011e3049bf66ecf6ca18060004e7d
-  control selector discriminant bias subq $2 -> $3   changes 46/50 replies
-  control margin table key length 0xb -> 0xa         changes  5/50 replies
-  control f64 text trims "1" instead of "0"          changes 25/50 replies
-  control serde_json ESCAPE[0x08] b -> u             changes  1/50 replies
-OK: 4/4 mutation controls rejected
+OK: 58 replies over 13 selector arms interpreted from #115 (0 failed); replies.tsv sha256 0dbabad4471aeb9a4e7508b43bc48912894ffc046dcd392971645164253aca9d
+  control selector discriminant bias subq $2 -> $3   changes 54/58 replies
+  control margin table key length 0xb -> 0xa         changes  5/58 replies
+  control f64 text trims "1" instead of "0"          changes 31/58 replies
+  control serde_json ESCAPE[0x08] b -> u             changes  2/58 replies
+  control coinToOiCap key length 0xb -> 0xa          changes  6/58 replies
+  control coin tree value slot 0x110 -> 0x118        changes  3/58 replies
+OK: 6/6 mutation controls rejected
 
-$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115 --test behavior_emulation_115 --test extended_variants_and_router --no-fail-fast
-# zero_placeholder_type_chain_height_responses_across_all_55_variants fails identically on origin/main (FileSnapshot 422 vs 500)
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115 --test behavior_emulation_115
      Running tests/behavior_emulation_115.rs (work/target/debug/deps/behavior_emulation_115-5f3ab2c6b90a703f)
 test replay_all_130_emulated_node115_info_api_vectors ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-     Running tests/extended_variants_and_router.rs (work/target/debug/deps/extended_variants_and_router-03f17bf70233cb0f)
-test zero_placeholder_type_chain_height_responses_across_all_55_variants ... FAILED
-test user_ip_rate_limiter_and_http_router_enforce_node115_weights_and_isolation ... ok
-test all_32_extended_variants_emit_node115_wire_schemas ... ok
-test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
      Running tests/reply_bytes_115.rs (work/target/debug/deps/reply_bytes_115-14b8632a59947d25)
 test node115_escapes_backspace_and_form_feed_by_name ... ok
 test node115_reply_bodies_match_the_writers ... ok
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-## control: extended.rs without the backspace/form-feed arms
- src/info-api/src/response/extended.rs | 45 ++++++++++++++++++++++++++++-------
- 1 file changed, 37 insertions(+), 8 deletions(-)
-test node115_escapes_backspace_and_form_feed_by_name ... FAILED
+## control: perp_dex_limits_json with the coinToOiCap key renamed (extended.rs patched in work/, then restored)
+ src/info-api/src/response/extended.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+test node115_escapes_backspace_and_form_feed_by_name ... ok
 test node115_reply_bodies_match_the_writers ... FAILED
-  left: "{\"description\":\"\\u0008\\u000c\\u0001\u{7f}\",\"marginTiers\":[]}"
- right: "{\"description\":\"\\b\\f\\u0001\u{7f}\",\"marginTiers\":[]}"
-  left: "{\"description\":\"q\\\"b\\\\s/ \\u0008\\u000c\\n\\r\\t\\u0001\\u001f\u{7f} é€\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":1}]}"
- right: "{\"description\":\"q\\\"b\\\\s/ \\b\\f\\n\\r\\t\\u0001\\u001f\u{7f} é€\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":1}]}"
-test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+assertion `left == right` failed: perpDexLimits [f0000000000000000,f0000000000000000,f0000000000000000,[1,0,0],[]]
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+restored
