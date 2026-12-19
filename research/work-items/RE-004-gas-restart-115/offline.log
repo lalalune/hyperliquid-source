@@ -1,0 +1,29 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+22dbc7feb00333c60b45c763cfc9317c1b15d0b420ff2845ba791ae5d7655e7d  research/work-items/RE-004-gas-restart-115/gas.rs
+60d1a36537e2d4da78b763ca74644a2a0b7e840aefcb3ec1076806fe526d5b63  research/work-items/RE-004-gas-restart-115/controls.rs
+3b6395a01d97036eed081e30c7c154cb64ef8bb459b7c30bd0617e8bc3f18409  src/node115-packed-millis/lib.rs
+
+running 6 tests
+test controls::equal_older_and_new ... ok
+test controls::layout ... ok
+test controls::lookup_before_skip - should panic ... ok
+test controls::overflow_and_large_bucket ... ok
+test controls::raw_dates ... ok
+test controls::reference::tests::frozen_native_rows_across_five_instances ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-004 #3908 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Prior timed dispatch 0x422cff0 31 placements 5a4d10378b591115cb282b2e71181d6f5e164dd05c82433b6ee42486d7955a70
+0x3d72e30 restart 498b55004c8d7424684c8d642420904889e94883c55049892f4c89f74c89e6e8bbd84b00488b4424784883f8027553
+0x42306f0 523 / 555 raw, 8 placed, CFI checked, 1 masked FDEs, 555 mutations and 8 shifts rejected
+Unique among 48 equal-size text FDEs, no LSDA
+bodies.bin 37290abc4c0e461dd4d6ca4838968fc49365304f0cd7caf816179e9740c55529
+census.json 924e5eb95b3dea2c35aa181f3d2c078d37fcbcef1d2bca1b21f8ccabbbd63420
