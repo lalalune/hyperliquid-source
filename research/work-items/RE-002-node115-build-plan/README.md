@@ -212,6 +212,16 @@ front gives the #115 order, and 20 of 22 link properties then equal #115. No lin
 option or script is implied. The codegen-units sweep now also records that #115 holds
 tokio `raw::dealloc` in three shapes that one harness gives at different unit values.
 
+The [package override pairs](../RE-002-i11391-package-override-pairs/README.md) show
+that those shapes follow the profile of the crate that spawns the futures, not tokio's.
+Overriding tokio's codegen-units (1, 4 or 16) or opt-level (2) leaves all 40
+spawning-crate bodies byte-identical. The shapes also depend on that crate's content:
+346/355 B appears only at 3-4 units with 20 future types, and 5 or 80 future types give
+the 16-unit bodies at 4 units. So these shapes do not identify a unit count. The same
+packet adds only `-C llvm-args=-inline-threshold=180`, the candidate from lane i11388.
+The requests probe then reproduces 15 of 250 records against 229, and the dealloc
+bodies match no #115 FDE. `profile.rustflags` records this as a constraint.
+
 The [clang stamp packet](../RE-001-i11391-r6w11-clang-stamp-origin/README.md)
 shows that the `clang version 22.1.0-rc2` stamp comes with Rust 1.95.0's
 precompiled compiler-builtins `popcountdi2.o`, whose `__popcountdi2` equals
