@@ -39,3 +39,8 @@ $ python3 tools/run_tests.py --only tests/test_bridge_i3917_retain_predicates_11
 test_packet_and_registry (test_bridge_i3917_retain_predicates_115.RetainPredicates.test_packet_and_registry) ... ok
 Ran 1 test in 1.177s
 OK
+
+== 2026-12-19 l1-shared-lead: drop_listed_ids owner -> assets
+$ python3 research/work-items/RE-001-i3917-bridge-retain-predicates/verify.py --write
+sys	0m1.874s
+(two clean builds agree, 15714 compiled bytes; bodies.bin unchanged, records.json component only)
