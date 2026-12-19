@@ -1,0 +1,77 @@
+$ bash build.sh OBJ   (OBJ = fresh empty directory; two builds a and b)
+OBJ/a/x86_64-unknown-linux-gnu/release/deps,OBJ/b/x86_64-unknown-linux-gnu/release/deps
+$ python3 census.py --write OBJ/a/x86_64-unknown-linux-gnu/release/deps,OBJ/b/x86_64-unknown-linux-gnu/release/deps
+5 windows 29660 bytes 27820 raw-equal 5 new
+$ python3 census.py --verify OBJ/a/x86_64-unknown-linux-gnu/release/deps,OBJ/b/x86_64-unknown-linux-gnu/release/deps
+verified 5 windows 29660 bytes 27820 raw-equal against fresh objects
+$ per-window results (census.json)
+0x18039c0 1336 raw-equal 1193 {"function": 15, "got-function": 8, "plt-or-data": 5, "relocated-data": 10}
+0x1805380 3317 raw-equal 3069 {"function": 28, "got-function": 10, "plt-or-data": 4, "relocated-data": 24}
+0x2f89c10 3317 raw-equal 3069 {"function": 28, "got-function": 10, "plt-or-data": 4, "relocated-data": 24}
+0x30e94a0 10845 raw-equal 10239 {"constant": 24, "function": 67, "got-function": 31, "jump-table": 5, "plt-or-data": 2, "relocated-data": 27}
+0x4be2cc0 10845 raw-equal 10250 {"constant": 24, "function": 67, "got-function": 31, "jump-table": 5, "plt-or-data": 2, "relocated-data": 27}
+$ sizes in build a (nm -S, TokenInfo/PerpMeta visit_seq<SeqDeserializer> and rmp any_inner)
+10880 PerpMeta any_inner
+1332 PerpMeta SeqDeserializer
+14543 TokenInfo any_inner
+3317 TokenInfo SeqDeserializer
+$ sizes in build b (nm -S, TokenInfo/PerpMeta visit_seq<SeqDeserializer> and rmp any_inner)
+10845 PerpMeta any_inner
+1336 PerpMeta SeqDeserializer
+14543 TokenInfo any_inner
+3287 TokenInfo SeqDeserializer
+$ TokenInfo rmp any_inner 0x1a83670 0x3176ce0 0x4b11390 (14543 B) already on main as node115-alt-decode19-* (RE-008-alt-token-info-decoders); not registered here
+target sizes (FDE extents): 0x1805380 3317, 0x2f89c10 3317, 0x18039c0 1336, 0x30e94a0 10845, 0x4be2cc0 10845
+$ CONTROL: same build of the unchanged RE-002-node115-serde-family-b harness (TokenInfo with five serde(default) fields)
+  rmp any_inner 14338
+  visit_seq<SeqDeserializer> 3251
+target sizes: 0x1805380 3317, 0x1a83670 14543 (FDE extents)
+$ diff -r ../RE-002-node115-serde-family-b/harness harness (file list, relative to this packet)
+Files RE-002-node115-serde-family-b/harness/b/Cargo.toml and RE-004-node115-token-info-decoders/harness/b/Cargo.toml differ
+Files RE-002-node115-serde-family-b/harness/l/Cargo.toml and RE-004-node115-token-info-decoders/harness/l/Cargo.toml differ
+Files RE-002-node115-serde-family-b/harness/l/src/trackers.rs and RE-004-node115-token-info-decoders/harness/l/src/trackers.rs differ
+Files RE-002-node115-serde-family-b/harness/l/src/votes.rs and RE-004-node115-token-info-decoders/harness/l/src/votes.rs differ
+$ diff family-b trackers.rs, this trackers.rs
+171a172,178
+> /// Row value of PerpMeta.margin_table_id_to_margin_table. Build b (feature state_margin) uses the state form
+> /// votes::MarginTable (64 B, the 72 B row of the #115 PerpMeta readers); build a keeps the family-b reading.
+> #[cfg(feature = "state_margin")]
+> pub type PerpMarginTable = votes::MarginTable;
+> #[cfg(not(feature = "state_margin"))]
+> pub type PerpMarginTable = MarginTableSerde;
+> 
+177c184
+<     pub margin_table_id_to_margin_table: L1Map<votes::MarginTableId, MarginTableSerde>,
+---
+>     pub margin_table_id_to_margin_table: L1Map<votes::MarginTableId, PerpMarginTable>,
+190d196
+<     #[serde(default)]
+192d197
+<     #[serde(default)]
+194d198
+<     #[serde(default)]
+198d201
+<     #[serde(default)]
+329a333
+> 
+$ diff family-b votes.rs, this votes.rs
+132a133,151
+> 
+> /// The state form of a margin table (64 bytes): tiers keyed by lower bound, read through MarginTableSerde.
+> #[derive(De)]
+> #[serde(from = "trackers::MarginTableSerde")]
+> pub struct MarginTable {
+>     pub description: String,
+>     pub margin_tiers: L1Map<Ntl, trackers::MarginTierSerde>,
+>     pub collateral_token: crate::Token,
+> }
+> impl From<trackers::MarginTableSerde> for MarginTable {
+>     fn from(s: trackers::MarginTableSerde) -> Self {
+>         let rows = s.margin_tiers.into_iter().map(|t| (t.lower_bound, t)).collect();
+>         Self {
+>             description: s.description,
+>             margin_tiers: L1Map::from_unique_rows(rows).unwrap_or_default(),
+>             collateral_token: s.collateral_token,
+>         }
+>     }
+> }
