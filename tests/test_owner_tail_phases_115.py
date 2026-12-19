@@ -470,5 +470,80 @@ def main():
     print("all %d checks passed" % CHECKS)
 
 
+import unittest
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        _mem = m.Memory()
+        _addr = _mem.alloc(0x20)
+        _mem.write_qword(_addr, 0x1122334455667788)
+        self.assertEqual(_mem.read_qword(_addr), 0x1122334455667788)
+        _mem.write_bytes(_addr, b'ab')
+        self.assertEqual(_mem.read_bytes(_addr, 2), b'ab')
+        self.assertEqual(m._double_from_u64(3), 3.0)
+        self.assertEqual(m._double_from_i64(3), 3.0)
+        self.assertTrue(m.elem_ctor_ok(0))
+        self.assertFalse(m.elem_ctor_ok(1))
+        self.assertTrue(m.small_install_gate(1, 0, 1))
+        self.assertFalse(m.small_install_gate(0, 1, 1))
+        self.assertEqual(m.descriptor_size(256), (4, 63))
+        self.assertEqual(m.caller_args({0x40: 1, 0x368: 2, 0x8E0: 3, 0x00: 4}, 5, 6), (1, 2, 5, 3, 6, 4))
+        for fn, args in ((m.Memory().alloc, (Va(8),)),
+                         (m.Memory().alloc, (True,)),
+                         (m.Memory().alloc, (8, Va(0x1000))),
+                         (_mem.write_qword, (Va(_addr), 1)),
+                         (_mem.write_qword, (_addr, True)),
+                         (_mem.write_u16, (_addr, Va(1))),
+                         (_mem.write_u32, (Va(_addr), 1)),
+                         (_mem.write_byte, (_addr, True)),
+                         (_mem.write_bytes, (_addr, Blob(b'ab'))),
+                         (_mem.write_bytes, (_addr, bytearray(b'ab'))),
+                         (_mem.read_qword, (Va(_addr),)),
+                         (_mem.read_u16, (True,)),
+                         (_mem.read_u32, (Va(_addr),)),
+                         (_mem.read_byte, (True,)),
+                         (_mem.read_bytes, (_addr, Va(2))),
+                         (m._double_from_u64, (Va(3),)),
+                         (m._double_from_i64, (True,)),
+                         (m.elem_ctor_ok, (Va(0),)),
+                         (m.elem_ctor_ok, (True,)),
+                         (m.element_array, (m.Memory(), Va(0), 0, 0, lambda a: None)),
+                         (m.element_array, (m.Memory(), 0, True, 0, lambda a: None)),
+                         (m.small_install_gate, (Va(1), 0, 1)),
+                         (m.small_install_gate, (1, True, 1)),
+                         (m.descriptor_size, (Va(256),)),
+                         (m.descriptor_size, (True,)),
+                         (m.once_predicate, (m.Memory(), Va(0))),
+                         (m.once_predicate, (m.Memory(), 0, Got((0, 0)))),
+                         (m.once_helper, (m.Memory(), 0, Got((0, 0)))),
+                         (m.install_table, (m.Memory(), 0, 0, Va(1), {})),
+                         (m.install_table, (m.Memory(), 0, 0, 1, Map({}))),
+                         (m.caller_args, (Map({0x40: 1, 0x368: 2, 0x8E0: 3, 0x00: 4}), 5, 6))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
+import unittest as _unittest
+_suite = _unittest.TestLoader().loadTestsFromTestCase(ExactTypeControls)
+_result = _unittest.TextTestRunner(verbosity=0).run(_suite)
+CHECKS += _result.testsRun
+if not _result.wasSuccessful():
+    raise SystemExit('exact-types regression failed')
+
 if __name__ == "__main__":
     main()
