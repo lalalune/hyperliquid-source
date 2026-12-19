@@ -350,6 +350,38 @@ class TestInexactShapesRefuse(unittest.TestCase):
                               {"key": 9, "ref": 0}, 0)
         self.assertEqual(outcome, "append")
 
+    def test_owner_bucket_key_and_negative_cap_refused(self):
+        element = make_element(key=9, flag=1)
+        other = make_element()
+        # A stage-3 record with no owner field is a missing
+        # required field, not a different-owner leaf.
+        slot = make_slot(mode1=0, chain1=[], mode2=0,
+                         list2=[{"key": 9}])
+        with self.assertRaises(SlotLookupError):
+            slot_lookup([slot], make_accumulator([make_group(cap=2)]),
+                        element, 0)
+        # Bucket keys are exact integer indices: float/bool
+        # spellings aliasing the reached bucket refuse, while
+        # an unrelated float key stays unread.
+        for table in ({1.0: [9]}, {True: [9]}):
+            slot = make_slot(mode1=1, count1=4, table1=table)
+            with self.assertRaises(SlotLookupError):
+                slot_lookup([slot],
+                            make_accumulator([make_group(cap=2)]),
+                            element, 0)
+        slot = make_slot(mode1=1, count1=4, table1={2.5: [9], 1: [9]})
+        outcome = slot_lookup(
+            [slot], make_accumulator([make_group(cap=2)]), element, 0)
+        self.assertEqual(outcome, "leaf")
+        # A negative capacity puts even an empty group's cursor
+        # past its capacity end instead of growing it.
+        slot = make_slot(mode1=0, chain1=[], mode2=0, list2=[])
+        with self.assertRaises(SlotLookupError):
+            slot_lookup([slot],
+                        make_accumulator([{"items": [], "cap": -5}]),
+                        make_element(key=9, ref=0), 0)
+        self.assertEqual(other["key"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
