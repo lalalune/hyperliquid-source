@@ -1,0 +1,16 @@
+[package]
+name = "hx"
+version = "0.0.0"
+edition = "2021"
+[workspace]
+members = ["base", "vals", "s9"]
+[dependencies]
+s9 = { path = "s9" }
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+[patch.crates-io]
+alloy-primitives = { path = "../../../../src/node115-db/vendor/alloy-primitives-1.7.3" }
+ruint = { path = "../../../../src/node115-db/vendor/ruint-1.21.1" }
