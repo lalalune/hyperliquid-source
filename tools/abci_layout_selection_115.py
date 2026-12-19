@@ -125,30 +125,45 @@ CENSUS = {
 
 
 def fixed(data, va, expect):
-    if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed check requires exact bytes data, int va and str expect')
+    try:
+        raw = bytes.fromhex(expect)
+    except ValueError:
+        raise ValueError('fixed check requires a hex expectation') from None
+    if not raw:
+        raise ValueError('fixed check requires a non-empty expectation')
+    if read_va(data, va, len(raw)) != raw:
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def call_target(data, va, kind):
-    if type(va) is not int or type(kind) is not str or kind not in ('slot', 'rel'):
+    if type(data) is not bytes or type(va) is not int or type(kind) is not str or kind not in ('slot', 'rel'):
         raise ValueError('call address and kind must be exact')
     if kind == 'slot':
         raw = read_va(data, va, 6)
-        if raw[:2] != b'\xff\x15':
+        if len(raw) < 6 or raw[:2] != b'\xff\x15':
             raise ValueError(f'call at {va:#x} changed')
         return va + 6 + struct.unpack_from('<i', raw, 2)[0]
     raw = read_va(data, va, 5)
-    if raw[0] != 0xe8:
+    if len(raw) < 5 or raw[0] != 0xe8:
         raise ValueError(f'call at {va:#x} changed')
     return va + 5 + struct.unpack_from('<i', raw, 1)[0]
 
 
 def relative_relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relocations require exact bytes data')
     rel = {}
     for sec in sections(data):
         if sec['type'] != 4:
             continue
-        for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+        if sec['size'] % 24:
+            raise ValueError(f"relocation section {sec['name']} is truncated")
+        blob = data[sec['offset']:sec['offset'] + sec['size']]
+        if len(blob) != sec['size']:
+            raise ValueError(f"relocation section {sec['name']} is truncated")
+        for va, info, addend in struct.iter_unpack('<QQq', blob):
             if info & 0xffffffff == 8:
                 rel[va] = addend
     return rel
@@ -158,6 +173,8 @@ def twin_diff(data):
     """Byte offsets where the twins differ; each must sit in a RIP disp32 naming one address."""
     a, b = TWINS
     ra, rb = read_va(data, a, TWIN_LEN), read_va(data, b, TWIN_LEN)
+    if len(ra) != TWIN_LEN or len(rb) != TWIN_LEN:
+        raise ValueError('twin reads are truncated')
     diffs = [i for i in range(TWIN_LEN) if ra[i] != rb[i]]
     # disp32 fields: call [rip+x] at +0x22, call [rip+x] at +0x4a, call [rip+x] at +0x72
     fields = []
@@ -180,6 +197,8 @@ def twin_diff(data):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, (kind, target) in CALLS.items():
@@ -193,7 +212,16 @@ def bind(data, fdes):
         if got != expect:
             raise ValueError(f'call census of {target:#x} changed: {[hex(v) for v in got]}')
         census[hex(target)] = [hex(v) for v in got]
-    starts = {f['start']: f['end'] for f in fdes}
+    starts = {}
+    for f in fdes:
+        if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
+            raise ValueError('fde records must be exact dicts with an exact int start')
+        if f['start'] in starts:
+            raise ValueError('duplicate fde start')
+        if f['start'] in (SELECT, A_WRAP):
+            if 'end' not in f or type(f['end']) is not int:
+                raise ValueError('reached fde end must be an exact int')
+            starts[f['start']] = f['end']
     if starts.get(SELECT) != 0x5a6c8ec or starts.get(A_WRAP) != 0x5a090c2:
         raise ValueError('FDE extents changed')
     if not (SELECT <= 0x5a6c16a < 0x5a6c5f8 < 0x5a6c8ec):
@@ -235,6 +263,25 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
