@@ -2,13 +2,15 @@
 
 - Component ID: none (#3929 Status, "Of 1,451 first-party functions in the linked `hl-node`, 19 have the bytes of a #115 function")
 - Target release and full SHA-256: Linux x86-64 node #115, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- Source commit / reference commit: `src/hl-node` at origin/main `5de5e7f0fb` (`src/` tree `ecde6d0762`; the checkout changed
-  only this packet). The previous runs of this packet used `cc5c7fb130` (tree `67bb30b9e098`) and `662ff9571f`. The original measurement is
+- Source commit / reference commit: `src/hl-node` at origin/main `a0165e0944` (the checkout changed only this packet). The
+  previous runs of this packet used `5de5e7f0fb` (`src/` tree `ecde6d0762`), `cc5c7fb130` (tree `67bb30b9e098`) and `662ff9571f`.
+  The original measurement is
   [RE-002-node115-integrated-node-linked-bodies](../RE-002-node115-integrated-node-linked-bodies/README.md) at `f6cb654a5`
 - Claim status: observation. The self-match control passes again with `resolve.py` (0 of 20,615 bodies lost), so the figures
   below are what the method's rules give, not lower bounds caused by unresolved addresses. `.rodata` constants are now compared
-  over their whole extent, not only their first 4 bytes, and references into `.data.rel.ro` and `.data` are compared through
-  their relocation slots, not only by section name
+  over their whole extent, not only their first 4 bytes (a constant shorter than 4 bytes over its own length when both files
+  reference its end), and references into `.data.rel.ro` and `.data` are compared through their relocation slots, not only by
+  section name
 - Scope included and excluded: the release and ThinLTO builds of `src/hl-node`. This packet imports `linked_bodies.py` from the
   original packet unchanged and leaves that packet's `records.json` untouched. `resolve.py` replaces its handling of code addresses
   that are not FDE starts and adds a full-extent `.rodata` constant check and a relocation-aware data check (below). It requests
@@ -18,20 +20,20 @@
 
 | First-party code in `hl-node` | Release, `f6cb654a5` | Release, `662ff9571f` | Release, now | ThinLTO, `f6cb654a5` | ThinLTO, `662ff9571f` | ThinLTO, now |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Functions | 1,451 | 2,045 | 2,702 | 1,325 | 1,876 | 2,370 |
-| Bytes | 1,179,928 | 1,834,237 | 2,075,795 | 1,204,124 | 1,918,486 | 2,155,817 |
-| Equal outside address operands | 19 (5,836 B) | 26 (6,919 B) | 175 (63,014 B) | 29 (7,508 B) | 44 (10,042 B) | 153 (63,396 B) |
-| ... and references correspond | 4 (2,403 B) | 6 (2,677 B) | 15 (4,493 B) | 8 (2,608 B) | 9 (2,714 B) | 16 (4,268 B) |
-| Registered first-party windows reached (consistent) | 4 of 12,103 | 14 of 23,121 | 31 of 23,427 | 546 of 12,103 | 529 of 23,121 | 412 of 23,427 |
+| Functions | 1,451 | 2,045 | 2,717 | 1,325 | 1,876 | 2,384 |
+| Bytes | 1,179,928 | 1,834,237 | 2,098,044 | 1,204,124 | 1,918,486 | 2,179,727 |
+| Equal outside address operands | 19 (5,836 B) | 26 (6,919 B) | 175 (63,014 B) | 29 (7,508 B) | 44 (10,042 B) | 154 (63,719 B) |
+| ... and references correspond | 4 (2,403 B) | 6 (2,677 B) | 15 (4,493 B) | 8 (2,608 B) | 9 (2,714 B) | 17 (4,562 B) |
+| Registered first-party windows reached (consistent) | 4 of 12,103 | 14 of 23,121 | 32 of 23,454 | 546 of 12,103 | 529 of 23,121 | 419 of 23,454 |
 
 The `662ff9571f` column was measured with the original resolution while its self-match control failed. "Now" uses `resolve.py`
-with full constants and relocation-aware data, against the registry at `5de5e7f0fb`. The previous "now" (`cc5c7fb130`, section-only
-data) was release 15 (4,493 B) and ThinLTO 17 (4,486 B). The source change alone moves ThinLTO from 17 to 16: with the section-only
-data rule too, the 218-byte `Hip3DeployAction` `visit_enum` field visitor still has the masked bytes of `0x21d5180` but its
-references no longer correspond. The cause in the new source was not traced here.
+with full constants (short constants included, below) and relocation-aware data, against the registry at `a0165e0944`. Earlier
+"now" figures: `5de5e7f0fb`, 4-byte floor: release 15 (4,493 B), ThinLTO 16 (4,268 B); `cc5c7fb130`, section-only data: release
+15, ThinLTO 17 (4,486 B). The ThinLTO drop from 17 to 16 was not a source change; it is traced under "Short constants".
 
-The 15 release functions whose references correspond reach 24 #115 FDEs (several occur twice in #115). Every one of them is the
-start of a registered window: action-wire 15 (the `node115_alt_trading_action_deserialize` field visitors of SettleOutcomeArgs,
+The 15 release functions whose references correspond reach 25 #115 FDEs (several occur twice in #115; the `Hip3DeployAction`
+field visitor now reaches its second copy `0x3b55420` too). Every one of them is the
+start of a registered window: action-wire 16 (the `node115_alt_trading_action_deserialize` field visitors of SettleOutcomeArgs,
 VoteGlobalAction, Hip3DeployAction, Hip3SchemaInput, SpotDeployAction and RegisterTemplateArgs), bridge 2
 (`EthEventId` field visitor, `0x28657c0` and `0x4446a40`), foundation 3 (`unix_millis` `0x1567990`/`0x3d4f3e0`,
 `duration_from_seconds` `0x15ed960`), action-dispatch 1 (`0x4200a50`), node-runtime 1 (`0x5473200`), info-api 1 (`0x21d3670`) and
@@ -44,18 +46,23 @@ constants 1 (`Chain` Display `0x1778c60`). Observations only, not corrected here
   `(ptr, len)` = `Local`/5, `Sandbox`/7, `Testnet`/7, `Mainnet`/7. The strings are laid out identically, at
   `0x482133 +0/+5/+0xc/+0x13` in #115 and `0x270950` plus the same offsets in our `cc5c7fb130` release build.
 - ThinLTO adds `LimitedWriter::write_str` `0x14cd3b0` and `bincode_fork::error::IntegerType` Debug `0x1609a40`. Both of our
-  `IntegerType` Debug copies reference a 104-byte `.data.rel.ro` table (ours `0x10651f0` and `0x10697d8`, #115 `0x6403308`) of 13
+  `IntegerType` Debug copies in the `5de5e7f0fb` build (one in the `a0165e0944` build) reference a 104-byte `.data.rel.ro` table (ours `0x10651f0` and `0x10697d8`, #115 `0x6403308`) of 13
   RELATIVE pointers to the variant names (`U8`, `U16`, ... at #115 `0x46a9fb`). The data check compares all 13 strings and
   passes. Its 44-byte
   `RocksDbShard` Debug matched four rust-std windows by the 4-byte rule. The full constant check removes it, so 18 becomes 17.
+- At `a0165e0944` ThinLTO also has `LimitedDisplay<T>` Display `0x16e4190` (120 B). It calls through a 48-byte `LimitedWriter`
+  `fmt::Write` vtable (ours `0x106ad88`, #115 `0x640afa8`) whose slots name `write_str` `0x14cd3b0` and two library bodies
+  (`0x16d9690`, `0x16d97d0`); it is one of the pairs the short-constant rule keeps through a callee or object, not directly.
+  Our second copy `0x9672a0` stays unpaired: its 5-byte `"[...]"` (`0x116d5e`) is followed by zero padding up to the next
+  referenced address, and #115 `0x47d194` by other data.
 
-The linked node now has 2,702 first-party functions, and 0.6% of them (15) carry #115 bytes with corresponding references. In the
-release build, none of these 15 references `.data`, `.data.rel.ro` or `.bss`: over their 24 placements, the 88 masked operands name
-75 `.rodata` constants, 8 imports and 5 functions (`object_stats.py`). They are therefore equal in code, in every constant they reference and in
-their callees, under this method. The
-issue's point still holds: the byte windows describe packet builds, not the node that would be delivered.
+The linked node now has 2,717 first-party functions, and 0.6% of them (15) carry #115 bytes with corresponding references. In the
+release build, none of these 15 references `.data`, `.data.rel.ro` or `.bss`: over their 25 placements, the 97 masked
+operands name 80 `.rodata` constants, 12 imports and 5 functions (`object_stats.py`). They are therefore
+equal in code, in every constant they reference and in their callees, under this method. The issue's point still holds: the byte
+windows describe packet builds, not the node that would be delivered.
 
-All 344 recorded first-party placements replay on #115 (`rerun.py` with no arguments).
+All 348 recorded first-party placements replay on #115 (`rerun.py` with no arguments).
 
 ## The self-match control, and the fix
 
@@ -114,6 +121,57 @@ Control (`rerun.py --controls`): one byte is flipped at offset 4 of the `.rodata
 referrers in the release build). With full constants, self-match then loses exactly those referrers plus everything that reaches
 them: 1,344 = 1,344. With the 4-byte rule it loses 0.
 
+### Short constants: the ThinLTO `Hip3DeployAction` regression
+
+`trace_pair.py ELF SUBSTRING TARGET` prints, for one body, what each masked operand names in both files and why a pair
+fails. On the `cc5c7fb130` ThinLTO build our field visitor `0x664b00` (218 B) pairs with `0x21d5180`. On the `a0165e0944` build
+`0x671fa0` has the same masked bytes and fails at one operand, `+0x37`: the field name `"dex"` (ours `0x100614`, #115
+`0x5e5560`). No source change is involved:
+
+- The visitor's source, `src/node115-alt-trading-action-deserialize/src/deploy.rs`, is unchanged between `cc5c7fb130` and
+  `5de5e7f0fb`; that crate changed only in `bytes.rs` and `decode.rs` (`70aab5258d`, `9f2f97903f`: hex and decimal decoding).
+  `df04e8870d` (#3912, `AssetWire`), suggested as the cause, is an ancestor of both commits.
+- `"dex"` is 3 bytes. Both of our builds reference the address 3 bytes later, and so does #115 (`0x5e5563`). The code compares only
+  3 bytes there: `lea rax,[rdx-3]; ror rax,1; cmp rax,6` picks a jump-table case by length, and the `len == 3` case loads
+  `"dex"` into `rsi` and calls `bcmp` with `rdx = len` (`0x21d518a`..`0x21d51c1` in #115, the same masked bytes in ours).
+- The 4-byte floor (`linked_bodies.same_constant`, kept by the full rule) also compares the first byte of the next literal. In
+  #115 that is `"includeDebugDetails"` (`i`). In the `cc5c7fb130` build it was `"id"` (`i`, an accidental match); in the
+  `a0165e0944` build it is `"token"` (`t`). The string pool order changed, the visitor did not.
+
+So `resolve.py` (constants `full`, the default) now compares a short constant over its own length n < 4 when the next `.rodata`
+address our file references is n bytes on and #115 also references the address n bytes after its operand. Otherwise the 4-byte
+floor stays. `--floor4-constants` (constants `full4`) keeps the previous rule. The #115 reference set (52,312 addresses, all
+FDE bodies decoded) takes about 2 minutes to build and is cached per file. This exception is the only place where the rule is
+looser than the original 4-byte rule, and the boundary condition in both files is what bounds the literal; a reference into
+the middle of a longer constant would also end the extent there, so a short extent is weaker evidence than a full one.
+
+Effect on the `a0165e0944` builds, same registry (`short_gained.py` and `offline.log`):
+
+| `a0165e0944` builds | 4-byte floor | Short constants |
+| --- | ---: | ---: |
+| Release first-party consistent | 15 (4,493 B) | 15 (4,493 B) |
+| Release library + native consistent | 7,975 | 8,920 |
+| Release registered dependency windows reached | 9,160 | 10,109 |
+| ThinLTO first-party consistent | 15 (4,224 B) | 17 (4,562 B) |
+| ThinLTO library + native consistent | 8,480 | 9,555 |
+| ThinLTO registered dependency windows reached | 9,897 | 11,130 |
+| Registered first-party windows reached, release / ThinLTO | 31 / 412 | 32 / 419 |
+
+In the release build the rule keeps 2,205 more (ours, #115) pairs (949 of our bodies) and removes none. 452 of them differ
+directly at a short constant: 387 at a 1-byte constant (for example the C++ empty string, a NUL followed by `" is no"` in ours
+and `"/home/"` in #115), 64 at the 2-byte `"()"` and 1 at `"dex"` (the release visitor now also pairs with the second #115 copy
+`0x3b55420`). The other 1,753 follow through a callee, an object or an object slot. ThinLTO first-party gains the
+`Hip3DeployAction` visitor (`0x21d5180`, `0x3b55420`) and `LimitedDisplay<T>` Display `0x16e4190`. Under the 4-byte floor
+ThinLTO went from 16 (`5de5e7f0fb`) to 15 (`a0165e0944`) without losing a match: the `5de5e7f0fb` build had two paired copies of
+the 44-byte `IntegerType` Debug (both `0x1609a40`), the `a0165e0944` build has one.
+
+Control (`rerun.py --controls`): flip the byte right after the 1-byte constant `0xfc97a` (595 direct referrers), which is the
+first byte of the next constant `0xfc97b`. With short constants self-match loses exactly that constant's dependants (25 = 25);
+with the 4-byte floor it also loses the 1-byte constant's dependants (9,461 = 9,461). The other controls, rerun on the
+`a0165e0944` release build: original resolution loses 2,183; `resolve.py` self-match loses 0 of 20,811; the `fdeless` flip
+(`0x1071220`) 217 = 217; the `inside` flip (`0xb953c0`) 3 = 3; byte 4 of `0x103a5e` 2,305 = 2,305 (prefix rule 0); the object
+byte flip and the slot redirect of vtable `0x1074df8` 483 = 483 each (section-only data 0).
+
 ## Data references through relocations
 
 `linked_bodies.py` compares a reference into `.data.rel.ro` or `.data` only by section name. With `data='relocs'` (the default in
@@ -168,7 +226,9 @@ symbolic slot differs (`__class_type_info` against `__pointer_type_info`), and 3
 After the rule, the release pairs that survive (`object_stats.py`) name 356 distinct object pairs (14,968 B of our extents) through 9,693 operands; the
 objects hold 981 function, 257 symbolic, 233 `.rodata` and 116 object slots. Still compared by section only: 30,751 `.bss`
 operands of surviving release pairs (all library or native code), and `.rodata` or data reached through a `.got` slot of a
-code operand whose destination is not an object.
+code operand whose destination is not an object. On the `a0165e0944` release build with short constants: 451 object pairs
+(29,688 B) through 11,236 operands, holding 2,617 function, 308 symbolic, 228 `.rodata` and 188 object slots, and 36,331 `.bss`
+operands still compared by section.
 
 ## Reproduce
 
@@ -180,7 +240,10 @@ p=research/work-items/RE-002-i3929-linked-bodies-rerun
 python3 $p/rerun.py --controls work/rel/release/hl-node                 # 0 lost; flips and the redirect lose exactly their dependants
 python3 $p/rerun.py --run release=work/rel/release/hl-node thin-lto=work/thin/release/hl-node
 python3 $p/rerun.py --section-data --run ...                              # the section-only data rule, for the comparison
+python3 $p/rerun.py --floor4-constants --run ...                          # the 4-byte floor for short constants, for the comparison
 python3 $p/rerun.py                                                       # replay only; needs Python and Capstone
+python3 $p/trace_pair.py work/thin/release/hl-node Hip3DeployAction 0x21d5180   # why one pair holds or fails
+python3 $p/short_gained.py work/rel/release/hl-node                       # pairs the short-constant rule keeps
 ```
 
 Both builds were made with rustc 1.95.0, offline and locked, in about 2 minutes each on 8 jobs. Executable digests depend on the
@@ -190,5 +253,7 @@ checkout path, so they are recorded in `offline.log` and `records.json`, not pin
 
 `.bss` statics still compare by section only. They have no contents, so the next check would compare their offsets relative to
 corresponding objects or symbols (for example the `Once`/`OnceLock` state next to its value), or compare the code that
-initialises them. After that, these pairs can count as full-body equality. The ThinLTO `Hip3DeployAction` field visitor
-(`0x21d5180`) needs a trace of which reference stopped corresponding after `cc5c7fb130`.
+initialises them. After that, these pairs can count as full-body equality. A remaining false negative of the full-extent rule:
+a literal followed by padding or unreferenced bytes up to the next referenced address (our second `LimitedDisplay` copy,
+`"[...]"` at `0x116d5e`) is compared with whatever follows it in #115; bounding the extent by #115's own next reference as
+well would need its own flip control.

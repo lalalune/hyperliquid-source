@@ -12,7 +12,9 @@ the original 4-byte constant rule).
                                    flipping one byte of an FDE-less symbol and of an 'inside' host
                                    must lose exactly the bodies that reach them; flipping byte 4 of a
                                    .rodata string must lose its referrers with full constants and
-                                   nothing with the 4-byte rule
+                                   nothing with the 4-byte rule; flipping the byte after a short
+                                   (< 4 byte) constant must lose only the next constant's dependants
+                                   with full constants, the short one's too with the 4-byte floor
   rerun.py                         replay this packet's recorded first-party hits on #115 and
                                    print the comparison with the original packet's release run
 """
@@ -140,7 +142,55 @@ def controls(path):
         print(f'control flip {label} {va:#x}: {len(got)} lost, {len(want)} expected, '
               f'{"ok" if ok else "MISMATCH"}')
     failures += constant_control(path, back, fields)
+    failures += short_constant_control(path, back, fields)
     failures += data_controls(path, back)
+    return failures
+
+
+def short_constant_control(path, back, fields):
+    """Flip the first byte after a short (n < 4 byte) constant, which is the first byte of the next one.
+
+    With constants='full' only the bodies that depend on a constant whose extent covers the byte may be
+    lost (the next constant's); with the 4-byte floor ('full4') the short constant's dependants too.
+    """
+    full = load_tool()
+    one = full.Elf(path)
+    resolve = full.resolve
+    bounds = resolve.rodata_bounds(full, one)
+    direct = collections.defaultdict(set)
+    for a, found in fields.items():
+        body = one.body(a)
+        for at, end in found:
+            va = a + end + struct.unpack_from('<i', body, at)[0]
+            if one.section_of(va) == '.rodata':
+                direct[va].add(a)
+
+    def plain(va):
+        return va in direct and not any(full.jump_table(one, a, va) for a in direct[va])
+    usable = [(len(direct[u]), -u, v - u) for u, v in zip(bounds, bounds[1:])
+              if v - u < 4 and plain(u) and plain(v) and one.bytes_at(u, v - u + 4).isascii()]
+    if not usable:
+        print('control short constant: none in this build')
+        return 1
+    _, va, n = max(usable)
+    va, x = -va, -va + n
+
+    def covering(floor):
+        out = set()
+        for i, u in enumerate(bounds[:-1]):
+            if u <= x < u + max(floor, min(bounds[i + 1] - u, resolve.CAP)):
+                out |= closure(back, ('rodata', u))
+        return out
+    failures = 0
+    for label, floor in (('full', 1), ('full4', 4)):
+        lb = load_tool(constants=label)
+        got, _ = self_lost(lb, lb.Elf(path), flipped(lb, path, x))
+        want = covering(floor)
+        ok = got == want and 0 < len(got) < len(one.fdes)
+        failures += not ok
+        print(f'control flip byte {x:#x} after the {n}-byte constant {va:#x} {one.bytes_at(va, n + 4)!r} '
+              f'({len(direct[va])} direct referrers), {label} constants: {len(got)} lost, {len(want)} expected, '
+              f'{"ok" if ok else "MISMATCH"}')
     return failures
 
 
@@ -237,12 +287,14 @@ def main():
     ap.add_argument('--controls', metavar='ELF')
     ap.add_argument('--original', action='store_true', help='use the unpatched resolution of linked_bodies.py')
     ap.add_argument('--prefix-constants', action='store_true', help='resolve.py, but the original 4-byte constant rule')
+    ap.add_argument('--floor4-constants', action='store_true',
+                    help='resolve.py, full constants but at least 4 bytes even for a short constant (the rule before round 5)')
     ap.add_argument('--section-data', action='store_true',
                     help='resolve.py, but compare .data/.data.rel.ro references by section only (the original rule)')
     args = ap.parse_args()
     if args.controls:
         return controls(args.controls)
-    constants = 'prefix' if args.prefix_constants else 'full'
+    constants = 'prefix' if args.prefix_constants else 'full4' if args.floor4_constants else 'full'
     data = 'section' if args.section_data else 'relocs'
     lb = load_tool(args.original, constants, data)
     records = HERE / 'records.json'

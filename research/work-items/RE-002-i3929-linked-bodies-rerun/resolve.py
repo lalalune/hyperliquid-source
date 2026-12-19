@@ -21,8 +21,13 @@ Every other kind keeps the original rule.
 
 With constants='full', a .rodata operand that is not a jump table must also agree over its whole extent,
 not only its first 4 bytes: from the address to the next .rodata address that our file references (a
-RIP-relative operand of any FDE body or a RELATIVE relocation), at least 4 and at most CAP bytes. That
-rule is never looser than the original one. constants='prefix' keeps the original 4-byte rule.
+RIP-relative operand of any FDE body or a RELATIVE relocation), at least 4 and at most CAP bytes, except
+for a short constant: when that next address is n < 4 bytes away in ours and #115 also references the
+address n bytes after its own operand, both literals end there and only those n bytes are compared (a
+3-byte field name such as "dex" is followed by an unrelated literal whose first byte depends on the
+string pool order). Apart from that exception the rule is never looser than the original one.
+constants='full4' keeps the 4-byte floor for every constant; constants='prefix' keeps the original
+4-byte rule.
 
 With data='relocs', an address in .data.rel.ro or .data (directly or through a .got slot) is named
 ('object', elf, va). Two objects correspond when, over the extent of ours (to the next such address our
@@ -199,8 +204,28 @@ def constant_extent(lb, elf, va):
     return max(4, min(bounds[i] - va, CAP))
 
 
+def short_extent(lb, ours, va, target, vb):
+    """n when the constant at va ends n < 4 bytes later in ours and #115 references vb + n too, else None."""
+    bounds = rodata_bounds(lb, ours)
+    n = bounds[bisect.bisect_right(bounds, va)] - va
+    if n >= 4:
+        return None
+    ends = target.__dict__.get('_rodata_bound_set')
+    if ends is None:
+        ends = target._rodata_bound_set = set(rodata_bounds(lb, target))
+    return n if vb + n in ends else None
+
+
+def same_rodata(lb, ours, va, target, vb, constants):
+    """The .rodata constant rule for a non-jump-table operand or an object slot (constants != 'prefix')."""
+    n = short_extent(lb, ours, va, target, vb) if constants == 'full' else None
+    if n is None:
+        n = constant_extent(lb, ours, va)
+    return ours.bytes_at(va, n) == target.bytes_at(vb, n)
+
+
 def install(lb, constants='full', data='relocs'):
-    if constants not in ('full', 'prefix') or data not in ('relocs', 'section'):
+    if constants not in ('full', 'full4', 'prefix') or data not in ('relocs', 'section'):
         raise ValueError((constants, data))
     original_names, original_same, original_constant = lb.Elf.names, lb.same_reference, lb.same_constant
     original_match = lb.match
@@ -259,17 +284,17 @@ def install(lb, constants='full', data='relocs'):
         if x[0] == 'object':
             return same_object(ours, xa, target, xb, pairs, stack)
         if x[0] == 'data' and x[1] == y[1] == '.rodata':
-            size = constant_extent(lb, ours, xa) if constants == 'full' else 4
-            return ours.bytes_at(xa, size) == target.bytes_at(xb, size)
+            if constants == 'prefix':
+                return ours.bytes_at(xa, 4) == target.bytes_at(xb, 4)
+            return same_rodata(lb, ours, xa, target, xb, constants)
         return same_reference(x, y, pairs)
 
     def same_constant(ours, a, va, target, b, vb):
-        if not original_constant(ours, a, va, target, b, vb):
-            return False
         if ours.section_of(va) != '.rodata' or lb.jump_table(ours, a, va):
-            return True
-        size = constant_extent(lb, ours, va)
-        return ours.bytes_at(va, size) == target.bytes_at(vb, size)
+            return original_constant(ours, a, va, target, b, vb)
+        if constants == 'full4' and not original_constant(ours, a, va, target, b, vb):
+            return False
+        return same_rodata(lb, ours, va, target, vb, constants)
 
     def match(ours, target):
         ours.__dict__.pop('_objects_failed', None)
@@ -278,6 +303,6 @@ def install(lb, constants='full', data='relocs'):
     lb.Elf.names = names
     lb.same_reference = same_reference
     lb.match = match
-    if constants == 'full':
+    if constants != 'prefix':
         lb.same_constant = same_constant
     return lb
