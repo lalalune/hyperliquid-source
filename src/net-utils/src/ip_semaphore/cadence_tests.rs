@@ -45,3 +45,19 @@ fn nanosecond_rounding_preserves_the_strict_boundary_across_midnight() {
         assert!(cadence.tick(Sample(equal + TimeDelta::nanoseconds(1))));
     }
 }
+
+#[test]
+fn a_clock_step_backwards_is_due_and_reanchors() {
+    let mut cadence = Cadence::new(5.);
+    let first = NaiveDateTime::default() + TimeDelta::seconds(3_600);
+    assert!(cadence.tick(Sample(first)));
+    // Wall time steps back an hour: without re-anchoring, no tick is due
+    // until it passes `first + 5s` again.
+    let stepped_back = NaiveDateTime::default();
+    assert!(cadence.tick(Sample(stepped_back)));
+    assert_eq!(cadence.last, Some(Sample(stepped_back)));
+    assert!(!cadence.tick(Sample(stepped_back + TimeDelta::seconds(5))));
+    assert!(cadence.tick(
+        Sample(stepped_back + TimeDelta::seconds(5) + TimeDelta::nanoseconds(1))
+    ));
+}
