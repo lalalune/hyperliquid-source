@@ -9,7 +9,8 @@
   genesis bound's own date comparison `0x2e07e93`, V71..V74, C18 and R20..R22 (review fix,
   `fcc70df016`); the tree form of the pending map, T01..T76, C19..C21 and L01..L06
   (`06c0be3005`); keys that differ only in byte 31, V75..V79, T77..T82, C22..C29 and R23,
-  R24 (review fix of `06c0be3005`, this update).
+  R24 (review fix of `06c0be3005`, `eecdb21a5a`); the batch loop with `0x2e1f740` executed,
+  V80..V89, T83..T92, C30..C49 and R25..R29 (this update).
 - Claim status: observations from interpreting the target bytes with stubbed callees. Helper
   names (chrono `signed_duration_since`, time addition) and the packed date encoding are
   inferences that the executed helpers and the `.rodata` table support.
@@ -18,13 +19,15 @@
   `0x16290d0`, the vote data builder `0x59608b0`, the block clone `0x2e32e60`, the ancestor
   walk `0x2e20b00`, the signed vote wrapper `0x2786530`, the queue push `0x2e223f0`, the
   pending ring search `0x24c5ba0` (477 B, FDE-exact) and, for the tree form, the B-tree
-  iterator `0x238f9a0` (555 B) and lookup `0x243cbb0` (202 B, both FDE-exact) executed.
+  iterator `0x238f9a0` (555 B) and lookup `0x243cbb0` (202 B, both FDE-exact), and the
+  per-hash batch check `0x2e1f740` (613 B) with its ring searches `0x24c87d0` and `0x24c4f90`
+  (455 B each, FDE-exact) executed.
   Recording stubs stand in for hashing (`0x57e8d40`), signing (`0x1588750`), the stake set
   lookup (`0x595e5c0`), membership (`0x4d3e310`), proposer selection (`0x595cb30`), the lazy
   read `0x1560a40`, the request helper `0x2e20050` (records the reason and hash, returns no
   message), drops, `free` and `memcpy`; `memcmp` (GLOB_DAT slot `0x64dfb50`) is a byte
-  comparison returning -1, 0 or 1. Blocks carry no transactions, so the batch loops are not
-  exercised (other packets cover them). V01..V46, V71, V73 and V74 have a zero parent hash;
+  comparison returning -1, 0 or 1. Only V80..V89 put transaction hashes in a block (item
+  10); none reaches the second batch loop at `0x2e080b6`. V01..V46, V71, V73 and V74 have a zero parent hash;
   V47..V70 and V72 link the candidate to one or two ancestors stored in the pending ring
   (or, in V65 and V70, missing from it). T01..T74 repeat V01..V74 with the pending map in
   its tree form (`+0x2c0 = 0x8000000000000000`, one leaf); T75 and T76 repeat V68 and V65
@@ -41,7 +44,7 @@ python3 $p/verify.py            # re-derives the four TSV files; fails on drift
 python3 $p/verify.py --print    # the vote table only
 cargo +1.95.0 test --offline --locked --manifest-path src/node115-consensus/Cargo.toml \
   --test vote_time_vectors
-python3 $p/rust_controls.py     # 24 model mutations, each must fail the replay
+python3 $p/rust_controls.py     # 29 model mutations, each must fail the replay
 (cd $p && sha256sum -c MANIFEST.sha256)
 ```
 
@@ -180,7 +183,35 @@ against `0xf6401a:0:0`).
    by byte 31 alone; all end as their ring vectors. The parent hash zero test at
    `0x2e07e21..0x2e07e48` reads both 16-byte halves (C29).
 
-`controls.tsv`: twenty-nine single-instruction mutations each change 1 to 144 vector
+10. Batch loop (`0x2e07d67..0x2e07dc1`). Before the parent lookup of each block it walks
+   (the candidate, then each ancestor above the committed round) the vote path hashes the
+   block (`0x57e8d40` at `0x2e07d62`, digest at `rsp+0x1f8`) and calls
+   `0x2e1f740(state+0xb8, hash)` (`0x2e07db3`) for each 32-byte hash of the block's Vec at
+   `+0x8` (pointer) and `+0x10` (length). A zero result jumps to `0x2e07f73`, which calls
+   `0x2e20050` with reason 3 and the block's digest (`0x2e07f8f`), so the vote stops at the
+   first missing hash. `0x2e1f740` searches the map at `state+0x280` first: `neg`/`jno` at
+   `0x2e1f75e` takes the ring search `0x24c87d0` (0x78-byte elements: key and a 0x58-byte
+   value; it returns element `+0x30`) unless the tag is `0x8000000000000000`, else its own
+   B-tree search (key count `+0x532`, edges `+0x538`, value cursor from `+0x120` stepping
+   `0x58`, so key i returns `node+0x178+0x58*i`, the value at `+0x168` plus 0x10). On a miss
+   it searches `state+0x2a0` (tag test `0x2e1f889`; ring `0x24c4f90` over 0x68-byte
+   elements, returning element `+0x20`; B-tree key count `+0x482`, edges `+0x488`, values
+   from `+0x168` stepping `0x48`), else returns 0 (`facts.tsv` `batch_map` rows). The `order`
+   column records each return at `0x2e07db8`: `t1:`/`t2:` with the key byte of the entry
+   whose value pointer came back, `t0:` with the byte of the hash sought. All keys have the
+   00 prefix. V80 (first ring), V81 (second ring after a first-ring miss), V84 (first map a
+   two-level tree, the hash in a leaf) and V85 (both trees, found in the second) find the
+   hash and stop at `0x2e20b00` (`+0x388` = 7); V82 (rings) and V86 (trees) miss and end
+   with `request:3` and the block digest; V83 stops at its second of three hashes
+   (`t1:40,t0:44`); V87 has no candidate hash and a missing hash in its parent, checked after
+   the parent lookup (`p,t0:44`). V88 and V89 search a wrapped ring (capacity 5, head 3:
+   front slice `40,44` at physical 3, 4, back slice `48,4c,50` at 0..2) in the first and in
+   the second map for `40` (front slice; the halving step compares `44` first), `4c` (back
+   slice; `0x2e1f740` adds the head and subtracts the capacity, `0x2e1f857`/`0x2e1f973`, so it
+   returns physical 1) and the missing `4a` between `48` and `4c` (`t1:40,t1:4c,t0:4a`, then
+   `request:3`). T83..T92 repeat V80..V89 with the pending map in tree form.
+
+`controls.tsv`: forty-nine single-instruction mutations each change 1 to 164 vector
 outcomes (the counts include the tree vectors):
 signed and unsigned comparisons of the pacing gate, the equal-time pass, the last voted
 bound, the strict time order (genesis and parent equality, C05), the inclusive 3.5 s bound,
@@ -188,21 +219,33 @@ the pacing byte sense, the timeout byte, the next leader offset, the non-finite 
 `0x1567ba0`, the leap-second rule and the leap-day table address of `0x162a290`, the date
 signedness of the parent order (C13 at `0x2e07f08`: V59, V60) and, separately, of the
 genesis bound (C18 at `0x2e07e93`: V71, V72), the second and nanosecond signedness the two
-share (C14: V63, V73; C15: V64, V74), the ring search result flag (C16: 24 vectors), the
+share (C14: V63, V73; C15: V64, V74), the ring search result flag (C16: 29 vectors), the
 direction of the binary search step in `0x24c5ba0` (C17: V67..V69), the two form dispatches
-(C19 `jne` -> `je` at `0x2e07e5d`: 61 vectors of both forms; C20 at `0x2e07aa6`: 144), the
-search direction of `0x243cbb0` (C21 `cmp $1` -> `cmp $-1` at `0x243cc32`: 27 tree vectors),
+(C19 `jne` -> `je` at `0x2e07e5d`: 63 vectors of both forms; C20 at `0x2e07aa6`: 164), the
+search direction of `0x243cbb0` (C21 `cmp $1` -> `cmp $-1` at `0x243cc32`: 28 tree vectors),
 the length `0x20` of each `memcmp` that compares pending keys, cut to `0x1f` (C22..C26 at
 the five sites `0x24c5bd9`, `0x24c5c76`, `0x24c5ca6`, `0x24c5d16`, `0x24c5d44` of
 `0x24c5ba0`: V78/V79, V77/V78, V76, V78 and V79; C27 at `0x243cc09` in `0x243cbb0`: T77, T78,
-T80..T82; C28 at `0x2e20c99` in `0x2e20b00`: T77, T80, T82, where the search returns the
+T80..T82, T90; C28 at `0x2e20c99` in `0x2e20b00`: T77, T80, T82, where the search returns the
 first key of the node and the walk loops until the step limit), and the parent hash zero
-test reading its first half twice (C29 at `0x2e07e26`: V75..V79, T77..T82). Keys that
+test reading its first half twice (C29 at `0x2e07e26`: V75..V79, V87, T77..T82, T90). Keys that
 agree in their first 31 bytes compare equal under any length from 1 to 31, so 0x1f stands
 for every shorter length. Before the fix no length mutation of these sites changed a vector.
+For the batch loop: the form tests of `0x2e1f740` inverted (C30 `jno` -> `jo` at
+`0x2e1f761`: V80, V83, V84, V88; C31 at `0x2e1f88c`: V81, V85, V89), its two B-tree `memcmp`
+lengths cut to 31 bytes (C32 `0x2e1f7c9`: V84..V86; C33 `0x2e1f8e9`: V85, V86), the five
+`memcmp` lengths of each ring search cut to 31 bytes (`0x24c87d0`: back slice's first key
+C40 `0x24c8809`, front halving C41 `0x24c88a3`, front last probe C34 `0x24c88d0`, back
+halving C42 `0x24c8933`, back last probe C43 `0x24c895e`; `0x24c4f90`: C44 `0x24c4fc9`, C45
+`0x24c5063`, C35 `0x24c5090`, C46 `0x24c50f3`, C47 `0x24c511e`; C34: V81..V83, C35: V82,
+V83, C40..C43: V88, C44..C47: V89), the value strides 0x58 and 0x48 (C36 `0x2e1f7e0`: V84;
+C37 `0x2e1f901`: V85; another value pointer comes back), the ring index wrap `cmovae` ->
+`cmovb` (C48 `0x2e1f857`: V80, V83, V88; C49 `0x2e1f973`: V81, V89), the loop's result test
+inverted (C38 `0x2e07dbf`: all twenty batch vectors) and reason 4 for the request (C39
+`0x2e07f8f`: V82, V83, V86..V89); each also changes the vectors' tree twins.
 Six model controls (L01..L06) move one node field of the emulated tree each (keys, blocks,
 key count, parent pointer, parent index, edges) and each changes at least one tree vector;
-the last four change only T75 and T76 (in a single leaf an unwritten key count reads as
+the last four change only the two-level vectors T75, T76 and T82 (in a single leaf an unwritten key count reads as
 `0xa5a5`, and both the lookups and the scan, which stops at the map length `+0x2d8`, still
 meet the stored keys first).
 
@@ -247,13 +290,19 @@ flags for tests that keep Unix time; it is not a target routine. The former
 `unix_duration_since` (Unix nanoseconds against the packed clock) is gone with the Unix
 field.
 
-`tests/vote_time_vectors.rs` replays `vote.tsv`: for all 79 vectors it builds the block
-with `PendingBlockHeader::from_block` from the emulated packed block time, inserts the stored
-ancestors of `chain` under their keys with their own QC rounds, times and parent links, and
-the blocks of `fill` with a zero parent hash, all keyed as `prefix` gives (the ring layout
-and the `order` column have no model counterpart), runs `try_vote`
-and requires the exit, the whole `RoundState` afterwards (only `last_voted_round` and
-`min_vote_time` may change), the stake and proposer call rounds in order, and the vote's
+`tests/vote_time_vectors.rs` replays `vote.tsv`: for all 89 vectors it builds the block
+with `PendingBlockHeader::from_block` from the emulated packed block time and its `txs`,
+inserts the stored ancestors of `chain` under their keys with their own QC rounds, times and
+parent links (the nearest with `parent_txs`), and the blocks of `fill` with a zero parent
+hash, all keyed as `prefix` gives and all hashing to the stub's digest (the pending ring's
+layout has no model counterpart). It runs `try_vote_with_requests` over a `BatchStore` whose
+primary and fallback maps (`+0x1c8`, `+0x1e8` of `state+0xb8`, the model's projection of
+`0x2e1f740`) hold the keys of `first` and `second` in the given form (V88 and V89's ring
+wrapped as in the target: capacity 5, head 3, so `VecDeque::as_slices` splits it 2 + 3), with a request sink
+that records each (reason, hash) and returns no message as the stub does, and requires the
+exit, every emulated request in order (whole hash), the missed hash of a `MissingTxBatch`
+(the `t0:` entry of `order`), the whole `RoundState` afterwards (only `last_voted_round`,
+`min_vote_time` and, after a vote, `outbound` may change), the stake and proposer call rounds in order, and the vote's
 block, QC and set rounds, hash byte and recipient. Wherever the target reached `0x2e0849c`
 it also requires the f64 rebuilt from the model's duration to have the emulated bits. V38
 (block and clock on `+262142-12-31`) now votes through `try_vote` and writes
@@ -270,7 +319,10 @@ signed nanoseconds, a walk that stops after the first parent and a missing paren
 as an incomplete chain; for the genesis bound unsigned dates, signed seconds and signed
 nanoseconds, whose replays first fail at V71, V73 and V74; R23 and R24, the parent lookup of
 the time order and the ancestor walk comparing only the first 31 key bytes, first fail at
-V78) and each fails the replay (`rust-controls.log`).
+V78; for the batch loop R25..R29: only the candidate's hashes checked (V87), the second
+map never searched (V81), reason 4 or the batch hash in the request (V82), the ring searches
+of the batch maps comparing 31 key bytes (V82)) and each fails the replay
+(`rust-controls.log`).
 
 Existing tests were moved to the joined API: `vote_batches.rs`, `vote_stakes.rs`,
 `vote_order.rs`, `vote_certificate.rs`, `vote_drift.rs` (now with a packed clock and a
@@ -282,22 +334,29 @@ their retained `trace.log` and `compare.log` unchanged.
 
 ## Results and limitations
 
-- 79/79 vectors run to a classified exit; 82/82 tree-form vectors equal their ring vectors;
-  5/5 late-byte vectors equal their uniform twins; 29/29 target mutations and 6/6 layout
-  controls are detected. V01..V74 and T01..T76 keep their earlier results; the requests of
-  V65, T65 and T76 now print the whole hash.
-- Rust: 79/79 vectors replayed through `try_vote` with matching exits, round state, calls and
-  votes (37 votes, V38 included; each writes the earliest vote time, 36 change it and V02
-  rewrites the epoch); all 46 emulated drift values match bit for bit; 24/24 model mutations
-  are detected; `cargo test` for `node115-consensus` passes.
-- The vote message is returned in `VoteEmitted`, not queued in `RoundState::outbound`.
+- 89/89 vectors run to a classified exit; 92/92 tree-form vectors equal their ring vectors;
+  5/5 late-byte vectors equal their uniform twins; 49/49 target mutations and 6/6 layout
+  controls are detected. V01..V79 and T01..T82 keep their earlier results.
+- Rust: 89/89 vectors replayed through `try_vote_with_requests` with matching exits,
+  requests, round state, calls and votes (37 votes, V38 included; each writes the earliest
+  vote time, 36 change it and V02 rewrites the epoch); all 46 emulated drift values match bit
+  for bit; 29/29 model mutations are detected; `cargo test` for `node115-consensus` passes.
+- A vote also joins `RoundState::outbound` (`6b7127070f`); the replay requires exactly that.
 - Stubs stand in for hashing, signing, the stake set, membership, proposer selection and the
   request helper, so their own semantics are not checked here; the hashing stub returns the
-  same digest for every block, so ancestors are linked by ring key. Batches are not
-  exercised. The emulated trees have at most two levels and are built directly, not by
+  same digest for every block, so ancestors are linked by ring key and a reason-3 request
+  names that digest whichever block missed a hash. Batch values are zero and only the
+  returned pointer is checked. No vector reaches the second batch loop
+  (`0x2e080b6..0x2e082ea`), so the found batch's `state+0x128` key lookup (`0x243cac0` or
+  `0x24c9aa0`), the call through slot `0x64e8688`, the ancestor set and `state+0xd8` checks
+  and the 5,000,000-byte sum are not covered here, nor does an ancestor with found hashes
+  reach `0x2e20b00`'s set insertion (`0x2e20e41..0x2e20fbb`, memcmp `0x2e20e99`, insert
+  `0x1c89780`). The emulated trees have at most two levels and are built directly, not by
   insertions, so splits, merges and the conversion between the two forms are not covered.
   No byte-window registration or progress gate is claimed.
 
-Next question: with transaction hashes in the candidate block, what does the per-hash check
-`0x2e1f740(state+0xb8, hash)` at `0x2e07db3` decide, and where does its exit `0x2e07f73`
-lead?
+Next question: once every hash of the candidate is found, what does the second batch loop
+`0x2e080b6..0x2e082ea` decide: the key `(+0x18, +0x20, +0x30)` of the returned batch looked
+up in `state+0x128`, the result of slot `0x64e8688(state+0x300, hash, batch)`, the ancestor
+set from `0x2e20b00` and `state+0xd8`, and the sum of `[batch+0x38]+0x20` against
+5,000,000?
