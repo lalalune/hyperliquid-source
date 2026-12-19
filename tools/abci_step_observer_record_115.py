@@ -155,16 +155,23 @@ def read_va(data, va, size):
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
+    if size < 0:
+        raise ValueError('read size must not be negative')
     off = matches[0]['offset'] + va - matches[0]['address']
-    return off, data[off:off + size]
+    raw = data[off:off + size]
+    if len(raw) != size:
+        raise ValueError(f'read at {va:#x} is truncated')
+    return off, raw
 
 
 def rip_target(data, va, prefix, length):
     if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes \
             or type(length) is not int:
         raise ValueError('rip target requires exact bytes data/prefix and int va/length')
+    if length < len(prefix) + 4:
+        raise ValueError(f'instruction at {va:#x} changed')
     _, raw = read_va(data, va, length)
-    if raw[:len(prefix)] != prefix:
+    if len(raw) < len(prefix) + 4 or raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
     return va + length + struct.unpack_from('<i', raw, len(prefix))[0]
 
@@ -172,7 +179,13 @@ def rip_target(data, va, prefix, length):
 def fixed(data, va, expect):
     if type(data) is not bytes or type(va) is not int or type(expect) is not str:
         raise ValueError('fixed check requires exact bytes data, int va and str expect')
-    if read_va(data, va, len(expect) // 2)[1] != bytes.fromhex(expect):
+    try:
+        want = bytes.fromhex(expect)
+    except ValueError:
+        raise ValueError('fixed check requires a hex expectation') from None
+    if not want:
+        raise ValueError('fixed check requires a non-empty expectation')
+    if read_va(data, va, len(want))[1] != want:
         raise ValueError(f'instruction at {va:#x} changed')
 
 
@@ -185,16 +198,27 @@ def relative_relocations(data):
             continue
         if sec['size'] % 24:
             raise ValueError(f"relocation section {sec['name']} is truncated")
-        for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+        blob = data[sec['offset']:sec['offset'] + sec['size']]
+        if len(blob) != sec['size']:
+            raise ValueError(f"relocation section {sec['name']} is truncated")
+        for va, info, addend in struct.iter_unpack('<QQq', blob):
             if info & 0xffffffff == 8:
                 rows[va] = addend
     return rows
 
 
 def frame(fdes, va):
-    if type(va) is not int:
-        raise ValueError('frame lookup requires an exact int va')
-    rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
+    if type(fdes) is not list or type(va) is not int:
+        raise ValueError('frame requires an exact list of fdes and int va')
+    rows = []
+    for f in fdes:
+        if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
+            raise ValueError('fde records must be exact dicts with an exact int start')
+        if f['start'] <= va:
+            if 'end' not in f or type(f['end']) is not int:
+                raise ValueError('reached fde end must be an exact int')
+            if va < f['end']:
+                rows.append((f['start'], f['end']))
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
     return rows[0]
@@ -204,8 +228,13 @@ def slot_census(data, target, slot):
     """E8/E9 rel32 to `target` and FF15/FF25 rip-relative through `slot` in .text."""
     if type(data) is not bytes or type(target) is not int or type(slot) is not int:
         raise ValueError('slot census requires exact bytes data and int target/slot')
-    sec = next(s for s in sections(data) if s['name'] == '.text')
+    texts = [s for s in sections(data) if s['name'] == '.text']
+    if len(texts) != 1:
+        raise ValueError('expected exactly one .text section')
+    sec = texts[0]
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
+    if len(raw) != sec['size']:
+        raise ValueError('.text section is truncated')
     direct, through = [], []
     for opcode, width, dest, out in ((b'\xe8', 5, target, direct), (b'\xe9', 5, target, direct),
                                      (b'\xff\x15', 6, slot, through), (b'\xff\x25', 6, slot, through)):
@@ -221,6 +250,8 @@ def slot_census(data, target, slot):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     rel = relative_relocations(data)
     for slot, target in ((SINK_SLOT, SINK[0]), (HOUR_SLOT, HOUR[0]), (FORMAT_SLOT, FORMAT),
                          (DATE_FMT_SLOT, DATE_FMT), (U8_FMT_SLOT, U8_FMT), (OPEN_SLOT, OPEN[0]),
@@ -312,6 +343,23 @@ def bind(data, fdes):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+    
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

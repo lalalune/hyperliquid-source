@@ -140,5 +140,61 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+
+import struct
+from unittest import mock
+
+
+class TruncatedInputRegressionTests(unittest.TestCase):
+
+    SECTIONS = [
+        {'name': '.text', 'type': 1, 'address': 0x100000, 'offset': 0, 'size': 0x8000},
+        {'name': '.rodata', 'type': 1, 'address': 0x200000, 'offset': 0x8000, 'size': 0x4000},
+        {'name': '.rela.dyn', 'type': 4, 'address': 0x300000, 'offset': 0xC000, 'size': 96},
+        {'name': '.dynsym', 'type': 11, 'address': 0x310000, 'offset': 0xC100, 'size': 96},
+        {'name': '.dynstr', 'type': 3, 'address': 0x320000, 'offset': 0xC200, 'size': 0x100},
+    ]
+
+    def _data(self):
+        data = bytearray(0x10000)
+        data[0x10:0x16] = b'\xff\x15' + struct.pack('<i', 10)
+        return bytes(data)
+
+    def _patch_sections(self, secs):
+        return mock.patch.object(packet, 'sections', lambda data: secs)
+
+    def test_frame_validates_reached_records(self):
+        self.assertEqual(packet.frame([{'start': 0x1000, 'end': 0x2000}], 0x1500), (0x1000, 0x2000))
+        with self.assertRaises(ValueError):
+            packet.frame([{'end': 0x2000}], 0x1500)
+
+    def test_slot_census_refuses_missing_or_truncated_text(self):
+        with self._patch_sections([{'name': '.rodata', 'type': 1, 'address': 0x200000, 'offset': 0, 'size': 0x100}]):
+            with self.assertRaises(ValueError):
+                packet.slot_census(self._data(), 0x1000, 0x2000)
+        with self._patch_sections(self.SECTIONS):
+            with self.assertRaises(ValueError):
+                packet.slot_census(b'\x00' * 0x100, 0x1000, 0x2000)
+
+    def test_read_helpers_refuse_short_input(self):
+        data = self._data()
+        with self._patch_sections(self.SECTIONS):
+            with self.assertRaises(ValueError):
+                packet.rip_target(data, 0x100010, b'\xff\x15', 5)
+            with self.assertRaises(ValueError):
+                packet.fixed(data, 0x100010, '')
+            with self.assertRaises(ValueError):
+                packet.read_va(data, 0x100010, -1)
+        rela = [{'name': '.rela.dyn', 'type': 4, 'address': 0x300000, 'offset': 0, 'size': 48}]
+        with self._patch_sections(rela):
+            with self.assertRaises(ValueError):
+                packet.relative_relocations(b'\x00' * 24)
+
+    def test_render_rejects_fabricated_values(self):
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
