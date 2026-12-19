@@ -1,0 +1,94 @@
+use evm::SMALL_BLOCK_GAS_LIMIT;
+use evm_rpc::{
+    EvmRpcServer, ExpensiveCallLimiter, InMemoryEvmRpcBackend, RpcBlock, RpcReceipt,
+    RpcTransaction, parse_json,
+};
+use global_constants::ChainName;
+
+fn server_with_missing_first_tx() -> EvmRpcServer {
+    let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
+    let block_hash = [0xb1; 32];
+    let missing_hash = [0xaa; 32];
+    let present_hash = [0xbb; 32];
+
+    backend.insert_tx_and_receipt(
+        RpcTransaction {
+            hash: present_hash,
+            block_hash,
+            block_number: 1,
+            tx_index: 1,
+            from: [0x11; 20],
+            to: Some([0x22; 20]),
+            value: 1,
+            gas: 21_000,
+            gas_price: 100_000_000,
+            nonce: 0,
+            input: vec![],
+        },
+        RpcReceipt {
+            tx_hash: present_hash,
+            block_hash,
+            block_number: 1,
+            tx_index: 1,
+            status: 1,
+            gas_used: 21_000,
+            blob_gas_price: None,
+            cumulative_gas_used: 21_000,
+            logs: vec![],
+        },
+    );
+    backend.insert_block(RpcBlock {
+        number: 1,
+        hash: block_hash,
+        parent_hash: [0u8; 32],
+        timestamp: 1_700_000_001,
+        is_big_block: false,
+        gas_limit: SMALL_BLOCK_GAS_LIMIT,
+        gas_used: 21_000,
+        base_fee_per_gas: 200_000_000,
+        blob_gas_used: None,
+        excess_blob_gas: None,
+        tx_hashes: vec![missing_hash, present_hash],
+        system_transactions: vec![],
+    });
+    EvmRpcServer::new(backend, ExpensiveCallLimiter::new(16, 16, 10.0, 10.0))
+}
+
+#[test]
+fn missing_first_tx_does_not_emit_leading_comma_in_block_or_receipts_json() {
+    let mut srv = server_with_missing_first_tx();
+
+    let (status, receipts_reply) = srv.handle_http_body(
+        br#"{"jsonrpc":"2.0","id":1,"method":"eth_getBlockReceipts","params":["0x1"]}"#,
+    );
+    assert_eq!(status, 200);
+    let parsed_receipts = parse_json(&receipts_reply)
+        .unwrap_or_else(|()| panic!("invalid JSON from eth_getBlockReceipts: {receipts_reply}"));
+    assert_eq!(
+        parsed_receipts
+            .get_field("result")
+            .unwrap()
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+
+    let (status, block_reply) = srv.handle_http_body(
+        br#"{"jsonrpc":"2.0","id":2,"method":"eth_getBlockByNumber","params":["0x1",true]}"#,
+    );
+    assert_eq!(status, 200);
+    let parsed_block = parse_json(&block_reply)
+        .unwrap_or_else(|()| panic!("invalid JSON from eth_getBlockByNumber: {block_reply}"));
+    assert_eq!(
+        parsed_block
+            .get_field("result")
+            .unwrap()
+            .get_field("transactions")
+            .unwrap()
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+}

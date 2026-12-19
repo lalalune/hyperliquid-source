@@ -824,9 +824,9 @@ impl EvmRpcServer {
                     return Ok("null".to_string());
                 };
                 let mut out = String::from("[");
-                for (i, h) in blk.tx_hashes.iter().enumerate() {
+                for h in &blk.tx_hashes {
                     if let Some(r) = self.backend.receipts.get(h) {
-                        if i != 0 {
+                        if out.len() > 1 {
                             out.push(',');
                         }
                         out.push_str(&self.backend.receipt_reply(r)?);
@@ -1074,9 +1074,9 @@ impl EvmRpcServer {
     fn format_block_json(&self, b: &RpcBlock, full_txs: bool) -> String {
         let txs_json = if full_txs {
             let mut s = String::from("[");
-            for (i, h) in b.tx_hashes.iter().enumerate() {
+            for h in &b.tx_hashes {
                 if let Some(tx) = self.backend.transactions.get(h) {
-                    if i != 0 {
+                    if s.len() > 1 {
                         s.push(',');
                     }
                     s.push_str(&format_tx_json(tx));
