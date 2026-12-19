@@ -1,0 +1,89 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds agree. Plain u64 control {'size': 615, 'sha256': '7becef176c08f9fc63134ee20459175107ce6d83459903915becb0f5899c80d1'}
+Six distinct object symbols, four distinct unlinked byte strings in each build.
+0x5309180 0x53093f2 604 raw 602 fixed 6 fields
+50 0x57cf5d0 _ZN3rmp6encode3str9write_str 532 650 separate
+86 0x57cf5d0 _ZN3rmp6encode3str9write_str 532 650 separate
+439 0x52cd710 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq 831 831 same build
+548 0x52cd710 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq 831 831 same build
+616 0x64a46c8 rmp-serde/src/encode.rs 525:17   checked
+622 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow   checked
+0x5309180 14 equal CFI rows
+LSDA: none in target or candidate
+0x5309610 0x530987c 598 raw 596 fixed 6 fields
+50 0x57cf5d0 _ZN3rmp6encode3str9write_str 532 650 separate
+86 0x57cf5d0 _ZN3rmp6encode3str9write_str 532 650 separate
+436 0x52ae8f0 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq 831 831 same build
+542 0x52ae8f0 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq 831 831 same build
+610 0x64a46c8 rmp-serde/src/encode.rs 525:17   checked
+616 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow   checked
+0x5309610 14 equal CFI rows
+LSDA: none in target or candidate
+0x530c5c0 0x530c82c 598 raw 596 fixed 6 fields
+50 0x57cf860 _ZN3rmp6encode3str9write_str 1271 1201 separate
+86 0x57cf5d0 _ZN3rmp6encode3str9write_str 532 650 separate
+436 0x52d98f0 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq 1383 1383 same build
+542 0x52ae8f0 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq 831 831 same build
+610 0x64a46c8 rmp-serde/src/encode.rs 525:17   checked
+616 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow   checked
+0x530c5c0 14 equal CFI rows
+LSDA: none in target or candidate
+0x530ecd0 0x530ef42 604 raw 602 fixed 6 fields
+50 0x57cf860 _ZN3rmp6encode3str9write_str 1271 1201 separate
+86 0x57cf5d0 _ZN3rmp6encode3str9write_str 532 650 separate
+439 0x52c69b0 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq 1561 1561 same build
+548 0x52cd710 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq 831 831 same build
+616 0x64a46c8 rmp-serde/src/encode.rs 525:17   checked
+622 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow   checked
+0x530ecd0 14 equal CFI rows
+LSDA: none in target or candidate
+0x529f210 0x529f7b3 1363 raw 1351 fixed 23 fields
+144 0x57ceba0 _ZN3rmp6encode15write_array_len 672 735 differs
+189 0x64df480 _rjem_malloc   checked
+489 0x5134c20 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next 503 535 differs
+625 0x53146f0 _ZN10serde_core3ser5impls72_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$$LP$T0$C$T1$RP$$GT$9serialize 579 579 same build
+763 0x57cf860 _ZN3rmp6encode3str9write_str 1271 1201 differs
+802 0x93a37f noCross   checked
+807 0x57cf860 _ZN3rmp6encode3str9write_str 1271 1201 differs
+824 0x93a379 normal   checked
+829 0x57cf860 _ZN3rmp6encode3str9write_str 1271 1201 differs
+846 0x93a386 strictIsolated   checked
+851 0x57cf860 _ZN3rmp6encode3str9write_str 1271 1201 differs
+922 0x5324f50 _ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$3end 489 489 same build
+973 0x5963650 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow 233 233 same build
+1036 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 142 same build
+1091 0x5963650 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow 233 233 same build
+1154 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 142 same build
+1211 0x5306e90 _ZN108_$LT$rmp_serde..encode..MaybeUnknownLengthCompound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeSeq$GT$3end 446 446 same build
+1351 0x64df4a0 _rjem_sdallocx   checked
+1379 0x64a46c8 rmp-serde/src/encode.rs 525:17   checked
+1385 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow   checked
+1403 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error   checked
+1431 0x64df4a0 _rjem_sdallocx   checked
+1439 0x63f0a50 _Unwind_Resume   checked
+0x529f210 16 equal CFI rows
+LSDA at 0x39eef8: 5 call sites equal; whole LSDA 36 bytes raw-equal (ffff011d00e0030000e003a605810b008609da010000e00a0dff0a00ed0a360000000000)
+0x52df390 0x52df8f2 1317 raw 1306 fixed 18 fields
+142 0x57ceba0 _ZN3rmp6encode15write_array_len 672 735 differs
+186 0x64df480 _rjem_malloc   checked
+489 0x513a520 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next 503 535 differs
+623 0x53152d0 _ZN10serde_core3ser5impls72_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$$LP$T0$C$T1$RP$$GT$9serialize 547 547 same build
+763 0x57cf860 _ZN3rmp6encode3str9write_str 1271 1201 differs
+787 0x57d00b0 _ZN3rmp6encode4uint10write_uint 788 405 differs
+859 0x5324f50 _ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$3end 489 489 same build
+908 0x5963650 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow 233 233 same build
+970 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 142 same build
+1023 0x5963650 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow 233 233 same build
+1085 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 142 same build
+1139 0x5306e90 _ZN108_$LT$rmp_serde..encode..MaybeUnknownLengthCompound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeSeq$GT$3end 446 446 same build
+1272 0x64df4a0 _rjem_sdallocx   checked
+1314 0x64a46c8 rmp-serde/src/encode.rs 525:17   checked
+1320 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow   checked
+1338 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error   checked
+1366 0x64df4a0 _rjem_sdallocx   checked
+1374 0x63f0a50 _Unwind_Resume   checked
+0x52df390 16 equal CFI rows
+LSDA at 0x3a16f0: 5 call sites equal; whole LSDA 36 bytes raw-equal (ffff011d00e0030000e003e104c00a00c108de0100009f0a0dbe0a00ac0a360000000000)
+Rejected both extent changes per body and all 5313 XOR-1 mutations.
+bodies.bin 77afe6cf147f92d5e6e6ed13fa04d0483493b72f156fbaba3ed9a70ec2ddec82
+census.json b3b2312259be1365e644dd38360a48ad5d5021b8705ea6b242cfc7156ba0dbfe
