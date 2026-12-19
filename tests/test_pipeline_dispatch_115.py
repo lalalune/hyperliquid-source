@@ -191,7 +191,42 @@ def test_int_subclass_flag_and_field_rejected():
         assert calls == ["scan"]
 
 
+def test_exact_obj_and_callees():
+    # A dict subclass lying through __contains__/__getitem__
+    # could spell obj+0x10; exact dict only, before either callee.
+    class Lying(dict):
+        def __contains__(self, key):
+            return True
+        def __getitem__(self, key):
+            return 0x9999
+    calls = []
+    try:
+        dispatch(Lying(), "A", 1, lambda o: calls.append("scan"),
+                 lambda *a: calls.append("prologue"))
+        raise AssertionError("lying obj did not raise")
+    except ValueError:
+        pass
+    assert calls == []
+    # Non-callable scan refused on the nonzero arm, unread on zero.
+    try:
+        dispatch({0x10: 5}, "A", 1, None, lambda *a: "P")
+        raise AssertionError("non-callable scan did not raise")
+    except ValueError:
+        pass
+    assert dispatch({0x10: 5}, "A", 0, None,
+                    lambda o, d, a2, a: a2) == 5 + 0x368
+    # Non-callable prologue refused before the scan runs.
+    calls = []
+    try:
+        dispatch({0x10: 5}, "A", 1, lambda o: calls.append("scan"), None)
+        raise AssertionError("non-callable prologue did not raise")
+    except ValueError:
+        pass
+    assert calls == []
+
+
 if __name__ == "__main__":
     main()
     test_fields_read_at_qword_width_before_scan()
     test_int_subclass_flag_and_field_rejected()
+    test_exact_obj_and_callees()
