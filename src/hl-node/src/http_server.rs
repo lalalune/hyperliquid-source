@@ -717,7 +717,23 @@ fn handle_evm_rpc(body: &[u8], state: &ServerState) -> (u16, &'static str, Strin
         }
         return (200, "OK", format!("[{}]", replies.join(",")));
     }
-    handle_evm_rpc_single(body, state)
+    match serde_json::from_slice::<serde_json::Value>(body) {
+        Ok(serde_json::Value::Object(_)) => handle_evm_rpc_single(body, state),
+        Ok(_) => (
+            200,
+            "OK",
+            format!(
+                "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_INVALID_REQUEST},\"message\":\"Invalid Request\"}}}}"
+            ),
+        ),
+        Err(_) => (
+            200,
+            "OK",
+            format!(
+                "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_PARSE_ERROR},\"message\":\"Parse error\"}}}}"
+            ),
+        ),
+    }
 }
 
 fn handle_evm_rpc_single(body: &[u8], state: &ServerState) -> (u16, &'static str, String) {
@@ -946,7 +962,7 @@ fn json_field<'a>(body: &'a [u8], target_key: &[u8]) -> Option<&'a [u8]> {
                 _ => cursor += 1,
             }
         }
-        if !nesting.is_empty() || cursor == start {
+        if !nesting.is_empty() || cursor == start || !matches!(body.get(cursor), Some(b',' | b'}')) {
             return None;
         }
         if matches {
