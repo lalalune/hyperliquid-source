@@ -53,7 +53,7 @@ def main():
         cwd=ROOT, env=env, capture_output=True, text=True)
     lines = [l for l in test.stdout.splitlines() if l.startswith(("test ", "test result"))]
     print("\n".join(lines))
-    assert test.returncode == 0 and "test result: ok. 3 passed" in test.stdout, test.stderr[-2000:]
+    assert test.returncode == 0 and "test result: ok. 5 passed" in test.stdout, test.stderr[-2000:]
     print("verify: ok")
 
 

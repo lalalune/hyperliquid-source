@@ -3,9 +3,10 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use global_constants::ChainName;
 use info_api::handler::{
     InfoApiServer, InfoStateSnapshot, OpenOrderSummary, PerpClearinghouseSummary, PerpMetaEntry,
-    SpotBalanceSummary,
 };
 use info_api::request::{InfoRequestKind, ALL_INFO_REQUEST_KINDS};
+use info_api::response::extended::MarginSummaryReply;
+use info_api::response::spot::{BalanceReply, SpotStateReply};
 use info_api::response::DelegatorSummary;
 use info_api::router::HANDLE_REQUEST_RATE_LIMITER;
 
@@ -24,21 +25,36 @@ fn seeded_info_server() -> InfoApiServer {
     snap.clearinghouse_states.insert(
         user,
         PerpClearinghouseSummary {
-            account_value: "12345.67".to_string(),
-            total_ntl_pos: "5000.0".to_string(),
-            total_raw_usd: "12345.67".to_string(),
+            margin_summary: MarginSummaryReply {
+                account_value: "12345.67".to_string(),
+                total_ntl_pos: "5000.0".to_string(),
+                total_raw_usd: "12345.67".to_string(),
+                total_margin_used: "100.0".to_string(),
+            },
+            cross_margin_summary: MarginSummaryReply {
+                account_value: "12345.67".to_string(),
+                total_ntl_pos: "5000.0".to_string(),
+                total_raw_usd: "12345.67".to_string(),
+                total_margin_used: "100.0".to_string(),
+            },
+            cross_maintenance_margin_used: "50.0".to_string(),
             withdrawable: "7345.67".to_string(),
             time: 1_700_000_000_000,
         },
     );
-    snap.spot_balances.insert(
+    snap.spot_states.insert(
         user,
-        vec![SpotBalanceSummary {
-            coin: "USDC".to_string(),
-            token: 0,
-            total: "1000.0".to_string(),
-            hold: "50.0".to_string(),
-        }],
+        SpotStateReply {
+            balances: vec![BalanceReply {
+                coin: "USDC".to_string(),
+                token: Some(0),
+                total: "1000.0".to_string(),
+                hold: "50.0".to_string(),
+                entry_ntl: "0.0".to_string(),
+                ..Default::default()
+            }],
+            ..Default::default()
+        },
     );
     snap.open_orders.insert(
         user,
