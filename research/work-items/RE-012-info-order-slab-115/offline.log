@@ -1,0 +1,94 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bash research/work-items/RE-012-info-order-slab-115/build.sh work/i88/G
+
+running 3 tests
+test tests::offsets ... ok
+test market_boundaries ... ok
+test tests::rendering ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test tests::missing_token ... ok
+test tests::invalid_scale - should panic ... ok
+test tests::offsets ... ok
+test tests::rendering ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test tests::layout ... ok
+test tests::trigger_rows ... ok
+test market_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test tests::layout ... ok
+test tests::symbol_boundaries ... ok
+test tests::trigger_rows ... ok
+test tests::scale_errors ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B research/work-items/RE-012-info-order-slab-115/census.py work/i88/G
+0x23db9b0 raw 1134 / 1237 fields 26 placed 1237 masked ['0x23db9b0'] of 7 control 1230 LSDA 52
+0x23dbe90 raw 1452 / 1611 fields 40 placed 1611 masked ['0x23dbe90'] of 8 control 1604 LSDA 68
+0x23de9f0 raw 1275 / 1401 fields 32 placed 1401 masked ['0x23de9f0'] of 10 control 1389 LSDA 76
+0x23de360 raw 1485 / 1671 fields 47 placed 1671 masked ['0x23de360'] of 4 control 1677 LSDA 88
+census.json df24f647bf087fa736fbbe79002ac0fc22cbf81d4c70c9fd93005019b3b3fea1
+bodies.bin 4fc0af3e67d439323a60e9a2711c0a56c239369600b46dbf20426e6362427947
+bash research/work-items/RE-012-info-order-slab-115/build.sh work/i88/H
+
+running 3 tests
+test tests::offsets ... ok
+test tests::rendering ... ok
+test market_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test tests::invalid_scale - should panic ... ok
+test tests::missing_token ... ok
+test tests::offsets ... ok
+test tests::rendering ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test tests::layout ... ok
+test market_boundaries ... ok
+test tests::trigger_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test tests::layout ... ok
+test tests::symbol_boundaries ... ok
+test tests::trigger_rows ... ok
+test tests::scale_errors ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B research/work-items/RE-012-info-order-slab-115/census.py work/i88/H
+0x23db9b0 raw 1134 / 1237 fields 26 placed 1237 masked ['0x23db9b0'] of 7 control 1230 LSDA 52
+0x23dbe90 raw 1452 / 1611 fields 40 placed 1611 masked ['0x23dbe90'] of 8 control 1604 LSDA 68
+0x23de9f0 raw 1275 / 1401 fields 32 placed 1401 masked ['0x23de9f0'] of 10 control 1389 LSDA 76
+0x23de360 raw 1485 / 1671 fields 47 placed 1671 masked ['0x23de360'] of 4 control 1677 LSDA 88
+census.json df24f647bf087fa736fbbe79002ac0fc22cbf81d4c70c9fd93005019b3b3fea1
+bodies.bin 4fc0af3e67d439323a60e9a2711c0a56c239369600b46dbf20426e6362427947

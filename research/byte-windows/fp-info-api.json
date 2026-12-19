@@ -14927,6 +14927,110 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-info-order-slab-23db9b0",
+      "component": "info-api",
+      "label": "openOrders resting order and priority rendering for perp market",
+      "target": "node115",
+      "start": 37599664,
+      "end": 37600901,
+      "evidence": "research/work-items/RE-012-info-order-slab-115/census.json",
+      "target_body_sha256": "1d994c37d43d94478e8b6c455b7d82a8fd3f92cf035e75945f3960fd3ed62688",
+      "source_kind": "Independent Rust market projection",
+      "boundary_basis": "Full #115 FDE, rustc 1.95.0 STT_FUNC, caller and collector edges",
+      "source": {
+        "path": "research/work-items/RE-012-info-order-slab-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "18eef23a6f9777b84347fc94ee17d6716b6414c35c98d7ef8ce0c2a536ee529e"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-order-slab-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-order-slab-23dbe90",
+      "component": "info-api",
+      "label": "openOrders resting order and priority rendering for spot market",
+      "target": "node115",
+      "start": 37600912,
+      "end": 37602523,
+      "evidence": "research/work-items/RE-012-info-order-slab-115/census.json",
+      "target_body_sha256": "bb70c4e55f7f124b4e7b18fc4bd4aad36155717daaabcc28dfc5f7f25f557381",
+      "source_kind": "Independent Rust market projection",
+      "boundary_basis": "Full #115 FDE, rustc 1.95.0 STT_FUNC, caller and collector edges",
+      "source": {
+        "path": "research/work-items/RE-012-info-order-slab-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 1237,
+        "body_sha256": "30b0fd788f0cd55f57c412cec6e3abb2ac193f0ac1dbcbca907f8d71dabe8b21"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-order-slab-115/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-order-slab-23de9f0",
+      "component": "info-api",
+      "label": "openOrders perp trigger order rendering",
+      "target": "node115",
+      "start": 37612016,
+      "end": 37613417,
+      "evidence": "research/work-items/RE-012-info-order-slab-115/census.json",
+      "target_body_sha256": "44a7d701614ddfd0ff82ee167c40a6eed514bed23012154ade6c3d1247b04562",
+      "source_kind": "Independent Rust market projection",
+      "boundary_basis": "Full #115 FDE, rustc 1.95.0 STT_FUNC, caller and collector edges",
+      "source": {
+        "path": "research/work-items/RE-012-info-order-slab-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 2848,
+        "body_sha256": "8131ce45c385ccc33ddbb316fba7b1e84f495d8ff96290dd2ad99dab9638ccee"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-order-slab-115/census.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-order-slab-23de360",
+      "component": "info-api",
+      "label": "openOrders spot trigger order rendering",
+      "target": "node115",
+      "start": 37610336,
+      "end": 37612007,
+      "evidence": "research/work-items/RE-012-info-order-slab-115/census.json",
+      "target_body_sha256": "09019b4302e6da4206d3da21d939917e5f4836d7fa106538aa194813f63719b4",
+      "source_kind": "Independent Rust market projection",
+      "boundary_basis": "Full #115 FDE, rustc 1.95.0 STT_FUNC, caller and collector edges",
+      "source": {
+        "path": "research/work-items/RE-012-info-order-slab-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 4249,
+        "body_sha256": "068f5924237ae011f89aae9474fa8be8d68a148ddda04fcd2e4f7e35183ce7df"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-order-slab-115/census.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
     }
   ]
 }
