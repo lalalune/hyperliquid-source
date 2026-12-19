@@ -1,5 +1,6 @@
 //! `check-reachability` given a #115 `abci_state` file frames it and stops
-//! before reachability (`RE-012-i11358-state-file-framing`).
+//! before reachability (`RE-012-i11358-state-file-framing`), reading its
+//! scalar Exchange fields as #115 does (`RE-012-i11358-state-file-scalars`).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -48,7 +49,7 @@ fn writer_fixture_is_framed_and_then_refused() {
     assert_eq!(code, Some(4));
     assert!(
         stdout.contains(
-            "#115 state framed: bytes=1234 exchange=map fields=58/58 locus=map fields=16/16 ignored_keys=1 defaulted=none chain=unread trailing=0"
+            "#115 state framed: bytes=1234 exchange=map fields=58/58 locus=map fields=16/16 ignored_keys=1 defaulted=none chain=unread trailing=0 scalars=refused:spot_disabled:invalid_type:unsigned:38"
         ),
         "{stdout}"
     );
@@ -77,7 +78,11 @@ fn chain_is_read_from_locus() {
     .unwrap();
     let (code, stdout, _) = check(&dir.0, "state.RMP", &bytes);
     assert_eq!(code, Some(4));
-    assert!(stdout.contains("chain=Mainnet trailing=0"), "{stdout}");
+    // nil is None for the three Option arms and refused by the first other arm.
+    assert!(
+        stdout.contains("chain=Mainnet trailing=0 scalars=refused:max_order_distance_from_anchor:invalid_type:unit"),
+        "{stdout}"
+    );
 }
 
 #[test]
@@ -136,4 +141,34 @@ fn absent_fields_are_defaulted_or_rejected_as_115_does() {
     assert_eq!(code, Some(4));
     assert!(stdout.is_empty());
     assert!(stderr.contains("missing field `pvs`"), "{stderr}");
+}
+
+#[test]
+fn scalar_fields_are_read_as_115_does() {
+    let dir = Dir::new("scalars");
+    let state = |bool_value: u8| {
+        encode_named_checkpoint(|field, out| {
+            match field {
+                CheckpointField::Exchange {
+                    slot: 23 | 38 | 46 | 50,
+                    ..
+                } => out.push(bool_value),
+                CheckpointField::Exchange {
+                    slot: 13 | 26 | 37, ..
+                } => out.push(0xc0),
+                _ => out.push(0x07),
+            }
+            Ok::<(), ()>(())
+        })
+        .unwrap()
+    };
+    let (code, stdout, _) = check(&dir.0, "ok.rmp", &state(0xc3));
+    assert_eq!(code, Some(4));
+    assert!(stdout.contains("trailing=0 scalars=12/12"), "{stdout}");
+    let (code, stdout, _) = check(&dir.0, "nil.rmp", &state(0xc0));
+    assert_eq!(code, Some(4));
+    assert!(
+        stdout.contains("scalars=refused:spot_disabled:invalid_type:unit"),
+        "{stdout}"
+    );
 }
