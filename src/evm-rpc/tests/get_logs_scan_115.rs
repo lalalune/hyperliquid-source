@@ -65,12 +65,12 @@ fn tx_hash(n: u64, index: u64) -> [u8; 32] {
     out
 }
 
-fn block(number: u64, hash: [u8; 32]) -> RpcBlock {
+fn block(number: u64, hash: [u8; 32], timestamp: u64) -> RpcBlock {
     RpcBlock {
         number,
         hash,
         parent_hash: [0; 32],
-        timestamp: 0,
+        timestamp,
         is_big_block: false,
         gas_limit: 0,
         gas_used: 0,
@@ -93,7 +93,9 @@ fn server(input: &JsonVal) -> EvmRpcServer {
         for (key, spec) in blocks {
             let n: u64 = key.parse().unwrap();
             let hash = spec.get_field("hash").and_then(JsonVal::as_str).map_or(block_hash(n), unhex32);
-            backend.insert_block(block(n, hash));
+            // scan.py puts the header timestamp (row +0x238) at 1_700_000_000 + n unless given.
+            let timestamp = spec.get_field("timestamp").map_or(1_700_000_000 + n, number);
+            backend.insert_block(block(n, hash, timestamp));
             let receipts = spec.get_field("receipts").and_then(JsonVal::as_array).unwrap();
             let mut log_index = 0;
             for (tx_index, receipt) in receipts.iter().enumerate() {
@@ -101,12 +103,14 @@ fn server(input: &JsonVal) -> EvmRpcServer {
                     logs.push(RpcLog {
                         block_number: n,
                         block_hash: hash,
-                        tx_hash: tx_hash(n, tx_index as u64),
+                        tx_hash: Some(tx_hash(n, tx_index as u64)),
                         tx_index: tx_index as u64,
                         log_index,
                         address: address(number(log.get_field("address").unwrap())),
                         topics: numbers(log.get_field("topics")).into_iter().map(topic).collect(),
                         data: vec![0; number(log.get_field("data").unwrap()) as usize],
+                        block_timestamp: None,
+                        removed: false,
                     });
                     log_index += 1;
                 }
@@ -169,14 +173,15 @@ fn text(value: Option<&JsonVal>) -> String {
     }
 }
 
-/// One log as (address, topics, data length, block, log index, tx index, tx hash, block hash).
+/// One log as (address, topics, data length, block, log index, tx index, tx hash, block hash,
+/// block timestamp, removed).
 fn reply_log(log: &JsonVal) -> String {
     let field = |key| text(log.get_field(key));
     let topics: Vec<String> = log.get_field("topics").and_then(JsonVal::as_array).unwrap().iter().map(|t| text(Some(t))).collect();
     let data = field("data");
     let quantity = |key| u64::from_str_radix(field(key).trim_start_matches("0x"), 16).unwrap();
     format!(
-        "{} {:?} {} {} {} {} {} {}",
+        "{} {:?} {} {} {} {} {} {} {} {}",
         field("address"),
         topics,
         (data.len() - 2) / 2,
@@ -185,6 +190,11 @@ fn reply_log(log: &JsonVal) -> String {
         quantity("transactionIndex"),
         field("transactionHash"),
         field("blockHash"),
+        quantity("blockTimestamp"),
+        match log.get_field("removed") {
+            Some(JsonVal::Bool(removed)) => removed.to_string(),
+            other => format!("{other:?}"),
+        },
     )
 }
 
@@ -192,7 +202,7 @@ fn vector_log(log: &JsonVal) -> String {
     let field = |key| text(log.get_field(key));
     let topics: Vec<String> = log.get_field("topics").and_then(JsonVal::as_array).unwrap().iter().map(|t| format!("0x{}", text(Some(t)))).collect();
     format!(
-        "0x{} {:?} {} {} {} {} 0x{} 0x{}",
+        "0x{} {:?} {} {} {} {} 0x{} 0x{} {} {}",
         field("address"),
         topics,
         field("data_len"),
@@ -201,6 +211,8 @@ fn vector_log(log: &JsonVal) -> String {
         field("transaction_index"),
         field("transaction_hash"),
         field("block_hash"),
+        field("block_timestamp"),
+        field("removed") != "0",
     )
 }
 

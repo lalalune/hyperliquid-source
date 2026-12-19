@@ -250,17 +250,23 @@ pub struct RpcTransaction {
     pub input: Vec<u8>,
 }
 
-/// Stored log event record.
+/// Stored log event record. The reply fields follow the #115 `Log` (0xd8 bytes) that the log
+/// collector `0x16bffa0` builds and the writer `0x299e070` serializes
+/// (RE-011-i3922-log-json): `tx_hash` is absent when the receipt index has no transaction,
+/// `block_timestamp` is set by the `eth_getLogs` scan from the block header and `removed` is
+/// always `false` there.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct RpcLog {
     pub block_number: u64,
     pub block_hash: [u8; 32],
-    pub tx_hash: [u8; 32],
+    pub tx_hash: Option<[u8; 32]>,
     pub tx_index: u64,
     pub log_index: u64,
     pub address: [u8; 20],
     pub topics: Vec<[u8; 32]>,
     pub data: Vec<u8>,
+    pub block_timestamp: Option<u64>,
+    pub removed: bool,
 }
 
 /// Stored transaction receipt record.
@@ -1059,7 +1065,7 @@ impl EvmRpcServer {
             if i != 0 {
                 out.push(',');
             }
-            out.push_str(&format_log_json(log));
+            out.push_str(&format_log_json(&log));
         }
         out.push(']');
         Ok(out)
@@ -1282,17 +1288,31 @@ fn format_tx_at(tx: &RpcTransaction, hash: &[u8; 32], number: u64, index: u64) -
     )
 }
 
-fn format_log_json(log: &RpcLog) -> String {
+/// One `Log` as the #115 writer `0x299e070` emits it (RE-011-i3922-log-json): keys `address`,
+/// `topics`, `data`, `blockHash`, `blockNumber`, `blockTimestamp` (only when present, the
+/// `cmpq $0, 0x10(%rbx)` at `0x299e153`), `transactionHash` (`null` when absent),
+/// `transactionIndex`, `logIndex`, `removed`; quantities are minimal lowercase hex, hashes,
+/// addresses and data lowercase `0x` hex. `Vec<Log>` (`0x25bd2a0`) joins them with `,` inside
+/// `[` `]`; receipts reach the same writer through the `logs` entry (`0x262d5c0`).
+pub fn format_log_json(log: &RpcLog) -> String {
+    let timestamp = log
+        .block_timestamp
+        .map(|t| format!(r#","blockTimestamp":"{t:#x}""#))
+        .unwrap_or_default();
+    let tx_hash = log
+        .tx_hash
+        .map(|h| json_quote(&encode_0x_bytes(&h)))
+        .unwrap_or_else(|| "null".to_owned());
     format!(
-        r#"{{"address":"{}","topics":{},"data":"{}","blockNumber":"{:#x}","transactionHash":"{}","transactionIndex":"{:#x}","blockHash":"{}","logIndex":"{:#x}"}}"#,
+        r#"{{"address":"{}","topics":{},"data":"{}","blockHash":"{}","blockNumber":"{:#x}"{timestamp},"transactionHash":{tx_hash},"transactionIndex":"{:#x}","logIndex":"{:#x}","removed":{}}}"#,
         encode_0x_bytes(&log.address),
         format_hash_array(&log.topics),
         encode_0x_bytes(&log.data),
-        log.block_number,
-        encode_0x_bytes(&log.tx_hash),
-        log.tx_index,
         encode_0x_bytes(&log.block_hash),
+        log.block_number,
+        log.tx_index,
         log.log_index,
+        log.removed,
     )
 }
 
@@ -1345,14 +1365,14 @@ fn format_hash_array(hashes: &[[u8; 32]]) -> String {
 /// response budget (`LOG_RESPONSE_BUDGET`, `0x2a2d67e`) is charged per matching log.
 /// Not modelled: the header bloom prefilter (the in-memory store has no blooms; it only
 /// skips blocks whose bloom is inconsistent with their logs) and the permit's time budget.
-fn scan_logs<'a>(
-    backend: &'a InMemoryEvmRpcBackend,
+fn scan_logs(
+    backend: &InMemoryEvmRpcBackend,
     filter: &JsonVal,
     addresses: &BTreeSet<[u8; 20]>,
     topics: &[BTreeSet<[u8; 32]>; 4],
     from_block: u64,
     to_block: u64,
-) -> Result<Vec<&'a RpcLog>, RpcError> {
+) -> Result<Vec<RpcLog>, RpcError> {
     let (block_hash, to_earliest) = match log_filter_bounds(filter)? {
         LogBounds::Hash(hash) => (Some(hash), false),
         LogBounds::Range(_, to) => (None, matches!(to, Some(NumberSelector { raw_mode: 3, .. }))),
@@ -1375,7 +1395,8 @@ fn scan_logs<'a>(
                 return Err(invalid_block_range());
             }
         }
-        let header_hash = backend.blocks_by_number[&number].hash;
+        let header = &backend.blocks_by_number[&number];
+        let header_hash = header.hash;
         let skip = to_earliest || block_hash.is_some_and(|hash| hash != header_hash);
         while let Some(log) = pending.next_if(|log| log.block_number == number) {
             if skip || !log_matches(addresses, topics, &log.address, &log.topics) {
@@ -1389,7 +1410,9 @@ fn scan_logs<'a>(
                     format!("\"Exceeded max limit of {LOG_RESPONSE_BUDGET}\""),
                 )
             })?;
-            out.push(log);
+            // 0x16bffa0 copies the header timestamp (row +0x238) into every log and passes
+            // `removed = false`.
+            out.push(RpcLog { block_timestamp: Some(header.timestamp), removed: false, ..log.clone() });
         }
     }
     Ok(out)

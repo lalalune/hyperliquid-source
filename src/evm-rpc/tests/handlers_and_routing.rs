@@ -44,12 +44,14 @@ fn seeded_server() -> EvmRpcServer {
     let log = RpcLog {
         block_number: 1,
         block_hash: b1_hash,
-        tx_hash,
+        tx_hash: Some(tx_hash),
         tx_index: 0,
         log_index: 0,
         address: contract,
         topics: vec![topic0],
         data: vec![0xde, 0xad],
+        block_timestamp: None,
+        removed: false,
     };
     backend.insert_tx_and_receipt(
         RpcTransaction {

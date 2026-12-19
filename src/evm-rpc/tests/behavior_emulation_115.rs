@@ -322,10 +322,12 @@ fn all_29_registered_methods_dispatch_end_to_end() {
                 topics: vec![[0xaa; 32]],
                 data: vec![0xde, 0xad],
                 block_number: 10,
-                tx_hash,
+                tx_hash: Some(tx_hash),
                 tx_index: 0,
                 block_hash: blk_hash,
                 log_index: 0,
+                block_timestamp: None,
+                removed: false,
             }],
         },
     );
