@@ -75,6 +75,37 @@ def shape(body, va, read):
     return mask, texts, calls
 
 
+def masked(body, va):
+    """Masked rip-relative displacements and outside call/jmp rel32 fields, and the outside call targets (drop slots)."""
+    mask, calls = set(), []
+    for i in CS.disasm(body, va):
+        if i.disp_offset and 'rip' in i.op_str:
+            mask |= set(range(i.address - va + i.disp_offset, i.address - va + i.disp_offset + i.disp_size))
+        if i.mnemonic in ('call', 'jmp') and re.fullmatch(r'0x[0-9a-f]+', i.op_str):
+            to = int(i.op_str, 16)
+            if not va <= to < va + len(body):
+                mask |= set(range(i.address - va + i.size - 4, i.address - va + i.size))
+                calls.append(to)
+    return mask, calls
+
+
+def ref_texts(body, va, read, relative, lengths):
+    """For each rip-relative lea of the body that addresses a vtable (a RELATIVE word at +24), the texts its slot
+    function loads (read for lengths[k] bytes, the rebuilt slot length); None for other leas."""
+    out, k = [], 0
+    for i in CS.disasm(body, va):
+        if i.mnemonic == 'lea' and i.disp_offset and 'rip' in i.op_str:
+            t = i.address + i.size + i.disp
+            fn = relative(t + 24)
+            if fn is None or k >= len(lengths) or lengths[k] is None:
+                out.append(None)
+            else:
+                got = shape(read(fn, lengths[k]), fn, read)
+                out.append(got[1] if got else b'no texts')
+            k += 1
+    return out
+
+
 def ours():
     """Every single-method vtable of ours.elf whose slot is an Expected::fmt or Debug::fmt of the crate."""
     data = (HERE / 'ours.elf').read_bytes()
@@ -97,25 +128,42 @@ def ours():
             continue
         va = place - 24
         slots = {p - va: dyn[p] for p in range(va, va + 32) if p in dyn}
-        assert slots == {24: (R_RELATIVE, fn)}, hex(va)
+        drop = slots.pop(0, None)
+        assert slots == {24: (R_RELATIVE, fn)} and (drop is None or drop[0] == R_RELATIVE), hex(va)
+        drop_fn = drop[1] if drop else None
+        drop_body = read(drop_fn, funcs[drop_fn]['st_size']) if drop else None
         body = read(fn, funcs[fn]['st_size'])
         mask, texts, calls = shape(body, fn, read)
         callees = [read(c, funcs[c]['st_size']) for c in calls]
-        out.append(dict(vtable=read(va, 32), vtable_va=va, fmt=name, trait=trait[1], body=body, mask=mask, texts=texts,
-                        callees=callees, callee_names=[funcs[c].name for c in calls]))
+        callee_texts = []
+        for c, b in zip(calls, callees):
+            got = shape(b, c, read)
+            callee_texts.append([t.decode(errors='replace') for t in got[1]] if got else None)
+        lengths = []
+        for i in CS.disasm(body, fn):
+            if i.mnemonic == 'lea' and i.disp_offset and 'rip' in i.op_str:
+                slot = dyn.get(i.address + i.size + i.disp + 24)
+                crate = slot and slot[0] == R_RELATIVE and slot[1] in funcs and '19ob_expected_vtables' in funcs[slot[1]].name
+                lengths.append(funcs[slot[1]]['st_size'] if crate else None)  # only slots that are crate functions
+        refs = ref_texts(body, fn, read, lambda p: dyn[p][1] if p in dyn and dyn[p][0] == R_RELATIVE else None, lengths)
+        out.append(dict(vtable=read(va, 32), vtable_va=va, ref_lengths=lengths, refs=refs, fmt=name, trait=trait[1], body=body, mask=mask, texts=texts,
+                        callees=callees, callee_names=[funcs[c].name for c in calls], callee_texts=callee_texts,
+                        drop=drop_body, drop_name=funcs[drop_fn].name if drop else None,
+                        drop_mask=masked(drop_body, drop_fn)[0] if drop else None))
     return out
 
 
 def node_rows(img):
-    """Vtables of data.tsv with a null drop word and one method."""
+    """Vtables of data.tsv with one method (null or non-null drop word)."""
     def read(va, n):
         return img.data[img.offset(va):img.offset(va) + n]
     out = []
     with (HERE.parent / 'RE-006-i3915-orderbook-data-inventory/data.tsv').open() as stream:
         for row in csv.DictReader(stream, delimiter='\t'):
-            if row['kind'] != 'vtable' or row['drop'] not in ('0', '-') or len(row['methods'].split(',')) != 1:
+            if row['kind'] != 'vtable' or len(row['methods'].split(',')) != 1:
                 continue
-            out.append(dict(va=int(row['address'], 16), fn=int(row['methods'], 16), read=read))
+            drop = None if row['drop'] in ('0', '-') else int(row['drop'], 16)
+            out.append(dict(va=int(row['address'], 16), fn=int(row['methods'], 16), drop=drop, read=read))
     return out
 
 
@@ -123,7 +171,12 @@ def type_name(sym):
     """The crate type a Debug::fmt symbol implements, with & for the core impl of &T."""
     m = re.search(r'19ob_expected_vtables(?:NtB[0-9a-zA-Z]*_)?(\d+)', sym)
     name = sym[m.end():m.end() + int(m[1])]
-    return ('&' if '4core3fmtR' in sym[:m.start()] else '') + name
+    head = sym[:m.start()]
+    for marker, generic in (('3Vec', 'Vec'), ('6option6Option', 'Option'), ('6Option', 'Option')):
+        if marker in head:
+            name = '%s<%s>' % (generic, name)
+            break
+    return ('&' if '4core3fmtR' in head else '') + name
 
 
 def registered_slots():
@@ -137,6 +190,22 @@ def registered_slots():
 
 
 SLOTS = registered_slots()
+
+
+def compare_callees(r, o):
+    """Each outside callee of the node slot against the rebuilt one: bytes outside masked fields, and loaded texts."""
+    node_calls = shape(r['read'](r['fn'], len(o['body'])), r['fn'], r['read'])[2]
+    callees = []
+    for to, theirs, sym in zip(node_calls, o['callees'], o['callee_names']):
+        body = r['read'](to, len(theirs))
+        got = shape(body, to, r['read'])
+        want = shape(theirs, 0, lambda va, n: bytes(n))
+        m = want[0] if want else set()
+        callees.append(dict(node=hex(to), ours=sym, ours_length=len(theirs),
+                            equal_outside_relocation=bool(got) == bool(want) and (not got or got[0] == m) and
+                            all(a == b for i, (a, b) in enumerate(zip(body, theirs)) if i not in m),
+                            texts=[t.decode(errors='replace') for t in got[1]] if got else None))
+    return callees
 
 
 def build():
@@ -154,24 +223,40 @@ def build():
             got = shape(body, r['fn'], r['read'])
             if node != o['vtable'] or not got or got[1] != o['texts'] or got[0] != o['mask'] or len(got[2]) != len(o['callees']):
                 continue
-            if all(a == b for i, (a, b) in enumerate(zip(body, o['body'])) if i not in o['mask']):
+            if (r['drop'] is None) != (o['drop'] is None):
+                continue
+            if r['drop'] is not None:
+                drop = r['read'](r['drop'], len(o['drop']))
+                if masked(drop, r['drop'])[0] != o['drop_mask'] or \
+                        any(a != b for i, (a, b) in enumerate(zip(drop, o['drop'])) if i not in o['drop_mask']):
+                    continue
+            if any(a != b for i, (a, b) in enumerate(zip(body, o['body'])) if i not in o['mask']):
+                continue
+            if all(c['equal_outside_relocation'] and c['texts'] == t for c, t in zip(compare_callees(r, o), o['callee_texts'])):
                 hits.append(k)
         if not hits:
             continue
-        k, = hits
+        refs_equal = {h: ref_texts(r['read'](r['fn'], len(mine[h]['body'])), r['fn'], r['read'], img.relative.get,
+                                   mine[h]['ref_lengths']) == mine[h]['refs'] for h in hits}
+        if len({mine[h]['fmt'] for h in hits}) > 1:  # types with equal code: keep those whose referenced crate vtables load equal texts
+            hits = [h for h in hits if refs_equal[h]]
+        if not hits:
+            continue
+        if len({mine[h]['fmt'] for h in hits}) > 1:
+            raise ValueError('%#x pairs with more than one rebuilt type' % r['va'])
+        k = hits[0]  # the same type rebuilt in two codegen units gives identical vtables: take the first
         o = mine[k]
         name = o['texts'][0].decode().split()[-1] if o['trait'] == 'Expected' else type_name(o['fmt'])
-        node_calls = shape(r['read'](r['fn'], len(o['body'])), r['fn'], r['read'])[2]
-        callees = []
-        for to, theirs, sym in zip(node_calls, o['callees'], o['callee_names']):
-            body = r['read'](to, len(theirs))
-            got = shape(body, to, r['read'])
-            want = shape(theirs, 0, lambda va, n: bytes(n))
-            m = want[0] if want else set()
-            callees.append(dict(node=hex(to), ours=sym, ours_length=len(theirs),
-                                equal_outside_relocation=bool(got) == bool(want) and (not got or got[0] == m) and
-                                all(a == b for i, (a, b) in enumerate(zip(body, theirs)) if i not in m)))
+        callees = compare_callees(r, o)
         slot = SLOTS.get(r['fn'])
+        relocs = [dict(offset=24, width=8, kind=R_RELATIVE, addend=r['fn'])]
+        extra = {}
+        if r['drop'] is not None:
+            relocs.insert(0, dict(offset=0, width=8, kind=R_RELATIVE, addend=r['drop']))
+            dslot = SLOTS.get(r['drop'])
+            extra = dict(drop_target=hex(r['drop']), ours_drop=o['drop_name'], drop_length=len(o['drop']),
+                         drop_masked_offsets=sorted(o['drop_mask']), drop_equal_outside_relocation=True,
+                         drop_window=dslot[0] if dslot else None, drop_window_component=dslot[1] if dslot else None)
         rows.append(dict(
             address=hex(r['va']), trait=o['trait'], type=name, texts=[t.decode() for t in o['texts']],
             slot_target=hex(r['fn']), ours_fmt=o['fmt'], ours_vtable=hex(o['vtable_va']),
@@ -179,8 +264,8 @@ def build():
             node_dynamic_relocations={str(k): hex(v) for k, v in dyn.items()},
             vtable_bytes_equal=True, fmt_length=len(o['body']), fmt_masked_offsets=sorted(o['mask']),
             fmt_equal_outside_relocation=True, fmt_callees=callees, source_offset=32 * k,
-            slot_window=slot[0] if slot else None, component=slot[1] if slot else 'orderbook',
-            relocations=[dict(offset=24, width=8, kind=R_RELATIVE, addend=r['fn'])]))
+            slot_window=slot[0] if slot else None, component=slot[1] if slot else None,
+            referenced_vtables_texts_equal=refs_equal[k], relocations=relocs, **extra))
     return rows, blob, [o['fmt'] for o in mine]
 
 
@@ -197,7 +282,8 @@ def shard(rows):
             'source': {'path': REL + '/vtables.bin', 'encoding': 'binary', 'offset': r['source_offset'], 'length': 32,
                        'body_sha256': r['ours_sha256']},
             'source_kind': 'rustc 1.95.0 compiled vtable (crate in ' + REL + '/crate)',
-            'boundary_basis': 'Complete rebuilt single-method vtable: null drop, size, align and one %s::fmt slot' % r['trait'],
+            'boundary_basis': 'Complete rebuilt single-method vtable: %s, size, align and one %s::fmt slot' % (
+                'drop_in_place slot' if 'drop_target' in r else 'null drop', r['trait']),
             'evidence': REL + '/records.json',
             'relocations': {'path': REL + '/records.json', 'pointer': ['vtables', i, 'relocations']}})
     return {'schema_version': 1, 'windows': [], 'data_windows': windows}
@@ -230,7 +316,8 @@ def main():
         print(r['address'], r['slot_target'], '%-8s %-18s' % (r['trait'], r['type']), 'words', r['node_words'][:3],
               'dyn', r['node_dynamic_relocations'], 'fmt', r['fmt_length'], 'masked', r['fmt_masked_offsets'], 'texts', r['texts'])
     good = sum(r['vtable_bytes_equal'] and r['fmt_equal_outside_relocation'] and
-               r['node_dynamic_relocations'] == {'24': r['slot_target']} for r in rows)
+               r['node_dynamic_relocations'] == dict(([('0', r['drop_target'])] if 'drop_target' in r else []) +
+                                                     [('24', r['slot_target'])]) for r in rows)
     print('vtables', len(rows), 'equal with matching slot', good, 'bytes', 32 * len(rows))
     kept = [r for r in rows if r['component'] in REGISTERED]
     print('registered', len(kept), 'bytes', 32 * len(kept), 'by component', {c: sum(r['component'] == c for r in kept) for c in REGISTERED})

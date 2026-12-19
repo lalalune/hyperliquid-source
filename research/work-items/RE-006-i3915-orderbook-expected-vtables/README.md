@@ -1,12 +1,15 @@
-# RE-006 #3915: 71 single-method vtables of orderbook types (`dyn Expected`, `dyn Debug`), compared with compiled ones
+# RE-006 #3915: 113 single-method vtables of orderbook types (`dyn Expected`, `dyn Debug`), compared with compiled ones
 
-- Component: `orderbook` (68 windows) and `action-wire` (2 windows, by the owner of their slot function). Target:
+- Component: `orderbook` (84 windows) and `action-wire` (3 windows, by the owner of their slot function). Target:
   Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are
   ELF virtual addresses.
 - Claim status: observation for every byte, relocation and body compared below. Inference for the type names, which
-  come from the `expecting` strings and the Debug texts. Registers 70 `.data.rel.ro` data windows (2,240 bytes): 43
-  landed in 365b54f990, 7 `Side` windows in 5ce1da6ff6, 20 `&T` and `OrderDescription` windows in this revision. One
-  more pair (`&Tpsl`) is recorded and not registered. No code window and no gate changes.
+  come from the `expecting` strings and the Debug texts. Registers 87 `.data.rel.ro` data windows (2,784 bytes): 43
+  landed in 365b54f990, 7 `Side` windows in 5ce1da6ff6, 20 `&T` and `OrderDescription` windows in the previous
+  revision, and 17 vtables with a drop slot (`OrderCore` x10, `Relationships` x7) in this one. 26 more pairs are
+  recorded and not registered, because their slot function belongs to `foundation` or has no registered window
+  (generic `Vec<Oid>`, `Option<Oid>`, `Option<OrderBuilderInfo>`, `&Option<Oid>`, and `&Tpsl`). No code window and
+  no gate changes.
 - **Correction.** The ours.elf committed with 365b54f990 and 5ce1da6ff6 was built by rustc 1.97.1 (its `.comment`
   says so), although this README said 1.95.0. It is now rebuilt with rustc 1.95.0 (the repository toolchain), and all
   50 earlier windows still pair; a test now checks the `.comment`.
@@ -16,7 +19,7 @@
 The [data inventory](../RE-006-i3915-orderbook-data-inventory/README.md) found 255 vtables used by orderbook functions
 and no `.data.rel.ro` item compared. Can a family of them be compared with vtables rustc emits from source?
 
-## Result: 71 vtables equal
+## Result: 113 vtables equal
 
 [vtables.py](vtables.py) reads every single-method vtable of ours.elf whose slot is an `Expected::fmt` or
 `Debug::fmt` of the [crate](crate/src/main.rs), and every vtable of `data.tsv` with a null drop word and one method.
@@ -38,12 +41,32 @@ indexed by `movsxd` is compared as its function-relative jump targets instead). 
   `node115-i3912-traits-241f3e0` (`foundation`, labelled as a vendored generic). Not registered here; the label of that
   slot window looks wrong (lead for its owner).
 
-For every one of the 71 (see [offline.log](offline.log) and [records.json](records.json)):
+- 17 `dyn Debug` vtables with a drop slot, `[drop_in_place::<T>, size, 8, <T as Debug>::fmt]`: `OrderCore` x10
+  (`[drop, 184, 8, fmt]`, 62-byte drop, 636-byte fmt) and `Relationships` x7 (`[drop, 56, 8, fmt]`, 26-byte drop,
+  253-byte fmt). The derived `Debug` of a containing struct coerces each field but the last to `&dyn Debug`, so the
+  vtable carries the field type's drop glue. The rebuilt drop glue has the #115 length only with the jemalloc-shaped
+  global allocator (sized `_rjem_sdallocx` through the GOT); with the system allocator it is 45 and 18 bytes.
+  One `Relationships` vtable (0x64ba888) is registered under `action-wire`, the owner of its slot window.
+- 26 generic vtables pair as well (`Vec<Oid>` x6, `Option<Oid>` x6, `Option<OrderBuilderInfo>` x7, `&Option<Oid>` x6,
+  `&Tpsl` x1); they are recorded and not registered (see Registration).
+
+`Option<Oid>` and `Option<Sz>` have equal code apart from the callee `<&Oid as Debug>::fmt` or `<&Sz as Debug>::fmt`,
+so a pair also needs each outside callee equal outside its masked fields and loading the same texts (`Oid` against
+`Sz`). Where two rebuilt types still fit one node vtable, the pair is kept only for the type whose referenced crate
+vtables (leas of a vtable whose slot is a crate function) load equal texts; `referenced_vtables_texts_equal` in
+records.json records this check for every pair. It is false for the `OrderCore`, `&LevelSummary` and `&Trigger` rows,
+where the node field vtables point to slot bodies that differ from the rebuilt ones; it was not needed to choose
+their type.
+
+For every one of the 113 (see [offline.log](offline.log) and [records.json](records.json)):
 
 - the 32 node bytes equal the 32 bytes of the rebuilt vtable in [ours.elf](ours.elf);
 - the only dynamic relocation in the node extent is `R_X86_64_RELATIVE` at offset 24, and so is the only one in the
   rebuilt extent;
 - its node addend is the slot function, whose bytes equal the rebuilt method outside the masked fields;
+- for the 17 vtables with a drop slot, the relocations are at offsets 0 and 24 in both, and the node drop function
+  equals the rebuilt `drop_in_place::<T>` outside its masked fields (rip-relative displacements and outside call/jmp
+  rel32), read for the rebuilt length;
 - every outside callee of the slot (`fmt_callees`) equals the rebuilt callee outside its own masked fields, read
   for the rebuilt callee's length (one level deep: `<&TwapId as Debug>::fmt` 0x2d49350 / 0x5a2e210 and
   `<&u64 as Debug>::fmt` 0x24a6610 / 0x5615db0).
@@ -54,16 +77,21 @@ The slot functions were already registered as code windows by other packets; the
 
 [fp-orderbook-expected-vtables.json](../../data-windows/fp-orderbook-expected-vtables.json) registers one data window
 per vtable (32 bytes, `.data.rel.ro`). The source excerpt is the rebuilt vtable in [vtables.bin](vtables.bin) (the
-23 single-method vtables of ours.elf, 32 bytes each, in address order). The relocation field is the recorded RELATIVE entry, which
-`tools/byte_progress.py` checks against #115's `.rela.dyn`. The registry loads them as relocation-qualified,
-with 24 non-relocation bytes each (raw-equal, since both relocation words are zero in the file). Each window takes the component of the registered window of
-its slot function (`slot_window` in records.json); only `orderbook` and `action-wire` slots are registered here. That
+36 single-method vtables of ours.elf, 32 bytes each, in address order). The relocation fields are the recorded RELATIVE
+entries (one, or two with a drop slot), which `tools/byte_progress.py` checks against #115's `.rela.dyn`. The registry
+loads them as relocation-qualified, with 24 or 16 non-relocation bytes each (raw-equal, since the relocation words are
+zero in the file). Each window takes the component of the registered window of its method slot (`slot_window` in
+records.json); only `orderbook` and `action-wire` slots are registered here, and a vtable whose slot has no registered
+window is not registered. The drop slots of the 17 drop vtables are registered `foundation` windows
+(`drop_window`); the vtable follows the method, as for the others. That
 covers the nine wire-type vtables too (`OrderWireSerde`, `ModifyWire`, `TwapWireSerde`): if those slot functions are
 moved to another component, these windows should move with them.
 
 ## Build
 
-rustc 1.95.0, `serde_core` 1.0.229 (locked, see [Cargo.lock](crate/Cargo.lock)), `opt-level = 3`, 16 codegen units,
+rustc 1.95.0, the jemalloc-shaped `GlobalAlloc` shim of
+[RE-006-node115-orderbook-fde-rebuild/lib_jem.rs](../RE-006-node115-orderbook-fde-rebuild/lib_jem.rs) (the `_rjem_*`
+symbols stay undefined: the bin links with `--unresolved-symbols=ignore-all` and is never run), `serde_core` 1.0.229 (locked, see [Cargo.lock](crate/Cargo.lock)), `opt-level = 3`, 16 codegen units,
 `lto = "thin"`, the default linker. [crate/.cargo/config.toml](crate/.cargo/config.toml) selects v0 symbol mangling so
 that `<&T as Debug>::fmt` symbols name their type; it changes symbol names only. Without ThinLTO the method calls
 `Formatter::write_str` out of line (21 bytes instead of 25): observed in the first revision, whose build was rustc
