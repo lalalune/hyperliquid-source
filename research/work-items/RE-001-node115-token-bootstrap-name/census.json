@@ -1,0 +1,73 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "source_offset": 0,
+      "start": 69316944,
+      "end": 69317010,
+      "symbol": "_RNvCsf5GQ95U3YNE_4coin16first_token_name",
+      "object_sha256": "83fac2fea76837ce367cf70b72e509733181e2d528638675697ee48be93e6494",
+      "probe": "#[global_allocator] static J: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;\n/// Complete constant-string producer reached through slot 0x64e9668.\n#[inline(never)]\npub fn first_token_name() -> String {\n    String::from(\"USDC\")\n}\nfn main() {std::hint::black_box(first_token_name as *const ());}\n",
+      "source_body_sha256": "52cb3a2711cf682f96f7a6d4d5e99f1ad1d725a892d8797e5befd08155e3eb2d",
+      "target_body_sha256": "d6d30d565c1b048f800d8a6f87a9f5e4b610ae863227d309986bcecf9d78ddb8",
+      "target_hex": "534889fbbf04000000ff1521432c024885c0741ec7005553444348c703040000004889430848c74310040000004889d85bc3bf01000000be04000000ff1506432c02",
+      "caller": "0x3c48b40",
+      "site": "0x3c48d27",
+      "context": "488dbc24a0000000ff153b098a02488bb424a0000000488b8424a8000000807c2428087540807c2429087539",
+      "links": [
+        {
+          "symbol": "_rjem_malloc",
+          "slot": "0x64df480",
+          "destination": "0x6355830",
+          "window": "node115-native-w3-tls-0315",
+          "length": 194,
+          "sha256": "72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af"
+        },
+        {
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "slot": "0x64df498",
+          "destination": "0x141e264",
+          "window": "node115-std-141e264",
+          "length": 21,
+          "sha256": "0ebfd9ba496f95eb3b50668da6bdfb6f60cdfea033bc8736545f457d87a46af0"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 11,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 66,
+        "raw_equal_bytes": 58,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 58,
+        "equal_non_relocation_bytes": 58,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          11,
+          12,
+          13,
+          14,
+          62,
+          63,
+          64,
+          65
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "cfa": "00410e108302700e08410e10"
+    }
+  ]
+}

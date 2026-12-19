@@ -65,7 +65,7 @@ masking linked addresses. Another 10.2 MB is not yet assigned to a module or a m
 | --- | ---: | ---: | ---: |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 45 of 45 | 37 KB |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **99%** | 192 of 193 | 102 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **88%** | 4,170 of 4,423 | 4,653 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **88%** | 4,170 of 4,422 | 4,652 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **86%** | 6,113 of 6,644 | 5,318 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **86%** | 822 of 864 | 831 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **85%** | 419 of 444 | 470 KB |
@@ -73,7 +73,7 @@ masking linked addresses. Another 10.2 MB is not yet assigned to a module or a m
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **83%** | 127 of 147 | 115 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **82%** | 666 of 717 | 811 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **82%** | 260 of 287 | 371 KB |
-| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **82%** | 536 of 573 | 876 KB |
+| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **82%** | 537 of 574 | 876 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **81%** | 551 of 607 | 1,138 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **79%** | 247 of 265 | 174 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 338 of 374 | 372 KB |
@@ -83,7 +83,7 @@ masking linked addresses. Another 10.2 MB is not yet assigned to a module or a m
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **70%** | 1,283 of 1,428 | 1,988 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **65%** | 156 of 173 | 278 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **52%** | 554 of 650 | 480 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **48%** | 887 of 1,202 | 2,603 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **48%** | 888 of 1,203 | 2,603 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **46%** | 699 of 788 | 623 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **33%** | 774 of 1,022 | 1,330 KB |
 
