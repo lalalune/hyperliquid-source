@@ -1,0 +1,118 @@
+# Offline log, Rust 1.95.0 (cargo 1.95.0 f2d3ce0bd), Linux x86-64 build box, origin/main 9ec5f3d02e.
+$ python3 research/work-items/RE-009-i3910-copy-file/verify.py
+copy_file 0x1505de0..0x1505f8f: target 431 B, rebuilt 431 B, raw equal 342, masked 64, differences outside relocations 27, unmasked equal False, relocations bound 16/16
+  differing bytes are only %rsp disp8 fields: True (27 instructions)
+ensure_dirs 0x15020f0..0x15021c2: target 210 B, rebuilt 210 B, raw equal 186, masked 24, differences outside relocations 0, unmasked equal True, relocations bound 6/6
+sleep_retry::<copy_file closure> 0x15612a0..0x156152e: target 654 B, rebuilt 654 B, raw equal 580, masked 76, differences outside relocations 0, unmasked equal True, relocations bound 17/19
+  UNBOUND +0x242 ead844ef0b45b8b54da85.465.llvm.3643936799275306673 -> 0x459e70 unbound: relocated pointer (target 0x459e70)
+  UNBOUND +0x249 ead844ef0b45b8b54da85.470.llvm.3643936799275306673 -> 0x64c3bc8 unbound: relocated pointer (target 0x64c3bc8)
+fact GOT 0x64e0950 RELATIVE 0x1500d20                                       True
+fact GOT 0x64e0928 RELATIVE 0x1500a60                                       True
+fact GOT 0x64e0938 RELATIVE 0x5cab560                                       True
+fact GOT 0x64e09b0 RELATIVE 0x5c8e8c0                                       True
+fact GOT 0x64dfca8 RELATIVE 0x16815e0                                       True
+fact GOT 0x64e0940 RELATIVE 0x5c8f4c0                                       True
+fact GOT 0x64df6e8 RELATIVE 0x141e3a0                                       True
+fact GOT 0x64e0a58 RELATIVE 0x1505de0                                       True
+fact GOT 0x64e0028 RELATIVE 0x15020f0                                       True
+fact GOT 0x64e11f8 RELATIVE 0x5c9bd10                                       True
+fact GOT 0x64e0f70 RELATIVE 0x15ed960                                       True
+fact 0x465a30 'copy_file' (9 B)                                             True
+fact 0x465a18 f64 delays (1.0, 5.0, 30.0)                                   True
+fact 0x43fe7b template 'copy_file: source file ' {} ' doesn't exist'        True
+fact 0x1505ee0 r9d=3 then direct call 0x15612a0                             True
+fact 0x446860a calls copy_file through GOT 0x64e0a58                        True
+records.json reproduces: True
+RESULT PASS
+
+$ bash research/work-items/RE-009-i3910-copy-file/build.sh work/i3910/b2 && python3 research/work-items/RE-009-i3910-copy-file/verify.py --object work/i3910/b2/release/deps
+object copy_file: 431 B, equals rebuilt.bin and named relocations: True
+object ensure_dirs: 210 B, equals rebuilt.bin and named relocations: True
+object sleep_retry::<copy_file closure>: 654 B, equals rebuilt.bin and named relocations: True
+copy_file 0x1505de0..0x1505f8f: target 431 B, rebuilt 431 B, raw equal 342, masked 64, differences outside relocations 27, unmasked equal False, relocations bound 16/16
+  differing bytes are only %rsp disp8 fields: True (27 instructions)
+    0x1505df0 mov qword ptr [rsp + 0x48], rdi | rebuilt qword ptr [rsp + 0x58], rdi
+    0x1505df5 mov qword ptr [rsp + 0x50], rsi | rebuilt qword ptr [rsp + 0x60], rsi
+    0x1505dfa mov qword ptr [rsp + 0x58], rdx | rebuilt qword ptr [rsp + 0x68], rdx
+    0x1505dff mov qword ptr [rsp + 0x60], rcx | rebuilt qword ptr [rsp + 0x70], rcx
+    0x1505e22 mov qword ptr [rsp + 8], r14 | rebuilt qword ptr [rsp + 0x18], r14
+    0x1505e27 mov qword ptr [rsp + 0x10], rbx | rebuilt qword ptr [rsp + 0x20], rbx
+    0x1505e2c mov byte ptr [rsp + 0x18], 6 | rebuilt byte ptr [rsp + 0x28], 6
+    0x1505e31 mov byte ptr [rsp + 0x42], al | rebuilt byte ptr [rsp + 0x52], al
+    0x1505e35 mov word ptr [rsp + 0x40], 0x201 | rebuilt word ptr [rsp + 0x50], 0x201
+    0x1505e41 lea rsi, [rsp + 8] | rebuilt rsi, [rsp + 0x18]
+    0x1505e57 lea rdi, [rsp + 8] | rebuilt rdi, [rsp + 0x18]
+    0x1505e67 lea rdi, [rsp + 8] | rebuilt rdi, [rsp + 0x18]
+    0x1505e75 cmp dword ptr [rsp + 8], 1 | rebuilt dword ptr [rsp + 0x18], 1
+    0x1505e7c mov r14, qword ptr [rsp + 0x10] | rebuilt r14, qword ptr [rsp + 0x20]
+    0x1505e81 mov rbx, qword ptr [rsp + 0x18] | rebuilt rbx, qword ptr [rsp + 0x28]
+    0x1505ea0 mov dword ptr [rsp + 0x78], 0x1ff | rebuilt dword ptr [rsp + 0x18], 0x1ff
+    0x1505ea8 mov byte ptr [rsp + 0x7c], 1 | rebuilt byte ptr [rsp + 0x1c], 1
+    0x1505ead lea rdi, [rsp + 0x78] | rebuilt rdi, [rsp + 0x18]
+    0x1505ed1 lea rdi, [rsp + 0x48] | rebuilt rdi, [rsp + 0x58]
+    0x1505ed6 lea rsi, [rsp + 0x58] | rebuilt rsi, [rsp + 0x68]
+    0x1505f1a lea rax, [rsp + 0x48] | rebuilt rax, [rsp + 0x58]
+    0x1505f3a mov qword ptr [rsp + 0x68], rax | rebuilt qword ptr [rsp + 8], rax
+    0x1505f44 mov qword ptr [rsp + 0x70], rax | rebuilt qword ptr [rsp + 0x10], rax
+    0x1505f49 lea rax, [rsp + 0x68] | rebuilt rax, [rsp + 8]
+    0x1505f4e mov qword ptr [rsp + 8], rax | rebuilt qword ptr [rsp + 0x18], rax
+    0x1505f5a mov qword ptr [rsp + 0x10], rax | rebuilt qword ptr [rsp + 0x20], rax
+    0x1505f6e lea rdx, [rsp + 8] | rebuilt rdx, [rsp + 0x18]
+ensure_dirs 0x15020f0..0x15021c2: target 210 B, rebuilt 210 B, raw equal 186, masked 24, differences outside relocations 0, unmasked equal True, relocations bound 6/6
+sleep_retry::<copy_file closure> 0x15612a0..0x156152e: target 654 B, rebuilt 654 B, raw equal 580, masked 76, differences outside relocations 0, unmasked equal True, relocations bound 17/19
+  UNBOUND +0x242 ead844ef0b45b8b54da85.465.llvm.3643936799275306673 -> 0x459e70 unbound: relocated pointer (target 0x459e70)
+  UNBOUND +0x249 ead844ef0b45b8b54da85.470.llvm.3643936799275306673 -> 0x64c3bc8 unbound: relocated pointer (target 0x64c3bc8)
+fact GOT 0x64e0950 RELATIVE 0x1500d20                                       True
+fact GOT 0x64e0928 RELATIVE 0x1500a60                                       True
+fact GOT 0x64e0938 RELATIVE 0x5cab560                                       True
+fact GOT 0x64e09b0 RELATIVE 0x5c8e8c0                                       True
+fact GOT 0x64dfca8 RELATIVE 0x16815e0                                       True
+fact GOT 0x64e0940 RELATIVE 0x5c8f4c0                                       True
+fact GOT 0x64df6e8 RELATIVE 0x141e3a0                                       True
+fact GOT 0x64e0a58 RELATIVE 0x1505de0                                       True
+fact GOT 0x64e0028 RELATIVE 0x15020f0                                       True
+fact GOT 0x64e11f8 RELATIVE 0x5c9bd10                                       True
+fact GOT 0x64e0f70 RELATIVE 0x15ed960                                       True
+fact 0x465a30 'copy_file' (9 B)                                             True
+fact 0x465a18 f64 delays (1.0, 5.0, 30.0)                                   True
+fact 0x43fe7b template 'copy_file: source file ' {} ' doesn't exist'        True
+fact 0x1505ee0 r9d=3 then direct call 0x15612a0                             True
+fact 0x446860a calls copy_file through GOT 0x64e0a58                        True
+records.json reproduces: True
+RESULT PASS
+
+$ python3 research/work-items/RE-009-i3910-copy-file/controls.py work/i3910/ctl
+base [('ensure_dirs', 210, True), (431, 27, False)] 
+inline-body [('ensure_dirs', 210, True), (443, 143, False)] 
+ensure-always [('ensure_dirs', 210, True), (431, 30, False)] 
+map-unit [('ensure_dirs', 210, True), (431, 27, False)] 
+else-branch [('ensure_dirs', 210, True), (431, 27, False)] 
+bail-fn [('ensure_dirs', 210, True), (459, 352, False)] 
+noinline [('ensure_dirs', 210, True), (431, 27, False)] 
+let-closure [('ensure_dirs', 210, True), (431, 27, False)] 
+positional [('ensure_dirs', 210, True), (431, 27, False)] 
+err-two-step [('ensure_dirs', 210, True), (431, 27, False)] 
+err-q [('ensure_dirs', 210, True), (431, 27, False)] 
+result-let [('ensure_dirs', 210, True), (431, 27, False)] 
+ensure-match [('ensure_dirs', 210, True), (431, 27, False)] 
+static-sleeps [('ensure_dirs', 210, True), (431, 27, False)] 
+ensure-ref [('ensure_dirs', 210, True), (431, 27, False)] 
+path-closure [('ensure_dirs', 210, True), (453, 365, False)] 
+copy-path-src [('ensure_dirs', 210, True), (431, 27, False)] 
+inline-ensure [(431, 27, False)] 
+always-ensure [(431, 27, False)] 
+inline-parent [('ensure_dirs', 210, True), (431, 27, False)] 
+never-parent [('ensure_dirs', 126, False), (315, 250, False)] 
+inline-isfile [('ensure_dirs', 210, True), (431, 27, False)] 
+e-andthen [('ensure_dirs', 210, False), (431, 30, False)] 
+e-match [('ensure_dirs', 210, True), (431, 27, False)] 
+e-ifelse [('ensure_dirs', 210, True), (431, 27, False)] 
+e-ifnot-ret [('ensure_dirs', 210, True), (431, 27, False)] 
+e-helper [('ensure_dirs', 243, False), (231, 178, False)] 
+own-module [('ensure_dirs', 210, True), (231, 178, False)] 
+$ CGU=16 python3 research/work-items/RE-009-i3910-copy-file/controls.py work/i3910/ctl base
+base [('ensure_dirs', 210, True), (431, 27, False)] 
+$ EDITION=2024 python3 research/work-items/RE-009-i3910-copy-file/controls.py work/i3910/ctl base
+base [('ensure_dirs', 210, True), (431, 27, False)] 
+$ DBG=1 python3 research/work-items/RE-009-i3910-copy-file/controls.py work/i3910/ctl base
+base [('ensure_dirs', 210, True), (431, 27, False)] 
