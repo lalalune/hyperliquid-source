@@ -21,6 +21,7 @@ use info_api::response::extended::{
     SettledOutcomeSnapshot, SettledQuestionSnapshot, SpotDeployStateSnapshot, SpotDeployTokenState,
     StakingLinkStatus, SubAccount2Entry, SubAccountEntry, UserFeesSnapshot, UserRateLimitSnapshot,
     UserStarDexState, UserStarStateSnapshot, UserVaultEquityEntry, ValidatorL1VoteEntry,
+    VoteChoice,
 };
 use info_api::router::{
     request_weight, InfoHttpRouter, InfoRequestRateLimiter, UserIp, HANDLE_REQUEST_RATE_LIMITER,
@@ -201,8 +202,8 @@ fn populated_extended_server() -> InfoApiServer {
     snap.user_votes.insert(
         u,
         vec![GovernanceVoteEntry {
-            id: "prop-1".into(),
-            choice: "yes".into(),
+            id: [0x11; 32],
+            choice: VoteChoice::Yes,
             amount: 500,
         }],
     );
@@ -535,7 +536,7 @@ fn all_32_extended_variants_emit_node115_wire_schemas() {
     // 12. votes
     assert_eq!(
         post(&format!(r#"{{"type":"votes","user":"{u}"}}"#)),
-        r#"[{"id":"prop-1","choice":"yes","amount":500}]"#
+        r#"[{"id":"0x1111111111111111111111111111111111111111111111111111111111111111","choice":"yes","amount":500}]"#
     );
 
     // 13. delegations

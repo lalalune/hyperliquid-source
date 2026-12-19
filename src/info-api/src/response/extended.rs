@@ -17,6 +17,10 @@ fn write_json_str(out: &mut String, s: &str) {
             '\n' => out.push_str("\\n"),
             '\r' => out.push_str("\\r"),
             '\t' => out.push_str("\\t"),
+            // serde_json's ESCAPE table in #115 (slot 0x64e13d8, read by 0x2ecabd0)
+            // names backspace and form feed. RE-015-i3921-info-reply-bytes-115.
+            '\u{8}' => out.push_str("\\b"),
+            '\u{c}' => out.push_str("\\f"),
             c if (c as u32) < 0x20 => {
                 let _ = write!(out, "\\u{:04x}", c as u32);
             }
@@ -779,10 +783,31 @@ impl SpotDeployStateSnapshot {
 // 12. Votes (`jt[26]`, `0x2eafb90` -> `0x2ed83c0`)
 // ============================================================================
 
+/// Vote choice: one byte at row +0x28, written by 0x2ec27c0 as a unit-variant name.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum VoteChoice {
+    Yes,
+    No,
+    Abstain,
+}
+
+impl VoteChoice {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Yes => "yes",
+            Self::No => "no",
+            Self::Abstain => "abstain",
+        }
+    }
+}
+
+/// One row of the votes reply (48 B in #115, row writer 0x2ed83c0): a 32-byte id at +0x00
+/// written as 0x and 64 lowercase hex digits (0x2ebd440), the amount at +0x20 and the
+/// choice at +0x28. RE-015-i3921-info-reply-bytes-115.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GovernanceVoteEntry {
-    pub id: String,
-    pub choice: String,
+    pub id: [u8; 32],
+    pub choice: VoteChoice,
     pub amount: u64,
 }
 
@@ -792,11 +817,16 @@ pub fn votes_json(rows: &[GovernanceVoteEntry]) -> String {
         if i != 0 {
             out.push(',');
         }
-        out.push_str(r#"{"id":"#);
-        write_json_str(&mut out, &r.id);
-        out.push_str(r#","choice":"#);
-        write_json_str(&mut out, &r.choice);
-        let _ = write!(out, r#","amount":{}}}"#, r.amount);
+        out.push_str(r#"{"id":"0x"#);
+        for b in r.id {
+            let _ = write!(out, "{b:02x}");
+        }
+        let _ = write!(
+            out,
+            r#"","choice":"{}","amount":{}}}"#,
+            r.choice.as_str(),
+            r.amount
+        );
     }
     out.push(']');
     out
@@ -937,7 +967,8 @@ pub fn validator_l1_votes_json(rows: &[ValidatorL1VoteEntry]) -> String {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MarginTierEntry {
     pub lower_bound: String,
-    pub max_leverage: u32,
+    /// One byte: 0x2f13a70 writes it through the u8 writer 0x2ec0710 (movzbl at 0x2ec07b9).
+    pub max_leverage: u8,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

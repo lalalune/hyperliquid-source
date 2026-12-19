@@ -280,7 +280,7 @@ fn replay_all_130_emulated_node115_info_api_vectors() {
             "margin_tier" => {
                 let mut parts = inp.split(',');
                 let lower_bound = parts.next().unwrap().to_string();
-                let max_leverage: u32 = parts.next().unwrap().parse().unwrap();
+                let max_leverage: u8 = parts.next().unwrap().parse().unwrap();
                 let tbl = MarginTableSnapshot {
                     description: String::new(),
                     margin_tiers: vec![MarginTierEntry {

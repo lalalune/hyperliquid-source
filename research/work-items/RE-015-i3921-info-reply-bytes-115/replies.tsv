@@ -1,0 +1,46 @@
+kind	input	arm	status	key	content_type	body
+maxBuilderFee	[0]	29	200	0/29	application/json	0
+maxBuilderFee	[1]	29	200	0/29	application/json	1
+maxBuilderFee	[12345]	29	200	0/29	application/json	12345
+maxBuilderFee	[18446744073709551615]	29	200	0/29	application/json	18446744073709551615
+perpDexStatus	[f0000000000000000]	38	200	0/29	application/json	{"totalNetDeposit":"0.0"}
+perpDexStatus	[f8000000000000000]	38	200	0/29	application/json	{"totalNetDeposit":"0.0"}
+perpDexStatus	[f40fe240c7ae147ae]	38	200	0/29	application/json	{"totalNetDeposit":"123456.78"}
+perpDexStatus	[f3ff3c0ca428edcdb]	38	200	0/29	application/json	{"totalNetDeposit":"1.2345678902"}
+perpDexStatus	[fbdd07e1fe91b0b70]	38	200	0/29	application/json	{"totalNetDeposit":"-0.0000000001"}
+perpDexStatus	[fbdc5fd7fe1796495]	38	200	0/29	application/json	{"totalNetDeposit":"0.0"}
+perpDexStatus	[f408f3fffffffffa8]	38	200	0/29	application/json	{"totalNetDeposit":"1000.0"}
+perpDexStatus	[f3f40000000000000]	38	200	0/29	application/json	{"totalNetDeposit":"0.0004882812"}
+perpDexStatus	[f444b1ae4d6e2ef50]	38	200	0/29	application/json	{"totalNetDeposit":"1000000000000000000000.0"}
+perpDexStatus	[f4450000000000000]	38	200	0/29	application/json	{"totalNetDeposit":"1180591620717411303424.0"}
+perpDexStatus	[f7ff0000000000000]	38	200	0/29	application/json	{"totalNetDeposit":"inf"}
+perpDexStatus	[ffff0000000000000]	38	200	0/29	application/json	{"totalNetDeposit":"-inf"}
+perpDexStatus	[f7ff8000000000000]	38	200	0/29	application/json	{"totalNetDeposit":"NaN"}
+outcomeDeployerLimits	[0,0]	7	200	0/29	application/json	{"nDailyOutcomesRemaining":0,"nActiveOutcomesRemaining":0}
+outcomeDeployerLimits	[4,12]	7	200	0/29	application/json	{"nDailyOutcomesRemaining":4,"nActiveOutcomesRemaining":12}
+outcomeDeployerLimits	[18446744073709551615,1]	7	200	0/29	application/json	{"nDailyOutcomesRemaining":18446744073709551615,"nActiveOutcomesRemaining":1}
+userRateLimit	[f0000000000000000,0,10000,0]	22	200	0/29	application/json	{"cumVlm":"0.0","nRequestsUsed":0,"nRequestsCap":10000,"nRequestsSurplus":0}
+userRateLimit	[f410e848400000000,42,260000,100]	22	200	0/29	application/json	{"cumVlm":"250000.5","nRequestsUsed":42,"nRequestsCap":260000,"nRequestsSurplus":100}
+userRateLimit	[f8000000000000000,18446744073709551615,1,7]	22	200	0/29	application/json	{"cumVlm":"0.0","nRequestsUsed":18446744073709551615,"nRequestsCap":1,"nRequestsSurplus":7}
+delegatorSummary	[f0000000000000000,f0000000000000000,f0000000000000000,0]	28	200	0/29	application/json	{"delegated":"0.0","undelegated":"0.0","totalPendingWithdrawal":"0.0","nPendingWithdrawals":0}
+delegatorSummary	[f40c78e152881537d,f8000000000000000,f4059000000000000,18446744073709551615]	28	200	0/29	application/json	{"delegated":"12060.16529862","undelegated":"0.0","totalPendingWithdrawal":"100.0","nPendingWithdrawals":18446744073709551615}
+delegatorSummary	[f3ff3c0ca428edcdb,f3ff3c0ca428d7d03,f3f40000000000000,3]	28	200	0/29	application/json	{"delegated":"1.2345678902","undelegated":"1.2345678901","totalPendingWithdrawal":"0.0004882812","nPendingWithdrawals":3}
+marginTable	[h,[]]	34	200	0/29	application/json	{"description":"","marginTiers":[]}
+marginTable	[h74696572656420353078,[[f0000000000000000,50]]]	34	200	0/29	application/json	{"description":"tiered 50x","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}
+marginTable	[h7469657265642033,[[f0000000000000000,40],[f416312d000000000,20],[f4190b07602000000,10]]]	34	200	0/29	application/json	{"description":"tiered 3","marginTiers":[{"lowerBound":"0.0","maxLeverage":40},{"lowerBound":"10000000.0","maxLeverage":20},{"lowerBound":"70000000.5","maxLeverage":10}]}
+marginTable	[h78,[[f0000000000000000,255],[f3dcb7cdfd9d7bdbb,0]]]	34	200	0/29	application/json	{"description":"x","marginTiers":[{"lowerBound":"0.0","maxLeverage":255},{"lowerBound":"0.0000000001","maxLeverage":0}]}
+marginTable	[h7122625c732f20080c0a0d09011f7f20c3a9e282ac,[[f3da5fd7fe1796495,1]]]	34	200	0/29	application/json	{"description":"q\"b\\s/ \b\f\n\r\t\u0001\u001f é€","marginTiers":[{"lowerBound":"0.0","maxLeverage":1}]}
+spotPairDeployAuctionStatus	-	24	200	0/29	application/json	null
+spotPairDeployAuctionStatus	[1710000000,111600,f407f400000000000,-,-]	24	200	0/29	application/json	{"startTimeSeconds":1710000000,"durationSeconds":111600,"startGas":"500.0","currentGas":null,"endGas":null}
+spotPairDeployAuctionStatus	[1710000000,111600,f407f400000000000,f406f400000000000,f4059200000000000]	24	200	0/29	application/json	{"startTimeSeconds":1710000000,"durationSeconds":111600,"startGas":"500.0","currentGas":"250.0","endGas":"100.5"}
+perpDeployAuctionStatus	-	25	200	0/29	application/json	null
+perpDeployAuctionStatus	[0,0,f0000000000000000,-,f0000000000000000]	25	200	0/29	application/json	{"startTimeSeconds":0,"durationSeconds":0,"startGas":"0.0","currentGas":null,"endGas":"0.0"}
+delegations	[]	27	200	0/29	application/json	[]
+delegations	[[f40c3884000000000,1700000000000,a5ac99df645f3414876c816caa18b2d234024b487]]	27	200	0/29	application/json	[{"validator":"0x5ac99df645f3414876c816caa18b2d234024b487","amount":"10000.5","lockedUntilTimestamp":1700000000000}]
+delegations	[[f0000000000000000,0,a000a1b2cff000a1b2cff000a1b2cff000a1b2cff],[f8000000000000000,18446744073709551615,affffffffffffffffffffffffffffffffffffffff]]	27	200	0/29	application/json	[{"validator":"0x000a1b2cff000a1b2cff000a1b2cff000a1b2cff","amount":"0.0","lockedUntilTimestamp":0},{"validator":"0xffffffffffffffffffffffffffffffffffffffff","amount":"0.0","lockedUntilTimestamp":18446744073709551615}]
+votes	[]	26	200	0/29	application/json	[]
+votes	[[a0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20,0,12345]]	26	200	0/29	application/json	[{"id":"0x0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20","choice":"yes","amount":12345}]
+votes	[[a0000000000000000000000000000000000000000000000000000000000000001,1,0],[affffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,2,18446744073709551615]]	26	200	0/29	application/json	[{"id":"0x0000000000000000000000000000000000000000000000000000000000000001","choice":"no","amount":0},{"id":"0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","choice":"abstain","amount":18446744073709551615}]
+userVaultEquities	[]	16	200	0/29	application/json	[]
+userVaultEquities	[[f3ff8000000000000,0,a5ac99df645f3414876c816caa18b2d234024b487]]	16	200	0/29	application/json	[{"vaultAddress":"0x5ac99df645f3414876c816caa18b2d234024b487","equity":"1.5","lockedUntilTimestamp":0}]
+userVaultEquities	[[f40fe240c7ae147ae,1710000000000,a000a1b2cff000a1b2cff000a1b2cff000a1b2cff],[f3da5fd7fe1796495,1,affffffffffffffffffffffffffffffffffffffff]]	16	200	0/29	application/json	[{"vaultAddress":"0x000a1b2cff000a1b2cff000a1b2cff000a1b2cff","equity":"123456.78","lockedUntilTimestamp":1710000000000},{"vaultAddress":"0xffffffffffffffffffffffffffffffffffffffff","equity":"0.0","lockedUntilTimestamp":1}]

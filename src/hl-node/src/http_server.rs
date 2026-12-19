@@ -604,7 +604,8 @@ fn handle_info_request(
             if *id != 0 {
                 table.margin_tiers.push(MarginTierEntry {
                     lower_bound: crate::spot_state::decimal(0.0),
-                    max_leverage: *id,
+                    // The guard keeps the ID below 50, inside the u8 tier field.
+                    max_leverage: u8::try_from(*id).expect("built-in margin table ID below 50"),
                 });
             }
             table.to_json()

@@ -43,7 +43,8 @@ pub struct DelegatorSummary {
 
 // The fixed-precision Display template is shared with the order quantity writer.
 // Keep one digit after the decimal point and canonicalize rounded negative zero.
-fn wire_amount(value: f64) -> String {
+/// The text that the #115 f64 helper 0x44a61d0 gives a reply amount.
+pub fn wire_amount(value: f64) -> String {
     let mut text = format!("{value:.10}");
     let trimmed = text.trim_end_matches('0');
     let len = trimmed.len() + usize::from(trimmed.ends_with('.'));
