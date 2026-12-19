@@ -85,7 +85,9 @@ this bounded change.
 
 Later lock-only changes re-pin `hl_node_lock_sha256` and keep the previous digest in `records.json`:
 be845eac9a (secp256k1 for `hl-node`) and f92f2a0f97 (path package `node115-locus-scalar-root`) left the three
-JSON pins, their sources and the offline closure (415 nodes, 0 external sources) unchanged.
+JSON pins, their sources and the offline closure (415 nodes, 0 external sources) unchanged. bcc77a5c55
+(the dependency edge `hl-node` -> `node115-daycount-date`, a path package already in the lock graph) did the
+same; its predecessor digest is kept as `pre_daycount_hl_node_lock_sha256`.
 
 ## Reproduce
 
