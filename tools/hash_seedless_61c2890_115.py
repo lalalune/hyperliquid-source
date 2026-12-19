@@ -65,9 +65,13 @@ that contract range.
 MASK = (1 << 64) - 1
 
 def _bytes_like(value, name):
-    if not isinstance(value, (bytes, bytearray, memoryview)):
+    if type(value) not in (bytes, bytearray, memoryview):
+        # Exact types only (as in the sibling hash64 model): a
+        # bytes/bytearray subclass can override __bytes__ and make
+        # bytes(value) return a different buffer and length than
+        # the native pointer+length pair this body hashes.
         raise ValueError("%s must be a bytes-like buffer" % name)
-    if isinstance(value, memoryview) and (
+    if type(value) is memoryview and (
             value.ndim != 1 or value.format not in (None, "B", "b", "c")):
         # A wider-element view would be flattened by bytes() into a
         # different byte string (and length) than the buffer holds.
