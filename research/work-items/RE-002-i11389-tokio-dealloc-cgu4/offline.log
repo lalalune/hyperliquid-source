@@ -1,0 +1,35 @@
+# RE-002-i11389-tokio-dealloc-cgu4 offline log (static; hl-node never executed)
+# host: Linux x86_64; rustc 1.95.0 (59807616e 2026-04-14); cargo 1.95.0 (f2d3ce0bd 2026-03-21); python Python 3.12.3
+$ make fde-index
+bb2dc2ed0f9871d854460d4ea04b8b9c8a7512b91e5b5dd5ee319f20ef566447  work/index/node-115-fde.tsv
+$ rm -rf work/tdc-target; python3 research/work-items/RE-002-i11389-tokio-dealloc-cgu4/build.py --build --match
+    Finished `release` profile [optimized] target(s) in 29.96s
+objects 4 bodies 40 bytes 13858 lengths {('dealloc', 346): 38, ('dealloc', 355): 2}
+{
+ "windows": 14,
+ "replaced": 14,
+ "new": 0,
+ "bytes": 4862,
+ "raw_equal_bytes": 4107,
+ "replaced_non_relocation_differences": 104,
+ "by_kind_length": {
+  "dealloc/346": 12,
+  "dealloc/355": 2
+ },
+ "compiled_bodies": 40,
+ "rejected": 0,
+ "bound_got_fields": 140,
+ "local_call_fields": 56
+}
+$ sha256sum bodies.bin (first clean build)
+7014f02b1ebf1a89d4a76ae0db0091a260d183b2e00277b26a74e1be9b482263  research/work-items/RE-002-i11389-tokio-dealloc-cgu4/bodies.bin
+$ rm -rf work/tdc-target; python3 research/work-items/RE-002-i11389-tokio-dealloc-cgu4/build.py --build   # second clean build
+objects 4 bodies 40 bytes 13858 lengths {('dealloc', 346): 38, ('dealloc', 355): 2}
+7014f02b1ebf1a89d4a76ae0db0091a260d183b2e00277b26a74e1be9b482263  research/work-items/RE-002-i11389-tokio-dealloc-cgu4/bodies.bin
+$ python3 research/work-items/RE-002-i11389-tokio-dealloc-cgu4/build.py --register
+replaced 14 new 0
+$ python3 research/work-items/RE-002-i11389-tokio-dealloc-cgu4/verify.py
+{"records_verified": 14, "bytes": 4862, "raw_equal_bytes": 4107, "layout_control_rejections": 432, "mutation_rejections": 14, "replaced_candidates_still_partial": 14}
+# development builds of the F<N>-only harness (not committed): raw::dealloc lengths by codegen-units
+#   1: 68 x39 | 2: 68 x39 | 4: 346 x38, 68 x1 | 5, 8, 12: 379 x38, 68 x1 | 32: 379 x38, 214 x1
+# development stand-ins for the 352-byte windows (not committed): best compiled 352-byte body differs at non-relocation offsets [46, 47, 52] of 0x15e4920/0x15e4a80

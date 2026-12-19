@@ -265,6 +265,36 @@ impl<'a> DecoderInput<'a> {
         Err(DecoderError::owned_rmp(MISSING_EXCHANGE.to_owned(), store))
     }
 
+    /// Consume one complete value with the ignored-value rules at 0x31d5e50
+    /// and return its encoded bytes. MessagePack input only.
+    pub fn take_ignored(&mut self) -> Result<&'a [u8], DecoderError> {
+        let Self::Rmp { span_10: before, .. } = *self else {
+            return Err(DecoderError::Other(0));
+        };
+        self.skip_ignored()?;
+        let Self::Rmp { span_10: after, .. } = *self else {
+            unreachable!()
+        };
+        Ok(&before[..before.len() - after.len()])
+    }
+
+    /// Charge one nesting level for a container just read with
+    /// [`Self::read_prefix`], as the root visitor does before its first key.
+    pub fn enter(&mut self) -> Result<(), DecoderError> {
+        if !matches!(self, Self::Rmp { .. }) {
+            return Err(DecoderError::Other(0));
+        }
+        self.enter_container()
+    }
+
+    /// Give back the level charged by [`Self::enter`] once the container's
+    /// last element is read, as a completed loop does at 0x31d6031.
+    pub fn leave(&mut self) {
+        if let Self::Rmp { word_22, .. } = self {
+            *word_22 += 1;
+        }
+    }
+
     // Simulate the recursive calls with one counter per open container.
     // A map reads two arbitrary values per pair, including the key.
     fn skip_ignored(&mut self) -> Result<(), DecoderError> {

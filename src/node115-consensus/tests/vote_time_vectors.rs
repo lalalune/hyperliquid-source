@@ -17,7 +17,7 @@ use node115_consensus::round_progression::{
 use node115_consensus::voting::VoteMembership;
 use node115_consensus::{
     Address, BlockJustification, BlockProposerProvider, Certificate, ConsensusBlock,
-    HotStuffVoteState, PendingBlockHeader, RoundState, TryVoteOutcome,
+    HotStuffVoteState, OutboundMessageKind, PendingBlockHeader, RoundState, TryVoteOutcome,
 };
 
 const VOTE: &str =
@@ -263,12 +263,16 @@ fn try_vote_matches_emulated_target() {
             assert_eq!(past, block_time < clock, "{id}: direction");
         }
 
-        // Only +0xae8 and +0xb90 change.
+        // Only +0xae8, +0xb90 and the queue at +0x3c0 change: a vote message (length +0x3d0
+        // goes from 0 to 1 in the emulation) joins the outbound queue.
         let mut after = before.clone();
         if v["voted_out"] != "=" {
             after.last_voted_round = v["voted_out"].parse().unwrap();
         }
         after.min_vote_time = expected_min;
+        if v["message"] != "-" {
+            after.outbound.push(OutboundMessageKind::Vote);
+        }
         assert_eq!(rounds, after, "{id}: round state");
 
         let expected_calls: Vec<&str> = v["effects"]

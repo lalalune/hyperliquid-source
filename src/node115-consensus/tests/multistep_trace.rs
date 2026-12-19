@@ -1,19 +1,22 @@
 //! Replays the node #115 multi-step traces of RE-008-node115-consensus-multistep-trace
 //! through one `HotStuffVoteState` and one `RoundState` per trace. Every expected value
 //! comes from interpreting the target bytes of 0x2e08750, 0x2e1fe30, 0x2cacdb0 (with its
-//! map helpers), 0x2e19920 and 0x2e154e0 on one persistent state (see that packet's
-//! verify.py); this file only parses the retained trace.tsv. After every step the model
+//! map helpers), 0x2e19920, 0x2e154e0 and the vote 0x2e07a00 (with its helpers) on one
+//! persistent state (see that packet's verify.py); this file only parses the retained
+//! trace.tsv. After every step the model
 //! state is compared with the emulated state, so a divergence at one step is reported there
 //! even when later steps would hide it.
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
-use node115_consensus::round_progression::{CertifiedMark, PackedDateTime};
-use node115_consensus::voting::StoredQc;
+use node115_consensus::nested_certificate::sigmap::SigMap;
+use node115_consensus::round_progression::{CertifiedMark, PackedDateTime, packed_duration_since};
+use node115_consensus::voting::{StoredQc, VoteMembership};
 use node115_consensus::{
-    Address, AdvanceRoundReport, AdvanceTransitionKind, BuiltTimeoutCertificate, HotStuffVoteState,
-    OutboundMessageKind, ProposerProvider, QcSummary, RoundState, advance_round,
+    Address, AdvanceRoundReport, AdvanceTransitionKind, BlockJustification, BlockProposerProvider,
+    BuiltTimeoutCertificate, Certificate, ConsensusBlock, HotStuffVoteState, OutboundMessageKind,
+    PendingBlockHeader, ProposerProvider, QcSummary, RoundState, TryVoteOutcome, advance_round,
 };
 
 const TRACE: &str =
@@ -36,6 +39,166 @@ impl ProposerProvider for Schedule {
         self.asked.borrow_mut().push(round);
         Some(if round % 3 == 0 { SELF } else { OTHER })
     }
+}
+
+/// The vote path's stubs in verify.py: every stake set exists and holds this node; the
+/// next leader follows the same schedule as `Schedule`. Both log their calls.
+struct VoteStubs {
+    calls: RefCell<Vec<String>>,
+}
+
+impl VoteMembership for VoteStubs {
+    fn membership(&self, round: u64, address: &Address) -> Option<bool> {
+        assert_eq!(*address, SELF);
+        let mut calls = self.calls.borrow_mut();
+        calls.push(format!("stake:{round}"));
+        calls.push("member".to_string());
+        Some(true)
+    }
+}
+
+impl BlockProposerProvider for VoteStubs {
+    type Error = ();
+    fn proposer_for_block(&self, round: u64, set_round: u64) -> Result<Address, ()> {
+        self.calls
+            .borrow_mut()
+            .push(format!("proposer:{round}:{set_round}"));
+        Ok(if round % 3 == 0 { SELF } else { OTHER })
+    }
+}
+
+fn exit_of(outcome: &TryVoteOutcome<()>) -> &'static str {
+    match outcome {
+        TryVoteOutcome::VotePacingNotElapsed => "pacing",
+        TryVoteOutcome::AlreadyVotedOrCommitted => "voted",
+        TryVoteOutcome::NoBlockForCurrentRound => "no_block",
+        TryVoteOutcome::MissingParentBlock(_) => "parent_missing",
+        TryVoteOutcome::NonIncreasingTimestamp => "time_order",
+        TryVoteOutcome::AlreadyTimedOutInRound => "timed_out",
+        TryVoteOutcome::BlockTooFarInFuture { .. } | TryVoteOutcome::BlockTooFarInPast { .. } => {
+            "drift"
+        }
+        TryVoteOutcome::VoteEmitted { .. } => "vote",
+        other => panic!("unexpected outcome {other:?}"),
+    }
+}
+
+/// The f64 of 0x1567ba0 (as in vote_time_vectors.rs): whole seconds and the remainder with
+/// the same sign, seconds + nanoseconds / 1e9, the sign cleared.
+fn target_seconds(since: i128) -> f64 {
+    let secs = (since / 1_000_000_000) as i64;
+    let nanos = (since % 1_000_000_000) as i32;
+    (secs as f64 + f64::from(nanos) / 1e9).abs()
+}
+
+fn packed(text: &[&str]) -> PackedDateTime {
+    let date = u32::from_str_radix(text[0].trim_start_matches("0x"), 16).unwrap() as i32;
+    (date, text[1].parse().unwrap(), text[2].parse().unwrap())
+}
+
+/// A block of the `block` step: QC (round q, f38 q - 1, f40 0) whose +0x48 hash is the
+/// parent (zero for genesis), projected by the model's own `PendingBlockHeader::from_block`.
+fn block_header(label: &str, q: u64, parent: [u8; 32], time: PackedDateTime) -> PendingBlockHeader {
+    let block = ConsensusBlock {
+        proposer: OTHER,
+        tx_hashes: vec![],
+        justification: BlockJustification::Qc(Certificate {
+            sigs: SigMap::empty_ring(),
+            pair: [0; 2],
+            f30: q,
+            f38: q.max(1) - 1,
+            f40: 0,
+            hash: parent,
+        }),
+    };
+    PendingBlockHeader::from_block(&block, h(label), time)
+}
+
+/// Stub effects of one 0x2e07a00 run, in the order verify.py records them, from the model's
+/// outcome, its logged stake/proposer calls and its pending map. The walk part follows the
+/// candidate (the first pending block of the round by key) through found parents: one block
+/// hash per block, then the request (reason 4) for a missing parent. The drift is the f64
+/// rebuilt from the model's duration; verify.py appends it and the queued vote last.
+fn vote_effects(
+    vote: &HotStuffVoteState,
+    rounds: &RoundState,
+    outcome: &TryVoteOutcome<()>,
+    calls: &[String],
+    labels: &BTreeMap<[u8; 32], String>,
+) -> Vec<String> {
+    let exit = exit_of(outcome);
+    if matches!(exit, "pacing" | "voted" | "no_block") {
+        assert!(calls.is_empty());
+        return vec![];
+    }
+    let candidate = vote
+        .pending_blocks
+        .values()
+        .find(|b| b.block_round == rounds.round)
+        .unwrap();
+    let mut out = Vec::new();
+    let mut child = candidate;
+    loop {
+        out.push("hash:0".to_string());
+        if child.parent_hash == [0; 32] {
+            break;
+        }
+        match vote.pending_blocks.get(&child.parent_hash) {
+            None => {
+                out.push(format!("request:4:{}", labels[&child.parent_hash]));
+                break;
+            }
+            Some(parent) if child.time <= parent.time => break,
+            Some(parent) => child = parent,
+        }
+        if child.block_round <= vote.committed_round {
+            break;
+        }
+    }
+    if matches!(exit, "time_order" | "parent_missing") {
+        assert!(calls.is_empty());
+        return out;
+    }
+    out.push("drop_set".to_string());
+    out.push("hash:0".to_string());
+    out.extend(calls[..2].iter().cloned());
+    let drift = format!(
+        "drift:{}",
+        target_seconds(packed_duration_since(candidate.time, rounds.clock))
+    );
+    match outcome {
+        TryVoteOutcome::AlreadyTimedOutInRound => {
+            out.push("lazy".to_string());
+            out.push("drop_justification".to_string());
+        }
+        TryVoteOutcome::BlockTooFarInFuture { .. } | TryVoteOutcome::BlockTooFarInPast { .. } => {
+            out.push("drop_justification".to_string());
+            out.push(drift);
+        }
+        TryVoteOutcome::VoteEmitted {
+            block_round,
+            block_hash,
+            next_leader_round,
+            recipient,
+            ..
+        } => {
+            assert_eq!(*block_hash, candidate.block_hash);
+            assert_eq!(*next_leader_round, candidate.parent_round + 2);
+            out.push("hash:1".to_string());
+            out.push("sign_vote".to_string());
+            out.push(calls[2].clone());
+            out.push("drop_justification".to_string());
+            out.push(drift);
+            out.push(format!(
+                "vote:{block_round}:{}:{}:b0:{}",
+                candidate.parent_round,
+                candidate.validator_set_round,
+                if *recipient == SELF { "self" } else { "other" }
+            ));
+        }
+        other => panic!("{other:?}"),
+    }
+    out
 }
 
 /// verify.py `h`: the stand-in block hash of a label.
@@ -80,6 +243,7 @@ fn construct(limit: u64) -> (HotStuffVoteState, RoundState) {
 
 fn kind_tag(kind: OutboundMessageKind) -> &'static str {
     match kind {
+        OutboundMessageKind::Vote => "1",
         OutboundMessageKind::LocalTimeout => "2",
         OutboundMessageKind::LastTimeoutCertificate => "3",
     }
@@ -141,8 +305,9 @@ fn highest(vote: &HotStuffVoteState) -> QcSummary {
 #[test]
 fn multistep_traces_match_node115() {
     let rows = table(TRACE);
-    assert_eq!(rows.len(), 105);
+    assert_eq!(rows.len(), 156);
     let mut state: Option<(HotStuffVoteState, RoundState)> = None;
+    let mut labels: BTreeMap<[u8; 32], String> = BTreeMap::new();
     let mut checked = 0;
     for row in &rows {
         let id = row["id"];
@@ -261,9 +426,48 @@ fn multistep_traces_match_node115() {
                 let nanos: u32 = parts.next().unwrap().parse().unwrap();
                 rounds.clock = (date, secs, nanos);
             }
+            "block" => {
+                let parts: Vec<&str> = row["input"].split(':').collect();
+                let parent = match parts[2] {
+                    "zero" => [0; 32],
+                    label => {
+                        labels.insert(h(label), label.to_string());
+                        h(label)
+                    }
+                };
+                labels.insert(h(parts[0]), parts[0].to_string());
+                let header = block_header(parts[0], num(parts[1]), parent, packed(&parts[3..]));
+                vote.pending_blocks.insert(header.block_hash, header);
+            }
+            "vote" => {
+                let stubs = VoteStubs {
+                    calls: RefCell::new(vec![]),
+                };
+                let before = rounds.clone();
+                let outcome = vote.try_vote(rounds, &stubs, &stubs);
+                assert_eq!(row["al"], exit_of(&outcome), "{id}: vote exit");
+                expected_effects =
+                    vote_effects(vote, &before, &outcome, &stubs.calls.borrow(), &labels);
+            }
             other => panic!("{id}: step {other}"),
         }
-        assert_eq!(effects, expected_effects, "{id}: effects");
+        // The drift is compared by its f64 bits.
+        let (drift, rest): (Vec<&str>, Vec<&str>) =
+            effects.iter().copied().partition(|e| e.starts_with("drift:"));
+        let (expected_drift, expected_rest): (Vec<&str>, Vec<&str>) = expected_effects
+            .iter()
+            .map(String::as_str)
+            .partition(|e| e.starts_with("drift:"));
+        assert_eq!(rest, expected_rest, "{id}: effects");
+        assert_eq!(drift.len(), expected_drift.len(), "{id}: drift");
+        for (got, want) in drift.iter().zip(expected_drift) {
+            let got: f64 = got[6..].parse().unwrap();
+            let want: f64 = want[6..].parse().unwrap();
+            assert_eq!(got.to_bits(), want.to_bits(), "{id}: drift");
+        }
+        let position = |list: &[&str]| list.iter().position(|e| e.starts_with("drift:"));
+        let expected_refs: Vec<&str> = expected_effects.iter().map(String::as_str).collect();
+        assert_eq!(position(&effects), position(&expected_refs), "{id}: drift position");
 
         // Whole-state comparison after the step.
         assert_eq!(num(row["round"]), rounds.round, "{id}: round");
@@ -338,7 +542,7 @@ fn multistep_traces_match_node115() {
         );
         checked += 1;
     }
-    assert_eq!(checked, 105);
+    assert_eq!(checked, 156);
 }
 
 /// Label of a hash among the labels a row names (highest QC or certified rows).

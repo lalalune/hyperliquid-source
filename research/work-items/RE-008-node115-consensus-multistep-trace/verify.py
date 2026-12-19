@@ -40,8 +40,16 @@ DATE_HELPERS = (0x15ED960, 0x162A9A0, 0x16290D0)
 FIFO_HELPERS = (0x2DB9A40, 0x24BD820, 0x2DCB4B0, 0x24DEE50, 0x26D4800, 0x1C80650, 0x243DA90, 0x1D5EC30,
                 0x1D595D0, 0x2380870, 0x2444FA0, 0x23B9860, 0x2347BA0, 0x1CE9D70, 0x4F44D30, 0x4FA47B0,
                 0x1CBBA40, 0x1CCEC40, 0x1CC54F0, 0x58002B0, 0x5962380, 0x58007D0, 0x5962770, 0x5963650)
-ENTRIES = (PROCESS_QC, ADVANCE, LOCAL_TIMEOUT)
-REAL = frozenset((PROCESS_QC, RECORD, SEARCH, UPSERT, ADVANCE, LOCAL_TIMEOUT) + DATE_HELPERS + FIFO_HELPERS)
+# The vote 0x2e07a00 and the helpers RE-008-node115-vote-time-emulation executes for the ring
+# form: drift 0x1567ba0 with 0x162a290, time addition 0x1570f30, vote data 0x59608b0, ancestor
+# walk 0x2e20b00, block clone 0x2e32e60, signed vote 0x2786530, queue push 0x2e223f0 and the
+# pending ring search 0x24c5ba0.
+VOTE = 0x2E07A00
+VOTE_HELPERS = (0x1567BA0, 0x162A290, 0x1570F30, 0x59608B0, 0x2E20B00, 0x2E32E60, 0x2786530, 0x2E223F0,
+                0x24C5BA0)
+ENTRIES = (PROCESS_QC, ADVANCE, LOCAL_TIMEOUT, VOTE)
+REAL = frozenset((PROCESS_QC, RECORD, SEARCH, UPSERT, ADVANCE, LOCAL_TIMEOUT, VOTE) + DATE_HELPERS + FIFO_HELPERS
+                 + VOTE_HELPERS)
 
 # Direct-call stubs.
 DYING_NEXT, DROP_TC, DROP_TIMEOUTS, NOW = 0x2448AA0, 0x2DF8F70, 0x2DFBD90, 0x5C842E0
@@ -58,7 +66,21 @@ SLOTS = {
     0x64E0840: 0x5CF1FC0,  # timer reset
     0x64DF830: 0x1680C10,  # panic
     0x64E01F8: 0x5BB59D0, 0x64E0F38: 0x5BB5650,  # lock slow paths
+    # Read by the vote path (as in RE-008-node115-vote-time-emulation).
+    0x64E1278: 0x1567BA0, 0x64E0FC0: 0x162A290, 0x64E1018: 0x1570F30,  # executed time helpers
+    0x64E86E0: 0x59608B0,  # vote data (executed)
+    0x64E64B0: 0x595E5C0,  # stake set for a round
+    0x64E86E8: 0x4D3E310,  # membership in a stake set
+    0x64E1390: 0x1588750,  # sign the vote hash
+    0x64E0B20: 0x1560A40,  # lazy static read on the membership and timeout exits
+    0x64DF848: 0x1681E40,  # panic in 0x162a290
 }
+# Direct-call stubs of the vote path.
+HASH, REQUEST, DROP_SET, DROP_JUSTIFICATION, DROP_ERROR = 0x57E8D40, 0x2E20050, 0x246FA80, 0x2DFC290, 0x2DFA490
+BATCH_CHECK = 0x2E1F740  # per-transaction check; blocks here carry no transactions
+MEMCMP_SLOT, MEMCMP_MARK = 0x64DFB50, x.MARK_BASE + 0xB50
+DRIFT_CMP = 0x2E0849C  # ucomisd .rodata 0x459518 (3.5), xmm0
+CVT32_SITES = {0x1567BCD}
 FIFO_SLOTS = (0x64DF480, 0x64DF488, 0x64DF490, 0x64DF498, 0x64DF4C0, 0x64DF580, 0x64DF588, 0x64DF590,
               0x64DF6B8, 0x64DF730, 0x64DF770, 0x64E59A8, 0x64E5DF0, 0x64E5F58, 0x64E6AB8, 0x64EBF28,
               0x64DF570)
@@ -66,7 +88,7 @@ GROW_SLOT = 0x64E86D8  # outbound Vec growth in 0x2e154e0 (never reached: capaci
 MALLOC, REALLOC, FREE, LOG = 0x6355830, 0x635A7A0, 0x635DE30, 0x150B310
 MEMCPY_SLOT, MEMMOVE_SLOT = 0x64DF508, 0x64DF568
 MEMCPY_MARK, MEMMOVE_MARK = x.MARK_BASE + 0x508, x.MARK_BASE + 0x568
-UNEXPECTED = (0x1680C10, 0x5BB59D0, 0x5BB5650)
+UNEXPECTED = (0x1680C10, 0x5BB59D0, 0x5BB5650, 0x1681E40)
 
 STATE = x.HEAP_BASE + 0x10000
 STATE_SIZE = 0x1000
@@ -76,6 +98,8 @@ TCBUF = x.HEAP_BASE + 0x2F000
 METRIC_LOCK, CELL_LOCK = x.HEAP_BASE + 0x30000, x.HEAP_BASE + 0x31000
 TIMER_PRIMARY, TIMER_LEADER = x.HEAP_BASE + 0x32000, x.HEAP_BASE + 0x33000
 OUTBUF, OUTCAP = x.HEAP_BASE + 0x40000, 64
+STAKE_SET = x.HEAP_BASE + 0x34000
+PENDING, PENDING_CAP, ELEMENT = x.HEAP_BASE + 0x50000, 16, 0x198  # pending-block ring at +0x2c0
 ARENA, ARENA_END = x.HEAP_BASE + 0x100000, x.HEAP_BASE + x.HEAP_SIZE
 
 SELF = bytes(range(0x31, 0x31 + 20))
@@ -88,8 +112,9 @@ DATE_2026_12_16 = 2026 << 13 | 350 << 4 | 0o12
 FIELDS = {
     "outbound": (0x3C0, 0x18), "fifo": (0x158, 0x50), "highest_qc": (0x720, 0x68), "timeouts": (0x818, 0x20),
     "last_tc": (0x838, 0x90), "counter": (0x8C8, 8), "flags": (0x8D0, 2), "primary": (0xAA0, 1),
-    "leader": (0xAC0, 1), "round": (0xAE0, 8), "min_vote": (0xB90, 12),
+    "leader": (0xAC0, 1), "round": (0xAE0, 8), "voted": (0xAE8, 8), "min_vote": (0xB90, 12),
 }
+PENDING_HEADER = (0x2C0, 0x20)  # written only by the harness `block` step
 
 
 class Mismatch(Exception):
@@ -139,6 +164,13 @@ def decode_local_forms(read, va):
     p = 1 if lock else 0
     rex = raw[p] if 0x40 <= raw[p] <= 0x4F else 0
     p += 1 if rex else 0
+    if not lock and raw[p] == 0x0F and raw[p + 1] == 0x50 and raw[p + 2] >> 6 == 3 and rex in (0, 0x40, 0x41, 0x44, 0x45):
+        # `movmskps r32, xmm` in 0x2e20b00 (as RE-008-node115-vote-time-emulation decodes it).
+        reg = (raw[p + 2] >> 3 & 7) | (rex >> 2 & 1) << 3
+        rm = (raw[p + 2] & 7) | (rex & 1) << 3
+        row = x.Insn(va, p + 3, "movmskps", ("r", reg), ("x", rm), 4)
+        LOCAL_SITES[va] = raw[:row.size].hex()
+        return row
     byte_cmpxchg = raw[p + 1] == 0xB0 and lock and rex in (0, 0x41)
     shld_cl = raw[p + 1] == 0xA5 and not lock and rex == 0x48
     if raw[p] != 0x0F or not (byte_cmpxchg or shld_cl):
@@ -163,7 +195,84 @@ class local_forms:
         x.decode = SHARED_DECODE
 
 
+def put_block(mem, block, qc_rounds, parent, time):
+    """A 0x178-byte block without transactions, justified by a QC whose signature collection
+    is an empty tree; parent is the 32-byte hash in the QC (+0x48); time at +0x110 (layout of
+    RE-008-node115-vote-time-emulation)."""
+    w = mem.write
+    w(block + 0x00, 8, 0)
+    w(block + 0x08, 8, 1)
+    w(block + 0x10, 8, 0)
+    w(block + 0x18, 8, NONE_TAG)
+    qc = block + 0x20
+    w(qc + 0x00, 8, NICHE)
+    for off in (0x08, 0x10, 0x18):
+        w(qc + off, 8, 0)
+    mem.put_bytes(qc + 0x20, bytes(range(0xC0, 0xD0)))
+    for i, word in enumerate(qc_rounds):
+        w(qc + 0x30 + 8 * i, 8, word)
+    mem.put_bytes(qc + 0x48, parent)
+    w(block + 0xA8, 8, NONE_TAG)
+    for i, word in enumerate(time):
+        w(block + 0x110 + 4 * i, 4, word)
+    mem.put_bytes(block + 0x11C, bytes(range(0xE0, 0xF4)))
+
+
+def fmt_time(t):
+    return ":".join(f"{v:#x}" if i == 0 else str(v) for i, v in enumerate(t))
+
+
+# Exits of 0x2e07a00 (RE-008-node115-vote-time-emulation): (label, an address the path must
+# reach, an address it must not reach); the first label that fits is the exit.
+EXITS = [
+    ("pacing", VOTE, 0x2E07A51),
+    ("voted", 0x2E07A67, 0x2E07A7B),
+    ("committed", 0x2E07A7B, 0x2E07A88),
+    ("no_block", 0x2E07A88, 0x2E07D0A),
+    ("parent_missing", 0x2E082A4, 0x2E07F5D),
+    ("time_order", 0x2E07D0A, 0x2E07F5D),
+    ("ancestors", 0x2E0808B, 0x2E0809A),
+    ("stake", 0x2E0840D, 0x2E08421),
+    ("member", 0x2E0844F, 0x2E0845D),
+    ("timed_out", 0x2E0845D, 0x2E0846A),
+    ("drift", DRIFT_CMP, 0x2E084AA),
+    ("proposer", 0x2E08507, 0x2E0851B),
+    ("vote", 0x2E0851B, None),
+]
+
+
+def classify(seen):
+    for label, reached, missed in EXITS:
+        if reached in seen and missed not in seen:
+            return label
+    raise Mismatch("unclassified vote exit")
+
+
 # ---------------------------------------------------------------- machine
+
+class LocalMachine(x.Machine):
+    """Executes the two forms the shared machine lacks on the vote path: `movmskps` (sign bit
+    of each 32-bit lane) and the 32-bit `cvtsi2sd` at 0x1567bcd; records the drift operand at
+    0x2e0849c."""
+
+    def step(self, row):
+        if row.va == DRIFT_CMP:
+            self.drift_bits = self.xmm[0] & x.MASK[8]
+        if row.op == "movmskps":
+            value = self.xmm[row.b[1]]
+            self.put(row.a, 4, sum((value >> (32 * lane + 31) & 1) << lane for lane in range(4)))
+            return row.next
+        if row.va in CVT32_SITES:
+            raw = bytes(self.read_code(row.va, row.size))
+            require(raw[:3] == b"\xf2\x0f\x2a" and raw[3] >> 6 == 3, "32-bit cvtsi2sd form")
+            src, dst = raw[3] & 7, raw[3] >> 3 & 7
+            value = self.regs[src] & 0xFFFFFFFF
+            value -= (1 << 32) if value & 0x80000000 else 0
+            self.set_low(dst, x.to_bits(float(value)))
+            LOCAL_SITES[row.va] = raw.hex()
+            return row.next
+        return super().step(row)
+
 
 class Trace:
     def __init__(self, img, patches=None):
@@ -172,7 +281,9 @@ class Trace:
         self.sizes = {}
         self.brk = ARENA
         self.labels = {}
-        m = x.Machine(img, patches)
+        self.entry = None
+        m = LocalMachine(img, patches)
+        m.drift_bits = None
         m.step_limit = 3_000_000
         m.real = REAL
         rel = img.relative()
@@ -201,6 +312,19 @@ class Trace:
         m.slots[MEMMOVE_MARK] = self.on_copy
         for target in UNEXPECTED + (rel[GROW_SLOT],):
             m.slots[target] = self.on_unexpected
+        # Vote path.
+        m.memory.statics[MEMCMP_SLOT] = MEMCMP_MARK
+        m.slots[MEMCMP_MARK] = self.on_memcmp
+        m.calls[HASH] = self.on_hash
+        m.calls[REQUEST] = self.on_request
+        m.calls[DROP_SET] = lambda cpu: self.events.append(("drop_set",))
+        m.calls[DROP_JUSTIFICATION] = lambda cpu: self.events.append(("drop_justification",))
+        m.calls[DROP_ERROR] = lambda cpu: self.events.append(("drop_error", cpu.memory.read(cpu.regs[x.RDI], 1)))
+        m.calls[BATCH_CHECK] = self.on_unexpected
+        m.slots[0x595E5C0] = self.on_stake
+        m.slots[0x4D3E310] = self.on_member
+        m.slots[0x1588750] = self.on_sign_vote
+        m.slots[0x1560A40] = lambda cpu: self.events.append(("lazy",))
         m.memory.reset()
         self.m = m
 
@@ -259,7 +383,8 @@ class Trace:
         r, mem = cpu.regs, cpu.memory
         require(r[x.RSI] == STATE + 0x788, "proposer schedule pointer")
         round_ = r[x.RDX]
-        require(r[x.RCX] == mem.read(STATE + 0x760, 8), "history word is state+0x760")
+        # The vote asks for (QC round + 2, set round); the advance passes the history word.
+        require(self.entry == VOTE or r[x.RCX] == mem.read(STATE + 0x760, 8), "history word is state+0x760")
         self.events.append(("proposer", round_, r[x.RCX]))
         mem.write(r[x.RDI], 1, 0x2E)
         mem.put_bytes(r[x.RDI] + 1, SELF if leader(round_) else OTHER)
@@ -297,6 +422,46 @@ class Trace:
         require(r[x.RSI] == STATE + 0x838, "TC clone source")
         mem.copy(r[x.RDI], r[x.RSI], 0x90)
         self.events.append(("clone_tc", mem.read(r[x.RSI] + 0x18, 8)))
+
+    # -------------------------------------------------------------- vote-path stubs
+    def on_memcmp(self, cpu):
+        r, mem = cpu.regs, cpu.memory
+        a, b = mem.bytes_at(r[x.RDI], r[x.RDX]), mem.bytes_at(r[x.RSI], r[x.RDX])
+        cpu.regs[x.RAX] = 0 if a == b else 1 if a > b else U64
+
+    def on_hash(self, cpu):
+        # 0x57e8d40(out, input): tag 0 hashes the candidate block, tag 1 the vote data. The
+        # stand-in digest is constant per tag (as in RE-008-node115-vote-time-emulation).
+        r, mem = cpu.regs, cpu.memory
+        tag = mem.read(r[x.RSI], 8)
+        require(tag in (0, 1), "hash input tag")
+        self.events.append(("hash", tag))
+        mem.put_bytes(r[x.RDI], bytes([0xB0 | tag]) * 32)
+
+    def on_stake(self, cpu):
+        r, mem = cpu.regs, cpu.memory
+        require(r[x.RSI] == STATE + 0x788, "stake schedule pointer")
+        self.events.append(("stake", r[x.RDX]))
+        mem.write(r[x.RDI], 1, 0x2E)
+        mem.write(r[x.RDI] + 8, 8, STAKE_SET)
+
+    def on_member(self, cpu):
+        r, mem = cpu.regs, cpu.memory
+        require(r[x.RDI] == STAKE_SET and mem.bytes_at(r[x.RSI], 20) == SELF, "membership arguments")
+        self.events.append(("member",))
+        cpu.regs[x.RAX] = 1
+
+    def on_sign_vote(self, cpu):
+        r, mem = cpu.regs, cpu.memory
+        require(r[x.RSI] == STATE + 0xAF8 and mem.bytes_at(r[x.RDX], 32) == bytes([0xB1]) * 32, "vote sign arguments")
+        self.events.append(("sign_vote",))
+        mem.put_bytes(r[x.RDI], bytes([0x5A]) * 0x48)
+
+    def on_request(self, cpu):
+        r, mem = cpu.regs, cpu.memory
+        require(r[x.RSI] == STATE + 0xB8, "request state pointer")
+        self.events.append(("request", r[x.R8] & 0xFF, self.name(mem.bytes_at(r[x.RCX], 32))))
+        mem.write(r[x.RDI], 1, 0)
 
     # -------------------------------------------------------------- state
     def name(self, digest):
@@ -341,6 +506,34 @@ class Trace:
         mem.put_bytes(STATE + 0x7D8, struct.pack("<QQ", 0x73, 0))
         for i, word in enumerate((OUTCAP, OUTBUF, 0)):
             w(STATE + 0x3C0 + 8 * i, 8, word)
+        # Pending-block map at +0x2c0 in its ring form (capacity, buffer, head, length), empty;
+        # the capacity and buffer are harness inputs. Committed round +0x380 and zero-hash
+        # round +0x388 stay 0.
+        for i, word in enumerate((PENDING_CAP, PENDING, 0, 0)):
+            w(STATE + 0x2C0 + 8 * i, 8, word)
+        self.pending = {}
+
+    def insert_block(self, label, qc_round, parent, time):
+        """Harness input (the node's own insertion, e.g. 0x2e1da10, is not executed): store a
+        0x178-byte QC-justified block without transactions under key h(label) and rewrite the
+        ring in ascending key order from head 0, as RE-008-node115-vote-time-emulation lays it
+        out. The QC is (round qc_round, f38 qc_round - 1, f40 0), so the set round 0x59608b0
+        derives is qc_round - 1 (0 for qc_round 0); its +0x48 hash is the parent's key, or zero
+        (genesis) when parent is None."""
+        mem = self.m.memory
+        key = h(label)
+        self.labels[key] = label
+        parent_hash = bytes(32) if parent is None else h(parent)
+        if parent is not None:
+            self.labels[parent_hash] = parent
+        self.pending[key] = (qc_round, parent_hash, time)
+        require(len(self.pending) <= PENDING_CAP, "pending ring capacity")
+        for i, k in enumerate(sorted(self.pending)):
+            at = PENDING + i * ELEMENT
+            mem.put_bytes(at, k)
+            q, ph, t = self.pending[k]
+            put_block(mem, at + 0x20, (q, max(q, 1) - 1, 0), ph, t)
+        mem.write(STATE + 0x2D8, 8, len(self.pending))
 
     def fifo_view(self):
         mem = self.m.memory
@@ -376,6 +569,7 @@ class Trace:
     def step(self, ident, action, arg):
         mem = self.m.memory
         self.events = []
+        self.entry = VOTE if action == "vote" else None
         al = "-"
         if action == "construct":
             self.construct(arg)
@@ -393,6 +587,32 @@ class Trace:
                 al = self.m.run(ADVANCE, {x.RDI: STATE, x.RSI: arg, x.RDX: TCBUF}) & 0xFF
             elif action == "timeout":
                 self.m.run(LOCAL_TIMEOUT, {x.RDI: STATE})
+            elif action == "block":
+                self.insert_block(*arg)
+            elif action == "vote":
+                self.m.drift_bits = None
+                queued = mem.read(STATE + 0x3D0, 8)
+                seen = self.m.seen
+                self.m.seen = set()
+                try:
+                    self.m.run(VOTE, {x.RDI: STATE})
+                    al = classify(self.m.seen)
+                finally:
+                    reached, self.m.seen = self.m.seen, seen | self.m.seen
+                if self.m.drift_bits is not None:
+                    self.events.append(("drift", repr(x.to_float(self.m.drift_bits))))
+                now = mem.read(STATE + 0x3D0, 8)
+                require(now - queued in (0, 1) and (now > queued) == (al == "vote"), f"{ident}: vote queueing")
+                if now > queued:
+                    msg = OUTBUF + 0x178 * queued
+                    require(mem.read(msg, 8) == NONE_TAG, f"{ident}: vote message tag")
+                    vote = msg + 8
+                    require(mem.bytes_at(vote + 0x48, 20) == SELF, f"{ident}: voter")
+                    recipient = mem.bytes_at(msg + 0xB0, 20)
+                    self.events.append(("vote", mem.read(vote + 0x30, 8), mem.read(vote + 0x38, 8),
+                                        mem.read(vote + 0x40, 8), mem.bytes_at(vote, 32)[:1].hex(),
+                                        "self" if recipient == SELF else "other" if recipient == OTHER
+                                        else recipient.hex()))
             elif action == "clock":
                 for i, word in enumerate(arg):
                     mem.write(STATE + 0xB9C + 4 * i, 4, word)
@@ -404,6 +624,8 @@ class Trace:
                 covered.update(range(off, off + size))
             if action == "clock":
                 covered.update(range(0xB9C, 0xBA8))
+            if action == "block":
+                covered = set(range(PENDING_HEADER[0], PENDING_HEADER[0] + PENDING_HEADER[1]))
             stray = [i for i in range(STATE_SIZE) if before[i] != after[i] and i not in covered]
             require(not stray, f"{ident}: untracked state writes at {[hex(i) for i in stray[:4]]}")
         require(mem.read(CELL_LOCK + 0x10, 1) == 0 and mem.read(METRIC_LOCK + 0x10, 1) == 0, f"{ident}: lock held")
@@ -429,7 +651,9 @@ class Trace:
         elif action == "qc":
             inp = f"{arg[0]}:{arg[1]}:{h(arg[1]).hex()}"
         elif action == "clock":
-            inp = ":".join(f"{v:#x}" if i == 0 else str(v) for i, v in enumerate(arg))
+            inp = fmt_time(arg)
+        elif action == "block":
+            inp = f"{arg[0]}:{arg[1]}:{arg[2] or 'zero'}:{fmt_time(arg[3])}"
         else:
             inp = str(arg) if arg is not None else "-"
         return (
@@ -510,7 +734,72 @@ def trace_c():
     return rows
 
 
-TRACES = (trace_a, trace_b, trace_c)
+def t(secs, nanos=0):
+    return (DATE_2026_12_16, secs, nanos)
+
+
+def trace_d():
+    """Votes on the same persistent state: a vote, a second vote and a conflicting proposal in
+    one round, the QC for the voted block, a timeout after and before the vote, a stale proposal
+    after a TC, a late QC, a vote over a four-block chain, two candidates in one round (the lower
+    key decides either way), a missing parent, a QC for a round this node did not vote in, a
+    clock moved back and drift on both sides. Blocks enter the pending ring by the harness."""
+    return [
+        ("D00", "construct", LIMIT),
+        ("D01", "clock", t(100)),
+        ("D02", "vote", None),                             # round 1, no pending block
+        ("D03", "block", ("b1", 0, None, t(99, 900_000_000))),
+        ("D04", "vote", None),                             # votes for b1
+        ("D05", "vote", None),                             # again at the same clock
+        ("D06", "clock", t(100, 50_000_000)),
+        ("D07", "vote", None),                             # again once pacing has elapsed
+        ("D08", "block", ("b1y", 0, None, t(99, 950_000_000))),  # conflicting proposal for round 1
+        ("D09", "vote", None),
+        ("D10", "qc", (1, "b1")),                          # QC for the voted block: 1 -> 2
+        ("D11", "block", ("b2", 1, "b1", t(100, 50_000_000))),
+        ("D12", "vote", None),                             # votes for b2 over b1 at once
+        ("D13", "clock", t(100, 100_000_000)),
+        ("D14", "vote", None),                             # again in round 2
+        ("D15", "timeout", None),                          # local timeout after the vote
+        ("D16", "qc", (2, "b2")),                          # 2 -> 3
+        ("D17", "timeout", None),                          # timeout in round 3 before any vote
+        ("D18", "block", ("b3", 2, "b2", t(100, 150_000_000))),
+        ("D19", "clock", t(100, 150_000_000)),
+        ("D20", "vote", None),                             # refused: timed out in this round
+        ("D21", "tc", 3),                                  # 3 -> 4 by TC
+        ("D22", "vote", None),                             # b3 is a round-3 proposal: stale
+        ("D23", "qc", (3, "b3")),                          # late QC for round 3: no advance
+        ("D24", "block", ("b4", 3, "b3", t(100, 200_000_000))),
+        ("D25", "clock", t(100, 200_000_000)),
+        ("D26", "vote", None),                             # votes for b4 over b3, b2, b1
+        ("D27", "qc", (4, "b4")),                          # 4 -> 5
+        ("D28", "block", ("b5", 4, "b4", t(100, 200_000_000))),  # same time as its parent
+        ("D29", "clock", t(100, 300_000_000)),
+        ("D30", "vote", None),
+        ("D31", "block", ("b5ok", 4, "b4", t(100, 250_000_000))),  # second candidate, lower key
+        ("D32", "vote", None),
+        ("D33", "qc", (5, "b5ok")),                        # 5 -> 6
+        ("D34", "block", ("a6", 5, "b5x", t(100, 300_000_000))),   # parent not pending, lowest key
+        ("D35", "clock", t(100, 350_000_000)),
+        ("D36", "vote", None),
+        ("D37", "block", ("b6", 5, "b5ok", t(100, 300_000_000))),  # valid, higher key than a6
+        ("D38", "vote", None),
+        ("D39", "qc", (6, "b6")),                          # certified without this vote: 6 -> 7
+        ("D40", "block", ("b7", 6, "b6", t(100, 400_000_000))),
+        ("D41", "clock", t(103, 900_000_001)),             # block 3.500000001 s in the past
+        ("D42", "vote", None),
+        ("D43", "clock", t(96, 899_999_999)),              # the clock moves back
+        ("D44", "vote", None),
+        ("D45", "clock", t(103, 900_000_000)),             # exactly 3.5 s
+        ("D46", "vote", None),
+        ("D47", "qc", (7, "b7")),                          # 7 -> 8
+        ("D48", "block", ("b8", 7, "b7", t(107, 450_000_001))),
+        ("D49", "clock", t(103, 950_000_000)),
+        ("D50", "vote", None),                             # block 3.500000001 s in the future
+    ]
+
+
+TRACES = (trace_a, trace_b, trace_c, trace_d)
 COLUMNS = ("id", "step", "input", "al", "round", "voted", "highest", "replaced", "fifo", "certified",
            "flags", "counter", "last_tc", "timers", "min_vote", "cell", "outbound", "effects")
 
@@ -542,6 +831,15 @@ CONTROLS = [
     ("K06", 0x2E19DF8, "0000", "0100", "advance leaves the timed-out flag set"),
     ("K07", 0x2E15691, "c683d008000001", "c683d008000000", "local timeout stores 0 in the timed-out flag"),
     ("K08", 0x2E156F3, "483983380800", "483983400800", "local timeout tests +0x840 for the last TC"),
+    # Vote path (trace D).
+    ("K09", 0x2E07A42, "73", "77", "jae->ja: a clock equal to the earliest vote time no longer votes"),
+    ("K10", 0x2E07A75, "0f86", "0f82", "jbe->jb: a round equal to the last voted round votes again"),
+    ("K11", 0x2E084A4, "0f87", "0f83", "ja->jae: a drift of exactly 3.5 s is rejected"),
+    ("K12", 0x2E08463, "00", "01", "vote tests the timed-out byte against 1"),
+    ("K13", 0x2E07F2F, "77", "73", "ja->jae: a block time equal to its parent's passes"),
+    ("K14", 0x2E07EAD, "0f85", "0f84", "the pending ring search result read inverted"),
+    ("K15", 0x2E084E8, "02", "01", "vote recipient is the proposer of QC round + 1"),
+    ("K16", 0x2E19C52, "0f84", "0f85", "je->jne: advance moves the earliest vote time only for the last voted round"),
 ]
 
 
@@ -578,7 +876,7 @@ def static_facts(img, seen):
     for slot, target in sorted(SLOTS.items()):
         rows.append(("slot", f"{slot:#x}", f"{target:#x}", "R_X86_64_RELATIVE", "-"))
     rows.append(("slot", f"{GROW_SLOT:#x}", f"{rel[GROW_SLOT]:#x}", "R_X86_64_RELATIVE", "outbound growth"))
-    for slot in (MEMCPY_SLOT, MEMMOVE_SLOT):
+    for slot in (MEMCPY_SLOT, MEMMOVE_SLOT, MEMCMP_SLOT):
         require(slot not in rel, f"{slot:#x} is an import")
     for va, raw in sorted(LOCAL_SITES.items()):
         rows.append(("local_decode", f"{va:#x}", raw, "-", "-"))

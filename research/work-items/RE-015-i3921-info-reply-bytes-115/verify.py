@@ -71,6 +71,8 @@ ARMS = {
     30: ('userToMultiSigSigners', 0x2EF76E0),
     34: ('marginTable', 0x2EFB720),
     38: ('perpDexStatus', 0x2EFC6F0),
+    36: ('perpDexLimits', 0x2EF6430),
+    33: ('validatorL1Votes', 0x2EF9DD0),  # -> 0x2eb6900 -> row writer 0x2ed6430
 }
 
 
@@ -189,20 +191,133 @@ class Builder:
             self.m.memory.put_bytes(dst, struct.pack('<3Q', 0, align, 0))
 
 
+# B-tree node layouts (std BTreeMap, capacity 11). Leaf: parent +0x00, keys from +0x08, values,
+# parent_idx u16, len u16; an internal node appends 12 edge pointers at the leaf size.
+#   BTreeSet<[u8; 20]>: leaf 0xe8 (keys 20 B; parent_idx +0xe4, len +0xe6; destructor 0x2f0c9d0).
+#   BTreeMap<String, f64>: leaf 0x170 (keys 24 B, values 8 B from +0x110; parent_idx +0x168,
+#   len +0x16a; edges +0x170 -- the loads in the coinToOiCap writer 0x2eb3470).
+TREE = (0,)
+
+
+def RING(cap, head):  # noqa: N802
+    return (1, cap, head)
+
+
+SET20 = dict(leaf=0xE8, key=20, val_at=None, val=0, pidx=0xE4, len=0xE6)
+MAP_STR_F64 = dict(leaf=0x170, key=24, val_at=0x110, val=8, pidx=0x168, len=0x16A)
+
+
+def btree(b: Builder, layout, entries, put):
+    """Build a tree of height 0 or 1 from sorted entries; put(addr_key, addr_val, entry) writes one.
+    Returns (root, height, length). Twelve or more entries use one internal root over leaves of at
+    least five keys, so the writers' ascend/descend paths run on #115 code."""
+    mem, n = b.m.memory, len(entries)
+    if not n:
+        return 0, 0, 0
+
+    def node(items, internal):
+        size = layout['leaf'] + (12 * 8 if internal else 0)
+        at = b.heap.take(size)
+        mem.put_bytes(at, b'\xa5' * size)
+        mem.write(at, 8, 0)
+        for i, e in enumerate(items):
+            val_at = at + layout['val_at'] + layout['val'] * i if layout['val_at'] else None
+            put(at + 8 + layout['key'] * i, val_at, e)
+        mem.write(at + layout['len'], 2, len(items))
+        return at
+
+    if n <= 11:
+        return node(entries, False), 0, n
+    leaves = -(-(n + 1) // 12)
+    per = (n - (leaves - 1)) // leaves
+    need(per >= 5, 'leaf occupancy')
+    groups, seps, i = [], [], 0
+    for k in range(leaves):
+        take = per + (1 if k < (n - (leaves - 1)) % leaves else 0)
+        groups.append(entries[i:i + take])
+        i += take
+        if k < leaves - 1:
+            seps.append(entries[i])
+            i += 1
+    need(i == n, 'split')
+    root = node(seps, True)
+    for k, g in enumerate(groups):
+        leaf = node(g, False)
+        mem.write(leaf, 8, root)
+        mem.write(leaf + layout['pidx'], 2, k)
+        mem.write(root + layout['leaf'] + 8 * k, 8, leaf)
+    return root, 1, n
+
+
 def address_set(b: Builder, dst, keys: list[bytes]):
-    """BTreeSet<[u8; 20]> {root, height, length} with at most one leaf. Leaf node (0xe8 B, the
-    shared set destructor 0x2f0c9d0): parent +0x00, keys from +0x08 (20 B each), len u16 +0xe6."""
-    need(len(keys) <= 11 and keys == sorted(set(keys)), 'one sorted leaf')
-    if not keys:
-        b.m.memory.put_bytes(dst, struct.pack('<3Q', 0, 0, 0))
+    """BTreeSet<[u8; 20]> {root, height, length}."""
+    need(keys == sorted(set(keys)), 'sorted unique keys')
+    root, height, n = btree(b, SET20, keys, lambda k, _v, e: b.m.memory.put_bytes(k, e))
+    b.m.memory.put_bytes(dst, struct.pack('<3Q', root, height, n))
+
+
+def coin_pairs(b: Builder, dst, shape, pairs):
+    """The coinToOiCap pairs (32 B, writer 0x2ebbe50): either a BTreeMap<String, f64>, marked by
+    i64::MIN in the first word with {root, height, length} after it, or a VecDeque<(String, f64)>
+    {cap, ptr, head, len} of 32-byte rows (String +0x00, f64 +0x18). shape is TREE, (0,), or
+    RING(cap, head), (1, cap, head); pairs are in iteration order."""
+    mem = b.m.memory
+    if shape == TREE:
+        need([k for k, _ in pairs] == sorted(set(k for k, _ in pairs)), 'sorted unique coins')
+
+        def put(k, v, e):
+            b.string(k, e[0])
+            mem.write(v, 8, f64(e[1]))
+        root, height, n = btree(b, MAP_STR_F64, pairs, put)
+        mem.put_bytes(dst, struct.pack('<4Q', 1 << 63, root, height, n))
         return
-    leaf = b.heap.take(0xE8)
-    b.m.memory.put_bytes(leaf, b'\xa5' * 0xE8)
-    b.m.memory.write(leaf, 8, 0)
-    for i, k in enumerate(keys):
-        b.m.memory.put_bytes(leaf + 8 + 20 * i, k)
-    b.m.memory.write(leaf + 0xE6, 2, len(keys))
-    b.m.memory.put_bytes(dst, struct.pack('<3Q', leaf, 0, len(keys)))
+    _, cap, head = shape
+    need(len(pairs) <= cap and (cap == 0 or head < cap), 'ring shape')
+    if cap == 0:
+        mem.put_bytes(dst, struct.pack('<4Q', 0, 8, 0, 0))
+        return
+    buf = b.heap.take(32 * cap)
+    mem.put_bytes(buf, b'\xa5' * 32 * cap)
+    for i, (coin, cap_value) in enumerate(pairs):
+        row = buf + 32 * ((head + i) % cap)
+        b.string(row, coin)
+        mem.write(row + 0x18, 8, f64(cap_value))
+    mem.put_bytes(dst, struct.pack('<4Q', cap, buf, head, len(pairs)))
+
+
+ACTION_ENTRIES = (0, 1, 2, 3, 4, 6)  # jump-table entries of 0x2ee2f60 built here: D Q C P G E
+
+
+def vote_action(b: Builder, at, action):
+    """The voted action (176 B at row +0x20), serialized by 0x2ee2f60. Its first word is the niche
+    discriminant: a value above 0x800000000000000c selects table entry (word - 0x800000000000000d)
+    of the jump table at 0x64233c, whose arms write the one-letter keys D Q C P G O E (0x6423e1).
+    Entry 5 (O) is the dataful variant and is not built here. Layouts read from the arms:
+      D: String +0x08                     Q: bool +0x08, [u8;20] +0x09 (0x2ede1b0)
+      C: String +0x08, [u8;20] +0x20      P, G: String +0x08, bool +0x20 (G joins P at 0x2ee325e)
+      E: u64 token +0x08 (0x2ebf150), [u8;20] at +0x10, +0x24 (0x2ec45d0), +0x38, +0x4c (0x2ee43d0)
+    action is (table entry, fields...). Unused bytes stay 0xa5."""
+    mem = b.m.memory
+    mem.put_bytes(at, b'\xa5' * 0xB0)
+    index, *f = action
+    need(index in ACTION_ENTRIES, 'action entry %r' % index)
+    tag = 'DQCPG-E'[index]
+    mem.write(at, 8, 0x800000000000000D + index)
+    if tag == 'D':
+        b.string(at + 8, f[0])
+    elif tag == 'Q':
+        mem.write(at + 8, 1, f[1])
+        mem.put_bytes(at + 9, addr(f[0]))
+    elif tag == 'C':
+        b.string(at + 8, f[0])
+        mem.put_bytes(at + 0x20, addr(f[1]))
+    elif tag in 'PG':
+        b.string(at + 8, f[0])
+        mem.write(at + 0x20, 1, f[1])
+    else:
+        mem.write(at + 8, 8, f[0])
+        for k, off in enumerate((0x10, 0x24, 0x38, 0x4C)):
+            mem.put_bytes(at + off, addr(f[1 + k]))
 
 
 def addr(hex40: str) -> bytes:
@@ -275,6 +390,39 @@ def fill(kind, args, b: Builder):
     if kind == 'userVaultEquities':
         b.vec(p, [amount_row(*r) for r in args], 40)
         return 16
+    if kind == 'validatorL1Votes':
+        # Vec of 0xe0-byte rows (Vec drop 0x2f02100, row drop 0x2ee8d20; row writer 0x2ed6430):
+        # voters Option tag u64 +0x00 and BTreeSet<[u8;20]> +0x08 ("votes", 0x2ec7bd0), action
+        # +0x20 ("action", 0x2ec30e0 -> 0x2ee2f60), expireTime u64 +0xd0 (0x2ebf720),
+        # quorumReached byte +0xd8 (0x2ebc090; the 7 bytes after it are 0xa5).
+        if not args:
+            mem.put_bytes(p, struct.pack('<3Q', 0, 8, 0))
+            return 33
+        buf = b.heap.take(0xE0 * len(args))
+        mem.put_bytes(buf, b'\xa5' * 0xE0 * len(args))
+        for i, (voters, action, expire, quorum) in enumerate(args):
+            row = buf + 0xE0 * i
+            if voters is None:
+                mem.write(row, 8, 0)
+            else:
+                mem.write(row, 8, 1)
+                address_set(b, row + 8, sorted(set(addr(v) for v in voters)))
+            vote_action(b, row + 0x20, action)
+            mem.write(row + 0xD0, 8, expire)
+            mem.write(row + 0xD8, 1, quorum)
+        mem.put_bytes(p, struct.pack('<3Q', len(args), buf, len(args)))
+        return 33
+    if kind == 'perpDexLimits':
+        # Option<Limits> (0x38 B, copied by the arm at 0x2f00d72): None is 0x8000000000000001 in the
+        # first word (0x2ef648b); coinToOiCap pairs +0x00, totalOiCap f64 +0x20, oiSzCapPerPerp
+        # +0x28, maxTransferNtl +0x30 (writer 0x2f15410, each through 0x2ebfd30).
+        if args is None:
+            mem.write(p, 8, (1 << 63) + 1)
+            return 36
+        total, per_perp, max_ntl, shape, pairs = args
+        coin_pairs(b, p, shape, pairs)
+        mem.put_bytes(p + 0x20, struct.pack('<3d', total, per_perp, max_ntl))
+        return 36
     raise Fail('unknown kind ' + kind)
 
 
@@ -313,6 +461,26 @@ CASES = (
                                               (['%02x' % i * 20 for i in range(11, 0, -1)], 2 ** 64 - 1))]
     + [('votes', v) for v in ([], [(I1, 0, 12345)], [(I2, 1, 0), (I3, 2, 2 ** 64 - 1)])]
     + [('userVaultEquities', v) for v in ([], [(1.5, 0, A)], [(123456.78, 1710000000000, B), (1e-11, 1, C)])]
+    + [('perpDexLimits', v) for v in (
+        None,
+        (0.0, 0.0, 0.0, RING(0, 0), []),
+        (0.0, -0.0, 1e21, TREE, []),
+        (1000000000.0, 50000000.5, 1.23456789016, RING(4, 3),
+         [(b'xyz:BTC', 1e8), (b'ETH', 2.0 ** 70), (b'q"\\\x08\xc3\xa9', -6e-11)]),
+        (25000000.0, 1e-11, float('inf'), TREE, [(b'ABC', 1.5), (b'abc', 0.0), (b'b', float('nan'))]),
+        (5e-11, 999.99999999999, 2.0 ** -11, TREE,
+         [(b'C%02d' % i, float(i) * 1000.25) for i in range(13)]),
+        (1.0, 2.0, 3.0, TREE, [(b'K%02d' % i, float(i)) for i in range(24)]),
+    )]
+    + [('userToMultiSigSigners', (['%02x' % i * 20 for i in range(40, 0, -3)], 3))]
+    + [('validatorL1Votes', v) for v in (
+        [],
+        [(None, (0, b'1.5'), 1700000000000, 0)],
+        [([A], (1, B, 1), 5, 1), ([C, B], (1, A, 0), 0, 0)],
+        [([A, B], (2, b'HYPE', C), 6, 0), ([], (3, ESC, 0), 7, 1), (None, (4, b'xyz:BTC', 1), 8, 0)],
+        [([C], (6, 150, A, B, C, A), 2 ** 64 - 1, 1), ([], (0, b''), 1, 1)],
+        [(['%02x' % i * 20 for i in range(1, 15)], (6, 2 ** 64 - 1, C, C, B, B), 1710500000000, 1)],
+    )]
 )
 
 
@@ -405,13 +573,26 @@ CONTROLS = [
     ('margin table key length 0xb -> 0xa', 'code', 0x2F13BD4, 0x0A),
     ('f64 text trims "1" instead of "0"', 'code', 0x44A6225, 0x31),
     ('serde_json ESCAPE[0x08] b -> u', 'escape', 0x08, ord('u')),
+    ('coinToOiCap key length 0xb -> 0xa', 'code', 0x2F154D2, 0x0A),
+    ('coin tree value slot 0x110 -> 0x118', 'code', 0x2EB3C60, 0x18),
+    ('quorumReached key length 0xd -> 0xc', 'code', 0x2ED64FB, 0x0C),
+    ('action key letter Q -> X (0x6423e2)', 'data', 0x6423E2, ord('X')),
 ]
+
+
+CONTROL_ORIGINAL = {0x2F00C45: 0x02, 0x2F13BD4: 0x0B, 0x44A6225: 0x30, 0x2F154D2: 0x0B, 0x2EB3C60: 0x10,
+                    0x2ED64FB: 0x0D, 0x6423E2: ord('Q')}
 
 
 def mutated_image(img, kind, at, value):
     if kind == 'code':
+        need(img.blob[img.offset(at)] == CONTROL_ORIGINAL[at], 'control byte at %#x' % at)
         return img, {at: value}
     blob = bytearray(img.blob)
+    if kind == 'data':
+        need(blob[img.offset(at)] == CONTROL_ORIGINAL[at], 'control byte at %#x' % at)
+        blob[img.offset(at)] = value
+        return X.Image(bytes(blob)), None
     table = img.relative()[ESCAPE_SLOT]
     blob[img.offset(table) + at] = value
     return X.Image(bytes(blob)), None

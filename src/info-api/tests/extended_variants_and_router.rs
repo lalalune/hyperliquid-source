@@ -20,8 +20,8 @@ use info_api::response::extended::{
     OutcomeTemplateEntry, PerpDexLimitsSnapshot, PerpDexStatusSnapshot, SettledOutcomeQuestionRef,
     SettledOutcomeSnapshot, SettledQuestionSnapshot, SpotDeployStateSnapshot, SpotDeployTokenState,
     StakingLinkStatus, SubAccount2Entry, SubAccountEntry, UserFeesSnapshot, UserRateLimitSnapshot,
-    UserStarDexState, UserStarStateSnapshot, UserVaultEquityEntry, ValidatorL1VoteEntry,
-    VoteChoice,
+    UserStarDexState, UserStarStateSnapshot, UserVaultEquityEntry, ValidatorL1VoteAction,
+    ValidatorL1VoteEntry, VoteChoice,
 };
 use info_api::router::{
     request_weight, InfoHttpRouter, InfoRequestRateLimiter, UserIp, HANDLE_REQUEST_RATE_LIMITER,
@@ -237,8 +237,10 @@ fn populated_extended_server() -> InfoApiServer {
 
     snap.validator_l1_votes.push(ValidatorL1VoteEntry {
         expire_time: 1_710_500_000_000,
-        action: "registerAsset".into(),
-        votes: vec![(val, 10_000)],
+        // #115 writes the action as its tagged enum and the voters as an
+        // address set (RE-015-i3921-info-reply-bytes-115).
+        action: ValidatorL1VoteAction::DisablePerpDex("hip3".into(), true),
+        votes: Some([val].into_iter().collect()),
         quorum_reached: true,
     });
 
@@ -570,7 +572,7 @@ fn all_32_extended_variants_emit_node115_wire_schemas() {
     assert_eq!(
         post(r#"{"type":"validatorL1Votes"}"#),
         format!(
-            r#"[{{"expireTime":1710500000000,"action":"registerAsset","votes":[["{val}",10000]],"quorumReached":true}}]"#
+            r#"[{{"expireTime":1710500000000,"action":{{"P":["hip3",true]}},"votes":["{val}"],"quorumReached":true}}]"#
         )
     );
 

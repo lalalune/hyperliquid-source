@@ -100,6 +100,10 @@ Build-shape findings (inference, retained because they matter for later rebuilds
 - Fat LTO with `codegen-units=1` inlines the single-caller rayon
   `Callback::callback` (220 B body). ThinLTO with default codegen units keeps it
   out of line as in #115 (350 B).
+- `rebuild_keyed` must be able to panic. #115 `0x3ceb880` can unwind (`_Unwind_Resume` at `0x3cebe99`), so
+  #115 lists the call at `0x3bfa13e` in the exception table of `0x3bfa110`; a placeholder that only calls
+  `black_box` is inferred `nounwind` and loses that row. With one `if black_box(false) { panic!() }` the whole
+  unwind record is equal (#11364, `research/work-items/RE-002-i11364-callsite-windows`).
 - With the B-tree type dropped only here, `dying_next` is inlined into an
   out-of-line `BTreeMap::drop` (214 B body). A second `dying_next` user (a
   consuming `into_iter`, as the 81 #115 callers imply) keeps `dying_next` out of

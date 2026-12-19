@@ -18,6 +18,7 @@ mod hil;
 mod hyperliquidity;
 mod initial_balance;
 mod locus;
+mod locus_uar;
 mod oh;
 mod perp_dexs;
 mod pmi;
@@ -266,7 +267,7 @@ impl Node115RootReport {
             assert!(slot.is_none(), "duplicate compact Exchange visitor");
             *slot = Some(CaptureSlot::Value(row.value));
         }
-        let locus = locus::children(image, nodes);
+        let locus = locus::children(image, nodes, allocations);
         if let Some(group) = locus::group(&locus) {
             assert!(slots[0].is_none(), "duplicate Locus capture");
             slots[0] = Some(CaptureSlot::Value(group));

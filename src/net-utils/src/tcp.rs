@@ -695,12 +695,25 @@ impl TcpClient {
     }
 
     pub fn connect(&mut self) -> Result<(), TcpError> {
-        let raw = StdTcpStream::connect_timeout(&self.addr, self.connect_timeout)
-            .map_err(TcpError::Connect)?;
-        let framed = FramedTcpStream::new(raw, self.max_wire_bytes, self.max_decoded_bytes)
-            .map_err(TcpError::Connect)?;
-        self.stream = Some(framed);
-        Ok(())
+        // A failed (re)connect must not leave the previous stream in
+        // place: `is_connected` would keep reporting true and the next
+        // send would go out on the stale connection the caller just
+        // tried to replace, the same reason send/read errors drop it.
+        let framed = StdTcpStream::connect_timeout(&self.addr, self.connect_timeout)
+            .and_then(|raw| {
+                FramedTcpStream::new(raw, self.max_wire_bytes, self.max_decoded_bytes)
+            })
+            .map_err(TcpError::Connect);
+        match framed {
+            Ok(framed) => {
+                self.stream = Some(framed);
+                Ok(())
+            }
+            Err(error) => {
+                self.stream = None;
+                Err(error)
+            }
+        }
     }
 
     pub fn disconnect(&mut self) {
@@ -836,5 +849,26 @@ mod frame_ownership {
                 input
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod connect_tests {
+    use super::*;
+
+    #[test]
+    fn a_failed_reconnect_drops_the_stale_stream() {
+        let listener = TcpListener::bind(([127, 0, 0, 1], 0).into()).unwrap();
+        let addr = listener.local_addr().unwrap();
+        let mut client = TcpClient::new(addr, "test").unwrap();
+        client.connect().unwrap();
+        assert!(client.is_connected());
+        // Point the client at a port nothing listens on and reconnect:
+        // the failure must not leave the old stream reported as live.
+        let dead = StdTcpListener::bind(([127, 0, 0, 1], 0)).unwrap();
+        client.addr = dead.local_addr().unwrap();
+        drop(dead);
+        assert!(client.connect().is_err());
+        assert!(!client.is_connected());
     }
 }

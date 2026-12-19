@@ -5,6 +5,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod metadata_reader;
 pub mod permissions;
 pub mod registry;
 pub mod scan;

@@ -1,0 +1,37 @@
+# RE-012 #11358 state-file framing: offline run 2026-12-19T05:11:40Z
+# commit base 9ec5f3d02e; rustc rustc 1.95.0 (59807616e 2026-04-14); python Python 3.12.3; capstone 5.0.7
+# target sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+$ python3 -B research/work-items/RE-012-i11358-state-file-framing/check.py
+matchers=5 names=16 texts=3 reader_tables=3 failures=0
+controls caught 4/4
+exit 0
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test state_file
+     Running tests/state_file.rs (work/abci-target/debug/deps/state_file-64e067ce8972587f)
+test aliases_unknown_keys_and_missing_fields ... ok
+test depth_budget_is_the_decoder_budget ... ok
+test array_records_and_their_lengths ... ok
+test duplicates_are_rejected_including_through_an_alias ... ok
+test chain_and_values_of_any_shape_are_framed ... ok
+test fixture_splits_into_every_child_and_ignores_aux ... ok
+test reader_names_match_writer_order ... ok
+test root_errors_come_from_the_root_visitor ... ok
+test truncation_and_corruption_never_pass ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test abci_state_file
+     Running tests/abci_state_file.rs (work/target/debug/deps/abci_state_file-1d3f7682f133fe00)
+test chain_is_read_from_locus ... ok
+test writer_fixture_is_framed_and_then_refused ... ok
+test json_names_and_corrupt_files_fail_without_framing ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ hl-node --chain Mainnet check-reachability abci_state.rmp   (writer fixture copy)
+hl-node 0.1.0 check-reachability: #115 state framed: bytes=1234 exchange=map fields=58/58 locus=map fields=16/16 ignored_keys=1 missing=none chain=unread trailing=0
+error: check-reachability: the #115 Exchange value codecs are not reconstructed; reachability was not checked
+exit 4
+
+# full suites (same tree before rustfmt of the new files)
+abci-all.log passed 190 failed 0 binaries 46
+hl-all.log passed 474 failed 0 binaries 67

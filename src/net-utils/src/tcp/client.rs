@@ -255,6 +255,7 @@ impl Client {
 }
 
 /// Per-destination state retained across dequeues at 0x5a7f6f0.
+#[cfg(not(test))]
 #[repr(C)]
 pub struct Outbound {
     client: Client,
@@ -262,6 +263,61 @@ pub struct Outbound {
     reject_before: Option<Instant>,
     connected_before: bool,
     dropped: u64,
+}
+
+/// Test builds take the client as a parameter so that the worker poll
+/// 0x5a7f6f0 can be replayed with scripted connections
+/// (RE-012-i3911-outbound-worker-replay). Other builds keep the concrete
+/// client and call its inherent methods.
+#[cfg(test)]
+#[repr(C)]
+pub struct Outbound<L = Client> {
+    client: L,
+    failed_at: Option<Instant>,
+    reject_before: Option<Instant>,
+    connected_before: bool,
+    dropped: u64,
+}
+
+/// What the queued sender uses of its client, in test builds.
+#[cfg(test)]
+trait Link {
+    fn is_connected(&self) -> bool;
+    async fn connect(&mut self, seconds: f64) -> Result<()>;
+    async fn write(&mut self, payload: &[u8], seconds: f64) -> Result<()>;
+}
+
+#[cfg(test)]
+impl Link for Client {
+    fn is_connected(&self) -> bool {
+        Client::is_connected(self)
+    }
+
+    async fn connect(&mut self, seconds: f64) -> Result<()> {
+        Client::connect(self, seconds).await
+    }
+
+    async fn write(&mut self, payload: &[u8], seconds: f64) -> Result<()> {
+        Client::write(self, payload, seconds).await
+    }
+}
+
+/// Expands the items once for `Outbound`, or in test builds once for any
+/// `Link`.
+macro_rules! link_impl {
+    ($($item:item)*) => {
+        #[cfg(not(test))]
+        impl Outbound {
+            $($item)*
+        }
+
+        // Only test builds have the bound, and only this module uses it.
+        #[cfg(test)]
+        #[allow(private_bounds)]
+        impl<L: Link> Outbound<L> {
+            $($item)*
+        }
+    };
 }
 
 #[cfg(all(target_os = "linux", target_arch = "x86_64", not(debug_assertions)))]
@@ -298,6 +354,15 @@ impl Outbound {
         self.dropped
     }
 
+    /// Process one queued item. Returns true only for a completed write.
+    /// A failed send is consumed, never retried on a new connection.
+    pub async fn send(&mut self, queued: Instant, payload: &[u8]) -> bool {
+        self.send_at(queued, payload, Instant::now, cached_arguments)
+            .await
+    }
+}
+
+link_impl! {
     fn failed(&mut self, now: impl FnOnce() -> Instant, arguments: impl FnOnce() -> &'static str) {
         // 0x5a7fc37 (dial) and 0x5a7fe68 (write) check the cache
         // only on entry to a failure streak. Every failure restarts the timer.
@@ -323,17 +388,12 @@ impl Outbound {
         false
     }
 
-    /// Process one queued item. Returns true only for a completed write.
-    /// A failed send is consumed, never retried on a new connection.
-    pub async fn send(&mut self, queued: Instant, payload: &[u8]) -> bool {
-        self.send_at(queued, payload, Instant::now).await
-    }
-
     async fn send_at(
         &mut self,
         queued: Instant,
         payload: &[u8],
         mut now: impl FnMut() -> Instant,
+        arguments: impl Fn() -> &'static str,
     ) -> bool {
         if age(now(), queued) > 5.0 {
             return self.drop_item();
@@ -342,9 +402,9 @@ impl Outbound {
         if !cooling_down && !self.client.is_connected() {
             let started = now();
             match self.client.connect(2.0).await {
-                Ok(()) => self.connected(started, cached_arguments),
+                Ok(()) => self.connected(started, &arguments),
                 Err(error) => {
-                    self.failed(&mut now, cached_arguments);
+                    self.failed(&mut now, &arguments);
                     drop(error);
                 }
             }
@@ -356,7 +416,7 @@ impl Outbound {
             return self.drop_item();
         }
         if let Err(error) = self.client.write(payload, 20.0).await {
-            self.failed(&mut now, cached_arguments);
+            self.failed(&mut now, &arguments);
             drop(error);
             return self.drop_item();
         }
@@ -375,3 +435,6 @@ mod write_replay_115;
 
 #[cfg(test)]
 mod read_replay_115;
+
+#[cfg(test)]
+mod outbound_replay_115;

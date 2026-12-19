@@ -139,14 +139,17 @@ impl L1Validators {
         })
     }
 
-    /// `0x2bdf8f0`, the first step of the begin-block work. After its first
-    /// snapshot #115 also prepares a signature round for the bridge
-    /// (`0x3688f90`), which is not done here.
-    pub(crate) fn begin_block(&mut self, round: u64, chain: ChainName, clock: BlockClock) {
-        if let Some(store) = &mut self.store {
-            let BlockClock { date: packed_date, seconds, nanos } = clock;
-            store.periodic_publish(round, chain as u8, Moment { packed_date, seconds, nanos });
+    /// `0x2bdf8f0`, the first step of the begin-block work: publish a
+    /// snapshot (`0x36cab90`). When it does, the newest epoch of the history
+    /// (`0x36c8780`) is returned, for which #115 then opens the signature
+    /// round of the bridge (`0x3688f90`, Exchange `+0xc90`).
+    pub(crate) fn begin_block(&mut self, round: u64, chain: ChainName, clock: BlockClock) -> Option<u64> {
+        let store = self.store.as_mut()?;
+        let BlockClock { date: packed_date, seconds, nanos } = clock;
+        if !store.periodic_publish(round, chain as u8, Moment { packed_date, seconds, nanos }) {
+            return None;
         }
+        newest_epoch(store)
     }
 
     /// The validators of the selected epoch, if there is one, for the fees.
@@ -186,6 +189,12 @@ impl L1Validators {
         let set = ValidatorSetSnapshot { epoch, validators: stakes(&snapshot.members) };
         set.update().map(Some).ok_or_else(|| "assertion failed: profiles.insert(validator_profile)".into())
     }
+}
+
+/// `0x36c8780` (slot `0x64e50f0`): the largest key of the history, by an
+/// unsigned compare, or `None` for an empty history.
+fn newest_epoch(store: &ValidatorStore) -> Option<u64> {
+    store.history.keys().next_back().copied()
 }
 
 fn stakes(members: &Members<Profile>) -> Vec<ValidatorStake> {
@@ -293,5 +302,60 @@ impl L1Validators {
             next_epoch: 191,
         };
         Self { store: Some(store), members: [[192; 20]].into(), unpaid: [[193; 20], [194; 20]].into() }
+    }
+}
+
+/// `RE-011-i3917-bridge-begin-block-round`: `0x36c8780` interpreted over ring
+/// and tree histories, and the round that `0x2bdf8f0` opens with its result.
+#[cfg(test)]
+mod begin_block_round {
+    use super::*;
+
+    const ORACLE: &str =
+        include_str!("../../../research/work-items/RE-011-i3917-bridge-begin-block-round/oracle.tsv");
+
+    fn store(epochs: impl IntoIterator<Item = u64>) -> ValidatorStore {
+        let mut store = L1Validators::sample().store.unwrap();
+        let snapshot = store.history[&182].clone();
+        store.history = epochs.into_iter().map(|epoch| (epoch, snapshot.clone())).collect();
+        store
+    }
+
+    #[test]
+    fn newest_epoch_replays_the_interpreted_0x36c8780() {
+        let mut rows = 0;
+        for line in ORACLE.lines().skip(1) {
+            let [case, _arm, keys, result, epoch] = line.split('\t').collect::<Vec<_>>()[..] else {
+                panic!("bad row {line}");
+            };
+            let keys = keys.split(',').filter(|key| *key != "-").map(|key| key.parse().unwrap());
+            let want = match (result, epoch) {
+                ("some", epoch) => Some(epoch.parse::<u64>().unwrap()),
+                ("none", "-") => None,
+                _ => panic!("bad result in {case}"),
+            };
+            assert_eq!(newest_epoch(&store(keys)), want, "{case}");
+            rows += 1;
+        }
+        assert_eq!(rows, 16);
+    }
+
+    #[test]
+    fn begin_block_returns_the_newest_epoch_only_when_it_publishes() {
+        let clock = |date: i32, seconds| BlockClock { date, seconds, nanos: 0 };
+        // 2025-01-01: year 2025 << 13 | ordinal 1 << 4.
+        let day = 2025 << 13 | 1 << 4;
+        let mut validators = L1Validators::sample();
+        // Height 0 never publishes.
+        assert_eq!(validators.begin_block(0, ChainName::Testnet, clock(day, 0)), None);
+        assert_eq!(validators.begin_block(1, ChainName::Testnet, clock(day, 0)), Some(191));
+        let store = validators.store.as_ref().unwrap();
+        assert_eq!((store.history.keys().copied().collect::<Vec<_>>(), store.next_epoch), (vec![182, 185, 191], 192));
+        // 1_735_689_600 s is 80 s into its 190-second bucket: second 109 is
+        // in the same bucket and publishes nothing, second 110 begins the next.
+        assert_eq!(validators.begin_block(2, ChainName::Testnet, clock(day, 109)), None);
+        assert_eq!(validators.begin_block(3, ChainName::Testnet, clock(day, 110)), Some(192));
+        // Without a store nothing is published.
+        assert_eq!(L1Validators::default().begin_block(4, ChainName::Testnet, clock(day, 0)), None);
     }
 }

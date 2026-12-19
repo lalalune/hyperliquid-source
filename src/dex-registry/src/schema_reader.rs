@@ -60,14 +60,14 @@ pub fn read_hip3_schema(input: &[u8]) -> SchemaRead {
     }
 }
 
-const SCHEMA: &str = "struct Hip3Schema";
-const SCHEMA_LEN: &str = "struct Hip3Schema with 7 elements";
-const STRING: &str = "a string";
-const ADDRESS: &str = "a (both 0x-prefixed or not) hex string or byte array containing 20 bytes";
-const L1MAP: &str = "a map or a sequence of tuples";
-const TUPLE: &str = "a tuple of size 2";
-const NTL: &str = "u64 for NtlPriv";
-const OUTER: [&str; 17] = [
+pub(crate) const SCHEMA: &str = "struct Hip3Schema";
+pub(crate) const SCHEMA_LEN: &str = "struct Hip3Schema with 7 elements";
+pub(crate) const STRING: &str = "a string";
+pub(crate) const ADDRESS: &str = "a (both 0x-prefixed or not) hex string or byte array containing 20 bytes";
+pub(crate) const L1MAP: &str = "a map or a sequence of tuples";
+pub(crate) const TUPLE: &str = "a tuple of size 2";
+pub(crate) const NTL: &str = "u64 for NtlPriv";
+pub(crate) const OUTER: [&str; 17] = [
     "registerAsset",
     "setOracle",
     "insertMarginTable",
@@ -86,7 +86,7 @@ const OUTER: [&str; 17] = [
     "setFundingClamps",
     "hip3Star",
 ];
-const STAR: [&str; 8] = [
+pub(crate) const STAR: [&str; 8] = [
     "modifyApproval",
     "modifyBackstopLiquidatorApproval",
     "setReduceOnly",
@@ -99,7 +99,7 @@ const STAR: [&str; 8] = [
 
 /// One MessagePack value head; strings and byte arrays carry their bytes.
 #[derive(Clone, Copy, Debug)]
-enum Head<'a> {
+pub(crate) enum Head<'a> {
     Nil,
     Bool(bool),
     UInt(u64),
@@ -112,11 +112,11 @@ enum Head<'a> {
     Ext,
 }
 
-fn syntax(text: String) -> ReadError {
+pub(crate) fn syntax(text: String) -> ReadError {
     ReadError::Syntax(text)
 }
 
-fn unexpected(head: &Head<'_>) -> String {
+pub(crate) fn unexpected(head: &Head<'_>) -> String {
     match head {
         Head::Nil => "unit value".into(),
         Head::Bool(b) => format!("boolean `{b}`"),
@@ -135,15 +135,15 @@ fn unexpected(head: &Head<'_>) -> String {
     }
 }
 
-fn invalid_type(head: &Head<'_>, expected: &str) -> ReadError {
+pub(crate) fn invalid_type(head: &Head<'_>, expected: &str) -> ReadError {
     syntax(format!("invalid type: {}, expected {expected}", unexpected(head)))
 }
 
-fn invalid_length(len: usize, expected: &str) -> ReadError {
+pub(crate) fn invalid_length(len: usize, expected: &str) -> ReadError {
     syntax(format!("invalid length {len}, expected {expected}"))
 }
 
-fn utf8(bytes: &[u8]) -> Result<String, ReadError> {
+pub(crate) fn utf8(bytes: &[u8]) -> Result<String, ReadError> {
     String::from_utf8(bytes.to_vec()).map_err(|e| ReadError::Utf8 {
         valid_up_to: e.utf8_error().valid_up_to(),
         error_len: e.utf8_error().error_len().map(|n| n as u8),
@@ -151,7 +151,7 @@ fn utf8(bytes: &[u8]) -> Result<String, ReadError> {
 }
 
 /// The marker family of a direct integer read that met another type.
-fn mismatch(marker: u8) -> ReadError {
+pub(crate) fn mismatch(marker: u8) -> ReadError {
     let (family, len) = match marker {
         0x80..=0x8f => (0x80, Some(marker & 0x0f)),
         0x90..=0x9f => (0x90, Some(marker & 0x0f)),
@@ -161,20 +161,20 @@ fn mismatch(marker: u8) -> ReadError {
     ReadError::TypeMismatch { marker: family, len }
 }
 
-struct Reader<'a> {
-    buf: &'a [u8],
-    pos: usize,
+pub(crate) struct Reader<'a> {
+    pub(crate) buf: &'a [u8],
+    pub(crate) pos: usize,
 }
 
 impl<'a> Reader<'a> {
-    fn marker(&mut self) -> Result<u8, ReadError> {
+    pub(crate) fn marker(&mut self) -> Result<u8, ReadError> {
         let byte = *self.buf.get(self.pos).ok_or(ReadError::InvalidMarkerRead)?;
         self.pos += 1;
         Ok(byte)
     }
 
     /// A fixed-size payload: on a short input the rest is consumed.
-    fn fixed(&mut self, n: usize) -> Result<&'a [u8], ReadError> {
+    pub(crate) fn fixed(&mut self, n: usize) -> Result<&'a [u8], ReadError> {
         if self.buf.len() - self.pos < n {
             self.pos = self.buf.len();
             return Err(ReadError::InvalidDataRead { message: true });
@@ -184,13 +184,13 @@ impl<'a> Reader<'a> {
         Ok(out)
     }
 
-    fn length(&mut self, n: usize) -> Result<usize, ReadError> {
+    pub(crate) fn length(&mut self, n: usize) -> Result<usize, ReadError> {
         let b = self.fixed(n)?;
         Ok(b.iter().fold(0usize, |acc, &x| acc << 8 | x as usize))
     }
 
     /// String or byte-array bytes: on a short input nothing more is consumed.
-    fn data(&mut self, n: usize) -> Result<&'a [u8], ReadError> {
+    pub(crate) fn data(&mut self, n: usize) -> Result<&'a [u8], ReadError> {
         if self.buf.len() - self.pos < n {
             return Err(ReadError::InvalidDataRead { message: false });
         }
@@ -199,7 +199,7 @@ impl<'a> Reader<'a> {
         Ok(out)
     }
 
-    fn head(&mut self) -> Result<Head<'a>, ReadError> {
+    pub(crate) fn head(&mut self) -> Result<Head<'a>, ReadError> {
         let m = self.marker()?;
         let be = |b: &[u8]| b.iter().fold(0u64, |acc, &x| acc << 8 | u64::from(x));
         Ok(match m {
@@ -236,7 +236,7 @@ impl<'a> Reader<'a> {
     }
 
     /// `IgnoredAny`: consume one value whatever it holds.
-    fn skip(&mut self) -> Result<(), ReadError> {
+    pub(crate) fn skip(&mut self) -> Result<(), ReadError> {
         match self.head()? {
             Head::Array(n) => (0..n).try_for_each(|_| self.skip()),
             Head::Map(n) => (0..2 * n).try_for_each(|_| self.skip()),
@@ -245,7 +245,7 @@ impl<'a> Reader<'a> {
         }
     }
 
-    fn schema(&mut self) -> Result<Hip3Schema, ReadError> {
+    pub(crate) fn schema(&mut self) -> Result<Hip3Schema, ReadError> {
         match self.head()? {
             Head::Map(n) => self.schema_map(n),
             Head::Array(n) => {
@@ -259,7 +259,7 @@ impl<'a> Reader<'a> {
         }
     }
 
-    fn schema_seq(&mut self, n: u32) -> Result<(Hip3Schema, u32), ReadError> {
+    pub(crate) fn schema_seq(&mut self, n: u32) -> Result<(Hip3Schema, u32), ReadError> {
         let missing = |i: u32| invalid_length(i as usize, SCHEMA_LEN);
         if n < 1 {
             return Err(missing(0));
@@ -295,7 +295,7 @@ impl<'a> Reader<'a> {
         Ok((schema, n.min(7)))
     }
 
-    fn field(&mut self) -> Result<Hip3SchemaField, ReadError> {
+    pub(crate) fn field(&mut self) -> Result<Hip3SchemaField, ReadError> {
         let head = self.head()?;
         Ok(match head {
             Head::Str(b) | Head::Bin(b) => Hip3SchemaField::from_name(b),
@@ -314,7 +314,7 @@ impl<'a> Reader<'a> {
         })
     }
 
-    fn schema_map(&mut self, n: u32) -> Result<Hip3Schema, ReadError> {
+    pub(crate) fn schema_map(&mut self, n: u32) -> Result<Hip3Schema, ReadError> {
         let mut name = None;
         let mut full_name = None;
         let mut deployer = None;
@@ -373,7 +373,7 @@ impl<'a> Reader<'a> {
         })
     }
 
-    fn string(&mut self) -> Result<String, ReadError> {
+    pub(crate) fn string(&mut self) -> Result<String, ReadError> {
         match self.head()? {
             Head::Str(b) => utf8(b),
             Head::Bin(b) => String::from_utf8(b.to_vec())
@@ -382,12 +382,12 @@ impl<'a> Reader<'a> {
         }
     }
 
-    fn address(&mut self) -> Result<Address, ReadError> {
+    pub(crate) fn address(&mut self) -> Result<Address, ReadError> {
         let head = self.head()?;
         self.address_from(head)
     }
 
-    fn address_from(&mut self, head: Head<'a>) -> Result<Address, ReadError> {
+    pub(crate) fn address_from(&mut self, head: Head<'a>) -> Result<Address, ReadError> {
         let bytes: Vec<u8> = match head {
             Head::Str(b) => {
                 let text = std::str::from_utf8(b).map_err(|_| ReadError::Unmodeled("address utf8"))?;
@@ -434,7 +434,7 @@ impl<'a> Reader<'a> {
             .map_err(|_| invalid_length(bytes.len(), ADDRESS))
     }
 
-    fn option_address(&mut self) -> Result<Option<Address>, ReadError> {
+    pub(crate) fn option_address(&mut self) -> Result<Option<Address>, ReadError> {
         match self.head()? {
             Head::Nil => Ok(None),
             other => self.address_from(other).map(Some),
@@ -443,7 +443,7 @@ impl<'a> Reader<'a> {
 
     /// Generic `L1Map<K, V>` visitor: a sequence of 2-tuples or a map. Keys
     /// are sorted and a repeated key rejects the map after its value is read.
-    fn l1map<K: Ord, V>(
+    pub(crate) fn l1map<K: Ord, V>(
         &mut self,
         mut key: impl FnMut(&mut Self) -> Result<K, ReadError>,
         mut value: impl FnMut(&mut Self) -> Result<V, ReadError>,
@@ -497,11 +497,11 @@ impl<'a> Reader<'a> {
         Ok(out)
     }
 
-    fn oi_caps(&mut self) -> Result<BTreeMap<u64, u64>, ReadError> {
+    pub(crate) fn oi_caps(&mut self) -> Result<BTreeMap<u64, u64>, ReadError> {
         self.l1map(Self::asset_key, Self::ntl)
     }
 
-    fn asset_key(&mut self) -> Result<u64, ReadError> {
+    pub(crate) fn asset_key(&mut self) -> Result<u64, ReadError> {
         let start = self.pos;
         let m = self.marker()?;
         match m {
@@ -518,23 +518,33 @@ impl<'a> Reader<'a> {
         }
     }
 
-    fn ntl(&mut self) -> Result<u64, ReadError> {
+    pub(crate) fn ntl(&mut self) -> Result<u64, ReadError> {
         match self.head()? {
             Head::UInt(v) => Ok(v),
             Head::Int(v) if v >= 0 => Ok(v as u64),
             Head::Int(v) => Err(syntax(format!("invalid value {v} for NtlPriv when visiting i64"))),
             Head::Array(0) => Err(invalid_length(0, NTL)),
+            // A sequence holds the newtype's field first, read as a `u64`
+            // (packet RE-007-i3920-dex-metadata-reader, writer-array-ss-flags-*).
+            Head::Array(n) => {
+                let v = self.plain_u64()?;
+                if n == 1 {
+                    Ok(v)
+                } else {
+                    Err(ReadError::Unmodeled("NtlPriv sequence"))
+                }
+            }
             other @ (Head::Nil | Head::Bool(_) | Head::Str(_)) => Err(invalid_type(&other, NTL)),
             _ => Err(ReadError::Unmodeled("NtlPriv")),
         }
     }
 
-    fn sub_deployers(&mut self) -> Result<SubDeployers, ReadError> {
+    pub(crate) fn sub_deployers(&mut self) -> Result<SubDeployers, ReadError> {
         let permissions = self.l1map(Self::action, Self::address_set)?;
         Ok(SubDeployers { permissions })
     }
 
-    fn action(&mut self) -> Result<Hip3DeployAction, ReadError> {
+    pub(crate) fn action(&mut self) -> Result<Hip3DeployAction, ReadError> {
         let unknown = |name: &[u8], list: &[&str]| {
             let expected: Vec<String> = list.iter().map(|n| format!("`{n}`")).collect();
             syntax(format!(
@@ -567,7 +577,7 @@ impl<'a> Reader<'a> {
         }
     }
 
-    fn address_set(&mut self) -> Result<BTreeSet<Address>, ReadError> {
+    pub(crate) fn address_set(&mut self) -> Result<BTreeSet<Address>, ReadError> {
         match self.head()? {
             Head::Array(n) => (0..n).map(|_| self.address()).collect(),
             other @ Head::Nil => Err(invalid_type(&other, "a sequence")),

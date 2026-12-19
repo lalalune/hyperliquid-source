@@ -1,0 +1,3011 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-002",
+ "issue": 11389,
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "summary": {
+  "windows": 14,
+  "replaced": 14,
+  "new": 0,
+  "bytes": 4862,
+  "raw_equal_bytes": 4107,
+  "replaced_non_relocation_differences": 104,
+  "by_kind_length": {
+   "dealloc/346": 12,
+   "dealloc/355": 2
+  },
+  "compiled_bodies": 40,
+  "rejected": 0,
+  "bound_got_fields": 140,
+  "local_call_fields": 56
+ },
+ "allowed_got_slots": {
+  "Arc::drop_slow": [
+   "0x64dfdb8",
+   "0x64dfdc0",
+   "0x64dfdc8"
+  ],
+  "_Unwind_Resume": [
+   "0x63f0a50"
+  ],
+  "_rjem_sdallocx": [
+   "0x64df4a0"
+  ],
+  "panic_in_cleanup": [
+   "0x64df4c0"
+  ]
+ },
+ "records": [
+  {
+   "id": "node115-i3929-hse2-15e36b0",
+   "start": 22951600,
+   "end": 22951955,
+   "kind": "dealloc",
+   "hooks_offset": 200,
+   "cell_size": 256,
+   "body": "_ZN5tokio7runtime4task3raw7dealloc17h14a3c0e9d945145aE",
+   "source_offset": 1384,
+   "source_body_sha256": "033e09fd5a2fac679be858746004dd06efc946b7043ea15b8bf57e9952aec8e7",
+   "target_body_sha256": "73b57288e8156804dfdcf66aaaa25c6491d6b6e162ea3cae01426a9911c924ee",
+   "comparison": {
+    "bytes": 355,
+    "raw_equal_bytes": 301,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 299,
+    "equal_non_relocation_bytes": 299,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "replaces": {
+    "id": "node115-i3929-hse2-15e36b0",
+    "label": "tokio unmatched same-extent candidate: _ZN5tokio7runtime4task3raw7dealloc17h246a520636701c43E",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+    "source_body_sha256": "e94d58aa6153c5bf916e6ddcc247a30bc076d1294db4077cbedb9818bde21e92",
+    "non_relocation_differences": 8
+   },
+   "relocations": [
+    {
+     "offset": 27,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 57,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 137,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 190,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 220,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 234,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 258,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 270,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 278,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 284,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 318,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 337,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 345,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 351,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 27,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc8",
+     "bound": true
+    },
+    {
+     "offset": 57,
+     "role": "local call",
+     "va": "0x15d9d30",
+     "bound": false,
+     "compiled_callee": "_ZN57_$LT$hl_tcell_bin..D$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-i3929-hse-15d9d30",
+     "registered_label_at_destination": "hyper relocation-qualified match: _ZN4core3ptr120drop_in_place$LT$hyper..client..pool..Pooled$LT$hyper..client..client..PoolClient"
+    },
+    {
+     "offset": 137,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 190,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 220,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 234,
+     "role": "local call",
+     "va": "0x15e7650",
+     "bound": false,
+     "compiled_callee": "_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-fde-twin-15e7650",
+     "registered_label_at_destination": "foundation Box release (0x15e7680) [FDE twin of 0x15e7680; relocation destinations unverified]"
+    },
+    {
+     "offset": 258,
+     "role": "local call",
+     "va": "0x15de9c0",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr82drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hl_tcell_bin..O1$GT$$GT$",
+     "registered_window_at_destination": "node115-i3929-hse2-15de9c0",
+     "registered_label_at_destination": "tokio unmatched same-extent candidate: _ZN4core3ptr541drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$futures_util..future..f"
+    },
+    {
+     "offset": 270,
+     "role": "local call",
+     "va": "0x15ded90",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$",
+     "registered_window_at_destination": "node115-w20-unattributed-a-15ded90",
+     "registered_label_at_destination": "core (rustc-1.95.0-sysroot) _ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$17h7b0e33b92131020eE"
+    },
+    {
+     "offset": 278,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 284,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 318,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 337,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 345,
+     "role": "_Unwind_Resume",
+     "va": "0x63f0a50",
+     "bound": true
+    },
+    {
+     "offset": 351,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-hse2-15e3820",
+   "start": 22951968,
+   "end": 22952314,
+   "kind": "dealloc",
+   "hooks_offset": 208,
+   "cell_size": 256,
+   "body": "_ZN5tokio7runtime4task3raw7dealloc17hce116a791430042dE",
+   "source_offset": 10398,
+   "source_body_sha256": "7082ac3e0473ce40813c35635db77948108b99ed4eb1c3b657d1ea89dadcb8f2",
+   "target_body_sha256": "a8d5c07fb8080ef7346c97df5db434085327800dee04c7fe4f04f9e740fdad82",
+   "comparison": {
+    "bytes": 346,
+    "raw_equal_bytes": 292,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 290,
+    "equal_non_relocation_bytes": 290,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "replaces": {
+    "id": "node115-i3929-hse2-15e3820",
+    "label": "tokio unmatched same-extent candidate: _ZN5tokio7runtime4task3raw7dealloc17h164dc53094aa6784E",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+    "source_body_sha256": "eaebb5594651ea85323ff52cd79648d9e9746314d77d6b0be5a595de8e9e8446",
+    "non_relocation_differences": 7
+   },
+   "relocations": [
+    {
+     "offset": 27,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 48,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 181,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 225,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 249,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 261,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 275,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 309,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 336,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 342,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 27,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdb8",
+     "bound": true
+    },
+    {
+     "offset": 48,
+     "role": "local call",
+     "va": "0x15ddf00",
+     "bound": false,
+     "compiled_callee": "_ZN57_$LT$hl_tcell_bin..D$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-i3929-hse-15ddf00",
+     "registered_label_at_destination": "futures_util relocation-qualified match: _ZN4core3ptr414drop_in_place$LT$futures_util..future..future..Map$LT$futures_util..future..poll_"
+    },
+    {
+     "offset": 128,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 181,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 211,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 225,
+     "role": "local call",
+     "va": "0x15e7650",
+     "bound": false,
+     "compiled_callee": "_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-fde-twin-15e7650",
+     "registered_label_at_destination": "foundation Box release (0x15e7680) [FDE twin of 0x15e7680; relocation destinations unverified]"
+    },
+    {
+     "offset": 249,
+     "role": "local call",
+     "va": "0x15de930",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr97drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hl_tcell_bin..F$LT$14_usize$GT$$GT$$GT$",
+     "registered_window_at_destination": "node115-i3929-hse2-15de930",
+     "registered_label_at_destination": "tokio relocation-qualified match: _ZN4core3ptr1229drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hyper..proto..h2..clie"
+    },
+    {
+     "offset": 261,
+     "role": "local call",
+     "va": "0x15ded90",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$",
+     "registered_window_at_destination": "node115-w20-unattributed-a-15ded90",
+     "registered_label_at_destination": "core (rustc-1.95.0-sysroot) _ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$17h7b0e33b92131020eE"
+    },
+    {
+     "offset": 269,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 275,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 309,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 328,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 336,
+     "role": "_Unwind_Resume",
+     "va": "0x63f0a50",
+     "bound": true
+    },
+    {
+     "offset": 342,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-hse2-15e3980",
+   "start": 22952320,
+   "end": 22952666,
+   "kind": "dealloc",
+   "hooks_offset": 736,
+   "cell_size": 768,
+   "body": "_ZN5tokio7runtime4task3raw7dealloc17h0192890d2c0cbc9aE",
+   "source_offset": 346,
+   "source_body_sha256": "d107ba5d32d81d8cdc9d18a24477c4cf9340dc83c86f05da16d569aab3647e27",
+   "target_body_sha256": "f99a823090b2093ae1c19a876abd691f60008e593f4b1f8f7fe27ea076af3659",
+   "comparison": {
+    "bytes": 346,
+    "raw_equal_bytes": 292,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 290,
+    "equal_non_relocation_bytes": 290,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "replaces": {
+    "id": "node115-i3929-hse2-15e3980",
+    "label": "tokio unmatched same-extent candidate: _ZN5tokio7runtime4task3raw7dealloc17h0e0bf11b4d01c838E",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+    "source_body_sha256": "87b1959c7fe30a1739a6797f2bc99f007601b8a109f3bc8e1d74c1c835fb6e7c",
+    "non_relocation_differences": 7
+   },
+   "relocations": [
+    {
+     "offset": 27,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 48,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 181,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 225,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 249,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 261,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 275,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 309,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 336,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 342,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 27,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc8",
+     "bound": true
+    },
+    {
+     "offset": 48,
+     "role": "local call",
+     "va": "0x15dcca0",
+     "bound": false,
+     "compiled_callee": "_ZN57_$LT$hl_tcell_bin..D$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-xcopy-15dcca0",
+     "registered_label_at_destination": "exact copy of node115-foundation-worker-15f2450 (0x15f2450); every callee and data referent is equivalent. Source window: foundation release detached sampler (0x15f2450)"
+    },
+    {
+     "offset": 128,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 181,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 211,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 225,
+     "role": "local call",
+     "va": "0x15e7650",
+     "bound": false,
+     "compiled_callee": "_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-fde-twin-15e7650",
+     "registered_label_at_destination": "foundation Box release (0x15e7680) [FDE twin of 0x15e7680; relocation destinations unverified]"
+    },
+    {
+     "offset": 249,
+     "role": "local call",
+     "va": "0x15dd0b0",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr97drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hl_tcell_bin..F$LT$80_usize$GT$$GT$$GT$",
+     "registered_window_at_destination": "node115-i3929-hse2-15dd0b0",
+     "registered_label_at_destination": "tokio relocation-qualified match: _ZN4core3ptr1229drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hyper..proto..h2..clie"
+    },
+    {
+     "offset": 261,
+     "role": "local call",
+     "va": "0x15ded90",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$",
+     "registered_window_at_destination": "node115-w20-unattributed-a-15ded90",
+     "registered_label_at_destination": "core (rustc-1.95.0-sysroot) _ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$17h7b0e33b92131020eE"
+    },
+    {
+     "offset": 269,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 275,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 309,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 328,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 336,
+     "role": "_Unwind_Resume",
+     "va": "0x63f0a50",
+     "bound": true
+    },
+    {
+     "offset": 342,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-hse2-15e3ae0",
+   "start": 22952672,
+   "end": 22953018,
+   "kind": "dealloc",
+   "hooks_offset": 240,
+   "cell_size": 256,
+   "body": "_ZN5tokio7runtime4task3raw7dealloc17h27f28cf7bad34902E",
+   "source_offset": 2431,
+   "source_body_sha256": "eb6f65a55b22e16b5517dfb28be030487ff2601145199404411f684b2b6d429e",
+   "target_body_sha256": "31da7caaadc5f59b7392e4a9521ecf9087e774d03cdb2f01cbdb38102827e88b",
+   "comparison": {
+    "bytes": 346,
+    "raw_equal_bytes": 292,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 290,
+    "equal_non_relocation_bytes": 290,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "replaces": {
+    "id": "node115-i3929-hse2-15e3ae0",
+    "label": "tokio unmatched same-extent candidate: _ZN5tokio7runtime4task3raw7dealloc17h164dc53094aa6784E",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+    "source_body_sha256": "eaebb5594651ea85323ff52cd79648d9e9746314d77d6b0be5a595de8e9e8446",
+    "non_relocation_differences": 7
+   },
+   "relocations": [
+    {
+     "offset": 27,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 48,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 181,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 225,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 249,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 261,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 275,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 309,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 336,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 342,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 27,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc8",
+     "bound": true
+    },
+    {
+     "offset": 48,
+     "role": "local call",
+     "va": "0x15dd6a0",
+     "bound": false,
+     "compiled_callee": "_ZN57_$LT$hl_tcell_bin..D$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-i3929-hse-15dd6a0",
+     "registered_label_at_destination": "hyper relocation-qualified match: _ZN4core3ptr441drop_in_place$LT$hyper..client..dispatch..Callback$LT$http..request..Request$LT$h"
+    },
+    {
+     "offset": 128,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 181,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 211,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 225,
+     "role": "local call",
+     "va": "0x15e7650",
+     "bound": false,
+     "compiled_callee": "_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-fde-twin-15e7650",
+     "registered_label_at_destination": "foundation Box release (0x15e7680) [FDE twin of 0x15e7680; relocation destinations unverified]"
+    },
+    {
+     "offset": 249,
+     "role": "local call",
+     "va": "0x15dddf0",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr97drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hl_tcell_bin..F$LT$18_usize$GT$$GT$$GT$",
+     "registered_window_at_destination": "node115-i3929-hse2-15dddf0",
+     "registered_label_at_destination": "tokio relocation-qualified match: _ZN4core3ptr1229drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hyper..proto..h2..clie"
+    },
+    {
+     "offset": 261,
+     "role": "local call",
+     "va": "0x15ded90",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$",
+     "registered_window_at_destination": "node115-w20-unattributed-a-15ded90",
+     "registered_label_at_destination": "core (rustc-1.95.0-sysroot) _ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$17h7b0e33b92131020eE"
+    },
+    {
+     "offset": 269,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 275,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 309,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 328,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 336,
+     "role": "_Unwind_Resume",
+     "va": "0x63f0a50",
+     "bound": true
+    },
+    {
+     "offset": 342,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-hse2-15e3da0",
+   "start": 22953376,
+   "end": 22953722,
+   "kind": "dealloc",
+   "hooks_offset": 736,
+   "cell_size": 768,
+   "body": "_ZN5tokio7runtime4task3raw7dealloc17h0192890d2c0cbc9aE",
+   "source_offset": 346,
+   "source_body_sha256": "d107ba5d32d81d8cdc9d18a24477c4cf9340dc83c86f05da16d569aab3647e27",
+   "target_body_sha256": "79c60a3024653e84ede3f9cf226049fe99158979157287e89e65c7493508caf6",
+   "comparison": {
+    "bytes": 346,
+    "raw_equal_bytes": 292,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 290,
+    "equal_non_relocation_bytes": 290,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "replaces": {
+    "id": "node115-i3929-hse2-15e3da0",
+    "label": "tokio unmatched same-extent candidate: _ZN5tokio7runtime4task3raw7dealloc17h0e0bf11b4d01c838E",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+    "source_body_sha256": "87b1959c7fe30a1739a6797f2bc99f007601b8a109f3bc8e1d74c1c835fb6e7c",
+    "non_relocation_differences": 7
+   },
+   "relocations": [
+    {
+     "offset": 27,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 48,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 181,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 225,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 249,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 261,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 275,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 309,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 336,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 342,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 27,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdb8",
+     "bound": true
+    },
+    {
+     "offset": 48,
+     "role": "local call",
+     "va": "0x15dcca0",
+     "bound": false,
+     "compiled_callee": "_ZN57_$LT$hl_tcell_bin..D$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-xcopy-15dcca0",
+     "registered_label_at_destination": "exact copy of node115-foundation-worker-15f2450 (0x15f2450); every callee and data referent is equivalent. Source window: foundation release detached sampler (0x15f2450)"
+    },
+    {
+     "offset": 128,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 181,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 211,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 225,
+     "role": "local call",
+     "va": "0x15e7650",
+     "bound": false,
+     "compiled_callee": "_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-fde-twin-15e7650",
+     "registered_label_at_destination": "foundation Box release (0x15e7680) [FDE twin of 0x15e7680; relocation destinations unverified]"
+    },
+    {
+     "offset": 249,
+     "role": "local call",
+     "va": "0x15dd0b0",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr97drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hl_tcell_bin..F$LT$80_usize$GT$$GT$$GT$",
+     "registered_window_at_destination": "node115-i3929-hse2-15dd0b0",
+     "registered_label_at_destination": "tokio relocation-qualified match: _ZN4core3ptr1229drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hyper..proto..h2..clie"
+    },
+    {
+     "offset": 261,
+     "role": "local call",
+     "va": "0x15ded90",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$",
+     "registered_window_at_destination": "node115-w20-unattributed-a-15ded90",
+     "registered_label_at_destination": "core (rustc-1.95.0-sysroot) _ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$17h7b0e33b92131020eE"
+    },
+    {
+     "offset": 269,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 275,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 309,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 328,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 336,
+     "role": "_Unwind_Resume",
+     "va": "0x63f0a50",
+     "bound": true
+    },
+    {
+     "offset": 342,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-hse2-15e41c0",
+   "start": 22954432,
+   "end": 22954778,
+   "kind": "dealloc",
+   "hooks_offset": 168,
+   "cell_size": 256,
+   "body": "_ZN5tokio7runtime4task3raw7dealloc17ha89d4e3c3687dec3E",
+   "source_offset": 8322,
+   "source_body_sha256": "64e86ebfb795655b58c3fd783edb00be5b5f4aebac34f7e5387ec46499b6d795",
+   "target_body_sha256": "18834db5e53d2d1b485e6ac10683d9bbdef8a98a2f6092081b17fdfb0a83ac49",
+   "comparison": {
+    "bytes": 346,
+    "raw_equal_bytes": 292,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 290,
+    "equal_non_relocation_bytes": 290,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "replaces": {
+    "id": "node115-i3929-hse2-15e41c0",
+    "label": "tokio unmatched same-extent candidate: _ZN5tokio7runtime4task3raw7dealloc17h164dc53094aa6784E",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+    "source_body_sha256": "eaebb5594651ea85323ff52cd79648d9e9746314d77d6b0be5a595de8e9e8446",
+    "non_relocation_differences": 7
+   },
+   "relocations": [
+    {
+     "offset": 27,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 48,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 181,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 225,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 249,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 261,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 275,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 309,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 336,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 342,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 27,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc8",
+     "bound": true
+    },
+    {
+     "offset": 48,
+     "role": "local call",
+     "va": "0x15dc550",
+     "bound": false,
+     "compiled_callee": "_ZN57_$LT$hl_tcell_bin..D$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": null,
+     "registered_label_at_destination": null
+    },
+    {
+     "offset": 128,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 181,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 211,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 225,
+     "role": "local call",
+     "va": "0x15e7650",
+     "bound": false,
+     "compiled_callee": "_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-fde-twin-15e7650",
+     "registered_label_at_destination": "foundation Box release (0x15e7680) [FDE twin of 0x15e7680; relocation destinations unverified]"
+    },
+    {
+     "offset": 249,
+     "role": "local call",
+     "va": "0x15dcf40",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr96drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hl_tcell_bin..F$LT$9_usize$GT$$GT$$GT$",
+     "registered_window_at_destination": "node115-i3929-hse2-15dcf40",
+     "registered_label_at_destination": "tokio relocation-qualified match: _ZN4core3ptr1229drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hyper..proto..h2..clie"
+    },
+    {
+     "offset": 261,
+     "role": "local call",
+     "va": "0x15ded90",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$",
+     "registered_window_at_destination": "node115-w20-unattributed-a-15ded90",
+     "registered_label_at_destination": "core (rustc-1.95.0-sysroot) _ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$17h7b0e33b92131020eE"
+    },
+    {
+     "offset": 269,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 275,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 309,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 328,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 336,
+     "role": "_Unwind_Resume",
+     "va": "0x63f0a50",
+     "bound": true
+    },
+    {
+     "offset": 342,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-hse2-15e4320",
+   "start": 22954784,
+   "end": 22955130,
+   "kind": "dealloc",
+   "hooks_offset": 240,
+   "cell_size": 256,
+   "body": "_ZN5tokio7runtime4task3raw7dealloc17h27f28cf7bad34902E",
+   "source_offset": 2431,
+   "source_body_sha256": "eb6f65a55b22e16b5517dfb28be030487ff2601145199404411f684b2b6d429e",
+   "target_body_sha256": "c6b11d77074ab757c098bf38fdd8761db83e30b8cdcbc650ff3d6245986029f7",
+   "comparison": {
+    "bytes": 346,
+    "raw_equal_bytes": 292,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 290,
+    "equal_non_relocation_bytes": 290,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "replaces": {
+    "id": "node115-i3929-hse2-15e4320",
+    "label": "tokio unmatched same-extent candidate: _ZN5tokio7runtime4task3raw7dealloc17h164dc53094aa6784E",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+    "source_body_sha256": "eaebb5594651ea85323ff52cd79648d9e9746314d77d6b0be5a595de8e9e8446",
+    "non_relocation_differences": 7
+   },
+   "relocations": [
+    {
+     "offset": 27,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 48,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 181,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 225,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 249,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 261,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 275,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 309,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 336,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 342,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 27,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdb8",
+     "bound": true
+    },
+    {
+     "offset": 48,
+     "role": "local call",
+     "va": "0x15dd6a0",
+     "bound": false,
+     "compiled_callee": "_ZN57_$LT$hl_tcell_bin..D$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-i3929-hse-15dd6a0",
+     "registered_label_at_destination": "hyper relocation-qualified match: _ZN4core3ptr441drop_in_place$LT$hyper..client..dispatch..Callback$LT$http..request..Request$LT$h"
+    },
+    {
+     "offset": 128,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 181,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 211,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 225,
+     "role": "local call",
+     "va": "0x15e7650",
+     "bound": false,
+     "compiled_callee": "_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-fde-twin-15e7650",
+     "registered_label_at_destination": "foundation Box release (0x15e7680) [FDE twin of 0x15e7680; relocation destinations unverified]"
+    },
+    {
+     "offset": 249,
+     "role": "local call",
+     "va": "0x15dddf0",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr97drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hl_tcell_bin..F$LT$18_usize$GT$$GT$$GT$",
+     "registered_window_at_destination": "node115-i3929-hse2-15dddf0",
+     "registered_label_at_destination": "tokio relocation-qualified match: _ZN4core3ptr1229drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hyper..proto..h2..clie"
+    },
+    {
+     "offset": 261,
+     "role": "local call",
+     "va": "0x15ded90",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$",
+     "registered_window_at_destination": "node115-w20-unattributed-a-15ded90",
+     "registered_label_at_destination": "core (rustc-1.95.0-sysroot) _ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$17h7b0e33b92131020eE"
+    },
+    {
+     "offset": 269,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 275,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 309,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 328,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 336,
+     "role": "_Unwind_Resume",
+     "va": "0x63f0a50",
+     "bound": true
+    },
+    {
+     "offset": 342,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-hse2-15e46c0",
+   "start": 22955712,
+   "end": 22956067,
+   "kind": "dealloc",
+   "hooks_offset": 200,
+   "cell_size": 256,
+   "body": "_ZN5tokio7runtime4task3raw7dealloc17h14a3c0e9d945145aE",
+   "source_offset": 1384,
+   "source_body_sha256": "033e09fd5a2fac679be858746004dd06efc946b7043ea15b8bf57e9952aec8e7",
+   "target_body_sha256": "c5f733421c4bc728d1df2ee9795a6991ae03d2eb67e4de05baecccfa28ff2c45",
+   "comparison": {
+    "bytes": 355,
+    "raw_equal_bytes": 302,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 299,
+    "equal_non_relocation_bytes": 299,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "replaces": {
+    "id": "node115-i3929-hse2-15e46c0",
+    "label": "tokio unmatched same-extent candidate: _ZN5tokio7runtime4task3raw7dealloc17h246a520636701c43E",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+    "source_body_sha256": "e94d58aa6153c5bf916e6ddcc247a30bc076d1294db4077cbedb9818bde21e92",
+    "non_relocation_differences": 8
+   },
+   "relocations": [
+    {
+     "offset": 27,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 57,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 137,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 190,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 220,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 234,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 258,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 270,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 278,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 284,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 318,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 337,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 345,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 351,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 27,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdb8",
+     "bound": true
+    },
+    {
+     "offset": 57,
+     "role": "local call",
+     "va": "0x15d9d30",
+     "bound": false,
+     "compiled_callee": "_ZN57_$LT$hl_tcell_bin..D$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-i3929-hse-15d9d30",
+     "registered_label_at_destination": "hyper relocation-qualified match: _ZN4core3ptr120drop_in_place$LT$hyper..client..pool..Pooled$LT$hyper..client..client..PoolClient"
+    },
+    {
+     "offset": 137,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 190,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 220,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 234,
+     "role": "local call",
+     "va": "0x15e7650",
+     "bound": false,
+     "compiled_callee": "_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-fde-twin-15e7650",
+     "registered_label_at_destination": "foundation Box release (0x15e7680) [FDE twin of 0x15e7680; relocation destinations unverified]"
+    },
+    {
+     "offset": 258,
+     "role": "local call",
+     "va": "0x15de9c0",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr82drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hl_tcell_bin..O1$GT$$GT$",
+     "registered_window_at_destination": "node115-i3929-hse2-15de9c0",
+     "registered_label_at_destination": "tokio unmatched same-extent candidate: _ZN4core3ptr541drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$futures_util..future..f"
+    },
+    {
+     "offset": 270,
+     "role": "local call",
+     "va": "0x15ded90",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$",
+     "registered_window_at_destination": "node115-w20-unattributed-a-15ded90",
+     "registered_label_at_destination": "core (rustc-1.95.0-sysroot) _ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$17h7b0e33b92131020eE"
+    },
+    {
+     "offset": 278,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 284,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 318,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 337,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 345,
+     "role": "_Unwind_Resume",
+     "va": "0x63f0a50",
+     "bound": true
+    },
+    {
+     "offset": 351,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-hse2-15e4be0",
+   "start": 22957024,
+   "end": 22957370,
+   "kind": "dealloc",
+   "hooks_offset": 208,
+   "cell_size": 256,
+   "body": "_ZN5tokio7runtime4task3raw7dealloc17hce116a791430042dE",
+   "source_offset": 10398,
+   "source_body_sha256": "7082ac3e0473ce40813c35635db77948108b99ed4eb1c3b657d1ea89dadcb8f2",
+   "target_body_sha256": "88104213092f0271e277eb34baf98cd27656baecd099ec1010d79cbf66070157",
+   "comparison": {
+    "bytes": 346,
+    "raw_equal_bytes": 292,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 290,
+    "equal_non_relocation_bytes": 290,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "replaces": {
+    "id": "node115-i3929-hse2-15e4be0",
+    "label": "tokio unmatched same-extent candidate: _ZN5tokio7runtime4task3raw7dealloc17h164dc53094aa6784E",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+    "source_body_sha256": "eaebb5594651ea85323ff52cd79648d9e9746314d77d6b0be5a595de8e9e8446",
+    "non_relocation_differences": 7
+   },
+   "relocations": [
+    {
+     "offset": 27,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 48,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 181,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 225,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 249,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 261,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 275,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 309,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 336,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 342,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 27,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdb8",
+     "bound": true
+    },
+    {
+     "offset": 48,
+     "role": "local call",
+     "va": "0x15dcde0",
+     "bound": false,
+     "compiled_callee": "_ZN57_$LT$hl_tcell_bin..D$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": null,
+     "registered_label_at_destination": null
+    },
+    {
+     "offset": 128,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 181,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 211,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 225,
+     "role": "local call",
+     "va": "0x15e7650",
+     "bound": false,
+     "compiled_callee": "_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-fde-twin-15e7650",
+     "registered_label_at_destination": "foundation Box release (0x15e7680) [FDE twin of 0x15e7680; relocation destinations unverified]"
+    },
+    {
+     "offset": 249,
+     "role": "local call",
+     "va": "0x15dd140",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr97drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hl_tcell_bin..F$LT$14_usize$GT$$GT$$GT$",
+     "registered_window_at_destination": "node115-i3929-hse2-15dd140",
+     "registered_label_at_destination": "tokio relocation-qualified match: _ZN4core3ptr1229drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hyper..proto..h2..clie"
+    },
+    {
+     "offset": 261,
+     "role": "local call",
+     "va": "0x15ded90",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$",
+     "registered_window_at_destination": "node115-w20-unattributed-a-15ded90",
+     "registered_label_at_destination": "core (rustc-1.95.0-sysroot) _ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$17h7b0e33b92131020eE"
+    },
+    {
+     "offset": 269,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 275,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 309,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 328,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 336,
+     "role": "_Unwind_Resume",
+     "va": "0x63f0a50",
+     "bound": true
+    },
+    {
+     "offset": 342,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-hse2-15e4d40",
+   "start": 22957376,
+   "end": 22957722,
+   "kind": "dealloc",
+   "hooks_offset": 208,
+   "cell_size": 256,
+   "body": "_ZN5tokio7runtime4task3raw7dealloc17hce116a791430042dE",
+   "source_offset": 10398,
+   "source_body_sha256": "7082ac3e0473ce40813c35635db77948108b99ed4eb1c3b657d1ea89dadcb8f2",
+   "target_body_sha256": "2edae8d56a28c40964bf5310f597a660c257f5e537fc8ca552808b6480dc1431",
+   "comparison": {
+    "bytes": 346,
+    "raw_equal_bytes": 292,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 290,
+    "equal_non_relocation_bytes": 290,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "replaces": {
+    "id": "node115-i3929-hse2-15e4d40",
+    "label": "tokio unmatched same-extent candidate: _ZN5tokio7runtime4task3raw7dealloc17h164dc53094aa6784E",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+    "source_body_sha256": "eaebb5594651ea85323ff52cd79648d9e9746314d77d6b0be5a595de8e9e8446",
+    "non_relocation_differences": 7
+   },
+   "relocations": [
+    {
+     "offset": 27,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 48,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 181,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 225,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 249,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 261,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 275,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 309,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 336,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 342,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 27,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc8",
+     "bound": true
+    },
+    {
+     "offset": 48,
+     "role": "local call",
+     "va": "0x15ddf00",
+     "bound": false,
+     "compiled_callee": "_ZN57_$LT$hl_tcell_bin..D$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-i3929-hse-15ddf00",
+     "registered_label_at_destination": "futures_util relocation-qualified match: _ZN4core3ptr414drop_in_place$LT$futures_util..future..future..Map$LT$futures_util..future..poll_"
+    },
+    {
+     "offset": 128,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 181,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 211,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 225,
+     "role": "local call",
+     "va": "0x15e7650",
+     "bound": false,
+     "compiled_callee": "_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-fde-twin-15e7650",
+     "registered_label_at_destination": "foundation Box release (0x15e7680) [FDE twin of 0x15e7680; relocation destinations unverified]"
+    },
+    {
+     "offset": 249,
+     "role": "local call",
+     "va": "0x15de930",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr97drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hl_tcell_bin..F$LT$14_usize$GT$$GT$$GT$",
+     "registered_window_at_destination": "node115-i3929-hse2-15de930",
+     "registered_label_at_destination": "tokio relocation-qualified match: _ZN4core3ptr1229drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hyper..proto..h2..clie"
+    },
+    {
+     "offset": 261,
+     "role": "local call",
+     "va": "0x15ded90",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$",
+     "registered_window_at_destination": "node115-w20-unattributed-a-15ded90",
+     "registered_label_at_destination": "core (rustc-1.95.0-sysroot) _ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$17h7b0e33b92131020eE"
+    },
+    {
+     "offset": 269,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 275,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 309,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 328,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 336,
+     "role": "_Unwind_Resume",
+     "va": "0x63f0a50",
+     "bound": true
+    },
+    {
+     "offset": 342,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-hse2-15e51d0",
+   "start": 22958544,
+   "end": 22958890,
+   "kind": "dealloc",
+   "hooks_offset": 280,
+   "cell_size": 384,
+   "body": "_ZN5tokio7runtime4task3raw7dealloc17h3adb9cc55a098ebdE",
+   "source_offset": 2777,
+   "source_body_sha256": "7217b2e5060d1db988ec80cafc7755bfcd62b1b0ac8538a1ae4aae7c84b6156f",
+   "target_body_sha256": "01e0706043e07ab952d502784418d9b53a54006c8f09f804db24de8ea2f4d228",
+   "comparison": {
+    "bytes": 346,
+    "raw_equal_bytes": 292,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 290,
+    "equal_non_relocation_bytes": 290,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "replaces": {
+    "id": "node115-i3929-hse2-15e51d0",
+    "label": "tokio unmatched same-extent candidate: _ZN5tokio7runtime4task3raw7dealloc17h1592aaf17d03e3adE",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+    "source_body_sha256": "8fca2e63fabf7af0982d93cefaac49ab859573e2be230702b14598113c54cbea",
+    "non_relocation_differences": 9
+   },
+   "relocations": [
+    {
+     "offset": 27,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 48,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 181,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 225,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 249,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 261,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 275,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 309,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 336,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 342,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 27,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc8",
+     "bound": true
+    },
+    {
+     "offset": 48,
+     "role": "local call",
+     "va": "0x15e0270",
+     "bound": false,
+     "compiled_callee": "_ZN57_$LT$hl_tcell_bin..D$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": null,
+     "registered_label_at_destination": null
+    },
+    {
+     "offset": 128,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 181,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 211,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 225,
+     "role": "local call",
+     "va": "0x15e7650",
+     "bound": false,
+     "compiled_callee": "_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-fde-twin-15e7650",
+     "registered_label_at_destination": "foundation Box release (0x15e7680) [FDE twin of 0x15e7680; relocation destinations unverified]"
+    },
+    {
+     "offset": 249,
+     "role": "local call",
+     "va": "0x15da3c0",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr97drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hl_tcell_bin..F$LT$23_usize$GT$$GT$$GT$",
+     "registered_window_at_destination": "node115-i3929-hse2-15da3c0",
+     "registered_label_at_destination": "tokio relocation-qualified match: _ZN4core3ptr1229drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hyper..proto..h2..clie"
+    },
+    {
+     "offset": 261,
+     "role": "local call",
+     "va": "0x15ded90",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$",
+     "registered_window_at_destination": "node115-w20-unattributed-a-15ded90",
+     "registered_label_at_destination": "core (rustc-1.95.0-sysroot) _ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$17h7b0e33b92131020eE"
+    },
+    {
+     "offset": 269,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 275,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 309,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 328,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 336,
+     "role": "_Unwind_Resume",
+     "va": "0x63f0a50",
+     "bound": true
+    },
+    {
+     "offset": 342,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-hse2-15e5330",
+   "start": 22958896,
+   "end": 22959242,
+   "kind": "dealloc",
+   "hooks_offset": 168,
+   "cell_size": 256,
+   "body": "_ZN5tokio7runtime4task3raw7dealloc17ha89d4e3c3687dec3E",
+   "source_offset": 8322,
+   "source_body_sha256": "64e86ebfb795655b58c3fd783edb00be5b5f4aebac34f7e5387ec46499b6d795",
+   "target_body_sha256": "74f2a908387a3123e8c2e5eff76565b037a7e9b1755bcbf82d81d0b2276e6cf4",
+   "comparison": {
+    "bytes": 346,
+    "raw_equal_bytes": 292,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 290,
+    "equal_non_relocation_bytes": 290,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "replaces": {
+    "id": "node115-i3929-hse2-15e5330",
+    "label": "tokio unmatched same-extent candidate: _ZN5tokio7runtime4task3raw7dealloc17h164dc53094aa6784E",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+    "source_body_sha256": "eaebb5594651ea85323ff52cd79648d9e9746314d77d6b0be5a595de8e9e8446",
+    "non_relocation_differences": 7
+   },
+   "relocations": [
+    {
+     "offset": 27,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 48,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 181,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 225,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 249,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 261,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 275,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 309,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 336,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 342,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 27,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdb8",
+     "bound": true
+    },
+    {
+     "offset": 48,
+     "role": "local call",
+     "va": "0x15dc550",
+     "bound": false,
+     "compiled_callee": "_ZN57_$LT$hl_tcell_bin..D$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": null,
+     "registered_label_at_destination": null
+    },
+    {
+     "offset": 128,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 181,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 211,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 225,
+     "role": "local call",
+     "va": "0x15e7650",
+     "bound": false,
+     "compiled_callee": "_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-fde-twin-15e7650",
+     "registered_label_at_destination": "foundation Box release (0x15e7680) [FDE twin of 0x15e7680; relocation destinations unverified]"
+    },
+    {
+     "offset": 249,
+     "role": "local call",
+     "va": "0x15dcf40",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr96drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hl_tcell_bin..F$LT$9_usize$GT$$GT$$GT$",
+     "registered_window_at_destination": "node115-i3929-hse2-15dcf40",
+     "registered_label_at_destination": "tokio relocation-qualified match: _ZN4core3ptr1229drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hyper..proto..h2..clie"
+    },
+    {
+     "offset": 261,
+     "role": "local call",
+     "va": "0x15ded90",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$",
+     "registered_window_at_destination": "node115-w20-unattributed-a-15ded90",
+     "registered_label_at_destination": "core (rustc-1.95.0-sysroot) _ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$17h7b0e33b92131020eE"
+    },
+    {
+     "offset": 269,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 275,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 309,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 328,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 336,
+     "role": "_Unwind_Resume",
+     "va": "0x63f0a50",
+     "bound": true
+    },
+    {
+     "offset": 342,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-hse2-15e5490",
+   "start": 22959248,
+   "end": 22959594,
+   "kind": "dealloc",
+   "hooks_offset": 208,
+   "cell_size": 256,
+   "body": "_ZN5tokio7runtime4task3raw7dealloc17hce116a791430042dE",
+   "source_offset": 10398,
+   "source_body_sha256": "7082ac3e0473ce40813c35635db77948108b99ed4eb1c3b657d1ea89dadcb8f2",
+   "target_body_sha256": "b077e2761346cf8db0c113c48cd3dd15897f17df98729d601b313371a8a9ae0e",
+   "comparison": {
+    "bytes": 346,
+    "raw_equal_bytes": 292,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 290,
+    "equal_non_relocation_bytes": 290,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "replaces": {
+    "id": "node115-i3929-hse2-15e5490",
+    "label": "tokio unmatched same-extent candidate: _ZN5tokio7runtime4task3raw7dealloc17h164dc53094aa6784E",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+    "source_body_sha256": "eaebb5594651ea85323ff52cd79648d9e9746314d77d6b0be5a595de8e9e8446",
+    "non_relocation_differences": 7
+   },
+   "relocations": [
+    {
+     "offset": 27,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 48,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 181,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 225,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 249,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 261,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 275,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 309,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 336,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 342,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 27,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc8",
+     "bound": true
+    },
+    {
+     "offset": 48,
+     "role": "local call",
+     "va": "0x15dcde0",
+     "bound": false,
+     "compiled_callee": "_ZN57_$LT$hl_tcell_bin..D$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": null,
+     "registered_label_at_destination": null
+    },
+    {
+     "offset": 128,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 181,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 211,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 225,
+     "role": "local call",
+     "va": "0x15e7650",
+     "bound": false,
+     "compiled_callee": "_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-fde-twin-15e7650",
+     "registered_label_at_destination": "foundation Box release (0x15e7680) [FDE twin of 0x15e7680; relocation destinations unverified]"
+    },
+    {
+     "offset": 249,
+     "role": "local call",
+     "va": "0x15dd140",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr97drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hl_tcell_bin..F$LT$14_usize$GT$$GT$$GT$",
+     "registered_window_at_destination": "node115-i3929-hse2-15dd140",
+     "registered_label_at_destination": "tokio relocation-qualified match: _ZN4core3ptr1229drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hyper..proto..h2..clie"
+    },
+    {
+     "offset": 261,
+     "role": "local call",
+     "va": "0x15ded90",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$",
+     "registered_window_at_destination": "node115-w20-unattributed-a-15ded90",
+     "registered_label_at_destination": "core (rustc-1.95.0-sysroot) _ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$17h7b0e33b92131020eE"
+    },
+    {
+     "offset": 269,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 275,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 309,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 328,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 336,
+     "role": "_Unwind_Resume",
+     "va": "0x63f0a50",
+     "bound": true
+    },
+    {
+     "offset": 342,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-hse2-15e5750",
+   "start": 22959952,
+   "end": 22960298,
+   "kind": "dealloc",
+   "hooks_offset": 280,
+   "cell_size": 384,
+   "body": "_ZN5tokio7runtime4task3raw7dealloc17h3adb9cc55a098ebdE",
+   "source_offset": 2777,
+   "source_body_sha256": "7217b2e5060d1db988ec80cafc7755bfcd62b1b0ac8538a1ae4aae7c84b6156f",
+   "target_body_sha256": "bde789a99c075d903161fb12bf31f5615772371a69ebe012dd9e22257fbc55dd",
+   "comparison": {
+    "bytes": 346,
+    "raw_equal_bytes": 292,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 290,
+    "equal_non_relocation_bytes": 290,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "replaces": {
+    "id": "node115-i3929-hse2-15e5750",
+    "label": "tokio unmatched same-extent candidate: _ZN5tokio7runtime4task3raw7dealloc17h1592aaf17d03e3adE",
+    "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+    "source_body_sha256": "8fca2e63fabf7af0982d93cefaac49ab859573e2be230702b14598113c54cbea",
+    "non_relocation_differences": 9
+   },
+   "relocations": [
+    {
+     "offset": 27,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 48,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 181,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 225,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 249,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 261,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 275,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 309,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 336,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 342,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 27,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdb8",
+     "bound": true
+    },
+    {
+     "offset": 48,
+     "role": "local call",
+     "va": "0x15e0270",
+     "bound": false,
+     "compiled_callee": "_ZN57_$LT$hl_tcell_bin..D$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": null,
+     "registered_label_at_destination": null
+    },
+    {
+     "offset": 128,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 181,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 211,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 225,
+     "role": "local call",
+     "va": "0x15e7650",
+     "bound": false,
+     "compiled_callee": "_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "registered_window_at_destination": "node115-fde-twin-15e7650",
+     "registered_label_at_destination": "foundation Box release (0x15e7680) [FDE twin of 0x15e7680; relocation destinations unverified]"
+    },
+    {
+     "offset": 249,
+     "role": "local call",
+     "va": "0x15da3c0",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr97drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hl_tcell_bin..F$LT$23_usize$GT$$GT$$GT$",
+     "registered_window_at_destination": "node115-i3929-hse2-15da3c0",
+     "registered_label_at_destination": "tokio relocation-qualified match: _ZN4core3ptr1229drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hyper..proto..h2..clie"
+    },
+    {
+     "offset": 261,
+     "role": "local call",
+     "va": "0x15ded90",
+     "bound": false,
+     "compiled_callee": "_ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$",
+     "registered_window_at_destination": "node115-w20-unattributed-a-15ded90",
+     "registered_label_at_destination": "core (rustc-1.95.0-sysroot) _ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$17h7b0e33b92131020eE"
+    },
+    {
+     "offset": 269,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 275,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    },
+    {
+     "offset": 309,
+     "role": "Arc::drop_slow",
+     "va": "0x64dfdc0",
+     "bound": true
+    },
+    {
+     "offset": 328,
+     "role": "_rjem_sdallocx",
+     "va": "0x64df4a0",
+     "bound": true
+    },
+    {
+     "offset": 336,
+     "role": "_Unwind_Resume",
+     "va": "0x63f0a50",
+     "bound": true
+    },
+    {
+     "offset": 342,
+     "role": "panic_in_cleanup",
+     "va": "0x64df4c0",
+     "bound": true
+    }
+   ]
+  }
+ ],
+ "rejected": {},
+ "captured_binary_executed": false
+}

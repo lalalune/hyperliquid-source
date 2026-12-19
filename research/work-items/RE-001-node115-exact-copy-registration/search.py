@@ -5,12 +5,15 @@
   --register GROUP  write GROUP.json and its registry shard from the last --search ('strict' or 'differing')
   --place GROUP     place the registered copies again after a change to owners.py
   --withheld        status of the RE-010 rule_h_withheld entries in the last --search
+  --fill GROUP      fill the operand fields of the registered copies (see placed()) without a new search
   --check GROUP     recompute every record of GROUP.json from the ELF and the pinned compiled sources
 
 A candidate is a complete .text FDE that overlaps no aligned registered window and has the size and masked
 bytes (rel32 and RIP-relative disp32 fields zeroed) of a relocation-qualified, complete-FDE window.
 It is 'strict' when every field also reaches an equivalent referent (equiv.py), else 'differing'.
-The compiled source body of the registered window is reused unchanged. Nothing is taken from the candidate.
+The compiled source body of the registered window is reused. Outside operand fields nothing changes; a field
+whose copy referent is the source window's own referent is filled from the source window's linked operand
+(placed()). No byte is taken from the candidate.
 """
 from bisect import bisect_left
 from collections import Counter, defaultdict
@@ -35,6 +38,15 @@ SHARDS = {'strict': 'research/byte-windows/exact-copies.json',
           'differing': 'research/byte-windows/exact-copies-differing-callees.json'}
 KIND = {'strict': 'compiled body of the source window, reused for an exact copy (equivalent callees and data)',
         'differing': 'compiled body of the source window, reused for a copy whose callees or data differ'}
+FILLED = ('; operand fields that reach the source window\'s own referent are filled from that window\'s linked '
+          'operand in #115 (placed-operand method)')
+PLACED = {'strict': 'placed-strict.bin', 'differing': 'placed-differing.bin'}
+# Copies whose window, compiled source and byte counts another packet freezes in its own checks. They keep the
+# compiled body until that packet accepts the filled one.
+FROZEN = {0x5afb3b0: 'RE-004-node115-qty-aggregate-ratio', 0x54c8980: 'RE-004-i3908-b16-token-flag-maps',
+          0x5a00b00: 'RE-004-i3908-b5-prices-at-precision', 0x5a00cc0: 'RE-004-i3908-b5-prices-at-precision',
+          0x55debb0: 'RE-004-node115-wei-two-leg-settle', 0x5bd0470: 'tests/test_collections_peer_relocations_115.py',
+          0x4529a30: 'tests/test_collections_peer_relocations_115.py'}
 REUSED = re.compile(r'twin|duplicate|\bcop(?:y|ies)\b|reused|xcopy|dcopy', re.I)
 COMPARED = ('offset', 'width', 'kind', 'type', 'addend', 'relaxation', 'tls_offset')
 MIN = 12
@@ -104,6 +116,62 @@ def qualifies(src, im, start, rows):
     if not c['relocation_qualified']:
         return None, 'source body differs outside operand fields'
     return c, None
+
+
+def placed(im, r, body):
+    """The compiled body with each operand field filled whose copy referent is the source window's own referent.
+
+    The value is the source window's operand as linked in #115 (the twin, not the copy): moved by the distance
+    between the two windows when both name the same address, unchanged when both name the same offset inside their
+    own function. Fields whose referents differ, equivalent or not, and relaxed fields keep the compiled bytes.
+    Returns the body and the offsets of the fields that changed."""
+    a, s, n = r['twin_start'], r['start'], r['end'] - r['start']
+    twin = im.read(a, n)
+    rows = {x['offset']: x for x in r['relocations']}
+    out, filled = bytearray(body), []
+    for o, _, x, y in r['referents']:
+        if x == y:
+            v = struct.unpack_from('<i', twin, o)[0] + a - s
+        elif a <= x < im.frames[a] and x - a == y - s:
+            v = struct.unpack_from('<i', twin, o)[0]
+        else:
+            continue
+        row = rows.get(o)
+        # Only a recorded four-byte field without an instruction rewrite is filled.
+        if row is None or 'relaxation' in row or row.get('width', 4) != 4 or row.get('kind', row.get('type')) not in (2, 4, 9, 41, 42):
+            continue
+        f = struct.pack('<i', v)
+        if out[o:o + 4] != f:
+            out[o:o + 4] = f
+            filled.append(o)
+    return bytes(out), filled
+
+
+def fill(group, rows, im, kept):
+    """Point each record whose body placed() changes at its filled body in PLACED[group]; recount its bytes.
+
+    A record whose window another packet refreshed in place (kept) or freezes (FROZEN) keeps the compiled body."""
+    so, blob = Sources(), bytearray()
+    rel = f'{REL}/{PLACED[group]}'
+    for r in rows:
+        compiled = r.pop('compiled_source', None) or r['source']
+        r.pop('filled_fields', None)
+        n = r['end'] - r['start']
+        body, filled = placed(im, r, so.body({'id': hex(r['start']), 'source': compiled, 'start': r['start'], 'end': r['end']}))
+        if r['start'] in kept or r['start'] in FROZEN:
+            body, filled = so.body({'id': hex(r['start']), 'source': compiled, 'start': r['start'], 'end': r['end']}), []
+        target = im.read(r['start'], n)
+        assert all(body[o:o + 4] == target[o:o + 4] for o in filled), hex(r['start'])
+        source = compiled
+        if filled:
+            source = {'path': rel, 'encoding': 'binary', 'offset': len(blob), 'length': n, 'body_sha256': sha(body)}
+            r['compiled_source'], r['filled_fields'] = compiled, filled
+            blob += body
+        r['source'], r['source_offset'], r['source_body_sha256'] = source, source.get('offset', 0), source['body_sha256']
+        c = compare(body, target, r['relocations'])
+        assert c['relocation_qualified'], hex(r['start'])
+        r.update({k: c[k] for k in STATS})
+    (HERE / PLACED[group]).write_bytes(bytes(blob))
 
 
 def search(whole):
@@ -237,9 +305,8 @@ def label(r, group):
             f"{len(r['referents'])} callee/data referents differ: {named}{more}{own}. {typed(r)}")
 
 
-def register(group):
-    doc = json.loads(CANDIDATES.read_text())
-    # Other packets register windows all the time: drop what they took since the search.
+def taken_by_others():
+    """free(record): no window of another packet overlaps the record any more."""
     taken = [(w['start'], w['end']) for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'
              and not w['id'].startswith(tuple(PREFIX.values())) and w.get('comparison_mode') != 'extent-mismatch']
     taken.sort()
@@ -248,35 +315,91 @@ def register(group):
     def free(r):
         i = bisect_left(starts, r['end'])
         return i == 0 or taken[i - 1][1] <= r['start']
+    return free
 
+
+def refreshed(group):
+    """Live windows of GROUP that another packet refreshed in place (its own evidence, same id): kept as they are."""
+    rel = f'{REL}/{group}.json'
+    return {w['start']: w for w in json.loads((ROOT / SHARDS[group]).read_text())['windows'] if w['evidence'] != rel}
+
+
+def write(group, out, kept):
+    """Write GROUP.json and its shard from out['records']; a window in kept replaces the record's own."""
+    path = HERE / f'{group}.json'
+    path.write_text(json.dumps(out, separators=(',', ':')) + '\n')
+    rel = f'{REL}/{group}.json'
+    windows = []
+    for i, r in enumerate(out['records']):
+        w = kept.get(r['start'])
+        if w is not None and (w['end'], w['target_body_sha256']) == (r['end'], r['target_body_sha256']):
+            windows.append(w)
+            continue
+        windows.append({
+            'id': f"{PREFIX[group]}{r['start']:x}", 'label': label(r, group), 'component': r['component'],
+            **{k: r[k] for k in ('dependency', 'dependency_identity') if k in r}, 'target': 'node115',
+            'start': r['start'], 'end': r['end'], 'target_body_sha256': r['target_body_sha256'], 'source': r['source'],
+            'source_kind': KIND[group] + (FILLED if 'filled_fields' in r else ''),
+            'boundary_basis': 'Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified',
+            'evidence': rel, 'relocations': {'path': rel, 'pointer': ['records', i, 'relocations']}})
+    (ROOT / SHARDS[group]).write_text(
+        json.dumps({'schema_version': 1, 'windows': windows}, separators=(',', ':'), ensure_ascii=False) + '\n')
+    return path, rel
+
+
+def refill(group):
+    """--fill: fill the operand fields of the registered records; drop records another packet has registered since."""
+    free = taken_by_others()
+    doc = json.loads((HERE / f'{group}.json').read_text())
+    shard = {w['id']: w for w in json.loads((ROOT / SHARDS[group]).read_text())['windows']}
+    kept = refreshed(group)
+    rows = [r for r in doc['records'] if free(r)]
+    # The fill changes sources only: a kept record is the live window of its id, or is registered again when its
+    # window was dropped although no other window covers the function.
+    for r in rows:
+        w = shard.get(f"{PREFIX[group]}{r['start']:x}")
+        if w is None:
+            print('registered again, no other window covers it:', hex(r['start']), hex(r['end']))
+            continue
+        if r['start'] in kept:
+            print('kept as refreshed in place by', w['evidence'], hex(r['start']))
+            continue
+        assert (w['start'], w['end'], w['component'], w['label']) == (r['start'], r['end'], r['component'], label(r, group)), hex(r['start'])
+    doc['registered_elsewhere_since_search'] = sorted(set(doc['registered_elsewhere_since_search'])
+                                                      | {r['start'] for r in doc['records'] if not free(r)})
+    fill(group, rows, Image(), kept)
+    doc['records'], doc['summary'] = rows, totals(rows)
+    path, rel = write(group, doc, kept)
+    reg = json.loads(REG.read_text())
+    reg['evidence_sha256'][rel] = sha(path.read_bytes())
+    reg['evidence_sha256'][f'{REL}/{PLACED[group]}'] = sha((HERE / PLACED[group]).read_bytes())
+    REG.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n')
+    print(group, {k: doc['summary'][k] for k in ('windows', 'bytes', 'raw_equal_bytes', 'raw_equal_windows')},
+          'filled windows', sum('filled_fields' in r for r in rows), 'fields', sum(len(r.get('filled_fields', ())) for r in rows))
+
+
+def register(group):
+    doc = json.loads(CANDIDATES.read_text())
+    # Other packets register windows all the time: drop what they took since the search.
+    free = taken_by_others()
     rows = [r for r in doc[group] if free(r)]
     windows = [w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'
                and not w['id'].startswith(tuple(PREFIX.values()))]
-    owners = Owners(Image(), windows, [r['start'] for r in rows])
+    im = Image()
+    owners = Owners(im, windows, [r['start'] for r in rows])
     for r in rows:
         r['twin_owner'] = [r['component'], r.get('dependency')]
         r['component'], dependency, r['owner_rule'], r['owner_evidence'] = owners.place(r)
         if dependency:
             r['dependency'] = dependency
+    kept = refreshed(group)
+    fill(group, rows, im, kept)
     rejected = doc['rejected'] if group == 'strict' else []
     out = {'schema_version': 1, 'work_item': 'RE-001', 'issue': 11355, 'target_sha256': SHA, 'group': group,
            'depth': DEPTH, 'registry_windows_at_search': doc['registry_windows'],
            'registered_elsewhere_since_search': [r['start'] for r in doc[group] if not free(r)],
            'summary': totals(rows), 'records': rows, 'rejected': rejected}
-    path = HERE / f'{group}.json'
-    path.write_text(json.dumps(out, separators=(',', ':')) + '\n')
-    rel = f'{REL}/{group}.json'
-    windows = []
-    for i, r in enumerate(rows):
-        windows.append({
-            'id': f"{PREFIX[group]}{r['start']:x}", 'label': label(r, group), 'component': r['component'],
-            **{k: r[k] for k in ('dependency', 'dependency_identity') if k in r}, 'target': 'node115',
-            'start': r['start'], 'end': r['end'], 'target_body_sha256': r['target_body_sha256'], 'source': r['source'],
-            'source_kind': KIND[group],
-            'boundary_basis': 'Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified',
-            'evidence': rel, 'relocations': {'path': rel, 'pointer': ['records', i, 'relocations']}})
-    (ROOT / SHARDS[group]).write_text(
-        json.dumps({'schema_version': 1, 'windows': windows}, separators=(',', ':'), ensure_ascii=False) + '\n')
+    path, rel = write(group, out, kept)
     reg = json.loads(REG.read_text())
     gone = {r['replaces_mismatch'] for r in rows if 'replaces_mismatch' in r}
     assert all(w['id'] not in gone for s in reg['shards'] if s != SHARDS[group]
@@ -285,6 +408,7 @@ def register(group):
     if SHARDS[group] not in reg['shards']:
         reg['shards'].append(SHARDS[group])
     reg['evidence_sha256'][rel] = sha(path.read_bytes())
+    reg['evidence_sha256'][f'{REL}/{PLACED[group]}'] = sha((HERE / PLACED[group]).read_bytes())
     REG.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n')
     print(group, out['summary'], 'replaced mismatch windows', sorted(gone))
 
@@ -375,6 +499,7 @@ def check(group):
     im, so = Image(), Sources()
     cmp = Compare(im)
     doc = json.loads((HERE / f'{group}.json').read_text())
+    kept = refreshed(group)
     controls = 0
     for r in doc['records']:
         a, s, n = r['twin_start'], r['start'], r['end'] - r['start']
@@ -413,6 +538,21 @@ def check(group):
                 assert any(s in (x, im.rel.get(x)) for _, _, x, _ in im.refs(f)[1]), at
         body, target = so.body({**r, 'id': at}), im.read(s, n)
         assert sha(target) == r['target_body_sha256'], at
+        # The filled body is the compiled body plus placed(); a record without fields has nothing left to fill.
+        compiled = so.body({**r, 'id': at, 'source': r.get('compiled_source', r['source'])})
+        again, filled = placed(im, r, compiled)
+        if s in kept or s in FROZEN:
+            again, filled = compiled, []
+        assert again == body and filled == r.get('filled_fields', []), at
+        assert ('compiled_source' in r) == bool(filled), at
+        if filled:
+            assert all(body[i] == compiled[i] for i in range(n) if not any(o <= i < o + 4 for o in filled)), at
+            # Control: the source window's operand moved by any other distance misses the copy's field.
+            o = filled[0]
+            bad = bytearray(body)
+            struct.pack_into('<i', bad, o, struct.unpack_from('<i', body, o)[0] + 8)
+            assert compare(bytes(bad), target, r['relocations'])['raw_equal_bytes'] < r['raw_equal_bytes'], at
+            controls += 1
         c = compare(body, target, r['relocations'])
         assert c['relocation_qualified'] and all(c[k] == r[k] for k in STATS), at
         assert compare(body, im.read(a, n), r['relocations'])['relocation_qualified'], at
@@ -441,6 +581,8 @@ if __name__ == '__main__':
         register(sys.argv[2])
     elif len(sys.argv) == 3 and sys.argv[1] == '--place':
         place(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == '--fill':
+        refill(sys.argv[2])
     elif len(sys.argv) == 3 and sys.argv[1] == '--check':
         check(sys.argv[2])
     elif sys.argv[1:] == ['--withheld']:

@@ -1,0 +1,30 @@
+$ python3 research/work-items/RE-011-i3917-bridge-begin-block-round/verify.py
+binding ok: 0x2bdf967 publish -> 0x2bdf977 [0x64e50f0]=0x36c8780 -> rdx -> 0x2bdf996 0x3688f90(Exchange+0xc90)
+emulated 0x36c8780 on 16 histories: 13 some, 3 none
+mutant ja-0x36c8910 killed
+mutant ja-0x36c8955 killed
+mutant ja-0x36c89d3 killed
+mutant some-tag-0x36c89e4 killed
+4/4 mutants killed
+oracle.tsv matches
+$ cd src/hl-node && cargo +1.95.0 test --offline --locked --lib -- begin_block_round a_published_snapshot
+running 3 tests
+test l1_validators::begin_block_round::begin_block_returns_the_newest_epoch_only_when_it_publishes ... ok
+test l1_validators::begin_block_round::newest_epoch_replays_the_interpreted_0x36c8780 ... ok
+test block_actions::tests::a_published_snapshot_opens_the_bridge_round_of_its_epoch ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 178 filtered out; finished in 0.00s
+$ cd src/hl-node && cargo +1.95.0 test --offline --locked --test deposit_votes
+running 8 tests
+test contract_signatures_are_checked_in_blocks ... ok
+test a_later_snapshot_does_not_vote ... ok
+test votes_are_refused_with_the_tags_of_node_115 ... ok
+test small_deposits_stay_and_known_users_are_not_marked ... ok
+test members_vote_with_their_accounts ... ok
+test a_deposited_account_owes_the_fee ... ok
+test a_quorum_of_validators_credits_a_deposit ... ok
+test a_quorum_of_validators_finishes_a_withdrawal ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+# Rust mutation: newest_epoch returns the first key (keys().next()) instead of the last
+test l1_validators::begin_block_round::newest_epoch_replays_the_interpreted_0x36c8780 ... FAILED (ring-sorted: left Some(182), right Some(191))
+test l1_validators::begin_block_round::begin_block_returns_the_newest_epoch_only_when_it_publishes ... FAILED (left Some(182), right Some(191))
+test block_actions::tests::a_published_snapshot_opens_the_bridge_round_of_its_epoch ... FAILED (left {182: ..}, right {191: ..})

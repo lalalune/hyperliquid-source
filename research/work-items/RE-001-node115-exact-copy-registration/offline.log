@@ -52,3 +52,21 @@ $ python3 research/work-items/RE-001-node115-exact-copy-registration/search.py -
 differing records 1169 bytes 392839 raw-equal bytes 359965 controls rejected 2100
 $ python3 tools/byte_window_overlaps.py
 (no output: no overlapping windows)
+
+Operand fields filled from the source window (#11355 follow-up), base origin/main b27218609a:
+$ python3 work/restore.py   (shard entry node115-dcopy-3c6f090 from 6c8f24d1d6; script in the PR body)
+restored node115-dcopy-3c6f090 from 6c8f24d1d6
+$ python3 research/work-items/RE-001-node115-exact-copy-registration/search.py --fill strict
+strict {'windows': 1444, 'bytes': 661133, 'raw_equal_bytes': 637662, 'raw_equal_windows': 370} filled windows 1223 fields 8302
+$ python3 research/work-items/RE-001-node115-exact-copy-registration/search.py --fill differing
+kept as refreshed in place by research/work-items/RE-001-i3917-bridge-dispatcher-helpers/records.json 0x3c6f090
+differing {'windows': 1787, 'bytes': 1036975, 'raw_equal_bytes': 985774, 'raw_equal_windows': 0} filled windows 1216 fields 9834
+$ python3 research/work-items/RE-001-node115-exact-copy-registration/search.py --check strict
+strict records 1444 bytes 661133 raw-equal bytes 637662 controls rejected 3761
+$ python3 research/work-items/RE-001-node115-exact-copy-registration/search.py --check differing
+differing records 1787 bytes 1036975 raw-equal bytes 985774 controls rejected 4551
+$ python3 tools/byte_window_overlaps.py
+(no output: no overlapping windows)
+Raw-equal of the same records with the compiled bodies:
+strict compiled raw-equal on the same records 606694 filled 637662 raw windows compiled 27
+differing compiled raw-equal on the same records 948609 filled 985774 raw windows compiled 0

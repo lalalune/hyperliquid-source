@@ -20,7 +20,7 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 == R5 the FIFO trims at length == limit: exit 101
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: B03: fifo order
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == R6 an equal-round QC replaces the highest QC: exit 101
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: A03: replaced
@@ -29,4 +29,28 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: A04: certified map
 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== R8 a vote is not queued: exit 101
+test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: D04: outbound queue
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== R9 a round equal to the last voted round votes again: exit 101
+test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: D07: vote exit
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+== R10 a clock equal to the earliest vote time is refused: exit 101
+test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: D07: vote exit
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== R11 the last candidate of the round is taken: exit 101
+test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: D32: vote exit
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== R12 every QC advance moves the earliest vote time: exit 101
+test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: D10: min vote time
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== R13 the timed-out flag does not stop the vote: exit 101
+test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: D20: vote exit
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 OK

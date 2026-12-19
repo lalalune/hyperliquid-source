@@ -1,0 +1,15 @@
+{
+ "id_prefix": "node115-alloc-partial-",
+ "shard": "research/byte-windows/dep-rust-alloc-partials.json",
+ "source_kind": "Rust 1.95.0 standard-library generic instantiated for a layout-equivalent probe type",
+ "min_bytes": 10,
+ "symbol": "",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x2de7030": {"instance": "core::ptr::drop_in_place::<Poll<Result<Result<(), E>, JoinError>>>, E with the anyhow::Error thin-pointer representation (vtable slot 0 drops it), JoinError with tokio's Cancelled/Panic(Box<dyn Any + Send>) repr and NonZeroU64 id (layout stand-ins)", "component": "foundation", "dependency": "rust-core", "replaces": "node115-i3929-hse2-2de7030"},
+  "0x15ae6e0": {"instance": "alloc::sync::Arc::<T>::make_mut, T the 0x90-byte connector Config cloned by Arc::clone_from_ref_in 0x15c2b10 (hyper-fork HttpConnector config; layout stand-in)", "component": "foundation", "dependency": "rust-alloc", "replaces": "node115-i3929-hse2-15ae6e0"},
+  "0x2e8a280": {"instance": "alloc::sync::Arc::<T>::drop_slow, T the same 0x90-byte connector Config, whose Option<BTreeMap> at +0x20 is dropped by 0x2e8ac00 (layout stand-in)", "component": "foundation", "dependency": "rust-alloc"},
+  "0x2323810": {"instance": "<Vec<String> as Clone>::clone (Vec<Vec<u8>> compiles to a different body)", "component": "foundation", "dependency": "rust-alloc", "replaces": "node115-i3929-hse2-2323810"}
+ }
+}
