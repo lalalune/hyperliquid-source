@@ -40,3 +40,23 @@ jump tables 27 bytes 5532
 compared with a compiled table, all cells equal: 6 bytes 848
 compared but different: 0
 jumptables.py: OK
+$ python3 jumptables.py --refresh   (sources: dispatch-switches, vote-event-handlers, inner-dispatch, key-selector, special-addresses)
+jump tables 27 bytes 5532
+compared with a compiled table, all cells equal: 10 bytes 2072
+compared but different: 0
+jumptables.py: OK
+$ python3 jumptables.py
+jump tables 27 bytes 5532
+compared with a compiled table, all cells equal: 10 bytes 2072
+compared but different: 0
+jumptables.py: OK
+$ python3 jumptables.py --refresh   (adds admission-freeze table_relocations)
+jump tables 27 bytes 5532
+compared with a compiled table, all cells equal: 11 bytes 2092
+compared but different: 0
+jumptables.py: OK
+$ python3 jumptables.py
+jump tables 27 bytes 5532
+compared with a compiled table, all cells equal: 11 bytes 2092
+compared but different: 0
+jumptables.py: OK

@@ -5,7 +5,9 @@ block offsets from the start of the reading function. It then looks for the comp
   RE-010-node115-dispatch-switches/arms.tsv           source_arm_offset per router arm (from the .rodata relocations of
                                                       the compiled router, see that packet's verify.py); only routers
                                                       whose compiled extent equals the target extent are used;
-  RE-010-node115-vote-event-handlers/records.json     objects[].data[].table (block offsets from the compiled table).
+  RE-010-node115-vote-event-handlers/records.json     objects[].data[].table (block offsets from the compiled table);
+  JSON_SOURCES below                                  a compiled-offset list kept in a record whose start is the reader
+                                                      (for table_relocations: addend - offset of each .rodata relocation).
 A table counts as compared only when every cell equals. Writes jump-tables.tsv with --refresh, otherwise checks it.
 """
 import argparse
@@ -25,6 +27,44 @@ spec.loader.exec_module(D)
 SWITCHES = ITEMS / "RE-010-node115-dispatch-switches"
 EVENTS = ITEMS / "RE-010-node115-vote-event-handlers"
 
+JSON_SOURCES = [
+    ("RE-010-node115-inner-dispatch/records.json", "arm_offsets"),
+    ("RE-010-node115-key-selector/records.json", "source_table_offsets"),
+    ("RE-010-node115-special-addresses/records.json", "source_table_offsets"),
+    ("RE-010-node115-admission-freeze/records.json", "table_relocations"),
+]
+
+
+def nested(x, key):
+    if isinstance(x, dict):
+        if isinstance(x.get(key), list):
+            return x[key]
+        for v in x.values():
+            got = nested(v, key)
+            if got is not None:
+                return got
+    return None
+
+
+def json_lists(path, key):
+    out = []
+
+    def walk(x):
+        if isinstance(x, dict):
+            if isinstance(x.get("start"), int) and key == "table_relocations":
+                rel = nested(x, key)
+                if rel:
+                    out.append((x["start"], [addend - off for off, kind, symbol, addend in rel]))
+            elif isinstance(x.get("start"), int) and isinstance(x.get(key), list):
+                out.append((x["start"], x[key]))
+            for v in x.values():
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+    walk(json.loads((ITEMS / path).read_text()))
+    return out
+
 
 def compiled_tables():
     out = {}
@@ -43,6 +83,11 @@ def compiled_tables():
             for cell in o["data"].values():
                 if "table" in cell:
                     out.setdefault(("event", r["start"]), ([], EVENTS.name))[0].append(cell["table"])
+    for path, key in JSON_SOURCES:
+        for start, cells in json_lists(path, key):
+            out.setdefault(("json", start), ([], []))
+            out[("json", start)][0].append(cells)
+            out[("json", start)][1].append(path.split("/")[0])
     return out
 
 
@@ -62,9 +107,15 @@ def build():
         for f in readers:
             blocks = [c + t - f for c in cells]
             where, equal = "-", 0
-            if (t, f) in comp:
-                cand, where = comp[(t, f)]
-                equal = int(cand == blocks)
+            if (t, f) in comp and comp[(t, f)][0] == blocks:
+                where, equal = comp[(t, f)][1], 1
+            elif ("json", f) in comp and blocks in comp[("json", f)][0]:
+                cands, names = comp[("json", f)]
+                where, equal = names[cands.index(blocks)], 1
+            elif (t, f) in comp:
+                where = comp[(t, f)][1]
+            elif ("json", f) in comp and any(len(c) == len(blocks) for c in comp[("json", f)][0]):
+                where = comp[("json", f)][1][0]
             elif ("event", f) in comp:
                 cands, where = comp[("event", f)]
                 equal = int(blocks in cands)
