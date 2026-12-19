@@ -242,7 +242,48 @@ def test_null_pointers_fault_instead_of_reading_null_records():
             "expected KeyError for null pointer, head=%r" % (head,))
 
 
+def test_inexact_maps_records_and_pointer_spellings_refuse():
+    # A float pointer spelling hashes and compares equal to the
+    # integer address it aliases (head=1.0 walked node 1), as does
+    # an int subclass of the address; a non-dict map crashed raw
+    # on .items(), a non-dict node, entry, or object record
+    # crashed raw on its field read, and a dict or string entry
+    # range iterated keys or characters into the entry read.
+    # Inexact spellings refuse with ValueError instead, while
+    # opaque string tokens keep working.
+    class _Addr(int):
+        pass
+
+    nodes, objects = _nodes({"h": ("a", []), "a": ("h", [(7, 100, 0)])})
+    assert distinct_key_sum("h", nodes, objects) == 162
+    bad_cases = [
+        lambda: distinct_key_sum(1.0, {1: {"next": 1, "entries": []}}, {}),
+        lambda: distinct_key_sum(_Addr(1), {1: {"next": 1, "entries": []}}, {}),
+        lambda: distinct_key_sum("h", [], objects),
+        lambda: distinct_key_sum("h", nodes, "x"),
+        lambda: distinct_key_sum("h", {"h": ["a", []], "a": {"next": "h", "entries": []}}, objects),
+        lambda: distinct_key_sum("h", {"h": {"next": "a", "entries": []},
+                                       "a": {"next": "h", "entries": {0: {"obj": "a/0"}}}}, objects),
+        lambda: distinct_key_sum("h", {"h": {"next": "a", "entries": []},
+                                       "a": {"next": "h", "entries": "x"}}, objects),
+        lambda: distinct_key_sum("h", {"h": {"next": "a", "entries": []},
+                                       "a": {"next": "h", "entries": [["a/0"]]}}, objects),
+        lambda: distinct_key_sum("h", nodes, {"a/0": [7, 100]}),
+        lambda: distinct_key_sum("h", {"h": {"next": "a", "entries": []},
+                                       "a": {"next": "h", "entries": [{"obj": 1.0}]}},
+                                 {1: {"key": 7, "field10": 100}}),
+        lambda: value_of([7, 100]),
+    ]
+    for bad in bad_cases:
+        try:
+            bad()
+        except ValueError:
+            continue
+        raise AssertionError("expected ValueError for inexact spelling")
+
+
 TESTS = [
+    test_inexact_maps_records_and_pointer_spellings_refuse,
     test_self_loop_head_returns_zero,
     test_single_entry_adds_field_plus_62,
     test_duplicate_key_within_node_skipped,
