@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**383 active Rust implementation areas · 382 top-level Cargo manifests · 12464 #115 research work items.**
+**383 active Rust implementation areas · 382 top-level Cargo manifests · 12466 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -59,7 +59,7 @@ These inventory counts describe available work, not completed components.
 | Indexed unwind starts with a comparison window at the same address | 127,303/135,313 | 94.08039% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 383/383 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,336/12,464 | 98.97% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,338/12,466 | 98.97% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -132,6 +132,8 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: Child netting position writeback (0x42040f0) | risk | 988 | 987 | Unmatched; no aligned-byte comparison |
 | node115: Spot debit with separate address hash and entry (0x22e6390) | risk | 1,013 | 1,044 | Unmatched; no aligned-byte comparison |
 | node115: Oracle mark clamp and alert routing (0x38ba5d0) | risk | 2,964 | 2,915 | Unmatched; no aligned-byte comparison |
+| node115: Spot order routing, reply at +0 (0x22e7620) | risk | 1,198 | 1,123 | Unmatched; no aligned-byte comparison |
+| node115: Spot order routing, reply at +16 (0x22e7ad0) | risk | 1,198 | 1,235 | Unmatched; no aligned-byte comparison |
 | node115: CStaking MessagePack map visitor (0x182ac30) | staking | 21,490 | 21,676 | Unmatched; no aligned-byte comparison |
 | node115: CStaking MessagePack map visitor (0x2fb0a00) | staking | 21,580 | 21,676 | Unmatched; no aligned-byte comparison |
 | node115: Governance vote extends every user delegation lock (0x4221ca0) | staking | 668 | 667 | Unmatched; no aligned-byte comparison |
