@@ -249,6 +249,22 @@ pub fn hard_link_and_replace(
         }
     }
 
+    // `unique_id` names the staging file inside `stage_dir`; a value
+    // with path separators or `..` would escape that directory, and
+    // the `remove_file` below would then delete an arbitrary file
+    // before the hard link is created. Only accept a plain file name.
+    let mut components = Path::new(unique_id).components();
+    let plain_name = matches!(
+        (components.next(), components.next()),
+        (Some(std::path::Component::Normal(_)), None)
+    );
+    if !plain_name {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "unique_id must be a plain file name",
+        ));
+    }
+
     let stage_dir = temp_root.join(HARD_LINK_TEMP_PREFIX);
     fs::create_dir_all(&stage_dir)?;
     let tmp_path = stage_dir.join(unique_id);
@@ -259,4 +275,38 @@ pub fn hard_link_and_replace(
         return Err(err);
     }
     Ok(HardLinkOutcome::Replaced)
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_unique_id_with_path_separators_cannot_escape_the_staging_dir() {
+        let root = std::env::temp_dir().join(format!(
+            "hl-hard-link-traversal-test-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).unwrap();
+        let src = root.join("src");
+        let dst = root.join("dst");
+        let victim = root.join("victim");
+        fs::write(&src, b"new").unwrap();
+        fs::write(&victim, b"keep me").unwrap();
+
+        // `../victim` would stage on top of `victim` after deleting it.
+        let err = hard_link_and_replace(&src, &dst, &root, "../victim").unwrap_err();
+        assert_eq!(err.kind(), io::ErrorKind::InvalidInput);
+        assert_eq!(fs::read(&victim).unwrap(), b"keep me");
+        assert!(!dst.exists());
+
+        // A plain file name still stages and replaces as before.
+        assert_eq!(
+            hard_link_and_replace(&src, &dst, &root, "nonce-1").unwrap(),
+            HardLinkOutcome::Replaced
+        );
+        assert_eq!(fs::read(&dst).unwrap(), b"new");
+        let _ = fs::remove_dir_all(&root);
+    }
 }
