@@ -272,5 +272,47 @@ class GovVoteCodec115(unittest.TestCase):
                             codec.recon_visitor('bytes', 'result', b'\xff'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        self.assertEqual(codec.u64(-1), (1 << 64) - 1)
+        self.assertEqual(codec.sx(0x80, 8), -128)
+        self.assertEqual(codec.recon_classify(b'yes'), 0)
+        self.assertEqual(codec.lossy(b'abc'), (b'abc', False))
+        self.assertEqual(codec.esc(b'\x01'), '01')
+        self.assertEqual(codec.esc(b''), '-')
+        self.assertEqual(codec.tsv(['a'], [['b']]), 'a\nb\n')
+        for fn, args, kw in ((codec.u64, (True,), {}),
+                         (codec.u64, (Va(1),), {}),
+                         (codec.sx, (True, 8), {}),
+                         (codec.sx, (0x80, Va(8)), {}),
+                         (codec.recon_classify, (Blob(b'yes'),), {}),
+                         (codec.recon_classify, (bytearray(b'yes'),), {}),
+                         (codec.recon_classify, (b'yes',), {'names': Keys([b'yes'])}),
+                         (codec.lossy, (Blob(b'abc'),), {}),
+                         (codec.lossy, (bytearray(b'abc'),), {}),
+                         (codec.esc, (Blob(b'\x01'),), {}),
+                         (codec.build, (Blob(b'x'),), {}),
+                         (codec.build, (bytearray(b'x'),), {}),
+                         (codec.tsv, (Keys(['a']), [['b']]), {}),
+                         (codec.tsv, (['a'], Keys([['b']])), {}),
+                         (codec.render, (Map({'a': 1}),), {})):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args, **kw)
+
 if __name__ == '__main__':
     unittest.main()
