@@ -1,0 +1,84 @@
+RE-007 #3916 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x448bc30 unmatched 3333 3317 317279ced340984a08641028a67344062fad98a65efa1212fbf91d9df9aa087a 27f592f1886fce8741b2aa4efdab6a57116ed3682a1681ba215907fee9e1409e
+cargo +1.95.0 build -j 4 --locked --offline --release --manifest-path research/work-items/RE-001-i3925-vaults-error-drop/Cargo.toml --target-dir work/netting-side-error
+cargo +1.95.0 build -j 4 --locked --offline --release --manifest-path src/node115-risk-leverage-update/Cargo.toml --target-dir work/netting-side-indexmap -p leverage_update_l1
+RUSTFLAGS=-Cembed-bitcode=yes cargo +1.95.0 build -j 4 --release --offline --locked --manifest-path src/node115-overflow-event/Cargo.toml --target-dir work/netting-side-event
+rustc +1.95.0 --crate-type=staticlib -Awarnings -O --edition=2021 -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin <locked dependencies> <tmp>/side.rs --out-dir <tmp>
+constant 0x103 0x448bd33 0x451210 00003043000030450000000000000000
+constant 0x10b 0x448bd3b 0x450170 00000000000030430000000000003045
+edge 0x152 0x448bd82 0f8fdc000000 0f8fd8000000
+constant 0x158 0x448bd88 0x459808 000000000000e0c3
+edge 0x164 0x448bd94 0f87ba000000 0f87b6000000
+constant 0x16a 0x448bd9a 0x459360 000000000000e043
+edge 0x172 0x448bda2 0f87ac000000 0f87a8000000
+edge 0x17c 0x448bdac e9b3000000 e9af000000
+allocation 0xf9 0x448bd29 136 raw 116
+constant 0x228 0x448be54 0x459360 000000000000e043
+constant 0x239 0x448be65 0x458e50 ffffffffffffdf43
+allocation 0x224 0x448be50 43 raw 35
+panic 0x584 0x448c152 source 156 51 target 847 1 unplaced 488d3d00000000488d0d000000004c8d0500000000488d542417be2b000000ff1500000000 target 488d3db97034fc488d0d380400024c8d05d1f8ff01488d54241fbe2b000000ff1529350502 placed diff [25]
+panic 0xce0 0x448c900 source 120 42 target 848 1 unplaced 488d3d00000000488d0d000000004c8d0500000000488d542417be2b000000ff1500000000 target 488d3d0b6934fc488d0d8afcff014c8d05dbf0ff01488d54241fbe2b000000ff157b2d0502 placed diff [25]
+58 fields: 44 reports, 6 data, 8 panic
+same archive, existing formatter and unit targets _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt
+data 0x7d0528 54727946726f6d496e744572726f72
+field 0x43cce10 35 2 0x7d0528
+data 0x46e7c4 28
+field 0x43cce10 82 2 0x46e7c4
+field 0x43cce10 110 4 0x46dc890
+data 0x46e7c5 280a
+field 0x43cce10 137 2 0x46e7c5
+data 0x64078f8 000000000000000018000000000000000800000000000000000000000000000000000000000000000000000000000000
+adapter 24 write_str 0x1686bd0
+adapter 32 write_char 0x1686b70
+adapter 40 write_fmt 0x168aa10
+field 0x43cce10 203 2 0x64078f8
+field 0x43cce10 223 4 0x46dc890
+data 0x46e7c2 2c0a
+field 0x43cce10 248 2 0x46e7c2
+data 0x46e84d 29
+field 0x43cce10 271 2 0x46e84d
+0x43cce10 raw 263 placed 293 CFA 00420e10420e18420e20420e28410e30440e7083068c058d048e038f02710e30410e28420e20420e18420e10420e08410e700000
+object 4157415641554154534883ec404989f748897c24084c8b364c8b6e084d8b6518488d3500000000ba0f0000004c89f741ffd4b30184c0741089d84883c4405b415c415d415e415fc341f64712807537488d3500000000ba010000004c89f741ffd484c075d3488d7c24084c89fee80000000084c075c24d8b37498b47084c8b6018e986000000488d3500000000ba020000004c89f741ffd484c0759cc6442407014c897424284c896c2430488d4424074889442438498b47104889442420488d4424284889442410488d05000000004889442418488d7c2408488d742410e80000000084c00f854dffffff488b7c2410488b442418488d3500000000ba02000000ff501884c00f852cffffff488d3500000000ba010000004c89f741ffd489c3e913ffffff
+target 4157415641554154534883ec404989f748897c24084c8b364c8b6e084d8b6518488d35f13640fcba0f0000004c89f741ffd4b30184c0741089d84883c4405b415c415d415e415fc341f64712807537488d355e190afcba010000004c89f741ffd484c075d3488d7c24084c89fee80efa300084c075c24d8b37498b47084c8b6018e986000000488d3528190afcba020000004c89f741ffd484c0759cc6442407014c897424284c896c2430488d4424074889442438498b47104889442420488d4424284889442410488d0519aa03024889442418488d7c2408488d742410e89df9300084c00f854dffffff488b7c2410488b442418488d35b6180afcba02000000ff501884c00f852cffffff488d352a190afcba010000004c89f741ffd489c3e913ffffff
+0x46dc890 object 4889f7488d3500000000ba02000000ff2500000000 target 4889f7488d35abd40ffcba02000000ff257b2ee001 CFA 0000000000000000 00000000
+eight panic field mutations and two slot edits rejected
+both builds checked against the same six target data loads and all report edges
+allocation mutation 0x448bd37 destination
+allocation mutation 0x448bd3f destination
+allocation mutation 0x448bd8c destination
+allocation mutation 0x448bd9e destination
+allocation mutation 0x448be58 destination
+allocation mutation 0x448be69 destination
+allocation mutation 0x448bd84 successor
+allocation mutation 0x448bd96 successor
+allocation mutation 0x448bda4 successor
+allocation mutation 0x448bdad successor
+allocation mutation 0x448bd59 instruction
+cross by size overflow, reject, reports [((False, False, 0), 2), ((False, False, 1), 2), ((False, True, 0), 4), ((True, False, 2), 2), ((True, False, 3), 2), ((True, True, 2), 4)]
+cross mutation 0x448bc5b ('0x29', 'seto bpl')
+cross mutation 0x448bc83 ('0x53', 'je 0x5d')
+cross mutation 0x448bc91 ('0x60', 'jne 0x1ae')
+cross mutation 0x448bdf2 cross expressions
+cross mutation 0x448be05 cross expressions
+cross mutation 0x448bfa8 cross expressions
+cross mutation 0x448bfad cross expressions
+paths 98 by arm, reports and clear [(('cost', 0, False), 4), (('cost', 0, True), 2), (('cost', 1, False), 10), (('cost', 1, True), 7), (('cost', 2, False), 8), (('cost', 2, True), 9), (('cost', 3, False), 2), (('cost', 3, True), 5), (('cost', 4, True), 1), (('reject', 0, False), 2), (('share', 0, False), 2), (('share', 1, False), 9), (('share', 2, False), 16), (('share', 3, False), 14), (('share', 4, False), 6), (('share', 5, False), 1)]
+integer instructions 262 1100
+integer instructions 256 1085
+object walk, allocation, zero, panic, remaining blocks [(655, 2684), (34, 179), (28, 86), (12, 74), (83, 310)]
+target walk, allocation, zero, panic, remaining blocks [(646, 2662), (34, 179), (28, 86), (12, 74), (84, 316)]
+rejected 0x448bcf9 branch expressions
+rejected 0x448bd0c branch expressions
+rejected 0x448bd21 branch expressions
+rejected 0x448be7f branch expressions
+rejected 0x448be92 branch expressions
+rejected 0x448be9e branch expressions
+rejected 0x448beaa overflow edge
+rejected 0x448bfbb branch expressions
+rejected 0x448bfc4 branch expressions
+rejected 0x448bfd4 branch expressions
+rejected 0x448bfdf branch expressions
+rejected 0x448bfe4 branch expressions
+rejected 0x448bfea branch expressions
+rejected 0x448bff6 store, report or result
+rejected 0x448c88f branch expressions
