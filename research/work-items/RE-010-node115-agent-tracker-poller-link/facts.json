@@ -452,6 +452,324 @@
    }
   },
   "hops": {
+   "arm drop": {
+    "after": {
+     "exits": [
+      "0x2cc1295",
+      "0x2cc9321"
+     ],
+     "instructions": 21,
+     "rbp_writers": []
+    },
+    "dispatch_after_join": true,
+    "join": [
+     [
+      "0x2cc129c",
+      "mov",
+      "qword ptr [r15 + 0x18], rbp"
+     ],
+     [
+      "0x2cc12a0",
+      "mov",
+      "qword ptr [r15 + 0x20], rbx"
+     ]
+    ],
+    "r12": {
+     "defs": [
+      [
+       "0x2cc3847",
+       "lea",
+       "r12, [rax + 0xe8]"
+      ]
+     ],
+     "entry": false
+    },
+    "r14": {
+     "defs": [
+      [
+       "0x2cc37a2",
+       "mov",
+       "r14, qword ptr [rdx + 0xe0]"
+      ]
+     ],
+     "entry": false
+    },
+    "rax": {
+     "defs": [
+      [
+       "0x2cc3954",
+       "mov",
+       "rax, qword ptr [rsp]"
+      ]
+     ],
+     "entry": false
+    },
+    "rbp": {
+     "defs": [
+      [
+       "0x2cc3958",
+       "mov",
+       "rbp, qword ptr [rax + 0xf8]"
+      ]
+     ],
+     "entry": false
+    },
+    "rdi": {
+     "defs": [
+      [
+       "0x2cc399e",
+       "mov",
+       "rdi, r14"
+      ]
+     ],
+     "entry": false
+    },
+    "rdx": {
+     "defs": [
+      [
+       "0x2cc3797",
+       "mov",
+       "rdx, qword ptr [rsp]"
+      ]
+     ],
+     "entry": false
+    },
+    "rows": [
+     [
+      "0x2cc3797",
+      "mov",
+      "rdx, qword ptr [rsp]"
+     ],
+     [
+      "0x2cc37a2",
+      "mov",
+      "r14, qword ptr [rdx + 0xe0]"
+     ],
+     [
+      "0x2cc3843",
+      "mov",
+      "rax, qword ptr [rsp]"
+     ],
+     [
+      "0x2cc3847",
+      "lea",
+      "r12, [rax + 0xe8]"
+     ],
+     [
+      "0x2cc3954",
+      "mov",
+      "rax, qword ptr [rsp]"
+     ],
+     [
+      "0x2cc3958",
+      "mov",
+      "rbp, qword ptr [rax + 0xf8]"
+     ],
+     [
+      "0x2cc395f",
+      "test",
+      "rbp, rbp"
+     ],
+     [
+      "0x2cc3962",
+      "je",
+      "0x2cc3999"
+     ],
+     [
+      "0x2cc3964",
+      "mov",
+      "r13, qword ptr [rax + 0xf0]"
+     ],
+     [
+      "0x2cc396b",
+      "lea",
+      "r15, [rbp*4]"
+     ],
+     [
+      "0x2cc3973",
+      "mov",
+      "rdi, r15"
+     ],
+     [
+      "0x2cc3976",
+      "call",
+      "qword ptr [rip + 0x381bb04]"
+     ],
+     [
+      "0x2cc3985",
+      "mov",
+      "rbx, rax"
+     ],
+     [
+      "0x2cc3991",
+      "call",
+      "qword ptr [rip + 0x381bb71]"
+     ],
+     [
+      "0x2cc3999",
+      "mov",
+      "ebx, 1"
+     ],
+     [
+      "0x2cc399e",
+      "mov",
+      "rdi, r14"
+     ],
+     [
+      "0x2cc39a1",
+      "call",
+      "0x2ca6e30"
+     ],
+     [
+      "0x2cc39b1",
+      "mov",
+      "rsi, qword ptr [r12]"
+     ],
+     [
+      "0x2cc39be",
+      "mov",
+      "rdi, qword ptr [rax + 0xf0]"
+     ],
+     [
+      "0x2cc39c5",
+      "shl",
+      "rsi, 2"
+     ],
+     [
+      "0x2cc39cb",
+      "call",
+      "qword ptr [rip + 0x381bacf]"
+     ],
+     [
+      "0x2cc39de",
+      "movabs",
+      "rax, 0x8000000000000000"
+     ],
+     [
+      "0x2cc39e8",
+      "add",
+      "rax, 4"
+     ],
+     [
+      "0x2cc39ec",
+      "cmp",
+      "rbp, rax"
+     ],
+     [
+      "0x2cc39f8",
+      "jne",
+      "0x2cc1295"
+     ],
+     [
+      "0x2cc39fe",
+      "jmp",
+      "0x2cc9321"
+     ]
+    ],
+    "rsp0": {
+     "0x2cc1457": {
+      "defs": [
+       [
+        "0x2cc1171",
+        "mov",
+        "qword ptr [rsp], rsi"
+       ]
+      ],
+      "entry": false
+     },
+     "0x2cc3797": {
+      "defs": [
+       [
+        "0x2cc1171",
+        "mov",
+        "qword ptr [rsp], rsi"
+       ]
+      ],
+      "entry": false
+     },
+     "0x2cc3954": {
+      "defs": [
+       [
+        "0x2cc1171",
+        "mov",
+        "qword ptr [rsp], rsi"
+       ]
+      ],
+      "entry": false
+     },
+     "0x2cc39ef": {
+      "defs": [
+       [
+        "0x2cc1171",
+        "mov",
+        "qword ptr [rsp], rsi"
+       ]
+      ],
+      "entry": false
+     }
+    },
+    "self_e0_writers_reaching": [
+     "0x2cc19f4"
+    ],
+    "tag_store_before_dispatch": false,
+    "tags": {
+     "0x0": [
+      {
+       "0x2cc39f8": "taken"
+      },
+      "0x2cc1295",
+      2,
+      {
+       "0x2cc1483": "fall"
+      },
+      "0x2cc1489"
+     ],
+     "0x1": [
+      {
+       "0x2cc39f8": "taken"
+      },
+      "0x2cc1295",
+      2,
+      {
+       "0x2cc1483": "fall"
+      },
+      "0x2cc1489"
+     ],
+     "0x10": [
+      {
+       "0x2cc39f8": "taken"
+      },
+      "0x2cc1295",
+      2,
+      {
+       "0x2cc1483": "fall"
+      },
+      "0x2cc1489"
+     ],
+     "0x1fffffffffffffff": [
+      {
+       "0x2cc39f8": "taken"
+      },
+      "0x2cc1295",
+      2,
+      {
+       "0x2cc1483": "fall"
+      },
+      "0x2cc1489"
+     ],
+     "0x7fffffffffffffff": [
+      {
+       "0x2cc39f8": "taken"
+      },
+      "0x2cc1295",
+      2,
+      {
+       "0x2cc1483": "fall"
+      },
+      "0x2cc1489"
+     ]
+    }
+   },
    "child drop": {
     "branches": 3,
     "call": "0x2cbc4e1",
@@ -2514,6 +2832,53 @@
    ],
    "va": "0x5c9b859",
    "what": "0x5c9b830 test al, al -> add eax, ebx (reads the argument array)"
+  },
+  {
+   "broken": [
+    "loader census",
+    "arm drop"
+   ],
+   "bytes": "bb->bd",
+   "must_break": [
+    "arm drop"
+   ],
+   "va": "0x2cc3999",
+   "what": "mov ebx, 1 -> mov ebp, 1 at 0x2cc3999 (a second tag definition reaches 0x2cc39a1)"
+  },
+  {
+   "broken": [
+    "loader census",
+    "arm drop"
+   ],
+   "bytes": "4c8b3c24->488b2c24",
+   "must_break": [
+    "arm drop"
+   ],
+   "va": "0x2cc39ef",
+   "what": "mov r15, [rsp] -> mov rbp, [rsp] at 0x2cc39ef (redefines the tag between 0x2cc39a1 and the join)"
+  },
+  {
+   "broken": [
+    "arm drop"
+   ],
+   "bytes": "85->84",
+   "must_break": [
+    "arm drop"
+   ],
+   "va": "0x2cc39f9",
+   "what": "jne 0x2cc1295 -> je at 0x2cc39f8 (a length tag goes to 0x2cc9321, not the join)"
+  },
+  {
+   "broken": [
+    "dispatch",
+    "arm drop"
+   ],
+   "bytes": "48->49",
+   "must_break": [
+    "arm drop"
+   ],
+   "va": "0x2cc1479",
+   "what": "dispatch cmovs -> cmovns (a length tag selects the fresh arm 0x2cc1649)"
   }
  ],
  "slots": {
