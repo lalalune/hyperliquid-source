@@ -109,3 +109,24 @@ re-pinned `client.rs` and `tests.rs` here. `rebuild.sh` no longer builds
 a temporary 1.0.152 patch the client changes left all three outputs
 unchanged. Main's other net-utils changes move link addresses away from
 `after-recv.sha256`; body lengths are unchanged. That packet records the hashes.
+
+Move to main's serde_json pin (2026-12-19): `Cargo.toml` now patches
+`serde_json` to `src/global-constants/vendor/serde_json-1.0.152`, the
+version net-utils pins, so `rebuild.sh` builds `--locked` again. The
+regenerated `Cargo.lock` differs only in that version (1.0.154 to 1.0.152).
+`after-recv.sha256` is refreshed to the outputs of this link, which are the
+same on `7b25d1c5df` and `5de5e7f0fb`. The previous digests were
+`823c4032…` (`records.json`), `9711d1da…` (`rebuilt.hex`) and `377bd10e…`
+(`edges.tsv`). They changed because main's other net-utils changes moved
+the link layout, not because of the client or the serde_json version (the
+teardown packet's table shows the same outputs with and without the client
+change). Against the original records kept here, every changed field is an
+address: 49 code addresses move by -0x220, 8 data addresses by -0x200, the
+template by -0x10e, and the 8 hashes derived from them follow. The rebuilt
+body is still 6,074 bytes and 1,120 instructions; 225 bytes differ, in 126
+runs of at most 2 bytes, all low bytes of RIP-relative displacements.
+The non-reporting control still drops the observer and its `read_bytes`
+body is still 5,876 bytes, but its digest moved from `ddd016b1…` to
+`28b50b8e…`, so `rebuild.sh` now expects the new value. serde_json is not
+compiled into that control (its dep-info lists 25 net-utils sources and no
+serde_json file), so the change comes from main's net-utils layout.
