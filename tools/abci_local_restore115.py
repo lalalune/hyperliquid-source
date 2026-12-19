@@ -611,6 +611,8 @@ def link_unwind(transfers, lsda_rows):
 
 
 def checked_word(value, bits):
+    if type(bits) is not int:
+        raise ValueError('modeled width must be exact int')
     if type(value) is not int or not 0 <= value < 1 << bits:
         raise ValueError('unsigned value outside modeled width')
     return value
@@ -662,6 +664,8 @@ def time_selection(word):
 
 
 def candidate_ge(left, right):
+    if type(left) is not tuple or type(right) is not tuple:
+        raise ValueError('candidate must be exact tuple')
     if len(left) != 3 or len(right) != 3:
         raise ValueError('candidate tuple must have three fields')
     for value in (*left, *right):
