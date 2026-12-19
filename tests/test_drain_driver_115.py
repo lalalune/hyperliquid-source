@@ -304,6 +304,52 @@ def test_bool_and_subclass_aggregate_and_drain_results_rejected():
                  lambda o: None) == 10
 
 
+def test_state_shapes_must_be_exact_dicts_and_list():
+    # A dict subclass spells inner/refcount/list (and can drop
+    # stores), a list/string crashes raw, a missing field crashed
+    # with KeyError, and a string/dict inner list spelled
+    # nonempty through truthiness.
+    class Lying(dict):
+        pass
+
+    outer = make_outer(flag=0, refcount=1, items=[])
+    for bad_outer in (Lying(outer), [outer], "outer", {}):
+        for call in (lambda o=bad_outer: prepare(o, None, None),
+                     lambda o=bad_outer: refresh(o, lambda i: 0),
+                     lambda o=bad_outer: drive(
+                         o, None, None, lambda x: None,
+                         lambda i, c, a: 0, lambda x: None)):
+            try:
+                call()
+            except ValueError:
+                continue
+            raise AssertionError("malformed outer accepted: %r" % (bad_outer,))
+    for bad_inner in (Lying(refcount=1, list=[]), {"list": []}):
+        outer = make_outer(flag=0, refcount=1, items=[])
+        outer["inner"] = bad_inner
+        try:
+            prepare(outer, None, None)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed inner accepted: %r" % (bad_inner,))
+    for bad_list in ("items", {"a": 1}, ("a",)):
+        outer = make_outer(flag=0, refcount=1, items=[])
+        outer["inner"]["list"] = bad_list
+        try:
+            refresh(outer, lambda i: 0)
+        except ValueError:
+            continue
+        raise AssertionError("malformed inner list accepted: %r" % (bad_list,))
+    outer = make_outer(flag=0, refcount=1, items=[])
+    try:
+        refresh(outer, None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable aggregate accepted")
+
+
 def test_packet_records_are_semantic_only():
     records = json.loads((PACKET / "records.json").read_text())
     assert records["task_id"] == "RE-001"

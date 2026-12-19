@@ -38,6 +38,21 @@ still pass through unchanged.
 """
 
 
+def _exact_dict(value, name, keys=()):
+    # State shapes are documented plain dicts: a dict subclass
+    # spells the inner/refcount/list it yields (and can drop the
+    # outer["inner"]/agg/nonempty stores through __setitem__), a
+    # list/string crashes raw on the field read, and a missing
+    # field crashed with KeyError instead of refusing. Only the
+    # fields the caller actually reads are required.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    for key in keys:
+        if not any(type(k) is str and k == key for k in value):
+            raise ValueError("%s is missing field %s" % (name, key))
+    return value
+
+
 def _signed_count(value):
     if type(value) is not int:
         raise ValueError("refcount must be an integer")
@@ -55,7 +70,8 @@ def prepare(outer, move, init):
     the caller's ``release`` bookkeeping, recorded on the old inner
     as ``released`` when it reaches zero).
     """
-    inner = outer["inner"]
+    _exact_dict(outer, "outer", ("inner",))
+    inner = _exact_dict(outer["inner"], "inner", ("refcount",))
     if _signed_count(inner["refcount"]) == 1:
         return inner
     # Refuse a non-callable move/init before either runs: init is
@@ -75,14 +91,24 @@ def prepare(outer, move, init):
 
 def refresh(outer, aggregate):
     """Aggregate cache + nonempty byte 0x5f13450."""
+    _exact_dict(outer, "outer", ("inner",))
+    _exact_dict(outer["inner"], "inner", ("list",))
+    if not callable(aggregate):
+        raise ValueError("aggregate must be callable")
     value = aggregate(outer["inner"])
     if isinstance(value, int):
         if type(value) is not int:
             raise ValueError("aggregate result must be an exact integer")
         value &= 0xffffffffffffffff
     outer["agg"] = value
-    # 0x5f13465 reloads the pointer after calling aggregate.
-    outer["nonempty"] = 1 if outer["inner"]["list"] else 0
+    # 0x5f13465 reloads the pointer after calling aggregate. The
+    # reloaded inner/list are read here, so they take the same
+    # exact shapes: a string/dict list spelled nonempty through
+    # truthiness, and a list subclass through __bool__/__len__.
+    inner = _exact_dict(outer["inner"], "inner", ("list",))
+    if type(inner["list"]) is not list:
+        raise ValueError("inner list must be an exact list")
+    outer["nonempty"] = 1 if inner["list"] else 0
 
 
 def _flag_byte(value):
@@ -106,9 +132,10 @@ def drive(outer, collection, pred_arg, prepare_fn, drain_fn, refresh_fn):
     if not (callable(prepare_fn) and callable(drain_fn)
             and callable(refresh_fn)):
         raise ValueError("driver callbacks must be callable")
+    _exact_dict(outer, "outer", ("flag", "inner"))
     outer["flag"] = _flag_byte(outer["flag"])
     prepare_fn(outer)
-    inner = outer["inner"]
+    inner = _exact_dict(outer["inner"], "inner")
     popped = drain_fn(inner, collection, pred_arg)
     # EBP saves the dword from EAX across the refresh call.
     if isinstance(popped, int):
