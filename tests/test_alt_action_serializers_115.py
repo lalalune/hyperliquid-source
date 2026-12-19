@@ -80,6 +80,16 @@ class ActionSerializers(unittest.TestCase):
         for changed in ((archive.decode(), self.data), (text + ' ', data), (text, data[:-1])):
             with self.assertRaisesRegex(ValueError, 'corrected evidence differs'):
                 packet.require_corrected(*changed)
+        # The 14th build restores the seven separate-unit SpotDeployAction copies from the archive, unchanged.
+        restored = json.loads(packet.restore_separate_unit(text, archive))['records']
+        self.assertEqual(packet.measure(self.image, restored, data)['functions'], 4176)
+        self.assertEqual({r['start'] for r in restored} - {r['start'] for r in rows}, set(packet.RESTORED))
+        with self.assertRaisesRegex(ValueError, 'restored copies already present'):
+            packet.restore_separate_unit(packet.restore_separate_unit(text, archive), archive)
+        short = json.loads(archive)
+        short['records'] = [r for r in short['records'] if r['start'] != packet.RESTORED[0]]
+        with self.assertRaisesRegex(ValueError, 'restored evidence differs'):
+            packet.restore_separate_unit(text, json.dumps(short))
 
     def test_cancel_symbol_ties_use_dispatch_name_and_collection_stride(self):
         # The selected source spelling can flip even when the 480-byte body is identical.
