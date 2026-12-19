@@ -734,7 +734,12 @@ impl EvmRpcServer {
                 let Some(blk_param) = params.first() else {
                     return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
                 };
-                let full_txs = params.get(1).and_then(JsonVal::as_bool).unwrap_or(false);
+                let full_txs = match params.get(1) {
+                    None => false,
+                    Some(v) => v
+                        .as_bool()
+                        .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
+                };
                 Ok(match self.backend.archive_block(blk_param)? {
                     Some(b) => self.format_block_json(b, full_txs),
                     None => "null".to_string(),
@@ -742,7 +747,12 @@ impl EvmRpcServer {
             }
             "eth_getBlockByHash" => {
                 let hash = parse_hash32_param(params.first())?;
-                let full_txs = params.get(1).and_then(JsonVal::as_bool).unwrap_or(false);
+                let full_txs = match params.get(1) {
+                    None => false,
+                    Some(v) => v
+                        .as_bool()
+                        .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
+                };
                 let blk = self
                     .backend
                     .hash_to_number
