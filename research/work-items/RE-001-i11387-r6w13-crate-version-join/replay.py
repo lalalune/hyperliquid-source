@@ -279,8 +279,31 @@ def main():
     args=parser.parse_args()
     result=derive();validate(result);controls(result)
     data=(json.dumps(result,sort_keys=True,indent=2)+'\n').encode()
-    if args.write:(HERE/'measurements.json').write_bytes(data)
-    need((HERE/'measurements.json').read_bytes()==data,'measurements drift')
+    # measurements.json is the original (3c71fd8fad) result, pinned by other
+    # packets; replays compare against the re-measurement at origin/main 0d3bec25ac.
+    out=HERE/'measurements-0d3bec25ac.json'
+    if args.write:out.write_bytes(data)
+    if out.read_bytes()!=data:
+        # src/hl-node/Cargo.lock is a moving input. Everything else must still be
+        # byte-identical; lock-only differences are reported, not hidden.
+        # Input digests of other moving repository files (build plan, audit) are
+        # reported too; every value derived from them must still be identical.
+        LOCK='src/hl-node/Cargo.lock'
+        def unlock(d):
+            d=json.loads(json.dumps(d)); d.pop('inputs')
+            for row in d['rows']:row.pop('hl_node_lock_versions');row.pop('lock_assessment')
+            return d
+        recorded=json.loads(out.read_bytes())
+        need(unlock(recorded)==unlock(result),'measurements drift')
+        need(set(recorded['inputs'])==set(result['inputs']),'input set drift')
+        for path in sorted(result['inputs']):
+            if recorded['inputs'][path]!=result['inputs'][path]:
+                print('LOCK DRIFT' if path==LOCK else 'INPUT DRIFT',path,recorded['inputs'][path][:12],'->',result['inputs'][path][:12])
+        old={r['directory']:r for r in recorded['rows']}
+        for row in result['rows']:
+            o=old[row['directory']]
+            if (o['hl_node_lock_versions'],o['lock_assessment'])!=(row['hl_node_lock_versions'],row['lock_assessment']):
+                print('LOCK ROW',row['directory'],o['hl_node_lock_versions'],o['lock_assessment'],'->',row['hl_node_lock_versions'],row['lock_assessment'])
     print('PASS', TARGET, result['summary'], '131/131 directories')
     for r in result['source_position_tests']:
         print('SOURCE',r['crate'],r['version'],{k:v for k,v in r.items() if k in ('occupied','reference_lines_equal','reference_lines_at_target_coordinates','sites')})

@@ -131,6 +131,48 @@ identity overclaim and a one-byte corruption of a target byte witness.
 `work/w13-*.log`. Full tests/catalogue and integration builds belong to the
 coordinator. Final fetch/input-drift information is in `validation.json`.
 
+## Re-measurement after lock updates (round 2)
+
+The default replay later failed with `measurements drift` because joined
+repository inputs changed on main after commit `3c71fd8fad`:
+`src/hl-node/Cargo.lock` (SHA-256 `2ee55e11...` to `3b692c8a...`), the RR-03
+`audit.json`, the build plan, and two newly vendored manifests
+(`impl-serde-0.4.0`, `primitive-types-0.12.2` under
+`src/node115-risk-outcome-rmp/vendor`). Target-derived content did not change:
+the 131-directory universe, the 18/2/111 `version_status` counts, the 372
+serde_json and 22 indexmap descriptors, the source-position tables and all six
+controls replay identically. The original `measurements.json` (SHA-256
+`765b92d5...`) is kept byte-for-byte because
+`RE-002-node115-tokio-revm-keccak/compare.py` pins it; its keccak-asm row is
+unchanged in the re-measurement. The regenerated join is
+`measurements-0d3bec25ac.json` (from origin/main `0d3bec25ac`, hashed inputs
+166 to 168); the only `replay.py` change is that `--write` and the default
+drift check now use that file. `replay.log` was re-recorded. Because the
+hl-node lock keeps moving on main, the default replay now still requires every
+derived field and the input path set to be identical, but accepts changed input
+digests (the lock, the build plan, the audit) and changed `hl_node_lock_versions`
+/ `lock_assessment` fields, printing `LOCK DRIFT` / `INPUT DRIFT` and one
+`LOCK ROW` line per changed row instead of failing. Changing any derived value
+in the recorded file (control: bytes `location_count` 204 to 205) still fails.
+
+Only the lock join moved. Original (commit `3c71fd8fad`) versus current:
+
+| lock_assessment | original | current |
+| --- | ---: | ---: |
+| conflicts_with_recorded_constraint | 5 | 3 |
+| compatible_candidate_present | 2 | 4 |
+| missing | 13 | 13 |
+| unconstrained | 111 | 111 |
+
+serde_json (lock 1.0.154 to 1.0.152, inside the retained 1.0.149-1.0.152 set)
+and shlex-1.3.0 (lock now carries 1.3.0 beside 2.0.1) became compatible. The
+three remaining conflicts are secp256k1-0.30.0 (lock 0.29.0) and
+socket2-0.4.10 / socket2-0.5.7 (lock 0.6.5). Rows with any lock entry rose
+from 29 to 31 (bzip2-sys `0.1.13+1.0.8` and rocksdb `0.21.0` are now locked;
+both stay `unconstrained` in this join). itoa (1.0.19 to 1.0.11) and memchr
+(2.8.3 to 2.8.2) changed lock versions but carry no constraint here. The
+text above this section describes the original `measurements.json`.
+
 ## Remaining scope
 
 This is a reviewable evidence increment, not closure of #11387 or #3929.

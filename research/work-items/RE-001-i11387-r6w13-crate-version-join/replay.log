@@ -4,6 +4,8 @@ REJECTED wrong digest
 REJECTED unsupported exact
 REJECTED fork conflation
 REJECTED full identity overclaim
+INPUT DRIFT research/work-items/RE-002-node115-build-plan/build-plan.json 595d7619fe1a -> b2c191c932dc
+LOCK DRIFT src/hl-node/Cargo.lock 3b692c8aeaba -> 733cd4482241
 PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'missing': 111, 'exact': 18, 'range': 2} 131/131 directories
 SOURCE serde_json 1.0.152 {'sites': 59, 'occupied': 59, 'reference_lines_equal': 59}
 SOURCE serde_json 1.0.154 {'sites': 59, 'occupied': 46, 'reference_lines_equal': 40}
@@ -12,4 +14,4 @@ SOURCE indexmap 2.14.2 {'sites': 4, 'reference_lines_at_target_coordinates': 0}
 SOURCE indexmap 2.15.0 {'sites': 4, 'reference_lines_at_target_coordinates': 0}
 SOURCE indexmap 2.10.0 {'sites': 4, 'reference_lines_at_target_coordinates': 4}
 SOURCE indexmap 2.7.1 {'sites': 4, 'reference_lines_at_target_coordinates': 0}
-INPUTS 166 MEASUREMENTS 765b92d50972f5958aef8b5cf0f7787ddccfc71f581e81b6e8bdaa730d4fcf74
+INPUTS 168 MEASUREMENTS e0026fef5ce24cb6ece9f3e8bc8806a351ccad895557508059cb4a37932caa5b
