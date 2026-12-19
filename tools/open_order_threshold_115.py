@@ -59,6 +59,8 @@ class Stop(Exception):
 
 
 def check_digest(data, expected=SHA256):
+    if type(data) is not bytes or type(expected) is not str:
+        raise ValueError('check_digest requires exact bytes data and str expected')
     got = hashlib.sha256(data).hexdigest()
     if got != expected:
         raise EvidenceError(f'sha256 mismatch: {got} != {expected}')
@@ -140,6 +142,8 @@ class Insn:
 
 
 def signed(val, bits):
+    if type(val) is not int or type(bits) is not int:
+        raise ValueError('signed requires exact int val/bits')
     return val - (1 << bits) if val >> (bits - 1) & 1 else val
 
 
@@ -445,10 +449,14 @@ def show(ins):
 
 
 def f2b(x):
+    if type(x) is not float:
+        raise ValueError('f2b requires exact float operand')
     return struct.unpack('<Q', struct.pack('<d', x))[0]
 
 
 def b2f(x):
+    if type(x) is not int:
+        raise ValueError('b2f requires exact int operand')
     return struct.unpack('<d', struct.pack('<Q', x))[0]
 
 
@@ -956,6 +964,8 @@ class Context:
 
 class Rng:
     def __init__(self, seed):
+        if type(seed) is not int:
+            raise ValueError('Rng requires exact int seed')
         self.s = seed & U64
 
     def next(self):
@@ -966,9 +976,13 @@ class Rng:
         return (self.next() << 33 ^ self.next() << 2 ^ self.next()) & U64
 
     def below(self, n):
+        if type(n) is not int:
+            raise ValueError('below requires exact int bound')
         return self.next() % n
 
     def pick(self, seq):
+        if type(seq) not in (tuple, list):
+            raise ValueError('pick requires exact tuple/list seq')
         return seq[self.below(len(seq))]
 
     def key(self):
@@ -1348,6 +1362,8 @@ def key_class(v, ctx):
 
 
 def map_shape(entries, key):
+    if type(entries) is not list or type(key) is not bytes:
+        raise ValueError('map_shape requires exact list entries and bytes key')
     if not entries:
         return 'empty'
     hit = any(k == key for k, _ in entries)
@@ -1355,6 +1371,8 @@ def map_shape(entries, key):
 
 
 def head_name(head):
+    if type(head) not in (int, str):
+        raise ValueError('head_name requires exact int/str head')
     return head if head == 'panic' else {HEAD_PASS: 'pass', HEAD_REJECT: 'reject'}.get(head, hex(head))
 
 
