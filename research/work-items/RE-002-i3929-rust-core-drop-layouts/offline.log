@@ -1,5 +1,5 @@
 RE-002 rust-core drop-glue layouts (rust-core-p03): raw log (static only; the captured binary is never executed)
-2026-12-17T23:53Z
+2026-12-19T00:44Z
 
 $ rustc +1.95.0 -V
 rustc 1.95.0 (59807616e 2026-04-14)
@@ -8,52 +8,33 @@ $ sha256sum artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
 
 $ sha256sum research/work-items/RE-002-i3929-rust-core-drop-layouts/drops.rs research/work-items/RE-002-i3929-rust-core-drop-layouts/build.sh research/work-items/RE-002-i3929-rust-core-drop-layouts/select.json
-840966e80960990584661b8819e5d9a1da6d7972fe9bef8e88e28b5957b0369b  research/work-items/RE-002-i3929-rust-core-drop-layouts/drops.rs
+b37cff9a3e64f23ad4d94b4467fd501f3dd97b30f25c27244c6a1974f668876e  research/work-items/RE-002-i3929-rust-core-drop-layouts/drops.rs
 5a6de1758c762c71d57e54fb5295ca69318c63eeaef026cbaabc0cb06dfe9e55  research/work-items/RE-002-i3929-rust-core-drop-layouts/build.sh
 7be162a8623bb9df66e8f74ce5219ad811e0bb779408ca1ee92218aae79d72c0  research/work-items/RE-002-i3929-rust-core-drop-layouts/select.json
 
 $ bash research/work-items/RE-002-i3929-rust-core-drop-layouts/build.sh TMPDIR/p03drops
-10ffa7fa63ff08bb1d1a390d5b4a1bd5031edf53eaf92df20563ff0e5ff15ad4  drops.drops.87d191fc55fe0067-cgu.00.rcgu.o
-587e0f08c837067254d3d0094f174adcca4ecc8b972a26f6898a68e508ef8ea3  drops.drops.87d191fc55fe0067-cgu.01.rcgu.o
-a1f026c2955a8fdbc991821a0de4d9da4e0292140af8ed797c7e777a06845fa8  drops.drops.87d191fc55fe0067-cgu.02.rcgu.o
-388d8ebd352392bcfbf5ef66b28562a05302203ef919fa03cf6b6f6df929cc9e  drops.drops.87d191fc55fe0067-cgu.03.rcgu.o
-e6f711236e9d317610d29c011a05dae7610302424154292a36e62a256eb5cd3b  drops.drops.87d191fc55fe0067-cgu.04.rcgu.o
-7a4a2a436db2790a3275a0d67e676e03c9125bb452c53fcbf12b5688774eaef3  drops.drops.87d191fc55fe0067-cgu.05.rcgu.o
+ce378330ca2f31647a2f57119bc77fb831b628101b0f1507d70f5d3c88d570b4  drops.drops.87d191fc55fe0067-cgu.00.rcgu.o
+9a778d5e42ae1d9da424cab5888e7f62671c9b1e42a484eb3876a27a87513b3d  drops.drops.87d191fc55fe0067-cgu.01.rcgu.o
+4a404a25d919f99484d69de871a35f72ae0e641fc4812c55becae78cf5830058  drops.drops.87d191fc55fe0067-cgu.02.rcgu.o
+b84d67bc6aa48defe180d9d675f66cd983d3d5f9241f3d996fe801669accd914  drops.drops.87d191fc55fe0067-cgu.03.rcgu.o
+ff355d9b9cdc36c7d3ea0bf3371cad878ebe29a165b3b97afd6550efd722790b  drops.drops.87d191fc55fe0067-cgu.04.rcgu.o
+be200181d018fda2b83d6c52f002c63fa2a412158ba20183d0fc769457bfe05b  drops.drops.87d191fc55fe0067-cgu.05.rcgu.o
 49da7fd320c3d7298da9e42e7d0e0f1200f5ab499be002bc37b1a429a3fbac75  drops.drops.87d191fc55fe0067-cgu.06.rcgu.o
-ed75e508452a94ad43f7e6bea5a9ebcd7ef6c37fd8bb0ecf3004d8bb735b7d8f  drops.drops.87d191fc55fe0067-cgu.07.rcgu.o
-b27722172f91e498a7c6ff7f0f30854b47247cd8782fcc9092744ccae3032ded  drops.drops.87d191fc55fe0067-cgu.08.rcgu.o
-056b5660dc4aec02844be3f990ab2e0da73da2ace65984de3c7d20418d011202  drops.drops.87d191fc55fe0067-cgu.09.rcgu.o
-1d072c25dbcb73b95fcbcc614e610ba83c26d1000e8c98f70a802aa5d659e1c3  drops.drops.87d191fc55fe0067-cgu.10.rcgu.o
-f906facb11719ab158a2c9e1d27c1179d452ee76e7daedb8fac42d0e299b0041  drops.drops.87d191fc55fe0067-cgu.11.rcgu.o
-55c3769c2fef9008442ecc9791d92defa14fdd544f22772f0004868cd303fbe7  drops.drops.87d191fc55fe0067-cgu.12.rcgu.o
-29298ee28462e8e05df3b1820a0a870065a9aff2d339775ce475928b9af3f4a9  drops.drops.87d191fc55fe0067-cgu.13.rcgu.o
-1463bc423b172e9995ed3de332013f5663bf8a1050432fffb7a714bb24e966e8  drops.drops.87d191fc55fe0067-cgu.14.rcgu.o
-93ae1f1e96f83bcef61c63c8c88351cac2edc6aea4e29dc753e613d5de7639b0  drops.drops.87d191fc55fe0067-cgu.15.rcgu.o
+26e967addbf09fcf0d2f5ac8bdbed979b41dbb39c1de15b3e05cb16b2accca99  drops.drops.87d191fc55fe0067-cgu.07.rcgu.o
+4883daac1362c4b16e8760f0f7469c9af589f9776f7d9dc81bbe963472ff19e0  drops.drops.87d191fc55fe0067-cgu.08.rcgu.o
+41dd9c121b491a9b1c78f64774597b27792d997d9b8c35b1678d33f8d1577f97  drops.drops.87d191fc55fe0067-cgu.09.rcgu.o
+39716c81aa24120553a6059ea0f5bbb58a6ac905a93c28711019b5866ff7d427  drops.drops.87d191fc55fe0067-cgu.10.rcgu.o
+73be3f82edf693b34eb891522b1d289d55f04978268c6b82dc8ea1282ce26519  drops.drops.87d191fc55fe0067-cgu.11.rcgu.o
+23fcb2f876dba6e9c6d214cd891c270457d02d4e364a76521ffe2d1373f78fd4  drops.drops.87d191fc55fe0067-cgu.12.rcgu.o
+975cafa505c108197b4f3eb3977751d2d160f7541e3776e0bd5f9f045f409266  drops.drops.87d191fc55fe0067-cgu.13.rcgu.o
+12391d29c6c4e3a3638d64b13d1ea37e81edee8ceff6e67b56b34876a82bc43d  drops.drops.87d191fc55fe0067-cgu.14.rcgu.o
+d1d6ec134aa0d440feece12ecb0c030fb1cc9367af099ffb12af90c5bfbdbea1  drops.drops.87d191fc55fe0067-cgu.15.rcgu.o
 
 $ python3 research/work-items/RE-002-i3929-rust-core-drop-layouts/pack.py TMPDIR/p03drops research/work-items/RE-002-i3929-rust-core-drop-layouts/select.json
-windows 19 bytes 7674 raw-equal 7089 bodies 8 rejected 43
+windows 22 bytes 12048 raw-equal 11214 bodies 9 rejected 40
 
 $ python3 research/work-items/RE-002-i3929-rust-core-drop-layouts/tools/relmatch.py --show 70 TMPDIR/p03drops
-objects 16 functions 21903; free FDEs 14284; hits 219 / 6884 B ; no contradicted reference 15 / 806 B ; every reference equal 15 / 806 B
-0x230b5f0  1458 eq=17 diff=6 consistent_names=0 core::ptr::drop_in_place<drops::t230b5f0_R0::S14>
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
-0x51c32d0  1458 eq=17 diff=6 consistent_names=0 core::ptr::drop_in_place<drops::t230b5f0_R0::S14>
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 768 bytes differ
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 768 bytes differ
-0x5b1eb10  1458 eq=17 diff=6 consistent_names=0 core::ptr::drop_in_place<drops::t230b5f0_R0::S14>
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 768 bytes differ
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 768 bytes differ
-0x24ff480   478 eq=2 diff=0 consistent_names=1 <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop
-0x393f740   290 eq=4 diff=4 consistent_names=0 <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 770 bytes differ
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 770 bytes differ
-0x393dc20   290 eq=4 diff=4 consistent_names=0 <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
-0x24fcbc0   263 eq=2 diff=0 consistent_names=1 <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop
-0x3d13630    27 eq=1 diff=0 consistent_names=4 core::ptr::drop_in_place<alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collect
-0x46eeae0    27 eq=1 diff=0 consistent_names=4 core::ptr::drop_in_place<alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collect
+objects 16 functions 21845; free FDEs 8756; hits 198 / 1071 B ; no contradicted reference 10 / 10 B ; every reference equal 10 / 10 B
 0x3d908a0     9 eq=0 diff=1 consistent_names=0 core::ptr::drop_in_place<drops::t2433140_C0::S4>
       differs: callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 4365 vs 203
 0x3d95580     9 eq=0 diff=1 consistent_names=0 core::ptr::drop_in_place<drops::t2433140_C0::S4>
@@ -77,8 +58,6 @@ objects 16 functions 21903; free FDEs 14284; hits 219 / 6884 B ; no contradicted
 0x141bcf0     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
       differs: allocator _rjem_malloc vs None
 0x141bec0     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
-      differs: allocator _rjem_malloc vs None
-0x14cd240     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
       differs: allocator _rjem_malloc vs None
 0x14ce9e0     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
       differs: allocator _rjem_malloc vs None
@@ -110,11 +89,7 @@ objects 16 functions 21903; free FDEs 14284; hits 219 / 6884 B ; no contradicted
       differs: allocator _rjem_malloc vs None
 0x1603ec0     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
       differs: allocator _rjem_malloc vs None
-0x16bfba0     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
-      differs: allocator _rjem_malloc vs None
 0x17a6b40     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
-      differs: allocator _rjem_malloc vs None
-0x2a027b0     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
       differs: allocator _rjem_malloc vs None
 0x2a5f3c0     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
       differs: allocator _rjem_malloc vs None
@@ -152,8 +127,6 @@ objects 16 functions 21903; free FDEs 14284; hits 219 / 6884 B ; no contradicted
       differs: allocator _rjem_malloc vs None
 0x3d5e950     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
       differs: allocator _rjem_malloc vs None
-0x3f46e70     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
-      differs: allocator _rjem_malloc vs None
 0x41ad060     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
       differs: allocator _rjem_malloc vs None
 0x41c9f60     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
@@ -176,14 +149,41 @@ objects 16 functions 21903; free FDEs 14284; hits 219 / 6884 B ; no contradicted
       differs: allocator _rjem_malloc vs None
 0x4302e70     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
       differs: allocator _rjem_malloc vs None
+0x4303710     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x4303720     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x4303b70     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x4303b80     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x4303cb0     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x4303cc0     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x4305810     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x4305820     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x4305830     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x4305840     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x43060f0     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x43084d0     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x43084e0     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
 
 $ sha256sum research/work-items/RE-002-i3929-rust-core-drop-layouts/bodies.bin research/work-items/RE-002-i3929-rust-core-drop-layouts/windows.json research/byte-windows/dep-rust-core-p03-drops.json
-a3863a38e1dcc4a8a238e1b01dd9b6a2941cd2a4683d0d8dfbbeb4fcf27d8ad9  research/work-items/RE-002-i3929-rust-core-drop-layouts/bodies.bin
-0854fcbdc7ad68e696cec66c6d8883acd42b1c696c4302fe63c89e0be4010bd8  research/work-items/RE-002-i3929-rust-core-drop-layouts/windows.json
-1b14f2260ec8017d6ce7ee96f9ed5b9fe64914f6508ede3cd7aa81b04a81ba9b  research/byte-windows/dep-rust-core-p03-drops.json
+1512f291bdf5f217c0a89962d56000594b2a53fe3c9e4eacfd0b3caddccace82  research/work-items/RE-002-i3929-rust-core-drop-layouts/bodies.bin
+4dad7cdbd8fd97a3cbd75b55b4257582e44080f37ca4b9e7635aa359101cadea  research/work-items/RE-002-i3929-rust-core-drop-layouts/windows.json
+37c3b6f2cfd0b2711bc79cd1138f96b2e1c0593830e5dc821b1c595acc00bd2e  research/byte-windows/dep-rust-core-p03-drops.json
 
 $ python3 tools/byte_window_overlaps.py
+node115-foundation-a-entry-replacement-2421010@research/byte-windows/foundation-a-entry-replacement.json [0x2421010,0x242120b) overlaps node115-xcopy-2421010@research/byte-windows/exact-copies.json [0x2421010,0x242120b)
 
 $ python3 -m pytest -q tests/test_rust_core_p03_drop_layouts_115.py
 ...                                                                      [100%]
-3 passed in 7.59s
+3 passed in 16.63s

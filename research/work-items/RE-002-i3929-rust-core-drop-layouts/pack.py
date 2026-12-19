@@ -48,7 +48,7 @@ def main(objdir, select):
         res = compare(body, tgt, x["relocations"])
         if not res["relocation_qualified"]: rejected.append({"start": hex(va), "why": "compare failed"}); continue
         bysym = collections.defaultdict(set)
-        for r in x["resolution"]: bysym[r["symbol"]].add(r["field_target"])
+        for r in x["resolution"]: bysym[r["symbol"] or r["detail"]].add(r["field_target"])
         if any(len(v) > 1 for v in bysym.values()): rejected.append({"start": hex(va), "why": "one symbol, two destinations"}); continue
         if x["symbol"] not in bodies:
             bodies[x["symbol"]] = {"symbol": x["symbol"], "demangled": x["demangled"], "object": x["object"], "offset": len(blob), "length": len(body), "body_sha256": sha(body)}

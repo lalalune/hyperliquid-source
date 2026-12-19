@@ -8,26 +8,27 @@ Worker: rust-core-p03 (part list rust-core-p03).
 Result
 ------
 
-19 complete .text FDEs (7,674 B, 7,089 raw-equal) compare relocation-qualified with bodies compiled by rustc 1.95.0.
-Each one is equal to a compiled body outside its 4-byte relocation fields. They are 8 distinct bodies:
+22 complete .text FDEs (12,048 B, 11,214 raw-equal) compare relocation-qualified with bodies compiled by rustc 1.95.0.
+Each one is equal to a compiled body outside its 4-byte relocation fields. They are 9 distinct bodies:
 
+- 3 x 1458 B (0x230b5f0, 0x51c32d0, 0x5b1eb10): drop_in_place of a stand-in struct of three Map<K, V> fields and
+  a nested struct whose drop is the 1472 B body below. Each of the three copies calls one dying_next and one nested
+  drop per site, so every compiled callee resolves to one target address.
 - 3 x 1472 B: an out-of-line drop_in_place body for an unidentified type T. It is compiled as Call::drop, an
   inline(never) wrapper over drop_in_place of T.
 - 3 x 215 and 1 x 157 B: drop_in_place of stand-in structs.
 - 6 x 276, 2 x 140 and 2 x 125 B: drop_in_place of the BTreeMap IntoIter DropGuard.
 - 2 x 135 B: drop of a slice of stand-in structs.
 
-Of the 165 relocation fields, 98 resolve equal: mostly _rjem_sdallocx through the GOT, _Unwind_Resume and
-panic_in_cleanup. 56 differ: they are callees whose compiled body is a stand-in, such as dying_next for a stand-in
-key/value pair, a nested drop, or a Stub for an unidentified callee. 11 are unverified. The test checks that every
+Of the 237 relocation fields, 149 resolve equal: mostly _rjem_sdallocx through the GOT, _Unwind_Resume and
+panic_in_cleanup. 74 differ: they are callees whose compiled body is a stand-in, such as dying_next for a stand-in
+key/value pair, a nested drop, or a Stub for an unidentified callee. 14 are unverified. The test checks that every
 PLT32 callee field lands on the start of a complete FDE, or on the _Unwind_Resume stub at 0x63f0a50.
 
 Not registered, but listed in windows.json under rejected:
 - 40 windows that also match were registered first by other packets. They add no credit here. The packets are
   harness-rematch-05, foundation-tagged-buffers, rust-core-p02 state drops and decoders, info-api replies and
   rust-core-drop-glue.
-- 3 windows of 1458 B (0x230b5f0, 0x51c32d0, 0x5b1eb10) fail the one-destination-per-callee rule (see Method, step 4).
-
 Method
 ------
 
@@ -45,8 +46,11 @@ Method
 3. pack.py runs tools/relmatch.py over the objects and keeps the windows listed in select.json: hits of 16 B or
    more on my list. It records bodies.bin, bodies.json and windows.json, and writes the shard
    research/byte-windows/dep-rust-core-p03-drops.json and the evidence pins.
-4. It rejects any window in which one compiled callee symbol resolves to two different target addresses. That
-   rule drops 3 windows: 0x230b5f0, 0x51c32d0 and 0x5b1eb10, 1458 B each.
+4. It rejects any window in which one compiled callee resolves to two different target addresses. A callee is keyed
+   by its symbol, or by its name when the symbol is local and unnamed. (Until 2026-12-18 unnamed local callees were
+   lumped under one empty key, which wrongly rejected 0x230b5f0, 0x51c32d0 and 0x5b1eb10. Their earlier stand-in,
+   t230b5f0_R0, also used three distinct K/V types for maps the target drops through one dying_next; it is replaced
+   by t230b5f0_R0S, which uses one K/V pair for the three outer maps and one for the nested ones.)
 
 Limits: read before reusing
 ---------------------------
