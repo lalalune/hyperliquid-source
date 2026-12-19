@@ -284,6 +284,37 @@ def test_subclass_counter_and_bad_prepare_refuse_before_zeroing():
         assert holder["ready"] == 0
 
 
+def test_exact_shapes_refuse_before_guard():
+    class SubDict(dict):
+        pass
+    element = make_element("a")
+    collection = {"field_0x00": 1, "first": [element], "second": []}
+    cases = [
+        (SubDict(counter=0, ready=0), collection, []),
+        (make_holder(), SubDict(collection), []),
+        (make_holder(),
+         {"field_0x00": 1, "first": "a", "second": []}, []),
+        (make_holder(),
+         {"field_0x00": 1, "first": [element], "second": ()}, []),
+        (make_holder(),
+         {"field_0x00": 2, "first": [element, ["not-a-dict"]],
+          "second": []}, []),
+        (make_holder(), collection, ()),
+    ]
+    for holder, coll, log in cases:
+        calls = []
+        try:
+            element_prepare(holder, coll,
+                            lambda e: calls.append(e),
+                            guard_log=log)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad shape accepted: %r" % (coll,))
+        assert calls == []
+        assert "zeroed_0xa88" not in element
+
+
 def _main():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]
@@ -296,3 +327,4 @@ def _main():
 
 if __name__ == "__main__":
     raise SystemExit(_main())
+
