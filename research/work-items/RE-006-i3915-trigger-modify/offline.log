@@ -1,0 +1,27 @@
+== fault: limit and trigger orders replace each other without always (src/exchange/src/perp_modify.rs)
+81 of 530 operations differ
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.03s
+== fault: stored orders not looked up (src/exchange/src/perp_modify.rs)
+82 of 530 operations differ
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.02s
+== fault: client-ID tracker not pointed at a stored order (src/exchange/src/perp_trigger_store.rs)
+180 of 530 operations differ
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.02s
+== fault: client-ID entry removed even when it names a newer order (src/exchange/src/perp_trigger_store.rs)
+2 of 530 operations differ
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.02s
+== fault: open-order cap not checked (src/exchange/src/perp_trigger_store.rs)
+6 of 530 operations differ
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.03s
+== fault: a refused trigger order keeps its ID (src/exchange/src/perp_trigger_store.rs)
+6 of 530 operations differ
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.02s
+== fault: the size option kept for a zero size (src/exchange/src/perp_trigger_store.rs)
+13 of 530 operations differ
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.02s
+== restored
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+== cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml (all targets)
+51 test binaries, 255 tests passed, 0 failed
+== cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test modify --test perp_orders
+test result: ok. 181 passed (lib); ok. 1 passed (modify); ok. 7 passed (perp_orders)

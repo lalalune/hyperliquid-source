@@ -1,5 +1,5 @@
-//! Replace a resting perpetual order (`modify` of node #115, `0x555d440` and
-//! its twin `0x555f0d0`, perpetual arm).
+//! Replace a resting or stored perpetual order (`modify` of node #115,
+//! `0x555d440` and its twin `0x555f0d0`, perpetual arm).
 //!
 //! Observed by running `0x555d440` whole in `tools/x86_115.py`
 //! (RE-006-i3915-modify-whole-call): the new order is converted first
@@ -7,6 +7,11 @@
 //! market (`0x58f9900`), removed with reason 2 (`0x58e2a80`), and the new order
 //! is placed through `0x5593810` -> `0x559c760` -> `0x58fc770`. A failed
 //! placement leaves the old order removed.
+//!
+//! Trigger orders (RE-006-i3915-trigger-modify): the lookup also finds the
+//! user's stored trigger orders. Without `always` a limit order replaces only
+//! a limit order and a trigger order only a trigger order; with `always`
+//! either replaces either. A trigger order is kept, not placed in the book.
 use crate::{
     orchestrator::Exchange,
     perp_order_ids::PerpInsertion,
@@ -14,6 +19,8 @@ use crate::{
     perp_remainder::{PerpExecution, PerpExecutionContext},
     perp_rest_risk::{RestCancelError, RestOverflow},
     perp_retry::MatchAccounts,
+    perp_stored_status::PerpTriggerRule,
+    perp_trigger_cleanup::PerpStoredRemoval,
     placement::PlacementRequest,
     trading::{OrderError, PerpOrder, PreparedType},
     Address,
@@ -24,8 +31,9 @@ use node115_orderbook::OrderRecord;
 /// No resting order of the user has this ID (or client ID) in the book of
 /// the new order's market.
 pub const MODIFY_NOT_FOUND: u16 = 0x3b;
-/// The old order differs in side or reduce-only, or the new order's time in
-/// force is neither ALO nor GTC.
+/// The old order differs in side or reduce-only, or (without `always`) the
+/// new order is neither an ALO or GTC limit order replacing a limit order nor
+/// a trigger order replacing a trigger order.
 pub const MODIFY_NOT_ALLOWED: u16 = 0x3c;
 /// The placement returned `0xc8`; the old order stays removed.
 pub const MODIFY_NOT_PLACED: u16 = 0x3d;
@@ -56,7 +64,7 @@ pub enum PerpModifyError {
     Placement(OrderError),
     /// The removal of a found order failed. Not reached by #115 state.
     Cancel(RestCancelError),
-    /// Linked orders, builder fees and trigger orders are not reconstructed.
+    /// Linked orders, builder fees and trailing orders are not reconstructed.
     Unsupported(&'static str),
 }
 
@@ -73,11 +81,42 @@ impl PerpModifyError {
     }
 }
 
+/// The order a modification replaces.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ModifyOld {
+    /// A limit order resting in the book.
+    Resting(u64),
+    /// A stored (untriggered) trigger order of the user.
+    Stored(u64),
+}
+
+impl ModifyOld {
+    pub fn oid(self) -> u64 {
+        match self {
+            Self::Resting(oid) | Self::Stored(oid) => oid,
+        }
+    }
+}
+
+#[derive(Debug)]
+pub enum ModifyRemoved {
+    Resting(OrderRecord),
+    Stored(PerpStoredRemoval),
+}
+
+#[derive(Debug)]
+pub enum ModifyPlaced {
+    /// A limit order, executed against the book.
+    Resting(PerpExecution),
+    /// A trigger order, stored under this order ID.
+    Stored(u64),
+}
+
 #[derive(Debug)]
 pub struct PerpModified {
     /// The removed order. `None` when `always` placed without one.
-    pub removed: Option<OrderRecord>,
-    pub execution: PerpExecution,
+    pub removed: Option<ModifyRemoved>,
+    pub placed: ModifyPlaced,
 }
 
 impl Exchange {
@@ -90,52 +129,75 @@ impl Exchange {
         target: ModifyTarget,
         order: &mut PerpOrder,
         always: bool,
-    ) -> Result<Option<u64>, PerpModifyError> {
-        if matches!(order.order_type, PreparedType::Trigger { .. }) {
-            return Err(PerpModifyError::Unsupported(
-                "trigger orders are not implemented",
-            ));
-        }
+    ) -> Result<Option<ModifyOld>, PerpModifyError> {
         let book = self.perp_books.get(&order.asset);
-        let old = book.and_then(|book| match target {
-            ModifyTarget::Oid(oid) => book.get_order(oid).filter(|o| o.user == *user),
-            ModifyTarget::Client(cloid) => book.get_order_by_cloid(user, cloid),
-        });
-        let Some(old) = old else {
-            return if always {
-                Ok(None)
-            } else {
-                Err(PerpModifyError::NotFound)
-            };
+        // An order ID, or the order the book's client-ID tracker names; the
+        // tracker also holds stored orders. The book is searched first, then
+        // the user's stored orders.
+        let oid = match target {
+            ModifyTarget::Oid(oid) => Some(oid),
+            ModifyTarget::Client(cloid) => book.and_then(|book| book.cloid_oid(user, cloid)),
         };
-        if old.parent_oid.is_some() || old.peer_oid.is_some() || !old.child_oids.is_empty() {
+        let resting = oid.and_then(|oid| book?.get_order(oid).filter(|o| o.user == *user));
+        let stored = oid.and_then(|oid| self.perp_stored_order(order.asset, user, oid));
+        let (old, linked, builder, side, reduce_only) = match (resting, stored) {
+            (Some(o), _) => (
+                ModifyOld::Resting(o.oid),
+                o.parent_oid.is_some() || o.peer_oid.is_some() || !o.child_oids.is_empty(),
+                o.builder.is_some(),
+                o.side,
+                o.reduce_only,
+            ),
+            (None, Some(s)) => {
+                if matches!(s.rule, PerpTriggerRule::Trailing { .. }) {
+                    return Err(PerpModifyError::Unsupported(
+                        "modifying a trailing order is not implemented",
+                    ));
+                }
+                (
+                    ModifyOld::Stored(s.order.oid),
+                    s.parent_oid.is_some() || s.peer_oid.is_some() || !s.child_oids.is_empty(),
+                    s.order.builder.is_some(),
+                    s.order.side,
+                    s.order.reduce_only,
+                )
+            }
+            (None, None) => {
+                return if always {
+                    Ok(None)
+                } else {
+                    Err(PerpModifyError::NotFound)
+                };
+            }
+        };
+        if linked {
             return Err(PerpModifyError::Unsupported(
                 "modifying a linked order is not implemented",
             ));
         }
-        if old.builder.is_some() {
+        if builder {
             return Err(PerpModifyError::Unsupported(
                 "builder fees on orders are not implemented",
             ));
         }
-        if old.side != order.side || old.reduce_only != order.reduce_only {
+        if side != order.side || reduce_only != order.reduce_only {
             return Err(PerpModifyError::NotAllowed);
         }
         if !always {
             // ALO stays ALO and GTC becomes ALO; IOC and both market kinds
-            // are refused. With `always` the time in force is kept.
-            order.order_type = match order.order_type {
-                PreparedType::Limit(ALO | GTC) => PreparedType::Limit(ALO),
-                PreparedType::Limit(_) => return Err(PerpModifyError::NotAllowed),
-                PreparedType::Trigger { .. } => unreachable!(),
+            // are refused. A trigger order replaces only a trigger order.
+            order.order_type = match (old, order.order_type) {
+                (ModifyOld::Resting(_), PreparedType::Limit(ALO | GTC)) => PreparedType::Limit(ALO),
+                (ModifyOld::Stored(_), trigger @ PreparedType::Trigger { .. }) => trigger,
+                _ => return Err(PerpModifyError::NotAllowed),
             };
         }
-        Ok(Some(old.oid))
+        Ok(Some(old))
     }
 
-    /// `modify` of one resting perpetual order: convert the 56-byte row,
-    /// find and check the old order, remove it, place the new one with a
-    /// priority bid of 0.
+    /// `modify` of one perpetual order: convert the 56-byte row, find and
+    /// check the old order, remove it, then place the new limit order with a
+    /// priority bid of 0 or store the new trigger order.
     pub fn modify_perp_limit(
         &mut self,
         target: ModifyTarget,
@@ -150,164 +212,52 @@ impl Exchange {
         let mut order = self
             .prepare_perp_order(row, inputs.context)
             .map_err(PerpModifyError::Order)?;
-        if matches!(order.order_type, PreparedType::Trigger { .. }) {
-            return Err(PerpModifyError::Unsupported(
-                "trigger orders are not implemented",
-            ));
-        }
         let old = self.perp_modify_target(&user, target, &mut order, always)?;
         let asset: PerpAsset = order.asset;
         let removed = match old {
-            Some(oid) => Some(
+            Some(ModifyOld::Resting(oid)) => Some(ModifyRemoved::Resting(
                 self.cancel_perp_rest(asset, &user, oid, sink, &mut report)
                     .map_err(PerpModifyError::Cancel)?,
-            ),
+            )),
+            Some(ModifyOld::Stored(oid)) => Some(ModifyRemoved::Stored(
+                self.remove_perp_stored(asset, &user, oid, 2)
+                    .map_err(PerpModifyError::Placement)?
+                    .expect("found by the lookup"),
+            )),
             None => None,
         };
-        let request = PlacementRequest {
-            index: 0,
-            user,
-            order: &order,
-            builder: None,
-            bid: 0,
-        };
-        let placed = self.execute_perp_limit(&request, inputs, execution, sink, report);
-        let error = match placed {
-            Ok(PerpInsertion::Ready(execution)) => return Ok(PerpModified { removed, execution }),
-            Ok(PerpInsertion::Rejected { error, .. }) | Err(error) => error,
+        let error = if matches!(order.order_type, PreparedType::Trigger { .. }) {
+            match self.store_perp_trigger(user, &order, inputs.context.now) {
+                Ok(oid) => {
+                    return Ok(PerpModified {
+                        removed,
+                        placed: ModifyPlaced::Stored(oid),
+                    })
+                }
+                Err(error) => error,
+            }
+        } else {
+            let request = PlacementRequest {
+                index: 0,
+                user,
+                order: &order,
+                builder: None,
+                bid: 0,
+            };
+            match self.execute_perp_limit(&request, inputs, execution, sink, report) {
+                Ok(PerpInsertion::Ready(execution)) => {
+                    return Ok(PerpModified {
+                        removed,
+                        placed: ModifyPlaced::Resting(execution),
+                    })
+                }
+                Ok(PerpInsertion::Rejected { error, .. }) | Err(error) => error,
+            }
         };
         Err(if error.status() == Some(MARKET) {
             PerpModifyError::NotPlaced(error)
         } else {
             PerpModifyError::Placement(error)
         })
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::{
-        clock::ExchangeTime,
-        orchestrator::PerpDexClearinghouse,
-        trading::{OrderContext, OrderRisk},
-    };
-    use action_dispatch::accounts::AccountState;
-    use dex_registry::schema::DexMetadata;
-    use node115_assets::{NoopOverflowSink, Pdi, PerpAssetMeta, PerpMeta, Px, Side, Sz};
-    use node115_orderbook::{tif_name_codec::Tif, InsertOrderRequest, UnboundedRiskOracle};
-
-    fn trigger_row(price: u64, lots: u64) -> [u8; 56] {
-        let mut row = [0u8; 56];
-        row[0..8].copy_from_slice(&(price * 10_000).to_le_bytes());
-        row[8] = 0; // limit trigger
-        row[9] = 0; // trigger kind (not 2 = limit)
-        row[16..24].copy_from_slice(&(price * 10_000).to_le_bytes());
-        row[24..32].copy_from_slice(&(lots * 1_000_000).to_le_bytes());
-        row[32..36].copy_from_slice(&0u32.to_le_bytes());
-        row[53] = 1; // is_buy = true -> Side::Bid
-        row
-    }
-
-    #[test]
-    fn modify_always_with_trigger_order_rejects_without_cancelling_resting_order() {
-        let asset = PerpAsset(0);
-        let user = [0x11; 20];
-        let mut ex = Exchange::new();
-        let house = PerpDexClearinghouse {
-            perp_meta: PerpMeta::new(
-                Pdi(0),
-                vec![PerpAssetMeta {
-                    name: "ABC".into(),
-                    sz_decimals: 2,
-                    max_leverage: 25,
-                }],
-            ),
-            oracle_prices: vec![50_000],
-            ..Default::default()
-        };
-        ex.dex_registry
-            .register_main(
-                DexMetadata::Main {
-                    asset_to_recent_oi: vec![],
-                    override_max_oi_per_second: vec![],
-                    reset_recent_oi_bucket_guard: Default::default(),
-                    assets_at_open_interest_cap: Default::default(),
-                },
-                house,
-            )
-            .unwrap();
-        ex.perp_books
-            .entry_or_default(asset)
-            .insert_order(
-                InsertOrderRequest {
-                    oid: 100,
-                    user,
-                    side: Side::Bid,
-                    limit_px: Px(50_000),
-                    sz: Sz(10),
-                    tif: Tif::Gtc,
-                    reduce_only: false,
-                    timestamp: 0,
-                    cloid: None,
-                    builder: None,
-                },
-                &mut UnboundedRiskOracle::default(),
-                &mut NoopOverflowSink,
-            )
-            .unwrap();
-
-        let now = ExchangeTime::from_words([0xf6401a, 25, 0]).unwrap();
-        let context = OrderContext {
-            user,
-            markets: [(
-                asset,
-                OrderRisk {
-                    first_tier_leverage: Some(25),
-                    account_gate: None,
-                },
-            )]
-            .into(),
-            band: 0.25,
-            account_mode: 0,
-            now,
-            activation_time: now,
-            counter: 1,
-            activation_counter: 1,
-            base_counter: 1,
-        };
-        let row = trigger_row(50_000, 10);
-        let mut accounts = AccountState::default();
-        let builders = Default::default();
-        let inputs = PerpPretrade {
-            context: &context,
-            priority_alo: false,
-            risk_flag: false,
-        };
-        let execution = PerpExecutionContext {
-            accounts: &mut accounts,
-            mode: 0,
-            maker_builders: &builders,
-        };
-
-        let err = ex
-            .modify_perp_limit(
-                ModifyTarget::Oid(100),
-                &row,
-                true,
-                inputs,
-                execution,
-                &mut NoopOverflowSink,
-                |_| {},
-            )
-            .unwrap_err();
-        assert_eq!(
-            err,
-            PerpModifyError::Unsupported("trigger orders are not implemented")
-        );
-        assert!(
-            ex.perp_books.get(&asset).unwrap().get_order(100).is_some(),
-            "resting order must remain on the book when trigger modify is rejected"
-        );
     }
 }

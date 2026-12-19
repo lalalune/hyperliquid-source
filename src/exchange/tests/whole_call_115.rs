@@ -25,6 +25,7 @@ use exchange::{
     perp_removal::PerpRemoval,
     perp_rest_risk::RestCancelError,
     perp_status::PerpOrderStatus,
+    perp_stored_status::{PerpStoredStatus, PerpTriggerRule},
     perp_trade_limits::TradeTier,
     placement::PlacementRequest,
     trading::{OrderContext, OrderError, OrderRisk, PreparedOrder, PreparedType},
@@ -36,6 +37,9 @@ const VECTORS: &str = include_str!("data/whole_call_115.tsv");
 /// Whole calls of `modify` (0x555d440) from
 /// `research/work-items/RE-006-i3915-modify-whole-call/verify.py`.
 const MODIFY_VECTORS: &str = include_str!("data/modify_call_115.tsv");
+/// `modify` and cancel with trigger orders, from
+/// `research/work-items/RE-006-i3915-trigger-modify/verify.py`.
+const TRIGGER_VECTORS: &str = include_str!("data/modify_trigger_115.tsv");
 const ASSET: PerpAsset = PerpAsset(0);
 const EPOCH_DAY: u32 = 0xf6401a;
 
@@ -78,6 +82,30 @@ fn change(record: &Record) -> String {
         .map(|b| b.map_or("..".into(), |v| format!("{v:02x}")))
         .collect();
     format!("change {text}")
+}
+
+/// A closed stored (trigger) order: the fields of `status`, the TIF byte 5
+/// (none), then its condition text and trigger price.
+fn stored_status(s: &PerpStoredStatus) -> String {
+    format!(
+        "status {} {} {} {} {} {} {:016x} {:016x} {:016x} {} {} {} {} 5 {} | {} {:016x}",
+        name(&s.user),
+        s.symbol,
+        s.description,
+        s.oid,
+        s.timestamp,
+        clock(s.time),
+        s.price.to_bits(),
+        s.size.to_bits(),
+        s.size.to_bits(),
+        s.side.as_u8(),
+        u8::from(s.unspecified),
+        u8::from(s.reduce_only),
+        client(s.client_id),
+        s.status,
+        s.condition,
+        s.trigger_price.to_bits(),
+    )
 }
 
 /// A closed order's code, or the outcome of an incoming order: 0 and the
@@ -247,8 +275,19 @@ impl Replay {
                 // The 56-byte order lane: prices in units of 10^-8, sizes of
                 // 10^-8 coins (`perp_ledger::row` in src/hl-node).
                 let mut row = [0u8; 56];
-                row[0] = int(6) as u8;
-                row[9] = 2;
+                match f[6].strip_prefix('t') {
+                    // A trigger order: trigger price at +0, market byte, kind.
+                    Some(spec) => {
+                        let v: Vec<u64> = spec.split('/').map(|v| v.parse().unwrap()).collect();
+                        row[0..8].copy_from_slice(&(v[0] * 10_000).to_le_bytes());
+                        row[8] = v[1] as u8;
+                        row[9] = v[2] as u8;
+                    }
+                    None => {
+                        row[0] = int(6) as u8;
+                        row[9] = 2;
+                    }
+                }
                 row[16..24].copy_from_slice(&(int(4) * 10_000).to_le_bytes());
                 row[24..32].copy_from_slice(&(int(5) * 1_000_000).to_le_bytes());
                 if f[8] != "-" {
@@ -274,6 +313,11 @@ impl Replay {
                     }),
                 };
                 self.place(user(f[1]), &order, int(8) as u32)
+            }
+            // Set the open-order count of a user (exchange +0x968 on #115).
+            "opened" => {
+                self.ex.open_orders.counts.insert(user(f[1]), int(2));
+                return vec![];
             }
             other => panic!("operation {other}"),
         };
@@ -320,8 +364,24 @@ impl Replay {
             }
             // 0x58e034d joins the missing-order exit at 0x58e055e when the
             // owner differs. Both return zero.
+            // 0x58e0280 then looks in the owner's stored orders.
             Err(RestCancelError::Book(CancelError::NotFound | CancelError::WrongOwner)) => {
-                vec!["reply cancel 0".into()]
+                match self.ex.remove_perp_stored(ASSET, &who, oid, 2) {
+                    Ok(Some(removal)) => {
+                        let house = &self
+                            .ex
+                            .dex_registry
+                            .get(registry::Pdi(0))
+                            .unwrap()
+                            .clearinghouse;
+                        let closed = removal
+                            .describe(&house.perp_meta, ASSET, self.context.now)
+                            .unwrap();
+                        vec!["reply cancel 2".into(), stored_status(&closed)]
+                    }
+                    Ok(None) => vec!["reply cancel 0".into()],
+                    Err(e) => vec![format!("rust error {e:?}")],
+                }
             }
             Err(e) => vec![format!("rust error {e:?}")],
         }
@@ -599,16 +659,8 @@ impl Replay {
                         out.push(line);
                     }
                 }
-                let mut clients: Vec<_> = rows
-                    .iter()
-                    .filter_map(|r| r.cloid.map(|c| (r.user, c)))
-                    .filter_map(|(who, c)| {
-                        book.get_order_by_cloid(&who, c).map(|o| (who, c, o.oid))
-                    })
-                    .collect();
-                clients.sort();
-                clients.dedup();
-                for (who, c, oid) in clients {
+                // The tracker names resting and stored orders.
+                for ((who, c), oid) in book.cloid_entries() {
                     out.push(format!("client {} {} {oid}", name(&who), hex(&c)));
                 }
                 for (who, queue) in &queues {
@@ -617,6 +669,29 @@ impl Replay {
                         out.push(format!("reduce {} {}", name(who), oids.join(",")));
                     }
                 }
+            }
+        }
+        // Stored trigger orders by owner address, then order ID.
+        for ((asset, who), orders) in &self.ex.open_orders.perp_stored {
+            assert_eq!(*asset, ASSET);
+            for (oid, s) in orders {
+                let PerpTriggerRule::Fixed { condition, unspecified } = s.rule else {
+                    panic!("trailing order");
+                };
+                let o = &s.order;
+                out.push(format!(
+                    "trigger {} {oid} {} {} {} {} {} {} {} {} {}",
+                    name(who),
+                    o.side.as_u8(),
+                    o.limit_px.0,
+                    if unspecified { "-".into() } else { o.sz.0.to_string() },
+                    condition.trigger_px.0,
+                    u8::from(condition.is_market),
+                    condition.tpsl as u8,
+                    o.timestamp,
+                    u8::from(o.reduce_only),
+                    client(o.cloid),
+                ));
             }
         }
         let house = &self
@@ -772,6 +847,48 @@ fn edited_modify_vectors_are_detected() {
             .map(|(i, l)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() })
             .collect();
         assert_ne!(edited[row], MODIFY_VECTORS.lines().nth(row).unwrap(), "{line}");
+        let (_, failed) = differences(&(edited.join("\n") + "\n"));
+        assert_eq!(failed.len(), 1, "{line}: {failed:?}");
+    }
+}
+
+#[test]
+fn rust_trigger_modify_matches_target_call_for_call() {
+    let (operations, failed) = differences(TRIGGER_VECTORS);
+    assert!(operations > 0);
+    assert!(
+        failed.is_empty(),
+        "{} of {operations} operations differ\n{}",
+        failed.len(),
+        failed.join("\n")
+    );
+}
+
+/// Each edit of a committed trigger line must make its operation differ.
+#[test]
+fn edited_trigger_vectors_are_detected() {
+    let edits: [(&str, &str, &str); 5] = [
+        // A limit order cannot replace a stored trigger order without `always`.
+        ("reply modify 0x3c", "0x3c", "0x1a2"),
+        // The stored order's trigger price, kind and size option.
+        ("trigger A 101 1 50000 1000 49000 0 0", " 49000 0 0", " 49000 0 1"),
+        ("trigger A 104 1 50000 - 49000", " - ", " 0 "),
+        // The client-ID tracker names the newest order with the ID.
+        ("client A 07070707070707070707070707070701 101", " 101", " 100"),
+        // The condition text of a cancelled stored order.
+        ("status A ABC Stop Market 100", "Price below", "Price above"),
+    ];
+    for (line, from, to) in edits {
+        let row = TRIGGER_VECTORS
+            .lines()
+            .position(|l| l.starts_with(line))
+            .expect(line);
+        let edited: Vec<String> = TRIGGER_VECTORS
+            .lines()
+            .enumerate()
+            .map(|(i, l)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() })
+            .collect();
+        assert_ne!(edited[row], TRIGGER_VECTORS.lines().nth(row).unwrap(), "{line}");
         let (_, failed) = differences(&(edited.join("\n") + "\n"));
         assert_eq!(failed.len(), 1, "{line}: {failed:?}");
     }

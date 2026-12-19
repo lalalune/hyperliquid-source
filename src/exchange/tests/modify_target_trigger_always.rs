@@ -62,7 +62,7 @@ fn spot_modify_target_rejects_trigger_orders_when_always_is_true() {
 }
 
 #[test]
-fn perp_modify_target_rejects_trigger_order_when_missing_and_always_is_true() {
+fn perp_modify_target_places_trigger_order_when_missing_and_always_is_true() {
     let user = [0x22; 20];
     let ex = Exchange::new();
     let mut trigger = PerpOrder {
@@ -79,10 +79,15 @@ fn perp_modify_target_rejects_trigger_order_when_missing_and_always_is_true() {
         client_id: None,
     };
 
+    // Node #115 places a trigger order with `always` and no old order
+    // (RE-006-i3915-trigger-modify, scenario limit_to_trigger); without
+    // `always` the missing order is 0x3b.
     assert_eq!(
         ex.perp_modify_target(&user, ModifyTarget::Oid(999), &mut trigger, true),
-        Err(PerpModifyError::Unsupported(
-            "trigger orders are not implemented"
-        ))
+        Ok(None)
+    );
+    assert_eq!(
+        ex.perp_modify_target(&user, ModifyTarget::Oid(999), &mut trigger, false),
+        Err(PerpModifyError::NotFound)
     );
 }
