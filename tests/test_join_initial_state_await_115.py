@@ -81,5 +81,28 @@ class JoinInitialStateAwaitTests(unittest.TestCase):
         self._rejects(self._patch(0x605fe1, b'R'))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_pinned_tables_read_only(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x2b41b96] = '00'
+        with self.assertRaises(TypeError):
+            packet.STRINGS[0x60601e] = b'x'
+        with self.assertRaises(TypeError):
+            packet.LOCATIONS[0x6447158] = ('x', 1, 1)
+
+    def test_location_exact_qwords(self):
+        with self.assertRaisesRegex(ValueError, 'exact qword'):
+            packet.location(b'', {}, True)
+        with self.assertRaisesRegex(ValueError, 'exact qword'):
+            packet.location(b'', {0x6447158: True}, 0x6447158)
+        with self.assertRaisesRegex(ValueError, 'exact qword'):
+            packet.location(b'', {0x6447158: float(0x442e9e)}, 0x6447158)
+
+    def test_call_census_exact_targets(self):
+        for targets in ((), (packet.AWAIT_FN, packet.AWAIT_FN), (True,), (float(packet.SPAWN),)):
+            with self.assertRaisesRegex(ValueError, 'call target'):
+                packet.call_census(b'', targets)
+
+
 if __name__ == '__main__':
     unittest.main()

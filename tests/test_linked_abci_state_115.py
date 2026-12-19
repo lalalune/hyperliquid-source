@@ -78,5 +78,19 @@ class LinkedAbciStateTests(unittest.TestCase):
         self._rejects(self._patch(0x64aa248 + 16, b'\xca'))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_pinned_tables_read_only(self):
+        for table, key in ((packet.LABELS, 'freeze'), (packet.STRINGS, 0x929ae3),
+                           (packet.TEMPLATES, 0x448b77), (packet.LOCATIONS, 0x64aa230),
+                           (packet.SLOTS, 0x64e4f30), (packet.FIXED, 0x5485faa)):
+            with self.assertRaises(TypeError):
+                table[key] = None
+
+    def test_location_exact_qword(self):
+        for va in (True, float(0x64aa230), -1, (1 << 64) - 8):
+            with self.assertRaisesRegex(ValueError, 'exact qword'):
+                packet.location(b'', va)
+
+
 if __name__ == '__main__':
     unittest.main()
