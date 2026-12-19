@@ -1,0 +1,17 @@
+[package]
+name = "csigner_pair_debug"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+[[bin]]
+name = "csgpair"
+path = "src/main.rs"
+
+[workspace]
+[dependencies]
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

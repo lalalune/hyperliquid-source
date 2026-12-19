@@ -1,0 +1,41 @@
+$ python3 research/work-items/RE-009-node115-abci-dependency-copies/check.py   (before the registry change)
+0x24a7460 copy of 0x1608320, 19 B: equivalent; source dep-rust-core-01.json serialization dependency=rust-core; copy fp-abci.json abci dependency=None MISMATCH
+0x5615af0 copy of 0x1608320, 19 B: equivalent; source dep-rust-core-01.json serialization dependency=rust-core; copy fp-abci.json abci dependency=None MISMATCH
+0x2930210 copy of 0x1892ee0, 202 B: equivalent; source dep-rust-core-02.json foundation dependency=rust-core; copy fp-abci.json abci dependency=None MISMATCH
+0x2930b30 copy of 0x1892ee0, 202 B: equivalent; source dep-rust-core-02.json foundation dependency=rust-core; copy fp-abci.json abci dependency=None MISMATCH
+0x3d95590 copy of 0x23128d0, 316 B: equivalent; source storage-a-root-release.json storage dependency=rust-core; copy fp-abci.json abci dependency=None MISMATCH
+    call 0x41d4490 ~ 0x23378b0 (listed copy pair)
+    call 0x3d95590 ~ 0x23128d0 (recursive call to a listed copy of the source)
+    call 0x3d95590 ~ 0x23128d0 (recursive call to a listed copy of the source)
+0x41c70d0 copy of 0x23128d0, 316 B: equivalent; source storage-a-root-release.json storage dependency=rust-core; copy fp-abci.json abci dependency=None MISMATCH
+    call 0x41d4490 ~ 0x23378b0 (listed copy pair)
+    call 0x3d95590 ~ 0x23128d0 (recursive call to a listed copy of the source)
+    call 0x3d95590 ~ 0x23128d0 (recursive call to a listed copy of the source)
+0x5b16ef0 copy of 0x562c460, 261 B: equivalent; source fp-abci.json abci dependency=rust-core; copy fp-abci.json abci dependency=None MISMATCH
+0x41d4490 copy of 0x23378b0, 348 B: equivalent; source fp-storage.json storage dependency=rust-std; copy fp-abci.json abci dependency=None MISMATCH
+    lea 0x64820e0 ~ 0x642d4a8 (equal .data.rel.ro bytes 000000000000000021000000000000001700000000000000)
+    call 0x41c6ff0 ~ 0x2308f50 (listed copy pair)
+callee 0x41c6ff0 copy of 0x2308f50, 209 B: equivalent
+pairs 8, bytes 1683, failures 8
+exit 1
+
+$ python3 research/work-items/RE-009-node115-abci-dependency-copies/check.py   (after setting dependency on the 8 fp-abci windows)
+0x24a7460 copy of 0x1608320, 19 B: equivalent; source dep-rust-core-01.json serialization dependency=rust-core; copy fp-abci.json abci dependency=rust-core
+0x5615af0 copy of 0x1608320, 19 B: equivalent; source dep-rust-core-01.json serialization dependency=rust-core; copy fp-abci.json abci dependency=rust-core
+0x2930210 copy of 0x1892ee0, 202 B: equivalent; source dep-rust-core-02.json foundation dependency=rust-core; copy fp-abci.json abci dependency=rust-core
+0x2930b30 copy of 0x1892ee0, 202 B: equivalent; source dep-rust-core-02.json foundation dependency=rust-core; copy fp-abci.json abci dependency=rust-core
+0x3d95590 copy of 0x23128d0, 316 B: equivalent; source storage-a-root-release.json storage dependency=rust-core; copy fp-abci.json abci dependency=rust-core
+    call 0x41d4490 ~ 0x23378b0 (listed copy pair)
+    call 0x3d95590 ~ 0x23128d0 (recursive call to a listed copy of the source)
+    call 0x3d95590 ~ 0x23128d0 (recursive call to a listed copy of the source)
+0x41c70d0 copy of 0x23128d0, 316 B: equivalent; source storage-a-root-release.json storage dependency=rust-core; copy fp-abci.json abci dependency=rust-core
+    call 0x41d4490 ~ 0x23378b0 (listed copy pair)
+    call 0x3d95590 ~ 0x23128d0 (recursive call to a listed copy of the source)
+    call 0x3d95590 ~ 0x23128d0 (recursive call to a listed copy of the source)
+0x5b16ef0 copy of 0x562c460, 261 B: equivalent; source fp-abci.json abci dependency=rust-core; copy fp-abci.json abci dependency=rust-core
+0x41d4490 copy of 0x23378b0, 348 B: equivalent; source fp-storage.json storage dependency=rust-std; copy fp-abci.json abci dependency=rust-std
+    lea 0x64820e0 ~ 0x642d4a8 (equal .data.rel.ro bytes 000000000000000021000000000000001700000000000000)
+    call 0x41c6ff0 ~ 0x2308f50 (listed copy pair)
+callee 0x41c6ff0 copy of 0x2308f50, 209 B: equivalent
+pairs 8, bytes 1683, failures 0
+exit 0

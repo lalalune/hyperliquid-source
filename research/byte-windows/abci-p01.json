@@ -1227,6 +1227,426 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-abci-ovfield-282eef0",
+      "component": "foundation",
+      "target": "node115",
+      "start": 42135280,
+      "end": 42135373,
+      "label": "rmp-serde 1.3.0 Compound::serialize_field, newtype struct Time value, runtime key, owned Vec<u8> writer (0x282eef0)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "22cf8b9ab44f9335f60e330c7402a8d5a69a725edf3e842df32ffdff65952aee",
+      "boundary_basis": "Complete node #115 .text FDE body (93 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-abci-owned-vec-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-owned-vec-fields/bodies.bin",
+        "encoding": "binary",
+        "offset": 668,
+        "length": 93,
+        "body_sha256": "c8582ec1e151c1e5f0c6bd19072addf25d09505c87be6c22d0516c15f0b64779"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-owned-vec-fields/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-abci-ovfield-282f070",
+      "component": "foundation",
+      "target": "node115",
+      "start": 42135664,
+      "end": 42135912,
+      "label": "rmp-serde 1.3.0 Compound::serialize_field, u64 value, constant key bridge2_withdraw_fee, owned Vec<u8> writer (0x282f070)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "30475ea9096c867e4c6bd29f09e1a8def419911bdbe7be3b91bf15146afd0338",
+      "boundary_basis": "Complete node #115 .text FDE body (248 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-abci-owned-vec-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-owned-vec-fields/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 248,
+        "body_sha256": "bff01467c8c4c19a8281ad5d261c38c30cc51eccca39e92fff2717286c8eab40"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-owned-vec-fields/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates",
+      "prior_candidate": {
+        "id": "node115-xcopy-282f070",
+        "label": "exact copy of node115-volume-neighbours-44fcf60 (0x44fcf60); every callee and data referent is equivalent. Source window: serde SerializeStruct specialization, value type unresolved (0x44fcf60)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 42135664,
+        "end": 42135912,
+        "target_body_sha256": "30475ea9096c867e4c6bd29f09e1a8def419911bdbe7be3b91bf15146afd0338",
+        "source": {
+          "path": "research/work-items/RE-001-node115-volume-neighbours/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 248,
+          "body_sha256": "bff01467c8c4c19a8281ad5d261c38c30cc51eccca39e92fff2717286c8eab40"
+        },
+        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "pointer": [
+            "records",
+            779,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-abci-ovfield-282f170",
+      "component": "foundation",
+      "target": "node115",
+      "start": 42135920,
+      "end": 42136025,
+      "label": "rmp-serde 1.3.0 Compound::serialize_field, chrono NaiveDateTime value, runtime key, &mut FallibleWriter writer (0x282f170)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "41e415112fcbd9b864148c206fb7f0a99f2872a2407851878ecdf7579f5a0da0",
+      "boundary_basis": "Complete node #115 .text FDE body (105 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-abci-owned-vec-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-owned-vec-fields/bodies.bin",
+        "encoding": "binary",
+        "offset": 563,
+        "length": 105,
+        "body_sha256": "fb9bf572b7b99e98bf2aaa52b8e2cab4ebe31cd6c634204c9c00eabbb37a88ea"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-owned-vec-fields/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates",
+      "prior_candidate": {
+        "id": "node115-dcopy-282f170",
+        "label": "same compiled body as node115-state-reply-fields-4e0da40 (0x4e0da40), but 2 of 2 callee/data referents differ: +0x22 0x57cf860->0x25e8750, +0x44 0x5307510->0x227e960. Concrete type not established",
+        "component": "abci",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 42135920,
+        "end": 42136025,
+        "target_body_sha256": "41e415112fcbd9b864148c206fb7f0a99f2872a2407851878ecdf7579f5a0da0",
+        "source": {
+          "path": "research/work-items/RE-001-node115-state-reply-fields/bodies.bin",
+          "encoding": "binary",
+          "offset": 1533,
+          "length": 105,
+          "body_sha256": "fb9bf572b7b99e98bf2aaa52b8e2cab4ebe31cd6c634204c9c00eabbb37a88ea"
+        },
+        "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+          "pointer": [
+            "records",
+            1200,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-abci-ovfield-282fd60",
+      "component": "foundation",
+      "target": "node115",
+      "start": 42138976,
+      "end": 42139186,
+      "label": "rmp-serde 1.3.0 Compound::serialize_field, set value via collect_seq, constant key halted_assets, owned Vec<u8> writer (0x282fd60)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "21f80c8f2d978059e97cdf75d2d07bafceaf38c76b06139ba3bb005a386a1860",
+      "boundary_basis": "Complete node #115 .text FDE body (210 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-abci-owned-vec-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-owned-vec-fields/bodies.bin",
+        "encoding": "binary",
+        "offset": 248,
+        "length": 210,
+        "body_sha256": "5f36fa668852b1ead3f67f779dd85ed828e06f73f379c0a1ba6d9bb0f35cb1c8"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-owned-vec-fields/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates",
+      "prior_candidate": {
+        "id": "node115-xcopy-282fd60",
+        "label": "exact copy of node115-volume-neighbours-44f8df0 (0x44f8df0); every callee and data referent is equivalent. Source window: serde SerializeStruct specialization, value type unresolved (0x44f8df0)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 42138976,
+        "end": 42139186,
+        "target_body_sha256": "21f80c8f2d978059e97cdf75d2d07bafceaf38c76b06139ba3bb005a386a1860",
+        "source": {
+          "path": "research/work-items/RE-001-node115-volume-neighbours/bodies.bin",
+          "encoding": "binary",
+          "offset": 1279,
+          "length": 210,
+          "body_sha256": "5f36fa668852b1ead3f67f779dd85ed828e06f73f379c0a1ba6d9bb0f35cb1c8"
+        },
+        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "pointer": [
+            "records",
+            854,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-abci-ovfield-44fc140",
+      "component": "foundation",
+      "target": "node115",
+      "start": 72335680,
+      "end": 72335785,
+      "label": "rmp-serde 1.3.0 Compound::serialize_field, chrono NaiveDateTime value, runtime key, owned Vec<u8> writer (0x44fc140)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "caadd058ca700526c08941d14a8e26302de4f389562ceca56a3dd4f7d6446b00",
+      "boundary_basis": "Complete node #115 .text FDE body (105 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-abci-owned-vec-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-owned-vec-fields/bodies.bin",
+        "encoding": "binary",
+        "offset": 458,
+        "length": 105,
+        "body_sha256": "21c07f9e0c44807543bdb7dcd8cfc9a93b74e99bacc3fb64fae3782c26420f7b"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-owned-vec-fields/records.json",
+        "pointer": [
+          "records",
+          5,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-abci-ovfield-44fcaa0",
+      "component": "foundation",
+      "target": "node115",
+      "start": 72338080,
+      "end": 72338185,
+      "label": "rmp-serde 1.3.0 Compound::serialize_field, chrono NaiveDateTime value, runtime key, &mut FallibleWriter writer (0x44fcaa0)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "9a8764e232e40b9c9b9b294b35d7658d7752b935a69d73eae928693223509ec6",
+      "boundary_basis": "Complete node #115 .text FDE body (105 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-abci-owned-vec-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-owned-vec-fields/bodies.bin",
+        "encoding": "binary",
+        "offset": 563,
+        "length": 105,
+        "body_sha256": "fb9bf572b7b99e98bf2aaa52b8e2cab4ebe31cd6c634204c9c00eabbb37a88ea"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-owned-vec-fields/records.json",
+        "pointer": [
+          "records",
+          6,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates",
+      "prior_candidate": {
+        "id": "node115-dcopy-44fcaa0",
+        "label": "same compiled body as node115-state-reply-fields-4e0da40 (0x4e0da40), but 2 of 2 callee/data referents differ: +0x22 0x57cf860->0x41c6110, +0x44 0x5307510->0x41b0a80. Concrete type not established",
+        "component": "abci",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 72338080,
+        "end": 72338185,
+        "target_body_sha256": "9a8764e232e40b9c9b9b294b35d7658d7752b935a69d73eae928693223509ec6",
+        "source": {
+          "path": "research/work-items/RE-001-node115-state-reply-fields/bodies.bin",
+          "encoding": "binary",
+          "offset": 1533,
+          "length": 105,
+          "body_sha256": "fb9bf572b7b99e98bf2aaa52b8e2cab4ebe31cd6c634204c9c00eabbb37a88ea"
+        },
+        "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+          "pointer": [
+            "records",
+            1201,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-abci-ovfield-5b689c0",
+      "component": "foundation",
+      "target": "node115",
+      "start": 95848896,
+      "end": 95849106,
+      "label": "rmp-serde 1.3.0 Compound::serialize_field, set value via collect_seq, constant key halted_assets, owned Vec<u8> writer (0x5b689c0)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "29f6467b6f5b719d2f2d4bb72578008f2b4575192c2ae5fe456ff447c58913b0",
+      "boundary_basis": "Complete node #115 .text FDE body (210 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-abci-owned-vec-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-owned-vec-fields/bodies.bin",
+        "encoding": "binary",
+        "offset": 248,
+        "length": 210,
+        "body_sha256": "5f36fa668852b1ead3f67f779dd85ed828e06f73f379c0a1ba6d9bb0f35cb1c8"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-owned-vec-fields/records.json",
+        "pointer": [
+          "records",
+          9,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates",
+      "prior_candidate": {
+        "id": "node115-xcopy-5b689c0",
+        "label": "exact copy of node115-volume-neighbours-44f8df0 (0x44f8df0); every callee and data referent is equivalent. Source window: serde SerializeStruct specialization, value type unresolved (0x44f8df0)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 95848896,
+        "end": 95849106,
+        "target_body_sha256": "29f6467b6f5b719d2f2d4bb72578008f2b4575192c2ae5fe456ff447c58913b0",
+        "source": {
+          "path": "research/work-items/RE-001-node115-volume-neighbours/bodies.bin",
+          "encoding": "binary",
+          "offset": 1279,
+          "length": 210,
+          "body_sha256": "5f36fa668852b1ead3f67f779dd85ed828e06f73f379c0a1ba6d9bb0f35cb1c8"
+        },
+        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "pointer": [
+            "records",
+            856,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-abci-ovfield-5b699c0",
+      "component": "foundation",
+      "target": "node115",
+      "start": 95852992,
+      "end": 95853085,
+      "label": "rmp-serde 1.3.0 Compound::serialize_field, newtype struct Time value, runtime key, owned Vec<u8> writer (0x5b699c0)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "b896ef7b11cbb24b34ed769ef9b83672142a45689e2220854b15eb52be3ec2da",
+      "boundary_basis": "Complete node #115 .text FDE body (93 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-abci-owned-vec-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-owned-vec-fields/bodies.bin",
+        "encoding": "binary",
+        "offset": 668,
+        "length": 93,
+        "body_sha256": "c8582ec1e151c1e5f0c6bd19072addf25d09505c87be6c22d0516c15f0b64779"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-owned-vec-fields/records.json",
+        "pointer": [
+          "records",
+          10,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-abci-ovfield-5b6b390",
+      "component": "foundation",
+      "target": "node115",
+      "start": 95859600,
+      "end": 95859848,
+      "label": "rmp-serde 1.3.0 Compound::serialize_field, u64 value, constant key bridge2_withdraw_fee, owned Vec<u8> writer (0x5b6b390)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "e5fd9c7a054a0637208f68e3b5cbea640bf407d932fc8d88f86d482e1f57a262",
+      "boundary_basis": "Complete node #115 .text FDE body (248 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-abci-owned-vec-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-owned-vec-fields/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 248,
+        "body_sha256": "bff01467c8c4c19a8281ad5d261c38c30cc51eccca39e92fff2717286c8eab40"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-owned-vec-fields/records.json",
+        "pointer": [
+          "records",
+          11,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates",
+      "prior_candidate": {
+        "id": "node115-xcopy-5b6b390",
+        "label": "exact copy of node115-volume-neighbours-44fcf60 (0x44fcf60); every callee and data referent is equivalent. Source window: serde SerializeStruct specialization, value type unresolved (0x44fcf60)",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 95859600,
+        "end": 95859848,
+        "target_body_sha256": "e5fd9c7a054a0637208f68e3b5cbea640bf407d932fc8d88f86d482e1f57a262",
+        "source": {
+          "path": "research/work-items/RE-001-node115-volume-neighbours/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 248,
+          "body_sha256": "bff01467c8c4c19a8281ad5d261c38c30cc51eccca39e92fff2717286c8eab40"
+        },
+        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "pointer": [
+            "records",
+            780,
+            "relocations"
+          ]
+        }
+      }
     }
   ]
 }

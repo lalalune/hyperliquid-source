@@ -16,7 +16,8 @@ PACKETS = {"RE-009-node115-abci-config-readers": (10, 5968),
            "RE-009-node115-abci-template-instance-clone": (9, 4104),
            "RE-009-node115-abci-user-chain-iterators": (9, 15306),
            "RE-009-node115-abci-quorum-row-seq-element": (4, 5396),
-           "RE-009-node115-orderbook-user-order-filter": (8, 5928)}
+           "RE-009-node115-orderbook-user-order-filter": (8, 5928),
+           "RE-009-node115-abci-owned-vec-fields": (12, 1980)}
 
 
 class AbciObjectPackets115(unittest.TestCase):

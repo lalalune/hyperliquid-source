@@ -48,6 +48,13 @@ ROOT_FDES = {
     "write_forwarder_registration_0x17512c0": 0x17512C0,
 }
 
+LOCK_HELPER_FILE = b"base/src/lock_id.rs"
+LOCK_NAME = b"abci_state"
+LOCK_SCOPED_CHAINS = (
+    {"caller": 0x2B29F80, "lock_helper": 0x29C87B0, "std_shim": 0x2A52D40, "closure": 0x2A07040},
+    {"caller": 0x2B215D0, "lock_helper": 0x29C1EE0, "std_shim": 0x2A4DC20, "closure": 0x2A098B0},
+)
+
 sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress  # noqa: E402
 
@@ -95,6 +102,53 @@ def _method_xrefs(image, text_base: int, text: bytes, wanted: dict[int, str], st
             if f is not None:
                 hits[tgt].add(f)
     return {va: sorted(v) for va, v in hits.items()}
+
+
+def _lea_targets(raw: bytes, image, start: int, end: int) -> set[int]:
+    off = image.offset(start)
+    code = raw[off : off + (end - start)]
+    out = set()
+    for m in LEA_RIP.finditer(code):
+        i = m.start()
+        if i + 7 <= len(code):
+            out.add(start + i + 7 + struct.unpack_from("<i", code, i + 3)[0])
+    return out
+
+
+def _references_literal(raw: bytes, image, start: int, end: int, needle: bytes) -> bool:
+    for t in _lea_targets(raw, image, start, end):
+        for k in range(0, 48, 8):
+            a = image.relative.get(t + k)
+            if a is None:
+                continue
+            try:
+                o = image.offset(a)
+            except Exception:
+                continue
+            if raw[o : o + len(needle)] == needle:
+                return True
+    return False
+
+
+def _lock_scoped_closures(raw: bytes, image, fde_map, fde_starts, closure_fdes) -> dict[int, dict]:
+    out = {}
+    for ch in LOCK_SCOPED_CHAINS:
+        hops = [ch["caller"], ch["lock_helper"], ch["std_shim"], ch["closure"]]
+        if any(v not in fde_map for v in hops):
+            raise ValueError("lock-scoped chain VA not an FDE start")
+        if ch["caller"] not in closure_fdes:
+            raise ValueError("lock-scoped caller is not an evm_rpc Location closure")
+        for a, b in zip(hops, hops[1:]):
+            off = image.offset(a)
+            c, j = _scan_branches(raw[off : off + (fde_map[a] - a)], a, fde_map[a], fde_starts)
+            if b not in c + j:
+                raise ValueError(f"lock-scoped edge {hex(a)} -> {hex(b)} not a direct branch")
+        if not _references_literal(raw, image, ch["lock_helper"], fde_map[ch["lock_helper"]], LOCK_HELPER_FILE):
+            raise ValueError("lock helper does not reference base/src/lock_id.rs")
+        if not _references_literal(raw, image, ch["closure"], fde_map[ch["closure"]], LOCK_NAME):
+            raise ValueError("lock-scoped closure does not reference abci_state")
+        out[ch["closure"]] = {k: hex(v) for k, v in ch.items()}
+    return out
 
 
 def _check_method_string(image, va: int, name: str) -> None:
@@ -204,7 +258,8 @@ def derive() -> tuple[dict, str]:
         for f in fl:
             method_fdes[f].add(methods[va])
 
-    union_vas = sorted(set(closure_fdes) | set(reg_evm) | set(residual) | set(method_fdes) | set(ROOT_FDES.values()))
+    lock_scoped = _lock_scoped_closures(raw, image, fde_map, fde_starts, closure_fdes)
+    union_vas = sorted(set(closure_fdes) | set(reg_evm) | set(residual) | set(method_fdes) | set(lock_scoped) | set(ROOT_FDES.values()))
     union_set = set(union_vas)
     missing = [hex(v) for v in union_vas if v not in fde_map]
     if missing:
@@ -261,7 +316,7 @@ def derive() -> tuple[dict, str]:
     reach_direct = bfs(roots)
     reach_with_vtables = bfs(roots | data_ptr)
 
-    rows = ["start_va\tend_va\tsize\tin_closure\tin_registered\tin_bracketed_residual\tin_method_xref\treach\tlabel"]
+    rows = ["start_va\tend_va\tsize\tin_closure\tin_registered\tin_bracketed_residual\tin_method_xref\tin_lock_scoped\treach\tlabel"]
     cat_counts: collections.Counter[str] = collections.Counter()
     tot_bytes = reg_bytes = 0
     unregistered = []
@@ -269,8 +324,9 @@ def derive() -> tuple[dict, str]:
         end = fde_map[va]
         size = end - va
         in_c, in_r, in_b, in_m = va in closure_fdes, va in reg_evm, va in residual, va in method_fdes
+        in_l = va in lock_scoped
         reach = "root" if va in roots else "direct_call" if va in reach_direct else "data_pointer" if va in reach_with_vtables else "unreached"
-        for name, flag in (("closure_location", in_c), ("registered_window", in_r), ("bracketed_residual", in_b), ("method_xref", in_m)):
+        for name, flag in (("closure_location", in_c), ("registered_window", in_r), ("bracketed_residual", in_b), ("method_xref", in_m), ("lock_scoped_closure", in_l)):
             if flag:
                 cat_counts[name] += 1
         cat_counts["reach_" + reach] += 1
@@ -285,10 +341,12 @@ def derive() -> tuple[dict, str]:
             label = "closure: " + ",".join(closure_fdes[va]["locations"])
         elif in_b:
             label = "bracketed residual" + (": " + ",".join(sorted(method_fdes[va])) if in_m else "")
+        elif in_l:
+            label = "lock-scoped closure: evm_rpc.rs closure " + lock_scoped[va]["caller"] + " -> base lock_id helper " + lock_scoped[va]["lock_helper"] + " (abci_state) -> std shim " + lock_scoped[va]["std_shim"]
         else:
             label = "method xref: " + ",".join(sorted(method_fdes[va]))
         label = label.replace("\t", " ").replace("\n", " ")
-        rows.append(f"{hex(va)}\t{hex(end)}\t{size}\t{int(in_c)}\t{int(in_r)}\t{int(in_b)}\t{int(in_m)}\t{reach}\t{label}")
+        rows.append(f"{hex(va)}\t{hex(end)}\t{size}\t{int(in_c)}\t{int(in_r)}\t{int(in_b)}\t{int(in_m)}\t{int(in_l)}\t{reach}\t{label}")
     tsv_text = "\n".join(rows) + "\n"
 
     unmatched = [{"start": hex(v), "end": hex(fde_map[v]), "size": fde_map[v] - v} for v in unregistered]
@@ -304,6 +362,7 @@ def derive() -> tuple[dict, str]:
             "bracketed_residual_fdes": len(residual),
             "bracketed_residual_fdes_still_unregistered": len(still_unregistered),
             "method_xref_fdes": len(method_fdes),
+            "lock_scoped_closure_fdes": len(lock_scoped),
             "unified_distinct_fdes": len(union_vas),
             "unified_total_bytes": tot_bytes,
             "registered_bytes_in_unified_set": reg_bytes,
@@ -312,6 +371,7 @@ def derive() -> tuple[dict, str]:
         },
         "category_counts": dict(sorted(cat_counts.items())),
         "bracketed_residual_extents": [{"start": hex(v), "end": hex(e), "size": e - v, "registered_now": v in va_to_comp} for v, e in sorted(residual.items())],
+        "lock_scoped_closures": [lock_scoped[v] for v in sorted(lock_scoped)],
         "rpc_methods": method_rows,
         "rpc_method_roots": {k: {"va": hex(v), "end": hex(fde_map[v])} for k, v in ROOT_FDES.items()},
         "data_items_verified": data_items,

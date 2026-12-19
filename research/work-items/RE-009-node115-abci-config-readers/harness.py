@@ -275,7 +275,7 @@ def build(out, probe):
     for command in (["fetch", "--locked"], ["build", "--release", "--locked", "--offline"]):
         subprocess.run(["cargo", "+1.95.0", *command, "--manifest-path", str(probe / "Cargo.toml")],
                        cwd=ROOT, env=env, check=True)
-    return sorted((target / "release/deps").glob("app-*.rcgu.o"))
+    return sorted(p for p in (target / "release/deps").glob("app-*.rcgu.o") if p.read_bytes()[:4] == b"\x7fELF")
 
 
 def run(packet, expected, write, out):
