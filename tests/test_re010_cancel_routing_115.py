@@ -414,5 +414,59 @@ class CancelRoutingEvidenceTests(unittest.TestCase):
                     packet.counter_model(*args, self.limit, self.success)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(packet.divide_magic(0, 1), 0)
+        self.assertEqual(packet.candidate_partition(5, 10, 20, 30), (0, 5))
+        self.assertEqual(packet.item_check_model(100, 0, 0, 0, 100, 1, 2, 1), (100, 0))
+        self.assertEqual(packet.preflight_model(0, [], 10, 100, 1, 1), (100, ()))
+        self.assertEqual(packet.walk_model(1, {1: (2,), 2: ()}), (2, (2, 1)))
+        self.assertEqual(packet.clear_model(False, 1, True, 99), (1, 99))
+        self.assertEqual(packet.guarded_state_word_model(1, 1), (2, 0))
+        self.assertEqual(packet.counter_model(1, 0, 0, 1, 10, 100), (100, 1, 1))
+        for fn, args in ((packet.divide_magic, (True, 1)),
+                         (packet.divide_magic, (0, Va(1))),
+                         (packet.candidate_partition, (True, 10, 20, 30)),
+                         (packet.candidate_partition, (5, True, 20, 30)),
+                         (packet.candidate_partition, (5, 10, Va(20), 30)),
+                         (packet.candidate_partition, (5, 10, 20, True)),
+                         (packet.item_check_model, (True, 0, 0, 0, 100, 1, 2, 1)),
+                         (packet.item_check_model, (100, True, 0, 0, 100, 1, 2, 1)),
+                         (packet.item_check_model, (100, 0, True, 0, 100, 1, 2, 1)),
+                         (packet.item_check_model, (100, 0, 0, 0, 100, 1, 2, Va(1))),
+                         (packet.preflight_model, (True, [], 10, 100, 1, 1)),
+                         (packet.preflight_model, (0, Keys([]), 10, 100, 1, 1)),
+                         (packet.preflight_model, (0, [], True, 100, 1, 1)),
+                         (packet.walk_model, (Va(1), {1: (2,), 2: ()})),
+                         (packet.walk_model, (1, Map({1: (2,), 2: ()}))),
+                         (packet.clear_model, (1, 1, True, 99)),
+                         (packet.clear_model, (False, True, True, 99)),
+                         (packet.clear_model, (False, 1, 1, 99)),
+                         (packet.clear_model, (False, 1, True, Va(99))),
+                         (packet.guarded_state_word_model, (True, 1)),
+                         (packet.guarded_state_word_model, (1, Va(1))),
+                         (packet.counter_model, (True, 0, 0, 1, 10, 100)),
+                         (packet.counter_model, (1, 0, 0, 1, True, 100)),
+                         (packet.counter_model, (1, 0, 0, Va(1), 10, 100))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
