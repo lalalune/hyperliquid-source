@@ -18,7 +18,10 @@ from replay import checked
 sys.path.insert(0, str(HERE.parent/'RE-010-i3917-bridge-event-vacancy'))
 from insert import GOT, MESSAGES, location
 
-SLOTS = {**GOT, 0x64dfb50: ('memcmp', None), 0x64df498: ('handle_error', 0x141e264),
+MESSAGES = {**MESSAGES, 0x797d20: b'attempted to instantiate uninhabited type `hard_quorum_policy::NoVoter`'}
+SLOTS = {**GOT, 0x64e1f18: ('panic_nounwind', 0x1680c90),
+         0x64df580: ('_rjem_rallocx', 0x635a790), 0x64df588: ('_rjem_realloc', 0x635a7a0),
+         0x64df590: ('_rjem_mallocx', 0x63577f0), 0x64dfb50: ('memcmp', None), 0x64df498: ('handle_error', 0x141e264),
          0x64df520: ('panic_const_add_overflow', 0x1681da0),
          0x64df848: ('panic_const_sub_overflow', 0x1681e40)}
 ENTRY_LOCATION = 0x647dc88
@@ -33,10 +36,12 @@ ROLES = {
     'insert_entry': tuple(pair[0] for pair in INSERTIONS.values()),
     'insert_recursing': tuple(pair[1] for pair in INSERTIONS.values()),
     'insert_mut': (0x454a430, 0x45483d0, 0x454ab30),
-    '4drop': (0x393ed40, 0x393b100, 0x4590880, 0x392ffe0, 0x3935fe0),
     'drop_in_place': (0x4531b70, 0x38ec240, 0x38ebc30, 0x36e1920, 0x34a4480, 0x34a5c20,
-                      0x34a6ad0, 0x36d18e0, 0x36d42f0),
-    'dying_next': (0x3911120, 0x3909ff0),
+                      0x34a6ad0, 0x36d18e0, 0x36d42f0, 0x3d8b9d0, 0x38f5cc0, 0x4530f10,
+                      0x3d8a010, 0x452dd80, 0x4533ad0, 0x34aedf0, 0x3d86810, 0x4536a60,
+                      0x3d8a730, 0x3d968f0),
+    'finish_grow': (0x43bd550,), '4drop': (0x393ed40, 0x393b100, 0x4590880, 0x392ffe0, 0x3935fe0, 0x3da3970),
+    'dying_next': (0x3911120, 0x3909ff0, 0x3909890, 0x39061a0),
     'clone_subtree': (0x391e790, 0x391ca70),
     'has_quorum': (0x36c7f70,), 'into_kv': (0x34affe0,), 'do_reserve_and_handle': (0x43bd910,),
 }
