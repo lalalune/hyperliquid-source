@@ -77,3 +77,14 @@ REJECT missing owner Batch 2 historical scan inputs changed
 REJECT duplicate owner Batch 2 historical scan inputs changed
 REJECT forced placement: Cannot place the historical shard display
 PASS
+
+$ python3 tools/run_tests.py --only tests/test_exchange_i3919_remaining_relocations_115.py (2026-12-18, l1-shared-lead: historical_scan now replays moved.restore() after AgentTracker serializers 0x2897360/0x4d6f9c0 moved to l1-shared)
+test_deterministic_rebuild_and_post_merge_idempotency (test_exchange_i3919_remaining_relocations_115.ExchangeRemainingRelocations115Tests.test_deterministic_rebuild_and_post_merge_idempotency) ... ERROR
+test_historical_display_is_neither_witness_nor_placement (test_exchange_i3919_remaining_relocations_115.ExchangeRemainingRelocations115Tests.test_historical_display_is_neither_witness_nor_placement) ... ok
+test_manifest_and_metadata (test_exchange_i3919_remaining_relocations_115.ExchangeRemainingRelocations115Tests.test_manifest_and_metadata) ... FAIL
+    raise ValueError(message)
+ValueError: Source body digest changed
+AssertionError: '803f232b286f0fc3d33c14317178a9ecd6633961056e8e1a3e5bf7964cad3223' != '251c27298e7de832fff42bec9e468888fee38f4278b67ac441078b6e16ca0185'
+Ran 3 tests in 24.697s
+FAILED (failures=1, errors=1)
+FAILED FILE: test_exchange_i3919_remaining_relocations_115.py
