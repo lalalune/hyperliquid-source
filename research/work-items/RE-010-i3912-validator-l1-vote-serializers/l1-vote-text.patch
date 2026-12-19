@@ -1,0 +1,48 @@
+diff --git a/research/work-items/RE-010-alt-action-serializers/harness/Cargo.toml b/research/work-items/RE-010-alt-action-serializers/harness/Cargo.toml
+index 6833571a19..2f7bc30478 100644
+--- a/research/work-items/RE-010-alt-action-serializers/harness/Cargo.toml
++++ b/research/work-items/RE-010-alt-action-serializers/harness/Cargo.toml
+@@ -13,6 +13,7 @@ rmp-serde = "=1.3.0"
+ inline-maps = ["node115-alt-trading-action-serialize/inline-maps"]
+ # Adds a large module of its own with one more direct caller of the buffered token writer.
+ separate-unit = []
++l1-vote-text = ["node115-alt-trading-action-serialize/l1-vote-text"]
+ [profile.release]
+ opt-level = 3
+ overflow-checks = true
+diff --git a/src/node115-alt-trading-action-serialize/Cargo.toml b/src/node115-alt-trading-action-serialize/Cargo.toml
+index 15984df087..158cda6402 100644
+--- a/src/node115-alt-trading-action-serialize/Cargo.toml
++++ b/src/node115-alt-trading-action-serialize/Cargo.toml
+@@ -16,6 +16,8 @@ serde_json = "1.0.140"
+ [features]
+ # Lets LLVM inline the map serializer into its callers, as some of the target's crates did.
+ inline-maps = []
++# Gives ValidatorL1VoteAction::D a string type of its own (vote_global::L1VoteText).
++l1-vote-text = []
+ 
+ [profile.release]
+ opt-level = 3
+diff --git a/src/node115-alt-trading-action-serialize/src/vote_global.rs b/src/node115-alt-trading-action-serialize/src/vote_global.rs
+index 710a656995..c311da9774 100644
+--- a/src/node115-alt-trading-action-serialize/src/vote_global.rs
++++ b/src/node115-alt-trading-action-serialize/src/vote_global.rs
+@@ -212,9 +212,17 @@ pub struct TokenChange {
+     pub A: Option<Text>,
+ }
+ 
++/// Payload of `ValidatorL1VoteAction::D`: a string. With feature `l1-vote-text` it is a type of its own, so that no other
++/// enum shares its tagged newtype-variant writer; its name is not known.
++#[cfg(feature = "l1-vote-text")]
++#[derive(Serialize)]
++pub struct L1VoteText(pub String);
++#[cfg(not(feature = "l1-vote-text"))]
++pub type L1VoteText = Text;
++
+ #[derive(Serialize)]
+ pub enum ValidatorL1VoteAction {
+-    D(Text),
++    D(L1VoteText),
+     Q(User, bool),
+     C(Unvalidated<TokenName>, User),
+     P(UnvalidatedString, bool),
