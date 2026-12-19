@@ -134,7 +134,7 @@ def inspect(data, authenticate=True):
 
 def model(index, slots):
     """Independent raw-slot model; returns status and updated list without mutation."""
-    if isinstance(index, bool) or not isinstance(index, int):
+    if type(index) is not int:
         raise ValueError('index must be u64')
     # Index is the qword at [rdi+0x30] (mov rax,[rdi+0x30]):
     # read it at native qword width.
