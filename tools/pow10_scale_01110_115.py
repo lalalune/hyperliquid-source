@@ -225,12 +225,23 @@ def pow10_scale_select(obj, value, reference):
     # so it is validated there: a quotient/bound mismatch (or a
     # bad value) panics/refuses first, as in the binary.
     quotient, remainder = divmod_10000(value)
+    # Exact object shape, refused after the value decomposition so
+    # a malformed value still refuses first: a ScaleObject subclass
+    # spells the quotient/bound/table lookup it yields, and any
+    # other object crashed raw on the field reads.
+    if type(obj) is not ScaleObject:
+        raise ValueError("object must be an exact ScaleObject")
     # Re-read the object qwords at native width (they may have been
     # mutated since construction) before the checked compare.
     if quotient != _exact(obj.quotient, 64, "quotient") \
             or remainder >= _exact(obj.bound, 64, "bound"):
         raise Panic(UNWRAP_MESSAGE, UNWRAP_FILE, UNWRAP_LINE,
                     UNWRAP_COL)
+    # The table lookup is consulted only on the checked path, so a
+    # non-callable lookup is refused here and stays unread on the
+    # unwrap-panic arm above.
+    if not callable(obj.table_byte):
+        raise ValueError("table byte lookup must be callable")
     byte = _exact(obj.table_byte(remainder), 8, 'table byte')
     if byte >= 7:
         raise Panic(SUB_MESSAGE, SUB_FILE, SUB_LINE, SUB_COL)
