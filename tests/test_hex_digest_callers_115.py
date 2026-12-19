@@ -74,12 +74,29 @@ class HexDigestCallersTests(unittest.TestCase):
         # leaf site xor r8d, r8d -> xor r9d, r9d: site leaves the fixed 32-byte shape
         self._rejects(self._patch(0x41c5200 + 2, b'\xc9'))
 
+    def test_missing_slot_call_rejected(self):
+        # nop out the slot call at the first 20-byte site: the census
+        # bind reports drops to 628 calls / 439 in that shape, which
+        # must be refused instead of silently rewriting the packet
+        self._rejects(self._patch(0x21f393d, b'\x90\x90'))
+
+    def test_pinned_table_is_read_only(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x2eabb51] = '00'
+
     def test_direct_call_rejected(self):
         # turn the slot call at the first 20-byte site into call rel32 to the encoder
         site = 0x21f393d
         rel = (packet.ENCODER - (site + 5)).to_bytes(4, 'little', signed=True)
         self._rejects(self._patch(site, b'\xe8' + rel + b'\x90'))
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        class ResultDict(dict): pass
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
 
 if __name__ == '__main__':
     unittest.main()
