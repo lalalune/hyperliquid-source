@@ -5,6 +5,42 @@ import threading
 import time
 
 
+def _unique_object(pairs):
+    out = {}
+    for key, value in pairs:
+        if key in out:
+            raise ValueError(f'duplicate key {key!r}')
+        out[key] = value
+    return out
+
+
+def _reject_constant(name):
+    # json.loads otherwise accepts NaN/Infinity, which are not JSON and
+    # no MCP peer may send; a NaN result would pass every equality gate.
+    raise ValueError(f'non-JSON constant {name}')
+
+
+def _parse_frame(line):
+    """Decode one frame strictly; every malformed shape is a RuntimeError.
+
+    Duplicate keys are refused at any depth: with plain json.loads a
+    repeated "id" or "result" silently shadows the earlier value, so a
+    frame could answer a request it never named. Invalid UTF-8 and
+    malformed JSON likewise surface as the reader's RuntimeError, not a
+    leaked UnicodeDecodeError/JSONDecodeError.
+    """
+    try:
+        value = json.loads(line, object_pairs_hook=_unique_object,
+                           parse_constant=_reject_constant)
+    except (ValueError, UnicodeDecodeError) as error:
+        raise RuntimeError(f'REA stdio server sent an invalid JSON frame: {error}') from error
+    if not isinstance(value, dict):
+        raise RuntimeError('REA stdio server sent a non-object JSON frame')
+    if 'jsonrpc' in value and value['jsonrpc'] != '2.0':
+        raise RuntimeError('REA stdio server sent a frame with an unsupported jsonrpc version')
+    return value
+
+
 class JsonLineReader:
     """Use a blocking pipe reader, since Windows select only accepts sockets.
 
@@ -42,16 +78,23 @@ class JsonLineReader:
                 raise RuntimeError('REA stdio server closed; inspect work/rea-smoke/mcp-stderr.log')
             if isinstance(line, OSError):
                 raise RuntimeError('REA stdio pipe read failed') from line
-            value = json.loads(line)
-            if not isinstance(value, dict):
-                raise RuntimeError('REA stdio server sent a non-object JSON frame')
+            value = _parse_frame(line)
+            # A frame carrying a method is a server request/notification,
+            # never this response, even when its id collides with ours.
+            if 'method' in value:
+                continue
             # JSON true and 1.0 both compare equal to request id 1 in
             # Python; only an id of the same type is this response.
             if type(value.get('id')) is type(request_id) and value.get('id') == request_id:
+                # Exactly one of result/error: both present is ambiguous
+                # (an "error": null beside a result must not mask it, and
+                # a real error beside a result must not be dropped).
+                if 'result' in value and 'error' in value:
+                    raise RuntimeError('REA stdio response carries both result and error')
+                if 'result' not in value and 'error' not in value:
+                    raise RuntimeError('REA stdio response has neither result nor error')
                 if 'error' in value:
                     raise RuntimeError(value['error'])
-                if 'result' not in value:
-                    raise RuntimeError('REA stdio response has neither result nor error')
                 return value['result']
         raise RuntimeError('REA stdio handshake deadline exceeded')
 
