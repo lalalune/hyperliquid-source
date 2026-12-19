@@ -99,3 +99,19 @@ Ran 4 tests in 12.014s
 OK
 
 Isolated unittest discovery: 1 files attempted; 0 failed.
+
+$ python3 tools/run_tests.py --only tests/test_alt_serde_visitor_links_115.py   (after the borrowLend owner correction, 2026-12-19)
+
+[1/1] test_alt_serde_visitor_links_115.py
+test_changed_contents_are_not_found (test_alt_serde_visitor_links_115.SerdeVisitorLinks.test_changed_contents_are_not_found) ... ok
+test_predictions_ignore_every_operand_in_scope (test_alt_serde_visitor_links_115.SerdeVisitorLinks.test_predictions_ignore_every_operand_in_scope)
+Overwrite all operands of all windows in the packet, then predict again. ... ok
+test_replay_matches_committed_packet (test_alt_serde_visitor_links_115.SerdeVisitorLinks.test_replay_matches_committed_packet) ... ok
+test_summary_counts (test_alt_serde_visitor_links_115.SerdeVisitorLinks.test_summary_counts) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 10.620s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
