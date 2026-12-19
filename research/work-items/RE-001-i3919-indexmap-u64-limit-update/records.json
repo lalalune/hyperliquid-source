@@ -1,0 +1,149 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "update",
+      "component": "dex-registry",
+      "start": 57232304,
+      "end": 57232678,
+      "symbol": "<limit_update::Owner>::update",
+      "source_sha256": "5d8c5aa4bf02eea0a4978ffb413de44aeee4195989db935a58865aae3cb25c0f",
+      "target_body_sha256": "4b936ce39dd4338dbd15428fb8001fcf5fbeb7e38b33702a903675c7a73d4cfd",
+      "raw_equal": 348,
+      "non_relocation_equal": 346,
+      "differing_offsets": [
+        48,
+        49,
+        50,
+        51,
+        65,
+        66,
+        67,
+        123,
+        124,
+        125,
+        348,
+        349,
+        350,
+        351,
+        354,
+        355,
+        356,
+        357,
+        361,
+        362,
+        363,
+        364,
+        370,
+        371,
+        372,
+        373
+      ],
+      "got_slot": 105802728,
+      "callers": [
+        42825678,
+        87648363,
+        87692939
+      ],
+      "caller_fdes": [
+        [
+          42784672,
+          42830532
+        ],
+        [
+          87608624,
+          87653197
+        ],
+        [
+          87653200,
+          87697773
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 65,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 348,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 354,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 361,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 370,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 48,
+          "source": "<indexmap::map::IndexMap<u64, limit_update::Limits>>::hash::<u64>",
+          "target": "direct call to FDE 0x47172c0..0x4717433"
+        },
+        {
+          "offset": 65,
+          "source": "<indexmap::map::core::IndexMapCore<u64, limit_update::Limits>>::entry",
+          "target": "direct call to FDE 0x3ed6350..0x3ed6498"
+        },
+        {
+          "offset": 123,
+          "source": "<indexmap::map::core::RefMut<u64, limit_update::Limits>>::insert_unique",
+          "target": "direct call to FDE 0x3ec76d0..0x3ec7a8b"
+        },
+        {
+          "offset": 348,
+          "source": "compiler data, 24 bytes",
+          "target": "Location 0x6493b60: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core/entry.rs:202:26"
+        },
+        {
+          "offset": 354,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 0x64df620 -> RELATIVE 0x1680cbf (FDE start)"
+        },
+        {
+          "offset": 361,
+          "source": "compiler data, 24 bytes",
+          "target": "Location 0x6493b60: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core/entry.rs:202:26"
+        },
+        {
+          "offset": 370,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 0x64df620 -> RELATIVE 0x1680cbf (FDE start)"
+        }
+      ],
+      "data_hex": {
+        "348": "00000000000000006800000000000000ca0000001a000000",
+        "361": "00000000000000006800000000000000ca0000001a000000"
+      }
+    }
+  ]
+}
