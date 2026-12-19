@@ -1,0 +1,8 @@
+[package]
+name = "trie_dep"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+alloy-primitives = { version = "=1.6.1", features = ["std", "rlp", "serde", "asm-keccak"] }
+alloy-trie = { version = "=0.9.5", features = ["std", "ethereum", "serde"] }
