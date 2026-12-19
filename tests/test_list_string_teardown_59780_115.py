@@ -125,30 +125,35 @@ def test_capacity_plus_one_wraps_in_rsi():
 
 
 def test_count_and_pointer_reload_after_clear():
-    reads = []
-    values = iter([3, (1 << 61) + 5])
-    buffers = iter(["inline", "heap"])
-
-    class Holder(dict):
-        def __getitem__(self, field):
-            reads.append(field)
-            if field == "count":
-                return next(values)
-            if field == "buffer":
-                return next(buffers)
-            return super().__getitem__(field)
-
-    ops = list_string_teardown(Holder(nodes=[SHORT]))
-    assert reads == ["nodes", "count", "buffer", "buffer", "count"]
+    # The memset size and the buffer exit follow the stored
+    # count/buffer after the node walk. The holder is the plain
+    # dict: a dict subclass answering different count/buffer
+    # values on the post-clear reloads is refused (see
+    # test_exact_shapes_refused).
+    ops = list_string_teardown(_holder([SHORT], "heap", 3))
     assert ops[-3:] == [("memset_buffer", 24), ("zero_slots", (0x10, 0x18)),
-                        ("free_buffer", 40)]
+                        ("free_buffer", 24)]
+    ops = list_string_teardown(_holder([SHORT], "inline", 5))
+    assert ops[-3:] == [("memset_buffer", 40), ("zero_slots", (0x10, 0x18)),
+                        "return_inline_buffer"]
 
 
 def test_exact_shapes_refused():
     class S(str):
         pass
 
+    class Lying(dict):
+        pass
+
     for holder, label in [
+        (Lying(nodes=[], buffer="heap", count=0),
+         "dict-subclass holder did not raise"),
+        (["nodes"], "list holder did not raise"),
+        ("holder", "string holder did not raise"),
+        (True, "bool holder did not raise"),
+        ({}, "missing nodes did not raise"),
+        ({"nodes": []}, "missing count did not raise"),
+        ({"nodes": [], "count": 0}, "missing buffer did not raise"),
         (_holder({SHORT: 1}, "heap", 0), "dict nodes did not raise"),
         (_holder((SHORT,), "heap", 0), "tuple nodes did not raise"),
         (_holder([["heap", 3]], "heap", 0),
