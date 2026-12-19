@@ -1,0 +1,985 @@
+{
+ "activations": 115,
+ "entries": [
+  "0x5569000",
+  "0x58f1c20"
+ ],
+ "function_digest": "ee3518e98befaa9b35207b158055fe02daecf6d579a15bbfd0762b5092ada117",
+ "functions": 281,
+ "instructions": 5458908,
+ "main": [
+  {
+   "at": "0x5569000",
+   "sha256": "68432fd48654a35d0602038f873153f1b87ae4c1867c65a920f262dbc1fdad06",
+   "size": 1397
+  },
+  {
+   "at": "0x5a21510",
+   "sha256": "df07ae93fd9219ad8022050705d879c8ff0a384b9a036423ff35f6557508bcb7",
+   "size": 2496
+  },
+  {
+   "at": "0x5919fc0",
+   "sha256": "a8f6e19e244bcfdd2d06b6cc5b044119d86f61395340af95271a57eed14e1309",
+   "size": 2109
+  },
+  {
+   "at": "0x58f1c20",
+   "sha256": "600f34fe4f2707d9ee36982e8ddb589b8adb45a725f89e394b5a318137bdb127",
+   "size": 9423
+  }
+ ],
+ "mutations": {
+  "named": [
+   {
+    "at": "0x58f203b",
+    "scenario": "pct_buy",
+    "why": "stored value tag 2 takes the trigger arm; any other tag the trailing arm (row 0x58ec4f0)"
+   },
+   {
+    "at": "0x58f207d",
+    "scenario": "activation_waiting",
+    "why": "best (value +0xd0) zero: 2^63+3, nothing changes"
+   },
+   {
+    "at": "0x58f2094",
+    "scenario": "pct_sell",
+    "why": "sell byte (value +0xb2) equal to 1 takes the falling arm"
+   },
+   {
+    "at": "0x58f209c",
+    "scenario": "px_sell",
+    "why": "mode byte (value +0xb8) nonzero: best - amount on a sell"
+   },
+   {
+    "at": "0x58f20ae",
+    "scenario": "px_exhausted",
+    "why": "best - amount must be above zero, else 2^63+3"
+   },
+   {
+    "at": "0x58f21eb",
+    "scenario": "px_buy",
+    "why": "mode byte nonzero: best + amount on a buy"
+   },
+   {
+    "at": "0x58f21f4",
+    "scenario": "px_carry",
+    "why": "best + amount must not carry, else 2^63+3"
+   },
+   {
+    "at": "0x591a1c4",
+    "scenario": "cap",
+    "why": "exchange +0xa68 not below +0xa60: status 0xdf"
+   },
+   {
+    "at": "0x591a19b",
+    "scenario": "per_user",
+    "why": "per-user count (exchange +0xa38 map, row +0x18) above 9: status 0xe0"
+   }
+  ],
+  "swept": {
+   "0x5569000": {
+    "differs": 3,
+    "jumps": 9,
+    "rows": {
+     "0x5569050": {
+      "activation_waiting": "differs",
+      "best_moved_sell": "stops",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x556911c": {},
+     "0x556913b": {
+      "activation_waiting": "stops",
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops"
+     },
+     "0x556919a": {
+      "activation_waiting": "differs",
+      "best_moved_sell": "stops",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "differs"
+     },
+     "0x55691a7": {
+      "activation_waiting": "stops",
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x5569209": {
+      "activation_waiting": "stops",
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x5569283": {
+      "cap": "differs",
+      "per_user": "differs"
+     },
+     "0x5569354": {
+      "cap": "stops",
+      "per_user": "stops"
+     },
+     "0x5569372": {
+      "cap": "stops",
+      "per_user": "stops"
+     }
+    },
+    "stops_only": 5,
+    "unchanged": [
+     "0x556911c"
+    ]
+   },
+   "0x58f1c20": {
+    "differs": 28,
+    "jumps": 68,
+    "rows": {
+     "0x58f1c97": {
+      "activation_waiting": "differs",
+      "best_moved_sell": "differs",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_carry": "differs",
+      "px_exhausted": "differs",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f1d8a": {
+      "activation_waiting": "differs",
+      "best_moved_sell": "differs",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_carry": "differs",
+      "px_exhausted": "differs",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f1d97": {
+      "activation_waiting": "differs",
+      "best_moved_sell": "differs",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_carry": "differs",
+      "px_exhausted": "differs",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f1de5": {
+      "activation_waiting": "stops",
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f1e27": {
+      "activation_waiting": "stops",
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f1edb": {
+      "activation_waiting": "differs",
+      "best_moved_sell": "differs",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f1ee1": {
+      "activation_waiting": "differs",
+      "best_moved_sell": "differs",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f1f13": {},
+     "0x58f1f33": {},
+     "0x58f203b": {
+      "activation_waiting": "stops",
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f207d": {
+      "activation_waiting": "differs",
+      "best_moved_sell": "differs",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_carry": "differs",
+      "px_exhausted": "differs",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f2094": {
+      "best_moved_sell": "differs",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f209c": {
+      "best_moved_sell": "differs",
+      "pct_sell": "differs",
+      "price_refused": "differs",
+      "px_exhausted": "stops",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f20ae": {
+      "px_exhausted": "stops",
+      "px_sell": "differs"
+     },
+     "0x58f2109": {
+      "activation_waiting": "stops",
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f21eb": {
+      "cap": "differs",
+      "pct_buy": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_carry": "stops"
+     },
+     "0x58f21f4": {
+      "px_buy": "differs",
+      "px_carry": "stops"
+     },
+     "0x58f22da": {
+      "best_moved_sell": "differs",
+      "pct_sell": "differs",
+      "price_refused": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f2351": {
+      "cap": "differs",
+      "pct_buy": "differs",
+      "per_user": "differs",
+      "price_refused": "differs"
+     },
+     "0x58f235f": {
+      "best_moved_sell": "differs",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f23e2": {
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f241e": {},
+     "0x58f24c2": {},
+     "0x58f24ef": {
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f2872": {
+      "best_moved_sell": "differs",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f28b0": {
+      "best_moved_sell": "differs",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_carry": "differs",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f28be": {
+      "best_moved_sell": "differs",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_exhausted": "differs",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f292d": {
+      "px_carry": "differs"
+     },
+     "0x58f2962": {
+      "best_moved_sell": "differs",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_exhausted": "differs",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f2a12": {
+      "best_moved_sell": "differs",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_carry": "differs",
+      "px_exhausted": "differs",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f2aa7": {
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f2bab": {},
+     "0x58f2be1": {},
+     "0x58f2c38": {
+      "best_moved_sell": "differs",
+      "cap": "stops",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "stops",
+      "px_buy": "differs",
+      "px_exhausted": "differs",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f2e6c": {
+      "best_moved_sell": "differs",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_exhausted": "differs",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f2f10": {
+      "best_moved_sell": "differs",
+      "px_carry": "differs",
+      "px_exhausted": "differs"
+     },
+     "0x58f2f3a": {
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f2ffc": {
+      "cap": "stops",
+      "price_refused": "stops"
+     },
+     "0x58f318d": {
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f31e7": {
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f323d": {},
+     "0x58f326d": {},
+     "0x58f32b6": {
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f356d": {
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f3581": {},
+     "0x58f35bc": {
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f35cc": {
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f35e0": {
+      "cap": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_exhausted": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f3670": {},
+     "0x58f36a9": {},
+     "0x58f3721": {
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f373f": {},
+     "0x58f38d8": {},
+     "0x58f39a5": {
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f39c6": {
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f39df": {
+      "px_carry": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f39f9": {
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f3a12": {
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f3a96": {},
+     "0x58f3b14": {
+      "best_moved_sell": "differs",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_carry": "differs",
+      "px_exhausted": "differs",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f3b2c": {
+      "best_moved_sell": "differs",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_carry": "differs",
+      "px_exhausted": "differs",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f3b39": {
+      "best_moved_sell": "differs",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_carry": "differs",
+      "px_exhausted": "differs",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f3b98": {
+      "best_moved_sell": "differs",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_carry": "differs",
+      "px_exhausted": "differs",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x58f3bac": {
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f3be1": {
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f3c06": {
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x58f3c41": {},
+     "0x58f3c7c": {
+      "best_moved_sell": "differs",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_carry": "differs",
+      "px_exhausted": "differs",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     }
+    },
+    "stops_only": 25,
+    "unchanged": [
+     "0x58f1f13",
+     "0x58f1f33",
+     "0x58f241e",
+     "0x58f24c2",
+     "0x58f2bab",
+     "0x58f2be1",
+     "0x58f323d",
+     "0x58f326d",
+     "0x58f3581",
+     "0x58f3670",
+     "0x58f36a9",
+     "0x58f373f",
+     "0x58f38d8",
+     "0x58f3a96",
+     "0x58f3c41"
+    ]
+   },
+   "0x5919fc0": {
+    "differs": 7,
+    "jumps": 16,
+    "rows": {
+     "0x5919fe2": {
+      "activation_waiting": "differs",
+      "best_moved_sell": "stops",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x591a033": {
+      "activation_waiting": "differs",
+      "cap": "stops",
+      "per_user": "stops",
+      "price_refused": "differs",
+      "reduce_only": "differs"
+     },
+     "0x591a129": {
+      "cap": "stops",
+      "per_user": "stops"
+     },
+     "0x591a15c": {
+      "per_user": "differs"
+     },
+     "0x591a16a": {
+      "per_user": "differs"
+     },
+     "0x591a19b": {
+      "activation_waiting": "differs",
+      "cap": "differs",
+      "per_user": "differs",
+      "price_refused": "differs"
+     },
+     "0x591a1af": {
+      "per_user": "stops"
+     },
+     "0x591a1c4": {
+      "activation_waiting": "differs",
+      "best_moved_sell": "stops",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x591a233": {
+      "activation_waiting": "differs",
+      "best_moved_sell": "stops",
+      "cap": "differs",
+      "pct_buy": "differs",
+      "pct_sell": "differs",
+      "per_user": "differs",
+      "price_refused": "differs",
+      "px_buy": "differs",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "differs",
+      "reduce_only": "differs"
+     },
+     "0x591a281": {
+      "activation_waiting": "stops",
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x591a35e": {
+      "activation_waiting": "stops",
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x591a458": {
+      "activation_waiting": "stops",
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x591a487": {
+      "cap": "stops"
+     },
+     "0x591a59b": {},
+     "0x591a688": {
+      "activation_waiting": "stops",
+      "best_moved_sell": "stops",
+      "cap": "stops",
+      "pct_buy": "stops",
+      "pct_sell": "stops",
+      "per_user": "stops",
+      "price_refused": "stops",
+      "px_buy": "stops",
+      "px_carry": "stops",
+      "px_exhausted": "stops",
+      "px_sell": "stops",
+      "reduce_only": "stops"
+     },
+     "0x591a6da": {}
+    },
+    "stops_only": 7,
+    "unchanged": [
+     "0x591a59b",
+     "0x591a6da"
+    ]
+   }
+  }
+ },
+ "operations": 623,
+ "placements": 172,
+ "replies": {
+  "activate error 0": 1,
+  "activate error 19": 3,
+  "activate error 5": 9,
+  "activate missing 2": 5,
+  "activate missing 3": 43,
+  "activate ok": 47,
+  "activate price": 7,
+  "trail 0x6c": 1,
+  "trail 0x6d": 1,
+  "trail 0xc8": 1,
+  "trail 0xde": 1,
+  "trail 0xdf": 2,
+  "trail 0xe0": 1,
+  "trail ok": 165
+ },
+ "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "stubs": {
+  "alloc": 5125,
+  "free": 2098,
+  "getrandom": 46,
+  "memcmp": 3241,
+  "memcpy": 14120,
+  "memset": 266,
+  "realloc": 435
+ },
+ "trailing_closed": 89,
+ "vectors": "9844c0ae442bec54d5245ddd10109f4833abafb099e00c98cda66630681dd2d4"
+}
