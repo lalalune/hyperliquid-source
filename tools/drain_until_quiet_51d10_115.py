@@ -88,7 +88,11 @@ def drain_until_quiet(obj, worker):
     pending fields never returns, so callers must use a worker
     that clears them (the tests do).
     """
-    if not isinstance(obj, DrainObject):
+    # Exact DrainObject only: a subclass can spell both pending
+    # fields through properties, so the loop would read quiet
+    # (or pending) values the object never held and return
+    # while work is still pending at +0x1430/+0x143c.
+    if type(obj) is not DrainObject:
         raise TypeError("obj must be a DrainObject")
     if not callable(worker):
         raise TypeError("worker must be callable")
