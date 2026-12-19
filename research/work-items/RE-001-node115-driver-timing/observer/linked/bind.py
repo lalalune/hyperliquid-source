@@ -1,4 +1,4 @@
-"""RE-001 #3929. Six or nine complete observer cleanup frames in one link, node #115. MIT."""
+"""RE-001 #3929. Six, nine or eleven complete observer cleanup frames in one link, node #115. MIT."""
 import json
 import struct
 from pathlib import Path
@@ -34,7 +34,14 @@ DATA={
 }
 
 
-def evidence(split):
+UNIX={
+    0x5c97060: (4,'File6open_c',454),
+    0x5c810e0: (2,'File4open0Bd_',33),
+    0x5c78c10: (4,'run_with_cstr_allocating',184),
+}
+
+
+def evidence(split,twins):
     std=json.loads((BASE/'RE-001-node115-foundation-liner/records.json').read_bytes())
     row,=[r for r in std['records'] if r['start']==FLUSH]
     assert std['target_sha256']==c.SHA
@@ -42,6 +49,10 @@ def evidence(split):
     if split:
         lazy,=[r for r in std['records'] if r['start']==OPEN]
         yield OPEN,lazy['source_body_sha256'],[(v['offset'],v['target']) for v in lazy['bindings']]
+        if twins:
+            for a in OLDER,OPTIONS:
+                r,=[r for r in std['records'] if r['start']==a]
+                yield a,r['source_body_sha256'],[(v['offset'],v['target']) for v in r['bindings']]
         # Both sysroot copies have the same object bytes and destination vector.
         err, = [r for r in std['rechecked'] if r['start']==ERROR]
         for a in ERROR,OTHER:
@@ -57,14 +68,17 @@ def evidence(split):
             yield r['start'], r['source_body_sha256'], [(v['offset'],v['destination']) for v in r['bindings']]
 
 
-def main(root,split):
+def main(root,split,twins):
     assert __debug__
     img = c.Image(c.TARGET.read_bytes())
     assert c.sha(img.data) == c.SHA
     print('node 115',c.SHA)
     ends = dict(c.load_fdes(img.data))
-    ref = {a:(digest,bindings) for a,digest,bindings in evidence(split)}
-    assert set(ref)=={OUTER,OPTIONAL,TOKEN,STREAM,BUFFER,FLUSH} | ({OPEN,ERROR,OTHER} if split else set())
+    ref = {a:(digest,bindings) for a,digest,bindings in evidence(split,twins)}
+    if twins:
+        LOCAL[0x64e0a30]=0x167e030
+        DATA[0x64c2fb8]=(b'file name contained an unexpected NUL byte',20,0)
+    assert set(ref)==({OLDER,OPTIONS} if twins else set()) | {OUTER,OPTIONAL,TOKEN,STREAM,BUFFER,FLUSH} | ({OPEN,ERROR,OTHER} if split else set())
     frames = {r['start']:r for r in c.eh_frame_records(img.data)[1] if r['start'] in ref}
     linked = c.load(root/'libobserver.so')
     imports = timer.imports(linked)
@@ -77,7 +91,7 @@ def main(root,split):
     local = {r['r_offset']:r['r_addend'] for r in linked.get_section_by_name('.rela.dyn').iter_relocations()
              if r['r_info_type']==8}
     objects = [c.load(o) for o in sorted(root.glob('observer.observer.*rcgu.o'))]
-    assert len(objects)==(3 if split else 1)
+    assert len(objects)==(4 if twins else 3 if split else 1)
     tags = dict(TAGS)
     units = {a:0 for a in tags}
     if split:
@@ -86,6 +100,11 @@ def main(root,split):
         tags[PANIC]='5Liner6writer28_'
         units[FLUSH]=units[OTHER]=units[OPTIONS]=2
         units[PANIC]=0
+    if twins:
+        tags[OLDER]=tags[BUFFER]
+        units[OLDER]=0
+        units.update({a:2 for a in (CTOR,OUTER,OPTIONAL,TOKEN,STREAM,BUFFER,ERROR)})
+        units[FLUSH]=units[OTHER]=3
     symbols = list(linked.get_section_by_name('.symtab').iter_symbols())
     parts = {}
     for a,tag in tags.items():
@@ -103,6 +122,11 @@ def main(root,split):
             assert len(offsets)==2
             pc,={c.dest(timer.fetch(linked,origin,release.data_size),origin,o) for o in offsets}
             assert len(pcs)==2 and pc in pcs
+        elif a==OLDER:
+            _,writer,origin=parts[OPEN]
+            off,=[o for o,d in ref[OPEN][1] if d==OLDER]
+            pc=c.dest(timer.fetch(linked,origin,writer.data_size),origin,off)
+            assert pcs==[pc] and pc!=parts[BUFFER][2]
         else:
             pc,=pcs
         parts[a]=(sym.name,sec,pc)
@@ -129,15 +153,19 @@ def main(root,split):
                 raw,line,col=DATA[d]
                 assert k==2 and timer.fetch(linked,x,24)==c.read(img,d,24)==struct.pack('<QQII',0,len(raw),line,col)
                 assert timer.fetch(linked,local[x],len(raw))==c.read(img,img.relative[d],len(raw))==raw
+            elif d in UNIX:
+                kind,tag,size=UNIX[d]
+                assert twins and k==kind and tag in sym and funcs[sym]==(x,size)
+                assert ends[d]-d==size
             elif d in LOCAL:
                 assert k==9 and img.relative[d]==LOCAL[d] and local[x]==funcs[sym][0]
-                assert {ALLOC:'_rjem_malloc',FAIL:'handle_error',FREE:'_rjem_sdallocx', RELEASE:'registration..Registration$u20$as',
+                assert {0x64e0a30:'from_bytes_with_nul',ALLOC:'_rjem_malloc',FAIL:'handle_error',FREE:'_rjem_sdallocx', RELEASE:'registration..Registration$u20$as',
                         CLEAN:'panic_in_cleanup',0x64df570:'slice_index_fail',0x64df578:'BufGuard'}[d] in sym
             else:
                 # Single-unit compilation coalesces the two error destructors.
                 key=ERROR if not split and d==OTHER else d
                 # This compiler folds the two target buffer drops at the two callers.
-                target,_,expected=parts[BUFFER if d==OLDER else key]
+                target,_,expected=parts[BUFFER if d==OLDER and not twins else key]
                 # c.raw removes the .text. prefix from section references.
                 assert k==4 and sym.removeprefix('unlikely.' if d==PANIC else '.text.')==target
                 assert x==expected
@@ -154,7 +182,14 @@ def main(root,split):
             return len(z)==len(t) and all(z[i]==b[i] for i in fixed) and all(c.dest(z,a,o)==d for o,d in bound)
         assert valid(t) and not valid(t[:-1]) and not valid(t+b'\0')
         assert all(not valid(t[:i]+bytes([v^1])+t[i+1:]) for i,v in enumerate(t))
-        if split and a in (STREAM,BUFFER,FLUSH):
+        if twins and a in (STREAM,OPEN):
+            for o,d in bound:
+                if d not in (BUFFER,OLDER):
+                    continue
+                wrong=OLDER if d==BUFFER else BUFFER
+                misroute=t[:o]+struct.pack('<i',wrong-a-o-4)+t[o+4:]
+                assert c.dest(misroute,a,o)==wrong and not valid(misroute)
+        if split and a in (STREAM,BUFFER,FLUSH,OLDER):
             o,d=next((o,d) for o,d in bound if d in (ERROR,OTHER))
             wrong=OTHER if d==ERROR else ERROR
             misroute=t[:o]+struct.pack('<i',wrong-a-o-4)+t[o+4:]
@@ -166,10 +201,10 @@ def main(root,split):
               len(unwind['lsda_hex'])//2,unwind['same_fixed'])
         result[hex(a)]=dict(symbol=name,end=ends[a],linked=pc,linked_hex=y.hex(),source=b.hex(),
                             target=t.hex(),metrics=metrics,linked_raw=raw,fields=masks,unwind=unwind)
-    assert redirects==(13 if split else 9)
+    assert redirects==(17 if twins else 13 if split else 9)
     print('direct internal redirects rejected',redirects)
     ctor,pc=parts[CTOR][1:]
-    fields=[o for o,k,add,s in c.raw(objects[0],ctor)['fields'] if s.removeprefix('.text.')==parts[OPTIONAL][0]]
+    fields=[o for o,k,add,s in c.raw(objects[units[CTOR]],ctor)['fields'] if s.removeprefix('.text.')==parts[OPTIONAL][0]]
     body=timer.fetch(linked,pc,ctor.data_size)
     assert len(fields)==4
     dests={c.dest(body,pc,o) for o in fields}
@@ -178,8 +213,10 @@ def main(root,split):
     assert ctor_option==parts[OPTIONAL][2]
     if split:
         old,=[f for f in result[hex(OPEN)]['fields'] if f['node']==OLDER]
-        assert old['linked']==parts[BUFFER][2] and OLDER!=BUFFER
+        assert (old['linked']==parts[BUFFER][2]) == (not twins) and OLDER!=BUFFER
         for target,extent in ((OPTIONS,292),(PANIC,103)):
+            if target in ref:
+                continue
             name,sec,pc=parts[target]
             assert sec.data_size==ends[target]-target==extent
             gaps[hex(target)]=dict(symbol=name,end=ends[target],linked=pc,source=sec.data().hex(),
@@ -189,9 +226,25 @@ def main(root,split):
         b=result[hex(BUFFER)]
         assert compare(bytes.fromhex(b['source']),twin,b['fields'])['relocation_qualified']
         assert all(c.dest(twin,OLDER,f['offset'])==f['node'] for f in b['fields'])
-        gaps[hex(OLDER)]=dict(end=ends[OLDER],linked=old['linked'],target=c.read(img,OLDER,133).hex(),
-                              also_called_as=BUFFER)
-        print('buffer drop collision',hex(OLDER),hex(BUFFER))
+        if twins:
+            assert old['linked']==parts[OLDER][2]
+            assert parts[OLDER][1].data()==parts[BUFFER][1].data()
+            print('distinct buffer copies',hex(OLDER),hex(BUFFER))
+            # The two target error copies are distinct from the alternate here.
+            # The cold failure closure still drops a different error copy.
+            name,sec,pc=parts[PANIC]
+            o,=[o for o,k,add,s in c.raw(objects[0],sec)['fields'] if TAGS[ERROR] in s]
+            error=c.dest(timer.fetch(linked,pc,sec.data_size),pc,o)
+            assert error not in {parts[ERROR][2],parts[OTHER][2]}
+            assert any(v['st_value']==error and v['st_size']==173 and TAGS[ERROR] in v.name
+                       for v in symbols)
+            assert c.dest(c.read(img,PANIC,103),PANIC,o)==ERROR
+            gaps[hex(PANIC)]['error_call']=(o,error,173,ERROR)
+            print('open failure error mismatch',o,173,ends[ERROR]-ERROR)
+        else:
+            gaps[hex(OLDER)]=dict(end=ends[OLDER],linked=old['linked'],target=c.read(img,OLDER,133).hex(),
+                                  also_called_as=BUFFER)
+            print('buffer drop collision',hex(OLDER),hex(BUFFER))
         assert parts[ERROR][2]!=parts[OTHER][2]
         assert parts[ERROR][1].data()==parts[OTHER][1].data()
         for src in STREAM,BUFFER,FLUSH:
@@ -212,9 +265,10 @@ def main(root,split):
 
 
 if __name__=='__main__':
-    split='--split' in sys.argv
-    report=main(Path(sys.argv[1]),split)
-    path=Path(__file__).with_name('split.json' if split else 'link.json')
+    twins='--twins' in sys.argv
+    split=twins or '--split' in sys.argv
+    report=main(Path(sys.argv[1]),split,twins)
+    path=Path(__file__).with_name('twins.json' if twins else 'split.json' if split else 'link.json')
     data=json.dumps(report,sort_keys=True,indent=2)+'\n'
     if '--write' in sys.argv:
         path.write_text(data)
