@@ -1,0 +1,382 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "counted_functions": 872,
+ "distinct_targets": 2333,
+ "by_class": {
+  "counted": {
+   "targets": 480,
+   "bytes": 500918
+  },
+  "registered": {
+   "targets": 1660,
+   "bytes": 686737
+  },
+  "unregistered": {
+   "targets": 193,
+   "bytes": 248436
+  }
+ },
+ "registered_by_component": {
+  "abci": {
+   "targets": 30,
+   "bytes": 21570
+  },
+  "abci/rust-alloc": {
+   "targets": 5,
+   "bytes": 1835
+  },
+  "abci/rust-core": {
+   "targets": 6,
+   "bytes": 451
+  },
+  "abci/rust-std": {
+   "targets": 2,
+   "bytes": 3738
+  },
+  "abci/vendored-crates": {
+   "targets": 2,
+   "bytes": 473
+  },
+  "action-wire": {
+   "targets": 4,
+   "bytes": 13447
+  },
+  "action-wire/rust-core": {
+   "targets": 2,
+   "bytes": 101
+  },
+  "action-wire/vendored-crates": {
+   "targets": 3,
+   "bytes": 985
+  },
+  "consensus": {
+   "targets": 101,
+   "bytes": 22617
+  },
+  "consensus/rust-alloc": {
+   "targets": 8,
+   "bytes": 1470
+  },
+  "consensus/vendored-crates": {
+   "targets": 1,
+   "bytes": 510
+  },
+  "dex-registry/vendored-crates": {
+   "targets": 2,
+   "bytes": 591
+  },
+  "evm-rpc/vendored-crates": {
+   "targets": 14,
+   "bytes": 3546
+  },
+  "evm/vendored-crates": {
+   "targets": 7,
+   "bytes": 1920
+  },
+  "exchange": {
+   "targets": 2,
+   "bytes": 1226
+  },
+  "exchange/rust-alloc": {
+   "targets": 4,
+   "bytes": 1452
+  },
+  "exchange/rust-core": {
+   "targets": 2,
+   "bytes": 350
+  },
+  "foundation": {
+   "targets": 157,
+   "bytes": 106279
+  },
+  "foundation/rust-alloc": {
+   "targets": 175,
+   "bytes": 96085
+  },
+  "foundation/rust-core": {
+   "targets": 364,
+   "bytes": 89192
+  },
+  "foundation/rust-std": {
+   "targets": 19,
+   "bytes": 5940
+  },
+  "foundation/vendored-crates": {
+   "targets": 457,
+   "bytes": 201624
+  },
+  "info-api": {
+   "targets": 4,
+   "bytes": 1422
+  },
+  "l1-shared": {
+   "targets": 4,
+   "bytes": 1738
+  },
+  "node-runtime": {
+   "targets": 2,
+   "bytes": 763
+  },
+  "node-runtime/rust-alloc": {
+   "targets": 8,
+   "bytes": 1842
+  },
+  "node-runtime/rust-core": {
+   "targets": 61,
+   "bytes": 16419
+  },
+  "node-runtime/vendored-crates": {
+   "targets": 8,
+   "bytes": 3177
+  },
+  "orderbook": {
+   "targets": 3,
+   "bytes": 51
+  },
+  "risk/rust-core": {
+   "targets": 3,
+   "bytes": 1632
+  },
+  "serialization": {
+   "targets": 13,
+   "bytes": 3846
+  },
+  "serialization/vendored-crates": {
+   "targets": 1,
+   "bytes": 841
+  },
+  "storage": {
+   "targets": 14,
+   "bytes": 12239
+  },
+  "storage/rust-alloc": {
+   "targets": 8,
+   "bytes": 3035
+  },
+  "storage/rust-core": {
+   "targets": 19,
+   "bytes": 2453
+  },
+  "storage/vendored-crates": {
+   "targets": 8,
+   "bytes": 2420
+  },
+  "transport": {
+   "targets": 79,
+   "bytes": 51727
+  },
+  "transport/rust-alloc": {
+   "targets": 4,
+   "bytes": 454
+  },
+  "transport/rust-core": {
+   "targets": 44,
+   "bytes": 6060
+  },
+  "transport/rust-std": {
+   "targets": 2,
+   "bytes": 142
+  },
+  "transport/vendored-crates": {
+   "targets": 8,
+   "bytes": 1074
+  }
+ },
+ "unregistered_by_owner": {
+  " (unknown)": {
+   "targets": 91,
+   "bytes": 94108
+  },
+  "sysroot:alloc (lead)": {
+   "targets": 13,
+   "bytes": 53879
+  },
+  "component:foundation (lead)": {
+   "targets": 18,
+   "bytes": 21375
+  },
+  "crate:hashbrown (lead)": {
+   "targets": 10,
+   "bytes": 16117
+  },
+  "component:consensus (proved)": {
+   "targets": 3,
+   "bytes": 15195
+  },
+  "component:node-runtime (lead)": {
+   "targets": 9,
+   "bytes": 7734
+  },
+  "crate:serde_json (lead)": {
+   "targets": 6,
+   "bytes": 5445
+  },
+  "sysroot:core (proved)": {
+   "targets": 7,
+   "bytes": 5170
+  },
+  "component:evm-rpc (proved)": {
+   "targets": 1,
+   "bytes": 4254
+  },
+  "crate:tokio (lead)": {
+   "targets": 6,
+   "bytes": 3710
+  },
+  "sysroot:std (lead)": {
+   "targets": 5,
+   "bytes": 3395
+  },
+  "crate:hyper (lead)": {
+   "targets": 2,
+   "bytes": 3083
+  },
+  "component:abci (proved)": {
+   "targets": 1,
+   "bytes": 2115
+  },
+  "component:abci (lead)": {
+   "targets": 5,
+   "bytes": 1964
+  },
+  "crate:rmp_serde (lead)": {
+   "targets": 1,
+   "bytes": 1937
+  },
+  "component:transport (lead)": {
+   "targets": 2,
+   "bytes": 1548
+  },
+  "crate:chrono (lead)": {
+   "targets": 1,
+   "bytes": 1397
+  },
+  "component:info-api (lead)": {
+   "targets": 1,
+   "bytes": 1346
+  },
+  "component:consensus (lead)": {
+   "targets": 4,
+   "bytes": 1305
+  },
+  "crate:tokio (proved)": {
+   "targets": 2,
+   "bytes": 1114
+  },
+  "component:node-runtime (proved)": {
+   "targets": 1,
+   "bytes": 913
+  },
+  "crate:rayon_core (proved)": {
+   "targets": 1,
+   "bytes": 413
+  },
+  "sysroot:core (lead)": {
+   "targets": 1,
+   "bytes": 328
+  },
+  "component:bridge (lead)": {
+   "targets": 1,
+   "bytes": 296
+  },
+  "crate:axum (lead)": {
+   "targets": 1,
+   "bytes": 295
+  }
+ },
+ "unregistered_by_inventory_set": {
+  "library": {
+   "targets": 22,
+   "bytes": 20420
+  },
+  "not listed": {
+   "targets": 145,
+   "bytes": 163189
+  },
+  "open": {
+   "targets": 26,
+   "bytes": 64827
+  }
+ },
+ "unregistered_called_from_a_compared_window": {
+  "targets": 49,
+  "bytes": 49020
+ },
+ "unregistered_largest": [
+  [
+   "0x55ea030",
+   40220,
+   "sysroot:alloc"
+  ],
+  [
+   "0x2e1b6b0",
+   9054,
+   "component:consensus"
+  ],
+  [
+   "0x2d25620",
+   8099,
+   ""
+  ],
+  [
+   "0x5a52a00",
+   4816,
+   "crate:hashbrown"
+  ],
+  [
+   "0x563e6b0",
+   4803,
+   "crate:hashbrown"
+  ],
+  [
+   "0x5b1d0f0",
+   4460,
+   ""
+  ],
+  [
+   "0x24b7920",
+   4447,
+   "component:consensus"
+  ],
+  [
+   "0x2e375a0",
+   4254,
+   "component:evm-rpc"
+  ],
+  [
+   "0x2309b80",
+   4242,
+   ""
+  ],
+  [
+   "0x2c97a00",
+   4192,
+   ""
+  ],
+  [
+   "0x1dad070",
+   4179,
+   ""
+  ],
+  [
+   "0x2ac3a80",
+   3464,
+   ""
+  ],
+  [
+   "0x2ca6e30",
+   3464,
+   ""
+  ],
+  [
+   "0x2e02d90",
+   3464,
+   ""
+  ],
+  [
+   "0x5634bf0",
+   3464,
+   ""
+  ]
+ ]
+}
