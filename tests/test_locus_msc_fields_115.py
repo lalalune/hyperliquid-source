@@ -82,5 +82,44 @@ class LocusFieldsTests(unittest.TestCase):
         self._rejects(self._patch(packet.DEFAULT_F64[0], struct.pack('<d', 0.5)))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        from unittest import mock
+        class ResultDict(dict):
+            pass
+        class ExpectStr(str):
+            pass
+        data = bytes(64)
+        with mock.patch.object(packet, 'read_va', lambda d, va, n: b'\xff\x15'):
+            packet.fixed(data, 0, 'ff15')
+            for args in ((bytearray(data), 0, 'ff15'), (data, True, 'ff15'),
+                         (data, 0, ExpectStr('ff15'))):
+                with self.assertRaises(ValueError):
+                    packet.fixed(*args)
+        with mock.patch.object(packet, 'read_va', lambda d, va, n: b''):
+            with self.assertRaises(ValueError):
+                packet.matcher_indices(bytearray(data))
+        def fake_read(d, va, n):
+            if va == packet.NAME_TABLE:
+                return ''.join(packet.NAMES).encode()
+            if va == packet.RECORD_STR[0]:
+                return packet.RECORD_STR[1]
+            if va == packet.DEFAULT_F64[0]:
+                return struct.pack('<d', packet.DEFAULT_F64[1])
+            return b'\xe8\x00\x00\x00\x00'
+        with mock.patch.object(packet, 'read_va', fake_read), \
+             mock.patch.object(packet, 'fixed', lambda *a: None), \
+             mock.patch.object(packet, 'relative_relocations',
+                               lambda d: {packet.RECORD: packet.RECORD_STR[0]}), \
+             mock.patch.object(packet, 'matcher_indices',
+                               lambda d: {n: i for i, n in enumerate(packet.NAMES)}):
+            self.assertEqual(packet.bind(data, None)['sha256'], packet.SHA256)
+            with self.assertRaises(ValueError):
+                packet.bind(bytearray(data), None)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
