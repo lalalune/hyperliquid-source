@@ -1,0 +1,54 @@
+{
+ "id": "node115-p14-idna",
+ "shard": "research/byte-windows/dep-vendored-p14-idna.json",
+ "builds": [
+  {
+   "name": "idna",
+   "harness": "research/work-items/RE-002-node115-part-vendored-crates-14-idna/harness",
+   "units": 16,
+   "objects": [
+    "idna",
+    "p14_idna",
+    "url",
+    "icu"
+   ]
+  }
+ ],
+ "control_edit": [
+  [
+   "Cargo.toml",
+   "smallvec = { version = \"=1.13.2\", features = [\"union\", \"const_generics\", \"const_new\", \"write\"] }",
+   "smallvec = \"=1.13.2\""
+  ]
+ ],
+ "ownership": [
+  {
+   "symbol": "idna",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "idna 1.0.3 {name} (smallvec 1.13.2 with union)",
+   "source_kind": "published-crate rebuild"
+  },
+  {
+   "symbol": "icu_normalizer",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "icu_normalizer 1.5.0 {name}, instance used by idna 1.0.3",
+   "source_kind": "published-crate rebuild"
+  }
+ ],
+ "targets": [
+  "0x2e9ef80",
+  "0x2ea1990",
+  "0x2ea6720",
+  "0x2ea69a0",
+  "0x2ea84f0"
+ ],
+ "report": {
+  "process_innermost": "Uts4617process_innermost",
+  "after_punycode_decode": "Uts4621after_punycode_decode",
+  "normalize_iter_private": "normalize_iter_private",
+  "delegate_next_no_pending": "delegate_next_no_pending"
+ },
+ "already_registered": []
+}
