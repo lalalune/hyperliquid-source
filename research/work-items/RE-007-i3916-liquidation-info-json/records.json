@@ -1,0 +1,162 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "liquidation_info_serialize",
+      "component": "risk",
+      "start": 85247920,
+      "end": 85248247,
+      "symbol": "<liquidation_info::LiquidationInfo as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>>>",
+      "source_sha256": "b62bf0f66a0d3fc72d85070bc85b4e3c6f9e159a9317a5d6c53ed0ad04123bac",
+      "target_body_sha256": "15409417e85e3bd0dcda5911e1fc19d385d9e4cd2ca154c34386a8cc69598c40",
+      "raw_equal": 293,
+      "non_relocation_equal": 291,
+      "differing_offsets": [
+        71,
+        72,
+        73,
+        74,
+        84,
+        85,
+        86,
+        87,
+        106,
+        107,
+        108,
+        109,
+        122,
+        123,
+        124,
+        125,
+        144,
+        145,
+        146,
+        147,
+        160,
+        161,
+        162,
+        163,
+        240,
+        241,
+        242,
+        243,
+        281,
+        282,
+        283,
+        317,
+        318,
+        319
+      ],
+      "caller": {
+        "call": 84417710,
+        "fde": [
+          84417488,
+          84417963
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 317,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 71,
+          "source": "literal 'liquidatedUser'",
+          "target": "key 'liquidatedUser' at 0x91e401"
+        },
+        {
+          "offset": 84,
+          "source": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::CompactFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, core::option::Option<liquidation_info::User>>",
+          "target": "direct call to FDE 0x5072c50..0x5072e4e"
+        },
+        {
+          "offset": 106,
+          "source": "literal 'markPx'",
+          "target": "key 'markPx' at 0x91e40f"
+        },
+        {
+          "offset": 122,
+          "source": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::CompactFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, liquidation_info::Px>",
+          "target": "direct call to FDE 0x507efc0..0x507f140"
+        },
+        {
+          "offset": 144,
+          "source": "literal 'method'",
+          "target": "key 'method' at 0x91e415"
+        },
+        {
+          "offset": 160,
+          "source": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::CompactFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, liquidation_info::LiquidationMethod>",
+          "target": "direct call to FDE 0x50a1580..0x50a1700"
+        },
+        {
+          "offset": 240,
+          "source": "serde_json::error::Error::syntax",
+          "target": "GOT 0x64e0b08 -> RELATIVE 0x5c54800 (FDE start)"
+        },
+        {
+          "offset": 281,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 0x5963a10..0x5963a9e"
+        },
+        {
+          "offset": 317,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 0x5963a10..0x5963a9e"
+        }
+      ]
+    }
+  ]
+}
