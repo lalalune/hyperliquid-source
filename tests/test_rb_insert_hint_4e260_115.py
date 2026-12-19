@@ -241,5 +241,28 @@ class TestHinted(unittest.TestCase):
             get_insert_hint_unique_pos(tree, tree.header, 99)
 
 
+class TestExactTreeShapes(unittest.TestCase):
+    def test_detached_hint_is_not_a_duplicate(self):
+        tree = build(SPEC)
+        with self.assertRaises(ValueError):
+            get_insert_hint_unique_pos(tree, Node(20), 20)
+        other = build(SPEC)
+        with self.assertRaises(ValueError):
+            get_insert_hint_unique_pos(tree, other.header, 7)
+
+    def test_foreign_links_and_cycles_refuse(self):
+        tree = build(SPEC)
+        tree.root.left = object()
+        with self.assertRaises(ValueError):
+            get_insert_unique_pos(tree, 1)
+        tree = build(SPEC)
+        leftmost = find(tree, 5)
+        leftmost.left = leftmost
+        with self.assertRaises(ValueError):
+            get_insert_unique_pos(tree, 1)
+        with self.assertRaises(ValueError):
+            increment(object())
+
+
 if __name__ == "__main__":
     unittest.main()

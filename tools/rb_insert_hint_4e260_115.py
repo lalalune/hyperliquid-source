@@ -71,34 +71,89 @@ class Tree:
 
     @property
     def leftmost(self):
-        node = self.root
+        node = _exact_node(self.root, "root", allow_none=True)
         if node is None:
             return self.header
+        seen = set()
         while node.left is not None:
-            node = node.left
+            if id(node) in seen:
+                raise ValueError("left links cycle")
+            seen.add(id(node))
+            node = _exact_node(node.left, "left link")
         return node
 
     @property
     def rightmost(self):
-        node = self.root
+        node = _exact_node(self.root, "root", allow_none=True)
         if node is None:
             return self.header
+        seen = set()
         while node.right is not None:
-            node = node.right
+            if id(node) in seen:
+                raise ValueError("right links cycle")
+            seen.add(id(node))
+            node = _exact_node(node.right, "right link")
         return node
+
+
+def _exact_node(node, name, allow_none=False):
+    # Tree links hold exact Node objects (or None for a null
+    # link): a namespace/dict spelling with key/left/right
+    # attributes is not a node in this tree.
+    if node is None and allow_none:
+        return node
+    if type(node) is not Node:
+        raise ValueError("%s must be an exact Node" % name)
+    return node
+
+
+def _exact_tree(tree):
+    if type(tree) is not Tree:
+        raise ValueError("tree must be an exact Tree")
+    _exact_node(tree.header, "header")
+    _exact_node(tree.root, "root", allow_none=True)
+    return tree
+
+
+def _tree_nodes(tree):
+    # Every node reachable from the root, refusing foreign
+    # links and cycles instead of looping on them forever.
+    nodes = []
+    seen = set()
+    stack = [tree.root] if tree.root is not None else []
+    while stack:
+        node = _exact_node(stack.pop(), "tree link")
+        if id(node) in seen:
+            raise ValueError("tree links cycle")
+        seen.add(id(node))
+        nodes.append(node)
+        for link in (node.left, node.right):
+            if link is not None:
+                stack.append(link)
+    return nodes
 
 
 def increment(node):
     """In-order successor of a real node (never the header here)."""
+    _exact_node(node, "node")
     if node.right is not None:
-        node = node.right
+        node = _exact_node(node.right, "right link")
+        seen = set()
         while node.left is not None:
-            node = node.left
+            if id(node) in seen:
+                raise ValueError("left links cycle")
+            seen.add(id(node))
+            node = _exact_node(node.left, "left link")
         return node
-    parent = node.parent
+    parent = _exact_node(node.parent, "parent link", allow_none=True)
+    seen = set()
     while parent is not None and node is parent.right:
+        if id(parent) in seen:
+            raise ValueError("parent links cycle")
+        seen.add(id(parent))
         node = parent
-        parent = parent.parent
+        parent = _exact_node(parent.parent, "parent link",
+                             allow_none=True)
     if parent is None:
         raise ValueError("successor of the rightmost node is end")
     return parent
@@ -106,15 +161,25 @@ def increment(node):
 
 def decrement(node):
     """In-order predecessor of a real node (never the header here)."""
+    _exact_node(node, "node")
     if node.left is not None:
-        node = node.left
+        node = _exact_node(node.left, "left link")
+        seen = set()
         while node.right is not None:
-            node = node.right
+            if id(node) in seen:
+                raise ValueError("right links cycle")
+            seen.add(id(node))
+            node = _exact_node(node.right, "right link")
         return node
-    parent = node.parent
+    parent = _exact_node(node.parent, "parent link", allow_none=True)
+    seen = set()
     while parent is not None and node is parent.left:
+        if id(parent) in seen:
+            raise ValueError("parent links cycle")
+        seen.add(id(parent))
         node = parent
-        parent = parent.parent
+        parent = _exact_node(parent.parent, "parent link",
+                             allow_none=True)
     if parent is None:
         raise ValueError("predecessor of the leftmost node is end")
     return parent
@@ -133,11 +198,17 @@ def _node_key(node):
 
 def get_insert_unique_pos(tree, key):
     """Unhinted search 0x5d49910: the plain tree descent."""
+    _exact_tree(tree)
     key = _key_byte(key)
     x = tree.root
     y = tree.header
     comp = True  # went-left on the last step; True before any step
+    seen = set()
     while x is not None:
+        _exact_node(x, "tree link")
+        if id(x) in seen:
+            raise ValueError("tree links cycle")
+        seen.add(id(x))
         y = x
         comp = key < _node_key(x)
         x = x.left if comp else x.right
@@ -154,7 +225,15 @@ def get_insert_unique_pos(tree, key):
 
 def get_insert_hint_unique_pos(tree, hint, key):
     """Hinted search 0x5d4e260; hint is a node or tree.header (end)."""
+    _exact_tree(tree)
     key = _key_byte(key)
+    if hint is not tree.header:
+        # The hint is an iterator into this tree: a detached or
+        # foreign node with an equal key is not the duplicate
+        # the (node, None) return would claim it to be.
+        _exact_node(hint, "hint")
+        if all(hint is not node for node in _tree_nodes(tree)):
+            raise ValueError("hint is not a node of this tree")
     if hint is tree.header:
         # Node count is the qword at tree +0x28.
         count = _exact(tree.count, "node count") & ((1 << 64) - 1)
