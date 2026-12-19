@@ -10,19 +10,19 @@
   "total_function_windows_for_identity": null,
   "source_counts": {
     "closure_location_fdes": 131,
-    "registered_info_api_windows": 576,
-    "registered_info_api_bytes": 280434,
+    "registered_info_api_windows": 582,
+    "registered_info_api_bytes": 282390,
     "registered_extent_mismatches": 0,
     "dispatcher_map_fdes": 79,
     "query_chain_fdes": 184,
     "state_reader_fdes": 21,
     "response_wrapper_fdes": 53,
     "response_serializer_fdes": 53,
-    "src_cited_fdes": 79,
-    "bracketed_residual_fdes": 31,
-    "unified_owned_fdes": 681,
-    "unified_owned_bytes": 525338,
-    "owned_nonpanic_fdes": 550,
+    "src_cited_fdes": 80,
+    "bracketed_residual_fdes": 23,
+    "unified_owned_fdes": 678,
+    "unified_owned_bytes": 511187,
+    "owned_nonpanic_fdes": 547,
     "registered_elsewhere_fdes": 89,
     "registered_elsewhere_bytes": 124565,
     "registered_elsewhere_by_component": {
@@ -34,7 +34,7 @@
       "risk": 3,
       "staking": 1
     },
-    "total_inventory_rows": 770
+    "total_inventory_rows": 767
   },
   "implementation_paths_checked": [
     "src/info-api",
@@ -42,6 +42,7 @@
     "src/node115-risk-candidate-scan",
     "src/node115-info-request-value",
     "src/node115-info-margin-table-view",
+    "src/node115-info-vault-summaries-select",
     "src/node115-replica-response-json",
     "src/node115-json-string-scanner",
     "src/node115-json-error-position"
@@ -168,11 +169,11 @@
   },
   "info_response_dispatch_entries": 55,
   "call_graph": {
-    "internal_e8_edges": 287,
+    "internal_e8_edges": 279,
     "outbound_to_registered_components": {
-      "abci": 15,
-      "action-dispatch": 7,
-      "action-wire": 12,
+      "abci": 14,
+      "action-dispatch": 4,
+      "action-wire": 10,
       "assets": 6,
       "consensus": 5,
       "dex-registry": 13,
@@ -180,7 +181,7 @@
       "evm-rpc": 7,
       "exchange": 10,
       "fees": 7,
-      "foundation": 1280,
+      "foundation": 1264,
       "node-runtime": 33,
       "orderbook": 9,
       "risk": 8,
@@ -189,6 +190,6 @@
       "transport": 12,
       "vaults": 1
     },
-    "distinct_uncompared_outbound_callees": 128
+    "distinct_uncompared_outbound_callees": 119
   }
 }
