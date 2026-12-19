@@ -310,6 +310,10 @@ pub struct InfoStateSnapshot {
     pub perp_dex_coins: BTreeMap<String, Vec<String>>,
     pub perp_categories: BTreeMap<String, String>,
     pub token_annotations: BTreeMap<u32, AssetAnnotationSnapshot>,
+    /// Tokens whose class (`0x3c07600`) is not 0: in the excluded-token set or linked to an
+    /// outcome. `tokenAnnotation` answers `null` for them (closure `0x2a40320`) and
+    /// `tokenConciseAnnotations` skips them (iterator `0x294cb00`); RE-015-i3921-token-annotation-115.
+    pub hidden_tokens: std::collections::BTreeSet<u32>,
     pub settled_outcomes: BTreeMap<u32, SettledOutcomeSnapshot>,
     pub settled_questions: BTreeMap<u32, SettledQuestionSnapshot>,
     pub gossip_priority_auction_status: GossipPriorityAuctionStatusSnapshot,
@@ -367,6 +371,7 @@ impl InfoStateSnapshot {
             perp_dex_coins: BTreeMap::new(),
             perp_categories: BTreeMap::new(),
             token_annotations: BTreeMap::new(),
+            hidden_tokens: std::collections::BTreeSet::new(),
             settled_outcomes: BTreeMap::new(),
             settled_questions: BTreeMap::new(),
             gossip_priority_auction_status: GossipPriorityAuctionStatusSnapshot::default(),
@@ -1170,9 +1175,18 @@ impl InfoApiServer {
                 let Some(token) = extract_top_level_u64_field(body, "token") else {
                     return invalid_deserialize_request();
                 };
+                // #115 0x2a40320: a token beyond the token rows, or whose class is not 0, is
+                // answered None, as is a row without an annotation; never an error.
+                let hidden = u32::try_from(token)
+                    .is_ok_and(|tok| self.snapshot.hidden_tokens.contains(&tok));
+                let annotation = if hidden {
+                    None
+                } else {
+                    lookup_numeric(&self.snapshot.token_annotations, token)
+                };
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
-                    body: annotation_opt_json(lookup_numeric(&self.snapshot.token_annotations, token)),
+                    body: annotation_opt_json(annotation),
                 }
             }
             InfoRequestKind::TokenConciseAnnotations => InfoHttpResponse {
@@ -1181,6 +1195,7 @@ impl InfoApiServer {
                     self.snapshot
                         .token_annotations
                         .iter()
+                        .filter(|(tok, _)| !self.snapshot.hidden_tokens.contains(tok))
                         .map(|(&tok, v)| (tok, v)),
                 ),
             },
