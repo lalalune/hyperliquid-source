@@ -1,0 +1,17 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+fef6e47ad85728150939a1c9e96fdebb75c532f6a3dfdbd189852fc424b49687  work/fees-tracker-drop/model.rs
+a8390f2ddc8038c36edfd1c09d2697e12b35ca71a86e0960a727670c72b11454  tracker.rs
+4f1c5574aad685666d3a88932c7f25614e03edacc7235b926c6a6dc2d213ee45  entry.rs
+00000000000005d3 t core::ptr::drop_in_place::<model::FeeTracker>
+00000000000005d3 t core::ptr::drop_in_place::<model::FeeTracker>
+00000000000004a1 t core::ptr::drop_in_place::<model::FeeTracker>
+running 2 tests
+test drop_tracker_both_representations ... ok
+test observed_allocation_sizes ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
