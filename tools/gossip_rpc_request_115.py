@@ -111,6 +111,8 @@ EXPECTED_CALLS = {
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read va requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -120,11 +122,15 @@ def read_va(data, va, size):
 
 
 def fixed(data, va, expect):
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def rip_target(data, va, prefix, length):
+    if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
+        raise ValueError('rip target requires exact bytes data/prefix and int va/length')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -132,11 +138,15 @@ def rip_target(data, va, prefix, length):
 
 
 def text(data):
+    if type(data) is not bytes:
+        raise ValueError('text requires exact bytes data')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
 def direct_calls(data, target):
+    if type(data) is not bytes or type(target) is not int:
+        raise ValueError('direct calls requires exact bytes data and int target')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'\xe8', code):
@@ -147,6 +157,8 @@ def direct_calls(data, target):
 
 
 def frame(fdes, va):
+    if type(fdes) is not list or type(va) is not int:
+        raise ValueError('frame requires exact list fdes and int va')
     ordered = sorted(fdes, key=lambda f: f['start'])
     i = bisect.bisect_right([f['start'] for f in ordered], va) - 1
     if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
@@ -155,6 +167,8 @@ def frame(fdes, va):
 
 
 def disp_uses(data, lo, hi, disp):
+    if type(data) is not bytes or type(lo) is not int or type(hi) is not int or type(disp) is not int:
+        raise ValueError('disp uses requires exact bytes data and int lo/hi/disp')
     """Opcode bytes of [reg+disp32] operands (no SIB) in [lo, hi), by kind."""
     raw = read_va(data, lo, hi - lo)
     pat = struct.pack('<i', disp)
@@ -172,6 +186,8 @@ def disp_uses(data, lo, hi, disp):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -230,6 +246,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
