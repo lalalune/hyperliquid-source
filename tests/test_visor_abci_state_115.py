@@ -53,6 +53,22 @@ class VisorAbciStateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.bind(data, self.fdes)
 
+    def test_pinned_tables_read_only_and_exact_shapes(self):
+        for table in (packet.FIELD_OFFSET_INSNS, packet.LENGTH_INSNS,
+                      packet.CALLER_FILL, packet.CALLERS, packet.FREEZE_SOURCE):
+            with self.assertRaises(TypeError):
+                table[0] = 'x'
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(self.data), self.fdes)
+        class Result(dict):
+            pass
+        with self.assertRaises(ValueError):
+            packet.render(Result(self.result))
+        with self.assertRaises(ValueError):
+            packet.location(self.data, {}, True)
+        with self.assertRaises(ValueError):
+            packet.location(self.data, Result(), 0x1000)
+
     def test_field_name_rejected(self):
         # height -> heighT
         self._rejects(self._patch(0x91f97d + 5, b'T'))
