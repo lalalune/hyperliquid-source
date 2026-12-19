@@ -2,7 +2,8 @@
 //! through one `HotStuffVoteState` and one `RoundState` per trace. Every expected value
 //! comes from interpreting the target bytes of 0x2e08750, 0x2e1fe30, 0x2cacdb0 (with its
 //! map helpers), 0x2e19920, 0x2e154e0, the vote 0x2e07a00, block registration 0x2e1da10 and
-//! the commit 0x2e157c0 (with their helpers; trace G with TC-justified blocks) on one persistent state (see that packet's verify.py); this file only
+//! the commit 0x2e157c0 (with their helpers; trace G with TC-justified blocks, trace H with
+//! transactions) on one persistent state (see that packet's verify.py); this file only
 //! parses the retained trace.tsv. After every step the model
 //! state is compared with the emulated state, so a divergence at one step is reported there
 //! even when later steps would hide it.
@@ -14,7 +15,7 @@ use node115_consensus::nested_certificate::sigmap::SigMap;
 use node115_consensus::round_progression::{CertifiedMark, PackedDateTime, packed_duration_since};
 use node115_consensus::voting::commit_step::{CommitOutcome, CommitReport};
 use node115_consensus::voting::register::RegisterBlockResult;
-use node115_consensus::voting::{AncestorChainOutcome, StoredQc, VoteMembership, vote_data};
+use node115_consensus::voting::{AncestorChainOutcome, BatchMeta, StoredQc, VoteMembership, vote_data};
 use node115_consensus::{
     Address, AdvanceRoundReport, AdvanceTransitionKind, BlockJustification, BlockProposerProvider,
     BuiltTimeoutCertificate, Certificate, ConsensusBlock, HotStuffVoteState, OutboundMessageKind,
@@ -84,6 +85,12 @@ fn exit_of(outcome: &TryVoteOutcome<()>) -> &'static str {
             "drift"
         }
         TryVoteOutcome::VoteEmitted { .. } => "vote",
+        TryVoteOutcome::MissingTxBatch(_) => "tx_missing",
+        TryVoteOutcome::DuplicateBroadcasterNonce { .. }
+        | TryVoteOutcome::UnexpectedBroadcaster { .. }
+        | TryVoteOutcome::BatchInUncommittedAncestor(_)
+        | TryVoteOutcome::BatchExcludedByState(_)
+        | TryVoteOutcome::BlockPayloadTooLarge { .. } => "batch_refused",
         other => panic!("unexpected outcome {other:?}"),
     }
 }
@@ -123,6 +130,7 @@ fn block_header(
     just: &str,
     parent: [u8; 32],
     time: PackedDateTime,
+    tx_hashes: Vec<[u8; 32]>,
     labels: &mut BTreeMap<[u8; 32], String>,
     blocks: &mut BTreeMap<[u8; 32], ConsensusBlock>,
 ) -> PendingBlockHeader {
@@ -152,7 +160,7 @@ fn block_header(
     };
     let block = ConsensusBlock {
         proposer: OTHER,
-        tx_hashes: vec![],
+        tx_hashes,
         justification,
     };
     let header = PendingBlockHeader::from_block(&block, h(label), time);
@@ -188,6 +196,14 @@ fn vote_effects(
     let mut child = candidate;
     loop {
         out.push("hash:0".to_string());
+        // The batch loop 0x2e07d80 before each parent lookup: a hash in neither map requests the
+        // stub digest with reason 3 (trace H).
+        if let TryVoteOutcome::MissingTxBatch(tx) = outcome {
+            if child.tx_hashes.contains(tx) {
+                out.push("request:3:b0b0b0b0b0b0b0b0".to_string());
+                return out;
+            }
+        }
         if child.parent_hash == [0; 32] {
             break;
         }
@@ -205,6 +221,18 @@ fn vote_effects(
     }
     if matches!(exit, "time_order" | "parent_missing") {
         assert!(calls.is_empty());
+        return out;
+    }
+    if exit == "batch_refused" {
+        // The second batch loop: the dropped ConsensusError (tags 38 and 39), then the ancestor
+        // set's drop.
+        assert!(calls.is_empty());
+        match outcome {
+            TryVoteOutcome::UnexpectedBroadcaster { .. } => out.push("drop_error:38".to_string()),
+            TryVoteOutcome::DuplicateBroadcasterNonce { .. } => out.push("drop_error:39".to_string()),
+            _ => {}
+        }
+        out.push("drop_set".to_string());
         return out;
     }
     out.push("drop_set".to_string());
@@ -339,6 +367,14 @@ fn commit_effects(
                 prune(&mut out);
             }
         }
+        CommitOutcome::MissingCommittedBatch { collected, .. } => {
+            out.push("hash:0".to_string());
+            out.push("request:1:b0b0b0b0b0b0b0b0".to_string());
+            for hash in collected {
+                out.push(format!("drop_committed:{}", labels[hash]));
+                out.push("drop_committed_txs".to_string());
+            }
+        }
         CommitOutcome::MissingAncestor { missing, collected } => {
             out.push("hash:0".to_string());
             out.push("lazy".to_string());
@@ -351,10 +387,20 @@ fn commit_effects(
         CommitOutcome::Committed(blocks) => {
             out.push("hash:0".to_string());
             out.push(format!("gauge:0:{}", blocks.len()));
-            out.push("gauge:1:0".to_string());
-            out.push("gauge:2:0".to_string());
+            out.push(format!("gauge:1:{}", report.tx_count));
+            out.push(format!("gauge:2:{}", report.tx_bytes));
             out.push("liner:committed".to_string());
             out.push("liner:committed_block_sizes".to_string());
+            for age in &report.tx_ages {
+                out.push(format!("hist:21:{age:?}"));
+            }
+            if !report.expired.is_empty() {
+                for hash in &report.expired {
+                    out.push(format!("drop_batch:{}", labels[hash]));
+                }
+                out.push("liner:dropping_txs".to_string());
+                out.push(format!("gauge:3:{}", report.expired.len()));
+            }
             prune(&mut out);
             assert!(report.previous_committed_round < committed_after);
             for round in [report.previous_committed_round, committed_after] {
@@ -430,6 +476,7 @@ fn register_effects(
     label: &str,
     result: &RegisterBlockResult,
     ancestors: Option<&AncestorChainOutcome>,
+    unknown_tx_hashes: &[[u8; 32]],
     labels: &BTreeMap<[u8; 32], String>,
 ) -> (String, Vec<String>) {
     let mut out = Vec::new();
@@ -451,9 +498,7 @@ fn register_effects(
                 out.push("drop_justification".to_string());
             }
             match ancestors.unwrap() {
-                AncestorChainOutcome::Complete { ancestor_tx_hashes } => {
-                    assert!(ancestor_tx_hashes.is_empty())
-                }
+                AncestorChainOutcome::Complete { .. } => {}
                 AncestorChainOutcome::MissingBlock(hash) => {
                     if !vote.pending_blocks.contains_key(hash) {
                         out.push("lazy_once".to_string());
@@ -462,6 +507,9 @@ fn register_effects(
                 }
             }
             out.push("drop_set".to_string());
+            if !unknown_tx_hashes.is_empty() {
+                out.push("liner:store_block_unknown_tx_hashes".to_string());
+            }
             out.push(format!("send:{label}"));
             out.push("liner:register_block".to_string());
             return (format!("ok:{}", displaced.is_some() as u8), out);
@@ -479,7 +527,7 @@ fn highest(vote: &HotStuffVoteState) -> QcSummary {
 #[test]
 fn multistep_traces_match_node115() {
     let rows = table(TRACE);
-    assert_eq!(rows.len(), 248);
+    assert_eq!(rows.len(), 292);
     let mut state: Option<(HotStuffVoteState, RoundState)> = None;
     let mut labels: BTreeMap<[u8; 32], String> = BTreeMap::new();
     let mut blocks: BTreeMap<[u8; 32], ConsensusBlock> = BTreeMap::new();
@@ -494,6 +542,9 @@ fn multistep_traces_match_node115() {
             text => text
                 .split(';')
                 .filter(|e| !e.starts_with("free:"))
+                // Set drops on the commit's transaction path (trace H: 0x2e210f0 and the
+                // transaction pruning drop sets of their own) are not modeled.
+                .filter(|e| !(step == "commit" && id.starts_with('H') && *e == "drop_set"))
                 .collect(),
         };
         let mut expected_effects: Vec<String> = Vec::new();
@@ -612,11 +663,22 @@ fn multistep_traces_match_node115() {
                     }
                 };
                 labels.insert(h(parts[0]), parts[0].to_string());
+                let txs: Vec<[u8; 32]> = match parts.get(6).and_then(|p| p.strip_prefix("tx=")) {
+                    None => vec![],
+                    Some(list) => list
+                        .split(',')
+                        .map(|tx| {
+                            labels.insert(h(tx), tx.to_string());
+                            h(tx)
+                        })
+                        .collect(),
+                };
                 let header = block_header(
                     parts[0],
                     parts[1],
                     parent,
                     packed(&parts[3..]),
+                    txs,
                     &mut labels,
                     &mut blocks,
                 );
@@ -629,6 +691,7 @@ fn multistep_traces_match_node115() {
                         parts[0],
                         &report.result,
                         report.ancestors.as_ref(),
+                        &report.unknown_tx_hashes,
                         &labels,
                     );
                     assert_eq!(row["al"], al, "{id}: register result");
@@ -636,7 +699,39 @@ fn multistep_traces_match_node115() {
                 }
             }
             "committed" => vote.committed_round = num(row["input"]),
+            "allow" => {
+                for name in row["input"].split(',') {
+                    vote.allowed_broadcasters.insert(broadcaster(name));
+                }
+            }
+            "batch" => {
+                // `first|second:label/size/aux/nonce/broadcaster[/arrival date:secs:nanos],...`;
+                // a repeated label replaces the batch.
+                let (which, list) = row["input"].split_once(':').unwrap();
+                for cell in list.split(',') {
+                    let f: Vec<&str> = cell.split('/').collect();
+                    let hash = h(f[0]);
+                    labels.insert(hash, f[0].to_string());
+                    vote.local_tx_sizes.remove(&hash);
+                    vote.fallback_tx_sizes.remove(&hash);
+                    let arrival = f.get(5).map(|t| packed(&t.split(':').collect::<Vec<_>>()));
+                    assert_eq!(arrival.is_some(), which == "first", "{id}: arrival");
+                    match which {
+                        "first" => vote.local_tx_sizes.insert(hash, num(f[1])),
+                        _ => vote.fallback_tx_sizes.insert(hash, num(f[1])),
+                    };
+                    vote.batch_meta.insert(
+                        hash,
+                        BatchMeta {
+                            nonce: num(f[3]),
+                            broadcaster: broadcaster(f[4]),
+                            arrival,
+                        },
+                    );
+                }
+            }
             "commit" => {
+                let h_trace = id.starts_with('H');
                 // 0x2e157c0, then the vote it calls, then the proposal attempt 0x2e13ea0, which
                 // in these rounds (this node does not lead them) only asks for the proposer.
                 assert_ne!(
@@ -651,6 +746,9 @@ fn multistep_traces_match_node115() {
                 let report = vote.commit_and_vote(rounds, &stubs, &stubs, NOW);
                 assert_eq!(row["al"], exit_of(&report.vote), "{id}: vote exit");
                 expected_effects = commit_effects(&report, vote.committed_round, &labels);
+                if h_trace {
+                    expected_effects.retain(|e| e != "drop_set");
+                }
                 let voted = vote_effects(
                     vote,
                     &before,
@@ -805,9 +903,52 @@ fn multistep_traces_match_node115() {
             vote.committed_round,
             "{id}: committed round"
         );
+        assert_eq!(row["batches"], batch_view(vote, &labels), "{id}: batch state");
         checked += 1;
     }
-    assert_eq!(checked, 248);
+    assert_eq!(checked, 292);
+}
+
+/// verify.py `BROADCASTERS`.
+fn broadcaster(name: &str) -> Address {
+    match name {
+        "p" => [0x70; 20],
+        "q" => [0x71; 20],
+        other => panic!("broadcaster {other}"),
+    }
+}
+
+/// The `batches` column of verify.py from the model: both maps in key order (every backing
+/// Arc's strong count is 1 in the trace), the committed hashes in insertion order and the
+/// (broadcaster, nonce) map in key order.
+fn batch_view(vote: &HotStuffVoteState, labels: &BTreeMap<[u8; 32], String>) -> String {
+    let mut parts = Vec::new();
+    for (which, map) in [("first", &vote.local_tx_sizes), ("second", &vote.fallback_tx_sizes)] {
+        if !map.is_empty() {
+            let cells: Vec<String> = map.keys().map(|k| format!("{}/1", labels[k])).collect();
+            parts.push(format!("{which}:{}", cells.join(",")));
+        }
+    }
+    assert_eq!(
+        vote.committed_order.iter().copied().collect::<std::collections::BTreeSet<_>>(),
+        vote.excluded_batches
+    );
+    if !vote.committed_order.is_empty() {
+        let cells: Vec<&str> = vote.committed_order.iter().map(|k| labels[k].as_str()).collect();
+        parts.push(format!("committed:{}", cells.join(",")));
+    }
+    if !vote.committed_nonces.is_empty() {
+        let cells: Vec<String> = vote
+            .committed_nonces
+            .iter()
+            .map(|((who, nonce), hash)| {
+                let name = if *who == broadcaster("p") { "p" } else { "q" };
+                format!("{name}/{nonce}={}", labels[hash])
+            })
+            .collect();
+        parts.push(format!("nonces:{}", cells.join(",")));
+    }
+    if parts.is_empty() { "-".to_string() } else { parts.join("|") }
 }
 
 /// Label of a hash among the labels a row names (highest QC or certified rows).

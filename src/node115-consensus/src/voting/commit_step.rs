@@ -1,5 +1,5 @@
-//! The commit `0x2e157c0..0x2e197f5` (16,437 B, node/src/consensus/mempool.rs) for QC-justified
-//! blocks without transactions, as trace F of
+//! The commit `0x2e157c0..0x2e197f5` (16,437 B, node/src/consensus/mempool.rs), as traces F
+//! (QC-justified blocks), G (TC-justified blocks) and H (blocks with transactions) of
 //! `research/work-items/RE-008-node115-consensus-multistep-trace` executes it on node #115
 //! bytes (SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`).
 //!
@@ -28,10 +28,20 @@
 //! 8. Every exit ends with the vote `0x2e07a00` (`0x2e16ba1`) and the proposal attempt
 //!    `0x2e13ea0` (`0x2e16ba9`).
 //!
-//! Not modeled: blocks with transactions (transaction lookups `0x2e1f740`, the transaction-map
-//! pruning `0x24c3050` and the second and third gauge values), TC-justified blocks, the
-//! validator-set change handling (the trace's jailed and stake sets are equal and empty), the
-//! event-log records, and the body of the proposal attempt `0x2e13ea0`.
+//! Transactions (trace H): each collected block's hashes are looked up with `0x2e1f740`
+//! (`0x2e15fc4`); a miss aborts the commit and `0x2e20050` runs with reason 1 for P's digest
+//! (`0x2e16fbf..0x2e16feb`). The gauges are (blocks, transactions, sum of the batches' size words
+//! `[[batch+0x38]+0x20]`). After the records, every committed hash, newest block first, is removed
+//! from the first map (`0x2dcc970`; histogram `0x15` observes the clock minus its arrival time) or
+//! else the second, and appended to the committed-hash FIFO (`0x2cad330`) and the
+//! (broadcaster, nonce) map (`0x2cad030`). `0x24c3050` then drops each first-map batch that arrived
+//! more than 20 s before the clock and that no pending block carries ("dropping txs", gauge 3 = the
+//! count).
+//!
+//! Not modeled: the validator-set change handling (the traces' jailed and stake sets are equal and
+//! empty), the event-log records, the bodies of `0x2e1f9b0` and `0x2e210f0` (no observable effect
+//! in trace H besides set drops), FIFO eviction at the 100,000 limits, and the body of the
+//! proposal attempt `0x2e13ea0`.
 
 use super::{HotStuffVoteState, TryVoteOutcome, VoteMembership};
 use crate::block_rules::BlockProposerProvider;
@@ -61,6 +71,13 @@ pub enum CommitOutcome {
         missing: [u8; 32],
         collected: Vec<[u8; 32]>,
     },
+    /// A collected block's transaction is in neither batch map; `0x2e20050` runs with reason 1
+    /// for P's digest. `collected` holds the blocks gathered before `block`, newest first.
+    MissingCommittedBatch {
+        tx_hash: [u8; 32],
+        block: [u8; 32],
+        collected: Vec<[u8; 32]>,
+    },
     /// Committed blocks, oldest first.
     Committed(Vec<[u8; 32]>),
 }
@@ -75,6 +92,13 @@ pub struct CommitReport<PE> {
     pub previous_committed_round: u64,
     pub intervals: Vec<(f64, f64)>,
     pub vote: TryVoteOutcome<PE>,
+    /// Gauges 1 and 2: committed transactions and the sum of their batches' size words.
+    pub tx_count: u64,
+    pub tx_bytes: u64,
+    /// Histogram `0x15`, one value per committed first-map batch in processing order.
+    pub tx_ages: Vec<f64>,
+    /// First-map batches dropped as expired (key order).
+    pub expired: Vec<[u8; 32]>,
 }
 
 /// Seconds of a signed nanosecond duration as `0x2e169f2..0x2e16a3b` converts it: whole seconds
@@ -101,26 +125,29 @@ impl HotStuffVoteState {
         now: PackedDateTime,
     ) -> CommitReport<P::Error> {
         let previous_committed_round = self.committed_round;
-        let mut pruned = Vec::new();
-        let mut intervals = Vec::new();
-        let outcome = self.commit_step(round_state, now, &mut pruned, &mut intervals);
-        let vote = self.try_vote(round_state, active_validators, proposers);
-        CommitReport {
-            outcome,
-            pruned,
+        let mut report = CommitReport {
+            outcome: CommitOutcome::ZeroHighestQc,
+            pruned: Vec::new(),
             previous_committed_round,
-            intervals,
-            vote,
-        }
+            intervals: Vec::new(),
+            vote: TryVoteOutcome::VotePacingNotElapsed,
+            tx_count: 0,
+            tx_bytes: 0,
+            tx_ages: Vec::new(),
+            expired: Vec::new(),
+        };
+        report.outcome = self.commit_step(round_state, now, &mut report);
+        report.vote = self.try_vote(round_state, active_validators, proposers);
+        report
     }
 
-    fn commit_step(
+    fn commit_step<PE>(
         &mut self,
         round_state: &mut RoundState,
         now: PackedDateTime,
-        pruned: &mut Vec<[u8; 32]>,
-        intervals: &mut Vec<(f64, f64)>,
+        report: &mut CommitReport<PE>,
     ) -> CommitOutcome {
+        let pruned = &mut report.pruned;
         let certified = match &self.highest_qc {
             Some(qc) => qc.summary().block_hash,
             None => return CommitOutcome::ZeroHighestQc,
@@ -144,12 +171,27 @@ impl HotStuffVoteState {
         if parent_round <= self.committed_round {
             let equal = parent_round == self.committed_round;
             if equal {
-                self.prune_below_committed(pruned);
+                Self::prune(&mut self.pending_blocks, self.committed_round, pruned);
             }
             return CommitOutcome::NotAboveCommitted { pruned: equal };
         }
-        // (hash, time, transaction count) of each committed block, newest first.
-        let mut chain = vec![(parent.block_hash, parent.time, parent.tx_hashes.len())];
+        // (hash, time, transaction hashes) of each committed block, newest first; each block's
+        // hashes are looked up as it is collected (0x2e15fc4).
+        let lookup = |state: &Self, block: &super::PendingBlockHeader, chain: &[([u8; 32], PackedDateTime, Vec<[u8; 32]>)]| {
+            match block.tx_hashes.iter().find(|tx| state.batch_size(tx).is_none()) {
+                Some(tx_hash) => Err(CommitOutcome::MissingCommittedBatch {
+                    tx_hash: *tx_hash,
+                    block: block.block_hash,
+                    collected: chain.iter().map(|link| link.0).collect(),
+                }),
+                None => Ok((block.block_hash, block.time, block.tx_hashes.clone())),
+            }
+        };
+        let mut chain = Vec::new();
+        match lookup(self, parent, &chain) {
+            Ok(link) => chain.push(link),
+            Err(outcome) => return outcome,
+        }
         let mut cursor = parent;
         loop {
             if cursor.parent_hash == [0; 32] {
@@ -164,18 +206,62 @@ impl HotStuffVoteState {
                 }
                 Some(next) if next.block_round <= self.committed_round => break,
                 Some(next) => {
-                    chain.push((next.block_hash, next.time, next.tx_hashes.len()));
+                    match lookup(self, next, &chain) {
+                        Ok(link) => chain.push(link),
+                        Err(outcome) => return outcome,
+                    }
                     cursor = next;
                 }
             }
         }
-        chain.reverse();
-        assert!(
-            chain.iter().all(|link| link.2 == 0),
-            "commit: the transaction path of 0x2e157c0 is not reconstructed"
-        );
         self.committed_round = parent_round;
-        self.prune_below_committed(pruned);
+        // Newest block first, each block's hashes in order (0x2e17487).
+        let committed_txs: Vec<[u8; 32]> = chain.iter().flat_map(|link| link.2.iter().copied()).collect();
+        report.tx_count = committed_txs.len() as u64;
+        report.tx_bytes = committed_txs
+            .iter()
+            .fold(0u64, |sum, tx| sum.saturating_add(*self.batch_size(tx).unwrap()));
+        for tx in &committed_txs {
+            let meta = self.batch_meta.get(tx).copied();
+            if self.local_tx_sizes.remove(tx).is_some() {
+                let arrival = meta.and_then(|m| m.arrival).expect("first-map batch arrival");
+                report.tx_ages.push(interval_seconds(packed_duration_since(round_state.clock, arrival)));
+            } else {
+                self.fallback_tx_sizes.remove(tx);
+            }
+            if self.excluded_batches.insert(*tx) {
+                self.committed_order.push(*tx);
+            }
+            if let Some(meta) = meta {
+                self.committed_nonces.insert((meta.broadcaster, meta.nonce), *tx);
+                self.batch_meta.remove(tx);
+            }
+        }
+        // 0x24c3050: expired first-map batches that no pending block carries.
+        let carried: std::collections::BTreeSet<[u8; 32]> = self
+            .pending_blocks
+            .values()
+            .flat_map(|block| block.tx_hashes.iter().copied())
+            .collect();
+        let expired: Vec<[u8; 32]> = self
+            .local_tx_sizes
+            .keys()
+            .filter(|tx| {
+                let arrival = self.batch_meta[*tx].arrival.expect("first-map batch arrival");
+                packed_duration_since(round_state.clock, arrival) > super::BATCH_EXPIRY_NANOS
+                    && !carried.contains(*tx)
+            })
+            .copied()
+            .collect();
+        for tx in &expired {
+            self.local_tx_sizes.remove(tx);
+            self.batch_meta.remove(tx);
+        }
+        report.expired = expired;
+        let pruned = &mut report.pruned;
+        Self::prune(&mut self.pending_blocks, self.committed_round, pruned);
+        let intervals = &mut report.intervals;
+        chain.reverse();
         for &(_, time, _) in &chain {
             let last_block = *self.last_committed_block_time.get_or_insert(time);
             let last_now = *self.last_commit_clock.get_or_insert(now);
@@ -196,15 +282,17 @@ impl HotStuffVoteState {
     }
 
     /// `0x239ad30` with the predicate `block_round < committed_round`, removing in key order.
-    fn prune_below_committed(&mut self, pruned: &mut Vec<[u8; 32]>) {
-        let committed = self.committed_round;
+    fn prune(
+        pending: &mut std::collections::BTreeMap<[u8; 32], super::PendingBlockHeader>,
+        committed: u64,
+        pruned: &mut Vec<[u8; 32]>,
+    ) {
         pruned.extend(
-            self.pending_blocks
+            pending
                 .iter()
                 .filter(|(_, block)| block.block_round < committed)
                 .map(|(hash, _)| *hash),
         );
-        self.pending_blocks
-            .retain(|_, block| block.block_round >= committed);
+        pending.retain(|_, block| block.block_round >= committed);
     }
 }

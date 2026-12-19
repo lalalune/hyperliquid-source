@@ -1,5 +1,5 @@
 //! Block registration `0x2e1da10..0x2e1f73c` (`register_block`, node/src/consensus/mempool.rs)
-//! for blocks without transactions, as trace E of
+//! for QC-justified blocks (with transactions since trace H), as trace E of
 //! `research/work-items/RE-008-node115-consensus-multistep-trace` executes it on node #115
 //! bytes (SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`).
 //!
@@ -16,12 +16,16 @@
 //!    the displacement at out+1; its descendants stay pending.
 //! 4. `0x2e1e156`: the ancestor walk `0x2e20b00` from the block's parent. Its result only
 //!    feeds the transaction filter; a missing ancestor does not stop the registration.
-//! 5. `0x2e1e8a2..0x2e1e913`: the boxed block is sent on the channel at `state+0x340`, then
+//! 5. `0x2e1e296..0x2e1e5ac`: each transaction hash is searched in the committed-hash set
+//!    (`state+0xd8`) and in the ancestor set; both results are discarded.
+//! 6. `0x2e1e61a`: `0x2383660` collects the hashes that `0x2e1f740` finds in neither batch map;
+//!    when there are any, the "store_block unknown tx hashes" record is written. They do not stop
+//!    the registration (trace H).
+//! 7. `0x2e1e8a2..0x2e1e913`: the boxed block is sent on the channel at `state+0x340`, then
 //!    stored (the first insertion turns the sorted ring into a B-tree, `0x23b6fe0`).
 //!
-//! Not modeled: blocks with transactions (`0x2383660` filters their hashes and the target logs
-//! "store_block unknown tx hashes"), TC-justified blocks, the event-log records and the body of
-//! `0x2e210f0`, which returns at once while the collection at `state+0x2a0` is empty.
+//! Not modeled: the event-log records and the body of `0x2e210f0` after a displacement (trace E
+//! reaches it only with an empty collection at `state+0x2a0`).
 
 use super::{AncestorChainOutcome, HotStuffVoteState, PendingBlockHeader};
 
@@ -44,22 +48,17 @@ pub enum RegisterBlockResult {
 pub struct RegisterBlockReport {
     pub result: RegisterBlockResult,
     pub ancestors: Option<AncestorChainOutcome>,
+    /// For a stored block: its transaction hashes in neither batch map (`0x2383660`), in order.
+    pub unknown_tx_hashes: Vec<[u8; 32]>,
 }
 
 impl HotStuffVoteState {
-    /// Reconstructs `0x2e1da10` for a QC-justified block without transactions.
-    ///
-    /// # Panics
-    ///
-    /// If the block carries transaction hashes: that path is not reconstructed.
+    /// Reconstructs `0x2e1da10`.
     pub fn register_block(&mut self, block: PendingBlockHeader) -> RegisterBlockReport {
-        assert!(
-            block.tx_hashes.is_empty(),
-            "register_block: the transaction path of 0x2e1da10 is not reconstructed"
-        );
         let refused = |result| RegisterBlockReport {
             result,
             ancestors: None,
+            unknown_tx_hashes: Vec::new(),
         };
         let round = block.block_round;
         if round < self.committed_round {
@@ -86,10 +85,19 @@ impl HotStuffVoteState {
             displaced = Some(existing);
         }
         let ancestors = self.collect_uncommitted_ancestors(block.parent_hash);
+        let unknown_tx_hashes = block
+            .tx_hashes
+            .iter()
+            .filter(|hash| {
+                !self.local_tx_sizes.contains_key(*hash) && !self.fallback_tx_sizes.contains_key(*hash)
+            })
+            .copied()
+            .collect();
         self.pending_blocks.insert(block.block_hash, block);
         RegisterBlockReport {
             result: RegisterBlockResult::Registered { displaced },
             ancestors: Some(ancestors),
+            unknown_tx_hashes,
         }
     }
 }

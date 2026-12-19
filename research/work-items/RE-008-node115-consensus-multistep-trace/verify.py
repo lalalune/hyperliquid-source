@@ -72,9 +72,32 @@ COMMIT = 0x2E157C0
 COMMIT_HELPERS = (0x4FAFFD0, 0x4FB4830, 0x5962620, 0x5962540, 0x5962B60, 0x22BC9A0, 0x22B3F00, 0x24C3050,
                   0x239AD30, 0x1D61D30, 0x1D53D10, 0x23168C0, 0x22BFDB0, 0x22B3B10, 0x2387B20, 0x57F54E0,
                   0x5A71AA0, 0x2447F90, 0x2317460, 0x2827540, 0x2E13EA0, 0x2328280)
+# Trace H (blocks with transactions): the batch check 0x2e1f740 with its ring searches 0x24c87d0
+# (map at state+0x280) and 0x24c4f90 (map at state+0x2a0), as RE-008-node115-vote-time-emulation
+# executes them (the unknown-hash filter 0x2383660 of registration calls it per hash); the ring
+# search 0x24c58a0 of the hash set at state+0xd8; the B-tree set insertion 0x1c89780 of the
+# ancestor walk 0x2e20b00; and the vote's second batch loop 0x2e080b6..0x2e082ea: the ring search
+# 0x24c9aa0 or tree search 0x243cac0 of the (broadcaster, nonce) map at state+0x128, the broadcaster
+# check 0x57bbfd0 (slot 0x64e8688) on state+0x300 and the tree search 0x243c7c0 of the ancestor set.
+TX_HELPERS = (0x2E1F740, 0x24C87D0, 0x24C4F90, 0x24C58A0, 0x1C89780, 0x24C9AA0, 0x243C7C0, 0x243CAC0, 0x57BBFD0,
+              # The commit's transaction path: removal from the first map 0x2dcc970 (with 0x24e3a70) and
+              # from the second (ring 0x24dbcf0, tree 0x2dfd4b0), the upserts 0x2cad330 (committed hashes,
+              # state+0xb8; with 0x2dbcdb0, 0x24bcf80, 0x24dce70) and 0x2cad030 ((broadcaster, nonce) ->
+              # hash, state+0x108; with 0x2db54f0, 0x24bb270, 0x24e3cb0), VecDeque growth reached through
+              # TX_SLOTS (0x57ff740, 0x57fed30, 0x57ff9b0, 0x57fe270, 0x5962b60, 0x5962d20, 0x59624d0),
+              # 0x2e1f9b0 with 0x23669d0, and the pending-map pruning's Vec growth 0x231e050/0x231dc90,
+              # 0x26d28e0 and 0x1cfa2a0, the expired-batch removal 0x24b45f0 (from 0x24c3050) with the
+              # Vec growth behind slot 0x64e5128, 0x2dd4310 (from 0x23669d0) and 0x24c1880 (from 0x2e210f0).
+              0x24B45F0, 0x5962460, 0x2DD4310, 0x24C1880,
+              0x2DCC970, 0x24E3A70, 0x24DBCF0, 0x2DFD4B0, 0x2CAD330, 0x2DBCDB0, 0x24BCF80, 0x24DCE70,
+              0x2CAD030, 0x2DB54F0, 0x24BB270, 0x24E3CB0, 0x57FF740, 0x57FED30, 0x57FF9B0, 0x57FE270,
+              0x5962D20, 0x59624D0, 0x2E1F9B0, 0x23669D0, 0x231E050, 0x231DC90, 0x26D28E0, 0x1CFA2A0)
+# RELATIVE slots of the executed VecDeque growth on the transaction path (targets executed).
+TX_SLOTS = (0x64E5DB0, 0x64EBEC8, 0x64E5F48, 0x64E5CE0, 0x64EBEE0, 0x64E5F50, 0x64EBE28, 0x64E5128)
+ARC_DROP_BATCH = 0x5A8E7C0  # Arc::drop_slow of a batch's backing (slot 0x64e4cb8; stub, recorded)
 ENTRIES = (PROCESS_QC, ADVANCE, LOCAL_TIMEOUT, VOTE, REGISTER, COMMIT)
 REAL = frozenset((PROCESS_QC, RECORD, SEARCH, UPSERT, ADVANCE, LOCAL_TIMEOUT, VOTE, REGISTER, COMMIT) + DATE_HELPERS
-                 + FIFO_HELPERS + VOTE_HELPERS + REGISTER_HELPERS + COMMIT_HELPERS)
+                 + FIFO_HELPERS + VOTE_HELPERS + REGISTER_HELPERS + COMMIT_HELPERS + TX_HELPERS)
 
 # Direct-call stubs.
 DYING_NEXT, DROP_TC, DROP_TIMEOUTS, NOW = 0x2448AA0, 0x2DF8F70, 0x2DFBD90, 0x5C842E0
@@ -114,6 +137,9 @@ SLOTS = {
     0x64E8738: 0x595C3A0,  # jailed-validator history for a round (stub)
     0x64E8728: 0x57E73D0,  # histogram observation under the lock at [state+0xad0] (stub)
     0x64E4F98: 0x5A8D7C0, 0x64E4FA0: 0x5A8B3E0,  # Arc::drop_slow of a committed block and its transactions (stubs)
+    # Trace H.
+    0x64E8688: 0x57BBFD0,  # broadcaster check of a batch (executed)
+    0x64E4CB8: 0x5A8E7C0,  # Arc::drop_slow of a batch's backing (stub)
 }
 # Direct-call stub of block registration: the unbounded channel send at state+0x340.
 SEND = 0x2CEDF60
@@ -126,11 +152,21 @@ LINER_SITES = {0x2E1DD5B: "register_block", 0x2E1E6A4: "store_block_unknown_tx_h
 ONCE_STATE = 0x64F01D8  # Once of the lazy static at 0x64f01c0; the image holds 3 (incomplete)
 # Direct-call stubs of the vote path.
 HASH, REQUEST, DROP_SET, DROP_JUSTIFICATION, DROP_ERROR = 0x57E8D40, 0x2E20050, 0x246FA80, 0x2DFC290, 0x2DFA490
-BATCH_CHECK = 0x2E1F740  # per-transaction check; blocks here carry no transactions
+BATCH_CHECK = 0x2E1F740  # per-transaction check (executed; trace H)
+# Batch maps of 0x2e1f740 (trace H; layouts of RE-008-node115-vote-time-emulation): state offset,
+# ring element size (32-byte key, then the value) and the offset of the 0x48-byte batch value
+# 0x2e1f740 returns inside the element's value (+0x38 the backing Arc, +0x40 the auxiliary word).
+BATCH_MAPS = {"first": (0x280, 0x78, 0x10), "second": (0x2A0, 0x68, 0x0)}
+BATCH_HEADERS = (0x280, 0x2C0)  # both map headers; written by the `batch` step and the commit
+# Broadcaster addresses of the batches (value +0x20) and the harness-written set of state+0x300
+# that 0x57bbfd0 searches first (B-tree of 20-byte keys at node+0x8, length u16 +0xe6).
+BROADCASTERS = {"p": bytes([0x70] * 20), "q": bytes([0x71] * 20)}
+ALLOWED = 0x300  # state offset
+TX_FIFOS = (0xB8, 0x158)  # the two FIFOs before the certified one; written by the commit (trace H)
 MEMCMP_SLOT, MEMCMP_MARK = 0x64DFB50, x.MARK_BASE + 0xB50
 VOTE_PROPOSER_SITE = 0x2E08507  # the vote's proposer query (QC round + 2, set round)
 DRIFT_CMP = 0x2E0849C  # ucomisd .rodata 0x459518 (3.5), xmm0
-CVT32_SITES = {0x1567BCD, 0x2E16A0E, 0x2E16A6A}  # the latter two in the commit's interval histograms
+CVT32_SITES = {0x1567BCD, 0x2E16A0E, 0x2E16A6A, 0x2E17A95}  # then the commit's interval histograms and its transaction-age histogram (trace H)
 FIFO_SLOTS = (0x64DF480, 0x64DF488, 0x64DF490, 0x64DF498, 0x64DF4C0, 0x64DF580, 0x64DF588, 0x64DF590,
               0x64DF6B8, 0x64DF730, 0x64DF770, 0x64E59A8, 0x64E5DF0, 0x64E5F58, 0x64E6AB8, 0x64EBF28,
               0x64DF570)
@@ -153,6 +189,7 @@ STAKE_SET = x.HEAP_BASE + 0x34000
 JAILED_SET = x.HEAP_BASE + 0x36000
 ARC_DROP_BLOCK, ARC_DROP_TXS = 0x5A8D7C0, 0x5A8B3E0
 COMMIT_LOCK, INTERVAL_LOCK = x.HEAP_BASE + 0x35000, x.HEAP_BASE + 0x37000  # [state+0x378], [state+0xad0]
+TX_LOCK = x.HEAP_BASE + 0x38000  # [state+0x370]: Arc'd lock of the committed-transaction histogram (trace H)
 PENDING, PENDING_CAP, ELEMENT = x.HEAP_BASE + 0x50000, 16, 0x198  # pending-block ring at +0x2c0
 ARENA, ARENA_END = x.HEAP_BASE + 0x100000, x.HEAP_BASE + x.HEAP_SIZE
 
@@ -272,18 +309,19 @@ def qc_words(q):
     return (q, max(q, 1) - 1, 0)
 
 
-def put_block(mem, block, just, parent, time, high_parent=None):
+def put_block(mem, block, just, parent, time, high_parent=None, txs=(1, 0)):
     """A 0x178-byte block without transactions; time at +0x110 (layout of
     RE-008-node115-vote-time-emulation). `just` is a QC round q: tag 0x8000000000000001 at +0x18,
     the QC (q, q - 1, 0) at +0x20 whose +0x48 hash is `parent`. Or ("tc", r, qh, extra) (trace G,
     layout of RE-008-node115-block-rules-and-tc-verify): the TC at +0x18 with its high QC
     (qh, qh - 1, 0) at +0x18 certifying `high_parent`, an empty tree signature map at +0x80 and
     the TC round r at +0xa0, then the optional extra QC at +0xa8: None (0x8000000000000001), or
-    (extra, extra - 1, 0) certifying `parent`."""
+    (extra, extra - 1, 0) certifying `parent`. `txs` is (pointer, count) of the transaction-hash
+    Vec at +0x00 (capacity = count), +0x08, +0x10 (32 bytes each; trace H); dangling 1 when empty."""
     w = mem.write
-    w(block + 0x00, 8, 0)
-    w(block + 0x08, 8, 1)
-    w(block + 0x10, 8, 0)
+    w(block + 0x00, 8, txs[1])
+    w(block + 0x08, 8, txs[0])
+    w(block + 0x10, 8, txs[1])
     if isinstance(just, tuple):
         _, tc_round, qh, extra = just
         put_qc(mem, block + 0x18, qc_words(qh), high_parent)
@@ -330,9 +368,11 @@ EXITS = [
     ("voted", 0x2E07A67, 0x2E07A7B),
     ("committed", 0x2E07A7B, 0x2E07A88),
     ("no_block", 0x2E07A88, 0x2E07D0A),
+    ("tx_missing", 0x2E07F8F, None),  # trace H: a hash in neither batch map, request reason 3
     ("parent_missing", 0x2E082A4, 0x2E07F5D),
     ("time_order", 0x2E07D0A, 0x2E07F5D),
     ("ancestors", 0x2E0808B, 0x2E0809A),
+    ("batch_refused", 0x2E08617, 0x2E0840D),  # trace H: the second batch loop or its size bound
     ("stake", 0x2E0840D, 0x2E08421),
     ("member", 0x2E0844F, 0x2E0845D),
     ("timed_out", 0x2E0845D, 0x2E0846A),
@@ -393,7 +433,7 @@ class Trace:
         for slot, target in SLOTS.items():
             require(rel.get(slot) == target, f"slot {slot:#x}")
             m.memory.statics[slot] = target
-        for slot in FIFO_SLOTS + (GROW_SLOT,):
+        for slot in FIFO_SLOTS + TX_SLOTS + (GROW_SLOT,):
             m.memory.statics[slot] = rel[slot]
         m.memory.statics[MEMCPY_SLOT] = MEMCPY_MARK
         m.memory.statics[MEMMOVE_SLOT] = MEMMOVE_MARK
@@ -423,7 +463,6 @@ class Trace:
         m.calls[DROP_SET] = lambda cpu: self.events.append(("drop_set",))
         m.calls[DROP_JUSTIFICATION] = lambda cpu: self.events.append(("drop_justification",))
         m.calls[DROP_ERROR] = lambda cpu: self.events.append(("drop_error", cpu.memory.read(cpu.regs[x.RDI], 1)))
-        m.calls[BATCH_CHECK] = self.on_unexpected
         m.slots[0x595E5C0] = self.on_stake
         m.slots[0x4D3E310] = self.on_member
         m.slots[0x1588750] = self.on_sign_vote
@@ -439,7 +478,9 @@ class Trace:
         m.slots[0x57E73D0] = self.on_histogram
         m.slots[ARC_DROP_BLOCK] = self.on_drop_committed
         m.slots[ARC_DROP_TXS] = lambda cpu: self.events.append(("drop_committed_txs",))
+        m.slots[ARC_DROP_BATCH] = self.on_drop_batch
         self.fingerprints = {}
+        self.arcs = {}
         m.memory.reset()
         self.m = m
 
@@ -530,7 +571,8 @@ class Trace:
         # the previous committed block's time at +0xba8, and since the previous commit's clock
         # reading at +0xbb4).
         r, mem = cpu.regs, cpu.memory
-        require(r[x.RDI] == INTERVAL_LOCK + 0x18 and mem.read(INTERVAL_LOCK + 0x10, 1) == 1, "histogram under lock")
+        lock = r[x.RDI] - 0x18
+        require(lock in (INTERVAL_LOCK, TX_LOCK) and mem.read(lock + 0x10, 1) == 1, "histogram under lock")
         self.events.append(("hist", r[x.RSI] & 0xFFFFFFFF, repr(x.to_float(cpu.xmm[0] & x.MASK[8]))))
 
     def on_drop_committed(self, cpu):
@@ -538,6 +580,12 @@ class Trace:
         # chain walk fails); the block clone sits at +0x10 of the Arc allocation.
         arc = self.m.memory.read(cpu.regs[x.RDI], 8)
         self.events.append(("drop_committed", self.fingerprints.get(self.fingerprint(arc + 0x10), "?")))
+
+    def on_drop_batch(self, cpu):
+        # Arc::drop_slow(&arc) of a batch's backing once its strong count reached 0 (trace H).
+        arc = self.m.memory.read(cpu.regs[x.RDI], 8)
+        require(self.m.memory.read(arc, 8) == 0, "batch Arc strong count")
+        self.events.append(("drop_batch", self.arcs[arc]))
 
     def on_jailed(self, cpu):
         # 0x595c3a0(out, schedule, round): Ok (0x2e) with the same empty jailed set for every
@@ -680,6 +728,12 @@ class Trace:
         for off, word in zip(range(0, 0x40, 8), (0, 8, 0, 0, 0, 8, 0, 0)):
             w(FIFO + off, 8, word)
         w(FIFO + 0x40, 8, limit)
+        # The two FIFOs in front of it, as 0x2e1b6b0 builds them (0x2e1bfca..0x2e1c069) and copies
+        # them to mempool+0x00 and +0x50 (0x2e1c351..0x2e1c3e9; mempool = state+0xb8): state+0xb8
+        # (32-byte hashes: dangling pointer 1) and state+0x108 (dangling pointer 8), limit 100,000.
+        for base, ptr in ((STATE + 0xB8, 1), (STATE + 0x108, 8)):
+            for off, word in zip(range(0, 0x48, 8), (0, ptr, 0, 0, 0, ptr, 0, 0, LIMIT)):
+                w(base + off, 8, word)
         self.labels[h("g0")] = "g0"
         mem.put_bytes(STATE + 0x720, qc_record(0, "g0"))
         w(STATE + 0xAE0, 8, 1)
@@ -723,6 +777,10 @@ class Trace:
         w(COMMIT_LOCK + 0x10, 1, 0)
         w(STATE + 0xAD0, 8, INTERVAL_LOCK)
         w(INTERVAL_LOCK + 0x10, 1, 0)
+        w(STATE + 0x370, 8, TX_LOCK)  # strong count 1, lock byte +0x10 (trace H)
+        w(TX_LOCK, 8, 1)
+        w(TX_LOCK + 8, 8, 1)
+        w(TX_LOCK + 0x10, 1, 0)
         mem.put_bytes(STAKE_SET, struct.pack("<4Q", 0, 8, 0, 0))
         mem.put_bytes(JAILED_SET, bytes(0x18))
         self.pending = {}
@@ -749,10 +807,111 @@ class Trace:
             put_block(mem, at + 0x20, q, ph, t)
         mem.write(STATE + 0x2D8, 8, len(self.pending))
 
-    def register(self, label, qc_round, parent, time):
-        """Run 0x2e1da10(out, state+0xb8, &hash, &block) on a 0x178-byte QC-justified block
-        without transactions (the layout of insert_block). Returns the result column."""
+    def batch_rows(self, which):
+        """(key, value bytes) of one batch map in ring form, in ring order."""
         mem = self.m.memory
+        off, elem, _ = BATCH_MAPS[which]
+        at = STATE + off
+        require(mem.read(at, 8) != NICHE, f"{which} batch map in ring form")
+        cap, buf, head, count = (mem.read(at + 8 * i, 8) for i in range(4))
+        rows = [buf + elem * ((head + i) % cap) for i in range(count)]
+        return [(mem.bytes_at(e, 32), mem.bytes_at(e + 0x20, elem - 0x20)) for e in rows]
+
+    def add_batches(self, which, rows):
+        """Harness input (the node's own batch insertion is not executed): add batches to one map
+        of 0x2e1f740 in its ring form and rewrite the ring sorted from head 0 into a new arena
+        buffer, as RE-008-node115-vote-time-emulation lays it out. Each batch value is zero but
+        for its backing Arc (+0x38; a fresh arena allocation with strong and weak count 1 and the
+        word `count` at +0x20) and the auxiliary word `aux` (+0x40)."""
+        mem = self.m.memory
+        off, elem, inner = BATCH_MAPS[which]
+        entries = dict(self.batch_rows(which))
+        for label, size, aux, nonce, broadcaster, *arrival in rows:
+            require(bool(arrival) == (which == "first"), "arrival time only in the first map")
+            key = h(label)
+            self.labels[key] = label
+            arc = self.take(0x30)
+            mem.put_bytes(arc, struct.pack("<6Q", 1, 1, 0, 0, size, 0))
+            self.arcs[arc] = label
+            # Batch value: empty action Vec (+0x00 capacity, +0x08 dangling pointer, +0x10 length),
+            # nonce +0x18, broadcaster +0x20..+0x34, backing Arc +0x38, auxiliary word +0x40.
+            value = (struct.pack("<4Q", 0, 8, 0, nonce) + BROADCASTERS[broadcaster] + bytes(4)
+                     + struct.pack("<QQ", arc, aux))
+            # First map: a 16-byte prefix whose packed date-time (+0x00 date, +0x04 second, +0x08
+            # nanosecond) the commit subtracts from Utc::now for its histogram (0x2e17a66).
+            prefix = struct.pack("<iII4x", *arrival[0]) if arrival else b""
+            entries[key] = prefix + value
+        cap = max(4, len(entries))
+        buf = self.take(cap * elem)
+        for i, key in enumerate(sorted(entries)):
+            mem.put_bytes(buf + i * elem, key)
+            mem.put_bytes(buf + i * elem + 0x20, entries[key])
+        for i, word in enumerate((cap, buf, 0, len(entries))):
+            mem.write(STATE + off + 8 * i, 8, word)
+
+    def allow(self, names):
+        """Harness input: the broadcaster set at state+0x300 (root +0x00, height +0x08, length
+        +0x10) as one B-tree leaf holding the named addresses in key order."""
+        mem = self.m.memory
+        keys = sorted(BROADCASTERS[n] for n in names)
+        node = self.take(0xE8)
+        mem.put_bytes(node, bytes(0xE8))
+        for i, key in enumerate(keys):
+            mem.put_bytes(node + 8 + 20 * i, key)
+        mem.write(node + 0xE6, 2, len(keys))
+        for i, word in enumerate((node, 0, len(keys))):
+            mem.write(STATE + ALLOWED + 8 * i, 8, word)
+
+    def ring(self, at, elem):
+        """Element addresses of a VecDeque header (capacity, buffer, head, length) in ring order."""
+        mem = self.m.memory
+        cap, buf, head, count = (mem.read(at + 8 * i, 8) for i in range(4))
+        return [buf + elem * ((head + i) % cap) for i in range(count)]
+
+    def batch_view(self):
+        """`first:<label/strong>,...|second:...` (key order, each backing Arc's strong count), then
+        `|committed:<labels>` (the FIFO at state+0xb8 in insertion order; its set at +0xd8 must hold
+        the same hashes) and `|nonces:<broadcaster>/<nonce>=<label>,...` (the map at state+0x128 in
+        key order; its FIFO at +0x108 must hold the same keys); `-` when all are empty."""
+        mem = self.m.memory
+        parts = []
+        for which, (_, _, inner) in BATCH_MAPS.items():
+            rows = self.batch_rows(which)
+            if rows:
+                keys = [k for k, _ in rows]
+                require(keys == sorted(set(keys)), f"{which} batch keys not strictly ascending")
+                cells = []
+                for key, value in rows:
+                    arc = struct.unpack_from("<Q", value, inner + 0x38)[0]
+                    cells.append(f"{self.name(key)}/{mem.read(arc, 8)}")
+                parts.append(f"{which}:" + ",".join(cells))
+        require(mem.read(STATE + 0xD8, 8) != NICHE and mem.read(STATE + 0x128, 8) != NICHE, "FIFO sets in ring form")
+        order = [mem.bytes_at(e, 32) for e in self.ring(STATE + 0xB8, 32)]
+        keys = [mem.bytes_at(e, 32) for e in self.ring(STATE + 0xD8, 32)]
+        require(keys == sorted(set(order)), "committed-hash set equals its FIFO")
+        if order:
+            parts.append("committed:" + ",".join(self.name(k) for k in order))
+        owner = {v: k for k, v in BROADCASTERS.items()}
+        rows = [(mem.bytes_at(e, 20), mem.read(e + 0x18, 8), mem.bytes_at(e + 0x20, 32))
+                for e in self.ring(STATE + 0x128, 0x40)]
+        fifo = sorted((mem.bytes_at(e, 20), mem.read(e + 0x18, 8)) for e in self.ring(STATE + 0x108, 0x20))
+        require([(a, n) for a, n, _ in rows] == sorted(set(fifo)), "nonce map equals its FIFO")
+        if rows:
+            parts.append("nonces:" + ",".join(f"{owner[a]}/{n}={self.name(v)}" for a, n, v in rows))
+        return "|".join(parts) or "-"
+
+    def register(self, label, qc_round, parent, time, txs=()):
+        """Run 0x2e1da10(out, state+0xb8, &hash, &block) on a 0x178-byte block (the layout of
+        insert_block); `txs` labels its transaction hashes (trace H), stored in an arena block the
+        registered block owns. Returns the result column."""
+        mem = self.m.memory
+        tx_vec = (1, 0)
+        if txs:
+            arr = self.take(32 * len(txs))
+            for i, tx in enumerate(txs):
+                self.labels[h(tx)] = tx
+                mem.put_bytes(arr + 32 * i, h(tx))
+            tx_vec = (arr, len(txs))
         key = h(label)
         self.labels[key] = label
         parent_hash = bytes(32) if parent is None else h(parent)
@@ -764,7 +923,7 @@ class Trace:
             high_parent = h(qc_round[3])
             self.labels[high_parent] = qc_round[3]
             qc_round = ("tc", qc_round[1], qc_round[2], qc_round[4])
-        put_block(mem, REG_BLOCK, qc_round, parent_hash, time, high_parent)
+        put_block(mem, REG_BLOCK, qc_round, parent_hash, time, high_parent, tx_vec)
         self.fingerprints[self.fingerprint(REG_BLOCK)] = label
         mem.put_bytes(REG_HASH, key)
         mem.put_bytes(REG_OUT, bytes(0x50))
@@ -919,6 +1078,10 @@ class Trace:
                 al = self.register(*arg)
             elif action == "committed":
                 mem.write(STATE + COMMITTED, 8, arg)
+            elif action == "batch":
+                self.add_batches(*arg)
+            elif action == "allow":
+                self.allow(arg)
             elif action == "commit":
                 al = self.commit(ident)
             else:
@@ -933,6 +1096,10 @@ class Trace:
                 covered = set(range(PENDING_HEADER[0], PENDING_HEADER[0] + PENDING_HEADER[1]))
             if action == "committed":
                 covered = set(range(COMMITTED, COMMITTED + 8))
+            if action == "batch":
+                covered = set(range(*BATCH_HEADERS))
+            if action == "allow":
+                covered = set(range(0x300, 0x318))
             if action == "commit":
                 # The vote's fields, the pending-map header, the committed round and the two
                 # times behind the interval histograms (+0xba8 last committed block time, +0xbb4
@@ -940,6 +1107,8 @@ class Trace:
                 covered.update(range(PENDING_HEADER[0], PENDING_HEADER[0] + PENDING_HEADER[1]))
                 covered.update(range(COMMITTED, COMMITTED + 8))
                 covered.update(range(*COMMIT_TIMES))
+                covered.update(range(*BATCH_HEADERS))  # the transaction pruning (trace H)
+                covered.update(range(*TX_FIFOS))  # committed hashes and (broadcaster, nonce) keys
             stray = [i for i in range(STATE_SIZE) if before[i] != after[i] and i not in covered]
             require(not stray, f"{ident}: untracked state writes at {[hex(i) for i in stray[:4]]}")
         require(mem.read(CELL_LOCK + 0x10, 1) == 0 and mem.read(METRIC_LOCK + 0x10, 1) == 0, f"{ident}: lock held")
@@ -977,6 +1146,13 @@ class Trace:
             inp = fmt_time(arg)
         elif action in ("block", "register"):
             inp = f"{arg[0]}:{fmt_just(arg[1])}:{arg[2] or 'zero'}:{fmt_time(arg[3])}"
+            if len(arg) > 4 and arg[4]:
+                inp += ":tx=" + ",".join(arg[4])
+        elif action == "batch":
+            inp = f"{arg[0]}:" + ",".join("/".join(fmt_time(c) if isinstance(c, tuple) else str(c) for c in row)
+                                          for row in arg[1])
+        elif action == "allow":
+            inp = ",".join(arg)
         else:
             inp = str(arg) if arg is not None else "-"
         return (
@@ -990,7 +1166,7 @@ class Trace:
             ":".join(f"{mem.read(STATE + 0xB90 + 4 * i, 4):#x}" if i == 0 else str(mem.read(STATE + 0xB90 + 4 * i, 4))
                      for i in range(3)),
             f"{cell_tag}:{cell_round}", out_tags, ";".join(effects) or "-", self.pending_view(),
-            str(rd(COMMITTED)),
+            str(rd(COMMITTED)), self.batch_view(),
         )
 
 
@@ -1244,10 +1420,69 @@ def trace_g():
     ]
 
 
-TRACES = (trace_a, trace_b, trace_c, trace_d, trace_e, trace_f, trace_g)
+def trace_h():
+    """Blocks with transactions (trace H): batches enter the two maps of 0x2e1f740 and the
+    broadcaster set at state+0x300 by the harness (a batch row is label/size/aux/nonce/broadcaster,
+    plus the arrival time in the first map; a repeated label replaces the batch). Registration with
+    known and unknown hashes; votes stopped by a hash in neither map, a disallowed broadcaster, a used
+    (broadcaster, nonce), a committed hash, a hash of an uncommitted ancestor and the 5,000,000 size
+    bound; commits that look up and remove every committed batch, record the committed hashes and
+    nonces and drop expired batches; and a commit stopped by a committed block's missing batch.
+    Commits run only in rounds this node does not lead."""
+    return [
+        ("H00", "construct", LIMIT),
+        ("H01", "clock", t(100)),
+        ("H02", "allow", ("p",)),
+        ("H03", "batch", ("first", (("t1", 200, 100, 1, "p", t(90)), ("t2", 300, 150, 2, "p", t(95, 500_000_000)),
+                                    ("x1", 10, 1, 7, "p", t(50)), ("x2", 10, 1, 8, "p", t(85)),
+                                    ("x3", 10, 1, 9, "p", t(50))))),
+        ("H04", "batch", ("second", (("t3", 100, 70, 3, "p"),))),
+        ("H05", "register", ("b1", 0, None, t(99, 900_000_000), ("t1", "t3"))),
+        ("H06", "register", ("b2", 1, "b1", t(100, 50_000_000), ("t2", "u1"))),   # u1 in neither map
+        ("H07", "vote", None),                                                     # votes b1
+        ("H08", "qc", (1, "b1")),                                                  # 1 -> 2
+        ("H09", "clock", t(100, 50_000_000)),
+        ("H10", "vote", None),                                                     # b2: u1 missing
+        ("H11", "batch", ("second", (("u1", 400, 40, 4, "p"),))),
+        ("H12", "vote", None),                                                     # votes b2
+        ("H13", "qc", (2, "b2")),                                                  # 2 -> 3
+        ("H14", "register", ("b3", 2, "b2", t(100, 100_000_000), ("u2", "x3"))),   # u2 in neither map
+        ("H15", "qc", (3, "b3")),                                                  # 3 -> 4
+        ("H16", "commit", None),                                                   # commits b1, b2
+        ("H17", "register", ("b4", 3, "b3", t(100, 150_000_000))),
+        ("H18", "qc", (4, "b4")),                                                  # 4 -> 5
+        ("H19", "commit", None),                                                   # P = b3: u2 missing
+        ("H20", "batch", ("first", (("u2", 500, 500, 5, "p", t(700)),))),
+        ("H21", "commit", None),                                                   # commits b3
+        ("H22", "register", ("b5", 4, "b4", t(100, 200_000_000), ("w1", "t1"))),   # t1 is committed
+        ("H23", "clock", t(100, 200_000_000)),
+        ("H24", "vote", None),                                                     # w1 missing
+        ("H25", "batch", ("second", (("w1", 1000, 1, 10, "q"),))),
+        ("H26", "batch", ("first", (("t1", 200, 100, 11, "p", t(99)),))),          # t1 again, new nonce
+        ("H27", "vote", None),                                                     # w1: broadcaster q
+        ("H28", "batch", ("second", (("w1", 1000, 1, 2, "p"),))),
+        ("H29", "vote", None),                                                     # w1: nonce 2 is t2's
+        ("H30", "batch", ("second", (("w1", 1000, 1, 10, "p"),))),
+        ("H31", "vote", None),                                                     # t1 is committed
+        ("H32", "qc", (5, "b5")),                                                  # 5 -> 6
+        ("H33", "register", ("b6", 5, "b5", t(100, 250_000_000), ("w2",))),
+        ("H34", "batch", ("second", (("w2", 5_000_001, 1, 12, "p"),))),
+        ("H35", "clock", t(100, 250_000_000)),
+        ("H36", "vote", None),                                                     # 5,000,001 bytes
+        ("H37", "batch", ("second", (("w2", 5_000_000, 1, 12, "p"),))),
+        ("H38", "vote", None),                                                     # 5,000,000: votes b6
+        ("H39", "qc", (6, "b6")),                                                  # 6 -> 7
+        ("H40", "register", ("b7", 6, "b6", t(100, 300_000_000), ("w1",))),        # w1 is in b5
+        ("H41", "clock", t(100, 300_000_000)),
+        ("H42", "vote", None),                                                     # uncommitted ancestor's hash
+        ("H43", "commit", None),                                                   # commits b4, b5
+    ]
+
+
+TRACES = (trace_a, trace_b, trace_c, trace_d, trace_e, trace_f, trace_g, trace_h)
 COLUMNS = ("id", "step", "input", "al", "round", "voted", "highest", "replaced", "fifo", "certified",
            "flags", "counter", "last_tc", "timers", "min_vote", "cell", "outbound", "effects", "pending",
-           "committed")
+           "committed", "batches")
 
 
 def run_traces(img, patches=None):
@@ -1304,6 +1539,15 @@ CONTROLS = [
     ("K29", 0x2E1DA59, "480f45c8", "90909090", "registration takes a TC block's round from the QC field +0x50"),
     ("K30", 0x59608F7, "4d0f45c8", "90909090", "vote data takes a TC block's round from the QC field +0x50"),
     ("K31", 0x59608DC, "480f44f0", "480f45f0", "vote data takes the extra QC slot when it is None, the high QC when not"),
+    # Transactions (trace H).
+    ("K32", 0x2E082EA, "0f87", "0f83", "ja->jae: a candidate of exactly 5,000,000 size words is refused"),
+    ("K33", 0x2E081D0, "750d", "740d", "jne->je: the (broadcaster, nonce) ring search result read inverted"),
+    ("K34", 0x2E08207, "0f85", "0f84", "jne->je: the broadcaster check's result read inverted"),
+    ("K35", 0x2E08222, "0f85", "0f84", "jne->je: the ancestor-set search result read inverted"),
+    ("K36", 0x2E08277, "0f83", "0f82", "jae->jb: the committed-hash ring search's index bound inverted"),
+    ("K37", 0x2E15FCC, "0f84", "0f85", "je->jne: the commit's batch lookup result read inverted"),
+    ("K38", 0x24C3272, "0f85", "0f84", "jne->je: the expiry comparison's decision inverted"),
+    ("K39", 0x2E1E628, "0f84", "0f85", "je->jne: registration records when no hash is unknown"),
 ]
 
 
@@ -1340,6 +1584,9 @@ def static_facts(img, seen):
     for slot, target in sorted(SLOTS.items()):
         rows.append(("slot", f"{slot:#x}", f"{target:#x}", "R_X86_64_RELATIVE", "-"))
     rows.append(("slot", f"{GROW_SLOT:#x}", f"{rel[GROW_SLOT]:#x}", "R_X86_64_RELATIVE", "outbound growth"))
+    for slot in TX_SLOTS:
+        require(rel[slot] in REAL, f"{slot:#x} target executed")
+        rows.append(("slot", f"{slot:#x}", f"{rel[slot]:#x}", "R_X86_64_RELATIVE", "transaction-path growth"))
     for slot in (MEMCPY_SLOT, MEMMOVE_SLOT, MEMCMP_SLOT):
         require(slot not in rel, f"{slot:#x} is an import")
     for va, raw in sorted(LOCAL_SITES.items()):
