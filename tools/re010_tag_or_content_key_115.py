@@ -78,6 +78,8 @@ OUT_SIZE, DES_SIZE = 0x30, 0x28
 EXC = 0xe0c0_0000_0001        # exception object token handed to landing pads
 
 def pattern(*key, n=32):
+    if type(n) is not int:
+        raise ValueError('pattern requires exact int n')
     """Deterministic stub bytes: sha256 stream keyed by the case words."""
     h, k = b'', 0
     while len(h) < n:
@@ -163,6 +165,8 @@ def fde_of(data, start):
 
 
 def sx(v, bits):
+    if type(v) is not int or type(bits) is not int:
+        raise ValueError('sx requires exact int v/bits')
     v &= (1 << bits) - 1
     return v - (1 << bits) if v >> (bits - 1) else v
 
@@ -406,6 +410,8 @@ def reloc_name(img, slot):
 
 
 def h16(b):
+    if type(b) not in (bytes, bytearray):
+        raise ValueError('h16 requires exact bytes/bytearray b')
     return hashlib.sha256(bytes(b)).hexdigest()[:16]
 
 
@@ -1310,10 +1316,14 @@ def run_mutant(img, fn, m, cases):
 
 # outputs -------------------------------------------------------------------------
 def hx(v):
+    if type(v) is not int:
+        raise ValueError('hx requires exact int v')
     return '%#x' % v
 
 
 def case_row(c):
+    if type(c) is not dict:
+        raise ValueError('case_row requires exact dict c')
     vis = c.get('visit', ('ok', 0, 0x15))
     return [c['buf'].hex() or '-', '-' if c['peek'] is None else '%02x:%02x' % c['peek'],
             c['name'].hex() or '-', str(c['flag']), '%#x' % c['depth'],
@@ -1322,6 +1332,8 @@ def case_row(c):
 
 
 def calls_text(calls):
+    if type(calls) not in (list, tuple):
+        raise ValueError('calls_text requires exact list/tuple calls')
     return ' '.join('/'.join(str(x) for x in rec) for rec in calls) or '-'
 
 
