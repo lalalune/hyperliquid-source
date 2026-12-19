@@ -1,0 +1,40 @@
+functions 33, instructions executed 2900/4879; not executed: ['0x1681dc0', '0x3ddcee0', '0x43bbb80', '0x43bbe90', '0x43bc3d0', '0x63efe40']
+  0x15ed960..0x15edb81   545 B   48/ 140
+  0x16290d0..0x16292fc   556 B   98/ 145
+  0x162a9a0..0x162ab02   354 B   49/  87
+  0x1681dc0..0x1681dd9    25 B    0/   6
+  0x34bdda0..0x34be763  2499 B  270/ 538
+  0x370cdc0..0x370cedd   285 B   61/  68
+  0x3900d60..0x3900ee5   389 B   79/ 106
+  0x392ffe0..0x3930331   849 B  134/ 209
+  0x3be8990..0x3be8dc1  1073 B  224/ 230
+  0x3ddcee0..0x3ddcffe   286 B    0/  79
+  0x3ddd030..0x3ddd0d2   162 B   36/  44
+  0x3ec5d20..0x3ec5e93   371 B   68/  90
+  0x3eca380..0x3eca781  1025 B  201/ 245
+  0x3eca790..0x3ecac0b  1147 B  202/ 271
+  0x3eccdb0..0x3ecd1b2  1026 B  186/ 246
+  0x3ed5120..0x3ed5414   756 B  143/ 171
+  0x3ed81f0..0x3ed8991  1953 B  179/ 455
+  0x3edff70..0x3ee0711  1953 B  186/ 456
+  0x3ee2470..0x3ee2c11  1953 B  158/ 455
+  0x3ee6d50..0x3ee6e7c   300 B   62/  76
+  0x3ee6fb0..0x3ee70ec   316 B   63/  78
+  0x43bbb80..0x43bbbe4   100 B    0/  27
+  0x43bbe90..0x43bbef4   100 B    0/  27
+  0x43bc3d0..0x43bc434   100 B    0/  27
+  0x43bd550..0x43bd639   233 B   54/  74
+  0x43bd700..0x43bd780   128 B   33/  42
+  0x43bd880..0x43bd90a   138 B   39/  44
+  0x45927a0..0x4592977   471 B   57/ 141
+  0x4715c00..0x4715cf9   249 B   67/  67
+  0x4716b00..0x4716bd5   213 B   57/  61
+  0x4716d90..0x4716e5d   205 B   55/  59
+  0x4717440..0x47175ab   363 B   91/  91
+  0x63efe40..0x63efeb1   113 B    0/  24
+slots executed: 0x64df870->0x1681dc0, 0x64e0aa0->0x16290d0, 0x64e0f70->0x15ed960, 0x64e0f78->0x162a9a0, 0x64e1890->0x63efe40, 0x64e63c8->0x43bbe90, 0x64e63d0->0x3ee2470, 0x64e63e8->0x43bbb80, 0x64e63f0->0x3ed81f0, 0x64e63f8->0x43bc3d0, 0x64e6400->0x3edff70
+cases 632, all equal to the model; coverage {"a2u_table_grew": 95, "clear_with_primary": 75, "clear_without_primary": 55, "deadline_crosses_midnight": 77, "deadline_from_leap_second": 77, "deadline_max_fallback": 10, "new_agent_first_primary": 115, "new_agent_replaces_primary": 165, "old_set_nodes_freed": 111, "pending_added": 113, "pending_replaced": 127, "pending_table_grew": 106, "primary_table_grew": 148, "refresh": 78, "refused_bound_not_primary": 30, "refused_foreign_agent": 114, "status_0x54": 144}
+alternative readings refuted (cases): {"binding_not_added": 280, "clear_no_schedule": 75, "clear_shift_remove": 20, "deadline_is_now": 238, "foreign_agent_accepted": 4, "pending_extended": 97, "refresh_rejected": 78, "replace_moves_to_end": 79, "replace_no_schedule": 165, "stale_binding_removed": 140}
+mutants killed: 7/7
+vectors src/node115-agent-erase-state/tests/approve_vectors.tsv sha256 bea35b6b93ff50b23d60626206a3b7bef90406d3a71c33ee2a729d8125f4b066
+OK
