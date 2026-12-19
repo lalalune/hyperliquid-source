@@ -1,0 +1,17 @@
+$ (cd research/work-items/RE-008-alt-bridge-records/harness && for f in release units8 units4 units5; do CARGO_INCREMENTAL=0 RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --profile $f --offline --locked; done)
+$ for f in release units8 units4 units5: nm -S <target>/$f/alt_state_decode_bin | Bridge2 __Visitor visit_seq<SeqDeserializer<Copied<Iter<u8>>, rmp Error>> sizes
+release 3886 
+units8 4005 
+units4 225 
+units5 3942 
+$ same harness with codegen-units 1 2 3 6 (scratch profiles, not committed)
+units1 4513 
+units2 4521 
+units3 3886 
+units6 4005 
+$ python3 research/work-items/RE-008-alt-bridge-records/census_str.py --write work/objs-alt-bridge
+('bridge', '') 4 47338
+('foundation', 'rust-core') 11 7815
+windows 15 bytes 55153 {'already registered': 36735}
+$ python3 research/work-items/RE-008-alt-bridge-records/census_str.py --verify --rebuild work/objs-alt-bridge
+verified 15 windows 55153 bytes 51964 raw-equal

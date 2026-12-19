@@ -1,0 +1,26 @@
+$ bash research/work-items/RE-001-i3929-rust-core-p06-stable-sorts-2/build.sh $TMPDIR/w2   (rustc version and cargo output)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 22.99s
+    Finished `release` profile [optimized] target(s) in 28.72s
+$ python3 research/work-items/RE-001-i3929-rust-core-p06-stable-sorts-2/census.py record $TMPDIR/w2/u3   (before registration)
+objects 28 functions 1570; free FDEs 8414; hits 3 / 6447 B ; no contradicted reference 2 / 4600 B ; every reference equal 2 / 4600 B
+left out 0x425acf0 1847 differs 1 unverified 0
+recorded {'windows': 2, 'bytes': 4600, 'equal_bytes_before_relocation': 4534, 'relocations': 17}
+$ python3 research/work-items/RE-001-i3929-rust-core-p06-stable-sorts-2/register.py
+$ python3 research/work-items/RE-001-i3929-rust-core-p06-stable-sorts-2/census.py rebuild $TMPDIR/w2/u3
+objects 28 functions 1570; free FDEs 131587; hits 771 / 215981 B ; no contradicted reference 463 / 175257 B ; every reference equal 443 / 173590 B
+rebuilt 2 of 2 recorded bodies with the same relocations, all references equal
+$ python3 research/work-items/RE-001-i3929-rust-core-p06-stable-sorts-2/census.py rebuild $TMPDIR/w2/u4
+objects 29 functions 1253; free FDEs 131587; hits 735 / 210524 B ; no contradicted reference 462 / 174770 B ; every reference equal 442 / 173103 B
+rebuilt 2 of 2 recorded bodies with the same relocations, all references equal
+$ python3 research/work-items/RE-001-i3929-rust-core-p06-stable-sorts-2/census.py verify
+verified {'windows': 2, 'bytes': 4600, 'equal_bytes_before_relocation': 4534, 'relocations': 17}
+$ python3 research/work-items/RE-001-i3929-rust-core-p06-stable-sorts-2/census.py self-test
+self-test passed: 5 corrupted records rejected
+$ overlaps.py   (registry overlap check; no output means none)
