@@ -1,0 +1,111 @@
+# offline.log: ledger-writer-sync (RE-005, #3917)
+date (UTC): 2026-12-19T01:10:01Z
+repository base: c42fcaccaf2c977e212abd366864abc1339062e6
+host: Linux x86_64; Python 3.12.3; rustc 1.95.0 (59807616e 2026-04-14)
+tools/x86_115.py sha256: 9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f
+target: 105896032 bytes, sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Static interpretation and offline tests only. The node binary was read as bytes and never executed.
+
+## python3 research/work-items/RE-005-node115-bridge-request-mutation/ledger-writer-sync/verify.py
+control lazy_niche_jno_to_jo         {'0x14c396e': '0x81->0x80'}: 9 lazy rows changed
+control lazy_mode_0o644              {'0x14c397c': '0xb6->0xa4'}: 4 lazy rows changed
+control lazy_append_off              {'0x14c3998': '0x01->0x00'}: 4 lazy rows changed
+control lazy_create_off              {'0x14c399d': '0x01->0x00'}: 4 lazy rows changed
+control lazy_err_tag_0               {'0x14c39fe': '0x01->0x00'}: 4 lazy rows changed
+control lazy_buffer_alloc_0x4001     {'0x14c3a06': '0x00->0x01'}: 3 lazy rows changed
+control lazy_capacity_0x2000         {'0x14c3a25': '0x40->0x20'}: 2 lazy rows changed
+control lazy_fd_at_0x30              {'0x14c3a3a': '0x34->0x30'}: 2 lazy rows changed
+control flush_zero_jne               {'0x1533ec7': '0x74->0x75'}: 10 flush rows changed
+control flush_panicked_0             {'0x1533edb': '0x01->0x00'}: 9 flush rows changed
+control flush_os_tag_3               {'0x1533f0b': '0x02->0x03'}: 2 flush rows changed
+control flush_eintr_code_5           {'0x1533f20': '0x04->0x05'}: 10 flush rows changed
+control flush_remaining_at_0x18      {'0x1533f78': '0x10->0x18'}: 2 flush rows changed
+control drop_tag_mask_1              {'0x14c4d0f': '0x03->0x01'}: 7 drop rows changed
+control drop_align_threshold_0x21    {'0x14c4d62': '0x11->0x21'}: 1 drop rows changed
+control drop_box_size_0x10           {'0x14c4d70': '0x18->0x10'}: 4 drop rows changed
+control drain_flag_jne               {'0x51fe0eb': '0x74->0x75'}: 11 drain rows changed
+control drain_stream_word_0x7e8      {'0x51fe0f0': '0xe0->0xe8'}: 11 drain rows changed
+control drain_receiver_0x7e8         {'0x51fe0f9': '0xe0->0xe8'}: 11 drain rows changed
+control drain_error_test_jne         {'0x51fe10d': '0x74->0x75'}: 6 drain rows changed
+control writer_stream_jno_to_jo      {'0x4e3d4f1': '0x71->0x70'}: 14 writer rows changed
+control writer_rotation_none_jne     {'0x4e3d51f': '0x84->0x85'}: 14 writer rows changed
+control writer_date_at_0x94          {'0x4e3d5a0': '0x98->0x94'}: 3 writer rows changed
+control writer_time_at_0x94          {'0x4e3d5f2': '0x9c->0x94'}: 10 writer rows changed
+control writer_local_flag_jne        {'0x4e3d5fe': '0x74->0x75'}: 14 writer rows changed
+control writer_global_flag_jne       {'0x4e3d60c': '0x74->0x75'}: 14 writer rows changed
+control writer_stream_check_jne      {'0x4e3d611': '0x74->0x75'}: 5 writer rows changed
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+lazy   reuse_open               W+0x18   lazy(W) | path=path/cap0x40/len23;writer=cap0x4000/buf/len23/head0/panicked0/fd0x2a
+lazy   reuse_cap0               W+0x18   lazy(W) | path=path/cap0x40/len23;writer=cap0x0/buf/len23/head0/panicked0/fd0x2a
+lazy   reuse_min_plus_1         W+0x18   lazy(W) | path=path/cap0x40/len23;writer=cap0x8000000000000001/buf/len23/head0/panicked0/fd0x2a
+lazy   reuse_max                W+0x18   lazy(W) | path=path/cap0x40/len23;writer=cap0x7fffffffffffffff/buf/len23/head0/panicked0/fd0x2a
+lazy   open_ok                  W+0x18   lazy(W);alloc(0x17)->heap0;memcpy(heap0,path,23);open(options=00000000b6010000000001000100,path=heap0/cap23/len23/'synthetic/data/20261217');alloc(0x4 | path=path/cap0x40/len23;writer=cap0x4000/heap1/len0/head-/panicked0/fd0x2a
+lazy   open_ok_empty_path       W+0x18   lazy(W);open(options=00000000b6010000000001000100,path=0x1/cap0/len0/'');alloc(0x4000)->heap0;drop_writer(W+0x18,0x8000000000000000) | path=path/cap0x40/len0;writer=cap0x4000/heap0/len0/head-/panicked0/fd0x2a
+lazy   open_err                 diverged lazy(W);alloc(0x17)->heap0;memcpy(heap0,path,23);open(options=00000000b6010000000001000100,path=heap0/cap23/len23/'synthetic/data/20261217');open_fail | path=path/cap0x40/len23;writer=none
+lazy   path_alloc_fails         diverged lazy(W);alloc(0x17)->null;handle_alloc_error(align=1,size=0x17) | path=path/cap0x40/len23;writer=none
+lazy   buffer_alloc_fails       diverged lazy(W);alloc(0x17)->heap0;memcpy(heap0,path,23);open(options=00000000b6010000000001000100,path=heap0/cap23/len23/'synthetic/data/20261217');alloc(0x4 | path=path/cap0x40/len23;writer=none
+flush  empty                    ok       flush(W+0x18) | path=path/cap0x40/len23;writer=cap0x4000/buf/len0/head-/panicked0/fd0x2a
+flush  full                     ok       flush(W+0x18);write(fd=42,buf,100,panicked=1)->100 | path=path/cap0x40/len23;writer=cap0x4000/buf/len0/head-/panicked0/fd0x2a
+flush  short_then_rest          ok       flush(W+0x18);write(fd=42,buf,100,panicked=1)->40;write(fd=42,buf+0x28,60,panicked=1)->60 | path=path/cap0x40/len23;writer=cap0x4000/buf/len0/head-/panicked0/fd0x2a
+flush  short_short_rest         ok       flush(W+0x18);write(fd=42,buf,100,panicked=1)->1;write(fd=42,buf+0x1,99,panicked=1)->1;write(fd=42,buf+0x2,98,panicked=1)->98 | path=path/cap0x40/len23;writer=cap0x4000/buf/len0/head-/panicked0/fd0x2a
+flush  eintr_then_full          ok       flush(W+0x18);write(fd=42,buf,100,panicked=1)->-1/errno4;error_drop_twin(stack);write(fd=42,buf,100,panicked=1)->100 | path=path/cap0x40/len23;writer=cap0x4000/buf/len0/head-/panicked0/fd0x2a
+flush  eintr_short_eintr_rest   ok       flush(W+0x18);write(fd=42,buf,100,panicked=1)->-1/errno4;error_drop_twin(stack);write(fd=42,buf,100,panicked=1)->50;write(fd=42,buf+0x32,50,panicked=1 | path=path/cap0x40/len23;writer=cap0x4000/buf/len0/head-/panicked0/fd0x2a
+flush  zero_first               simple_message@0x63fd680 flush(W+0x18);write(fd=42,buf,100,panicked=1)->0 | path=path/cap0x40/len23;writer=cap0x4000/buf/len100/head0/panicked0/fd0x2a
+flush  short_then_zero          simple_message@0x63fd680 flush(W+0x18);write(fd=42,buf,100,panicked=1)->40;write(fd=42,buf+0x28,60,panicked=1)->0;memmove(buf,buf+0x28,60) | path=path/cap0x40/len23;writer=cap0x4000/buf/len60/head40/panicked0/fd0x2a
+flush  eio_first                os(5)    flush(W+0x18);write(fd=42,buf,100,panicked=1)->-1/errno5 | path=path/cap0x40/len23;writer=cap0x4000/buf/len100/head0/panicked0/fd0x2a
+flush  short_then_enospc        os(28)   flush(W+0x18);write(fd=42,buf,100,panicked=1)->30;write(fd=42,buf+0x1e,70,panicked=1)->-1/errno28;memmove(buf,buf+0x1e,70) | path=path/cap0x40/len23;writer=cap0x4000/buf/len70/head30/panicked0/fd0x2a
+drop   os                       ret      none | cell=0x500000002
+drop   simple                   ret      none | cell=0x1700000003
+drop   simple_message           ret      none | cell=0x63fd680
+drop   custom_16_8              ret      vtable_drop(data);dealloc(data,0x10,0);dealloc(custom,0x18,0) | cell=0x600009001
+drop   custom_zst               ret      dealloc(custom,0x18,0) | cell=0x600009001
+drop   custom_32_32             ret      vtable_drop(data);dealloc(data,0x20,5);dealloc(custom,0x18,0) | cell=0x600009001
+drop   custom_4_8               ret      vtable_drop(data);dealloc(data,0x4,3);dealloc(custom,0x18,0) | cell=0x600009001
+drain  flag0_pending            ret      clock;line_writer(0x4e3d4a0,self+0x798) | path=path/cap0x40/len23;writer=cap0x4000/buf/len23/head0/panicked0/fd0x2a
+drain  flag1_pending            ret      clock;line_writer(0x4e3d4a0,self+0x798);lazy(self+0x7e0);flush(self+0x7f8);write(fd=42,buf,23,panicked=1)->23 | path=path/cap0x40/len23;writer=cap0x4000/buf/len0/head-/panicked0/fd0x2a
+drain  flag1_unopened           ret      clock;line_writer(0x4e3d4a0,self+0x798);lazy(self+0x7e0);alloc(0x17)->heap0;memcpy(heap0,path,23);open(options=00000000b6010000000001000100,path=heap0 | path=path/cap0x40/len23;writer=cap0x4000/heap1/len0/head-/panicked0/fd0x2a
+drain  flag1_no_stream          ret      clock;line_writer(0x4e3d4a0,self+0x798) | stream=none
+drain  flag1_event_line_mode    ret      lazy(self+0x7e0);flush(self+0x7f8);write(fd=42,buf,23,panicked=1)->23 | path=path/cap0x40/len23;writer=cap0x4000/buf/len0/head-/panicked0/fd0x2a
+drain  flag1_block_line_mode    ret      lazy(self+0x7e0);flush(self+0x7f8);write(fd=42,buf,23,panicked=1)->23 | path=path/cap0x40/len23;writer=cap0x4000/buf/len0/head-/panicked0/fd0x2a
+drain  flag1_recorder_none      ret       | path=path/cap0x40/len23;writer=cap0x4000/buf/len23/head0/panicked0/fd0x2a
+drain  flag1_no_block_time      ret       | path=path/cap0x40/len23;writer=cap0x4000/buf/len23/head0/panicked0/fd0x2a
+drain  flag1_eio                ret      clock;line_writer(0x4e3d4a0,self+0x798);lazy(self+0x7e0);flush(self+0x7f8);write(fd=42,buf,23,panicked=1)->-1/errno5;error_drop(stack) | path=path/cap0x40/len23;writer=cap0x4000/buf/len23/head0/panicked0/fd0x2a
+drain  flag1_short_then_zero    ret      clock;line_writer(0x4e3d4a0,self+0x798);lazy(self+0x7e0);flush(self+0x7f8);write(fd=42,buf,23,panicked=1)->10;write(fd=42,buf+0xa,13,panicked=1)->0;me | path=path/cap0x40/len23;writer=cap0x4000/buf/len13/head10/panicked0/fd0x2a
+drain  flag1_open_err           diverged clock;line_writer(0x4e3d4a0,self+0x798);lazy(self+0x7e0);alloc(0x17)->heap0;memcpy(heap0,path,23);open(options=00000000b6010000000001000100,path=heap0 | path=path/cap0x40/len23;writer=none
+writer no_stream                ret      rotation(R,time=B) | stream=none;gate=old;date=A;last_time=A;hour=0/0;flag=0
+writer no_stream_rotation       ret      rotation(R,time=B);dealloc(new_path,0x30,0) | stream=none;gate=old;date=A;last_time=A;hour=0/0;flag=0
+writer no_stream_rotation_cap0  ret      rotation(R,time=B) | stream=none;gate=old;date=A;last_time=A;hour=0/0;flag=0
+writer no_stream_both_flags     ret      rotation(R,time=B) | stream=none;gate=old;date=A;last_time=A;hour=0/0;flag=1
+writer same_bucket              ret      rotation(R,time=B);line(R+0x48,time=B,line) | path=path/cap0x40/len23;writer=cap0x4000/buf/len23/head0/panicked0/fd0x2a;gate=old;date=A;last_time=B;hour=0/0
+writer rotation_daily           ret      rotation(R,time=B);prepare(new_path/cap0x30/len32);release(R+0x48,0x40);line(R+0x48,time=B,line) | path=new_path/cap0x30/len32;writer=none;gate=prepared;date=B;last_time=B;hour=0/0;flag=0
+writer rotation_hourly          ret      rotation(R,time=B);prepare(new_path/cap0x30/len32);release(R+0x48,0x40);line(R+0x48,time=B,line) | path=new_path/cap0x30/len32;writer=none;gate=prepared;date=B;last_time=B;hour=1/7;flag=0
+writer local_flag_only          ret      rotation(R,time=B);line(R+0x48,time=B,line) | path=path/cap0x40/len23;writer=cap0x4000/buf/len23/head0/panicked0/fd0x2a;gate=old;date=A;last_time=B;hour=0/0
+writer global_flag_only         ret      rotation(R,time=B);line(R+0x48,time=B,line) | path=path/cap0x40/len23;writer=cap0x4000/buf/len23/head0/panicked0/fd0x2a;gate=old;date=A;last_time=B;hour=0/0
+writer both_flags               ret      rotation(R,time=B);line(R+0x48,time=B,line);lazy(R+0x48);flush(R+0x60);write(fd=42,buf,23,panicked=1)->23 | path=path/cap0x40/len23;writer=cap0x4000/buf/len0/head-/panicked0/fd0x2a;gate=old;date=A;last_time=B;hour=0/0;
+writer both_flags_local_2       ret      rotation(R,time=B);line(R+0x48,time=B,line);lazy(R+0x48);flush(R+0x60);write(fd=42,buf,23,panicked=1)->23 | path=path/cap0x40/len23;writer=cap0x4000/buf/len0/head-/panicked0/fd0x2a;gate=old;date=A;last_time=B;hour=0/0;
+writer both_flags_unopened      ret      rotation(R,time=B);line(R+0x48,time=B,line);lazy(R+0x48);alloc(0x17)->heap0;memcpy(heap0,path,23);open(options=00000000b6010000000001000100,path=heap0 | path=path/cap0x40/len23;writer=cap0x4000/heap1/len0/head-/panicked0/fd0x2a;gate=old;date=A;last_time=B;hour=0/
+writer both_flags_eio           ret      rotation(R,time=B);line(R+0x48,time=B,line);lazy(R+0x48);flush(R+0x60);write(fd=42,buf,23,panicked=1)->-1/errno5;error_drop(stack) | path=path/cap0x40/len23;writer=cap0x4000/buf/len23/head0/panicked0/fd0x2a;gate=old;date=A;last_time=B;hour=0/0
+writer rotation_both_flags      ret      rotation(R,time=B);prepare(new_path/cap0x30/len32);release(R+0x48,0x40);line(R+0x48,time=B,line);lazy(R+0x48);alloc(0x20)->heap0;memcpy(heap0,new_path | path=new_path/cap0x30/len32;writer=cap0x4000/heap1/len0/head-/panicked0/fd0x2b;gate=prepared;date=B;last_time=
+rows {'lazy': 9, 'flush': 10, 'drop': 7, 'drain': 11, 'writer': 14}; twin 0x1538380 agrees on 7 drop rows; controls detected 27/27
+oracle.tsv matches
+PASS
+
+## cargo +1.95.0 test --offline --locked --manifest-path src/bridge/Cargo.toml (excerpt: the new test, then the crate total)
+     Running tests/ledger_writer_sync_emulated.rs 
+
+running 3 tests
+test std_buffered_flush_matches_the_interpreted_0x1533e80 ... ok
+test end_block_matches_the_interpreted_drain_flush ... ok
+test the_comparison_rejects_divergent_models ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+crate: 42 test targets ok, 141 tests passed, 0 FAILED lines
+
+## python3 research/work-items/RE-005-node115-bridge-request-mutation/ledger-writer-sync/rust_mutants.py
+mutant flush without the freeze flag (0x51fe0eb): killed by end_block_matches_the_interpreted_drain_flush, the_comparison_rejects_divergent_models
+mutant flush without a block time (0x51fd0e1): killed by end_block_matches_the_interpreted_drain_flush
+mutant flush only in buffer mode (js 0x51fe0e8 at 0x51fdeb5): killed by end_block_matches_the_interpreted_drain_flush
+mutant no flush (0x51fe0fd): killed by end_block_matches_the_interpreted_drain_flush, the_comparison_rejects_divergent_models
+mutant flush twice (0x51fe105): killed by end_block_matches_the_interpreted_drain_flush, the_comparison_rejects_divergent_models
+mutant flush before the drained line (0x51fe045): killed by end_block_matches_the_interpreted_drain_flush
+6/6 mutants killed

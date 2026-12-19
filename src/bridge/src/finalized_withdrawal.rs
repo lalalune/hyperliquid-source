@@ -176,8 +176,10 @@ pub struct EventsLine<'a> {
 }
 
 /// The line writers called with the recorder (state +0xf58) as receiver:
-/// two by `0x51ca4e0` and one by the drain `0x51fd0d0`. Their file handling
-/// is outside this model.
+/// two by `0x51ca4e0` and one by the drain `0x51fd0d0`, plus the stream flush
+/// the drain runs on the freeze block. The 0xb0-byte writer keeps its stream,
+/// an `Option` with its niche in the path capacity, at +0x48. How the line
+/// writers select and rotate that stream is outside this model.
 pub trait LineWriter {
     /// `0x4e3c5a0`, given the collector's clock reading.
     fn event_line(&mut self, now: &Clock, record: &LedgerRecord);
@@ -185,6 +187,17 @@ pub trait LineWriter {
     fn block_line(&mut self, local_time: &Clock, line: &BlockLine<'_>);
     /// `0x4e3d4a0`, given `local_time` and the drained buffer's line.
     fn events_line(&mut self, local_time: &Clock, line: &EventsLine<'_>);
+    /// The flush of the stream at writer +0x48 (`0x51fe0ed..0x51fe119` for
+    /// this recorder). A `None` stream (`i64::MIN` at +0x48) does nothing.
+    /// Otherwise `0x14c3950` returns its `BufWriter<File>`. If the stream has
+    /// no writer yet (`i64::MIN` at +0x60), that call opens a clone of the
+    /// path for append and create with mode 0o666 and gives it a 0x4000-byte
+    /// buffer. An open error panics with `"{path}: {error}"`
+    /// (`base/src/liner.rs:75:29`). `0x1533e80` then writes the buffer out:
+    /// `EINTR` is retried, and a zero-length write fails with the
+    /// `WriteZero` message at `0x63fd680`. Unwritten bytes move to the front
+    /// of the buffer. The drain drops the error with `0x14c4d00`.
+    fn flush(&mut self);
 }
 
 /// The word at recorder +0xb0 (state +0x1008), with its niche in a vector
@@ -283,7 +296,7 @@ impl<W: LineWriter, C: FnMut() -> Clock> RecordingLedger<W, C> {
     /// the shift byte is set, and `0x4e3d4a0` receives one line with every
     /// buffered record, even when there is none. The records are then
     /// dropped (`0x5b1be90` each) and the vector freed. The drain's EDX flag,
-    /// [`freeze_block`], only adds writer sync calls, which this model omits.
+    /// [`freeze_block`], only adds the flush of [`end_block`](Self::end_block).
     pub fn drain_block(&mut self) {
         let Some(block_time) = self.block_time else {
             return;
@@ -309,6 +322,22 @@ impl<W: LineWriter, C: FnMut() -> Clock> RecordingLedger<W, C> {
             block_time,
         };
         recorder.writer.events_line(&local_time, &line);
+    }
+
+    /// This recorder's whole step of the drain `0x51fd0d0`:
+    /// [`drain_block`](Self::drain_block), then, if `freeze` (the drain's EDX
+    /// flag, [`freeze_block`]) is set, [`LineWriter::flush`]. The flush needs the
+    /// block time (`0x51fd0e1`) and the recorder (`0x51fdea0`) that the drain
+    /// needs, but not buffer mode: an event-line or block-line recorder jumps
+    /// straight to the flag test (`js 0x51fe0e8` at `0x51fdeb5`).
+    pub fn end_block(&mut self, freeze: bool) {
+        self.drain_block();
+        if !freeze || self.block_time.is_none() {
+            return;
+        }
+        if let Some(recorder) = self.recorder.as_mut() {
+            recorder.writer.flush();
+        }
     }
 }
 

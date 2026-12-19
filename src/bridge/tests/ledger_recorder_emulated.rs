@@ -120,6 +120,10 @@ impl LineWriter for Lines {
     fn events_line(&mut self, _local_time: &Clock, _line: &EventsLine<'_>) {
         panic!("the recorder rows never drain");
     }
+
+    fn flush(&mut self) {
+        panic!("the recorder rows never flush");
+    }
 }
 
 fn earlier(index: usize) -> LedgerRecord {

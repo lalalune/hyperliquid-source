@@ -1,0 +1,308 @@
+{
+ "controls": [
+  {
+   "name": "lazy_niche_jno_to_jo",
+   "patches": {
+    "0x14c396e": "0x81->0x80"
+   },
+   "rows_changed": 9,
+   "unit": "lazy"
+  },
+  {
+   "name": "lazy_mode_0o644",
+   "patches": {
+    "0x14c397c": "0xb6->0xa4"
+   },
+   "rows_changed": 4,
+   "unit": "lazy"
+  },
+  {
+   "name": "lazy_append_off",
+   "patches": {
+    "0x14c3998": "0x01->0x00"
+   },
+   "rows_changed": 4,
+   "unit": "lazy"
+  },
+  {
+   "name": "lazy_create_off",
+   "patches": {
+    "0x14c399d": "0x01->0x00"
+   },
+   "rows_changed": 4,
+   "unit": "lazy"
+  },
+  {
+   "name": "lazy_err_tag_0",
+   "patches": {
+    "0x14c39fe": "0x01->0x00"
+   },
+   "rows_changed": 4,
+   "unit": "lazy"
+  },
+  {
+   "name": "lazy_buffer_alloc_0x4001",
+   "patches": {
+    "0x14c3a06": "0x00->0x01"
+   },
+   "rows_changed": 3,
+   "unit": "lazy"
+  },
+  {
+   "name": "lazy_capacity_0x2000",
+   "patches": {
+    "0x14c3a25": "0x40->0x20"
+   },
+   "rows_changed": 2,
+   "unit": "lazy"
+  },
+  {
+   "name": "lazy_fd_at_0x30",
+   "patches": {
+    "0x14c3a3a": "0x34->0x30"
+   },
+   "rows_changed": 2,
+   "unit": "lazy"
+  },
+  {
+   "name": "flush_zero_jne",
+   "patches": {
+    "0x1533ec7": "0x74->0x75"
+   },
+   "rows_changed": 10,
+   "unit": "flush"
+  },
+  {
+   "name": "flush_panicked_0",
+   "patches": {
+    "0x1533edb": "0x01->0x00"
+   },
+   "rows_changed": 9,
+   "unit": "flush"
+  },
+  {
+   "name": "flush_os_tag_3",
+   "patches": {
+    "0x1533f0b": "0x02->0x03"
+   },
+   "rows_changed": 2,
+   "unit": "flush"
+  },
+  {
+   "name": "flush_eintr_code_5",
+   "patches": {
+    "0x1533f20": "0x04->0x05"
+   },
+   "rows_changed": 10,
+   "unit": "flush"
+  },
+  {
+   "name": "flush_remaining_at_0x18",
+   "patches": {
+    "0x1533f78": "0x10->0x18"
+   },
+   "rows_changed": 2,
+   "unit": "flush"
+  },
+  {
+   "name": "drop_tag_mask_1",
+   "patches": {
+    "0x14c4d0f": "0x03->0x01"
+   },
+   "rows_changed": 7,
+   "unit": "drop"
+  },
+  {
+   "name": "drop_align_threshold_0x21",
+   "patches": {
+    "0x14c4d62": "0x11->0x21"
+   },
+   "rows_changed": 1,
+   "unit": "drop"
+  },
+  {
+   "name": "drop_box_size_0x10",
+   "patches": {
+    "0x14c4d70": "0x18->0x10"
+   },
+   "rows_changed": 4,
+   "unit": "drop"
+  },
+  {
+   "name": "drain_flag_jne",
+   "patches": {
+    "0x51fe0eb": "0x74->0x75"
+   },
+   "rows_changed": 11,
+   "unit": "drain"
+  },
+  {
+   "name": "drain_stream_word_0x7e8",
+   "patches": {
+    "0x51fe0f0": "0xe0->0xe8"
+   },
+   "rows_changed": 11,
+   "unit": "drain"
+  },
+  {
+   "name": "drain_receiver_0x7e8",
+   "patches": {
+    "0x51fe0f9": "0xe0->0xe8"
+   },
+   "rows_changed": 11,
+   "unit": "drain"
+  },
+  {
+   "name": "drain_error_test_jne",
+   "patches": {
+    "0x51fe10d": "0x74->0x75"
+   },
+   "rows_changed": 6,
+   "unit": "drain"
+  },
+  {
+   "name": "writer_stream_jno_to_jo",
+   "patches": {
+    "0x4e3d4f1": "0x71->0x70"
+   },
+   "rows_changed": 14,
+   "unit": "writer"
+  },
+  {
+   "name": "writer_rotation_none_jne",
+   "patches": {
+    "0x4e3d51f": "0x84->0x85"
+   },
+   "rows_changed": 14,
+   "unit": "writer"
+  },
+  {
+   "name": "writer_date_at_0x94",
+   "patches": {
+    "0x4e3d5a0": "0x98->0x94"
+   },
+   "rows_changed": 3,
+   "unit": "writer"
+  },
+  {
+   "name": "writer_time_at_0x94",
+   "patches": {
+    "0x4e3d5f2": "0x9c->0x94"
+   },
+   "rows_changed": 10,
+   "unit": "writer"
+  },
+  {
+   "name": "writer_local_flag_jne",
+   "patches": {
+    "0x4e3d5fe": "0x74->0x75"
+   },
+   "rows_changed": 14,
+   "unit": "writer"
+  },
+  {
+   "name": "writer_global_flag_jne",
+   "patches": {
+    "0x4e3d60c": "0x74->0x75"
+   },
+   "rows_changed": 14,
+   "unit": "writer"
+  },
+  {
+   "name": "writer_stream_check_jne",
+   "patches": {
+    "0x4e3d611": "0x74->0x75"
+   },
+   "rows_changed": 5,
+   "unit": "writer"
+  }
+ ],
+ "facts": {
+  "calls": [
+   "0x14c39f5->0x15b6b70",
+   "0x14c3a1b->0x14c48d0",
+   "0x14c3a57->0x14c3ac0",
+   "0x1533f26->0x1538380",
+   "0x51fe0fd->0x14c3950",
+   "0x51fe105->0x1533e80",
+   "0x51fe119->0x14c4d00",
+   "0x4e3d56c->0x4e507b0",
+   "0x4e3d5dc->0x50e91b0",
+   "0x4e3d616->0x14c3950",
+   "0x4e3d61e->0x1533e80",
+   "0x4e3d632->0x14c4d00"
+  ],
+  "drain_sync_sites": [
+   "0x51fd3bc:rbx+0x3f8",
+   "0x51fd680:rbx+0x4c0",
+   "0x51fd916:rbx+0x588",
+   "0x51fdbc2:rbx+0x650",
+   "0x51fde7f:rbx+0x718",
+   "0x51fe0fd:rbx+0x7e0",
+   "0x51fe37d:rbx+0x8a8",
+   "0x51fe5fd:rbx+0x970",
+   "0x51fe64a:rbx+0xa50",
+   "0x51fe6a4:rbx+rax+0x48"
+  ],
+  "open_panic": {
+   "location": "base/src/liner.rs:75:29",
+   "template": "0x4304a5: c0023a20c000"
+  },
+  "pinned": {
+   "0x14c3969": "cmp rax(0), [rdi+0x18]; jno 0x14c3a3b (reuse unless the word is i64::MIN)",
+   "0x14c3976": "OpenOptions custom_flags 0, mode 0o666 at rsp+8",
+   "0x14c3985": "bytes +8..+0xd zero, then append (+0xa) and create (+0xc) set",
+   "0x14c39fa": "result tag 1 (Err) branches to the panic path",
+   "0x14c3a05": "allocate 0x4000",
+   "0x14c3a20": "store cap 0x4000, buffer, len 0, panicked 0, fd",
+   "0x4e3d4e6": "cmp rax(0), [r14+0x48] (the stream word)",
+   "0x4e3d5f6": "byte +0xaa, the byte behind slot 0x64e0f88, then the stream word gate the flush",
+   "0x51fe0e8": "flag test, then W = self+0x7e0 unless None",
+   "0x51fe10a": "an Err result goes to the drop 0x14c4d00"
+  },
+  "siblings": {
+   "0x4e3b880": {
+    "differ": [
+     "+0x13c: call 0x50e91b0 / 0x50e3c30"
+    ],
+    "instructions": 114
+   },
+   "0x4e3d2c0": {
+    "differ": [
+     "+0x13c: call 0x50e91b0 / 0x50e6e50"
+    ],
+    "instructions": 114
+   }
+  },
+  "slots": {
+   "0x64df480": "RELATIVE 0x6355830",
+   "0x64df498": "RELATIVE 0x141e264",
+   "0x64df4a0": "RELATIVE 0x635de30",
+   "0x64df4b0": "RELATIVE 0x5ca84b0",
+   "0x64df508": "GLOB_DAT memcpy",
+   "0x64df568": "GLOB_DAT memmove",
+   "0x64df570": "RELATIVE 0x16817e0",
+   "0x64df6b8": "RELATIVE 0x1680e80",
+   "0x64dfe78": "GLOB_DAT close",
+   "0x64dffc0": "GLOB_DAT write",
+   "0x64dffc8": "GLOB_DAT __errno_location",
+   "0x64e0020": "RELATIVE 0x14c3b30",
+   "0x64e0f80": "RELATIVE 0x1546570",
+   "0x64e0f88": "RELATIVE 0x64ffe50"
+  },
+  "write_zero": {
+   "at": "0x63fd680",
+   "kind": "0x17",
+   "message": "failed to write the buffered data",
+   "text_at": "0x4669ee"
+  }
+ },
+ "rows": {
+  "drain": 11,
+  "drop": 7,
+  "flush": 10,
+  "lazy": 9,
+  "writer": 14
+ },
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

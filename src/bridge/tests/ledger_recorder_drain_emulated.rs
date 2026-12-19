@@ -93,6 +93,10 @@ impl LineWriter for Drained {
         }
         self.lines.push(text);
     }
+
+    fn flush(&mut self) {
+        panic!("drain_block does not flush");
+    }
 }
 
 fn mode_of(text: &str) -> RecorderMode {
