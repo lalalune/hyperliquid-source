@@ -50,6 +50,21 @@ def _qword(value, name):
     return value & MASK64
 
 
+def _exact_dict(value, name):
+    # State shapes are documented plain dicts: a dict subclass can
+    # answer a field differently from what it holds, or drop the
+    # flag11/field10 store the routine makes.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
+def _callee(fn, name):
+    if not callable(fn):
+        raise ValueError("%s must be callable" % name)
+    return fn
+
+
 def callback(obj, amount, on_170, delegate):
     """Refcount-style callback 0x606a890.
 
@@ -59,12 +74,22 @@ def callback(obj, amount, on_170, delegate):
     Every path ends by calling ``delegate`` with the object, mirroring
     the tail jump to 0x606a650.
     """
+    _exact_dict(obj, "obj")
     if _qword(obj["field20"], "field20") != 0:  # cmpq $0,0x20(%rdi) @0x606a895
+        # Both callees are checked before either runs, so a refused
+        # delegate cannot leave on_170 already called.
+        _callee(on_170, "on_170")
+        _callee(delegate, "delegate")
         on_170(obj)
     elif not _is_null_ptr(obj["first"], "first"):
+        # Delegate is checked before the subtract, so a refused
+        # delegate cannot leave field10 already decremented.
+        _callee(delegate, "delegate")
         # field10/amount are read only on the subtract arm.
         field10 = _qword(obj["field10"], "field10")
         obj["field10"] = (field10 - _qword(amount, "amount")) & MASK64
+    else:
+        _callee(delegate, "delegate")
     delegate(obj)
 
 
@@ -76,8 +101,10 @@ def variant_init(holder, lazy_init, callback_fn):
     stand-in with the same signature in tests). The inner pointer is
     re-read after the lazy-init call, exactly as in the binary.
     """
+    _exact_dict(holder, "holder")
     flag10 = _flag_byte(holder["flag10"], "flag10")
     if flag10 == 0:
+        _callee(lazy_init, "lazy_init")
         lazy_init(holder)
     # Both loads follow the first initializer (0x605e8e5 -> 0x605e8ae).
     inner = holder["inner"]
@@ -87,7 +114,9 @@ def variant_init(holder, lazy_init, callback_fn):
         return
     # field20 is read only when [inner] is null (short-circuit), and
     # cb_arg only on the arm that actually calls the callback.
+    _exact_dict(inner, "inner")
     if not _is_null_ptr(inner["first"], "first") or _qword(inner["field20"], "field20") != 0:  # cmpq @0x605e8c8
+        _callee(callback_fn, "callback_fn")
         callback_fn(inner, _qword(holder["cb_arg"], "cb_arg"))
     holder["flag11"] = 1
 
