@@ -360,21 +360,19 @@ impl SubAccountTracker {
 /// conversion in node #115 `0x366aced..0x366ad9f` (clamping pre-1970
 /// timestamps to `0`).
 pub fn naive_datetime_to_unix_ms_clamped(year: i32, ordinal: u32, secs: u32, nanos: u32) -> u64 {
-    let mut y = year - 1;
-    let mut day_shift: i32 = 0;
-    if year <= 0 {
-        let cycles = (1 - year) / 400 + 1;
-        y += cycles * 400;
-        day_shift = -cycles * 146_097;
-    }
-    let days_since_epoch =
-        (ordinal as i32) + day_shift + (y * 1461) / 4 - (y / 100) + (y / 400) - 719_163;
-    let total_secs = (days_since_epoch as i64) * 86_400 + (secs as i64);
-    let total_ms = total_secs * 1_000 + ((nanos / 1_000_000) as i64);
-    if total_ms > 0 {
-        total_ms as u64
-    } else {
+    let y = i128::from(year) - 1;
+    let days_since_epoch = i128::from(ordinal)
+        + y * 365
+        + y.div_euclid(4)
+        - y.div_euclid(100)
+        + y.div_euclid(400)
+        - 719_163;
+    let total_secs = days_since_epoch * 86_400 + i128::from(secs);
+    let total_ms = total_secs * 1_000 + i128::from(nanos / 1_000_000);
+    if total_ms <= 0 {
         0
+    } else {
+        u64::try_from(total_ms).unwrap_or(u64::MAX)
     }
 }
 
