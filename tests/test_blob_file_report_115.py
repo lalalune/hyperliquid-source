@@ -185,3 +185,37 @@ if __name__ == "__main__":
         fn()
         print(f"PASS {name}")
     print(f"{len(tests)} tests passed")
+
+
+def test_exact_outer_chain_and_entry_container_refused():
+    class SubDict(dict):
+        pass
+
+    class SubList(list):
+        def __iter__(self):
+            return iter([{"f10": 0, "e50": 0}])
+
+    class SubTuple(tuple):
+        pass
+
+    entries = [{"f10": 38, "e50": 25}]
+    for bad in (SubDict(member788={"sub30": {"entries": entries}}),
+                {"member788": SubDict(sub30={"entries": entries})},
+                {"member788": {"sub30": SubDict(entries=entries)}},
+                ["member788"], "member788"):
+        try:
+            run_reporter(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"outer spelling accepted: {bad!r}")
+    for bad in (SubList(), SubTuple(entries)):
+        for fn in (lambda bad=bad: sums(bad), lambda bad=bad: report(bad)):
+            try:
+                fn()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"entry container accepted: {bad!r}")
+    # Exact containers and one-shot iterators still report.
+    assert report(tuple(entries)) == report(iter(entries))
