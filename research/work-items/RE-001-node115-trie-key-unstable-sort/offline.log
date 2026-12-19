@@ -1,0 +1,84 @@
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=2 research/work-items/RE-001-node115-trie-key-unstable-sort/build.sh $TMPDIR/ks2 && (cd research/work-items/RE-001-node115-trie-key-unstable-sort && python3 match.py $TMPDIR/ks2/objects)
+2
+{
+ "sort_functions_compiled": 12,
+ "registered_windows_reproduced_as_controls": 5,
+ "windows": 1,
+ "bytes": 1753,
+ "raw_equal_bytes": 1705,
+ "no_contradicted_callee": [
+  1,
+  1753
+ ],
+ "distinct_bodies": 1
+}
+sizes (bytes) of the compiled sort functions:
+  1753 core::slice::sort::unstable::quicksort::quicksort
+  199 core::slice::sort::shared::pivot::median3_rec
+  2328 core::slice::sort::shared::smallsort::small_sort_general
+  317 core::slice::sort::shared::smallsort::insertion_sort_shift_left
+  392 core::slice::sort::unstable::ipnsort
+  487 core::slice::sort::unstable::heapsort::heapsort
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 research/work-items/RE-001-node115-trie-key-unstable-sort/build.sh $TMPDIR/ks1 && (cd research/work-items/RE-001-node115-trie-key-unstable-sort && python3 match.py $TMPDIR/ks1/objects)
+1
+{
+ "sort_functions_compiled": 12,
+ "registered_windows_reproduced_as_controls": 2,
+ "windows": 0,
+ "bytes": 0,
+ "raw_equal_bytes": 0,
+ "no_contradicted_callee": [
+  0,
+  0
+ ],
+ "distinct_bodies": 0
+}
+sizes (bytes) of the compiled sort functions:
+  1773 core::slice::sort::unstable::quicksort::quicksort
+  199 core::slice::sort::shared::pivot::median3_rec
+  2328 core::slice::sort::shared::smallsort::small_sort_general
+  311 core::slice::sort::shared::smallsort::insertion_sort_shift_left
+  360 core::slice::sort::unstable::ipnsort
+  487 core::slice::sort::unstable::heapsort::heapsort
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 research/work-items/RE-001-node115-trie-key-unstable-sort/build.sh $TMPDIR/ks4 && (cd research/work-items/RE-001-node115-trie-key-unstable-sort && python3 match.py $TMPDIR/ks4/objects)
+4
+{
+ "sort_functions_compiled": 12,
+ "registered_windows_reproduced_as_controls": 4,
+ "windows": 0,
+ "bytes": 0,
+ "raw_equal_bytes": 0,
+ "no_contradicted_callee": [
+  0,
+  0
+ ],
+ "distinct_bodies": 0
+}
+sizes (bytes) of the compiled sort functions:
+  1753 core::slice::sort::unstable::quicksort::quicksort
+  220 core::slice::sort::shared::pivot::median3_rec
+  2328 core::slice::sort::shared::smallsort::small_sort_general
+  317 core::slice::sort::shared::smallsort::insertion_sort_shift_left
+  392 core::slice::sort::unstable::ipnsort
+  487 core::slice::sort::unstable::heapsort::heapsort
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 research/work-items/RE-001-node115-trie-key-unstable-sort/build.sh $TMPDIR/ks16 && (cd research/work-items/RE-001-node115-trie-key-unstable-sort && python3 match.py $TMPDIR/ks16/objects)
+9
+{
+ "sort_functions_compiled": 12,
+ "registered_windows_reproduced_as_controls": 4,
+ "windows": 0,
+ "bytes": 0,
+ "raw_equal_bytes": 0,
+ "no_contradicted_callee": [
+  0,
+  0
+ ],
+ "distinct_bodies": 0
+}
+sizes (bytes) of the compiled sort functions:
+  1753 core::slice::sort::unstable::quicksort::quicksort
+  220 core::slice::sort::shared::pivot::median3_rec
+  2328 core::slice::sort::shared::smallsort::small_sort_general
+  317 core::slice::sort::shared::smallsort::insertion_sort_shift_left
+  392 core::slice::sort::unstable::ipnsort
+  487 core::slice::sort::unstable::heapsort::heapsort
