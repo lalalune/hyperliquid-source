@@ -77,5 +77,38 @@ class NonvalidatorCatchupTests(unittest.TestCase):
         self._rejects(self._patch(0x606039 + 34, b'P'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(packet.movabs(0xb9, 1), '48b90100000000000000')
+        self.assertEqual(packet.render({'b': 1}), b'{\n  "b": 1\n}\n')
+        for fn, args in ((packet.movabs, (Va(0xb9), 1)),
+                         (packet.movabs, (True, 1)),
+                         (packet.movabs, (0xb9, Va(1))),
+                         (packet.call_census, (Blob(b''), (5,))),
+                         (packet.call_census, (bytearray(b''), (5,))),
+                         (packet.call_census, (b'', Keys([5]))),
+                         (packet.bind, (Blob(b''), [])),
+                         (packet.bind, (b'', Keys([]))),
+                         (packet.render, (Map({'b': 1}),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
