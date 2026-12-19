@@ -96,6 +96,13 @@ test interpreted_target_vectors_replay ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
+$ cargo test --offline --locked --manifest-path src/node115-fees/Cargo.toml --test register_referrer_emulation
+
+running 1 test
+test interpreted_target_vectors_replay_through_the_lifecycle_tracker ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
 $ bash research/work-items/RE-004-i3913-register-referrer-emulation/mutants.sh
 rejected: s/total < 1_000_000/total < 1_000_001/
 rejected: s/code.len() > 100/code.len() > 101/
@@ -106,3 +113,8 @@ rejected: s/is_some_and(|owner| \*owner != user)/is_some_and(|_owner| false)/
 rejected: s/sum.saturating_add(v)/sum.wrapping_add(v)/
 rejected: s/if mode == Mode::Register \&\& state.referrers/if mode != Mode::Modify \&\& false \&\& state.referrers/
 rejected: s/if state.codes.contains_key(code) {/if state.codes.get(code).is_some_and(|o| *o != user) {/
+rejected (fees): s/        state.last_bucket = 0;//
+rejected (fees): s/        state.custom_bucket_limit = quota;//
+rejected (fees): s/self.register_referrer_code(code, user, quota);/self.register_referrer_code(code, user, 0);/
+rejected (fees): s/if cum_raw_vlm < REGISTER_REFERRER_MIN_VLM_RAW/if cum_raw_vlm <= REGISTER_REFERRER_MIN_VLM_RAW/
+rejected (fees): s/.is_some_and(|state| state.referrer != user)/.is_some_and(|_state| false)/

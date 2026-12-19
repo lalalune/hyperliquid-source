@@ -1,0 +1,27 @@
+# Before the lifecycle change (main 3eb0fae87c): tests/register_referrer_emulation.rs replayed through the old
+# create_referral_code(user, code, modify), which has no quota argument and no modify replacement.
+# Each DIVERGE line is a representable case whose status or code-keyed records differ.
+DIVERGE modify: empty code replaces an empty code: got 1a2 want 1a2
+DIVERGE modify: mode byte 0xff behaves as modify: got 1a2 want 1a2
+DIVERGE modify: no row, no record, vacant code inserts: got 1a2 want 1a2
+DIVERGE modify: replace code keeps remaining, resets bucket: got 1a2 want 1a2
+DIVERGE modify: same code re-registers: got 1a2 want 1a2
+DIVERGE modify: tree referrers replace: got 1a2 want 1a2
+DIVERGE register: 100 bytes passes: got 1a2 want 1a2
+DIVERGE register: 100 UTF-8 bytes (50 chars) passes: got 1a2 want 1a2
+DIVERGE register: case-different code passes: got 1a2 want 1a2
+DIVERGE register: embedded NUL passes: got 1a2 want 1a2
+DIVERGE register: empty code passes: got 1a2 want 1a2
+DIVERGE register: exactly 1,000,000 passes: got 1a2 want 1a2
+DIVERGE register: overflowing ledger saturates and passes: got 1a2 want 1a2
+DIVERGE register: overflowing tree ledger saturates and passes: got 1a2 want 1a2
+DIVERGE register: quota u64::MAX stored: got 1a2 want 1a2
+DIVERGE register: split ledger sums to 1,000,000: got 1a2 want 1a2
+DIVERGE register: tree ledger 1,000,000 passes: got 1a2 want 1a2
+DIVERGE register: tree referrers: got 1a2 want 1a2
+DIVERGE register: wrapped ledger deque sums to 1,000,000: got 1a2 want 1a2
+DIVERGE seeded 029: got 1a2 want 1a2
+DIVERGE seeded 038: got 1a2 want 1a2
+DIVERGE seeded 057: got 1a2 want 1a2
+DIVERGE seeded 117: got 1a2 want 1a2
+DIVERGE seeded 129: got 1a2 want 1a2

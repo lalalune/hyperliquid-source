@@ -25,6 +25,7 @@ From the repository root, Python 3.12.3, Rust 1.95.0 (`rust-toolchain.toml`):
 ```sh
 python3 research/work-items/RE-004-i3913-register-referrer-emulation/verify.py
 cargo test --offline --locked --manifest-path src/node115-referral-code/Cargo.toml --test emulated_115
+cargo test --offline --locked --manifest-path src/node115-fees/Cargo.toml --test register_referrer_emulation
 bash research/work-items/RE-004-i3913-register-referrer-emulation/mutants.sh
 (cd research/work-items/RE-004-i3913-register-referrer-emulation && sha256sum -c MANIFEST.sha256)
 ```
@@ -123,6 +124,27 @@ replays all 213 through `node115_referral_code::apply` and compares the status, 
 change was needed. This is a behavior comparison only: no byte-window, compiled identity or
 gate claim.
 
+### Fees lifecycle model
+
+[`src/node115-fees/tests/register_referrer_emulation.rs`](../../../src/node115-fees/tests/register_referrer_emulation.rs)
+replays the same vectors through `FeeLifecycleTracker` in `src/node115-fees/src/lifecycle.rs`.
+That tracker keys one `ReferrerBucketState` by its code. Offsets are mapped from `set_referrer`
+`0x3c17a8e..0x3c17aeb`: `+0x38` is `remaining_in_bucket`, `+0x40` is `last_bucket` and `+0x48`
+is `custom_bucket_limit`. So it can represent only cases where each record's code maps to that
+record's user in the index, both before and after. 65 of the 213 cases qualify, and the other
+148 are counted and skipped. The 65 include every status and modify replacements.
+
+Before this change, `create_referral_code(user, code, is_admin)` diverged on 24 of the 65
+cases ([lifecycle-before.log](lifecycle-before.log)). It had no quota argument: every new record
+got limit 0 where the target stores `r9`. In modify mode it also inserted a fresh record under
+the new code and left the old one in place. The target instead moves the record, keeps
+remaining and history, resets the bucket and stores the quota.
+
+The new `FeeLifecycleTracker::register_referrer(user, code, quota, modify)` implements the
+interpreted semantics. `create_referral_code` now calls it with quota 0, which is the wrapper's
+registration value from RE-010. All 65 representable cases agree, and the other
+`node115-fees` tests still pass.
+
 ## Results and limitations
 
 - Met: interpreted vectors for `0x3c193d0` in both modes and both index representations,
@@ -135,9 +157,10 @@ gate claim.
   entry path, are not reproduced.
 - The history words are opaque sentinels checked for preservation; the Rust replay leaves
   `history` empty.
-- `src/node115-fees/src/lifecycle.rs` `create_referral_code` models only part of this
-  function (no quota argument, no modify replacement). It is not replayed here.
+- `FeeLifecycleTracker` cannot represent a code index that disagrees with the records (148
+  cases skipped there; all 213 are replayed by `node115-referral-code`).
 - No gate changes.
 
-Next question: replay the same vectors through the `node115-fees` lifecycle model and align
-its modify path with the interpreted replacement semantics.
+Next question: interpret the hooked entry callees `0x3ccb770` and `0x3cc9c90` on real compact
+and tree layouts, including the 64-entry conversion, so the representation after an insert is
+target-derived rather than hook-chosen.

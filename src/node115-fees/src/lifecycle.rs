@@ -635,24 +635,44 @@ impl FeeLifecycleTracker {
         self.user_states.entry(user).or_default().fee_state = Some(state);
     }
 
-    /// Evaluates `FeeTracker::register_referrer` (`0x3c193d0..0x3c1a24b`).
-    /// - For non-admin callers (`!is_admin`), requires cumulative `RawVlm >= 1_000_000`
-    ///   (`$10,000.00` in `$0.01` units) -> `0xa9`.
-    /// - Enforces `code.len() <= 100` (`0x64`) -> `0xa4`.
-    /// - For non-admin callers, rejects users who already registered a code -> `0xa8`.
-    /// - Rejects codes already registered by another user -> `0xa7`.
+    /// Registration mode of `FeeTracker::register_referrer` (`0x3c193d0`) with configured quota
+    /// zero, as the normal registration wrapper `0x285c730` calls it; `is_admin` selects the
+    /// modify mode (a nonzero mode byte) instead. See [`Self::register_referrer`].
     pub fn create_referral_code(
         &mut self,
         user: UserAddress,
         code: &str,
         is_admin: bool,
     ) -> Result<(), FeeLifecycleError> {
-        if !is_admin {
+        self.register_referrer(user, code, 0, is_admin)
+    }
+
+    /// `FeeTracker::register_referrer` (`0x3c193d0..0x3c1a24b`) on this tracker's code-keyed
+    /// state, as interpreted in `RE-004-i3913-register-referrer-emulation`:
+    /// - Register mode (`modify == false`) requires the saturating `RawVlm` sum
+    ///   `>= 1_000_000` (`0x3c1961a`) -> `0xa9`, checked before the length.
+    /// - Both modes require `code.len() <= 100` bytes -> `0xa4`.
+    /// - A user with a record: register mode -> `0xa8`; modify mode -> `0xa7` if the code is
+    ///   owned by another user, otherwise the record moves to the new code, its configured quota
+    ///   (`+0x48`) becomes `quota`, its bucket (`+0x40`) resets to 0, and its remaining quota
+    ///   (`+0x38`) and referred users are kept (`0x3c1a104..0x3c1a114`).
+    /// - A user without a record: an occupied code -> `0xa7`; otherwise a fresh record with
+    ///   zero remaining quota, bucket 0 and `quota`.
+    ///
+    /// This state holds one record per code, so a user's record is the code it owns. States
+    /// where the native code index and referrer records disagree cannot be represented here.
+    pub fn register_referrer(
+        &mut self,
+        user: UserAddress,
+        code: &str,
+        quota: u64,
+        modify: bool,
+    ) -> Result<(), FeeLifecycleError> {
+        if !modify {
             let cum_raw_vlm = self
                 .user_states
                 .get(&user)
-                .map(UserFeeLifecycleState::total_cum_raw_vlm)
-                .unwrap_or(0);
+                .map_or(0, UserFeeLifecycleState::total_cum_raw_vlm);
             if cum_raw_vlm < REGISTER_REFERRER_MIN_VLM_RAW {
                 return Err(FeeLifecycleError::InsufficientVolumeForReferralCode);
             }
@@ -660,15 +680,34 @@ impl FeeLifecycleTracker {
         if code.len() > MAX_REFERRAL_CODE_LEN {
             return Err(FeeLifecycleError::ReferralCodeTooLong);
         }
-        if !is_admin && self.code_to_referrer.values().any(|b| b.referrer == user) {
+        let owned = self
+            .code_to_referrer
+            .iter()
+            .find(|(_, state)| state.referrer == user)
+            .map(|(old, _)| old.clone());
+        let Some(old) = owned else {
+            if self.code_to_referrer.contains_key(code) {
+                return Err(FeeLifecycleError::ReferralCodeAlreadyTaken);
+            }
+            self.register_referrer_code(code, user, quota);
+            return Ok(());
+        };
+        if !modify {
             return Err(FeeLifecycleError::ReferrerAlreadyRegisteredCode);
         }
-        if let Some(existing) = self.code_to_referrer.get(code)
-            && existing.referrer != user
+        if self
+            .code_to_referrer
+            .get(code)
+            .is_some_and(|state| state.referrer != user)
         {
             return Err(FeeLifecycleError::ReferralCodeAlreadyTaken);
         }
-        self.register_referrer_code(code, user, 0);
+        let Some(mut state) = self.code_to_referrer.remove(&old) else {
+            unreachable!("the owned code was found above");
+        };
+        state.custom_bucket_limit = quota;
+        state.last_bucket = 0;
+        self.code_to_referrer.insert(code.to_owned(), state);
         Ok(())
     }
 }
