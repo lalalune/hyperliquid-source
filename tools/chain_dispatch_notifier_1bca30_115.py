@@ -79,6 +79,11 @@ def _qword(value, name):
 def append_checked(size, add):
     """Mirror one length guard: the append is allowed exactly when
     add <= 0x3fffffffffffffff - size, else the length error fires."""
+    # size/add are size_t qwords: read at native width so a negative
+    # spelling wraps huge and trips the guard instead of returning a
+    # negative size; bool/float/subclass spellings refuse outright.
+    size = _qword(size, "append size")
+    add = _qword(add, "append length")
     if add > MAX_STRING - size:
         raise LengthError_("basic_string::append")
     return size + add
@@ -88,6 +93,9 @@ def uleb128_encode(value):
     """0x61bd410: ULEB128 of a u32 into the output, returns the bytes.
     1 byte to 0x7f, 2 to 0x3fff, 3 to 0x1fffff, 4 to 0xfffffff,
     5 above; the fifth byte holds value >> 28."""
+    # esi is an exact u32: bool/subclass spellings must not alias 1.
+    if type(value) is not int:
+        raise ValueError("uleb128 input is a u32 (esi)")
     if not 0 <= value <= 0xFFFFFFFF:
         raise ValueError("uleb128 input is a u32 (esi)")
     out = bytearray()

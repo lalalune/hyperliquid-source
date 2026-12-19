@@ -238,3 +238,34 @@ def test_prefix_width_and_full_length_guard():
         except LengthError_:
             continue
         raise AssertionError("narrowed append guard")
+
+
+def test_append_guard_reads_size_t_qwords():
+    # Negative spellings wrap to huge size_t values and trip the
+    # guard instead of returning a negative size.
+    for size, add in ((-10, 4), (0, -1), (-1, 0)):
+        try:
+            append_checked(size, add)
+        except LengthError_:
+            pass
+        else:
+            raise AssertionError("negative append spelling accepted")
+    for bad in (True, 1.0, "4"):
+        for size, add in ((bad, 4), (0, bad)):
+            try:
+                append_checked(size, add)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("non-integer append spelling accepted")
+    assert append_checked(0, 4) == 4
+
+
+def test_uleb128_refuses_bool_spelling():
+    for bad in (True, 1.0, "1"):
+        try:
+            uleb128_encode(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-integer uleb128 spelling accepted")
