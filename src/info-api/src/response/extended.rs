@@ -929,14 +929,97 @@ pub fn perp_dex_limits_json(opt: Option<&PerpDexLimitsSnapshot>) -> String {
 }
 
 // ============================================================================
-// 16. ValidatorL1Votes (`jt[33]`, `0x2eb6900` -> `0x2ed6430`)
+// 16. ValidatorL1Votes (`jt[33]`, `0x2eb6900` -> row writer `0x2ed6430`)
 // ============================================================================
+//
+// RE-015-i3921-info-reply-bytes-115 interprets this arm on #115 bytes. A row
+// (0xe0 B) holds the voters as an optional address set at +0, the voted action
+// at +0x20, expireTime at +0xd0 and quorumReached at +0xd8. The writer emits
+// expireTime, action, votes, quorumReached in that order; `action` is the
+// externally tagged action enum (`0x2ee2f60`), and `votes` is `null` or the
+// voters as sorted address strings, with no weights.
+
+/// The voted action, as written by `0x2ee2f60` (one-letter keys at `0x6423e1`).
+/// Variant names follow `node115-alt-trading-action-deserialize`'s
+/// `ValidatorL1VoteAction`; the outcome-deploy variant `O` is not modelled, as
+/// its payload has not been established for this reply.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ValidatorL1VoteAction {
+    /// `{"D":"<text>"}`: a String at +0x08.
+    D(String),
+    /// `{"Q":["0x<user>",<bool>]}`: bool at +0x08, user at +0x09.
+    QuarantineUser([u8; 20], bool),
+    /// `{"C":["<token>","0x<user>"]}`: String at +0x08, user at +0x20.
+    CanonicalTokenDeployer(String, [u8; 20]),
+    /// `{"P":["<dex>",<bool>]}`: String at +0x08, bool at +0x20.
+    DisablePerpDex(String, bool),
+    /// `{"G":["<coin>",<bool>]}`: same layout as `P` (shared code at `0x2ee325e`).
+    AllowHip3GrowthMode(String, bool),
+    /// `{"E":{"token":N,"technicalStaker":..,"treasuryStaker":..,
+    /// "treasuryEvmAddress":..,"evmRebalanceContract":..}}`.
+    ModifyAqav2 {
+        token: u64,
+        technical_staker: [u8; 20],
+        treasury_staker: [u8; 20],
+        treasury_evm_address: [u8; 20],
+        evm_rebalance_contract: [u8; 20],
+    },
+}
+
+impl ValidatorL1VoteAction {
+    fn write_json(&self, out: &mut String) {
+        let pair_str_bool = |out: &mut String, tag: &str, s: &str, b: bool| {
+            let _ = write!(out, r#"{{"{tag}":["#);
+            write_json_str(out, s);
+            let _ = write!(out, ",{b}]}}");
+        };
+        match self {
+            Self::D(text) => {
+                out.push_str(r#"{"D":"#);
+                write_json_str(out, text);
+                out.push('}');
+            }
+            Self::QuarantineUser(user, b) => {
+                out.push_str(r#"{"Q":["#);
+                write_0x_addr(out, user);
+                let _ = write!(out, ",{b}]}}");
+            }
+            Self::CanonicalTokenDeployer(token, user) => {
+                out.push_str(r#"{"C":["#);
+                write_json_str(out, token);
+                out.push(',');
+                write_0x_addr(out, user);
+                out.push_str("]}");
+            }
+            Self::DisablePerpDex(dex, b) => pair_str_bool(out, "P", dex, *b),
+            Self::AllowHip3GrowthMode(coin, b) => pair_str_bool(out, "G", coin, *b),
+            Self::ModifyAqav2 {
+                token,
+                technical_staker,
+                treasury_staker,
+                treasury_evm_address,
+                evm_rebalance_contract,
+            } => {
+                let _ = write!(out, r#"{{"E":{{"token":{token},"technicalStaker":"#);
+                write_0x_addr(out, technical_staker);
+                out.push_str(r#","treasuryStaker":"#);
+                write_0x_addr(out, treasury_staker);
+                out.push_str(r#","treasuryEvmAddress":"#);
+                write_0x_addr(out, treasury_evm_address);
+                out.push_str(r#","evmRebalanceContract":"#);
+                write_0x_addr(out, evm_rebalance_contract);
+                out.push_str("}}");
+            }
+        }
+    }
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ValidatorL1VoteEntry {
     pub expire_time: u64,
-    pub action: String,
-    pub votes: Vec<([u8; 20], u64)>,
+    pub action: ValidatorL1VoteAction,
+    /// `None` is written as `null`; a set is written in key order.
+    pub votes: Option<std::collections::BTreeSet<[u8; 20]>>,
     pub quorum_reached: bool,
 }
 
@@ -947,17 +1030,22 @@ pub fn validator_l1_votes_json(rows: &[ValidatorL1VoteEntry]) -> String {
             out.push(',');
         }
         let _ = write!(out, r#"{{"expireTime":{},"action":"#, r.expire_time);
-        write_json_str(&mut out, &r.action);
-        out.push_str(r#","votes":["#);
-        for (j, (val, weight)) in r.votes.iter().enumerate() {
-            if j != 0 {
-                out.push(',');
+        r.action.write_json(&mut out);
+        out.push_str(r#","votes":"#);
+        match &r.votes {
+            None => out.push_str("null"),
+            Some(voters) => {
+                out.push('[');
+                for (j, v) in voters.iter().enumerate() {
+                    if j != 0 {
+                        out.push(',');
+                    }
+                    write_0x_addr(&mut out, v);
+                }
+                out.push(']');
             }
-            out.push('[');
-            write_0x_addr(&mut out, val);
-            let _ = write!(out, ",{weight}]");
         }
-        let _ = write!(out, r#"],"quorumReached":{}}}"#, r.quorum_reached);
+        let _ = write!(out, r#","quorumReached":{}}}"#, r.quorum_reached);
     }
     out.push(']');
     out

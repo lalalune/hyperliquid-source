@@ -3,13 +3,13 @@
 - Component ID: RE-015 `info-api` ([#3921](https://github.com/lalalune/hyperliquid-source/issues/3921)), behavior gate.
 - Target release and full SHA-256: Linux x86-64 node #115,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-- Source commit: based on `origin/main` at `ade3ebccfe`; extended on `9ec5f3d02e`. No reference source for the node code.
+- Source commit: based on `origin/main` at `ade3ebccfe`; extended on `9ec5f3d02e` (perpDexLimits, then validatorL1Votes). No reference source for the node code.
 - Claim status: observation for the interpreted replies and the instruction facts cited below;
   inference for reply names (from the selector packet's jump-table order); unresolved items listed
   at the end.
-- Scope included: the selector `0x2f00c30` and everything it reaches for 13 of its 55 arms, with
-  58 replies; the info-api writers for those replies.
-- Scope excluded: the other 42 arms, the request handler and the state queries that build a reply,
+- Scope included: the selector `0x2f00c30` and everything it reaches for 14 of its 55 arms, with
+  64 replies; the info-api writers for those replies.
+- Scope excluded: the other 41 arms, the request handler and the state queries that build a reply,
   every progress gate. No byte window is registered.
 
 ## Why
@@ -67,12 +67,13 @@ Checks made on every run:
 | 30 | userToMultiSigSigners | `0x2ef76e0` | Option tag u64 +0 (0 None); BTreeSet<[u8;20]> {root, height, length} +8; threshold u64 +0x20 (writer `0x2f19210`) |
 | 34 | marginTable | `0x2efb720` | String +0, Vec<tier> +0x18; tier 16 B: f64 +0, u8 +8 |
 | 38 | perpDexStatus | `0x2efc6f0` | f64 |
+| 33 | validatorL1Votes | `0x2ef9dd0` (-> `0x2eb6900`) | Vec of 0xe0-B rows: voters Option tag u64 +0, BTreeSet<[u8;20]> +8; action +0x20 (below); expireTime u64 +0xd0; quorumReached u8 +0xd8 (row writer `0x2ed6430`) |
 | 36 | perpDexLimits | `0x2ef6430` | Option (None = `0x8000000000000001` at +0, `0x2ef648b`); coinToOiCap pairs +0 (32 B, below); f64 totalOiCap +0x20, oiSzCapPerPerp +0x28, maxTransferNtl +0x30 (writer `0x2f15410`) |
 
-`replies.tsv` holds the 58 rows: kind, input (f64 as bit patterns, strings as hex), arm, status,
+`replies.tsv` holds the 64 rows: kind, input (f64 as bit patterns, strings as hex), arm, status,
 header key, Content-Type and body. sha256 of `replies.tsv`:
-`0dbabad4471aeb9a4e7508b43bc48912894ffc046dcd392971645164253aca9d`. The first 50 rows are
-unchanged from the first version of this packet.
+`fbd230fa7f447a705ee2db3de0af71629639d15dd9731c990df6dae68de3f34c`. Each extension only appended
+rows; the earlier rows are byte-identical.
 
 ### Findings
 
@@ -125,6 +126,26 @@ unchanged from the first version of this packet.
 8. **Signer sets with internal nodes.** A 14-signer set (internal root, two leaves; internal node
    0x148 B freed with that size) comes out sorted through the writer below `0x2f19210` and
    equals `multisig_signers_json`.
+9. **validatorL1Votes rows carry a tagged action and an optional voter set, not a string and
+   weighted pairs.** The row writer `0x2ed6430` emits `expireTime` (u64 +0xd0, `0x2ebf720`),
+   `action` (+0x20, `0x2ec30e0` -> `0x2ee2f60`), `votes` (+0, `0x2ec7bd0`) and `quorumReached`
+   (byte +0xd8, `0x2ebc090`). The action's first word is a niche: a value above
+   `0x800000000000000c` selects entry `word - 0x800000000000000d` of the table at `0x64233c`,
+   whose arms write the one-letter keys at `0x6423e1` (`D Q C P G O E`; entry 5, `O`, is the
+   dataful variant and is not built here). Read from the arms: D String +8; Q bool +8 and
+   address +9 (written address first); C String +8, address +0x20; P and G String +8, bool +0x20
+   (G joins P at `0x2ee325e`); E u64 token +8 and addresses at +0x10, +0x24, +0x38, +0x4c, written
+   as an object `{"token","technicalStaker","treasuryStaker","treasuryEvmAddress",
+   "evmRebalanceContract"}`. `votes` is `null` when the tag at +0 is 0, else the set's addresses
+   in key order with no weights (an internal-node set of 14 voters included). Six replies, 11 rows
+   over all six built variants, with every String, leaf and internal node freed at its size by the
+   code the arm runs. `ValidatorL1VoteEntry` had `action: String` (written quoted) and
+   `votes: Vec<([u8; 20], u64)>` (written as `[addr, weight]` pairs), which accepts replies #115
+   cannot produce; the router fixture expected
+   `"action":"registerAsset","votes":[["0x33..",10000]]`. Corrected: `action` is
+   `ValidatorL1VoteAction` (the six variants above; names from
+   `node115-alt-trading-action-deserialize`, inferred) and `votes` is
+   `Option<BTreeSet<[u8; 20]>>`. The fixture now holds `{"P":["hip3",true]}` and `["0x33.."]`.
 
 ## Implementation and comparison
 
@@ -137,26 +158,29 @@ pins the backspace/form-feed escape.
 
 Controls:
 
-- `verify.py --check` re-runs all 58 replies on six mutated inputs (each code patch first checks
+- `verify.py --check` re-runs all 64 replies on eight mutated inputs (each patch first checks
   the original byte) and requires each to change at least one reply: selector bias
-  `subq $2 -> $3` (54/58 change), margin-table key length `0xb -> 0xa` at `0x2f13bd4` (5/58), the
-  f64 trim byte `'0' -> '1'` at `0x44a6225` (31/58), serde_json `ESCAPE[0x08]` `b -> u` (2/58),
-  coinToOiCap key length `0xb -> 0xa` at `0x2f154d2` (6/58) and the tree value slot
-  `0x110 -> 0x118` at `0x2eb3c60` (3/58, exactly the three non-empty trees). 6/6 rejected.
+  `subq $2 -> $3` (59/64 change), margin-table key length `0xb -> 0xa` at `0x2f13bd4` (5/64), the
+  f64 trim byte `'0' -> '1'` at `0x44a6225` (31/64), serde_json `ESCAPE[0x08]` `b -> u` (3/64),
+  coinToOiCap key length `0xb -> 0xa` at `0x2f154d2` (6/64), the tree value slot
+  `0x110 -> 0x118` at `0x2eb3c60` (3/64, exactly the three non-empty trees), quorumReached key
+  length `0xd -> 0xc` at `0x2ed64fb` (5/64, every non-empty validatorL1Votes reply) and the action
+  key letter `Q -> X` at `0x6423e2` (1/64, the one reply with Q rows). 8/8 rejected.
+- Rust control: `validator_l1_votes_json` writing `[]` for absent voters fails the test on the
+  first reply with `votes: null` (offline.log).
 - With the two new escape arms removed from `extended.rs`, both Rust tests fail on the marginTable
   row (`\u0008\u000c` against `\b\f`); see `offline.log`.
 
 ## Results and limitations
 
-- 58 replies over 13 of 55 selector arms equal the info-api writers, after the four corrections above (u8 maxLeverage, `\b`/`\f` escapes, vote row types, signer set).
-- Not covered: the other 42 arms (most need nested maps, sets or `Arc` payloads), the request
+- 64 replies over 14 of 55 selector arms equal the info-api writers, after the five corrections above (u8 maxLeverage, `\b`/`\f` escapes, vote row types, signer set, validatorL1Votes action and voters).
+- Not covered: the other 41 arms (most need nested maps, sets or `Arc` payloads), the request
   handler `0x2e3ed10`, the service body `0x29738e0` and the state queries that produce a reply, so
   the server's own choice of values (for example the empty margin-table description) is not tested
   here. Reply names are those of the selector packet and are inferred.
 - No gate change requested; `behavior` stays as recorded, `identity` false.
 
-Next question: validatorL1Votes (arm 33, row writer `0x2ed6430`). Its 224-byte row writes
-`expireTime` from +0xd0, `action` through the action serializer `0x2ec30e0` at +0x20, `votes` from
-the optional address set at +0 (`0x2ec7bd0`) and `quorumReached` from +0xd8, while
-`ValidatorL1VoteEntry` holds the action as a string and the votes as (address, weight) pairs;
-an emulated row with one simple action variant would settle both fields.
+Next question: the `O` (outcome deploy) action of validatorL1Votes, the dataful entry 5 of
+`0x64233c`, whose inner niche values up to `0x800000000000000c` select the outcome operations
+(the arm writes `O` and calls `0x2f10d70` at `0x2ee3588`); then the remaining arms whose payloads are Arc or
+nested maps.

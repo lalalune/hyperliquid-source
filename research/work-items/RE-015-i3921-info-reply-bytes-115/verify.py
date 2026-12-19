@@ -72,6 +72,7 @@ ARMS = {
     34: ('marginTable', 0x2EFB720),
     38: ('perpDexStatus', 0x2EFC6F0),
     36: ('perpDexLimits', 0x2EF6430),
+    33: ('validatorL1Votes', 0x2EF9DD0),  # -> 0x2eb6900 -> row writer 0x2ed6430
 }
 
 
@@ -284,6 +285,41 @@ def coin_pairs(b: Builder, dst, shape, pairs):
     mem.put_bytes(dst, struct.pack('<4Q', cap, buf, head, len(pairs)))
 
 
+ACTION_ENTRIES = (0, 1, 2, 3, 4, 6)  # jump-table entries of 0x2ee2f60 built here: D Q C P G E
+
+
+def vote_action(b: Builder, at, action):
+    """The voted action (176 B at row +0x20), serialized by 0x2ee2f60. Its first word is the niche
+    discriminant: a value above 0x800000000000000c selects table entry (word - 0x800000000000000d)
+    of the jump table at 0x64233c, whose arms write the one-letter keys D Q C P G O E (0x6423e1).
+    Entry 5 (O) is the dataful variant and is not built here. Layouts read from the arms:
+      D: String +0x08                     Q: bool +0x08, [u8;20] +0x09 (0x2ede1b0)
+      C: String +0x08, [u8;20] +0x20      P, G: String +0x08, bool +0x20 (G joins P at 0x2ee325e)
+      E: u64 token +0x08 (0x2ebf150), [u8;20] at +0x10, +0x24 (0x2ec45d0), +0x38, +0x4c (0x2ee43d0)
+    action is (table entry, fields...). Unused bytes stay 0xa5."""
+    mem = b.m.memory
+    mem.put_bytes(at, b'\xa5' * 0xB0)
+    index, *f = action
+    need(index in ACTION_ENTRIES, 'action entry %r' % index)
+    tag = 'DQCPG-E'[index]
+    mem.write(at, 8, 0x800000000000000D + index)
+    if tag == 'D':
+        b.string(at + 8, f[0])
+    elif tag == 'Q':
+        mem.write(at + 8, 1, f[1])
+        mem.put_bytes(at + 9, addr(f[0]))
+    elif tag == 'C':
+        b.string(at + 8, f[0])
+        mem.put_bytes(at + 0x20, addr(f[1]))
+    elif tag in 'PG':
+        b.string(at + 8, f[0])
+        mem.write(at + 0x20, 1, f[1])
+    else:
+        mem.write(at + 8, 8, f[0])
+        for k, off in enumerate((0x10, 0x24, 0x38, 0x4C)):
+            mem.put_bytes(at + off, addr(f[1 + k]))
+
+
 def addr(hex40: str) -> bytes:
     raw = bytes.fromhex(hex40)
     need(len(raw) == 20, 'address')
@@ -354,6 +390,28 @@ def fill(kind, args, b: Builder):
     if kind == 'userVaultEquities':
         b.vec(p, [amount_row(*r) for r in args], 40)
         return 16
+    if kind == 'validatorL1Votes':
+        # Vec of 0xe0-byte rows (Vec drop 0x2f02100, row drop 0x2ee8d20; row writer 0x2ed6430):
+        # voters Option tag u64 +0x00 and BTreeSet<[u8;20]> +0x08 ("votes", 0x2ec7bd0), action
+        # +0x20 ("action", 0x2ec30e0 -> 0x2ee2f60), expireTime u64 +0xd0 (0x2ebf720),
+        # quorumReached byte +0xd8 (0x2ebc090; the 7 bytes after it are 0xa5).
+        if not args:
+            mem.put_bytes(p, struct.pack('<3Q', 0, 8, 0))
+            return 33
+        buf = b.heap.take(0xE0 * len(args))
+        mem.put_bytes(buf, b'\xa5' * 0xE0 * len(args))
+        for i, (voters, action, expire, quorum) in enumerate(args):
+            row = buf + 0xE0 * i
+            if voters is None:
+                mem.write(row, 8, 0)
+            else:
+                mem.write(row, 8, 1)
+                address_set(b, row + 8, sorted(set(addr(v) for v in voters)))
+            vote_action(b, row + 0x20, action)
+            mem.write(row + 0xD0, 8, expire)
+            mem.write(row + 0xD8, 1, quorum)
+        mem.put_bytes(p, struct.pack('<3Q', len(args), buf, len(args)))
+        return 33
     if kind == 'perpDexLimits':
         # Option<Limits> (0x38 B, copied by the arm at 0x2f00d72): None is 0x8000000000000001 in the
         # first word (0x2ef648b); coinToOiCap pairs +0x00, totalOiCap f64 +0x20, oiSzCapPerPerp
@@ -415,6 +473,14 @@ CASES = (
         (1.0, 2.0, 3.0, TREE, [(b'K%02d' % i, float(i)) for i in range(24)]),
     )]
     + [('userToMultiSigSigners', (['%02x' % i * 20 for i in range(40, 0, -3)], 3))]
+    + [('validatorL1Votes', v) for v in (
+        [],
+        [(None, (0, b'1.5'), 1700000000000, 0)],
+        [([A], (1, B, 1), 5, 1), ([C, B], (1, A, 0), 0, 0)],
+        [([A, B], (2, b'HYPE', C), 6, 0), ([], (3, ESC, 0), 7, 1), (None, (4, b'xyz:BTC', 1), 8, 0)],
+        [([C], (6, 150, A, B, C, A), 2 ** 64 - 1, 1), ([], (0, b''), 1, 1)],
+        [(['%02x' % i * 20 for i in range(1, 15)], (6, 2 ** 64 - 1, C, C, B, B), 1710500000000, 1)],
+    )]
 )
 
 
@@ -509,10 +575,13 @@ CONTROLS = [
     ('serde_json ESCAPE[0x08] b -> u', 'escape', 0x08, ord('u')),
     ('coinToOiCap key length 0xb -> 0xa', 'code', 0x2F154D2, 0x0A),
     ('coin tree value slot 0x110 -> 0x118', 'code', 0x2EB3C60, 0x18),
+    ('quorumReached key length 0xd -> 0xc', 'code', 0x2ED64FB, 0x0C),
+    ('action key letter Q -> X (0x6423e2)', 'data', 0x6423E2, ord('X')),
 ]
 
 
-CONTROL_ORIGINAL = {0x2F00C45: 0x02, 0x2F13BD4: 0x0B, 0x44A6225: 0x30, 0x2F154D2: 0x0B, 0x2EB3C60: 0x10}
+CONTROL_ORIGINAL = {0x2F00C45: 0x02, 0x2F13BD4: 0x0B, 0x44A6225: 0x30, 0x2F154D2: 0x0B, 0x2EB3C60: 0x10,
+                    0x2ED64FB: 0x0D, 0x6423E2: ord('Q')}
 
 
 def mutated_image(img, kind, at, value):
@@ -520,6 +589,10 @@ def mutated_image(img, kind, at, value):
         need(img.blob[img.offset(at)] == CONTROL_ORIGINAL[at], 'control byte at %#x' % at)
         return img, {at: value}
     blob = bytearray(img.blob)
+    if kind == 'data':
+        need(blob[img.offset(at)] == CONTROL_ORIGINAL[at], 'control byte at %#x' % at)
+        blob[img.offset(at)] = value
+        return X.Image(bytes(blob)), None
     table = img.relative()[ESCAPE_SLOT]
     blob[img.offset(table) + at] = value
     return X.Image(bytes(blob)), None
