@@ -148,6 +148,33 @@ def test_exact_record_and_fields():
     print("exact record/field checks pass")
 
 
+
+def test_exact_inline_flag():
+    # inline is the pointer-equality outcome, an exact bool: a
+    # truthy "false" must not skip heap frees, a falsy [] must not
+    # free inline SSO buffers, and 1/0 are not the outcome either.
+    for bad in ("false", [], 1, 0, None):
+        fields = {off: StringField("ptr", 7, bad) for off in FIELD_OFFSETS}
+        expect_raises(ValueError,
+                      lambda: dispose_record_strings(Record(fields)),
+                      "non-bool inline %r refused" % (bad,))
+    # A fields dict swapped for a subclass after Record() built it
+    # must not spell the fields walked.
+    record = make_record([False] * 4, [7] * 4)
+    class LyingDict(dict):
+        pass
+    record.fields = LyingDict(record.fields)
+    expect_raises(ValueError, lambda: dispose_record_strings(record),
+                  "swapped lying fields dict refused")
+    # Exact bools still dispose exactly as before; inline capacity
+    # stays unread.
+    freed = dispose_record_strings(make_record(
+        [False, True, False, True], [7, "unread", 0, "unread"]))
+    check(freed == [("ptr-0x80", 8), ("ptr-0x20", 1)],
+          "exact inline bools dispose as before")
+    print("exact inline flag checks pass")
+
 if __name__ == "__main__":
     main()
     test_exact_record_and_fields()
+    test_exact_inline_flag()
