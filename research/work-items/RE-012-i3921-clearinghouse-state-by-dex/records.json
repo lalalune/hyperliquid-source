@@ -1,0 +1,131 @@
+{
+ "work_item": "RE-012-i3921-clearinghouse-state-by-dex",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": [
+  [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "--offline",
+   "--locked",
+   "--release",
+   "-j5",
+   "--manifest-path",
+   "research/work-items/RE-010-i3924-json-struct-variant-fields/harness/Cargo.toml"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-O",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=8",
+   "--crate-type=rlib",
+   "research/work-items/RE-012-i3921-clearinghouse-state-by-dex/harness/state.rs"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-O",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=5",
+   "-C",
+   "lto=thin",
+   "--crate-type=staticlib",
+   "--extern",
+   "tikv_jemallocator",
+   "--extern",
+   "state",
+   "research/work-items/RE-012-i3921-clearinghouse-state-by-dex/harness/top.rs"
+  ]
+ ],
+ "bodies_sha256": "7b5f23712e33321d7b3dcb4cbbb49e8e6f2607ad812d2c4608839cc35a8cd25d",
+ "sources": {
+  "research/work-items/RE-012-i3921-clearinghouse-state-by-dex/harness/state.rs": "7fa5011fc274d307fdc799b4e2a6c620912e016e1cc91e9f325b23734ff93764",
+  "research/work-items/RE-012-i3921-clearinghouse-state-by-dex/harness/top.rs": "f13694699624305239ce354d48630e683569c0d7a6e6494eb39b3cfcd81db224"
+ },
+ "records": [
+  {
+   "start": 43498320,
+   "end": 43498671,
+   "symbol": "_ZN5state19clearinghouse_state17h6a3813836d7419d8E",
+   "source_offset": 0,
+   "target_sha256": "a7c391d11d679443648632b5bfc70f0ebdc130255138c15906e5bf8077edabb9",
+   "source_body_sha256": "7b5f23712e33321d7b3dcb4cbbb49e8e6f2607ad812d2c4608839cc35a8cd25d",
+   "relocations": [
+    {
+     "offset": 51,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "constant": null
+    },
+    {
+     "offset": 116,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "lookup",
+     "constant": null
+    },
+    {
+     "offset": 166,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._ZN5state5reply17h554469da3aafb17bE",
+     "constant": null
+    },
+    {
+     "offset": 300,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "constant": null
+    },
+    {
+     "offset": 339,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "constant": null
+    },
+    {
+     "offset": 347,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "constant": null
+    }
+   ],
+   "destinations": [
+    105772192,
+    105802344,
+    45686672,
+    105772192,
+    105772192,
+    104794704
+   ],
+   "comparison": {
+    "bytes": 351,
+    "raw_equal_bytes": 328,
+    "relocation_bytes": 24,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}
