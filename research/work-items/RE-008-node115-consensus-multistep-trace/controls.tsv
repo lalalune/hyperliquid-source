@@ -1,0 +1,9 @@
+id	va	original	patched	mutation	changed_steps	step_ids
+K01	0x2e087a2	76	72	jbe->jb: an equal-round certificate replaces the highest QC	9	A04,A05,A06,A07,A08,A09,A10,A20,A21
+K02	0x2e1ff63	84	85	je->jne after the 32-byte hash comparison	11	A03,A04,A05,A16,A20,B07,B09,C67,C68,C69,C72
+K03	0x2cacf97	7662	7262	FIFO insertion trim at length == limit	7	B03,B04,B05,B06,B07,B08,B09
+K04	0x2db9bac	49837f183f	49837f183e	ring->tree threshold 63 -> 62	2	C64,C65
+K05	0x2e1994b	72	76	jb->jbe: an equal certificate round is stale	85	A01,A02,A09,A10,A11,A12,A13,A14,A15,A16,B01,B02,...
+K06	0x2e19df8	0000	0100	advance leaves the timed-out flag set	96	A01,A02,A03,A04,A05,A09,A11,A12,A13,A14,A15,A16,...
+K07	0x2e15691	c683d008000001	c683d008000000	local timeout stores 0 in the timed-out flag	5	A06,A07,A08,A10,A21
+K08	0x2e156f3	483983380800	483983400800	local timeout tests +0x840 for the last TC	12	A06,A07,A08,A09,A10,A11,A12,A13,A14,A15,A16,A21
