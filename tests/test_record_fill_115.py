@@ -238,6 +238,29 @@ def main():
     check_changing_inputs()
     count += 1
 
+    # A non-callable oracle on the nonzero-gate arm refuses
+    # before any store lands (no half-fill, no rollback
+    # writes); the zero-gate arm leaves it unread. The dst
+    # snapshot is single-load: no membership probe may read
+    # the required fields a second time.
+    dst = fresh_dst(1)
+    before = dict(dst)
+    expect_raises("non-callable oracle", record_fill,
+                  {0xD8: 1, 0x40: 2}, dst, 3, None)
+    check("non-callable oracle leaves dst untouched", dst, before)
+    dst = fresh_dst(0)
+    record_fill({0xD8: 1, 0x40: 2}, dst, 3, None)
+    check("zero arm leaves oracle unread", dst[0x58], 1)
+
+    class NoProbe(dict):
+        def __contains__(self, key):
+            raise AssertionError("dst membership probed")
+
+    dst = NoProbe(fresh_dst(1))
+    record_fill({0xD8: 1, 0x40: 2}, dst, 3, lambda a, d: 7)
+    check("single-load snapshot fills", dst[0x60], 7)
+    count += 1
+
     # Packet checks: semantic records only, bound to the digest,
     # with the single census site.
     records = json.loads((PACKET / "records.json").read_text())

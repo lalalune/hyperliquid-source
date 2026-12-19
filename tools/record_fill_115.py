@@ -55,17 +55,32 @@ def record_fill(src, dst, ptr_qword, oracle):
     gate = _read_field(dst, 0x134, "dst") & MASK8
     required = (0x58, 0x7C, 0x7F, 0x70)
     if gate:
+        # The callee is read only on the nonzero-gate arm: a
+        # non-callable must refuse before any store lands,
+        # rather than half-filling the edit and rolling it
+        # back through the destination's own __setitem__.
+        # The zero-gate arm leaves it unread.
+        if not callable(oracle):
+            raise ValueError("oracle must be callable")
         families = _read_field(src, 0x40, "src") & MASK64
         required += (0x7D, 0x60)
-    for offset in required:
-        if offset not in dst:
-            raise ValueError("dst is missing field %#x" % offset)
     # The callee return can only be validated after the call, and
     # the call must observe the unconditional stores, so snapshot
     # every field this routine writes and roll them back if the
     # call or its return is refused: a malformed callee result
     # must not leave the edit half-filled either.
-    saved = {offset: dst[offset] for offset in required}
+    # Snapshot each required field with a single load: a
+    # membership probe first would read every field twice
+    # (Mapping.__contains__ fetches), so a destination whose
+    # values change between reads could spell the rollback
+    # values the refused call then restores.
+    saved = {}
+    for offset in required:
+        try:
+            saved[offset] = dst[offset]
+        except KeyError:
+            raise ValueError(
+                "dst is missing field %#x" % offset) from None
     try:
         dst[0x58] = next_file
         dst[0x7C] = 1
