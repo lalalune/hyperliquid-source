@@ -33,6 +33,7 @@ import argparse
 import json
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -61,17 +62,17 @@ FIELDS = (
     (0x51ae05f, 0x91f99a, 0x0e, 0x28, 0x51ae070, TIME_SER, b'consensus_time'),
     (0x51ae085, 0x91f9a8, 0x0f, 0x34, 0x51ae099, TIME_SER, b'wall_clock_time'),
 )
-FIELD_OFFSET_INSNS = {
+FIELD_OFFSET_INSNS = MappingProxyType({
     0x51adfb0: '488d4b10',          # lea rcx, [rbx+0x10]
     0x51adfde: '488d4b18',          # lea rcx, [rbx+0x18]
     0x51ae00c: '488d4b20',          # lea rcx, [rbx+0x20]
     0x51ae047: '4889d9',            # mov rcx, rbx        (+0x0)
     0x51ae05b: '488d4b28',          # lea rcx, [rbx+0x28]
     0x51ae081: '4883c334',          # add rbx, 0x34
-}
-LENGTH_INSNS = {0x51adfc0: 'ba10000000', 0x51adfee: 'ba0e000000', 0x51ae01c: 'ba06000000',
-                0x51ae042: 'ba17000000', 0x51ae06b: 'ba0e000000', 0x51ae091: 'ba0f000000'}
-CALLER_FILL = {
+})
+LENGTH_INSNS = MappingProxyType({0x51adfc0: 'ba10000000', 0x51adfee: 'ba0e000000', 0x51ae01c: 'ba06000000',
+                0x51ae042: 'ba17000000', 0x51ae06b: 'ba0e000000', 0x51ae091: 'ba0f000000'})
+CALLER_FILL = MappingProxyType({
     # 0x5443930: box from engine value +0x450, value built at rsp
     0x54439b9: '488b8550040000',         # mov rax, [rbp+0x450]
     0x54439c0: '488b5828',               # mov rbx, [rax+0x28]          (height)
@@ -93,25 +94,31 @@ CALLER_FILL = {
     0x5a081cb: '0fb6b89a0b0000',         # 0x5a07ec0: byte [rax+0xb9a]
     0x5a08a54: '0f1080581c0000',         # 0x5a08720: [rax+0x1c58]
     0x5a08a2b: '0fb6b80a170000',         # 0x5a08720: byte [rax+0x170a]
-}
-CALLERS = {
+})
+CALLERS = MappingProxyType({
     # caller fn: (wrapper call, lea rdi name site, lea rdx location site, clock call)
     0x5443930: (0x5443a82, 0x5443a71, 0x5443a78, 0x5443a18),
     0x59ec200: (0x59ec380, 0x59ec36d, 0x59ec374, 0x59ec313),
     0x5a07ec0: (0x5a08250, 0x5a0823f, 0x5a08246, 0x5a08218),
     0x5a08720: (0x5a08ab0, 0x5a08a9f, 0x5a08aa6, 0x5a08a78),
-}
-FREEZE_SOURCE = {0x5443930: '+0x10e8', 0x59ec200: '+0x10e8', 0x5a07ec0: '+0x10e8', 0x5a08720: '+0x1c58'}
+})
+FREEZE_SOURCE = MappingProxyType({0x5443930: '+0x10e8', 0x59ec200: '+0x10e8', 0x5a07ec0: '+0x10e8', 0x5a08720: '+0x1c58'})
 NAME = b'visor_abci_state'
 
 
 def location(data, rel, va):
+    if type(data) is not bytes or type(rel) is not dict or type(va) is not int or va < 0:
+        raise ValueError('location requires exact bytes, an exact relocation dict and an int va')
     ptr = rel[va]
+    if type(ptr) is not int or ptr < 0:
+        raise ValueError('location pointer must be an exact non-negative int')
     length, line, col = struct.unpack('<QII', read_va(data, va + 8, 16))
     return '%s:%d:%d' % (read_va(data, ptr, length).decode(), line, col)
 
 
 def bind(data, fdes):
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     for table in (FIELD_OFFSET_INSNS, LENGTH_INSNS, CALLER_FILL):
         for va, expect in table.items():
             fixed(data, va, expect)
@@ -169,6 +176,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
