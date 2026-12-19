@@ -1,0 +1,215 @@
+{
+ "work_item": "RE-007-node115-risk-rank-scan",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-rank-scan",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "cargo": [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-q",
+   "--release",
+   "--locked",
+   "--bin",
+   "recon"
+  ],
+  "rustc_flags": [
+   "-C",
+   "save-temps",
+   "-C",
+   "symbol-mangling-version=v0"
+  ],
+  "profile": {
+   "opt_level": 3,
+   "overflow_checks": true,
+   "lto": "thin",
+   "codegen_units": 14,
+   "dependency_codegen_units": 256
+  },
+  "locked": {
+   "indexmap": "2.7.1",
+   "rayon": "1.10.0",
+   "rayon-core": "1.12.1",
+   "tikv-jemallocator": "0.6.0"
+  }
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 2,
+  "target_bytes": 1049,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 2,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 998,
+  "relocation_bytes": 52,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-rank-scan-fold-3914de0",
+   "function": "fold_with",
+   "component": "risk",
+   "role": "rayon 1.10.0 IterProducer<Bucket<User, Account>>::fold_with into MapFolder<FilterMapFolder<ListVecFolder<(User, (f64, User))>, F>, Bucket::refs>, with both consume_iter loops and F (position rank 0x446b840 on a stack (User, &Account) pair) inlined",
+   "attribution": "Calls the registered risk window 0x446b840 (position rank), whose only two rel32 callers are this function (0x3914ebf) and the registered rank fold 0x3913ec0. Upstream rayon fold instantiated for a risk closure: dependency vendored-crates, not first-party credit.",
+   "dependency": "vendored-crates",
+   "start": 59854304,
+   "end": 59854735,
+   "start_hex": "0x3914de0",
+   "end_hex": "0x3914f8f",
+   "target_fde_bytes": 431,
+   "built_bytes": 431,
+   "source_offset": 0,
+   "source_body_sha256": "c3f21702f64a7165fd3674181304e4bd235cdc62a4e65ef1fbcf6d79a116589a",
+   "target_body_sha256": "eefef9ede00c82d0b1ce5fb13d1d7e7b168f0c1f32a41e7fb3f10bf665df7b69",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 224,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCs9QMMWj688JD_5recon4rank4rank",
+     "resolved": "0x446b840"
+    },
+    {
+     "offset": 318,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecTAhj14_TdBN_EEE8grow_oneCs8wiLxJtIMxl_4rows",
+     "resolved": "0x64e8cb0"
+    },
+    {
+     "offset": 419,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    },
+    {
+     "offset": 427,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "resolved": "0x63f0a50"
+    }
+   ],
+   "bytes": 431,
+   "raw_equal_bytes": 416,
+   "relocation_bytes": 16,
+   "non_relocation_bytes": 415,
+   "equal_non_relocation_bytes": 415,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-risk-rank-scan-helper-3ebe180",
+   "function": "bridge_producer_consumer::helper",
+   "component": "risk",
+   "role": "rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<Bucket<User, Account>>, MapConsumer<FilterMapConsumer<ListVecConsumer, F>, Bucket::refs>> for the rank scan (split via join_context 0x3b92220, else fold_with 0x3914de0 and ListVecFolder::complete 0x35c3520)",
+   "attribution": "Only rel32 caller of 0x3914de0 (this packet) and of 0x35c3520 (ListVecFolder<(User, (f64, User))>::complete, registered foundation window node115-i3929-dw3-35c3520); same rank closure type. Upstream rayon code: dependency vendored-crates, not first-party credit.",
+   "dependency": "vendored-crates",
+   "start": 65790336,
+   "end": 65790954,
+   "start_hex": "0x3ebe180",
+   "end_hex": "0x3ebe3ea",
+   "target_fde_bytes": 618,
+   "built_bytes": 618,
+   "source_offset": 431,
+   "source_body_sha256": "97dcf11435d4774c8dece03d22744697316b478e83bee94363b70c09db22306b",
+   "target_body_sha256": "9809ccd933f01c3179f259c101e3dd680dd4dc941e7c5384a2773a38c649b8e8",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 122,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvYINtNtCs4FLwSLBWC1z_5rayon5slice12IterProducerINtCslGnWsCYzi00_8indexmap6BucketAhj14_NtNtCs9QMMWj688JD_5recon7account7AccountEENtNtNtB8_4iter8plumbing8Producer9fold_withINtNtB29_3map9MapFolderINtNtB29_10filter_map15FilterMapFolderINtNtB29_6extend13ListVecFolderTB1j_TdB1j_EEENCNvNtB1t_4scan10ranked_alls_0ENvMs0_BP_BM_4refsEEB1t_",
+     "resolved": "0x3914de0"
+    },
+    {
+     "offset": 161,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXs0_NtNtCs4FLwSLBWC1z_5rayon4iter6extendINtB5_13ListVecFolderTAhj14_TdB11_EEEINtNtB7_8plumbing6FolderB10_E8completeCs9QMMWj688JD_5recon",
+     "resolved": "0x35c3520"
+    },
+    {
+     "offset": 188,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvYNCNKNvNtCsfKbExnIJVPC_10rayon_core8registry19WORKER_THREAD_STATE0s_0INtNtNtCsgEmfK2I1SDS_4core3ops8function6FnOnceTINtNtB1f_6option6OptionQIB1U_INtNtB1f_4cell4CellPNtB8_12WorkerThreadEEEEE9call_onceBa_.llvm.3745113836612223679",
+     "resolved": "0x5bbd780"
+    },
+    {
+     "offset": 224,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsfKbExnIJVPC_10rayon_core8registry15global_registry",
+     "resolved": "0x64e4e70"
+    },
+    {
+     "offset": 391,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsfKbExnIJVPC_10rayon_core8registry9in_workerNCINvNtB4_4join12join_contextNCINvNvNtNtCs4FLwSLBWC1z_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1r_5slice12IterProducerINtCslGnWsCYzi00_8indexmap6BucketAhj14_NtNtCs9QMMWj688JD_5recon7account7AccountEEINtNtB1p_3map11MapConsumerINtNtB1p_10filter_map17FilterMapConsumerNtNtB1p_6extend15ListVecConsumerNCNvNtB3G_4scan10ranked_alls_0ENvMs0_B32_B2Z_4refsEE0NCB1i_s_0INtNtNtCslNYArtu3iFV_5alloc11collections11linked_list10LinkedListINtNtB6Z_3vec3VecTB3w_TdB3w_EEEEB6S_E0TB6S_B6S_EEB3G_",
+     "resolved": "0x3b92220"
+    },
+    {
+     "offset": 485,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    },
+    {
+     "offset": 596,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.6dd58537c5659ab2fd83de15fedca92a.0.llvm.13250857258767088727",
+     "resolved": "0x7a160f"
+    },
+    {
+     "offset": 603,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.6dd58537c5659ab2fd83de15fedca92a.2.llvm.13250857258767088727",
+     "resolved": "0x646f030"
+    },
+    {
+     "offset": 614,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+     "resolved": "0x64df6b8"
+    }
+   ],
+   "bytes": 618,
+   "raw_equal_bytes": 582,
+   "relocation_bytes": 36,
+   "non_relocation_bytes": 582,
+   "equal_non_relocation_bytes": 582,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

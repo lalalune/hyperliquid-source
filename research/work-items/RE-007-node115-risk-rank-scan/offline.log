@@ -1,0 +1,179 @@
+$ python3 research/work-items/RE-007-node115-risk-rank-scan/verify.py --rebuild --report
+node115-risk-rank-scan-fold-3914de0 0x3914de0..0x3914f8f status=relocation-qualified built=431 target=431
+  reloc +0x00e0 kind=4  addend=-4  built=00000000 target=7c69b500 -> 0x446b840 _RNvNtCs9QMMWj688JD_5recon4rank4rank
+  reloc +0x013e kind=9  addend=-4  built=00000000 target=8e3dbd02 -> 0x64e8cb0 _RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecTAhj14_TdBN_EEE8grow_oneCs8wiLxJtIMxl_4rows
+  reloc +0x01a3 kind=9  addend=-4  built=00000000 target=19a5bc02 -> 0x64df4a0 _rjem_sdallocx
+  reloc +0x01ab kind=4  addend=-4  built=00000000 target=c1baad02 -> 0x63f0a50 _Unwind_Resume
+  bytes=431 raw_equal=416 relocation_field=16 non_relocation_differences=[]
+node115-risk-rank-scan-helper-3ebe180 0x3ebe180..0x3ebe3ea status=relocation-qualified built=618 target=618
+  reloc +0x007a kind=4  addend=-4  built=00000000 target=e26ba5ff -> 0x3914de0 _RINvYINtNtCs4FLwSLBWC1z_5rayon5slice12IterProducerINtCslGnWsCYzi00_8indexmap6BucketAhj14_NtNtCs9QMMWj688JD_5recon7account7AccountEENtNtNtB8_4iter8plumbing8Producer9fold_withINtNtB29_3map9MapFolderINtNtB29_10filter_map15FilterMapFolderINtNtB29_6extend13ListVecFolderTB1j_TdB1j_EEENCNvNtB1t_4scan10ranked_alls_0ENvMs0_BP_BM_4refsEEB1t_
+  reloc +0x00a1 kind=4  addend=-4  built=00000000 target=fb5270ff -> 0x35c3520 _RNvXs0_NtNtCs4FLwSLBWC1z_5rayon4iter6extendINtB5_13ListVecFolderTAhj14_TdB11_EEEINtNtB7_8plumbing6FolderB10_E8completeCs9QMMWj688JD_5recon
+  reloc +0x00bc kind=4  addend=-4  built=00000000 target=40f5cf01 -> 0x5bbd780 _RNvYNCNKNvNtCsfKbExnIJVPC_10rayon_core8registry19WORKER_THREAD_STATE0s_0INtNtNtCsgEmfK2I1SDS_4core3ops8function6FnOnceTINtNtB1f_6option6OptionQIB1U_INtNtB1f_4cell4CellPNtB8_12WorkerThreadEEEEE9call_onceBa_.llvm.3745113836612223679
+  reloc +0x00e0 kind=9  addend=-4  built=00000000 target=0c6c6202 -> 0x64e4e70 _RNvNtCsfKbExnIJVPC_10rayon_core8registry15global_registry
+  reloc +0x0187 kind=4  addend=-4  built=00000000 target=153fcdff -> 0x3b92220 _RINvNtCsfKbExnIJVPC_10rayon_core8registry9in_workerNCINvNtB4_4join12join_contextNCINvNvNtNtCs4FLwSLBWC1z_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1r_5slice12IterProducerINtCslGnWsCYzi00_8indexmap6BucketAhj14_NtNtCs9QMMWj688JD_5recon7account7AccountEEINtNtB1p_3map11MapConsumerINtNtB1p_10filter_map17FilterMapConsumerNtNtB1p_6extend15ListVecConsumerNCNvNtB3G_4scan10ranked_alls_0ENvMs0_B32_B2Z_4refsEE0NCB1i_s_0INtNtNtCslNYArtu3iFV_5alloc11collections11linked_list10LinkedListINtNtB6Z_3vec3VecTB3w_TdB3w_EEEEB6S_E0TB6S_B6S_EEB3G_
+  reloc +0x01e5 kind=9  addend=-4  built=00000000 target=37116202 -> 0x64df4a0 _rjem_sdallocx
+  reloc +0x0254 kind=2  addend=-4  built=00000000 target=37328efc -> 0x7a160f anon.6dd58537c5659ab2fd83de15fedca92a.0.llvm.13250857258767088727
+  reloc +0x025b kind=2  addend=-4  built=00000000 target=510c5b02 -> 0x646f030 anon.6dd58537c5659ab2fd83de15fedca92a.2.llvm.13250857258767088727
+  reloc +0x0266 kind=9  addend=-4  built=00000000 target=ce126202 -> 0x64df6b8 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt
+  bytes=618 raw_equal=582 relocation_field=36 non_relocation_differences=[]
+RE-007-node115-risk-rank-scan: 2/2 complete FDEs relocation-qualified (0 raw-equal), 1049 target bytes, 998 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 11 negative controls rejected, rebuild identical
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=12 python3 research/work-items/RE-007-node115-risk-rank-scan/verify.py --rebuild   (negative: recon crate at 12 codegen units)
+rebuilt bodies differ from the committed packet
+$ python3 research/work-items/RE-007-node115-risk-rank-scan/experiments.py C 12,13,14,15,256   (cargo warnings omitted)
+== form C recon codegen-units 12
+  0x3914de0 target 431 B built 431 B: relocation_qualified=True raw_equal_bytes=416 non_relocation_differences=0
+  0x3ebe180 target 618 B built 586 B: extent mismatch
+== form C recon codegen-units 13
+  0x3914de0 target 431 B built 431 B: relocation_qualified=True raw_equal_bytes=416 non_relocation_differences=0
+  0x3ebe180 target 618 B built 586 B: extent mismatch
+== form C recon codegen-units 14
+  0x3914de0 target 431 B built 431 B: relocation_qualified=True raw_equal_bytes=416 non_relocation_differences=0
+  0x3ebe180 target 618 B built 618 B: relocation_qualified=True raw_equal_bytes=582 non_relocation_differences=0
+== form C recon codegen-units 15
+  0x3914de0 target 431 B built 425 B: extent mismatch
+  0x3ebe180 target 618 B built 618 B: relocation_qualified=True raw_equal_bytes=582 non_relocation_differences=0
+== form C recon codegen-units 256
+  0x3914de0 target 431 B built 125 B: extent mismatch
+  0x3ebe180 target 618 B built 787 B: extent mismatch
+$ python3 research/work-items/RE-007-node115-risk-rank-scan/experiments.py A,B,D 12,14   (cargo warnings omitted)
+== form A recon codegen-units 12
+  0x3914de0 target 431 B built 425 B: extent mismatch
+  0x3ebe180 target 618 B built 586 B: extent mismatch
+== form A recon codegen-units 14
+  0x3914de0 target 431 B built 425 B: extent mismatch
+  0x3ebe180 target 618 B built 618 B: relocation_qualified=True raw_equal_bytes=582 non_relocation_differences=0
+== form B recon codegen-units 12
+  0x3914de0 target 431 B built 420 B: extent mismatch
+  0x3ebe180 target 618 B built 586 B: extent mismatch
+== form B recon codegen-units 14
+  0x3914de0 target 431 B built 420 B: extent mismatch
+  0x3ebe180 target 618 B built 618 B: relocation_qualified=True raw_equal_bytes=582 non_relocation_differences=0
+== form D recon codegen-units 12
+  0x3914de0 target 431 B built 425 B: extent mismatch
+  0x3ebe180 target 618 B built 586 B: extent mismatch
+== form D recon codegen-units 14
+  0x3914de0 target 431 B built 425 B: extent mismatch
+  0x3ebe180 target 618 B built 618 B: relocation_qualified=True raw_equal_bytes=582 non_relocation_differences=0
+$ python3 tools/fde_extents.py --release 115 --output-dir work/index && python3 research/work-items/RE-007-node115-risk-rank-collect/callers.py 0x3914de0 0x3ebe180 0x35c3520 0x3d9e0b0 0x3c6dc40 0x44dcd90
+0x3914de0 call/jmp rel32 sites 1 [('0x3ebe1f9', '0x3ebe180', 618)]
+0x3914de0 R_X86_64_RELATIVE pointers 0 []
+0x3ebe180 call/jmp rel32 sites 5 [('0x35c5fad', '0x35c5f60', 376), ('0x35cc100', '0x35cbf40', 1278), ('0x3718af4', '0x3718a90', 757), ('0x3b89e9d', '0x3b89ce0', 1222), ('0x3d9e145', '0x3d9e0b0', 729)]
+0x3ebe180 R_X86_64_RELATIVE pointers 0 []
+0x35c3520 call/jmp rel32 sites 1 [('0x3ebe220', '0x3ebe180', 618)]
+0x35c3520 R_X86_64_RELATIVE pointers 0 []
+0x3d9e0b0 call/jmp rel32 sites 1 [('0x3c6dc80', '0x3c6dc40', 389)]
+0x3d9e0b0 R_X86_64_RELATIVE pointers 0 []
+0x3c6dc40 call/jmp rel32 sites 1 [('0x44dce06', '0x44dcd90', 481)]
+0x3c6dc40 R_X86_64_RELATIVE pointers 0 []
+0x44dcd90 call/jmp rel32 sites 1 [('0x371320f', '0x37131a0', 344)]
+0x44dcd90 R_X86_64_RELATIVE pointers 0 []
+$ sed -n 842,845p src/node115-risk-spot-keyed-refresh/vendor/rayon-1.10.0/src/slice/mod.rs
+    fn split_at(self, index: usize) -> (Self, Self) {
+        let (left, right) = self.slice.split_at(index);
+        (IterProducer { slice: left }, IterProducer { slice: right })
+    }
+$ python3 - (decode the two masked data fields of 0x3ebe180 with RE-007-node115-risk-rank-collect/verify.py target_location)
+Location 0x646f030 -> ('/home/ubuntu/hl/code_Mainnet/z_vendor/rayon/src/slice/mod.rs', 843, 40)
+string 0x7a160f -> b'mid > len'
+$ llvm-objdump -d --no-show-raw-insn --start-address=0x3914de0 --stop-address=0x3914f8f artifacts/node/115/hl-node
+ 3914de0:      	pushq	%rbp
+ 3914de1:      	pushq	%r15
+ 3914de3:      	pushq	%r14
+ 3914de5:      	pushq	%r13
+ 3914de7:      	pushq	%r12
+ 3914de9:      	pushq	%rbx
+ 3914dea:      	subq	$0xa8, %rsp
+ 3914df1:      	movq	%rdi, 0x38(%rsp)
+ 3914df6:      	movq	(%rcx), %rbp
+ 3914df9:      	movq	0x8(%rcx), %rbx
+ 3914dfd:      	movq	0x10(%rcx), %r14
+ 3914e01:      	movups	0x18(%rcx), %xmm0
+ 3914e05:      	movaps	%xmm0, 0x40(%rsp)
+ 3914e0a:      	testq	%rdx, %rdx
+ 3914e0d:      	je	0x3914f31 <.text+0x24fbc31>
+ 3914e13:      	movq	%rsi, %r15
+ 3914e16:      	imulq	$0x98, %rdx, %r13
+ 3914e1d:      	movq	0x18(%rcx), %r12
+ 3914e21:      	jmp	0x3914e7b <.text+0x24fbb7b>
+ 3914e23:      	nopw	%cs:(%rax,%rax)
+ 3914e30:      	imulq	$0x38, %r14, %rax
+ 3914e34:      	movq	0xa0(%rsp), %rcx
+ 3914e3c:      	movq	%rcx, 0x30(%rbx,%rax)
+ 3914e41:      	movaps	0x70(%rsp), %xmm0
+ 3914e46:      	movaps	0x80(%rsp), %xmm1
+ 3914e4e:      	movaps	0x90(%rsp), %xmm2
+ 3914e56:      	movups	%xmm2, 0x20(%rbx,%rax)
+ 3914e5b:      	movups	%xmm1, 0x10(%rbx,%rax)
+ 3914e60:      	movups	%xmm0, (%rbx,%rax)
+ 3914e64:      	incq	%r14
+ 3914e67:      	addq	$0x98, %r15
+ 3914e6e:      	addq	$-0x98, %r13
+ 3914e75:      	je	0x3914f31 <.text+0x24fbc31>
+ 3914e7b:      	movq	(%r12), %rax
+ 3914e7f:      	movl	0x90(%r15), %ecx
+ 3914e86:      	movl	%ecx, 0x60(%rsp)
+ 3914e8a:      	movups	0x80(%r15), %xmm0
+ 3914e92:      	movaps	%xmm0, 0x50(%rsp)
+ 3914e97:      	movq	%r15, 0x68(%rsp)
+ 3914e9c:      	movq	(%rax), %rcx
+ 3914e9f:      	movq	0x8(%rax), %rdx
+ 3914ea3:      	movq	(%rcx), %rsi
+ 3914ea6:      	movzbl	(%rdx), %edx
+ 3914ea9:      	movq	0x10(%rax), %rcx
+ 3914ead:      	movq	0x18(%rax), %r8
+ 3914eb1:      	movq	%r15, (%rsp)
+ 3914eb5:      	leaq	0x10(%rsp), %rdi
+ 3914eba:      	leaq	0x50(%rsp), %r9
+ 3914ebf:      	callq	0x446b840 <.text+0x3052540>
+ 3914ec4:      	cmpl	$0x1, 0x10(%rsp)
+ 3914ec9:      	jne	0x3914e67 <.text+0x24fbb67>
+ 3914ecb:      	leaq	0x80(%r15), %rax
+ 3914ed2:      	leaq	0x18(%rsp), %rcx
+ 3914ed7:      	movups	(%rcx), %xmm0
+ 3914eda:      	movups	0x10(%rcx), %xmm1
+ 3914ede:      	leaq	0x88(%rsp), %rcx
+ 3914ee6:      	movups	%xmm1, 0x10(%rcx)
+ 3914eea:      	movups	%xmm0, (%rcx)
+ 3914eed:      	movl	0x10(%rax), %ecx
+ 3914ef0:      	movl	%ecx, 0x80(%rsp)
+ 3914ef7:      	movups	(%rax), %xmm0
+ 3914efa:      	movaps	%xmm0, 0x70(%rsp)
+ 3914eff:      	movq	%rbp, 0x10(%rsp)
+ 3914f04:      	movq	%rbx, 0x18(%rsp)
+ 3914f09:      	movq	%r14, 0x20(%rsp)
+ 3914f0e:      	cmpq	%rbp, %r14
+ 3914f11:      	jne	0x3914e30 <.text+0x24fbb30>
+ 3914f17:      	leaq	0x10(%rsp), %rdi
+ 3914f1c:      	callq	*0x2bd3d8e(%rip)        # 0x64e8cb0
+ 3914f22:      	movq	0x10(%rsp), %rbp
+ 3914f27:      	movq	0x18(%rsp), %rbx
+ 3914f2c:      	jmp	0x3914e30 <.text+0x24fbb30>
+ 3914f31:      	movq	0x38(%rsp), %rax
+ 3914f36:      	movq	%rbp, (%rax)
+ 3914f39:      	movq	%rbx, 0x8(%rax)
+ 3914f3d:      	movq	%r14, 0x10(%rax)
+ 3914f41:      	movaps	0x40(%rsp), %xmm0
+ 3914f46:      	movups	%xmm0, 0x18(%rax)
+ 3914f4a:      	addq	$0xa8, %rsp
+ 3914f51:      	popq	%rbx
+ 3914f52:      	popq	%r12
+ 3914f54:      	popq	%r13
+ 3914f56:      	popq	%r14
+ 3914f58:      	popq	%r15
+ 3914f5a:      	popq	%rbp
+ 3914f5b:      	retq
+ 3914f5c:      	movq	%rax, %r14
+ 3914f5f:      	movq	0x10(%rsp), %rbp
+ 3914f64:      	testq	%rbp, %rbp
+ 3914f67:      	je	0x3914f87 <.text+0x24fbc87>
+ 3914f69:      	movq	0x18(%rsp), %rbx
+ 3914f6e:      	jmp	0x3914f78 <.text+0x24fbc78>
+ 3914f70:      	movq	%rax, %r14
+ 3914f73:      	testq	%rbp, %rbp
+ 3914f76:      	je	0x3914f87 <.text+0x24fbc87>
+ 3914f78:      	imulq	$0x38, %rbp, %rsi
+ 3914f7c:      	movq	%rbx, %rdi
+ 3914f7f:      	xorl	%edx, %edx
+ 3914f81:      	callq	*0x2bca519(%rip)        # 0x64df4a0
+ 3914f87:      	movq	%r14, %rdi
+ 3914f8a:      	callq	0x63f0a50 <_Unwind_Resume@plt>
