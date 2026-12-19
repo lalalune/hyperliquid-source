@@ -41,7 +41,10 @@ def _is_null_qword(value):
 
 def _byte(name, value):
     """Read the +0x50 flag at native byte width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: an int subclass lying through __and__
+    # could mask a nonzero flag byte to zero, skipping the
+    # condition-variable destroy the flag gates.
+    if type(value) is not int:
         raise ValueError("%s must be a byte value" % name)
     return value & 0xFF
 
@@ -52,7 +55,7 @@ class Record:
     def __init__(self, name, flag=0, buffer_80=None, buffer_70=None):
         flag = _byte("flag", flag)
         for token in (buffer_80, buffer_70):
-            if not _is_null_qword(token) and not isinstance(token, str):
+            if not _is_null_qword(token) and type(token) is not str:
                 raise TypeError("buffer token must be a string or None")
         self.name = name
         self.flag = flag
@@ -66,12 +69,23 @@ def teardown_record(record):
     The record object is left unchanged: the routine writes no
     record slot and never frees the record itself.
     """
-    if not isinstance(record, Record):
+    # Exact Record only: a subclass lying through properties
+    # could spell the +0x50 flag or the +0x80/+0x70 buffer
+    # tokens the record does not hold, inventing or skipping
+    # the condition-variable destroy and the delete[] arms.
+    if type(record) is not Record:
         raise TypeError("record must be a Record (the binary reads"
                         " +0x50 immediately, so a null record is not"
                         " a defined input)")
+    # Re-read the slots at native width/shape: fields stored
+    # after construction get the same exactness as at init,
+    # all before any event is emitted.
+    flag = _byte("flag", record.flag)
+    for token in (record.buffer_80, record.buffer_70):
+        if not _is_null_qword(token) and type(token) is not str:
+            raise TypeError("buffer token must be a string or None")
     events = []
-    if record.flag != 0:
+    if flag != 0:
         events.append(("condition_variable", "destroy"))
     if not _is_null_qword(record.buffer_80):
         events.append(("delete_array", FIRST_BUFFER_OFFSET,

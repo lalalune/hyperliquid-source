@@ -108,6 +108,41 @@ def main():
     expect_raises(lambda: Record("k2", buffer_80=True),
                   "bool buffer token raises")
 
+    # Exact shapes: a Record subclass lying through properties
+    # could spell the flag/buffers, an int subclass could mask
+    # the flag byte to zero, and a str subclass is not a token.
+    class LyingRecord(Record):
+        @property
+        def flag(self):
+            return 1
+        @flag.setter
+        def flag(self, value):
+            pass
+
+    class EvilAnd(int):
+        def __and__(self, other):
+            return 0
+        __rand__ = __and__
+
+    class S(str):
+        pass
+
+    expect_raises(lambda: teardown_record(
+        LyingRecord("m", flag=0, buffer_80="x")),
+        "lying Record subclass raises")
+    expect_raises(lambda: Record("m2", flag=EvilAnd(1)),
+                  "int-subclass flag raises")
+    expect_raises(lambda: Record("m3", buffer_80=S("x")),
+                  "str-subclass buffer token raises")
+    mutated = Record("m4", flag=1, buffer_80="x")
+    mutated.flag = EvilAnd(1)
+    expect_raises(lambda: teardown_record(mutated),
+                  "mutated int-subclass flag raises")
+    mutated = Record("m5", buffer_70="y")
+    mutated.buffer_70 = S("y")
+    expect_raises(lambda: teardown_record(mutated),
+                  "mutated str-subclass token raises")
+
     print("%d checks pass" % CHECKS[0])
 
 
