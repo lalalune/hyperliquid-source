@@ -60,6 +60,23 @@ class IntrosortLoopTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 introsort_loop(pairs, depth)
 
+    def test_depth_read_at_signed64_width(self):
+        # The budget arrives in rdx: bits above bit 63 never
+        # participate, and the sign bit makes the wide spelling
+        # of a negative budget refuse like the negative itself.
+        rng = random.Random(42)
+        pairs = [(rng.randrange(50), rng.randrange(50))
+                 for _ in range(40)]
+        self.assertEqual(introsort_loop(pairs, 1 << 64),
+                         introsort_loop(pairs, 0))
+        self.assertEqual(introsort_loop(pairs, 1 << 64),
+                         sorted(pairs))
+        self.assertEqual(introsort_loop(pairs, (1 << 64) + 1),
+                         introsort_loop(pairs, 1))
+        for depth in ((1 << 64) - 1, 1 << 63):
+            with self.assertRaises(ValueError):
+                introsort_loop(pairs, depth)
+
     def test_loop_output_completed_by_insertion_sort(self):
         rng = random.Random(7)
         for size in (17, 20, 33, 64, 100):
