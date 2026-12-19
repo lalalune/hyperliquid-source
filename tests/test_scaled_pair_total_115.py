@@ -137,6 +137,37 @@ def test_fields_read_exactly_on_the_arm_that_reads_them():
         except ValueError:
             pass
 
+def test_exact_subobject_types_refuse():
+    # A non-subobject raised a raw AttributeError on is_default,
+    # and an object merely spelling is_default/call fed its own
+    # return value into the total unchecked: a float call result
+    # made pair_total return 20.0 and a bool one made
+    # scaled_total return (3, True).
+    second = Subobject(None)
+    for bad in (None, 5, "x"):
+        try:
+            pair_total(bad, second, 1, 2)
+            raise AssertionError("malformed subobject did not raise")
+        except ValueError:
+            pass
+
+    class FakeSub:
+        is_default = False
+
+        def __init__(self, result):
+            self.result = result
+
+        def call(self, _arg1, _arg2):
+            return self.result
+
+    for result in (20.0, True):
+        try:
+            scaled_total(FakeSub(result), second, 100, 30, 1, 2)
+            raise AssertionError("fake subobject did not raise")
+        except ValueError:
+            pass
+    assert scaled_total(Subobject(OTHER, 20), second, 100, 30, 1, 2) == (60, 20)
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
