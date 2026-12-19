@@ -1,0 +1,558 @@
+{
+ "cases": [
+  {
+   "alerts": [],
+   "case": "unknown_validator",
+   "displayed": [],
+   "result": [
+    "exchange_err",
+    "0x20"
+   ],
+   "script": "",
+   "status": [
+    "R"
+   ],
+   "tag_after": 0,
+   "teardown": [],
+   "teardown_executed": false
+  },
+  {
+   "alerts": [],
+   "case": "connect_error",
+   "displayed": [
+    [
+     "connect",
+     "scripted"
+    ]
+   ],
+   "result": [
+    "exchange_err",
+    "0x20"
+   ],
+   "script": "cx",
+   "status": [
+    "R"
+   ],
+   "tag_after": 2,
+   "teardown": [
+    [
+     "error drop"
+    ],
+    [
+     "description free",
+     101
+    ]
+   ],
+   "teardown_executed": true
+  },
+  {
+   "alerts": [],
+   "case": "connect_pending_then_ok",
+   "displayed": [],
+   "result": [
+    "ok",
+    "0x10",
+    "0x5151",
+    "0x2020"
+   ],
+   "script": "cp|c;w9;r0000000d00726573706f6e736520626f6479;D",
+   "status": [
+    "P",
+    "R"
+   ],
+   "tag_after": 0,
+   "teardown": [
+    [
+     "stream drop",
+     "0x1d10",
+     0
+    ],
+    [
+     "description free",
+     101
+    ]
+   ],
+   "teardown_executed": true
+  },
+  {
+   "alerts": [],
+   "case": "ok",
+   "displayed": [],
+   "result": [
+    "ok",
+    "0x10",
+    "0x5151",
+    "0x2020"
+   ],
+   "script": "c;w9;r0000000d00726573706f6e736520626f6479;D",
+   "status": [
+    "R"
+   ],
+   "tag_after": 0,
+   "teardown": [
+    [
+     "stream drop",
+     "0x1d10",
+     0
+    ],
+    [
+     "description free",
+     101
+    ]
+   ],
+   "teardown_executed": true
+  },
+  {
+   "alerts": [],
+   "case": "ok_split_read",
+   "displayed": [],
+   "result": [
+    "ok",
+    "0x10",
+    "0x5151",
+    "0x2020"
+   ],
+   "script": "c;w9;r0000000d007265;rp|r73706f6e736520626f6479;D",
+   "status": [
+    "P",
+    "R"
+   ],
+   "tag_after": 0,
+   "teardown": [
+    [
+     "stream drop",
+     "0x1d10",
+     0
+    ],
+    [
+     "description free",
+     101
+    ]
+   ],
+   "teardown_executed": true
+  },
+  {
+   "alerts": [],
+   "case": "ok_empty_body",
+   "displayed": [],
+   "result": [
+    "ok",
+    "0x10",
+    "0x5151",
+    "0x2020"
+   ],
+   "script": "c;w9;r0000000000;D",
+   "status": [
+    "R"
+   ],
+   "tag_after": 0,
+   "teardown": [
+    [
+     "stream drop",
+     "0x1d10",
+     0
+    ],
+    [
+     "description free",
+     101
+    ]
+   ],
+   "teardown_executed": true
+  },
+  {
+   "alerts": [],
+   "case": "ok_lz4_body",
+   "displayed": [],
+   "result": [
+    "ok",
+    "0x10",
+    "0x5151",
+    "0x2020"
+   ],
+   "script": "c;w9;r00000010010b000000b068656c6c6f206672616d65;D",
+   "status": [
+    "R"
+   ],
+   "tag_after": 0,
+   "teardown": [
+    [
+     "stream drop",
+     "0x1d10",
+     0
+    ],
+    [
+     "description free",
+     101
+    ]
+   ],
+   "teardown_executed": true
+  },
+  {
+   "alerts": [],
+   "case": "write_error",
+   "displayed": [
+    [
+     "io",
+     "scripted"
+    ]
+   ],
+   "result": [
+    "exchange_err",
+    "0x20"
+   ],
+   "script": "c;wx",
+   "status": [
+    "R"
+   ],
+   "tag_after": 2,
+   "teardown": [
+    [
+     "error drop"
+    ],
+    [
+     "description free",
+     101
+    ]
+   ],
+   "teardown_executed": true
+  },
+  {
+   "alerts": [],
+   "case": "read_io_error",
+   "displayed": [
+    [
+     "io",
+     "scripted"
+    ]
+   ],
+   "result": [
+    "exchange_err",
+    "0x20"
+   ],
+   "script": "c;w9;rx",
+   "status": [
+    "R"
+   ],
+   "tag_after": 2,
+   "teardown": [
+    [
+     "error drop"
+    ],
+    [
+     "description free",
+     101
+    ]
+   ],
+   "teardown_executed": true
+  },
+  {
+   "alerts": [],
+   "case": "read_eof",
+   "displayed": [
+    [
+     "io",
+     "37",
+     "early eof"
+    ]
+   ],
+   "result": [
+    "exchange_err",
+    "0x20"
+   ],
+   "script": "c;w9;r0000;re",
+   "status": [
+    "R"
+   ],
+   "tag_after": 2,
+   "teardown": [
+    [
+     "error drop"
+    ],
+    [
+     "description free",
+     101
+    ]
+   ],
+   "teardown_executed": true
+  },
+  {
+   "alerts": [
+    "tcp read bytes over limit @@ [desc: \"H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc\"] @ [len: 40000001] @ [max_len: 40000000]"
+   ],
+   "case": "read_over_limit",
+   "displayed": [
+    [
+     "message",
+     "tcp::read_bytes over limit @@ [len: 40000001] @ [max_len: 40000000]"
+    ]
+   ],
+   "result": [
+    "exchange_err",
+    "0x20"
+   ],
+   "script": "c;w9;r02625a0100",
+   "status": [
+    "R"
+   ],
+   "tag_after": 2,
+   "teardown": [
+    [
+     "error drop"
+    ],
+    [
+     "description free",
+     101
+    ]
+   ],
+   "teardown_executed": true
+  },
+  {
+   "alerts": [],
+   "case": "decode_error",
+   "displayed": [
+    [
+     "decode",
+     "scripted"
+    ]
+   ],
+   "result": [
+    "exchange_err",
+    "0x20"
+   ],
+   "script": "c;w9;r0000000d00726573706f6e736520626f6479;Dx",
+   "status": [
+    "R"
+   ],
+   "tag_after": 2,
+   "teardown": [
+    [
+     "error drop"
+    ],
+    [
+     "description free",
+     101
+    ]
+   ],
+   "teardown_executed": true
+  },
+  {
+   "alerts": [],
+   "case": "read_deadline",
+   "displayed": [
+    [
+     "message",
+     "lu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed"
+    ]
+   ],
+   "result": [
+    "exchange_err",
+    "0x20"
+   ],
+   "script": "c;w9;rp|Rrp",
+   "status": [
+    "P",
+    "R"
+   ],
+   "tag_after": 2,
+   "teardown": [
+    [
+     "error drop"
+    ],
+    [
+     "description free",
+     101
+    ]
+   ],
+   "teardown_executed": true
+  },
+  {
+   "alerts": [],
+   "case": "read_deadline_after_progress",
+   "displayed": [
+    [
+     "message",
+     "lu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed"
+    ]
+   ],
+   "result": [
+    "exchange_err",
+    "0x20"
+   ],
+   "script": "c;w9;r000000;rp|Rrp",
+   "status": [
+    "P",
+    "R"
+   ],
+   "tag_after": 2,
+   "teardown": [
+    [
+     "error drop"
+    ],
+    [
+     "description free",
+     101
+    ]
+   ],
+   "teardown_executed": true
+  },
+  {
+   "alerts": [],
+   "case": "all_deadlines_in_read",
+   "displayed": [
+    [
+     "message",
+     "lu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed"
+    ]
+   ],
+   "result": [
+    "exchange_err",
+    "0x20"
+   ],
+   "script": "c;w9;rp|Trp",
+   "status": [
+    "P",
+    "R"
+   ],
+   "tag_after": 2,
+   "teardown": [
+    [
+     "error drop"
+    ],
+    [
+     "description free",
+     101
+    ]
+   ],
+   "teardown_executed": true
+  },
+  {
+   "alerts": [],
+   "case": "exchange_deadline_in_read",
+   "displayed": [],
+   "result": [
+    "exchange_deadline",
+    "0x2f",
+    "0x1bc8"
+   ],
+   "script": "c;w9;rp|Xrp",
+   "status": [
+    "P",
+    "R"
+   ],
+   "tag_after": 0,
+   "teardown": [],
+   "teardown_executed": false
+  },
+  {
+   "alerts": [],
+   "case": "write_deadline",
+   "displayed": [
+    [
+     "message",
+     "lu::timeout TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed"
+    ]
+   ],
+   "result": [
+    "exchange_err",
+    "0x20"
+   ],
+   "script": "c;wp|Wwp",
+   "status": [
+    "P",
+    "R"
+   ],
+   "tag_after": 2,
+   "teardown": [
+    [
+     "error drop"
+    ],
+    [
+     "description free",
+     101
+    ]
+   ],
+   "teardown_executed": true
+  }
+ ],
+ "controls": [
+  {
+   "changed_cases": [
+    "connect_pending_then_ok",
+    "ok",
+    "ok_split_read",
+    "ok_empty_body",
+    "ok_lz4_body"
+   ],
+   "name": "skip_stream_drop",
+   "sites": [
+    {
+     "new": "eb",
+     "old": "74",
+     "va": "0x59f883e"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "connect_error",
+    "connect_pending_then_ok",
+    "ok",
+    "ok_split_read",
+    "ok_empty_body",
+    "ok_lz4_body",
+    "write_error",
+    "read_io_error",
+    "read_eof",
+    "read_over_limit",
+    "decode_error",
+    "read_deadline",
+    "read_deadline_after_progress",
+    "all_deadlines_in_read",
+    "write_deadline"
+   ],
+   "name": "skip_description_free",
+   "sites": [
+    {
+     "new": "eb",
+     "old": "74",
+     "va": "0x59f8856"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "read_io_error",
+    "read_eof",
+    "read_over_limit",
+    "decode_error",
+    "read_deadline",
+    "read_deadline_after_progress",
+    "all_deadlines_in_read"
+   ],
+   "name": "read_invalidation",
+   "sites": [
+    {
+     "new": "49c70600000000",
+     "old": "49c70602000000",
+     "va": "0x59f8762"
+    }
+   ]
+  }
+ ],
+ "entry": "0x59f73d0",
+ "scripted_beyond_client_read_replay": {
+  "0x1456ae0": "anyhow Display of the client error: returns Ok, empty message",
+  "0x5a50650": "drop of the exchange's Option<Stream>, recorded with its tag",
+  "0x635de30": "sized free, recorded when it frees the client description",
+  "0x7f000010": "vtable drop of the displayed client error (placeholder address)"
+ },
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "teardown": [
+  "0x59f8836",
+  "0x59f8861"
+ ],
+ "vectors_sha256": "7f06fddb75e1edf740119bce040c53af097eb5ab3e5a909067664d2fd758c657"
+}
