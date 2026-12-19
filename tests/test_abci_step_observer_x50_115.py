@@ -120,5 +120,53 @@ class AbciStepObserverX50Tests(unittest.TestCase):
         self._rejects(self._patch(pad, b'\x48\x8d\x05' + struct.pack('<i', disp)))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_read_rip_fixed_reloc_frame_text_census_flag_r15_render_exact(self):
+        import struct
+        from unittest import mock
+        class HexStr(str):
+            pass
+        class ResultDict(dict):
+            pass
+        code = (b'\xe8' + struct.pack('<i', 0x100 - 5) + b'\x90\x90'
+                + b'\xff\x15' + struct.pack('<i', 0x200 - 13))
+        data = code + b'\x00' * 300
+        secs = [{'type': 1, 'address': 0, 'size': len(data), 'offset': 0, 'name': '.text'}]
+
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 5, 2), (5, b'\x90\x90'))
+            self.assertEqual(packet.rip_target(data, 0, b'\xe8', 5), 0x100)
+
+            self.assertIsNone(packet.fixed(data, 5, '9090'))
+            self.assertEqual(packet.relocations(data), [])
+            self.assertEqual(packet.frame([{'start': 0, 'end': 16}], 5), (0, 16))
+            self.assertEqual(packet.text(data), (0, data))
+            self.assertEqual(packet.rel_census(data, 0x100, 0x200), ([0], [7], []))
+            self.assertEqual(packet.flag_accesses(data), ([], []))
+            self.assertEqual(packet.writes_r15(b'\x49\x89\xdf'), [0])
+            for fn, args in (
+                             (packet.read_va, (bytearray(data), 5, 2)),
+                             (packet.read_va, (data, 5.0, 2)),
+                             (packet.read_va, (data, 5, True)),
+                             (packet.rip_target, (data, 0, bytearray(b'\xe8'), 5)),
+                             (packet.rip_target, (data, 0, b'\xe8', 5.0)),
+
+                             (packet.fixed, (data, 5.0, '9090')),
+                             (packet.fixed, (data, 5, HexStr('9090'))),
+                             (packet.relocations, (bytearray(data),)),
+                             (packet.frame, ([{'start': 0, 'end': 16}], 5.0)),
+                             (packet.text, (bytearray(data),)),
+                             (packet.rel_census, (bytearray(data), 0x100, 0x200)),
+                             (packet.rel_census, (data, float(0x100), 0x200)),
+                             (packet.rel_census, (data, 0x100, float(0x200))),
+                             (packet.flag_accesses, (bytearray(data),)),
+                             (packet.writes_r15, (bytearray(b'\x49\x89\xdf'),))):
+                with self.assertRaises(ValueError):
+                    fn(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
