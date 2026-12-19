@@ -254,3 +254,35 @@ fn savep_skips_null_and_reports_both_codec_failures_before_preparation() {
         assert!(!Path::new(&path).parent().unwrap().exists());
     }
 }
+
+#[test]
+fn write_config_rejects_directory_target_and_cleans_up_staging_on_failure() {
+    let f = Fixture::new();
+    let staging = Path::new(&f.home).join("tmp/fu_write_string_to_file_tmp");
+
+    // 1. Existing directory at destination must return Err rather than letting
+    //    `mv` silently place the staging file inside the directory.
+    fs::create_dir(&f.path).unwrap();
+    let err = write_config(&f.home, &f.path, DEFAULT_JSON.as_bytes()).unwrap_err();
+    assert!(err.to_string().contains("directory"), "unexpected error: {err}");
+    assert!(
+        fs::read_dir(&f.path).unwrap().next().is_none(),
+        "directory target must remain empty"
+    );
+    assert!(
+        !staging.exists() || fs::read_dir(&staging).unwrap().next().is_none(),
+        "staging directory must not retain leaked files"
+    );
+    fs::remove_dir(&f.path).unwrap();
+
+    // 2. Post-write failure (`ensure_dirs` blocked by a regular file parent)
+    //    must remove the temporary staging file rather than leaking it.
+    let blocker = format!("{}/blocked_parent", f.home);
+    fs::write(&blocker, b"not a dir").unwrap();
+    let blocked_target = format!("{blocker}/config.json");
+    assert!(write_config(&f.home, &blocked_target, DEFAULT_JSON.as_bytes()).is_err());
+    assert!(
+        fs::read_dir(&staging).unwrap().next().is_none(),
+        "failed write_config must clean up temporary staging file"
+    );
+}

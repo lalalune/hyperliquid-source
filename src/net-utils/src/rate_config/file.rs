@@ -126,20 +126,30 @@ fn temporary_path(home: &str, name: &str) -> String {
 }
 
 fn write_config(home: &str, path: &str, bytes: &[u8]) -> Result<()> {
+    ensure!(
+        !fs::metadata(path).is_ok_and(|meta| meta.is_dir()),
+        "write_bytes_to_file {path}: destination is a directory"
+    );
     let name = generated_name(rand::random::<u32>(), utc_now());
     let tmp = temporary_path(home, &name);
     fs::write(&tmp, bytes).map_err(|err| anyhow!("write_bytes_to_file {tmp}, {path}: {err}"))?;
-    ensure_dirs(path).map_err(anyhow::Error::msg)?;
-    // The node dispatches mv through a shell. Pass the two paths as
-    // separate arguments so home-directory text is always literal.
-    fs::metadata(&tmp).map_err(|_| anyhow!("mv {tmp}"))?;
-    let output = Command::new("mv").args(["--", &tmp, path]).output()?;
-    ensure!(
-        output.status.success(),
-        "mv {tmp}: {}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    Ok(())
+    let result = (|| -> Result<()> {
+        ensure_dirs(path).map_err(anyhow::Error::msg)?;
+        // The node dispatches mv through a shell. Pass the two paths as
+        // separate arguments so home-directory text is always literal.
+        fs::metadata(&tmp).map_err(|_| anyhow!("mv {tmp}"))?;
+        let output = Command::new("mv").args(["--", &tmp, path]).output()?;
+        ensure!(
+            output.status.success(),
+            "mv {tmp}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        Ok(())
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(&tmp);
+    }
+    result
 }
 
 #[cfg(test)]
