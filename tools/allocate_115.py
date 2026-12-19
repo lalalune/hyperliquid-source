@@ -181,10 +181,24 @@ def refill_route(snapshot_remaining, size, gate888, gate8a8,
     return "direct"
 
 
+def _slot(obj, name):
+    try:
+        return object.__getattribute__(obj, name)
+    except AttributeError:
+        raise ValueError("missing %s slot" % name)
+
+
 def fallback_decision(lock_slot_null, lock_flag_set):
     """Fallback throws: 1 for a null slot, 0x23 for a set flag, else None."""
+    # The null test is a pointer comparison and the flag a byte:
+    # only exact bools spell them. The flag is read only on the
+    # non-null arm, so it is validated only there.
+    if type(lock_slot_null) is not bool:
+        raise ValueError("lock slot null must be an exact bool")
     if lock_slot_null:
         return 1
+    if type(lock_flag_set) is not bool:
+        raise ValueError("lock flag set must be an exact bool")
     if lock_flag_set:
         return 0x23
     return None
@@ -194,8 +208,8 @@ class Shard:
     """One 64-byte shard entry: lock byte, cursor, remaining."""
 
     def __init__(self, cursor=0, remaining=0):
-        self.cursor = cursor
-        self.remaining = remaining
+        self.cursor = _exact(cursor, "cursor")
+        self.remaining = _exact(remaining, "remaining")
         self.locked = False
 
 
@@ -205,6 +219,9 @@ class Allocator:
     def __init__(self, field40=0, shift=0, shards=None):
         self.field40 = field40
         self.shift = shift
+        if shards is not None:
+            if type(shards) is not list or any(type(s) is not Shard for s in shards):
+                raise ValueError("shards must be an exact list of Shard entries")
         self.shards = shards if shards is not None else []
         self.cur_end = 0
         self.cur_remaining = 0
@@ -221,21 +238,33 @@ class Allocator:
         self.calls = []
         self.next_block = 0x10000
 
+    def _calls(self):
+        calls = _slot(self, "calls")
+        if type(calls) is not list:
+            raise ValueError("calls must be the exact list")
+        return calls
+
     def arena_allocate(self, size):
         """Stub for AllocateAligned(member, size, 0, 0): fresh block."""
-        block = self.next_block
-        self.next_block += max(size, 8)
-        self.calls.append(("arena", size))
+        # Validate the stub state before advancing the block
+        # cursor, so a malformed slot refuses without a write.
+        size = _exact(size, "size")
+        block = _exact(_slot(self, "next_block"), "next block")
+        calls = self._calls()
+        self.next_block = (block + max(size, 8)) & MASK64
+        calls.append(("arena", size))
         return block
 
     def slow_allocate(self, size):
         """Stub for the slow callee 0x605d6c0(member, size, 0)."""
-        self.calls.append(("slow", size))
+        size = _exact(size, "size")
+        _exact(_slot(self, "next_block"), "next block")
+        self._calls().append(("slow", size))
         return self.arena_allocate(size)
 
     def post_direct(self):
         """Stub for the post-direct callee 0x5f07200(this)."""
-        self.calls.append(("post_direct",))
+        self._calls().append(("post_direct",))
 
     def allocate(self, size, cpuid=0):
         """Allocate(size) following the window's routes.
@@ -246,17 +275,17 @@ class Allocator:
         """
         size = _exact(size, "size")
         cpuid = _exact(cpuid, "cpuid")
-        if entry_route(self.field40, size) == "global":
+        field40 = _slot(self, "field40")
+        if entry_route(field40, size) == "global":
             # Validate the touched stored fields before taking the
             # lock, and always release it on refusal.
-            _exact(self.cur_end, "cur end")
-            _exact(self.cur_remaining, "cur remaining")
-            _exact(self.member_940, "member +0x940")
-            _exact(self.member_counter, "member counter")
+            cur_end = _exact(_slot(self, "cur_end"), "cur end")
+            cur_remaining = _exact(_slot(self, "cur_remaining"), "cur remaining")
+            member_940 = _exact(_slot(self, "member_940"), "member +0x940")
+            member_counter = _exact(_slot(self, "member_counter"), "member counter")
             self.global_locked = True
             try:
-                carved = current_carve(self.cur_end,
-                                       self.cur_remaining, size)
+                carved = current_carve(cur_end, cur_remaining, size)
                 if carved is None:
                     # The slow callee's installed post-state belongs
                     # to the arena packet's model; this stub leaves
@@ -266,24 +295,32 @@ class Allocator:
                 else:
                     result, self.cur_end, self.cur_remaining = carved
                 self.snap_remaining = self.cur_remaining
-                self.snap_940 = self.member_940
-                self.snap_counter = self.member_counter
+                self.snap_940 = member_940
+                self.snap_counter = member_counter
             finally:
                 self.global_locked = False
             return result
-        index = shard_index(cpuid, self.shift)
-        shard = self.shards[index]
-        bumped = shard_bump(shard.cursor, shard.remaining, size)
+        index = shard_index(cpuid, _slot(self, "shift"))
+        shards = _slot(self, "shards")
+        if type(shards) is not list:
+            raise ValueError("shards must be the exact list")
+        if index >= len(shards):
+            raise ValueError("shard index out of range")
+        shard = shards[index]
+        if type(shard) is not Shard:
+            raise ValueError("shard entry must be an exact Shard")
+        bumped = shard_bump(_slot(shard, "cursor"), _slot(shard, "remaining"), size)
         if bumped is not None:
             result, shard.cursor, shard.remaining = bumped
             return result
         # Route (and its field validation) before taking the lock.
-        route = refill_route(self.snap_remaining, size, self.gate888,
-                             self.gate8a8, self.gate8d8, self.gate8f8,
-                             self.cur_remaining)
-        _exact(self.cur_end, "cur end")
-        _exact(self.member_940, "member +0x940")
-        _exact(self.member_counter, "member counter")
+        route = refill_route(_slot(self, "snap_remaining"), size,
+                             _slot(self, "gate888"), _slot(self, "gate8a8"),
+                             _slot(self, "gate8d8"), _slot(self, "gate8f8"),
+                             _slot(self, "cur_remaining"))
+        _exact(_slot(self, "cur_end"), "cur end")
+        _exact(_slot(self, "member_940"), "member +0x940")
+        _exact(_slot(self, "member_counter"), "member counter")
         self.global_locked = True
         try:
             result = self._refill_locked(route, size, shard)
@@ -294,18 +331,20 @@ class Allocator:
     def _refill_locked(self, route, size, shard):
         if route == "direct":
             result, self.cur_end, self.cur_remaining = current_carve(
-                self.cur_end, self.cur_remaining, size)
+                _slot(self, "cur_end"), _slot(self, "cur_remaining"), size)
             self.post_direct()
         elif route == "slow":
             result = self.slow_allocate(size)
             self.post_direct()
         else:
-            grow = grow_size(self.field40, self.snap_remaining)
+            grow = grow_size(_slot(self, "field40"), _slot(self, "snap_remaining"))
             block = self.arena_allocate(grow)
             shard.cursor = block
-            self.snap_remaining = self.cur_remaining
-            self.snap_940 = self.member_940
-            self.snap_counter = self.member_counter
+            self.snap_remaining = _slot(self, "cur_remaining")
+            self.snap_940 = _slot(self, "member_940")
+            self.snap_counter = _slot(self, "member_counter")
             bumped = shard_bump(shard.cursor, grow, size)
+            if bumped is None:
+                raise ValueError("grow block smaller than the allocation size")
             result, shard.cursor, shard.remaining = bumped
         return result

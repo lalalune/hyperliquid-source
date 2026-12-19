@@ -239,3 +239,28 @@ if __name__ == "__main__":
         fn()
         print("PASS", fn.__name__)
     print("ALL %d TESTS PASSED" % len(TESTS))
+
+def test_fallback_and_shard_slots_exact():
+    for bad in ("false", 1, 0.0, []):
+        try:
+            fallback_decision(bad, False)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact fallback spelling accepted")
+    assert fallback_decision(True, "unread") == 1  # flag unread on null arm
+    try:
+        Allocator(field40=400, shift=0, shards=[]).allocate(8)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("missing shard accepted")
+    alloc = Allocator(field40=400, shift=0, shards=[Shard(0x1000, 0)])
+    alloc.calls = ()
+    try:
+        alloc.allocate(16)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("malformed calls accepted")
+    assert alloc.next_block == 0x10000  # refused before the block cursor moved
