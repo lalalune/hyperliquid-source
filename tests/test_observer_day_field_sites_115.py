@@ -83,5 +83,41 @@ class ObserverDayFieldSitesTests(unittest.TestCase):
             self._rejects(self.data)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_read_text_slot_frame_disp_render_exact(self):
+        import struct
+        from unittest import mock
+        class Disp(int):
+            pass
+        class ResultDict(dict):
+            pass
+        code = (b'\xff\x15' + struct.pack('<i', 0x200 - 6) + b'\x90' * 10
+                + b'\x48\x8b\x90' + struct.pack('<i', 0x208) + b'\x90' * 10)
+        data = code + b'\x00' * 100
+        secs = [{'type': 1, 'address': 0, 'size': len(data), 'offset': 0, 'name': '.text'}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 6, 2), b'\x90\x90')
+            self.assertEqual(packet.text(data), (0, data))
+            self.assertEqual(packet.slot_calls(data, 0x200), [0])
+            frame = packet.framer([{'start': 0, 'end': 16}])
+            self.assertEqual(frame(5), 0)
+            self.assertEqual(packet.disp32_operands(data, 0x208), [18])
+            for fn, args in ((packet.read_va, (bytearray(data), 6, 2)),
+                             (packet.read_va, (data, True, 2)),
+                             (packet.read_va, (data, 6, True)),
+                             (packet.text, (bytearray(data),)),
+                             (packet.slot_calls, (bytearray(data), 0x200)),
+                             (packet.slot_calls, (data, float(0x200))),
+                             (packet.framer, (({'start': 0, 'end': 16},),)),
+                             (frame, (5.0,)),
+                             (packet.disp32_operands, (bytearray(data), 0x208)),
+                             (packet.disp32_operands, (data, Disp(0x208)))):
+                with self.assertRaises(ValueError):
+                    fn(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
