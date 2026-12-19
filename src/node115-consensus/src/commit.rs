@@ -255,6 +255,7 @@ fn commit_walk(
             return TwoChainCommitOutcome::NoCommit;
         }
         let parent_hash = node.parent_hash;
+        let node_round = node.round();
         chain.push(node);
         if parent_hash == [0; 32] {
             break zero_hash_round;
@@ -267,7 +268,7 @@ fn commit_walk(
         // a parent at or above its child's round would otherwise commit
         // a chain that is not in ascending round order (and can commit
         // two blocks at the new committed round).
-        if parent.round() >= node.round() {
+        if parent.round() >= node_round {
             return TwoChainCommitOutcome::NoCommit;
         }
         if parent.round() <= *committed_round {
