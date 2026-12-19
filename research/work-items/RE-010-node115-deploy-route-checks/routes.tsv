@@ -1,0 +1,93 @@
+# vector	setup (raw 11 on the DEX; items 1:9:B)	mode	calls in order (=result: two-hop some/none, probe found, classifier reducing, status word; set:*n = n memcmp calls)	user given to the two checks	outcome (adapter registers, or out +0 tag 0xf and +0x10 status)	account byte +0x3d after	state bytes written
+unset-class	caller Z; DEX abc; account Z:+0x3d=2	central	two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter	check1=Z check2=Z	adapter: rdi=out rsi=value rdx=Z rcx=state	0	none
+unset-class	caller Z; DEX abc; account Z:+0x3d=2	multisig	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter	check1=Z check2=Z	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	0	none
+unset-class	caller Z; DEX abc; account Z:+0x3d=2	nested	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter	check1=Z check2=Z	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	0	none
+unset-class	caller Z; DEX abc; account Z:+0x3d=2	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	2	none
+same-class	caller Z; DEX abc; account Z:+0x3d=0	central	two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter	check1=Z check2=Z	adapter: rdi=out rsi=value rdx=Z rcx=state	0	none
+same-class	caller Z; DEX abc; account Z:+0x3d=0	multisig	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter	check1=Z check2=Z	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	0	none
+same-class	caller Z; DEX abc; account Z:+0x3d=0	nested	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter	check1=Z check2=Z	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	0	none
+same-class	caller Z; DEX abc; account Z:+0x3d=0	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	0	none
+other-class	caller Z; DEX abc; account Z:+0x3d=1	central	two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a0	check1=Z check2=Z	0xf:0x1a0	1	none
+other-class	caller Z; DEX abc; account Z:+0x3d=1	multisig	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0	check1=Z check2=Z	0xf:0x1a0	1	none
+other-class	caller Z; DEX abc; account Z:+0x3d=1	nested	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0	check1=Z check2=Z	0xf:0x1a0	1	none
+other-class	caller Z; DEX abc; account Z:+0x3d=1	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	1	none
+flag0-dex-class1	caller Z; DEX xyz; account Z:+0x3d=1	central	two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter	check1=Z check2=Z	adapter: rdi=out rsi=value rdx=Z rcx=state	1	none
+flag0-dex-class1	caller Z; DEX xyz; account Z:+0x3d=1	multisig	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter	check1=Z check2=Z	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	1	none
+flag0-dex-class1	caller Z; DEX xyz; account Z:+0x3d=1	nested	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter	check1=Z check2=Z	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	1	none
+flag0-dex-class1	caller Z; DEX xyz; account Z:+0x3d=1	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	1	none
+flag0-dex-class0	caller Z; DEX xyz; account Z:+0x3d=0	central	two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a0	check1=Z check2=Z	0xf:0x1a0	0	none
+flag0-dex-class0	caller Z; DEX xyz; account Z:+0x3d=0	multisig	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0	check1=Z check2=Z	0xf:0x1a0	0	none
+flag0-dex-class0	caller Z; DEX xyz; account Z:+0x3d=0	nested	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0	check1=Z check2=Z	0xf:0x1a0	0	none
+flag0-dex-class0	caller Z; DEX xyz; account Z:+0x3d=0	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	0	none
+flag0-dex-unset	caller Z; DEX xyz; account Z:+0x3d=2	central	two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter	check1=Z check2=Z	adapter: rdi=out rsi=value rdx=Z rcx=state	1	none
+flag0-dex-unset	caller Z; DEX xyz; account Z:+0x3d=2	multisig	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter	check1=Z check2=Z	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	1	none
+flag0-dex-unset	caller Z; DEX xyz; account Z:+0x3d=2	nested	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter	check1=Z check2=Z	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	1	none
+flag0-dex-unset	caller Z; DEX xyz; account Z:+0x3d=2	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	2	none
+main-dex-unset	caller Z; DEX ""; account Z:+0x3d=2	central	two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter	check1=Z check2=Z	adapter: rdi=out rsi=value rdx=Z rcx=state	1	none
+main-dex-unset	caller Z; DEX ""; account Z:+0x3d=2	multisig	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter	check1=Z check2=Z	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	1	none
+main-dex-unset	caller Z; DEX ""; account Z:+0x3d=2	nested	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter	check1=Z check2=Z	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	1	none
+main-dex-unset	caller Z; DEX ""; account Z:+0x3d=2	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	2	none
+no-account	caller Z; DEX abc; account none	central	two-hop=none select=0x1a2 check1=0x1a2 check2=0x36	check1=Z check2=Z	0xf:0x36	-	none
+no-account	caller Z; DEX abc; account none	multisig	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x36	check1=Z check2=Z	0xf:0x36	-	none
+no-account	caller Z; DEX abc; account none	nested	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x36	check1=Z check2=Z	0xf:0x36	-	none
+no-account	caller Z; DEX abc; account none	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	-	none
+system-user	caller S; DEX abc; account none	central	two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter	check1=S check2=S	adapter: rdi=out rsi=value rdx=S rcx=state	-	none
+system-user	caller S; DEX abc; account none	multisig	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter	check1=S check2=S	adapter: rdi=router frame rsi=inner+8 rdx=S rcx=state	-	none
+system-user	caller S; DEX abc; account none	nested	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter	check1=S check2=S	adapter: rdi=router frame rsi=inner+8 rdx=S rcx=state	-	none
+system-user	caller S; DEX abc; account none	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=S rcx=state	-	none
+zero-user	caller 0; DEX abc; account none	central	two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter	check1=0 check2=0	adapter: rdi=out rsi=value rdx=0 rcx=state	-	none
+zero-user	caller 0; DEX abc; account none	multisig	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter	check1=0 check2=0	adapter: rdi=router frame rsi=inner+8 rdx=0 rcx=state	-	none
+zero-user	caller 0; DEX abc; account none	nested	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter	check1=0 check2=0	adapter: rdi=router frame rsi=inner+8 rdx=0 rcx=state	-	none
+zero-user	caller 0; DEX abc; account none	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=0 rcx=state	-	none
+set-caller	caller Z; DEX abc; account Z:+0x3d=2; set Z	central	two-hop=none set:identity	-	0xf:0x120	2	none
+set-caller	caller Z; DEX abc; account Z:+0x3d=2; set Z	multisig	two-hop=none classifier=0 set:identity	-	0xf:0x120	2	none
+set-caller	caller Z; DEX abc; account Z:+0x3d=2; set Z	nested	two-hop=none classifier=0 set:identity	-	0xf:0x120	2	none
+set-caller	caller Z; DEX abc; account Z:+0x3d=2; set Z	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	2	none
+set-other	caller Z; DEX abc; account Z:+0x3d=2; set B	central	two-hop=none set:identity set:user select=0x1a2 check1=0x1a2 check2=0x1a2 adapter	check1=Z check2=Z	adapter: rdi=out rsi=value rdx=Z rcx=state	0	none
+set-other	caller Z; DEX abc; account Z:+0x3d=2; set B	multisig	two-hop=none classifier=0 set:identity set:user select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter	check1=Z check2=Z	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	0	none
+set-other	caller Z; DEX abc; account Z:+0x3d=2; set B	nested	two-hop=none classifier=0 set:identity set:user select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter	check1=Z check2=Z	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	0	none
+set-other	caller Z; DEX abc; account Z:+0x3d=2; set B	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	2	none
+alias-1	caller Z; DEX abc; account A:+0x3d=2; alias Z>A	central	two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter	check1=A check2=A	adapter: rdi=out rsi=value rdx=Z rcx=state	0	none
+alias-1	caller Z; DEX abc; account A:+0x3d=2; alias Z>A	multisig	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter	check1=A check2=A	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	0	none
+alias-1	caller Z; DEX abc; account A:+0x3d=2; alias Z>A	nested	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter	check1=A check2=A	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	0	none
+alias-1	caller Z; DEX abc; account A:+0x3d=2; alias Z>A	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	2	none
+alias-1-account-of-caller	caller Z; DEX abc; account Z:+0x3d=2; alias Z>A	central	two-hop=none select=0x1a2 check1=0x1a2 check2=0x36	check1=A check2=A	0xf:0x36	2	none
+alias-1-account-of-caller	caller Z; DEX abc; account Z:+0x3d=2; alias Z>A	multisig	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x36	check1=A check2=A	0xf:0x36	2	none
+alias-1-account-of-caller	caller Z; DEX abc; account Z:+0x3d=2; alias Z>A	nested	two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x36	check1=A check2=A	0xf:0x36	2	none
+alias-1-account-of-caller	caller Z; DEX abc; account Z:+0x3d=2; alias Z>A	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	2	none
+alias-2	caller Z; DEX abc; account A:+0x3d=2; alias B>C,Z>A	central	two-hop=none hash probe=1 select=0x1a2 check1=0x1a2 check2=0x1a2 adapter	check1=A check2=A	adapter: rdi=out rsi=value rdx=Z rcx=state	0	none
+alias-2	caller Z; DEX abc; account A:+0x3d=2; alias B>C,Z>A	multisig	two-hop=none hash probe=1 classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter	check1=A check2=A	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	0	none
+alias-2	caller Z; DEX abc; account A:+0x3d=2; alias B>C,Z>A	nested	two-hop=none hash probe=1 classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter	check1=A check2=A	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	0	none
+alias-2	caller Z; DEX abc; account A:+0x3d=2; alias B>C,Z>A	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	2	none
+alias-set	caller Z; DEX abc; account A:+0x3d=2; alias Z>A; set A	central	two-hop=none set:identity set:user	-	0xf:0x120	2	none
+alias-set	caller Z; DEX abc; account A:+0x3d=2; alias Z>A; set A	multisig	two-hop=none classifier=0 set:identity set:user	-	0xf:0x120	2	none
+alias-set	caller Z; DEX abc; account A:+0x3d=2; alias Z>A; set A	nested	two-hop=none classifier=0 set:identity set:user	-	0xf:0x120	2	none
+alias-set	caller Z; DEX abc; account A:+0x3d=2; alias Z>A; set A	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	2	none
+two-hop-1	caller Z; DEX abc; account A:+0x3d=2; two-hop Z>A	central	two-hop=some select=0x1a2 check1=0x1a2 check2=0x1a2 adapter	check1=A check2=A	adapter: rdi=out rsi=value rdx=Z rcx=state	0	none
+two-hop-1	caller Z; DEX abc; account A:+0x3d=2; two-hop Z>A	multisig	two-hop=some classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter	check1=A check2=A	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	0	none
+two-hop-1	caller Z; DEX abc; account A:+0x3d=2; two-hop Z>A	nested	two-hop=some classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter	check1=A check2=A	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	0	none
+two-hop-1	caller Z; DEX abc; account A:+0x3d=2; two-hop Z>A	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	2	none
+two-hop-2	caller Z; DEX abc; account B:+0x3d=2; two-hop Z>A,A>B	central	two-hop=some select=0x1a2 check1=0x1a2 check2=0x1a2 adapter	check1=B check2=B	adapter: rdi=out rsi=value rdx=Z rcx=state	0	none
+two-hop-2	caller Z; DEX abc; account B:+0x3d=2; two-hop Z>A,A>B	multisig	two-hop=some classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter	check1=B check2=B	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	0	none
+two-hop-2	caller Z; DEX abc; account B:+0x3d=2; two-hop Z>A,A>B	nested	two-hop=some classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter	check1=B check2=B	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	0	none
+two-hop-2	caller Z; DEX abc; account B:+0x3d=2; two-hop Z>A,A>B	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	2	none
+two-hop-before-alias	caller Z; DEX abc; account A:+0x3d=2; alias Z>C; two-hop Z>A	central	two-hop=some select=0x1a2 check1=0x1a2 check2=0x1a2 adapter	check1=A check2=A	adapter: rdi=out rsi=value rdx=Z rcx=state	0	none
+two-hop-before-alias	caller Z; DEX abc; account A:+0x3d=2; alias Z>C; two-hop Z>A	multisig	two-hop=some classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter	check1=A check2=A	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	0	none
+two-hop-before-alias	caller Z; DEX abc; account A:+0x3d=2; alias Z>C; two-hop Z>A	nested	two-hop=some classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter	check1=A check2=A	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	0	none
+two-hop-before-alias	caller Z; DEX abc; account A:+0x3d=2; alias Z>C; two-hop Z>A	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	2	none
+name-101	caller Z; DEX N*101; account Z:+0x3d=2	central	two-hop=none select=0x158	-	0xf:0x158	2	none
+name-101	caller Z; DEX N*101; account Z:+0x3d=2	multisig	two-hop=none classifier=0 select=0x158	-	0xf:0x158	2	none
+name-101	caller Z; DEX N*101; account Z:+0x3d=2	nested	two-hop=none classifier=0 select=0x158	-	0xf:0x158	2	none
+name-101	caller Z; DEX N*101; account Z:+0x3d=2	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	2	none
+unknown-dex	caller Z; DEX qqq; account Z:+0x3d=2	central	two-hop=none select=0x156	-	0xf:0x156	2	none
+unknown-dex	caller Z; DEX qqq; account Z:+0x3d=2	multisig	two-hop=none classifier=0 select=0x156	-	0xf:0x156	2	none
+unknown-dex	caller Z; DEX qqq; account Z:+0x3d=2	nested	two-hop=none classifier=0 select=0x156	-	0xf:0x156	2	none
+unknown-dex	caller Z; DEX qqq; account Z:+0x3d=2	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	2	none
+set-and-name-101	caller Z; DEX N*101; account Z:+0x3d=2; set Z	central	two-hop=none set:identity	-	0xf:0x120	2	none
+set-and-name-101	caller Z; DEX N*101; account Z:+0x3d=2; set Z	multisig	two-hop=none classifier=0 set:identity	-	0xf:0x120	2	none
+set-and-name-101	caller Z; DEX N*101; account Z:+0x3d=2; set Z	nested	two-hop=none classifier=0 set:identity	-	0xf:0x120	2	none
+set-and-name-101	caller Z; DEX N*101; account Z:+0x3d=2; set Z	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	2	none
+no-account-unknown-dex	caller Z; DEX qqq; account none	central	two-hop=none select=0x156	-	0xf:0x156	-	none
+no-account-unknown-dex	caller Z; DEX qqq; account none	multisig	two-hop=none classifier=0 select=0x156	-	0xf:0x156	-	none
+no-account-unknown-dex	caller Z; DEX qqq; account none	nested	two-hop=none classifier=0 select=0x156	-	0xf:0x156	-	none
+no-account-unknown-dex	caller Z; DEX qqq; account none	router	clock adapter	-	adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state	-	none

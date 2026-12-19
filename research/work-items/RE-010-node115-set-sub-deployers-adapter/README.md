@@ -37,7 +37,7 @@
   relocations lists every static reference to the three dispatcher copies, the three gated
   entries and the clone.
 - Scope excluded: the other 17 arms (arm 14 serves only as a control); the checks `0x2c1c680` makes
-  before its call; the lookup's hash path (`0x2b6e540`, `0x26fe6d0`, and `0x4ef4560`, `0x4eff000`
+  before its call (run in `RE-010-node115-deploy-route-checks`); the lookup's hash path (`0x2b6e540`, `0x26fe6d0`, and `0x4ef4560`, `0x4eff000`
   in the generic lookup) and its lazy fallback record; the dispatcher copies `0x55b2720` and
   `0x55aca20` as code (they are decoded, not run, and are **not** validated against the action
   packet's `oracle.tsv`); the action decoder and signature checks; any progress gate.
@@ -127,7 +127,7 @@ holds only for the dispatcher `0x2c47660`. Review of that commit found the other
 
 | copy | gated entry | account map | clone | dispatcher (FDE) | callers of the gated entry |
 | --- | --- | --- | --- | --- | --- |
-| central and direct | adapter `0x29467e0` (6,160 B) | state +0x968, through `0x2a8a770` | inline (arm table `0x5fe548`) | `0x2c47660` (23,689 B) | `0x2c1c9e1` in `0x2c1c680`; direct router `0x2bdbaa0` arm 68 (`0x60a360[68]` = `0x2bdca61`), call `0x2bdca84` |
+| central and MultiSig | adapter `0x29467e0` (6,160 B) | state +0x968, through `0x2a8a770` | inline (arm table `0x5fe548`) | `0x2c47660` (23,689 B) | `0x2c1c9e1` in `0x2c1c680`; MultiSig router `0x2bdbaa0` arm 68 (`0x60a360[68]` = `0x2bdca61`), call `0x2bdca84` |
 | timed | wrapper `0x52563e0` (248 B) | state +0x968, through `0x4ef4480` | `0x5201f30` (6,304 B), call `0x52564ad` | `0x55b2720` (23,803 B), call `0x52564be` | timed router `0x55f99b0` arm 68 (`0x927b08[68]` = `0x55fa975`), call `0x55fa998`; `0x551e333` in `0x551dcf0` |
 | recording | wrapper `0x52562e0` (248 B) | state +0x14d8, through `0x4ef4480` | `0x5201f30`, call `0x52563ad` | `0x55aca20` (23,803 B), call `0x52563be` | recording router `0x55faa80` arm 68 (`0x927c78[68]` = `0x55fba45`), call `0x55fba68`; `0x550ba73` in `0x550b430` |
 
@@ -156,9 +156,12 @@ holds only for the dispatcher `0x2c47660`. Review of that commit found the other
 - The callers `0x551dcf0` and `0x550b430` test a status word for 0x1a2 (`cmp word ptr [rsp +
   0x70], 0x1a2` at `0x551e2fd` and `0x550ba3d`) before their call, like `0x2c1c680` at
   `0x2c1c9b1`. Their checks are not emulated here.
-- The direct router passes the adapter the same arguments without `0x2c1c680`'s earlier checks:
-  `rsi` = Action+8 (`add r12, 8` at `0x2bdca61`), `rdx` = a 20-byte identity copy at `rsp`,
-  `rdi` = `rsp+0x70` and `rcx` = R15. The timed and recording routers' arm 68 has the same shape
+- The router `0x2bdbaa0` passes the adapter the same arguments: `rsi` = Action+8 (`add r12, 8`
+  at `0x2bdca61`), `rdx` = a 20-byte identity copy at `rsp`, `rdi` = `rsp+0x70` and `rcx` = R15.
+  **Correction:** its body has none of `0x2c1c680`'s earlier checks, but its only static callers
+  are the MultiSig caller `0x2c12690` (`0x2c129f7`), which makes the same checks first, and its
+  own arm 52 (`0x2bdc843`, a nested MultiSig). Both routes give the same results on 23 raw 11
+  vectors ([`RE-010-node115-deploy-route-checks`](../RE-010-node115-deploy-route-checks/README.md)). The timed and recording routers' arm 68 has the same shape
   (`0x55fa975..0x55fa998`, `0x55fba45..0x55fba68`).
 
 ## The registration gate
@@ -299,10 +302,9 @@ gate in that copy. Each one fails the replay:
   computes an address at run time without a relocation or a `lea` would not show in the scan.
 - The dispatcher copies `0x55b2720` and `0x55aca20` are only decoded (prologue, tables, arm 11
   anchors). They are not run, so the action packet's 29 records are not established for them.
-- **Next question:** what does `0x2c1c680` check before its call at `0x2c1c9e1` (its calls
-  `0x2a8ab70`, `0x4717440`, `0x3ed25b0`, the two `memcmp`s at `0x2c1c811` and `0x2c1c8a1`,
-  `0x2947ff0`, `0x2c202b0` and `0x2c206b0`, and the 0x1a2 test at `0x2c1c9b1`)? The router
-  `0x2bdbaa0` calls the adapter without them at `0x2bdca84`. Emulate `0x2c1c680` from its entry
-  on a raw 11 action up to the adapter. Once the caller's record (state +0x970/+0x978) is
-  modelled, the Rust deploy entry can call `deploy_account_gate_allows` before
+- **Next question:** answered in
+  [`RE-010-node115-deploy-route-checks`](../RE-010-node115-deploy-route-checks/README.md): the
+  address set (0x120), the selection (0x158, 0x156) and the class test (0x36, 0x1a0) come before
+  the adapter on the central and the MultiSig routes. Once the caller's record (state
+  +0x970/+0x978) is modelled, the Rust deploy entry can call `deploy_account_gate_allows` before
   `DexRegistry::set_sub_deployers`.

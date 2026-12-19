@@ -1,0 +1,199 @@
+FDE 0x2c1c680..0x2c1cbc9   1353 B sha256 f913229d93630e8d2eae5677b84956dbb8b6ee8ac1a44b7630e41645181d4081  central deploy caller (calls the adapter at 0x2c1c9e1)
+FDE 0x2c12690..0x2c12c09   1401 B sha256 269bbdb3e1f2f45cd681405c6ec77919b1212ec70bc6a07cc255b8d553c19df2  MultiSig caller (calls the router at 0x2c129f7)
+FDE 0x2bdbaa0..0x2bdcb65   4293 B sha256 ea08d00ce4d8d6465adf2ea24caf9773a859a01cea7bb790feb3b5102b371ced  MultiSig inner-action router; arm 68 calls the adapter at 0x2bdca84
+FDE 0x2a8ab70..0x2a8ae55    741 B sha256 e52ae1c214bfab7f000a6156f14eca08bcc9f26e5021dd5f78e716dce0a6b519  two-hop address map at state +0xa18
+FDE 0x4717440..0x47175ab    363 B sha256 3f621caba6f50fd5cacd184a1748efb0c12582e595915a58cc28bf793a074ec3  keyed hash of a 20-byte address (state +0x3cd8, +0x3ce0)
+FDE 0x45927a0..0x4592977    471 B sha256 46001f65ce48b616e874560625e13f23d66afeb8acc11f10e0b26be987353ea3  hash write (from 0x47174b4)
+FDE 0x3ed25b0..0x3ed26d2    290 B sha256 d0addf657b940dbc2069d1b67a0359717c7b89813d62356b88ebdd4adbadd8a8  index map probe at state +0x3ca0
+FDE 0x2947ff0..0x29486f9   1801 B sha256 b611e9eef5fa7f3d35d3aea01c0e0517fcaf44d7308b7108143a79c9e655104a  Hip3DeployAction selection
+FDE 0x2bdb5b0..0x2bdb911    865 B sha256 02c93694392d879135970acbce17604777654fda60fa91e4e99251ad77730a3f  inner Action selection by variant word (table 0x60a080)
+FDE 0x36c30f0..0x36c3175    133 B sha256 4f46362dd74e86bec30ef318798087799d998527dd42e9f87f8779c6a252226d  inner Action reduction classifier (GOT 0x64e7a78, table 0x79afb0)
+FDE 0x26d5bb0..0x26d5cbb    267 B sha256 35d5d022ded22d3fe98e48e397b11b9072965a2e207e0580a4414184fc1245fa  selection set insert
+FDE 0x2c202b0..0x2c206ab   1019 B sha256 e6626dfb6af548c4814ac4f71069b3bbe9159947e5e1215b9ad4415b66a9f884  first check, borrows the selection (table 0x60a730)
+FDE 0x2c206b0..0x2c20a84    980 B sha256 b0e4d1e6a1f08b85a23705abe5beda682e7b5a1653bd68e1617c6f8f0599a159  second check, owns the selection (table 0x60a744)
+FDE 0x2443a40..0x2443dea    938 B sha256 ecf81d6141753b9f7502a7aef5f40fda4edd9e4015dc6c8ed98fd308e2ad1575  selection set IntoIter next
+FDE 0x4200710..0x42009c2    690 B sha256 6a05cba4bd25dcfd1083ca7195b34f9469438adbbbf3ffb7efdc50eca36fab67  system-address test (GOT 0x64e7a98)
+FDE 0x4200a50..0x4200d89    825 B sha256 4a2eb95370eb619ad7f8f471f036c04b93d3b2c57195d7ebcba6d5c5432ffe07  system address by index (GOT 0x64e7140)
+FDE 0x4200d90..0x4200e89    249 B sha256 93d196733524747f3b41d73cd1d7291ff18c68d0b0c4ddc6017b748be2505605  system-address range tail
+FDE 0x2b6e750..0x2b6e825    213 B sha256 620c4201210d6bfb5691955d5b5501aaf982f91ce99b1a5f7da5d04c5b5b5cc3  account map lookup at state +0x968
+FDE 0x2c94f00..0x2c9524a    842 B sha256 fd33c2119194292f54808ac97680d9cf79bc1f41a37e6084c3881338cc1b1ef1  status drop (0x36 temporary)
+table 0x5fe5ac[11] = 0x294801b  selection arm of raw 11: name bound, row by name
+table 0x60a080[68] = 0x2bdb67f  inner selection arm of variant word 0xca: calls 0x2947ff0
+table 0x79afb0[68] = 0x36c3115  classifier arm of 0xca: returns 0 (xor eax, eax at 0x36c3103)
+table 0x60a360[68] = 0x2bdca61  router arm 68: calls the adapter
+table 0x60a730[4] = 0x2c20320  first check, element tag 6: no test
+table 0x60a744[4] = 0x2c2081e  second check, element tag 6: class = not flag
+table 0x60a080[52] = 0x2bdb5d9  inner selection arm of 0xba (MultiSig): re-dispatch on Action +0x20
+table 0x79afb0[52] = 0x36c3120  classifier arm of 0xba: re-dispatch on Action +0x20
+table 0x60a360[52] = 0x2bdc831  router arm 52: calls the router on the nested payload (0x2bdc843)
+table 0x60a730[1] = 0x2c20518  first check, element tags 0/1: 0x3c48920 on state +0x90
+table 0x60a730[2] = 0x2c20572  first check, element tag 4: token set at state +0xb0
+anchor 0x2c1c6a2 call 0x2a8ab70                               central: two-hop map, rdi = rsp+0x40, rsi = state, rdx = identity
+anchor 0x2c1c6e8 mov r13, qword ptr [r14 + 0x3cb0]            central: index map count
+anchor 0x2c1c74e call 0x4717440                               central: hash (count >= 2)
+anchor 0x2c1c761 call 0x3ed25b0                               central: probe
+anchor 0x2c1c795 mov rax, qword ptr [r14 + 0xb78]             central: address set root
+anchor 0x2c1c80e mov rdi, r12                                 central: first set search key is the identity
+anchor 0x2c1c89e mov rdi, rsp                                 central: second set search key is the effective user
+anchor 0x2c1c916 mov word ptr [rax + 0x10], 0x120             central: set hit -> status 0x120
+anchor 0x2c1c92f call 0x2947ff0                               central: selection
+anchor 0x2c1c939 cmp eax, 0x1a2                               central: selection status
+anchor 0x2c1c963 mov rdx, rsp                                 central: first check gets the effective user
+anchor 0x2c1c971 call 0x2c202b0                               central: first check
+anchor 0x2c1c999 lea rdx, [rsp + 0x20]                        central: second check gets the effective user copy
+anchor 0x2c1c9a9 xor r8d, r8d                                 central: reduction byte 0
+anchor 0x2c1c9ac call 0x2c206b0                               central: second check
+anchor 0x2c1c9be mov eax, dword ptr [r12 + 0x10]              central: adapter gets the original identity
+anchor 0x2c1c9e1 call 0x29467e0                               central: adapter
+anchor 0x2c1ca4b mov word ptr [rbx + 0x10], ax                central: selection error status
+anchor 0x2c1ca4f mov byte ptr [rbx], 0xf                      central: error result tag
+anchor 0x2c127a3 mov rdi, qword ptr [rbp + 0x18]              MultiSig: inner Action pointer at payload +0x18
+anchor 0x2c127af call qword ptr [rip + 0x38d52c3] -> 0x64e7a78 MultiSig: reduction classifier
+anchor 0x2c127bb jne 0x2c12944                                MultiSig: a reducing inner action skips the address set
+anchor 0x2c12a78 mov word ptr [rax + 0x10], 0x120             MultiSig: set hit -> status 0x120
+anchor 0x2c12954 call 0x2bdb5b0                               MultiSig: inner selection
+anchor 0x2c12998 call 0x2c202b0                               MultiSig: first check
+anchor 0x2c129be movzx r8d, byte ptr [rsp + 0xf]              MultiSig: reduction byte = classifier result
+anchor 0x2c129d9 call 0x2c206b0                               MultiSig: second check
+anchor 0x2c129f7 call 0x2bdbaa0                               MultiSig: router with the payload and the original identity
+anchor 0x2bdbaba mov r12, qword ptr [rsi + 0x18]              router: inner Action pointer at payload +0x18
+anchor 0x2bdbafb call 0x5c842e0                               router prologue: clock (modelled)
+anchor 0x2bdca84 call 0x29467e0                               router arm 68: adapter
+anchor 0x2bdb686 call 0x2947ff0                               inner selection arm 0xca: the same selection
+anchor 0x2bdb5d9 mov rsi, qword ptr [rsi + 0x20]              inner selection arm 0xba: nested Action pointer
+anchor 0x36c3120 mov rdi, qword ptr [rdi + 0x20]              classifier arm 0xba: nested Action pointer
+anchor 0x2bdc843 call 0x2bdbaa0                               router arm 52: the router on the nested payload
+anchor 0x2948029 cmp rcx, 0x64                                selection: name longer than 100 bytes -> 0x158
+anchor 0x2948208 call qword ptr [rip + 0x3b9e85a] -> 0x64e6a68 selection: row by name
+anchor 0x29482ef cmp r14, qword ptr [r15 + r12 + 0x378]       selection: Main row -> flag 0
+anchor 0x294830d cmp qword ptr [r15 + 0x408], rax             selection: flag = row +0x408 != i64::MIN+1
+anchor 0x294839b mov qword ptr [rsp], 6                       selection: one element, tag 6
+anchor 0x2c2081e not dl                                       second check: class = not flag
+anchor 0x2c208ca mov word ptr [rax], 0x19f                    second check: two classes -> 0x19f
+anchor 0x2c2093a call qword ptr [rip + 0x38c7158] -> 0x64e7a98 second check: system address passes
+anchor 0x2c20967 add rdi, 0x968                               second check: account map
+anchor 0x2c209ac mov word ptr [rax], 0x36                     second check: no account -> 0x36
+anchor 0x2c20997 mov byte ptr [rbx + 0x3d], r12b              second check: unset byte 2 takes the class
+anchor 0x2c209bb lea eax, [rcx*2 + 0x1a0]                     second check: other class -> 0x1a0, same -> 0x1a2
+anchor 0x2c2066d mov bp, 0x16e                                first check: status 0x16e (not reached by tag 6)
+status 0x36 (54): Display arm 0x46f3064 writes b'User does not exist.'
+status 0x120 (288): Display arm 0x46f1178 writes b'Can only send reduce-only orders.'
+status 0x156 (342): Display arm 0x46f0d64 writes b'Invalid perp DEX'
+status 0x158 (344): Display arm 0x46f1f2d writes b'Invalid input length'
+status 0x16e (366): Display arm 0x46f1ff4 writes b'User actions frozen for token'
+status 0x19f (415): Display arm 0x46f143c writes b'Action cannot trade the specified assets together'
+status 0x1a0 (416): Display arm 0x46f1541 writes b'User cannot trade the specified asset'
+references to 0x29467e0: call 0x2bdca84 (fn 0x2bdbaa0), call 0x2c1c9e1 (fn 0x2c1c680)
+references to 0x2bdbaa0: call 0x2bdc843 (fn 0x2bdbaa0), call 0x2c129f7 (fn 0x2c12690)
+references to 0x2bdb5b0: call 0x2c12954 (fn 0x2c12690)
+references to 0x2947ff0: call 0x2bdb686 (fn 0x2bdb5b0), call 0x2c1c92f (fn 0x2c1c680)
+references to 0x2c1c680: call 0x2bdb134 (fn 0x2bda7c0)
+references to 0x2c12690: call 0x2bdb08a (fn 0x2bda7c0)
+references to 0x2c202b0: 92 calls in 92 functions, all in 0x2c03xxx..0x2c20xxx
+references to 0x2c206b0: 92 calls in 92 functions, all in 0x2c03xxx..0x2c20xxx
+steps 93859; instructions executed per body: 0x2443a40:76, 0x26d5bb0:39, 0x2947ff0:92, 0x2a8ab70:123, 0x2b6e750:35, 0x2bdb5b0:24, 0x2bdbaa0:48, 0x2c12690:229, 0x2c1c680:228, 0x2c202b0:66, 0x2c206b0:129, 0x2c94f00:13, 0x36c30f0:18, 0x3ed25b0:57, 0x4200710:145, 0x4200a50:130, 0x4200d90:46, 0x446af70:55, 0x44e0810:15, 0x45927a0:57, 0x4717440:91
+unset-class                central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter
+unset-class                multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter
+unset-class                nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter
+unset-class                router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+same-class                 central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter
+same-class                 multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter
+same-class                 nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter
+same-class                 router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+other-class                central  0xf:0x1a0 | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a0
+other-class                multisig 0xf:0x1a0 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0
+other-class                nested   0xf:0x1a0 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0
+other-class                router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+flag0-dex-class1           central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter
+flag0-dex-class1           multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter
+flag0-dex-class1           nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter
+flag0-dex-class1           router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+flag0-dex-class0           central  0xf:0x1a0 | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a0
+flag0-dex-class0           multisig 0xf:0x1a0 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0
+flag0-dex-class0           nested   0xf:0x1a0 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0
+flag0-dex-class0           router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+flag0-dex-unset            central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter
+flag0-dex-unset            multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter
+flag0-dex-unset            nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter
+flag0-dex-unset            router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+main-dex-unset             central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter
+main-dex-unset             multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter
+main-dex-unset             nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter
+main-dex-unset             router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+no-account                 central  0xf:0x36 | two-hop=none select=0x1a2 check1=0x1a2 check2=0x36
+no-account                 multisig 0xf:0x36 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x36
+no-account                 nested   0xf:0x36 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x36
+no-account                 router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+system-user                central  adapter: rdi=out rsi=value rdx=S rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter
+system-user                multisig adapter: rdi=router frame rsi=inner+8 rdx=S rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter
+system-user                nested   adapter: rdi=router frame rsi=inner+8 rdx=S rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter
+system-user                router   adapter: rdi=router frame rsi=inner+8 rdx=S rcx=state | clock adapter
+zero-user                  central  adapter: rdi=out rsi=value rdx=0 rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter
+zero-user                  multisig adapter: rdi=router frame rsi=inner+8 rdx=0 rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter
+zero-user                  nested   adapter: rdi=router frame rsi=inner+8 rdx=0 rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter
+zero-user                  router   adapter: rdi=router frame rsi=inner+8 rdx=0 rcx=state | clock adapter
+set-caller                 central  0xf:0x120 | two-hop=none set:identity
+set-caller                 multisig 0xf:0x120 | two-hop=none classifier=0 set:identity
+set-caller                 nested   0xf:0x120 | two-hop=none classifier=0 set:identity
+set-caller                 router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+set-other                  central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none set:identity set:user select=0x1a2 check1=0x1a2 check2=0x1a2 adapter
+set-other                  multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 set:identity set:user select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter
+set-other                  nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 set:identity set:user select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter
+set-other                  router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+alias-1                    central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter
+alias-1                    multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter
+alias-1                    nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter
+alias-1                    router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+alias-1-account-of-caller  central  0xf:0x36 | two-hop=none select=0x1a2 check1=0x1a2 check2=0x36
+alias-1-account-of-caller  multisig 0xf:0x36 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x36
+alias-1-account-of-caller  nested   0xf:0x36 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x36
+alias-1-account-of-caller  router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+alias-2                    central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none hash probe=1 select=0x1a2 check1=0x1a2 check2=0x1a2 adapter
+alias-2                    multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none hash probe=1 classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter
+alias-2                    nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none hash probe=1 classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter
+alias-2                    router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+alias-set                  central  0xf:0x120 | two-hop=none set:identity set:user
+alias-set                  multisig 0xf:0x120 | two-hop=none classifier=0 set:identity set:user
+alias-set                  nested   0xf:0x120 | two-hop=none classifier=0 set:identity set:user
+alias-set                  router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+two-hop-1                  central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=some select=0x1a2 check1=0x1a2 check2=0x1a2 adapter
+two-hop-1                  multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=some classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter
+two-hop-1                  nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=some classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter
+two-hop-1                  router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+two-hop-2                  central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=some select=0x1a2 check1=0x1a2 check2=0x1a2 adapter
+two-hop-2                  multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=some classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter
+two-hop-2                  nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=some classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter
+two-hop-2                  router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+two-hop-before-alias       central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=some select=0x1a2 check1=0x1a2 check2=0x1a2 adapter
+two-hop-before-alias       multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=some classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter
+two-hop-before-alias       nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=some classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter
+two-hop-before-alias       router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+name-101                   central  0xf:0x158 | two-hop=none select=0x158
+name-101                   multisig 0xf:0x158 | two-hop=none classifier=0 select=0x158
+name-101                   nested   0xf:0x158 | two-hop=none classifier=0 select=0x158
+name-101                   router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+unknown-dex                central  0xf:0x156 | two-hop=none select=0x156
+unknown-dex                multisig 0xf:0x156 | two-hop=none classifier=0 select=0x156
+unknown-dex                nested   0xf:0x156 | two-hop=none classifier=0 select=0x156
+unknown-dex                router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+set-and-name-101           central  0xf:0x120 | two-hop=none set:identity
+set-and-name-101           multisig 0xf:0x120 | two-hop=none classifier=0 set:identity
+set-and-name-101           nested   0xf:0x120 | two-hop=none classifier=0 set:identity
+set-and-name-101           router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+no-account-unknown-dex     central  0xf:0x156 | two-hop=none select=0x156
+no-account-unknown-dex     multisig 0xf:0x156 | two-hop=none classifier=0 select=0x156
+no-account-unknown-dex     nested   0xf:0x156 | two-hop=none classifier=0 select=0x156
+no-account-unknown-dex     router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter
+central and multisig outcomes, check users and +0x3d equal on 23/23 vectors
+central and nested outcomes, check users and +0x3d equal on 23/23 vectors
+router from its own entry reaches the adapter on 23/23 vectors
+control central set status 0x120 -> 0x121 (0x2c1c916)                  3/23 records change
+control MultiSig set status 0x120 -> 0x121 (0x2c12a78)                 3/23 records change
+control second check sete -> setne (0x2c209b8)                         8/46 records change
+control selection name bound 0x64 -> 0x65 (0x2948029)                  2/46 records change
+control second check status 0x36 -> 0x37 (0x2c209ac)                   4/46 records change
+control MultiSig classifier test jne -> je (0x2c127bb)                 4/23 records change
+control classifier entry 68 -> 0x36c313d (mov al, 1: reducing)         23/23 records change
+control inner selection entry 68 -> 0x2bdb5f5 (empty selection)        32/46 records change
+control inner selection entry 52 -> 0x2bdb5f5 (no re-dispatch to the nested action) 16/23 records change
+OK
