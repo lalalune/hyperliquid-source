@@ -59,9 +59,21 @@ VOTE_HELPERS = (0x1567BA0, 0x162A290, 0x1570F30, 0x59608B0, 0x2E20B00, 0x2E32E60
 REGISTER = 0x2E1DA10
 REGISTER_HELPERS = (0x2383660, 0x23B6FE0, 0x235C5B0, 0x2500990, 0x26D97E0, 0x1CB0890, 0x238F9A0, 0x243CBB0,
                     0x243DD70, 0x26E0F10, 0x1D64900, 0x1D4A750, 0x2E210F0)
-ENTRIES = (PROCESS_QC, ADVANCE, LOCAL_TIMEOUT, VOTE, REGISTER)
-REAL = frozenset((PROCESS_QC, RECORD, SEARCH, UPSERT, ADVANCE, LOCAL_TIMEOUT, VOTE, REGISTER) + DATE_HELPERS
-                 + FIFO_HELPERS + VOTE_HELPERS + REGISTER_HELPERS)
+# The commit 0x2e157c0 (16,437 B, trace F; node/src/consensus/mempool.rs) and the helpers it reaches
+# on blocks without transactions: committed-block Arc 0x4faffd0 with the block clone 0x4fb4830,
+# Vec growth 0x5962620, 0x5962540 and 0x5962b60, pending-map pruning 0x22bc9a0 with 0x22b3f00,
+# 0x24c3050, 0x239ad30, 0x1d61d30 and 0x1d53d10, the jailed-set difference 0x23168c0 with
+# 0x22bfdb0, 0x22b3b10 and 0x2387b20, the stake-row search 0x57f54e0, the heartbeat
+# initialisation 0x5a71aa0, the B-tree step 0x2447f90, the outbound extension 0x2317460 with
+# 0x2827540, and the proposal attempt 0x2e13ea0 (it returns after the proposer query unless
+# this node leads the round). The commit also calls the vote 0x2e07a00.
+COMMIT = 0x2E157C0
+COMMIT_HELPERS = (0x4FAFFD0, 0x4FB4830, 0x5962620, 0x5962540, 0x5962B60, 0x22BC9A0, 0x22B3F00, 0x24C3050,
+                  0x239AD30, 0x1D61D30, 0x1D53D10, 0x23168C0, 0x22BFDB0, 0x22B3B10, 0x2387B20, 0x57F54E0,
+                  0x5A71AA0, 0x2447F90, 0x2317460, 0x2827540, 0x2E13EA0, 0x2328280)
+ENTRIES = (PROCESS_QC, ADVANCE, LOCAL_TIMEOUT, VOTE, REGISTER, COMMIT)
+REAL = frozenset((PROCESS_QC, RECORD, SEARCH, UPSERT, ADVANCE, LOCAL_TIMEOUT, VOTE, REGISTER, COMMIT) + DATE_HELPERS
+                 + FIFO_HELPERS + VOTE_HELPERS + REGISTER_HELPERS + COMMIT_HELPERS)
 
 # Direct-call stubs.
 DYING_NEXT, DROP_TC, DROP_TIMEOUTS, NOW = 0x2448AA0, 0x2DF8F70, 0x2DFBD90, 0x5C842E0
@@ -93,19 +105,31 @@ SLOTS = {
     0x64DF9F0: 0x5C87D50,  # Once::call slow path for the lazy static at 0x64f01c0 (0x2e20b00)
     0x64DF4C0: 0x1680CAB,  # panic in a cleanup
     0x64E58E0: 0x4F3E700,  # driftsort for 21 or more pending blocks
+    # Read by the commit (trace F).
+    0x64E87A8: 0x4FAFFD0,  # committed-block Arc (executed)
+    0x64E87B0: 0x5962620, 0x64E87B8: 0x5962540, 0x64E5108: 0x5962B60, 0x64E4FE8: 0x5962B60,  # Vec growth
+    0x64E5028: 0x5962770,  # Vec growth (transaction rows; executed, not reached without transactions)
+    0x64E87C0: 0x5A71AA0,  # heartbeat initialisation for added validators (executed)
+    0x64E8738: 0x595C3A0,  # jailed-validator history for a round (stub)
+    0x64E8728: 0x57E73D0,  # histogram observation under the lock at [state+0xad0] (stub)
+    0x64E4F98: 0x5A8D7C0, 0x64E4FA0: 0x5A8B3E0,  # Arc::drop_slow of a committed block and its transactions (stubs)
 }
 # Direct-call stub of block registration: the unbounded channel send at state+0x340.
 SEND = 0x2CEDF60
 SEND_VTABLE = 0x6451BE8
 LINER_SITES = {0x2E1DD5B: "register_block", 0x2E1E6A4: "store_block_unknown_tx_hashes",
-               0x2E1EE2D: "evicting_displaced_block"}  # labels at 0x6171ad, 0x61715d, 0x617207
+               0x2E1EE2D: "evicting_displaced_block",  # labels at 0x6171ad, 0x61715d, 0x617207
+               # The commit: 0x61717a, 0x617198, 0x6172ae, 0x6171bb.
+               0x2E16E78: "committed", 0x2E1722E: "committed_block_sizes", 0x2E188E4: "dropping_txs",
+               0x2E18C94: "dropping_blocks"}
 ONCE_STATE = 0x64F01D8  # Once of the lazy static at 0x64f01c0; the image holds 3 (incomplete)
 # Direct-call stubs of the vote path.
 HASH, REQUEST, DROP_SET, DROP_JUSTIFICATION, DROP_ERROR = 0x57E8D40, 0x2E20050, 0x246FA80, 0x2DFC290, 0x2DFA490
 BATCH_CHECK = 0x2E1F740  # per-transaction check; blocks here carry no transactions
 MEMCMP_SLOT, MEMCMP_MARK = 0x64DFB50, x.MARK_BASE + 0xB50
+VOTE_PROPOSER_SITE = 0x2E08507  # the vote's proposer query (QC round + 2, set round)
 DRIFT_CMP = 0x2E0849C  # ucomisd .rodata 0x459518 (3.5), xmm0
-CVT32_SITES = {0x1567BCD}
+CVT32_SITES = {0x1567BCD, 0x2E16A0E, 0x2E16A6A}  # the latter two in the commit's interval histograms
 FIFO_SLOTS = (0x64DF480, 0x64DF488, 0x64DF490, 0x64DF498, 0x64DF4C0, 0x64DF580, 0x64DF588, 0x64DF590,
               0x64DF6B8, 0x64DF730, 0x64DF770, 0x64E59A8, 0x64E5DF0, 0x64E5F58, 0x64E6AB8, 0x64EBF28,
               0x64DF570)
@@ -125,6 +149,9 @@ TIMER_PRIMARY, TIMER_LEADER = x.HEAP_BASE + 0x32000, x.HEAP_BASE + 0x33000
 OUTBUF, OUTCAP = x.HEAP_BASE + 0x40000, 64
 REG_OUT, REG_BLOCK, REG_HASH = x.HEAP_BASE + 0x60000, x.HEAP_BASE + 0x61000, x.HEAP_BASE + 0x62000
 STAKE_SET = x.HEAP_BASE + 0x34000
+JAILED_SET = x.HEAP_BASE + 0x36000
+ARC_DROP_BLOCK, ARC_DROP_TXS = 0x5A8D7C0, 0x5A8B3E0
+COMMIT_LOCK, INTERVAL_LOCK = x.HEAP_BASE + 0x35000, x.HEAP_BASE + 0x37000  # [state+0x378], [state+0xad0]
 PENDING, PENDING_CAP, ELEMENT = x.HEAP_BASE + 0x50000, 16, 0x198  # pending-block ring at +0x2c0
 ARENA, ARENA_END = x.HEAP_BASE + 0x100000, x.HEAP_BASE + x.HEAP_SIZE
 
@@ -141,7 +168,8 @@ FIELDS = {
     "leader": (0xAC0, 1), "round": (0xAE0, 8), "voted": (0xAE8, 8), "min_vote": (0xB90, 12),
 }
 PENDING_HEADER = (0x2C0, 0x20)  # written only by the harness `block` step and by 0x2e1da10
-COMMITTED = 0x380  # written only by the harness `committed` step (the commit 0x2e157c0 is not executed)
+COMMITTED = 0x380  # written by the commit 0x2e157c0 (trace F) and by the harness `committed` step (trace E)
+COMMIT_TIMES = (0xBA8, 0xBC0)  # written only by the commit
 
 
 class Mismatch(Exception):
@@ -359,6 +387,11 @@ class Trace:
         m.slots[0x1546570] = self.on_liner
         m.slots[0x57E8870] = self.on_hash_string
         m.slots[0x5C87D50] = self.on_once
+        # Commit.
+        m.slots[0x595C3A0] = self.on_jailed
+        m.slots[0x57E73D0] = self.on_histogram
+        m.slots[ARC_DROP_BLOCK] = self.on_drop_committed
+        m.slots[ARC_DROP_TXS] = lambda cpu: self.events.append(("drop_committed_txs",))
         self.fingerprints = {}
         m.memory.reset()
         self.m = m
@@ -419,7 +452,9 @@ class Trace:
         require(r[x.RSI] == STATE + 0x788, "proposer schedule pointer")
         round_ = r[x.RDX]
         # The vote asks for (QC round + 2, set round); the advance passes the history word.
-        require(self.entry == VOTE or r[x.RCX] == mem.read(STATE + 0x760, 8), "history word is state+0x760")
+        # (The vote's query is the call at 0x2e08507, also when the commit runs the vote.)
+        require(self.m.last_va == VOTE_PROPOSER_SITE or r[x.RCX] == mem.read(STATE + 0x760, 8),
+                "history word is state+0x760")
         self.events.append(("proposer", round_, r[x.RCX]))
         mem.write(r[x.RDI], 1, 0x2E)
         mem.put_bytes(r[x.RDI] + 1, SELF if leader(round_) else OTHER)
@@ -434,8 +469,37 @@ class Trace:
 
     def on_counter(self, cpu):
         r, mem = cpu.regs, cpu.memory
+        if r[x.RDI] == COMMIT_LOCK + 0x18:
+            # The commit's three gauges under [state+0x378]: 0 committed blocks, 1 committed
+            # transactions (capped at i64::MAX), 2 the third sum (transaction bytes; 0 here).
+            require(mem.read(COMMIT_LOCK + 0x10, 1) == 1, "commit gauge under lock")
+            self.events.append(("gauge", r[x.RSI] & 0xFFFFFFFF, r[x.RDX]))
+            return
         require(r[x.RDI] == METRIC_LOCK + 0x18 and mem.read(METRIC_LOCK + 0x10, 1) == 1, "counter under lock")
         self.events.append(("counter", r[x.RSI] & 0xFFFFFFFF))
+
+    def on_histogram(self, cpu):
+        # 0x57e73d0(lock+0x18, id, xmm0): ids 0x13 and 0x14 per committed block (seconds since
+        # the previous committed block's time at +0xba8, and since the previous commit's clock
+        # reading at +0xbb4).
+        r, mem = cpu.regs, cpu.memory
+        require(r[x.RDI] == INTERVAL_LOCK + 0x18 and mem.read(INTERVAL_LOCK + 0x10, 1) == 1, "histogram under lock")
+        self.events.append(("hist", r[x.RSI] & 0xFFFFFFFF, repr(x.to_float(cpu.xmm[0] & x.MASK[8]))))
+
+    def on_drop_committed(self, cpu):
+        # Arc::drop_slow of a committed block 0x4faffd0 built (the commit drops the list when the
+        # chain walk fails); the block clone sits at +0x10 of the Arc allocation.
+        arc = self.m.memory.read(cpu.regs[x.RDI], 8)
+        self.events.append(("drop_committed", self.fingerprints.get(self.fingerprint(arc + 0x10), "?")))
+
+    def on_jailed(self, cpu):
+        # 0x595c3a0(out, schedule, round): Ok (0x2e) with the same empty jailed set for every
+        # round, so the commit sees no validator-set change.
+        r, mem = cpu.regs, cpu.memory
+        require(r[x.RSI] == STATE + 0x788, "jailed schedule pointer")
+        self.events.append(("jailed", r[x.RDX]))
+        mem.write(r[x.RDI], 1, 0x2E)
+        mem.write(r[x.RDI] + 8, 8, JAILED_SET)
 
     def on_timer(self, cpu):
         r = cpu.regs
@@ -589,6 +653,15 @@ class Trace:
         # round +0x388 stay 0.
         for i, word in enumerate((PENDING_CAP, PENDING, 0, 0)):
             w(STATE + 0x2C0 + 8 * i, 8, word)
+        # Commit inputs (harness): the gauge lock at +0x378, the interval-histogram lock at
+        # +0xad0, an empty stake set (ring form: capacity 0, dangling buffer, head 0, length 0)
+        # and an empty jailed set (root 0) returned for every round.
+        w(STATE + 0x378, 8, COMMIT_LOCK)
+        w(COMMIT_LOCK + 0x10, 1, 0)
+        w(STATE + 0xAD0, 8, INTERVAL_LOCK)
+        w(INTERVAL_LOCK + 0x10, 1, 0)
+        mem.put_bytes(STAKE_SET, struct.pack("<4Q", 0, 8, 0, 0))
+        mem.put_bytes(JAILED_SET, bytes(0x18))
         self.pending = {}
 
     def insert_block(self, label, qc_round, parent, time):
@@ -639,6 +712,43 @@ class Trace:
             return "not_new"
         require(out[0] == 2 and out[8] == 0x10, f"register result {out[:9].hex()}")
         return "conflict"
+
+    def record_vote(self, ident, al, queued):
+        """After a run that reached the vote: the drift operand, then the vote message, which the
+        vote appends after the `queued` messages present before it."""
+        mem = self.m.memory
+        if self.m.drift_bits is not None:
+            self.events.append(("drift", repr(x.to_float(self.m.drift_bits))))
+        now = mem.read(STATE + 0x3D0, 8)
+        require(now - queued in (0, 1) and (now > queued) == (al == "vote"), f"{ident}: vote queueing")
+        if now > queued:
+            msg = OUTBUF + 0x178 * queued
+            require(mem.read(msg, 8) == NONE_TAG, f"{ident}: vote message tag")
+            vote = msg + 8
+            require(mem.bytes_at(vote + 0x48, 20) == SELF, f"{ident}: voter")
+            recipient = mem.bytes_at(msg + 0xB0, 20)
+            self.events.append(("vote", mem.read(vote + 0x30, 8), mem.read(vote + 0x38, 8),
+                                mem.read(vote + 0x40, 8), mem.bytes_at(vote, 32)[:1].hex(),
+                                "self" if recipient == SELF else "other" if recipient == OTHER
+                                else recipient.hex()))
+
+    def commit(self, ident):
+        """Run 0x2e157c0(state). Every exit ends with the vote 0x2e07a00 and the proposal attempt
+        0x2e13ea0 (0x2e16ba1, 0x2e16ba9); the al column holds the vote's exit (EXITS). Committed
+        blocks are queued (tag 0) before the vote runs, so its message, if any, is the last one."""
+        mem = self.m.memory
+        self.m.drift_bits = None
+        seen = self.m.seen
+        self.m.seen = set()
+        try:
+            self.m.run(COMMIT, {x.RDI: STATE})
+            require(VOTE in self.m.seen and 0x2E13EA0 in self.m.seen, f"{ident}: vote and proposal attempt")
+            al = classify(self.m.seen)
+        finally:
+            self.m.seen = seen | self.m.seen
+        now = mem.read(STATE + 0x3D0, 8)
+        self.record_vote(ident, al, now - 1 if al == "vote" else now)
+        return al
 
     def pending_view(self):
         mem = self.m.memory
@@ -703,7 +813,7 @@ class Trace:
     def step(self, ident, action, arg):
         mem = self.m.memory
         self.events = []
-        self.entry = {"vote": VOTE, "register": REGISTER}.get(action)
+        self.entry = {"vote": VOTE, "register": REGISTER, "commit": COMMIT}.get(action)
         al = "-"
         if action == "construct":
             self.construct(arg)
@@ -733,20 +843,7 @@ class Trace:
                     al = classify(self.m.seen)
                 finally:
                     reached, self.m.seen = self.m.seen, seen | self.m.seen
-                if self.m.drift_bits is not None:
-                    self.events.append(("drift", repr(x.to_float(self.m.drift_bits))))
-                now = mem.read(STATE + 0x3D0, 8)
-                require(now - queued in (0, 1) and (now > queued) == (al == "vote"), f"{ident}: vote queueing")
-                if now > queued:
-                    msg = OUTBUF + 0x178 * queued
-                    require(mem.read(msg, 8) == NONE_TAG, f"{ident}: vote message tag")
-                    vote = msg + 8
-                    require(mem.bytes_at(vote + 0x48, 20) == SELF, f"{ident}: voter")
-                    recipient = mem.bytes_at(msg + 0xB0, 20)
-                    self.events.append(("vote", mem.read(vote + 0x30, 8), mem.read(vote + 0x38, 8),
-                                        mem.read(vote + 0x40, 8), mem.bytes_at(vote, 32)[:1].hex(),
-                                        "self" if recipient == SELF else "other" if recipient == OTHER
-                                        else recipient.hex()))
+                self.record_vote(ident, al, queued)
             elif action == "clock":
                 for i, word in enumerate(arg):
                     mem.write(STATE + 0xB9C + 4 * i, 4, word)
@@ -754,6 +851,8 @@ class Trace:
                 al = self.register(*arg)
             elif action == "committed":
                 mem.write(STATE + COMMITTED, 8, arg)
+            elif action == "commit":
+                al = self.commit(ident)
             else:
                 raise Mismatch(f"action {action}")
             after = mem.bytes_at(STATE, STATE_SIZE)
@@ -766,10 +865,26 @@ class Trace:
                 covered = set(range(PENDING_HEADER[0], PENDING_HEADER[0] + PENDING_HEADER[1]))
             if action == "committed":
                 covered = set(range(COMMITTED, COMMITTED + 8))
+            if action == "commit":
+                # The vote's fields, the pending-map header, the committed round and the two
+                # times behind the interval histograms (+0xba8 last committed block time, +0xbb4
+                # last commit clock reading).
+                covered.update(range(PENDING_HEADER[0], PENDING_HEADER[0] + PENDING_HEADER[1]))
+                covered.update(range(COMMITTED, COMMITTED + 8))
+                covered.update(range(*COMMIT_TIMES))
             stray = [i for i in range(STATE_SIZE) if before[i] != after[i] and i not in covered]
             require(not stray, f"{ident}: untracked state writes at {[hex(i) for i in stray[:4]]}")
         require(mem.read(CELL_LOCK + 0x10, 1) == 0 and mem.read(METRIC_LOCK + 0x10, 1) == 0, f"{ident}: lock held")
         return self.row(ident, action, arg, al, before, after)
+
+    def out_tag(self, msg):
+        """Outbound message tag; a committed block (tag 0, queued by the commit through 0x2317460)
+        also names its block, the clone at +0x10 of the Arc at +8 that 0x4faffd0 built."""
+        mem = self.m.memory
+        tag = mem.read(msg, 8) - NICHE
+        if tag:
+            return str(tag)
+        return "0=" + self.fingerprints.get(self.fingerprint(mem.read(msg + 8, 8) + 0x10), "?")
 
     def row(self, ident, action, arg, al, before, after):
         mem = self.m.memory
@@ -782,7 +897,7 @@ class Trace:
         last_tc = mem.read(STATE + 0x838, 8)
         cell_tag, cell_round = mem.read(CELL_LOCK + 0x18, 8), mem.read(CELL_LOCK + 0x20, 8)
         out_len = rd(0x3D0)
-        out_tags = ",".join(str(mem.read(OUTBUF + 0x178 * i, 8) - NICHE) for i in range(out_len)) or "-"
+        out_tags = ",".join(self.out_tag(OUTBUF + 0x178 * i) for i in range(out_len)) or "-"
         effects = []
         for ev in self.events:
             effects.append(":".join(str(v) for v in ev))
@@ -985,7 +1100,44 @@ def trace_e():
     ]
 
 
-TRACES = (trace_a, trace_b, trace_c, trace_d, trace_e)
+def trace_f():
+    """Commits through 0x2e157c0 on the same persistent state as registrations, certificates and
+    votes. Commit steps run only in rounds this node does not lead, so 0x2e13ea0 returns after
+    its proposer query."""
+    return [
+        ("F00", "construct", LIMIT),
+        ("F01", "clock", t(100)),
+        ("F02", "commit", None),                                    # highest QC g0 is not pending
+        ("F03", "register", ("b1", 0, None, t(99, 900_000_000))),
+        ("F04", "qc", (1, "b1")),                                   # 1 -> 2
+        ("F05", "commit", None),                                    # b1's parent is the zero hash
+        ("F06", "register", ("b2", 1, "b1", t(100, 50_000_000))),
+        ("F07", "clock", t(100, 50_000_000)),
+        ("F08", "commit", None),                                    # nothing to commit; votes b2
+        ("F09", "qc", (2, "b2")),                                   # 2 -> 3
+        ("F10", "register", ("b3", 2, "b2", t(100, 100_000_000))),
+        ("F11", "qc", (3, "b3")),                                   # 3 -> 4
+        ("F12", "commit", None),                                    # two-chain b2 <- b3: commits b2, b1
+        ("F13", "commit", None),                                    # again: nothing new
+        ("F14", "register", ("b4", 3, "b3", t(100, 150_000_000))),
+        ("F15", "register", ("b5", 4, "b4", t(100, 200_000_000))),
+        ("F16", "qc", (4, "b4")),                                   # 4 -> 5
+        ("F17", "qc", (5, "b5")),                                   # 5 -> 6 (this node leads 6)
+        ("F18", "register", ("b6", 5, "b5", t(100, 250_000_000))),
+        ("F19", "qc", (6, "b6")),                                   # 6 -> 7
+        ("F20", "commit", None),                                    # commits b5, b4, b3; prunes below 5
+        ("F21", "register", ("b7", 6, "b6z", t(100, 300_000_000))), # its parent b6z was never seen
+        ("F22", "qc", (7, "b7")),                                   # 7 -> 8
+        ("F23", "commit", None),                                    # B = b7, its parent is missing
+        ("F24", "register", ("b8", 7, "b7", t(100, 350_000_000))),
+        ("F25", "register", ("b9", 8, "b8", t(100, 400_000_000))),
+        ("F26", "qc", (8, "b8")),                                   # 8 -> 9
+        ("F27", "qc", (9, "b9")),                                   # 9 -> 10
+        ("F28", "commit", None),                                    # chain b8, b7, then b6z is missing
+    ]
+
+
+TRACES = (trace_a, trace_b, trace_c, trace_d, trace_e, trace_f)
 COLUMNS = ("id", "step", "input", "al", "round", "voted", "highest", "replaced", "fifo", "certified",
            "flags", "counter", "last_tc", "timers", "min_vote", "cell", "outbound", "effects", "pending",
            "committed")
@@ -1034,6 +1186,12 @@ CONTROLS = [
     ("K20", 0x2E1F47C, "b001", "b000", "a displacement reports 0 at out+1"),
     ("K21", 0x2E1DB5F, "7469", "7569", "the pending-map duplicate search result read inverted"),
     ("K22", 0x2E1E1BF, "0f86", "0f82", "jbe->jb: a certified block in the committed round displaces"),
+    # Commit (trace F).
+    ("K23", 0x2E15D4A, "0f85", "0f84", "jne->je: the two-chain rule inverted"),
+    ("K24", 0x2E15E53, "0f86", "0f82", "jbe->jb: a parent at the committed round commits again"),
+    ("K25", 0x239AE03, "0f82", "0f86", "jb->jbe: pruning also removes the block at the committed round"),
+    ("K26", 0x2E165A1, "0f86", "0f82", "jbe->jb: the walk also commits the block at the committed round"),
+    ("K27", 0x2E15BB7, "0f84", "0f85", "je->jne: the zero-parent test inverted"),
 ]
 
 

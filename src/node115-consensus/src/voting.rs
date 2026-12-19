@@ -7,6 +7,7 @@
 
 pub mod batch_lookup;
 pub mod certified;
+pub mod commit_step;
 pub mod proposal_order;
 pub mod proposal_ring;
 mod proposal_time;
@@ -319,6 +320,10 @@ pub struct HotStuffVoteState {
     pub local_tx_sizes: BTreeMap<[u8; 32], u64>,
     /// Second collection at state+0x2a0, consulted only on a +0x280 miss.
     pub fallback_tx_sizes: BTreeMap<[u8; 32], u64>,
+    /// State+0xba8: the time of the last block the commit `0x2e157c0` committed (histogram 0x13).
+    pub last_committed_block_time: Option<PackedDateTime>,
+    /// State+0xbb4: the clock reading of the last commit (histogram 0x14).
+    pub last_commit_clock: Option<PackedDateTime>,
 }
 
 /// The vote queries the stake map before checking the timeout flag.

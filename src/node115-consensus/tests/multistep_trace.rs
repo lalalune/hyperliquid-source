@@ -1,8 +1,8 @@
 //! Replays the node #115 multi-step traces of RE-008-node115-consensus-multistep-trace
 //! through one `HotStuffVoteState` and one `RoundState` per trace. Every expected value
 //! comes from interpreting the target bytes of 0x2e08750, 0x2e1fe30, 0x2cacdb0 (with its
-//! map helpers), 0x2e19920, 0x2e154e0, the vote 0x2e07a00 and block registration 0x2e1da10
-//! (with their helpers) on one persistent state (see that packet's verify.py); this file only
+//! map helpers), 0x2e19920, 0x2e154e0, the vote 0x2e07a00, block registration 0x2e1da10 and
+//! the commit 0x2e157c0 (with their helpers) on one persistent state (see that packet's verify.py); this file only
 //! parses the retained trace.tsv. After every step the model
 //! state is compared with the emulated state, so a divergence at one step is reported there
 //! even when later steps would hide it.
@@ -12,6 +12,7 @@ use std::collections::BTreeMap;
 
 use node115_consensus::nested_certificate::sigmap::SigMap;
 use node115_consensus::round_progression::{CertifiedMark, PackedDateTime, packed_duration_since};
+use node115_consensus::voting::commit_step::{CommitOutcome, CommitReport};
 use node115_consensus::voting::register::RegisterBlockResult;
 use node115_consensus::voting::{AncestorChainOutcome, StoredQc, VoteMembership};
 use node115_consensus::{
@@ -28,6 +29,8 @@ const SELF: Address = [
     0x41, 0x42, 0x43, 0x44,
 ];
 const OTHER: Address = [0x61; 20];
+/// The `Utc::now` stub of verify.py (`on_utc`): 2026-12-16, second 777, nanosecond 0.
+const NOW: PackedDateTime = ((2026 << 13) | (350 << 4) | 0o12, 777, 0);
 
 /// The stub schedule of verify.py: this node leads every third round.
 #[derive(Default)]
@@ -242,12 +245,83 @@ fn construct(limit: u64) -> (HotStuffVoteState, RoundState) {
     (vote, rounds)
 }
 
-fn kind_tag(kind: OutboundMessageKind) -> &'static str {
+fn kind_tag(kind: OutboundMessageKind, labels: &BTreeMap<[u8; 32], String>) -> String {
     match kind {
-        OutboundMessageKind::Vote => "1",
-        OutboundMessageKind::LocalTimeout => "2",
-        OutboundMessageKind::LastTimeoutCertificate => "3",
+        OutboundMessageKind::Vote => "1".to_string(),
+        OutboundMessageKind::LocalTimeout => "2".to_string(),
+        OutboundMessageKind::LastTimeoutCertificate => "3".to_string(),
+        OutboundMessageKind::CommittedBlock(hash) => format!("0={}", labels[&hash]),
     }
+}
+
+/// Stub effects of one 0x2e157c0 run before its vote, in the order verify.py records them,
+/// from the model's report: requests (reason 0 for a missing certified block or parent, 2 for a
+/// missing ancestor after the lazy static read), the parent hash, the gauges and records, the
+/// pruning pass (one set drop, one justification drop per removed block, the record when any
+/// was removed), the jailed and stake queries of the old and new committed rounds, and the two
+/// interval histograms per committed block.
+fn commit_effects(
+    report: &CommitReport<()>,
+    committed_after: u64,
+    labels: &BTreeMap<[u8; 32], String>,
+) -> Vec<String> {
+    let prune = |out: &mut Vec<String>| {
+        out.push("drop_set".to_string());
+        out.extend(
+            report
+                .pruned
+                .iter()
+                .map(|_| "drop_justification".to_string()),
+        );
+        if !report.pruned.is_empty() {
+            out.push("liner:dropping_blocks".to_string());
+        }
+    };
+    let mut out = Vec::new();
+    match &report.outcome {
+        CommitOutcome::ZeroHighestQc
+        | CommitOutcome::GenesisParent
+        | CommitOutcome::NotConsecutive => {}
+        CommitOutcome::MissingCertifiedBlock(hash) | CommitOutcome::MissingParent(hash) => {
+            out.push(format!("request:0:{}", labels[hash]));
+        }
+        CommitOutcome::NotAboveCommitted { pruned } => {
+            out.push("hash:0".to_string());
+            if *pruned {
+                prune(&mut out);
+            }
+        }
+        CommitOutcome::MissingAncestor { missing, collected } => {
+            out.push("hash:0".to_string());
+            out.push("lazy".to_string());
+            out.push(format!("request:2:{}", labels[missing]));
+            for hash in collected {
+                out.push(format!("drop_committed:{}", labels[hash]));
+                out.push("drop_committed_txs".to_string());
+            }
+        }
+        CommitOutcome::Committed(blocks) => {
+            out.push("hash:0".to_string());
+            out.push(format!("gauge:0:{}", blocks.len()));
+            out.push("gauge:1:0".to_string());
+            out.push("gauge:2:0".to_string());
+            out.push("liner:committed".to_string());
+            out.push("liner:committed_block_sizes".to_string());
+            prune(&mut out);
+            assert!(report.previous_committed_round < committed_after);
+            for round in [report.previous_committed_round, committed_after] {
+                out.push(format!("jailed:{round}"));
+            }
+            for round in [report.previous_committed_round, committed_after] {
+                out.push(format!("stake:{round}"));
+            }
+            for (block, now) in &report.intervals {
+                out.push(format!("hist:19:{block:?}"));
+                out.push(format!("hist:20:{now:?}"));
+            }
+        }
+    }
+    out
 }
 
 /// Native effects of one round advance, in the order 0x2e19920 emits them, from the model's
@@ -357,7 +431,7 @@ fn highest(vote: &HotStuffVoteState) -> QcSummary {
 #[test]
 fn multistep_traces_match_node115() {
     let rows = table(TRACE);
-    assert_eq!(rows.len(), 189);
+    assert_eq!(rows.len(), 218);
     let mut state: Option<(HotStuffVoteState, RoundState)> = None;
     let mut labels: BTreeMap<[u8; 32], String> = BTreeMap::new();
     let mut checked = 0;
@@ -376,6 +450,7 @@ fn multistep_traces_match_node115() {
         let mut expected_effects: Vec<String> = Vec::new();
         if step == "construct" {
             state = Some(construct(num(row["input"].strip_prefix("limit=").unwrap())));
+            labels.insert(h("g0"), "g0".to_string());
         }
         let (vote, rounds) = state.as_mut().unwrap();
         let schedule = Schedule::default();
@@ -505,6 +580,35 @@ fn multistep_traces_match_node115() {
                 }
             }
             "committed" => vote.committed_round = num(row["input"]),
+            "commit" => {
+                // 0x2e157c0, then the vote it calls, then the proposal attempt 0x2e13ea0, which
+                // in these rounds (this node does not lead them) only asks for the proposer.
+                assert_ne!(
+                    rounds.round % 3,
+                    0,
+                    "{id}: commit in a round this node leads"
+                );
+                let stubs = VoteStubs {
+                    calls: RefCell::new(vec![]),
+                };
+                let before = rounds.clone();
+                let report = vote.commit_and_vote(rounds, &stubs, &stubs, NOW);
+                assert_eq!(row["al"], exit_of(&report.vote), "{id}: vote exit");
+                expected_effects = commit_effects(&report, vote.committed_round, &labels);
+                let voted =
+                    vote_effects(vote, &before, &report.vote, &stubs.calls.borrow(), &labels);
+                let tail = voted
+                    .iter()
+                    .position(|e| e.starts_with("drift:"))
+                    .unwrap_or(voted.len());
+                expected_effects.extend(voted[..tail].iter().cloned());
+                expected_effects.push(format!(
+                    "proposer:{}:{}",
+                    rounds.round,
+                    1000 + highest(vote).round
+                ));
+                expected_effects.extend(voted[tail..].iter().cloned());
+            }
             "vote" => {
                 let stubs = VoteStubs {
                     calls: RefCell::new(vec![]),
@@ -518,8 +622,10 @@ fn multistep_traces_match_node115() {
             other => panic!("{id}: step {other}"),
         }
         // The drift is compared by its f64 bits.
-        let (drift, rest): (Vec<&str>, Vec<&str>) =
-            effects.iter().copied().partition(|e| e.starts_with("drift:"));
+        let (drift, rest): (Vec<&str>, Vec<&str>) = effects
+            .iter()
+            .copied()
+            .partition(|e| e.starts_with("drift:"));
         let (expected_drift, expected_rest): (Vec<&str>, Vec<&str>) = expected_effects
             .iter()
             .map(String::as_str)
@@ -533,7 +639,11 @@ fn multistep_traces_match_node115() {
         }
         let position = |list: &[&str]| list.iter().position(|e| e.starts_with("drift:"));
         let expected_refs: Vec<&str> = expected_effects.iter().map(String::as_str).collect();
-        assert_eq!(position(&effects), position(&expected_refs), "{id}: drift position");
+        assert_eq!(
+            position(&effects),
+            position(&expected_refs),
+            "{id}: drift position"
+        );
 
         // Whole-state comparison after the step.
         assert_eq!(num(row["round"]), rounds.round, "{id}: round");
@@ -595,7 +705,11 @@ fn multistep_traces_match_node115() {
             CertifiedMark::Other => panic!("{id}: tag-0 cell never expected"),
         };
         assert_eq!(row["cell"], cell, "{id}: shared mark");
-        let outbound: Vec<&str> = rounds.outbound.iter().copied().map(kind_tag).collect();
+        let outbound: Vec<String> = rounds
+            .outbound
+            .iter()
+            .map(|kind| kind_tag(*kind, &labels))
+            .collect();
         let expected_outbound = if row["outbound"] == "-" {
             String::new()
         } else {
@@ -612,12 +726,20 @@ fn multistep_traces_match_node115() {
             .map(|b| format!("{}/{}", labels[&b.block_hash], b.block_round))
             .collect();
         let form = row["pending"].split_once(':').unwrap();
-        let expected_pending = if form.1 == "-" { String::new() } else { form.1.to_string() };
+        let expected_pending = if form.1 == "-" {
+            String::new()
+        } else {
+            form.1.to_string()
+        };
         assert_eq!(expected_pending, pending.join(","), "{id}: pending map");
-        assert_eq!(num(row["committed"]), vote.committed_round, "{id}: committed round");
+        assert_eq!(
+            num(row["committed"]),
+            vote.committed_round,
+            "{id}: committed round"
+        );
         checked += 1;
     }
-    assert_eq!(checked, 189);
+    assert_eq!(checked, 218);
 }
 
 /// Label of a hash among the labels a row names (highest QC or certified rows).

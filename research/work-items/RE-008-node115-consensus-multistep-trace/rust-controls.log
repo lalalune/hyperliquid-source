@@ -32,7 +32,7 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 == R8 a vote is not queued: exit 101
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: D04: outbound queue
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == R9 a round equal to the last voted round votes again: exit 101
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: D07: vote exit
@@ -40,11 +40,11 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 == R10 a clock equal to the earliest vote time is refused: exit 101
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: D07: vote exit
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == R11 the last candidate of the round is taken: exit 101
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: D32: vote exit
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R12 every QC advance moves the earliest vote time: exit 101
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: D10: min vote time
@@ -56,7 +56,7 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 == R14 a block in the committed round is stale: exit 101
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: E26: register result
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == R15 a duplicate hash is stored again: exit 101
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: E03: register result
@@ -80,5 +80,33 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 == R20 a missing ancestor refuses the block: exit 101
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: E22: register result
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== R21 the two-chain rule inverted (dropping it is not visible: every QC-justified chain is consecutive): exit 101
+test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: F12: effects
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== R22 a parent at the committed round commits again: exit 101
+test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: F13: effects
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== R23 pruning also removes the block at the committed round: exit 101
+test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: F12: pending map
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== R24 the walk also commits the block at the committed round: exit 101
+test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: F20: effects
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== R25 committed blocks are queued newest first: exit 101
+test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: F12: effects
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== R26 a missing ancestor ends the walk instead of aborting the commit: exit 101
+test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: F28: effects
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== R27 the interval histograms keep the first block time: exit 101
+test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: F20: effects
 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 OK
