@@ -110,6 +110,12 @@ impl IpSemaphore {
     }
 
     pub fn try_acquire(&self, ip: IpAddr) -> Result<IpSemaphorePermit, SemaphoreError> {
+        // Key the per-IP registry on the canonical spelling, as the rate
+        // limiter does: an IPv4-mapped IPv6 client (`::ffff:203.0.113.7`)
+        // is the same client as `203.0.113.7`, so keying on the raw
+        // `IpAddr` would give it a second per-IP bucket and twice the
+        // per-IP permit limit by alternating spellings.
+        let ip = crate::rate_limiter::canonical_rate_limit_ip(ip);
         let (global, local) = self.0.acquire(&ip, |e, local| match e {
             TryAcquireError::Closed => SemaphoreError::Closed,
             TryAcquireError::NoPermits if local => SemaphoreError::IpExhausted,
@@ -124,7 +130,8 @@ impl IpSemaphore {
     /// Preserve the native two-way error and the two independent owned permits.
     #[cfg(feature = "tokio-permits")]
     pub fn try_acquire_owned(&self, ip: &IpAddr) -> Result<Pair, TryAcquireError> {
-        self.0.try_acquire_owned(ip)
+        let ip = crate::rate_limiter::canonical_rate_limit_ip(*ip);
+        self.0.try_acquire_owned(&ip)
     }
 
     pub fn close(&self) {
@@ -136,6 +143,7 @@ impl IpSemaphore {
     }
 
     pub fn ip_in_use(&self, ip: IpAddr) -> usize {
+        let ip = crate::rate_limiter::canonical_rate_limit_ip(ip);
         let state = self.0.per_ip_semaphore_map.lock_registry();
         state
             .map
@@ -401,7 +409,11 @@ impl Cadence {
     pub(crate) fn tick(&mut self, now: Sample) -> bool {
         let due = match self.last {
             None => true,
-            Some(_) => passed(now, self.interval, self.last.unwrap()),
+            // A clock step backwards leaves `last` in the future, so the
+            // deadline comparison stays false until wall time catches up
+            // and the periodic check stalls for the whole step. Treat a
+            // sample earlier than the stored one as due and re-anchor.
+            Some(last) => now < last || passed(now, self.interval, last),
         };
         if due {
             self.last = Some(now);
@@ -498,4 +510,22 @@ fn pool_has_native_profile_and_sampling_flag() {
     assert_eq!(offset_of!(PerIp, lock) + 8, 0x50);
     assert_eq!(offset_of!(PerIp, profile.sample_timing) + 8, 0x318);
     assert_eq!(size_of::<Pool>(), 0x320);
+}
+
+#[cfg(test)]
+mod canonical_ip_tests {
+    use super::*;
+
+    #[test]
+    fn ipv4_mapped_spelling_shares_the_per_ip_bucket() {
+        let sem = IpSemaphore::new("test", 10, 1);
+        let v4: IpAddr = "203.0.113.7".parse().unwrap();
+        let mapped: IpAddr = "::ffff:203.0.113.7".parse().unwrap();
+        let _permit = sem.try_acquire(v4).unwrap();
+        assert_eq!(
+            sem.try_acquire(mapped).unwrap_err(),
+            SemaphoreError::IpExhausted
+        );
+        assert_eq!(sem.ip_in_use(mapped), 1);
+    }
 }
