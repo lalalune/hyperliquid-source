@@ -17,11 +17,20 @@ install(lb) resolves them as
                             hand-written HUF_decompress4X*_fast_asm_loop) the distance to the next
                             symbol or FDE start; no symbol at the address -> different
 
-Every other kind keeps the original rule. The imported module is patched in place; linked_bodies.py and
-its records.json stay unchanged. Like the original rules, these only keep or remove pairs.
+Every other kind keeps the original rule.
+
+With constants='full', a .rodata operand that is not a jump table must also agree over its whole extent,
+not only its first 4 bytes: from the address to the next .rodata address that our file references (a
+RIP-relative operand of any FDE body or a RELATIVE relocation), at least 4 and at most CAP bytes. That
+rule is never looser than the original one. constants='prefix' keeps the original 4-byte rule.
+
+The imported module is patched in place; linked_bodies.py and its records.json stay unchanged. Like the
+original rules, these only keep or remove pairs.
 """
 import bisect
 import struct
+
+CAP = 4096
 
 
 def fde_host(elf, va):
@@ -59,8 +68,37 @@ def sized_symbols(elf):
     return sizes
 
 
-def install(lb):
-    original_names, original_same = lb.Elf.names, lb.same_reference
+def rodata_bounds(lb, elf):
+    """Sorted .rodata addresses that elf references, plus the end of .rodata."""
+    bounds = elf.__dict__.get('_rodata_bounds')
+    if bounds is None:
+        from capstone import CS_ARCH_X86, CS_MODE_64, Cs
+        md = Cs(CS_ARCH_X86, CS_MODE_64)
+        md.detail = True
+        found = {value for kind, value in elf.slot.values() if kind == 'address' and elf.section_of(value) == '.rodata'}
+        for start in elf.fdes:
+            body = elf.body(start)
+            try:
+                fields = lb.operands(md, body, start)
+            except ValueError:
+                continue
+            for at, end in fields:
+                va = start + end + struct.unpack_from('<i', body, at)[0]
+                if elf.section_of(va) == '.rodata':
+                    found.add(va)
+        addr, _, size = elf.sections['.rodata']
+        bounds = elf._rodata_bounds = sorted(found | {addr + size})
+    return bounds
+
+
+def constant_extent(lb, elf, va):
+    bounds = rodata_bounds(lb, elf)
+    i = bisect.bisect_right(bounds, va)
+    return max(4, min(bounds[i] - va, CAP))
+
+
+def install(lb, constants='full'):
+    original_names, original_same, original_constant = lb.Elf.names, lb.same_reference, lb.same_constant
 
     def names(self, va):
         found = original_names(self, va)
@@ -83,6 +121,18 @@ def install(lb):
             return bool(size) and a[1].bytes_at(a[2], size) == b[1].bytes_at(b[2], size)
         return original_same(a, b, pairs)
 
+    def same_constant(ours, a, va, target, b, vb):
+        if not original_constant(ours, a, va, target, b, vb):
+            return False
+        if ours.section_of(va) != '.rodata' or lb.jump_table(ours, a, va):
+            return True
+        size = constant_extent(lb, ours, va)
+        return ours.bytes_at(va, size) == target.bytes_at(vb, size)
+
     lb.Elf.names = names
     lb.same_reference = same_reference
+    if constants == 'full':
+        lb.same_constant = same_constant
+    elif constants != 'prefix':
+        raise ValueError(constants)
     return lb

@@ -3,13 +3,16 @@
 
 Uses that packet's linked_bodies.py unchanged (imported, not copied) and keeps its records.json
 untouched; this packet's own records.json holds the new run. Code addresses that the original
-names 'unresolved' are resolved by resolve.py (inside another FDE, or an FDE-less symbol), unless
---original is given.
+names 'unresolved' are resolved by resolve.py (inside another FDE, or an FDE-less symbol), and .rodata
+constants are compared over their whole extent, unless --original is given (--prefix-constants keeps only
+the original 4-byte constant rule).
 
   rerun.py --run LABEL=ELF [...]   measure built executables, rewrite this packet's records.json
   rerun.py --controls ELF          self-match must lose 0 bodies; with --original it loses some;
                                    flipping one byte of an FDE-less symbol and of an 'inside' host
-                                   must lose exactly the bodies that reach them
+                                   must lose exactly the bodies that reach them; flipping byte 4 of a
+                                   .rodata string must lose its referrers with full constants and
+                                   nothing with the 4-byte rule
   rerun.py                         replay this packet's recorded first-party hits on #115 and
                                    print the comparison with the original packet's release run
 """
@@ -25,7 +28,7 @@ HERE = Path(__file__).resolve().parent
 ORIGINAL = HERE.parent / 'RE-002-node115-integrated-node-linked-bodies'
 
 
-def load_tool(original=False):
+def load_tool(original=False, constants='full'):
     spec = importlib.util.spec_from_file_location('linked_bodies', ORIGINAL / 'linked_bodies.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -33,7 +36,8 @@ def load_tool(original=False):
         spec = importlib.util.spec_from_file_location('resolve', HERE / 'resolve.py')
         resolve = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(resolve)
-        resolve.install(module)
+        resolve.install(module, constants)
+        module.resolve = resolve
     return module
 
 
@@ -112,6 +116,31 @@ def controls(path):
         failures += not ok
         print(f'control flip {label} {va:#x}: {len(got)} lost, {len(want)} expected, '
               f'{"ok" if ok else "MISMATCH"}')
+    failures += constant_control(path, back, fields)
+    return failures
+
+
+def constant_control(path, back, fields):
+    full = load_tool()
+    one = full.Elf(path)
+    direct = collections.defaultdict(set)
+    for a, found in fields.items():
+        body = one.body(a)
+        for at, end in found:
+            va = a + end + struct.unpack_from('<i', body, at)[0]
+            if one.section_of(va) == '.rodata':
+                direct[va].add(a)
+    usable = [va for va in direct if not any(full.jump_table(one, a, va) for a in direct[va])
+              and full.resolve.constant_extent(full, one, va) >= 8 and one.bytes_at(va, 8).isascii()]
+    va = max(usable, key=lambda v: (len(direct[v]), -v))
+    want = set(direct[va]).union(*(closure(back, a) for a in direct[va]))
+    failures = 0
+    for label, lb in (('full', full), ('prefix', load_tool(constants='prefix'))):
+        got, _ = self_lost(lb, lb.Elf(path), flipped(lb, path, va + 4))
+        expect = want if label == 'full' else set()
+        failures += got != expect
+        print(f'control flip byte 4 of .rodata {va:#x} {one.bytes_at(va, 8)!r} ({len(direct[va])} direct referrers), '
+              f'{label} constants: {len(got)} lost, {len(expect)} expected, {"ok" if got == expect else "MISMATCH"}')
     return failures
 
 
@@ -120,15 +149,17 @@ def main():
     ap.add_argument('--run', nargs='+', metavar='LABEL=ELF')
     ap.add_argument('--controls', metavar='ELF')
     ap.add_argument('--original', action='store_true', help='use the unpatched resolution of linked_bodies.py')
+    ap.add_argument('--prefix-constants', action='store_true', help='resolve.py, but the original 4-byte constant rule')
     args = ap.parse_args()
     if args.controls:
         return controls(args.controls)
-    lb = load_tool(args.original)
+    constants = 'prefix' if args.prefix_constants else 'full'
+    lb = load_tool(args.original, constants)
     records = HERE / 'records.json'
     if args.run:
         runs = {label: lb.measure(path) for label, path in (item.split('=', 1) for item in args.run)}
         doc = {'schema_version': 2, 'target_sha256': lb.TARGET_SHA256, 'small_below': lb.SMALL,
-               'resolution': 'original' if args.original else 'resolve.py', 'runs': runs}
+               'resolution': 'original' if args.original else f'resolve.py, {constants} constants', 'runs': runs}
         records.write_text(json.dumps(doc, indent=1) + '\n')
     doc = json.loads(records.read_text())
     print(f'{lb.check(doc, lb.Elf(lb.TARGET))} recorded first-party body placements replayed on #115')

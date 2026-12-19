@@ -6,10 +6,11 @@
   first commit, which touches no source; `src/` tree `67bb30b9e098`). The first run of this packet used `662ff9571f`. The original measurement is
   [RE-002-node115-integrated-node-linked-bodies](../RE-002-node115-integrated-node-linked-bodies/README.md) at `f6cb654a5`
 - Claim status: observation. The self-match control passes again with `resolve.py` (0 of 20,615 bodies lost), so the figures
-  below are what the method's rules give, not lower bounds caused by unresolved addresses
+  below are what the method's rules give, not lower bounds caused by unresolved addresses. `.rodata` constants are now compared
+  over their whole extent, not only their first 4 bytes
 - Scope included and excluded: the release and ThinLTO builds of `src/hl-node`. This packet imports `linked_bodies.py` from the
   original packet unchanged and leaves that packet's `records.json` untouched. `resolve.py` replaces its handling of code addresses
-  that are not FDE starts (below). It requests no gate and no byte windows.
+  that are not FDE starts and adds a full-extent `.rodata` constant check (below). It requests no gate and no byte windows.
 
 ## Result
 
@@ -18,10 +19,11 @@
 | Functions | 1,451 | 2,045 | 2,639 | 1,325 | 1,876 | 2,305 |
 | Bytes | 1,179,928 | 1,834,237 | 2,058,920 | 1,204,124 | 1,918,486 | 2,133,113 |
 | Equal outside address operands | 19 (5,836 B) | 26 (6,919 B) | 174 (62,944 B) | 29 (7,508 B) | 44 (10,042 B) | 153 (63,649 B) |
-| ... and references correspond | 4 (2,403 B) | 6 (2,677 B) | 15 (4,493 B) | 8 (2,608 B) | 9 (2,714 B) | 18 (4,530 B) |
-| Registered first-party windows reached (consistent) | 4 of 12,103 | 14 of 23,121 | 31 of 23,344 | 546 of 12,103 | 529 of 23,121 | 1,104 of 23,344 |
+| ... and references correspond | 4 (2,403 B) | 6 (2,677 B) | 15 (4,493 B) | 8 (2,608 B) | 9 (2,714 B) | 17 (4,486 B) |
+| Registered first-party windows reached (consistent) | 4 of 12,103 | 14 of 23,121 | 31 of 23,379 | 546 of 12,103 | 529 of 23,121 | 413 of 23,379 |
 
-The `662ff9571f` column was measured with the original resolution while its self-match control failed. "Now" uses `resolve.py`.
+The `662ff9571f` column was measured with the original resolution while its self-match control failed. "Now" uses `resolve.py`
+with full constants, against the registry at `400efa4399`.
 
 The 15 release functions whose references correspond reach 24 #115 FDEs (several occur twice in #115). Every one of them is the
 start of a registered window: action-wire 15 (the `node115_alt_trading_action_deserialize` field visitors of SettleOutcomeArgs,
@@ -32,15 +34,17 @@ constants 1 (`Chain` Display `0x1778c60`). Observations only, not corrected here
 
 - Our `action_dispatch::checks::keys::address` (825 B) has the bytes and references of `0x4200a50`, whose window label says
   "special_keys handler". Our gossip-config field visitor matches `0x5473200`, labelled `visit_bytes`.
-- `Chain` Display `0x1778c60`: the method compares only the first 4 bytes of a `.rodata` constant, and the original packet removed
-  a similar match at `0x5aabaf0` because it printed another enum's names. This one is not verified past that check.
-- ThinLTO adds `LimitedWriter::write_str` `0x14cd3b0`, `bincode_fork::error::IntegerType` Debug `0x1609a40` and a 44-byte
-  `RocksDbShard` Debug that equals four rust-std windows (a generic body, not first-party code).
+- `Chain` Display `0x1778c60` is confirmed past the 4-byte check. The original packet removed a similar match at `0x5aabaf0`
+  because it printed another enum's names. Here both files jump through a table indexed by the tag byte. They pass
+  `(ptr, len)` = `Local`/5, `Sandbox`/7, `Testnet`/7, `Mainnet`/7. The strings are laid out identically, at
+  `0x482133 +0/+5/+0xc/+0x13` in #115 and `0x270950` plus the same offsets in ours.
+- ThinLTO adds `LimitedWriter::write_str` `0x14cd3b0` and `bincode_fork::error::IntegerType` Debug `0x1609a40`. Its 44-byte
+  `RocksDbShard` Debug matched four rust-std windows by the 4-byte rule. The full constant check removes it, so 18 becomes 17.
 
 The linked node now has 2,639 first-party functions, and 0.6% of them (15) carry #115 bytes with corresponding references. The
 issue's point still holds: the byte windows describe packet builds, not the node that would be delivered.
 
-All 347 recorded first-party placements replay on #115 (`rerun.py` with no arguments).
+All 344 recorded first-party placements replay on #115 (`rerun.py` with no arguments).
 
 ## The self-match control, and the fix
 
@@ -72,7 +76,32 @@ The expected sets in the flip controls are computed from the operand graph, inde
 
 Against #115 the fix changes no first-party figure: `first_party_hits` are identical with either resolution. It raises the
 library and native counts (release consistent: library 4,416 to 4,896, native 3,632 to 3,827 functions; registered dependency
-windows reached 9,415 to 10,090), because those bodies call into rocksdb and zstd. `offline.log` has both.
+windows reached 9,415 to 10,090), because those bodies call into rocksdb and zstd. Both runs used the 4-byte constant rule and
+the registry at `cc5c7fb130`. `offline.log` has both.
+
+## Full-extent constants
+
+`linked_bodies.same_constant` accepts a `.rodata` operand when its first 4 bytes agree. With `constants='full'` (the default in
+`rerun.py`), `resolve.py` also requires the bytes to agree from the address to the next `.rodata` address our file references. That
+is any RIP-relative operand of an FDE body or a RELATIVE relocation, giving 13,342 boundaries in the release build. The
+comparison covers at least 4 and at most 4,096 bytes. Jump tables keep the original offset rule. This rule only adds a
+condition, so it can only remove pairs.
+
+| Same builds, same registry | Prefix (4 bytes) | Full extent |
+| --- | ---: | ---: |
+| Release first-party consistent | 15 | 15 |
+| Release library + native consistent | 8,723 | 8,716 |
+| Release registered dependency windows reached | 10,091 | 10,081 |
+| ThinLTO first-party consistent | 18 | 17 |
+| ThinLTO library + native consistent | 9,265 | 9,201 |
+| ThinLTO registered first-party windows reached | 1,104 | 413 |
+
+The ThinLTO drop from 1,104 to 413 windows comes mainly from 55 small library bodies. Each one paired with many #115 windows
+whose string constants share only their first 4 bytes.
+
+Control (`rerun.py --controls`): one byte is flipped at offset 4 of the `.rodata` string `0xff383` (`basic_st...`, 297 direct
+referrers in the release build). With full constants, self-match then loses exactly those referrers plus everything that reaches
+them: 1,344 = 1,344. With the 4-byte rule it loses 0.
 
 ## Reproduce
 
@@ -91,5 +120,7 @@ checkout path, so they are recorded in `offline.log` and `records.json`, not pin
 
 ## Next step
 
-Read the `.rodata` constants that `same_constant` compares by their first 4 bytes in full (string length from the referencing
-instruction or the next reference), so matches like `Chain` Display can be confirmed or removed.
+References into `.data.rel.ro`, `.data`, `.bss` and other non-`.rodata` data (vtables, panic `Location` records, statics) still
+compare only the section name. Compare them through their relocations: each RELATIVE slot must name a corresponding function
+pair or an equal constant. This is needed before any of these pairs can count as full-body equality rather than equality of
+code and constants.
