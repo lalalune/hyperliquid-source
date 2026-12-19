@@ -9,9 +9,10 @@ use action_wire::Address;
 use action_wire::user::orders::{Modification, OrderId};
 use exchange::action_dispatch::accounts::AccountState;
 use exchange::action_dispatch::selection::{ActionView, DispatchError, SelectorState};
+use exchange::perp_modify::{ModifyTarget, PerpModifyError};
 use exchange::perp_pretrade::PerpPretrade;
 use exchange::placement::PlacementRequest;
-use exchange::trading::{OrderError, PreparedType};
+use exchange::trading::OrderError;
 
 use crate::perp_ledger::{self, PerpLedger};
 use crate::trades::Venue;
@@ -21,16 +22,10 @@ use crate::usd;
 const BATCH_MODIFY: u64 = 0x86 + 2;
 const MODIFY: u64 = 0x86 + 12;
 
-const TAG_NOT_FOUND: u16 = 0x3b;
-const TAG_NOT_ALLOWED: u16 = 0x3c;
 /// Takes the place of `TAG_MARKET` if the new order is not placed.
 const TAG_NOT_PLACED: u16 = 0x3d;
 const TAG_NO_MARKET: u16 = 0x64;
 const TAG_MARKET: u16 = 0xc8;
-
-/// Times in force in the 56-byte row.
-const ALO: u8 = 0;
-const GTC: u8 = 2;
 
 #[derive(Debug)]
 pub(crate) struct Request {
@@ -143,36 +138,22 @@ fn replace(
         Err(error) => return Ok(Err(error)),
     };
 
-    // `0x58f9900` looks in the book of the new order only.
-    let book = venue.perp_books.get(&order.asset);
-    let old = book.and_then(|book| match id {
-        OrderId::Numeric(oid) => book.get_order(oid).filter(|old| old.user == user),
-        OrderId::Client(cloid) => book.get_order_by_cloid(&user, cloid),
-    });
-    match old {
-        None if always => {}
-        None => return Ok(Err(OrderError::Status(TAG_NOT_FOUND))),
-        Some(old) => {
-            if old.parent_oid.is_some() || old.peer_oid.is_some() || !old.child_oids.is_empty() {
-                return Err("modifying a linked order is not implemented".into());
-            }
-            if old.builder.is_some() {
-                return Err("builder fees on orders are not implemented".into());
-            }
-            if old.reduce_only != order.reduce_only || old.side != order.side {
-                return Ok(Err(OrderError::Status(TAG_NOT_ALLOWED)));
-            }
-            if !always {
-                // The table at `0x936eb8`. The new order must not trade.
-                order.order_type = match order.order_type {
-                    PreparedType::Limit(ALO | GTC) => PreparedType::Limit(ALO),
-                    _ => return Ok(Err(OrderError::Status(TAG_NOT_ALLOWED))),
-                };
-            }
-            let (asset, oid) = (order.asset.0 as u32, old.oid);
+    // `0x58f9900` looks in the book of the new order only. The rules are those
+    // of `Exchange::perp_modify_target`, compared with whole calls of
+    // `0x555d440` in RE-006-i3915-modify-whole-call.
+    let target = match id {
+        OrderId::Numeric(oid) => ModifyTarget::Oid(oid),
+        OrderId::Client(cloid) => ModifyTarget::Client(cloid),
+    };
+    match venue.perp_modify_target(&user, target, &mut order, always) {
+        Ok(None) => {}
+        Ok(Some(oid)) => {
+            let asset = order.asset.0 as u32;
             perp_ledger::cancel(venue, &user, asset, OrderId::Numeric(oid))?
                 .map_err(|error| format!("order not removed: {error:?}"))?;
         }
+        Err(PerpModifyError::Unsupported(what)) => return Err(what.into()),
+        Err(error) => return Ok(Err(OrderError::Status(error.status().expect("a tag")))),
     }
 
     // Straight to `0x5591630`: unlike an `order`, this is not counted and does

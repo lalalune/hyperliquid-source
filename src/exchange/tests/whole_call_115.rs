@@ -18,6 +18,7 @@ use exchange::{
         OrderDescription,
     },
     perp_match_entry::MatchBands,
+    perp_modify::{ModifyTarget, PerpModifyError},
     perp_order_ids::PerpInsertion,
     perp_pretrade::PerpPretrade,
     perp_remainder::{PerpDisposition, PerpExecutionContext},
@@ -32,6 +33,9 @@ use exchange::{
 use std::fmt::Write;
 
 const VECTORS: &str = include_str!("data/whole_call_115.tsv");
+/// Whole calls of `modify` (0x555d440) from
+/// `research/work-items/RE-006-i3915-modify-whole-call/verify.py`.
+const MODIFY_VECTORS: &str = include_str!("data/modify_call_115.tsv");
 const ASSET: PerpAsset = PerpAsset(0);
 const EPOCH_DAY: u32 = 0xf6401a;
 
@@ -232,6 +236,29 @@ impl Replay {
                 return vec![];
             }
             "cancel" => self.cancel(user(f[1]), int(2)),
+            "modify" => {
+                let cloid = |text: &str| -> [u8; 16] {
+                    std::array::from_fn(|i| u8::from_str_radix(&text[2 * i..2 * i + 2], 16).unwrap())
+                };
+                let target = match f[2].strip_prefix("c:") {
+                    Some(text) => ModifyTarget::Client(cloid(text)),
+                    None => ModifyTarget::Oid(int(2)),
+                };
+                // The 56-byte order lane: prices in units of 10^-8, sizes of
+                // 10^-8 coins (`perp_ledger::row` in src/hl-node).
+                let mut row = [0u8; 56];
+                row[0] = int(6) as u8;
+                row[9] = 2;
+                row[16..24].copy_from_slice(&(int(4) * 10_000).to_le_bytes());
+                row[24..32].copy_from_slice(&(int(5) * 1_000_000).to_le_bytes());
+                if f[8] != "-" {
+                    row[36] = 1;
+                    row[37..53].copy_from_slice(&cloid(f[8]));
+                }
+                row[53] = u8::from(int(3) == 0);
+                row[54] = int(7) as u8;
+                self.modify(user(f[1]), target, &row, int(9) != 0)
+            }
             "place" => {
                 let order = PreparedOrder {
                     asset: ASSET,
@@ -298,6 +325,46 @@ impl Replay {
             }
             Err(e) => vec![format!("rust error {e:?}")],
         }
+    }
+
+    fn modify(&mut self, who: Address, target: ModifyTarget, row: &[u8; 56], always: bool) -> Vec<String> {
+        self.context.user = who;
+        let inputs = PerpPretrade {
+            context: &self.context,
+            priority_alo: self.priority_alo,
+            risk_flag: false,
+        };
+        let execution = PerpExecutionContext {
+            accounts: &mut self.accounts,
+            mode: 0,
+            maker_builders: &Default::default(),
+        };
+        let result = self.ex.modify_perp_limit(
+            target,
+            row,
+            always,
+            inputs,
+            execution,
+            &mut NoopOverflowSink,
+            |e| panic!("{e:?}"),
+        );
+        let line = match result {
+            Ok(_) => "reply modify 0x1a2".to_owned(),
+            Err(e) => match (e.status(), &e) {
+                (Some(tag), PerpModifyError::NotPlaced(inner)) => {
+                    let payload = match *inner {
+                        OrderError::Market { reason, .. } => (reason ^ (1 << 63)).to_string(),
+                        OrderError::PerpMinimum { limit_bits, .. } => format!("1 {limit_bits:016x}"),
+                        OrderError::PostOnlyCross { bid_bits, .. } => format!("6 {bid_bits:016x}"),
+                        other => format!("rust {other:?}"),
+                    };
+                    format!("reply modify {tag:#x} {payload}")
+                }
+                (Some(tag), _) => format!("reply modify {tag:#x}"),
+                (None, _) => format!("rust error {e:?}"),
+            },
+        };
+        vec![line]
     }
 
     fn describe(
@@ -668,6 +735,46 @@ fn differences(vectors: &str) -> (usize, Vec<String>) {
         }
     }
     (operations, failed)
+}
+
+#[test]
+fn rust_modify_matches_target_call_for_call() {
+    let (operations, failed) = differences(MODIFY_VECTORS);
+    assert!(operations > 0);
+    assert!(
+        failed.is_empty(),
+        "{} of {operations} operations differ\n{}",
+        failed.len(),
+        failed.join("\n")
+    );
+}
+
+/// Each edit of a committed modify line must make its operation differ.
+#[test]
+fn edited_modify_vectors_are_detected() {
+    let edits: [(&str, &str, &str); 4] = [
+        // GTC becomes ALO: the TIF field of the new order.
+        ("level 1 50010 900 1 101,A,900,900,0,-,0,", ",0,-,0,", ",0,-,2,"),
+        // Not found, and the placement's reason inside 0x3d.
+        ("reply modify 0x3b", "0x3b", "0x3c"),
+        ("reply modify 0x3d 6", " 6", " 8"),
+        // The removed order's slot is gone from the book.
+        ("book 103 0 1000", "103", "102"),
+    ];
+    for (line, from, to) in edits {
+        let row = MODIFY_VECTORS
+            .lines()
+            .position(|l| l.starts_with(line))
+            .expect(line);
+        let edited: Vec<String> = MODIFY_VECTORS
+            .lines()
+            .enumerate()
+            .map(|(i, l)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() })
+            .collect();
+        assert_ne!(edited[row], MODIFY_VECTORS.lines().nth(row).unwrap(), "{line}");
+        let (_, failed) = differences(&(edited.join("\n") + "\n"));
+        assert_eq!(failed.len(), 1, "{line}: {failed:?}");
+    }
 }
 
 #[test]
