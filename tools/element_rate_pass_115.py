@@ -140,13 +140,19 @@ def make_obj(f88=0, f90=0, f98=0, fa0=0, count=0, groups=None):
 
 
 def _element_value(element, field):
-    if not isinstance(element, dict) or field not in element:
+    # Exact dict only: a dict subclass can lie through
+    # __getitem__ about the qword fields read and swallow the
+    # +0x78 store through __setitem__, so the pass would report
+    # a rate for an element it never actually updated.
+    if type(element) is not dict or field not in element:
         raise ElementRatePassError("missing element field: %s" % field)
     return _u64(element[field], field)
 
 
 def _obj_field(obj, field):
-    if not isinstance(obj, dict) or field not in obj:
+    # Exact dict only, as for elements: a subclass __getitem__
+    # can feed the pass rate/count/groups values it never held.
+    if type(obj) is not dict or field not in obj:
         raise ElementRatePassError("missing object field: %s" % field)
     return obj[field]
 
@@ -171,7 +177,7 @@ def apply_element_rate_pass(obj):
         # so the groups field is not required on this arm.
         return rate
     groups = _obj_field(obj, "groups")
-    if not isinstance(groups, (list, tuple)):
+    if type(groups) not in (list, tuple):
         raise ElementRatePassError("groups is not a sequence of groups")
     if len(groups) < count:
         raise ElementRatePassError(
@@ -183,7 +189,7 @@ def apply_element_rate_pass(obj):
     # native loop, so its other fields stay unread here too.
     pending = []
     for group in groups[:count]:
-        if not isinstance(group, (list, tuple)):
+        if type(group) not in (list, tuple):
             raise ElementRatePassError(
                 "group is not an element sequence")
         for element in group:
