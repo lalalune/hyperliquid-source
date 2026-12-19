@@ -1,0 +1,16 @@
+[package]
+name = "openssl_ssl_error_drop"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+openssl = "=0.10.73"
+openssl-sys = "=0.9.118"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

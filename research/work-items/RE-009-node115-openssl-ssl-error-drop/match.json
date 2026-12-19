@@ -1,0 +1,39 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "name": "drop_in_place::<openssl::ssl::error::Error>",
+   "section": ".text._ZN4core3ptr47drop_in_place$LT$openssl..ssl..error..Error$GT$",
+   "start": 36744864,
+   "end": 36744902,
+   "bytes": 38,
+   "source_offset": 0,
+   "source_body_sha256": "758bdf7f33b06a208289bfcf46ab7c952961af4488956c818c477b67be97e3ee",
+   "target_body_sha256": "b62663b57ed5bd2c54751d7b7bd098b328e15442bb7198a8b0da09ccfd921c35",
+   "raw_equal_bytes": 30,
+   "masked_bytes": 8,
+   "unmasked_equal": true,
+   "relocations_bound": 2,
+   "relocations": [
+    {
+     "offset": 28,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h02f806e5e04d232bE",
+     "destination": "0x2308f50",
+     "bound": true,
+     "resolution": "registered window node115-w20-unattributed-a-2308f50"
+    },
+    {
+     "offset": 34,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr47drop_in_place$LT$openssl..error..ErrorStack$GT$17h9a2491c78e6e484bE",
+     "destination": "0x230adf0",
+     "bound": true,
+     "resolution": "registered window node115-w20-unattributed-a-230adf0"
+    }
+   ]
+  }
+ ]
+}
