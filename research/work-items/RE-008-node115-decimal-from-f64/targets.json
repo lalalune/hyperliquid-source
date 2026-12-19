@@ -1,0 +1,20 @@
+{
+ "identified_callees": {
+  "0x42320d0": {
+   "symbol": "drop_in_place.LT.err..Status.GT.",
+   "why": "drop glue of the shared error; #115 body registered as node115-i3925-error-drop-42320d0 (RE-001-i3925-vaults-error-drop); the harness Status is a layout stand-in, so its drop body differs"
+  }
+ },
+ "codegen_units": [
+  16
+ ],
+ "windows": [
+  {
+   "start": "0x4303f20",
+   "codegen_units": 16,
+   "component": "assets",
+   "symbol": "3err16decimal_from_f64",
+   "label": "Decimal::from_f64(value).ok_or(shared error 176) as its own function, called through a GOT slot from 9 assets sites (0x4303f20)"
+  }
+ ]
+}

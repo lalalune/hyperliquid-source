@@ -1,0 +1,29 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ objdump -d -Mintel artifacts/node/115/hl-node | grep "# 64e7ce8 " | awk "{print \$1}"   (call sites through the GOT slot 0x64e7ce8 that holds 0x4303f20)
+2c53387:
+2c5e3a2:
+2c5e58a:
+55c3cd7:
+55c44f7:
+55d7f02:
+55d80ea:
+55d9702:
+55d98ea:
+$ python3 -B verify.py --write
+0x4303f20..0x4304055 309 B Decimal::from_f64(value).ok_or(shared error 176) as its own function, called through a GOT slot from 9 assets sites (0x4303f20): 293/293 non-relocation bytes equal, 4 relocations bound (1 by identified callee)
+    +171 0x5c43c60 body equal to _ZN12rust_decimal7decimal16base2_to_decimal
+    +211 constant 8 B equal
+    +222 constant 4 B equal
+    +269 0x42320d0 identified callee _ZN4core3ptr32drop_in_place$LT$err..Status$GT$ [body differs; drop glue of the shared error; #115 body registered as node115-i3925-error-drop-42320d0 (RE-001-i3925-vaults-error-drop); the harness Status is a layout stand-in, so its drop body differs]
+PASS 1 windows, 309 B; 0 rejected
+exit 0
+$ python3 -B verify.py --two-builds
+16 units, two builds: 1451 named functions identical
+0x4303f20..0x4304055 309 B Decimal::from_f64(value).ok_or(shared error 176) as its own function, called through a GOT slot from 9 assets sites (0x4303f20): 293/293 non-relocation bytes equal, 4 relocations bound (1 by identified callee)
+    +171 0x5c43c60 body equal to _ZN12rust_decimal7decimal16base2_to_decimal
+    +211 constant 8 B equal
+    +222 constant 4 B equal
+    +269 0x42320d0 identified callee _ZN4core3ptr32drop_in_place$LT$err..Status$GT$ [body differs; drop glue of the shared error; #115 body registered as node115-i3925-error-drop-42320d0 (RE-001-i3925-vaults-error-drop); the harness Status is a layout stand-in, so its drop body differs]
+PASS 1 windows, 309 B; 0 rejected
+exit 0
