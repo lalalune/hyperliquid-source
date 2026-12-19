@@ -54,7 +54,9 @@ class LengthError(Exception):
 
 
 def _exact(value, name, mask):
-    if isinstance(value, bool) or not isinstance(value, int):
+    # Exact ints only: an int subclass (bool included) could override
+    # __and__ and decide the masked native-width value/sign itself.
+    if type(value) is not int:
         raise ValueError("%s must be an integer" % name)
     return value & mask
 
@@ -70,7 +72,7 @@ def _slice(value):
     if value is None:
         return None
     data, length = value
-    if isinstance(length, bool) or not isinstance(length, int):
+    if type(length) is not int:
         raise ValueError("slice length must be an integer")
     # Slice lengths are qwords.
     return (data, length & MASK64)
