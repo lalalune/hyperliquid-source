@@ -81,5 +81,37 @@ class BlockStepSamplerStateTests(unittest.TestCase):
         self._rejects(self._patch(0x51d085b, b'\x75'))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_pinned_table_read_only(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x51d0856] = '00'
+
+    def test_read_va_exact_qword_and_size(self):
+        for va, size in ((True, 1), (0x1000, True), (0x1000, 0), (0x1000, -1),
+                         (0x1000, 1.0), ((1 << 64) - 1, 2)):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                packet.read_va(b'', va, size)
+
+    def test_fixed_and_rip_target_exact_shapes(self):
+        for expect in ('', '0', 'zz', '48 c1', b'48c1'):
+            with self.assertRaisesRegex(ValueError, 'exact lowercase hex'):
+                packet.fixed(b'', 0x1000, expect)
+        with self.assertRaisesRegex(ValueError, 'exact bytes'):
+            packet.rip_target(b'', 0x1000, bytearray(b'\xe8'), 5)
+        with self.assertRaisesRegex(ValueError, 'rel32'):
+            packet.rip_target(b'', 0x1000, b'\xe8', 4.0)
+
+    def test_direct_calls_and_frames_exact(self):
+        with self.assertRaisesRegex(ValueError, 'exact qword'):
+            packet.direct_calls(b'', True)
+        frame = packet.frame_starts([{'start': 0x1000, 'end': 0x1100}])
+        self.assertEqual(frame(0x1000), (0x1000, 0x1100))
+        with self.assertRaisesRegex(ValueError, 'exact qword'):
+            frame(True)
+        with self.assertRaisesRegex(ValueError, 'overlap'):
+            packet.frame_starts([{'start': 0x1000, 'end': 0x1100},
+                                 {'start': 0x1080, 'end': 0x1200}])
+
+
 if __name__ == '__main__':
     unittest.main()
