@@ -208,6 +208,52 @@ def main():
         except ValueError:
             check("null-qword link raises", True)
 
+    # Exact shapes: subclasses spelling fields through
+    # properties or swallowing stores/appends must not dispatch.
+    class LyingOwner(Owner):
+        @property
+        def counter(self):
+            return 0
+
+        @counter.setter
+        def counter(self, value):
+            pass
+
+    events = []
+    try:
+        chain_dispatch(LyingOwner(chain([0x6000000])), events)
+        check("lying owner refused", False)
+    except ValueError:
+        check("lying owner refused", True)
+    check("lying owner left no events", events == [])
+
+    class LyingNode(Node):
+        def handler(self):
+            return 0x6000000
+
+    try:
+        run(LyingNode(GLOBAL_VALUE))
+        check("lying head node refused", False)
+    except ValueError:
+        check("lying head node refused", True)
+    try:
+        run(Node(GLOBAL_VALUE, LyingNode(GLOBAL_VALUE)))
+        check("lying link node refused", False)
+    except ValueError:
+        check("lying link node refused", True)
+
+    class LyingEvents(list):
+        def append(self, item):
+            pass
+
+    owner = Owner(chain([0x6000000]))
+    try:
+        chain_dispatch(owner, LyingEvents())
+        check("lying events refused", False)
+    except ValueError:
+        check("lying events refused", True)
+    check("lying events left counter untouched", owner.counter == 0)
+
     print("%d checks pass" % len(CHECKS))
 
 
