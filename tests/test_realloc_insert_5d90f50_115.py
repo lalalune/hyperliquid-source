@@ -119,6 +119,40 @@ def test_native_width_exactness():
     check("allocation bytes wrap", allocation_bytes(1 << 61) == 0)
 
 
+def test_exact_elements_index_and_begin_flag():
+    for bad in ({1: "a", 2: "b"}, b"\x01\x02", {1, 2}, "ab",
+                (x for x in (1, 2)), None):
+        try:
+            insert_grow(bad, 0, 7)
+            check("malformed elements refused: %r" % (bad,), False)
+        except ReallocInsertError:
+            check("malformed elements refused", True)
+
+    class LyingIndex(int):
+        pass
+
+    try:
+        insert_grow([1, 2], LyingIndex(1), 7)
+        check("int-subclass index refused", False)
+    except ReallocInsertError:
+        check("int-subclass index refused", True)
+    elems, cap, freed = insert_grow((1, 2), 1, 7)
+    check("tuple elements still insert", elems == [1, 7, 2] and freed)
+    try:
+        insert_grow([], 0, 7, old_begin_null="false")
+        check("truthy begin flag refused", False)
+    except ReallocInsertError:
+        check("truthy begin flag refused", True)
+    # The begin flag stays unread on the non-empty arm.
+    _, _, freed = insert_grow([1], 1, 7, old_begin_null="bogus")
+    check("begin flag unread when non-empty", freed is True)
+    try:
+        allocation_bytes(-1)
+        check("negative capacity refused", False)
+    except ReallocInsertError:
+        check("negative capacity refused", True)
+
+
 def main():
     test_empty_insert()
     test_empty_allocated_begin_freed()
@@ -127,6 +161,7 @@ def main():
     test_qword_truncation_and_guards()
     test_packet_records()
     test_native_width_exactness()
+    test_exact_elements_index_and_begin_flag()
     print("%d checks passed" % len(CHECKS))
 
 if __name__ == "__main__":

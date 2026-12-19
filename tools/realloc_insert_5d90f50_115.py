@@ -101,8 +101,16 @@ def insert_grow(elements, index, value, old_begin_null=True):
 
     Returns (new_elements, new_capacity_elements, freed_old_buffer).
     """
-    if not isinstance(index, int) or isinstance(index, bool):
-        raise ReallocInsertError("index must be an integer")
+    # The old buffer is the element list: a dict spells its
+    # keys as the elements, bytes spell their byte values, a
+    # set spells an unordered range, and a generator died raw
+    # on len(). Refuse anything but an exact list/tuple.
+    if type(elements) not in (list, tuple):
+        raise ReallocInsertError("elements must be an exact list/tuple")
+    # Exact index only: an int subclass can lie through its
+    # comparisons/slicing about the insert position.
+    if type(index) is not int:
+        raise ReallocInsertError("index must be an exact integer")
     if index < 0 or index > len(elements):
         raise ReallocInsertError("insert position outside [begin, end]")
     # The inserted value and every copied element are qword loads:
@@ -113,7 +121,14 @@ def insert_grow(elements, index, value, old_begin_null=True):
     size = len(elements)
     new_capacity = new_capacity_for_size(size)
     new_elements = copied[:index] + [value] + copied[index:]
-    freed = (not old_begin_null) if size == 0 else True
+    if size == 0:
+        # The null-begin fact is read only on the empty arm;
+        # truthiness ("false") must not spell a non-null begin.
+        if type(old_begin_null) is not bool:
+            raise ReallocInsertError("old_begin_null must be an exact bool")
+        freed = not old_begin_null
+    else:
+        freed = True
     return new_elements, new_capacity, freed
 
 
@@ -125,4 +140,8 @@ def allocation_bytes(new_capacity_elements):
     """
     if type(new_capacity_elements) is not int:
         raise ReallocInsertError("capacity must be an exact integer")
+    if new_capacity_elements < 0:
+        # A negative capacity otherwise wraps into a huge
+        # allocation byte count no capacity can spell.
+        raise ReallocInsertError("negative capacity")
     return (new_capacity_elements * 8) & QWORD_MASK
