@@ -1,0 +1,12 @@
+$ python3 research/work-items/RE-012-i3927-forever-service-census/verify.py
+handoff sites 24, named 17, slot readers 7, witness groups 10
+control name byte (node_disabler -> node_disablex)    rejected (1 findings)
+control literal length (traffic_logger 0xe -> 0xd)    rejected (1 findings)
+control handoff call retargeted (0x5a6d11e)           rejected (1 findings)
+control role byte (gossip listener 1 -> 0)            rejected (1 findings)
+control observer suffix (fast -> fist)                rejected (1 findings)
+OK
+exit 0
+Python 3.12.3
+capstone 5.0.7 numpy 2.3.5
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
