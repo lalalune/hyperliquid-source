@@ -83,5 +83,20 @@ class UserStateLongNamesTests(unittest.TestCase):
         self._rejects(self._patch(0x44e7cce + 2, b'\x02'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        class ResultDict(dict): pass
+        class FdesList(list): pass
+        for fn, args in ((packet.decode_field5, (bytearray(64),)),
+                         (packet.slot_calls, (bytearray(64), 0x1000)),
+                         (packet.slot_calls, (bytes(64), True)),
+                         (packet.bind, (bytearray(64), [])),
+                         (packet.bind, (bytes(64), FdesList())),
+                         (packet.render, (ResultDict(a=1),))):
+            with self.assertRaises(ValueError):
+                fn(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
