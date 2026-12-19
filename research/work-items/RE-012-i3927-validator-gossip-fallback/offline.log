@@ -1,0 +1,35 @@
+# RE-012-i3927-validator-gossip-fallback offline log (rustc 1.95.0, Python 3, capstone; static ELF reads only)
+rustc 1.95.0 (59807616e 2026-04-14)
+capstone 5.0.7
+
+$ python3 research/work-items/RE-012-i3927-validator-gossip-fallback/verify.py
+OK: authenticated a6e2897cd051213d...; slot readers 2+3; 0x2af0660: mode-2 arm 84 insns, validator arm 1999 insns; 0x2cbbbe0: mode-2 arm 169 insns, validator arm 1948 insns; wrapper has no error return; default roots empty; 12/12 corruption controls rejected
+EXIT 0
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node-runtime/Cargo.toml --test gossip_validator_fallback
+running 6 tests
+test a_directory_at_the_override_path_is_not_loaded_twice ... ok
+test missing_file_on_mainnet_and_local_warns_and_keeps_an_empty_watcher ... ok
+test testnet_and_sandbox_still_take_the_built_in_roots_without_reports ... ok
+test an_undecodable_file_reports_three_lines_and_is_reread_after_repair ... ok
+test a_valid_file_is_loaded_without_reports ... ok
+test the_loader_assertions_are_not_absorbed_by_the_fallback ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test gossip_override
+running 1 test
+test dry_run_uses_the_working_directory_override_before_restoring_state ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+$ bash research/work-items/RE-012-i3927-validator-gossip-fallback/mutants.sh
+mutant epoch-stamp-max: test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+mutant assertions-absorbed: test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+mutant no-second-load: test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+mutant warning-text: test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+mutant discovery-off: test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+restored:  2 files changed, 134 insertions(+), 1 deletion(-)
+
+$ full suites: cargo +1.95.0 test --offline --locked (src/node-runtime, src/hl-node)
+150 test binaries, 800 passed, 0 failed
+NR-EXIT 0
+HL-EXIT 0
