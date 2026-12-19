@@ -8,7 +8,40 @@
 //! interpreted over 1,557 vectors; tags 2 and 3 are covered by the earlier tag2-zero and tag3-net packets)
 //! and `research/work-items/RE-001-i3914-l1-shared-ownership-spot-sum` (`0x3bf4cb0`, 903 vectors).
 //!
+//! [`select_owners`] is the selection callback itself (`0x24e5f90`, evidence
+//! `research/work-items/RE-001-i3914-l1-shared-sweep-selection-exec`).
+//!
 //! Panics are returned as values so a caller can compare them with the target's panic sites.
+
+/// Number of owner buckets the selection callback `0x24e5f90` cycles through (`tail % 40`).
+pub const SWEEP_BUCKETS: u64 = 40;
+
+/// Bucket of an owner key in `0x24e5f90`: the key's last eight bytes (row `+0x54`) as a little-endian
+/// `u64`, modulo 40.
+pub fn sweep_bucket(key: &[u8; 20]) -> u64 {
+    let mut tail = [0u8; 8];
+    tail.copy_from_slice(&key[12..]);
+    u64::from_le_bytes(tail) % SWEEP_BUCKETS
+}
+
+/// `0x24e5f90`: appends to `kept`, in input order, every owner key the sweep keeps. A key outside bucket
+/// `old_counter` is kept without any call. A key in it is kept when `value(key, tag)` (the dispatcher
+/// `0x2c32960`) is nonzero for one of tags 0..=4, asked in that order and no further than the first
+/// nonzero; otherwise when `listed(key)` (the `0x4716880` lookup on exchange `+0x3c58` finds an entry).
+/// An `old_counter` of 40 or more selects no bucket, so every key is kept.
+pub fn select_owners(
+    kept: &mut Vec<[u8; 20]>,
+    keys: &[[u8; 20]],
+    old_counter: u64,
+    mut value: impl FnMut(&[u8; 20], u8) -> u64,
+    mut listed: impl FnMut(&[u8; 20]) -> bool,
+) {
+    for key in keys {
+        if sweep_bucket(key) != old_counter || (0..5).any(|tag| value(key, tag) != 0) || listed(key) {
+            kept.push(*key);
+        }
+    }
+}
 
 /// Largest magnitude a single scaled amount keeps (`0x147ae147ae147ae`, `i64::MAX / 100`).
 pub const SCALED_LIMIT: i64 = i64::MAX / 100;

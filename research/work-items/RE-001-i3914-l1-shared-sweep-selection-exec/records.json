@@ -1,0 +1,108 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "fde": [
+  "0x24e5f90",
+  "0x24e61af"
+ ],
+ "size": 543,
+ "body_sha256": "17758cb49747523312890db7ddb3792459272c8e0ab87a43cc6322434ba0369a",
+ "instructions": 144,
+ "unwinding_only": [
+  "0x24e6179",
+  "0x24e61af"
+ ],
+ "rel32_callers": [
+  {
+   "site": "0x29f988e",
+   "fde": "0x29f97e0"
+  }
+ ],
+ "grow_slot": [
+  "0x64e4d30",
+  "0x43bc600"
+ ],
+ "calls": [
+  [
+   "0x24e602e",
+   "0x2c32960"
+  ],
+  [
+   "0x24e6047",
+   "0x2c32960"
+  ],
+  [
+   "0x24e605c",
+   "0x2c32960"
+  ],
+  [
+   "0x24e6071",
+   "0x2c32960"
+  ],
+  [
+   "0x24e6086",
+   "0x2c32960"
+  ],
+  [
+   "0x24e60ad",
+   "0x4716880"
+  ],
+  [
+   "0x24e60eb",
+   "qword ptr [rip + 0x3ffec3f]"
+  ],
+  [
+   "0x24e61a1",
+   "qword ptr [rip + 0x3ff92f9]"
+  ],
+  [
+   "0x24e61aa",
+   "0x63f0a50"
+  ]
+ ],
+ "vectors": {
+  "count": 498,
+  "rows": 2568,
+  "matching_rows": 1557,
+  "kept": 2383,
+  "dispatcher_calls": 5571,
+  "lookups": 414,
+  "grows": 663,
+  "file": "src/l1-shared/tests/sweep_selection_vectors.tsv",
+  "file_sha256": "406a7c68ac2edf761ab8d8a02d47431a56cec1aa238633c393126726177354ed"
+ },
+ "executed": {
+  "reachable_without_unwinding": 128,
+  "executed": 128,
+  "not_executed": []
+ },
+ "mutation_controls": [
+  {
+   "mutant": "key tail +0x54 -> +0x50 at 0x24e5fdc",
+   "changed_vectors": 411
+  },
+  {
+   "mutant": "reciprocal low byte 0xcd -> 0xcf at 0x24e5fe3",
+   "changed_vectors": 27
+  },
+  {
+   "mutant": "bucket jne -> je at 0x24e6005",
+   "changed_vectors": 455
+  },
+  {
+   "mutant": "tag-0 jne -> je at 0x24e6036",
+   "changed_vectors": 413
+  },
+  {
+   "mutant": "second tag 1 -> 2 at 0x24e603f",
+   "changed_vectors": 396
+  },
+  {
+   "mutant": "lookup map +0x3c58 -> +0x3c60 at 0x24e6090",
+   "changed_vectors": 249
+  },
+  {
+   "mutant": "lookup je -> jne at 0x24e60b5",
+   "changed_vectors": 249
+  }
+ ]
+}
