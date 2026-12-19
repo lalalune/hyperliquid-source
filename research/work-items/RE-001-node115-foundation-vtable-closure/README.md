@@ -14,12 +14,12 @@ ELF, and checks that every slot target is a registered window.
 
 | Measure | Count |
 | --- | ---: |
-| vtables listed and re-derived from the ELF | 656 |
-| relocated slots (drop + methods) | 701 (49 drop, 652 method) |
-| distinct slot targets | 190 |
+| vtables listed and re-derived from the ELF | 660 |
+| relocated slots (drop + methods) | 705 (49 drop, 656 method) |
+| distinct slot targets | 194 |
 | slot targets without a registered window | 0 |
 
-Slot targets by registered component: foundation 656, foundation/rust-core 8, foundation/rust-alloc 1, abci 30,
+Slot targets by registered component: foundation 660, foundation/rust-core 8, foundation/rust-alloc 1, abci 30,
 abci/rust-core 6. The abci slots sit in vtables that also hold a foundation method.
 
 582 of the vtables are `size 0, align 1` with no drop function and one method. The two most shared targets,
@@ -28,7 +28,7 @@ abci/rust-core 6. The abci slots sit in vtables that also hold a foundation meth
 They are the `&dyn Expected` vtables of the zero-sized map visitor of RE-002-node115-elf-json-small-map, one per
 instance.
 
-Negative check: all 151 first-party foundation windows that any `.data.rel.ro` relocation points at lie in a listed
+Negative check: all 155 first-party foundation windows that any `.data.rel.ro` relocation points at lie in a listed
 vtable (none is referenced from `.data.rel.ro` outside one).
 
 Open: two functions that RE-001-node115-function-owners leads to foundation are slot targets in `.data.rel.ro` and have
@@ -52,3 +52,8 @@ python3 tools/run_tests.py --only tests/test_foundation_vtable_closure_115.py
 ```
 
 The raw log with every number above is [offline.log](offline.log).
+
+Reseeded after 1a44e1a09a (#11390, RE-001-node115-seqmap-debug) registered four first-party SeqMap Debug
+windows (0x2a8d5c0, 0x2a8d650, 0x4e39260, 0x4e39520) reached through the Debug vtables 0x643b628, 0x643b668,
+0x649ce50 and 0x649ce90 (size 8, align 8, one method each). `verify.py --seed` adds exactly those four; every
+slot target is still registered.
