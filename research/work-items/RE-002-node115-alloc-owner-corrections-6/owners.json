@@ -1,0 +1,36 @@
+{
+ "target": "node115",
+ "rule": "A window belongs to the crate that defines the function item its recorded symbol names (RE-002-node115-alloc-owner-corrections-2). These three are the cases left after corrections-5: two v0 impls located in std that were tagged rust-alloc, and one legacy-mangled alloc Drop impl tagged rust-std.",
+ "corrections": [
+  {
+   "id": "node115-coll-w12-5ca8b10",
+   "start": "0x5ca8b10",
+   "end": "0x5ca8b7c",
+   "bytes": 108,
+   "from": "rust-alloc",
+   "to": "rust-std",
+   "symbol": "_RNvXs9_NtNtCsjrHSEGnQ3l9_3std2io5implsINtNtCslNYArtu3iFV_5alloc3vec3VechENtB7_5Write9write_all",
+   "reason": "v0 impl path Xs9_ under 3std2io5impls: <Vec<u8> as std::io::Write>::write_all is an impl located in std (alloc cannot name std::io::Write)"
+  },
+  {
+   "id": "node115-coll-w12-5ca92d0",
+   "start": "0x5ca92d0",
+   "end": "0x5ca933c",
+   "bytes": 108,
+   "from": "rust-alloc",
+   "to": "rust-std",
+   "symbol": "_RNvXs9_NtNtCsjrHSEGnQ3l9_3std2io5implsINtNtCslNYArtu3iFV_5alloc3vec3VechENtB7_5Write9write_all",
+   "reason": "same symbol as 0x5ca8b10, second codegen-unit copy"
+  },
+  {
+   "id": "node115-vc13-rayon-4591c30",
+   "start": "0x4591c30",
+   "end": "0x4591cd1",
+   "bytes": 161,
+   "from": "rust-std",
+   "to": "rust-alloc",
+   "symbol": "_ZN98_$LT$alloc..collections..linked_list..LinkedList$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+   "reason": "legacy symbol <alloc::collections::linked_list::LinkedList<T,A> as core::ops::Drop>::drop: the Drop impl is written in alloc/src/collections/linked_list.rs"
+  }
+ ]
+}
