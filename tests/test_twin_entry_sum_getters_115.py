@@ -114,6 +114,39 @@ def test_fields_read_as_exact_integers():
     assert getter_b([{"f10": 0, "e50": (1 << 64) + 5}]) == 5
 
 
+def test_inexact_shapes_refuse():
+    # The entry range is a plain list of plain entry dicts and
+    # the outer/member/sub-object records are plain dicts: a
+    # dict or string range walked its keys or characters into
+    # the entry read, a list entry crashed raw, subclasses
+    # spelled their reads, and a non-callable getter crashed
+    # raw where the walk calls it. Inexact shapes refuse with
+    # ValueError; getter A still never reads e50.
+    class SubDict(dict):
+        pass
+
+    class SubList(list):
+        pass
+
+    assert getter_a([{"f10": 0, "e50": True}]) == 62
+    for bad in (
+        lambda: getter_a({0: {"f10": 10, "e50": 5}}),
+        lambda: getter_a("ab"),
+        lambda: getter_a(SubList([{"f10": 10, "e50": 5}])),
+        lambda: getter_a([[]]),
+        lambda: getter_b([SubDict(f10=10, e50=5)]),
+        lambda: run_getter(getter_a, []),
+        lambda: run_getter(getter_a, {"member788": []}),
+        lambda: run_getter(getter_a, {"member788": {"sub30": []}}),
+        lambda: run_getter(5, outer([])),
+    ):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact shape accepted")
+
 def test_packet_records_exist():
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-twin-entry-sum-getters-115"
     for name in ("records.json", "MANIFEST.sha256", "verify.py", "export_excerpts.py", "census.py"):
