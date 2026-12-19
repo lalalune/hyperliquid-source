@@ -206,6 +206,29 @@ def test_native_width_exactness():
           and hooks.events[0][0] == "report")
 
 
+def test_exact_shapes_1945():
+    # The pinned report registers are handed to the report hook; a
+    # hook (or any caller) mutating them must not rewrite the
+    # InvalidArgument registers for the next null-slot report.
+    try:
+        REPORT_REGS["esi"] = 9
+        check("report regs read-only", False)
+    except TypeError:
+        check("report regs read-only", REPORT_REGS["esi"] == 4)
+    class SubInt(int):
+        pass
+    class SubList(list):
+        pass
+    for a, slot in ((SubInt(1), [None]), (1, [SubInt(0)]),
+                    (1, SubList([None]))):
+        hooks = RecordingHooks()
+        try:
+            slot_replace("owner", Key(1), a, 2, slot, hooks)
+            check("subclass operand refused", False)
+        except ValueError:
+            check("subclass operand refused", hooks.events == [])
+
+
 def main():
     test_constants()
     test_null_slot_reports_and_returns_owner()
@@ -215,6 +238,7 @@ def main():
     test_flag_read_as_one_byte()
     test_guards()
     test_native_width_exactness()
+    test_exact_shapes_1945()
     print("%d checks pass" % len(CHECKS))
 
 
