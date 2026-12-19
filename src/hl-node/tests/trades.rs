@@ -436,4 +436,46 @@ fn fees_follow_the_volume_of_earlier_days_and_the_stake() {
         let paid = [-balance(users.last().unwrap()), before + 10_000_000 - balance(&seller)];
         assert_eq!(paid, fees, "{time}");
     }
+
+    // userFees over HTTP after a restart (reader 0x297b000, RE-012-i11361-user-fees-state).
+    // The seller made 20 USD on the first day and 10 on the second, all as a maker,
+    // and now has the second row of the schedule.
+    restarted.persist_checkpoint().unwrap();
+    drop(restarted);
+    let config = HttpServerConfig {
+        bind_addr: SocketAddr::from((Ipv4Addr::LOCALHOST, 0)),
+        serve_info: true,
+        serve_evm_rpc: false,
+    };
+    let server = LocalHttpServer::start(Arc::new(RwLock::new(two.open())), config).unwrap();
+    let ask = |user: &Address| {
+        let user: String = user.iter().map(|byte| format!("{byte:02x}")).collect();
+        let reply = http_post(server.local_addr(), "/info", &format!(r#"{{"type":"userFees","user":"0x{user}"}}"#));
+        let reply = reply.unwrap();
+        (reply.status_code, reply.body)
+    };
+    let row = |date: &str, cross: &str, add: &str, exchange: &str| {
+        format!(r#"{{"date":"{date}","userCross":"{cross}","userAdd":"{add}","exchange":"{exchange}"}}"#)
+    };
+    let mut days: Vec<_> = (19..=31).map(|day| row(&format!("2024-12-{day}"), "0.0", "0.0", "0.0")).collect();
+    days.push(row("2025-01-01", "0.0", "20.0", "20.0"));
+    days.push(row("2025-01-02", "0.0", "10.0", "10.0"));
+    let expected = [
+        r#"{"dailyUserVlm":["#,
+        &days.join(","),
+        r#"],"feeSchedule":{"cross":"0.0005","add":"0.0001","spotCross":"0.0007","spotAdd":"0.0004","tiers":{"vip":["#,
+        r#"{"ntlCutoff":"0.0","cross":"0.0004","add":"0.00008","spotCross":"0.0007","spotAdd":"0.0004"},"#,
+        r#"{"ntlCutoff":"20.009999","cross":"0.0003","add":"0.00005","spotCross":"0.0007","spotAdd":"0.0004"}],"#,
+        r#""mm":[{"makerFractionCutoff":"1.5","add":"-0.00002"}]},"referralDiscount":"0.0","#,
+        r#""stakingDiscountTiers":[{"bpsOfMaxSupply":"0.0","discount":"0.0"},{"bpsOfMaxSupply":"1.0","discount":"0.1"}]},"#,
+        r#""userCrossRate":"0.0003","userAddRate":"0.00005","userSpotCrossRate":"0.0007","userSpotAddRate":"0.0004","#,
+        r#""activeReferralDiscount":"0.0","trial":null,"feeTrialEscrow":"0.0","nextTrialAvailableTimestamp":null,"#,
+        r#""stakingLink":null,"activeStakingDiscount":{"bpsOfMaxSupply":"0.0","discount":"0.0"}}"#,
+    ];
+    assert_eq!(ask(&seller.unwrap()), (200, expected.concat()));
+    // The buyer of the last block took 10 USD today and has a stake of 1 part in 10,000.
+    let (status, body) = ask(&staker);
+    assert_eq!(status, 200);
+    assert!(body.contains(&row("2025-01-02", "10.0", "0.0", "10.0")), "{body}");
+    assert!(body.ends_with(r#""activeStakingDiscount":{"bpsOfMaxSupply":"1.0","discount":"0.1"}}"#), "{body}");
 }

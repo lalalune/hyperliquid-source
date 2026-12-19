@@ -21,6 +21,7 @@ use node115_staking::delegation::StakingChain;
 
 use crate::ledgers::{put, take};
 use crate::sub_accounts::SubAccounts;
+use crate::user_fees::{DailyVolume, FeeSchedule, MmTier, StakingDiscount, UserFees, VipTier};
 
 /// Stands for the largest supply of the native token on this chain (`0x54c378d`).
 const TESTNET_SUPPLY: u64 = 100_000_000_000_000_000;
@@ -35,6 +36,10 @@ pub struct FeeTiers {
     pub vip: Vec<VipRow>,
     pub mm: Vec<MmRow>,
     pub stake: Vec<StakeRow>,
+    /// The `referralDiscount` of the schedule (tracker +0x88, read at `0x2ed67f8`).
+    /// Only a user whose record has a referrer gets it (`0x3c17390`), and the
+    /// action that sets one refuses the block here, so no fee reads it.
+    pub referral_discount: f64,
     /// Volume as a maker and as a taker by day, in units of 0.01 USD.
     days: BTreeMap<Address, BTreeMap<i32, (u64, u64)>>,
     /// The volume of all fills by day.
@@ -137,6 +142,90 @@ impl FeeTiers {
         self.states = settings.into_iter().map(state).collect();
     }
 
+    /// The `userFees` reply of `user` on day `today`, as the reader `0x297b000`
+    /// fills it. `base` is the schedule at +0x68 of the fee state and `subs` the
+    /// sub-accounts of `user`. Evidence: `RE-012-i11361-user-fees-state`.
+    ///
+    /// - `dailyUserVlm` (`0x237c590`, closure `0x2c81080`): the 15 days up to and
+    ///   including `today`, oldest first. A row adds the maker and the taker
+    ///   volume of `user` and of each sub-account, and the volume of all fills,
+    ///   each divided by 100. #115 also adds spot volume, which is zero here.
+    /// - `feeSchedule` (`0x2ed6590`): the cutoff of a row divided by 10^6, and a
+    ///   zero pair before the stake rows.
+    /// - the rates and `activeStakingDiscount.bpsOfMaxSupply` come from the
+    ///   state that the fees of a fill read (`0x3c18260`); the discount is that of
+    ///   the last stake row at or below it (`0x297b540`).
+    /// - #115 reads a trial, its escrow and the date of the last one, a referrer
+    ///   and a staking link from records that only startFeeTrial, setReferrer and
+    ///   linkStakingUser write; those actions refuse the block here, so the reply
+    ///   has the values of a user without them.
+    pub(crate) fn user_fees(
+        &self,
+        base: [f64; 4],
+        user: &Address,
+        subs: &[Address],
+        today: i32,
+    ) -> Result<UserFees, String> {
+        let none = BTreeMap::new();
+        let mut daily = Vec::with_capacity(15);
+        for back in (0..=14).rev() {
+            let day = today.checked_sub(back).ok_or("a day out of range")?;
+            let (mut add, mut cross) = (0u64, 0u64);
+            for who in std::iter::once(user).chain(subs) {
+                let (maker, taker) = self.days.get(who).unwrap_or(&none).get(&day).copied().unwrap_or_default();
+                add = add.saturating_add(maker);
+                cross = cross.saturating_add(taker);
+            }
+            let total = self.total_days.get(&day).copied().unwrap_or(0);
+            daily.push(DailyVolume {
+                day,
+                user_cross: cross as f64 / 100.0,
+                user_add: add as f64 / 100.0,
+                exchange: total as f64 / 100.0,
+            });
+        }
+        let vip = |row: &VipRow| {
+            let [cross, add, spot_cross, spot_add] = row.rates;
+            VipTier { ntl_cutoff: row.ntl_cutoff as f64 / 1e6, cross, add, spot_cross, spot_add }
+        };
+        let stake = |row: &StakeRow| StakingDiscount {
+            bps_of_max_supply: row.bps_of_max_supply_staked,
+            discount: row.discount,
+        };
+        let fee_schedule = FeeSchedule {
+            cross: base[0],
+            add: base[1],
+            spot_cross: base[2],
+            spot_add: base[3],
+            vip: self.vip.iter().map(vip).collect(),
+            mm: self.mm.iter().map(|row| MmTier { maker_fraction_cutoff: row.maker_fraction_cutoff, add: row.add }).collect(),
+            referral_discount: self.referral_discount,
+            staking_discount_tiers: std::iter::once(StakingDiscount::default()).chain(self.stake.iter().map(stake)).collect(),
+        };
+        let state = selection::current_state(base, user, self.states.get(user));
+        if state.trial.is_some() {
+            return Err("a fee trial".into());
+        }
+        let [user_cross_rate, user_add_rate, user_spot_cross_rate, user_spot_add_rate] = state.rates;
+        Ok(UserFees {
+            daily_user_vlm: daily,
+            fee_schedule,
+            user_cross_rate,
+            user_add_rate,
+            user_spot_cross_rate,
+            user_spot_add_rate,
+            active_referral_discount: 0.0,
+            trial: None,
+            fee_trial_escrow: 0.0,
+            next_trial_available_timestamp: None,
+            staking_link: None,
+            active_staking_discount: StakingDiscount {
+                bps_of_max_supply: state.level,
+                discount: selection::stake_discount(&self.stake, state.level),
+            },
+        })
+    }
+
     /// One zero byte for `None`.
     pub(crate) fn encode(tiers: Option<&Self>) -> Vec<u8> {
         let mut out = Vec::new();
@@ -145,6 +234,7 @@ impl FeeTiers {
             return out;
         };
         put(&mut out, t.spot_rates.map(f64::to_bits));
+        put(&mut out, t.referral_discount.to_bits());
         let vip = |r: &VipRow| (r.rates.map(f64::to_bits), (r.ntl_cutoff, r.staking_keep_frac_for_referrer.to_bits()));
         put(&mut out, t.vip.iter().map(vip).collect::<Vec<_>>());
         let pair = |a: f64, b: f64| (a.to_bits(), b.to_bits());
@@ -166,6 +256,7 @@ impl FeeTiers {
             return Ok(None);
         }
         let spot_rates = take::<[u64; 2]>(input)?.map(f64::from_bits);
+        let referral_discount = f64::from_bits(take::<u64>(input)?);
         let vip = take::<Vec<([u64; 4], (u64, u64))>>(input)?.into_iter().map(|(rates, (ntl_cutoff, keep))| VipRow {
             rates: rates.map(f64::from_bits),
             ntl_cutoff,
@@ -181,6 +272,7 @@ impl FeeTiers {
             discount: f64::from_bits(discount),
         });
         let mut out = Self::new(spot_rates, vip.collect(), mm.collect(), stake.collect());
+        out.referral_discount = referral_discount;
         for (user, days) in take::<Vec<(Address, Vec<Day>)>>(input)? {
             if days.is_empty() {
                 return Err("a user without days of volume".into());
@@ -250,6 +342,66 @@ mod tests {
         }
     }
 
+    const STATES: &str = include_str!("../../../research/work-items/RE-012-i11361-user-fees-state/states.tsv");
+
+    fn bits(text: &str) -> f64 {
+        f64::from_bits(u64::from_str_radix(text, 16).unwrap())
+    }
+
+    fn address(text: &str) -> Address {
+        let mut out = [0; 20];
+        for (i, byte) in out.iter_mut().enumerate() {
+            *byte = u8::from_str_radix(&text[2 * i..2 * i + 2], 16).unwrap();
+        }
+        out
+    }
+
+    /// The states that `verify.py` lays out for the #115 reader `0x297b000`, and
+    /// the reply bodies that it and the selector `0x2f00c30` write for them.
+    #[test]
+    fn the_user_fees_reply_is_that_of_the_interpreted_reader() {
+        let mut seen = 0;
+        for row in STATES.lines().skip(1) {
+            let cells: Vec<_> = row.split('\t').collect();
+            let field = |key: &str| {
+                let found = cells[1].split(';').find_map(|kv| kv.strip_prefix(key)?.strip_prefix('='));
+                found.unwrap()
+            };
+            let rows = |key: &str| -> Vec<Vec<&str>> {
+                let text = field(key);
+                if text.is_empty() { vec![] } else { text.split('|').map(|r| r.split(',').collect()).collect() }
+            };
+            let base: Vec<f64> = field("base").split(',').map(bits).collect();
+            let base = [base[0], base[1], base[2], base[3]];
+            let vip = rows("vip").iter().map(|r| VipRow {
+                rates: [bits(r[0]), bits(r[1]), bits(r[2]), bits(r[3])],
+                ntl_cutoff: r[4].parse().unwrap(),
+                staking_keep_frac_for_referrer: bits(r[5]),
+            }).collect();
+            let mm = rows("mm").iter().map(|r| MmRow { maker_fraction_cutoff: bits(r[0]), add: bits(r[1]) }).collect();
+            let stake = rows("stake").iter().map(|r| StakeRow { bps_of_max_supply_staked: bits(r[0]), discount: bits(r[1]) }).collect();
+            let mut tiers = FeeTiers::new([base[2], base[3]], vip, mm, stake);
+            tiers.referral_discount = bits(field("referral"));
+            for r in rows("vlm") {
+                let lanes = (r[2].parse().unwrap(), r[3].parse().unwrap());
+                tiers.days.entry(address(r[0])).or_default().insert(r[1].parse().unwrap(), lanes);
+            }
+            for r in rows("total") {
+                tiers.total_days.insert(r[0].parse().unwrap(), r[1].parse().unwrap());
+            }
+            for r in rows("state") {
+                let rates = [bits(r[1]), bits(r[2]), bits(r[3]), bits(r[4])];
+                tiers.states.insert(address(r[0]), FeeState { rates, level: bits(r[5]), trial: None, factor: bits(r[6]) });
+            }
+            let subs: Vec<Address> = rows("subs").iter().map(|r| address(r[0])).collect();
+            let reply = tiers.user_fees(base, &address(field("user")), &subs, field("today").parse().unwrap());
+            assert_eq!(cells[2], "200");
+            assert_eq!(reply.unwrap().json(), cells[3], "{}", cells[0]);
+            seen += 1;
+        }
+        assert_eq!(seen, 10);
+    }
+
     #[test]
     fn rates_that_no_longer_apply_go_back_to_the_schedule() {
         let base = [0.5, 0.25, 0.75, 0.0625];
@@ -280,6 +432,7 @@ impl FeeTiers {
             vip: vec![row],
             mm: vec![MmRow { maker_fraction_cutoff: 0.005, add: -0.5 }],
             stake: vec![StakeRow { bps_of_max_supply_staked: 1.0, discount: 0.1 }],
+            referral_discount: 0.125,
             days: [([141; 20], [(-1, (142, 143)), (144, (0, 145))].into())].into(),
             total_days: [(144, 146)].into(),
             states: [([147; 20], state)].into(),

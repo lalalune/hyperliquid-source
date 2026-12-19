@@ -230,7 +230,7 @@ impl Trading {
     }
 
     /// The fees of the schedule at +0x68 of the fee state.
-    fn base_rates(&self) -> [f64; 4] {
+    pub(crate) fn base_rates(&self) -> [f64; 4] {
         let [taker, maker] = self.terms.fee_rates;
         let [spot_taker, spot_maker] = self.fee_tiers.as_ref().map_or([0.0; 2], |tiers| tiers.spot_rates);
         [taker, maker, spot_taker, spot_maker]
