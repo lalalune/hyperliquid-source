@@ -1,0 +1,34 @@
+$ python3 research/work-items/RE-004-i3913-volume-writer-window-shapes/verify.py
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "fdes_checked": 15,
+ "byte_facts": 22,
+ "cases": 16,
+ "functions_run_as_target_code": 33,
+ "distinct_instructions_run": 3291,
+ "interpreted_instructions": {
+  "0x44896f0": 284,
+  "0x3cd6230": 165,
+  "0x3cd2dd0": 159,
+  "0x3f18230": 60,
+  "0x3f163b0": 60,
+  "0x4551c20": 95,
+  "0x4548860": 71,
+  "0x370e6a0": 45,
+  "0x3db76c0": 88,
+  "0x3dd4200": 88,
+  "0x390e190": 148,
+  "0x3880090": 61,
+  "0x387df20": 61,
+  "0x3674670": 162,
+  "0x5b015a0": 144
+ },
+ "controls_detected": "6 of 6",
+ "outputs_sha256": "3a978c069f6dacdb0f568047050383bfe359665f4c9ae3714eef401dad267942",
+ "cases_tsv_sha256": "9edc5ecb9095d47782c91cea4050f474dd27770f16d29e158404a7d29034a672"
+}
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/Cargo.toml --test window_shapes_emulation
+test every_representation_pair_is_covered ... ok
+test limit_mutants_are_refuted_by_the_vectors ... ok
+test window_cases_match_interpreted_0x44896f0 ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
