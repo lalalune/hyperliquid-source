@@ -9,8 +9,6 @@ use std::collections::{btree_map, BTreeMap, VecDeque};
 
 /// Compact rows switch to tree storage on a miss at this length.
 pub const SMALL_CAPACITY_THRESHOLD: usize = 64;
-/// Compact rows switch back to a sorted ring below this length.
-const MIN_TREE_LEN: usize = 32;
 
 /// Hybrid sorted map backed by `VecDeque<(K, V)>` when small and `BTreeMap<K, V>` when large.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -114,7 +112,7 @@ impl<K: Ord, V> L1Map<K, V> {
             }
             Self::Large(tree) => tree.remove(key),
         };
-        self.demote_if_small(MIN_TREE_LEN);
+        self.demote_if_small(Self::ENTRY_LIMIT / 2);
         removed
     }
 
