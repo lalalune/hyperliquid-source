@@ -275,7 +275,8 @@ pub type DayWindow = std::collections::VecDeque<(i32, [u64; 2])>;
 /// in a buffer of exactly that length (0x3ceb880). Then each dex rotates its
 /// 0x60-byte rows: words 0, 4 and 8 are copied into words 1, 5 and 9.
 /// The parallel visits of the user states that follow each rebuild
-/// (0x3ec18c0, 0x3ddbb40) are not modelled. +0x6c is not written here.
+/// (0x3ec18c0, 0x3ddbb40) are in `begin_block_new_day_windows`. +0x6c is not
+/// written here.
 pub fn begin_block_new_day(
     last_day: i32,
     today: i32,
@@ -283,15 +284,10 @@ pub fn begin_block_new_day(
     spot_window: &mut DayWindow,
     dex_rows: &mut [Vec<[u64; 12]>],
 ) -> NewDay {
-    if last_day >= today {
-        return NewDay::Same;
-    }
-    let cutoff =
-        l1_shared::daycount_date::node115_date_from_ce_days(crate::clock::ce_day(today) - 20)
-            as i32;
-    if cutoff == 0 {
-        return NewDay::CutoffOverflow;
-    }
+    let cutoff = match new_day_cutoff(last_day, today) {
+        NewDay::Rolled { cutoff } => cutoff,
+        other => return other,
+    };
     for window in dex_windows.iter_mut().chain(std::iter::once(spot_window)) {
         let keep = window.partition_point(|(day, _)| *day < cutoff);
         *window = window.split_off(keep);
@@ -302,4 +298,112 @@ pub fn begin_block_new_day(
         row[9] = row[8];
     }
     NewDay::Rolled { cutoff }
+}
+
+/// The date test and cutoff of the new-day step: `Same` unless the stored day
+/// is before today, else today - 20 days (0x16290d0), or the chrono overflow.
+fn new_day_cutoff(last_day: i32, today: i32) -> NewDay {
+    if last_day >= today {
+        return NewDay::Same;
+    }
+    let cutoff =
+        l1_shared::daycount_date::node115_date_from_ce_days(crate::clock::ce_day(today) - 20)
+            as i32;
+    if cutoff == 0 {
+        return NewDay::CutoffOverflow;
+    }
+    NewDay::Rolled { cutoff }
+}
+
+/// Largest kept length that a rebuild returns in the small form
+/// (`cmp r13, 0x1f; ja` at 0x3cebba2 in 0x3ceb880 and 0x3cec1d2 in 0x3cebeb0).
+pub const DAY_MAP_SMALL_MAX: usize = 31;
+
+/// A dated map in either of its two forms. The small form is a deque
+/// `{cap, ptr, head, len}`; the first word `i64::MIN` selects a B-tree
+/// `{root, height, length}` whose keys are unique.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DayMap {
+    Small(DayWindow),
+    Tree(BTreeMap<i32, [u64; 2]>),
+}
+
+impl DayMap {
+    /// The rebuild of 0x3ceb880 (dex and spot windows) and 0x3cebeb0 (user
+    /// windows): keep the entries from the first key >= `cutoff` on. A small
+    /// window keeps the suffix after the binary-search partition point. A tree
+    /// is split at `cutoff`; a kept part of at most 31 entries is returned in
+    /// the small form with capacity equal to its length, a larger one stays a
+    /// tree. The dropped part is freed.
+    pub fn trim(&mut self, cutoff: i32) {
+        match self {
+            DayMap::Small(window) => {
+                let keep = window.partition_point(|(day, _)| *day < cutoff);
+                *window = window.split_off(keep);
+            }
+            DayMap::Tree(tree) => {
+                let kept = tree.split_off(&cutoff);
+                *self = if kept.len() <= DAY_MAP_SMALL_MAX {
+                    let mut small = DayWindow::with_capacity(kept.len());
+                    small.extend(kept);
+                    DayMap::Small(small)
+                } else {
+                    DayMap::Tree(kept)
+                };
+            }
+        }
+    }
+}
+
+/// A dated window and the windows of the users visited after it: a perp dex
+/// (window +0x2f8, users at +0x68/+0x70, stride 0x98, user window +0x28) or
+/// the spot clearinghouse (window +0x4d0, users at +0x378/+0x380, stride
+/// 0x70, user window +0x20).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DayOwner {
+    pub window: DayMap,
+    pub users: Vec<DayMap>,
+}
+
+/// One rebuild of the new-day step, in the target's order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DayVisit {
+    Dex(usize),
+    DexUser(usize, usize),
+    Spot,
+    SpotUser(usize),
+}
+
+/// The window part of the new-day step with the user visits included. For
+/// each perp dex in registry order, 0x44732a0 rebuilds its window and then
+/// every user's window (0x3ec18c0 -> 0x3674a40); then 0x3bfa110 does the same
+/// for the spot clearinghouse (0x3ddbb40 -> 0x3674a40). The rayon visits are
+/// in user order when run sequentially; the users are independent. The row
+/// rotation is `begin_block_new_day`'s.
+pub fn begin_block_new_day_windows(
+    last_day: i32,
+    today: i32,
+    dexes: &mut [DayOwner],
+    spot: &mut DayOwner,
+    mut visit: impl FnMut(DayVisit, i32),
+) -> NewDay {
+    let outcome = new_day_cutoff(last_day, today);
+    let NewDay::Rolled { cutoff } = outcome else {
+        return outcome;
+    };
+    for (i, dex) in dexes.iter_mut().enumerate() {
+        dex.window.trim(cutoff);
+        visit(DayVisit::Dex(i), cutoff);
+        for (j, user) in dex.users.iter_mut().enumerate() {
+            user.trim(cutoff);
+            visit(DayVisit::DexUser(i, j), cutoff);
+        }
+    }
+    spot.window.trim(cutoff);
+    visit(DayVisit::Spot, cutoff);
+    for (j, user) in spot.users.iter_mut().enumerate() {
+        user.trim(cutoff);
+        visit(DayVisit::SpotUser(j), cutoff);
+    }
+    outcome
 }
