@@ -16591,6 +16591,114 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-evm-eip2930-mp-5b5faa0",
+      "component": "evm",
+      "target": "node115",
+      "label": "TxEip2930Wire via FallibleWriter MessagePack (0x5b5faa0)",
+      "start": 95812256,
+      "end": 95812930,
+      "target_body_sha256": "a0d746ebb85ba8034b07902929b61a5d760f70fab99e375158c2271cd34088ac",
+      "source": {
+        "path": "research/work-items/RE-011-evm-eip2930-5b5faa0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 674,
+        "body_sha256": "51a9fcf5362457f1b5b46dfbdbd6c1a5b9ce7d9dfb742b38bca105bf6c6413ef"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO wire reconstruction",
+      "evidence": "research/work-items/RE-011-evm-eip2930-5b5faa0/census.json",
+      "boundary_basis": "Complete #115 FDE, CFI, archive writer edges and equal STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-eip2930-5b5faa0/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-eip2930-mp-5b5fd50",
+      "component": "evm",
+      "target": "node115",
+      "label": "TxEip2930Wire via Vec MessagePack (0x5b5fd50)",
+      "start": 95812944,
+      "end": 95813959,
+      "target_body_sha256": "e73478d55959fe10ef7d9b0290091d2f95a6a8da27549ee5f803bc33b0d02f89",
+      "source": {
+        "path": "research/work-items/RE-011-evm-eip2930-5b5faa0/bodies.bin",
+        "encoding": "binary",
+        "offset": 674,
+        "length": 1015,
+        "body_sha256": "e4016373ff806eda7fe5b96b2ea5d24d343ad7a7b17809d167a7561cde1780ca"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO wire reconstruction",
+      "evidence": "research/work-items/RE-011-evm-eip2930-5b5faa0/census.json",
+      "boundary_basis": "Complete #115 FDE, CFI, archive writer edges and equal STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-eip2930-5b5faa0/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-eip2930-mp-5b5ea70",
+      "component": "evm",
+      "target": "node115",
+      "label": "TxLegacyWire via FallibleWriter MessagePack (0x5b5ea70)",
+      "start": 95808112,
+      "end": 95808752,
+      "target_body_sha256": "36c459a1aa9016e3efc279fc1ed582f80918bfceac1d0b1b191798135ed727eb",
+      "source": {
+        "path": "research/work-items/RE-011-evm-eip2930-5b5faa0/bodies.bin",
+        "encoding": "binary",
+        "offset": 1689,
+        "length": 640,
+        "body_sha256": "bda0aed1d917857bead371ba70f53e00eabfbe986914e833ac1bb50bfd9733ba"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO wire reconstruction",
+      "evidence": "research/work-items/RE-011-evm-eip2930-5b5faa0/census.json",
+      "boundary_basis": "Complete #115 FDE, CFI, archive writer edges and equal STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-eip2930-5b5faa0/census.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-eip2930-mp-5b5ecf0",
+      "component": "evm",
+      "target": "node115",
+      "label": "TxLegacyWire via Vec MessagePack (0x5b5ecf0)",
+      "start": 95808752,
+      "end": 95809921,
+      "target_body_sha256": "ec3db735f34f97f4518dea879876b11668a58242637017c3a423090f43f431ad",
+      "source": {
+        "path": "research/work-items/RE-011-evm-eip2930-5b5faa0/bodies.bin",
+        "encoding": "binary",
+        "offset": 2329,
+        "length": 1169,
+        "body_sha256": "c3dbc87656ae3755888a7465a2a84366a93f34ab547cd3f3b692f950e1523e68"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO wire reconstruction",
+      "evidence": "research/work-items/RE-011-evm-eip2930-5b5faa0/census.json",
+      "boundary_basis": "Complete #115 FDE, CFI, archive writer edges and equal STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-eip2930-5b5faa0/census.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
     }
   ]
 }
