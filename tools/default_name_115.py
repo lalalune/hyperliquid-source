@@ -84,6 +84,50 @@ def _is_null_qword(value):
                              and value & 0xFFFFFFFFFFFFFFFF == 0)
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _exact_len(name, value):
+    """Read a name length at native qword width.
+
+    The length is the size_t half of a (ptr, len) pair: a float
+    7.0 or a bool aliasing 1 is not that field, and bits above
+    bit 63 (or a negative spelling) wrap as the register does
+    instead of slicing the buffer from its end.
+    """
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer length" % name)
+    return value & MASK64
+
+
+def _exact_word(name, value, mask):
+    """Read a descriptor/status word at its native width."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _exact_bool(name, value):
+    """A flag observation is an exact bool, not a truthy spelling."""
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % name)
+    return value
+
+
+def _exact_name(pair, name="name"):
+    """Validate a documented (bytes, length) pair exactly.
+
+    A list pair, or a string unpacking into its characters, is
+    not the pair the binary passes; the length is read at qword
+    width. The bytes themselves stay unread here, so a zero
+    length still reaches no memcmp.
+    """
+    if type(pair) is not tuple or len(pair) != 2:
+        raise ValueError("%s must be an exact (bytes, length) pair" % name)
+    data, length = pair
+    return data, _exact_len(name + " length", length)
+
+
 def _present(value):
     # Existing boolean presence observations or raw addresses.
     return value if type(value) is bool else not _is_null_qword(value)
@@ -92,11 +136,18 @@ def _present(value):
 def _read_name(data, count):
     # A reached memcmp requires count readable bytes. Invalid buffers
     # are outside the input domain, never implicit empty strings.
-    if data is None or isinstance(data, int):
+    # Exact buffer types only: a list of byte values, a str, or a
+    # bytes subclass spelling different bytes through __getitem__
+    # is not the buffer memcmp reads (a memoryview over wider
+    # elements likewise reinterprets its storage).
+    if type(data) not in (bytes, bytearray, memoryview) or (
+            type(data) is memoryview and data.itemsize != 1):
         raise TypeError("missing name bytes for memcmp")
+    count = _exact_len("name length", count)
+    data = bytes(data)
     if len(data) < count:
         raise ValueError("insufficient name bytes for memcmp")
-    return bytes(data[:count])
+    return data[:count]
 
 
 class SsoString:
@@ -158,7 +209,7 @@ def is_default_name(name_bytes, name_len):
     Length must equal 7 first; only then are the bytes compared
     with "nullptr". A length mismatch never reaches memcmp.
     """
-    if name_len != GLOBAL_LEN:
+    if _exact_len("name length", name_len) != GLOBAL_LEN:
         return False
     return _read_name(name_bytes, GLOBAL_LEN) == GLOBAL_TEXT
 
@@ -169,8 +220,8 @@ def string_equal(a, b):
     Lengths must match; a zero length is equal without memcmp;
     otherwise the bytes must compare equal.
     """
-    a_bytes, a_len = a
-    b_bytes, b_len = b
+    a_bytes, a_len = _exact_name(a, "left name")
+    b_bytes, b_len = _exact_name(b, "right name")
     if a_len != b_len:
         return False
     if a_len == 0:
@@ -213,7 +264,13 @@ class MapEntry:
     """
 
     def __init__(self, key, record):
-        self.key = bytes(key)
+        # The node key is the stored string's bytes: a list of
+        # byte values or a subclass spelling other bytes is not
+        # that key, and the record is the documented pair.
+        if type(key) is not bytes:
+            raise TypeError("map key must be exact bytes")
+        _exact_name(record, "record")
+        self.key = key
         self.record = record
         self.stored_hash = _hash_bytes(self.key, MAP_HASH_SEED)
 
@@ -228,18 +285,32 @@ def map_find_name(entries, name, bucket_count):
     chain comparing the stored hash, then length, then memcmp.
     Returns the matched MapEntry, or None.
     """
+    if type(entries) is not list:
+        raise ValueError("entries must be an exact list")
+    if not entries:
+        return None
+    name = _exact_name(name)
     if len(entries) <= MAP_LINEAR_LIMIT:
         # 0x5d66e53 skips even the length load on a null head. For a
         # live node the zero-length walk does not touch the key buffer.
         for e in entries:
+            if type(e) is not MapEntry:
+                raise ValueError("entry must be an exact MapEntry")
             if string_equal((e.key, len(e.key)), name):
                 return e
         return None
     name_ptr, name_len = name
+    # The bucket count is the table's qword field, read only on
+    # this hash path; zero would divide by zero in the binary.
+    bucket_count = _exact_len("bucket count", bucket_count)
+    if bucket_count == 0:
+        raise ValueError("bucket count must be nonzero")
     name_bytes = _read_name(name_ptr, name_len) if name_len else b""
     h = _hash_bytes(name_bytes, MAP_HASH_SEED)
     bucket = h % bucket_count
     for e in entries:
+        if type(e) is not MapEntry:
+            raise ValueError("entry must be an exact MapEntry")
         if e.stored_hash % bucket_count != bucket:
             continue
         if e.stored_hash != h:
@@ -259,6 +330,7 @@ def create_host_decision(name_bytes, name_len):
     registry Find path). The pthread_once init of the TLS keys runs
     before this gate and is a precondition, not a decision.
     """
+    name_len = _exact_len("name length", name_len)
     if name_len == 0:
         return "fresh"
     if name_len == BASIC_STATISTICS_LEN and \
@@ -280,7 +352,7 @@ def resolver_host_decision(delegate_present, flag_byte_set,
     """
     if not _present(delegate_present):
         return ("assign_default", None)
-    if flag_byte_set:
+    if _exact_bool("flag_byte_set", flag_byte_set):
         return ("clear", None)
     return ("assign_resolver", resolver_name)
 
@@ -302,17 +374,17 @@ def twin_decision(validator_result, kind_ac, kind_a8,
     code 0/1, the output name assigned (or None), and whether the
     output string was cleared by the _M_replace on the way.
     """
-    if validator_result:
+    if _exact_bool("validator_result", validator_result):
         return _twin_tail(kind_a8, holder_present, lookup_record,
                           flag_ah, base_entry, candidate_name,
                           arg5_present, False)
-    if not (1 <= (kind_ac & 0xffffffff) <= 3):
+    if not (1 <= _exact_word("kind_ac", kind_ac, 0xffffffff) <= 3):
         return (0, None, False)
     if not _present(holder_present) or _is_null_qword(lookup_record):
         return _twin_tail(kind_a8, holder_present, lookup_record,
                           flag_ah, base_entry, candidate_name,
                           arg5_present, True)
-    if not wrapper_result:
+    if not _exact_bool("wrapper_result", wrapper_result):
         return (0, None, False)
     return _twin_tail(kind_a8, holder_present, lookup_record,
                       flag_ah, base_entry, candidate_name,
@@ -322,18 +394,19 @@ def twin_decision(validator_result, kind_ac, kind_a8,
 def _twin_tail(kind_a8, holder_present, lookup_record, flag_ah,
                base_entry, candidate_name, arg5_present, cleared):
     """The kind-0x15/0x16 tail shared by both twins (0x6086c1a)."""
-    if not (0x15 <= (kind_a8 & 0xffffffff) <= 0x16):
+    if not (0x15 <= _exact_word("kind_a8", kind_a8, 0xffffffff) <= 0x16):
         return (1, None, cleared)
     if not _present(holder_present):
         return (1, None, cleared)
     # At 0x6086c57/5c/a8 all three bits dispatch to the same
     # qword load. A null argument bypasses both flags and load.
     if _present(arg5_present):
-        if not (flag_ah & 0x0e) or not _is_null_qword(base_entry):
+        if not (_exact_word("flag_ah", flag_ah, 0xff) & 0x0e) \
+                or not _is_null_qword(base_entry):
             return (1, None, cleared)
     if _is_null_qword(lookup_record):
         return (1, None, cleared)
-    rec_ptr, rec_len = lookup_record
+    rec_ptr, rec_len = _exact_name(lookup_record, "lookup record")
     if rec_len == 0:
         return (1, None, cleared)
     if is_default_name(rec_ptr, rec_len):
@@ -352,8 +425,9 @@ def matcher_wrapper_decision(matcher_code, kind, candidate,
     the default name. On a miss both compare the supplied output.
     The descriptor kind is assumed stable across the matcher call.
     """
-    kind &= 0xffffffff
-    if not 1 <= kind <= 3 or matcher_code & 0xff:
+    kind = _exact_word("kind", kind, 0xffffffff)
+    if not 1 <= kind <= 3 or _exact_word(
+            "matcher_code", matcher_code, 0xff):
         return False
     # Kind 2 uses string_equal. Kind 3 inlines the same length gate.
     if kind in (2, 3) and string_equal(candidate, (GLOBAL_TEXT, GLOBAL_LEN)):
@@ -368,6 +442,8 @@ def release_host_decision(name_bytes, name_len):
     (install a fresh control block for the canonical name), or
     "find" (run the registry Find path).
     """
+    name_len = _exact_len("name length", name_len)
+    name_len = _exact_len("name length", name_len)
     if name_len == 0:
         return "clear"
     if is_default_name(name_bytes, name_len):
@@ -399,6 +475,7 @@ def find_norm_default_check(name_len, name_bytes):
     fallback name (harness input) into the output slot; anything
     else searches the name for '=' (mapped in #3488).
     """
+    name_len = _exact_len("name length", name_len)
     if name_len == 0:
         return "assign_fallback"
     if is_default_name(name_bytes, name_len):
@@ -414,6 +491,7 @@ def matcher_default_check(flag_b1_set, flag_04_set):
     the output string; otherwise it takes the other branch (mapped
     in #3485).
     """
-    if flag_b1_set or not flag_04_set:
+    if _exact_bool("flag_b1_set", flag_b1_set) or not _exact_bool(
+            "flag_04_set", flag_04_set):
         return "assign_default"
     return "other_branch"
