@@ -30,6 +30,7 @@ import json
 import re
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
@@ -49,7 +50,7 @@ SOURCE = (0x431e32, b'node/src/group_and_seq_sampler.rs')
 NONE = 0x8000000000000001
 STATE_SIZE = 0x38
 
-FIXED = {
+FIXED = MappingProxyType({
     # output setter 0x51cf360: byte +0x18 (copied to rsp+0x13) builds both values
     0x51d0856: '807c241300',                    # cmp byte [rsp+0x13], 0
     0x51d085b: '745f',                          # je 0x51d08bc                (clear -> None)
@@ -90,7 +91,7 @@ FIXED = {
     0x54ab4a2: '7417',                          # je 0x54ab4bb
     0x54ab4ac: 'be01000000',                    # mov esi, 1                  (tag 1)
     0x54ab4b1: '488b7c2450',                    # mov rdi, [rsp+0x50]         (rbx+0x12d8)
-}
+})
 REFERENCES = (
     (0x5b299d7, b'\x48\x8d\x15', 7, LOCATION),
     (0x5b299ec, b'\xff\x15', 6, OBSERVER_SLOT),
@@ -105,7 +106,18 @@ REFERENCES = (
 )
 
 
+def _exact_va(value, name='address'):
+    if type(value) is not int or not 0 <= value < (1 << 64):
+        raise ValueError(f'{name} must be an exact qword integer')
+    return value
+
+
 def read_va(data, va, size):
+    if type(data) is not bytes:
+        raise ValueError('read requires exact bytes data')
+    _exact_va(va)
+    if type(size) is not int or size <= 0 or va + size > (1 << 64):
+        raise ValueError('size must be an exact positive integer inside qword range')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -115,11 +127,22 @@ def read_va(data, va, size):
 
 
 def fixed(data, va, expect):
+    if type(data) is not bytes:
+        raise ValueError('fixed check requires exact bytes data')
+    if type(expect) is not str or not expect or len(expect) % 2 \
+            or re.fullmatch(r'[0-9a-f]+', expect) is None:
+        raise ValueError('pinned instruction must be exact lowercase hex')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def rip_target(data, va, prefix, length):
+    if type(data) is not bytes:
+        raise ValueError('rip target requires exact bytes data')
+    if type(prefix) is not bytes or not prefix:
+        raise ValueError('instruction prefix must be exact bytes')
+    if type(length) is not int or length < len(prefix) + 4:
+        raise ValueError('instruction length must cover the rel32 displacement')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -127,6 +150,8 @@ def rip_target(data, va, prefix, length):
 
 
 def relative_relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relocation census requires exact bytes data')
     rel = {}
     for sec in sections(data):
         if sec['type'] != 4:
@@ -140,15 +165,29 @@ def relative_relocations(data):
 
 
 def text(data):
+    if type(data) is not bytes:
+        raise ValueError('text lookup requires exact bytes data')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
 def frame_starts(fdes):
+    if type(fdes) not in (list, tuple) or not fdes:
+        raise ValueError('FDE extents must be a non-empty list')
+    for f in fdes:
+        if type(f) is not dict:
+            raise ValueError('FDE extent must be an exact dict')
+        _exact_va(f.get('start'), 'FDE start')
+        _exact_va(f.get('end'), 'FDE end')
+        if not f['start'] < f['end']:
+            raise ValueError('FDE extent must be non-empty')
     ordered = sorted(fdes, key=lambda f: f['start'])
+    if any(nxt['start'] < cur['end'] for cur, nxt in zip(ordered, ordered[1:])):
+        raise ValueError('FDE extents overlap')
     starts = [f['start'] for f in ordered]
 
     def frame(va):
+        _exact_va(va)
         i = bisect.bisect_right(starts, va) - 1
         if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
             raise ValueError(f'{va:#x} has no FDE')
@@ -159,6 +198,9 @@ def frame_starts(fdes):
 
 
 def direct_calls(data, target):
+    if type(data) is not bytes:
+        raise ValueError('call census requires exact bytes data')
+    _exact_va(target, 'call target')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'\xe8', code):
@@ -169,6 +211,8 @@ def direct_calls(data, target):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) not in (list, tuple):
+        raise ValueError('bind requires exact bytes data and list/tuple fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -229,6 +273,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
