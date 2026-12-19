@@ -1,0 +1,71 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "f0a0a914ee62965cf3a0e7ead15d7b057af18d46b7fd7efa7697c325078485fd",
+ "records": [
+  {
+   "start": 64574848,
+   "end": 64574857,
+   "source_offset": 9,
+   "dest": 64510304,
+   "dest_id": "node115-evm-context-seq-3d85960",
+   "dest_label": "evm drop_in_place<TransactionSigned> (0x3d85960)",
+   "component": "evm",
+   "vtables": [
+    {
+     "slot": 105357408,
+     "size": 352,
+     "align": 16
+    }
+   ],
+   "source_body_sha256": "81c81f5955251871991764c9b58394b8ee662a1c450600863dc801b8e19cd1ef",
+   "target_body_sha256": "f5dd3cd9f81936f865d148905fab87fae4bd60f96035424d529d7455b8e2f485",
+   "relocations": [
+    {
+     "offset": 5,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr31drop_in_place$LT$off..Inner$GT$17he4462a8e9f536462E"
+    }
+   ]
+  },
+  {
+   "start": 95470944,
+   "end": 95470953,
+   "source_offset": 0,
+   "dest": 95475760,
+   "dest_id": "node115-l1pair-variant-5b0d830",
+   "dest_label": "core (rustc 1.95.0) drop of a pair of capacity-niche Result<VecDeque<E>, BTreeMap<K, V>> values, VecDeque element sizes 96 / 96 (element types without drop glue), second value at 0x20 [layout-equivalent representative; BTreeMap dying_next callees unverified] (0x5b0d830)",
+   "component": "foundation",
+   "vtables": [
+    {
+     "slot": 105624240,
+     "size": 104,
+     "align": 8
+    },
+    {
+     "slot": 105624440,
+     "size": 104,
+     "align": 8
+    }
+   ],
+   "source_body_sha256": "3824fd57e67dd4fd113129165d5440aaf7d249eafb14b464f92f15a29878014f",
+   "target_body_sha256": "83012637e3eefc4e45d97d3356f3ec59e2748255188cbaf74e8f7d96bb7ce4b3",
+   "relocations": [
+    {
+     "offset": 5,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr31drop_in_place$LT$off..Inner$GT$17he4462a8e9f536462E"
+    }
+   ]
+  }
+ ],
+ "rejected": [
+  {
+   "start": 64555168,
+   "reason": "jmp target is not a registered drop-glue window"
+  }
+ ]
+}
