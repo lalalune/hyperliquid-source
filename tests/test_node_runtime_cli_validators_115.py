@@ -251,5 +251,49 @@ class EmulatorTests(unittest.TestCase):
 
 M64_MINUS_1 = t.M64
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(t.model_u64(b'123'), ('ok',))
+        self.assertEqual(t.model_u64(b'+1'), ('ok',))
+        self.assertEqual(t.model_bool(b'true'), ('ok',))
+        self.assertTrue(t.parse_ipv4(b'1.2.3.4'))
+        self.assertEqual(t.model_ip(b'1.2.3.4'), ('ok',))
+        self.assertIs(t.model_dispatch('u64'), t.model_u64)
+        self.assertEqual(t.model_wrapper('addr_val', b'x', 24, True, b'bad', 0),
+                         (('err', True, b'bad'),
+                          [('parse', 1), ('vdrop', True), ('fmt', 0xb3), ('dropres', 0xb3)], 24))
+        self.assertEqual(t.model_wrapper('u64', b'1', 0, False, b'', 0),
+                         (('ok',), [('parse', 1)], 0))
+        for fn, args in ((t.model_u64, (Blob(b'123'),)),
+                         (t.model_u64, (bytearray(b'123'),)),
+                         (t.model_bool, (Blob(b'true'),)),
+                         (t.parse_ipv4, (Blob(b'1.2.3.4'),)),
+                         (t.model_ip, (Blob(b'1.2.3.4'),)),
+                         (t.model_dispatch, (Text('u64'),)),
+                         (t.model_wrapper, (Text('addr_val'), b'x', 24, True, b'bad', 0)),
+                         (t.model_wrapper, ('addr_val', Blob(b'x'), 24, True, b'bad', 0)),
+                         (t.model_wrapper, ('addr_val', b'x', Va(24), True, b'bad', 0)),
+                         (t.model_wrapper, ('addr_val', b'x', True, True, b'bad', 0)),
+                         (t.model_wrapper, ('addr_val', b'x', 24, True, Blob(b'bad'), 0))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
