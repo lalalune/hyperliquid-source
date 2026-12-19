@@ -33,6 +33,17 @@ def _exact_dict(value, name):
     return value
 
 
+def _field(record, field, owner):
+    # The field name itself must be spelled by an exact str key:
+    # a str subclass key hash-equals the field name without being
+    # it (and a lying subclass can claim equality with a name it
+    # does not spell), so membership alone would read a flag byte
+    # or counter the record never carried under that field.
+    if not any(type(key) is str and key == field for key in record):
+        raise KeyError("%s is missing %s" % (owner, field))
+    return record[field]
+
+
 def deaccumulate(base, element):
     """Apply the leaf to base counters for one element.
 
@@ -46,27 +57,19 @@ def deaccumulate(base, element):
     cannot silently model a partially known object.
     """
     _exact_dict(element, "element")
-    if "b5" not in element:
-        raise KeyError("element is missing b5")
     # The flag byte gates the whole update: a zero byte returns
     # without reading the counter or element qwords, so their
     # presence is only required on the taken arm below.
-    if _flag(element["b5"]) == 0:
+    if _flag(_field(element, "b5", "element")) == 0:
         return False
     _exact_dict(base, "base")
-    for field in ("fb0", "fb8", "fc0"):
-        if field not in base:
-            raise KeyError("base is missing %s" % field)
-    for field in ("80", "88"):
-        if field not in element:
-            raise KeyError("element is missing %s" % field)
     # Validate every qword before the first store, so a malformed
     # field refuses with the counters untouched.
-    fb0 = _u64(base["fb0"], "fb0")
-    fb8 = _u64(base["fb8"], "fb8")
-    fc0 = _u64(base["fc0"], "fc0")
-    e80 = _u64(element["80"], "80")
-    e88 = _u64(element["88"], "88")
+    fb0 = _u64(_field(base, "fb0", "base"), "fb0")
+    fb8 = _u64(_field(base, "fb8", "base"), "fb8")
+    fc0 = _u64(_field(base, "fc0", "base"), "fc0")
+    e80 = _u64(_field(element, "80", "element"), "80")
+    e88 = _u64(_field(element, "88", "element"), "88")
     base["fb0"] = _u64(fb0 + e88 - e80)
     base["fc0"] = _u64(fc0 - 1)
     base["fb8"] = _u64(fb8 - e88)
@@ -82,17 +85,14 @@ def deaccumulate_from_obj(obj, element):
     Returns True when the update applied, False on a zero flag byte.
     """
     _exact_dict(element, "element")
-    if "b5" not in element:
-        raise KeyError("element is missing b5")
     # Same gate as deaccumulate: a zero flag byte reads no obj
     # counter fields either.
-    if _flag(element["b5"]) == 0:
+    if _flag(_field(element, "b5", "element")) == 0:
         return False
     _exact_dict(obj, "obj")
-    for field in ("ff0", "ff8", "1000"):
-        if field not in obj:
-            raise KeyError("obj is missing %s" % field)
-    base = {"fb0": obj["ff0"], "fb8": obj["ff8"], "fc0": obj["1000"]}
+    base = {"fb0": _field(obj, "ff0", "obj"),
+            "fb8": _field(obj, "ff8", "obj"),
+            "fc0": _field(obj, "1000", "obj")}
     applied = deaccumulate(base, element)
     if applied:
         obj["ff0"], obj["ff8"], obj["1000"] = (
