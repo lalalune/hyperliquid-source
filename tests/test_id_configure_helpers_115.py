@@ -237,5 +237,65 @@ class TestLayoutConstants(unittest.TestCase):
         self.assertEqual(slot9_entry_arg5(), 0)
 
 
+class TestExactShapes(unittest.TestCase):
+    def test_resolve_refuses_malformed_shapes_at_read_points(self):
+        with self.assertRaises(ValueError):
+            resolve_id_name(123, "myid", BSS, False, None)
+        with self.assertRaises(ValueError):
+            resolve_id_name(["="], "myid", BSS, True, {"id": "x"})
+        with self.assertRaises(ValueError):
+            resolve_id_name("id=x", "myid", BSS, "false", {"id": "x"})
+        with self.assertRaises(ValueError):
+            resolve_id_name("id=x", "myid", BSS, True, [("id", "x")])
+        with self.assertRaises(ValueError):
+            resolve_id_name("id=x", "myid", BSS, True, {"id": 5})
+        with self.assertRaises(ValueError):
+            resolve_id_name("", 5, BSS, False, None)
+        # Unread inputs stay unread on their pinned arms.
+        name, surviving, _ = resolve_id_name("", "myid", 42, "bogus", None)
+        self.assertEqual((name, surviving), ("myid", None))
+        name, surviving, _ = resolve_id_name("plain", 42, BSS, "bogus", None)
+        self.assertEqual((name, surviving), ("plain", None))
+        name, surviving, _ = resolve_id_name(
+            "k=v;k", "myid", BSS, False, "bogus")
+        self.assertEqual((name, surviving), ("k=v;k", None))
+
+    def test_branch_flags_are_exact_bools_at_read_points(self):
+        with self.assertRaises(ValueError):
+            slot9_path("false", 1, 0, True, False)
+        with self.assertRaises(ValueError):
+            slot9_path(True, 1, 1, "ok", False)
+        with self.assertRaises(ValueError):
+            slot9_path(False, 1, 0, False, 1)
+        # Unread flags stay unread on the arms that return first.
+        self.assertEqual(slot9_path(True, "bogus", 0, "bogus", "bogus"),
+                         ["return_kok"])
+        self.assertEqual(slot9_path(False, 1, 1, "bogus", "bogus"),
+                         ["call_apply_609c8c0", "call_setter_6099e70"])
+        with self.assertRaises(ValueError):
+            nullchecked_entry("null", True)
+        status, forwarded = nullchecked_entry(False, "bogus")
+        self.assertTrue(status.is_ok() and forwarded)
+
+    def test_map_helpers_and_status_exact(self):
+        entries = {"id": "foo"}
+        with self.assertRaises(ValueError):
+            map_find([("id", "foo")], "id")
+        with self.assertRaises(ValueError):
+            map_erase(entries, 5)
+        self.assertEqual(entries, {"id": "foo"})
+        with self.assertRaises(ValueError):
+            map_clear({"a": 1})
+        from tools.id_configure_helpers_115 import Status
+        with self.assertRaises(ValueError):
+            Status(True)
+        with self.assertRaises(ValueError):
+            Status(0.0)
+        status = Status(0)
+        status.code = 0.0
+        with self.assertRaises(ValueError):
+            status.is_ok()
+
+
 if __name__ == "__main__":
     unittest.main()
