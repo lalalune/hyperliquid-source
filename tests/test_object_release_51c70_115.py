@@ -152,6 +152,52 @@ def main():
         [("release", 0x08, "a"), ("delete_buffer", "buf", 16)],
         "tuple elements still release in order")
 
+    # Exact record, exact string name/tokens, and every slot
+    # invariant re-checked at release time.
+    class LyingToken(str):
+        def __eq__(self, other):
+            return True
+
+    class LyingObject(ReleaseObject):
+        @property
+        def head(self):
+            return "invented"
+
+    expect_raises(lambda: ReleaseObject(LyingToken("g")),
+                  "lying name token raises")
+    expect_raises(lambda: ReleaseObject("g", head=LyingToken("h")),
+                  "lying head token raises")
+    expect_raises(lambda: ReleaseObject(
+        "g", elements=[LyingToken("a")], buffer="buf",
+        capacity_slots=1), "lying element token raises")
+    expect_raises(lambda: ReleaseObject(
+        "g", buffer=LyingToken("buf"), capacity_slots=1),
+        "lying buffer token raises")
+    lying = LyingObject.__new__(LyingObject)
+    lying.name, lying.single = "g", None
+    lying.elements, lying.buffer, lying.capacity_slots = [], None, 0
+    expect_raises(lambda: release_object(lying),
+                  "ReleaseObject subclass raises")
+    for mutate, label in (
+            (lambda o: setattr(o, "buffer", 123),
+             "non-string buffer assigned after construction raises"),
+            (lambda o: setattr(o, "head", LyingToken("h")),
+             "lying head assigned after construction raises"),
+            (lambda o: setattr(o, "elements", ["a", "b", "c"]),
+             "length past capacity after construction raises"),
+            (lambda o: setattr(o, "buffer", None),
+             "null buffer with elements after construction raises")):
+        mutated = ReleaseObject("m", head="top", elements=["a"],
+                                buffer="buf", capacity_slots=2)
+        mutate(mutated)
+        expect_raises(lambda: release_object(mutated), label)
+    check(release_object(ReleaseObject(
+        "ok", head="top", elements=["a"], buffer="buf",
+        capacity_slots=2)) ==
+        [("release", 0x08, "a"), ("delete_buffer", "buf", 16),
+         ("release_tail", 0x00, "top")],
+        "exact object still releases in order")
+
     print("%d checks pass" % CHECKS[0])
 
 
