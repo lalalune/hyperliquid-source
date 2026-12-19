@@ -96,7 +96,10 @@ def amplification(leaf_sum, other_sum):
 
 def format_double(value):
     """Default ostream double format: 6 significant digits, %g style."""
-    if type(value) is bool or not isinstance(value, (int, float)):
+    # Exact int/float only: an int/float subclass can override
+    # __format__ and report a ratio the native double never held
+    # (bool is already excluded, as type(True) is bool).
+    if type(value) not in (int, float):
         raise ValueError("value must be a number")
     return format(value, ".6g")
 
