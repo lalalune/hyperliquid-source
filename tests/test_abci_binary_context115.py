@@ -10,6 +10,22 @@ from unittest import mock
 from tools import abci_binary_context115 as subject
 
 
+class ExactBinaryContextTest(unittest.TestCase):
+    def test_exact_locus_ctx_key(self):
+        class FakeBytes(bytes):
+            pass
+        with mock.patch.object(subject, 'bytes_at', return_value=0), \
+                mock.patch.object(
+                    subject, 'read_va',
+                    return_value=(struct.pack('<i', 0x2fbbda6 - 0x654dfc), 0)):
+            self.assertEqual(
+                subject.classify_locus_ctx(b'', [], b'ctx'), 0)
+            for bad_key in (bytearray(b'ctx'), memoryview(b'ctx'),
+                            FakeBytes(b'ctx'), [0x63, 0x74, 0x78]):
+                with self.assertRaises(ValueError):
+                    subject.classify_locus_ctx(b'', [], bad_key)
+
+
 class BinaryContextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
