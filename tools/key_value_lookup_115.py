@@ -106,6 +106,37 @@ def _require(mapping, field):
     return mapping[field]
 
 
+def _exact_dict(value, name):
+    # Maps, nodes, headers and value nodes are plain dicts: a dict
+    # subclass can spell fields through its own __getitem__, and a
+    # non-dict crashes the field reads with a raw TypeError instead
+    # of the model's ValueError for a modelling gap.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict, got %s"
+                         % (name, type(value).__name__))
+    return value
+
+
+def _exact_buckets(value, name):
+    # The bucket array is a list of headers or None: a dict would
+    # alias slots by key, a str would read characters as headers,
+    # and a list subclass can spell a header per read.
+    if type(value) not in (list, tuple):
+        raise ValueError("%s must be an exact list/tuple, got %s"
+                         % (name, type(value).__name__))
+    return value
+
+
+def _key_bytes(value, name):
+    # Keys are byte strings compared by memcmp: read any bytes-like
+    # spelling at byte width, and refuse a str/list spelling that
+    # would otherwise silently miss (or match by element values).
+    if not isinstance(value, (bytes, bytearray, memoryview)):
+        raise ValueError("%s must be bytes-like, got %s"
+                         % (name, type(value).__name__))
+    return bytes(value)
+
+
 def _exact(value, name):
     """Require an exact int field value; reject bool/float aliasing.
 
@@ -139,10 +170,11 @@ def _advance_hash_node(node, bucket_index, bucket_count):
     when the successor's stored hash % bucket_count differs from
     the bucket index.
     """
-    nxt = node["next"]
+    nxt = _require(node, "next")
     if nxt is None:
         return None
-    if _bucket_index(nxt["hash"], bucket_count) != bucket_index:
+    _exact_dict(nxt, "key node")
+    if _bucket_index(_require(nxt, "hash"), bucket_count) != bucket_index:
         return None
     return nxt
 
@@ -154,6 +186,7 @@ def lookup_id(map_obj, key, hash_value):
     reaching the value lookup (a miss). On a match returns the
     matched node's +0x28 dword.
     """
+    _exact_dict(map_obj, "map")
     # The count is the qword at map+0x18, compared unsigned
     # against 20 (cmpq $0x14,0x18(%rdi); ja at 0x5d8cf88), so
     # it is read at 64-bit width: -1 takes the hash path and
@@ -161,20 +194,25 @@ def lookup_id(map_obj, key, hash_value):
     count = _exact(_require(map_obj, "count"), "count") & MASK64
     # The computed hash is the qword _Hash_bytes returns in rax.
     hash_value = _exact(hash_value, "hash_value") & MASK64
+    # The sought key is read only where a node key is compared:
+    # an empty chain or empty bucket slot returns without it.
+    key_bytes = None
     if count > SMALL_LIMIT:
         bucket_count = _require(map_obj, "bucket_count")
-        buckets = _require(map_obj, "buckets")
+        buckets = _exact_buckets(_require(map_obj, "buckets"), "buckets")
         bucket_index = _bucket_index(hash_value, bucket_count)
         if bucket_index >= len(buckets):
             raise ValueError("bucket index out of range")
         header = buckets[bucket_index]
         if header is None:
             return None
-        node = header["next"]
+        _exact_dict(header, "bucket header")
+        node = _require(header, "next")
         if node is None:
             raise ValueError("bucket header with a null first node")
         seen = set()
         while True:
+            _exact_dict(node, "key node")
             # A cyclic bucket segment never reaches a null or
             # foreign-bucket successor; fail fast instead of
             # looping forever on a malformed chain.
@@ -183,9 +221,13 @@ def lookup_id(map_obj, key, hash_value):
             seen.add(id(node))
             # The stored hash is the qword at node+0x30
             # (mov 0x30(%rbx),%rcx; cmp %rcx,%r14 at 0x5d8d05f).
-            if _exact(node["hash"], "hash") & MASK64 == hash_value and len(node["key"]) == len(key):
-                if len(key) == 0 or node["key"] == key:
-                    return _exact(node["id"], "id") & MASK32
+            if _exact(_require(node, "hash"), "hash") & MASK64 == hash_value:
+                if key_bytes is None:
+                    key_bytes = _key_bytes(key, "key")
+                node_key = _key_bytes(_require(node, "key"), "node key")
+                if len(node_key) == len(key_bytes):
+                    if len(key_bytes) == 0 or node_key == key_bytes:
+                        return _exact(_require(node, "id"), "id") & MASK32
             node = _advance_hash_node(node, bucket_index, bucket_count)
             if node is None:
                 return None
@@ -193,19 +235,24 @@ def lookup_id(map_obj, key, hash_value):
     node = head
     seen = set()
     while node is not None:
+        _exact_dict(node, "key node")
         if id(node) in seen:
             raise ValueError("cyclic key chain")
         seen.add(id(node))
-        if len(node["key"]) == len(key):
-            if len(key) == 0 or node["key"] == key:
-                return _exact(node["id"], "id") & MASK32
-        node = node["next"]
+        if key_bytes is None:
+            key_bytes = _key_bytes(key, "key")
+        node_key = _key_bytes(_require(node, "key"), "node key")
+        if len(node_key) == len(key_bytes):
+            if len(key_bytes) == 0 or node_key == key_bytes:
+                return _exact(_require(node, "id"), "id") & MASK32
+        node = _require(node, "next")
     return None
 
 
 def value_lookup(map_obj, wanted_id):
     """Run the 0x5d8ce90 value lookup; return the value or 0."""
     wanted_id = _exact(wanted_id, "wanted_id") & MASK32
+    _exact_dict(map_obj, "map")
     # The flag is the qword at map+0x50 (cmpq $0x0,0x50(%rdi)
     # at 0x5d8ce94), so 2**64 reads back as zero.
     flag = _exact(_require(map_obj, "value_flag"), "value_flag") & MASK64
@@ -213,46 +260,51 @@ def value_lookup(map_obj, wanted_id):
         node = _require(map_obj, "value_head")
         seen = set()
         while node is not None:
+            _exact_dict(node, "value node")
             if id(node) in seen:
                 raise ValueError("cyclic value chain")
             seen.add(id(node))
-            if _exact(node["id"], "id") & MASK32 == wanted_id:
+            if _exact(_require(node, "id"), "id") & MASK32 == wanted_id:
                 # The value is the qword at node+0x10
                 # (mov 0x10(%rcx),%rcx at 0x5d8cebd).
-                return _exact(node["value"], "value") & MASK64
-            node = node["next"]
+                return _exact(_require(node, "value"), "value") & MASK64
+            node = _require(node, "next")
         return 0
     bucket_count = _require(map_obj, "value_bucket_count")
-    buckets = _require(map_obj, "value_buckets")
+    buckets = _exact_buckets(_require(map_obj, "value_buckets"),
+                             "value_buckets")
     bucket_index = _bucket_index(wanted_id, bucket_count)
     if bucket_index >= len(buckets):
         raise ValueError("bucket index out of range")
     header = buckets[bucket_index]
     if header is None:
         return 0
+    _exact_dict(header, "bucket header")
     prev = header
-    node = header["next"]
+    node = _require(header, "next")
     if node is None:
         raise ValueError("bucket header with a null first node")
     seen = set()
     while True:
+        _exact_dict(node, "value node")
         if id(node) in seen:
             raise ValueError("cyclic value chain")
         seen.add(id(node))
-        if _exact(node["id"], "id") & MASK32 == wanted_id:
+        if _exact(_require(node, "id"), "id") & MASK32 == wanted_id:
             # The binary reaches the value through the
             # predecessor's +0x00 field; that field is this
             # node by construction, so its +0x10 is the value.
-            if prev["next"] is None:
+            if _require(prev, "next") is None:
                 return 0
-            return _exact(node["value"], "value") & MASK64
-        nxt = node["next"]
+            return _exact(_require(node, "value"), "value") & MASK64
+        nxt = _require(node, "next")
         if nxt is None:
             return 0
+        _exact_dict(nxt, "value node")
         # The successor id is loaded as a dword and
         # zero-extended before the division (mov 0x8(%r8),%edi
         # at 0x5d8cef5; div %r9 at 0x5d8cf00).
-        if _bucket_index(_exact(nxt["id"], "id") & MASK32, bucket_count) != bucket_index:
+        if _bucket_index(_exact(_require(nxt, "id"), "id") & MASK32, bucket_count) != bucket_index:
             return 0
         prev, node = node, nxt
 
