@@ -78,9 +78,26 @@ def _exact(value, name, mask):
     return value & mask
 
 
+def _exact_dict(value, name):
+    # Exact dict only: a dict subclass can spell the modelled
+    # entry's fields through __getitem__.
+    if type(value) is not dict:
+        raise ValueError("%s must be a dict" % name)
+    return value
+
+
+def _exact_list(value, name):
+    # Exact list only: a dict spells entries by key, a tuple or a
+    # list subclass can lie about the modelled array's contents.
+    if type(value) is not list:
+        raise ValueError("%s must be a list" % name)
+    return value
+
+
 def index_leaf(index_array, i):
     """The leaf 0x5f6c740: [[sub + 0x58] + i * 8], i sign-extended."""
     index = _signed32(_exact(i, "index", 0xFFFFFFFF))
+    _exact_list(index_array, "index array")
     if index < 0 or index >= len(index_array):
         raise IndexError("index entry missing")
     return _exact(index_array[index], "index value", _MASK64)
@@ -94,10 +111,12 @@ def leaf_sum(group):
     through to the return, so the sum covers the leading non-null run
     and stops at the first null. The result wraps at 64 bits.
     """
+    _exact_dict(group, "group")
     total = 0
-    for element in group["pointers"]:
+    for element in _exact_list(group["pointers"], "pointers"):
         if element is None:
             break
+        _exact_dict(element, "element")
         total = _wrap_signed(
             total + _exact(element["size_field"], "size_field", _MASK64))
     return total
@@ -106,6 +125,7 @@ def leaf_sum(group):
 def group_sum(groups, n):
     """The wrapper 0x5f6c300: select entry n, then the leaf."""
     index = _signed32(_exact(n, "count", 0xFFFFFFFF))
+    _exact_list(groups, "groups")
     if index < 0 or index >= len(groups):
         raise IndexError("group entry missing")
     return leaf_sum(groups[index])
@@ -122,12 +142,13 @@ def downward_scan(n, groups, index_array):
     n = _signed32(_exact(n, "count", 0xFFFFFFFF))
     if _signed32(n - 1) <= 0:
         return n
+    _exact_list(groups, "groups")
     i = _signed32(n - 1)
     while True:
-        group = groups[i]
+        group = _exact_dict(groups[i], "group")
         # Native: sar $0x3 then `test %eax,%eax; jle` — the fall-through
         # (count > 0) goes straight to the epilogue returning i + 1.
-        if _signed32(len(group["pointers"])) > 0:
+        if _signed32(len(_exact_list(group["pointers"], "pointers"))) > 0:
             return _signed32(i + 1)
         a = index_leaf(index_array, i)
         b = group_sum(groups, n)

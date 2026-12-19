@@ -178,6 +178,45 @@ def test_native_width_exactness():
         raise AssertionError("bool index value accepted")
 
 
+def test_inexact_containers_refuse():
+    # Groups, pointer ranges, elements, and the index array are
+    # modelled arrays/entries: dict/list subclasses spell their
+    # contents, tuples/dicts alias them, non-mappings fault raw.
+    class LyingDict(dict):
+        def __getitem__(self, k):
+            return {"pointers": [{"size_field": 999}]}[k]
+
+    class LyingList(list):
+        def __iter__(self):
+            return iter([{"size_field": 999}])
+
+        def __len__(self):
+            return 1
+
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError for inexact container")
+
+    groups = [{"pointers": []}, {"pointers": [{"size_field": 5}]},
+              {"pointers": []}, {"pointers": [{"size_field": 1}]}]
+    refuses(lambda: downward_scan(3, [groups[0], groups[1],
+                                      LyingDict(), groups[3]], [0] * 4))
+    refuses(lambda: downward_scan(3, [groups[0], groups[1],
+                                      {"pointers": LyingList()},
+                                      groups[3]], [0] * 4))
+    refuses(lambda: downward_scan(3, tuple(groups), [0] * 4))
+    refuses(lambda: downward_scan(3, groups, {0: 0, 1: 0, 2: 0, 3: 0}))
+    refuses(lambda: leaf_sum({"pointers": "ab"}))
+    refuses(lambda: leaf_sum({"pointers": [[5]]}))
+    assert downward_scan(3, groups, [10, 10, 10, 10]) == 2
+    # n <= 1 returns before any group is read.
+    assert downward_scan(1, None, None) == 1
+
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
