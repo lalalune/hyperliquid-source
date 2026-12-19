@@ -57,14 +57,33 @@ def _relative_artifact_path(relative):
     if not isinstance(relative, str) or not relative:
         raise ValueError(f'Invalid artifact path: {relative!r}')
     path = Path(relative)
-    if path.is_absolute() or '..' in path.parts:
+    if path.is_absolute() or path.drive or path.anchor or '..' in path.parts or not path.parts:
         raise ValueError(f'Artifact path escapes repository root: {relative}')
     return path
 
 
+def _contained_path(root, relative):
+    """Join a manifest path to the root, refusing symlink escapes.
+
+    The lexical check alone lets a symlinked parent directory (or a
+    symlinked artifact file) redirect fetch/verify outside the
+    repository: fetch wrote the recovered bytes wherever the link
+    pointed, and verify authenticated bytes the repository does not
+    hold. Resolve the join and require it to stay inside the resolved
+    root, matching verify_imports. Links that stay inside the
+    repository remain usable.
+    """
+    root = Path(root).resolve()
+    candidate = root / _relative_artifact_path(relative)
+    resolved = candidate.resolve()
+    if resolved == root or not resolved.is_relative_to(root):
+        raise ValueError(f'Artifact path escapes repository root: {relative}')
+    return candidate
+
+
 def load_manifest(root=ROOT):
     """Load artifact identities without ambiguous keys, paths or record shapes."""
-    manifest = json.loads((root / 'provenance/artifacts.json').read_text(encoding='utf-8'), object_pairs_hook=_unique_object)
+    manifest = json.loads(_contained_path(root, 'provenance/artifacts.json').read_text(encoding='utf-8'), object_pairs_hook=_unique_object)
     if not isinstance(manifest, dict) or not isinstance(manifest.get('files'), list):
         raise ValueError('Invalid artifact manifest')
     if any(not isinstance(item, dict) or 'path' not in item for item in manifest['files']):
@@ -81,7 +100,10 @@ def load_manifest(root=ROOT):
                 or (item.get('recovery_url') is not None and not isinstance(item['recovery_url'], str))):
             raise ValueError('Invalid artifact record')
     paths = [_relative_artifact_path(item['path']) for item in manifest['files']]
-    if len(set(paths)) != len(paths):
+    # Case-folded spellings are one file on a case-insensitive host, so
+    # they are duplicates there even though POSIX keeps them distinct.
+    folded = [path.as_posix().casefold() for path in paths]
+    if len(set(folded)) != len(folded):
         raise ValueError('Duplicate path in artifact manifest')
     return manifest
 
@@ -90,11 +112,12 @@ def manifest_item(root, relative):
     item = next((i for i in load_manifest(root)['files'] if i['path'] == relative), None)
     if item is None:
         raise ValueError(f'No provenance/artifacts.json entry for {relative}')
+    _contained_path(root, item['path'])
     return item
 
 
 def fetch_one(root, item):
-    path = root / _relative_artifact_path(item['path'])
+    path = _contained_path(root, item['path'])
     if path.exists():
         check(path, item)
         return
@@ -179,12 +202,12 @@ def verify_signatures(root, manifest):
         # This workflow imports only a public verification key. It must not
         # require starting a secret-key agent or other helper in a sandbox.
         base = ['gpg', '--batch', '--no-options', '--no-autostart', '--homedir', gpg_path(home)]
-        subprocess.run(base + ['--import', gpg_path(root / KEY)],
+        subprocess.run(base + ['--import', gpg_path(_contained_path(root, KEY))],
                        check=True, capture_output=True)
         for relative, signature in pairs:
-            binary = root / relative
+            binary = _contained_path(root, relative)
             try:
-                result = subprocess.run(base + ['--status-fd', '1', '--verify', gpg_path(root / signature), gpg_path(binary)],
+                result = subprocess.run(base + ['--status-fd', '1', '--verify', gpg_path(_contained_path(root, signature)), gpg_path(binary)],
                                         check=True, capture_output=True, text=True, encoding='utf-8')
             except subprocess.CalledProcessError as error:
                 lines = [line for line in (error.stderr or '').strip().splitlines() if line.strip()]
@@ -209,9 +232,11 @@ PAIRS = [('artifacts/keys/pub_key.asc', 'upstream/node/pub_key.asc')]
 def verify_pinned_pairs(root):
     """Compare retained artifacts with the pinned submodule copies."""
     for left, right in PAIRS:
-        if not (root / right).is_file():
+        left_path = _contained_path(root, left)
+        right_path = _contained_path(root, right)
+        if not right_path.is_file():
             raise ValueError(f'Missing pinned reference: {right}; run git submodule update --init --recursive')
-        if digest(root / left) != digest(root / right):
+        if digest(left_path) != digest(right_path):
             raise ValueError(f'Pinned upstream mismatch: {left} != {right}')
 
 
@@ -223,7 +248,7 @@ def main():
     if args.command == 'fetch':
         fetch_all(ROOT, manifest)
     for item in manifest['files']:
-        check(ROOT / item['path'], item)
+        check(_contained_path(ROOT, item['path']), item)
         print(f"SHA-256 OK: {item['path']}")
     if 'signing_fingerprint' not in manifest:
         raise ValueError('Invalid artifact manifest')
