@@ -1,0 +1,9 @@
+$ bash research/work-items/RE-002-node115-core-enum-pair-drop/build.sh work/core-enum-pair-drop
+rustc 1.95.0 (59807616e 2026-04-14)
+d2e61efe4c57dfb03905b3b7d83b74d303f4e38838abc2bad9af15b107dc5328  work/core-enum-pair-drop/pair.o
+$ python3 research/work-items/RE-002-node115-core-enum-pair-drop/pairs.py build work/core-enum-pair-drop/pair.o
+$ python3 research/work-items/RE-002-node115-core-enum-pair-drop/pairs.py verify
+0x15bfce0: je 0x15c0060 (node115-i3929-hse-15c0060), jmp 0x15bb590 (node115-i3929-hse-15bb590); vtable slots 0; equal bytes 9/15 (rel32 8)
+0x1733ee0: je 0x17341d0 (node115-i3929-hse-17341d0), jmp 0x1730510 (node115-i3929-hse-1730510); vtable slots 0; equal bytes 9/15 (rel32 8)
+0x2ac07b0: je 0x2ac5880 (node115-i3929-hse2-2ac5880), jmp 0x2aa4980 (node115-i3929-hse2-2aa4980); vtable slots 0; equal bytes 9/15 (rel32 8)
+3 windows, 45 bytes, relocation-qualified; 0 rejected
