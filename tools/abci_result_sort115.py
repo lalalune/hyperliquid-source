@@ -450,6 +450,8 @@ def validate_sorted_rows(rows):
 
 
 def merge_forward(left, right, *, left_wins_tie=True):
+    if type(left_wins_tie) is not bool:
+        raise ValueError('left_wins_tie must be exact bool')
     validate_sorted_rows(left)
     validate_sorted_rows(right)
     i = j = 0
@@ -553,6 +555,8 @@ def ring_lookup_model(capacity, head, keys, key):
 
 
 def ring_decision(found_tag, count, c):
+    if type(found_tag) is not int or type(count) is not int:
+        raise ValueError('invalid synthetic decision')
     if found_tag not in (0, 1) or not 0 <= count <= U64_MAX:
         raise ValueError('invalid synthetic decision')
     if found_tag == 0:
@@ -562,6 +566,8 @@ def ring_decision(found_tag, count, c):
 
 def run_power(n, start, previous_length, current_length, c):
     """Selected nonzero-XOR case from the run scheduler's integer operands."""
+    if any(type(v) is not int for v in (n, start, previous_length, current_length)):
+        raise ValueError('invalid synthetic run')
     if (n < 2 or not 0 <= start < n or not 0 <= previous_length <= start
             or not 0 < current_length <= n - start):
         raise ValueError('invalid synthetic run')
