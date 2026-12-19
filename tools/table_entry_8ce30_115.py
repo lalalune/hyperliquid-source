@@ -92,7 +92,10 @@ def table_entry(owner, index):
         return entry & ((1 << 64) - 1)
     # A bool or int/str subclass entry is not the loaded qword or
     # an opaque token: its __and__/__eq__ can invent the value the
-    # consumer then trusts. Other opaque tokens pass through.
-    if isinstance(entry, (int, str)) and type(entry) is not str:
+    # consumer then trusts. A float/complex entry does the same
+    # through numeric equality (1.0 and 1+0j both compare equal
+    # to the qword 1). Other opaque tokens pass through.
+    if isinstance(entry, (int, str, float, complex)) \
+            and type(entry) is not str:
         raise ValueError("entry must be an exact qword or opaque token")
     return entry
