@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**387 active Rust implementation areas · 386 top-level Cargo manifests · 13230 #115 research work items.**
+**387 active Rust implementation areas · 386 top-level Cargo manifests · 13234 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -49,17 +49,17 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 69,861,216/83,719,936 | 83.44633% |
-| Target .text bytes raw-equal | 66,974,812/83,719,936 | 79.99864% |
-| Target .text bytes relocation-qualified | 69,793,129/83,719,936 | 83.36501% |
+| Target .text bytes raw-equal | 66,974,860/83,719,936 | 79.99870% |
+| Target .text bytes relocation-qualified | 69,796,378/83,719,936 | 83.36889% |
 | Non-.text file-backed bytes compared | 6,759,615/22,176,096 | 30.48154% |
 | Non-.text file-backed bytes raw-equal | 6,759,615/22,176,096 | 30.48154% |
 | Whole-ELF bytes compared | 76,620,831/105,896,032 | 72.35477% |
-| Whole-ELF bytes raw-equal | 73,734,427/105,896,032 | 69.62907% |
+| Whole-ELF bytes raw-equal | 73,734,475/105,896,032 | 69.62912% |
 | First-party .text bytes compared | 20,505,298/83,719,936 | 24.49273% |
 | Indexed unwind starts with a comparison window at the same address | 128,568/135,313 | 95.01526% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 387/387 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 13,102/13,230 | 99.03% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 13,106/13,234 | 99.03% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -150,7 +150,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 69,861,216/83,719,936 bytes (83.44633%). Raw-equal positions: 66,974,812/83,719,936 (79.99864%). Whole ELF reproduced: no.
+Compared .text: 69,861,216/83,719,936 bytes (83.44633%). Raw-equal positions: 66,974,860/83,719,936 (79.99870%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,759,615/22,176,096 bytes (30.48154%). Raw-equal positions: 6,759,615/22,176,096 (30.48154%).
 
@@ -123541,12 +123541,12 @@ Of 135,313 node #115 unwind-index entries, 128,568 start at the address of a com
 | [revm-context (41.0.0) _ZN12revm_context7journal5inner25JournalInner$LT$ENTRY$GT$9commit_tx](../research/work-items/RE-002-i11389-revm-foldhash-journal/records.json) | `0x4324d60..0x4325064` | published-crate rebuild | 729/772 (94.43%) |
 | [revm-interpreter (41.0.0) _ZN125_$LT$revm_interpreter..interpreter..ext_bytecode..ExtBytecode$u20$as$u20$revm_interpreter..interpreter_types..LoopControl$GT$10set_action](../research/work-items/RE-002-i11389-revm-foldhash-journal/records.json) | `0x4f00920..0x4f00a8c` | published-crate rebuild | 340/364 (93.41%) |
 | [alloy-trie (0.9.5) _ZN4core3ptr91drop_in_place$LT$core..option..Option$LT$alloy_trie..proof..retainer..ProofRetainer$GT$$GT$](../research/work-items/RE-002-i11389-revm-foldhash-journal/records.json) | `0x5bd06a0..0x5bd08a1` | published-crate rebuild | 484/513 (94.35%) |
-| [abci S323 er element (fields p, P, c; empty ones skipped) derived rmp-serde Serialize, rmp_serde::Serializer over a borrowed writer (to_vec_named path); partial: 8 non-relocation bytes differ](../research/work-items/RE-002-node115-deps-pc-serialize/census.json) | `0x2bbb0b0..0x2bbb243` | rustc 1.95.0 ThinLTO build (16 codegen units) of a serde-derive stand-in type with rmp-serde 1.3.0 | 351/403 (87.10%) |
-| [abci S323 er element (fields p, P, c; empty ones skipped) derived rmp-serde Serialize, rmp_serde::Serializer<Vec<u8>> owned buffer (one_buffered path); partial: 8 non-relocation bytes differ](../research/work-items/RE-002-node115-deps-pc-serialize/census.json) | `0x2bbb250..0x2bbb4f8` | rustc 1.95.0 ThinLTO build (16 codegen units) of a serde-derive stand-in type with rmp-serde 1.3.0 | 628/680 (92.35%) |
-| [same compiled body as node115-deps-pc-serialize-2bbb0b0 (Pc rmp-serde Serialize, fields p, P, c), copy reached via collect_seq 0x52a53b0 called from S323 copy 2 (0x537f140); callees differ; partial: 8 non-relocation bytes differ](../research/work-items/RE-002-node115-deps-pc-serialize/census.json) | `0x537ebf0..0x537ed83` | rustc 1.95.0 ThinLTO build (16 codegen units) of a serde-derive stand-in type with rmp-serde 1.3.0; body compiled once for the primary and compared with this copy | 359/403 (89.08%) |
-| [same compiled body as node115-deps-pc-serialize-2bbb250 (Pc rmp-serde Serialize, fields p, P, c), copy reached via collect_seq 0x52a53b0 called from S323 copy 2 (0x537f140); callees differ; partial: 8 non-relocation bytes differ](../research/work-items/RE-002-node115-deps-pc-serialize/census.json) | `0x537e940..0x537ebe8` | rustc 1.95.0 ThinLTO build (16 codegen units) of a serde-derive stand-in type with rmp-serde 1.3.0; body compiled once for the primary and compared with this copy | 639/680 (93.97%) |
-| [same compiled body as node115-deps-pc-serialize-2bbb0b0 (Pc rmp-serde Serialize, fields p, P, c), copy reached via collect_seq 0x418d3e0 <- e/er struct 0x37bb4f0 <- exchange 22-field Locus record 0x3699a90; callees differ; partial: 8 non-relocation bytes differ](../research/work-items/RE-002-node115-deps-pc-serialize/census.json) | `0x3694d30..0x3694ec3` | rustc 1.95.0 ThinLTO build (16 codegen units) of a serde-derive stand-in type with rmp-serde 1.3.0; body compiled once for the primary and compared with this copy | 359/403 (89.08%) |
-| [same compiled body as node115-deps-pc-serialize-2bbb250 (Pc rmp-serde Serialize, fields p, P, c), copy reached via collect_seq 0x418d3e0 <- e/er struct 0x37bb4f0 <- exchange 22-field Locus record 0x3699a90; callees differ; partial: 8 non-relocation bytes differ](../research/work-items/RE-002-node115-deps-pc-serialize/census.json) | `0x3695200..0x36954a8` | rustc 1.95.0 ThinLTO build (16 codegen units) of a serde-derive stand-in type with rmp-serde 1.3.0; body compiled once for the primary and compared with this copy | 639/680 (93.97%) |
+| [abci S323 er element (fields p, P, c; empty ones skipped) derived rmp-serde Serialize, rmp_serde::Serializer over a borrowed writer (to_vec_named path) (qualified after writer inlining)](../research/work-items/RE-002-node115-pc-field-writers/census.json) | `0x2bbb0b0..0x2bbb243` | Rust 1.95.0 ThinLTO with 16 codegen units, derived Pc stand-in, rmp-serde 1.3.0 with one inline attribute on serialize_u64. The two compiled writers also supply the four same-shape comparisons. | 359/403 (89.08%) |
+| [abci S323 er element (fields p, P, c; empty ones skipped) derived rmp-serde Serialize, rmp_serde::Serializer<Vec<u8>> owned buffer (one_buffered path) (qualified after writer inlining)](../research/work-items/RE-002-node115-pc-field-writers/census.json) | `0x2bbb250..0x2bbb4f8` | Rust 1.95.0 ThinLTO with 16 codegen units, derived Pc stand-in, rmp-serde 1.3.0 with one inline attribute on serialize_u64. The two compiled writers also supply the four same-shape comparisons. | 636/680 (93.53%) |
+| [same compiled body as node115-deps-pc-serialize-2bbb0b0 (Pc rmp-serde Serialize, fields p, P, c), copy reached via collect_seq 0x52a53b0 called from S323 copy 2 (0x537f140); callees differ (qualified after writer inlining)](../research/work-items/RE-002-node115-pc-field-writers/census.json) | `0x537ebf0..0x537ed83` | Rust 1.95.0 ThinLTO with 16 codegen units, derived Pc stand-in, rmp-serde 1.3.0 with one inline attribute on serialize_u64. The two compiled writers also supply the four same-shape comparisons. | 367/403 (91.07%) |
+| [same compiled body as node115-deps-pc-serialize-2bbb250 (Pc rmp-serde Serialize, fields p, P, c), copy reached via collect_seq 0x52a53b0 called from S323 copy 2 (0x537f140); callees differ (qualified after writer inlining)](../research/work-items/RE-002-node115-pc-field-writers/census.json) | `0x537e940..0x537ebe8` | Rust 1.95.0 ThinLTO with 16 codegen units, derived Pc stand-in, rmp-serde 1.3.0 with one inline attribute on serialize_u64. The two compiled writers also supply the four same-shape comparisons. | 647/680 (95.15%) |
+| [same compiled body as node115-deps-pc-serialize-2bbb0b0 (Pc rmp-serde Serialize, fields p, P, c), copy reached via collect_seq 0x418d3e0 <- e/er struct 0x37bb4f0 <- exchange 22-field Locus record 0x3699a90; callees differ (qualified after writer inlining)](../research/work-items/RE-002-node115-pc-field-writers/census.json) | `0x3694d30..0x3694ec3` | Rust 1.95.0 ThinLTO with 16 codegen units, derived Pc stand-in, rmp-serde 1.3.0 with one inline attribute on serialize_u64. The two compiled writers also supply the four same-shape comparisons. | 367/403 (91.07%) |
+| [same compiled body as node115-deps-pc-serialize-2bbb250 (Pc rmp-serde Serialize, fields p, P, c), copy reached via collect_seq 0x418d3e0 <- e/er struct 0x37bb4f0 <- exchange 22-field Locus record 0x3699a90; callees differ (qualified after writer inlining)](../research/work-items/RE-002-node115-pc-field-writers/census.json) | `0x3695200..0x36954a8` | Rust 1.95.0 ThinLTO with 16 codegen units, derived Pc stand-in, rmp-serde 1.3.0 with one inline attribute on serialize_u64. The two compiled writers also supply the four same-shape comparisons. | 647/680 (95.15%) |
 | [rmp-serde 1.3.0 decode::any_num<ReadRefReader<[u8]>, <SziPriv as Deserialize>::deserialize::V> (private quantity visitor of assets l1/src/qtys; type named by the error helper's format template)](../research/work-items/RE-008-p15-priv-qty-any-num/census.json) | `0x33e97f0..0x33e9aaf` | rustc 1.95.0 ThinLTO build of vendored rmp-serde 1.3.0 any_num with reconstructed private quantity visitors | 680/703 (96.73%) |
 | [rmp-serde 1.3.0 decode::any_num<ReadRefReader<[u8]>, <NtlPriv as Deserialize>::deserialize::V> (private quantity visitor of assets l1/src/qtys; type named by the error helper's format template)](../research/work-items/RE-008-p15-priv-qty-any-num/census.json) | `0x33ee380..0x33ee678` | rustc 1.95.0 ThinLTO build of vendored rmp-serde 1.3.0 any_num with reconstructed private quantity visitors | 737/760 (96.97%) |
 | [rmp-serde 1.3.0 decode::any_num<ReadRefReader<[u8]>, <NtlPriv as Deserialize>::deserialize::V> (private quantity visitor of assets l1/src/qtys; type named by the error helper's format template)](../research/work-items/RE-008-p15-priv-qty-any-num/census.json) | `0x33ef4f0..0x33ef7e8` | rustc 1.95.0 ThinLTO build of vendored rmp-serde 1.3.0 any_num with reconstructed private quantity visitors (compiled body reused for another copy) | 737/760 (96.97%) |
