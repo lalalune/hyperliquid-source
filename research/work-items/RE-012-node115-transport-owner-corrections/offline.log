@@ -1,0 +1,23 @@
+$ git rev-parse --short HEAD
+9350371c62
+(registry edits applied once with verify.py --apply on top of this base)
+$ python3 research/work-items/RE-012-node115-transport-owner-corrections/verify.py
+transport -> action-wire   12 windows  15240 B
+transport -> orderbook     12 windows   7452 B
+transport -> action-wire    5 data windows  5719 B
+transport -> orderbook      1 data windows    31 B
+negative controls rejected: foreign token, foreign caller, foreign caller chain, foreign caller token, foreign data reference
+$ python3 research/work-items/RE-012-node115-transport-owner-corrections/verify.py --apply   (second run: no shard changes)
+transport -> action-wire   12 windows  15240 B
+transport -> orderbook     12 windows   7452 B
+transport -> action-wire    5 data windows  5719 B
+transport -> orderbook      1 data windows    31 B
+negative controls rejected: foreign token, foreign caller, foreign caller chain, foreign caller token, foreign data reference
+$ git diff --stat -- research/byte-windows research/data-windows
+ research/byte-windows/exchange-p01.json            |  2 +-
+ research/byte-windows/fp-foundation.json           |  2 +-
+ research/byte-windows/fp-transport.json            | 24 +++++++++++-----------
+ research/byte-windows/transport-p01.json           | 12 +++++------
+ .../data-windows/fp-transport-rust-literal.json    |  2 +-
+ .../data-windows/fp-transport-rust-switch.json     |  2 +-
+ 6 files changed, 22 insertions(+), 22 deletions(-)

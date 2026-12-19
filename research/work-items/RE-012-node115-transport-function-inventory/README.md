@@ -28,21 +28,23 @@ counted; they are listed in [excluded.tsv](excluded.tsv) with the registered own
 
 | State | Functions | Bytes |
 | --- | ---: | ---: |
-| Compared, raw-equal | 92 | 48,430 |
-| Compared, equal outside relocation fields | 155 | 88,263 |
+| Compared, raw-equal | 84 | 48,493 |
+| Compared, equal outside relocation fields | 139 | 65,508 |
 | Extent mismatch | 5 | 17,796 |
-| Uncompared, owner proved | 2 | 4,735 |
+| Uncompared, owner proved | 1 | 2,760 |
 | Uncompared, owner lead | 8 | 6,161 |
-| **Total** | **262** | **165,385** |
+| **Total** | **237** | **140,718** |
 
-39 owner-table rows (56,206 B) are registered under another component or as dependency code and are excluded
-(the exact copies `0x422eac0` and `0x422ecc0` are now registered as `evm`, so they left the count).
-10 more owner-table rows (20,300 B) were reviewed and reassigned; they are listed in [reassigned.tsv](reassigned.tsv)
-and excluded (see below).
+60 owner-table rows (78,823 B) are registered under another component or as dependency code and are excluded.
+They include the exact copies `0x422eac0` and `0x422ecc0`, now registered as `evm`, and the 24 `GossipPriorityGasAuction`
+and `GossipPriorityGasAuctionChange` windows that
+[RE-012-node115-transport-owner-corrections](../RE-012-node115-transport-owner-corrections/README.md) moved to orderbook
+and action-wire. 11 more owner-table rows (22,275 B) were reviewed and reassigned; they are listed in
+[reassigned.tsv](reassigned.tsv) and excluded (see below).
 
 The five extent mismatches are `0x5ab4390`, `0x2b788e0`, `0x5ab2e60`, `0x5ab2680` and `0x4772530`. The proved
-uncompared functions are `0x5a35480` (`net_utils/src/channel.rs:117`) and `0x3f95240`
-(`GossipPriorityGasAuctionChange`, reviewed type owner).
+uncompared function is `0x5a35480` (`net_utils/src/channel.rs:117`). `0x3f95240`, a `GossipPriorityGasAuctionChange` JSON
+decoder whose sole callers are action-wire windows, is reassigned to action-wire.
 
 ## Lead review
 
@@ -72,7 +74,7 @@ Observations and the inference drawn from them:
 ## Limits
 
 - The owner table assigns only functions with some evidence. A transport function whose owner is `unknown` there is
-  missing from this list, so 262 is not proven to be closed. Generic `net_utils` code instantiated with another
+  missing from this list, so 237 is not proven to be closed. Generic `net_utils` code instantiated with another
   crate's types is counted only when the registry or the owner table puts it here.
 - Direct-call check of that gap ([unknown_callers.py](unknown_callers.py), output in [offline.log](offline.log)): of the
   owner-table functions with owner `unknown` and no window, 6 (4,854 B) have any direct caller owned by transport, and

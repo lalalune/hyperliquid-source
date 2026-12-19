@@ -1,33 +1,35 @@
 $ git rev-parse --short HEAD
-e72d0cf0d0
+9350371c62
 $ python3 research/work-items/RE-012-node115-transport-function-inventory/inventory.py
-compared-raw	92	48430
-compared-relocation	155	88263
+compared-raw	84	48493
+compared-relocation	139	65508
 compared-differs	0	0
 extent-mismatch	5	17796
 registered-not-in-catalogue	0	0
-uncompared-proved	2	4735
+uncompared-proved	1	2760
 uncompared-lead	8	6161
-total	262	165385
-excluded-registered-elsewhere	39	56206
-excluded-reassigned-reviewed	10	20300
+total	237	140718
+excluded-registered-elsewhere	60	78823
+excluded-reassigned-reviewed	11	22275
 $ python3 research/work-items/RE-012-node115-transport-function-inventory/inventory.py --check
 inventory files are current
 $ cut -f4 research/work-items/RE-012-node115-transport-function-inventory/inventory.tsv | sort | uniq -c
-     92 compared-raw
-    155 compared-relocation
+     84 compared-raw
+    139 compared-relocation
       5 extent-mismatch
       1 state
       8 uncompared-lead
-      2 uncompared-proved
+      1 uncompared-proved
 $ cut -f4,6 research/work-items/RE-012-node115-transport-function-inventory/excluded.tsv | cut -d: -f1 | sort | uniq -c
-     10 reassigned-reviewed	component
+     11 reassigned-reviewed	component
+      9 registered-elsewhere	action-wire
       1 registered-elsewhere	action-wire/vendored-crates
       6 registered-elsewhere	consensus
       2 registered-elsewhere	evm
       3 registered-elsewhere	foundation/rust-core
       8 registered-elsewhere	foundation/vendored-crates
       6 registered-elsewhere	node-runtime
+     12 registered-elsewhere	orderbook
       9 registered-elsewhere	serialization
       4 registered-elsewhere	transport/vendored-crates
       1 state	basis

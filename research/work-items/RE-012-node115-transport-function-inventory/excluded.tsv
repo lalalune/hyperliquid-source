@@ -1,10 +1,17 @@
 start_va	end_va	bytes	state	window_id	basis
 0x1863df0	0x1864024	564	registered-elsewhere	node115-harness-rematch-03-1863df0	consensus
+0x1874520	0x187462f	271	registered-elsewhere	node115-foundation-gas-auction-change-visit-seq-1874520	action-wire
+0x1a12480	0x1a13717	4759	registered-elsewhere	elf-rmp-action-readers-1a12480	action-wire
 0x1ad9870	0x1adaf9e	5934	registered-elsewhere	node115-alt-decode8-1ad9870	consensus
 0x1dfac60	0x1dfb3b8	1880	registered-elsewhere	node115-alt-action-deserialize-1dfac60	action-wire/vendored-crates
 0x214e7e0	0x214f3f3	3091	registered-elsewhere	node115-deps-wave-deployments-214e7e0	foundation/vendored-crates
 0x21971e0	0x2198049	3689	registered-elsewhere	node115-deps-wave-deployments-21971e0	foundation/vendored-crates
 0x26a9c30	0x26a9c68	56	registered-elsewhere	node115-i3911-response-decode-26a9c30	node-runtime
+0x28b4700	0x28b49a0	672	registered-elsewhere	node115-fp-ser3-transport-28b4700	orderbook
+0x28b49a0	0x28b4d80	992	registered-elsewhere	node115-transport-p01-enc-28b49a0	orderbook
+0x28b4d80	0x28b509b	795	registered-elsewhere	node115-transport-p01-enc-28b4d80	orderbook
+0x292d5f0	0x292d609	25	registered-elsewhere	node115-fp-w3-exp-174-struct-variant-gossipprioritygasauctionchange-en-292d5f0	action-wire
+0x292d930	0x292d949	25	registered-elsewhere	node115-fp-w3-exp-054-struct-gossipprioritygasauction-292d930	orderbook
 0x2aa96b0	0x2aa9a02	850	reassigned-reviewed		component:consensus: drop glue of the network connection future spawned at 0x2b13a30 (node/src/consensus/server.rs:605, RE-001-node115-connection-reader-drops); callers tokio task cells + 0x2aac1b0; callees consensus 0x2ac1ea0/0x2ac9270
 0x2aac510	0x2aac7ca	698	reassigned-reviewed		component:consensus: drop glue of the external-transaction connection future spawned at 0x2b13c40 (RE-001-node115-connection-reader-drops, RE-012-node115-external-tx-admission); callee consensus 0x2ac03f0
 0x2b67e50	0x2b69279	5161	reassigned-reviewed		component:node-runtime: references node strings "could not establish abci stream from", "abci_stream send tcp greeting" (node/src/abci_stream.rs); net_utils code is inlined; callers node-runtime 0x2ad7140/0x2cc1120
@@ -15,11 +22,19 @@ start_va	end_va	bytes	state	window_id	basis
 0x2e464f0	0x2e466a7	439	registered-elsewhere	node115-fp-w7-transport-2e464f0	node-runtime
 0x2e466b0	0x2e469a9	761	registered-elsewhere	node115-re005-rpc-response-2e466b0	serialization
 0x2feb170	0x2feb3a4	564	registered-elsewhere	node115-harness-rematch-03-2feb170	consensus
+0x2ffbcc0	0x2ffbdcf	271	registered-elsewhere	node115-foundation-gas-auction-change-visit-seq-2ffbcc0	action-wire
 0x3156020	0x315774e	5934	registered-elsewhere	node115-alt-decode8-3156020	consensus
+0x3355140	0x33563d7	4759	registered-elsewhere	elf-rmp-action-readers-3355140	action-wire
 0x3ae4b90	0x3ae57a3	3091	registered-elsewhere	node115-deps-wave-deployments-3ae4b90	foundation/vendored-crates
 0x3b08b70	0x3b099d9	3689	registered-elsewhere	node115-deps-wave-deployments-3b08b70	foundation/vendored-crates
+0x3f95240	0x3f959f7	1975	reassigned-reviewed		component:action-wire: GossipPriorityGasAuctionChange JSON decoder (derive string struct variant GossipPriorityGasAuctionChange::EnableAndRestart); sole callers 0x46b2f80 > 0x46ac5f0 are action-wire windows; the type is a VoteGlobalAction payload (RE-012-node115-transport-owner-corrections)
+0x420f3f0	0x420f70b	795	registered-elsewhere	node115-transport-p01-enc-420f3f0	orderbook
+0x420f710	0x420faf0	992	registered-elsewhere	node115-transport-p01-enc-420f710	orderbook
+0x420faf0	0x420fd90	672	registered-elsewhere	node115-fp-ser3-transport-420faf0	orderbook
+0x4229200	0x4229219	25	registered-elsewhere	node115-fp-w3-exp-054-struct-gossipprioritygasauction-4229200	orderbook
 0x422eac0	0x422eb63	163	registered-elsewhere	node115-xcopy-422eac0	evm
 0x422ecc0	0x422ed33	115	registered-elsewhere	node115-xcopy-422ecc0	evm
+0x46dd950	0x46dd969	25	registered-elsewhere	node115-fp-w3-exp-174-struct-variant-gossipprioritygasauctionchange-en-46dd950	action-wire
 0x47613c0	0x4761424	100	registered-elsewhere	node115-harness-rematch-01-47613c0	foundation/vendored-crates
 0x4763b10	0x4763bf0	224	registered-elsewhere	node115-dcopy-4763b10	foundation/rust-core
 0x4763bf0	0x4763c20	48	registered-elsewhere	node115-i3929-dw4-4763bf0	foundation/vendored-crates
@@ -29,9 +44,16 @@ start_va	end_va	bytes	state	window_id	basis
 0x47775c0	0x4777acf	1295	registered-elsewhere	node115-report-endpoints-47775c0	transport/vendored-crates
 0x480c6f0	0x480c76c	124	registered-elsewhere	node115-w20-serde-core-480c6f0	foundation/vendored-crates
 0x4837f70	0x48381a4	564	registered-elsewhere	node115-harness-rematch-03-4837f70	consensus
+0x48491c0	0x48492cf	271	registered-elsewhere	node115-foundation-gas-auction-change-visit-seq-48491c0	action-wire
+0x4a71960	0x4a72bf7	4759	registered-elsewhere	elf-rmp-action-readers-4a71960	action-wire
 0x4afd380	0x4afeaae	5934	registered-elsewhere	node115-alt-decode8-4afd380	consensus
 0x4d54eb0	0x4d55038	392	reassigned-reviewed		component:abci: only direct caller is 0x5649680 (lead)
 0x4de6040	0x4de6205	453	registered-elsewhere	node115-re005-paired-maps-4de6040	serialization
+0x537c680	0x537ca60	992	registered-elsewhere	node115-transport-p01-enc-537c680	orderbook
+0x537ca60	0x537cd00	672	registered-elsewhere	node115-fp-ser3-transport-537ca60	orderbook
+0x537cd00	0x537d01b	795	registered-elsewhere	node115-transport-p01-enc-537cd00	orderbook
+0x53d5b70	0x53d5b89	25	registered-elsewhere	node115-fp-w3-exp-054-struct-gossipprioritygasauction-53d5b70	orderbook
+0x53d67d0	0x53d67e9	25	registered-elsewhere	node115-fp-w3-exp-174-struct-variant-gossipprioritygasauctionchange-en-53d67d0	action-wire
 0x542bfd0	0x542c28e	702	registered-elsewhere	node115-re005-vote-tuple-542bfd0	serialization
 0x542efe0	0x542f1c2	482	registered-elsewhere	node115-re005-vote-tuple-542efe0	serialization
 0x56419c0	0x5641a56	150	reassigned-reviewed		component:abci: only direct caller is 0x5649680 (lead)

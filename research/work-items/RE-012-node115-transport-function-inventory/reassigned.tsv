@@ -9,3 +9,4 @@ start_va	end_va	owner	evidence
 0x5649680	0x5649deb	component:abci	slow ABCI engine runner builder reached through slot 0x64ebc98 from 0x5a6bfb0; references "SlowAbciThreadPool::new" and "compute_write/spawn_slow_abci_driver_apply_block" (RE-008-slow-abci-engine-115); the net_utils/src/rw_lock.rs:110 Location is inlined
 0x4d54eb0	0x4d55038	component:abci	only direct caller is 0x5649680 (lead)
 0x56419c0	0x5641a56	component:abci	only direct caller is 0x5649680 (lead)
+0x3f95240	0x3f959f7	component:action-wire	GossipPriorityGasAuctionChange JSON decoder (derive string struct variant GossipPriorityGasAuctionChange::EnableAndRestart); sole callers 0x46b2f80 > 0x46ac5f0 are action-wire windows; the type is a VoteGlobalAction payload (RE-012-node115-transport-owner-corrections)
