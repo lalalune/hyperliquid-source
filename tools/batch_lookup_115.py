@@ -98,6 +98,12 @@ def collect_direct(c58_present, host30):
     predicate/transform path."""
     # movzbl 0x30(%rax) at 0x5f0d906 stores %al at -0x578,
     # later read with cmpb $0x0,-0x578(%rbp) at 0x5f0d9d0.
+    # Presence is an exact bool operand: truthiness would read
+    # "false", 1 or [0] as a present host +0xc58 pointer and
+    # take the predicate path the caller never spelled. The
+    # host byte stays unread on the null arm.
+    if type(c58_present) is not bool:
+        raise ValueError("c58_present must be a bool")
     if not c58_present:
         return True
     return _exact(host30, "host byte") & 0xFF != 0
@@ -150,7 +156,15 @@ def sweep_aftermath(f10, options78, later_clear):
     range end ends the function via the epilogue."""
     if (_exact(f10, "f10") & MASK64) >= \
             (_exact(options78, "options78") & MASK64):
+        # The fill list is read only on the epilogue arm.
         return ("resume", [])
+    # The fill is an exact list/tuple of exact indices: list()
+    # alone would fill a str's characters or a dict's keys as
+    # entry records, and a bool element aliases index 1.
+    if type(later_clear) not in (list, tuple) or any(
+            type(i) is not int for i in later_clear):
+        raise ValueError(
+            "later_clear must be a list/tuple of exact indices")
     return ("epilogue", list(later_clear))
 
 
