@@ -11,10 +11,11 @@
   its Cargo.lock, nothing downloaded); per-packet flags in builds.json
 - Claim status: observation (verdict of every window below, from the node's records and compiled records; the rows,
   callees and code that callsites.json lists; the verdicts of the two family_b builds of `--rebuild-callsites`);
-  inference (why rustc omits the row in the same crate); unresolved (the build condition of `0x18de720`, `0x3f303b0`)
+  inference (why rustc omits the row in the same crate); unresolved (the build condition of `0x18de720`, `0x3f303b0`,
+  `0x38907e0`)
 - Scope included: compared windows (registry, complete FDE) that
   [RE-002-node115-unwind-comparison/results.tsv](../RE-002-node115-unwind-comparison/results.tsv) lacks or gives a
-  worse verdict, that one of 61 variant builds of 15 `other-build` packets binds. Excluded: the other 113
+  worse verdict, that one of 70 variant builds of 18 `other-build` packets binds. Excluded: the other 110
   `other-build` packets, `not-built` placement packets as such, whole-section comparison.
 - No code window is registered and no gate changes. The bulk results.tsv is not edited; this packet is a
   supplement in the same verdict language.
@@ -34,22 +35,28 @@ outside relocation fields; `Ledger` imported from that file, not copied), and wr
 
 | Bulk status of the window | Windows | Result here | FDE bytes | Table bytes |
 | --- | ---: | --- | ---: | ---: |
-| other-build | 2,586 | equal | 169,852 | 95,844 |
-| other-build | 5 | call-site-ranges | 396 | 340 |
-| not-built (bodies placed by link packets, compiled here by their source packet's crate) | 1,077 | equal | 73,060 | 32,198 |
+| other-build | 2,757 | equal | 182,084 | 105,004 |
+| other-build | 6 | call-site-ranges | 464 | 366 |
+| not-built (bodies placed by link packets, compiled here by their source packet's crate) | 1,491 | equal | 101,660 | 40,318 |
 | not-built | 6 | padding | 384 | 263 |
-| build-failed | 15 | equal | 896 | 36 |
-| registered after the bulk run | 402 | equal | 21,948 | 7,570 |
-| **all new, equal** | **4,080** | equal | **265,756** | **135,648** |
-| bulk `padding` | 8 | equal | 584 | 348 |
+| build-failed | 36 | equal | 2,276 | 613 |
+| registered after the bulk run | 556 | equal | 33,972 | 12,245 |
+| **all new, equal** | **4,840** | equal | **319,992** | **158,180** |
+| bulk `padding` | 11 | equal | 812 | 461 |
 | bulk `call-site-ranges` | 3 | equal | 180 | 36 |
+
+Round 4 added 9 builds of 3 packets (RE-010-i3912-direct-action-serializers, RE-007-node115-dex-registry-identity-batch-9,
+RE-008-fam-a-order-decoders): 760 more windows equal (+54,236 FDE bytes, +22,532 table bytes; 267, 62 and 431 of them
+first bound by the respective packet's builds), 3 more bulk `padding` windows equal, and one new call-site window,
+`0x38907e0` (below). No verdict of an earlier row changed.
 
 Round 3 added 33 builds of 8 packets (the last eight rows below): 1,140 more windows equal (+79,376 FDE bytes,
 +44,666 table bytes), 4 more bulk `padding` windows equal, 6 `padding` windows (only the end-of-object padding of
 the call-frame program differs), and no new call-site difference.
 
 Totals by verdict are in summary.json `totals` (FDE and table bytes per verdict; 96 of the 4,080 equal windows have
-fewer than 8 code bytes outside relocation fields, the bulk comparison's `WEAK` limit, and identify little).
+fewer than 8 code bytes outside relocation fields; round 4: 98 of 4,840, the bulk comparison's `WEAK` limit, and
+identify little).
 
 Per packet (windows of the packet in open.tsv / with a result here / equal):
 
@@ -70,13 +77,26 @@ Per packet (windows of the packet in open.tsv / with a result here / equal):
 | RE-008-alt-spot-evm-outcome | 16/8/4/1 units | 47 | 47 | 47 |
 | RE-002-node115-elf-root-enums | large, small, constructors (build.sh) | 37 | 37 | 37 |
 | RE-001-node115-alt-l1map-insert | its rebuild.py probe build, 16 units | 27 | 27 | 27 |
+| RE-010-i3912-direct-action-serializers | 5/4/2 units, inline-maps 6, fixed path of RE-010-alt-action-serializers (direct-serializers.sh) | 104 | 104 | 104 |
+| RE-007-node115-dex-registry-identity-batch-9 | its README build: v0 mangling, `-import-instr-limit=70` | 40 | 40 | 39 |
+| RE-008-fam-a-order-decoders | its build.sh: state, second, exchange, wires | 23 | 23 | 23 |
 
-These builds also bind windows of 18 further `other-build` packets (e.g. RE-010-alt-trading-state-json-trackers-and-value
+**RE-010-i3912-direct-action-serializers records no build settings.** Its crate is the one of
+RE-010-alt-action-serializers, so the sweep built its harness through that packet's fixed path
+`/tmp/node115-re010-action-serializers` at 1, 2, 3, 4, 5, 6, 8, 12, 15, 20, 24 and 32 codegen units and with
+`inline-maps` at 2, 4, 5, 6, 7 and 16 (windows of the packet equal: 0, 60, 65, 67, 88, 88, 35, 34, 25, 31, 37, 34;
+49, 67, 58, 39, 36, 7; the checkout path at 24 units gives 34, at 16 with `inline-maps` 10). Together they bind all
+104 windows; 5, 4, 2 units and `inline-maps` at 6 are the smallest set that does (`0x2606ef0`, serde `Content::serialize`,
+only at 5 units), and builds.json runs those four. The bulk run (16 units, checkout path) bound 2. No single unit count
+fits, as RE-010-alt-action-serializers found for the same crate: the node merges these serializers differently in
+different crates.
+
+These builds also bind windows of 20 further `other-build` packets (e.g. RE-010-alt-trading-state-json-trackers-and-value
 71 of 71, RE-002-i3929-dep-coverage-wave2 64 of 64); summary.json `packets` lists every packet with its counts. Of
-the 3,300 `other-build` windows, 2,591 now have a result (2,586 equal); 709 remain.
+the 3,300 `other-build` windows, 2,763 now have a result (2,757 equal); 537 remain.
 
 **Finding: where the packet's own build is used, the record follows the code.** Every window bound by these builds has
-the node's full record (range, call-frame program, CIE, personality, exception table, type entries) except 5.
+the node's full record (range, call-frame program, CIE, personality, exception table, type entries) except 6.
 
 **Three call-site windows of the round-1 class 2 are settled.** `0x3f1b650`, `0x3f219a0`, `0x3f25bd0` (123 bytes each,
 bulk `call-site-ranges`, class 2 of [RE-002-i11364-callsite-windows](../RE-002-i11364-callsite-windows/README.md):
@@ -86,9 +106,10 @@ the node omits the row of a tail call to a table-less callee that only calls sda
 node's table is what rustc writes when the module sees that the callee cannot unwind; it does not name the node's
 source type. Class 2 keeps `0x5a4c620` and `0x5a4e770` open.
 
-**Five windows differ in call-site rows, and none of them changes what happens when an exception passes.**
+**Six windows differ in call-site rows, and none of them changes what happens when an exception passes.**
 records.jsonl keeps the compiled record of each: `0x1826cd0`, `0x2fab5b0`, `0x47fea80` (975 bytes, one compiled
-record, family_b rmp+content@16), `0x18de720` (alloy-serde all64), `0x3f303b0` (family_b second+content@16).
+record, family_b rmp+content@16), `0x18de720` (alloy-serde all64), `0x3f303b0` (family_b second+content@16),
+`0x38907e0` (394 bytes, dex batch-9 limit70; round 4).
 [callsites.json](callsites.json) lists, for each, every call or tail jump whose row (landing pad, action) differs, as
 the personality looks it up (return address minus one), and why the node shows that its callee cannot unwind:
 
@@ -98,11 +119,14 @@ the personality looks it up (return address minus one), and why the node shows t
 | `0x18de720` | `+0x295 call [GOT 0x64e29f8]` | `0x4c288e0`, 665 B, no table, no call, one bounded jump table (33 entries at `0x90e0a0`, all inside): an rmp `any_num` ([RE-002-node115-rmp-recursive-link](../RE-002-node115-rmp-recursive-link/README.md)) | pad 6205 / no pad | leaf |
 | `0x3f303b0` | `+0x2c call [GOT 0x64df4a0]` | sdallocx, declared nounwind | row without pad / none | sdallocx |
 | `0x3f303b0` | `+0x3f jmp 0x3f420f0` | 213 B with a table that calls `_Unwind_Resume` | row without pad / none | tail jump |
+| `0x38907e0` | `+0x147 call 0x436df40` | `0x436df40`, 346 B, no table, no call: the slice sort's `insertion_sort_shift_left` (role named in [RE-001-map-bulk-drop-3cb2d50](../RE-001-map-bulk-drop-3cb2d50/census.json)) | no pad / pad 371 | leaf |
 
 A leaf (an FDE without exception table, no call, only jumps inside itself) cannot raise, so its landing pad is never
 reached; a tail jump leaves no return address in this frame, so its row is never looked up. The tables are
-byte-different but treat every call that can unwind the same way. This is the mirror of the round-1 class 2: there
-the node omitted a row the rebuild kept, here the node keeps a row for a callee that cannot unwind.
+byte-different but treat every call that can unwind the same way. The first five are the mirror of the round-1 class
+2: there the node omitted a row the rebuild kept, here the node keeps a row for a callee that cannot unwind.
+`0x38907e0` (`BTreeMap<Time, Vec<Withdrawal>>::from_iter` in the harness, a code twin) is of class 2 itself: the node
+calls the sort leaf without a landing pad, the rebuild with one.
 
 **The deciding condition of `0x1826cd0`, `0x2fab5b0`, `0x47fea80` is that the callee is in another crate.** In the
 family_b harness `Time::unix_millis` is an `#[inline(never)]` function of the caller's own crate; in the build it is in
@@ -117,9 +141,9 @@ agrees: `unix_millis` is `node115_base::time::unix_millis` there, reached from o
 unwind as `nounwind` even in another codegen unit, and cannot do so across crates. The reconstruction already keeps
 the function in `src/node115-base`, so no source changes; harnesses that inline such a helper into the caller's crate
 will show this row difference. `0x18de720` (callee `any_num` in an rmp crate) and `0x3f303b0` (the node's tail callee
-can unwind, the rebuild's does not; a type with a drop that can unwind) are not rebuilt here.
+can unwind, the rebuild's does not; a type with a drop that can unwind) and `0x38907e0` are not rebuilt here.
 
-Negative controls of this part (all rejected): for each of the five windows, the compiled table with the landing pad of
+Negative controls of this part (all rejected): for each of the six windows, the compiled table with the landing pad of
 a call that can unwind removed must not be called the same behaviour; `0x3f420f0` (table, `_Unwind_Resume`) must not be
 called a callee that cannot unwind; `0x1567990` with a call written over its first bytes must not be called a leaf.
 
@@ -129,7 +153,9 @@ with `order-wire/delta.json.gz`, an LFS pointer in this checkout; serde-family-b
 whose last step (linking `family_b_bin`) fails after every object is written. Neither step changes an object.
 RE-002-i3929-json-collect-seq-p10 and RE-010-alt-action-deserializers are built by their own rebuild.py, whose
 comparison step after the build may fail without changing an object. RE-001-node115-alt-l1map-insert's compile_probe
-is run as written except for `--offline`.
+is run as written except for `--offline`. RE-010-i3912-direct-action-serializers is built by
+[direct-serializers.sh](direct-serializers.sh) (it links the checkout to the fixed path for the build and removes the
+link after); RE-008-fam-a-order-decoders' build.sh is run with `JOBS=16`, which only sets cargo's job count.
 
 ## Reproduce
 
@@ -142,6 +168,8 @@ python3 $P/verify.py --build RE-002-node115-elf-root-constructors RE-002-node115
 python3 $P/verify.py --build RE-002-i3929-json-collect-seq-p10 RE-002-node115-elf-json-small-map \
     RE-002-node115-elf-json-struct-readers RE-010-alt-action-deserializers RE-008-alt-spot-evm-outcome \
     RE-008-alt-state-type-decoders RE-002-node115-elf-root-enums RE-001-node115-alt-l1map-insert --report  # ~50 min
+python3 $P/verify.py --build RE-010-i3912-direct-action-serializers RE-007-node115-dex-registry-identity-batch-9 \
+    RE-008-fam-a-order-decoders --report     # ~15 min
 python3 $P/verify.py --rebuild-callsites    # family_b with and without unix-millis-other-crate.patch, ~5 min
 ```
 
@@ -151,15 +179,14 @@ holds the per-variant output of the run that wrote these files (checkout path re
 The check without compiler requires, for every row: the window is still registered as compared over a complete FDE;
 `equal` exactly when the stored record digest is the digest of the node's record; the bulk result named in the row is
 the bulk ledger's; for `padding`, a compiled program that differs from the node's only in the end-of-object padding;
-a kept compiled record for every other verdict; totals equal to summary.json. Five negative controls must be
+a kept compiled record for every other verdict; totals equal to summary.json. Six negative controls must be
 rejected: an equal row's digest altered, an equal row relabelled padding, a bulk result invented, an equal row
 dropped, a differing row claimed equal, a padding record changed in its program (all rejected, see offline.log). It
 also recomputes callsites.json from the node and the kept compiled tables and requires it unchanged.
 
 ## Next
 
-Add the next `other-build` packets to builds.json: RE-010-i3912-direct-action-serializers (2 of 104 bound; its README
-records no build settings, so its variants have to be found first, e.g. through the fixed path of
-RE-010-alt-action-serializers), then RE-007-node115-dex-registry-identity-batch-9 (40), RE-002-node115-rust-vendor-wave6-census (30),
-RE-008-node115-consensus-referenced-helpers (27) in open.tsv order, and rerun `--build ... --report`. Rebuild
-`0x18de720` with the rmp helper in another crate, as for `unix_millis`.
+Add the next `other-build` packets to builds.json in open.tsv order: RE-002-node115-rust-vendor-wave6-census (30; its
+harnesses take registry crates, so check the box cache first), RE-008-node115-consensus-referenced-helpers (27),
+RE-005-node115-wave20-rmp-serde-c-census (24), RE-012-i3927-node-runtime-first-party-logic-wave10 (21), and rerun
+`--build ... --report`. Rebuild `0x18de720` with the rmp helper in another crate, as for `unix_millis`.

@@ -127,5 +127,30 @@
    "cd research/work-items/RE-001-node115-alt-l1map-insert && CARGO_TARGET_DIR={out}/cgu16 RUSTFLAGS=-Csymbol-mangling-version=v0 cargo +1.95.0 rustc -q --release --offline --locked --target x86_64-unknown-linux-gnu -- -Ccodegen-units=16 -Csave-temps"
   ],
   "variants": "the probe build of the packet's rebuild.py (compile_probe: cargo rustc with -Ccodegen-units=16 -Csave-temps, v0 mangling), run with --offline added"
+ },
+ "RE-010-i3912-direct-action-serializers": {
+  "command": [
+   "bash",
+   "research/work-items/RE-002-i11364-build-variants/direct-serializers.sh",
+   "{out}"
+  ],
+  "variants": "4 target directories: 5, 4 and 2 codegen units, inline-maps with 6; built through the fixed path /tmp/node115-re010-action-serializers of RE-010-alt-action-serializers (same crate), RUSTFLAGS='-C save-temps', no --target. The packet records no build settings; these four are the smallest set of a sweep (1, 2, 3, 4, 5, 6, 8, 12, 15, 20, 24, 32 units; inline-maps 2, 4, 5, 6, 7, 16) that binds all 104 of its compared windows (the bulk run, 16 units at the checkout path, bound 2)"
+ },
+ "RE-007-node115-dex-registry-identity-batch-9": {
+  "command": [
+   "bash",
+   "-c",
+   "CARGO_TARGET_DIR={out}/limit70 RUSTFLAGS='-C save-temps -C symbol-mangling-version=v0 -C llvm-args=-import-instr-limit=70' cargo +1.95.0 build -q --release --offline --locked --manifest-path research/work-items/RE-007-node115-dex-registry-identity-batch-9/harness/Cargo.toml"
+  ],
+  "variants": "the packet README build: v0 mangling and -C llvm-args=-import-instr-limit=70 (its stand-in for the node's ThinLTO import decisions), no --target"
+ },
+ "RE-008-fam-a-order-decoders": {
+  "command": [
+   "bash",
+   "-c",
+   "p=research/work-items/RE-008-fam-a-order-decoders; s=0; for h in state second exchange wires; do JOBS=16 bash $p/build.sh $h {out}/$h || { echo \"build $h failed\"; s=1; }; done; exit $s"
+  ],
+  "variants": "the packet's build.sh for its four harnesses: state, second (state with the second JSON band), exchange (state that also reads Exchange) and wires; v0 mangling, profile codegen units",
+  "check_may_fail": "build.sh exits non-zero when a harness writes no optimized object; the objects of the other harnesses are read"
  }
 }
