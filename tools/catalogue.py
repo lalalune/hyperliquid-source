@@ -120,8 +120,14 @@ REGISTRY_COPY_FIELDS = ('prior_candidate', 'source', 'boundary_basis', 'relocati
 
 
 def published_coverage(coverage):
-    result = {**coverage, 'windows': [{k: v for k, v in row.items() if k not in REGISTRY_COPY_FIELDS}
-                                      for row in coverage['windows']]}
+    # The encoder layout census groups raw matches by source_kind. Keep
+    # that field for those consumers and omit its duplicate on other code
+    # rows. The registry still holds it for every window, keyed by id.
+    def code_window(row):
+        fields = REGISTRY_COPY_FIELDS if row['raw_equal'] else (*REGISTRY_COPY_FIELDS, 'source_kind')
+        return {k: v for k, v in row.items() if k not in fields}
+
+    result = {**coverage, 'windows': [code_window(row) for row in coverage['windows']]}
     if coverage.get('data_windows'):
         result['data_windows'] = [{k: v for k, v in row.items() if k not in REGISTRY_COPY_FIELDS}
                                   for row in coverage['data_windows']]
