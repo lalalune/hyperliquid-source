@@ -69,20 +69,28 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(name, value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: an int subclass masks through its own
+    # __and__, so a counter spelling 5 can read as the null qword
+    # (skipping the atomic sub) and a depth n of 8 as empty.
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
 
 def _dword(name, value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a dword: %r" % (name, value))
     return value & 0xFFFFFFFF
 
 
 def _byte_flag(name, value):
-    # A flag byte: only the low byte decides, however spelled.
-    if not isinstance(value, int):
+    # A flag byte: only the low byte decides. The model's own
+    # stored flags are exact bools and stay accepted; any other
+    # spelling must be an exact int, since an int subclass masks
+    # through its own __and__ (256 reading as a set flag).
+    if type(value) is bool:
+        return value
+    if type(value) is not int:
         raise ValueError("%s is not a flag byte: %r" % (name, value))
     return bool(value & 0xFF)
 

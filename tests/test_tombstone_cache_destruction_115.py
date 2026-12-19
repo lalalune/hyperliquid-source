@@ -344,3 +344,44 @@ def test_native_width_counters_flags_and_counts():
 
 
 test_native_width_counters_flags_and_counts()
+
+
+def test_exact_int_counters_flags_and_counts():
+    class EvilZero(int):
+        def __and__(self, other):
+            return 0
+    class EvilOne(int):
+        def __and__(self, other):
+            return 1
+    # An int subclass masks through its own __and__: a depth n of
+    # 8 read as empty, a first counter of 5 as the null qword
+    # (amount unread, counter untouched), a flag byte of 256 as
+    # set, and packed counts (1, 1) as already released. All
+    # refuse; exact ints and the model's exact-bool flags do not.
+    for make in (lambda: m.depth_limit(EvilZero(8)),
+                 lambda: m.WriteBufferManager(
+                     first=EvilZero(5)).free_mem(5),
+                 lambda: m.dispose(m.Cache(entries=[(1, 2)]),
+                                   flag_set=EvilOne(256)),
+                 lambda: m.SharedPtrChain(
+                     m.Cache(entries=[]), use_count=EvilZero(1),
+                     weak_count=EvilZero(1)).inner_dispose()):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("int-subclass spelling accepted")
+    eq(m.depth_limit(8), 6, "exact depth n still reads")
+    cache = m.Cache(entries=[(1, 2)])
+    check("sort_dedup_invoke" in m.dispose(cache, flag_set=True),
+          "exact-bool flag_set still accepted")
+    tracker = m.AllocTracker(manager=m.WriteBufferManager(first=0),
+                             amount=1)
+    tracker.done = True
+    eq(tracker.done_allocating(), "already_done",
+       "exact-bool done flag still accepted")
+    print("exact int counter/flag checks pass")
+
+
+test_exact_int_counters_flags_and_counts()
