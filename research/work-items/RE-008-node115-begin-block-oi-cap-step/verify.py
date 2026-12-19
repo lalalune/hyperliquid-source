@@ -59,12 +59,12 @@ ARG_SECONDS=77                   # the first context time differs from +0x60
 class Step(nd.Day):
     def __init__(s,image,spec,patches=None):
         super().__init__(image,patches)
-        s.spec=spec; s.log=[]
+        s.spec=spec; s.log=[]; s.ex=None; s.dexv=0x1338
         for a,f in ((AT_CAP,s.at_cap),(PRICE,s.price),(COLLECT,s.collect),(CANCEL,s.cancel)):
             s.calls[a]=s.slots[a]=f
         s.real=r.Real(image,s.slots.keys()|s.calls.keys())
     def dex_at(s,a,off=0):
-        d,rest=divmod(a-off-s.q(s.S+0x1338),0x510)
+        d,rest=divmod(a-off-s.q(s.ex+s.dexv),0x510)
         require(rest==0,"a dex row"); return d
     def step(s,row):
         if row.va in PANICS: s.stopped=row.va; raise nd.Stop
@@ -76,12 +76,12 @@ class Step(nd.Day):
         d,a=s.dex_at(c.regs[x.RDI],0x148),c.regs[x.RSI]
         t=c.memory.bytes_at(c.regs[x.RDX],12)
         # [rsp+0x208] = exchange + 0x60 (0x54a9e96/0x54a9ed1), copied at 0x54ab4bb
-        require(t==c.memory.bytes_at(s.S+0x60,12) and t!=s.arg_time,"the exchange time words are passed")
+        require(t==c.memory.bytes_at(s.ex+0x60,12) and t!=s.arg_time,"the exchange time words are passed")
         p=s.spec["oracle"].get((d,a),0)
         s.log.append("px:%d:%x:%d=%d"%(d,a,c.regs[x.RCX]&0xffffffff,p)); c.regs[x.RAX]=p
     def collect(s,c):
         b,p,e,o=(c.regs[i] for i in (x.RDI,x.RSI,x.RDX,x.RCX))
-        require(e==s.S,"exchange argument"); require((s.q(o),s.q(o+8),s.q(o+16))==(0,8,0),"empty output Vec")
+        require(e==s.ex,"exchange argument"); require((s.q(o),s.q(o+8),s.q(o+16))==(0,8,0),"empty output Vec")
         row,k=s.book_of[b]
         ids=s.spec["collect"].get((row,k),[])
         buf=s.zero(8*max(1,len(ids))); s.words(buf,*ids)
@@ -90,7 +90,7 @@ class Step(nd.Day):
         s.log.append("collect:%d:%x:%d=%s"%(row,k,p,".".join("%x"%i for i in ids) or "-"))
     def cancel(s,c):
         vec,d,e=(c.regs[i] for i in (x.RDI,x.RSI,x.RDX))
-        require(e==s.S,"exchange argument")
+        require(e==s.ex,"exchange argument")
         cap,ptr,n=s.q(vec),s.q(vec+8),s.q(vec+16)
         ids=[s.q(ptr+8*i) for i in range(n)]
         if cap: s.live.pop(ptr,None)
@@ -109,24 +109,7 @@ def run(image,spec,patches=None):
     w.declare(0x12d8,(0x8000000000000001).to_bytes(8,"little"))
     ch=w.q(S+0x1338)
     w.words(ch+0x4fc,today|(nd.SECONDS<<32)); w.memory.write(ch+0x504,4,0)
-    template=w.memory.bytes_at(ch,0x510)
-    dexes=spec["dexes"]; n=len(dexes)
-    base=w.new(0x510*max(1,n))
-    for i,(first,count,stored,prices) in enumerate(dexes):
-        d=base+0x510*i; w.memory.put_bytes(d,template)
-        w.words(d+0x10,count); w.words(d+0x50,first)
-        w.words(d+0x378,NICHE if stored else 5)
-        pr=w.zero(0x60*max(1,len(prices)))
-        for j,p in enumerate(prices): w.words(pr+0x60*j,p)
-        w.words(d+0x148,len(prices),pr,len(prices))
-    w.words(S+0x1330,n,base,n)
-    w.book_of={}
-    rows=spec["rows"]; rb=w.zero(0x200*max(1,len(rows)))
-    for i,count in enumerate(rows):
-        books=w.zero(0x120*max(1,count))
-        for k in range(count): w.book_of[books+0x120*k]=(i,k)
-        w.words(rb+0x200*i,count,books,count)
-    w.words(S+0x4630,len(rows),rb,len(rows))
+    w.ex=S; place(w,S,spec,0x1330,0x4630,w.memory.bytes_at(ch,0x510))
     t0=w.zero(16); w.words(t0,today|(nd.SECONDS<<32),0)
     t1=w.zero(16); w.words(t1,today|(ARG_SECONDS<<32),0)
     w.arg_time=w.memory.bytes_at(t1,12)
@@ -139,6 +122,80 @@ def run(image,spec,patches=None):
     require(set(w.timed)<={"cancel_aggressive_orders_at_oi_cap"},"no other timed phase")
     if outcome=="done": require(entered==(w.q(S+BUCKET+8)!=last),"timer iff the bucket moved")
     return outcome,w.q(S+BUCKET+8),entered,w.log,w
+
+
+def place(w,ex,spec,dexv,rowv,template):
+    """Dex rows (Vec {cap, ptr, len} at ex+dexv) and book rows (at ex+rowv)."""
+    dexes=spec["dexes"]; n=len(dexes)
+    base=w.new(0x510*max(1,n))
+    for i,(first,count,stored,prices) in enumerate(dexes):
+        d=base+0x510*i; w.memory.put_bytes(d,template)
+        w.words(d+0x10,count); w.words(d+0x50,first)
+        w.words(d+0x378,NICHE if stored else 5)
+        pr=w.zero(0x60*max(1,len(prices)))
+        for j,p in enumerate(prices): w.words(pr+0x60*j,p)
+        w.words(d+0x148,len(prices),pr,len(prices))
+    w.words(ex+dexv,n,base,n)
+    w.book_of={}
+    rows=spec["rows"]; rb=w.zero(0x200*max(1,len(rows)))
+    for i,count in enumerate(rows):
+        books=w.zero(0x120*max(1,count))
+        for k in range(count): w.book_of[books+0x120*k]=(i,k)
+        w.words(rb+0x200*i,count,books,count)
+    w.words(ex+rowv,len(rows),rb,len(rows))
+
+
+# The same step inlined in the other two hosts, original layout (fields from
+# 0x7c0 up at -0xb70): dexes +0x7c8/+0x7d0, book rows +0x3ac8/+0x3ad0, bucket
+# +0x4178/+0x4180. Each is run as a segment from its dex-count check to the
+# label its guard skips to; panic blocks by kind.
+COPIES={
+    "0x54b66b0":dict(start=0x54b7e57,end=0x54b8627,collect=0x58f6d70,cancel=0x593a7a0,stat=nd.STAT,
+                     at_cap_je=0x54b8095,stored_je=0x54b81f5,
+                     panics={0x54c19b8:"nodex",0x54b9655:"asset-mul",0x54b9667:"asset-add",0x54c1cf0:"bookrow",
+                             0x54b95f9:"book",0x54c1d21:"dex",0x54c1d52:"price"}),
+    "0x2bdf8f0":dict(start=0x2be106f,end=0x2be1831,collect=0x23e4c80,cancel=0x2419810,stat=0x26d4660,
+                     at_cap_je=0x2be12b5,stored_je=0x2be1415,
+                     panics={0x2be9d51:"nodex",0x2be2870:"asset-mul",0x2be2882:"asset-add",0x2bea1da:"bookrow",
+                             0x2be2814:"book",0x2bea20b:"dex",0x2bea23c:"price"}),
+}
+ORIG_DEXV,ORIG_ROWV,ORIG_BUCKET=0x7c0,0x3ac0,0x4178
+TIME_LOCAL=0x118                 # [rsp+0x118]: pointer to the time words
+
+
+class Twin(Step):
+    def __init__(s,image,spec,copy,patches=None):
+        super().__init__(image,spec,patches)
+        s.copy=copy; s.dexv=ORIG_DEXV+8
+        # the step-timer registry entry: 0x51eaff0, or its copy 0x26d4660 (call at 0x2be17fd)
+        for a,f in ((copy["collect"],s.collect),(copy["cancel"],s.cancel),(copy["stat"],s.stat)):
+            s.calls[a]=s.slots[a]=f
+        s.real=r.Real(image,s.slots.keys()|s.calls.keys())
+    def step(s,row):
+        if row.va==s.copy["end"]: s.stopped="done"; raise nd.Stop
+        if row.va in s.copy["panics"]: s.stopped=s.copy["panics"][row.va]; raise nd.Stop
+        return super().step(row)
+
+
+def run_twin(image,spec,name,patches=None):
+    """Start at the copy's dex-count check with rbx = [rsp+0x18] = a zeroed
+    state block and [rsp+0x118] = its time words; stop at the guard's skip label or
+    a panic block."""
+    copy=COPIES[name]
+    w=Twin(image,spec,copy,patches); w.build([r.USERS["A"]])
+    today=spec.get("date",nd.TODAY0)
+    st=w.zero(0x5000); w.words(st+0x60,today|(nd.SECONDS<<32))
+    period,last=spec["guard"]; w.words(st+ORIG_BUCKET,period,last)
+    w.ex=st; w.arg_time=None
+    place(w,st,spec,ORIG_DEXV,ORIG_ROWV,w.memory.bytes_at(w.q(w.S+0x1338),0x510))
+    frame=[0]*0x100; frame[(0x18-8)//8]=st; frame[(TIME_LOCAL-8)//8]=st+0x60
+    # rbx = [rsp+0x18], loaded just before the start in both copies
+    try: w.run(copy["start"],{x.RBX:st},stack=frame)
+    except nd.Stop: pass
+    else: raise AssertionError("segment returned")
+    entered=w.timed.count("cancel_aggressive_orders_at_oi_cap")
+    require(set(w.timed)<={"cancel_aggressive_orders_at_oi_cap"},"no other timed phase")
+    return w.stopped,w.q(st+ORIG_BUCKET+8),entered,w.log,w
 
 
 MS=None
@@ -235,6 +292,20 @@ def line(case,res):
     return "\t".join([name,*fmt_spec(spec),outcome,"%x"%last,str(entered),",".join(compress(log)) or "-"])
 
 
+def cites(w,va,text,span=48):
+    """Some rip-relative displacement in the first bytes of the block points
+    at a panic Location whose file:line:col is text (the copies use their own
+    Location records)."""
+    image=w.image; o=image.offset(va); b=image.blob[o:o+span]
+    for i in range(span-4):
+        t=va+i+4+int.from_bytes(b[i:i+4],"little",signed=True)
+        if 0x6400000<=t<0x6500000:
+            try:
+                if location(w,t)==text: return True
+            except Exception: pass
+    return False
+
+
 def location(w,a):
     f,n,ln,col=w.q(a),w.q(a+8),w.memory.read(a+16,4),w.memory.read(a+20,4)
     return "%s:%d:%d"%(w.memory.bytes_at(f,n).decode(),ln,col)
@@ -270,8 +341,32 @@ def main():
               ("unchanged, two",changed("two",{}))]
     want=["differs"]*5+["same"]
     require([c[1] for c in controls]==want,"controls %r"%controls)
+    # The other two hosts: every case gives the same line as 0x54a9c70.
+    kind_at={k:a for a,k in PANICS.items()}
+    twin_counts={}
+    for name,copy in COPIES.items():
+        for va,kind in copy["panics"].items():
+            require(cites(w,va,locs[hex(kind_at[kind])]),"%s %s block %#x location"%(name,kind,va))
+        for a in (copy["at_cap_je"],copy["stored_je"]):
+            require(image.blob[image.offset(a)] in (0x74,0x75) or image.blob[image.offset(a):image.offset(a)+2] in (b"\x0f\x84",b"\x0f\x85"),"jcc at %#x"%a)
+        hits=set()
+        for i,case in enumerate(all_cases):
+            res=run_twin(image,case[1],name)
+            require(line(case,res)==lines[i],"%s differs on %s: %s"%(name,case[0],line(case,res)))
+            hits|=res[4].real.hit
+        twin_counts[name]=len(all_cases)
+        def twin_changed(case,patches,name=name):
+            try: res=run_twin(image,named[case],name,patches=patches)
+            except Exception as e: return "stops "+type(e).__name__
+            return "same" if line((case,named[case]),res)==lines[index[case]] else "differs"
+        tc=[("%s: je %#x inverted (at-cap result), two"%(name,copy["at_cap_je"]),twin_changed("two",v.inverted(image,copy["at_cap_je"]))),
+            ("%s: je %#x inverted (stored set), stored"%(name,copy["stored_je"]),twin_changed("stored",v.inverted(image,copy["stored_je"]))),
+            ("%s: unchanged, two"%name,twin_changed("two",{}))]
+        require([c[1] for c in tc]==["differs","differs","same"],"twin controls %r"%tc)
+        controls+=tc
     print("cases %d outcomes %s"%(len(lines)," ".join("%s=%d"%kv for kv in sorted(counts.items()))))
     print("exchange ms %d"%now_ms(image))
+    for name,n in twin_counts.items(): print("copy %s segment %#x..%#x: %d of %d lines equal"%(name,COPIES[name]["start"],COPIES[name]["end"],n,len(lines)))
     for k,loc in sorted(locs.items()): print("panic %s %s at %s"%(k,PANICS[int(k,16)],loc))
     for k,o in controls: print(f"control {k}: {o}")
     print(f"functions executed {len(hit)}")

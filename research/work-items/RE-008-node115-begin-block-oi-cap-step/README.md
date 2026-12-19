@@ -19,8 +19,12 @@
 - Scope excluded: the at-cap test `0x44883f0` (run on real bytes in
   [RE-006-oi-cap-at-cap-test-115](../RE-006-oi-cap-at-cap-test-115/)); the
   price routine `0x38bb170`; the orderbook calls `0x58f73d0` and `0x593b2f0`
-  (orderbook lane); the phase tracker at `+0x12d8` (kept `None`); the same
-  step in `0x2bdf8f0` and `0x54b66b0`; everything else in begin_block.
+  (orderbook lane); the phase tracker at `+0x12d8` (kept `None`); the
+  other two hosts beyond the step's segment (below); everything else in
+  begin_block.
+- Also included: the same step inlined in begin_block copy `0x54b66b0`
+  (`0x54b7e57..0x54b8627`) and in the driver `0x2bdf8f0`
+  (`0x2be106f..0x2be1831`), each run as a segment on the original layout.
 
 ## Reproduce
 
@@ -29,7 +33,7 @@ executed.
 
 ```sh
 P=research/work-items/RE-008-node115-begin-block-oi-cap-step
-python3 -B $P/verify.py --check          # about 5 s; writes nothing
+python3 -B $P/verify.py --check          # about 10 s; writes nothing
 cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --test begin_block_oi_cap_115
 sha256sum -c $P/MANIFEST.sha256          # from the repository root
 ```
@@ -93,10 +97,25 @@ arithmetic at its overflow edges.
    name `cancel_aggressive_orders_at_oi_cap` (registry entry `0x51eaff0`);
    a panicking step records nothing.
 
+8. The other two hosts inline the same step on the original layout (fields
+   from `0x7c0` up at `-0xb70`): dexes `+0x7c8/+0x7d0`, book rows
+   `+0x3ac8/+0x3ad0`, bucket `+0x4178/+0x4180`, the time words through
+   `[rsp+0x118]`. Their own call copies are `0x58f6d70`/`0x593a7a0`
+   (`0x54b66b0`) and `0x23e4c80`/`0x2419810` (`0x2bdf8f0`); the driver's
+   step timer uses the registry-entry copy `0x26d4660`. Their panic blocks
+   cite Location records with the same file:line:col (the driver has its
+   own records, e.g. `pdi.rs:32:14` at `0x644d990`). Run as a segment from
+   the dex-count check (`rbx` = `[rsp+0x18]` = a zeroed state block,
+   `[rsp+0x118]` = its time words, both chosen by the script) to the label
+   the guard skips to, each copy gives the same line as `0x54a9c70` on all
+   32 cases, panics included. The segment bounds are choices of the script,
+   not function boundaries.
+
 ## Results
 
 32 cases: 19 reach the fan-out, 13 stop in the 7 panic blocks above (every
-block at least once). Vectors sha256 `980007ad...cc5195efaa6` (full value in
+block at least once); 32 of 32 segment runs of each other host give the same
+line. Vectors sha256 `980007ad...cc5195efaa6` (full value in
 `verify.log`).
 
 Rust: `exchange::begin_block::cancel_aggressive_orders_at_oi_cap` (new, in
@@ -116,6 +135,12 @@ Controls in `verify.py`:
 | `je 0x54ab845` inverted (stored set) | `stored` | differs |
 | `mov ecx, 1` -> `0` at `0x54ab859` | `all-oracle` | differs |
 | unchanged | `two` | same |
+| `0x54b66b0`: `je 0x54b8095` inverted (at-cap) | `two` | differs |
+| `0x54b66b0`: `je 0x54b81f5` inverted (stored set) | `stored` | differs |
+| `0x54b66b0`: unchanged | `two` | same |
+| `0x2bdf8f0`: `je 0x2be12b5` inverted (at-cap) | `two` | differs |
+| `0x2bdf8f0`: `je 0x2be1415` inverted (stored set) | `stored` | differs |
+| `0x2bdf8f0`: unchanged | `two` | same |
 
 No byte window, identity or gate change is claimed.
 
