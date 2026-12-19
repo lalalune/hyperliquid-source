@@ -7,9 +7,9 @@
 - Claim status: observation for the interpreted replies and the instruction facts cited below;
   inference for reply names (from the selector packet's jump-table order); unresolved items listed
   at the end.
-- Scope included: the selector `0x2f00c30` and everything it reaches for 11 of its 55 arms, with
-  45 replies; the info-api writers for those replies.
-- Scope excluded: the other 44 arms, the request handler and the state queries that build a reply,
+- Scope included: the selector `0x2f00c30` and everything it reaches for 12 of its 55 arms, with
+  50 replies; the info-api writers for those replies.
+- Scope excluded: the other 43 arms, the request handler and the state queries that build a reply,
   every progress gate. No byte window is registered.
 
 ## Why
@@ -64,12 +64,13 @@ Checks made on every run:
 | 27 | delegations | `0x2efbf90` | Vec of 40-B rows, same shape (row writer `0x2ed8120`) |
 | 28 | delegatorSummary | `0x2ef4290` | f64, f64, f64, u64 |
 | 29 | maxBuilderFee | `0x2f00030` | u64 |
+| 30 | userToMultiSigSigners | `0x2ef76e0` | Option tag u64 +0 (0 None); BTreeSet<[u8;20]> {root, height, length} +8; threshold u64 +0x20 (writer `0x2f19210`) |
 | 34 | marginTable | `0x2efb720` | String +0, Vec<tier> +0x18; tier 16 B: f64 +0, u8 +8 |
 | 38 | perpDexStatus | `0x2efc6f0` | f64 |
 
-`replies.tsv` holds the 45 rows: kind, input (f64 as bit patterns, strings as hex), arm, status,
+`replies.tsv` holds the 50 rows: kind, input (f64 as bit patterns, strings as hex), arm, status,
 header key, Content-Type and body. sha256 of `replies.tsv`:
-`d19d2da88b1a0d421ec6a1cbbc322cd57a6d06ed26d97e13a314e0129dd88eb3`.
+`b6d65a47e2eb62e959690b65ab2b4ba4fb2011e3049bf66ecf6ca18060004e7d`.
 
 ### Findings
 
@@ -95,36 +96,44 @@ header key, Content-Type and body. sha256 of `replies.tsv`:
    which accepts replies the node cannot produce (the old fixture used the id `prop-1`). It now
    holds `id: [u8; 32]` and `choice: VoteChoice`. Choice bytes above 2 are not valid node state
    and are not recorded.
-5. The None arm of both auction replies writes the literal `null` straight into the buffer
+5. **Multi-sig signers are a set.** The authorized users are a `BTreeSet` of 20-byte addresses:
+   map header `{root, height, length}` at +8, one leaf of 0xe8 bytes (keys from +8, length u16 at
+   +0xe6) that the arm's drop (`0x2f0c9d0`) frees with that size. The writer walks it in key order,
+   so the reply lists the users sorted and unique; a full leaf of 11 keys and an unsorted input
+   list both come out sorted. `MultiSigSignersSnapshot::authorized_users` was a `Vec`, so a
+   caller could emit any order; it is now a `BTreeSet<[u8; 20]>`, and the router fixture that
+   expected insertion order (`0x55..`, `0x22..`) now expects `0x22..`, `0x55..`. Trees with
+   internal nodes (12 or more signers) are not exercised.
+6. The None arm of both auction replies writes the literal `null` straight into the buffer
    (`movl $0x6c6c756e` at `0x2effca6`); Some writes the five keys in the order the Rust writer uses.
 
 ## Implementation and comparison
 
-`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 45 inputs, writes it with the crate's
+`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 50 inputs, writes it with the crate's
 writer (`PerpDexStatusSnapshot`, `OutcomeDeployerLimitsSnapshot`, `UserRateLimitSnapshot`,
-`DelegatorSummary`, `MarginTableSnapshot`, `deploy_auction_status_json`, `votes_json`, `delegations_json`,
+`DelegatorSummary`, `MarginTableSnapshot`, `deploy_auction_status_json`, `votes_json`, `multisig_signers_json`, `delegations_json`,
 `user_vault_equities_json`; `maxBuilderFee` is the decimal text the server writes) and requires the
 body to equal the #115 body byte for byte, plus status 200 and `application/json`. A second test
 pins the backspace/form-feed escape.
 
 Controls:
 
-- `verify.py --check` re-runs all 45 replies on four mutated inputs and requires each to change at
-  least one reply: selector bias `subq $2 -> $3` (41/45 change), margin-table key length
-  `0xb -> 0xa` at `0x2f13bd4` (5/45), the f64 trim byte `'0' -> '1'` at `0x44a6225` (25/45) and
-  serde_json `ESCAPE[0x08]` `b -> u` (1/45). 4/4 rejected.
+- `verify.py --check` re-runs all 50 replies on four mutated inputs and requires each to change at
+  least one reply: selector bias `subq $2 -> $3` (46/50 change), margin-table key length
+  `0xb -> 0xa` at `0x2f13bd4` (5/50), the f64 trim byte `'0' -> '1'` at `0x44a6225` (25/50) and
+  serde_json `ESCAPE[0x08]` `b -> u` (1/50). 4/4 rejected.
 - With the two new escape arms removed from `extended.rs`, both Rust tests fail on the marginTable
   row (`\u0008\u000c` against `\b\f`); see `offline.log`.
 
 ## Results and limitations
 
-- 45 replies over 11 of 55 selector arms equal the info-api writers, after the three corrections above (u8 maxLeverage, `\b`/`\f` escapes, vote row types).
-- Not covered: the other 44 arms (most need nested maps, sets or `Arc` payloads), the request
+- 50 replies over 12 of 55 selector arms equal the info-api writers, after the four corrections above (u8 maxLeverage, `\b`/`\f` escapes, vote row types, signer set).
+- Not covered: the other 43 arms (most need nested maps, sets or `Arc` payloads), the request
   handler `0x2e3ed10`, the service body `0x29738e0` and the state queries that produce a reply, so
   the server's own choice of values (for example the empty margin-table description) is not tested
   here. Reply names are those of the selector packet and are inferred.
 - No gate change requested; `behavior` stays as recorded, `identity` false.
 
 Next question: extend the same run to the arms with nested collections whose Rust writers exist
-(userToMultiSigSigners index 30, perpDexLimits 36, validatorL1Votes 33), whose payload layouts are
+(perpDexLimits 36, validatorL1Votes 33), and multi-level BTreeSet inputs, whose payload layouts are
 the next unchecked models.

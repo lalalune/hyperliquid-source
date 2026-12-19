@@ -1,7 +1,7 @@
 //! RE-015 #3921: complete reply bodies of node #115 against the info-api writers.
 //!
 //! `replies.tsv` holds the status, Content-Type and body that the #115 reply
-//! selector `0x2f00c30` produces for 45 replies over 11 arms, interpreted from
+//! selector `0x2f00c30` produces for 50 replies over 12 arms, interpreted from
 //! the pinned ELF by
 //! `research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py`. Every
 //! function below the selector ran from #115 bytes, including the f64 text
@@ -9,10 +9,10 @@
 //! allocator and libc memory calls were served. Each row is rebuilt here from
 //! the same input and written by the crate's writer for that reply.
 use info_api::response::extended::{
-    delegations_json, deploy_auction_status_json, user_vault_equities_json, votes_json,
-    DelegationEntry, DeployAuctionStatusSnapshot, GovernanceVoteEntry, MarginTableSnapshot,
-    MarginTierEntry, OutcomeDeployerLimitsSnapshot, PerpDexStatusSnapshot, UserRateLimitSnapshot,
-    UserVaultEquityEntry, VoteChoice,
+    delegations_json, deploy_auction_status_json, multisig_signers_json, user_vault_equities_json,
+    votes_json, DelegationEntry, DeployAuctionStatusSnapshot, GovernanceVoteEntry,
+    MarginTableSnapshot, MarginTierEntry, MultiSigSignersSnapshot, OutcomeDeployerLimitsSnapshot,
+    PerpDexStatusSnapshot, UserRateLimitSnapshot, UserVaultEquityEntry, VoteChoice,
 };
 use info_api::response::{wire_amount, DelegatorSummary};
 
@@ -181,6 +181,21 @@ fn rust_body(kind: &str, input: &V) -> String {
                 })
                 .collect::<Vec<_>>(),
         ),
+        "userToMultiSigSigners" => match input {
+            V::None => multisig_signers_json(None),
+            V::List(r) => multisig_signers_json(Some(&MultiSigSignersSnapshot {
+                authorized_users: r[0]
+                    .list()
+                    .iter()
+                    .map(|u| {
+                        let V::Addr(a) = u else { panic!("signer") };
+                        <[u8; 20]>::try_from(a.as_slice()).unwrap()
+                    })
+                    .collect(),
+                threshold: r[1].u(),
+            })),
+            other => panic!("signers {other:?}"),
+        },
         "votes" => votes_json(
             &input
                 .list()
@@ -228,7 +243,7 @@ fn node115_reply_bodies_match_the_writers() {
         assert_eq!(rust_body(kind, &value), body, "{kind} {input}");
         rows += 1;
     }
-    assert_eq!(rows, 45);
+    assert_eq!(rows, 50);
 }
 
 #[test]
