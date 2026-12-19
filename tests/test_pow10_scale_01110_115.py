@@ -220,6 +220,28 @@ def test_native_width_exactness_2300():
               panic.message == UNWRAP_MESSAGE)
     else:
         raise AssertionError("mismatch with bool reference did not panic")
+    # Exact object shape and callable lookup: a subclass spells
+    # the fields, a foreign object crashed raw, and a non-callable
+    # lookup crashed raw on the checked path (it stays unread on
+    # the unwrap-panic arm).
+    class LyingObject(ScaleObject):
+        pass
+
+    for bad_obj in (LyingObject(7, 10000, lambda r: 6), object(),
+                    ScaleObject(7, 10000, None)):
+        try:
+            pow10_scale_select(bad_obj, 71234, 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted malformed object/lookup")
+    try:
+        pow10_scale_select(ScaleObject(8, 10000, None), 71234, 0)
+    except Panic as panic:
+        check("panic precedes lookup read",
+              panic.message == UNWRAP_MESSAGE)
+    else:
+        raise AssertionError("mismatch with bad lookup did not panic")
 
 
 if __name__ == "__main__":
