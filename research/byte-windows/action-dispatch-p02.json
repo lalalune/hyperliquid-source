@@ -2,6 +2,88 @@
  "schema_version": 1,
  "windows": [
   {
+   "id": "node115-i3924-delayed-action-rmp-4d75830",
+   "label": "DelayedAction Serialize {user, action, id, is_frontend, expires_after, broadcaster} for rmp_serde Serializer<Vec<u8>> (unknown-length seq buffer) (0x4d75830)",
+   "component": "action-wire",
+   "target": "node115",
+   "start": 81221680,
+   "end": 81222610,
+   "target_body_sha256": "3c82ea81d8f866371427cf0cb0dd1a476f7784ff074b4527df3f150883f4ce52",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 865,
+    "length": 930,
+    "body_sha256": "db7857f0aa4467886a70ef183252282d980fb27fe36077c01ebad5b372d5f833"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+   "evidence": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-delayed-action-rmp-4d75be0",
+   "label": "DelayedAction Serialize {user, action, id, is_frontend, expires_after, broadcaster} for rmp_serde Serializer<FallibleWriter> (rmp_serde::to_vec) (0x4d75be0)",
+   "component": "action-wire",
+   "target": "node115",
+   "start": 81222624,
+   "end": 81223489,
+   "target_body_sha256": "75ded8461369996ad992cd584462947fa7bcfa229e22bb2d65311553d41c2a4c",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 865,
+    "body_sha256": "ddc83f9f74e13971c06469564133f7d17033b8db349fbf22b7c5c2e344f3bd7c"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+   "evidence": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-delayed-action-rmp-4e0f640",
+   "label": "rmp-serde SerializeStruct::serialize_field id {height, tx_index} for Serializer<Vec<u8>>; twin of 0x4e0d7a0 (0x4e0f640)",
+   "component": "action-dispatch",
+   "target": "node115",
+   "start": 81851968,
+   "end": 81852685,
+   "target_body_sha256": "ec44e99e02777ed77048614ff5d7a5668f17a2ba7bf71c8ecd770ba80868d178",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 1795,
+    "length": 717,
+    "body_sha256": "ef58cac7f1eb372a0a420b919c07b5c5baae45acc2f705d1db92640d88b02d04"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+   "evidence": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-delayed-action-rmp-serialize/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
    "id": "node115-i3924-jsvf-4feaa00",
    "label": "serde_json 1.0.154 value::ser::SerializeStructVariant::serialize_field monomorph, field type H256 (impl-serde raw hex, 66-byte buffer); type is a layout stand-in (0x4feaa00)",
    "component": "foundation",

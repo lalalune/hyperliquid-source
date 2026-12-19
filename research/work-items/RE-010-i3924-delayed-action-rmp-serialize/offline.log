@@ -1,0 +1,16 @@
+$ cd harness; CARGO_INCREMENTAL=0 RUSTFLAGS='-Csave-temps -Csymbol-mangling-version=v0' cargo +1.95.0 build --release --offline --locked -q
+0x4d75be0 865 B  tCscW2CQZkjvUE_9rmp_serde6encode10SerializerQNtB1D_14FallibleWriterEEB6_  non-relocation diffs 0  raw-equal 801/865  relocations 20
+0x4d75830 930 B  UE_9rmp_serde6encode10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEEEB6_  non-relocation diffs 0  raw-equal 873/930  relocations 18
+0x4e0f640 717 B  de_core3ser15SerializeStruct15serialize_fieldNtCs7CjE9qpMJfV_2da2IdEB33_  non-relocation diffs 0  raw-equal 687/717  relocations 10
+functions 3, bytes 2512, raw-equal 2361, non-relocation diffs 0
+
+$ python3 verify.py   (replay)
+0x4d75be0 ok raw-equal 801/865
+0x4d75830 ok raw-equal 873/930
+0x4e0f640 ok raw-equal 687/717
+
+$ python3 verify.py --build
+rebuild equals rebuilt.hex (3 functions)
+0x4d75be0 ok raw-equal 801/865
+
+lab observation during development (not reproduced by verify.py, stated as context only): without the Statuses/Status/Delayed second user of the id field, the Serializer<Vec<u8>> instance compiled to 1,255 B (id and broadcaster fields inlined) against 930 B in the target; without inline(never) on DelayedAction::serialize it was inlined into the sequence serializer.
