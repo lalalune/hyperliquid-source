@@ -101,6 +101,32 @@ wrong type, a wrong table slot, a short extent, a wrong status and a shared call
   `0x43c8b20` references the decimal digit table `0x46ea12`; its users are four revm
   interpreter instances. `0x43c89a0` has one info-api and one evm user.
 
+## Fifth pass (2026-12-19, evm-lead)
+
+- The EVM state LtHash helpers move from abci to evm. Nine windows registered by the RE-009 #3923 LtHash packets
+  (`0x3c27a20` remove_slot, `0x3c27ba0` remove_account, `0x3c27d10` remove_batch, `0x3c287d0` storage update,
+  `0x3c28a90` bytecode replacement, `0x3c28d80` account replacement, and the stores `0x3d48af0`, `0x3d49270`,
+  `0x3d49a60`; 9,335 bytes) operate on EVM state. Observed: their direct callers are only `0x38c2a40`, `0x38c3240`
+  and `0x434d2c0`; each store has one caller, the replacement or update above it; four of them call the registered evm
+  table readers `Table<SlotKey, U256>::get` (`0x3d48700`), `Table<Address, Account>::get` (`0x3d48970`) or
+  `Table<B256, Bytecode>::get` (`0x3d48830`). Their own packets say that no first-party Location proves a crate and that
+  the abci allocation followed an inventory. Inferred: they are EVM state-hash code (`l1/src/evm/hash.rs` is the only
+  first-party hash file that pairs with them; `0x38c2580`, hash.rs:68, writes the three EVM hash records). The `LtHash`
+  type itself, its MessagePack writer `0x36c5b50` and its serde visitors stay with abci: many abci state readers use them.
+  Bytes, labels apart from the leading component word, and evidence are unchanged. Moves are in
+  `RE-001-node115-function-owners/moved-windows.tsv` with the old labels. The RE-009 check scripts still describe the
+  windows as abci; rerunning them in check mode reports registry drift for these nine, as for earlier moves.
+- `0x38c2a40` (open) is evm, inferred: it is reached only through GOT slot `0x64e9530` from `0x38c3240`, and it calls
+  the account and bytecode LtHash replacements. For each changed account it reads the stored account (rocksdb
+  `get_pinned` `0x3d5e960`) and compares the code hash with the empty-code hash before replacing entries.
+- Two unlisted callers are added as evm, inferred: `0x38c3240` (2,129 bytes), reached only through GOT slot
+  `0x64e9538` from `0x433e7a0`, the revm transaction loop that the block builders `0x29a6b90`, `0x5601e50` and
+  `0x5605ee0` call; and `0x434d2c0` (1,648 bytes), whose sole caller is the system-contract function `0x434bda0`.
+  Both drive the LtHash operations above. The owners table had `0x38c3240` as a storage lead.
+- Unknown: whether `0x422f030` (storage, "Write checkpoint LtHashes by extension", sole caller `0x38c2580`) is storage
+  or evm code. It stays with storage (#3910).
+- 12 rows (8,304 bytes) are still open.
+
 ## Limits
 
 - A type name shows what a decoder builds, not which crate it was compiled in.
@@ -109,4 +135,4 @@ wrong type, a wrong table slot, a short extent, a wrong status and a shared call
 
 ## Next
 
-Place the 13 open functions.
+Place the 12 open functions.

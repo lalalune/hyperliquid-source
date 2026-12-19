@@ -107,7 +107,8 @@ start	end	status	owner	claim	anchors	note
 0x38bee80	0x38bf114	evm	evm	inferred	sole:0x38bf120	CoreWriter action head check
 0x38bf120	0x38c044c	evm	evm	intrinsic	str:RawAction(address,bytes)	CoreWriter action parser
 0x38c0510	0x38c1033	evm	evm	inferred	sole:0x434bda0 | loc:z_vendor/alloy-sol-types/src/abi/encoder.rs	system call encoder
-0x38c2a40	0x38c2df9	open	-	unknown	got:0x64e9530@0x38c3240	EVM checkpoint step; evm or storage, see #3910
+0x38c2a40	0x38c2df9	evm	evm	inferred	got:0x64e9530@0x38c3240 | callee:0x3c27ba0 | callee:0x3c28d80 | callee:0x3c28a90	EVM state commit, per changed account: stored-account lookup, empty-code-hash test, LtHash account and bytecode replacement
+0x38c3240	0x38c3a91	evm	evm	inferred	got:0x64e9538@0x433e7a0 | callee:0x3c27d10 | callee:0x3c287d0 | callee:0x3c27a20	EVM state commit run by the transaction loop 0x433e7a0 of the block builders; storage slots and accounts into the LtHash
 0x38c3aa0	0x38c3e6e	evm	evm	intrinsic	str:NoEvmDb	database form name
 0x38d3490	0x38d3877	evm	evm	inferred	sole:0x38bf120	CoreWriter action decoder
 0x38d3880	0x38d3987	evm	evm	inferred	sole:0x38bf120	CoreWriter action decoder
@@ -141,6 +142,15 @@ start	end	status	owner	claim	anchors	note
 0x399b640	0x399bf06	other	action-wire	intrinsic	ty:struct EvmRawTxAction with 1 element	
 0x3a14ee0	0x3a15a5d	other	action-wire	intrinsic	ty:struct EvmRawTxAction with 1 element	
 0x3bd2c00	0x3bd2d0f	evm	evm	intrinsic	str:EvmTxHash	transaction hash newtype reader
+0x3c27a20	0x3c27b98	evm	evm	inferred	caller:0x38c3240 | caller:0x434d2c0 | callee:0x3d48700	EVM state LtHash remove_slot: reads Table<SlotKey, U256> (0x3d48700); moved from abci
+0x3c27ba0	0x3c27d08	evm	evm	inferred	caller:0x38c2a40 | caller:0x38c3240 | caller:0x434d2c0 | callee:0x3d48970	EVM state LtHash remove_account: reads Table<Address, Account> (0x3d48970); moved from abci
+0x3c27d10	0x3c27f22	evm	evm	inferred	caller:0x38c2a40 | caller:0x38c3240 | caller:0x434d2c0	EVM state LtHash remove_batch; every caller is an EVM commit; moved from abci
+0x3c287d0	0x3c28a81	evm	evm	inferred	caller:0x38c3240 | caller:0x434d2c0 | callee:0x3d48700	EVM state LtHash storage update: reads Table<SlotKey, U256>; moved from abci
+0x3c28a90	0x3c28d79	evm	evm	inferred	caller:0x38c2a40 | caller:0x434d2c0 | callee:0x3d48830	EVM state LtHash bytecode replacement: reads Table<B256, Bytecode> (0x3d48830); moved from abci
+0x3c28d80	0x3c29085	evm	evm	inferred	caller:0x38c2a40 | caller:0x434d2c0 | callee:0x3d48970	EVM state LtHash account replacement: reads Table<Address, Account>; moved from abci
+0x3d48af0	0x3d4926c	evm	evm	inferred	sole:0x3c28a90	EVM state LtHash code store, only reached from the bytecode replacement; moved from abci
+0x3d49270	0x3d49a55	evm	evm	inferred	sole:0x3c287d0	EVM state LtHash slot store, only reached from the storage update; moved from abci
+0x3d49a60	0x3d4a1e5	evm	evm	inferred	sole:0x3c28d80	EVM state LtHash account store, only reached from the account replacement; moved from abci
 0x3d4e900	0x3d4eb5e	other	assets	intrinsic	loc:l1/src/spot_meta.rs	
 0x3fdcc90	0x3fdedd6	evm	evm	intrinsic	ty:struct TxEip2930Wire with 8 elements	
 0x3ff4fb0	0x3ff673f	evm	evm	intrinsic	ty:struct TxLegacyWire with 7 elements	
@@ -179,6 +189,7 @@ start	end	status	owner	claim	anchors	note
 0x4345480	0x434ab9a	dependency	revm-interpreter	inferred	caller:0x2c71eb0 | caller:0x434bda0 | caller:0x5486720	execution loop
 0x434af20	0x434b432	evm	evm	intrinsic	str:small_block_contextbig_block_context | str:NoEvmDb	HyperEvm writer, MessagePack
 0x434bda0	0x434cfe6	evm	evm	inferred	got:0x64e6e18@0x29a6b90 | got:0x64e6e18@0x5601e50 | got:0x64e6e18@0x5605ee0	system contract calls
+0x434d2c0	0x434d930	evm	evm	inferred	sole:0x434bda0 | callee:0x3d48970 | callee:0x3d48830 | callee:0x3c28d80	system-contract state commit: same LtHash operations as 0x38c3240 and 0x38c2a40
 0x434daa0	0x434dc93	evm	evm	inferred	callee:0x42119d0 | gotcallee:0x433dc40	mempool step; reads the block context
 0x43506c0	0x4350751	other	assets	inferred	str:Wei)	Debug for a wei quantity
 0x4350cb0	0x4350df8	dependency	nybbles	intrinsic	str:Nibbles(0x	
