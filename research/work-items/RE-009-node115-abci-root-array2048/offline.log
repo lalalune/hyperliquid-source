@@ -1,0 +1,26 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 --edition=2024 --emit=obj -O -Coverflow-checks=true -Ccodegen-units=3 -Clto=thin -Cllvm-args=-threads=2 --crate-name=fixed
+0x3716040 length 567 raw 512 outside 511 placed 567 fields 14 unwind [] peers 35 hits ['0x3716040']
+0x41ae280 length 347 raw 337 outside 335 placed 347 fields 3 unwind ['personality'] peers 86 hits ['0x41ae280']
+0x3716040 length 567 raw 512 outside 511 placed 567 fields 14 unwind [] peers 35 hits ['0x3716040']
+0x41ae280 length 347 raw 337 outside 335 placed 347 fields 3 unwind ['personality'] peers 86 hits ['0x41ae280']
+width 2047 bytes 599 e76dee764c075b4b6484ce1177b8a886dc923fc28b3c79a4c23e6b77f1a106e8
+width 2049 bytes 559 41d65bc707f70073d5d3bd304d2ee87dc5db882e62dd95b0a14276949cf2d142
+PASS: two builds, descriptor and operand bindings, placement, unwind, size and mutation controls
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
