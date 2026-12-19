@@ -380,6 +380,8 @@ impl<K: Serialize, V: Serialize> Serialize for Rows4<K, V> {
 #[inline(never)]
 fn rows4() {
     emit(Rows4::<X2, H128B>(Vec::new()));
+    emit(Rows4::<H160, Vec<W<7>>>(Vec::new()));
+    emit(Rows4::<H160, Vec<W<8>>>(Vec::new()));
 }
 fn main() {
     rows4();
