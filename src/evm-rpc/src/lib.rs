@@ -64,3 +64,70 @@ pub use handlers::{
     HYPER_EVM_TESTNET_CHAIN_ID, MSG_INTERNAL_ERROR, MSG_INVALID_PARAMS, MSG_INVALID_REQUEST,
     MSG_METHOD_NOT_FOUND, MSG_PARSE_ERROR,
 };
+
+#[cfg(test)]
+mod get_block_full_txs_tests {
+    use super::*;
+    use evm::SMALL_BLOCK_GAS_LIMIT;
+    use global_constants::ChainName;
+
+    #[test]
+    fn get_block_rejects_non_bool_full_txs_param() {
+        let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
+        let b1_hash = [0xb1; 32];
+        backend.insert_block(RpcBlock {
+            number: 1,
+            hash: b1_hash,
+            parent_hash: [0u8; 32],
+            timestamp: 1_700_000_001,
+            is_big_block: false,
+            gas_limit: SMALL_BLOCK_GAS_LIMIT,
+            gas_used: 0,
+            base_fee_per_gas: 200_000_000,
+            blob_gas_used: None,
+            excess_blob_gas: None,
+            tx_hashes: vec![],
+            system_transactions: vec![],
+        });
+        let mut server = EvmRpcServer::new(backend, ExpensiveCallLimiter::new(2, 2, 5.0, 5.0));
+        let hash_hex = format!("0x{}", "b1".repeat(32));
+
+        for (id, req) in [
+            (
+                "1",
+                r#"{"jsonrpc":"2.0","id":1,"method":"eth_getBlockByNumber","params":["0x1","true"]}"#.to_string(),
+            ),
+            (
+                "2",
+                r#"{"jsonrpc":"2.0","id":2,"method":"eth_getBlockByNumber","params":["0x1",1]}"#.to_string(),
+            ),
+            (
+                "3",
+                format!(r#"{{"jsonrpc":"2.0","id":3,"method":"eth_getBlockByHash","params":["{hash_hex}","true"]}}"#),
+            ),
+            (
+                "4",
+                format!(r#"{{"jsonrpc":"2.0","id":4,"method":"eth_getBlockByHash","params":["{hash_hex}",null]}}"#),
+            ),
+        ] {
+            let (status, body) = server.handle_http_body(req.as_bytes());
+            assert_eq!(status, 200);
+            assert_eq!(
+                body,
+                format!(r#"{{"jsonrpc":"2.0","id":{id},"error":{{"code":-32602,"message":"Invalid params"}}}}"#)
+            );
+        }
+
+        let (status, body) = server.handle_http_body(
+            br#"{"jsonrpc":"2.0","id":5,"method":"eth_getBlockByNumber","params":["0x1",false]}"#,
+        );
+        assert_eq!(status, 200);
+        assert!(body.contains(r#""result":{"#), "unexpected response: {body}");
+
+        let (status, body) = server.handle_http_body(
+            br#"{"jsonrpc":"2.0","id":6,"method":"eth_getBlockByNumber","params":["0x1"]}"#,
+        );
+        assert_eq!(status, 200);
+        assert!(body.contains(r#""result":{"#), "unexpected response: {body}");
+    }
+}
