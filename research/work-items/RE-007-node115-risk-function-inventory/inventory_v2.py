@@ -82,6 +82,55 @@ def owners():
         return {}
 
 
+def denominator(rows, table, allw):
+    """Split v1 confirmed and lead rows by their current window, and add the v2 rows, as candidate denominator sets."""
+    by = collections.defaultdict(list)
+    for w in allw:
+        by[num(w["start"])].append(w)
+
+    def state(a):
+        ws = by.get(a, [])
+        if not ws:
+            return "open"
+        if any(w.get("component") == "risk" and not w.get("dependency") for w in ws):
+            return "risk"
+        if any(w.get("component") == "risk" for w in ws):
+            return "risk-dependency"
+        return "other-component"
+
+    cnt = collections.Counter()
+    size = collections.Counter()
+    for r in rows:
+        a = int(r["start_va"], 16)
+        if r["status"].startswith("confirmed"):
+            g = "v1 confirmed"
+        elif r["status"] == "lead-called-only-by-risk":
+            g = "v1 lead-called-only-by-risk"
+        else:
+            continue
+        k = (g, state(a))
+        cnt[k] += 1
+        size[k] += int(r["end_va"], 16) - a
+    for r in table:
+        k = ("v2 " + r[3], r[4])
+        cnt[k] += 1
+        size[k] += r[2]
+    print("denominator ingredients (set, current state or kind, functions, bytes):")
+    for k in sorted(cnt):
+        print(" ", k[0], k[1], cnt[k], size[k])
+    pick = lambda keys: (sum(cnt[k] for k in keys), sum(size[k] for k in keys))
+    strict = [("v1 confirmed", "risk"), ("v1 confirmed", "open"), ("v2 confirmed-location", "first-party")]
+    leads = [("v1 lead-called-only-by-risk", "risk"), ("v1 lead-called-only-by-risk", "open"),
+             ("v2 lead-called-only-by-risk", "first-party")]
+    claimed = [("v2 registered-only", "first-party"), ("v2 lead-risk-among-callers", "first-party")]
+    for name, keys in (("A strict: confirmed, not under another component, not dependency-tagged", strict),
+                       ("B leads: called only by confirmed risk code, first-party", leads),
+                       ("C registry claims: risk label only, first-party", claimed)):
+        print(" ", name, *pick(keys))
+    a, b, c = pick(strict), pick(leads), pick(claimed)
+    print(f"  A {a[0]}; A+B {a[0] + b[0]}; A+B+C {a[0] + b[0] + c[0]} functions")
+
+
 def main():
     t, rows = V.Target(), V.load()
     own = owners()
@@ -148,6 +197,7 @@ def main():
     else:
         print("owners.tsv.gz not readable (run git lfs pull): owner cross-check skipped")
     print(f"new leads called only by risk: {len(nl)} ({sum(r[2] for r in nl)} B)")
+    denominator(rows, table, allw)
     if "--write" in sys.argv:
         with (HERE / "inventory_v2.tsv").open("w", newline="") as f:
             wr = csv.writer(f, delimiter="\t", lineterminator="\n")

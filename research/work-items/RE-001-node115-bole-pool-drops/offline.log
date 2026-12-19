@@ -1,0 +1,43 @@
+host: Linux x86-64; target hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+registry+ entries in harness/Cargo.lock: 0
+$ python3 research/work-items/RE-001-node115-bole-pool-drops/replay.py --build BUILD/bpa
+built json features ['json']
+$ python3 research/work-items/RE-001-node115-bole-pool-drops/replay.py --write BUILD/bpa
+('foundation', 'rust-core') 15 7989
+windows 15 bytes 7989 {}
+$ python3 research/work-items/RE-001-node115-bole-pool-drops/replay.py --build BUILD/bpb
+built json features ['json']
+$ python3 research/work-items/RE-001-node115-bole-pool-drops/replay.py --verify --rebuild BUILD/bpb
+verified 15 windows 7989 bytes 7090 raw-equal
+$ python3 -c import json; [print(hex(w['start']), w['end']-w['start'], 'raw-equal', w['raw_equal_bytes'], w['dependency'] or w['component'], w['symbol'][:260]) for w in json.load(open('research/work-items/RE-001-node115-bole-pool-drops/census.json'))['windows']]
+0x189f080 619 raw-equal 546 rust-core core::ptr::drop_in_place::<alt_state_decode::fam::BolePool>
+0x1c54dc0 187 raw-equal 180 rust-core core::ptr::drop_in_place::<core::option::Option<core::option::Option<(alt_state_decode::User, alt_state_decode::book::BoleUserState)>>>
+0x1dac6e0 619 raw-equal 546 rust-core core::ptr::drop_in_place::<alt_state_decode::fam::BolePool>
+0x2ab1850 619 raw-equal 541 rust-core core::ptr::drop_in_place::<alt_state_decode::fam::BolePool>
+0x2c97580 619 raw-equal 541 rust-core core::ptr::drop_in_place::<alt_state_decode::fam::BolePool>
+0x2df7960 619 raw-equal 541 rust-core core::ptr::drop_in_place::<alt_state_decode::fam::BolePool>
+0x3026f50 619 raw-equal 543 rust-core core::ptr::drop_in_place::<alt_state_decode::fam::BolePool>
+0x34a4140 187 raw-equal 180 rust-core core::ptr::drop_in_place::<core::option::Option<core::option::Option<(alt_state_decode::User, alt_state_decode::book::BoleUserState)>>>
+0x3d0a590 619 raw-equal 545 rust-core core::ptr::drop_in_place::<alt_state_decode::fam::BolePool>
+0x3f39ab0 619 raw-equal 544 rust-core core::ptr::drop_in_place::<alt_state_decode::fam::BolePool>
+0x4873230 619 raw-equal 546 rust-core core::ptr::drop_in_place::<alt_state_decode::fam::BolePool>
+0x4c2a480 187 raw-equal 180 rust-core core::ptr::drop_in_place::<core::option::Option<core::option::Option<(alt_state_decode::User, alt_state_decode::book::BoleUserState)>>>
+0x4df49e0 619 raw-equal 546 rust-core core::ptr::drop_in_place::<alt_state_decode::fam::BolePool>
+0x5632700 619 raw-equal 557 rust-core core::ptr::drop_in_place::<alt_state_decode::fam::BolePool>
+0x5a4bc10 619 raw-equal 554 rust-core core::ptr::drop_in_place::<alt_state_decode::fam::BolePool>
+
+negative control: harness copy without the two crate::walk lines in l/src/fam.rs (and their comment); dependency paths made absolute
+$ RUSTFLAGS="-Csave-temps -Csymbol-mangling-version=v0 -Clinker=true" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path harness/Cargo.toml --target-dir BUILD/neg/json --features json
+$ unregistered target functions equal to a symbol of that build (census.candidates + operand_check), restricted to the 15 packet targets:
+not matched in that build: 0x189f080 0x1c54dc0 0x1dac6e0 0x2ab1850 0x2c97580 0x2df7960 0x3026f50 0x34a4140 0x3d0a590 0x3f39ab0 0x4873230 0x4c2a480 0x4df49e0 0x5632700 0x5a4bc10
+that build: drop_in_place::<BolePool> 386 bytes

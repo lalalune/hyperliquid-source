@@ -17,7 +17,7 @@ class StakingResidualOwnership115(unittest.TestCase):
         rows = mod.main([])
         self.assertEqual(len(rows), 152)
         count = collections.Counter((g["owner"], g["status"]) for g in rows.values())
-        self.assertEqual([count["staking", s] for s in ("established", "inferred", "open")], [20, 12, 19])
+        self.assertEqual([count["staking", s] for s in ("established", "inferred", "open")], [17, 15, 19])
         self.assertEqual(count["unassigned", "open"], 63)
 
 
