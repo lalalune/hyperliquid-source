@@ -14,11 +14,12 @@ for pair in rate:occurrences rayon:pool; do
 done
 d=$out/rate/release/deps
 r=$out/rayon/release/deps
-for mode in first repeat; do
+for mode in first repeat arc; do
+    probe=scope.rs; [ "$mode" = arc ] && probe=scope-4f18bd0.rs
     s=$out/$mode/src
     python3 -B "$base-lock-sender-scope/sources.py" "$s"
     sed -i '/^\/\/\/ One scope/,$d; /    let owned =/,/^    ));/d; /^pub fn drive(/s/, s: String, v: /, _s: String, v: /' "$s/driver.rs"
-    cat "$here/scope.rs" >> "$s/driver.rs"
+    cat "$here/$probe" >> "$s/driver.rs"
     flags=(--edition=2024 -C opt-level=3 -C overflow-checks=yes -C save-temps --out-dir "$s"
            -L "dependency=$d" -L "dependency=$r")
     rustc +1.95.0 --crate-name rate --crate-type rlib "${flags[@]}" -C codegen-units=16 \
