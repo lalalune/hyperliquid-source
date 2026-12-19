@@ -1,0 +1,29 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+b0ae2f05764a2fbd29b6ecb22495f02d8da500cb0af7e7cec438482f4252e276  model.rs
+caa23b118ac319744b0e7dd3334bea61a66de21387d8fc6219c121a0e384441c  entry.rs
+0000000000000056 t core::ptr::drop_in_place::<alloc::collections::vec_deque::VecDeque<([u8; 20], model::Referrer)>>
+0000000000000154 t core::ptr::drop_in_place::<<alloc::collections::vec_deque::VecDeque<_, _> as core::ops::drop::Drop>::drop::Dropper<([u8; 20], model::Referrer)>>
+000000000000012b t core::ptr::drop_in_place::<model::FeeSchedule>
+00000000000000bb t core::ptr::drop_in_place::<([u8; 20], model::Referrer)>
+0000000000000339 t <alloc::collections::vec_deque::VecDeque<([u8; 20], model::Referrer)> as core::ops::drop::Drop>::drop
+0000000000000056 t core::ptr::drop_in_place::<alloc::collections::vec_deque::VecDeque<([u8; 20], model::Referrer)>>
+0000000000000154 t core::ptr::drop_in_place::<<alloc::collections::vec_deque::VecDeque<_, _> as core::ops::drop::Drop>::drop::Dropper<([u8; 20], model::Referrer)>>
+000000000000012b t core::ptr::drop_in_place::<model::FeeSchedule>
+00000000000000bb t core::ptr::drop_in_place::<([u8; 20], model::Referrer)>
+0000000000000339 t <alloc::collections::vec_deque::VecDeque<([u8; 20], model::Referrer)> as core::ops::drop::Drop>::drop
+0000000000000056 t core::ptr::drop_in_place::<alloc::collections::vec_deque::VecDeque<([u8; 20], model::Referrer)>>
+00000000000003b6 t core::ptr::drop_in_place::<<alloc::collections::vec_deque::VecDeque<_, _> as core::ops::drop::Drop>::drop::Dropper<([u8; 20], model::Referrer)>>
+0000000000000123 t core::ptr::drop_in_place::<model::FeeSchedule>
+00000000000000bb t core::ptr::drop_in_place::<([u8; 20], model::Referrer)>
+000000000000080d t <alloc::collections::vec_deque::VecDeque<([u8; 20], model::Referrer)> as core::ops::drop::Drop>::drop
+running 3 tests
+test tests::both_map_variants ... ok
+test tests::observed_release_layout ... ok
+test tests::wrapped_referrers ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
