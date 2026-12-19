@@ -235,6 +235,18 @@ pub(crate) fn market_bound(price: u64, side: Side, tick_for: impl FnOnce(u64) ->
     (steps * tick).max(1)
 }
 
+/// The available amount of 0x3d19870 (slot 0x64e4e88): by the first
+/// tier's leverage, three times for an exempt user, times `factor`.
+pub(crate) fn notional_cap(risk: OrderRisk, exempt: bool, factor: u64) -> u64 {
+    let base: u64 = match risk.first_tier_leverage.unwrap_or(0) {
+        25.. => 30_000_000_000_000,
+        20.. => 5_000_000_000_000,
+        10.. => 2_000_000_000_000,
+        _ => 500_000_000_000,
+    };
+    base * if exempt { 3 } else { 1 } * factor
+}
+
 impl PerpOrder {
     /// 0x276d0f0 and 0x3d19870 test two distinct products. Only the
     /// second uses the adjusted market trigger or the per-user cap.
@@ -269,13 +281,7 @@ impl PerpOrder {
         if u128::from(worst) * u128::from(self.lots) > u128::from(u64::MAX / 10) {
             return Err(OrderError::Status(0x6d));
         }
-        let base: u64 = match risk.first_tier_leverage.unwrap_or(0) {
-            25.. => 30_000_000_000_000,
-            20.. => 5_000_000_000_000,
-            10.. => 2_000_000_000_000,
-            _ => 500_000_000_000,
-        };
-        let cap = base * if exempt { 3 } else { 1 } * factor;
+        let cap = notional_cap(risk, exempt, factor);
         if u128::from(limit_price) * u128::from(self.lots) > u128::from(cap) {
             return Err(OrderError::Notional {
                 limit_bits: (cap as f64 / 1e6).to_bits(),

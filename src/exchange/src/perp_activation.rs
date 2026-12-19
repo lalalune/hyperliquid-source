@@ -26,12 +26,12 @@ use crate::{
     perp_status::PerpOrderStatus,
     perp_stored_status::{PerpStoredStatus, PerpTriggerRule},
     placement_accounts::AccountMarket,
-    trading::{market_bound, OrderError},
+    trading::{market_bound, valid_tick, OrderError},
     Address,
 };
 use node115_assets::{qtys::OverflowSink, PerpAsset, Px, Side, Sz};
 use node115_orderbook::{
-    mid_market_order_builder::tick_size, tif_name_codec::Tif, would_cross,
+    mid_market_order_builder::tick_size, tif_name_codec::Tif, would_cross, Tpsl, TriggerCondition,
 };
 
 /// Outcome of one activation, in the order of the result tags of 0x58f1c20.
@@ -70,8 +70,8 @@ pub enum PerpActivation {
 
 impl Exchange {
     /// Activate the stored order `oid` of `user` in the market `asset`.
-    /// Trailing orders (0x58ec4f0) and linked orders are not modelled and
-    /// return `InvalidLayout` without changing anything.
+    /// Linked orders are not modelled and return `InvalidLayout` without
+    /// changing anything.
     pub fn activate_perp_stored(
         &mut self,
         asset: PerpAsset,
@@ -89,12 +89,34 @@ impl Exchange {
         let Some(stored) = self.perp_stored_order(asset, &user, oid) else {
             return Ok(PerpActivation::MissingOrder);
         };
-        let PerpTriggerRule::Fixed {
-            condition,
-            unspecified,
-        } = stored.rule
-        else {
-            return Err(OrderError::InvalidLayout);
+        // A trailing order (0x58f20e2..0x58f23b1) goes on as a market
+        // trigger at the price its retracement gives from the current best
+        // (RE-006-i3915-trailing-activation). Zero best (still waiting), a
+        // sell amount not below best and a buy carry answer 2^63+3.
+        let (condition, unspecified, description) = match stored.rule {
+            PerpTriggerRule::Fixed {
+                condition,
+                unspecified,
+            } => (condition, unspecified, condition.description()),
+            PerpTriggerRule::Trailing {
+                retracement,
+                best,
+                description,
+                ..
+            } => {
+                let trigger = retracement.trigger_price(stored.order.side, best);
+                if best.0 == 0 || trigger.0 == 0 {
+                    return Ok(PerpActivation::MissingOrder);
+                }
+                // Only `is_market` and the price are read below; the kind is
+                // the stored description.
+                let condition = TriggerCondition {
+                    is_market: true,
+                    trigger_px: trigger,
+                    tpsl: Tpsl::Sl,
+                };
+                (condition, false, description)
+            }
         };
         if stored.parent_oid.is_some() || stored.peer_oid.is_some() || !stored.child_oids.is_empty() {
             return Err(OrderError::InvalidLayout);
@@ -181,6 +203,12 @@ impl Exchange {
         } else {
             order.limit_px.0
         };
+        // The engine's own price test (0x5901dd0 at 0x590264b and 0x59026f9,
+        // after its reduce-only test): above 10^15 or off the tick is reason
+        // 0. Only a trailing trigger near 2^64 reaches it here (`px_carry`).
+        if !valid_tick(price, decimals) {
+            return reject(asset.rejection(1 << 63), vec![], vec![]);
+        }
         let crosses = would_cross(side, Px(price), opposite);
         let pending = PerpBookOrder {
             oid,
@@ -218,7 +246,6 @@ impl Exchange {
                 Err(error) => return Err(error),
             }
         }
-        let description = condition.description();
         let mut unlinked = None;
         let size = if unspecified { 0 } else { order.sz.0 };
         let mut execution = match self.run_perp_entry(

@@ -56,6 +56,7 @@ impl OpenOrderState {
                 }
             }
             // The caller collects all IDs before invalidating map iterators.
+            let first = removed.len();
             for oid in cancel {
                 cancel_stored(
                     orders,
@@ -64,6 +65,13 @@ impl OpenOrderState {
                     &mut removed,
                     self.counts.entry(user).or_default(),
                 )?;
+            }
+            // A cancelled trailing order leaves the trailing counts too
+            // (RE-006-i3915-trailing-activation, `random_1`).
+            for row in &removed[first..] {
+                if matches!(row.removed.rule, crate::perp_stored_status::PerpTriggerRule::Trailing { .. }) {
+                    self.perp_trailing.release(user);
+                }
             }
             if orders.is_empty() {
                 self.perp_stored.remove(&key);

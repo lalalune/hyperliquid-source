@@ -59,6 +59,7 @@ pub mod perp_rest_risk;
 pub mod perp_sweep;
 pub mod perp_trade_limits;
 pub mod perp_trigger_cleanup;
+pub mod perp_trailing;
 pub mod perp_trigger_store;
 pub mod placement;
 pub mod placement_accounts;

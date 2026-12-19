@@ -12,6 +12,12 @@ reduce-only. 0x5569000 shapes the order (0x5a21510, RE-006-order-price-shape-115
 inserts it (0x5919fc0) and hands the events to 0x593a7a0. Its reply is the
 0x70-byte envelope: word 0x1a2 with the oid at +8, or a status word.
 
+An Ok activation prints, in place of the ring head at result +0x28, the
+decoded per-owner map at result +0x18 (layout of
+RE-006-i3915-activation-cancel-map: ring cap/ptr/head/len, 0x30-byte
+entries with the owner at +0 and a Vec<u64> of order IDs at +0x18), as
+`A:100,101 B:102`, or `-` when empty.
+
   cap <n>
 
 sets exchange +0xa60, the limit 0x5919fc0 compares the count at +0xa68 with
@@ -65,6 +71,22 @@ class TrailingWorld(ra.ActivateWorld):
         return "trailing %s %d %d %d %d %d %d %d %d %d %d"%(self.name(who),self.q(row),u(0xb2),q(0x08),q(0x90),q(0x98),
                                                       u(0xa0),q(0xb8),q(0xc0),q(0xc8),q(0xd0))
 
+    def activate(self,user,oid):
+        OUT,EV=super().activate(user,oid); self.out=OUT
+        return OUT,EV
+
+    def cancelled(self,OUT):
+        """The per-owner map at result +0x18 (0x58f1c20 Ok replies)."""
+        cap,ptr,head,n=(self.q(OUT+o) for o in (0x18,0x20,0x28,0x30))
+        require(n<=cap and (head<cap or cap==0),"ring words")
+        rows=[]
+        for i in range(n):
+            e=ptr+0x30*((head+i)%cap); vc,vp,vn=(self.q(e+o) for o in (0x18,0x20,0x28))
+            require(vn<=vc,"inner Vec")
+            rows.append((self.b(e,20),[self.q(vp+8*j) for j in range(vn)]))
+        require([u for u,_ in rows]==sorted(u for u,_ in rows),"owners sorted")
+        return " ".join("%s:%s"%(self.name(u),",".join(map(str,ids)) or "-") for u,ids in rows) or "-"
+
     def counters(self):
         S=self.S; f=self.field
         out=["trailing-count %d %d"%(self.q(S+f(0xa68)),self.q(S+f(0xa60)))]
@@ -86,6 +108,12 @@ class TrailingWorld(ra.ActivateWorld):
         if kind=="best":
             rows=[a for w,a in self.stored_rows() if w==r.USERS[f[0]] and self.q(a)==int(f[1]) and self.q(a+8)!=2]
             require(len(rows)==1,"trailing order"); self.words(rows[0]+8+0xd0,int(f[2])); return []
+        if kind=="activate":
+            out=super().transact(op)
+            if out[0].startswith("reply activate ok "):
+                f=out[0].split(); require(int(f[5])==self.q(self.out+0x28),"ring head")
+                out[0]=" ".join(f[:5]+[self.cancelled(self.out)])
+            return out
         if kind!="trail": return super().transact(op)
         before=len(self.logs)
         mode,amount,lots=map(int,f[1:4]); act=0 if f[4]=="-" else int(f[4])
