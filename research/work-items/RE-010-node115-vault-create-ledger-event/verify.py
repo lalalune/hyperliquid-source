@@ -648,7 +648,8 @@ def wrapper_pass(image, name, patches=None):
         path = [by[at] for at in between(succ, pred, keep.address, load.address)]
         clobber = [h(i.address) for i in path if writes_keep(i)]
         uses = [h(i.address) for i in path if reads_keep(i)]
-        require(not clobber and not uses, name + ": the closure is neither overwritten nor used before %#x" % load_at)
+        require(not clobber, name + ": the closure is not overwritten before %#x (%r)" % (load_at, clobber))
+        require(not uses, name + ": the closure is not read before %#x (%r)" % (load_at, uses))
         mid = [by[at] for at in between(succ, pred, load.address, call.address)]
         require(not [i for i in mid if i.mnemonic == "call" or writes(i, REGS["rsi"])],
                 name + ": rsi is not written between %#x and the call" % load_at)
@@ -1071,45 +1072,63 @@ def controls(image):
     return out
 
 
-def flag_controls(image):
-    """Review correction 3: each control changes one to two bytes of the real code, or adds one relocation, and
-    must fail the check it targets. The original byte at each site is asserted first."""
-    originals = {0x54A4941: 0x00, 0x54A5051: 0x00, 0x2BDD751: 0x00, 0x54A4ABD: 0x20, 0x559121A: 0x30,
-                 0x2C3C816: 0xCD, 0x559AEB5: 0x28, 0x559AEB6: 0x02, 0x559AD18: 0x4C, 0x559E948: 0x88,
-                 0x54A4B78: 0x7F, 0x54A4B7B: 0x50}
+def run_controls(image, originals, rows, kind):
+    """Each control patches real bytes (or adds a relocation) and must fail the check it targets with the condition
+    it names: `expect` must occur in the failure message (review finding 2). The original byte at each patched site
+    is asserted first."""
     for va, byte in originals.items():
-        require(image.blob[image.offset(va)] == byte, "flag control site %#x holds %#x" % (va, byte))
-
-    def detected(fn):
+        require(image.blob[image.offset(va)] == byte, "%s control site %#x holds %#x" % (kind, va, byte))
+    out = []
+    for label, expect, fn in rows:
         try:
             fn()
+            message = None
         except (SystemExit, KeyError, IndexError) as err:
-            return str(err)[:160] or type(err).__name__
-        return None
-    out = []
-    for label, check, name, patch in (
-            ("inner_a outer stores 1, not 0, at [rsp+7] (0x54a4941 0 -> 1)", outer_constant, "inner_a", {0x54A4941: 1}),
-            ("inner_b outer stores 1, not 0, at [rsp+7] (0x54a5051 0 -> 1)", outer_constant, "inner_b", {0x54A5051: 1}),
-            ("arm outer stores 1, not 0, at [rsp+7] (0x2bdd751 0 -> 1)", outer_constant, "arm", {0x2BDD751: 1}),
-            ("inner_a outer: mov qword [rsp+0x20],0 -> [rsp+4], a second write over the flag byte (0x54a4abd)",
-             outer_constant, "inner_a", {0x54A4ABD: 0x04}),
-            ("inner_a wrapper: mov [rsp+0x30],rcx -> [rsp+0x20], overwriting the kept closure (0x559121a)",
-             wrapper_pass, "inner_a", {0x559121A: 0x20}),
-            ("arm wrapper: mov r13,rcx -> mov r14,rcx, overwriting the kept closure (0x2c3c816)",
-             wrapper_pass, "arm", {0x2C3C816: 0xCE}),
-            ("inner_a body: mov [rsp+0x228],r9 -> [rsp+0xb0] between the spill and the reload (0x559aeb5)",
-             body_flag, "inner_a", {0x559AEB5: 0xB0, 0x559AEB6: 0x00}),
-            ("inner_a body: mov r9,[rsp+8] -> mov r15,[rsp+8] between the read and the spill (0x559ad18)",
-             body_flag, "inner_a", {0x559AD18: 0x7C}),
-            ("inner_b body reads closure +0x80, not +0x88 (0x559e948)", body_flag, "inner_b", {0x559E948: 0x80}),
-            ("inner_a outer: movdqa [rsp+0x150],xmm0 (0x54a4b76) -> movupd [rsp+0x100], over closure +0x88 "
-             "(review finding 1: Capstone marks the movupd destination READ only)", outer_constant, "inner_a",
-             {0x54A4B78: 0x11, 0x54A4B7B: 0x00})):
-        out.append([label, detected(lambda check=check, name=name, patch=patch: check(image, name, patch))])
-    out.append(["a RELATIVE relocation naming inner_a 0x559ac10 (address-taken body)",
-                detected(lambda: flag_census(image, [(0x64EF000, 8, BODIES["inner_a"]["start"], 0)]))])
-    require(all(r[1] for r in out), "every flag-domain control is detected: %r" % out)
+            message = str(err) or type(err).__name__
+        require(message is not None, "%s control not detected: %s" % (kind, label))
+        require(expect in message, "%s control %r fails %r, not the condition it names (%r)" % (kind, label, message, expect))
+        out.append([label, expect, message[:200]])
     return out
+
+
+def flag_controls(image):
+    """Review correction 3: each control changes one to three bytes of the real code, or adds one relocation."""
+    originals = {0x54A4941: 0x00, 0x54A5051: 0x00, 0x2BDD751: 0x00, 0x54A4ABD: 0x20, 0x559121A: 0x30,
+                 0x2C3C816: 0xCD, 0x559AEB2: 0x89, 0x559AEB5: 0x28, 0x559AEB6: 0x02, 0x559AD18: 0x4C, 0x559E948: 0x88,
+                 0x54A4B78: 0x7F, 0x54A4B7B: 0x50, 0x54A47FB: 0x3E, 0x55913DE: 0x30}
+    rows = []
+    for label, expect, check, name, patch in (
+            ("inner_a outer stores 1, not 0, at [rsp+7] (0x54a4941 0 -> 1)", "stores the constant 0 at [rsp+7]",
+             outer_constant, "inner_a", {0x54A4941: 1}),
+            ("inner_b outer stores 1, not 0, at [rsp+7] (0x54a5051 0 -> 1)", "stores the constant 0 at [rsp+7]",
+             outer_constant, "inner_b", {0x54A5051: 1}),
+            ("arm outer stores 1, not 0, at [rsp+7] (0x2bdd751 0 -> 1)", "stores the constant 0 at [rsp+7]",
+             outer_constant, "arm", {0x2BDD751: 1}),
+            ("inner_a outer: mov qword [rsp+0x20],0 -> [rsp+4], a second write over the flag byte (0x54a4abd)",
+             "the only writes to [rsp+7] and to [rsp+0x108]", outer_constant, "inner_a", {0x54A4ABD: 0x04}),
+            ("inner_a outer: je 0x54a493d (0x54a47f9) -> je 0x54a4942, a path to the call that skips mov byte [rsp+7],0 "
+             "(review finding 2, T2)", "lie on every path to the call", outer_constant, "inner_a", {0x54A47FB: 0x43}),
+            ("inner_a wrapper: mov [rsp+0x30],rcx -> [rsp+0x20], overwriting the kept closure (0x559121a)",
+             "the closure is not overwritten before", wrapper_pass, "inner_a", {0x559121A: 0x20}),
+            ("arm wrapper: mov r13,rcx -> mov r14,rcx, overwriting the kept closure (0x2c3c816)",
+             "the closure is not overwritten before", wrapper_pass, "arm", {0x2C3C816: 0xCE}),
+            ("inner_a wrapper: mov rax,[rsp+0x30] (0x55913da) -> [rsp+0x20], a read of the kept closure before its "
+             "reload (review finding 2, T6)", "the closure is not read before", wrapper_pass, "inner_a", {0x55913DE: 0x20}),
+            ("inner_a body: mov [rsp+0x228],r9 -> [rsp+0xb0] between the spill and the reload (0x559aeb5)",
+             "[rsp+0xb0] is not written", body_flag, "inner_a", {0x559AEB5: 0xB0, 0x559AEB6: 0x00}),
+            ("inner_a body: the same store as the one byte mov byte [rsp+0xb0],r9b (0x559aeb2 89 -> 88; review "
+             "finding 2)", "[rsp+0xb0] is not written", body_flag, "inner_a", {0x559AEB2: 0x88, 0x559AEB5: 0xB0, 0x559AEB6: 0x00}),
+            ("inner_a body: mov r9,[rsp+8] -> mov r15,[rsp+8] between the read and the spill (0x559ad18)",
+             "r15 (callee-saved) is not written", body_flag, "inner_a", {0x559AD18: 0x7C}),
+            ("inner_b body reads closure +0x80, not +0x88 (0x559e948)", "mov rbp,rsi; mov rdi,[rbp+0x88]",
+             body_flag, "inner_b", {0x559E948: 0x80}),
+            ("inner_a outer: movdqa [rsp+0x150],xmm0 (0x54a4b76) -> movupd [rsp+0x100], over closure +0x88 "
+             "(review finding 1: Capstone marks the movupd destination READ only)",
+             "the only writes to [rsp+7] and to [rsp+0x108]", outer_constant, "inner_a", {0x54A4B78: 0x11, 0x54A4B7B: 0x00})):
+        rows.append((label, expect, lambda check=check, name=name, patch=patch: check(image, name, patch)))
+    rows.append(("a RELATIVE relocation naming inner_a 0x559ac10 (address-taken body)", "the body's only references",
+                 lambda: flag_census(image, [(0x64EF000, 8, BODIES["inner_a"]["start"], 0)])))
+    return run_controls(image, originals, rows, "flag-domain")
 
 
 # ---------------------------------------------------------------- frame-slot provenance (review follow-up)
@@ -1447,9 +1466,11 @@ def slot_paths(name, body, by, succ, pred, s, parts, reads, lo, hi):
             clobber = [h(at) for at in path if at != read[2] and frame_store(by[at], local, a, b)]
             moves = {at for at in path if writes(by[at], {"rsp"}) and by[at].mnemonic != "call"}
             inside = [h(at) for at, d in escapes if at in path and (d is None or lo <= d < hi)]
-            require(dominates(succ, s, store, read[2]) and not clobber and moves <= set(pushes) and not inside,
-                    name + ": [rsp+%#x,%#x) from %#x reaches %#x unchanged (clobber %r, moves %r, inside %r)"
-                    % (a, b, store, read[2], clobber, sorted(map(h, moves)), inside))
+            where = name + ": [rsp+%#x,%#x) from %#x to %#x: " % (a, b, store, read[2])
+            require(dominates(succ, s, store, read[2]), where + "the entry store dominates the read")
+            require(not clobber, where + "no store over the slot on the paths (clobber %r)" % clobber)
+            require(moves <= set(pushes), where + "rsp moves only by Vault::new's pushes (moves %r)" % sorted(map(h, moves)))
+            require(not inside, where + "no address inside the slot leaves rsp (inside %r)" % inside)
             low |= {(at, d) for at, d in escapes if at in path and d < lo}
         rows.append(h(read[2]))
     return rows, sorted(low)
@@ -1569,8 +1590,11 @@ def vault_new_deposit(image, patches=None):
     require(dominates(succ, s, load.address, move.address) and not [at for at in path if writes(by[at], REGS["rax"])]
             and not [at for at in range(move.address + 1, call.address) if at in by and writes(by[at], REGS["rcx"])],
             "Vault::new: rax keeps the loaded word to rcx and the move-core call")
-    require(dominates(succ, s, lcmp.address, call.address) and dominates(succ, s, v["cont"], call.address)
-            and pred.get(v["cont"]) == [lja.address], "Vault::new: the move core is reached only past both bounds")
+    require(dominates(succ, s, lcmp.address, call.address) and dominates(succ, s, v["cont"], call.address),
+            "Vault::new: the bounds and %#x lie on every path to the move core" % v["cont"])
+    require(pred.get(v["cont"]) == [lja.address],
+            "Vault::new: %#x is entered only from the ja past both bounds (predecessors %r)"
+            % (v["cont"], [h(a) for a in pred.get(v["cont"], [])]))
     import capstone.x86 as x86
     r9_reads = sorted({op.mem.disp for i in body if i.address < v["overwrite"] for op in i.operands
                        if op.type == x86.X86_OP_MEM and op.mem.base and i.reg_name(op.mem.base) == "r9"})
@@ -1627,58 +1651,66 @@ def outer_word(image, name, patches=None):
 
 
 def slot_controls(image):
-    """Review follow-up (frame slots): each control changes one or two bytes of the real code and must fail the
-    check it targets. The original byte at each site is asserted first."""
+    """Review follow-up (frame slots): each control changes one to seven bytes of the real code and must fail the
+    check it targets with the condition it names."""
     originals = {0x559B7E8: 0x00, 0x559B7E9: 0x01, 0x559AD8A: 0x40, 0x559AD8B: 0x01, 0x559B803: 0x50, 0x559E93D: 0x78,
                  0x2C3D718: 0x88, 0x559B1BD: 0x10, 0x559AEB5: 0x28, 0x559AEB6: 0x02, 0x2C3D950: 0x30, 0x44AE4A9: 0xED,
                  0x44AE34A: 0x40, 0x54A47B7: 0x28, 0x2BDD8D5: 0x40, 0x559B822: 0x48, 0x559B823: 0x02, 0x559AF57: 0x48,
-                 0x559AF58: 0x01, 0x559AF5B: 0x66, 0x559AF5C: 0x0F, 0x559AF5D: 0x10, 0x559AF5E: 0x42, 0x559AF5F: 0x10}
-    for va, byte in originals.items():
-        require(image.blob[image.offset(va)] == byte, "slot control site %#x holds %#x" % (va, byte))
-
-    def detected(fn):
-        try:
-            fn()
-        except (SystemExit, KeyError, IndexError) as err:
-            return str(err)[:160] or type(err).__name__
-        return None
+                 0x559AF58: 0x01, 0x559AF5B: 0x66, 0x559AF5C: 0x0F, 0x559AF5D: 0x10, 0x559AF5E: 0x42, 0x559AF5F: 0x10,
+                 0x559B501: 0xE8, 0x559B0FF: 0x35, 0x559B100: 0x0F, 0x44AE3F7: 0x85, 0x44AE3F8: 0x00, 0x44AE3F9: 0x00,
+                 0x44AE3FA: 0x00, 0x54A45C9: 0xF5}
     body = lambda name, patch: (lambda: slot_provenance(image, name, patch))  # noqa: E731
-    out = []
-    for label, fn in (
-            ("inner_a: movaps [rsp+0x100],xmm0 (0x559b7e4) -> [rsp+0xb0], a store over the amount slot on its path",
-             body("inner_a", {0x559B7E8: 0xB0, 0x559B7E9: 0x00})),
-            ("inner_a: the same store -> [rsp+0x90], over the vault slot", body("inner_a", {0x559B7E8: 0x90, 0x559B7E9: 0x00})),
-            ("inner_a: the same store -> [rsp+0x210], over the first-user slot",
-             body("inner_a", {0x559B7E8: 0x10, 0x559B7E9: 0x02})),
-            ("inner_a: lea rsi,[rsp+0x140] (0x559ad86) -> [rsp+0xb8], the amount slot's address leaves on its path",
-             body("inner_a", {0x559AD8A: 0xB8, 0x559AD8B: 0x00})),
-            ("inner_a: lea rdx,[rsp+0x50] (0x559b7ff) -> [rsp+0x58], not the A copy", body("inner_a", {0x559B803: 0x58})),
-            ("inner_b: entry mov rdx,[rsi+0x78] (0x559e93a) reads closure +0x70, the vault pointer",
-             body("inner_b", {0x559E93D: 0x70})),
-            ("arm: entry mov [rsp+0x88],rdx (0x2c3d714) -> [rsp+0x80]", body("arm", {0x2C3D718: 0x80})),
-            ("inner_a: add rsp,0x10 after Vault::new (0x559b1ba) -> add rsp,0x18", body("inner_a", {0x559B1BD: 0x18})),
-            ("inner_a: mov [rsp+0x228],r9 (0x559aeb1) -> [rsp+0x10], over the closure spill before its reload",
-             body("inner_a", {0x559AEB5: 0x10, 0x559AEB6: 0x00})),
-            ("arm: mov [rsp+0x30],rbp (0x2c3d94c) -> [rsp+8], over the closure spill before its reload",
-             body("arm", {0x2C3D950: 0x08})),
-            ("Vault::new: xor ebp,ebp (0x44ae4a8) -> xor eax,eax between the deposit load and mov rcx,rax",
-             lambda: vault_new_deposit(image, {0x44AE4A9: 0xC0})),
-            ("Vault::new reads [r9+0x38], not [r9+0x40] (0x44ae347)", lambda: vault_new_deposit(image, {0x44AE34A: 0x38})),
-            ("inner_a outer: mov [rsp+0x128],rcx (0x54a47b3) -> [rsp+0x120], over the amount word before the call",
-             lambda: outer_word(image, "inner_a", {0x54A47B7: 0x20})),
-            ("arm outer: movups xmm0,[rbx+0x40] (0x2bdd8d2) reads [rbx+0x48]",
-             lambda: outer_word(image, "arm", {0x2BDD8D5: 0x48})),
-            ("inner_a: movupd [rsp+0x248],xmm0 (0x559b81d) -> [rsp+0xb0], over the amount slot (review finding 1: "
-             "a movupd store)", body("inner_a", {0x559B822: 0xB0, 0x559B823: 0x00})),
-            ("inner_a: lea rdx,[rsp+0x148] (0x559af53) -> [rsp+0x208], so movupd [rdx],xmm0 (0x559af60) writes "
-             "[rsp+0x208,0x218) over the first-user slot (review finding 1)", body("inner_a", {0x559AF57: 0x08, 0x559AF58: 0x02})),
-            ("the same, with movupd xmm0,[rdx+0x10] (0x559af5b) replaced by jmp 0x559af60 and a nop: a branch between "
-             "the lea and the store (review finding 1: the frame flow follows the CFG)",
-             body("inner_a", {0x559AF57: 0x08, 0x559AF58: 0x02, 0x559AF5B: 0xEB, 0x559AF5C: 0x03, 0x559AF5D: 0x0F,
-                              0x559AF5E: 0x1F, 0x559AF5F: 0x00}))):
-        out.append([label, detected(fn)])
-    require(all(r[1] for r in out), "every frame-slot control is detected: %r" % out)
-    return out
+    clobber, moves, inside = "no store over the slot on the paths", "rsp moves only by Vault::new's pushes", \
+        "no address inside the slot leaves rsp"
+    rows = [
+        ("inner_a: movaps [rsp+0x100],xmm0 (0x559b7e4) -> [rsp+0xb0], a store over the amount slot on its path", clobber,
+         body("inner_a", {0x559B7E8: 0xB0, 0x559B7E9: 0x00})),
+        ("inner_a: the same store -> [rsp+0x90], over the vault slot", clobber, body("inner_a", {0x559B7E8: 0x90, 0x559B7E9: 0x00})),
+        ("inner_a: the same store -> [rsp+0x210], over the first-user slot", clobber,
+         body("inner_a", {0x559B7E8: 0x10, 0x559B7E9: 0x02})),
+        ("inner_a: lea rsi,[rsp+0x140] (0x559ad86) -> [rsp+0xb8], the amount slot's address leaves on its path", inside,
+         body("inner_a", {0x559AD8A: 0xB8, 0x559AD8B: 0x00})),
+        ("inner_a: lea rdx,[rsp+0x50] (0x559b7ff) -> [rsp+0x58], not the A copy", "only the A copy leaves rsp",
+         body("inner_a", {0x559B803: 0x58})),
+        ("inner_b: entry mov rdx,[rsi+0x78] (0x559e93a) reads closure +0x70, the vault pointer", "entry copies",
+         body("inner_b", {0x559E93D: 0x70})),
+        ("arm: entry mov [rsp+0x88],rdx (0x2c3d714) -> [rsp+0x80]", "entry copies", body("arm", {0x2C3D718: 0x80})),
+        ("inner_a: add rsp,0x10 after Vault::new (0x559b1ba) -> add rsp,0x18: fails the push/call/add pattern, not the "
+         "rsp-move condition (review finding 2)", "Vault::new is called between push rbx; push rax and add rsp,0x10",
+         body("inner_a", {0x559B1BD: 0x18})),
+        ("inner_a: sub rax,1 (0x559b4ff) -> sub rsp,1 on the tail path (0x559b501 e8 -> ec; review finding 2, T1a)", moves,
+         body("inner_a", {0x559B501: 0xEC})),
+        ("inner_a: mov [rsp+0x228],r9 (0x559aeb1) -> [rsp+0x10], over the closure spill before its reload",
+         "holds it until the reload", body("inner_a", {0x559AEB5: 0x10, 0x559AEB6: 0x00})),
+        ("arm: mov [rsp+0x30],rbp (0x2c3d94c) -> [rsp+8], over the closure spill before its reload",
+         "holds it until the reload", body("arm", {0x2C3D950: 0x08})),
+        ("inner_a: je 0x559c038 (0x559b0fd) -> je 0x559b1af, a path from a reuse of rbp to mov r9,rbp that skips the "
+         "reload (0x559b0ff 35 -> ac, 0x559b100 0f -> 00; review finding 2, T3)", "reaches 0x559b1af only through the reload",
+         body("inner_a", {0x559B0FF: 0xAC, 0x559B100: 0x00})),
+        ("Vault::new: xor ebp,ebp (0x44ae4a8) -> xor eax,eax between the deposit load and mov rcx,rax",
+         "rax keeps the loaded word", lambda: vault_new_deposit(image, {0x44AE4A9: 0xC0})),
+        ("Vault::new reads [r9+0x38], not [r9+0x40] (0x44ae347)", "straight line to mov rax,[r9+0x40]",
+         lambda: vault_new_deposit(image, {0x44AE34A: 0x38})),
+        ("Vault::new: jmp 0x44ae480 (0x44ae3f6) -> jmp 0x44ae3bc, a second way into the move-core block that skips both "
+         "bounds (0x44ae3f7..fa -> c1 ff ff ff; review finding 2, T5)", "is entered only from the ja past both bounds",
+         lambda: vault_new_deposit(image, {0x44AE3F7: 0xC1, 0x44AE3F8: 0xFF, 0x44AE3F9: 0xFF, 0x44AE3FA: 0xFF})),
+        ("inner_a outer: mov [rsp+0x128],rcx (0x54a47b3) -> [rsp+0x120], over the amount word before the call",
+         "[rsp+0x120] is not rewritten", lambda: outer_word(image, "inner_a", {0x54A47B7: 0x20})),
+        ("arm outer: movups xmm0,[rbx+0x40] (0x2bdd8d2) reads [rbx+0x48]", "outer word copies",
+         lambda: outer_word(image, "arm", {0x2BDD8D5: 0x48})),
+        ("inner_a outer: mov rbp,rsi (0x54a45c7) -> mov rbx,rsi, an rbx rewrite between outer+0x11 and the first "
+         "[rbx+0x40] load at +0x119 (0x54a45c9 f5 -> f3; review finding 2)", "rbx keeps its value from",
+         lambda: outer_word(image, "inner_a", {0x54A45C9: 0xF3})),
+        ("inner_a: movupd [rsp+0x248],xmm0 (0x559b81d) -> [rsp+0xb0], over the amount slot (review finding 1: a movupd "
+         "store)", clobber, body("inner_a", {0x559B822: 0xB0, 0x559B823: 0x00})),
+        ("inner_a: lea rdx,[rsp+0x148] (0x559af53) -> [rsp+0x208], so movupd [rdx],xmm0 (0x559af60) writes "
+         "[rsp+0x208,0x218) over the first-user slot through a frame register (review findings 1 and 2)", clobber,
+         body("inner_a", {0x559AF57: 0x08, 0x559AF58: 0x02})),
+        ("the same, with movupd xmm0,[rdx+0x10] (0x559af5b) replaced by jmp 0x559af60 and a nop: a branch between the "
+         "lea and the store (review finding 1: the frame flow follows the CFG)", clobber,
+         body("inner_a", {0x559AF57: 0x08, 0x559AF58: 0x02, 0x559AF5B: 0xEB, 0x559AF5C: 0x03, 0x559AF5D: 0x0F,
+                          0x559AF5E: 0x1F, 0x559AF5F: 0x00}))]
+    return run_controls(image, originals, rows, "frame-slot")
 
 def run(write):
     image = load_image()
@@ -1740,8 +1772,8 @@ def run(write):
           "deposit is closure +0x40, %d/%d frame-slot controls detected"
           % (len(bodies), sum(r["values_run"] for r in flag_runs.values()),
              sum(1 for r in doc["controls"] if r[1]), len(doc["controls"]), len(static["flag_domain"]["chains"]),
-             sum(1 for r in doc["flag_domain_controls"] if r[1]), len(doc["flag_domain_controls"]),
-             len(static["slot_provenance"]), sum(1 for r in doc["slot_controls"] if r[1]), len(doc["slot_controls"])))
+             sum(1 for r in doc["flag_domain_controls"] if r[2]), len(doc["flag_domain_controls"]),
+             len(static["slot_provenance"]), sum(1 for r in doc["slot_controls"] if r[2]), len(doc["slot_controls"])))
 
 
 if __name__ == "__main__":

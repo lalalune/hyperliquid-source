@@ -34,6 +34,7 @@
 ```sh
 d=research/work-items/RE-010-node115-vault-create-ledger-event
 python3 $d/verify.py          # about 7 s; recomputes everything and must equal records.json byte for byte
+python3 $d/mutants.py         # about 70 s; eleven weakened copies of verify.py must each fail check mode
 (cd $d && sha256sum -c MANIFEST.sha256)
 ```
 
@@ -251,7 +252,8 @@ Assumptions, as for any static reaching-definition argument:
   checked slot;
 - pointers a function received from its caller (state, output, action) do not point into its frame.
 
-Ten byte-level controls must each fail the check they target (10/10 detected, `flag_domain_controls`):
+Ten byte-level controls must each fail the check they target (10/10 detected, `flag_domain_controls`; "Review
+correction 5" adds four and makes each control name the condition it fails):
 
 - the outer stores 1 instead of 0 (`0x54a4941`, `0x54a5051`, `0x2bdd751`);
 - `0x54a4ab9 mov qword [rsp+0x20],0` writes `[rsp+4]` instead (`0x54a4abd`), a second write over the flag byte;
@@ -435,7 +437,45 @@ Controls the committed checks missed, which now fail (the original bytes are ass
 - P2 (flag domain): the outer's `0x54a4b76 movdqa [rsp+0x150],xmm0` → `movupd [rsp+0x100]` (`0x54a4b78` `7f`→`11`,
   `0x54a4b7b` `50`→`00`) writes over closure +0x88. `outer_constant` reports a second write to `[rsp+0x108]`.
 
-Counts are now 11/11 flag-domain controls and 17/17 frame-slot controls.
+Counts were then 11/11 flag-domain controls and 17/17 frame-slot controls ("Review correction 5" adds more).
+
+## Review correction 5: controls name the condition they fail
+
+An evidence review found that 8 of 10 small mutants of the slot, deposit, wrapper, body-flag and outer checks still
+passed check mode, because no control exercised their conditions. It also found that the control
+`0x559b1ba add rsp,0x10` → `0x18` fails the push/call/add pattern check, not the rsp-move condition its label
+claimed. Both are confirmed, and the reviewer's T controls behave as described on #115.
+
+The fix has three parts:
+
+- `slot_paths` had one `require` for four conditions. It now has one each: the entry store dominates the read; no
+  store over the slot on the paths; rsp moves only by `Vault::new`'s pushes; no address inside the slot leaves
+  rsp. `wrapper_pass` separates "not overwritten" from "not read". `vault_new_deposit` separates "the bounds lie
+  on every path" from "the move-core block `0x44ae3bc` is entered only from the `ja`".
+- Every flag-domain and frame-slot control names the condition it targets (`expect`). `run_controls` requires that
+  text in the full failure message, so a control that fails some other check is a verify failure. The records
+  now keep `[label, condition, message]`. The `add rsp,0x18` control is relabelled to the pattern check it fails.
+- New controls (original bytes asserted first):
+
+| control | patch | condition it fails | mutant it kills |
+|---|---|---|---|
+| T1a | `0x559b501` `e8`→`ec`: `sub rax,1` → `sub rsp,1` at `0x559b4ff` | rsp moves only by `Vault::new`'s pushes | VM5 |
+| T2 | `0x54a47fb` `3e`→`43`: `je 0x54a493d` → `je 0x54a4942`, skipping `mov byte [rsp+7],0` | store, pointer and closure `lea` lie on every path to the call | VM10 |
+| T3 | `0x559b0ff`/`0x559b100` → `ac 00`: `je 0x559c038` → `je 0x559b1af` | every reuse of `rbp` reaches `0x559b1af` only through the reload | VM1 |
+| T5 | `0x44ae3f7..fa` → `c1 ff ff ff`: `jmp 0x44ae480` → `jmp 0x44ae3bc` | `0x44ae3bc` is entered only from the `ja` past both bounds | VM3 |
+| T6 | `0x55913de` `30`→`20`: `mov rax,[rsp+0x30]` → `[rsp+0x20]` in the wrapper | the closure is not read before the reload | VM8 |
+| byte | `0x559aeb2` `89`→`88` with `0x559aeb5`/`6` → `b0 00`: `mov byte [rsp+0xb0],r9b` | `[rsp+0xb0]` is not written between spill and reload | VM9 |
+| rbx | `0x54a45c9` `f5`→`f3`: `mov rbp,rsi` → `mov rbx,rsi` at outer+0x27 | `rbx` keeps its value from outer+0x11 to +0x119 | VM7 |
+
+T4, from "Review correction 4", is the visible store through a frame register over a slot. It kills VM2 (frame
+writes through registers ignored).
+
+`mutants.py` applies each mutant in memory and runs check mode. The mutants are the reviewer's VM1 to VM10,
+restated on the current code, and VM11, which reverts `mem_writes` to Capstone's write flag. Result: 11/11 killed.
+Each is killed by the control in the table, or by the existing controls for VM4 (`lea rsi,[rsp+0x140]` →
+`[rsp+0xb8]`) and VM6 (the `movaps` retargets). VM11 is killed by P2. VM7 is killed because the `rbx` control then fails "`rbx`
+holds its value until the spill" instead of the condition it names. Counts are now 14/14 flag-domain controls and
+21/21 frame-slot controls.
 
 ## Implementation and comparison
 
@@ -493,8 +533,9 @@ The original byte at each site is asserted before patching.
     and +0x68, unchanged on every path to both tails (no frame store, no `rsp` move besides `Vault::new`'s
     argument pushes, no escape of the slot). `Vault::new`'s deposit is closure +0x40, passed to the move core
     only when 99,999,999 < deposit < `0x0ccccccccccccccc`. The outer loads both words from action +0x40;
-  - 9/9 controls, 11/11 flag-domain controls and 17/17 frame-slot controls ("Review correction 4" added P1, P2,
-    T4 and T4 with a branch).
+  - 9/9 controls, 14/14 flag-domain controls and 21/21 frame-slot controls, each failing the condition it names
+    ("Review correction 4" added P1, P2, T4 and T4 with a branch; "Review correction 5" added T1a, T2, T3, T5, T6,
+    the one-byte flag store and the `rbx` rewrite). `mutants.py` kills 11/11 weakened checks.
 - Not established:
   - writes by callees through the frame addresses below the slots (`escapes_below`: one below the amount and
     vault slots in each body, 24/24/19 below the first-user slot), and writes to the outer's words between the
