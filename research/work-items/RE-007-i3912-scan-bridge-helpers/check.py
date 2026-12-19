@@ -1,5 +1,5 @@
-"""Rebuild the rayon bridge helpers of four IndexMap scans (0x3ebf5a0, 0x3ebf870, 0x3ebfb40, 0x3ec0620) and two IndexMap
-for_each sweeps (0x3ec18c0, 0x3ec1a20) and compare them with node 115.
+"""Rebuild the rayon bridge helpers of four IndexMap scans (0x3ebf5a0, 0x3ebf870, 0x3ebfb40, 0x3ec0620), two IndexMap
+for_each sweeps (0x3ec18c0, 0x3ec1a20) and one Vec-of-pairs filter_map collect (0x3ec10b0) and compare them with node 115.
 
 Usage: check.py --out DIR [--write]
 --out DIR  scratch directory for the cargo build
@@ -42,8 +42,14 @@ EXPECTED = {
     0x3EC18C0: ("bridge_producer_consumer6helper", ROLE2 % ("0x28", "0x98", "0x3b91cb0", "the assets driver 0x44732a0")),
     0x3EC1A20: ("bridge_producer_consumer6helper", ROLE2 % ("0x20", "0x70", "0x3b91230",
                                                          "bridge 0x3ddbb40 of the risk function 0x3bfa110")),
+    0x3EC10B0: ("bridge_producer_consumer6helper", (
+        "rayon 1.10.0 bridge_producer_consumer::helper<DrainProducer<(&User, &V)>, FilterMapConsumer<ListVecConsumer, F>> "
+        "for a Vec of 16-byte (&key, &value) pairs (vec::IntoIter::with_producer 0x457da80) filtered into 22-byte rows "
+        "(key, u8, u8) (stand-in closure; only the item size, the out-of-line consume and the row size reach this body): "
+        "FilterMapFolder::consume 0x3876b80, ListVecFolder::complete 0x35c3840, join through in_worker 0x3b922f0, "
+        "reached from par_extend 0x3d9dda0 for the L1Map collect 0x3c6d480")),
 }
-COMPONENT = {0x3EBF5A0: "assets", 0x3EBF870: "risk", 0x3EBFB40: "risk", 0x3EC0620: "foundation", 0x3EC18C0: "assets", 0x3EC1A20: "risk"}
+COMPONENT = {0x3EBF5A0: "assets", 0x3EBF870: "risk", 0x3EBFB40: "risk", 0x3EC0620: "foundation", 0x3EC18C0: "assets", 0x3EC1A20: "risk", 0x3EC10B0: "exchange"}
 REL = HERE.relative_to(ROOT).as_posix()
 SHARD = ROOT / "research/byte-windows/i3912-scan-bridge-helpers.json"
 INDEX = ROOT / "research/byte-windows.json"

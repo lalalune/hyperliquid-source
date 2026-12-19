@@ -1,4 +1,4 @@
-# RE-007 · 3912: rayon bridge helpers of four IndexMap scans and two for_each sweeps (0x3ebf5a0, 0x3ebf870, 0x3ebfb40, 0x3ec0620, 0x3ec18c0, 0x3ec1a20)
+# RE-007 · 3912: rayon bridge helpers of four IndexMap scans two for_each sweeps and a Vec-of-pairs collect (0x3ebf5a0, 0x3ebf870, 0x3ebfb40, 0x3ec0620, 0x3ec18c0, 0x3ec1a20, 0x3ec10b0)
 
 Issue 3912 (found on the action-wire-p03 part list). Target: Linux x86-64 node 115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Static analysis only; the node binary was not run.
@@ -6,8 +6,8 @@ Issue 3912 (found on the action-wire-p03 part list). Target: Linux x86-64 node 1
 ## Result (from `offline.log`)
 
 The probe in `probe/` (rustc 1.95.0, ThinLTO, jemalloc, overflow checks, vendored Rayon 1.10.0 / rayon-core 1.12.1,
-indexmap 2.7.1) is `src/node115-risk-deficit-scan` with four added scans, a module `sweep` of two parallel for_each passes and codegen-units 8 for the probe crate.
-It compiles seven `rayon::iter::plumbing::bridge_producer_consumer::helper` bodies. The census over every node 115
+indexmap 2.7.1) is `src/node115-risk-deficit-scan` with four added scans, a module `sweep` of two parallel for_each passes, a module `grades` of two filter_map collects and codegen-units 8 for the probe crate.
+It compiles nine `rayon::iter::plumbing::bridge_producer_consumer::helper` bodies. The census over every node 115
 FDE of the same size finds each only at one address. Every relocation binds consistently (`records.json`).
 
 | node 115 function | Bytes | Equal outside relocation fields | Raw-equal | Component | Calls fold / complete / in_worker | Reached from |
@@ -18,8 +18,9 @@ FDE of the same size finds each only at one address. Every relocation binds cons
 | 0x3ec0620 | 600 | 564/564 | 565/600 | foundation | 0x3915260 / 0x35c3710 / 0x3b90ee0 | par_extend 0x3d9d790, L1Map collect 0x3c6e0e0 |
 | 0x3ec18c0 | 343 | 315/315 | 315/343 | assets | per-value call 0x3674a40 / - / 0x3b91cb0 | driver 0x44732a0 |
 | 0x3ec1a20 | 337 | 309/309 | 309/337 | risk | per-value call 0x3674a40 / - / 0x3b91230 | bridge 0x3ddbb40, risk function 0x3bfa110 |
+| 0x3ec10b0 | 657 | 621/621 | 621/657 | exchange | consume 0x3876b80 / 0x35c3840 / 0x3b922f0 | with_producer 0x457da80, par_extend 0x3d9dda0, L1Map collect 0x3c6d480 |
 
-6 registered windows, 3,322 B (0x3ebfb40, 0x3ec0620, 0x3ec18c0 and 0x3ec1a20, 1,902 B, newly registered in this revision), dependency `vendored-crates` (rayon generics instantiated for first-party
+7 registered windows, 3,979 B (0x3ebfb40, 0x3ec0620, 0x3ec18c0, 0x3ec1a20 and 0x3ec10b0, 2,559 B, newly registered in this revision), dependency `vendored-crates` (rayon generics instantiated for first-party
 closures), shard `research/byte-windows/i3912-scan-bridge-helpers.json`. Already registered, no credit here: the
 third helper of the probe (714 B, `deficits_all` of the source crate) equals 0x3ebf2d0, held by
 RE-007-node115-risk-deficit-scan.
@@ -54,9 +55,22 @@ RE-007-node115-risk-deficit-scan.
   copy. 0x3ec1a20 is entered through the out-of-line bridge 0x3ddbb40 (risk lead, not compared here), called from
   0x3bfa110, which the owner table proves as risk.
 
+- 0x3ec10b0 walks a Vec of 16-byte items, (&key, &value) pairs, and calls the out-of-line FilterMapFolder::consume
+  0x3876b80 for each. That consume (441 B, not compared) pushes 22-byte rows of alignment 1: the 20-byte key and two
+  bytes. Its caller 0x457da80 is rayon vec::IntoIter::with_producer (registered); par_extend 0x3d9dda0 is called from
+  the L1Map collect 0x3c6d480, whose only caller 0x3698ee0 is an exchange lead in the owner table, so 0x3ec10b0 is
+  registered under exchange. That the pairs come from collecting a std HashMap or BTreeMap (rayon does this for
+  both) is an inference.
+- Not matched: 0x3ebf010 (689 B) calls the same consume 0x3876b80 for 80-byte entries, passing the key at +0 and
+  the value at +0x18 (a slice of (key, value) tuples mapped to references, as an L1Map holds them). The module
+  `grades` builds it from `entries.par_iter().map(..)` with the same closure; the nearest probe helper is 673 B with
+  538 bytes differing ("near miss" lines in `offline.log`): the probe keeps the folder in registers and duplicates
+  the empty-producer exit, where node 115 passes the folder through the stack. The pipeline stays in the probe
+  because the consume then has two callers, as in node 115.
+
 ## Source and devices
 
-- `scan::rows_all`, `scan::rows2_all`, `scan::users_all` and `scan::rows3_all` are stand-ins, as are the value types and `retain_since` of module `sweep`: the closures, the row fields other than the vector and the
+- `scan::rows_all`, `scan::rows2_all`, `scan::users_all` and `scan::rows3_all` are stand-ins, as are the value types and `retain_since` of module `sweep` and the closure, `grade` and `Ctx` of module `grades`: the closures, the row fields other than the vector and the
   map value type of `rows2_all`, `[u64; 10]` for 0x70-byte buckets, are inventions of the observed sizes. The
   helper bodies only see the bucket stride, the row size and the row drop. The folds 0x3914040, 0x3914680, 0x3914f90 and 0x3915260 carry
   the real closures; they are not compared. The closure of `users_all` builds a temporary vector so that its fold

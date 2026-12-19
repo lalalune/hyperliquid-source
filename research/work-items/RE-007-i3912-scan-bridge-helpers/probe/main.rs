@@ -204,6 +204,62 @@ pub mod sweep {
     }
 }
 
+pub mod grades {
+    use rayon::prelude::*;
+
+    pub type User = [u8; 20];
+    pub const SKIP: User = [0xfe; 20];
+
+    pub type Entry = (User, [u64; 7]);
+
+    pub struct Ctx {
+        pub head: [u64; 11],
+        pub lim: [u64; 3],
+        pub n: usize,
+    }
+
+    pub struct Grade {
+        pub tag: u8,
+        pub val: u8,
+        pub x: u64,
+        pub lo: u64,
+        pub mid: u64,
+        pub hi: u64,
+    }
+
+    #[inline(never)]
+    pub fn grade(v: &[u64; 7], lim: &[u64; 3], n: usize) -> Grade {
+        let x = v.iter().fold(v[n % 9], |a, b| a.wrapping_mul(31) ^ b);
+        let tag = (x & 3) as u8;
+        Grade { tag, val: (x >> 8) as u8, x, lo: lim[0], mid: lim[1], hi: lim[2] }
+    }
+
+    pub type Row = (User, u8, u8);
+
+    pub fn grades_of(entries: &[Entry], pairs: Vec<(&User, &[u64; 7])>, ctx: &Ctx) -> (Vec<Row>, Vec<Row>) {
+        let f = |(k, v): (&User, &[u64; 7])| -> Option<Row> {
+            let g = grade(v, &ctx.lim, ctx.n);
+            let (a, b) = if g.tag != 0 {
+                (g.tag, g.val)
+            } else {
+                let c = if g.x > g.hi { 0u8 } else if g.x > g.mid { 3 } else if g.x > g.lo { 2 } else { 1 };
+                if *k == SKIP {
+                    return None;
+                }
+                match c {
+                    0 => (0, (g.x >= 1_000_000) as u8),
+                    1 => (1, 0),
+                    _ => return None,
+                }
+            };
+            Some((*k, a, b))
+        };
+        let a = entries.par_iter().map(|(k, v)| (k, v)).filter_map(f).collect();
+        let b = pairs.into_par_iter().filter_map(f).collect();
+        (a, b)
+    }
+}
+
 use std::hint::black_box;
 fn main() {
     black_box(state::push_row as fn(_, _));
@@ -228,5 +284,10 @@ fn main() {
     let b: Option<(&mut sweep::Recent, &mut indexmap::IndexMap<sweep::User, sweep::Large>)> = black_box(None);
     if let Some((own, b)) = b {
         sweep::retain_large(own, b, t);
+    }
+    let g: Option<(&[grades::Entry], Vec<(&grades::User, &[u64; 7])>, &grades::Ctx)> = black_box(None);
+    if let Some((e, p, c)) = g {
+        let (a, b) = grades::grades_of(e, p, c);
+        println!("{} {}", a.len(), b.len());
     }
 }
