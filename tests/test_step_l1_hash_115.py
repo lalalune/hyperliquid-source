@@ -79,5 +79,27 @@ class StepL1HashTests(unittest.TestCase):
         self._rejects(self._patch(0x929ae3 + 9, b'E'))
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_pinned_tables_read_only_and_exact_shapes(self):
+        for table in (packet.LABELS, packet.FIXED, packet.OTHER_SITES):
+            with self.assertRaises(TypeError):
+                table[0] = b'x'
+        for start, target in ((True, 0x93a687), (float(packet.STEP_A), 0x93a687),
+                              (packet.STEP_A, float(0x93a687)), (packet.STEP_A, -1)):
+            with self.assertRaises(ValueError):
+                packet.rip_loads(b'', start, target)
+        with self.assertRaises(ValueError):
+            packet.bind('image', [])
+        with self.assertRaises(ValueError):
+            packet.bind(b'', {})
+        with self.assertRaises(ValueError):
+            packet.render([])
+        class ResultDict(dict):
+            pass
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
 if __name__ == '__main__':
     unittest.main()

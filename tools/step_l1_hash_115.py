@@ -29,6 +29,7 @@ Addresses are ELF virtual addresses.
 import argparse
 import json
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -44,11 +45,11 @@ STEP_A, STEP_B = 0x5a07ec0, 0x5a08720
 STATE_A, STATE_B = 0x5485a60, 0x5485f80
 L1_MAP_INSERT, DIGEST_MAP_INSERT = 0x5a046f0, 0x5a03fa0
 SERIALISE_A, SERIALISE_B = 0x5480950, 0x5481900
-LABELS = {0x93a687: b'freeze', 0x458f30: b'periodic', 0x929ae3: b'abci_state'}
+LABELS = MappingProxyType({0x93a687: b'freeze', 0x458f30: b'periodic', 0x929ae3: b'abci_state'})
 GOSSIP_LOCATION = (0x449029, b'node/src/gossip_config.rs')
 FREEZE_ASSERT = (0x5eadd9, b'assertion failed: freeze_height >= ')
 
-FIXED = {
+FIXED = MappingProxyType({
     # A step: digest condition, l1 gate, label, record
     0x5a07f80: '4084ed',                # test bpl, bpl
     0x5a07f83: '7536',                  # jne -> digest step
@@ -92,7 +93,7 @@ FIXED = {
     # l1 map insert trims at 0x33 like the digest map insert
     0x5a04711: '4883fa33',
     0x5a03fc1: '4883fa33',
-}
+})
 REFERENCES = (
     (0x5a07fce, b'\xe8', 5, 0x548dad0),            # A digest step
     (0x5a07fe5, b'\xe8', 5, DIGEST_MAP_INSERT),
@@ -116,17 +117,21 @@ REFERENCES = (
     (0x4e4b010, b'\xe8', 5, SERIALISE_A),
     (0x4e4b480, b'\xe8', 5, SERIALISE_B),
 )
-OTHER_SITES = {
+OTHER_SITES = MappingProxyType({
     # site: (enclosing FDE start, evidence loaded nearby)
     0x2ad8dc1: (0x2ad7140, 'gossip'),
     0x2cae5c8: (0x2cad9b0, 'gossip'),
     0x2d26391: (0x2d25620, 'freeze'),
     0x5a6812a: (0x5a64aa0, 'gossip'),
-}
+})
 
 
 def rip_loads(data, fdes, start, target):
     """RIP-relative lea/mov loads of target inside the FDE that starts at start."""
+    if type(data) not in (bytes, bytearray) or type(start) is not int \
+            or type(target) is not int or not 0 <= start < (1 << 64) \
+            or not 0 <= target < (1 << 64):
+        raise ValueError('rip_loads requires exact image bytes and qword start/target')
     from freeze_snapshot_115 import text
     import re
     import struct
@@ -145,6 +150,8 @@ def rip_loads(data, fdes, start, target):
 
 
 def bind(data, fdes):
+    if type(data) not in (bytes, bytearray) or type(fdes) is not list:
+        raise ValueError('bind requires exact image bytes and an exact fdes list')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -207,6 +214,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
