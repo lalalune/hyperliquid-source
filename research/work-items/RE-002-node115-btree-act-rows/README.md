@@ -53,9 +53,9 @@ The two windows are the same body at two addresses; one probe function is compar
 
 src/lib.rs declares `Key = [char; 0]` and `Value = repr(C) (Option<Act>, Rows)`. `Act` has 134 variants whose
 payloads start with a word, so rustc widens the tag to a word. `Rows` is `enum { Deque(VecDeque<_>), Map(BTreeMap<_,
-_>) }` and `VecDeque` is 0x20 bytes, so the map fits behind its capacity niche. As in RE-002-node115-btree-quad-rows,
-`Value` has a `Drop` impl with `black_box` as a stand-in for a value drop the optimizer cannot see through. The node's
-0x1c56b50 calls no `Drop` impl. The probe calls `BTreeMap::insert` from two functions whose addresses are taken.
+_>) }` and `VecDeque` is 0x20 bytes, so the map fits behind its capacity niche. One `Act`
+variant holds an `Arc<String>`, whose drop hands the field's address to the out-of-line `Arc::drop_slow`; that keeps
+the entry copy (Correction below). `Value` has no `Drop` impl, like the node's 0x1c56b50. The probe calls `BTreeMap::insert` from two functions whose addresses are taken.
 Its `insert_entry` is 366 bytes like 0x26dd5f0, which is already registered, so the search reports only
 `insert_recursing`. rebuild.py is the comparison of RE-001-node115-alt-l1map-rows: relocation fields are masked,
 the exception table must be equal, and each field is resolved in the node. Callee bodies are not compared.
@@ -70,9 +70,33 @@ Controls (tests/test_node115_btree_act_rows.py):
 
 Each of the last four is rejected.
 
+## Correction (2026-12-19): the `Drop` stand-in is replaced by an `Arc` field
+
+The first version of this packet gave `Value` a `Drop` impl that only called `black_box(&self.0)`. The node has no
+such impl. Observed in the node's `Act` drop 0x1c5df90 (793 B, jump table at 0x5cd190): its arms tail-call 21
+distinct out-of-line drops with an address inside the value, 19 of them with value+8 (`addq $0x8, %rdi` then `jmp`,
+e.g. 0x1c57fd0, 0x1c547d0, 0x1c55c20), 0x1c5d540 with the value itself and 0x1c573d0 with value+0x58; one arm also
+calls 0x1c57cc0 on value+0x38. Inference: the node's copy on
+entry comes from a value drop that passes field addresses to functions the optimizer does not see through, not from a
+`Drop` impl. Replacing one `u64` variant with `Shared(Arc<String>)` and deleting the `Drop` impl gives the same body
+(bodies.bin is byte-for-byte unchanged). The only change in records.json is the name of the one cleanup drop symbol,
+`drop_in_place::<Value>` where it was `drop_in_place::<((), Value)>` (relocation at body offset 2947; it resolves to
+the same node target as before). Payload types tried in place of the `Arc` field, same source otherwise:
+
+| `Act` field | `insert_recursing` | Entry copy |
+| --- | ---: | --- |
+| `Arc<String>` (kept) | 3,000 B, equal | yes |
+| `std::io::BufWriter<std::fs::File>` (its `Drop` calls `flush_buf(&mut self)`) | 3,000 B, equal | yes |
+| `Box<dyn Fn()>` | 2,986 B | no |
+| `std::sync::mpsc::Sender<u64>` | 2,986 B | no |
+| `String` in every payload (no `Drop` impl) | 2,986 B | no |
+| `std::fs::File` (an `i32` payload: the tag shrinks below a word) | 3,244 B | no |
+
+Which real field type the node holds is not shown; `Arc` is a layout and behaviour stand-in.
+
 ## Negative results (exploratory builds, not kept in src/lib.rs)
 
-- The same source without the `Drop` impl gives 2,986 bytes, with no entry copy.
+- The same source with neither the `Drop` impl nor an `Arc` field gives 2,986 bytes, with no entry copy.
 - `#[repr(u32)]` on `Act` gives 3,279 bytes. The u32 tag niche is smaller than the deque capacity niche, so the
   split-result niche moves off the tag. The earlier 3,244-byte attempt recorded in
   RE-002-node115-alloc-p03-entry-layouts used a `repr(u32)` enum without the entry copy.
@@ -84,7 +108,7 @@ Each of the last four is rejected.
 - 2 windows, 6,000 bytes, dependency `rust-alloc`. No first-party credit and no gate change.
 - All type names and payloads are stand-ins. The node shows only sizes, offsets, the None tag, which fields are
   dropped, and that the enum at +0 has a word-sized tag with a niche-encoded inner enum (tags below 0x14). The
-  `Drop` impl is also a stand-in.
+  `Arc<String>` variant is also a stand-in: the node shows out-of-line field drops, not which types they drop.
 - Next question: name the first-party map and its value enum. 0x1c5df90 is the value enum's drop and its jump table
   at 0x5cd190 lists the arms.
 
