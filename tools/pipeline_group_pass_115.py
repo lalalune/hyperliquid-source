@@ -47,6 +47,7 @@ valid group count reaches.
 
 ZERO = b"\x00" * 16
 MASK32 = (1 << 32) - 1
+MASK64 = (1 << 64) - 1
 
 
 def _signed_dword(value, name):
@@ -86,6 +87,10 @@ class PipelineGroupPass:
             raise ValueError("count must be a non-negative integer")
         if type(self.f30) is not int or self.f30 < 0:
             raise ValueError("f30 cursor must be a non-negative integer")
+        # f30 is the qword at obj+0x30, so it cannot carry bits
+        # above bit 63: 2**64 + 5 reads back as cursor 5, which
+        # zero-fills from slot 5 instead of clamping down.
+        self.f30 &= MASK64
         if len(self.inline) != 8:
             raise ValueError("inline must hold exactly 8 slots")
         if len(self.groups) < self.count:
