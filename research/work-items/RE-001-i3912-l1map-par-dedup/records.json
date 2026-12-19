@@ -2,6 +2,76 @@
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "records": [
   {
+   "start": 64593904,
+   "end": 64594194,
+   "target_body_sha256": "62a713e9f172de8185687d465fd49d3ba4e7ebd5b37d9afe72f3da5dfb728eba",
+   "source_length": 290,
+   "source_body_sha256": "62a713e9f172de8185687d465fd49d3ba4e7ebd5b37d9afe72f3da5dfb728eba",
+   "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h6dcd6ce6f65da16aE",
+   "relocations": [],
+   "bindings": [],
+   "consistent": true,
+   "comparison": {
+    "bytes": 290,
+    "raw_equal_bytes": 290,
+    "relocation_bytes": 0,
+    "non_relocation_bytes": 290,
+    "equal_non_relocation_bytes": 290,
+    "raw_equal": true,
+    "relocation_qualified": true
+   },
+   "source_offset": 461,
+   "role": "alloc (rustc-1.95.0-sysroot) Vec::dedup_by keeping the last value per 20-byte key, 20-byte entries, for the L1Map parallel collect 0x3c6d7b0 [unit value]"
+  },
+  {
+   "start": 64599392,
+   "end": 64599853,
+   "target_body_sha256": "0cdab01b25b5d917bcd8e4832318e5d91d1e10ca764975c9a52985e91a7aacc5",
+   "source_length": 461,
+   "source_body_sha256": "295ee026a8099a2b0792a7b659a647ac658ef1d5cd08a230e324c17e57c4f730",
+   "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h4f42ca7654fbd296E",
+   "relocations": [
+    {
+     "offset": 204,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 224,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 204,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    },
+    {
+     "offset": 224,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    }
+   ],
+   "consistent": true,
+   "comparison": {
+    "bytes": 461,
+    "raw_equal_bytes": 453,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 453,
+    "equal_non_relocation_bytes": 453,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "source_offset": 0,
+   "role": "alloc (rustc-1.95.0-sysroot) Vec::dedup_by keeping the last value per 20-byte key, 48-byte entries, for the L1Map parallel collect 0x3c6df60 [stand-in value: a Vec of 48-byte plain elements]"
+  },
+  {
    "start": 64599856,
    "end": 64600272,
    "target_body_sha256": "d8a40c6e6eb6fc746b42eab3db283043644f6708c4bc0c4a1f9d659e7f64a44e",
@@ -20,7 +90,7 @@
     "raw_equal": true,
     "relocation_qualified": true
    },
-   "source_offset": 0,
+   "source_offset": 751,
    "role": "alloc (rustc-1.95.0-sysroot) Vec::dedup_by keeping the last value per 20-byte key, 56-byte entries, for the L1Map parallel collect 0x3c6dc40 [stand-in value type]"
   }
  ]
