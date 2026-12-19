@@ -1,0 +1,18 @@
+0x1542210  275 B  class 3  differing calls: []  open
+0x232be90  687 B  class 1  differing calls: (no compiled table here)  settled by RE-005-node115-bincode-fork-container-unwind-records
+0x232c5f0  687 B  class 1  differing calls: (no compiled table here)  settled by RE-005-node115-bincode-fork-container-unwind-records
+0x232d270  687 B  class 1  differing calls: (no compiled table here)  settled by RE-005-node115-bincode-fork-container-unwind-records
+0x3bfa110  350 B  class 1  differing calls: ['+0x2e 0x3ceb880', '+0x9c got 0x64df4a0']  settled here
+0x3f0e920  488 B  class 1  differing calls: ['+0x32 0x368b9d0', '+0xdf got 0x64df4a0']  settled here
+0x3f0eb10  618 B  class 1  differing calls: ['+0x32 0x368c5b0', '+0x12d got 0x64df4a0']  settled here
+0x3f1b650  123 B  class 2  differing calls: ['+0x2c got 0x64df4a0']  open
+0x3f219a0  123 B  class 2  differing calls: ['+0x2c got 0x64df4a0']  open
+0x3f25bd0  123 B  class 2  differing calls: ['+0x2c got 0x64df4a0']  open
+0x564a410  614 B  class 1  differing calls: ['+0x68 0x15ae7f0']  settled here
+0x5a4c620  188 B  class 2  differing calls: []  open
+0x5a4e770  132 B  class 2  differing calls: ['+0x3b got 0x64df4a0']  open
+0x3bfa110: callee may unwind -> equal; callee inferred nounwind -> call-site-ranges
+0x3f0e920: callee may unwind -> equal; callee inferred nounwind -> call-site-ranges
+0x3f0eb10: callee may unwind -> equal; callee inferred nounwind -> call-site-ranges
+0x564a410: callee may unwind -> equal; callee inferred nounwind -> call-site-ranges
+RE-002-i11364-callsite-windows: 13/13 windows re-derived, 7 settled, 6/6 negative controls rejected, rebuild: 4/4 equal with the may-unwind callee, 4/4 call-site-ranges without

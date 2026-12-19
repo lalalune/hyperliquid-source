@@ -55,6 +55,13 @@ pub struct SpotClearinghouse {
 #[inline(never)]
 fn rebuild_keyed(map: &SmallMap<u32, Entry16>, key: &u32) -> SmallMap<u32, Entry16> {
     black_box((map, key));
+    // #115 0x3ceb880 can unwind (its cleanup path ends in `_Unwind_Resume`
+    // at 0x3cebe99), so the placeholder must not be inferred `nounwind`:
+    // #115 lists the call at 0x3bfa13e in the caller's exception table
+    // (#11364). Without this branch the table loses its first call-site row.
+    if black_box(false) {
+        panic!("placeholder");
+    }
     black_box(SmallMap::Small(VecDeque::new()))
 }
 
