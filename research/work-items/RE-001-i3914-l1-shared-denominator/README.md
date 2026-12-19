@@ -30,7 +30,8 @@ has tied it to l1-shared. build.py now reads three such packets and records the 
 
 An automatic copy (node115-xcopy-*, node115-dcopy-*) inherits the evidence of the window its label names as source.
 A lead row with such evidence gets state packet-proved-compared or packet-proved-uncompared and counts in the lower
-bound. A registered-claim lead whose window a later review moved to another component (moved-windows.tsv) gets state
+bound. A lead that the residual-ownership verdicts give to another owner (and that is not registered here) gets
+state reviewed-owned-elsewhere and leaves the bounds. A registered-claim lead whose window a later review moved to another component (moved-windows.tsv) gets state
 registered-claim-moved-out and leaves the first-party bounds.
 
 ## Result (2026-12-19)
@@ -42,22 +43,22 @@ registered-claim-moved-out and leaves the first-party bounds.
 | packet-proved-compared: lead, ownership packet ties it here, window registered | 191 | 131,938 |
 | packet-proved-uncompared: same, no window | 1 | 1,811 |
 | lead-compared: owner is a lead, window registered | 96 | 61,295 |
-| lead-uncompared: owner is a lead, no window | 38 | 25,199 |
-| owned-here-registered-elsewhere | 14 | 18,328 |
+| lead-uncompared: owner is a lead, no window | 33 | 19,648 |
+| owned-here-registered-elsewhere | 9 | 16,059 |
 | registered-claim-moved-out (not counted) | 25 | 13,467 |
 | registered-here-owned-elsewhere (not counted) | 48 | 27,599 |
 | registered-with-dependency-tag (not first-party credit) | 45 | 28,812 |
+| reviewed-owned-elsewhere: residual-ownership verdict names another owner (not counted) | 10 | 7,820 |
 
 First-party bounds: lower 449 functions (852,750 B: owner proved, or packet-proved);
-upper 597 functions (957,572 B: plus open leads); open leads 148 functions (104,822 B).
+upper 587 functions (949,752 B: plus open leads); open leads 138 functions (97,002 B).
 
 Packet evidence used: RE-008 UniqueKeyState 59 (45,192 B), RE-008 ValueState 53 (36,592 B), RawSignatureTracker
 writers 58 (35,073 B), copies of RE-008 UniqueKeyState 5 (5,278 B) and ValueState 4 (2,855 B), residual-ownership
 prior-packet 3 (3,378 B), own-location 1 (1,811 B) and named-string 1 (380 B), RE-008 VoteTrackerItem 3 (1,719 B),
 RE-008 ConsensusTxHash 5 (1,471 B).
 
-Open leads by owner-table rule: registered-claim 89 (53,611 B), callers-first-party 35 (18,989 B), type-unsettled 8
-(15,395 B), inventory 12 (13,863 B), masked-twin 4 (2,964 B).
+Open leads: 138 functions (97,002 B); registered-claim 89 (53,611 B) is the largest rule.
 
 Also on 2026-12-19: the three Hyperliquidity visit_seq readers 0x1826cd0, 0x2fab5b0 and 0x47fea80 (proved
 l1-shared own-type) had been put back under exchange by a family-b shard rewrite; they are registered l1-shared again

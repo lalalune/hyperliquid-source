@@ -48,7 +48,7 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x1c538a0	94	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-xcopy-1c538a0	action-wire		
 0x1ddf3b0	1039	registered-with-dependency-tag	lead	component:l1-shared	inventory	alt-state-extra-1ddf3b0	foundation	vendored-crates	
 0x1e2e860	851	registered-with-dependency-tag	lead	component:l1-shared	inventory	alt-state-extra-1e2e860	foundation	vendored-crates	
-0x1e3c060	1730	lead-uncompared	lead	component:l1-shared	inventory				
+0x1e3c060	1730	reviewed-owned-elsewhere	lead	component:l1-shared	inventory				residual-ownership dependency (library-location)
 0x1e58fa0	2275	proved-compared	proved	component:l1-shared	own-type	node115-fp-elf-json-struct-reader-1e58fa0	l1-shared		
 0x1e68620	4309	proved-uncompared	proved	component:l1-shared	own-type				
 0x1e8ebd0	4095	proved-compared	proved	component:l1-shared	own-type	alt-trading-json-1e8ebd0	l1-shared		
@@ -197,10 +197,10 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x292dcd0	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-292dcd0	l1-shared		
 0x292de90	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-292de90	l1-shared		
 0x2a8ccc0	1653	lead-uncompared	lead	component:l1-shared	inventory				
-0x2b54560	867	lead-uncompared	lead	component:l1-shared	inventory				
-0x2b556c0	903	lead-uncompared	lead	component:l1-shared	inventory				
-0x2b56250	1240	owned-here-registered-elsewhere	lead	component:l1-shared	inventory	node115-fp-seqmap-json-2b56250	foundation		
-0x2b56ae0	981	owned-here-registered-elsewhere	lead	component:l1-shared	inventory	node115-fp-seqmap-json-2b56ae0	foundation		
+0x2b54560	867	reviewed-owned-elsewhere	lead	component:l1-shared	inventory				residual-ownership dependency (library-location)
+0x2b556c0	903	reviewed-owned-elsewhere	lead	component:l1-shared	inventory				residual-ownership dependency (library-location)
+0x2b56250	1240	reviewed-owned-elsewhere	lead	component:l1-shared	inventory	node115-fp-seqmap-json-2b56250	foundation		residual-ownership dependency (library-location)
+0x2b56ae0	981	reviewed-owned-elsewhere	lead	component:l1-shared	inventory	node115-fp-seqmap-json-2b56ae0	foundation		residual-ownership dependency (library-location)
 0x2b6c660	411	registered-here-owned-elsewhere	lead	crate:indexmap	symbol-order	node115-agent-map-default-2b6c660	l1-shared	vendored-crates	
 0x2bb52a0	5686	proved-uncompared	proved	component:l1-shared	own-location				
 0x2bb7270	9763	proved-uncompared	proved	component:l1-shared	own-location				
@@ -387,7 +387,7 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x3be94c0	771	proved-compared	proved	component:l1-shared	registered-component	node115-i3914-l1shared-low-extra-agent-map-3be94c0	l1-shared		
 0x3be97d0	474	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-extraagent-serialize-borrowed-3be97d0	l1-shared		
 0x3be99b0	773	proved-compared	proved	component:l1-shared	registered-component	node115-i3914-agent-pretty-json-3be99b0	l1-shared		
-0x3c48b40	1746	lead-uncompared	lead	component:l1-shared	inventory				
+0x3c48b40	1746	reviewed-owned-elsewhere	lead	component:l1-shared	inventory				residual-ownership assets (named-string)
 0x3c4cf90	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-3c4cf90	l1-shared		
 0x3c4cfb0	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-3c4cfb0	l1-shared		
 0x3c4d070	25	lead-compared	lead	component:l1-shared	type-unsettled	node115-fp-dbg-w1-l1-shared-3c4d070	l1-shared		
@@ -441,7 +441,7 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x4172320	538	lead-uncompared	lead	component:l1-shared	callers-first-party				
 0x4191d40	538	lead-uncompared	lead	component:l1-shared	callers-first-party				
 0x4194c60	496	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x41d4b30	305	lead-uncompared	lead	component:l1-shared	callers-first-party				
+0x41d4b30	305	reviewed-owned-elsewhere	lead	component:l1-shared	callers-first-party				residual-ownership dependency (library-callees)
 0x41d4c70	574	lead-uncompared	lead	component:l1-shared	callers-first-party				
 0x41d4eb0	327	lead-uncompared	lead	component:l1-shared	callers-first-party				
 0x41d60d0	94	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-xcopy-41d60d0	action-wire		
@@ -489,11 +489,11 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x469a280	58	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-dbg-w2-l1-shared-469a280	l1-shared		
 0x46aa250	136	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-decimal-scaler-w1-46aa250	l1-shared		
 0x46e7ec0	277	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-tag3-extended-set-46e7ec0	l1-shared		
-0x46e7fe0	14	owned-here-registered-elsewhere	lead	component:l1-shared	inventory	node115-evm-bn254-istanbul-run-mul-46e7fe0	evm		
+0x46e7fe0	14	reviewed-owned-elsewhere	lead	component:l1-shared	inventory	node115-evm-bn254-istanbul-run-mul-46e7fe0	evm		residual-ownership evm (prior-packet)
 0x46e7ff0	968	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-address-set-46e7ff0	l1-shared		
 0x46e83c0	968	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-address-set-46e83c0	l1-shared		
-0x46e8790	14	owned-here-registered-elsewhere	lead	component:l1-shared	inventory	node115-evm-bn254-istanbul-run-add-46e8790	evm		
-0x46e87a0	20	owned-here-registered-elsewhere	lead	component:l1-shared	inventory	node115-evm-bn254-istanbul-run-pair-46e87a0	evm		
+0x46e8790	14	reviewed-owned-elsewhere	lead	component:l1-shared	inventory	node115-evm-bn254-istanbul-run-add-46e8790	evm		residual-ownership evm (prior-packet)
+0x46e87a0	20	reviewed-owned-elsewhere	lead	component:l1-shared	inventory	node115-evm-bn254-istanbul-run-pair-46e87a0	evm		residual-ownership evm (prior-packet)
 0x46e87c0	968	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-address-set-46e87c0	l1-shared		
 0x46e8b90	1335	proved-compared	proved	component:l1-shared	registered-component	node115-i3914-l1-shared-gated-address-set-46e8b90	l1-shared		
 0x46f3fc0	240	proved-compared	proved	component:l1-shared	own-location	node115-fp-w8-l1-shared-46f3fc0	l1-shared		

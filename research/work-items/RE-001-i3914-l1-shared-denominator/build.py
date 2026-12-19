@@ -49,6 +49,15 @@ def packet_evidence():
     return ev
 
 
+def reviewed_elsewhere():
+    """Starts that the residual-ownership packet gives to another owner (a component or a dependency)."""
+    out = {}
+    for r in tsv_rows(WI / "RE-001-i3914-l1-shared-residual-ownership/verdicts.tsv"):
+        if r["owner"] not in (COMP, "unresolved"):
+            out[int(r["start_va"], 16)] = "residual-ownership %s (%s)" % (r["owner"], r["grade"])
+    return out
+
+
 def copy_source(w):
     """Source window id of an automatic exact or differing-callee copy, from its label."""
     for lead in ("exact copy of ", "same compiled body as "):
@@ -65,6 +74,7 @@ def build():
             live.setdefault(w["start"], []).append(w)
     owners = dict(load_owners())
     evidence = packet_evidence()
+    elsewhere = reviewed_elsewhere()
     by_id = {w["id"]: w for ws in live.values() for w in ws}
     starts = set()
     for va, row in owners.items():
@@ -92,6 +102,8 @@ def build():
             state = "registered-here-owned-elsewhere"
         elif dep:
             state = "registered-with-dependency-tag"
+        elif o["class"] != "proved" and va in elsewhere and (w is None or w["component"] != COMP):
+            state, ev = "reviewed-owned-elsewhere", elsewhere[va]
         elif w is not None and w["component"] != COMP and o["rule"] == "registered-claim":
             state = "registered-claim-moved-out"
         elif w is not None and w["component"] != COMP:

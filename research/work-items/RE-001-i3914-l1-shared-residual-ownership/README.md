@@ -24,10 +24,11 @@ proximity, and the inventory includes cited and bracketed functions, so neither 
 | assets | 12 | 11,549 | named-string 6, own-location 6 |
 | staking | 4 | 1,871 | field-names 4 |
 | foundation | 2 | 1,411 | own-location 2 |
+| evm | 3 | 48 | prior-packet 3 |
 | risk | 1 | 1,276 | own-location 1 |
 | abci | 1 | 2,239 | own-location 1 |
 | node-runtime | 1 | 1,045 | named-string 1 |
-| dependency | 28 | 25,605 | library-callees 3, library-location 21, library-strings 1, library-thunk 3 |
+| dependency | 25 | 25,557 | library-callees 3, library-location 21, library-strings 1 |
 | unresolved | 46 | 84,059 | caller-only 1, field-names 5, inlined-location 8, none 32 |
 
 `none` means this packet found nothing to go on. It does not mean the function belongs elsewhere.
@@ -61,6 +62,9 @@ another unit. This is the weakest accepted grade (`tracker-run`, `same-code-copy
 - `0x2bdf8f0` (46,769 bytes) is the exchange work of block start, as the issue says.
 - `0x46e7fe0`, `0x46e8790` and `0x46e87a0` are thunks to revm-precompile bn254 functions. They are next to the
   `chain_ext.rs` address sets, and only forward their arguments.
+  Corrected 2026-12-19: they are HyperEVM `PrecompileEthFn` closures (owner evm, grade prior-packet), not revm
+  code. RE-011-i3914-evm-bn254-istanbul-thunks rebuilt them; revm-precompile's own `istanbul_*` functions take an
+  extra reservoir argument and are separate registered functions.
 - `user_state.rs:239` is a single line inlined into eight bodies of 2,132 to 9,978 bytes. The inventory counts them
   as l1-shared; that Location does not support it.
 
