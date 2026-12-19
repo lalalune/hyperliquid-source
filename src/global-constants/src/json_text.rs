@@ -151,7 +151,7 @@ impl<'a> JsonParser<'a> {
                 }
                 found = Some(self.parse_aws_name_value()?);
             } else {
-                self.skip_value()?;
+                self.skip_value(0)?;
             }
             self.skip_ws();
             match self.bump() {
@@ -319,7 +319,14 @@ impl<'a> JsonParser<'a> {
         Err(StaticConfigParseError::Eof)
     }
 
-    fn skip_value(&mut self) -> Result<(), StaticConfigParseError> {
+    fn skip_value(&mut self, depth: usize) -> Result<(), StaticConfigParseError> {
+        // Unknown fields are skipped recursively, so a deeply nested
+        // value (`{"x":[[[...]]]}`) recursed until the stack overflowed
+        // and aborted the process instead of returning a parse error.
+        // serde_json, which this parser models, caps nesting at 128.
+        if depth > 128 {
+            return Err(StaticConfigParseError::InvalidJsonValue);
+        }
         self.skip_ws();
         let Some(b) = self.peek() else {
             return Err(StaticConfigParseError::Eof);
@@ -340,7 +347,7 @@ impl<'a> JsonParser<'a> {
                     if self.bump() != Some(b':') {
                         return Err(StaticConfigParseError::ExpectedColon);
                     }
-                    self.skip_value()?;
+                    self.skip_value(depth + 1)?;
                     self.skip_ws();
                     match self.bump() {
                         Some(b',') => continue,
@@ -357,7 +364,7 @@ impl<'a> JsonParser<'a> {
                     return Ok(());
                 }
                 loop {
-                    self.skip_value()?;
+                    self.skip_value(depth + 1)?;
                     self.skip_ws();
                     match self.bump() {
                         Some(b',') => continue,
@@ -427,5 +434,33 @@ impl<'a> JsonParser<'a> {
             }
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn deeply_nested_unknown_field_is_a_parse_error_not_a_stack_overflow() {
+        let deep = format!(
+            "{{\"aws_name\":\"Ec\",\"x\":{}1{}}}",
+            "[".repeat(500),
+            "]".repeat(500)
+        );
+        assert_eq!(
+            parse_static_config_json(&deep, || AwsName::Ec),
+            Err(StaticConfigParseError::InvalidJsonValue)
+        );
+        // Ordinary nesting in an unknown field still parses.
+        let shallow = format!(
+            "{{\"aws_name\":\"Ec\",\"x\":{}1{}}}",
+            "[".repeat(10),
+            "]".repeat(10)
+        );
+        assert_eq!(
+            parse_static_config_json(&shallow, || AwsName::Ec),
+            Ok(AwsName::Ec)
+        );
     }
 }
