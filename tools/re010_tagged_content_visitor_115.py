@@ -80,6 +80,8 @@ EXC = 0xe0c0_0000_0001        # exception object token handed to landing pads
 
 
 def pattern(*key, n=32):
+    if type(n) is not int:
+        raise ValueError('pattern requires exact int n')
     """Deterministic stub bytes: sha256 stream keyed by the case words."""
     h, k = b'', 0
     while len(h) < n:
@@ -165,6 +167,8 @@ def fde_of(data, start):
 
 
 def sx(v, bits):
+    if type(v) is not int or type(bits) is not int:
+        raise ValueError('sx requires exact int v/bits')
     v &= (1 << bits) - 1
     return v - (1 << bits) if v >> (bits - 1) else v
 
@@ -408,6 +412,8 @@ def reloc_name(img, slot):
 
 
 def h16(b):
+    if type(b) not in (bytes, bytearray):
+        raise ValueError('h16 requires exact bytes/bytearray b')
     return hashlib.sha256(bytes(b)).hexdigest()[:16]
 
 
@@ -979,6 +985,8 @@ MODEL_VARIANTS = ('cap_8000', 'no_writeback', 'dup_allowed', 'empty_reads', 'err
 
 
 def blob(rng, head=None, n=32):
+    if type(head) not in (int, type(None)) or type(n) is not int:
+        raise ValueError('blob requires exact int/None head and exact int n')
     b = bytes(rng.randrange(256) for _ in range(n))
     return b if head is None else bytes([head]) + b[1:]
 
@@ -1109,6 +1117,8 @@ def run_image_mutant(data, img, fn, site, cases):
 
 
 def hx(v):
+    if type(v) is not int:
+        raise ValueError('hx requires exact int v')
     return '%x' % v
 
 
