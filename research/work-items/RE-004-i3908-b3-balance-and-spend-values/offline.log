@@ -3,3 +3,16 @@ $ census.py --verify --rebuild
    Compiling hl_i3908_b3_bin v0.0.0 (research/work-items/RE-004-i3908-b3-balance-and-spend-values/harness/bin)
     Finished `release` profile [optimized] target(s) in 3.54s
 Verified 5 complete FDEs, 5 first-party (1261 B, raw_equal=1097 B / 86.99%)
+
+== 2026-12-18 operand-content audit, qtys module with impl_ntl.rs:70 sub (and b3 spot_meta.rs lines 119/590/1206, PerpUser 15 words)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-b3-balance-and-spend-values/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b3-balance-and-spend-values $T/x86_64-unknown-linux-gnu/release/deps
+0x3c0f570 242 node115-fp-i3908-b3-assets-3c0f570 ok _ZN14hl_i3908_b3_l17account27base_balance_within_3c0f57017h38c9ffb669dc7b8fE 12
+0x3c479c0 277 node115-fp-i3908-b3-assets-3c479c0 ok _ZN14hl_i3908_b3_l19spot_meta27spent_token_and_wei_3c479c017hdac38690220b59cbE 6
+0x3f10820 286 node115-fp-i3908-b3-assets-3f10820 ok _ZN14hl_i3908_b3_l19spot_meta23scaled_div_ceil_3f1082017h4bf2e0d5a6b2a658E 5
+0x4479470 277 node115-fp-i3908-b3-assets-4479470 ok _ZN14hl_i3908_b3_l17account25net_account_value_447947017hb3a6a9537d58b22dE 15
+0x45274c0 179 node115-fp-i3908-b3-assets-45274c0 ok _ZN14hl_i3908_b3_l17outcome17spot_name_45274c017h4050795343c90b6cE 4
+windows 5 checked 5 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-b3-balance-and-spend-values/census.py --verify --rebuild
+Verified 5 complete FDEs, 5 first-party (1261 B, raw_equal=1097 B / 86.99%)

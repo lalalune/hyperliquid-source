@@ -1,10 +1,11 @@
 #![forbid(unsafe_code)]
 //! Checked quantities whose overflow alerts, then saturates.
 //!
-//! #115 reports these overflows at l1/src/qtys/mod.rs:835:1 (amount add) and
-//! l1/src/qtys/mod.rs:847:1 (unsigned to signed conversion). Column 1 is a
-//! macro invocation, so the impls are macro-generated and not track_caller.
-//! The invocations below sit on those lines; lines between are not recovered.
+//! Node 115 reports these overflows at l1/src/qtys/mod.rs:835:1 (amount add),
+//! l1/src/qtys/mod.rs:847:1 (unsigned to signed conversion) and
+//! l1/src/qtys/impl_ntl.rs:70:1 and :683:1 (signed notional sub and add). Column 1 is a macro
+//! invocation, so the impls are macro-generated and not track_caller. The
+//! invocations sit on those lines; the lines between are not recovered.
 
 use std::hint::black_box;
 use std::ops::AddAssign;
@@ -48,27 +49,26 @@ macro_rules! signed_from_unsigned {
     };
 }
 
-// Lines up to 834 of the #115 file are not recovered.
+macro_rules! checked_sub {
+    ($t:ident) => {
+        impl Sub for $t {
+            type Output = Self;
+            fn sub(self, rhs: Self) -> Self {
+                match self.0.checked_sub(rhs.0) {
+                    Some(value) => Self(value),
+                    None => {
+                        quantity_alert(0, Location::caller());
+                        Self(self.0.saturating_sub(rhs.0))
+                    }
+                }
+            }
+        }
+    };
+}
 
+mod impl_ntl;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// Lines up to 834 of the node 115 file are not recovered.
 
 
 
@@ -845,4 +845,3 @@ checked_add_assign!(Amount);
 
 
 signed_from_unsigned!(SignedNtl);
-checked_add_assign!(SignedNtl);

@@ -56,7 +56,9 @@ def same_data(T, O, shn, off, va, depth=0):
             got = T.at(va + i - off, j - i)
             if i in line and got[:8] != d[i:i + 8]:
                 raise AssertionError("LOCATION line/column %s, #115 has %s" % (struct.unpack("<II", d[i:i + 8]), struct.unpack("<II", got[:8])))
-            assert got == d[i:j], "data differs at %#x: source %s target %s" % (va + i - off, d[i:j][:40].hex(), got[:40].hex())
+            if got != d[i:j]:
+                k = next((n for n in range(min(len(got), j - i)) if got[n] != d[i + n]), min(len(got), j - i))
+                raise AssertionError("data differs at %#x (+%#x of %d B): source %s target %s" % (va + i - off, k, j - i, d[i + k:j][:24].hex(), got[k:][:24].hex()))
             out.append(dict(bytes=j - i))
             i = j
     return out

@@ -1,0 +1,8 @@
+#![forbid(unsafe_code)]
+use alloc_dep as _;
+use std::hint::black_box as bb;
+fn main() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    if bb(std::env::args().count()) > 7 { println!("{}", rt.block_on(hl_hf_probe::client_get_tls(bb("https://127.0.0.1:1/".parse().unwrap())))); println!("{}", rt.block_on(hl_hf_probe::client_req_tls(bb("https://127.0.0.1:1/".parse().unwrap()), vec![1]))); }
+    let mut a = Vec::new(); hl_hf_probe::grow64(&mut a, bb(3)); let mut c = Vec::new(); hl_hf_probe::grow24(&mut c, bb(3)); println!("{} {}", a.capacity(), c.capacity());
+}
