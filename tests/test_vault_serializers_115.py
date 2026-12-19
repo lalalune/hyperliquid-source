@@ -100,6 +100,39 @@ class VaultSerializerTest(unittest.TestCase):
             self.assertEqual(sum(1 for item in plain if item[0] == "write_str"), 2)
             self.assertGreater(len(named), len(plain))
 
+    def test_flag_is_read_as_the_serializer_byte(self):
+        # The flag lives in one byte (ser+0xb / ser+0x1b): 0x100 must
+        # behave as byte 0 and 0x101 as byte 1 (the named form), in
+        # the model, the byte runs and the prefix writers alike.
+        for entry in tool.TARGETS:
+            for wide, byte in ((0x100, 0), (0x101, 1), (-0x100, 0), (-0xFF, 1)):
+                result, got = self.agree(with_changes(canonical(entry, byte), flag=wide))
+                self.assertIsNone(result, (entry, wide))
+                plain = self.harness.run(canonical(entry, byte))
+                self.assertEqual(got["log"], plain["log"], (entry, wide))
+                self.assertEqual(got["buf"], plain["buf"], (entry, wide))
+        self.assertEqual(tool.packed_header(0x100, frozenset()), 0x9D)
+        self.assertEqual(tool.packed_header(0x101, frozenset()), 0x8D)
+        for entry in tool.PREFIXES:
+            wide = tool.prefix_model(self.image, self.prefix_case(entry, 0x100, 0))
+            zero = tool.prefix_model(self.image, self.prefix_case(entry, 0, 0))
+            self.assertEqual(wide.log, zero.log, entry)
+
+    def test_flag_rejects_bool_and_int_subclass(self):
+        class LyingFlag(int):
+            def __eq__(self, other):
+                return True
+
+            __hash__ = int.__hash__
+
+        for bad in (True, LyingFlag(0)):
+            with self.assertRaises(ValueError):
+                tool.packed_header(bad, frozenset())
+            with self.assertRaises(ValueError):
+                tool.model(self.image, with_changes(canonical(tool.PACKED, 1), flag=bad))
+            with self.assertRaises(ValueError):
+                self.harness.run(with_changes(canonical(tool.PACKED, 1), flag=bad))
+
     def test_tagged_begin_selection(self):
         zero = self.harness.run(canonical(tool.TAGGED, 0))["log"][0]
         one = self.harness.run(canonical(tool.TAGGED, 1))["log"][0]
