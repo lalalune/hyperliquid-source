@@ -1,0 +1,22 @@
+$ python3 -B research/work-items/RE-008-i3928-vote-tracker-emulation/emulate.py
+OK: 169 #115 steps in 59 scenarios match the model {'tracker': 91, 'body': 78}; 6/6 byte-patch controls detected; 55 functions entered on target bytes; 0x368fa30 instructions executed 449/612; 0x3676a30 instructions executed 64/122
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test vote_tracker_115
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running tests/vote_tracker_115.rs (work/target/debug/deps/vote_tracker_115-c4ce83fa83bac424)
+
+running 1 test
+test vote_tracker_vectors_match_the_model ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ sh research/work-items/RE-008-i3928-vote-tracker-emulation/mutants.sh
+quorum_gt_to_ge: killed
+limit_gt_to_ge: killed
+drop_had_quorum: killed
+drop_voter_known: killed
+saturating_total: killed
+unmutated: pass
+$ rustc --version; python3 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
