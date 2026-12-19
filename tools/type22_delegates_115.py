@@ -51,14 +51,18 @@ def _exact(value, name, mask=(1 << 64) - 1):
 
 
 def _bytes_like(value, name):
-    if isinstance(value, str):
+    # Exact shapes only: a str subclass spells its UTF-8 bytes
+    # through an encode override and a bytes/bytearray subclass
+    # spells the span, so the predicate would compare bytes
+    # nobody stored.
+    if type(value) is str:
         try:
             return value.encode("utf-8")
         except UnicodeEncodeError:
             raise ValueError("%s must be encodable text" % name)
-    if isinstance(value, (bytes, bytearray)):
+    if type(value) in (bytes, bytearray):
         return bytes(value)
-    if isinstance(value, memoryview):
+    if type(value) is memoryview:
         return value.tobytes()
     raise ValueError("%s must be text or a bytes-like buffer" % name)
 
@@ -127,11 +131,16 @@ def slot12_emit(rcx_arg, obj_id, delimiter, nested_options, config_plus28):
     # a wide spelling such as (1 << 32) | 1 is not 1.
     # obj_id is read on both arms; the long-arm texts only there.
     obj_id = _text(obj_id, "object id")
-    if _exact(config_plus28, "config +0x28") != 1 and obj_id \
-            and nested_options:
-        return (_text(rcx_arg, "rcx arg") + "id" + "=" + obj_id
-                + _text(delimiter, "delimiter")
-                + _text(nested_options, "nested options"))
+    if _exact(config_plus28, "config +0x28") != 1 and obj_id:
+        # The nested options are read on this arm, so a falsy
+        # non-text spelling (0/[]/None/False) must refuse
+        # instead of spelling the empty nested output and
+        # taking the bare-id arm. On the config==1 and
+        # empty-id arms they stay unread, as before.
+        nested = _text(nested_options, "nested options")
+        if nested:
+            return (_text(rcx_arg, "rcx arg") + "id" + "=" + obj_id
+                    + _text(delimiter, "delimiter") + nested)
     return obj_id
 
 
