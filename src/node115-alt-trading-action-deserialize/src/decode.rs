@@ -105,13 +105,19 @@ pub fn scaled(text: &str) -> Result<u64, String> {
     if part.len() > 8 {
         return Err(format!("too many decimals: {text}"));
     }
+    if !part.bytes().all(|b| b.is_ascii_digit()) {
+        return Err(format!("invalid decimal: {text}"));
+    }
     let whole: u64 = whole
         .parse()
         .map_err(|_| format!("invalid decimal: {text}"))?;
     let part: u64 = format!("{part:0<8}")
         .parse()
         .map_err(|_| format!("invalid decimal: {text}"))?;
-    Ok(whole * 100_000_000 + part)
+    whole
+        .checked_mul(100_000_000)
+        .and_then(|scaled_whole| scaled_whole.checked_add(part))
+        .ok_or_else(|| format!("invalid decimal: {text}"))
 }
 
 impl TryFrom<OrderWireSerde> for Order {
