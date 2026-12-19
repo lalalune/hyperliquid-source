@@ -62,8 +62,14 @@ class Rule(Exception):
     """A panic or divide fault named by the rule list."""
 
 
+def _exact_int(value):
+    if type(value) is not int:
+        raise ValueError("exact integer case fields required")
+    return value
+
+
 def ladder(low, high):
-    diff = high - low
+    diff = _exact_int(high) - _exact_int(low)
     if diff < 0 or diff > 19:
         raise Rule("ladder")
     return 10 ** diff
@@ -233,7 +239,17 @@ class Harness:
         return before, ("ret", value)
 
 
+def _exact_case(case):
+    for name in ("lo", "hi", "x", "idx", "m", "d", "flag", "a", "b"):
+        if name in case:
+            _exact_int(case[name])
+    for key, other in case.get("entries", ()):
+        _exact_int(key)
+        _exact_int(other)
+
+
 def rule_run(case, variant=None):
+    _exact_case(case)
     try:
         if variant is None:
             return RULES[case["target"]](case, None)
