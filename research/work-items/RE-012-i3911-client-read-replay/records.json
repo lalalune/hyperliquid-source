@@ -1,0 +1,1779 @@
+{
+ "cases": [
+  {
+   "alerts": [],
+   "boundary": [
+    [
+     "lookup",
+     320,
+     "2222222222222222222222222222222222222207"
+    ],
+    [
+     "lookup future drop",
+     "0x1c90"
+    ]
+   ],
+   "case": "unknown_validator",
+   "decoded": null,
+   "desc": "",
+   "durations": [
+    3.0
+   ],
+   "formats": [
+    "BUG: unknown validator: H160(2222222222222222222222222222222222222207)"
+   ],
+   "ip": null,
+   "observer": [],
+   "polls": [
+    {
+     "read_requested": 0,
+     "reads": [],
+     "result": [
+      "exchange_err",
+      "0x20"
+     ],
+     "status": "R",
+     "write_requested": 0,
+     "writes": []
+    }
+   ],
+   "script": "",
+   "stream_drops": [],
+   "tag_after": 0,
+   "timers": [],
+   "written_hex": ""
+  },
+  {
+   "alerts": [],
+   "boundary": [
+    [
+     "lookup",
+     320,
+     "2222222222222222222222222222222222222207"
+    ],
+    [
+     "once",
+     "other"
+    ],
+    [
+     "connect",
+     7672,
+     7440,
+     2.0
+    ],
+    [
+     "connect future drop",
+     "0x1df8"
+    ],
+    [
+     "client future drop",
+     "0x1de0"
+    ]
+   ],
+   "case": "connect_error",
+   "decoded": null,
+   "desc": "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+   "durations": [
+    3.0
+   ],
+   "formats": [
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+   ],
+   "ip": "192.0.2.7",
+   "observer": [],
+   "polls": [
+    {
+     "read_requested": 0,
+     "reads": [],
+     "result": [
+      "err",
+      "connect",
+      "scripted"
+     ],
+     "status": "R",
+     "write_requested": 0,
+     "writes": []
+    }
+   ],
+   "script": "cx",
+   "stream_drops": [],
+   "tag_after": 2,
+   "timers": [],
+   "written_hex": ""
+  },
+  {
+   "alerts": [],
+   "boundary": [
+    [
+     "lookup",
+     320,
+     "2222222222222222222222222222222222222207"
+    ],
+    [
+     "once",
+     "other"
+    ],
+    [
+     "connect",
+     7672,
+     7440,
+     2.0
+    ],
+    [
+     "connect",
+     7672,
+     7440,
+     2.0
+    ],
+    [
+     "connect future drop",
+     "0x1df8"
+    ],
+    [
+     "encode",
+     7680,
+     7368,
+     0,
+     "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+    ],
+    [
+     "read deadline drop",
+     "0x22d8"
+    ],
+    [
+     "read future drop",
+     "0x1e10"
+    ],
+    [
+     "client future drop",
+     "0x1de0"
+    ],
+    [
+     "stream drop",
+     "0x1d10"
+    ],
+    [
+     "lookup future drop",
+     "0x1c90"
+    ]
+   ],
+   "case": "connect_pending_then_ok",
+   "decoded": [
+    "726573706f6e736520626f6479",
+    40000000,
+    1,
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+   ],
+   "desc": "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+   "durations": [
+    3.0,
+    2.0,
+    20.0,
+    6.0,
+    20.0
+   ],
+   "formats": [
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+   ],
+   "ip": "192.0.2.7",
+   "observer": [],
+   "polls": [
+    {
+     "read_requested": 0,
+     "reads": [],
+     "result": null,
+     "status": "P",
+     "write_requested": 0,
+     "writes": []
+    },
+    {
+     "read_requested": 18,
+     "reads": [
+      5,
+      13
+     ],
+     "result": [
+      "ok",
+      "0x10",
+      "0x5151",
+      "0x2020"
+     ],
+     "status": "R",
+     "write_requested": 9,
+     "writes": [
+      9
+     ]
+    }
+   ],
+   "script": "cp|c;w9;r0000000d00726573706f6e736520626f6479;D",
+   "stream_drops": [],
+   "tag_after": 0,
+   "timers": [
+    "exchange"
+   ],
+   "written_hex": "000000040072657121"
+  },
+  {
+   "alerts": [],
+   "boundary": [
+    [
+     "lookup",
+     320,
+     "2222222222222222222222222222222222222207"
+    ],
+    [
+     "once",
+     "other"
+    ],
+    [
+     "connect",
+     7672,
+     7440,
+     2.0
+    ],
+    [
+     "connect future drop",
+     "0x1df8"
+    ],
+    [
+     "encode",
+     7680,
+     7368,
+     0,
+     "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+    ],
+    [
+     "read deadline drop",
+     "0x22d8"
+    ],
+    [
+     "read future drop",
+     "0x1e10"
+    ],
+    [
+     "client future drop",
+     "0x1de0"
+    ],
+    [
+     "stream drop",
+     "0x1d10"
+    ],
+    [
+     "lookup future drop",
+     "0x1c90"
+    ]
+   ],
+   "case": "ok",
+   "decoded": [
+    "726573706f6e736520626f6479",
+    40000000,
+    1,
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+   ],
+   "desc": "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+   "durations": [
+    3.0,
+    2.0,
+    20.0,
+    6.0,
+    20.0
+   ],
+   "formats": [
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+   ],
+   "ip": "192.0.2.7",
+   "observer": [],
+   "polls": [
+    {
+     "read_requested": 18,
+     "reads": [
+      5,
+      13
+     ],
+     "result": [
+      "ok",
+      "0x10",
+      "0x5151",
+      "0x2020"
+     ],
+     "status": "R",
+     "write_requested": 9,
+     "writes": [
+      9
+     ]
+    }
+   ],
+   "script": "c;w9;r0000000d00726573706f6e736520626f6479;D",
+   "stream_drops": [],
+   "tag_after": 0,
+   "timers": [],
+   "written_hex": "000000040072657121"
+  },
+  {
+   "alerts": [],
+   "boundary": [
+    [
+     "lookup",
+     320,
+     "2222222222222222222222222222222222222207"
+    ],
+    [
+     "once",
+     "other"
+    ],
+    [
+     "connect",
+     7672,
+     7440,
+     2.0
+    ],
+    [
+     "connect future drop",
+     "0x1df8"
+    ],
+    [
+     "encode",
+     7680,
+     7368,
+     0,
+     "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+    ],
+    [
+     "read deadline drop",
+     "0x22d8"
+    ],
+    [
+     "read future drop",
+     "0x1e10"
+    ],
+    [
+     "client future drop",
+     "0x1de0"
+    ],
+    [
+     "stream drop",
+     "0x1d10"
+    ],
+    [
+     "lookup future drop",
+     "0x1c90"
+    ]
+   ],
+   "case": "ok_split_read",
+   "decoded": [
+    "726573706f6e736520626f6479",
+    40000000,
+    1,
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+   ],
+   "desc": "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+   "durations": [
+    3.0,
+    2.0,
+    20.0,
+    6.0,
+    20.0
+   ],
+   "formats": [
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+   ],
+   "ip": "192.0.2.7",
+   "observer": [],
+   "polls": [
+    {
+     "read_requested": 18,
+     "reads": [
+      5,
+      13,
+      11
+     ],
+     "result": null,
+     "status": "P",
+     "write_requested": 9,
+     "writes": [
+      9
+     ]
+    },
+    {
+     "read_requested": 0,
+     "reads": [
+      11
+     ],
+     "result": [
+      "ok",
+      "0x10",
+      "0x5151",
+      "0x2020"
+     ],
+     "status": "R",
+     "write_requested": 0,
+     "writes": []
+    }
+   ],
+   "script": "c;w9;r0000000d007265;rp|r73706f6e736520626f6479;D",
+   "stream_drops": [],
+   "tag_after": 0,
+   "timers": [
+    "chunk",
+    "read",
+    "exchange"
+   ],
+   "written_hex": "000000040072657121"
+  },
+  {
+   "alerts": [],
+   "boundary": [
+    [
+     "lookup",
+     320,
+     "2222222222222222222222222222222222222207"
+    ],
+    [
+     "once",
+     "other"
+    ],
+    [
+     "connect",
+     7672,
+     7440,
+     2.0
+    ],
+    [
+     "connect future drop",
+     "0x1df8"
+    ],
+    [
+     "encode",
+     7680,
+     7368,
+     0,
+     "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+    ],
+    [
+     "read deadline drop",
+     "0x22d8"
+    ],
+    [
+     "read future drop",
+     "0x1e10"
+    ],
+    [
+     "client future drop",
+     "0x1de0"
+    ],
+    [
+     "stream drop",
+     "0x1d10"
+    ],
+    [
+     "lookup future drop",
+     "0x1c90"
+    ]
+   ],
+   "case": "ok_empty_body",
+   "decoded": [
+    "",
+    40000000,
+    1,
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+   ],
+   "desc": "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+   "durations": [
+    3.0,
+    2.0,
+    20.0,
+    6.0
+   ],
+   "formats": [
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+   ],
+   "ip": "192.0.2.7",
+   "observer": [],
+   "polls": [
+    {
+     "read_requested": 5,
+     "reads": [
+      5
+     ],
+     "result": [
+      "ok",
+      "0x10",
+      "0x5151",
+      "0x2020"
+     ],
+     "status": "R",
+     "write_requested": 9,
+     "writes": [
+      9
+     ]
+    }
+   ],
+   "script": "c;w9;r0000000000;D",
+   "stream_drops": [],
+   "tag_after": 0,
+   "timers": [],
+   "written_hex": "000000040072657121"
+  },
+  {
+   "alerts": [],
+   "boundary": [
+    [
+     "lookup",
+     320,
+     "2222222222222222222222222222222222222207"
+    ],
+    [
+     "once",
+     "other"
+    ],
+    [
+     "connect",
+     7672,
+     7440,
+     2.0
+    ],
+    [
+     "connect future drop",
+     "0x1df8"
+    ],
+    [
+     "encode",
+     7680,
+     7368,
+     0,
+     "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+    ],
+    [
+     "read deadline drop",
+     "0x22d8"
+    ],
+    [
+     "read future drop",
+     "0x1e10"
+    ],
+    [
+     "client future drop",
+     "0x1de0"
+    ],
+    [
+     "stream drop",
+     "0x1d10"
+    ],
+    [
+     "lookup future drop",
+     "0x1c90"
+    ]
+   ],
+   "case": "ok_lz4_body",
+   "decoded": [
+    "68656c6c6f206672616d65",
+    40000000,
+    1,
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+   ],
+   "desc": "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+   "durations": [
+    3.0,
+    2.0,
+    20.0,
+    6.0,
+    20.0
+   ],
+   "formats": [
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+   ],
+   "ip": "192.0.2.7",
+   "observer": [
+    [
+     133424,
+     11,
+     16
+    ]
+   ],
+   "polls": [
+    {
+     "read_requested": 21,
+     "reads": [
+      5,
+      16
+     ],
+     "result": [
+      "ok",
+      "0x10",
+      "0x5151",
+      "0x2020"
+     ],
+     "status": "R",
+     "write_requested": 9,
+     "writes": [
+      9
+     ]
+    }
+   ],
+   "script": "c;w9;r00000010010b000000b068656c6c6f206672616d65;D",
+   "stream_drops": [],
+   "tag_after": 0,
+   "timers": [],
+   "written_hex": "000000040072657121"
+  },
+  {
+   "alerts": [],
+   "boundary": [
+    [
+     "lookup",
+     320,
+     "2222222222222222222222222222222222222207"
+    ],
+    [
+     "once",
+     "other"
+    ],
+    [
+     "connect",
+     7672,
+     7440,
+     2.0
+    ],
+    [
+     "connect future drop",
+     "0x1df8"
+    ],
+    [
+     "encode",
+     7680,
+     7368,
+     0,
+     "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+    ],
+    [
+     "client future drop",
+     "0x1de0"
+    ]
+   ],
+   "case": "write_error",
+   "decoded": null,
+   "desc": "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+   "durations": [
+    3.0,
+    2.0,
+    20.0
+   ],
+   "formats": [
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+   ],
+   "ip": "192.0.2.7",
+   "observer": [],
+   "polls": [
+    {
+     "read_requested": 0,
+     "reads": [],
+     "result": [
+      "err",
+      "io",
+      "scripted"
+     ],
+     "status": "R",
+     "write_requested": 9,
+     "writes": [
+      9
+     ]
+    }
+   ],
+   "script": "c;wx",
+   "stream_drops": [
+    {
+     "client": 7440,
+     "tag": 0
+    }
+   ],
+   "tag_after": 2,
+   "timers": [],
+   "written_hex": ""
+  },
+  {
+   "alerts": [],
+   "boundary": [
+    [
+     "lookup",
+     320,
+     "2222222222222222222222222222222222222207"
+    ],
+    [
+     "once",
+     "other"
+    ],
+    [
+     "connect",
+     7672,
+     7440,
+     2.0
+    ],
+    [
+     "connect future drop",
+     "0x1df8"
+    ],
+    [
+     "encode",
+     7680,
+     7368,
+     0,
+     "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+    ],
+    [
+     "read deadline drop",
+     "0x22d8"
+    ],
+    [
+     "read future drop",
+     "0x1e10"
+    ],
+    [
+     "client future drop",
+     "0x1de0"
+    ]
+   ],
+   "case": "read_io_error",
+   "decoded": null,
+   "desc": "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+   "durations": [
+    3.0,
+    2.0,
+    20.0,
+    6.0
+   ],
+   "formats": [
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+   ],
+   "ip": "192.0.2.7",
+   "observer": [],
+   "polls": [
+    {
+     "read_requested": 5,
+     "reads": [
+      5
+     ],
+     "result": [
+      "err",
+      "io",
+      "scripted"
+     ],
+     "status": "R",
+     "write_requested": 9,
+     "writes": [
+      9
+     ]
+    }
+   ],
+   "script": "c;w9;rx",
+   "stream_drops": [
+    {
+     "client": 7440,
+     "tag": 0
+    }
+   ],
+   "tag_after": 2,
+   "timers": [],
+   "written_hex": "000000040072657121"
+  },
+  {
+   "alerts": [],
+   "boundary": [
+    [
+     "lookup",
+     320,
+     "2222222222222222222222222222222222222207"
+    ],
+    [
+     "once",
+     "other"
+    ],
+    [
+     "connect",
+     7672,
+     7440,
+     2.0
+    ],
+    [
+     "connect future drop",
+     "0x1df8"
+    ],
+    [
+     "encode",
+     7680,
+     7368,
+     0,
+     "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+    ],
+    [
+     "read deadline drop",
+     "0x22d8"
+    ],
+    [
+     "read future drop",
+     "0x1e10"
+    ],
+    [
+     "client future drop",
+     "0x1de0"
+    ]
+   ],
+   "case": "read_eof",
+   "decoded": null,
+   "desc": "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+   "durations": [
+    3.0,
+    2.0,
+    20.0,
+    6.0
+   ],
+   "formats": [
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+   ],
+   "ip": "192.0.2.7",
+   "observer": [],
+   "polls": [
+    {
+     "read_requested": 5,
+     "reads": [
+      5,
+      3
+     ],
+     "result": [
+      "err",
+      "io",
+      "37",
+      "early eof"
+     ],
+     "status": "R",
+     "write_requested": 9,
+     "writes": [
+      9
+     ]
+    }
+   ],
+   "script": "c;w9;r0000;re",
+   "stream_drops": [
+    {
+     "client": 7440,
+     "tag": 0
+    }
+   ],
+   "tag_after": 2,
+   "timers": [],
+   "written_hex": "000000040072657121"
+  },
+  {
+   "alerts": [
+    "tcp read bytes over limit @@ [desc: \"H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc\"] @ [len: 40000001] @ [max_len: 40000000]"
+   ],
+   "boundary": [
+    [
+     "lookup",
+     320,
+     "2222222222222222222222222222222222222207"
+    ],
+    [
+     "once",
+     "other"
+    ],
+    [
+     "connect",
+     7672,
+     7440,
+     2.0
+    ],
+    [
+     "connect future drop",
+     "0x1df8"
+    ],
+    [
+     "encode",
+     7680,
+     7368,
+     0,
+     "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+    ],
+    [
+     "read deadline drop",
+     "0x22d8"
+    ],
+    [
+     "read future drop",
+     "0x1e10"
+    ],
+    [
+     "client future drop",
+     "0x1de0"
+    ]
+   ],
+   "case": "read_over_limit",
+   "decoded": null,
+   "desc": "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+   "durations": [
+    3.0,
+    2.0,
+    20.0,
+    6.0
+   ],
+   "formats": [
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "tcp::read_bytes over limit @@ [len: 40000001] @ [max_len: 40000000]"
+   ],
+   "ip": "192.0.2.7",
+   "observer": [],
+   "polls": [
+    {
+     "read_requested": 5,
+     "reads": [
+      5
+     ],
+     "result": [
+      "err",
+      "message",
+      "tcp::read_bytes over limit @@ [len: 40000001] @ [max_len: 40000000]"
+     ],
+     "status": "R",
+     "write_requested": 9,
+     "writes": [
+      9
+     ]
+    }
+   ],
+   "script": "c;w9;r02625a0100",
+   "stream_drops": [
+    {
+     "client": 7440,
+     "tag": 0
+    }
+   ],
+   "tag_after": 2,
+   "timers": [],
+   "written_hex": "000000040072657121"
+  },
+  {
+   "alerts": [],
+   "boundary": [
+    [
+     "lookup",
+     320,
+     "2222222222222222222222222222222222222207"
+    ],
+    [
+     "once",
+     "other"
+    ],
+    [
+     "connect",
+     7672,
+     7440,
+     2.0
+    ],
+    [
+     "connect future drop",
+     "0x1df8"
+    ],
+    [
+     "encode",
+     7680,
+     7368,
+     0,
+     "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+    ],
+    [
+     "read deadline drop",
+     "0x22d8"
+    ],
+    [
+     "read future drop",
+     "0x1e10"
+    ],
+    [
+     "client future drop",
+     "0x1de0"
+    ]
+   ],
+   "case": "decode_error",
+   "decoded": [
+    "726573706f6e736520626f6479",
+    40000000,
+    1,
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+   ],
+   "desc": "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+   "durations": [
+    3.0,
+    2.0,
+    20.0,
+    6.0,
+    20.0
+   ],
+   "formats": [
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+   ],
+   "ip": "192.0.2.7",
+   "observer": [],
+   "polls": [
+    {
+     "read_requested": 18,
+     "reads": [
+      5,
+      13
+     ],
+     "result": [
+      "err",
+      "decode",
+      "scripted"
+     ],
+     "status": "R",
+     "write_requested": 9,
+     "writes": [
+      9
+     ]
+    }
+   ],
+   "script": "c;w9;r0000000d00726573706f6e736520626f6479;Dx",
+   "stream_drops": [
+    {
+     "client": 7440,
+     "tag": 0
+    }
+   ],
+   "tag_after": 2,
+   "timers": [],
+   "written_hex": "000000040072657121"
+  },
+  {
+   "alerts": [],
+   "boundary": [
+    [
+     "lookup",
+     320,
+     "2222222222222222222222222222222222222207"
+    ],
+    [
+     "once",
+     "other"
+    ],
+    [
+     "connect",
+     7672,
+     7440,
+     2.0
+    ],
+    [
+     "connect future drop",
+     "0x1df8"
+    ],
+    [
+     "encode",
+     7680,
+     7368,
+     0,
+     "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+    ],
+    [
+     "read deadline drop",
+     "0x22d8"
+    ],
+    [
+     "read future drop",
+     "0x1e10"
+    ],
+    [
+     "client future drop",
+     "0x1de0"
+    ]
+   ],
+   "case": "read_deadline",
+   "decoded": null,
+   "desc": "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+   "durations": [
+    3.0,
+    2.0,
+    20.0,
+    6.0
+   ],
+   "formats": [
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "lu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed"
+   ],
+   "ip": "192.0.2.7",
+   "observer": [],
+   "polls": [
+    {
+     "read_requested": 5,
+     "reads": [
+      5
+     ],
+     "result": null,
+     "status": "P",
+     "write_requested": 9,
+     "writes": [
+      9
+     ]
+    },
+    {
+     "read_requested": 0,
+     "reads": [
+      5
+     ],
+     "result": [
+      "err",
+      "message",
+      "lu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed"
+     ],
+     "status": "R",
+     "write_requested": 0,
+     "writes": []
+    }
+   ],
+   "script": "c;w9;rp|Rrp",
+   "stream_drops": [
+    {
+     "client": 7440,
+     "tag": 0
+    }
+   ],
+   "tag_after": 2,
+   "timers": [
+    "read",
+    "exchange",
+    "read"
+   ],
+   "written_hex": "000000040072657121"
+  },
+  {
+   "alerts": [],
+   "boundary": [
+    [
+     "lookup",
+     320,
+     "2222222222222222222222222222222222222207"
+    ],
+    [
+     "once",
+     "other"
+    ],
+    [
+     "connect",
+     7672,
+     7440,
+     2.0
+    ],
+    [
+     "connect future drop",
+     "0x1df8"
+    ],
+    [
+     "encode",
+     7680,
+     7368,
+     0,
+     "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+    ],
+    [
+     "read deadline drop",
+     "0x22d8"
+    ],
+    [
+     "read future drop",
+     "0x1e10"
+    ],
+    [
+     "client future drop",
+     "0x1de0"
+    ]
+   ],
+   "case": "read_deadline_after_progress",
+   "decoded": null,
+   "desc": "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+   "durations": [
+    3.0,
+    2.0,
+    20.0,
+    6.0
+   ],
+   "formats": [
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "lu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed"
+   ],
+   "ip": "192.0.2.7",
+   "observer": [],
+   "polls": [
+    {
+     "read_requested": 5,
+     "reads": [
+      5,
+      2
+     ],
+     "result": null,
+     "status": "P",
+     "write_requested": 9,
+     "writes": [
+      9
+     ]
+    },
+    {
+     "read_requested": 0,
+     "reads": [
+      2
+     ],
+     "result": [
+      "err",
+      "message",
+      "lu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed"
+     ],
+     "status": "R",
+     "write_requested": 0,
+     "writes": []
+    }
+   ],
+   "script": "c;w9;r000000;rp|Rrp",
+   "stream_drops": [
+    {
+     "client": 7440,
+     "tag": 0
+    }
+   ],
+   "tag_after": 2,
+   "timers": [
+    "read",
+    "exchange",
+    "read"
+   ],
+   "written_hex": "000000040072657121"
+  },
+  {
+   "alerts": [],
+   "boundary": [
+    [
+     "lookup",
+     320,
+     "2222222222222222222222222222222222222207"
+    ],
+    [
+     "once",
+     "other"
+    ],
+    [
+     "connect",
+     7672,
+     7440,
+     2.0
+    ],
+    [
+     "connect future drop",
+     "0x1df8"
+    ],
+    [
+     "encode",
+     7680,
+     7368,
+     0,
+     "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+    ],
+    [
+     "read deadline drop",
+     "0x22d8"
+    ],
+    [
+     "read future drop",
+     "0x1e10"
+    ],
+    [
+     "client future drop",
+     "0x1de0"
+    ]
+   ],
+   "case": "all_deadlines_in_read",
+   "decoded": null,
+   "desc": "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+   "durations": [
+    3.0,
+    2.0,
+    20.0,
+    6.0
+   ],
+   "formats": [
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "lu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed"
+   ],
+   "ip": "192.0.2.7",
+   "observer": [],
+   "polls": [
+    {
+     "read_requested": 5,
+     "reads": [
+      5
+     ],
+     "result": null,
+     "status": "P",
+     "write_requested": 9,
+     "writes": [
+      9
+     ]
+    },
+    {
+     "read_requested": 0,
+     "reads": [
+      5
+     ],
+     "result": [
+      "err",
+      "message",
+      "lu::timeout TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed"
+     ],
+     "status": "R",
+     "write_requested": 0,
+     "writes": []
+    }
+   ],
+   "script": "c;w9;rp|Trp",
+   "stream_drops": [
+    {
+     "client": 7440,
+     "tag": 0
+    }
+   ],
+   "tag_after": 2,
+   "timers": [
+    "read",
+    "exchange",
+    "read"
+   ],
+   "written_hex": "000000040072657121"
+  },
+  {
+   "alerts": [],
+   "boundary": [
+    [
+     "lookup",
+     320,
+     "2222222222222222222222222222222222222207"
+    ],
+    [
+     "once",
+     "other"
+    ],
+    [
+     "connect",
+     7672,
+     7440,
+     2.0
+    ],
+    [
+     "connect future drop",
+     "0x1df8"
+    ],
+    [
+     "encode",
+     7680,
+     7368,
+     0,
+     "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+    ]
+   ],
+   "case": "exchange_deadline_in_read",
+   "decoded": null,
+   "desc": "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+   "durations": [
+    3.0,
+    2.0,
+    20.0,
+    6.0
+   ],
+   "formats": [
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient read H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+   ],
+   "ip": "192.0.2.7",
+   "observer": [],
+   "polls": [
+    {
+     "read_requested": 5,
+     "reads": [
+      5
+     ],
+     "result": null,
+     "status": "P",
+     "write_requested": 9,
+     "writes": [
+      9
+     ]
+    },
+    {
+     "read_requested": 0,
+     "reads": [
+      5
+     ],
+     "result": [
+      "exchange_deadline",
+      "0x2f",
+      "0x1bc8"
+     ],
+     "status": "R",
+     "write_requested": 0,
+     "writes": []
+    }
+   ],
+   "script": "c;w9;rp|Xrp",
+   "stream_drops": [],
+   "tag_after": 0,
+   "timers": [
+    "read",
+    "exchange",
+    "read",
+    "exchange"
+   ],
+   "written_hex": "000000040072657121"
+  },
+  {
+   "alerts": [],
+   "boundary": [
+    [
+     "lookup",
+     320,
+     "2222222222222222222222222222222222222207"
+    ],
+    [
+     "once",
+     "other"
+    ],
+    [
+     "connect",
+     7672,
+     7440,
+     2.0
+    ],
+    [
+     "connect future drop",
+     "0x1df8"
+    ],
+    [
+     "encode",
+     7680,
+     7368,
+     0,
+     "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc"
+    ],
+    [
+     "client future drop",
+     "0x1de0"
+    ]
+   ],
+   "case": "write_deadline",
+   "decoded": null,
+   "desc": "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+   "durations": [
+    3.0,
+    2.0,
+    20.0
+   ],
+   "formats": [
+    "H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc",
+    "lu::timeout TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed"
+   ],
+   "ip": "192.0.2.7",
+   "observer": [],
+   "polls": [
+    {
+     "read_requested": 0,
+     "reads": [],
+     "result": null,
+     "status": "P",
+     "write_requested": 9,
+     "writes": [
+      9
+     ]
+    },
+    {
+     "read_requested": 0,
+     "reads": [],
+     "result": [
+      "err",
+      "message",
+      "lu::timeout TcpClient write H160(1111111111111111111111111111111111111111) -> H160(2222222222222222222222222222222222222207): rpc: deadline has elapsed"
+     ],
+     "status": "R",
+     "write_requested": 0,
+     "writes": [
+      9
+     ]
+    }
+   ],
+   "script": "c;wp|Wwp",
+   "stream_drops": [
+    {
+     "client": 7440,
+     "tag": 0
+    }
+   ],
+   "tag_after": 2,
+   "timers": [
+    "chunk",
+    "write",
+    "exchange",
+    "chunk",
+    "write"
+   ],
+   "written_hex": ""
+  }
+ ],
+ "controls": [
+  {
+   "changed_cases": [
+    "connect_pending_then_ok",
+    "ok",
+    "ok_split_read",
+    "ok_empty_body",
+    "ok_lz4_body",
+    "read_over_limit",
+    "decode_error"
+   ],
+   "name": "read_limit",
+   "sites": [
+    {
+     "new": "49c785f81d0000015a6202",
+     "old": "49c785f81d0000005a6202",
+     "va": "0x59f7feb"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "connect_pending_then_ok",
+    "ok",
+    "ok_split_read",
+    "ok_empty_body",
+    "ok_lz4_body",
+    "read_io_error",
+    "read_eof",
+    "read_over_limit",
+    "decode_error",
+    "read_deadline",
+    "read_deadline_after_progress",
+    "all_deadlines_in_read",
+    "exchange_deadline_in_read"
+   ],
+   "name": "read_seconds",
+   "sites": [
+    {
+     "new": "f20f1005da15a6fa",
+     "old": "f20f1005da0da6fa",
+     "va": "0x59f8026"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "connect_pending_then_ok",
+    "ok",
+    "ok_split_read",
+    "ok_empty_body",
+    "ok_lz4_body",
+    "decode_error"
+   ],
+   "name": "decode_mode",
+   "sites": [
+    {
+     "new": "b100",
+     "old": "b101",
+     "va": "0x59f8024"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "read_io_error",
+    "read_eof",
+    "read_over_limit",
+    "decode_error",
+    "read_deadline",
+    "read_deadline_after_progress",
+    "all_deadlines_in_read"
+   ],
+   "name": "read_invalidation",
+   "sites": [
+    {
+     "new": "49c70600000000",
+     "old": "49c70602000000",
+     "va": "0x59f8762"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "ok_split_read",
+    "read_deadline",
+    "read_deadline_after_progress",
+    "all_deadlines_in_read",
+    "exchange_deadline_in_read"
+   ],
+   "name": "read_timer_fires_while_pending",
+   "sites": [
+    {
+     "new": "eb",
+     "old": "74",
+     "va": "0x59f855a"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "connect_error",
+    "connect_pending_then_ok",
+    "ok",
+    "ok_split_read",
+    "ok_empty_body",
+    "ok_lz4_body",
+    "write_error",
+    "read_io_error",
+    "read_eof",
+    "read_over_limit",
+    "decode_error",
+    "read_deadline",
+    "read_deadline_after_progress",
+    "all_deadlines_in_read",
+    "exchange_deadline_in_read",
+    "write_deadline"
+   ],
+   "name": "connect_seconds",
+   "sites": [
+    {
+     "new": "48b80000000000000840",
+     "old": "48b80000000000000040",
+     "va": "0x59f7c13"
+    }
+   ]
+  }
+ ],
+ "coverage": {
+  "0x59f73d0": {
+   "bytes": 9403,
+   "end": "0x59f988b",
+   "instructions": 1633,
+   "instructions_executed": 885
+  },
+  "0x5ab2e60": {
+   "bytes": 3053,
+   "end": "0x5ab3a4d",
+   "instructions": 588,
+   "instructions_executed": 339
+  },
+  "0x5ab4390": {
+   "bytes": 6077,
+   "end": "0x5ab5b4d",
+   "instructions": 1109,
+   "instructions_executed": 468
+  }
+ },
+ "entry": "0x59f73d0",
+ "real_functions": [
+  "0x477e5c0",
+  "0x477e7c0",
+  "0x477e950",
+  "0x477f040",
+  "0x477f750",
+  "0x477f8c0",
+  "0x5963a10",
+  "0x59f73d0",
+  "0x5a3bb10",
+  "0x5a419b0",
+  "0x5a423a0",
+  "0x5a44d30",
+  "0x5a462f0",
+  "0x5a466a0",
+  "0x5a47120",
+  "0x5a47700",
+  "0x5a47790",
+  "0x5a47a00",
+  "0x5a47f20",
+  "0x5a483f0",
+  "0x5a52490",
+  "0x5a59590",
+  "0x5aa9050",
+  "0x5ab2e60",
+  "0x5ab3a50",
+  "0x5ab4390",
+  "0x5ab5be0",
+  "0x5ab6ce0",
+  "0x5c84210",
+  "0x5cf1ce0"
+ ],
+ "scripted_boundaries": {
+  "direct": [
+   "0x4e40220",
+   "0x4ece230",
+   "0x4ece720",
+   "0x4ece740",
+   "0x4f13690",
+   "0x5860e10",
+   "0x5861230",
+   "0x5a3a2c0",
+   "0x5a3fbc0",
+   "0x5a41550",
+   "0x5a45960",
+   "0x5a50650",
+   "0x5a5b2e0",
+   "0x5ab25f0",
+   "0x5ab2680",
+   "0x5b26b00",
+   "0x5c842e0",
+   "0x5cdfa50",
+   "0x5cdfc90"
+  ],
+  "slots": {
+   "0x64df480": "0x6355830",
+   "0x64df4a0": "0x635de30",
+   "0x64df588": "0x635a7a0",
+   "0x64df598": "0x6355900",
+   "0x64df6e8": "0x141e3a0",
+   "0x64dfe40": "0x5ceafd0",
+   "0x64e0178": "0x5ce9840",
+   "0x64e0848": "0x5cf2b50",
+   "0x64e0f70": "0x15ed960",
+   "0x64e1358": "0x5ce94c0",
+   "0x64e7798": "0x47855c0",
+   "0x64e77a0": "0x477e950",
+   "0x64e77a8": "0x477f040"
+  },
+  "terminal": {
+   "0x1456ae0": "client error formatted by the exchange",
+   "0x4fae2f0": "decoded response (slot 0x64ebb80)",
+   "0x5a411d0": "exchange deadline: drop of the timed inner future",
+   "0x5aa86a0": "exchange-level error (slot 0x64ebf90)"
+  }
+ },
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "vectors_sha256": "82195f46286acb2ab1b97e538e1fa6933a548cccf4ed33e7d5fd5125156d1de4"
+}

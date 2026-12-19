@@ -1,0 +1,33 @@
+$ python3 research/work-items/RE-012-i3911-client-read-replay/verify.py --self-test
+control read_limit                     changed 7/17 cases
+control read_seconds                   changed 13/17 cases
+control decode_mode                    changed 6/17 cases
+control read_invalidation              changed 7/17 cases
+control read_timer_fires_while_pending changed 5/17 cases
+control connect_seconds                changed 16/17 cases
+0x59f73d0 executed 885/1633 instructions
+0x5ab4390 executed 468/1109 instructions
+0x5ab2e60 executed 339/588 instructions
+cases=17 controls=6 vectors_sha256=82195f46286acb2ab1b97e538e1fa6933a548cccf4ed33e7d5fd5125156d1de4
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features --lib read_replay_115
+test tcp::client::read_replay_115::client_request_matches_the_115_exchange_replay ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 157 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tcp-client --lib read_replay_115
+test tcp::client::read_replay_115::client_request_matches_the_115_exchange_replay ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 93 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tcp-client,channels --lib read_replay_115
+test tcp::client::read_replay_115::client_request_matches_the_115_exchange_replay ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 105 filtered out; finished in 0.00s
+# vector and reconstruction mutations (each must fail the test; files restored)
+mutation fails the test: vector_decode_limit
+mutation fails the test: vector_invalidated_flag
+mutation fails the test: vector_read_requested
+mutation fails the test: vector_alert_text
+mutation fails the test: write_seconds
+mutation fails the test: read_limit
+mutation fails the test: read_seconds
+mutation fails the test: read_invalidation
+mutation fails the test: decode_mode
+mutation fails the test: read_label
+mutation fails the test: timed_header
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 93 filtered out; finished in 0.00s
