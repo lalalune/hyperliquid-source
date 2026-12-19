@@ -29,6 +29,10 @@ FUNCS = [
 ]
 NAMES = dict([(SEARCH, "16binary_search_by"), (FOLD, "Iterator$GT$8try_fold"), (TREE, "11search_tree"),
               (SEARCH24, "16binary_search_by")])
+# SEARCH and SEARCH24 share a symbol name once the hash is stripped, so the name alone cannot tell the u64 ring
+# search (272 B) from the search over 24-byte entries (284 B). build() also requires each probe callee to have the
+# target callee's FDE size, and the two leaf callees not compared as windows here to equal the target bytes.
+LEAVES = (TREE, SEARCH24)
 
 
 def section(data, secs, name):
@@ -57,9 +61,11 @@ def target():
             require(body[off] == 0xe8 and f["start"] + off + 5 + struct.unpack_from("<i", body, off + 1)[0] == dest,
                     "target call")
         out.append((body, fde))
-    for va in (TREE, SEARCH24):
-        require(len([r for r in fdes if r["start"] == va]) == 1, "callee FDE")
-    return out
+    callees = dict((f["start"], body) for f, (body, _) in zip(FUNCS, out))
+    for va in LEAVES:
+        fde, = [r for r in fdes if r["start"] == va]
+        callees[va] = text_bytes(data, secs, va, fde["end"] - fde["start"])
+    return out, callees
 
 
 def stable(name):
@@ -89,7 +95,7 @@ def symbols(data, secs):
     return out
 
 
-def build(path):
+def build(path, callees):
     subprocess.run(CARGO + ["--manifest-path", str(HERE / "probe/Cargo.toml"), "--target-dir", str(path)],
                    check=True, capture_output=True)
     data = (path / "release/nonce_probe").read_bytes()
@@ -108,12 +114,16 @@ def build(path):
             require(body[off] == 0xe8, "call opcode")
             callee = va + off + 5 + struct.unpack_from("<i", body, off + 1)[0]
             require(NAMES[dest] in syms[callee][0], "callee kind")
+            require(syms[callee][1] == len(callees[dest]), "callee size")
+            if dest in LEAVES:
+                require(text_bytes(data, secs, callee, syms[callee][1]) == callees[dest], "callee bytes")
             mine.setdefault(dest, callee)
             require(mine[dest] == callee, "callee identity")
             frows.append(dict(offset=off + 1, width=4, type=4, addend=-4, symbol=stable(syms[callee][0]),
-                              target_va=hex(dest)))
+                              target_va=hex(dest), callee_size=syms[callee][1]))
         bodies.append(body)
         rows.append(frows)
+    require(len(set(mine.values())) == len(mine) and mine[SEARCH] != mine[SEARCH24], "distinct callees")
     return bodies, rows
 
 
@@ -121,11 +131,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    captured = target()
+    captured, callees = target()
     (ROOT / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
-        bodies, rows = build(Path(tmp) / "first")
-        second, rows2 = build(Path(tmp) / "second")
+        bodies, rows = build(Path(tmp) / "first", callees)
+        second, rows2 = build(Path(tmp) / "second", callees)
         require(bodies == second and [[r["offset"] for r in x] for x in rows] ==
                 [[r["offset"] for r in x] for x in rows2], "build drift")
     layout = dict((f["name"], [struct.unpack_from("<i", body, r["offset"])[0] for r in frows])

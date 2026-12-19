@@ -60,6 +60,9 @@ class NonceCheckIdentity115Tests(unittest.TestCase):
         records = json.loads((PACKET / "records.json").read_text())
         self.assertEqual([[r["target_va"] for r in w["relocations"]] for w in records["windows"]],
                          [["0x4551530", "0x450c430"], [], ["0x35bd8a0", "0x4555f40", "0x35bd8a0", "0x4555f40"]])
+        # The stripped symbol names of the two binary_search_by callees are equal; the probe callee sizes are not.
+        self.assertEqual([[r["callee_size"] for r in w["relocations"]] for w in records["windows"]],
+                         [[272, 812], [], [146, 284, 146, 284]])
 
 
 if __name__ == "__main__":
