@@ -203,6 +203,59 @@ def main():
     check(node_order(head) == ["n%d" % i for i in range(depth - 1, -1, -1)],
           "5000-deep child chain innermost first")
 
+    # Exact Node shapes, validated before any hook runs: a
+    # subclass/duck node, missing/extra slot, non-string name or
+    # non-callable live hook refuses, and a malformed later
+    # sibling leaves the earlier hook uncalled.
+    class SubNode(Node):
+        pass
+
+    class Duck:
+        name, hook, child, next = "duck", None, None, None
+
+    class S(str):
+        pass
+
+    expect_raises(lambda: destroy_chain(SubNode("s")),
+                  "Node subclass refused")
+    expect_raises(lambda: destroy_chain(Duck()), "duck node refused")
+    missing = Node("m")
+    del missing.child
+    expect_raises(lambda: destroy_chain(missing),
+                  "missing slot refused")
+    extra = Node("e")
+    extra.extra = 1
+    expect_raises(lambda: destroy_chain(extra), "extra slot refused")
+    expect_raises(lambda: destroy_chain(Node(S("s"))),
+                  "str-subclass name refused")
+    expect_raises(lambda: destroy_chain(Node("s", hook="hook")),
+                  "string hook refused")
+    expect_raises(lambda: destroy_chain(Node("s", hook=0x1234)),
+                  "live qword hook refused")
+    early_calls = []
+    bad_sibling = Node(
+        "a", hook=lambda *a: early_calls.append(a),
+        next_=Node("b", hook="hook"))
+    expect_raises(lambda: destroy_chain(bad_sibling),
+                  "malformed sibling refused")
+    check(early_calls == [], "refused sibling calls no earlier hook")
+    # Slots are snapshotted: a hook mutating its sibling cannot
+    # respell the sibling's name or replace its hook.
+    original_calls, replaced_calls = [], []
+    sibling = Node("b", hook=lambda *a: original_calls.append(a))
+
+    def mutating_hook(*_args):
+        sibling.name = "changed"
+        sibling.hook = lambda *a: replaced_calls.append(a)
+
+    events = destroy_chain(Node("a", hook=mutating_hook,
+                                next_=sibling))
+    check(events == [("hook", "a", 3), ("node", "a", 0x48),
+                     ("hook", "b", 3), ("node", "b", 0x48)],
+          "snapshot name/hook survive sibling mutation")
+    check(len(original_calls) == 1 and replaced_calls == [],
+          "original sibling hook runs, replacement does not")
+
     print("%d checks pass" % CHECKS[0])
 
 
