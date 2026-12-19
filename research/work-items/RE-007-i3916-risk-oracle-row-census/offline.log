@@ -1,0 +1,24 @@
+Python 3.12.3
+capstone 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+pairing violations: 0
+110:other sites=1 functions=1
+272:other sites=1 functions=1
+335:other sites=1 functions=1
+433:+0x20 sites=64 functions=59
+433:unresolved sites=1 functions=1
+438:+0x0 sites=19 functions=16
+timed-price calls: 7
+closure 0x44859a0 perp fill (cl_trait.rs:287): 667 functions, 224 register calls not followed; timed lookup not reached, timed callers 0, +0x20 readers [0x3beb700 0x3beb980 0x4472010], +0x0 readers []
+closure 0x447fe90 maker step (clearinghouse.rs:1224): 585 functions, 175 register calls not followed; timed lookup not reached, timed callers 0, +0x20 readers [0x3beb700 0x3beb980 0x447fe90], +0x0 readers []
+closure 0x4472010 post-charge margin (clearinghouse.rs:1545): 648 functions, 218 register calls not followed; timed lookup not reached, timed callers 0, +0x20 readers [0x3beb700 0x3beb980 0x4472010], +0x0 readers []
+closure 0x4473d10 margin and liquidation (clearinghouse.rs:214): 781 functions, 373 register calls not followed; timed lookup not reached, timed callers 0, +0x20 readers [0x3beb700 0x3beb980 0x3db8470 0x4473d10 0x44dcf80], +0x0 readers []
+closure 0x446c200 clearinghouse.rs:1832 (auto-deleveraging by its strings): 992 functions, 537 register calls not followed; timed lookup not reached, timed callers 0, +0x20 readers [0x3beb700 0x3beb980 0x446b840 0x446c200 0x4472010], +0x0 readers []
+closure 0x3c0c8b0 spot fill settlement: 671 functions, 280 register calls not followed; timed lookup not reached, timed callers 0, +0x20 readers [], +0x0 readers []
+closure 0x3c0e500 spot (cl_trait.rs:717): 666 functions, 262 register calls not followed; timed lookup not reached, timed callers 0, +0x20 readers [], +0x0 readers []
+census.tsv: equal
+mutation 433 read disp +0x20 -> +0x28 at 0x22e58b5: detected
+mutation 438 Location -> 433 at 0x448959f: detected
+mutation GOT 0x64e6d20 -> 0x38bb170, closure of 0x4472010: detected
+self-test: ok
+verify: ok
