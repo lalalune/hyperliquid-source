@@ -16,6 +16,9 @@ keys! { BridgeValidator(Hash32); OutcomeDeployer(User); L1TxHash(Hash32); ColdHa
 #[derive(De)] pub struct FirewallEntry { pub name: String, pub allowed: bool }
 
 #[derive(De)] #[serde(untagged)] pub enum Either<T> { A(T), B(u64) }
+/// Stand-in value for maps keyed by the uninhabited NoVoter: the node never decodes the value,
+/// so only its layout (12 bytes, align 4) shows in the compiled readers.
+#[derive(De)] pub struct Unobserved12(pub [u32; 3]);
 fn rmp<T: de::DeserializeOwned>(b: &[u8]) { use_it::<T>(b); }
 fn json<T: de::DeserializeOwned>(b: &[u8]) {
     let s = std::str::from_utf8(b).unwrap();
@@ -24,6 +27,7 @@ fn json<T: de::DeserializeOwned>(b: &[u8]) {
 fn pair<K: Ord + de::DeserializeOwned, V: de::DeserializeOwned>(b: &[u8]) { rmp::<L1Map<K, V>>(b); json::<L1Map<K, V>>(b); }
 fn content<K: Ord + de::DeserializeOwned, V: de::DeserializeOwned>(b: &[u8]) { rmp::<Either<L1Map<K, V>>>(b); json::<Either<L1Map<K, V>>>(b); }
 pub fn run(b: &[u8]) {
+    json::<L1Map<NoVoter, Unobserved12>>(b);
     json::<L1Map<u64, UniqueKeyState<(), Validator, NoVoter, Signature>>>(b); rmp::<L1Map<u64, UniqueKeyState<(), Validator, NoVoter, Signature>>>(b);
     json::<L1Map<UserNonce, UniqueKeyState<UserUsd, Validator, CValidator, ()>>>(b); rmp::<L1Map<UserNonce, UniqueKeyState<UserUsd, Validator, CValidator, ()>>>(b);
     json::<L1Map<Round, UniqueKeyState<AbciDigest, CValidator, Validator, Signature>>>(b); rmp::<L1Map<Round, UniqueKeyState<AbciDigest, CValidator, Validator, Signature>>>(b);
