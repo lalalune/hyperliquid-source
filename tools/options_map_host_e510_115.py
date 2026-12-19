@@ -221,6 +221,15 @@ def configure_host(name, opts, obj, caller_map,
         status, out_name, caller_map = id_configure_helper(
             name, "", caller_map, default_name)
         return status, out_name, caller_map, NULL_OBJECT
+    # The object is the documented 4-field shape: extra keys hid
+    # beside it and a dict subclass spelled the id/name the gate
+    # trusts, so refuse before the id helper runs. The empty-name
+    # and null-object arms above never read the object.
+    if type(obj) is not dict or any(
+            type(key) is not str for key in obj) or not (
+            set(obj) <= {"id", "name", "nickname",
+                         "slot16_override"}):
+        raise ValueError("obj carries undocumented keys")
     status, out_name, caller_map = id_configure_helper(
         name, obj["id"], caller_map, default_name)
     if status != OK:
