@@ -29,8 +29,10 @@ research/work-items/RE-001-msgpack-write-str-cf5d0-115/):
 - Append protocol: before every store of n bytes (n is 1, 2 or
   4 for the header pieces, the full string length for the
   payload) the routine compares the remaining capacity
-  (capacity - length) with n; when remaining < n it calls the
-  growth routine 0x5963a10 with (descriptor, current length,
+  (capacity - length, a qword subtraction compared unsigned:
+  je at 0x57cf5f0/0x57cf61a/0x57cf633/0x57cf654/0x57cf692, jbe at
+  0x57cf677/0x57cf6b1, ja at 0x57cf6cc) with n; when remaining < n
+  it calls the growth routine 0x5963a10 with (descriptor, current length,
   additional = n, rcx = 1, r8 = 1), reloads the data pointer
   and length, and stores without re-checking. The payload is a
   single memcpy through GOT slot 0x64df508
@@ -93,6 +95,16 @@ def header_bytes(length):
     if len32 < 0x10000:
         return b"\xda" + len32.to_bytes(2, "big")
     return b"\xdb" + len32.to_bytes(4, "big")
+
+
+class OutsideAllocation(ValueError):
+    """A store the routine makes past the modeled allocation.
+
+    When the descriptor length exceeds its capacity the unsigned
+    remaining capacity wraps to a huge qword, so the routine does
+    not grow and stores at data + length, outside the allocation.
+    The model keeps that no-growth decision but refuses the store
+    instead of placing bytes at a guessed offset."""
 
 
 class Buffer:
@@ -163,7 +175,9 @@ def write_str(buf, payload, grow):
     header = header_bytes(full_length)
 
     def ensure(n):
-        if buf.capacity - buf.length < n:
+        # remaining = capacity - length as a wrapped qword, compared
+        # unsigned: length > capacity never grows.
+        if (buf.capacity - buf.length) & MASK64 < n:
             buf.grow_requests.append((buf.length, n))
             grow(buf.length, n)
             # The routine reloads the descriptor after growth;
@@ -171,10 +185,16 @@ def write_str(buf, payload, grow):
             buf.capacity = _qword(buf.capacity, "capacity")
             buf.length = _qword(buf.length, "length")
 
+    def put(start, chunk):
+        if start + len(chunk) > len(buf.data):
+            raise OutsideAllocation(
+                "store of %d bytes at offset %#x outside %d-byte "
+                "allocation" % (len(chunk), start, len(buf.data)))
+        buf.data[start:start + len(chunk)] = chunk
+
     def store(chunk):
         ensure(len(chunk))
-        start = buf.length
-        buf.data[start:start + len(chunk)] = chunk
+        put(buf.length, chunk)
         buf.length = (buf.length + len(chunk)) & MASK64
 
     # Header: the first byte is stored alone; the length bytes
@@ -188,7 +208,6 @@ def write_str(buf, payload, grow):
     # a single memcpy; a zero-length payload skips both.
     if full_length:
         ensure(full_length)
-        start = buf.length
-        buf.data[start:start + full_length] = payload
+        put(buf.length, payload)
         buf.length = (buf.length + full_length) & MASK64
     return RETURN_PAIR
