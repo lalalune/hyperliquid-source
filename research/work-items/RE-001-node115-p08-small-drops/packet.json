@@ -23,7 +23,8 @@
   "S5628d20": "a word, then a Box of a 0x4e38-byte value dropped by 0x563e6b0, an Arc and a value dropped by 0x56324b0 (layout stand-in)",
   "IPD72": "an in-place-collect guard (ptr, len, source capacity) over 72-byte items dropped by 0x5951ca0 (layout stand-in)",
   "S5b1f550": "two words, then an Option<vec::IntoIter<(u64, String)>> and an Option of a String-or-empty enum (layout stand-in)",
-  "W51c8640": "an Option of a value whose Drop impl is 0x51c3960 (the rolling record writer: last flush), holding at +0xb0 a three-variant enum of Vec of 0xe8-byte rows with a byte buffer at +0x90 (layout stand-in)"
+  "W51c8640": "an Option of a value whose Drop impl is 0x51c3960 (the rolling record writer: last flush), holding at +0xb0 a three-variant enum of Vec of 0xe8-byte rows with a byte buffer at +0x90 (layout stand-in)",
+  "E5b0df60": "an Option of an Option of a four-variant enum: four Strings at +0/+0x20/+0x40/+0x58 (capacity niche at +0), or two Strings at +8/+0x20 and two values dropped by 0x5242f10 (a BTreeMap drop) at +0x40/+0x58, or two empty variants (layout stand-in)"
  },
  "components": {
   "5958a60": "assets",
@@ -36,6 +37,7 @@
   "5638ef0": "evm",
   "5b1f550": "exchange",
   "230c2b0": "exchange",
-  "51c8640": "node-runtime"
+  "51c8640": "node-runtime",
+  "5b0df60": "abci"
  }
 }

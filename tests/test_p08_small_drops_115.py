@@ -13,8 +13,8 @@ class P08SmallDrops(unittest.TestCase):
         r = subprocess.run([sys.executable, "-B", str(PACKET / "tools/packet.py"), str(PACKET), "--check"],
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("check: 18 functions, 2470 bytes, 2167 raw-equal", r.stdout)
-        self.assertIn(", 0 differences outside 96 relocation fields", r.stdout)
+        self.assertIn("check: 19 functions, 2717 bytes, 2378 raw-equal", r.stdout)
+        self.assertIn(", 0 differences outside 107 relocation fields", r.stdout)
 
     def test_manifest(self):
         r = subprocess.run(["sha256sum", "-c", "--quiet", "MANIFEST.sha256"], cwd=PACKET, capture_output=True, text=True)

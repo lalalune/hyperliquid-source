@@ -1211,6 +1211,169 @@
    ]
   },
   {
+   "id": "node115-p08-small-drops-5b0df60",
+   "start": 95477600,
+   "end": 95477847,
+   "instance": "an Option of an Option of a four-variant enum: four Strings at +0/+0x20/+0x40/+0x58 (capacity niche at +0), or two Strings at +8/+0x20 and two values dropped by 0x5242f10 (a BTreeMap drop) at +0x40/+0x58, or two empty variants (layout stand-in)",
+   "probe_symbol": "core::ptr::drop_in_place<core::option::Option<core::option::Option<app::E5b0df60>>>",
+   "same_code": [
+    "core::ptr::drop_in_place<core::option::Option<core::option::Option<app::E5b0df60>>>"
+   ],
+   "symbol": "_ZN4core3ptr90drop_in_place$LT$core..option..Option$LT$core..option..Option$LT$app..E5b0df60$GT$$GT$$GT$17hd84c44d4667ba2b3E",
+   "source_offset": 1681,
+   "source_body_sha256": "c83bd45b23f2c8555ea56bae6eb3540ccdb09256d075e7797b764655c24aabe0",
+   "relocations": [
+    {
+     "offset": 66,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 87,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 108,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 136,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 165,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 186,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 195,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 214,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 229,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 237,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 243,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 66,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 87,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 108,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 136,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 165,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 186,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 195,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_5242f10; destination 0x5242f10 is that address",
+     "symbol": "n115_5242f10",
+     "field_target": 86257424,
+     "named": 86257424
+    },
+    {
+     "offset": 214,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_5242f10; destination 0x5242f10 is that address",
+     "symbol": "n115_5242f10",
+     "field_target": 86257424,
+     "named": 86257424
+    },
+    {
+     "offset": 229,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_5242f10; destination 0x5242f10 is that address",
+     "symbol": "n115_5242f10",
+     "field_target": 86257424,
+     "named": 86257424
+    },
+    {
+     "offset": 237,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 243,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
    "id": "node115-p08-small-drops-5b0e280",
    "start": 95478400,
    "end": 95478536,
@@ -1220,7 +1383,7 @@
     "core::ptr::drop_in_place<app::S5b0e280>"
    ],
    "symbol": "_ZN4core3ptr34drop_in_place$LT$app..S5b0e280$GT$17hdff420efb9d17ee1E",
-   "source_offset": 1681,
+   "source_offset": 1928,
    "source_body_sha256": "0c2a67e2b8c61603b06b483c1e8e5f0a928a4a6fe2cdd980671c58f9c2e4942a",
    "relocations": [
     {
@@ -1318,7 +1481,7 @@
     "core::ptr::drop_in_place<app::S5b134c0>"
    ],
    "symbol": "_ZN4core3ptr34drop_in_place$LT$app..S5b134c0$GT$17ha49b8ae048453e9fE",
-   "source_offset": 1817,
+   "source_offset": 2064,
    "source_body_sha256": "c8d8cfc4d21d7b6fcb4dd8d3b6b7acf291e6b7831abac11fdd49f893c3005ac8",
    "relocations": [
     {
@@ -1417,7 +1580,7 @@
     "core::ptr::drop_in_place<app::S5b1f550>"
    ],
    "symbol": "_ZN4core3ptr34drop_in_place$LT$app..S5b1f550$GT$17hc6e2f65aad1561d5E",
-   "source_offset": 1974,
+   "source_offset": 2221,
    "source_body_sha256": "13a5f94e28777000f42288454cd2f5dd74e609205b60629ca937dc118ead434a",
    "relocations": [
     {
@@ -1473,7 +1636,7 @@
     "core::ptr::drop_in_place<app::S5bcf010>"
    ],
    "symbol": "_ZN4core3ptr34drop_in_place$LT$app..S5bcf010$GT$17hba07066b9417e5a8E",
-   "source_offset": 2145,
+   "source_offset": 2392,
    "source_body_sha256": "fb18932c59d035c993761ddc101a1fcabfa20d4ebc6cd6ec28580cb69c9e3b80",
    "relocations": [
     {
@@ -1542,7 +1705,7 @@
     "core::ptr::drop_in_place<app::S5bcf010>"
    ],
    "symbol": "_ZN4core3ptr34drop_in_place$LT$app..S5bcf010$GT$17hba07066b9417e5a8E",
-   "source_offset": 2145,
+   "source_offset": 2392,
    "source_body_sha256": "fb18932c59d035c993761ddc101a1fcabfa20d4ebc6cd6ec28580cb69c9e3b80",
    "relocations": [
     {

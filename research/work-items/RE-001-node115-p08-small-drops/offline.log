@@ -1,10 +1,10 @@
 $ bash build.sh SCRATCH
 14
 $ python3 -B tools/packet.py PACKET --write --objects SCRATCH/objects --lib SYSROOT/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcore-120cbae4e86ec454.rlib
-objects 14 functions 407; free FDEs 7382; hits 18 / 2470 B ; no contradicted reference 8 / 1037 B ; every reference equal 6 / 761 B
-wrote 18 windows; matched but not taken: []
+objects 14 functions 411; free FDEs 7359; hits 19 / 2717 B ; no contradicted reference 8 / 1037 B ; every reference equal 6 / 761 B
+wrote 19 windows; matched but not taken: []
 $ python3 -B tools/packet.py PACKET --rebuild --objects SCRATCH/objects
-rebuild: all 16 distinct compiled bodies reproduced
+rebuild: all 17 distinct compiled bodies reproduced
 $ python3 -B tools/packet.py PACKET --check
     1 functions     98 bytes  InPlaceDrop of 72-byte items (String at +0, 48 bytes plain data)
     1 functions    132 bytes  InPlaceDrop of 72-byte items dropped by 0x5951ca0 (layout stand-in)
@@ -18,10 +18,11 @@ $ python3 -B tools/packet.py PACKET --check
     1 functions    157 bytes  a word and a u64-tagged Option of a two-variant enum of Arcs released through 0x5a8d7c0, 0x5a8b3e0 and 0x5a8e7c0 (layout stand-in)
     1 functions    169 bytes  a word, then a Box of a 0x4e38-byte value dropped by 0x563e6b0, an Arc and a value dropped by 0x56324b0 (layout stand-in)
     1 functions    194 bytes  an Option of a value whose Drop impl is 0x51c3960 (the rolling record writer: last flush), holding at +0xb0 a three-variant enum of Vec of 0xe8-byte rows with a byte buffer at +0x90 (layout stand-in)
+    1 functions    247 bytes  an Option of an Option of a four-variant enum: four Strings at +0/+0x20/+0x40/+0x58 (capacity niche at +0), or two Strings at +8/+0x20 and two values dropped by 0x5242f10 (a BTreeMap drop) at +0x40/+0x58, or two empty variants (layout stand-in)
     1 functions    119 bytes  an Option<Arc<_>> released through 0x5bde820 and, at +0, a hashbrown table of 64-byte Copy entries (layout stand-in)
     1 functions    136 bytes  an Option<Vec<16-byte items>> and two Option values dropped by 0x5b1b100 (layout stand-in)
     1 functions    172 bytes  an in-place-collect guard (ptr, len, source capacity) over 72-byte items dropped by 0x5951ca0 (layout stand-in)
     2 functions    327 bytes  two words, then an Option<vec::IntoIter<(u64, String)>> and an Option of a String-or-empty enum (layout stand-in)
-check: 18 functions, 2470 bytes, 2167 raw-equal, 0 differences outside 96 relocation fields
-operands: {'equal': 53, 'stand-in': 43} ; controls: 134 one-bit changes and 18 one-byte shifts rejected
+check: 19 functions, 2717 bytes, 2378 raw-equal, 0 differences outside 107 relocation fields
+operands: {'equal': 61, 'stand-in': 46} ; controls: 145 one-bit changes and 19 one-byte shifts rejected
 $ overlaps.py (node115 overlapping windows, empty = none)
