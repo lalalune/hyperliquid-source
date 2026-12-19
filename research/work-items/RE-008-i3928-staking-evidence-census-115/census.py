@@ -15,7 +15,7 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 KIND = r"(?:struct|tuple struct|enum|struct variant|tuple variant|variant|unit struct) "
 ACTION = re.compile(KIND + r"(?:CValidatorAction|CSignerAction|ValidatorL1VoteAction|TokenDelegateAction|CDeposit\w*|CWithdraw\w*Action|LinkStaking\w*Action|GovVote\w*|GovPropose\w*)\b")
 STATE = re.compile(KIND + r"(?:CStaking|Staking|StakingLink|CStakingPtc|CValidator(?:Profile|Stakes|State|Delegations|TotalDelegated|ChangeProfile)"
-                   r"|Validator(?:State|Profile|Config|ProfilesEpoch|L1VoteTracker|L1StreamTracker)|Epoch(?:Tracker|State|States|Values|Delegation|Vote)"
+                   r"|Validator(?:State|Profile|ProfilesEpoch|L1VoteTracker|L1StreamTracker)|Epoch(?:Tracker|State|States|Values|Delegation|Vote)"
                    r"|PendingWithdrawals|Delegations|L1VoteStakes|RetiredSigner|Proposal|Vote|VoteWeight|WeiNonce|TreasuryStakerConfig)(?: |$)")
 PATH = re.compile(r"l1/src/(?:staking\.rs|c_staking/.*)$")
 
