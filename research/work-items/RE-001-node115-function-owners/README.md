@@ -296,6 +296,8 @@ begin with the new one.
   field names user_to_main_agent, user_to_extra_agents and agent_to_user (agent_tracker.rs, l1-shared scope); see l1-shared-lead-moves.log.
   And the spot tick-size helper 0x3be2a50 goes from l1-shared to assets: its own panic Locations are l1/src/spot_meta.rs:590, :119
   and :1055, and research/components.json gives l1/spot_meta.rs to assets. The owner table had it as a registered-claim lead.
+  Eight retain predicates of RE-001-i3917-bridge-retain-predicates (drop_listed_rows) go from l1-shared to orderbook: each is
+  called only from orderbook Book user map filter bodies (that packet, callers.log).
 
 - transport-lead review (issue #3911, 2026-12-17) moved 6 windows.
   The three `ClientBlocksError` impls `0x2e464f0` (bincode decode; it loads the enum name), `0x5a2d540` (Debug; variant names `PeerOnlyRequest`,
