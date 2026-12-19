@@ -1,0 +1,68 @@
+$ python3 research/work-items/RE-011-i3917-bridge-force-epoch/verify.py
+binding ok: 0x239905a mode=[Exchange+0xb9a] -> 0x2399113 [0x64e50e8]=0x36c93c0(Exchange+0x3f08) -> 0x1a2 -> 0x239912c [0x64e50f0]=0x36c8780 -> rax==1 -> 0x239914e 0x3688f90(Exchange+0xc90, rdx)
+weights ok: 0x36ca2b8 -> 0x36c7f70; 0x36c8159 -> 0x3bcb550; 0x3bcb590 -> 0x3dd9480; 0x3dd95e1 -> 0x4351de0
+emulated 0x2399040 on 10 cases: 6 succeed, 5 open a round, 1 drop its error
+mutant invert-0x2399123 killed
+mutant invert-0x2399139 killed
+mutant invert-0x239915a killed
+mutant success-byte-0x2399132 killed
+4/4 mutants killed
+oracle.tsv matches
+$ cd src/hl-node && cargo +1.95.0 test --offline --locked --test force_epoch
+running 2 tests
+test without_a_selected_snapshot_any_request_publishes_the_next_epoch ... ok
+test cold_keys_force_an_epoch_that_votes_at_once_and_opens_its_round ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+$ cd src/hl-node && cargo +1.95.0 test --offline --locked --lib -- force_epoch begin_block_round a_published_snapshot
+running 4 tests
+test l1_validators::begin_block_round::begin_block_returns_the_newest_epoch_only_when_it_publishes ... ok
+test l1_validators::begin_block_round::newest_epoch_replays_the_interpreted_0x36c8780 ... ok
+test force_epoch::tests::the_end_of_arm_9_replays_the_interpreted_0x2399040 ... ok
+test block_actions::tests::a_published_snapshot_opens_the_bridge_round_of_its_epoch ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 178 filtered out; finished in 0.02s
+$ cd src/action-dispatch && cargo +1.95.0 test --offline --locked --test handler_admission force_epoch
+running 5 tests
+test force_epoch::missing_selected_snapshot_uses_next_and_skips_the_submitted_words ... ok
+test force_epoch::a_following_digest_vote_uses_the_new_snapshot ... ok
+test force_epoch::capped_duration_and_publication_failure_do_not_commit_a_selection ... ok
+test force_epoch::guard_order_and_repeated_key_authentication_precede_strict_quorum ... ok
+test force_epoch::public_agent_messages_and_both_parities_are_bound_to_epoch_nonce_and_mode ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 109 filtered out; finished in 0.03s
+# full suites (summed test result lines)
+src/hl-node: cargo +1.95.0 test --offline --locked: 477 passed, 0 failed (67 binaries)
+src/action-dispatch: cargo +1.95.0 test --offline --locked: 315 passed, 0 failed (42 binaries)
+# Rust mutation: weight by count (stake() = 1)
+test without_a_selected_snapshot_any_request_publishes_the_next_epoch ... ok
+test cold_keys_force_an_epoch_that_votes_at_once_and_opens_its_round ... FAILED
+thread 'cold_keys_force_an_epoch_that_votes_at_once_and_opens_its_round' panicked at tests/force_epoch.rs:206:5:
+  left: [Rejected(157), Rejected(43)]
+ right: [Applied, Applied]
+test force_epoch::tests::the_end_of_arm_9_replays_the_interpreted_0x2399040 ... ok
+# Rust mutation: weight by the first delegation only
+test without_a_selected_snapshot_any_request_publishes_the_next_epoch ... ok
+test cold_keys_force_an_epoch_that_votes_at_once_and_opens_its_round ... FAILED
+thread 'cold_keys_force_an_epoch_that_votes_at_once_and_opens_its_round' panicked at tests/force_epoch.rs:206:5:
+  left: [Rejected(157), Rejected(43)]
+ right: [Applied, Applied]
+test force_epoch::tests::the_end_of_arm_9_replays_the_interpreted_0x2399040 ... ok
+# Rust mutation: no round after success
+test without_a_selected_snapshot_any_request_publishes_the_next_epoch ... FAILED
+test cold_keys_force_an_epoch_that_votes_at_once_and_opens_its_round ... FAILED
+thread 'without_a_selected_snapshot_any_request_publishes_the_next_epoch' panicked at tests/force_epoch.rs:241:5:
+  left: []
+ right: [1]
+thread 'cold_keys_force_an_epoch_that_votes_at_once_and_opens_its_round' panicked at tests/force_epoch.rs:208:5:
+  left:
+ right:
+test force_epoch::tests::the_end_of_arm_9_replays_the_interpreted_0x2399040 ... FAILED
+thread 'force_epoch::tests::the_end_of_arm_9_replays_the_interpreted_0x2399040' panicked at src/force_epoch.rs:136:21:
+  left: None
+ right: Some(SignatureRound { decided: false, signatures: {} })
+# Rust mutation: mainnet mode byte (3) for every chain
+test without_a_selected_snapshot_any_request_publishes_the_next_epoch ... ok
+test cold_keys_force_an_epoch_that_votes_at_once_and_opens_its_round ... FAILED
+thread 'cold_keys_force_an_epoch_that_votes_at_once_and_opens_its_round' panicked at tests/force_epoch.rs:185:5:
+  left: [Rejected(302), Rejected(302), Rejected(152), Rejected(340), Rejected(156), Rejected(302)]
+ right: [Rejected(157), Rejected(302), Rejected(152), Rejected(340), Rejected(156), Rejected(157)]
+test force_epoch::tests::the_end_of_arm_9_replays_the_interpreted_0x2399040 ... ok
+force_epoch.rs restored

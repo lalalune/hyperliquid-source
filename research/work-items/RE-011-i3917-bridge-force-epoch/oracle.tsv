@@ -1,0 +1,11 @@
+case	arm	mode	handler	newest	reply	result	error	round	dropped	trace
+ok-some-open	ring	2	ok	9	0x1a2	0xe	-	9	-	handler newest round 9
+ok-some-open-mainnet	ring	3	ok	72623859790382856	0x1a2	0xe	-	72623859790382856	-	handler newest round 72623859790382856
+ok-some-already-open	ring	2	ok	9	0x9e	0xe	-	9	0x9e	handler newest round 9 drop 0x9e
+ok-none	ring	0	ok	none	0x1a2	0xe	-	-	-	handler newest
+ok-tree	tree	1	ok	10	0x1a2	0xe	-	10	-	handler newest round 10
+ok-tree-empty	tree-empty	3	ok	0	0x1a2	0xe	-	0	-	handler newest round 0
+err-0x9c	ring	2	0x9c	9	0x1a2	0xf	0x9c	-	-	handler
+err-0x12e	ring	3	0x12e	9	0x1a2	0xf	0x12e	-	-	handler
+err-0x9d	tree	2	0x9d	9	0x1a2	0xf	0x9d	-	-	handler
+err-0x158	ring	0	0x158	none	0x9e	0xf	0x158	-	-	handler
