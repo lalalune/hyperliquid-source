@@ -79,6 +79,14 @@ fn filter_json(input: &JsonVal) -> Option<String> {
 fn server(input: &JsonVal, permits: usize) -> EvmRpcServer {
     let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
     backend.insert_block(block(HEAD, [0xee; 32]));
+    // The scan after the admission reads every block of the range in chunks of five and fails
+    // on a missing one (RE-011-i3922-get-logs-scan); these vectors stop before the scan, so the
+    // archive holds every block their ranges reach.
+    for n in (0..=1_100).chain(HEAD + 5..=HEAD + 6) {
+        let mut hash = [0xbb; 32];
+        hash[..8].copy_from_slice(&n.to_be_bytes());
+        backend.insert_block(block(n, hash));
+    }
     if let Some(JsonVal::Object(hashes)) = input.get_field("hashes") {
         for (hex, n) in hashes {
             let mut hash = [0u8; 32];
