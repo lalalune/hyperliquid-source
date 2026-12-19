@@ -138,6 +138,11 @@ def walk_chain(head, global_slot):
     node = head
     prev = global_slot
     for i in range(5):
+        # Exact nodes only: a Node subclass spells slot_id/next
+        # through properties, and a non-node crashes raw on the
+        # slot read instead of refusing.
+        if type(node) is not Node:
+            raise ValueError("chain node must be an exact Node")
         if i == 4 or not _slot_eq(node.slot_id, prev):
             return node
         prev = node.slot_id
@@ -147,7 +152,14 @@ def walk_chain(head, global_slot):
 
 def link_node(holder, byte_arg, flag):
     """Run the routine. Returns the new Node, or None on destroy."""
+    # Exact holder: a Holder subclass spells chain_head and the
+    # outcome fields, and can drop the freed/mutex/destroyed
+    # appends and the count store through properties.
+    if type(holder) is not Holder:
+        raise ValueError("holder must be an exact Holder")
     chain_node = walk_chain(holder.chain_head, holder.global_slot)
+    if not callable(chain_node.slot_fn):
+        raise ValueError("slot handler must be callable")
     out_pair = [None, None]
     aux = [None]
     chain_node.slot_fn(out_pair, chain_node, aux)
@@ -161,18 +173,33 @@ def link_node(holder, byte_arg, flag):
         holder.mutex_calls.append(("acquire_606ca40", MUTEX_OFFSET))
     else:
         holder.mutex_calls.append(("entry_60d5390", MUTEX_OFFSET))
+    # The c98 outcome is a bool: "false"/[0]/2 spelled it
+    # through truthiness and took the splice arm.
+    if type(holder.c98_nonzero) is not bool:
+        raise ValueError("c98_nonzero must be an exact bool")
     if not holder.c98_nonzero:
         if flag != 0:
             holder.mutex_calls.append(("release_60d52f0", MUTEX_OFFSET))
         holder.destroyed.append(node)
         return None
     if not _slot_eq(holder.slot480_value, holder.slot480_global):
+        if not callable(holder.slot480_fn):
+            raise ValueError("slot480 handler must be callable")
         node.f08 = holder.slot480_fn(holder)
+    elif type(holder.flag_17b2_zero) is not bool:
+        # Read only on this arm: truthiness spelled the zero
+        # flag and selected the +0x120 field.
+        raise ValueError("flag_17b2_zero must be an exact bool")
     elif holder.flag_17b2_zero:
         node.f08 = holder.obj68_120
     else:
         node.f08 = holder.obj68_108
     tail = holder.anchor_tail
+    # The splice writes through the tail: an exact Node only,
+    # a subclass can drop the f18/f20 stores, and a non-node
+    # crashes raw on them.
+    if type(tail) is not Node:
+        raise ValueError("anchor tail must be an exact Node")
     # Anchor address is stored as a qword.
     if (isinstance(holder.anchor_addr, int)
             and type(holder.anchor_addr) is not int):
