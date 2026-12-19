@@ -177,6 +177,64 @@ impl Hip3Schema {
     }
 }
 
+/// Field identifier of the HIP-3 `schema` record when it is read back, as the
+/// five #115 field visitors `0x2b949e0`, `0x2b94b40`, `0x443fe60`, `0x443ffc0`
+/// and `0x5469cd0` return it (packet
+/// `research/work-items/RE-007-i3920-hip3-schema-field-visitors`). Names are
+/// compared byte for byte and case-sensitively. `override_fee_recipient` is a
+/// second spelling of `fee_recipient`; the writer only emits `fee_recipient`.
+/// Every other name is `Ignored`: an unknown key does not fail the read.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum Hip3SchemaField {
+    Name = 0,
+    FullName = 1,
+    Deployer = 2,
+    OracleUpdater = 3,
+    FeeRecipient = 4,
+    AssetToOiCap = 5,
+    SubDeployers = 6,
+    Ignored = 7,
+}
+
+impl Hip3SchemaField {
+    /// The visitor body: dispatch on the length, then compare every byte.
+    pub fn from_name(name: &[u8]) -> Self {
+        match name {
+            b"name" => Self::Name,
+            b"full_name" => Self::FullName,
+            b"deployer" => Self::Deployer,
+            b"oracle_updater" => Self::OracleUpdater,
+            b"fee_recipient" | b"override_fee_recipient" => Self::FeeRecipient,
+            b"asset_to_oi_cap" => Self::AssetToOiCap,
+            b"sub_deployers" => Self::SubDeployers,
+            _ => Self::Ignored,
+        }
+    }
+
+    /// The two result bytes as a little-endian word: the Ok discriminant
+    /// (`0x00` in the JSON copies `0x2b949e0`/`0x443fe60`, `0x09` in the
+    /// MessagePack copies `0x2b94b40`/`0x443ffc0`/`0x5469cd0`), then the index.
+    /// The visitors have no error path.
+    pub const fn visitor_result_word(self, mode: FieldVisitorMode) -> u16 {
+        let ok = match mode {
+            FieldVisitorMode::Json => 0x00,
+            FieldVisitorMode::MessagePack => 0x09,
+        };
+        ok | ((self as u16) << 8)
+    }
+}
+
+/// Which deserializer a field visitor copy returns into. `MessagePack`: the
+/// caller of `0x2b94b40` is the rmp-serde `Hip3Schema` reader `0x1af49d0`.
+/// `Json` is inferred: the caller of `0x2b949e0` (`0x1f69af0`) reads the key
+/// as a string first and tests byte 0 against 1 for `Err`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FieldVisitorMode {
+    Json,
+    MessagePack,
+}
+
 /// `asset_to_oi_cap` as node #115 writes it: the map loop `0x2202220` emits an
 /// array header (`0x25e7c10`), never a map header, and each entry writer
 /// `0x22877f0` emits `0x92` followed by the key and the value, each an unsigned
