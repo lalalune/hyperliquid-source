@@ -126,6 +126,8 @@ SLEEP_LOCATION = (0x64c3bc8, 581, 17)
 
 
 def glob_dat_symbol(data, slot):
+    if type(data) is not bytes or type(slot) is not int:
+        raise ValueError('symbol lookup requires exact bytes data and int slot')
     from elf_index import sections
     secs = sections(data)
     dynsym = next(s for s in secs if s['name'] == '.dynsym')
@@ -142,6 +144,8 @@ def glob_dat_symbol(data, slot):
 
 
 def field_table(data, start, span=0x1b0):
+    if type(data) is not bytes or type(start) is not int or type(span) is not int:
+        raise ValueError('field table requires exact bytes data and int start/span')
     """(string va, length) pairs: lea rsi,[rip+x] then mov edx,len within 16 bytes."""
     code = read_va(data, start, span)
     out = []
@@ -156,6 +160,9 @@ def field_table(data, start, span=0x1b0):
 
 
 def census(data, calls, leas):
+    if type(data) is not bytes or type(calls) is not tuple or type(leas) is not tuple \
+            or any(type(t) is not int for t in calls + leas):
+        raise ValueError('census requires exact bytes data and tuples of int targets')
     """One pass over .text: direct calls to `calls` and RIP-relative lea to `leas`."""
     base, code = text(data)
     found = {t: [] for t in list(calls) + list(leas)}
@@ -175,6 +182,8 @@ def census(data, calls, leas):
 
 
 def location(data, va, rel):
+    if type(data) is not bytes or type(va) is not int or type(rel) is not dict:
+        raise ValueError('location lookup requires exact bytes data, int va and dict relocs')
     ptr = rel.get(va)
     length, line, col = struct.unpack('<QII', read_va(data, va + 8, 16))
     return read_va(data, ptr, length), line, col
@@ -265,6 +274,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
