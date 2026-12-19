@@ -157,7 +157,7 @@ class BinaryControls(unittest.TestCase):
                     evidence.checked_body(changed, digest)
 
     def test_changed_context_is_rejected(self):
-        section = {'name': '.text', 'type': 1, 'flags': 4, 'address': 0x1000,
+        section = {'name': '.text', 'type': 1, 'flags': 4, 'address': 0,
                    'offset': 0, 'size': 4}
         spec = (('test', 0x1000, '01020304'),)
         self.assertEqual(len(evidence.check_context(bytes.fromhex('01020304'), [section], spec)), 1)
@@ -388,6 +388,29 @@ class SyntheticSemantics(unittest.TestCase):
             else:
                 self.assertNotEqual(flag, 0)
 
+
+
+class ExactTypeControls(unittest.TestCase):
+    def test_mapping_project_span_and_branch_require_exact_types(self):
+        sections = [{'name': '.text', 'type': 1, 'flags': 6, 'address': 0,
+                     'size': 0x100, 'offset': 0x40}]
+        self.assertEqual(evidence.mapping(sections, 0, 4, True)[1], 0x40)
+        for va, size, executable in ((True, 4, True), (0, True, True),
+                                     (0, 4, 1), (0.0, 4, True)):
+            with self.assertRaises(ValueError):
+                evidence.mapping(sections, va, size, executable)
+        self.assertEqual(evidence.project_span(10, 100, 20, 15, 4), 105)
+        for args in ((10.0, 100, 20, 15, 4), (10, 100, 20, 15, True),
+                     (10, 100, '20', 15, 4)):
+            with self.assertRaises(ValueError):
+                evidence.project_span(*args)
+        raw = b'\xe8\x00\x00\x00\x00'
+        self.assertEqual(evidence.branch_bytes(raw, 0x1000, 'call', 0x1005), (5, 0x1005))
+        for args in ((bytearray(raw), 0x1000, 'call', 0x1005),
+                     (raw, True, 'call', 0x1006), (raw, float(0x1000), 'call', None),
+                     (raw, 0x1000, 'call', float(0x1005))):
+            with self.assertRaises(ValueError):
+                evidence.branch_bytes(*args)
 
 if __name__ == '__main__':
     unittest.main()
