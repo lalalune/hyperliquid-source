@@ -112,11 +112,16 @@ REFERENCES = (
 
 
 def fixed(data, va, expect):
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed check requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def rip_target(data, va, prefix, length):
+    if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes \
+            or type(length) is not int:
+        raise ValueError('rip target requires exact bytes data/prefix and int va/length')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -124,6 +129,8 @@ def rip_target(data, va, prefix, length):
 
 
 def slot_calls(data, slot):
+    if type(data) is not bytes or type(slot) is not int:
+        raise ValueError('slot census requires exact bytes data and int slot')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'\xff\x15', code):

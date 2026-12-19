@@ -81,5 +81,34 @@ class AbciHashTreeTests(unittest.TestCase):
         self._rejects(self._patch(0x41c5185 + 5, b'\x05'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_fixed_rip_and_slot_census_require_exact_types(self):
+        import struct
+        from unittest import mock
+        class HexStr(str):
+            pass
+        with mock.patch.object(packet, 'read_va', lambda data, va, n: b'\x90' * n):
+            self.assertIsNone(packet.fixed(b'xx', 0x1000, '9090'))
+            for args in ((bytearray(b'xx'), 0x1000, '9090'), (b'xx', True, '9090'),
+                         (b'xx', float(0x1000), '9090'), (b'xx', 0x1000, HexStr('9090'))):
+                with self.assertRaises(ValueError):
+                    packet.fixed(*args)
+        raw = b'\xff\x15' + struct.pack('<i', 10)
+        with mock.patch.object(packet, 'read_va', lambda data, va, n: raw):
+            self.assertEqual(packet.rip_target(b'xx', 0x1000, b'\xff\x15', 6), 0x1010)
+            for args in ((bytearray(b'xx'), 0x1000, b'\xff\x15', 6),
+                         (b'xx', float(0x1000), b'\xff\x15', 6),
+                         (b'xx', 0x1000, bytearray(b'\xff\x15'), 6),
+                         (b'xx', 0x1000, b'\xff\x15', 6.0)):
+                with self.assertRaises(ValueError):
+                    packet.rip_target(*args)
+        code = b'\xff\x15' + struct.pack('<i', 0x100 - 6)
+        with mock.patch.object(packet, 'text', lambda data: (0, code)):
+            self.assertEqual(packet.slot_calls(b'xx', 0x100), [0])
+            for args in ((bytearray(b'xx'), 0x100), (b'xx', float(0x100)), (b'xx', True)):
+                with self.assertRaises(ValueError):
+                    packet.slot_calls(*args)
+
 if __name__ == '__main__':
     unittest.main()
