@@ -263,8 +263,16 @@ def introsort_loop(pairs, depth):
     # budget never equals zero after decrementing, so it silently
     # partitioned to the small-range floor instead of ever taking
     # the fallback the budget exists to force; refuse it before
-    # any element moves.
-    if type(depth) is not int or depth < 0:
+    # any element moves. The budget arrives in rdx, so it is read
+    # as a signed 64-bit value first: 2**64 is the zero budget
+    # (heapsort at once), 2**64 + 1 is one level, and the wide
+    # spelling of a negative budget (2**64 - 1) refuses like -1.
+    if type(depth) is not int:
+        raise ValueError("depth must be a non-negative integer")
+    depth &= MASK
+    if depth >= (1 << 63):
+        depth -= 1 << 64
+    if depth < 0:
         raise ValueError("depth must be a non-negative integer")
     out = _check(pairs)
     _loop(out, 0, len(out), depth)
