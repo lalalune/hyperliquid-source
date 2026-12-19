@@ -18,3 +18,44 @@ $ registry labels of the callers
 0x4de3340 0x4de36dd orderbook Book user map filter and demotion (0x4de3340)
 0x2dcf030 0x2dcf3cd orderbook Book user map filter and demotion (0x2dcf030)
 0x2dcf3d0 0x2dcf76d orderbook Book user map filter and demotion (0x2dcf3d0)
+
+== 2026-12-19 l1-shared-lead: drop_listed_ids owner -> assets
+$ python3 research/work-items/RE-001-i3917-bridge-retain-predicates/owner_scan.py callers 0x454f190 0x3877d60 0x3ce8df0 0x2c509b0 0x55bef10 0x55c0010
+0x454f190 <- 0x3ce8e82 0x3ce8df0 lead/component:l1-shared registered-claim
+0x3877d60 <- 0x3ce9016 0x3ce8df0 lead/component:l1-shared registered-claim
+0x3ce8df0 <- 0x2c50a49 0x2c509b0 lead/component:assets inlined-location
+0x3ce8df0 <- 0x2c50a54 0x2c509b0 lead/component:assets inlined-location
+0x3ce8df0 <- 0x55befa9 0x55bef10 lead/component:assets inlined-location
+0x3ce8df0 <- 0x55befb4 0x55bef10 lead/component:assets inlined-location
+0x3ce8df0 <- 0x55c00a9 0x55c0010 lead/component:assets inlined-location
+0x3ce8df0 <- 0x55c00b4 0x55c0010 lead/component:assets inlined-location
+0x2c509b0 <- 0x2c5058c 0x2c4fe30 lead/component:assets inlined-location
+0x2c509b0 <- 0x2c507c5 0x2c506f0 unknown/ none
+0x55bef10 <- 0x55bdf6c 0x55bd810 lead/component:assets inlined-location
+0x55bef10 <- 0x55bed25 0x55bec50 unknown/ none
+0x55c0010 <- 0x55be82c 0x55be0d0 lead/component:assets inlined-location
+0x55c0010 <- 0x55bea65 0x55be990 unknown/ none
+$ python3 research/work-items/RE-001-i3917-bridge-retain-predicates/owner_scan.py show 0x2c509b0 | grep rs:
+ref  0x2c50b5a 0x6437528 .data.rel.ro  l1/src/books.rs:14
+ref  0x2c51665 0x64768d8 .data.rel.ro  l1/src/spot_meta.rs:119
+ref  0x2c51978 0x6476678 .data.rel.ro  l1/src/spot_meta.rs:590
+ref  0x2c5199a 0x6476a30 .data.rel.ro  l1/src/spot_meta.rs:1055
+ref  0x2c519a9 0x644d990 .data.rel.ro  l1/src/asset/pdi.rs:32
+ref  0x2c519cd 0x6483e08 .data.rel.ro  l1/src/dex_registry/perp_dex.rs:29
+ref  0x2c519e6 0x644d990 .data.rel.ro  l1/src/asset/pdi.rs:32
+$ python3 research/work-items/RE-001-i3917-bridge-retain-predicates/owner_scan.py show 0x55bef10 | grep rs:
+ref  0x55bf0ba 0x64b6648 .data.rel.ro  l1/src/books.rs:14
+ref  0x55bfbc5 0x64768d8 .data.rel.ro  l1/src/spot_meta.rs:119
+ref  0x55bfed8 0x6476678 .data.rel.ro  l1/src/spot_meta.rs:590
+ref  0x55bfefa 0x6476a30 .data.rel.ro  l1/src/spot_meta.rs:1055
+ref  0x55bff09 0x64aa638 .data.rel.ro  l1/src/asset/pdi.rs:32
+ref  0x55bff2d 0x6483e08 .data.rel.ro  l1/src/dex_registry/perp_dex.rs:29
+ref  0x55bff46 0x64aa638 .data.rel.ro  l1/src/asset/pdi.rs:32
+$ python3 research/work-items/RE-001-i3917-bridge-retain-predicates/owner_scan.py show 0x55c0010 | grep rs:
+ref  0x55c01ba 0x64b6648 .data.rel.ro  l1/src/books.rs:14
+ref  0x55c0cc5 0x64768d8 .data.rel.ro  l1/src/spot_meta.rs:119
+ref  0x55c0fd8 0x6476678 .data.rel.ro  l1/src/spot_meta.rs:590
+ref  0x55c0ffa 0x6476a30 .data.rel.ro  l1/src/spot_meta.rs:1055
+ref  0x55c1009 0x64aa638 .data.rel.ro  l1/src/asset/pdi.rs:32
+ref  0x55c102d 0x6483e08 .data.rel.ro  l1/src/dex_registry/perp_dex.rs:29
+ref  0x55c1046 0x64aa638 .data.rel.ro  l1/src/asset/pdi.rs:32

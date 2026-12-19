@@ -150,3 +150,7 @@ python3 -m unittest tests/test_serde_family_b_115.py -v
 bash "$p/build.sh" work/serde-family-b      # prints the object directories
 python3 -B "$p/census.py" --verify DIR,DIR   # every window from fresh objects
 ```
+
+Owner correction 2026-12-19: the three Hyperliquidity visit_seq readers 0x1826cd0, 0x2fab5b0 and 0x47fea80 are l1-shared
+(type of l1/src/hyperliquidity.rs; RE-001-node115-function-owners moved them, and an exchange label in functions.tsv
+had undone it). Bodies unchanged.

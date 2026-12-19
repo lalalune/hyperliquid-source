@@ -298,6 +298,9 @@ begin with the new one.
   and :1055, and research/components.json gives l1/spot_meta.rs to assets. The owner table had it as a registered-claim lead.
   Eight retain predicates of RE-001-i3917-bridge-retain-predicates (drop_listed_rows) go from l1-shared to orderbook: each is
   called only from orderbook Book user map filter bodies (that packet, callers.log).
+  Three more of that packet (drop_listed_ids: L1Map retain 0x3ce8df0, retain_mut 0x454f190, ExtractIf::next 0x3877d60) go
+  from l1-shared to assets on 2026-12-19: 0x3ce8df0 is called only from 0x2c509b0, 0x55bef10 and 0x55c0010, whose own
+  Locations are spot_meta.rs and asset/pdi.rs; the other two are called only from 0x3ce8df0.
 
 - node-runtime-lead review (issue 3927, 2026-12-18) applied the drop-glue convention to node-runtime: 123 windows (49,294 B) that
   this table proves to be drop glue (31 `drop-slot`, 92 `copy` of a drop slot or a `rust-core` drop window) keep component

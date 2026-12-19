@@ -24,6 +24,48 @@ def load_owners():
             yield int(row["start_va"], 16), row
 
 
+WI = ROOT / "research/work-items"
+STRONG_GRADES = {"own-location", "field-names", "named-string", "value-constants", "sole-caller-in-file",
+                 "same-code-copy", "prior-packet"}
+
+
+def tsv_rows(path):
+    lines = path.read_text().splitlines()
+    head = lines[0].split("\t")
+    return [dict(zip(head, line.split("\t"))) for line in lines[1:] if line]
+
+
+def packet_evidence():
+    """Starts that an ownership packet ties to l1-shared by type, field, string or Location evidence."""
+    ev = {}
+    for r in tsv_rows(WI / "RE-008-node115-consensus-owner-corrections/windows.tsv"):
+        if r["new_component"] == COMP:
+            ev[int(r["start"], 16)] = "RE-008 type family " + r["family"]
+    for r in tsv_rows(WI / "RE-001-node115-raw-signature-tracker-owner/writers.tsv"):
+        ev[int(r["start_va"], 16)] = "RawSignatureTracker writer (raw-signature-tracker-owner)"
+    for r in tsv_rows(WI / "RE-001-i3914-l1-shared-residual-ownership/verdicts.tsv"):
+        if r["owner"] == COMP and r["grade"] in STRONG_GRADES:
+            ev[int(r["start_va"], 16)] = "residual-ownership " + r["grade"]
+    return ev
+
+
+def reviewed_elsewhere():
+    """Starts that the residual-ownership packet gives to another owner (a component or a dependency)."""
+    out = {}
+    for r in tsv_rows(WI / "RE-001-i3914-l1-shared-residual-ownership/verdicts.tsv"):
+        if r["owner"] not in (COMP, "unresolved"):
+            out[int(r["start_va"], 16)] = "residual-ownership %s (%s)" % (r["owner"], r["grade"])
+    return out
+
+
+def copy_source(w):
+    """Source window id of an automatic exact or differing-callee copy, from its label."""
+    for lead in ("exact copy of ", "same compiled body as "):
+        if w["id"].startswith(("node115-xcopy-", "node115-dcopy-")) and w.get("label", "").startswith(lead):
+            return w["label"][len(lead):].split()[0]
+    return None
+
+
 def build():
     reg = bp.load_registry(ROOT)
     live = {}
@@ -31,6 +73,9 @@ def build():
         if w.get("target") == "node115" and w.get("comparison_mode", "offset-aligned") == "offset-aligned":
             live.setdefault(w["start"], []).append(w)
     owners = dict(load_owners())
+    evidence = packet_evidence()
+    elsewhere = reviewed_elsewhere()
+    by_id = {w["id"]: w for ws in live.values() for w in ws}
     starts = set()
     for va, row in owners.items():
         if row["owner"] == "component:" + COMP:
@@ -47,31 +92,44 @@ def build():
         size = int(o["size"]) if o else w["end"] - w["start"]
         owner = o["owner"] if o else "absent"
         dep = (w or {}).get("dependency", "")
+        ev = evidence.get(va, "")
+        src = copy_source(w) if w else None
+        if not ev and src in by_id and by_id[src]["start"] in evidence:
+            ev = "copy of %#x: " % by_id[src]["start"] + evidence[by_id[src]["start"]]
         if w is not None and w["end"] - w["start"] != size:
             state = "extent-mismatch"
-        elif owner != "component:" + COMP:
+        elif owner != "component:" + COMP and not (ev and (o or {}).get("class") != "proved" and w is not None
+                                                     and w["component"] == COMP):
             state = "registered-here-owned-elsewhere"
         elif dep:
             state = "registered-with-dependency-tag"
+        elif o["class"] != "proved" and va in elsewhere and (w is None or w["component"] != COMP):
+            state, ev = "reviewed-owned-elsewhere", elsewhere[va]
+        elif w is not None and w["component"] != COMP and o["rule"] == "registered-claim":
+            state = "registered-claim-moved-out"
         elif w is not None and w["component"] != COMP:
             state = "owned-here-registered-elsewhere"
         elif o["class"] == "proved":
             state = "proved-compared" if w else "proved-uncompared"
+        elif ev:
+            state = "packet-proved-compared" if w else "packet-proved-uncompared"
         else:
             state = "lead-compared" if w else "lead-uncompared"
         rows.append({
             "start": "%#x" % va, "size": size, "state": state,
             "owner_class": o["class"] if o else "", "owner": owner, "rule": o["rule"] if o else "",
             "window": w["id"] if w else "", "registered_component": w["component"] if w else "",
-            "dependency": dep,
+            "dependency": dep, "packet_evidence": ev,
         })
     summary = {}
     for r in rows:
         s = summary.setdefault(r["state"], {"functions": 0, "bytes": 0})
         s["functions"] += 1
         s["bytes"] += r["size"]
-    first_party = [r for r in rows if r["state"] in ("proved-compared", "proved-uncompared", "lead-compared", "lead-uncompared", "owned-here-registered-elsewhere")]
-    proved = [r for r in first_party if r["owner_class"] == "proved"]
+    first_party = [r for r in rows if r["state"] in ("proved-compared", "proved-uncompared", "packet-proved-compared",
+                                                    "packet-proved-uncompared", "lead-compared", "lead-uncompared",
+                                                    "owned-here-registered-elsewhere")]
+    proved = [r for r in first_party if r["owner_class"] == "proved" or r["state"].startswith("packet-proved")]
     out = {
         "component": COMP,
         "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",

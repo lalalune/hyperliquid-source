@@ -69,3 +69,18 @@ functions.py now gives them to orderbook; bodies.bin is unchanged and only the c
 The other l1-shared rows keep their owner for now: 0x3877d60 and 0x454f190 are called from 0x3ce8df0 (itself l1-shared,
 reached from block start), 0x454f450 from foundation 0x3cea900, 0x24c0ee0 and 0x57f0120 from uncompared exchange leads
 0x2dceaf0, 0x4de0910 and 0x4de2e00.
+
+## Owner of drop_listed_ids (2026-12-19)
+
+The note above said 0x3ce8df0 is reached from block start. callers.log (2026-12-19 section, made with owner_scan.py)
+shows otherwise: the L1Map retain 0x3ce8df0 is called only from 0x2c509b0, 0x55bef10 and 0x55c0010, two calls each.
+Those three callers are one shape. Their own panic Locations are l1/src/spot_meta.rs:119, :590 and :1055 and
+l1/src/asset/pdi.rs:32 (assets in research/components.json), with one l1/src/books.rs:14 and one
+l1/src/dex_registry/perp_dex.rs:29. They also load the externalPerpPxs error text. The retain_mut 0x454f190 and the
+ExtractIf::next 0x3877d60 are called only from 0x3ce8df0. The predicate closure comes from that assets code, so
+functions.py now gives all three to assets. bodies.bin is unchanged; only the component in records.json changes.
+The callers are owner-table leads (inlined-location), not proved owners. Still l1-shared here, as leads with no
+better owner: reset_amounts 0x24c0ee0/0x57f0120 (callers 0x2dceaf0, 0x4de0910, 0x4de2e00, no Locations, reached
+from exchange leads), drop_default_entries 0x454f450 (caller foundation 0x3cea900, reached from action-wire
+0x3ec0880) and expire_by_closure 0x24c1690 0x24c3a60 0x57f14a0 0x57f1690 (chains end in abci leads 0x5486720 and
+0x54897e0).
