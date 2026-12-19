@@ -9,9 +9,11 @@
   `Exchange` offsets from the state encoder).
 - Scope included: `0x38c01c4..0x38c02d9` of the parser `0x38bf120`, run with the parser and its callees as in
   round 1, but with the checks `0x3bf1e20` (multi-sig lookup, both forms; its deque search `0x4554610`),
-  `0x46dc450` (user-state lookup, its 0- and 1-entry paths) and `0x3cb1c20` (vault membership, both forms; its
-  deque search `0x4553090`) and the built-action drop `0x38f74f0` run as real code.
-- Scope excluded: the hashed path of `0x46dc450` for two or more users (`0x4717440`, `0x3ed26e0`); the lazy
+  `0x46dc450` (user-state lookup, all three paths: none, one entry, and the hashed path through `0x4717440`,
+  `0x45927a0` and `0x3ed26e0`) and `0x3cb1c20` (vault membership, both forms; its deque search `0x4553090`) and
+  the built-action drop `0x38f74f0` run as real code. `hashed.py` also runs `0x46dc450`, `0x4717440` and
+  `0x3ed26e0` on their own over 380 lookups and 24 hasher vectors.
+- Scope excluded: the lazy
   accessor `0x1560a40` (GOT `0x64e0b20`) called before the drop on the first two refusals: its two return
   registers are discarded, so it is stubbed as already initialised. No byte window is added and no gate changes.
   The binary is never executed.
@@ -42,14 +44,56 @@ leaves through `jmp 0x38bf364` without pushing. If all three checks pass, the el
 | --- | --- | --- |
 | `multi_sig_tracker` (`0x3bf1e20`) | niche `+0 = 0x8000000000000000`, root `+8`, height `+0x10`; keys at node `+0x168`, len u16 `+0x246`, edges `+0x248`, 0x20-byte values from node `+0` | 0x38-byte rows, key at `+0` |
 | `locus.vlt` (`0x3cb1c20`) | keys at node `+0x7f0`, len `+0x8ce` | 0xd0-byte rows |
-| `locus.ust` (`0x46dc450`) | not used: an indexed map. `len +0x10`; with one entry it compares the key at `[+8]+0x48`; two or more are hashed | |
+| `locus.ust` (`0x46dc450`) | not used: an index map (next section) | |
 
-**Cases (`gate.tsv`, 118).** Seven actions (ids 1, 2, 4, 6, 9, 13 and 17) are each run under all 8 combinations
+**The hashed `locus.ust` path (`hashed.py`, `hashed.tsv`, `hashes.tsv`).** What the code reads:
+
+- `0x46dc450` (FDE `0x46dc450..0x46dc4cf`): `len = [map+0x10]`. Zero returns false (`0x46dc457`). One compares
+  the 20 user bytes with the key at `[map+8]+0x48` (`0x46dc45f..0x46dc48b`). Two or more (`0x46dc45d`) call
+  `0x4717440([map+0x38], [map+0x40], user)` and `0x3ed26e0(map, hash, user)`, and return `rax == 1`.
+- `0x4717440` (FDE `..0x47175ab`) seeds the four SipHash words from the keys and the constants
+  `0x736f6d6570736575`, `0x646f72616e646f6d`, `0x6c7967656e657261`, `0x7465646279746573`, calls the write
+  `0x45927a0` once with length `0x14` (`0x47174ac`; no length prefix), then runs one compression round and three
+  finalisation rounds (`0x47174b9..0x47175a3`): SipHash-1-3, the hasher of Rust std's `RandomState`. All 24
+  vectors (4 key pairs x 6 users) equal an independent SipHash-1-3, and with keys `(0, 0)` equal std's
+  `DefaultHasher::new()` (Rust test).
+- `0x3ed26e0` (FDE `..0x3ed2802`): entries pointer `+8`, entries length `+0x10`, control bytes `+0x18`, bucket
+  mask `+0x20`. Tag `hash >> 57` broadcast over 16 bytes (`0x3ed26f2..0x3ed270b`); groups of 16 control bytes read
+  from `hash & mask`, advanced by a stride that grows by 16 each step (`0x3ed27b2`, `0x3ed27b6`); tag matches tried
+  lowest first (`tzcnt`); the entry index is the `usize` at `ctrl - 8*(bucket+1)` (`0x3ed274f`), bounds-checked
+  against the entries length (`0x3ed2753`, panic via GOT `0x64df620`); entries are 0x60 bytes (`0x3ed2761`) and
+  the key compare is 16 bytes at `+0x48` and 4 at `+0x58` (`0x3ed2769..0x3ed2793`). Only a group holding an
+  empty byte `0xff` stops the probe (`0x3ed27a0..0x3ed27aa`); returns `rax = 1, rdx = index` or `rax = 0`.
+
+That is the lookup of an index map (entries vector plus a table of entry indices) keyed by the 20-byte address with
+std's keyed SipHash-1-3. No entry bytes other than the key are read: every entry is filled with `0x5a` around the key
+and a hash at `+0x40` (where index maps usually keep it), and zeroing that hash in one case does not change the
+outcome. The map memory is built by `hashed.py` (insertion in the same probe order; removals leave `0x80` and
+swap-remove the entry). Shapes: 4 hasher key pairs x 5 sizes (4 to 32 buckets, 2 to 28 users), a 20-user cluster
+in 32 buckets and a 40-user cluster in 64 (starts at buckets 0..3), the 32-bucket cluster after five removals, and
+12 users in 16 buckets with two crafted absent users that share a present user's probe start and tag and differ
+only in bytes 16..20 or only in bytes 0..2. Every present user is looked up, plus absent ones.
+
+Result: 380 lookups, 304 true and 76 false, all equal to the model; for each, `0x3ed26e0` run directly returns
+the model's entry index. Paths covered: 28 found past the first group, 5 of them in the third group read; 16
+absent after more than one group; 18 tag matches on another user; 2 found past a removed (`0x80`) byte. An index
+slot naming entry 7 of 7 panics through `0x64df620`. Through the whole parser (`gate.tsv`), three rows with two
+or three users take `0x46dc450>0x4717440>0x3ed26e0`: a known user is pushed, an unknown one is dropped.
+
+| Byte | Patch | Effect, each changes both listed outcomes |
+| --- | --- | --- |
+| `0x46dc45d` | `75 -> 74` | maps of two or more users take the one-entry compare |
+| `0x3ed27aa` | `75 -> 74` | the stop on an empty byte is inverted |
+| `0x3ed279a` | `75 -> 74` | a key mismatch is taken as a match |
+| `0x4717449` | `75 -> 76` | SipHash constant `v0` changed |
+| `0x3ed27b5` | `10 -> 00` | the stride no longer grows |
+
+**Cases (`gate.tsv`, 121).** Seven actions (ids 1, 2, 4, 6, 9, 13 and 17) are each run under all 8 combinations
 of the three conditions (multi-sig member, user state present, vault), and each combination under both map forms
 (112 rows). Six extra rows cover a known user that is a different key, empty maps of both forms, a tracker or
-vault set holding only another address, and a truncated payload.
+vault set holding only another address, and a truncated payload. Three rows use a hashed `locus.ust` (above).
 
-Result: 18 pushed, 100 dropped. Only "not multi-sig, has user state, not a vault" pushes. The checks run in the
+Result: 20 pushed, 101 dropped. Only "not multi-sig, has user state, not a vault" pushes. The checks run in the
 order 1, 2, 3 and stop at the first refusal; `checks_reached` records the path through `0x3bf1e20`, `0x46dc450`,
 `0x3cb1c20` and `0x38f74f0`.
 
@@ -67,10 +111,13 @@ order 1, 2, 3 and stop at the first refusal; `checks_reached` records the path t
 python3 tools/artifacts.py verify
 (cd research/work-items/RE-011-i3918-corewriter-user-gate && sha256sum -c MANIFEST.sha256)
 python3 -B research/work-items/RE-011-i3918-corewriter-user-gate/gate.py      # ~12 s; compares with gate.tsv
-(cd src/evm && cargo +1.95.0 test --offline --locked --test core_writer_user_gate_115)
+python3 -B research/work-items/RE-011-i3918-corewriter-user-gate/hashed.py    # ~10 s; compares with hashed.tsv, hashes.tsv
+(cd src/evm && cargo +1.95.0 test --offline --locked --test core_writer_user_gate_115 --test core_writer_ust_hashed_115)
 ```
 
-`gate.py` reuses the round-1 harness module by path for the frame helpers and constants. It fails on a halt, on
+`gate.py` reuses the round-1 harness module by path for the frame helpers and constants, and `hashed.py` to
+build hashed maps. `hashed.py` fails on a hasher or lookup difference from its model, on a path class with no case,
+on a difference from its tables, or on an undetected control. It fails on a halt, on
 a model mismatch, on a difference from `gate.tsv`, or on an undetected control. `offline.log` holds the commands
 and output.
 
@@ -82,8 +129,16 @@ and output.
 push or drop outcome and the reached-check path to be equal. Three model mutations make it fail: check order
 swapped, the user-state test inverted, and the vault check removed (`offline.log`).
 
+The same file adds `sip13` (SipHash-1-3, keyed) and `UserStateIndex` (`find`, `contains`), the #115 lookup of
+`0x46dc450`. `src/evm/tests/core_writer_ust_hashed_115.rs` replays `hashes.tsv` (and checks the `(0, 0)` rows
+against std's `DefaultHasher`) and every `hashed.tsv` row, requiring the same outcome and entry index. Four model
+mutations make it fail: a removed byte stops the probe, only 16 key bytes compared, two compression rounds per
+word, and a fixed stride (`offline.log`).
+
 ## Limitations
 
-- The hashed `locus.ust` path and real `Exchange` contents are not exercised. Which addresses a live node holds
-  in these maps is not established.
+- Real `Exchange` contents are not exercised; the hashed tables are built here, not read from a node. The map's
+  insertion and growth code (and so the bucket counts a node would use) is not examined, only lookup. Which
+  addresses a live node holds in these maps is not established. The value type of the 0x60-byte entries is not
+  identified.
 - The parser's other outputs are unchanged from round 1, and nothing is claimed about byte identity.
