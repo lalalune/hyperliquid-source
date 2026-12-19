@@ -56,6 +56,16 @@ def _flag_byte(flag_nonzero):
     return _exact(flag_nonzero, "flag byte", 0xFF) != 0
 
 
+def _exact_controls(controls, name):
+    # Exact list only: a subclass lying through __getitem__,
+    # __iter__, __len__ or __bool__ could spell a control the
+    # holder does not hold, or swallow the end reset by
+    # reporting itself empty after releasing its elements.
+    if type(controls) is not list:
+        raise ValueError("%s must be an exact list" % name)
+    return controls
+
+
 def release_control(count, flag_nonzero):
     """Ordered ops for one control release.
 
@@ -96,6 +106,14 @@ def release_counted_array(count, controls, flag_nonzero):
     # holder+0x00 is a qword count (mov (%rdi),%rax;
     # sub $0x1,%rax), so read it at 64-bit width.
     remaining = _exact(count, "holder count", MASK64)
+    if remaining > 0:
+        # Refuse a short/lying array before any release is
+        # reported, rather than draining part-way and then
+        # faulting on a slot the holder does not have. A zero
+        # count skips the phase and leaves controls unread.
+        _exact_controls(controls, "counted-array controls")
+        if len(controls) < remaining:
+            raise ValueError("fewer controls than holder count")
     while remaining > 0:
         remaining -= 1
         ops.extend(release_control(controls[remaining], flag_nonzero))
@@ -109,6 +127,7 @@ def release_vector(controls, flag_nonzero):
     else the control's count). An empty list skips the loop and
     leaves end unchanged, so no reset marker is emitted.
     """
+    _exact_controls(controls, "vector controls")
     ops = []
     for control in controls:
         ops.extend(release_control(control, flag_nonzero))
@@ -119,6 +138,15 @@ def release_vector(controls, flag_nonzero):
 
 def release_holder(count, array_controls, vector_controls, flag_nonzero):
     """Ordered ops for one holder: both phases, end to end."""
+    # Validate both shapes before either phase reports a
+    # release, so a lying vector cannot let the counted
+    # array drain first and only then refuse.
+    remaining = _exact(count, "holder count", MASK64)
+    if remaining > 0:
+        _exact_controls(array_controls, "counted-array controls")
+        if len(array_controls) < remaining:
+            raise ValueError("fewer controls than holder count")
+    _exact_controls(vector_controls, "vector controls")
     ops, final_count = release_counted_array(count, array_controls,
                                              flag_nonzero)
     ops.extend(release_vector(vector_controls, flag_nonzero))
