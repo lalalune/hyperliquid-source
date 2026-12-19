@@ -5,19 +5,23 @@ TOTAL open uncompared bytes 67904
 TOTAL open uncompared functions 26
 TOTAL other uncompared bytes 127334
 TOTAL other uncompared functions 13
-TOTAL owned compared bytes 966660
-TOTAL owned compared functions 747
-TOTAL owned uncompared bytes 390091
-TOTAL owned uncompared functions 35
+TOTAL owned compared bytes 1274866
+TOTAL owned compared functions 865
+TOTAL owned uncompared bytes 887604
+TOTAL owned uncompared functions 74
 open-location-shared-line uncompared bytes 67904
 open-location-shared-line uncompared functions 26
 other-location-specific uncompared bytes 127334
 other-location-specific uncompared functions 13
 owned-location uncompared bytes 390091
 owned-location uncompared functions 35
-owned-reviewed-window compared bytes 966660
-owned-reviewed-window compared functions 747
-owned here, registered elsewhere []
+owned-reviewed-window compared bytes 1245083
+owned-reviewed-window compared functions 860
+owned-type compared bytes 29783
+owned-type compared functions 5
+owned-type uncompared bytes 497513
+owned-type uncompared functions 39
+owned here, registered elsewhere [('0x1864ff0', 'dex-registry', ''), ('0x19d6150', 'dependency vendored-crates', ''), ('0x30865f0', 'dependency vendored-crates', ''), ('0x3feea40', 'dependency vendored-crates', ''), ('0x493b470', 'dependency vendored-crates', '')]
 callers of open 0x2adce40 0x2af45f0 0x2b41b70
 callers of open 0x2c21ec0 0x2c5fa80 0x2c607e0
 callers of open 0x2c2cf50 0x25bfd90
@@ -57,77 +61,8 @@ callers of open 0x5a07ec0 0x5a04e40 0x5a08f80
 callers of open 0x5a08720 0x5a06600 0x5a6bfb0
 callers of open 0x5af2180 0x55746e0 0x558bb80 0x558cc90
 callers of open 0x5af3990 0x5573d40 0x5590380 0x5591ce0
-candidates called only by owned functions 221 bytes 419075
-  [('no Location', 87), ('library', 80), ('assets', 9), ('assets library', 9), ('dex-registry', 5), ('foundation', 4), ('dex-registry library risk', 3), ('assets dex-registry library risk', 3)]
-candidates by specific Location owner [('bridge', 2), ('evm', 1), ('l1-shared', 1), ('node-runtime', 1), ('none', 212), ('risk', 2), ('vaults', 2)] bytes 67566
-earlier inventory, only bracketed [('candidate', 19), ('no exchange evidence', 124), ('owned-reviewed-window', 8)]
+candidates called only by owned functions 283 bytes 834865
+  [('no Location', 144), ('library', 84), ('assets', 9), ('assets library', 9), ('dex-registry', 5), ('foundation', 4), ('dex-registry library risk', 3), ('assets dex-registry library risk', 3)]
+candidates by specific Location owner [('bridge', 2), ('evm', 1), ('l1-shared', 1), ('node-runtime', 1), ('none', 274), ('risk', 2), ('vaults', 2)] bytes 67566
+earlier inventory, only bracketed [('candidate', 18), ('no exchange evidence', 125), ('owned-reviewed-window', 8)]
 earlier inventory, only src_cited [('candidate', 17), ('no exchange evidence', 126), ('owned-reviewed-window', 3)]
-$ python3 research/work-items/RE-010-i3919-exchange-owned-inventory/inventory.py --check
-functions 135313 Locations 8475 not decoded to the end []
-exchange lines in more than 3 functions [('exchange/exchange.rs', 607, 16), ('exchange/impl_abstraction.rs', 279, 16), ('exchange/impl_outcome.rs', 355, 16), ('exchange/impl_trading.rs', 401, 6), ('exchange/stake_requirement.rs', 5, 6)]
-TOTAL open uncompared bytes 67904
-TOTAL open uncompared functions 26
-TOTAL other uncompared bytes 127334
-TOTAL other uncompared functions 13
-TOTAL owned compared bytes 966660
-TOTAL owned compared functions 747
-TOTAL owned uncompared bytes 390091
-TOTAL owned uncompared functions 35
-open-location-shared-line uncompared bytes 67904
-open-location-shared-line uncompared functions 26
-other-location-specific uncompared bytes 127334
-other-location-specific uncompared functions 13
-owned-location uncompared bytes 390091
-owned-location uncompared functions 35
-owned-reviewed-window compared bytes 966660
-owned-reviewed-window compared functions 747
-owned here, registered elsewhere []
-callers of open 0x2adce40 0x2af45f0 0x2b41b70
-callers of open 0x2c21ec0 0x2c5fa80 0x2c607e0
-callers of open 0x2c2cf50 0x25bfd90
-callers of open 0x2c2d6f0 0x25c0200
-callers of open 0x2c2f930 0x285e890
-callers of open 0x2c39080 0x283b5b0
-callers of open 0x2c39ab0 0x283c6b0
-callers of open 0x2c3a010 0x2c26ca0 0x2c6a640
-callers of open 0x2c3a5e0 0x22e7620
-callers of open 0x2c3adf0 0x2c675a0
-callers of open 0x2c3b470 0x22e7ad0
-callers of open 0x2c3bd50 0x246cd10
-callers of open 0x2c3c2b0 0x2705070 0x276e270
-callers of open 0x2c3c800 0x2bdd3b0
-callers of open 0x2c5bac0 0x2c59960 0x2c5be90
-callers of open 0x2c5d4b0 0x2706850 0x2c5fa80 0x2c607e0 0x2c60f60
-callers of open 0x2c6a640 0x2703230 0x2c28f20
-callers of open 0x2c6b3b0 0x2703da0 0x2c28f20
-callers of open 0x2c71eb0 0x22ed900
-callers of open 0x2cc1120 0x2cbbbe0
-callers of open 0x2d23610 0x2774590
-callers of open 0x2d25620 0x2d23610 0x2d275d0
-callers of open 0x4fcb590 0x4f122c0
-callers of open 0x5443930 0x565dd80 0x56696e0
-callers of open 0x5486720 0x5a06600
-callers of open 0x54897e0 0x5a04e40
-callers of open 0x55d7010 0x55db650 0x55dd690 0x55dde10 0x58683b0
-callers of open 0x55d8810 0x55dc2b0 0x55dcf10 0x55de450 0x5867d20
-callers of open 0x55f7090 0x5561980 0x5862ea0
-callers of open 0x55f7e00 0x55650b0 0x5864200
-callers of open 0x55f8b70 0x55650b0 0x5864c60
-callers of open 0x55f9290 0x5561980 0x58655d0
-callers of open 0x59ec200 0x4fcac10
-callers of open 0x5a04e40 0x56185e0
-callers of open 0x5a06600 0x56186c0
-callers of open 0x5a07ec0 0x5a04e40 0x5a08f80
-callers of open 0x5a08720 0x5a06600 0x5a6bfb0
-callers of open 0x5af2180 0x55746e0 0x558bb80 0x558cc90
-callers of open 0x5af3990 0x5573d40 0x5590380 0x5591ce0
-candidates called only by owned functions 221 bytes 419075
-  [('no Location', 87), ('library', 80), ('assets', 9), ('assets library', 9), ('dex-registry', 5), ('foundation', 4), ('dex-registry library risk', 3), ('assets dex-registry library risk', 3)]
-candidates by specific Location owner [('bridge', 2), ('evm', 1), ('l1-shared', 1), ('node-runtime', 1), ('none', 212), ('risk', 2), ('vaults', 2)] bytes 67566
-earlier inventory, only bracketed [('candidate', 19), ('no exchange evidence', 124), ('owned-reviewed-window', 8)]
-earlier inventory, only src_cited [('candidate', 17), ('no exchange evidence', 126), ('owned-reviewed-window', 3)]
-committed Location rows that changed []
-$ objdump -d -M intel --no-show-raw-insn --start-address=0x25bfd90 --stop-address=0x25bfed2 artifacts/node/115/hl-node | grep -E "0x7c0|call"
- 25bfdb2:	lea    rdx,[rcx+0x7c0]
- 25bfdc5:	call   QWORD PTR [rip+0x3f25d6d]        # 64e5b38 <__register_atfork@plt+0xf3fa8>
- 25bfe7e:	call   2c2cf50 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x311b4e0>
