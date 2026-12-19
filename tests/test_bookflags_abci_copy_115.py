@@ -25,12 +25,19 @@ class BookFlagsAbciCopyTests(unittest.TestCase):
 
     def test_stored_result(self):
         totals = self.m['measure'](self.image, self.doc, self.blob)
-        self.assertEqual(totals, dict(windows=4, bytes=2224, raw_equal_bytes=2038,
-                                      equal_outside_relocations=1996, constants_equal=16))
+        self.assertEqual(totals, dict(windows=5, bytes=3358, raw_equal_bytes=3016,
+                                      equal_outside_relocations=2949, constants_equal=34))
         for r in self.doc['records']:
-            self.assertEqual(r['differing_offsets'], [])
+            self.assertEqual(r['differing_offsets'], [462] if r['start'] == 0x3699620 else [])
             self.assertTrue(all(c['equal'] for c in r['constants']))
-        self.assertEqual([r['key'] for r in self.doc['records']], ['BookFlags', 'pmv', 'pma', 'mbs'])
+        self.assertEqual([r['key'] for r in self.doc['records']], ['BookFlags', 'BookFlags-json', 'pmv', 'pma', 'mbs'])
+
+    def test_json_copy_differs_in_one_operand(self):
+        r = [r for r in self.doc['records'] if r['start'] == 0x3699620][0]
+        body = self.blob[r['source_offset']:r['source_offset'] + 1134]
+        target = self.image.body(0x3699620)
+        self.assertEqual(target[461:468].hex(), '488bb328010000')
+        self.assertEqual(body[461:468].hex(), '488db328010000')
 
     def test_edits_are_rejected(self):
         for edit in (lambda r: r.update(end=r['end'] - 1),
@@ -60,14 +67,18 @@ class BookFlagsAbciCopyTests(unittest.TestCase):
         theirs = (ORIGINAL / 'harness/l/src/lib.rs').read_text().splitlines()
         removed = [line for line in theirs if line not in mine]
         self.assertEqual([line.split('::<')[1].split('>')[0] for line in removed], ['OrderLimits', 'Others'])
-        self.assertEqual([line for line in mine if line not in theirs], [])
+        added = [line for line in mine if line not in theirs]
+        self.assertIn('fn run_json<T: Serialize>(v: &T) -> usize {', added)
+        self.assertIn('pub struct Others2 {', added)
+        self.assertEqual(len(added), 8)
         for name in ('Cargo.toml', 'Cargo.lock', 'l/Cargo.toml', 'l/src/records.rs', 'b/Cargo.toml', 'b/src/main.rs'):
             self.assertEqual((PACKET / 'harness' / name).read_bytes(), (ORIGINAL / 'harness' / name).read_bytes(), name)
 
     def test_registered_windows(self):
         shard = json.loads((ROOT / 'research/byte-windows/dep-vendored-crates-p15.json').read_text())
         rows = {w['id']: w for w in shard['windows'] if w['id'].startswith('node115-vc15-bookflags-')}
-        self.assertEqual(sorted(rows), ['node115-vc15-bookflags-3699a90', 'node115-vc15-bookflags-37bc440',
+        self.assertEqual(sorted(rows), ['node115-vc15-bookflags-3699620', 'node115-vc15-bookflags-3699a90',
+                                        'node115-vc15-bookflags-37bc440',
                                         'node115-vc15-bookflags-37bc690', 'node115-vc15-bookflags-37bca00'])
         by_start = {r['start']: (i, r) for i, r in enumerate(self.doc['records'])}
         for w in rows.values():
@@ -75,7 +86,8 @@ class BookFlagsAbciCopyTests(unittest.TestCase):
             self.assertEqual(w['end'], r['end'])
             self.assertEqual(w['source']['body_sha256'], r['source_body_sha256'])
             self.assertEqual(w['relocations']['pointer'], ['records', i, 'relocations'])
-            if w['start'] != 0x3699a90:
+            self.assertEqual('partial' in w['source_kind'], w['start'] == 0x3699620)
+            if w['start'] not in (0x3699a90, 0x3699620):
                 self.assertEqual(w['dependency'], 'vendored-crates')
                 self.assertEqual(w['prior_candidate']['id'], 'node115-dcopy-%x' % w['start'])
         index = json.loads((ROOT / 'research/byte-windows.json').read_text())
