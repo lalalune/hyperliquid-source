@@ -1,0 +1,49 @@
+# offline.log: RE-010-node115-gov-propose-creator (2026-12-19T05:35Z, base cc5c7fb130)
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-010-node115-gov-propose-creator/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE extent: 0x3c348b0..0x3c34fca (1818 bytes)
+RELATIVE slots: 0x64df4a0->0x635de30, 0x64df848->0x1681e40, 0x64e0aa0->0x16290d0, 0x64e0f70->0x15ed960, 0x64e0f78->0x162a9a0, 0x64e7980->0x4221a90
+instructions: 386; direct calls: 0x37bfea0, 0x3cd9ee0, 0x3d0ea20, 0x455ba20, 0x63f0a50
+witness instructions: 26
+rodata: quorum shares 0.05/0.1/0.05/0.1, periods 300/120/518400/86400 s, fallback 0x4679d0 = day 95745399 86399 s 999999999 ns (packed 0x7fffd6de)
+control title_window_2_51: 3 rows change
+control description_window_2_1001: 2 rows change
+control stake_min_plus1: 45 rows change
+control exists_tag_0x111: 3 rows change
+control active_limit_3: 2 rows change
+control short_modes_1_to_3: 6 rows change
+control category_reads_mode: 34 rows change
+control quorum_table_plus8: 38 rows change
+cases.tsv: 55 scenarios; 8 controls change it
+OK
+$ (cd src/action-dispatch && cargo test --offline --test gov_propose_creator_115 --test gov_propose_entry_115 --test handler_admission)
+running 2 tests
+test staking_creator_gate_agrees_with_interpreted_creator ... ok
+test gov_propose_arm_agrees_with_interpreted_creator ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test gov_propose_arm_agrees_with_interpreted_entry_handler ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 114 tests
+test proposal_gates_supply_identifier_threshold_and_vote_share_one_state ... ok
+test result: ok. 114 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+$ model controls (work/i3924-mut.sh, each applied alone then reverted)
+== baseline
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M1 category 2 rejected (old domain)
+  left: Err(InvalidProposalWindow(2))
+ right: Ok(ProposalCreated([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]))
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M2 quorum keyed on the window
+  left: 1000
+ right: 500
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M3 no fallback clamp
+  left: JailingTime { major: 95745405, seconds: 0, nanos: 0 }
+ right: JailingTime { major: 95745399, seconds: 86399, nanos: 999999999 }
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ (cd src/action-dispatch && cargo test --offline)  # all 44 test binaries
+44
