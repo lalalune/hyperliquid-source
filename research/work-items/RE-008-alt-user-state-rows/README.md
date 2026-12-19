@@ -5,8 +5,8 @@ Target: Linux x86-64 `artifacts/node/115/hl-node`, SHA-256
 
 ## Result
 
-Twenty-one functions (34,566 bytes) compiled from this source equal #115 at every byte outside their relocated
-fields (32,964 of those bytes are raw-equal). They are new windows.
+Eighteen functions (33,840 bytes) compiled from this source equal #115 at every byte outside their relocated
+fields (32,286 of those bytes are raw-equal). They are new windows.
 
 | Function | Owner | Functions | Bytes each |
 |---|---|---|---:|
@@ -16,12 +16,12 @@ fields (32,964 of those bytes are raw-equal). They are new windows.
 | field identifier `visit_bytes` | `vendored-crates` | 0x1838680, 0x2fbe8c0, 0x4810a90 | 162 |
 | field identifier `visit_str` | `vendored-crates` | 0x23c0580, 0x41fe500, 0x5474a70 | 155 |
 | `SeqAccess::next_element` for the `a` field enum | `vendored-crates` | 0x18b8110, 0x3041fc0, 0x48909e0 | 97 |
-| `Option<StarRestriction>` deserialize | `rust-core` (census tag) | 0x22a8bf0, 0x4519760, 0x4d42960 | 242 |
 
 The `UserState` readers spell their record in their own constants, so `census.py` assigns them to `foundation`.
 The module that owns the type is not known. The other functions are serde or `rmp_serde` instantiations and are
-tagged as dependencies. The `Option<StarRestriction>` impl is tagged `rust-core` by `census.py` (it is serde code
-for a core type). Other entries of this kind on main carry `vendored-crates`.
+tagged as dependencies. The `Option<StarRestriction>` readers 0x22a8bf0, 0x4519760 and 0x4d42960 (242 bytes each)
+are equal in this build too, but RE-002-node115-rust-core-p02-rmp-options registered them first from its own
+compiled bodies, so this packet no longer selects them (end of offline.log).
 
 0x1838680 is the leaf that `RE-001-i11363-w14n45-short-field-table` rebuilt by hand without asking for credit.
 Here it is compiled from the derived field visitor.

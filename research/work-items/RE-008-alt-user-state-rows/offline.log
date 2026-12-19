@@ -89,3 +89,13 @@ $ overlaps.py   (no output: no overlapping node115 windows)
 $ (0x1833cb0 added to plan.json select in a scratch copy of this packet) python3 compare.py $OUT/x86_64-unknown-linux-gnu/release/deps
 0x1833cb0 1135 UserState visit_seq open equal outside 10 fields, 0 fields disagree, {'function': 8, 'got-function': 1, 'plt-or-data': 1}, callees equal/different/elsewhere [8, 0, 0]
 windows 21 bytes 34566 {'operand or attribution check': 1}
+
+$ (after RE-002-node115-rust-core-p02-rmp-options registered 0x22a8bf0 0x4519760 0x4d42960 first: Option<StarRestriction> removed from plan.json select) python3 research/work-items/RE-008-alt-user-state-rows/compare.py $OUT/x86_64-unknown-linux-gnu/release/deps
+0x499dd30 6600 UserState open equal outside 91 fields, 0 fields disagree, {'constant': 11, 'function': 37, 'got-function': 21, 'jump-table': 4, 'plt-or-data': 1, 'relocated-data': 17}, callees equal/different/elsewhere [35, 1, 1]
+    callee 0x480bee0 has 1313 bytes in #115 and 1135 here: <<alt_state_decode::book::LocusUserState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::c
+0x5474a70 155 UserState field visit_str open equal outside 1 fields, 0 fields disagree, {'jump-table': 1}, callees equal/different/elsewhere [0, 0, 0]
+$ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-008-alt-user-state-rows --register
+registered {'research/byte-windows/dep-vendored-crates-06.json': 15, 'research/byte-windows/fp-foundation.json': 3}
+$ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-008-alt-user-state-rows --verify
+verified 18 windows 33840 bytes 32286 raw-equal
+$ overlaps.py   (no output: no overlapping node115 windows)

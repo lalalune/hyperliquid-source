@@ -278,7 +278,7 @@ class UserStateRows(Packet, unittest.TestCase):
         for w in own:
             self.assertEqual(w['component'], 'foundation')
             self.assertIn('alt_state_decode::book::LocusUserState as serde_core::de::Deserialize', w['symbol'])
-        self.assertEqual({w['dependency'] for w in self.doc['windows']}, {None, 'vendored-crates', 'rust-core'})
+        self.assertEqual({w['dependency'] for w in self.doc['windows']}, {None, 'vendored-crates'})
 
     def test_only_selected_functions_are_windows(self):
         select = json.loads((self.packet / 'plan.json').read_text())['select']
