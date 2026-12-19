@@ -1,0 +1,12 @@
+[package]
+name = "dir-lifetime"
+edition = "2021"
+license = "MIT"
+version = "0.1.0"
+publish = false
+
+[lib]
+path = "../../RE-009-node115-owned-dir-lifetime/registry.rs"
+
+[dependencies]
+parking_lot = "=0.12.3"
