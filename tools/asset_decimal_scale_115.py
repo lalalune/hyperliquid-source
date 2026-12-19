@@ -244,20 +244,90 @@ class Harness:
 
 
 def _exact_case(case):
+    """Validate a case record and read its fields at native width.
+
+    Case fields are u64 registers and record bytes: a negative
+    spelling wraps to the qword the binary holds (idx -1 is the
+    TOP index the index check panics on, never a Python negative
+    index into the entry slice). A field the reached arm reads
+    must be present; a field no reached arm reads (the divisor
+    past an index panic, lo/hi at mul-floor index 0, ``a`` on the
+    unflagged entry arm) is not required.
+    """
+    if type(case) is not dict:
+        raise ValueError("case must be an exact dict")
+    if "target" not in case:
+        raise ValueError("case is missing its target")
+    target = case["target"]
+    if type(target) is not int or target not in RULES:
+        raise ValueError("case target must be an exact rule target")
+    out = dict(case)
     for name in ("lo", "hi", "x", "idx", "m", "d", "flag", "a", "b"):
-        if name in case:
-            _exact_int(case[name])
-    for key, other in case.get("entries", ()):
-        _exact_int(key)
-        _exact_int(other)
+        if name in out:
+            out[name] = _exact_int(out[name]) & TOP
+    if "entries" in out:
+        entries = out["entries"]
+        if type(entries) not in (list, tuple):
+            raise ValueError("entries must be an exact entry sequence")
+        checked = []
+        for entry in entries:
+            if type(entry) not in (list, tuple) or len(entry) != 2:
+                raise ValueError("entries must hold exact (key, other) pairs")
+            checked.append((_exact_int(entry[0]) & TOP,
+                            _exact_int(entry[1]) & TOP))
+        out["entries"] = checked
+
+    def need(*names):
+        for name in names:
+            if name not in out:
+                raise ValueError("case is missing %s" % name)
+
+    if target == POW:
+        need("lo", "hi")
+    elif target == FLOOR:
+        need("idx")
+        if out["idx"] < RECORDS:
+            need("lo", "hi", "x")
+    elif target == MULFLOOR:
+        need("idx", "x", "m")
+        if out["idx"] != 0 and out["idx"] < RECORDS:
+            need("lo", "hi")
+    elif target in (CEIL, ROUNDED):
+        need("idx")
+        if out["idx"] < RECORDS:
+            need("lo", "hi")
+            try:
+                ladder(out["lo"], out["hi"])
+            except Rule:
+                pass  # the ladder panic precedes the divisor read
+            else:
+                need("d")
+                if out["d"] != 0:
+                    need("x")
+                    if target == ROUNDED:
+                        need("flag")
+    else:  # ENTRY
+        need("idx")
+        if out["idx"] < ENTRY_COUNT:
+            need("entries")
+            if out["idx"] >= len(out["entries"]):
+                raise ValueError("case is missing its reached entry")
+            need("flag")
+            if out["flag"] & 0xFF:
+                need("a", "b")
+            elif out["entries"][out["idx"]][0] < RECORDS:
+                need("b", "lo", "hi")
+    return out
 
 
 def rule_run(case, variant=None):
-    _exact_case(case)
+    case = _exact_case(case)
+    if variant is not None:
+        if type(variant) is not dict:
+            raise ValueError("variant must be an exact dict")
+        case = _exact_case(dict(case, **variant))
     try:
-        if variant is None:
-            return RULES[case["target"]](case, None)
-        return RULES[case["target"]](dict(case, **variant), None)
+        return RULES[case["target"]](case, None)
     except Rule as fault:
         return (KIND_PANIC, str(fault))
 
