@@ -31,7 +31,7 @@ class P01Packets(unittest.TestCase):
                 doc = own.verify(packet, self.target)
                 for r in doc["records"]:
                     w = self.windows[r["id"]]
-                    self.assertEqual((w["start"], w["end"], w["dependency"]), (r["start"], r["end"], r["dependency"]))
+                    self.assertEqual((w["start"], w["end"], w.get("dependency")), (r["start"], r["end"], r["dependency"]))
                     self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
 
     def test_changed_body_byte_is_rejected(self):
