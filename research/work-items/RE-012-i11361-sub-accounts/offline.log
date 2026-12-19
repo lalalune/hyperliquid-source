@@ -1,0 +1,56 @@
+$ python3 -B research/work-items/RE-012-i11361-sub-accounts/replay.py | diff -u research/work-items/RE-012-i11361-sub-accounts/observations.txt -   (no difference)
+arm 19 0x2f013dd calls 0x2ef6040 at 0x2f013e7
+arm 8 0x2f0129e calls 0x2efa180 at 0x2f012ed
+arm 9 0x2f00fc9 calls 0x2efe550 at 0x2f00fe7
+# interpreted: 6 subAccounts replies (arm 19), 7 rows; each equals
+# [{name, subAccountUser, master, clearinghouseState: arm 8 body, spotState: arm 9 body}]
+one	1	[{"name":"Abc","subAccountUser":"0x5ac99df645f3414876c816caa18b2d234024b487","master":"0x000a1b2cff000a1b2cff000a1b2cff000a1b2cff","clearinghouseState":{"marginSummary":{"accountValue":"0.0","totalNtlPos":"0.0","totalRawUsd":"0.0","totalMarginUsed":"0.0"},"crossMarginSummary":{"accountValue":"0.0","totalNtlPos":"0.0","totalRawUsd":"0.0","totalMarginUsed":"0.0"},"crossMaintenanceMarginUsed":"0.0","withdrawable":"0.0","assetPositions":[],"time":0},"spotState":{"balances":[]}}]
+mutant 0x2f135f3 0x7b->0x7c rejected
+mutant 0x2f1361b 0x04->0x03 rejected
+mutant 0x2f1364c 0x0e->0x0d rejected
+mutant 0x2f1366c 0x44->0x30 rejected
+mutant 0x2f13699 0xc0->0xc8 rejected
+mutant 0x2f136aa 0x12->0x11 rejected
+mutant 0x2f16010 0x09->0x08 rejected
+
+$ CARGO_TARGET_DIR=work/target cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib sub_accounts
+test sub_accounts::tests::a_stored_owner_has_sub_accounts_of_its_own ... ok
+test sub_accounts::tests::the_interpreted_target_refuses_the_same_transfers ... ok
+test block_actions::tests::sub_accounts_info_nests_the_replies_of_each_sub_account ... ok
+test sub_accounts::tests::the_interpreted_target_refuses_the_same_creations ... ok
+test block_actions::tests::an_account_with_enough_volume_creates_sub_accounts ... ok
+test engine::user_role_tests::restored_user_roles_resolve_agents_then_vaults_then_sub_accounts ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 173 filtered out; finished in 0.22s
+
+$ ... --test block_actions
+test the_sub_accounts_row_writer_matches_node_115 ... ok
+test the_multi_sig_signers_writer_matches_node_115 ... ok
+test a_block_cancels_only_orders_of_the_signer ... ok
+test a_multi_sig_user_no_longer_signs_with_its_own_key ... ok
+test sub_accounts_select_the_dex_before_the_rows ... ok
+test a_multi_sig_action_is_rejected ... ok
+test an_altered_signature_does_not_reach_the_order ... ok
+test an_approval_without_a_perpetual_dex_refuses_the_block ... ok
+test blocks_that_cannot_be_executed_in_full_change_nothing ... ok
+test a_user_with_more_than_ten_approvals_can_only_remove ... ok
+test approvals_are_refused_with_the_tags_of_node_115 ... ok
+test nonces_and_expiry_hold_across_a_restart ... ok
+test a_signed_approval_sets_the_fee_that_info_reports ... ok
+test user_to_multi_sig_signers_reads_the_tracker_after_a_restart ... ok
+test exchange_status_has_the_clock_of_the_blocks ... ok
+test a_cancel_of_too_many_rows_uses_its_nonce_and_changes_nothing ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+$ ... --test info_state --test info_request --test offline_server_and_state_api
+     Running tests/info_request.rs (work/target/debug/deps/info_request-cb49796d17d50375)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/info_state.rs (work/target/debug/deps/info_state-1e6c6d6df268e82f)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+     Running tests/offline_server_and_state_api.rs (work/target/debug/deps/offline_server_and_state_api-3c2dbd6c7c988423)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+$ bash research/work-items/RE-012-i11361-sub-accounts/controls.sh   (source faults in src/hl-node/src/sub_accounts.rs, each restored)
+control swap-addresses: rejected
+control rows-before-dex: rejected
+control unescaped-name: rejected
+controls done

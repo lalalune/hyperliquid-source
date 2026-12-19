@@ -526,6 +526,14 @@ fn handle_info_request(
                 Err(reason) => return unanswered(wire_name, &reason),
             }
         }
+        // Rows nest the clearinghouseState and spotClearinghouseState replies of
+        // each sub-account (`0x2f135d0`). See RE-012-i11361-sub-accounts.
+        InfoRequest::SubAccounts { user: User(user), dex } if !eng.perps().markets.is_empty() => {
+            match eng.sub_accounts_json(user, dex) {
+                Ok(json) => json,
+                Err(reason) => return unanswered(wire_name, &reason),
+            }
+        }
         // The local ledger has only Main/USDC markets and cannot represent a
         // custom table description or the optional asset flags. The row builder
         // at 0x2f18430 takes maxLeverage from the zero-bound tier, without the

@@ -1,0 +1,89 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# FDE extents
+FDE 0x297acc0..0x297ae87
+FDE 0x2cfa630..0x2cfa7f2
+FDE 0x297bb50..0x297bcaf
+FDE 0x2a3af70..0x2a3b69e
+FDE 0x296a390..0x296cf96
+FDE 0x2f135d0..0x2f13743
+FDE 0x2f16000..0x2f16037
+FDE 0x2ec96e0..0x2ec9860
+FDE 0x2ebd2c0..0x2ebd440
+FDE 0x2efa180..0x2efa52b
+FDE 0x2efe550..0x2efe8fb
+FDE 0x2ef6040..0x2ef6422
+# reader 0x297acc0: context first, then the rows of state +0x47c8
+0x297acfb 4883f964 cmp rcx, 0x64 ; context name longer than 100 bytes
+0x297ad01 66c7035801 mov word ptr [rbx], 0x158 ; tag 0x158
+0x297ad28 488db230130000 lea rsi, [rdx + 0x1330] ; DEX registry
+0x297ad3a ff1528bdb603 call qword ptr [rip + 0x3b6bd28] ; context selector, GOT 0x64e6a68
+reloc 0x64e6a68 -> 0x446af70 (context selector)
+0x297ad44 3da2010000 cmp eax, 0x1a2 ; selector success tag; other tags are the reply error
+0x297ad50 498dbfc8470000 lea rdi, [r15 + 0x47c8] ; sub-account rows of each owner
+0x297ad6d e80ebbd901 call 0x4716880 ; row lookup
+0x297ad83 48c1e006 shl rax, 6 ; 64-byte source rows
+0x297ada8 e8f3369dff call 0x234e4a0 ; collect owned rows
+# row constructor 0x2cfa630 (called by the collector)
+0x2cfa698 c7042400000000 mov dword ptr [rsp], 0 ; scope {u32 0, state}
+0x2cfa6c5 4531c0 xor r8d, r8d ; no preselected account
+0x2cfa6c8 e8c378e9ff call 0x2b91f90 ; clearinghouseState of the sub-account
+0x2cfa6ea b901000000 mov ecx, 1 ; spot mode 1
+0x2cfa6ef e89cfcc6ff call 0x296a390 ; spot state of the sub-account
+0x2cfa716 0f118330010000 movups xmmword ptr [rbx + 0x130], xmm0 ; subAccountUser at row +0x130
+# clearinghouseState reader 0x297bb50 makes the same call
+0x297bbb0 488db230130000 lea rsi, [rdx + 0x1330] ; DEX registry
+0x297bbc2 ff15a0aeb603 call qword ptr [rip + 0x3b6aea0] ; context selector, GOT 0x64e6a68
+0x297bbde c744242000000000 mov dword ptr [rsp + 0x20], 0 ; scope {u32 0, state}
+0x297bbf2 4531c0 xor r8d, r8d ; no preselected account
+0x297bbf5 e896632100 call 0x2b91f90 ; clearinghouseState
+# spotClearinghouseState closure passes a byte as the mode; 0x296a390 uses it
+0x2a3af89 440fb67e10 movzx r15d, byte ptr [rsi + 0x10] ; mode byte of the closure
+0x2a3b0bc 410fb6cf movzx ecx, r15b ; mode
+0x2a3b0d0 e8bbf2f2ff call 0x296a390 ; spot state
+0x296a3a1 89cd mov ebp, ecx ; keep the mode
+0x296a50a 83f804 cmp eax, 4 ; account class byte +0x3c of 0x2a8a600
+0x296a532 4084ed test bpl, bpl ; mode set:
+0x296a535 0f8551010000 jne 0x296a68c ; skip the portfolio-margin path
+0x296a53d 837c240c03 cmp dword ptr [rsp + 0xc], 3 ; class below 3: plain path too
+0x296a561 e80aa32f00 call 0x2c64870 ; portfolio-margin path (class 3 and up, mode 0)
+# row writer 0x2f135d0: keys, offsets and nested writers
+0x2f13607 488d8ba8000000 lea rcx, [rbx + 0xa8] ; name at +0xa8
+0x2f1360e 488d35f36a54fd lea rsi, [rip - 0x2ab950d] ; key 0x45a108
+0x2f1361a ba04000000 mov edx, 4 ; key length
+0x2f13638 488d8b30010000 lea rcx, [rbx + 0x130] ; subAccountUser at +0x130
+0x2f1363f 488d35960b73fd lea rsi, [rip - 0x28cf46a] ; key 0x6441dc
+0x2f1364b ba0e000000 mov edx, 0xe ; key length
+0x2f13669 488d8b44010000 lea rcx, [rbx + 0x144] ; master at +0x144
+0x2f13670 488d35730b73fd lea rsi, [rip - 0x28cf48d] ; key 0x6441ea
+0x2f1367c ba06000000 mov edx, 6 ; key length
+0x2f13696 488d8bc0000000 lea rcx, [rbx + 0xc0] ; clearinghouse value at +0xc0
+0x2f1369d 488d35dd0a73fd lea rsi, [rip - 0x28cf523] ; key 0x644181
+0x2f136a9 ba12000000 mov edx, 0x12 ; key length
+0x2f136ae e82d60fbff call 0x2ec96e0 ; clearinghouseState entry
+0x2f136bd 4889de mov rsi, rbx ; spot value at +0
+0x2f136c0 e83b290000 call 0x2f16000 ; spotState entry
+0x2ec979a e911a80400 jmp 0x2f13fb0 ; entry value: the clearinghouseState writer
+0x2f16008 488d35a1e172fd lea rsi, [rip - 0x28d1e5f] ; key 0x6441b0
+0x2f1600f ba09000000 mov edx, 9 ; key length
+0x2f16014 e9a772faff jmp 0x2ebd2c0 ; spotState entry
+0x2ebd37a e9b1170500 jmp 0x2f0eb30 ; entry value: the spot state writer
+0x2efa1d1 e8da9d0100 call 0x2f13fb0 ; clearinghouseState reply (arm 8) uses the same writer
+0x2efe5a1 e88a050100 call 0x2f0eb30 ; spotClearinghouseState reply (arm 9) uses the same writer
+0x45a108 literal 'name'
+0x6441dc literal 'subAccountUser'
+0x6441ea literal 'master'
+0x644181 literal 'clearinghouseState'
+0x6441b0 literal 'spotState'
+arm 19 0x2f013dd calls 0x2ef6040 at 0x2f013e7
+arm 8 0x2f0129e calls 0x2efa180 at 0x2f012ed
+arm 9 0x2f00fc9 calls 0x2efe550 at 0x2f00fe7
+# interpreted: 6 subAccounts replies (arm 19), 7 rows; each equals
+# [{name, subAccountUser, master, clearinghouseState: arm 8 body, spotState: arm 9 body}]
+one	1	[{"name":"Abc","subAccountUser":"0x5ac99df645f3414876c816caa18b2d234024b487","master":"0x000a1b2cff000a1b2cff000a1b2cff000a1b2cff","clearinghouseState":{"marginSummary":{"accountValue":"0.0","totalNtlPos":"0.0","totalRawUsd":"0.0","totalMarginUsed":"0.0"},"crossMarginSummary":{"accountValue":"0.0","totalNtlPos":"0.0","totalRawUsd":"0.0","totalMarginUsed":"0.0"},"crossMaintenanceMarginUsed":"0.0","withdrawable":"0.0","assetPositions":[],"time":0},"spotState":{"balances":[]}}]
+mutant 0x2f135f3 0x7b->0x7c rejected
+mutant 0x2f1361b 0x04->0x03 rejected
+mutant 0x2f1364c 0x0e->0x0d rejected
+mutant 0x2f1366c 0x44->0x30 rejected
+mutant 0x2f13699 0xc0->0xc8 rejected
+mutant 0x2f136aa 0x12->0x11 rejected
+mutant 0x2f16010 0x09->0x08 rejected

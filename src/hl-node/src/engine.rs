@@ -864,6 +864,11 @@ impl NodeEngine {
         self.ledgers.multi_sig.get(user)
     }
 
+    /// The `subAccounts` reply of `owner`. See `sub_accounts::info_reply`.
+    pub(crate) fn sub_accounts_json(&self, owner: &[u8; 20], dex: &str) -> Result<String, String> {
+        crate::sub_accounts::info_reply(&self.ledgers, owner, dex, self.exchange_time_ms())
+    }
+
     pub(crate) fn leading_vaults(&self, leader: &[u8; 20]) -> Vec<crate::user_vaults::LeadingVault<'_>> {
         self.ledgers.vaults.leading(leader)
     }
