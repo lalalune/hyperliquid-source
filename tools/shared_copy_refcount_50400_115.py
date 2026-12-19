@@ -28,11 +28,23 @@ RECORD_BYTES = 16
 UINT32_MAX = 2 ** 32 - 1
 
 
+def _exact_dict(value, name):
+    # The source, selector and control are the plain dicts of
+    # the documented shapes: a dict subclass can spell the
+    # selector byte, the selected record or the count through
+    # __getitem__, and a list/string crashed raw on the field
+    # read instead of refusing.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
 def _check_record(name, value):
-    # The record is 16 raw bytes: any byte buffer spelling counts,
-    # measured in underlying bytes (a multi-byte-format memoryview
-    # of 8 elements is the 16-byte record), lists refuse.
-    if not isinstance(value, (bytes, bytearray, memoryview)):
+    # The record is 16 raw bytes: an exact byte buffer spelling
+    # counts, measured in underlying bytes (a multi-byte-format
+    # memoryview of 8 elements is the 16-byte record). A bytes
+    # subclass can lie about the buffer it spells; lists refuse.
+    if type(value) not in (bytes, bytearray, memoryview):
         raise ValueError("%s record must be exactly %d bytes"
                          % (name, RECORD_BYTES))
     data = bytes(value)
@@ -55,7 +67,10 @@ def _count(value):
 
 
 def _copy(source):
+    _exact_dict(source, "source")
     selector = source["selector"]
+    if selector is not None:
+        _exact_dict(selector, "selector")
     if selector is not None and _byte(selector["byte_68"]) != 0:
         dest = _check_record("alt", source["alt"])
         kind = "alt"
@@ -74,8 +89,9 @@ def _flag(value):
 
 
 def _increment(ops, control, flag_nonzero):
-    # Validate flag and count before the store: a refused spelling
-    # leaves the control untouched.
+    # Validate the control shape, flag and count before the
+    # store: a refused spelling leaves the control untouched.
+    _exact_dict(control, "control")
     plain = _flag(flag_nonzero)
     count = (_count(control["count"]) + 1) & UINT32_MAX
     control["count"] = count
@@ -102,6 +118,13 @@ def copy_shared_by_address(source, controls, flag_byte):
     if address:
         if type(flag_byte) is not int:
             raise ValueError("flag must be an integer")
+        # The mapping is keyed by the copied qword address: a
+        # True/1.0 key hash-equals address 1 without being it,
+        # and a dict subclass spells the target it returns.
+        _exact_dict(controls, "controls")
+        if not any(type(key) is int and key == address
+                   for key in controls):
+            raise KeyError(address)
         _increment(ops, controls[address], (flag_byte & 0xff) != 0)
     return dest, ops
 
