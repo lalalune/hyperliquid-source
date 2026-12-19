@@ -224,5 +224,47 @@ class PacketTest(unittest.TestCase):
                 self.assertIn('0x%x\t%s\t' % (entry, arm), text)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        self.assertEqual(len(T.fill_for('invalid_value')), 32)
+        self.assertEqual(T.fill_for('invalid_value')[0], 0xa0)
+        patch, pos = T.swap_patch(1000, [1000, 2000, 3000], 1, 2)
+        self.assertEqual(pos, 1004)
+        self.assertEqual(T.esc(b'\xab'), 'ab')
+        self.assertEqual(T.esc(b''), '-')
+        self.assertEqual(T.event_text([('ok', 1)]), 'ok(1)')
+        self.assertEqual(T.event_text([]), '-')
+        self.assertEqual(T.tsv(('a', 'b'), [('x', 1)]), 'a\tb\nx\t1\n')
+        for fn, args in ((T.fill_for, (Text('invalid_value'),)),
+                         (T.swap_patch, (True, [1000, 2000], 0, 1)),
+                         (T.swap_patch, (Va(1000), [1000, 2000], 0, 1)),
+                         (T.swap_patch, (1000, (1000, 2000), 0, 1)),
+                         (T.swap_patch, (1000, Keys([1000, 2000]), 0, 1)),
+                         (T.swap_patch, (1000, [1000, 2000], True, 1)),
+                         (T.swap_patch, (1000, [1000, 2000], 0, Va(1))),
+                         (T.esc, (Blob(b'\xab'),)),
+                         (T.esc, (bytearray(b'\xab'),)),
+                         (T.event_text, ((('ok', 1),),)),
+                         (T.event_text, (Keys([('ok', 1)]),)),
+                         (T.tsv, (['a', 'b'], [('x', 1)])),
+                         (T.tsv, (('a', 'b'), Keys([('x', 1)]))),
+                         (T.render, (Map({'summary': {}}),)),
+                         (T.render, ([('summary', {})],))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()

@@ -71,6 +71,8 @@ SENT = {'invalid_value': 0xe771_0000_0000_0001, 'invalid_type': 0xe773_0000_0000
 
 
 def fill_for(role):
+    if type(role) is not str:
+        raise ValueError('fill_for requires exact str role')
     return bytes((FILL[role] + k) & 0xff for k in range(32))
 
 
@@ -436,6 +438,8 @@ def run_damage(data, entry, family, form, patches, cases):
 
 
 def swap_patch(table, targets, k, j):
+    if type(table) is not int or type(targets) is not list or type(k) is not int or type(j) is not int:
+        raise ValueError('swap_patch requires exact int table/k/j and list targets')
     """Patch table entry k so that it points where entry j points."""
     new = struct.pack('<i', targets[j] - table)
     pos = table + 4 * k
@@ -448,10 +452,14 @@ def check_sha(data):
 
 
 def esc(b):
+    if type(b) is not bytes:
+        raise ValueError('esc requires exact bytes operand')
     return b.hex() if b else '-'
 
 
 def event_text(events):
+    if type(events) is not list:
+        raise ValueError('event_text requires exact list events')
     parts = []
     for e in events:
         if e[0] in ('uv', 'lossy'):
@@ -580,10 +588,14 @@ def build(data, sample_rows=4100, control_stride=23):
 
 
 def tsv(header, rows):
+    if type(header) is not tuple or type(rows) is not list:
+        raise ValueError('tsv requires exact tuple header and list rows')
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     s = result['summary']
     return {
         'functions.tsv': tsv(('entry', 'family', 'form', 'fde_end', 'fde_bytes', 'decoded_instructions', 'lsda', 'sha256'),
