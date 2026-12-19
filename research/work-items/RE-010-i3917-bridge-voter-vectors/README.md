@@ -224,3 +224,80 @@ implementations, system imports, allocator implementations, vtable and
 global data identity, and the whole bridge denominator outside the
 comparison. Next test the address membership check with a separate
 codegen partition in this linked build.
+
+## Linked deposit membership and its exceptional return
+
+RE-010 #3917, reference 8601f56194. Static Linux x86-64 node #115,
+SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+The earlier link reproduced the caller but gave a 994-byte member
+check. Can the deposit path reach the complete 1,012-byte check from
+[member quorum](../RE-011-i3917-bridge-member-quorum/) and still
+release its temporary address set on unwind?
+
+Run at the repository root with the same toolchain and locked inputs
+as above. The two independent builds use fresh directories. The command
+compiles Rust and reads ELF data. It never launches the linked probes.
+
+~~~sh
+p=research/work-items/RE-010-i3917-bridge-voter-vectors
+python3 -B "$p/electorate.py" >work/linked-electorate.log
+cmp work/linked-electorate.log "$p/electorate.log"
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+cargo +1.95.0 test --offline --locked -j3 --manifest-path research/work-items/RE-011-i3917-bridge-member-quorum/Cargo.toml --target-dir work/member72-tests
+cargo +1.95.0 test --offline --locked -j3 --manifest-path src/bridge/Cargo.toml --target-dir work/bridge72-tests
+~~~
+
+### Observations
+
+Both decisions in 0x368d380 reach 0x3687710. In that caller the
+address set returned by 0x451f3b0 at 0x36878e0 supplies the membership
+check at 0x36878ee. The check uses memcmp, both 16-byte conversion
+constants and three panic Locations. Its overflow path calls 0x1681da0
+via 0x64df520. The exception table sends an unwind from the check to
+0x3687974. At 0x368797c the cleanup calls 0x3935f50. Its call at
++0x76 reaches the same 0x39094e0 cursor as the ordinary drain at
+0x3687956. An unwind inside the cleanup leads to 0x3687998. An earlier
+unwind from the stake check instead leads to 0x3687983.
+
+[electorate.py](electorate.py) moves the existing Share declaration
+and function into a three-unit rlib while retaining the 16-unit driver
+and the base Address type. The comparison follows actual call operands
+from the tracker. [electorate.json](electorate.json) records unmodified
+linked bytes, all four-byte RELA fields, both destinations, frame
+records, exception tables and control-flow correspondence. The
+[offline replay](electorate.log) covers these complete ELF VA ranges.
+
+| FDE, half open | Raw equal | Equal outside RELA | Fields |
+|---|---:|---:|---:|
+| 0x451f3b0..0x451f559 | 392/425 | 389/389 | 9 |
+| 0x3db3ff0..0x3db4348 | 825/856 | 824/824 | 8 |
+| 0x41f7c40..0x41f8034 | 976/1012 | 976/976 | 9 |
+| 0x3935f50..0x3935fdb | 136/139 | 135/135 | 1 |
+
+All four CIEs and frame programs agree after resolving their pointers.
+The member FDE has four additional trailing DW_CFA_nop bytes in the
+build (88 versus 84 bytes). All three exception tables agree byte for
+byte. The replay rejects flipped bytes, truncations and every missing
+or redirected relocation.
+
+### Caller mismatch and interpretation
+
+The original [control](sets.json) matches 0x3687710..0x368799e, with
+a direct call into the shorter member function. The new caller has
+670 bytes versus 654. It uses a six-byte call through the GOT in place
+of the five-byte direct call at +0x1de. A 15-byte alignment NOP starts
+at +0x241 before the drain loop. The checker pairs all 185 non-padding
+instructions, verifies the 18 branch destinations by instruction index
+and resolves all ten calls. It also checks all seven exception ranges,
+landing pads and actions against the same correspondence. The longer
+frame advances to the first pop at +0x269 instead of +0x259. Separate
+controls corrupt an instruction, branch displacement and landing pad.
+The caller remains an extent mismatch with no byte credit.
+
+These results support the address membership and cleanup interpretation
+across the two links. Original crate boundaries remain unknown. The
+tracker, stake check, cursor body, other drops, allocation and panic
+implementations, vtables and global data remain outside this comparison.
+All four matching ranges overlap prior comparisons. No new registration
+or gate change. The next question is whether a local instantiation can
+retain the direct call and the full member function in one link.
