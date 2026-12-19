@@ -229,6 +229,59 @@ def test_ranges_and_refresh_flag_are_exact():
                                   "list2_nonempty": False}
 
 
+def test_exact_payload_types_refuse():
+    # Inexact payloads used to crash raw or alias the modelled
+    # payload: None/int raised AttributeError on slot_a50, an
+    # object merely spelling slot_a50/slot_a58/direct was summed,
+    # and a Payload subclass spelled a different direct term
+    # through a property than the qword it was built with.
+    def expect_raises(fn, label):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError(label)
+
+    expect_raises(lambda: element_terms(None),
+                  "None payload did not raise")
+    expect_raises(lambda: element_terms(5),
+                  "int payload did not raise")
+
+    class FakePayload:
+        pass
+
+    fake = FakePayload()
+    fake.slot_a50 = 1
+    fake.slot_a58 = 2
+    fake.direct = 3
+    expect_raises(lambda: element_terms(fake),
+                  "fake payload did not raise")
+    expect_raises(lambda: aggregate([fake], []),
+                  "fake payload in list1 did not raise")
+    expect_raises(
+        lambda: aggregate([], [Payload(1, 1, 1)], fake),
+        "fake distinguished did not raise")
+
+    class SpellingPayload(Payload):
+        @property
+        def direct(self):
+            return 777
+
+        @direct.setter
+        def direct(self, value):
+            pass
+
+    expect_raises(lambda: element_terms(SpellingPayload(1, 2, 3)),
+                  "spelling subclass did not raise")
+
+    # The distinguished payload stays unread when the second list
+    # is empty, and exact payloads are unchanged.
+    assert aggregate([Payload(1, 2, 3)], [], fake) == 6
+    assert element_terms(Payload(1, 2, 3)) == 6
+    assert aggregate([Payload(1, 2, 3)], [Payload(4, 5, 6)],
+                     Payload(1, 1, 1)) == 18
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

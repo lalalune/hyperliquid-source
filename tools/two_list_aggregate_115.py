@@ -40,6 +40,14 @@ class Payload:
 
 def element_terms(payload):
     """The three terms of one payload, in the window's order."""
+    # The terms are read from the modelled payload: a non-Payload
+    # crashes on the attribute reads below with a raw
+    # AttributeError, an object merely spelling
+    # slot_a50/slot_a58/direct is summed as a payload nobody
+    # modelled, and a Payload subclass can spell a different term
+    # through a property than the qword it was built with.
+    if type(payload) is not Payload:
+        raise ValueError("payload is not an exact Payload")
     return (_exact("slot_a50", payload.slot_a50)
             + _exact("slot_a58", payload.slot_a58)
             + _exact("direct", payload.direct)) & MASK
