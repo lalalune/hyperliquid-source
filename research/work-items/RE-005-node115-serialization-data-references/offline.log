@@ -16,3 +16,11 @@ $ awk: .got destinations by instruction
       1 call jmp mov
       3 call mov
       2 mov
+$ python3 -B research/work-items/RE-005-node115-serialization-data-references/refs.py --write   (after later data windows)
+192 windows, 205 distinct RIP-relative destinations
+  .data.rel.ro   covered      14
+  .data.rel.ro   not covered  13
+  .got           not covered  44
+  .rodata        covered      30
+  .rodata        not covered  83
+  .text          not covered  21
