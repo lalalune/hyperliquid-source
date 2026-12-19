@@ -19,7 +19,13 @@ class DequeSize115(unittest.TestCase):
         cls.saved = json.loads(V["RECORDS"].read_text())
         cls.bodies = V["BODIES"].read_bytes()
         registry = V["bp"].load_registry(ROOT)
-        cls.windows = [w for w in registry["windows"] if w["component"] == "serialization"
+        # The census snapshot predates c76592e7bc (#3929), whose owner review moved
+        # serialization windows to their real owners. Replay it under the owners it was built with.
+        review = runpy.run_path(str(ROOT / "research/work-items/RE-005-node115-serialization-codec-closure/owner_review.py"))
+        moved = {start: owner for start, (_, _, owner) in review["NAMED"].items() if owner != "serialization"}
+        windows = [dict(w, component="serialization") if moved.get(w["start"]) == w["component"] else w
+                   for w in registry["windows"] if w["target"] == "node115"]
+        cls.windows = [w for w in windows if w["component"] == "serialization"
                        and w["target"] == "node115" and w["start"] < 0x4000000]
         cls.pins = registry["evidence_sha256"]
 
