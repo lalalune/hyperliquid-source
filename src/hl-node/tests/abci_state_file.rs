@@ -1,0 +1,104 @@
+//! `check-reachability` given a #115 `abci_state` file frames it and stops
+//! before reachability (`RE-012-i11358-state-file-framing`).
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use node115_abci::state::named_checkpoint::{CheckpointField, encode_named_checkpoint};
+
+const FIXTURE: &[u8] = include_bytes!(
+    "../../../research/work-items/RE-009-node115-abci-closure/named-checkpoint/index-values.rmp"
+);
+
+struct Dir(PathBuf);
+
+impl Dir {
+    fn new(label: &str) -> Self {
+        let dir =
+            std::env::temp_dir().join(format!("hl-state-file-{label}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir(&dir).unwrap();
+        Self(dir)
+    }
+}
+
+impl Drop for Dir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn check(dir: &Path, name: &str, bytes: &[u8]) -> (Option<i32>, String, String) {
+    fs::write(dir.join(name), bytes).unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_hl-node"))
+        .current_dir(dir)
+        .env("HOME", dir)
+        .args(["--chain", "Mainnet", "check-reachability", name])
+        .output()
+        .unwrap();
+    let text = |b: Vec<u8>| String::from_utf8(b).unwrap();
+    (out.status.code(), text(out.stdout), text(out.stderr))
+}
+
+#[test]
+fn writer_fixture_is_framed_and_then_refused() {
+    let dir = Dir::new("fixture");
+    let (code, stdout, stderr) = check(&dir.0, "abci_state.rmp", FIXTURE);
+    assert_eq!(code, Some(4));
+    assert!(
+        stdout.contains(
+            "#115 state framed: bytes=1234 exchange=map fields=58/58 locus=map fields=16/16 ignored_keys=1 missing=none chain=unread trailing=0"
+        ),
+        "{stdout}"
+    );
+    assert!(
+        stderr.contains("value codecs are not reconstructed"),
+        "{stderr}"
+    );
+    // Nothing is written next to the input.
+    let names: Vec<_> = fs::read_dir(&dir.0)
+        .unwrap()
+        .map(|e| e.unwrap().file_name())
+        .collect();
+    assert_eq!(names, ["abci_state.rmp"]);
+}
+
+#[test]
+fn chain_is_read_from_locus() {
+    let dir = Dir::new("chain");
+    let bytes = encode_named_checkpoint(|field, out| {
+        match field {
+            CheckpointField::Locus { index: 5, .. } => out.extend_from_slice(b"\xa7Mainnet"),
+            _ => out.push(0xc0),
+        }
+        Ok::<(), ()>(())
+    })
+    .unwrap();
+    let (code, stdout, _) = check(&dir.0, "state.RMP", &bytes);
+    assert_eq!(code, Some(4));
+    assert!(stdout.contains("chain=Mainnet trailing=0"), "{stdout}");
+}
+
+#[test]
+fn json_names_and_corrupt_files_fail_without_framing() {
+    let dir = Dir::new("bad");
+    let (code, stdout, stderr) = check(&dir.0, "abci_state.json", FIXTURE);
+    assert_eq!(code, Some(4));
+    assert!(stdout.is_empty());
+    assert!(
+        stderr.contains("JSON state reader is not reconstructed"),
+        "{stderr}"
+    );
+    let (code, stdout, stderr) = check(&dir.0, "cut.rmp", &FIXTURE[..FIXTURE.len() - 1]);
+    assert_eq!(code, Some(4));
+    assert!(stdout.is_empty());
+    assert!(stderr.contains("check-reachability failed"), "{stderr}");
+    let mut dup = FIXTURE.to_vec();
+    // Rename `perp_dexs` to `c_staking`, another nine-byte field name.
+    let at = dup.windows(9).position(|w| w == b"perp_dexs").unwrap();
+    dup[at..at + 9].copy_from_slice(b"c_staking");
+    let (code, _, stderr) = check(&dir.0, "dup.rmp", &dup);
+    assert_eq!(code, Some(4));
+    assert!(stderr.contains("duplicate field `c_staking`"), "{stderr}");
+}
