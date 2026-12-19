@@ -244,6 +244,36 @@ def test_null_qword_object_slot_closed():
         assert slot["value"] == 0
 
 
+def test_exact_state_object_slot_dicts():
+    # Lying dict subclasses could spell the gate/object/flag or
+    # swallow the field30/slot stores; all refuse, and a lying
+    # slot refuses before the exchange touches field30.
+    class Lying(dict):
+        def __getitem__(self, key):
+            return {"gate": GATE, "object": {"flag": 1,
+                    "field30": 0xAAAA}, "flag": 1,
+                    "field30": 0xAAAA, "value": 9}[key]
+        def __setitem__(self, key, value):
+            pass
+    for fn in (lambda: gated_object(Lying()),
+               lambda: guard_exchange(Lying(), 9),
+               lambda: exchange({"gate": GATE, "object": Lying()}, 9),
+               lambda: acquire(make_state(), Lying(), 9),
+               lambda: release(make_state(), Lying())):
+        try:
+            fn()
+            raise AssertionError("lying dict did not raise")
+        except ValueError:
+            pass
+    state = make_state()
+    try:
+        acquire(state, Lying(), 9)
+        raise AssertionError("lying slot did not raise")
+    except ValueError:
+        pass
+    assert state["object"]["field30"] == 0xAAAA
+
+
 TESTS = [
     test_round_trip_open_gates,
     test_gate_qword_closed,
@@ -257,6 +287,7 @@ TESTS = [
     test_unread_value_and_exact_ints,
     test_int_subclass_fields_refused,
     test_records,
+    test_exact_state_object_slot_dicts,
 ]
 
 
