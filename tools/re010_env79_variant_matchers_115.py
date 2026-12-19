@@ -183,6 +183,8 @@ def fde_record(fdes, start):
 
 
 def sx(v, bits):
+    if type(v) is not int or type(bits) is not int:
+        raise ValueError('sx requires exact int v/bits')
     v &= (1 << bits) - 1
     return v - (1 << bits) if v >> (bits - 1) else v
 
@@ -624,6 +626,8 @@ class Machine:
 
 # reconstruction --------------------------------------------------------------
 def variant_table(names, alias_positions):
+    if type(names) not in (list, tuple) or type(alias_positions) not in (set, frozenset, list, tuple):
+        raise ValueError('variant_table requires exact list/tuple names and exact set/frozenset/list/tuple alias_positions')
     """(wire name, variant index) per VARIANTS entry.
 
     serde lists every accepted name (aliases included) in VARIANTS. A position
@@ -638,6 +642,8 @@ def variant_table(names, alias_positions):
 
 
 def reconstructed_match(value, table):
+    if type(value) is not bytes or type(table) not in (list, tuple):
+        raise ValueError('reconstructed_match requires exact bytes value and exact list/tuple table')
     """Pure reconstruction shared by every visit_str / visit_bytes matcher here.
 
     Exact, case-sensitive, whole-slice match against the wire names of
@@ -667,6 +673,8 @@ def _err(s):
 
 
 def _positional(names):
+    if type(names) not in (list, tuple):
+        raise ValueError('_positional requires exact list/tuple names')
     return [(n, k) for k, n in enumerate(names)]
 
 
@@ -699,6 +707,8 @@ UNWIND_KINDS = ('truncate', 'invalid_utf8_tail', 'filler_ff', 'truncated_utf8_ta
 
 
 def build_cases(names):
+    if type(names) not in (list, tuple):
+        raise ValueError('build_cases requires exact list/tuple names')
     seen, cases = set(), []
 
     def add(kind, s):
@@ -774,6 +784,8 @@ def jump_tables(img, insns):
 
 
 def fmt(r):
+    if type(r) not in (tuple, type(None)):
+        raise ValueError('fmt requires exact tuple/None r')
     if r is None:
         return '-'
     if r[0] == 'ok':
