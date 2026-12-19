@@ -1,0 +1,27 @@
+# offline run 2026-12-19T05:53:09Z at db60fb4564; python 3.12.3; rustc 1.95.0 (59807616e 2026-04-14); a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-007-i3920-dex-creation-success/verify.py --write
+22 creations returned 0x1a2; registry unchanged in 22
+Once 0x64fd8f0: file state 3 -> 0 after the first creation; a second run on the completed Once gives the same box
+$ python3 -B research/work-items/RE-007-i3920-dex-creation-success/verify.py --check --self-test
+22 creations returned 0x1a2; registry unchanged in 22
+Once 0x64fd8f0: file state 3 -> 0 after the first creation; a second run on the completed Once gives the same box
+mutant row +0x4c0 imm 0x7a120 -> 0x7a121 (insn 0x447f529)      changes base row
+mutant row +0x509 imm 0x32 -> 0x33 (insn 0x447f58a)            changes base row
+mutant pdi store +0x50 -> +0x48 (insn 0x3c433ce)               changes pdi-3 ch
+mutant token name length +0x40 -> +0x48 (insn 0x3c43334)       changes collateral-1 ch
+mutant deploy-time store +0x45c -> +0x45b (insn 0x447f6fe)     changes deploy-time meta
+oracle corruption control: detected
+$ (cd src/dex-registry && cargo test --offline --locked --test dex_creation_success_emulated)
+test successful_creation_matches_node115_constructor ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ sh research/work-items/RE-007-i3920-dex-creation-success/mutants.sh
+killed: s/ss: (flag_4d \& 1 != 0).then/ss: (flag_4d \& 1 == 0).then/ -> panicked at tests/dex_creation_success_emulated.rs:295:9:
+  left: "hip3 limits=1000,2000,3000,4000,7,5000 schema=78797a,4578616d706c6520444558,5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d,-,-,, state=1970.1.0.0,2025.32.3600.500,0,0,0 bs= ss=| df="
+killed: s/last_settlement_time: EPOCH,/last_settlement_time: deploy_time,/ -> panicked at tests/dex_creation_success_emulated.rs:295:9:
+  left: "hip3 limits=1000,2000,3000,4000,7,5000 schema=78797a,4578616d706c6520444558,5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d,-,-,, state=2025.32.3600.500,2025.32.3600.500,0,0,0 bs= ss=- df="
+killed: s/            disabled_state: 0,/            disabled_state: 1,/ -> panicked at tests/dex_creation_success_emulated.rs:295:9:
+  left: "hip3 limits=1000,2000,3000,4000,7,5000 schema=78797a,4578616d706c6520444558,5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d,-,-,, state=1970.1.0.0,2025.32.3600.500,0,1,0 bs= ss=- df="
+killed: s/sub_deployers.grant(Hip3DeployAction::SetOracle, updater)/sub_deployers.grant(Hip3DeployAction::Hip3StarSetOracle, updater)/ -> panicked at tests/dex_creation_success_emulated.rs:295:9:
+  left: "hip3 limits=1000,2000,3000,4000,7,5000 schema=78797a,4578616d706c6520444558,5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d,0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a,-,,7:0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a state=1970.1.0.0,2025.32.3600.500,0,0,0 bs= ss=- df="
+killed: s/pdi: Pdi(input.perp_count),/pdi: Pdi(input.perp_count + 1),/ -> panicked at tests/dex_creation_success_emulated.rs:282:9:
+  left: Pdi(3)
