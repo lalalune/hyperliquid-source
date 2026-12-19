@@ -97,5 +97,42 @@ class PositionLongKeysTests(unittest.TestCase):
         self._rejects(self._patch(0x1bb7b50, b'\x15'), 0x1bb7b1b)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        self.assertEqual(packet.spell_bytes(b'', []), '')
+        for fn, args in ((packet.read_va, (b'', Va(0), 1)),
+                         (packet.read_va, (b'', 0, True)),
+                         (packet.table, (b'', Va(0x1000), 0)),
+                         (packet.table, (b'', 0x1000, True)),
+                         (packet.rel32, (b'', Va(0), 5)),
+                         (packet.rel32, (b'', 0, True)),
+                         (packet.index_at, (b'', Map({}), 0)),
+                         (packet.index_at, (b'', {}, Va(0))),
+                         (packet.spell_bytes, (b'', Keys([]))),
+                         (packet.spell_string, (b'', Keys([]))),
+                         (packet.matcher, (b'', Text('bytes'), {})),
+                         (packet.matcher, (b'', 'bytes', Map({}))),
+                         (packet.render, (Map({'a': 1}),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
