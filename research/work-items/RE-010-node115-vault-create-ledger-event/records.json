@@ -971,13 +971,18 @@
   ],
   [
    "inner_a: lea rsi,[rsp+0x140] (0x559ad86) -> [rsp+0xb8], the amount slot's address leaves on its path",
-   "no address inside the slot leaves rsp",
-   "FAIL: inner_a: [rsp+0xb8,0xc0) from 0x559ac84 to 0x559b98d: no address inside the slot leaves rsp (inside ['0x559ad86'])"
+   "no address inside the slot reaches a callee or memory",
+   "FAIL: inner_a: [rsp+0xb8,0xc0) from 0x559ac84 to 0x559b98d: no address inside the slot reaches a callee or memory (inside [['0x559ad91', 'rsi', '0xb8']])"
   ],
   [
    "inner_a: lea rdx,[rsp+0x50] (0x559b7ff) -> [rsp+0x58], not the A copy",
-   "only the A copy leaves rsp",
-   "FAIL: inner_a: below the amount slot only the A copy leaves rsp"
+   "only the A copy reaches a callee or memory",
+   "FAIL: inner_a: below the amount slot only the A copy reaches a callee or memory"
+  ],
+  [
+   "inner_a: lea rdi,[rsp+0x140] (0x559afa0) -> lea rdi,[r13-0x268]; nop. r13 = rsp+0x320 (0x559af14), so the call at 0x559afa8 receives rsp+0xb8, the amount slot, through a derived register (review finding 1 on b010bcb269)",
+   "no address inside the slot reaches a callee or memory",
+   "FAIL: inner_a: [rsp+0xb8,0xc0) from 0x559ac84 to 0x559b98d: no address inside the slot reaches a callee or memory (inside [['0x559afa8', 'rdi', '0xb8']])"
   ],
   [
    "inner_b: entry mov rdx,[rsi+0x78] (0x559e93a) reads closure +0x70, the vault pointer",
@@ -1032,7 +1037,7 @@
   [
    "inner_a outer: mov [rsp+0x128],rcx (0x54a47b3) -> [rsp+0x120], over the amount word before the call",
    "[rsp+0x120] is not rewritten",
-   "FAIL: inner_a: [rsp+0x120] is not rewritten before the wrapper call, and only the closure's pointer to it leaves ([('0x54a4b3b', '0x120')])"
+   "FAIL: inner_a: [rsp+0x120] is not rewritten before the wrapper call, and only the closure's pointer to it reaches a callee or memory ([['0x54a4b43', 'store', '0x120']])"
   ],
   [
    "arm outer: movups xmm0,[rbx+0x40] (0x2bdd8d2) reads [rbx+0x48]",
@@ -1523,6 +1528,18 @@
        "0x2bdd970",
        "0x2bdd99c"
       ],
+      "escapes_at_or_below_flag": [
+       [
+        "0x2bdd970",
+        "store",
+        "0x7"
+       ],
+       [
+        "0x2bdd9ac",
+        "qword 0x108",
+        "0x7"
+       ]
+      ],
       "fde": [
        "0x2bdd3b0",
        "0x2bddab2"
@@ -1532,12 +1549,6 @@
        "0x2bdd96b",
        "0x2bdd970",
        "closure +0x88"
-      ],
-      "rsp_addresses_at_or_below_flag": [
-       [
-        "0x2bdd96b",
-        7
-       ]
       ],
       "store": [
        "0x2bdd74d",
@@ -1639,6 +1650,18 @@
        "0x54a4b60",
        "0x54a4b8c"
       ],
+      "escapes_at_or_below_flag": [
+       [
+        "0x54a4b60",
+        "store",
+        "0x7"
+       ],
+       [
+        "0x54a4b9c",
+        "qword 0x108",
+        "0x7"
+       ]
+      ],
       "fde": [
        "0x54a45a0",
        "0x54a4ca2"
@@ -1648,12 +1671,6 @@
        "0x54a4b5b",
        "0x54a4b60",
        "closure +0x88"
-      ],
-      "rsp_addresses_at_or_below_flag": [
-       [
-        "0x54a4b5b",
-        7
-       ]
       ],
       "store": [
        "0x54a493d",
@@ -1755,6 +1772,18 @@
        "0x54a5270",
        "0x54a529c"
       ],
+      "escapes_at_or_below_flag": [
+       [
+        "0x54a5270",
+        "store",
+        "0x7"
+       ],
+       [
+        "0x54a52ac",
+        "qword 0x108",
+        "0x7"
+       ]
+      ],
       "fde": [
        "0x54a4cb0",
        "0x54a53b2"
@@ -1764,12 +1793,6 @@
        "0x54a526b",
        "0x54a5270",
        "closure +0x88"
-      ],
-      "rsp_addresses_at_or_below_flag": [
-       [
-        "0x54a526b",
-        7
-       ]
       ],
       "store": [
        "0x54a504d",
@@ -2216,48 +2239,64 @@
      {
       "escapes_below": [
        [
-        "0x2bdd66e",
+        "0x2bdd676",
+        "rdi",
         "0x80"
        ],
        [
-        "0x2bdd6eb",
+        "0x2bdd6f3",
+        "rsi",
         "0x80"
        ],
        [
-        "0x2bdd81c",
+        "0x2bdd821",
+        "rdx",
         "0x60"
        ],
        [
-        "0x2bdd82e",
+        "0x2bdd821",
+        "qword 0x80",
         "0x20"
        ],
        [
-        "0x2bdd857",
+        "0x2bdd833",
+        "store",
+        "0x20"
+       ],
+       [
+        "0x2bdd85f",
+        "rdx",
         "0x80"
        ],
        [
-        "0x2bdd8a2",
+        "0x2bdd85f",
+        "qword 0x80",
+        "0x20"
+       ],
+       [
+        "0x2bdd8af",
+        "rsi",
         "0x80"
        ],
        [
-        "0x2bdd96b",
+        "0x2bdd970",
+        "store",
         "0x7"
        ],
        [
-        "0x2bdd997",
+        "0x2bdd9c7",
+        "store",
         "0x20"
        ],
        [
-        "0x2bdd99c",
+        "0x2bdd9f6",
+        "rdx",
         "0x80"
        ],
        [
-        "0x2bdd9c2",
+        "0x2bdd9f6",
+        "qword 0x80",
         "0x20"
-       ],
-       [
-        "0x2bdd9e4",
-        "0x80"
        ]
       ],
       "frame": "0x120",
@@ -2266,16 +2305,9 @@
      {
       "escapes_below": [
        [
-        "0x2bdd96b",
+        "0x2bdd970",
+        "store",
         "0x7"
-       ],
-       [
-        "0x2bdd997",
-        "0x20"
-       ],
-       [
-        "0x2bdd99c",
-        "0x80"
        ]
       ],
       "frame": "0xc0",
@@ -2284,16 +2316,9 @@
      {
       "escapes_below": [
        [
-        "0x2bdd96b",
+        "0x2bdd970",
+        "store",
         "0x7"
-       ],
-       [
-        "0x2bdd997",
-        "0x20"
-       ],
-       [
-        "0x2bdd99c",
-        "0x80"
        ]
       ],
       "frame": "0xf8",
@@ -2322,48 +2347,64 @@
      {
       "escapes_below": [
        [
-        "0x54a485e",
+        "0x54a4866",
+        "rdi",
         "0x80"
        ],
        [
-        "0x54a48db",
+        "0x54a48e3",
+        "rsi",
         "0x80"
        ],
        [
-        "0x54a4a0c",
+        "0x54a4a11",
+        "rdx",
         "0x60"
        ],
        [
-        "0x54a4a1e",
+        "0x54a4a11",
+        "qword 0x80",
         "0x20"
        ],
        [
-        "0x54a4a47",
+        "0x54a4a23",
+        "store",
+        "0x20"
+       ],
+       [
+        "0x54a4a4f",
+        "rdx",
         "0x80"
        ],
        [
-        "0x54a4a92",
+        "0x54a4a4f",
+        "qword 0x80",
+        "0x20"
+       ],
+       [
+        "0x54a4a9f",
+        "rsi",
         "0x80"
        ],
        [
-        "0x54a4b5b",
+        "0x54a4b60",
+        "store",
         "0x7"
        ],
        [
-        "0x54a4b87",
+        "0x54a4bb7",
+        "store",
         "0x20"
        ],
        [
-        "0x54a4b8c",
+        "0x54a4be6",
+        "rdx",
         "0x80"
        ],
        [
-        "0x54a4bb2",
+        "0x54a4be6",
+        "qword 0x80",
         "0x20"
-       ],
-       [
-        "0x54a4bd4",
-        "0x80"
        ]
       ],
       "frame": "0x120",
@@ -2372,16 +2413,9 @@
      {
       "escapes_below": [
        [
-        "0x54a4b5b",
+        "0x54a4b60",
+        "store",
         "0x7"
-       ],
-       [
-        "0x54a4b87",
-        "0x20"
-       ],
-       [
-        "0x54a4b8c",
-        "0x80"
        ]
       ],
       "frame": "0xc0",
@@ -2390,16 +2424,9 @@
      {
       "escapes_below": [
        [
-        "0x54a4b5b",
+        "0x54a4b60",
+        "store",
         "0x7"
-       ],
-       [
-        "0x54a4b87",
-        "0x20"
-       ],
-       [
-        "0x54a4b8c",
-        "0x80"
        ]
       ],
       "frame": "0xf8",
@@ -2428,48 +2455,64 @@
      {
       "escapes_below": [
        [
-        "0x54a4f6e",
+        "0x54a4f76",
+        "rdi",
         "0x80"
        ],
        [
-        "0x54a4feb",
+        "0x54a4ff3",
+        "rsi",
         "0x80"
        ],
        [
-        "0x54a511c",
+        "0x54a5121",
+        "rdx",
         "0x60"
        ],
        [
-        "0x54a512e",
+        "0x54a5121",
+        "qword 0x80",
         "0x20"
        ],
        [
-        "0x54a5157",
+        "0x54a5133",
+        "store",
+        "0x20"
+       ],
+       [
+        "0x54a515f",
+        "rdx",
         "0x80"
        ],
        [
-        "0x54a51a2",
+        "0x54a515f",
+        "qword 0x80",
+        "0x20"
+       ],
+       [
+        "0x54a51af",
+        "rsi",
         "0x80"
        ],
        [
-        "0x54a526b",
+        "0x54a5270",
+        "store",
         "0x7"
        ],
        [
-        "0x54a5297",
+        "0x54a52c7",
+        "store",
         "0x20"
        ],
        [
-        "0x54a529c",
+        "0x54a52f6",
+        "rdx",
         "0x80"
        ],
        [
-        "0x54a52c2",
+        "0x54a52f6",
+        "qword 0x80",
         "0x20"
-       ],
-       [
-        "0x54a52e4",
-        "0x80"
        ]
       ],
       "frame": "0x120",
@@ -2478,16 +2521,9 @@
      {
       "escapes_below": [
        [
-        "0x54a526b",
+        "0x54a5270",
+        "store",
         "0x7"
-       ],
-       [
-        "0x54a5297",
-        "0x20"
-       ],
-       [
-        "0x54a529c",
-        "0x80"
        ]
       ],
       "frame": "0xc0",
@@ -2496,16 +2532,9 @@
      {
       "escapes_below": [
        [
-        "0x54a526b",
+        "0x54a5270",
+        "store",
         "0x7"
-       ],
-       [
-        "0x54a5297",
-        "0x20"
-       ],
-       [
-        "0x54a529c",
-        "0x80"
        ]
       ],
       "frame": "0xf8",
@@ -2620,7 +2649,8 @@
       ],
       "escapes_below": [
        [
-        "0x2c3e270",
+        "0x2c3e27a",
+        "rsi",
         "0x70"
        ]
       ],
@@ -2640,79 +2670,93 @@
       ],
       "escapes_below": [
        [
-        "0x2c3d792",
+        "0x2c3d79a",
+        "rdi",
         "0xb0"
        ],
        [
-        "0x2c3d80c",
+        "0x2c3d817",
+        "rsi",
         "0xb0"
        ],
        [
-        "0x2c3d9f3",
-        "0xb8"
-       ],
-       [
-        "0x2c3da40",
+        "0x2c3da48",
+        "rdi",
         "0xb0"
        ],
        [
-        "0x2c3db0c",
+        "0x2c3db21",
+        "rdx",
         "0xb0"
        ],
        [
-        "0x2c3dc21",
+        "0x2c3dc3e",
+        "rcx",
+        "0x1a0"
+       ],
+       [
+        "0x2c3dc3e",
+        "rdi",
         "0xb0"
        ],
        [
-        "0x2c3dc29",
+        "0x2c3dc3e",
+        "rsi",
         "0x180"
        ],
        [
-        "0x2c3dc31",
-        "0x1a0"
-       ],
-       [
-        "0x2c3dd63",
+        "0x2c3dd82",
+        "rsi",
         "0xb8"
        ],
        [
-        "0x2c3ddf1",
+        "0x2c3de09",
+        "rdi",
         "0xb0"
        ],
        [
-        "0x2c3ddf9",
+        "0x2c3de09",
+        "rsi",
         "0x1a0"
        ],
        [
-        "0x2c3de5f",
+        "0x2c3de74",
+        "rdi",
         "0xc8"
        ],
        [
-        "0x2c3de82",
+        "0x2c3de90",
+        "rdx",
         "0xb0"
        ],
        [
-        "0x2c3df15",
+        "0x2c3df71",
+        "rdi",
         "0x1a0"
        ],
        [
-        "0x2c3e003",
+        "0x2c3e00b",
+        "rdi",
         "0xb0"
        ],
        [
-        "0x2c3e035",
+        "0x2c3e04a",
+        "rsi",
         "0xb0"
        ],
        [
-        "0x2c3e0d4",
+        "0x2c3e0dc",
+        "rsi",
         "0x1a0"
        ],
        [
-        "0x2c3e270",
+        "0x2c3e27a",
+        "rsi",
         "0x70"
        ],
        [
-        "0x2c3e2ee",
+        "0x2c3e2f6",
+        "rsi",
         "0xb0"
        ]
       ],
@@ -2733,7 +2777,8 @@
       ],
       "escapes_below": [
        [
-        "0x2c3e270",
+        "0x2c3e27a",
+        "rsi",
         "0x70"
        ]
       ],
@@ -2857,7 +2902,8 @@
       ],
       "escapes_below": [
        [
-        "0x559b7ff",
+        "0x559b804",
+        "rdx",
         "0x50"
        ]
       ],
@@ -2877,99 +2923,123 @@
       ],
       "escapes_below": [
        [
-        "0x559ad04",
+        "0x559ad0c",
+        "rdi",
         "0x140"
        ],
        [
-        "0x559ad86",
+        "0x559ad91",
+        "rsi",
         "0x140"
        ],
        [
-        "0x559af53",
-        "0x148"
-       ],
-       [
-        "0x559afa0",
+        "0x559afa8",
+        "rdi",
         "0x140"
        ],
        [
-        "0x559b069",
+        "0x559b089",
+        "rdi",
         "0x100"
        ],
        [
-        "0x559b071",
+        "0x559b089",
+        "rdx",
         "0x140"
        ],
        [
-        "0x559b192",
-        "0x140"
-       ],
-       [
-        "0x559b1a2",
+        "0x559b1b4",
+        "rcx",
         "0xc0"
        ],
        [
-        "0x559b1c6",
-        "0x100"
+        "0x559b1b4",
+        "rdi",
+        "0x140"
        ],
        [
-        "0x559b2d7",
+        "0x559b2f6",
+        "rsi",
         "0x148"
        ],
        [
-        "0x559b31b",
-        "0x108"
-       ],
-       [
-        "0x559b360",
+        "0x559b378",
+        "rdi",
         "0x140"
        ],
        [
-        "0x559b368",
+        "0x559b378",
+        "rsi",
         "0xc0"
        ],
        [
-        "0x559b3ce",
+        "0x559b3e3",
+        "rdi",
         "0x158"
        ],
        [
-        "0x559b3f1",
+        "0x559b3ff",
+        "rdx",
         "0x140"
        ],
        [
-        "0x559b46d",
+        "0x559b4c1",
+        "rdi",
         "0xc0"
        ],
        [
-        "0x559b54b",
+        "0x559b553",
+        "rdi",
         "0x140"
        ],
        [
-        "0x559b57a",
+        "0x559b58f",
+        "rsi",
         "0x140"
        ],
        [
-        "0x559b632",
+        "0x559b63d",
+        "rsi",
         "0xc0"
        ],
        [
-        "0x559b713",
+        "0x559b71b",
+        "rdi",
         "0x100"
        ],
        [
-        "0x559b7ff",
+        "0x559b804",
+        "rdx",
         "0x50"
        ],
        [
-        "0x559b875",
-        "0x148"
+        "0x559b815",
+        "store",
+        "0x100"
        ],
        [
-        "0x559b8b1",
+        "0x559b843",
+        "qword 0x240",
+        "0x100"
+       ],
+       [
+        "0x559b8b9",
+        "qword 0x240",
+        "0x100"
+       ],
+       [
+        "0x559b8b9",
+        "rdi",
         "0x140"
        ],
        [
-        "0x559b977",
+        "0x559b8b9",
+        "rdx",
+        "0x148"
+       ],
+       [
+        "0x559b984",
+        "rsi",
         "0x140"
        ]
       ],
@@ -2990,7 +3060,8 @@
       ],
       "escapes_below": [
        [
-        "0x559b7ff",
+        "0x559b804",
+        "rdx",
         "0x50"
        ]
       ],
@@ -3114,7 +3185,8 @@
       ],
       "escapes_below": [
        [
-        "0x559f4ef",
+        "0x559f4f4",
+        "rdx",
         "0x50"
        ]
       ],
@@ -3134,99 +3206,123 @@
       ],
       "escapes_below": [
        [
-        "0x559e9f4",
+        "0x559e9fc",
+        "rdi",
         "0x100"
        ],
        [
-        "0x559ea76",
+        "0x559ea81",
+        "rsi",
         "0x100"
        ],
        [
-        "0x559ec43",
-        "0x108"
-       ],
-       [
-        "0x559ec90",
+        "0x559ec98",
+        "rdi",
         "0x100"
        ],
        [
-        "0x559ed59",
+        "0x559ed79",
+        "rdi",
         "0x1d0"
        ],
        [
-        "0x559ed61",
+        "0x559ed79",
+        "rdx",
         "0x100"
        ],
        [
-        "0x559ee82",
-        "0x100"
-       ],
-       [
-        "0x559ee92",
+        "0x559eea4",
+        "rcx",
         "0xc0"
        ],
        [
-        "0x559eeb6",
-        "0x1d0"
+        "0x559eea4",
+        "rdi",
+        "0x100"
        ],
        [
-        "0x559efc7",
+        "0x559efe6",
+        "rsi",
         "0x108"
        ],
        [
-        "0x559f00b",
-        "0x1d8"
-       ],
-       [
-        "0x559f050",
+        "0x559f068",
+        "rdi",
         "0x100"
        ],
        [
-        "0x559f058",
+        "0x559f068",
+        "rsi",
         "0xc0"
        ],
        [
-        "0x559f0be",
+        "0x559f0d3",
+        "rdi",
         "0x118"
        ],
        [
-        "0x559f0e1",
+        "0x559f0ef",
+        "rdx",
         "0x100"
        ],
        [
-        "0x559f15d",
+        "0x559f1b1",
+        "rdi",
         "0xc0"
        ],
        [
-        "0x559f23b",
+        "0x559f243",
+        "rdi",
         "0x100"
        ],
        [
-        "0x559f26a",
+        "0x559f27f",
+        "rsi",
         "0x100"
        ],
        [
-        "0x559f322",
+        "0x559f32d",
+        "rsi",
         "0xc0"
        ],
        [
-        "0x559f403",
+        "0x559f40b",
+        "rdi",
         "0x1d0"
        ],
        [
-        "0x559f4ef",
+        "0x559f4f4",
+        "rdx",
         "0x50"
        ],
        [
-        "0x559f565",
-        "0x108"
+        "0x559f505",
+        "store",
+        "0x1d0"
        ],
        [
-        "0x559f5a1",
+        "0x559f533",
+        "qword 0x268",
+        "0x1d0"
+       ],
+       [
+        "0x559f5a9",
+        "qword 0x268",
+        "0x1d0"
+       ],
+       [
+        "0x559f5a9",
+        "rdi",
         "0x100"
        ],
        [
-        "0x559f667",
+        "0x559f5a9",
+        "rdx",
+        "0x108"
+       ],
+       [
+        "0x559f674",
+        "rsi",
         "0x100"
        ]
       ],
@@ -3247,7 +3343,8 @@
       ],
       "escapes_below": [
        [
-        "0x559f4ef",
+        "0x559f4f4",
+        "rdx",
         "0x50"
        ]
       ],

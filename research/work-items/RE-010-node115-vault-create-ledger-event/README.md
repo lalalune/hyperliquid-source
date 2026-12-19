@@ -34,7 +34,7 @@
 ```sh
 d=research/work-items/RE-010-node115-vault-create-ledger-event
 python3 $d/verify.py          # about 7 s; recomputes everything and must equal records.json byte for byte
-python3 $d/mutants.py         # about 70 s; eleven weakened copies of verify.py must each fail check mode
+python3 $d/mutants.py         # about 90 s; twelve weakened copies of verify.py must each fail check mode
 (cd $d && sha256sum -c MANIFEST.sha256)
 ```
 
@@ -297,21 +297,22 @@ at two (`users[0]`); all are listed in the records. For every such read, and eve
   those bytes through `rsp`. An indexed `rsp` store counts as a write to any byte, and so does a write through a
   register that may hold a frame address (`frame_writes`, "Review correction 4") that lands on them;
 - `rsp` moves only by `Vault::new`'s `push rbx; push rax` … `add rsp,0x10`;
-- no address inside the slot leaves `rsp`.
+- no frame address inside the slot, or at an unknown offset, reaches a callee or memory (`frame_escapes`, "Review
+  correction 6").
 
 The CFG check does not use the flag's domain, so these paths run through both fee tails (`0x559b907` and
 `0x559b989` in inner A).
 
-A frame address below a slot that leaves `rsp` on those paths could reach the slot only through a callee that
+A frame address below a slot that reaches a callee on those paths could reach the slot only through a callee that
 writes past the object it was given. For the amount and vault slots there is exactly one such address, the entry
 copy of A:
 
-- in the inner bodies, `lea rdx,[rsp+0x50]` goes to `0x4ef4560`, a SipHash-1-3 keyed by two state words. It hashes
-  0x14 bytes through `0x4ecead0`;
-- in the arm, `lea rsi,[rsp+0x70]` goes to `0x2a8a8e0`.
+- in the inner bodies, `lea rdx,[rsp+0x50]` (`0x559b7ff`, `0x559f4ef`) is `rdx` at the call `0x559b804`/`0x559f4f4`
+  to `0x4ef4560`, a SipHash-1-3 keyed by two state words. It hashes 0x14 bytes through `0x4ecead0`;
+- in the arm, `lea rsi,[rsp+0x70]` (`0x2c3e270`) is `rsi` at the call `0x2c3e27a` to `0x2a8a8e0`.
 
-The first-user slot has 24, 24 and 19 such addresses (`Vault::new`'s result object, lookup buffers), listed in
-`escapes_below`. Their callees are not analysed.
+The first-user slot has 24, 24 and 18 such rows (`Vault::new`'s result object, lookup buffers), listed in
+`escapes_below` as `[address, carrier, frame offset]`. Their callees are not analysed.
 
 **`Vault::new`'s deposit.** `Vault::new`'s `r9` is the closure itself, not a field of the `rsp+0x300` struct:
 
@@ -346,6 +347,8 @@ Assumptions, in addition to those in "Review correction 3":
 
 - callees given the frame addresses in `escapes_below` write only inside the objects they were given, and those
   objects end below the slots;
+- a callee reads a frame qword only at or above the lowest frame address it was given (`frame_escapes` follows the
+  frame addresses held in those qwords);
 - no callee writes action +0x40 between the outer's two loads;
 - neither the wrapper nor the body's code before the entry reads writes the outer's `[rsp+0x120]` or closure words.
 
@@ -477,6 +480,44 @@ Each is killed by the control in the table, or by the existing controls for VM4 
 holds its value until the spill" instead of the condition it names. Counts are now 14/14 flag-domain controls and
 21/21 frame-slot controls.
 
+## Review correction 6: escapes come from the frame flow
+
+A bytes review of `b010bcb269` found that "no address inside the slot leaves rsp" and the `escapes_below` lists
+were syntactic. `rsp_escapes` saw only `lea r,[rsp+d]`, so a slot address derived from a register that holds a
+frame address went unseen. Confirmed on #115: `0x559afa0 lea rdi,[rsp+0x140]` rewritten to
+`lea rdi,[r13-0x268]; nop` (`48 8d bc 24 40 01 00 00` → `49 8d bd 98 fd ff ff 90`) passed the committed check.
+`r13` = `rsp+0x320` from `0x559af14`, so `rdi` = `rsp+0xb8`, the amount slot, at the call `0x559afa8` to
+`0x513a740`. The direct form `lea rdi,[rsp+0xb8]` failed.
+
+The fix: `frame_escapes` reads the frame flow's state and lists, as `[address, carrier, frame offset]`:
+
+- at each call, every argument register (`rdi`, `rsi`, `rdx`, `rcx`, `r8`, `r9`) and pushed stack argument that
+  may hold a frame address;
+- at each call, the frame addresses held in frame qwords at or above the lowest frame address passed, which the
+  callee can read, repeated until nothing new is reached (carrier `qword <offset>`);
+- each store whose register source may hold a frame address (carrier `store`).
+
+An unknown offset counts as any frame byte. A push of `rsp` or of a frame word now fails the flow, because it is
+not tracked; none occurs in the ten FDEs. The six users of `rsp_escapes` now read `frame_escapes`: the slot paths,
+the closure spills (`reg_kept`), the outer's flag byte (`outer_constant`), the wrapper's closure slot, the body's
+flag byte and the outer's words.
+
+On #115 the conclusions are unchanged:
+
+- below the amount and vault slots only the A copy reaches a callee, now located at its call (`0x559b804` `rdx`,
+  `0x559f4f4` `rdx`, `0x2c3e27a` `rsi`) instead of its `lea`;
+- no frame address inside a slot reaches a callee or memory on its paths;
+- in each outer, the flag byte's address reaches memory only as closure +0x88 (`0x54a4b60`, `0x54a5270`,
+  `0x2bdd970`), and a callee only through that qword at the wrapper call;
+- the first-user slot has 24, 24 and 18 rows below it (formerly 24, 24 and 19 `lea` sites). In inner A and B two
+  rows are the frame qword `rsp+0x240`/`rsp+0x268`, which holds `rsp+0x100`/`rsp+0x1d0` at the calls
+  `0x559b843`/`0x559b8b9` and `0x559f533`/`0x559f5a9`.
+
+New control: the `lea rdi,[r13-0x268]` rewrite fails "no address inside the slot reaches a callee or memory" with
+`['0x559afa8', 'rdi', '0xb8']` (22/22 frame-slot controls). New mutant VM12 drops the argument registers from
+`frame_escapes`. It is killed: the outer's wrapper call no longer reaches closure +0x88, the A copy drops out of
+`escapes_below`, and the new control then fails "only the A copy" instead of the condition it names.
+
 ## Implementation and comparison
 
 Rust (MIT): [`src/vaults/src/ledger_events.rs`](../../../src/vaults/src/ledger_events.rs) now holds:
@@ -533,12 +574,13 @@ The original byte at each site is asserted before patching.
     and +0x68, unchanged on every path to both tails (no frame store, no `rsp` move besides `Vault::new`'s
     argument pushes, no escape of the slot). `Vault::new`'s deposit is closure +0x40, passed to the move core
     only when 99,999,999 < deposit < `0x0ccccccccccccccc`. The outer loads both words from action +0x40;
-  - 9/9 controls, 14/14 flag-domain controls and 21/21 frame-slot controls, each failing the condition it names
+  - 9/9 controls, 14/14 flag-domain controls and 22/22 frame-slot controls, each failing the condition it names
     ("Review correction 4" added P1, P2, T4 and T4 with a branch; "Review correction 5" added T1a, T2, T3, T5, T6,
-    the one-byte flag store and the `rbx` rewrite). `mutants.py` kills 11/11 weakened checks.
+    the one-byte flag store and the `rbx` rewrite; "Review correction 6" the derived slot address). `mutants.py`
+    kills 12/12 weakened checks.
 - Not established:
   - writes by callees through the frame addresses below the slots (`escapes_below`: one below the amount and
-    vault slots in each body, 24/24/19 below the first-user slot), and writes to the outer's words between the
+    vault slots in each body, 24/24/18 below the first-user slot), and writes to the outer's words between the
     outer's stores and the body's entry reads;
   - that no callee returns an address into its caller's frame (the writes this decides are listed in
     `static.frame_flow`);
