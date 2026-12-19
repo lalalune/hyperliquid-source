@@ -110,3 +110,29 @@ def test_exact_shapes_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+def test_exact_node_and_string_key_sets():
+    good = {"inline": True, "capacity": 0}
+    for bad in ({"a": good}, {"b": good},
+                {"a": good, "b": good, "c": good},
+                {"a": good, "b": good, 1: good}):
+        try:
+            destroy_node(bad)
+        except ValueError:
+            continue
+        raise AssertionError("malformed node accepted: %r" % (bad,))
+    for bad in ({}, {"capacity": 3}, {"inline": False},
+                {"inline": True, "capacity": 0, "extra": 1},
+                {"inline": True, 1: 0}):
+        try:
+            dispose_string(bad)
+        except ValueError:
+            continue
+        raise AssertionError("malformed string accepted: %r" % (bad,))
+    # Short-form capacity stays unread, present or absent.
+    assert dispose_string({"inline": True}) is None
+    assert dispose_string({"inline": True, "capacity": "x"}) is None
+    assert destroy_node({"a": {"inline": True},
+                         "b": {"inline": False, "capacity": 3}}) == [
+        ("free_string", "b", 4), ("free_node", 0x68)]
