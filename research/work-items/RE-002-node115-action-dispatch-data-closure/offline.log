@@ -1,0 +1,32 @@
+$ python3 data.py --refresh
+windows 663 addresses 109 outside objects 0
+objects 109 bytes 7109 equal 164
+action-dispatch exclusive objects 56 bytes 4386 equal 0
+   Rust vtable shared 2 72 0
+   binary data, referenced exclusive 2 24 0
+   constant loaded by code exclusive 25 400 0
+   constant loaded by code shared 25 356 64
+   jump table exclusive 22 3692 0
+   jump table shared 5 1840 0
+   panic location shared 9 216 96
+   relative string table exclusive 1 8 0
+   text, length from a slice shared 1 4 4
+   text, referenced exclusive 6 262 0
+   text, referenced shared 11 235 0
+data.py: OK
+$ python3 data.py
+windows 663 addresses 109 outside objects 0
+objects 109 bytes 7109 equal 164
+action-dispatch exclusive objects 56 bytes 4386 equal 0
+   Rust vtable shared 2 72 0
+   binary data, referenced exclusive 2 24 0
+   constant loaded by code exclusive 25 400 0
+   constant loaded by code shared 25 356 64
+   jump table exclusive 22 3692 0
+   jump table shared 5 1840 0
+   panic location shared 9 216 96
+   relative string table exclusive 1 8 0
+   text, length from a slice shared 1 4 4
+   text, referenced exclusive 6 262 0
+   text, referenced shared 11 235 0
+data.py: OK
