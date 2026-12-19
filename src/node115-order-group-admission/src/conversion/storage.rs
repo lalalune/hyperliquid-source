@@ -47,7 +47,10 @@ impl<'a> Buffers<'a> {
             return Ok(());
         }
         // 0x5962af0 doubles, then 0x5963650 checks size and alignment.
-        let next = capacity.wrapping_mul(2).max(4);
+        let next = capacity
+            .checked_mul(2)
+            .ok_or(ProjectionError::CapacityOverflow)?
+            .max(4);
         let bytes = next
             .checked_mul(72)
             .filter(|&n| n <= (1 << 63) - 8)
@@ -116,4 +119,38 @@ fn growth_rejects_oversize_before_allocator_call() {
         Err(ProjectionError::CapacityOverflow)
     );
     assert_eq!(buffers.descriptor, descriptor);
+}
+
+#[test]
+fn growth_rejects_high_bit_capacity_without_wrapping_shrink() {
+    struct RecordingHeap {
+        calls: usize,
+    }
+    impl Heap for RecordingHeap {
+        fn malloc(&mut self, _: u64) -> u64 {
+            self.calls += 1;
+            0x2000
+        }
+        fn realloc(&mut self, _: u64, _: u64) -> u64 {
+            self.calls += 1;
+            0x2000
+        }
+        fn sdallocx(&mut self, _: u64, _: u64) {
+            self.calls += 1;
+        }
+    }
+    for capacity in [1u64 << 63, (1u64 << 63) + 1, (1u64 << 63) + 10] {
+        let descriptor = [capacity, 0x1000];
+        let mut heap = RecordingHeap { calls: 0 };
+        let mut buffers = Buffers {
+            descriptor,
+            heap: Some(&mut heap),
+        };
+        assert_eq!(
+            buffers.reserve(capacity as usize),
+            Err(ProjectionError::CapacityOverflow)
+        );
+        assert_eq!(buffers.descriptor, descriptor);
+        assert_eq!(heap.calls, 0);
+    }
 }
