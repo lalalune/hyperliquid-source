@@ -130,6 +130,17 @@ for s,sites in cases:
     plain, _ = build(source.replace("Option<String>", "String"))["first"]
     check(branches(plain) != branches(data(s)), "plain buffers unexpectedly match")
     print("plain control", branches(plain), "target", branches(data(s)))
+    # Change one field at a time. Require identical code except its guard.
+    shape = "String, Option<String>, Option<String>"
+    check(source.count(shape) == 1, "row layout")
+    for field, offset in enumerate((68, 88, 108)):
+        types = shape.split(", ")
+        types[field] = "Option<String>" if field == 0 else "String"
+        variant, fields = build(source.replace(shape, ", ".join(types)))["first"]
+        diff = compare(variant, data(s), fields)["non_relocation_difference_offsets"]
+        check(diff == [offset], (field, diff))
+        check(variant[offset] == (0x7e if field == 0 else 0x74), field)
+        print("field", field, "only changed guard", offset, hex(variant[offset]))
     funcs = build(source)
     body,rel = funcs["first"]
     check(len(rel)==2 and all(f["kind"]==9 and "_rjem_sdallocx" in f["symbol"] for f in rel),s)
