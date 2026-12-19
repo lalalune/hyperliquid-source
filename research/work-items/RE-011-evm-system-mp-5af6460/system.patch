@@ -1,0 +1,61 @@
+--- a/evm_ser_wire.rs
++++ b/evm_ser_wire.rs
+@@ -156,3 +156,24 @@
+         }
+     }
+ }
++
++mod m_txtype {
++use super::*;
++#[derive(Serialize)]
++pub enum TxType { Legacy, Eip2930, Eip1559, Eip4844, Eip7702 }
++}
++pub use m_txtype::*;
++mod m_log {
++use super::*;
++#[derive(Serialize)]
++pub struct Log { pub address: Address, pub topics: Vec<B256>, pub data: Bytes }
++}
++pub use m_log::*;
++mod m_receipt {
++use super::*;
++#[derive(Serialize)]
++pub struct Receipt { pub tx_type: TxType, pub success: bool, pub cumulative_gas_used: u64, pub logs: Vec<Log> }
++}
++pub use m_receipt::*;
++#[derive(Serialize)]
++pub struct SystemTx { pub tx: TransactionWire, pub receipt: Option<Receipt>, pub from: Option<Address> }
+--- a/evm.rs
++++ b/evm.rs
+@@ -28,30 +28,11 @@
+ }
+ }
+ pub use m_transaction::*;
+-mod m_txtype {
+-use super::*;
+-#[derive(Serialize)]
+-pub enum TxType { Legacy, Eip2930, Eip1559, Eip4844, Eip7702 }
+-}
+-pub use m_txtype::*;
+-mod m_log {
+-use super::*;
+-#[derive(Serialize)]
+-pub struct Log { pub address: Address, pub topics: Vec<B256>, pub data: Bytes }
+-}
+-pub use m_log::*;
+-mod m_receipt {
+-use super::*;
+-#[derive(Serialize)]
+-pub struct Receipt { pub tx_type: TxType, pub success: bool, pub cumulative_gas_used: u64, pub logs: Vec<Log> }
+-}
+-pub use m_receipt::*;
+ mod m_systemtx {
+ use super::*;
+ #[derive(Serialize)]
+ pub struct TxPeer { pub tx: Transaction, pub other: Transaction, pub from: Option<Address> }
+-#[derive(Serialize)]
+-pub struct SystemTx { pub tx: Transaction, pub receipt: Option<Receipt>, pub from: Option<Address> }
++
+ }
+ pub use m_systemtx::*;
+ mod m_readprecompileinput {
