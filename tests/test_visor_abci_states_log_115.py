@@ -93,5 +93,49 @@ class VisorAbciStatesLogTests(unittest.TestCase):
         self._rejects(0x5a39774 + 2, b'\x05')
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_symbol_field_census_location_render_exact(self):
+        import struct
+        from unittest import mock
+        class ResultDict(dict):
+            pass
+        img = bytearray(400)
+        img[200:207] = b'\x00clock\x00'
+        struct.pack_into('<QQq', img, 0, 0x300, (1 << 32) | 6, 0)
+        struct.pack_into('<I', img, 124, 1)
+        data = bytes(img)
+        secs = [{'name': '.dynsym', 'type': 11, 'offset': 100, 'address': 0, 'size': 48},
+                {'name': '.dynstr', 'type': 3, 'offset': 200, 'address': 0, 'size': 16},
+                {'name': '.rela.dyn', 'type': 4, 'offset': 0, 'address': 0, 'size': 24}]
+        table = b'\x48\x8d\x35' + struct.pack('<i', 0x100 - 7) + b'\xba\x05\x00\x00\x00' + b'\x00' * 100
+        code = b'\xe8' + struct.pack('<i', 0x100 - 5) + b'\x48\x8d\x35' + struct.pack('<i', 0x200 - 12)
+        loc_reads = {(16 + 8, 16): struct.pack('<QII', 5, 10, 3), (0, 5): b'a.txt'}
+        with mock.patch('elf_index.sections', lambda data: secs), \
+                mock.patch.object(packet, 'read_va', lambda data, va, size: table[:size] if va == 0 and size > 16 else loc_reads[(va, size)]), \
+                mock.patch.object(packet, 'text', lambda data: (0, code)):
+            self.assertEqual(packet.glob_dat_symbol(data, 0x300), 'clock')
+            self.assertEqual(packet.field_table(data, 0), [(0x100, 5)])
+            self.assertEqual(packet.census(data, (0x100,), (0x200,)), {0x100: [0], 0x200: [5]})
+            self.assertEqual(packet.location(data, 16, {16: 0}), (b'a.txt', 10, 3))
+            for fn, args in ((packet.glob_dat_symbol, (bytearray(data), 0x300)),
+                             (packet.glob_dat_symbol, (data, float(0x300))),
+                             (packet.field_table, (bytearray(data), 0)),
+                             (packet.field_table, (data, 0.0)),
+                             (packet.field_table, (data, 0, float(0x1b0))),
+                             (packet.census, (bytearray(data), (0x100,), (0x200,))),
+                             (packet.census, (data, [0x100], (0x200,))),
+                             (packet.census, (data, (float(0x100),), (0x200,))),
+                             (packet.census, (data, (0x100,), [0x200])),
+                             (packet.census, (data, (0x100,), (float(0x200),))),
+                             (packet.location, (bytearray(data), 16, {16: 0})),
+                             (packet.location, (data, 16.0, {16: 0})),
+                             (packet.location, (data, 16, ResultDict({16: 0})))):
+                with self.assertRaises(ValueError):
+                    fn(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
