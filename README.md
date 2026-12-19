@@ -49,7 +49,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 39 of 102 | **38%** |
-| Node code matched | 19.7 of 24.5 MB | **80%** |
+| Node code matched | 19.7 of 24.6 MB | **80%** |
 | All code matched, including libraries | 68.5 of 83.7 MB | 82% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
@@ -67,7 +67,7 @@ masking linked addresses. Another 10.3 MB is not yet assigned to a module or a m
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **99%** | 192 of 193 | 102 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **87%** | 4,131 of 4,397 | 4,637 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **86%** | 810 of 853 | 818 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **85%** | 6,070 of 6,648 | 5,342 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **85%** | 6,071 of 6,649 | 5,343 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **84%** | 413 of 438 | 464 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 732 of 763 | 1,128 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **83%** | 128 of 148 | 116 KB |
@@ -77,8 +77,8 @@ masking linked addresses. Another 10.3 MB is not yet assigned to a module or a m
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **80%** | 540 of 597 | 1,127 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **79%** | 248 of 266 | 174 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 339 of 375 | 372 KB |
+| [DEX registry](docs/COMPONENTS.md#dex-registry) | **72%** | 642 of 755 | 972 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **72%** | 2,172 of 2,362 | 1,169 KB |
-| [DEX registry](docs/COMPONENTS.md#dex-registry) | **72%** | 641 of 754 | 963 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **70%** | 876 of 983 | 728 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **70%** | 1,275 of 1,422 | 1,984 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **65%** | 156 of 173 | 278 KB |
