@@ -1,10 +1,10 @@
-# RE-001 node #115: seventeen small drop-glue functions (part rust-core-p08)
+# RE-001 node #115: eighteen small drop-glue functions (part rust-core-p08)
 
 Issue #11390. Node #115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-**Result.** Seventeen complete `.eh_frame` FDEs (2,276 bytes) equal fifteen compiled `core::ptr::drop_in_place` bodies
-outside their 91 relocation fields (1,993 bytes raw-equal; `offline.log`). 49 fields resolve to the same destination
-as in the build. 42 fields are calls to `n115_<addr>` stand-in functions, and each of those lands on exactly the
+**Result.** Eighteen complete `.eh_frame` FDEs (2,470 bytes) equal sixteen compiled `core::ptr::drop_in_place` bodies
+outside their 96 relocation fields (2,167 bytes raw-equal; `offline.log`). 53 fields resolve to the same destination
+as in the build. 43 fields are calls to `n115_<addr>` stand-in functions, and each of those lands on exactly the
 node address its name gives. The stand-ins are opaque leaves, so the callees themselves are not compared here.
 The probe types are layout stand-ins: labels describe the layout, not the node type names.
 
@@ -27,13 +27,20 @@ The probe types are layout stand-ins: labels describe the layout, not the node t
 | 0x5949550 | 172 | unknown | foundation | `IPD72` |
 | 0x5b1f550 | 171 | lead exchange | exchange | `S5b1f550` (one of the two builds) |
 | 0x230c2b0 | 156 | lead exchange | exchange | `S5b1f550` (the other build) |
+| 0x51c8640 | 194 | node-runtime (callers) | node-runtime | `Option<W51c8640>` |
 
 Every window carries `dependency: rust-core`: the code is compiler drop glue, credited to the component whose
 caller owns it, not first-party source.
 
 ## Observations
 
-- All seventeen were uncompared, outside every registered window, and not covered by `xcopy`/`dcopy` entries when written.
+- `0x51c8640` drops an `Option` of a value with its own `Drop` impl (stand-in `n115_51c3960`, the rolling record
+  writer's last flush) and one field with drop glue at `+0xb0`; the landing pad drops that field through
+  `0x51c6850`, and the probe's compiled `drop_in_place<VC51c8640>` lands there with an equal body. The field is
+  tested with `test; js`, which a three-variant enum around the `Vec` gives; `Option<Vec<_>>` gives `cmp MIN; je`,
+  `Option<Option<Vec<_>>>` gives `cmp MIN+2; jl`, and wrapping the fields in an inner payload struct moves the
+  landing pad to the whole payload (scratch builds, not logged).
+- All eighteen were uncompared, outside every registered window, and not covered by `xcopy`/`dcopy` entries when written.
 - `0x5bcf010` and `0x5bd4dc0` are byte-identical apart from relocations; one compiled body covers both.
 - The Arc release before calling `0x5a8c0f0` has no landing pad in #115; an `extern "C"` declaration (nounwind)
   reproduces that. In `0x56419c0` the Arc slow path does unwind, so a Rust stand-in is used.
