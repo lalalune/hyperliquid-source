@@ -184,6 +184,7 @@ impl Vaults {
             return Err("a vault with positions or orders is not implemented".into());
         }
 
+        let now = moment(now_ms).ok_or("block time out of range")?;
         let state = TradingState {
             users: [(user, None)].into(),
             dexes: vec![DexState::default()],
@@ -198,7 +199,7 @@ impl Vaults {
         let context = HandlerContext {
             // Accounts have no class here.
             transfer_classes: [(user, 0)].into(),
-            now: Some(moment(now_ms).ok_or("block time out of range")?),
+            now: Some(now),
             mode_b9a: mode(chain),
             ..Default::default()
         };
@@ -360,5 +361,74 @@ impl Vaults {
 
     pub(crate) fn last_transfer_is(&self, ms: u64) -> bool {
         self.last_transfer == moment(ms)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::trades::Live;
+    use clearinghouse::spot_clearinghouse::SpotBalance;
+    use exchange::dex_registry::schema::DexMetadata;
+    use exchange::orchestrator::{Exchange, PerpDexClearinghouse};
+
+    #[test]
+    fn out_of_range_block_time_preserves_vaults_and_spot_state() {
+        let mut vaults = Vaults::sample();
+        let before_vaults = vaults.encode();
+
+        let mut spot = SpotClearinghouse::default();
+        spot.user_states.entry([156; 20]).or_default().insert(
+            0,
+            SpotBalance {
+                total: 123_456,
+                hold: 1_000,
+                entry_ntl: 0,
+            },
+        );
+        let before_states = spot.user_states.clone();
+
+        let mut venue = Venue {
+            ex: Exchange::new(),
+            live: Live::default(),
+        };
+        venue
+            .ex
+            .dex_registry
+            .register_main(
+                DexMetadata::Main {
+                    asset_to_recent_oi: vec![],
+                    override_max_oi_per_second: vec![],
+                    reset_recent_oi_bucket_guard: Default::default(),
+                    assets_at_open_interest_cap: Default::default(),
+                },
+                PerpDexClearinghouse::default(),
+            )
+            .unwrap();
+
+        let err = vaults
+            .run(
+                &mut venue,
+                &mut spot,
+                ChainName::Testnet,
+                [156; 20],
+                u64::MAX,
+                &Request::Modify {
+                    vault: [155; 20],
+                    allow_deposits: Some(false),
+                    always_close_on_withdraw: None,
+                },
+            )
+            .unwrap_err();
+        assert_eq!(err, "block time out of range");
+        assert_eq!(
+            vaults.encode(),
+            before_vaults,
+            "vault rows must stay intact when block time is out of range"
+        );
+        assert_eq!(
+            spot.user_states, before_states,
+            "spot balances must stay intact when block time is out of range"
+        );
     }
 }
