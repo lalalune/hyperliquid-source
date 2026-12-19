@@ -88,7 +88,12 @@ impl Admission<'_> {
             else {
                 return Err(0u8);
             };
-            Ok(self.state.spot.pairs[*index][1])
+            self.state
+                .spot
+                .pairs
+                .get(*index)
+                .map(|pair| pair[1])
+                .ok_or(0u8)
         };
         let first = quote(outcome.tokens[0])?;
         if first != quote(outcome.tokens[1])? {

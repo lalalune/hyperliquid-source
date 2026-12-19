@@ -437,7 +437,7 @@ impl SelectorState {
                 }
                 let id = (n / 10, side);
                 let index = *self.outcomes.get(&id).ok_or(invalid)?;
-                let [first, _] = state.spot.pairs[index];
+                let [first, _] = *state.spot.pairs.get(index).ok_or(invalid)?;
                 if self.token_outcomes.get(&first) != Some(&id) {
                     return Err(invalid);
                 }
