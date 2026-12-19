@@ -43,7 +43,38 @@ pub fn question_info(question: Id, q: &QuestionState) -> QuestionInfo {
     }
 }
 
-/// Keeps the function and its out-of-line map clone in the binary.
+/// What an id names, without the row.
+pub enum Kind {
+    Outcome(u64),
+    Question(u64),
+}
+
+/// Name and description of an outcome or question id.
+pub struct Named {
+    pub kind: Kind,
+    pub name: String,
+    pub description: String,
+}
+
+/// Node 0x2f173b0: resolve the id, then clone the row texts. Called through the GOT from info-api 0x2a3ceb0.
+/// The kind is computed before the texts: the node copies tag and id as one value and then clones per variant.
+#[inline(never)]
+pub fn named(id: u64, questions: &alt_u::Questions, outcomes: &alt_u::Outcomes) -> Result<Option<Named>, alt_u::L1Error> {
+    use alt_u::Found;
+    let found = alt_u::lookup(id, outcomes, questions)?;
+    let kind = match found {
+        Found::Outcome(id, _) => Kind::Outcome(id),
+        Found::Question(id, _) => Kind::Question(id),
+        Found::Unknown => return Ok(None),
+    };
+    Ok(Some(match found {
+        Found::Outcome(_, row) => Named { kind, name: row.name.clone(), description: row.description.clone() },
+        Found::Question(_, row) => Named { kind, name: row.name.clone(), description: row.description.clone() },
+        Found::Unknown => unreachable!(),
+    }))
+}
+
+/// Keeps the functions and their out-of-line helpers in the binary.
 pub fn exercise_all(b: &[u8]) {
     let one = Id::try_from(1u64).unwrap();
     let s = QuestionState {
@@ -55,4 +86,10 @@ pub fn exercise_all(b: &[u8]) {
     let f: fn(Id, &QuestionState) -> QuestionInfo = std::hint::black_box(question_info);
     let i = f(one, &s);
     println!("{} {} {} {}", i.name, i.description, i.named_outcomes.len(), i.question == i.fallback_outcome);
+    let qs = alt_u::Questions { rows: Vec::new() };
+    let os = alt_u::Outcomes { rows: Vec::new() };
+    let g: fn(u64, &alt_u::Questions, &alt_u::Outcomes) -> Result<Option<Named>, alt_u::L1Error> = std::hint::black_box(named);
+    if let Ok(Some(n)) = g(b.len() as u64, &qs, &os) {
+        println!("{} {}", n.name, n.description);
+    }
 }
