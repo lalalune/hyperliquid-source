@@ -1,0 +1,38 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+433844d95315027ec7925d82183c54d3bb8801b36be1a45ccb449f9b58c7312b  research/work-items/RE-004-first-spot-115/register.rs
+58b4b24e20f96839d13d198bcbba1e5e8b895eba07922ed386738693fdfcd277  research/work-items/RE-004-first-spot-115/controls.rs
+078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf  src/node115-base/src/l1_map.rs
+
+running 9 tests
+test controls::both_orientations ... ok
+test controls::last_slot ... ok
+test controls::missing_base_with_valid_quote - should panic ... ok
+test controls::offsets ... ok
+test controls::order ... ok
+test controls::tree_and_wrapped_ring ... ok
+test map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test map::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+RE-004 #3908 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2c53850 0x2c53b11 ff15d9418903 via 0x64e7cf0
+0x55c4cc0 0x55c4f48 ff15a22df200 via 0x64e7cf0
+0x55c5530 0x55c57b8 ff153225f200 via 0x64e7cf0
+Rejected length 0x4556d70 285 vs 289
+Rejected length 0x3c484f0 784 vs 778
+0x3c484f0 735 / 778 raw, 11 placed, CFI matches, 1 masked FDEs, 778 mutations and 11 shifts rejected
+Unique among 36 equal-size text FDEs, no LSDA
+0x43bbe20 94 / 100 raw, 2 placed, CFI matches, 10 masked FDEs, 100 mutations and 2 shifts rejected
+0x43bbcd0 94 / 100 raw, 2 placed, CFI matches, 7 masked FDEs, 100 mutations and 2 shifts rejected
+0x4556d70 289 / 289 raw, 0 placed, CFI matches, 11 masked FDEs, 289 mutations and 0 shifts rejected
+bodies.bin a8f569840dca2d2c3a06b4588bfd84390c65fc22624267d0cf9f9349aa979274
+census.json ba28c355a0a4aa679a4b0bc60fd491e40b33f98a301655497c8c17ae82517da4
