@@ -50,7 +50,10 @@
 replays `src/exchange/tests/data/activate_trigger_115.tsv` (a byte copy of the target vectors,
 sha256 `a0e230f7…a5e3`, checked by `verify.py`): **526 of 526 operations** print the target's
 lines (92 activations: 33 Ok, 24 error 5, 3 error 19, 14 price refusals, 3 + 15 missing), with
-one mask: the last number of `reply activate ok` (the length at result `+0x28`).
+one mask: the last number of `reply activate ok` (the length at result `+0x28`). Update: the
+mask is gone. That word is the ring head of the engine's per-owner map of cancelled makers, and
+the test now compares the decoded map with `MatchProgress::removals`
+([`RE-006-i3915-activation-cancel-map`](../RE-006-i3915-activation-cancel-map/README.md)).
 
 Controls:
 - `edited_activation_vectors_are_detected`: eight single-line edits of the target lines (missing
@@ -66,7 +69,8 @@ Controls:
 
 - The second Vec of the Ok result has length 3 exactly in the 6 activations that cancel an own
   order (code 9) and 0 otherwise; its element type and meaning are not established, so the field
-  is masked, not modelled.
+  is masked, not modelled. Superseded by RE-006-i3915-activation-cancel-map: the field is a ring
+  `{cap, ptr, head, len}` of (owner, oids), and the printed 3 is the head, not a length.
 - "opp" never occurs in these vectors. One asset, cross margin, oracle 50000, no margin
   shortfall; the checks of 0x5901dd0 not reached here (open-order cap, margin) follow the
   ordinary placement model without separate evidence.
