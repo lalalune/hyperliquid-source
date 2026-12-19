@@ -133,6 +133,8 @@ def slot_calls(data, slot):
 
 
 def bind(data):
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     if relative(data, READER_SLOT) != READER or relative(data, SETTER_SLOT) != SETTER:
         raise ValueError('slot relocation changed')
     reader_calls = slot_calls(data, READER_SLOT)
@@ -204,6 +206,8 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

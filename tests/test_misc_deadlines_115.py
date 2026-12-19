@@ -86,5 +86,25 @@ class MiscDeadlinesTests(unittest.TestCase):
         self._rejects(self._patch(0x57ca000 + 3, b'\x11'))
 
 
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        import struct
+        from unittest import mock
+        class ResultDict(dict): pass
+        class FdesList(list): pass
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+             mock.patch.object(packet, 'rip_target',
+                               lambda d, va, p, l: next(x[3] for x in packet.REFERENCES if x[0] == va)), \
+             mock.patch.object(packet, 'relative_relocations', lambda d: dict(packet.SLOTS)), \
+             mock.patch.object(packet, 'read_va', lambda d, va, n: struct.pack('<d', 600.0)):
+            self.assertEqual(packet.bind(bytes(64), [])['sha256'], packet.SHA256)
+            for args in ((bytearray(64), []), (bytes(64), FdesList())):
+                with self.assertRaises(ValueError):
+                    packet.bind(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
+
 if __name__ == '__main__':
     unittest.main()

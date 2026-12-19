@@ -33,15 +33,23 @@ def _exact(value, name):
 
 
 def probe_len(target_len, holder_plus_0x28):
-    """Probe length: target_len - 8 (trailer) - holder+0x28."""
-    return (_exact(target_len, "target_len") - 8
-            - _exact(holder_plus_0x28, "holder+0x28"))
+    """Probe length: target_len - 8 (trailer) - holder+0x28.
+
+    Both operands and the result are qwords (sub $0x8,%rax and
+    sub 0x28(%rcx),%rax at 0x5f08d1c/0x5f08d20), so a short
+    target wraps to a huge length instead of going negative,
+    and spellings past 2**64 read as their low qword.
+    """
+    return ((_exact(target_len, "target_len") & MASK64) - 8
+            - (_exact(holder_plus_0x28, "holder+0x28") & MASK64)) & MASK64
 
 
 def chain_slice_lens(plen):
     """Four chain slices: plen, plen-8, plen-16, plen-24."""
-    plen = _exact(plen, "plen")
-    return [plen, plen - 8, plen - 16, plen - 24]
+    # Slice lengths are qwords (lea -0x8/-0x10(%rax) and
+    # sub $0x18,%rax), wrapping below zero like the register.
+    plen = _exact(plen, "plen") & MASK64
+    return [(plen - step) & MASK64 for step in (0, 8, 16, 24)]
 
 
 def probe_base(count, hash32):
@@ -142,9 +150,11 @@ def seek_gate(table, holder28, target_len, levels, words, count,
     if perf_byte > 1:
         counters[0x140] = 1
     timer_add = None
-    if perf_byte > 2 and _exact(timer_start, "timer_start"):
-        timer_add = (_exact(timer_end, "timer_end")
-                     - _exact(timer_start, "timer_start"))
+    # Timer start/end are qword slots: 2**64 spells the zero
+    # start that installs no add, and elapsed wraps at 64 bits.
+    if perf_byte > 2 and _exact(timer_start, "timer_start") & MASK64:
+        timer_add = ((_exact(timer_end, "timer_end") & MASK64)
+                     - (_exact(timer_start, "timer_start") & MASK64)) & MASK64
 
     def inner():
         return ("inner", inner_valid, counters, timer_add)

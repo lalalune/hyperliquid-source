@@ -32,6 +32,7 @@ import json
 import re
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
@@ -48,7 +49,7 @@ RESUME_TABLE = 0x604058
 RESUME_TARGETS = (0x2ae094d, 0x2ae11ae, 0x2ae11bb, 0x2ae096d, 0x2ae099d)
 FIVE = 0x4593d0
 
-STRINGS = {
+STRINGS = MappingProxyType({
     0x605ad5: b'verify_peer',
     0x605aac: b'gossip_rpc_request',
     0x919921: b'marking node_ip as verified',
@@ -56,15 +57,15 @@ STRINGS = {
     0x44900c: b'\x1apeer verification failed: \xc0\x00',
     0x4326d0: b'\x0clu::timeout ',
     0x94ca6b: b'A Tokio 1.x context was found, but timers are disabled.',
-}
-SLOTS = {
+})
+SLOTS = MappingProxyType({
     0x64e0f70: 0x15ed960,   # seconds conversion (#5861)
     0x64e0848: 0x5cf2b50,   # runtime handle
     0x64e1358: 0x5ce94c0,   # sleep poll
     0x64e7340: MARK_VERIFIED,
-}
+})
 
-FIXED = {
+FIXED = MappingProxyType({
     # resume dispatch on the state byte
     0x2ae093a: '0fb606',                      # movzx eax, byte [rsi]
     # start state: copy the caller's dword, await 0x2ae0100
@@ -127,7 +128,7 @@ FIXED = {
     0x4fac47a: '89f5',                        # mov ebp, esi
     0x4fac4a9: '48c74424181b000000',          # mov qword [rsp+0x18], 27
     0x4fac4b2: '896c2420',                    # mov [rsp+0x20], ebp
-}
+})
 RIP_REFS = (
     # (instruction va, prefix, length, target)
     (0x2ae093d, b'\x48\x8d\x0d', 7, RESUME_TABLE),
@@ -156,8 +157,8 @@ DIRECT_CALLS = (
 
 
 def read_va(data, va, size):
-    if type(data) is not bytes or type(va) is not int or type(size) is not int:
-        raise ValueError('read requires exact bytes data and int va/size')
+    if type(data) is not bytes or type(va) is not int or type(size) is not int or va < 0 or size < 0:
+        raise ValueError('read requires exact bytes data and non-negative int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -182,8 +183,8 @@ def relative_relocations(data):
 
 
 def direct_calls(data, target):
-    if type(data) is not bytes or type(target) is not int:
-        raise ValueError('call census requires exact bytes data and int target')
+    if type(data) is not bytes or type(target) is not int or not 0 <= target < (1 << 64):
+        raise ValueError('call census requires exact bytes data and a qword int target')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     code = data[sec['offset']:sec['offset'] + sec['size']]
     out = []
@@ -225,6 +226,14 @@ def bind(data):
     verify_calls = direct_calls(data, VERIFY)
     gossip_calls = direct_calls(data, GOSSIP_RPC)
     mark_calls = direct_calls(data, MARK_VERIFIED)
+    # The census is part of the binding, not decoration: an extra
+    # direct caller of the future, the gossip request or the
+    # mark-verified helper is a writer this packet does not describe,
+    # so bind must fail instead of emitting the old evidence.
+    if verify_calls != [0x2acd8c1, 0x2ad028b, 0x2ad17db, 0x2ad42b3] \
+            or gossip_calls != [0x2adacc4, 0x2adee64, 0x2ae097f] \
+            or mark_calls != []:
+        raise ValueError('direct-call census changed')
 
     return {
         'target': RELATIVE,

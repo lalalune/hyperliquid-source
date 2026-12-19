@@ -85,5 +85,40 @@ class OutputFlagsTests(unittest.TestCase):
         self._rejects(self._patch(0x56551ef + 3, b'\x04'))
 
 
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        from unittest import mock
+        class ResultDict(dict): pass
+        targets = {}; reads = {}
+        for i, (lea, name, length, call, callee, *_rest) in enumerate(packet.LOOKUPS):
+            targets[lea] = 0x200000 + i * 0x100; targets[call] = callee
+            reads[(targets[lea], length)] = name.encode()
+        targets[0x56550ae] = 0x300000; targets[0x56550b6] = 0x300010
+        reads[(0x300000, 16)] = b'run-non-validato'; reads[(0x300010, 1)] = b'r'
+        reads[(0x300011, 15)] = bytes(15)
+        targets[packet.STYLE_21[0][0]] = 0x400000; targets[packet.STYLE_21[1][0]] = 0x400100
+        reads[(0x400000, 16)] = b'actions-and-resp'
+        reads[(0x400100, 16)] = bytes(11) + b'onses'
+        targets[0x51cf3e0] = packet.GLOBAL_SLOT
+        targets[packet.SETTER_PANIC] = packet.PANIC_TEXT[0]
+        reads[(packet.PANIC_TEXT[0], len(packet.PANIC_TEXT[1]))] = packet.PANIC_TEXT[1]
+        for _t, _h, _o, je, lea, name_va, name in packet.GATES:
+            targets[lea] = name_va; reads[(name_va, len(name))] = name.encode()
+            reads[(je, 2)] = b'\x0f\x84'
+        with mock.patch.object(packet, 'relative',
+                               lambda d, slot: packet.READER if slot == packet.READER_SLOT else packet.SETTER), \
+             mock.patch.object(packet, 'slot_calls',
+                               lambda d, slot: [v for v, _t, _s in packet.SUBCOMMANDS]), \
+             mock.patch.object(packet, 'fixed', lambda *a: None), \
+             mock.patch.object(packet, 'rip_target', lambda d, va, p, l: targets[va]), \
+             mock.patch.object(packet, 'read_va', lambda d, va, n: reads[(va, n)]):
+            self.assertEqual(packet.bind(bytes(64))['sha256'], packet.SHA256)
+            with self.assertRaises(ValueError):
+                packet.bind(bytearray(64))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
+
 if __name__ == '__main__':
     unittest.main()
