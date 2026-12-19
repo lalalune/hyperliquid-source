@@ -52,6 +52,13 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _exact_keys(name, mapping, allowed):
+    if type(mapping) is not dict or any(
+            type(key) is not str for key in mapping) or not (
+            set(mapping) <= allowed):
+        raise ValueError("%s is not an exact map: %r" % (name, mapping))
+
+
 def _require(mapping, key):
     if type(mapping) is not dict or key not in mapping:
         raise ValueError("missing field %r" % (key,))
@@ -60,6 +67,7 @@ def _require(mapping, key):
 
 def destroy_string(string):
     """Apply the string rule; return a delete tuple or None."""
+    _exact_keys("string", string, {"ptr", "cap", "cap_addr"})
     ptr = _qword("ptr", _require(string, "ptr"))
     cap_addr = _qword("cap_addr", _require(string, "cap_addr"))
     if ptr == cap_addr:
@@ -70,6 +78,7 @@ def destroy_string(string):
 
 def destroy_plain_vector(vector):
     """Apply the plain-vector rule; return a delete tuple or None."""
+    _exact_keys("plain vector", vector, {"begin", "cap"})
     begin = _qword("begin", _require(vector, "begin"))
     if begin == 0:
         return None  # capacity end unread on the null arm
@@ -83,6 +92,8 @@ def destroy_loop_vector(vector, step, element_strings):
     ``element_strings`` lists, per element, the string keys in
     the order the routine destroys them (descending offsets).
     """
+    _exact_keys("loop vector", vector,
+                {"begin", "end", "cap", "elements"})
     begin = _qword("begin", _require(vector, "begin"))
     end = _qword("end", _require(vector, "end"))
     # Capacity end is read only for the final delete (begin != 0).
@@ -96,6 +107,7 @@ def destroy_loop_vector(vector, step, element_strings):
         raise ValueError("loop vector element count does not match its span")
     deletes = []
     for element in elements:
+        _exact_keys("loop element", element, set(element_strings))
         for key in element_strings:
             delete = destroy_string(_require(element, key))
             if delete is not None:
@@ -107,6 +119,7 @@ def destroy_loop_vector(vector, step, element_strings):
 
 def destroy_list(linked):
     """Destroy the linked list; return (deletes, external_calls)."""
+    _exact_keys("linked list", linked, {"head", "nodes"})
     head = _qword("head", _require(linked, "head"))
     raw_nodes = _exact(_require(linked, "nodes"), dict, "nodes")
     # Node addresses are qwords, however the map keys are spelled;
@@ -127,6 +140,7 @@ def destroy_list(linked):
             raise ValueError("linked list revisits %#x" % node_addr)
         seen.add(node_addr)
         node = _require(nodes, node_addr)
+        _exact_keys("list node", node, {"next", "field18"})
         external_calls.append(_qword("field18", _require(node, "field18")))
         nxt = _qword("next", _require(node, "next"))
         deletes.append((node_addr, 0x30))
@@ -144,6 +158,10 @@ def element_teardown(obj):
     delete. ``external_calls`` holds the +0x18 qwords passed to
     the 0x5d4c8d0 callee, in chain order.
     """
+    _exact_keys("object", obj, {
+        "string_0x160", "string_0x138", "vector_0x110", "vector_0xf8",
+        "vector_0xe0", "vector_0xc8", "list_0xa8", "vector_0x80",
+        "string_0x28", "string_0x08"})
     deletes = []
     external_calls = []
 

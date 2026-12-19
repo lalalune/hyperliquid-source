@@ -230,3 +230,43 @@ if __name__ == "__main__":
     main()
     test_unread_arms_and_qword_width()
     test_exact_shapes()
+    test_exact_key_sets()
+
+
+def test_exact_key_sets():
+    # Extra or non-string keys beside the documented shape refuse;
+    # an unread capacity may still be absent on its unread arm.
+    expect_raises(lambda: destroy_string(
+        {"ptr": 0x1000, "cap_addr": 0x1000, "extra": 1}),
+        "string extra key raises")
+    expect_raises(lambda: destroy_string(
+        {"ptr": 0x1000, "cap_addr": 0x1000, 1: 0}),
+        "string non-string key raises")
+    expect_raises(lambda: destroy_plain_vector(
+        {"begin": 0, "end": 0}), "plain vector extra key raises")
+    expect_raises(lambda: destroy_loop_vector(
+        {"begin": 0, "end": 0, "elements": [], "extra": 1},
+        0x28, ()), "loop vector extra key raises")
+    expect_raises(lambda: destroy_loop_vector(
+        {"begin": 0x1000, "end": 0x1028, "cap": 0x1028,
+         "elements": [{"string_0x08": string(0x1000, 0, 0x1000),
+                       "extra": 1}]}, 0x28, ("string_0x08",)),
+        "loop element extra key raises")
+    expect_raises(lambda: destroy_list(
+        {"head": 0, "nodes": {}, "extra": 1}),
+        "linked list extra key raises")
+    expect_raises(lambda: destroy_list(
+        {"head": 0x5000, "nodes": {0x5000: {
+            "next": 0, "field18": 1, "extra": 2}}}),
+        "list node extra key raises")
+    obj = full_object()
+    obj["extra"] = 1
+    expect_raises(lambda: element_teardown(obj),
+                  "object extra key raises")
+    check(destroy_string({"ptr": 0x1000, "cap_addr": 0x1000}) is None,
+          "inline string cap may be absent")
+    check(destroy_plain_vector({"begin": 0}) is None,
+          "null plain vector cap may be absent")
+    deletes, _ = destroy_loop_vector(
+        {"begin": 0, "end": 0, "elements": []}, 0x28, ())
+    check(deletes == [], "empty loop vector cap may be absent")
