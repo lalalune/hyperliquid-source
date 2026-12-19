@@ -214,3 +214,46 @@ def test_flush_saves_callback_fields_before_unlink_and_disposal():
             assert name in str(exc)
         else:
             raise AssertionError("invalid callback field accepted")
+
+import unittest
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Frozen(frozenset):
+            pass
+        self.assertIn(('destroy', 'A', 0x58, 'e1'), drain([['e1']], 'A', 0x58))
+        _head, _ops = unlink({2: HEAD}, 'r', 'r', {'r': {'next': None, 'key': 2}}, 10)
+        self.assertIsNone(_head)
+        _ops2, _state = flush([], [], {}, {}, 10, None, 0, 1)
+        self.assertEqual(_state['tail_counter'], 0)
+        for fn, args, kw in ((drain, (Keys([['e1']]), 'A', 0x58), {}),
+                         (drain, ([['e1']], Text('A'), 0x58), {}),
+                         (drain, ([['e1']], 'A', True), {}),
+                         (drain, ([['e1']], 'A', 0x58), {'entry_guard': 1}),
+                         (unlink, (Map({2: HEAD}), 'r', 'r', {'r': {'next': None, 'key': 2}}, 10), {}),
+                         (unlink, ({2: HEAD}, 'r', 'r', Map({'r': {'next': None, 'key': 2}}), 10), {}),
+                         (unlink, ({2: HEAD}, 'r', 'r', {'r': {'next': None, 'key': 2}}, True), {}),
+                         (flush, (Keys([]), [], {}, {}, 10, None, 0, 1), {}),
+                         (flush, ([], [], Map({}), {}, 10, None, 0, 1), {}),
+                         (flush, ([], [], {}, {}, True, None, 0, 1), {}),
+                         (flush, ([], [], {}, {}, 10, None, True, 1), {}),
+                         (flush, ([], [], {}, {}, 10, None, 0, Va(1)), {})):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args, **kw)
+
+if __name__ == '__main__':
+    unittest.main()
