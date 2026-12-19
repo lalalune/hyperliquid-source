@@ -73,6 +73,16 @@ def string_field(ptr, other):
     return {"ptr": ptr, "other": other}
 
 
+def _exact_dict(value, what):
+    # The object, arrays, elements, string fields and list nodes
+    # are the documented plain dicts: a dict subclass spells the
+    # fields it yields, and a list/string record crashes raw on
+    # its first field read instead of refusing.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % what)
+    return value
+
+
 def _dispose(field, deletes):
     """The binary's dispose: skip SSO buffers, delete heap buffers.
 
@@ -89,19 +99,26 @@ def _dispose(field, deletes):
 
 def _live(array, keys, what):
     """Validate one array's live count and its non-embedded capacities."""
+    _exact_dict(array, what)
+    if type(array["elements"]) is not list:
+        raise ValueError("%s elements must be an exact list" % what)
     live = _qword(what + " live", array["live"])
     if live > len(array["elements"]):
         raise ValueError("%s live count past the modelled elements" % what)
+    # Only live elements/fields are read: past-live entries stay
+    # unread, exactly as pinned.
     for element in array["elements"][:live]:
+        _exact_dict(element, what + " element")
         for key in keys:
             field = element[key] if key else element["field"]
+            _exact_dict(field, what + " string field")
             if field["ptr"] is not EMBEDDED:
                 _qword("other", field["other"])
     return live
 
 
 def _clear_buffer(buf, what):
-    if buf is None:
+    if type(buf) is not bytearray or not buf:
         raise ValueError("null buffer at %s would fault" % what)
     buf[0] = 0
 
@@ -113,6 +130,7 @@ def element_reset(obj, node_callback):
     # capacity, tail qword or buffer leaves the object untouched.
     # Elements past the live count and embedded capacities
     # stay unread.
+    _exact_dict(obj, "obj")
     live80 = _live(obj["array_0x80"], (None,), "array_0x80")
     livec8 = _live(obj["array_0xc8"],
                    ("f_0x100", "f_0xe0", "f_0x50", "f_0x30"), "array_0xc8")
@@ -120,17 +138,27 @@ def element_reset(obj, node_callback):
     tail100 = _qword("field_0xf8", obj["field_0xf8"])
     tail118 = _qword("field_0x110", obj["field_0x110"])
     for buf_key in ("buf_0x08", "buf_0x28", "buf_0x138", "buf_0x160"):
-        if not obj[buf_key]:
+        # The buffers are the documented bytearrays whose first
+        # byte is cleared: a string/list buffer crashed raw on
+        # the store, and a bytearray subclass spells its bytes.
+        if type(obj[buf_key]) is not bytearray or not obj[buf_key]:
             raise ValueError("null/empty buffer at %s would fault" % buf_key)
-    if len(obj["block_0x48"]) < 0x38:
+    if type(obj["block_0x48"]) is not bytearray or \
+            len(obj["block_0x48"]) < 0x38:
         raise ValueError("block_0x48 shorter than 0x38 bytes")
+    _exact_dict(obj["list_0xa8"], "list_0xa8")
     seen = set()
     node = obj["list_0xa8"]["head"]
     while not _is_null_ptr(node):
+        _exact_dict(node, "list node")
         if id(node) in seen:
             raise ValueError("cyclic list")
         seen.add(id(node))
         node = node["next"]
+    # The callback is only read when a node exists; refuse a
+    # non-callable one before the first store/delete.
+    if seen and not callable(node_callback):
+        raise ValueError("node_callback must be callable")
     deletes = []
     node_calls = []
 
