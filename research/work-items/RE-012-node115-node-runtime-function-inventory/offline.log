@@ -1,5 +1,5 @@
-$ git rev-parse HEAD   (base: main 75912fff21 plus the two owner-review commits; working tree refreshes inventory.tsv and summary.json)
-001d2aac0c02a26d3e3aea0f7ecfb45e483b5396
+$ git rev-parse HEAD   (base: main 145eadf6f0 plus the owner-review and vtable commits; working tree refreshes inventory.tsv and summary.json and picks a B control seed that calls a C row)
+26805afdfe3cebd7fa8bdf2dd16ea8ef2d43728c
 $ python3 inventory.py --write
 {
  "by_rule": {
@@ -32,8 +32,8 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 155,
-   "bytes": 84664,
+   "functions": 153,
+   "bytes": 82909,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -54,8 +54,8 @@ $ python3 inventory.py --write
   }
  },
  "total_function_windows": {
-  "functions": 874,
-  "bytes": 965980,
+  "functions": 872,
+  "bytes": 964225,
   "compared": 650,
   "raw_equal": 169,
   "normalized_only": 481,
@@ -69,10 +69,10 @@ A windows whose owners.tsv proved owner is not node-runtime 13 572
   13 572 ('component:foundation', 'copy')
 $ python3 verify.py
 {
- "rows": 922,
+ "rows": 920,
  "counted": {
-  "functions": 874,
-  "bytes": 965980
+  "functions": 872,
+  "bytes": 964225
  },
  "failures": [],
  "failure_count": 0,

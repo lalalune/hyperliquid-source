@@ -37,13 +37,13 @@ note, and the owners-table verdict for comparison.
 | B own-location | 41 | 203,751 | 0 |
 | B own-location-majority | 15 | 228,510 | 0 |
 | B own-location-upward | 11 | 51,946 | 0 |
-| C private callee | 155 | 84,664 | 0 |
-| **Counted** | **874** | **965,980** | **650** |
+| C private callee | 153 | 82,909 | 0 |
+| **Counted** | **872** | **964,225** | **650** |
 | library, only node-runtime callers | 22 | 20,420 | not counted |
 | open | 26 | 64,827 | not counted |
 
-`total_function_windows` for node-runtime is 874. 650 are compared (391,660 B): 169 raw-equal and 481 equal
-outside relocation fields. 224 functions (574,320 B) are not compared; 67 of them (484,207 B) hold node/src
+`total_function_windows` for node-runtime is 872. 650 are compared (391,660 B): 169 raw-equal and 481 equal
+outside relocation fields. 222 functions (572,565 B) are not compared; 67 of them (484,207 B) hold node/src
 Locations. The two A windows without credit are the listener bind polls `0x2a64130` and `0x2b905a0`, whose
 registered rebuild has the wrong size.
 

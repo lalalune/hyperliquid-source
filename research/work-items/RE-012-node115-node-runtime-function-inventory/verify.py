@@ -51,7 +51,8 @@ def main():
     if {k: summary[k] for k in recount} != recount:
         bad.append(('summary differs', recount))
     controls = {}
-    seed = next(r for r in rows if r['set'] == 'B' and r['rule'] == 'own-location')
+    c_callers = set().union(*(callers[int(r['start_va'], 16)] for r in rows if r['set'] == 'C'))
+    seed = next(r for r in rows if r['set'] == 'B' and r['rule'] == 'own-location' and int(r['start_va'], 16) in c_callers)
     dropped = [r for r in rows if r is not seed]
     controls['drop_one_B_seed_breaks_C'] = any(k[0].startswith('C') for k in check(dropped, F, callers))
     c = next(r for r in rows if r['set'] == 'C')
