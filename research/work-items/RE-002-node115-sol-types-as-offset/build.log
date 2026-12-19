@@ -1,0 +1,10 @@
+$ cargo +1.95.0 build --locked --release (harness, const-hex 1.14.1)
+0000000000021c20 0000000000000077 t _ZN15alloy_sol_types5utils9as_offset17h32186b2f22607fd5E
+$ python3 research/work-items/RE-002-node115-sol-types-as-offset/census.py --generate /home/user/tmp/vendored-crates-lead/solb/a
+0x3897760 119 B relocation-qualified, raw-equal False, 2 relocation fields
+  call field +59 -> 0x4592620; lea field +66 -> 0x79ec09 b'offset (usize)'
+  Ok tag byte +110 = 0x0c; the 1.7.3/1.8.1 tag 0x0d is rejected
+1 window(s), 119 bytes, all relocation-qualified
+control: same harness with const-hex 1.20.0 (type_check_fail not inlined)
+00000000000225b0 0000000000000053 t _ZN15alloy_sol_types5utils9as_offset17h4b40952198eb7fd3E
+0000000000023210 00000000000000c0 t _ZN15alloy_sol_types6errors5Error15type_check_fail17h8d5ad974710221caE
