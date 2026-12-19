@@ -124,6 +124,19 @@ Observations:
 | confirmed lower bound | 824 | 932,259 |
 | new leads called only by risk | 31 | 13,709 |
 
+Denominator ingredients (same run, `denominator()` in the script). Each v1 row is placed by the window that now starts at it:
+
+| Set | Functions | Bytes |
+| --- | ---: | ---: |
+| A: confirmed, registered as risk (722) or open (29), plus the new v2 row (1) | 752 | 702,413 |
+| B: called only by confirmed risk code, first-party: v1 risk 26, v1 open 23, v2 27 | 76 | 100,732 |
+| C: risk label only, first-party (85 registered-only, 4 with a risk caller among others) | 89 | 49,470 |
+| excluded: v1 confirmed rows under another component | 62 | 115,575 |
+| excluded: v1 confirmed rows whose risk window is dependency-tagged | 10 | 114,271 |
+
+A is the binary-backed lower bound for `total_function_windows` (752); A+B is 828 and A+B+C is 917. Which one is
+recorded is a review decision, not made here.
+
 Inferences and unknowns:
 - 548 of the 824 confirmed rows are `confirmed-registered`: their evidence is the registry itself at the time of v1, not
   a byte reference. The lower bound is only as strong as those windows attributions.

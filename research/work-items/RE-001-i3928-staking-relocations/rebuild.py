@@ -47,6 +47,8 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 import byte_progress as bp  # noqa: E402
 sys.path.append(str(REPO_ROOT / 'research/work-items/RE-001-node115-function-owners'))
 from moved import restore  # noqa: E402  (windows moved to other components since this packet was built)
+import runpy  # noqa: E402
+staking_restore = runpy.run_path(str(REPO_ROOT / "research/work-items/RE-008-i3928-staking-owner-corrections-115/corrections.py"))["restore"]
 from elf_index import sections  # noqa: E402
 
 import capstone  # noqa: E402
@@ -713,7 +715,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
             windows.extend(shard_data.get("windows", []))
         registry["windows"] = windows
     pinned = registry["evidence_sha256"]
-    wins = restore(registry["windows"])
+    wins = restore(staking_restore(registry["windows"]))
 
     # Pure ELF .dynsym / .rela.dyn GOT inversion for `bcmp`
     assert len(glob_dat.get("bcmp", [])) == 1, f"Expected 1 GLOB_DAT bcmp slot, got {glob_dat.get('bcmp')}"

@@ -12,16 +12,16 @@ packet that already stores them. [sweep.tsv](sweep.tsv) lists 13 builds (0 with 
 
 | Owner | Windows | Bytes | Raw-equal |
 | --- | ---: | ---: | ---: |
+| `exchange` (first-party) | 22 | 18,649 | 17,396 |
 | `vendored-crates` | 43 | 16,241 | 15,005 |
-| `exchange` (first-party) | 16 | 14,959 | 13,838 |
 | `foundation` (first-party) | 15 | 9,274 | 8,569 |
 | `fees` (first-party) | 8 | 8,470 | 7,764 |
 | `action-wire` (first-party) | 7 | 8,398 | 7,631 |
-| `risk` (first-party) | 12 | 7,818 | 7,516 |
 | `rust-core` | 64 | 6,591 | 5,794 |
 | `assets` (first-party) | 9 | 5,691 | 5,358 |
 | `dex-registry` (first-party) | 6 | 5,613 | 5,331 |
 | `l1-shared` (first-party) | 3 | 4,319 | 4,021 |
+| `risk` (first-party) | 6 | 4,128 | 3,958 |
 | `orderbook` (first-party) | 3 | 2,013 | 1,899 |
 | `consensus` (first-party) | 3 | 1,692 | 1,553 |
 | `rust-alloc` | 7 | 1,455 | 1,273 |
@@ -65,3 +65,12 @@ python3 $p/census.py --select 'work/rematch/*.pkl'      # selects from new build
 ```
 
 Output: [offline.log](offline.log). Next step: the open references, and the functions listed above as not registered.
+
+## Owner correction (2026-12-19, risk lead, #3916)
+
+The six `alt_state_decode::exch::RateCurve` `visit_seq` windows (0x1813e00, 0x182a150, 0x2f98dc0, 0x2faff20, 0x47eb610,
+0x4803630; 3,690 B, 3,558 raw-equal) move from `risk` to `exchange`. `RateCurve` is the borrow-lend reserve rate curve
+(fields min_rate, max_rate, kink_rate, kink_utilization; `Reserve.yearly_rate_curve`), and the reviewed RE-001 type table
+(`research/work-items/RE-001-node115-function-owners/type-owners.tsv`) gives it to `component:exchange` from its three
+`expecting` windows. Bytes, bodies and window ids are unchanged; only `component` in census.json and the shard changed.
+`census.py` reverifies all 196 records after the change (offline.log).

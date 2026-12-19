@@ -17,3 +17,18 @@ test_windows_are_the_records (__main__.TradingStateEncoders.test_windows_are_the
 Ran 4 tests in Xs
 
 OK
+
+$ python3 tools/run_tests.py --only tests/test_node115_trading_state_encoders.py   (after RateCurve -> exchange in components.json, 2026-12-19)
+
+[1/1] test_node115_trading_state_encoders.py
+test_functions_outside_the_scope_are_rejected (test_node115_trading_state_encoders.TradingStateEncoders.test_functions_outside_the_scope_are_rejected) ... ok
+test_records_replay_and_controls_are_rejected (test_node115_trading_state_encoders.TradingStateEncoders.test_records_replay_and_controls_are_rejected) ... ok
+test_the_lockfile_uses_vendored_sources_only (test_node115_trading_state_encoders.TradingStateEncoders.test_the_lockfile_uses_vendored_sources_only) ... ok
+test_windows_are_the_records (test_node115_trading_state_encoders.TradingStateEncoders.test_windows_are_the_records) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.213s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

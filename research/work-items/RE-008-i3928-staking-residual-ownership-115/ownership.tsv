@@ -1,9 +1,9 @@
 start	bytes	owner	status	callers	evidence
 0x1808d30	1407	unassigned	open	1	no type name, field, first-party path or decisive caller found
 0x18370e0	1480	unassigned	open	1	no type name, field, first-party path or decisive caller found
-0x183c860	3696	evm	established	1	own text:struct Header with 23 elements
+0x183c860	3696	alloy_consensus	inferred	1	own text:struct Header with 23 elements
 0x1841970	736	evm	established	1	own text:struct SendToEvmData with 5 elements
-0x18639e0	1034	staking	established	1	own text:struct PendingWithdrawals with 2 elements
+0x18639e0	1034	staking	inferred	1	own text:struct PendingWithdrawals with 2 elements
 0x1863df0	564	unassigned	named-only	1	own text:struct GossipPriorityGasAuction with 3 elements
 0x1864030	220	unassigned	named-only	1	own text:struct ValidatorL1StreamTracker with 1 element
 0x21d4e20	341	unassigned	open	2	no type name, field, first-party path or decisive caller found
@@ -22,7 +22,7 @@ start	bytes	owner	status	callers	evidence
 0x2771ab0	279	staking	open	1	writes a wei field or shares the caller of a function that does; the struct name is not shown
 0x2af9c10	1327	consensus	established	2	own path:node/src/consensus/server.rs
 0x2afa140	3294	consensus	established	0	own path:node/src/consensus/server.rs
-0x2afae20	3586	node-runtime	established	2	own path:node/src/node_port.rs
+0x2afae20	3586	node-runtime	inferred	2	own path:node/src/node_port.rs
 0x2c6e7e0	797	unassigned	open	1	no type name, field, first-party path or decisive caller found
 0x2c6eb00	423	unassigned	open	1	no type name, field, first-party path or decisive caller found
 0x2c6f290	100	unassigned	open	4	no type name, field, first-party path or decisive caller found
@@ -34,9 +34,9 @@ start	bytes	owner	status	callers	evidence
 0x2d464b0	503	unassigned	named-only	1	own field:qsf
 0x2f8d6a0	1407	unassigned	open	1	no type name, field, first-party path or decisive caller found
 0x2fbd070	1480	unassigned	open	1	no type name, field, first-party path or decisive caller found
-0x2fc35c0	3696	evm	established	1	own text:struct Header with 23 elements
+0x2fc35c0	3696	alloy_consensus	inferred	1	own text:struct Header with 23 elements
 0x2fc83f0	736	evm	established	1	own text:struct SendToEvmData with 5 elements
-0x2fead60	1034	staking	established	1	own text:struct PendingWithdrawals with 2 elements
+0x2fead60	1034	staking	inferred	1	own text:struct PendingWithdrawals with 2 elements
 0x2feb170	564	unassigned	named-only	1	own text:struct GossipPriorityGasAuction with 3 elements
 0x2feb3b0	220	unassigned	named-only	1	own text:struct ValidatorL1StreamTracker with 1 element
 0x2fec370	1453	exchange	established	1	own text:struct OutcomeSpec with 5 elements
@@ -48,7 +48,7 @@ start	bytes	owner	status	callers	evidence
 0x36cc100	483	staking	open	1	writes a wei field or shares the caller of a function that does; the struct name is not shown
 0x36cc2f0	279	staking	open	1	writes a wei field or shares the caller of a function that does; the struct name is not shown
 0x36cc890	671	staking	established	1	own field:user_to_total_withdrawal
-0x37c20f0	1286	assets	established	1	own path:l1/src/perp_meta.rs
+0x37c20f0	1286	assets	inferred	1	own path:l1/src/perp_meta.rs
 0x3b54b10	1444	vendored-crates	established	3	own path:serde/src/private/de.rs
 0x3b550c0	341	unassigned	open	2	no type name, field, first-party path or decisive caller found
 0x3bcb350	503	unassigned	open	1	no type name, field, first-party path or decisive caller found
@@ -108,9 +108,9 @@ start	bytes	owner	status	callers	evidence
 0x480f4f0	1480	unassigned	open	1	no type name, field, first-party path or decisive caller found
 0x48142e0	566	exchange	established	1	own text:struct ReserveAccumulator with 4 elements
 0x4814520	806	assets	established	1	own text:struct PerpAssetInfo with 4 elements
-0x4814940	3696	evm	established	1	own text:struct Header with 23 elements
+0x4814940	3696	alloy_consensus	inferred	1	own text:struct Header with 23 elements
 0x48195f0	851	evm	established	1	own text:struct SendToEvmData with 5 elements
-0x4837b60	1034	staking	established	1	own text:struct PendingWithdrawals with 2 elements
+0x4837b60	1034	staking	inferred	1	own text:struct PendingWithdrawals with 2 elements
 0x4837f70	564	unassigned	named-only	1	own text:struct GossipPriorityGasAuction with 3 elements
 0x48381b0	220	unassigned	named-only	1	own text:struct ValidatorL1StreamTracker with 1 element
 0x4838e90	394	unassigned	open	1	no type name, field, first-party path or decisive caller found
@@ -139,7 +139,7 @@ start	bytes	owner	status	callers	evidence
 0x55ffc90	3689	exchange	inferred	2	caller 0x5605ee0 path:l1/src/exchange/end_block.rs
 0x5600b00	3689	exchange	inferred	2	caller 0x5601e50 path:l1/src/exchange/end_block.rs
 0x5601970	623	exchange	inferred	1	caller 0x5601e50 path:l1/src/exchange/end_block.rs
-0x5601e50	16518	exchange	established	1	own path:l1/src/exchange/end_block.rs
+0x5601e50	16518	exchange	inferred	1	own path:l1/src/exchange/end_block.rs
 0x57a39e0	341	unassigned	open	2	no type name, field, first-party path or decisive caller found
 0x593db30	769	unassigned	open	1	no type name, field, first-party path or decisive caller found
 0x593de40	503	unassigned	named-only	1	own field:qsf
