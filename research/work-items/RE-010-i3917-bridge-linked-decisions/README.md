@@ -245,3 +245,81 @@ image = Image(Path(sys.argv[1]).read_bytes(), False)
 require(image.read(pc, n) == (HERE/'finalized.bin').read_bytes(), 'dump changed symbol')
 PY
 ```
+
+## Direct callee comparison for the withdrawal tracker
+
+[withdrawal.py](withdrawal.py) tests whether the calls from 0x368c5b0
+can reach matching bodies together. Source base b2dafff86a, same #115
+digest, platform, toolchain, locked probe and static scope as above.
+Run from the repository root with cached dependencies.
+
+```sh
+p=research/work-items/RE-010-i3917-bridge-linked-decisions
+python3 -B "$p/withdrawal.py"
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+cargo +1.95.0 test --locked --offline -j1 --manifest-path src/bridge/Cargo.toml --target-dir work/bridge72-tests --test vote_decision --test finalize_vote
+python3 -B -m pytest -q tests/test_bridge_signature_trackers_115.py tests/test_bridge_withdrawal_votes_115.py tests/test_action_wire_error_drop_glue_115.py tests/test_action_wire_error_drop_copies_115.py
+```
+
+The checker makes two fresh pairs of builds at the same MemorySSA
+limit of 40. Each first build must reproduce finalized.bin. Each second
+build uses the shared [key projection](../RE-010-i3917-bridge-voter-vectors/project.rs)
+for both voter populations. OccupiedEntry::into_mut also uses row_mut,
+as get_mut already does. These expressions are hypotheses. No original
+Rust source or compiler intermediate form is known.
+
+The control quorum symbol for 0x36872c0 differs at nine bytes outside
+RELA. Both calls, at 0x368cdf3 and 0x368ce40, now reach one matching
+529-byte symbol. The two or_default bodies and insert previously pointed
+at two different probe Locations for target 0x647dc88. All three now
+point at one Location. Its contents still differ, base.rs line 163
+column 17 versus base/src/l1_map/entry.rs line 64 column 17.
+
+### Observed paths
+
+The FDE at [0x368c5b0, 0x368d379) contains 25 direct calls. One goes
+to the _Unwind_Resume PLT. The other 24 reach 20 distinct FDEs.
+Four destinations repeat, 0x455b110, 0x36872c0, 0x3cdf6b0 and 0x36d3a40.
+The six stack displacements described above still differ in the caller.
+Its bytes are excluded from the callee totals.
+
+| Tracker call | Map operation | Vacant insertion | Recursive insertion |
+| --- | --- | --- | --- |
+| 0x368cca7 | 0x3f161e0 | 0x370e7d0 | 0x34e97b0 |
+| 0x368cdd8 | 0x3f17320 | 0x3706fb0 | 0x34d0c80 |
+| 0x368ce2a and 0x368ced5 | 0x3cdf6b0 | 0x370a420 | 0x34d63e0 |
+
+The three recursive symbols span 5,086, 4,741 and 2,499 bytes.
+The other two deeper comparisons follow error cleanup from 0x368c69c
+through 0x36dae30 to 0x36db3e0 and 0x36dfe60. The existing cleanup
+checker verifies all 225 jump-table entries in this image.
+
+| Scope in this build | Raw equal bytes | Equal outside RELA | Four-byte fields |
+| --- | ---: | ---: | ---: |
+| 20 direct callees | 12184/12783 | 12131/12131 | 163 |
+| Same 20 plus eight deeper bodies | 25419/26757 | 25337/25337 | 355 |
+
+0x4551810 and 0x458ac40 agree raw. The other 26 agree only after
+excluding the actual linked displacement fields. All 28 lengths differ,
+so none are byte-layout twins in this selection. The [records](withdrawal.json)
+give the exact addresses, FDEs, body hashes, offsets into the
+[unaltered compiler output](withdrawal.bin), repeated bindings,
+GOT slots, data references and unwind checks. The last 3,529 bytes are
+the separate caller comparison, 3389 raw equal and 3379/3385 outside
+its 36 fields. Use --write to regenerate the binary and JSON.
+
+The [offline run](withdrawal.log) checks rel32 arithmetic, callee families,
+dynamic imports, assertion strings, source locations, CIE and FDE links
+under the masks above and the decoded exception tables. Controls include
+truncation, first/middle/last byte changes, field omissions and redirects,
+plus the earlier tracker and cleanup controls. No captured execution.
+
+This establishes simultaneous code generation for these edges. No new
+registration or gate change. There are 34 further distinct direct helper
+addresses outside this selection, excluding the PLT. Most urgently,
+0x36c7f70 is a 1,204-byte staking decision behind a 97-byte probe stand-in.
+The three tree_next destinations are five-byte jumps in this build.
+Allocator bodies, indirect cleanup through vtables, personality code,
+data placement and the rest of the component remain open. Next test
+whether inlining the iterator step into tree_next preserves all three
+call sites and the 20 direct comparisons.
