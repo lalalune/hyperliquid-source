@@ -720,5 +720,49 @@ class SyntheticRingSearchControls(unittest.TestCase):
 
 
 
+
+class ExactSectionAndTableOperandsTest(unittest.TestCase):
+    GOOD = {'name': 'x', 'type': 1, 'address': 100, 'offset': 0, 'size': 8}
+
+    def test_read_va_requires_exact_span_and_sections(self):
+        self.assertEqual(research.read_va(b'abcdefgh', [dict(self.GOOD)], 102, 2)[0], b'cd')
+        for call in (lambda: research.read_va(b'abcdefgh', [dict(self.GOOD, address=0)], True, 1),
+                     lambda: research.read_va(b'abcdefgh', [dict(self.GOOD)], 100, True),
+                     lambda: research.read_va(b'abcdefgh', [dict(self.GOOD, type='8')], 102, 2),
+                     lambda: research.read_va(b'abcdefgh', [dict(self.GOOD, offset=-5)], 105, 2),
+                     lambda: research.read_va(b'abcdefgh', [{'name': 'x'}], 102, 2),
+                     lambda: research.read_va('abcdefgh', [dict(self.GOOD)], 102, 2)):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_relocation_and_lsda_tables_must_be_bounded_and_exact(self):
+        sec = {'name': '.rela.dyn', 'type': 4, 'offset': 0, 'size': 24}
+        record = struct.pack('<QQq', 100, 8, 200)
+        self.assertEqual(research.selected_relocations(record, [sec], (100,))[100]['addend'], '0xc8')
+        for call in (lambda: research.selected_relocations(record + bytes(24), [dict(sec, offset=-48)], (100,)),
+                     lambda: research.selected_relocations(struct.pack('<QQq', 1, 8, 200), [sec], (True,)),
+                     lambda: research.selected_relocations(record, [dict(sec, size=24.0)], (100,)),
+                     lambda: research.selected_relocations(record, [dict(sec, offset=1000)], (100,))):
+            with self.assertRaises(ValueError):
+                call()
+        data = bytes.fromhex('ffff010b96050db20500a305110000')
+        lsec = {'name': '.gcc_except_table', 'type': 1, 'address': 0x1000, 'offset': 0, 'size': len(data)}
+        fde = {'start': 0x2000, 'end': 0x22b4, 'lsda': 0x1000}
+        self.assertEqual(research.selected_lsda(data, [lsec], fde)[0]['landing_va'], hex(0x22b2))
+        for call in (lambda: research.selected_lsda(data, [lsec], {}),
+                     lambda: research.selected_lsda(data, [dict(lsec, size=1000)], fde),
+                     lambda: research.selected_lsda(data, [lsec], dict(fde, lsda=True))):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_displacement_target_must_stay_in_address_space(self):
+        self.assertEqual(research.displacement(0x1000, bytes.fromhex('e801000000'), 'e8'), 0x1006)
+        for site, raw in ((-10, 'e801000000'), (0, 'e8faffffff'), ((1 << 64) - 1, 'e801000000')):
+            with self.assertRaises(ValueError):
+                research.displacement(site, bytes.fromhex(raw), 'e8')
+        with self.assertRaises(ValueError):
+            research.parse_fields('x' * 0x2b4)
+
+
 if __name__ == '__main__':
     unittest.main()
