@@ -1,7 +1,8 @@
 //! `check-reachability` given a #115 `abci_state` file frames it and stops
 //! before reachability (`RE-012-i11358-state-file-framing`), reading its
 //! scalar Exchange fields as #115 does (`RE-012-i11358-state-file-scalars`)
-//! and its Time fields (`RE-012-i11358-state-file-times`).
+//! its Time fields (`RE-012-i11358-state-file-times`) and its guard records
+//! (`RE-012-i11358-state-file-guards`).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -204,6 +205,53 @@ fn time_fields_are_read_as_115_does() {
     let (_, stdout, _) = check(&dir.0, "feb.rmp", &state("2024-02-30T00:00:00"));
     assert!(
         stdout.contains(" times=refused:last_hlp_cancel_time:parse:out_of_range"),
+        "{stdout}"
+    );
+}
+
+#[test]
+fn guard_fields_are_read_as_115_does() {
+    let dir = Dir::new("guards");
+    let state = |bucket: &[u8], err_dur: &[u8]| {
+        encode_named_checkpoint(|field, out| {
+            match field {
+                CheckpointField::Exchange {
+                    slot: 4 | 5 | 14 | 20 | 33 | 43,
+                    ..
+                } => out.extend_from_slice(bucket),
+                CheckpointField::Exchange { slot: 11, .. } => out.extend_from_slice(err_dur),
+                _ => out.push(0xc0),
+            }
+            Ok::<(), ()>(())
+        })
+        .unwrap()
+    };
+    // [last_bucket 5, bucket_millis 1000] and [err_duration 5, None, None]
+    let (code, stdout, _) = check(
+        &dir.0,
+        "ok.rmp",
+        &state(&[0x92, 0x05, 0xcd, 0x03, 0xe8], &[0x93, 0x05, 0xc0, 0xc0]),
+    );
+    assert_eq!(code, Some(4));
+    assert!(stdout.contains(" guards=7/7"), "{stdout}");
+    // bucket_millis 0 is refused (a non-zero u64 in #115)
+    let (_, stdout, _) = check(
+        &dir.0,
+        "zero.rmp",
+        &state(&[0x92, 0x05, 0x00], &[0x93, 0x05, 0xc0, 0xc0]),
+    );
+    assert!(
+        stdout.contains(" guards=refused:funding_distribute_guard:invalid_value:unsigned:0"),
+        "{stdout}"
+    );
+    // a negative err_duration is not a Duration
+    let (_, stdout, _) = check(
+        &dir.0,
+        "neg.rmp",
+        &state(&[0x92, 0x05, 0x01], &[0x93, 0xff, 0xc0, 0xc0]),
+    );
+    assert!(
+        stdout.contains(" guards=refused:funding_err_dur_guard:custom:invalid Duration"),
         "{stdout}"
     );
 }
