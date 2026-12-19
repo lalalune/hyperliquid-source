@@ -89,3 +89,22 @@ mod tb { use super::*;
 }
 #[no_mangle] fn use_f4(x: F4, y: F1) { drop(x); drop(y) }
 fn main() {}
+mod sx { use super::*;
+  use std::collections::HashMap; use std::hash::{BuildHasherDefault, DefaultHasher}; use std::cell::UnsafeCell; use std::time::Duration;
+  type M<K, V> = HashMap<K, V, BuildHasherDefault<DefaultHasher>>;
+  #[repr(C)] pub struct At<const P: usize, T, const Q: usize>([u64; P], T, [u64; Q]);
+  #[repr(C, align(8))] pub struct Q8(bool, [u32; 1]);
+  pub struct A97i<X> { m: At<0, M<[u64; 3], [u64; 3]>, 3>, w: At<1, UnsafeCell<X>, 0>, q: Q8, d: Duration }
+  extern "Rust" { fn n115_15516f0(p: P); }
+  pub struct Lk(Q8, U<4>);
+  impl Drop for Lk { #[inline] fn drop(&mut self) { unsafe { n115_15516f0(self as *mut _ as P) } } }
+  arcs!(Ac2 n115_2ee4040);
+  macro_rules! sx { ($s:ident $x:ident $y:ident $k:ident) => {
+    pub struct $s { a: Ac2, b: String, f: Lk, y1: $y, y2: $y, o: Option<A97i<$x>>, c0: Option<u64>, c1: Q8 }
+    keep!($k $s);
+  }; }
+  leaf!(Y1, n115_2a931a0, l, (Q8, U<84>));
+  leaf!(Y2, n115_2c820f0, l, (Q8, U<84>));
+  leaf!(Y3, n115_5a39fb0, l, (Q8, U<84>));
+  sx!(S2a9da10 X1 Y1 KS1); sx!(S2c8abe0 X2 Y2 KS2); sx!(S5a416b0 X5 Y3 KS3);
+}
