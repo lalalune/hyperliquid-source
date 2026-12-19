@@ -1,0 +1,18 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+0x484f530 raw 341 / 383 outside 335 fields 12 unwind equal mutations 383 swaps [[18, '0x486ed80'], [282, '0x485dfd0']] child matches ['0x4858b00', '0x48517a0']
+0x4854c20 raw 339 / 383 outside 335 fields 12 unwind equal mutations 383 swaps [[18, '0x486d370'], [282, '0x4858b00']] child matches ['0x485dfd0', '0x48517a0']
+0x56216f0 raw 349 / 383 outside 335 fields 12 unwind equal mutations 383 swaps [[18, '0x562da90'], [282, '0x5629a60']] child matches ['0x5626ce0', '0x5622960']
+0x5624f10 raw 347 / 383 outside 335 fields 12 unwind equal mutations 383 swaps [[18, '0x562cc30'], [282, '0x5626ce0']] child matches ['0x5629a60', '0x5622960']
+0x64a87f0 methods [('0x5ad0690', 281, 303, 'equal'), ('0x5ad0630', 87, 93, 'equal')]
+0x64a8818 methods [('0x5ad07c0', 281, 303, 'equal'), ('0x5ad0630', 87, 93, 'equal')]
+rejected {'before': 'Addresses, Addresses, [u8; 32]', 'after': 'Addresses, Addresses, [u8; 40]', 'size': 383, 'sha256': 'bd3c49d1c95fa7d371519d469fb3ff2c1509aa7452646833770b169809d33f1f'}
+rejected {'before': 'Times, u64, Other', 'after': 'u64, Times, Other', 'size': 383, 'sha256': '86b205b8de09ce36f37258df9936ba01429ab79575217f64e067563e9d6e340d'}
+bodies.bin b06a39522097de6d6a7c33228dae4ba9635375c33ee312209408bf70b70611bc
+census.json add83d8c58cbd89243b803aac668c67729e176a2349afc12cd98a4f6261d17d8
