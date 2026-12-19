@@ -1,10 +1,10 @@
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 rustc 1.95.0 (59807616e 2026-04-14)
-$ census.py --write DIR/release/deps (selection against origin/main 9b586d10f9)
-('foundation', 'vendored-crates') 81 50883
-windows 81 bytes 50883 {'already registered': 12066}
+$ census.py --write DIR/release/deps (selection against origin/main a24933b007)
+('foundation', 'vendored-crates') 84 52824
+windows 84 bytes 52824 {'already registered': 12084}
 $ census.py --verify --rebuild DIR/release/deps
-verified 81 windows 50883 bytes 46199 raw-equal
+verified 84 windows 52824 bytes 47840 raw-equal
 $ matched functions: start bytes raw-equal operands
 0x1d6d330 330 295 {'constant': 4, 'function': 1, 'got-function': 2, 'jump-table': 1, 'relocated-data': 1}
 0x1d6dab0 307 284 {'function': 1, 'got-function': 2, 'jump-table': 2, 'relocated-data': 1}
@@ -46,10 +46,13 @@ $ matched functions: start bytes raw-equal operands
 0x1de1260 956 832 {'function': 15, 'got-external': 3, 'got-function': 6, 'plt-or-data': 2, 'relocated-data': 6}
 0x1de6bd0 997 889 {'function': 14, 'got-function': 6, 'plt-or-data': 2, 'relocated-data': 6}
 0x1df0d80 1780 1627 {'function': 16, 'got-function': 12, 'jump-table': 1, 'plt-or-data': 5, 'relocated-data': 5}
+0x1e2a580 647 547 {'function': 10, 'got-function': 9, 'plt-or-data': 3, 'relocated-data': 4}
 0x1e2d1d0 646 547 {'function': 10, 'got-function': 9, 'plt-or-data': 3, 'relocated-data': 4}
 0x1e303c0 882 758 {'function': 11, 'got-function': 12, 'plt-or-data': 5, 'relocated-data': 4}
 0x1e31ce0 668 582 {'function': 8, 'got-function': 8, 'plt-or-data': 2, 'relocated-data': 4}
 0x1e33820 668 582 {'function': 8, 'got-function': 8, 'plt-or-data': 2, 'relocated-data': 4}
+0x1e37e00 647 547 {'function': 10, 'got-function': 9, 'plt-or-data': 3, 'relocated-data': 4}
+0x1e3d700 647 547 {'function': 10, 'got-function': 9, 'plt-or-data': 3, 'relocated-data': 4}
 0x1e3fc10 1207 1067 {'function': 19, 'got-function': 9, 'plt-or-data': 3, 'relocated-data': 6}
 0x1e40cd0 1207 1067 {'function': 19, 'got-function': 9, 'plt-or-data': 3, 'relocated-data': 6}
 0x1e53e00 2625 2387 {'constant': 2, 'function': 31, 'got-function': 15, 'plt-or-data': 6, 'relocated-data': 9}
