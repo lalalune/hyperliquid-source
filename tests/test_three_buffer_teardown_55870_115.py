@@ -130,3 +130,28 @@ def test_pointers_must_be_exact_ints_not_subclasses():
         except ValueError:
             continue
         raise AssertionError("non-exact pointer accepted: %r" % (args,))
+
+
+def test_exact_buffer_pair_shapes():
+    class LyingPair(tuple):
+        pass
+
+    bad = [
+        ([100, 140], (None, 0), (None, 0), None),
+        ({100: 140, 200: 210}, (None, 0), (None, 0), None),
+        ("ab", (None, 0), (None, 0), None),
+        (bytes([100, 140]), (None, 0), (None, 0), None),
+        (LyingPair((100, 140)), (None, 0), (None, 0), None),
+        (None, (None, 0), (None, 0), None),
+        ((100,), (None, 0), (None, 0), None),
+        ((100, 140, 180), (None, 0), (None, 0), None),
+    ]
+    for args in bad:
+        try:
+            run_teardown(*args)
+        except ValueError:
+            continue
+        raise AssertionError("malformed buffer pair accepted: %r" % (args,))
+    # A null begin still skips its end load, exactly as pinned.
+    assert run_teardown((None, "unread"), (0, object()), (None, 0),
+                        None) == []

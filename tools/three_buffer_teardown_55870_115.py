@@ -40,6 +40,13 @@ def teardown(buf_a, buf_b, buf_c, ref48):
     # subtraction; a begin that reads as null skips its end load.
     buffers = []
     for name, buf in (("A", buf_a), ("B", buf_b), ("C", buf_c)):
+        # Each buffer is the documented (begin, end) pair: a list,
+        # dict, string or bytes pair unpacks into begin/end
+        # spellings that are not the pair, a tuple subclass spells
+        # its slots, and a non-pair crashes raw on the unpack.
+        if type(buf) is not tuple or len(buf) != 2:
+            raise ValueError(
+                "buffer %s must be an exact (begin, end) pair" % name)
         begin, end = buf
         if begin is None:
             continue
