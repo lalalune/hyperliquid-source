@@ -20,9 +20,24 @@ pub struct LatencyJail { pub value: f64, pub flag: bool }
 #[derive(Deserialize)]
 pub struct ValidatorConfig { pub ips: Vec<Ipv4Addr>, pub a: u64, pub b: u64, pub c: u64, pub d: u64 }
 
-/// The node visitor 0x5261d90 names root_node_ips, try_new_peers and gossip fields. Stand-in fields.
+/// The node visitor 0x5261d90 is "struct GossipConfigInner" with six fields. Field types and offsets follow
+/// RE-012-node115-gossip-config-field-types (n_gossip_peers +0x0, root_node_ips +0x10, reserved_peer_ips +0x28,
+/// try_new_peers +0x40, split_client_blocks +0x41, chain +0x42); declaration order follows the visitor strings.
 #[derive(Deserialize, Serialize)]
-pub struct GossipConfig { pub limit: Option<u64>, pub roots: Vec<Ipv4Addr>, pub peers: BTreeSet<Ipv4Addr>, pub on: bool, pub off: bool, pub chain: u8 }
+pub enum RootNodeIp { Ip(Ipv4Addr) }
+
+#[derive(Deserialize, Serialize, Clone, Copy)]
+pub enum Chain { Local, Sandbox, Testnet, Mainnet }
+
+#[derive(Deserialize, Serialize)]
+pub struct GossipConfig {
+    pub root_node_ips: Vec<RootNodeIp>,
+    pub try_new_peers: bool,
+    pub chain: Chain,
+    pub reserved_peer_ips: BTreeSet<Ipv4Addr>,
+    pub n_gossip_peers: Option<usize>,
+    pub split_client_blocks: bool,
+}
 
 /// The node visitor 0x5260b00 has exactly the fields enabled and ip_to_override_index.
 #[derive(Deserialize, Default)]
@@ -48,9 +63,10 @@ pub fn heartbeat_jailing(dir: &str) -> FileModTimeTracker<LatencyJail> {
 
 /// The caller 0x5644c40 passes override_gossip_config.json, create = false and its chain byte by reference.
 #[inline(never)]
-pub fn gossip_override(path: String, chain: &u8) -> FileModTimeTracker<GossipConfig> {
+pub fn gossip_override(path: String, chain: &Chain) -> FileModTimeTracker<GossipConfig> {
     FileModTimeTracker::load_or_default(TrackedPath { path, create: false }, || GossipConfig {
-        limit: None, roots: Vec::new(), peers: BTreeSet::new(), on: true, off: false, chain: *chain })
+        root_node_ips: Vec::new(), try_new_peers: true, chain: *chain, reserved_peer_ips: BTreeSet::new(),
+        n_gossip_peers: None, split_client_blocks: false })
 }
 
 /// The callers 0x2aec55f and 0x2cb7b7f (node.rs:303:96) pass the path and create flag by reference and no default
@@ -69,7 +85,7 @@ pub fn gossip_reload_path(path: String) -> anyhow::Result<FileModTimeTracker<Gos
 
 fn main() {
     black_box(gossip_reload_path as fn(String) -> _);
-    black_box(gossip_override as fn(String, &u8) -> _);
+    black_box(gossip_override as fn(String, &Chain) -> _);
     black_box(heartbeat_jailing as fn(&str) -> _);
     black_box(ip_overrides as fn(TrackedPath) -> _);
     black_box(base::u::ext_a::is as fn(&str) -> bool);

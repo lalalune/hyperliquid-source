@@ -116,5 +116,26 @@ check('error route stores: path, interval, gate, mtime, value, error (offsets 0,
 check('0x57d2200 calls the loader 0x57d25e0 directly', any(x.mnemonic == 'call' and target(x) == 0x57d25e0 for x in insns(0x57d2200)))
 check('reload 0x57d37c0 (LatencyJail) calls reader 0x50dce20 directly', any(x.mnemonic == 'call' and target(x) == 0x50dce20 for x in insns(0x57d37c0)))
 
+# Round 6: the 0x57d2200 frame and the not-file default value (GossipConfigInner layout of RE-012-node115-gossip-config-field-types).
+gossip = insns(0x57d2200)
+at = {x.address: x for x in gossip}
+check('0x57d2200 frame is sub rsp, 0x118', at[0x57d220a].op_str == 'rsp, 0x118')
+check('rsi = path record (path at +0, create byte at +0x18), rdx = &chain kept in rbp, rcx = caller Location kept in r12',
+      [at[a].op_str for a in (0x57d2211, 0x57d2214, 0x57d221d)] == ['r12, rcx', 'rbp, rdx', 'r13d, byte ptr [rsi + 0x18]'])
+default = [x.op_str for x in gossip if 0x57d2270 <= x.address < 0x57d22ae]
+check('not-file default at rsp+0x30: n_gossip_peers None (+0), root_node_ips cap 0 / ptr 1 (+0x10/+0x18), len and reserved root 0 '
+      '(+0x20..+0x30), reserved length 0 (+0x38), try_new_peers 1 (+0x40), split_client_blocks 0 (+0x41), chain = *rbp (+0x42)',
+      default == ['eax, byte ptr [rbp]', 'qword ptr [rsp + 0x40], 0', 'qword ptr [rsp + 0x48], 1', 'xmm0, xmm0',
+                  'xmmword ptr [rsp + 0x50], xmm0', 'byte ptr [rsp + 0x70], 1', 'byte ptr [rsp + 0x72], al',
+                  'qword ptr [rsp + 0x68], 0', 'qword ptr [rsp + 0x30], 0', 'byte ptr [rsp + 0x71], 0'])
+check('the writer 0x50df110 gets the default at rsp+0x30; the report gets its fields at rsp+0x30 too (one shared slot)',
+      at[0x57d22c1].op_str == 'rdi, [rsp + 0x30]' and target(at[0x57d22d1]) == 0x50df110
+      and at[0x57d241c].op_str == 'rdi, [rsp + 0x30]' and target(at[0x57d2424]) == 0x64e0b18)
+check('the loader result has its own slot at rsp+0x88 (0x90 bytes, copied whole to the result on Ok)',
+      at[0x57d2384].op_str == 'rdi, [rsp + 0x88]' and at[0x57d2397].op_str == 'dword ptr [rsp + 0x88], 2'
+      and at[0x57d249e].op_str == 'rsi, [rsp + 0x88]' and at[0x57d24a6].op_str == 'edx, 0x90')
+check('the unwind path drops the default through 0x57e2bd0 at rsp+0x30',
+      at[0x57d25a1].op_str == 'rdi, [rsp + 0x30]' and target(at[0x57d25a6]) == 0x57e2bd0)
+
 print('failures:', len(failures))
 sys.exit(1 if failures else 0)

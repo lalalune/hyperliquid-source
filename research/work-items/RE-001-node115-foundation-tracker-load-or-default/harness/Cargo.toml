@@ -7,6 +7,9 @@ version = "0.1.0"
 publish = false
 license = "MIT"
 
+[features]
+named-result = ["base/named-result"]
+
 [dependencies]
 base = { path = "../base" }
 node115-base = { path = "../../../../src/node115-base" }
