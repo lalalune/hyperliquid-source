@@ -210,9 +210,15 @@ def test_packet_records_match_model_windows():
 def test_entry_and_selector_shapes_refused():
     # A two-byte bytes entry would unpack to begin=0, end=8
     # (nonempty) and a two-key dict to its keys; both refuse.
+    # The bad entry must be one the predicate actually reads:
+    # group 0 at its last element (index 2 of 3) scans entry 1.
+    # (Group 1 with count 2 scans no later entry, so a bad entry
+    # 1 there is unread and the model rightly leaves it alone.)
+    assert pred(2, [(0x1000, 0x1018), (0, 8)], 0, 2).run() == 1
+    assert pred(2, [(0x1000, 0x1018), (8, 8)], 0, 2).run() == 0
     for bad in (b"\x00\x08", {0: 1, 8: 2}, [0, 8], (0,)):
         try:
-            pred(2, [(0x1000, 0x1018), bad], 1).run()
+            pred(2, [(0x1000, 0x1018), bad], 0, 2).run()
         except ValueError:
             pass
         else:
@@ -225,17 +231,19 @@ def test_entry_and_selector_shapes_refused():
             pass
         else:
             raise AssertionError("expected ValueError for entries %r" % (bad,))
-    # Selector contract is exactly 0/1.
-    entries = [(0x1000, 0x1018), (0x2000, 0x2008)]
+    # Selector contract is exactly 0/1. The selector is consulted
+    # only for a nonempty group after the element's own group, so
+    # group 1 needs a nonempty entry 2 (count 3) to reach it.
+    entries = [(0x1000, 0x1018), (0, 0), (0x2000, 0x2008)]
     for bad in ("yes", 2, [], None, True):
         try:
-            pred(2, entries, 1, 0, selector=lambda g, v=bad: v).run()
+            pred(3, entries, 1, 0, selector=lambda g, v=bad: v).run()
         except ValueError:
             pass
         else:
             raise AssertionError("expected ValueError for selector %r" % (bad,))
-    assert pred(2, entries, 1, 0, selector=lambda g: 1).run() == 1
-    assert pred(2, entries, 1, 0, selector=lambda g: 0).run() == 0
+    assert pred(3, entries, 1, 0, selector=lambda g: 1).run() == 1
+    assert pred(3, entries, 1, 0, selector=lambda g: 0).run() == 0
 
 
 TESTS = [v for k, v in sorted(globals().items())
