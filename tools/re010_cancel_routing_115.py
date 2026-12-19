@@ -497,12 +497,16 @@ def within_function(site, size, selected):
 
 
 def divide_magic(value, multiplier):
+    if type(value) is not int or type(multiplier) is not int:
+        raise ValueError('divide_magic requires exact int value/multiplier')
     if not isinstance(value, int) or not 0 <= value <= 0xffffffff:
         raise ValueError('selected quotient model requires a u32')
     return (value * multiplier) >> 75
 
 
 def candidate_partition(value, low, middle, high):
+    if type(value) is not int or type(low) is not int or type(middle) is not int or type(high) is not int:
+        raise ValueError('candidate_partition requires exact int value/low/middle/high')
     """Model the four range branches before state-dependent lookup."""
     if not isinstance(value, int) or not 0 <= value <= 0xffffffff:
         raise ValueError('candidate input is not a u32')
@@ -516,6 +520,8 @@ def candidate_partition(value, low, middle, high):
 
 
 def item_check_model(status, kind, candidate, expected_group, success, forbidden, wrong_group, magic):
+    if type(status) is not int or type(kind) is not int or type(candidate) is not int or type(expected_group) is not int or type(success) is not int or type(forbidden) is not int or type(wrong_group) is not int or type(magic) is not int:
+        raise ValueError('item_check_model requires exact int operands')
     """Abstract normal-return classifier check; classification is supplied."""
     if status != success:
         return status, None
@@ -531,6 +537,8 @@ def item_check_model(status, kind, candidate, expected_group, success, forbidden
 
 
 def preflight_model(length, items, limit, success, forbidden, magic):
+    if type(length) is not int or type(items) not in (tuple, list) or type(limit) is not int or type(success) is not int or type(forbidden) is not int or type(magic) is not int:
+        raise ValueError('preflight_model requires exact int operands and tuple/list items')
     """Abstract normal-return model, with classifier outputs supplied by caller."""
     if not isinstance(length, int) or length < 0:
         raise ValueError('invalid length')
@@ -551,6 +559,8 @@ def preflight_model(length, items, limit, success, forbidden, magic):
 
 
 def walk_model(root, graph):
+    if type(root) is not int or type(graph) is not dict:
+        raise ValueError('walk_model requires exact int root and dict graph')
     """Model selected snapshot-first child ordering on a finite acyclic fixture."""
     trace = []
     def visit(key):
@@ -565,6 +575,8 @@ def walk_model(root, graph):
 
 
 def clear_model(found_first, first_word, found_second, second_word):
+    if type(found_first) is not bool or type(first_word) is not int or type(found_second) is not bool or type(second_word) is not int:
+        raise ValueError('clear_model requires exact bool flags and int words')
     """Model two selected normal-return stores, with lookups supplied as inputs."""
     if not isinstance(first_word, int) or not isinstance(second_word, int):
         raise ValueError('link word is not an integer')
@@ -577,6 +589,8 @@ def clear_model(found_first, first_word, found_second, second_word):
 
 
 def guarded_state_word_model(before, after_callback):
+    if type(before) is not int or type(after_callback) is not int:
+        raise ValueError('guarded_state_word_model requires exact int before/after_callback')
     """Model the two selected stores with the intervening callback word supplied."""
     maximum = (1 << 64) - 1
     if any(not isinstance(v, int) or not 0 <= v <= maximum for v in (before, after_callback)):
@@ -585,6 +599,8 @@ def guarded_state_word_model(before, after_callback):
 
 
 def counter_model(length, old_batch, old_success, successful, limit, success):
+    if type(length) is not int or type(old_batch) is not int or type(old_success) is not int or type(successful) is not int or type(limit) is not int or type(success) is not int:
+        raise ValueError('counter_model requires exact int operands')
     """Abstract normal-return counter model; item statuses are caller inputs."""
     maximum = (1 << 64) - 1
     if any(not isinstance(v, int) or v < 0 for v in (length, old_batch, old_success, successful)):
