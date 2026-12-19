@@ -1,0 +1,22 @@
+$ python3 -B research/work-items/RE-004-node115-perp-meta-rmp-decoders/rebuild.py --write
+OK 0x18039c0 1336 B, 1184/1184 non-relocation bytes equal, 1193 raw-equal, 38 relocations
+OK 0x30e94a0 10845 B, 10221/10221 non-relocation bytes equal, 10239 raw-equal, 156 relocations
+OK 0x4be2cc0 10845 B, 10221/10221 non-relocation bytes equal, 10250 raw-equal, 156 relocations
+REBUILD OK: {"windows": 3, "bytes": 23026, "relocations": 350}
+$ python3 -B research/work-items/RE-004-node115-perp-meta-rmp-decoders/rebuild.py --check
+OK 0x18039c0 1336 B, 1184/1184 non-relocation bytes equal, 1193 raw-equal, 38 relocations
+OK 0x30e94a0 10845 B, 10221/10221 non-relocation bytes equal, 10239 raw-equal, 156 relocations
+OK 0x4be2cc0 10845 B, 10221/10221 non-relocation bytes equal, 10250 raw-equal, 156 relocations
+CHECK OK: {"windows": 3, "bytes": 23026, "relocations": 350}
+$ python3 -B research/work-items/RE-004-node115-perp-meta-rmp-decoders/rebuild.py --negatives
+NEGATIVE visit_seq body against the PerpMeta visit_seq variant 0x2f88180 (1,485 B) vs 0x2f88180: 1336 B (target 1485 B)
+NEGATIVE visit_seq body against the PerpMeta visit_seq variant 0x47dad40 (1,735 B) vs 0x47dad40: 1336 B (target 1735 B)
+NEGATIVE any_inner body against the PerpMeta any_inner variant 0x1c3a7f0 (10,745 B) vs 0x1c3a7f0: 10845 B (target 10745 B)
+NEGATIVE corrupted body rejected: FAIL: 0x18039c0: non-relocation differences at [0]
+$ python3 -B research/work-items/RE-004-node115-perp-meta-rmp-decoders/rebuild.py --controls
+CONTROL token-info harness (neither change): 0x18039c0 compiled 1332 B (target 1336 B), 217 non-relocation byte differences in the common prefix, size differs
+CONTROL token-info harness (neither change): 0x30e94a0 compiled 10880 B (target 10845 B), 8452 non-relocation byte differences in the common prefix, size differs
+CONTROL this harness with collateral_token: Token: 0x18039c0 compiled 1332 B (target 1336 B), 217 non-relocation byte differences in the common prefix, size differs
+CONTROL this harness with collateral_token: Token: 0x30e94a0 compiled 10880 B (target 10845 B), 8452 non-relocation byte differences in the common prefix, size differs
+CONTROL this harness with Pdi(usize): 0x18039c0 compiled 1336 B (target 1336 B), 0 non-relocation byte differences in the common prefix, relocations resolve
+CONTROL this harness with Pdi(usize): 0x30e94a0 compiled 10845 B (target 10845 B), 0 non-relocation byte differences in the common prefix, relocations do not resolve: FAIL: 21723808 has two compiled callees
