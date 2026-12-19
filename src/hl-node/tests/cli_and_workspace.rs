@@ -306,10 +306,22 @@ fn compiled_hl_node_binary_runs_offline_version_help_and_dry_run() {
     let count = format!("subsystems={}", startup_crates().len());
     assert!(stdout.split_whitespace().any(|field| field == count));
 
+    // run-validator first loads {HOME}/hl/hyperliquid_data/node_config.json (hl_node.rs:444).
+    let home = std::env::temp_dir().join(format!("hl-workspace-validator-{}", std::process::id()));
+    let config = home.join("hl/hyperliquid_data");
+    std::fs::create_dir_all(&config).unwrap();
+    std::fs::write(
+        config.join("node_config.json"),
+        br#"{"key":"0x0000000000000000000000000000000000000000000000000000000000000001"}"#,
+    )
+    .unwrap();
     let validator = Command::new(bin)
+        .current_dir(&home)
+        .env("HOME", &home)
         .args(["--chain", "Testnet", "run-validator", "--dry-run"])
         .output()
         .unwrap();
+    std::fs::remove_dir_all(&home).unwrap();
     assert!(validator.status.success());
     let stdout = String::from_utf8_lossy(&validator.stdout);
     assert!(stdout.split_whitespace().any(|field| field == count));

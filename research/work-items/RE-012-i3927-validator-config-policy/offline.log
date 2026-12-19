@@ -1,0 +1,26 @@
+$ python3 research/work-items/RE-012-i3927-validator-config-policy/verify.py
+OK: key required, sentry_ips default empty, 2 duplicate checks, sentry limit at 2 sites, fixed-hash key visitor, literals equal the Rust model; 5/5 controls rejected
+exit 0
+$ cargo test --offline --locked --lib validator_config; cargo test --offline --locked --test validator_node_config (src/hl-node, debuginfo 0)
+     Running unittests src/lib.rs (/home/user/cl/i3927/work/target/debug/deps/hl_node-53d3f2d27c7aa936)
+test validator_config::tests::the_assertion_table_has_one_passing_case ... ok
+test validator_config::tests::the_assertion_text_is_the_target_literal ... ok
+test validator_config::tests::only_mainnet_outside_the_five_keys_is_checked ... ok
+test validator_config::tests::key_is_required_and_sentry_ips_default_to_empty ... ok
+test validator_config::tests::duplicates_and_a_third_sentry_are_rejected ... ok
+test validator_config::tests::the_key_follows_the_fixed_hash_visitor ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 203 filtered out; finished in 0.00s
+     Running tests/validator_node_config.rs (/home/user/cl/i3927/work/target/debug/deps/validator_node_config-c791a9d16e8b7a0c)
+test the_config_key_is_the_validator_wallet ... ok
+test a_missing_or_bad_node_config_stops_run_validator_only ... ok
+test mainnet_validators_outside_the_exemption_set_write_nothing ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+$ cargo test --offline --locked --no-fail-fast (src/hl-node, all 81 test targets)
+passed 566 failed 0 targets 81
+Python 3.12.3
+capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+2adcb45bcfa0db82c9a0529cdb36a9405e0f461504c13d29ad63b9ea1b43ec8d  src/node115-risk-outcome-rmp/vendor/impl-serde-0.4.0/src/serialize.rs
+d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2  tools/fde_extents.py
+3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03  tools/elf_index.py

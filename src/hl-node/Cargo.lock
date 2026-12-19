@@ -331,6 +331,7 @@ dependencies = [
  "evm-rpc",
  "exchange",
  "global-constants",
+ "impl-serde",
  "info-api",
  "l1-shared",
  "net-utils",
@@ -443,6 +444,13 @@ dependencies = [
  "serde_json",
  "socket2",
  "vaults",
+]
+
+[[package]]
+name = "impl-serde"
+version = "0.4.0"
+dependencies = [
+ "serde",
 ]
 
 [[package]]

@@ -40,6 +40,17 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Ok(CliAction::Command(cmd)) => {
+            if cmd.subcommand == Subcommand::RunValidator {
+                // The validator-only block of the #115 startup pollers runs
+                // before the startup future loads the gossip configuration
+                // (hl_node.rs:444..453, RE-012-i3927-poller-mode-partition).
+                let settings = cmd.output_settings.as_ref().expect("run output settings");
+                hl_node::validator_config::validator_startup(
+                    cmd.chain,
+                    hl_node::validator_config::WriteFlags::from_settings(settings),
+                    &global_constants::STATIC_CONFIG.cham_dir,
+                );
+            }
             let health = workspace_health(cmd.chain);
             if cmd.subcommand.uses_common_run_options() && cmd.flags.contains("dry-run") {
                 let settings = cmd.output_settings.as_ref().expect("run output settings");
