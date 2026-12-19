@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from artifacts import ROOT, check, manifest_item
@@ -146,3 +147,43 @@ class ExactTypeControls(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ExactReadBoundsTest(unittest.TestCase):
+    def _secs(self):
+        return [{'name': '.text', 'type': 1, 'flags': 6, 'address': 0x1000, 'offset': 0, 'size': 0x100}]
+
+    def test_read_va_rejects_nonpositive_and_truncated_ranges(self):
+        data = bytes(range(256))
+        with mock.patch.object(packet, 'sections', return_value=self._secs()):
+            self.assertEqual(packet.read_va(data, 0x1000, 4), b'\x00\x01\x02\x03')
+            for va, size in [(0x1000, -1), (0x1000, 0), (-1, 4), (0x10f0, 0x20)]:
+                with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                    packet.read_va(data, va, size)
+            with self.assertRaises(ValueError):
+                packet.fixed(data, 0x1000, '')
+            with self.assertRaises(ValueError):
+                packet.fixed(data, 0x1000, '00 01')
+            packet.fixed(data, 0x1000, '00010203')
+
+    def test_rip_and_lea_bounds(self):
+        data = bytes(range(256))
+        with mock.patch.object(packet, 'sections', return_value=self._secs()):
+            with self.assertRaises(ValueError):
+                packet.rip_target(data, 0x1000, b'', 4)
+            with self.assertRaises(ValueError):
+                packet.rip_target(data, 0x1000, b'\x00\x01', 3)
+        self.assertIsNone(packet.lea_rdi(b'\x48\x8d\x7d\x08', -4))
+        self.assertIsNone(packet.lea_rdi(b'\x48\x8d\x7d\x08', 10))
+        self.assertEqual(packet.lea_rdi(b'\x48\x8d\x7d\x08', 0), (8, False))
+
+    def test_frame_and_render_exactness(self):
+        with self.assertRaises(ValueError):
+            packet.frame_starts([{'start': True, 'end': 0x2000}])
+        with self.assertRaises(ValueError):
+            packet.frame_starts([{'start': 0, 'end': 100}, {'start': 50, 'end': 150}])
+        frame = packet.frame_starts([{'start': 0, 'end': 100}])
+        self.assertEqual(frame(10), (0, 100))
+        with self.assertRaises(ValueError):
+            packet.render({'a': 1.5})
+        self.assertIn(b'"a": 1', packet.render({'a': 1}))
