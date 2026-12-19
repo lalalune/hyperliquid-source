@@ -6,7 +6,7 @@
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use global_constants::ChainName;
-use info_api::handler::{InfoApiServer, InfoStateSnapshot};
+use info_api::handler::{InfoApiServer, InfoHttpResponse, InfoStateSnapshot, PerpMetaEntry};
 use info_api::request::{InfoRequestKind, ALL_INFO_REQUEST_KINDS};
 use info_api::response::spot::{BalanceReply, SpotStateReply};
 use info_api::response::extended::{
@@ -323,6 +323,17 @@ fn populated_extended_server() -> InfoApiServer {
         },
     );
 
+    // #115 answers perpAnnotation only for a registered coin (RE-015-i3921-perp-annotation-115).
+    for name in ["BTC", "ETH"] {
+        snap.perp_universe.push(PerpMetaEntry {
+            name: name.into(),
+            sz_decimals: 5,
+            max_leverage: 40,
+            margin_table_id: 40,
+            only_isolated: false,
+            is_delisted: false,
+        });
+    }
     snap.perp_annotations.insert(
         "BTC".into(),
         AssetAnnotationSnapshot {
@@ -442,8 +453,9 @@ fn zero_placeholder_type_chain_height_responses_across_all_55_variants() {
             b
         );
         let resp = srv.handle_post(loopback, req.as_bytes(), 0.001);
-        use info_api::request::InfoRequestKind::{FileSnapshot, WebData2, WebData3};
-        let status = if matches!(kind, FileSnapshot | WebData2 | WebData3) { 500 } else { 200 };
+        use info_api::request::InfoRequestKind::{FileSnapshot, PerpAnnotation, WebData2, WebData3};
+        // An empty state registers no coin: #115 refuses perpAnnotation for "BTC" (0x68).
+        let status = if matches!(kind, FileSnapshot | WebData2 | WebData3 | PerpAnnotation) { 500 } else { 200 };
         assert_eq!(resp.status, status, "variant {:?}", kind);
         assert!(
             !resp.body.contains(r#""chain":"Mainnet","height":777777"#),
@@ -643,7 +655,7 @@ fn all_32_extended_variants_emit_node115_wire_schemas() {
         post(r#"{"type":"perpAnnotation","coin":"BTC"}"#),
         r#"{"category":"crypto","description":"Bitcoin perpetual","displayName":"Bitcoin","keywords":["btc","l1"]}"#
     );
-    assert_eq!(post(r#"{"type":"perpAnnotation","coin":"NOPE"}"#), "null");
+    assert_eq!(post(r#"{"type":"perpAnnotation","coin":"ETH"}"#), "null");
     assert_eq!(
         post(r#"{"type":"perpCategories"}"#),
         r#"[["BTC","crypto"],["ETH","crypto"]]"#
@@ -699,6 +711,10 @@ fn all_32_extended_variants_emit_node115_wire_schemas() {
         post(&format!(r#"{{"type":"userStarState","user":"{u}"}}"#)),
         r#"{"dexToState":[["",{"isReduceOnly":true,"isBackstopLiquidatorDepositAllowed":false}]]}"#
     );
+
+    // An unregistered coin fails the #115 query (0x68) and is answered 500 null.
+    let refused = srv.handle_post(peer, br#"{"type":"perpAnnotation","coin":"NOPE"}"#, 0.002);
+    assert_eq!(refused, InfoHttpResponse::service_error());
 }
 
 #[test]
