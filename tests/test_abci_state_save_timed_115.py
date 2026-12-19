@@ -387,5 +387,24 @@ class CommittedEvidence(Base):
                                  for w in ("home", "mnt", "srv", "root", "tmp", "opt", "var", "etc")), item.name)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_eq_last_dot_extension_f64_require_exact_types(self):
+        self.assertTrue(tool.eq_ignore_ascii_case(b'AbC', b'aBc'))
+        self.assertFalse(tool.eq_ignore_ascii_case(b'AbC', b'abd'))
+        self.assertEqual(tool.last_dot(b'a.b.txt'), 3)
+        self.assertIsNone(tool.last_dot(b'noext'))
+        self.assertEqual(tool.extension_of(b'state.json'), b'json')
+        self.assertIsNone(tool.extension_of(b'..'))
+        self.assertEqual(tool.f64_bits(1.0), 0x3ff0000000000000)
+        for fn, args in ((tool.eq_ignore_ascii_case, (bytearray(b'AbC'), b'aBc')),
+                         (tool.eq_ignore_ascii_case, (b'AbC', bytearray(b'aBc'))),
+                         (tool.last_dot, (bytearray(b'a.txt'),)),
+                         (tool.extension_of, (bytearray(b'state.json'),)),
+                         (tool.f64_bits, (1,)),
+                         (tool.f64_bits, (True,))):
+            with self.assertRaises(ValueError):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
