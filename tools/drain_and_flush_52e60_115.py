@@ -77,6 +77,8 @@ def _dispose_string(label, string):
 
 
 def drain(chunks, label, destroy_size, entry_guard=True):
+    if type(chunks) is not list or type(label) is not str or type(destroy_size) is not int or type(entry_guard) is not bool:
+        raise ValueError('drain requires exact list chunks, str label, int destroy_size and bool entry_guard')
     """Drain one pending list; return the operation list.
 
     chunks is a list of chunks (each a list of elements, None = null
@@ -106,6 +108,8 @@ def drain(chunks, label, destroy_size, entry_guard=True):
 
 
 def unlink(table, head, record_id, records, modulus):
+    if type(table) is not dict or type(records) is not dict or type(modulus) is not int:
+        raise ValueError('unlink requires exact dict table/records and int modulus')
     """Remove record_id from its bucket chain; return (head, ops).
 
     table maps bucket index to a node id or HEAD. records maps node id
@@ -177,6 +181,8 @@ def _unlink(table, head, record_id, records, modulus, key):
 
 def flush(chunks_a, chunks_b, records, table, modulus, head, count,
           tail_counter, build=None):
+    if type(chunks_a) is not list or type(chunks_b) is not list or type(records) is not dict or type(table) is not dict or type(modulus) is not int or type(count) is not int or type(tail_counter) is not int:
+        raise ValueError('flush requires exact list chunks, dict records/table and int modulus/count/tail_counter')
     """Run the whole 0x5d52e60 behaviour; return (ops, state).
 
     records maps node id to a dict with keys "next", "key", "str_a",
