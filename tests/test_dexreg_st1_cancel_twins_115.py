@@ -21,7 +21,7 @@ class Packet(unittest.TestCase):
         windows = [w for w in byte_progress.load_registry(ROOT)['windows'] if w['target'] == 'node115']
         for rec in json.loads((PACKET / 'records.json').read_text())['records']:
             hits = [w for w in windows if w['start'] < rec['end'] and w['end'] > rec['start']]
-            self.assertEqual([(w['id'], w['start'], w['end']) for w in hits], [(rec['id'], rec['start'], rec['end'])])
+            self.assertEqual([(w['id'], w['start'], w['end']) for w in hits], [(rec.get('already_registered_as', rec['id']), rec['start'], rec['end'])])
 
 
 if __name__ == '__main__':

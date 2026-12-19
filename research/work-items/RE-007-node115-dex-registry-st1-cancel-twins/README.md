@@ -33,6 +33,11 @@ Inference: these are the same functions instantiated for a second state type
 relocation fields that are not credited here. Unknown: which state type is
 layout B, and why the 0x2xxxxxx copies exist.
 
+Already registered: the three `try_process` windows (0x50f9920, 0x50fb0e0,
+0x2784e50) were registered from source by RE-010-node115-btreeset-key-collect
+before this packet landed. They stay in `records.json` (field
+`already_registered_as`) as a cross-check and are not credited here.
+
 ## Method
 
 `python3 verify.py` checks the committed bodies against node #115 outside
