@@ -1,0 +1,36 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ bash research/work-items/RE-001-node115-foundation-fxhash-seqmap-visitors/build.sh $TMPDIR/f1 ; bash research/work-items/RE-001-node115-foundation-fxhash-seqmap-visitors/build.sh $TMPDIR/f2   (two clean --offline --locked builds, 16 codegen units)
+$ (cd $TMPDIR/f1/objects; sha256sum *alt_state_decode* *serde_json* *rustc_hash* | sha256sum); same for f2
+2b88a9337338442efef32aa0f065af5ff65b5c966fee451ece50240e2b825a21  -
+2b88a9337338442efef32aa0f065af5ff65b5c966fee451ece50240e2b825a21  -
+
+$ diff -r src/node115-base/vendor/rustc-hash-2.1.0/src src/node115-base/vendor/rustc-hash-2.1.1/src | grep -c . ; grep -n "const ROTATE: u32 = 2" both
+147
+src/node115-base/vendor/rustc-hash-2.1.0/src/lib.rs:178:        const ROTATE: u32 = 20;
+src/node115-base/vendor/rustc-hash-2.1.1/src/lib.rs:178:        const ROTATE: u32 = 26;
+
+$ scan: every 0xf1357aea2e62a9c5 immediate in hl-node, first rotate (REX.W C1 /0 imm8) within 80 bytes -> {imm8: count}
+114 immediates {20: 102}
+
+$ python3 research/work-items/RE-001-node115-foundation-fxhash-seqmap-visitors/verify.py --rebuild $TMPDIR/f1/objects --self-test
+RE-001-node115-foundation-fxhash-seqmap-visitors a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+windows 8 bytes 6226 raw equal 5532 ambiguous 0 controls rejected 5
+
+$ python3 research/work-items/RE-001-node115-foundation-fxhash-seqmap-visitors/verify.py --rebuild $TMPDIR/f2/objects --self-test
+RE-001-node115-foundation-fxhash-seqmap-visitors a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+windows 8 bytes 6226 raw equal 5532 ambiguous 0 controls rejected 5
+
+$ negative control: census_from($TMPDIR/pk1/objects), the unchanged seqmap-json build with rustc-hash 2.1.1
+windows 0 []
+
+$ python3 -m unittest tests.test_foundation_fxhash_seqmap_visitors_115
+Ran 2 tests in 15.240s
+
+OK
+
+$ overlaps.py
