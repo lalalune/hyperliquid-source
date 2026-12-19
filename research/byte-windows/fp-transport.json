@@ -6179,6 +6179,32 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-fp-transport-rw-write-sampling-builder-567bb70",
+      "label": "ProfiledRwLock::without_write_sampling, write profile converted in place (0x567bb70)",
+      "component": "transport",
+      "target": "node115",
+      "start": 90684272,
+      "end": 90684480,
+      "target_body_sha256": "2a6467efc934d065f74a5a4285733c047b7894a7a175aba7c14c55ac83ac7d1c",
+      "source": {
+        "path": "research/work-items/RE-012-node115-rw-write-sampling-builder/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "ae10ac38417efdbb577f21f3cb8c71a7f153d7bfb31f43d71d55c343669efdb3"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-node115-rw-write-sampling-builder/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-rw-write-sampling-builder/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
