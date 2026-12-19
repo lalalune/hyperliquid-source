@@ -1,0 +1,18 @@
+# RE-004-i3913-volume-writer-scale-table: 0x44896f0 scale table cases interpreted by verify.py
+# notional 123456789000, DEX +0x4e0 0.75, fill asset 7; DEX +0x378 = 0, +0x408 = i64::MIN + 1
+# label, entries (asset:scale:tag in vector order, '-' for none), A (+0x50), B (+0x58), C (+0x60)
+empty	-	9259259	9259259	9259259
+one other asset	3:0.5:0	9259259	9259259	9259259
+one tag 0 scale 0.5	7:0.5:0	925925	9259259	462962
+one tag 0 scale 2.0	7:2.0:0	925925	9259259	925925
+one tag 1 scale 0.5	7:0.5:1	9259259	9259259	4629629
+one tag 2 scale 0.25	7:0.25:2	9259259	9259259	2314814
+one tag 2 scale 7.0	7:7.0:2	9259259	9259259	9259259
+one tag 3 scale 0.5	7:0.5:3	9259259	9259259	0
+one tag 1 scale NaN	7:nan:1	9259259	9259259	9259259
+one tag 1 scale -0.5	7:-0.5:1	9259259	9259259	0
+one tag 0 scale 1.0	7:1.0:0	925925	9259259	925925
+three tag 0 scale 0.5	3:0.25:2;7:0.5:0;11:0.75:0	925925	9259259	462962
+three tag 2 scale 0.25	3:0.25:2;7:0.25:2;11:0.75:0	9259259	9259259	2314814
+three tag 3 scale 0.5	3:0.25:2;7:0.5:3;11:0.75:0	9259259	9259259	0
+three absent	3:0.25:2;107:0.5:0;11:0.75:0	9259259	9259259	9259259

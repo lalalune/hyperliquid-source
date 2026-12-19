@@ -68,8 +68,53 @@ fn apply_fill_rate(scaled_u: u64, fee_rate: f64) -> u64 {
     pre_div / 10_000
 }
 
+/// Where `0x44896f0` takes its two fill scales from (`0x4489762..0x44897ee`).
+///
+/// `RE-004-i3913-volume-writer-scale-table` interprets every arm on #115. The names are
+/// inferred; the selectors are DEX words.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum FillScaleSource {
+    /// DEX `+0x378` is `i64::MIN`.
+    Main,
+    /// DEX `+0x378` is not `i64::MIN` and `+0x408` is not `i64::MIN + 1`: entry scale 5.0, tag 0.
+    Hip3Fixed,
+    /// DEX `+0x408` is `i64::MIN + 1`: the fill asset's entry `(scale +0x00, tag +0x08)` in the
+    /// table at DEX `+0x3c0`, or `None` when the table has no entry for that asset.
+    Hip3Table(Option<(f64, u8)>),
+}
+
+/// Returns `(scale of the first amount, scale of the third amount)`.
+///
+/// No entry gives scale 1.0 with a nonzero tag. Tag 3 gives `(1.0, 0.0)` (`0x448a0bd`). Any
+/// other tag caps the entry scale with `minsd` against 1.0, so NaN becomes 1.0 (`0x44897d6`),
+/// and tag 0 alone multiplies both scales by 0.1 (`0x44897df`).
+pub fn fill_scales(source: FillScaleSource) -> (f64, f64) {
+    let (scale, tag) = match source {
+        FillScaleSource::Main => return (HIP3_DEFAULT_SCALE_CAP, 0.0),
+        FillScaleSource::Hip3Fixed => (HIP3_NON_GROWTH_RAW_SCALE, 0),
+        FillScaleSource::Hip3Table(None) => (HIP3_DEFAULT_SCALE_CAP, 1),
+        FillScaleSource::Hip3Table(Some(entry)) => entry,
+    };
+    if tag == 3 {
+        return (HIP3_DEFAULT_SCALE_CAP, 0.0);
+    }
+    let capped = if scale < HIP3_DEFAULT_SCALE_CAP {
+        scale
+    } else {
+        HIP3_DEFAULT_SCALE_CAP
+    };
+    if tag == 0 {
+        (HIP3_NON_GROWTH_FACTOR, capped * HIP3_NON_GROWTH_FACTOR)
+    } else {
+        (HIP3_DEFAULT_SCALE_CAP, capped)
+    }
+}
+
 /// Computes `(extra_credit, base_fee, deployer_fee)` matching `#115` `0x44896f0`
 /// (`0x4489762..0x4489b25`) for a fill of `notional` at `fee_rate`.
+///
+/// `growth_mode` with `deployer_scale` stands for a table entry with a tag other than 0 and 3;
+/// use [`compute_fill_fee_triple_from`] for the other entries.
 pub fn compute_fill_fee_triple(
     notional: u64,
     fee_rate: f64,
@@ -77,17 +122,23 @@ pub fn compute_fill_fee_triple(
     growth_mode: bool,
     deployer_scale: Option<f64>,
 ) -> (u64, u64, u64) {
-    let (scale_a, scale_b) = if !is_hip3 {
-        (HIP3_DEFAULT_SCALE_CAP, 0.0)
+    let source = if !is_hip3 {
+        FillScaleSource::Main
     } else if growth_mode {
-        let s = deployer_scale
-            .unwrap_or(HIP3_DEFAULT_SCALE_CAP)
-            .min(HIP3_DEFAULT_SCALE_CAP);
-        (HIP3_DEFAULT_SCALE_CAP, s)
+        FillScaleSource::Hip3Table(deployer_scale.map(|s| (s, 1)))
     } else {
-        let s = HIP3_NON_GROWTH_RAW_SCALE.min(HIP3_DEFAULT_SCALE_CAP) * HIP3_NON_GROWTH_FACTOR;
-        (HIP3_NON_GROWTH_FACTOR, s)
+        FillScaleSource::Hip3Fixed
     };
+    compute_fill_fee_triple_from(notional, fee_rate, source)
+}
+
+/// [`compute_fill_fee_triple`] with the scale source spelled out.
+pub fn compute_fill_fee_triple_from(
+    notional: u64,
+    fee_rate: f64,
+    source: FillScaleSource,
+) -> (u64, u64, u64) {
+    let (scale_a, scale_b) = fill_scales(source);
     let extra = scale_fill_fee_component(notional, scale_a, fee_rate);
     // 0x4489924 compares the original r12, unlike the scaled lanes. On
     // bypass 0x44899df divides that same integer, preserving its low bits.

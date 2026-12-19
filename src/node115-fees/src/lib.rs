@@ -58,9 +58,9 @@ pub use node115_fee_trial as fee_trial;
 
 pub use credit::{
     FILL_FEE_INPUT_CAP, FILL_FEE_PRE_X100_CAP, FeeCell, FeeCreditMode, FeeDistributionRecord,
-    FeeLedger, FeeScaleError, HIP3_DEFAULT_SCALE_CAP, HIP3_NON_GROWTH_FACTOR,
+    FeeLedger, FeeScaleError, FillScaleSource, HIP3_DEFAULT_SCALE_CAP, HIP3_NON_GROWTH_FACTOR,
     HIP3_NON_GROWTH_RAW_SCALE, SecondarySplitRow, compute_fill_fee_triple,
-    scale_fill_fee_component, settle_fill_fee,
+    compute_fill_fee_triple_from, fill_scales, scale_fill_fee_component, settle_fill_fee,
 };
 pub use lifecycle::{
     ActiveFeeTrial, CLAIM_REWARD_MIN_USDC_WEI, DEFAULT_REFERRALS_PER_BUCKET,
