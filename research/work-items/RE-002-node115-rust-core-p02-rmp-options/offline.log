@@ -1,0 +1,125 @@
+RE-002 node 115 Option<StarRestriction> MessagePack readers: raw log (the captured binary is read, never executed)
+2026-12-19T05:22:58Z
+
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ python3 research/work-items/RE-002-node115-rust-core-p02-rmp-options/packet.py --build --match --verify
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling shlex v2.0.1
+   Compiling autocfg v1.5.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling cc v1.12.0
+   Compiling num-traits v0.2.19
+   Compiling libc v0.2.191
+   Compiling paste v1.0.15
+   Compiling serde_core v1.0.229
+   Compiling syn v3.0.10
+   Compiling serde v1.0.229
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling serde_derive v1.0.229
+   Compiling byteorder v1.5.0
+   Compiling rmp v0.8.14
+   Compiling rmp-serde v1.3.0
+   Compiling tikv-jemallocator v0.6.0
+   Compiling p02_rmp_options v0.0.0 (./research/work-items/RE-002-node115-rust-core-p02-rmp-options/harness)
+    Finished `release` profile [optimized] target(s) in 24.05s
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling shlex v2.0.1
+   Compiling autocfg v1.5.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling cc v1.12.0
+   Compiling num-traits v0.2.19
+   Compiling paste v1.0.15
+   Compiling serde_core v1.0.229
+   Compiling libc v0.2.191
+   Compiling syn v3.0.10
+   Compiling serde v1.0.229
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling serde_derive v1.0.229
+   Compiling byteorder v1.5.0
+   Compiling rmp v0.8.14
+   Compiling rmp-serde v1.3.0
+   Compiling tikv-jemallocator v0.6.0
+   Compiling p02_rmp_options v0.0.0 (./research/work-items/RE-002-node115-rust-core-p02-rmp-options/harness)
+    Finished `cgu1` profile [optimized] target(s) in 23.51s
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling autocfg v1.5.1
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling num-traits v0.2.19
+   Compiling cc v1.12.0
+   Compiling paste v1.0.15
+   Compiling serde_core v1.0.229
+   Compiling libc v0.2.191
+   Compiling syn v3.0.10
+   Compiling serde v1.0.229
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling serde_derive v1.0.229
+   Compiling byteorder v1.5.0
+   Compiling rmp v0.8.14
+   Compiling rmp-serde v1.3.0
+   Compiling tikv-jemallocator v0.6.0
+   Compiling p02_rmp_options v0.0.0 (./research/work-items/RE-002-node115-rust-core-p02-rmp-options/harness)
+    Finished `cgu8` profile [optimized] target(s) in 22.79s
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling find-msvc-tools v0.1.16
+   Compiling shlex v2.0.1
+   Compiling autocfg v1.5.1
+   Compiling cc v1.12.0
+   Compiling num-traits v0.2.19
+   Compiling libc v0.2.191
+   Compiling paste v1.0.15
+   Compiling serde_core v1.0.229
+   Compiling syn v3.0.10
+   Compiling serde v1.0.229
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling serde_derive v1.0.229
+   Compiling byteorder v1.5.0
+   Compiling rmp v0.8.14
+   Compiling rmp-serde v1.3.0
+   Compiling tikv-jemallocator v0.6.0
+   Compiling p02_rmp_options v0.0.0 (./research/work-items/RE-002-node115-rust-core-p02-rmp-options/harness)
+    Finished `cgu64` profile [optimized] target(s) in 23.18s
+{
+ "windows": 3,
+ "bytes": 726,
+ "raw_equal_bytes": 678,
+ "every_reference_equal": {
+  "windows": 2,
+  "bytes": 484
+ },
+ "some_callee_not_reproduced": {
+  "windows": 1,
+  "bytes": 242
+ },
+ "rejected_addresses": {
+  "every_candidate_contradicted": 0,
+  "callee_not_reproduced_outside_allocation": 0
+ }
+}
+windows 3 bytes 726 raw-equal 678 corrupted copies rejected 3
+
+$ python3 research/work-items/RE-002-node115-rust-core-p02-rmp-options/packet.py --list
+0x22a8bf0 242 226 equal star serde_core::de::impls::<impl serde_core::de::Deserialize for core::option::Option<T>>::deserialize
+0x4519760 242 226 open star serde_core::de::impls::<impl serde_core::de::Deserialize for core::option::Option<T>>::deserialize 
+    0x2f38e70 callee <&mut rmp_serde::decode::Deserializer<R,C> as serde_core::de::Deserializer>::deserialize_e: length 549 vs 509
+0x4d42960 242 226 equal star serde_core::de::impls::<impl serde_core::de::Deserialize for core::option::Option<T>>::deserialize
+
