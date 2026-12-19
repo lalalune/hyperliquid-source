@@ -13,6 +13,7 @@ mod delegation;
 pub mod engine;
 pub mod epochs;
 pub mod fee_tiers;
+mod force_epoch;
 pub mod funding;
 pub mod gossip;
 pub mod http_server;

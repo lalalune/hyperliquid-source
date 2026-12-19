@@ -193,7 +193,7 @@ impl L1Validators {
 
 /// `0x36c8780` (slot `0x64e50f0`): the largest key of the history, by an
 /// unsigned compare, or `None` for an empty history.
-fn newest_epoch(store: &ValidatorStore) -> Option<u64> {
+pub(crate) fn newest_epoch(store: &ValidatorStore) -> Option<u64> {
     store.history.keys().next_back().copied()
 }
 

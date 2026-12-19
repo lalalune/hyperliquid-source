@@ -52,6 +52,7 @@ use crate::agents::Agents;
 use crate::delegation;
 use crate::epochs::EpochTracker;
 use crate::fee_tiers;
+use crate::force_epoch;
 use crate::engine::chain_to_staking_chain;
 use crate::l1_validators::{self, L1Validators};
 use crate::ledgers::{AccountSettings, Ledgers, put, take};
@@ -149,6 +150,7 @@ enum Step {
     DepositVote(l1_validators::Request),
     WithdrawalVote(withdrawal_votes::Request),
     ValidatorSetVote(validator_set_votes::Request),
+    ForceEpoch(force_epoch::Request),
     SubAccount(sub_accounts::Request),
     Vault(user_vaults::Request),
     /// The signers, or the tag of a text that does not give them.
@@ -321,6 +323,10 @@ pub(crate) fn plan(
                 Step::ValidatorSetVote(
                     validator_set_votes::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?,
                 )
+            }
+            // Arm 9: any signer; the signatures inside are checked by `0x36c93c0`.
+            ("ForceIncreaseEpochAction", _) if ledgers.l1_validators.store.is_some() => {
+                Step::ForceEpoch(force_epoch::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?)
             }
             ("VoteEthFinalizedValidatorSetUpdateAction", _) if ledgers.l1_validators.store.is_some() => {
                 Step::ValidatorSetVote(
@@ -932,7 +938,9 @@ impl Planned {
             | Step::Vault(_)
             | Step::ConvertMultiSig(_)
             | Step::WithdrawalVote(_)
-            | Step::ValidatorSetVote(_) => ActionWeight::ONE,
+            | Step::ValidatorSetVote(_)
+            // `0x36c5a80` weighs arm 9 as one.
+            | Step::ForceEpoch(_) => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
             // 1 for a `modify`.
@@ -995,6 +1003,10 @@ impl Planned {
             }
             Step::ValidatorSetVote(request) => {
                 validator_set_votes::run(state.l1_validators, state.bridge, signer, &request)?
+                    .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
+            Step::ForceEpoch(request) => {
+                force_epoch::run(state.l1_validators, state.bridge, state.chain, &request)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::SubAccount(request) => {

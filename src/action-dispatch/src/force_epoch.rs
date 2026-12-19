@@ -9,7 +9,7 @@ use action_wire::{keccak256, rmp_signable::exchange_agent_digest, Address};
 use node115_staking::{
     snapshot_publication::{Moment, Store},
     weight_comparison::exceeds_threshold,
-    EpochSnapshot, SnapshotStore, ValidatorEntry, ValidatorKey,
+    EpochSnapshot, SnapshotStore, ValidatorEntry,
 };
 use std::{borrow::Cow, collections::BTreeSet};
 
@@ -65,7 +65,7 @@ pub(crate) fn selected<'a>(
 
 // 0x36c9417..0x36c9527. One positive whole-second period, capped at
 // i64::MAX nanoseconds. All uncapped inputs are exact in f64.
-fn following_moment(store: &Epochs) -> Moment {
+fn following_moment<T>(store: &Store<T>) -> Moment {
     const MAX: Moment = Moment {
         packed_date: 0x7fff_d6de,
         seconds: 86_399,
@@ -96,6 +96,29 @@ fn following_moment(store: &Epochs) -> Moment {
     }
 }
 
+/// What the authentication of `0x36c93c0` reads of a member value: the
+/// address its signature must recover to (tree value +0x34), and the weight
+/// that `0x36c7f70` folds. In #115 the weight rows come from `0x3bcb550`,
+/// which calls the stake rows `0x3dd9480` (`0x3bcb590`), and those sum each
+/// value's delegations with `0x4351de0`.
+pub trait Signatory {
+    fn epoch_signer(&self) -> Address;
+    fn stake(&self) -> u64;
+}
+
+impl Signatory for Validator {
+    fn epoch_signer(&self) -> Address {
+        self.epoch_signer
+    }
+    fn stake(&self) -> u64 {
+        self.stake
+    }
+}
+
+/// One `validatorsAndSignatures` row: the validator key and its 65-byte
+/// signature, as at +0 and +32 of a 104-byte native row.
+pub type SignedKey = ([u8; 32], [u8; 65]);
+
 /// 0x2399040 forwards a cloned map and the two request words. Both map
 /// layouts are projected as logical rows in native iteration order.
 pub(crate) fn apply(
@@ -103,10 +126,32 @@ pub(crate) fn apply(
     action: &ActionView<'_>,
     mode: u8,
 ) -> Result<u64, DispatchError> {
-    use DispatchError::{InvalidRows, Overflow, Rejected};
     let count = load(action.bytes, 0x20, 8)?;
     let epoch = load(action.bytes, 0x28, 8)?;
     let nonce = load(action.bytes, 0x30, 8)?;
+    let rows = (Some(action.rows.len()) == (count as usize).checked_mul(104)).then(|| {
+        action
+            .rows
+            .chunks_exact(104)
+            .map(|row| (row[..32].try_into().unwrap(), row[32..97].try_into().unwrap()))
+            .collect::<Vec<SignedKey>>()
+    });
+    force_increase_epoch(store, count, epoch, nonce, rows.as_deref(), mode)
+}
+
+/// `0x36c93c0` on decoded rows. `rows` is `None` when the native rows do not
+/// hold `count` entries, which is checked after the epoch. On success the
+/// result is the newest key of the history, which `0x239912c` passes on to
+/// `0x3688f90`.
+pub fn force_increase_epoch<V: Clone + Signatory>(
+    store: &mut Store<V>,
+    count: u64,
+    epoch: u64,
+    nonce: u64,
+    rows: Option<&[SignedKey]>,
+    mode: u8,
+) -> Result<u64, DispatchError> {
+    use DispatchError::{InvalidRows, Overflow, Rejected};
     let next = following_moment(store);
     let Some(active) = store.history.get(&store.selected_epoch) else {
         // 0x36c9612 discards 0x9b. This branch uses +0x60, not the
@@ -126,26 +171,23 @@ pub(crate) fn apply(
     if epoch < store.next_epoch {
         return Err(Rejected(0x9c));
     }
-    if action.rows.len() != count as usize * 104 {
-        return Err(InvalidRows);
-    }
+    let rows = rows.filter(|rows| rows.len() as u64 == count).ok_or(InvalidRows)?;
     let message = digest(mode, epoch, nonce);
     let mut voters = BTreeSet::new();
-    for row in action.rows.chunks_exact(104) {
-        let key: ValidatorKey = row[..32].try_into().unwrap();
+    for (key, signature) in rows {
         // 0x36c9eb2 recovers first. The key lookup and address check
         // precede deduplication, even for a repeated key.
-        let signer = recover_signer(row[32..97].try_into().unwrap(), &message)?;
-        let validator = active.members.get(&key).ok_or(Rejected(0x98))?;
-        if validator.other.epoch_signer != signer {
+        let signer = recover_signer(signature, &message)?;
+        let validator = active.members.get(key).ok_or(Rejected(0x98))?;
+        if validator.other.epoch_signer() != signer {
             return Err(Rejected(0x12e));
         }
-        voters.insert(key);
+        voters.insert(*key);
     }
     let weights = active
         .members
         .iter()
-        .map(|(&k, v)| (k, v.other.stake))
+        .map(|(&k, v)| (k, v.other.stake()))
         .collect();
     if !exceeds_threshold(&weights, voters) {
         return Err(Rejected(0x9d));
