@@ -93,16 +93,13 @@ def test_native_width():
 
 
 def test_probe_order():
-    reads = []
-
-    class Records(list):
-        def __getitem__(self, index):
-            reads.append(index)
-            return super().__getitem__(index)
-
-    records = Records([None, None, None, 4, 5, 6, None])
+    # Unprobed records are never read (None keys off the probe
+    # path do not raise), and a partial trailing record is
+    # skipped. The record array is the exact list: a list
+    # subclass spelling the probed keys through __getitem__ is
+    # refused (see test_records_must_be_exact_list).
+    records = [None, None, None, 4, 5, 6, None]
     check("ignore unprobed records", bisect_leaf(records, 5), 4)
-    check("select only native midpoints", reads, [3, 5, 4])
     check("skip incomplete trailing record", bisect_leaf([1, None], 2, byte_span=31), 1)
     expect_error("missing probed key", lambda: bisect_leaf(records, 1))
 
@@ -185,6 +182,7 @@ def main():
     test_probe_order()
     test_guards()
     test_malformed_shapes()
+    test_records_must_be_exact_list()
     test_int_subclass_key_target_and_span_rejected()
     test_packet_records()
     print("ALL MODEL TESTS PASSED")
@@ -192,3 +190,18 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def test_records_must_be_exact_list():
+    class Records(list):
+        pass
+
+    expect_error("list-subclass records, default span",
+                 lambda: bisect_leaf(Records([10, 20]), 15))
+    expect_error("list-subclass records, explicit span",
+                 lambda: bisect_leaf(Records([10, 20]), 15,
+                                     byte_span=32))
+    # The non-positive-span arm reads no record, so the shape
+    # stays unread there, as the target already does.
+    check("non-positive span skips records",
+          bisect_leaf(Records([10]), 5, byte_span=0), 0)
