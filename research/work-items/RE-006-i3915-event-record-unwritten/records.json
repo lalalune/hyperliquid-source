@@ -1,0 +1,143 @@
+{
+ "fills": [
+  "0x5a",
+  "0xc3"
+ ],
+ "payload_offsets": {
+  "2": {
+   "records": 797,
+   "unwritten_in_every_record": [
+    "0x45..0x2b0"
+   ],
+   "unwritten_in_some": [
+    "0x8..0x18"
+   ]
+  },
+  "3": {
+   "records": 2069,
+   "unwritten_in_every_record": [
+    "0x27e..0x280"
+   ],
+   "unwritten_in_some": [
+    "0x9d..0xad",
+    "0xae..0xb0",
+    "0xb8..0xe8",
+    "0x101..0x27e",
+    "0x280..0x2b0"
+   ]
+  },
+  "6": {
+   "records": 170,
+   "unwritten_in_every_record": [
+    "0x40..0x58",
+    "0x78..0x90",
+    "0xc0..0xc8",
+    "0xd8..0xf0",
+    "0x11d..0x120",
+    "0x160..0x178",
+    "0x198..0x1b0",
+    "0x1e0..0x1e8",
+    "0x1f8..0x210",
+    "0x23d..0x240",
+    "0x275..0x278",
+    "0x2a4..0x2b0"
+   ],
+   "unwritten_in_some": [
+    "0x60..0x70",
+    "0xb0..0xb8",
+    "0x10d..0x11d",
+    "0x180..0x190",
+    "0x1d0..0x1d8",
+    "0x22d..0x23d",
+    "0x29b..0x2a4"
+   ]
+  },
+  "8": {
+   "records": 340,
+   "unwritten_in_every_record": [
+    "0x40..0x58",
+    "0x78..0x90",
+    "0xc0..0xc8",
+    "0xd8..0xf0",
+    "0x11d..0x120",
+    "0x160..0x178",
+    "0x198..0x1b0",
+    "0x1e0..0x1e8",
+    "0x1f8..0x210",
+    "0x23d..0x240",
+    "0x275..0x278",
+    "0x2a4..0x2b0"
+   ],
+   "unwritten_in_some": [
+    "0x60..0x70",
+    "0xb0..0xb8",
+    "0x10d..0x11d",
+    "0x180..0x190",
+    "0x1d0..0x1d8",
+    "0x22d..0x23d"
+   ]
+  },
+  "10": {
+   "records": 542,
+   "unwritten_in_every_record": [
+    "0xa6..0xa8",
+    "0x1b0..0x1b8",
+    "0x27e..0x280"
+   ],
+   "unwritten_in_some": [
+    "0x122..0x1b0",
+    "0x1b8..0x27e",
+    "0x280..0x2b0"
+   ]
+  }
+ },
+ "stride": "0x2b8",
+ "tag6_tail": {
+  "corrected_check_failures": {
+   "195": 0,
+   "90": 0,
+   "None": 0
+  },
+  "old_check_failures": {
+   "195": 141,
+   "90": 141,
+   "None": 1
+  },
+  "records": 170,
+  "written_29b_2a4": 29
+ },
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "value_0x1f4": {
+  "chain": [
+   {
+    "at": "0x59636cb",
+    "dst": "0x60002a170",
+    "kind": "memcpy",
+    "n": "0xae0",
+    "rsp": "0x7feffe5a8",
+    "src": "0x600028870"
+   },
+   {
+    "at": "0x5b029f8",
+    "dst": "0x600028de0",
+    "kind": "memcpy",
+    "n": "0x2b8",
+    "rsp": "0x7feffe608",
+    "src": "0x7feffe6e8"
+   },
+   {
+    "addr": "0x7feffe990",
+    "at": "0x5904a7d",
+    "kind": "write",
+    "n": 8
+   }
+  ],
+  "operation": "place B 1 50000 300 2 0 07070707070707070707070707070702 0",
+  "record_index": 2,
+  "scenario": "fill_event_tail"
+ },
+ "vectors": {
+  "src/exchange/tests/data/modify_call_115.tsv": "fae4316e890d079a558b256ea21be74b3a58043e4e1b857fb8c6ce2f480e9923",
+  "src/exchange/tests/data/whole_call_115.tsv": "9b82eafb9b44dae4f9194d7efc56f07fa0491974d12223ae867b370246dd74c8"
+ }
+}

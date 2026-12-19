@@ -126,6 +126,10 @@ decoder's checks on all 790 operations (each check is a `require`):
   `+0x280`/`+0x281` are 0 and the 33 caller bytes at `+0x283` are `01`
   then zeros in every vector. Tag 6: payload `+0x278` is 1 and `+0x29a` is
   1, the bytes between and after are zero up to `+0x2a4`.
+  Correction ([RE-006-i3915-event-record-unwritten](../RE-006-i3915-event-record-unwritten/README.md)):
+  `+0x29b..+0x2a4` is written in only 29 of 170 tag 6 records; in the
+  others it is dead stack that `0x5b02270` copies with the record (once
+  `0x1f4`). `replay.py` now checks tag 6 only to `+0x29b`.
 * Tag 10 (record `+8`): a vector with length 0 and capacity 0 or 1, a word
   at `+0x18` that is 0 or 1, the word 3 at `+0x28`, then from `+0x38` the
   same 0xf0 bytes as the order record.
@@ -191,13 +195,17 @@ Differences resolved in the test glue, not in the engine:
   | Function | Jumps | Lines change | Replay stops | No change |
   |---|---:|---:|---:|---:|
   | `0x58fc770` | 22 | 5 | 9 | 8 |
-  | `0x5901dd0` | 144 | 57 | 67 | 20 |
+  | `0x5901dd0` | 144 | 57 | 66 | 21 |
   | `0x5911dd0` | 14 | 6 | 8 | 0 |
   | `0x58e0280` | 14 | 4 | 4 | 6 |
 
   With the event checks two more jumps are detected than before (158), and
   some inversions now stop at an event check instead of changing lines.
-  The 34 unchanged addresses are listed in `records.json`; they are not
+  (Correction: `0x59047af` counted as a stop before. Its inversion only
+  changed tag 6 bytes from `+0x29b`, which are dead stack in most records
+  ([RE-006-i3915-event-record-unwritten](../RE-006-i3915-event-record-unwritten/README.md)),
+  so with the corrected tail check it changes nothing.)
+  The 35 unchanged addresses are listed in `records.json`; they are not
   shown to be equivalent, only unobserved by these probes. Three named
   inversions must change the lines: the owner comparison at `0x5911ea4`,
   the protected-address test at `0x5911ec7` and the maker reduce-only test
