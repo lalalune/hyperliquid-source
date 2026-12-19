@@ -39,7 +39,16 @@ class SerializationRelocationFields115Tests(unittest.TestCase):
         windows = [w for w in main["windows"]]
         for shard in main["shards"]:
             windows += json.loads((ROOT / shard).read_text())["windows"]
-        here = [w for w in windows if w["source"]["path"] == f"{REL}/placed.bin"]
+        # RE-001-node115-exact-copy-registration may reuse a placed body for a copy
+        # elsewhere; such a window cites its own differing.json, not this packet.
+        here = [w for w in windows if w["source"]["path"] == f"{REL}/placed.bin"
+                and w["evidence"] == f"{REL}/comparison.json"]
+        copies = [w for w in windows if w["source"]["path"] == f"{REL}/placed.bin" and w not in here]
+        for w in copies:
+            self.assertTrue(w["id"].startswith(("node115-xcopy-", "node115-dcopy-")), w["id"])
+            self.assertEqual(w["evidence"], "research/work-items/RE-001-node115-exact-copy-registration/differing.json"
+                             if w["id"].startswith("node115-dcopy-") else
+                             "research/work-items/RE-001-node115-exact-copy-registration/strict.json")
         self.assertEqual(len(here), 80)
         for w in here:
             self.assertNotIn("relocations", w)
