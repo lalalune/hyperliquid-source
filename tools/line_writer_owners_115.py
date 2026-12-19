@@ -44,6 +44,8 @@ FLUSH_BYTE = 0xaa
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read_va requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -53,11 +55,15 @@ def read_va(data, va, size):
 
 
 def fixed(data, va, expect):
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def rip_target(data, va, prefix, length):
+    if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
+        raise ValueError('rip_target requires exact bytes data/prefix and int va/length')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -65,6 +71,8 @@ def rip_target(data, va, prefix, length):
 
 
 def relative_relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relative_relocations requires exact bytes data')
     rel = {}
     for sec in sections(data):
         if sec['type'] != 4:
@@ -78,11 +86,15 @@ def relative_relocations(data):
 
 
 def text(data):
+    if type(data) is not bytes:
+        raise ValueError('text requires exact bytes data')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
 def slot_calls(data, slot):
+    if type(data) is not bytes or type(slot) is not int:
+        raise ValueError('slot_calls requires exact bytes data and int slot')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'\xff\x15', code):
@@ -95,10 +107,14 @@ def slot_calls(data, slot):
 
 
 def _disp(raw, at, width):
+    if type(raw) is not bytes or type(at) is not int or type(width) is not int:
+        raise ValueError('_disp requires exact bytes raw and int at/width')
     return struct.unpack_from('<b' if width == 1 else '<i', raw, at)[0]
 
 
 def decode(raw):
+    if type(raw) is not bytes:
+        raise ValueError('decode requires exact bytes raw')
     """Decode one of the argument-setting shapes at the start of raw; return (kind, value, length) or None."""
     b = raw
     if b[:3] == b'\x48\x8d\x35':
@@ -129,6 +145,8 @@ def decode(raw):
 
 
 def args_before(data, call):
+    if type(data) is not bytes or type(call) is not int:
+        raise ValueError('args_before requires exact bytes data and int call')
     """Walk back over up to four decodable instructions that end at the call."""
     found, end = {}, call
     for _ in range(4):
@@ -150,6 +168,8 @@ def args_before(data, call):
 
 
 def args_after(data, start, limit=3):
+    if type(data) is not bytes or type(start) is not int or type(limit) is not int:
+        raise ValueError('args_after requires exact bytes data and int start/limit')
     """Decode up to `limit` instructions forward; return (args, address of the first undecoded byte)."""
     found, pos = {}, start
     for _ in range(limit):
@@ -162,11 +182,15 @@ def args_after(data, start, limit=3):
 
 
 def slot_call_at(data, va, slot):
+    if type(data) is not bytes or type(va) is not int or type(slot) is not int:
+        raise ValueError('slot_call_at requires exact bytes data and int va/slot')
     raw = read_va(data, va, 6)
     return raw[:2] == b'\xff\x15' and va + 6 + struct.unpack_from('<i', raw, 2)[0] == slot
 
 
 def site(data, call):
+    if type(data) is not bytes or type(call) is not int:
+        raise ValueError('site requires exact bytes data and int call')
     before = args_before(data, call)
     if 'name_rip' in before and 'len' in before:
         name = read_va(data, before['name_rip'], before['len']).decode()
@@ -239,6 +263,8 @@ MOVES = {
 
 
 def bind(data):
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -282,6 +308,8 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
