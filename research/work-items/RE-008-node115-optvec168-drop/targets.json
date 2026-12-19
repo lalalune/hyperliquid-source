@@ -1,0 +1,46 @@
+{
+ "objects": "optvec168_drop*.rcgu.o",
+ "targets": [
+  {
+   "start": "0x2a93cb0",
+   "size": 212,
+   "symbol": "drop_in_place$LT$core..option..Option$LT$optvec168_drop..Inner",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "label": "core (rustc 1.95.0) drop_in_place of Option<(176-byte head dropped out of line by 0x2ab4880, capacity-niche enum of Vec<168-byte row> with a String at +0x10 and an Option<String> at +0x78, dropped by 0x2abefc0 on unwind)> [layout-equivalent representative] (0x2a93cb0)",
+   "context": "only caller node-runtime drop_in_place::<S998> 0x2aaf230; twin of the other window (shape b7805f4d02)"
+  },
+  {
+   "start": "0x2c82830",
+   "size": 212,
+   "symbol": "drop_in_place$LT$core..option..Option$LT$optvec168_drop..Inner",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "label": "core (rustc 1.95.0) drop_in_place of Option<(176-byte head dropped out of line by 0x2c9a120, capacity-niche enum of Vec<168-byte row> with a String at +0x10 and an Option<String> at +0x78, dropped by 0x2ca2eb0 on unwind)> [layout-equivalent representative] (0x2c82830)",
+   "context": "only caller node-runtime drop_in_place::<S998> 0x2c95690; twin of the other window (shape b7805f4d02)"
+  }
+ ],
+ "controls": [
+  {
+   "why": "row tail as a plain String: no niche test",
+   "file": "src/main.rs",
+   "old": "    pub o: Option<String>,\n",
+   "new": "    pub o: String,\n",
+   "min_lost": 2
+  },
+  {
+   "why": "one codegen unit",
+   "file": "Cargo.toml",
+   "old": "codegen-units = 2",
+   "new": "codegen-units = 1",
+   "min_lost": 2
+  },
+  {
+   "why": "sixteen codegen units",
+   "file": "Cargo.toml",
+   "old": "codegen-units = 2",
+   "new": "codegen-units = 16",
+   "min_lost": 2
+  }
+ ]
+}
