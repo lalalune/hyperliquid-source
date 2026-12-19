@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """RE-004 (#3913): referral-state serializers compared with node #115.
 
-select.py --write DIR_A DIR_B   pick bodies from the post-ThinLTO objects of harness/a and harness/b (target/release/deps),
+select.py --write DIR_A DIR_B DIR_C  pick bodies from the post-ThinLTO objects of harness/a, b and c (target/release/deps),
                                 check every operand with census.operand_check, write bodies.bin and census.json
-select.py [--rebuild DIR_A DIR_B]  replay census.json (extents, digests, a flipped byte per window); with object dirs
+select.py [--rebuild DIR_A DIR_B DIR_C]  replay census.json (extents, digests, a flipped byte per window); with object dirs
                                 also require that the fresh objects reproduce every body with equal operands
 select.py --register            add the windows to the sharded registry (prefix in plan.json)
 No target execution.
@@ -31,6 +31,7 @@ UNITS = [
     ("a", 0x24A5A00, 163, Q + ", rmp-serde &mut Vec<u8> writer (callers 0x273a730 and 0x25ddab0)"),
     ("b", 0x24A5AB0, 163, Q + ", rmp-serde owned Vec<u8> struct-map writer (caller 0x2739fc0)"),
     ("a", 0x2739C90, 806, "referral state entry {cumVlm, cumRewardedFeesSinceReferred, cumFeesRewardedToReferrer, timeJoined, user, tokenToState} rmp-serde Serialize, &mut Vec<u8> writer"),
+    ("c", 0x2739840, 1093, "referral state entry {cumVlm, cumRewardedFeesSinceReferred, cumFeesRewardedToReferrer, timeJoined, user, tokenToState} rmp-serde Serialize, owned Vec<u8> struct-map writer"),
     ("b", 0x2739FC0, 1900, STATE + " rmp-serde Serialize, owned Vec<u8> struct-map writer"),
     ("b", 0x273A730, 1091, STATE + " rmp-serde Serialize, &mut Vec<u8> writer"),
 ]
@@ -94,13 +95,25 @@ def rebuild(dirs):
     print("fresh objects reproduce", len(doc["windows"]), "windows")
 
 
+def alone(d):
+    t = census.Target()
+    objects = objs(d)
+    extra = [(0x273B550, 571), (0x273B790, 884)]
+    hit = [hex(start) for _, start, size, _ in UNITS if list(matches(t, objects, start, size))]
+    more = [hex(start) for start, size in extra if list(matches(t, objects, start, size))]
+    print("one build reproduces", len(hit), "of", len(UNITS), "windows:", " ".join(hit), "; stats writers registered by i3921:", " ".join(more))
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
+    if a[:1] == ["--alone"]:
+        alone(a[1])
+        sys.exit(0)
     if a[:1] == ["--write"]:
-        write({"a": a[1], "b": a[2]})
+        write({"a": a[1], "b": a[2], "c": a[3]})
     if a[:1] == ["--register"]:
         census.register()
     d = census.verify(None)
     print("verified", d["windows_total"], "windows", d["bytes_total"], "bytes", d["raw_equal_bytes"], "raw-equal")
     if a[:1] in (["--rebuild"], ["--write"]):
-        rebuild({"a": a[1], "b": a[2]})
+        rebuild({"a": a[1], "b": a[2], "c": a[3]})

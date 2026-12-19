@@ -1,15 +1,22 @@
 $ cd research/work-items/RE-004-node115-fee-referrer-state/harness/a && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$PWD/../../../../../work/target-fee-referrer-a RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked 2>&1 | tail -1
-    Finished `release` profile [optimized] target(s) in 3.18s
+    Finished `release` profile [optimized] target(s) in 38.56s
 $ cd research/work-items/RE-004-node115-fee-referrer-state/harness/b && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$PWD/../../../../../work/target-fee-referrer-b RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked 2>&1 | tail -1
-    Finished `release` profile [optimized] target(s) in 3.58s
-$ python3 research/work-items/RE-004-node115-fee-referrer-state/select.py --rebuild work/target-fee-referrer-a/release/deps work/target-fee-referrer-b/release/deps
-verified 5 windows 4123 bytes 3692 raw-equal
-fresh objects reproduce 5 windows
+    Finished `release` profile [optimized] target(s) in 32.92s
+$ cd research/work-items/RE-004-node115-fee-referrer-state/harness/c && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$PWD/../../../../../work/target-fee-referrer-c RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 33.49s
+$ python3 research/work-items/RE-004-node115-fee-referrer-state/select.py --rebuild work/target-fee-referrer-a/release/deps work/target-fee-referrer-b/release/deps work/target-fee-referrer-c/release/deps
+verified 6 windows 5216 bytes 4667 raw-equal
+fresh objects reproduce 6 windows
+$ python3 research/work-items/RE-004-node115-fee-referrer-state/select.py --alone work/target-fee-referrer-c/release/deps
+one build reproduces 6 of 6 windows: 0x24a5a00 0x24a5ab0 0x2739c90 0x2739840 0x2739fc0 0x273a730 ; stats writers registered by i3921: 0x273b550 0x273b790
 $ bash research/work-items/RE-004-node115-fee-referrer-state/negative.sh
 0
-    Finished `release` profile [optimized] target(s) in 33.85s
-negative control: codegen-units left unset (rustc default) instead of explicit 16 ; harness-b windows still equal: ['0x24a5ab0', '0x273a730'] of 0x24a5ab0 0x2739fc0 0x273a730
+    Finished `release` profile [optimized] target(s) in 33.62s
+negative control: codegen-units left unset (rustc default) instead of explicit 16 ; harness windows still equal: ['0x24a5ab0', '0x273a730'] (harness b)
 1
-    Finished `release` profile [optimized] target(s) in 31.96s
-negative control: variant order NeedToCreateCode, NeedToTrade, Ready ; harness-b windows still equal: ['0x24a5ab0'] of 0x24a5ab0 0x2739fc0 0x273a730
+    Finished `release` profile [optimized] target(s) in 35.13s
+negative control: variant order NeedToCreateCode, NeedToTrade, Ready ; harness windows still equal: ['0x24a5ab0'] (harness b)
+4
+    Finished `release` profile [optimized] target(s) in 36.33s
+negative control: harness c with the entry serializer marked inline(always) (as in harness a) ; harness windows still equal: [] (harness c)
 $ python3 tools/byte_window_overlaps.py
