@@ -49,12 +49,12 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 68,789,821/83,719,936 | 82.16660% |
-| Target .text bytes raw-equal | 65,908,687/83,719,936 | 78.72520% |
-| Target .text bytes relocation-qualified | 68,719,180/83,719,936 | 82.08222% |
+| Target .text bytes raw-equal | 65,908,703/83,719,936 | 78.72522% |
+| Target .text bytes relocation-qualified | 68,720,206/83,719,936 | 82.08344% |
 | Non-.text file-backed bytes compared | 6,620,547/22,176,096 | 29.85443% |
 | Non-.text file-backed bytes raw-equal | 6,620,547/22,176,096 | 29.85443% |
 | Whole-ELF bytes compared | 75,410,368/105,896,032 | 71.21170% |
-| Whole-ELF bytes raw-equal | 72,529,234/105,896,032 | 68.49098% |
+| Whole-ELF bytes raw-equal | 72,529,250/105,896,032 | 68.49100% |
 | First-party .text bytes compared | 19,851,977/83,719,936 | 23.71237% |
 | Indexed unwind starts with a comparison window at the same address | 127,303/135,313 | 94.08039% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 7,052,692/7,262,490 (97.11%) | 9,827/19,922 (49.33%) | 19,917/19,922 (99.97%) |
 | node115 | rust-std | 517,117/537,506 (96.21%) | 610/1,292 (47.21%) | 1,290/1,292 (99.85%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 25,896,804/27,263,164 (94.99%) | 36,554/59,970 (60.95%) | 59,870/59,970 (99.83%) |
+| node115 | vendored-crates | 25,896,820/27,263,164 (94.99%) | 36,554/59,970 (60.95%) | 59,872/59,970 (99.84%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -148,7 +148,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 68,789,821/83,719,936 bytes (82.16660%). Raw-equal positions: 65,908,687/83,719,936 (78.72520%). Whole ELF reproduced: no.
+Compared .text: 68,789,821/83,719,936 bytes (82.16660%). Raw-equal positions: 65,908,703/83,719,936 (78.72522%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,620,547/22,176,096 bytes (29.85443%). Raw-equal positions: 6,620,547/22,176,096 (29.85443%).
 
@@ -125260,8 +125260,8 @@ Of 135,313 node #115 unwind-index entries, 127,303 start at the address of a com
 | [<alloc::vec::into_iter::IntoIter<T, A> as core::ops::drop::Drop>::drop (0x141c180): 2 of 6 references agree](../research/work-items/RE-002-node115-harness-rematch-05/census.json) | `0x141c180..0x141c240` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 168/192 (87.50%) |
 | [bytes relocation-qualified match: _ZN5bytes3buf7buf_mut6BufMut6put_i817h6bf08519c818f1a6E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x14272b0..0x14272fa` | published-crate rebuild | 72/74 (97.30%) |
 | [bytes relocation-qualified match: _ZN5bytes3buf7buf_mut6BufMut6put_i817h6bf08519c818f1a6E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x1433260..0x14332aa` | published-crate rebuild | 72/74 (97.30%) |
-| [alloy_trie unmatched same-extent candidate: _ZN4core3ptr91drop_in_place$LT$core..option..Option$LT$alloy_trie..proof..retainer..ProofRetaine](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x143aa90..0x143ac91` | published-crate rebuild | 469/513 (91.42%) |
-| [alloy_trie unmatched same-extent candidate: _ZN4core3ptr91drop_in_place$LT$core..option..Option$LT$alloy_trie..proof..retainer..ProofRetaine](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x144bf30..0x144c131` | published-crate rebuild | 469/513 (91.42%) |
+| [Option<alloy_trie::proof::ProofRetainer> cleanup (0x143aa90)](../research/work-items/RE-002-trie-retainer-layout/records.json) | `0x143aa90..0x143ac91` | Rust 1.95.0 ThinLTO, alloy-trie 0.9.5, alloy-primitives 1.6.1 | 477/513 (92.98%) |
+| [Option<alloy_trie::proof::ProofRetainer> cleanup (0x144bf30)](../research/work-items/RE-002-trie-retainer-layout/records.json) | `0x144bf30..0x144c131` | Rust 1.95.0 ThinLTO, alloy-trie 0.9.5, alloy-primitives 1.6.1 | 477/513 (92.98%) |
 | [alloc unmatched same-extent candidate: _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h9c6363feda125b1aE](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x144dd50..0x144ddd6` | published-crate rebuild | 124/134 (92.54%) |
 | [hashbrown unmatched same-extent candidate: _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash28_$u7b$$u7b$closure$u7d$$u7d$17h5933e08](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x1451e90..0x1451f12` | published-crate rebuild | 122/130 (93.85%) |
 | [core::ptr::drop_in_place, type not identified: same compiled body as 0x5953400, 3 of 4 destinations equal](../research/work-items/RE-002-node115-partial-sibling-bodies/census.json) | `0x1468760..0x14687c5` | Rust 1.95.0 body of another registered window, reused for a copy of the same code | 87/101 (86.14%) |
