@@ -267,6 +267,19 @@ def test_native_width_exactness():
     insert(state, 7)
     assert state["alloc_next"] < (1 << 64)
 
+def test_element_count_increment_wraps_at_qword_width():
+    # The element count is the qword at +0x18, so inserting into a
+    # table whose stored count is 2**64 - 1 wraps it to 0; it must
+    # not be stored as 2**64, past the field width.
+    state = new_table()
+    state["element_count"] = (1 << 64) - 1
+    state["next_resize"] = (1 << 64) - 1
+    node, inserted = insert(state, 42)
+    assert inserted is True
+    assert state["nodes"][node]["key"] == 42
+    assert state["element_count"] == 0
+
+
 TESTS = [
     test_stored_qword_and_next_node_preserve_duplicate,
     test_stored_key_during_bucket_start_and_rehash,
@@ -284,6 +297,7 @@ TESTS = [
     test_packet_records_match_model,
     test_packet_excerpts_present,
     test_native_width_exactness,
+    test_element_count_increment_wraps_at_qword_width,
 ]
 
 
