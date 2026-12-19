@@ -226,3 +226,12 @@ RE-010-node115-evm-handlers rc 0 records.json 10 insertions, 10 deletions; every
 RE-010-node115-signer-and-transfer-handlers rc 0 lines 16 nonllvm 0
 RE-010-node115-user-abstraction rc 0 lines 20 nonllvm 0
 RE-010-node115-single-order-handlers rc 0 lines 8 nonllvm 0
+RE-010-node115-empty-key-handlers rc 0 lines 24 nonllvm 0
+RE-010-node115-fallible-handlers rc 0 lines 44 nonllvm 0
+$ (cd ../RE-010-node115-dispatch-low-vault-scope && python3 verify.py --rebuild --write | tail -3; git diff --stat .; git checkout -- .)
+Two fresh offline builds agree on the function, fields and callee hashes.
+raw equal 115 / 129 non-relocation equal 113 / 113
+Rejected mutations: 9
+ .../rebuilt.hex                                    |  2 +-
+ .../records.json                                   | 26 +++++++++++-----------
+ changed keys: compiled_start 217440 -> 217392, source_body_sha256, compiled_destination, compiled_jump_slot, compiled_relative, compiled_callee_sha256, symbol
