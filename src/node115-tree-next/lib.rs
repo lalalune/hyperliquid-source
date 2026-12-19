@@ -31,14 +31,43 @@ pub fn advance(nodes: &[Node], state: &mut State) -> Outcome {
     let mut height;
     let mut index;
     if state.words[1] != 0 {
-        node = state.words[1] as usize - 1;
-        height = state.words[2] as usize;
-        index = state.words[3] as usize;
+        let Some(idx) = usize::try_from(state.words[1])
+            .ok()
+            .and_then(|v| v.checked_sub(1))
+            .filter(|&i| i < nodes.len())
+        else {
+            return Outcome::ParentBoundary;
+        };
+        let Ok(h) = usize::try_from(state.words[2]) else {
+            return Outcome::ParentBoundary;
+        };
+        let Ok(i) = usize::try_from(state.words[3]) else {
+            return Outcome::ParentBoundary;
+        };
+        node = idx;
+        height = h;
+        index = i;
     } else {
-        node = state.words[2] as usize - 1;
-        for _ in 0..state.words[3] {
-            node = nodes[node].children[0];
+        let Some(mut cur) = usize::try_from(state.words[2])
+            .ok()
+            .and_then(|v| v.checked_sub(1))
+            .filter(|&i| i < nodes.len())
+        else {
+            return Outcome::ParentBoundary;
+        };
+        let Ok(depth) = usize::try_from(state.words[3]) else {
+            return Outcome::ParentBoundary;
+        };
+        if depth >= nodes.len() {
+            return Outcome::ParentBoundary;
         }
+        for _ in 0..depth {
+            let Some(&next) = nodes[cur].children.first().filter(|&&c| c < nodes.len()) else {
+                return Outcome::ParentBoundary;
+            };
+            cur = next;
+        }
+        node = cur;
         state.words[0] = 1;
         state.words[1] = node as u64 + 1;
         state.words[2] = 0;
@@ -46,11 +75,19 @@ pub fn advance(nodes: &[Node], state: &mut State) -> Outcome {
         height = 0;
         index = 0;
     }
+    let mut ascents = 0usize;
     while index >= nodes[node].keys.len() {
-        let Some(parent) = nodes[node].parent else {
+        let Some(parent) = nodes[node].parent.filter(|&p| p < nodes.len()) else {
             return Outcome::ParentBoundary;
         };
-        height += 1;
+        ascents += 1;
+        if ascents >= nodes.len() {
+            return Outcome::ParentBoundary;
+        }
+        let Some(next_height) = height.checked_add(1) else {
+            return Outcome::ParentBoundary;
+        };
+        height = next_height;
         index = nodes[node].parent_edge;
         node = parent;
     }
@@ -62,9 +99,22 @@ pub fn advance(nodes: &[Node], state: &mut State) -> Outcome {
         next_node = node;
         next_index = index + 1;
     } else {
-        let mut child = nodes[node].children[index + 1];
+        if height >= nodes.len() {
+            return Outcome::ParentBoundary;
+        }
+        let Some(&first_child) = nodes[node]
+            .children
+            .get(index + 1)
+            .filter(|&&c| c < nodes.len())
+        else {
+            return Outcome::ParentBoundary;
+        };
+        let mut child = first_child;
         for _ in 1..height {
-            child = nodes[child].children[0];
+            let Some(&next) = nodes[child].children.first().filter(|&&c| c < nodes.len()) else {
+                return Outcome::ParentBoundary;
+            };
+            child = next;
         }
         next_node = child;
         next_index = 0;
