@@ -1,0 +1,114 @@
+//! The #115 peer-response conversion 0x4fae2f0 (slot 0x64ebb80), which the
+//! validator RPC exchange 0x59f73d0 runs on a decoded response before it
+//! writes `Peer response` (RE-012-i3911-peer-response-conversion). It checks
+//! that the peer returned a linked run of consensus payloads, starting at
+//! the requested hash, and pairs each payload's transaction hashes with the
+//! transactions. Any failed check drops the whole response.
+//!
+//! The payload type and its hash belong to consensus code: #115 hashes a
+//! payload with 0x57e8d40 (label `Hyperliquid Consensus Payload`), which is
+//! passed in here. The #115 names of the types below are unknown.
+
+use std::sync::Arc;
+use tiny_keccak::{Hasher, Keccak};
+
+/// A 32-byte hash.
+pub type Hash = [u8; 32];
+
+/// The most payloads one response may carry: `lea -0x12d(%rax)` with the
+/// `cmp`/`ja` at 0x4fae315..0x4fae323 accepts 1..=300 entries.
+pub const MAX_PEER_PAYLOADS: usize = 300;
+
+/// What the conversion reads from a payload.
+pub trait LinkedPayload {
+    /// The transaction hashes, the `Vec<[u8; 32]>` at payload +0x00.
+    fn tx_hashes(&self) -> &[Hash];
+    /// The hash the next entry must have: payload +0x68, +0x60 or +0xf0 by
+    /// variant (0x4fae71e..0x4fae76b).
+    fn link(&self) -> &Hash;
+    /// The round checked against the floor: payload +0x50 or +0xa0 by
+    /// variant (0x4fae4f4..0x4fae514).
+    fn round(&self) -> u64;
+}
+
+/// One output element (0x1b0 bytes in #115): the payload (+0x000), its
+/// transactions paired with their hashes (+0x178) and its hash (+0x190).
+#[derive(Debug)]
+pub struct VerifiedPayload<P, T> {
+    pub payload: P,
+    pub txs: Vec<(Hash, Arc<T>)>,
+    pub hash: Hash,
+}
+
+/// Keccak-256 with the original padding: rate 0x88 and pad byte 1, set at
+/// 0x4fae5f8..0x4fae604 before the absorb 0x5cda910.
+pub fn keccak256(data: &[u8]) -> Hash {
+    let mut keccak = Keccak::v256();
+    keccak.update(data);
+    let mut out = [0; 32];
+    keccak.finalize(&mut out);
+    out
+}
+
+/// Convert a peer's response for `want`, keeping every payload after the
+/// first at or above round `floor`.
+///
+/// Observed in #115:
+/// - a response with 0 or more than 300 entries is rejected before any
+///   payload is hashed;
+/// - an entry whose first word is the niche 0x8000000000000000 (`None`
+///   here) ends the run: the payloads before it are returned, so a first
+///   entry `None` gives an empty vector, not a rejection;
+/// - each payload's hash must equal `want`, which then becomes its
+///   `link()`;
+/// - every payload but the first must have `round().saturating_add(1)`
+///   above `floor`;
+/// - the transaction count must equal the hash count, and each
+///   transaction's Keccak-256 must equal its hash, in order.
+pub fn convert_peer_payloads<P, T>(
+    entries: Vec<Option<(P, Vec<Arc<T>>)>>,
+    want: Hash,
+    floor: u64,
+    mut hash: impl FnMut(&P) -> Hash,
+) -> Option<Vec<VerifiedPayload<P, T>>>
+where
+    P: LinkedPayload,
+    T: AsRef<[u8]>,
+{
+    if !(1..=MAX_PEER_PAYLOADS).contains(&entries.len()) {
+        return None;
+    }
+    let mut want = want;
+    let mut out = Vec::new();
+    for (index, (payload, txs)) in entries.into_iter().map_while(|entry| entry).enumerate() {
+        let digest = hash(&payload);
+        if digest != want {
+            return None;
+        }
+        if index > 0 && payload.round().saturating_add(1) <= floor {
+            return None;
+        }
+        let hashes = payload.tx_hashes();
+        if hashes.len() != txs.len() {
+            return None;
+        }
+        if hashes
+            .iter()
+            .zip(&txs)
+            .any(|(expected, tx)| keccak256((**tx).as_ref()) != *expected)
+        {
+            return None;
+        }
+        let txs = hashes.iter().copied().zip(txs).collect();
+        want = *payload.link();
+        out.push(VerifiedPayload {
+            payload,
+            txs,
+            hash: digest,
+        });
+    }
+    Some(out)
+}
+
+#[cfg(test)]
+mod replay_115;

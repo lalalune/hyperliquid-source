@@ -12,6 +12,7 @@ profiled-lock = ["dep:parking_lot", "dep:rand", "dep:tokio"]
 tokio-permits = ["dep:rand", "dep:rayon-core", "dep:parking_lot", "dep:tokio", "tokio/sync", "tokio/parking_lot"]
 async-tcp = ["dep:anyhow", "dep:parking_lot", "dep:tokio"]
 tcp-client = ["async-tcp"]
+peer-response = ["tcp-client", "dep:tiny-keccak"]
 tcp-reports = ["async-tcp", "dep:global-constants", "chrono/serde", "dep:rand", "dep:serde", "dep:serde_json"]
 channels = ["dep:tokio", "tokio/sync", "tokio/parking_lot"]
 peer-stream = ["async-tcp", "channels", "dep:futures-util", "tokio/macros"]
@@ -30,6 +31,7 @@ anyhow = { version = "=1.0.86", optional = true }
 futures-util = { version = "=0.3.31", default-features = false, optional = true }
 parking_lot = { version = "=0.12.3", optional = true }
 tokio = { version = ">=1.52.3, <=1.53.1", features = ["net", "io-util", "time", "rt-multi-thread"], optional = true }
+tiny-keccak = { version = "=2.0.2", features = ["keccak"], optional = true }
 bincode-fork = { path = "../bincode-fork" }
 node115-frame-stream = { path = "../node115-frame-stream" }
 node115-greeting-encoder = { path = "../node115-greeting-encoder" }
@@ -64,6 +66,7 @@ anyhow = { path = "../node115-base/vendor/anyhow-1.0.86" }
 autocfg = { path = "../node-runtime/vendor/autocfg-1.5.1" }
 bytes = { path = "vendor/bytes-1.12.2" }
 cfg-if = { path = "vendor/cfg-if-1.0.5" }
+crunchy = { path = "../node115-l1-block-number-precompile/vendor/crunchy-0.2.4" }
 crossbeam-deque = { path = "vendor/crossbeam-deque-0.8.8" }
 crossbeam-epoch = { path = "vendor/crossbeam-epoch-0.9.21" }
 crossbeam-utils = { path = "vendor/crossbeam-utils-0.8.23" }
@@ -96,6 +99,7 @@ serde_json = { path = "../global-constants/vendor/serde_json-1.0.152" }
 smallvec = { path = "vendor/smallvec-1.16.6" }
 socket2 = { path = "vendor/socket2-0.6.5" }
 syn = { path = "../node-runtime/vendor/syn-3.0.10" }
+tiny-keccak = { path = "../node115-l1-block-number-precompile/vendor/tiny-keccak-2.0.2" }
 tokio = { path = "vendor/tokio-1.53.1" }
 tokio-macros = { path = "vendor/tokio-macros-2.7.2" }
 unicode-ident = { path = "../node-runtime/vendor/unicode-ident-1.0.27" }
