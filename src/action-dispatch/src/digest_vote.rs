@@ -325,4 +325,47 @@ mod tests {
         assert_eq!(t.record(vote(2202), FIRST, &c, None), Ok(false));
         assert!(t.signatures(2202, [7; 32]).is_none());
     }
+
+    /// Vectors from RE-009-i3923-hash-signature-record-inline-115. After a selection,
+    /// 0x5afa7f0/0x5afadd0 (inline) and 0x27605d0/0x27604d0 (outlined) keep the unsigned
+    /// maximum at +0x80, write word 1 at +0x90 (sealed, digest None) only when the
+    /// selected height equals context +0x10, and prune below height.saturating_sub(50_000).
+    #[test]
+    fn selection_step_matches_115_record_bodies() {
+        let mut t = Tracker {
+            watermark: 0x8000_0000_0000_0005,
+            ..Default::default()
+        };
+        let mut c = context(2, 1);
+        assert_eq!(t.record(vote(0), FIRST, &c, None), Ok(false));
+        assert_eq!(t.record(vote(1), FIRST, &c, None), Ok(false));
+        c.current_height = 50_001;
+        t.boundary.digest = Some([9; 32]);
+        assert_eq!(t.record(vote(50_001), FIRST, &c, None), Ok(false));
+        assert_eq!(t.record(vote(50_001), SECOND, &c, None), Ok(true));
+        assert_eq!(t.watermark, 0x8000_0000_0000_0005);
+        assert_eq!(
+            t.boundary,
+            Boundary {
+                sealed: true,
+                digest: None
+            }
+        );
+        assert!(!t.heights().contains_key(&0));
+        assert!(t.heights().contains_key(&1));
+
+        // Height 7 saturates the cutoff to 0, and a boundary equal to the
+        // running maximum (not the selected height) leaves the marker clear.
+        let mut t = Tracker {
+            watermark: 100,
+            ..Default::default()
+        };
+        c.current_height = 100;
+        assert_eq!(t.record(vote(0), FIRST, &c, None), Ok(false));
+        assert_eq!(t.record(vote(7), FIRST, &c, None), Ok(false));
+        assert_eq!(t.record(vote(7), SECOND, &c, None), Ok(true));
+        assert_eq!(t.watermark, 100);
+        assert!(!t.boundary.sealed);
+        assert!(t.heights().contains_key(&0));
+    }
 }

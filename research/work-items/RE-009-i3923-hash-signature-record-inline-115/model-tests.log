@@ -1,0 +1,18 @@
+# rustc: rustc 1.95.0 (59807616e 2026-04-14)
+# cargo: cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+# git base: 3f9ccd1d96db2fd807bedc6c60f35433342fd12a
+$ CARGO_TARGET_DIR=work/target cargo test --offline --manifest-path src/action-dispatch/Cargo.toml --lib digest_vote
+test digest_vote::tests::selection_step_matches_115_record_bodies ... ok
+test digest_vote::tests::active_weight_changes_do_not_retroactively_select_a_candidate ... ok
+test digest_vote::tests::address_at_capacity_can_join_the_candidate_just_created_by_the_epoch_key ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.55s
+exit=0
+## model mutant signed_max
+test digest_vote::tests::selection_step_matches_115_record_bodies ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+## model mutant wrapping_cutoff
+test digest_vote::tests::selection_step_matches_115_record_bodies ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+## model mutant seal_keeps_digest
+test digest_vote::tests::selection_step_matches_115_record_bodies ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s

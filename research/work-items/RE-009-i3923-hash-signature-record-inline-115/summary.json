@@ -1,0 +1,176 @@
+{
+ "cases_per_body": 3627,
+ "inline_bodies": {
+  "0x5afa7f0": {
+   "fde": [
+    "0x5afa7f0",
+    "0x5afadc3"
+   ],
+   "instructions": 306,
+   "instructions_reached": 289,
+   "locations": {
+    "107": "0x64bc860",
+    "123": "0x64bc878",
+    "174": "0x64bc830",
+    "184": "0x64bc848"
+   },
+   "mismatches": 0,
+   "outcomes": 60,
+   "report_code": 10,
+   "result_digest": "b57cd6e767df0c6d66b30c51807da5cb992102835d911055e02a3b3b93bc6427"
+  },
+  "0x5afadd0": {
+   "fde": [
+    "0x5afadd0",
+    "0x5afb3a3"
+   ],
+   "instructions": 306,
+   "instructions_reached": 289,
+   "locations": {
+    "107": "0x64bc860",
+    "123": "0x64bc878",
+    "174": "0x64bc830",
+    "184": "0x64bc848"
+   },
+   "mismatches": 0,
+   "outcomes": 60,
+   "report_code": 11,
+   "result_digest": "b57cd6e767df0c6d66b30c51807da5cb992102835d911055e02a3b3b93bc6427"
+  }
+ },
+ "inline_direct_callees": {
+  "0x5afa7f0": [
+   "0x5b1b250",
+   "0x57c9430",
+   "0x537b870",
+   "0x4dbe1e0",
+   "0x5376540",
+   "0x5b18960"
+  ],
+  "0x5afadd0": [
+   "0x5b1b250",
+   "0x57c96c0",
+   "0x537aa60",
+   "0x4dbe1e0",
+   "0x5376f80",
+   "0x5b18960"
+  ]
+ },
+ "inline_twin_shape": {
+  "differing_instructions": {
+   "branch_rel": 9,
+   "report_code_imm": 2,
+   "rip_disp": 20
+  },
+  "equal_length": true,
+  "instructions": 306,
+  "shape_equal": true
+ },
+ "mismatches": 0,
+ "mutants": {
+  "killed": 36,
+  "survived": 0,
+  "unreached": 2
+ },
+ "mutation_sample_cases": {
+  "0x5afa7f0": 1961,
+  "0x5afadd0": 1961
+ },
+ "negative_controls": {
+  "always_report": {
+   "caught_cases": 1251,
+   "first_case": 7
+  },
+  "error_ignored": {
+   "caught_cases": 576,
+   "first_case": 0
+  },
+  "member_without_recover": {
+   "caught_cases": 1080,
+   "first_case": 360
+  },
+  "no_dealloc": {
+   "caught_cases": 547,
+   "first_case": 13
+  },
+  "once_ignored": {
+   "caught_cases": 432,
+   "first_case": 2767
+  },
+  "prune_first": {
+   "caught_cases": 2235,
+   "first_case": 7
+  },
+  "pruned_leak": {
+   "caught_cases": 432,
+   "first_case": 2765
+  },
+  "seal_ignores_flag": {
+   "caught_cases": 381,
+   "first_case": 90
+  },
+  "seal_ignores_predicate": {
+   "caught_cases": 345,
+   "first_case": 0
+  },
+  "seal_keeps_option": {
+   "caught_cases": 1175,
+   "first_case": 7
+  },
+  "seal_on_watermark": {
+   "caught_cases": 869,
+   "first_case": 7
+  },
+  "signed_max": {
+   "caught_cases": 242,
+   "first_case": 2760
+  },
+  "wrapping_cutoff": {
+   "caught_cases": 1657,
+   "first_case": 7
+  }
+ },
+ "outlined_steps": [
+  {
+   "body": "0x27605d0",
+   "callees": {
+    "pending": "0x2daf740",
+    "prune": "0x28ac490"
+   },
+   "cases": 864,
+   "locations": {
+    "174": "0x643b2c0",
+    "184": "0x643b2d8"
+   },
+   "mismatches": 0
+  },
+  {
+   "body": "0x27604d0",
+   "callees": {
+    "pending": "0x2daf740",
+    "prune": "0x28aced0"
+   },
+   "cases": 864,
+   "locations": {
+    "174": "0x643b2c0",
+    "184": "0x643b2d8"
+   },
+   "mismatches": 0
+  }
+ ],
+ "record_path_agrees_with_outlined_twin": {
+  "0x5afa7f0~0x27606d0": {
+   "cases": 3627,
+   "mismatches": 0,
+   "outlined_report_code": 10
+  },
+  "0x5afadd0~0x2760bc0": {
+   "cases": 3627,
+   "mismatches": 0,
+   "outlined_report_code": 11
+  }
+ },
+ "source": "l1/src/abci/hash_signature_tracker.rs",
+ "tail_cases": 864,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}
