@@ -2,20 +2,48 @@ $ rustc +1.95.0 -V; cargo +1.95.0 -V; sha256sum artifacts/node/115/hl-node
 rustc 1.95.0 (59807616e 2026-04-14)
 cargo 1.95.0 (f2d3ce0bd 2026-03-21)
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
-$ python3 research/work-items/RE-001-node115-p11-newtype-content-shims/rebuild.py --build $TMPDIR/c1 --write   (clean build)
-    Finished `release` profile [optimized] target(s) in 15.68s
-compiled functions 780 matched FDEs 9
-{"functions": 9, "bytes": 153, "raw_equal": 81, "checked_literals": 9, "callee_extent_equal": 0, "callee_extent_differs": 9, "negative_controls_failed_as_expected": 18, "distinct_bodies": 2}
-registered functions, bytes: 9 153
-$ python3 research/work-items/RE-001-node115-p11-newtype-content-shims/rebuild.py --build $TMPDIR/c2   (second clean build, must reproduce the stored result)
-compiled functions 780 matched FDEs 9
+$ python3 research/work-items/RE-001-node115-p11-newtype-content-shims/rebuild.py --build $TMPDIR/k1 --write   (clean build)
+   Compiling proc-macro2 v1.0.107 (/tmp/node115-p11-newtype-content-shims/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (/tmp/node115-p11-newtype-content-shims/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (/tmp/node115-p11-newtype-content-shims/src/node-runtime/vendor/quote-1.0.47)
+   Compiling serde_core v1.0.229 (/tmp/node115-p11-newtype-content-shims/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling zmij v1.0.23 (/tmp/node115-p11-newtype-content-shims/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling serde v1.0.229 (/tmp/node115-p11-newtype-content-shims/src/node-runtime/vendor/serde-1.0.229)
+   Compiling serde_json v1.0.154 (/tmp/node115-p11-newtype-content-shims/src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling syn v3.0.10 (/tmp/node115-p11-newtype-content-shims/src/node-runtime/vendor/syn-3.0.10)
+   Compiling itoa v1.0.11 (/tmp/node115-p11-newtype-content-shims/research/work-items/RE-012-node115-tuple-line-writers/probe/itoa-1.0.11)
+   Compiling memchr v2.8.3 (/tmp/node115-p11-newtype-content-shims/src/node-runtime/vendor/memchr-2.8.3)
+   Compiling serde_derive v1.0.229 (/tmp/node115-p11-newtype-content-shims/src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling p11-newtype-shims v0.1.0 (/tmp/node115-p11-newtype-content-shims/research/work-items/RE-001-node115-p11-newtype-content-shims/harness)
+    Finished `release` profile [optimized] target(s) in 10.14s
+compiled functions 819 matched FDEs 17
+{"functions": 17, "bytes": 289, "raw_equal": 155, "checked_literals": 17, "callee_extent_equal": 0, "callee_extent_differs": 17, "negative_controls_failed_as_expected": 34, "distinct_bodies": 4}
+replaced copy entries in research/byte-windows/exact-copies.json 1
+replaced copy entries in research/byte-windows/exact-copies-differing-callees.json 2
+registered functions, bytes: 17 289
+$ python3 research/work-items/RE-001-node115-p11-newtype-content-shims/rebuild.py --build $TMPDIR/k2   (second clean build, must reproduce the stored result)
+   Compiling proc-macro2 v1.0.107 (/tmp/node115-p11-newtype-content-shims/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (/tmp/node115-p11-newtype-content-shims/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (/tmp/node115-p11-newtype-content-shims/src/node-runtime/vendor/quote-1.0.47)
+   Compiling serde_core v1.0.229 (/tmp/node115-p11-newtype-content-shims/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling zmij v1.0.23 (/tmp/node115-p11-newtype-content-shims/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling serde_json v1.0.154 (/tmp/node115-p11-newtype-content-shims/src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling serde v1.0.229 (/tmp/node115-p11-newtype-content-shims/src/node-runtime/vendor/serde-1.0.229)
+   Compiling syn v3.0.10 (/tmp/node115-p11-newtype-content-shims/src/node-runtime/vendor/syn-3.0.10)
+   Compiling itoa v1.0.11 (/tmp/node115-p11-newtype-content-shims/research/work-items/RE-012-node115-tuple-line-writers/probe/itoa-1.0.11)
+   Compiling memchr v2.8.3 (/tmp/node115-p11-newtype-content-shims/src/node-runtime/vendor/memchr-2.8.3)
+   Compiling serde_derive v1.0.229 (/tmp/node115-p11-newtype-content-shims/src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling p11-newtype-shims v0.1.0 (/tmp/node115-p11-newtype-content-shims/research/work-items/RE-001-node115-p11-newtype-content-shims/harness)
+    Finished `release` profile [optimized] target(s) in 9.52s
+compiled functions 819 matched FDEs 17
 build reproduces the stored result
-{"functions": 9, "bytes": 153, "raw_equal": 81, "checked_literals": 9, "callee_extent_equal": 0, "callee_extent_differs": 9, "negative_controls_failed_as_expected": 18, "distinct_bodies": 2}
+{"functions": 17, "bytes": 289, "raw_equal": 155, "checked_literals": 17, "callee_extent_equal": 0, "callee_extent_differs": 17, "negative_controls_failed_as_expected": 34, "distinct_bodies": 4}
 $ python3 research/work-items/RE-001-node115-p11-newtype-content-shims/rebuild.py   (replay from committed files)
-{"functions": 9, "bytes": 153, "raw_equal": 81, "checked_literals": 9, "callee_extent_equal": 0, "callee_extent_differs": 9, "negative_controls_failed_as_expected": 18, "distinct_bodies": 2}
+{"functions": 17, "bytes": 289, "raw_equal": 155, "checked_literals": 17, "callee_extent_equal": 0, "callee_extent_differs": 17, "negative_controls_failed_as_expected": 34, "distinct_bodies": 4}
 (the replay adds two negative controls per window: one flipped byte outside relocations, and the target start shifted by one; both must fail)
 $ negative results from scratch probe builds of the same harness (not rerun by rebuild.py)
 default flags, harness calling only <Unvalidated<u64> as Deserialize>::deserialize::<ContentDeserializer>: forwarder 0x6b bytes (reader inlined), no 17-byte body
 default flags, internally tagged enum harness (this harness): forwarders 0x7a bytes, reader 0x6b bytes out of line; no 17-byte body
 -C codegen-units=1: forwarders inlined into the enum visitors; no 17-byte body
 -C llvm-args=-import-instr-limit=38 (as RE-001-node115-set-bole-content): forwarders 0x11 = 17 bytes (used here)
+scratch probe: newtypes over String compile to the rdx/ecx form (lea rdx,[name]; mov ecx,len; jmp reader), newtypes over u64 to the rsi/edx form

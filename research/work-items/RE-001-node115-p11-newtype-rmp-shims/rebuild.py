@@ -220,7 +220,7 @@ def measure(image, stored, data):
     return dict(total)
 
 
-OWNER = {'MarginTableId': ('risk', 'MarginTableId'), 'UsdcRoughNtli': ('assets', 'UsdcRoughNtli'), 'DestinationChainId': ('evm', 'DestinationChainId'), 'AbstractionReturns': ('risk', 'AbstractionReturns')}
+OWNER = {'MarginTableId': ('risk', 'MarginTableId'), 'UsdcRoughNtli': ('assets', 'UsdcRoughNtli'), 'DestinationChainId': ('evm', 'DestinationChainId'), 'AbstractionReturns': ('exchange', 'AbstractionReturns')}
 
 
 def owner(r):

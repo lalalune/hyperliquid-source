@@ -1,0 +1,108 @@
+$ rustc +1.95.0 -V; cargo +1.95.0 -V; sha256sum artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-005-node115-p11-validator-profile-json/rebuild.py --build $TMPDIR/v1 --write   (clean build)
+   Compiling proc-macro2 v1.0.107 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling find-msvc-tools v0.1.16 (/tmp/node115-p11-validator-profile-json/src/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling quote v1.0.47 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/quote-1.0.47)
+   Compiling shlex v2.0.1 (/tmp/node115-p11-validator-profile-json/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling unicode-ident v1.0.27 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling cc v1.12.0 (/tmp/node115-p11-validator-profile-json/src/node115-consensus/vendor/cc-1.12.0)
+   Compiling libc v0.2.191 (/tmp/node115-p11-validator-profile-json/src/net-utils/vendor/libc-0.2.191)
+   Compiling serde_core v1.0.229 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling zmij v1.0.23 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling syn v3.0.10 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/syn-3.0.10)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/tmp/node115-p11-validator-profile-json/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling serde v1.0.229 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/serde-1.0.229)
+   Compiling serde_json v1.0.154 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling serde_derive v1.0.229 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling itoa v1.0.19 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/itoa-1.0.19)
+   Compiling memchr v2.8.3 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/memchr-2.8.3)
+   Compiling tikv-jemallocator v0.6.0 (/tmp/node115-p11-validator-profile-json/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /tmp/node115-p11-validator-profile-json/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /tmp/node115-p11-validator-profile-json/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+   Compiling p11-validator-profile-json v0.1.0 (/tmp/node115-p11-validator-profile-json/research/work-items/RE-005-node115-p11-validator-profile-json/harness)
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 49.40s
+compiled functions 567 matched FDEs 5
+{"functions": 5, "bytes": 1715, "raw_equal": 1535, "checked_literals": 5, "callee_extent_equal": 5, "callee_extent_differs": 10, "negative_controls_failed_as_expected": 10, "display_callbacks_checked": 10, "distinct_bodies": 1}
+registered functions, bytes: 5 1715
+$ python3 research/work-items/RE-005-node115-p11-validator-profile-json/rebuild.py --build $TMPDIR/v2   (second clean build, must reproduce the stored result)
+   Compiling proc-macro2 v1.0.107 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling find-msvc-tools v0.1.16 (/tmp/node115-p11-validator-profile-json/src/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling shlex v2.0.1 (/tmp/node115-p11-validator-profile-json/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling cc v1.12.0 (/tmp/node115-p11-validator-profile-json/src/node115-consensus/vendor/cc-1.12.0)
+   Compiling serde_core v1.0.229 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling libc v0.2.191 (/tmp/node115-p11-validator-profile-json/src/net-utils/vendor/libc-0.2.191)
+   Compiling zmij v1.0.23 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling syn v3.0.10 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/syn-3.0.10)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/tmp/node115-p11-validator-profile-json/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling serde v1.0.229 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/serde-1.0.229)
+   Compiling serde_json v1.0.154 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling serde_derive v1.0.229 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling memchr v2.8.3 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/memchr-2.8.3)
+   Compiling itoa v1.0.19 (/tmp/node115-p11-validator-profile-json/src/node-runtime/vendor/itoa-1.0.19)
+   Compiling tikv-jemallocator v0.6.0 (/tmp/node115-p11-validator-profile-json/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /tmp/node115-p11-validator-profile-json/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /tmp/node115-p11-validator-profile-json/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+   Compiling p11-validator-profile-json v0.1.0 (/tmp/node115-p11-validator-profile-json/research/work-items/RE-005-node115-p11-validator-profile-json/harness)
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 46.23s
+compiled functions 567 matched FDEs 5
+build reproduces the stored result
+{"functions": 5, "bytes": 1715, "raw_equal": 1535, "checked_literals": 5, "callee_extent_equal": 5, "callee_extent_differs": 10, "negative_controls_failed_as_expected": 10, "display_callbacks_checked": 10, "distinct_bodies": 1}
+$ python3 research/work-items/RE-005-node115-p11-validator-profile-json/rebuild.py   (replay from committed files)
+{"functions": 5, "bytes": 1715, "raw_equal": 1535, "checked_literals": 5, "callee_extent_equal": 5, "callee_extent_differs": 10, "negative_controls_failed_as_expected": 10, "display_callbacks_checked": 10, "distinct_bodies": 1}
+(the replay adds two negative controls per window, a flipped byte outside relocations and the target start shifted by one, which must fail,
+ and resolves the two Display callback GOT slots of each window through .rela.dyn; they must equal those of the MessagePack writer 0x57cb520)
+$ negative results from scratch builds of earlier versions of this harness (not rerun by rebuild.py; sizes from nm -S of the ThinLTO objects)
+ValidatorSet with the profile sets and map only: owned writer 0x103 = 259 bytes; format_escaped_str stays out of line and the Error::io path remains
++ Tag (collect_str user): 0x141 = 321 bytes; format_escaped_str inlined, but the two RawVecInner reserve calls pass only edx=1 (layout arguments folded)
++ grow() in the library crate instead of the binary: still 321 bytes
++ grow() in the binary crate (this harness): 0x157 = 343 bytes, equal to the target
+borrowed form (let Self { .. } = self): 0xec = 236, 0x124 = 292, 0x13a = 314 bytes in the three builds above; no target window of those lengths on this shape
