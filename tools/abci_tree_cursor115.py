@@ -292,6 +292,8 @@ def check_exact(actual, expected_hex, label):
 
 def displacement(site, raw, opcode):
     """Decode only the explicitly selected x86 encodings, not arbitrary bytes."""
+    if type(site) is not int or type(raw) is not bytes or type(opcode) is not str:
+        raise ValueError('transfer site, bytes, and opcode must be exact')
     prefix = bytes.fromhex(opcode)
     require(raw.startswith(prefix), 'unexpected transfer opcode')
     if opcode in ('72', '73', '74', '75', '76', '77', '78', '79', 'eb'):
