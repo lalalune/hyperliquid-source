@@ -33,20 +33,31 @@ Result
 | | Functions | Bytes |
 | --- | ---: | ---: |
 | Universe | 288 | |
-| **vaults** | **224** | **341,593** |
-| raw-equal window | 188 | 271,551 |
-| equal outside relocation fields | 25 | 34,304 |
-| not compared | 11 | 35,738 |
+| **vaults** | **222** | **340,964** |
+| raw-equal window | 185 | 266,991 |
+| equal outside relocation fields | 28 | 38,864 |
+| not compared | 9 | 35,109 |
 
-By rule: ledger 207, registered 10, owners table 3, decision 4. Elsewhere: action-wire 60, sysroot:core 3, dex-registry 1.
-States are read from research/catalogue/byte-coverage.json of main ab8cdb72af: raw-equal when raw_equal_bytes equals bytes;
+By rule: ledger 207, registered 10, decision 5. Elsewhere: action-wire 60, sysroot:core 3, orderbook 2, dex-registry 1.
+States are read from research/catalogue/byte-coverage.json of main a2810ac4bb: raw-equal when raw_equal_bytes equals bytes;
 some raw-equal windows have relocation fields filled from values decoded out of #115, as their own packets say.
 
-`progress.json` now records `total_function_windows: 224`, `raw_equal_bodies: 188`, `normalized_only_bodies: 24`.
+`progress.json` now records `total_function_windows: 222`, `raw_equal_bodies: 185`, `normalized_only_bodies: 27`.
 Those count only windows registered under vaults: 212 after the moves below. The 213th compared function,
 0x4515ea0 (VaultSpotMode reader, relocation-only), keeps its registered component action-wire, because copy windows
 take their component from the copy-registration records (tests/test_exact_copy_registration_115.py). --moves prints
 that one row as the only pending move; the copy job should place it once the owners table says vaults.
+
+Revision 2 (main a2810ac4bb)
+---------------------------
+
+- The three owners-table leads are now decisions (decisions.tsv, reasons there). 0x3694920 stays vaults: its only
+  caller is vault_amount 0x44a9430 (inference). 0x44fa140 and 0x44fa1f0 go to orderbook: they are rmp field writers whose
+  only callers are the order writers 0x4499aa0 (reached from `l1/book slab::Entry::serialize` 0x4218d70 0x42190e0) and
+  0x449add0; an old vaults mapped inventory had listed them by address proximity only. Both stay unregistered.
+- Three VaultRelationship serializers 0x28bb8a0 0x44a8150 0x4d800c0 were re-sourced on main by the compiled p12 rematch
+  (RE-002-i3929-p12-trading-state-rematch, #11389). They are now equal outside relocation fields instead of raw-equal, so
+  raw-equal fell from 188 to 185. No vaults window was added or removed by this revision.
 
 Registry moves made with this packet
 ------------------------------------
@@ -76,8 +87,8 @@ Kept against a weaker lead: the four rmp `serialize_field` clones 0x44f9110 0x44
 Closure check
 -------------
 
-[closure.py](closure.py) disassembles the 224 functions, takes every direct `call`/`jmp` target outside them (764), and
-for each target without an owner in the owners table (10) collects every rel32 caller in `.text`. None of the 10 is
+[closure.py](closure.py) disassembles the 222 functions, takes every direct `call`/`jmp` target outside them (762), and
+for each target without an owner in the owners table (9) collects every rel32 caller in `.text`. None of the 10 is
 called only from vaults functions (the fewest outside callers is 1 of 2, `0x3002060`), so no unowned direct callee is
 missing from the set. Output in [offline.log](offline.log).
 

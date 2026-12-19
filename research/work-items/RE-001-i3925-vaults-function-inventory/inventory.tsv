@@ -72,7 +72,7 @@ start	end	bytes	owner	rule	reason	registered	window_id	state
 0x28ba7f0	0x28baaae	702	vaults	ledger	vault user-state JSON record, keys o n v l	vaults	node115-i3925-p01-28ba7f0	raw-equal
 0x28baab0	0x28baeef	1087	vaults	ledger	vault user-state record, keys n v l	vaults	node115-i3925-vaults-record-28baab0	raw-equal
 0x28baef0	0x28bb173	643	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-i3913-fees-rmp-w1-28baef0	raw-equal
-0x28bb8a0	0x28bbe90	1520	vaults	ledger	VaultRelationship JSON serializer	vaults	node115-p12-state-encode-28bb8a0	raw-equal
+0x28bb8a0	0x28bbe90	1520	vaults	ledger	VaultRelationship JSON serializer	vaults	node115-p12-state-encode-28bb8a0	relocation-only
 0x292cf30	0x292cf49	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-160-struct-vault-292cf30	raw-equal
 0x292cfd0	0x292cfe9	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-018-enum-vaultspotmode-292cfd0	raw-equal
 0x292d370	0x292d389	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-dbg-w1-vaults-292d370	raw-equal
@@ -121,7 +121,7 @@ start	end	bytes	owner	rule	reason	registered	window_id	state
 0x366b9f0	0x366bcc6	726	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-i3925-vaults-ser-366b9f0	raw-equal
 0x366bd60	0x366bf9d	573	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-ser2-vaults-366bd60	raw-equal
 0x366bfa0	0x366c0cd	301	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-ser5-vaults-366bfa0	raw-equal
-0x3694920	0x3694ba9	649	vaults	owners-table	callers-first-party: all 1 callers			uncompared
+0x3694920	0x3694ba9	649	vaults	decision	two u64-keyed L1Map lookups (values 0xb0 and 0x28 B) multiplied and divided by 1e14 with optional ceil, error 0x901 on a missing key; only caller 0x44a9687 in vault_amount 0x44a9430; owners table leads vaults by caller, kept (inference)			uncompared
 0x36cced0	0x36ccee9	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-093-struct-parentvaultstate-36cced0	raw-equal
 0x36ccf50	0x36ccf69	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-124-struct-subaccounttracker-36ccf50	raw-equal
 0x36cd310	0x36cd329	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-122-struct-subaccount-36cd310	raw-equal
@@ -168,7 +168,7 @@ start	end	bytes	owner	rule	reason	registered	window_id	state
 0x44a7170	0x44a7463	755	vaults	ledger	vault user-state JSON record, keys o n v l	vaults	node115-i3925-vaults-json-44a7170	raw-equal
 0x44a7470	0x44a7733	707	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-i3913-fees-rmp-w1-44a7470	raw-equal
 0x44a7740	0x44a7b87	1095	vaults	ledger	vault user-state record, keys n v l	vaults	node115-i3925-vaults-record-44a7740	raw-equal
-0x44a8150	0x44a8740	1520	vaults	ledger	VaultRelationship JSON serializer	vaults	node115-p12-state-encode-44a8150	raw-equal
+0x44a8150	0x44a8740	1520	vaults	ledger	VaultRelationship JSON serializer	vaults	node115-p12-state-encode-44a8150	relocation-only
 0x44a9430	0x44a97af	895	vaults	ledger	l1/vault or l1/sub_account function	vaults	node115-i3925-b3-vaults-44a9430	relocation-only
 0x44a97b0	0x44aad40	5520	vaults	ledger	distribute			uncompared
 0x44aad40	0x44ab017	727	vaults	ledger	l1/vault or l1/sub_account function	vaults	node115-i3925-b1-vaults-44aad40	relocation-only
@@ -197,8 +197,8 @@ start	end	bytes	owner	rule	reason	registered	window_id	state
 0x44f8060	0x44f837e	798	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-relationship-direct-44f8060	raw-equal
 0x44f9110	0x44f9173	99	vaults	decision	rmp serialize_field clone holding the Vault key literal leader_commission; only caller 0x44a66f0 is a Vault serializer	vaults	node115-i3925-vaults-borrowed-44f9110	raw-equal
 0x44f9e90	0x44fa017	391	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-f64-vec-immediate-key-44f9e90	raw-equal
-0x44fa140	0x44fa1e7	167	vaults	owners-table	inventory: only this inventory lists it			uncompared
-0x44fa1f0	0x44fa3be	462	vaults	owners-table	inventory: only this inventory lists it			uncompared
+0x44fa140	0x44fa1e7	167	orderbook	decision	rmp field writer for key c (fixstr 0xa1 0x63) that tails into 0x449a870; only caller 0x4499aa0, the order record writer (keys p n i r O u) called from l1/book slab::Entry::serialize 0x4218d70 0x42190e0; old vaults mapped inventory listed it by proximity			uncompared
+0x44fa1f0	0x44fa3be	462	orderbook	decision	rmp struct writer with keys R c p s and Option fields; only caller 0x449add0, an order writer (keys t S r s, side as A/B, l; callers 0x38cbbe0 0x38cbe40 0x449d0b0 and the 0x44f8b80 tail clone) whose sibling callees 0x44fb490 0x44f83e0 0x44fc950 are orderbook; owner is an inference; the old vaults mapped inventory listed it by proximity			uncompared
 0x44fa3c0	0x44fa5b4	500	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-s-vec-immediate-key-44fa3c0	raw-equal
 0x44fad20	0x44faebf	415	vaults	decision	rmp serialize_field clone of the Vault user_states field; only caller 0x44a6a20 is a Vault serializer	vaults	node115-i3925-vaults-user-states-44fad20	raw-equal
 0x44faec0	0x44faf23	99	vaults	decision	rmp serialize_field clone holding the Vault key literal lockup_duration; only caller 0x44a66f0 is a Vault serializer	vaults	node115-i3925-vaults-borrowed-44faec0	raw-equal
@@ -252,7 +252,7 @@ start	end	bytes	owner	rule	reason	registered	window_id	state
 0x4d7f3b0	0x4d7f657	679	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-i3913-fees-rmp-w1-4d7f3b0	raw-equal
 0x4d7f660	0x4d7f953	755	vaults	ledger	vault user-state JSON record, keys o n v l	vaults	node115-i3925-vaults-json-4d7f660	raw-equal
 0x4d7f960	0x4d7fda7	1095	vaults	ledger	vault user-state record, keys n v l	vaults	node115-i3925-vaults-record-4d7f960	raw-equal
-0x4d800c0	0x4d806b0	1520	vaults	ledger	VaultRelationship JSON serializer	vaults	node115-p12-state-encode-4d800c0	raw-equal
+0x4d800c0	0x4d806b0	1520	vaults	ledger	VaultRelationship JSON serializer	vaults	node115-p12-state-encode-4d800c0	relocation-only
 0x4d9bf60	0x4d9bf79	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-122-struct-subaccount-4d9bf60	raw-equal
 0x4d9c170	0x4d9c189	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-dbg-w1-vaults-4d9c170	raw-equal
 0x4d9c2d0	0x4d9c2e9	25	vaults	registered	no definite ledger owner; registry component kept	vaults	node115-fde-twin-4d9c2d0	raw-equal

@@ -21,13 +21,13 @@ class VaultsFunctionInventory(unittest.TestCase):
     def test_check_passes(self):
         r = subprocess.run([sys.executable, str(PKT / 'inventory.py')], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn('vaults 224 functions 341593 B', r.stdout)
+        self.assertIn('vaults 222 functions 340964 B', r.stdout)
 
     def test_counts(self):
         v = [r for r in self.rows if r['owner'] == 'vaults']
-        self.assertEqual(len(v), 224)
+        self.assertEqual(len(v), 222)
         states = [r['state'] for r in v]
-        self.assertEqual((states.count('raw-equal'), states.count('relocation-only'), states.count('uncompared')), (188, 25, 11))
+        self.assertEqual((states.count('raw-equal'), states.count('relocation-only'), states.count('uncompared')), (185, 28, 9))
 
     def test_rows_are_fde_extents(self):
         for r in self.rows:
