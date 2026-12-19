@@ -276,6 +276,52 @@ pub fn split_core_writer_payload(
     )
 }
 
+/// Exclusive bound the parser puts on the scaled `u64` words of actions 1 and 10:
+/// `movabs rax, 0x0ccccccccccccccc; cmp; jae` at `0x38bf557..0x38bf57d` (action 1
+/// words 2 and 3) and `0x38bfd49..0x38bfd56` (action 10 word 1). Evidence:
+/// `research/work-items/RE-011-i3918-corewriter-parser-emulation`.
+pub const CORE_WRITER_SCALED_U64_BOUND: u64 = 0x0ccc_cccc_cccc_cccc;
+
+/// Value checks the parser `0x38bf120` applies after an action decoder succeeds,
+/// established by interpreting the target code (`RE-011-i3918-corewriter-parser-emulation`).
+/// `words` are the value slices returned by [`split_core_writer_payload`].
+///
+/// - action 1: words 2 and 3 below [`CORE_WRITER_SCALED_U64_BOUND`], word 5 in `1..=3`;
+/// - action 8: word 1 in `1..=3`; action 16: word 1 in `1..=3`; action 15: word 0 at most 3;
+/// - action 10: word 1 below [`CORE_WRITER_SCALED_U64_BOUND`];
+/// - action 17 `(kind, first, second, amount)`: kind 0 needs `first == 0` and `amount != 0`,
+///   kind 1 needs `first == 0`, kind 2 needs `second == 0`, kind 3 needs `amount != 0`,
+///   other kinds are refused.
+///
+/// Every other active action (and action 9, decoded separately) has no value check.
+#[must_use]
+pub fn core_writer_action_values_admitted(action_id: u32, words: &[&[u8]]) -> bool {
+    fn value(words: &[&[u8]], index: usize) -> u128 {
+        words.get(index).map_or(0, |w| {
+            w.iter().fold(0u128, |acc, &b| acc << 8 | u128::from(b))
+        })
+    }
+    let scaled = |index| value(words, index) < u128::from(CORE_WRITER_SCALED_U64_BOUND);
+    let small_enum = |index| (1..=3).contains(&value(words, index));
+    match action_id {
+        1 => scaled(2) && scaled(3) && small_enum(5),
+        8 | 16 => small_enum(1),
+        10 => scaled(1),
+        15 => value(words, 0) <= 3,
+        17 => {
+            let (first, second, amount) = (value(words, 1), value(words, 2), value(words, 3));
+            match value(words, 0) {
+                0 => first == 0 && amount != 0,
+                1 => first == 0,
+                2 => second == 0,
+                3 => amount != 0,
+                _ => false,
+            }
+        }
+        _ => true,
+    }
+}
+
 /// Encode a `CoreWriter` v1 frame (`[version, action_id_be24, payload...]`).
 #[must_use]
 pub fn encode_core_writer_frame(version: u8, action_id: u32, payload: &[u8]) -> Option<Vec<u8>> {

@@ -409,6 +409,16 @@ def decode(read, va):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufpd", ("x", reg), rm, 16, target=value)
+        if two == 0xC6 and not opsize and not repne and not rep:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("shufps", ("x", reg), rm, 16, target=value)
+        if two == 0xC4 and opsize:
+            reg, rm = modrm(True)
+            value = immediate(1) & 7
+            if rm[0] == "x":
+                rm = ("r", rm[1])
+            return finish("pinsrw", ("x", reg), rm, 16, target=value)
         if two == 0xC2 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -416,18 +426,27 @@ def decode(read, va):
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
             return finish("movmskpd", ("r", reg), rm, 4)
+        if two == 0x50 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("movmskps", ("r", reg), rm, 4)
+        if two == 0x71 and opsize:
+            reg, rm = modrm(True)
+            if reg & 7 not in (2, 6):
+                raise EvidenceError("unsupported vector shift at %#x" % va)
+            value = immediate(1) & 0xFF
+            return finish("psllw" if reg & 7 == 6 else "psrlw", rm, ("i", value), 16)
         if two == 0x72 and opsize:
             reg, rm = modrm(True)
-            if reg & 7 not in (4, 6):
+            if reg & 7 not in (2, 4, 6):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("psrad" if reg & 7 == 4 else "pslld", rm, ("i", value), 16)
+            return finish({2: "psrld", 4: "psrad", 6: "pslld"}[reg & 7], rm, ("i", value), 16)
         if two == 0x73 and opsize:
             reg, rm = modrm(True)
-            if reg & 7 != 2:
+            if reg & 7 not in (2, 7):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("psrlq", rm, ("i", value), 16)
+            return finish("psrlq" if reg & 7 == 2 else "pslldq", rm, ("i", value), 16)
         if two == 0xAB:
             reg, rm = modrm()
             return finish("btsr", rm, ("r", reg), width)
@@ -459,8 +478,6 @@ def decode(read, va):
             return finish("movsd", rm, ("x", reg), 8)
         if two in (0x10, 0x11) and rep:
             reg, rm = modrm(True)
-            if rm[0] == "x":
-                raise EvidenceError("movss between registers at %#x" % va)
             if two == 0x10:
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
@@ -473,7 +490,9 @@ def decode(read, va):
                   (0x54, True): "andpd", (0xDF, True): "pandn", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x60, True): "punpcklbw",
                   (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
                   (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd",
-                  (0x14, True): "punpcklqdq", (0x59, True): "mulpd", (0x5F, True): "maxpd", (0x55, True): "andnpd"}
+                  (0x14, True): "punpcklqdq", (0x59, True): "mulpd", (0x5F, True): "maxpd", (0x55, True): "andnpd",
+                  (0x67, True): "packuswb", (0x61, True): "punpcklwd",
+                  (0x6D, True): "punpckhqdq", (0x66, True): "pcmpgtd"}
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1064,7 +1083,9 @@ class Machine:
 
     def step_vector(self, row, op):
         if op == "movss":
-            if row.a[0] == "x":
+            if row.a[0] == "x" and row.b[0] == "x":
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | (self.xmm[row.b[1]] & MASK[4])
+            elif row.a[0] == "x":
                 self.xmm[row.a[1]] = self.memory.read(self.address(row.b), 4)
             else:
                 self.memory.write(self.address(row.a), 4, self.xmm[row.b[1]] & MASK[4])
@@ -1169,6 +1190,25 @@ class Machine:
             self.put(row.a, 4, self.xmm[row.b[1]] & MASK[4])
         elif op == "punpcklqdq":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
+        elif op == "psrld":
+            value = self.xmm[row.a[1]]
+            self.xmm[row.a[1]] = sum(((((value >> shift) & MASK[4]) >> row.b[1]) if row.b[1] < 32 else 0) << shift
+                                     for shift in (0, 32, 64, 96))
+        elif op == "punpckhqdq":
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] >> 64) | ((self.vector(row.b) >> 64) << 64)
+        elif op == "pcmpgtd":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            value = 0
+            for shift in (0, 32, 64, 96):
+                one, two = (left >> shift) & MASK[4], (right >> shift) & MASK[4]
+                one, two = one - (1 << 32) if one & SIGN[4] else one, two - (1 << 32) if two & SIGN[4] else two
+                if one > two:
+                    value |= MASK[4] << shift
+            self.xmm[row.a[1]] = value
+        elif op == "pinsrw":
+            source = self.get(row.b, 2) if row.b[0] != "r" else self.regs[row.b[1]] & 0xFFFF
+            shift = 16 * row.target
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~(0xFFFF << shift) & ((1 << 128) - 1)) | source << shift
         elif op in ("pslld", "psrad"):
             value, lanes = self.xmm[row.a[1]], 0
             for shift in (0, 32, 64, 96):
@@ -1194,6 +1234,30 @@ class Machine:
                 else:
                     lanes.append(sse_arith({"addpd": "add", "divpd": "div", "mulpd": "mul"}[op], to_bits(one), to_bits(two)))
             self.xmm[row.a[1]] = lanes[0] | lanes[1] << 64
+        elif op == "shufps":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            pick = [(left >> (32 * ((row.target >> 0) & 3))) & MASK[4], (left >> (32 * ((row.target >> 2) & 3))) & MASK[4],
+                    (right >> (32 * ((row.target >> 4) & 3))) & MASK[4], (right >> (32 * ((row.target >> 6) & 3))) & MASK[4]]
+            self.xmm[row.a[1]] = pick[0] | pick[1] << 32 | pick[2] << 64 | pick[3] << 96
+        elif op == "punpcklwd":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            self.xmm[row.a[1]] = sum((((left if index % 2 == 0 else right) >> (16 * (index // 2))) & 0xFFFF) << (16 * index)
+                                     for index in range(8))
+        elif op == "pslldq":
+            self.xmm[row.a[1]] = 0 if row.b[1] > 15 else (self.xmm[row.a[1]] << (8 * row.b[1])) & ((1 << 128) - 1)
+        elif op == "movmskps":
+            value = self.xmm[row.b[1]]
+            self.put(row.a, 4, sum(((value >> (32 * index + 31)) & 1) << index for index in range(4)))
+        elif op == "packuswb":
+            words = [(value >> (16 * index)) & 0xFFFF for value in (self.xmm[row.a[1]], self.vector(row.b)) for index in range(8)]
+            self.xmm[row.a[1]] = sum((0 if w & 0x8000 else min(w, 0xFF)) << (8 * index) for index, w in enumerate(words))
+        elif op in ("psllw", "psrlw"):
+            value, lanes = self.xmm[row.a[1]], 0
+            for shift in range(0, 128, 16):
+                lane = (value >> shift) & 0xFFFF
+                lane = 0 if row.b[1] > 15 else (lane << row.b[1] & 0xFFFF if op == "psllw" else lane >> row.b[1])
+                lanes |= lane << shift
+            self.xmm[row.a[1]] = lanes
         elif op == "shufpd":
             left, right = self.xmm[row.a[1]], self.vector(row.b)
             first = (left >> (64 * (row.target & 1))) & MASK[8]
