@@ -207,8 +207,9 @@ impl<R: Reader> DecoderImpl<R> {
 
     fn claim_items(&mut self, len: usize, charge: usize) -> Result<(), DecodeError> {
         if let Limit::Bytes(limit) = self.config.limit() {
+            let per_item = charge.max(1) as u64;
             let total = (len as u64)
-                .checked_mul(charge as u64)
+                .checked_mul(per_item)
                 .ok_or(DecodeError::LimitExceeded)?;
             let next = self
                 .bytes_read
