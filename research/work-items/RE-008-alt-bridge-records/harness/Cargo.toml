@@ -35,3 +35,7 @@ syn = { path = "../../../../src/node-runtime/vendor/syn-3.0.10" }
 tikv-jemalloc-sys = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
 tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
 unicode-ident = { path = "../../../../src/node-runtime/vendor/unicode-ident-1.0.27" }
+
+[profile.units5]
+inherits = "release"
+codegen-units = 5
