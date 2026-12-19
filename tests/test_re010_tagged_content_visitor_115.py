@@ -96,5 +96,44 @@ class TaggedContentVisitorTest(unittest.TestCase):
         self.assertNotIn('survived', s['image_mutants'])
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        import random as _random
+        self.assertEqual(len(t.pattern('a', n=4)), 4)
+        self.assertEqual(t.sx(0xFF, 8), -1)
+        self.assertEqual(len(t.h16(b'a')), 16)
+        self.assertEqual(t.blob(_random.Random(1), 0x41, 4)[0], 0x41)
+        self.assertEqual(len(t.blob(_random.Random(1), None, 4)), 4)
+        self.assertEqual(t.hx(5), '5')
+        for fn, args in ((lambda: t.pattern('a', n=True), ()),
+                         (t.sx, (True, 8)),
+                         (t.sx, (1, Va(8))),
+                         (t.h16, (Blob(b'a'),)),
+                         (t.h16, (Buf(b'a'),)),
+                         (lambda: t.blob(_random.Random(1), True, 4), ()),
+                         (lambda: t.blob(_random.Random(1), Va(0x41), 4), ()),
+                         (lambda: t.blob(_random.Random(1), 0x41, Va(4)), ()),
+                         (t.hx, (True,)),
+                         (t.hx, (Va(5),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
