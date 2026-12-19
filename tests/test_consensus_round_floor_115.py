@@ -263,5 +263,57 @@ class Evidence(unittest.TestCase):
             tool.main(["--no-such-option"])
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        self.assertEqual(tool.to_float(tool.to_bits(1.5)), 1.5)
+        self.assertEqual(tool.r16(17), 32)
+        self.assertEqual(len(tool.addr_of(3)), 20)
+        self.assertEqual(len(tool.digest_of(2, b'x')), 32)
+        self.assertEqual(tool.tree_height_for(12), 1)
+        self.assertEqual(tool.memcmp_sign(b'a', b'b'), -1)
+        self.assertEqual(tool.record_bytes(tool.OK_TAG, 7), bytes([tool.OK_TAG]))
+        self.assertEqual(len(tool.record_bytes(1, 7)), 0x48)
+        self.assertEqual(tool.u64(b'\x01' + b'\x00' * 7, 0), 1)
+        self.assertEqual(len(tool.hash_of(3)), 32)
+        self.assertEqual(tool.rel_of(5), 5)
+        self.assertEqual(tool.masked(b'abcd', [(1, 3)]), b'a\x00\x00d')
+        self.assertEqual(tool.block_words({'a': 1, 'b': 2, 'w50': 3, 'w48': 4, 'wd8': 5})[0], (0x18, 1))
+        self.assertEqual(tool.tsv(('a', 'b'), [('x', 1)]), 'a\tb\nx\t1\n')
+        for fn, args in ((tool.to_float, (True,)),
+                         (tool.r16, (Va(17),)),
+                         (tool.addr_of, (True,)),
+                         (tool.digest_of, (True, b'x')),
+                         (tool.digest_of, (2, Blob(b'x'))),
+                         (tool.tree_height_for, (Va(12),)),
+                         (tool.memcmp_sign, (Blob(b'a'), b'b')),
+                         (tool.memcmp_sign, (b'a', bytearray(b'b'))),
+                         (tool.record_bytes, (True, 7)),
+                         (tool.record_bytes, (1, Va(7))),
+                         (tool.u64, (b'\x01' + b'\x00' * 7, True)),
+                         (tool.hash_of, (Va(3),)),
+                         (tool.rel_of, (True,)),
+                         (tool.masked, (b'abcd', ((1, 3),))),
+                         (tool.masked, (b'abcd', Keys([(1, 3)]))),
+                         (tool.block_words, (Map({'a': 1, 'b': 2, 'w50': 3, 'w48': 4, 'wd8': 5}),)),
+                         (tool.tsv, (['a', 'b'], [('x', 1)])),
+                         (tool.tsv, (('a', 'b'), Keys([('x', 1)]))),
+                         (lambda: next(tool.all_cases(True, 1)), ()),
+                         (lambda: next(tool.all_cases(0, Va(1))), ())):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
