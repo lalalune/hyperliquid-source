@@ -1,0 +1,12 @@
+## python
+Python 3.12.3
+## verify.py (check)
+twin 0x555f0d0: 32 of 32 sequences, 435 operations print the committed lines; 2467070 instructions, 8.1 s
+sink reads [{'at': '0x51cee40', 'fde': '0x51cee20', 'field': '0x6d0'}, {'at': '0x51fa839', 'fde': '0x51fa7a0', 'field': '0x478'}, {'at': '0x51fa84d', 'fde': '0x51fa7a0', 'field': '0x3b0'}, {'at': '0x51fa921', 'fde': '0x51fa7a0', 'field': '0x540'}]
+unshifted_world stops unmodelled indirect call at 0x5c8198d
+sink 0x3b0 = 0 {'always': 'stops read of skipped exchange bytes +0x1328 at 0x51fb0d3', 'alo_cross': 'same', 'partial': 'same'}
+sink 0x478 = 0 {'always': 'stops read of skipped exchange bytes +0x1328 at 0x51fab42', 'alo_cross': 'same', 'partial': 'same'}
+sink 0x540 = 0 {'always': 'stops read of skipped exchange bytes +0x1328 at 0x51fa967', 'alo_cross': 'stops read of skipped exchange bytes +0x1328 at 0x51fa967', 'partial': 'stops read of skipped exchange bytes +0x1328 at 0x51fa967'}
+sink 0x6d0 = 0 {'always': 'stops unmodelled indirect call at 0x5c842ed', 'alo_cross': 'stops unmodelled indirect call at 0x5c842ed', 'partial': 'stops unmodelled indirect call at 0x5c842ed'}
+named_jumps [{'at': '0x555f130', 'original': '0x555d4a0', 'scenario': 'replace', 'outcome': 'differs'}, {'at': '0x55602c7', 'original': '0x555e637', 'scenario': 'always', 'outcome': 'differs'}, {'at': '0x55604f7', 'original': '0x555e867', 'scenario': 'alo_cross', 'outcome': 'stops read outside every mapping: 0x258'}]
+ok
