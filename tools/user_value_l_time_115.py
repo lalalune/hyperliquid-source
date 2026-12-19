@@ -82,7 +82,19 @@ LEAS = {0x1a221e9: NAME_TIME, 0x30bd6c8: NAME_TIME, 0x14b93d5: TABLE,
         0x155d801: EXPECTED_VTABLE, 0x156095b: EXPECTED_TEXT}
 
 
+MASK64 = (1 << 64) - 1
+
+
 def read_va(data, va, size):
+    # va is an ELF64 virtual address: read it at native qword width,
+    # so spellings differing by 2**64 name the same address. Exact
+    # types only: a bool/int subclass (whose comparisons could lie)
+    # or a negative size (which sliced to b'' instead of refusing)
+    # never spells a native address or length.
+    if type(data) is not bytes or type(va) is not int \
+            or type(size) is not int or size < 0:
+        raise ValueError('read_va needs exact bytes, int va and size >= 0')
+    va &= MASK64
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -92,7 +104,11 @@ def read_va(data, va, size):
 
 
 def rel_target(data, va, length):
-    return va + length + struct.unpack('<i', read_va(data, va + length - 4, 4))[0]
+    if type(va) is not int or type(length) is not int or length < 4:
+        raise ValueError('rel_target needs exact int va and length >= 4')
+    va &= MASK64
+    return (va + length
+            + struct.unpack('<i', read_va(data, va + length - 4, 4))[0]) & MASK64
 
 
 def relocation(data, slot):
