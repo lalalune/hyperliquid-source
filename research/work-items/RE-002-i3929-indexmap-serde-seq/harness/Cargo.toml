@@ -3,12 +3,13 @@ name = "hx"
 version = "0.0.0"
 edition = "2021"
 [workspace]
-members = ["base", "vals", "ix0", "ix1", "ix2"]
+members = ["base", "vals", "ix0", "ix1", "ix2", "q0n"]
 [dependencies]
 tikv-jemallocator = "=0.6.0"
 ix0 = { path = "ix0" }
 ix1 = { path = "ix1" }
 ix2 = { path = "ix2" }
+q0n = { path = "q0n" }
 [profile.release]
 opt-level = 3
 overflow-checks = true
