@@ -276,3 +276,22 @@ pub fn write_prices(
     }
     Ok(Outcome { notes, notified })
 }
+
+/// The daily roll at the second new-day test of begin_block (0x2be254c..0x2be28ee in
+/// 0x2bdf8f0; the same code at 0x54b934c in 0x54b66b0 and 0x54acba9 in 0x54a9c70).
+/// `last_day` and `today` are the packed chrono date words at begin_block state +0x6c and
+/// +0x60, compared as signed words. When the stored day is earlier, every slot of every row of
+/// every perp dex (in registry order) gets `daily_px = px`; the stamps are not touched. This
+/// is the only runtime writer of the slot word +0x08 besides asset registration 0x446bf60,
+/// which sets `px` and `daily_px` to the same initial price. Returns whether the roll ran.
+///
+/// Evidence: `research/work-items/RE-007-i3916-risk-oracle-daily-roll/`.
+pub fn roll_daily(last_day: i32, today: i32, dexes: &mut [Vec<PriceRow>]) -> bool {
+    if last_day >= today {
+        return false;
+    }
+    for slot in dexes.iter_mut().flatten().flatten() {
+        slot.daily_px = slot.px;
+    }
+    true
+}
