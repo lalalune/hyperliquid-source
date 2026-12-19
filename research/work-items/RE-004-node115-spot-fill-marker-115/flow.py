@@ -15,6 +15,34 @@ GPR64 = {X.X86_REG_RAX: 'rax', X.X86_REG_RBX: 'rbx', X.X86_REG_RCX: 'rcx', X.X86
 ARGS = ('rdi', 'rsi', 'rdx', 'rcx', 'r8', 'r9')
 CALLER_SAVED = ('rax', 'rcx', 'rdx', 'rsi', 'rdi', 'r8', 'r9', 'r10', 'r11')
 JUMPS = {X.X86_INS_JMP}
+# Instructions whose memory first operand is only read. capstone 5.0.7 leaves the write flag off
+# the memory destination of some stores (movups m128, xmm and movq m64, xmm), so a memory first
+# operand counts as written unless the instruction is one of these.
+READS_FIRST = {'cmp', 'test', 'bt', 'ucomiss', 'ucomisd', 'comiss', 'comisd', 'ptest', 'push', 'call', 'jmp',
+               'nop', 'prefetcht0', 'prefetcht1', 'prefetcht2', 'prefetchnta', 'prefetchw',
+               'mul', 'imul', 'div', 'idiv'}
+ONE_OPERAND_WRITES = {'inc', 'dec', 'neg', 'not', 'pop'}
+
+
+def writes_operand(r, i, op):
+    """Does instruction r write its memory operand op (operand index i)?"""
+    if op.type != X.X86_OP_MEM:
+        return False
+    if op.access & capstone.CS_AC_WRITE:
+        return True
+    if i != 0 or r.mnemonic in READS_FIRST:
+        return False
+    return len(r.operands) >= 2 or r.mnemonic in ONE_OPERAND_WRITES or r.mnemonic.startswith('set')
+
+
+def flag_gaps(rows):
+    """Memory operands counted as written that capstone does not flag: {mnemonic: count}."""
+    out = {}
+    for r in rows:
+        for i, op in enumerate(r.operands):
+            if writes_operand(r, i, op) and not op.access & capstone.CS_AC_WRITE:
+                out[r.mnemonic] = out.get(r.mnemonic, 0) + 1
+    return dict(sorted(out.items()))
 
 
 def family(md, reg):
@@ -304,8 +332,8 @@ class Frame:
         writes, escapes, wild = [], [], []
         for r in f.rows:
             st = self.state_in.get(r.address, {})
-            for op in r.operands:
-                if op.type == X.X86_OP_MEM and op.access & capstone.CS_AC_WRITE:
+            for i, op in enumerate(r.operands):
+                if writes_operand(r, i, op):
                     k = self.frame_offset(r.address, op.mem)
                     if k == 'wild':
                         wild.append(r.address)

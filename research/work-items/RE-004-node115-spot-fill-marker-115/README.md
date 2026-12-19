@@ -3,7 +3,8 @@
 - Component ID: `fees` (RE-004), issue [#3913](https://github.com/lalalune/hyperliquid-source/issues/3913).
 - Target release and full SHA-256: Linux x86-64 node #115, 105,896,032 bytes,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-- Source commit / reference commit: main `5d603be7c62291e970515992ef41ab420e839ec6` at packet start.
+- Source commit / reference commit: main `5d603be7c62291e970515992ef41ab420e839ec6` at packet start;
+  review finding 1 (discriminant guard) fixed on main `c42fcaccaf`.
 - Claim status: **observation** for the decoded instructions, the CFG, the frame def-use results
   and the controls below; **inference** for the names incoming (taker) order, resting (maker)
   order and side; assumptions A1-A3 are stated under Results.
@@ -55,6 +56,12 @@ checks every instruction boundary of the three insert FDEs against `tools/x86_11
   the single epilogue `0x23f1278..0x23f1289`. A forward dataflow tracks registers that hold a
   frame offset, the `memcpy` pointer (GLOB_DAT slot `0x64df508`) and constants. Writes through
   them are frame writes. No frame write uses an index register.
+- **Write flags.** capstone 5.0.7 does not flag the memory destination of `movups m128, xmm`
+  and `movq m64, xmm` as written. The first packet version took writes from that flag alone, so
+  it missed 34 `movups` and 1 `movq` stores in `0x23f0a80`, 31 `movups` in each twin and 5-6 in
+  each builder. `flow.writes_operand` now counts a memory first operand as written unless the
+  instruction only reads it (`cmp`, `test`, `push`, `call`, `jmp`, `nop`, ...). verify.py records
+  these gaps per function. Every result of the first version is unchanged with the added writes.
 - **Copies.** 16 `memcpy` calls with frame source, destination and constant size are modelled
   as copies. The two calls of `0x22efa60` (`0x23f1d9f`, `0x23f1dbc`) are modelled as writing a
   `0x128`-byte record at their `rdi`.
@@ -71,7 +78,8 @@ checks every instruction boundary of the three insert FDEs against `tools/x86_11
 
 The fill is built at frame `0x2b0`, so `+0x284` is frame `0x534`. Its only writers are
 `0x23f1f0d` (`mov byte ptr [rsp + 0x534], bpl`) and the `memcpy` at `0x23f1ff4`, which copies
-the fill back from frame `0x940`. That copy was made at `0x23f1f36`. The stored byte traces back
+the fill back from frame `0x940`. That copy was made at `0x23f1f36`. The next section shows that
+the byte the copy back carries is always the one `0x23f1f0d` stored. The stored byte traces back
 as follows:
 
 | Use | Reaching definition |
@@ -100,6 +108,34 @@ So every execution of `0x23f1f0d` stores byte `+0xb2` of the order in `rdx` at e
   `0x421a520`. That function's 66 instructions contain no memory write and no call. The
   nearest lower escape is frame `0x6b0`, stored to memory at `0x23f1d85`.
 - **`rbp`.** `0x23f184a` is the only `rbp` writer reaching `0x23f1f0d` and `0x23f1c18`.
+
+### Only the marker stored at `0x23f1f0d` reaches settlement (static, all paths)
+
+Review finding 1 (2026-12-17) showed that the first version did not establish this link. The
+copy-out at `0x23f1f1a..0x23f1f36` (`memcpy(frame 0x940, frame 0x2b0, 0x2b8)`) has six
+predecessors. Five of them (`0x23f17fd`, `0x23f1880`, `0x23f1946`, `0x23f1955`, `0x23f1b73`)
+skip the marker store, and only `0x23f1f15` comes after it. So the path-insensitive reaching
+definitions of frame `0x534` at `0x23f1f36` are `0x23f1f0d`, the previous pass's copy back
+`0x23f1ff4` and a def-free path from entry. Fill word 0 is a discriminant that separates them:
+
+| Step | Evidence (`guard` in records.json) |
+| --- | --- |
+| Word 0 at the copy-out | Its reaching definitions are exactly `0x23f17e6` `mov qword ptr [rsp + 0x2b0], 2` (no fill, stored on every iteration) and `0x23f1eae` `mov qword ptr [rsp + 0x2b0], r15`. No def-free path, all 8 bytes agree. |
+| Store path | `0x23f1eae` runs only on the fall-through of `0x23f1e69` `cmp r15, 2` / `0x23f1e6d` `je 0x23f2c14`, so the stored word is not 2. `r15` is not written in between. It comes from `0x23f1e33` and traces to record 0 word 0 of `0x22efa60` (`0x23f1d9f`), which the builder sets to 1 on every return (`0x22efdd6` `mov qword ptr [rbx], 1`, the only store to `[rbx]`). |
+| Marker | From `0x23f1eae` the only path to the copy-out runs `0x23f1f0d`, with no call and no other marker writer. |
+| No-fill paths | No call between `0x23f17e6` and the copy-out gets a pointer into the copied `0x2b8` bytes, and no pointer into them is stored to memory anywhere. |
+| Copy back | The block at `0x23f1fd8` has one predecessor, the `jne` at `0x23f1fc4` after `0x23f1fb8` `cmp rax, 2`. `rax` is `0x23f1f63` `mov rax, qword ptr [rsp + 0x940]`, which the copy-out alone defines. The copy back `memcpy(frame 0x2b0, frame 0x940, 0x288)` at `0x23f1ff4` therefore runs only when the copied word is not 2. |
+| Uses | Frame `0xbc4` (the copied marker) at `0x23f1ff4` is defined by the copy-out alone, and the marker read `0x23f2006` by the copy back alone. The copy back dominates the marker read, the settlement call `0x23f2089` and the output copy `0x23f20a4`. |
+
+So whenever the marker is read or the fill reaches settlement or the output, the last copy-out
+copied a word other than 2. That word came from `0x23f1eae`, and `0x23f1f0d` ran after it on the
+straight path to the copy-out. The twins have the same guard: `0x5906b12` stores 2,
+`0x5907196` `cmp rbx, 2` / `0x590719a` `je` guard the store `0x59071de` (`rbx` from record 0
+word 0 of `0x50bd800`, set to 1 at `0x50bdbd0`), the copy-out is `0x590725c`, and `0x59072c5`
+`cmp rax, 2` / `0x59072ce` `jne` is the only way into the copy back `0x59072fb` (second twin
+`+0x7d60`, builder `0x50be510`, word 0 at `0x50be8e0`). check() tests the relations, not only
+the text: the no-fill value, both compare constants and the record's word 0 must agree, and each
+branch must enter its block on "not equal".
 
 ### The same byte is the incoming order's side (static)
 
@@ -200,7 +236,7 @@ twins. Addresses are given for `0x5905cf0`.
 No Rust change. `src/node115-fees/src/selection.rs` `credited_lane` already encodes lane
 `(marker == side)`. This packet supplies the spot meaning of the marker.
 
-**Controls.** `verify.py` re-runs the whole analysis on 18 patched images. Each patched
+**Controls.** `verify.py` re-runs the whole analysis on 25 patched images. Each patched
 instruction must decode to the stated text, and each image must fail a check:
 
 - `0x23f0c31` reads `+0xb3`;
@@ -218,9 +254,14 @@ instruction must decode to the stated text, and each image must fail a check:
 - `je`→`jne` at `0x5906f3d`;
 - `0x5907234` stores at fill `+0x285`;
 - `cmove`→`cmovne` in the twin builders (`0x50bd825`, `0x50be535`);
-- `0x590ee41` builds the second record with `edx` 0.
+- `0x590ee41` builds the second record with `edx` 0;
+- the reviewer's guard patches, each of which must fail the named semantic check, not only the
+  instruction facts: no-fill discriminant 3 at `0x23f17e6` and at twin `0x5906b12`, `cmp rax, 3`
+  at `0x23f1fb8`, `jne`→`je` at `0x23f1fc4` and twin `0x59072ce` (all "copy back only for a
+  stored fill"), `cmp r15, 1` at `0x23f1e69` ("built records take the store path"), and a
+  `0x280`-byte copy back at `0x23f1fdf` ("copies").
 
-All 18 are detected. The first packet version patched the wrong byte in two controls
+All 25 are detected. The first packet version patched the wrong byte in two controls
 (`0x23f149b`, the high displacement byte, and `0x22efa86`, the `0f` escape byte). Both were
 still detected, but neither tested the change it named. They now patch `0x23f149a` and
 `0x22efa87`. The new decode check would catch such a mismatch. The checks that catch each one are listed in `records.json`.
@@ -232,8 +273,9 @@ still detected, but neither tested the change it named. They now patch `0x23f149
 | Instructions / blocks | 3,417 / 580 in `0x23f0a80`; 2,874 / 464 in each twin; capstone and `x86_115` boundaries equal in all three |
 | Jump tables | 3 jumps per function, 5 + 4 + 4 entries |
 | Traced chain | 7 definitions in `0x23f0a80` and 9 in each twin, from the marker store to argument `rdx` byte `+0xb2` |
-| Instruction facts | 117 + 85 + 85 (capstone text) |
-| Controls | 18 of 18 detected, each patched instruction decoded |
+| Instruction facts | 132 + 101 + 101 (capstone text) |
+| Discriminant guard | no-fill value 2 = both compare constants; record word 0 = 1 in all three builders |
+| Controls | 25 of 25 detected, each patched instruction decoded; 7 guard controls fail their named check |
 
 For spot fills built by `0x23f0a80`, `0x5905cf0` or `0x590da50`, the marker is the incoming
 order's side byte s, and `users[s]` is the incoming user. This is the perp result of `RE-004-node115-fill-side-events-115`

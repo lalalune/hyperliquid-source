@@ -11,7 +11,20 @@
     ],
     "escapes": [
      "0x22efe5d memory 0x58"
-    ]
+    ],
+    "flag_gaps": {
+     "movups": 6
+    },
+    "word0": {
+     "all_immediate": true,
+     "every_return_after_a_store": true,
+     "stores": [
+      "0x22efdd6 mov qword ptr [rbx], 1; rbx <- 0x22efa76 mov rbx, rdi"
+     ],
+     "values": [
+      1
+     ]
+    }
    },
    "0x50bd800": {
     "0x50bdbb7 frame 0x80": [
@@ -22,7 +35,20 @@
     ],
     "escapes": [
      "0x50bdc6a memory 0x68"
-    ]
+    ],
+    "flag_gaps": {
+     "movups": 5
+    },
+    "word0": {
+     "all_immediate": true,
+     "every_return_after_a_store": true,
+     "stores": [
+      "0x50bdbd0 mov qword ptr [rbx], 1; rbx <- 0x50bd816 mov rbx, rdi"
+     ],
+     "values": [
+      1
+     ]
+    }
    },
    "0x50be510": {
     "0x50be8c7 frame 0x80": [
@@ -33,7 +59,20 @@
     ],
     "escapes": [
      "0x50be97a memory 0x68"
-    ]
+    ],
+    "flag_gaps": {
+     "movups": 5
+    },
+    "word0": {
+     "all_immediate": true,
+     "every_return_after_a_store": true,
+     "stores": [
+      "0x50be8e0 mov qword ptr [rbx], 1; rbx <- 0x50be526 mov rbx, rdi"
+     ],
+     "values": [
+      1
+     ]
+    }
    }
   },
   "chain": [
@@ -96,7 +135,8 @@
     "decodes": "0x23f1f0d mov byte ptr [rsp + 0x535], bpl",
     "failed": [
      "marker writers",
-     "facts"
+     "facts",
+     "guard: marker store on the store path"
     ],
     "label": "0x23f1f0d stores the marker at fill +0x285",
     "patch": {
@@ -193,7 +233,8 @@
     "decodes": "0x5907234 mov byte ptr [rsp + 0x4c5], al",
     "failed": [
      "twin 0x5905cf0 marker writers",
-     "twin 0x5905cf0 facts"
+     "twin 0x5905cf0 facts",
+     "twin 0x5905cf0 guard: marker store on the store path"
     ],
     "label": "twin 0x5907234 stores the marker at fill +0x285",
     "patch": {
@@ -240,6 +281,88 @@
     "label": "twin builder 0x50be535 cmove -> cmovne",
     "patch": {
      "0x50be537": "44->45"
+    }
+   },
+   {
+    "decodes": "0x23f17e6 mov qword ptr [rsp + 0x2b0], 3",
+    "failed": [
+     "facts",
+     "guard: store path excludes the no-fill value",
+     "guard: copy back only for a stored fill"
+    ],
+    "label": "0x23f17e6 no-fill discriminant 3 (no-fill objects reach the copy back)",
+    "patch": {
+     "0x23f17ee": "02->03"
+    }
+   },
+   {
+    "decodes": "0x23f1fb8 cmp rax, 3",
+    "failed": [
+     "facts",
+     "guard: copy back only for a stored fill"
+    ],
+    "label": "0x23f1fb8 cmp rax, 3 (copy back on discriminant 2)",
+    "patch": {
+     "0x23f1fbb": "02->03"
+    }
+   },
+   {
+    "decodes": "0x23f1fc4 je 0x23f1fd8",
+    "failed": [
+     "facts",
+     "guard: copy back only for a stored fill"
+    ],
+    "label": "0x23f1fc4 jne -> je (only no-fill objects reach settlement)",
+    "patch": {
+     "0x23f1fc4": "75->74"
+    }
+   },
+   {
+    "decodes": "0x23f1e69 cmp r15, 1",
+    "failed": [
+     "facts",
+     "guard: store path excludes the no-fill value",
+     "guard: built records take the store path"
+    ],
+    "label": "0x23f1e69 cmp r15, 1 (built records, word 0 = 1, skip the store)",
+    "patch": {
+     "0x23f1e6c": "02->01"
+    }
+   },
+   {
+    "decodes": "0x23f1fdf mov edx, 0x280",
+    "failed": [
+     "marker writers",
+     "facts",
+     "guard: copies",
+     "guard: uses read the copied-back marker"
+    ],
+    "label": "0x23f1fdf copies back 0x280 bytes (marker not copied back)",
+    "patch": {
+     "0x23f1fe0": "88->80"
+    }
+   },
+   {
+    "decodes": "0x5906b12 mov qword ptr [rsp + 0x240], 3",
+    "failed": [
+     "twin 0x5905cf0 facts",
+     "twin 0x5905cf0 guard: store path excludes the no-fill value",
+     "twin 0x5905cf0 guard: copy back only for a stored fill"
+    ],
+    "label": "twin 0x5906b12 no-fill discriminant 3",
+    "patch": {
+     "0x5906b1a": "02->03"
+    }
+   },
+   {
+    "decodes": "0x59072ce je 0x59072e6",
+    "failed": [
+     "twin 0x5905cf0 facts",
+     "twin 0x5905cf0 guard: copy back only for a stored fill"
+    ],
+    "label": "twin 0x59072ce jne -> je",
+    "patch": {
+     "0x59072ce": "75->74"
     }
    }
   ],
@@ -345,6 +468,21 @@
    "0x22efe58 lea rcx, [rsp + 0x58]",
    "0x22efe5d mov qword ptr [rsp + 0x100], rcx",
    "0x22efe7a lea rdx, [rsp + 0x100]",
+   "0x23f17e6 mov qword ptr [rsp + 0x2b0], 2",
+   "0x23f1e33 mov r15, qword ptr [rsp + 0xf20]",
+   "0x23f1e69 cmp r15, 2",
+   "0x23f1e6d je 0x23f2c14",
+   "0x23f1f1a mov edx, 0x2b8",
+   "0x23f1f1f lea rdi, [rsp + 0x940]",
+   "0x23f1f27 lea rsi, [rsp + 0x2b0]",
+   "0x23f1f36 call rbx",
+   "0x23f1f63 mov rax, qword ptr [rsp + 0x940]",
+   "0x23f1fb8 cmp rax, 2",
+   "0x23f1fc4 jne 0x23f1fd8",
+   "0x23f1fdf mov edx, 0x288",
+   "0x23f1fe4 lea rdi, [rsp + 0x2b0]",
+   "0x23f1fec lea rsi, [rsp + 0x940]",
+   "0x23f1ff4 call rbx",
    "0x23f1e78 lea rdi, [rsp + 0x2ba]",
    "0x23f1e80 lea rsi, [rsp + 0xcb0]",
    "0x23f1e88 call r13",
@@ -394,6 +532,10 @@
     "frame 0x1020/20 at 0x23f1df3 <- 0x23f1dbc call 0x22efa60 record +0x100"
    ]
   },
+  "flag_gaps": {
+   "movq": 1,
+   "movups": 34
+  },
   "frame_0x50": {
    "reaching_0x23f1492": [
     "0x23f0d00"
@@ -408,6 +550,75 @@
    ]
   },
   "generic_prologue_and_tables_equal_pinned": true,
+  "guard": {
+   "copied_marker_defs": [
+    "0x23f1f36"
+   ],
+   "copy_back": [
+    "0x2b0",
+    "0x940",
+    "0x288"
+   ],
+   "copy_back_guard": {
+    "branch": "0x23f1fc4 jne 0x23f1fd8",
+    "compare": "0x23f1fb8 cmp rax, 2",
+    "constant": 2,
+    "preds": [
+     "0x23f1fc4"
+    ],
+    "register": "rax",
+    "register_defs": [
+     "0x23f1f63"
+    ],
+    "reload": "frame 0x940/8",
+    "reload_defs": [
+     "0x23f1f36"
+    ],
+    "runs_when": "!="
+   },
+   "copy_out": [
+    "0x940",
+    "0x2b0",
+    "0x2b8"
+   ],
+   "discriminant_def_free_path": false,
+   "discriminant_defs": [
+    "0x23f17e6 imm 2",
+    "0x23f1eae reg r15"
+   ],
+   "fill_pointer_stores": [],
+   "fill_pointers_on_no_fill_paths": [],
+   "marker_read_defs": [
+    "0x23f1ff4"
+   ],
+   "store_guard": {
+    "branch": "0x23f1e6d je 0x23f2c14",
+    "compare": "0x23f1e69 cmp r15, 2",
+    "constant": 2,
+    "origin": [
+     "frame 0x7f0/8 at 0x23f1de0 <- 0x23f1d9f call 0x22efa60 record +0x0"
+    ],
+    "preds": [
+     "0x23f1e6d"
+    ],
+    "register": "r15",
+    "register_written_before_store": [],
+    "runs_when": "!=",
+    "store_register": "r15"
+   },
+   "store_to_copy_out": {
+    "calls": [],
+    "marker_store": true,
+    "marker_writers": [
+     "0x23f1f0d"
+    ]
+   },
+   "uses_after_copy_back": {
+    "0x23f2006": true,
+    "0x23f2089": true,
+    "0x23f20a4": true
+   }
+  },
   "indirect_jumps": [
    "0x23f0f76",
    "0x23f1fd6",
@@ -665,6 +876,22 @@
      "0x590722c movzx eax, byte ptr [rsp + 0xe0]",
      "0x5907234 mov byte ptr [rsp + 0x4c4], al",
      "0x590730d movzx ecx, byte ptr [rsp + 0x4c4]",
+     "0x5906b12 mov qword ptr [rsp + 0x240], 2",
+     "0x5907165 mov rbx, qword ptr [rsp + 0xdc0]",
+     "0x5907196 cmp rbx, 2",
+     "0x590719a je 0x5907a37",
+     "0x59071de mov qword ptr [rsp + 0x240], rbx",
+     "0x5907240 mov edx, 0x2b8",
+     "0x5907245 lea rdi, [rsp + 0xb00]",
+     "0x590724d lea rsi, [rsp + 0x240]",
+     "0x590725c call rbx",
+     "0x5907280 mov rax, qword ptr [rsp + 0xb00]",
+     "0x59072c5 cmp rax, 2",
+     "0x59072ce jne 0x59072e6",
+     "0x59072e6 mov edx, 0x288",
+     "0x59072eb lea rdi, [rsp + 0x240]",
+     "0x59072f3 lea rsi, [rsp + 0xb00]",
+     "0x59072fb call rbx",
      "0x50bd811 mov ebp, edx",
      "0x50bd816 mov rbx, rdi",
      "0x50bd819 mov rax, qword ptr [rsi]",
@@ -703,6 +930,78 @@
      "+0x228": [
       "frame 0xec0/20 at 0x590711d <- 0x59070e6 call 0x50bd800 record +0x100"
      ]
+    },
+    "flag_gaps": {
+     "movups": 31
+    },
+    "guard": {
+     "copied_marker_defs": [
+      "0x590725c"
+     ],
+     "copy_back": [
+      "0x240",
+      "0xb00",
+      "0x288"
+     ],
+     "copy_back_guard": {
+      "branch": "0x59072ce jne 0x59072e6",
+      "compare": "0x59072c5 cmp rax, 2",
+      "constant": 2,
+      "preds": [
+       "0x59072ce"
+      ],
+      "register": "rax",
+      "register_defs": [
+       "0x5907280"
+      ],
+      "reload": "frame 0xb00/8",
+      "reload_defs": [
+       "0x590725c"
+      ],
+      "runs_when": "!="
+     },
+     "copy_out": [
+      "0xb00",
+      "0x240",
+      "0x2b8"
+     ],
+     "discriminant_def_free_path": false,
+     "discriminant_defs": [
+      "0x5906b12 imm 2",
+      "0x59071de reg rbx"
+     ],
+     "fill_pointer_stores": [],
+     "fill_pointers_on_no_fill_paths": [],
+     "marker_read_defs": [
+      "0x59072fb"
+     ],
+     "store_guard": {
+      "branch": "0x590719a je 0x5907a37",
+      "compare": "0x5907196 cmp rbx, 2",
+      "constant": 2,
+      "origin": [
+       "frame 0x1010/8 at 0x590710a <- 0x59070c1 call 0x50bd800 record +0x0"
+      ],
+      "preds": [
+       "0x590719a"
+      ],
+      "register": "rbx",
+      "register_written_before_store": [],
+      "runs_when": "!=",
+      "store_register": "rbx"
+     },
+     "store_to_copy_out": {
+      "calls": [],
+      "marker_store": true,
+      "marker_writers": [
+       "0x5907234"
+      ]
+     },
+     "uses_after_copy_back": {
+      "0x590730d": true,
+      "0x5907396": true,
+      "0x59073b4": true
+     }
     },
     "instructions": 2874,
     "marker_writers": [
@@ -852,6 +1151,22 @@
      "0x590ef8c movzx eax, byte ptr [rsp + 0xe0]",
      "0x590ef94 mov byte ptr [rsp + 0x4c4], al",
      "0x590f06d movzx ecx, byte ptr [rsp + 0x4c4]",
+     "0x590e872 mov qword ptr [rsp + 0x240], 2",
+     "0x590eec5 mov rbx, qword ptr [rsp + 0xdc0]",
+     "0x590eef6 cmp rbx, 2",
+     "0x590eefa je 0x590f797",
+     "0x590ef3e mov qword ptr [rsp + 0x240], rbx",
+     "0x590efa0 mov edx, 0x2b8",
+     "0x590efa5 lea rdi, [rsp + 0xb00]",
+     "0x590efad lea rsi, [rsp + 0x240]",
+     "0x590efbc call rbx",
+     "0x590efe0 mov rax, qword ptr [rsp + 0xb00]",
+     "0x590f025 cmp rax, 2",
+     "0x590f02e jne 0x590f046",
+     "0x590f046 mov edx, 0x288",
+     "0x590f04b lea rdi, [rsp + 0x240]",
+     "0x590f053 lea rsi, [rsp + 0xb00]",
+     "0x590f05b call rbx",
      "0x50be521 mov ebp, edx",
      "0x50be526 mov rbx, rdi",
      "0x50be529 mov rax, qword ptr [rsi]",
@@ -890,6 +1205,78 @@
      "+0x228": [
       "frame 0xec0/20 at 0x590ee7d <- 0x590ee46 call 0x50be510 record +0x100"
      ]
+    },
+    "flag_gaps": {
+     "movups": 31
+    },
+    "guard": {
+     "copied_marker_defs": [
+      "0x590efbc"
+     ],
+     "copy_back": [
+      "0x240",
+      "0xb00",
+      "0x288"
+     ],
+     "copy_back_guard": {
+      "branch": "0x590f02e jne 0x590f046",
+      "compare": "0x590f025 cmp rax, 2",
+      "constant": 2,
+      "preds": [
+       "0x590f02e"
+      ],
+      "register": "rax",
+      "register_defs": [
+       "0x590efe0"
+      ],
+      "reload": "frame 0xb00/8",
+      "reload_defs": [
+       "0x590efbc"
+      ],
+      "runs_when": "!="
+     },
+     "copy_out": [
+      "0xb00",
+      "0x240",
+      "0x2b8"
+     ],
+     "discriminant_def_free_path": false,
+     "discriminant_defs": [
+      "0x590e872 imm 2",
+      "0x590ef3e reg rbx"
+     ],
+     "fill_pointer_stores": [],
+     "fill_pointers_on_no_fill_paths": [],
+     "marker_read_defs": [
+      "0x590f05b"
+     ],
+     "store_guard": {
+      "branch": "0x590eefa je 0x590f797",
+      "compare": "0x590eef6 cmp rbx, 2",
+      "constant": 2,
+      "origin": [
+       "frame 0x1010/8 at 0x590ee6a <- 0x590ee21 call 0x50be510 record +0x0"
+      ],
+      "preds": [
+       "0x590eefa"
+      ],
+      "register": "rbx",
+      "register_written_before_store": [],
+      "runs_when": "!=",
+      "store_register": "rbx"
+     },
+     "store_to_copy_out": {
+      "calls": [],
+      "marker_store": true,
+      "marker_writers": [
+       "0x590ef94"
+      ]
+     },
+     "uses_after_copy_back": {
+      "0x590f06d": true,
+      "0x590f0f6": true,
+      "0x590f114": true
+     }
     },
     "instructions": 2874,
     "marker_writers": [
@@ -964,7 +1351,7 @@
   "x86_115_boundaries_equal": true
  },
  "capstone": "5.0.7",
- "flow_sha256": "4745861d96b1ce7269bacfbd92a3edd5a2e799cc7b703e416e4d14439119c16a",
+ "flow_sha256": "51050358407e02566273bac260a90365cd3ccaf2e2af3f9644f09c71f9746dc3",
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "x86_115_sha256": "9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f"
 }

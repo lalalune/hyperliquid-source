@@ -43,6 +43,12 @@ STORE, STAGE_READ, STAGE, SIDE_READ, SIDE_SLOT = 0x23F1F0D, 0x23F184A, 0x23F1497
 TABLES = {0x23F0F76: (0x5EC7AC, 5), 0x23F1FD6: (0x5EC7C0, 4), 0x23F25E8: (0x5EC7C0, 4)}
 RECORDS = {0x23F1D9F: 0x128, 0x23F1DBC: 0x128}   # 0x22efa60 writes one 0x128-byte record at rdi
 FIRST_READ = 0x23F1F0D                             # the marker store: the fill is assembled
+# The fill's word 0 is a discriminant: every iteration stores 2 (no fill), and only the path that
+# builds a fill overwrites it (then the marker). The copy-out to frame 0x940 merges both paths; the
+# copy back, the marker read, settlement and the output copy run only when the copied word is not 2.
+# Review finding 1 (2026-12-17): the guard was not part of the evidence.
+COPY_OUT, COPY_BACK = 0x23F1F36, 0x23F1FF4
+USES = (0x23F2006, 0x23F2089, 0x23F20A4)          # marker read, settlement call, output copy
 
 # The two other spot insert functions (RE-010-node115-exchange-spot-book-entry). The second twin's
 # code is the first's moved by 0x7d60 bytes, and it calls the first twin's side-record builder
@@ -53,6 +59,7 @@ TWIN_FILL = 0x240
 TWIN_RECORDS = (0x59070C1, 0x59070E6)
 TWIN_STORE, TWIN_SIDE_READ, TWIN_STAGE = 0x5907234, 0x5906B74, 0x59067BE
 TWIN_USES = (0x590730D, 0x5907396, 0x59073B4)
+TWIN_COPY_OUT, TWIN_COPY_BACK = 0x590725C, 0x59072FB
 TWIN_CHAIN = [
     "rax at 0x5907234 <- 0x590722c movzx eax, byte ptr [rsp + 0xe0]",
     "frame 0xe0/1 at 0x590722c <- 0x59070c6 mov byte ptr [rsp + 0xe0], r15b",
@@ -137,6 +144,23 @@ TWIN_FACTS = [
     (0x590722C, "movzx eax, byte ptr [rsp + 0xe0]"),
     (0x5907234, "mov byte ptr [rsp + 0x4c4], al"),
     (0x590730D, "movzx ecx, byte ptr [rsp + 0x4c4]"),
+    # The discriminant guard: 2 = no fill, the store path, the copy-out, the reload and the copy back.
+    (0x5906B12, "mov qword ptr [rsp + 0x240], 2"),
+    (0x5907165, "mov rbx, qword ptr [rsp + 0xdc0]"),
+    (0x5907196, "cmp rbx, 2"),
+    (0x590719A, "je 0x5907a37"),
+    (0x59071DE, "mov qword ptr [rsp + 0x240], rbx"),
+    (0x5907240, "mov edx, 0x2b8"),
+    (0x5907245, "lea rdi, [rsp + 0xb00]"),
+    (0x590724D, "lea rsi, [rsp + 0x240]"),
+    (0x590725C, "call rbx"),
+    (0x5907280, "mov rax, qword ptr [rsp + 0xb00]"),
+    (0x59072C5, "cmp rax, 2"),
+    (0x59072CE, "jne 0x59072e6"),
+    (0x59072E6, "mov edx, 0x288"),
+    (0x59072EB, "lea rdi, [rsp + 0x240]"),
+    (0x59072F3, "lea rsi, [rsp + 0xb00]"),
+    (0x59072FB, "call rbx"),
 ] + [
     (0x50BD811, "mov ebp, edx"),
     (0x50BD816, "mov rbx, rdi"),
@@ -270,6 +294,23 @@ FACTS = [
     (0x22EFE58, "lea rcx, [rsp + 0x58]"),
     (0x22EFE5D, "mov qword ptr [rsp + 0x100], rcx"),
     (0x22EFE7A, "lea rdx, [rsp + 0x100]"),
+    # The discriminant guard: every iteration stores 2 (no fill) at fill word 0; the store path runs
+    # only when record 0's word 0 (r15) is not 2; the copy-out, its reload and the copy back.
+    (0x23F17E6, "mov qword ptr [rsp + 0x2b0], 2"),
+    (0x23F1E33, "mov r15, qword ptr [rsp + 0xf20]"),
+    (0x23F1E69, "cmp r15, 2"),
+    (0x23F1E6D, "je 0x23f2c14"),
+    (0x23F1F1A, "mov edx, 0x2b8"),
+    (0x23F1F1F, "lea rdi, [rsp + 0x940]"),
+    (0x23F1F27, "lea rsi, [rsp + 0x2b0]"),
+    (0x23F1F36, "call rbx"),
+    (0x23F1F63, "mov rax, qword ptr [rsp + 0x940]"),
+    (0x23F1FB8, "cmp rax, 2"),
+    (0x23F1FC4, "jne 0x23f1fd8"),
+    (0x23F1FDF, "mov edx, 0x288"),
+    (0x23F1FE4, "lea rdi, [rsp + 0x2b0]"),
+    (0x23F1FEC, "lea rsi, [rsp + 0x940]"),
+    (0x23F1FF4, "call rbx"),
     # Records 0 and 1 become fill +0 and +0x128; the fill's word 0; the marker.
     (0x23F1E78, "lea rdi, [rsp + 0x2ba]"),
     (0x23F1E80, "lea rsi, [rsp + 0xcb0]"),
@@ -333,7 +374,26 @@ CONTROLS = [
     ({0x590DCA9: 0xB3}, 0x590DCA6, "movzx edi, byte ptr [rcx + 0xb3]", "twin 0x590dca6 reads order +0xb3"),
     ({0x590EE42: 0x00}, 0x590EE41, "mov edx, 0", "twin 0x590ee41 builds the second record with edx = 0"),
     ({0x50BE537: 0x45}, 0x50BE535, "cmovne rdx, rcx", "twin builder 0x50be535 cmove -> cmovne"),
+    # Review finding 1: the discriminant guard. Each must fail the named semantic check.
+    ({0x23F17EE: 0x03}, 0x23F17E6, "mov qword ptr [rsp + 0x2b0], 3",
+     "0x23f17e6 no-fill discriminant 3 (no-fill objects reach the copy back)"),
+    ({0x23F1FBB: 0x03}, 0x23F1FB8, "cmp rax, 3", "0x23f1fb8 cmp rax, 3 (copy back on discriminant 2)"),
+    ({0x23F1FC4: 0x74}, 0x23F1FC4, "je 0x23f1fd8", "0x23f1fc4 jne -> je (only no-fill objects reach settlement)"),
+    ({0x23F1E6C: 0x01}, 0x23F1E69, "cmp r15, 1", "0x23f1e69 cmp r15, 1 (built records, word 0 = 1, skip the store)"),
+    ({0x23F1FE0: 0x80}, 0x23F1FDF, "mov edx, 0x280", "0x23f1fdf copies back 0x280 bytes (marker not copied back)"),
+    ({0x5906B1A: 0x03}, 0x5906B12, "mov qword ptr [rsp + 0x240], 3", "twin 0x5906b12 no-fill discriminant 3"),
+    ({0x59072CE: 0x74}, 0x59072CE, "je 0x59072e6", "twin 0x59072ce jne -> je"),
 ]
+# The semantic check each guard control must fail (beyond the instruction facts).
+MUST = {
+    "0x23f17e6 no-fill discriminant 3 (no-fill objects reach the copy back)": "guard: copy back only for a stored fill",
+    "0x23f1fb8 cmp rax, 3 (copy back on discriminant 2)": "guard: copy back only for a stored fill",
+    "0x23f1fc4 jne -> je (only no-fill objects reach settlement)": "guard: copy back only for a stored fill",
+    "0x23f1e69 cmp r15, 1 (built records, word 0 = 1, skip the store)": "guard: built records take the store path",
+    "0x23f1fdf copies back 0x280 bytes (marker not copied back)": "guard: copies",
+    "twin 0x5906b12 no-fill discriminant 3": "twin 0x5905cf0 guard: copy back only for a stored fill",
+    "twin 0x59072ce jne -> je": "twin 0x5905cf0 guard: copy back only for a stored fill",
+}
 
 
 def require(condition, label):
@@ -446,6 +506,206 @@ def reaching_text(f, fr, use, writers):
     return ["%#x" % v for v in hits] + (["entry"] if bare else [])
 
 
+def flags_setter(f, jcc):
+    """The closest earlier instruction in jcc's block that writes the flags."""
+    vas = f.blocks[f.block_of[jcc]]
+    for va in reversed(vas[:vas.index(jcc)]):
+        if X.X86_REG_EFLAGS in f.by_va[va].regs_access()[1]:
+            return va
+    return None
+
+
+def branch_guard(f, block):
+    """The compare that decides entry into block: its only predecessor ends in je/jne whose flags
+    come from `cmp reg, imm`. runs_when is '!=' when block runs only if reg != imm."""
+    preds = f.pred[block]
+    out = {"preds": ["%#x" % f.blocks[p][-1] for p in preds]}
+    if len(preds) != 1:
+        return out
+    j = f.blocks[preds[0]][-1]
+    jr = f.by_va[j]
+    s = flags_setter(f, j)
+    if f.kind(jr) != "jcc" or s is None:
+        return out
+    c = f.by_va[s]
+    out["compare"], out["branch"] = "%#x %s" % (s, text(c)), "%#x %s" % (j, text(jr))
+    if c.id != X.X86_INS_CMP or len(c.operands) != 2 or c.operands[0].type != X.X86_OP_REG \
+            or c.operands[1].type != X.X86_OP_IMM:
+        return out
+    out["register"], out["constant"] = fl.family(f.md, c.operands[0].reg), c.operands[1].imm
+    edge = (jr.mnemonic, f.target(jr) == block, jr.address + jr.size == block)
+    out["runs_when"] = {("jne", True, False): "!=", ("je", False, True): "!=",
+                        ("je", True, False): "==", ("jne", False, True): "=="}.get(edge)
+    return out
+
+
+def straight(f, src, dst, limit=400):
+    """The instructions strictly between src and dst when every step from src has one successor."""
+    out, va = [], src
+    for _ in range(limit):
+        vas = f.blocks[f.block_of[va]]
+        i = vas.index(va)
+        if i + 1 < len(vas):
+            va = vas[i + 1]
+        elif len(f.succ[f.block_of[va]]) == 1:
+            va = f.succ[f.block_of[va]][0]
+        else:
+            return None
+        if va == dst:
+            return out
+        out.append(va)
+    return None
+
+
+def guard(f, fr, fill, store, copy_out, copy_back, uses):
+    """Which definition of the fill's marker can reach the copy back, settlement and the marker read.
+
+    Path-insensitive reaching definitions of the marker byte at the copy-out include the previous
+    pass's copy back and a def-free path from entry, because the copy-out merges the no-fill exits.
+    The discriminant (fill word 0) separates them: it is stored on every path into the copy-out, and
+    the copy back runs only when the copied word differs from the no-fill value."""
+    g = {}
+    per_byte = [fr.reaching(copy_out, fr.defs_of_byte(b)) for b in range(fill, fill + 8)]
+    sets = {tuple(sorted(h)) for h, _ in per_byte}
+    defs = sorted(sets.pop()) if len(sets) == 1 else []
+    g["discriminant_def_free_path"] = any(b for _, b in per_byte)
+    g["discriminant_defs"], const, regdef = [], [], []
+    for d in defs:
+        r, what = f.by_va[d], "other"
+        ops = r.operands
+        if r.id == X.X86_INS_MOV and len(ops) == 2 and ops[0].type == X.X86_OP_MEM and ops[0].size == 8 \
+                and fr.frame_offset(d, ops[0].mem) == fill:
+            if ops[1].type == X.X86_OP_IMM:
+                const.append((d, ops[1].imm))
+                what = "imm %d" % ops[1].imm
+            elif ops[1].type == X.X86_OP_REG:
+                regdef.append((d, fl.family(f.md, ops[1].reg)))
+                what = "reg " + regdef[-1][1]
+        g["discriminant_defs"].append("%#x %s" % (d, what))
+    g["copy_out"] = ["%#x" % v for v in fr.copies[copy_out]] if copy_out in fr.copies else None
+    g["copy_back"] = ["%#x" % v for v in fr.copies[copy_back]] if copy_back in fr.copies else None
+    if len(regdef) == 1:
+        a, reg = regdef[0]
+        sg = branch_guard(f, f.block_of[a])
+        sg["store_register"] = reg
+        if "register" in sg:
+            s = int(sg["compare"].split()[0], 16)
+            pv, bv = f.blocks[f.block_of[s]], f.blocks[f.block_of[a]]
+            between = pv[pv.index(s) + 1:] + bv[:bv.index(a)]
+            redefs = set(fr.reg_defs(reg))
+            sg["register_written_before_store"] = ["%#x" % v for v in between if v in redefs]
+            sg["origin"] = walk(f, fr, s, ("reg", sg["register"]))[-1:]
+        g["store_guard"] = sg
+        seg = straight(f, a, copy_out)
+        markers = set(fr.defs_of_byte(fill + 0x284))
+        g["store_to_copy_out"] = None if seg is None else {
+            "marker_store": store in seg,
+            "calls": ["%#x" % v for v in seg if f.kind(f.by_va[v]) == "call"],
+            "marker_writers": ["%#x" % v for v in seg if v in markers]}
+    if len(const) == 1 and g["copy_out"]:
+        c = const[0][0]
+        lo, hi = fill, fill + fr.copies[copy_out][2]
+        avoid = {c} | {a for a, _ in regdef}
+        g["fill_pointers_on_no_fill_paths"] = sorted("%#x %s %#x" % e for e in fr.escapes if lo <= e[2] < hi
+                                                     and f.reachable(c, e[0], ()) and f.reachable(e[0], copy_out, avoid))
+        g["fill_pointer_stores"] = sorted("%#x %#x" % (e[0], e[2]) for e in fr.escapes
+                                          if e[1] == "memory" and lo <= e[2] < hi)
+    bg = branch_guard(f, f.block_of[copy_back])
+    if "register" in bg:
+        s = int(bg["compare"].split()[0], 16)
+        hits, bare = fr.reaching(s, fr.reg_defs(bg["register"]))
+        bg["register_defs"] = ["%#x" % h for h in hits] + (["entry"] if bare else [])
+        if len(hits) == 1 and not bare:
+            src = fr.source(hits[0], ("reg", bg["register"]))
+            if src and src[0] == "frame":
+                per = [fr.reaching(hits[0], fr.defs_of_byte(b)) for b in range(src[1], src[1] + src[2])]
+                bg["reload"] = "frame %#x/%d" % (src[1], src[2])
+                bg["reload_defs"] = sorted({"%#x" % h for hs, _ in per for h in hs}) + \
+                    (["entry"] if any(b for _, b in per) else [])
+    g["copy_back_guard"] = bg
+    if g["copy_out"]:
+        g["copied_marker_defs"] = reaching_text(f, fr, copy_back, fr.defs_of_byte(fr.copies[copy_out][0] + 0x284))
+    g["marker_read_defs"] = reaching_text(f, fr, uses[0], fr.defs_of_byte(fill + 0x284))
+    g["uses_after_copy_back"] = {"%#x" % u: not f.reachable(f.start, u, {copy_back}) for u in uses}
+    return g
+
+
+def guard_problems(g, fill, store, copy_out, copy_back, word0, records, name=""):
+    """The semantic guard checks; each returns its label when it fails."""
+    bad = []
+    kinds = [d.split()[1] for d in g["discriminant_defs"]]
+    consts = [int(d.split()[2]) for d in g["discriminant_defs"] if d.split()[1] == "imm"]
+    if g["discriminant_def_free_path"] or sorted(kinds) != ["imm", "reg"]:
+        bad.append(name + "guard: discriminant definitions")
+    n = consts[0] if len(consts) == 1 else None
+    sg = g.get("store_guard", {})
+    if not (sg.get("runs_when") == "!=" and sg.get("register") == sg.get("store_register")
+            and sg.get("constant") == n and sg.get("register_written_before_store") == []):
+        bad.append(name + "guard: store path excludes the no-fill value")
+    origin = (sg.get("origin") or [""])[0].split(" <- ")
+    source = origin[1].split()[0] if len(origin) == 2 else ""
+    if not (word0 and sg.get("constant") not in word0 and n not in word0
+            and origin[-1].endswith(" record +0x0") and source in ["%#x" % v for v in records]):
+        bad.append(name + "guard: built records take the store path")
+    sc = g.get("store_to_copy_out") or {}
+    if not (sc.get("marker_store") and sc.get("calls") == [] and sc.get("marker_writers") == ["%#x" % store]):
+        bad.append(name + "guard: marker store on the store path")
+    if g.get("fill_pointers_on_no_fill_paths") != [] or g.get("fill_pointer_stores") != []:
+        bad.append(name + "guard: no fill pointer on no-fill paths")
+    out, back = g["copy_out"], g["copy_back"]
+    if not (out and back and out[1] == back[0] == "%#x" % fill and out[0] == back[1]
+            and int(out[2], 16) >= 0x288 and int(back[2], 16) >= 0x285):
+        bad.append(name + "guard: copies")
+    bg = g["copy_back_guard"]
+    if not (n is not None and bg.get("runs_when") == "!=" and bg.get("constant") == n and out
+            and bg.get("reload") == "frame %s/8" % out[0] and bg.get("reload_defs") == ["%#x" % copy_out]):
+        bad.append(name + "guard: copy back only for a stored fill")
+    if not (g.get("copied_marker_defs") == ["%#x" % copy_out] and g["marker_read_defs"] == ["%#x" % copy_back]
+            and all(g["uses_after_copy_back"].values())):
+        bad.append(name + "guard: uses read the copied-back marker")
+    return bad
+
+
+def guard_lines(g):
+    """validation.txt lines for one function's discriminant guard."""
+    sg, bg = g.get("store_guard", {}), g["copy_back_guard"]
+    return ["discriminant at the copy-out: %s; copy-out %s; copy back %s" % (
+                ", ".join(g["discriminant_defs"]), "/".join(g["copy_out"] or []), "/".join(g["copy_back"] or [])),
+            "  store path: %s / %s runs when %s; origin %s" % (
+                sg.get("compare"), sg.get("branch"), sg.get("runs_when"), " ".join(sg.get("origin") or [])),
+            "  copy back: %s / %s runs when %s; reload %s <- %s" % (
+                bg.get("compare"), bg.get("branch"), bg.get("runs_when"), bg.get("reload"),
+                ", ".join(bg.get("reload_defs") or [])),
+            "  copied marker <- %s; marker read <- %s; uses after the copy back %s" % (
+                ", ".join(g.get("copied_marker_defs") or []), ", ".join(g["marker_read_defs"]),
+                all(g["uses_after_copy_back"].values()))]
+
+
+def record_word0(f, fr):
+    """The builder's stores to record word 0 ([rbx], rbx = rdi at entry): text, the values stored and
+    whether every return executes one."""
+    stores = []
+    for r in f.rows:
+        for i, op in enumerate(r.operands):
+            if fl.writes_operand(r, i, op) and op.mem.base == X.X86_REG_RBX and op.mem.index == 0 \
+                    and op.mem.disp == 0:
+                hits, bare = fr.reaching(r.address, fr.reg_defs("rbx"))
+                stores.append((r, ["%#x %s" % (h, text(f.by_va[h])) for h in hits] + (["entry"] if bare else [])))
+    rets = [r.address for r in f.rows if X.X86_GRP_RET in r.groups]
+    vas = {r.address for r, _ in stores}
+    immediate = [r for r, _ in stores if len(r.operands) == 2 and r.operands[1].type == X.X86_OP_IMM]
+    return {"stores": ["%#x %s; rbx <- %s" % (r.address, text(r), ", ".join(h)) for r, h in stores],
+            "values": sorted({r.operands[1].imm for r in immediate}),
+            "all_immediate": len(immediate) == len(stores) > 0,
+            "every_return_after_a_store": bool(rets) and all(not f.reachable(f.start, ret, vas) for ret in rets)}
+
+
+def word0_values(builder):
+    """Record word 0 values when every store is an immediate and every return follows one."""
+    w = builder["word0"]
+    return w["values"] if w["all_immediate"] and w["every_return_after_a_store"] else []
+
+
 def analyse_twin(image, blob, F, md_text):
     d = F - TWIN
     t = lambda va: int(twin_text("%#x" % va, d), 16)
@@ -477,6 +737,8 @@ def analyse_twin(image, blob, F, md_text):
                                                          and f.reachable(store, a, ())
                                                          and any(f.reachable(a, u, ()) for u in uses)})
     rec["facts"] = ["%#x %s" % (t(va), text(disasm(md_text, blob, image, t(va)))) for va, _ in TWIN_FACTS]
+    rec["flag_gaps"] = fl.flag_gaps(rows)
+    rec["guard"] = guard(f, fr, TWIN_FILL, store, t(TWIN_COPY_OUT), t(TWIN_COPY_BACK), uses)
     return rec
 
 
@@ -489,6 +751,8 @@ def builder_reaching(image, blob, B, loads):
     # Frame pointers at or below the copies that escape on a path to the loads.
     out["escapes"] = sorted({"%#x %s %#x" % e for e in fr.escapes if e[2] <= max(k for _, k, _ in loads)
                              and any(f.reachable(e[0], use, ()) for use, _, _ in loads)})
+    out["word0"] = record_word0(f, fr)
+    out["flag_gaps"] = fl.flag_gaps(rows)
     return out
 
 
@@ -557,14 +821,16 @@ def analyse(image, patches=None):
     slo, shi = image.fde(SPECIAL)
     smd, srows = fl.decode(bytes(blob[image.offset(slo):image.offset(slo) + shi - slo]), slo)
     rec["special_check"] = {"fde": ["%#x" % slo, "%#x" % shi], "instructions": len(srows),
-                            "memory_writes": sum(1 for r in srows for op in r.operands
-                                                 if op.type == X.X86_OP_MEM and op.access & capstone.CS_AC_WRITE),
+                            "memory_writes": sum(1 for r in srows for i, op in enumerate(r.operands)
+                                                 if fl.writes_operand(r, i, op)),
                             "calls": sum(1 for r in srows if X.X86_GRP_CALL in r.groups)}
     rec["facts"] = ["%#x %s" % (va, text(disasm(md_text, blob, image, va))) for va, _ in FACTS]
     rec["generic_prologue_and_tables_equal_pinned"] = prologue_of(rows) == PROLOGUE and tables_of(blob, image, rows) == tables
     rec["fill_escapes_between_store_and_uses"] = sorted({"%#x %s %#x" % (a, w, k) for a, w, k in fr.escapes
                                                          if FILL <= k < FILL + 0x288 and f.reachable(STORE, a, ())
                                                          and any(f.reachable(a, u, ()) for u in (0x23F2006, 0x23F2089, 0x23F20A4))})
+    rec["flag_gaps"] = fl.flag_gaps(rows)
+    rec["guard"] = guard(f, fr, FILL, STORE, COPY_OUT, COPY_BACK, USES)
     rec["twins"] = {"%#x" % F: analyse_twin(image, blob, F, md_text) for F in (TWIN, TWIN2)}
     rec["builders"] = {}
     for B in (BUILDER, TWIN_BUILDER, TWIN2_BUILDER):
@@ -631,7 +897,22 @@ def check(rec):
     for B, want_reaching in expect.items():
         got = dict(rec["builders"]["%#x" % B])
         want("builder %#x escapes" % B, got.pop("escapes") == escapes[B])
+        word0 = got.pop("word0")
+        got.pop("flag_gaps")
         want("builder %#x reaching" % B, got == want_reaching)
+        want("builder %#x record word 0" % B, word0["values"] == [1] and word0["all_immediate"]
+             and word0["every_return_after_a_store"] and len(word0["stores"]) == 1)
+    # Review finding 1: only the store path's marker reaches the copy back, settlement and the read.
+    bad += guard_problems(rec["guard"], FILL, STORE, COPY_OUT, COPY_BACK,
+                          word0_values(rec["builders"]["%#x" % BUILDER]), RECORDS)
+    for F, B in ((TWIN, TWIN_BUILDER), (TWIN2, TWIN2_BUILDER)):
+        d = F - TWIN
+        t = lambda va: int(twin_text("%#x" % va, d), 16)
+        bad += guard_problems(rec["twins"]["%#x" % F]["guard"], TWIN_FILL, t(TWIN_STORE), t(TWIN_COPY_OUT),
+                              t(TWIN_COPY_BACK), word0_values(rec["builders"]["%#x" % B]),
+                              [t(va) for va in TWIN_RECORDS], "twin %#x " % F)
+    want("capstone write-flag gaps", rec["flag_gaps"] == {"movq": 1, "movups": 34}
+         and all(rec["twins"]["%#x" % F]["flag_gaps"] == {"movups": 31} for F in (TWIN, TWIN2)))
     return bad
 
 
@@ -672,6 +953,7 @@ def main():
         except (ValueError, KeyError, StopIteration) as error:
             bad = ["error: %s" % str(error)[:80]]
         require(bad, "control not detected: " + label)
+        require(label not in MUST or MUST[label] in bad, "control misses its semantic check: " + label)
         controls.append({"patch": {"%#x" % k: "%02x->%02x" % (image.blob[image.offset(k)], v) for k, v in patch.items()},
                          "decodes": "%#x %s" % (at, patched), "label": label, "failed": bad})
     rec["controls"] = controls
@@ -692,6 +974,7 @@ def main():
         "0x421a520: %d instructions, %d memory writes, %d calls" % (
             rec["special_check"]["instructions"], rec["special_check"]["memory_writes"], rec["special_check"]["calls"]),
         "fill escapes between the marker store and its uses: %s" % ", ".join(rec["fill_escapes_between_store_and_uses"])]
+    lines += guard_lines(rec["guard"])
     for F, tw in rec["twins"].items():
         lines += ["twin %s..%s: %d instructions, %d blocks, jump tables %s; fill +0x284 writers: %s" % (
             F, tw["fde"][1], tw["instructions"], tw["blocks"], tw["tables"], ", ".join(tw["marker_writers"]))]
@@ -699,6 +982,7 @@ def main():
         lines += ["  fill +0x100 <- %s; fill +0x228 <- %s; builder edx %s" % (
             tw["fill_users"]["+0x100"][0].split(" <- ")[1], tw["fill_users"]["+0x228"][0].split(" <- ")[1],
             list(tw["record_edx"].values()))]
+        lines += ["  " + g for g in guard_lines(tw["guard"])]
     lines += ["builders: " + "; ".join("%s %s" % (B, {k: v for k, v in r.items() if k != "escapes"})
                                         for B, r in rec["builders"].items()),
               "%d + %d + %d instruction facts; controls %d/%d detected" % (
