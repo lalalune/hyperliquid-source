@@ -369,6 +369,37 @@ def test_exact_container_shapes():
     assert collection(obj) == [rec(5)] and obj["f28"] == 25
 
 
+def test_exact_documented_key_sets():
+    # Extra keys beside the documented object/element shapes
+    # refuse before the threshold store or any collection clear;
+    # a scan record past the total stays unread.
+    obj = make_obj(f28=100, f30=90)
+    obj["extra"] = 1
+    try:
+        set_threshold(obj, 50)
+    except ThresholdStoreError:
+        pass
+    else:
+        raise AssertionError("object extra key accepted")
+    assert obj["f30"] == 90
+    bad = make_element(0, 5)
+    bad["extra"] = 1
+    obj = make_obj(f28=50, f30=10, coll_size=1,
+                   coll_inline=[rec(3)], scan_inline=[(0, bad)],
+                   scan_extra=1)
+    try:
+        recompute(obj)
+    except ThresholdStoreError:
+        pass
+    else:
+        raise AssertionError("element extra key accepted")
+    assert obj["coll_size"] == 1 and obj["f28"] == 50
+    obj = make_obj(f28=50, f30=10, scan_inline=[(0, bad)],
+                   scan_extra=0)
+    recompute(obj)
+    assert obj["f28"] == SENTINEL
+
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
