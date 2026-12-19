@@ -1,0 +1,25 @@
+{
+ "windows": [
+  {
+   "id": "node115-fp-dexreg-cancel-assets-55ac680",
+   "start": "0x55ac680",
+   "end": "0x55aca11",
+   "probe": "probe",
+   "symbol": "cancel_assets"
+  }
+ ],
+ "negatives": [
+  [
+   "probe",
+   "--cfg len_in_arm"
+  ],
+  [
+   "probe",
+   "--cfg cancel_nounwind"
+  ],
+  [
+   "probe",
+   "--cfg sys_alloc"
+  ]
+ ]
+}

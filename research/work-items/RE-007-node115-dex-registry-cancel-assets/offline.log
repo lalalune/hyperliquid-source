@@ -1,0 +1,14 @@
+cwd research/work-items/RE-007-node115-dex-registry-cancel-assets
+$ python3 verify.py
+0x55ac680..0x55aca11 913 B: 844 raw equal, 80 relocation, 833 single-byte changes rejected
+PASS 1 windows, 913 B, 844 raw equal, 80 relocation
+exit 0
+
+$ python3 verify.py --rebuild
+rebuild reproduces bodies.bin and the relocation lists
+control --cfg len_in_arm: 0x55ac680 lengths [913] against 913, not qualified
+control --cfg cancel_nounwind: 0x55ac680 lengths [897] against 913, not qualified
+control --cfg sys_alloc: 0x55ac680 lengths [897] against 913, not qualified
+0x55ac680..0x55aca11 913 B: 844 raw equal, 80 relocation, 833 single-byte changes rejected
+PASS 1 windows, 913 B, 844 raw equal, 80 relocation
+exit 0
