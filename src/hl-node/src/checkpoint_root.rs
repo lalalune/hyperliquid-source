@@ -18,6 +18,7 @@ mod hil;
 mod hyperliquidity;
 mod initial_balance;
 mod locus;
+mod locus_msc;
 mod locus_uar;
 mod oh;
 mod perp_dexs;

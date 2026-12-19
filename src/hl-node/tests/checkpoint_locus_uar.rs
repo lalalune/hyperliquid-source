@@ -247,9 +247,11 @@ fn inconsistent_sets_leave_only_uar_unknown() {
             .collect();
         Node115RootReport::from_compact_exchange_with_allocations(&image, HEIGHT, &borrowed)
             .unwrap()
-            .to_string()
+            .missing_locus_children()
+            .map(|c| c.field)
+            .collect::<Vec<_>>()
     };
-    assert!(!baseline.contains("[0.7] uaR"));
+    assert!(!baseline.contains(&"uaR"));
     let mutate = |f: &dyn Fn(&mut BTreeMap<u64, Vec<u8>>)| {
         let mut changed = allocations.clone();
         f(&mut changed);
@@ -299,13 +301,15 @@ fn inconsistent_sets_leave_only_uar_unknown() {
         let report =
             Node115RootReport::from_compact_exchange_with_allocations(&image, HEIGHT, &borrowed)
                 .unwrap();
-        assert_eq!(
-            report.to_string(),
-            baseline
-                .replace("[0.8] blp", "[0.7] uaR [0.8] blp")
-                .replace("locus missing 9/16", "locus missing 10/16"),
-            "{name}"
-        );
+        // Exactly uaR joins the missing children, in native order.
+        let want: Vec<_> = report
+            .locus_children()
+            .map(|c| c.field)
+            .filter(|f| *f == "uaR" || baseline.contains(f))
+            .collect();
+        let missing: Vec<_> = report.missing_locus_children().map(|c| c.field).collect();
+        assert_eq!(missing, want, "{name}");
+        assert!(report.to_string().contains("[0.7] uaR"), "{name}");
     }
     // A duplicate Address key is rejected by the shared map reader.
     let mut changed = allocations.clone();
