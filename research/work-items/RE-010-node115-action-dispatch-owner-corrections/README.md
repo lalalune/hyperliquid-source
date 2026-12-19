@@ -48,16 +48,19 @@ Observations ([offline.log](offline.log), `setters` in [records.json](records.js
   apply function (45,860 / 44,573 / 44,573 bytes, unregistered). Each caller addresses first-party panic Locations in
   `l1/src/action/vote_global.rs`, `l1/src/dex_registry/clearinghouses.rs`, `l1/src/dex_registry/perp_dex.rs`,
   `l1/src/qtys/impl_ntl.rs`, `l1/src/qtys/impl_wei.rs` and `l1/src/spot_meta.rs`.
-- In address order the setters sit in two runs. Before each run is `vote_global short decimal` (0x28d8e40, 0x53a2ce0), after it
-  a vote_global payload decoder or serializer (0x28d9ba0, 0x53a45d0); all of these are registered for `action-wire`.
+- In address order the setters sit in two runs. When first recorded, before each run was `vote_global short decimal` (0x28d8e40,
+  0x53a2ce0) and after it a vote_global payload decoder or serializer (0x28d9ba0, 0x53a45d0), all registered for `action-wire`.
+  The 519-byte paired limit setters 0x28d9010, 0x53a3370 and 0x53a43c0 (the leads below) have since been registered for
+  `action-wire` too, so they are now the nearest registered neighbours; every neighbour is still `action-wire`.
 - None of the twelve, and none of their callers, is in the entry, group or private lists of
   [RE-010-node115-action-dispatch-scope](../RE-010-node115-action-dispatch-scope/README.md): dispatch never reaches them.
 
 Inference: they are helpers of the vote_global apply code. `l1/src/action/*` is an `action-wire` pattern in
 `research/components.json`, and the neighbours in the same codegen units are `action-wire` windows. The callers also inline
 dex-registry code, so `dex-registry` is the other candidate; `action-dispatch` has no support. Labels now begin with
-`vote_global PerpDex limit setter`; ids, bodies and evidence are unchanged. The unregistered 519-byte functions 0x28d9010,
-0x53a3370 and 0x53a43c0 in the same runs share the callers and are `action-wire` leads.
+`vote_global PerpDex limit setter`; ids, bodies and evidence are unchanged. The 519-byte functions 0x28d9010,
+0x53a3370 and 0x53a43c0 in the same runs share the callers and were `action-wire` leads; they are now registered for
+`action-wire` (0x28d9010 as an exact copy of 0x53a3370).
 
 Counts after this step: 29 raw-equal and 586 other relocation-qualified `action-dispatch` windows (see the third
 correction for the current numbers).

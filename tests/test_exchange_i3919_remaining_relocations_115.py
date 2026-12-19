@@ -146,7 +146,21 @@ class ExchangeRemainingRelocations115Tests(unittest.TestCase):
             ex = cov["components"]["exchange"]
             self.assertGreaterEqual(ex["windows"], 283)
             self.assertGreaterEqual(ex["raw_equal_windows"], 184)
-            self.assertEqual(ex["relocation_qualified_windows"], ex["windows"])
+            # Every Batch 1 and Batch 2 window is relocation-qualified. Other packets
+            # may register explicitly partial exchange windows (residual differences
+            # listed in their own evidence); those count in "windows" but are not
+            # this packet's claim, so they are named rather than counted as qualified.
+            unqualified = [
+                w for w in cov["windows"]
+                if w["component"] == "exchange" and not w["relocation_qualified"]
+            ]
+            self.assertFalse(
+                {w["id"] for w in unqualified} & (delta_ids | b1_ids),
+                "Batch 1 and Batch 2 windows must all be relocation-qualified",
+            )
+            for w in unqualified:
+                self.assertFalse(w["evidence"].startswith((BATCH1_REL, PACKET_REL)), w["id"])
+            self.assertEqual(ex["relocation_qualified_windows"], ex["windows"] - len(unqualified))
             self.assertGreaterEqual(ex["raw_equal_bytes"], 51426)
 
             # Post-merge idempotency: running rebuild against already-merged registry reproduces exact bytes

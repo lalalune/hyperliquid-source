@@ -15,9 +15,13 @@ schema and pinned-state checks:
 - GitHub issues/comments/PRs: none; gate effect: none
 - census counts: 2270 RE-009 progress rows, 143983 total rows, 0 naming 0x3c13960, 909 RE-009 work items, 25 RE-009/50 all-queue dirs and 55/94 files referencing 0x3c13960, 0 dedicated packets, 0 overlapping open PRs (#12044/#12045/#12052) and 0 overlap with merged PRs #12064/#12070/#12071 (#12070 changes shared registry evidence only, 0 FDE windows)
 - registered byte windows: 0 overlaps with 0x3c13960..0x3c154c1 across main registry and shards
-- repository evidence files: 13/13 SHA-256 and byte sizes match
+- repository evidence files: 11/11 live SHA-256 and byte sizes match; docs/PROGRESS.md and research/byte-windows.json
+  (regenerated on nearly every merge) are pinned as snapshots of census commit ade211cb0b, checked against that commit's
+  blobs when git history is present (all census counts then recomputed from the snapshot); the live docs/PROGRESS.md
+  must still have 0 rows naming 0x3c13960, exchange-state or state_export
 - extents.tsv and residual.tsv rows reconcile FDE size 7009 and body hash
-- artifact: pinned 134-byte Git LFS pointer; hydrated=false; target_execution_performed=false
+- artifact: pinned 134-byte Git LFS pointer at authoring; hydrated=false; target_execution_performed=false
+  (a checkout that fetched LFS holds the target ELF, accepted only at the pinned size and SHA-256)
 - target execution: not_run (execution_authorized=false)
 
 offline mutation/negative controls (unittest):

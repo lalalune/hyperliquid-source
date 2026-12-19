@@ -1,90 +1,45 @@
 $ python3 research/work-items/RE-010-node115-action-dispatch-owner-corrections/corrections.py --write
 0x2ba5930 853 B table 0x644d330 17 names: registerAsset setOracle insertMarginTable setFeeRecipient haltTrading setMarginTableIds setOpenInterestCaps setFundingMultipliers setMarginModes setDeployerFees setFeeScale setFundingInterestRates disableDex setPerpAnnotation migrateDexQuoteToken setFundingClamps hip3Star
-  referenced by: 0x279a260 (None), 0x2ba4330 (None), 0x2ba4e30 (action-wire), 0x2ba5930 (action-wire), 0x2ba5c90 (action-wire)
+  referenced by: 0x279a260 (foundation), 0x2ba4330 (None), 0x2ba4e30 (action-wire), 0x2ba5930 (action-wire), 0x2ba5c90 (action-wire)
 0x444f9b0 853 B table 0x648a7b8 17 names: registerAsset setOracle insertMarginTable setFeeRecipient haltTrading setMarginTableIds setOpenInterestCaps setFundingMultipliers setMarginModes setDeployerFees setFeeScale setFundingInterestRates disableDex setPerpAnnotation migrateDexQuoteToken setFundingClamps hip3Star
-  referenced by: 0x3760a20 (None), 0x444e060 (None), 0x444eb60 (action-wire), 0x444f660 (action-wire), 0x444f9b0 (action-wire)
+  referenced by: 0x3760a20 (foundation), 0x444e060 (None), 0x444eb60 (action-wire), 0x444f660 (action-wire), 0x444f9b0 (action-wire)
 0x2ba5c90 836 B table 0x644d330 17 names: registerAsset setOracle insertMarginTable setFeeRecipient haltTrading setMarginTableIds setOpenInterestCaps setFundingMultipliers setMarginModes setDeployerFees setFeeScale setFundingInterestRates disableDex setPerpAnnotation migrateDexQuoteToken setFundingClamps hip3Star
-  referenced by: 0x279a260 (None), 0x2ba4330 (None), 0x2ba4e30 (action-wire), 0x2ba5930 (action-wire), 0x2ba5c90 (action-wire)
+  referenced by: 0x279a260 (foundation), 0x2ba4330 (None), 0x2ba4e30 (action-wire), 0x2ba5930 (action-wire), 0x2ba5c90 (action-wire)
 0x444f660 836 B table 0x648a7b8 17 names: registerAsset setOracle insertMarginTable setFeeRecipient haltTrading setMarginTableIds setOpenInterestCaps setFundingMultipliers setMarginModes setDeployerFees setFeeScale setFundingInterestRates disableDex setPerpAnnotation migrateDexQuoteToken setFundingClamps hip3Star
-  referenced by: 0x3760a20 (None), 0x444e060 (None), 0x444eb60 (action-wire), 0x444f660 (action-wire), 0x444f9b0 (action-wire)
+  referenced by: 0x3760a20 (foundation), 0x444e060 (None), 0x444eb60 (action-wire), 0x444f660 (action-wire), 0x444f9b0 (action-wire)
 0x5471cb0 836 B table 0x64a9f20 17 names: registerAsset setOracle insertMarginTable setFeeRecipient haltTrading setMarginTableIds setOpenInterestCaps setFundingMultipliers setMarginModes setDeployerFees setFeeScale setFundingInterestRates disableDex setPerpAnnotation migrateDexQuoteToken setFundingClamps hip3Star
   referenced by: 0x54711b0 (action-wire), 0x5471cb0 (action-wire), 0x598b020 (None)
 0x28d9220 605 B callers: 0x28cd7a0 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x28d8e40 action-wire vote_global short decimal (0x28d8e40) | 0x28d9ba0 action-wire alt_trading_json_w2::votes::_::<impl serde_core::d
+  neighbours: 0x28d9010 action-wire exact copy of node115-aw-vote-limit-pair-53a3370 ( | 0x28d9ba0 action-wire alt_trading_json_w2::votes::_::<impl serde_core::d
 0x28d9480 605 B callers: 0x28cd7a0 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x28d8e40 action-wire vote_global short decimal (0x28d8e40) | 0x28d9ba0 action-wire alt_trading_json_w2::votes::_::<impl serde_core::d
+  neighbours: 0x28d9010 action-wire exact copy of node115-aw-vote-limit-pair-53a3370 ( | 0x28d9ba0 action-wire alt_trading_json_w2::votes::_::<impl serde_core::d
 0x28d96e0 605 B callers: 0x28cd7a0 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x28d8e40 action-wire vote_global short decimal (0x28d8e40) | 0x28d9ba0 action-wire alt_trading_json_w2::votes::_::<impl serde_core::d
+  neighbours: 0x28d9010 action-wire exact copy of node115-aw-vote-limit-pair-53a3370 ( | 0x28d9ba0 action-wire alt_trading_json_w2::votes::_::<impl serde_core::d
 0x28d9940 605 B callers: 0x28cd7a0 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x28d8e40 action-wire vote_global short decimal (0x28d8e40) | 0x28d9ba0 action-wire alt_trading_json_w2::votes::_::<impl serde_core::d
+  neighbours: 0x28d9010 action-wire exact copy of node115-aw-vote-limit-pair-53a3370 ( | 0x28d9ba0 action-wire alt_trading_json_w2::votes::_::<impl serde_core::d
 0x53a2eb0 605 B callers: 0x538cd30 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x53a2ce0 action-wire vote_global short decimal (0x53a2ce0) | 0x53a45d0 action-wire Direct Action payload serializer (n_serialize..vot
+  neighbours: 0x53a2ce0 action-wire vote_global short decimal (0x53a2ce0) | 0x53a3370 action-wire vote_global PerpDex paired limit setter
 0x53a3110 605 B callers: 0x538cd30 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x53a2ce0 action-wire vote_global short decimal (0x53a2ce0) | 0x53a45d0 action-wire Direct Action payload serializer (n_serialize..vot
+  neighbours: 0x53a2ce0 action-wire vote_global short decimal (0x53a2ce0) | 0x53a3370 action-wire vote_global PerpDex paired limit setter
 0x53a3580 605 B callers: 0x538cd30 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x53a2ce0 action-wire vote_global short decimal (0x53a2ce0) | 0x53a45d0 action-wire Direct Action payload serializer (n_serialize..vot
+  neighbours: 0x53a3370 action-wire vote_global PerpDex paired limit setter | 0x53a43c0 action-wire vote_global PerpDex paired limit setter
 0x53a37e0 605 B callers: 0x5397b50 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x53a2ce0 action-wire vote_global short decimal (0x53a2ce0) | 0x53a45d0 action-wire Direct Action payload serializer (n_serialize..vot
+  neighbours: 0x53a3370 action-wire vote_global PerpDex paired limit setter | 0x53a43c0 action-wire vote_global PerpDex paired limit setter
 0x53a3a40 605 B callers: 0x538cd30 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x53a2ce0 action-wire vote_global short decimal (0x53a2ce0) | 0x53a45d0 action-wire Direct Action payload serializer (n_serialize..vot
+  neighbours: 0x53a3370 action-wire vote_global PerpDex paired limit setter | 0x53a43c0 action-wire vote_global PerpDex paired limit setter
 0x53a3ca0 605 B callers: 0x5397b50 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x53a2ce0 action-wire vote_global short decimal (0x53a2ce0) | 0x53a45d0 action-wire Direct Action payload serializer (n_serialize..vot
+  neighbours: 0x53a3370 action-wire vote_global PerpDex paired limit setter | 0x53a43c0 action-wire vote_global PerpDex paired limit setter
 0x53a3f00 605 B callers: 0x5397b50 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x53a2ce0 action-wire vote_global short decimal (0x53a2ce0) | 0x53a45d0 action-wire Direct Action payload serializer (n_serialize..vot
+  neighbours: 0x53a3370 action-wire vote_global PerpDex paired limit setter | 0x53a43c0 action-wire vote_global PerpDex paired limit setter
 0x53a4160 605 B callers: 0x5397b50 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x53a2ce0 action-wire vote_global short decimal (0x53a2ce0) | 0x53a45d0 action-wire Direct Action payload serializer (n_serialize..vot
-0x5345600 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b9c710 (None)
-0x5346320 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b8d520 (None)
-0x5346940 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b85400 (None)
-0x5346ee0 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b73f30 (None)
-0x5347370 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b7d530 (None)
-0x5347860 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b96100 (None)
-0x5347ce0 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b73840 (None)
-0x53482d0 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b77870 (None)
+  neighbours: 0x53a3370 action-wire vote_global PerpDex paired limit setter | 0x53a43c0 action-wire vote_global PerpDex paired limit setter
+0x5345600 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b9c710 (dep:rust-alloc)
+0x5346320 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b8d520 (dep:rust-alloc)
+0x5346940 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b85400 (dep:rust-alloc)
+0x5346ee0 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b73f30 (dep:rust-alloc)
+0x5347370 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b7d530 (dep:rust-alloc)
+0x5347860 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b96100 (dep:rust-alloc)
+0x5347ce0 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b73840 (dep:rust-alloc)
+0x53482d0 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b77870 (dep:rust-alloc)
 0x53e8770 627 B insertion_sort_shift_left for 16-byte enum key with offset 1; first-party Locations: 0; callees: 
 wrote research/work-items/RE-010-node115-action-dispatch-owner-corrections/records.json
-$ python3 research/work-items/RE-010-node115-action-dispatch-owner-corrections/corrections.py
-0x2ba5930 853 B table 0x644d330 17 names: registerAsset setOracle insertMarginTable setFeeRecipient haltTrading setMarginTableIds setOpenInterestCaps setFundingMultipliers setMarginModes setDeployerFees setFeeScale setFundingInterestRates disableDex setPerpAnnotation migrateDexQuoteToken setFundingClamps hip3Star
-  referenced by: 0x279a260 (None), 0x2ba4330 (None), 0x2ba4e30 (action-wire), 0x2ba5930 (action-wire), 0x2ba5c90 (action-wire)
-0x444f9b0 853 B table 0x648a7b8 17 names: registerAsset setOracle insertMarginTable setFeeRecipient haltTrading setMarginTableIds setOpenInterestCaps setFundingMultipliers setMarginModes setDeployerFees setFeeScale setFundingInterestRates disableDex setPerpAnnotation migrateDexQuoteToken setFundingClamps hip3Star
-  referenced by: 0x3760a20 (None), 0x444e060 (None), 0x444eb60 (action-wire), 0x444f660 (action-wire), 0x444f9b0 (action-wire)
-0x2ba5c90 836 B table 0x644d330 17 names: registerAsset setOracle insertMarginTable setFeeRecipient haltTrading setMarginTableIds setOpenInterestCaps setFundingMultipliers setMarginModes setDeployerFees setFeeScale setFundingInterestRates disableDex setPerpAnnotation migrateDexQuoteToken setFundingClamps hip3Star
-  referenced by: 0x279a260 (None), 0x2ba4330 (None), 0x2ba4e30 (action-wire), 0x2ba5930 (action-wire), 0x2ba5c90 (action-wire)
-0x444f660 836 B table 0x648a7b8 17 names: registerAsset setOracle insertMarginTable setFeeRecipient haltTrading setMarginTableIds setOpenInterestCaps setFundingMultipliers setMarginModes setDeployerFees setFeeScale setFundingInterestRates disableDex setPerpAnnotation migrateDexQuoteToken setFundingClamps hip3Star
-  referenced by: 0x3760a20 (None), 0x444e060 (None), 0x444eb60 (action-wire), 0x444f660 (action-wire), 0x444f9b0 (action-wire)
-0x5471cb0 836 B table 0x64a9f20 17 names: registerAsset setOracle insertMarginTable setFeeRecipient haltTrading setMarginTableIds setOpenInterestCaps setFundingMultipliers setMarginModes setDeployerFees setFeeScale setFundingInterestRates disableDex setPerpAnnotation migrateDexQuoteToken setFundingClamps hip3Star
-  referenced by: 0x54711b0 (action-wire), 0x5471cb0 (action-wire), 0x598b020 (None)
-0x28d9220 605 B callers: 0x28cd7a0 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x28d8e40 action-wire vote_global short decimal (0x28d8e40) | 0x28d9ba0 action-wire alt_trading_json_w2::votes::_::<impl serde_core::d
-0x28d9480 605 B callers: 0x28cd7a0 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x28d8e40 action-wire vote_global short decimal (0x28d8e40) | 0x28d9ba0 action-wire alt_trading_json_w2::votes::_::<impl serde_core::d
-0x28d96e0 605 B callers: 0x28cd7a0 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x28d8e40 action-wire vote_global short decimal (0x28d8e40) | 0x28d9ba0 action-wire alt_trading_json_w2::votes::_::<impl serde_core::d
-0x28d9940 605 B callers: 0x28cd7a0 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x28d8e40 action-wire vote_global short decimal (0x28d8e40) | 0x28d9ba0 action-wire alt_trading_json_w2::votes::_::<impl serde_core::d
-0x53a2eb0 605 B callers: 0x538cd30 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x53a2ce0 action-wire vote_global short decimal (0x53a2ce0) | 0x53a45d0 action-wire Direct Action payload serializer (n_serialize..vot
-0x53a3110 605 B callers: 0x538cd30 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x53a2ce0 action-wire vote_global short decimal (0x53a2ce0) | 0x53a45d0 action-wire Direct Action payload serializer (n_serialize..vot
-0x53a3580 605 B callers: 0x538cd30 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x53a2ce0 action-wire vote_global short decimal (0x53a2ce0) | 0x53a45d0 action-wire Direct Action payload serializer (n_serialize..vot
-0x53a37e0 605 B callers: 0x5397b50 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x53a2ce0 action-wire vote_global short decimal (0x53a2ce0) | 0x53a45d0 action-wire Direct Action payload serializer (n_serialize..vot
-0x53a3a40 605 B callers: 0x538cd30 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x53a2ce0 action-wire vote_global short decimal (0x53a2ce0) | 0x53a45d0 action-wire Direct Action payload serializer (n_serialize..vot
-0x53a3ca0 605 B callers: 0x5397b50 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x53a2ce0 action-wire vote_global short decimal (0x53a2ce0) | 0x53a45d0 action-wire Direct Action payload serializer (n_serialize..vot
-0x53a3f00 605 B callers: 0x5397b50 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x53a2ce0 action-wire vote_global short decimal (0x53a2ce0) | 0x53a45d0 action-wire Direct Action payload serializer (n_serialize..vot
-0x53a4160 605 B callers: 0x5397b50 (l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/qtys/impl_ntl.rs l1/src/qtys/impl_wei.rs l1/src/spot_meta.rs)
-  neighbours: 0x53a2ce0 action-wire vote_global short decimal (0x53a2ce0) | 0x53a45d0 action-wire Direct Action payload serializer (n_serialize..vot
-0x5345600 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b9c710 (None)
-0x5346320 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b8d520 (None)
-0x5346940 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b85400 (None)
-0x5346ee0 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b73f30 (None)
-0x5347370 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b7d530 (None)
-0x5347860 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b96100 (None)
-0x5347ce0 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b73840 (None)
-0x53482d0 244 B BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk b; first-party Locations: 0; callees: 0x51d15f0 (dep:rust-alloc), 0x53e8770 (dep:rust-core), 0x5b77870 (None)
-0x53e8770 627 B insertion_sort_shift_left for 16-byte enum key with offset 1; first-party Locations: 0; callees: 
-records.json matches the target

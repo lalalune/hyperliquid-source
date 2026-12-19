@@ -38,7 +38,10 @@ relocation record says:
 
 No field fails its kind check. Independently of the target field, a call whose record names a symbol was
 predicted where the evidence row of a registered window names the same demangled symbol (crate hashes
-removed). 24 calls in the placed windows were predicted this way and all 24 agree with #115; 906 fields
+removed). c++filt also drops the instantiating crate of a v0 symbol (`..._4node`, `..._5model`), so a copy
+of a generic monomorphised in another crate is a different function and does not count as a prediction
+(RE-004-fees-tracker-drop later recorded the `model` copies 0x39094e0 and 0x3935f50 of two btree helpers
+whose `node` copies, 0x2447f90 and 0x246e3a0, are what 0x2702800 calls). 24 calls in the placed windows were predicted this way and all 24 agree with #115; 906 fields
 had no such prediction.
 
 The 4 windows left out (0x2cf04a0, 0x542bfd0, 0x542c290, 0x542efe0) each have a call whose symbol names a
