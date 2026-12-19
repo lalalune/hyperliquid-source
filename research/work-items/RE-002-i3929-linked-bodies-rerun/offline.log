@@ -190,3 +190,118 @@ thin-lto dependency windows consistent 10846 -> 10803 first-party windows consis
    own/large consistent 18 -> 17 bytes 4530 -> 4486
 ## Chain Display string extents (release)
 bounds 13342; 0x270950 5, 0x270955 7, 0x27095c 7, 0x270963 9
+
+## relocation-aware data (resolve.py data=relocs), builds of origin/main 5de5e7f0fb (src tree ecde6d0762), rustc 1.95.0, offline, locked
+665d1e2843593e3074d970dffda96319a8ab8e2c1a97af9ac3e6ffa104e5f395  build: work/rel/release/hl-node
+ead41a1bac62025eedfd5c95bb34f76ef85e3dba718ff1382b9ab57027587f97  build: work/thin/release/hl-node
+## rerun.py --controls work/rel/release/hl-node
+control original resolution: 2183 lost (expected > 0 on a build that links C++)
+control patched self-match: 20757 bodies, 0 lost
+control flip fdeless symbol 0x10633a0: 217 lost, 217 expected, ok
+control flip inside host 0xb8c990: 3 lost, 3 expected, ok
+control flip byte 4 of .rodata 0x101835 b'basic_st' (297 direct referrers), full constants: 2305 lost, 2305 expected, ok
+control flip byte 4 of .rodata 0x101835 b'basic_st' (297 direct referrers), prefix constants: 0 lost, 0 expected, ok
+control flip object byte 0x1069e40 (object 0x1069e40), relocs data: 484 lost, 484 expected, ok
+control flip object byte 0x1069e40 (object 0x1069e40), section data: 0 lost, 0 expected, ok
+control redirect slot 0x1069e58 (object 0x1069e40) 0xfa0670 -> 0xfa0690, relocs data: 484 lost, 484 expected, ok
+control redirect slot 0x1069e58 (object 0x1069e40) 0xfa0670 -> 0xfa0690, section data: 0 lost, 0 expected, ok
+## rerun.py --section-data --run (not written)
+345 recorded first-party body placements replayed on #115
+release first-party now {'functions': 2702, 'bytes': 2075795, 'masked': 175, 'masked_bytes': 63014, 'consistent': 15, 'consistent_bytes': 4493}
+release first-party in original packet {'functions': 1451, 'bytes': 1179928, 'masked': 19, 'masked_bytes': 5836, 'consistent': 4, 'consistent_bytes': 2403}
+release with references corresponding: gained ['_ZN12node115_base4time11unix_millisE', '_ZN237_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventId$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN248_$LT$node115_alt_trading_action_deserialize..out
+release registered first-party windows reached {'masked': 628, 'consistent': 31} of 23427
+thin-lto first-party now {'functions': 2370, 'bytes': 2155817, 'masked': 153, 'masked_bytes': 63396, 'consistent': 16, 'consistent_bytes': 4268}
+thin-lto first-party in original packet {'functions': 1325, 'bytes': 1204124, 'masked': 29, 'masked_bytes': 7508, 'consistent': 8, 'consistent_bytes': 2608}
+thin-lto with references corresponding: gained ['_ZN237_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventId$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN248_$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..D
+thin-lto registered first-party windows reached {'masked': 2320, 'consistent': 412} of 23427
+## rerun.py --run (written to records.json)
+345 recorded first-party body placements replayed on #115
+release first-party now {'functions': 2702, 'bytes': 2075795, 'masked': 175, 'masked_bytes': 63014, 'consistent': 15, 'consistent_bytes': 4493}
+release first-party in original packet {'functions': 1451, 'bytes': 1179928, 'masked': 19, 'masked_bytes': 5836, 'consistent': 4, 'consistent_bytes': 2403}
+release with references corresponding: gained ['_ZN12node115_base4time11unix_millisE', '_ZN237_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventId$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN248_$LT$node115_alt_trading_action_deserialize..out
+release registered first-party windows reached {'masked': 628, 'consistent': 31} of 23427
+thin-lto first-party now {'functions': 2370, 'bytes': 2155817, 'masked': 153, 'masked_bytes': 63396, 'consistent': 16, 'consistent_bytes': 4268}
+thin-lto first-party in original packet {'functions': 1325, 'bytes': 1204124, 'masked': 29, 'masked_bytes': 7508, 'consistent': 8, 'consistent_bytes': 2608}
+thin-lto with references corresponding: gained ['_ZN237_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventId$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN248_$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..D
+thin-lto registered first-party windows reached {'masked': 2320, 'consistent': 412} of 23427
+## section-only vs relocation-aware data, same builds and registry
+release dependency windows consistent 10084 -> 9160 first-party windows consistent 31 -> 31
+   library/large consistent 4060 -> 3520 bytes 1314537 -> 1063347
+   library/small consistent 836 -> 767 bytes 13517 -> 11902
+   native/large consistent 2886 -> 2760 bytes 1396050 -> 1336115
+   native/small consistent 938 -> 926 bytes 12712 -> 12520
+thin-lto dependency windows consistent 10807 -> 9899 first-party windows consistent 412 -> 412
+   library/large consistent 4230 -> 3701 bytes 1401974 -> 1142941
+   library/small consistent 1143 -> 1079 bytes 20965 -> 19453
+   native/large consistent 2898 -> 2769 bytes 1404960 -> 1339948
+   native/small consistent 939 -> 927 bytes 12736 -> 12544
+## section-only data: cc5c7fb130 builds vs 5de5e7f0fb builds (source change alone)
+release dependency windows consistent 10081 -> 10084 first-party windows consistent 31 -> 31
+   library/large consistent 4055 -> 4060 bytes 1313434 -> 1314537
+   library/small consistent 836 -> 836 bytes 13511 -> 13517
+   native/large consistent 2887 -> 2886 bytes 1396100 -> 1396050
+   first-party _ZN38node115_alt_trading_action_deserialize5types1_115_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..OidOr None -> []
+thin-lto dependency windows consistent 10803 -> 10807 first-party windows consistent 413 -> 412
+   library/large consistent 4223 -> 4230 bytes 1400476 -> 1401974
+   library/small consistent 1141 -> 1143 bytes 20924 -> 20965
+   own/large consistent 17 -> 16 bytes 4486 -> 4268
+   first-party _ZN38node115_alt_trading_action_deserialize5types1_115_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..OidOr None -> []
+   first-party _ZN7hl_node6agents1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node..agents..NamedAgent$GT$9serializeE [] -> None
+## why_removed.py work/rel/release/hl-node
+pairs kept by section rule, removed by relocation rule: 23703
+18307 slot: .rodata constant differs
+     ('0x859dc0', '0x5fcc600', (b'ZN7rocksdb12ShardedCacheINS_9lru_cache13LRUCacheShardEED4EvEUlPS2_E_\x00\x00', b'*ZN7rocksdb12_GLOBAL__N_1L19RegisterBuiltinEnvsERNS_13ObjectLibraryERK'))
+     ('0x859dc0', '0x5fd5400', (b'ZN7rocksdb12ShardedCacheINS_9lru_cache13LRUCacheShardEED4EvEUlPS2_E_\x00\x00', b'*N7rocksdb12_GLOBAL__N_1L21env_wrapper_type_infoMUlRKNS_13ConfigOption'))
+     ('0x859dc0', '0x61f9c00', (b'ZN7rocksdb12ShardedCacheINS_9lru_cache13LRUCacheShardEED4EvEUlPS2_E_\x00\x00', b'*N7rocksdbL31on_deletion_collector_type_infoMUlRKNS_13ConfigOptionsERK'))
+     ('0x859dc0', '0x6200a00', (b'ZN7rocksdb12ShardedCacheINS_9lru_cache13LRUCacheShardEED4EvEUlPS2_E_\x00\x00', b'*Z18RegisterTtlObjectsEUlRKNSt7__cxx1112basic_stringIcSt11char_traitsI'))
+     ('0x859dc0', '0x607d010', (b'ZN7rocksdb12ShardedCacheINS_9lru_cache13LRUCacheShardEED4EvEUlPS2_E_\x00\x00', b'*N7rocksdbL28cf_mutable_options_type_infoMUlRKNS_13ConfigOptionsERKNSt'))
+     ('0x859dc0', '0x607d210', (b'ZN7rocksdb12ShardedCacheINS_9lru_cache13LRUCacheShardEED4EvEUlPS2_E_\x00\x00', b'ZN7rocksdb14OptionTypeInfo14AsCustomRawPtrIKNS_10ComparatorEEES0_iNS_2'))
+2123 slot: function not a surviving pair
+     ('0x3eed10', '0x46e7e10', ('0x3eed30', '0x46ec000'))
+     ('0x3eed10', '0x4779220', ('0x3eed30', '0x4779240'))
+     ('0x3eed10', '0x50ed220', ('0x3eed30', '0x50efea0'))
+     ('0x3eed10', '0x474c630', ('0x3eed30', '0x474c650'))
+     ('0x3eed10', '0x17aaca0', ('0x3eed30', '0x17aad70'))
+     ('0x3eed10', '0x150bab0', ('0x3eed30', '0x150c570'))
+1197 layout: slot offsets differ
+     ('0x3eed10', '0x2e6cc00', ('0x1066030', '0x6457020', 48))
+     ('0x3eed10', '0x50ed200', ('0x1066030', '0x64a0cc0', 48))
+     ('0x3eed10', '0x168a810', ('0x1066030', '0x64080c0', 48))
+     ('0x3eed10', '0x168aa10', ('0x1066030', '0x64078f8', 48))
+     ('0x3eed10', '0x4767420', ('0x1066030', '0x6496410', 48))
+     ('0x3eed10', '0x50ed240', ('0x1066030', '0x64a1dc8', 48))
+868 nested slot: .rodata constant differs
+     ('0x8741d0', '0x620dcc0', (b'N7rocksdb12SnapshotImplE\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00', b'N6snappy15ByteArraySourceE\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x0
+     ('0x8741d0', '0x620dd10', (b'N7rocksdb12SnapshotImplE\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00', b'N6snappy22UncheckedByteArraySinkE\x00\x00\x00\x0c\r\x89\x05\x1d\r\x89\x05\x1c\x0c
+     ('0x8a8b70', '0x5dc9090', (b'N7rocksdb20NullCompactionPickerE\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00', b'N7rocksdb20FIFOCompactionPickerE\x00\x00\
+     ('0x8a8b70', '0x5dc2430', (b'N7rocksdb20NullCompactionPickerE\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00', b'N7rocksdb25UniversalCompactionPickerE\x00
+     ('0x8a8b70', '0x5dbd7c0', (b'N7rocksdb20NullCompactionPickerE\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00', b'N7rocksdb21LevelCompactionPickerE\x00\x00
+     ('0x8a8b90', '0x5dc90b0', (b'N7rocksdb20NullCompactionPickerE\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00', b'N7rocksdb20FIFOCompactionPickerE\x00\x00\
+704 layout: bytes outside slots differ
+     ('0x3eed10', '0x5cff810', ('0x1066030', '0x64c7128', 48))
+     ('0x3eed10', '0x5cace30', ('0x1066030', '0x64c2de8', 48))
+     ('0x3eed10', '0x5cad230', ('0x1066030', '0x64c2ec0', 48))
+     ('0x3eed10', '0x5cd6850', ('0x1066030', '0x64c50e8', 48))
+     ('0x3eed10', '0x5cad070', ('0x1066030', '0x64c2e60', 48))
+     ('0x3eed10', '0x57d68a0', ('0x1066030', '0x64b0b28', 48))
+372 indirect: a callee or other reference was removed
+132 slot: symbol differs
+     ('0x85a080', '0x5daf780', ('_ZTVN10__cxxabiv117__class_type_infoE', '_ZTVN10__cxxabiv119__pointer_type_infoE'))
+     ('0x85a080', '0x6201000', ('_ZTVN10__cxxabiv117__class_type_infoE', '_ZTVN10__cxxabiv119__pointer_type_infoE'))
+     ('0x85a080', '0x5ffc190', ('_ZTVN10__cxxabiv117__class_type_infoE', '_ZTVN10__cxxabiv119__pointer_type_infoE'))
+     ('0x85a080', '0x5ffc150', ('_ZTVN10__cxxabiv117__class_type_infoE', '_ZTVN10__cxxabiv119__pointer_type_infoE'))
+     ('0x861810', '0x5daf780', ('_ZTVN10__cxxabiv117__class_type_infoE', '_ZTVN10__cxxabiv119__pointer_type_infoE'))
+     ('0x861810', '0x6201000', ('_ZTVN10__cxxabiv117__class_type_infoE', '_ZTVN10__cxxabiv119__pointer_type_infoE'))
+## object_stats.py work/rel/release/hl-node
+surviving pairs 103932 operand kinds {'data .rodata': 10528, 'import': 125820, 'function': 21063, 'object': 9693, 'inside': 1257, 'fdeless': 1, 'data .bss': 30751}
+first-party operand kinds {'data .rodata': 75, 'import': 8, 'function': 5}
+distinct object pairs compared and corresponding 356 first-party 0 bytes 14968
+relocation slots inside them by destination kind {'function': 981, 'symbol': 257, 'data .rodata': 233, 'object': 116}
+## object_stats.py work/thin/release/hl-node
+surviving pairs 118718 operand kinds {'import': 126553, 'data .rodata': 23436, 'function': 23988, 'object': 9752, 'data .bss': 30762, 'inside': 1299, 'fdeless': 1}
+first-party operand kinds {'data .rodata': 72, 'function': 5, 'import': 4, 'object': 2}
+distinct object pairs compared and corresponding 395 first-party 2 bytes 18152
+relocation slots inside them by destination kind {'symbol': 257, 'data .rodata': 434, 'object': 120, 'function': 1108}
+  first-party object 0x10651f0 -> 0x6403308 extent 104 section .data.rel.ro slots [(0, '0x10e960', '0x46a9fb'), (8, '0x10e962', '0x46a9fd'), (16, '0x10e965', '0x46aa00'), (24, '0x10e968', '0x46aa03'), (32, '0xe3684', '0x459fb4'), (40, '0x10
+  first-party object 0x10697d8 -> 0x6403308 extent 104 section .data.rel.ro slots [(0, '0x116002', '0x46a9fb'), (8, '0x116004', '0x46a9fd'), (16, '0x116007', '0x46aa00'), (24, '0x11600a', '0x46aa03'), (32, '0xe3684', '0x459fb4'), (40, '0x11
