@@ -112,3 +112,14 @@ rows 90 bytes 160604
 7 keep drop glue of a first-party type
 25 keep first-party function rebuild per label
 9 open owners table names another component by type or claim
+
+$ python3 inventory.py --write   (rerun 2026-12-18 on main 0d3bec25ac plus a fresh local make catalogue)
+{"functions": 759, "bytes": 1054166, "compared": 730, "raw_equal": 330, "normalized_only": 400, "compared_bytes": 941071}
+inventory.tsv diff vs the first registration: + 0x5b07530 A registered, + 0x5b07650 A registered; no other row changed
+$ python3 research/work-items/RE-008-i3928-staking-function-inventory-115/owner_review.py
+rows 92 bytes 161149
+8 keep copy rule: registered under the owner of its own callers
+43 keep derive-generated serde impl/visitor of a first-party type
+7 keep drop glue of a first-party type
+25 keep first-party function rebuild per label
+9 open owners table names another component by type or claim

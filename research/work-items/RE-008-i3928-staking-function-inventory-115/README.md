@@ -36,15 +36,15 @@ Locations of other crates and would otherwise not be counted at all.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 732 | 1,009,409 | 728 (330 raw-equal), 940,526 B |
+| A registered | 734 | 1,009,954 | 730 (330 raw-equal), 941,071 B |
 | B own-location | 1 | 3,409 | 0 |
 | M mapped-closure | 8 | 22,418 | 0 |
 | C private callee | 16 | 18,385 | 0 |
-| **Counted** | **757** | **1,053,621** | **728** |
+| **Counted** | **759** | **1,054,166** | **730** |
 | library, only staking callers | 6 | 49,379 | not counted |
 | open | 2 | 2,483 | not counted |
 
-`total_function_windows` for staking is 757. The B row is the jailing body `0x3c3c260` (`jailing.rs`). The
+`total_function_windows` for staking is 759 (757 at first registration; the two pretty JSON serializers `0x5b07530` and `0x5b07650`, registered as staking in 645fefd82b, joined set A on the rerun of 2026-12-18). The B row is the jailing body `0x3c3c260` (`jailing.rs`). The
 M rows are `0x2c68bb0`, `0x3c36ba0`, `0x3c374e0`, `0x3c37ae0`, `0x3c3ae00`, `0x3c3b2b0`, `0x3c3d480` and
 `0x422abf0`. 4 A windows (68,883 B) are registered extents without a compared body: the CStaking map visitors
 `0x182ac30`, `0x2fb0a00` and `0x1d793e0`, and the vote-lock extension `0x4221ca0`.
@@ -71,14 +71,14 @@ All commands and outputs are in [offline.log](offline.log).
 
 ## Owner review of set A rows with a non-staking owners-table owner
 
-`owner_review.py` writes `owner-review.tsv`. It covers the 90 set A rows (160,604 B)
+`owner_review.py` writes `owner-review.tsv`. It covers the 92 set A rows (161,149 B)
 whose RE-001 owners-table owner is not `component:staking`. For each row it follows copy
 and twin links to the window whose compiled body is reused, and reads the compiled symbol
 from the evidence record of that window. Output (see `offline.log`):
 
 | decision | rows | basis |
 |---|---:|---|
-| keep | 41 | the compiled symbol is a derive-generated `impl Serialize` or a `Deserialize` visitor of a first-party type (CStaking, EpochState, ValidatorState, UserDelegation, Proposal, NodeIp, RetiredSigner, EpochVote replies, StakingLink) |
+| keep | 43 | the compiled symbol is a derive-generated `impl Serialize` or a `Deserialize` visitor of a first-party type (CStaking, EpochState, ValidatorState, UserDelegation, Proposal, NodeIp, RetiredSigner, Delegations, EpochVote replies, StakingLink) |
 | keep | 25 | first-party function rebuild per its label; the owners-table owner is a lead from inlined library Locations or from callers |
 | keep | 8 | copy registered under the owner of its own callers (the copy rule) |
 | keep | 7 | drop glue of a first-party type (CStaking, L1Map into-iter, L1Set) |
@@ -86,9 +86,9 @@ from the evidence record of that window. Output (see `offline.log`):
 
 Observation: on these rows the `crate:serde_json`, `crate:rmp_serde`, `crate:serde_core`
 and `sysroot:*` owners-table leads come from library Locations inlined into first-party
-derive code, or from caller rules. None of the 90 compiled symbols is an upstream crate
+derive code, or from caller rules. None of the 92 compiled symbols is an upstream crate
 function. Inference: under the dependency-tag rule none of these rows needs a `dependency`
-tag, so this review changes no registry entry and leaves `total_function_windows` at 757.
+tag, so this review changes no registry entry and leaves `total_function_windows` at 759.
 Unknown: the owner of the 9 open rows, which needs the action-wire, bridge and
 serialization leads to settle the types.
 
