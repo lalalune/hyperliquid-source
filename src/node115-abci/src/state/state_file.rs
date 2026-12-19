@@ -152,8 +152,15 @@ pub enum StateFileError {
     },
     /// The root is not a map or an array.
     NotAState,
-    /// The value of a record is not a map or an array.
-    NotARecord { record: &'static str },
+    /// serde `invalid_type`: a value of another type where `expected` is
+    /// read. A record value that is not a map, an array or a bin reports
+    /// its own struct; a nonempty bin reports its first byte as an integer
+    /// against the type of the record's first field
+    /// (`RE-012-i11358-state-file-exchange-forms`).
+    InvalidType {
+        expected: &'static str,
+        unexpected: Unexpected,
+    },
     Duplicate {
         record: &'static str,
         field: &'static str,
@@ -185,7 +192,10 @@ impl std::fmt::Display for StateFileError {
             } => f.write_str(text),
             Self::Decoder { words, .. } => write!(f, "decoder error {words:x?}"),
             Self::NotAState => f.write_str("invalid type, expected struct AbciStateDe"),
-            Self::NotARecord { record } => write!(f, "invalid type, expected struct {record}"),
+            Self::InvalidType {
+                expected,
+                unexpected,
+            } => write!(f, "invalid type: {unexpected}, expected {expected}"),
             Self::Duplicate { field, .. } => write!(f, "duplicate field `{field}`"),
             Self::Missing { field, .. } => write!(f, "missing field `{field}`"),
             Self::InvalidLength {
@@ -205,6 +215,83 @@ impl std::fmt::Display for StateFileError {
 }
 
 impl std::error::Error for StateFileError {}
+
+/// The serde `Unexpected` values the #115 record readers 0x32caf70 (Exchange)
+/// and 0x332c430 (Locus) report, as interpreted in
+/// `RE-012-i11358-state-file-exchange-forms`. The display text follows serde's
+/// `Unexpected` formatting (inferred; the formatter was not interpreted).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum Unexpected {
+    Bool(bool),
+    Unsigned(u64),
+    Signed(i64),
+    /// IEEE-754 bits of the f64 the visitor receives (a float 32 widened).
+    Float(u64),
+    Str(String),
+    Unit,
+    /// Any extension value: only its marker and length are read.
+    NewtypeStruct,
+}
+
+impl std::fmt::Display for Unexpected {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Bool(b) => write!(f, "boolean `{b}`"),
+            Self::Unsigned(n) => write!(f, "integer `{n}`"),
+            Self::Signed(n) => write!(f, "integer `{n}`"),
+            Self::Float(bits) => {
+                let value = f64::from_bits(*bits);
+                let text = value.to_string();
+                let point = !value.is_finite() || text.contains(['.', 'e', 'E']);
+                write!(
+                    f,
+                    "floating point `{text}{}`",
+                    if point { "" } else { ".0" }
+                )
+            }
+            Self::Str(text) => write!(f, "string {text:?}"),
+            Self::Unit => f.write_str("unit value"),
+            Self::NewtypeStruct => f.write_str("newtype struct"),
+        }
+    }
+}
+
+impl Unexpected {
+    fn scalar(value: CheckpointScalar) -> Self {
+        use CheckpointScalar as S;
+        match value {
+            S::Null => Self::Unit,
+            S::Bool(b) => Self::Bool(b),
+            S::U8(n) => Self::Unsigned(n.into()),
+            S::U16(n) => Self::Unsigned(n.into()),
+            S::U32(n) => Self::Unsigned(n.into()),
+            S::U64(n) => Self::Unsigned(n),
+            S::I8(n) => Self::Signed(n.into()),
+            S::I16(n) => Self::Signed(n.into()),
+            S::I32(n) => Self::Signed(n.into()),
+            S::I64(n) => Self::Signed(n),
+            // cvtss2sd at 0x3ba8225 widens the value (a NaN keeps its payload).
+            S::F32Bits(bits) => Self::Float(f64::from(f32::from_bits(bits)).to_bits()),
+            S::F64Bits(bits) => Self::Float(bits),
+        }
+    }
+}
+
+/// What a record reader expects: its own struct, and the type of its first
+/// field (what a byte of a bin is read as, 0x3c2e7e0 for Exchange).
+struct Expects {
+    record: &'static str,
+    first: &'static str,
+}
+
+const EXCHANGE_EXPECTS: Expects = Expects {
+    record: "struct Exchange",
+    first: "struct Locus",
+};
+const LOCUS_EXPECTS: Expects = Expects {
+    record: "struct Locus",
+    first: "struct Context",
+};
 
 /// One framed record: the encoded bytes of each field that is present.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -313,6 +400,7 @@ impl<'a> Reader<'a> {
     fn record<const N: usize>(
         &mut self,
         record: &'static str,
+        expects: &Expects,
         names: &[&'static str; N],
         absent: &[Absent; N],
         aliases: &[(&str, usize)],
@@ -321,7 +409,7 @@ impl<'a> Reader<'a> {
         let (layout, count) = match self.input.read_prefix().map_err(|e| self.error(e))? {
             CheckpointPrefix::Map(n) => (Layout::Map, n),
             CheckpointPrefix::Array(n) => (Layout::Array, n),
-            _ => return Err(StateFileError::NotARecord { record }),
+            prefix => return Err(self.not_a_record(record, N, expects, prefix)),
         };
         self.input.enter().map_err(|e| self.error(e))?;
         let mut out = Record {
@@ -394,6 +482,78 @@ impl<'a> Reader<'a> {
     }
 }
 
+impl<'a> Reader<'a> {
+    /// A record value that is neither a map nor an array. #115 reads a bin
+    /// (0x32cb73a) as a sequence of its bytes (0x2fe66b0), so an empty one is
+    /// `invalid length 0` and any other fails on its first byte; every other
+    /// marker is `invalid type` against the record's own struct.
+    fn not_a_record(
+        &mut self,
+        record: &'static str,
+        fields: usize,
+        expects: &Expects,
+        prefix: CheckpointPrefix<'a>,
+    ) -> StateFileError {
+        let invalid = |expected, unexpected| StateFileError::InvalidType {
+            expected,
+            unexpected,
+        };
+        match prefix {
+            CheckpointPrefix::Binary([]) => StateFileError::InvalidLength {
+                record,
+                found: 0,
+                expected: fields,
+            },
+            CheckpointPrefix::Binary([byte, ..]) => {
+                invalid(expects.first, Unexpected::Unsigned((*byte).into()))
+            }
+            CheckpointPrefix::Str(bytes) => match std::str::from_utf8(bytes) {
+                Ok(text) => invalid(expects.record, Unexpected::Str(text.to_owned())),
+                // Invalid UTF-8 is rmp_serde's tag 7 (valid_up_to, error_len),
+                // as at the root (`CheckpointPrefix::string_rejection`).
+                Err(error) => StateFileError::Decoder {
+                    words: [
+                        7,
+                        error.valid_up_to() as u64,
+                        error.error_len().map_or(0, |n| 1 | ((n as u64) << 8)),
+                        0,
+                    ],
+                    message: None,
+                },
+            },
+            CheckpointPrefix::Scalar(value) => invalid(expects.record, Unexpected::scalar(value)),
+            CheckpointPrefix::Map(_) | CheckpointPrefix::Array(_) => unreachable!(),
+            CheckpointPrefix::Deferred => self.extension(expects),
+        }
+    }
+
+    /// The prefix reader defers extension markers. #115 reads the marker and
+    /// the length of an ext 8/16/32 (not the type byte or the data) and then
+    /// rejects it as a newtype struct; a cut length is an end-of-input error
+    /// whose first word also carries the marker.
+    fn extension(&mut self, expects: &Expects) -> StateFileError {
+        let at = self.span();
+        let width = match at.first() {
+            Some(0xd4..=0xd8) => 0,
+            Some(0xc7) => 1,
+            Some(0xc8) => 2,
+            Some(0xc9) => 4,
+            _ => return StateFileError::Unrecovered("deferred marker"),
+        };
+        if at.len() <= width {
+            let marker = u64::from(at[0]);
+            return StateFileError::Decoder {
+                words: [1 | marker << 8 | (marker - 0xc0) << 16, 0x64622f0, 0, 0],
+                message: None,
+            };
+        }
+        StateFileError::InvalidType {
+            expected: expects.record,
+            unexpected: Unexpected::NewtypeStruct,
+        }
+    }
+}
+
 enum Key<'a> {
     Name(&'a [u8]),
     Index(u64, &'a [u8]),
@@ -434,6 +594,7 @@ pub fn read_state_file(bytes: &[u8]) -> Result<StateFile<'_>, StateFileError> {
     let mut locus = None;
     let exchange = reader.record(
         "Exchange",
+        &EXCHANGE_EXPECTS,
         &EXCHANGE_FIELDS,
         &EXCHANGE_ABSENT,
         &EXCHANGE_ALIASES,
@@ -442,9 +603,14 @@ pub fn read_state_file(bytes: &[u8]) -> Result<StateFile<'_>, StateFileError> {
                 return reader.value();
             }
             let start = reader.span();
-            let read = reader.record("Locus", &LOCUS_FIELDS, &LOCUS_ABSENT, &[], |reader, _| {
-                reader.value()
-            })?;
+            let read = reader.record(
+                "Locus",
+                &LOCUS_EXPECTS,
+                &LOCUS_FIELDS,
+                &LOCUS_ABSENT,
+                &[],
+                |reader, _| reader.value(),
+            )?;
             locus = Some(read);
             Ok(&start[..start.len() - reader.span().len()])
         },
