@@ -163,7 +163,31 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
     for i, key in keys.items():
         check(pool[fields[i]["symbol"]] == key, key)
     def stable(label):
-        label = re.sub(r"Cs[a-zA-Z0-9]+_", "Cs_", label)
+        # v0 backreferences count bytes from the end of _R. The pinned
+        # records stripped crate IDs after a build with 11-digit IDs.
+        if "_R" in label:
+            origin = label.index("_R") + 2
+            digits = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+            changes = []
+
+            def adjust(m):
+                if m[1] is not None:
+                    changes.append((m.end(), 11 - len(m[1])))
+                    return "Cs_"
+                n = 0
+                for ch in m[2]:
+                    n = 62*n + digits.index(ch)
+                target = origin + n + 1
+                check(origin <= target < m.start(), label)
+                n += sum(delta for end, delta in changes if end <= target)
+                out = digits[n % 62]
+                while n >= 62:
+                    n //= 62
+                    out = digits[n % 62] + out
+                check(len(out) == len(m[2]), "unexpected reference width")
+                return "B" + out + "_"
+
+            label = re.sub(r"Cs([a-zA-Z0-9]+)_|B([a-zA-Z0-9]+)_", adjust, label)
         label = re.sub(r"\.llvm\.[0-9]+$", "", label)
         return re.sub(r"Lanon\.[0-9a-f]{32}\.", "Lanon.", label)
     name = stable(name)
