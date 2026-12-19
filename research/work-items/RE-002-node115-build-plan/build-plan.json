@@ -258,9 +258,11 @@
     },
     {
       "field": "profile.lto",
-      "status": "unresolved",
-      "value": null,
-      "would_resolve": "cross-crate inlining evidence against a matched rebuild; not stored in the ELF"
+      "status": "inferred",
+      "value": "thin",
+      "reasoning": "RE-002-i11391-lto-mode-pair builds the RE-002-node115-deps-wave-requests harness at 16 codegen units with only the Cargo LTO mode changed. Counting linked functions only, thin reproduces 229 of the 250 registered #115 FDEs, false 7, off 2 and fat 0. Against every FDE in the image, thin matches 29,005 (9,680,957 bytes), false 21,697, off 1,537 and fat 684. A second independent build set gives identical results.",
+      "evidence": "research/work-items/RE-002-i11391-lto-mode-pair/lto-modes.json",
+      "would_resolve": "original build records; per-package overrides and the 121 off-only, 27 fat-only and 4 false-only whole-image FDEs are not explained"
     },
     {
       "field": "profile.rustflags",
