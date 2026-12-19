@@ -130,6 +130,8 @@ RIP_REFS = ((0x1547705, 4, 8, SATURATED), (0x154784a, 4, 8, SATURATED))
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -139,21 +141,29 @@ def read_va(data, va, size):
 
 
 def text(data):
+    if type(data) is not bytes:
+        raise ValueError('text lookup requires exact bytes data')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
 def slot_calls(data, slot):
+    if type(data) is not bytes or type(slot) is not int:
+        raise ValueError('slot-call census requires exact bytes data and int slot')
     base, code = text(data)
     return [base + m.start() for m in re.finditer(rb'\xff\x15', code)
             if base + m.start() + 6 + struct.unpack_from('<i', code, m.start() + 2)[0] == slot]
 
 
 def framer(fdes):
+    if type(fdes) is not list:
+        raise ValueError('framer requires an exact list of FDEs')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 
     def frame(va):
+        if type(va) is not int:
+            raise ValueError('frame lookup requires an exact int va')
         i = bisect.bisect_right(starts, va) - 1
         if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
             raise ValueError(f'{va:#x} has no FDE')
@@ -162,6 +172,8 @@ def framer(fdes):
 
 
 def disp32_operands(data, disp):
+    if type(data) is not bytes or type(disp) is not int:
+        raise ValueError('disp32 census requires exact bytes data and int disp')
     """[reg+disp32] ModRM operands (mod=10) whose base is not rsp; returns ModRM addresses."""
     base, code = text(data)
     out = []
@@ -175,10 +187,14 @@ def disp32_operands(data, disp):
 
 
 def bits(x):
+    if type(x) is not float:
+        raise ValueError('bits requires an exact float')
     return struct.unpack('<Q', struct.pack('<d', x))[0]
 
 
 def keep_product(x):
+    if type(x) is not float:
+        raise ValueError('product clamp requires an exact float')
     """Product clamp traced from 0x1547601..0x1547658: keep +-0 and positive finite, else 0.0."""
     b = bits(x)
     if b & 0x7fffffffffffffff == 0:
@@ -187,6 +203,8 @@ def keep_product(x):
 
 
 def clamp_sum(x):
+    if type(x) is not float:
+        raise ValueError('sum clamp requires an exact float')
     """Sum clamp traced from 0x1547664..0x1547758: +inf -> 2^64, negative/NaN/-inf -> 0.0."""
     if x == math.inf:
         return struct.unpack('<d', struct.pack('<Q', TWO_POW_64))[0]
@@ -194,6 +212,8 @@ def clamp_sum(x):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
             raise ValueError(f'instruction at {va:#x} changed')
@@ -268,6 +288,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
