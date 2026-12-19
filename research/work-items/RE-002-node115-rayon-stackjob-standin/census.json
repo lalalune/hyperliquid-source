@@ -1,0 +1,46 @@
+{
+ "schema_version": 1,
+ "issue": 11389,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "id": "node115-rjsj-29f2090",
+   "start": 43982992,
+   "end": 43983326,
+   "bytes": 334,
+   "label": "layout-equivalent stand-in, concrete types not established: core::ptr::drop_in_place::<rayon_core::job::StackJob<SpinLatch, join_context::call_b<LinkedList<Vec<U>>, bridge_producer_consumer::helper<vec::DrainProducer<T>, MapConsumer<ListVecConsumer, F>>>, LinkedList<Vec<U>>>> (into_par_iter().map(F).collect::<Vec<U>>()), T Copy with align 8, U of 20 bytes; rayon 1.10.0, rayon-core 1.12.1",
+   "source_symbol": "_ZN4core3ptr574drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..join..join_context..call_b$LT$alloc..collections..linked_list..LinkedList$LT$alloc..vec..Vec$LT$rj..E20$GT$$GT$$C$rayon..iter..plumbing..bridge_producer_consumer..helper$LT$rayon..vec..DrainProducer$LT$rj..P8$GT$$C$rayon..iter..map..MapConsumer$LT$rayon..iter..extend..ListVecConsumer$C$rj..c20..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$C$alloc..collections..linked_list..LinkedList$LT$alloc..vec..Vec$LT$rj..E20$GT$$GT$$GT$$GT$17h7e92ce19710c79c4E",
+   "source_offset": 0,
+   "source_body_sha256": "33ae567fbaa0bdaba0a65dd6df6caacda34af1cd828b7912ac54fc899c5ce024",
+   "target_body_sha256": "ce2c8d217a2f2a7a4cee7487282ef1e6b5cb308a72be30cc384ba42625403420",
+   "relocation_qualified": true,
+   "raw_equal": false,
+   "relocations": [
+    {
+     "offset": 79,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 322,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ]
+  }
+ ]
+}

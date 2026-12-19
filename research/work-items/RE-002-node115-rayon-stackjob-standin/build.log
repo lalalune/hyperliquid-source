@@ -1,0 +1,6 @@
+$ cargo +1.95.0 build --locked --release (no --target), RUSTFLAGS=-C save-temps -C codegen-units=16
+$ run harness, own build
+8
+$ python3 research/work-items/RE-002-node115-rayon-stackjob-standin/census.py --generate /home/user/tmp/vendored-crates-lead/rjb
+0x29f2090 334 B relocation-qualified, raw-equal False, 4 relocation fields; direct calls 0x63f0a50; slice dangling 8
+1 windows, 334 bytes, all relocation-qualified
