@@ -29,7 +29,7 @@ class ActionDispatchDataClosureTest(unittest.TestCase):
     def test_jump_tables(self):
         out = subprocess.run([sys.executable, str(PACKET / "jumptables.py")], capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        self.assertIn("all cells equal: 11 bytes 2092", out.stdout)
+        self.assertIn("all cells equal: 22 bytes 4748", out.stdout)
         self.assertIn("compared but different: 0", out.stdout)
 
 

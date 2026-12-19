@@ -41,7 +41,7 @@ the 1,840 shared bytes above) carry the partition owner
 ## Jump tables already compared with a compiled object
 
 [jumptables.py](jumptables.py) turns each table's cells into block offsets from the start of the reading function and
-looks for the same list in committed compiled-object outputs of six packets:
+looks for the same list in committed compiled-object outputs of the packets below (and those added in run 5, listed after the result):
 [RE-010-node115-dispatch-switches](../RE-010-node115-dispatch-switches/README.md) (arms.tsv, only routers whose compiled
 extent equals the target), [RE-010-node115-vote-event-handlers](../RE-010-node115-vote-event-handlers/README.md)
 (records.json data tables), [RE-010-node115-inner-dispatch](../RE-010-node115-inner-dispatch/README.md) (arm_offsets),
@@ -50,13 +50,25 @@ extent equals the target), [RE-010-node115-vote-event-handlers](../RE-010-node11
 [RE-010-node115-admission-freeze](../RE-010-node115-admission-freeze/README.md) (table_relocations, cell = addend - offset). Each of those
 lists comes from the .rodata relocations of the packet's compiled object. Result in [jump-tables.tsv](jump-tables.tsv):
 
-- 27 jump tables, 5,532 B. 11 tables, 2,092 B, equal a compiled table in every cell: the four 92-cell tables 0x609f00
-  (central router), 0x60a360 (direct router), 0x927b08 (timed router) and 0x60a080 (key selector 0x2bdb5b0), the 30-cell
-  table 0x7c7548 (special_keys 0x4200a50), the 5-cell table 0x60a730 (freeze admission 0x2c202b0) and the 24-cell event drop tables 0x60b434, 0x7bf998, 0x91d8dc, 0x9282d0, 0x93d6c0.
+- 27 jump tables, 5,532 B. 22 tables, 4,748 B, equal a compiled table in every cell: the 92-cell tables 0x609f00
+  (central router), 0x60a360 (direct router), 0x927b08 (timed router 0x55f99b0), 0x927c78 (timed router 0x55faa80,
+  +0xb70 layout build), 0x60a080 (key selector 0x2bdb5b0), 0x60a1f0 (low group router 0x2bdb920), 0x79afb0 (classifier
+  0x36c30f0), 0x914eb8 / 0x915028 (nested group routers 0x4d90ba0 / 0x4d90d40) and 0x92688c / 0x92671c (timed / recording
+  outer routers 0x54a3a00 / 0x54a2f90); the 30-cell table 0x7c7548 (special_keys 0x4200a50); the 5-cell tables 0x60a730
+  (freeze admission 0x2c202b0), 0x60a744 (user-class admission 0x2c206b0), 0x926b2c (freeze 0x5551140) and 0x926b40 /
+  0x926b54 (user-class 0x5551540 / 0x5551920); and the 24-cell event drop tables 0x60b434, 0x7bf998, 0x91d8dc,
+  0x9282d0, 0x93d6c0.
+- Sources added in run 5 of the lead: admission-user-class table_relocations; timed-recording-routers-and-admission
+  compiled_table_offsets (that packet now keeps the cells read from its compiled objects' .rodata relocations instead of
+  only a count); low-group-router compiled_table_hex (decoded against relocations[0].compiled_destination and
+  compiled_start, as its decode_table()); and three lists kept without a reader start, bound to the reader their own
+  verifier checks them against (FIXED_SOURCES in jumptables.py): dispatch-admission classifier_rust_offsets (0x36c30f0),
+  nested-group-selection tables.timed / tables.recording compiled_offsets (0x4d90ba0 / 0x4d90d40) and
+  timed-router-second-instance rebuild.json shifted.jumps (0x55faa80).
 - No committed compiled list of the right length differs from the target.
-- The other 16 tables (3,440 B) have no committed compiled cells found by this scan. They are not shown to differ: some
-  packets check them without keeping the cells (for example table_arms_verified in
-  RE-010-node115-timed-recording-routers-and-admission).
+- The other 5 tables (784 B) have no committed compiled cells: 0x915b34 / 0x915ca4 (recording key pair 0x4e0fd10 /
+  0x4e10080; that packet's table_words are read from the target) and the 4-cell venue tables 0x5f270c, 0x9386b8,
+  0x9386c8 (0x2668210, 0x59f6fa0, 0x59f7180). They are not shown to differ.
 
 These comparisons are not reflected in the RE-002 partition's equal column, which is why the summary above shows 0.
 

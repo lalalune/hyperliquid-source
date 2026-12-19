@@ -84,6 +84,16 @@ def load_entries() -> dict[tuple[str, str], int]:
     return out
 
 
+def compiled_arms(meta: dict) -> list[int]:
+    """Block offsets from the compiled function start, read from its .rodata jump-table relocations."""
+    arms = []
+    for off, kind, symbol, addend in meta["table_relocations"]:
+        if (off, kind, symbol) != (4 * len(arms), 2, ".text." + meta["symbol"]):
+            raise ValueError("unexpected compiled table relocation")
+        arms.append(addend - off)
+    return arms
+
+
 def compile_outer_router(dsa) -> tuple[str, bytes, list[int], list[dict]]:
     """Build timed/recording outer router from dispatch_aligned.rs with arm 28 SpotUser by-ref (&u32)."""
     work = ROOT / "work"
@@ -215,11 +225,15 @@ def build_all(img: X.Image) -> tuple[bytes, dict, list[str]]:
 
     # 3. Freeze admission helper 0x5551140 (compiled from admission-freeze/main.rs).
     freeze_body, freeze_meta = af.build(af.FLAGS)
-    freeze_arms = [0x70, 0x268, 0x2C2, 0x70, 0x70]
+    freeze_arms = compiled_arms(freeze_meta)
+    if freeze_arms != [0x70, 0x268, 0x2C2, 0x70, 0x70]:
+        raise ValueError("compiled freeze table differs from the admission-freeze arms")
 
     # 4. Timed user-class admission helper 0x5551540 (compiled from admission-user-class/main.rs).
     adm_t_body, adm_t_meta = auc.build()
-    adm_arms = [0x17B, 0x156, 0xF0, 0x203, 0x16E]
+    adm_arms = compiled_arms(adm_t_meta)
+    if adm_arms != [0x17B, 0x156, 0xF0, 0x203, 0x16E]:
+        raise ValueError("compiled user-class table differs from the admission-user-class arms")
 
     # 5. Recording user-class admission helper 0x5551920 (+0xb70 layout shift: dexes=0x1330, users=0x14d8).
     orig_inputs = auc.inputs
@@ -255,7 +269,8 @@ def build_all(img: X.Image) -> tuple[bytes, dict, list[str]]:
          0x5551540, 0x5551914, adm_t_body, adm_t_meta["relocations"], ADM2_DESTS_TIMED, 0x926B40, adm_arms, adm_t_meta["symbol"]),
         ("node115-fp-action-dispatch-recording-user-class-5551920",
          "Action dispatch recording user-class admission check at 0x5551920",
-         0x5551920, 0x5551CF4, adm_r_body, adm_r_meta["relocations"], ADM2_DESTS_RECORDING, 0x926B54, adm_arms, adm_r_meta["symbol"]),
+         0x5551920, 0x5551CF4, adm_r_body, adm_r_meta["relocations"], ADM2_DESTS_RECORDING, 0x926B54,
+         compiled_arms(adm_r_meta), adm_r_meta["symbol"]),
     ]
 
     blob = bytearray()
@@ -266,6 +281,7 @@ def build_all(img: X.Image) -> tuple[bytes, dict, list[str]]:
         rec["id"] = wid
         rec["label"] = label
         rec["symbol"] = sym
+        rec["compiled_table_offsets"] = list(arms)
         rec["source_offset"] = len(blob)
         rec["rebuilt_offset"] = len(blob)
         rec["rebuilt_length"] = len(body)
