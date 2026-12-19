@@ -135,6 +135,39 @@ def main():
     else:
         check(False, "bool tag refused")
 
+    # Exact shapes: an int-subclass tag masks through its own
+    # __and__, a TreeNode subclass spells fields through
+    # properties, non-string fields are not string objects,
+    # and the walkers refuse cycles instead of recursing
+    # forever (preorder also reads the tag at dword width).
+    class Spelling(int):
+        def __and__(self, other):
+            return int.__and__(self, other) + 1
+
+    class LyingNode(TreeNode):
+        @property
+        def string_a(self):
+            return "spelled"
+
+        @string_a.setter
+        def string_a(self, value):
+            pass
+
+    for fn in (lambda: clone_tree(TreeNode(Spelling(7))),
+               lambda: clone_tree(LyingNode(7, string_a="real")),
+               lambda: clone_tree(TreeNode(7, string_a=b"bytes")),
+               lambda: node_count(cyclic),
+               lambda: preorder_tags(loop),
+               lambda: preorder_tags(TreeNode(True))):
+        try:
+            fn()
+        except ValueError:
+            check(True, "non-exact tree shape refused")
+        else:
+            check(False, "non-exact tree shape refused")
+    check(preorder_tags(TreeNode((1 << 32) + 7)) == [7],
+          "preorder tag read at dword width")
+
     print("%d checks pass" % CHECKS[0])
 
 
