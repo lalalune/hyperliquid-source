@@ -149,9 +149,11 @@ unchanged in the re-measurement. The regenerated join is
 166 to 168); the only `replay.py` change is that `--write` and the default
 drift check now use that file. `replay.log` was re-recorded. Because the
 hl-node lock keeps moving on main, the default replay now still requires every
-other field to be byte-identical, but accepts a changed lock digest and changed
-`hl_node_lock_versions` / `lock_assessment` fields, printing `LOCK DRIFT` and
-one `LOCK ROW` line per changed row instead of failing.
+derived field and the input path set to be identical, but accepts changed input
+digests (the lock, the build plan, the audit) and changed `hl_node_lock_versions`
+/ `lock_assessment` fields, printing `LOCK DRIFT` / `INPUT DRIFT` and one
+`LOCK ROW` line per changed row instead of failing. Changing any derived value
+in the recorded file (control: bytes `location_count` 204 to 205) still fails.
 
 Only the lock join moved. Original (commit `3c71fd8fad`) versus current:
 
