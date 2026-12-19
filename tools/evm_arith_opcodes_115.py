@@ -225,16 +225,22 @@ def libc_stubs(m, image):
 
 # ---------------------------------------------------------------- reconstruction
 def sgn(x):
+    if type(x) is not int:
+        raise ValueError('sgn requires exact int operand')
     return x - (1 << 256) if x >> 255 else x
 
 
 def exp_cost(exponent, per_byte):
+    if type(exponent) is not int or type(per_byte) is not int:
+        raise ValueError('exp_cost requires exact int exponent and per_byte')
     if exponent == 0:
         return 0
     return ((exponent.bit_length() - 1) // 8 + 1) * per_byte
 
 
 def apply_op(op, st, spec, mut=frozenset()):
+    if type(op) is not int or type(st) is not list or type(spec) is not int or type(mut) is not frozenset:
+        raise ValueError('apply_op requires exact int op/spec, list stack and frozenset mut')
     """EVM result of one handler for stack items st = [top, second, third] (pure, no gas)."""
     a = st[0]
     b = st[1] if len(st) > 1 else 0
@@ -633,6 +639,8 @@ def controls(image, handlers, decoded):
 
 # ---------------------------------------------------------------- output
 def wtag(x):
+    if x is not None and type(x) is not int:
+        raise ValueError('wtag requires exact int operand or None')
     if x is None:
         return "-"
     if x < 1 << 64:
@@ -641,6 +649,8 @@ def wtag(x):
 
 
 def outcome(c, want):
+    if type(c) is not dict or type(want) is not tuple:
+        raise ValueError('outcome requires exact dict case and tuple want')
     code = want[0]
     kind = {R_OK: "ok", R_OOG: "out-of-gas", R_NOT_ACTIVATED: "not-activated", R_UNDERFLOW: "underflow"}[code]
     return f"{NAMES[c['op']].lower()}/{kind}"
