@@ -17,8 +17,10 @@
   lazy stream), `RE-001-node115-foundation-daily-liner` (the rotation
   `0x1546570`), `RE-001-node115-foundation-stream-release` (`0x4e507b0`),
   `RE-008-output-flags-115` (the constructor `0x51cf360` sets the byte
-  `0x64ffe50`) and `RE-008-line-writer-consumer-115` (the same two-byte
-  sync gate in another writer).
+  `0x64ffe50`), `../ledger-recorder-constructor/` (the constructor
+  interpreted: byte `+0xaa` of every recorder and the global byte, in 464
+  rows) and `RE-008-line-writer-consumer-115` (the same two-byte sync gate
+  in another writer).
 - New here: the drain's sync of recorder `+0x798` interpreted with the
   three helpers as target code (15 rows), the ten sync sites of the drain,
   the 14 rows of `0x4e3d4a0` itself, and `RecordingLedger::end_block`, which
@@ -35,8 +37,12 @@
   interpreted by `tools/x86_115.py` under the recording stubs below. The
   stub contracts are assumptions. Pinned bytes, FDE extents, slot
   relocations, GLOB_DAT symbols, direct calls, the static error at
-  `0x63fd680`, the panic Location and the sibling-writer comparison are
-  observations checked by `verify.py`. Reading the stream as `{path:
+  `0x63fd680`, the panic Location, the sibling-writer comparison and the
+  `.text` search for users of `0x64ffe50` are observations checked by
+  `verify.py`. The values the constructor gives the two gate bytes are
+  observations of `../ledger-recorder-constructor/`. The name
+  `disable-output-file-buffering` for its argument byte `+0x20` comes from
+  RE-008. Reading the stream as `{path:
   String, writer: Option<BufWriter<File>>}`, the 16 bytes at `rsp+8` as std
   unix `OpenOptions`, `0x1533e80` as `BufWriter::flush_buf`, `0x14c4d00` as
   the `io::Error` drop and the 6 template bytes at `0x4304a5` as `"{}: {}"`
@@ -54,8 +60,10 @@
   `0x50e91b0`. Also excluded are the landing pads (the `close` of the new
   fd at `0x14c3aa4` on unwind), the slice-index panics of `0x1533e80`, which
   no row reaches, and the syncs of the drain's other nine streams, whose
-  call sites are only listed. What sets the byte `0x64ffe50` and recorder
-  `+0xaa` is not traced.
+  call sites are only listed. Both gate bytes of `0x4e3d4a0` come from the
+  constructor `0x51cf360` (see "Who sets the two gate bytes" below): byte
+  `+0xaa` is 1 in each of the eight ledger recorders it builds, and
+  `0x64ffe50` is 1 exactly when `--disable-output-file-buffering` is set.
 
 ## Harness (assumptions, stated once)
 
@@ -203,6 +211,41 @@ The events-line writer `0x4e3d4a0(R, &time, line)` (14 rows):
   and the only difference is the line call at `+0x13c` (`0x50e6e50` and
   `0x50e3c30`).
 
+Who sets the two gate bytes. `../ledger-recorder-constructor/` interprets
+the constructor `0x51cf360` on 464 flag combinations. Slot 5
+(`self+0x798`, `misc_events`) holds a writer with byte `+0xaa` = 1 in all
+268 rows that enable it (136 event-line, 66 buffer, 66 block-line). Its
+global flush column equals the `disable-output-file-buffering` argument
+byte `+0x20` in all 464 rows (422 with 0/0, 42 with 1/1). `verify.py`
+checks the bytes behind both results and adds a search of the whole
+`.text`:
+- `0x51cf3da`: `cmp byte [rsi+0x20], 0; je 0x51cf3ea`, then `mov rsi,
+  [rip+0x1311ba1]` (slot `0x64e0f88`) and `mov byte [rsi], 1`.
+- `0x51d01c8..0x51d01ec`: the `misc_events` writer is built through slots
+  `0x64e0f98` (`0x1546700`) and `0x64e0fa0` (`0x1546000`) into
+  `rsp+0x288`, then `mov byte [rsp+0x332], 1` sets its `+0xaa`. The
+  helper `0x1546700` stores `+0xaa` = 0 (`0x1546970`) before that.
+  Neither the rotation `0x1546570` nor `0x4e3d4a0` has a destination
+  operand that covers `+0xaa`.
+- `0x64ffe50` is in `.bss` (NOBITS, zero at load), and the RELATIVE slot
+  `0x64e0f88` is the only relocation that names it. In `.text`, 105 offsets
+  hold four bytes that would resolve to the slot or the byte. Each
+  candidate's FDE (93 functions) is decoded linearly with capstone. 101 are
+  `mov r64, [rip+slot]` loads. In 100 of them the next instruction reads
+  the byte with `movzx`. The only store through the slot is the
+  constructor's at `0x51cf3e7`. No operand names `0x64ffe50` itself. Three
+  candidates are `mov byte [rip+...], 1` stores to the next byte,
+  `0x64ffe51` (`0x2c74447`, `0x5488ecd`, `0x548bfc2`), and one sits inside
+  `movups xmm1, [rsp+0x250]` (`0x3ffd9ba`).
+
+With the constructor's values, `0x4e3d4a0` syncs the withdraw recorder's
+stream after every events line exactly when `--disable-output-file-buffering`
+is set and the stream is not `None` (writer row `both_flags`). Without the
+flag it writes the line and leaves it buffered (`local_flag_only`). This
+rests on one assumption: no code outside the functions checked here
+rewrites recorder byte `+0xaa` after the constructor. The search above
+covers `0x64ffe50` only.
+
 Byte controls: every patch changes at least one row of its unit
 (`records.json`, `controls`).
 
@@ -240,9 +283,10 @@ Byte controls: every patch changes at least one row of its unit
 
 ## Reproduce
 
-From the repository root. `verify.py` needs Python 3 (standard library and
-`tools/x86_115.py`). The test needs Rust 1.95.0. The node binary is read as
-bytes and never executed.
+From the repository root. `verify.py` needs Python 3 (standard library,
+`tools/x86_115.py`, and numpy with capstone 5 for the `.text` search). The
+test needs Rust 1.95.0. The node binary is read as bytes and never
+executed.
 
 ~~~sh
 python3 research/work-items/RE-005-node115-bridge-request-mutation/ledger-writer-sync/verify.py
@@ -261,8 +305,9 @@ Pass `--write` to `verify.py` to regenerate `oracle.tsv` and `records.json`.
   tests), and so does the whole bridge crate, including the two existing
   writers that gained `flush`. `rust_mutants.py` kills 8/8 mutants. The
   outputs are in `offline.log`.
-- Proof of change: this packet, `RecordingLedger::end_block` and
-  `LineWriter::flush` in `src/bridge/src/finalized_withdrawal.rs`, and
+- Proof of change: this packet, `RecordingLedger::end_block`,
+  `LineWriter::flush` and the contract of `LineWriter::events_line` in
+  `src/bridge/src/finalized_withdrawal.rs`, and
   `src/bridge/tests/ledger_writer_sync_emulated.rs`.
 - Runtime logs: static interpretation only. There was no captured
   execution, networking, keys or datasets.
@@ -275,7 +320,10 @@ Pass `--write` to `verify.py` to regenerate `oracle.tsv` and `records.json`.
 an event-line or block-line recorder jumps straight to the flag test (`js
 0x51fe0e8` at `0x51fdeb5`). The `LineWriter` trait gains `flush`, and the two
 existing test writers implement it with a panic, because their rows never
-flush.
+flush. The per-line sync of `0x4e3d4a0` belongs to the writer, not to the
+drain. The doc of `LineWriter::events_line` now says so: an implementation
+for a recorder of `0x51cf360` must flush after the line when
+`--disable-output-file-buffering` is set.
 
 The test's writer models the stream: a path and an `Option<BufWriter>` over
 a scripted file. On first use it opens with append, create and mode 0o666,
@@ -323,16 +371,19 @@ The metrics:
 - 55 rows interpreted: lazy 9, flush 10, drop 7 (and 7 identical twin
   rows), drain 15, writer 14. No halts and no unused scripted writes.
 - 29/29 byte controls detected.
-- 12 pinned instruction runs, 15 FDE extents, 14 slot relocations (9
+- 15 pinned instruction runs, 17 FDE extents, 16 slot relocations (11
   RELATIVE, 5 GLOB_DAT), 12 direct calls, 10 drain sync sites.
+- `0x64ffe50`: one relocation, 101 slot loads in `.text` (100 byte reads,
+  1 store, the constructor's at `0x51cf3e7`), no direct operand.
 
 This is interpretation of target bytes under stubbed callees. It is not
 native execution and not binary equivalence. It compares no byte window
 and registers none: the functions it reads are already `foundation`
 windows. The bridge identity gate does not move. These remain open here:
 - the bodies of `0x15b6b70` and `0x14c48d0`, which are stubbed
-- which value the constructor `0x51cf360` gives recorder `+0x798`'s byte
-  `+0xaa`, so whether the bridge recorder ever syncs per line
+- whether any code other than the functions checked here writes recorder
+  byte `+0xaa` after the constructor (the constructor's value, 1, is
+  resolved above)
 - the drain's other nine syncs, including `rbx+0xa50` and the
   `rbx+rax+0x48` loop
 

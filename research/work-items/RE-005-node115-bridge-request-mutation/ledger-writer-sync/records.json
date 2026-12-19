@@ -234,6 +234,13 @@
   }
  ],
  "facts": {
+  "byte_0xaa_stores": {
+   "0x1546570": [],
+   "0x1546700": [
+    "0x1546970: mov byte ptr [rbx + 0xaa], 0"
+   ],
+   "0x4e3d4a0": []
+  },
   "calls": [
    "0x14c39f5->0x15b6b70",
    "0x14c3a1b->0x14c48d0",
@@ -260,6 +267,25 @@
    "0x51fe64a:rbx+0xa50",
    "0x51fe6a4:rbx+rax+0x48"
   ],
+  "flush_byte": {
+   "byte_reads": 100,
+   "byte_stores": [
+    "0x51cf3e7: mov byte ptr [rsi], 1"
+   ],
+   "candidates": 105,
+   "functions": 93,
+   "not_these_addresses": [
+    "0x2c74447: mov byte ptr [rip + 0x388ba03], 1 names 0x64ffe51",
+    "0x3ffd9bc: displacement bytes inside movups xmm1, xmmword ptr [rsp + 0x250]",
+    "0x5488ecd: mov byte ptr [rip + 0x1076f7d], 1 names 0x64ffe51",
+    "0x548bfc2: mov byte ptr [rip + 0x1073e88], 1 names 0x64ffe51"
+   ],
+   "relocations": [
+    "0x64e0f88"
+   ],
+   "section": ".bss (NOBITS)",
+   "slot_loads": 101
+  },
   "open_panic": {
    "location": "base/src/liner.rs:75:29",
    "template": "0x4304a5: c0023a20c000"
@@ -271,8 +297,11 @@
    "0x14c39fa": "result tag 1 (Err) branches to the panic path",
    "0x14c3a05": "allocate 0x4000",
    "0x14c3a20": "store cap 0x4000, buffer, len 0, panicked 0, fd",
+   "0x1546970": "writer helper 0x1546700: +0xaa = 0, before the constructor's store",
    "0x4e3d4e6": "cmp rax(0), [r14+0x48] (the stream word)",
    "0x4e3d5f6": "byte +0xaa, the byte behind slot 0x64e0f88, then the stream word gate the flush",
+   "0x51cf3da": "constructor: if argument byte +0x20 (disable-output-file-buffering) is set, store 1 through slot 0x64e0f88",
+   "0x51d01c8": "constructor: build the misc_events writer (slots 0x64e0f98, 0x64e0fa0) into rsp+0x288, then its +0xaa = 1",
    "0x51fd0e1": "date word 0 at self+0xb58 (no block time) skips the whole drain",
    "0x51fdea0": "None recorder +0x798 skips its step; a negative mode word goes to the flag test; buffer mode reads the shift",
    "0x51fe0e8": "flag test, then W = self+0x7e0 unless None",

@@ -1,6 +1,6 @@
 # offline.log: ledger-writer-sync (RE-005, #3917)
-date (UTC): 2026-12-19T05:42:29Z
-repository base: 2aea4c24657b68962d41e8e2883eb5f13527d831
+date (UTC): 2026-12-19T05:49:49Z
+repository base: b6ce7050729c932e67f60e9aa761492b19c7759f
 host: Linux x86_64; Python 3.12.3; rustc 1.95.0 (59807616e 2026-04-14)
 tools/x86_115.py sha256: f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92
 target: 105896032 bytes, sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
@@ -100,8 +100,8 @@ exit 0
 ## cargo +1.95.0 test --offline --locked --manifest-path src/bridge/Cargo.toml --test ledger_writer_sync_emulated
      Running tests/ledger_writer_sync_emulated.rs (src/bridge/target/debug/deps/ledger_writer_sync_emulated-a2952cd19e85be58)
 test std_buffered_flush_matches_the_interpreted_0x1533e80 ... ok
-test the_comparison_rejects_divergent_models ... ok
 test end_block_matches_the_interpreted_drain_flush ... ok
+test the_comparison_rejects_divergent_models ... ok
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 exit 0
 
@@ -129,5 +129,5 @@ mutant flush before the drained line (0x51fe045): killed by end_block_matches_th
 8/8 mutants killed
 exit 0
 
-## rustfmt --edition 2021 --check src/bridge/tests/ledger_writer_sync_emulated.rs
+## rustfmt --edition 2021 --check src/bridge/tests/ledger_writer_sync_emulated.rs src/bridge/src/finalized_withdrawal.rs
 exit 0
