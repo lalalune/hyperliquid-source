@@ -80,6 +80,16 @@ BYTES = {
     0x17179F9: "c6 80 90 00 00 00 01",      # blockHash tag
     0x1717A1E: "c6 80 b1 00 00 00 01",      # transactionHash tag
     0x1717A43: "c6 80 d2 00 00 00 00",      # removed false
+    0x16C1922: "66 0f 74 05 06 3e d9 fe",   # pcmpeqb 0x455730: tx +0x00..+0x10 == 03 00..00
+    0x455730: "03" + " 00" * 15,
+    0x16C1957: "75 7a",                     # jne 0x16c19d3: no blob gas
+    0x16C1959: "49 8b b6 c0 00 00 00",      # blob hash count at tx +0xc0
+    0x16C1963: "48 c1 e8 2f 0f 85 1f 1a 00 00",  # count >> 47 != 0 -> 0x16c338c
+    0x16C196D: "48 c1 e6 11",               # shl $0x11
+    0x16C1971: "8b 02 44 21 c0 a8 01 74 7e",  # (%rdx) & meta+0x10 flag, else 0x16c19f8
+    0x16C1A02: "48 89 4c 24 30 48 c7 44 24 08 00 00 00 00",  # blobGasUsed Some, blobGasPrice None
+    0x171FA5F: "0f 57 c0 0f 29 84 24 f0 00 00 00 48 8d 74 24 20 48 8d 94 24 f0 00 00 00",  # zeroed rdx
+    0x299DDF7: "48 83 7b 40 00 74 2b",      # writer: skip blobGasUsed when tag +0x40 is 0
 }
 
 
@@ -113,6 +123,27 @@ def main():
     name_at = relative[loc]
     name_len, line, col = struct.unpack("<QII", at(loc + 8, 16))
     assert at(name_at, name_len) == b"z_forks/reth-rpc-eth-types/src/utils.rs" and (line, col) == (19, 13)
+    checks += 1
+    # the multiply overflow panic of the blob gas product: slot 0x64df870 at 0x16c3393
+    assert at(0x16C338C, 13) == bytes.fromhex("488d3d7562d404ff15d7c4e104")
+    assert relative[0x64DF870] == 0x1681DC0 and at(0x46EAF9, 33) == b"attempt to multiply with overflow"
+    loc = 0x6409608
+    name_len, line, col = struct.unpack("<QII", at(loc + 8, 16))
+    assert at(relative[loc], name_len).endswith(b"z_vendor/alloy-consensus/src/transaction/mod.rs")
+    assert (line, col) == (215, 39)
+    checks += 1
+    # the builder has one caller: rel32 call/jmp targets and RELATIVE values over the whole image
+    import numpy as np
+    arr = np.frombuffer(bytes(blob), dtype=np.uint8)
+    seg_lo, seg_hi = image.offset(0x1419300), image.offset(0x1419300) + 0x4FD88A0
+    code = arr[seg_lo:seg_hi]
+    pos = np.nonzero((code[:-5] == 0xE8) | (code[:-5] == 0xE9))[0]
+    rel = (code[pos + 1].astype(np.int64) | code[pos + 2].astype(np.int64) << 8
+           | code[pos + 3].astype(np.int64) << 16 | code[pos + 4].astype(np.int64) << 24)
+    rel = np.where(rel >= 1 << 31, rel - (1 << 32), rel)
+    hits = 0x1419300 + pos + 5 + rel == 0x16C1830
+    assert [0x1419300 + int(p) for p in pos[hits]] == [0x171FA7A], [hex(0x1419300 + int(p)) for p in pos[hits]]
+    assert not [k for k, v in relative.items() if v == 0x16C1830]
     checks += 1
     text = subprocess.run(["llvm-objdump", "-d", "--no-show-raw-insn", "--start-address=0x16c2dcd",
                            "--stop-address=0x16c2eae", str(x.BINARY)], capture_output=True, text=True).stdout
