@@ -253,6 +253,29 @@ def test_group_and_arr18_container_shapes():
         "files] max score 0.00"
 
 
+
+def test_doubles_outside_double_range_refuse():
+    # An int past the double range has no binary-double
+    # spelling: refuse it with the model's ValueError instead
+    # of float()'s bare OverflowError, and a missing read
+    # field refuses instead of a raw KeyError.
+    obj = _obj()
+    del obj["af8"]
+    try:
+        format_group_report(obj, [])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("missing af8 not refused")
+    for bad in (_obj(flag_a90=0, count=2, af8=10 ** 400),
+                _obj(max_score=10 ** 400)):
+        try:
+            format_group_report(bad, [(0, 16), (0, 8)])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("out-of-range double not refused")
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:

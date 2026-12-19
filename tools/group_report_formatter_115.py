@@ -75,12 +75,29 @@ def _compaction_count(bd0, bc8, b38):
     return _u64((_s64((_u64(bd0) - _u64(bc8)) & MASK) >> 4) + _u64(b38))
 
 
+def _double(value, name):
+    # A double field holds a binary double: an exact int past
+    # the double range has no such spelling, so refuse it with
+    # the model's ValueError instead of float()'s bare
+    # OverflowError.
+    if type(value) not in (int, float):
+        raise ValueError("%s must be an exact number" % name)
+    try:
+        return float(value)
+    except OverflowError:
+        raise ValueError("%s is outside the double range" % name)
+
+
+def _field(obj, name):
+    if name not in obj:
+        raise ValueError("obj is missing field %r" % name)
+    return obj[name]
+
+
 def _fmt_double_2(value):
     """C %.2f of a double. Python's format uses the same binary-double
     value and the same round-half-even rule glibc printf applies."""
-    if type(value) not in (int, float):
-        raise ValueError("double must be an exact number")
-    return format(float(value), ".2f")
+    return format(_double(value, "double"), ".2f")
 
 
 def format_group_report(obj, groups):
@@ -101,30 +118,29 @@ def format_group_report(obj, groups):
     # part of the count.
     if type(obj) is not dict:
         raise ValueError("obj must be an exact dict")
-    flag = _exact(obj["flag_a90"], "flag") & 0xFF
-    count = _s32(obj["count"])
-    if type(obj["af8"]) not in (int, float):
-        raise ValueError("af8 must be an exact number")
-    af8 = float(obj["af8"])
+    flag = _exact(_field(obj, "flag_a90"), "flag") & 0xFF
+    count = _s32(_field(obj, "count"))
     # Special branch: flag == 0, count > 1, and af8 != 0.0. The native
     # test is ucomisd against +0.0 with jp/jne to the special branch,
     # so NaN also takes it (NaN != 0.0 in Python too) and -0.0 does
     # not (it compares equal to +0.0).
+    af8 = _double(_field(obj, "af8"), "af8")
     special = flag == 0 and count > 1 and af8 != 0.0
     out = ""
     if special:
-        level = _s32(obj["af0"])
+        level = _s32(_field(obj, "af0"))
         # The native index is the sign-extended i32 into the qword
         # array at obj+0x18: a negative level reads before the array,
         # it does not wrap to the last element as Python indexing
         # would. Guard it like the past-the-end case (IndexError).
         # Exact list/tuple only: a dict {0: 7} or b"\x07" would
         # alias the qword array through key/byte indexing.
-        if type(obj["arr18"]) not in (list, tuple):
+        arr18 = _field(obj, "arr18")
+        if type(arr18) not in (list, tuple):
             raise ValueError("arr18 must be an exact list or tuple")
-        if level < 0 or level >= len(obj["arr18"]):
+        if level < 0 or level >= len(arr18):
             raise IndexError("base level %d outside arr18" % level)
-        base = obj["arr18"][level]
+        base = arr18[level]
         out += ("base level %d level multiplier %s max bytes base %d "
                 % (level, _fmt_double_2(af8), _u64(base)))
     out += "files["
@@ -155,8 +171,8 @@ def format_group_report(obj, groups):
     if ebp > 0:
         out = out[:-1]
         ebp -= 1
-    out += "] max score %s" % _fmt_double_2(obj["max_score"])
-    need = _compaction_count(obj["bd0"], obj["bc8"], obj["b38"])
+    out += "] max score %s" % _fmt_double_2(_field(obj, "max_score"))
+    need = _compaction_count(_field(obj, "bd0"), _field(obj, "bc8"), _field(obj, "b38"))
     if need != 0:
         # C %zu prints the unsigned 64-bit value; Python %d of the
         # already-unsigned value renders the same decimal text.
