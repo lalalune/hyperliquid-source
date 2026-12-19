@@ -232,5 +232,48 @@ class StreamTests(unittest.TestCase):
         self.assertNotEqual(tool.spec_variant(case, "collect-capacity-is-length-plus-one"), got)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertIsNone(tool.utf8_error(b'abc'))
+        self.assertEqual(tool.utf8_error(b'\xff'), (0, 1))
+        self.assertIsNone(tool.variant_utf8(b'\xc0\x80', 'utf8-accept-c0-c1'))
+        _case = tool.Case(tool.VALIDATE, raw=b'abc')
+        self.assertEqual(tool.spec_variant(_case, 'utf8-accept-c0-c1'), ('ok',))
+        self.assertIn(next(tool.case_stream(1)).kind, (tool.COLLECT, tool.NEXT, tool.VALIDATE, tool.DROP))
+        self.assertEqual(tool.Lcg(7).next(1000), tool.Lcg(7).next(1000))
+        for fn, args in ((tool.utf8_error, (Blob(b'abc'),)),
+                         (tool.utf8_error, (bytearray(b'abc'),)),
+                         (tool.variant_utf8, (Blob(b'abc'), 'utf8-accept-c0-c1')),
+                         (tool.variant_utf8, (b'abc', Text('utf8-accept-c0-c1'))),
+                         (tool.spec_variant, (_case, Text('utf8-accept-c0-c1'))),
+                         (tool.render, (Map(),)),
+                         (tool.Lcg, (Va(7),)),
+                         (tool.Lcg, (True,)),
+                         (tool.Lcg(7).next, (Va(1000),)),
+                         (tool.Lcg(7).next, (True,))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+        for fn, args in ((tool.case_stream, (Va(1),)), (tool.case_stream, (True,)),
+                         (tool.case_stream, (1, Va(7)))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                next(fn(*args))
+
 if __name__ == "__main__":
     unittest.main()
