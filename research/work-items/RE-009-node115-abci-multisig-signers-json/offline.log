@@ -1,0 +1,11 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-009-node115-abci-multisig-signers-json/check.py --out SCRATCH
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ 518 B  11 relocations _ZN3sig1_70_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$sig..MultiSig$GT$9serialize17h00585735e1fbcccbE
+       census ['0x27576e0', '0x3bf2570', '0x518b110']
+       0x27576e0 Serialize (serde_json PrettyFormatter) of the one-field struct user_to_multi_sig_signers: 474 of 474 bytes outside relocation fields equal, 474 raw-equal of 518
+       0x3bf2570 Serialize (serde_json PrettyFormatter) of the one-field struct user_to_multi_sig_signers: 474 of 474 bytes outside relocation fields equal, 479 raw-equal of 518
+       0x518b110 Serialize (serde_json PrettyFormatter) of the one-field struct user_to_multi_sig_signers: 474 of 474 bytes outside relocation fields equal, 478 raw-equal of 518
+bodies.bin d8fa271c0ce74a5e9ea3ed05d1952d49f9b8300e43276baea483a829f0cf7a1c
+records.json 3a2329fa933e347303f5c8ea0519848deaf5cf5e13c15ceef917f84edc8cf0f9
+exit 0
