@@ -42,6 +42,8 @@ pub mod l1_map;
 pub mod defaults;
 pub mod hex;
 pub mod time;
+#[cfg(feature = "counters-module")]
+pub mod counters;
 use defaults::is_default;
 #[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct User(pub Address);

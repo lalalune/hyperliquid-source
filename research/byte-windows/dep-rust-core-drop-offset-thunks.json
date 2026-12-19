@@ -1,0 +1,61 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-core-drop-offset-thunk-3d95580",
+   "component": "evm",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "core::ptr::drop_in_place thunk that offsets to its only drop field (drop slot of the vtable at 0x647a060, size 352, align 16): tail jump to the drop glue at 0x3d85960 (0x3d95580)",
+   "start": 64574848,
+   "end": 64574857,
+   "target_body_sha256": "f5dd3cd9f81936f865d148905fab87fae4bd60f96035424d529d7455b8e2f485",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-drop-offset-thunks/bodies.bin",
+    "encoding": "binary",
+    "offset": 9,
+    "length": 9,
+    "body_sha256": "81c81f5955251871991764c9b58394b8ee662a1c450600863dc801b8e19cd1ef"
+   },
+   "source_kind": "rustc 1.95.0 ET_REL rebuild (drop_in_place of a repr(C) wrapper with its drop field at offset 8 or 16, packet off.rs)",
+   "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC in its own section",
+   "evidence": "research/work-items/RE-002-node115-core-drop-offset-thunks/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-drop-offset-thunks/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-core-drop-offset-thunk-5b0c560",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "core::ptr::drop_in_place thunk that offsets to its only drop field (drop slot of the vtable at 0x64bb2b0, size 104, align 8): tail jump to the drop glue at 0x5b0d830 (0x5b0c560)",
+   "start": 95470944,
+   "end": 95470953,
+   "target_body_sha256": "83012637e3eefc4e45d97d3356f3ec59e2748255188cbaf74e8f7d96bb7ce4b3",
+   "source": {
+    "path": "research/work-items/RE-002-node115-core-drop-offset-thunks/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 9,
+    "body_sha256": "3824fd57e67dd4fd113129165d5440aaf7d249eafb14b464f92f15a29878014f"
+   },
+   "source_kind": "rustc 1.95.0 ET_REL rebuild (drop_in_place of a repr(C) wrapper with its drop field at offset 8 or 16, packet off.rs)",
+   "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC in its own section",
+   "evidence": "research/work-items/RE-002-node115-core-drop-offset-thunks/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-core-drop-offset-thunks/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
