@@ -118,6 +118,22 @@ class TestBuildMap(unittest.TestCase):
         self.assertEqual(got["bytes.filter-meta-block"], "1048576")
         self.assertEqual(got["percent.filter-meta-block"], "100.000000")
 
+    def test_exact_snapshot_key_set(self):
+        # Extra/non-string keys, a dict subclass and a missing
+        # field all refuse before any entry is built.
+        class LyingDict(dict):
+            pass
+
+        missing = snapshot()
+        del missing["capacity"]
+        for bad in (snapshot(extra=1), LyingDict(snapshot()),
+                    dict(snapshot(), **{1: 2}), missing):
+            with self.assertRaises(ValueError):
+                subject.build_map(bad, 2000000000)
+        self.assertEqual(
+            subject.build_map(snapshot(), 2000000000)["di"],
+            "test@0x1234#56")
+
     def test_zero_slots_still_produce_entries(self):
         # Unlike the twin's text dump, the sibling inserts all three
         # entries for every slot, including zero counts.
