@@ -89,7 +89,11 @@ def mem_mapping_release(mem, pair, env):
     """
     if type(pair) is not int:
         raise ValueError("pair address must be an exact integer")
-    if not isinstance(mem, (bytes, bytearray, memoryview)):
+    # Exact buffer types only: a bytes/bytearray subclass can
+    # lie through __len__/__getitem__ about the pair words, so
+    # munmap would be called on a pointer/length that are not
+    # the pair's +0x00/+0x08 qwords.
+    if type(mem) not in (bytes, bytearray, memoryview):
         raise ValueError("mem must be a bytes-like buffer")
     # Normalize so a multi-byte-format memoryview reads as its
     # underlying bytes; the length word stays unread when the
@@ -99,4 +103,12 @@ def mem_mapping_release(mem, pair, env):
     if ptr == 0:
         return 0
     length = _rd64(mem, pair + 0x08)
-    return env.munmap(ptr, length)
+    munmap = getattr(env, "munmap", None)
+    if not callable(munmap):
+        raise ValueError("env must supply a callable munmap")
+    result = munmap(ptr, length)
+    # munmap's rax is a native integer; a bool/int-subclass
+    # stub result must not alias it.
+    if type(result) is not int:
+        raise ValueError("munmap result must be an exact integer")
+    return result

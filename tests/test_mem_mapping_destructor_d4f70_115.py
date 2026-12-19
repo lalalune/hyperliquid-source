@@ -123,6 +123,31 @@ def main():
           "multi-byte memoryview mem reads as bytes")
     check(ret == 0, "memoryview mem result")
 
+    # Exact buffer/callee shapes: buffer subclasses and a
+    # bool/non-callable munmap are refused; the null arm still
+    # never touches env.
+    class LyingBytes(bytes):
+        def __len__(self):
+            return 0
+
+    class LyingBytearray(bytearray):
+        def __getitem__(self, index):
+            return 0
+
+    mem = fresh_mem(0x7F0000001000, 0x1000)
+    for fn in (lambda: mem_mapping_release(LyingBytes(mem), PAIR, Env(0)),
+               lambda: mem_mapping_release(LyingBytearray(mem), PAIR, Env(0)),
+               lambda: mem_mapping_release(mem, PAIR, Env(True)),
+               lambda: mem_mapping_release(mem, PAIR, object())):
+        try:
+            fn()
+        except ValueError:
+            check(True, "non-exact mem/munmap refused")
+        else:
+            check(False, "non-exact mem/munmap refused")
+    check(mem_mapping_release(fresh_mem(0, 0x1000), PAIR, None) == 0,
+          "null arm never touches env")
+
     print("%d checks pass" % CHECKS[0])
     print("ALL TESTS PASSED")
     return 0
