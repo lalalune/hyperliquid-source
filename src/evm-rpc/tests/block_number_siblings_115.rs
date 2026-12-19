@@ -1,0 +1,126 @@
+//! Replays the #115 block-at read `0x2a0bf50` as the three other by-number handlers await it
+//! (`research/work-items/RE-011-i3922-block-number-siblings`):
+//! `eth_getBlockTransactionCountByNumber` (`0x2a29310` -> `0x2a0c2d0`),
+//! `eth_getSystemTxsByBlockNumber` (`0x2a288e0` -> `0x2a0b970`) and
+//! `eth_getTransactionByBlockNumberAndIndex` (`0x2a29d30` -> `0x2a0c920`). A height with no
+//! readable block replies the converter's -32603 `invalid block height: N` (vectors of
+//! RE-011-i3922-receipt-block-read); `pending` replies `null` without a read.
+
+use evm_rpc::{
+    parse_json, EvmRpcServer, ExpensiveCallLimiter, InMemoryEvmRpcBackend, JsonVal, RpcBlock, RpcTransaction,
+};
+use global_constants::ChainName;
+
+const VECTORS: &str =
+    include_str!("../../../research/work-items/RE-011-i3922-receipt-block-read/convert_vectors.jsonl");
+const HEAD: u64 = 5;
+const TX: [u8; 32] = [0x10; 32];
+const NULL: &str = r#"{"jsonrpc":"2.0","id":1,"result":null}"#;
+
+fn backend(heights: &[u64]) -> InMemoryEvmRpcBackend {
+    let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
+    for &number in heights {
+        backend.insert_block(RpcBlock {
+            number,
+            hash: [number as u8 | 0x80; 32],
+            parent_hash: [0; 32],
+            timestamp: 0x6000_0000,
+            is_big_block: false,
+            gas_limit: 30_000_000,
+            gas_used: 21_000,
+            base_fee_per_gas: 7,
+            blob_gas_used: None,
+            excess_blob_gas: None,
+            tx_hashes: if number == HEAD { vec![TX] } else { Vec::new() },
+            system_transactions: Vec::new(),
+        });
+    }
+    backend.transactions.insert(TX, RpcTransaction {
+        hash: TX,
+        block_hash: [HEAD as u8 | 0x80; 32],
+        block_number: HEAD,
+        tx_index: 0,
+        from: [0x5a; 20],
+        to: Some([0x33; 20]),
+        value: 0,
+        gas: 21_000,
+        gas_price: 9,
+        nonce: 0,
+        input: Vec::new(),
+        dynamic_fee: None,
+        blob_count: None,
+    });
+    backend
+}
+
+fn call(backend: &InMemoryEvmRpcBackend, method: &str, params: &str) -> String {
+    let mut srv = EvmRpcServer::new(backend.clone(), ExpensiveCallLimiter::new(4, 4, 5.0, 5.0));
+    let body = format!(r#"{{"jsonrpc":"2.0","id":1,"method":"{method}","params":{params}}}"#);
+    srv.handle_http_body(body.as_bytes()).1
+}
+
+fn error(code: i64, message: &str) -> String {
+    format!(r#"{{"jsonrpc":"2.0","id":1,"error":{{"code":{code},"message":"{message}"}}}}"#)
+}
+
+/// (method, params after the block selector)
+const METHODS: [(&str, &str); 3] = [
+    ("eth_getBlockTransactionCountByNumber", ""),
+    ("eth_getSystemTxsByBlockNumber", ""),
+    ("eth_getTransactionByBlockNumberAndIndex", r#","0x0""#),
+];
+
+#[test]
+fn missing_height_replies_the_interpreted_error() {
+    let mut checked = 0;
+    for line in VECTORS.lines() {
+        let row = parse_json(line).expect("vector JSON");
+        let input = row.get_field("input").unwrap();
+        if input.get_field("tag").and_then(JsonVal::as_u64_strict) != Some(0) {
+            continue;
+        }
+        let height = input.get_field("value").and_then(JsonVal::as_u64_strict).unwrap();
+        let code: i64 = match row.get_field("code") {
+            Some(JsonVal::Number(text)) => text.parse().unwrap(),
+            other => panic!("code {other:?}"),
+        };
+        let message = row.get_field("message").and_then(JsonVal::as_str).unwrap();
+        // Heights 0 and 1 lie below the head, the other two above it; neither is stored.
+        let store = backend(&[2, HEAD]);
+        for (method, rest) in METHODS {
+            assert_eq!(call(&store, method, &format!(r#"["{height:#x}"{rest}]"#)), error(code, message), "{method} {line}");
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, 12);
+}
+
+#[test]
+fn named_tags_and_pending() {
+    let store = backend(&[HEAD]);
+    for (method, rest) in METHODS {
+        assert_eq!(call(&store, method, &format!(r#"["pending"{rest}]"#)), NULL, "{method}");
+        assert_eq!(
+            call(&store, method, &format!(r#"["earliest"{rest}]"#)),
+            error(-32603, "invalid block height: 0"),
+            "{method}"
+        );
+        assert_eq!(call(&store, method, &format!(r#"["0x6"{rest}]"#)), error(-32603, "invalid block height: 6"), "{method}");
+        for tag in ["latest", "safe", "finalized", "0x5"] {
+            let reply = call(&store, method, &format!(r#"["{tag}"{rest}]"#));
+            assert!(reply.contains(r#""result":"#) && !reply.contains(r#""result":null"#), "{method} {tag}: {reply}");
+        }
+    }
+    assert_eq!(call(&store, "eth_getBlockTransactionCountByNumber", r#"["latest"]"#), r#"{"jsonrpc":"2.0","id":1,"result":"0x1"}"#);
+}
+
+/// The index is decoded with the request (0x2d07e10 -> 0x2d10750) before the block is read, so
+/// a bad index is -32602 even when the block is missing; a present block with an index past its
+/// transactions stays null.
+#[test]
+fn index_is_decoded_before_the_read() {
+    let store = backend(&[HEAD]);
+    let bad = call(&store, "eth_getTransactionByBlockNumberAndIndex", r#"["0x9","0xzz"]"#);
+    assert!(bad.contains(r#""code":-32602"#), "{bad}");
+    assert_eq!(call(&store, "eth_getTransactionByBlockNumberAndIndex", r#"["0x5","0x1"]"#), NULL);
+}
