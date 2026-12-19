@@ -7,7 +7,7 @@ host: x86_64-unknown-linux-gnu
 release: 1.95.0
 LLVM version: 22.1.2
 
-build (bld-v1), jemalloc symbols stay undefined at link:
+build (bld-a5), jemalloc symbols stay undefined at link:
 error: linking with `cc` failed: exit status: 1
   = note: rust-lld: error: undefined symbol: _rjem_malloc
           rust-lld: error: undefined symbol: _rjem_sdallocx
@@ -18,438 +18,56 @@ error: linking with `cc` failed: exit status: 1
 error: could not compile `alt_state_decode_bin` (bin "alt_state_decode_bin") due to 1 previous error
 
 object digests:
-afc81bb54beba53c09ffddcdc1aa47565face1936bc0f646acdb3162a4f0034e  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.00.rcgu.o.rcgu.o
-1fa35b265404315c92632c14dff89e0d26ec9a83f82b1042965badf742f49f00  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.01.rcgu.o.rcgu.o
+9536be9ff07a23e5b1e8d691d0626937a259e4af6ac02275914983c77ddb3f06  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.00.rcgu.o.rcgu.o
+2a2fb6b431820e955e7c13f46bd551b6605df60dacad8df6260480a2d03b059f  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.01.rcgu.o.rcgu.o
 a584c2bedf4b48132380051f3d99b2d1cf6b891b4f3d2917d00ccc413a73c924  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.02.rcgu.o.rcgu.o
-e40967a437c935b19dab14813f76803a5fce127f392d9937e782b446a6604497  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.03.rcgu.o.rcgu.o
+ae5ed885721cab55d62cc9151f244696ffca4fa242622da90ad5cf3f9659e7b5  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.03.rcgu.o.rcgu.o
 fc3d5752daa8836ece5535e4b50fe03135641a2b589c7dea034e45d3b2e19d3c  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.04.rcgu.o.rcgu.o
 c662966fe7349a2de4a6a7a1975bc28e882541cdd6ec8a737e95edfacb101e7b  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.05.rcgu.o.rcgu.o
-d0ed4c6d249163feb192879ad549f2ac34c42ac6b27c26a53e948fa095127861  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.06.rcgu.o.rcgu.o
-770d2d30adaeee367915f510229a10eaa185ce30a37cac67d3414bb7a3e44d4e  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.07.rcgu.o.rcgu.o
+94e884a83f861d5a7221c0f11cb434566f7752c571f445739175ad437a8c39f1  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.06.rcgu.o.rcgu.o
+e67ade250fcb6938addfb1228cb0536cb2fcf18118489f5982894c93e5ebdcb7  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.07.rcgu.o.rcgu.o
 6dfe7fa9d291fb8af10b8ab398d40f3e726e80e0e136684abade3e1d5d1d18f3  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.08.rcgu.o.rcgu.o
 26343dca70141c4e45722fa5d253e5e3a1c4db67095ceb292cfc85708d7ddfdf  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.09.rcgu.o.rcgu.o
-2f71d00c28877bf588c0259f464b51c65ed4ba92a87533ed9b9600636ff7d246  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.10.rcgu.o.rcgu.o
-2f6e9c7db1704b7a24e9dd465942184cfd084b61f243b2ec4e3825562c0863d4  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.11.rcgu.o.rcgu.o
-5c5ec5d82d253d766815c82009ca9b07c481f99c67016ad86dffdc57d23f27a9  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.12.rcgu.o.rcgu.o
-386e92c21b7385e67cbcdaa5d40ad562237ed53727c6fab7af269ad1e7b50e20  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.13.rcgu.o.rcgu.o
-1b1581c1b3d4d138b0fed54aeb96083add99066d3ddd9415a2c799727fd628fb  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.14.rcgu.o.rcgu.o
-d9f44be29db0c179c3ed893f3d5b7f5a5933bc5ac69b6b69d210cc259e784bd9  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.15.rcgu.o.rcgu.o
+240354868734d2c8b351e2fae78df6605f15e0e96ac9ef657e3f010c632ef72b  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.10.rcgu.o.rcgu.o
+1671b1e51adfb92bfe1333bc2b904f043895db4ccf5c826cbb5008a83ac05970  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.11.rcgu.o.rcgu.o
+aa3f7b62eb54f8c25fd96bab6d8e3da6f61c09fce9de795da245165d210212b2  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.12.rcgu.o.rcgu.o
+4a43bad94a55b611cf58e8656ab5d6c8623d72a4cce2c9b2d2987b02e789f9bf  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.13.rcgu.o.rcgu.o
+5437f20e2787480c2a1c9d881f640ef363e3cadc9ccb21e31f375e917de09688  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.14.rcgu.o.rcgu.o
+83ebe5a436f87f0442c682377cd513acb0c3211832e9b736b919cdb7a026c96f  alt_state_decode_bin-8879cada36b972cd.alt_state_decode-74fd6c703ce26415.alt_state_decode.77afd075ff9ce215-cgu.15.rcgu.o.rcgu.o
 
 $ census.py --packet research/work-items/RE-008-alt-pair-contexts --verify --rebuild OBJDIR
-verified 55 windows 178204 bytes 169857 raw-equal
+verified 58 windows 193921 bytes 184538 raw-equal
 
-$ operands.py 0x1b03a10 0x1a9dc10 0x1b66020 0x1afa960 0x1b75380 0x1be8310 0x1c099d0 0x1aea270 0x17b7f20 0x23c41f0 0x1be9010 0x180c420 0x1bb56c0 0x184dec0 0x19bc3a0 0x1885bd0 0x1a90990 0x1bca8a0 0x1814250 0x1bfd160 0x1ab02f0 0x17e3120 0x1b486b0
-0x1b03a10 3029 bytes
-  +0x13e call 0x265a6d0 123
-  +0x1b9 text 0x5ee141 b'CValidator'
-  +0x1d5 call 0x17bf4a0 989
-  +0x2a3 call 0x1c3e1f0 5835
-  +0x7c8 call 0x181e210 352
-  +0x895 call 0x2640b50 123
-  +0x8f8 call 0x187cf70 44
-  +0x96a call 0x263a990 133
-  +0x9b1 call 0x189f500 56
-  +0xa16 call 0x187cf70 44
-  +0xa42 call 0x2660520 133
-  +0xa65 call 0x17fbb40 93
-  +0xa78 call 0x263a990 133
-  +0xba1 call 0x188d370 118
-  +0xbb0 call 0x188d370 118
-  +0xbc2 call 0x188d370 118
-0x1a9dc10 3097 bytes
-  +0x130 call 0x2657e70 105
-  +0x1cb text 0x5ee141 b'CValidator'
-  +0x1dc call 0x17bf4a0 989
-  +0x286 call 0x26328c0 144
-  +0x774 call 0x181ed50 316
-  +0x966 call 0x26469a0 105
-  +0x9d4 call 0x2633e80 115
-  +0xa5f call 0x26660c0 115
-  +0xa85 call 0x17fbb40 93
-  +0xab5 call 0x2633e80 115
-  +0xaf1 call 0x189f500 56
-  +0xbd9 call 0x189f500 56
-  +0xbef call 0x189f500 56
-  +0xc06 call 0x189f500 56
-0x1b66020 3122 bytes
-  +0x133 call 0x2658dd0 105
-  +0x215 call 0x1a03ff0 2078
-  +0x4f0 call 0x1adafa0 1740
-  +0x75c call 0x1816820 312
-  +0x974 call 0x26458a0 105
-  +0x9e2 call 0x2634c20 115
-  +0xa63 call 0x17fbb40 93
-  +0xa7a call 0x265e9c0 115
-  +0xa9d call 0x17fbb40 93
-  +0xad9 call 0x2634c20 115
-  +0xb0c call 0x189f500 56
-  +0xbf0 call 0x189f500 56
-  +0xc06 call 0x189f500 56
-  +0xc1f call 0x189f500 56
-0x1afa960 3256 bytes
-  +0x134 call 0x26585a0 117
-  +0x1f1 call 0x1a03ff0 2078
-  +0x4b2 call 0x1aec430 15730
-  +0x68b call 0x181f7c0 410
-  +0x93e call 0x2643d70 117
-  +0x98a call 0x189d660 269
-  +0xa0a call 0x2639ec0 127
-  +0xa5e call 0x189f500 56
-  +0xb1a call 0x189d660 269
-  +0xb4f call 0x2664d50 127
-  +0xb75 call 0x17fbb40 93
-  +0xbb5 call 0x2639ec0 127
-  +0xc84 call 0x18813b0 72
-  +0xc93 call 0x18813b0 72
-  +0xca5 call 0x18813b0 72
-0x1b75380 3276 bytes
-  +0x136 call 0x26590f0 112
-  +0x235 call 0x1a03ff0 2078
-  +0x500 call 0x1921060 9195
-  +0x8c0 call 0x1824850 435
-  +0x994 call 0x263e220 112
-  +0xa77 call 0x26393c0 122
-  +0xad6 call 0x2662700 122
-  +0xb93 call 0x17fbb40 93
-  +0xbcc call 0x26393c0 122
-  +0xc16 call 0x189f500 56
-  +0xc86 call 0x189f500 56
-  +0xca2 call 0x189f500 56
-  +0xcb9 call 0x189f500 56
-0x1be8310 3317 bytes
-  +0x13e call 0x26542b0 123
-  +0x20f call 0x1a03ff0 2078
-  +0x50d call 0x1bca8a0 6208
-  +0x6fd call 0x181ad10 416
-  +0x95f call 0x263f810 123
-  +0x9ce call 0x18a71c0 171
-  +0xa3d call 0x2634300 133
-  +0xa84 call 0x189f500 56
-  +0xaff call 0x18a71c0 171
-  +0xb2e call 0x2660310 133
-  +0xb51 call 0x17fbb40 93
-  +0xb69 call 0x2634300 133
-  +0xcc1 call 0x1883440 251
-  +0xcd0 call 0x1883440 251
-  +0xce2 call 0x1883440 251
-0x1c099d0 3305 bytes
-  +0x134 call 0x26544a0 116
-  +0x1f3 call 0x1a03ff0 2078
-  +0x4bb call 0x1bea3c0 3261
-  +0x88a call 0x1824b60 386
-  +0x992 call 0x263ec00 116
-  +0xa56 call 0x263c180 126
-  +0xaa3 call 0x189f500 56
-  +0xb24 call 0x265ff60 126
-  +0xb47 call 0x17fbb40 93
-  +0xb81 call 0x263c180 126
-  +0xca6 call 0x189f500 56
-  +0xcbd call 0x189f500 56
-  +0xcd6 call 0x189f500 56
-0x1aea270 2216 bytes
-  +0x128 call 0x2658d60 105
-  +0x167 call 0x2474630 139
-  +0x1e2 call 0x26d4e50 260
-  +0x1f8 call 0x17b7f20 404
-  +0x52e call 0x2474630 139
-  +0x605 call 0x1849e30 658
-  +0x6b9 call 0x26454c0 105
-  +0x713 call 0x263c400 115
-  +0x775 call 0x2664230 115
-  +0x788 call 0x263c400 115
-  +0x7b7 call 0x189f500 56
-  +0x864 call 0x188e400 187
-  +0x871 call 0x188e400 187
-  +0x880 call 0x188e400 187
-  +0x895 call 0x2474630 139
-0x17b7f20 404 bytes
-  +0xd3 call 0x23c41f0 706
-  +0x12d call 0x23c4090 348
-  +0x13e call 0x189e140 206
-  +0x181 call 0x189e140 206
-0x23c41f0 706 bytes
-  +0x17 call 0x1c0eab0 1769
-  +0x40 text 0x45a0d0 b'Perp'
-  +0x54 call 0x17d0760 718
-  +0x125 text 0x5f149e b'Token'
-  +0x139 call 0x17d0760 718
-  +0x154 text 0x60dc70 b'Pdi'
-  +0x168 call 0x17d0760 718
-  +0x183 text 0x45a114 b'Spot'
-  +0x197 call 0x17d0760 718
-0x1be9010 5035 bytes
-  +0x222 text 0x5f4208 b'Px)SzSziUsdcPxBooksCloiddata did not match any v'
-  +0x229 call 0x17c0230 2515
-  +0x256 call 0x1c53790 263
-  +0x2a0 call 0x2cf36c0 105
-  +0x301 call 0x2cf57f0 105
-  +0x5e3 call 0x19ccaf0 1553
-  +0x666 call 0x2cf6740 105
-  +0xba0 call 0x2cf2310 115
-  +0xc57 call 0x2cf3650 105
-  +0xcdc call 0x2cf2310 115
-  +0xd0a text 0x5c9041 b'pbogpmlbwombsvipmmstruct FeeTiers with 2 element'
-  +0xd44 call 0x18be120 154
-  +0xe57 call 0x2cf76a0 115
-  +0xf77 call 0x180c420 326
-  +0xfa8 call 0x189f500 56
-  +0x1063 text 0x5f4208 b'Px'
-  +0x1075 call 0x17c0230 2515
-  +0x116f text 0x641d250 b'struct Point with 2 elementspointsstruct Range w'
-  +0x1187 call 0x17fbb40 93
-  +0x1241 text 0x5c8991 b'onvlchainIdnoncegastovalueinputstruct TxLegacyWi'
-  +0x124a text 0x5c9041 b'pbogpmlbwombsvipmmstruct FeeTiers with 2 element'
-  +0x1289 call 0x18be120 154
-  +0x132f call 0x189f500 56
-  +0x1342 call 0x189f500 56
-  +0x1355 call 0x189f500 56
-  +0x136c call 0x189f500 56
-  +0x1385 call 0x189f500 56
-  +0x1398 call 0x189f500 56
-0x180c420 326 bytes
-  +0x2f text 0x641d250 b'struct Point with 2 elementspointsstruct Range w'
-  +0x42 call 0x17fbb40 93
-  +0x71 call 0x264ede0 114
-  +0xc1 call 0x269c0e0 114
-0x1bb56c0 5316 bytes
-  +0x136 call 0x26564b0 116
-  +0x311 call 0x1c53790 263
-  +0x357 call 0x26463e0 116
-  +0x3f1 call 0x2656d80 116
-  +0x470 call 0x269ee20 17
-  +0x4c4 call 0x1b62250 4626
-  +0x733 call 0x2341de0 156
-  +0x760 call 0x233fdb0 165
-  +0x95c call 0x17fbb40 93
-  +0xa68 call 0x263bbf0 126
-  +0xabb call 0x189f500 56
-  +0xad7 call 0x265fac0 126
-  +0xc0b call 0x17fbb40 93
-  +0xc2b call 0x17fbb40 93
-  +0xf03 call 0x1845520 780
-  +0x1001 call 0x24fd9e0 249
-  +0x10c0 call 0x1885bd0 297
-  +0x1169 call 0x2645980 116
-  +0x11d0 call 0x2637490 126
-  +0x120f call 0x189f500 56
-  +0x124c call 0x1885bd0 297
-  +0x1268 call 0x26609e0 126
-  +0x1278 call 0x2637490 126
-  +0x13d8 call 0x1888240 91
-  +0x13ea call 0x1892b10 393
-  +0x13fc call 0x1888240 91
-  +0x140e call 0x1892b10 393
-  +0x1454 call 0x1888240 91
-  +0x1479 call 0x1892b10 393
-  +0x14b7 call 0x1885bd0 297
-0x184dec0 181 bytes
-  +0x13 text 0x641f150 b'struct OracleSnapshot with 1 elementstruct L1ToE'
-  +0x23 call 0x17fbb40 93
-  +0x3e call 0x2650b20 114
-0x19bc3a0 2032 bytes
-  +0x12c call 0x2658f30 105
-  +0x1c1 call 0x268ada0 585
-  +0x4d9 call 0x2684b60 447
-  +0x5d3 call 0x263e040 105
-  +0x63d call 0x26338e0 115
-  +0x6a3 call 0x2660ae0 115
-  +0x6b9 call 0x26338e0 115
-  +0x6ec call 0x189f500 56
-  +0x795 call 0x18815a0 91
-  +0x7a4 call 0x18815a0 91
-  +0x7dd call 0x18815a0 91
-0x1885bd0 297 bytes
-0x1a90990 5932 bytes
-  +0x270 call 0x19ccaf0 1553
-  +0x2fb call 0x2cf5860 105
-  +0x598 call 0x1b65690 2433
-  +0x737 call 0x2cf6ba0 105
-  +0x895 call 0x2cf3b50 105
-  +0x908 call 0x1b65690 2433
-  +0xd12 call 0x1864760 200
-  +0xd8e call 0x187d890 205
-  +0xe4a text 0x5cb6ae b'user_to_datastruct OpenOrderTracker with 1 eleme'
-  +0xe8d call 0x18be120 154
-  +0xee0 call 0x2cf4060 122
-  +0x10d7 call 0x2cf2640 132
-  +0x1127 call 0x1882e50 277
-  +0x1170 text 0x641f280 b'struct OpenOrderTracker with 1 elementstruct Tem'
-  +0x1180 call 0x17fbb40 93
-  +0x121f call 0x2a34910 156
-  +0x1229 call 0x2326530 260
-  +0x1279 call 0x2cf80e0 132
-  +0x12c5 call 0x2cf2640 132
-  +0x1481 text 0x5cb6ae b'user_to_datastruct OpenOrderTracker with 1 eleme'
-  +0x14c9 call 0x18be120 154
-  +0x1628 call 0x1882e50 277
-  +0x163a call 0x1882e50 277
-  +0x1671 call 0x1883150 86
-  +0x1690 call 0x189f500 56
-  +0x16a2 call 0x1882e50 277
-  +0x16be call 0x189f500 56
-  +0x16d4 call 0x189f500 56
-  +0x1719 call 0x187d890 205
-0x1bca8a0 6208 bytes
-  +0x294 call 0x18f9fc0 2073
-  +0x3a4 call 0x2b8c090 105
-  +0x658 call 0x19e4e10 4888
-  +0x6c7 call 0x2b8dc20 105
-  +0x82b call 0x2b88f10 105
-  +0x8c6 call 0x19ccaf0 1553
-  +0x9bb call 0x19e4e10 4888
-  +0xa19 call 0x18f9fc0 2073
-  +0xc45 text 0x5c8d24 b'teihstruct EthEventId with 5 elementsusdstruct U'
-  +0xc85 call 0x18be120 154
-  +0xe54 call 0x1814250 429
-  +0x1134 call 0x2b8b3d0 122
-  +0x119f call 0x18a1fa0 171
-  +0x1258 call 0x2b88230 132
-  +0x12a2 call 0x189f500 56
-  +0x12b4 text 0x641d3e0 b'struct UserState with 2 elements\x8c\xb2\xe4N\xbe\x851$\xe2\xb4\xff\xd5\xc3}\x0cU'
-  +0x12c7 call 0x17fbb40 93
-  +0x1429 call 0x24738f0 139
-  +0x1486 call 0x2b8fce0 132
-  +0x14c8 call 0x2b88230 132
-  +0x15c9 text 0x5c8991 b'onvlchainIdnoncegastovalueinputstruct TxLegacyWi'
-  +0x160e call 0x18be120 154
-  +0x1627 text 0x5c8d24 b'teihstruct EthEventId with 5 elementsusdstruct U'
-  +0x166c call 0x18be120 154
-  +0x177b call 0x187b690 251
-  +0x1790 call 0x187b690 251
-  +0x17a5 call 0x187b690 251
-  +0x17c4 call 0x189f500 56
-  +0x17da call 0x189f500 56
-  +0x17f0 call 0x189f500 56
-  +0x182d call 0x1889070 171
-0x1814250 429 bytes
-  +0x45 text 0x641d3e0 b'struct UserState with 2 elements\x8c\xb2\xe4N\xbe\x851$\xe2\xb4\xff\xd5\xc3}\x0cU'
-  +0x58 call 0x17fbb40 93
-  +0x82 call 0x2757040 114
-  +0xff call 0x2724270 125
-0x1bfd160 9458 bytes
-  +0x52f call 0x19ccaf0 1553
-  +0x672 call 0x1c53790 263
-  +0x6d4 call 0x2b894e0 105
-  +0x915 call 0x2ba8420 142
-  +0x950 call 0x2b8c170 105
-  +0xa76 call 0x1921060 9195
-  +0xc06 call 0x2b8dde0 105
-  +0x13c4 call 0x18bb130 197
-  +0x14f6 call 0x18370e0 1480
-  +0x1636 call 0x18bb9a0 237
-  +0x17c6 call 0x2b8b180 116
-  +0x193b call 0x2b882c0 126
-  +0x1983 call 0x189f500 56
-  +0x19b3 call 0x2b8fb40 126
-  +0x1bc5 call 0x2b882c0 126
-  +0x2086 text 0x5ca16b b'vntcscsoacadstruct GossipPriorityParams with 1 e'
-  +0x208f text 0x5ca16f b'scsoacadstruct GossipPriorityParams with 1 eleme'
-  +0x2098 text 0x5ca173 b'acadstruct GossipPriorityParams with 1 elementst'
-  +0x20a1 text 0x5ca16d b'tcscsoacadstruct GossipPriorityParams with 1 ele'
-  +0x20aa text 0x5c89a4 b'tovalueinputstruct TxLegacyWire with 7 elementst'
-  +0x20b3 text 0x5ca169 b'tnvntcscsoacadstruct GossipPriorityParams with 1'
-  +0x20bc text 0x5ca171 b'soacadstruct GossipPriorityParams with 1 element'
-  +0x20c5 text 0x5ca175 b'adstruct GossipPriorityParams with 1 elementstru'
-  +0x2108 call 0x18be120 154
-  +0x2475 call 0x189f500 56
-  +0x248b call 0x189f500 56
-  +0x24a7 call 0x189f500 56
-  +0x24c3 call 0x189f500 56
-  +0x24df call 0x189f500 56
-0x1ab02f0 2192 bytes
-  +0x12b call 0x2658c00 105
-  +0x195 call 0x17e3120 2368
-  +0x1b9 text 0x5f3edb b'Wei'
-  +0x1cd call 0x17e0a70 2511
-  +0x49e call 0x1819320 282
-  +0x581 call 0x26418f0 105
-  +0x5ef call 0x263b750 115
-  +0x663 call 0x17fbb40 93
-  +0x677 call 0x26646c0 115
-  +0x69a call 0x17fbb40 93
-  +0x742 call 0x263b750 115
-  +0x775 call 0x189f500 56
-  +0x853 call 0x189f500 56
-  +0x869 call 0x189f500 56
-  +0x87d call 0x189f500 56
-0x17e3120 2368 bytes
-  +0x1e3 call 0x2b8c2c0 105
-  +0x258 call 0x2b8dfa0 105
-  +0x402 call 0x2b883d0 115
-  +0x5b9 call 0x2ce1990 340
-  +0x682 call 0x2b89e50 105
-  +0x812 call 0x2b8d670 105
-  +0x862 call 0x2b883d0 115
-  +0x8a9 call 0x189f500 56
-  +0x904 call 0x189f500 56
-  +0x917 call 0x189f500 56
-  +0x92d call 0x189f500 56
-0x1b486b0 11857 bytes
-  +0x38b text 0x5ea8db b'SideMapbook_ordersuntriggered_ordersunexpected t'
-  +0x392 call 0x17cc4d0 3688
-  +0x496 call 0x1b8ddb0 1860
-  +0x50d call 0x19119f0 2481
-  +0x5e5 call 0x1b8ddb0 1860
-  +0x63f call 0x19ccaf0 1553
-  +0x66b call 0x1c53790 263
-  +0x6cd call 0x28492f0 105
-  +0x750 call 0x28500c0 105
-  +0x940 call 0x1844870 530
-  +0xa1c call 0x189f500 56
-  +0xa9d call 0x1844870 530
-  +0xb0e call 0x2857680 105
-  +0xe87 text 0x5ca801 b'outcomesettleFractiondetailsnameAndDescriptionsi'
-  +0xed8 call 0x18be120 154
-  +0x1062 call 0x183f9a0 847
-  +0x1172 text 0x5ca808 b'settleFractiondetailsnameAndDescriptionsideNames'
-  +0x11c8 call 0x18be120 154
-  +0x123b text 0x5ca816 b'detailsnameAndDescriptionsideNamesstruct SettleO'
-  +0x128c call 0x18be120 154
-  +0x130f call 0x284da00 122
-  +0x138e text 0x5ca81d b'nameAndDescriptionsideNamesstruct SettleOutcomeA'
-  +0x13d7 call 0x18be120 154
-  +0x147b text 0x5ca82f b'sideNamesstruct SettleOutcomeArgs with 5 element'
-  +0x14c4 call 0x18be120 154
-  +0x1517 call 0x187d0a0 48
-  +0x164d call 0x283f6e0 132
-  +0x16a8 call 0x189f500 56
-  +0x1740 text 0x641efb0 b'struct SettleOutcomeArgs with 5 elementsoutcomeS'
-  +0x1750 call 0x17fbb40 93
-  +0x18d0 call 0x187d0a0 48
-  +0x196d call 0x2859de0 132
-  +0x1c3a call 0x25d56d0 17
-  +0x1c6e text 0x641efb0 b'struct SettleOutcomeArgs with 5 elementsoutcomeS'
-  +0x1c86 call 0x17fbb40 93
-  +0x1d5d call 0x24a3d40 17
-  +0x1d95 text 0x641efb0 b'struct SettleOutcomeArgs with 5 elementsoutcomeS'
-  +0x1dad call 0x17fbb40 93
-  +0x1f31 call 0x283f6e0 132
-  +0x1fe0 call 0x19119f0 2481
-  +0x204a text 0x641efb0 b'struct SettleOutcomeArgs with 5 elementsoutcomeS'
-  +0x205d call 0x17fbb40 93
-  +0x21bf text 0x641efb0 b'struct SettleOutcomeArgs with 5 elementsoutcomeS'
-  +0x21d7 call 0x17fbb40 93
-  +0x2341 text 0x5ea8db b'SideMap'
-  +0x2355 call 0x17cc4d0 3688
-  +0x23ba call 0x187d0a0 48
-  +0x263a call 0x18a5100 135
-  +0x269d text 0x5ca81d b'nameAndDescriptionsideNamesstruct SettleOutcomeA'
-  +0x26f3 call 0x18be120 154
-  +0x273d text 0x5ca801 b'outcomesettleFractiondetailsnameAndDescriptionsi'
-  +0x2793 call 0x18be120 154
-  +0x27dd text 0x5ca82f b'sideNamesstruct SettleOutcomeArgs with 5 element'
-  +0x282e call 0x18be120 154
-  +0x28eb text 0x5ca808 b'settleFractiondetailsnameAndDescriptionsideNames'
-  +0x2941 call 0x18be120 154
-  +0x298b text 0x5ca816 b'detailsnameAndDescriptionsideNamesstruct SettleO'
-  +0x29e1 call 0x18be120 154
-  +0x2ba4 call 0x187f960 68
-  +0x2bb9 call 0x187d0a0 48
-  +0x2bcb call 0x187f960 68
-  +0x2c05 call 0x187d0a0 48
-  +0x2c9e call 0x187f960 68
-  +0x2ccb call 0x189f500 56
-  +0x2cfe call 0x189f500 56
-  +0x2d33 call 0x189f500 56
-  +0x2dc0 call 0x187d0a0 48
-  +0x2de8 call 0x187d0a0 48
+$ operands.py 0x1b44f30
+0x1b44f30 5239 bytes
+  +0x2b7 call 0x19ccaf0 1553
+  +0x361 call 0x22af980 105
+  +0x5e2 call 0x199ce60 22950
+  +0x778 call 0x22b05d0 105
+  +0x8dd call 0x22ae730 105
+  +0x94b call 0x199ce60 22950
+  +0xc9b call 0x18a1190 62
+  +0xd21 call 0x180bbf0 145
+  +0xdcb text 0x458fc8 b'exchange<uninit>dateTimeuserRole\x9a\x99\x99\x99\x99\x99\xc9\xbf\x00\x00\x00\x00\xc0\xa9]A'
+  +0xe0b call 0x18be120 154
+  +0xea6 call 0x22af440 105
+  +0xf65 call 0x22ad910 115
+  +0xf8c text 0x641d210 b'struct AbciStateDe with 1 elementTPpcMystruct Re'
+  +0xf9f call 0x17fbb40 93
+  +0xfd5 call 0x22b1b40 115
+  +0x104f call 0x22ad910 115
+  +0x1085 call 0x189f500 56
+  +0x10de call 0x18802e0 3451
+  +0x119a call 0x18a1190 62
+  +0x1208 text 0x458fc8 b'exchange<uninit>dateTimeuserRole\x9a\x99\x99\x99\x99\x99\xc9\xbf\x00\x00\x00\x00\xc0\xa9]A'
+  +0x124d call 0x18be120 154
+  +0x1366 call 0x18a1190 62
+  +0x137b call 0x187a5e0 136
+  +0x13b0 call 0x189f500 56
+  +0x13c7 call 0x189f500 56
+  +0x13d9 call 0x187a5e0 136
+  +0x13ee call 0x187a5e0 136
+  +0x140a call 0x189f500 56
+  +0x1434 call 0x1887460 62
+  +0x144c call 0x2c881e0 3451
+  +0x1464 call 0x2c881e0 3451

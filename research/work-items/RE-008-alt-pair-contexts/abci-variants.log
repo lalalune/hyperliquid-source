@@ -1,0 +1,35 @@
+Stand-in variants for the AbciStateDe reader 0x1b44f30 (5,239 bytes); same harness, cargo +1.95.0 build --release, only abci.rs differs.
+
+== variant a1: Exchange { k: Option<u32>, a: [u64; 1268] } with non-generic #[inline(never)] Drop::drop
+$ df.py OBJDIR 0x1b44f30 any_inner.*AbciStateDe
+5242 <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::abci::AbciStateDe as serde_core::de::Deserialize>::deserialize::__Visitor>
+ratio 1.0
+
+== variant a4: generic Exchange<M>, #[inline(always)] filler Drop::drop that cannot unwind
+$ df.py OBJDIR 0x1b44f30 any_inner.*AbciStateDe
+5188 <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::abci::AbciStateDe as serde_core::de::Deserialize>::deserialize::__Visitor>
+@0x4d/0x4d delete
+   T 0x4d mov r14, rsi
+@0x57/0x54 replace
+   T 0x57 movzx esi, byte ptr [rsi + 0x21]
+   T 0x5b mov byte ptr [r14 + 0x20], 1
+   H 0x54 movzx edi, byte ptr [rsi + 0x21] 
+   H 0x58 mov byte ptr [rsi + 0x20], 1 
+@0x64/0x60 replace
+   T 0x64 mov rcx, qword ptr [r14 + 0x18]
+   H 0x60 mov rcx, qword ptr [rsi + 0x18] 
+@0x6d/0x69 replace
+   T 0x6d mov rsi, qword ptr [r14 + 0x10]
+   H 0x69 mov rdi, qword ptr [rsi + 0x10] 
+
+== variant a5 (committed abci.rs): as a4, filler drop may panic
+$ df.py OBJDIR 0x1b44f30 any_inner.*AbciStateDe
+5239 <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::abci::AbciStateDe as serde_core::de::Deserialize>::deserialize::__Visitor>
+ratio 1.0
+operand (Counter({'function': 30, 'got-function': 26, 'relocated-data': 20, 'jump-table': 4, 'constant': 4, 'got-external': 3, 'plt-or-data': 2}), [])
+diff bytes []
+
+== a1: relocations naming Drop::drop in the 5,242-byte body (type 9 = R_X86_64_GOTPCRELX, 6-byte call through the GOT; #115 uses 5-byte direct calls at +0x10de, +0x144c, +0x1464)
+0x10e0 type 9 <alt_state_decode::abci::Exchange as core::ops::drop::Drop>::drop
+0x144f type 9 <alt_state_decode::abci::Exchange as core::ops::drop::Drop>::drop
+0x1468 type 9 <alt_state_decode::abci::Exchange as core::ops::drop::Drop>::drop
