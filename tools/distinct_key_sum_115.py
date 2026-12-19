@@ -77,19 +77,64 @@ def _exact_record(value, name):
     return value
 
 
-def _masked_map(mapping, name):
-    # The node and object maps are plain dicts: a non-dict map
-    # crashes raw on .items() and a dict subclass spells the
-    # items it yields.
+def _canon(token):
+    # Canonical form of a _ptr'd token: exact int/str/bytes tokens
+    # compare by value, every other token by identity only. No
+    # equality is ever called on an opaque token, so a permissive
+    # __eq__ (or a complex spelling hashing equal to an integer
+    # address) cannot alias a record it never named -- the
+    # hash-before-equality barrier, taken to identity.
+    if type(token) is int:
+        return ("int", token)
+    if type(token) is str:
+        return ("str", token)
+    if type(token) is bytes:
+        return ("bytes", token)
+    return ("id", id(token))
+
+
+def _token_eq(a, b):
+    return _canon(a) == _canon(b)
+
+
+def _lookup(mapping, target, name):
+    # Resolve only the reached address: exact int keys match at
+    # qword width, exact str/bytes keys by value, opaque keys by
+    # identity, and two spellings of the reached address collide.
+    # Records at addresses the walk never touches stay unread, so
+    # a malformed or colliding unreachable key cannot refuse the
+    # walk. A missing reached record keeps its KeyError fault.
     if type(mapping) is not dict:
         raise ValueError("%s map must be an exact dict" % name)
-    out = {}
+    target = _ptr(target, name)
+    found = None
     for key, value in mapping.items():
-        masked = _ptr(key, name)
-        if masked in out:
-            raise ValueError("%s keys collide at %r" % (name, masked))
-        out[masked] = value
-    return out
+        # A bool/float/int-subclass key hashes equal to the
+        # integer address it aliases: it refuses only when it
+        # spells the reached address, and stays unread otherwise.
+        aliasing = False
+        if type(key) is int:
+            key_canon = ("int", key & MASK64)
+        elif isinstance(key, int):
+            key_canon = ("int", int(key) & MASK64)
+            aliasing = True
+        elif type(key) is float and key == int(key):
+            key_canon = ("int", int(key) & MASK64)
+            aliasing = True
+        else:
+            key_canon = _canon(key)
+        if key_canon != _canon(target):
+            continue
+        if aliasing:
+            raise ValueError("%s is not a pointer value: %r"
+                             % (name, key))
+        if found is not None:
+            raise ValueError("%s keys collide at %r"
+                             % (name, target))
+        found = value
+    if found is None:
+        raise KeyError(target)
+    return found
 
 
 
@@ -118,8 +163,10 @@ def distinct_key_sum(head, nodes, objects):
     ``head`` is a node id in ``nodes``. Returns the total, or 0 for a
     self-loop head.
     """
-    nodes = _masked_map(nodes, "node address")
-    objects = _masked_map(objects, "object address")
+    if type(nodes) is not dict:
+        raise ValueError("node address map must be an exact dict")
+    if type(objects) is not dict:
+        raise ValueError("object address map must be an exact dict")
     head = _ptr(head, "head")
     if head is None:
         # The walk reads [head + 0x1028] first; there is no null
@@ -128,17 +175,19 @@ def distinct_key_sum(head, nodes, objects):
         raise KeyError("null head pointer")
     seen = set()
     total = 0
-    node = _ptr(_exact_record(nodes[head], "node")["next"], "next")
+    node = _ptr(_exact_record(
+        _lookup(nodes, head, "node address"), "node")["next"], "next")
     visited = set()
-    while node != head:
+    while not _token_eq(node, head):
         if node is None:
             # Only returning to head ends the walk; a null next is
             # dereferenced for its entry range, not a terminator.
             raise KeyError("null next pointer")
-        if node in visited:
+        if _canon(node) in visited:
             raise ValueError("chain does not return to head")
-        visited.add(node)
-        record = _exact_record(nodes[node], "node")
+        visited.add(_canon(node))
+        record = _exact_record(
+            _lookup(nodes, node, "node address"), "node")
         entries = record["entries"]
         if type(entries) is not list:
             # The entry range is the documented list: a dict range
@@ -151,7 +200,8 @@ def distinct_key_sum(head, nodes, objects):
                 # F = [E] is read before the key test, so a null
                 # entry object faults even if its key would repeat.
                 raise KeyError("null entry object pointer")
-            obj = _exact_record(objects[obj_id], "object")
+            obj = _exact_record(
+                _lookup(objects, obj_id, "object address"), "object")
             key = _u64(obj["key"])
             if key in seen:
                 continue
