@@ -81,7 +81,8 @@ pub use governance::{
     TAG_INSUFFICIENT_DELEGATIONS_TO_PROPOSE, TAG_INSUFFICIENT_DELEGATIONS_TO_VOTE,
     TAG_PROPOSAL_ALREADY_EXISTS, TAG_PROPOSAL_DESC_LEN, TAG_PROPOSAL_DOES_NOT_EXIST,
     TAG_PROPOSAL_TITLE_LEN, TAG_TOO_MANY_ACTIVE_PROPOSALS, TAG_VOTING_ALREADY_ENDED, VoteError,
-    apply_long_term_vote_boost, proposal_voting_duration_secs, validate_proposal_creation,
+    PROPOSAL_END_FALLBACK, apply_long_term_vote_boost, proposal_voting_duration_secs,
+    validate_proposal_creation,
 };
 pub use stake_requirement::{
     STAKE_REQUIREMENT_CATEGORY_COUNT, STAKE_REQUIREMENT_UNIT_TABLE, StakeRequirementCategory,
