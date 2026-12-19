@@ -35,6 +35,7 @@ pub mod open_orders;
 pub mod peer_loopback;
 pub mod quote_tokens;
 pub mod perp_ledger;
+pub mod register_asset_fee;
 mod schedule_cancel;
 pub mod send_signed;
 mod signers;
