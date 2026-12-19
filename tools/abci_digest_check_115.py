@@ -97,6 +97,8 @@ STRINGS = {
 
 
 def lea_refs(data, target):
+    if type(data) is not bytes or type(target) is not int:
+        raise ValueError('lea census requires exact bytes data and int target')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
@@ -124,13 +126,19 @@ def bind(data, fdes):
     compares = [base + m.start() for m in re.finditer(re.escape(COMPARE), code)]
     if compares != [0x5a05d07, 0x5a07527]:
         raise ValueError('compare census changed')
+    panics = lea_refs(data, PANIC_TEMPLATE)
+    reach = max(compares + panics)
+    for f in fdes:
+        if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
+            raise ValueError('fde records must be exact dicts with an exact int start')
+        if f['start'] <= reach and ('end' not in f or type(f['end']) is not int):
+            raise ValueError('reached fde end must be an exact int')
     owners = [hex(frame(fdes, v)) for v in compares]
     if owners != [hex(WRAPPER_A), hex(WRAPPER_B)]:
         raise ValueError('compare owners changed')
     inserts = direct_calls(data, INSERT)
     if inserts != [0x5a07fe5, 0x5a08845]:
         raise ValueError('insert census changed')
-    panics = lea_refs(data, PANIC_TEMPLATE)
     panic_frames = [hex(frame(fdes, v)) for v in panics]
     if panics != [0x2d2511b, 0x5a061ff, 0x5a07a54] or \
             panic_frames != ['0x2d23610', hex(WRAPPER_A), hex(WRAPPER_B)]:
@@ -172,6 +180,23 @@ def bind(data, fdes):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+    
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
