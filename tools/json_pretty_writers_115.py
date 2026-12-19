@@ -89,6 +89,10 @@ def ref_indent(indent, count, var):
 def ref_key(err, state, indent, depth, key, esc, hexes, var=NORMAL):
     if type(err) is not int or type(state) is not int or type(indent) is not bytes or type(depth) is not int or type(key) is not bytes or type(esc) is not bytes or type(hexes) is not bytes:
         raise ValueError('ref key requires exact int err/state/depth and bytes indent/key/esc/hexes')
+    # err/state are single bytes at STATE/STATE+1 and depth is the
+    # qword at SER+24 (see run_key): read them at native width so
+    # e.g. err=257 is the error byte 1, not a distinct value.
+    err, state, depth = err & 0xFF, state & 0xFF, depth & U64
     if err == 1:
         return None
     first, nxt = var.get("first", b"\n"), var.get("next", b",\n")
@@ -100,6 +104,7 @@ def ref_key(err, state, indent, depth, key, esc, hexes, var=NORMAL):
 def ref_end(err, state, var=NORMAL):
     if type(err) is not int or type(state) is not int:
         raise ValueError('ref end requires exact int err/state')
+    err, state = err & 0xFF, state & 0xFF  # bytes at STATE/STATE+1
     if err == 1:
         return None
     return b"" if state == 0 else var.get("brace", b"}")
@@ -108,6 +113,7 @@ def ref_end(err, state, var=NORMAL):
 def ref_digits(n, lut, var):
     if type(n) is not int or type(lut) is not bytes:
         raise ValueError('ref digits requires exact int n and bytes lut')
+    n &= 0xFF  # n is one byte element of the array writer's slice
     text = b""
     if n >= 100:
         text = bytes([0x30 | n // 100]) + lut[2 * (n % 100):2 * (n % 100) + 2]
@@ -124,6 +130,7 @@ def ref_array(indent, cur, data, lut, var=NORMAL):
     if type(indent) is not bytes or type(cur) is not int or type(data) is not bytes or type(lut) is not bytes:
         raise ValueError('ref array requires exact bytes indent/data/lut and int cur')
     """Returns (output, new_current_indent, has_value) or None when the depth counter overflows."""
+    cur &= U64  # qword at SER+16 (see run_array)
     if cur == U64:
         return None
     out = bytearray(var.get("open", b"["))
@@ -138,9 +145,10 @@ def ref_array(indent, cur, data, lut, var=NORMAL):
 
 
 def ref_close(indent, cur, has, var=NORMAL):
-    if type(indent) is not bytes or type(cur) is not int:
-        raise ValueError('ref close requires exact bytes indent and int cur')
+    if type(indent) is not bytes or type(cur) is not int or type(has) is not int:
+        raise ValueError('ref close requires exact bytes indent and int cur/has')
     """Returns (output, new_current_indent) or None when the depth counter is already zero."""
+    cur, has = cur & U64, has & 0xFF  # qword SER+16, byte SER+24
     if cur == 0:
         return None
     cur -= 1
@@ -154,6 +162,7 @@ def ref_begin(indent, depth, value_fails, key, esc, hexes, var=NORMAL):
     if type(indent) is not bytes or type(depth) is not int or type(key) is not bytes or type(esc) is not bytes or type(hexes) is not bytes:
         raise ValueError('ref begin requires exact bytes indent/key/esc/hexes and int depth')
     """Returns (output, depth_after, has_value_after) or None on overflow of the depth counter."""
+    depth &= U64  # qword at SER+24 (see run_begin)
     if depth == U64:
         return None
     depth += 1
