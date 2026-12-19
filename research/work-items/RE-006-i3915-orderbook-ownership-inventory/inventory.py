@@ -202,8 +202,12 @@ def render(table):
 
 def controls(table, live):
     rejected = 0
-    owned = next(i for i, r in enumerate(table) if r[3] == "core-file")
-    open_row = next(i for i, r in enumerate(table) if r[4] == "unresolved")
+    # check() accepts a class change on a row the registry has reviewed since the snapshot, so the
+    # classification controls use rows whose live class still equals the snapshot class.
+    now = {r[0]: r for r in live}
+    same = [r[3:5] == now[r[0]][3:5] for r in table]
+    owned = next(i for i, r in enumerate(table) if r[3] == "core-file" and same[i])
+    open_row = next(i for i, r in enumerate(table) if r[4] == "unresolved" and same[i])
     library = next(i for i, r in enumerate(table) if r[3] == "reviewed-library")
     cases = [(owned, 1, hex(int(table[owned][1], 16) + 1)), (owned, 5, "l1/src/books.rs"),
              (open_row, 4, "orderbook"), (owned, 4, "unresolved"), (library, 0, "0x1"), (open_row, 6, "99999")]
