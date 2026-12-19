@@ -1,6 +1,7 @@
 """RE-009 slot 32 tracker release, shared direct edges and unwind controls."""
 import importlib.util
 import json
+import sys
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -24,7 +25,17 @@ class Owner(unittest.TestCase):
         self.assertEqual([(r["start"], r["end"]-r["start"], r["credited"]) for r in rows],
                          [(0x2C904B0, 136, True), (0x2931060, 108, False),
                           (0x2472A10, 201, False), (0x24FC440, 281, False)])
-        self.assertEqual(m.shard(self.report), json.loads(m.SHARD.read_bytes()))
+        # 3059dbfeea dropped this packet's shard: dep-rust-core-drop-glue.json already
+        # registers 0x2c904b0 with the same extent and body, so the credit lives there.
+        self.assertFalse(m.SHARD.exists())
+        window, = m.shard(self.report)["windows"]
+        sys.path.insert(0, str(m.ROOT / "tools"))
+        from byte_progress import load_registry
+        owners = [w for w in load_registry(m.ROOT)["windows"]
+                  if w["start"] < window["end"] and w["end"] > window["start"]]
+        self.assertEqual([(w["id"], w["start"], w["end"], w["target_body_sha256"]) for w in owners],
+                         [("node115-dropglue-2c904b0", window["start"], window["end"],
+                           window["target_body_sha256"])])
         self.assertEqual([x["offset"] for x in rows[0]["relocations"]],
                          [24, 53, 62, 91, 124, 132])
         self.assertEqual(rows[0]["comparison"]["equal_non_relocation_bytes"], 112)

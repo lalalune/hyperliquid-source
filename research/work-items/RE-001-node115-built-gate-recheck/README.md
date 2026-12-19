@@ -56,13 +56,16 @@ At that snapshot every registered path had a manifest and a lock. On December 11
 
 At `c950e84a5cb88ed876bf0cb183f73429d1cd341d` the current-tree check stopped at
 `src/node115-risk-spot-price-route` because it had no Cargo.lock. Two later Risk
-paths use direct rustc commands. Their existing build scripts compile vendored
+paths used direct rustc commands. Their existing build scripts compile vendored
 dependencies with Cargo 1.95.0, offline and locked, then pass the resulting
 rlibs to rustc 1.95.0. Neither probe adds a row to the 375-crate snapshot.
 
+Since 2d76f443e1 `src/node115-risk-spot-price-route` has its own Cargo.toml and
+Cargo.lock, so the check now treats it like any other locked path newer than the
+snapshot (counted, no build credit) and only spot-prune remains a direct probe.
+
 | Later source | Locked provider | Repeated fixture results |
 | --- | --- | --- |
-| [spot-price-route](../RE-007-risk-spot-price-route/build.sh) | `src/node115-risk-book-chain`, including its `src/main.rs` and indexmap 2.10.0 | 4 passed per build |
 | [spot-prune](../RE-007-risk-spot-prune/build.sh) | `src/node115-risk-spot-keyed-refresh`, including indexmap 2.7.1, rayon 1.10.0 and tikv-jemallocator 0.6.0 | 3 passed per build |
 
 The check binds each path to its two tracked Rust files, the provider's main source,

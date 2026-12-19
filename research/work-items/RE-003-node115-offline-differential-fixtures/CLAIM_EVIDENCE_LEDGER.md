@@ -16,9 +16,9 @@
 | `research/work-items/RE-003-node115-offline-differential-fixtures/fixtures/synthetic-int-boundary.json` (26 B) | `6a2b3e2d72e1e130dbcc300411d1c8217fc84aa69f45234217242da5ca7ef30b` |
 | `research/work-items/RE-003-node115-offline-differential-fixtures/README.md` | `33fd0c159d4fe7837f6b4761fcaf2c99648fad814d49886011ceccbd08ac23d6` |
 | `research/work-items/RE-003-node115-offline-differential-harness/README.md` | `7b95bc080174e6bdd9b434057f6f21990cef7bbc016e1371be28e5cfd5396725` |
-| `research/work-items/RE-003-node115-offline-differential-harness/harness.py` | `da5263eee951782763719ed054b7e4ab4ab444ffe2619a8ada409459a1e8f30c` |
+| `research/work-items/RE-003-node115-offline-differential-harness/harness.py` | `4e86b72ecea8726c3dff7ec04d647c689658f783001aa7bbcddcd089a2704de2` |
 | `research/work-items/RE-003-node115-offline-differential-harness/records.json` | `e1a1dd0af5be146d2f18c3c798c6bc6d70fd3447237966ef733050d1677ad6d9` |
-| `tests/test_offline_differential_fixtures_115.py` | `d6d69e323c71026b41801a77de97f36d5582867db07c0688529003204761e021` |
+| `tests/test_offline_differential_fixtures_115.py` | `5d243f341dd7da08a5528e4f372aa23595d3bbae15e05bb6924ca8d05c1e7bc8` |
 | `research/work-items/RE-003-node115-offline-differential-protocol/README.md` | `b83569a4f3cbdbcc68b65b24615aad1d933a63df680135d4a09ca89f7532716b` |
 
 This ledger is itself listed in `research/work-items/RE-003-node115-offline-differential-fixtures/MANIFEST.sha256`; its digest is recorded there to avoid a self-referential hash.

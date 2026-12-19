@@ -83,6 +83,10 @@ pre-existing RR-03 audit's six controls also pass. Only the audit's integrated l
 byte-version row and three affected crate rows were updated; unrelated stale coverage was not folded into
 this bounded change.
 
+Later lock-only changes re-pin `hl_node_lock_sha256` and keep the previous digest in `records.json`:
+be845eac9a (secp256k1 for `hl-node`) and f92f2a0f97 (path package `node115-locus-scalar-root`) left the three
+JSON pins, their sources and the offline closure (415 nodes, 0 external sources) unchanged.
+
 ## Reproduce
 
 From the repository root on Linux with Rust 1.95.0, Python 3.12 and Capstone 5.0.7:

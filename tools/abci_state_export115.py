@@ -303,7 +303,7 @@ def read(data, secs, va, length):
     part = data[pos:pos + length]
     if len(part) != length:
         raise ValueError('truncated mapped bytes')
-    return part
+    return bytes(part)
 
 
 def unique_sections(data):

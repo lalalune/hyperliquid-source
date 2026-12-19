@@ -1,4 +1,4 @@
-# RE-001: owners for 156 generic MessagePack reader windows under foundation, from model role and call graph
+# RE-001: owners for 150 generic MessagePack reader windows under foundation, from model role and call graph
 
 - Component: `foundation` (issue #3906).
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -54,10 +54,11 @@ Drop glue (`drop_in_place::<Result<T, Error>>`) is not touched here.
 | kept: no reviewed owner for TwapHeapKey (component:orderbook split) | 2 |
 | kept: no reviewed owner for UserState ( ambiguous) | 31 |
 | kept: no reviewed owner for ValidatorL1VoteAction (component:action-wire split) | 6 |
+| kept: no reviewed owner for ValueState (component:foundation split) | 6 |
 | kept: type table rejected in review | 8 |
-| owner verified | 156 |
+| owner verified | 150 |
 
-The 156 verified windows (113,412 bytes) get the label `MessagePack reader of T (0x...)` or
+The 150 verified windows (106,565 bytes) get the label `MessagePack reader of T (0x...)` or
 `MessagePack field visitor of T (0x...)` and the owner of T:
 
 | Owner | Windows | Bytes |
@@ -68,7 +69,7 @@ The 156 verified windows (113,412 bytes) get the label `MessagePack reader of T 
 | dex-registry | 3 | 2,949 |
 | exchange | 6 | 1,725 |
 | fees | 6 | 1,944 |
-| foundation | 31 | 42,088 |
+| foundation | 25 | 35,241 |
 | l1-shared | 9 | 2,292 |
 | node-runtime | 17 | 2,934 |
 | orderbook | 50 | 49,997 |
@@ -76,16 +77,19 @@ The 156 verified windows (113,412 bytes) get the label `MessagePack reader of T 
 | transport | 1 | 201 |
 | vaults | 3 | 819 |
 
-The 31 foundation rows are readers of `base` types (`BucketGuard`, `BucketLimits`, `DeterministicEma`,
-`LatestValue`, `Time`, `ValueState`): they keep their component and get a specific label. The other 125 windows
+The 25 foundation rows are readers of `base` types (`BucketGuard`, `BucketLimits`, `DeterministicEma`,
+`LatestValue`, `Time`): they keep their component and get a specific label. The other 125 windows
 (71,324 bytes) leave foundation credit.
 
 ## Unknowns
 
 - 145 windows reach many derive strings within 3 steps (shared `ContentDeserializer` and `any_num` hubs) or none.
   They need a narrower rule (for example only direct callers through the visitor vtable), not a looser one.
-- 86 windows name a type whose owner is `split`, `pattern` or `ambiguous` in the type table (`UserState` 31,
+- 92 windows name a type whose owner is `split`, `pattern` or `ambiguous` in the type table (`UserState` 31,
   `ReserveLegState` 11, ...). They stay in foundation until that table is reviewed for those types.
+- `ValueState` was `reviewed` when the six `ValueState` reader windows were labelled; b720979696 (review of the
+  label disagreements, #11362) made it `split` (foundation 20, consensus 16), so the replay now keeps those six.
+  They were already foundation windows, so no component changes; their earlier specific labels stay in the shards.
 - The 35 `Result<T, Error>` drop windows follow the drop-glue rule, which is a policy question for the owner table.
 
 ## Reproduce

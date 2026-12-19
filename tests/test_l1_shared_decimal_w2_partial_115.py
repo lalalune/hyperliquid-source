@@ -26,7 +26,12 @@ class DecimalW2Partial115Test(unittest.TestCase):
         self.assertEqual(rec["target_twin_non_relocation_equal_bytes"], 285)
         self.assertEqual(rec["negative_controls_rejected"], 288)
         shard = json.loads((ROOT / "research/byte-windows/fp-l1-shared.json").read_text())
-        self.assertFalse({0x274B760, 0x57C70C0} & {w["start"] for w in shard["windows"]})
+        # The twins may be registered by a later packet (RE-010-node115-decimal-w2-schedules-identity
+        # matched them), never by this partial one.
+        for w in shard["windows"]:
+            if w["start"] in {0x274B760, 0x57C70C0}:
+                self.assertEqual(w["evidence"],
+                                 "research/work-items/RE-010-node115-decimal-w2-schedules-identity/records.json")
         self.assertFalse(any(PKT.name in w.get("evidence", "") for w in shard["windows"]))
 
     def test_manifest_and_dependency_closure(self) -> None:

@@ -136,6 +136,10 @@ def matched_overlap(records):
     from byte_progress import load_registry
     windows = load_registry(ROOT)['windows']
     exact = {(w['start'], w['end']): w['id'] for w in windows if not w.get('dependency')}
+    # Same whole-FDE extent registered as a library-generic dependency window (for example a
+    # Vec::from_iter monomorphisation tagged rust-alloc by the function item rule): not a
+    # first-party match and not a partial overlap.
+    dependency_exact = {(w['start'], w['end']): w['id'] for w in windows if w.get('dependency')}
     partial = 0
     out = {'runtime_or_mixed': [], 'consensus': []}
     for r in records['fdes']:
@@ -143,6 +147,8 @@ def matched_overlap(records):
         key = 'consensus' if r['class'] == 'consensus' else 'runtime_or_mixed'
         if span in exact:
             out[key].append([r['start'], exact[span]])
+        elif span in dependency_exact:
+            out.setdefault('dependency_exact', []).append([r['start'], dependency_exact[span]])
         elif any(w['start'] < span[1] and w['end'] > span[0] for w in windows):
             partial += 1
     out['partial_overlaps'] = partial

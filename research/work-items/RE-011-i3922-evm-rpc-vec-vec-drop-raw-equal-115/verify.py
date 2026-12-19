@@ -129,7 +129,14 @@ def verify_or_build(mode: str) -> None:
     sdallocx_got = recover_sdallocx_got_from_witness(elf, ttext, by_id[GOT_WITNESS_ID])
 
     for wid, va, sz in SPECS:
-        ov = [w["id"] for w in bw["windows"] if not (w["end"] <= va or w["start"] >= va + sz)]
+        # A window another packet registered later with this exact extent and target body
+        # (RE-011-i3922-evm-rpc-log-bloom-filters registers 0x14528e0) is registered elsewhere,
+        # not an overlap; any other intersecting window still fails.
+        tbody_digest = sha256_bytes(elf[ttext["offset"] + (va - ttext["address"]):
+                                        ttext["offset"] + (va + sz - ttext["address"])])
+        ov = [w["id"] for w in bw["windows"] if not (w["end"] <= va or w["start"] >= va + sz)
+              and not (w["start"] == va and w["end"] == va + sz
+                       and w.get("target_body_sha256") == tbody_digest)]
         check(len(ov) == 0, f"{wid} overlaps existing byte-windows: {ov}")
 
     double_build_verified = False

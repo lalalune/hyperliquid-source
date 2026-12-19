@@ -150,8 +150,9 @@ def require(cond, what):
 # Local decodes. The shared decoder (tools/x86_115.py, digest pinned by
 # RE-003-shared-x86-interpreter-115) stops at `shld r/m64, r64, cl` (48 0f a5, in 0x15ed960),
 # which is re-decoded as the modelled 0f ad form and turned into a left shift, as the advance
-# packet does, and at `movmskps r32, xmm` (0f 50 /r, register form, in 0x2e20b00), which is
-# decoded here and executed by LocalMachine.step (the sign bit of each 32-bit lane). The
+# packet does. It used to stop at `movmskps r32, xmm` (0f 50 /r, register form, in 0x2e20b00)
+# too; since 220d93a97d the shared decoder returns the same row, so the local fallback below no
+# longer fires there (LocalMachine.step and x86_115 compute the same lane sign bits). The
 # shared machine also refuses to execute the 32-bit form of cvtsi2sd (f2 0f 2a /r without
 # REX.W) at 0x1567bcd; LocalMachine.step converts the sign-extended low dword there.
 LOCAL_SITES = {}

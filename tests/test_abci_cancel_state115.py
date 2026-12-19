@@ -204,6 +204,7 @@ class ScheduledCancelStudy(unittest.TestCase):
         offset, _ = study.mapped_offset(self.data, self.secs, va, len(bytes.fromhex(hx)))
         damaged = bytearray(self.data)
         damaged[offset] ^= 1
+        damaged = bytes(damaged)
         with mock.patch.object(study, 'TARGET_SHA256', hashlib.sha256(damaged).hexdigest()):
             with self.assertRaisesRegex(ValueError, 'window mismatch'):
                 study.collect(damaged)
@@ -231,6 +232,7 @@ class ScheduledCancelStudy(unittest.TestCase):
         record_offset = self.relocs[0x649c7d0][0][3]
         damaged = bytearray(self.data)
         damaged[record_offset + 16] ^= 1
+        damaged = bytes(damaged)
         with mock.patch.object(study, 'TARGET_SHA256', hashlib.sha256(damaged).hexdigest()):
             with self.assertRaisesRegex(ValueError, 'unexpected relative relocation'):
                 study.collect(damaged)
@@ -352,8 +354,9 @@ class ScheduledCancelStudy(unittest.TestCase):
         damaged = bytearray(raw)
         damaged[0] ^= 1
         with self.assertRaises(ValueError):
-            study.decode_dispatch(damaged, base, 0x5b, digest)
+            study.decode_dispatch(bytes(damaged), base, 0x5b, digest)
         struct.pack_into('<i', damaged, 0, 0x7fffffff)
+        damaged = bytes(damaged)
         with self.assertRaisesRegex(ValueError, 'outside FDE'):
             study.decode_dispatch(damaged, base, 0x5b, hashlib.sha256(damaged).hexdigest())
 

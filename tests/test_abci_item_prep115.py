@@ -329,7 +329,7 @@ class ItemPreparationEvidence(unittest.TestCase):
             for delta in range(1, 256):
                 other = bytearray(key)
                 other[i] ^= delta
-                self.assertFalse(item.model_equal20(key, other), (i, delta))
+                self.assertFalse(item.model_equal20(key, bytes(other)), (i, delta))
 
     def test_simple_precheck_stores_three_copies_of_the_same_key(self):
         key = bytes(range(20))
@@ -337,7 +337,7 @@ class ItemPreparationEvidence(unittest.TestCase):
         self.assertEqual(writes, {0: b'\xa2\x01', 2: b'\0', 3: key, 23: key, 43: key})
         changed = bytearray(key)
         changed[-1] ^= 0xff
-        changed_writes = item.model_three_key_writes(changed, self.joins)
+        changed_writes = item.model_three_key_writes(bytes(changed), self.joins)
         for offset in (3, 23, 43):
             self.assertNotEqual(writes[offset], changed_writes[offset])
         with self.assertRaises(ValueError):

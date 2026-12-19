@@ -7,6 +7,7 @@ import dataclasses
 import hashlib
 import importlib.util
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -1327,8 +1328,12 @@ class FixturePacketTests(unittest.TestCase):
                         )
                     return self.fh.read(size)
 
+            # os.path.realpath, not Path.resolve: on Python 3.12 resolve() calls the patched
+            # Path.stat and recurses.
+            raced_real = os.path.realpath(raced)
+
             def raced_stat(self, *args, **kwargs):
-                if pathlib.Path(self).resolve() == raced.resolve():
+                if os.path.realpath(self) == raced_real:
                     real_st = real_stat(self, *args, **kwargs)
                     return types.SimpleNamespace(
                         st_size=max_bytes,
@@ -1338,7 +1343,7 @@ class FixturePacketTests(unittest.TestCase):
 
             def raced_open(self, *args, **kwargs):
                 fh = real_open(self, *args, **kwargs)
-                if pathlib.Path(self).resolve() == raced.resolve():
+                if os.path.realpath(self) == raced_real:
                     return BoundedReadProxy(fh)
                 return fh
 
