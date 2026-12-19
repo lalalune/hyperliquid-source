@@ -34,7 +34,7 @@ impl Pool {
     fn acquire<E>(&self, ip: &IpAddr, err: impl Fn(TryAcquireError, bool) -> E) -> Result<Pair, E> {
         let shared = self.global.clone();
         let global = shared.try_acquire_owned().map_err(|e| err(e, false))?;
-        let ip_permit = self.per_ip_semaphore_map.try_acquire(ip);
+        let ip_permit = self.per_ip_semaphore_map.try_acquire(&crate::rate_limiter::canonical_rate_limit_ip(*ip));
         let local = ip_permit.map_err(|e| err(e, true))?;
         Ok((global, local))
     }
@@ -110,12 +110,6 @@ impl IpSemaphore {
     }
 
     pub fn try_acquire(&self, ip: IpAddr) -> Result<IpSemaphorePermit, SemaphoreError> {
-        // Key the per-IP registry on the canonical spelling, as the rate
-        // limiter does: an IPv4-mapped IPv6 client (`::ffff:203.0.113.7`)
-        // is the same client as `203.0.113.7`, so keying on the raw
-        // `IpAddr` would give it a second per-IP bucket and twice the
-        // per-IP permit limit by alternating spellings.
-        let ip = crate::rate_limiter::canonical_rate_limit_ip(ip);
         let (global, local) = self.0.acquire(&ip, |e, local| match e {
             TryAcquireError::Closed => SemaphoreError::Closed,
             TryAcquireError::NoPermits if local => SemaphoreError::IpExhausted,
@@ -130,8 +124,7 @@ impl IpSemaphore {
     /// Preserve the native two-way error and the two independent owned permits.
     #[cfg(feature = "tokio-permits")]
     pub fn try_acquire_owned(&self, ip: &IpAddr) -> Result<Pair, TryAcquireError> {
-        let ip = crate::rate_limiter::canonical_rate_limit_ip(*ip);
-        self.0.try_acquire_owned(&ip)
+        self.0.try_acquire_owned(ip)
     }
 
     pub fn close(&self) {
