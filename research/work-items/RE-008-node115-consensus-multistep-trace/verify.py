@@ -95,9 +95,32 @@ TX_HELPERS = (0x2E1F740, 0x24C87D0, 0x24C4F90, 0x24C58A0, 0x1C89780, 0x24C9AA0, 
 # RELATIVE slots of the executed VecDeque growth on the transaction path (targets executed).
 TX_SLOTS = (0x64E5DB0, 0x64EBEC8, 0x64E5F48, 0x64E5CE0, 0x64EBEE0, 0x64E5F50, 0x64EBE28, 0x64E5128)
 ARC_DROP_BATCH = 0x5A8E7C0  # Arc::drop_slow of a batch's backing (slot 0x64e4cb8; stub, recorded)
-ENTRIES = (PROCESS_QC, ADVANCE, LOCAL_TIMEOUT, VOTE, REGISTER, COMMIT)
-REAL = frozenset((PROCESS_QC, RECORD, SEARCH, UPSERT, ADVANCE, LOCAL_TIMEOUT, VOTE, REGISTER, COMMIT) + DATE_HELPERS
-                 + FIFO_HELPERS + VOTE_HELPERS + REGISTER_HELPERS + COMMIT_HELPERS + TX_HELPERS)
+# Trace I (transaction admission): add_tx 0x2e1a120 (5,247 B; its event-log record is labelled
+# "add_tx" at .rodata 0x6172e3) with the Keccak-256 sponge update 0x5cda910, finalize 0x5cdad40 and
+# permutation 0x5cda380 (slots 0x64e0148, 0x64e0150, 0x64ecb70), the batch builder 0x2e215f0 with
+# the per-action weight 0x36c5a80 (slot 0x64e4f20), and the first-map representation and insertion
+# helpers 0x234cae0, 0x247d530, 0x23b39d0, 0x24fb270, 0x24252e0, 0x2424d90 and 0x2425560.
+ADD_TX = 0x2E1A120
+ADD_TX_HELPERS = (0x5CDA910, 0x5CDAD40, 0x5CDA380, 0x2E215F0, 0x36C5A80, 0x234CAE0, 0x247D530, 0x23B39D0,
+                  0x24FB270, 0x24252E0, 0x2424D90, 0x2425560,
+                  0x24BE210, 0x57FF100, 0x59632D0,  # VecDeque growth of the first map (from 0x2424d90)
+                  0x2309B80)  # drop of one action (from the batch drop 0x2dfd4b0)
+# RELATIVE slots of executed growth on the add_tx path (targets executed).
+ADD_TX_SLOTS = (0x64E5E38, 0x64EBEA0)
+DECODE = 0x36ABB10  # slot 0x64e87f0: the transaction decoder 0x2e215f0 calls (stub, harness table)
+DROP_DECODE_ERROR = 0x2DF6730  # direct call in 0x2e215f0: drop of the decoder's error (stub, recorded)
+DECODE_OK = 0x1A2  # 0x2e21659: the decoder's u16 result word that 0x2e215f0 accepts
+# Action kinds the trace uses (qword at action +0x10; adjusted A = kind - 0x86, or 0x14 below 0x86,
+# as 0x36c5a80, 0x57bbfd0 and the action drop 0x2309b80 compute it): 0x86 (A 0: weight 1, drop
+# nothing), 0xdc (A 0x56: weight 1, drop nothing, the broadcaster check's fast path) and 0x88
+# (A 2: weight max(Vec length, 1), drop frees the Vec).
+VEC_ACTION = 0x88
+ACTION = 0x168  # action stride (0x2e216ac; 0x57bbff8)
+SOURCE = x.HEAP_BASE + 0x63000  # add_tx's third argument: 20 bytes copied into its event-log record
+ENTRIES = (PROCESS_QC, ADVANCE, LOCAL_TIMEOUT, VOTE, REGISTER, COMMIT, ADD_TX)
+REAL = frozenset((PROCESS_QC, RECORD, SEARCH, UPSERT, ADVANCE, LOCAL_TIMEOUT, VOTE, REGISTER, COMMIT, ADD_TX)
+                 + DATE_HELPERS + FIFO_HELPERS + VOTE_HELPERS + REGISTER_HELPERS + COMMIT_HELPERS + TX_HELPERS
+                 + ADD_TX_HELPERS)
 
 # Direct-call stubs.
 DYING_NEXT, DROP_TC, DROP_TIMEOUTS, NOW = 0x2448AA0, 0x2DF8F70, 0x2DFBD90, 0x5C842E0
@@ -140,15 +163,24 @@ SLOTS = {
     # Trace H.
     0x64E8688: 0x57BBFD0,  # broadcaster check of a batch (executed)
     0x64E4CB8: 0x5A8E7C0,  # Arc::drop_slow of a batch's backing (stub)
+    # Trace I.
+    0x64E0148: 0x5CDA910, 0x64E0150: 0x5CDAD40, 0x64ECB70: 0x5CDA380,  # Keccak-256 (executed)
+    0x64E4F20: 0x36C5A80,  # per-action weight (executed)
+    0x64E87F0: 0x36ABB10,  # transaction decoder (stub)
 }
 # Direct-call stub of block registration: the unbounded channel send at state+0x340.
 SEND = 0x2CEDF60
+# The send's third argument is a panic Location (file "node/src/consensus/mempool.rs", line, column;
+# read in static_facts), not a vtable as the name says: 809:14 for registration, 338:32 for add_tx.
 SEND_VTABLE = 0x6451BE8
+SEND_LOCATION_ADD_TX = 0x6451C00
 LINER_SITES = {0x2E1DD5B: "register_block", 0x2E1E6A4: "store_block_unknown_tx_hashes",
                0x2E1EE2D: "evicting_displaced_block",  # labels at 0x6171ad, 0x61715d, 0x617207
                # The commit: 0x61717a, 0x617198, 0x6172ae, 0x6171bb.
                0x2E16E78: "committed", 0x2E1722E: "committed_block_sizes", 0x2E188E4: "dropping_txs",
-               0x2E18C94: "dropping_blocks"}
+               0x2E18C94: "dropping_blocks",
+               # add_tx: the record ("add_tx", hash, source, "ok") or ("add_tx", "err", hash, source, &error).
+               0x2E1A58D: "add_tx_ok", 0x2E1A7F5: "add_tx_err"}
 ONCE_STATE = 0x64F01D8  # Once of the lazy static at 0x64f01c0; the image holds 3 (incomplete)
 # Direct-call stubs of the vote path.
 HASH, REQUEST, DROP_SET, DROP_JUSTIFICATION, DROP_ERROR = 0x57E8D40, 0x2E20050, 0x246FA80, 0x2DFC290, 0x2DFA490
@@ -223,6 +255,47 @@ def h(label):
     """32-byte stand-in block hash; every byte depends on the label (mirrored in the Rust test)."""
     raw = label.encode()
     return bytes(((i * 0x1D) ^ raw[i % len(raw)]) & 0xFF for i in range(32))
+
+
+KECCAK_RC = (0x0000000000000001, 0x0000000000008082, 0x800000000000808A, 0x8000000080008000,
+             0x000000000000808B, 0x0000000080000001, 0x8000000080008081, 0x8000000000008009,
+             0x000000000000008A, 0x0000000000000088, 0x0000000080008009, 0x000000008000000A,
+             0x000000008000808B, 0x800000000000008B, 0x8000000000008089, 0x8000000000008003,
+             0x8000000000008002, 0x8000000000000080, 0x000000000000800A, 0x800000008000000A,
+             0x8000000080008081, 0x8000000000008080, 0x0000000080000001, 0x8000000080008008)
+KECCAK_ROT = ((0, 36, 3, 41, 18), (1, 44, 10, 45, 2), (62, 6, 43, 15, 61), (28, 55, 25, 21, 56),
+              (27, 20, 39, 8, 14))
+
+
+def keccak256(data):
+    """Keccak-256 (rate 136, delimiter 0x01) written from the specification, used only to label
+    the hash add_tx computes with the target's own sponge (0x5cda910/0x5cdad40/0x5cda380); a
+    label lookup that misses fails the trace."""
+    rol = lambda v, n: ((v << n) | (v >> (64 - n))) & U64 if n else v
+    msg = bytearray(data) + b"\x01"
+    msg += bytes(-len(msg) % 136)
+    msg[-1] |= 0x80
+    a = [[0] * 5 for _ in range(5)]
+    for off in range(0, len(msg), 136):
+        for k in range(17):
+            a[k % 5][k // 5] ^= struct.unpack_from("<Q", msg, off + 8 * k)[0]
+        for rc in KECCAK_RC:
+            c = [a[i][0] ^ a[i][1] ^ a[i][2] ^ a[i][3] ^ a[i][4] for i in range(5)]
+            d = [c[(i - 1) % 5] ^ rol(c[(i + 1) % 5], 1) for i in range(5)]
+            b = [[0] * 5 for _ in range(5)]
+            for i in range(5):
+                for j in range(5):
+                    b[j][(2 * i + 3 * j) % 5] = rol(a[i][j] ^ d[i], KECCAK_ROT[i][j])
+            a = [[b[i][j] ^ (~b[(i + 1) % 5][j] & b[(i + 2) % 5][j]) for j in range(5)] for i in range(5)]
+            a[0][0] ^= rc
+    return b"".join(struct.pack("<Q", a[k % 5][k // 5]) for k in range(4))
+
+
+def tx_bytes(label, size):
+    """Bytes of a transaction: the label, then '/' up to `size` (the decoder is a stub)."""
+    raw = label.encode()
+    require(size >= len(raw), "transaction size")
+    return raw + b"/" * (size - len(raw))
 
 
 def qc_record(round_, label):
@@ -433,7 +506,7 @@ class Trace:
         for slot, target in SLOTS.items():
             require(rel.get(slot) == target, f"slot {slot:#x}")
             m.memory.statics[slot] = target
-        for slot in FIFO_SLOTS + TX_SLOTS + (GROW_SLOT,):
+        for slot in FIFO_SLOTS + TX_SLOTS + ADD_TX_SLOTS + (GROW_SLOT,):
             m.memory.statics[slot] = rel[slot]
         m.memory.statics[MEMCPY_SLOT] = MEMCPY_MARK
         m.memory.statics[MEMMOVE_SLOT] = MEMMOVE_MARK
@@ -479,6 +552,12 @@ class Trace:
         m.slots[ARC_DROP_BLOCK] = self.on_drop_committed
         m.slots[ARC_DROP_TXS] = lambda cpu: self.events.append(("drop_committed_txs",))
         m.slots[ARC_DROP_BATCH] = self.on_drop_batch
+        # Transaction admission (trace I).
+        m.slots[DECODE] = self.on_decode
+        m.calls[DROP_DECODE_ERROR] = lambda cpu: self.events.append(("drop_decode_error",))
+        self.decoded = {}
+        self.tx_keys = {}
+        self.tx_arc = None
         self.fingerprints = {}
         self.arcs = {}
         m.memory.reset()
@@ -585,7 +664,48 @@ class Trace:
         # Arc::drop_slow(&arc) of a batch's backing once its strong count reached 0 (trace H).
         arc = self.m.memory.read(cpu.regs[x.RDI], 8)
         require(self.m.memory.read(arc, 8) == 0, "batch Arc strong count")
+        require(arc in self.arcs, "dropped batch Arc")
         self.events.append(("drop_batch", self.arcs[arc]))
+
+    def on_decode(self, cpu):
+        """Stand-in for the decoder 0x36abb10(out, bytes, len) that 0x2e215f0 calls (slot
+        0x64e87f0): the harness table maps a transaction's bytes to (nonce, broadcaster, actions),
+        or None for a decoding failure. Ok is the u16 0x1a2 at out+0, then the 0x38 bytes 0x2e215f0
+        copies into the batch value (0x2e21666..0x2e21694): action Vec (+0x08 capacity, +0x10
+        pointer, +0x18 length; 0x168-byte actions), nonce +0x20, broadcaster +0x28..+0x3c. An action
+        is zero but for its kind (qword +0x10) and the harness words. A failure writes word 0
+        (never 0x1a2)."""
+        r, mem = cpu.regs, cpu.memory
+        data = mem.bytes_at(r[x.RSI], r[x.RDX])
+        require(data in self.decoded, "decoder input")
+        label, entry = self.decoded[data]
+        out = r[x.RDI]
+        if entry is None:
+            mem.put_bytes(out, bytes(0x70))
+            self.events.append(("decode", label, "err"))
+            return
+        nonce, who, actions = entry
+        buf = self.take(ACTION * len(actions)) if actions else 8
+        for i, (kind, count) in enumerate(actions):
+            at = buf + ACTION * i
+            mem.put_bytes(at, bytes(ACTION))
+            mem.write(at + 0x10, 8, kind)
+            if kind == VEC_ACTION:
+                # The Vec at +0x18 (capacity, pointer, length) of 0x50-byte elements that the
+                # weight 0x36c5aa8 counts (max(length, 1)) and the drop 0x230a0c7 frees.
+                elems = self.take(0x50 * count) if count else 8
+                if count:
+                    mem.put_bytes(elems, bytes(0x50 * count))
+                for off, word in ((0x18, count), (0x20, elems), (0x28, count)):
+                    mem.write(at + off, 8, word)
+            else:
+                require(count == 0 and kind in (0x86, 0xDC), "action kind without fields")
+        mem.put_bytes(out, bytes(0x40))
+        mem.write(out, 2, DECODE_OK)
+        for off, word in ((0x08, len(actions)), (0x10, buf), (0x18, len(actions)), (0x20, nonce)):
+            mem.write(out + off, 8, word)
+        mem.put_bytes(out + 0x28, BROADCASTERS[who])
+        self.events.append(("decode", label, "ok"))
 
     def on_jailed(self, cpu):
         # 0x595c3a0(out, schedule, round): Ok (0x2e) with the same empty jailed set for every
@@ -684,8 +804,17 @@ class Trace:
         # 0x178-byte block at +0x28.
         r, mem = cpu.regs, cpu.memory
         msg = r[x.RSI]
-        require(r[x.RDI] == STATE + 0x340 and r[x.RDX] == SEND_VTABLE and mem.read(msg, 1) == 0, "send arguments")
+        require(r[x.RDI] == STATE + 0x340 and mem.read(msg, 1) in (0, 1), "send arguments")
+        require(r[x.RDX] == (SEND_LOCATION_ADD_TX if mem.read(msg, 1) else SEND_VTABLE), "send location")
         key = mem.bytes_at(msg + 1, 32)
+        if mem.read(msg, 1) == 1:
+            # add_tx (0x2e1b3c6..0x2e1b3dd): message tag 1, the hash at +1 and the caller's
+            # transaction Arc at +0x28 (moved: its strong count is not decremented). The channel is
+            # not drained, so that reference stays held.
+            require(self.m.last_va == 0x2E1B3DD and mem.read(msg + 0x28, 8) == self.tx_arc, "sent transaction")
+            self.events.append(("send_tx", self.name(key)))
+            return
+        require(self.m.last_va != 0x2E1B3DD, "send site")
         require(self.fingerprints.get(self.fingerprint(mem.read(msg + 0x28, 8))) == self.name(key), "sent block")
         self.events.append(("send", self.name(key)))
 
@@ -699,8 +828,45 @@ class Trace:
         # means no file switch; with the writer at state+0x218 absent nothing is written.
         r, mem = cpu.regs, cpu.memory
         require(r[x.RSI] == STATE + 0x1D0 and mem.read(STATE + 0x218, 8) == NICHE, "liner arguments")
-        self.events.append(("liner", LINER_SITES[self.m.last_va]))
+        site = LINER_SITES[self.m.last_va]
+        self.events.append(("liner", site))
+        if site.startswith("add_tx"):
+            self.add_tx_record(site == "add_tx_err", r[x.RDX] - 0xD0)
         mem.write(r[x.RDI] + 8, 8, NICHE)
+
+    def add_tx_record(self, err, frame):
+        """add_tx's event-log record in its frame (`frame` = the caller's rsp; the liner gets the
+        record's time at rsp+0xd0): +0x1b0 time, +0x1c0 "add_tx", then for "ok" (0x2e1a4f2..)
+        hash +0x1d0, source +0x1f0, "ok" +0x208; for "err" (0x2e1a74d..) "err" +0x1d0, hash +0x1e0,
+        source +0x200 and &error +0x218. Reading it here is a harness observation (the record is
+        written only when the writer at state+0x218 exists). The error: tag byte, then per tag the
+        hash at +1 (35, 36, 37), the broadcaster at +1 and the hash at +0x15 (38), or the hash at +1
+        and the hash already holding the (broadcaster, nonce) at +0x21 (39)."""
+        mem = self.m.memory
+        rec = frame + 0x1B0
+        text = lambda at: mem.bytes_at(mem.read(at, 8), min(mem.read(at + 8, 8), 16)).decode(errors="replace")
+        require(text(rec + 0x10) == "add_tx", "add_tx record label")
+        hash_at, source_at = (rec + 0x30, rec + 0x50) if err else (rec + 0x20, rec + 0x40)
+        require(text(rec + 0x20 if err else rec + 0x58) == ("err" if err else "ok"), "add_tx record result")
+        require(mem.bytes_at(source_at, 20) == mem.bytes_at(SOURCE, 20), "add_tx record source")
+        tx = self.name(mem.bytes_at(hash_at, 32))
+        if not err:
+            self.events.append(("add_tx", "ok", tx))
+            return
+        e = mem.read(rec + 0x68, 8)
+        tag = mem.read(e, 1)
+        require(mem.bytes_at(e + (0x15 if tag == 0x26 else 1), 32) == mem.bytes_at(hash_at, 32), "error hash")
+        extra = ()
+        if tag == 0x26:
+            owner = {v: k for k, v in BROADCASTERS.items()}
+            who = mem.bytes_at(e + 1, 20)
+            require(who in owner, "error broadcaster")
+            extra = (owner[who],)
+        elif tag == 0x27:
+            extra = (self.name(mem.bytes_at(e + 0x21, 32)),)
+        else:
+            require(tag in (0x23, 0x24, 0x25), f"add_tx error tag {tag:#x}")
+        self.events.append(("add_tx", "err", tag, tx) + extra)
 
     def on_hash_string(self, cpu):
         r, mem = cpu.regs, cpu.memory
@@ -734,6 +900,11 @@ class Trace:
         for base, ptr in ((STATE + 0xB8, 1), (STATE + 0x108, 8)):
             for off, word in zip(range(0, 0x48, 8), (0, ptr, 0, 0, 0, ptr, 0, 0, LIMIT)):
                 w(base + off, 8, word)
+        # Both batch maps (+0x280, +0x2a0) start as empty rings: capacity 0, dangling pointer 8
+        # (harness input; trace H's `batch` steps rewrite them).
+        for base in (STATE + 0x280, STATE + 0x2A0):
+            for i, word in enumerate((0, 8, 0, 0)):
+                w(base + 8 * i, 8, word)
         self.labels[h("g0")] = "g0"
         mem.put_bytes(STATE + 0x720, qc_record(0, "g0"))
         w(STATE + 0xAE0, 8, 1)
@@ -817,7 +988,7 @@ class Trace:
         rows = [buf + elem * ((head + i) % cap) for i in range(count)]
         return [(mem.bytes_at(e, 32), mem.bytes_at(e + 0x20, elem - 0x20)) for e in rows]
 
-    def add_batches(self, which, rows):
+    def add_batches(self, which, rows, keyed=False):
         """Harness input (the node's own batch insertion is not executed): add batches to one map
         of 0x2e1f740 in its ring form and rewrite the ring sorted from head 0 into a new arena
         buffer, as RE-008-node115-vote-time-emulation lays it out. Each batch value is zero but
@@ -828,8 +999,12 @@ class Trace:
         entries = dict(self.batch_rows(which))
         for label, size, aux, nonce, broadcaster, *arrival in rows:
             require(bool(arrival) == (which == "first"), "arrival time only in the first map")
-            key = h(label)
+            # `txbatch` (trace I): keyed by the Keccak-256 of tx_bytes(label, size), as add_tx keys.
+            key = keccak256(tx_bytes(label, size)) if keyed else h(label)
+            require(self.labels.get(key, label) == label, "batch label")
             self.labels[key] = label
+            if keyed:
+                self.tx_keys[label] = key
             arc = self.take(0x30)
             mem.put_bytes(arc, struct.pack("<6Q", 1, 1, 0, 0, size, 0))
             self.arcs[arc] = label
@@ -909,8 +1084,10 @@ class Trace:
         if txs:
             arr = self.take(32 * len(txs))
             for i, tx in enumerate(txs):
-                self.labels[h(tx)] = tx
-                mem.put_bytes(arr + 32 * i, h(tx))
+                # A transaction add_tx admitted (trace I) is keyed by the Keccak-256 of its bytes.
+                key = self.tx_keys.get(tx, h(tx))
+                self.labels[key] = tx
+                mem.put_bytes(arr + 32 * i, key)
             tx_vec = (arr, len(txs))
         key = h(label)
         self.labels[key] = label
@@ -977,6 +1154,53 @@ class Trace:
         self.record_vote(ident, al, now - 1 if al == "vote" else now)
         return al
 
+    def add_tx(self, ident, label, size, decoded):
+        """Run 0x2e1a120(state, Arc<Vec<u8>>, &source) on a fresh transaction Arc (strong and weak
+        count 1, capacity +0x10, pointer +0x18, length +0x20) holding tx_bytes(label, size).
+        `decoded` is the decoder stand-in's answer. add_tx always ends with the commit 0x2e157c0
+        (0x2e1ab9e), which runs the vote and the proposal attempt; the al column holds the vote's
+        exit. After an "ok" the new first-map element is reported (`inserted`: label, arrival,
+        nonce, broadcaster, weight word +0x40, size word through +0x38)."""
+        mem = self.m.memory
+        data = tx_bytes(label, size)
+        key = keccak256(data)
+        require(self.labels.get(key, label) == label, "transaction label")
+        self.labels[key] = label
+        self.tx_keys[label] = key
+        self.decoded[data] = (label, decoded)
+        buf = self.take(size)
+        mem.put_bytes(buf, data)
+        arc = self.take(0x28)
+        mem.put_bytes(arc, struct.pack("<5Q", 1, 1, size, buf, size))
+        self.arcs[arc] = label
+        self.tx_arc = arc
+        mem.put_bytes(SOURCE, bytes(range(0xA0, 0xB4)))
+        self.m.drift_bits = None
+        seen = self.m.seen
+        self.m.seen = set()
+        try:
+            self.m.run(ADD_TX, {x.RDI: STATE, x.RSI: arc, x.RDX: SOURCE})
+            require(COMMIT in self.m.seen and VOTE in self.m.seen and 0x2E13EA0 in self.m.seen,
+                    f"{ident}: commit, vote and proposal attempt")
+            al = classify(self.m.seen)
+        finally:
+            self.m.seen = seen | self.m.seen
+        now = mem.read(STATE + 0x3D0, 8)
+        self.record_vote(ident, al, now - 1 if al == "vote" else now)
+        if ("add_tx", "ok", label) in self.events:
+            rows = dict(self.batch_rows("first"))
+            require(key in rows, f"{ident}: inserted into the first map")
+            v = rows[key]
+            arrival = struct.unpack_from("<iII", v, 0)
+            nonce, = struct.unpack_from("<Q", v, 0x10 + 0x18)
+            owners = {b: n for n, b in BROADCASTERS.items()}
+            require(v[0x10 + 0x20:0x10 + 0x34] in owners, f"{ident}: inserted broadcaster")
+            owner = owners[v[0x10 + 0x20:0x10 + 0x34]]
+            back, weight = struct.unpack_from("<QQ", v, 0x10 + 0x38)
+            require(back == arc and mem.read(arc + 0x20, 8) == size, f"{ident}: backing Arc")
+            self.events.append(("inserted", label, fmt_time(arrival), nonce, owner, weight))
+        return al
+
     def pending_view(self):
         mem = self.m.memory
         at = STATE + 0x2C0
@@ -1040,7 +1264,7 @@ class Trace:
     def step(self, ident, action, arg):
         mem = self.m.memory
         self.events = []
-        self.entry = {"vote": VOTE, "register": REGISTER, "commit": COMMIT}.get(action)
+        self.entry = {"vote": VOTE, "register": REGISTER, "commit": COMMIT, "addtx": ADD_TX}.get(action)
         al = "-"
         if action == "construct":
             self.construct(arg)
@@ -1080,10 +1304,14 @@ class Trace:
                 mem.write(STATE + COMMITTED, 8, arg)
             elif action == "batch":
                 self.add_batches(*arg)
+            elif action == "txbatch":
+                self.add_batches(*arg, keyed=True)
             elif action == "allow":
                 self.allow(arg)
             elif action == "commit":
                 al = self.commit(ident)
+            elif action == "addtx":
+                al = self.add_tx(ident, *arg)
             else:
                 raise Mismatch(f"action {action}")
             after = mem.bytes_at(STATE, STATE_SIZE)
@@ -1096,11 +1324,11 @@ class Trace:
                 covered = set(range(PENDING_HEADER[0], PENDING_HEADER[0] + PENDING_HEADER[1]))
             if action == "committed":
                 covered = set(range(COMMITTED, COMMITTED + 8))
-            if action == "batch":
+            if action in ("batch", "txbatch"):
                 covered = set(range(*BATCH_HEADERS))
             if action == "allow":
                 covered = set(range(0x300, 0x318))
-            if action == "commit":
+            if action in ("commit", "addtx"):
                 # The vote's fields, the pending-map header, the committed round and the two
                 # times behind the interval histograms (+0xba8 last committed block time, +0xbb4
                 # last commit clock reading).
@@ -1148,11 +1376,19 @@ class Trace:
             inp = f"{arg[0]}:{fmt_just(arg[1])}:{arg[2] or 'zero'}:{fmt_time(arg[3])}"
             if len(arg) > 4 and arg[4]:
                 inp += ":tx=" + ",".join(arg[4])
-        elif action == "batch":
+        elif action in ("batch", "txbatch"):
             inp = f"{arg[0]}:" + ",".join("/".join(fmt_time(c) if isinstance(c, tuple) else str(c) for c in row)
                                           for row in arg[1])
         elif action == "allow":
             inp = ",".join(arg)
+        elif action == "addtx":
+            label, size, decoded = arg
+            if decoded is None:
+                inp = f"{label}/{size}/undecodable"
+            else:
+                nonce, who, actions = decoded
+                inp = f"{label}/{size}/{nonce}/{who}/" + (",".join(
+                    f"{kind:#x}" + (f"x{count}" if kind == VEC_ACTION else "") for kind, count in actions) or "-")
         else:
             inp = str(arg) if arg is not None else "-"
         return (
@@ -1479,7 +1715,46 @@ def trace_h():
     ]
 
 
-TRACES = (trace_a, trace_b, trace_c, trace_d, trace_e, trace_f, trace_g, trace_h)
+def trace_i():
+    """Transaction admission (trace I): add_tx 0x2e1a120 builds every batch (no `batch` step). An
+    `addtx` row is label/size/nonce/broadcaster/actions, or label/size/undecodable; the actions
+    are kind[+offset=word]. Accepted, duplicate, undecodable, refused-broadcaster and fast-path
+    transactions, action weights, then blocks carrying them through vote and commit (run by
+    add_tx's own trailing commit), and the committed and (broadcaster, nonce) refusals after it."""
+    return [
+        ("I00", "construct", LIMIT),
+        ("I01", "clock", t(100)),
+        ("I02", "allow", ("p",)),
+        ("I03", "addtx", ("t1", 200, (1, "p", ()))),
+        ("I04", "addtx", ("t1", 200, (1, "p", ()))),                                 # same bytes: 35
+        ("I05", "addtx", ("t2", 300, (2, "p", ((0x88, 7),)))),                        # weight 7
+        ("I06", "addtx", ("z1", 90, None)),                                          # undecodable: 37
+        ("I07", "addtx", ("v1", 100, (3, "q", ()))),                                 # q not allowed: 38
+        ("I08", "addtx", ("v2", 110, (4, "q", ((0xDC, 0),)))),                       # action fast path
+        ("I09", "addtx", ("t3", 120, (5, "p", ((0x88, 0), (0x86, 0))))),              # weight 1 + 1
+        ("I10", "register", ("b1", 0, None, t(99, 900_000_000), ("t1", "t2"))),
+        ("I11", "vote", None),                                                       # votes b1
+        ("I12", "qc", (1, "b1")),                                                    # 1 -> 2
+        ("I13", "clock", t(100, 50_000_000)),
+        ("I14", "register", ("b2", 1, "b1", t(100, 50_000_000), ("v2", "t3"))),
+        ("I15", "vote", None),                                                       # v2 passes by its action
+        ("I16", "qc", (2, "b2")),                                                    # 2 -> 3
+        ("I17", "register", ("b3", 2, "b2", t(100, 100_000_000))),
+        ("I18", "qc", (3, "b3")),                                                    # 3 -> 4
+        ("I19", "addtx", ("t4", 150, (6, "p", ()))),                                 # then commits b1, b2
+        ("I20", "addtx", ("t1", 200, (1, "p", ()))),                                 # committed: 36
+        ("I21", "addtx", ("t5", 130, (1, "p", ()))),                                 # p/1 is t1's: 39
+        ("I22", "addtx", ("t6", 140, (4, "q", ((0xDC, 0),)))),                       # q/4 is v2's: 39
+        ("I23", "clock", t(125)),
+        ("I24", "register", ("b4", 3, "b3", t(100, 150_000_000))),
+        ("I25", "qc", (4, "b4")),                                                    # 4 -> 5
+        ("I26", "addtx", ("t7", 160, (7, "p", ()))),                                 # commits b3; t4 expires
+        ("I27", "txbatch", ("second", (("w1", 170, 1, 8, "p"),))),
+        ("I28", "addtx", ("w1", 170, (8, "p", ()))),                                 # second map not consulted
+    ]
+
+
+TRACES = (trace_a, trace_b, trace_c, trace_d, trace_e, trace_f, trace_g, trace_h, trace_i)
 COLUMNS = ("id", "step", "input", "al", "round", "voted", "highest", "replaced", "fifo", "certified",
            "flags", "counter", "last_tc", "timers", "min_vote", "cell", "outbound", "effects", "pending",
            "committed", "batches")
@@ -1548,6 +1823,16 @@ CONTROLS = [
     ("K37", 0x2E15FCC, "0f84", "0f85", "je->jne: the commit's batch lookup result read inverted"),
     ("K38", 0x24C3272, "0f85", "0f84", "jne->je: the expiry comparison's decision inverted"),
     ("K39", 0x2E1E628, "0f84", "0f85", "je->jne: registration records when no hash is unknown"),
+    # Transaction admission (trace I).
+    ("K40", 0x2E1A37D, "0f84", "0f85", "je->jne: add_tx's first-map lookup result read inverted"),
+    ("K41", 0x2E1A46B, "0f85", "0f84", "jne->je: add_tx's committed-hash ring search result read inverted"),
+    ("K42", 0x2E1AD31, "75", "74", "jne->je: add_tx's (broadcaster, nonce) ring search result read inverted"),
+    ("K43", 0x2E1AD99, "0f85", "0f84", "jne->je: add_tx's broadcaster check result read inverted"),
+    ("K44", 0x2E1AB9E, "e81dacffff", "9090909090", "add_tx no longer runs the commit 0x2e157c0"),
+    ("K45", 0x2E21660, "0f85", "0f84", "jne->je: the decoder's result word read inverted"),
+    ("K46", 0x2E216D6, "4901c7", "4989c7", "add->mov: the batch weight is the last action's, not the sum"),
+    ("K47", 0x2E21109, "0f84", "0f85", "je->jne: 0x2e210f0 returns at once for a non-empty second map"),
+    ("K48", 0x2E17B6F, "e83c7e0000", "9090909090", "call->nop: 0x2e1f9b0 does not run after the committed-hash loop"),
 ]
 
 
@@ -1587,8 +1872,16 @@ def static_facts(img, seen):
     for slot in TX_SLOTS:
         require(rel[slot] in REAL, f"{slot:#x} target executed")
         rows.append(("slot", f"{slot:#x}", f"{rel[slot]:#x}", "R_X86_64_RELATIVE", "transaction-path growth"))
+    for slot in ADD_TX_SLOTS:
+        require(rel[slot] in REAL, f"{slot:#x} target executed")
+        rows.append(("slot", f"{slot:#x}", f"{rel[slot]:#x}", "R_X86_64_RELATIVE", "add_tx growth"))
     for slot in (MEMCPY_SLOT, MEMMOVE_SLOT, MEMCMP_SLOT):
         require(slot not in rel, f"{slot:#x} is an import")
+    for va in (SEND_VTABLE, SEND_LOCATION_ADD_TX):
+        ptr, size, line, col = struct.unpack("<QQII", bytes(img.blob[img.offset(va):img.offset(va) + 0x18]))
+        ptr = rel.get(va, ptr)
+        text = bytes(img.blob[img.offset(ptr):img.offset(ptr) + size]).decode()
+        rows.append(("location", f"{va:#x}", text, f"{line}:{col}", "send of 0x2cedf60"))
     for va, raw in sorted(LOCAL_SITES.items()):
         rows.append(("local_decode", f"{va:#x}", raw, "-", "-"))
     return rows

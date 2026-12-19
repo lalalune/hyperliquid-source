@@ -5,6 +5,7 @@
 //!
 //! Backed by `research/work-items/RE-008-node115-hotstuff-vote-and-qc`.
 
+pub mod add_tx;
 pub mod batch_lookup;
 pub mod certified;
 pub mod commit_step;
@@ -383,18 +384,27 @@ pub struct HotStuffVoteState {
     /// committed batch -> its hash (`0x2cad030`).
     pub committed_nonces: BTreeMap<(Address, u64), [u8; 32]>,
     /// The first address set of the broadcaster check `0x57bbfd0` (state+0x300): a batch whose
-    /// broadcaster is in it passes. The second set (+0x318, passing only some action kinds) and
-    /// the action fast path (+0x338 byte, action kind 0xdc) are not modeled: they hold nothing.
+    /// broadcaster is in it passes. The second set (+0x318, passing only some action kinds) is not
+    /// modeled: it holds nothing.
     pub allowed_broadcasters: BTreeSet<Address>,
+    /// The check's action fast path, tried first (`0x57bbfe1..0x57bc024`): when the byte at
+    /// state+0x338 is zero (`Some`), a batch with at least one action, every action of kind 0xdc
+    /// (dword +0x10) whose qword +0x38 equals the qword at state+0x330 (the value held here),
+    /// passes without either set (trace I of RE-008-node115-consensus-multistep-trace).
+    pub broadcaster_fast_path: Option<u64>,
 }
 
 /// Batch value fields read on the transaction path: nonce (+0x18), broadcaster (+0x20) and, in the
-/// first map (state+0x280) only, the arrival time in the element's 16-byte prefix.
+/// first map (state+0x280) only, the arrival time in the element's 16-byte prefix; the weight word
+/// (+0x40, the saturating sum of the action weights `0x36c5a80` that `0x2e215f0` stores) and what
+/// the broadcaster check's fast path needs from the actions (`add_tx::fast_path_word`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct BatchMeta {
     pub nonce: u64,
     pub broadcaster: Address,
     pub arrival: Option<PackedDateTime>,
+    pub weight: u64,
+    pub fast_path: Option<u64>,
 }
 
 /// The commit drops a first-map batch whose arrival is more than 20 s (`.rodata 0x459b70`,
@@ -1001,7 +1011,7 @@ impl HotStuffVoteState {
                         existing: *existing,
                     };
                 }
-                if !self.allowed_broadcasters.contains(&meta.broadcaster) {
+                if !self.broadcaster_admitted(meta) {
                     return TryVoteOutcome::UnexpectedBroadcaster {
                         tx_hash: *tx_hash,
                         broadcaster: meta.broadcaster,

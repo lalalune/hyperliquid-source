@@ -29,7 +29,7 @@ class MultistepTrace(unittest.TestCase):
 
     def test_trace_properties(self):
         rows = {r[0]: r for r in (line.split("\t") for line in self.texts["trace.tsv"].splitlines()[1:])}
-        self.assertEqual(len(rows), 292)
+        self.assertEqual(len(rows), 321)
         # Equivocating certificates are reported against the first hash and never stored.
         self.assertTrue(rows["A04"][17].startswith("conflict:2:b2x:b2"))
         self.assertIn("2=b2", rows["A04"][9])
@@ -106,10 +106,24 @@ class MultistepTrace(unittest.TestCase):
         self.assertIn("drop_batch:x1;liner:dropping_txs", rows["H16"][17])
         self.assertEqual(rows["H16"][20], "first:x3/1,x2/1|committed:t2,u1,t1,t3|nonces:p/1=t1,p/2=t2,p/3=t3,p/4=u1")
         self.assertTrue(rows["H19"][17].startswith("hash:0;free:80;request:1:") and rows["H19"][19] == "2")
+        # Admission (trace I, 0x2e1a120): error tags 35 duplicate, 37 undecodable, 38 broadcaster,
+        # 36 committed, 39 (broadcaster, nonce) with the committed hash; the 0xdc fast path admits a
+        # broadcaster outside the set; the weight sums the actions; the second map is not consulted
+        # and 0x2e210f0 then drops its uncarried batch.
+        errors = {i: [e for e in rows[i][17].split(";") if e.startswith("add_tx:")] for i in rows if i.startswith("I")}
+        self.assertEqual([errors[i] for i in ("I04", "I06", "I07", "I20", "I21", "I22")],
+                         [["add_tx:err:35:t1"], ["add_tx:err:37:z1"], ["add_tx:err:38:v1:q"],
+                          ["add_tx:err:36:t1"], ["add_tx:err:39:t5:t1"], ["add_tx:err:39:t6:v2"]])
+        self.assertIn("inserted:v2:0xfd55ea:100:0:4:q:1", rows["I08"][17])
+        self.assertTrue(rows["I05"][17].endswith(":2:p:7") and rows["I09"][17].endswith(":5:p:2"))
+        self.assertIn("gauge:1:4;gauge:2:730", rows["I19"][17])
+        self.assertIn("add_tx:ok:w1", rows["I28"][17])
+        self.assertIn("drop_batch:w1;", rows["I28"][17])
+        self.assertTrue(rows["I28"][20].startswith("first:t7/2,w1/2|committed:"))
 
     def test_controls_detected(self):
         controls = [line.split("\t") for line in self.texts["controls.tsv"].splitlines()[1:]]
-        self.assertEqual(len(controls), 39)
+        self.assertEqual(len(controls), 48)
         for row in controls:
             self.assertGreater(int(row[5]), 0, row[0])
 
