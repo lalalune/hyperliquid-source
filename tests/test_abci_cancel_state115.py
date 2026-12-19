@@ -206,7 +206,7 @@ class ScheduledCancelStudy(unittest.TestCase):
         damaged[offset] ^= 1
         with mock.patch.object(study, 'TARGET_SHA256', hashlib.sha256(damaged).hexdigest()):
             with self.assertRaisesRegex(ValueError, 'window mismatch'):
-                study.collect(damaged)
+                study.collect(bytes(damaged))
 
     def test_selected_relocation_requires_exact_slot_and_target(self):
         class FakeInt(int):
@@ -233,7 +233,7 @@ class ScheduledCancelStudy(unittest.TestCase):
         damaged[record_offset + 16] ^= 1
         with mock.patch.object(study, 'TARGET_SHA256', hashlib.sha256(damaged).hexdigest()):
             with self.assertRaisesRegex(ValueError, 'unexpected relative relocation'):
-                study.collect(damaged)
+                study.collect(bytes(damaged))
 
     def test_scope_marks_previously_owned_context(self):
         self.assertEqual(study.evidence_scope(0x3efdb57, 5), 'prior-boundary')
@@ -352,10 +352,10 @@ class ScheduledCancelStudy(unittest.TestCase):
         damaged = bytearray(raw)
         damaged[0] ^= 1
         with self.assertRaises(ValueError):
-            study.decode_dispatch(damaged, base, 0x5b, digest)
+            study.decode_dispatch(bytes(damaged), base, 0x5b, digest)
         struct.pack_into('<i', damaged, 0, 0x7fffffff)
         with self.assertRaisesRegex(ValueError, 'outside FDE'):
-            study.decode_dispatch(damaged, base, 0x5b, hashlib.sha256(damaged).hexdigest())
+            study.decode_dispatch(bytes(damaged), base, 0x5b, hashlib.sha256(damaged).hexdigest())
 
     def test_decode_dispatch_requires_exact_inputs(self):
         class FakeStr(str):
