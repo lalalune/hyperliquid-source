@@ -1,0 +1,247 @@
+{
+ "work_item": "RE-007-node115-risk-deficit-scan",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-deficit-scan",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "cargo": [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-q",
+   "--release",
+   "--locked",
+   "--bin",
+   "recon"
+  ],
+  "rustc_flags": [
+   "-C",
+   "save-temps",
+   "-C",
+   "symbol-mangling-version=v0"
+  ],
+  "profile": {
+   "opt_level": 3,
+   "overflow_checks": true,
+   "lto": "thin",
+   "codegen_units": 14,
+   "dependency_codegen_units": 256
+  },
+  "locked": {
+   "indexmap": "2.7.1",
+   "rayon": "1.10.0",
+   "rayon-core": "1.12.1",
+   "tikv-jemallocator": "0.6.0"
+  }
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 2,
+  "target_bytes": 1309,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 2,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 1242,
+  "relocation_bytes": 68,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-deficit-scan-fold-3914420",
+   "function": "fold_with",
+   "component": "risk",
+   "role": "rayon 1.10.0 IterProducer<Bucket<User, Account>>::fold_with into MapFolder<FilterMapFolder<ListVecFolder<(User, Vec<Deficit>)>, F>, Bucket::refs>, with both consume_iter loops and F (UserState::margin_deficits 0x3beb390 on a stack (User, &Account) pair, rows kept when non-empty) inlined",
+   "attribution": "Calls the registered risk window 0x3beb390 (UserState::margin_deficits, node115-risk-available-margin-deficits-3beb390). Upstream rayon fold instantiated for a risk closure: dependency vendored-crates, not first-party credit.",
+   "dependency": "vendored-crates",
+   "start": 59851808,
+   "end": 59852403,
+   "start_hex": "0x3914420",
+   "end_hex": "0x3914673",
+   "target_fde_bytes": 595,
+   "built_bytes": 595,
+   "source_offset": 0,
+   "source_body_sha256": "6c42faa5c90ead64341a4b6778f824787a412bc37949467351f6987cbe2ebf48",
+   "target_body_sha256": "fc8a82c6188961bf43761dc0dc1f1c57bcb62c44389b43ee43c398ffa05cf349",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 257,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCs5J3BgwunV7W_5recon4scan8deficits",
+     "resolved": "0x3beb390"
+    },
+    {
+     "offset": 336,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecTAhj14_INtNtB7_3vec3VecNtNtCsfSwAKuOjNqS_5state2am7DeficitEEE8grow_oneB1d_",
+     "resolved": "0x64e8c98"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    },
+    {
+     "offset": 549,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    },
+    {
+     "offset": 559,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtCs4FLwSLBWC1z_5rayon4iter6extend13ListVecFolderTAhj14_INtNtCslNYArtu3iFV_5alloc3vec3VecNtNtCsfSwAKuOjNqS_5state2am7DeficitEEEECs5J3BgwunV7W_5recon.llvm.12156690588890095533",
+     "resolved": "0x36d2c20"
+    },
+    {
+     "offset": 567,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "resolved": "0x64df4c0"
+    },
+    {
+     "offset": 583,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtCs4FLwSLBWC1z_5rayon4iter6extend13ListVecFolderTAhj14_INtNtCslNYArtu3iFV_5alloc3vec3VecNtNtCsfSwAKuOjNqS_5state2am7DeficitEEEECs5J3BgwunV7W_5recon",
+     "resolved": "0x38eeba0"
+    },
+    {
+     "offset": 591,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "resolved": "0x63f0a50"
+    }
+   ],
+   "bytes": 595,
+   "raw_equal_bytes": 564,
+   "relocation_bytes": 32,
+   "non_relocation_bytes": 563,
+   "equal_non_relocation_bytes": 563,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-risk-deficit-scan-helper-3ebf2d0",
+   "function": "bridge_producer_consumer::helper",
+   "component": "risk",
+   "role": "rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<Bucket<User, Account>>, MapConsumer<FilterMapConsumer<ListVecConsumer, F>, Bucket::refs>> for the deficit scan (split via join_context 0x3b90fb0, else fold_with 0x3914420 and ListVecFolder::complete 0x35c3320)",
+   "attribution": "Only rel32 caller of 0x3914420 (this packet); same deficit closure type. Upstream rayon code: dependency vendored-crates, not first-party credit.",
+   "dependency": "vendored-crates",
+   "start": 65794768,
+   "end": 65795482,
+   "start_hex": "0x3ebf2d0",
+   "end_hex": "0x3ebf59a",
+   "target_fde_bytes": 714,
+   "built_bytes": 714,
+   "source_offset": 595,
+   "source_body_sha256": "729a7a299770ec41a8c2d3bf09973ae6e513b350868f7f901183f73183dcced2",
+   "target_body_sha256": "9ed51a332512630016418789c62a5a2ac51307ed009227196b6ec3bdc40348ec",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 122,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvYINtNtCs4FLwSLBWC1z_5rayon5slice12IterProducerINtCslGnWsCYzi00_8indexmap6BucketAhj14_NtCsfSwAKuOjNqS_5state7AccountEENtNtNtB8_4iter8plumbing8Producer9fold_withINtNtB1Z_3map9MapFolderINtNtB1Z_10filter_map15FilterMapFolderINtNtB1Z_6extend13ListVecFolderTB1j_INtNtCslNYArtu3iFV_5alloc3vec3VecNtNtB1r_2am7DeficitEEENCNvNtCs5J3BgwunV7W_5recon4scan12deficits_alls_0ENvMs0_BP_BM_4refsEEB59_",
+     "resolved": "0x3914420"
+    },
+    {
+     "offset": 161,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXs0_NtNtCs4FLwSLBWC1z_5rayon4iter6extendINtB5_13ListVecFolderTAhj14_INtNtCslNYArtu3iFV_5alloc3vec3VecNtNtCsfSwAKuOjNqS_5state2am7DeficitEEEINtNtB7_8plumbing6FolderB10_E8completeCs5J3BgwunV7W_5recon",
+     "resolved": "0x35c3320"
+    },
+    {
+     "offset": 188,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvYNCNKNvNtCsfKbExnIJVPC_10rayon_core8registry19WORKER_THREAD_STATE0s_0INtNtNtCsgEmfK2I1SDS_4core3ops8function6FnOnceTINtNtB1f_6option6OptionQIB1U_INtNtB1f_4cell4CellPNtB8_12WorkerThreadEEEEE9call_onceBa_.llvm.3745113836612223679",
+     "resolved": "0x5bbd780"
+    },
+    {
+     "offset": 224,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsfKbExnIJVPC_10rayon_core8registry15global_registry",
+     "resolved": "0x64e4e70"
+    },
+    {
+     "offset": 391,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsfKbExnIJVPC_10rayon_core8registry9in_workerNCINvNtB4_4join12join_contextNCINvNvNtNtCs4FLwSLBWC1z_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1r_5slice12IterProducerINtCslGnWsCYzi00_8indexmap6BucketAhj14_NtCsfSwAKuOjNqS_5state7AccountEEINtNtB1p_3map11MapConsumerINtNtB1p_10filter_map17FilterMapConsumerNtNtB1p_6extend15ListVecConsumerNCNvNtCs5J3BgwunV7W_5recon4scan12deficits_alls_0ENvMs0_B32_B2Z_4refsEE0NCB1i_s_0INtNtNtCslNYArtu3iFV_5alloc11collections11linked_list10LinkedListINtNtB77_3vec3VecTB3w_IB84_NtNtB3E_2am7DeficitEEEEB70_E0TB70_B70_EEB5O_",
+     "resolved": "0x3b90fb0"
+    },
+    {
+     "offset": 496,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    },
+    {
+     "offset": 692,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.21c8aea7c9de3687743d2436c7838b24.0.llvm.3598874388459601596",
+     "resolved": "0x7a160f"
+    },
+    {
+     "offset": 699,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.21c8aea7c9de3687743d2436c7838b24.2.llvm.3598874388459601596",
+     "resolved": "0x646f030"
+    },
+    {
+     "offset": 710,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+     "resolved": "0x64df6b8"
+    }
+   ],
+   "bytes": 714,
+   "raw_equal_bytes": 678,
+   "relocation_bytes": 36,
+   "non_relocation_bytes": 678,
+   "equal_non_relocation_bytes": 678,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

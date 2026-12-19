@@ -1,0 +1,35 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-deficit-scan",
+ "windows": [
+  {
+   "id": "node115-risk-deficit-scan-fold-3914420",
+   "function": "fold_with",
+   "symbol": [
+    "12IterProducer",
+    "6Bucket",
+    "9fold_with",
+    "12deficits_all"
+   ],
+   "dependency": "vendored-crates",
+   "start": "0x3914420",
+   "role": "rayon 1.10.0 IterProducer<Bucket<User, Account>>::fold_with into MapFolder<FilterMapFolder<ListVecFolder<(User, Vec<Deficit>)>, F>, Bucket::refs>, with both consume_iter loops and F (UserState::margin_deficits 0x3beb390 on a stack (User, &Account) pair, rows kept when non-empty) inlined",
+   "attribution": "Calls the registered risk window 0x3beb390 (UserState::margin_deficits, node115-risk-available-margin-deficits-3beb390). Upstream rayon fold instantiated for a risk closure: dependency vendored-crates, not first-party credit."
+  },
+  {
+   "id": "node115-risk-deficit-scan-helper-3ebf2d0",
+   "function": "bridge_producer_consumer::helper",
+   "symbol": [
+    "_RINvNvNtNtCs",
+    "24bridge_producer_consumer6helper",
+    "12IterProducer",
+    "12deficits_all"
+   ],
+   "dependency": "vendored-crates",
+   "start": "0x3ebf2d0",
+   "role": "rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<Bucket<User, Account>>, MapConsumer<FilterMapConsumer<ListVecConsumer, F>, Bucket::refs>> for the deficit scan (split via join_context 0x3b90fb0, else fold_with 0x3914420 and ListVecFolder::complete 0x35c3320)",
+   "attribution": "Only rel32 caller of 0x3914420 (this packet); same deficit closure type. Upstream rayon code: dependency vendored-crates, not first-party credit."
+  }
+ ]
+}

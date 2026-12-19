@@ -25,13 +25,14 @@ SPOT_ASSET=10000   # 0x46aac00: 10000 <= asset < 110000 selects pair asset-10000
 
 
 class SpotModifyWorld(sp.Spot):
+    MODIFY=MODIFY
     def build(self,users,funds):
         super().build(users,funds)
         put=self.words
-        put(self.S+0x3ad8,1,self.B,1)
+        put(self.S+self.field(0x3ad8),1,self.B,1)
         E=self.zero(16); put(E,1,MAX_SUPPLY)
         put(self.S+0x80+0x510,1,E,0,1)              # ring {cap, ptr, head, len} of (token, value)
-        put(self.S+0x4220,x.to_bits(BAND))
+        put(self.S+self.field(0x4220),x.to_bits(BAND))
 
     def row(self,side,px,lots,tif,client):
         """The 56-byte order lane (perp_ledger::row layout); price in units of
@@ -49,7 +50,7 @@ class SpotModifyWorld(sp.Spot):
         if isinstance(key,bytes): self.memory.put_bytes(K,b"\1"+key)
         else: self.words(K+8,key)
         O=self.new(56,row)
-        self.call(MODIFY,(R,self.S,U,K,O,always))
+        self.call(self.MODIFY,(R,self.S,U,K,O,always))
         return R
 
     def transact(self,op):
