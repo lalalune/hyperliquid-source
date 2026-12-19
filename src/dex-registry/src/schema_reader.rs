@@ -237,15 +237,17 @@ impl<'a> Reader<'a> {
 
     /// `IgnoredAny`: consume one value whatever it holds.
     pub(crate) fn skip(&mut self) -> Result<(), ReadError> {
-        match self.head()? {
-            Head::Array(n) => (0..n).try_for_each(|_| self.skip()),
-            Head::Map(n) => (0..n).try_for_each(|_| {
-                self.skip()?;
-                self.skip()
-            }),
-            Head::Ext => Err(ReadError::Unmodeled("ignored ext")),
-            _ => Ok(()),
+        let mut remaining = 1u128;
+        while remaining > 0 {
+            remaining -= 1;
+            match self.head()? {
+                Head::Array(n) => remaining += u128::from(n),
+                Head::Map(n) => remaining += u128::from(n) * 2,
+                Head::Ext => return Err(ReadError::Unmodeled("ignored ext")),
+                _ => {}
+            }
         }
+        Ok(())
     }
 
     pub(crate) fn schema(&mut self) -> Result<Hip3Schema, ReadError> {
@@ -612,6 +614,25 @@ mod tests {
 
         let got = read_hip3_schema(&bytes);
         assert_eq!(got.result, Err(ReadError::InvalidMarkerRead));
+        assert_eq!(got.consumed, bytes.len());
+    }
+
+    #[test]
+    fn skip_deeply_nested_ignored_field_does_not_overflow_stack() {
+        let mut bytes = Vec::with_capacity(200_100);
+        bytes.push(0x84);
+        bytes.extend_from_slice(&[0xa4, b'n', b'a', b'm', b'e', 0xa1, b'a']);
+        bytes.extend_from_slice(&[
+            0xa9, b'f', b'u', b'l', b'l', b'_', b'n', b'a', b'm', b'e', 0xa1, b'b',
+        ]);
+        bytes.extend_from_slice(&[0xa8, b'd', b'e', b'p', b'l', b'o', b'y', b'e', b'r', 0xc4, 20]);
+        bytes.extend_from_slice(&[0u8; 20]);
+        bytes.extend_from_slice(&[0xa1, b'x']);
+        bytes.resize(bytes.len() + 200_000, 0x91);
+        bytes.push(0xc0);
+
+        let got = read_hip3_schema(&bytes);
+        assert!(got.result.is_ok(), "unexpected error: {:?}", got.result);
         assert_eq!(got.consumed, bytes.len());
     }
 }
