@@ -300,6 +300,40 @@ def main():
                and type(h_sub["field_48"]) is _Invented
                and h_sub["field_48"] == 0)
 
+    # --- pinned tables read-only; reset idempotent on the zeroed
+    # region; a CDict cannot be freed twice.
+    for table in (BOUNDS,):
+        try:
+            table[999] = (0, 1)
+        except TypeError:
+            n += check("bounds table read-only", True)
+        else:
+            n += check("bounds table read-only", False)
+    freed2 = []
+    n += check("second reset frees nothing",
+               reset_cctx(ctx, freed2.append) == [] and freed2 == [])
+    try:
+        free_cdict(d)
+    except ValueError:
+        n += check("double free refused", True)
+    else:
+        n += check("double free refused", False)
+    for fn in (lambda: free_cdict(object()),
+               lambda: reset_cctx({0xE48: object(), 0xE68: object()}),
+               lambda: cpu_feature_flag(True, 0x108),
+               lambda: apply_param([], 201, 1),
+               lambda: set_parameter([], 201, 1),
+               lambda: make_holder(7, (1, 2), 2, 0x7FF5, mk_create(),
+                                   set_parameter),
+               lambda: add_compression_type_record(
+                   {"kind": 7}, 42, mk_create(), set_parameter)):
+        try:
+            fn()
+        except ValueError:
+            n += check("exact shape refused", True)
+        else:
+            n += check("exact shape refused", False)
+
     print("all %d tests passed" % n)
     return 0
 

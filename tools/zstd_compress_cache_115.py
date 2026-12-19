@@ -36,6 +36,7 @@ kind record (type 9) via 0x5f03b80, then builds the template and
 calls the factory, installing the holder at owner+0x48 and a fresh
 array at owner+0x50.
 """
+from types import MappingProxyType
 
 # ---------------------------------------------------------------------------
 # Constants pinned by the excerpts.
@@ -73,6 +74,8 @@ def cpu_feature_flag(max_leaf, leaf7_ebx):
     """+0x08: 0 when max leaf <= 6; else 1 iff leaf-7 EBX has both
     bits 3 and 8 set (BMI1 + BMI2), else 0. Same probe as the DCtx
     create in open PR #3635 (+0x75e4 there)."""
+    if type(max_leaf) is not int or type(leaf7_ebx) is not int:
+        raise ValueError('CPUID words must be exact integers')
     # CPUID returns an unsigned dword (cmp eax,6 / ja at 0x6218947).
     if (max_leaf & 0xFFFFFFFF) <= 6:
         return 0
@@ -122,6 +125,10 @@ def free_cdict(cdict):
     (bounds +0x00..+0x28); see records.json."""
     if cdict is None:
         return 0
+    if type(cdict) is not CDict:
+        raise ValueError('free_cdict requires an exact CDict or None')
+    if cdict.freed:
+        raise ValueError('CDict already freed')
     cdict.zeroed = True
     cdict.freed = True
     return 0
@@ -142,8 +149,24 @@ def reset_cctx(ctx, free=_default_free):
     Frees the workspace pointer (custom free when set, else plain
     free), frees the CDict, then zeroes +0xe48..+0xe90. Returns the
     list of freed pointers, in the binary's order."""
-    freed = []
+    if type(ctx) is not dict or not callable(free):
+        raise ValueError('reset requires an exact ctx dict and a callable free')
+    # Validate every shape before freeing anything, so a bad ctx
+    # cannot half-release the workspace and then fail on the CDict.
+    # The zeroed region reads back as 0, which is the null pointer
+    # the binary's second reset sees: it must free nothing.
     workspace = ctx.get(0xE48)
+    if workspace == 0:
+        workspace = None
+    cdict = ctx.get(0xE68)
+    if cdict == 0:
+        cdict = None
+    if cdict is not None and (type(cdict) is not CDict or cdict.freed):
+        raise ValueError('reset CDict slot must hold a live exact CDict or null')
+    if workspace is not None and ctx.get(0x370) is not None \
+            and not callable(ctx.get(0x370)):
+        raise ValueError('custom free must be callable')
+    freed = []
     if workspace is not None:
         custom_free = ctx.get(0x370)
         if custom_free is not None:
@@ -151,7 +174,6 @@ def reset_cctx(ctx, free=_default_free):
         else:
             free(workspace)
         freed.append(workspace)
-    cdict = ctx.get(0xE68)
     if cdict is not None:
         free_cdict(cdict)
         freed.append(cdict)
@@ -165,7 +187,7 @@ def reset_cctx(ctx, free=_default_free):
 # ---------------------------------------------------------------------------
 
 # param -> (lo, hi); None means the bounds lookup errors (-40).
-BOUNDS = {
+BOUNDS = MappingProxyType({
     10: (0, 1),
     100: (-131072, 22),
     101: (10, 31),
@@ -204,7 +226,7 @@ BOUNDS = {
     1014: (0, 1),
     1015: (0, 2),
     1016: (0x400, 0x20000),
-}
+})
 
 
 def bounds_for(param):
@@ -236,7 +258,7 @@ def range_ok(param, value):
 # check first, then a (value != 0) store — param 1012 only).
 # Params 100, 130, 1015 and 10 have special arms handled in apply()
 # directly.
-_APPLY_ARMS = {
+_APPLY_ARMS = MappingProxyType({
     101: (0x04, "value"),
     102: (0x0C, "value"),
     103: (0x08, "value"),
@@ -267,7 +289,7 @@ _APPLY_ARMS = {
     1013: (0xB0, "value"),
     1014: (0xB4, "value"),
     1016: (0xD0, "value"),
-}
+})
 
 
 def apply_param(params, param, value):
@@ -277,6 +299,8 @@ def apply_param(params, param, value):
     `params` maps field offsets to stored values. Unlisted params
     return -40; params 400..402 and 500 return 0 iff value == 0.
     """
+    if type(params) is not dict:
+        raise ValueError('params must be an exact dict')
     param, value = _s32(param), _s32(value)
     if param == 10:
         if not range_ok(10, value):
@@ -345,16 +369,16 @@ def apply_param(params, param, value):
 
 # Params accepted while the +0xe18 flag is set (they also set the
 # +0x4 dirty flag on the context).
-_FLAGGED_ACCEPT = {100, 102, 103, 104, 105, 106, 107}
+_FLAGGED_ACCEPT = frozenset({100, 102, 103, 104, 105, 106, 107})
 
 # Params accepted while the +0xe18 flag is clear (no dirty write).
-_UNFLAGGED_ACCEPT = {
+_UNFLAGGED_ACCEPT = frozenset({
     10, 100, 101, 102, 103, 104, 105, 106, 107, 130,
     160, 161, 162, 163, 164, 200, 201, 202,
     400, 401, 402, 500, 999, 1000, 1001, 1002, 1004, 1005,
     1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014,
     1015, 1016,
-}
+})
 
 
 def set_parameter(ctx, param, value):
@@ -364,6 +388,8 @@ def set_parameter(ctx, param, value):
     selecting the gate table, +0x388 the param-400 guard, and
     "params" holds the params-struct dict. Returns the apply result
     or the gate error (-40 / -60)."""
+    if type(ctx) is not dict:
+        raise ValueError('ctx must be an exact dict')
     param, value = _s32(param), _s32(value)
     if ctx.get(0xE18, 0) != 0:
         if param not in _FLAGGED_ACCEPT:
@@ -392,6 +418,9 @@ def make_holder(kind, template, arg3, arg4, create, set_parameter_fn):
     `set_parameter_fn` is set_parameter."""
     if _byte(kind) != KIND_ZSTD:
         return None
+    if type(template) is not tuple or len(template) != 6 \
+            or not callable(create) or not callable(set_parameter_fn):
+        raise ValueError('holder needs the exact 6-qword template and callable create/setter')
     cctx = create()
     ctx = dict(cctx["fields"])
     ctx["params"] = {}
@@ -431,6 +460,9 @@ def add_compression_type_record(owner, emit, create, set_param):
     failure clears the owner's kind byte and returns the status.
     Otherwise the factory product is installed at +0x48 and a fresh
     array at +0x50 (the old array is released)."""
+    if type(owner) is not dict or not callable(emit) \
+            or not callable(create) or not callable(set_param):
+        raise ValueError('refresh requires an exact owner dict and callable emit/create/setter')
     # Kind and flag18 are bytes (+0x45/+0x18).
     if _byte(owner.get("kind", 0)) == 0:
         return 0
