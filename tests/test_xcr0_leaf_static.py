@@ -102,5 +102,27 @@ class Xcr0LeafTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_pinned_owners_read_only_and_exact_shapes(self):
+        with self.assertRaises(TypeError):
+            subject.OWNERS['x']=(0,0,'')
+        for va,n in ((True,4),(float(subject.LEAF),4),(subject.LEAF,True),
+                     (subject.LEAF,-1),(-1,4)):
+            with self.assertRaises(ValueError):
+                subject.read(b'',va,n)
+        for body in ([0x31,0xc9], 'x'*13):
+            with self.assertRaises(ValueError):
+                subject.leaf_semantics(body)
+        # A negative pin offset must not alias the body tail.
+        with self.assertRaises(ValueError):
+            subject._pin(b'xx\x31\xc9',10,8,'31c9','index clear')
+        with self.assertRaises(ValueError):
+            subject._pin(b'\x31\xc9',0,True,'31c9','index clear')
+        with self.assertRaises(ValueError):
+            subject.analyze('image')
+        with self.assertRaises(ValueError):
+            subject.call_census('image')
+
 if __name__=='__main__':
     unittest.main()
