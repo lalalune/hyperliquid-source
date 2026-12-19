@@ -1,0 +1,32 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ bash research/work-items/RE-001-node115-foundation-small-map-drop-strides/build.sh $TMPDIR/sd ; bash research/work-items/RE-001-node115-foundation-small-map-drop-strides/build.sh $TMPDIR/sd2   (two clean --offline --locked builds)
+$ (cd sd; sha256sum value/objects/json_small_map-*.o reference/objects/json_small_map-*.o | awk '{print }' | sha256sum)
+4e7e4883ac9dc5d5f282690e6c4b6c3da06e16c3cb438b92c5398b0dcc27258b  -
+$ (cd sd2; sha256sum value/objects/json_small_map-*.o reference/objects/json_small_map-*.o | awk '{print }' | sha256sum)
+4e7e4883ac9dc5d5f282690e6c4b6c3da06e16c3cb438b92c5398b0dcc27258b  -
+
+$ python3 research/work-items/RE-001-node115-foundation-small-map-drop-strides/verify.py --write $TMPDIR/sd/value/objects $TMPDIR/sd/reference/objects
+RE-001-node115-foundation-small-map-drop-strides a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+windows 2 bytes 392 raw equal 340 controls rejected 2
+
+$ python3 research/work-items/RE-001-node115-foundation-small-map-drop-strides/verify.py $TMPDIR/sd2/value/objects $TMPDIR/sd2/reference/objects   (rebuild check)
+RE-001-node115-foundation-small-map-drop-strides a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+windows 2 bytes 392 raw equal 340 controls rejected 2
+
+$ census windows: start length callees_equal raw_equal
+0x2deb630 196 2 170
+0x2deb700 196 2 170
+
+$ negative result: (String, Owner<String, 20>) model, earlier build of this packet: drop body equal, VecDeque::drop 278 B vs 307 B at 0x24fc8f0, BTreeMap::drop 261 B vs 252 B at 0x246e490 (callee check rejects); 0x2de2430 calls VecDeque::drop 0x24fe6e0 with out-of-line row drop 0x24b51a0: not modelled, no window
+
+$ python3 -m unittest tests.test_foundation_small_map_drop_strides_115
+Ran 2 tests in 0.148s
+
+OK
+
+$ overlaps.py
