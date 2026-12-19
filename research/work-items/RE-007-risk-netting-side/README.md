@@ -928,3 +928,141 @@ diff -u "$p/guard.log" work/netting-guard.log
 Next bind the two close branches to these inputs at 0x448bffd,
 especially the path that folds a negative accumulator before crossing
 through zero size.
+
+## RE-007 #3916 · Connecting the close and cross paths at 0x448bc30
+
+Same Linux x86-64 #115 digest as above. This extends the payment
+comparison using the same 3,333-byte Rust transition from close.rs
+and 3,317-byte target FDE. The question is whether the two close
+branches deliver the same state to the residual calculation, including
+when an overflow report interrupts the arithmetic. The plain cross
+update reuses one overflow decision, which needs a separate check.
+
+### Close by share or cost
+
+The size change and old size are nonzero and have opposite signs on
+the fallthrough at +0x85. The instructions through +0xba select the
+unsigned minimum of their magnitudes in R14 and give it the delta
+sign in R11. Even for i64::MIN, the other input is positive, so
+the minimum fits. At +0xba the comparison starts with these values
+and the two magnitudes in R13 and RBP as separate common inputs.
+It follows both bodies to rejection or the residual calculation
+at 0x448bffd (object +0x3d9).
+
+* A high-bit price or overflow of price times the signed close
+  writes tag 2. Overflow multiplying the same price by the **old**
+  size instead goes to 0x448bfb7. A positive old size selects
+  sharing. Otherwise the cost branch starts at 0x448bfc0.
+  With a fitting second product, the sign test uses its sum with
+  the accumulator, including the returning report at 0x448c619
+  and saturation on overflow.
+* Sharing debits the accumulator by the converted share, adds
+  the share to cash, then subtracts cost from cash. Even after
+  that subtraction reports, CMP at +0xb62 repeats the separate
+  share-minus-cost overflow test from +0x276. Its report at
+  0x448bed3 changes neither cash nor the accumulator.
+* The cost branch writes the accumulator minus cost and evaluates
+  the tentative size addition before the magnitude test. The target
+  compares RBP with R13 using JAE, the object R13 with RBP using
+  JBE. Only a strictly larger requested magnitude and zero tentative
+  size cause a cash addition and an accumulator clear. This holds
+  through the JB and JA continuations of the size report too.
+  The actual size write follows in the residual block.
+
+legs.py compares ordered predicates, stores, report arguments by
+role and the two live results. It checks the price, delta, closed
+amount, prior size, floor and pointers at the join. Of 98 syntactic
+paths, two reject, 48 take the cost arm and 48 take the share arm.
+The walk covers 256 integer instructions (1,085 bytes) on #115 and
+262 (1,100 bytes) in Rust. There is no assertion that all flag
+combinations can occur. In particular the tentative size addition
+of opposite-signed inputs cannot overflow for a valid close.
+
+The comparison represents the floating-point calculation by a
+common expression after separately checking its inputs and code.
+The ranges +0xf9..+0x181 and +0x220..+0x24b in the target correspond
+to object offsets +0xf9 and +0x224. They agree raw in 116/136 and
+35/43 bytes. All differences lie in six PC32 loads or four local
+jump operands. Each jump reaches the corresponding clamp or
+conversion instruction. The six ELF data references select the
+same bytes at five distinct target addresses. R13 is overwritten
+with i64::MAX at +0x134 and is still used in the cold subtraction
+handlers. Floating-point environment equality is assumed. The
+earlier share.log covers rounding separately.
+
+### Nonzero delta with mode zero
+
+From +0x17, SETO BPL captures overflow of the size addition. The
+first report uses 0x648ba08. The signum comparison uses R15, which
+is saturated on overflow. R14 retains the wrapping sum. The test
+at +0x1ae consumes the saved overflow bit and reaches the second
+report at 0x448bf90 with 0x648b9d8. Both reports precede the size
+write and payment check. Size overflow followed by a rejected price
+therefore still reports twice. The 16 alternatives in legs.log
+correlate BPL with the first JO, branch on signum equality, then
+check the two price rejections and both cash subtraction outcomes.
+The mode-zero and nonzero-delta restrictions are explicit. This
+does not compute the caller's cross account summary.
+
+### Full extent accounting and negative result
+
+The partition below is by **kind of check**. It deduplicates the
+sites visited by several branches. The instruction templates include
+the signum and mode tests, size and cap selection, division and
+residual guards. The zero-delta row includes the common epilogue.
+
+| Check | Rust instructions / bytes | #115 instructions / bytes |
+| --- | ---: | ---: |
+| Symbolic paths | 655 / 2,684 | 646 / 2,662 |
+| Floating-point blocks | 34 / 179 | 34 / 179 |
+| Zero delta and epilogue | 28 / 86 | 28 / 86 |
+| Two panic blocks | 12 / 74 | 12 / 74 |
+| Remaining instruction templates | 83 / 310 | 84 / 316 |
+| Complete symbol or FDE | 812 / 3,333 | 804 / 3,317 |
+
+All 58 object fields are accounted for. The 22 reporting calls
+and 22 Location references reuse events.py. The allocation uses
+six fields. The other eight belong to the panics at 0x448c152
+and 0x448c900. Both reference 0x7d3212 (43 bytes), the zero-sized
+error vtable 0x648c598 with formatter 0x43cce10, and GOT slot
+0x64df6a0 resolving to 0x1680c30. In this build the two source
+Locations are math.rs 156:51 and 120:42. The targets are
+qtys/mod.rs 847:1 and 848:1. Even placing each block's four
+actual fields at the respective target addresses leaves byte
+25 different in both, RSP+0x17 versus RSP+0x1f for the error
+pointer. No masking of that slot or credit for either block.
+Both vtable edges select the **same local definition** in this
+transition's codegen unit. Following it in each archive repeats
+the earlier link.py comparison with the new close.rs and recorder.
+The 0x43cce10 formatter agrees in 263/293 raw bytes, all 293
+after placing eight fields, and the frame checks pass. Its two
+calls resolve to a single unit formatter at 0x46dc890, with 13/21
+raw bytes and all 21 after placing the literal and Formatter::pad
+GOT reference. Here the source CFA instruction stream contains
+eight DW_CFA_nop bytes versus four on #115. The previous archive
+had four. This is an unwind byte mismatch even though the rules
+are unchanged. The formatter belongs to the existing foundation
+window node115-conc-w17-43cce10. Neither helper is counted again.
+
+legs.log retains both complete body hashes, raw panic blocks,
+comparison counts and controls. Two fresh archives reproduce the
+transition and frame. Controls change 15 close instructions,
+seven cross instructions, six data operands, four floating-point
+branches, one arithmetic opcode and ten panic operands or slots.
+All are rejected. This disjoint accounting does not prove equality
+of composed paths, hardware faults, panic payloads, linked helpers
+or unwind metadata. The extent mismatch remains unregistered here.
+No identity gate changes.
+
+Run payment.py and guard.py as above, then from the repository root
+
+```sh
+p=research/work-items/RE-007-risk-netting-side
+taskset -c 0-3 python3 -B "$p/legs.py" > work/netting-legs.log
+diff -u "$p/legs.log" work/netting-legs.log
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
+
+Next isolate the lifetime of the conversion temporary that occupies
+RSP+0x17 and the overlapping spill choices at +0x10 and +0x18.
+Check both panic sites and the full unwind row on every build.

@@ -1,4 +1,4 @@
-"""RE-007 #3916. Compare the post-division paths of the two full transition bodies."""
+"""RE-007 #3916. Compare control-flow paths of the two full transition bodies."""
 from collections import Counter
 from contextlib import redirect_stdout
 from io import StringIO
@@ -21,14 +21,22 @@ def expr(op, a, b):
     return (op, a, b)
 
 
-def paths(ops, side, residual=False, fold=None):
+def paths(ops, side, residual=False, fold=None, arm="payment"):
+    need(arm in ("payment", "plain", "close"), "arm")
+    closing = arm == "close"
+    plain = arm == "plain"
     sites, calls = {}, {}
     pairs = events.EDGES[MOVE]
     edges = pairs[-11:-9] if residual else pairs[-9:]
     if fold is not None:
         edges = pairs[-3:]
+    if closing:
+        edges = [pairs[1], *pairs[4:11]]
+    if plain:
+        edges = [pairs[0], *pairs[2:4]]
     for pair in edges:
-        load, call = events.edge(ops, pair[side], "jo")
+        branch = {0x1b1: "jne", 0x1d4: "jno", 0x27d: "jno"}.get(pair[0], "jo")
+        load, call = events.edge(ops, pair[side], branch)
         sites[load.address] = calls[call.address] = pair[2]
     saved_price = ("r15", "r12")[side]
     initial = dict(rdi="out", rsi="row", rsp="stack", rax="fee", rbx="size",
@@ -50,6 +58,15 @@ def paths(ops, side, residual=False, fold=None):
         else:
             initial["r15"] = int(not fold)
             start = 0x4f2
+    if closing:
+        start, stops = 0xba, {(0x3d9, 0x3cd)[side], RETURN[side]}
+        initial = dict(rdi="out", rsi="row", rsp="stack", rbx="size", rcx="delta",
+                       r8="cash", r9="floor", rdx="price", r11="closed",
+                       rbp="old_abs", r13="delta_abs", r14="part")
+    if plain:
+        start = 0x17
+        initial = dict(rdi="out", rsi="row", rsp="stack", rcx="delta",
+                       r8="cash", r9="floor", rdx="price")
     memory = {("row", n): ("field", n) for n in range(0, 64, 8)}
     seen = set()
     need(len(calls) == len(sites) == len(edges), "report count")
@@ -92,6 +109,28 @@ def paths(ops, side, residual=False, fold=None):
             need(pc not in route, "cycle")
             route += (pc,)
             seen.add(pc)
+            if plain and pc == 0x36:
+                # legs.py checks the identical signum sequence and cross edge.
+                # Record the common predicate as one term. The mode is zero.
+                eq = ("same_signum", regs["r15"], regs["rbx"])
+                pc = 0x53
+                flags = {"zf": eq}
+                continue
+            if plain and pc == 0x5d:
+                pc = 0x1ae
+                flags = {}
+                continue
+            if closing and pc == 0xf9:
+                # legs.py separately verifies both floating-point blocks,
+                # their PC32 constants and outgoing edges. Use one term
+                # for their common output. Discard all other scratch values.
+                regs["rbp"] = ("allocation", regs["r14"], regs["rbp"], regs["r12"])
+                regs["r13"] = (1 << 63)-1
+                for scratch in ("r10", "rax", "r14"):
+                    regs.pop(scratch, None)
+                flags = {}
+                pc = (0x24f, 0x24b)[side]
+                continue
             i = ops[pc]
             op, args = i.mnemonic, i.operands
             pc += i.size
@@ -104,12 +143,18 @@ def paths(ops, side, residual=False, fold=None):
                     "jo": ("of", True), "jno": ("of", False),
                     "js": ("sf", True), "jns": ("sf", False),
                     "je": ("zf", True), "jne": ("zf", False),
+                    "jg": ("positive", True), "jle": ("positive", False), "ja": ("above", True), "jbe": ("above", False),
+                    "jb": ("below", True), "jae": ("below", False),
                     "jge": ("lt", False), "jl": ("lt", True),
                 }[op]
                 dst = read(args[0])
                 condition = flags[pred]
                 while isinstance(condition, tuple) and condition[0] == "not":
                     condition, positive = condition[1], not positive
+                if plain and i.address == 0x1b1:
+                    # The prior JO and the BPL test consume the same OF.
+                    need(guards[0][0] == condition, "saved overflow")
+                    condition = guards[0][1]
                 if isinstance(condition, bool):
                     if condition == positive:
                         pc = dst
@@ -127,6 +172,10 @@ def paths(ops, side, residual=False, fold=None):
                 continue
             dst = args[0]
             name = names.get(dst.reg) if dst.type == 1 else None
+            if op == "seto":
+                need(name == "bpl", "overflow bit")
+                regs["rbp"] = ("low", flags["of"])
+                continue
             if op in ("setns", "sete", "setne"):
                 need(name in LOW, "low byte")
                 flag = ("not", flags["sf"]) if op == "setns" else flags["zf"]
@@ -137,8 +186,8 @@ def paths(ops, side, residual=False, fold=None):
                 regs["rdi"], flags = 0, {}
                 continue
             if op == "movzx":
-                need(i.op_str in ("eax, al", "edx, dl"), "extend")
-                regs[LOW[names.get(b.reg)]] = read(b)
+                extensions = {"eax, al": "rax", "edx, dl": "rdx", "r8d, al": "r8", "r10d, al": "r10"}
+                regs[extensions[i.op_str]] = read(b)
                 continue
             if op == "test":
                 need(a.type == b.type == 1 and a.reg == b.reg, "self test")
@@ -146,14 +195,17 @@ def paths(ops, side, residual=False, fold=None):
                 if isinstance(v, int):
                     flags = {"zf": v == 0}
                     continue
-                # TEST BPL follows SETE BPL. Its ZF is the inverse of
-                # the saved equality. No new arithmetic operand is tested.
+                # TEST BPL follows SETE or SETO. Its ZF is the inverse of
+                # the saved flag. No new arithmetic operand is tested.
                 flags = {"zf": ("not", v)} if name == "bpl" else {
-                    "zf": ("zero", v), "sf": ("negative", v)}
+                    "zf": ("zero", v), "sf": ("negative", v), "positive": ("positive", v)}
                 continue
             if op == "cmp":
-                need(i.op_str == "r8, r9", "floor")
-                flags = {"lt": ("signed_lt", read(a), read(b))}
+                need(a.size == b.size == 8, "compare width")
+                flags = {"lt": ("signed_lt", read(a), read(b)),
+                         "above": ("unsigned_lt", read(b), read(a)),
+                         "below": ("unsigned_lt", read(a), read(b)),
+                         "of": ("overflow", expr("sub", read(a), read(b)))}
                 continue
             if op == "mov" and i.op_str.startswith("dword ptr [rdi], "):
                 need(regs["rdi"] == "out", "tag")
@@ -181,7 +233,7 @@ def paths(ops, side, residual=False, fold=None):
             else:
                 key = (*addr(a.mem), a.size)
                 if key[0] == "stack":
-                    need(key[1] in (0, 8, 16, 24, 32, 56) and key[2] == 8, "spill")
+                    need(key[1] in (0, 8, 16, 24, 32, 40, 48, 56, 64) and key[2] == 8, "spill")
                 else:
                     effects += ((*key, value),)
                 need(key[1] % 8 == 0, "store")
@@ -196,6 +248,10 @@ def paths(ops, side, residual=False, fold=None):
             need(all(regs[k] == initial[k] for k in ("rsi", "rdx", "r8", "r9")), "live inputs")
             need(mem["row", 16] == regs[size], "guard uses stored size")
             effects += (("guard", regs[remaining], regs[size]),)
+        if closing and pc != RETURN[side]:
+            need(all(regs[k] == initial[k] for k in ("rsi", "rdx", "rcx", "r9", "rbx", "r11")),
+                 "residual inputs")
+            effects += (("remaining", regs["r8"], mem["row", 8]),)
         yield guards, effects, route
 
     return walk(start, initial, memory, {}, (), (), ()), seen
