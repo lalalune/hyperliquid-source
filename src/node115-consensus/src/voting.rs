@@ -651,13 +651,21 @@ impl HotStuffVoteState {
         if len > slots.len() {
             return None;
         }
-        let mut pending = BTreeMap::new();
-        if len != 0 {
+        let start = if slots.is_empty() {
+            if head != 0 {
+                return None;
+            }
+            0
+        } else {
             // 0x2e07ae8 normalizes once, then visits the tail before the prefix.
             let start = head.checked_sub(slots.len()).unwrap_or(head);
             if start >= slots.len() {
                 return None;
             }
+            start
+        };
+        let mut pending = BTreeMap::new();
+        if len != 0 {
             let (prefix, tail) = slots.split_at(start);
             for block in tail.iter().chain(prefix).take(len) {
                 if pending
