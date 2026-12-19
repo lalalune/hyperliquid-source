@@ -349,5 +349,46 @@ class TestEvidenceFiles(unittest.TestCase):
         self.assertEqual(ev['callee_not_claimed']['write'], ['0x45927a0', '0x4592977'])
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        import hashlib, struct
+        digest = hashlib.sha256(b'abc').hexdigest()
+        elf = bytearray(128)
+        elf[:6] = b'\x7fELF\x02\x01'
+        struct.pack_into('<Q', elf, 0x28, 64)
+        struct.pack_into('<HHH', elf, 0x3a, 64, 1, 0)
+        elf = bytes(elf)
+        self.assertEqual(t.check_digest(b'abc', digest), digest)
+        self.assertEqual(list(t.sections(elf).values()), [(0, 0, 0, 0)])
+        self.assertEqual(t.uleb(b'\xe5\x8e\x26', 0), (624485, 3))
+        self.assertEqual(t.signed(0xff, 8), -1)
+        self.assertEqual(t.rotl(1, 63), 1 << 63)
+        self.assertEqual(len(t.sip_round(0, 0, 0, 0)), 4)
+        self.assertEqual(t.hex_key(b'\xab'), 'ab')
+        for fn, args in ((t.check_digest, (bytearray(b'abc'), digest)),
+                         (t.check_digest, (b'abc', Text(digest))),
+                         (t.sections, (bytearray(elf),)),
+                         (t.uleb, (bytearray(b'\xe5\x8e\x26'), 0)),
+                         (t.uleb, (b'\xe5\x8e\x26', True)),
+                         (t.uleb, (b'\xe5\x8e\x26', Va(0))),
+                         (t.signed, (True, 8)),
+                         (t.signed, (0xff, Va(8))),
+                         (t.rotl, (True, 1)),
+                         (t.rotl, (1, Va(63))),
+                         (t.sip_round, (True, 0, 0, 0)),
+                         (t.sip_round, (0, 0, 0, Va(0))),
+                         (t.hex_key, (bytearray(b'\xab'),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
