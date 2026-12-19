@@ -1,0 +1,58 @@
+$ python3 -B research/work-items/RE-004-i3913-spot-fill-writer/verify.py
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "fdes_checked": 7,
+ "byte_facts": 26,
+ "writer_calls": 49,
+ "cases": 40,
+ "functions_run_as_target_code": 43,
+ "distinct_instructions_run": 3869,
+ "writer_instructions_run": 835,
+ "writer_instructions_not_run": [
+  "0x3c100cd..0x3c100d3 2",
+  "0x3c100dd..0x3c100e4 2",
+  "0x3c10191..0x3c10217 30",
+  "0x3c1027c..0x3c1027f 1",
+  "0x3c10285..0x3c1028c 2",
+  "0x3c103f1..0x3c10420 10",
+  "0x3c104eb..0x3c10500 7",
+  "0x3c10537..0x3c1057a 15",
+  "0x3c10598..0x3c105da 14",
+  "0x3c1076c..0x3c107f8 33",
+  "0x3c108e6..0x3c10902 6",
+  "0x3c109dc..0x3c109e7 3",
+  "0x3c10d10..0x3c10d2c 6",
+  "0x3c10f05..0x3c10f2c 7",
+  "0x3c1120b..0x3c1128e 28"
+ ],
+ "interpreted_instructions": {
+  "0x3c10000": 835,
+  "0x3c1ae50": 247,
+  "0x3c1a250": 83,
+  "0x434f660": 63,
+  "0x3d4e450": 49,
+  "0x3c07600": 53
+ },
+ "controls_detected": "9 of 9",
+ "outputs_sha256": "e0ad6d98b461911b23c13583919bd63e2c6337da816726d02c86cfb00b54d000",
+ "cases_tsv_sha256": "f80712246fd4b75bc0ae830bf3c7f89f0e21cd2dc49f76af5dc57e6eccbc2e44"
+}
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/Cargo.toml --test spot_fill_writer_emulation
+running 3 tests
+test classified_tokens_credit_both_sides_only_beyond_the_builder_amount ... ok
+test spot_records_reach_the_distributor_unscaled ... ok
+test settle_spot_fill_replays_the_interpreted_writer ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ Rust mutations of src/node115-fees/src/spot_fill.rs (each replacement applied alone, the test above rerun, the file restored)
+classified fill credits only the own V: FAILED (detected)
+record +0x70 from the rebate: FAILED (detected)
+record flag only for kind 1: FAILED (detected)
+volume threshold above 1e6: FAILED (detected)
+day lane inverted: FAILED (detected)
+exchange window on side 0: FAILED (detected)
+mode 1 divides by 4: FAILED (detected)
+fee test not strict: FAILED (detected)
+failed conversion gives 0: FAILED (detected)
+9/9 detected
