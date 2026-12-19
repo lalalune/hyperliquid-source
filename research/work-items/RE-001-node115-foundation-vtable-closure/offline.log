@@ -1,0 +1,54 @@
+$ git rev-parse HEAD
+a24933b0078a768a23cec5d416863ebf395bf4df
+$ python3 verify.py --seed
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "vtables": 656, "vtables_listed_not_rederived": [], "slots": 701, "slots_by_registered_component": 5, "uncompared_slot_targets": [], "foundation_owned_unregistered_functions_in_any_data_rel_ro_slot": ["0x1565360", "0x15d5b00"], "first_party_foundation_windows_referenced_from_data_rel_ro": 151, "of_those_outside_listed_vtables": []}
+$ python3 verify.py
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "vtables": 656, "vtables_listed_not_rederived": [], "slots": 701, "slots_by_registered_component": 5, "uncompared_slot_targets": [], "foundation_owned_unregistered_functions_in_any_data_rel_ro_slot": ["0x1565360", "0x15d5b00"], "first_party_foundation_windows_referenced_from_data_rel_ro": 151, "of_those_outside_listed_vtables": []}
+$ tail -n +2 vtables.tsv | cut -f4 | sort -n | uniq -c   (relocated slots per vtable)
+    630 1
+      7 2
+     19 3
+$ tail -n +2 vtables.tsv | cut -f2,3 | sort | uniq -c | sort -rn | head   (size, align)
+    582 0	1
+     26 0	8
+     19 32	8
+     11 8	8
+      6 16	8
+      5 48	8
+      3 24	8
+      2 0	16
+      1 168	8
+      1 1	1
+$ tail -n +2 slots.tsv | cut -f5 | sort | uniq -c
+     30 abci
+      6 abci/rust-core
+    656 foundation
+      1 foundation/rust-alloc
+      8 foundation/rust-core
+$ tail -n +2 slots.tsv | cut -f2 | grep -c drop   (drop slots; the rest are methods)
+49
+$ tail -n +2 slots.tsv | cut -f3 | sort -u | wc -l   (distinct targets)
+190
+$ tail -n +2 slots.tsv | cut -f3,4 | sort | uniq -c | sort -rn | head -3
+    161 0x2772ff0	node115-fp-elf-json-small-map-2772ff0
+    157 0x36cce90	node115-fp-elf-json-small-map-36cce90
+     20 0x36ccf90	node115-fp-dbg-w1-foundation-36ccf90
+$ objdump -d --no-show-raw-insn --start-address=0x2772ff0 --stop-address=0x2773009 ../../../artifacts/node/115/hl-node | tail -6
+ 2772ff0:	mov    (%rsi),%rdi
+ 2772ff3:	mov    0x8(%rsi),%rax
+ 2772ff7:	mov    0x18(%rax),%rax
+ 2772ffb:	lea    -0x217bbcb(%rip),%rsi        # 5f7437 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5750ff9>
+ 2773002:	mov    $0x1d,%edx
+ 2773007:	jmp    *%rax
+$ objdump -d --no-show-raw-insn --start-address=0x36cce90 --stop-address=0x36ccea9 ../../../artifacts/node/115/hl-node | tail -6
+ 36cce90:	mov    (%rsi),%rdi
+ 36cce93:	mov    0x8(%rsi),%rax
+ 36cce97:	mov    0x18(%rax),%rax
+ 36cce9b:	lea    -0x2f2f1d7(%rip),%rsi        # 79dccb <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x55aa765>
+ 36ccea2:	mov    $0x1d,%edx
+ 36ccea7:	jmp    *%rax
+$ python3 -c (29 bytes at file offsets 0x5f7437 and 0x79dccb; first LOAD maps vaddr = offset)
+b'a map or a sequence of tuples' b'a map or a sequence of tuples'
+$ python3 tools/run_tests.py --only tests/test_foundation_vtable_closure_115.py
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
