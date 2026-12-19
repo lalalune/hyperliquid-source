@@ -130,6 +130,8 @@ CALLS = (
 
 
 def read_va(data, va, size):
+    if type(va) is not int or type(size) is not int:
+        raise ValueError('read_va requires exact int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -139,11 +141,15 @@ def read_va(data, va, size):
 
 
 def fixed(data, va, expect):
+    if type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed requires exact int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def target(data, va, prefix, length):
+    if type(va) is not int or type(prefix) is not bytes or type(length) is not int:
+        raise ValueError('target requires exact int va/length and bytes prefix')
     raw = read_va(data, va, max(length, len(prefix)))
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -153,6 +159,8 @@ def target(data, va, prefix, length):
 
 
 def relative(data, slot):
+    if type(slot) is not int:
+        raise ValueError('relative requires exact int slot')
     for sec in sections(data):
         if sec['type'] != 4:
             continue
@@ -163,10 +171,14 @@ def relative(data, slot):
 
 
 def jump_case(data, index):
+    if type(index) is not int:
+        raise ValueError('jump_case requires exact int index')
     return JUMP_TABLE + struct.unpack('<i', read_va(data, JUMP_TABLE + 4 * index, 4))[0]
 
 
 def frame(fdes, va):
+    if type(fdes) is not list or type(va) is not int:
+        raise ValueError('frame requires exact list fdes and int va')
     hits = [f for f in fdes if f['start'] <= va < f['end']]
     if len(hits) != 1:
         raise ValueError(f'{va:#x} is not in exactly one FDE')
@@ -174,6 +186,8 @@ def frame(fdes, va):
 
 
 def rsp13_accesses(data, lo, hi):
+    if type(lo) is not int or type(hi) is not int:
+        raise ValueError('rsp13_accesses requires exact int lo/hi')
     """Byte census: ModRM/SIB [rsp+0x13] with disp8 inside the setter FDE."""
     code = read_va(data, lo, hi - lo)
     return [lo + m.start() for m in re.finditer(rb'[\x44\x4c\x54\x5c\x64\x6c\x74\x7c]\x24\x13', code)]
@@ -239,6 +253,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
