@@ -1,0 +1,57 @@
+# RE-004-i3908-spot-send-settle offline log (Python 3.12.3, rustc 1.95.0)
+# target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-004-i3908-spot-send-settle/verify.py
+527 rows past the balance check re-derived from #115 bytes
+control fee_zero_je_to_jne                 rejected
+control fee_ok_tag_1a2_to_1a3              rejected
+control hold_store_disp_8_to_0x10          rejected
+control body_debit_flag_1_to_0             rejected
+control accrue_shift_11_to_10              rejected
+5/5 byte-patch controls rejected
+verify: ok
+$ python3 -m unittest tests.test_assets_spot_send_settle_115 -v
+test_deque_and_tree_forms_agree (tests.test_assets_spot_send_settle_115.SpotSendSettle115.test_deque_and_tree_forms_agree) ... ok
+test_entry_ntl_kept_without_a_price (tests.test_assets_spot_send_settle_115.SpotSendSettle115.test_entry_ntl_kept_without_a_price) ... ok
+test_fee_without_quote_tokens_is_0x105_and_changes_nothing (tests.test_assets_spot_send_settle_115.SpotSendSettle115.test_fee_without_quote_tokens_is_0x105_and_changes_nothing) ... ok
+test_manifest (tests.test_assets_spot_send_settle_115.SpotSendSettle115.test_manifest) ... ok
+test_one_usdc_moves_and_accrues (tests.test_assets_spot_send_settle_115.SpotSendSettle115.test_one_usdc_moves_and_accrues) ... ok
+test_small_tree_becomes_a_deque (tests.test_assets_spot_send_settle_115.SpotSendSettle115.test_small_tree_becomes_a_deque)
+0x3ccabb0: a balance B-tree under 32 rows is rewritten as a VecDeque on write. ... ok
+test_zero_amount_makes_both_rows (tests.test_assets_spot_send_settle_115.SpotSendSettle115.test_zero_amount_makes_both_rows) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 13.019s
+
+OK
+527 rows past the balance check re-derived from #115 bytes
+$ CARGO_TARGET_DIR=work/target cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib spot_send
+test spot_send::tests::a_token_is_named_with_its_identifier ... ok
+test spot_send::tests::a_send_leaves_what_is_on_hold ... ok
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test spot_send::tests::token_names_resolve_as_0x46dbba0_and_0x2c00460 ... ok
+test spot_send::tests::spot_send_settles_as_0x2bfd360 ... ok
+test spot_send::tests::spot_send_amounts_reach_the_body_as_in_0x2c00460 ... ok
+test spot_send::tests::spot_send_body_checks_follow_0x2bfd360 ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 177 filtered out; finished in 0.10s
+# hl-node mutation controls (each a one-line change to settle(), test spot_send_settles_as_0x2bfd360, then restored)
+M1 drop hold += amount
+thread 'spot_send::tests::spot_send_settles_as_0x2bfd360' panicked at src/spot_send.rs:666:21:
+  left: ("900000000:0:0", "100000000:0:0")
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 183 filtered out; finished in 0.00s
+M2 no zero-amount receiver row
+thread 'spot_send::tests::spot_send_settles_as_0x2bfd360' panicked at src/spot_send.rs:666:21:
+  left: ("1000000000:100000000:0", "-")
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 183 filtered out; finished in 0.00s
+M3 entry_ntl cleared on debit
+1
+thread 'spot_send::tests::spot_send_settles_as_0x2bfd360' panicked at src/spot_send.rs:666:21:
+  left: ("100000000:100000000:0", "900000000:0:0")
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 183 filtered out; finished in 0.02s
+M4 receiver credited twice for amount
+thread 'spot_send::tests::spot_send_settles_as_0x2bfd360' panicked at src/spot_send.rs:666:21:
+  left: ("0:0:0", "1000:0:0")
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 183 filtered out; finished in 0.01s
+baseline
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 183 filtered out; finished in 0.02s
+
+[exit 0]
