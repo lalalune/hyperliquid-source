@@ -1,0 +1,54 @@
+$ bash research/work-items/RE-009-i3923-assets-indexmap-entry-or-default-115/build.sh $TMPDIR/ie1 && bash research/work-items/RE-009-i3923-assets-indexmap-entry-or-default-115/build.sh $TMPDIR/ie2
+(cargo +1.95.0 build --release --offline --locked, CARGO_INCREMENTAL=0, -Csave-temps; both builds finished, 30 post-LTO objects each)
+$ python3 -B research/work-items/RE-009-i3923-assets-indexmap-entry-or-default-115/replay.py $TMPDIR/ie1 $TMPDIR/ie2 --write
+RE-009-i3923-assets-indexmap-entry-or-default-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+models 5 matches 2 bytes 328 relocation 24 raw equal 308
+0x2a8cbc0 164 model 0 raw_equal 153 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$=0x2b6e540 _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$=0x26fe6d0 _ZN8indexmap3map4core5entry18Entry$LT$K$=0x26f6bd0
+0x4e37170 164 model 0 raw_equal 155 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$=0x4ef4560 _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$=0x4eff000 _ZN8indexmap3map4core5entry18Entry$LT$K$=0x582c250
+$ python3 -B research/work-items/RE-009-i3923-assets-indexmap-entry-or-default-115/replay.py
+RE-009-i3923-assets-indexmap-entry-or-default-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+models 5 matches 2 bytes 328 relocation 24 raw equal 308
+0x2a8cbc0 164 model 0 raw_equal 153 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$=0x2b6e540 _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$=0x26fe6d0 _ZN8indexmap3map4core5entry18Entry$LT$K$=0x26f6bd0
+0x4e37170 164 model 0 raw_equal 155 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$=0x4ef4560 _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$=0x4eff000 _ZN8indexmap3map4core5entry18Entry$LT$K$=0x582c250
+
+Instance types (same probe, RUSTFLAGS=-Csymbol-mangling-version=v0, target dir $TMPDIR/iev):
+$ nm -S $TMPDIR/iev/release/im_entry_bin | grep 4od_a
+0000000000039840 000000000000011b T _RINvCscEBDDY7gzm_8im_entry4od_aINtB2_2FBKj14_EINtB2_1WKj3_ENtNtNtCsjrHSEGnQ3l9_3std4hash6random11RandomStateEB2_
+0000000000039960 0000000000000116 T _RINvCscEBDDY7gzm_8im_entry4od_aINtB2_2FBKj14_EINtB2_1WKj4_ENtNtNtCsjrHSEGnQ3l9_3std4hash6random11RandomStateEB2_
+0000000000039a80 000000000000013f T _RINvCscEBDDY7gzm_8im_entry4od_aINtB2_2FBKj14_EINtB2_3VODKj7_ENtNtNtCsjrHSEGnQ3l9_3std4hash6random11RandomStateEB2_
+0000000000039bc0 00000000000000a4 T _RINvCscEBDDY7gzm_8im_entry4od_aINtB2_2FBKj14_EINtB2_3VTDKj19_ENtNtNtCsjrHSEGnQ3l9_3std4hash6random11RandomStateEB2_
+0000000000039c70 0000000000000132 T _RINvCscEBDDY7gzm_8im_entry4od_aINtB2_2FBKj14_ENtB2_4V64bNtNtNtCsjrHSEGnQ3l9_3std4hash6random11RandomStateEB2_
+(Kj19_ = 25: the 0xa4 = 164-byte instance is od_a::<FB<20>, VTD<25>, RandomState>)
+
+Negative control: the same probe with exe instead of exd (no get_index_of / swap_remove_full users):
+$ sed -i s/exd::</exe::</ lib/src/lib.rs; cargo +1.95.0 build --release --offline --locked; nm -S im_entry_bin | grep od_a
+0000000000035f00 00000000000000c3 T _ZN8im_entry4od_a17h0825609cc4d2c64cE
+0000000000035fd0 0000000000000051 T _ZN8im_entry4od_a17h40ed2b569853abcaE
+0000000000036030 00000000000000ea T _ZN8im_entry4od_a17h453f09e1979592f8E
+0000000000036120 00000000000000be T _ZN8im_entry4od_a17had3f30a8c2b07fdaE
+00000000000361e0 00000000000000d9 T _ZN8im_entry4od_a17hfd0465bf95a7968eE
+(no 164-byte instance)
+
+Direct callers (rel32 call scan of .text) and owners.tsv rows:
+$ python3 xref.py 0x4e37170 0x2a8cbc0
+0x4e37170 [('0x538d9a3', '0x538cd30'), ('0x53987c3', '0x5397b50'), ('0x54e2071', '0x54e1a00'), ('0x54e20b5', '0x54e1a00'), ('0x54e27e1', '0x54e21b0'), ('0x54e2825', '0x54e21b0'), ('0x5597f87', '0x5597a60'), ('0x559e847', '0x559e320')]
+0x2a8cbc0 [('0x28ce415', '0x28cd7a0'), ('0x2bfb6f1', '0x2bfb080'), ('0x2bfb735', '0x2bfb080'), ('0x2c3f2d7', '0x2c3edb0')]
+$ zcat research/work-items/RE-001-node115-function-owners/owners.tsv.gz | (rows of the callers, callees and windows)
+0x26f6bd0	1054	lead	crate:indexmap	symbol-order	
+0x26fe6d0	316	proved	crate:hashbrown	registered-symbol	vendored-crates
+0x28cd7a0	45860	lead	component:dex-registry	inlined-location	
+0x2a8cbc0	164	unknown		none	
+0x2b6e540	363	proved	crate:indexmap	registered-symbol	vendored-crates
+0x2c767d0	3312	lead	component:assets	inlined-location	
+0x4e37170	164	unknown		none	
+0x4ef4560	363	proved	crate:indexmap	registered-symbol	vendored-crates
+0x4eff000	316	proved	crate:hashbrown	registered-symbol	vendored-crates
+0x538cd30	44573	lead	component:dex-registry	inlined-location	
+0x5397b50	44573	lead	component:dex-registry	inlined-location	
+0x54e1a00	1957	lead	component:assets	inlined-location	
+0x54e21b0	1890	lead	component:assets	inlined-location	
+0x5597a60	1498	lead	component:assets	inlined-location	
+0x559e320	1498	lead	component:assets	inlined-location	
+0x582c250	164	proved	crate:indexmap	registered-symbol	vendored-crates
+0x2bfb080	1957	lead	component:assets	inlined-location	
+0x2c3edb0	1498	lead	component:assets	inlined-location	

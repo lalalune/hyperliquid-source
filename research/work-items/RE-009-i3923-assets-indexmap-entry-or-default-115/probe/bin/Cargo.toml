@@ -1,0 +1,10 @@
+[package]
+name = "im_entry_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+im_entry = { path = "../lib" }
+tikv-jemallocator = "=0.6.0"

@@ -1,0 +1,16 @@
+$ bash research/work-items/RE-009-i3923-risk-oracle-source-display-115/build.sh $TMPDIR/sd1 && bash research/work-items/RE-009-i3923-risk-oracle-source-display-115/build.sh $TMPDIR/sd2
+(cargo +1.95.0 build --release --offline --locked, CARGO_INCREMENTAL=0, -Csave-temps; both builds finished)
+$ python3 -B research/work-items/RE-009-i3923-risk-oracle-source-display-115/replay.py $TMPDIR/sd1 $TMPDIR/sd2 --write
+RE-009-i3923-risk-oracle-source-display-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+models 1 matches 1 bytes 47 relocation 8 raw equal 39
+0x35c2d20 47 model 0 raw_equal 39 reference=0x79c421 oracle=0x79c41b
+$ python3 -B research/work-items/RE-009-i3923-risk-oracle-source-display-115/replay.py
+RE-009-i3923-risk-oracle-source-display-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+models 1 matches 1 bytes 47 relocation 8 raw equal 39
+0x35c2d20 47 model 0 raw_equal 39 reference=0x79c421 oracle=0x79c41b
+
+Negative control: src/node115-risk-mark-clear writes f.write_str(match self { .. }) (one call, codegen-units 1):
+$ (cd src/node115-risk-mark-clear && CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked --target-dir $TMPDIR/rmc)
+$ nm -S $TMPDIR/rmc/release/risk_mark_clear | grep Source
+0000000000074480 000000000000002c T _ZN70_$LT$node115_risk_mark_clear..Source$u20$as$u20$core..fmt..Display$GT$3fmt17h353d1f88db1c5475E
+(0x2c = 44 bytes: branchless select and one jmp through the GOT to Formatter::write_str; not the 47-byte node shape)
