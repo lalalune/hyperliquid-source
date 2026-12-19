@@ -1133,14 +1133,19 @@ impl<C> DexRegistry<C> {
                 {
                     return Err(RegistryError::UnauthorizedDeployer);
                 }
-                // The validator-disabled state is the validators' to set
-                // and to lift: a deployer/sub-deployer transition may
-                // neither enter it (forging a validator disable) nor
-                // leave it (undoing one by re-enabling or downgrading
-                // to UserDisabled).
+                // The validator-disabled and quote-token-migrated states cannot be
+                // forged or undone through a non-override disable transition:
+                // ValidatorDisabled belongs to validators, and DisabledState::M is
+                // entered only through quote-token migration and is terminal for
+                // deployer/sub-deployer transitions.
                 if !is_validator_override
-                    && (new_state == DisabledState::ValidatorDisabled
-                        || state.disabled_state == DisabledState::ValidatorDisabled)
+                    && (matches!(
+                        new_state,
+                        DisabledState::ValidatorDisabled | DisabledState::M
+                    ) || matches!(
+                        state.disabled_state,
+                        DisabledState::ValidatorDisabled | DisabledState::M
+                    ))
                 {
                     return Err(RegistryError::UnauthorizedDeployer);
                 }
