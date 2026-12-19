@@ -26,7 +26,7 @@ def measure(source, target, pc, rows):
     return result
 
 
-def references(left, right, pc, text, syms):
+def references(left, right, pc, text, syms, external_policy):
     previous = json.loads((integrated.HERE/'result.json').read_text())
     require(previous['target_sha256'] == v.SHA and previous['target']['fields'] == left['fields'],
             'prior node walk')
@@ -38,6 +38,8 @@ def references(left, right, pc, text, syms):
         name = integrated.counterpart(t, old['meaning'])
         if t == 0x36d3a40:
             name = drop_symbol(t)
+            if external_policy:
+                name = name.replace('node115_error_drop..NoVoter', 'hard_quorum_policy..NoVoter')
         if t == 0x6468b38:
             name = 'src/main.rs:305:14'
         require(y['meaning'] == name, 'probe binding '+y['meaning'])
@@ -55,7 +57,7 @@ def references(left, right, pc, text, syms):
     return rows
 
 
-def examine(node, data):
+def examine(node, data, *, external_policy=False):
     image = Image(data, False)
     pc, = [a for a, (name, _) in image.symbols.items() if name == 'a368c5b0']
     caller, = [a for a, (name, _) in image.symbols.items() if name == WRAPPERS[CALLER]]
@@ -71,7 +73,7 @@ def examine(node, data):
     y, other = metadata(image, pc, LENGTH)
     check_frame(x, y)
     require(starts == other, 'instruction boundaries')
-    rows = references(left, right, pc, text, syms)
+    rows = references(left, right, pc, text, syms, external_policy)
     source, target = image.read(pc, LENGTH), node.read(TRACKER, LENGTH)
     result = measure(source, target, pc, rows)
     for i in range(LENGTH):
