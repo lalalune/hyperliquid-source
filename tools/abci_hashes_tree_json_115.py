@@ -113,26 +113,36 @@ REFERENCES = (
 
 def render_tree(children):
     """Render a node exactly as the decoded writer does: children are (index, leaf bytes | list)."""
+    return _render_tree(children, set(), 0)
+
+
+def _render_tree(children, seen, depth):
     if type(children) is not list:
         raise ValueError('tree children require an exact list')
-    parts = []
-    for entry in children:
-        if type(entry) is not tuple or len(entry) != 2:
-            raise ValueError('tree child requires an exact (index, child) tuple')
-        index, child = entry
-        if type(index) is not int or type(child) not in (bytes, list):
-            raise ValueError('tree child requires an exact int index and bytes/list child')
-        value = render_tree(child) if type(child) is list else '"0x' + child.hex() + '"'
-        parts.append('[' + str(index) + ',' + value + ']')
-    return '[' + ','.join(parts) + ']'
+    if id(children) in seen or depth > 128:
+        raise ValueError('tree is cyclic or deeper than the hash tree can be')
+    seen.add(id(children))
+    try:
+        parts = []
+        for entry in children:
+            if type(entry) is not tuple or len(entry) != 2:
+                raise ValueError('tree child requires an exact (index, child) tuple')
+            index, child = entry
+            if type(index) is not int or not 0 <= index < 1 << 64 or type(child) not in (bytes, list):
+                raise ValueError('tree child requires an exact u64 index and bytes/list child')
+            value = _render_tree(child, seen, depth + 1) if type(child) is list else '"0x' + child.hex() + '"'
+            parts.append('[' + str(index) + ',' + value + ']')
+        return '[' + ','.join(parts) + ']'
+    finally:
+        seen.discard(id(children))
 
 
 EXAMPLE = [(0, bytes(range(0x00, 0x20))), (3, bytes(range(0x20, 0x40)))]
 
 
 def bind(data, fdes):
-    if type(data) is not bytes:
-        raise ValueError('hashes-tree-json bind requires exact bytes data')
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('hashes-tree-json bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -141,7 +151,17 @@ def bind(data, fdes):
     if read_va(data, EMPTY_HEX, 2) != b'0x' or read_va(data, DIGITS, 6) != b'000102':
         raise ValueError('string constants changed')
 
-    node_end = next(f['end'] for f in fdes if f['start'] == NODE)
+    node_end = None
+    for f in fdes:
+        if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
+            raise ValueError('fde records must be exact dicts with an exact int start')
+        if f['start'] == NODE:
+            if 'end' not in f or type(f['end']) is not int:
+                raise ValueError('reached fde end must be an exact int')
+            node_end = f['end']
+            break
+    if node_end is None:
+        raise ValueError('node writer FDE changed')
     node_calls = direct_calls(data, NODE)
     if sorted(v for v in node_calls if NODE <= v < node_end) != [0x5025add, 0x5025c81]:
         raise ValueError('node recursion sites changed')
@@ -185,6 +205,25 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
