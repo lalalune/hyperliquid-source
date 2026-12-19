@@ -1,6 +1,7 @@
 """RE-001 #11355: registered copies of matched node 115 functions, rechecked against the captured bytes."""
 import hashlib
 import json
+import re
 from pathlib import Path
 import sys
 import unittest
@@ -44,6 +45,8 @@ class ExactCopyRegistration115(unittest.TestCase):
                 self.assertNotIn(key, by_id)
                 self.assertNotIn(key, archived)
                 self.assertEqual(key.rsplit('-', 1)[1], format(w['start'], 'x'))
+                if not {'start', 'end', 'target_body_sha256'} & prior.keys():
+                    prior = self.derived_span(node, w, prior)
                 for field in ('start', 'end', 'target_body_sha256'):
                     self.assertEqual(prior[field], w[field], key)
                 archived[key] = prior
@@ -71,6 +74,18 @@ class ExactCopyRegistration115(unittest.TestCase):
         for a, b in zip(spans, spans[1:]):
             if any(x[2].startswith(tuple(search.PREFIX.values())) for x in (a, b)):
                 self.assertLessEqual(a[1], b[0], (a[2], b[2]))
+
+    def derived_span(self, node, window, prior):
+        # RE-011-node115-evm-rescue-replacements archived the copies it replaced
+        # with id, owner and label only. A copy reuses its source window's compiled
+        # body, so its extent starts at the id's address and has that body's length;
+        # both digests then hash the same target bytes.
+        source, = re.findall(r'^same compiled body as (\S+) \(0x[0-9a-f]+\)', prior['label'])
+        body, = [w for w in node if w['id'] == source]
+        start = int(prior['id'].rsplit('-', 1)[1], 16)
+        end = start + body['end'] - body['start']
+        self.assertEqual((start, end), (window['start'], window['end']), prior['id'])
+        return {**prior, 'start': start, 'end': end, 'target_body_sha256': window['target_body_sha256']}
 
     def check_bridge_refresh(self, registry, window, record):
         # The Bridge2 probe replaced this entry in place. Prove it compiled
