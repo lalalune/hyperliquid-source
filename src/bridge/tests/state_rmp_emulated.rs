@@ -10,14 +10,17 @@
 //! `withdrawal_signatures` (deques, wrapped deques and B-trees of height 0 and 1 at each of its
 //! three levels). Every row is compared at the level of the #115 rows; rows the crate can hold
 //! (one vote per request, with signatures) are also built as crate state and encoded whole.
+//!
+//! The third table (`RE-011-i3917-bridge-withdrawal-finalized-votes-rmp`) does the same for the
+//! vote map of `withdrawal_finalized_votes`.
 
 use std::collections::{BTreeMap, VecDeque};
 
 use bridge::dvs::DvsValue;
 use bridge::small_map::SmallMap;
 use bridge::state_rmp::{
-    encode_bridge2_msgpack, encode_withdrawal_signature_map, withdrawal_signature_rows, StateR, WithdrawalSignatureState,
-    WithdrawalVote,
+    encode_bridge2_msgpack, encode_request_vote_map, encode_withdrawal_signature_map, withdrawal_finalized_vote_rows,
+    withdrawal_signature_rows, FinalizedVoteState, StateR, WithdrawalSignatureState, WithdrawalVote,
 };
 use bridge::{
     Bridge2State, BridgeRequest, BridgeRequestKey, BridgeTime, DepositVotePayload, EthEventId, EthEventKey,
@@ -28,6 +31,8 @@ use global_constants::ChainName;
 const ORACLE: &str = include_str!("../../../research/work-items/RE-011-i3917-bridge-state-rmp/oracle.tsv");
 const SIGNATURES: &str =
     include_str!("../../../research/work-items/RE-011-i3917-bridge-withdrawal-signatures-rmp/oracle.tsv");
+const FINALIZED: &str =
+    include_str!("../../../research/work-items/RE-011-i3917-bridge-withdrawal-finalized-votes-rmp/oracle.tsv");
 
 const EVENTS: [Node115BridgeEvent; 6] = [
     Node115BridgeEvent::Deposit,
@@ -224,6 +229,120 @@ fn a_state_with_unmodelled_rows_is_refused() {
     s.withdrawal_signatures.clear();
     s.pending_withdrawals.insert(key.clone(), pending(&key, WithdrawalVote { destination: [1; 20], usd: 5 }, false));
     assert_eq!(encode_bridge2_msgpack(&s, true), None);
+    // Finalized votes are written whether or not the withdrawal is pending.
+    let mut s = Bridge2State::new(ChainName::Mainnet, [0; 20]);
+    s.withdrawal_finalized_votes.entry(key).or_default().entry([3; 32]).or_default().insert([4; 32]);
+    assert!(encode_bridge2_msgpack(&s, true).is_some());
+}
+
+/// The empty state's bytes with its empty map at the first difference from `msgpack` replaced by
+/// `segment`.
+fn spliced(empty: &[u8], msgpack: &[u8], segment: &[u8], name: &str) -> Vec<u8> {
+    let at = empty.iter().zip(msgpack).position(|(a, b)| a != b).unwrap_or(empty.len());
+    assert_eq!(empty[at], 0x90, "{name}");
+    let mut expected = empty[..at].to_vec();
+    expected.extend_from_slice(segment);
+    expected.extend_from_slice(&empty[at + 1..]);
+    expected
+}
+
+type FinalizedRows = Vec<(BridgeRequestKey, FinalizedVoteState)>;
+
+fn finalized_rows() -> Vec<(String, bool, bool, FinalizedRows, Vec<u8>)> {
+    FINALIZED
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .map(|line| {
+            let f: Vec<&str> = line.split('\t').collect();
+            assert_eq!(f.len(), 7, "{line}");
+            let rows = if f[4] == "-" {
+                Vec::new()
+            } else {
+                f[4].split(';')
+                    .map(|cell| {
+                        let c: Vec<&str> = cell.split('|').collect();
+                        let request = BridgeRequestKey { address: hex(c[0]).try_into().unwrap(), word: c[1].parse().unwrap() };
+                        let qst = c[2].strip_prefix("Q:").map(|h| hex(h).try_into().unwrap());
+                        let vts = if c[4] == "-" {
+                            Vec::new()
+                        } else {
+                            c[4].split('+')
+                                .map(|v| {
+                                    let p: Vec<&str> = v.split(':').collect();
+                                    let voters = if p[2] == "-" {
+                                        Vec::new()
+                                    } else {
+                                        p[2].split(',').map(|k| (hex(k).try_into().unwrap(), ())).collect()
+                                    };
+                                    (hex(p[0]).try_into().unwrap(), voters)
+                                })
+                                .collect()
+                        };
+                        (request, FinalizedVoteState { qst, vts })
+                    })
+                    .collect()
+            };
+            (f[0].to_string(), f[1] == "1", f[2] == "1", rows, hex(f[6]))
+        })
+        .collect()
+}
+
+#[test]
+fn withdrawal_finalized_vote_rows_match_interpreted_115_bytes() {
+    let base_rows = rows();
+    let rows = finalized_rows();
+    assert_eq!(rows.len(), 62);
+    let mut whole = 0;
+    for (name, named, full, votes, msgpack) in &rows {
+        let base = if *full {
+            base_rows.iter().find(|b| b.name == "full" && b.named == *named).unwrap().state.clone()
+        } else {
+            Bridge2State::new(ChainName::Mainnet, [0; 20])
+        };
+        let empty = encode_bridge2_msgpack(&base, *named).unwrap();
+        if votes.is_empty() {
+            assert_eq!(&empty, msgpack, "{name}");
+            continue;
+        }
+        let mut segment = Vec::new();
+        encode_request_vote_map(votes, *named, &mut segment).unwrap();
+        assert_eq!(&spliced(&empty, msgpack, &segment, name), msgpack, "{name}");
+        // Crate state: no quorum status, and every reported hash has a voter.
+        if votes.iter().all(|(_, v)| v.qst.is_none() && v.vts.iter().all(|(_, voters)| !voters.is_empty())) {
+            let mut state = base;
+            for (request, v) in votes {
+                let hashes = state.withdrawal_finalized_votes.entry(request.clone()).or_default();
+                for (hash, voters) in &v.vts {
+                    hashes.insert(*hash, voters.iter().map(|(k, ())| *k).collect());
+                }
+            }
+            assert_eq!(&withdrawal_finalized_vote_rows(&state), votes, "{name}");
+            assert_eq!(&encode_bridge2_msgpack(&state, *named).unwrap(), msgpack, "{name}");
+            whole += 1;
+        }
+    }
+    assert_eq!(whole, 54);
+    // Controls: the other mode, a changed hash, a changed voter and a quorum status each show.
+    for (name, named, _, votes, _) in rows.iter().filter(|r| r.3.iter().any(|(_, v)| !v.vts.is_empty())) {
+        let encode = |rows: &FinalizedRows, named| {
+            let mut out = Vec::new();
+            encode_request_vote_map(rows, named, &mut out).unwrap();
+            out
+        };
+        let reference = encode(votes, *named);
+        assert_ne!(encode(votes, !*named), reference, "{name}");
+        for change in 0..3 {
+            let mut changed = votes.clone();
+            for (_, v) in &mut changed {
+                match change {
+                    0 => v.vts.iter_mut().for_each(|(h, _)| h[0] ^= 1),
+                    1 => v.vts.iter_mut().flat_map(|(_, k)| k.iter_mut()).for_each(|(k, ())| k[31] ^= 1),
+                    _ => v.qst = Some(v.qst.map_or([9; 32], |mut q| { q[5] ^= 1; q })),
+                }
+            }
+            assert_ne!(encode(&changed, *named), reference, "{name} change {change}");
+        }
+    }
 }
 
 type SignatureRows = Vec<(BridgeRequestKey, WithdrawalSignatureState)>;

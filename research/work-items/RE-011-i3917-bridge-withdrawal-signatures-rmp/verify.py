@@ -172,6 +172,15 @@ def key_bytes(key):
 
 
 def run(img, v, named, patches=None):
+    def place(m, heap, st):
+        items = [(key_bytes(k), uks_bytes(m, heap, q, f, votes)) for k, q, f, votes in v['rows']]
+        m.memory.put_bytes(st + WS_MAP, put_map(m, heap, items, v['outer'], OUTER_NODE, 0x68))
+    return run_with(img, v['full'], named, place, patches)
+
+
+def run_with(img, full, named, place, patches=None):
+    """Run 0x44d2370 on the empty state (or the state-rmp row `full`) after place(m, heap, state)
+    has written the vote maps under test."""
     m, heap = D.machine(img, patches)
     mem = m.memory
     mem.reset()
@@ -180,7 +189,7 @@ def run(img, v, named, patches=None):
     mem.put_bytes(SR.SER, struct.pack('<QHBBB', SR.VEC, 1024, 0, named, 0) + b'\x00' * 3)
     st = SR.STATE
     base = SR.base()
-    if v['full']:
+    if full:
         base = dict([x for x in SR.vectors() if x[0] == 'full' and x[1] == named][0][2])
     mem.put_bytes(st, b'\xee' * SR.SIZE)
     if base['r'] is None:
@@ -212,9 +221,7 @@ def run(img, v, named, patches=None):
     mem.put_bytes(st + SR.DVPD, struct.pack('<QQQ', base['dvpd'], base['bal'], base['lpdbn']))
     mem.put_bytes(st + SR.LFD, SR.time_words(base['lfd']))
     mem.put_bytes(st + SR.OAW, struct.pack('<B', base['oaw']) + b'\xee' * 3)
-    # the withdrawal_signatures vote map
-    items = [(key_bytes(k), uks_bytes(m, heap, q, f, votes)) for k, q, f, votes in v['rows']]
-    mem.put_bytes(st + WS_MAP, put_map(m, heap, items, v['outer'], OUTER_NODE, 0x68))
+    place(m, heap, st)
     keep = set(heap.live) - {buf}
     m.run(SERIALIZER, {X.RDI: OUT, X.RSI: st, X.RDX: SR.SER})
     word = mem.read(OUT, 8)
@@ -225,7 +232,6 @@ def run(img, v, named, patches=None):
     need(left == {ptr} and heap.live[ptr] == cap_out, 'leaked or missing blocks: %s' % sorted(map(hex, left)))
     need(set(heap.live) >= keep, 'input block freed')
     return out, m.steps, m.seen
-
 
 
 # ------------------------------------------------------------------ table
