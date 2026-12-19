@@ -34,6 +34,7 @@ impl Stream<TcpStream> {
 }
 
 /// The optional stream occupies the first 0x98 bytes in the release build.
+#[cfg(not(test))]
 #[repr(C)]
 pub struct Client {
     stream: Option<Stream>,
@@ -41,7 +42,35 @@ pub struct Client {
     address: SocketAddr,
 }
 
-impl Client {
+/// Test builds take the socket type as a parameter so that the write poll
+/// 0x5ab2e60 can be replayed against scripted socket results
+/// (RE-012-i3911-client-write-replay). Other builds keep the non-generic
+/// type, so the write future is still instantiated in this crate.
+#[cfg(test)]
+#[repr(C)]
+pub struct Client<S = TcpStream> {
+    stream: Option<Stream<S>>,
+    description: String,
+    address: SocketAddr,
+}
+
+/// Expands the items once for `Client`, or in test builds once for any
+/// writable socket type.
+macro_rules! socket_impl {
+    ($($item:item)*) => {
+        #[cfg(not(test))]
+        impl Client {
+            $($item)*
+        }
+
+        #[cfg(test)]
+        impl<S: tokio::io::AsyncWrite + Unpin> Client<S> {
+            $($item)*
+        }
+    };
+}
+
+socket_impl! {
     // Both arguments at 0x5ab2f75 stream through their own 10,000-byte
     // writers. The quoted description is borrowed at client +0x98.
     #[inline(always)]
@@ -53,7 +82,9 @@ impl Client {
             LimitedDisplay(&self.description)
         ))
     }
+}
 
+impl Client {
     pub fn new(address: SocketAddr, description: String) -> Self {
         Self {
             stream: None,
@@ -80,7 +111,9 @@ impl Client {
         self.stream = Some(stream);
         Ok(())
     }
+}
 
+socket_impl! {
     /// The overall deadline is separate from the per-chunk timer.
     /// An interrupted frame can leave the stream between frame boundaries.
     pub async fn write(&mut self, payload: &[u8], seconds: f64) -> Result<()> {
@@ -112,7 +145,9 @@ impl Client {
         )
         .await
     }
+}
 
+impl Client {
     /// The response decoder runs after the frame deadline completes.
     /// A failed decode, read or deadline invalidates the connection.
     pub async fn read_response<T>(
@@ -306,3 +341,6 @@ mod tests;
 
 #[cfg(test)]
 mod retry_tests;
+
+#[cfg(test)]
+mod write_replay_115;

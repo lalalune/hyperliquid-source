@@ -1,0 +1,61 @@
+$ python3 research/work-items/RE-012-i3911-client-write-replay/verify.py --self-test
+control disconnected_niche     changed 1/10 cases
+control stream_invalidation    changed 6/10 cases
+control chunk_delay_tag        changed 9/10 cases
+control outer_timer_always_fires changed 4/10 cases
+0x5ab2e60 executed 364/588 instructions
+cases=10 controls=4 vectors_sha256=ce8bd0692f03b5ad2aa6bf13f1bdc7ca9f5852efd26a8027d4a38efc0962c120
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features --lib write_replay_115
+test tcp::client::write_replay_115::client_write_matches_the_115_poll_replay ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 156 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tcp-client --lib write_replay_115
+test tcp::client::write_replay_115::client_write_matches_the_115_poll_replay ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 92 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tcp-client,channels --lib write_replay_115
+test tcp::client::write_replay_115::client_write_matches_the_115_poll_replay ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.00s
+# vector mutations (each must fail; file restored)
+== vectors.tsv: '6c753a3a74696d656f757420546370436c69656e7420777269746520706565722d63' -> '6c753a3a74696d656f757420546370436c69656e7420777269746520706565722d64'
+test tcp::client::write_replay_115::client_write_matches_the_115_poll_replay ... FAILED
+thread 'tcp::client::write_replay_115::client_write_matches_the_115_poll_replay' (1385530) panicked at src/tcp/client/write_replay_115.rs:223:9:
+  left: ["err", "message", "lu::timeout TcpClient write peer-c: deadline has elapsed"]
+ right: ["err", "message", "lu::timeout TcpClient write peer-d: deadline has elapsed"]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 92 filtered out; finished in 0.00s
+== vectors.tsv: '4000000\tR:313:313\t6f6b\t' -> '4000000\tR:313:312\t6f6b\t'
+test tcp::client::write_replay_115::client_write_matches_the_115_poll_replay ... FAILED
+thread 'tcp::client::write_replay_115::client_write_matches_the_115_poll_replay' (1385547) panicked at src/tcp/client/write_replay_115.rs:209:9:
+  left: "R:313:313"
+ right: "R:313:312"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 92 filtered out; finished in 0.00s
+== vectors.tsv: '\t2000:308\t0' -> '\t2000:308\t1'
+test tcp::client::write_replay_115::client_write_matches_the_115_poll_replay ... FAILED
+thread 'tcp::client::write_replay_115::client_write_matches_the_115_poll_replay' (1385564) panicked at src/tcp/client/write_replay_115.rs:238:9:
+  left: "0"
+ right: "1"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 92 filtered out; finished in 0.00s
+# reconstruction mutations of src/net-utils/src/tcp/client.rs (each must fail; file restored)
+== src/net-utils/src/tcp/client.rs: '        if result.is_err() {\n            self.stream = None;\n        }\n        result\n    }\n\n    async fn write_inner' -> '        result\n    }\n\n    async fn write_inner'
+test tcp::client::write_replay_115::client_write_matches_the_115_poll_replay ... FAILED
+thread 'tcp::client::write_replay_115::client_write_matches_the_115_poll_replay' (1386055) panicked at src/tcp/client/write_replay_115.rs:238:9:
+  left: "0"
+ right: "1"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 92 filtered out; finished in 0.00s
+== src/net-utils/src/tcp/client.rs: '"TcpClient write {}"' -> '"TcpClient Write {}"'
+test tcp::client::write_replay_115::client_write_matches_the_115_poll_replay ... FAILED
+thread 'tcp::client::write_replay_115::client_write_matches_the_115_poll_replay' (1386358) panicked at src/tcp/client/write_replay_115.rs:223:9:
+  left: ["err", "message", "lu::timeout TcpClient Write rpc 192.0.2.7:4001: deadline has elapsed"]
+ right: ["err", "message", "lu::timeout TcpClient write rpc 192.0.2.7:4001: deadline has elapsed"]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 92 filtered out; finished in 0.00s
+== src/net-utils/src/tcp/client.rs: 'self.write_inner(payload, seconds, false)' -> 'self.write_inner(payload, seconds, true)'
+test tcp::client::write_replay_115::client_write_matches_the_115_poll_replay ... FAILED
+thread 'tcp::client::write_replay_115::client_write_matches_the_115_poll_replay' (1386670) panicked at src/tcp/client/write_replay_115.rs:209:9:
+  left: "R:2005:2005"
+ right: "R:313:313"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 92 filtered out; finished in 0.00s
+== src/net-utils/src/tcp/client.rs: 'format_args!("TcpClient not connected")' -> 'format_args!("TcpClient not Connected")'
+test tcp::client::write_replay_115::client_write_matches_the_115_poll_replay ... FAILED
+thread 'tcp::client::write_replay_115::client_write_matches_the_115_poll_replay' (1387033) panicked at src/tcp/client/write_replay_115.rs:223:9:
+  left: ["err", "message", "TcpClient not Connected @@ [self.desc: \"peer-a\"]"]
+ right: ["err", "message", "TcpClient not connected @@ [self.desc: \"peer-a\"]"]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 92 filtered out; finished in 0.00s
+sources and vectors restored
