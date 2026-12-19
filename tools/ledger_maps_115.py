@@ -53,6 +53,8 @@ class Panic(Exception):
 
 
 def check_digest(data, expected=SHA256):
+    if type(data) is not bytes or type(expected) is not str:
+        raise ValueError('check digest requires exact bytes data and str expected')
     got = hashlib.sha256(data).hexdigest()
     if got != expected:
         raise EvidenceError(f'sha256 mismatch: {got} != {expected}')
@@ -60,6 +62,8 @@ def check_digest(data, expected=SHA256):
 
 
 def sections(data):
+    if type(data) is not bytes:
+        raise ValueError('sections requires exact bytes data')
     if data[:6] != b'\x7fELF\x02\x01':
         raise EvidenceError('not an ELF64 little-endian file')
     shoff = struct.unpack_from('<Q', data, 0x28)[0]
@@ -123,6 +127,8 @@ class Image:
 
 
 def uleb(buf, i):
+    if type(buf) is not bytes or type(i) is not int:
+        raise ValueError('uleb requires exact bytes buf and int i')
     val = shift = 0
     while True:
         if i >= len(buf):
@@ -223,6 +229,8 @@ class Insn:
 
 
 def signed(val, bits):
+    if type(val) is not int or type(bits) is not int:
+        raise ValueError('signed requires exact int val/bits')
     return val - (1 << bits) if val >> (bits - 1) & 1 else val
 
 
@@ -919,10 +927,14 @@ class Rng:
 # Reconstruction 1: SipHash-1-3, as a closed form and as the streaming hasher the node keeps in memory
 # ---------------------------------------------------------------------------------------------------------
 def rotl(x, n):
+    if type(x) is not int or type(n) is not int:
+        raise ValueError('rotl requires exact int x/n')
     return (x << n | x >> (64 - n)) & U64
 
 
 def sip_round(v0, v1, v2, v3):
+    if type(v0) is not int or type(v1) is not int or type(v2) is not int or type(v3) is not int:
+        raise ValueError('sip round requires exact int words')
     v0 = (v0 + v1) & U64
     v1 = rotl(v1, 13) ^ v0
     v0 = rotl(v0, 32)
@@ -1214,6 +1226,8 @@ def model_entry(case):
 # Vector generation: every case is built, run, compared and dropped (no list of results is kept)
 # ---------------------------------------------------------------------------------------------------------
 def hex_key(b):
+    if type(b) is not bytes:
+        raise ValueError('hex key requires exact bytes')
     return b.hex()
 
 
