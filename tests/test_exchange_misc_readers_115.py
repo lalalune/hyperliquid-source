@@ -74,5 +74,50 @@ class ExchangeMiscReadersTests(unittest.TestCase):
         self._rejects(self._patch(0x539e19c + 3, b'\x40'))      # +0x4538 -> +0x4540
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Frozen(frozenset):
+            pass
+        self.assertEqual(packet.naive_date(0xf6401a), (1970, 1))
+        _frame = packet.frame_of([{'start': 0x1000, 'end': 0x1010}])
+        self.assertEqual(_frame(0x1005), 0x1000)
+        self.assertIsNone(_frame(0x2000))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        from pathlib import Path as _P
+        class _SubPath(_P):
+            pass
+        for fn, args, kw in ((packet.fixed, (Blob(b'\x00'), 0, '00'), {}),
+                         (packet.fixed, (b'\x00', Va(0), '00'), {}),
+                         (packet.fixed, (b'\x00', 0, Text('00')), {}),
+                         (packet.text, (Blob(b'x'),), {}),
+                         (packet.text, (bytearray(b'x'),), {}),
+                         (packet.census, (Blob(b'x'), 0), {}),
+                         (packet.census, (b'x', True), {}),
+                         (packet.frame_of, (Keys([]),), {}),
+                         (packet.naive_date, (True,), {}),
+                         (packet.naive_date, (Va(0xf6401a),), {}),
+                         (packet.bind, (Blob(b'x'), []), {}),
+                         (packet.bind, (b'x', Keys([])), {}),
+                         (packet.render, (Map({'a': 1}),), {}),
+                         (packet.generate, (_SubPath('x'),), {}),
+                         (packet.generate, (), {'output': _SubPath('y')})):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args, **kw)
+
 if __name__ == '__main__':
     unittest.main()
