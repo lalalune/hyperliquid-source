@@ -1,0 +1,22 @@
+static checks: 37 passed
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running tests/receipt_effective_price_115.rs (work/target/debug/deps/receipt_effective_price_115-89a321b4806b9c94)
+running 3 tests
+test effective_price_rule_edges ... ok
+test receipt_price_matches_every_interpreted_arm ... ok
+test receipt_replies_carry_the_derived_price ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/receipt_logs_115.rs (work/target/debug/deps/receipt_logs_115-b6c26ba466ca4be3)
+running 5 tests
+test blob_gas_used_follows_the_builder_shift_and_overflow_test ... ok
+test receipt_logs_and_gas_match_the_interpreted_builder ... ok
+test blob_gas_used_is_derived_from_the_stored_transaction ... ok
+test block_receipts_take_the_block_locator_and_position ... ok
+test receipt_replies_follow_the_interpreted_builder ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+mutation blob-count-ignored         replay fails: blob_gas_used_is_derived_from_the_stored_transaction, receipt_replies_follow_the_interpreted_builder
+mutation blob-gas-for-every-type    replay fails: blob_gas_used_is_derived_from_the_stored_transaction, receipt_replies_follow_the_interpreted_builder, block_receipts_take_the_block_locator_and_position
+mutation overflow-unchecked         replay fails: blob_gas_used_is_derived_from_the_stored_transaction
+mutation blob-gas-per-blob-0x10000  replay fails: blob_gas_used_follows_the_builder_shift_and_overflow_test, blob_gas_used_is_derived_from_the_stored_transaction, receipt_replies_follow_the_interpreted_builder
+mutation blob-gas-used-dropped      replay fails: blob_gas_used_is_derived_from_the_stored_transaction, receipt_replies_follow_the_interpreted_builder
+unmutated replay: ok

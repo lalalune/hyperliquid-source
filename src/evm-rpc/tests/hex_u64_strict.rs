@@ -29,6 +29,7 @@ fn parse_hex_u64_rejects_leading_plus_sign() {
             nonce: 0,
             input: vec![],
             dynamic_fee: None,
+            blob_count: None,
         },
         RpcReceipt {
             tx_hash,
@@ -37,7 +38,6 @@ fn parse_hex_u64_rejects_leading_plus_sign() {
             tx_index: 0,
             status: 1,
             gas_used: 21_000,
-            blob_gas_used: None,
             blob_gas_price: None,
             cumulative_gas_used: 21_000,
             tx_type: 0,

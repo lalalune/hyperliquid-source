@@ -177,7 +177,6 @@ fn receipt(v: &Vector, index: u64) -> RpcReceipt {
         tx_index: index,
         status: *success as u8,
         gas_used: 0xdead,
-        blob_gas_used: v.blobs.map(|n| receipt_blob_gas_used(n).expect("blob count below 2^47")),
         blob_gas_price: None,
         cumulative_gas_used: *cumulative,
         logs: logs.clone(),
@@ -200,6 +199,7 @@ fn transaction(v: &Vector, r: &RpcReceipt, index: u64) -> RpcTransaction {
         nonce: v.nonce,
         input: Vec::new(),
         dynamic_fee: v.dynamic_fee,
+        blob_count: v.blobs,
     }
 }
 
@@ -319,6 +319,66 @@ fn blob_gas_used_follows_the_builder_shift_and_overflow_test() {
     assert_eq!(receipt_blob_gas_used((1 << 47) - 1), Some(0xffff_ffff_fffe_0000));
     assert_eq!(receipt_blob_gas_used(1 << 47), None);
     assert_eq!(receipt_blob_gas_used(u64::MAX), None);
+}
+
+/// The store keeps no `blobGasUsed`: like the #115 builder (`0x16c1959` reads the blob count
+/// at transaction `+0xc0` through the pointer the assembler stores at argument `+0xa0`,
+/// `0x171f9f3`; the 0x28-byte receipt row copied to `+0x78` has no blob field), the reply derives
+/// it from the stored transaction (RE-011-i3922-receipt-blob-gas). The vector whose count is
+/// `2^47` halts #115 with the multiply overflow; the store answers `Internal error` for both
+/// receipt methods (assumption: the reply for a #115 handler panic is not interpreted).
+#[test]
+fn blob_gas_used_is_derived_from_the_stored_transaction() {
+    let mut checked = 0;
+    for v in vectors().into_iter().filter(|v| v.blobs.is_some()) {
+        let overflow = v.receipts.iter().any(|(_, out)| outcome(out) == "halt: mul-overflow");
+        let mut backend = InMemoryEvmRpcBackend::new(ChainName::Mainnet);
+        let hashes: Vec<[u8; 32]> = (0..v.rows.len() as u64).map(tx_hash).collect();
+        backend.insert_block(RpcBlock {
+            number: v.number,
+            hash: v.block_hash,
+            parent_hash: [0; 32],
+            timestamp: v.timestamp,
+            is_big_block: false,
+            gas_limit: 30_000_000,
+            gas_used: 0,
+            base_fee_per_gas: v.base_fee.unwrap_or(1),
+            blob_gas_used: None,
+            excess_blob_gas: None,
+            tx_hashes: hashes.clone(),
+            system_transactions: Vec::new(),
+        });
+        for index in 0..v.rows.len() as u64 {
+            let r = receipt(&v, index);
+            let tx = transaction(&v, &r, index);
+            backend.insert_tx_and_receipt(tx, r);
+        }
+        let mut srv = EvmRpcServer::new(backend, ExpensiveCallLimiter::new(4, 4, 5.0, 5.0));
+        let (_, reply) = srv.handle_http_body(
+            br#"{"jsonrpc":"2.0","id":1,"method":"eth_getTransactionReceipt","params":["0x1010101010101010101010101010101010101010101010101010101010101010"]}"#,
+        );
+        let (_, block_reply) = srv.handle_http_body(
+            format!(r#"{{"jsonrpc":"2.0","id":1,"method":"eth_getBlockReceipts","params":["{:#x}"]}}"#, v.number)
+                .as_bytes(),
+        );
+        if overflow {
+            let error = r#"{"jsonrpc":"2.0","id":1,"error":{"code":-32603,"message":"Internal error"}}"#;
+            assert_eq!(reply, error, "{}", v.name);
+            assert_eq!(block_reply, error, "{}", v.name);
+        } else {
+            let used = format!(r#""blobGasUsed":"{:#x}""#, v.blobs.unwrap() << 17);
+            assert!(reply.contains(&used) && block_reply.contains(&used), "{}: {reply}", v.name);
+            assert!(!reply.contains("blobGasPrice"), "{}", v.name);
+            // The same receipt over a transaction without a blob count carries no blobGasUsed.
+            srv.backend.transactions.get_mut(&tx_hash(0)).unwrap().blob_count = None;
+            let (_, plain) = srv.handle_http_body(
+                br#"{"jsonrpc":"2.0","id":1,"method":"eth_getTransactionReceipt","params":["0x1010101010101010101010101010101010101010101010101010101010101010"]}"#,
+            );
+            assert!(plain.contains(r#""type":"0x3""#) && !plain.contains("blobGasUsed"), "{}: {plain}", v.name);
+        }
+        checked += 1;
+    }
+    assert_eq!(checked, 5);
 }
 
 /// eth_getBlockReceipts takes each element's locator from the block and its position

@@ -253,6 +253,11 @@ pub struct RpcTransaction {
     /// Fee caps of a dynamic-fee transaction (EIP-1559, EIP-4844, EIP-7702: tags 2, 3, 4);
     /// `None` for legacy and EIP-2930 transactions, whose receipt price is `gas_price`.
     pub dynamic_fee: Option<DynamicFee>,
+    /// Blob versioned hash count of an EIP-4844 transaction (tag 3), the count the #115 receipt
+    /// builder `0x16c1830` reads at transaction `+0xc0` (`0x16c1959`) to derive the receipt's
+    /// `blobGasUsed` ([`receipt_blob_gas_used`]); `None` for every other transaction type, whose
+    /// builder arms leave `blobGasUsed` `None` (RE-011-i3922-receipt-logs).
+    pub blob_count: Option<u64>,
 }
 
 /// The two u128 fee caps the #115 receipt builder `0x16c1830` reads for transaction tags 2, 3
@@ -292,9 +297,6 @@ pub struct RpcReceipt {
     pub tx_index: u64,
     pub status: u8,
     pub gas_used: u64,
-    /// `blobGasUsed`: `Some(blob_count * 0x20000)` for an EIP-4844 transaction (builder
-    /// `0x16c1959..0x16c196d`, see `receipt_blob_gas_used`), `None` for every other type.
-    pub blob_gas_used: Option<u64>,
     /// `blobGasPrice`. On #115 the receipt replies never carry it: the assembler `0x171f7e0`
     /// passes the builder a zeroed `Option` of blob parameters (`0x171fa5f..0x171fa6f`), so
     /// `0x16c1978` always stores `None` (`0x16c1a07`). The writer still skips `None` at `0x299de29`.
@@ -1449,19 +1451,28 @@ impl InMemoryEvmRpcBackend {
     /// cumulative gas minus the prior row's, clamped at zero (`sub`/`cmovae` at `0x171f9b2`),
     /// and the logs come from [`receipt_rpc_logs`] with the block timestamp and the first log
     /// index of [`receipt_prefix`]. Without the block the stored logs and `gasUsed` are written.
-    /// `from`, `to` and `contractAddress` come from the stored transaction and `effectiveGasPrice`
-    /// from [`receipt_price`] with the block's base fee; without the transaction the receipt is
+    /// `from`, `to` and `contractAddress` come from the stored transaction, `blobGasUsed` from its
+    /// blob count ([`receipt_blob_gas_used`]; #115 reads no stored value, RE-011-i3922-receipt-blob-gas)
+    /// and `effectiveGasPrice` from [`receipt_price`] with the block's base fee; without the transaction the receipt is
     /// absent (`None`), as #115 assembles a receipt only from its transaction (assumption for this
     /// store: the archive keeps both). Assumptions: the log-count overflow (a panic in #115)
-    /// replies `Internal error`; without the stored block the price takes no base fee (#115 reads
-    /// the base fee from the block record it also takes the timestamp from).
+    /// replies `Internal error`, and so does a blob count of `2^47` or more (the multiply
+    /// overflow panic at `0x16c1963`); without the stored block the price takes no base fee (#115
+    /// reads the base fee from the block record it also takes the timestamp from).
     pub fn receipt_reply(&self, r: &RpcReceipt) -> Result<Option<String>, RpcError> {
         let Some(tx) = self.transactions.get(&r.tx_hash) else {
             return Ok(None);
         };
+        let blob_used = match tx.blob_count {
+            None => None,
+            Some(count) => Some(
+                receipt_blob_gas_used(count)
+                    .ok_or_else(|| RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR))?,
+            ),
+        };
         let Some(block) = self.blocks_by_number.get(&r.block_number).filter(|b| b.hash == r.block_hash)
         else {
-            return Ok(Some(format_receipt_json(r, &r.logs, r.gas_used, receipt_price(tx, None), tx)));
+            return Ok(Some(format_receipt_json(r, &r.logs, r.gas_used, receipt_price(tx, None), blob_used, tx)));
         };
         let rows: Vec<(u64, u64)> = block
             .tx_hashes
@@ -1474,7 +1485,7 @@ impl InMemoryEvmRpcBackend {
         let logs = receipt_rpc_logs(r, block.timestamp, first_log_index);
         let gas_used = r.cumulative_gas_used.saturating_sub(prior_cumulative);
         let price = receipt_price(tx, Some(block.base_fee_per_gas));
-        Ok(Some(format_receipt_json(r, &logs, gas_used, price, tx)))
+        Ok(Some(format_receipt_json(r, &logs, gas_used, price, blob_used, tx)))
     }
 }
 
@@ -1521,8 +1532,16 @@ pub fn create_address(sender: &[u8; 20], nonce: u64) -> [u8; 20] {
 /// `blockHash`, `blockNumber`, `gasUsed`, `effectiveGasPrice`, `blobGasUsed` when present
 /// (`0x299ddf7`), `blobGasPrice` when present (`0x299de29`), `from`, `to` (`null` for a
 /// creation) and `contractAddress` (`null` unless a creation).
-/// `effectiveGasPrice` is the u128 the builder stores at output `+0x1c0` ([`receipt_price`]).
-fn format_receipt_json(r: &RpcReceipt, logs: &[RpcLog], gas_used: u64, price: u128, tx: &RpcTransaction) -> String {
+/// `effectiveGasPrice` is the u128 the builder stores at output `+0x1c0` ([`receipt_price`]);
+/// `blob_gas_used` is the builder's derived `Option` (`0x16c1a02`), written when `Some`.
+fn format_receipt_json(
+    r: &RpcReceipt,
+    logs: &[RpcLog],
+    gas_used: u64,
+    price: u128,
+    blob_gas_used: Option<u64>,
+    tx: &RpcTransaction,
+) -> String {
     let mut logs_json = String::from("[");
     for (i, log) in logs.iter().enumerate() {
         if i != 0 {
@@ -1532,8 +1551,7 @@ fn format_receipt_json(r: &RpcReceipt, logs: &[RpcLog], gas_used: u64, price: u1
     }
     logs_json.push(']');
     // #115 0x299ddf7 and 0x299de29 skip these keys for None. The price payload is 128 bits.
-    let blob_used = r
-        .blob_gas_used
+    let blob_used = blob_gas_used
         .map(|used| format!(r#","blobGasUsed":"{used:#x}""#))
         .unwrap_or_default();
     let blob_price = r
@@ -1541,7 +1559,10 @@ fn format_receipt_json(r: &RpcReceipt, logs: &[RpcLog], gas_used: u64, price: u1
         .map(|price| format!(r#","blobGasPrice":"{price:#x}""#))
         .unwrap_or_default();
     let bloom = logs_bloom(logs);
-    let to = tx.to.map(|a| json_quote(&encode_0x_bytes(&a))).unwrap_or_else(|| "null".to_owned());
+    let to = match tx.to {
+        Some(a) => json_quote(&encode_0x_bytes(&a)),
+        None => "null".to_owned(),
+    };
     let contract = match tx.to {
         None => json_quote(&encode_0x_bytes(&create_address(&tx.from, tx.nonce))),
         Some(_) => "null".to_owned(),
