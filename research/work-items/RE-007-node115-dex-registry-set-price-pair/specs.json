@@ -1,0 +1,66 @@
+{
+ "windows": [
+  {
+   "id": "node115-fp-dexreg-set-price-pair-st1-54cf1b0",
+   "start": "0x54cf1b0",
+   "end": "0x54cf3bd",
+   "probe": "probe",
+   "symbol": "set_px_b"
+  },
+  {
+   "id": "node115-fp-dexreg-set-price-pair-st2-54cf3c0",
+   "start": "0x54cf3c0",
+   "end": "0x54cf5cd",
+   "probe": "probe",
+   "symbol": "set_px_a"
+  },
+  {
+   "id": "node115-fp-dexreg-set-price-pair-st1-2bf2a60",
+   "start": "0x2bf2a60",
+   "end": "0x2bf2c6d",
+   "probe": "probe",
+   "symbol": "set_px_b"
+  },
+  {
+   "id": "node115-fp-alloc-vec-from-iter-price-pair-refs-5b97860",
+   "start": "0x5b97860",
+   "end": "0x5b97c2f",
+   "probe": "probe",
+   "symbol": "SpecFromIterNested"
+  },
+  {
+   "id": "node115-fp-alloc-vec-from-iter-price-pair-refs-234d370",
+   "start": "0x234d370",
+   "end": "0x234d73f",
+   "probe": "probe",
+   "symbol": "SpecFromIterNested"
+  }
+ ],
+ "negatives": [
+  [
+   "probe",
+   "--cfg px0",
+   [
+    "node115-fp-alloc-vec-from-iter-price-pair-refs-5b97860",
+    "node115-fp-alloc-vec-from-iter-price-pair-refs-234d370"
+   ]
+  ],
+  [
+   "probe",
+   "--cfg no_size_hint",
+   [
+    "node115-fp-alloc-vec-from-iter-price-pair-refs-5b97860",
+    "node115-fp-alloc-vec-from-iter-price-pair-refs-234d370"
+   ]
+  ],
+  [
+   "probe",
+   "--cfg direct",
+   [
+    "node115-fp-dexreg-set-price-pair-st1-54cf1b0",
+    "node115-fp-dexreg-set-price-pair-st2-54cf3c0",
+    "node115-fp-dexreg-set-price-pair-st1-2bf2a60"
+   ]
+  ]
+ ]
+}
