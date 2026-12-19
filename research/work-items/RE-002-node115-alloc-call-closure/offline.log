@@ -80,3 +80,17 @@ exit 0
 $ python3 research/work-items/RE-002-node115-alloc-call-closure/got.py
 got.py: OK
 exit 0
+$ python3 research/work-items/RE-002-node115-alloc-call-closure/unwind.py --refresh
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "survey_sha256": {"results.tsv": "e474c6509506e2889031dcfefa2c6a1b69dff99fe09c06e6360cc1b221734f62", "open.tsv": "8c4fc9bca78e8ba4a958964b1df00efe143447693caaf762b40aa988ddaad5bd"}, "windows": 10372, "bytes": 6662708, "by_status": {"call-site-ranges": {"windows": 1, "bytes": 275}, "equal": {"windows": 8510, "bytes": 5256981}, "not-in-survey-one-fde": {"windows": 731, "bytes": 361378}, "open:build-failed": {"windows": 130, "bytes": 76585}, "open:not-built": {"windows": 913, "bytes": 895768}, "open:other-build": {"windows": 57, "bytes": 41128}, "padding": {"windows": 30, "bytes": 30593}}}
+exit 0
+$ python3 research/work-items/RE-002-node115-alloc-call-closure/unwind.py
+unwind.py: OK
+exit 0
+$ cut -f4 research/work-items/RE-002-node115-alloc-call-closure/unwind-open.tsv | sort | uniq -c
+      1 call-site-ranges
+    731 not-in-survey-one-fde
+    130 open:build-failed
+    913 open:not-built
+     57 open:other-build
+     30 padding
+      1 status
