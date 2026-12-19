@@ -1,14 +1,14 @@
-$ git rev-parse HEAD   (base; working tree adds the rust-core tag on 123 drop-glue windows, README section Drop glue tagged rust-core)
-57c1513a6f467438b24f83573d29bfafaca5b418
+$ git rev-parse HEAD   (base: main 75912fff21 plus the two owner-review commits; working tree refreshes inventory.tsv and summary.json)
+001d2aac0c02a26d3e3aea0f7ecfb45e483b5396
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 631,
-   "bytes": 394675,
-   "compared": 628,
-   "raw_equal": 144,
-   "compared_bytes": 388800
+   "functions": 652,
+   "bytes": 397109,
+   "compared": 650,
+   "raw_equal": 169,
+   "compared_bytes": 391660
   },
   "B own-location": {
    "functions": 41,
@@ -32,34 +32,34 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 186,
-   "bytes": 100078,
+   "functions": 155,
+   "bytes": 84664,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "library only-node-runtime-callers": {
-   "functions": 26,
-   "bytes": 27490,
+   "functions": 22,
+   "bytes": 20420,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "open only-node-runtime-callers": {
-   "functions": 28,
-   "bytes": 65471,
+   "functions": 26,
+   "bytes": 64827,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   }
  },
  "total_function_windows": {
-  "functions": 884,
-  "bytes": 978960,
-  "compared": 628,
-  "raw_equal": 144,
-  "normalized_only": 484,
-  "compared_bytes": 388800
+  "functions": 874,
+  "bytes": 965980,
+  "compared": 650,
+  "raw_equal": 169,
+  "normalized_only": 481,
+  "compared_bytes": 391660
  }
 }
 $ python3 checks.py
@@ -69,10 +69,10 @@ A windows whose owners.tsv proved owner is not node-runtime 13 572
   13 572 ('component:foundation', 'copy')
 $ python3 verify.py
 {
- "rows": 938,
+ "rows": 922,
  "counted": {
-  "functions": 884,
-  "bytes": 978960
+  "functions": 874,
+  "bytes": 965980
  },
  "failures": [],
  "failure_count": 0,

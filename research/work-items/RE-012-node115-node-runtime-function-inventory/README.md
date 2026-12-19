@@ -33,17 +33,17 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 631 | 394,675 | 628 (144 raw-equal) |
+| A registered | 652 | 397,109 | 650 (169 raw-equal) |
 | B own-location | 41 | 203,751 | 0 |
 | B own-location-majority | 15 | 228,510 | 0 |
 | B own-location-upward | 11 | 51,946 | 0 |
-| C private callee | 186 | 100,078 | 0 |
-| **Counted** | **884** | **978,960** | **628** |
-| library, only node-runtime callers | 26 | 27,490 | not counted |
-| open | 28 | 65,471 | not counted |
+| C private callee | 155 | 84,664 | 0 |
+| **Counted** | **874** | **965,980** | **650** |
+| library, only node-runtime callers | 22 | 20,420 | not counted |
+| open | 26 | 64,827 | not counted |
 
-`total_function_windows` for node-runtime is 884. 628 are compared (388,800 B): 144 raw-equal and 484 equal
-outside relocation fields. 256 functions (590,160 B) are not compared; 67 of them (484,207 B) hold node/src
+`total_function_windows` for node-runtime is 874. 650 are compared (391,660 B): 169 raw-equal and 481 equal
+outside relocation fields. 224 functions (574,320 B) are not compared; 67 of them (484,207 B) hold node/src
 Locations. The two A windows without credit are the listener bind polls `0x2a64130` and `0x2b905a0`, whose
 registered rebuild has the wrong size.
 
