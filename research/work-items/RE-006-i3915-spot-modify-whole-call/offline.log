@@ -1,0 +1,43 @@
+## rustc
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+## verify.py (check, with mutation sweep)
+4358 lines, 435 operations, 211 modify calls, 2463698 instructions, 7.7 s
+0x555d440 {'jumps': 20, 'differs': 7, 'stops': 10}
+0x58f9270 {'jumps': 25, 'differs': 13, 'stops': 2}
+ok 38329f9477fed893ae10cb849d3fef1fd9e2d3e788a83177fb0acd98663f90b5
+## faults.sh
+== fault: GTC kept instead of becoming ALO
+35 of 435 differ:
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== fault: owner not checked for an order ID
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== fault: side not compared
+37 of 435 differ:
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== fault: journal not settled (no entry notionals)
+17 of 435 differ:
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== fault: removal skipped
+90 of 435 differ:
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+== fault: 0xc8 placement error not wrapped as 0x3d
+25 of 435 differ:
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== restored
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+## cargo tests
+     Running tests/spot_call_115.rs (work/target/debug/deps/spot_call_115-e7ae716f7e3bcb8b)
+test place_spot_limit_prints_the_target_lines ... ok
+test edited_spot_vectors_are_detected ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/spot_modify_call_115.rs (work/target/debug/deps/spot_modify_call_115-96290897aa25fd6a)
+test modify_spot_limit_prints_the_target_lines ... ok
+test edited_spot_modify_vectors_are_detected ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/whole_call_115.rs (work/target/debug/deps/whole_call_115-66d4fb0691f28887)
+test rust_modify_matches_target_call_for_call ... ok
+test rust_engine_matches_target_call_for_call ... ok
+test edited_modify_vectors_are_detected ... ok
+test edited_vectors_are_detected ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s

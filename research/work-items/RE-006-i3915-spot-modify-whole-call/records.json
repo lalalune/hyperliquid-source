@@ -1,0 +1,93 @@
+{
+ "bodies_digest": "1fd96a3595eba186b44e27131f479b9284d66bcade676686ab2326f916ac5dde",
+ "entry": "0x555d440",
+ "function_digest": "7f751149c58cd9c587ac0c59bb9725d25d28f5f16793cb8f0e3794616ffbbb26",
+ "functions": 253,
+ "instructions": 2463698,
+ "main": [
+  {
+   "at": "0x555d440",
+   "sha256": "6fe4a6a050134474658b8ae6513f7548046e55e9bb53495960770c96d0059fca",
+   "size": 7297
+  },
+  {
+   "at": "0x58f9270",
+   "sha256": "d06ba84a18f27ffecd719697d5fd767d5c50ecfe0964fa377ffa79cdb9d7039a",
+   "size": 1672
+  }
+ ],
+ "modify_calls": 211,
+ "modify_replies": {
+  "0x1a2": 45,
+  "0x3b": 124,
+  "0x3c": 9,
+  "0x3d minimum USDC": 10,
+  "0x3d reason 18": 3,
+  "0x3d reason 6": 6,
+  "0x3d reason 8": 6,
+  "0x62": 1,
+  "0x63 4039000000000000": 3,
+  "0x6b": 3,
+  "0x85": 1
+ },
+ "mutations": {
+  "named": [
+   {
+    "at": "0x555d4a0",
+    "scenario": "replace",
+    "why": "byte +0x42ac == 0 lets a spot asset into arm Y (else 0x108)"
+   },
+   {
+    "at": "0x555e637",
+    "scenario": "always",
+    "why": "lookup tag 2 (no old order) skips the removal"
+   },
+   {
+    "at": "0x555e867",
+    "scenario": "alo_cross",
+    "why": "placement word 0x1a2 selects success; else the failed-placement arm"
+   }
+  ],
+  "swept": {
+   "0x555d440": {
+    "differs": 7,
+    "jumps": 20,
+    "stops": 10,
+    "unchanged": [
+     "0x555e8b6",
+     "0x555e8c9",
+     "0x555eb29"
+    ]
+   },
+   "0x58f9270": {
+    "differs": 13,
+    "jumps": 25,
+    "stops": 2,
+    "unchanged": [
+     "0x58f932f",
+     "0x58f941a",
+     "0x58f942c",
+     "0x58f9472",
+     "0x58f94f2",
+     "0x58f961e",
+     "0x58f96f9",
+     "0x58f9706",
+     "0x58f9748",
+     "0x58f97d6"
+    ]
+   }
+  }
+ },
+ "operations": 435,
+ "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "stubs": {
+  "alloc": 2962,
+  "free": 1076,
+  "getrandom": 17,
+  "memcmp": 1358,
+  "memcpy": 9064,
+  "memset": 146,
+  "realloc": 148
+ },
+ "vectors": "38329f9477fed893ae10cb849d3fef1fd9e2d3e788a83177fb0acd98663f90b5"
+}

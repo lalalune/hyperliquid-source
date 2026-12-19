@@ -80,6 +80,7 @@ pub mod spot_fill;
 pub mod spot_fill_events;
 pub mod spot_fill_size;
 pub mod spot_match_size;
+pub mod spot_modify;
 pub mod spot_orders;
 pub mod spot_outcome_fees;
 pub mod spot_paired_plan;
