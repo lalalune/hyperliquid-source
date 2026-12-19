@@ -211,6 +211,12 @@ def step(obj, predicate_result, counter_reaches_zero=True,
     tag = _tag(obj.tag)
     if tag in (1, 2):
         raise GuardPanic(tag)
+    # on_call stands in for the callee invocations below: a
+    # non-callable spelling is not a callee failure, so refuse
+    # it before any effect instead of letting its TypeError be
+    # caught as one, run the cleanup arm, and poison the tag.
+    if on_call is not None and not callable(on_call):
+        raise ValueError("on_call is not callable")
     effects = []
 
     def call(event, cleanup=None):

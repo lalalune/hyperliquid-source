@@ -388,6 +388,19 @@ def main():
     test_unwind_poisons_tag()
     test_live_bytes_and_landing_pads()
     test_int_fields_use_base_integer_values()
+    # A non-callable on_call refuses before any effect and
+    # leaves the tag alone, instead of masquerading as a
+    # callee failure that runs cleanup and poisons the tag.
+    obj = StepObject(3)
+    expect_raises(ValueError,
+                  lambda: step(obj, True, on_call=123),
+                  "non-callable on_call refused")
+    check(obj.tag == 3, "non-callable on_call leaves tag ready")
+    seen = []
+    _, effects = step(StepObject(3), True,
+                      on_call=lambda event: seen.append(event))
+    check(seen == effects and len(seen) == 1,
+          "callable on_call still observes effects")
     print("%d checks pass" % CHECKS[0])
 
 
