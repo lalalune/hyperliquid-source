@@ -15,7 +15,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from spinlock_aggregate_total_115 import (  # noqa: E402
-    FakeLock, aggregate_total, spin_acquire)
+    FakeLock, aggregate_total, sar_diff, spin_acquire)
 
 
 def base_host(**over):
@@ -273,6 +273,46 @@ def test_malformed_triple_refused_before_queries():
     out = aggregate_total(base_host(), [0], lambda: 0, lambda: 0,
                           triple=(0, 0, 0))
     assert out["cleanup"] is None
+
+def test_sar_diff_host_entries_and_lock_are_exact():
+    class EvilInt(int):
+        def __sub__(self, other):
+            return 16
+
+        def __rsub__(self, other):
+            return 16
+
+    # The subtraction must not dispatch a subclass __sub__.
+    for fn in (lambda: sar_diff(EvilInt(0), 0),
+               lambda: sar_diff(16, 0, "3"),
+               lambda: aggregate_total(["f0_shift"], [5],
+                                       lambda: 0, lambda: 0),
+               lambda: aggregate_total({}, [5], lambda: 0, lambda: 0),
+               lambda: aggregate_total(base_host(), b"\x05",
+                                       lambda: 0, lambda: 0),
+               lambda: aggregate_total(base_host(), {0: 5},
+                                       lambda: 0, lambda: 0),
+               lambda: aggregate_total(base_host(), [5], 0, lambda: 0),
+               lambda: spin_acquire(object())):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact spinlock input accepted")
+    assert sar_diff(16, 0) == 2
+
+    class LyingLock(FakeLock):
+        def cmpxchg(self, expected, new):
+            return "ab"
+
+    try:
+        spin_acquire(LyingLock(0))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("spelled cmpxchg pair accepted")
+    assert spin_acquire(FakeLock(0)) == (0, 0)
 
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())

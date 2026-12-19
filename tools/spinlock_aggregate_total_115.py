@@ -64,7 +64,12 @@ def s64(x):
 
 def sar_diff(a, b, shift=3):
     """Arithmetic shift of the wrapped signed difference a - b."""
-    return s64(a - b) >> shift
+    # Subtract exact qwords: a - b on an int subclass dispatches
+    # its own __sub__, spelling a difference its face values
+    # never had, before s64 ever sees the operands.
+    if type(shift) is not int or shift < 0:
+        raise ValueError("shift must be a non-negative exact integer")
+    return s64(_exact(a, "qword field") - _exact(b, "qword field")) >> shift
 
 
 class FakeLock:
@@ -99,33 +104,60 @@ def spin_acquire(lock, on_pause=None, on_yield=None):
     pause counter at each PAUSE / sched_yield, so tests can script
     a contender (e.g. clearing the byte after N observations).
     """
+    # The lock is the modelled byte lock interface: a foreign
+    # object crashes on the read raw, and a cmpxchg result that
+    # is not the exact (ok, actual) pair (a str "ab" unpacks to a
+    # truthy ok) would report an acquire that never happened.
+    for method in ("read", "cmpxchg"):
+        if not callable(getattr(lock, method, None)):
+            raise ValueError("lock.%s is not callable" % method)
     pauses = yields = 0
     counter = 0
     while True:
         observed = _exact(lock.read(), "lock byte") & 0xFF
         if observed != 0:
             if on_pause is not None:
+                if not callable(on_pause):
+                    raise ValueError("on_pause is not callable")
                 on_pause(counter)
             pauses += 1
             if counter > 100:
                 if on_yield is not None:
+                    if not callable(on_yield):
+                        raise ValueError("on_yield is not callable")
                     on_yield(counter)
                 yields += 1
             counter += 1
             continue
-        ok, _actual = lock.cmpxchg(observed, 1)
+        result = lock.cmpxchg(observed, 1)
+        if type(result) is not tuple or len(result) != 2:
+            raise ValueError("cmpxchg must return an exact pair")
+        ok, _actual = result
+        if type(ok) is not bool:
+            raise ValueError("cmpxchg ok flag must be a bool")
         if ok:
             return pauses, yields
         # Lost the race between the read and the cmpxchg: pause and
         # retry, exactly as the window does (counter is NOT reset).
         if on_pause is not None:
+            if not callable(on_pause):
+                raise ValueError("on_pause is not callable")
             on_pause(counter)
         pauses += 1
         if counter > 100:
             if on_yield is not None:
+                if not callable(on_yield):
+                    raise ValueError("on_yield is not callable")
                 on_yield(counter)
             yields += 1
         counter += 1
+
+
+def _host_field(host, name):
+    try:
+        return host[name]
+    except KeyError:
+        raise ValueError("missing host field: %s" % name)
 
 
 def aggregate_total(host, entry_fields, query_a50, query_a58,
@@ -142,25 +174,37 @@ def aggregate_total(host, entry_fields, query_a50, query_a58,
     if type(triple) not in (list, tuple) or len(triple) != 3:
         raise ValueError("triple must be an exact (pointer, stored, end)")
     triple = tuple(u64(v) for v in triple)
-    capacity = 1 << ((_exact(host["f0_shift"], "shift byte") & 0xFF) & 0x3F)
+    # host is the plain offset dict and entry_fields the table's
+    # field list: a list/str host crashes the field reads raw, a
+    # dict subclass can spell fields through its own __getitem__
+    # on the repeated reads below, and bytes/dict entries would
+    # sum as byte values/keys instead of +0x38 fields.
+    if type(host) is not dict:
+        raise ValueError("host must be an exact dict")
+    if type(entry_fields) not in (list, tuple):
+        raise ValueError("entry_fields must be an exact list/tuple")
+    capacity = 1 << ((_exact(_host_field(host, "f0_shift"),
+                              "shift byte") & 0xFF) & 0x3F)
     if len(entry_fields) < capacity:
         raise ValueError("table holds fewer entries than capacity")
     total38 = 0
     for i in range(capacity):
         total38 = u64(total38 + u64(entry_fields[i]))
     # Lock release happens here, before the rest (step 3).
-    f960 = u64(host["f960"])
-    n960 = sar_diff(f960, u64(host["f940"]))
+    f960 = u64(_host_field(host, "f960"))
+    n960 = sar_diff(f960, u64(_host_field(host, "f940")))
     rax = n960 - 1 + (1 if f960 < 1 else 0)
     value0 = u64(
-        u64(u64(host["f9e0"]) - u64(host["f9d0"]))
+        u64(u64(_host_field(host, "f9e0")) - u64(_host_field(host, "f9d0")))
         + u64(8 * u64(u64(rax << 6)
-                      + sar_diff(u64(host["f948"]), u64(host["f950"]))
-                      + sar_diff(u64(host["f938"]), u64(host["f928"]))))
+                      + sar_diff(u64(_host_field(host, "f948")), u64(_host_field(host, "f950")))
+                      + sar_diff(u64(_host_field(host, "f938")), u64(_host_field(host, "f928")))))
         - total38)
+    if not callable(query_a50) or not callable(query_a58):
+        raise ValueError("virtual queries must be callable")
     q1 = u64(query_a50())
     q2 = u64(query_a58())
-    bufsize = u64(8 * u64(u64(host["c88"]) + 4 * u64(host["c98"]) + 7))
+    bufsize = u64(8 * u64(u64(_host_field(host, "c88")) + 4 * u64(_host_field(host, "c98")) + 7))
     values = [value0, q1, q2, bufsize]
     running = 0
     for v in values:
