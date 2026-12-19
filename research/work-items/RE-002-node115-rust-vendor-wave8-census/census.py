@@ -101,6 +101,7 @@ DEFAULT_BUILDS = [
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
+from census_evidence import owned_repeat_extents, repeats_owned_window  # noqa: E402
 from peer_comparisons import corroborated_rows, owned_bodies  # noqa: E402
 import byte_progress as bp  # noqa: E402
 
@@ -297,6 +298,9 @@ def _parse_int(v):
 
 
 def collect_peer_intervals():
+    # Without a registry (synthetic roots in tests) nothing counts as a repeat.
+    repeats = (owned_repeat_extents(ROOT, bp.load_registry(ROOT), WINDOW_PREFIX)
+               if (ROOT / 'research/byte-windows.json').is_file() else {})
     corroborated = corroborated_rows(ROOT, owned_bodies(ROOT, WINDOW_PREFIX))
     intervals = []
     for pat in ('*/records.json', '*/census.json'):
@@ -326,7 +330,8 @@ def collect_peer_intervals():
                     owner = corroborated.get((rec_file.parent.name, v, v + sz))
                     if owner and r.get('sha256') == owner['target_body_sha256']:
                         continue
-                    intervals.append((v, v + sz))
+                    if not repeats_owned_window(repeats, r, v, v + sz):
+                        intervals.append((v, v + sz))
     return intervals
 
 

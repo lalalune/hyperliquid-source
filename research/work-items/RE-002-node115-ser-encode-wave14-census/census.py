@@ -61,6 +61,7 @@ sys.path.insert(0, str(HERE.parent / 'RE-002-node115-rmp-serde-any-inner-census/
 from rmp_reader_evidence import ReaderEvidence  # noqa: E402
 from peer_comparisons import owned_bodies, repeats_body  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
+from census_evidence import copies_registered_row  # noqa: E402
 from byte_progress import compare, load_registry  # noqa: E402
 
 
@@ -270,6 +271,8 @@ def load_occupied_intervals():
                 e = int(e, 16) if e.startswith('0x') else int(e)
             if isinstance(s, int) and isinstance(e, int) and e > s:
                 if repeats_own_window(w, mine.get((s, e)), registered.get((s, e))):
+                    continue
+                if copies_registered_row(w, registered.get((s, e))):
                     continue
                 intervals.append((s, e))
     intervals.sort()

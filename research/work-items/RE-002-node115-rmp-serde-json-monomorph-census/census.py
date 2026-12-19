@@ -77,7 +77,7 @@ from fde_extents import fde_extents  # noqa: E402
 from byte_progress import compare, load_registry  # noqa: E402
 sys.path.insert(0, str(HERE.parent / 'RE-002-node115-rmp-serde-any-inner-census/reader-overlap'))
 from rmp_reader_evidence import ReaderEvidence  # noqa: E402
-from census_evidence import own_placements  # noqa: E402
+from census_evidence import copies_registered_row, is_target_disassembly, own_placements  # noqa: E402
 
 
 def sha(data: bytes) -> str:
@@ -304,6 +304,10 @@ def load_occupied_intervals():
             # window claims; none of those packets sources a registry window.
             if isinstance(w.get('instructions'), list):
                 continue
+            # Likewise a bare copy of target bytes (start, end, fde, bytes)
+            # records an observation, not a compared body.
+            if is_target_disassembly(w):
+                continue
             if isinstance(s, str):
                 s = int(s, 16) if s.startswith('0x') else int(s)
             if isinstance(e, str):
@@ -316,6 +320,8 @@ def load_occupied_intervals():
                         and (s, e, w.get('source_body_sha256'), w.get('target_body_sha256')) in shared):
                     continue
                 if repeats_own_window(w, mine.get((s, e)), registered.get((s, e))):
+                    continue
+                if copies_registered_row(w, registered.get((s, e))):
                     continue
                 intervals.append((s, e))
     intervals.sort()
