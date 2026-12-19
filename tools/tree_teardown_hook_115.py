@@ -47,10 +47,16 @@ def _is_null_pointer(value, name):
     """
     if value is None:
         return True
-    if isinstance(value, bool):
-        raise ValueError("%s pointer must not be a bool" % name)
-    if isinstance(value, int):
+    if type(value) is int:
         return value & _MASK64 == 0
+    if isinstance(value, (bool, int, float)):
+        # Bool/float spellings hash-equal a qword, and an int
+        # subclass can override __and__ to spell a non-null
+        # pointer as null (skipping the hook/child walk) or a
+        # null pointer as live (crashing on the hook call).
+        # A qword pointer field holds an exact integer.
+        raise ValueError(
+            "%s pointer must be an exact qword integer" % name)
     return False
 
 
@@ -104,6 +110,11 @@ def destroy_chain(head):
             raise ValueError("cyclic tree: node %r revisited" % node.name)
         seen.add(id(node))
         nxt = node.next  # loaded before hook call and delete
+        # Validate the next/hook spellings before any hook in
+        # this subtree runs, so a refused spelling cannot leave
+        # children already destroyed behind it.
+        _is_null_pointer(nxt, "next")
+        _is_null_pointer(node.hook, "hook")
         # Execution order: child chain, this node's exit, then the
         # successor chain; push in reverse.
         stack.append(("visit", nxt))
