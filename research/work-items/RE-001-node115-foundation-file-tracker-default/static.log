@@ -1,0 +1,49 @@
+ok   node #115 sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ok   complete FDE range 0x57d2200..0x57d25d4 (980 B)
+ok   linear decode covers the range (210 instructions)
+-- entry: spec by reference in rsi, chain byte by reference in rdx, caller Location in rcx
+ok   0x57d2211: mov r12, rcx
+ok   0x57d221d: movzx r13d, byte ptr [rsi + 0x18]
+ok   0x57d2232 calls GOT 0x64e0950 -> 0x1500d20 (regular-file test, registered node115-fp-storage-checkpoint-1500d20)
+ok   0x57d223a: je 0x57d2270
+-- no regular file: default value, build-mode force on both create routes, write only with create
+ok   0x57d2270: movzx eax, byte ptr [rbp]
+ok   0x57d22ae loads the build-mode Once state 0x64f01d8
+ok   0x57d22b4: test r13b, r13b
+ok   0x57d22b7: je 0x57d2303
+ok   0x57d250e calls GOT 0x64df9f0 -> 0x5c87d50 (Once::call)
+ok   0x57d2514: jmp 0x57d22c1
+ok   0x57d254b calls GOT 0x64df9f0 -> 0x5c87d50 (Once::call)
+ok   0x57d2551: jmp 0x57d230b
+ok   both forces pass the Once closure vtable 0x63fe250
+ok   0x57d22d1: call 0x50df110
+ok   writer gets &value and the caller Location
+ok   0x57d22d9: je 0x57d230b
+ok   unwrap message (0x2b B)
+ok   0x57d22f5: mov r8, r12
+ok   0x57d22f8 calls GOT 0x64df6a0 -> 0x1680c30 (core::result::unwrap_failed at the caller Location)
+-- regular file: clone path, direct loader call, Err tag 2
+ok   0x57d223f: je 0x57d237e
+ok   0x57d2392: call 0x57d25e0
+ok   0x57d2397: cmp dword ptr [rsp + 0x88], 2
+ok   0x57d24a6: mov edx, 0x90
+-- load error: one limited diagnostic, then the default value with the error kept
+ok   inner template 0x43dc01: 49-byte piece 'could not load file, using default value. Error: ', then one argument (0xc0)
+ok   Location 0x64b0c00 = file_mod_time_tracker.rs:119:17
+ok   outer argument formatter 0x582a220
+ok   0x57d2424 calls GOT 0x64e0b18 -> 0x150b310 (critical-message report)
+ok   0x582a220 limits the whole message to 10,000 bytes
+ok   0x582a220 appends [...] when the limit is reached
+ok   0x57d2498: mov qword ptr [rbx + 0x78], rcx
+-- both fallbacks: interval 5.0, gate unprimed, stamp at the epoch; no error on the missing route
+ok   0x57d2347: mov qword ptr [rbx + 0x80], 0xf6401a
+ok   0x57d2352: mov dword ptr [rbx + 0x88], 0
+ok   0x57d235c: movabs rax, 0x4014000000000000
+ok   0x57d236a: mov dword ptr [rbx + 0x68], 0
+ok   0x57d2371: mov qword ptr [rbx + 0x78], 0
+ok   0x57d243a: movabs rcx, 0x4014000000000000
+ok   0x57d2448: mov dword ptr [rbx + 0x68], 0
+ok   0x57d2454: mov dword ptr [rbx + 0x88], 0
+ok   0x57d245e: mov qword ptr [rbx + 0x80], 0xf6401a
+ok   0x4014000000000000 is f64 5.0
+ok   0xf6401a is the chrono date 1970-01-01

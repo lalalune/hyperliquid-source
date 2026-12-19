@@ -82,6 +82,44 @@ impl<T> TrackedFile<T> {
         Ok(file)
     }
 
+    /// Load a watcher, or fall back to a default value (#115 0x57d2200, e.g.
+    /// `override_gossip_config.json` from 0x5644c40). Only a regular file
+    /// (0x1500d20) is loaded. Otherwise the default is used, written first
+    /// when `create` is set, and a failed write panics at the caller. A load
+    /// failure keeps the default without writing it. It is reported once,
+    /// limited with its prefix, and kept as the last load error. Both fallbacks
+    /// start at the epoch with the five-second gate unprimed.
+    ///
+    /// # Panics
+    /// When `create` is set, no regular file exists and `write` fails.
+    #[track_caller]
+    pub fn load_or_default(
+        path: String,
+        create: bool,
+        default: impl FnOnce() -> T,
+        load: impl FnOnce(&str) -> anyhow::Result<T>,
+        write: impl FnOnce(&T, &str) -> anyhow::Result<()>,
+        report: impl FnOnce(fmt::Arguments<'_>),
+    ) -> Self {
+        if !crate::daily_liner::is_file(&path) {
+            let value = default();
+            let _ = crate::build_mode::cached_arguments();
+            if create {
+                write(&value, &path).unwrap();
+            }
+            return Self::new(path, value, 5.0).expect("valid config check interval");
+        }
+        let copy = path.clone();
+        Self::load_config(path, load).unwrap_or_else(|error| {
+            // file_mod_time_tracker.rs:119:17, template 0x43dc01.
+            let message = format_args!("could not load file, using default value. Error: {error}");
+            report(format_args!("{}", LimitedDisplay(message)));
+            let mut file = Self::new(copy, default(), 5.0).expect("valid config check interval");
+            file.error = Some(error);
+            file
+        })
+    }
+
     pub fn last_error(&self) -> Option<&anyhow::Error> {
         self.error.as_ref()
     }
