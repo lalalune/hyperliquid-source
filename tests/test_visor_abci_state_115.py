@@ -53,6 +53,22 @@ class VisorAbciStateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.bind(data, self.fdes)
 
+    def test_pinned_tables_read_only_and_exact_shapes(self):
+        for table in (packet.FIELD_OFFSET_INSNS, packet.LENGTH_INSNS,
+                      packet.CALLER_FILL, packet.CALLERS, packet.FREEZE_SOURCE):
+            with self.assertRaises(TypeError):
+                table[0] = 'x'
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(self.data), self.fdes)
+        class Result(dict):
+            pass
+        with self.assertRaises(ValueError):
+            packet.render(Result(self.result))
+        with self.assertRaises(ValueError):
+            packet.location(self.data, {}, True)
+        with self.assertRaises(ValueError):
+            packet.location(self.data, Result(), 0x1000)
+
     def test_field_name_rejected(self):
         # height -> heighT
         self._rejects(self._patch(0x91f97d + 5, b'T'))
@@ -86,6 +102,18 @@ class VisorAbciStateTests(unittest.TestCase):
         # visor_abci_state -> visor_abci_statE
         self._rejects(self._patch(0x4564d0 + 15, b'E'))
 
+
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        class ResultDict(dict): pass
+        class FdesList(list): pass
+        for args in ((bytearray(64), []), (bytes(64), FdesList())):
+            with self.assertRaises(ValueError):
+                packet.bind(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
 
 if __name__ == '__main__':
     unittest.main()
