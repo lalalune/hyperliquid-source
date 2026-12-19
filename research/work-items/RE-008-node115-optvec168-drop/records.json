@@ -1,0 +1,179 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0",
+ "note": "bodies.bin holds harness bodies with every relocation field zeroed; no #115 bytes are copied into it",
+ "records": [
+  {
+   "start": 44645552,
+   "end": 44645764,
+   "start_va": "0x2a93cb0",
+   "label": "core (rustc 1.95.0) drop_in_place of Option<(176-byte head dropped out of line by 0x2ab4880, capacity-niche enum of Vec<168-byte row> with a String at +0x10 and an Option<String> at +0x78, dropped by 0x2abefc0 on unwind)> [layout-equivalent representative] (0x2a93cb0)",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "context": "only caller node-runtime drop_in_place::<S998> 0x2aaf230; twin of the other window (shape b7805f4d02)",
+   "source_symbol": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$optvec168_drop..Inner$GT$$GT$17h352fbed2b55ccec9E",
+   "source_offset": 0,
+   "source_body_sha256": "b7805f4d023772253427fe4c49342093a97175d7cefbe2d954b490378257125b",
+   "target_body_sha256": "823def0dd7b07e3ae18fec2def6fe160ed973d66bdec0f32cbd052d409761c65",
+   "comparison": {
+    "bytes": 212,
+    "raw_equal_bytes": 194,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 192,
+    "equal_non_relocation_bytes": 192,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x17 code _ZN65_$LT$optvec168_drop..Head176$u20$as$u20$core..ops..drop..Drop$GT$4drop17h348e098c75290581E -> 0x2ab4880 (161 B)",
+    "+0x45 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xaa got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xc8 code _ZN4core3ptr41drop_in_place$LT$optvec168_drop..Rows$GT$17hdc8a8c0d22377636E -> 0x2abefc0 (143 B)",
+    "+0xd0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol"
+   ],
+   "relocations": [
+    {
+     "offset": 23,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN65_$LT$optvec168_drop..Head176$u20$as$u20$core..ops..drop..Drop$GT$4drop17h348e098c75290581E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 69,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 170,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 200,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr41drop_in_place$LT$optvec168_drop..Rows$GT$17hdc8a8c0d22377636E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 208,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 46671920,
+   "end": 46672132,
+   "start_va": "0x2c82830",
+   "label": "core (rustc 1.95.0) drop_in_place of Option<(176-byte head dropped out of line by 0x2c9a120, capacity-niche enum of Vec<168-byte row> with a String at +0x10 and an Option<String> at +0x78, dropped by 0x2ca2eb0 on unwind)> [layout-equivalent representative] (0x2c82830)",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "context": "only caller node-runtime drop_in_place::<S998> 0x2c95690; twin of the other window (shape b7805f4d02)",
+   "source_symbol": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$optvec168_drop..Inner$GT$$GT$17h352fbed2b55ccec9E",
+   "source_offset": 0,
+   "source_body_sha256": "b7805f4d023772253427fe4c49342093a97175d7cefbe2d954b490378257125b",
+   "target_body_sha256": "7ce0b9f35e0a2194b537814e01760c79ddb692406ef7dee00e2cc6c858d21b98",
+   "comparison": {
+    "bytes": 212,
+    "raw_equal_bytes": 194,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 192,
+    "equal_non_relocation_bytes": 192,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x17 code _ZN65_$LT$optvec168_drop..Head176$u20$as$u20$core..ops..drop..Drop$GT$4drop17h348e098c75290581E -> 0x2c9a120 (161 B)",
+    "+0x45 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xaa got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xc8 code _ZN4core3ptr41drop_in_place$LT$optvec168_drop..Rows$GT$17hdc8a8c0d22377636E -> 0x2ca2eb0 (143 B)",
+    "+0xd0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol"
+   ],
+   "relocations": [
+    {
+     "offset": 23,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN65_$LT$optvec168_drop..Head176$u20$as$u20$core..ops..drop..Drop$GT$4drop17h348e098c75290581E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 69,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 170,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 200,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr41drop_in_place$LT$optvec168_drop..Rows$GT$17hdc8a8c0d22377636E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 208,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    }
+   ]
+  }
+ ]
+}

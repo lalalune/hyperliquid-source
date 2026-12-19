@@ -1,0 +1,64 @@
+{
+ "objects": "ctx_drop*.rcgu.o",
+ "targets": [
+  {
+   "start": "0x2ab4180",
+   "size": 1290,
+   "symbol": "drop_in_place$LT$ctx_drop..Ctx",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "label": "core (rustc 1.95.0) drop_in_place of a 0x26b0-byte block-building context: db Table, head state, optional BTreeMap, two 0x908-byte values, Arc, L1Map, Bytes holder, archive value, two BuildBlockContext-sized values, Vec, Vec of 192-byte events, BTreeMap, L1Map, VecDeque of events [layout-equivalent representative] (0x2ab4180)",
+   "context": "called from 0x2ac3a80; one of 4 masked twins (shape 3373ed0b9d)"
+  },
+  {
+   "start": "0x2c99a40",
+   "size": 1290,
+   "symbol": "drop_in_place$LT$ctx_drop..Ctx",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "label": "core (rustc 1.95.0) drop_in_place of a 0x26b0-byte block-building context: db Table, head state, optional BTreeMap, two 0x908-byte values, Arc, L1Map, Bytes holder, archive value, two BuildBlockContext-sized values, Vec, Vec of 192-byte events, BTreeMap, L1Map, VecDeque of events [layout-equivalent representative] (0x2c99a40)",
+   "context": "called from 0x2ca6e30 and the drop slot of the vtable at 0x644b690; one of 4 masked twins (shape 3373ed0b9d)"
+  },
+  {
+   "start": "0x2df9560",
+   "size": 1290,
+   "symbol": "drop_in_place$LT$ctx_drop..Ctx",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "label": "core (rustc 1.95.0) drop_in_place of a 0x26b0-byte block-building context: db Table, head state, optional BTreeMap, two 0x908-byte values, Arc, L1Map, Bytes holder, archive value, two BuildBlockContext-sized values, Vec, Vec of 192-byte events, BTreeMap, L1Map, VecDeque of events [layout-equivalent representative] (0x2df9560)",
+   "context": "called from 0x2e02d90; one of 4 masked twins (shape 3373ed0b9d)"
+  },
+  {
+   "start": "0x5a4cad0",
+   "size": 1290,
+   "symbol": "drop_in_place$LT$ctx_drop..Ctx",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "label": "core (rustc 1.95.0) drop_in_place of a 0x26b0-byte block-building context: db Table, head state, optional BTreeMap, two 0x908-byte values, Arc, L1Map, Bytes holder, archive value, two BuildBlockContext-sized values, Vec, Vec of 192-byte events, BTreeMap, L1Map, VecDeque of events [layout-equivalent representative] (0x5a4cad0)",
+   "context": "called from 0x5a52a00 and 0x5a57e10; one of 4 masked twins (shape 3373ed0b9d)"
+  }
+ ],
+ "controls": [
+  {
+   "why": "head state as a one-niche Option",
+   "file": "src/lib.rs",
+   "old": "    pub head: HeadState,\n",
+   "new": "    pub head: Option<Head176>,\n",
+   "min_lost": 4
+  },
+  {
+   "why": "no second consumer of the L1Map trees",
+   "file": "src/lib.rs",
+   "old": "    black_box(consume::<u64, [u64; 7]> as fn(_) -> _);\n    black_box(consume::<u64, [u64; 3]> as fn(_) -> _);\n",
+   "new": "",
+   "min_lost": 4
+  },
+  {
+   "why": "one codegen unit",
+   "file": "Cargo.toml",
+   "old": "codegen-units = 8",
+   "new": "codegen-units = 1",
+   "min_lost": 4
+  }
+ ]
+}

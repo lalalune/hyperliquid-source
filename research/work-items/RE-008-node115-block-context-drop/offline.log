@@ -1,0 +1,226 @@
+target artifacts/node/115/hl-node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ python3 -B research/work-items/RE-008-node115-block-context-drop/verify.py --build
+0x2ab4180 1290 B, non-relocation 1114/1114, 44 relocations: core (rustc 1.95.0) drop_in_place of a 0x26b0-byte block-building context: db Table, head state, optional BTreeMap, two 0x908-byte values, Arc, L1Map, Bytes holder, archive value, two BuildBlockContext-sized values, Vec, Vec of 192-byte events, BTreeMap, L1Map, VecDeque of events [layout-equivalent representative] (0x2ab4180)
+    +0x1f got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x33 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)
+    +0x43 code _ZN59_$LT$ctx_drop..Head176$u20$as$u20$core..ops..drop..Drop$GT$4drop17h360e03a5e9f392aaE -> 0x2ab4880 (161 B)
+    +0x52 code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hcbaaccf418c403e8E -> 0x246e590 (849 B)
+    +0x5e code _ZN58_$LT$ctx_drop..S2312a$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1d088092f4459c40E -> 0x2a9c440 (153 B)
+    +0x6a code _ZN58_$LT$ctx_drop..S2312b$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc8f5a92cab2408eaE -> 0x2a9e050 (153 B)
+    +0x84 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17haeb39f5b9e5626a1E -> slot 0x64e6ec8 RELATIVE 0x457c3f0 (121 B)
+    +0xef got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x127 code _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17he5bde7c56e6e1f45E.llvm.3676478801741632369 -> 0x2446970 (938 B)
+    +0x15a code _ZN58_$LT$ctx_drop..Arch88$u20$as$u20$core..ops..drop..Drop$GT$4drop17h346618dc63353e5dE -> 0x2aa5160 (446 B)
+    +0x166 code _ZN58_$LT$ctx_drop..Bbc944$u20$as$u20$core..ops..drop..Drop$GT$4drop17h436c60d72222b11bE -> 0x2ab9360 (216 B)
+    +0x172 code _ZN58_$LT$ctx_drop..Bbc944$u20$as$u20$core..ops..drop..Drop$GT$4drop17h436c60d72222b11bE -> 0x2ab9360 (216 B)
+    +0x191 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x215 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x221 code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8837e0fb499e282aE -> 0x2478180 (849 B)
+    +0x296 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x2c7 code _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h6a520c27f04306ddE.llvm.3676478801741632369 -> 0x2445350 (938 B)
+    +0x2de code _ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17heb3f6adecb98f95eE -> 0x24f9b00 (452 B)
+    +0x308 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x32f code _ZN59_$LT$ctx_drop..Head176$u20$as$u20$core..ops..drop..Drop$GT$4drop17h360e03a5e9f392aaE -> 0x2ab4880 (161 B)
+    +0x348 code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hcbaaccf418c403e8E -> 0x246e590 (849 B)
+    +0x354 code _ZN58_$LT$ctx_drop..S2312a$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1d088092f4459c40E -> 0x2a9c440 (153 B)
+    +0x35c got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x382 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x38a code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0x3b9 code _ZN58_$LT$ctx_drop..Arch88$u20$as$u20$core..ops..drop..Drop$GT$4drop17h346618dc63353e5dE -> 0x2aa5160 (446 B)
+    +0x3c4 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x3d8 code _ZN58_$LT$ctx_drop..S2312b$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc8f5a92cab2408eaE -> 0x2a9e050 (153 B)
+    +0x3f2 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17haeb39f5b9e5626a1E -> slot 0x64e6ec8 RELATIVE 0x457c3f0 (121 B)
+    +0x3fe code _ZN4core3ptr74drop_in_place$LT$ctx_drop..L1Map$LT$u64$C$$u5b$u64$u3b$$u20$7$u5d$$GT$$GT$17hddebbaf84e2b79b6E -> 0x2aa1e30 (155 B)
+    +0x409 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x40f got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x43e got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x477 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x489 code _ZN4core3ptr82drop_in_place$LT$alloc..collections..vec_deque..VecDeque$LT$ctx_drop..E192$GT$$GT$17h55aa671318beb1f6E -> 0x2a98ea0 (94 B)
+    +0x491 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0x4a0 code _ZN4core3ptr35drop_in_place$LT$ctx_drop..B816$GT$17he2f9e6d1b634c178E -> 0x2ab4130 (80 B)
+    +0x4ac code _ZN58_$LT$ctx_drop..Bbc944$u20$as$u20$core..ops..drop..Drop$GT$4drop17h436c60d72222b11bE -> 0x2ab9360 (216 B)
+    +0x4b8 code _ZN58_$LT$ctx_drop..Bbc944$u20$as$u20$core..ops..drop..Drop$GT$4drop17h436c60d72222b11bE -> 0x2ab9360 (216 B)
+    +0x4d7 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x4e3 code _ZN4core3ptr58drop_in_place$LT$alloc..vec..Vec$LT$ctx_drop..E192$GT$$GT$17h221066c77155a48aE -> 0x2ac6ff0 (270 B)
+    +0x4ef code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8837e0fb499e282aE -> 0x2478180 (849 B)
+    +0x4fb code _ZN4core3ptr74drop_in_place$LT$ctx_drop..L1Map$LT$u64$C$$u5b$u64$u3b$$u20$3$u5d$$GT$$GT$17hbb12795e3cf091e6E -> 0x2ac7f50 (155 B)
+    +0x506 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+0x2c99a40 1290 B, non-relocation 1114/1114, 44 relocations: core (rustc 1.95.0) drop_in_place of a 0x26b0-byte block-building context: db Table, head state, optional BTreeMap, two 0x908-byte values, Arc, L1Map, Bytes holder, archive value, two BuildBlockContext-sized values, Vec, Vec of 192-byte events, BTreeMap, L1Map, VecDeque of events [layout-equivalent representative] (0x2c99a40)
+    +0x1f got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x33 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)
+    +0x43 code _ZN59_$LT$ctx_drop..Head176$u20$as$u20$core..ops..drop..Drop$GT$4drop17h360e03a5e9f392aaE -> 0x2c9a120 (161 B)
+    +0x52 code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hcbaaccf418c403e8E -> 0x246e590 (849 B)
+    +0x5e code _ZN58_$LT$ctx_drop..S2312a$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1d088092f4459c40E -> 0x2c892d0 (153 B)
+    +0x6a code _ZN58_$LT$ctx_drop..S2312b$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc8f5a92cab2408eaE -> 0x2c8b100 (153 B)
+    +0x84 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17haeb39f5b9e5626a1E -> slot 0x64e6ec8 RELATIVE 0x457c3f0 (121 B)
+    +0xef got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x127 code _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17he5bde7c56e6e1f45E.llvm.3676478801741632369 -> 0x2446970 (938 B)
+    +0x15a code _ZN58_$LT$ctx_drop..Arch88$u20$as$u20$core..ops..drop..Drop$GT$4drop17h346618dc63353e5dE -> 0x2c8ff60 (446 B)
+    +0x166 code _ZN58_$LT$ctx_drop..Bbc944$u20$as$u20$core..ops..drop..Drop$GT$4drop17h436c60d72222b11bE -> 0x2c9d020 (216 B)
+    +0x172 code _ZN58_$LT$ctx_drop..Bbc944$u20$as$u20$core..ops..drop..Drop$GT$4drop17h436c60d72222b11bE -> 0x2c9d020 (216 B)
+    +0x191 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x215 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x221 code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8837e0fb499e282aE -> 0x2478180 (849 B)
+    +0x296 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x2c7 code _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h6a520c27f04306ddE.llvm.3676478801741632369 -> 0x2445350 (938 B)
+    +0x2de code _ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17heb3f6adecb98f95eE -> 0x24f9b00 (452 B)
+    +0x308 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x32f code _ZN59_$LT$ctx_drop..Head176$u20$as$u20$core..ops..drop..Drop$GT$4drop17h360e03a5e9f392aaE -> 0x2c9a120 (161 B)
+    +0x348 code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hcbaaccf418c403e8E -> 0x246e590 (849 B)
+    +0x354 code _ZN58_$LT$ctx_drop..S2312a$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1d088092f4459c40E -> 0x2c892d0 (153 B)
+    +0x35c got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x382 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x38a code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0x3b9 code _ZN58_$LT$ctx_drop..Arch88$u20$as$u20$core..ops..drop..Drop$GT$4drop17h346618dc63353e5dE -> 0x2c8ff60 (446 B)
+    +0x3c4 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x3d8 code _ZN58_$LT$ctx_drop..S2312b$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc8f5a92cab2408eaE -> 0x2c8b100 (153 B)
+    +0x3f2 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17haeb39f5b9e5626a1E -> slot 0x64e6ec8 RELATIVE 0x457c3f0 (121 B)
+    +0x3fe code _ZN4core3ptr74drop_in_place$LT$ctx_drop..L1Map$LT$u64$C$$u5b$u64$u3b$$u20$7$u5d$$GT$$GT$17hddebbaf84e2b79b6E -> 0x2c8de40 (155 B)
+    +0x409 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x40f got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x43e got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x477 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x489 code _ZN4core3ptr82drop_in_place$LT$alloc..collections..vec_deque..VecDeque$LT$ctx_drop..E192$GT$$GT$17h55aa671318beb1f6E -> 0x2c86f30 (94 B)
+    +0x491 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0x4a0 code _ZN4core3ptr35drop_in_place$LT$ctx_drop..B816$GT$17he2f9e6d1b634c178E -> 0x2c999f0 (80 B)
+    +0x4ac code _ZN58_$LT$ctx_drop..Bbc944$u20$as$u20$core..ops..drop..Drop$GT$4drop17h436c60d72222b11bE -> 0x2c9d020 (216 B)
+    +0x4b8 code _ZN58_$LT$ctx_drop..Bbc944$u20$as$u20$core..ops..drop..Drop$GT$4drop17h436c60d72222b11bE -> 0x2c9d020 (216 B)
+    +0x4d7 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x4e3 code _ZN4core3ptr58drop_in_place$LT$alloc..vec..Vec$LT$ctx_drop..E192$GT$$GT$17h221066c77155a48aE -> 0x2ca9fa0 (270 B)
+    +0x4ef code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8837e0fb499e282aE -> 0x2478180 (849 B)
+    +0x4fb code _ZN4core3ptr74drop_in_place$LT$ctx_drop..L1Map$LT$u64$C$$u5b$u64$u3b$$u20$3$u5d$$GT$$GT$17hbb12795e3cf091e6E -> 0x2caae50 (155 B)
+    +0x506 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+0x2df9560 1290 B, non-relocation 1114/1114, 44 relocations: core (rustc 1.95.0) drop_in_place of a 0x26b0-byte block-building context: db Table, head state, optional BTreeMap, two 0x908-byte values, Arc, L1Map, Bytes holder, archive value, two BuildBlockContext-sized values, Vec, Vec of 192-byte events, BTreeMap, L1Map, VecDeque of events [layout-equivalent representative] (0x2df9560)
+    +0x1f got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x33 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)
+    +0x43 code _ZN59_$LT$ctx_drop..Head176$u20$as$u20$core..ops..drop..Drop$GT$4drop17h360e03a5e9f392aaE -> 0x2df9c40 (163 B)
+    +0x52 code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hcbaaccf418c403e8E -> 0x246e590 (849 B)
+    +0x5e code _ZN58_$LT$ctx_drop..S2312a$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1d088092f4459c40E -> 0x2ddc850 (153 B)
+    +0x6a code _ZN58_$LT$ctx_drop..S2312b$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc8f5a92cab2408eaE -> 0x2ddea30 (153 B)
+    +0x84 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17haeb39f5b9e5626a1E -> slot 0x64e6ec8 RELATIVE 0x457c3f0 (121 B)
+    +0xef got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x127 code _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17he5bde7c56e6e1f45E.llvm.3676478801741632369 -> 0x2446970 (938 B)
+    +0x15a code _ZN58_$LT$ctx_drop..Arch88$u20$as$u20$core..ops..drop..Drop$GT$4drop17h346618dc63353e5dE -> 0x2de7700 (429 B)
+    +0x166 code _ZN58_$LT$ctx_drop..Bbc944$u20$as$u20$core..ops..drop..Drop$GT$4drop17h436c60d72222b11bE -> 0x2dfc6b0 (216 B)
+    +0x172 code _ZN58_$LT$ctx_drop..Bbc944$u20$as$u20$core..ops..drop..Drop$GT$4drop17h436c60d72222b11bE -> 0x2dfc6b0 (216 B)
+    +0x191 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x215 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x221 code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8837e0fb499e282aE -> 0x2478180 (849 B)
+    +0x296 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x2c7 code _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h6a520c27f04306ddE.llvm.3676478801741632369 -> 0x2445350 (938 B)
+    +0x2de code _ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17heb3f6adecb98f95eE -> 0x24f9b00 (452 B)
+    +0x308 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x32f code _ZN59_$LT$ctx_drop..Head176$u20$as$u20$core..ops..drop..Drop$GT$4drop17h360e03a5e9f392aaE -> 0x2df9c40 (163 B)
+    +0x348 code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hcbaaccf418c403e8E -> 0x246e590 (849 B)
+    +0x354 code _ZN58_$LT$ctx_drop..S2312a$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1d088092f4459c40E -> 0x2ddc850 (153 B)
+    +0x35c got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x382 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x38a code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0x3b9 code _ZN58_$LT$ctx_drop..Arch88$u20$as$u20$core..ops..drop..Drop$GT$4drop17h346618dc63353e5dE -> 0x2de7700 (429 B)
+    +0x3c4 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x3d8 code _ZN58_$LT$ctx_drop..S2312b$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc8f5a92cab2408eaE -> 0x2ddea30 (153 B)
+    +0x3f2 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17haeb39f5b9e5626a1E -> slot 0x64e6ec8 RELATIVE 0x457c3f0 (121 B)
+    +0x3fe code _ZN4core3ptr74drop_in_place$LT$ctx_drop..L1Map$LT$u64$C$$u5b$u64$u3b$$u20$7$u5d$$GT$$GT$17hddebbaf84e2b79b6E -> 0x2de2c50 (155 B)
+    +0x409 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x40f got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x43e got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x477 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x489 code _ZN4core3ptr82drop_in_place$LT$alloc..collections..vec_deque..VecDeque$LT$ctx_drop..E192$GT$$GT$17h55aa671318beb1f6E -> 0x2ddb6f0 (94 B)
+    +0x491 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0x4a0 code _ZN4core3ptr35drop_in_place$LT$ctx_drop..B816$GT$17he2f9e6d1b634c178E -> 0x2df9510 (80 B)
+    +0x4ac code _ZN58_$LT$ctx_drop..Bbc944$u20$as$u20$core..ops..drop..Drop$GT$4drop17h436c60d72222b11bE -> 0x2dfc6b0 (216 B)
+    +0x4b8 code _ZN58_$LT$ctx_drop..Bbc944$u20$as$u20$core..ops..drop..Drop$GT$4drop17h436c60d72222b11bE -> 0x2dfc6b0 (216 B)
+    +0x4d7 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x4e3 code _ZN4core3ptr58drop_in_place$LT$alloc..vec..Vec$LT$ctx_drop..E192$GT$$GT$17h221066c77155a48aE -> 0x2e05300 (270 B)
+    +0x4ef code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8837e0fb499e282aE -> 0x2478180 (849 B)
+    +0x4fb code _ZN4core3ptr74drop_in_place$LT$ctx_drop..L1Map$LT$u64$C$$u5b$u64$u3b$$u20$3$u5d$$GT$$GT$17hbb12795e3cf091e6E -> 0x2e05db0 (155 B)
+    +0x506 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+0x5a4cad0 1290 B, non-relocation 1114/1114, 44 relocations: core (rustc 1.95.0) drop_in_place of a 0x26b0-byte block-building context: db Table, head state, optional BTreeMap, two 0x908-byte values, Arc, L1Map, Bytes holder, archive value, two BuildBlockContext-sized values, Vec, Vec of 192-byte events, BTreeMap, L1Map, VecDeque of events [layout-equivalent representative] (0x5a4cad0)
+    +0x1f got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x33 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)
+    +0x43 code _ZN59_$LT$ctx_drop..Head176$u20$as$u20$core..ops..drop..Drop$GT$4drop17h360e03a5e9f392aaE -> 0x5a4d200 (360 B)
+    +0x52 code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hcbaaccf418c403e8E -> 0x5242a80 (849 B)
+    +0x5e code _ZN58_$LT$ctx_drop..S2312a$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1d088092f4459c40E -> 0x5a3ff60 (153 B)
+    +0x6a code _ZN58_$LT$ctx_drop..S2312b$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc8f5a92cab2408eaE -> 0x5a41be0 (153 B)
+    +0x84 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17haeb39f5b9e5626a1E -> slot 0x64e6ec8 RELATIVE 0x457c3f0 (121 B)
+    +0xef got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x127 code _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17he5bde7c56e6e1f45E.llvm.3676478801741632369 -> 0x51de5a0 (938 B)
+    +0x15a code _ZN58_$LT$ctx_drop..Arch88$u20$as$u20$core..ops..drop..Drop$GT$4drop17h346618dc63353e5dE -> 0x5a44fa0 (446 B)
+    +0x166 code _ZN58_$LT$ctx_drop..Bbc944$u20$as$u20$core..ops..drop..Drop$GT$4drop17h436c60d72222b11bE -> 0x5a50230 (216 B)
+    +0x172 code _ZN58_$LT$ctx_drop..Bbc944$u20$as$u20$core..ops..drop..Drop$GT$4drop17h436c60d72222b11bE -> 0x5a50230 (216 B)
+    +0x191 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x215 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x221 code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8837e0fb499e282aE -> 0x5245880 (849 B)
+    +0x296 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x2c7 code _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h6a520c27f04306ddE.llvm.3676478801741632369 -> 0x51dcbd0 (938 B)
+    +0x2de code _ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17heb3f6adecb98f95eE -> 0x585ee30 (452 B)
+    +0x308 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x32f code _ZN59_$LT$ctx_drop..Head176$u20$as$u20$core..ops..drop..Drop$GT$4drop17h360e03a5e9f392aaE -> 0x5a4d200 (360 B)
+    +0x348 code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hcbaaccf418c403e8E -> 0x5242a80 (849 B)
+    +0x354 code _ZN58_$LT$ctx_drop..S2312a$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1d088092f4459c40E -> 0x5a3ff60 (153 B)
+    +0x35c got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x382 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x38a code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0x3b9 code _ZN58_$LT$ctx_drop..Arch88$u20$as$u20$core..ops..drop..Drop$GT$4drop17h346618dc63353e5dE -> 0x5a44fa0 (446 B)
+    +0x3c4 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x3d8 code _ZN58_$LT$ctx_drop..S2312b$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc8f5a92cab2408eaE -> 0x5a41be0 (153 B)
+    +0x3f2 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17haeb39f5b9e5626a1E -> slot 0x64e6ec8 RELATIVE 0x457c3f0 (121 B)
+    +0x3fe code _ZN4core3ptr74drop_in_place$LT$ctx_drop..L1Map$LT$u64$C$$u5b$u64$u3b$$u20$7$u5d$$GT$$GT$17hddebbaf84e2b79b6E -> 0x5a440f0 (155 B)
+    +0x409 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x40f got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x43e got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x477 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x489 code _ZN4core3ptr82drop_in_place$LT$alloc..collections..vec_deque..VecDeque$LT$ctx_drop..E192$GT$$GT$17h55aa671318beb1f6E -> 0x5a3ecd0 (94 B)
+    +0x491 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0x4a0 code _ZN4core3ptr35drop_in_place$LT$ctx_drop..B816$GT$17he2f9e6d1b634c178E -> 0x5a4ca80 (80 B)
+    +0x4ac code _ZN58_$LT$ctx_drop..Bbc944$u20$as$u20$core..ops..drop..Drop$GT$4drop17h436c60d72222b11bE -> 0x5a50230 (216 B)
+    +0x4b8 code _ZN58_$LT$ctx_drop..Bbc944$u20$as$u20$core..ops..drop..Drop$GT$4drop17h436c60d72222b11bE -> 0x5a50230 (216 B)
+    +0x4d7 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x4e3 code _ZN4core3ptr58drop_in_place$LT$alloc..vec..Vec$LT$ctx_drop..E192$GT$$GT$17h221066c77155a48aE -> 0x5a5a590 (270 B)
+    +0x4ef code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8837e0fb499e282aE -> 0x5245880 (849 B)
+    +0x4fb code _ZN4core3ptr74drop_in_place$LT$ctx_drop..L1Map$LT$u64$C$$u5b$u64$u3b$$u20$3$u5d$$GT$$GT$17hbb12795e3cf091e6E -> 0x5a5b140 (155 B)
+    +0x506 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+PASS 4 windows, 5160 B, 1 distinct bodies, 4456 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
+
+$ python3 -B research/work-items/RE-008-node115-block-context-drop/verify.py --controls
+committed harness: 4/4 windows match
+control: head state as a one-niche Option: 0/4 windows still match; lost: 0x2ab4180 0x2c99a40 0x2df9560 0x5a4cad0
+control: no second consumer of the L1Map trees: 0/4 windows still match; lost: 0x2ab4180 0x2c99a40 0x2df9560 0x5a4cad0
+control: one codegen unit: 0/4 windows still match; lost: 0x2ab4180 0x2c99a40 0x2df9560 0x5a4cad0
+
+$ python3 -B research/work-items/RE-008-node115-block-context-drop/lsda.py
+0x2c99a40 call sites (start, length, landing pad, action), offsets in hex
+  +31..+37 -> +320 action 0
+  +3e..+47 -> +33a action 0
+  +51..+56 -> +335 action 0
+  +5d..+62 -> +3cd action 0
+  +69..+6e -> +3c8 action 0
+  +82..+88 -> +318 action 0
+  +120..+12b -> +495 action 0
+  +14f..+152 -> +3ae action 0
+  +159..+15e -> +3a6 action 0
+  +165..+16a -> +39e action 0
+  +171..+176 -> +396 action 0
+  +1f1..+1f4 -> +413 action 0
+  +220..+225 -> +38e action 0
+  +2c0..+2cb -> +47b action 0
+  +2da..+2e2 -> +360 action 0
+  +32a..+34c -> +35a action 1
+  +353..+358 -> +40d action 1
+  +358..+3b8 -> none action 0
+  +3b8..+3bd -> +3c2 action 1
+  +3d7..+3f6 -> +40d action 1
+  +3fd..+402 -> +407 action 1
+  +46d..+473 -> +475 action 1
+  +485..+48d -> +504 action 1
+  +48d..+49f -> none action 0
+  +49f..+4ff -> +504 action 1
+landing pads reached with action 1 (calls made while unwinding): +35a +3c2 +407 +40d +475 +504
