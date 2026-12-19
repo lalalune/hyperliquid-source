@@ -34,6 +34,12 @@ def _exact(value, mask, name):
     return value & mask
 
 
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
 class NullObjectError(ValueError):
     """Raised when the routine's object pointer is null."""
 
@@ -61,11 +67,20 @@ def acquire(obj, hooks):
     """
     if obj is None:
         raise NullObjectError("instrumented acquire on a null object")
+    # Exact shapes only: a dict subclass lying through get() could
+    # spell the gate fields or the hooks themselves.
+    _exact_dict(obj, "obj")
+    _exact_dict(hooks, "hooks")
     events = []
 
     def emit(name, *args):
-        events.append(name)
         fn = hooks.get(name)
+        if fn is not None and not callable(fn):
+            # A present-but-non-callable hook must not be silently
+            # skipped while the trace still reports the call (the
+            # lock above all).
+            raise ValueError("hook %s is not callable" % name)
+        events.append(name)
         if callable(fn):
             return fn(*args)
         return None
@@ -73,10 +88,18 @@ def acquire(obj, hooks):
     # (1) Opaque prologue, called on every path, return value unused.
     emit("prologue")
     # (2) Global gate for the TLS accessor; its return value is unused.
-    if hooks.get("global_nonzero"):
+    global_nonzero = hooks.get("global_nonzero", False)
+    if type(global_nonzero) is not bool:
+        raise ValueError("global_nonzero must be an exact bool")
+    if global_nonzero:
         emit("tls_getter")
     ctx = obj.get("ctx")
-    gated = bool(obj.get("flag_nonzero")) and ctx is not None
+    flag_nonzero = obj.get("flag_nonzero")
+    if type(flag_nonzero) is not bool:
+        raise ValueError("flag_nonzero must be an exact bool")
+    if flag_nonzero and ctx is not None:
+        _exact_dict(ctx, "ctx")
+    gated = flag_nonzero and ctx is not None
     # Both perf fields are single bytes and the type code lives in
     # r15d, so read each at its native width: 0x100 is the byte 0
     # (not above the limit) and 0x34 + 2**32 is the dword 0x34.
@@ -92,6 +115,14 @@ def acquire(obj, hooks):
                             "context byte") > PERF_BYTE_LIMIT
     observe_allowed = fast
     begin_called = fast or tls_flag
+    # The counter is returned on every path and added to on the
+    # timer path: read it as an exact one-element list holding an
+    # exact qword, before begin/lock, instead of letting a float,
+    # bool or lying list spell the reported total.
+    counter = hooks.get("counter")
+    if type(counter) is not list or len(counter) != 1:
+        raise ValueError("counter must be an exact one-element list")
+    counter_value = _exact(counter[0], MASK64, "counter")
     record = {
         "flag": tls_flag,
         "zero_byte": 0,
@@ -111,8 +142,8 @@ def acquire(obj, hooks):
             second = _exact(emit("now"), MASK64, "timer result")
             elapsed = (second - first) & MASK64
             if tls_flag:
-                hooks["counter"][0] = (
-                    hooks["counter"][0] + elapsed) & MASK64
+                counter_value = (counter_value + elapsed) & MASK64
+                counter[0] = counter_value
             if observe_allowed:
                 emit("observe", ctx, type_code, elapsed)
             guard_dispose = True
@@ -125,5 +156,5 @@ def acquire(obj, hooks):
         "events": events,
         "record_flag": tls_flag,
         "guard_dispose_on_unwind": guard_dispose,
-        "counter": hooks["counter"][0],
+        "counter": counter_value,
     }
