@@ -1,0 +1,512 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "expand",
+      "component": "risk",
+      "start": 71898208,
+      "end": 71899093,
+      "symbol": "outcome_names::outcome::expand",
+      "source_sha256": "8db9b0c3a32b5f36d7fab7ad213b29348b6aa1d89892932f4d8fd549b293c157",
+      "target_body_sha256": "454c6977ed9f5264e08a9061ecdf247acd872529085ce9bd359bc93b44abdc5f",
+      "raw_equal": 817,
+      "non_relocation_equal": 817,
+      "differing_offsets": [
+        29,
+        30,
+        31,
+        32,
+        53,
+        54,
+        55,
+        56,
+        72,
+        73,
+        74,
+        75,
+        123,
+        124,
+        125,
+        126,
+        160,
+        161,
+        162,
+        163,
+        233,
+        234,
+        235,
+        236,
+        296,
+        297,
+        298,
+        299,
+        369,
+        370,
+        371,
+        372,
+        403,
+        404,
+        405,
+        406,
+        513,
+        514,
+        515,
+        516,
+        561,
+        562,
+        563,
+        564,
+        673,
+        674,
+        675,
+        676,
+        740,
+        741,
+        742,
+        743,
+        789,
+        790,
+        791,
+        792,
+        835,
+        836,
+        837,
+        838,
+        873,
+        874,
+        875,
+        876,
+        881,
+        882,
+        883,
+        884
+      ],
+      "callers": [
+        71900180,
+        71900216,
+        71900309,
+        71900358
+      ],
+      "caller_fdes": [
+        [
+          71900128,
+          71900491
+        ],
+        [
+          71900128,
+          71900491
+        ],
+        [
+          71900128,
+          71900491
+        ],
+        [
+          71900128,
+          71900491
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 29,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 53,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 72,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 296,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 369,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 403,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 513,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 561,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 673,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 740,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 789,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 835,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 873,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 881,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 29,
+          "source": "alloc::raw_vec::handle_error",
+          "target": "GOT 64df498 -> RELATIVE 141e264 (FDE start)"
+        },
+        {
+          "offset": 53,
+          "source": "_rjem_malloc",
+          "target": "GOT 64df480 -> RELATIVE 6355830 (FDE start)"
+        },
+        {
+          "offset": 72,
+          "source": "alloc::raw_vec::handle_error",
+          "target": "GOT 64df498 -> RELATIVE 141e264 (FDE start)"
+        },
+        {
+          "offset": 123,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 43bd910..43bd99e"
+        },
+        {
+          "offset": 160,
+          "source": "memcpy",
+          "target": "GOT 64df508 -> GLOB_DAT memcpy"
+        },
+        {
+          "offset": 233,
+          "source": "<core::str::pattern::CharSearcher as core::str::pattern::Searcher>::next_match",
+          "target": "direct call to FDE 43cd290..43cd582"
+        },
+        {
+          "offset": 296,
+          "source": "memcpy",
+          "target": "GOT 64df508 -> GLOB_DAT memcpy"
+        },
+        {
+          "offset": 369,
+          "source": "<core::str::pattern::CharSearcher as core::str::pattern::Searcher>::next_match",
+          "target": "direct call to FDE 43cd290..43cd582"
+        },
+        {
+          "offset": 403,
+          "source": "<outcome_names::m::Map>::get",
+          "target": "direct call to FDE 3cc63e0..3cc653e"
+        },
+        {
+          "offset": 513,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 43bd910..43bd99e"
+        },
+        {
+          "offset": 561,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 43bd910..43bd99e"
+        },
+        {
+          "offset": 673,
+          "source": "memcpy",
+          "target": "GOT 64df508 -> GLOB_DAT memcpy"
+        },
+        {
+          "offset": 740,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 43bd910..43bd99e"
+        },
+        {
+          "offset": 789,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 43bd910..43bd99e"
+        },
+        {
+          "offset": 835,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 43bd910..43bd99e"
+        },
+        {
+          "offset": 873,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 881,
+          "source": "_Unwind_Resume",
+          "target": "PLT stub 63f0a50 -> GOT 64ee178 JUMP_SLOT _Unwind_Resume"
+        }
+      ],
+      "data_hex": {}
+    },
+    {
+      "key": "validate_names",
+      "component": "risk",
+      "start": 71900128,
+      "end": 71900491,
+      "symbol": "outcome_names::outcome::validate_names",
+      "source_sha256": "03dd418f663e9e39ab0d9883aa4de5eb82fb7f99de46263f0123fcaafeccb7fb",
+      "target_body_sha256": "5e8126804de877b8d33fee5b51981f62183656df5c71682d79c567b8dd152f51",
+      "raw_equal": 315,
+      "non_relocation_equal": 315,
+      "differing_offsets": [
+        53,
+        54,
+        55,
+        56,
+        89,
+        90,
+        91,
+        92,
+        109,
+        110,
+        111,
+        112,
+        153,
+        154,
+        155,
+        156,
+        182,
+        183,
+        184,
+        185,
+        212,
+        213,
+        214,
+        215,
+        231,
+        232,
+        233,
+        234,
+        251,
+        252,
+        253,
+        254,
+        289,
+        290,
+        291,
+        292,
+        320,
+        321,
+        322,
+        323,
+        351,
+        352,
+        353,
+        354,
+        359,
+        360,
+        361,
+        362
+      ],
+      "callers": [
+        71887257
+      ],
+      "caller_fdes": [
+        [
+          71886992,
+          71887881
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 109,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 153,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 182,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 212,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 251,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 289,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 320,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 359,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 53,
+          "source": "outcome_names::outcome::expand",
+          "target": "direct call to FDE 4491460..44917d5"
+        },
+        {
+          "offset": 89,
+          "source": "outcome_names::outcome::expand",
+          "target": "direct call to FDE 4491460..44917d5"
+        },
+        {
+          "offset": 109,
+          "source": "data:.rodata",
+          "target": "data:.rodata bytes 'name too long' at 7d26d2 equal"
+        },
+        {
+          "offset": 153,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 182,
+          "source": "outcome_names::outcome::expand",
+          "target": "direct call to FDE 4491460..44917d5"
+        },
+        {
+          "offset": 212,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 231,
+          "source": "outcome_names::outcome::expand",
+          "target": "direct call to FDE 4491460..44917d5"
+        },
+        {
+          "offset": 251,
+          "source": "data:.rodata",
+          "target": "data:.rodata bytes 'side name too long' at 7d26c0 equal"
+        },
+        {
+          "offset": 289,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 320,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 351,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 359,
+          "source": "_Unwind_Resume",
+          "target": "PLT stub 63f0a50 -> GOT 64ee178 JUMP_SLOT _Unwind_Resume"
+        }
+      ],
+      "data_hex": {
+        "109": "6e616d6520746f6f206c6f6e67",
+        "251": "73696465206e616d6520746f6f206c6f6e67"
+      }
+    }
+  ]
+}
