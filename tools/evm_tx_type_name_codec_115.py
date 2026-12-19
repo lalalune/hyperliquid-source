@@ -636,6 +636,7 @@ def recon_envelope(tag, flag, cap, length, fail, names=NAMES, header=None,
     result words, inner calls as (role, value offset)).  `fail` is None,
     'signature' or 'payload'; the keyword arguments only exist to express the
     negative controls."""
+    flag &= 0xFF  # struct-as-map flag is one byte at serializer +0x1b
     out = bytearray()
     grows = []
     calls = []
@@ -671,7 +672,7 @@ def recon_envelope(tag, flag, cap, length, fail, names=NAMES, header=None,
     def done(words):
         return bytes(out), grows, st['len'], words, calls
 
-    byte(header(flag) if header else 0x82 | ((flag ^ 1) << 4))
+    byte(header(flag) if header else (0x82 | ((flag ^ 1) << 4)) & 0xFF)
 
     def signature():
         if flag == 1 or sig_key_always:
