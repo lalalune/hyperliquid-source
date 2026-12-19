@@ -69,6 +69,30 @@ jobs:
           do
             cargo +1.95.0 fetch --locked --manifest-path "$manifest"
           done
+      # Offline rebuilds in other packets used to pass only when an earlier test in the
+      # same job had already downloaded their crates. Sharding broke that, so fetch every
+      # committed lock up front; a stale or unparsable one is reported and skipped.
+      - name: Restore the Cargo registry for offline rebuilds
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+          key: cargo-registry-${{ hashFiles('research/work-items/**/Cargo.lock', 'src/**/Cargo.lock') }}
+          restore-keys: cargo-registry-
+      - name: Fetch every committed Cargo lock for the offline Rust comparisons
+        run: |
+          fetched=0 skipped=0
+          while read -r lock; do
+            dir=$(dirname "$lock")
+            [ -f "$dir/Cargo.toml" ] && grep -q 'source = "registry' "$lock" || continue
+            if cargo +1.95.0 fetch --locked --manifest-path "$dir/Cargo.toml" > /dev/null 2>&1; then
+              fetched=$((fetched + 1))
+            else
+              skipped=$((skipped + 1)); echo "skipped $dir"
+            fi
+          done < <(git ls-files '*Cargo.lock' | grep -v '/vendor/')
+          echo "fetched $fetched locks, skipped $skipped"
       - run: make fde-index
       - name: Run one shard of the suite, or the changed test files of a pull request
         env:
