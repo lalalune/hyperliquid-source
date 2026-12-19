@@ -103,5 +103,38 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+
+from unittest import mock
+
+
+class TruncatedInputRegressionTests(unittest.TestCase):
+    def _bind(self, fdes):
+        refs = {va: t for va, p, l, t in packet.REFERENCES}
+        calls = {packet.LINE: [0x548D9E9, 0x548DBF9], packet.SERIALISE: [0x4E3A8DC],
+                 packet.RECORD: [0x50E600E], packet.TREE_FIELD: [0x537D67B]}
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+                mock.patch.object(packet, 'rip_target', lambda d, va, p, l: refs[va]), \
+                mock.patch.object(packet, 'relative_relocations', lambda d: dict(packet.RELOCATIONS)), \
+                mock.patch.object(packet, 'read_va', lambda d, va, n: packet.STRINGS[va]), \
+                mock.patch.object(packet, 'direct_calls', lambda d, t: calls[t]):
+            return packet.bind(b'xx', fdes)
+
+    def test_bind_validates_reached_fde_records(self):
+        good = [{'start': packet.STEP_B, 'end': packet.STEP_A},
+                {'start': packet.STEP_A, 'end': packet.STEP_A + 0x1000}]
+        self.assertEqual(self._bind(good)['calls'], {'0x548d9e9': '0x548d8c0', '0x548dbf9': '0x548dad0'})
+        self.assertEqual(self._bind(good + [{'start': 0x9000000}])['calls'],
+                         {'0x548d9e9': '0x548d8c0', '0x548dbf9': '0x548dad0'})
+        for bad in ([{'end': 1}] + good,
+                    [{'start': float(packet.STEP_B), 'end': packet.STEP_B + 0x1000}] + good[1:], None):
+            with self.assertRaises(ValueError):
+                self._bind(bad)
+
+    def test_render_rejects_fabricated_values(self):
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
