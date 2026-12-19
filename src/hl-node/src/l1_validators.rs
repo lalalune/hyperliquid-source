@@ -25,17 +25,19 @@ use crate::ledgers::{put, take};
 const TAG_MISSING_EPOCH: u16 = 0x9b;
 
 /// What a snapshot of #115 holds for a validator besides its key and its
-/// signer: the 0x48-byte value has the stakes at `+0x00`, the signer at
-/// `+0x20` ([`Member::signer`]) and the cold address at `+0x34`.
+/// signer. The 0x48-byte value is `ValidatorState` (field names from its
+/// writer `0x276c9d0`): `delegations` at `+0x00`, `hot_user` at `+0x20`
+/// ([`Member::signer`]) and `cold_user` at `+0x34`.
 pub type ValidatorStore = Store<Profile>;
 
 /// The rest of a validator row of a snapshot.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Profile {
-    /// `+0x34`, the second address of a row of `0x36c7b30`: the cold address
-    /// that the bridge contract is told.
+    /// `cold_user`, `+0x34`: the second address of a row of `0x36c7b30`,
+    /// which the bridge contract is told.
     pub cold: Address,
-    /// `+0x00`, the stake of each delegator (0x20-byte rows: address, u64).
+    /// `delegations`, `+0x00`: the stake of each delegator (0x20-byte rows:
+    /// address, u64).
     pub stakes: BTreeMap<Address, u64>,
 }
 
