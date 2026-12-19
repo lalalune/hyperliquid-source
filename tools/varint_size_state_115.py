@@ -47,6 +47,11 @@ def evaluate(image,which,value,count,flag=0):
    return f'O\t{m.load(m.counter,8)}',m.seen
  raise ValueError('step bound')
 def model(value,count):
+ # Value and the size counter are qwords (the counter cell is loaded
+ # and stored 8 bytes wide), so only their low 64 bits participate:
+ # a wide or negative spelling is its low qword, never a wider int.
+ if type(value) is not int or type(count) is not int:raise ValueError('domain')
+ value&=cpu.U64;count&=cpu.U64
  length=1 if value<251 else 3 if value<65536 else 5 if value<1<<32 else 9
  if count==cpu.U64:return f'P\t{count}'
  if count>cpu.U64-length:return f'P\t{count+1}'
