@@ -1,0 +1,28 @@
+$ python3 -B research/work-items/RE-012-i3921-borrow-lend-reply-2f0eeb0/verify.py --rebuild --self-test
+rejected: target digest (target identity)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+rejected: changed constant (one address per symbol, constants and anchors)
+9 negative controls rejected
+0x2f0eeb0..0x2f0f08e 478 B, 459 raw-equal, 20 relocation bytes, borrow_lend_reply
+symbol 0x2eed480 _ZN114_$LT$state..base..L1Map$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h50913ffce40b9f61E
+symbol 0x2f0eeb0 borrow_lend_reply
+symbol 0x369d2c0 _ZN5state6margin7summary17hdc975231d8c67a15E
+symbol 0x64e6498 positions
+constants compared: 2
+PASS: 1 FDEs, 478 B compared, 459 raw-equal, 20 relocation bytes, 0 other differences
+
+# Scratch variants (not part of verify.py): cmpo.py ratio of normalized instruction text, same bin thin-LTO model.
+$ build variants/two-variant-result.rs; cmpo.py <obj> borrow_lend_reply 0x2f0eeb0 0x2f0f08e
+0.609 mine 128 insns, target 128
+$ build variants/declared-ratio-first.rs; cmpo.py <obj> borrow_lend_reply 0x2f0eeb0 0x2f0f08e
+0.969 mine 128 insns, target 128
+$ build variants/eager-then-some.rs; cmpo.py <obj> borrow_lend_reply 0x2f0eeb0 0x2f0f08e
+0.977 mine 128 insns, target 128
+$ build harness/state.rs; cmpo.py <obj> borrow_lend_reply 0x2f0eeb0 0x2f0f08e
+1.000 mine 128 insns, target 128

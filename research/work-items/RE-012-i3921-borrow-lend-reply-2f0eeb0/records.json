@@ -1,0 +1,133 @@
+{
+ "work_item": "RE-012-i3921-borrow-lend-reply-2f0eeb0",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": [
+  [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "--offline",
+   "--locked",
+   "--release",
+   "-j5",
+   "--manifest-path",
+   "research/work-items/RE-010-i3924-json-struct-variant-fields/harness/Cargo.toml"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-O",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=8",
+   "--crate-type=rlib",
+   "research/work-items/RE-012-i3921-borrow-lend-reply-2f0eeb0/harness/state.rs"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-O",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=5",
+   "-C",
+   "lto=thin",
+   "-C",
+   "save-temps",
+   "-C",
+   "link-arg=-Wl,--unresolved-symbols=ignore-all",
+   "--crate-type=bin",
+   "--crate-name=m",
+   "--extern",
+   "tikv_jemallocator",
+   "--extern",
+   "state",
+   "research/work-items/RE-012-i3921-borrow-lend-reply-2f0eeb0/harness/top.rs"
+  ]
+ ],
+ "bodies_sha256": "5942b89d4a6795c560886b5f3b460bb93426b100359c2f59392db82695fd746c",
+ "sources": {
+  "research/work-items/RE-012-i3921-borrow-lend-reply-2f0eeb0/harness/state.rs": "ffd49ce7d10d3cc597faccb28a1d96db036af053efe039bf8851197a59b7c876",
+  "research/work-items/RE-012-i3921-borrow-lend-reply-2f0eeb0/harness/top.rs": "d46260bfa4c908503c07fac1ab2046e6ce3903cd7d34e284774ec202e9449d8b"
+ },
+ "records": [
+  {
+   "start": 49344176,
+   "end": 49344654,
+   "symbol": "borrow_lend_reply",
+   "source_offset": 0,
+   "target_sha256": "d1539bf42f02defc497a5f70f00b855a06b0c24c0c6ca970885f64c64a8e7d54",
+   "source_body_sha256": "5942b89d4a6795c560886b5f3b460bb93426b100359c2f59392db82695fd746c",
+   "relocations": [
+    {
+     "offset": 28,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "positions",
+     "constant": null
+    },
+    {
+     "offset": 51,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5state6margin7summary17hdc975231d8c67a15E",
+     "constant": null
+    },
+    {
+     "offset": 207,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".LCPI8_0",
+     "constant": {
+      "bytes": "00003043000030450000000000000000",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 219,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".LCPI8_1",
+     "constant": {
+      "bytes": "00000000000030430000000000003045",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 439,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN114_$LT$state..base..L1Map$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h50913ffce40b9f61E",
+     "constant": null
+    }
+   ],
+   "destinations": [
+    105800856,
+    57266880,
+    4526608,
+    4522352,
+    49206400
+   ],
+   "comparison": {
+    "bytes": 478,
+    "raw_equal_bytes": 459,
+    "relocation_bytes": 20,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}
