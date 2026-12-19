@@ -1,0 +1,258 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 40587728,
+      "end": 40588424,
+      "source_va": 164528,
+      "source_offset": 0,
+      "symbol": "_ZN4core3ptr493drop_in_place$LT$$LP$u64$C$node115_archive_block..EvmArchiveBlock$LT$node115_archive_block..checked..CheckedBlock$C$node115_archive_block..wire..ReceiptWire$C$node115_archive_block..wire..SystemTxWire$C$node115_archive_block..wire..UniqueMap$LT$alloy_primitives..bits..address..Address$C$node115_archive_block..wire..UniqueMap$LT$node115_archive_block..wire..ReadPrecompileInput$C$node115_archive_block..wire..ReadPrecompileResult$GT$$GT$$C$alloy_primitives..bits..address..Address$GT$$RP$$GT$17h93a2e6899b24be8fE.llvm.12132239270325922694",
+      "copies": 2,
+      "distinct_copy_bodies": 2,
+      "target_body_sha256": "6a7e6842d06451ba5eb2fd994dd0e427139d22bef279c9e20e0555b12619b883",
+      "source_body_sha256": "9f0adb455aa58cc049bc6241f910a94f968ba7760c69efbe58d23761e24d70f7",
+      "relocations": [
+        {
+          "offset": 43,
+          "type": 4,
+          "addend": 5020,
+          "symbol": "_ZN4core3ptr176drop_in_place$LT$alloy_consensus..block..BlockBody$LT$alloy_consensus..transaction..envelope..EthereumTxEnvelope$LT$alloy_consensus..transaction..eip4844..TxEip4844$GT$$GT$$GT$17h3b7cf883ca4d6084E",
+          "source_operand": 163696,
+          "target_operand": 40551120,
+          "target_destination": 40551120,
+          "meaning": "drop BlockBody<EthereumTxEnvelope<TxEip4844>> (row +0x330)"
+        },
+        {
+          "offset": 78,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr61drop_in_place$LT$node115_archive_block..wire..ReceiptWire$GT$17hd019bb3235b5107cE.llvm.12132239270325922694",
+          "source_operand": 165232,
+          "target_operand": 36767040,
+          "target_destination": 36767040,
+          "meaning": "drop ReceiptWire"
+        },
+        {
+          "offset": 118,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "source_operand": 770088,
+          "target_operand": 105772192,
+          "target_destination": 104193584,
+          "meaning": "jemalloc sdallocx through .got 0x64df4a0"
+        },
+        {
+          "offset": 133,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h299bb91de015a315E",
+          "source_operand": 166736,
+          "target_operand": 36863616,
+          "target_destination": 36863616,
+          "meaning": "<Vec<SystemTxWire> as Drop>::drop"
+        },
+        {
+          "offset": 164,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "source_operand": 770088,
+          "target_operand": 105772192,
+          "target_destination": 104193584,
+          "meaning": "jemalloc sdallocx through .got 0x64df4a0"
+        },
+        {
+          "offset": 335,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h996bcdaa396bd248E",
+          "source_operand": 169696,
+          "target_operand": 38277856,
+          "target_destination": 38277856,
+          "meaning": "<btree_map::IntoIter<Address, UniqueMap<..>> as Drop>::drop"
+        },
+        {
+          "offset": 366,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr228drop_in_place$LT$$u5b$$LP$alloy_primitives..bits..address..Address$C$node115_archive_block..wire..UniqueMap$LT$node115_archive_block..wire..ReadPrecompileInput$C$node115_archive_block..wire..ReadPrecompileResult$GT$$RP$$u5d$$GT$17hf687ec186aec11bdE.llvm.15977097456790229983",
+          "source_operand": 170592,
+          "target_operand": 38467408,
+          "target_destination": 38467408,
+          "meaning": "drop [(Address, UniqueMap<ReadPrecompileInput, ReadPrecompileResult>)]"
+        },
+        {
+          "offset": 377,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr228drop_in_place$LT$$u5b$$LP$alloy_primitives..bits..address..Address$C$node115_archive_block..wire..UniqueMap$LT$node115_archive_block..wire..ReadPrecompileInput$C$node115_archive_block..wire..ReadPrecompileResult$GT$$RP$$u5d$$GT$17hf687ec186aec11bdE.llvm.15977097456790229983",
+          "source_operand": 170592,
+          "target_operand": 38467408,
+          "target_destination": 38467408,
+          "meaning": "drop [(Address, UniqueMap<ReadPrecompileInput, ReadPrecompileResult>)]"
+        },
+        {
+          "offset": 421,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "source_operand": 770088,
+          "target_operand": 105772192,
+          "target_destination": 104193584,
+          "meaning": "jemalloc sdallocx through .got 0x64df4a0"
+        },
+        {
+          "offset": 454,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr228drop_in_place$LT$$u5b$$LP$alloy_primitives..bits..address..Address$C$node115_archive_block..wire..UniqueMap$LT$node115_archive_block..wire..ReadPrecompileInput$C$node115_archive_block..wire..ReadPrecompileResult$GT$$RP$$u5d$$GT$17hf687ec186aec11bdE.llvm.15977097456790229983",
+          "source_operand": 170592,
+          "target_operand": 38467408,
+          "target_destination": 38467408,
+          "meaning": "drop [(Address, UniqueMap<ReadPrecompileInput, ReadPrecompileResult>)]"
+        },
+        {
+          "offset": 489,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "source_operand": 770088,
+          "target_operand": 105772192,
+          "target_destination": 104193584,
+          "meaning": "jemalloc sdallocx through .got 0x64df4a0"
+        },
+        {
+          "offset": 497,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "source_operand": 735360,
+          "target_operand": 104794704,
+          "target_destination": 104794704,
+          "meaning": "_Unwind_Resume PLT"
+        },
+        {
+          "offset": 503,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "source_operand": 770168,
+          "target_operand": 105772224,
+          "target_destination": 23596203,
+          "meaning": "core::panicking::panic_in_cleanup through .got 0x64df4c0"
+        },
+        {
+          "offset": 541,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "source_operand": 770088,
+          "target_operand": 105772192,
+          "target_destination": 104193584,
+          "meaning": "jemalloc sdallocx through .got 0x64df4a0"
+        },
+        {
+          "offset": 563,
+          "type": 4,
+          "addend": 5020,
+          "symbol": "_ZN4core3ptr176drop_in_place$LT$alloy_consensus..block..BlockBody$LT$alloy_consensus..transaction..envelope..EthereumTxEnvelope$LT$alloy_consensus..transaction..eip4844..TxEip4844$GT$$GT$$GT$17h3b7cf883ca4d6084E",
+          "source_operand": 163696,
+          "target_operand": 40551120,
+          "target_destination": 40551120,
+          "meaning": "drop BlockBody<EthereumTxEnvelope<TxEip4844>> (row +0x330)"
+        },
+        {
+          "offset": 575,
+          "type": 4,
+          "addend": 7772,
+          "symbol": "_ZN4core3ptr84drop_in_place$LT$alloc..vec..Vec$LT$node115_archive_block..wire..ReceiptWire$GT$$GT$17h69e7e7314ca5bbf1E",
+          "source_operand": 166448,
+          "target_operand": 40579600,
+          "target_destination": 40579600,
+          "meaning": "drop Vec<ReceiptWire>"
+        },
+        {
+          "offset": 583,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "source_operand": 770168,
+          "target_operand": 105772224,
+          "target_destination": 23596203,
+          "meaning": "core::panicking::panic_in_cleanup through .got 0x64df4c0"
+        },
+        {
+          "offset": 605,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr61drop_in_place$LT$node115_archive_block..wire..ReceiptWire$GT$17hd019bb3235b5107cE.llvm.12132239270325922694",
+          "source_operand": 165232,
+          "target_operand": 36767040,
+          "target_destination": 36767040,
+          "meaning": "drop ReceiptWire"
+        },
+        {
+          "offset": 645,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "source_operand": 770088,
+          "target_operand": 105772192,
+          "target_destination": 104193584,
+          "meaning": "jemalloc sdallocx through .got 0x64df4a0"
+        },
+        {
+          "offset": 657,
+          "type": 4,
+          "addend": 7964,
+          "symbol": "_ZN4core3ptr85drop_in_place$LT$alloc..vec..Vec$LT$node115_archive_block..wire..SystemTxWire$GT$$GT$17h1ec058cd1df3e05fE",
+          "source_operand": 166640,
+          "target_operand": 40590240,
+          "target_destination": 40590240,
+          "meaning": "drop Vec<SystemTxWire>"
+        },
+        {
+          "offset": 672,
+          "type": 4,
+          "addend": 5484,
+          "symbol": "_ZN4core3ptr256drop_in_place$LT$node115_archive_block..wire..UniqueMap$LT$alloy_primitives..bits..address..Address$C$node115_archive_block..wire..UniqueMap$LT$node115_archive_block..wire..ReadPrecompileInput$C$node115_archive_block..wire..ReadPrecompileResult$GT$$GT$$GT$17ha3587a9f8d7a6eb7E",
+          "source_operand": 164160,
+          "target_operand": 40555760,
+          "target_destination": 40555760,
+          "meaning": "drop UniqueMap<Address, UniqueMap<..>> (L1Map)"
+        },
+        {
+          "offset": 680,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "source_operand": 735360,
+          "target_operand": 104794704,
+          "target_destination": 104794704,
+          "meaning": "_Unwind_Resume PLT"
+        },
+        {
+          "offset": 686,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "source_operand": 770168,
+          "target_operand": 105772224,
+          "target_destination": 23596203,
+          "meaning": "core::panicking::panic_in_cleanup through .got 0x64df4c0"
+        },
+        {
+          "offset": 692,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "source_operand": 770168,
+          "target_operand": 105772224,
+          "target_destination": 23596203,
+          "meaning": "core::panicking::panic_in_cleanup through .got 0x64df4c0"
+        }
+      ]
+    }
+  ]
+}
