@@ -86,6 +86,38 @@ class FourSlotExchange(unittest.TestCase):
                 self.assertEqual(status, 0)
                 self.assertEqual(original, [bytes([i]) * 32 for i in range(n)])
 
+    def test_exact_shapes(self):
+        # Subclass/truthiness spellings refuse; plain shapes pass.
+        class LyingList(list):
+            pass
+
+        class LyingBytes(bytes):
+            pass
+
+        class LyingDict(dict):
+            pass
+
+        for bad in (LyingList([1, 2, 3, 4]), 'abcd', {'a': 1},
+                    iter([1, 2, 3, 4]), (1, 2, 3, 4)):
+            with self.assertRaises(ValueError):
+                bind.model(bad)
+        with self.assertRaises(ValueError):
+            bind.decode(LyingBytes(self.body))
+        with self.assertRaises(ValueError):
+            bind.check_relocation(
+                bytes.fromhex(
+                    self.record['relative_relocations'][0]['bytes_hex']),
+                True)
+        section = {'address': bind.START - 100, 'offset': 0, 'size': 100}
+        for bad_section in (LyingDict(section), {'address': 0},
+                            dict(section, size=True),
+                            dict(section, offset=-1)):
+            with self.assertRaises(ValueError):
+                bind.scan_rel32(bytes(100), bad_section)
+        for bad_auth in ('false', 0, 1, None):
+            with self.assertRaises(ValueError):
+                bind.inspect(b'', authenticate=bad_auth)
+
     def test_readme_counts_match_records(self):
         text = (PACKET / 'README.md').read_text()
         line = re.search(r'\*\*(\d+) instructions; (\d+) callees; (\d+) direct rel32 candidates; (\d+) relative relocations\*\*', text)
