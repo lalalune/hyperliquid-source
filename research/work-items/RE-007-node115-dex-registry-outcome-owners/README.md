@@ -1,4 +1,4 @@
-# RE-007 #3920 · Outcome-deployment windows registered as `dex-registry`: 45 move to their type owners
+# RE-007 #3920 · Outcome-deployment windows registered as `dex-registry`: 64 move to their owners
 
 Component `dex-registry` (lead), Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `2aea4c2465`.
@@ -26,13 +26,16 @@ For each such window the type is read from the binary:
 - **F**: the window's field-key strings (lea plus length) equal, as a set, the first n entries of a `FIELDS`
   slice. The type-name string loaded nearest to a load of that slice (`deserialize_struct(name, FIELDS, ..)`) is
   the struct.
+- **C** (rows V and F leave open): the direct callers (rel32 `call`/`jmp`) that lie in registered first-party
+  windows without a dependency tag all belong to one component; iterated to a fixpoint over the open rows, so a
+  helper called only by another open row takes that row's decision.
 
 A load counts only when the count n appears as a `mov` immediate within 64 bytes, so a longer slice that starts
 with the same names is not taken. A name counts only when it is a type in `type-owners.tsv`; the window moves only
 when exactly one name results, and its owner is that table's owner. Labels lose the `l1/dex_registry` /
 `dex-registry` prefix and the invented type name, and gain the owner and the binary type name.
 
-## Observations: moved (45 windows, 40,835 B)
+## Observations: moved by type name (45 windows, 40,835 B)
 
 | Type (binary string) | Owner | type-owners basis | Method | Windows | Bytes | Starts |
 | --- | --- | --- | --- | ---: | ---: | --- |
@@ -49,39 +52,63 @@ when exactly one name results, and its owner is that table's owner. Labels lose 
 string (`Bole...`). `UnvalidatedTemplateInstance` has basis `split` in the table (expecting windows `exchange`,
 decoders `action-wire`); the table's owner is `exchange`, and this packet uses it.
 
-Ids, extents, sources and evidence are unchanged; only `component` and `label` change. No window is newly
-registered or newly matched. `verify.py --apply` made the shard edits.
+## Observations: decided by callers (19 moved, 10,007 B; 1 kept)
 
-## Unresolved: stay `dex-registry` (41 windows, 20,094 B)
+| Start | Bytes | Owner | Label before | Direct callers (registered component at pin) |
+| --- | ---: | --- | --- | --- |
+| `0x1864ff0` | 220 | exchange | OutcomeSpec MessagePack visit_seq over bin bytes, SeqDeserializer<Copi | 0x1c441c0:exchange |
+| `0x2272770` | 1,180 | action-wire | RegisterQuestion owned MessagePack vector of name-description pairs (0 | 0x29090a0:action-wire |
+| `0x22755b0` | 1,152 | action-wire | RegisterQuestion fallible MessagePack vector of name-description pairs | 0x2909480:action-wire |
+| `0x22e6f10` | 163 | action-wire | MessagePack encoder of a two-string tuple struct in outcome specs (0x2 | 0x28ff740:action-wire |
+| `0x22e6fc0` | 156 | action-wire | MessagePack encoder of a two-string tuple struct in outcome specs (0x2 | 0x28ffab0:action-wire |
+| `0x28ffcd0` | 365 | action-wire | dex-registry struct serialize OutcomeMetaDetails (0x28ffcd0) | 0x255f1c0:foundation/vendored-crates, 0x29032d0:action-wire |
+| `0x28ffe40` | 497 | action-wire | dex-registry struct serialize OutcomeMetaDetails (0x28ffe40) | 0x2522fd0:action-wire/vendored-crates, 0x2904810:action-wire |
+| `0x2908b30` | 812 | action-wire | OutcomeArgs MessagePack encoder (0x2908b30) | 0x21f5cd0:foundation/vendored-crates, 0x2901c80:action-wire |
+| `0x29090a0` | 983 | action-wire | RegisterQuestion MessagePack encoder (0x29090a0) | 0x2901c80:action-wire |
+| `0x2f10ab0` | 365 | action-wire | dex-registry struct serialize OutcomeMetaDetails (0x2f10ab0) | 0x2eac3b0:foundation/vendored-crates, 0x2f10d70:action-wire |
+| `0x2f16880` | 381 | info-api | dex-registry struct serialize QuestionMetaApi (0x2f16880) | 0x2ef7df0:info-api |
+| `0x2f16a00` | 378 | info-api | OutcomeMeta JSON encoder (0x2f16a00) | 0x2efecb0:info-api |
+| `0x2f170f0` | 284 | info-api | dex-registry struct serialize OutcomeDeployerLimits (0x2f170f0) | 0x2efd690:info-api |
+| `0x3675b90` | 156 | action-wire | MessagePack encoder of a two-string tuple struct in outcome specs (0x3 | 0x44b81c0:action-wire |
+| `0x3675c30` | 163 | action-wire | MessagePack encoder of a two-string tuple struct in outcome specs (0x3 | 0x44b83e0:action-wire |
+| `0x44b8750` | 497 | action-wire | dex-registry struct serialize OutcomeMetaDetails (0x44b8750) | 0x44bb100:action-wire, 0x4624cc0:action-wire/vendored-crates |
+| `0x44be0a0` | 460 | action-wire | Outcome template role pretty JSON writer (0x44be0a0) | 0x44b9c50:action-wire |
+| `0x44bf4c0` | 812 | action-wire | OutcomeArgs MessagePack encoder (0x44bf4c0) | 0x4127f30:foundation/vendored-crates, 0x44ba320:action-wire |
+| `0x44bfa30` | 983 | action-wire | RegisterQuestion MessagePack encoder (0x44bfa30) | 0x44ba320:action-wire |
+| `0x5274280` | 1,651 | dex-registry | Outcome permission association MessagePack sequence loop (0x5274280) | 0x53638e0:dex-registry |
 
-| Evidence | Bytes | Starts |
+`0x2272770`'s only caller `0x29090a0` is itself an open row here and is decided `action-wire` by its caller `0x2901c80`.
+The three `info-api` rows are serialize-only (no `FIELDS` slice) and called only by `info-api` windows.
+
+In all: action-wire 41 (37,527 B), exchange 20 (12,272 B), info-api 3 (1,043 B). 2 of the moved windows (2,332 B) keep their `vendored-crates` dependency tag
+and were not first-party credit before or after. Ids, extents, sources and evidence are unchanged; only `component`
+and `label` change. No window is newly registered or newly matched. `verify.py --apply` made the shard edits, and
+every move is appended to RE-001 `moved-windows.tsv` so packets built before it replay the old owners.
+
+## Unresolved: stay `dex-registry` (21 windows, 8,436 B)
+
+| Evidence | Bytes | Starts (callers) |
 | --- | ---: | --- |
-| (no slice and fewer than two field keys) | 9,545 | `0x1864ff0`, `0x2272770`, `0x22755b0`, `0x22e6f10`, `0x22e6fc0`, `0x2908b30`, `0x29090a0`, `0x2f17210`, `0x2f173b0`, `0x3675b90`, `0x3675c30`, `0x44bf4c0`, `0x44bfa30`, `0x50bc720`, `0x5274280` |
-| VARIANTS 0x643ff78 x3 [standaloneOutcome, question, questionOutcome] | 1,228 | `0x2889450`, `0x2889660`, `0x2889880` |
-| FIELDS 0x6440760,0x648c1d0,0x64a1358 = {details, nameAndDescription, outcome, settleFraction} | 1,724 | `0x28ffcd0`, `0x28ffe40`, `0x2f10ab0`, `0x44b8750` |
-| FIELDS 0x6440900,0x6440860,0x648c370,0x648c2d0,0x64a1458 = {id, keywordToValue} | 1,714 | `0x29098c0`, `0x2909c40`, `0x2f129d0`, `0x44c0250` |
-| FIELDS none = {amount, choice, id} | 326 | `0x2ed83c0` |
-| FIELDS none = {description, id, name, role} | 362 | `0x2ee2640` |
-| FIELDS none = {description, fallbackOutcome, name, question, settledNamedOutcomes} | 408 | `0x2f164a0` |
-| FIELDS none = {description, fallbackOutcome, name, namedOutcomes, question} | 381 | `0x2f16880` |
-| FIELDS none = {deployers, feeScale, outcomes, questions} | 378 | `0x2f16a00` |
-| FIELDS none = {deployerFeeScale, description, name, outcome, quoteToken, sideSpecs, venue} | 1,028 | `0x2f16b80`, `0x2f16d90` |
-| FIELDS none = {description, name, question} | 326 | `0x2f16fa0` |
-| FIELDS none = {nActiveOutcomesRemaining, nDailyOutcomesRemaining} | 284 | `0x2f170f0` |
-| VARIANTS 0x648b1b8 x3 [standaloneOutcome, question, questionOutcome] | 1,228 | `0x445c430`, `0x445c640`, `0x445c860` |
-| FIELDS none = {parent, question, questionOutcome, sideNames, standaloneOutcome} | 460 | `0x44be0a0` |
-| VARIANTS 0x64a10f0 x3 [standaloneOutcome, question, questionOutcome] | 702 | `0x50b98d0`, `0x50b9af0` |
+| VARIANTS 0x643ff78 x3 [standaloneOutcome, question, questionOutcome] | 1,228 | `0x2889450` (0x1face60:foundation/vendored-crates), `0x2889660` (0x19ffad0:foundation/vendored-crates, 0x1faf200:foundation/vendored-crates), `0x2889880` (0x19ffad0:foundation/vendored-crates) |
+| FIELDS 0x6440900,0x6440860,0x648c370,0x648c2d0,0x64a1458 = {id, keywordToValue} | 1,714 | `0x29098c0` (0x2542000:foundation/vendored-crates, 0x2945630:action-wire/vendored-crates), `0x2909c40` (0x258b960:foundation/vendored-crates, 0x25b89f0:foundation/vendored-crates), `0x2f129d0` (0x2ead6c0:foundation/vendored-crates, 0x2ec1510:foundation/vendored-crates), `0x44c0250` (0x45015e0:action-wire/vendored-crates, 0x4624990:foundation/vendored-crates) |
+| FIELDS none = {amount, choice, id} | 326 | `0x2ed83c0` (0x2eafb90:foundation/vendored-crates) |
+| FIELDS none = {description, id, name, role} | 362 | `0x2ee2640` (0x2eb5000:foundation/vendored-crates) |
+| FIELDS none = {description, fallbackOutcome, name, question, settledNamedOutcomes} | 408 | `0x2f164a0` (no direct caller) |
+| FIELDS none = {deployerFeeScale, description, name, outcome, quoteToken, sideSpecs, venue} | 1,028 | `0x2f16b80` (no direct caller), `0x2f16d90` (0x2ebdad0:foundation/vendored-crates) |
+| FIELDS none = {description, name, question} | 326 | `0x2f16fa0` (no direct caller) |
+| (no slice, fewer than two field keys) | 1,114 | `0x2f17210` (no direct caller), `0x2f173b0` (no direct caller), `0x50bc720` (no direct caller) |
+| VARIANTS 0x648b1b8 x3 [standaloneOutcome, question, questionOutcome] | 1,228 | `0x445c430` (0x3944650:foundation/vendored-crates), `0x445c640` (0x3065840:foundation/vendored-crates, 0x3941420:foundation/vendored-crates), `0x445c860` (0x3065840:foundation/vendored-crates) |
+| VARIANTS 0x64a10f0 x3 [standaloneOutcome, question, questionOutcome] | 702 | `0x50b98d0` (0x4bb7ac0:foundation/vendored-crates, 0x5685e90:foundation/vendored-crates), `0x50b9af0` (0x4bb7ac0:foundation/vendored-crates) |
 
-These are outcome and question code too (field names `outcome`, `question`, `namedOutcomes`, `settleFraction`),
-so their `dex-registry` owner is doubtful, but this packet has no binary type name for them. `FIELDS none` means no
-slice holds exactly those names (a serialize-only type). The two-field `{id, keywordToValue}` slice `0x6440900`,
-the four-field slice `0x6440760` (`outcome`, `settleFraction`, ...) and the three-variant slices have no load with
-the count next to a name. Next step: decide them by callers.
+These are outcome and question code too, so their `dex-registry` owner is doubtful, but no binary type name or
+single first-party caller component decides them: their callers are dependency-tagged generic serde code or not
+registered. Next step: follow the callers' callers.
 
 ## Limits
 
-- The name is the nearest type-name load to the slice load; a derive could in principle load an unrelated name
-  nearer.
-- Owners come from `type-owners.tsv` (input, not re-derived here).
+- The name is the nearest type-name load to the slice load; a derive could in principle load an unrelated name nearer.
+- Rule C sees direct calls only; vtable and function-pointer uses are not followed, and a caller outside every
+  registered window is ignored.
+- Owners of names come from `type-owners.tsv` (input, not re-derived here).
 - RE-001 owners.tsv.gz still records `registered-claim` / `dex-registry` for these rows; that file is regenerated
   by its own packet.

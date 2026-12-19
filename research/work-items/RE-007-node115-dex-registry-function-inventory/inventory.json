@@ -4,11 +4,11 @@
   "classes": {
    "callers (other components)": [
     308,
-    833970
+    835181
    ],
    "dependency": [
-    22,
-    23426
+    21,
+    22149
    ],
    "registered:abci": [
     2,
@@ -23,24 +23,24 @@
     260
    ],
    "registered:action-wire": [
-    35,
-    47989
+    48,
+    54401
    ],
    "registered:action-wire/dependency": [
-    1,
-    4234
+    3,
+    6566
    ],
    "registered:assets": [
     6,
     5624
    ],
    "registered:dex-registry": [
-    596,
-    657940
+    579,
+    650265
    ],
    "registered:dex-registry/dependency": [
-    120,
-    68669
+    118,
+    66337
    ],
    "registered:exchange": [
     24,
@@ -59,12 +59,16 @@
     37263
    ],
    "registered:info-api": [
-    7,
-    5066
+    10,
+    6109
    ],
    "registered:info-api/dependency": [
     3,
     1309
+   ],
+   "registered:l1-shared": [
+    1,
+    66
    ],
    "registered:orderbook": [
     17,
@@ -87,12 +91,12 @@
     34671
    ]
   },
-  "registered_first_party": 596,
+  "registered_first_party": 579,
   "open_registry": 4,
   "undecided": 0,
   "total_function_windows": [
-   600,
-   600
+   583,
+   583
   ]
  },
  "rows": [
@@ -214,13 +218,6 @@
    "decision": "registered:action-wire",
    "why": "Deserialize for SetSubDeployerInput",
    "owners": "lead:type-unsettled"
-  },
-  {
-   "start": 25579504,
-   "end": 25579724,
-   "decision": "registered:dex-registry",
-   "why": "OutcomeSpec MessagePack visit_seq over bin bytes, SeqDeserializer<Copied<Iter<u8",
-   "owners": "proved:own-type"
   },
   {
    "start": 25579728,
@@ -645,15 +642,15 @@
   {
    "start": 36120432,
    "end": 36121612,
-   "decision": "registered:dex-registry/dependency",
-   "why": "RegisterQuestion owned MessagePack vector of name-description pairs (0x2272770)",
+   "decision": "registered:action-wire/dependency",
+   "why": "action-wire RegisterQuestion owned MessagePack vector of name-description pairs ",
    "owners": "lead:library-location"
   },
   {
    "start": 36132272,
    "end": 36133424,
-   "decision": "registered:dex-registry/dependency",
-   "why": "RegisterQuestion fallible MessagePack vector of name-description pairs (0x22755b",
+   "decision": "registered:action-wire/dependency",
+   "why": "action-wire RegisterQuestion fallible MessagePack vector of name-description pai",
    "owners": "lead:library-location"
   },
   {
@@ -827,15 +824,15 @@
   {
    "start": 36597520,
    "end": 36597683,
-   "decision": "registered:dex-registry",
-   "why": "MessagePack encoder of a two-string tuple struct in outcome specs (0x22e6f10)",
+   "decision": "registered:action-wire",
+   "why": "action-wire MessagePack encoder of a two-string tuple struct in outcome specs (0",
    "owners": "lead:registered-claim"
   },
   {
    "start": 36597696,
    "end": 36597852,
-   "decision": "registered:dex-registry",
-   "why": "MessagePack encoder of a two-string tuple struct in outcome specs (0x22e6fc0)",
+   "decision": "registered:action-wire",
+   "why": "action-wire MessagePack encoder of a two-string tuple struct in outcome specs (0",
    "owners": "lead:registered-claim"
   },
   {
@@ -1828,15 +1825,15 @@
   {
    "start": 42990800,
    "end": 42991165,
-   "decision": "registered:dex-registry",
-   "why": "dex-registry struct serialize OutcomeMetaDetails (0x28ffcd0)",
+   "decision": "registered:action-wire",
+   "why": "action-wire struct serialize OutcomeMetaDetails (0x28ffcd0)",
    "owners": "lead:registered-claim"
   },
   {
    "start": 42991168,
    "end": 42991665,
-   "decision": "registered:dex-registry",
-   "why": "dex-registry struct serialize OutcomeMetaDetails (0x28ffe40)",
+   "decision": "registered:action-wire",
+   "why": "action-wire struct serialize OutcomeMetaDetails (0x28ffe40)",
    "owners": "lead:registered-claim"
   },
   {
@@ -1884,8 +1881,8 @@
   {
    "start": 43027248,
    "end": 43028060,
-   "decision": "registered:dex-registry",
-   "why": "OutcomeArgs MessagePack encoder (0x2908b30)",
+   "decision": "registered:action-wire",
+   "why": "action-wire OutcomeArgs MessagePack encoder (0x2908b30)",
    "owners": "lead:registered-claim"
   },
   {
@@ -1898,8 +1895,8 @@
   {
    "start": 43028640,
    "end": 43029623,
-   "decision": "registered:dex-registry",
-   "why": "RegisterQuestion MessagePack encoder (0x29090a0)",
+   "decision": "registered:action-wire",
+   "why": "action-wire RegisterQuestion MessagePack encoder (0x29090a0)",
    "owners": "lead:registered-claim"
   },
   {
@@ -3228,8 +3225,8 @@
   {
    "start": 49045360,
    "end": 49046637,
-   "decision": "dependency",
-   "why": "first-party code above generic callers: dex-registry",
+   "decision": "callers:info-api",
+   "why": "callers 0x2f164a0 0x2f16880 0x2f19950",
    "owners": "lead:library-location"
   },
   {
@@ -3305,8 +3302,8 @@
   {
    "start": 49351344,
    "end": 49351709,
-   "decision": "registered:dex-registry",
-   "why": "dex-registry struct serialize OutcomeMetaDetails (0x2f10ab0)",
+   "decision": "registered:action-wire",
+   "why": "action-wire struct serialize OutcomeMetaDetails (0x2f10ab0)",
    "owners": "lead:registered-claim"
   },
   {
@@ -3382,15 +3379,15 @@
   {
    "start": 49375360,
    "end": 49375741,
-   "decision": "registered:dex-registry",
-   "why": "dex-registry struct serialize QuestionMetaApi (0x2f16880)",
+   "decision": "registered:info-api",
+   "why": "info-api struct serialize QuestionMetaApi (0x2f16880)",
    "owners": "lead:registered-claim"
   },
   {
    "start": 49375744,
    "end": 49376122,
-   "decision": "registered:dex-registry",
-   "why": "OutcomeMeta JSON encoder (0x2f16a00)",
+   "decision": "registered:info-api",
+   "why": "info-api OutcomeMeta JSON encoder (0x2f16a00)",
    "owners": "lead:registered-claim"
   },
   {
@@ -3417,8 +3414,8 @@
   {
    "start": 49377520,
    "end": 49377804,
-   "decision": "registered:dex-registry",
-   "why": "dex-registry struct serialize OutcomeDeployerLimits (0x2f170f0)",
+   "decision": "registered:info-api",
+   "why": "info-api struct serialize OutcomeDeployerLimits (0x2f170f0)",
    "owners": "lead:registered-claim"
   },
   {
@@ -3732,15 +3729,15 @@
   {
    "start": 57105296,
    "end": 57105452,
-   "decision": "registered:dex-registry",
-   "why": "MessagePack encoder of a two-string tuple struct in outcome specs (0x3675b90)",
+   "decision": "registered:action-wire",
+   "why": "action-wire MessagePack encoder of a two-string tuple struct in outcome specs (0",
    "owners": "lead:registered-claim"
   },
   {
    "start": 57105456,
    "end": 57105619,
-   "decision": "registered:dex-registry",
-   "why": "MessagePack encoder of a two-string tuple struct in outcome specs (0x3675c30)",
+   "decision": "registered:action-wire",
+   "why": "action-wire MessagePack encoder of a two-string tuple struct in outcome specs (0",
    "owners": "lead:registered-claim"
   },
   {
@@ -4453,8 +4450,8 @@
   {
    "start": 69316944,
    "end": 69317010,
-   "decision": "callers:exchange",
-   "why": "callers 0x2c57090 0x3c48b40 0x55cbcc0 0x55cc610",
+   "decision": "registered:l1-shared",
+   "why": "TokenSpec first_token_name (0x421b150), USDC with jemalloc",
    "owners": "unknown:none"
   },
   {
@@ -5076,8 +5073,8 @@
   {
    "start": 72058704,
    "end": 72059201,
-   "decision": "registered:dex-registry",
-   "why": "dex-registry struct serialize OutcomeMetaDetails (0x44b8750)",
+   "decision": "registered:action-wire",
+   "why": "action-wire struct serialize OutcomeMetaDetails (0x44b8750)",
    "owners": "lead:registered-claim"
   },
   {
@@ -5090,8 +5087,8 @@
   {
    "start": 72081568,
    "end": 72082028,
-   "decision": "registered:dex-registry",
-   "why": "Outcome template role pretty JSON writer (0x44be0a0)",
+   "decision": "registered:action-wire",
+   "why": "action-wire Outcome template role pretty JSON writer (0x44be0a0)",
    "owners": "lead:library-location"
   },
   {
@@ -5111,8 +5108,8 @@
   {
    "start": 72086720,
    "end": 72087532,
-   "decision": "registered:dex-registry",
-   "why": "OutcomeArgs MessagePack encoder (0x44bf4c0)",
+   "decision": "registered:action-wire",
+   "why": "action-wire OutcomeArgs MessagePack encoder (0x44bf4c0)",
    "owners": "lead:registered-claim"
   },
   {
@@ -5125,8 +5122,8 @@
   {
    "start": 72088112,
    "end": 72089095,
-   "decision": "registered:dex-registry",
-   "why": "RegisterQuestion MessagePack encoder (0x44bfa30)",
+   "decision": "registered:action-wire",
+   "why": "action-wire RegisterQuestion MessagePack encoder (0x44bfa30)",
    "owners": "lead:registered-claim"
   },
   {

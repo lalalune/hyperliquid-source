@@ -7,13 +7,16 @@
    "start": 25579504,
    "end": 25579724,
    "label": "OutcomeSpec MessagePack visit_seq over bin bytes, SeqDeserializer<Copied<Iter<u8>>> (0x1864ff0)",
-   "method": null,
-   "evidence": "",
+   "method": "C",
+   "evidence": "callers 0x1c441c0:exchange",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved"
+   "owner": "exchange",
+   "decision": "move",
+   "callers": [
+    "0x1c441c0:exchange"
+   ]
   },
   {
    "id": "node115-dex-named-outcomes-2272770",
@@ -21,13 +24,16 @@
    "start": 36120432,
    "end": 36121612,
    "label": "RegisterQuestion owned MessagePack vector of name-description pairs (0x2272770)",
-   "method": null,
-   "evidence": "",
+   "method": "C",
+   "evidence": "callers 0x29090a0:action-wire",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved"
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x29090a0:action-wire"
+   ]
   },
   {
    "id": "node115-dex-named-outcomes-22755b0",
@@ -35,13 +41,16 @@
    "start": 36132272,
    "end": 36133424,
    "label": "RegisterQuestion fallible MessagePack vector of name-description pairs (0x22755b0)",
-   "method": null,
-   "evidence": "",
+   "method": "C",
+   "evidence": "callers 0x2909480:action-wire",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved"
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x2909480:action-wire"
+   ]
   },
   {
    "id": "node115-fp-i3920-string-pair-22e6f10",
@@ -49,13 +58,16 @@
    "start": 36597520,
    "end": 36597683,
    "label": "MessagePack encoder of a two-string tuple struct in outcome specs (0x22e6f10)",
-   "method": null,
-   "evidence": "",
+   "method": "C",
+   "evidence": "callers 0x28ff740:action-wire",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved"
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x28ff740:action-wire"
+   ]
   },
   {
    "id": "node115-fp-i3920-string-pair-22e6fc0",
@@ -63,13 +75,16 @@
    "start": 36597696,
    "end": 36597852,
    "label": "MessagePack encoder of a two-string tuple struct in outcome specs (0x22e6fc0)",
-   "method": null,
-   "evidence": "",
+   "method": "C",
+   "evidence": "callers 0x28ffab0:action-wire",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved"
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x28ffab0:action-wire"
+   ]
   },
   {
    "id": "node115-fp-w3-enum-outcome-field-type-rmp-25d3240",
@@ -363,7 +378,10 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": [
+    "0x1face60:foundation/vendored-crates"
+   ]
   },
   {
    "id": "node115-fp-serde-2889660",
@@ -377,7 +395,11 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": [
+    "0x19ffad0:foundation/vendored-crates",
+    "0x1faf200:foundation/vendored-crates"
+   ]
   },
   {
    "id": "node115-fp-w3-enum-outcome-entry-kind-rmp-2889880",
@@ -391,7 +413,10 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": [
+    "0x19ffad0:foundation/vendored-crates"
+   ]
   },
   {
    "id": "node115-fp-ser4-dex-registry-28ffcd0",
@@ -399,13 +424,17 @@
    "start": 42990800,
    "end": 42991165,
    "label": "dex-registry struct serialize OutcomeMetaDetails (0x28ffcd0)",
-   "method": "F",
-   "evidence": "FIELDS 0x6440760,0x648c1d0,0x64a1358 = {details, nameAndDescription, outcome, settleFraction}",
+   "method": "C",
+   "evidence": "FIELDS 0x6440760,0x648c1d0,0x64a1358 = {details, nameAndDescription, outcome, settleFraction}; callers 0x255f1c0:foundation/vendored-crates, 0x29032d0:action-wire",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved"
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x255f1c0:foundation/vendored-crates",
+    "0x29032d0:action-wire"
+   ]
   },
   {
    "id": "node115-fp-ser4-dex-registry-28ffe40",
@@ -413,13 +442,17 @@
    "start": 42991168,
    "end": 42991665,
    "label": "dex-registry struct serialize OutcomeMetaDetails (0x28ffe40)",
-   "method": "F",
-   "evidence": "FIELDS 0x6440760,0x648c1d0,0x64a1358 = {details, nameAndDescription, outcome, settleFraction}",
+   "method": "C",
+   "evidence": "FIELDS 0x6440760,0x648c1d0,0x64a1358 = {details, nameAndDescription, outcome, settleFraction}; callers 0x2522fd0:action-wire/vendored-crates, 0x2904810:action-wire",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved"
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x2522fd0:action-wire/vendored-crates",
+    "0x2904810:action-wire"
+   ]
   },
   {
    "id": "node115-fp-ser3-dex-registry-2901190",
@@ -549,13 +582,17 @@
    "start": 43027248,
    "end": 43028060,
    "label": "OutcomeArgs MessagePack encoder (0x2908b30)",
-   "method": null,
-   "evidence": "",
+   "method": "C",
+   "evidence": "callers 0x21f5cd0:foundation/vendored-crates, 0x2901c80:action-wire",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved"
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x21f5cd0:foundation/vendored-crates",
+    "0x2901c80:action-wire"
+   ]
   },
   {
    "id": "node115-fp-i3920-outcome-args-2908e60",
@@ -583,13 +620,16 @@
    "start": 43028640,
    "end": 43029623,
    "label": "RegisterQuestion MessagePack encoder (0x29090a0)",
-   "method": null,
-   "evidence": "",
+   "method": "C",
+   "evidence": "callers 0x2901c80:action-wire",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved"
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x2901c80:action-wire"
+   ]
   },
   {
    "id": "node115-fp-i3920-register-question-2909480",
@@ -623,7 +663,11 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": [
+    "0x2542000:foundation/vendored-crates",
+    "0x2945630:action-wire/vendored-crates"
+   ]
   },
   {
    "id": "node115-fp-ser2-dex-registry-2909c40",
@@ -637,7 +681,11 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": [
+    "0x258b960:foundation/vendored-crates",
+    "0x25b89f0:foundation/vendored-crates"
+   ]
   },
   {
    "id": "node115-fp-ser2-dex-registry-2ed83c0",
@@ -651,7 +699,10 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": [
+    "0x2eafb90:foundation/vendored-crates"
+   ]
   },
   {
    "id": "node115-fp-ser4-dex-registry-2ee2640",
@@ -665,7 +716,10 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": [
+    "0x2eb5000:foundation/vendored-crates"
+   ]
   },
   {
    "id": "node115-fp-ser4-dex-registry-2f10ab0",
@@ -673,13 +727,17 @@
    "start": 49351344,
    "end": 49351709,
    "label": "dex-registry struct serialize OutcomeMetaDetails (0x2f10ab0)",
-   "method": "F",
-   "evidence": "FIELDS 0x6440760,0x648c1d0,0x64a1358 = {details, nameAndDescription, outcome, settleFraction}",
+   "method": "C",
+   "evidence": "FIELDS 0x6440760,0x648c1d0,0x64a1358 = {details, nameAndDescription, outcome, settleFraction}; callers 0x2eac3b0:foundation/vendored-crates, 0x2f10d70:action-wire",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved"
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x2eac3b0:foundation/vendored-crates",
+    "0x2f10d70:action-wire"
+   ]
   },
   {
    "id": "node115-fp-ser3-dex-registry-2f10c20",
@@ -754,7 +812,11 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": [
+    "0x2ead6c0:foundation/vendored-crates",
+    "0x2ec1510:foundation/vendored-crates"
+   ]
   },
   {
    "id": "node115-fp-ser4-dex-registry-2f164a0",
@@ -768,7 +830,8 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": []
   },
   {
    "id": "node115-fp-ser3-dex-registry-2f16880",
@@ -776,13 +839,16 @@
    "start": 49375360,
    "end": 49375741,
    "label": "dex-registry struct serialize QuestionMetaApi (0x2f16880)",
-   "method": "F",
-   "evidence": "FIELDS none = {description, fallbackOutcome, name, namedOutcomes, question}",
+   "method": "C",
+   "evidence": "FIELDS none = {description, fallbackOutcome, name, namedOutcomes, question}; callers 0x2ef7df0:info-api",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved"
+   "owner": "info-api",
+   "decision": "move",
+   "callers": [
+    "0x2ef7df0:info-api"
+   ]
   },
   {
    "id": "node115-fp-i3920-outcome-meta-json-2f16a00",
@@ -790,13 +856,16 @@
    "start": 49375744,
    "end": 49376122,
    "label": "OutcomeMeta JSON encoder (0x2f16a00)",
-   "method": "F",
-   "evidence": "FIELDS none = {deployers, feeScale, outcomes, questions}",
+   "method": "C",
+   "evidence": "FIELDS none = {deployers, feeScale, outcomes, questions}; callers 0x2efecb0:info-api",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved"
+   "owner": "info-api",
+   "decision": "move",
+   "callers": [
+    "0x2efecb0:info-api"
+   ]
   },
   {
    "id": "node115-fp-i3920-outcome-spec-json-2f16b80",
@@ -810,7 +879,8 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": []
   },
   {
    "id": "node115-fp-i3920-outcome-spec-json-2f16d90",
@@ -824,7 +894,10 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": [
+    "0x2ebdad0:foundation/vendored-crates"
+   ]
   },
   {
    "id": "node115-fp-ser2-dex-registry-2f16fa0",
@@ -838,7 +911,8 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": []
   },
   {
    "id": "node115-fp-ser-dex-registry-2f170f0",
@@ -846,13 +920,16 @@
    "start": 49377520,
    "end": 49377804,
    "label": "dex-registry struct serialize OutcomeDeployerLimits (0x2f170f0)",
-   "method": "F",
-   "evidence": "FIELDS none = {nActiveOutcomesRemaining, nDailyOutcomesRemaining}",
+   "method": "C",
+   "evidence": "FIELDS none = {nActiveOutcomesRemaining, nDailyOutcomesRemaining}; callers 0x2efd690:info-api",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved"
+   "owner": "info-api",
+   "decision": "move",
+   "callers": [
+    "0x2efd690:info-api"
+   ]
   },
   {
    "id": "node115-i3920-qinfo-2f17210",
@@ -866,7 +943,8 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": []
   },
   {
    "id": "node115-i3920-qinfo-2f173b0",
@@ -880,7 +958,8 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": []
   },
   {
    "id": "node115-fp-i3920-string-pair-3675b90",
@@ -888,13 +967,16 @@
    "start": 57105296,
    "end": 57105452,
    "label": "MessagePack encoder of a two-string tuple struct in outcome specs (0x3675b90)",
-   "method": null,
-   "evidence": "",
+   "method": "C",
+   "evidence": "callers 0x44b81c0:action-wire",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved"
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x44b81c0:action-wire"
+   ]
   },
   {
    "id": "node115-fp-i3920-string-pair-3675c30",
@@ -902,13 +984,16 @@
    "start": 57105456,
    "end": 57105619,
    "label": "MessagePack encoder of a two-string tuple struct in outcome specs (0x3675c30)",
-   "method": null,
-   "evidence": "",
+   "method": "C",
+   "evidence": "callers 0x44b83e0:action-wire",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved"
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x44b83e0:action-wire"
+   ]
   },
   {
    "id": "node115-fp-serde3-dex-registry-3bdfd00",
@@ -1082,7 +1167,10 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": [
+    "0x3944650:foundation/vendored-crates"
+   ]
   },
   {
    "id": "node115-fp-serde-445c640",
@@ -1096,7 +1184,11 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": [
+    "0x3065840:foundation/vendored-crates",
+    "0x3941420:foundation/vendored-crates"
+   ]
   },
   {
    "id": "node115-fp-w3-enum-outcome-entry-kind-rmp-445c860",
@@ -1110,7 +1202,10 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": [
+    "0x3065840:foundation/vendored-crates"
+   ]
   },
   {
    "id": "node115-fp-w3-enum-outcome-field-type-json-44622a0",
@@ -1158,13 +1253,17 @@
    "start": 72058704,
    "end": 72059201,
    "label": "dex-registry struct serialize OutcomeMetaDetails (0x44b8750)",
-   "method": "F",
-   "evidence": "FIELDS 0x6440760,0x648c1d0,0x64a1358 = {details, nameAndDescription, outcome, settleFraction}",
+   "method": "C",
+   "evidence": "FIELDS 0x6440760,0x648c1d0,0x64a1358 = {details, nameAndDescription, outcome, settleFraction}; callers 0x44bb100:action-wire, 0x4624cc0:action-wire/vendored-crates",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved"
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x44bb100:action-wire",
+    "0x4624cc0:action-wire/vendored-crates"
+   ]
   },
   {
    "id": "node115-fp-ser3-dex-registry-44b9c50",
@@ -1193,13 +1292,16 @@
    "start": 72081568,
    "end": 72082028,
    "label": "Outcome template role pretty JSON writer (0x44be0a0)",
-   "method": "F",
-   "evidence": "FIELDS none = {parent, question, questionOutcome, sideNames, standaloneOutcome}",
+   "method": "C",
+   "evidence": "FIELDS none = {parent, question, questionOutcome, sideNames, standaloneOutcome}; callers 0x44b9c50:action-wire",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved"
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x44b9c50:action-wire"
+   ]
   },
   {
    "id": "node115-fp-ser2-dex-registry-44bef60",
@@ -1247,13 +1349,17 @@
    "start": 72086720,
    "end": 72087532,
    "label": "OutcomeArgs MessagePack encoder (0x44bf4c0)",
-   "method": null,
-   "evidence": "",
+   "method": "C",
+   "evidence": "callers 0x4127f30:foundation/vendored-crates, 0x44ba320:action-wire",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved"
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x4127f30:foundation/vendored-crates",
+    "0x44ba320:action-wire"
+   ]
   },
   {
    "id": "node115-fp-i3920-outcome-args-44bf7f0",
@@ -1281,13 +1387,16 @@
    "start": 72088112,
    "end": 72089095,
    "label": "RegisterQuestion MessagePack encoder (0x44bfa30)",
-   "method": null,
-   "evidence": "",
+   "method": "C",
+   "evidence": "callers 0x44ba320:action-wire",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved"
+   "owner": "action-wire",
+   "decision": "move",
+   "callers": [
+    "0x44ba320:action-wire"
+   ]
   },
   {
    "id": "node115-fp-i3920-register-question-44bfe10",
@@ -1321,7 +1430,11 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": [
+    "0x45015e0:action-wire/vendored-crates",
+    "0x4624990:foundation/vendored-crates"
+   ]
   },
   {
    "id": "node115-fp-serde-4d6c110",
@@ -1415,7 +1528,11 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": [
+    "0x4bb7ac0:foundation/vendored-crates",
+    "0x5685e90:foundation/vendored-crates"
+   ]
   },
   {
    "id": "node115-fp-w3-enum-outcome-entry-kind-rmp-50b9af0",
@@ -1429,7 +1546,10 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": [
+    "0x4bb7ac0:foundation/vendored-crates"
+   ]
   },
   {
    "id": "node115-fp-i3920-string-pair-50bc720",
@@ -1443,7 +1563,8 @@
    "name_match": [],
    "type_basis": [],
    "owner": null,
-   "decision": "unresolved"
+   "decision": "unresolved",
+   "callers": []
   },
   {
    "id": "node115-dex-upper-associations-5274280",
@@ -1452,12 +1573,15 @@
    "end": 86460659,
    "label": "Outcome permission association MessagePack sequence loop (0x5274280)",
    "method": null,
-   "evidence": "",
+   "evidence": "callers 0x53638e0:dex-registry",
    "type": [],
    "name_match": [],
    "type_basis": [],
-   "owner": null,
-   "decision": "unresolved"
+   "owner": "dex-registry",
+   "decision": "keep",
+   "callers": [
+    "0x53638e0:dex-registry"
+   ]
   },
   {
    "id": "node115-fp-w3-enum-outcome-field-type-rmp-5478dd0",

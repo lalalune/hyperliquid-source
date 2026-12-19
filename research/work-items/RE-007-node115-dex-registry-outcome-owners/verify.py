@@ -13,9 +13,11 @@ Only loads of the slice with the count n as a mov immediate within 64 bytes coun
 slice that merely starts with the same names does not), and the name is the type-name load nearest
 to each such load.
 A name counts only if it is a type of RE-001 type-owners.tsv; the owner is that table's owner.
+  C. otherwise, the direct callers (rel32 call/jmp) that lie in registered first-party windows (no
+     dependency tag) all belong to one component, iterated to a fixpoint over the unresolved rows.
 Run: python3 verify.py [--write]   (--write rewrites decisions.json)
 """
-import collections, json, re, struct, sys
+import bisect, collections, json, re, struct, sys
 from pathlib import Path
 import capstone
 from elftools.elf.elffile import ELFFile
@@ -113,9 +115,12 @@ def names_for(slice_addr, n):
     return found
 
 
+sys.path.insert(0, str(ROOT / "research/work-items/RE-001-node115-function-owners"))
+from moved import restore  # noqa: E402  owners before recorded moves, so moved rows stay in the table
+
 W = []
 for fn in sorted((ROOT / "research/byte-windows").glob("*.json")):
-    for w in json.loads(fn.read_text()).get("windows", []):
+    for w in restore(json.loads(fn.read_text()).get("windows", [])):
         if w.get("target") == "node115" and w.get("component") == "dex-registry" and LABEL.search(w["label"]) \
                 and "Hip3" not in w["label"]:
             W.append((fn.name, w))
@@ -163,6 +168,55 @@ for shard, w in W:
                  "evidence": evidence, "type": names, "name_match": kinds,
                  "type_basis": [TY[t][1] for t in names], "owner": owner, "decision": decision})
 
+
+REGW = []
+for fn in sorted((ROOT / "research/byte-windows").glob("*.json")):
+    for w in json.loads(fn.read_text()).get("windows", []):
+        if w.get("target") == "node115":
+            REGW.append((w["start"], w["end"], w["component"], w.get("dependency", "")))
+REGW.sort()
+RSTART = [w[0] for w in REGW]
+
+
+def window_of(a):
+    i = bisect.bisect_right(RSTART, a) - 1
+    return REGW[i] if i >= 0 and REGW[i][0] <= a < REGW[i][1] else None
+
+
+open_rows = {r["start"]: r for r in rows if r["decision"] == "unresolved"}
+callers = collections.defaultdict(set)
+for m in re.finditer(rb"[\xe8\xe9]", TB[:-4]):
+    i = m.start()
+    x = T0 + i + 5 + struct.unpack_from("<i", TB, i + 1)[0]
+    if x in open_rows:
+        w = window_of(T0 + i)
+        callers[x].add((w[0], w[2], w[3]) if w else (None, "open", ""))
+decided = {}
+changed = True
+while changed:
+    changed = False
+    for x, r in open_rows.items():
+        if x in decided:
+            continue
+        comps = set()
+        for c, comp, dep in callers[x]:
+            if c == x or dep or comp == "open":
+                continue
+            if c in open_rows:
+                comp = decided.get(c, "?")
+            comps.add(comp)
+        if len(comps) == 1 and "?" not in comps:
+            decided[x] = comps.pop()
+            changed = True
+for x, r in open_rows.items():
+    r["callers"] = sorted("%#x:%s%s" % (c, comp, "/" + dep if dep else "") for c, comp, dep in callers[x] if c)
+    if x in decided and decided[x] != "dex-registry":
+        r["method"], r["owner"], r["decision"] = "C", decided[x], "move"
+        r["evidence"] = (r["evidence"] + "; " if r["evidence"] else "") + "callers " + ", ".join(r["callers"])
+    elif x in decided:
+        r["evidence"] = (r["evidence"] + "; " if r["evidence"] else "") + "callers " + ", ".join(r["callers"])
+        r["decision"], r["owner"] = "keep", "dex-registry"
+
 for r in rows:
     print("%#x %5d %-10s %-6s %-34s %s | %s" % (r["start"], r["end"] - r["start"], r["decision"], r["method"] or "-",
           ",".join(r["type"]) or "-", r["owner"] or "-", r["evidence"][:150]))
@@ -177,6 +231,12 @@ TOKEN = re.compile(r"\b(?!JSON\b|RMP\b|MessagePack\b)[A-Z][A-Za-z0-9]*[a-z][A-Za
 
 def new_label(r):
     rest = r["label"]
+    if not r["type"]:
+        for p in ("l1/dex_registry ", "dex-registry dex-registry ", "dex-registry "):
+            if rest.startswith(p):
+                rest = rest[len(p):]
+                break
+        return r["owner"] + " " + rest
     for p in ("l1/dex_registry ", "dex-registry dex-registry ", "dex-registry "):
         if rest.startswith(p):
             rest = rest[len(p):]
@@ -209,6 +269,7 @@ if "--write" in sys.argv:
     sys.exit(0)
 old = json.loads(path.read_text())
 pinned = {r["id"]: (r["type"], r["owner"]) for r in old["rows"]}
+print("rows %d (pinned %d)" % (len(rows), len(old["rows"])))
 live = {r["id"]: (r["type"], r["owner"]) for r in rows}
 moved = {i for i, (t, o) in pinned.items() if o and o != "dex-registry"}
 bad = [i for i in pinned if i in live and live[i] != pinned[i]]
@@ -222,6 +283,6 @@ for i in sorted(moved):
         bad.append(i)
         print("NOT MOVED", i, now.get(i), "want", pinned[i][1])
 print("moved windows registered under their type owner: %d of %d" % (sum(now.get(i) == pinned[i][1] for i in moved), len(moved)))
-print("pinned %d, live dex-registry outcome rows %d, changed %d" % (len(pinned), len(live), len(bad)))
+print("pinned %d, live %d, changed %d" % (len(pinned), len(live), len(bad)))
 print("RESULT PASS" if not bad else "RESULT FAIL")
 sys.exit(1 if bad else 0)
