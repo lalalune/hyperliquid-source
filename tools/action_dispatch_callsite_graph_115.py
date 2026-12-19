@@ -43,6 +43,8 @@ class EvidenceError(ValueError):
 
 
 def direct_calls(binary: bytes) -> dict[int, list[tuple[int, bytes]]]:
+    if type(binary) is not bytes:
+        raise ValueError('direct-call scan requires exact bytes binary')
     """Find E8 rel32 references to the focal addresses in the executable .text."""
     digest = hashlib.sha256(binary).hexdigest()
     if digest != DIGEST:
@@ -63,6 +65,8 @@ def direct_calls(binary: bytes) -> dict[int, list[tuple[int, bytes]]]:
 
 
 def verify_direct_call(raw: bytes, site: int, expected_target: int) -> None:
+    if type(raw) is not bytes or type(site) is not int or type(expected_target) is not int:
+        raise ValueError('direct-call verify requires exact bytes raw and int site/target')
     if len(raw) != 5 or raw[0] != 0xE8:
         raise EvidenceError(f"expected E8 rel32 at {site:#x}")
     actual = site + 5 + struct.unpack_from("<i", raw, 1)[0]
@@ -71,6 +75,8 @@ def verify_direct_call(raw: bytes, site: int, expected_target: int) -> None:
 
 
 def build_rows(binary: bytes) -> tuple[list[dict[str, str]], dict[str, object]]:
+    if type(binary) is not bytes:
+        raise ValueError('row build requires exact bytes binary')
     found = direct_calls(binary)
     _, fdes, _ = fde_extents(binary)
     # Site lookup uses indexed FDE ranges, not assumed function symbols.
@@ -119,6 +125,8 @@ def build_rows(binary: bytes) -> tuple[list[dict[str, str]], dict[str, object]]:
 
 
 def write_outputs(binary: bytes, out_dir: Path = TASK) -> dict[str, object]:
+    if type(binary) is not bytes or type(out_dir) is not Path:
+        raise ValueError('output write requires exact bytes binary and Path out_dir')
     rows, summary = build_rows(binary)
     out_dir.mkdir(parents=True, exist_ok=True)
     with (out_dir / "call-sites.tsv").open("w", newline="") as handle:
