@@ -1,0 +1,49 @@
+$ python3 -B verify.py --two-builds --write --near 0x4ed0440
+3 units, two builds: 1563 named functions identical
+near 0x4ed0440 (441 B) vs _ZN79_$LT$indexmap..map..IndexMap$LT$K$C$V$C$S$GT$$u20$as$u20$core..clone..Clone$GT$5clone, 3 units: 390/393 non-relocation bytes equal
+  +0x113 harness cmp dword ptr [rsp + 0x38], 1 | #115 cmp byte ptr [rsp + 0x38], 0
+  +0x118 harness jne 0x165 | #115 je 0x165
+0x5b51ac0..0x5b51edb 1051 B <[indexmap::Bucket<String, serde_json::Value>] as alloc::slice::SpecCloneIntoVec>::clone_into (serde_json::Map clone_from, preserve_order): 983/983 non-relocation bytes equal, 17 relocations bound (6 by identified callee)
+    +93 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc]
+    +128 0x5b1ca90 identified callee _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$ [body differs; registered window node115-re008-json-writers-5b1ca90: drop_in_place::<serde_json::Value>, built in another unit]
+    +286 slot import memcpy
+    +339 jump table, first 6 entries equal
+    +411 0x5b491c0 body equal to _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone
+    +463 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc]
+    +495 slot import memcpy
+    +507 0x4ed0440 identified callee _ZN79_$LT$indexmap..map..IndexMap$LT$K$C$V$C$S$GT$$u20$as$u20$core..clone..Clone$GT$5clone [body differs; IndexMap<String, Value>::clone: harness body 441 B as in #115, equal except one result test after finish_grow (harness cmp dword [rsp+0x38],1 / jne, #115 cmp byte [rsp+0x38],0 / je); not registered, see README]
+    +555 0x5b1ca90 identified callee _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$ [body differs; registered window node115-re008-json-writers-5b1ca90: drop_in_place::<serde_json::Value>, built in another unit]
+    +634 0x141c980 body equal to c7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalEBa_.llvm.1524389613005862818
+    +743 0x5b4a330 body equal to _ZN68_$LT$indexmap..Bucket$LT$K$C$V$GT$$u20$as$u20$core..clone..Clone$GT$5clone
+    +887 0x5963a10 body equal to _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle
+    +923 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +957 0x5b28480 identified callee _ZN4core3ptr93drop_in_place$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$ [body differs; registered window node115-re008-json-writers-5b28480: drop_in_place::<indexmap::Bucket<String, Value>>]
+    +968 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    +991 import _Unwind_Resume
+    +1047 import _Unwind_Resume
+0x5b491c0..0x5b49486 710 B <Vec<serde_json::Value> as Clone>::clone (Value::Array arm, Value::clone inlined): 662/662 non-relocation bytes equal, 12 relocations bound (3 by identified callee)
+    +55 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +92 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc]
+    +341 jump table, first 6 entries equal
+    +384 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc]
+    +413 slot import memcpy
+    +439 0x5b491c0 body equal to _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone
+    +489 0x4ed0440 identified callee _ZN79_$LT$indexmap..map..IndexMap$LT$K$C$V$C$S$GT$$u20$as$u20$core..clone..Clone$GT$5clone [body differs; IndexMap<String, Value>::clone: harness body 441 B as in #115, equal except one result test after finish_grow (harness cmp dword [rsp+0x38],1 / jne, #115 cmp byte [rsp+0x38],0 / je); not registered, see README]
+    +654 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +672 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +692 0x5b236a0 body equal to _ZN4core3ptr68drop_in_place$LT$alloc..vec..Vec$LT$serde_json..value..Value$GT$$GT$
+    +700 import _Unwind_Resume
+    +706 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x5b4a330..0x5b4a513 483 B <indexmap::Bucket<String, serde_json::Value> as Clone>::clone (Value::clone inlined): 439/439 non-relocation bytes equal, 11 relocations bound (4 by identified callee)
+    +46 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc]
+    +73 slot import memcpy
+    +129 jump table, first 6 entries equal
+    +203 0x5b491c0 body equal to _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone
+    +247 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc]
+    +276 slot import memcpy
+    +286 0x4ed0440 identified callee _ZN79_$LT$indexmap..map..IndexMap$LT$K$C$V$C$S$GT$$u20$as$u20$core..clone..Clone$GT$5clone [body differs; IndexMap<String, Value>::clone: harness body 441 B as in #115, equal except one result test after finish_grow (harness cmp dword [rsp+0x38],1 / jne, #115 cmp byte [rsp+0x38],0 / je); not registered, see README]
+    +433 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +447 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+    +471 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc]
+    +479 import _Unwind_Resume
+PASS 3 windows, 2244 B; 0 rejected
