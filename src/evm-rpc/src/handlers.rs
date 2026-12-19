@@ -1917,6 +1917,17 @@ impl<'a> JsonParser<'a> {
         }
     }
 
+    fn parse_hex4(&mut self) -> Result<u16, ()> {
+        let hex = self.bytes.get(self.pos..self.pos + 4).ok_or(())?;
+        if !hex.iter().all(u8::is_ascii_hexdigit) {
+            return Err(());
+        }
+        let hex_s = std::str::from_utf8(hex).map_err(|_| ())?;
+        let code = u16::from_str_radix(hex_s, 16).map_err(|_| ())?;
+        self.pos += 4;
+        Ok(code)
+    }
+
     fn parse_str(&mut self) -> Result<String, ()> {
         if self.peek() != Some(b'"') {
             return Err(());
@@ -1941,11 +1952,24 @@ impl<'a> JsonParser<'a> {
                         b'r' => out.push('\r'),
                         b't' => out.push('\t'),
                         b'u' => {
-                            let hex = self.bytes.get(self.pos..self.pos + 4).ok_or(())?;
-                            let hex_s = std::str::from_utf8(hex).map_err(|_| ())?;
-                            let code = u32::from_str_radix(hex_s, 16).map_err(|_| ())?;
-                            self.pos += 4;
-                            out.push(char::from_u32(code).ok_or(())?);
+                            let unit = self.parse_hex4()?;
+                            let ch = if (0xD800..=0xDBFF).contains(&unit) {
+                                if self.bytes.get(self.pos..self.pos + 2) != Some(b"\\u") {
+                                    return Err(());
+                                }
+                                self.pos += 2;
+                                let low = self.parse_hex4()?;
+                                if !(0xDC00..=0xDFFF).contains(&low) {
+                                    return Err(());
+                                }
+                                let cp = 0x10000
+                                    + ((u32::from(unit - 0xD800) << 10)
+                                        | u32::from(low - 0xDC00));
+                                char::from_u32(cp).ok_or(())?
+                            } else {
+                                char::from_u32(u32::from(unit)).ok_or(())?
+                            };
+                            out.push(ch);
                         }
                         _ => return Err(()),
                     }
@@ -1953,11 +1977,21 @@ impl<'a> JsonParser<'a> {
                 c if c < 0x20 => return Err(()),
                 c if c < 0x80 => out.push(c as char),
                 _ => {
-                    // Decode UTF-8 multi-byte sequence starting at self.pos - 1
+                    // Decode only the single UTF-8 codepoint (2..=4 bytes) in O(1).
                     let start = self.pos - 1;
-                    let rest = std::str::from_utf8(&self.bytes[start..]).map_err(|_| ())?;
-                    let ch = rest.chars().next().ok_or(())?;
-                    self.pos = start + ch.len_utf8();
+                    let width = match b {
+                        0xc2..=0xdf => 2,
+                        0xe0..=0xef => 3,
+                        0xf0..=0xf4 => 4,
+                        _ => return Err(()),
+                    };
+                    let slice = self.bytes.get(start..start + width).ok_or(())?;
+                    let ch = std::str::from_utf8(slice)
+                        .map_err(|_| ())?
+                        .chars()
+                        .next()
+                        .ok_or(())?;
+                    self.pos = start + width;
                     out.push(ch);
                 }
             }
