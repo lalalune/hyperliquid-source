@@ -1,0 +1,92 @@
+$ python3 templates.py --scan
+take 0x43076d 47 vendored-crates 1 "Failed to convert property value to string: {}"
+take 0x431809 30 first-party 1 "Tokio spawn_blocking join: {}"
+take 0x431b95 7 first-party 6 "dhs/{}"
+take 0x431e54 34 vendored-crates 1 "IO error while reading marker: {}"
+take 0x433a07 39 first-party 3 "checkpoint outer dir does not exist {}"
+take 0x434747 47 vendored-crates 1 "Failed to convert property name to CString: {}"
+take 0x434f0b 32 vendored-crates 1 "IO error while reading data: {}"
+take 0x435937 27 first-party 3 "no checkpoints to load: {}"
+take 0x435bce 64 first-party 1 "pruning old evm state checkpoints: n_keep={}, first={}, last={}"
+take 0x435e42 36 vendored-crates 1 "serialize data model is invalid: {}"
+take 0x436987 49 first-party 3 "unable to load any current checkpoint from {} {}"
+take 0x4378d8 17 first-party 0 "db/src/db_hub.rs"
+take 0x43d17d 19 first-party 0 "db/src/rocks_db.rs"
+take 0x43dde9 19 first-party 1 "{}/evm_db_hub_slow"
+take 0x43e48f 24 vendored-crates 1 "uncategorized error: {}"
+take 0x43ef2c 35 first-party 1 "could not deserialize db value: {}"
+take 0x43f12f 22 first-party 1 "{} BlockReader::block"
+take 0x4401ce 19 first-party 1 "{}/evm_db_hub_fast"
+take 0x44112c 25 first-party 1 "invalid block height: {}"
+take 0x4422bd 23 first-party 0 "db/src/block_reader.rs"
+take 0x4426db 36 vendored-crates 1 "string found to be invalid utf8: {}"
+take 0x442eac 25 first-party 1 "{}/CHECKPOINT_COMPLETE_{}"
+take 0x443e39 27 first-party 3 "{}/hyperliquid_data/db_hub"
+take 0x4473dd 24 vendored-crates 1 "invalid value write: {}"
+take 0x447e15 19 first-party 1 "rocks db error: {}"
+take 0x447e28 26 first-party 1 "OwnedDbDir invalid dir {}"
+take 0x448051 18 first-party 0 "db/src/db_home.rs"
+take 0x4493ae 40 vendored-crates 1 "array had incorrect length, expected {}"
+take 0x44bb44 23 first-party 3 "{}/CHECKPOINT_COMPLETE"
+take 0x44d722 20 first-party 2 "{}/hyperliquid_data"
+take 0x44dbf5 39 first-party 2 "db_home contains db_bundle in path: {}"
+take 0x44dd05 24 vendored-crates 1 "wrong msgpack marker {}"
+take 0x44e538 49 first-party 1 "More than {} archived blocks queried in one day"
+take 0x44f3db 24 first-party 0 "db/src/owned_db_home.rs"
+drop 0x4304a5 6 "{}: {}" -- referrer in windows of consensus,evm,foundation,node-runtime
+drop 0x4325c4 20 "missing field `{}`" -- referrer outside registered windows 0x1573bce,0x1573e35,0x1573f22,0x1578a2e,0x1578b1a,0x1578b6c,0x15
+drop 0x432965 38 "Failed to convert path to CString: {}" -- referrer outside registered windows 0x58282ba
+drop 0x43351a 22 "duplicate field `{}`" -- referrer outside registered windows 0x14a640a,0x14a64d6,0x14a65cc,0x14a668b,0x14a6754,0x14a6847,0x14
+drop 0x434554 29 "serde_json::from_str: {}: {}" -- referrer in windows of abci,transport
+drop 0x43460d 23 "{} WARN >>> {} @@ {}\n\n" -- referrer outside registered windows 0x1562a24,0x15ec1ca,0x22edf5f,0x2ad79ca,0x2ad7a0f,0x2ad7c2c,0x2a
+drop 0x434739 14 "{}/checkpoint" -- referrer outside registered windows 0x38c4775
+drop 0x43aa84 5 "{}/{}" -- referrer outside registered windows 0x15460a2,0x154683b,0x15496ad,0x15496f0,0x1585b8e,0x158653e,0x15
+drop 0x43b857 2 "{}" -- referrer outside registered windows 0x14533c8,0x15017ce,0x1501c10,0x1502b33,0x1503a77,0x1503de7,0x15
+drop 0x44330b 34 "range end out of bounds: {} <= {}" -- referrer outside registered windows 0x2990106,0x2990606,0x2a4cf35,0x2a4cf73,0x432dfa6,0x432e4c6,0x4f
+drop 0x44d94f 43 "Failed to create RocksDB directory: `{}`." -- referrer outside registered windows 0x2a0dca6,0x2a0e272,0x5828375
+drop 0x44e417 13 "savep {}: {}" -- referrer in windows of abci,foundation,transport
+drop 0x44f3c9 18 "{}/lt_hashes.json" -- referrer in windows of evm
+34 strings taken, 1009 B; 13 dropped
+$ python3 templates.py --build DIR   (DIR = fresh directory; rustc 1.95.0)
+   Compiling db v0.1.0 (DIR/db)
+    Finished `release` profile [optimized] target(s) in 0.10s
+$ python3 templates.py --objects DIR
+probe merged strings 34 hold all 34 selected #115 strings, 1009 B
+$ python3 templates.py --verify
+0x43076d 47 B raw_equal True vendored-crates "Failed to convert property value to string: {}"
+0x431809 30 B raw_equal True first-party "Tokio spawn_blocking join: {}"
+0x431b95 7 B raw_equal True first-party "dhs/{}"
+0x431e54 34 B raw_equal True vendored-crates "IO error while reading marker: {}"
+0x433a07 39 B raw_equal True first-party "checkpoint outer dir does not exist {}"
+0x434747 47 B raw_equal True vendored-crates "Failed to convert property name to CString: {}"
+0x434f0b 32 B raw_equal True vendored-crates "IO error while reading data: {}"
+0x435937 27 B raw_equal True first-party "no checkpoints to load: {}"
+0x435bce 64 B raw_equal True first-party "pruning old evm state checkpoints: n_keep={}, first={}, last={}"
+0x435e42 36 B raw_equal True vendored-crates "serialize data model is invalid: {}"
+0x436987 49 B raw_equal True first-party "unable to load any current checkpoint from {} {}"
+0x4378d8 17 B raw_equal True first-party "db/src/db_hub.rs"
+0x43d17d 19 B raw_equal True first-party "db/src/rocks_db.rs"
+0x43dde9 19 B raw_equal True first-party "{}/evm_db_hub_slow"
+0x43e48f 24 B raw_equal True vendored-crates "uncategorized error: {}"
+0x43ef2c 35 B raw_equal True first-party "could not deserialize db value: {}"
+0x43f12f 22 B raw_equal True first-party "{} BlockReader::block"
+0x4401ce 19 B raw_equal True first-party "{}/evm_db_hub_fast"
+0x44112c 25 B raw_equal True first-party "invalid block height: {}"
+0x4422bd 23 B raw_equal True first-party "db/src/block_reader.rs"
+0x4426db 36 B raw_equal True vendored-crates "string found to be invalid utf8: {}"
+0x442eac 25 B raw_equal True first-party "{}/CHECKPOINT_COMPLETE_{}"
+0x443e39 27 B raw_equal True first-party "{}/hyperliquid_data/db_hub"
+0x4473dd 24 B raw_equal True vendored-crates "invalid value write: {}"
+0x447e15 19 B raw_equal True first-party "rocks db error: {}"
+0x447e28 26 B raw_equal True first-party "OwnedDbDir invalid dir {}"
+0x448051 18 B raw_equal True first-party "db/src/db_home.rs"
+0x4493ae 40 B raw_equal True vendored-crates "array had incorrect length, expected {}"
+0x44bb44 23 B raw_equal True first-party "{}/CHECKPOINT_COMPLETE"
+0x44d722 20 B raw_equal True first-party "{}/hyperliquid_data"
+0x44dbf5 39 B raw_equal True first-party "db_home contains db_bundle in path: {}"
+0x44dd05 24 B raw_equal True vendored-crates "wrong msgpack marker {}"
+0x44e538 49 B raw_equal True first-party "More than {} archived blocks queried in one day"
+0x44f3db 24 B raw_equal True first-party "db/src/owned_db_home.rs"
+34 of 34 strings raw-equal, 1009 B
+$ python3 templates.py --register
+registered 34 data windows 1009 B
