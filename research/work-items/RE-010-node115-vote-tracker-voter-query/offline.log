@@ -1,0 +1,31 @@
+# offline.log: RE-010-node115-vote-tracker-voter-query (2026-12-19, base 54ed956e16)
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-010-node115-vote-tracker-voter-query/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+exact FDE 0x3f0ed80..0x3f0f2e0 (1376 B)
+exact FDE 0x4555910..0x4555afc (492 B)
+witness instructions: 18
+control slot1_tag_inverted               0x3f0ed9a:0x01->0x00 changes 373 rows
+control slot2_tag_inverted               0x3f0f040:0x01->0x00 changes 335 rows
+control slot2_reads_slot1                0x3f0f04a:0x16->0x01 changes 51 rows
+control signers_read_validators          0x3f0f2cd:0x20->0x00 changes 156 rows
+control tree_validator_hit_ignored       0x3f0eff7:0x84->0x85 changes 49 rows
+control compact_validator_hit_inverted   0x3f0f038:0x84->0x85 changes 520 rows
+control compact_signer_hit_inverted      0x3f0f2dc:0x94->0x95 changes 519 rows
+control round_map_offset                 0x3f0edb6:0x18->0x10 changes 40 rows
+rows: 1461 (synthetic 996, built 465; true 614, false 847)
+cases.tsv matches
+$ (cd src/action-dispatch && CARGO_TARGET_DIR=../../work/target-ad cargo test --offline --test vote_tracker_voter_query_115)
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(bench)'] }
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(secp256k1_fuzz)'] }
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/vote_tracker_voter_query_115.rs (../../work/target-ad/debug/deps/vote_tracker_voter_query_115-a919e1d34bf894c3)
+running 3 tests
+test voter_limit_counts_rounds_that_hold_the_voter ... ok
+test model_controls_disagree_with_the_node ... ok
+test round_holds_agrees_with_interpreted_query ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

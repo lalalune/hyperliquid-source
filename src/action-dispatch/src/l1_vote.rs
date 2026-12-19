@@ -137,7 +137,8 @@ pub const TRACKER_VOTER_ENTRIES_MAX: usize = 999;
 /// (`skip_validator_check == false`) requires the voter in the validator
 /// set at staking +0x2d8; the tracker byte at +0x40 must be nonzero; and
 /// `entries_with_voter`, the number of tracked entries whose voter query
-/// 0x3f0ed80 holds the voter (every entry is queried), must not exceed
+/// 0x3f0ed80 holds the voter (every entry is queried; see the function of
+/// that name), must not exceed
 /// `TRACKER_VOTER_ENTRIES_MAX`. On an error only the reply word is written
 /// and the vote clone is dropped (0x36dfda0). Evidence:
 /// research/work-items/RE-010-node115-vote-tracker-admission.
@@ -412,6 +413,39 @@ pub fn add_vote(
         }
     }
     fired
+}
+
+/// The per-entry voter query 0x3f0ed80 (1,376 B) of the tracker's admission
+/// prefix, on a tracked vote's round. The pair is (validator, signer), each an
+/// `Option<Address>` (tag byte 1 = `Some`, address at +1; the second at
+/// +0x15). It looks only at the round map at value +0x18 and the record deque
+/// of that round (both unit-keyed: the last row of a compact deque, the first
+/// value of a B-tree root), never at the pending byte. A `Some` validator is
+/// searched in the record's validator set (+0x00; compact rows through
+/// 0x4555910, or a B-tree); on a miss a `Some` signer is searched in the signer
+/// set (+0x20). No round or no record gives false. Evidence:
+/// research/work-items/RE-010-node115-vote-tracker-voter-query.
+pub fn round_holds(
+    round: Option<&VoteRound>,
+    validator: Option<&Address>,
+    signer: Option<&Address>,
+) -> bool {
+    round.is_some_and(|round| {
+        validator.is_some_and(|validator| round.validators.contains(validator))
+            || signer.is_some_and(|signer| round.signers.contains(signer))
+    })
+}
+
+/// The count `tracker_admission` compares with `TRACKER_VOTER_ENTRIES_MAX`:
+/// the tracker passes (Some(voter), Some(voter)) to `round_holds` for every
+/// tracked entry (0x3691815..0x3691834), so an entry counts when the voter is
+/// in its round as a validator or as a signer, whether the round is still
+/// pending, the entry finished or expired.
+pub fn entries_with_voter<K>(tracked: &BTreeMap<K, TrackedVote>, voter: &Address) -> usize {
+    tracked
+        .values()
+        .filter(|entry| round_holds(entry.round.as_ref(), Some(voter), Some(voter)))
+        .count()
 }
 
 /// The weights builder 0x4224130 (slot 0x64e8d10) the tracker calls for a new
