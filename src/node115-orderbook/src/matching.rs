@@ -101,15 +101,15 @@ impl BookRiskOracle for UnboundedRiskOracle {
     }
 
     fn on_fill(&mut self, taker: &UserAddress, maker: &UserAddress, taker_side: Side, _px: Px, sz: Sz) {
-        let delta = sz.raw() as i64;
+        let magnitude = i128::from(sz.raw());
         let taker_delta = match taker_side {
-            Side::Bid => delta,
-            Side::Ask => -delta,
+            Side::Bid => magnitude,
+            Side::Ask => -magnitude,
         };
         let t = self.positions.entry(*taker).or_insert(Szi::ZERO);
-        t.0 = t.0.saturating_add(taker_delta);
+        t.0 = (i128::from(t.0) + taker_delta).clamp(i128::from(i64::MIN), i128::from(i64::MAX)) as i64;
         let m = self.positions.entry(*maker).or_insert(Szi::ZERO);
-        m.0 = m.0.saturating_sub(taker_delta);
+        m.0 = (i128::from(m.0) - taker_delta).clamp(i128::from(i64::MIN), i128::from(i64::MAX)) as i64;
     }
 }
 
@@ -1206,5 +1206,36 @@ impl OrderRelations for Book {
     fn find_order_mut(&mut self, user: &UserAddress, oid: u64) -> Option<&mut OrderRecord> {
         let slot = self.oid_to_slot.get(&oid)?.index;
         crate::relations::find_owned_slot_mut(&mut self.slab, slot, user)
+    }
+}
+
+#[cfg(test)]
+mod unbounded_risk_oracle_tests {
+    use super::*;
+
+    #[test]
+    fn unbounded_risk_oracle_on_fill_handles_large_sz_without_panic_or_sign_inversion() {
+        let taker: UserAddress = [0x11; 20];
+        let maker: UserAddress = [0x22; 20];
+
+        // Ask fill of 2^63 used to cast to i64::MIN and panic on `-delta`.
+        let mut oracle = UnboundedRiskOracle::default();
+        oracle.on_fill(&taker, &maker, Side::Ask, Px(100), Sz(1u64 << 63));
+        assert_eq!(oracle.signed_position(&taker), Szi(i64::MIN));
+        assert_eq!(oracle.signed_position(&maker), Szi(i64::MAX));
+
+        // Bid fill of u64::MAX used to cast to -1i64 and invert both signs.
+        let mut oracle = UnboundedRiskOracle::default();
+        oracle.on_fill(&taker, &maker, Side::Bid, Px(100), Sz(u64::MAX));
+        assert_eq!(oracle.signed_position(&taker), Szi(i64::MAX));
+        assert_eq!(oracle.signed_position(&maker), Szi(i64::MIN));
+
+        // Offsetting fill across i64::MAX stays exact in i128 before clamping.
+        let mut oracle = UnboundedRiskOracle::default();
+        oracle.positions.insert(taker, Szi(i64::MAX));
+        oracle.positions.insert(maker, Szi(i64::MIN));
+        oracle.on_fill(&taker, &maker, Side::Ask, Px(100), Sz(1u64 << 63));
+        assert_eq!(oracle.signed_position(&taker), Szi(-1));
+        assert_eq!(oracle.signed_position(&maker), Szi(0));
     }
 }
