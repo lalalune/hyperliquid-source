@@ -33,16 +33,25 @@ impl Layout {
             184 => (0x790, 0x798, 0, 176, 0x7f2, 0x7f8),
             _ => return None,
         };
-        Some(Self {
+        Some(Self::from_slots((parent, keys, values, width, count, edges)))
+    }
+
+    fn from_slots((parent, keys, values, width, count, edges): Slots) -> Self {
+        Self {
             parent,
             keys,
             values,
             width,
             count,
             edges,
-        })
+        }
     }
 }
+
+/// Node offsets read by one tree iterator: parent, keys, values, value
+/// width, length and edges. Used where the ring stride does not identify
+/// the layout (Locus `ftr`).
+pub(super) type Slots = (usize, usize, usize, usize, usize, usize);
 
 struct Walk<'a, F> {
     layout: Layout,
@@ -97,6 +106,26 @@ pub(super) fn visit<'a>(
     nodes: &'a BTreeMap<u64, &'a [u8]>,
     append: impl FnMut(&'a [u8], &'a [u8]) -> Option<()>,
 ) -> Option<()> {
+    visit_layout(field, Layout::for_stride(stride)?, key, nodes, append)
+}
+
+pub(super) fn visit_slots<'a>(
+    field: &[u8],
+    slots: Slots,
+    key: usize,
+    nodes: &'a BTreeMap<u64, &'a [u8]>,
+    append: impl FnMut(&'a [u8], &'a [u8]) -> Option<()>,
+) -> Option<()> {
+    visit_layout(field, Layout::from_slots(slots), key, nodes, append)
+}
+
+fn visit_layout<'a>(
+    field: &[u8],
+    layout: Layout,
+    key: usize,
+    nodes: &'a BTreeMap<u64, &'a [u8]>,
+    append: impl FnMut(&'a [u8], &'a [u8]) -> Option<()>,
+) -> Option<()> {
     let count = usize::try_from(word(field, 24)).ok()?;
     let height = word(field, 16);
     // Recursion is limited by the minimum size of an accepted
@@ -105,7 +134,7 @@ pub(super) fn visit<'a>(
         return None;
     }
     let mut walk = Walk {
-        layout: Layout::for_stride(stride)?,
+        layout,
         key,
         nodes,
         seen: BTreeSet::new(),
