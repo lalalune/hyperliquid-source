@@ -60,6 +60,12 @@ def _exact_dict(value, name):
     return value
 
 
+def _exact_keys(value, allowed, name):
+    if any(type(key) is not str for key in value) or not (
+            set(value) <= allowed):
+        raise ValueError("%s carries undocumented keys" % name)
+
+
 def _field(container, key, name):
     if key not in container:
         raise ValueError("%s is missing %r" % (name, key))
@@ -90,6 +96,7 @@ def _snapshot_string_vector(vec, name):
     short-form element keeps its capacity unread, as pinned.
     """
     _exact_dict(vec, name)
+    _exact_keys(vec, {"elems", "begin", "cap"}, name)
     begin = _begin(vec, name)
     elems = _exact_list(_field(vec, "elems", name), name + " elems")
     if not begin:
@@ -112,6 +119,7 @@ def _snapshot_string_vector(vec, name):
 
 def _snapshot_record(rec):
     _exact_dict(rec, "record")
+    _exact_keys(rec, {"v50", "v38", "v08"}, "record")
     planned = []
     for key in ("v50", "v38", "v08"):
         planned.extend(_snapshot_string_vector(_field(rec, key, "record"), key))
@@ -125,6 +133,7 @@ def destroy(holder, events=None):
     elif type(events) is not list:
         raise ValueError("events must be an exact list")
     _exact_dict(holder, "holder")
+    _exact_keys(holder, {"records", "begin", "cap"}, "holder")
     begin = _begin(holder, "holder")
     records = _exact_list(_field(holder, "records", "holder"), "records")
     if not begin:
