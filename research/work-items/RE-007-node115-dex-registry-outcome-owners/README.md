@@ -1,4 +1,4 @@
-# RE-007 #3920 · Outcome-deployment windows registered as `dex-registry`: 64 move to their owners
+# RE-007 #3920 · Outcome-deployment windows registered as `dex-registry`: 83 move to their owners
 
 Component `dex-registry` (lead), Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `2aea4c2465`.
@@ -29,6 +29,10 @@ For each such window the type is read from the binary:
 - **C** (rows V and F leave open): the direct callers (rel32 `call`/`jmp`) that lie in registered first-party
   windows without a dependency tag all belong to one component; iterated to a fixpoint over the open rows, so a
   helper called only by another open row takes that row's decision.
+- **G** (rows still open): walk up at most four levels of direct callers through functions that are not
+  registered first-party windows (dependency-tagged or unregistered generic serde code; function extents from
+  `tools/fde_extents.py`). The first level that reaches registered first-party windows decides when they all belong
+  to one component (the code that instantiated the generic).
 
 A load counts only when the count n appears as a `mov` immediate within 64 bytes, so a longer slice that starts
 with the same names is not taken. A name counts only when it is a type in `type-owners.tsv`; the window moves only
@@ -52,63 +56,75 @@ when exactly one name results, and its owner is that table's owner. Labels lose 
 string (`Bole...`). `UnvalidatedTemplateInstance` has basis `split` in the table (expecting windows `exchange`,
 decoders `action-wire`); the table's owner is `exchange`, and this packet uses it.
 
-## Observations: decided by callers (19 moved, 10,007 B; 1 kept)
+## Observations: decided by callers (38 moved, 17,485 B; 1 kept)
 
-| Start | Bytes | Owner | Label before | Direct callers (registered component at pin) |
-| --- | ---: | --- | --- | --- |
-| `0x1864ff0` | 220 | exchange | OutcomeSpec MessagePack visit_seq over bin bytes, SeqDeserializer<Copi | 0x1c441c0:exchange |
-| `0x2272770` | 1,180 | action-wire | RegisterQuestion owned MessagePack vector of name-description pairs (0 | 0x29090a0:action-wire |
-| `0x22755b0` | 1,152 | action-wire | RegisterQuestion fallible MessagePack vector of name-description pairs | 0x2909480:action-wire |
-| `0x22e6f10` | 163 | action-wire | MessagePack encoder of a two-string tuple struct in outcome specs (0x2 | 0x28ff740:action-wire |
-| `0x22e6fc0` | 156 | action-wire | MessagePack encoder of a two-string tuple struct in outcome specs (0x2 | 0x28ffab0:action-wire |
-| `0x28ffcd0` | 365 | action-wire | dex-registry struct serialize OutcomeMetaDetails (0x28ffcd0) | 0x255f1c0:foundation/vendored-crates, 0x29032d0:action-wire |
-| `0x28ffe40` | 497 | action-wire | dex-registry struct serialize OutcomeMetaDetails (0x28ffe40) | 0x2522fd0:action-wire/vendored-crates, 0x2904810:action-wire |
-| `0x2908b30` | 812 | action-wire | OutcomeArgs MessagePack encoder (0x2908b30) | 0x21f5cd0:foundation/vendored-crates, 0x2901c80:action-wire |
-| `0x29090a0` | 983 | action-wire | RegisterQuestion MessagePack encoder (0x29090a0) | 0x2901c80:action-wire |
-| `0x2f10ab0` | 365 | action-wire | dex-registry struct serialize OutcomeMetaDetails (0x2f10ab0) | 0x2eac3b0:foundation/vendored-crates, 0x2f10d70:action-wire |
-| `0x2f16880` | 381 | info-api | dex-registry struct serialize QuestionMetaApi (0x2f16880) | 0x2ef7df0:info-api |
-| `0x2f16a00` | 378 | info-api | OutcomeMeta JSON encoder (0x2f16a00) | 0x2efecb0:info-api |
-| `0x2f170f0` | 284 | info-api | dex-registry struct serialize OutcomeDeployerLimits (0x2f170f0) | 0x2efd690:info-api |
-| `0x3675b90` | 156 | action-wire | MessagePack encoder of a two-string tuple struct in outcome specs (0x3 | 0x44b81c0:action-wire |
-| `0x3675c30` | 163 | action-wire | MessagePack encoder of a two-string tuple struct in outcome specs (0x3 | 0x44b83e0:action-wire |
-| `0x44b8750` | 497 | action-wire | dex-registry struct serialize OutcomeMetaDetails (0x44b8750) | 0x44bb100:action-wire, 0x4624cc0:action-wire/vendored-crates |
-| `0x44be0a0` | 460 | action-wire | Outcome template role pretty JSON writer (0x44be0a0) | 0x44b9c50:action-wire |
-| `0x44bf4c0` | 812 | action-wire | OutcomeArgs MessagePack encoder (0x44bf4c0) | 0x4127f30:foundation/vendored-crates, 0x44ba320:action-wire |
-| `0x44bfa30` | 983 | action-wire | RegisterQuestion MessagePack encoder (0x44bfa30) | 0x44ba320:action-wire |
-| `0x5274280` | 1,651 | dex-registry | Outcome permission association MessagePack sequence loop (0x5274280) | 0x53638e0:dex-registry |
+| Start | Bytes | Owner | Rule | Label before | Callers (C: registered component at pin) |
+| --- | ---: | --- | --- | --- | --- |
+| `0x1864ff0` | 220 | exchange | C | OutcomeSpec MessagePack visit_seq over bin bytes, SeqDeserialize | 0x1c441c0:exchange |
+| `0x2272770` | 1,180 | action-wire | C | RegisterQuestion owned MessagePack vector of name-description pa | 0x29090a0:action-wire |
+| `0x22755b0` | 1,152 | action-wire | C | RegisterQuestion fallible MessagePack vector of name-description | 0x2909480:action-wire |
+| `0x22e6f10` | 163 | action-wire | C | MessagePack encoder of a two-string tuple struct in outcome spec | 0x28ff740:action-wire |
+| `0x22e6fc0` | 156 | action-wire | C | MessagePack encoder of a two-string tuple struct in outcome spec | 0x28ffab0:action-wire |
+| `0x2889450` | 526 | action-wire | G | dex-registry dex-registry enum visit_bytes [standaloneOutcome, q | walk 2 levels: action-wire |
+| `0x2889660` | 540 | action-wire | G | dex-registry enum visit_bytes [standaloneOutcome, question, ques | walk 2 levels: action-wire |
+| `0x2889880` | 162 | action-wire | G | l1/dex_registry OutcomeEntryKind (3-variant) RMP visit_str (0x28 | walk 3 levels: action-wire |
+| `0x28ffcd0` | 365 | action-wire | C | dex-registry struct serialize OutcomeMetaDetails (0x28ffcd0) | 0x255f1c0:foundation/vendored-crates, 0x29032d0:action-wire |
+| `0x28ffe40` | 497 | action-wire | C | dex-registry struct serialize OutcomeMetaDetails (0x28ffe40) | 0x2522fd0:action-wire/vendored-crates, 0x2904810:action-wire |
+| `0x2908b30` | 812 | action-wire | C | OutcomeArgs MessagePack encoder (0x2908b30) | 0x21f5cd0:foundation/vendored-crates, 0x2901c80:action-wire |
+| `0x29090a0` | 983 | action-wire | C | RegisterQuestion MessagePack encoder (0x29090a0) | 0x2901c80:action-wire |
+| `0x29098c0` | 573 | action-wire | G | dex-registry struct serialize OutcomeTemplateKeyword (0x29098c0) | walk 2 levels: action-wire |
+| `0x2909c40` | 284 | action-wire | G | dex-registry struct serialize OutcomeTemplateKeyword (0x2909c40) | walk 2 levels: action-wire |
+| `0x2ed83c0` | 326 | info-api | G | dex-registry struct serialize OutcomeVoteEntry (0x2ed83c0) | walk 2 levels: info-api |
+| `0x2ee2640` | 362 | info-api | G | dex-registry struct serialize OutcomeTemplateApi (0x2ee2640) | walk 2 levels: info-api |
+| `0x2f10ab0` | 365 | action-wire | C | dex-registry struct serialize OutcomeMetaDetails (0x2f10ab0) | 0x2eac3b0:foundation/vendored-crates, 0x2f10d70:action-wire |
+| `0x2f129d0` | 284 | action-wire | G | dex-registry struct serialize OutcomeTemplateKeyword (0x2f129d0) | walk 2 levels: action-wire |
+| `0x2f164a0` | 408 | info-api | G | dex-registry struct serialize SettledQuestionApi (0x2f164a0) | walk 2 levels: info-api |
+| `0x2f16880` | 381 | info-api | C | dex-registry struct serialize QuestionMetaApi (0x2f16880) | 0x2ef7df0:info-api |
+| `0x2f16a00` | 378 | info-api | C | OutcomeMeta JSON encoder (0x2f16a00) | 0x2efecb0:info-api |
+| `0x2f16b80` | 514 | info-api | G | OutcomeSpec JSON encoder (0x2f16b80) | walk 2 levels: info-api |
+| `0x2f16d90` | 514 | info-api | G | OutcomeSpec JSON encoder (0x2f16d90) | walk 2 levels: info-api |
+| `0x2f16fa0` | 326 | info-api | G | dex-registry struct serialize QuestionMeta (0x2f16fa0) | walk 2 levels: info-api |
+| `0x2f170f0` | 284 | info-api | C | dex-registry struct serialize OutcomeDeployerLimits (0x2f170f0) | 0x2efd690:info-api |
+| `0x3675b90` | 156 | action-wire | C | MessagePack encoder of a two-string tuple struct in outcome spec | 0x44b81c0:action-wire |
+| `0x3675c30` | 163 | action-wire | C | MessagePack encoder of a two-string tuple struct in outcome spec | 0x44b83e0:action-wire |
+| `0x445c430` | 526 | action-wire | G | dex-registry dex-registry enum visit_bytes [standaloneOutcome, q | walk 2 levels: action-wire |
+| `0x445c640` | 540 | action-wire | G | dex-registry enum visit_bytes [standaloneOutcome, question, ques | walk 2 levels: action-wire |
+| `0x445c860` | 162 | action-wire | G | l1/dex_registry OutcomeEntryKind (3-variant) RMP visit_str (0x44 | walk 3 levels: action-wire |
+| `0x44b8750` | 497 | action-wire | C | dex-registry struct serialize OutcomeMetaDetails (0x44b8750) | 0x44bb100:action-wire, 0x4624cc0:action-wire/vendored-crates |
+| `0x44be0a0` | 460 | action-wire | C | Outcome template role pretty JSON writer (0x44be0a0) | 0x44b9c50:action-wire |
+| `0x44bf4c0` | 812 | action-wire | C | OutcomeArgs MessagePack encoder (0x44bf4c0) | 0x4127f30:foundation/vendored-crates, 0x44ba320:action-wire |
+| `0x44bfa30` | 983 | action-wire | C | RegisterQuestion MessagePack encoder (0x44bfa30) | 0x44ba320:action-wire |
+| `0x44c0250` | 573 | action-wire | G | dex-registry struct serialize OutcomeTemplateKeyword (0x44c0250) | walk 2 levels: action-wire |
+| `0x50b98d0` | 540 | action-wire | G | dex-registry enum visit_bytes [standaloneOutcome, question, ques | walk 2 levels: action-wire |
+| `0x50b9af0` | 162 | action-wire | G | l1/dex_registry OutcomeEntryKind (3-variant) RMP visit_str (0x50 | walk 3 levels: action-wire |
+| `0x50bc720` | 156 | action-wire | G | MessagePack encoder of a two-string tuple struct in outcome spec | walk 2 levels: action-wire |
+| `0x5274280` | 1,651 | dex-registry | - | Outcome permission association MessagePack sequence loop (0x5274 | 0x53638e0:dex-registry |
 
-`0x2272770`'s only caller `0x29090a0` is itself an open row here and is decided `action-wire` by its caller `0x2901c80`.
-The three `info-api` rows are serialize-only (no `FIELDS` slice) and called only by `info-api` windows.
+`0x2272770`'s only caller `0x29090a0` is itself an open row here and is decided `action-wire` by its caller
+`0x2901c80`. The three-variant enum `[standaloneOutcome, question, questionOutcome]` (no name near its slice) is
+reached from `action-wire` decoders through generic serde code, as RE-001 lists the `UnvalidatedTemplateRole`
+decoders under `action-wire`. The `info-api` rows are serialize-only (no `FIELDS` slice).
 
-In all: action-wire 41 (37,527 B), exchange 20 (12,272 B), info-api 3 (1,043 B). 2 of the moved windows (2,332 B) keep their `vendored-crates` dependency tag
+In all: action-wire 54 (42,555 B), exchange 20 (12,272 B), info-api 9 (3,493 B). 2 of the moved windows (2,332 B) keep their `vendored-crates` dependency tag
 and were not first-party credit before or after. Ids, extents, sources and evidence are unchanged; only `component`
 and `label` change. No window is newly registered or newly matched. `verify.py --apply` made the shard edits, and
 every move is appended to RE-001 `moved-windows.tsv` so packets built before it replay the old owners.
 
-## Unresolved: stay `dex-registry` (21 windows, 8,436 B)
+## Unresolved: stay `dex-registry` (2 windows, 958 B)
 
-| Evidence | Bytes | Starts (callers) |
-| --- | ---: | --- |
-| VARIANTS 0x643ff78 x3 [standaloneOutcome, question, questionOutcome] | 1,228 | `0x2889450` (0x1face60:foundation/vendored-crates), `0x2889660` (0x19ffad0:foundation/vendored-crates, 0x1faf200:foundation/vendored-crates), `0x2889880` (0x19ffad0:foundation/vendored-crates) |
-| FIELDS 0x6440900,0x6440860,0x648c370,0x648c2d0,0x64a1458 = {id, keywordToValue} | 1,714 | `0x29098c0` (0x2542000:foundation/vendored-crates, 0x2945630:action-wire/vendored-crates), `0x2909c40` (0x258b960:foundation/vendored-crates, 0x25b89f0:foundation/vendored-crates), `0x2f129d0` (0x2ead6c0:foundation/vendored-crates, 0x2ec1510:foundation/vendored-crates), `0x44c0250` (0x45015e0:action-wire/vendored-crates, 0x4624990:foundation/vendored-crates) |
-| FIELDS none = {amount, choice, id} | 326 | `0x2ed83c0` (0x2eafb90:foundation/vendored-crates) |
-| FIELDS none = {description, id, name, role} | 362 | `0x2ee2640` (0x2eb5000:foundation/vendored-crates) |
-| FIELDS none = {description, fallbackOutcome, name, question, settledNamedOutcomes} | 408 | `0x2f164a0` (no direct caller) |
-| FIELDS none = {deployerFeeScale, description, name, outcome, quoteToken, sideSpecs, venue} | 1,028 | `0x2f16b80` (no direct caller), `0x2f16d90` (0x2ebdad0:foundation/vendored-crates) |
-| FIELDS none = {description, name, question} | 326 | `0x2f16fa0` (no direct caller) |
-| (no slice, fewer than two field keys) | 1,114 | `0x2f17210` (no direct caller), `0x2f173b0` (no direct caller), `0x50bc720` (no direct caller) |
-| VARIANTS 0x648b1b8 x3 [standaloneOutcome, question, questionOutcome] | 1,228 | `0x445c430` (0x3944650:foundation/vendored-crates), `0x445c640` (0x3065840:foundation/vendored-crates, 0x3941420:foundation/vendored-crates), `0x445c860` (0x3065840:foundation/vendored-crates) |
-| VARIANTS 0x64a10f0 x3 [standaloneOutcome, question, questionOutcome] | 702 | `0x50b98d0` (0x4bb7ac0:foundation/vendored-crates, 0x5685e90:foundation/vendored-crates), `0x50b9af0` (0x4bb7ac0:foundation/vendored-crates) |
+| Start | Bytes | Label | Why |
+| --- | ---: | --- | --- |
+| `0x2f17210` | 409 | Outcome question info record: clone name, description and named-outcom | no direct caller in an FDE-bounded function |
+| `0x2f173b0` | 549 | Outcome or question id to Option of kind, name and description: GOT lo | no direct caller in an FDE-bounded function |
 
-These are outcome and question code too, so their `dex-registry` owner is doubtful, but no binary type name or
-single first-party caller component decides them: their callers are dependency-tagged generic serde code or not
-registered. Next step: follow the callers' callers.
+Neither has a direct rel32 caller (observed); they are presumably reached through a vtable or function pointer
+(inference), which no rule here follows.
 
 ## Limits
 
 - The name is the nearest type-name load to the slice load; a derive could in principle load an unrelated name nearer.
-- Rule C sees direct calls only; vtable and function-pointer uses are not followed, and a caller outside every
-  registered window is ignored.
+- Rules C and G see direct calls only (rel32 `call`/`jmp`); vtable and function-pointer uses are not followed. Rule G
+  credits a generic body to the first-party code that instantiated it, as the function inventory's rule 8 does.
 - Owners of names come from `type-owners.tsv` (input, not re-derived here).
 - RE-001 owners.tsv.gz still records `registered-claim` / `dex-registry` for these rows; that file is regenerated
   by its own packet.

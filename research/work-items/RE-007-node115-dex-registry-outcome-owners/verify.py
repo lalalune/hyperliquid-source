@@ -15,6 +15,9 @@ to each such load.
 A name counts only if it is a type of RE-001 type-owners.tsv; the owner is that table's owner.
   C. otherwise, the direct callers (rel32 call/jmp) that lie in registered first-party windows (no
      dependency tag) all belong to one component, iterated to a fixpoint over the unresolved rows.
+  G. otherwise, walk up at most four levels of direct callers through functions that are not registered
+     first-party windows (dependency-tagged or unregistered generic code, FDE extents from tools/fde_extents.py);
+     the first level that reaches registered first-party windows decides when they all belong to one component.
 Run: python3 verify.py [--write]   (--write rewrites decisions.json)
 """
 import bisect, collections, json, re, struct, sys
@@ -216,6 +219,60 @@ for x, r in open_rows.items():
     elif x in decided:
         r["evidence"] = (r["evidence"] + "; " if r["evidence"] else "") + "callers " + ", ".join(r["callers"])
         r["decision"], r["owner"] = "keep", "dex-registry"
+
+
+left = {x: r for x, r in open_rows.items() if r["decision"] == "unresolved"}
+if left:
+    import numpy as np
+    sys.path.insert(0, str(ROOT / "tools"))
+    import fde_extents  # noqa: E402
+    _, fdes, _ = fde_extents.fde_extents(NODE.read_bytes())
+    FS = np.array(sorted(f["start"] for f in fdes if f["section"] == ".text"), dtype=np.int64)
+    FE = np.array([f["end"] for f in sorted((f for f in fdes if f["section"] == ".text"), key=lambda f: f["start"])], dtype=np.int64)
+    tb = np.frombuffer(TB, dtype=np.uint8)
+    pos = np.nonzero((tb[:-4] == 0xe8) | (tb[:-4] == 0xe9))[0].astype(np.int64)
+    rel = (tb[pos + 1].astype(np.int64) | (tb[pos + 2].astype(np.int64) << 8) | (tb[pos + 3].astype(np.int64) << 16)
+           | (tb[pos + 4].astype(np.int64) << 24))
+    rel = np.where(rel >= 1 << 31, rel - (1 << 32), rel)
+    tgt = T0 + pos + 5 + rel
+    ok = np.isin(tgt, FS)
+    site, tgt = T0 + pos[ok], tgt[ok]
+    k = np.searchsorted(FS, site, side="right") - 1
+    inside = (k >= 0) & (site < FE[np.maximum(k, 0)])
+    graph = collections.defaultdict(set)
+    for c, t in zip(FS[k[inside]].tolist(), tgt[inside].tolist()):
+        graph[t].add(c)
+    regs = {w[0]: w for w in REGW}
+
+    def first_party(f):
+        w = regs.get(f)
+        if w and not w[3]:
+            return decided.get(f, w[2]) if f not in open_rows or open_rows[f]["decision"] != "unresolved" else None
+        return None
+
+    for x, r in sorted(left.items()):
+        frontier, seen, found, depth = {x}, {x}, set(), 0
+        while frontier and not found and depth < 4:
+            depth += 1
+            nxt = set()
+            for f in frontier:
+                for c in graph.get(f, ()):
+                    if c in seen:
+                        continue
+                    seen.add(c)
+                    comp = first_party(c)
+                    if comp:
+                        found.add(comp)
+                    else:
+                        nxt.add(c)
+            frontier = nxt
+        r["generic_walk"] = {"levels": depth, "owners": sorted(found)}
+        if len(found) == 1 and found != {"dex-registry"}:
+            r["method"], r["owner"], r["decision"] = "G", found.pop(), "move"
+            decided[x] = r["owner"]
+            r["evidence"] = (r["evidence"] + "; " if r["evidence"] else "") + "generic-caller walk %d levels" % depth
+        elif found == {"dex-registry"}:
+            r["decision"], r["owner"] = "keep", "dex-registry"
 
 for r in rows:
     print("%#x %5d %-10s %-6s %-34s %s | %s" % (r["start"], r["end"] - r["start"], r["decision"], r["method"] or "-",
