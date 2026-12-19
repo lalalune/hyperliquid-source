@@ -1,0 +1,20 @@
+$ python3 callers.py <targets> (raw .text scan, e8/e9 rel32 whose destination is the start), l1-shared-lead 2026-12-18
+0x239c260 2 [('e8', '0x2dcf226'), ('e8', '0x2dcf2bf')]
+0x239c580 2 [('e8', '0x2dcf5c6'), ('e8', '0x2dcf65f')]
+0x24c08f0 1 [('e8', '0x2dcf472')]
+0x24c0ee0 1 [('e8', '0x2dceb7f')]
+0x24c10a0 1 [('e8', '0x2dcf0d2')]
+0x3877d60 1 [('e8', '0x3ce9016')]
+0x3d973d0 1 [('e8', '0x3ed39e0')]
+0x454f190 1 [('e8', '0x3ce8e82')]
+0x454f450 1 [('e8', '0x3cea9a2')]
+0x51506d0 2 [('e8', '0x4de1436'), ('e8', '0x4de14cf')]
+0x51509f0 2 [('e8', '0x4de3536'), ('e8', '0x4de35cf')]
+0x57f0120 2 [('e8', '0x4de099f'), ('e8', '0x4de2e8f')]
+0x57f0a90 1 [('e8', '0x4de12e2')]
+0x57f2020 1 [('e8', '0x4de33e2')]
+$ registry labels of the callers
+0x4de1240 0x4de15dd orderbook Book user map filter and demotion (0x4de1240)
+0x4de3340 0x4de36dd orderbook Book user map filter and demotion (0x4de3340)
+0x2dcf030 0x2dcf3cd orderbook Book user map filter and demotion (0x2dcf030)
+0x2dcf3d0 0x2dcf76d orderbook Book user map filter and demotion (0x2dcf3d0)
