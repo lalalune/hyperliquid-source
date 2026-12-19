@@ -7604,6 +7604,46 @@ def validate_unwind_references(document: dict, windows: list[dict]) -> dict:
     return {**document, "rows": remaining}
 
 
+RESIDUAL_REFERENCE_PACKET = "RE-001-i3925-upper-residual-census"
+
+
+def validate_residual_references(name: str, document, windows: list[dict]):
+    """Drop the residual census's exact references to our registered windows.
+
+    RE-001-i3925-upper-residual-census lists registry rows it found at the
+    extents of its candidates (records.json, status exact-registration, and
+    registry-snapshot.json). It claims no code. A reference is removed only
+    when it names exactly one of our ids at that window's extent and digest;
+    every other row stays subject to the original overlap scan.
+    """
+    by_id = {w["id"]: w for w in windows}
+
+    def own(wid, start, end, digest):
+        w = by_id.get(wid)
+        return (w is not None and wid.startswith("node115-fp-dbg-w1-")
+                and (start, end) == (int(w["start"], 16), int(w["end"], 16))
+                and digest == w["target_body_sha256"])
+
+    if name == "records.json":
+        if document.get("target_sha256") != EXPECTED_BINARY_SHA256:
+            raise RuntimeError("residual reference document target mismatch")
+        rows = []
+        for row in document["records"]:
+            regs = row.get("registrations")
+            if (row.get("status") == "exact-registration" and isinstance(regs, list) and len(regs) == 1
+                    and row.get("evidence") == f"registry:{regs[0]}"
+                    and own(regs[0], row.get("start"), row.get("end"), row.get("body_sha256"))):
+                continue
+            rows.append(row)
+        return {**document, "records": rows}
+    if name == "registry-snapshot.json":
+        return [row for row in document
+                if not (isinstance(row, dict) and isinstance(row.get("id"), str)
+                        and own(row["id"], row.get("start"), row.get("end"),
+                                row.get("target_body_sha256")))]
+    return document
+
+
 def verify_non_overlap(records_windows: list[dict]) -> None:
     intervals = sorted((int(w["start"], 16), int(w["end"], 16)) for w in records_windows)
     for (s1, e1), (s2, e2) in zip(intervals, intervals[1:]):
@@ -7643,6 +7683,8 @@ def verify_non_overlap(records_windows: list[dict]) -> None:
         document = json.loads(jpath.read_text(encoding="utf-8"))
         if pkt == UNWIND_REFERENCE_PACKET and jpath.name == "records.json":
             document = validate_unwind_references(document, records_windows)
+        if pkt == RESIDUAL_REFERENCE_PACKET:
+            document = validate_residual_references(jpath.name, document, records_windows)
         _collect_json_intervals(document, sib_intervals)
         allow_cons = pkt.startswith("RE-001-node115-first-party-wave") and pkt.endswith("-consolidation")
         for bs, be in sib_intervals:

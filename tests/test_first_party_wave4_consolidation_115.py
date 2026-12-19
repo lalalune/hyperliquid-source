@@ -71,7 +71,19 @@ class FirstPartyWave4Consolidation115Tests(unittest.TestCase):
                      0x16090f0, 0x1609310, 0x1609330, 0x1609490, 0x1609640, 0x1609850}
         self.assertEqual({r['start']: (r['component'], r['dependency']) for r in deps if r['start'] in fork_core},
                          {start: ('serialization', 'rust-core') for start in fork_core})
-        original_deps = [r for r in deps if r['start'] not in owners and r['start'] not in fork_core]
+        # RE-011-i3922-evm-rpc-server-macro (README, "Owner fix"): the AccountOverride
+        # field visitor is alloy code. Its window keeps this census's body as prior_candidate.
+        moved = {0x2745310: ('foundation', 'vendored-crates', 'vendored-crates:alloy_rpc_types_eth')}
+        alloy = {r['start']: r for r in deps if r['start'] in moved}
+        self.assertEqual({s: (r['component'], r['dependency'], r['dependency_identity'])
+                          for s, r in alloy.items()}, moved)
+        for start, row in alloy.items():
+            self.assertEqual(row['id'], f'node115-fp-w4-{start:x}')
+            self.assertEqual(row['prior_candidate']['source']['body_sha256'],
+                             census[start]['source_body_sha256'])
+            self.assertEqual(row['target_body_sha256'], census[start]['target_body_sha256'])
+        original_deps = [r for r in deps if r['start'] not in owners and r['start'] not in fork_core
+                         and r['start'] not in moved]
         self.assertEqual({r['id'] for r in original_deps}, expected | {'node115-fp-w4-1609960'})
         drop, = [r for r in deps if r['id'] == 'node115-fp-w4-1609960']
         self.assertEqual((drop['component'], drop['dependency'], drop['bytes']), ('serialization', 'rust-core', 209))

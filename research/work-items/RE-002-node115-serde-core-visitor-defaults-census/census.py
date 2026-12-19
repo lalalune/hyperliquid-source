@@ -187,9 +187,26 @@ def _parse_int(v):
     return None
 
 
+def repeats_identical_rebuild(row, mine, registered):
+    """An id-less peer record that compiled to this census's very same body.
+
+    It needs this census's record and its sole registry row at exactly the
+    row's extent, the same compiled body digest and the same #115 body digest.
+    Such a rebuild claims no other range; any other row still counts.
+    """
+    if mine is None or registered is None or 'id' in row:
+        return False
+    return (row.get('source_body_sha256') == mine['source_body_sha256']
+            and row.get('target_body_sha256') == mine['target_body_sha256']
+            == registered['target_body_sha256'])
+
+
 def collect_peer_intervals():
     registry = load_registry(ROOT)
     readers = VisitorEvidence(ROOT, HERE, registry, WINDOW_PREFIX)
+    mine = {(r['start'], r['end']): r for r in json.loads((HERE / 'census.json').read_text())['records']}
+    registered = {(w['start'], w['end']): w for w in registry['windows']
+                  if w['target'] == 'node115' and w['id'].startswith(WINDOW_PREFIX)}
     # Include sharded owners as well as the top-level register.
     intervals = [(w['start'], w['end']) for w in registry['windows']
                  if w['target'] == 'node115' and not w['id'].startswith(WINDOW_PREFIX)]
@@ -218,6 +235,8 @@ def collect_peer_intervals():
                     if e is not None:
                         sz = e - v
                 if sz is not None and sz > 0:
+                    if repeats_identical_rebuild(r, mine.get((v, v + sz)), registered.get((v, v + sz))):
+                        continue
                     intervals.append((v, v + sz))
     return intervals
 

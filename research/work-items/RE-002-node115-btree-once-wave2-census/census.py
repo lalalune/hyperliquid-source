@@ -44,7 +44,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 from byte_progress import compare  # noqa: E402
-from census_evidence import own_placements  # noqa: E402
+from census_evidence import own_placements, owned_repeat_extents, repeats_owned_window  # noqa: E402
 
 
 def sha(data: bytes) -> str:
@@ -171,6 +171,7 @@ def load_occupied_intervals():
     intervals = []
     bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
+    repeats = owned_repeat_extents(ROOT, bw, WINDOW_PREFIX)
     for w in bw['windows']:
         if w.get('id', '').startswith(WINDOW_PREFIX):
             continue
@@ -205,7 +206,7 @@ def load_occupied_intervals():
                 e = int(e, 16) if e.startswith('0x') else int(e)
             if isinstance(s, int) and isinstance(e, int) and e > s:
                 digest = w.get('source_body_sha256', w.get('sha256', w.get('target_body_sha256')))
-                if (p, w.get('id'), s, e, digest) in placements:
+                if (p, w.get('id'), s, e, digest) in placements or repeats_owned_window(repeats, w, s, e):
                     continue
                 intervals.append((s, e))
     intervals.sort()

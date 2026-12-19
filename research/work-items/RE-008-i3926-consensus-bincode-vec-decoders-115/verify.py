@@ -508,6 +508,15 @@ def registration_windows(entries: list[dict], records: list[dict], bw: dict) -> 
         if len(overlaps) != 1:
             raise ValueError(f"Multiple owners at {start:#x}")
         owner = overlaps[0]
+        prior = owner.get("prior_candidate")
+        if (prior and not owner.get("relocations")
+                and owner["source"]["body_sha256"] == owner["target_body_sha256"]
+                and all(prior.get(k, owner[k]) == owner[k]
+                        for k in ("id", "start", "end", "target_body_sha256"))):
+            # RE-005 later placed every relocation field from #115, so the
+            # owner now cites the complete target body. Its prior_candidate
+            # keeps the unlinked compiler body and relocations compared here.
+            owner = {**owner, "source": prior["source"], "relocations": prior["relocations"]}
         if not (
             owner["id"] == SERIALIZATION.get(start)
             and owner["component"] == "serialization" and "dependency" not in owner

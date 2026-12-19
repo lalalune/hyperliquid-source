@@ -53,7 +53,7 @@ FIRST_PARTY_PREFIXES = (
 
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import RELAXATIONS, TLS_RELAXATIONS, compare, load_registry, relaxation_bytes  # noqa: E402
-from census_evidence import is_target_disassembly, own_placements  # noqa: E402
+from census_evidence import is_target_disassembly, own_placements, owned_repeat_extents, repeats_owned_window  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
@@ -172,6 +172,7 @@ def load_occupied_intervals():
     intervals = []
     bw = load_registry(ROOT)
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
+    repeats = owned_repeat_extents(ROOT, bw, WINDOW_PREFIX)
     for w in bw["windows"]:
         if w.get("target") != "node115" or w.get("id", "").startswith(WINDOW_PREFIX):
             continue
@@ -207,7 +208,7 @@ def load_occupied_intervals():
                 e = int(e, 16) if e.startswith("0x") else int(e)
             if isinstance(s, int) and isinstance(e, int) and e > s:
                 digest_val = w.get("source_body_sha256", w.get("sha256", w.get("target_body_sha256")))
-                if (p, w.get("id"), s, e, digest_val) in placements:
+                if (p, w.get("id"), s, e, digest_val) in placements or repeats_owned_window(repeats, w, s, e):
                     continue
                 intervals.append((s, e))
     intervals.sort()

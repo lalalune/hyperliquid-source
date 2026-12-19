@@ -327,6 +327,26 @@ def repeats_own_window(row, mine, registered):
     return row.get('source_body_sha256') == body
 
 
+def repeats_own_hex_rebuild(row, mine, registered):
+    """An id-less peer row carrying both bodies as hex (RE-001 latency buckets).
+
+    It repeats this census's window only when the hex source hashes to this
+    census's compiled body and the hex target to the registered #115 body,
+    both at exactly the registered extent under this census's id.
+    """
+    if mine is None or registered is None or registered['id'] != mine['id'] or 'id' in row:
+        return False
+    try:
+        source = bytes.fromhex(row['source'])
+        target = bytes.fromhex(row['target'])
+    except (KeyError, TypeError, ValueError):
+        return False
+    n = registered['end'] - registered['start']
+    return (len(source) == len(target) == n
+            and sha(source) == mine['source_body_sha256']
+            and sha(target) == registered['target_body_sha256'])
+
+
 DECODER_AUDIT = 'research/work-items/RE-005-node115-reuse-callee-audit/first-decoder-record.json'
 
 
@@ -499,6 +519,8 @@ def load_occupied_intervals():
                 if (p, w.get('id'), s, e, w.get('sha256')) in placements:
                     continue
                 if repeats_own_window(w, mine.get((s, e)), registered.get((s, e))):
+                    continue
+                if repeats_own_hex_rebuild(w, mine.get((s, e)), registered.get((s, e))):
                     continue
                 if (s, e) in archived and w.get('source') == 1296:
                     continue

@@ -78,7 +78,7 @@ from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 from byte_progress import compare, load_registry  # noqa: E402
 from peer_comparisons import same_source  # noqa: E402
-from census_evidence import own_placements  # noqa: E402
+from census_evidence import own_placements, owned_repeat_extents, repeats_owned_window  # noqa: E402
 from census_evidence import is_target_disassembly  # noqa: E402
 
 
@@ -348,6 +348,7 @@ def load_occupied_intervals(originals=None):
     owned = {}
     bw = load_registry(ROOT)
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
+    repeats = owned_repeat_extents(ROOT, bw, WINDOW_PREFIX)
     for w in bw['windows']:
         if w.get('id', '').startswith(WINDOW_PREFIX):
             if w['target'] == 'node115':
@@ -409,7 +410,8 @@ def load_occupied_intervals(originals=None):
                 if ((same_target and repeats_owned_comparison(w, owner))
                         or (originals is not None and repeats_census_comparison(w, originals.get((s, e))))
                         or (originals is not None and repeats_registered_owner(w, owner, originals.get((s, e))))
-                        or raw_length_mismatch(d, w, owner)):
+                        or raw_length_mismatch(d, w, owner)
+                        or repeats_owned_window(repeats, w, s, e)):
                     continue
                 intervals.append((s, e))
     intervals.sort()
