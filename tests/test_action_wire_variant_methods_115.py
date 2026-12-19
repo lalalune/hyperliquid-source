@@ -66,5 +66,40 @@ class ArmClassCountTests(unittest.TestCase):
             check_arm_classes(_rows(19, 73))
 
 
+class ExactRowShapeTests(unittest.TestCase):
+    """Rows are the exact list-of-lists generate() builds; spellings that
+    merely compare equal (subclasses, bool index, empty call slot) must
+    not pass as the recorded 20/72/0 inventory."""
+
+    def test_exact_rows_pass(self):
+        self.assertEqual(check_arm_classes(_rows(20, 72)), (20, 72, 0))
+
+    def test_spelled_rows_are_rejected(self):
+        class Text(str):
+            pass
+
+        class Rows(list):
+            pass
+
+        def spelled(mutate):
+            rows = _rows(20, 72)
+            mutate(rows)
+            return rows
+
+        cases = [
+            Rows(_rows(20, 72)),
+            spelled(lambda r: r.__setitem__(0, tuple(r[0]))),
+            spelled(lambda r: r[0].__setitem__(0, True)),
+            spelled(lambda r: r[0].__setitem__(3, Text('indirect-call'))),
+            spelled(lambda r: r[0].__setitem__(6, Text(r[0][6]))),
+            spelled(lambda r: r[0].__setitem__(6, '')),
+            spelled(lambda r: r[0].__setitem__(7, '')),
+            spelled(lambda r: r[0].pop()),
+        ]
+        for rows in cases:
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                check_arm_classes(rows)
+
+
 if __name__ == '__main__':
     unittest.main()
