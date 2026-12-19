@@ -96,7 +96,7 @@ def bisect_leaf(records, target, byte_span=None):
     byte difference; it defaults to 16 * len(records).
     """
     if byte_span is None:
-        if not isinstance(records, list):
+        if type(records) is not list:
             raise BisectLeafError("records is not a list: %r" % (records,))
         span = 16 * len(records)
     else:
@@ -110,11 +110,12 @@ def bisect_leaf(records, target, byte_span=None):
         # non-positive span, without reading any record -- or the
         # target qword, which only the compare inside the loop reads.
         return 0
-    # The loop is about to read records: only a list of record keys
-    # models the array.  A bytes records would be searched as its
-    # byte values and a dict as its integer keys, neither of which
-    # is a [[record]] qword.
-    if not isinstance(records, list):
+    # The loop is about to read records: only the exact list of
+    # record keys models the array.  A bytes records would be
+    # searched as its byte values, a dict as its integer keys,
+    # and a list subclass spells the probed [[record]] qwords
+    # through __getitem__/__len__ instead of holding them.
+    if type(records) is not list:
         raise BisectLeafError("records is not a list: %r" % (records,))
     target = _u64(target)
     remaining = diff >> 4
