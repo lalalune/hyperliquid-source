@@ -1,0 +1,89 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-info-vault-summaries-select-294ef80",
+   "component": "info-api",
+   "target": "node115",
+   "start": 43315072,
+   "end": 43315614,
+   "label": "Cloned<Filter<slice::Iter<VaultSummary>>>::next of the vault-summary read path: leader filter or creation cutoff, then the derived VaultSummary clone (0x294ef80)",
+   "source_kind": "upstream source instantiated by a clean-room type",
+   "target_body_sha256": "2ceb6ee8d3504c796da33ecacfdc0b1a8ec707ae80b298216c26164e0dcf0595",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Cloned<Filter<slice::Iter<VaultSummary>, select_vault_summaries::{closure}>> as Iterator>::next",
+   "evidence": "research/work-items/RE-007-i3916-info-vault-summaries-select/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-i3916-info-vault-summaries-select/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 542,
+    "body_sha256": "6e6a4961967d79018f59604734f80543d33b71b7c3452b550a44d26bd84c69c6"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-i3916-info-vault-summaries-select/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-core"
+  },
+  {
+   "id": "node115-info-vault-summaries-select-230f770",
+   "component": "info-api",
+   "target": "node115",
+   "start": 36763504,
+   "end": 36763659,
+   "label": "drop_in_place::<VaultSummary>: the name String and, for the Parent relationship, the child-address BTreeSet (0x230f770)",
+   "source_kind": "upstream source instantiated by a clean-room type",
+   "target_body_sha256": "1d4cfe88d2f90477ca800eeea5237bec5c7bb5fbe485ec2477c853cf82ee3949",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of core::ptr::drop_in_place::<VaultSummary>",
+   "evidence": "research/work-items/RE-007-i3916-info-vault-summaries-select/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-i3916-info-vault-summaries-select/bodies.bin",
+    "encoding": "binary",
+    "offset": 542,
+    "length": 155,
+    "body_sha256": "e14961f76ab981990e4b908822986b86dfc8bb7e337d1ac89b67886db96d5723"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-i3916-info-vault-summaries-select/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-core"
+  },
+  {
+   "id": "node115-info-vault-summaries-select-5b23760",
+   "component": "info-api",
+   "target": "node115",
+   "start": 95565664,
+   "end": 95565819,
+   "label": "drop_in_place::<VaultSummary> layout (second instance) (0x5b23760)",
+   "source_kind": "upstream source instantiated by a clean-room type",
+   "target_body_sha256": "6d357519a4a99bd450033458b8ead1f0cf06aa931496cdd1f014dfd352c49ca6",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of core::ptr::drop_in_place::<VaultSummary>",
+   "evidence": "research/work-items/RE-007-i3916-info-vault-summaries-select/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-i3916-info-vault-summaries-select/bodies.bin",
+    "encoding": "binary",
+    "offset": 697,
+    "length": 155,
+    "body_sha256": "e14961f76ab981990e4b908822986b86dfc8bb7e337d1ac89b67886db96d5723"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-i3916-info-vault-summaries-select/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-core"
+  }
+ ]
+}
