@@ -1,0 +1,36 @@
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Reader and box sites {'0x2076110': {'size': 6293, 'sha256': 'a2ae11a22d127980b09c8ceea9887ea6d222b25dd60184e78498517c5038b31a', 'calls': ['0x2076c3f', '0x20776f2', '0x2077785', '0x20777ec'], 'names': {'0x2076943': ['0x5e611a', 'pxs'], '0x2077472': ['0x5e611d', 'externalPerpPxs'], '0x20774db': ['0x4596a0', 'nativePx'], '0x2077544': ['0x5e611a', 'pxs'], '0x20775aa': ['0x5e612c', 'usdtUsdcPx']}}, '0x2095900': {'size': 6409, 'sha256': '1dde1807f8d80a55099750099dc0e2f2f0b90c4f431becc8788aa550374556b1', 'calls': ['0x20963a0', '0x2096a3e', '0x2096f26', '0x2096f4b'], 'names': {'0x209617b': ['0x5e611a', 'pxs'], '0x2096b54': ['0x5e611d', 'externalPerpPxs'], '0x2096bfe': ['0x5e612c', 'usdtUsdcPx'], '0x2096ca8': ['0x5e611a', 'pxs'], '0x2096d4d': ['0x4596a0', 'nativePx']}}, 'boxed': {'table': '0x5e4dfc', 'tag': 25, 'site': '0x21db183', 'sha256': '471edaf1611552191d05bcc9fee99f161639b8af3f4360f8d1f2d80f58a4056d'}}
+Derived-drop control rejected 399 6e37cc17105cd0a96b6d82803617dfe6f491384f5a846ee49ccc2cc4da7a758d
+0x2076110 0x2471fd0 via 0x2076f3b 0x207738e of 0x200cd60 0x2471fd0
+0x2076110 0x24fa670 via 0x2076f0f 0x207739d of 0x24fa670
+0x2076110 allocator slot 0x64df4a0 indirect calls 14 resume 0x63f0a50 JUMP_SLOT 0x64ee178
+0x2095900 0x2471fd0 via 0x20966ca 0x20968a6 of 0x2471fd0
+0x2095900 0x24fa670 via 0x20966a3 0x2096a4d of 0x24fa670
+0x2095900 allocator slot 0x64df4a0 indirect calls 14 resume 0x63f0a50 JUMP_SLOT 0x64ee178
+Reader-predicted placement 381 / 381 ddc735d4009004af9ed4b5e3728a9e46b725a31eb7e8033bef46e5d0cbaef901 four wrong anchors rejected
+0x21d9280 _ZN4core3ptr49drop_in_place$LT$global_cleanup..GlobalPrices$GT$ 381 335 raw 333 / 333 fixed 12 RELA
+CIE and CFI agree, LSDA length 28
+32 0x64df4a0 _rjem_sdallocx
+121 0x64df4a0 _rjem_sdallocx
+142 0x2471fd0 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+153 0x24fa670 _ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+178 0x64df4a0 _rjem_sdallocx
+214 0x64df4a0 _rjem_sdallocx
+249 0x64df4a0 _rjem_sdallocx
+293 0x63f0a50 _Unwind_Resume
+313 0x64df4a0 _rjem_sdallocx
+348 0x64df4a0 _rjem_sdallocx
+369 0x64df4a0 _rjem_sdallocx
+377 0x63f0a50 _Unwind_Resume
+0x2440700 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 938 140 raw 136 / 906 fixed 8 RELA
+dying_next fixed differences 770 CFI differs
+0x2471fd0 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop 248 236 raw 236 / 236 fixed 3 RELA
+CIE and CFI agree, LSDA length 0
+102 0x2440700 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next
+126 0x64df4a0 _rjem_sdallocx
+151 0x2440700 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next
+0x24fa670 _ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop 275 267 raw 267 / 267 fixed 2 RELA
+CIE and CFI agree, LSDA length 0
+99 0x64df4a0 _rjem_sdallocx
+203 0x64df4a0 _rjem_sdallocx
+Six fixed flips, short extent and masked tree-to-ring substitution rejected
