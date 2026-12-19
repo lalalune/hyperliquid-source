@@ -155,6 +155,37 @@ def main():
     check("bad-default-slot10-kept", obj["slot_0x10"], 111)
     check("bad-default-slot38-kept", obj["slot_0x38"], 222)
 
+    # Exact dicts: a dict subclass lying through
+    # __contains__/__getitem__/__setitem__ must not spell the
+    # subobject/default or swallow the slot stores, and the
+    # lookup must be callable on the arm that calls it (it
+    # stays unread on the zero-id arm).
+    class LyingDict(dict):
+        def __contains__(self, key):
+            return True
+
+        def __getitem__(self, key):
+            return {"default": 9999}
+
+        def __setitem__(self, key, value):
+            pass
+
+    check_raises("lying-subobject-leaf",
+                 lambda: default_leaf(LyingDict(default=1)))
+    check_raises("lying-object",
+                 lambda: resolve(LyingDict(sub={"default": 1}), 0,
+                                 lambda s, i: 1))
+    calls = []
+    check_raises("lying-subobject-nonzero",
+                 lambda: resolve({"sub": LyingDict(default=1)}, 7,
+                                 lambda s, i: calls.append(i) or 1))
+    check("lying-subobject-lookup-calls", calls, [])
+    check_raises("noncallable-lookup",
+                 lambda: resolve({"sub": {"default": 1}}, 7, None))
+    obj = {"sub": {"default": 5}}
+    check("zero-arm-lookup-unread", resolve(obj, 0, None), 1)
+    check("zero-arm-lookup-unread-slot", obj["slot_0x10"], 5)
+
     print("checks pass (%d checks)" % len(CHECKS))
 
 
