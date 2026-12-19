@@ -28,6 +28,19 @@ class FieldIStopKindTests(unittest.TestCase):
         self.assertFalse(any(self.result['arm_table']['2'].values()))
         self.assertEqual(self.result['sha256'], packet.SHA256)
 
+    def test_arms_reads_byte_at_native_width(self):
+        # 0x100 / -0x100 spell byte 0, 0x101 byte 1, 0x102 byte 2 (None).
+        self.assertTrue(packet.arms('Some((h, false))', 0x100))
+        self.assertTrue(packet.arms('Some((h, false))', -0x100))
+        self.assertTrue(packet.arms('Some((h, true))', 0x101))
+        self.assertFalse(packet.arms('Some((h, true))', 0x102))
+        self.assertFalse(packet.arms('Some((h, false))', 0x102))
+        for bad in (True, 0.0, '0', None):
+            with self.assertRaises(ValueError):
+                packet.arms('Some((h, false))', bad)
+        with self.assertRaises(ValueError):
+            packet.arms('bogus', 0)
+
     def test_committed_packet_matches(self):
         self.assertEqual(packet.render(self.result), PACKET.read_bytes())
         with tempfile.TemporaryDirectory() as tmp:
