@@ -130,5 +130,42 @@ class EnumVariantMatchersTest(unittest.TestCase):
         self.assertEqual(hashlib.sha256(self.data).hexdigest(), tool.SHA256)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(tool.sx(0xFF, 8), -1)
+        self.assertEqual(tool.variant_table([b'a', b'b', b'c'], frozenset({1})), [(b'a', 0), (b'b', 0), (b'c', 1)])
+        self.assertEqual(tool.reconstructed_match(b'a', [(b'a', 0)]), ('ok', 0))
+        self.assertEqual(tool._positional([b'a', b'b']), [(b'a', 0), (b'b', 1)])
+        self.assertEqual(tool.build_cases([b'a'])[0], ('exact', b'a'))
+        self.assertEqual(tool.fmt(('ok', 1)), 'ok:1')
+        self.assertEqual(tool.fmt(None), '-')
+        for fn, args in ((tool.sx, (True, 8)),
+                         (tool.sx, (1, Va(8))),
+                         (tool.variant_table, (Keys([b'a']), frozenset())),
+                         (tool.reconstructed_match, (Blob(b'a'), [(b'a', 0)])),
+                         (tool.reconstructed_match, (b'a', Keys([(b'a', 0)]))),
+                         (tool._positional, (Keys([b'a']),)),
+                         (tool.build_cases, (Got([b'a']),)),
+                         (tool.fmt, (Got(('ok', 1)),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
