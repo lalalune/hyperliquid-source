@@ -1,0 +1,62 @@
+{
+ "id_prefix": "node115-perpdex-owner-drop-",
+ "shard": "research/byte-windows/dep-rust-core-perpdex-owner-drop.json",
+ "source_kind": "Rust drop glue (core::ptr::drop_in_place) of a boxed layout-equivalent probe struct, rustc 1.95.0",
+ "min_bytes": 10,
+ "symbol": "",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x2ac3a80": {
+   "instance": "core (rustc 1.95.0) drop of a by-value Box of a 0x42c8-byte struct holding a Vec of PerpDex (0x200-byte elements), a 0x26b0-byte block-building context at +0x1108, a SubAccountTracker, 10 ring-or-B-tree maps, two B-tree maps, a VecDeque and an Option<Box<dyn _>> (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  },
+  "0x2ca6e30": {
+   "instance": "core (rustc 1.95.0) drop of the same boxed 0x42c8-byte struct, another codegen-unit copy (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  },
+  "0x2e02d90": {
+   "instance": "core (rustc 1.95.0) drop of the same boxed 0x42c8-byte struct, another codegen-unit copy (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  },
+  "0x5a57e10": {
+   "instance": "core (rustc 1.95.0) drop of the same boxed 0x42c8-byte struct, another codegen-unit copy (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  },
+  "0x2a9ff60": {
+   "instance": "core (rustc 1.95.0) drop of a by-value Box of the 0x27a8-byte instance of the same struct whose field at +0x1108 is a HyperEvm (dropped by 0x2ac2800) (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  },
+  "0x5634bf0": {
+   "instance": "core (rustc 1.95.0) drop of the same boxed 0x27a8-byte HyperEvm instance, another codegen-unit copy (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  },
+  "0x18802e0": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the 0x27a8-byte HyperEvm instance of the same struct, out of line (no box free) (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  },
+  "0x1d990c0": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the same 0x27a8-byte HyperEvm instance, another codegen-unit copy (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  },
+  "0x2c881e0": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the same 0x27a8-byte HyperEvm instance, another codegen-unit copy (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  },
+  "0x4854da0": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the same 0x27a8-byte HyperEvm instance, another codegen-unit copy (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  }
+ },
+ "flip_step": 17
+}
