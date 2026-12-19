@@ -210,6 +210,41 @@ def test_record_bits_and_emission_text_are_exact():
     assert serialize_map([entry(name="a", value="1")]) == (0, "a=1; ")
 
 
+
+def test_serialize_map_entry_containers_are_exact():
+    # entries is the documented list/tuple of exact dict records:
+    # a dict/str/generator `entries` and subclass containers used
+    # to be walked by keys/characters, consumed once, or accepted
+    # with lying accessors, and non-dict entries crashed with
+    # TypeError instead of refusing with ValueError.
+    class _Dict(dict):
+        pass
+
+    class _List(list):
+        pass
+
+    class _Str(str):
+        pass
+
+    bad_key = entry()
+    bad_key[_Str("extra")] = 1
+    for fn in (lambda: serialize_map({0: entry()}),
+               lambda: serialize_map("x"),
+               lambda: serialize_map(e for e in [entry()]),
+               lambda: serialize_map(_List([entry()])),
+               lambda: serialize_map([_Dict(entry())]),
+               lambda: serialize_map([(0, 0)]),
+               lambda: serialize_map([bad_key])):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact entry container not refused")
+    assert serialize_map((entry(name="a", value="1"),)) == (0, "a=1; ")
+    assert serialize_map([entry(name="a", value="1")]) == (0, "a=1; ")
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]

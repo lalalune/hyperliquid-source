@@ -104,8 +104,20 @@ def serialize_map(entries, prefix="", delimiter="; ",
     propagates and iteration stops immediately; an empty entry list
     yields (0, '').
     """
+    # The entry range is the documented list/tuple of exact dict
+    # records: a dict `entries` would be walked by its keys, a str
+    # by its characters and a generator consumed once, none of
+    # which is the entry array the binary walks; a dict-subclass
+    # entry could also lie through __getitem__/get about the
+    # fields dispatch reads. Refuse those shapes with ValueError
+    # instead of crashing mid-serialization with TypeError.
+    if type(entries) not in (list, tuple):
+        raise ValueError("entries must be an exact list/tuple")
     out = ""
     for entry in entries:
+        if type(entry) is not dict or any(
+                type(key) is not str for key in entry):
+            raise ValueError("entry must be an exact dict with exact str keys")
         outcome, _reason = dispatch_full(
             entry["verification"], entry["flags"], entry["type"],
             opts_plus04, opts_plus28,
