@@ -7,4 +7,5 @@ fn main() {
     std::hint::black_box(probes::b280::keep as fn() -> usize);
     std::hint::black_box(probes::c297::keep as fn() -> usize);
     std::hint::black_box(probes::d113::keep as fn() -> usize);
+    std::hint::black_box(probes::e338::keep as fn() -> usize);
 }

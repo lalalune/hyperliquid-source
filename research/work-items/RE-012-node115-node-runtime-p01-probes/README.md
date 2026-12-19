@@ -14,6 +14,7 @@ Relocation fields of `placed.bin` hold destinations decoded from #115 operands (
 | `b280` | `0x2ac6e40` | 280 | node-runtime | `drop_in_place` of an async block future holding a stream (layout stand-in) |
 | `c297` | `0x2ac6d10`, `0x2ca9d90`, `0x5a5a3e0` | 297 | node-runtime | `drop_in_place` of an async fn future holding rocksdb options, a path and a DB (layout stand-in) |
 | `d113` | `0x2ac8ac0`, `0x2cab890`, `0x5a5bd80` | 113 | node-runtime | `drop_in_place` of four nested async fn futures (layout stand-in) |
+| `e338` | `0x2aa3e30`, `0x2c8f290` | 338 | node-runtime | `drop_in_place` of an async fn future awaiting the d113 future, holding a Vec-or-BTreeMap enum (layout stand-in) |
 
 ## g94: array clone unwind guard
 - Observation: `0x2c8eb50` is called once, from the landing pad of `0x2ceb900`, which clones three `Vec`s of 16-byte
@@ -99,3 +100,20 @@ Relocation fields of `placed.bin` hold destinations decoded from #115 operands (
   byte at `+0xd80` that the glue does not touch). One compiled body equals all three windows outside the relocation fields.
 - Inference: stand-in types only; X, Y, the unwinding call and the saved byte are layout devices, not the node source.
   Callees are stand-ins, so `verify.py` does not compare them (`STANDIN_CALLEES`).
+
+## e338: async fn future one level above d113
+- Observation: `0x2aa3e30` and `0x2c8f290` (338 bytes each, one FDE each) are equal apart from call and GOT
+  displacements. Their state-3 path checks the four d113 state bytes 0x38 higher (`+0xdd0` ... `+0xdba`, own state byte
+  `+0xde0`) and calls the same X/Y glues as d113 (`0x2a9d0a0`/`0x2aa3f90` and `0x2c8a330`/`0x2c8f3f0`). Then it drops an
+  enum at `+0x8`: when the word at `+0x8` is not `isize::MIN` it frees a buffer of 56-byte elements (capacity `+0x8`,
+  pointer `+0x10`); otherwise it walks a BTreeMap (`+0x10` root, `+0x18` height, `+0x20` length) with
+  `IntoIter::dying_next` (`0x2440ab0`, registered as sysroot `alloc`). The unwind path calls the glue of that enum
+  (`0x2a96d00`). Callers: `0x2aafb80`/`0x2c95d40` (glues, owners.tsv: unknown) and the node-runtime polls
+  `0x2adce40`/`0x2cc1120` (owners.tsv: node-runtime lead), so the window is attributed to node-runtime (not proved).
+- Compiled: `probes::e338::efut(u: u64)`: `u` is used before the await only (prefix `+0x0`); the enum
+  `M { L(Vec<[u64; 7]>, u32), Map(BTreeMap<u64, u64>) }` (the larger Vec variant hosts the niche) and a `[u64; 2]` live
+  across one await of `Wrap(d113::afut(), k)`, a future struct with an 8-byte field after the inner future (that field
+  is what puts the state byte at `+0xde0`). A never-inlined `BTreeMap::into_iter().collect()` user (`coll`) makes rustc
+  inline the map drop as in #115. One compiled body equals both windows outside the relocation fields.
+- Inference: stand-in types only; the real enum, map key/value types, wrapper and the Copy fields are unknown.
+  Callees are stand-ins (the map key/value types differ), so `verify.py` does not compare them (`STANDIN_CALLEES`).
