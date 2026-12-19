@@ -537,6 +537,14 @@ def select_functions(fdes, index):
 
 
 def split_pivot(index, facts):
+    if (type(facts) is not dict or any(
+            type(facts.get(k)) is not int or facts[k] < 0 for k in (
+                'leaf_entry_limit', 'split_lower_cut', 'split_upper_cut',
+                'split_left_pivot', 'split_mid_pivot', 'split_right_pivot'))
+            or type(facts.get('split_right_adjust')) is not int
+            or not facts['split_lower_cut'] <= facts['split_upper_cut']
+            <= facts['leaf_entry_limit']):
+        raise ValueError('split facts must be exact ordered int')
     if type(index) is not int or not 0 <= index <= facts['leaf_entry_limit']:
         raise ValueError('split insertion index out of range')
     low, high = facts['split_lower_cut'], facts['split_upper_cut']
@@ -546,7 +554,10 @@ def split_pivot(index, facts):
         return facts['split_mid_pivot'], 0, index
     if index == high:
         return facts['split_mid_pivot'], 1, 0
-    return facts['split_right_pivot'], 1, index + facts['split_right_adjust']
+    adjusted = index + facts['split_right_adjust']
+    if not 0 <= adjusted <= facts['leaf_entry_limit']:
+        raise ValueError('split insertion index out of range')
+    return facts['split_right_pivot'], 1, adjusted
 
 
 def transition(tree, count, lookup_nonzero, facts):
@@ -554,6 +565,10 @@ def transition(tree, count, lookup_nonzero, facts):
         raise ValueError('representation flags are not exact booleans')
     if type(count) is not int or not 0 <= count < 1 << 64:
         raise ValueError('count outside u64')
+    if type(facts) is not dict or any(
+            type(facts.get(k)) is not int or not 0 <= facts[k] < 1 << 64
+            for k in ('tree_to_ring_threshold', 'ring_to_tree_threshold')):
+        raise ValueError('transition thresholds must be exact u64')
     if tree and count < facts['tree_to_ring_threshold']:
         return 'tree_to_ring'
     if not tree and lookup_nonzero and count >= facts['ring_to_tree_threshold']:
@@ -562,11 +577,14 @@ def transition(tree, count, lookup_nonzero, facts):
 
 
 def lea_target(va, insn):
-    if type(va) is not int or type(insn) is not bytes:
+    if type(va) is not int or not 0 <= va < 1 << 64 or type(insn) is not bytes:
         raise ValueError('LEA address and instruction must be exact')
     if len(insn) != 7 or insn[:3] not in (b'\x48\x8d\x0d', b'\x48\x8d\x15'):
         raise ValueError('unsupported selected LEA')
-    return va + 7 + struct.unpack_from('<i', insn, 3)[0]
+    target = va + 7 + struct.unpack_from('<i', insn, 3)[0]
+    if not 0 <= target < 1 << 64:
+        raise ValueError('LEA target outside u64')
+    return target
 
 
 def tsv(headers, rows):
