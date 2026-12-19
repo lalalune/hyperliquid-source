@@ -29,13 +29,16 @@ python3 -m unittest tests/test_node115_advance_round_emulation.py
 
 `verify.py --write` regenerates the three TSV files. The binary is only read.
 
-The shared decoder stops at `lock cmpxchg r/m8, r8` (`f0 [41] 0f b0`, the lock fast paths)
-and at `shld r/m64, r64, cl` (`48 0f a5` in `0x15ed960`). `tools/x86_115.py` is left
-unchanged because `RE-003-shared-x86-interpreter-115` pins its digest, and editing it fails
-`make verify`. Instead, `verify.py` re-decodes exactly these two forms as the `0f b1` and
-`0f ad` forms the shared decoder models. It then narrows the width or flips the shift
-direction. `facts.tsv` lists all six such sites with their operands. The local decoding
-gives byte-identical vectors to a trial run with the two forms added to the shared decoder.
+When this packet was written the shared decoder stopped at `lock cmpxchg r/m8, r8`
+(`f0 [41] 0f b0`, the lock fast paths) and at `shld r/m64, r64, cl` (`48 0f a5` in
+`0x15ed960`), and `verify.py` re-decoded exactly these two forms as the `0f b1` and `0f ad`
+forms the shared decoder models, then narrowed the width or flipped the shift direction.
+Since `e8c0cda104` (RE-011 #3922) `tools/x86_115.py` decodes `0f b0` and `0f a5` itself.
+`verify.py` now uses the shared decoding, requires every `0f b0` / `0f a5` instruction it
+returns to be one of the two audited forms and to equal the former local decoding, and
+refuses any other form of those opcodes. `facts.tsv` still lists all six such sites with
+their operands (`local_decode` rows), and the vectors are byte-identical to the local
+decoding, as the earlier trial run with the two forms added to the shared decoder showed.
 
 ## Evidence
 

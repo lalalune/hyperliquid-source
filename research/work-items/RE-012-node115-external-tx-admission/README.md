@@ -62,12 +62,15 @@ python3 -m unittest tests/test_node115_external_tx_admission.py
 (cd $p && sha256sum -c MANIFEST.sha256)
 ```
 
-`verify.py --write` regenerates the four tables. `tools/x86_115.py` (digest
-pinned by RE-003) does not decode `lock cmpxchg r/m8, r8` (`f0 [41] 0f b0`),
-the registry lock and unlock fast paths. `verify.py` re-decodes exactly that
-form as the `0f b1` form the shared decoder models and narrows it to byte
-width. `facts.tsv` lists the ten sites (`local_decode` rows). Any other form is
-refused.
+`verify.py --write` regenerates the four tables. When this packet was written
+`tools/x86_115.py` (digest pinned by RE-003) did not decode `lock cmpxchg r/m8, r8`
+(`f0 [41] 0f b0`), the registry lock and unlock fast paths, and `verify.py`
+re-decoded exactly that form as the `0f b1` form the shared decoder models,
+narrowed to byte width. Since `e8c0cda104` (RE-011 #3922) the shared decoder
+decodes `0f b0` itself; `verify.py` now requires every such instruction to be
+the audited lock form with source `cl` and to equal the former local decoding.
+`facts.tsv` lists the ten sites (`local_decode` rows). Any other `0f b0` form,
+and any form the shared decoder refuses, is refused.
 
 ## Evidence
 
