@@ -402,7 +402,7 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             return Ok(CallOutcome::refused(Halt::CallTooDeep, inp.gas));
         }
         let cp = self.journal.checkpoint();
-        if inp.transfers_value {
+        if inp.transfers_value && (!inp.is_static || !inp.value.is_zero()) {
             let to = if inp.kind == CallKind::CallCode { inp.caller } else { inp.target };
             match self.journal.transfer(&inp.caller, &to, inp.value) {
                 Ok(()) => {}
@@ -415,8 +415,6 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
                     return Ok(CallOutcome::refused(h, inp.gas));
                 }
             }
-        } else if inp.kind == CallKind::StaticCall {
-            self.journal.touch(&inp.target);
         }
 
         if self.precompiles.is_precompile(&inp.code_address) {
