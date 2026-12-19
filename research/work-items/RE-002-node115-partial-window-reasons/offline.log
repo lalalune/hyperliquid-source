@@ -1,0 +1,24 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -c "import capstone; print(capstone.__version__)"
+5.0.7
+$ bash build.sh work/i3/pkA && python3 -B rebuild.py work/i3/pkA
+finish_grow        134 bytes   2 relocation fields sha256 8dc0301792d6eb76
+grow_one            88 bytes   2 relocation fields sha256 b4eabdf6b31bb9fa
+chan_vec_u8_drop   227 bytes   4 relocation fields sha256 8355ac0c7d20d6f7
+rebuild: 3 probe bodies reproduced
+$ bash build.sh work/i3/pkB && python3 -B rebuild.py work/i3/pkB
+finish_grow        134 bytes   2 relocation fields sha256 8dc0301792d6eb76
+grow_one            88 bytes   2 relocation fields sha256 b4eabdf6b31bb9fa
+chan_vec_u8_drop   227 bytes   4 relocation fields sha256 8355ac0c7d20d6f7
+rebuild: 3 probe bodies reproduced
+$ python3 -B verify.py
+node115-i3929-hse2-144dd50   0x144dd50  134 B finish_grow candidate diffs 2
+node115-i3929-hse-2c8dca0    0x2c8dca0  227 B chan        candidate diffs 7
+node115-i3929-hse-15a9c50    0x15a9c50  257 B hyper       candidate diffs 2
+node115-i3929-hse-174d9c0    0x174d9c0  257 B hyper       candidate diffs 2
+node115-i3929-hse-2aa31b0    0x2aa31b0  257 B hyper       candidate diffs 2
+node115-i3929-hse2-22f3160   0x22f3160  535 B order       candidate diffs 28
+node115-i3929-hse2-29aef60   0x29aef60  766 B order       candidate diffs 15
+controls: 59 one-byte changes rejected
+verify: written reasons hold for 7 partial windows
