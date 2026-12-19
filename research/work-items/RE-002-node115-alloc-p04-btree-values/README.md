@@ -21,7 +21,7 @@ Every byte outside a relocation field and every exception table is equal, refere
 | `0x4d2ec40` | 3,195 | `Handle::remove_leaf_kv` (`retain` closure), 8-byte key, 0x30-byte value holding an `L1Map` |
 | `0x2826430`, `0x3d653a0`, `0x59cfcf0` | 426 each | `<vec::IntoIter<((u32, u32, u32), Vec<Row>)> as Drop>::drop`, row `Two<Option<u64>, OutOfLine<39>>` |
 | `0x2826870`, `0x3d63250`, `0x59d5460` | 426 each | `<vec::IntoIter<(Bytes<20>, Vec<Row>)> as Drop>::drop`, row `Two<Option<u64>, OutOfLine<42>>` |
-| `0x59d0070`, `0x59d23e0` | 194 each | `<vec::IntoIter<(u8, V)> as Drop>::drop`, the 0x260-byte value of the 1-byte-key rows |
+| `0x59d0070`, `0x59d23e0` | 194 each | `<vec::IntoIter<(K, V)> as Drop>::drop` for the 0x260-byte value; the build has a 1-byte key, and the node calls `0x59d0070` from a bulk push with 8-byte keys (`0x4ce10b0`); the body is the same for both |
 | `0x5b4cbe0` | 429 | `<Vec<T> as Drop>::drop`, row `Two<Option<u64>, OutOfLine<42>>` |
 | `0x5b4ea10` | 445 | `<Vec<T> as Drop>::drop`, row `Two<Option<u64>, OutOfLine<39>>` |
 
