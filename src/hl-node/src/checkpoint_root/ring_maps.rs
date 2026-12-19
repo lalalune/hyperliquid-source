@@ -98,6 +98,34 @@ fn keyed<'a>(
     stride: usize,
     key: usize,
     allocations: &'a BTreeMap<u64, &[u8]>,
+    append: impl FnMut(&'a [u8], &'a [u8]) -> Option<()>,
+) -> Option<()> {
+    let offset = if stride == 41 { 20 } else { 24 };
+    let offset = if key == 8 { 8 } else { offset };
+    general(field, stride, key, offset, None, allocations, append)
+}
+
+/// As `entries` for a map whose ring value offset and tree node slots are
+/// given by the caller from its visitor and iterator (Locus `ftr`).
+pub(super) fn slot_entries<'a>(
+    field: &[u8],
+    stride: usize,
+    key: usize,
+    offset: usize,
+    slots: trees::Slots,
+    allocations: &'a BTreeMap<u64, &[u8]>,
+    append: impl FnMut(&'a [u8], &'a [u8]) -> Option<()>,
+) -> Option<()> {
+    general(field, stride, key, offset, Some(slots), allocations, append)
+}
+
+fn general<'a>(
+    field: &[u8],
+    stride: usize,
+    key: usize,
+    offset: usize,
+    slots: Option<trees::Slots>,
+    allocations: &'a BTreeMap<u64, &[u8]>,
     mut append: impl FnMut(&'a [u8], &'a [u8]) -> Option<()>,
 ) -> Option<()> {
     if word(field, 24) == 0 {
@@ -113,10 +141,11 @@ fn keyed<'a>(
         append(key, value)
     };
     if word(field, 0) == 1 << 63 {
-        trees::visit(field, stride, key, allocations, unique)
+        match slots {
+            Some(slots) => trees::visit_slots(field, slots, key, allocations, unique),
+            None => trees::visit(field, stride, key, allocations, unique),
+        }
     } else {
-        let offset = if stride == 41 { 20 } else { 24 };
-        let offset = if key == 8 { 8 } else { offset };
         for item in ring(field, stride, allocations)? {
             unique(&item[..key], &item[offset..])?;
         }
