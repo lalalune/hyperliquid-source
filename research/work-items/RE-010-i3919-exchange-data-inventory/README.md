@@ -2,7 +2,7 @@
 
 - Issue #3919 (exchange). Target: Linux x86-64 node #115 `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses throughout.
-- Status: observation plus a data inventory. No window is registered and no gate changes. Base commit 7654decf3e.
+- Status: observation plus a data inventory. No window is registered and no gate changes. The inventory was computed at the commit named first in offline.log.
 - Static only. The captured node was read, never run.
 
 The identity gate asks for the lookup tables, globals, vtables and other data of the exchange paths to be compared,
@@ -25,7 +25,11 @@ next to the function windows. This packet is the data side of
    - [link_data.py](link_data.py) reads symbols.json of the three link packets
      ([RE-007-alt-serde-visitor-links](../RE-007-alt-serde-visitor-links/README.md),
      [decoder-links](../RE-010-i3919-exchange-decoder-links/README.md),
-     [reader-links](../RE-010-i3919-exchange-reader-links/README.md)). For every data relocation field of a
+     [reader-links](../RE-010-i3919-exchange-reader-links/README.md)) and of [describe/](describe), which
+     rebuilds the [pair-contexts](../RE-008-alt-pair-contexts/README.md) and
+     [walked-map](../RE-008-alt-walked-map-decoders/README.md) harnesses with their own recipes plus
+     `-C save-temps` (describe/build.sh) and describes their 58 registered bodies with the reader-links extractor
+     (describe/extract.py; all 58 found again by body digest). For every data relocation field of a
      rebuilt body these record what the compiled object says is there: jump-table arms, literal bytes, 16-byte
      constants, `&[&str]` tables, panic Locations, and vtables with a digest of each function they name. The
      destination is read from the node operand (P + 4 + rel32, the rule extract.py uses on the object side), and the
@@ -41,16 +45,16 @@ comes from the build. This is the same kind of evidence as a placed relocation, 
 
 ## Result
 
-[link-data.json](link-data.json): 5,813 data fields of 984 link-packet bodies (all components).
+[link-data.json](link-data.json): 6,658 data fields of 1,034 rebuilt bodies (all components).
 
 | Kind | Equal | Differs | Other |
 | --- | ---: | ---: | --- |
-| jump table | 847 | 0 | |
-| 16-byte constant | 884 | 3 | |
-| literal bytes | 1,109 | 0 | 406 equal for a prefix only (the build field runs to the end of its section) |
-| `&[&str]` table | 991 | 9 | |
-| panic Location | 778 | 22 | |
-| vtable or object | 725 | 0 | 39 with one pointer to an imported function, not compared |
+| jump table | 980 | 0 | |
+| 16-byte constant | 904 | 3 | |
+| literal bytes | 1,204 | 0 | 454 equal for a prefix only (the build field runs to the end of its section) |
+| `&[&str]` table | 997 | 12 | |
+| panic Location | 1,108 | 22 | |
+| vtable or object | 935 | 0 | 39 with one pointer to an imported function, not compared |
 
 What differs (listed in offline.log):
 
@@ -58,9 +62,13 @@ What differs (listed in offline.log):
   serde_json has `src/read.rs` line 597 column 9, where #115 has line 570 column 9 (objects 0x64229e8 and 0x647dd08).
   The reader code matches; the harness was built with another serde_json release. This packet changes no window.
 - 9 one-string tables in RE-007 windows of action-wire and risk (0x18277e0, 0x184dec0, 0x2fac0c0, 0x2fd4880,
-  0x47ff820, 0x4825500): the build string is `struct Cancel with 2 elements`, while #115 has, for example,
-  `struct DelayedActionId with 2 elements` at 0x641ec90. Those windows' type names come from stand-in types; their
-  labels need a check by those lanes.
+  0x47ff820, 0x4825500). RE-007 describes these bodies with a build function of another type that has the same code
+  (`struct Cancel with 2 elements`, `struct CancelAction with 1 element`). #115 has
+  `struct DelayedActionId with 2 elements` and `struct OracleSnapshot with 1 element` there (0x641ec90,
+  0x641f150 and copies), which are the names in those windows' labels. So the labels agree with #115; only the build
+  description is of a twin, and those string operands cannot be closed from it.
+- 3 more come from describe/: the foundation pair-context readers 0x1bca8a0, 0x306f9f0 and 0x48ee840 were built with `struct BoleUserState with 2 elements`, while #115 has
+  `struct UserState with 2 elements` (0x641d3e0, 0x6462a70, 0x6497e18).
 - 3 constants at 0x459fb8 in risk windows: the build bytes `data` are not at that address.
 
 [data-inventory.tsv](data-inventory.tsv) and [summary.json](summary.json) list the objects that exchange code reaches
@@ -68,16 +76,14 @@ directly:
 
 | Scope | Objects | Bytes | Equal | of which field-links | of which link packets | Open | Open, every user compared |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| exclusive | 1,536 | 199,916 | 139,927 | 2,212 | 16,970 | 59,989 | 28,336 |
-| shared | 963 | 13,694 | 6,959 | 0 | 563 | 6,735 | 1,566 |
+| exclusive | 1,559 | 205,950 | 164,664 | 2,212 | 35,785 | 41,286 | 9,635 |
+| shared | 967 | 13,720 | 6,989 | 0 | 569 | 6,731 | 1,565 |
 
-Open exclusive bytes by kind: jump tables 51,636, text 2,433, panic Locations 1,752, Rust vtables 1,568, constants
-1,164, string slices 1,152, other 284. 31,653 open exclusive bytes have at least one uncompared exchange user, so
-they can close only with those functions. Of the 28,336 bytes whose users are all compared, the jump tables sit mostly
-in windows of [RE-008-alt-pair-contexts](../RE-008-alt-pair-contexts/README.md) (12,972 B in 36 tables) and
-[RE-008-alt-walked-map-decoders](../RE-008-alt-walked-map-decoders/README.md) (5,712 B in 12 tables). Their harness
-objects are not kept, so their arms are not on record. Rebuilding those harnesses and describing them with extract.py
-would allow the same check.
+Open exclusive bytes by kind: jump tables 32,996, text 2,342, panic Locations 1,752, Rust vtables 1,632, constants
+1,164, string slices 1,152, other 248. 31,651 open exclusive bytes have at least one uncompared exchange user, so they
+can close only with those functions. 9,635 open exclusive bytes have only compared users; data-inventory.tsv lists
+them (`all_users_compared` = yes). Before describe/ was added, the jump tables of the pair-contexts (36 tables,
+12,972 B) and walked-map (12 tables, 5,712 B) windows were the largest part of that remainder.
 
 ## Limits
 
@@ -91,12 +97,15 @@ would allow the same check.
 
 ```sh
 (cd research/work-items/RE-002-node115-data-objects && python3 scan.py 4)
+sh research/work-items/RE-010-i3919-exchange-data-inventory/describe/build.sh work/data-inventory-build
 python3 research/work-items/RE-010-i3919-exchange-data-inventory/data_inventory.py --arms
 python3 research/work-items/RE-010-i3919-exchange-data-inventory/link_data.py --check
 python3 research/work-items/RE-010-i3919-exchange-data-inventory/data_inventory.py --check
 python3 tools/run_tests.py --only tests/test_exchange_data_inventory_115.py
 ```
 
-The first command writes work/RE-002-node115-data-objects/refs.pickle, which the inventory needs. The test checks
+The first command writes work/RE-002-node115-data-objects/refs.pickle, which the inventory needs. The second (about
+1.8 GB) rewrites describe/symbols.json and describe/previous.json; the final link of the walked-map binary fails on
+the missing `_rjem_*` symbols, as in that packet, after its objects are written. The test checks
 the manifest, the target digest, the 553 field-links cells, that link_data.py reproduces link-data.json, a negative
 control (every reader-links jump table differs when each arm moves by one byte) and the inventory totals.

@@ -1,14 +1,29 @@
 $ git rev-parse HEAD
-7654decf3e028b47bed2af992a4fdf4a1b89fc7e
+1d79185fa9e4926b1a9ce7e1ae9ba7c70be447ab
 exit 0
 $ sha256sum artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
 exit 0
-$ (cd research/work-items/RE-002-node115-data-objects && python3 scan.py 4)   [run 05:17Z; output copied from $TMPDIR log]
+$ (cd research/work-items/RE-002-node115-data-objects && python3 scan.py 4)   [05:17Z, base 7654decf3e]
 135440 ranges (127 without FDE), 955404 references, 19974 jump-table candidates, 4 undecoded bytes
 $ sha256sum work/RE-002-node115-data-objects/refs.pickle
 1c3f768f9592c34ea5348d1c4d573b94ef8294f9665da7c0c4b9fb9cbd342640  work/RE-002-node115-data-objects/refs.pickle
 exit 0
+$ python3 research/work-items/RE-010-i3919-exchange-data-inventory/describe/select.py   [05:40Z, base 8eca1a963a]
+windows 58
+$ sh research/work-items/RE-010-i3919-exchange-data-inventory/describe/build.sh TMPDIR/dbuild   [rustc 1.95.0; last lines]
+          >>> referenced by alt_state_decode_bin.a66bb2425625feea-cgu.0
+          >>>               /home/user/tmp/exchange-lead/dbuild/RE-008-alt-walked-map-decoders/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-85ae681ebcc37169.alt_state_decode_bin.a66bb2425625feea-cgu.0.rcgu.o:(<alloc::raw_vec::RawVecInner>::finish_grow (.llvm.18404424093091892873))
+          >>> referenced by alloc.rs:135 (library/alloc/src/alloc.rs:135)
+          >>>               /home/user/tmp/exchange-lead/dbuild/RE-008-alt-walked-map-decoders/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-85ae681ebcc37169.std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o.rcgu.o:(<alloc::raw_vec::RawVecInner>::finish_grow)
+          >>> referenced 1 more times
+          rust-lld: error: undefined symbol: _rjem_calloc
+          >>> referenced by alloc.rs:178 (library/alloc/src/alloc.rs:178)
+          >>>               /home/user/tmp/exchange-lead/dbuild/RE-008-alt-walked-map-decoders/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-85ae681ebcc37169.std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o.rcgu.o:(<std::backtrace_rs::symbolize::gimli::stash::Stash>::allocate)
+          collect2: error: ld returned 1 exit status
+error: could not compile `alt_state_decode_bin` (bin "alt_state_decode_bin") due to 1 previous error
+windows described 58 not rebuilt []
+fields 2553 {'unresolved': 2, 'object': 210, 'jump': 133, 'code': 1706, 'bytes': 143, 'location': 330, 'pool': 20, 'table': 9} left open because equal bodies differ 2
 $ python3 research/work-items/RE-010-i3919-exchange-data-inventory/data_inventory.py --arms
 field-links: 17 tables, 553 cells, 553 equal, 2212 bytes
 exit 0
@@ -18,31 +33,31 @@ $ python3 research/work-items/RE-010-i3919-exchange-data-inventory/link_data.py
   "fields": 3
  },
  "constant / equal": {
-  "fields": 884
+  "fields": 904
  },
  "jump table / equal": {
-  "fields": 847
+  "fields": 980
  },
  "literal / equal": {
-  "fields": 1109
+  "fields": 1204
  },
  "literal / prefix": {
-  "fields": 406
+  "fields": 454
  },
  "panic location / differs": {
   "fields": 22
  },
  "panic location / equal": {
-  "fields": 778
+  "fields": 1108
  },
  "string table / differs": {
-  "fields": 9
+  "fields": 12
  },
  "string table / equal": {
-  "fields": 991
+  "fields": 997
  },
  "vtable or object / equal": {
-  "fields": 725
+  "fields": 935
  },
  "vtable or object / pointers not compared": {
   "fields": 39
@@ -55,40 +70,40 @@ exit 0
 $ python3 research/work-items/RE-010-i3919-exchange-data-inventory/data_inventory.py
 {
  "exclusive": {
-  "bytes": 199916,
+  "bytes": 205950,
   "differs_by_link_packets_bytes": 0,
   "equal_by_field_links_bytes": 2212,
-  "equal_by_link_packets_bytes": 16970,
-  "equal_bytes": 139927,
-  "equal_objects": 687,
-  "objects": 1536,
+  "equal_by_link_packets_bytes": 35785,
+  "equal_bytes": 164664,
+  "equal_objects": 796,
+  "objects": 1559,
   "open_by_kind": {
-   "Rust vtable": 1568,
-   "binary data, referenced": 204,
+   "Rust vtable": 1632,
+   "binary data, referenced": 168,
    "constant loaded by code": 1164,
-   "jump table": 51636,
+   "jump table": 32996,
    "panic location": 1752,
    "string pointer table": 32,
    "string slices": 1152,
    "text, length from a slice": 48,
-   "text, referenced": 2433
+   "text, referenced": 2342
   },
-  "open_bytes": 59989,
-  "open_bytes_all_users_compared": 28336,
-  "open_bytes_some_user_uncompared": 31653
+  "open_bytes": 41286,
+  "open_bytes_all_users_compared": 9635,
+  "open_bytes_some_user_uncompared": 31651
  },
  "field_links_bytes": 2212,
  "field_links_cells": 553,
  "field_links_cells_equal": 553,
  "field_links_tables": 17,
  "shared": {
-  "bytes": 13694,
+  "bytes": 13720,
   "differs_by_link_packets_bytes": 24,
   "equal_by_field_links_bytes": 0,
-  "equal_by_link_packets_bytes": 563,
-  "equal_bytes": 6959,
-  "equal_objects": 480,
-  "objects": 963,
+  "equal_by_link_packets_bytes": 569,
+  "equal_bytes": 6989,
+  "equal_objects": 484,
+  "objects": 967,
   "open_by_kind": {
    "Rust vtable": 720,
    "binary data, referenced": 36,
@@ -99,12 +114,12 @@ $ python3 research/work-items/RE-010-i3919-exchange-data-inventory/data_inventor
    "powers of ten, f64": 400,
    "string pointer table": 8,
    "text, length from a slice": 103,
-   "text, referenced": 3128,
+   "text, referenced": 3124,
    "zero words, referenced": 16
   },
-  "open_bytes": 6735,
-  "open_bytes_all_users_compared": 1566,
-  "open_bytes_some_user_uncompared": 5169
+  "open_bytes": 6731,
+  "open_bytes_all_users_compared": 1565,
+  "open_bytes_some_user_uncompared": 5166
  }
 }
 
@@ -112,14 +127,17 @@ exit 0
 $ python3 research/work-items/RE-010-i3919-exchange-data-inventory/data_inventory.py --check
 check equal
 exit 0
-$ python3 (list link-data.json fields whose verdict is not equal or prefix, grouped)
+$ python3 (list link-data.json fields whose verdict is not equal or prefix)
 3 constant differs 0x459fb8 
 12 panic location differs 0x64229e8 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs
 10 panic location differs 0x647dd08 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs
+1 string table differs 0x641d3e0 1 strings, 1 differ
 2 string table differs 0x641ec90 1 strings, 1 differ
 1 string table differs 0x641f150 1 strings, 1 differ
+1 string table differs 0x6462a70 1 strings, 1 differ
 2 string table differs 0x64642a0 1 strings, 1 differ
 1 string table differs 0x6464730 1 strings, 1 differ
+1 string table differs 0x6497e18 1 strings, 1 differ
 2 string table differs 0x6499698 1 strings, 1 differ
 1 string table differs 0x6499b58 1 strings, 1 differ
 4 vtable or object pointers not compared 0x641ce88 1 pointers, 0 differ, 1 not compared, 0 plain bytes differ
@@ -128,3 +146,4 @@ $ python3 (list link-data.json fields whose verdict is not equal or prefix, grou
 9 vtable or object pointers not compared 0x6464f10 1 pointers, 0 differ, 1 not compared, 0 plain bytes differ
 6 vtable or object pointers not compared 0x64978f0 1 pointers, 0 differ, 1 not compared, 0 plain bytes differ
 7 vtable or object pointers not compared 0x649a358 1 pointers, 0 differ, 1 not compared, 0 plain bytes differ
+fields 6658 bodies 1034
