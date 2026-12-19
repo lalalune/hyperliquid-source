@@ -246,6 +246,68 @@ def test_entry_and_selector_shapes_refused():
     assert pred(3, entries, 1, 0, selector=lambda g: 0).run() == 0
 
 
+
+def test_rewritten_fields_are_re_read_exactly():
+    # Fields rewritten after construction are re-read exactly
+    # at run time: a float count otherwise decides by
+    # comparison (or crashes range()), a bool group aliases
+    # group 1, and a dict entries array aliases by key.
+    entries = [(0, 0), (0, 0), (0x2000, 0x2010)]
+    p = pred(3, entries, 1, 0, lambda g: 1)
+    p.count = 3.0
+    try:
+        p.run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for mutated count")
+    p = pred(3, [(0x1000, 0x1018), (0, 0), (0x2000, 0x2010)], 0, 2)
+    p.count = 3.0
+    try:
+        p.run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for mutated count")
+    p = pred(3, entries, 1, 0, lambda g: 1)
+    p.group = True
+    try:
+        p.run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for mutated group")
+    p = pred(3, entries, 1, 0, lambda g: 1)
+    p.entries = {0: (0, 0), 1: (0, 0), 2: (0x2000, 0x2010)}
+    try:
+        p.run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for mutated entries")
+    # A wide exact group still reads at ecx width after a
+    # rewrite, exactly as at construction.
+    p = pred(3, [(0x1000, 0x1018), (0, 0), (0, 0)], 1, 0)
+    p.group = 1 << 32
+    assert p.run() == 1
+
+
+def test_spelling_subclass_is_not_the_modelled_predicate():
+    # A subclass overriding _entry spells every group nonempty
+    # regardless of the entry array it was built with.
+    class SpellingPredicate(LaterGroupPredicate):
+        def _entry(self, index):
+            return (0x2000, 0x2010)
+
+    entries = [(0, 0), (0, 0), (0x2000, 0x2000)]
+    assert pred(3, entries, 1, 0, lambda g: 1).run() == 0
+    try:
+        SpellingPredicate(3, entries, 1, 0, lambda g: 1).run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for spelling subclass")
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

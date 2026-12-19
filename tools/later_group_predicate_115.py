@@ -59,6 +59,11 @@ class LaterGroupPredicate:
         self.selector = selector
 
     def _entry(self, index):
+        # The entries array is re-read on every entry read: a
+        # predicate rewritten after construction (or by the
+        # selector) must still hold the exact array shape.
+        if type(self.entries) not in (list, tuple):
+            raise ValueError("entries must be an exact list/tuple")
         if index < 0 or index >= len(self.entries):
             raise ValueError("entry index out of range: %d" % index)
         entry = self.entries[index]
@@ -78,21 +83,34 @@ class LaterGroupPredicate:
                 _exact_int(end, "entry end") & MASK64)
 
     def run(self):
-        if self.group == 0:
+        # The predicate is the modelled record: a subclass can
+        # spell entries through its own _entry, and fields
+        # rewritten after construction must be re-read exactly
+        # (a float count otherwise decides by comparison, a
+        # bool group aliases group 1). Capture count/group
+        # once so the selector cannot respell them mid-run.
+        if type(self) is not LaterGroupPredicate:
+            raise ValueError("predicate is not an exact "
+                             "LaterGroupPredicate")
+        count = _s32(_exact_int(self.count, "count"))
+        if type(self.group) is not int or self.group < 0:
+            raise ValueError("group must be a non-negative index")
+        group = self.group & MASK32
+        if group == 0:
             begin, end = self._entry(0)
             diff = _s64(end - begin)
             last = ((_s64(diff >> 3) & MASK32) - 1) & MASK32
             if _exact_int(self.elem_index, "elem_index") & MASK32 != last:
                 return 1
-            if self.count <= 1:
+            if count <= 1:
                 return 0
-            for index in range(1, self.count):
+            for index in range(1, count):
                 begin, end = self._entry(index)
                 if begin != end:
                     return 1
             return 0
-        nxt = _s32(self.group + 1)
-        while self.count > nxt:
+        nxt = _s32(group + 1)
+        while count > nxt:
             begin, end = self._entry(nxt)
             if begin != end:
                 if not callable(self.selector):
