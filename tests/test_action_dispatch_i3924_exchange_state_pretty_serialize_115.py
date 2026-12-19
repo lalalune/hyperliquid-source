@@ -31,7 +31,7 @@ class ExchangeStatePrettySerializeTest(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
     def test_replay(self):
-        self.assertEqual(len(self.recs), 1)
+        self.assertEqual(len(self.recs), 2)
         self.assertEqual(self.mod.replay(self.img, self.blob, self.recs), 0)
         for rec in self.recs:
             s, e = self.img.fde(rec["start"])
