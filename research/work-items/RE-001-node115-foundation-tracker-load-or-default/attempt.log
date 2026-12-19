@@ -1,21 +1,7 @@
 0x57d1dc0 load_or_default::<LatencyJail> (heartbeat_jailing_config)
-    node 1087 B 248 insns | ours _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$15load_or_default 1087 B 248 insns | differing normalized lines 6 | raw equal 907 | equal outside relocation fields (872, 927) | accepted False
-        --- node
-        +++ ours
-        @@ -133,5 +133,2 @@
-         mov qword ptr [rbx + 0x10], r14
-        -movabs rax, 0x4014000000000000
-        -mov qword ptr [rbx + 0x28], rax
-        -mov dword ptr [rbx + 0x30], 0
-         mov rax, qword ptr [rsp + 0x28]
-        @@ -142,2 +139,5 @@
-         mov byte ptr [rbx + 0x20], 1
-        +movabs rcx, 0x4014000000000000
-        +mov qword ptr [rbx + 0x28], rcx
-        +mov dword ptr [rbx + 0x30], 0
-         mov qword ptr [rbx + 0x40], rax
+    node 1087 B 248 insns | ours _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$15load_or_default 1087 B 248 insns | differing normalized lines 0 | raw equal 962 | equal outside relocation fields (927, 927) | accepted True
 0x57d2200 load_or_default::<GossipConfig> (override_gossip_config.json)
-    node 980 B 210 insns | ours _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$15load_or_default 986 B 209 insns | differing normalized lines 115 | raw equal None | equal outside relocation fields None | accepted False
+    node 980 B 210 insns | ours _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$15load_or_default 986 B 209 insns | differing normalized lines 109 | raw equal None | equal outside relocation fields None | accepted False
         --- node
         +++ ours
         @@ -6,3 +6,3 @@
@@ -132,26 +118,22 @@
         +lea rdi, [rsp + 0x10]
         +lea rdx, [rsp + 0x28]
          call qword ptr [rip+X]
-        @@ -117,6 +116,5 @@
+        @@ -117,2 +116,4 @@
          movzx eax, byte ptr [rbp]
-        -movabs rcx, 0x4014000000000000
-        -mov qword ptr [rbx + 0x60], rcx
-        -mov dword ptr [rbx + 0x68], 0
-        -mov rcx, qword ptr [rsp + 0x18]
         +xorps xmm0, xmm0
         +movups xmmword ptr [rbx + 0x20], xmm0
+         movabs rcx, 0x4014000000000000
+        @@ -120,3 +121,3 @@
+         mov dword ptr [rbx + 0x68], 0
+        -mov rcx, qword ptr [rsp + 0x18]
         +mov rcx, qword ptr [rsp + 8]
          mov dword ptr [rbx + 0x88], 0
-        @@ -127,9 +125,10 @@
+        @@ -127,4 +128,2 @@
          mov qword ptr [rbx + 0x38], 0
         -xorps xmm0, xmm0
         -movups xmmword ptr [rbx + 0x20], xmm0
          mov word ptr [rbx + 0x40], 1
-         mov byte ptr [rbx + 0x42], al
-        +movabs rax, 0x4014000000000000
-        +mov qword ptr [rbx + 0x60], rax
-        +mov dword ptr [rbx + 0x68], 0
-         mov qword ptr [rbx + 0x78], rcx
+        @@ -133,3 +132,3 @@
          jmp T
         -lea rsi, [rsp + 0x88]
         +lea rsi, [rsp + 0x58]
