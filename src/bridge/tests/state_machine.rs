@@ -125,6 +125,7 @@ fn bridge2_field_offsets_match_node115_serializer_layout() {
         ("last_pruned_deposit_block_number", 0x1d0)
     );
     assert_eq!(BRIDGE2_FIELD_OFFSETS[14], ("oaw", 0x1e4));
+    assert_eq!(BRIDGE2_FIELD_OFFSETS[9], ("dvp", 0x60));
 }
 
 /// deposit_votes_emulated.rs compares every rule with the target code.

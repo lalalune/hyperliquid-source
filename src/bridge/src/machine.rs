@@ -54,6 +54,8 @@ pub const BRIDGE2_ERR_SIGNER_MISMATCH: u16 = 0x12e;
 pub const BRIDGE2_ERR_AMOUNT_OUT_OF_RANGE: u16 = 0x154;
 
 /// Exact 15-field `struct Bridge2` byte offsets recovered from `0x44d2370..0x44d279a`.
+/// `dvp` is state +0x60: `0x44d2592` passes `lea 0x60(%r14)` to its writer `0x413b940` right after
+/// the key `dvp` (RE-011-i3917-bridge-dvp-rmp); the earlier value 0x1b8 had no such operand.
 pub const BRIDGE2_FIELD_OFFSETS: [(&str, usize); 15] = [
     ("r", 0x00),
     ("eth_id_to_deposit_votes", 0x18),
@@ -64,7 +66,7 @@ pub const BRIDGE2_FIELD_OFFSETS: [(&str, usize); 15] = [
     ("finished_deposits_data", 0x160),
     ("dvs", 0x180),
     ("finished_withdrawal_to_time", 0x1a0),
-    ("dvp", 0x1b8),
+    ("dvp", 0x60),
     ("dvpd", 0x1c0),
     ("bal", 0x1c8),
     ("last_pruned_deposit_block_number", 0x1d0),
