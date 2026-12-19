@@ -126,5 +126,42 @@ class SecondUserValueCallerTests(unittest.TestCase):
             packet.HOLDERS = saved
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_read_rel_table_spell_bind_render_exact(self):
+        import struct
+        from unittest import mock
+        class Va(int):
+            pass
+        class ResultDict(dict):
+            pass
+        data = b'\x80\x3ea' + b'\x80\x7e\x01b' + b'\x31\xc9' + struct.pack('<i', 0x40) + b'\x00' * 32
+        secs = [{'name': '.text', 'type': 1, 'address': 0x1000, 'offset': 0, 'size': len(data)}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 0x1000, 2), b'\x80\x3e')
+            self.assertEqual(packet.table_entry(data, 0x1009, 0), 0x1009 + 0x40)
+            self.assertEqual(packet.spell(data, 0x1000, 0x1009), ('ab', 0))
+            for fn, args in ((packet.read_va, (bytearray(data), 0x1000, 2)),
+                             (packet.read_va, (data, True, 2)),
+                             (packet.read_va, (data, 0x1000, Va(2))),
+                             (packet.rel_target, (data, 4096.0, 7)),
+                             (packet.table_entry, (data, 0x1009, True)),
+                             (packet.spell, (bytearray(data), 0x1000, 0x1009)),
+                             (packet.spell, (data, 0x1000, 4105.0)),
+                             (packet.pin_check, (bytearray(data),)),
+                             (packet.jumps, (bytearray(data),)),
+                             (packet.leas, (bytearray(data),)),
+                             (packet.relocations, (bytearray(data),)),
+                             (packet.tables, (bytearray(data),)),
+                             (packet.keys, (bytearray(data),)),
+                             (packet.holders, (bytearray(data),)),
+                             (packet.callers, (bytearray(data),)),
+                             (packet.bind, (bytearray(data),))):
+                with self.assertRaisesRegex(ValueError, 'exact'):
+                    fn(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()

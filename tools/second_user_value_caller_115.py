@@ -162,6 +162,8 @@ CALLERS = {VISITOR: (0x3314f4e,), TUPLE: (0x470e80b,), SEQUENCE: (0x3217169,),
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read va requires exact bytes data and int va/size')
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -171,16 +173,22 @@ def read_va(data, va, size):
 
 
 def rel_target(data, va, length):
+    if type(data) is not bytes or type(va) is not int or type(length) is not int:
+        raise ValueError('rel target requires exact bytes data and int va/length')
     width = 1 if length == 2 else 4
     fmt = '<b' if width == 1 else '<i'
     return va + length + struct.unpack(fmt, read_va(data, va + length - width, width))[0]
 
 
 def table_entry(data, table, index):
+    if type(data) is not bytes or type(table) is not int or type(index) is not int:
+        raise ValueError('table entry requires exact bytes data and int table/index')
     return table + struct.unpack('<i', read_va(data, table + 4 * index, 4))[0]
 
 
 def pin_check(data):
+    if type(data) is not bytes:
+        raise ValueError('pin check requires exact bytes data')
     for va, (want, meaning) in PINS.items():
         raw = bytes.fromhex(want)
         if read_va(data, va, len(raw)) != raw:
@@ -188,6 +196,8 @@ def pin_check(data):
 
 
 def jumps(data):
+    if type(data) is not bytes:
+        raise ValueError('jumps requires exact bytes data')
     out = {}
     for site, (op, length, target) in JUMPS.items():
         if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
@@ -197,6 +207,8 @@ def jumps(data):
 
 
 def leas(data):
+    if type(data) is not bytes:
+        raise ValueError('leas requires exact bytes data')
     out = {}
     for site, (addr, text) in LEAS.items():
         if read_va(data, site, 3)[1:2] != b'\x8d' or rel_target(data, site, 7) != addr:
@@ -208,6 +220,8 @@ def leas(data):
 
 
 def relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relocations requires exact bytes data')
     secs = [s for s in sections(data) if s['name'] == '.rela.dyn' and s['type'] == 4]
     if len(secs) != 1 or secs[0]['size'] % 24:
         raise ValueError('unsupported dynamic relocation section')
@@ -227,6 +241,8 @@ def relocations(data):
 
 
 def tables(data):
+    if type(data) is not bytes:
+        raise ValueError('tables requires exact bytes data')
     out = {}
     for (table, index), target in TABLES.items():
         got = table_entry(data, table, index)
@@ -238,6 +254,8 @@ def tables(data):
 
 def spell(data, start, end):
     """Key name and index from one matcher arm: `cmp byte [rsi],c` (80 3e c),
+    if type(data) is not bytes or type(start) is not int or type(end) is not int:
+        raise ValueError('spell requires exact bytes data and int start/end')
     `cmp byte [rsi+k],c` (80 7e k c); index from `mov cl,i` (b1 i) or
     `xor ecx,ecx` (31 c9)."""
     body = read_va(data, start, end - start)
@@ -263,6 +281,8 @@ def spell(data, start, end):
 
 
 def keys(data):
+    if type(data) is not bytes:
+        raise ValueError('keys requires exact bytes data')
     out = {}
     for matcher, table, base, name, start, end, index in KEYS:
         if table_entry(data, table, len(name) - base) != start:
@@ -277,6 +297,8 @@ def keys(data):
 
 
 def holders(data):
+    if type(data) is not bytes:
+        raise ValueError('holders requires exact bytes data')
     _, entries = unwind_index(data)
     starts = [e['start'] for e in entries]
     out = {}
@@ -289,6 +311,8 @@ def holders(data):
 
 
 def callers(data):
+    if type(data) is not bytes:
+        raise ValueError('callers requires exact bytes data')
     text = [s for s in sections(data) if s['name'] == '.text' and s['type'] != 8]
     if len(text) != 1:
         raise ValueError('expected one .text section')
@@ -312,6 +336,8 @@ def callers(data):
 
 
 def bind(data):
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     pin_check(data)
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
@@ -344,6 +370,8 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
