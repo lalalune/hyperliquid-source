@@ -36,6 +36,7 @@ import json
 import re
 import struct
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -53,7 +54,7 @@ JOIN_POLL = 0x2e4aae0
 JOIN_ERR = 0x2a90e10
 PATH_CALL = 0x25d3e50
 
-FIXED = {
+FIXED = MappingProxyType({
     0x2b41b96: '0fb64321',              # movzx eax, byte [rbx+0x21]   (state byte)
     0x2b42429: 'e8c221fbff',            # call 0x2af45f0
     0x2b4242e: '837c247002',            # cmp dword [rsp+0x70], 2      (pending)
@@ -80,7 +81,7 @@ FIXED = {
     0x2b42c2b: 'be2b000000',            # mov esi, 0x2b
     0x2b41eb8: '493917',                # cmp [r15], rdx
     0x2b41ebb: '0f82460e0000',          # jb 0x2b42d07                 (invalid height)
-}
+})
 REFERENCES = (
     # (va, prefix, length, target)
     (0x2b41b9a, b'\x48\x8d\x0d', 7, 0x60499c),
@@ -97,24 +98,30 @@ REFERENCES = (
     (0x2b42d34, b'\x48\x8d\x15', 7, 0x6448040),
     (0x2b42d40, b'\xff\x15', 6, 0x64df6b8),
 )
-STRINGS = {
+STRINGS = MappingProxyType({
     0x605fe1: b'running non-validator to get initial abci state for consensus',
     0x60601e: b'initial_slow_state_for_join',
     0x605542: b'called `Result::unwrap()` on an `Err` value',
     0x436a4f: b'invalid starting height=',
     0x44c7fc: b'/MARKED_FOR_DELETION',
-}
-LOCATIONS = {
+})
+LOCATIONS = MappingProxyType({
     0x6447158: ('base/src/lu.rs', 116, 5),
     0x64480b8: ('node/src/startup.rs', 337, 49),
     0x6448040: ('node/src/startup.rs', 206, 37),
-}
+})
 
 
 def location(data, rel, va):
+    if type(va) is not int or not 0 <= va <= (1 << 64) - 24:
+        raise ValueError('Location address must be an exact qword integer')
+    if type(rel) is not dict:
+        raise ValueError('relocations must be an exact dict')
     ptr = rel.get(va)
     if ptr is None:
         raise ValueError(f'Location {va:#x} has no relocation')
+    if type(ptr) is not int or not 0 <= ptr < (1 << 64):
+        raise ValueError('Location file pointer must be an exact qword integer')
     length = struct.unpack('<Q', read_va(data, va + 8, 8))[0]
     line, col = struct.unpack('<II', read_va(data, va + 16, 8))
     return read_va(data, ptr, length).decode(), line, col
@@ -122,6 +129,12 @@ def location(data, rel, va):
 
 def call_census(data, targets):
     """Direct rel32 calls to each target, from one pass over .text."""
+    if type(targets) not in (list, tuple) or not targets:
+        raise ValueError('call targets must be a non-empty list')
+    if any(type(t) is not int or not 0 <= t < (1 << 64) for t in targets):
+        raise ValueError('call target must be an exact qword integer')
+    if len(set(targets)) != len(targets):
+        raise ValueError('call targets must not repeat')
     base, code = text(data)
     found = {t: [] for t in targets}
     for m in re.finditer(rb'\xe8', code):
