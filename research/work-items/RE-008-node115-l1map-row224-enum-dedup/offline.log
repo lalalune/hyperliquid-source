@@ -1,0 +1,53 @@
+target artifacts/node/115/hl-node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ python3 -B research/work-items/RE-008-node115-l1map-row224-enum-dedup/verify.py --build
+0x3d9a220 1239 B, non-relocation 1211/1211, 7 relocations: alloc (rustc 1.95.0) Vec<(u64, Row216)>::dedup_by keep-last closure of L1Map::from_iter: swaps equal-key 224-byte rows and drops the duplicate; a dword 2 at row+8 selects Vec<u64> at +0x40 and Option<Vec<[u8;32]>> at +0x68, any other value the same fields at +0x38 and +0x60 [layout-equivalent representative] (0x3d9a220)
+    +0x21d got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x256 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x287 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x29e got memcpy -> slot 0x64df508 GLOB_DAT memcpy
+    +0x444 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x485 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x4bb got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+0x5b2c380 1239 B, non-relocation 1211/1211, 7 relocations: alloc (rustc 1.95.0) Vec<(u64, Row216)>::dedup_by keep-last closure of L1Map::from_iter: swaps equal-key 224-byte rows and drops the duplicate; a dword 2 at row+8 selects Vec<u64> at +0x40 and Option<Vec<[u8;32]>> at +0x68, any other value the same fields at +0x38 and +0x60 [layout-equivalent representative] (0x5b2c380)
+    +0x21d got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x256 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x287 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x29e got memcpy -> slot 0x64df508 GLOB_DAT memcpy
+    +0x444 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x485 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x4bb got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+PASS 2 windows, 2478 B, 1 distinct bodies, 2422 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
+
+$ python3 -B research/work-items/RE-008-node115-l1map-row224-enum-dedup/verify.py
+0x3d9a220 1239 B, non-relocation 1211/1211, 7 relocations: alloc (rustc 1.95.0) Vec<(u64, Row216)>::dedup_by keep-last closure of L1Map::from_iter: swaps equal-key 224-byte rows and drops the duplicate; a dword 2 at row+8 selects Vec<u64> at +0x40 and Option<Vec<[u8;32]>> at +0x68, any other value the same fields at +0x38 and +0x60 [layout-equivalent representative] (0x3d9a220)
+    +0x21d got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x256 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x287 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x29e got memcpy -> slot 0x64df508 GLOB_DAT memcpy
+    +0x444 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x485 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x4bb got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+0x5b2c380 1239 B, non-relocation 1211/1211, 7 relocations: alloc (rustc 1.95.0) Vec<(u64, Row216)>::dedup_by keep-last closure of L1Map::from_iter: swaps equal-key 224-byte rows and drops the duplicate; a dword 2 at row+8 selects Vec<u64> at +0x40 and Option<Vec<[u8;32]>> at +0x68, any other value the same fields at +0x38 and +0x60 [layout-equivalent representative] (0x5b2c380)
+    +0x21d got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x256 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x287 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x29e got memcpy -> slot 0x64df508 GLOB_DAT memcpy
+    +0x444 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x485 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x4bb got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+PASS 2 windows, 2478 B, 1 distinct bodies, 2422 non-relocation bytes equal, every relocation destination decoded
+
+$ python3 -B research/work-items/RE-008-node115-l1map-row224-enum-dedup/verify.py --controls
+committed harness: 2/2 windows match
+control: Plain-layout variant declared first: 0/2 windows still match; lost: 0x3d9a220 0x5b2c380
+control: tag-2 payload with its Vec<u64> 8 bytes earlier: 0/2 windows still match; lost: 0x3d9a220 0x5b2c380
+control: plain Vec instead of Option<Vec> in both payloads: 0/2 windows still match; lost: 0x3d9a220 0x5b2c380
+control: dedup keeps the first row (no swap): 0/2 windows still match; lost: 0x3d9a220 0x5b2c380
