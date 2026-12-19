@@ -350,9 +350,57 @@ def test_record_value_shape():
         check(rec == want, "%s ignores passed value" % op)
 
 
+def test_exact_record_shapes():
+    for table in (OPS, VTABLE):
+        try:
+            table["x"] = 1
+        except TypeError:
+            check(True, "pinned op/vtable tables are read-only")
+        else:
+            check(False, "pinned op/vtable tables are read-only")
+    # A list/str/bytearray key or value is not the Slice bytes the
+    # inner appends; a bytes subclass can substitute other bytes.
+    class EvilBytes(bytes):
+        def __bytes__(self):
+            return b"evil"
+    for key, value in (([107], b"v"), ("k", b"v"), (bytearray(b"k"), b"v"),
+                       (EvilBytes(b"k"), b"v"), (b"k", [118]), (b"k", "v"),
+                       (b"k", EvilBytes(b"v"))):
+        b = WriteBatch()
+        check_raises(lambda key=key, value=value:
+                     b.append_record("put", 0, key, value),
+                     "non-exact key/value refused")
+        check(b.count == 0 and len(b.rep) == 12,
+              "refused key/value leaves batch untouched")
+    # PutEntity never carries a timestamp suffix, even appended
+    # directly instead of through run_operation's guard.
+    b = WriteBatch()
+    check_raises(lambda: b.append_record("putentity", 0, b"k", b"v",
+                                         ts_size=4),
+                 "putentity timestamp suffix refused")
+    check(b.count == 0 and len(b.rep) == 12,
+          "refused putentity suffix leaves batch untouched")
+    check_raises(lambda: WriteBatch().append_record("bogus", 0, b"k"),
+                 "unknown op refused with ValueError")
+    check_raises(lambda: run_operation("bogus", Status(), CfResolve(),
+                                       b"k", b"v"),
+                 "unknown pipeline op refused")
+    check_raises(lambda: run_operation("put", Status(), CfResolve(),
+                                       b"k", b"v", dispatch=42),
+                 "non-callable dispatch refused before append")
+    check_raises(lambda: run_operation("put", object(), CfResolve(),
+                                       b"k", b"v"),
+                 "non-Status guard refused")
+    check_raises(lambda: Status(code=4, message=b"x"),
+                 "bytes status message refused")
+    check_raises(lambda: CfResolve(ts_size=True),
+                 "bool resolve ts_size refused")
+
+
 def main():
     test_batch_init()
     test_record_value_shape()
+    test_exact_record_shapes()
     test_varint32()
     test_records()
     test_timestamp_suffix()
