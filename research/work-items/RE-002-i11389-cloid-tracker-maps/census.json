@@ -3,15 +3,204 @@
  "target": "artifacts/node/115/hl-node",
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
- "window_count": 1,
- "total_bytes": 188,
- "raw_equal_bytes": 174,
- "unique_bodies": 1,
- "bodies_sha256": "6c09a47e9b0befe03b9b3abb32a63be9cb5539c602e1a98a81f03e2570e643f5",
+ "window_count": 3,
+ "total_bytes": 1033,
+ "raw_equal_bytes": 975,
+ "unique_bodies": 3,
+ "bodies_sha256": "813d4faa132ab7fd322b8c2896fdf2f3a4312f93936dd4d994574044f48cb214",
  "callee_rows": {
-  "equal outside relocations": 2
+  "different length": 1,
+  "equal outside relocations": 9,
+  "not compared": 2
  },
  "records": [
+  {
+   "id": "node115-i11389-cloidmap-434dca0",
+   "start": 70573216,
+   "end": 70573511,
+   "bytes": 295,
+   "target_body_sha256": "b5d1e22c57e84b89a4d45f29b9ff45ec4aea4e70596afddce3ca2b1f9065b676",
+   "harness_crate": "hl_i11389_cloid_tracker",
+   "source_symbol": "_ZN23hl_i11389_cloid_tracker12CloidTracker6remove17h83a721b882455eb2E",
+   "source_body_sha256": "5a0efc2dc1e2cb6a8c52735e9cc6c985085fe7ed19538eb74cacc1d8d61d25d7",
+   "source_offset": 0,
+   "raw_equal_bytes": 273,
+   "locations": [],
+   "calls": [
+    {
+     "callee": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$7get_mut",
+     "destination": 74545888,
+     "body": "equal outside relocations",
+     "sites": [
+      16
+     ]
+    },
+    {
+     "callee": "_ZN8indexmap3map4core11erase_index",
+     "destination": 65821984,
+     "body": "equal outside relocations",
+     "sites": [
+      92,
+      225
+     ]
+    },
+    {
+     "callee": "_ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$16swap_remove_full",
+     "destination": 65879216,
+     "body": "equal outside relocations",
+     "sites": [
+      139
+     ]
+    },
+    {
+     "callee": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash",
+     "destination": 74544560,
+     "body": "equal outside relocations",
+     "sites": [
+      264
+     ]
+    },
+    {
+     "callee": "_ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$16swap_remove_full",
+     "destination": 65886240,
+     "body": "equal outside relocations",
+     "sites": [
+      283
+     ]
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 16,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 92,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 225,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 264,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 283,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "id": "node115-i11389-cloidmap-4715d00",
+   "start": 74538240,
+   "end": 74538790,
+   "bytes": 550,
+   "target_body_sha256": "57144eae755a44f394c814c6b7d4d26464e92cfdffd708ae41d690957083c651",
+   "harness_crate": "hl_i11389_cloid_tracker",
+   "source_symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11swap_remove17h29801963bcce18c1E",
+   "source_body_sha256": "db795546f377f8fe2e7e8cefe6a3f974f6255bfa2ffaddfb0478b0ae6c95c6d8",
+   "source_offset": 295,
+   "raw_equal_bytes": 528,
+   "locations": [],
+   "calls": [
+    {
+     "callee": "_ZN8indexmap3map4core11erase_index",
+     "destination": 65821984,
+     "body": "equal outside relocations",
+     "sites": [
+      208
+     ]
+    },
+    {
+     "callee": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash",
+     "destination": 74544192,
+     "body": "equal outside relocations",
+     "sites": [
+      375
+     ]
+    },
+    {
+     "callee": "_ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$16swap_remove_full",
+     "destination": 65887712,
+     "body": "different length",
+     "sites": [
+      397
+     ]
+    },
+    {
+     "callee": "stand-in: _ZN4core3ptr54drop_in_place$LT$hl_i11389_cloid_tracker..SpotUser$GT$",
+     "destination": 64869616,
+     "body": "not compared",
+     "sites": [
+      532
+     ]
+    },
+    {
+     "callee": "_Unwind_Resume",
+     "destination": 104794704,
+     "body": "not compared",
+     "sites": [
+      540
+     ]
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 208,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 375,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 397,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 532,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 540,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
   {
    "id": "node115-i11389-cloidmap-4716730",
    "start": 74540848,
@@ -21,7 +210,7 @@
    "harness_crate": "hl_i11389_cloid_tracker",
    "source_symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get17h992544871fe338e1E",
    "source_body_sha256": "6c09a47e9b0befe03b9b3abb32a63be9cb5539c602e1a98a81f03e2570e643f5",
-   "source_offset": 0,
+   "source_offset": 845,
    "raw_equal_bytes": 174,
    "locations": [
     "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762"
