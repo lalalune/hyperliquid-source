@@ -1,0 +1,17 @@
+Linux x86-64 node #115 artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+$ T=<fresh target dir>
+$ (cd research/work-items/RE-004-node115-level-key-debug-field && CARGO_TARGET_DIR=$T CARGO_INCREMENTAL=0 RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offline --locked)
+    Finished `release` profile [optimized] target(s)
+$ python3 research/work-items/RE-004-node115-level-key-debug-field/fmt.py --write $T/release/deps
+0x25ead20 180 raw-equal 160 operands {'got-function': 2, 'plt-or-data': 3} data ['0123456789abcdef', '0123456789ABCDEF', '0x'] caller 0x241e7a0
+  GOT ['_RNvXse_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impxNtB9_7Display3fmt', '_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter12pad_integral']
+0x50d8ba0 180 raw-equal 160 operands {'got-function': 2, 'plt-or-data': 3} data ['0123456789abcdef', '0123456789ABCDEF', '0x'] caller 0x51ad1c0
+  GOT ['_RNvXse_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impxNtB9_7Display3fmt', '_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter12pad_integral']
+windows 2 bytes 360 raw-equal 320
+$ python3 research/work-items/RE-004-node115-level-key-debug-field/fmt.py --verify --rebuild $T/release/deps
+verified 2 windows 360 bytes 320 raw-equal
+$ control: field type u64 instead of NonZeroI64 (copy of the packet, src/main.rs edited), same build; sizes of <&T as Debug>::fmt
+0 296 299 421 (target 180)
+$ control: field type i64 instead of NonZeroI64 (copy of the packet, src/main.rs edited), same build; sizes of <&T as Debug>::fmt
+0 164 296 299 (target 180)

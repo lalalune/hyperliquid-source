@@ -9,22 +9,22 @@ original ELF virtual addresses. The captured node was only read, never executed.
 The node reads its `Action` enum from JSON and MessagePack. The enum is tagged by `type`, so serde
 buffers the input and decodes each payload from the buffer. Votes also occur in the state without such a tag
 and are then read directly. One independent Rust description of the
-payload types, `src/node115-alt-trading-action-deserialize`, compiles to bodies equal to 9,438 whole
-`.text` functions (9,151,646 bytes) outside their relocation fields.
+payload types, `src/node115-alt-trading-action-deserialize`, compiles to bodies equal to 9,482 whole
+`.text` functions (9,230,950 bytes) outside their relocation fields.
 
 | Source of the body | Functions | Bytes |
 | --- | ---: | ---: |
-| `Deserialize` of a type written here | 3,218 | 1,122,835 |
-| serde generic that refers to the name of one of these types | 1,042 | 4,050,144 |
+| `Deserialize` of a type written here | 3,253 | 1,141,436 |
+| serde generic that refers to the name of one of these types | 1,051 | 4,110,847 |
 | other generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 5,178 | 3,978,667 |
 
-Raw equality is 8,454,563 of 9,151,646 bytes. Other packets already hold many of these functions. This packet
-registers the 1,022 that no other packet holds, 1,273,135 bytes. Of these, 500 windows (301,306 B) are
+Raw equality is 8,528,963 of 9,230,950 bytes. Other packets already hold many of these functions. This packet
+registers the 1,028 that no other packet holds, 1,277,057 bytes. Of these, 506 windows (305,228 B) are
 `Deserialize` bodies of types written here. The others are library code with `dependency: vendored-crates`:
 345 (837,412 B) name an Action type or are called by such a decoder, and 177 (134,417 B) have no
 established caller and are registered neutrally under foundation.
 
-9,438 records rest on 1,997 compiled bodies. Equal bodies at several addresses are separate target functions;
+9,482 records rest on 2,010 compiled bodies. Equal bodies at several addresses are separate target functions;
 windows that reuse a body say so in `source_kind`.
 
 ## What counts as a match
@@ -43,7 +43,7 @@ outside relocations and then checks what each operand refers to:
 - A decoder of this crate needs such a name, literals of two or more characters, a jump table, or an accepted
   caller that calls it at that place. A library generic without them needs 128 or more bytes of code.
 
-30,843 operands are checked this way. The other 159,697 are only recorded: calls, panic locations and vtables.
+31,182 operands are checked this way. The other 160,671 are only recorded: calls, panic locations and vtables.
 
 ### Copies that call other functions
 
@@ -51,8 +51,8 @@ One compiled body may stand for several target functions only if they call the s
 [audit](../RE-005-node115-reuse-callee-audit/README.md)). `other_callees()` compares each copy with the lowest copy of the
 same compiled function, call by call, with the audit's own comparison. It also covers library records and calls
 through the GOT, which the audit's table does not. A callee must have the same address, the same body, or the same body outside
-displacements. 1,983 of the 9,438 records fail (278 decoders of this crate, 98,886 B; 1,705 library generics,
-2,685,845 B). They stay in `comparison.json` as matches of the code, but are not registered. Seven library windows (18,202 B) of the first record are withdrawn for this. Accepted callees that differ
+displacements. 1,985 of the 9,482 records fail (278 decoders of this crate, 98,886 B; 1,707 library generics,
+2,706,225 B). They stay in `comparison.json` as matches of the code, but are not registered. Seven library windows (18,202 B) of the first record are withdrawn for this. Accepted callees that differ
 only in displacements are not followed further.
 
 ### Correction of the first record
@@ -122,6 +122,17 @@ are copies that call other functions than their first copy, and rule h holds the
 Unknown: the other six copies of the `Action` decoder (0x36baef0 and others) call the `UserOutcomeAction` and `SpotDeployAction`
 struct readers that this build inlines, and 0x2bd34f0 and 0x36bf4f0 (11 KB each) differ more. Extra codegen-unit limits
 (1, 2, 6, 8, 10, 12, 20, 32) find 7 more functions (3,421 B) and are not added.
+
+### `Mode::M` reads `Unvalidated<u64>` (2026-12-18, third step)
+
+The target's visitor of `Mode` (0x286d3a0) decodes variant `m` by calling the buffered newtype reader 0x2127070 with
+the name `Unvalidated` (11 bytes at 0x5f174d) and stores the 8-byte result. The variant table of its field visitor
+(0x2876f60, jump table 0x5f96e8) gives the order `e`, `n`, `t`, `m`. With `M(Unvalidated<u64>)` instead of `M(u64)`,
+six visitors of `Mode` match (0x286d3a0, 0x286d8d0, 0x2878aa0, 0x2878d90, 0x534e360, 0x5355e10; 3,922 B). The record grows by
+44 functions (79,304 B), most of them copies already held by other packets; against the registry it adds those six windows
+and withdraws none. [RE-001](../RE-001-node115-vote-mode-visitors/) reached the same type independently and holds the
+other copies (0x4683480, 0x4683770, 0x468d7c0); its exact-copy entries for these six extents are replaced by these windows. `register()` now applies the five owners reviewed in
+[RE-001](../RE-001-node115-chain-decoder-owners/README.md) (`REVIEWED_OWNERS`), which were hand edits of the shard before.
 
 ## Other findings
 

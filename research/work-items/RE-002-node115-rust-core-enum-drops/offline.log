@@ -1,11 +1,12 @@
 rustc 1.95.0 (59807616e 2026-04-14)
 $ bash research/work-items/RE-002-node115-rust-core-enum-drops/build.sh OUT
 $ python3 -B research/work-items/RE-002-node115-rust-core-enum-drops/tools/packet.py research/work-items/RE-002-node115-rust-core-enum-drops --rebuild --objects OUT/objects
-rebuild: all 4 distinct compiled bodies reproduced
+rebuild: all 5 distinct compiled bodies reproduced
 $ python3 -B research/work-items/RE-002-node115-rust-core-enum-drops/tools/packet.py research/work-items/RE-002-node115-rust-core-enum-drops --check
+    3 functions    888 bytes  a 0x6b8-byte struct: an Option<u64>-like 16-byte field, a String, an Option, None in a nanosecond field, of a record with a 48-byte-bucket hash table and the 0xb0-byte value, a lock-registered field whose Drop is called through the GOT, two 0x2a8-byte values dropped out of line, an 8-byte field and an Arc dropped first
     3 functions    459 bytes  a niche-tagged enum: tag 2 holds a promoted Box argument, an Arc and a String; tags 0 and 1 are an inner enum dropped out of line
     3 functions   1449 bytes  a struct of four L1Map-style VecDeque-or-BTreeMap fields, a 0xb0-byte value dropped out of line and a String with an optional task reference
     5 functions   1155 bytes  an Option, niche in the first field, of a struct holding a 0xb0-byte value dropped out of line and an enum whose data variant is a Vec of 0x140-byte rows with three Strings
     5 functions    820 bytes  an enum whose data variant is a Vec of 0x140-byte rows with three Strings and that has at least two dataless variants in the capacity niche
-check: 16 functions, 3883 bytes, 3415 raw-equal, 0 differences outside 125 relocation fields
-operands: {'equal': 84, 'stand-in': 38, 'registered': 3} ; controls: 197 one-bit changes and 16 one-byte shifts rejected
+check: 19 functions, 4771 bytes, 4151 raw-equal, 0 differences outside 167 relocation fields
+operands: {'equal': 102, 'stand-in': 62, 'registered': 3} ; controls: 242 one-bit changes and 19 one-byte shifts rejected

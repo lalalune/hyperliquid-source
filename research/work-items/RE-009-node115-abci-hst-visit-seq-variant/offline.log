@@ -1,0 +1,38 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-009-node115-abci-hst-visit-seq-variant/build.sh WORK/a 16 && bash research/work-items/RE-009-node115-abci-hst-visit-seq-variant/build.sh WORK/b 16
+exit 0 (run before this log; objects in WORK/a, WORK/b)
+$ bash research/work-items/RE-001-node115-foundation-map-drop-visit-seq/build.sh WORK/orig 16
+exit 0
+$ python3 -B replay.py --write WORK/a WORK/b
+RE-009-node115-abci-hst-visit-seq-variant a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+candidates 2 windows 2 bytes 4300 distinct bodies 1 outside relocations 3988 raw equal 4003
+functions referred to 28 with the body of the compiled function 22 windows where all agree 0
+named by own text 2 by callers 0
+$ python3 -B replay.py
+RE-009-node115-abci-hst-visit-seq-variant a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+candidates 2 windows 2 bytes 4300 distinct bodies 1 outside relocations 3988 raw equal 4003
+functions referred to 28 with the body of the compiled function 22 windows where all agree 0
+named by own text 2 by callers 0
+$ python3 -B control.py WORK/orig   (unchanged foundation harness: negative control)
+0x483ea30 model <AbciDigest> size 2150 target 2150 match False equal_bytes 1970
+0x483f2a0 model <AbciDigest> size 2150 target 2150 match False equal_bytes 1969
+0x483ea30 model <L1Hash> size 2150 target 2150 match False equal_bytes 1970
+0x483f2a0 model <L1Hash> size 2150 target 2150 match False equal_bytes 1969
+$ python3 -B control.py WORK/a
+0x483ea30 model <AbciDigest> size 2150 target 2150 match True equal_bytes 2002
+0x483f2a0 model <AbciDigest> size 2150 target 2150 match True equal_bytes 2001
+0x483ea30 model <L1Hash> size 2150 target 2150 match True equal_bytes 2002
+0x483f2a0 model <L1Hash> size 2150 target 2150 match True equal_bytes 2001
+$ python3 -B control.py WORK/b
+0x483ea30 model <AbciDigest> size 2150 target 2150 match True equal_bytes 2002
+0x483f2a0 model <AbciDigest> size 2150 target 2150 match True equal_bytes 2001
+0x483ea30 model <L1Hash> size 2150 target 2150 match True equal_bytes 2002
+0x483f2a0 model <L1Hash> size 2150 target 2150 match True equal_bytes 2001
+$ python3 -B register.py
+registered 2 in research/byte-windows/abci-hst-visit-seq-variant.json
+$ overlaps.py   (no output means no overlapping node115 windows)
+$ python3 tools/run_tests.py --only tests/test_abci_hst_visit_seq_variant_115.py
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

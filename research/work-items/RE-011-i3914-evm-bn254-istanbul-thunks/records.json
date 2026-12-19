@@ -1,0 +1,91 @@
+{
+ "schema_version": 1,
+ "issue": 3914,
+ "component": "evm",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "build": "cargo +1.95.0 rustc --offline --locked --release --lib -- --emit=obj -C codegen-units=1",
+ "summary": {
+  "windows": 3,
+  "bytes": 48,
+  "raw_equal_bytes": 36,
+  "masked_relocation_bytes": 12
+ },
+ "negative_controls": {
+  "tested": 9,
+  "rejected": 9
+ },
+ "records": [
+  {
+   "id": "node115-evm-bn254-istanbul-run-add-46e8790",
+   "label": "evm HyperEVM precompile 0x06 closure |i, g| bn254::run_add(i, ISTANBUL_ADD_GAS_COST, g) as PrecompileEthFn",
+   "symbol": "_ZN4core3ops8function6FnOnce9call_once17hfa68485bfb081985E",
+   "start": 74352528,
+   "end": 74352542,
+   "target_body_sha256": "73cb4912f05a4d0476ea2b86b572fa36543e69a76ce996891f7804e36d7c1f34",
+   "source_offset": 0,
+   "source_length": 14,
+   "source_body_sha256": "688d46de6446dcd9989425be14f57286ce61816a788386476f6d2543233bebcc",
+   "raw_equal_bytes": 10,
+   "got_slot": 105819848,
+   "got_slot_points_to": "node115-thinlto-5c15e20",
+   "table_record": 105459584,
+   "relocations": [
+    {
+     "offset": 10,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN15revm_precompile5bn2547run_add17h5c991fd33b95c971E"
+    }
+   ]
+  },
+  {
+   "id": "node115-evm-bn254-istanbul-run-mul-46e7fe0",
+   "label": "evm HyperEVM precompile 0x07 closure |i, g| bn254::run_mul(i, ISTANBUL_MUL_GAS_COST, g) as PrecompileEthFn",
+   "symbol": "_ZN4core3ops8function6FnOnce9call_once17h7306966e65c545bdE",
+   "start": 74350560,
+   "end": 74350574,
+   "target_body_sha256": "b482b6c3f7ffc87fbf922bc70e237c8f059535942b378c2c96f56082d27c044e",
+   "source_offset": 14,
+   "source_length": 14,
+   "source_body_sha256": "bf72edc8bb2c4c63ff72af1399e62ba66ecb2ba38327ec43eee00d443b7d0a47",
+   "raw_equal_bytes": 10,
+   "got_slot": 105819840,
+   "got_slot_points_to": "node115-thinlto-5c16080",
+   "table_record": 105459624,
+   "relocations": [
+    {
+     "offset": 10,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN15revm_precompile5bn2547run_mul17hf69301546b7e6d05E"
+    }
+   ]
+  },
+  {
+   "id": "node115-evm-bn254-istanbul-run-pair-46e87a0",
+   "label": "evm HyperEVM precompile 0x08 closure |i, g| bn254::run_pair(i, ISTANBUL_PAIR_PER_POINT, ISTANBUL_PAIR_BASE, g) as PrecompileEthFn",
+   "symbol": "_ZN4core3ops8function6FnOnce9call_once17h9d8f669fc0735d5aE",
+   "start": 74352544,
+   "end": 74352564,
+   "target_body_sha256": "5d8940231a2a81ce7dc42fef310c7ca1f7f5b1b221fec5b4d544573a38732662",
+   "source_offset": 28,
+   "source_length": 20,
+   "source_body_sha256": "36b6c4ec2f121092ea63d711fcc6838db06d7ce91d5c4de40356159401ab94e8",
+   "raw_equal_bytes": 16,
+   "got_slot": 105819856,
+   "got_slot_points_to": "node115-thinlto-5c162b0",
+   "table_record": 105459664,
+   "relocations": [
+    {
+     "offset": 16,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN15revm_precompile5bn2548run_pair17h86c58f4caf19f281E"
+    }
+   ]
+  }
+ ]
+}
