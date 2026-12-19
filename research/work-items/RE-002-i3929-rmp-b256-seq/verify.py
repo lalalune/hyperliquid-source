@@ -209,6 +209,9 @@ def register(records):
     import vaults_registry_i3925 as registry
     taken, seen, rows = others(), set(), []
     components = drop_copies(records)
+    for w in load_registry(ROOT)["windows"]:  # copy entries replaced by an earlier run stay archived
+        if w["id"].startswith(PREFIX) and "prior_candidate" in w and w["start"] not in components:
+            components[w["start"]] = w["prior_candidate"]
     for i, r in enumerate(records):
         reuse = r["source_offset"] in seen
         seen.add(r["source_offset"])
