@@ -35,6 +35,31 @@ const MAINNET: [Address; 4] = [
     [0xdf, 0x35, 0xae, 0xe8, 0xef, 0x56, 0x58, 0x68, 0x61, 0x42, 0xac, 0xd1, 0xe5, 0xab, 0x5d, 0xbc, 0xdf, 0x8c, 0x51, 0xe8],
 ];
 
+/// The four keys that 0x46f3fc0 selects for `chain`, in ascending byte
+/// order, which is the leaf order of the #115 sets. `Local` has no set.
+fn chain_keys(chain: Chain) -> [Address; 4] {
+    match chain {
+        Chain::Local => panic!("invalid chain"),
+        Chain::Sandbox => SANDBOX,
+        Chain::Testnet => TESTNET,
+        Chain::Mainnet => MAINNET,
+    }
+}
+
+/// Collector 0x3d6dc40, which builds the validator node IPs for the
+/// validator arm of the local-state check, for `UseLocal` and for the local
+/// restore 0x2cc1120, its only callers. It walks the chain's keys in
+/// ascending order and looks each one up once in the profile map. It skips
+/// keys without a profile and pushes the IPv4 at value +0x38. `ip` stands
+/// for that lookup. `collect` allocates capacity 4 at the first hit and
+/// nothing without one, as #115 does.
+pub fn validator_node_ips(
+    chain: Chain,
+    mut ip: impl FnMut(&Address) -> Option<Ipv4Addr>,
+) -> Vec<Ipv4Addr> {
+    chain_keys(chain).iter().filter_map(|key| ip(key)).collect()
+}
+
 /// Projection under the state read lock. Each map entry retains the
 /// signer at +0x3c of the value selected by 0x3ced0f0 and 0x3c3f5a0.
 pub struct HomeNodeState {
@@ -55,12 +80,7 @@ impl HomeNodeState {
     }
 
     fn main_keys(&self) -> [Address; 4] {
-        match self.chain {
-            Chain::Local => panic!("invalid chain"),
-            Chain::Sandbox => SANDBOX,
-            Chain::Testnet => TESTNET,
-            Chain::Mainnet => MAINNET,
-        }
+        chain_keys(self.chain)
     }
 
     pub(crate) fn main_signers(&self) -> BTreeSet<Address> {

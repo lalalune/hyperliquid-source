@@ -21,6 +21,8 @@ STARTUP = CRATE / 'src/gossip_config/startup.rs'
 EXPLICIT = 'explicit_roots_move_into_the_configuration_unchanged'
 COPIES = 'root_arm_and_stale_handoff_make_exact_length_copies'
 VALIDATORS = 'validator_lists_move_without_a_copy'
+STALE = 'stale_validator_plan_is_copied_at_exact_length'
+TESTS = {EXPLICIT, COPIES, VALIDATORS, STALE}
 COMMAND = ['cargo', '+1.95.0', 'test', '--locked', '--offline', '--manifest-path', str(CRATE / 'Cargo.toml'),
            '--test', 'startup_root_entries']
 CONTROLS = [
@@ -35,20 +37,26 @@ CONTROLS = [
     ('stale handoff reserves extra capacity', STARTUP,
      'peers.clone()\n',
      '{ let mut v = peers.clone(); v.reserve(1); v }\n',
-     {COPIES}),
+     {COPIES, STALE}),
     ('prepare copies the validator list', STATE,
      'None => validators(),',
      'None => validators().iter().copied().collect(),',
-     {VALIDATORS}),
+     {VALIDATORS, STALE}),
+    # Review finding: a copy that keeps the source capacity matches #115 only when the source capacity
+    # already equals its length, as it does for the root arm's 0x2323340 copy.
+    ('stale handoff keeps the source capacity', STARTUP,
+     'peers.clone()\n',
+     '{ let mut v = Vec::with_capacity(peers.capacity()); v.extend_from_slice(peers); v }\n',
+     {STALE}),
 ]
 
 
 def run():
     done = subprocess.run(COMMAND, cwd=ROOT, capture_output=True, text=True)
     results = dict(re.findall(r'^test (\w+) \.\.\. (ok|FAILED)$', done.stdout, re.M))
-    if set(results) != {EXPLICIT, COPIES, VALIDATORS}:
+    if set(results) != TESTS:
         print(done.stdout[-2000:], done.stderr[-4000:])
-        sys.exit(f'FAIL: test target did not report all three tests (exit {done.returncode})')
+        sys.exit(f'FAIL: test target did not report all {len(TESTS)} tests (exit {done.returncode})')
     return {name for name, outcome in results.items() if outcome == 'FAILED'}
 
 
@@ -56,7 +64,7 @@ def main():
     failed = run()
     if failed:
         sys.exit(f'FAIL: unchanged model fails {sorted(failed)}')
-    print('baseline: 3 passed')
+    print(f'baseline: {len(TESTS)} passed')
     for name, path, anchor, mutant, expected in CONTROLS:
         original = path.read_bytes()
         text = original.decode()
