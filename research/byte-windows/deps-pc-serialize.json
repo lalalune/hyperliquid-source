@@ -1,0 +1,59 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-deps-pc-serialize-2bbb0b0",
+   "label": "abci S323 er element (fields p, P, c; empty ones skipped) derived rmp-serde Serialize, rmp_serde::Serializer over a borrowed writer (to_vec_named path); partial: 8 non-relocation bytes differ",
+   "component": "abci",
+   "target": "node115",
+   "start": 45854896,
+   "end": 45855299,
+   "target_body_sha256": "2d635d80ce13083d1ec24791cb986cb027581f378bb866d3897369f662a80093",
+   "source": {
+    "path": "research/work-items/RE-002-node115-deps-pc-serialize/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 403,
+    "body_sha256": "e59d29c1829a414a51915bcce733388f6534c733247b39c7142e256669fb4336"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO build (16 codegen units) of a serde-derive stand-in type with rmp-serde 1.3.0",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+   "evidence": "research/work-items/RE-002-node115-deps-pc-serialize/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-deps-pc-serialize/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-deps-pc-serialize-2bbb250",
+   "label": "abci S323 er element (fields p, P, c; empty ones skipped) derived rmp-serde Serialize, rmp_serde::Serializer<Vec<u8>> owned buffer (one_buffered path); partial: 8 non-relocation bytes differ",
+   "component": "abci",
+   "target": "node115",
+   "start": 45855312,
+   "end": 45855992,
+   "target_body_sha256": "2bd4dcf5e18d5ee536096ed7e21912dc958923ab73e166f9f7817ac7537b9611",
+   "source": {
+    "path": "research/work-items/RE-002-node115-deps-pc-serialize/bodies.bin",
+    "encoding": "binary",
+    "offset": 403,
+    "length": 680,
+    "body_sha256": "df2368141fec85659ed5e9a69b60c04ffabba9dd000330c2c37fe72b6fa6c987"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO build (16 codegen units) of a serde-derive stand-in type with rmp-serde 1.3.0",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+   "evidence": "research/work-items/RE-002-node115-deps-pc-serialize/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-deps-pc-serialize/census.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
