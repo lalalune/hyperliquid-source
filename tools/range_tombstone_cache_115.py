@@ -51,7 +51,9 @@ def cpuid_logical_count(max_leaf, leaf1_ebx):
     EBX >> 24 (the maximum number of addressable logical-processor
     IDs). max_leaf / leaf1_ebx are the injected cpuid results.
     """
-    if max_leaf == 0:
+    # max_leaf is cpuid leaf 0's eax: a dword, so spellings that
+    # wrap to 0 at 32 bits take the no-leaf arm.
+    if max_leaf & 0xFFFFFFFF == 0:
         return -1
     return (leaf1_ebx >> 24) & 0xFF
 
@@ -143,7 +145,9 @@ ATOMIC_FLAG_ADDR = 0x64ED290
 
 def atomic_rmw(global_flag):
     """True iff the global flag byte selects the locked RMW (flag == 0)."""
-    return global_flag == 0
+    # The selector at 0x64ed290 is a flag byte: only its low
+    # 8 bits decide, so 0x100/-0x100 read as the clear byte 0.
+    return global_flag & 0xFF == 0
 
 
 # ---------------------------------------------------------------------------
@@ -163,7 +167,7 @@ class CountedBase:
         self.weak = weak
 
     def packed(self):
-        return (self.weak << 32) | (self.use & 0xFFFFFFFF)
+        return ((self.weak & 0xFFFFFFFF) << 32) | (self.use & 0xFFFFFFFF)
 
     def add_ref(self):
         """The host/ctor-B increment: plain or locked by the global
