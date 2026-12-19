@@ -376,6 +376,8 @@ def message(image, name):
 
 
 def tree_search(height, keys, children, key):
+    if type(height) is not int or type(keys) is not list or (children is not None and type(children) is not list) or type(key) is not int:
+        raise ValueError('tree search requires exact int height/key and list keys/children')
     """Return (node_keys, index) of the match or None; keys sorted inside each node."""
     nk, ch = keys, children
     h = height
@@ -558,6 +560,8 @@ def spec(image, case, consts, mut=()):
 
 
 def band_ok(lo, hi, mcap, mut=()):
+    if type(lo) is not int or type(hi) is not int or type(mcap) is not int or type(mut) is not tuple:
+        raise ValueError('band ok requires exact int lo/hi/mcap and tuple mut')
     """0x38bcaa0: the market cap must lie within 0.7x of the lower and 1.3x of the upper band, in 1e-2 units."""
     low = lo * (0xaae61 if "low_mul" in mut else 0xaae60) * 100
     high = hi * 0x13d620 * 100
@@ -567,6 +571,8 @@ def band_ok(lo, hi, mcap, mut=()):
 
 
 def find_value(height, keys, vals, children, key):
+    if type(height) is not int or type(keys) is not list or type(vals) is not list or (children is not None and type(children) is not list) or type(key) is not int:
+        raise ValueError('find value requires exact int height/key and list keys/vals/children')
     nk, nv, ch, h = keys, vals, children, height
     while True:
         i = 0
@@ -631,6 +637,8 @@ def rand_tree(rng, forbid=None, want=None):
 
 
 def split_children(keys, cut):
+    if type(keys) is not list or type(cut) is not list:
+        raise ValueError('split children requires exact list keys/cut')
     out, lo = [], 0
     for c in cut:
         out.append(keys[lo:c])
@@ -909,6 +917,8 @@ def compare(image, case, mut=()):
 
 
 def classify(got):
+    if type(got) is not tuple:
+        raise ValueError('classify requires exact tuple result')
     if got[0] == "panic":
         return "panic:" + got[1]
     if got[0] == "err":
@@ -982,6 +992,8 @@ def patched_image(image, patch):
 
 
 def check_digest(data):
+    if type(data) is not bytes:
+        raise ValueError('check digest requires exact bytes data')
     return hashlib.sha256(data).hexdigest() == SHA
 
 
