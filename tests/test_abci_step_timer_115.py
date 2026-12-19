@@ -86,5 +86,31 @@ class AbciStepTimer115Tests(unittest.TestCase):
         self._rejects(self._patch(pad, b'\xe8' + struct.pack('<i', packet.RECORDER - (pad + 5))))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_read_rip_fixed_and_branches_require_exact_types(self):
+        import struct
+        from unittest import mock
+        class HexStr(str):
+            pass
+        data = b'\xe8' + struct.pack('<i', 0x100 - 5) + b'\x90\x90'
+        secs = [{'type': 1, 'address': 0, 'size': len(data), 'offset': 0, 'name': '.text'}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 5, 2), (5, b'\x90\x90'))
+            self.assertEqual(packet.rip_target(data, 0, b'\xe8', 5), 0x100)
+            self.assertIsNone(packet.fixed(data, 5, '9090'))
+            self.assertEqual(packet.direct_branches(data, 0x100), [(0, 'e8')])
+            for fn, args in ((packet.read_va, (bytearray(data), 5, 2)),
+                             (packet.read_va, (data, 5.0, 2)),
+                             (packet.read_va, (data, 5, True)),
+                             (packet.rip_target, (data, 0, bytearray(b'\xe8'), 5)),
+                             (packet.rip_target, (data, 0, b'\xe8', 5.0)),
+                             (packet.fixed, (data, 5.0, '9090')),
+                             (packet.fixed, (data, 5, HexStr('9090'))),
+                             (packet.direct_branches, (bytearray(data), 0x100)),
+                             (packet.direct_branches, (data, float(0x100)))):
+                with self.assertRaises(ValueError):
+                    fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
