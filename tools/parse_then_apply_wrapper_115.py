@@ -40,6 +40,21 @@ def _byte(value, name):
 MASK64 = (1 << 64) - 1
 
 
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    for key in value:
+        if type(key) is not str:
+            raise ValueError("%s keys must be exact strings" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s must be an exact string" % name)
+    return value
+
+
 def _is_null_pointer(value):
     """A pointer qword is null as None, 0, or 2**64 wrapping to 0;
     opaque non-integer tokens stay live."""
@@ -96,18 +111,30 @@ def apply_loop(parsed, type_info, options_base_first_byte, arg5, overflow):
     applied before a failure stay applied; the loop stops at the first
     failure.
     """
+    # Exact shapes only: a dict subclass lying through items()/get()
+    # or a str subclass aliasing through __hash__/__eq__ could spell
+    # an entry, a type record or a verification-4 skip the map does
+    # not hold, and a float 4.0 spelled the skip by equality.
+    _exact_dict(parsed, "parsed map")
     applied = {}
     for key, value in parsed.items():
+        _exact_str(key, "option key")
+        _exact_dict(type_info, "type info")
         record = type_info.get(key)
         if record is not None:
-            if record.get("verification", 0) == VERIFICATION_SKIP:
+            _exact_dict(record, "type record")
+            verification = record.get("verification", 0)
+            if type(verification) is not int:
+                raise ValueError("verification must be an exact integer")
+            if verification == VERIFICATION_SKIP:
                 continue
             if _is_null_pointer(arg5):
                 return _not_found(NOT_FOUND_OPTION, key), applied, overflow
-            applied[key] = value
+            applied[key] = _exact_str(value, "option value")
             continue
         if overflow is not None:
-            overflow[key] = value
+            _exact_dict(overflow, "overflow map")
+            overflow[key] = _exact_str(value, "option value")
             continue
         if _byte(options_base_first_byte,
                  "options base first byte") != 0:

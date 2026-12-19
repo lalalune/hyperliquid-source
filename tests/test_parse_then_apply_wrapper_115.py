@@ -204,3 +204,42 @@ def test_not_found_status_omits_separator_for_empty_second_slice():
                              ({"": {"verification": 0}}, "Could not find option")):
         st, applied, _ = apply_loop({"": "value"}, records, 0, 0, None)
         assert st.code == NOT_FOUND and st.message == message and applied == {}
+
+
+def test_apply_loop_exact_shapes_refuse():
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError")
+
+    class LyingDict(dict):
+        def get(self, key, default=None):
+            return {"verification": 4}
+
+    class KeyStr(str):
+        pass
+
+    # A float 4.0 spelled the verification-4 skip by equality.
+    refuses(lambda: apply_loop(
+        {"max_open_files": "1"},
+        {"max_open_files": {"verification": 4.0}}, 0, "ctx", None))
+    refuses(lambda: apply_loop(
+        {"max_open_files": "1"}, LyingDict(TYPE_INFO), 0, "ctx", None))
+    refuses(lambda: apply_loop(
+        LyingDict({"max_open_files": "1"}), TYPE_INFO, 0, "ctx", None))
+    refuses(lambda: apply_loop(
+        {KeyStr("max_open_files"): "1"}, TYPE_INFO, 0, "ctx", None))
+    refuses(lambda: apply_loop(
+        {"max_open_files": 1}, TYPE_INFO, 0, "ctx", None))
+    overflow = LyingDict()
+    refuses(lambda: apply_loop(
+        {"custom_opt": "zzz"}, TYPE_INFO, 0, "ctx", overflow))
+    assert dict(overflow) == {}
+    # Unread shapes stay unread: empty map, verification-4 value.
+    st, applied, _ = apply_loop({}, "junk", 0, None, None)
+    assert st.ok and applied == {}
+    st, applied, _ = apply_loop(
+        {"rate_limiter": 123}, TYPE_INFO, 0, None, None)
+    assert st.ok and applied == {}
