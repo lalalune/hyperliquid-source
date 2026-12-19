@@ -75,7 +75,7 @@ pub struct PerpExecution {
 }
 
 impl Exchange {
-    fn perp_order_meta(&self, asset: PerpAsset) -> Result<&node115_assets::PerpMeta, OrderError> {
+    pub(crate) fn perp_order_meta(&self, asset: PerpAsset) -> Result<&node115_assets::PerpMeta, OrderError> {
         let pdi = dex_registry::registry::Pdi(asset.pdi().0 as usize);
         self.dex_registry
             .get(pdi)
@@ -141,13 +141,19 @@ impl Exchange {
         mut report: impl FnMut(RestOverflow),
     ) -> Result<(), OrderError> {
         for (removed, tif, unspecified) in rows {
-            statuses.push(PerpOrderStatus::removed(
+            let mut status = PerpOrderStatus::removed(
                 self.perp_order_meta(removed.asset)?,
                 &removed,
                 tif,
                 unspecified,
                 time,
-            )?);
+            )?;
+            // An activated trigger order keeps its description.
+            let key = (removed.asset, removed.order.oid);
+            if let Some(description) = self.open_orders.perp_triggered.remove(&key) {
+                status.description = description;
+            }
+            statuses.push(status);
             self.release_removed_perp_rest(&removed, true, &mut report)?;
             accounts.publish(self, removed.asset, removed.order.user)?;
             removals.push(removed);
@@ -162,169 +168,22 @@ impl Exchange {
         &mut self,
         request: &PlacementRequest<'_, PerpAsset>,
         inputs: PerpPretrade<'_>,
-        execution: PerpExecutionContext<'_, impl crate::perp_retry::MatchAccounts>,
+        mut execution: PerpExecutionContext<'_, impl crate::perp_retry::MatchAccounts>,
         sink: &mut impl OverflowSink,
         mut report: impl FnMut(RestOverflow),
     ) -> Result<PerpInsertion<PerpExecution>, OrderError> {
         let mut unlinked = None;
         let mut result = self.with_perp_entry(request, inputs, |ex, entry| {
-            let order = entry.pending.order;
-            let mut sweep = if order.crosses {
-                ex.sweep_perp_levels(
-                    entry.clone(),
-                    SweepContext {
-                        order: inputs.context,
-                        accounts: execution.accounts,
-                        mode: execution.mode,
-                        maker_builders: execution.maker_builders,
-                        taker_builder: request.builder,
-                    },
-                    sink,
-                )?
-            } else {
-                PerpSweep {
-                    progress: PerpMatchProgress {
-                        remaining: Sz(order.lots),
-                        ..Default::default()
-                    },
-                    fills: vec![],
-                    rest: true,
-                }
-            };
-            let finalized = if order.crosses {
-                ex.remove_perp_makers_at(order.asset, &sweep.progress, order.timestamp, sink)?
-            } else {
-                vec![]
-            };
-            let mut removals = Vec::with_capacity(finalized.len());
-            let mut statuses = Vec::new();
-            ex.finalize_perp_removals(
-                finalized,
-                inputs.context.now,
-                &mut removals,
-                &mut statuses,
-                execution.accounts,
-                &mut report,
-            )?;
-            let disposition = match ex.finish_perp_remainder(
-                entry.clone(),
-                (&sweep).into(),
+            ex.run_perp_entry(
+                entry,
+                request.order.lots,
+                request.builder,
                 inputs.context,
-                |ex, candidate| ex.perp_trade_limits(TradeRequest::resting(candidate)),
+                &mut execution,
                 sink,
                 &mut report,
-            ) {
-                Ok(disposition) => disposition,
-                Err(error) => {
-                    unlinked = Some((removals, statuses));
-                    return Err(error);
-                }
-            };
-            let unspecified = request.order.lots == 0;
-            match &disposition {
-                PerpDisposition::Resting(_) => {
-                    sweep
-                        .progress
-                        .users
-                        .record_rest(order.user, order.reduce_only);
-                    if unspecified {
-                        ex.perp_books
-                            .get_mut(&order.asset)
-                            .and_then(|book| book.mark_size_unspecified(entry.pending.oid))
-                            .ok_or(OrderError::InvalidLayout)?;
-                    }
-                }
-                PerpDisposition::Closed { unfilled } => {
-                    let mut original = entry.pending.as_book_request();
-                    original.sz = Sz(entry.requested_lots);
-                    statuses.push(PerpOrderStatus::describe(
-                        ex.perp_order_meta(order.asset)?,
-                        order.asset,
-                        &original,
-                        *unfilled,
-                        unspecified,
-                        inputs.context.now,
-                        1,
-                    )?);
-                }
-            }
-            let mut reduce_changes = vec![];
-            for &user in &sweep.progress.users.affected {
-                let pdi = dex_registry::registry::Pdi(order.asset.pdi().0 as usize);
-                let position = ex
-                    .dex_registry
-                    .get(pdi)
-                    .map_err(|_| OrderError::InvalidLayout)?
-                    .clearinghouse
-                    .funding
-                    .accounts
-                    .get(&user)
-                    .and_then(|a| a.positions.get(&order.asset.0))
-                    .map_or(0, |p| p.size);
-                let book = ex
-                    .perp_books
-                    .get_mut(&order.asset)
-                    .ok_or(OrderError::InvalidLayout)?;
-                let mut pass = PerpMatchProgress::reconcile_reductions(
-                    book,
-                    order.asset,
-                    user,
-                    position,
-                    sink,
-                )?;
-                reduce_changes.append(&mut pass.changes);
-                if !pass.cancellations.is_empty() {
-                    let rows =
-                        ex.remove_perp_makers_at(order.asset, &pass, order.timestamp, sink)?;
-                    ex.finalize_perp_removals(
-                        rows,
-                        inputs.context.now,
-                        &mut removals,
-                        &mut statuses,
-                        execution.accounts,
-                        &mut report,
-                    )?;
-                }
-            }
-            let pdi = dex_registry::registry::Pdi(order.asset.pdi().0 as usize);
-            let accounts = &ex
-                .dex_registry
-                .get(pdi)
-                .map_err(|_| OrderError::InvalidLayout)?
-                .clearinghouse
-                .funding
-                .accounts;
-            let stored_removals = ex.open_orders.reconcile_stored_orders(
-                order.asset,
-                &sweep.progress.users.closed_or_flipped,
-                None,
-                |user| {
-                    accounts
-                        .get(&user)
-                        .and_then(|a| a.positions.get(&order.asset.0))
-                        .map_or(0, |p| p.size)
-                },
-            )?;
-            let stored_statuses = stored_removals
-                .iter()
-                .map(|row| {
-                    row.describe(
-                        ex.perp_order_meta(order.asset)?,
-                        order.asset,
-                        inputs.context.now,
-                    )
-                })
-                .collect::<Result<_, _>>()?;
-            Ok(PerpExecution {
-                stored_statuses,
-                stored_removals,
-                reduce_changes,
-                entry,
-                sweep,
-                removals,
-                disposition,
-                statuses,
-            })
+                &mut unlinked,
+            )
         });
         if let (
             Ok(PerpInsertion::Rejected {
@@ -336,5 +195,182 @@ impl Exchange {
             (*removals, *statuses) = rows;
         }
         result
+    }
+
+    /// Match an admitted entry, finalize removed makers, rest or close the
+    /// remainder, then reconcile reduce-only and stored orders. `lots` is
+    /// the size of the original request (zero for an unspecified size).
+    /// When the remainder is refused, the removals already made are left in
+    /// `unlinked`.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn run_perp_entry(
+        &mut self,
+        entry: PerpMatchEntry,
+        lots: u64,
+        builder: Option<&Builder>,
+        context: &OrderContext,
+        execution: &mut PerpExecutionContext<'_, impl crate::perp_retry::MatchAccounts>,
+        sink: &mut impl OverflowSink,
+        mut report: impl FnMut(RestOverflow),
+        unlinked: &mut Option<(Vec<PerpRemoval>, Vec<PerpOrderStatus>)>,
+    ) -> Result<PerpExecution, OrderError> {
+        let ex = self;
+        let order = entry.pending.order;
+        let mut sweep = if order.crosses {
+            ex.sweep_perp_levels(
+                entry.clone(),
+                SweepContext {
+                    order: context,
+                    accounts: &mut *execution.accounts,
+                    mode: execution.mode,
+                    maker_builders: execution.maker_builders,
+                    taker_builder: builder,
+                },
+                sink,
+            )?
+        } else {
+            PerpSweep {
+                progress: PerpMatchProgress {
+                    remaining: Sz(order.lots),
+                    ..Default::default()
+                },
+                fills: vec![],
+                rest: true,
+            }
+        };
+        let finalized = if order.crosses {
+            ex.remove_perp_makers_at(order.asset, &sweep.progress, order.timestamp, sink)?
+        } else {
+            vec![]
+        };
+        let mut removals = Vec::with_capacity(finalized.len());
+        let mut statuses = Vec::new();
+        ex.finalize_perp_removals(
+            finalized,
+            context.now,
+            &mut removals,
+            &mut statuses,
+            &mut *execution.accounts,
+            &mut report,
+        )?;
+        let disposition = match ex.finish_perp_remainder(
+            entry.clone(),
+            (&sweep).into(),
+            context,
+            |ex, candidate| ex.perp_trade_limits(TradeRequest::resting(candidate)),
+            sink,
+            &mut report,
+        ) {
+            Ok(disposition) => disposition,
+            Err(error) => {
+                *unlinked = Some((removals, statuses));
+                return Err(error);
+            }
+        };
+        let unspecified = lots == 0;
+        match &disposition {
+            PerpDisposition::Resting(_) => {
+                sweep
+                    .progress
+                    .users
+                    .record_rest(order.user, order.reduce_only);
+                if unspecified {
+                    ex.perp_books
+                        .get_mut(&order.asset)
+                        .and_then(|book| book.mark_size_unspecified(entry.pending.oid))
+                        .ok_or(OrderError::InvalidLayout)?;
+                }
+            }
+            PerpDisposition::Closed { unfilled } => {
+                let mut original = entry.pending.as_book_request();
+                original.sz = Sz(entry.requested_lots);
+                statuses.push(PerpOrderStatus::describe(
+                    ex.perp_order_meta(order.asset)?,
+                    order.asset,
+                    &original,
+                    *unfilled,
+                    unspecified,
+                    context.now,
+                    1,
+                )?);
+            }
+        }
+        let mut reduce_changes = vec![];
+        for &user in &sweep.progress.users.affected {
+            let pdi = dex_registry::registry::Pdi(order.asset.pdi().0 as usize);
+            let position = ex
+                .dex_registry
+                .get(pdi)
+                .map_err(|_| OrderError::InvalidLayout)?
+                .clearinghouse
+                .funding
+                .accounts
+                .get(&user)
+                .and_then(|a| a.positions.get(&order.asset.0))
+                .map_or(0, |p| p.size);
+            let book = ex
+                .perp_books
+                .get_mut(&order.asset)
+                .ok_or(OrderError::InvalidLayout)?;
+            let mut pass = PerpMatchProgress::reconcile_reductions(
+                book,
+                order.asset,
+                user,
+                position,
+                sink,
+            )?;
+            reduce_changes.append(&mut pass.changes);
+            if !pass.cancellations.is_empty() {
+                let rows =
+                    ex.remove_perp_makers_at(order.asset, &pass, order.timestamp, sink)?;
+                ex.finalize_perp_removals(
+                    rows,
+                    context.now,
+                    &mut removals,
+                    &mut statuses,
+                    &mut *execution.accounts,
+                    &mut report,
+                )?;
+            }
+        }
+        let pdi = dex_registry::registry::Pdi(order.asset.pdi().0 as usize);
+        let accounts = &ex
+            .dex_registry
+            .get(pdi)
+            .map_err(|_| OrderError::InvalidLayout)?
+            .clearinghouse
+            .funding
+            .accounts;
+        let stored_removals = ex.open_orders.reconcile_stored_orders(
+            order.asset,
+            &sweep.progress.users.closed_or_flipped,
+            None,
+            |user| {
+                accounts
+                    .get(&user)
+                    .and_then(|a| a.positions.get(&order.asset.0))
+                    .map_or(0, |p| p.size)
+            },
+        )?;
+        let stored_statuses = stored_removals
+            .iter()
+            .map(|row| {
+                row.describe(
+                    ex.perp_order_meta(order.asset)?,
+                    order.asset,
+                    context.now,
+                )
+            })
+            .collect::<Result<_, _>>()?;
+        Ok(PerpExecution {
+            stored_statuses,
+            stored_removals,
+            reduce_changes,
+            entry,
+            sweep,
+            removals,
+            disposition,
+            statuses,
+        })
     }
 }

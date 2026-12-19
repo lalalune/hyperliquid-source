@@ -32,6 +32,7 @@ pub mod oracle_refresh;
 pub mod orchestrator;
 pub mod outcome;
 pub mod outcome_orders;
+pub mod perp_activation;
 pub mod perp_append;
 pub mod perp_caps;
 pub mod perp_distribution;

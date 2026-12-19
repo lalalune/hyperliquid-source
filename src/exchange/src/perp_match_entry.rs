@@ -25,6 +25,9 @@ pub struct OpenOrderState {
     /// Secondary order maps, including pending triggers, at user +0x20.
     pub perp_stored: BTreeMap<(PerpAsset, Address), crate::perp_trigger_cleanup::PerpUserOrders>,
     pub volumes: Volumes,
+    /// Activated trigger orders still resting, with their description
+    /// (RE-006-i3915-trigger-activation). Their closing status carries it.
+    pub perp_triggered: BTreeMap<(PerpAsset, u64), node115_orderbook::OrderDescription>,
 }
 
 impl OpenOrderState {
