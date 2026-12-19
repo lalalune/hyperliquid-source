@@ -343,6 +343,7 @@ def module_code(root, components, coverage):
 
     The scope is every registered first-party window plus every function in the
     module's inventory packet that is not registered to a library or another module.
+    An inventory whose records.json names packets in replaces_scope_of hides those packets.
     """
     code = {c['id']: {} for c in components}
     registered = set()
@@ -351,9 +352,17 @@ def module_code(root, components, coverage):
             registered.add(w['start'])
             if 'dependency' not in w:
                 code[w['component']][w['start']] = (w['bytes'], w['relocation_qualified'])
-    for path in sorted((root / 'research/work-items').glob('*-inventory/inventory.tsv')):
+    paths = sorted((root / 'research/work-items').glob('*-inventory/inventory.tsv'))
+    replaced = set()
+    for path in paths:
+        records = path.parent / 'records.json'
+        if INVENTORY_PACKET.fullmatch(path.parent.name) and records.is_file():
+            data = json.loads(records.read_text(encoding='utf-8'))
+            if isinstance(data, dict):
+                replaced.update(data.get('replaces_scope_of', []))
+    for path in paths:
         packet = INVENTORY_PACKET.fullmatch(path.parent.name)
-        if not packet or packet[1] not in code:
+        if not packet or packet[1] not in code or path.parent.name in replaced:
             continue
         with path.open(encoding='utf-8', newline='') as stream:
             for row in csv.DictReader(stream, delimiter='\t', quoting=csv.QUOTE_NONE):

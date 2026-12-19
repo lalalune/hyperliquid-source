@@ -1,0 +1,86 @@
+$ git rev-parse --short HEAD
+966087f045
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/inventory.py --write
+{
+ "functions": 8234,
+ "bytes": 9488546,
+ "counted_functions": 6530,
+ "counted_bytes": 5275123,
+ "classes": {
+  "base-location": [
+   117,
+   244064
+  ],
+  "lead-callers-first-party": [
+   235,
+   172519
+  ],
+  "lead-elsewhere": [
+   47,
+   138476
+  ],
+  "lead-inlined-location": [
+   1,
+   871
+  ],
+  "lead-inventory": [
+   216,
+   289138
+  ],
+  "lead-type-unsettled": [
+   23,
+   81759
+  ],
+  "owner-elsewhere": [
+   80,
+   662578
+  ],
+  "proved-own-type": [
+   8,
+   18605
+  ],
+  "registered": [
+   5930,
+   4468167
+  ],
+  "registered_elsewhere": [
+   1570,
+   3401890
+  ],
+  "unknown": [
+   7,
+   10479
+  ]
+ },
+ "replaces_scope_of": [
+  "RE-001-node115-foundation-mapped-inventory"
+ ]
+}
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/inventory.py --self-test
+check ok: {"functions": 8234, "bytes": 9488546, "counted_functions": 6530, "counted_bytes": 5275123, "replaces_scope_of": ["RE-001-node115-foundation-mapped-inventory"]}
+self-test ok: 2 negative controls fail as expected
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/inventory.py --live
+0 of 8234 rows changed registration since the snapshot 
+$ catalogue.module_code foundation scope, mapped inventory vs this inventory (registry at HEAD)
+before (mapped inventory): 6507 functions, 5894486 bytes, 4515949 matched bytes, 76.6%
+after (owned inventory): 6630 functions, 5326224 bytes, 4515949 matched bytes, 84.8%
+left scope: 134 functions, 811533 bytes
+joined scope: 257 functions, 243271 bytes
+$ counted unregistered rows also listed in inventory.tsv of other packets (python, csv join on start_va)
+unregistered counted rows: 600
+RE-002-node115-alloc-reference-inventory 105 77003
+RE-012-node115-node-runtime-function-inventory 22 19032
+RE-012-node115-node-runtime-mapped-inventory 15 26776
+RE-008-node115-consensus-mapped-inventory 10 12617
+RE-006-i3915-orderbook-ownership-inventory 7 15741
+RE-010-node115-exchange-mapped-inventory 6 15438
+RE-011-i3922-evm-rpc-owned-inventory 6 4980
+RE-007-node115-risk-function-inventory 5 22577
+RE-007-node115-risk-mapped-inventory 4 17105
+RE-011-node115-bridge-mapped-inventory 4 4579
+RE-006-node115-orderbook-mapped-inventory 3 6545
+RE-004-node115-assets-mapped-inventory 2 4114
+RE-008-node115-staking-mapped-inventory 2 10447
+RE-015-node115-info-api-mapped-inventory 2 5085
+RE-008-node115-consensus-owned-inventory 1 10812
+RE-009-node115-abci-mapped-inventory 1 2364
