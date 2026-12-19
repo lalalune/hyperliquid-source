@@ -146,7 +146,21 @@ TEMPLATE = {0x446a6c: 'invalid value: ', 0x446a7d: ', expected '}
 M_DEFAULT = 0x14
 
 
+def _exact_int(value, name, lo, hi):
+    # Native addresses/indices are exact integers in range: bool, float
+    # and int-subclass spellings must not alias a different field.
+    if type(value) is not int or not lo <= value <= hi:
+        raise ValueError(f'{name} must be an exact integer in [{lo:#x}, {hi:#x}]')
+    return value
+
+
 def read_va(data, va, size):
+    if type(data) is not bytes:
+        raise ValueError('read_va requires exact bytes data')
+    va = _exact_int(va, 'va', 0, (1 << 64) - 1)
+    size = _exact_int(size, 'size', 0, 1 << 64)
+    if va + size > 1 << 64:
+        raise ValueError('read crosses the 64-bit address space')
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -156,12 +170,17 @@ def read_va(data, va, size):
 
 
 def rel_target(data, va, length):
+    va = _exact_int(va, 'va', 0, (1 << 64) - 1)
+    if type(length) is not int or length not in (2, 5, 6, 7):
+        raise ValueError('length must be an exact branch/lea length (2, 5, 6 or 7)')
     width = 1 if length == 2 else 4
     fmt = '<b' if width == 1 else '<i'
     return va + length + struct.unpack(fmt, read_va(data, va + length - width, width))[0]
 
 
 def table(data, base, i):
+    base = _exact_int(base, 'table base', 0, (1 << 64) - 1)
+    i = _exact_int(i, 'marker index', 0, 0x20)
     return base + struct.unpack('<i', read_va(data, base + 4 * i, 4))[0]
 
 
@@ -293,6 +312,8 @@ def decoder(data):
 
 
 def bind(data):
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     pin_check(data)
     zero = zero_rejected(data)
     return {
@@ -318,6 +339,8 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
