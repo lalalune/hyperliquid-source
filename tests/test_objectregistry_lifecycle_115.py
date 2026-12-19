@@ -290,3 +290,58 @@ def test_globals():
     assert m.TTL_CREATOR == 0x6208290
     assert m.PACKED_COUNTS == 0x459B20
     assert m.SELECTOR == 0x64ED290
+
+import unittest
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        _cb = m.ControlBlock(m.CONTROL_BLOCK_VTABLE, use=2, weak=1)
+        self.assertIs(_cb.get_deleter(m.MAKE_SHARED_TAG), _cb)
+        self.assertIsNone(_cb.get_deleter('*x'))
+        _reg = m.ObjectRegistry()
+        self.assertEqual(_reg.add_library('', lambda lib, name: None), -1)
+        self.assertEqual(_reg.add_library('MockEnv', lambda lib, name: None), 0)
+        _node = _reg.map.insert('MockEnv', m.WeakPtr(object(), m.ControlBlock(0)))
+        self.assertEqual(_reg.map.count, 1)
+        _events = []
+        _reg.map.destroy(_events)
+        self.assertIn('delete node MockEnv', _events)
+        _built = m.construct(m.default_library(), [])
+        self.assertEqual(_built.names, [])
+        self.assertEqual(len(_built.libraries.items), 1)
+        for fn, args in ((m.ControlBlock, (Va(0),)),
+                         (m.ControlBlock, (True,)),
+                         (lambda: m.ControlBlock(0, use=Va(1)), ()),
+                         (lambda: m.ControlBlock(0, weak=True), ()),
+                         (_cb._update, (Va(1),)),
+                         (_cb._update, (True,)),
+                         (_cb.get_deleter, (Text(m.MAKE_SHARED_TAG),)),
+                         (m.MapNode, (Text('k'), None)),
+                         (_reg.map.insert, (Text('k'), None)),
+                         (m.ObjectLibrary, (Text('x'),)),
+                         (_reg.add_library, (Text('x'), lambda lib, name: None)),
+                         (m.construct, (m.default_library(), Got([]))),
+                         (_node.destroy, (Keys([]),)),
+                         (_reg.map.destroy, (Keys([]),)),
+                         (_reg.libraries.destroy, (Keys([]),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
+if __name__ == '__main__':
+    unittest.main()
