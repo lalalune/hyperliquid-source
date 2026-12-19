@@ -37,4 +37,5 @@ pub fn run(b: &[u8]) {
     use_it::<book::Level<book::PerpMarket>>(b);
     use_it::<votes::OutcomeDeployOperation>(b);
     use_it::<exch::ExchangeCounters>(b);
+    abci::run(b);
 }

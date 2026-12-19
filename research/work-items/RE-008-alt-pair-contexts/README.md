@@ -32,6 +32,7 @@ state decoder. The `BTreeSet<AbstractionKind>` body matches at two, 0x1aea270 an
 | 0x1bfd160 | 9,458 | record `ExchangeCounters` | field matcher 0x2ba8420, `AbstractionCounters` reader 0x1921060 |
 | 0x1a90990 | 5,932 | record `OpenOrderTracker` | "struct OpenOrderTracker with 1 element", field name `user_to_data` compared byte by byte, map reader 0x1b65690 |
 | 0x1b486b0 | 11,857 | record `SettleOutcomeArgs` | called by the `OutcomeDeployOperation` variant visitor 0x2884690 at +0x1d3; names `details`, `nameAndDescription` |
+| 0x1b44f30 | 5,239 | record `AbciStateDe` | "struct AbciStateDe with 1 element", field name `exchange` compared as one 8-byte word; called by 0x26a3610, 0x422e410 and the ABCI state decoding thread body 0x4d99190 (copies 0x3266520, 0x4bacee0) |
 
 * `Delegations.validator_to_state` is keyed by `CValidator`, not by `User` as in
   the earlier harnesses: 0x1b03a10 passes the ten-byte name `CValidator`.
@@ -60,6 +61,15 @@ state decoder. The `BTreeSet<AbstractionKind>` body matches at two, 0x1aea270 an
   two register copies at +0x1347 come out in the other order. The three copies
   (0x1b486b0, 0x33b4fe0, 0x4a4c0b0) were registered first by
   RE-008-alt-state-type-decoders, so this packet does not count them.
+* `AbciStateDe` is `{ exchange: Box<Exchange> }`. Its reader calls the
+  exchange reader 0x199ce60 (22,950 bytes) with `allow_bytes` false, tests the
+  result tag as a 32-bit word against 2, copies 0x27a8 bytes and boxes them
+  with alignment 8. `Exchange` here is a stand-in with only that size, a
+  four-byte niche at offset 0 and drop glue that stays out of line, is called
+  directly and may unwind (#115 calls drop glue at 0x18802e0 and 0x2c881e0).
+  A non-generic `Drop::drop` gives the same instructions but calls it through
+  the GOT (three 6-byte calls); drop glue that cannot unwind changes the
+  cleanup blocks. The real exchange fields are not modelled.
 * `OpenOrderTracker` has a single field `user_to_data` without a short name.
 * The compared objects come from the full harness. With only these roots
   (feature `only-pairs`) `Time::deserialize` has few callers and is inlined,
@@ -73,10 +83,11 @@ state decoder. The `BTreeSet<AbstractionKind>` body matches at two, 0x1aea270 an
 | vendored-crates | 33 | 97,293 | 92,369 |
 | exchange | 6 | 55,959 | 53,871 |
 | orderbook | 3 | 17,796 | 16,883 |
+| abci | 3 | 15,717 | 14,681 |
 | rust-alloc | 9 | 4,652 | 4,360 |
 | foundation | 2 | 1,718 | 1,624 |
 | rust-core | 2 | 786 | 750 |
-| Total | 55 | 178,204 | 169,857 |
+| Total | 58 | 193,921 | 184,538 |
 <!-- /table -->
 
 Only windows that were not registered before are counted; census.json
@@ -86,7 +97,9 @@ the `AbstractionCounters` reader (0x1921060, 0x333eef0, 0x4b813b0) and other
 `Date` rows (0x195b020, 0x32bcba0, 0x4ac6740; 0x1a13720, 0x1bd5ae0, 0x31f91f0,
 0x3224a30, 0x49cf0f0, 0x4a576b0). They were still uncompared on main, so they
 are registered here. [leave.py](leave.py) can drop windows by start address
-before registration; it was not used for this census.
+before registration; it was not used for this census. Main has since
+re-pointed the three `OpenOrderTracker` windows to RE-006-open-orders-1a90990,
+so the orderbook row is no longer credited to this packet.
 
 ## Inference and limits
 
