@@ -7,10 +7,10 @@
 - Target release and full SHA-256: Linux x86-64 node #115,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - Source commit / reference commit: origin/main at the time of landing (see PR)
-- Claim status: observation (instruction sequences, offsets, slots and
-  extents below); behavior test of the reconstruction (Rust). The names "hot"
-  and "cold" are inferred: hot is the address the withdrawal signatures
-  recover to, cold the other address of a row.
+- Claim status: observation (instruction sequences, offsets, slots,
+  extents and the field names `delegations`, `hot_user`, `cold_user` that
+  #115's own ValidatorState writer uses for the three offsets); behavior
+  test of the reconstruction (Rust).
 - Scope included: where the recorded set of an epoch comes from
   (`0x36c7b30`, its row layout and its stake sum `0x4351de0`); the order of
   the voter lookup, the recorded-set comparison and the epoch selection in
@@ -36,8 +36,16 @@ only: the node is not executed, no network, no private key, nothing signed.
 ## Evidence (observed in the pinned binary)
 
 Extents are complete FDEs found through `.eh_frame_hdr`; slot targets are the
-addends of `R_X86_64_RELATIVE` rows of `.rela.dyn`. `verify.py` checks 55
-instructions in 5 FDEs and rejects a one-byte change of each.
+addends of `R_X86_64_RELATIVE` rows of `.rela.dyn`. `verify.py` checks 68
+instructions in 6 FDEs and rejects a one-byte change of each (68/68).
+
+`0x276c9d0..0x276cc24`, the MessagePack writer of `ValidatorState` (the
+value of the 104-byte `validator_states` rows, packet
+`RE-008-i3928-staking-validator-rmp`), names the three fields of the 0x48-byte
+value: `"delegations"` (`0x5f62fd`, length 11, `0x276ca46`), `"hot_user"`
+(`0x459800`, length 8, `0x276cb4b`) written from `r14+0x20` (`0x276cb69`) and
+`"cold_user"` (`0x5f7167`, length 9, `0x276cb91`) written from `r14+0x34`
+(`0x276cbab`), both through the `"Address"` writer `0x2277b70`.
 
 `0x36c7b30..0x36c7f6d` (`l1/src/staking.rs:239`), the rows of an epoch.
 Without the epoch it stores `0x9b` (`0x36c7c0e`). For each validator value
@@ -48,8 +56,8 @@ and `[rdx+0x34..0x48)` (`0x36c7da6`, `0x36c7db2`), and calls `0x4351de0`
 (`rbx = rsp+0x100`, `0x36c7ec5`, `0x36c7ebd`) and value+0x34 at +0x1c
 (`0x36c7eda`, `0x36c7ecf`). It is inserted with `0x3901070` (`0x36c7ee4`).
 `0x36ca5b0`, the address-to-key lookup used for the voter, compares the
-signer with value+0x20 (packet `staking-snapshot-members-115`), so value+0x34
-is the second address: the cold address.
+signer with value+0x20, `hot_user` (packet `staking-snapshot-members-115`);
+value+0x34 is `cold_user`.
 
 `0x4351de0..0x4351f56`, the stake: over 0x20-byte rows it adds the u64 at
 +0x18 and on carry takes `-1` (`0x4351e40`/`0x4351e47`/`0x4351e4b`, and the
@@ -129,10 +137,10 @@ signature quorum.
   snapshot row, and the power from the saturating sum of its stakes.
 - Arms 30 and 46 run through the node, and the joint sequence sign ->
   finalize -> epoch selection is tested with real signature recovery.
-- Not shown: what writes the stakes and cold addresses into the snapshot in
-  #115 (the node fills them only from its own ledger or from tests); the
+- Not shown: what writes `delegations`, `hot_user` and `cold_user` into
+  the active members in #115 (the node fills them only from its own ledger or from tests); the
   round `0x3688f90` that #115 opens after its first snapshot; byte identity.
 
-Next question: which #115 code writes value +0x34 of a snapshot row (the
-staking registration path, `RegisterValidator.cold_user`?), so the node can
-fill it from actions instead of from its ledger.
+Next question: which #115 code builds `cur_epoch_state` (the active
+members) from the staking state, so the node can fill `hot_user`,
+`cold_user` and `delegations` from actions instead of from its ledger.

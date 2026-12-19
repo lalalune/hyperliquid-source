@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Re-derive RE-011-i3917-bridge-validator-set-dispatch from the pinned #115 binary.
 
+0. 0x276c9d0, the MessagePack writer of ValidatorState, names the fields of
+   the 0x48-byte value: "delegations", "hot_user" at +0x20, "cold_user" at
+   +0x34 (each a 20-byte Address).
 1. 0x36c7b30 (the rows of an epoch, `l1/src/staking.rs:239`) builds each
    48-byte row from a snapshot value: the saturating stake sum 0x4351de0 at
    row +0, the 20 bytes at value +0x20 (signer) at row +8 and the 20 bytes at
@@ -32,10 +35,27 @@ BINARY = ROOT / 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
 # Function start -> FDE end.
-FDES = {0x36c7b30: 0x36c7f6d, 0x3dd9480: 0x3dd99d3, 0x4351de0: 0x4351f56, 0x44d69f0: 0x44d7210, 0x44d7f10: 0x44d83e2}
+FDES = {0x276c9d0: 0x276cc24, 0x36c7b30: 0x36c7f6d, 0x3dd9480: 0x3dd99d3, 0x4351de0: 0x4351f56, 0x44d69f0: 0x44d7210, 0x44d7f10: 0x44d83e2}
 
 # (address, mnemonic, operands); 'slot:X' means a call through a RELATIVE slot whose addend is X.
 CHECKS = {
+    # The MessagePack writer of ValidatorState (RE-008-i3928-staking-validator-rmp): the
+    # field names of the value at +0x00, +0x20 and +0x34.
+    0x276c9d0: [
+        (0x276ca46, 'lea', 'rip:0x5f62fd'),
+        (0x276ca4d, 'mov', 'edx, 0xb'),
+        (0x276cb4b, 'lea', 'rip:0x459800'),
+        (0x276cb52, 'mov', 'edx, 8'),
+        (0x276cb69, 'lea', 'r8, [r14 + 0x20]'),
+        (0x276cb6d, 'lea', 'rip:0x5ed201'),
+        (0x276cb7f, 'call', '0x2277b70'),
+        (0x276cb91, 'lea', 'rip:0x5f7167'),
+        (0x276cb98, 'mov', 'edx, 9'),
+        (0x276cbab, 'add', 'r14, 0x34'),
+        (0x276cbaf, 'lea', 'rip:0x5ed201'),
+        (0x276cbc1, 'mov', 'r8, r14'),
+        (0x276cbc4, 'call', '0x2277b70'),
+    ],
     0x36c7b30: [
         (0x36c7c0e, 'mov', 'word ptr [r12], 0x9b'),
         (0x36c7cfe, 'lea', 'rbx, [rsp + 0x100]'),
@@ -103,6 +123,9 @@ CHECKS = {
     ],
 }
 
+# Bytes at the targets of the lea rows above (lengths from the mov edx rows).
+STRINGS = {0x5f62fd: b'delegations', 0x459800: b'hot_user', 0x5f7167: b'cold_user', 0x5ed201: b'Address'}
+
 
 class Image:
     def __init__(self, data, rela=None):
@@ -162,7 +185,14 @@ def check(image, start):
         i = ins.get(at)
         if i is None:
             return f'{at:#x}: no instruction boundary'
-        if ops.startswith('slot:'):
+        if ops.startswith('rip:'):
+            if i.mnemonic != 'lea' or '[rip ' not in i.op_str:
+                return f'{at:#x}: {i.mnemonic} {i.op_str}'
+            sign = -1 if '[rip - ' in i.op_str else 1
+            target = at + i.size + sign * int(i.op_str.split('[rip ')[1][2:-1], 16)
+            if target != int(ops[4:], 16) or image.read(target, len(STRINGS[target])) != STRINGS[target]:
+                return f'{at:#x}: lea target {target:#x}'
+        elif ops.startswith('slot:'):
             if i.mnemonic != 'call' or not i.op_str.startswith('qword ptr [rip + '):
                 return f'{at:#x}: {i.mnemonic} {i.op_str}'
             slot = at + i.size + int(i.op_str[len('qword ptr [rip + '):-1], 16)
@@ -183,7 +213,8 @@ def main():
         if error:
             raise SystemExit(error)
     total = sum(len(rows) for rows in CHECKS.values())
-    print(f'{len(FDES)} FDEs, {total} instructions: rows of 0x36c7b30 are (sum 0x4351de0, value+0x20, value+0x34);')
+    print(f'{len(FDES)} FDEs, {total} instructions: ValidatorState is delegations +0x00, hot_user +0x20, cold_user +0x34;')
+    print('rows of 0x36c7b30 are (sum 0x4351de0 of the delegations, hot_user, cold_user);')
     print('0x44d69f0 and 0x44d7f10: voter at [history+0x58] first, then 0x36c7b30(proposed epoch), 0x37 on a difference;')
     print('0x44d7f10: no-op at epoch <= selected, [history+0x58] = proposed epoch after a quorum (0x44d80da)')
 
