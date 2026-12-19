@@ -1,0 +1,46 @@
+$ python3 research/work-items/RE-011-i3917-bridge-validator-set-vote-maps-rmp/verify.py
+oracle.tsv rows 122 sha256 6c9345cca4553a0e9c7850c5f0de5759fbb7dfd279b41dae132e7f7f1d7c0eae
+functions.tsv rows 87 sha256 d06260f05b813c6de550b23be60ad4388d431e4dfd915c9743c78c7f16f607db
+controls.tsv rows 19 sha256 ecc38bea518904acee954d27703a3545464ab60c95ffad2caacb00f8f8306d4b
+controls:
+0x4160af2	30->28	vss i iterator stride 0x30 -> 0x28	changed=0	stopped=54	of=114
+0x4160afe	08->10	vss UniqueKeyState read from row +0x10	changed=2	stopped=50	of=114
+0x3681284	01->00	vss qst test: tag 0 writes N	changed=60	stopped=0	of=114
+0x4170b3e	40->38	vss vts stride 0x40 -> 0x38	changed=0	stopped=54	of=114
+0x41966a2	30->28	vsf i iterator stride 0x30 -> 0x28	changed=0	stopped=48	of=114
+0x41966ae	08->10	vsf UniqueKeyState read from row +0x10	changed=2	stopped=44	of=114
+0x367ef14	01->00	vsf qst test: tag 0 writes N	changed=54	stopped=0	of=114
+0x416da3e	40->38	vsf vts stride 0x40 -> 0x38	changed=0	stopped=48	of=114
+-	-	vss outer node keys,parent,values (height 0, height 1)	differs,stops
+-	-	vss outer node keys,values,parent (height 0, height 1)	stops,stops
+-	-	vss outer node parent,keys,values (height 0, height 1)	equal,equal
+-	-	vss outer node parent,values,keys (height 0, height 1)	stops,stops
+-	-	vss outer node values,keys,parent (height 0, height 1)	stops,stops
+-	-	vss outer node values,parent,keys (height 0, height 1)	stops,stops
+-	-	vsf outer node keys,parent,values (height 0, height 1)	differs,stops
+-	-	vsf outer node keys,values,parent (height 0, height 1)	stops,stops
+-	-	vsf outer node parent,keys,values (height 0, height 1)	equal,equal
+-	-	vsf outer node parent,values,keys (height 0, height 1)	stops,stops
+-	-	vsf outer node values,keys,parent (height 0, height 1)	stops,stops
+-	-	vsf outer node values,parent,keys (height 0, height 1)	stops,stops
+ok
+$ cd src/bridge && cargo +1.95.0 test --offline --locked --test state_rmp_emulated
+test a_state_with_unmodelled_rows_is_refused ... ok
+test finished_rows_with_changed_values_differ ... ok
+test every_row_matches_interpreted_115_bytes ... ok
+test every_member_is_varied_by_some_row ... ok
+test controls_are_told_apart_by_the_oracle ... ok
+test withdrawal_finalized_vote_rows_match_interpreted_115_bytes ... ok
+test withdrawal_signature_controls_are_told_apart ... ok
+test validator_set_vote_map_controls_are_told_apart ... ok
+test validator_set_vote_map_rows_match_interpreted_115_bytes ... ok
+test withdrawal_signature_rows_match_interpreted_115_bytes ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+$ python3 work/vs_mut.py   # each mutation applied to src/bridge/src/state_rmp.rs, then restored
+mutation epoch written as a string                exit=101 failed: validator_set_vote_map_rows_match_interpreted_115_bytes
+mutation qst always N in the vss join             exit=101 failed: validator_set_vote_map_rows_match_interpreted_115_bytes
+mutation qst always N in the vsf join             exit=101 failed: validator_set_vote_map_rows_match_interpreted_115_bytes
+mutation vss vts row kept without signatures      exit=101 failed: validator_set_vote_map_rows_match_interpreted_115_bytes
+mutation vsf voters in reverse order              exit=101 failed: validator_set_vote_map_rows_match_interpreted_115_bytes
+mutation unit written as an empty array           exit=101 failed: withdrawal_finalized_vote_rows_match_interpreted_115_bytes, validator_set_vote_map_rows_match_interpreted_115_bytes
+mutation vs maps written empty                    exit=101 failed: validator_set_vote_map_rows_match_interpreted_115_bytes

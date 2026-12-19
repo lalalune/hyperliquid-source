@@ -12,19 +12,23 @@
 //! (one vote per request, with signatures) are also built as crate state and encoded whole.
 //!
 //! The third table (`RE-011-i3917-bridge-withdrawal-finalized-votes-rmp`) does the same for the
-//! vote map of `withdrawal_finalized_votes`.
+//! vote map of `withdrawal_finalized_votes`, and the fourth
+//! (`RE-011-i3917-bridge-validator-set-vote-maps-rmp`) for the vote maps of
+//! `validator_set_signatures` and `validator_set_finalized_votes` (u64 epochs).
 
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use bridge::dvs::DvsValue;
 use bridge::small_map::SmallMap;
 use bridge::state_rmp::{
-    encode_bridge2_msgpack, encode_request_vote_map, encode_withdrawal_signature_map, withdrawal_finalized_vote_rows,
-    withdrawal_signature_rows, FinalizedVoteState, StateR, WithdrawalSignatureState, WithdrawalVote,
+    encode_bridge2_msgpack, encode_request_vote_map, encode_vote_map, encode_withdrawal_signature_map,
+    validator_set_finalized_vote_rows, validator_set_signature_rows, withdrawal_finalized_vote_rows,
+    withdrawal_signature_rows, FinalizedVoteState, StateR, ValidatorSetSignatureState, ValidatorSetVoteState,
+    WithdrawalSignatureState, WithdrawalVote,
 };
 use bridge::{
-    Bridge2State, BridgeRequest, BridgeRequestKey, BridgeTime, DepositVotePayload, EthEventId, EthEventKey,
-    FinishedDeposit, Node115BridgeEvent, PendingWithdrawal,
+    Bridge2State, BridgeRequest, BridgeRequestKey, BridgeTime, DepositVotePayload, EpochVotes, EthEventId,
+    EthEventKey, FinishedDeposit, Node115BridgeEvent, PendingWithdrawal, SignatureRound,
 };
 use global_constants::ChainName;
 
@@ -33,6 +37,8 @@ const SIGNATURES: &str =
     include_str!("../../../research/work-items/RE-011-i3917-bridge-withdrawal-signatures-rmp/oracle.tsv");
 const FINALIZED: &str =
     include_str!("../../../research/work-items/RE-011-i3917-bridge-withdrawal-finalized-votes-rmp/oracle.tsv");
+const VALIDATOR_SET: &str =
+    include_str!("../../../research/work-items/RE-011-i3917-bridge-validator-set-vote-maps-rmp/oracle.tsv");
 
 const EVENTS: [Node115BridgeEvent; 6] = [
     Node115BridgeEvent::Deposit,
@@ -219,8 +225,14 @@ fn finished_rows_with_changed_values_differ() {
 fn a_state_with_unmodelled_rows_is_refused() {
     let mut s = Bridge2State::new(ChainName::Mainnet, [0; 20]);
     assert!(encode_bridge2_msgpack(&s, true).is_some());
-    s.validator_set_finalized_votes.insert(3, Default::default());
+    let id = rows().into_iter().find_map(|r| r.state.finished_deposits_data.keys().next().cloned()).unwrap();
+    s.eth_id_to_deposit_votes.entries.insert(id, Default::default());
     assert_eq!(encode_bridge2_msgpack(&s, true), None);
+    // The validator-set vote maps are written.
+    let mut s = Bridge2State::new(ChainName::Mainnet, [0; 20]);
+    s.validator_set_finalized_votes.insert(3, Default::default());
+    s.validator_set_signatures.insert(3, Default::default());
+    assert!(encode_bridge2_msgpack(&s, true).is_some());
     // A signature row without its pending withdrawal, and the reverse, are refused too.
     let key = BridgeRequestKey { address: [7; 20], word: 9 };
     let mut s = Bridge2State::new(ChainName::Mainnet, [0; 20]);
@@ -512,4 +524,166 @@ fn withdrawal_signature_controls_are_told_apart() {
     let mut changed = row.rows.clone();
     changed[0].1.qst = None;
     assert_ne!(encode(&changed, true), encode(&row.rows, true));
+}
+
+/// One row of the validator-set table: which map, the mode, the `full` base, the #115 rows and the
+/// bytes. `values` of a row is `None` without a `vts` row.
+struct ValidatorSetRow {
+    name: String,
+    signatures: bool,
+    named: bool,
+    full: bool,
+    rows: Vec<(u64, bool, Option<Vec<([u8; 32], Option<[u8; 65]>)>>)>,
+    msgpack: Vec<u8>,
+}
+
+fn validator_set_rows() -> Vec<ValidatorSetRow> {
+    VALIDATOR_SET
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .map(|line| {
+            let f: Vec<&str> = line.split('\t').collect();
+            assert_eq!(f.len(), 7, "{line}");
+            let signatures = f[0].starts_with("vss-");
+            assert!(signatures || f[0].starts_with("vsf-"), "{line}");
+            let rows = if f[4] == "-" {
+                Vec::new()
+            } else {
+                f[4].split(';')
+                    .map(|cell| {
+                        let c: Vec<&str> = cell.split('|').collect();
+                        let values = match c[4] {
+                            "none" => None,
+                            "-" => Some(Vec::new()),
+                            list => Some(
+                                list.split(',')
+                                    .map(|v| match v.split_once('/') {
+                                        Some((k, sig)) => (hex(k).try_into().unwrap(), Some(hex(sig).try_into().unwrap())),
+                                        None => (hex(v).try_into().unwrap(), None),
+                                    })
+                                    .collect(),
+                            ),
+                        };
+                        (c[0].parse().unwrap(), c[1] == "Q", values)
+                    })
+                    .collect()
+            };
+            ValidatorSetRow {
+                name: f[0].to_string(),
+                signatures,
+                named: f[1] == "1",
+                full: f[2] == "1",
+                rows,
+                msgpack: hex(f[6]),
+            }
+        })
+        .collect()
+}
+
+type SignatureEpochs = Vec<(u64, ValidatorSetSignatureState)>;
+type VoteEpochs = Vec<(u64, ValidatorSetVoteState)>;
+
+fn signature_epochs(row: &ValidatorSetRow) -> SignatureEpochs {
+    let vts = |values: &Option<Vec<([u8; 32], Option<[u8; 65]>)>>| match values {
+        None => Vec::new(),
+        Some(v) => vec![((), v.iter().map(|(k, s)| (*k, s.unwrap())).collect())],
+    };
+    row.rows
+        .iter()
+        .map(|(epoch, decided, values)| (*epoch, ValidatorSetSignatureState { qst: decided.then_some(()), vts: vts(values) }))
+        .collect()
+}
+
+fn vote_epochs(row: &ValidatorSetRow) -> VoteEpochs {
+    let vts = |values: &Option<Vec<([u8; 32], Option<[u8; 65]>)>>| match values {
+        None => Vec::new(),
+        Some(v) => vec![((), v.iter().map(|(k, s)| { assert!(s.is_none()); (*k, ()) }).collect())],
+    };
+    row.rows
+        .iter()
+        .map(|(epoch, decided, values)| (*epoch, ValidatorSetVoteState { qst: decided.then_some(()), vts: vts(values) }))
+        .collect()
+}
+
+fn encode_epochs(row: &ValidatorSetRow, named: bool) -> Vec<u8> {
+    let mut out = Vec::new();
+    if row.signatures {
+        encode_vote_map(&signature_epochs(row), named, &mut out).unwrap();
+    } else {
+        encode_vote_map(&vote_epochs(row), named, &mut out).unwrap();
+    }
+    out
+}
+
+#[test]
+fn validator_set_vote_map_rows_match_interpreted_115_bytes() {
+    let base_rows = rows();
+    let rows = validator_set_rows();
+    assert_eq!(rows.len(), 122);
+    let mut whole = 0;
+    for row in &rows {
+        let name = &row.name;
+        let base = if row.full {
+            base_rows.iter().find(|b| b.name == "full" && b.named == row.named).unwrap().state.clone()
+        } else {
+            Bridge2State::new(ChainName::Mainnet, [0; 20])
+        };
+        let empty = encode_bridge2_msgpack(&base, row.named).unwrap();
+        if row.rows.is_empty() {
+            assert_eq!(empty, row.msgpack, "{name}");
+            continue;
+        }
+        let segment = encode_epochs(row, row.named);
+        assert_eq!(spliced(&empty, &row.msgpack, &segment, name), row.msgpack, "{name}");
+        // Crate state: a vts row always has a value (signature or voter).
+        if row.rows.iter().all(|(_, _, values)| values.as_ref().is_none_or(|v| !v.is_empty())) {
+            let mut state = base;
+            for (epoch, decided, values) in &row.rows {
+                let values = values.clone().unwrap_or_default();
+                if row.signatures {
+                    let signatures = values.iter().map(|(k, s)| (*k, s.unwrap())).collect();
+                    state.validator_set_signatures.insert(*epoch, SignatureRound { decided: *decided, signatures });
+                } else {
+                    let voters: BTreeSet<_> = values.iter().map(|(k, _)| *k).collect();
+                    state.validator_set_finalized_votes.insert(*epoch, EpochVotes { decided: *decided, voters });
+                }
+            }
+            if row.signatures {
+                assert_eq!(validator_set_signature_rows(&state), signature_epochs(row), "{name}");
+            } else {
+                assert_eq!(validator_set_finalized_vote_rows(&state), vote_epochs(row), "{name}");
+            }
+            assert_eq!(encode_bridge2_msgpack(&state, row.named).unwrap(), row.msgpack, "{name}");
+            whole += 1;
+        }
+    }
+    assert_eq!(whole, 106);
+}
+
+#[test]
+fn validator_set_vote_map_controls_are_told_apart() {
+    for row in validator_set_rows().iter().filter(|r| r.rows.iter().any(|(_, _, v)| v.as_ref().is_some_and(|v| !v.is_empty()))) {
+        let name = &row.name;
+        let reference = encode_epochs(row, row.named);
+        assert_ne!(encode_epochs(row, !row.named), reference, "{name}");
+        for change in 0..4 {
+            let mut changed = ValidatorSetRow { name: name.clone(), rows: row.rows.clone(), msgpack: Vec::new(), ..*row };
+            for (epoch, decided, values) in &mut changed.rows {
+                match change {
+                    0 => *epoch ^= 1,
+                    1 => *decided = !*decided,
+                    2 => values.iter_mut().flatten().for_each(|(k, _)| k[31] ^= 1),
+                    _ => *values = values.take().map_or(Some(Vec::new()), |_| None),
+                }
+            }
+            assert_ne!(encode_epochs(&changed, row.named), reference, "{name} change {change}");
+        }
+        if row.signatures {
+            let mut changed = ValidatorSetRow { name: name.clone(), rows: row.rows.clone(), msgpack: Vec::new(), ..*row };
+            changed.rows.iter_mut().flat_map(|(_, _, v)| v.iter_mut().flatten()).for_each(|(_, s)| {
+                s.as_mut().unwrap()[64] ^= 1
+            });
+            assert_ne!(encode_epochs(&changed, row.named), reference, "{name} signature");
+        }
+    }
 }
