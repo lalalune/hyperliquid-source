@@ -76,5 +76,21 @@ class ClearinghouseField58Tests(unittest.TestCase):
         self._rejects(self._patch(0x445de8a + 9, b'b'))
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_pinned_tables_read_only(self):
+        with self.assertRaises(TypeError):
+            packet.FIXED[0x445ddbb] = 'b100'
+        with self.assertRaises(TypeError):
+            packet.MATCHER_NAMES[0x445ddbb] = ('moh', 0)
+
+    def test_bind_rejects_non_bytes(self):
+        with self.assertRaisesRegex(ValueError, 'exact bytes'):
+            packet.bind(bytearray(b'x'))
+
+    def test_render_rejects_non_dict(self):
+        with self.assertRaisesRegex(ValueError, 'exact dict'):
+            packet.render([])
+
 if __name__ == '__main__':
     unittest.main()
