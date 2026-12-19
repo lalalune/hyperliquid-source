@@ -288,6 +288,26 @@ class UserStateRows(Packet, unittest.TestCase):
             self.assertTrue(any(n in w['symbol'] for n in ('LocusUserState', 'StarRestriction', 'SubDeployerVariant')), w['symbol'])
 
 
+class TokenInfoReaders(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-token-info-decoders'
+    unsafe_crates = {'b'}
+
+    def test_only_selected_functions_are_windows(self):
+        select = json.loads((self.packet / 'plan.json').read_text())['select']
+        named = {int(a, 16) for rows in select.values() for a in rows}
+        self.assertEqual(named, {w['start'] for w in self.doc['windows']})
+        for w in self.doc['windows']:
+            self.assertEqual((w['component'], w['dependency']), ('assets', None))
+            self.assertIn('alt_state_decode::trackers::TokenInfo as serde_core::de::Deserialize', w['symbol'])
+
+    def test_frozen_users_is_an_option(self):
+        src = (self.packet / 'harness/l/src/trackers.rs').read_text()
+        body = src[src.index('pub struct TokenInfo {'):]
+        body = body[:body.index('}')]
+        self.assertIn('pub frozen_users: Option<BTreeSet<User>>,', body)
+        self.assertEqual(body.count('serde(default)'), 1)
+
+
 class PairContexts(Packet, unittest.TestCase):
     packet = ROOT / 'research/work-items/RE-008-alt-pair-contexts'
     unsafe_crates = {'b'}  # the _rjem_* GlobalAlloc shim of RE-008-alt-spot-evm-outcome
