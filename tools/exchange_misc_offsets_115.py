@@ -193,6 +193,8 @@ PANIC_SITES = (
 
 
 def call_target(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('call_target requires exact bytes data and int va')
     raw = read_va(data, va, 5)
     if raw[0] != 0xe8:
         raise ValueError(f'call at {va:#x} changed')
@@ -200,6 +202,8 @@ def call_target(data, va):
 
 
 def slot_target(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('slot_target requires exact bytes data and int va')
     raw = read_va(data, va, 6)
     if raw[:2] != b'\xff\x15':
         raise ValueError(f'slot call at {va:#x} changed')
@@ -207,10 +211,14 @@ def slot_target(data, va):
 
 
 def arm(rule, byte):
+    if type(rule) is not str or type(byte) is not int:
+        raise ValueError('arm requires exact str rule and int byte')
     return bool(byte & 1) if rule == 'byte & 1 != 0' else byte == 0
 
 
 def bind(data, fdes):
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     if read_va(data, NAMES[0], len(NAMES[1])) != NAMES[1]:
@@ -278,10 +286,14 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
+    if type(binary) not in (Path, type(Path())) or type(output) not in (Path, type(Path())):
+        raise ValueError('generate requires exact Path binary and output')
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:

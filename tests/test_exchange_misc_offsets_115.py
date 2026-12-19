@@ -91,5 +91,47 @@ class ExchangeMiscOffsetsTests(unittest.TestCase):
         self._rejects(self._patch(packet.NAMES[0], b'v'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Frozen(frozenset):
+            pass
+        self.assertEqual(packet.call_target(b'\xe8\x00\x00\x00\x00', 0), 5)
+        self.assertEqual(packet.slot_target(b'\xff\x15\x00\x00\x00\x00', 0), 6)
+        self.assertTrue(packet.arm('byte & 1 != 0', 3))
+        self.assertTrue(packet.arm('byte == 0', 0))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        from pathlib import Path as _P
+        class _SubPath(_P):
+            pass
+        for fn, args, kw in ((packet.call_target, (Blob(b'\xe8\x00\x00\x00\x00'), 0), {}),
+                         (packet.call_target, (b'\xe8\x00\x00\x00\x00', Va(0)), {}),
+                         (packet.slot_target, (Blob(b'\xff\x15\x00\x00\x00\x00'), 0), {}),
+                         (packet.slot_target, (b'\xff\x15\x00\x00\x00\x00', True), {}),
+                         (packet.arm, (Text('byte & 1 != 0'), 3), {}),
+                         (packet.arm, ('byte & 1 != 0', True), {}),
+                         (packet.arm, ('byte & 1 != 0', Va(3)), {}),
+                         (packet.bind, (Blob(b'x'), []), {}),
+                         (packet.bind, (bytearray(b'x'), []), {}),
+                         (packet.render, (Map({'a': 1}),), {}),
+                         (packet.generate, (_SubPath('x'),), {}),
+                         (packet.generate, (), {'output': _SubPath('y')})):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args, **kw)
+
 if __name__ == '__main__':
     unittest.main()
