@@ -2,6 +2,33 @@
  "schema_version": 1,
  "windows": [
   {
+   "id": "node115-transport-p01-greeting-232b9b0",
+   "label": "bincode-fork encode_sized_value::<&TcpGreeting> two-pass encoder (TcpGreeting typed write) (0x232b9b0)",
+   "component": "transport",
+   "target": "node115",
+   "start": 36878768,
+   "end": 36879000,
+   "target_body_sha256": "721902bab36073771bbe395eaf74bbec54b79ca771b1a0c12bc00d3b2620c779",
+   "source": {
+    "path": "research/work-items/RE-012-node115-greeting-two-pass/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 232,
+    "body_sha256": "470e8fd0779889a87ea0e3d4624451bad2add9bd20b45bdbfdc4e79da2de0d86"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+   "evidence": "research/work-items/RE-012-node115-greeting-two-pass/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-greeting-two-pass/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
    "id": "node115-transport-p01-enc-24150c0",
    "label": "Serialize for an unnamed unit enum with the names s and v (0x24150c0)",
    "component": "action-wire",
