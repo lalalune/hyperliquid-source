@@ -117,5 +117,79 @@ class ExactClassifyTest(unittest.TestCase):
                          [(0, 0, packet.SHIFT)])
 
 
+
+import struct
+from unittest import mock
+
+
+class TruncatedInputRegressionTests(unittest.TestCase):
+    def _classify(self, *args):
+        a4 = struct.pack('<i', 0)
+        b4 = struct.pack('<i', packet.SHIFT)
+        with mock.patch.object(packet, 'read_va', side_effect=[a4, b4]), \
+                mock.patch.object(packet, '_ranges', return_value={'.rodata': (0, 0)}):
+            return packet.classify(*args)
+
+    def test_classify_refuses_negative_length_and_aliased_starts(self):
+        self.assertEqual(self._classify(b'x', 0x1000, 0x2000, 4, set())['field'], [(0, 0, packet.SHIFT)])
+        for args in ((b'x', 0x1000, 0x2000, -4, set()), (b'x', 0x1000, 0x2000, 4, {float(0x3000)}),
+                     (b'x', 0x1000, 0x2000, 4, {True})):
+            with self.assertRaises(ValueError):
+                self._classify(*args)
+
+    def test_classify_refuses_short_reads(self):
+        b4 = struct.pack('<i', packet.SHIFT)
+        with mock.patch.object(packet, 'read_va', side_effect=[b'\x00\x00', b4]), \
+                mock.patch.object(packet, '_ranges', return_value={'.rodata': (0, 0)}):
+            with self.assertRaises(ValueError):
+                packet.classify(b'x', 0x1000, 0x2000, 4, set())
+
+    def _bind(self, fdes):
+        counts = {k: dict(v) for k, v in packet.EXPECTED.items()}
+
+        def fake_classify(data, a0, b0, length, starts):
+            name = [k for k, v in packet.PAIRS.items() if v[0] == a0][0]
+            return {'field': [(0, 0x7C0, 0x7C0 + packet.SHIFT)] * counts[name]['field'],
+                    'same': [(0, 0, 0)] * counts[name]['same'],
+                    'pair': [(0, 0x54C9A90, 0x54C9B80)] * counts[name]['pair'],
+                    'table': [(0, 0x900000, 0x900100)] * counts[name]['table'],
+                    'other': list(packet.DISPATCHER_OTHER) if name == 'dispatcher' else []}
+
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+                mock.patch.object(packet, 'read_va', lambda d, va, n: b'\xff\x15' + struct.pack('<i', packet.ALLOC_SLOT - va - 6)), \
+                mock.patch.object(packet, 'classify', fake_classify), \
+                mock.patch.object(packet, 'direct_calls', lambda d, t: [0x538E830] if t == 0x54C9A90 else [0x5399650] if t == 0x54C9B80 else []):
+            return packet.bind(b'xx', fdes)
+
+    def _good_fdes(self):
+        return ([{'start': a, 'end': a + n} for a, b, n in packet.PAIRS.values()] +
+                [{'start': b, 'end': b + n} for a, b, n in packet.PAIRS.values()])
+
+    def test_bind_validates_reached_fde_records(self):
+        good = self._good_fdes()
+        self.assertEqual(self._bind(good)['shifted_offset_range_a'], ['0x7c0', '0x7c0'])
+        # An end on a record that is not a pair endpoint is never read.
+        self.assertEqual(self._bind(good + [{'start': 0x600000}])['shifted_offset_range_a'], ['0x7c0', '0x7c0'])
+        for bad in ([{'end': 1}] + good,
+                    [{'start': 0x54C9A90}] + [f for f in good if f['start'] != 0x54C9A90],
+                    [{'start': float(0x54C9A90), 'end': 0x54C9A90 + 0xEB}] + [f for f in good if f['start'] != 0x54C9A90],
+                    good + [{'start': 0x54C9A90, 'end': 0x54C9A90 + 0xEB}], None):
+            with self.assertRaises(ValueError):
+                self._bind(bad)
+
+    def test_render_rejects_fabricated_values(self):
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+    def test_render_allows_bind_tuple_pairs(self):
+        self.assertIn(b'"0x1"', packet.render({'p': [('0x1', '0x2')]}))
+
+    def test_fixed_refuses_empty_expectation(self):
+        with mock.patch.object(packet, 'read_va', lambda d, va, n: b'\x90' * n):
+            with self.assertRaises(ValueError):
+                packet.fixed(b'xx', 0x1000, '')
+
 if __name__ == '__main__':
     unittest.main()

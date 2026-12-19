@@ -48,6 +48,8 @@ PAIRS = {
 def _ranges(data):
     from elf_index import sections
     secs = {x['name']: x for x in sections(data)}
+    if any(n not in secs for n in ('.text', '.rodata')):
+        raise ValueError('expected .text and .rodata sections')
     return {n: (secs[n]['address'], secs[n]['address'] + secs[n]['size']) for n in ('.text', '.rodata')}
 
 
@@ -65,8 +67,12 @@ def classify(data, a0, b0, length, starts):
     """
     if type(data) is not bytes or type(a0) is not int or type(b0) is not int or type(length) is not int or type(starts) is not set:
         raise ValueError('classify inputs must be exact bytes, int addresses/length and set')
+    if length < 0 or any(type(s) is not int for s in starts):
+        raise ValueError('classify length and FDE starts must be exact non-negative ints')
     A = read_va(data, a0, length)
     B = read_va(data, b0, length)
+    if len(A) != length or len(B) != length:
+        raise ValueError('classify reads are truncated')
     ro = _ranges(data)['.rodata']
     out = {'field': [], 'same': [], 'pair': [], 'table': [], 'other': []}
     p = 0
@@ -145,11 +151,21 @@ DISPATCHER_OTHER = [0x9259, 0x925a, 0x9af4, 0x9af5]     # imm bytes of the two a
 
 
 def fixed(data, va, expect):
-    if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed check requires exact bytes data, int va and str expect')
+    try:
+        raw = bytes.fromhex(expect)
+    except ValueError:
+        raise ValueError('fixed check requires a hex expectation') from None
+    if not raw:
+        raise ValueError('fixed check requires a non-empty expectation')
+    if read_va(data, va, len(raw)) != raw:
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va in ALLOC_CALLS:
@@ -158,8 +174,19 @@ def bind(data, fdes):
             raise ValueError(f'allocation call at {va:#x} changed')
     if 0x4e38 - 0x42c8 != SHIFT:
         raise ValueError('size arithmetic')
-    starts = {f['start'] for f in fdes}
-    ends = {f['start']: f['end'] for f in fdes}
+    endpoints = {v for pair in PAIRS.values() for v in pair[:2]}
+    starts = set()
+    ends = {}
+    for f in fdes:
+        if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
+            raise ValueError('fde records must be exact dicts with an exact int start')
+        if f['start'] in starts:
+            raise ValueError('duplicate fde start')
+        starts.add(f['start'])
+        if f['start'] in endpoints:
+            if 'end' not in f or type(f['end']) is not int:
+                raise ValueError('reached fde end must be an exact int')
+            ends[f['start']] = f['end']
     pairs = {}
     shifted = set()
     for name, (a0, b0, length) in PAIRS.items():
@@ -204,6 +231,25 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list or type(value) is tuple:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
