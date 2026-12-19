@@ -44,7 +44,7 @@ def _exact_int(value, name):
     return value
 
 
-def _exact_shape(value, kind, name):
+def _exact_shape(value, kind, name, allowed=None):
     """Reject containers aliasing a documented plain shape.
 
     The state shapes above are plain dicts and lists.  Without this
@@ -52,7 +52,9 @@ def _exact_shape(value, kind, name):
     group as its keys, and a dict ``out`` accepts the store at key 0
     -- none of which is the documented shape, and all silently.
     """
-    if type(value) is not kind:
+    if type(value) is not kind or (allowed is not None and (
+            any(type(key) is not str for key in value)
+            or not set(value) <= allowed)):
         raise ValueError("%s must be an exact %s" % (name, kind.__name__))
     return value
 
@@ -72,7 +74,7 @@ def aggregate_sum(obj):
     """
     # Read count at its native signed 32-bit width, as the binary does:
     # a raw dword with the sign bit set is a non-positive count.
-    _exact_shape(obj, dict, "aggregate object")
+    _exact_shape(obj, dict, "aggregate object", {"count", "groups"})
     count = _s32(obj["count"])
     if count <= 0:
         return 0
@@ -93,7 +95,7 @@ def forwarding_stub(member):
     Loads the aggregate object at [member + 0x30] and returns the
     aggregate's result unchanged.
     """
-    _exact_shape(member, dict, "member object")
+    _exact_shape(member, dict, "member object", {"field30"})
     return aggregate_sum(member["field30"])
 
 
@@ -105,7 +107,7 @@ def aggregate_sum_getter(outer, out):
     1 unconditionally. There is no null check anywhere in this
     behavior; a missing field raises KeyError, mirroring a fault.
     """
-    _exact_shape(outer, dict, "outer object")
+    _exact_shape(outer, dict, "outer object", {"field788"})
     member = outer["field788"]
     result = forwarding_stub(member)
     # Validate the store target before mutating it: ``out`` is the
