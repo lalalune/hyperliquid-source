@@ -558,6 +558,8 @@ def parse_lsda(data, secs, fde):
 
 
 def callsite_witness(rows, address, size):
+    if type(address) is not int or type(size) is not int:
+        raise ValueError('call site address and size must be exact int')
     if size <= 0:
         raise ValueError('invalid call size')
     touching = [r for r in rows if address < r['end'] and r['start'] < address + size]
