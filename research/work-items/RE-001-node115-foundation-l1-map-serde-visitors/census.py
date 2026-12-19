@@ -20,8 +20,8 @@ VISITOR = re.compile(r'^<<state_map(?:_b)?::map::L1Map<_, _> as serde_core::de::
 
 
 def objects(objdir, crate):
-    """Post-ThinLTO objects of the driver crate and of its second and third copies (crate name + '_b', '_c')."""
-    return [Path(p) for c in (crate, crate + '_b', crate + '_c') for p in sorted(glob.glob(f'{objdir}/*.{c}-*.rcgu.o.rcgu.o'))]
+    """Post-ThinLTO objects of the driver crate and of its second, third and fourth copies (crate name + '_b', '_c', '_d')."""
+    return [Path(p) for c in (crate, crate + '_b', crate + '_c', crate + '_d') for p in sorted(glob.glob(f'{objdir}/*.{c}-*.rcgu.o.rcgu.o'))]
 
 
 base.objects = objects
