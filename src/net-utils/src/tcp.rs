@@ -15,6 +15,8 @@ use crate::lz4::{Lz4Error, compress_prepend_size, decompress_size_prepended};
 pub mod admission;
 #[cfg(feature = "async-tcp")]
 pub mod asynchronous;
+#[cfg(feature = "tcp-client")]
+pub mod ask_peer;
 #[cfg(feature = "async-tcp")]
 mod deadline;
 #[cfg(feature = "tcp-client")]

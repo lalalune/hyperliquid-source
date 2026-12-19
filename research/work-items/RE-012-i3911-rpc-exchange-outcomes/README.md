@@ -3,8 +3,8 @@
 - Component ID: `transport` (issue #3911)
 - Target release and full SHA-256: Linux x86-64 node #115, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - Source commit / reference commit: origin/main `5de5e7f0fb`
-- Claim status: observation (replayed #115 bytes). No Rust counterpart exists yet; nothing in `src/` models
-  `ask_peer`, `RPC request error` or the `Peer response` record.
+- Claim status: observation (replayed #115 bytes), and an implementation tested against it:
+  `ask_peer` in `src/net-utils/src/tcp/ask_peer.rs` reproduces all 20 outputs and records.
 - Scope included: the validator RPC exchange `0x59f73d0` from the client teardown `0x59f8836` to its Ready
   output, for the 17 cases of [RE-012-i3911-client-read-replay](../RE-012-i3911-client-read-replay/README.md)
   and 3 conversion cases. This covers the output tag and text, the exchange error Display `0x5aa86a0`, the
@@ -103,16 +103,52 @@ Byte-patch controls (`--self-test`), each changing the observations:
 
 ## Implementation and comparison
 
-Not yet implemented. `Client::exchange` in `src/net-utils/src/tcp/client.rs` returns the client result.
-No Rust code maps it to these tags, wraps it in `RPC request error:`, or writes the records.
+`ask_peer` (`src/net-utils/src/tcp/ask_peer.rs`, feature `tcp-client`) is the outcome step of the exchange. It
+takes the request future (validator lookup and `Client::exchange`), the conversion, the node lock
+(`parking_lot::Mutex`) and the record writer. It:
+- runs the request under a 3.0 s deadline labelled `ask_peer`. The conversion and the `RPC request error: {inner}`
+  text are produced inside the timed future, because the drop at `0x59f8a04` already sees the final tag;
+- on expiry writes `Peer timed out` under the lock, then renders `lu::timeout ask_peer: deadline has elapsed`
+  with no prefix (`0x59f8b74` follows the unlock at `0x59f8b17`);
+- otherwise writes one `Peer response` record under the lock. A response passes its length and last element,
+  any other output passes itself.
+The output types `PeerReply` (tags `0x2e`/`0x14`/`0x11`/`0x13`) and `PeerRecord` stay in net-utils. Their
+names are this reconstruction's, not #115's.
+
+The test `src/net-utils/src/tcp/ask_peer/replay_115.rs` (`ask_peer_matches_the_115_exchange_outcomes`) reads
+`vectors.tsv` and takes each request's result from the same case in
+[RE-012-i3911-client-read-replay](../RE-012-i3911-client-read-replay/vectors.tsv) (`result_hex`). The three
+conversion cases reuse its `ok` row. A client error whose #115 Display was not run gets the same
+`<client error kind/detail>` placeholder as this harness. For the unknown validator it builds
+`BUG: unknown validator: H160(…07)` from the validator placeholder. On a paused tokio clock it checks, for all
+20 rows, the tag, the error text, the vector length, the record kind, word, flag and last element, that the
+record writer runs with the lock held and after the request future is dropped, that the lock is free
+afterwards, and that only the exchange deadline case waits, for exactly 3 s. Two further tests check that the
+deadline covers the whole request (2.000 s + 1.001 s expires; 2.999 s does not) and that the inner error
+contributes only its top-level message (anyhow Display without `#`).
+
+```bash
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tcp-client --lib ask_peer
+bash research/work-items/RE-012-i3911-rpc-exchange-outcomes/mutations.sh   # from the clone root
+```
+
+Result: 3 passed. [mutations.sh](mutations.sh) applies 15 mutations (3 to the vectors, 12 to `ask_peer.rs`):
+deadline, label, prefix, alternate Display, the two "no value" tags, last element, record length, a prefixed
+timeout text, either record written outside the lock, and a request future that outlives the record. Each
+builds and fails the tests ([mutations.log](mutations.log)).
+
+Not modelled: the record bodies, the validator and request fields of the records (a caller's writer captures
+them), the clock sample on the `Peer response` path, and the caller that consumes the output. No hl-node code
+calls `ask_peer` yet.
 
 ## Results and limitations
 
 - 20 cases replayed to the Ready output; 5/5 controls change the observations.
+- `ask_peer` reproduces 20/20 rows (output and record); 15/15 mutations fail its tests.
 - Behavior evidence only. No byte window, extent status or progress gate changes.
 - Inference, not established: `0x2e` is the decoded-response variant, `0x13` the String error variant, and
   `0x11`/`0x14` "no value" outcomes of the decoder and the conversion. The Rust type names are unknown.
 - Not covered: the conversion `0x4fae2f0` itself, the record writers, the elapsed value from `0x5c84210`,
   and the exchange's caller.
-- Next question: implement this outcome mapping (tag, `RPC request error:` prefix, `ask_peer` timeout and the
-  single record under the node lock) next to `Client::exchange`, once the consensus caller's types are mapped.
+- Next question: replay the conversion `0x4fae2f0` to replace the scripted vector, and find the exchange's
+  caller so that hl-node can call `ask_peer` with the mapped record writer.
