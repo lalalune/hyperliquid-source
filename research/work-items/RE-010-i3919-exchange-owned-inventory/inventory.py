@@ -200,6 +200,12 @@ def build():
         rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, "owned-type",
                      registered or ("dependency " + tagged if tagged else "uncompared"), "", "", "",
                      rule + ": " + evidence])
+    for start, evidence in derived_visitors(code, data, incoming, set(proved_owners()) - set(windows)).items():
+        if start in owned or start in windows:
+            continue
+        owned.add(start)
+        rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, "owned-derived-visitor", "uncompared",
+                     "", "", "", evidence])
     rows.sort(key=lambda r: int(r[0], 16))
     candidates = []
     elsewhere = proved_elsewhere()
@@ -226,6 +232,37 @@ def proved_owners():
     with gzip.open(path, "rt") as fh:
         return {int(r["start_va"], 16): (r["rule"], r["evidence"]) for r in csv.DictReader(fh, delimiter="	")
                 if r["class"] == "proved" and r["owner"] == "component:exchange"}
+
+
+EXCHANGE_DERIVE = b"struct Exchange with 59 elements"
+EXCHANGE_FIELDS = b"locusperp_dexsspot_books"  # first field names of Exchange, stored back to back
+FIELD_SPAN, MIN_FIELDS = 1300, 50
+
+
+def derived_visitors(code, data, incoming, proved):
+    """Rule 8: the derived map visitor of Exchange. A function whose every caller is a rule-6 function that loads
+    the Exchange derive string, and which loads at least MIN_FIELDS distinct field names out of one copy of the
+    Exchange field-name block, is the derived visit_map of Exchange."""
+    low, high, at = section(".rodata")
+    rodata = BLOB[at:at + high - low]
+    derive = [low + m.start() for m in re.finditer(re.escape(EXCHANGE_DERIVE), rodata)]
+    slots = {a for a, t in RELA.items() if t in derive}
+    blocks = [low + m.start() for m in re.finditer(re.escape(EXCHANGE_FIELDS), rodata)]
+
+    def loads_derive(start):
+        return any(t in derive or any(t <= s < t + 0x40 for s in slots) for t in data.get(start, ()))
+
+    out = {}
+    for start, callers in incoming.items():
+        if not callers or not callers <= proved or not all(loads_derive(c) for c in callers):
+            continue
+        for block in blocks:
+            names = {t for t in data.get(start, ()) if block <= t < block + FIELD_SPAN}
+            if len(names) >= MIN_FIELDS:
+                out[start] = ("derived-visitor: %d Exchange field names from 0x%x; callers %s load %s"
+                              % (len(names), block, " ".join(hex(c) for c in sorted(callers)),
+                                 EXCHANGE_DERIVE.decode()))
+    return out
 
 
 def proved_elsewhere():

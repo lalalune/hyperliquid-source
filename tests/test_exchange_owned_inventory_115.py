@@ -72,9 +72,17 @@ class ExchangeOwnedInventory(unittest.TestCase):
         with (PACKET / "candidates.tsv").open() as f:
             rows = list(csv.DictReader(f, delimiter="\t"))
         proved = [r for r in rows if r["proved_owner"]]
-        self.assertEqual(len(proved), 15)
-        self.assertEqual(sum(int(r["bytes"]) for r in proved), 139650)
+        self.assertEqual(len(proved), 17)
+        self.assertEqual(sum(int(r["bytes"]) for r in proved), 163207)
         self.assertTrue(all(not r["proved_owner"].startswith("component:exchange ") for r in proved))
+
+    def test_derived_exchange_visitors(self):
+        rows = [r for r in self.rows if r["state"] == "owned-derived-visitor"]
+        self.assertEqual(sorted(r["start"] for r in rows),
+                         ["0x1850600", "0x1d7f620", "0x2fd7260", "0x3efb050", "0x4827e70"])
+        self.assertEqual(sum(int(r["bytes"]) for r in rows), 338954)
+        for row in rows:
+            self.assertIn("struct Exchange with 59 elements", row["type_owner_evidence"])
 
     def test_corrected_owners(self):
         windows = {w["start"]: w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"}
