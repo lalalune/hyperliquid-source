@@ -139,8 +139,13 @@ pub struct ValidatorL1StreamAction {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ValidatorL1StatusAction {
-    pub v: Option<Address>,
+    pub v: Option<StatusAddress>,
 }
+
+/// The status address is read with no newtype layer: a transparent wrapper over the 20 bytes.
+#[derive(Deserialize)]
+#[serde(transparent)]
+pub struct StatusAddress(pub crate::types::H160);
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
