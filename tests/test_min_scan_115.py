@@ -201,6 +201,15 @@ def test_caller_flag_zero_never_reads_record_value():
     assert caller_min(False, 42, None, None) == 42
     assert caller_min(False, (1 << 64) + 42, None, None) == 42
 
+def test_caller_flag_read_at_native_byte_width():
+    # cmpb $0x0,0x978(%rdi): only the low byte decides. 256/-256
+    # are the zero byte (return field948, never scan/read record);
+    # 257 is byte 1 and takes the scan arm as before.
+    assert caller_min(256, 42, None, None) == 42
+    assert caller_min(-256, 42, None, None) == 42
+    assert caller_min(257, 42, [KeyRecord(5, 1)], 7) == 5
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

@@ -167,7 +167,10 @@ def caller_min(flag_nonzero, field948, scan_nodes, record8e8_value):
     # the zero-flag arm on a placeholder for a field the caller
     # never reads there.
     field948 &= MASK
-    if not flag_nonzero:
+    # The flag is one byte (`cmpb $0x0,0x978(%rdi)` at 0x5d8bd38),
+    # so only its low 8 bits decide the arm: 256 reads back as the
+    # zero byte and returns field948 without scanning.
+    if not flag_nonzero & 0xFF:
         return field948
     s = scan(scan_nodes, None)
     candidate = s if (s != 0 and s < field948) else field948
