@@ -41,7 +41,7 @@ POLL, POLL_SIZE = 0x2A1FD20, 8013
 SDALLOCX_SLOT, DROP_SLOW_SLOT = 0x64DF4A0, 0x64E20F0
 # Direct callees of the poll that are drops or helpers kept out of line in #115.
 OUT_OF_LINE = {
-    0x29E4C10: "drop_in_place<table triple> (3 x {Vec<u8>, Arc, u64}, 0x78 B)",
+    0x29E4C10: "drop_in_place<table triple> (3 x {Vec<u8>, Arc store, kind}, 0x78 B)",
     0x29EAF30: "drop of the fee-history coroutine (state byte +0x2a0)",
     0x29E7380: "drop of the range awaitee",
     0x29EF330: "drop of the error enum (tag byte, 0x24-entry jump table)",
@@ -49,14 +49,32 @@ OUT_OF_LINE = {
     0x2310540: "drop of a Vec of 0x50-byte elements (vtable call +0x20)",
     0x14258D0: "out-of-line arithmetic helper (4,108 B)",
 }
+# (name, codegen units, opt-level, shared generics, concrete Arc store in ext, LLVM inline threshold)
 CONFIGS = [
-    ("cgu4", 4, None, False),
-    ("cgu1", 1, None, False),
-    ("cgu16", 16, None, False),
-    ("opt2_cgu4", 4, "2", False),
-    ("opts_cgu4", 4, "s", False),
-    ("share_generics_cgu4", 4, None, True),
+    ("cgu4", 4, None, False, False, None),
+    ("cgu1", 1, None, False, False, None),
+    ("cgu16", 16, None, False, False, None),
+    ("opt2_cgu4", 4, "2", False, False, None),
+    ("opts_cgu4", 4, "s", False, False, None),
+    ("share_generics_cgu4", 4, None, True, False, None),
+    # Round 5: Table.db is an Arc of a concrete store type defined in ext (feature concrete_arc).
+    ("concrete_arc_cgu4", 4, None, False, True, None),
+    # Diagnostic only: a lowered LLVM inline threshold (not a claim about #115's build flags).
+    ("concrete_arc_cgu4_inline180", 4, None, False, True, 180),
+    ("concrete_arc_cgu4_inline200", 4, None, False, True, 200),
 ]
+TABLES_DROP, TABLES_DROP_SIZE = 0x29E4C10, 190
+# Inferred probe counterpart of each out-of-line drop or helper the #115 poll calls. 0x29e99b0 checks
+# state +0x1a0, then +0x188 (= range awaitee at +0x98 plus the RangeFut state offset 0xf0), calls
+# 0x29e7380 and tail-calls 0x29e4c10 for tables at +0x20: the blocks_range future drop.
+CLASS_OF = {0x29E4C10: "drop_in_place<Tables>", 0x29EAF30: "drop_in_place<fee_history future>",
+            0x29E7380: "drop_range_awaitee", 0x29EF330: "drop_in_place<EthApiError>",
+            0x230E6E0: "drop_in_place<Block>", 0x2310540: "drop_in_place<Vec<Log>>",
+            0x14258D0: "fake_exponential", 0x29E99B0: "drop_in_place<blocks_range future>"}
+# 0x29efcc0, 0x29f1000 and 0x29f33e0 (one call each) are the three Vec drops; which is which is not
+# established, so they are compared as a multiset.
+VEC_SINGLES = (0x29EFCC0, 0x29F1000, 0x29F33E0)
+VEC_CLASSES = ("drop_in_place<Vec<Block>>", "drop_in_place<Vec<Receipt>>", "drop_in_place<Vec<Vec<u128>>>")
 REG = r"\b(r[a-z0-9]+|e[a-z]{2}|[a-d][lhx]|[sd]il|[sb]pl|r\d+[dwb]?|xmm\d+)\b"
 MD = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
@@ -130,6 +148,11 @@ def demangle_class(sym):
     s = re.sub(r"17h[0-9a-f]{16}E", "", sym)
     s = re.sub(r"\.llvm\.\d+$", "", s)
     for key, cls in (("Tables$GT$", "drop_in_place<Tables>"), ("9drop_slow", "Arc::drop_slow"),
+                     ("Vec$LT$probe..model..Block$GT$", "drop_in_place<Vec<Block>>"),
+                     ("Vec$LT$probe..model..Receipt$GT$", "drop_in_place<Vec<Receipt>>"),
+                     ("Vec$LT$alloc..vec..Vec$LT$u128", "drop_in_place<Vec<Vec<u128>>>"),
+                     ("Vec$LT$probe..model..Log$GT$", "drop_in_place<Vec<Log>>"),
+                     ("fake_exponential", "fake_exponential"),
                      ("helpers..fee_history..$u7b$$u7b$closure", "drop_in_place<fee_history future>"),
                      ("blocks_range..$u7b$$u7b$closure", "drop_in_place<blocks_range future>"),
                      ("EthApiError$GT$", "drop_in_place<EthApiError>"), ("model..Block$GT$", "drop_in_place<Block>"),
@@ -141,7 +164,37 @@ def demangle_class(sym):
     return None
 
 
-def build(name, cgu, opt, share):
+def symbol_name(obj, sym):
+    """Name of a relocation symbol; a section symbol (type 3) is named by its section, so calls
+    to local drop glue through `.text.<mangled>` are classified too (round-5 correction)."""
+    nm, stype, shndx, _value, _size = obj.syms[sym]
+    return obj.section_name(shndx) if stype == 3 else nm
+
+
+def remark_rows(stderr):
+    """LLVM inline remarks for drop_in_place<Tables>: (outcome, caller class, cost, threshold)."""
+    rows = set()
+    for line in stderr.splitlines():
+        m = re.search(r"inline \((success|missed)\): '([^']*)' (?:not )?inlined into '([^']*)'.*?\(cost=(-?\d+), threshold=(\d+)\)", line)
+        if m and "Tables$GT$" in m.group(2):
+            caller = m.group(3)
+            caller = demangle_class(caller) if "drop_in_place" in caller else re.sub(r"17h[0-9a-f]{16}E.*", "", caller)
+            rows.add((m.group(1), caller, int(m.group(4)), int(m.group(5))))
+    return [list(r) for r in sorted(rows)]
+
+
+def masked_mismatches(obj, idx, image):
+    """Non-relocation byte mismatches of an object function against #115 0x29e4c10."""
+    code = bytearray(obj.section(idx))
+    if len(code) != TABLES_DROP_SIZE:
+        return {"size": len(code), "non_reloc_mismatches": None}
+    tgt = bytearray(image[TABLES_DROP - 0x1000:TABLES_DROP - 0x1000 + TABLES_DROP_SIZE])
+    for off, _kind, _add, _sym in obj.rel.get(idx, []):
+        code[off:off + 4] = tgt[off:off + 4] = b"\0\0\0\0"
+    return {"size": len(code), "non_reloc_mismatches": sum(1 for a, b in zip(code, tgt) if a != b)}
+
+
+def build(name, cgu, opt, share, concrete=False, threshold=None, image=None):
     out = ROOT / "work/RE-002-i11388-fee-history-drop-inlining" / name
     for f in glob.glob(f"{out}/release/deps/probe-*"):
         os.unlink(f)
@@ -155,36 +208,50 @@ def build(name, cgu, opt, share):
     if share:
         env["RUSTC_BOOTSTRAP"] = "1"
         env["RUSTFLAGS"] = "-Zshare-generics=yes -Zunstable-options -Csymbol-mangling-version=legacy"
-    r = subprocess.run(cmd + ["--", "-Csave-temps"], env=env, capture_output=True, text=True)
+    if concrete:
+        cmd += ["--features", "ext/concrete_arc"]
+    if threshold:
+        env["RUSTFLAGS"] = f"-Cllvm-args=-inline-threshold={threshold}"
+    # -Cremark=inline only prints LLVM's inlining decisions; it does not change code generation.
+    r = subprocess.run(cmd + ["--", "-Csave-temps", "-Cremark=inline"], env=env, capture_output=True, text=True)
     check(r.returncode == 0, f"build {name}: {r.stderr[-2000:]}")
     files = [Path(p) for p in sorted(glob.glob(f"{out}/release/deps/probe-*.probe.*-cgu.*.rcgu.o"))]
-    rows = [f for f in UNWIND["obj_functions"](files)
+    funcs = UNWIND["obj_functions"](files)
+    tables = sorted({json.dumps(masked_mismatches(o, i, image), sort_keys=True)
+                     for o, i, n in funcs if "Tables$GT$" in n and "drop_in_place" in n and "Result" not in n
+                     and "$LP$" not in n})
+    rows = [f for f in funcs
             if "evm_rpc5boxed28_$u7b$$u7b$closure$u7d$$u7d$17h" in f[2] and "drop_in_place" not in f[2]]
     check(len(rows) == 1, f"{name}: poll closure not unique ({len(rows)})")
     obj, idx, _ = rows[0]
     code = bytearray(obj.section(idx))
     rels = obj.rel.get(idx, [])
-    calls, sdallocx = {}, 0
+    calls, sdallocx, slow = {}, 0, 0
     for off, _kind, _add, sym in rels:
-        nm = obj.syms[sym][0]
+        nm = symbol_name(obj, sym)
         if code[off - 1] == 0xE8:
             cls = demangle_class(nm)
             if cls:
                 calls[cls] = calls.get(cls, 0) + 1
         elif code[off - 2:off] == b"\xff\x15" and "sdallocx" in nm:
             sdallocx += 1
+        elif code[off - 2:off] in (b"\xff\x15", b"\xff\x25") and "9drop_slow" in nm:
+            slow += 1
     for off, _kind, _add, _sym in rels:
         code[off:off + 4] = b"\0\0\0\0"
-    return code, {"poll_size": len(code), "direct_calls": dict(sorted(calls.items())), "got_sdallocx_calls": sdallocx}
+    return code, {"poll_size": len(code), "direct_calls": dict(sorted(calls.items())), "got_sdallocx_calls": sdallocx,
+                  "got_drop_slow_calls": slow, "tables_drop_bodies": [json.loads(x) for x in tables],
+                  "tables_drop_inline_remarks": remark_rows(r.stderr)}
 
 
 def probe_records(image):
     tgt = skeleton(image[POLL - 0x1000:POLL - 0x1000 + POLL_SIZE])
     out = {}
-    for name, cgu, opt, share in CONFIGS:
-        code, rec = build(name, cgu, opt, share)
+    for name, cgu, opt, share, concrete, threshold in CONFIGS:
+        code, rec = build(name, cgu, opt, share, concrete, threshold, image)
         rec["skeleton_ratio"] = round(difflib.SequenceMatcher(None, skeleton(code), tgt, autojunk=False).ratio(), 4)
-        rec["config"] = {"codegen_units": cgu, "opt_level": opt or "3", "share_generics": share}
+        rec["config"] = {"codegen_units": cgu, "opt_level": opt or "3", "share_generics": share,
+                         "concrete_arc_store": concrete, "llvm_inline_threshold": threshold}
         out[name] = rec
         print(f"{name}: {rec['poll_size']} B, skeleton ratio {rec['skeleton_ratio']}, "
               f"sdallocx {rec['got_sdallocx_calls']}, direct {rec['direct_calls']}")
@@ -199,10 +266,31 @@ def validate(rec, facts):
         check(row["calls_from_poll"] >= 2, f"{a} is not called from the poll")
     check(facts["table_triple_drop"]["sdallocx_got_calls"] == 3
           and facts["table_triple_drop"]["arc_drop_slow_got_calls_or_jumps"] == 3, "table drop shape")
+    calls = poll["direct_calls"]
+    expected = {cls: calls.get(f"{a:#x}", 0) for a, cls in CLASS_OF.items()}
+    check(sorted(calls.get(f"{a:#x}", 0) for a in VEC_SINGLES) == [1, 1, 1], "three singleton Vec drops")
+    expected.update({cls: 1 for cls in VEC_CLASSES})
+
+    def same_drops(p):
+        return ({k: v for k, v in p["direct_calls"].items() if k != "other drop_in_place"} == expected
+                and p["got_drop_slow_calls"] == 0 and p["got_sdallocx_calls"] == poll["got_sdallocx_calls"])
+
     for name, p in rec["probe"].items():
+        cfg = p["config"]
         check(p["poll_size"] != poll["fde_size"] or p["skeleton_ratio"] < 1, f"{name} would be a match")
-        check(p["direct_calls"].get("drop_in_place<Tables>", 0) == 0, f"{name} keeps the Tables drop out of line")
-    check(rec["result"] == "negative", "result must stay negative while no configuration keeps the drops out of line")
+        exact = [b for b in p["tables_drop_bodies"] if b["non_reloc_mismatches"] == 0]
+        # Only the concrete Arc store gives #115's 190-byte table-triple drop body.
+        check(bool(exact) == cfg["concrete_arc_store"], f"{name}: Tables drop body vs 0x29e4c10")
+        if cfg["concrete_arc_store"]:
+            check(p["got_drop_slow_calls"] > 0 or cfg["llvm_inline_threshold"] == 180,
+                  f"{name}: Arc::drop_slow should be reached through the GOT")
+            check("Arc::drop_slow" not in p["direct_calls"], f"{name}: direct Arc::drop_slow call")
+        # Only the diagnostic threshold-180 build keeps the same drops out of line as #115.
+        check(same_drops(p) == (cfg["llvm_inline_threshold"] == 180), f"{name}: out-of-line drop multiset")
+    remarks = rec["probe"]["concrete_arc_cgu4"]["tables_drop_inline_remarks"]
+    check(["success", "_ZN5probe5model7evm_rpc12blocks_range28_$u7b$$u7b$closure$u7d$$u7d$", 190, 250] in remarks,
+          "default build inlines the Tables drop into the blocks_range poll (cost 190, threshold 250)")
+    check(rec["result"] == "negative", "result must stay negative while no configuration matches the poll")
 
 
 def controls(rec, facts):
@@ -210,8 +298,17 @@ def controls(rec, facts):
     for name, mutate in (
         ("tampered_target_digest", lambda r: r["target"].__setitem__("sha256", "0" * 64)),
         ("wrong_poll_call_count", lambda r: r["target_facts"]["poll"]["direct_calls"].__setitem__("0x29e4c10", 1)),
-        ("claimed_out_of_line_tables_drop",
-         lambda r: r["probe"]["cgu4"]["direct_calls"].__setitem__("drop_in_place<Tables>", 2)),
+        ("claimed_default_drop_multiset",
+         lambda r: r["probe"]["concrete_arc_cgu4"].update(copy.deepcopy(
+             {k: r["probe"]["concrete_arc_cgu4_inline180"][k] for k in ("direct_calls", "got_drop_slow_calls",
+                                                                      "got_sdallocx_calls")}))),
+        ("tampered_inline180_tables_calls",
+         lambda r: r["probe"]["concrete_arc_cgu4_inline180"]["direct_calls"].__setitem__("drop_in_place<Tables>", 1)),
+        ("tables_body_mismatch",
+         lambda r: r["probe"]["concrete_arc_cgu4"]["tables_drop_bodies"][0].__setitem__("non_reloc_mismatches", 3)),
+        ("dyn_arc_body_claimed_exact",
+         lambda r: r["probe"]["cgu4"]["tables_drop_bodies"].__setitem__(0, {"size": 190, "non_reloc_mismatches": 0})),
+        ("wrong_vec_single_count", lambda r: r["target_facts"]["poll"]["direct_calls"].__setitem__("0x29f1000", 2)),
         ("claimed_positive_result", lambda r: r.__setitem__("result", "match")),
     ):
         bad = copy.deepcopy(rec)
@@ -247,7 +344,8 @@ def main():
           f"{len(OUT_OF_LINE)} kept out of line, {facts['poll']['got_sdallocx_calls']} sdallocx GOT calls")
     for name, p in rec["probe"].items():
         print(f"probe {name}: {p['poll_size']} B, ratio {p['skeleton_ratio']}, sdallocx {p['got_sdallocx_calls']}, "
-              f"Tables drop calls {p['direct_calls'].get('drop_in_place<Tables>', 0)}")
+              f"Tables drop calls {p['direct_calls'].get('drop_in_place<Tables>', 0)}, "
+              f"GOT drop_slow {p['got_drop_slow_calls']}, Tables bodies {p['tables_drop_bodies']}")
     print("controls rejected:", ", ".join(controls(rec, facts)))
     return 0
 
