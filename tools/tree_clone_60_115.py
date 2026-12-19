@@ -29,7 +29,9 @@ MASK32 = (1 << 32) - 1
 
 def _dword(name, value):
     """Read a field at native dword width (exact integers only)."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: an int subclass masks through its own
+    # __and__, so its face value is not the tag dword.
+    if type(value) is not int:
         raise ValueError("%s is not a dword: %r" % (name, value))
     return value & MASK32
 
@@ -69,6 +71,13 @@ def _clone_chain(first_src, first_link, ancestors):
         if id(src) in seen or id(src) in ancestors:
             raise ValueError("cyclic tree structure")
         seen.add(id(src))
+        # Exact node/string shapes: a TreeNode subclass can
+        # spell tag/strings/child/next through properties, and
+        # a non-string field is not a rebuilt string object.
+        if type(src) is not TreeNode:
+            raise ValueError("source node must be an exact TreeNode")
+        if type(src.string_a) is not str or type(src.string_b) is not str:
+            raise ValueError("node strings must be exact strings")
         new = TreeNode(_dword("tag", src.tag), link=link,
                        string_a=src.string_a, string_b=src.string_b)
         if prev_new is not None:
@@ -95,25 +104,31 @@ def clone_tree(src, link=None):
     return _clone_chain(src, link, frozenset())
 
 
-def node_count(root):
+def node_count(root, _path=frozenset()):
     """Count nodes in a tree (child subtrees plus sibling chains)."""
     if root is None:
         return 0
+    if type(root) is not TreeNode or id(root) in _path:
+        raise ValueError("cyclic or non-exact tree structure")
+    _path = _path | {id(root)}
     total = 1
     if root.child is not None:
-        total += node_count(root.child)
+        total += node_count(root.child, _path)
     if root.next is not None:
-        total += node_count(root.next)
+        total += node_count(root.next, _path)
     return total
 
 
-def preorder_tags(root):
+def preorder_tags(root, _path=frozenset()):
     """Tags in pre-order: node, child subtree, then next siblings."""
     if root is None:
         return []
-    tags = [root.tag]
+    if type(root) is not TreeNode or id(root) in _path:
+        raise ValueError("cyclic or non-exact tree structure")
+    _path = _path | {id(root)}
+    tags = [_dword("tag", root.tag)]
     if root.child is not None:
-        tags.extend(preorder_tags(root.child))
+        tags.extend(preorder_tags(root.child, _path))
     if root.next is not None:
-        tags.extend(preorder_tags(root.next))
+        tags.extend(preorder_tags(root.next, _path))
     return tags
