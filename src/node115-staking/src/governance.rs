@@ -320,7 +320,8 @@ impl GovernanceState {
 
         let end_time = proposal.end_time;
         // 0x3c3423d: extend voter's delegation lockup to proposal.end_time.
-        self.delegation_lockup_until
+        let lockup_extended_to = *self
+            .delegation_lockup_until
             .entry(voter)
             .and_modify(|cur| {
                 if end_time > *cur {
@@ -336,8 +337,9 @@ impl GovernanceState {
         if let Some(slot) = self.long_term_lockup_until.get_mut(&voter) {
             match *slot {
                 Some(lockup_end) if now < lockup_end => {
-                    weight = apply_long_term_vote_boost(weight);
-                    long_term_boost_applied = true;
+                    let boosted = apply_long_term_vote_boost(weight);
+                    long_term_boost_applied = boosted != weight;
+                    weight = boosted;
                 }
                 Some(_) => {
                     *slot = None;
@@ -353,7 +355,7 @@ impl GovernanceState {
         Ok(GovVoteOutcome {
             weight,
             choice,
-            lockup_extended_to: end_time,
+            lockup_extended_to,
             long_term_boost_applied,
             expired_lockup_cleared,
         })
