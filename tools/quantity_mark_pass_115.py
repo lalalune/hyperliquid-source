@@ -82,11 +82,15 @@ class Case:
 
 
 def u64_cast(x):
+    if type(x) not in (int, float):
+        raise ValueError('u64_cast requires exact numeric x')
     """The saturating f64 -> u64 sequence of the pass for x >= 0 or NaN-free input (see model)."""
     return M64 if x > SATURATE else int(x)
 
 
 def round_away(x):
+    if type(x) not in (int, float):
+        raise ValueError('round_away requires exact numeric x')
     if x != x or x in (math.inf, -math.inf):
         return x
     a = abs(x)
@@ -96,6 +100,8 @@ def round_away(x):
 
 
 def mark_count(mark, scale, mut):
+    if type(mark) is not int or type(scale) not in (int, float) or type(mut) is not tuple:
+        raise ValueError('mark_count requires exact int mark, numeric scale and tuple mut')
     prod = float(mark) * scale
     r = round_away(prod)
     if "round_half_even" in mut:
@@ -255,6 +261,8 @@ def callee_rows(image):
 
 
 def pack_double(x):
+    if type(x) not in (int, float):
+        raise ValueError('pack_double requires exact numeric x')
     return struct.unpack("<Q", struct.pack("<d", x))[0]
 
 
@@ -455,6 +463,8 @@ class Harness:
 
 
 def gen_case(seed):
+    if type(seed) is not int:
+        raise ValueError('gen_case requires exact int seed')
     rng = random.Random(seed * 7919 + 13)
     c = Case()
     c.seed = seed
@@ -532,11 +542,15 @@ def wide(c, rng):
 
 
 def sig(log, out, skip_kernel=False):
+    if type(log) is not list or type(out) is not tuple or type(skip_kernel) is not bool:
+        raise ValueError('sig requires exact list log, tuple out and bool skip_kernel')
     rows = [r for r in log if not (skip_kernel and r[0] == "kernel")]
     return hashlib.sha256(repr((rows, out)).encode()).hexdigest()[:16]
 
 
 def outcome_name(out):
+    if type(out) is not tuple:
+        raise ValueError('outcome_name requires exact tuple out')
     return out[0] + (":" + str(out[1]) if len(out) > 1 else "")
 
 
@@ -621,6 +635,8 @@ def compare(harness, c, mut=(), strict=True):
 
 
 def corpus(count):
+    if type(count) is not int:
+        raise ValueError('corpus requires exact int count')
     return [gen_case(seed) for seed in range(1, count + 1)]
 
 
