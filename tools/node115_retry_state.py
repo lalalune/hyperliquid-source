@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import struct
 import subprocess
+from types import MappingProxyType
 
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elf_index import sections
@@ -16,25 +17,33 @@ PACKET = ROOT / 'research/work-items/RE-012-node115-retry-state'
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 START, END = 0x2a64130, 0x2a64bd7
-TABLES = {
-    0x603058: [0x2a64168, 0x2a644b7, 0x2a644aa, 0x2a641e7],
-    0x603068: [0x2a64205, 0x2a644d9, 0x2a644c4, 0x2a642ae],
-    0x603078: [0x2a642df, 0x2a64500, 0x2a644ee, 0x2a643e4, 0x2a6440e],
-    0x60308c: [0x2a64409, 0x2a64524, 0x2a64512, 0x2a64413],
-    0x60309c: [0x2a64431, 0x2a64548, 0x2a64536, 0x2a64436],
-}
+TABLES = MappingProxyType({
+    0x603058: (0x2a64168, 0x2a644b7, 0x2a644aa, 0x2a641e7),
+    0x603068: (0x2a64205, 0x2a644d9, 0x2a644c4, 0x2a642ae),
+    0x603078: (0x2a642df, 0x2a64500, 0x2a644ee, 0x2a643e4, 0x2a6440e),
+    0x60308c: (0x2a64409, 0x2a64524, 0x2a64512, 0x2a64413),
+    0x60309c: (0x2a64431, 0x2a64548, 0x2a64536, 0x2a64436),
+})
 CALLER_START, CALLER_END = 0x2aebde4, 0x2aebe10
 
 
 def check_table(va, raw, starts):
+    if type(va) is not int or va not in TABLES:
+        raise ValueError('Retry dispatch table changed')
+    if type(raw) not in (bytes, bytearray):
+        raise ValueError('Retry dispatch table changed')
+    if type(starts) is not set or any(type(x) is not int for x in starts):
+        raise ValueError('Retry dispatch table changed')
     targets = [va + n[0] for n in struct.iter_unpack('<i', raw)]
-    if targets != TABLES[va] or any(target not in starts for target in targets):
+    if targets != list(TABLES[va]) or any(target not in starts for target in targets):
         raise ValueError('Retry dispatch table changed')
     return targets
 
 
 def check_body(body):
     """Check retry state, counter and result-ownership instruction boundaries."""
+    if type(body) is not bytes:
+        raise ValueError('Incomplete native decode')
     instructions = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, START))
     if sum(i.size for i in instructions) != END - START:
         raise ValueError('Incomplete native decode')
@@ -81,6 +90,8 @@ def check_body(body):
 
 
 def produce(data=None):
+    if data is not None and type(data) is not bytes:
+        raise ValueError('Node115 digest mismatch')
     data = TARGET.read_bytes() if data is None else data
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('Node115 digest mismatch')
@@ -182,6 +193,8 @@ def produce(data=None):
 
 
 def canonical_export(raw):
+    if type(raw) is not bytes:
+        raise ValueError('canonical export requires exact bytes')
     # Text-only trailing whitespace; original instruction bytes remain unchanged.
     return b'\n'.join(line.rstrip() for line in raw.splitlines()) + b'\n'
 

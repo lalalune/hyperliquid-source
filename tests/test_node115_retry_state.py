@@ -73,5 +73,30 @@ class RetryStateTests(unittest.TestCase):
             subject.check_body(self.body[:-1])
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_dispatch_tables_read_only(self):
+        with self.assertRaises(TypeError):
+            subject.TABLES[0x603058] = ()
+        with self.assertRaises(AttributeError):
+            subject.TABLES[0x603058].append(0)
+
+    def test_check_table_rejects_lying_shapes(self):
+        va = 0x603058
+        raw = b'\x00' * 16
+        for bad_va, bad_raw, bad_starts in (
+                (True, raw, set()), (va, 'raw', set()),
+                (va, raw, []), (0x1234, raw, set())):
+            with self.assertRaisesRegex(ValueError, 'dispatch table changed'):
+                subject.check_table(bad_va, bad_raw, bad_starts)
+
+    def test_exact_bytes_gates(self):
+        with self.assertRaisesRegex(ValueError, 'Incomplete native decode'):
+            subject.check_body(bytearray(b'x'))
+        with self.assertRaisesRegex(ValueError, 'digest mismatch'):
+            subject.produce(bytearray(b'x'))
+        with self.assertRaisesRegex(ValueError, 'exact bytes'):
+            subject.canonical_export('x')
+
 if __name__ == '__main__':
     unittest.main()
