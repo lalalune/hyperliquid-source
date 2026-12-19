@@ -44,6 +44,8 @@ CALLERS = [
 
 
 def check_body(body):
+    if type(body) is not bytes:
+        raise ValueError('check_body requires exact bytes body')
     """Check every instruction of the 126-byte gate FDE against the claim."""
     instructions = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, START))
     if sum(i.size for i in instructions) != END - START:
@@ -98,6 +100,8 @@ def check_body(body):
 
 
 def check_window(body, start, site, register):
+    if type(body) is not bytes or type(start) is not int or type(site) is not int or type(register) is not str:
+        raise ValueError('check_window requires exact bytes body, int start/site and str register')
     """Check one caller excerpt window: it must end in mov rdi, <reg>; call gate."""
     instructions = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, start))
     if sum(i.size for i in instructions) != len(body):
@@ -112,6 +116,8 @@ def check_window(body, start, site, register):
 
 
 def produce(data=None):
+    if data is not None and type(data) is not bytes:
+        raise ValueError('produce requires exact bytes data')
     data = TARGET.read_bytes() if data is None else data
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('Node115 digest mismatch')
@@ -291,6 +297,8 @@ def produce(data=None):
 
 
 def canonical_export(raw):
+    if type(raw) is not bytes:
+        raise ValueError('canonical_export requires exact bytes operand')
     # Text-only trailing whitespace; original instruction bytes remain unchanged.
     return b'\n'.join(line.rstrip() for line in raw.splitlines()) + b'\n'
 
