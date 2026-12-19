@@ -1,0 +1,284 @@
+{
+ "packet": "RE-011-i3922-forwarder-module-new",
+ "component": "evm-rpc",
+ "issue": 3922,
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0, opt-level 3, ThinLTO, overflow checks, codegen units per record, save-temps",
+ "bodies_sha256": "1ccf7dc0016781e1947cb73ab23216ef175a24de98da6d5ab3f9118ee461baa3",
+ "records": [
+  {
+   "label": "evm-rpc evm_write_forwarder: jsonrpsee RpcModule::new for the Forwarder context (0x16b4720)",
+   "start": 23807776,
+   "end": 23808038,
+   "codegen_units": 9,
+   "length": 262,
+   "source_offset": 0,
+   "symbol": "_ZN14jsonrpsee_core6server10rpc_module24RpcModule$LT$Context$GT$3new17hecce39460c053c5bE",
+   "source_body_sha256": "30839ed1d5381232585b38fc8350ecd2afa667660cdb73553e994f1ce61bb07a",
+   "target_body_sha256": "5d06024e365758ae41aaf158579fe29eee23624c86db3173a8c5cd2a526af54e",
+   "raw_equal_bytes": 212,
+   "raw_difference_offsets": [
+    47,
+    48,
+    49,
+    50,
+    58,
+    59,
+    60,
+    61,
+    83,
+    84,
+    85,
+    86,
+    98,
+    99,
+    100,
+    101,
+    125,
+    126,
+    127,
+    128,
+    136,
+    137,
+    138,
+    139,
+    187,
+    188,
+    189,
+    190,
+    205,
+    206,
+    207,
+    208,
+    225,
+    226,
+    227,
+    228,
+    233,
+    234,
+    235,
+    236,
+    244,
+    245,
+    252,
+    253,
+    254,
+    255,
+    258,
+    259,
+    260,
+    261
+   ],
+   "relocations": [
+    {
+     "offset": 47,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 58,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 83,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 98,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 125,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 136,
+     "width": 4,
+     "type": 2,
+     "addend": 12
+    },
+    {
+     "offset": 187,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 205,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 225,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 233,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 244,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 252,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 258,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    }
+   ],
+   "symbols": [
+    "memcpy",
+    "_rjem_malloc",
+    "memcpy",
+    "_rjem_malloc",
+    "anon.1871d5d7fccb1634986129fc9328b64a.10.llvm.7615816514460194415",
+    "anon.1871d5d7fccb1634986129fc9328b64a.10.llvm.7615816514460194415",
+    "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+    "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h2465af49559fb98aE",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    "_ZN4core3ptr49drop_in_place$LT$evmrpc..forwarder..Forwarder$GT$17hf0223d49068f5e0eE.llvm.7615816514460194415",
+    "_Unwind_Resume",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   ],
+   "call_sites": [
+    [
+     0,
+     175,
+     0,
+     0
+    ],
+    [
+     175,
+     16,
+     237,
+     0
+    ],
+    [
+     193,
+     16,
+     211,
+     0
+    ],
+    [
+     220,
+     9,
+     231,
+     1
+    ],
+    [
+     240,
+     8,
+     256,
+     1
+    ],
+    [
+     248,
+     14,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "evm-rpc evm_write_forwarder: Arc::drop_slow for the Forwarder context (0x16bc1a0)",
+   "start": 23839136,
+   "end": 23839236,
+   "codegen_units": 9,
+   "length": 100,
+   "source_offset": 262,
+   "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h2465af49559fb98aE",
+   "source_body_sha256": "dbb847921c77ad1c6e17d9fa0294d5ca0e9f00e8c11b61dc0ef941a748c939de",
+   "target_body_sha256": "bdd6aadc13ac875ddfefd39b13e9cd8eb15ab9107cfb3ef17b35d6c4d2a36617",
+   "raw_equal_bytes": 84,
+   "raw_difference_offsets": [
+    12,
+    13,
+    14,
+    15,
+    48,
+    49,
+    50,
+    51,
+    88,
+    89,
+    90,
+    91,
+    96,
+    97,
+    98,
+    99
+   ],
+   "relocations": [
+    {
+     "offset": 12,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 48,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 88,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 96,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "symbols": [
+    "_ZN4core3ptr49drop_in_place$LT$evmrpc..forwarder..Forwarder$GT$17hf0223d49068f5e0eE.llvm.7615816514460194415",
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    "_Unwind_Resume"
+   ],
+   "call_sites": [
+    [
+     11,
+     5,
+     60,
+     0
+    ],
+    [
+     16,
+     84,
+     0,
+     0
+    ]
+   ]
+  }
+ ]
+}

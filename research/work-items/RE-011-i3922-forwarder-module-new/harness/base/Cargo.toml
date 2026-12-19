@@ -1,0 +1,8 @@
+[package]
+name = "base"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+hyper = { version = "=0.14.16", features = ["client", "http1", "http2", "tcp", "runtime"] }
+hyper-tls = "=0.5.0"
+native-tls = "=0.2.14"
