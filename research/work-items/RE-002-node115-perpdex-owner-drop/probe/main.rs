@@ -84,10 +84,37 @@ pub enum Mod<D, M> { D(D), M(M) }
 #[repr(C)] pub struct E40(U<2>, Vec<MaybeUninit<U<12>>>);
 #[repr(C)] pub struct Pad<X, const N: usize>(X, U<N>);
 #[repr(C)] pub struct W5(BTreeMap<U<1>, U<1>>, bool, [u8; 7], U<9>);
-#[repr(C)] pub struct W22(T64, u64, Mod<VecDeque<U<6>>, M2470ac0>, U<7>);
+#[repr(C)] pub struct W22<M>(T64, u64, Mod<VecDeque<U<6>>, M>, U<7>);
+
+// The five map fields whose B-tree drop is out of line in one codegen context and an inline IntoIter loop in the
+// other. Fs: 0x2ac3a80, 0x2a9ff60, 0x18802e0 (maps +0x3fa8/+0x3ff8 inline, +0x4038/+0x40a0/+0x37f0 called);
+// Gs: 0x3007980 (the reverse).
+pub trait Ctx { type D11; type D15; type D16; type D17; type D19; type D22; }
+pub struct Fs;
+impl Ctx for Fs {
+    type D11 = Mod<VecDeque<U<6>>, BTreeMap<U<3>, U<3>>>;
+    type D15 = Mod<VecDeque<U<7>>, BTreeMap<U<3>, U<4>>>;
+    type D16 = Mod<Q24fce00, M2479aa0>;
+    type D17 = Mod<VecDeque<U<10>>, M2479f10>;
+    type D19 = Mod<VecDeque<[u8; 41]>, M2479680>;
+    type D22 = W22<M2470ac0>;
+}
+leaf!(M3938130, n115_3938130, U<3>);
+leaf!(K16, n115_k16, U<3>);
+leaf!(V16, n115_v16, U<4>);
+leaf!(M3932310, n115_3932310, U<3>);
+pub struct Gs;
+impl Ctx for Gs {
+    type D11 = Mod<VecDeque<U<6>>, M3938130>;
+    type D15 = Mod<VecDeque<U<7>>, M3932310>;
+    type D16 = Mod<VecDeque<(K16, V16)>, BTreeMap<K16, V16>>;
+    type D17 = Mod<VecDeque<U<10>>, BTreeMap<U<5>, U<5>>>;
+    type D19 = Mod<VecDeque<[u8; 41]>, BTreeMap<[u8; 20], [u8; 21]>>;
+    type D22 = W22<BTreeMap<U<3>, U<3>>>;
+}
 #[repr(C)] pub struct W29(Option<Box<dyn Tr>>, U<8>);
 
-pub struct Outer<B> {
+pub struct Outer<B, C: Ctx = Fs> {
     d0: F0,
     d1: Vec<E512>,
     d2: Vec<E288>,
@@ -99,18 +126,18 @@ pub struct Outer<B> {
     d8: F8,
     d9: F9,
     d10: Mod<VecDeque<E48>, BTreeMap<String, U<3>>>,
-    d11: Mod<VecDeque<U<6>>, BTreeMap<U<3>, U<3>>>,
+    d11: C::D11,
     d12: Pad<Mod<VecDeque<(u64, (Option<Vec<U<3>>>, u64))>, BTreeMap<u64, (Option<Vec<U<3>>>, u64)>>, 2>,
     d13: B,
     d14: F14,
-    d15: Mod<VecDeque<U<7>>, BTreeMap<U<3>, U<4>>>,
-    d16: Mod<Q24fce00, M2479aa0>,
-    d17: Mod<VecDeque<U<10>>, M2479f10>,
+    d15: C::D15,
+    d16: C::D16,
+    d17: C::D17,
     d18: Pad<Mod<VecDeque<(K18, V18)>, BTreeMap<K18, V18>>, 5>,
-    d19: Mod<VecDeque<[u8; 41]>, M2479680>,
+    d19: C::D19,
     d20: F20,
     d21: F21,
-    d22: W22,
+    d22: C::D22,
     d23: Pad<Mod<VecDeque<U<4>>, BTreeMap<U<2>, U<2>>>, 18>,
     d24: VecDeque<E40>,
     d25: F25,
@@ -144,6 +171,10 @@ pub fn n115_take_2a9ff60(b: Box<Outer<F13h>>) { drop(b) }
 // 0x18802e0 and its copies: drop_in_place::<Outer<HyperEvm>> itself, out of line (no box to free).
 #[no_mangle] #[used]
 pub static N115_KEEP_18802E0: unsafe fn(*mut Outer<F13e>) = std::ptr::drop_in_place::<Outer<F13e>>;
+// 0x3007980 and its copies: drop_in_place of the HyperEvm instance in the other inlining context.
+leaf!(F13g, n115_2ac2800, u, (T64, U<376>));
+#[no_mangle] #[used]
+pub static N115_KEEP_3007980: unsafe fn(*mut Outer<F13g, Gs>) = std::ptr::drop_in_place::<Outer<F13g, Gs>>;
 
 // Other consumers of the K18/V18 map keep drop_in_place::<btree_map::IntoIter<K18, V18>> out of line, so the
 // owner builds the IntoIter on its stack and calls it, as the node does at +0x4058 (without them: 3,368 bytes).
@@ -151,6 +182,10 @@ pub static N115_KEEP_18802E0: unsafe fn(*mut Outer<F13e>) = std::ptr::drop_in_pl
 pub fn eat(m: BTreeMap<K18, V18>) { for x in m { black_box(x); } }
 #[inline(never)]
 pub fn eat2(m: BTreeMap<K18, V18>) { for x in m.into_iter().rev() { black_box(x); } }
+#[inline(never)]
+pub fn eat3(m: BTreeMap<K16, V16>) { for x in m { black_box(x); } }
+#[inline(never)]
+pub fn eat4(m: BTreeMap<K16, V16>) { for x in m.into_iter().rev() { black_box(x); } }
 
 // Iterating consumers give dying_next of each Copy-entry map more than one caller, which keeps it out of line as in
 // the node; then the map drops inline into the owner as the IntoIter loop.
@@ -158,17 +193,21 @@ macro_rules! users { ($($a:ident $b:ident $k:ty, $v:ty);*) => { $(
     #[inline(never)] pub fn $a(m: BTreeMap<$k, $v>) { for (k, _) in m { black_box(k); } }
     #[inline(never)] pub fn $b(m: BTreeMap<$k, $v>, n: &mut u64) { for (k, _) in m { *n += 1; black_box(k); } }
 )* }; }
-users!(ua1 ua2 U<1>, U<1>; ub1 ub2 U<3>, U<3>; uc1 uc2 U<3>, U<4>; ud1 ud2 U<2>, U<2>; ue1 ue2 u64, (Option<Vec<U<3>>>, u64));
+users!(ua1 ua2 U<1>, U<1>; ub1 ub2 U<3>, U<3>; uc1 uc2 U<3>, U<4>; ud1 ud2 U<2>, U<2>; ue1 ue2 u64, (Option<Vec<U<3>>>, u64); uf1 uf2 U<5>, U<5>; ug1 ug2 [u8; 20], [u8; 21]);
 
 fn main() {
     #[cfg(layout)] layout();
     eat(black_box(BTreeMap::new()));
     eat2(black_box(BTreeMap::new()));
+    eat3(black_box(BTreeMap::new()));
+    eat4(black_box(BTreeMap::new()));
     ua1(black_box(BTreeMap::new())); ua2(black_box(BTreeMap::new()), &mut 0);
     ub1(black_box(BTreeMap::new())); ub2(black_box(BTreeMap::new()), &mut 0);
     uc1(black_box(BTreeMap::new())); uc2(black_box(BTreeMap::new()), &mut 0);
     ud1(black_box(BTreeMap::new())); ud2(black_box(BTreeMap::new()), &mut 0);
     ue1(black_box(BTreeMap::new())); ue2(black_box(BTreeMap::new()), &mut 0);
+    uf1(black_box(BTreeMap::new())); uf2(black_box(BTreeMap::new()), &mut 0);
+    ug1(black_box(BTreeMap::new())); ug2(black_box(BTreeMap::new()), &mut 0);
     black_box(n115_take_2ac3a80 as fn(Box<Outer<F13>>));
     black_box(n115_take_2a9ff60 as fn(Box<Outer<F13h>>));
 }

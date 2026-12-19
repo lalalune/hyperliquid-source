@@ -6,8 +6,8 @@ executed.
 2. Target facts the README states: the drop order and field offsets of the 0x42c8-byte struct (read from the
    0x2ac3a80 body), the 0x1b20-byte shift of every field after +0x1108 in the 0x27a8-byte HyperEvm instance, the
    PerpDex element drop, and that each copy's out-of-line field drops are copies of the same size as 0x2ac3a80's.
-3. The four 3,451-byte copies of 0x18802e0 are the HyperEvm-instance drop without the box free; the 3,627-byte
-   0x3007980 family (reported, not reproduced) has the HyperEvm-instance offsets.
+3. The four 3,451-byte copies of 0x18802e0 are the HyperEvm-instance drop without the box free; the three 3,627-byte
+   copies of 0x3007980 are the same drop in a second inlining context (two map drops called instead of inlined).
 """
 import json, re, sys
 from pathlib import Path
@@ -21,7 +21,7 @@ MD = Cs(CS_ARCH_X86, CS_MODE_64)
 BIG = (0x2ac3a80, 0x2ca6e30, 0x2e02d90, 0x5a57e10)       # 0x42c8-byte struct, block-building context at +0x1108
 EVM = (0x2a9ff60, 0x5634bf0)                             # 0x27a8-byte struct, HyperEvm at +0x1108
 PLAIN = (0x18802e0, 0x1d990c0, 0x2c881e0, 0x4854da0)  # drop_in_place of the HyperEvm instance, no box free
-OPEN = {0x3007980: (0x3cf1010, 0x3f22170)}
+SECOND = (0x3007980, 0x3cf1010, 0x3f22170)          # the same, in a second inlining context
 SHIFT = 0x42c8 - 0x27a8
 # Normal-path drop order of 0x2ac3a80: field offset -> how it is dropped (out-of-line callee, or the inline shape).
 ORDER = [0x0, 0x3ac0, 0x3ad8, 0x3af0, 0x3c58, 0x41e8, 0xba0, 0x3f08, 0xd88, 0x3ce8, 0x3f88, 0x3fa8, 0x3fc8, 0x1108,
@@ -116,15 +116,17 @@ def main():
         assert node.fde[va] - va == 3451 and not any(i.op_str in ("esi, 0x27a8", "esi, 0x42c8") for i in got), hex(va)
         assert got[-1].mnemonic == "call" and sum(i.mnemonic == "ret" for i in got) == 1, hex(va)
         assert [rbp_offsets(i) for i in got if rbp_offsets(i)] == [rbp_offsets(i) for i in evm if rbp_offsets(i)], hex(va)
-    # Not reproduced: the same struct offsets as the HyperEvm instance, other block layout or inlining.
-    for va, copies in OPEN.items():
+    # Second inlining context: no box free, every rbp offset inside a field of the HyperEvm layout, the B-tree maps
+    # of +0x3fa8 and +0x3ff8 (payload at +8) dropped by calls, while 0x2a9ff60 drops them inline.
+    starts = sorted(o - (SHIFT if o >= 0x37f0 else 0) for o in ORDER)
+    lea_call = lambda ins, off: any(a.op_str == "rdi, [rbp + %#x]" % off and b.mnemonic == "call" for a, b in zip(ins, ins[1:]))
+    for va in SECOND:
         got = body(node, va)
-        assert {o for i in got for o in rbp_offsets(i)} >= {0x1108, 0x1fa0, 0x2758}, hex(va)
-        assert not any(i.op_str == "esi, 0x27a8" for i in got) and node.fde[va] - va == 3627, hex(va)
-        for c in copies:
-            assert node.fde[c] - c == node.fde[va] - va
-    print("verify: target observations hold for 4 + 2 + 4 matched copies and the open 0x3007980 family (3 copies)")
-
+        assert node.fde[va] - va == 3627 and not any(i.op_str in ("esi, 0x27a8", "esi, 0x42c8") for i in got), hex(va)
+        assert all(max(f for f in starts if f <= o) + 0x400 > o for i in got for o in rbp_offsets(i)), hex(va)
+        for f in (0x3fa8, 0x3ff8):
+            assert lea_call(got, f - SHIFT + 8) and not lea_call(evm, f - SHIFT + 8), (hex(va), hex(f))
+    print("verify: target observations hold for 4 + 2 + 4 + 3 matched copies")
 
 if __name__ == "__main__":
     main()
