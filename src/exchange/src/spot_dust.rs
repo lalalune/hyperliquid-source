@@ -11,11 +11,15 @@
 //! The name "dust" is an inference: the step selects, per user, the balances
 //! smaller than one unit of the token's size decimals whose value is at most a
 //! fixed amount, and the ledger status list carries "Spot Dust Conversion"
-//! (`spot_status.rs`). What the step does with the selection is not modelled
-//! here.
+//! (`spot_status.rs`). [`collect_spot_dust`] models how 0x3bf6950 folds the
+//! selections into the map it returns to begin_block
+//! (`research/work-items/RE-008-node115-begin-block-spot-dust-collect/`);
+//! what begin_block does with that map is not modelled here.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
+
+use node115_base::l1_map::L1Map;
 
 use crate::clock::ExchangeTime;
 
@@ -165,4 +169,43 @@ pub fn select_spot_dust(
         }
     }
     Ok((!selected.is_empty()).then_some(selected))
+}
+
+/// What 0x3bf6950 returns: per token, the selected users and their amounts.
+pub type DustGroups = L1Map<u64, L1Map<[u8; 20], u64>>;
+
+/// 0x3bf6950 after its parallel collection: the per-user selections of
+/// [`select_spot_dust`] over the user rows (spot clearinghouse `+0x370`), kept
+/// in a map by user, are folded in user order and, per user, token order into
+/// `token -> (user -> amount)`. A running total per token (0x3cd0da0 /
+/// 0x3f14f20, `add` at 0x3bf7eb6) must not wrap: an amount that would wrap it
+/// is left out of the result and out of the total (`jb` 0x3bf7ebb), and later
+/// users of that token are still added.
+///
+/// A panic of the selection is reported for the first user row, in Vec order,
+/// that raises one; the vectors of the collect packet raise none.
+pub fn collect_spot_dust(
+    markets: &DustMarkets<'_>,
+    users: &[([u8; 20], Vec<DustBalance>)],
+) -> Result<DustGroups, DustPanic> {
+    let mut selections = BTreeMap::new();
+    for (user, balances) in users {
+        if let Some(selected) = select_spot_dust(markets, *user, balances)? {
+            // The selection is itself a map by token (L1Map insert 0x3ce4890).
+            selections.insert(*user, selected.into_iter().collect::<BTreeMap<_, _>>());
+        }
+    }
+    let mut totals: BTreeMap<u64, u64> = BTreeMap::new();
+    let mut groups = DustGroups::new();
+    for (user, selected) in selections {
+        for (token, amount) in selected {
+            let total = totals.entry(token).or_insert(0);
+            let Some(next) = total.checked_add(amount) else {
+                continue;
+            };
+            *total = next;
+            groups.entry(token).or_default().insert(user, amount);
+        }
+    }
+    Ok(groups)
 }
