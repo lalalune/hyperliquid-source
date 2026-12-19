@@ -176,5 +176,42 @@ class TestNativeWidthExactness(unittest.TestCase):
         self.assertEqual(out["status_code"], 0)
         self.assertTrue(out["parsed"])
 
+
+class TestExactSpellings(unittest.TestCase):
+    def test_truthy_parse_spellings_refused(self):
+        for bad in (1, 0, "yes", None):
+            with self.assertRaises(ValueError):
+                gate.apply_outcome(0, bad, 0, "ttl")
+
+    def test_parse_flag_unread_on_skip_arm(self):
+        out = gate.apply_outcome(4, "unread", None, "ttl")
+        self.assertEqual(out["status_code"], 0)
+
+    def test_lying_name_refused_on_message_arms(self):
+        class LyingName(str):
+            def __radd__(self, other):
+                return other + "forged"
+
+        for verification in (1, 0):
+            with self.assertRaises(ValueError):
+                gate.apply_outcome(verification, False, 0,
+                                   LyingName("ttl"))
+        # The fallback arm reports no message, so the name
+        # stays unread there.
+        out = gate.apply_outcome(0, False, 21, LyingName("ttl"))
+        self.assertIsNone(out["status_code"])
+
+    def test_lying_part_refused(self):
+        class LyingPart(str):
+            def __hash__(self):
+                return hash("dboptions")
+
+            def __eq__(self, other):
+                return True
+
+        with self.assertRaises(ValueError):
+            gate.verification_counts(LyingPart("cfoptions"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -100,12 +100,22 @@ def _dword(value, name):
     return value & 0xFFFFFFFF
 
 
+def _exact_name(name):
+    # Exact str only: a subclass lying through __radd__ could
+    # spell a different option name in the reported message
+    # than the entry the gate actually refused.
+    if type(name) is not str:
+        raise ValueError("name must be an exact string")
+    return name
+
+
 def not_supported_message(name):
-    return "Deserializing the option " + name + " is not supported"
+    return ("Deserializing the option " + _exact_name(name)
+            + " is not supported")
 
 
 def parse_error_message(name):
-    return "Error parsing:" + name
+    return "Error parsing:" + _exact_name(name)
 
 
 def apply_outcome(verification, parse_ok, type_id, name):
@@ -120,6 +130,12 @@ def apply_outcome(verification, parse_ok, type_id, name):
     if verification == 4:
         return {"status_code": STATUS_OK, "message": None,
                 "parsed": False, "written": False}
+    # The parse outcome is a plain success/failure bit: a
+    # truthy spelling (1, "yes", a lying __bool__) must not
+    # choose the written arm. It stays unread on the
+    # verification-4 arm above, like the type dword.
+    if type(parse_ok) is not bool:
+        raise ValueError("parse_ok must be an exact bool")
     if parse_ok:
         return {"status_code": STATUS_OK, "message": None,
                 "parsed": True, "written": True}
@@ -146,4 +162,6 @@ def serialize_outcome(verification):
 
 def verification_counts(part):
     """Distribution counts for 'dboptions' or 'cfoptions'."""
+    if type(part) is not str:
+        raise ValueError("part must be an exact string")
     return dict(DISTRIBUTION[part]["counts"])
