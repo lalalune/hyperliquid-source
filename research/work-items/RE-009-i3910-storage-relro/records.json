@@ -1,0 +1,449 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": [
+  "dbcgu",
+  "av",
+  "alw",
+  "oo"
+ ],
+ "metrics": {
+  "bytes": 352,
+  "sections": 11,
+  "slots": 19,
+  "dependency_bytes": {
+   "rust-alloc": 144,
+   "rust-core": 88,
+   "rust-std": 88,
+   "vendored-crates": 32
+  },
+  "consumers": 8
+ },
+ "sections": [
+  {
+   "va": "0x63fe250",
+   "size": 40,
+   "build": "dbcgu",
+   "consumer": "0x1692ff0",
+   "consumer_dependency": null,
+   "dependency": "rust-std",
+   "section": ".data.rel.ro..Lanon.dd67406a93e4150346eb93d3370e50cb.17",
+   "instruction": "0x16931b0",
+   "raw": "488d0d99b0d604",
+   "field": 451,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 22448512,
+     "kind": "function",
+     "name": "_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$E"
+    },
+    {
+     "offset": 32,
+     "addend": 22412672,
+     "kind": "function",
+     "name": "_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$E"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22448512
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 22412672
+    }
+   ]
+  },
+  {
+   "va": "0x63fe278",
+   "size": 24,
+   "build": "dbcgu",
+   "consumer": "0x1692ff0",
+   "consumer_dependency": null,
+   "dependency": "rust-std",
+   "section": ".data.rel.ro..Lanon.dd67406a93e4150346eb93d3370e50cb.19",
+   "instruction": "0x16931b7",
+   "raw": "4c8d05bab0d604",
+   "field": 458,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4514591,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4514591
+    }
+   ]
+  },
+  {
+   "va": "0x6408be8",
+   "size": 48,
+   "build": "oo",
+   "consumer": "0x1696d70",
+   "consumer_dependency": "rust-core",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.ce20782abc2458c8a4f1368dab03884a.8",
+   "instruction": "0x1696d76",
+   "raw": "488d356b1ed704",
+   "field": 9,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 23686544,
+     "kind": "function",
+     "name": "_ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$E"
+    },
+    {
+     "offset": 24,
+     "addend": 23685792,
+     "kind": "function",
+     "name": "_RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write9write_str"
+    },
+    {
+     "offset": 32,
+     "addend": 23685520,
+     "kind": "function",
+     "name": "_RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write10write_char"
+    },
+    {
+     "offset": 40,
+     "addend": 23686512,
+     "kind": "function",
+     "name": "_ZN4core3fmt5Write9write_fmtE"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 23686544
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 23685792
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 23685520
+    },
+    {
+     "offset": 40,
+     "width": 8,
+     "kind": 8,
+     "addend": 23686512
+    }
+   ]
+  },
+  {
+   "va": "0x64622f0",
+   "size": 24,
+   "build": "av",
+   "consumer": "0x3262b90",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "rust-std",
+   "section": ".data.rel.ro.anon.6b30c4e12309988c6b14178da8a9c548.4.llvm.12219934680857130070",
+   "instruction": "0x32636bf",
+   "raw": "488d052aec1f03",
+   "field": 2866,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 7942340,
+     "kind": "string",
+     "name": "failed to fill whole buffer"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7942340
+    }
+   ]
+  },
+  {
+   "va": "0x647a740",
+   "size": 24,
+   "build": "av",
+   "consumer": "0x3d9e820",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-core",
+   "section": ".data.rel.ro.anon.e2dfd38d064fff54bdc3fc2cce07776b.1.llvm.13649863507593984315",
+   "instruction": "0x3d9e979",
+   "raw": "488d3dc0bd6d02",
+   "field": 348,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4446951,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4446951
+    }
+   ]
+  },
+  {
+   "va": "0x648c520",
+   "size": 24,
+   "build": "dbcgu",
+   "consumer": "0x44699c0",
+   "consumer_dependency": null,
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.c40971e9d70f743eb945857e9633d533.12",
+   "instruction": "0x4469af9",
+   "raw": "4c8d05202a0202",
+   "field": 316,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4396009,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4396009
+    }
+   ]
+  },
+  {
+   "va": "0x648c5b8",
+   "size": 32,
+   "build": "dbcgu",
+   "consumer": "0x44699c0",
+   "consumer_dependency": null,
+   "dependency": "rust-core",
+   "section": ".data.rel.ro..Lanon.c40971e9d70f743eb945857e9633d533.13",
+   "instruction": "0x4469af2",
+   "raw": "488d0dbf2a0202",
+   "field": 309,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 71094080,
+     "kind": "function",
+     "name": "_RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 71094080
+    }
+   ]
+  },
+  {
+   "va": "0x649f870",
+   "size": 48,
+   "build": "oo",
+   "consumer": "0x4f2cdb0",
+   "consumer_dependency": "rust-core",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.ce20782abc2458c8a4f1368dab03884a.8",
+   "instruction": "0x4f2cdb6",
+   "raw": "488d35b32a5701",
+   "field": 9,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 83044992,
+     "kind": "function",
+     "name": "_ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$E"
+    },
+    {
+     "offset": 24,
+     "addend": 82834656,
+     "kind": "function",
+     "name": "_RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write9write_str"
+    },
+    {
+     "offset": 32,
+     "addend": 82834384,
+     "kind": "function",
+     "name": "_RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write10write_char"
+    },
+    {
+     "offset": 40,
+     "addend": 83021232,
+     "kind": "function",
+     "name": "_ZN4core3fmt5Write9write_fmtE"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 83044992
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 82834656
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 82834384
+    },
+    {
+     "offset": 40,
+     "width": 8,
+     "kind": 8,
+     "addend": 83021232
+    }
+   ]
+  },
+  {
+   "va": "0x64b0c50",
+   "size": 32,
+   "build": "oo",
+   "consumer": "0x57c6530",
+   "consumer_dependency": null,
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro..Lanon.267d93336489efc9917c4316e86afbf3.21",
+   "instruction": "0x57c6e28",
+   "raw": "488d0d219ece00",
+   "field": 2299,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 92150096,
+     "kind": "function",
+     "name": "_ZN4core3ptr35drop_in_place$LT$rocksdb..Error$GT$E"
+    },
+    {
+     "offset": 24,
+     "addend": 92180736,
+     "kind": "function",
+     "name": "_ZN51_$LT$rocksdb..Error$u20$as$u20$core..fmt..Debug$GT$3fmtE"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 92150096
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 92180736
+    }
+   ]
+  },
+  {
+   "va": "0x64b80e8",
+   "size": 24,
+   "build": "dbcgu",
+   "consumer": "0x5a007c0",
+   "consumer_dependency": null,
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro..Lanon.c40971e9d70f743eb945857e9633d533.12",
+   "instruction": "0x5a009da",
+   "raw": "4c8d050777ab00",
+   "field": 541,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 4396009,
+     "kind": "string",
+     "name": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4396009
+    }
+   ]
+  },
+  {
+   "va": "0x64b8358",
+   "size": 32,
+   "build": "dbcgu",
+   "consumer": "0x5a007c0",
+   "consumer_dependency": null,
+   "dependency": "rust-core",
+   "section": ".data.rel.ro..Lanon.c40971e9d70f743eb945857e9633d533.13",
+   "instruction": "0x5a009d3",
+   "raw": "488d0d7e79ab00",
+   "field": 534,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 94223392,
+     "kind": "function",
+     "name": "_RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 94223392
+    }
+   ]
+  }
+ ]
+}
