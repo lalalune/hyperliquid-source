@@ -1,4 +1,4 @@
-# 2026-12-19T15:26Z offline; Python 3.12.3, cargo 1.95.0 (f2d3ce0bd 2026-03-21), rustc 1.95.0 (59807616e 2026-04-14)
+# 2026-12-19T15:33Z offline; Python 3.12.3, cargo 1.95.0 (f2d3ce0bd 2026-03-21), rustc 1.95.0 (59807616e 2026-04-14)
 $ python3 -B research/work-items/RE-007-i3920-register-asset-transfer/verify.py --check --self-test
 48 transfer runs: 33 returned 0x1a2, 15 0x18f, 0 other
 mutant hold: setbe -> setb at 0x3bf4bd3                                       changes usdc-exact -> status 0x18f users D:deque:0/1000/100/0
@@ -10,19 +10,28 @@ mutant name: token-0 test je -> jmp at 0x421b368                              ch
 mutant hold: token bound jae -> jb at 0x3bf4b14                               changes usdc-300 -> status 0x18f users D:deque:0/1000/100/0
 oracle corruption control: detected
 exit 0
+$ python3 -B research/work-items/RE-007-i3920-register-asset-transfer/joined.py --check --self-test
+16 handler runs with the real transfer: 8 returned 0x1a2, 7 0x18f; 9 reached the transfer
+mutant transfer: token bound jae -> jb at 0x3bf4b14                 changes token-past-count-p0 -> halt: panic
+mutant tail: counter only for reserve byte 1 -> 2 at 0x2c47156      changes one-row-300 -> status 0x1a2 row448 0
+mutant transfer: debit flag 1 -> 0 at 0x2a809cf                     changes four-rows-hype -> halt: exchange bytes 0x5d0..0x8000 changed
+oracle corruption control: detected
+exit 0
 $ (cd src/hl-node && cargo test --offline --locked --lib register_asset_fee)
 test register_asset_fee::tests::a_failed_reservation_keeps_the_entry_it_created ... ok
+test register_asset_fee::tests::handler_with_the_real_transfer_matches_node115 ... ok
 test register_asset_fee::tests::registration_fee_transfer_matches_node115 ... ok
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 196 filtered out; finished in 0.03s
-exit 0
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 196 filtered out; finished in 0.00s
+$ (cd src/hl-node && cargo test --offline --locked --lib)
+test result: ok. 199 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.98s
 $ sh research/work-items/RE-007-i3920-register-asset-transfer/mutants.sh
 killed: s/    if token >= spot.tokens.len() {/    if token > spot.tokens.len() {/ -> panicked at src/register_asset_fee.rs:89:28:
-killed: s/    if price != 0 {/    if true {/ -> panicked at src/register_asset_fee.rs:206:21:
-killed: s/        let balance = row.entry(token).or_default();/        let Some(balance) = row.get_mut(\&token) else { return Err(TAG_REGISTRATION_UNPAID) };/ -> panicked at src/register_asset_fee.rs:210:13:
-killed: s/filter(|\&hold| hold <= balance.total)/filter(|\&hold| hold < balance.total)/ -> panicked at src/register_asset_fee.rs:206:21:
+killed: s/    if price != 0 {/    if true {/ -> panicked at src/register_asset_fee.rs:282:30:
+killed: s/        let balance = row.entry(token).or_default();/        let Some(balance) = row.get_mut(\&token) else { return Err(TAG_REGISTRATION_UNPAID) };/ -> panicked at src/register_asset_fee.rs:301:44:
+killed: s/filter(|\&hold| hold <= balance.total)/filter(|\&hold| hold < balance.total)/ -> panicked at src/register_asset_fee.rs:282:30:
 killed: s/    if let (Some(context), false) = (context, reserve) {/    if let (Some(context), true) = (context, reserve) {/ -> panicked at src/register_asset_fee.rs:216:17:
-killed: s/        .apply_delta(token, true, price, false, |_| None)/        .apply_delta(token, true, price, true, |_| None)/ -> panicked at src/register_asset_fee.rs:210:13:
-killed: s/    \*fees = fees.saturating_add(price);/    *fees = fees.wrapping_add(price);/ -> panicked at src/register_asset_fee.rs:211:13:
+killed: s/        .apply_delta(token, true, price, false, |_| None)/        .apply_delta(token, true, price, true, |_| None)/ -> panicked at src/register_asset_fee.rs:284:13:
+killed: s/    \*fees = fees.saturating_add(price);/    *fees = fees.wrapping_add(price);/ -> panicked at src/register_asset_fee.rs:286:13:
 killed: s/    let token_name = if token == 0 { "USDC".to_owned() } else { spec.name.clone() };/    let token_name = spec.name.clone();/ -> panicked at src/register_asset_fee.rs:201:21:
 killed: s/10f64.powi(i32::from(spec.wei_decimals))/10f64.powi(i32::from(spec.sz_decimals))/ -> panicked at src/register_asset_fee.rs:202:21:
 exit 0

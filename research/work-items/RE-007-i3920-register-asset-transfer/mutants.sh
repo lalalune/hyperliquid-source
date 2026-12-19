@@ -19,7 +19,7 @@ while IFS='|' read -r spec; do
   (cd "$root/src/hl-node" && tar cf - --exclude=./target .) | (cd "$tmp/src/hl-node" && tar xf -)
   sed -i "$spec" "$tmp/$file"
   if cmp -s "$root/$file" "$tmp/$file"; then echo "MUTANT NOT APPLIED: $spec"; exit 1; fi
-  if (cd "$tmp/src/hl-node" && CARGO_TARGET_DIR="$root/work/target-mut" cargo test --offline --locked -q --lib registration_fee_transfer_matches_node115 >"$tmp/log" 2>&1); then
+  if (cd "$tmp/src/hl-node" && CARGO_TARGET_DIR="$root/work/target-mut" cargo test --offline --locked -q --lib register_asset_fee::tests:: >"$tmp/log" 2>&1); then
     echo "MUTANT SURVIVED: $spec"; exit 1
   fi
   echo "killed: $spec -> $(grep -m1 -o "panicked at [^ ]*" "$tmp/log")"

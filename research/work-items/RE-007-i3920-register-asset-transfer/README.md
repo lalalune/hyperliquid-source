@@ -6,9 +6,10 @@
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - Source commit: origin/main (rebased before landing)
 - Claim status: observation for every oracle row (the transfer and all its
-  callees run from the binary's bytes). Rust: new
-  `src/hl-node/src/register_asset_fee.rs` (`pay_registration_fee`), which
-  agrees on all 48 runs.
+  callees run from the binary's bytes; `joined.py` also runs the handler
+  around it). Rust: new `src/hl-node/src/register_asset_fee.rs`
+  (`pay_registration_fee`), which agrees on all 48 transfer runs and on the
+  16 joined handler runs.
 - Scope included: the transfer `0x2a80930` (FDE to `0x2a80bb5`; one direct
   caller, the handler `0x2c46270` at `0x2c47148`, which round 9
   `RE-007-i3920-register-asset-charge` replaced by a stand-in) and everything it
@@ -23,8 +24,8 @@
 - Excluded: the alias lookup with a non-empty map (spot meta `+0x48`; a hit
   formats the name through `alloc::fmt::format`, not run); the alert
   `0x4524e40` (GOT `0x64e4ea8`) body; the credit and entry_ntl branches of
-  `0x3bfa910` (the transfer always passes debit 1 and r9 0); the handler around
-  the call (round 9 covers it up to the stand-in).
+  `0x3bfa910` (the transfer always passes debit 1 and r9 0); in the joined
+  run, non-reserve (gas-priced) requests and BTreeMap-form spot maps.
 
 ## Question
 
@@ -36,6 +37,7 @@ fail, what does it write into the context, and what event does it emit?
 
 ```sh
 python3 -B research/work-items/RE-007-i3920-register-asset-transfer/verify.py --check --self-test
+python3 -B research/work-items/RE-007-i3920-register-asset-transfer/joined.py --check --self-test
 (cd src/hl-node && CARGO_TARGET_DIR=../../work/target cargo test --offline --locked --lib register_asset_fee)
 sh research/work-items/RE-007-i3920-register-asset-transfer/mutants.sh
 ```
@@ -79,12 +81,33 @@ the event and users Vec are freed by `0x3fbb2a0`).
 - Form: in all five BTreeMap-form maps here (3 to 5 entries) the map is in
   VecDeque form afterwards with the same entries, also after a failed
   reservation. The oracle records the form; the Rust model ignores it.
-- In the handler, the charge check `0x3bf4fa0` (round 9) runs first with the
-  same price and token and no token bound. So of the failures above only the
-  token bound can occur after the commit there: a context token at or past
-  the token count with price 0 passes `0x3bf4fa0` and makes the transfer
-  return `0x18f` after the record is committed (inference from the two runs;
-  the joined path is not emulated).
+- Joined handler run (`joined.py`, [joined.tsv](joined.tsv)): the round-9
+  harness (`RE-007-i3920-register-asset-charge`, imported unchanged) with its
+  transfer stand-in removed and the spot ledger of this packet (real hashbrown
+  table, so the charge check's lookup `0x4716cc0` also takes its hashed path
+  for 2+ rows). 16 reserve requests on a fixed-price context: 8 return
+  `0x1a2`, 7 `0x18f`, 1 `0xf0`; 9 reach the transfer. Per run the harness
+  requires: no registry byte outside row 2 / state 2 changes, the record is
+  appended before the transfer is called, exchange bytes outside the two maps
+  are unchanged, the ledger is unchanged when the transfer is not reached, and
+  no allocation leaks. Findings:
+  - The charge check `0x3bf4fa0` runs first with the same price and token and
+    no token bound. So the only transfer failure that can follow it is the
+    token bound: a context token at or past the token count with price 0
+    passes the charge check, the record is committed, and the handler returns
+    the transfer's `0x18f` with the record kept and `n_reserve_deployments_used`
+    unchanged (token-past-count-p0, ...-4rows).
+  - On success the payer's total loses the price, `token_fees_collected` gains
+    it (saturating, with the alert), and the counter goes up by one (one-row-*,
+    four-rows-*, fees-saturate). Price 0 with no row creates the payer's row
+    and a zero fee entry and still counts (no-rows-p0, p0-new-row).
+  - Unaffordable requests stop at the charge check: no record, no ledger
+    change (one-row-over, four-rows-over, four-rows-missing-token,
+    token-past-count-p1, owner-pays-not). Two records: free, no transfer
+    (free-2).
+  - Target controls: the token bound removed (`0x3bf4b14`) panics in
+    `0x421b2e0`'s token index; counter byte `1 -> 2` (`0x2c47156`) leaves the
+    counter at 0; debit flag 1 -> 0 (`0x2a809cf`) writes outside the maps.
 
 ## Implementation and comparison
 
@@ -94,7 +117,12 @@ and `dex_registry::registry::RegistrationContext`. The test
 `registration_fee_transfer_matches_node115` rebuilds each oracle row (users,
 fee map, tokens from the header line, context) and requires status, every
 user's entries, the fee map, the context word and price, and the event's
-users, name and amount bits to agree: 48/48.
+users, name and amount bits to agree: 48/48. The test
+`handler_with_the_real_transfer_matches_node115` replays `joined.tsv`: where
+#115 reached the transfer, `pay_registration_fee` must give the handler's
+status and the same rows and fees, and the counter must move by one exactly
+on success; where it did not, `dex_registry::registry::registration_charge_affordable`
+must refuse (or the request was free) and the counter is unchanged: 16/16.
 
 Target corruption controls (`--self-test`), each changes its scenario:
 `setbe -> setb` (`0x3bf4bd3`), token bound `jae -> jb` (`0x3bf4b14`),
@@ -113,12 +141,14 @@ decimals.
 
 - Behavior: RegisterAsset's transfer is reproduced for the debit side, the
   fee destination (`token_fees_collected`), the context write and the event
-  content. hl-node gains `pay_registration_fee`; nothing calls it yet (the
-  RegisterAsset action is not wired in hl-node).
+  content, alone and inside the handler. hl-node gains
+  `pay_registration_fee`; nothing calls it yet (the RegisterAsset action is
+  not wired in hl-node).
 - Not established: the alias-name branch of `0x421b2e0`; the alert body;
-  whether an outer caller undoes the committed record when the transfer
-  returns `0x18f`; the gas price `0x3be5790` behind a zero context byte.
+  whether a caller above the handler undoes the committed record when the
+  handler returns `0x18f` from the transfer; the gas price `0x3be5790` behind
+  a zero context byte (non-reserve requests).
 - No byte window, no identity credit, no gate change.
-- Next question: run the handler `0x2c46270` with the real transfer in place of
-  round 9's stand-in on a hashed spot map, including the out-of-range token
-  with price 0, and wire RegisterAsset's fee path into hl-node.
+- Next question: find the caller of the handler (dispatch arms `0x2c487aa` /
+  `0x2c49135` in `0x2c47660`) and whether it rolls back the committed record
+  on `0x18f`; then wire RegisterAsset into hl-node's block actions.

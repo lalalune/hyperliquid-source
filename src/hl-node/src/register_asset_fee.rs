@@ -223,6 +223,71 @@ mod tests {
         assert_eq!(counts, want);
     }
 
+    const JOINED: &str =
+        include_str!("../../../research/work-items/RE-007-i3920-register-asset-transfer/joined.tsv");
+
+    /// `D:0/1000/100/0,2/50/0/9;Q:` (joined.tsv has no form field).
+    fn joined_users(text: &str) -> Rows {
+        let mut out = Rows::new();
+        for user in text.split(';').filter(|_| text != "-") {
+            let (who, rows) = user.split_once(':').unwrap();
+            let row = out.entry(address(who)).or_default();
+            for e in rows.split(',').filter(|e| !e.is_empty()) {
+                let w: Vec<u64> = e.split('/').map(|x| x.parse().unwrap()).collect();
+                row.insert(w[0] as usize, SpotBalance { total: w[1], hold: w[2], entry_ntl: w[3] });
+            }
+        }
+        out
+    }
+
+    /// The handler 0x2c46270 run with the real transfer (joined.py): where #115
+    /// reached the transfer, pay_registration_fee must give the handler's status
+    /// and the same spot rows and fees, and a reserve deployment is counted only
+    /// on success; where it did not, the round-9 charge check must refuse (or the
+    /// request was free) and the ledger is unchanged.
+    #[test]
+    fn handler_with_the_real_transfer_matches_node115() {
+        let mut lines = JOINED.lines();
+        let head: Vec<&str> = lines.next().unwrap().split('\t').collect();
+        let col = |name: &str| head.iter().position(|h| *h == name).unwrap();
+        let specs = tokens(ORACLE.lines().next().unwrap());
+        let mut reached = 0;
+        for line in lines {
+            let f: Vec<&str> = line.split('\t').collect();
+            let tag = f[col("tag")];
+            let mut spot = SpotClearinghouse { tokens: specs.clone(), ..Default::default() };
+            spot.user_states = joined_users(f[col("users_before")]);
+            spot.token_fees_collected = fees(&format!("deque:{}", f[col("fees_before")].replace('-', "")));
+            let price: u64 = f[col("price")].parse().unwrap();
+            let token: usize = f[col("token")].parse().unwrap();
+            let status = f[col("status")];
+            let used: u64 = f[col("used")].parse().unwrap();
+            let counted: u64 = f[col("row448")].parse().unwrap();
+            if f[col("transfer")] == "-" {
+                assert_eq!(f[col("users_after")], f[col("users_before")], "{tag}");
+                if status == "0x18f" {
+                    let entry = spot.user_states.get(&address("D")).and_then(|r| r.get(&token)).map(|b| (b.total, b.hold));
+                    assert!(!dex_registry::registry::registration_charge_affordable(entry, price), "{tag}");
+                }
+                assert_eq!(counted, used, "{tag}");
+                continue;
+            }
+            reached += 1;
+            assert!(f[col("transfer")].ends_with("reserve=1 payer=D"), "{tag}");
+            let charge = RegistrationCharge { price, token, reserve: true };
+            let got = pay_registration_fee(&mut spot, address("D"), charge, None);
+            assert_eq!(f[col("effect")], "row-2", "{tag}: committed before the transfer");
+            match got {
+                Ok(_) => assert_eq!((status, counted), ("0x1a2", used.saturating_add(1)), "{tag}"),
+                Err(code) => assert_eq!((status, counted), (format!("{code:#x}").as_str(), used), "{tag}"),
+            }
+            assert_eq!(spot.user_states, joined_users(f[col("users_after")]), "{tag}");
+            let after = f[col("fees_after")].replace('-', "");
+            assert_eq!(spot.token_fees_collected, fees(&format!("deque:{after}")), "{tag}");
+        }
+        assert_eq!(reached, 9);
+    }
+
     #[test]
     fn a_failed_reservation_keeps_the_entry_it_created() {
         let mut spot = SpotClearinghouse {
