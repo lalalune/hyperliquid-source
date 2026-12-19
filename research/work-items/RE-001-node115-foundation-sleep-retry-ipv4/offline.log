@@ -1,0 +1,15 @@
+$ python3 -B research/work-items/RE-001-node115-foundation-sleep-retry-ipv4/check.py --out SCRATCH_DIR
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ 568 B  17 relocations _ZN6driver5retry11sleep_retry17h8889c74a6d19583eE
+       census ['0x26a1f70']
+       0x26a1f70 sleep_retry with an Ipv4Addr attempt: 500 of 500 bytes outside relocation fields equal, 504 raw-equal of 568
+ 562 B  19 relocations _ZN6driver5retry11sleep_retry17he5187bec841e5d85E
+       census ['0x1561970']
+bodies.bin 5e6f2a552b3303d3d1352fc8ac8f095da423ecdb85179152835313ab73f62413
+records.json 40373a59c62f3084a5ff8efdcc3fa1d586aacfd5cdb667c409c28824a1fe0f76
+exit 0
+$ python3 -B work/p03/callers.py 0x26a1f70  (work tool, not committed; output for the README caller list)
+0x26a1f70 from 0x2aec443 in unregistered
+0x26a1f70 from 0x2cb7a63 in unregistered
+0x26d4570 from 0x26a1f94 in unregistered
+0x26d4570 from 0x26a2092 in unregistered

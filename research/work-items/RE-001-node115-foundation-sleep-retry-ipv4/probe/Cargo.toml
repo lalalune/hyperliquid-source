@@ -1,0 +1,16 @@
+[package]
+name = "deps"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+anyhow = "=1.0.86"
+chrono = { version = "=0.4.38", default-features = false, features = ["clock", "std"] }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
