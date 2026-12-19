@@ -82,6 +82,40 @@ class FastAbciEngineTests(unittest.TestCase):
         # 15.0 -> 15.5 (0x402f000000000000)
         self._rejects(self._patch(0x51d0874 + 8, b"\x2f"))
 
+    def test_exact_types_refused(self):
+        class EvilBytes(bytes):
+            def __getitem__(self, key):
+                return b'XX'
+
+        class EvilInt(int):
+            pass
+
+        class EvilDict(dict):
+            pass
+
+        # A bytes subclass can make pinned reads lie; bytearray is
+        # mutable under the binder. Neither is the captured image.
+        self._rejects(EvilBytes(self.data))
+        self._rejects(bytearray(self.data))
+        with self.assertRaises(ValueError):
+            packet.read_va(self.data, True, 2)
+        with self.assertRaises(ValueError):
+            packet.read_va(self.data, 0, True)
+        with self.assertRaises(ValueError):
+            packet.read_va(self.data, EvilInt(0), 2)
+        with self.assertRaises(ValueError):
+            packet.read_va(self.data, 2, -1)
+        with self.assertRaises(ValueError):
+            packet.rip_target(self.data, 0, EvilBytes(b'\xe8'), 5)
+        with self.assertRaises(ValueError):
+            packet.direct_callers(self.data, EvilInt(packet.STEP))
+        with self.assertRaises(ValueError):
+            packet.disp_count(self.data, 0, 16, True)
+        with self.assertRaises(ValueError):
+            packet.render(EvilDict(self.result))
+        # Exact spellings still work.
+        self.assertEqual(packet.render(self.result), PACKET.read_bytes())
+
     def test_engine_value_offset_rejected(self):
         # lea rbx, [r15+0x450] -> [r15+0x458]
         self._rejects(self._patch(0x5a067a0 + 3, b'\x58'))
