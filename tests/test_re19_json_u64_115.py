@@ -136,7 +136,12 @@ class JsonU64Reader115(unittest.TestCase):
         # from the end while the harness packs it as a huge u64
         # offset; float idx/positive and str data crashed raw.
         # Inexact spellings refuse with ToolError instead.
-        self.assertEqual(tool.expect(case("reader", b"42,"))["rdx"], 42)
+        # Positive control: the stubbed 0x3ef2440 result is the
+        # case's pn pair, so an exact pn=(1, 42) yields int rdx 42
+        # (the helper's default pn=(1, 7) would yield 7).
+        good = tool.expect(case("reader", b"42,", pn=(1, 42)))["rdx"]
+        self.assertIs(type(good), int)
+        self.assertEqual(good, 42)
         for bad in (case("reader", b"42,", idx=True),
                     case("reader", b"42,", idx=1.0),
                     case("reader", b"42", idx=-1),
