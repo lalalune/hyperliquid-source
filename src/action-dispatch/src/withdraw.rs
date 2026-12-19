@@ -191,12 +191,10 @@ fn before_balance<F>(
     if amount == 0 {
         return refuse(0x31);
     }
-    if gate
-        .bridge_reserve
-        .unwrap_or(0)
-        .checked_add(amount)
-        .is_none_or(|needed| needed > gate.bridge_balance)
-    {
+    // #115 0x2c3f10e..0x2c3f15e: on a carry it reports (0x2c3f13c) and saturates
+    // to u64::MAX (0x2c3f153) before the compare, so an overflow alone is no refusal.
+    let needed = gate.bridge_reserve.unwrap_or(0).saturating_add(amount);
+    if needed > gate.bridge_balance {
         return refuse(0x28);
     }
     if amount > MAX_UNITS {
