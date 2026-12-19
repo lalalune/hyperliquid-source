@@ -97,10 +97,14 @@ class Reject(Exception):
 
 
 def u64(x):
+    if type(x) is not int:
+        raise ValueError('u64 requires exact int operand')
     return x & MASK
 
 
 def sx(value, bits):
+    if type(value) is not int or type(bits) is not int:
+        raise ValueError('sx requires exact int value and bits')
     value &= (1 << bits) - 1
     return value - (1 << bits) if value >> (bits - 1) else value
 
@@ -566,11 +570,15 @@ def grow_stub(machine, args):
 
 
 def grown(cap, length, additional):
+    if type(cap) is not int or type(length) is not int or type(additional) is not int:
+        raise ValueError('grown requires exact int cap, length and additional')
     """Capacity after the modelled grow helper (any value >= length + additional works)."""
     return max(cap * 2, length + additional, 8)
 
 
 def appended_cap(cap, length, mark):
+    if type(cap) is not int or type(length) is not int or type(mark) is not bytes:
+        raise ValueError('appended_cap requires exact int cap/length and bytes mark')
     """Capacity after a stubbed inner serializer appended `mark`."""
     return max(cap, length + len(mark))
 
@@ -730,6 +738,8 @@ def recon_classify(text, names=NAMES):
 
 
 def lossy(text):
+    if type(text) is not bytes:
+        raise ValueError('lossy requires exact bytes text')
     try:
         text.decode('utf-8')
         return text, False
@@ -1016,10 +1026,14 @@ def enum_access(image, by_start):
 
 
 def esc(b):
+    if type(b) is not bytes:
+        raise ValueError('esc requires exact bytes operand')
     return b.hex() if b else '-'
 
 
 def build(data):
+    if type(data) is not bytes:
+        raise ValueError('build requires exact bytes data')
     if hashlib.sha256(data).hexdigest() != SHA115:
         raise Reject('input is not node #115')
     image = Image(data)
@@ -1337,6 +1351,8 @@ def build(data):
 
 
 def tsv(header, rows):
+    if type(header) not in (list, tuple) or type(rows) is not list:
+        raise ValueError('tsv requires exact list/tuple header and list rows')
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 

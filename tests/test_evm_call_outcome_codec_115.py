@@ -306,5 +306,51 @@ class EvmCallOutcomeCodec115(unittest.TestCase):
                             codec.recon_visitor('bytes', 'tagged', b'\xff'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Frozen(frozenset):
+            pass
+        self.assertEqual(codec.u64(-1), (1 << 64) - 1)
+        self.assertEqual(codec.sx(0xff, 8), -1)
+        self.assertEqual(codec.grown(4, 3, 2), 8)
+        self.assertEqual(codec.appended_cap(4, 3, b'ab'), 5)
+        self.assertEqual(codec.lossy(b'a'), (b'a', False))
+        self.assertEqual(codec.esc(b'\x01'), '01')
+        self.assertEqual(codec.esc(b''), '-')
+        self.assertEqual(codec.tsv(['a'], [['b']]), 'a\nb\n')
+        for fn, args in ((codec.u64, (True,)),
+                         (codec.u64, (Va(5),)),
+                         (codec.sx, (Va(0xff), 8)),
+                         (codec.sx, (0xff, True)),
+                         (codec.grown, (True, 3, 2)),
+                         (codec.grown, (4, Va(3), 2)),
+                         (codec.grown, (4, 3, Va(2))),
+                         (codec.appended_cap, (Va(4), 3, b'ab')),
+                         (codec.appended_cap, (4, 3, Blob(b'ab'))),
+                         (codec.lossy, (Blob(b'a'),)),
+                         (codec.lossy, (bytearray(b'a'),)),
+                         (codec.esc, (Blob(b'\x01'),)),
+                         (codec.build, (Blob(b'x'),)),
+                         (codec.build, (bytearray(b'x'),)),
+                         (codec.tsv, (Keys(['a']), [['b']])),
+                         (codec.tsv, (['a'], Keys([['b']])))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
