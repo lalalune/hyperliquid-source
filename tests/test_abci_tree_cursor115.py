@@ -146,6 +146,24 @@ def new_cursor(root, height, count):
             'index': height, 'remaining': count}
 
 
+class ExactTreeCursorTest(unittest.TestCase):
+    def test_exact_displacement_operands(self):
+        class FakeInt(int):
+            pass
+        class FakeStr(str):
+            pass
+        raw = bytes.fromhex('e801000000')
+        self.assertEqual(research.displacement(0x1000, raw, 'e8'), 0x1006)
+        self.assertEqual(research.displacement(0x1000, bytes.fromhex('eb02'), 'eb'), 0x1004)
+        for site, bad_raw, opcode in ((FakeInt(0x1000), raw, 'e8'),
+                                      (True, raw, 'e8'),
+                                      (0x1000, bytearray(raw), 'e8'),
+                                      (0x1000, memoryview(raw), 'e8'),
+                                      (0x1000, raw, FakeStr('e8'))):
+            with self.assertRaises(ValueError):
+                research.displacement(site, bad_raw, opcode)
+
+
 class ExtractorControls(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
