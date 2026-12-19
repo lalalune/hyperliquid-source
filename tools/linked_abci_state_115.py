@@ -29,6 +29,7 @@ Addresses are ELF virtual addresses; ends are exclusive.
 import argparse
 import json
 from pathlib import Path
+from types import MappingProxyType
 
 from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
@@ -48,16 +49,16 @@ STATE_CALL = 0x1505a50
 HARD_LINK = 0x38d7f20
 LOGGER = 0x5c9b830
 
-LABELS = {'freeze': 0x93a687, 'periodic': 0x458f30}
-STRINGS = {
+LABELS = MappingProxyType({'freeze': 0x93a687, 'periodic': 0x458f30})
+STRINGS = MappingProxyType({
     0x929ae3: b'abci_state',
     0x929aed: b'%Y-%m-%dT%H:%M:%S%.3fZ',
     0x929b03: b'linked abci stateassertion failed: ',  # one 0x23-byte slice
     0x7a1586: b'periodic_abci_state_statuses',
     0x9382b9: b'rmp',
     0x459f60: b'json',
-}
-TEMPLATES = {
+})
+TEMPLATES = MappingProxyType({
     0x448b77: b'\xc0\x06/data/\xc0\x00',
     0x440e47: b'\xc0\x01/\xc0\x01/\xc0\x00',
     0x44f615: b'\xc0\x12/hyperliquid_data/\xc0\x00',
@@ -65,13 +66,13 @@ TEMPLATES = {
     0x439e43: b'\x1cutils_hard_link_and_replace/\xc0\x00',
     0x448ef9: (b'\xc0\n WARN >>> \xc0\x04 @@ \xc0\x0b @@ [desc: \xc0\x13] @ [periodic_fln: \xc0\n]'
                b' @ [fln: \xc0\r] @ [height: \xc0\x03]\n\n'),
-}
+})
 STATE_RS = 0x443168
-LOCATIONS = {0x64aa230: (201, 9), 0x64aa248: (201, 32)}
-SLOTS = {0x64e4f30: PERIODIC_PATH, 0x64e09e0: STATE_CALL, 0x64e4f38: HARD_LINK, 0x64e0ae8: LOGGER,
-         0x646ea00: 0x7a1586, 0x64aa220: 0x929ae3, 0x64aa230: STATE_RS, 0x64aa248: STATE_RS}
+LOCATIONS = MappingProxyType({0x64aa230: (201, 9), 0x64aa248: (201, 32)})
+SLOTS = MappingProxyType({0x64e4f30: PERIODIC_PATH, 0x64e09e0: STATE_CALL, 0x64e4f38: HARD_LINK, 0x64e0ae8: LOGGER,
+         0x646ea00: 0x7a1586, 0x64aa220: 0x929ae3, 0x64aa230: STATE_RS, 0x64aa248: STATE_RS})
 
-FIXED = {
+FIXED = MappingProxyType({
     # caller 0x5a08720: label choice
     0x5a08853: '4489e8',                # mov eax, r13d
     0x5a08856: '3401',                  # xor al, 1
@@ -115,7 +116,7 @@ FIXED = {
     0x54862b3: '410f114710',
     0x54862bd: '49894720',
     0x54862c9: '410f114728',
-}
+})
 REFERENCES = (
     # (instruction va, prefix, length, target)
     (0x5a08863, b'\x48\x8d\x05', 7, LABELS['freeze']),
@@ -146,6 +147,8 @@ REFERENCES = (
 
 def location(data, va):
     """Rust core::panic::Location: (&'static str file, line u32, col u32); file pointer by relocation."""
+    if type(va) is not int or not 0 <= va <= (1 << 64) - 24:
+        raise ValueError('Location address must be an exact qword integer')
     raw = read_va(data, va, 24)
     length = int.from_bytes(raw[8:16], 'little')
     line = int.from_bytes(raw[16:20], 'little')
