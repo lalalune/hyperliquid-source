@@ -25,7 +25,8 @@
         "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
         "clang version 22.1.0-rc2"
       ],
-      "evidence": ".comment, four NUL-terminated stamps read at their section offsets"
+      "evidence": ".comment, four NUL-terminated stamps read at their section offsets",
+      "note": "The clang 22.1.0-rc2 stamp is carried by Rust 1.95.0's precompiled compiler-builtins member 45c91108d938afe8-popcountdi2.o, whose 98-byte __popcountdi2 equals 0x63f0960..0x63f09c2; linking that member into an empty Rust program reproduces all 209 .comment bytes (RE-001-i11391-r6w11-clang-stamp-origin). No node C/C++ object is attributed to clang."
     },
     {
       "field": "toolchain.rustc_commit_path",
@@ -243,9 +244,11 @@
     },
     {
       "field": "profile.opt_level",
-      "status": "unresolved",
-      "value": null,
-      "would_resolve": "compare instruction patterns of a rebuilt known function at each opt-level"
+      "status": "inferred",
+      "value": "3",
+      "reasoning": "RE-001-i11391-r6w12-opt-overflow-matrix builds the vendored zmij 1.0.23 at opt-level 0, 1, 2, 3, s and z, each with overflow checks on and off, all other flags fixed. Only opt-level=3 with overflow checks on reproduces both #115 FDEs 0x5d0e880..0x5d0eadb and 0x5d0eae0..0x5d0ed54 under relocation masks (1,087 of 1,231 bytes unmasked; 8,696 single-bit mutations rejected). Checked O2 gives 631/606-byte candidates against 628/603.",
+      "evidence": "research/work-items/RE-001-i11391-r6w12-opt-overflow-matrix/measurements.json",
+      "would_resolve": "original build records or matched rebuilds covering first-party crates and per-package profile overrides; the pair test constrains the crates compiled like zmij"
     },
     {
       "field": "profile.codegen_units",
@@ -275,8 +278,10 @@
     },
     {
       "field": "profile.overflow_checks",
-      "status": "unresolved",
-      "value": null,
+      "status": "inferred",
+      "value": true,
+      "reasoning": "RE-001-i11391-r6w12-opt-overflow-matrix: at opt-level=3 the zmij 1.0.23 build with overflow-checks=yes reproduces both #115 to_decimal FDEs (0x5d0e880, 0x5d0eae0); changing only overflow-checks=no removes both out-of-line to_decimal functions, and no unchecked setting at any opt-level emits a matching body. A dependency compiled with checks implies the profile (or an override for that package) enabled them. The checked increment at base/src/u.rs:163:17 (0x1563e9b) is consistent with this.",
+      "evidence": "research/work-items/RE-001-i11391-r6w12-opt-overflow-matrix/measurements.json",
       "would_resolve": "Compiler invocations or equivalent build records for the relevant crates, including per-crate overrides. The checked increment at base/src/u.rs:163:17 constrains one operation. A fixed checked dependency gives the same boundary outcome with either root setting (profile_control.py)."
     }
   ],

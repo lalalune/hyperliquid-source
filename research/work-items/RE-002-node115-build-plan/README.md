@@ -136,7 +136,7 @@ the visor capture or to any other release.
 
 Machine-readable result: `build-plan.json` holds one row per field, and every row
 marked `exact` carries the key that `verify.py` re-derives. The plan has 33 rows:
-17 `exact`, 8 `inferred` and 8 `unresolved`.
+17 `exact`, 10 `inferred` and 6 `unresolved`.
 
 What passed: all 17 exact rows match the artifact, at the digest in the plan, and
 the corruption control is detected.
@@ -145,11 +145,9 @@ What remains unknown, and why the bytes cannot settle it:
 
 | Field | What would resolve it |
 | --- | --- |
-| `opt_level` | instruction patterns of a rebuilt known function at each opt-level |
 | `codegen_units` | function ordering and partitioning in a matched rebuild |
 | `lto` | cross-crate inlining evidence against a matched rebuild |
 | `RUSTFLAGS` | the original build configuration; it is not embedded |
-| `overflow_checks` | per-crate compiler invocations or equivalent records covering profile overrides |
 | vendored crate versions | vendor directory names that carry a version, or the original vendor plan |
 | first-party crate versions | the original workspace; first-party paths carry no version |
 | `Cargo.lock` | not embedded; only the original build record or a matched rebuild |
@@ -174,6 +172,20 @@ CPU-feature detector, and the 37 native extents are blst and zstd dispatch
 variants. The image has no POPCNT. A zmij build that changes only
 `-C target-cpu` reproduces two #115 FDEs at `x86-64` and at no v2/v3/v4 level.
 This moves `target.cpu_features` to inferred x86-64 baseline.
+
+The [optimisation and overflow matrix](../RE-001-i11391-r6w12-opt-overflow-matrix/README.md)
+builds the vendored zmij 1.0.23 at opt-level 0, 1, 2, 3, s and z, each with
+overflow checks on and off, all else fixed. Only opt-level 3 with checks on
+reproduces both #115 FDEs `0x5d0e880..0x5d0eadb` and `0x5d0eae0..0x5d0ed54`
+under relocation masks; unchecked builds do not emit a matching body. This
+moves `profile.opt_level` to inferred `3` and `profile.overflow_checks` to
+inferred `true`. Both remain open for first-party crates and per-package
+profile overrides, which the pair test does not observe.
+
+The [clang stamp packet](../RE-001-i11391-r6w11-clang-stamp-origin/README.md)
+shows that the `clang version 22.1.0-rc2` stamp comes with Rust 1.95.0's
+precompiled compiler-builtins `popcountdi2.o`, whose `__popcountdi2` equals
+`0x63f0960..0x63f09c2`. The `toolchain.stamps` row now notes this source.
 
 The [RE-001 caller record](../RE-001-node115-loc-edge-1563f76/record.json)
 already identifies the taken edge at node VA `0x1563e9b`, the source location
@@ -222,4 +234,4 @@ states what a matched image must set, not that any image has matched.
 
 Next question: for one bounded function that this release's provenance record
 already binds, does a rebuild at the plan's settings reproduce its bytes, and
-which of the eight unresolved inputs changes the result first?
+which of the six unresolved inputs changes the result first?
