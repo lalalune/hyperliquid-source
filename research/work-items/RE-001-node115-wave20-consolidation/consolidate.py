@@ -23,6 +23,7 @@ Usage (repository root):
 import bisect
 import hashlib
 import json
+import runpy
 import sys
 import tempfile
 from pathlib import Path
@@ -1322,6 +1323,36 @@ def apply_sharded(root, index, merged, evidence):
             replacement.replace(path)
 
 
+def as_planned(registered, merged):
+    """Undo later recorded changes so registered rows compare with the merge plan.
+
+    RE-001-node115-function-owners moves (moved-windows.tsv) restore the planned owner,
+    RE-002-node115-clap4-stand-in-labels prefixes are removed, RE-002-node115-std-surface-link
+    label corrections (labels.json, by id and start) are reverted, and a later raw-equal placement
+    that keeps the planned row as prior_candidate (same id, extent and target bytes) counts as it.
+    """
+    sys.path.insert(0, str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
+    from moved import restore
+    clap = runpy.run_path(str(ROOT / 'research/work-items/RE-002-node115-clap4-stand-in-labels/relabel.py'))['PREFIX']
+    labels = json.loads((ROOT / 'research/work-items/RE-002-node115-std-surface-link/labels.json').read_bytes())
+    relabelled = {r['id']: r for r in labels['corrections']}
+    plan_rows = {w['id']: w for w in merged}
+    out = []
+    for w in restore(registered):
+        if w['label'].startswith(clap):
+            w = dict(w, label=w['label'][len(clap):])
+        fix = relabelled.get(w['id'])
+        if fix and w['label'] == fix['label'] and w['start'] == int(fix['start'], 16):
+            w = dict(w, label=fix['old_label'])
+        row, prior = plan_rows.get(w['id']), w.get('prior_candidate')
+        if (row is not None and w != row and prior == row and w['relocations'] is None
+                and all(w[k] == row[k] for k in ('id', 'start', 'end', 'target', 'target_body_sha256'))
+                and w['source']['body_sha256'] == w['target_body_sha256']):
+            w = row
+        out.append(w)
+    return out
+
+
 def main(argv):
     registry = byte_progress.load_registry(ROOT)
     index = json.loads(REGISTRY.read_bytes(), object_pairs_hook=byte_progress.unique_object)
@@ -1331,7 +1362,7 @@ def main(argv):
     apply_placements(merged, evidence)
     if '--verify' in argv:
         assert (HERE / 'records.json').read_text() == text, 'records.json differs from recomputation'
-        registered = [w for w in registry['windows'] if w['id'].startswith(W20_PREFIX)]
+        registered = as_planned([w for w in registry['windows'] if w['id'].startswith(W20_PREFIX)], merged)
         if index.get('shards'):
             # The shard layout groups dependencies. records.json still pins merge order.
             registered.sort(key=lambda w: w['id'])
