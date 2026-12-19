@@ -422,6 +422,7 @@ pub mod records;
 #[allow(non_snake_case)] pub mod oracle_hip3;
 mod spot_evm;
 pub mod pairs;
+pub mod abci;
 #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)] pub struct Token(pub u64);
 #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct TwapId(pub u64);
 #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)] pub struct Oid(pub u64);
