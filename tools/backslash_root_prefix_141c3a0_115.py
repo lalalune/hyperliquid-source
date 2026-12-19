@@ -46,6 +46,13 @@ COLON = 0x3A
 
 
 def _signed8(byte):
+    # The routine reads one byte (cmpb $0xc0): refuse bool/float
+    # and int subclasses, and mask to the native u8 width so a
+    # wide spelling (0x180) reads as the byte in the buffer
+    # (0x80), not as a value above the signed-byte range.
+    if type(byte) is not int:
+        raise ValueError("byte must be an exact integer")
+    byte &= 0xFF
     return byte - 256 if byte >= 128 else byte
 
 
@@ -67,7 +74,10 @@ def backslash_root_prefix(buf):
     (the routine dereferences ``rdi`` unconditionally once the
     length is nonzero).
     """
-    if not isinstance(buf, (bytes, bytearray, memoryview)):
+    # Exact bytes/bytearray/memoryview only: a subclass can lie
+    # through __bytes__/__getitem__ about the buffer whose first
+    # bytes the routine reads.
+    if type(buf) not in (bytes, bytearray, memoryview):
         raise TypeError("buf must be bytes")
     # The routine receives a pointer/length pair over raw bytes, so a
     # multi-byte-format memoryview is measured in underlying bytes,
