@@ -315,6 +315,70 @@ check("temp destroyed after render error",
       failing_render.destroyed_temps, 1)
 check("mutex unlocked after render error", failing_render._locked, False)
 
+
+import unittest
+import locked_ticker_read_115 as t  # noqa: E402
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(t.u64_to_f64(3), 3.0)
+        self.assertEqual(t._truncate_boundary(100), 100)
+        self.assertEqual(t._truncate_boundary(1000), 1000)
+        self.assertEqual(t.bucket_index(1), 0)
+        self.assertEqual(t.bucket_index(2), 1)
+        _hist = t.Histogram(); _hist.add(5)
+        self.assertEqual(_hist.average(), 5.0)
+        self.assertEqual(_hist.percentile(50.0), 5.0)
+        _stats = t.Statistics(0); _stats.set_ticker(0, 7, 42)
+        self.assertEqual(_stats.locked_ticker_read(7), 42)
+        self.assertEqual(_stats.locked_percentiles(7)['count'], 0)
+        self.assertIn('Count:', _stats.locked_histogram_text(7))
+        for fn, args in ((t.u64_to_f64, (Va(3),)),
+                         (t.u64_to_f64, (True,)),
+                         (t._truncate_boundary, (Va(100),)),
+                         (t.bucket_index, (Va(1),)),
+                         (t.bucket_index, (True,)),
+                         (_hist.add, (Va(5),)),
+                         (_hist.add, (True,)),
+                         (_hist.percentile, (Real(50.0),)),
+                         (_hist.percentile, (50,)),
+                         (t.Statistics, (Va(0),)),
+                         (t.Statistics, (True,)),
+                         (_stats.set_ticker, (Va(0), 7, 42)),
+                         (_stats.set_ticker, (0, Va(7), 42)),
+                         (_stats.set_ticker, (0, 7, Va(42))),
+                         (_stats.ticker_getter, (Va(7),)),
+                         (_stats.locked_ticker_read, (Va(7),)),
+                         (_stats.locked_ticker_read, (True,)),
+                         (_stats.build_histogram, (Va(7),)),
+                         (_stats.locked_percentiles, (Va(7),)),
+                         (_stats.locked_histogram_text, (Va(7),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+        self.assertFalse(_stats._locked)
+
+import unittest as _unittest
+_suite = _unittest.TestLoader().loadTestsFromTestCase(ExactTypeControls)
+_result = _unittest.TextTestRunner(verbosity=0).run(_suite)
+CHECKS += _result.testsRun
+FAILURES.extend('exact-types: ' + str(f[0]) for f in _result.failures + _result.errors)
+
 print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
 for failure in FAILURES:
     print("FAIL: " + failure)
