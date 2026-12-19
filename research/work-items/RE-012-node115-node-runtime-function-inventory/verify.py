@@ -11,14 +11,41 @@ from pathlib import Path
 
 PACKET = Path(__file__).resolve().parent
 sys.path.insert(0, str(PACKET))
-from inventory import F_and_callers, ME, LOWER  # noqa: E402
+from inventory import F_and_callers, ME, LOWER, OWN_TYPE_SERDE, ROOT  # noqa: E402
+import re, subprocess  # noqa: E402
+from elftools.elf.elffile import ELFFile  # noqa: E402
+
+ELF = ROOT / 'artifacts/node/115/hl-node'
+
+
+def own_type_serde_holds(va, end, table):
+    """The function loads the &str slot reading 'struct <Type> ', its Locations are vendored serde ones, src defines Type."""
+    t, slot, src = table[va]
+    txt = subprocess.run(['objdump', '-d', '--no-show-raw-insn', '--start-address=%#x' % va, '--stop-address=%#x' % end, str(ELF)],
+                         capture_output=True, text=True, check=True).stdout
+    if not re.search(r'lea\s+-?0x[0-9a-f]+\(%%rip\),%%[a-z0-9]+\s+# %x\b' % slot, txt):
+        return False
+    with open(ELF, 'rb') as f:
+        e = ELFFile(f)
+        addend = next((r['r_addend'] for r in e.get_section_by_name('.rela.dyn').iter_relocations() if r['r_offset'] == slot), None)
+        if addend is None:
+            return False
+
+        def rd(a, n):
+            for s in e.iter_segments():
+                if s['p_type'] == 'PT_LOAD' and s['p_vaddr'] <= a < s['p_vaddr'] + s['p_filesz']:
+                    f.seek(s['p_offset'] + a - s['p_vaddr'])
+                    return f.read(n)
+        text = rd(addend, int.from_bytes(rd(slot + 8, 8), 'little')).decode('ascii', 'replace')
+    defined = re.search(r'\bstruct %s\b' % t, (ROOT / src).read_text()) is not None
+    return text.startswith('struct %s ' % t) and defined
 
 
 def load():
     return [r for r in csv.DictReader(open(PACKET / 'inventory.tsv'), delimiter='\t')]
 
 
-def check(rows, F, callers):
+def check(rows, F, callers, table=OWN_TYPE_SERDE):
     bad = []
     counted = {int(r['start_va'], 16) for r in rows if r['set'] in ('A', 'B', 'C')}
     for r in rows:
@@ -35,7 +62,11 @@ def check(rows, F, callers):
                             'own-location-upward': others and set(others) <= LOWER}.get(r['rule'])
             if not ok:
                 bad.append(('B rule does not hold', r['start_va']))
-        if r['set'] == 'C':
+        if r['set'] == 'C' and r['rule'].startswith('own-type-serde'):
+            vendored = all('/z_vendor/serde' in p[0] for p in F.locations[va])
+            if va not in table or not vendored or not callers[va] <= counted or not own_type_serde_holds(va, end, table):
+                bad.append(('C own-type-serde rule does not hold', r['start_va']))
+        elif r['set'] == 'C':
             if F.locations[va] or not callers[va] or not callers[va] <= counted:
                 bad.append(('C caller rule does not hold', r['start_va']))
     return bad
@@ -55,6 +86,8 @@ def main():
     seed = next(r for r in rows if r['set'] == 'B' and r['rule'] == 'own-location' and int(r['start_va'], 16) in c_callers)
     dropped = [r for r in rows if r is not seed]
     controls['drop_one_B_seed_breaks_C'] = any(k[0].startswith('C') for k in check(dropped, F, callers))
+    wrong = {va: ('VisorKind',) + x[1:] for va, x in OWN_TYPE_SERDE.items()}
+    controls['own_type_serde_wrong_type_rejected'] = any(k[0].startswith('C own-type') for k in check(rows, F, callers, wrong))
     c = next(r for r in rows if r['set'] == 'C')
     shifted = [dict(r, start_va=hex(int(r['start_va'], 16) + 4)) if r is c else r for r in rows]
     controls['shift_C_start_rejected'] = bool(check(shifted, F, callers))

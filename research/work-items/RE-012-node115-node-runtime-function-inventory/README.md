@@ -23,6 +23,7 @@ caller of a function is a direct call, a RIP-relative address reference, or a fu
 | B `own-location-majority` | Not registered. More node-runtime Locations than of any other first-party component. |
 | B `own-location-upward` | Not registered. node-runtime Locations, and the other Locations are all `base/` (foundation) or `net_utils/` (transport). Those crates cannot depend on `node`, so code from `node/src` can only reach a function compiled in `node`. |
 | C | Not registered, no panic Location at all, and every caller is in A, B or C (repeated until nothing is added). A-windows that the owners table proves belong to someone else do not admit callees. |
+| C own-type-serde | Not registered; derived serde code of a node-runtime type whose only Locations are inlined vendored serde helpers. Listed by hand in `OWN_TYPE_SERDE` of inventory.py; verify.py requires the function to load the `expected` &str slot reading `struct <Type> `, the type to be defined in the named node-runtime source file, and every caller to be counted. Only `0x4847fc0` (913 B, `VisorTimeLock` visit_seq, slot `0x649a178` = "struct VisorTimeLock with 4 elements", `src/node-runtime/src/time_lock/monitor.rs`); until this run it was a library row although the owners table proves it node-runtime (own-type). |
 | library (not counted) | As C, but with a Location of a vendored or forked crate. |
 | open (not counted) | As C, but with only `/rustc/` library Locations (for example the 40,220-byte `0x55ea030`, a derived `Clone` with `btree/map.rs` `clone_subtree` that `node.rs:608` uses to copy ABCI state: the type is not node-runtime's), or a proved other owner in `owners.tsv.gz`. |
 
@@ -38,12 +39,13 @@ note, and the owners-table verdict for comparison.
 | B own-location-majority | 15 | 228,510 | 0 |
 | B own-location-upward | 11 | 51,946 | 0 |
 | C private callee | 145 | 80,989 | 0 |
-| **Counted** | **890** | **967,122** | **672** |
-| library, only node-runtime callers | 18 | 16,343 | not counted |
+| C own-type-serde | 1 | 913 | 0 |
+| **Counted** | **891** | **968,035** | **672** |
+| library, only node-runtime callers | 17 | 15,430 | not counted |
 | open | 25 | 64,259 | not counted |
 
-`total_function_windows` for node-runtime is 890. 672 are compared (394,440 B): 186 raw-equal and 486 equal
-outside relocation fields. 218 functions (572,682 B) are not compared; 67 of them (484,207 B) hold node/src
+`total_function_windows` for node-runtime is 891. 672 are compared (394,440 B): 186 raw-equal and 486 equal
+outside relocation fields. 219 functions (573,595 B) are not compared; 67 of them (484,207 B) hold node/src
 Locations. Six A windows have no comparison credit. The listener bind polls `0x2a64130` and `0x2b905a0` have a
 registered rebuild of the wrong size. `0x2abfa20`, `0x5637fd0`, `0x53cad70` and `0x53cb060` were registered after
 the catalogue snapshot this run read (`research/catalogue/byte-coverage.json` from dc589611e5) and gain credit when

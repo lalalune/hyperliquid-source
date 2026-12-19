@@ -1334,7 +1334,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x4788360	144	registered	foundation/vendored-crates	node115-rmp-json-w13-4788360	call	1	1		crate:rmp_serde	proved	registered-symbol
 0x4793900	427	counted	inventory C		call	1	1	C	component:node-runtime	lead	callers-first-party
 0x4799e70	2548	registered	foundation/vendored-crates	node115-alt-decode2-4799e70	call	3	3		crate:rmp_serde	proved	registered-symbol
-0x47d2d20	93	registered	foundation/vendored-crates	node115-rmp-json-w13-47d2d20	call,jmp	13	13		crate:serde_core	proved	registered-symbol
+0x47d2d20	93	registered	foundation/vendored-crates	node115-rmp-json-w13-47d2d20	call,jmp	14	13		crate:serde_core	proved	registered-symbol
 0x47d2d80	132	registered	foundation/vendored-crates	node115-rmp-json-w13-47d2d80	call	2	2		crate:serde_core	proved	registered-symbol
 0x47e3980	292	registered	foundation/vendored-crates	node115-w20-serde-core-47e3980	call	1	1		component:orderbook	lead	type-unsettled
 0x47e9440	331	counted	inventory A	node115-fp-elf-rmp-struct-reader-47e9440	call	1	1	A	component:orderbook	lead	type-unsettled
@@ -1342,7 +1342,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x48117a0	1171	counted	inventory A	node115-fp-elf-rmp-struct-reader-48117a0	call	1	1	A	component:exchange	lead	type-unsettled
 0x481ba30	720	counted	inventory A	alt-state-type-481ba30	call	1	1	A	component:foundation	lead	type-unsettled
 0x4846e70	321	registered	foundation/vendored-crates	node115-w20-serde-core-4846e70	call	1	1		component:node-runtime	proved	own-type
-0x4847fc0	913	unregistered			call	1	1	library	component:node-runtime	proved	own-type
+0x4847fc0	913	counted	inventory C		call	1	1	C	component:node-runtime	proved	own-type
 0x4848bb0	491	counted	inventory A	node115-fp-elf-rmp-struct-reader-4848bb0	call	1	1	A	component:foundation	lead	inventory
 0x484e2b0	83	registered	foundation/vendored-crates	node115-deps-wave-codec-484e2b0	call	1	1		sysroot:core	proved	registered-symbol
 0x4855bb0	68	registered	foundation/vendored-crates	node115-deps-wave-codec-4855bb0	call	1	1		sysroot:core	proved	registered-symbol
@@ -1425,6 +1425,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x4e0dfc0	169	registered	abci/vendored-crates	node115-state-reply-fields-4e0dfc0	call	1	0		component:node-runtime	lead	callers-first-party
 0x4e1a100	593	registered	foundation	node115-fp-foundation-l1map-iter-4e1a100	call	1	0		component:foundation	proved	registered-component
 0x4e1c140	260	registered	foundation/vendored-crates	node115-re008-hex-4e1c140	call	1	1			unknown	none
+0x4e1ff60	108	registered	foundation/vendored-crates	node115-ser-w14-4e1ff60	call	1	0		crate:serde_core	proved	registered-symbol
 0x4e29e20	708	registered	foundation/vendored-crates	node115-harness-rematch-05-4e29e20	call	1	1		crate:serde_json	proved	registered-symbol
 0x4e2a0f0	716	registered	foundation/vendored-crates	node115-harness-rematch-05-4e2a0f0	call	1	1		crate:serde_json	proved	registered-symbol
 0x4e33ef0	949	registered	storage	node115-fp-storage-core-hub-4e33ef0	call	1	0		component:storage	proved	own-location
@@ -1450,6 +1451,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x4e47060	748	registered	transport	node115-i3911-rwlock-bip-4e47060	call	1	1		component:transport	proved	registered-component
 0x4e47900	927	registered	transport	node115-fp-transport-owned-lock-4e47900	call	1	0		component:transport	proved	own-location
 0x4e47ca0	748	registered	transport	node115-i3911-rwlock-bip-4e47ca0	call	1	1		component:transport	proved	registered-component
+0x4e4c610	114	registered	foundation/vendored-crates	node115-serde-core-vis-4e4c610	call	1	0		crate:serde_core	proved	registered-symbol
 0x4e4c8e0	321	registered	foundation/vendored-crates	node115-zforks-w3-vendored-crates-4e4c8e0	call	2	2		crate:clap	proved	registered-symbol
 0x4e4ca30	375	registered	foundation/vendored-crates	node115-cli-structopt-4e4ca30	call	3	3		crate:clap	proved	registered-symbol
 0x4e4d950	414	counted	inventory C		call	1	0	C	component:node-runtime	lead	callers-first-party
@@ -1977,7 +1979,7 @@ target_va	size	class	component	window_id	how	counted_callers	compared_callers	in
 0x58619b0	383	registered	transport	node115-fp-greeting-write-58619b0	call	1	1		component:transport	lead	registered-claim
 0x58621b0	20	registered	foundation/rust-alloc	node115-foundation-cache-path-58621b0	lea	2	0		sysroot:alloc	proved	registered-symbol
 0x586a170	144	registered	foundation/vendored-crates	node115-rmp-json-w13-586a170	call	2	2		crate:rmp_serde	proved	registered-symbol
-0x586a260	114	registered	foundation/vendored-crates	node115-serde-core-vis-586a260	call	3	3		crate:serde_core	proved	registered-symbol
+0x586a260	114	registered	foundation/vendored-crates	node115-serde-core-vis-586a260	call	4	3		crate:serde_core	proved	registered-symbol
 0x5892010	114	registered	foundation/vendored-crates	node115-serde-core-vis-5892010	call	1	1		crate:serde_core	proved	registered-symbol
 0x5892720	114	registered	foundation/vendored-crates	node115-serde-core-vis-5892720	call	1	1		crate:serde_core	proved	registered-symbol
 0x5897190	125	registered	foundation/vendored-crates	node115-serde-core-vis-5897190	call	1	1		crate:serde_core	proved	registered-symbol

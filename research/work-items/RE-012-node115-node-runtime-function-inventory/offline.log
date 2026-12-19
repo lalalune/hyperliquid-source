@@ -1,5 +1,5 @@
 $ git rev-parse HEAD   (base: main; working tree refreshes inventory.tsv, summary.json, README counts and progress.json after registrations on main)
-eb0c057503c9e4b16f1de33566aff72857a825bd
+8c17fff5f50a3033cd137896ea21eb9dbcc721e5
 $ python3 inventory.py --write
 {
  "by_rule": {
@@ -31,6 +31,13 @@ $ python3 inventory.py --write
    "raw_equal": 0,
    "compared_bytes": 0
   },
+  "C own-type-serde": {
+   "functions": 1,
+   "bytes": 913,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
   "C private-callee": {
    "functions": 145,
    "bytes": 80989,
@@ -39,8 +46,8 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "library only-node-runtime-callers": {
-   "functions": 18,
-   "bytes": 16343,
+   "functions": 17,
+   "bytes": 15430,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -54,8 +61,8 @@ $ python3 inventory.py --write
   }
  },
  "total_function_windows": {
-  "functions": 890,
-  "bytes": 967122,
+  "functions": 891,
+  "bytes": 968035,
   "compared": 672,
   "raw_equal": 186,
   "normalized_only": 486,
@@ -71,13 +78,14 @@ $ python3 verify.py
 {
  "rows": 933,
  "counted": {
-  "functions": 890,
-  "bytes": 967122
+  "functions": 891,
+  "bytes": 968035
  },
  "failures": [],
  "failure_count": 0,
  "negative_controls": {
   "drop_one_B_seed_breaks_C": true,
+  "own_type_serde_wrong_type_rejected": true,
   "shift_C_start_rejected": true
  }
 }

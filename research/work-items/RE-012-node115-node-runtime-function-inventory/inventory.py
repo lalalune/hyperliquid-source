@@ -16,6 +16,9 @@ from features import Features  # noqa: E402
 ME = 'node-runtime'
 SYSROOT = ('/rustc/',)
 LOWER = {'foundation', 'transport'}
+# Derived serde code of a node-runtime type whose only Locations are inlined vendored serde helpers (C own-type-serde):
+# va -> (type, address of the &str 'expected' slot the function loads, source file that defines the type).
+OWN_TYPE_SERDE = {0x4847fc0: ('VisorTimeLock', 0x649a178, 'src/node-runtime/src/time_lock/monitor.rs')}
 
 
 def registry():
@@ -90,7 +93,12 @@ def build():
             if not callers or not callers <= spread or set(comp(va)) - {ME}:
                 continue
             how = 'vtable' if data_callers[va] - F.callers[va] else 'call'
-            if crate(va):
+            if va in OWN_TYPE_SERDE:
+                t, slot, src = OWN_TYPE_SERDE[va]
+                rows[va] = ['C', 'own-type-serde;' + how, '%s expected-string slot %#x, type in %s' % (t, slot, src)]
+                spread.add(va)
+                changed = True
+            elif crate(va):
                 rows[va] = ['library', 'only-' + ME + '-callers;' + how, ','.join(crate(va))]
             elif F.locations[va]:
                 rows[va] = ['open', 'only-' + ME + '-callers;' + how, 'sysroot Locations only: generic library code or inlined; ' + own.get(va, {}).get('owner', '')]
