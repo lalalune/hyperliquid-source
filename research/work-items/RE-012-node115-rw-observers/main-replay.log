@@ -1,0 +1,422 @@
+# Offline replay of the README command block on main 3e733c7ec3 with this change (lock-profiles 14 units, negative build 9 units, order.py with rate_limiter).
+# Filtered from the full bash -x log: kept commands, replay/proof/order output, test result lines, failures and exit codes; dropped Compiling lines and compiler warnings.
+# 2026-12-19T15:50:57Z HEAD 3e733c7ec3 + working tree (lock-profiles Cargo.toml 14 units, order.py, README negative 9 units)
+rustc 1.95.0 (59807616e 2026-04-14)
++ cargo +1.95.0 build --locked --offline --release --manifest-path research/work-items/RE-012-node115-lz4-timing/Cargo.toml --message-format=json
++ cargo +1.95.0 build --locked --offline --release --manifest-path research/work-items/RE-012-node115-lock-profiles/Cargo.toml
++ python3 -B research/work-items/RE-012-node115-lock-profiles/replay.py work/rw-observers.L44VwD/lock-a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 27 calls, 1037 native mutations
+0x4770c30 94 94 (76, 74, [])
+0x47735c0 19 19 (15, 15, [])
+0x476f480 20 20 (16, 16, [])
+0x4770c90 675 675 (612, 608, [])
+0x47721f0 824 119 extent mismatch
+0x4772530 1203 725 extent mismatch
+0x4780430 1039 1080 extent mismatch
++ cargo +1.95.0 build --locked --offline --release --manifest-path research/work-items/RE-012-node115-lock-profiles/Cargo.toml --config profile.release.package.net-utils.codegen-units=9
++ python3 -B research/work-items/RE-012-node115-rw-observers/build.py work/rw-observers.L44VwD/a.json work/rw-observers.L44VwD/exact-a
++ python3 -B research/work-items/RE-012-node115-rw-observers/build.py work/rw-observers.L44VwD/a.json work/rw-observers.L44VwD/layout-a --control layout
++ python3 -B research/work-items/RE-012-node115-rw-observers/build.py work/rw-observers.L44VwD/a.json work/rw-observers.L44VwD/read-a --control read
++ python3 -B research/work-items/RE-012-node115-rw-observers/proof.py work/rw-observers.L44VwD/exact-a work/rw-observers.L44VwD/layout-a work/rw-observers.L44VwD/read-a work/rw-observers.L44VwD/negative-a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 1819, 'raw_equal_bytes': 1639, 'relocation_bytes': 192, 'non_relocation_bytes': 1627, 'equal_non_relocation_bytes': 1627, 'windows': 5, 'raw_equal_windows': 0, 'relocation_qualified_windows': 5}
+records 0x47721f0 824 824 (718, 716, 0) {'redirects': 27, 'unmasked': 716}
+records 0x4772530 1203 1212 extent mismatch 
+records 0x476b250 644 644 (624, 624, 0) {'redirects': 5, 'unmasked': 624}
+records 0x476fe80 81 81 (69, 61, 0) {'redirects': 5, 'unmasked': 61}
+records 0x476ff50 209 209 (175, 173, 0) {'redirects': 9, 'unmasked': 173}
+records 0x47708f0 61 61 (53, 53, 0) {'redirects': 2, 'unmasked': 53}
+supporting 0x47702a0 61 61 (53, 53, 0) {'redirects': 2, 'unmasked': 53}
+supporting 0x141e251 19 19 (15, 15, 0) 
+supporting 0x141e264 21 21 (13, 13, 0) 
+supporting 0x141e3a0 408 408 (364, 364, 0) 
+supporting 0x1548bb0 909 446 extent mismatch 
+supporting 0x1680cab 20 20 (12, 12, 0) 
+supporting 0x4766c60 849 849 (826, 825, 0) 
+supporting 0x476f480 20 20 (16, 16, 0) 
+supporting 0x4770650 144 144 (118, 112, 0) 
+supporting 0x4770c30 94 94 (76, 74, 0) 
+supporting 0x47735c0 19 19 (15, 15, 0) 
+variants 0x47721f0 824 824 (645, 716, 73) 
+variants 0x47721f0 824 834 extent mismatch 
+variants 0x4770c90 675 671 extent mismatch 
++ python3 -B research/work-items/RE-012-node115-rw-observers/order.py work/rw-observers.L44VwD/a.json work/rw-observers.L44VwD/order-a
+negative control rejected a read draw while held
++ cargo +1.95.0 build --locked --offline --release --manifest-path research/work-items/RE-012-node115-lz4-timing/Cargo.toml --message-format=json
++ cargo +1.95.0 build --locked --offline --release --manifest-path research/work-items/RE-012-node115-lock-profiles/Cargo.toml
++ python3 -B research/work-items/RE-012-node115-lock-profiles/replay.py work/rw-observers.L44VwD/lock-b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 27 calls, 1037 native mutations
+0x4770c30 94 94 (76, 74, [])
+0x47735c0 19 19 (15, 15, [])
+0x476f480 20 20 (16, 16, [])
+0x4770c90 675 675 (612, 608, [])
+0x47721f0 824 119 extent mismatch
+0x4772530 1203 725 extent mismatch
+0x4780430 1039 1080 extent mismatch
++ cargo +1.95.0 build --locked --offline --release --manifest-path research/work-items/RE-012-node115-lock-profiles/Cargo.toml --config profile.release.package.net-utils.codegen-units=9
++ python3 -B research/work-items/RE-012-node115-rw-observers/build.py work/rw-observers.L44VwD/b.json work/rw-observers.L44VwD/exact-b
++ python3 -B research/work-items/RE-012-node115-rw-observers/build.py work/rw-observers.L44VwD/b.json work/rw-observers.L44VwD/layout-b --control layout
++ python3 -B research/work-items/RE-012-node115-rw-observers/build.py work/rw-observers.L44VwD/b.json work/rw-observers.L44VwD/read-b --control read
++ python3 -B research/work-items/RE-012-node115-rw-observers/proof.py work/rw-observers.L44VwD/exact-b work/rw-observers.L44VwD/layout-b work/rw-observers.L44VwD/read-b work/rw-observers.L44VwD/negative-b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 1819, 'raw_equal_bytes': 1639, 'relocation_bytes': 192, 'non_relocation_bytes': 1627, 'equal_non_relocation_bytes': 1627, 'windows': 5, 'raw_equal_windows': 0, 'relocation_qualified_windows': 5}
+records 0x47721f0 824 824 (718, 716, 0) {'redirects': 27, 'unmasked': 716}
+records 0x4772530 1203 1212 extent mismatch 
+records 0x476b250 644 644 (624, 624, 0) {'redirects': 5, 'unmasked': 624}
+records 0x476fe80 81 81 (69, 61, 0) {'redirects': 5, 'unmasked': 61}
+records 0x476ff50 209 209 (175, 173, 0) {'redirects': 9, 'unmasked': 173}
+records 0x47708f0 61 61 (53, 53, 0) {'redirects': 2, 'unmasked': 53}
+supporting 0x47702a0 61 61 (53, 53, 0) {'redirects': 2, 'unmasked': 53}
+supporting 0x141e251 19 19 (15, 15, 0) 
+supporting 0x141e264 21 21 (13, 13, 0) 
+supporting 0x141e3a0 408 408 (364, 364, 0) 
+supporting 0x1548bb0 909 446 extent mismatch 
+supporting 0x1680cab 20 20 (12, 12, 0) 
+supporting 0x4766c60 849 849 (826, 825, 0) 
+supporting 0x476f480 20 20 (16, 16, 0) 
+supporting 0x4770650 144 144 (118, 112, 0) 
+supporting 0x4770c30 94 94 (76, 74, 0) 
+supporting 0x47735c0 19 19 (15, 15, 0) 
+variants 0x47721f0 824 824 (645, 716, 73) 
+variants 0x47721f0 824 834 extent mismatch 
+variants 0x4770c90 675 671 extent mismatch 
++ python3 -B research/work-items/RE-012-node115-rw-observers/order.py work/rw-observers.L44VwD/b.json work/rw-observers.L44VwD/order-b
+negative control rejected a read draw while held
++ cargo +1.95.0 test --manifest-path src/net-utils/Cargo.toml --offline --locked
+test result: ok. 64 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo +1.95.0 test --manifest-path src/net-utils/Cargo.toml --offline --locked --features profiled-lock
+test result: ok. 75 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo +1.95.0 test --manifest-path src/net-utils/Cargo.toml --offline --locked --features tokio-permits
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test promotion_preserves_each_live_owner_and_refunds_failed_requests ... FAILED
+thread 'promotion_preserves_each_live_owner_and_refunds_failed_requests' (3975635) panicked at tests/ip_registry_promotion.rs:17:58:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 101
+
+# continuation: remaining test configurations after the tokio-permits failure, --no-fail-fast
++ cargo +1.95.0 test --manifest-path src/net-utils/Cargo.toml --offline --locked --no-fail-fast --features tokio-permits
+     Running unittests src/lib.rs (work/i3911/rwo-tests/debug/deps/net_utils-3d420ff27c18d422)
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/behavior_emulation_115.rs (work/i3911/rwo-tests/debug/deps/behavior_emulation_115-a382811d8c83d84c)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/channel_deadline.rs (work/i3911/rwo-tests/debug/deps/channel_deadline-c1d3a1959c5e1264)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/channel_waiter_interleaving.rs (work/i3911/rwo-tests/debug/deps/channel_waiter_interleaving-3b1349d022924320)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/consensus_rpc_admission.rs (work/i3911/rwo-tests/debug/deps/consensus_rpc_admission-36deacaa76867e0d)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/frame_reader_replay_115.rs (work/i3911/rwo-tests/debug/deps/frame_reader_replay_115-859dc6979f64034e)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/frame_writer_replay_115.rs (work/i3911/rwo-tests/debug/deps/frame_writer_replay_115-d4444ac1521eace6)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/gossip_status_tags.rs (work/i3911/rwo-tests/debug/deps/gossip_status_tags-1e15c64d53cc91e3)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/ip_registry_promotion.rs (work/i3911/rwo-tests/debug/deps/ip_registry_promotion-b4669c411ded0b7b)
+test promotion_preserves_each_live_owner_and_refunds_failed_requests ... FAILED
+thread 'promotion_preserves_each_live_owner_and_refunds_failed_requests' (3986413) panicked at tests/ip_registry_promotion.rs:17:58:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lz4_block_bytes.rs (work/i3911/rwo-tests/debug/deps/lz4_block_bytes-b4ad1d8416b552fd)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/peers_response_budget.rs (work/i3911/rwo-tests/debug/deps/peers_response_budget-d6e281acf49806ae)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_buckets.rs (work/i3911/rwo-tests/debug/deps/rate_buckets-ceec160c27f4d8a9)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_config.rs (work/i3911/rwo-tests/debug/deps/rate_config-c3be8590bc4c2e4f)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_reload.rs (work/i3911/rwo-tests/debug/deps/rate_reload-bb529691a5a88c3c)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stream_protocols.rs (work/i3911/rwo-tests/debug/deps/stream_protocols-a06fe6aaf64c2907)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_admission.rs (work/i3911/rwo-tests/debug/deps/tcp_admission-6103823f65a6f4b1)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_bind_arguments.rs (work/i3911/rwo-tests/debug/deps/tcp_bind_arguments-3629988b2dcaade5)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_connection.rs (work/i3911/rwo-tests/debug/deps/tcp_connection-86de61d035e560e4)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_greeting_write.rs (work/i3911/rwo-tests/debug/deps/tcp_greeting_write-d454dc24d16d2997)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_polls.rs (work/i3911/rwo-tests/debug/deps/tcp_polls-a2a413bdd936f1b0)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_receive_traffic.rs (work/i3911/rwo-tests/debug/deps/tcp_receive_traffic-06b747edf67c9017)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_reports.rs (work/i3911/rwo-tests/debug/deps/tcp_reports-f7f24d0a8ea6652b)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_selected_send.rs (work/i3911/rwo-tests/debug/deps/tcp_selected_send-91aa9692b1fe0921)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/tcp_typed.rs (work/i3911/rwo-tests/debug/deps/tcp_typed-7efc22dea5534491)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/transport_integration.rs (work/i3911/rwo-tests/debug/deps/transport_integration-8b1059b0aa5359c2)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 101
++ cargo +1.95.0 test --manifest-path src/net-utils/Cargo.toml --offline --locked --no-fail-fast --features tcp-reports
+     Running unittests src/lib.rs (work/i3911/rwo-tests/debug/deps/net_utils-0ee539c18b0718b7)
+test result: ok. 109 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/behavior_emulation_115.rs (work/i3911/rwo-tests/debug/deps/behavior_emulation_115-db4a8b1cd38a05ce)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/channel_deadline.rs (work/i3911/rwo-tests/debug/deps/channel_deadline-579075ea04263566)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/channel_waiter_interleaving.rs (work/i3911/rwo-tests/debug/deps/channel_waiter_interleaving-70ec60dbe8eb6534)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/consensus_rpc_admission.rs (work/i3911/rwo-tests/debug/deps/consensus_rpc_admission-423880907013163b)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/frame_reader_replay_115.rs (work/i3911/rwo-tests/debug/deps/frame_reader_replay_115-d1738eb2aa6b27c1)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/frame_writer_replay_115.rs (work/i3911/rwo-tests/debug/deps/frame_writer_replay_115-cecda6f126821fde)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/gossip_status_tags.rs (work/i3911/rwo-tests/debug/deps/gossip_status_tags-838ca8265c7aae68)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/ip_registry_promotion.rs (work/i3911/rwo-tests/debug/deps/ip_registry_promotion-16b192cc36a12679)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lz4_block_bytes.rs (work/i3911/rwo-tests/debug/deps/lz4_block_bytes-487508e6e007b451)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/peers_response_budget.rs (work/i3911/rwo-tests/debug/deps/peers_response_budget-3cbeeeb419ed020b)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_buckets.rs (work/i3911/rwo-tests/debug/deps/rate_buckets-2179fd1b702150ec)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_config.rs (work/i3911/rwo-tests/debug/deps/rate_config-63b8edd21115dc0c)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_reload.rs (work/i3911/rwo-tests/debug/deps/rate_reload-c47be80666112506)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stream_protocols.rs (work/i3911/rwo-tests/debug/deps/stream_protocols-fc7755d761d2bb2e)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_admission.rs (work/i3911/rwo-tests/debug/deps/tcp_admission-3e1a4bbe62765293)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_bind_arguments.rs (work/i3911/rwo-tests/debug/deps/tcp_bind_arguments-6b799682355e2fc8)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_connection.rs (work/i3911/rwo-tests/debug/deps/tcp_connection-bcc1aad184f9ea92)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/tcp_greeting_write.rs (work/i3911/rwo-tests/debug/deps/tcp_greeting_write-811320b6267ac183)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_polls.rs (work/i3911/rwo-tests/debug/deps/tcp_polls-b183922fa04c3b57)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/tcp_receive_traffic.rs (work/i3911/rwo-tests/debug/deps/tcp_receive_traffic-05382fef08346ef3)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_reports.rs (work/i3911/rwo-tests/debug/deps/tcp_reports-1a49991b7d2e225d)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_selected_send.rs (work/i3911/rwo-tests/debug/deps/tcp_selected_send-cc5d387df004bb44)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/tcp_typed.rs (work/i3911/rwo-tests/debug/deps/tcp_typed-40601e8225f9b837)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/transport_integration.rs (work/i3911/rwo-tests/debug/deps/transport_integration-8dbe089918aa240b)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
++ cargo +1.95.0 test --manifest-path src/net-utils/Cargo.toml --offline --locked --no-fail-fast --features profiled-lock,tcp-reports
+     Running unittests src/lib.rs (work/i3911/rwo-tests/debug/deps/net_utils-a5841871c46e22f1)
+test result: ok. 118 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/behavior_emulation_115.rs (work/i3911/rwo-tests/debug/deps/behavior_emulation_115-a8d342704be5d3b6)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/channel_deadline.rs (work/i3911/rwo-tests/debug/deps/channel_deadline-a5b291226ab7443d)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/channel_waiter_interleaving.rs (work/i3911/rwo-tests/debug/deps/channel_waiter_interleaving-c557917da8f8e41a)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/consensus_rpc_admission.rs (work/i3911/rwo-tests/debug/deps/consensus_rpc_admission-512a2c3c46840aa1)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/frame_reader_replay_115.rs (work/i3911/rwo-tests/debug/deps/frame_reader_replay_115-44febb464903f747)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/frame_writer_replay_115.rs (work/i3911/rwo-tests/debug/deps/frame_writer_replay_115-8d07d253a091652e)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/gossip_status_tags.rs (work/i3911/rwo-tests/debug/deps/gossip_status_tags-eac9a3a0fbc36e0b)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/ip_registry_promotion.rs (work/i3911/rwo-tests/debug/deps/ip_registry_promotion-2d37f8a6efac594f)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lz4_block_bytes.rs (work/i3911/rwo-tests/debug/deps/lz4_block_bytes-628f99cd6309ccfb)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/peers_response_budget.rs (work/i3911/rwo-tests/debug/deps/peers_response_budget-01d42227c5fc0455)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_buckets.rs (work/i3911/rwo-tests/debug/deps/rate_buckets-a2e40cb8c37ec038)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_config.rs (work/i3911/rwo-tests/debug/deps/rate_config-e64ba3cab80ff09c)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_reload.rs (work/i3911/rwo-tests/debug/deps/rate_reload-c00dd1c124374c8e)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stream_protocols.rs (work/i3911/rwo-tests/debug/deps/stream_protocols-9dcd14347020e8fa)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_admission.rs (work/i3911/rwo-tests/debug/deps/tcp_admission-7e2a780fdf44f787)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_bind_arguments.rs (work/i3911/rwo-tests/debug/deps/tcp_bind_arguments-b40e2958626070f6)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_connection.rs (work/i3911/rwo-tests/debug/deps/tcp_connection-cf7d883b4bac6bb8)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/tcp_greeting_write.rs (work/i3911/rwo-tests/debug/deps/tcp_greeting_write-222b3e34675a6d03)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_polls.rs (work/i3911/rwo-tests/debug/deps/tcp_polls-74ec51d5afd5ee1e)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/tcp_receive_traffic.rs (work/i3911/rwo-tests/debug/deps/tcp_receive_traffic-4e374449018bf291)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_reports.rs (work/i3911/rwo-tests/debug/deps/tcp_reports-c131ea15cfaa4d96)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_selected_send.rs (work/i3911/rwo-tests/debug/deps/tcp_selected_send-2e3ddd6eef76b2d7)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/tcp_typed.rs (work/i3911/rwo-tests/debug/deps/tcp_typed-1f7ca1ffb4e06fac)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/transport_integration.rs (work/i3911/rwo-tests/debug/deps/transport_integration-b39bb20e6220455f)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
++ cargo +1.95.0 test --manifest-path src/net-utils/Cargo.toml --offline --locked --no-fail-fast --all-features
+     Running unittests src/lib.rs (work/i3911/rwo-tests/debug/deps/net_utils-7b49d054dbd7af39)
+test result: ok. 183 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/behavior_emulation_115.rs (work/i3911/rwo-tests/debug/deps/behavior_emulation_115-b979d24a5973aa02)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/channel_deadline.rs (work/i3911/rwo-tests/debug/deps/channel_deadline-6299d872b996f9a7)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/channel_waiter_interleaving.rs (work/i3911/rwo-tests/debug/deps/channel_waiter_interleaving-e44416f90f3aa3cb)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/consensus_rpc_admission.rs (work/i3911/rwo-tests/debug/deps/consensus_rpc_admission-19dfe9593453b0bf)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/frame_reader_replay_115.rs (work/i3911/rwo-tests/debug/deps/frame_reader_replay_115-b045789e09601151)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/frame_writer_replay_115.rs (work/i3911/rwo-tests/debug/deps/frame_writer_replay_115-2682bcddd64288c8)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/gossip_status_tags.rs (work/i3911/rwo-tests/debug/deps/gossip_status_tags-35f226e51f8924a4)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/ip_registry_promotion.rs (work/i3911/rwo-tests/debug/deps/ip_registry_promotion-6f624418642e877e)
+test promotion_preserves_each_live_owner_and_refunds_failed_requests ... FAILED
+thread 'promotion_preserves_each_live_owner_and_refunds_failed_requests' (3999828) panicked at tests/ip_registry_promotion.rs:17:58:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lz4_block_bytes.rs (work/i3911/rwo-tests/debug/deps/lz4_block_bytes-09af4ae84fa9cab6)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/peers_response_budget.rs (work/i3911/rwo-tests/debug/deps/peers_response_budget-50d1c4d894e2b44b)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_buckets.rs (work/i3911/rwo-tests/debug/deps/rate_buckets-a587dd575c645224)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_config.rs (work/i3911/rwo-tests/debug/deps/rate_config-960bff924d3402bd)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_reload.rs (work/i3911/rwo-tests/debug/deps/rate_reload-0487c72dbee0cc8d)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stream_protocols.rs (work/i3911/rwo-tests/debug/deps/stream_protocols-0fe796569d810be9)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_admission.rs (work/i3911/rwo-tests/debug/deps/tcp_admission-0ba16d7a21615fc4)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_bind_arguments.rs (work/i3911/rwo-tests/debug/deps/tcp_bind_arguments-5fdd9bb92b47dce6)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_connection.rs (work/i3911/rwo-tests/debug/deps/tcp_connection-396e2387a335593b)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/tcp_greeting_write.rs (work/i3911/rwo-tests/debug/deps/tcp_greeting_write-97eff369cdd3b22b)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_polls.rs (work/i3911/rwo-tests/debug/deps/tcp_polls-710c683bb7328bcd)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/tcp_receive_traffic.rs (work/i3911/rwo-tests/debug/deps/tcp_receive_traffic-46818489a3c91c5f)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_reports.rs (work/i3911/rwo-tests/debug/deps/tcp_reports-53920bb3b9e48df8)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_selected_send.rs (work/i3911/rwo-tests/debug/deps/tcp_selected_send-973047783e7a4dd3)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/tcp_typed.rs (work/i3911/rwo-tests/debug/deps/tcp_typed-6183f8b488c3ddf6)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/transport_integration.rs (work/i3911/rwo-tests/debug/deps/transport_integration-f569f093644bbf5e)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 101
++ cargo +1.95.0 test --manifest-path src/net-utils/Cargo.toml --offline --locked --no-fail-fast --release --all-features
+     Running unittests src/lib.rs (work/i3911/rwo-tests/release/deps/net_utils-a5b91745fb851576)
+test result: ok. 183 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/behavior_emulation_115.rs (work/i3911/rwo-tests/release/deps/behavior_emulation_115-e90bbab13c57b8ee)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/channel_deadline.rs (work/i3911/rwo-tests/release/deps/channel_deadline-006eb7b08a3e7a92)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/channel_waiter_interleaving.rs (work/i3911/rwo-tests/release/deps/channel_waiter_interleaving-d460a1210073a513)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/consensus_rpc_admission.rs (work/i3911/rwo-tests/release/deps/consensus_rpc_admission-c85999c84d660358)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/frame_reader_replay_115.rs (work/i3911/rwo-tests/release/deps/frame_reader_replay_115-115b1d74fbc9704a)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/frame_writer_replay_115.rs (work/i3911/rwo-tests/release/deps/frame_writer_replay_115-8d6796a0a5bfc260)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/gossip_status_tags.rs (work/i3911/rwo-tests/release/deps/gossip_status_tags-ba22ebbc144b4c28)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/ip_registry_promotion.rs (work/i3911/rwo-tests/release/deps/ip_registry_promotion-1bb082a6348806c8)
+test promotion_preserves_each_live_owner_and_refunds_failed_requests ... FAILED
+thread 'promotion_preserves_each_live_owner_and_refunds_failed_requests' (4002860) panicked at tests/ip_registry_promotion.rs:17:58:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lz4_block_bytes.rs (work/i3911/rwo-tests/release/deps/lz4_block_bytes-913fdd900082f9d8)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/peers_response_budget.rs (work/i3911/rwo-tests/release/deps/peers_response_budget-8444413d1817054d)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_buckets.rs (work/i3911/rwo-tests/release/deps/rate_buckets-0a52d0eb47452120)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_config.rs (work/i3911/rwo-tests/release/deps/rate_config-8f5808bbb01241fa)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_reload.rs (work/i3911/rwo-tests/release/deps/rate_reload-fcb47b174bec9085)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stream_protocols.rs (work/i3911/rwo-tests/release/deps/stream_protocols-3b6702c07717cf06)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_admission.rs (work/i3911/rwo-tests/release/deps/tcp_admission-52e7810e2e5e81e0)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_bind_arguments.rs (work/i3911/rwo-tests/release/deps/tcp_bind_arguments-8cbfdb88597a58b5)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_connection.rs (work/i3911/rwo-tests/release/deps/tcp_connection-38c03173f5703ca7)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/tcp_greeting_write.rs (work/i3911/rwo-tests/release/deps/tcp_greeting_write-bafb50139c4ccc65)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_polls.rs (work/i3911/rwo-tests/release/deps/tcp_polls-d00fd3cb3c159bb0)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/tcp_receive_traffic.rs (work/i3911/rwo-tests/release/deps/tcp_receive_traffic-92d970a184f73990)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_reports.rs (work/i3911/rwo-tests/release/deps/tcp_reports-96c1c484e449bc74)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_selected_send.rs (work/i3911/rwo-tests/release/deps/tcp_selected_send-ec56fdb5b5aebc6c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/tcp_typed.rs (work/i3911/rwo-tests/release/deps/tcp_typed-ec9a9d3a6b05e15e)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/transport_integration.rs (work/i3911/rwo-tests/release/deps/transport_integration-e331956566b2c068)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 101

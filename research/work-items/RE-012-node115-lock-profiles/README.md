@@ -192,3 +192,37 @@ The lock was refreshed offline on 2026-12-19 (#3911) because
 [rw-observers rebuild](../RE-012-node115-rw-observers/README.md#rebuild-on-main-2026-12-19-3911-blocker-fix).
 With it the build succeeds, but `replay.py` stops at the reset operand
 because `MinuteCounter::increment` compiles to 664 bytes on main.
+
+### Partition drift and 14 codegen units (2026-12-19, #3911)
+
+Cause. `minute.rs` and `rw_lock.rs` are not what changed the counter:
+`minute.rs` has the same digest as before, and at `d27d6fa9f` (the
+December 13 delay replay) the 12-unit build still gives 675 bytes. Main
+reached 664 bytes through the net-utils growth imported with the
+squashed roots `e9035485ce` and `64667fec4e` (December 17; both build
+664 with their own trees). The sampled first-parent commits since then
+(`a50dd31166`, `0dd78e967f`, `5d25eee963` and main) also build 664, so
+no single later commit is responsible.
+The cause is the codegen-unit partition. In the 664-byte body,
+`Reset::apply` shares the counter's unit and is internalized: the call
+relocates against the local `.text.` section, and the guard pointer is
+passed in a register (`mov rsi, rbx` at +0x200). #115 passes the address
+of the guard slot (`lea rsi, [rsp+0x40]` at `0x4770e99`), as the
+675-byte body does at +0x209 before its external call at +0x20e
+(`0x4770e9e`). A third partition gives 671 bytes: Tokio's `CONTEXT` is
+then reached through `__tls_get_addr` rather than the initial-exec
+`fs:` sequence.
+
+Sweep on main (`3e733c7ec3`, Rust 1.95.0, `--config
+profile.release.package.net-utils.codegen-units=N`): 675 bytes for N =
+5, 8 and 14; 671 for 7, 9, 20 and 24; 664 for 1 to 4, 6, 10 to 13, 15,
+16 and 32. 16 units, used earlier in the rw-observers note below, now
+gives 664 too.
+
+Fix. [Cargo.toml](Cargo.toml) now uses 14 units. With it, `replay.py`
+passes without `--write` in the delay layout (725-byte compute, 1,080-byte
+reset). `delay-records.json` and `delay-rebuilt.hex` are equal byte for
+byte, so the four qualified bodies, including the 675-byte counter, are
+unchanged. 8 units give the same result. The partition is a build choice, not a
+property of #115. Further growth of net-utils can move it again.
+None of the records, the verifier or the three extent mismatches changed.

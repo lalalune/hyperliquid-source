@@ -146,7 +146,7 @@ for pass in a b; do
     python3 -B "$l/replay.py" "$d/lock-$pass"
     RUSTFLAGS=-Csave-temps CARGO_TARGET_DIR="$d/negative-$pass" cargo +1.95.0 build \
         --locked --offline --release --manifest-path "$l/Cargo.toml" \
-        --config profile.release.package.net-utils.codegen-units=12
+        --config profile.release.package.net-utils.codegen-units=9
     python3 -B "$p/build.py" "$d/$pass.json" "$d/exact-$pass"
     for control in layout read; do
         python3 -B "$p/build.py" "$d/$pass.json" "$d/$control-$pass" --control "$control"
@@ -189,3 +189,37 @@ replay no longer finds its reset operand (675 B expected; already
 recorded in `11455fe2b4`); `order.py` no longer compiles its copy of
 `ip_semaphore.rs` (`crate::rate_limiter`). `records.json`, `rebuilt.hex`
 and the verifier are unchanged.
+
+## Source drift resolved (2026-12-19, #3911)
+
+The three failures above are fixed. Both passes of the
+[offline replay](#offline-replay) now complete on main `3e733c7ec3`:
+the lock-profiles replay, `proof.py` with every record, variant and
+`rebuilt.hex` equal, and `order.py` with its control. See
+[main-replay.log](main-replay.log), which is filtered as its header
+states. The net-utils test loop still stops at one integration test,
+`tests/ip_registry_promotion.rs:17`, under `tokio-permits`,
+`--all-features` and `--release --all-features`. Every other test
+passes with `--no-fail-fast`. That test expects IPv4 and v4-mapped IPv6
+to stay distinct registry keys, and the canonicalization described next
+merges them. This note does not change it.
+
+* Counter partition. The 664/671/675-byte counter bodies come from three
+  codegen-unit partitions of the same source; see
+  [lock-profiles](../RE-012-node115-lock-profiles/README.md#partition-drift-and-14-codegen-units-2026-12-19-3911).
+  That packet now builds with 14 units and reproduces its 675-byte record.
+  The negative build in the command above now passes 9 units instead of 12.
+  Nine units still give the 671-byte variant with the reset call at
+  offset 523. 12 units now give 664 bytes. `proof.py` (not main-check.py)
+  then reproduces `records.json` and `rebuilt.hex` byte for byte,
+  including the 671-byte variant record.
+* `order.py`. Since `92ba9612c0` (and `c7c32048cb`), `ip_semaphore.rs`
+  calls `crate::rate_limiter::canonical_rate_limit_ip`. The probe now
+  copies `rate_limiter.rs` unchanged and declares it next to
+  `ip_semaphore` when that reference is present. The read draw still
+  happens after the guard is released, and the moved-draw control is
+  still rejected.
+
+Those two commits change the per-IP key and the cadence gate without
+#115 evidence. This packet does not test either change. They are
+recorded here only as the cause of the compile failure.
