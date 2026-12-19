@@ -60,12 +60,22 @@ pub enum GreetingHashWith<M> {
 impl<M: Decode> Decode for GreetingHashWith<M> {
     fn decode<R: Reader>(d: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
         Ok(match d.read_u32()? {
-            0 => Self::Signatures {
-                first: Decode::decode(d)?,
-                left: Decode::decode(d)?,
-                right: Decode::decode(d)?,
-                last: Decode::decode(d)?,
-            },
+            0 => {
+                // As for variant 1, #115 holds the first hash and both vectors as one value until
+                // the last hash is read (0x582b520, 0x2ce1dc0). If the last hash fails, that value
+                // is dropped in field order: the left vector is freed before the right (drops
+                // 0x57e26b0 at 0x582bc36, 0x2c9cbb0).
+                let head: ([u8; 32], Vec<BlockSignature>, Vec<BlockSignature>) =
+                    Decode::decode(d)?;
+                let last = Decode::decode(d)?;
+                let (first, left, right) = head;
+                Self::Signatures {
+                    first,
+                    left,
+                    right,
+                    last,
+                }
+            }
             1 => {
                 // #115 decodes the first hash and both maps as one value (0x5ad0aa0, 0x27392f0)
                 // before the last hash. If the last hash fails, that value is dropped in field
@@ -80,7 +90,8 @@ impl<M: Decode> Decode for GreetingHashWith<M> {
                     last,
                 }
             }
-            // Three independent 0x2cd9710 calls. No array-wide reservation.
+            // Three independent record reads (0x2cd9710; 0x5968840 from 0x4e05c10), then one
+            // 0x1830-byte box. No array-wide reservation.
             2 => Self::Fixed(Box::new([
                 Record::decode(d)?,
                 Record::decode(d)?,
