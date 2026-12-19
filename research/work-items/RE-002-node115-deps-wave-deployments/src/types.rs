@@ -395,14 +395,7 @@ pub struct ScalarUpdates {
     pub native_px: Option<DecimalString>,
 }
 
-/// One validator of a bridge set, written as `power-validator-signer`.
-#[derive(Deserialize, PartialEq, Eq, PartialOrd, Ord)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct ValidatorProfile {
-    pub power: u64,
-    pub validator: Address,
-    pub signer: Address,
-}
+pub use alt_u256::ValidatorProfile;
 
 #[derive(Deserialize)]
 pub struct BridgeValidatorSet {

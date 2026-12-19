@@ -36,7 +36,12 @@ complete match:
   last map `s`: a sequence may end after `d` and `o`.
 - `UserGenesis` reads a one-level token newtype in `Unvalidated`, pairs of user and
   string, of token and string, and of user and flag.
-- The probe is built at 16 and at 8 codegen units. Both `UserGenesis` decoders and
+- A bridge validator set holds a `BTreeSet` of profiles that are read as text and
+  converted by a fallible `TryFrom<String>` in another crate, called through the
+  GOT (0x3b2c7e0). The conversion error is moved with 16-byte stores, so the
+  error type has 16-byte alignment (the probe gives it a `u128` variant). Its
+  three sequence readers (0x1fe9080, 0x1feaa10, 0x5694860) match at 2 units only.
+- The probe is built at 16, 8 and 2 codegen units. Both `UserGenesis` decoders and
   one `SetPerpAnnotation` decoder match only at 8 units; at 16 their code differs,
   for `UserGenesis` in the unwind cleanup of its vectors.
 
@@ -74,11 +79,13 @@ as `target_names`. Copies of one compiled body must refer to the same name.
 | `struct variant SpotDeployAction::RegisterToken2 with 3 elements` | 4,402 | 1 |
 | `struct variant SpotDeployAction::RegisterSpot with 1 element` | 2,464 | 1 |
 | none | 2,899 | 2 |
+| none | 1,045 | 2 |
+| none | 884 | 1 |
 | none | 276 | 3 |
 | none | 267 | 2 |
 | none | 160 | 2 |
 
-The 65 complete FDEs (307,152 bytes, 286,195 raw-equal) come from 31 compiled shapes. All differences lie in four-byte relocation fields. Apart from the type
+The 68 complete FDEs (310,126 bytes, 288,965 raw-equal) come from 33 compiled shapes. All differences lie in four-byte relocation fields. Apart from the type
 names above, no destination is claimed: calls, panic locations and field-name
 literals stay masked.
 
