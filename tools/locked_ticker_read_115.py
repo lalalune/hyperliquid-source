@@ -150,6 +150,8 @@ class MutexError(Exception):
 
 
 def u64_to_f64(value):
+    if type(value) is not int:
+        raise ValueError('u64_to_f64 requires exact int operand')
     """Unsigned u64 -> double exactly as the binary does it."""
     value &= MASK64
     if value < TWO63:
@@ -158,6 +160,8 @@ def u64_to_f64(value):
 
 
 def _truncate_boundary(value):
+    if type(value) is not int:
+        raise ValueError('_truncate_boundary requires exact int operand')
     """The 0x606bf10 rounding step for a just-pushed boundary."""
     if value <= ROUND_KEEP_BELOW:
         return value
@@ -195,6 +199,8 @@ FIRST_BOUNDARY = BOUNDARIES[0]  # statics +0x20
 
 
 def bucket_index(value):
+    if type(value) is not int:
+        raise ValueError('bucket_index requires exact int operand')
     """0x606afa0: first index j with BOUNDARIES[j] >= value."""
     value &= MASK64
     if value >= CEILING:
@@ -237,6 +243,8 @@ class Histogram:
         return self.count == 0
 
     def add(self, value):
+        if type(value) is not int:
+            raise ValueError('add requires exact int operand')
         """0x606b130 (vtable slot 0x20, via thunk 0x606b1c0)."""
         value &= MASK64
         index = bucket_index(value)
@@ -250,6 +258,8 @@ class Histogram:
         self.sum_sq = (self.sum_sq + value * value) & MASK64
 
     def percentile(self, pct):
+        if type(pct) is not float:
+            raise ValueError('percentile requires exact float operand')
         """0x606b260 (vtable slot 0x60, via thunk 0x606b530)."""
         threshold = u64_to_f64(self.count) * (pct / PCT_DIVISOR)
         cumulative = 0
@@ -384,6 +394,8 @@ class Statistics:
     """
 
     def __init__(self, shard_bits=0):
+        if type(shard_bits) is not int:
+            raise ValueError('Statistics requires exact int shard_bits')
         self.shard_bits = shard_bits
         self.shards = [
             {"counters": {}, "histograms": {}}
@@ -398,6 +410,8 @@ class Statistics:
         return 1 << self.shard_bits
 
     def set_ticker(self, shard, index, value):
+        if type(shard) is not int or type(index) is not int or type(value) is not int:
+            raise ValueError('set_ticker requires exact int shard/index/value')
         """Seed a shard counter (test/setup helper)."""
         self.shards[shard]["counters"][index & MASK64] = value & MASK64
 
@@ -418,6 +432,8 @@ class Statistics:
         self.lock_events.append(("unlock", routine))
 
     def ticker_getter(self, index):
+        if type(index) is not int:
+            raise ValueError('ticker_getter requires exact int index')
         """0x6070430: sum over 2**shard_bits shards of the u64 at
         shard_base + shard*0xce40 + index*8 (index zero-extended
         from u32). Unlocked; the three locked reads and the two
@@ -429,6 +445,8 @@ class Statistics:
         return total
 
     def locked_ticker_read(self, index):
+        if type(index) is not int:
+            raise ValueError('locked_ticker_read requires exact int index')
         """0x6070490 (vtable slot 0x98): lock this+0x38, call the
         getter, unlock, return the sum. The landing pad at
         0x607047e unlocks and resumes on exception."""
@@ -442,6 +460,8 @@ class Statistics:
         return value
 
     def build_histogram(self, hist_id):
+        if type(hist_id) is not int:
+            raise ValueError('build_histogram requires exact int hist_id')
         """0x6070500: allocate a fresh 0x3c8-byte HistogramImpl,
         initialise it, and merge each shard's record for hist_id
         (at shard + 0x598 + hist_id*0x3c8) via 0x606bdf0. The
@@ -465,6 +485,8 @@ class Statistics:
         self.destroyed_temps += 1
 
     def locked_percentiles(self, hist_id):
+        if type(hist_id) is not int:
+            raise ValueError('locked_percentiles requires exact int hist_id')
         """0x6070610 (vtable slot 0xa0): lock, build the temp,
         fill the caller's struct through the temp's vtable slot
         0x78 (percentile struct 0x606bce0), destroy the temp,
@@ -486,6 +508,8 @@ class Statistics:
         return out
 
     def locked_histogram_text(self, hist_id):
+        if type(hist_id) is not int:
+            raise ValueError('locked_histogram_text requires exact int hist_id')
         """0x6070700 (vtable slot 0xa8): lock the SECOND argument's
         mutex (the stats object arrives in rsi; rdi is the sret
         out-string, returned unchanged), build the temp, render
