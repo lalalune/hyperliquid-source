@@ -111,8 +111,13 @@ impl Default for HeartbeatTracker {
 
 impl HeartbeatTracker {
     pub fn new(ema_alpha: f64) -> Self {
+        let ema_alpha = if ema_alpha.is_nan() {
+            0.2
+        } else {
+            ema_alpha.clamp(0.0, 1.0)
+        };
         Self {
-            ema_alpha: ema_alpha.clamp(0.0, 1.0),
+            ema_alpha,
             window_secs: HEARTBEAT_WINDOW_SECS,
             last_bucket: None,
             validators: BTreeMap::new(),
