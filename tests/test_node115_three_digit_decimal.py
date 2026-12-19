@@ -54,6 +54,20 @@ class ThreeDigitDecimalTests(unittest.TestCase):
                 expected = 0 if invalid else ((a-48) & 255)*100 + (((x-48) & 255)*10 & 255) + ((y-48) & 255)
                 self.assertEqual(bind.model(3, b), expected, (pos, value))
 
+    def test_exact_length_and_byte_types(self):
+        # A float length aliases 3 under ==, and float/list/str data either
+        # returns a non-int value or raises a raw TypeError; the leaf reads
+        # exact bytes only, so inexact spellings fail closed.
+        for length in (3.0, True, '3'):
+            with self.assertRaises(ValueError):
+                bind.model(length, b'123')
+        for data in ('123', [49, 50, 51], [49.0, 50, 51]):
+            with self.assertRaises(ValueError):
+                bind.model(3, data)
+        self.assertEqual(bind.model(3, bytearray(b'123')), 123)
+        self.assertEqual(bind.model(3, memoryview(b'123')), 123)
+        self.assertIs(type(bind.model(3, b'123')), int)
+
     def test_length_and_boundaries(self):
         for length in (0, 1, 2, 4, 2**64-1):
             self.assertEqual(bind.model(length, b''), 0)

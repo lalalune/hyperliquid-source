@@ -131,8 +131,12 @@ def check_call(b):
 
 def model(length, data):
     """Value rule for readable three-byte inputs; invalid length reads no data."""
+    if type(length) is not int:
+        raise ValueError('exact integer length required')
     if length != 3:
         return 0
+    if not isinstance(data, (bytes, bytearray, memoryview)):
+        raise ValueError('three readable bytes required')
     if len(data) < 3:
         raise ValueError('three readable bytes required')
     a, b, c = data[:3]
