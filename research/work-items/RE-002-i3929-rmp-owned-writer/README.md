@@ -17,32 +17,42 @@ and is not part of the log.)
 ## Observations (`offline.log`)
 
 - `harness/` serializes stand-in structs through `Serializer::new(Vec::new())` held by value (crates o0n, o0t with
-  `with_struct_map()`, o1n without). `verify.py --build` compares every compiled function of a published crate
-  (rmp-serde, serde_core) with each node 115 function that has no window yet: whole FDE extent equal outside
+  `with_struct_map()`; o1n and s0..s3 without). `verify.py --build` compares every compiled function of a published
+  crate (rmp-serde, serde_core) with each node 115 function that has no window yet: whole FDE extent equal outside
   relocations, at least 128 fixed bytes, every relocation consistent with the compiled symbol.
-- 15 node 115 functions agree, from 2 distinct compiled bodies:
+- 30 node 115 functions agree, from 7 distinct compiled bodies. All are `collect_seq` with writer `Vec<u8>`; the map
+  forms go through `indexmap::map::serde_seq` and call `(&K, &V)::serialize` out of line:
 
-| bytes | copies | starts | compiled function |
-|---|---|---|---|
-| 767 | 6 | 0x220c380 0x221d930 0x4130260 0x415d540 0x52cfd70 0x52d33a0 | `collect_seq` over a slice of 8-byte integers (`Vec<u64>` / `Vec<K8>` stand-ins), writer `Vec<u8>` |
-| 777 | 9 | 0x2215d60 0x2224fe0 0x2257d50 0x413a840 0x4141930 0x4185850 0x52815d0 0x5287d70 0x52e7650 | `collect_seq` over `&IndexMap<K8, K8>` via `indexmap::map::serde_seq`, writer `Vec<u8>` |
+| bytes | copies | starts | sequence (stand-in types) | bucket stride, key offset |
+|---|---|---|---|---|
+| 767 | 6 | 0x220c380 0x221d930 0x4130260 0x415d540 0x52cfd70 0x52d33a0 | slice of 8-byte integers (`Vec<u64>`, `Vec<K8>`) | 8 |
+| 777 | 9 | 0x2215d60 0x2224fe0 0x2257d50 0x413a840 0x4141930 0x4185850 0x52815d0 0x5287d70 0x52e7650 | `&IndexMap<K8, K8>` | 0x18, +8 |
+| 777 | 3 | 0x224d600 0x414adb0 0x52cce80 | `&IndexMap` with 32 bytes of key and value, key first (`K8`/`Addr`, `K8`/`K24` or `K24`/`K8` give this layout) | 0x28, +8 |
+| 777 | 3 | 0x2247e30 0x41662e0 0x52d6a00 | `&IndexMap<key of 8 bytes or less, N56>` (56-byte value with a niche) | 0x48, +0x40 |
+| 761 | 3 | 0x2234650 0x4158510 0x52de080 | `&IndexMap<Addr, R10>` class (20/24-byte key, 80-byte value) | 0x70, +0x58 |
+| 793 | 3 | 0x22191a0 0x416a630 0x5299c50 | `&IndexMap<Addr, N120>` (120-byte value with a niche) | 0x98, +0x80 |
+| 809 | 3 | 0x2218e70 0x4190640 0x529fc80 | `&IndexMap<Addr, R16>` class (20/24-byte key, 128-byte value) | 0xa0, +0x88 |
 
-- A second build and a build of the packet copied below another root reproduce 15 of 15 records. The same harness
-  built with one codegen unit reproduces 0 of 15.
-- `--register` adds 15 windows (11,595 bytes; 10,921 raw-equal, the rest in relocation fields) to
+- A second build and a build of the packet copied below another root reproduce 30 of 30 records. The same harness
+  built with one codegen unit reproduces 0 of 30.
+- `--register` adds 30 windows (23,346 bytes; 22,024 raw-equal, the rest in relocation fields) to
   `research/byte-windows/dep-vendored-crates-06.json`. None was registered before; `overlaps.py` prints nothing.
 
 ## Inference
 
-Node 115 serializes these values with an rmp-serde serializer that owns its `Vec<u8>` buffer. The 767-byte form is the
+Node 115 serializes these values with an rmp-serde serializer that owns its `Vec<u8>` buffer and has the default
+configuration. In exploratory builds (not in the log) the IndexMap forms with `with_struct_map()` loaded the config bytes
+before the buffer allocation: the forms with the layouts of 0x2218e70 (809) and 0x22191a0 (793) came out at 825 and
+809 bytes. With the plain serializer they agree. The 767-byte form is the
 owned-writer twin of 0x2218260 (`RE-002-i3929-rmp-seq-layouts`), and the 777-byte form is the owned-writer twin of the
 998/1,293-byte forms in `RE-002-i3929-indexmap-serde-seq`.
 
 ## Limits
 
-- Element and key/value types are layout stand-ins (8-byte integers). The packet does not say which node type a
+- Element and key/value types are layout stand-ins chosen from the bucket stride and key offset that each target
+  function uses (the table above). Several stand-ins give the same layout, so the classes are not type identifications. The packet does not say which node type a
   window serializes.
-- Only 6 of the 96 direct calls reach a node 115 callee of the compiled callee's size. Callee identity is checked by
+- Only 12 of the 186 direct calls reach a node 115 callee of the compiled callee's size. Callee identity is checked by
   relocation-target consistency within each window, not by callee bytes: the element writers and `write_uint` in
   node 115 are other instances or were compiled to other sizes.
 - Equal code at several addresses is not proof of separate source instances.
