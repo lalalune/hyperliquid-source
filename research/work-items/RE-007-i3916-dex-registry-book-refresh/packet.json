@@ -1,0 +1,29 @@
+{
+ "task": "RE-007",
+ "component": "dex-registry",
+ "crate": "src/node115-dex-registry-book-refresh",
+ "locked": {
+  "tikv-jemallocator": "0.6.0"
+ },
+ "windows": [
+  {
+   "id": "node115-dex-registry-book-refresh-274f9d0",
+   "function": "dex-registry wrapper: two collects, then 0x2d193f0 with a 120-byte argument struct",
+   "symbol": "_RNvMs3_NtCs_5recon7refreshNtB5_5State7refresh",
+   "start": "0x274f9d0",
+   "component": "dex-registry",
+   "role": "dex-registry wrapper: Vec over 0..n via 0x3d6f260, L1Map via 0x2cfc8c0 when the +0x378 map is a BTreeMap, factor 1.0 or 1.5 by mode 2, then 0x2d193f0 with a 120-byte argument struct",
+   "attribution": "No string in this body. Only caller 0x2bf2ed0 (dex-registry in the RE-001 owner table, rule callers-first-party for this function). Names and value types are layout stand-ins."
+  },
+  {
+   "id": "node115-dex-registry-book-refresh-3d6f260",
+   "function": "Vec<u64>::from_iter (SpecFromIterNested) over the per-dex asset-id price map",
+   "symbol": "_RNvXs_NtNtCs_5alloc3vec21spec_from_iter_nestedINtB6_3VecyEINtB4_18SpecFromIterNestedyINtNtNtNtCs_4core4iter8adapters3map3MapIB1x_INtNtNtB1F_3ops5range5RangejENCNvMs1_NtCs_5recon7refreshNtB30_3Dex6prices0ENCB2U_s_0EE9from_iterB32_",
+   "start": "0x3d6f260",
+   "component": "dex-registry",
+   "dependency": "rust-alloc",
+   "role": "Vec<u64>::from_iter over (0..n).map(asset id dex*10000+i).map(book lookup or 0); allocates n*8 bytes and calls the fold 0x37bfc90",
+   "attribution": "alloc SpecFromIterNested instantiated with first-party closures. Direct call sites 0x274fa26 (in 0x274f9d0), 0x3d6f1cc (in 0x3d6eee0), 0x5aeb936 (in 0x5aeb8e0) and 0x5aebb16 (in 0x5aebac0); dex-registry in the RE-001 owner table by the callers rule. The fold 0x37bfc90 is registered by RE-004-node115-book-amount-extend and not credited here."
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+$ python3 research/work-items/RE-007-i3916-dex-registry-book-refresh/verify.py
+RE-007-i3916-dex-registry-book-refresh: 2/2 complete FDEs relocation-qualified (0 raw-equal), 709 target bytes, 663 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 1 data fields equal, 6 negative controls rejected
+
+$ python3 research/work-items/RE-007-i3916-dex-registry-book-refresh/verify.py --report
+node115-dex-registry-book-refresh-274f9d0 0x274f9d0..0x274fb92 status=relocation-qualified built=450 target=450
+  reloc +0x0056 kind=4  addend=-4  built=00000000 target=36f86101 -> 0x3d6f260 _RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecyEINtB4_18SpecFromIterNestedyINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapIB1
+  reloc +0x005d kind=2  addend=-4  built=00000000 target=cf21d0fd -> 0x451c00 .LCPI7_0 = '\x00\x00\x00\x00\x00\x00ð?\x00\x00\x00\x00\x00\x00ø?'
+  reloc +0x00ba kind=4  addend=-4  built=00000000 target=32ce5a00 -> 0x2cfc8c0 .text._RINvXs0_NtCsbUXblIIiOCV_5recon7refreshINtB6_5L1MapyNtB6_4MarkEINtNtNtNtCsgEmfK2I1SDS_4core4iter6traits7collect12FromIteratorTyBN_EE9from_iterIN
+  reloc +0x0180 kind=4  addend=-4  built=00000000 target=9c985c00 -> 0x2d193f0 .text._RNvMs2_NtCsbUXblIIiOCV_5recon7refreshNtB5_4Book6update
+  reloc +0x01b6 kind=9  addend=-4  built=00000000 target=16f9d803 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x01be kind=4  addend=-4  built=00000000 target=be0eca03 -> 0x63f0a50 _Unwind_Resume
+  bytes=450 raw_equal=428 relocation_field=24 non_relocation_differences=[]
+node115-dex-registry-book-refresh-3d6f260 0x3d6f260..0x3d6f363 status=relocation-qualified built=259 target=259
+  reloc +0x0047 kind=9  addend=-4  built=00000000 target=ed017702 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x005b kind=9  addend=-4  built=00000000 target=c1017702 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x00a8 kind=4  addend=-4  built=00000000 target=8409a5ff -> 0x37bfc90 _RINvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters3mapINtB6_3MapIBO_INtNtNtBc_3ops5range5RangejENCNvMs1_NtCsbUXblIIiOCV_5recon7refreshNtB1B_3Dex6prices0
+  reloc +0x00d9 kind=9  addend=-4  built=00000000 target=5b017702 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x00f7 kind=9  addend=-4  built=00000000 target=45017702 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x00ff kind=4  addend=-4  built=00000000 target=ed166802 -> 0x63f0a50 _Unwind_Resume
+  bytes=259 raw_equal=235 relocation_field=24 non_relocation_differences=[]
+RE-007-i3916-dex-registry-book-refresh: 2/2 complete FDEs relocation-qualified (0 raw-equal), 709 target bytes, 663 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 1 data fields equal, 6 negative controls rejected
+
+$ python3 research/work-items/RE-007-i3916-dex-registry-book-refresh/verify.py --rebuild
+RE-007-i3916-dex-registry-book-refresh: 2/2 complete FDEs relocation-qualified (0 raw-equal), 709 target bytes, 663 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 1 data fields equal, 6 negative controls rejected, rebuild identical
+

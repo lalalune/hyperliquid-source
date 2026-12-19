@@ -1,0 +1,60 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-dex-registry-book-refresh-274f9d0",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 41220560,
+   "end": 41221010,
+   "label": "dex-registry wrapper: Vec over 0..n via 0x3d6f260, L1Map via 0x2cfc8c0 when the +0x378 map is a BTreeMap, factor 1.0 or 1.5 by mode 2, then 0x2d193f0 with a 120-byte argument struct (0x274f9d0)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "a9d13d149a8bbcd9231846fcfb2458e0701954e40ebd948ca63b2af10fdbd865",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of dex-registry wrapper: two collects, then 0x2d193f0 with a 120-byte argument struct",
+   "evidence": "research/work-items/RE-007-i3916-dex-registry-book-refresh/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-i3916-dex-registry-book-refresh/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 450,
+    "body_sha256": "7c1797e26a47264778674d923ab773d6ccb2daad126b21cf66baad4b0cbd0cd4"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-i3916-dex-registry-book-refresh/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-dex-registry-book-refresh-3d6f260",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 64418400,
+   "end": 64418659,
+   "label": "Vec<u64>::from_iter over (0..n).map(asset id dex*10000+i).map(book lookup or 0); allocates n*8 bytes and calls the fold 0x37bfc90 (0x3d6f260)",
+   "source_kind": "upstream source instantiated by a clean-room type",
+   "target_body_sha256": "4d0aa3d0cd555db875bd9d1841f15153b852c095f54da8ea5ff59b6db00708de",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Vec<u64>::from_iter (SpecFromIterNested) over the per-dex asset-id price map",
+   "evidence": "research/work-items/RE-007-i3916-dex-registry-book-refresh/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-i3916-dex-registry-book-refresh/bodies.bin",
+    "encoding": "binary",
+    "offset": 450,
+    "length": 259,
+    "body_sha256": "72b2985dbe0622ef08f847ef30c91e790b5f2c35e5e3795a8a3776bd58bf7918"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-i3916-dex-registry-book-refresh/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-alloc"
+  }
+ ]
+}
