@@ -41,10 +41,14 @@ class Reject(Exception):
 
 
 def u64(x):
+    if type(x) is not int:
+        raise ValueError('u64 requires exact int operand')
     return x & MASK
 
 
 def sx(value, bits):
+    if type(value) is not int or type(bits) is not int:
+        raise ValueError('sx requires exact int value and bits')
     value &= (1 << bits) - 1
     return value - (1 << bits) if value >> (bits - 1) else value
 
@@ -533,11 +537,15 @@ class PImage(Image):
 
 
 def check_digest(data):
+    if type(data) is not bytes:
+        raise ValueError('check_digest requires exact bytes data')
     if hashlib.sha256(data).hexdigest() != SHA115:
         raise Reject('input is not node #115')
 
 
 def err_words(seed):
+    if type(seed) is not int:
+        raise ValueError('err_words requires exact int seed')
     base = 0x0e10_0000_0000_0000 + (seed << 16)
     return (base + 0xa1, base + 0xa2, base + 0xa3), (base + 0xb1, base + 0xb2)
 
@@ -596,6 +604,8 @@ JSON_KEYS = dict(tracker=b'tracker', qrs=b'qrs', u64=b'highest_quorum_height', h
 
 
 def on_stack(x):
+    if type(x) is not int:
+        raise ValueError('on_stack requires exact int operand')
     return STACK_TOP - 0x1000 <= x < STACK_TOP
 
 
@@ -618,6 +628,8 @@ def desc_value(p):
 
 
 def desc_word(x):
+    if type(x) is not int:
+        raise ValueError('desc_word requires exact int operand')
     if x >> 48 != WORD_TAG >> 48:
         raise Reject('word 0x%x is not a tagged input word' % x)
     return 'w+0x%x' % (x & 0xffff)
@@ -1094,6 +1106,8 @@ def run_json(image, body, depth, cap, length, fail_at, mode):
 
 
 def fmt_log(log):
+    if type(log) is not list:
+        raise ValueError('fmt_log requires exact list log')
     parts = []
     for e in log:
         if e[0] == 'grow':
@@ -1104,6 +1118,8 @@ def fmt_log(log):
 
 
 def fmt_tag(tag):
+    if type(tag) not in (list, tuple):
+        raise ValueError('fmt_tag requires exact list/tuple tag')
     return ':'.join(str(x) if not isinstance(x, int) else '0x%x' % x for x in tag)
 
 
@@ -1396,6 +1412,8 @@ def collect(image, seeds):
 
 
 def tsv(header, rows):
+    if type(header) not in (list, tuple) or type(rows) is not list:
+        raise ValueError('tsv requires exact list/tuple header and list rows')
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(x) for x in r) + '\n' for r in rows)
 
 
