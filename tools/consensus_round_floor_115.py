@@ -139,6 +139,8 @@ def fdiv(left, right):
 
 
 def to_float(bits):
+    if type(bits) is not int:
+        raise ValueError('to_float requires exact int bits')
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
@@ -1155,6 +1157,8 @@ BLOCK_SIZE, TV_SIZE = 0x178, 0xE0
 
 
 def r16(size):
+    if type(size) is not int:
+        raise ValueError('r16 requires exact int size')
     return (size + 15) // 16 * 16
 
 
@@ -1177,11 +1181,15 @@ class Stream:
 
 
 def addr_of(value):
+    if type(value) is not int:
+        raise ValueError('addr_of requires exact int value')
     """A 20 byte address ordered like its integer: 2 big-endian bytes then a hash tail."""
     return value.to_bytes(2, "big") + hashlib.sha256(b"a%d" % value).digest()[:KEY - 2]
 
 
 def digest_of(variant, content):
+    if type(variant) is not int or type(content) is not bytes:
+        raise ValueError('digest_of requires exact int variant and bytes content')
     """The contract of the signing digest stub: 32 bytes fixed by the variant word and the message content."""
     return hashlib.sha256(struct.pack("<Q", variant) + content).digest()
 
@@ -1223,6 +1231,8 @@ def build_tree(keys, height, stream):
 
 
 def tree_height_for(count):
+    if type(count) is not int:
+        raise ValueError('tree_height_for requires exact int count')
     height = 0
     while 12 ** (height + 1) - 1 < count:
         height += 1
@@ -1230,6 +1240,8 @@ def tree_height_for(count):
 
 
 def memcmp_sign(a, b):
+    if type(a) is not bytes or type(b) is not bytes:
+        raise ValueError('memcmp_sign requires exact bytes operands')
     return (a > b) - (a < b)
 
 
@@ -1496,6 +1508,8 @@ M64 = MASK[8]
 
 
 def record_bytes(tag, seed):
+    if type(tag) is not int or type(seed) is not int:
+        raise ValueError('record_bytes requires exact int tag/seed')
     if tag == OK_TAG:
         return bytes([tag])
     return bytes([tag]) + Stream(seed).bytes(0x47)
@@ -1644,15 +1658,21 @@ GARB = bytes([FILL]) * 0x48
 
 
 def u64(data, at):
+    if type(at) is not int:
+        raise ValueError('u64 requires exact int offset')
     return struct.unpack_from("<Q", data, at)[0]
 
 
 def hash_of(value):
+    if type(value) is not int:
+        raise ValueError('hash_of requires exact int value')
     """A 32 byte hash ordered like its integer: 4 big-endian bytes then a sha256 tail."""
     return value.to_bytes(4, "big") + hashlib.sha256(b"h%d" % value).digest()[:K32 - 4]
 
 
 def rel_of(value):
+    if type(value) is not int:
+        raise ValueError('rel_of requires exact int value')
     if STACK_TOP - STACK_SIZE <= value < STACK_TOP:
         return "stack"
     return value - HEAP_BASE if HEAP_BASE <= value < HEAP_BASE + HEAP_SIZE else value
@@ -2056,6 +2076,8 @@ def read_arcs(run, c):
 
 
 def masked(data, ranges):
+    if type(ranges) is not list:
+        raise ValueError('masked requires exact list ranges')
     out = bytearray(data)
     for low, high in ranges:
         out[low:high] = bytes(high - low)
@@ -2108,6 +2130,8 @@ class ScopeRun(BatchRun):
 
 
 def block_words(p):
+    if type(p) is not dict:
+        raise ValueError('block_words requires exact dict block')
     """The five words of a block the floor reads, as (offset in the block, value)."""
     return ((0x18, p["a"]), (0xA8, p["b"]), (0x50, p["w50"]), (0x48, p["w48"]), (0xD8, p["wd8"]))
 
@@ -2324,6 +2348,8 @@ def make_case(index):
 
 
 def all_cases(start=0, stop=TOTAL):
+    if type(start) is not int or type(stop) is not int:
+        raise ValueError('all_cases requires exact int start/stop')
     for index in range(start, stop):
         yield make_case(index)
 
@@ -2723,6 +2749,8 @@ def scan_callers(image):
 
 
 def tsv(header, rows):
+    if type(header) is not tuple or type(rows) is not list:
+        raise ValueError('tsv requires exact tuple header and list rows')
     return "\n".join(["\t".join(header)] + ["\t".join(str(x) for x in row) for row in rows]) + "\n"
 
 
