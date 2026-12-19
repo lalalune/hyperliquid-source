@@ -1,0 +1,18 @@
+$ python3 -B research/work-items/RE-015-i3921-dex-refusal-115/verify.py
+#115 ELF sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+replay.py output equals observations.txt
+vectors.tsv re-derived from #115, sha256 1c41c6b12d4e0f41e4b5677d893a68cea9136a80e07387081901d6f63a0796ac
+test node115_error_reply_is_status_500_with_json_null ... ok
+test dex_name_rule_controls ... ok
+test absent_null_and_mistyped_dex ... ok
+test node115_dex_refusal_matches_handler ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+verify: ok
+
+$ bash research/work-items/RE-015-i3921-dex-refusal-115/controls.sh
+control error-body: rejected
+control no-lookup-refusal: rejected
+control prefix-match: rejected
+control bound: rejected
+control clearinghouse-unrefused: rejected
+controls done

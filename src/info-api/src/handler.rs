@@ -386,6 +386,37 @@ pub struct InfoHttpResponse {
     pub body: String,
 }
 
+/// Body of the #115 handler's error reply: the JSON value `null`, sent with
+/// `Content-Type: application/json` (RE-015-i3921-dex-refusal-115). A failed query ends the
+/// service future with tag 0x39; the handler `0x2e3ed10` turns that into reply tag 4 with status
+/// 500, and the reply conversion `0x2b92590` answers tag 4 with `0x2e4a270`, which writes the four
+/// bytes at `0x459f48`. The query's error value is dropped, not shown.
+pub const SERVICE_ERROR_BODY: &str = "null";
+
+impl InfoHttpResponse {
+    /// The #115 answer to a request whose query fails: status 500, body `null`.
+    pub fn service_error() -> Self {
+        Self {
+            status: HTTP_STATUS_INTERNAL_ERROR,
+            body: SERVICE_ERROR_BODY.to_string(),
+        }
+    }
+}
+
+/// Longest DEX name the #115 readers pass to the registry lookup (`cmp $0x65; jb` at
+/// `0x297b77b` and `0x297bb6e`, `cmp $0x64; jbe` at `0x297acfb`). A longer name fails with 0x158.
+pub const MAX_DEX_NAME_LEN: usize = 100;
+
+/// Whether the #115 DEX-name readers of `meta` (`0x297b760`), `clearinghouseState`
+/// (`0x297bb50`) and `subAccounts` (`0x297acc0`) refuse `dex`. The empty name selects the first
+/// registry row. Any other name must equal, byte for byte, the name of a HIP-3 row
+/// (`PerpDexs::get_by_name` `0x446af70`); otherwise the lookup fails with 0x156.
+/// `perp_dexs` lists the registered names with the empty main DEX, as the `perpDexs` reply.
+pub fn dex_name_refused(perp_dexs: &[String], dex: &str) -> bool {
+    dex.len() > MAX_DEX_NAME_LEN
+        || (!dex.is_empty() && !perp_dexs.iter().any(|name| !name.is_empty() && name == dex))
+}
+
 /// Node #115 `/info` server coordinating strict request parsing, localhost gating,
 /// snapshot reader-count tracking (`S+0x6a8`), rate-limiter metrics, and all 55
 /// `InfoRequestKind` responses.
@@ -494,8 +525,12 @@ impl InfoApiServer {
                 // `meta` declares the same optional `dex` as
                 // `perpDexLimits`: a mistyped value is a deserialize
                 // failure, not the empty dex answered with a 200.
-                if let Err(resp) = extract_optional_string_field(body, "dex") {
-                    return resp;
+                let dex = match extract_optional_string_field(body, "dex") {
+                    Ok(dex) => dex.unwrap_or_default(),
+                    Err(resp) => return resp,
+                };
+                if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
+                    return InfoHttpResponse::service_error();
                 }
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
@@ -609,8 +644,12 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
-                if let Err(resp) = extract_optional_string_field(body, "dex") {
-                    return resp;
+                let dex = match extract_optional_string_field(body, "dex") {
+                    Ok(dex) => dex.unwrap_or_default(),
+                    Err(resp) => return resp,
+                };
+                if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
+                    return InfoHttpResponse::service_error();
                 }
                 let summary = self
                     .snapshot
@@ -848,8 +887,12 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
-                if let Err(resp) = extract_optional_string_field(body, "dex") {
-                    return resp;
+                let dex = match extract_optional_string_field(body, "dex") {
+                    Ok(dex) => dex.unwrap_or_default(),
+                    Err(resp) => return resp,
+                };
+                if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
+                    return InfoHttpResponse::service_error();
                 }
                 let rows = self.snapshot.sub_accounts.get(&user).map(Vec::as_slice);
                 InfoHttpResponse {

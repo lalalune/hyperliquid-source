@@ -1,0 +1,28 @@
+kind	case	dex	result	row
+meta	empty		Ok	0
+meta	abc	abc	Ok	1
+meta	xyz	xyz	Ok	2
+meta	prefix ab	ab	Err 0x156	-
+meta	longer abcd	abcd	Err 0x156	-
+meta	case ABC	ABC	Err 0x156	-
+meta	unknown	perp	Err 0x156	-
+meta	100 bytes	qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq	Err 0x156	-
+meta	101 bytes	qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq	Err 0x158 len=101	-
+clearinghouseState	empty		Ok	0
+clearinghouseState	abc	abc	Ok	1
+clearinghouseState	xyz	xyz	Ok	2
+clearinghouseState	prefix ab	ab	Err 0x156	-
+clearinghouseState	longer abcd	abcd	Err 0x156	-
+clearinghouseState	case ABC	ABC	Err 0x156	-
+clearinghouseState	unknown	perp	Err 0x156	-
+clearinghouseState	100 bytes	qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq	Err 0x156	-
+clearinghouseState	101 bytes	qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq	Err 0x158 len=101	-
+subAccounts	empty		Ok	-
+subAccounts	abc	abc	Ok	-
+subAccounts	xyz	xyz	Ok	-
+subAccounts	prefix ab	ab	Err 0x156	-
+subAccounts	longer abcd	abcd	Err 0x156	-
+subAccounts	case ABC	ABC	Err 0x156	-
+subAccounts	unknown	perp	Err 0x156	-
+subAccounts	100 bytes	qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq	Err 0x156	-
+subAccounts	101 bytes	qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq	Err 0x158	-
