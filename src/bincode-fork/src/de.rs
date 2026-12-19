@@ -448,6 +448,10 @@ impl<R: Reader> DecoderImpl<R> {
     }
 
     fn read_varint_u16_with_expected(&mut self, expected: IntegerType) -> Result<u16, DecodeError> {
+        let signed = matches!(expected, IntegerType::I16 | IntegerType::I32);
+        let found_32 = if signed { IntegerType::I32 } else { IntegerType::U32 };
+        let found_64 = if signed { IntegerType::I64 } else { IntegerType::U64 };
+        let found_128 = if signed { IntegerType::I128 } else { IntegerType::U128 };
         if let Some(slice) = self.reader.peek_slice() {
             let slow = slice.len() <= 2;
             let Some(&marker) = slice.first() else {
@@ -473,21 +477,21 @@ impl<R: Reader> DecoderImpl<R> {
                     usize::from(slow),
                     Err(DecodeError::InvalidIntegerType {
                         expected,
-                        found: IntegerType::U32,
+                        found: found_32,
                     }),
                 ),
                 253 => (
                     usize::from(slow),
                     Err(DecodeError::InvalidIntegerType {
                         expected,
-                        found: IntegerType::U64,
+                        found: found_64,
                     }),
                 ),
                 254 => (
                     usize::from(slow),
                     Err(DecodeError::InvalidIntegerType {
                         expected,
-                        found: IntegerType::U128,
+                        found: found_128,
                     }),
                 ),
                 255 => (
@@ -517,15 +521,15 @@ impl<R: Reader> DecoderImpl<R> {
             }
             252 => Err(DecodeError::InvalidIntegerType {
                 expected,
-                found: IntegerType::U32,
+                found: found_32,
             }),
             253 => Err(DecodeError::InvalidIntegerType {
                 expected,
-                found: IntegerType::U64,
+                found: found_64,
             }),
             254 => Err(DecodeError::InvalidIntegerType {
                 expected,
-                found: IntegerType::U128,
+                found: found_128,
             }),
             255 => Err(DecodeError::InvalidIntegerType {
                 expected,
@@ -540,6 +544,9 @@ impl<R: Reader> DecoderImpl<R> {
 
     /// Matches node #115 `0x5821150` (fast: `remaining > 4`) and `0x5822490` (slow: `remaining <= 4`).
     fn read_varint_u32_with_expected(&mut self, expected: IntegerType) -> Result<u32, DecodeError> {
+        let signed = matches!(expected, IntegerType::I16 | IntegerType::I32);
+        let found_64 = if signed { IntegerType::I64 } else { IntegerType::U64 };
+        let found_128 = if signed { IntegerType::I128 } else { IntegerType::U128 };
         if let Some(slice) = self.reader.peek_slice() {
             let slow = slice.len() <= 4;
             let Some(&marker) = slice.first() else {
@@ -579,14 +586,14 @@ impl<R: Reader> DecoderImpl<R> {
                     usize::from(slow),
                     Err(DecodeError::InvalidIntegerType {
                         expected,
-                        found: IntegerType::U64,
+                        found: found_64,
                     }),
                 ),
                 254 => (
                     usize::from(slow),
                     Err(DecodeError::InvalidIntegerType {
                         expected,
-                        found: IntegerType::U128,
+                        found: found_128,
                     }),
                 ),
                 255 => (
@@ -625,11 +632,11 @@ impl<R: Reader> DecoderImpl<R> {
             }
             253 => Err(DecodeError::InvalidIntegerType {
                 expected,
-                found: IntegerType::U64,
+                found: found_64,
             }),
             254 => Err(DecodeError::InvalidIntegerType {
                 expected,
-                found: IntegerType::U128,
+                found: found_128,
             }),
             255 => Err(DecodeError::InvalidIntegerType {
                 expected,
