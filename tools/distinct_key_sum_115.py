@@ -52,7 +52,13 @@ MASK64 = (1 << 64) - 1
 def _ptr(value, name="pointer"):
     # Pointer slots are qwords: an integer spelling reads masked
     # (a wide zero is null); opaque tokens pass through unchanged.
-    if isinstance(value, bool):
+    # A float or int-subclass spelling is not an opaque token: it
+    # hashes and compares equal to the integer address it aliases
+    # (1.0 and an int subclass of 1 both find node 1), so the walk
+    # dereferences a record the spelling never named.
+    if isinstance(value, bool) or isinstance(value, float):
+        raise ValueError("%s is not a pointer value: %r" % (name, value))
+    if isinstance(value, int) and type(value) is not int:
         raise ValueError("%s is not a pointer value: %r" % (name, value))
     if type(value) is int:
         masked = value & MASK64
@@ -60,7 +66,23 @@ def _ptr(value, name="pointer"):
     return value
 
 
+def _exact_record(value, name):
+    # Node, entry, and object records are the plain dicts of the
+    # documented state shapes. A list or string record crashes raw
+    # on its first field read and a dict subclass spells its
+    # reads; a missing field keeps its KeyError, mirroring a
+    # fault on a record the model was not handed.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
 def _masked_map(mapping, name):
+    # The node and object maps are plain dicts: a non-dict map
+    # crashes raw on .items() and a dict subclass spells the
+    # items it yields.
+    if type(mapping) is not dict:
+        raise ValueError("%s map must be an exact dict" % name)
     out = {}
     for key, value in mapping.items():
         masked = _ptr(key, name)
@@ -86,6 +108,7 @@ def _u64(value):
 
 def value_of(obj):
     """Value leaf 0x5dd3570: [F + 0x10] + 62, 64-bit wrapping."""
+    _exact_record(obj, "object")
     return (_u64(obj["field10"]) + LEAF_ADDEND) & MASK64
 
 
@@ -105,7 +128,7 @@ def distinct_key_sum(head, nodes, objects):
         raise KeyError("null head pointer")
     seen = set()
     total = 0
-    node = _ptr(nodes[head]["next"], "next")
+    node = _ptr(_exact_record(nodes[head], "node")["next"], "next")
     visited = set()
     while node != head:
         if node is None:
@@ -115,17 +138,24 @@ def distinct_key_sum(head, nodes, objects):
         if node in visited:
             raise ValueError("chain does not return to head")
         visited.add(node)
-        for entry in nodes[node]["entries"]:
-            obj_id = _ptr(entry["obj"], "entry object")
+        record = _exact_record(nodes[node], "node")
+        entries = record["entries"]
+        if type(entries) is not list:
+            # The entry range is the documented list: a dict range
+            # iterates its keys and a string range its characters
+            # into the entry read.
+            raise ValueError("entries must be an exact list")
+        for entry in entries:
+            obj_id = _ptr(_exact_record(entry, "entry")["obj"], "entry object")
             if obj_id is None:
                 # F = [E] is read before the key test, so a null
                 # entry object faults even if its key would repeat.
                 raise KeyError("null entry object pointer")
-            obj = objects[obj_id]
+            obj = _exact_record(objects[obj_id], "object")
             key = _u64(obj["key"])
             if key in seen:
                 continue
             seen.add(key)
             total = (total + value_of(obj)) & MASK64
-        node = _ptr(nodes[node]["next"], "next")
+        node = _ptr(record["next"], "next")
     return total
