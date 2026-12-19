@@ -1,0 +1,30 @@
+# base origin/main 2ba5a8c100dd95a78ab63f45b07cd883106049ec
+## before: origin/main tree
+$ python3 research/work-items/RE-002-i3929-release-source-license-bom/audit.py --verify
+audit: Unlisted src/ dirs remain: ['src/node115-locus-scalar-root', 'src/node115-risk-outcome-pairs', 'src/node115-risk-set-rmp']
+exit 1
+## after ownership only (research/components.json: abci +1, risk +2)
+$ python3 research/work-items/RE-002-i3929-release-source-license-bom/audit.py --verify
+audit: Vendored crates missing license file: ['src/node115-risk-outcome-rmp/vendor/fixed-hash-0.8.0/Cargo.toml', 'src/node115-risk-outcome-rmp/vendor/impl-serde-0.4.0/Cargo.toml', 'src/node115-risk-outcome-rmp/vendor/primitive-types-0.12.2/Cargo.toml', 'src/node115-risk-outcome-rmp/vendor/uint-0.9.5/Cargo.toml']
+## after ownership and licence files
+$ python3 research/work-items/RE-002-i3929-release-source-license-bom/audit.py --verify
+Verified SBOM: 382/382 src/ dirs owned, 414 offline hl-node lock packages (0 external sources), 231 vendored crates licensed, 0 production binary/include_bytes references.
+$ python3 research/work-items/RE-002-i3929-release-source-license-bom/audit.py --self-test
+Negative controls rejected (8/8): external_cargo_lock_source, first_party_manifest_without_license, missing_vendored_license_file, non_permissive_vendored_license, production_include_after_test_function, production_include_bytes_transplantation, unlisted_src_directory, unpinned_dockerfile_base
+## upstream licence files (paritytech/parity-common, commit from each crate .cargo_vcs_info.json)
+fixed-hash-0.8.0 6aa58bfeaa870b4f7387e50319004151443f7297 fixed-hash license="MIT OR Apache-2.0"
+4fd70c448a560ab3226168373907c277e610a6cc21f8d618decee144421070ca  LICENSE-MIT
+a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2  LICENSE-APACHE2
+impl-serde-0.4.0 7a9cc3b03c5311c24623c66fe8a750903cf34484 primitive-types/impls/serde license="MIT OR Apache-2.0"
+4fd70c448a560ab3226168373907c277e610a6cc21f8d618decee144421070ca  LICENSE-MIT
+a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2  LICENSE-APACHE2
+primitive-types-0.12.2 5bfb87dc1dccdf392f32c589b1d734a1cf814261 primitive-types license="MIT OR Apache-2.0"
+4fd70c448a560ab3226168373907c277e610a6cc21f8d618decee144421070ca  LICENSE-MIT
+a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2  LICENSE-APACHE2
+uint-0.9.5 c41d51df8a314150c46cbbff31f8140a35dfb02c uint license="MIT OR Apache-2.0"
+4fd70c448a560ab3226168373907c277e610a6cc21f8d618decee144421070ca  LICENSE-MIT
+a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2  LICENSE-APACHE2
+$ python3 -m pytest -q tests/test_audit_i8595_source_license_bom_115.py
+4 passed in 3.31s
+$ python3 research/work-items/RE-007-node115-risk-outcome-rmp/verify.py
+RE-007-node115-risk-outcome-rmp: 10/10 complete FDEs relocation-qualified (0 raw-equal), 7079 target bytes, 6559 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 30 negative controls rejected
