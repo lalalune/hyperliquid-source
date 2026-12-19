@@ -88,6 +88,9 @@ pub struct PerpDex {
 #[derive(De, Default)]
 pub struct NonceSetDe(pub BTreeSet<Nonce>);
 
+/// Stand-in row of a pending agent removal, kept apart from the (Address, Time) set member.
+#[derive(De)] pub struct PendingRemoval(pub Address, pub Time);
+
 #[derive(De)]
 pub struct AgentTracker {
     pub user_to_main_agent: exch::SeqMap<User, agents::MainAgent>,
@@ -97,7 +100,7 @@ pub struct AgentTracker {
     #[serde(default)]
     pub address_to_nonce_set: exch::SeqMap<Address, NonceSetDe>,
     #[serde(default)]
-    pub user_to_pending_agent_removals: exch::SeqMap<User, (Address, Time)>,
+    pub user_to_pending_agent_removals: exch::SeqMap<User, PendingRemoval>,
 }
 
 #[derive(De)]
