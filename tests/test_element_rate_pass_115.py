@@ -225,6 +225,34 @@ def test_skipped_element_other_fields_unread():
     assert el["e78"] == 105
 
 
+def test_exact_documented_key_sets():
+    # Extra keys beside the documented object/element shapes refuse
+    # before any +0x78 write; elements past the count stay unread.
+    obj = make_obj(f88=3, f90=0, f98=10, fa0=1, count=1,
+                   groups=[[make_element(e10=11, e80=25, e88=30,
+                                         ea0=10, ea8=4)]])
+    obj["extra"] = 1
+    try:
+        apply_element_rate_pass(obj)
+    except ElementRatePassError:
+        pass
+    else:
+        raise AssertionError("object extra key accepted")
+    el = make_element(e10=11, e80=25, e88=30, ea0=10, ea8=4)
+    el["extra"] = 1
+    obj = make_obj(f88=3, f90=0, f98=10, fa0=1, count=1,
+                   groups=[[el]])
+    try:
+        apply_element_rate_pass(obj)
+    except ElementRatePassError:
+        pass
+    else:
+        raise AssertionError("element extra key accepted")
+    assert el["e78"] == 0
+    obj = make_obj(count=0, groups=[[{"extra": 1}]])
+    assert apply_element_rate_pass(obj) == 0
+
+
 def test_packet_records():
     records = json.load(open(os.path.join(PACKET, "records.json")))
     assert records["task"] == "RE-001"
@@ -264,6 +292,7 @@ TESTS = [
      test_malformed_element_refused_before_any_write),
     ("skipped_element_other_fields_unread",
      test_skipped_element_other_fields_unread),
+    ("exact_documented_key_sets", test_exact_documented_key_sets),
     ("packet_records", test_packet_records),
 ]
 
