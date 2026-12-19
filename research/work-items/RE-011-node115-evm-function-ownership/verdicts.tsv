@@ -184,6 +184,7 @@ start	end	status	owner	claim	anchors	note
 0x4212d60	0x421315c	evm	evm	intrinsic	str:SealedBlockWireheader	JSON block variant reader
 0x433bcf0	0x433c5c9	evm	evm	inferred	got:0x64e6d98@0x4326080 | callee:0x3d48700 | callee:0x3d48970	EVM database storage load for the opcode handlers: hash_one into an in-memory cache, on a miss reads Table<Address, Account> and Table<SlotKey, U256>
 0x433dc40	0x433e79c	evm	evm	inferred	got:0x64e6e10@0x29a6b90 | got:0x64e6e10@0x5601e50	block gas limit, hardfork and base fee
+0x433e7a0	0x434403c	dependency	revm-handler	intrinsic	loc:z_vendor/revm-handler/src/pre_execution.rs | loc:z_vendor/revm-handler/src/post_execution.rs | got:0x64e6e38@0x29a6b90 | gotcallee:0x38c3240	revm transaction execute-and-commit loop instantiated for the node database; called by the block builders, commits through 0x38c3240
 0x4344cf0	0x4344f8d	evm	evm	intrinsic	str:evm_dbblock_hashes	EvmState writer, JSON
 0x4345010	0x4345473	evm	evm	inferred	callee:0x5bd51a0	builds a chain specification with the reth hardfork table
 0x4345480	0x434ab9a	dependency	revm-interpreter	inferred	caller:0x2c71eb0 | caller:0x434bda0 | caller:0x5486720	execution loop

@@ -141,6 +141,10 @@ wrong type, a wrong table slot, a short extent, a wrong status and a shared call
   revm's `keccak256(number.to_string())` fallback. The wrapper's type name is not in the binary.
 - `0x42106a0` (345 bytes) is evm, inferred: its sole caller is the pool retain `0x3d98660` below the mempool insert
   `0x4212270`, and the #3929 denominators work has since registered it as the EVM pool one-day expiry predicate.
+- `0x433e7a0` (22,684 bytes, added) is revm-handler code, intrinsic: it carries revm-handler pre_execution, post_execution and
+  frame Locations and revm-interpreter Locations, is reached only through GOT slot `0x64e6e38`, read by the block builders `0x29a6b90`, `0x5601e50`, `0x5605ee0`
+  and `0x4344040`, and commits through `0x38c3240` (GOT). It is the revm execute-and-commit path instantiated for the
+  node database: a dependency, not first-party evm credit, although its database calls lead into evm code.
 - 5 rows (3,426 bytes) are still open, all serde helpers whose type is not named.
 
 ## Limits
