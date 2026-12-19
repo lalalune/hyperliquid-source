@@ -280,6 +280,93 @@ def main():
                                              None, None]),
                      25))
 
+    # Exact container shapes: maps, nodes, headers and value
+    # nodes are plain dicts and bucket arrays plain lists. A
+    # dict subclass spells fields through __getitem__, a str
+    # node key silently misses, and missing node fields crash
+    # with a raw KeyError instead of the model's ValueError.
+    class LyingDict(dict):
+        def __getitem__(self, k):
+            return self._spell[k]
+
+        def __contains__(self, k):
+            return k in self._spell
+
+    class LyingList(list):
+        def __len__(self):
+            return len(self._spell)
+
+        def __getitem__(self, i):
+            return self._spell[i]
+
+    lying_map = LyingDict()
+    lying_map._spell = base_map(small_head=key_node(b"apple", 999, 0))
+    check_raises("exact lying map",
+                 lambda: lookup_id(lying_map, b"apple", 0))
+    lying_node = LyingDict()
+    lying_node._spell = key_node(b"apple", 999, 0)
+    check_raises("exact lying node",
+                 lambda: lookup_id(base_map(small_head=lying_node),
+                                   b"apple", 0))
+    check_raises("exact str node key",
+                 lambda: lookup_id(
+                     base_map(small_head=key_node("apple", 10, 0)),
+                     b"apple", 0))
+    check_raises("exact str key argument",
+                 lambda: lookup_id(base_map(small_head=n1), "apple", 0))
+    check_raises("exact list key argument",
+                 lambda: lookup_id(base_map(small_head=n1),
+                                   [97, 112, 112, 108, 101], 0))
+    # A bytes-like key argument still compares by bytes, and a
+    # key argument on an empty chain stays unread.
+    check("bytearray key argument",
+          lookup_id(base_map(small_head=n1), bytearray(b"apple"), 0), 10)
+    check("empty chain key unread", lookup_id(base_map(), "apple", 0), None)
+    check_raises("exact node missing next",
+                 lambda: lookup_id(
+                     base_map(small_head={"key": b"fig", "id": 1,
+                                          "hash": 0}),
+                     b"apple", 0))
+    check_raises("exact node missing key",
+                 lambda: lookup_id(
+                     base_map(small_head={"next": None, "id": 1,
+                                          "hash": 0}),
+                     b"apple", 0))
+    check_raises("exact int node",
+                 lambda: lookup_id(base_map(small_head=5), b"apple", 0))
+    check_raises("exact none map", lambda: lookup_id(None, b"apple", 0))
+    lying_buckets = LyingList()
+    lying_buckets._spell = [None, {"next": hit}, None, None]
+    check_raises("exact lying buckets",
+                 lambda: lookup_id(base_map(count=21,
+                                            buckets=lying_buckets),
+                                   b"apple", 13))
+    check_raises("exact dict buckets",
+                 lambda: lookup_id(base_map(count=21,
+                                            buckets={1: {"next": hit}}),
+                                   b"apple", 13))
+    lying_header = LyingDict()
+    lying_header._spell = {"next": hit}
+    check_raises("exact lying header",
+                 lambda: lookup_id(
+                     base_map(count=21,
+                              buckets=[None, lying_header, None, None]),
+                     b"apple", 13))
+    check_raises("exact header missing next",
+                 lambda: lookup_id(
+                     base_map(count=21, buckets=[None, {}, None, None]),
+                     b"apple", 13))
+    # A tuple bucket array is the same exact shape and scans.
+    check("tuple buckets scan",
+          lookup_id(base_map(count=21,
+                             buckets=(None, {"next": hit}, None, None)),
+                    b"apple", 13), 42)
+    check_raises("exact int value node",
+                 lambda: value_lookup(base_map(value_head=5), 10))
+    check_raises("exact value node missing value",
+                 lambda: value_lookup(
+                     base_map(value_head={"next": None, "id": 10}), 10))
+
     print("%d checks pass" % len(CHECKS))
 
 
