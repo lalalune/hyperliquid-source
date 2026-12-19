@@ -54,10 +54,12 @@ packets that fill relocation fields from #115 or reuse a body compiled elsewhere
 
 Separate finding from the collect.py run (each verifier's raw log goes to work/action-dispatch-unwind/logs; exit codes
 are in offline.log): 10 verifiers exit non-zero under their rebuild flag on this host: evm-handlers, user-abstraction,
-signer-and-transfer-handlers and single-order-handlers (records.json differs: rerun with --write, each diff touches
-only the .llvm.<N> suffix of ThinLTO-local symbol names, 8 to 20 lines, no bytes), dispatch-low-vault-scope (packet
-drift), and empty-key-handlers,
-fallible-handlers, delayed-action-rmp-serialize, dispatch-high-system-spot-send, dispatch-high-spot-send-drop. The
+signer-and-transfer-handlers, single-order-handlers, empty-key-handlers and fallible-handlers (records.json differs:
+rerun with --write, each diff touches only the .llvm.<N> suffix of ThinLTO-local symbol names, 8 to 44 lines, no
+bytes), dispatch-low-vault-scope (packet drift: the rebuilt binary links the function 48 B lower, so relocation
+fields, jump slot and callee hashes move; its own result is unchanged, raw 115 / 129 and non-relocation 113 / 113),
+delayed-action-rmp-serialize (ambiguous or missing instance), and dispatch-high-system-spot-send and
+dispatch-high-spot-send-drop (offline cargo build fails on this host). The
 objects they compiled before failing are used as they are; the survey binds them by body equality only, so a failed
 packet check cannot make a record equal.
 
