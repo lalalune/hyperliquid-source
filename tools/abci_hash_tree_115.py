@@ -114,7 +114,13 @@ REFERENCES = (
 def fixed(data, va, expect):
     if type(data) is not bytes or type(va) is not int or type(expect) is not str:
         raise ValueError('fixed check requires exact bytes data, int va and str expect')
-    if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
+    try:
+        raw = bytes.fromhex(expect)
+    except ValueError:
+        raise ValueError('fixed check requires a hex expectation') from None
+    if not raw:
+        raise ValueError('fixed check requires a non-empty expectation')
+    if read_va(data, va, len(raw)) != raw:
         raise ValueError(f'instruction at {va:#x} changed')
 
 
@@ -122,8 +128,10 @@ def rip_target(data, va, prefix, length):
     if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes \
             or type(length) is not int:
         raise ValueError('rip target requires exact bytes data/prefix and int va/length')
+    if length < len(prefix) + 4:
+        raise ValueError(f'instruction at {va:#x} changed')
     raw = read_va(data, va, length)
-    if raw[:len(prefix)] != prefix:
+    if len(raw) < len(prefix) + 4 or raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
     return va + length + struct.unpack_from('<i', raw, len(prefix))[0]
 
@@ -141,6 +149,8 @@ def slot_calls(data, slot):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -155,7 +165,17 @@ def bind(data, fdes):
     if read_va(data, 0x450102, 10) != b'hash error':
         raise ValueError('leaf error slice changed')
     for lo, hi in (TREE, GROW, DROP_ITER, ROOT_HASH):
-        if not any(f['start'] == lo and f['end'] == hi for f in fdes):
+        found = False
+        for f in fdes:
+            if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
+                raise ValueError('fde records must be exact dicts with an exact int start')
+            if f['start'] == lo:
+                if 'end' not in f or type(f['end']) is not int:
+                    raise ValueError('reached fde end must be an exact int')
+                if f['end'] == hi:
+                    found = True
+                    break
+        if not found:
             raise ValueError(f'FDE {lo:#x} changed')
 
     tree_calls = slot_calls(data, TREE_SLOT)
@@ -197,6 +217,25 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

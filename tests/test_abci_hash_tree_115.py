@@ -110,5 +110,56 @@ class ExactTypeControls(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     packet.slot_calls(*args)
 
+
+import struct
+from unittest import mock
+
+
+class TruncatedInputRegressionTests(unittest.TestCase):
+    def test_rip_target_refuses_short_reads(self):
+        raw6 = b'\xff\x15' + struct.pack('<i', 10)
+        with mock.patch.object(packet, 'read_va', lambda d, va, n: raw6):
+            self.assertEqual(packet.rip_target(b'xx', 0x1000, b'\xff\x15', 6), 0x1000 + 6 + 10)
+        with mock.patch.object(packet, 'read_va', lambda d, va, n: raw6[:5]):
+            with self.assertRaises(ValueError):
+                packet.rip_target(b'xx', 0x1000, b'\xff\x15', 5)
+        with mock.patch.object(packet, 'read_va', lambda d, va, n: b'\xff\x15\x0a'):
+            with self.assertRaises(ValueError):
+                packet.rip_target(b'xx', 0x1000, b'\xff\x15', 6)
+
+    def test_fixed_refuses_empty_expectation(self):
+        with mock.patch.object(packet, 'read_va', lambda d, va, n: b'\x90' * n):
+            with self.assertRaises(ValueError):
+                packet.fixed(b'xx', 0x1000, '')
+
+    def _bind(self, fdes):
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+                mock.patch.object(packet, 'rip_target', lambda d, va, p, l: next(x[3] for x in packet.REFERENCES if x[0] == va)), \
+                mock.patch.object(packet, 'relative_relocations', lambda d: dict(packet.RELOCS)), \
+                mock.patch.object(packet, 'read_va', lambda d, va, n: b'0123456789abcdef' if va == packet.HEX_TABLE else b'hash error'), \
+                mock.patch.object(packet, 'slot_calls', lambda d, s: []), \
+                mock.patch.object(packet, 'direct_calls', lambda d, t: []):
+            return packet.bind(b'xx', fdes)
+
+    def test_bind_validates_reached_fde_records(self):
+        good = [{'start': lo, 'end': hi} for lo, hi in (packet.TREE, packet.GROW, packet.DROP_ITER, packet.ROOT_HASH)]
+        self.assertEqual(self._bind(good)['task'], 'RE-008')
+        # Records after every pair has matched are never reached by the scan.
+        self.assertEqual(self._bind(good + [{'end': 1}])['task'], 'RE-008')
+        for bad in ([{'end': 1}] + good,
+                    [{'start': float(packet.TREE[0]), 'end': packet.TREE[1]}] + good[1:], None):
+            with self.assertRaises(ValueError):
+                self._bind(bad)
+
+    def test_render_rejects_fabricated_values(self):
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+    def test_render_refuses_non_dict(self):
+        with self.assertRaises(ValueError):
+            packet.render(5)
+
 if __name__ == '__main__':
     unittest.main()
