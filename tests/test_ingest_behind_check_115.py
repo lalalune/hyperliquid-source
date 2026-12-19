@@ -243,6 +243,58 @@ class StatusBuilderTests(unittest.TestCase):
             subject.wrap32(True)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_lying_shapes_refuse_before_stores(self):
+        class LyingDict(dict):
+            def __getitem__(self, key):
+                return {"count": 1, "link": {}}
+
+            def __setitem__(self, key, value):
+                pass
+
+        class LyingInt(int):
+            def __and__(self, mask):
+                return 0
+
+        class LyingStr(str):
+            def __str__(self):
+                return "invented"
+
+        third = make_third()
+        status = {}
+        for source, thr, selector, stat in (
+                (LyingDict(make_source(3, [[5], [7]])), third,
+                 recording_selector(0, []), status),
+                (make_source(3, [[5], [7]]), LyingDict(third),
+                 recording_selector(0, []), status),
+                (make_source(3, [[5], [7]]), third,
+                 recording_selector(0, []), LyingDict(status)),
+                (make_source(LyingInt(3), [[5], [7]]), third,
+                 recording_selector(0, []), status),
+                (make_source(3, [[5], [7]]), third, "selector",
+                 status),
+                (make_source(3, "ab"), third,
+                 recording_selector(0, []), status),
+                (make_source(3, [[5], "x"]), third,
+                 recording_selector(0, []), status),
+                (make_source(3, [[LyingInt(5)], [7]]), third,
+                 recording_selector(0, []), status)):
+            with self.assertRaises(ValueError):
+                subject.check_ingest_behind(source, thr, selector,
+                                            stat)
+        self.assertEqual(status, {})
+        self.assertIsNone(third["f390"])
+        with self.assertRaises(ValueError):
+            subject.wrapper_value(1, "s", (), (),
+                                  lambda *args: LyingInt(0))
+        with self.assertRaises(ValueError):
+            subject.build_status(LyingDict(), 4, 0, 0, "msg", "")
+        with self.assertRaises(ValueError):
+            subject.build_status({}, 4, 0, 0, LyingStr("msg"), "")
+        with self.assertRaises(ValueError):
+            subject.clean_status([])
+
+
 class PacketTests(unittest.TestCase):
     def test_records_are_semantic_only(self):
         record = json.loads((PACKET / "records.json").read_text())
