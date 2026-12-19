@@ -127,10 +127,28 @@ class Obj:
         self.log = log
 
 
+def _count(control, name):
+    """Read a use/weak count at dword width: exact integers only
+    (bool refused), wide spellings wrap as the dword does. A
+    bool or int subclass assigned after construction would
+    otherwise spell the count the release arms compare."""
+    value = getattr(control, name)
+    if type(value) is not int:
+        raise ValueError("%s count must be an exact integer" % name)
+    return value & MASK32
+
+
+def _control(control):
+    if not isinstance(control, Control):
+        raise ValueError("control must be a Control")
+    return control
+
+
 def dispose_helper(control):
     """The 0x5d35070 helper: dispose, weak decrement, maybe destroy."""
+    _control(control)
+    old_weak = _count(control, "weak")
     control.dispose()
-    old_weak = control.weak
     control.weak = (old_weak - 1) & MASK32
     if old_weak == 1:
         control.destroy()
@@ -143,20 +161,35 @@ def release_entry(control, single_threaded):
     LOCK XADD (zero); the observable result is the same in this
     model, and both arms are tested.
     """
-    if ((control.weak << 32) | control.use) == SENTINEL:
+    _control(control)
+    use = _count(control, "use")
+    weak = _count(control, "weak")
+    if ((weak << 32) | use) == SENTINEL:
         control.use = 0
         control.weak = 0
         control.dispose()
         control.destroy()
         return
-    old_use = control.use
-    control.use = (old_use - 1) & MASK32
-    if old_use == 1:
+    control.use = (use - 1) & MASK32
+    if use == 1:
         dispose_helper(control)
 
 
 def release_table(table, single_threaded):
     """The release loop as written: last entry to first, nulls skipped."""
+    if type(table) is not Table or type(table.entries) is not list:
+        raise ValueError("table must be an exact Table of entries")
+    # Validate every entry before releasing any: a malformed
+    # entry late in the walk would otherwise leave the entries
+    # already visited released and the rest untouched. A list
+    # subclass spells the entry range through __iter__.
+    for entry in table.entries:
+        if type(entry) is not tuple or len(entry) != 2:
+            raise ValueError("entry must be a (pointer, control) pair")
+        if entry[1] is not None:
+            _control(entry[1])
+            _count(entry[1], "use")
+            _count(entry[1], "weak")
     for _ptr, control in reversed(table.entries):
         if control is None:
             continue
@@ -165,7 +198,9 @@ def release_table(table, single_threaded):
 
 def free_size(header_count):
     """Sized delete[] bytes for a released table (header base)."""
-    if not isinstance(header_count, int) or isinstance(header_count, bool):
+    if type(header_count) is not int:
+        # An int subclass overrides __and__ and spells the
+        # header count the sized delete is computed from.
         raise ValueError("header_count is not a qword: %r"
                          % (header_count,))
     return (16 * (header_count & MASK64) + 8) & MASK64
@@ -184,6 +219,11 @@ def replace(obj, hw, single_threaded=False):
     # refusal must not drop the installed table first. (The modelled
     # allocation failure below still leaves {None, k}, as written.)
     k, n = size_for_hw(hw)
+    if type(obj) is not Obj:
+        # An Obj subclass spells the array/log reads and can
+        # drop the zero-store/install stores through property
+        # overrides; refuse before the entry zero-store.
+        raise ValueError("obj must be an exact Obj")
     dropped_old = obj.array
     obj.array = None  # entry zero-store (0x5f0b431)
     obj.log = k  # log field set before allocation
