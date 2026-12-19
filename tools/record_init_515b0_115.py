@@ -26,9 +26,17 @@ MASK64 = (1 << 64) - 1
 
 def _qword(value):
     """Read the record base pointer at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: an int subclass can lie through __and__
+    # about the base every self-pointer is computed from.
+    if type(value) is not int:
         raise ValueError("base is not a qword pointer: %r" % (value,))
     return value & MASK64
+
+
+def _offset(value, name):
+    if type(value) is not int or value < 0:
+        raise ValueError("%s must be an exact non-negative offset" % name)
+    return value
 SIZE_BYTES = 342
 MIN_SIZE = 0x171
 
@@ -93,6 +101,22 @@ class Record:
         # init" apart from "never touched by init".
         self.mem = {}
 
+    def _check_state(self):
+        """Re-read base/mem before any write or read lands.
+
+        A mem replaced by a lying dict subclass, a float/bool
+        offset key, or a value wider than a byte otherwise
+        spells the record bytes: a 0x100 value reads back as a
+        carry into the next byte and a float value as a float.
+        """
+        self.base = _qword(self.base)
+        if type(self.mem) is not dict:
+            raise ValueError("mem must be an exact dict")
+        for offset, byte in self.mem.items():
+            _offset(offset, "mem offset")
+            if type(byte) is not int or not 0 <= byte <= 0xFF:
+                raise ValueError("mem byte must be an exact byte")
+
     def _resolve(self, value):
         if isinstance(value, tuple):
             return (self.base + value[1]) & MASK64
@@ -100,6 +124,7 @@ class Record:
 
     def init(self):
         """Apply exactly the writes of 0x5d515b0; return nothing."""
+        self._check_state()
         for offset, width, value in SCALAR_WRITES:
             resolved = self._resolve(value)
             for i in range(width):
@@ -111,6 +136,12 @@ class Record:
 
     def read(self, offset, width):
         """Read a little-endian value from the modeled bytes."""
+        # A float/bool/negative offset or width otherwise reads
+        # a silent 0 (or, for 1.0, the byte at offset 1).
+        offset = _offset(offset, "offset")
+        if type(width) is not int or width <= 0:
+            raise ValueError("width must be an exact positive integer")
+        self._check_state()
         value = 0
         for i in range(width):
             value |= self.mem.get(offset + i, 0) << (8 * i)
@@ -118,7 +149,7 @@ class Record:
 
     def is_established(self, offset):
         """True when the routine writes this byte offset."""
-        return offset in set(established_offsets())
+        return _offset(offset, "offset") in set(established_offsets())
 
     def short_string(self, at):
         """Read the (pointer, size, first-buffer-byte) triple at `at`.
@@ -126,5 +157,6 @@ class Record:
         This is the inferred string reading, not an observation: the
         routine itself only writes the three fields.
         """
+        at = _offset(at, "at")
         return (self.read(at, 8), self.read(at + 8, 8),
                 self.mem.get((self.read(at, 8) - self.base) & MASK64, None))
