@@ -25,9 +25,16 @@ use std::collections::{BTreeMap, BTreeSet};
 
 const CHAIN: &str =
     include_str!("../../../research/work-items/RE-010-node115-vote-tracker-live-signers/chain.tsv");
+/// The same chain with the real chain-set selectors (0x46f3fc0, the LazyLock 0x64fdb90 and their initialisers)
+/// instead of the protected-key stub; owners `o<40 hex>` are the real protected keys.
+const SELECTORS: &str =
+    include_str!("../../../research/work-items/RE-010-node115-vote-tracker-chain-selectors/chain.tsv");
 
 /// verify.py's addresses: o<xx> is byte xx then 0x51..=0x63, s<xx> is byte xx then 0x91..=0xa3.
 fn address(name: &str) -> Address {
+    if name.len() == 41 && name.starts_with('o') {
+        return std::array::from_fn(|i| u8::from_str_radix(&name[1 + 2 * i..3 + 2 * i], 16).unwrap());
+    }
     let (base, hex) = match name.split_at(1) {
         ("o", hex) => (0x50u8, hex),
         ("s", hex) => (0x90u8, hex),
@@ -45,7 +52,7 @@ fn name(a: &Address) -> String {
     } else if *a == signer {
         format!("s{:02x}", a[0])
     } else {
-        panic!("unknown address")
+        format!("o{}", a.iter().map(|b| format!("{b:02x}")).collect::<String>())
     }
 }
 
@@ -108,6 +115,8 @@ struct Live {
     signer_set: BTreeSet<Address>,
     second: f64,
     mode: u8,
+    /// Selector A's set of the chain, when the table names it (only for the SelectorA control).
+    a_set: Option<BTreeSet<Address>>,
 }
 
 fn self_delegation(amount: u64) -> UserDelegation {
@@ -183,6 +192,9 @@ fn live(setup: &str) -> Live {
         signer_set: list(kv["set"]).into_iter().map(address).collect(),
         second: kv["second"].parse().unwrap(),
         mode: kv["mode"].parse().unwrap(),
+        a_set: kv
+            .get("a_set")
+            .map(|v| list(v).into_iter().map(address).collect()),
     }
 }
 
@@ -196,6 +208,8 @@ enum Variant {
     OwnersNotSigners,
     NonZeroWeightsOnly,
     RankByCurrent,
+    /// The builder reads selector A's set instead of B's (the LazyLock 0x64fdb90 on chain 3).
+    SelectorA,
 }
 
 fn active_for(v: Variant, l: &Live) -> BTreeSet<Address> {
@@ -220,6 +234,11 @@ fn active_for(v: Variant, l: &Live) -> BTreeSet<Address> {
                 .map(|(k, _)| k)
                 .collect();
         }
+        Variant::SelectorA => {
+            if let Some(a) = &l.a_set {
+                state.protected_validators = a.clone();
+            }
+        }
         Variant::RankByCurrent => {
             for s in deleg.active_stakes.values_mut() {
                 s.epoch_min_stake = s.current_stake;
@@ -231,12 +250,16 @@ fn active_for(v: Variant, l: &Live) -> BTreeSet<Address> {
 
 /// Rows of chain.tsv the variant gets wrong, as "scenario/step".
 fn disagreements(v: Variant) -> (Vec<String>, usize) {
+    disagreements_in(CHAIN, v)
+}
+
+fn disagreements_in(table: &str, v: Variant) -> (Vec<String>, usize) {
     let time = TrackerTime {
         days: 739_604,
         secs: 45_296,
         nanos: 789_000_000,
     };
-    let mut lines = CHAIN.lines();
+    let mut lines = table.lines();
     assert_eq!(
         lines.next().unwrap(),
         "scenario\tstep\taction\tresult\tentries\tentry\tround\tactive_calls"
@@ -411,6 +434,29 @@ fn model_controls_are_detected() {
     ] {
         let n = disagreements(v).0.len();
         println!("control {v:?}: {n} rows disagree");
+        assert!(n > 0, "control {v:?} is not detected");
+    }
+}
+
+#[test]
+fn real_selector_chain_matches_interpreted_node() {
+    let (bad, rows) = disagreements_in(SELECTORS, Variant::Model);
+    assert_eq!(bad, Vec::<String>::new());
+    assert_eq!(rows, 40);
+    let count = |p: &str| {
+        SELECTORS
+            .lines()
+            .filter(|l| l.split('\t').nth(3) == Some(p))
+            .count()
+    };
+    assert_eq!((count("ok:1"), count("ok:0"), count("err:0x98")), (3, 11, 21));
+    // Chain 3's builder reads selector B's set: with selector A's the wrapper key 66be52ec... is refused.
+    let (bad_a, _) = disagreements_in(SELECTORS, Variant::SelectorA);
+    println!("SelectorA control: {} rows disagree: {bad_a:?}", bad_a.len());
+    assert!(!bad_a.is_empty() && bad_a.iter().all(|t| t.starts_with("chain3_")));
+    for v in [Variant::ProtectedIgnored, Variant::MinimumIgnored, Variant::CapIgnored] {
+        let n = disagreements_in(SELECTORS, v).0.len();
+        println!("control {v:?} on the real-selector chain: {n} rows disagree");
         assert!(n > 0, "control {v:?} is not detected");
     }
 }

@@ -1,0 +1,29 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4224b30 sites 0x4224b4e / 0x4224ca0: chain 3 -> LazyLock 0x64fdb90 (selector B's set), else slot 0x64e5be8 -> 0x46f3fc0; 0x46f40b0 has the same shape (12 witnesses)
+selector A chain 1: 7db9972a235370a311d0ae3dfc545a954c786599 a40cf273de4f77278b911dd4c6a023d60647d979 a89a7f8ab7bcf9c57542e22dc0e4b768b0101762 f027b2abfa8de836d8cdcce22af88bb8aacef849
+selector A chain 2: 172054cfc01b32effe0bf6af7a15b36e1ad730b3 3c83a5cae32a05e88ca6a0350edb540194851a76 4dbf394da4b348b88e8090d22051af83e4cbaef4 946bf3135c7d15e4462b510f74b6e304aabb5b21
+selector A chain 3: 5ac99df645f3414876c816caa18b2d234024b487 80f0cd23da5bf3a0101110cfd0f89c8a69a1384d a82fe73bbd768bc15d1ef2f6142a21ff8bd762ad df35aee8ef5658686142acd1e5ab5dbcdf8c51e8
+selector B chain 1: 7db9972a235370a311d0ae3dfc545a954c786599 a40cf273de4f77278b911dd4c6a023d60647d979 a89a7f8ab7bcf9c57542e22dc0e4b768b0101762 f027b2abfa8de836d8cdcce22af88bb8aacef849
+selector B chain 2: 172054cfc01b32effe0bf6af7a15b36e1ad730b3 3c83a5cae32a05e88ca6a0350edb540194851a76 4dbf394da4b348b88e8090d22051af83e4cbaef4 946bf3135c7d15e4462b510f74b6e304aabb5b21
+selector B chain 3: 5ac99df645f3414876c816caa18b2d234024b487 66be52ec79f829cc88e5778a255e2cb9492798fd 80f0cd23da5bf3a0101110cfd0f89c8a69a1384d a82fe73bbd768bc15d1ef2f6142a21ff8bd762ad df35aee8ef5658686142acd1e5ab5dbcdf8c51e8
+rows: 40; err:0x98 21, ok:0 11, ok:1 3
+chain 3 mirror: selector-B set gives 7 active signers, selector-A set 6
+control builder_chain_test_3_to_4  0x4224b51,0x4224ca3 changes 10 rows
+control wrapper_extra_key_byte     0x46e7fae changes 10 rows
+control tag2_key_byte              0x46e8813 changes 25 rows
+chain.tsv matches
+running 3 tests
+SelectorA control: 10 rows disagree: ["chain3_real_selectors/-", "chain3_real_selectors/2", "chain3_real_selectors/3", "chain3_real_selectors/4", "chain3_real_selectors/5", "chain3_cap_two/-", "chain3_cap_two/2", "chain3_cap_two/3", "chain3_cap_two/4", "chain3_cap_two/5"]
+control ProtectedIgnored on the real-selector chain: 30 rows disagree
+control CapIgnored: 42 rows disagree
+control MinimumIgnored on the real-selector chain: 31 rows disagree
+test live_chain_matches_interpreted_node ... ok
+control CapIgnored on the real-selector chain: 12 rows disagree
+test real_selector_chain_matches_interpreted_node ... ok
+control MinimumIgnored: 32 rows disagree
+control ProtectedIgnored: 23 rows disagree
+control OwnersNotSigners: 82 rows disagree
+control NonZeroWeightsOnly: 11 rows disagree
+control RankByCurrent: 10 rows disagree
+test model_controls_are_detected ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
