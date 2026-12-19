@@ -300,9 +300,6 @@ def decode_transfer(va, raw):
 
 
 def map_copy(position, source, destination, size, width):
-    if any(type(value) is not int
-           for value in (position, source, destination, size, width)):
-        raise ValueError('copy geometry must be exact int')
     if min(position, source, destination, size) < 0 or width <= 0:
         raise ValueError('invalid copy geometry')
     if position < source or position + width > source + size:
