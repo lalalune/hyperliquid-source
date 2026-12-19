@@ -51,7 +51,7 @@ impl Market for SpotMarket { type Asset = Spot; type Sz = spot_qty::Sz; type Px 
     #[serde(default)] pub q: std::collections::VecDeque<PriorityDequeEntry>, #[serde(default)] pub z: Option<BookOrderKey>, pub s: LevelSummary<M>,
 }
 #[derive(De)] #[serde(bound(deserialize = "M: Market"))] pub struct Half<M: Market> { pub levels: L1Map<M::Px, Level<M>> }
-#[derive(De)] #[serde(bound(deserialize = "M: Market"))] pub struct Trigger<M: Market> { #[serde(rename = "i", alias = "isMarket", default)] pub is_market: bool, #[serde(rename = "p", alias = "triggerPx")] pub trigger_px: M::Px, #[serde(rename = "t", alias = "tpsl")] pub tpsl: TpSl }
+#[derive(De)] #[serde(bound(deserialize = "M: Market"))] pub struct Trigger<M: Market> { #[serde(rename = "m", alias = "isMarket", default)] pub is_market: bool, #[serde(rename = "p", alias = "triggerPx")] pub trigger_px: M::Px, #[serde(rename = "t", alias = "tpsl")] pub tpsl: TpSl }
 #[derive(De)] #[serde(bound(deserialize = "M: Market"))] pub struct TriggerOrder<M: Market> { #[serde(rename = "c", alias = "core")] pub core: OrderCore<M>, #[serde(rename = "t", alias = "trigger")] pub trigger: Trigger<M> }
 #[derive(De)] #[serde(bound(deserialize = "M: Market"))] pub enum RetraceLimit<M: Market> { Pct(u64), Px(M::Px) }
 #[derive(De)] #[serde(bound(deserialize = "M: Market"))] pub struct TrailingStopOrder<M: Market> { #[serde(default)] pub a: Option<M::Px>, #[serde(default)] pub b: Option<M::Px>, pub c: OrderCore<M>, pub r: RetraceLimit<M> }

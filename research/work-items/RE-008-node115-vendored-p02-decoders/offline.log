@@ -2,10 +2,10 @@ census.py --write CARGO_TARGET_DIR/release/deps
 ('foundation', '') 73 76431
 ('foundation', 'rust-alloc') 46 39494
 ('foundation', 'rust-core') 74 14175
-('foundation', 'vendored-crates') 100 111817
-windows 293 bytes 241917 {}
+('foundation', 'vendored-crates') 106 123451
+windows 299 bytes 253551 {}
 census.py --verify --rebuild CARGO_TARGET_DIR/release/deps
-verified 293 windows 241917 bytes 225441 raw-equal
+verified 299 windows 253551 bytes 236364 raw-equal
 0x17b0ce0 549 raw-equal 510 foundation vendored-crates
 0x17b3490 656 raw-equal 614 foundation vendored-crates
 0x17b4900 656 raw-equal 614 foundation vendored-crates
@@ -39,6 +39,8 @@ verified 293 windows 241917 bytes 225441 raw-equal
 0x18900b0 228 raw-equal 192 foundation rust-core
 0x1891360 240 raw-equal 226 foundation rust-core
 0x1899c00 152 raw-equal 124 foundation rust-core
+0x18ae870 1875 raw-equal 1759 foundation vendored-crates
+0x18b24a0 2003 raw-equal 1886 foundation vendored-crates
 0x18bb790 144 raw-equal 141 foundation vendored-crates
 0x18bd3c0 407 raw-equal 400 foundation vendored-crates
 0x18bd560 174 raw-equal 167 foundation vendored-crates
@@ -130,6 +132,8 @@ verified 293 windows 241917 bytes 225441 raw-equal
 0x3003ab0 167 raw-equal 159 foundation rust-core
 0x300b980 167 raw-equal 159 foundation rust-core
 0x301a910 184 raw-equal 153 foundation rust-core
+0x303bb20 2003 raw-equal 1883 foundation vendored-crates
+0x303f760 1875 raw-equal 1757 foundation vendored-crates
 0x30434b0 174 raw-equal 167 foundation vendored-crates
 0x3043b20 407 raw-equal 400 foundation vendored-crates
 0x3045a80 174 raw-equal 167 foundation vendored-crates
@@ -231,6 +235,8 @@ verified 293 windows 241917 bytes 225441 raw-equal
 0x48648c0 228 raw-equal 192 foundation rust-core
 0x4865ba0 240 raw-equal 226 foundation rust-core
 0x486dfd0 152 raw-equal 124 foundation rust-core
+0x4887a80 2003 raw-equal 1883 foundation vendored-crates
+0x4888260 1875 raw-equal 1755 foundation vendored-crates
 0x488bee0 174 raw-equal 167 foundation vendored-crates
 0x488ff40 174 raw-equal 167 foundation vendored-crates
 0x48905f0 144 raw-equal 141 foundation vendored-crates
