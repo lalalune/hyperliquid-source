@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**383 active Rust implementation areas · 382 top-level Cargo manifests · 12393 #115 research work items.**
+**383 active Rust implementation areas · 382 top-level Cargo manifests · 12394 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 68,661,112/83,719,936 | 82.01286% |
-| Target .text bytes raw-equal | 65,790,131/83,719,936 | 78.58359% |
-| Target .text bytes relocation-qualified | 68,591,567/83,719,936 | 81.92979% |
+| Target .text bytes compared | 68,661,888/83,719,936 | 82.01378% |
+| Target .text bytes raw-equal | 65,790,797/83,719,936 | 78.58439% |
+| Target .text bytes relocation-qualified | 68,592,343/83,719,936 | 81.93072% |
 | Non-.text file-backed bytes compared | 6,591,883/22,176,096 | 29.72517% |
 | Non-.text file-backed bytes raw-equal | 6,591,883/22,176,096 | 29.72517% |
-| Whole-ELF bytes compared | 75,252,995/105,896,032 | 71.06309% |
-| Whole-ELF bytes raw-equal | 72,382,014/105,896,032 | 68.35196% |
+| Whole-ELF bytes compared | 75,253,771/105,896,032 | 71.06383% |
+| Whole-ELF bytes raw-equal | 72,382,680/105,896,032 | 68.35259% |
 | First-party .text bytes compared | 19,777,225/83,719,936 | 23.62308% |
-| Indexed unwind starts with a comparison window at the same address | 127,121/135,313 | 93.94589% |
+| Indexed unwind starts with a comparison window at the same address | 127,122/135,313 | 93.94663% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 383/383 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,265/12,393 | 98.97% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,266/12,394 | 98.97% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -82,7 +82,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
 | node115 | rust-alloc | 6,562,749/6,712,758 (97.77%) | 5,585/10,418 (53.61%) | 10,414/10,418 (99.96%) |
-| node115 | rust-core | 7,042,429/7,251,627 (97.12%) | 9,827/19,909 (49.36%) | 19,904/19,909 (99.97%) |
+| node115 | rust-core | 7,043,095/7,252,403 (97.11%) | 9,827/19,910 (49.36%) | 19,905/19,910 (99.97%) |
 | node115 | rust-std | 516,966/537,320 (96.21%) | 610/1,289 (47.32%) | 1,287/1,289 (99.84%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 25,878,573/27,243,419 (94.99%) | 36,551/59,924 (61.00%) | 59,822/59,924 (99.83%) |
@@ -149,11 +149,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 68,661,112/83,719,936 bytes (82.01286%). Raw-equal positions: 65,790,131/83,719,936 (78.58359%). Whole ELF reproduced: no.
+Compared .text: 68,661,888/83,719,936 bytes (82.01378%). Raw-equal positions: 65,790,797/83,719,936 (78.58439%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,591,883/22,176,096 bytes (29.72517%). Raw-equal positions: 6,591,883/22,176,096 (29.72517%).
 
-Of 135,313 node #115 unwind-index entries, 127,121 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 127,122 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -37355,6 +37355,7 @@ Of 135,313 node #115 unwind-index entries, 127,121 start at the address of a com
 | [core::ptr::drop_in_place::<state::action::VoteGlobalAction> (representative layout, 0x3b638e0)](../research/work-items/RE-001-global-vote-3b638e0/census.json) | `0x3b638e0..0x3b63c0b` | Rust 1.95.0 core drop glue, VoteGlobalAction with 110 checked switch entries | 693/811 (85.45%) |
 | [Result<ValidatorL1VoteTracker, rmp_serde::decode::Error> drop glue (0x3009d40)](../research/work-items/RE-008-staking-tracker-result-drop-3009d40/census.json) | `0x3009d40..0x3009e53` | sysroot and published-crate rebuild | 249/275 (90.55%) |
 | [<&M<Key16, Value24> as core::fmt::Debug>::fmt (layout representatives)](../research/work-items/RE-001-node115-debug-map-ref/comparison.json) | `0x3c4c600..0x3c4c807` | Rust 1.95.0 ThinLTO reference Debug | 483/519 (93.06%) |
+| [drop_in_place<Book<PerpMarket>> from PerpDex JSON (0x3d964d0)](../research/work-items/RE-010-dex-perpdex-book/census.json) | `0x3d964d0..0x3d967d8` | sysroot and published-crate rebuild | 666/776 (85.82%) |
 | [core (rustc 1.95.0) drop glue for the future of an async fn with 48 bytes of Copy parameters, a u8 and an owned parameter moved into the awaited future (0x29ea4e0)](../research/work-items/RE-002-node115-rust-core-async-drops/records.json) | `0x29ea4e0..0x29ea524` | Rust drop glue (core::ptr::drop_in_place) of an async fn future with stand-in awaitees | 58/68 (85.29%) |
 | [core (rustc 1.95.0) drop glue for the future of an async fn that awaits a future built from its one owned parameter (0x2a9fb70)](../research/work-items/RE-002-node115-rust-core-async-drops/records.json) | `0x2a9fb70..0x2a9fb91` | Rust drop glue (core::ptr::drop_in_place) of an async fn future with stand-in awaitees | 27/33 (81.82%) |
 | [core (rustc 1.95.0) drop glue for the future of an async fn that moves a String into a task and awaits its join handle (0x2aaab40)](../research/work-items/RE-002-node115-rust-core-async-drops/records.json) | `0x2aaab40..0x2aaab7e` | Rust drop glue (core::ptr::drop_in_place) of an async fn future with stand-in awaitees | 58/62 (93.55%) |
