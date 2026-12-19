@@ -159,6 +159,29 @@ def main():
         check(len(blob) <= 20, "encoded length cap")
         expect_decode(blob, True, off, size, len(blob))
 
+    # Exact data shapes: subclasses and non-bytes refuse cleanly
+    # instead of spelling the slice or dying raw on len().
+    class LyingBytes(bytes):
+        def __len__(self):
+            return 0
+
+    class LyingBytearray(bytearray):
+        def __len__(self):
+            return 0
+
+    for bad in (LyingBytes(b"\x01\x02"), LyingBytearray(b"\x01\x02"),
+                [1, 2], "\x01\x02", None, 42, {1: 2}):
+        for fn in (lambda b=bad: get_varint64(b),
+                   lambda b=bad: block_handle_decode(b)):
+            try:
+                fn()
+            except TypeError:
+                pass
+            else:
+                raise AssertionError("malformed data accepted: %r" % (bad,))
+    check(get_varint64(bytearray(b"\xac\x02")) == (300, 2),
+          "exact bytearray still reads")
+
     print("%d checks pass" % CHECKS)
 
 
