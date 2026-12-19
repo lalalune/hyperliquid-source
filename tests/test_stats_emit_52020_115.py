@@ -187,6 +187,54 @@ def main():
               events == ["early-return: +0x548 slot null"])
         check("null qword slot makes no calls: %r" % null_field,
               calls == [])
+    # 9. Lying subclasses refuse before any event or call: a
+    # dict subclass could spell the +0x548 slot, a list
+    # subclass could swallow the trace, and a TempString
+    # subclass could spell its pointer/capacity/slot address.
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            return "field-obj"
+
+    class Swallowing(list):
+        def append(self, item):
+            pass
+
+    class LyingTemp(TempString):
+        pass
+
+    good_obj = {"ptr_0x548": "field-obj", "field_0x360": "sink"}
+    for bad_obj, bad_events in ((LyingDict(), []),
+                                (good_obj, Swallowing())):
+        calls.clear()
+        try:
+            stats_emit(bad_obj, produce, emit, bad_events)
+            check("lying obj/events accepted", False)
+        except ValueError:
+            check("lying obj/events refused", True)
+        check("lying obj/events makes no calls", calls == [])
+    for bad_produce, bad_emit in ((None, emit), (produce, None)):
+        events = []
+        try:
+            stats_emit(good_obj, bad_produce, bad_emit, events)
+            check("non-callable hook accepted", False)
+        except ValueError:
+            check("non-callable hook refused", True)
+        check("non-callable hook leaves no events", events == [])
+    calls.clear()
+    events = []
+    try:
+        stats_emit(good_obj,
+                   lambda slot, field: LyingTemp("heap-ptr", 7, False),
+                   emit, events)
+        check("lying TempString accepted", False)
+    except ValueError:
+        check("lying TempString refused", True)
+    check("lying temp refuses before emit", calls == [] and events == [])
+    result, events = run({"ptr_0x548": None, "field_0x360": "sink"},
+                         None, None)
+    check("null slot leaves hooks unread",
+          result == "returned"
+          and events == ["early-return: +0x548 slot null"])
     print("%d checks pass" % len(CHECKS))
 
 
