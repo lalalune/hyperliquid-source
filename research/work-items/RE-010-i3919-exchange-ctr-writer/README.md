@@ -95,3 +95,59 @@ write_str 507 vs 1,184, write_uint 837 vs 658, and ac 1,269 vs 1,215.
 The previously compiled ac match used different inlining. Next try
 isolating the ac type in a separate crate to keep its field boundaries
 while retaining both predicate calls in this writer.
+
+## Follow-up | The ctr field and its six callees in one build
+
+The first comparison leaves the ac writer at 1,269 bytes. In a
+single eight-unit build, chain.rs now gives that writer a generic
+Serialize implementation with an outlined field helper for M, b, c
+and t. It uses Count for the first four ac scalars and Stamp.n, and
+a separate u64 newtype Value in the five-word groups. The probe Pair
+keeps the Stamp helper's key variable. The outer writer still comes
+from ctr.rs. A call through emit keeps ctr_field internal and allows
+its final branch to be a tail jump. These are sufficient choices.
+Neither original symbol names nor crate organization are recovered.
+
+The 92-byte ABCI field helper is especially ambiguous. Masking its
+three relocation sites gives 27 matches among same-sized FDEs. Only
+0x2b70aa0 ends that path with a jump to 0x2c6de30. The compiled key
+ctr matches 0x604fd6 and the other call reaches 0x25e8750. This
+disambiguates the caller independently of its registration label.
+In an exploratory control taking ctr_field's address directly, the
+92-byte function kept a call and return at the end and its CFA
+program differed. The new probe also resolves a previous padding
+difference at 0x2418800 when the incoming field was absent.
+
+| Start | Role | Bytes | Raw | Four-byte operands |
+| --- | --- | ---: | ---: | ---: |
+| 0x2b70aa0 | ctr field | 92 | 81 | 3 |
+| 0x2c6de30 | ctr writer | 981 | 869 | 28 |
+| 0x26a1db0 | ac omission | 215 | 211 | 1 |
+| 0x2418800 | ac writer | 1,215 | 1,133 | 25 |
+| 0x2458c30 | five-word field | 622 | 563 | 18 |
+| 0x24595d0 | final Stamp field | 91 | 85 | 2 |
+| 0x27568f0 | Stamp writer | 392 | 360 | 8 |
+
+The seven source symbols reproduce 3,302/3,608 raw bytes and
+3,268/3,268 outside operands. All seven CIE and CFA comparisons
+are equal. Eight branches resolve to the exact section and position
+in the same object. The two calls of the omission predicate refer to
+a unique definition in another unit. chain.py checks all ten, the
+five shared external symbols, all data references and each target
+body after placing the 85 observed operands. It rejects a one-byte
+shift of each destination and bit flips across all placed bodies.
+The 26 other field candidates receive no credit. The seven functions
+already have comparisons and this follow-up adds no windows.
+
+Use the same two completed build trees as above. chain.log preserves
+the hashes, symbol names, edges and helper differences.
+
+```sh
+for n in a b; do bash "$p/chain.sh" "$d/$n"; done
+python3 -B "$p/chain.py" "$d/a" "$d/b" > "$d/chain.log"
+cmp "$p/chain.log" "$d/chain.log"
+```
+
+The header, write_str and write_uint mismatches remain. The new
+comparison reaches collect_str at 0x227e960, 325 vs 337 bytes.
+Next compare that helper's formatter and reserve path in this build.

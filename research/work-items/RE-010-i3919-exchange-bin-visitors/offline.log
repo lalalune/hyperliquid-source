@@ -1,0 +1,22 @@
+RE-010 #3919 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+caller 0x496fad0 0x49708b2 0x49716ef reader 0x48142e0 0x4814516
+raw 486 placed 566 unwind equal FDEs 105
+nearest [(0, '0x48142e0'), (449, '0x474c160'), (450, '0x3dce6b0')] overflow [63, 64, 1096, 17]
+controls {'inline': [617, '695f0056e6e286b6508e59697844e31f62e7c791a4ddb6197fbc4634cdd18986', 24]}
+0x47d2d20 source 101 target 93 outside-field mismatches n/a
+0x5c4f380 source 705 target 705 outside-field mismatches []
+0x57a6f70 source 16 target 16 outside-field mismatches []
+0x4892290 source 157 target 154 outside-field mismatches n/a
+0x50bed80 source 114 target 114 outside-field mismatches []
+0x1681da0 source 25 target 25 outside-field mismatches []
+two builds, 21 shifted destinations and 566 byte flips rejected
+caller 0x49abeb0 0x49ad82a 0x49b1baa reader 0x4814850 0x4814931
+raw 187 placed 225 unwind equal FDEs 112
+nearest [(0, '0x4814850'), (6, '0x1802490'), (18, '0x48099b0')] overflow [63, 64, 1096, 17]
+controls {'accept': [2191, 'c2714c1969d99aef2efecc705b8a06700ee35252d2b8775172fac1d27738c353', 72], 'outline': [226, '6fccd9aa066984a0c0df670d348d5ebc3e78a5a639360402cfd3b604fbd94312', 10]}
+0x47d2d20 source 101 target 93 outside-field mismatches n/a
+0x5c4f380 source 705 target 705 outside-field mismatches []
+0x57a6f70 source 16 target 16 outside-field mismatches []
+0x4892290 source 157 target 154 outside-field mismatches n/a
+0x1681da0 source 25 target 25 outside-field mismatches []
+two builds, 10 shifted destinations and 225 byte flips rejected
