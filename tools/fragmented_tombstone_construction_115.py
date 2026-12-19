@@ -63,6 +63,16 @@ def _qword(value, label):
     return value & MASK64
 
 
+def _count(value, label):
+    # The shared_ptr counts at ctrl+0x8/+0xc are 32-bit words: the
+    # copy bump is an `addl` and the packed compare reads both
+    # dwords, so bits above 32 never reach either. A bool/float/
+    # int-subclass spelling is not a dword and must not alias one.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % label)
+    return value & 0xFFFFFFFF
+
+
 class SharedPtr:
     """A std::shared_ptr {ptr, ctrl} with packed use/weak counts.
 
@@ -77,18 +87,25 @@ class SharedPtr:
     def __init__(self, ptr, ctrl, use_count=1, weak_count=1):
         self.ptr = ptr
         self.ctrl = ctrl
-        self.use_count = use_count
-        self.weak_count = weak_count
+        self.use_count = _count(use_count, "use_count")
+        self.weak_count = _count(weak_count, "weak_count")
 
     def packed(self):
-        return self.use_count | (self.weak_count << 32)
+        # Re-read both counts at dword width: a field mutated to a
+        # wide/bool/float spelling after construction is read (or
+        # refused) exactly as the native packed compare reads it.
+        return (_count(self.use_count, "use_count")
+                | (_count(self.weak_count, "weak_count") << 32))
 
     def copy(self):
         """Copy-construct: bump the use count, return the new holder."""
         if self.ctrl is None:
             return SharedPtr(None, None, 0, 0)
+        # The bump is an `addl`: it wraps at 32 bits.
         return SharedPtr(self.ptr, self.ctrl,
-                         self.use_count + 1, self.weak_count)
+                         (_count(self.use_count, "use_count") + 1)
+                         & 0xFFFFFFFF,
+                         _count(self.weak_count, "weak_count"))
 
     def release(self):
         """Returns 'dispose' when this release destroys the object,
@@ -97,7 +114,7 @@ class SharedPtr:
             return "noop"
         if self.packed() == PACKED_COUNTS:
             return "dispose"
-        if self.use_count == 1:
+        if _count(self.use_count, "use_count") == 1:
             return "dispose"
         return "decrement"
 
