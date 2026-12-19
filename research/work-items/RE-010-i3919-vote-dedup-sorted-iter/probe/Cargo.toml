@@ -1,0 +1,15 @@
+[package]
+name = "vdsi"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"
