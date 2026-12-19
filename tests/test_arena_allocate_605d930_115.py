@@ -193,6 +193,42 @@ def test_slow_arm_never_reads_end_field():
             pass
 
 
+def test_exact_arena_and_callable_slow():
+    # A subclass spelling remaining through a property and
+    # swallowing the field stores must not carve: the window
+    # would report the new end while the fields never moved.
+    class LyingArena(Arena):
+        def __init__(self):
+            self.end = 0x5000
+
+        @property
+        def remaining(self):
+            return 0x800
+
+        @remaining.setter
+        def remaining(self, value):
+            pass
+
+    slow = Slow()
+    try:
+        arena_allocate(LyingArena(), 0x100, slow)
+        raise AssertionError("lying arena subclass accepted")
+    except ValueError:
+        pass
+    assert slow.calls == []
+    # The slow window must be callable on the arm that tail-jumps
+    # to it, and stays unread on the fast arm.
+    a = Arena(end=0x5000, remaining=0x800)
+    assert arena_allocate(a, 0x100, None) == 0x4F00
+    a = Arena(end=0x5000, remaining=0x10)
+    try:
+        arena_allocate(a, 0x100, None)
+        raise AssertionError("non-callable slow window accepted")
+    except ValueError:
+        pass
+    assert (a.end, a.remaining) == (0x5000, 0x10)
+
+
 def _run():
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0
