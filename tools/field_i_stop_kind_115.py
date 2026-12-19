@@ -72,10 +72,24 @@ SITES = (
 
 
 def arms(rule, byte):
-    return bool(byte & 1) if rule == 'Some((h, true))' else byte == 0
+    # The field is one byte (msc+0xa8): sites test/cmp that byte, so
+    # bits above bit 7 never participate -- 0x100 is byte 0 and arms
+    # the Some((h, false)) sites. Bool/non-int spellings refuse
+    # instead of aliasing a byte, and an unknown rule refuses
+    # instead of falling through to the false arm.
+    if type(byte) is not int:
+        raise ValueError('byte must be an exact integer')
+    byte &= 0xFF
+    if rule == 'Some((h, true))':
+        return bool(byte & 1)
+    if rule == 'Some((h, false))':
+        return byte == 0
+    raise ValueError('unknown arm rule: %r' % (rule,))
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     rel = relative_relocations(data)
@@ -113,6 +127,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
