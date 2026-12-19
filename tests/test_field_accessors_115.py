@@ -190,6 +190,7 @@ def main():
         ("getter and raiser agree", test_getter_and_raiser_agree),
         ("bool/float fields refuse", test_bool_and_float_fields_refuse),
         ("raise70 always stores", test_raise70_always_stores),
+        ("lying dict subclass refuses", test_lying_dict_subclass_refuses),
     ]
     passed = sum(check(name, fn) for name, fn in tests)
     print("%d/%d checks pass" % (passed, len(tests)))
@@ -198,3 +199,29 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def test_lying_dict_subclass_refuses():
+    # A dict subclass whose __getitem__ disagrees with its stored
+    # fields (or whose __setitem__ drops the raiser's store) is not
+    # the plain offset dict the leaves read/write.
+    class Lying(dict):
+        def __getitem__(self, key):
+            return 999
+
+    class Dropping(dict):
+        def __setitem__(self, key, value):
+            pass
+
+    for fn in (lambda: get_field70(Lying({0x70: 1})),
+               lambda: get_field18(Lying({0x18: 1})),
+               lambda: raise_field70(Dropping({0x70: 1}), 5)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("lying dict subclass accepted")
+    obj = {0x70: 1}
+    raise_field70(obj, 5)
+    expect_equal(obj[0x70], 5)
