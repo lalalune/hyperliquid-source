@@ -81,6 +81,13 @@ def _exact(value, name, mask=(1 << 64) - 1):
     return value & mask
 
 
+def _slot(obj, name):
+    try:
+        return object.__getattribute__(obj, name)
+    except AttributeError:
+        raise ValueError("missing %s slot" % name)
+
+
 def _text(value, name):
     if type(value) is not str:
         raise ValueError("%s must be exact text" % name)
@@ -147,15 +154,19 @@ class StatisticsImpl:
 
     def append_options_record(self):
         """0x6099ce0: append {"StatisticsOptions", obj+0x28, opaque}."""
-        if type(self.options_records) is not list:
+        records = _slot(self, "options_records")
+        if type(records) is not list:
             raise ValueError("options records must be the exact vector")
-        self.options_records.append(
-            ("StatisticsOptions", _text(self.name, "statistics name"),
+        records.append(
+            ("StatisticsOptions", _text(_slot(self, "name"), "statistics name"),
              OPTIONS_RECORD_OPAQUE))
 
     def destroy(self):
         """Destructor 0x6070ea0: destroy shards, mutex, shared slot."""
-        if self.destroyed:
+        destroyed = _slot(self, "destroyed")
+        if type(destroyed) is not bool:
+            raise ValueError("destroyed flag must be an exact bool")
+        if destroyed:
             return
         self.destroyed = True
         self.shards = []
@@ -172,6 +183,8 @@ class CountedPtr:
     """
 
     def __init__(self, obj, vptr):
+        if obj is not None and type(obj) is not StatisticsImpl:
+            raise ValueError("managed object must be an exact StatisticsImpl")
         self.vptr = _exact(vptr, "vtable")
         self.obj = obj
         self.use_count = 1
@@ -183,10 +196,10 @@ class CountedPtr:
         """0x5d35070: drop one use; at zero, dispose then destroy."""
         # Counts are signed dwords, validated before decrement;
         # releasing at zero refuses instead of going negative.
-        use = _exact(self.use_count, "use count", 0xFFFFFFFF)
+        use = _exact(_slot(self, "use_count"), "use count", 0xFFFFFFFF)
         if use >= (1 << 31):
             use -= 1 << 32
-        weak = _exact(self.weak_count, "weak count", 0xFFFFFFFF)
+        weak = _exact(_slot(self, "weak_count"), "weak count", 0xFFFFFFFF)
         if weak >= (1 << 31):
             weak -= 1 << 32
         if use <= 0:
@@ -200,9 +213,15 @@ class CountedPtr:
 
     def dispose(self):
         """_M_dispose: delete the managed object (0x6070ea0)."""
-        if self.obj is not None and not self.disposed:
+        obj = _slot(self, "obj")
+        disposed = _slot(self, "disposed")
+        if type(disposed) is not bool:
+            raise ValueError("disposed flag must be an exact bool")
+        if obj is not None and type(obj) is not StatisticsImpl:
+            raise ValueError("managed object must be an exact StatisticsImpl")
+        if obj is not None and not disposed:
             self.disposed = True
-            self.obj.destroy()
+            obj.destroy()
             self.obj = None
 
     def destroy(self):
@@ -294,6 +313,11 @@ class PatternEntry:
         self.flag = _exact(flag, "exact-match flag")
         self.offset = _exact(offset, "prefix offset")
         # Snapshot and validate both pattern vectors.
+        if type(extra_patterns) not in (list, tuple) or type(sub_patterns) not in (list, tuple):
+            raise ValueError("pattern vectors must be exact sequences")
+        for entry in list(extra_patterns) + list(sub_patterns):
+            if type(entry) not in (list, tuple) or len(entry) != 2:
+                raise ValueError("pattern vector entries must be exact pairs")
         self.extra_patterns = [
             (_text(pattern, "extra pattern"),
              _exact(prefix_len, "prefix length"))
@@ -308,7 +332,10 @@ class PatternEntry:
         prefix_len = _exact(prefix_len, "prefix length")
         query = _text(query, "query")
         """Helper 0x61f8430 for one (pattern, prefix_len) pair."""
-        if not self.sub_patterns:
+        sub_patterns = _slot(self, "sub_patterns")
+        if type(sub_patterns) is not list:
+            raise ValueError("sub-patterns must be the exact vector")
+        if not sub_patterns:
             # Empty sub-pattern vector: the stored length must equal
             # the query length and the bytes must match exactly
             # (0x61f8580; the flag is not consulted on this path).
@@ -316,14 +343,17 @@ class PatternEntry:
         if prefix_len == len(query):
             # Whole query equals the pattern: the flag gates it
             # (0x61f8550); the sub-patterns are not consulted.
-            return _exact(self.flag, "exact-match flag") != 0 \
+            return _exact(_slot(self, "flag"), "exact-match flag") != 0 \
                 and pattern == query
-        if _exact(self.offset, "prefix offset") + prefix_len > len(query):
+        if _exact(_slot(self, "offset"), "prefix offset") + prefix_len > len(query):
             return False
         if len(pattern) > prefix_len or not query.startswith(pattern):
             return False
         pos = prefix_len
-        for mode, text in self.sub_patterns:
+        for entry in sub_patterns:
+            if type(entry) not in (list, tuple) or len(entry) != 2:
+                raise ValueError("sub-pattern entries must be exact pairs")
+            mode, text = entry
             pos = submatch(mode, text, query, pos)
             if pos == -1:
                 return False
@@ -332,16 +362,22 @@ class PatternEntry:
     def matches(self, query):
         """Slot 2 (0x61f8670): own name, then each extra pattern."""
         query = _text(query, "query")
-        if self._helper(self.name, self.name_length, query):
+        if self._helper(_slot(self, "name"), _slot(self, "name_length"), query):
             return True
-        for pattern, prefix_len in list(self.extra_patterns):
+        extra_patterns = _slot(self, "extra_patterns")
+        if type(extra_patterns) is not list:
+            raise ValueError("extra patterns must be the exact vector")
+        for entry in list(extra_patterns):
+            if type(entry) not in (list, tuple) or len(entry) != 2:
+                raise ValueError("extra pattern entries must be exact pairs")
+            pattern, prefix_len = entry
             if self._helper(pattern, prefix_len, query):
                 return True
         return False
 
     def entry_name(self):
         """Slot 3 (0x61f8120): the name string's data pointer."""
-        return _text(self.name, "pattern name")
+        return _text(_slot(self, "name"), "pattern name")
 
 
 class FactoryEntry:
@@ -352,7 +388,7 @@ class FactoryEntry:
     """
 
     def __init__(self, pattern):
-        if not isinstance(pattern, PatternEntry):
+        if type(pattern) is not PatternEntry:
             raise ValueError("pattern must be a PatternEntry")
         self.vptr = FACTORY_ENTRY_VPTR
         self.pattern = pattern
@@ -366,11 +402,11 @@ class FactoryEntry:
         occupant through 0x6070ea0. The name/unique_ptr arguments
         are ignored."""
         # Slot and old occupant validate before building/installing.
-        if not isinstance(slot, _Slot):
+        if type(slot) is not _Slot:
             raise ValueError("slot must be a Statistics slot")
         old = slot.get()
-        if old is not None and not callable(getattr(old, "destroy", None)):
-            raise ValueError("old occupant has no destructor")
+        if old is not None and type(old) is not StatisticsImpl:
+            raise ValueError("old occupant must be an exact StatisticsImpl")
         obj = StatisticsImpl()
         slot.set(obj)
         if old is not None:
@@ -404,13 +440,16 @@ class ObjectLibrary:
         when full; the entry is appended (replacing any entry
         already present for that key)."""
         type_name = _text(type_name, "type name")
-        if not isinstance(entry, FactoryEntry):
+        if type(entry) is not FactoryEntry:
             raise ValueError("entry must be a FactoryEntry")
-        if type(self.map) is not dict:
+        registry = _slot(self, "map")
+        if type(registry) is not dict:
             raise ValueError("registry map must be the exact map")
+        if type_name in registry and type(registry[type_name]) is not list:
+            raise ValueError("factory vector is malformed")
         self.locked = True
         try:
-            vec = self.map.setdefault(type_name, [])
+            vec = registry.setdefault(type_name, [])
             if type(vec) is not list:
                 raise ValueError("factory vector is malformed")
             vec.append(entry)
@@ -418,7 +457,13 @@ class ObjectLibrary:
             self.locked = False
 
     def factories_for(self, type_name):
-        return list(self.map.get(_text(type_name, "type name"), []))
+        registry = _slot(self, "map")
+        if type(registry) is not dict:
+            raise ValueError("registry map must be the exact map")
+        vec = registry.get(_text(type_name, "type name"), [])
+        if type(vec) is not list:
+            raise ValueError("factory vector is malformed")
+        return list(vec)
 
 
 class _DefaultLibrary:
@@ -429,10 +474,13 @@ class _DefaultLibrary:
         self._constructed = False
 
     def get(self):
-        if not self._constructed:
+        constructed = _slot(self, "_constructed")
+        if type(constructed) is not bool:
+            raise ValueError("constructed flag must be an exact bool")
+        if not constructed:
             self._library = ObjectLibrary()
             self._constructed = True
-        return self._library
+        return _slot(self, "_library")
 
 
 _default_library = _DefaultLibrary()
@@ -480,6 +528,8 @@ def create_by_name(name, hardware_concurrency=8):
         obj = StatisticsImpl(hardware_concurrency=hardware_concurrency)
         return "ok", CountedPtr(obj, COUNTED_IMPL_VPTR)
     for entry in library.factories_for("Statistics"):
+        if type(entry) is not FactoryEntry or type(_slot(entry, "pattern")) is not PatternEntry:
+            raise ValueError("registry entry must hold an exact PatternEntry")
         if entry.pattern.matches(name):
             slot = _Slot()
             entry.create(slot)
@@ -494,7 +544,7 @@ class _Slot:
         self._value = value
 
     def get(self):
-        return self._value
+        return _slot(self, "_value")
 
     def set(self, value):
         self._value = value
