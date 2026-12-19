@@ -26,6 +26,12 @@ more of the state, with two changes:
 34 are `visit_map`, 15 `visit_seq`, on 47 compiled bodies. All are newly registered. 30 (25,306 B) are on the list of
 action-wire part 5; the other 19 are copies of the same shape on other lists.
 
+Follow-up 2026-12-19: `StakingLink` in `harness/l/src/small.rs` now has the three #115 variants `Requested`,
+`TradingUser`, `StakingUser` (names read from the variant table at 0x64a6da8; fields as in RE-008-i3928-staking-rmp-low).
+The old four-variant stand-in passed 4 as the variant count. Two new windows, `0x596e320` (850 B, 801 raw-equal) and its
+copy `0x5996210` (847 B, 813 raw-equal), `L1Map<User, StakingLink>` visitors. The 49 earlier bodies are unchanged.
+Packet now 51 windows, 41,109 B, 38,716 B raw-equal.
+
 ## Limits
 
 - The body fixes the row layout, the drop glue calls and the key newtype names. It does not always fix the value type.
