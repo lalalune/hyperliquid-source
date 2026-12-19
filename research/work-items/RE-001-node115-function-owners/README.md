@@ -299,6 +299,13 @@ begin with the new one.
   Eight retain predicates of RE-001-i3917-bridge-retain-predicates (drop_listed_rows) go from l1-shared to orderbook: each is
   called only from orderbook Book user map filter bodies (that packet, callers.log).
 
+- node-runtime-lead review (issue 3927, 2026-12-18) moved 10 windows (3,480 B) from node-runtime to foundation. This table proves
+  them to be copies (rule `copy`) of the foundation L1Map drops `0x2308d40` and `0x29339e0`. Seven are called only from l1
+  code (callers load `l1/src/spot_meta.rs`, `perp_meta.rs`, `qtys/impl_wei.rs` or `dex_registry/clearinghouses.rs`); three
+  exact copies have no caller with a Location or a node-runtime owner. Callers and their Locations are in
+  RE-012-node115-node-runtime-function-inventory/copy-callers.log. Thirteen other foundation copies (44 B drop pads) stay
+  under node-runtime; see that packet's README. Ids, extents, labels, sources and evidence are unchanged.
+
 - transport-lead review (issue #3911, 2026-12-17) moved 6 windows.
   The three `ClientBlocksError` impls `0x2e464f0` (bincode decode; it loads the enum name), `0x5a2d540` (Debug; variant names `PeerOnlyRequest`,
   `InvalidRange`, `RangeTooLarge`, ...) and `0x5aaa0c0` (Display; "rate limited", "no client blocks to serve") go from transport to node-runtime:

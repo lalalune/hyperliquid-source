@@ -33,17 +33,17 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 743 | 432,219 | 741 (169 raw-equal) |
+| A registered | 749 | 442,199 | 744 (167 raw-equal) |
 | B own-location | 41 | 203,751 | 0 |
 | B own-location-majority | 15 | 228,510 | 0 |
 | B own-location-upward | 11 | 51,946 | 0 |
-| C private callee | 200 | 107,594 | 0 |
-| **Counted** | **1,010** | **1,024,020** | **741** |
-| library, only node-runtime callers | 26 | 27,381 | not counted |
-| open | 30 | 65,693 | not counted |
+| C private callee | 191 | 103,574 | 0 |
+| **Counted** | **1,007** | **1,029,980** | **744** |
+| library, only node-runtime callers | 26 | 27,490 | not counted |
+| open | 29 | 65,476 | not counted |
 
-`total_function_windows` for node-runtime is 1,010. 741 are compared (426,770 B): 169 raw-equal and 572 equal
-outside relocation fields. 269 functions (597,250 B) are not compared; 67 of them (484,207 B) hold node/src
+`total_function_windows` for node-runtime is 1,007. 744 are compared (436,411 B): 167 raw-equal and 577 equal
+outside relocation fields. 263 functions (593,569 B) are not compared; 67 of them (484,207 B) hold node/src
 Locations. The two A windows without credit are the listener bind polls `0x2a64130` and `0x2b905a0`, whose
 registered rebuild has the wrong size.
 
@@ -57,10 +57,30 @@ caller rule of some C row, and moving one C start by 4 bytes is rejected. [check
 - 98 of the 99 functions of the Location closure
   ([RE-012 closure](../RE-012-node115-node-runtime-closure/README.md)) are in A or B. The other one,
   `0x564a680` (101 B, `hl_node.rs`), is registered under abci and stays there.
-- 146 A windows (53,346 B) are proved by the owners table to be something else: 92 `core` copies and 31 drop
-  slots (`sysroot:core`), 23 copies of foundation windows. They are counted here because they are registered
-  under node-runtime; their owner is the next review item (they likely need a `dependency` tag or another
-  component). If all move out, the denominator becomes 864.
+- 136 A windows (49,866 B) are proved by the owners table to be something else: 92 `core` copies and 31 drop
+  slots (`sysroot:core`), 13 copies of foundation windows (572 B). They are counted here because they are registered
+  under node-runtime; their owner is the next review item. If all move out, the denominator becomes 871.
+
+## Owner review of the foundation copies (2026-12-18)
+
+The owners table proved 23 A windows (4,052 B) to be copies of foundation windows (same masked code and the same
+call destinations as the L1Map drops `0x2308d40`, `0x29339e0` and the drop pad `0x29e5d40`).
+[copy_callers.py](copy_callers.py) lists every direct caller of each, with the caller's owners-table row and the
+panic Locations it loads ([copy-callers.log](copy-callers.log)). Observed:
+
+- 7 windows are called only from l1 code: `0x2ac02a0`, `0x563e320` (callers load `l1/src/spot_meta.rs` or
+  `l1/src/qtys/impl_wei.rs`), `0x2ca3780` (`impl_wei.rs`), `0x2c8f7c0`, `0x562aa20` (`l1/src/perp_meta.rs`),
+  `0x53d86e0`, `0x53d8960` (`l1/src/dex_registry/clearinghouses.rs`). No caller loads a node/src Location.
+- 3 exact copies, `0x44df5b0`, `0x44e5090`, `0x5b1b8a0`, have callers with no Location and no node-runtime owner
+  (two unknown, two `sysroot:core` leads).
+
+These 10 (3,480 B) moved from node-runtime to foundation, the owner the copy rule proves; they are rows of
+RE-001 `moved-windows.tsv`. Ids, extents, labels, sources and evidence are unchanged. The other 13 (44 B drop pads)
+stay: four have a caller with node/src evidence (`0x4e4fb10` `artifact.rs`, `0x50ef6a0` IndexedArtifactSerde
+strings, `0x5a451c0` `abci_latency_sampler.rs`, `0x5a5aca0` `gossip_config.rs`), `0x4f32980` has a node-runtime-lead caller, `0x4e52310` has foundation and hashbrown leads as callers
+(the first is called by the node-runtime lead `0x4d518c0`),
+and seven are called from `0x2a51460`, `0x4fc08b0` and `0x4fbcb40`, whose owner is not settled. Inference: the
+stand-in labels (`S417`, `OptVec40OrBTree`) hide an L1Map type; whose type it is was not checked.
 
 All commands and outputs are in [offline.log](offline.log).
 
