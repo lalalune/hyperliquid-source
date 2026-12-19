@@ -499,6 +499,25 @@ def test_move_record_exact_record_lists():
     check("refused move leaves destination untouched",
           dst == [b"oldhdr", 0x1111])
 
+
+def test_host_gate_is_null_pointer_and_range_unread_off_probe():
+    # host +0xc18 is a pointer slot: a falsy opaque token does
+    # not take the early gate, and the range fields are read
+    # only where the probe hashes, so a malformed range cannot
+    # refuse the null-table driver arm.
+    res = m.scan("", None, 0, 16, 0, [0], None, [], 0, 0, None,
+               None, 0, 0, True, None, lambda *a: 0,
+               lambda: (1, 0), 0)
+    assert "early_gate" not in res.events, res.events
+    res = m.scan(0, None, "x", 16, 0, [0], None, [], 0, 0, None,
+               None, 0, 0, True, None, lambda *a: 0,
+               lambda: (1, 0), 0)
+    assert res.events == ["early_gate"], res.events
+    res = m.scan(1, None, "x", "y", "z", [0], None, [], 0, 0, None,
+               None, 0, 0, True, None, lambda *a: 0,
+               lambda: (1, 0), 0)
+    assert "driver_called" in res.events, res.events
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
