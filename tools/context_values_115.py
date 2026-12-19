@@ -108,6 +108,8 @@ EXTENTS = {0x4524ae0: 0x20, 0x421db60: 0x20, 0x3d4f3c0: 0x20, 0x451c540: 0xf0,
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read va requires exact bytes data and int va/size')
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -117,10 +119,14 @@ def read_va(data, va, size):
 
 
 def rel_target(data, va, length):
+    if type(data) is not bytes or type(va) is not int or type(length) is not int:
+        raise ValueError('rel target requires exact bytes data and int va/length')
     return va + length + struct.unpack('<i', read_va(data, va + length - 4, 4))[0]
 
 
 def relocation(data, slot):
+    if type(data) is not bytes or type(slot) is not int:
+        raise ValueError('relocation requires exact bytes data and int slot')
     rela = [s for s in sections(data) if s['name'] == '.rela.dyn']
     if len(rela) != 1 or rela[0]['size'] % 24:
         raise ValueError('invalid relocation table')
@@ -135,28 +141,38 @@ def relocation(data, slot):
 
 
 def pin(data, va, want, meaning):
+    if type(data) is not bytes or type(va) is not int or type(want) is not str or type(meaning) is not str:
+        raise ValueError('pin requires exact bytes data, int va and str want/meaning')
     raw = bytes.fromhex(want)
     if read_va(data, va, len(raw)) != raw:
         raise ValueError(f'instruction bytes changed at {va:#x} ({meaning})')
 
 
 def jump(data, site, op, length, target):
+    if type(data) is not bytes or type(site) is not int or type(op) is not str or type(length) is not int or type(target) is not int:
+        raise ValueError('jump requires exact bytes data, int site/length/target and str op')
     if read_va(data, site, len(op) // 2) != bytes.fromhex(op) or rel_target(data, site, length) != target:
         raise ValueError(f'branch at {site:#x} is not to {target:#x}')
 
 
 def short_jump(data, site, op, target):
+    if type(data) is not bytes or type(site) is not int or type(op) is not int or type(target) is not int:
+        raise ValueError('short jump requires exact bytes data and int site/op/target')
     raw = read_va(data, site, 2)
     if raw[0] != op or site + 2 + struct.unpack('<b', raw[1:2])[0] != target:
         raise ValueError(f'branch at {site:#x} is not to {target:#x}')
 
 
 def slot_call(data, site, slot):
+    if type(data) is not bytes or type(site) is not int or type(slot) is not int:
+        raise ValueError('slot call requires exact bytes data and int site/slot')
     if read_va(data, site, 2) != b'\xff\x15' or rel_target(data, site, 6) != slot:
         raise ValueError(f'call at {site:#x} is not through slot {slot:#x}')
 
 
 def slot_calls_in(data, start, size, slot):
+    if type(data) is not bytes or type(start) is not int or type(size) is not int or type(slot) is not int:
+        raise ValueError('slot calls in requires exact bytes data and int start/size/slot')
     code = read_va(data, start, size)
     return [start + i for i in range(len(code) - 5)
             if code[i:i + 2] == b'\xff\x15'
@@ -164,21 +180,29 @@ def slot_calls_in(data, start, size, slot):
 
 
 def lea(data, site, target):
+    if type(data) is not bytes or type(site) is not int or type(target) is not int:
+        raise ValueError('lea requires exact bytes data and int site/target')
     if read_va(data, site, 3)[1:2] != b'\x8d' or rel_target(data, site, 7) != target:
         raise ValueError(f'lea at {site:#x} is not to {target:#x}')
 
 
 def text(data, va, want):
+    if type(data) is not bytes or type(va) is not int or type(want) is not bytes:
+        raise ValueError('text requires exact bytes data/want and int va')
     if read_va(data, va, len(want)) != want:
         raise ValueError(f'string at {va:#x} is not {want!r}')
 
 
 def ext_check(data, site):
+    if type(data) is not bytes or type(site) is not int:
+        raise ValueError('ext check requires exact bytes data and int site')
     if read_va(data, site, len(EXT_CHECK)) != EXT_CHECK:
         raise ValueError(f'no _ExtStruct name check at {site:#x}')
 
 
 def extents(data):
+    if type(data) is not bytes:
+        raise ValueError('extents requires exact bytes data')
     _, entries = unwind_index(data)
     starts = [e['start'] for e in entries]
     out = {}
@@ -194,6 +218,8 @@ def extents(data):
 
 
 def context_calls(data):
+    if type(data) is not bytes:
+        raise ValueError('context calls requires exact bytes data')
     out = {}
     for site, (names, target) in CTX_CALLS.items():
         if not CTX <= site < CTX + 0x2290:
@@ -204,6 +230,8 @@ def context_calls(data):
 
 
 def stubs(data):
+    if type(data) is not bytes:
+        raise ValueError('stubs requires exact bytes data')
     out = {}
     for stub, (name_va, name, reader) in STUBS.items():
         lea(data, stub, name_va)
@@ -216,6 +244,8 @@ def stubs(data):
 
 
 def readers(data):
+    if type(data) is not bytes:
+        raise ValueError('readers requires exact bytes data')
     for slot, reader in ((INT_SLOT, INT_READER), (TIME_SLOT, TIME_READER), (U64_SLOT, U64_READER)):
         if relocation(data, slot) != reader:
             raise ValueError(f'slot {slot:#x} is not relocated to {reader:#x}')
@@ -247,6 +277,8 @@ def readers(data):
 
 
 def tx_index(data):
+    if type(data) is not bytes:
+        raise ValueError('tx index requires exact bytes data')
     for va, (want, meaning) in TX_PINS.items():
         pin(data, va, want, meaning)
     short_jump(data, 0x451c5c8, 0x75, 0x451c5d4)
@@ -263,6 +295,8 @@ def tx_index(data):
 
 def lea_names(data, start, size):
     """RIP-relative lea in a range that targets one of the stub names."""
+    if type(data) is not bytes or type(start) is not int or type(size) is not int:
+        raise ValueError('lea names requires exact bytes data and int start/size')
     code = read_va(data, start, size)
     names = {v[0] for v in STUBS.values()}
     return [start + i for i in range(len(code) - 6)
@@ -271,6 +305,8 @@ def lea_names(data, start, size):
 
 
 def bind(data):
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     result = {
         'target': {'path': RELATIVE, 'sha256': SHA256},
         'context_calls': context_calls(data),
@@ -291,6 +327,8 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
