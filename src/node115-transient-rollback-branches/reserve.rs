@@ -804,9 +804,9 @@ pub mod frame {
             } else {
                 touch(from, rows, &mut len);
                 if let Some(debit) = adjust(from.balance, amount, true) {
-                    from.balance = debit;
                     touch(to, rows, &mut len);
                     if let Some(credit) = adjust(to.balance, amount, false) {
+                        from.balance = debit;
                         to.balance = credit;
                         let row = &mut rows[len];
                         row[0] = 4;
