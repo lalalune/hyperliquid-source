@@ -73,6 +73,8 @@ OUT_FILL, STACK_FILL, DES_FILL, ACC_FILL, HEAP_FILL = 0xaa, 0x5c, 0x3d, 0x2b, 0x
 OUT_SIZE, DES_SIZE, ACC_SIZE = 0x30, 0x28, 0x20
 EXC = 0xe0c0_0000_0001           # exception object token handed to landing pads
 def pattern(*key, n=32):
+    if type(n) is not int:
+        raise ValueError('pattern requires exact int n')
     """Deterministic stub bytes: sha256 stream keyed by the case words."""
     h, k = b'', 0
     while len(h) < n:
@@ -158,6 +160,8 @@ def fde_of(data, start):
 
 
 def sx(v, bits):
+    if type(v) is not int or type(bits) is not int:
+        raise ValueError('sx requires exact int v/bits')
     v &= (1 << bits) - 1
     return v - (1 << bits) if v >> (bits - 1) else v
 
@@ -408,6 +412,8 @@ def reloc_name(img, slot):
 
 
 def h16(b):
+    if type(b) not in (bytes, bytearray):
+        raise ValueError('h16 requires exact bytes/bytearray b')
     return hashlib.sha256(bytes(b)).hexdigest()[:16]
 
 
@@ -891,6 +897,8 @@ BYTES_VARIANTS = ('cap_unclamped', 'tag_u16', 'no_overflow_panic', 'grow_early',
 
 
 def be(buf, pos, n):
+    if type(buf) not in (bytes, bytearray) or type(pos) is not int or type(n) is not int:
+        raise ValueError('be requires exact bytes/bytearray buf and int pos/n')
     return int.from_bytes(buf[pos:pos + n], 'big')
 
 
@@ -1493,10 +1501,14 @@ class Patched(Image):
 
 
 def hx(v):
+    if type(v) not in (int, str):
+        raise ValueError('hx requires exact int/str v')
     return v if isinstance(v, str) else '%#x' % v
 
 
 def case_row(kind, ci, c):
+    if type(kind) is not str or type(ci) is not int or type(c) is not dict:
+        raise ValueError('case_row requires exact str kind, int ci and dict c')
     parts = [c['buf'].hex() or '-', '-' if c['peek'] is None else '%x:%x' % c['peek'], '%x' % c['depth']]
     if kind == 'ext':
         parts += ['%x' % c['n'], '%x' % c['state']]
@@ -1511,6 +1523,8 @@ def case_row(kind, ci, c):
 
 
 def calls_text(calls):
+    if type(calls) not in (list, tuple):
+        raise ValueError('calls_text requires exact list/tuple calls')
     return ';'.join(','.join(hx(x) if isinstance(x, int) and not isinstance(x, bool) else str(x) for x in rec)
                     for rec in calls) or '-'
 
