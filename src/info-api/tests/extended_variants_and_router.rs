@@ -6,20 +6,19 @@
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use global_constants::ChainName;
-use info_api::handler::{
-    InfoApiServer, InfoStateSnapshot, PerpClearinghouseSummary, SpotBalanceSummary,
-};
+use info_api::handler::{InfoApiServer, InfoStateSnapshot};
 use info_api::request::{InfoRequestKind, ALL_INFO_REQUEST_KINDS};
+use info_api::response::spot::{BalanceReply, SpotStateReply};
 use info_api::response::extended::{
     ActiveAssetDataSnapshot, ActiveLeverage, Aqav2InterestEntry, AssetAnnotationSnapshot,
     BorrowLendAmount, BorrowLendHealth, BorrowLendReserveStateSnapshot, BorrowLendTokenState,
-    BorrowLendUserStateSnapshot, DailyUserVlmEntry, DelegationEntry, DeployAuctionStatusSnapshot,
+    BorrowLendUserStateSnapshot, ClearinghouseStateReply, DailyUserVlmEntry, DelegationEntry, DeployAuctionStatusSnapshot,
     FeeScheduleSnapshot, GossipPriorityAuctionStatusSnapshot, GovernanceVoteEntry,
-    MarginTableSnapshot, MarginTierEntry, MultiSigSignersSnapshot, OutcomeDeployerEntry,
+    MarginSummaryReply, MarginTableSnapshot, MarginTierEntry, MultiSigSignersSnapshot, OutcomeDeployerEntry,
     OutcomeDeployerLimitsSnapshot, OutcomeMetaSnapshot, OutcomeQuestionEntry, OutcomeSpecEntry,
     OutcomeTemplateEntry, PerpDexLimitsSnapshot, PerpDexStatusSnapshot, SettledOutcomeQuestionRef,
     SettledOutcomeSnapshot, SettledQuestionSnapshot, SpotDeployStateSnapshot, SpotDeployTokenState,
-    StakingLinkStatus, SubAccount2Entry, SubAccountEntry, UserFeesSnapshot, UserRateLimitSnapshot,
+    StakingLinkStatus, SubAccount2Entry, SubAccountAbstraction, SubAccountEntry, UserFeesSnapshot, UserRateLimitSnapshot,
     UserStarDexState, UserStarStateSnapshot, UserVaultEquityEntry, ValidatorL1VoteAction,
     ValidatorL1VoteEntry, VoteChoice,
 };
@@ -101,19 +100,31 @@ fn populated_extended_server() -> InfoApiServer {
         }],
     );
 
-    let ch = PerpClearinghouseSummary {
+    let margin = MarginSummaryReply {
         account_value: "1000.0".into(),
         total_ntl_pos: "200.0".into(),
         total_raw_usd: "1000.0".into(),
+        total_margin_used: "20.0".into(),
+    };
+    let ch = ClearinghouseStateReply {
+        margin_summary: margin.clone(),
+        cross_margin_summary: margin,
+        cross_maintenance_margin_used: "5.0".into(),
         withdrawable: "800.0".into(),
+        asset_positions: Vec::new(),
         time: 1_710_000_000_000,
     };
-    let spot_b = vec![SpotBalanceSummary {
-        coin: "USDC".into(),
-        token: 0,
-        total: "250.0".into(),
-        hold: "0.0".into(),
-    }];
+    let spot = SpotStateReply {
+        balances: vec![BalanceReply {
+            coin: "USDC".into(),
+            token: Some(0),
+            total: "250.0".into(),
+            hold: "0.0".into(),
+            entry_ntl: "0.0".into(),
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
 
     snap.sub_accounts.insert(
         u,
@@ -122,7 +133,7 @@ fn populated_extended_server() -> InfoApiServer {
             sub_account_user: sub,
             master: u,
             clearinghouse_state: ch.clone(),
-            spot_balances: spot_b.clone(),
+            spot_state: spot.clone(),
         }],
     );
 
@@ -133,8 +144,8 @@ fn populated_extended_server() -> InfoApiServer {
             sub_account_user: sub,
             master: u,
             dex_to_clearinghouse_state: vec![("".into(), ch)],
-            spot_balances: spot_b,
-            abstraction: "unifiedAccount".into(),
+            spot_state: spot,
+            abstraction: SubAccountAbstraction::UnifiedAccount,
         }],
     );
 

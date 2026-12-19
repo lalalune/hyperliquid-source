@@ -150,3 +150,89 @@ pub fn write_spot_state(out: &mut impl Write, state: &SpotState<'_>) -> io::Resu
     }
     out.write_all(b"}")
 }
+
+/// Owned form of [`SpotState`] for stored replies, such as the `spotState` that the #115
+/// `subAccounts` and `subAccounts2` row writers nest (`0x2f16000` -> `0x2f0eb30`).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SpotStateReply {
+    pub portfolio_margin_enabled: bool,
+    pub balances: Vec<BalanceReply>,
+    pub evm_escrows: Vec<EvmEscrowReply>,
+    pub portfolio_margin_ratio: Option<String>,
+    pub token_to_portfolio_borrow_ratio: Option<BTreeMap<u64, String>>,
+    pub token_to_portfolio_supply_ratio: Option<BTreeMap<u64, String>>,
+    pub token_to_available_after_maintenance: Option<BTreeMap<u64, String>>,
+}
+
+/// Owned form of [`Balance`].
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct BalanceReply {
+    pub coin: String,
+    pub token: Option<u64>,
+    pub total: String,
+    pub hold: String,
+    pub entry_ntl: String,
+    pub spot_hold: Option<String>,
+    pub ltv: Option<String>,
+    pub borrowed: Option<String>,
+    pub supplied: Option<String>,
+}
+
+/// Owned form of [`EvmEscrow`].
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct EvmEscrowReply {
+    pub coin: String,
+    pub token: u64,
+    pub total: String,
+}
+
+fn borrow_values(values: &Option<BTreeMap<u64, String>>) -> Option<TokenValues<'_>> {
+    values
+        .as_ref()
+        .map(|m| m.iter().map(|(k, v)| (*k, v.as_str())).collect())
+}
+
+impl SpotStateReply {
+    /// The reply bytes, through [`write_spot_state`].
+    pub fn to_json(&self) -> String {
+        let balances: Vec<Balance<'_>> = self
+            .balances
+            .iter()
+            .map(|b| Balance {
+                coin: &b.coin,
+                token: b.token,
+                total: &b.total,
+                hold: &b.hold,
+                entry_ntl: &b.entry_ntl,
+                spot_hold: b.spot_hold.as_deref(),
+                ltv: b.ltv.as_deref(),
+                borrowed: b.borrowed.as_deref(),
+                supplied: b.supplied.as_deref(),
+            })
+            .collect();
+        let evm_escrows: Vec<EvmEscrow<'_>> = self
+            .evm_escrows
+            .iter()
+            .map(|e| EvmEscrow {
+                coin: &e.coin,
+                token: e.token,
+                total: &e.total,
+            })
+            .collect();
+        let borrow = borrow_values(&self.token_to_portfolio_borrow_ratio);
+        let supply = borrow_values(&self.token_to_portfolio_supply_ratio);
+        let available = borrow_values(&self.token_to_available_after_maintenance);
+        let state = SpotState {
+            portfolio_margin_enabled: self.portfolio_margin_enabled,
+            balances: &balances,
+            evm_escrows: &evm_escrows,
+            portfolio_margin_ratio: self.portfolio_margin_ratio.as_deref(),
+            token_to_portfolio_borrow_ratio: borrow.as_ref(),
+            token_to_portfolio_supply_ratio: supply.as_ref(),
+            token_to_available_after_maintenance: available.as_ref(),
+        };
+        let mut out = Vec::new();
+        write_spot_state(&mut out, &state).expect("writing to a Vec cannot fail");
+        String::from_utf8(out).expect("the spot writer emits UTF-8")
+    }
+}

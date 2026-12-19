@@ -6,7 +6,7 @@
 
 use std::fmt::Write as _;
 
-use crate::handler::{PerpClearinghouseSummary, SpotBalanceSummary};
+use crate::response::spot::SpotStateReply;
 
 fn write_json_str(out: &mut String, s: &str) {
     out.push('"');
@@ -65,35 +65,6 @@ fn write_u32_slice(out: &mut String, items: &[u32]) {
         let _ = write!(out, "{v}");
     }
     out.push(']');
-}
-
-fn write_clearinghouse_summary(out: &mut String, ch: &PerpClearinghouseSummary) {
-    out.push_str(r#"{"marginSummary":{"accountValue":"#);
-    write_json_str(out, &ch.account_value);
-    out.push_str(r#","totalNtlPos":"#);
-    write_json_str(out, &ch.total_ntl_pos);
-    out.push_str(r#","totalRawUsd":"#);
-    write_json_str(out, &ch.total_raw_usd);
-    out.push_str(r#"},"withdrawable":"#);
-    write_json_str(out, &ch.withdrawable);
-    let _ = write!(out, r#","time":{},"assetPositions":[]}}"#, ch.time);
-}
-
-fn write_spot_balances_object(out: &mut String, balances: &[SpotBalanceSummary]) {
-    out.push_str(r#"{"balances":["#);
-    for (i, b) in balances.iter().enumerate() {
-        if i != 0 {
-            out.push(',');
-        }
-        out.push_str(r#"{"coin":"#);
-        write_json_str(out, &b.coin);
-        let _ = write!(out, r#","token":{},"total":"#, b.token);
-        write_json_str(out, &b.total);
-        out.push_str(r#","hold":"#);
-        write_json_str(out, &b.hold);
-        out.push('}');
-    }
-    out.push_str("]}");
 }
 
 // ============================================================================
@@ -413,13 +384,83 @@ pub fn user_vault_equities_json(rows: &[UserVaultEquityEntry]) -> String {
 // 5 & 6. SubAccounts (`jt[19]`, `0x2f135d0`) & SubAccounts2 (`jt[20]`, `0x2f13750`)
 // ============================================================================
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// One margin summary of the `clearinghouseState` reply, as the #115 writer `0x2f13fb0`
+/// writes it: four decimal strings in this order.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct MarginSummaryReply {
+    pub account_value: String,
+    pub total_ntl_pos: String,
+    pub total_raw_usd: String,
+    pub total_margin_used: String,
+}
+
+/// The `clearinghouseState` reply of selector arm 8 (`0x2efa180` -> `0x2f13fb0`), which the
+/// `subAccounts` and `subAccounts2` row writers nest through the same `0x2f13fb0`
+/// (`0x2ec979a`, `0x2eaefc0`). Evidence: `RE-012-i11361-sub-accounts`,
+/// `RE-012-i11361-sub-accounts2`, compared in `RE-015-i3921-sub-account-replies-115`.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ClearinghouseStateReply {
+    pub margin_summary: MarginSummaryReply,
+    pub cross_margin_summary: MarginSummaryReply,
+    pub cross_maintenance_margin_used: String,
+    pub withdrawable: String,
+    pub asset_positions: Vec<AssetPositionSnapshot>,
+    pub time: u64,
+}
+
+fn write_margin_summary(out: &mut String, m: &MarginSummaryReply) {
+    out.push_str(r#"{"accountValue":"#);
+    write_json_str(out, &m.account_value);
+    out.push_str(r#","totalNtlPos":"#);
+    write_json_str(out, &m.total_ntl_pos);
+    out.push_str(r#","totalRawUsd":"#);
+    write_json_str(out, &m.total_raw_usd);
+    out.push_str(r#","totalMarginUsed":"#);
+    write_json_str(out, &m.total_margin_used);
+    out.push('}');
+}
+
+fn write_clearinghouse_state(out: &mut String, ch: &ClearinghouseStateReply) {
+    out.push_str(r#"{"marginSummary":"#);
+    write_margin_summary(out, &ch.margin_summary);
+    out.push_str(r#","crossMarginSummary":"#);
+    write_margin_summary(out, &ch.cross_margin_summary);
+    out.push_str(r#","crossMaintenanceMarginUsed":"#);
+    write_json_str(out, &ch.cross_maintenance_margin_used);
+    out.push_str(r#","withdrawable":"#);
+    write_json_str(out, &ch.withdrawable);
+    out.push_str(r#","assetPositions":"#);
+    out.push_str(&asset_positions_json(&ch.asset_positions));
+    let _ = write!(out, r#","time":{}}}"#, ch.time);
+}
+
+/// `clearinghouseState` reply bytes (arm 8 order: `marginSummary`, `crossMarginSummary`,
+/// `crossMaintenanceMarginUsed`, `withdrawable`, `assetPositions`, `time`).
+pub fn clearinghouse_state_json(ch: &ClearinghouseStateReply) -> String {
+    let mut out = String::new();
+    write_clearinghouse_state(&mut out, ch);
+    out
+}
+
+/// One `subAccounts` row (writer `0x2f135d0`): `name` (+0xa8), `subAccountUser` (+0x130),
+/// `master` (+0x144), the arm-8 `clearinghouseState` and the arm-9 `spotState` of the
+/// sub-account (`0x2f16000` -> `0x2ebd2c0` -> `0x2f0eb30`).
+#[derive(Clone, Debug, PartialEq)]
 pub struct SubAccountEntry {
     pub name: String,
     pub sub_account_user: [u8; 20],
     pub master: [u8; 20],
-    pub clearinghouse_state: PerpClearinghouseSummary,
-    pub spot_balances: Vec<SpotBalanceSummary>,
+    pub clearinghouse_state: ClearinghouseStateReply,
+    pub spot_state: SpotStateReply,
+}
+
+fn write_sub_account_head(out: &mut String, name: &str, sub: &[u8; 20], master: &[u8; 20]) {
+    out.push_str(r#"{"name":"#);
+    write_json_str(out, name);
+    out.push_str(r#","subAccountUser":"#);
+    write_0x_addr(out, sub);
+    out.push_str(r#","master":"#);
+    write_0x_addr(out, master);
 }
 
 pub fn sub_accounts_json(rows: Option<&[SubAccountEntry]>) -> String {
@@ -431,30 +472,65 @@ pub fn sub_accounts_json(rows: Option<&[SubAccountEntry]>) -> String {
         if i != 0 {
             out.push(',');
         }
-        out.push_str(r#"{"name":"#);
-        write_json_str(&mut out, &r.name);
-        out.push_str(r#","subAccountUser":"#);
-        write_0x_addr(&mut out, &r.sub_account_user);
-        out.push_str(r#","master":"#);
-        write_0x_addr(&mut out, &r.master);
+        write_sub_account_head(&mut out, &r.name, &r.sub_account_user, &r.master);
         out.push_str(r#","clearinghouseState":"#);
-        write_clearinghouse_summary(&mut out, &r.clearinghouse_state);
+        write_clearinghouse_state(&mut out, &r.clearinghouse_state);
         out.push_str(r#","spotState":"#);
-        write_spot_balances_object(&mut out, &r.spot_balances);
+        out.push_str(&r.spot_state.to_json());
         out.push('}');
     }
     out.push(']');
     out
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// The abstraction byte of a `subAccounts2` row (+0x108), named by the jump table
+/// `0x641f40` of `0x2ede720`. The row writer `0x2f13750` omits the field when it is 0
+/// (`0x2f13851`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SubAccountAbstraction {
+    #[default]
+    Default = 0,
+    Disabled = 1,
+    DexAbstraction = 2,
+    PortfolioMargin = 3,
+    UnifiedAccount = 4,
+}
+
+impl SubAccountAbstraction {
+    pub fn from_byte(byte: u8) -> Option<Self> {
+        Some(match byte {
+            0 => Self::Default,
+            1 => Self::Disabled,
+            2 => Self::DexAbstraction,
+            3 => Self::PortfolioMargin,
+            4 => Self::UnifiedAccount,
+            _ => return None,
+        })
+    }
+
+    pub fn wire_name(self) -> &'static str {
+        match self {
+            Self::Default => "default",
+            Self::Disabled => "disabled",
+            Self::DexAbstraction => "dexAbstraction",
+            Self::PortfolioMargin => "portfolioMargin",
+            Self::UnifiedAccount => "unifiedAccount",
+        }
+    }
+}
+
+/// One `subAccounts2` row (writer `0x2f13750`): `name` (+0xa8), `subAccountUser` (+0xe0),
+/// `master` (+0xf4), `dexToClearinghouseState` as `[dex, clearinghouseState]` pairs in
+/// stored order (+0xc0, `0x2ec1920` -> `0x2eaefc0`), `spotState` as `subAccounts` writes
+/// it, then `abstraction` unless it is `Default`.
+#[derive(Clone, Debug, PartialEq)]
 pub struct SubAccount2Entry {
     pub name: String,
     pub sub_account_user: [u8; 20],
     pub master: [u8; 20],
-    pub dex_to_clearinghouse_state: Vec<(String, PerpClearinghouseSummary)>,
-    pub spot_balances: Vec<SpotBalanceSummary>,
-    pub abstraction: String,
+    pub dex_to_clearinghouse_state: Vec<(String, ClearinghouseStateReply)>,
+    pub spot_state: SpotStateReply,
+    pub abstraction: SubAccountAbstraction,
 }
 
 pub fn sub_accounts2_json(rows: Option<&[SubAccount2Entry]>) -> String {
@@ -466,12 +542,7 @@ pub fn sub_accounts2_json(rows: Option<&[SubAccount2Entry]>) -> String {
         if i != 0 {
             out.push(',');
         }
-        out.push_str(r#"{"name":"#);
-        write_json_str(&mut out, &r.name);
-        out.push_str(r#","subAccountUser":"#);
-        write_0x_addr(&mut out, &r.sub_account_user);
-        out.push_str(r#","master":"#);
-        write_0x_addr(&mut out, &r.master);
+        write_sub_account_head(&mut out, &r.name, &r.sub_account_user, &r.master);
         out.push_str(r#","dexToClearinghouseState":["#);
         for (j, (dex, ch)) in r.dex_to_clearinghouse_state.iter().enumerate() {
             if j != 0 {
@@ -480,13 +551,15 @@ pub fn sub_accounts2_json(rows: Option<&[SubAccount2Entry]>) -> String {
             out.push('[');
             write_json_str(&mut out, dex);
             out.push(',');
-            write_clearinghouse_summary(&mut out, ch);
+            write_clearinghouse_state(&mut out, ch);
             out.push(']');
         }
         out.push_str(r#"],"spotState":"#);
-        write_spot_balances_object(&mut out, &r.spot_balances);
-        out.push_str(r#","abstraction":"#);
-        write_json_str(&mut out, &r.abstraction);
+        out.push_str(&r.spot_state.to_json());
+        if r.abstraction != SubAccountAbstraction::Default {
+            out.push_str(r#","abstraction":"#);
+            write_json_str(&mut out, r.abstraction.wire_name());
+        }
         out.push('}');
     }
     out.push(']');
