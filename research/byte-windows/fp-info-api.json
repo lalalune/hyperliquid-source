@@ -14715,6 +14715,58 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-info-order-markets-23d3510",
+      "component": "info-api",
+      "label": "openOrders user lookup and cursor setup for perp market",
+      "target": "node115",
+      "start": 37565712,
+      "end": 37566461,
+      "evidence": "research/work-items/RE-012-info-order-markets-115/census.json",
+      "target_body_sha256": "a3f3353ec179e8a02913786ede173039e05c9a6b4d95459431e31e2993c6aa3b",
+      "source_kind": "Independent Rust market projection",
+      "boundary_basis": "Full #115 FDE, rustc 1.95.0 STT_FUNC, caller and collector edges",
+      "source": {
+        "path": "research/work-items/RE-012-info-order-markets-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "aba4bfb35bf3818c1511703a8236b0709f48ec7e9d8807f29c2781bc709e9afe"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-order-markets-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-order-markets-23d3800",
+      "component": "info-api",
+      "label": "openOrders user lookup and cursor setup for spot market",
+      "target": "node115",
+      "start": 37566464,
+      "end": 37567213,
+      "evidence": "research/work-items/RE-012-info-order-markets-115/census.json",
+      "target_body_sha256": "9815db9f63708f754acc871a1413b9fe649660750876ed2eb36b750584a5111e",
+      "source_kind": "Independent Rust market projection",
+      "boundary_basis": "Full #115 FDE, rustc 1.95.0 STT_FUNC, caller and collector edges",
+      "source": {
+        "path": "research/work-items/RE-012-info-order-markets-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "aba4bfb35bf3818c1511703a8236b0709f48ec7e9d8807f29c2781bc709e9afe"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-order-markets-115/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
     }
   ]
 }
