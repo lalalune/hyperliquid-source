@@ -1,0 +1,47 @@
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ bash research/work-items/RE-001-node115-foundation-signature-visit-seq/build.sh work/sig/a 16
+$ bash research/work-items/RE-001-node115-foundation-signature-visit-seq/build.sh work/sig/b 16
+$ python3 -B research/work-items/RE-001-node115-foundation-signature-visit-seq/replay.py --write work/sig/a work/sig/b
+RE-001-node115-foundation-signature-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+candidates 3 windows 3 bytes 1296 distinct bodies 1 outside relocations 1164 raw equal 1171
+functions referred to 12 with the body of the compiled function 12 windows where all agree 3
+named by own text 3 by callers 0
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-signature-visit-seq/replay.py work/sig/a work/sig/b
+RE-001-node115-foundation-signature-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+candidates 3 windows 3 bytes 1296 distinct bodies 1 outside relocations 1164 raw equal 1171
+functions referred to 12 with the body of the compiled function 12 windows where all agree 3
+named by own text 3 by callers 0
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-signature-visit-seq/replay.py
+RE-001-node115-foundation-signature-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+candidates 3 windows 3 bytes 1296 distinct bodies 1 outside relocations 1164 raw equal 1171
+functions referred to 12 with the body of the compiled function 12 windows where all agree 3
+named by own text 3 by callers 0
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-signature-visit-seq/control.py work/sig/a
+<<Signature as Deserialize>::__Visitor as Visitor>::visit_seq::<SeqDeserializer<Copied<Iter<u8>>, Error>> 432 target 432 matches 0x1809460 0x2f8ddd0 0x47e0b10
+exit 0
+$ bash research/work-items/RE-001-node115-foundation-map-drop-visit-seq/build.sh work/md/a 16   (unchanged harness: local U256 type)
+$ python3 -B research/work-items/RE-001-node115-foundation-signature-visit-seq/control.py work/md/a
+<<Signature as Deserialize>::__Visitor as Visitor>::visit_seq::<SeqDeserializer<Copied<Iter<u8>>, Error>> 440 target 432 matches none
+exit 0
+$ cd research/work-items/RE-001-node115-foundation-signature-visit-seq && python3 -B register.py
+registered 3 in research/byte-windows/foundation-signature-visit-seq.json
+exit 0
+$ overlaps of node115 windows (overlaps.py)
+exit 0
+$ python3 -B -m unittest tests/test_foundation_signature_visit_seq_115.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 1.610s
+
+OK
+exit 0
