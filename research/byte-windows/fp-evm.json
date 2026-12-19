@@ -16270,6 +16270,87 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-evm-compact-block-5b63c30",
+      "component": "evm",
+      "target": "node115",
+      "label": "EVM SealedHeader compact JSON (0x5b63c30)",
+      "start": 95829040,
+      "end": 95829318,
+      "target_body_sha256": "20c5aaa403882567bbc4b4fc429f5f80f2319ed4444775a3677fa987bd0be62f",
+      "source": {
+        "path": "research/work-items/RE-011-evm-compact-5b63c30/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 278,
+        "body_sha256": "acbde8ad33c9a51d06ce7fff5e7226a2e570680bcbb933784abbb4bbbf8259fa"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO wire reconstruction",
+      "evidence": "research/work-items/RE-011-evm-compact-5b63c30/census.json",
+      "boundary_basis": "Complete #115 FDE, CFI, archive writer edges and equal STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-compact-5b63c30/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-compact-block-5b5f190",
+      "component": "evm",
+      "target": "node115",
+      "label": "EVM BlockBody compact JSON (0x5b5f190)",
+      "start": 95809936,
+      "end": 95810256,
+      "target_body_sha256": "3f42488fef4ba95f361cb0e78356a53ac55ce03a5b4a534348fefc452a401f4e",
+      "source": {
+        "path": "research/work-items/RE-011-evm-compact-5b63c30/bodies.bin",
+        "encoding": "binary",
+        "offset": 278,
+        "length": 320,
+        "body_sha256": "8a28180576bb2939932f5ef72f699104d2a81e4696706223639899e05bc77f40"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO wire reconstruction",
+      "evidence": "research/work-items/RE-011-evm-compact-5b63c30/census.json",
+      "boundary_basis": "Complete #115 FDE, CFI, archive writer edges and equal STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-compact-5b63c30/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-compact-block-5b64260",
+      "component": "evm",
+      "target": "node115",
+      "label": "EVM TransactionSigned compact JSON (0x5b64260)",
+      "start": 95830624,
+      "end": 95830902,
+      "target_body_sha256": "d5bf5a71658cf47309e72ed9e8242866275d5c3f951d7ee58f2b40da12735e00",
+      "source": {
+        "path": "research/work-items/RE-011-evm-compact-5b63c30/bodies.bin",
+        "encoding": "binary",
+        "offset": 598,
+        "length": 278,
+        "body_sha256": "012eed5d25bfbc986a96cc920b8d8486f2db45bed27c7c279594a01ad7a4c442"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO wire reconstruction",
+      "evidence": "research/work-items/RE-011-evm-compact-5b63c30/census.json",
+      "boundary_basis": "Complete #115 FDE, CFI, archive writer edges and equal STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-compact-5b63c30/census.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
     }
   ]
 }
