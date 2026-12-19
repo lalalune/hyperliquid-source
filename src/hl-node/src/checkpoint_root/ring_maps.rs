@@ -47,7 +47,7 @@ fn row(index: u64, value: ReductionNode) -> ReductionRow {
     ReductionRow { index, value }
 }
 
-fn project<'a>(
+pub(super) fn project<'a>(
     index: u64,
     field: &[u8],
     stride: usize,
