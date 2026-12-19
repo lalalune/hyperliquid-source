@@ -71,5 +71,44 @@ class KeyReaderTest(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), h, name)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(len(t.pattern('a', n=4)), 4)
+        self.assertEqual(t.sx(0xFF, 8), -1)
+        self.assertEqual(len(t.h16(b'a')), 16)
+        self.assertEqual(t.hx(5), '0x5')
+        self.assertEqual(t.case_row({'buf': b'a', 'peek': None, 'name': b'type', 'flag': 1, 'depth': 2}), ['61', '-', '74797065', '1', '0x2', 'ok:0:21', 'alloc_ok', '-'])
+        self.assertEqual(t.calls_text([('a', 'b')]), 'a/b')
+        for fn, args in ((lambda: t.pattern('a', n=True), ()),
+                         (lambda: t.pattern('a', n=Va(4)), ()),
+                         (t.sx, (True, 8)),
+                         (t.sx, (1, Va(8))),
+                         (t.h16, (Blob(b'a'),)),
+                         (t.h16, (Buf(b'a'),)),
+                         (t.hx, (True,)),
+                         (t.hx, (Va(5),)),
+                         (t.case_row, (Map({'buf': b'a', 'peek': None, 'name': b'type', 'flag': 1, 'depth': 2}),)),
+                         (t.calls_text, (Keys([('a', 'b')]),)),
+                         (t.calls_text, (Got([('a', 'b')]),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
