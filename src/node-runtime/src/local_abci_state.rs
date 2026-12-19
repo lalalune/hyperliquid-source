@@ -2,8 +2,10 @@
 //! matching node #115 `node/src/local_abci_state.rs` (`0x2adce40..0x2ae00f8`).
 
 use crate::NodeError;
+use crate::gossip_config::RootNodeIp;
 use net_utils::{GossipStatus, Hardfork};
-use std::{collections::BTreeMap, net::Ipv4Addr, time::Duration};
+use node115_base::limited_display::LimitedDisplay;
+use std::{collections::BTreeMap, fmt, net::Ipv4Addr, time::Duration};
 
 /// Default minimum. 0x2adf6fc also permits one valid reply when the
 /// original address list has exactly one element.
@@ -30,6 +32,33 @@ pub const LOCAL_HEIGHT_STALE_HARDFORK_MSG: &str = "local height is from stale ha
 pub const INITIALIZING_FOR_UPGRADE_MSG: &str = "initializing for network upgrade";
 pub const APPLYING_HARDFORK_MSG: &str = "applying hardfork to frozen local abci_state";
 pub const INITIALIZING_WITH_LOCAL_STATE_MSG: &str = "initializing with local abci_state";
+
+/// The root arm's warning, printed through `std::io::_print` (slot 0x64e0ae8)
+/// at 0x2ade127 with template 0x43099f,
+/// `"{} WARN >>> {} @@ {} @@ [root_node_ips: {}]\n\n"`. The time and the
+/// program label are formatted by 0x2e41fb0 and 0x24a7c50. The message is a
+/// literal `fmt::Arguments` and the list is the Debug text of the copied
+/// roots, each in the 10,000-byte `LimitedDisplay` (0x2600610, 0x2600010).
+pub fn root_node_ips_warning(
+    time: impl fmt::Display,
+    program: &str,
+    root_node_ips: &[RootNodeIp],
+) -> String {
+    format!(
+        "{time} WARN >>> {program} @@ {} @@ [root_node_ips: {:?}]\n\n",
+        LimitedDisplay(format_args!("using root node ips")),
+        LimitedDisplay(root_node_ips),
+    )
+}
+
+/// The warning of the validator arm (0x2ade449) and of the local restore
+/// 0x2cc1120 (0x2cc3064), with template 0x43460d, `"{} WARN >>> {} @@ {}\n\n"`.
+pub fn validator_node_ips_warning(time: impl fmt::Display, program: &str) -> String {
+    format!(
+        "{time} WARN >>> {program} @@ {}\n\n",
+        LimitedDisplay(format_args!("using validator node ips")),
+    )
+}
 
 /// The checkpoint fields read or changed by the startup hardfork guard.
 /// Ancillary exchange resets and the checkpoint reader are outside this projection.
