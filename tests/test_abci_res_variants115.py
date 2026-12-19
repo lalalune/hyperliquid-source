@@ -346,3 +346,29 @@ class EncodeExactTypeTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ExactHexAndTableRowsTest(unittest.TestCase):
+    def test_hexify_rejects_bool_float_and_noncanonical(self):
+        self.assertEqual(subject.hexify(255), '0xff')
+        self.assertEqual(subject.hexify(None), '')
+        self.assertEqual(subject.hexify('0xff'), '0xff')
+        for bad in (True, 1.5, -3, '0X10', 'ff', b'\xff'):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                subject.hexify(bad)
+
+    def test_tsv_rejects_malformed_rows_and_cells(self):
+        self.assertEqual(subject.tsv([{'a': 16, 'b': 'x'}], ('a', 'b'), ('a',)), b'a\tb\n0x10\tx\n')
+        for rows, cols, hexa in [([['x']], ('a',), ('a',)), ([{'a': True}], ('a',), ('a',)),
+                                 ([{'a': 1.5}], ('a',), ()), ([{'a': 1}], ('a',), ('b',)),
+                                 ('rows', ('a',), ())]:
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                subject.tsv(rows, cols, hexa)
+
+    def test_digest_and_header_operands_are_exact(self):
+        with self.assertRaises(ValueError):
+            subject.verify_digest('abc')
+        with self.assertRaises(ValueError):
+            subject.require(1, 'm')
+        with self.assertRaises(ValueError):
+            subject.bytes_at(None, 0, 'zz')

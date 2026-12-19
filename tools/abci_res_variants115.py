@@ -181,19 +181,48 @@ EXTRA_BRANCHES = (
 
 
 def require(condition, message):
+    if type(condition) is not bool or type(message) is not str:
+        raise ValueError('invalid requirement check')
     if not condition:
         raise ValueError(message)
 
 
+def _exact_data(data):
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('invalid input data')
+    return data
+
+
+def _exact_hex(value):
+    if type(value) is not str or not value or len(value) % 2 \
+            or any(c not in '0123456789abcdefABCDEF' for c in value):
+        raise ValueError('invalid hex field')
+    return value
+
+
+def _exact_section_rows(rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid section rows')
+    for row in rows:
+        if type(row) is not dict or type(row.get('name')) is not str:
+            raise ValueError('invalid section rows')
+        for key in ('type', 'flags', 'address', 'offset', 'size'):
+            if type(row.get(key)) is not int or row[key] < 0:
+                raise ValueError('invalid section rows')
+    return rows
+
+
 def verify_digest(data, expected=TARGET_SHA256):
+    _exact_data(data)
+    require(type(expected) is str, 'artifact SHA-256 mismatch')
     require(hashlib.sha256(data).hexdigest() == expected, 'artifact SHA-256 mismatch')
 
 
 class Image:
     """Map a complete range to exactly one file-backed allocated section."""
     def __init__(self, data):
-        self.data = data
-        self.sections = sections(data)
+        self.data = _exact_data(data)
+        self.sections = _exact_section_rows(sections(data))
 
     def offset(self, va, size):
         require(type(va) is int and type(size) is int and va >= 0 and size > 0,
@@ -207,27 +236,33 @@ class Image:
         return off
 
     def read(self, va, size):
+        _exact_data(self.data)
         off = self.offset(va, size)
         return bytes(self.data[off:off + size])
 
     def unique_section(self, name):
+        require(type(name) is str, 'invalid section name')
         rows = [s for s in self.sections if s['name'] == name and s['type'] != 8]
         require(len(rows) == 1, 'missing or duplicate file-backed section')
         return rows[0]
 
 
 def bytes_at(image, va, wanted):
-    expected = bytes.fromhex(wanted)
+    expected = bytes.fromhex(_exact_hex(wanted))
     require(image.read(va, len(expected)) == expected, 'instruction bytes changed')
 
 
 def rel32(image, va, opcode=b'\xe8'):
+    require(type(opcode) is bytes and 1 <= len(opcode) <= 8, 'unexpected relative instruction')
     raw = image.read(va, len(opcode) + 4)
     require(raw.startswith(opcode), 'unexpected relative instruction')
-    return va + len(raw) + struct.unpack_from('<i', raw, len(opcode))[0]
+    target = va + len(raw) + struct.unpack_from('<i', raw, len(opcode))[0]
+    require(0 <= target <= (1 << 64) - 1, 'relative target outside address space')
+    return target
 
 
 def branch(image, va, expected_kind=None):
+    require(expected_kind is None or expected_kind in ('je', 'jne'), 'conditional branch inverted')
     first = image.read(va, 2)
     if first[0] in (0x74, 0x75):
         raw = first
@@ -260,6 +295,8 @@ def decode_string_load(image, va):
 
 
 def expect_header(image, va, expected_target, expected_size):
+    require(type(expected_target) is int and type(expected_size) is int
+            and expected_target >= 0 and expected_size >= 0, 'unexpected header element count')
     raw = image.read(va, 16)
     require(raw[:7] == b'\x48\x89\xe7\x4c\x89\xf6\xba', 'unexpected header arguments')
     count = struct.unpack_from('<I', raw, 7)[0]
@@ -347,8 +384,12 @@ def map_variants(image):
 
 
 def location(image, loc, reference, line, column, compare, compare_bytes):
+    require(all(type(v) is int and v >= 0 for v in (loc, reference, line, column, compare)),
+            'invalid Location check')
+    _exact_hex(compare_bytes)
     section = image.unique_section('.rela.dyn')
     require(section['size'] % 24 == 0, 'truncated relocation table')
+    require(section['offset'] + section['size'] <= len(image.data), 'truncated relocation table')
     found = []
     for pos in range(section['offset'], section['offset'] + section['size'], 24):
         slot, info, addend = struct.unpack_from('<QQq', image.data, pos)
@@ -569,12 +610,35 @@ def failure_facts(image):
 def hexify(value):
     if value is None:
         return ''
-    if isinstance(value, int):
+    if type(value) is int:
+        require(value >= 0, 'invalid hex field')
         return hex(value)
-    return value
+    if type(value) is str:
+        try:
+            number = int(value, 16)
+        except ValueError:
+            raise ValueError('invalid hex field')
+        require(number >= 0 and value == hex(number), 'invalid hex field')
+        return value
+    raise ValueError('invalid hex field')
 
 
 def tsv(rows, columns, hexadecimal=()):
+    if type(columns) not in (list, tuple) or not columns \
+            or any(type(c) is not str for c in columns):
+        raise ValueError('invalid TSV columns')
+    if type(hexadecimal) not in (list, tuple) or any(c not in columns for c in hexadecimal):
+        raise ValueError('invalid TSV columns')
+    if type(rows) not in (list, tuple):
+        raise ValueError('invalid TSV rows')
+    for row in rows:
+        if type(row) is not dict or any(type(k) is not str for k in row):
+            raise ValueError('invalid TSV rows')
+        for key in columns:
+            if key in hexadecimal:
+                hexify(row.get(key))
+            elif row.get(key, '') is not None and type(row.get(key, '')) not in (str, int):
+                raise ValueError('invalid TSV rows')
     out = io.StringIO(newline='')
     writer = csv.DictWriter(out, fieldnames=columns, delimiter='\t', lineterminator='\n', extrasaction='ignore')
     writer.writeheader()
