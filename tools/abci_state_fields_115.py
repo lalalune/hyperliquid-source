@@ -85,6 +85,8 @@ def index_at(data, va):
     if type(data) is not bytes or type(va) is not int:
         raise ValueError('index lookup requires exact bytes data and int va')
     raw = read_va(data, va, 2)
+    if len(raw) != 2:
+        raise ValueError(f'return block at {va:#x} changed')
     if raw == b'\x31\xc9':
         idx = 0
     elif raw[0] == 0xb1:
@@ -139,10 +141,14 @@ def builder(data, fdes):
     if len(hits) != 1:
         raise ValueError('builder extent changed')
     base, code = text(data)
+    if not base <= BUILDER[0] <= base + len(code):
+        raise ValueError('builder range is outside .text')
     body = code[BUILDER[0] - base:BUILDER[1] - base]
     disps = []
     for m in re.finditer(rb'[\x49\x4d]\x8d[\x80-\xbf]', body):
         if body[m.start() + 2] & 7 == 7:  # rm = r15 with REX.B
+            if m.start() + 7 > len(body):
+                raise ValueError('builder lea is truncated')
             disps.append(struct.unpack_from('<i', body, m.start() + 3)[0])
     if len(disps) != GROUP_COUNT + SLOT_COUNT:
         raise ValueError('builder field-address census changed')
@@ -167,7 +173,10 @@ def bind(data, fdes):
     # single-byte fields: four adjacent box bytes
     bools = [(names[k], hex(offsets[k])) for k in range(1, 59) if 0x42ac <= offsets[k] <= 0x42af]
     msc = offsets[58]
-    nxt = min(o for o in slots if o > msc)
+    above = [o for o in slots if o > msc]
+    if not above:
+        raise ValueError('simulate-panic pair is not inside the msc span')
+    nxt = min(above)
     if not (msc <= 0x39a8 and 0x39b0 + 8 <= nxt):
         raise ValueError('simulate-panic pair is not inside the msc span')
     return {
@@ -191,6 +200,23 @@ def bind(data, fdes):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+    
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list or type(value) is tuple:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
