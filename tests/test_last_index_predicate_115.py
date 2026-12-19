@@ -117,6 +117,21 @@ def main():
     check("records call sites", len(records["call_sites"]), 4)
     if "endbr64" in json.dumps(records):
         raise AssertionError("records carry instruction-level detail")
+    # The obj mapping is a modelled object: a dict subclass
+    # spells the link byte/count, non-mappings fault raw.
+    class LyingDict(dict):
+        def __getitem__(self, k):
+            return {"link_byte": 1, "count": 3}[k]
+
+        def __contains__(self, k):
+            return k in ("link_byte", "count")
+
+    check_raises("lying obj refused",
+                 lambda: predicate_from_obj(LyingDict(), 2, 0))
+    check_raises("None obj refused",
+                 lambda: predicate_from_obj(None, 2, 0))
+    check("exact obj still reads",
+          predicate_from_obj({"link_byte": 1, "count": 3}, 2, 0), 1)
     print("OK: checks passed")
 
 
