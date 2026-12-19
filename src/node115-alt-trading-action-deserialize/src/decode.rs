@@ -36,7 +36,10 @@ impl<K: Ord, V> L1Map<K, V> {
 
 /// serde's preallocation bound: at most 1 MiB of rows.
 fn cautious<T>(hint: Option<usize>) -> usize {
-    std::cmp::min(hint.unwrap_or(0), (1024 * 1024) / std::mem::size_of::<T>())
+    match std::mem::size_of::<T>() {
+        0 => 0,
+        size => std::cmp::min(hint.unwrap_or(0), (1024 * 1024) / size),
+    }
 }
 
 impl<'de, K: Deserialize<'de> + Ord, V: Deserialize<'de>> Deserialize<'de> for L1Map<K, V> {
@@ -157,5 +160,26 @@ impl TryFrom<TwapWireSerde> for Twap {
             minutes: wire.m.0,
             randomize: wire.t,
         })
+    }
+}
+
+#[cfg(test)]
+mod cautious_tests {
+    use super::*;
+
+    #[test]
+    fn l1map_zero_sized_entries_do_not_divide_by_zero() {
+        assert!(matches!(
+            serde_json::from_str::<L1Map<(), ()>>("[]"),
+            Ok(L1Map::Ring(rows)) if rows.is_empty()
+        ));
+        assert!(matches!(
+            serde_json::from_str::<L1Map<(), ()>>("{}"),
+            Ok(L1Map::Ring(rows)) if rows.is_empty()
+        ));
+        assert!(matches!(
+            serde_json::from_str::<L1Map<(), ()>>("[[null,null]]"),
+            Ok(L1Map::Ring(rows)) if rows == [((), ())]
+        ));
     }
 }
