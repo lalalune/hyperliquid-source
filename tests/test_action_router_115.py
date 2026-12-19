@@ -145,5 +145,33 @@ class ActionRouterTests(unittest.TestCase):
                     self.assertEqual((Path(tmp) / name).read_bytes(), (committed / name).read_bytes(), name)
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_router_byte_helpers_exact(self):
+        class Va(int):
+            pass
+        img = ar.Image.__new__(ar.Image)
+        img.parts = [(0x1000, b"\x01\x02\x03\x04")]
+        img.patches = {}
+        self.assertEqual(img.byte(0x1001), 2)
+        self.assertEqual(img.read(0x1000, 3), b"\x01\x02\x03")
+        self.assertEqual(ar.payload_word(0), 0x1122334455667788)
+        self.assertEqual(ar.payload_at(8, 4), ar.payload_word(0) & 0xffffffff)
+        self.assertEqual(len(ar.handler_fill(0x2c11290)), 128)
+        for fn, args in ((img.byte, (True,)),
+                         (img.byte, (Va(0x1000),)),
+                         (img.read, (0x1000, True)),
+                         (img.read, (4096.0, 1)),
+                         (ar.payload_word, (True,)),
+                         (ar.payload_word, (Va(0),)),
+                         (ar.payload_at, (True, 4)),
+                         (ar.payload_at, (8, 4.0)),
+                         (ar.handler_fill, (True,)),
+                         (ar.handler_fill, (Va(0x2c11290),))):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fn(*args)
+        with self.assertRaisesRegex(ValueError, "exact"):
+            ar.Image(bytearray(b"\x7fELF"))
+
 if __name__ == '__main__':
     unittest.main()
