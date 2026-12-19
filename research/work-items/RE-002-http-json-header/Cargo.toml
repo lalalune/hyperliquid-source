@@ -1,0 +1,17 @@
+[workspace]
+[package]
+name="header_probe"
+version="0.0.0"
+edition="2021"
+publish=false
+license="MIT"
+
+[dependencies]
+http="=0.2.12"
+bytes="=1.11.1"
+itoa="=1.0.11"
+tikv-jemallocator="=0.6.0"
+
+[profile.release]
+lto="thin"
+overflow-checks=true
