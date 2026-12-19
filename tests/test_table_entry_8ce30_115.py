@@ -149,7 +149,13 @@ def main():
              "lying entry subclass refused"),
             ({"table_begin_0x988": [LyingToken("e0")],
               "table_end_0x990": ["x"]}, 0,
-             "lying entry token refused")):
+             "lying entry token refused"),
+            ({"table_begin_0x988": [1.0],
+              "table_end_0x990": ["x"]}, 0,
+             "float entry refused"),
+            ({"table_begin_0x988": [1 + 0j],
+              "table_end_0x990": ["x"]}, 0,
+             "complex entry refused")):
         try:
             table_entry(owner, index)
             check(name, False)
