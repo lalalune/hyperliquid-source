@@ -93,6 +93,13 @@ def selector_inversion_wrapper(index, selector, link=None, source=None):
     selector_obj = _wrap64(link + 0x40)
     rec1 = (_wrap64(f20), _wrap64(f28 - 8))
     rec2 = (_wrap64(f40), _wrap64(f48 - 8))
+    # The selector is the oracle callable the wrapper consults
+    # only on the nonzero arm: a non-callable crashed raw at
+    # the call, after the link/source reads. Refuse it here,
+    # at its read point; the zero-index fast path above still
+    # never reads it.
+    if not callable(selector):
+        raise ValueError("selector is not callable")
     result = _exact_int(
         selector(selector_obj, _signed32(index32), rec1, rec2),
         "selector result")
