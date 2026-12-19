@@ -1,0 +1,126 @@
+RE-005 #3907 · Alloy RLP decoding · static #115 comparison
+Initial registry c1313ffac96a03512bed4bfc45b00637b86548a8, Linux x86-64, Ubuntu 24.04 (WSL2)
+5.15.167.4-microsoft-standard-WSL2 x86_64
+Python 3.12.3
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a2118fb59be90870525502f887abd60987fcaac0fbecfdd9062c267c99d9bee4  src/node115-rlp-flag-pair/lib.rs
+d075d4d412435f2b2d88709dc6e337e0187d915e7a0aa06a41814bf008453083  research/work-items/RE-005-node115-rlp-flag-pair/predictions.tsv
+caa82a1a1f2261d0e0555631c0d8b2e6e5df25bd9d87777a8e07116a434ac9d4  research/work-items/RE-005-i3907-rlp-flag-pair-rebuild/Cargo.lock
+
+$ python3 -B -u research/work-items/RE-005-i3907-rlp-flag-pair-rebuild/verify.py --twice
+RE-005 #3907, Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+20 frozen rows and 196608 two-byte cases: values, errors and cursor agree
+
+running 1 test
+36 list cases passed across the four typed RLP readers
+test tests::list_framing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+20 frozen rows and 196608 two-byte cases: values, errors and cursor agree
+
+running 1 test
+36 list cases passed across the four typed RLP readers
+test tests::list_framing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Two clean builds agree
+0x298f160 new raw 692/706, 4 relocations, placed 706/706, unwind equal
+0x2987130 new raw 1151/1196, 12 relocations, placed 1196/1196, unwind equal
+0x29875e0 new raw 998/1046, 13 relocations, placed 1046/1046, unwind equal
+0x2987a00 new raw 1121/1166, 12 relocations, placed 1166/1166, unwind equal
+0x142f360 new raw 1801/1850, 15 relocations, placed 1850/1850, unwind equal
+0x2a00700 control raw 661/681, 5 relocations, placed 681/681, unwind equal
+0x2986c90 control raw 1144/1184, 11 relocations, placed 1184/1184, unwind equal
+0x4f01af0 control raw 701/715, 4 relocations, placed 715/715, unwind equal
+8909dded4eb897afd7c703437f3c1c1b2c9a57adf860e69f2319e7a457cd85ca placed.bin
+4ef3583b1f76887a50041ecea9c845ebb6230edcd681266b6c31636cf7c27ff9 records.json
+
+$ cargo +1.95.0 test --quiet --locked --offline --manifest-path src/node115-rlp-flag-pair/Cargo.toml
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+Direct calls and both successors of each result-tag check, on the authenticated file
+objdump -d -M intel --start-address=START --stop-address=END artifacts/node/115/hl-node
+Instruction rows only. ELF VA coordinates. Nearest-symbol annotations omitted.
+ 2986efd:	e8 5e 82 00 00       	call   298f160
+ 2986f02:	0f b6 8c 24 80 00 00 	movzx  ecx,BYTE PTR [rsp+0x80]
+ 2986f09:	00
+ 2986f0a:	4c 8b 7c 24 40       	mov    r15,QWORD PTR [rsp+0x40]
+ 2986f0f:	4c 8b 6c 24 48       	mov    r13,QWORD PTR [rsp+0x48]
+ 2986f14:	48 8b 6c 24 50       	mov    rbp,QWORD PTR [rsp+0x50]
+ 2986f19:	80 f9 02             	cmp    cl,0x2
+ 2986f1c:	0f 84 be 01 00 00    	je     29870e0
+ 2986f22:	48 8b 44 24 78       	mov    rax,QWORD PTR [rsp+0x78]
+ 29870e0:	48 8d bc 24 30 01 00 	lea    rdi,[rsp+0x130]
+ 29870e7:	00
+ 29870e8:	e8 33 98 06 00       	call   29f0920
+ 29870ed:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 298737d:	e8 de 7d 00 00       	call   298f160
+ 2987382:	0f b6 8c 24 80 00 00 	movzx  ecx,BYTE PTR [rsp+0x80]
+ 2987389:	00
+ 298738a:	4c 8b 7c 24 40       	mov    r15,QWORD PTR [rsp+0x40]
+ 298738f:	4c 8b 6c 24 48       	mov    r13,QWORD PTR [rsp+0x48]
+ 2987394:	48 8b 6c 24 50       	mov    rbp,QWORD PTR [rsp+0x50]
+ 2987399:	80 f9 02             	cmp    cl,0x2
+ 298739c:	0f 84 9f 01 00 00    	je     2987541
+ 29873a2:	48 8b 44 24 78       	mov    rax,QWORD PTR [rsp+0x78]
+ 2987541:	48 8d bc 24 98 01 00 	lea    rdi,[rsp+0x198]
+ 2987548:	00
+ 2987549:	e8 02 1d 9a ff       	call   2329250
+ 298754e:	48 8b 84 24 98 01 00 	mov    rax,QWORD PTR [rsp+0x198]
+ 2987555:	00
+ 29877f5:	e8 66 79 00 00       	call   298f160
+ 29877fa:	0f b6 94 24 b0 00 00 	movzx  edx,BYTE PTR [rsp+0xb0]
+ 2987801:	00
+ 2987802:	4c 8b 64 24 70       	mov    r12,QWORD PTR [rsp+0x70]
+ 2987807:	48 8b 6c 24 78       	mov    rbp,QWORD PTR [rsp+0x78]
+ 298780c:	48 8b 9c 24 80 00 00 	mov    rbx,QWORD PTR [rsp+0x80]
+ 2987813:	00
+ 2987814:	80 fa 02             	cmp    dl,0x2
+ 2987817:	0f 84 89 01 00 00    	je     29879a6
+ 298781d:	48 8b 84 24 a8 00 00 	mov    rax,QWORD PTR [rsp+0xa8]
+ 2987824:	00
+ 29879a6:	48 8d bc 24 40 01 00 	lea    rdi,[rsp+0x140]
+ 29879ad:	00
+ 29879ae:	e8 ad 8e 06 00       	call   29f0860
+ 29879b3:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 2987c3d:	e8 1e 75 00 00       	call   298f160
+ 2987c42:	0f b6 8c 24 80 00 00 	movzx  ecx,BYTE PTR [rsp+0x80]
+ 2987c49:	00
+ 2987c4a:	4c 8b 7c 24 40       	mov    r15,QWORD PTR [rsp+0x40]
+ 2987c4f:	4c 8b 6c 24 48       	mov    r13,QWORD PTR [rsp+0x48]
+ 2987c54:	48 8b 6c 24 50       	mov    rbp,QWORD PTR [rsp+0x50]
+ 2987c59:	80 f9 02             	cmp    cl,0x2
+ 2987c5c:	0f 84 91 01 00 00    	je     2987df3
+ 2987c62:	48 8b 44 24 78       	mov    rax,QWORD PTR [rsp+0x78]
+ 2987df3:	48 8d bc 24 78 01 00 	lea    rdi,[rsp+0x178]
+ 2987dfa:	00
+ 2987dfb:	e8 50 14 9a ff       	call   2329250
+ 2987e00:	48 8b 84 24 78 01 00 	mov    rax,QWORD PTR [rsp+0x178]
+ 2987e07:	00
+
+$ python3 -B tools/run_tests.py tests --only test_rlp_flag_pair_rebuild_115.py
+test_complete_bodies (test_rlp_flag_pair_rebuild_115.RlpPairRebuild.test_complete_bodies) ... ok
+test_literal_and_panic_location (test_rlp_flag_pair_rebuild_115.RlpPairRebuild.test_literal_and_panic_location) ... ok
+test_pair_edges (test_rlp_flag_pair_rebuild_115.RlpPairRebuild.test_pair_edges) ... ok
+test_registered_once_as_dependencies (test_rlp_flag_pair_rebuild_115.RlpPairRebuild.test_registered_once_as_dependencies) ... ok
+test_unwind_and_cleanup (test_rlp_flag_pair_rebuild_115.RlpPairRebuild.test_unwind_and_cleanup) ... ok
+Ran 5 tests in 78.374s
+OK
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+$ python3 -B tools/byte_window_overlaps.py
+exit 0, no overlaps
