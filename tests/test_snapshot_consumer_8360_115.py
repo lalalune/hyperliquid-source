@@ -176,6 +176,36 @@ class NativeWidthTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.build_map(snapshot(capacity=True), 2000000000)
 
+    def test_int_subclass_qword_refusal(self):
+        # An int subclass overriding __and__ must not make the
+        # qword mask return an unrelated value (12345 for 5).
+        class Evil(int):
+            def __and__(self, other):
+                return 12345
+
+        class Plain(int):
+            pass
+
+        for bad in (Evil(5), Plain(5)):
+            with self.assertRaises(ValueError):
+                subject.to_string_u64(bad)
+            with self.assertRaises(ValueError):
+                subject.u64_to_f64(bad)
+            with self.assertRaises(ValueError):
+                subject.elapsed_ns(bad, 0)
+            with self.assertRaises(ValueError):
+                subject.divide_by_1e6(bad)
+            with self.assertRaises(ValueError):
+                subject.build_map(snapshot(capacity=bad), 2000000000)
+            with self.assertRaises(ValueError):
+                subject.build_map(
+                    snapshot(counts=[bad] + [0] * 13), 2000000000)
+            with self.assertRaises(ValueError):
+                subject.build_map(
+                    snapshot(values=[bad] + [0] * 13), 2000000000)
+            with self.assertRaises(ValueError):
+                subject.build_map(snapshot(), bad)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)
