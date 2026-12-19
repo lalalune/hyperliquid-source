@@ -19,7 +19,7 @@ class RmpEnumReaders(unittest.TestCase):
     def test_replay_and_registry(self):
         run = subprocess.run([sys.executable, str(PACKET / "packet.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertIn("61 functions, 35006 bytes, 33078 raw-equal, from 31 compiled bodies", run.stdout)
+        self.assertIn("63 functions, 36311 bytes, 34315 raw-equal, from 33 compiled bodies", run.stdout)
         self.assertIn("negative controls rejected: 4/4", run.stdout)
         plan = json.loads((PACKET / "plan.json").read_text())
         records = json.loads((PACKET / "records.json").read_text())["records"]

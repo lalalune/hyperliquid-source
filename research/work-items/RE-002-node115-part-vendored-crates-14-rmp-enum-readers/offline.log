@@ -1,15 +1,18 @@
 $ python3 packet.py --rebuild DIR --write
-42751 functions compiled, 61 of 61 targets matched, missing: []
-61 functions, 35006 bytes, 33078 raw-equal, from 31 compiled bodies
-operands: 13 constants and jump tables equal, 530 recorded only
-callee sizes: 272 equal, 11 different
-negative controls rejected: 4/4
+Traceback (most recent call last):
+  File "/home/user/w/vendored-crates-p14/research/work-items/RE-002-node115-part-vendored-crates-14-rmp-enum-readers/packet.py", line 264, in <module>
+    main(Path(__file__).resolve().parent)
+  File "/home/user/w/vendored-crates-p14/research/work-items/RE-002-node115-part-vendored-crates-14-rmp-enum-readers/packet.py", line 235, in main
+    require(not directory.exists() or not any(directory.iterdir()), "the build directory must be new or empty")
+  File "/home/user/w/vendored-crates-p14/tools/byte_progress.py", line 11, in require
+    raise ValueError(message)
+ValueError: the build directory must be new or empty
 $ python3 packet.py
-61 functions, 35006 bytes, 33078 raw-equal, from 31 compiled bodies
-operands: 13 constants and jump tables equal, 530 recorded only
-callee sizes: 272 equal, 11 different
+63 functions, 36311 bytes, 34315 raw-equal, from 33 compiled bodies
+operands: 14 constants and jump tables equal, 548 recorded only
+callee sizes: 281 equal, 11 different
 negative controls rejected: 4/4
 $ python3 packet.py --rebuild DIR --plain
-42724 functions compiled, 0 of 61 targets matched, missing: ['0x2f34720', '0x2f34960', '0x2f34b90', '0x2f34de0', '0x2f35020', '0x2f35320', '0x2f35580', '0x2f35830', '0x2f359f0', '0x2f35c20', '0x2f35e60', '0x2f36150', '0x2f363b0', '0x2f36630', '0x2f36aa0', '0x2f36ce0', '0x2f36f30', '0x2f37180', '0x2f373b0', '0x2f37650', '0x2f37930', '0x2f37b80', '0x2f37dd0', '0x2f38100', '0x2f38360', '0x2f38590', '0x2f38840', '0x2f389f0', '0x2f38c40', '0x2f38e70', '0x2f390a0', '0x2f39500', '0x2f396c0', '0x2f398f0', '0x2f39b30', '0x2f39db0', '0x2f3a020', '0x2f3a210', '0x2f3a460', '0x2f3a620', '0x2f3a870', '0x2f3ad70', '0x2f3afc0', '0x2f3b210', '0x2f3b750', '0x2f3b900', '0x2f3bc00', '0x2f3bdc0', '0x2f3bf80', '0x2f3c470', '0x2f3c620', '0x2f3caa0', '0x2f3ccf0', '0x2f3cfa0', '0x2f3d1f0', '0x2f3d420', '0x2f3d6a0', '0x2f3d8d0', '0x2f3db20', '0x2f3dd80', '0x2f3e1b0']
+73943 functions compiled, 0 of 63 targets matched, missing: ['0x2f34720', '0x2f34960', '0x2f34b90', '0x2f34de0', '0x2f35020', '0x2f35320', '0x2f35580', '0x2f35830', '0x2f359f0', '0x2f35c20', '0x2f35e60', '0x2f36150', '0x2f363b0', '0x2f36630', '0x2f367f0', '0x2f36aa0', '0x2f36ce0', '0x2f36f30', '0x2f37180', '0x2f373b0', '0x2f37650', '0x2f37930', '0x2f37b80', '0x2f37dd0', '0x2f38100', '0x2f38360', '0x2f38590', '0x2f38840', '0x2f389f0', '0x2f38c40', '0x2f38e70', '0x2f390a0', '0x2f39500', '0x2f396c0', '0x2f398f0', '0x2f39b30', '0x2f39db0', '0x2f3a020', '0x2f3a210', '0x2f3a460', '0x2f3a620', '0x2f3a870', '0x2f3ad70', '0x2f3afc0', '0x2f3b210', '0x2f3b750', '0x2f3b900', '0x2f3bc00', '0x2f3bdc0', '0x2f3bf80', '0x2f3c470', '0x2f3c620', '0x2f3caa0', '0x2f3ccf0', '0x2f3cfa0', '0x2f3d1f0', '0x2f3d420', '0x2f3d6a0', '0x2f3d8d0', '0x2f3db20', '0x2f3dd80', '0x2f3df30', '0x2f3e1b0']
 compiled sizes, deserialize_enum: [404, 413, 419, 421, 455, 509, 513, 527, 534, 537, 539, 541, 548, 552, 554, 555, 564, 567, 578, 617, 635, 644, 651, 661, 718, 722, 725, 738, 779]
 compiled sizes, drop_in_place<io::Error>: [206]
