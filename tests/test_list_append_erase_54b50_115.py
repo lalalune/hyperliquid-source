@@ -169,3 +169,62 @@ def test_bool_size_refused_but_unread_on_null_erase():
     assert holder.sentinel.prev is holder.sentinel
     # A null slot is a no-op: the size field is never read.
     assert erase(holder, Slot()) == []
+
+
+def test_erase_refuses_unlinked_handle_without_mutating():
+    # A cell holding None / an unlinked node / the sentinel must
+    # refuse before the size decrement, leaving size and slot as
+    # they were; an int-subclass size is not a qword.
+    from tools.list_append_erase_54b50_115 import Cell, Node
+
+    class WideInt(int):
+        def __and__(self, other):
+            return 0
+
+    holder = Holder("v")
+    node = append(holder)
+    for bad_node in (None, Node("orphan"), holder.sentinel):
+        slot = Slot()
+        slot.cell = Cell(bad_node)
+        try:
+            erase(holder, slot)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("unlinked handle not refused")
+        assert holder.size == 1
+        assert slot.cell is not None
+        assert holder.values() == ["v"]
+    holder.check_links()
+    holder.size = WideInt(1)
+    try:
+        append(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("int-subclass size accepted")
+    assert holder.values() == ["v"]
+
+
+def test_erase_refuses_handle_into_another_holder():
+    # A node linked into a different holder is link-consistent, but
+    # erasing it through this holder must refuse before either
+    # holder's size or links change.
+    from tools.list_append_erase_54b50_115 import Cell
+    mine = Holder("mine")
+    append(mine)
+    other = Holder("other")
+    foreign = append(other)
+    slot = Slot()
+    slot.cell = Cell(foreign)
+    try:
+        erase(mine, slot)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("cross-holder handle not refused")
+    assert mine.size == 1 and mine.values() == ["mine"]
+    assert other.size == 1 and other.values() == ["other"]
+    assert slot.cell is not None and not foreign.freed
+    mine.check_links()
+    other.check_links()
