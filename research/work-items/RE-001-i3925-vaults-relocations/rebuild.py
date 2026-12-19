@@ -245,9 +245,15 @@ def load_original_vaults_window(w: dict) -> dict:
     cur = w
     while "prior_candidate" in cur and cur["evidence"].startswith((PACKET_REL + "/",) + LATER_PACKET_RELS):
         cur = cur["prior_candidate"]
-    # The later ser5 placement keeps only the three replaced fields.
-    if cur["evidence"].startswith("research/work-items/RE-001-i3925-vaults-ser5-relocations/"):
-        cur = {**cur, **cur["prior_candidate"]}
+    # The later ser5 placement keeps only the three replaced fields. A still later placement
+    # (RE-010-i3925-vaults-typed-tracker-rmp) re-sources a ser5 window but keeps the ser5 evidence
+    # and nests the whole ser5 record under prior_candidate, so unwrap every ser5 layer until the
+    # census record is reached.
+    while cur["evidence"].startswith("research/work-items/RE-001-i3925-vaults-ser5-relocations/"):
+        prior = cur.get("prior_candidate")
+        if not isinstance(prior, dict) or "evidence" not in prior:
+            break
+        cur = {**{k: v for k, v in cur.items() if k != "prior_candidate"}, **prior}
     return cur
 
 

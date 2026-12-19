@@ -55,6 +55,9 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 import byte_progress as bp  # noqa: E402
 from elf_index import sections  # noqa: E402
 
+sys.path.append(str(REPO_ROOT / "research/work-items/RE-001-node115-function-owners"))
+from moved import restore  # noqa: E402  (windows moved to other owners since this packet was built)
+
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 TARGET_SIZE = 105_896_032
@@ -403,7 +406,11 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
 
     registry = bp.load_registry(root, registry_path)
     pinned = registry["evidence_sha256"]
-    wins = registry["windows"]
+    # Later owner moves (abci -> action-wire for six vote visitors, abci -> abci/rust-core|rust-std
+    # dependency tags) are replayed with the owners this packet was built with. The delta keeps
+    # each window's live component and dependency tag.
+    live_by_id = {w["id"]: w for w in registry["windows"]}
+    wins = restore(registry["windows"])
 
     json_cache: dict[str, dict] = {}
     bin_cache: dict[str, bytes] = {}
@@ -949,13 +956,14 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         records.append(rec)
 
         prior = copy.deepcopy(w)
+        live = live_by_id[wid]
         upgraded = {
             "id": wid,
-            "component": "abci",
+            "component": live["component"],
             "target": "node115",
             "start": s,
             "end": e,
-            "label": w["label"],
+            "label": live["label"],
             "source_kind": w["source_kind"],
             "target_body_sha256": w["target_body_sha256"],
             "boundary_basis": w["boundary_basis"],
@@ -975,6 +983,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
             },
             "prior_candidate": prior,
         }
+        if live.get("dependency"):
+            upgraded["dependency"] = live["dependency"]
         delta_windows.append(upgraded)
 
     placed_raw = bytes(placed_buf)

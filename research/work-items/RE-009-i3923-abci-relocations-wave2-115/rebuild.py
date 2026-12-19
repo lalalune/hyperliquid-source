@@ -40,6 +40,19 @@ REATTRIBUTED_TO_FEES = {
     "node115-fp-i3923-abci-l1map-w2-293f620",
     "node115-fp-i3923-abci-l1map-w2-2830170",
 }
+# Disjoint foundation witnesses superseded by same-extent windows under new ids (commit 9ff58481e4,
+# RE-002-node115-io-error-pointer-drops replaced the unmatched hse2 rows). Only the target VA is used,
+# so the old id resolves to the replacement when start, end and target body are unchanged.
+SUPERSEDED_FOUNDATION_IDS = {
+    "node115-i3929-hse2-3024a70": (
+        "node115-io-error-pointer-drops-3024a70", 0x3024A70, 0x3024AB4,
+        "3b74b7003d5f267263aab4a8cee472ca25092cecae65ef991237e5d7487cae77",
+    ),
+    "node115-i3929-hse2-3024fd0": (
+        "node115-io-error-pointer-drops-3024fd0", 0x3024FD0, 0x3025014,
+        "078fe5949a310d9f6aae6305a3a938f64e7eced0fdd380c7ce900da27634709d",
+    ),
+}
 SPECS_PATH = PACKET_DIR / "specs.json"
 MANIFEST_PATH = PACKET_DIR / "MANIFEST.sha256"
 
@@ -274,6 +287,16 @@ def discover_prior_entries(
         if w.get("component") == "foundation":
             s = int(w["start"], 16) if isinstance(w["start"], str) else int(w["start"])
             foundation_by_id[str(w["id"])] = s
+    live_by_id = {str(w["id"]): w for w in windows}
+    for old_id, (new_id, start, end, body) in SUPERSEDED_FOUNDATION_IDS.items():
+        repl = live_by_id.get(new_id)
+        if old_id in foundation_by_id or repl is None or repl.get("component") != "foundation":
+            continue
+        check(
+            (repl["start"], repl["end"], repl["target_body_sha256"]) == (start, end, body),
+            f"superseded foundation witness changed: {old_id} -> {new_id}",
+        )
+        foundation_by_id[old_id] = start
 
     for w in windows:
         wid = str(w["id"])

@@ -15,6 +15,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import load_registry  # noqa: E402
+sys.path.append(str(ROOT / "research/work-items/RE-001-node115-function-owners"))
+from moved import restore  # noqa: E402  (windows moved to other owners since this packet was built)
 PEER = HERE.parent / "RE-002-node115-sysroot-peer-relocations/rebuild.py"
 ALGORITHM = "6bd0b733e96cab7c61f00d928e45947ab4f77e208642e4620ed752bd432e291d"
 if sha256(PEER.read_bytes()).hexdigest() != ALGORITHM:
@@ -166,15 +168,45 @@ def near_calls(plans, rows, peers, witnesses, frames):
     return local
 
 
-def build_delta(registered, previous, placed_sha, comparison_sha):
+LIBRARY_CORRECTIONS = ROOT / "research/work-items/RE-002-node115-library-owner-corrections/corrections.json"
+
+
+def restore_library_owners(windows):
+    """Undo the dependency (and label) retags of RE-002-node115-library-owner-corrections.
+
+    That packet (commit 25ff9c3218) moved windows such as the `serde_core` std-type visitors from
+    rust-core/rust-alloc/rust-std to vendored-crates after this packet was built, without a moved-windows.tsv row.
+    Only rows that changed the dependency alone are replayed, and only while the window still
+    carries the corrected dependency on the same extent; bytes, sources and relocations are untouched.
+    """
+    rows = {r["id"]: r for r in json.loads(LIBRARY_CORRECTIONS.read_text(encoding="utf-8")) if "component" not in r}
+    out = []
+    for w in windows:
+        r = rows.get(w["id"])
+        if (
+            r
+            and r["old_dependency"] != r["dependency"]
+            and w.get("dependency") == r["dependency"]
+            and (w["start"], w["end"]) == (int(r["start"]), int(r["end"]))
+        ):
+            w = {**w, "dependency": r["old_dependency"]}
+            if r.get("old_label"):
+                w["label"] = r["old_label"]
+        out.append(w)
+    return out
+
+
+def build_delta(registered, previous, placed_sha, comparison_sha, live=None):
     windows = []
     for idx, r in enumerate(registered):
         prior = previous[r["prior_index"]]
+        # Keep each window's live owner; prediction used the owners replayed in rebuild().
+        owner = (live or {}).get(r["start"], prior)
         entry = {
             "id": prior["id"],
-            "label": prior["label"],
-            "component": prior["component"],
-            "dependency": prior["dependency"],
+            "label": owner["label"],
+            "component": owner["component"],
+            "dependency": owner.get("dependency"),
             "target": prior["target"],
             "start": r["start"],
             "end": r["end"],
@@ -214,7 +246,10 @@ def build_delta(registered, previous, placed_sha, comparison_sha):
 def rebuild(registry_file):
     rel_reg = str(registry_file.resolve().relative_to(ROOT.resolve()))
     doc = load_registry(ROOT, rel_reg)
-    registry = {w["start"]: w for w in doc["windows"] if w["target"] == "node115"}
+    # Later owner moves and library-owner retags are replayed with the owners this packet was built with.
+    registry = {
+        w["start"]: w for w in restore_library_owners(restore(doc["windows"])) if w["target"] == "node115"
+    }
     # Replay the original witness partition even after the independent
     # deps-wave-serde placements supersede some of its compiler inputs.
     archive = "research/work-items/RE-002-node115-deps-wave-serde/previous.json"
@@ -223,7 +258,12 @@ def rebuild(registry_file):
         require(doc["evidence_sha256"][archive] == sha, "Serde input archive")
         for i, original in enumerate(json.loads(pinned(ROOT / archive, sha))):
             current = registry[original["start"]]
-            require(current.get("prior_candidate") == dict(path=archive, pointer=[i])
+            # Later link packets (e.g. RE-002-node115-json-option-visitors-link) wrap the deps-wave-serde
+            # placement and keep it whole under prior_candidate; follow those layers to the archive pointer.
+            layer = current
+            while isinstance(layer.get("prior_candidate"), dict) and "path" not in layer["prior_candidate"]:
+                layer = layer["prior_candidate"]
+            require(layer.get("prior_candidate") == dict(path=archive, pointer=[i])
                     and all(current[k] == original[k] for k in (
                         "id", "end", "target", "component", "dependency", "target_body_sha256")),
                     "Serde placement provenance")
@@ -319,7 +359,8 @@ def rebuild(registry_file):
         + lines(unchanged)
         + b"\n  ]\n}\n"
     )
-    delta = build_delta(registered, previous, digest(placed), digest(comparison_bytes))
+    live = {w["start"]: w for w in doc["windows"] if w["target"] == "node115"}
+    delta = build_delta(registered, previous, digest(placed), digest(comparison_bytes), live)
     return {
         "placed.bin": placed,
         "rejected.bin": rejected,

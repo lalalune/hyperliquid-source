@@ -27,6 +27,9 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 import byte_progress as bp  # noqa: E402
 from elf_index import sections  # noqa: E402
 
+sys.path.append(str(REPO_ROOT / "research/work-items/RE-001-node115-function-owners"))
+from moved import restore  # noqa: E402  (windows moved to other owners since this packet was built)
+
 import capstone  # noqa: E402
 
 TARGET_REL = "artifacts/node/115/hl-node"
@@ -212,7 +215,11 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
 
     registry = bp.load_registry(root, registry_path.resolve().relative_to(root.resolve()).as_posix())
     pinned = registry["evidence_sha256"]
-    wins = registry["windows"]
+    # Replay later owner moves (e.g. the risk -> exchange BoleRateCurve serializers, the exchange ->
+    # l1-shared AgentTracker serializers) with the owners this packet was built with; the delta keeps
+    # each window's live component, dependency tag and label.
+    live_by_id = {w["id"]: w for w in registry["windows"]}
+    wins = restore(registry["windows"])
 
     got_lo, got_hi = got["address"], got["address"] + got["size"]
     target_to_got: dict[int, list[int]] = {}
@@ -550,6 +557,12 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
 
         new_w = copy.deepcopy(w)
         new_w["prior_candidate"] = copy.deepcopy(w)
+        live = live_by_id[w["id"]]
+        new_w["component"] = live["component"]
+        new_w["label"] = live["label"]
+        new_w.pop("dependency", None)
+        if live.get("dependency"):
+            new_w["dependency"] = live["dependency"]
         new_w["evidence"] = f"{PACKET_REL}/comparison.json"
         new_w["source"] = {
             "path": f"{PACKET_REL}/placed.bin",
