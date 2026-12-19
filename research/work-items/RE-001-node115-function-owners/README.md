@@ -335,13 +335,22 @@ begin with the new one.
   loads one of those two slices; slices of the other vote types were not checked, so the other 219 keep the tag for now. Ids, extents,
   labels, sources and evidence are unchanged.
 
+- risk owner moves of commit ac898dd8d6 (issue #3916, 2026-12-19) are recorded here after the fact: the five `BoleRateCurve` serializers
+  `0x23cc620`, `0x23ccbc0`, `0x44942a0`, `0x537e6a0`, `0x537e7f0` went from risk to exchange and `BoleUserState::leg_shares` `0x3692f30` from
+  risk to l1-shared. That commit changed only the registry component and label prefix and did not append them to `moved-windows.tsv`, so
+  the risk and exchange relocation replays, which select their inputs by component, lost or gained these windows. The six rows restore the
+  owners those replays were built with. Ids, extents, sources and evidence are unchanged.
+- abci dependency tags of commit 25590b159b (issue #3923, 2026-12-19) are recorded the same way: eight abci windows that copy rust-core or
+  rust-std code (`0x24a7460`, `0x5615af0`, `0x5b16ef0`, `0x2930210`, `0x2930b30`, `0x3d95590`, `0x41c70d0`, `0x41d4490`) keep component abci
+  but gained a dependency tag, which removed them from the abci relocation replays.
+
 Three label-only `Chain` candidates were checked through their specialized `variant_seed` callees and relocated variant-name tables (issue #11362). Only `0x268fe60` is `Chain` and moves to constants. `0x23c1930` is `GovCategory` and stays in action-wire; `0x2690710` is `BoleOperation` and moves to exchange. The two mislabels are corrected. The shared 643-byte outer body is only a shape match and is not used as type evidence. See [RE-001-node115-chain-decoder-owners](../RE-001-node115-chain-decoder-owners/README.md).
 
 `moved-windows.tsv` lists every window this packet moved with its old component, dependency tag and label. Packets built before a move select their
 inputs by component. `moved.py` `restore()` gives them the registry as they saw it, so their replays still reproduce. These scripts and tests call it:
 `RE-001-i3925-vaults-relocations`, `RE-004-node115-assets-mapped-inventory`, `RE-006-i3915-orderbook-relocations-wave1`, `RE-007-i3916-risk-relocations`,
 `RE-007-node115-dex-registry-cgu-unwind-identity`, `RE-001-i3928-staking-relocations`, `RE-009-i3910-storage-relocations-wave4`,
-`RE-009-i3923-abci-relocations-wave2-115`, `RE-009-i3928-staking-relocations-wave2-115`, `RE-001-i3917-bridge-relocations-raw-equal`, `RE-006-i3915-orderbook-relocations-raw-equal`, `RE-007-node115-dex-registry-owned-inventory`,
+`RE-009-i3923-abci-relocations`, `RE-009-i3923-abci-relocations-wave2-115`, `RE-010-i3919-exchange-serialize-relocations`, `RE-010-i3919-exchange-remaining-relocations`, `RE-009-i3928-staking-relocations-wave2-115`, `RE-001-i3917-bridge-relocations-raw-equal`, `RE-006-i3915-orderbook-relocations-raw-equal`, `RE-007-node115-dex-registry-owned-inventory`,
 `RE-012-node115-node-runtime-expecting-placements`, and the tests of the alt state decoders, the exact-copy registration, the order-book FDE rebuild,
 the abci visitor placement and the node-runtime expecting placements. The staking identity batch 17 test now expects exchange for its one moved window.
 
