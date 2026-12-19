@@ -50,7 +50,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 39 of 102 | **38%** |
 | Node code matched | 19.8 of 24.6 MB | **81%** |
-| All code matched, including libraries | 68.6 of 83.7 MB | 82% |
+| All code matched, including libraries | 68.7 of 83.7 MB | 82% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
 | Delivery requirements met | 3 of 9 | 33% |
@@ -66,7 +66,7 @@ masking linked addresses. Another 10.2 MB is not yet assigned to a module or a m
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 45 of 45 | 37 KB |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **99%** | 192 of 193 | 102 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **87%** | 4,153 of 4,411 | 4,641 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **86%** | 6,104 of 6,643 | 5,318 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **86%** | 6,104 of 6,642 | 5,314 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **86%** | 819 of 861 | 827 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **85%** | 416 of 441 | 467 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 732 of 763 | 1,128 KB |
@@ -83,7 +83,7 @@ masking linked addresses. Another 10.2 MB is not yet assigned to a module or a m
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **70%** | 1,282 of 1,427 | 1,988 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **65%** | 156 of 173 | 278 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **52%** | 551 of 647 | 477 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **48%** | 882 of 1,198 | 2,602 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **48%** | 883 of 1,200 | 2,607 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **46%** | 699 of 788 | 623 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **33%** | 774 of 1,022 | 1,330 KB |
 
