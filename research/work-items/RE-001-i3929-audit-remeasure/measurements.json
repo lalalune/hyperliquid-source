@@ -1,0 +1,208 @@
+{
+ "divergences_from_issue": {
+  "data_compared_bytes": {
+   "issue": 0,
+   "now": 6542661
+  },
+  "data_windows": {
+   "issue": 0,
+   "now": 16461
+  },
+  "extent_mismatch_windows": {
+   "issue": 14,
+   "now": 51
+  },
+  "first_party_compared_bytes": {
+   "issue": 12970907,
+   "now": 19396318
+  },
+  "first_party_raw_equal_bytes": {
+   "issue": 12271390,
+   "now": 18295395
+  },
+  "first_party_windows": {
+   "issue": 16997,
+   "now": 22976
+  },
+  "text_compared_bytes": {
+   "issue": 55178039,
+   "now": 68439430
+  },
+  "text_raw_equal_bytes": {
+   "issue": 53154109,
+   "now": 65583422
+  }
+ },
+ "figures": {
+  "data_compared_bytes": 6542661,
+  "data_raw_equal_bytes": 6542661,
+  "data_sections": {
+   ".data.rel.ro": {
+    "compared_bytes": 3856,
+    "section_bytes": 964136,
+    "windows": 80
+   },
+   ".rodata": {
+    "compared_bytes": 6538805,
+    "section_bytes": 7792192,
+    "windows": 16381
+   }
+  },
+  "data_windows": 16461,
+  "extent_mismatch_windows": 51,
+  "extent_mismatches_by_component": {
+   "abci": 3,
+   "action-wire": 1,
+   "assets": 1,
+   "fees": 8,
+   "foundation": 6,
+   "node-runtime": 2,
+   "risk": 20,
+   "staking": 5,
+   "transport": 5
+  },
+  "extent_mismatches_not_named_in_issue": 41,
+  "first_party_compared_bytes": 19396318,
+  "first_party_raw_equal_bytes": 18295395,
+  "first_party_windows": 22976,
+  "first_party_windows_by_component": {
+   "abci": 2169,
+   "action-dispatch": 663,
+   "action-wire": 4128,
+   "assets": 806,
+   "bridge": 338,
+   "consensus": 693,
+   "constants": 45,
+   "dex-registry": 641,
+   "evm": 535,
+   "evm-rpc": 154,
+   "exchange": 781,
+   "fees": 413,
+   "foundation": 6042,
+   "info-api": 548,
+   "l1-shared": 553,
+   "node-runtime": 761,
+   "orderbook": 1273,
+   "risk": 878,
+   "serialization": 192,
+   "staking": 728,
+   "storage": 128,
+   "transport": 247,
+   "vaults": 260
+  },
+  "gates": {
+   "behavior": 23,
+   "built": 23,
+   "identity": 1,
+   "mapped": 23
+  },
+  "gates_total": 92,
+  "gates_true": 70,
+  "issue_named_mismatches": [
+   {
+    "start": "0x2a64130",
+    "state": "extent-mismatch",
+    "window_ids": []
+   },
+   {
+    "start": "0x2b905a0",
+    "state": "extent-mismatch",
+    "window_ids": []
+   },
+   {
+    "start": "0x5ab2680",
+    "state": "extent-mismatch",
+    "window_ids": []
+   },
+   {
+    "start": "0x5ab2e60",
+    "state": "extent-mismatch",
+    "window_ids": []
+   },
+   {
+    "start": "0x5ab5be0",
+    "state": "raw-equal window",
+    "window_ids": [
+     "node115-fp-chunk-write-5ab5be0"
+    ]
+   },
+   {
+    "start": "0x5ab4390",
+    "state": "extent-mismatch",
+    "window_ids": []
+   },
+   {
+    "start": "0x2b788e0",
+    "state": "extent-mismatch",
+    "window_ids": []
+   },
+   {
+    "start": "0x2b7a290",
+    "state": "raw-equal window",
+    "window_ids": [
+     "node115-fp-greeting-write-2b7a290"
+    ]
+   },
+   {
+    "start": "0x4772530",
+    "state": "extent-mismatch",
+    "window_ids": []
+   },
+   {
+    "start": "0x24e5d00",
+    "state": "extent-mismatch",
+    "window_ids": []
+   },
+   {
+    "start": "0x29f9d30",
+    "state": "extent-mismatch",
+    "window_ids": []
+   },
+   {
+    "start": "0x2951bf0",
+    "state": "extent-mismatch",
+    "window_ids": []
+   },
+   {
+    "start": "0x2a15d80",
+    "state": "relocation-qualified window",
+    "window_ids": [
+     "node115-dcopy-2a15d80"
+    ]
+   },
+   {
+    "start": "0x2a17750",
+    "state": "relocation-qualified window",
+    "window_ids": [
+     "node115-dcopy-2a17750"
+    ]
+   }
+  ],
+  "non_text_file_bytes": 22176096,
+  "text_bytes": 83719936,
+  "text_compared_bytes": 68439430,
+  "text_raw_equal_bytes": 65583422,
+  "text_raw_equal_windows": 69852,
+  "text_windows": 126821,
+  "unwind_starts_compared": 126802,
+  "unwind_starts_indexed": 135313
+ },
+ "inputs": {
+  "research/catalogue/byte-coverage.json": "942c009d8f997787f6ece0a6b31ea0b29c2438d939eac98e687ddc9802a4d02d",
+  "research/progress.json": "db14b2cadfbb618777c23e73a1926822ab877ff1fac667832ee61a4175e8cac0"
+ },
+ "registry_drift": {
+  "catalogued_not_registry": 23,
+  "registry_not_catalogued": 159,
+  "registry_not_catalogued_text_extent_bytes": 107983
+ },
+ "target": {
+  "file_bytes": 105896032,
+  "section_bytes": {
+   ".data.rel.ro": 964136,
+   ".rodata": 7792192
+  },
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "text_bytes": 83719936
+ }
+}
