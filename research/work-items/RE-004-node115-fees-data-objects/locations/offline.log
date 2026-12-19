@@ -1,0 +1,14 @@
+$ python3 -B research/work-items/RE-004-node115-fees-data-objects/locations/build_compare.py
+{"tag": "fees-locations-exact", "objects": 20, "paired_compiled_functions": 373, "node_functions": 2153, "node_functions_with_data": {"equal": 353, "callee": 59, "open": 6, "different": 519}, "bytes": {"callee .data.rel.ro": 2880, "equal .data": 2440, "equal .data.rel.ro": 4808, "equal .rodata": 16853, "open .rodata": 112}}
+{"tag": "fees-locations-shifted", "objects": 20, "paired_compiled_functions": 373, "node_functions": 2153, "node_functions_with_data": {"equal": 352, "callee": 59, "open": 6, "different": 520}, "bytes": {"callee .data.rel.ro": 2880, "equal .data": 2440, "equal .data.rel.ro": 4784, "equal .rodata": 16853, "open .rodata": 112}}
+exact column 57 0x6468b98 equal 0x36e1b10 equal
+shifted column 58 0x6468b98 not reached by a paired function 0x36e1b10 different
+
+$ python3 -B research/work-items/RE-004-node115-fees-data-objects/locations/check.py
+Location 0x6468b98 = l1/src/fees/fees.rs:259:57, referenced by 0x36e1b10+0x5a; equal at column 57, not paired at column 58 (control)
+OK
+
+$ python3 tools/run_tests.py --only tests/test_fees_locations_115.py
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
