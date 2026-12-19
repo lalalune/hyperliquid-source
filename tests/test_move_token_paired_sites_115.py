@@ -82,5 +82,51 @@ class MoveTokenPairedSitesTests(unittest.TestCase):
         self._rejects(self._patch(0x55886ac + 1, b'\x72'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(packet.render({'b': 1, 'a': 2}), b'{\n  "a": 2,\n  "b": 1\n}\n')
+        self.assertEqual(packet._last(b'abcabc', b'bc'), 4)
+        self.assertEqual(packet._last(b'abcabc', b'bc', 3), 1)
+        self.assertEqual(packet._rcx_plus58_load(b'\x90\x48\x8b\x49\x58\x90'), 1)
+        self.assertEqual(packet._mov_to(b'\x48\x89\xd8', 0, 3), (0, 'rbx'))
+        for fn, args in ((packet._last, (Blob(b'abcabc'), b'bc')),
+                         (packet._last, (b'abcabc', Blob(b'bc'))),
+                         (packet._last, (b'abcabc', b'bc', Va(3))),
+                         (packet._rcx_plus58_load, (Blob(b'\x90\x48\x8b\x49\x58\x90'),)),
+                         (packet._rcx_plus58_load, (bytearray(b'\x90\x48\x8b\x49\x58\x90'),)),
+                         (packet._mov_to, (Blob(b'\x48\x89\xd8'), 0, 3)),
+                         (packet._mov_to, (b'\x48\x89\xd8', Va(0), 3)),
+                         (packet._mov_to, (b'\x48\x89\xd8', 0, Va(3))),
+                         (packet._index_reg, (Blob(b''), 0xc0)),
+                         (packet._index_reg, (b'', Va(0xc0))),
+                         (packet._copies, (Blob(b''), 0xc0, 'rax', 'rbx')),
+                         (packet._copies, (b'', Va(0xc0), 'rax', 'rbx')),
+                         (packet._copies, (b'', 0xc0, Text('rax'), 'rbx')),
+                         (packet._copies, (b'', 0xc0, 'rax', Text('rbx'))),
+                         (packet.classify, (Blob(b''), 0x60)),
+                         (packet.classify, (b'', Va(0x60))),
+                         (packet.bind, (Blob(b''), [])),
+                         (packet.bind, (b'', Keys([]))),
+                         (packet.render, (Map(),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
