@@ -115,7 +115,9 @@ impl ExecutionProjection<'_> {
         let mut by_signer = L1Map::new();
         for (key, &signer) in &self.home.signers {
             if selected.contains(&signer) {
-                let ip = source.ip_by_key[key];
+                let Some(&ip) = source.ip_by_key.get(key) else {
+                    continue;
+                };
                 by_signer.insert(signer, PeerRules::translate(pairs, ip, local_main));
             }
         }
