@@ -397,8 +397,21 @@ where
     let add_secs = total_nanos / 1_000_000_000;
     let add_nanos = total_nanos % 1_000_000_000;
 
+    const SECOND: u32 = 1_000_000_000;
     let start = follower.lockup_start;
-    let nanos_sum = u64::from(start.nanos) + add_nanos;
+    let mut start_nanos = start.nanos;
+    if start_nanos >= SECOND {
+        if u64::from(start_nanos) + total_nanos < 2_000_000_000 {
+            return NaiveTimestamp {
+                date_raw: start.date_raw,
+                secs: start.secs,
+                nanos: start_nanos + total_nanos as u32,
+            };
+        }
+        start_nanos -= SECOND;
+    }
+
+    let nanos_sum = u64::from(start_nanos) + add_nanos;
     let carry_sec = nanos_sum / 1_000_000_000;
     let out_nanos = (nanos_sum % 1_000_000_000) as u32;
 
