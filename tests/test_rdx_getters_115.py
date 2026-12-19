@@ -144,6 +144,40 @@ def test_bool_and_float_fields_refuse():
     assert m.getter_e("x", out, {"count": 0, "ptr": True}) == 1
     assert out == [0]
 
+
+def test_container_shapes():
+    # A dict ``out`` takes the store at key 0 and a dict subclass
+    # can lie about the slot a leaf loads; neither is the plain
+    # dict / one-element list shape documented above. A malformed
+    # out refuses before the refresh callee runs.
+    class LyingDict(dict):
+        pass
+    calls = []
+    for fn in (lambda: m.getter_c("x", {0: None},
+                                  {"slot68": {"field_e0": 7}}),
+               lambda: m.leaf550(LyingDict(
+                   slot68={"field_e0": 7})),
+               lambda: m.leaf550({"slot68": LyingDict(field_e0=7)}),
+               lambda: m.getter_d("x", {0: None},
+                                  {"head_first": None},
+                                  calls.append),
+               lambda: m.leaf560({"head_first": LyingDict(payload=1)},
+                                 calls.append),
+               lambda: m.getter_e("x", [None],
+                                  LyingDict(count=1, ptr=2)),
+               lambda: m.getter_f("x", (None,), 1),
+               lambda: m.leaf560({"head_first": None}, None)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("container shape not refused")
+    assert calls == []
+    out = [None]
+    assert m.getter_c("x", out, {"slot68": {"field_e0": 7}}) == 1
+    assert out == [7]
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
