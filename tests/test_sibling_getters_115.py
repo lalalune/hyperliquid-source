@@ -75,6 +75,22 @@ def test_non_terminating_chain_raises():
         raise AssertionError("cyclic chain did not raise")
 
 
+def test_missing_node_refuses_instead_of_key_error():
+    # A link naming no stored node never reaches the header:
+    # it refuses with ValueError like the null and cyclic
+    # walks, not a raw KeyError.
+    for header, nodes in (
+            ({"first": "ghost"}, {}),
+            ({"first": "n0"},
+             {"n0": {"payload": 1, "next": "ghost"}})):
+        try:
+            list_sum(header, nodes, lambda p: p)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("missing node did not refuse")
+
+
 def test_field_load_returns_plus_0x18_qword():
     assert field_load({"field_0x18": 0x123456789ABCDEF0}) == 0x123456789ABCDEF0
     assert field_load({"field_0x18": MASK64 + 5}) == 4
@@ -225,6 +241,7 @@ TESTS = [
     test_list_sum_wraps_64_bit,
     test_per_element_return_added_not_payload,
     test_non_terminating_chain_raises,
+    test_missing_node_refuses_instead_of_key_error,
     test_field_load_returns_plus_0x18_qword,
     test_list_sum_getter_adds_base_and_returns_one,
     test_list_sum_getter_empty_list_stores_base_only,

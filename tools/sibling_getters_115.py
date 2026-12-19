@@ -83,6 +83,11 @@ def list_sum(header, nodes, per_element):
     while node != HEADER:
         if node is None or steps > len(nodes):
             raise ValueError("list walk never reaches its header")
+        # A link naming no stored node is a walk that never
+        # reaches its header: refuse it like the null and
+        # overlong walks instead of crashing raw with KeyError.
+        if node not in nodes:
+            raise ValueError("list walk never reaches its header")
         entry = _exact_dict(nodes[node], "node entry")
         if not callable(per_element):
             raise ValueError("per_element must be callable")
