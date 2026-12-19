@@ -165,8 +165,8 @@ pub fn settle_fill_fee(
     if side_kind == 2 {
         return Ok(false);
     }
-    ledger.extra_credit(user, token_key, extra_credit_amount, sink);
     let scaled = rec.scale_x100()?;
+    ledger.extra_credit(user, token_key, extra_credit_amount, sink);
     ledger.distribute(user, token_key, &scaled, sink);
     Ok(true)
 }
