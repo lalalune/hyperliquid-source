@@ -30,6 +30,8 @@ one flag changes and only one value reproduces #115 bytes:
 | `opt-level` | 3 | [zmij opt/overflow matrix](../research/work-items/RE-001-i11391-r6w12-opt-overflow-matrix/README.md) |
 | `overflow-checks` | on | same matrix |
 | `lto` | thin | [LTO mode pair](../research/work-items/RE-002-i11391-lto-mode-pair/README.md) |
+| `debug-assertions` | off | [profile flag pairs](../research/work-items/RE-002-i11391-profile-flag-pairs/README.md) |
+| `panic` | `unwind` | same pairs |
 | `force-frame-pointers` | no | [frame-pointer control](../research/work-items/RE-002-node115-frame-pointer-control/README.md) |
 | `target-cpu` / features | x86-64 baseline; SIMD only in runtime-dispatched kernels | [CPU-feature census](../research/work-items/RE-002-i11391-cpu-feature-census/README.md) |
 | `strip` | `symbols`, by the linker (not GNU strip, llvm-strip or rust-objcopy afterwards) | [link layout test](../research/work-items/RE-002-i11391-link-layout/README.md) |

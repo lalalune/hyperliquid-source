@@ -233,15 +233,17 @@
       "field": "profile.panic_strategy",
       "status": "inferred",
       "value": "unwind",
-      "reasoning": ".gcc_except_table is 2,900,276 bytes and Rust cleanup landing pads are present. panic=abort emits no Rust landing pads.",
-      "would_resolve": "not stored in the ELF, so a matched rebuild is the remaining test"
+      "reasoning": ".gcc_except_table is 2,900,276 bytes and 52,682 FDEs carry an LSDA. A one-setting pair (RE-002-i11391-profile-flag-pairs) reproduces 229 of 250 records with panic=unwind and 10 with panic=abort; the 14 FDEs only a variant matches have no LSDA, and the abort build's panic_abort/src/lib.rs:28:5 Location is absent from #115",
+      "would_resolve": "per-package overrides are not tested; the original build configuration",
+      "evidence": "research/work-items/RE-002-i11391-profile-flag-pairs/pairs.json"
     },
     {
       "field": "profile.debug_assertions",
       "status": "inferred",
       "value": "off",
-      "reasoning": "the std debug-assertion precondition message is absent, which is what a release-like profile produces",
-      "would_resolve": "a matched rebuild; the absence alone is weak evidence because an unused checked API also omits the message"
+      "reasoning": "the std debug-assertion precondition message is absent. A one-setting pair (RE-002-i11391-profile-flag-pairs: requests harness, thin LTO, 16 units) reproduces 229 of 250 records with debug-assertions off and 14 with it on; the on build adds 49 standard-library panic Locations (btree node.rs, raw_vec, str validations, ...) and none occurs in #115, while all 163 of the off build occur in #115",
+      "would_resolve": "per-package overrides are not tested; the original build configuration",
+      "evidence": "research/work-items/RE-002-i11391-profile-flag-pairs/pairs.json"
     },
     {
       "field": "profile.opt_level",
