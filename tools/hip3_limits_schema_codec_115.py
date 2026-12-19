@@ -51,10 +51,14 @@ class Reject(Exception):
 
 
 def u64(x):
+    if type(x) is not int:
+        raise ValueError('u64 requires exact int operand')
     return x & MASK
 
 
 def sx(value, bits):
+    if type(value) is not int or type(bits) is not int:
+        raise ValueError('sx requires exact int value and bits')
     value &= (1 << bits) - 1
     return value - (1 << bits) if value >> (bits - 1) else value
 
@@ -783,6 +787,8 @@ def recon_serialize(copy, flag, tags, cap, length, fail_at, variant=None):
 
 # Deliberately wrong reconstructions (negative controls).
 def _swap_first_two(fields):
+    if type(fields) is not tuple:
+        raise ValueError('_swap_first_two requires exact tuple fields')
     return fields[2:4] + fields[0:2] + fields[4:]
 
 
@@ -820,6 +826,8 @@ def tag_cases(copy):
 
 
 def fmt_tags(tags):
+    if type(tags) is not dict:
+        raise ValueError('fmt_tags requires exact dict tags')
     return ','.join('+0x%x=%d' % kv for kv in sorted(tags.items())) or '-'
 
 
@@ -847,10 +855,14 @@ def run_serializer(image, copy, stubs, flag, tags, cap, length):
 
 
 def counted_calls(log):
+    if type(log) is not list:
+        raise ValueError('counted_calls requires exact list log')
     return sum(1 for e in log if e[0] == 'call' and KINDS[e[1]] != 'hex')
 
 
 def fmt_log(log):
+    if type(log) is not list:
+        raise ValueError('fmt_log requires exact list log')
     parts = []
     for e in log:
         if e[0] == 'grow':
@@ -895,6 +907,8 @@ def literal_rows(image, copy, body):
 
 
 def build(data):
+    if type(data) is not bytes:
+        raise ValueError('build requires exact bytes data')
     if hashlib.sha256(data).hexdigest() != SHA115:
         raise Reject('input is not node #115')
     image = Image(data)
@@ -1030,6 +1044,8 @@ def build(data):
 
 
 def tsv(header, rows):
+    if type(header) not in (list, tuple) or type(rows) is not list:
+        raise ValueError('tsv requires exact list/tuple header and list rows')
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(x) for x in r) + '\n' for r in rows)
 
 
