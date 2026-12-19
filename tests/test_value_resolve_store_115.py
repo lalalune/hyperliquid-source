@@ -270,6 +270,42 @@ def test_short_or_non_bytearray_out_refused_before_resolving():
     assert not stored and short == bytearray(b"\xaa\xaa")
 
 
+def test_pinned_widths_and_exact_hash_slices():
+    import value_resolve_store_115 as subject
+    # The width table is pinned: rewriting it must not turn a
+    # width-1 store into a full-qword store.
+    try:
+        subject.WIDTH_BYTES[1] = 8
+        raise AssertionError("WIDTH_BYTES mutation accepted")
+    except TypeError:
+        pass
+    out = fresh_out()
+    stored, _ = resolve_and_store(1, out, value=0x1122334455667788)
+    assert stored and out[1] == 0xAA
+    # Hash slices are raw byte buffers, validated before the first
+    # hash call: a str/list/subclass spelling refuses with no call.
+    class EvilBytes(bytes):
+        def __bytes__(self):
+            return b"EVIL"
+    for first, second in (("abc", b"x"), (b"x", [1, 2]),
+                          (EvilBytes(b"abc"), b"x"), (b"x", 3)):
+        calls = []
+        try:
+            resolve_and_store(8, fresh_out(), first=first, second=second,
+                              hash_fn=lambda d, s: 0, calls=calls)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad hash slice accepted: %r" % (first,))
+        assert calls == []
+    # A bytearray slice is read as its bytes.
+    seen = []
+    resolve_and_store(8, fresh_out(), first=bytearray(b"ab"),
+                      second=memoryview(b"cd"),
+                      hash_fn=lambda d, s: seen.append(d) or 0)
+    assert seen[:2] == [b"ab", b"cd"]
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
