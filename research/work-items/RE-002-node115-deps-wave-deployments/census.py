@@ -25,7 +25,7 @@ MIN_LITERAL = 36
 helper = runpy.run_path(str(HERE.parent / "RE-002-i3929-serde-content-visitor-census/census.py"))
 OWNERS = {"serde": "1.0.229", "serde_core": "1.0.229", "rmp-serde": "1.3.0", "serde_json": "1.0.157", "alloc": "1.95.0"}
 # Codegen units of the probe and every crate in it.
-BUILDS = ("u16", "u8")
+BUILDS = ("u16", "u8", "u2")
 
 
 def digest(data):
