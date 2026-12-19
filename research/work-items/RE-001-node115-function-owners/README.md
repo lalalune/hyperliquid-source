@@ -349,6 +349,11 @@ begin with the new one.
   The same review appended 22 earlier risk moves that had changed only the registry: 9 RateCurve windows of commit 14e380ca00
   (to exchange) and 13 borrowLend visitors of commit 3d7e41b8b5 (10 BoleOperation to exchange, 3 BoleAction field visitors to
   action-wire). Without these rows the RE-007-i3916-risk-relocations replay lost the BoleOperation bodies.
+  Six more the same day go from risk to exchange because the #115 body loads its own type name: the TemplateRole variant
+  visitors `0x25d3a80`, `0x44647c0`, `0x54797f0` (a relocated slot to "StandaloneOutcome", "Question", "QuestionOutcome"; their labels drop
+  the `risk risk` prefix) and the newtype deserializers of Outcome `0x3c04a00`, SettledOutcome `0x3c05340` and Question `0x3c0bf40`
+  (a lea of the name). check_loads() in risk_moves.py prints each load. The other risk windows labelled Question, QuestionSpec,
+  OutcomeSpec, OutcomeTracker or SettledOutcomeHistory load only shared short-key pools or jump tables, so they stay with risk as leads.
 - abci dependency tags of commit 25590b159b (issue #3923, 2026-12-19) are recorded the same way: eight abci windows that copy rust-core or
   rust-std code (`0x24a7460`, `0x5615af0`, `0x5b16ef0`, `0x2930210`, `0x2930b30`, `0x3d95590`, `0x41c70d0`, `0x41d4490`) keep component abci
   but gained a dependency tag, which removed them from the abci relocation replays.
