@@ -38,11 +38,14 @@ class Re009ExchangeRmpWriterPacketTest(unittest.TestCase):
         self.assertEqual(result["fixtures"], 12)
         self.assertEqual(result["not_run"], 12)
         self.assertFalse(result["execution_authorized"])
-        self.assertEqual(result["evidence_files_checked"], 13)
-        self.assertEqual(result["byte_window_files_checked"], 363)
+        self.assertEqual(result["evidence_files_checked"], 11)
+        self.assertEqual(result["snapshot_evidence_files"], 2)
+        self.assertEqual(result["byte_window_files_checked"],
+                         1 + len(list((REPO_ROOT / "research/byte-windows").glob("*.json"))))
         self.assertEqual(result["registry_overlaps"], 0)
-        self.assertEqual(result["artifact_kind"], "git_lfs_pointer")
-        self.assertFalse(result["artifact_available"])
+        # An LFS pointer where LFS was not fetched; the authenticated target ELF where it was (CI).
+        self.assertIn(result["artifact_kind"], ("git_lfs_pointer", "elf"))
+        self.assertEqual(result["artifact_available"], result["artifact_kind"] == "elf")
 
     def test_standalone_copy_verifies(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -198,6 +201,42 @@ class Re009ExchangeRmpWriterPacketTest(unittest.TestCase):
             observed = verify.inspect_artifact(good_pointer)
             self.assertEqual(observed["kind"], "git_lfs_pointer")
             self.assertFalse(observed["available"])
+
+    def test_live_progress_row_naming_the_fde_rejected(self) -> None:
+        census = json.loads((PACKET / "census.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / "docs/PROGRESS.md").write_text(
+                "| [RE-009-x](x) | covers 0x3c13960 |\n", encoding="utf-8")
+            with self.assertRaisesRegex(verify.VerificationError, "rows_0x3c13960; the boundary gap"):
+                verify.verify_progress(root, census, None)
+            (root / "docs/PROGRESS.md").write_text("| [RE-009-x](x) | other |\n", encoding="utf-8")
+            verify.verify_progress(root, census, None)
+
+    def test_progress_snapshot_is_pinned_to_the_census_commit(self) -> None:
+        census = json.loads((PACKET / "census.json").read_text(encoding="utf-8"))
+        # Shallow clone: no history, the snapshot digest cannot be re-read and is not compared.
+        original = verify.snapshot_blob
+        verify.snapshot_blob = lambda *args: None
+        try:
+            result = verify.verify_repo_evidence(REPO_ROOT, census)
+        finally:
+            verify.snapshot_blob = original
+        self.assertEqual(result["snapshot_evidence_verified"], 0)
+        # With history, a different committed blob is rejected.
+        verify.snapshot_blob = lambda *args: b"other bytes\n"
+        try:
+            with self.assertRaisesRegex(verify.VerificationError, "snapshot evidence hash mismatch"):
+                verify.verify_repo_evidence(REPO_ROOT, census)
+        finally:
+            verify.snapshot_blob = original
+        # A snapshot entry must name the census commit.
+        for item in census["evidence_files"]:
+            if item["path"] == "docs/PROGRESS.md":
+                item["snapshot_commit"] = "0" * 40
+        with self.assertRaisesRegex(verify.VerificationError, "must name the census commit"):
+            verify.verify_repo_evidence(REPO_ROOT, census)
 
 
 if __name__ == "__main__":

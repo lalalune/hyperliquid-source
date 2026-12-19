@@ -157,7 +157,7 @@ class BinaryControls(unittest.TestCase):
                     evidence.checked_body(changed, digest)
 
     def test_changed_context_is_rejected(self):
-        section = {'name': '.text', 'type': 1, 'flags': 4, 'address': 0,
+        section = {'name': '.text', 'type': 1, 'flags': 4, 'address': 0x1000,
                    'offset': 0, 'size': 4}
         spec = (('test', 0x1000, '01020304'),)
         self.assertEqual(len(evidence.check_context(bytes.fromhex('01020304'), [section], spec)), 1)

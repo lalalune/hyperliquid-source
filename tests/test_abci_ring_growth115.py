@@ -44,14 +44,13 @@ class ByteEvidenceTests(unittest.TestCase):
     def test_each_selected_window_is_anchored_and_detects_corruption(self):
         for label, scope, va, expected in growth.WINDOWS:
             with self.subTest(label=label, scope=scope):
-                actual = growth.read_va(self.data, self.secs, va, len(expected) // 2)
+                actual = bytes(growth.read_va(self.data, self.secs, va, len(expected) // 2))
                 growth.check_window(actual, expected)
-                bad = bytearray(actual)
-                for index in range(len(bad)):
+                for index in range(len(actual)):
+                    bad = bytearray(actual)
                     bad[index] ^= 1
-                    with self.assertRaises(ValueError):
-                        growth.check_window(bad, expected)
-                    bad[index] ^= 1
+                    with self.assertRaisesRegex(ValueError, 'selected instruction bytes changed'):
+                        growth.check_window(bytes(bad), expected)
 
     def test_every_selected_transfer_and_corrupt_opcode(self):
         lengths = {'call_slot': 6, 'jmp_slot': 6, 'call': 5, 'jbe8': 2,

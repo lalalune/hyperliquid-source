@@ -154,6 +154,25 @@ def classify(t, kind, dest, relaxed):
     return "pc32: " + sec
 
 
+V0_CRATE = re.compile(r"C(?:s[0-9A-Za-z]*_)?(\d+)([0-9A-Za-z_]+)")
+
+
+def instantiating_crate(sym):
+    """The instantiating crate a v0 symbol ends with (`Cs<hash>_4node`), or None.
+
+    c++filt drops it, so the copies of one generic monomorphised in different crates share a demangled
+    name. They are different functions: a prediction only stands between symbols of the same crate.
+    """
+    if not sym.startswith("_R"):
+        return None
+    sym = sym.split(".", 1)[0]
+    for i in range(len(sym) - 1, 1, -1):
+        m = sym[i] == "C" and V0_CRATE.fullmatch(sym, i)
+        if m and int(m.group(1)) == len(m.group(2)):
+            return m.group(0)
+    return None
+
+
 def place(prev):
     t = Target()
     idx = symbol_index(prev)
@@ -162,7 +181,7 @@ def place(prev):
     dm = demangle(list(idx) + reloc_syms)
     by_name = {}
     for sym, starts in idx.items():
-        by_name.setdefault(dm[sym], set()).update(starts)
+        by_name.setdefault(dm[sym], {}).update({start: instantiating_crate(sym) for start in starts})
     out, blob, totals = [], bytearray(), {}
     for r, rel in zip(prev, loaded):
         start = int(r["start"], 16)
@@ -184,6 +203,11 @@ def place(prev):
             classes[cls] = classes.get(cls, 0) + 1
             sym = clean_symbol(x.get("symbol"))
             guess = by_name.get(dm[sym]) if sym else None
+            if guess and len(guess) == 1:
+                # A registered copy instantiated in another crate is a different function: no prediction.
+                (other,) = guess.values()
+                if None not in (other, instantiating_crate(sym)) and other != instantiating_crate(sym):
+                    guess = None
             if kind == 4 and guess and len(guess) == 1:
                 if dest in guess:
                     confirmed += 1

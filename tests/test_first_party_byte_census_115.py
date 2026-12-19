@@ -219,8 +219,9 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
             self.assertEqual(byte_progress.digest(json.dumps(residual).encode()), pin)
         # Partial comparisons that their own packets registered later, each with the
         # residual its evidence records: #11389 BookFlags JSON copy (one differing byte),
-        # #3916 oracle special-duration (unmatched, no relocation masks) and #3916
-        # built-in tier initializer (three instruction-order differences).
+        # #3916 oracle special-duration (unmatched, no relocation masks), #3916
+        # built-in tier initializer (three instruction-order differences) and #3929
+        # Locus.ust UserState JSON reader (eight stack displacement differences).
         later_partials = {
             0x3699620: ('exchange', 'RE-010-p15-bookflags-abci-copy/comparison.json', 1134,
                         lambda d: next(r for r in d['records'] if r['start'] == 0x3699620)['differing_offsets']),
@@ -228,6 +229,9 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
                         lambda d: d['raw_mismatch_offsets']),
             0x38dfb50: ('risk', 'RE-007-risk-builtin-tier-aligned/records.json', 1450,
                         lambda d: d['comparison']['non_relocation_difference_offsets']),
+            0x40630d0: ('exchange', 'RE-001-node115-l1-ust-row/windows.json', 4250,
+                        lambda d: next(r for r in d['records'] if r['start'] == 0x40630d0)
+                        ['comparison']['non_relocation_difference_offsets']),
         }
         for address, (component, evidence, size, residual) in later_partials.items():
             row, = [r for r in fp_rows if r['start'] == address]
