@@ -15,6 +15,8 @@ from elf_index import sections
 from fde_extents import fde_extents
 
 PACKET = Path("research/work-items/RE-002-node115-collections-peer-relocations")
+# Later recorded dependency retags (defining crate of the recorded symbol); extents and bytes are unchanged.
+RETAGS = PACKET.parent / "RE-002-node115-alloc-owner-corrections-6/owners.json"
 NODE = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 
@@ -37,6 +39,8 @@ class CollectionReferences(unittest.TestCase):
         self.assertEqual((digest(placed), digest(failed)), (report["placed_sha256"], report["rejected_sha256"]))
         db = load_registry(ROOT)
         live = {w["start"]: w for w in db["windows"] if w["target"] == "node115"}
+        retags = {c["id"]: c for c in json.loads((ROOT / RETAGS).read_bytes())["corrections"]}
+        retagged = set()
         # Replay the original predictions for the deque and tree candidates,
         # including failures later resolved by whole-function comparisons.
         for name, count, peers in (
@@ -57,6 +61,12 @@ class CollectionReferences(unittest.TestCase):
                 self.assertEqual(w["target_body_sha256"], row["sha256"])
                 self.assertIsNone(w["relocations"])
                 for key in ("id", "start", "end", "component", "dependency", "label", "target_body_sha256"):
+                    if key == "dependency" and w["id"] in retags:
+                        c = retags[w["id"]]
+                        self.assertEqual((c["start"], c["end"]), (hex(w["start"]), hex(w["end"])))
+                        self.assertEqual((prior[key], w[key]), (c["from"], c["to"]))
+                        retagged.add(w["id"])
+                        continue
                     self.assertEqual(w[key], prior[key])
                 if prior["evidence"] == str(PACKET / "comparison.json"):
                     restored += 1
@@ -69,6 +79,7 @@ class CollectionReferences(unittest.TestCase):
                     self.assertEqual(prior["source"]["body_sha256"], row["unlinked_sha256"])
                 live[a] = prior
             self.assertEqual(restored, peers)
+        self.assertEqual(retagged, {"node115-coll-w12-5ca8b10"})
         superseded = []
         for a, w in live.items():
             prior = w.get("prior_candidate", {})
@@ -105,12 +116,20 @@ class CollectionReferences(unittest.TestCase):
                 self.assertTrue(unlinked["relocations"])
                 live[a] = unlinked
         original = dict(live)
+        retagged_previous = set()
         for i, w in enumerate(previous):
             a = w["start"]
             self.assertEqual(live[a]["prior_candidate"], dict(path=str(PACKET / "previous.json"), pointer=[i]))
             for k in ("id", "start", "end", "component", "dependency", "label", "target_body_sha256"):
+                if k == "dependency" and w["id"] in retags:
+                    c = retags[w["id"]]
+                    self.assertEqual((c["start"], c["end"]), (hex(w["start"]), hex(w["end"])))
+                    self.assertEqual((w[k], live[a][k]), (c["from"], c["to"]))
+                    retagged_previous.add(w["id"])
+                    continue
                 self.assertEqual(w[k], live[a][k])
             original[a] = w
+        self.assertEqual(retagged_previous, {"node115-coll-w12-5ca92d0"})
         for name in ("comparison.json", "previous.json", "placed.bin"):
             self.assertEqual(db["evidence_sha256"][str(PACKET / name)], digest(load(name)))
         sources = {}

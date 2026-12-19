@@ -19,6 +19,8 @@ PACKETS = {
     'residual-sort': 181, 'residual-builders': 93, 'residual-containers': 152,
     'residual-folds': 94,
 }
+# Later recorded dependency retags (defining crate of the recorded symbol); extents and bytes are unchanged.
+RETAGS = 'research/work-items/RE-002-node115-alloc-owner-corrections-6/owners.json'
 
 
 def digest(data):
@@ -34,6 +36,8 @@ class CollectionPlacements115(unittest.TestCase):
         frames = {f['start']: f['end'] for f in fde_extents(image)[1] if f['section'] == '.text'}
         db = load_registry(ROOT)
         registered = {w['id']: w for w in db['windows'] if w['target'] == 'node115'}
+        retags = {c['id']: c for c in json.loads((ROOT / RETAGS).read_bytes())['corrections']}
+        retagged = set()
         seen = set()
         total = fields = selected = 0
         for suffix, count in PACKETS.items():
@@ -59,7 +63,13 @@ class CollectionPlacements115(unittest.TestCase):
                     self.assertEqual(other, linked[r['offset']:r['offset']+r['length']])
                 else:
                     self.assertEqual(w['evidence'], str(report))
-                self.assertEqual(w['dependency'], r['dependency'])
+                if r['id'] in retags:
+                    c = retags[r['id']]
+                    self.assertEqual((c['start'], c['end']), (hex(w['start']), hex(w['end'])))
+                    self.assertEqual((r['dependency'], w['dependency']), (c['from'], c['to']))
+                    retagged.add(r['id'])
+                else:
+                    self.assertEqual(w['dependency'], r['dependency'])
                 start, n = w['start'], r['length']
                 self.assertNotIn(start, seen)
                 seen.add(start)
@@ -87,6 +97,7 @@ class CollectionPlacements115(unittest.TestCase):
                 total += n
             self.assertEqual((cursor, cursor), (len(raw), len(linked)))
         self.assertEqual((len(seen), total, fields, selected), (1252, 976374, 12891, 1167))
+        self.assertEqual(retagged, {'node115-coll-w12-5ca8b10'})
         wave12 = [w for k, w in registered.items() if k.startswith('node115-coll-w12-')]
         self.assertEqual((len(wave12), sum(w['end'] - w['start'] for w in wave12)), (3536, 2625379))
         # Some original census entries still point to their relocation lists.
