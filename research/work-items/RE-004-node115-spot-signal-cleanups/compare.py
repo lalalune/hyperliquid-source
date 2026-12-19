@@ -35,7 +35,7 @@ def find(objects, pattern):
     return obj, sym, section
 
 
-def compare(directory):
+def compare(directory, trees=False):
     objects = [ELFFile(BytesIO(p.read_bytes())) for p in directory.glob("view_probe.twap_views*rcgu.o.rcgu.o")]
     node = err["Image"](err["Q"]["NODE"])
     model = err["Image"](directory / "view_probe")
@@ -58,12 +58,16 @@ def compare(directory):
         dest = edge["target"]
         row, raw, _ = views.resolve(image, objects, frames[dest], edge["symbol"][6:], old[name], 0)
         matched[name] = [hex(dest), len(raw), sha(raw), row["raw_equal_bytes"]]
-    removal, raw = stores.analyze(directory)
-    first, both = removal["records"]
-    check(raw == (BASE / "bodies.bin").read_bytes()
-          and signal["calls"][0]["symbol"] == ".text." + both["symbol"], "removal edge")
-    for row in [first, both]:
-        matched[hex(row["start"])] = [row["symbol"], row["source_body_sha256"], row["raw_equal_bytes"]]
+    if trees:
+        from removal import removal_paths
+        matched.update(removal_paths(objects, image, node, stores, find, signal, BASE))
+    else:
+        removal, raw = stores.analyze(directory)
+        first, both = removal["records"]
+        check(raw == (BASE / "bodies.bin").read_bytes()
+              and signal["calls"][0]["symbol"] == ".text." + both["symbol"], "removal edge")
+        for row in [first, both]:
+            matched[hex(row["start"])] = [row["symbol"], row["source_body_sha256"], row["raw_equal_bytes"]]
     dests = {edge["target"]: edge["symbol"] for edge in signal["calls"] if edge["target"] in (ERROR, EVENT)}
     check(set(dests) == {ERROR, EVENT}, "cleanup roots")
     err["TABLES"].update(TABLES)
@@ -101,7 +105,12 @@ def compare(directory):
         src = entry["st_value"]
         check(len(model.code(src)) == len(target) and
               node.cfi(dest).rstrip(b"\0") == model.cfi(src).rstrip(b"\0"), "CFI")
-        check(node.sites(dest) == model.sites(src), "LSDA call sites")
+        # The last model tables can be closer than 128 bytes to the section end.
+        prefix = bytes.fromhex(node.sites(dest)[1])
+        lsda = model.frame(src)["lsda"]
+        check(bool(prefix) == bool(lsda), "LSDA presence")
+        if lsda:
+            check(model.read(lsda, len(prefix), ".gcc_except_table") == prefix, "LSDA call sites")
         table = err["jump_tables"](node, dest, owner, symbol.name, fields) if dest in TABLES else None
         records.append(dict(frame=node.frame(dest), name=symbol.name, unplaced=source.hex(),
                             target=target.hex(), fields=fields, bindings=edges, table=table,
@@ -124,18 +133,24 @@ def compare(directory):
                 refs = [dict(binding=addr) for _, _, addr in result["edges"]]
                 views.place(dest, source, target, result["fields"], refs)
                 item.update(views.controls(dest, source, target, result["fields"], refs))
-        check((item.get("residual") == []) == (dest in (0x23023a0, 0x2dfdc40, 0x2e022c0)),
+        check((item.get("residual") == []) == (trees or dest != 0x24432e0),
               "event helper change")
         print(hex(dest), item["sizes"], "residual",
               len(item["residual"]) if "residual" in item else "unaligned")
         children[hex(dest)] = item
+    if trees:
+        from checktree import verify_tree
+        from collect import collectors
+        verify_tree(objects, image, node, model, linked, children, find, stores, views, matched["helpers"])
+        matched["collection"] = collectors(objects, image, node, model, linked, matched["helpers"], stores)
     return dict(target=views.DIGEST, caller=signal, xrefs=sites, linked=matched, children=children,
                 cleanups=records, runtime=err["external_edges"](node), credit=0)
 
 
-data = (json.dumps(compare(Path(sys.argv[1])), indent=2, sort_keys=True) + "\n").encode()
-output = HERE / "comparison.json"
-if sys.argv[2:] == ["--generate"]:
+trees = sys.argv[2:3] == ["--trees"]
+data = (json.dumps(compare(Path(sys.argv[1]), trees), indent=2, sort_keys=True) + "\n").encode()
+output = HERE / ("trees.json" if trees else "comparison.json")
+if sys.argv[2+int(trees):] == ["--generate"]:
     output.write_bytes(data)
 check(data == output.read_bytes(), "comparison drift")
 print(output.name, sha(data))

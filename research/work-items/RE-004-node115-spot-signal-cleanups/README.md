@@ -117,3 +117,146 @@ The six-unit sweep probe previously matched this cursor with a different
 event body. Dynamic drop targets, vtable contents, lookup internals,
 external runtime and whole-ELF identity remain open. Next isolate the
 tree cursor instantiation while preserving the event and recursive calls.
+
+## Same-build removal and event cleanups
+
+The six-unit build retains the [key sweep](../RE-004-node115-spot-sweep-trees/)
+and running-account entry specialization. With these alone, the trigger
+removal expanded from 1387 to 2537 bytes through inlining. Forcing the
+generic operations out of line recovered the length but introduced
+GOTPCREL calls where #115 has E8. Instead [entry.rs](entry.rs) exposes
+the two concrete trigger operations independently. The harness retains
+the removal function pointer and projects the removed value in the occupied-entry
+method. In an exploratory build discarding the entire pair gave 1422
+bytes and 1091 equal positions. These are compilation choices, with
+no inference about original function names or attributes.
+
+This build places all seven cleanup routines above, both views, both
+removal functions and seven tree routines together. The signal remains
+748/750 bytes in extent and unqualified. No new windows or twin credit.
+The prior sweep needed two configurations to get the trigger removal
+and the running account destructor. Its event comparison covered 565
+reachable bytes. Here the event comparison covers the full 1226.
+
+| #115 ELF VA range | From | Raw equal | RELA fields |
+| --- | --- | ---: | ---: |
+| 0x2d2d020..0x2d2d959 | 0x2d32b38 | 2292/2361 | 18 |
+| 0x2d2f510..0x2d2fa7b | 0x2d2d049 | 1326/1387 | 16 |
+| 0x2442070..0x244241a | 0x2d2f8c6 and 0x2d2fa06 | 906/938 | 8 |
+| 0x244ea80..0x244ee2a | 0x2d2d566 and 0x24716a6 | 906/938 | 8 |
+| 0x2470130..0x2470559 | 0x2d2d85d | 1041/1065 | 6 |
+| 0x247b480..0x247b8a9 | 0x2db1d71 and 0x2db1dfd | 1041/1065 | 6 |
+| 0x2442b80..0x2442f2a | 0x2470198 and 0x24701e1 | 906/938 | 8 |
+| 0x24432e0..0x244368a | 0x2dddabe and 0x2dddae6 | 906/938 | 8 |
+| 0x24722c0..0x247259a | 0x2dfdcf9, 0x2dfdd0c and 0x2dfdd1b | 706/730 | 6 |
+
+The event tail at 0x2ddd957 selects 0x2dfdc40..0x2dfdd2e,
+194/238 raw bytes. Its three calls above share one destructor.
+[checktree.py](checktree.py) follows the four distinct iterator
+symbols and the three map destructors. The 0x642fba8 and 0x642fc20
+panic locations point to 0x43a956. Both the path bytes and line and
+column pairs (600,48) and (198,39) agree. Slot 0x64df830 resolves
+to 0x1680c10.
+
+[trees.json](trees.json) records the seven tree bodies, CFI and LSDA
+(20 bytes per iterator and 16 per map). Their comparisons reject
+6612 single-byte mutations, 50 displaced bindings and seven truncations.
+[removal.py](removal.py) checks the removal bodies against the
+[original rebuild](../RE-004-node115-spot-trigger-removal/bodies.bin),
+including direct target roles and both frame and exception records.
+The 13 synthetic tests include normal and interrupted sweep and
+map and ring ownership at lengths 0, 1, 11, 12 and 256.
+
+### Collection and buffer growth in the same build
+
+[collect.py](collect.py) follows the actual removal and lookup symbols,
+including cleanup on exceptional exits. The 17 distinct FDEs below have
+6894/7295 raw-equal bytes. Applying 107 PC32, PLT32 and GOTPCREL fields
+reproduces the remaining bytes. Each binding must match an instruction
+operand, relocation kind, addend and expected destination in order.
+The checker compares the linked frame programs without trailing zero
+padding and the LSDA call-site prefixes. It rejects 7295 one-bit
+changes, 107 shifted bindings and 17 truncations. No registry additions.
+The generic library bodies include existing dependency coverage.
+In particular the slice drop at 0x23261c0 belongs with core drop glue.
+Its appearance here does not establish assets ownership.
+
+| #115 ELF VA range | From | Raw equal | RELA fields |
+| --- | --- | ---: | ---: |
+| 0x24c55a0..0x24c5767 | 0x2d2d195, 0x2d2d7d6, 0x2db1da4 | 435/455 | 5 |
+| 0x2346150..0x2346471 | 0x2d2f821 | 750/801 | 14 |
+| 0x237a500..0x237a851 | 0x2d2d4b1 | 798/849 | 14 |
+| 0x236de50..0x236e0b2 | 0x2d2d83c | 564/610 | 13 |
+| 0x23590b0..0x2359312 | 0x2db1d5a | 563/610 | 13 |
+| 0x247f960..0x247fd39 | 0x236de50 | 961/985 | 6 |
+| 0x247f4a0..0x247f879 | 0x23590b0 | 961/985 | 6 |
+| 0x2307350..0x23073a6 | 0x236de50 | 71/86 | 4 |
+| 0x2307630..0x2307686 | 0x23590b0 | 71/86 | 4 |
+| 0x23261c0..0x23262f4 | 0x2307350 | 289/308 | 5 |
+| 0x2329a40..0x2329b84 | 0x2307630 | 305/324 | 5 |
+| 0x23060e0..0x230618b | 0x23261c0 | 164/171 | 2 |
+| 0x23063f0..0x230649b | 0x2329a40 | 164/171 | 2 |
+| 0x24b16a0..0x24b17d4 | 0x2db1cb0 | 288/308 | 5 |
+| 0x24b0880..0x24b092b | 0x24b16a0 | 163/171 | 2 |
+| 0x231e050..0x231e0de | all four collectors | 130/142 | 3 |
+| 0x231dc90..0x231dd79 | 0x231e0af | 217/233 | 4 |
+
+The ring search compares 20 bytes at each call through 0x64dfb50,
+a GLOB_DAT slot for memcmp. The removal and lookup symbols alias
+one STT_FUNC extent. Looking up the RELA table by the first symbol
+missed 20 bytes at offsets 68, 224, 266, 365 and 408. Matching sh_info
+to the shared code section resolves all five. The account collectors
+also refer to two names for the same 938-byte iterator at 0x2442b80.
+Both alias checks require equal object, section index, offset and size.
+The two 610-byte collectors have different cleanup destinations.
+The two 985-byte iterator drops resolve separately. No extra credit
+for a repeated callee or a second object symbol.
+
+Before retaining Vec reserve specializations, the quantity collectors
+had 78 and 77 differences outside the fields. The running-account
+collector was 604 bytes. In that build the call omitted alignment 8.
+For example 0x234639d sets ecx to 8 and then r8d to 96 in #115.
+The smaller calling sequence in the model set ecx to 96. Holding
+Vec<Address>::reserve alone restored the three collector bodies but
+left 117 bytes for the 142-byte reserve function. The probe varies
+element width, zero size and over-alignment to keep the shared generic
+reserve and finish_grow paths. Without the 64-aligned example the
+growth code had 206 bytes versus 233. A separate synthetic test covers
+ordinary growth, length preservation, capacity overflow and alignment.
+These probe types constrain optimization and do not identify original
+application types. The external allocator implementations remain open.
+
+### Remaining lookup difference
+
+Of the direct helpers examined by removal.py, only 0x2db1cb0 has
+unplaced differences. It has 925/984 raw-equal bytes and three
+remaining differences at +0x2ba, +0x2bb and +0x2bd after placing
+14 fields. Taking both concrete function addresses left 38 residual
+bytes. Calling the entry operation directly without exposing its
+address removes 35 register-dependent differences while keeping
+both stores, both views and the cleanup paths.
+At lookup +0x2ba the target uses JNE then JMP and the model uses JE
+then JMP. Both route equality to +0x2df and inequality to +0x2c8.
+The [sweep write model](../RE-004-node115-spot-sweep-trees/entry.py)
+also agrees on the symbolic output and spill writes along five paths
+under its entry assumptions. The lookup remains unqualified.
+Its two checked calls select 0x247b480, which references
+the same iterator as 0x2470130 at +104 and +177.
+
+The generic helpers, panic data outside the checked paths, transitive
+calls, dynamic dispatch and full ELF placement remain open. Next compare the tree search branch at 0x2db1f6a under
+different inlining contexts while keeping both cleanup routes. No claims about unobserved variants or runtime behavior.
+
+Run from the repository root with the same toolchain as above.
+
+```sh
+p=research/work-items/RE-004-node115-spot-signal-cleanups
+bash "$p/check.sh" --trees >work/spot-cleanup-trees.log
+cmp "$p/trees.log" work/spot-cleanup-trees.log
+objdump -d -Mintel --start-address=0x24432e0 --stop-address=0x244368a artifacts/node/115/hl-node
+objdump -d -Mintel --start-address=0x24722c0 --stop-address=0x247259a artifacts/node/115/hl-node
+objdump -d -Mintel --start-address=0x2d2f510 --stop-address=0x2d2fa7b artifacts/node/115/hl-node
+objdump -d -Mintel --start-address=0x2470130 --stop-address=0x2470559 artifacts/node/115/hl-node
+```
+
+Initial recording used check.sh --trees --generate on base 79e524f97f.

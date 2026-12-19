@@ -1,0 +1,81 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+27df49771eece7a4a68c58a576eb855c592cd42d5e590943bbc2b623005e57f5  research/work-items/RE-012-info-error-cleanup-115/Cargo.toml
+d9bba5c32e071766b75119413b23854bf89cbec29ec026b34ef019006e13c67d  research/work-items/RE-012-info-error-cleanup-115/Cargo.lock
+13b74813bb0a5c0550fec21b7bce728147f072248f3429d2c3ee1d5f398d318b  research/work-items/RE-012-info-error-cleanup-115/census.py
+97e4821be08c996bf76c690578f963ff135028328dfbd366c0a61c8ed6c9766d  research/work-items/RE-004-node115-spot-removal-signal/assemble.py
+49469da143765a1a040949f49be5b43b3fe0b33f90b9a3cfa59524bec61e7555  research/work-items/RE-004-node115-spot-removal-signal/cases.rs
+2d3ca3fc322834864dfd44908df0e51b3dbf4d5a09a140f1649fd740d6f2d054  research/work-items/RE-004-node115-spot-signal/compare.py
+c542175626307220df5170ff813c7579cade412c3b3b8251f8e86a11fd47d270  research/work-items/RE-004-node115-spot-trigger-removal/census.py
+75457b1a88f9ab20e74e4d18778be24efd1b0e9a5cda0cae02554926420770ff  research/work-items/RE-005-node115-error-drop-glue/candidate/src/tags.rs
+c697f9a3d9d9bbb855f3e9b00f52c4890c2aeefad2a9dbf53212fc78a61d2e3d  research/work-items/RE-010-i3919-exchange-flush-records/probe/exch/src/lib.rs
+8c83804efe418e4642bb31123cdbe7cf975526b6a16067f6d9ca11d9ce24a4f3  src/lib.rs
+4ae329aa4b0e47dbaa66ff16f4d446794f264009ebff4ac456f27e30205a161b  src/l1_map.rs
+160d2c9ddbe9d110425246a09578fd75a4592c2bfa6f6cf00cfd58a599b78435  probe/main.rs
+Two identical twap_views object sets
+
+running 13 tests
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test tests::alternative_cleanup_layouts ... ok
+test tests::drop_event_tree_and_ring ... ok
+test tests::layout ... ok
+test tests::missing_with_owned_reason ... ok
+test tests::owned_row_boundaries ... ok
+test tests::priority_and_cleanup ... ok
+test tests::recursive_storage ... ok
+test tests::reserve_boundaries ... ok
+test tests::sweep_interrupted_before_clear ... ok
+test tests::sweep_order_and_repeat ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+0x2d32af0 748 112 raw positions, unqualified
+0x2d2f510 1326 1387 placed {'rejected_byte_flips': 1387, 'rejected_binding_changes': 16, 'rejected_short': True}
+0x2d2d020 2292 2361 placed {'rejected_byte_flips': 2361, 'rejected_binding_changes': 18, 'rejected_short': True}
+Helper residuals {'0x2db1cb0': 3}
+0x2db1cb0 five write paths agree, inverted branch pair, unqualified
+0x2df6730 488 448 raw, 12 fields, placed
+0x2ddd6e0 1226 1150 raw, 20 fields, placed
+0x2dfd080 388 360 raw, 8 fields, placed
+0x2df7230 209 189 raw, 5 fields, placed
+0x2dffc10 226 210 raw, 4 fields, placed
+0x2df90b0 297 253 raw, 11 fields, placed
+0x230af10 297 261 raw, 9 fields, placed
+0x23023a0 [175, 175] residual 0
+0x2dfdc40 [238, 238] residual 0
+0x24432e0 [938, 938] residual 0
+0x2e022c0 [30, 30] residual 0
+0x24722c0 706 730 6 placed [['0x642fba8', '0x43a956', '00000000000000005f000000000000005802000030000000', '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 600, 48]]
+0x2470130 1041 1065 6 placed [['0x642fba8', '0x43a956', '00000000000000005f000000000000005802000030000000', '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 600, 48]]
+0x247b480 1041 1065 6 placed [['0x642fba8', '0x43a956', '00000000000000005f000000000000005802000030000000', '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 600, 48]]
+0x24432e0 906 938 8 placed [['0x642fba8', '0x43a956', '00000000000000005f000000000000005802000030000000', '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 600, 48], ['0x642fc20', '0x43a956', '00000000000000005f00000000000000c600000027000000', '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 198, 39]]
+0x2442b80 906 938 8 placed [['0x642fba8', '0x43a956', '00000000000000005f000000000000005802000030000000', '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 600, 48], ['0x642fc20', '0x43a956', '00000000000000005f00000000000000c600000027000000', '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 198, 39]]
+0x2442070 906 938 8 placed [['0x642fba8', '0x43a956', '00000000000000005f000000000000005802000030000000', '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 600, 48], ['0x642fc20', '0x43a956', '00000000000000005f00000000000000c600000027000000', '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 198, 39]]
+0x244ea80 906 938 8 placed [['0x642fba8', '0x43a956', '00000000000000005f000000000000005802000030000000', '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 600, 48], ['0x642fc20', '0x43a956', '00000000000000005f00000000000000c600000027000000', '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 198, 39]]
+0x24c55a0 435 455 5 placed
+0x2346150 750 801 14 placed
+0x237a500 798 849 14 placed
+0x236de50 564 610 13 placed
+0x23590b0 563 610 13 placed
+0x247f960 961 985 6 placed
+0x247f4a0 961 985 6 placed
+0x2307350 71 86 4 placed
+0x2307630 71 86 4 placed
+0x23261c0 289 308 5 placed
+0x2329a40 305 324 5 placed
+0x23060e0 164 171 2 placed
+0x23063f0 164 171 2 placed
+0x24b16a0 288 308 5 placed
+0x24b0880 163 171 2 placed
+0x231e050 130 142 3 placed
+0x231dc90 217 233 4 placed
+trees.json 41e44ee3508132d26c6b0d9c4b49272a9b199cf06da231c9d68558e6ec9109cb
