@@ -1,0 +1,15 @@
+{
+ "copy": "research/work-items/RE-010-alt-trading-state-json-trackers-and-value/harness",
+ "edits": [
+  [
+   "l/src/lib.rs",
+   "fn use_it<T: de::DeserializeOwned>(b: &[u8]) {",
+   "#[derive(De, Clone, Copy)] pub struct Row232(pub [u64; 27]);\n"
+  ],
+  [
+   "l/src/lib.rs",
+   "    std::hint::black_box([keep_drop_band",
+   "    use_it::<exch::SeqMap<u64, Row232>>(b);\n"
+  ]
+ ]
+}
