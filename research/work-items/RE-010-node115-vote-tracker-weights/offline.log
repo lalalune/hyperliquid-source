@@ -1,0 +1,44 @@
+# offline.log: RE-010-node115-vote-tracker-weights (2026-12-19, base 9b90ede7ff)
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-010-node115-vote-tracker-weights/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RELATIVE slot 0x64e8d10 -> 0x4224130
+RELATIVE slot 0x64e8d08 -> 0x4224b30
+RELATIVE slot 0x64e4f48 -> 0x3c3f5a0
+RELATIVE slot 0x64e9330 -> 0x36f7770
+witness instructions: 14
+weights: 23 functions entered (exact FDE starts): 0x3550da0:2374 0x36f7770:268 0x3701b50:268 0x37c2ef0:552 0x3880db0:384 0x392cc20:845 0x3c3f5a0:477 0x3cc5980:289 0x3d08df0:842 0x3d78220:358 0x3d99000:312 0x3daca10:1223 0x3def120:1683 0x3e9dc70:1683 0x4224130:384 0x42302d0:312 0x42320d0:842 0x436ca80:257 0x43bd550:233 0x43bd910:142 0x4553fd0:459 0x4554cb0:455 0x4563680:334
+chain: 78 functions entered (exact FDE starts): 0x15ed960:545 0x16290d0:556 0x162a9a0:354 0x34e13e0:6004 0x3547170:2121 0x3550da0:2374 0x35be880:243 0x35bfc20:3072 0x3686fc0:766 0x368eeb0:2943 0x3691520:2964 0x36cf7f0:39 0x36e2eb0:326 0x36f7770:268 0x3701b50:268 0x370faf0:633 0x37c2ef0:552 0x37c4430:532 0x37c5980:534 0x37cb3c0:554 0x3880db0:384 0x388c780:475 0x38fce20:82 0x39094e0:938 0x392cc20:845 0x3c3f5a0:477 0x3cc5980:289 0x3cc87b0:826 0x3ccc050:578 0x3ccdcb0:578 0x3ce23d0:998 0x3d08df0:842 0x3d78220:358 0x3d99000:312 0x3da4490:247 0x3daca10:1223 0x3db3ff0:856 0x3db9570:926 0x3def120:1683 0x3e4aa90:1763 0x3e9dc70:1683 0x3f0e380:224 0x3f0e460:520 0x3f17750:346 0x3f184c0:280 0x3f1a030:285 0x3f1a7c0:100 0x41f7c40:1012 0x4224130:384 0x42302d0:312 0x42320d0:842 0x430a340:663 0x4351890:434 0x4351a50:909 0x436ca80:257 0x436ebb0:238 0x43bbb80:100 0x43bbc60:100 0x43bc600:100 0x43bd550:233 0x43bd910:142 0x451f3b0:425 0x45470e0:303 0x4547ad0:292 0x454d370:251 0x4553fd0:459 0x4554cb0:455 0x4555910:492 0x4555d80:433 0x455d5a0:152 0x455ffd0:155 0x4560d60:155 0x4563680:334 0x45750a0:725 0x4578220:627 0x4579b30:725 0x4587ab0:1333 0x458d960:406
+control ring_form_jo               0x4224160:0x71->0x70 changes weights 24, chain 120 rows
+control minimum_word_first_row     0x3dacab0:0x08->0x00 changes weights 24, chain 119 rows
+control minimum_word_later_rows    0x3dacc86:0x08->0x00 changes weights 22, chain 119 rows
+control profile_ok_0x1a3           0x4230312:0xa2->0xa3 changes weights 24, chain 119 rows
+control ring_signer_inverted       0x42303f0:0x94->0x95 changes weights 24, chain 116 rows
+control tree_signer_false          0x42303f5:0x01->0x00 changes weights 2, chain 3 rows
+control ring_limit_63              0x3cc59c1:0x40->0x3f changes weights 2, chain 0 rows
+weights scenarios: 27; chain scenarios: 20, rows: 146 (edit 3, err:0x95 2, err:0x98 4, ok:0 99, ok:1 18)
+weights.tsv matches
+chain.tsv matches
+$ (cd src/action-dispatch && cargo test --offline --test vote_tracker_weights_115 --test vote_tracker_record_115 -- --nocapture)
+     Running tests/vote_tracker_record_115.rs (../../work/target-ad/debug/deps/vote_tracker_record_115-2d0b2dd35980ccc6)
+test constants ... ok
+test tracker_record_matches_interpreted_node ... ok
+test model_controls_are_detected ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vote_tracker_weights_115.rs (../../work/target-ad/debug/deps/vote_tracker_weights_115-870f3f1dc5361c4e)
+test weights_match_interpreted_node ... ok
+weights control MinimumStake: 24 rows disagree
+weights control OwnerWithoutProfileKept: 2 rows disagree
+weights control OwnerTestedNotSigner: 24 rows disagree
+weights control RingMax63: 2 rows disagree
+test chain_matches_interpreted_node ... ok
+chain control MinimumStake: 119 rows disagree
+chain control OwnerWithoutProfileKept: 5 rows disagree
+chain control OwnerTestedNotSigner: 119 rows disagree
+chain control WeightsLive: 2 rows disagree
+chain control SignerFractionLive: 1 rows disagree
+test model_controls_are_detected ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+$ (cd src/action-dispatch && cargo test --offline)
+55 test binaries, 342 passed, 0 failed

@@ -109,6 +109,8 @@ fn rows() -> Vec<Row> {
                             fraction: 0.5,
                             expires: TrackerTime { days: 1, secs: 2, nanos: 3 },
                             finished,
+                            signer_fraction: 0.25,
+                            round: None,
                         },
                     );
                 }
@@ -163,6 +165,7 @@ type Model = fn(
     u64,
     &Address,
     TrackerTime,
+    f64,
     &mut dyn FnMut() -> BTreeSet<Address>,
     &mut dyn FnMut(&Address) -> Option<Address>,
     &mut dyn FnMut() -> BTreeMap<Address, u64>,
@@ -175,12 +178,13 @@ fn model(
     word: u64,
     voter: &Address,
     time: TrackerTime,
+    signer_fraction: f64,
     active: &mut dyn FnMut() -> BTreeSet<Address>,
     signer_of: &mut dyn FnMut(&Address) -> Option<Address>,
     weights: &mut dyn FnMut() -> BTreeMap<Address, u64>,
     add: &mut dyn FnMut(&mut TrackedVote, &Address) -> bool,
 ) -> Result<bool, DispatchError> {
-    tracker_record(tracked, key, word, voter, time, active, signer_of, weights, add)
+    tracker_record(tracked, key, word, voter, time, signer_fraction, active, signer_of, weights, add)
 }
 
 /// Disagreements of `m` with the table, as scenario names.
@@ -195,6 +199,7 @@ fn disagreements(m: Model) -> Vec<String> {
             row.word,
             &voter(),
             row.time,
+            0.25,
             &mut || {
                 active_calls.set(active_calls.get() + 1);
                 row.active.clone()
@@ -277,42 +282,42 @@ fn wrap(
 #[test]
 fn model_controls_are_detected() {
     // O's dataful kind at 2/3 like the other variants.
-    let o_two_thirds: Model = |t, k, w, v, time, a, s, ws, add| {
+    let o_two_thirds: Model = |t, k, w, v, time, sf, a, s, ws, add| {
         let fresh = !t.contains_key(&k);
-        let r = tracker_record(t, k.clone(), w, v, time, a, s, ws, add);
+        let r = tracker_record(t, k.clone(), w, v, time, sf, a, s, ws, add);
         wrap(|e| if fresh && w < NICHE_BASE { e.fraction = 2.0 / 3.0 }, t, k, r)
     };
     // Expiry without saturation at NaiveDateTime::MAX.
-    let unsaturated: Model = |t, k, w, v, time, a, s, ws, add| {
+    let unsaturated: Model = |t, k, w, v, time, sf, a, s, ws, add| {
         let fresh = !t.contains_key(&k);
-        let r = tracker_record(t, k.clone(), w, v, time, a, s, ws, add);
+        let r = tracker_record(t, k.clone(), w, v, time, sf, a, s, ws, add);
         wrap(|e| if fresh { e.expires = TrackerTime { days: time.days + 7, ..time } }, t, k, r)
     };
     // Profile lookup before the active map: a missing profile then builds no active map.
-    let profile_first: Model = |t, k, w, v, time, a, s, ws, add| {
+    let profile_first: Model = |t, k, w, v, time, sf, a, s, ws, add| {
         if !t.contains_key(&k) && s(v).is_none() {
             return Err(DispatchError::Rejected(TRACKER_NO_PROFILE));
         }
-        tracker_record(t, k, w, v, time, a, &mut |_: &Address| Some(signer()), ws, add)
+        tracker_record(t, k, w, v, time, sf, a, &mut |_: &Address| Some(signer()), ws, add)
     };
     // The voter itself (not its signer) must be active.
-    let voter_active: Model = |t, k, w, v, time, a, s, ws, add| {
+    let voter_active: Model = |t, k, w, v, time, sf, a, s, ws, add| {
         let voter = *v;
-        tracker_record(t, k, w, v, time, a, &mut |x: &Address| s(x).map(|_| voter), ws, add)
+        tracker_record(t, k, w, v, time, sf, a, &mut |x: &Address| s(x).map(|_| voter), ws, add)
     };
     // A tracked vote also needs the signer in the active map.
-    let existing_checks_active: Model = |t, k, w, v, time, a, s, ws, add| {
+    let existing_checks_active: Model = |t, k, w, v, time, sf, a, s, ws, add| {
         if t.contains_key(&k) {
             let active = a();
             if !s(v).is_some_and(|x| active.contains(&x)) {
                 return Err(DispatchError::Rejected(TRACKER_NOT_ADMITTED));
             }
         }
-        tracker_record(t, k, w, v, time, &mut || BTreeSet::from([signer()]), &mut |_: &Address| Some(signer()), ws, add)
+        tracker_record(t, k, w, v, time, sf, &mut || BTreeSet::from([signer()]), &mut |_: &Address| Some(signer()), ws, add)
     };
     // A false add clears the finished flag.
-    let add_clears: Model = |t, k, w, v, time, a, s, ws, add| {
-        let r = tracker_record(t, k.clone(), w, v, time, a, s, ws, add);
+    let add_clears: Model = |t, k, w, v, time, sf, a, s, ws, add| {
+        let r = tracker_record(t, k.clone(), w, v, time, sf, a, s, ws, add);
         let clear = matches!(r, Ok(false));
         wrap(|e| if clear { e.finished = false }, t, k, r)
     };
