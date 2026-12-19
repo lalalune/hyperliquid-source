@@ -1,7 +1,7 @@
 //! RE-015 #3921: complete reply bodies of node #115 against the info-api writers.
 //!
 //! `replies.tsv` holds the status, Content-Type and body that the #115 reply
-//! selector `0x2f00c30` produces for 50 replies over 12 arms, interpreted from
+//! selector `0x2f00c30` produces for 64 replies over 14 arms, interpreted from
 //! the pinned ELF by
 //! `research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py`. Every
 //! function below the selector ran from #115 bytes, including the f64 text
@@ -11,8 +11,9 @@
 use info_api::response::extended::{
     delegations_json, deploy_auction_status_json, multisig_signers_json, user_vault_equities_json,
     votes_json, DelegationEntry, DeployAuctionStatusSnapshot, GovernanceVoteEntry,
-    MarginTableSnapshot, MarginTierEntry, MultiSigSignersSnapshot, OutcomeDeployerLimitsSnapshot,
-    PerpDexStatusSnapshot, UserRateLimitSnapshot, UserVaultEquityEntry, VoteChoice,
+    perp_dex_limits_json, MarginTableSnapshot, MarginTierEntry, MultiSigSignersSnapshot,
+    OutcomeDeployerLimitsSnapshot, PerpDexLimitsSnapshot, PerpDexStatusSnapshot,
+    validator_l1_votes_json, ValidatorL1VoteAction, ValidatorL1VoteEntry, UserRateLimitSnapshot, UserVaultEquityEntry, VoteChoice,
 };
 use info_api::response::{wire_amount, DelegatorSummary};
 
@@ -116,6 +117,38 @@ fn auction(v: &V) -> Option<DeployAuctionStatusSnapshot> {
             end_gas: r[4].opt_f().map(wire_amount),
         }),
         other => panic!("auction {other:?}"),
+    }
+}
+
+fn addr20(v: &V) -> [u8; 20] {
+    let V::Addr(a) = v else { panic!("address {v:?}") };
+    a.as_slice().try_into().unwrap()
+}
+
+fn text(v: &V) -> String {
+    let V::Bytes(b) = v else { panic!("text {v:?}") };
+    String::from_utf8(b.clone()).unwrap()
+}
+
+/// Action input: jump-table entry of 0x2ee2f60, then the fields in the order
+/// the packet's builder lays them out.
+fn vote_action(v: &V) -> ValidatorL1VoteAction {
+    let f = v.list();
+    let flag = |x: &V| x.u() != 0;
+    match f[0].u() {
+        0 => ValidatorL1VoteAction::D(text(&f[1])),
+        1 => ValidatorL1VoteAction::QuarantineUser(addr20(&f[1]), flag(&f[2])),
+        2 => ValidatorL1VoteAction::CanonicalTokenDeployer(text(&f[1]), addr20(&f[2])),
+        3 => ValidatorL1VoteAction::DisablePerpDex(text(&f[1]), flag(&f[2])),
+        4 => ValidatorL1VoteAction::AllowHip3GrowthMode(text(&f[1]), flag(&f[2])),
+        6 => ValidatorL1VoteAction::ModifyAqav2 {
+            token: f[1].u(),
+            technical_staker: addr20(&f[2]),
+            treasury_staker: addr20(&f[3]),
+            treasury_evm_address: addr20(&f[4]),
+            evm_rebalance_contract: addr20(&f[5]),
+        },
+        other => panic!("action entry {other}"),
     }
 }
 
@@ -225,6 +258,46 @@ fn rust_body(kind: &str, input: &V) -> String {
                 })
                 .collect::<Vec<_>>(),
         ),
+        "perpDexLimits" => match input {
+            V::None => perp_dex_limits_json(None),
+            V::List(r) => perp_dex_limits_json(Some(&PerpDexLimitsSnapshot {
+                total_oi_cap: wire_amount(r[0].f()),
+                oi_sz_cap_per_perp: wire_amount(r[1].f()),
+                max_transfer_ntl: wire_amount(r[2].f()),
+                // r[3] is the node container (tree or ring); r[4] lists the pairs in the
+                // order #115 iterates it (key order for the tree, head first for the ring).
+                coin_to_oi_cap: r[4]
+                    .list()
+                    .iter()
+                    .map(|pair| {
+                        let p = pair.list();
+                        let V::Bytes(coin) = &p[0] else {
+                            panic!("coin")
+                        };
+                        (String::from_utf8(coin.clone()).unwrap(), wire_amount(p[1].f()))
+                    })
+                    .collect(),
+            })),
+            other => panic!("limits {other:?}"),
+        },
+        "validatorL1Votes" => validator_l1_votes_json(
+            &input
+                .list()
+                .iter()
+                .map(|row| {
+                    let r = row.list();
+                    ValidatorL1VoteEntry {
+                        votes: match &r[0] {
+                            V::None => None,
+                            voters => Some(voters.list().iter().map(addr20).collect()),
+                        },
+                        action: vote_action(&r[1]),
+                        expire_time: r[2].u(),
+                        quorum_reached: r[3].u() != 0,
+                    }
+                })
+                .collect::<Vec<_>>(),
+        ),
         other => panic!("unknown reply kind {other}"),
     }
 }
@@ -243,7 +316,7 @@ fn node115_reply_bodies_match_the_writers() {
         assert_eq!(rust_body(kind, &value), body, "{kind} {input}");
         rows += 1;
     }
-    assert_eq!(rows, 50);
+    assert_eq!(rows, 64);
 }
 
 #[test]
