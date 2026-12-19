@@ -1,0 +1,16 @@
+$ verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+try_fold 0x294df30..0x294e1c5 raw 643/661, 5 operands placed
+try_fold 0x5440dc0..0x5441055 raw 644/661, 5 operands placed
+from_iter 0x5b78e40..0x5b790b0 raw 590/624, 10 operands placed
+3 FDEs 1946 bytes
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+try_fold 0x294df30..0x294e1c5 raw 643/661, 5 operands placed
+try_fold 0x5440dc0..0x5441055 raw 644/661, 5 operands placed
+from_iter 0x5b78e40..0x5b790b0 raw 590/624, 10 operands placed
+3 FDEs 1946 bytes
+$ python3 tools/run_tests.py --only tests/test_exchange_outcome_key_collect_115.py
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
