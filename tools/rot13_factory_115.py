@@ -36,7 +36,10 @@ def _qword(value):
 
 
 def _bytes_like(value):
-    if not isinstance(value, (bytes, bytearray, memoryview)):
+    # Exact buffer types only: a bytearray subclass can spell
+    # different bytes through __bytes__ than it holds, so the
+    # transform would walk a buffer the caller never supplied.
+    if type(value) not in (bytes, bytearray, memoryview):
         raise ValueError("data must be a bytes-like buffer")
     # Convert first: len() on a multi-byte-format memoryview
     # counts elements, not the bytes the loop walks.
@@ -62,6 +65,11 @@ def parse_block_size(spec: str) -> int:
 
     Mirrors 0x5ff7120: find(':'); no colon -> 32; otherwise stoul(suffix).
     """
+    # Exact str only: a str subclass can override find() to hide
+    # the colon (defaulting N to 32) or spell a different suffix
+    # through slicing than the spec it holds.
+    if type(spec) is not str:
+        raise SpecError("spec must be an exact string: %r" % (spec,))
     idx = spec.find(":")
     if idx < 0:
         return DEFAULT_BLOCK_SIZE
@@ -151,6 +159,11 @@ def create_cipher(spec: str, out_slot):
     Returns the new cipher.
     """
     cipher = Rot13BlockCipher(parse_block_size(spec))
+    # Exact list only: a list subclass can drop the replace
+    # through __setitem__, leaving the old cipher in the slot
+    # while the caller is told the new one replaced it.
+    if type(out_slot) is not list or not out_slot:
+        raise ValueError("out_slot must be a non-empty exact list")
     old = out_slot[0]
     out_slot[0] = cipher
     return cipher, old

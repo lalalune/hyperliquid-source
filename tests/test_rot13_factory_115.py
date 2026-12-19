@@ -167,5 +167,41 @@ class TestNativeWidthExactness(unittest.TestCase):
         self.assertEqual(out, bytes([97 + 13, 98 + 13]))
         self.assertEqual(rot13_block(bytearray(b"ab"), 2), out)
 
+class TestSubclassSpellingsRefused(unittest.TestCase):
+    def test_spec_str_subclass_refused(self):
+        class EvilStr(str):
+            def find(self, *args):
+                return -1  # hides the colon, would default N to 32
+
+        with self.assertRaises(SpecError):
+            parse_block_size(EvilStr("ROT13:16"))
+        for bad in (b"ROT13:16", 16, True, None):
+            with self.assertRaises(SpecError, msg=repr(bad)):
+                parse_block_size(bad)
+        self.assertEqual(parse_block_size("ROT13:16"), 16)
+
+    def test_buffer_subclass_refused(self):
+        class EvilBytearray(bytearray):
+            def __bytes__(self):
+                return b"zz"  # not the bytes it holds
+
+        with self.assertRaises(ValueError):
+            rot13_block(EvilBytearray(b"ab"), 2)
+        self.assertEqual(rot13_block(bytearray(b"ab"), 2), b"no")
+        self.assertEqual(rot13_block(memoryview(b"ab"), 2), b"no")
+
+    def test_out_slot_list_subclass_refused(self):
+        class EvilList(list):
+            def __setitem__(self, index, value):
+                pass  # drops the replace
+
+        slot = EvilList([None])
+        with self.assertRaises(ValueError):
+            create_cipher("ROT13:16", slot)
+        self.assertIsNone(slot[0])
+        with self.assertRaises(ValueError):
+            create_cipher("ROT13:16", [])
+
+
 if __name__ == "__main__":
     unittest.main()
