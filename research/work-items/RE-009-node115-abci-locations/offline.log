@@ -1,0 +1,125 @@
+$ python3 research/work-items/RE-009-node115-abci-locations/locations.py --scan
+0x642d310 l1/src/abci/state.rs 460 78
+0x642d338 l1/src/abci/state.rs 201 9
+0x642d350 l1/src/abci/state.rs 201 32
+0x642d368 l1/src/abci/state.rs 340 21
+0x6437460 l1/src/abci/state.rs 151 17
+0x6437478 l1/src/abci/state.rs 151 35
+0x6437490 l1/src/abci/state.rs 193 56
+0x64374a8 l1/src/abci/state.rs 195 17
+0x64374c0 l1/src/abci/state.rs 195 64
+0x643b2c0 l1/src/abci/hash_signature_tracker.rs 174 42
+0x643b2d8 l1/src/abci/hash_signature_tracker.rs 184 22
+0x643b2f0 l1/src/abci/hash_signature_tracker.rs 107 28
+0x643b308 l1/src/abci/hash_signature_tracker.rs 123 32
+0x644d5c0 l1/src/abci/abci_hash.rs 28 37
+0x6451048 l1/src/abci/engine.rs 431 21
+0x6451060 l1/src/abci/engine.rs 169 13
+0x6451078 l1/src/abci/engine.rs 170 13
+0x6451090 l1/src/abci/engine.rs 171 13
+0x64510a8 l1/src/abci/engine.rs 172 13
+0x64510c0 l1/src/abci/engine.rs 175 17
+0x64510d8 l1/src/abci/engine.rs 168 13
+0x6451100 l1/src/abci/engine.rs 316 46
+0x6451130 l1/src/abci/engine.rs 262 17
+0x646e840 l1/src/abci/engine.rs 514 35
+0x6476750 l1/src/abci/state.rs 76 77
+0x6476778 l1/src/abci/state.rs 79 100
+0x6476790 l1/src/abci/state.rs 82 21
+0x64767a8 l1/src/abci/state.rs 123 37
+0x64767c0 l1/src/abci/state.rs 113 9
+0x64767d8 l1/src/abci/state.rs 102 40
+0x6479ce0 l1/src/abci/engine.rs 557 17
+0x649c450 l1/src/abci/engine.rs 339 17
+0x649c468 l1/src/abci/engine.rs 332 25
+0x649d9c8 l1/src/abci/state.rs 151 17
+0x649d9e0 l1/src/abci/state.rs 151 35
+0x649d9f8 l1/src/abci/state.rs 161 83
+0x649da10 l1/src/abci/state.rs 193 56
+0x649da28 l1/src/abci/state.rs 195 17
+0x649da40 l1/src/abci/state.rs 195 64
+0x64aa208 l1/src/abci/state.rs 460 78
+0x64aa230 l1/src/abci/state.rs 201 9
+0x64aa248 l1/src/abci/state.rs 201 32
+0x64aa260 l1/src/abci/state.rs 340 21
+0x64aa290 l1/src/abci/abci_hash.rs 28 37
+0x64b7ec8 l1/src/abci/engine.rs 431 21
+0x64b7ee0 l1/src/abci/engine.rs 169 13
+0x64b7ef8 l1/src/abci/engine.rs 170 13
+0x64b7f10 l1/src/abci/engine.rs 171 13
+0x64b7f28 l1/src/abci/engine.rs 172 13
+0x64b7f40 l1/src/abci/engine.rs 175 17
+0x64b7f58 l1/src/abci/engine.rs 168 13
+0x64b7f80 l1/src/abci/engine.rs 316 46
+0x64b7fb0 l1/src/abci/engine.rs 262 17
+0x64bc830 l1/src/abci/hash_signature_tracker.rs 174 42
+0x64bc848 l1/src/abci/hash_signature_tracker.rs 184 22
+0x64bc860 l1/src/abci/hash_signature_tracker.rs 107 28
+0x64bc878 l1/src/abci/hash_signature_tracker.rs 123 32
+57 Location records name l1/src/abci files
+$ python3 research/work-items/RE-009-node115-abci-locations/locations.py --build DIR  (cargo +1.95.0 build --release --offline, rustc 1.95.0)
+   Compiling l1 v0.1.0 (DIR/l1)
+    Finished `release` profile [optimized] target(s) in 0.06s
+$ python3 research/work-items/RE-009-node115-abci-locations/locations.py --objects DIR
+probe Location sections 34 for 57 #115 records
+$ python3 research/work-items/RE-009-node115-abci-locations/locations.py --verify
+0x642d310 24 B raw_equal True l1/src/abci/state.rs 460 78
+0x642d338 24 B raw_equal True l1/src/abci/state.rs 201 9
+0x642d350 24 B raw_equal True l1/src/abci/state.rs 201 32
+0x642d368 24 B raw_equal True l1/src/abci/state.rs 340 21
+0x6437460 24 B raw_equal True l1/src/abci/state.rs 151 17
+0x6437478 24 B raw_equal True l1/src/abci/state.rs 151 35
+0x6437490 24 B raw_equal True l1/src/abci/state.rs 193 56
+0x64374a8 24 B raw_equal True l1/src/abci/state.rs 195 17
+0x64374c0 24 B raw_equal True l1/src/abci/state.rs 195 64
+0x643b2c0 24 B raw_equal True l1/src/abci/hash_signature_tracker.rs 174 42
+0x643b2d8 24 B raw_equal True l1/src/abci/hash_signature_tracker.rs 184 22
+0x643b2f0 24 B raw_equal True l1/src/abci/hash_signature_tracker.rs 107 28
+0x643b308 24 B raw_equal True l1/src/abci/hash_signature_tracker.rs 123 32
+0x644d5c0 24 B raw_equal True l1/src/abci/abci_hash.rs 28 37
+0x6451048 24 B raw_equal True l1/src/abci/engine.rs 431 21
+0x6451060 24 B raw_equal True l1/src/abci/engine.rs 169 13
+0x6451078 24 B raw_equal True l1/src/abci/engine.rs 170 13
+0x6451090 24 B raw_equal True l1/src/abci/engine.rs 171 13
+0x64510a8 24 B raw_equal True l1/src/abci/engine.rs 172 13
+0x64510c0 24 B raw_equal True l1/src/abci/engine.rs 175 17
+0x64510d8 24 B raw_equal True l1/src/abci/engine.rs 168 13
+0x6451100 24 B raw_equal True l1/src/abci/engine.rs 316 46
+0x6451130 24 B raw_equal True l1/src/abci/engine.rs 262 17
+0x646e840 24 B raw_equal True l1/src/abci/engine.rs 514 35
+0x6476750 24 B raw_equal True l1/src/abci/state.rs 76 77
+0x6476778 24 B raw_equal True l1/src/abci/state.rs 79 100
+0x6476790 24 B raw_equal True l1/src/abci/state.rs 82 21
+0x64767a8 24 B raw_equal True l1/src/abci/state.rs 123 37
+0x64767c0 24 B raw_equal True l1/src/abci/state.rs 113 9
+0x64767d8 24 B raw_equal True l1/src/abci/state.rs 102 40
+0x6479ce0 24 B raw_equal True l1/src/abci/engine.rs 557 17
+0x649c450 24 B raw_equal True l1/src/abci/engine.rs 339 17
+0x649c468 24 B raw_equal True l1/src/abci/engine.rs 332 25
+0x649d9c8 24 B raw_equal True l1/src/abci/state.rs 151 17
+0x649d9e0 24 B raw_equal True l1/src/abci/state.rs 151 35
+0x649d9f8 24 B raw_equal True l1/src/abci/state.rs 161 83
+0x649da10 24 B raw_equal True l1/src/abci/state.rs 193 56
+0x649da28 24 B raw_equal True l1/src/abci/state.rs 195 17
+0x649da40 24 B raw_equal True l1/src/abci/state.rs 195 64
+0x64aa208 24 B raw_equal True l1/src/abci/state.rs 460 78
+0x64aa230 24 B raw_equal True l1/src/abci/state.rs 201 9
+0x64aa248 24 B raw_equal True l1/src/abci/state.rs 201 32
+0x64aa260 24 B raw_equal True l1/src/abci/state.rs 340 21
+0x64aa290 24 B raw_equal True l1/src/abci/abci_hash.rs 28 37
+0x64b7ec8 24 B raw_equal True l1/src/abci/engine.rs 431 21
+0x64b7ee0 24 B raw_equal True l1/src/abci/engine.rs 169 13
+0x64b7ef8 24 B raw_equal True l1/src/abci/engine.rs 170 13
+0x64b7f10 24 B raw_equal True l1/src/abci/engine.rs 171 13
+0x64b7f28 24 B raw_equal True l1/src/abci/engine.rs 172 13
+0x64b7f40 24 B raw_equal True l1/src/abci/engine.rs 175 17
+0x64b7f58 24 B raw_equal True l1/src/abci/engine.rs 168 13
+0x64b7f80 24 B raw_equal True l1/src/abci/engine.rs 316 46
+0x64b7fb0 24 B raw_equal True l1/src/abci/engine.rs 262 17
+0x64bc830 24 B raw_equal True l1/src/abci/hash_signature_tracker.rs 174 42
+0x64bc848 24 B raw_equal True l1/src/abci/hash_signature_tracker.rs 184 22
+0x64bc860 24 B raw_equal True l1/src/abci/hash_signature_tracker.rs 107 28
+0x64bc878 24 B raw_equal True l1/src/abci/hash_signature_tracker.rs 123 32
+57 of 57 records raw-equal, 1368 B
+$ python3 research/work-items/RE-009-node115-abci-locations/locations.py --register
+registered 57 data windows 1368 B
