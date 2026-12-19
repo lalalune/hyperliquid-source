@@ -1,0 +1,21 @@
+{
+ "id_prefix": "node115-p08-event-enum-drop-",
+ "shard": "research/byte-windows/rust-core-p08-event-enum-drop.json",
+ "component": "foundation",
+ "dependency": "rust-core",
+ "source_kind": "Rust 1.95.0 drop glue (core::ptr::drop_in_place) for a probe type, built with cargo, ThinLTO and tikv-jemallocator",
+ "min_bytes": 10,
+ "symbol": "drop_in_place",
+ "crate": "p08_event_enum",
+ "label": "core (rustc 1.95.0) drop glue for %(instance)s (%(start)s)",
+ "starts": [
+  "0x51c15a0",
+  "0x5b1be90"
+ ],
+ "types": {
+  "Entry": "Entry, an 8-arm enum with a vector-capacity niche at +0: arm 3 holds a Vec<[u8; 20]> and the vote-event Event, arm 4 a capacity-niche enum of (Vec<[u8; 32]>, u64) or BTreeMap<[u8; 20], u64>, arm 5 a Vec of 72-byte rows with a String at +0, arm 7 a String; arms 0, 1, 2 and 6 own nothing (layout stand-ins; Event from RE-010-node115-vote-event-handlers)"
+ },
+ "components": {
+  "5b1be90": "bridge"
+ }
+}
