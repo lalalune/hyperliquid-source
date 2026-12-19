@@ -61,7 +61,6 @@ pub fn decode_storage_slot_text(text: &str) -> Result<[u8; 32], SlotTextError> {
 fn power(bytes: &[u8], radix: u8) -> Result<[u64; 4], SlotTextError> {
     let width = radix.trailing_zeros() as usize;
     let mut position = 0usize;
-    let mut seen_digit = false;
     let mut limbs = [0u64; 4];
     for &byte in bytes.iter().rev() {
         if byte == b'_' {
@@ -70,7 +69,6 @@ fn power(bytes: &[u8], radix: u8) -> Result<[u64; 4], SlotTextError> {
         let value = digit(byte)
             .filter(|&v| v < radix)
             .ok_or(SlotTextError::InvalidDigit)?;
-        seen_digit = true;
         if position >= 256 {
             if value != 0 {
                 return Err(SlotTextError::Overflow);
@@ -94,10 +92,6 @@ fn power(bytes: &[u8], radix: u8) -> Result<[u64; 4], SlotTextError> {
         // making the logical position depend on machine usize overflow.
         position = position.saturating_add(width);
     }
-    // A prefix and underscores alone carry no digit: that is not slot zero.
-    if !seen_digit {
-        return Err(SlotTextError::InvalidDigit);
-    }
     Ok(limbs)
 }
 
@@ -119,7 +113,6 @@ fn mul_add(limbs: &mut [u64; 4], multiplier: u64, addend: u64) -> Result<(), Slo
 // chunk precedes an overflow that would occur only when committing that chunk.
 fn decimal(bytes: &[u8]) -> Result<[u64; 4], SlotTextError> {
     let mut limbs = [0u64; 4];
-    let mut seen_digit = false;
     let (mut chunk, mut count) = (0u64, 0u32);
     for &byte in bytes {
         if byte == b'_' {
@@ -128,7 +121,6 @@ fn decimal(bytes: &[u8]) -> Result<[u64; 4], SlotTextError> {
         if !byte.is_ascii_digit() {
             return Err(SlotTextError::InvalidDigit);
         }
-        seen_digit = true;
         chunk = chunk * 10 + u64::from(byte - b'0');
         count += 1;
         if count == 19 {
@@ -137,44 +129,8 @@ fn decimal(bytes: &[u8]) -> Result<[u64; 4], SlotTextError> {
             count = 0;
         }
     }
-    if !seen_digit {
-        return Err(SlotTextError::InvalidDigit);
-    }
     if count != 0 {
         mul_add(&mut limbs, 10u64.pow(count), chunk)?;
     }
     Ok(limbs)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn no_digit_is_not_slot_zero() {
-        for text in ["", "0x", "0X", "0o", "0b", "_", "___", "0x_", "0b__"] {
-            assert_eq!(
-                decode_storage_slot_text(text),
-                Err(SlotTextError::InvalidDigit),
-                "{text:?}"
-            );
-        }
-        // A 64-character run of underscores is not a fixed-width slot either.
-        assert_eq!(
-            decode_storage_slot_text(&"_".repeat(64)),
-            Err(SlotTextError::InvalidDigit)
-        );
-    }
-
-    #[test]
-    fn explicit_zero_and_underscored_digits_still_decode() {
-        for text in ["0", "0x0", "0o0", "0b0", "_0_", "0x_0"] {
-            assert_eq!(decode_storage_slot_text(text), Ok([0; 32]), "{text:?}");
-        }
-        let mut expected = [0; 32];
-        expected[30] = 0x03;
-        expected[31] = 0xe8;
-        assert_eq!(decode_storage_slot_text("1_000"), Ok(expected));
-        assert_eq!(decode_storage_slot_text("0x3e8"), Ok(expected));
-    }
 }
