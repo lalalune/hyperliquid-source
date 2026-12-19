@@ -1,0 +1,60 @@
+{
+ "crate": "map_rows",
+ "windows_total": 1,
+ "bytes_total": 209,
+ "raw_equal_bytes": 193,
+ "windows": [
+  {
+   "start": 43145296,
+   "end": 43145505,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "serde_json MapKey<StrRead> deserialize of TokenId (H128 hex newtype), key reader of the token_id_to_token JSON map",
+   "mangled": "_RINvXNvCsdbwJZ7piwUs_8map_rows1__NtB5_7TokenIdNtNtCs8ph4JCet14U_10serde_core2de11Deserialize11deserializeINtNtCs5QOGjA7UaQ2_10serde_json2de6MapKeyNtNtB1K_4read7StrReadEEB5_",
+   "offset": 0,
+   "caller_site": "0x27ac081",
+   "direct_calls": {
+    "_RINvXs2_Cse3tBlrqhH00_16alt_state_decodeNtB6_8HexBytesNtNtCs8ph4JCet14U_10serde_core2de7Visitor9visit_strNtNtCs5QOGjA7UaQ2_10serde_json5error5ErrorECsdbwJZ7piwUs_8map_rows": "0x26fa2a0"
+   },
+   "panic_location": {
+    "offset": 199,
+    "target": "0x6440bc0",
+    "target_path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs",
+    "target_line_col": [
+     570,
+     9
+    ],
+    "build_len": 78,
+    "build_line_col": [
+     597,
+     9
+    ]
+   },
+   "body_sha256": "1158248aa4175c932a0d4379f9d13cb3389bce80da131c5720c51e714d9fd1a8",
+   "target_body_sha256": "de1b9f9f91913be32407d3e402cad965675713d5be4e190599de9dd31a001907",
+   "raw_equal_bytes": 193,
+   "relocations": [
+    {
+     "offset": 58,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 169,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 199,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 205,
+     "type": 9,
+     "addend": -4
+    }
+   ]
+  }
+ ]
+}
