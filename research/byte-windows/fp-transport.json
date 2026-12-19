@@ -6153,6 +6153,32 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-fp-transport-lock-drop-5626340",
+      "label": "ProfiledRwLock cleanup from with_tracking (0x5626340)",
+      "component": "transport",
+      "target": "node115",
+      "start": 90334016,
+      "end": 90334298,
+      "target_body_sha256": "befc18a4321ae47f322feb79dfb237688ba92ea34612570343a95af4b2c777d7",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-lock-drop/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "6471181e3af7cfd3a268075ff9f0f310e7d460a96f9786c622db839a4b881214"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-lock-drop/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-lock-drop/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
