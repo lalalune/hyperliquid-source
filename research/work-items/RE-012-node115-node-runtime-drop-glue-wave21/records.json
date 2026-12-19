@@ -1,0 +1,79 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "start": 94630576,
+   "end": 94630724,
+   "source_offset": 0,
+   "target_body_sha256": "df616db129186b1ac55149cab393580aaa7360b9eab7a1bc7b3cc1c714a1661e",
+   "source_body_sha256": "2d74d16b5d41bc21dbcae0b8a5fd23fbb158b563f562c36d8ce45e40d5cb65dc",
+   "bytes": 148,
+   "relocation_bytes": 24,
+   "non_relocation_bytes": 124,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 31,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 89,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 107,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 130,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 138,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 144,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x5a3c2b0",
+    "0x64df4a0",
+    "0x5249e80",
+    "0x5a509e0",
+    "0x63f0a50",
+    "0x64df4c0"
+   ],
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "owner_evidence": "only caller 0x5a82670 (node/src/gossip_config.rs:103, node-runtime by RE-001); out-of-line callees 0x5a509e0 (registered Vec32Tail drop) and 0x5249e80 (BTreeMap drop)",
+   "role": "async fn future awaiting a 4 KiB inner future while it holds an argument record (Vec<u32> and a u32 set)",
+   "rust_type": "g7::f::{{closure}} (async fn f(s: S, k: u64, j: [u64; 2]) -> u64)",
+   "codegen_units": 1,
+   "operand_pairs": {
+    "0x5a3c2b0": "_ZN54_$LT$m..g7..Inner$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x5249e80": "_ZN4core3ptr72drop_in_place$LT$alloc..collections..btree..set..BTreeSet$LT$u32$GT$$GT$",
+    "0x5a509e0": "_ZN4core3ptr29drop_in_place$LT$m..g7..S$GT$",
+    "0x63f0a50": "_Unwind_Resume",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   },
+   "lsda_call_sites": 4,
+   "lsda_equal": true
+  }
+ ]
+}
