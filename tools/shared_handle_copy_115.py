@@ -89,14 +89,30 @@ def copy_active_handle(holder, global_byte=0):
     replaced by the returned pair; the old destination pair is
     not released.
     """
+    # Exact holder/selector/slot/control shapes: a Holder
+    # subclass spells the slots it yields, a non-null selector
+    # that is not a Selector crashes raw on the flag read (a
+    # Selector subclass spells the flag), a list/string slot
+    # unpacks into a pair it is not, and a string/nonzero-int
+    # control crashed raw on the count read. Only the selected
+    # slot is read, so the other slot stays unchecked.
+    if type(holder) is not Holder:
+        raise TypeError("holder must be an exact Holder")
     selector = holder.selector
+    if not _is_null_qword(selector) and type(selector) is not Selector:
+        raise TypeError("selector must be an exact Selector")
     if _is_null_qword(selector) \
             or _word(selector.flag, 0xFF, "flag") == 0:
-        pointer, control = holder.slot_a
+        slot = holder.slot_a
     else:
-        pointer, control = holder.slot_b
+        slot = holder.slot_b
+    if type(slot) is not tuple or len(slot) != 2:
+        raise TypeError("handle slot must be an exact pair")
+    pointer, control = slot
     if _is_null_qword(control):
         return pointer, None, None
+    if type(control) is not ControlBlock:
+        raise TypeError("control must be an exact ControlBlock")
     # Both arms reach 0x5d50426 only after testing the copied control.
     global_byte = _word(global_byte, 0xFF, "global_byte")
     control.count = (_word(control.count, MASK32, "count") + 1) & MASK32

@@ -197,6 +197,43 @@ def main():
               == ("ptr-b", None, None),
               "null qword control in slot B, global byte unread")
 
+    # Exact shapes: a Holder/Selector/ControlBlock subclass
+    # spells the slot, flag or count it yields, a list/string
+    # slot unpacks into a pair it is not, and a string control
+    # crashes raw on the count read. The unselected slot and a
+    # null-qword control stay unchecked.
+    class LyingHolder(Holder):
+        pass
+
+    class LyingSelector(Selector):
+        pass
+
+    class LyingControl(ControlBlock):
+        pass
+
+    ctrl = ControlBlock(3)
+    for bad_holder in (LyingHolder(("a", ctrl), None, ("b", None)),
+                       [("a", ctrl), None, ("b", None)], "holder"):
+        expect_raises(TypeError,
+                      lambda h=bad_holder: copy_active_handle(h),
+                      "malformed holder refused")
+    for bad_selector in (LyingSelector(1), 1, "selector"):
+        holder = Holder(("a", None), bad_selector, ("b", None))
+        expect_raises(TypeError, lambda h=holder: copy_active_handle(h),
+                      "malformed selector refused")
+    for bad_slot in (["a", ctrl], "ab", ("a",), ("a", ctrl, "x")):
+        holder = Holder(bad_slot, None, ("b", None))
+        expect_raises(TypeError, lambda h=holder: copy_active_handle(h),
+                      "malformed slot refused")
+    for bad_control in (LyingControl(3), "control", 1):
+        holder = Holder(("a", bad_control), None, ("b", None))
+        expect_raises(TypeError, lambda h=holder: copy_active_handle(h),
+                      "malformed control refused")
+    check(ctrl.count == 3, "malformed shapes leave the count intact")
+    holder = Holder(("a", None), None, "unselected")
+    check(copy_active_handle(holder) == ("a", None, None),
+          "unselected slot stays unread")
+
     print("%d checks pass" % CHECKS[0])
 
 
