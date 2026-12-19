@@ -448,12 +448,14 @@ fn write_kv_file_atomic(path: &Path, entries: &BTreeMap<Vec<u8>, Vec<u8>>) -> io
 
 pub(crate) fn write_bytes_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
     let tmp = path.with_extension("tmp");
-    {
-        let mut f = File::create(&tmp)?;
-        f.write_all(bytes)?;
-        f.sync_all()?;
+    let mut f = File::create(&tmp)?;
+    let write_res = f.write_all(bytes).and_then(|()| f.sync_all());
+    drop(f);
+    if let Err(err) = write_res.and_then(|()| fs::rename(&tmp, path)) {
+        let _ = fs::remove_file(&tmp);
+        return Err(err);
     }
-    fs::rename(&tmp, path)
+    Ok(())
 }
 
 fn read_kv_file(path: &Path) -> io::Result<BTreeMap<Vec<u8>, Vec<u8>>> {
