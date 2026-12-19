@@ -53,7 +53,7 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read a capacity/length field at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 KEY_ADDRESS = 0x93A200
