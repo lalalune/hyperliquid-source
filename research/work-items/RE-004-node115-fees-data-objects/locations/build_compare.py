@@ -3,6 +3,9 @@
 
 Two builds from harness/ (so rustc records the path l1/src/fees/fees.rs): exact (the index w[1] at line 259,
 column 57, as the node Location 0x6468b98 says) and shifted (control: one more space, column 58).
+Two builds of the open-order cap source: cap (split_cap.py moves its add calls to the files and positions of the
+node Locations 0x6483fe0, 0x6492e68 and 0x6493948) and cap-original (control: src/node115-fees/src/open_order_cap.rs
+as it is, with the RE-004-node115-open-order-cap flags).
 Writes results.json. Needs rustc 1.95.0 (rustup toolchain 1.95.0). The captured node is only read.
 """
 import json
@@ -21,6 +24,43 @@ FLAGS = ["--edition=2021", "--crate-name", "fees_pl", "-C", "opt-level=3", "-C",
          "-C", "save-temps"]
 OBJECT = 0x6468b98
 FUNCTION = 0x36e1b10
+CAP_OBJECTS = [0x6483fe0, 0x6492e68, 0x6493948, 0x648c4c0, 0x6476b48]
+CAP_FUNCTIONS = [0x2a82220, 0x5495210, 0x5495680, 0x2b91990]
+CAP_FLAGS = ["--crate-type=lib", "--edition=2021", "--emit=obj", "-Copt-level=3", "-Coverflow-checks=on"]
+
+
+def compare(name, objs):
+    out = subprocess.run([sys.executable, "-B", "compare.py", name, str(objs)], cwd=RE002, check=True,
+                         capture_output=True, text=True).stdout.strip().splitlines()[-1]
+    print(out)
+    return json.loads(out), pickle.loads((ROOT / "work/RE-002-node115-data-objects/compare" / f"{name}.pickle").read_bytes())
+
+
+def run_cap(tag):
+    tree = WORK / tag / "tree"
+    objs = WORK / tag / "objects"
+    for d in (tree, objs):
+        shutil.rmtree(d, ignore_errors=True)
+    objs.mkdir(parents=True)
+    if tag == "cap":
+        sys.path.insert(0, str(HERE))
+        import split_cap
+        split_cap.split(tree)
+        subprocess.run(["rustc", "+1.95.0", *CAP_FLAGS, "l1/src/open_order_cap.rs", "-o", str(objs / "v.o")], cwd=tree,
+                       check=True)
+    else:
+        subprocess.run(["rustc", "+1.95.0", *CAP_FLAGS, "src/node115-fees/src/open_order_cap.rs", "-o",
+                        str(objs / "v.o")], cwd=ROOT, check=True)
+    summary, d = compare("fees-locations-" + tag, objs)
+    ranges = {va: (size, row[0]) for (va, size), row in d["ranges"].items()}
+    objects = {hex(a): dict(zip(("size", "verdict"), ranges.get(a, (None, "not reached by a paired function"))))
+               for a in CAP_OBJECTS}
+    functions = {}
+    for a in CAP_FUNCTIONS:
+        fn = d["functions"].get(a)
+        functions[hex(a)] = ({"verdict": fn[0], "differing_data": [list(x) for x in fn[5]]} if fn
+                             else {"verdict": "not paired"})
+    return {"summary": summary, "objects": objects, "functions": functions}
 
 
 def run(tag):
@@ -56,8 +96,13 @@ def run(tag):
 
 def main():
     res = {tag: run(tag) for tag in ("exact", "shifted")}
+    res.update({tag: run_cap(tag) for tag in ("cap", "cap-original")})
     (HERE / "results.json").write_text(json.dumps(res, indent=1, sort_keys=True) + chr(10))
-    for tag, r in res.items():
+    for tag in ("cap", "cap-original"):
+        print(tag, {k: v["verdict"] for k, v in res[tag]["objects"].items()},
+              {k: v["verdict"] for k, v in res[tag]["functions"].items()})
+    for tag in ("exact", "shifted"):
+        r = res[tag]
         print(tag, "column", r["column"], hex(OBJECT), r["objects"][hex(OBJECT)]["verdict"], hex(FUNCTION),
               r["functions"][hex(FUNCTION)]["verdict"])
 
