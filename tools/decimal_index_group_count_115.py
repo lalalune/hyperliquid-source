@@ -53,7 +53,12 @@ def parse_decimal_u64(text):
     - Leading zeros are accepted; no sign, whitespace, or other prefix
       is accepted.
     """
-    if not isinstance(text, (bytes, bytearray, memoryview)):
+    # Exact buffer types only: a bytes subclass can substitute
+    # different digits through __bytes__, and a memoryview over
+    # wider elements reinterprets its storage as digit bytes;
+    # neither is the byte view the parser reads.
+    if type(text) not in (bytes, bytearray, memoryview) or (
+            type(text) is memoryview and text.itemsize != 1):
         raise TypeError("text must be bytes-like")
     text = bytes(text)
     if len(text) == 0:
