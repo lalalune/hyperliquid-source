@@ -3,13 +3,13 @@
 - Component ID: RE-015 `info-api` ([#3921](https://github.com/lalalune/hyperliquid-source/issues/3921)), behavior gate.
 - Target release and full SHA-256: Linux x86-64 node #115,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-- Source commit: based on `origin/main` at `ade3ebccfe`; extended on `9ec5f3d02e` (perpDexLimits, then validatorL1Votes) and on `3e9acc25d9` (eight scalar, vector and set arms). No reference source for the node code.
+- Source commit: based on `origin/main` at `ade3ebccfe`; extended on `9ec5f3d02e` (perpDexLimits, then validatorL1Votes) and on `3e9acc25d9` (eight scalar, vector and set arms, then the reserve and two annotation arms). No reference source for the node code.
 - Claim status: observation for the interpreted replies and the instruction facts cited below;
   inference for reply names (from the selector packet's jump-table order); unresolved items listed
   at the end.
-- Scope included: the selector `0x2f00c30` and everything it reaches for 22 of its 55 arms, with
-  95 replies; the info-api writers for those replies.
-- Scope excluded: the other 33 arms, the request handler and the state queries that build a reply,
+- Scope included: the selector `0x2f00c30` and everything it reaches for 25 of its 55 arms, with
+  109 replies; the info-api writers for those replies.
+- Scope excluded: the other 30 arms, the request handler and the state queries that build a reply,
   every progress gate. No byte window is registered.
 
 ## Why
@@ -75,12 +75,14 @@ Checks made on every run:
 | 37 | userDexAbstraction | `0x2ef7ac0` | Option<bool> byte, passed in `%sil`: 0 false, 1 true, 2 None |
 | 42 | userAbstraction | `0x2ef6bd0` | tag byte (writer `0x2ede720`) |
 | 44 | perpCategories | `0x2ef9940` | i64::MIN then BTreeMap<String, String> (leaf 0x220 B: keys from +8, values from +0x110, parent_idx +0x218, len +0x21a; internal 0x280 B), else VecDeque<(String, String)> {cap, ptr, head, len} of 48-B rows |
+| 40 | borrowLendReserveState | `0x2ef85d0` | Option (None = 2 in the first word); Option<f64> {tag, value} utilization +0x00, oraclePx +0x10, totalSupplied +0x20, totalBorrowed +0x30; f64 borrowYearlyRate +0x40, supplyYearlyRate +0x48, balance +0x50, ltv +0x58 |
+| 43, 46 | perp/tokenAnnotation | `0x2ef81e0` | Option (None = i64::MIN at +0, `0x2ef822e`); category String +0, description +0x18, keywords Vec<String> +0x30, displayName Option<String> +0x48 (writer `0x2f052a0`) |
 | 50 | approvedBuilders | `0x2ef6f80` | Vec<[u8; 20]> (writer `0x2eb1d90`) |
 | 36 | perpDexLimits | `0x2ef6430` | Option (None = `0x8000000000000001` at +0, `0x2ef648b`); coinToOiCap pairs +0 (32 B, below); f64 totalOiCap +0x20, oiSzCapPerPerp +0x28, maxTransferNtl +0x30 (writer `0x2f15410`) |
 
-`replies.tsv` holds the 95 rows: kind, input (f64 as bit patterns, strings as hex), arm, status,
+`replies.tsv` holds the 109 rows: kind, input (f64 as bit patterns, strings as hex), arm, status,
 header key, Content-Type and body. sha256 of `replies.tsv`:
-`5dc25b2ef461bba5a799e54963e5ec05aab3d0217ec9e3284a6d5b841dd2aba2`. Each extension only appended
+`5a673cffb9c6ffaa53ca5f13d525521d63e61356721f0528e14ee0ead8c6b994`. Each extension only appended
 rows; the earlier rows are byte-identical.
 
 ### Findings
@@ -186,21 +188,28 @@ rows; the earlier rows are byte-identical.
     `approvedBuilders` writes the vector in its stored order (not sorted), as
     `approved_builders_response` does. `fileSnapshot` replies `null`; the crate has no writer for
     it (its handler answers 500 because it cannot write files), so that row compares a literal.
+15. **The reserve and annotation replies match without changes.** borrowLendReserveState writes
+    its four f64 fields and four optional ones in the order of `BorrowLendReserveStateSnapshot`
+    (None as `null`, `inf`/`NaN`/`-0.0` through the same f64 text). perpAnnotation and
+    tokenAnnotation share the constructor `0x2ef81e0` (their drops differ only in the arm) and
+    the writer `0x2f052a0`: `displayName` appears when Some (also when empty), `keywords` only
+    when the Vec is non-empty, as `AssetAnnotationSnapshot::write_full_json` does. 14 replies,
+    with every keyword String and the Vec freed at size.
 
 ## Implementation and comparison
 
-`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 95 inputs, writes it with the crate's
+`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 109 inputs, writes it with the crate's
 writer (`PerpDexStatusSnapshot`, `OutcomeDeployerLimitsSnapshot`, `UserRateLimitSnapshot`,
 `DelegatorSummary`, `MarginTableSnapshot`, `deploy_auction_status_json`, `votes_json`, `multisig_signers_json`, `delegations_json`,
 `user_vault_equities_json`, `perp_dex_limits_json`, `validator_l1_votes_json`, `UserRoleReply`,
 `perps_at_open_interest_cap_json`, `perp_categories_json`, `max_market_order_ntls_rows_json`,
-`approved_builders_response`, and the handler for the two abstraction replies; `maxBuilderFee` is the decimal text the server writes) and requires the
+`approved_builders_response`, `borrow_lend_reserve_state_json`, `annotation_opt_json`, and the handler for the two abstraction replies; `maxBuilderFee` is the decimal text the server writes) and requires the
 body to equal the #115 body byte for byte, plus status 200 and `application/json`. A second test
 pins the backspace/form-feed escape.
 
 Controls:
 
-- `verify.py --check` re-runs all 95 replies on eleven mutated inputs (each patch first checks
+- `verify.py --check` re-runs all 109 replies on thirteen mutated inputs (each patch first checks
   the original byte) and requires each to change at least one reply: selector bias
   `subq $2 -> $3` (59/64 change), margin-table key length `0xb -> 0xa` at `0x2f13bd4` (5/64), the
   f64 trim byte `'0' -> '1'` at `0x44a6225` (31/64), serde_json `ESCAPE[0x08]` `b -> u` (3/64),
@@ -213,9 +222,12 @@ Controls:
   (2/95, the agent and sub-account rows), the text `portfolioMargin` `p -> q` at `0x6420cb`
   (1/95) and the row f64 displacement `+8 -> +0` of `lea 0x8(%r14)` at `0x2eb1a17` (1/95: it
   changes the first row of the four-row reply; the loop body has its own copy, and the other
-  reply's first row prints `0.0` either way). 11/11 rejected.
+  reply's first row prints `0.0` either way). 11/11 rejected. The thirteen-control run on 109
+  replies adds the annotation key `keywords` `k -> x` at `0x459368` (4/109) and the reserve key
+  `totalBorrowed` `t -> x` at `0x643e37` (3/109); 13/13 rejected (offline.log).
 - Rust control: `UserRoleReply::Agent` written without its data object fails on the agent row;
-  a `Vec<String>` for perpsAtOpenInterestCap does not compile against the set writer (offline.log).
+  a `Vec<String>` for perpsAtOpenInterestCap does not compile against the set writer; the
+  annotation writer emitting `keywords` for an empty Vec fails (offline.log).
 - Rust control: `validator_l1_votes_json` writing `[]` for absent voters fails the test on the
   first reply with `votes: null` (offline.log).
 - With the two new escape arms removed from `extended.rs`, both Rust tests fail on the marginTable
@@ -223,16 +235,16 @@ Controls:
 
 ## Results and limitations
 
-- 95 replies over 22 of 55 selector arms equal the info-api writers, after the seven corrections above (u8 maxLeverage, `\b`/`\f` escapes, vote row types, signer set, validatorL1Votes action and voters, userRole data, perpsAtOpenInterestCap set).
-- Not covered: the other 33 arms (most need nested maps, sets or `Arc` payloads), the request
+- 109 replies over 25 of 55 selector arms equal the info-api writers, after the seven corrections above (u8 maxLeverage, `\b`/`\f` escapes, vote row types, signer set, validatorL1Votes action and voters, userRole data, perpsAtOpenInterestCap set).
+- Not covered: the other 30 arms (most need nested maps, sets or `Arc` payloads), the request
   handler `0x2e3ed10`, the service body `0x29738e0` and the state queries that produce a reply, so
   the server's own choice of values (for example the empty margin-table description) is not tested
   here. Reply names are those of the selector packet and are inferred.
 - No gate change requested; `behavior` stays as recorded, `identity` false.
 
 Next question: arm 19 (subAccounts, writer `0x2f135d0`, which nests the clearinghouseState and
-spot writers), once the row layouts of `RE-012-i11361-sub-accounts` land; then arms 13, 40, 43/46
-(flat or optional records that already run) and the `O` (outcome deploy) action of validatorL1Votes, the dataful entry 5 of
+spot writers), with the row layouts of `RE-012-i11361-sub-accounts` (merged in #12115); then arm 13
+(activeAssetData, which already runs) and the `O` (outcome deploy) action of validatorL1Votes, the dataful entry 5 of
 `0x64233c`, whose inner niche values up to `0x800000000000000c` select the outcome operations
 (the arm writes `O` and calls `0x2f10d70` at `0x2ee3588`); then the remaining arms whose payloads are Arc or
 nested maps.

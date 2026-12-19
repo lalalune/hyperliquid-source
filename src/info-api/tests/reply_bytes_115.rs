@@ -1,7 +1,7 @@
 //! RE-015 #3921: complete reply bodies of node #115 against the info-api writers.
 //!
 //! `replies.tsv` holds the status, Content-Type and body that the #115 reply
-//! selector `0x2f00c30` produces for 95 replies over 22 arms, interpreted from
+//! selector `0x2f00c30` produces for 109 replies over 25 arms, interpreted from
 //! the pinned ELF by
 //! `research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py`. Every
 //! function below the selector ran from #115 bytes, including the f64 text
@@ -15,6 +15,8 @@ use info_api::response::extended::{
     OutcomeDeployerLimitsSnapshot, PerpDexLimitsSnapshot, PerpDexStatusSnapshot,
     validator_l1_votes_json, ValidatorL1VoteAction, ValidatorL1VoteEntry, UserRateLimitSnapshot, UserVaultEquityEntry, VoteChoice,
     perp_categories_json, perps_at_open_interest_cap_json, UserRoleReply,
+    annotation_opt_json, borrow_lend_reserve_state_json, AssetAnnotationSnapshot,
+    BorrowLendReserveStateSnapshot,
 };
 use info_api::handler::{
     approved_builders_response, AbstractionState, InfoApiServer, InfoStateSnapshot, UserAbstraction,
@@ -359,6 +361,33 @@ fn rust_body(kind: &str, input: &V) -> String {
                 .collect();
             perp_categories_json(pairs.iter().map(|(c, k)| (c.as_str(), k.as_str())))
         }
+        "borrowLendReserveState" => match input {
+            V::None => borrow_lend_reserve_state_json(None),
+            V::List(r) => borrow_lend_reserve_state_json(Some(&BorrowLendReserveStateSnapshot {
+                utilization: r[0].opt_f().map(wire_amount),
+                oracle_px: r[1].opt_f().map(wire_amount),
+                total_supplied: r[2].opt_f().map(wire_amount),
+                total_borrowed: r[3].opt_f().map(wire_amount),
+                borrow_yearly_rate: wire_amount(r[4].f()),
+                supply_yearly_rate: wire_amount(r[5].f()),
+                balance: wire_amount(r[6].f()),
+                ltv: wire_amount(r[7].f()),
+            })),
+            other => panic!("reserve {other:?}"),
+        },
+        "perpAnnotation" | "tokenAnnotation" => match input {
+            V::None => annotation_opt_json(None),
+            V::List(r) => annotation_opt_json(Some(&AssetAnnotationSnapshot {
+                category: text(&r[0]),
+                description: text(&r[1]),
+                keywords: r[2].list().iter().map(text).collect(),
+                display_name: match &r[3] {
+                    V::None => None,
+                    v => Some(text(v)),
+                },
+            })),
+            other => panic!("annotation {other:?}"),
+        },
         other => panic!("unknown reply kind {other}"),
     }
 }
@@ -390,7 +419,7 @@ fn node115_reply_bodies_match_the_writers() {
         assert_eq!(rust_body(kind, &value), body, "{kind} {input}");
         rows += 1;
     }
-    assert_eq!(rows, 95);
+    assert_eq!(rows, 109);
 }
 
 #[test]
