@@ -221,6 +221,7 @@ def make_records(config, target, funcs):
                   "component": item.get("component", config["component"]), "shard": item["shard"],
                   "role": item["role"], "attribution": item["attribution"],
                   "dependency": item.get("dependency"),
+                  "registered_by": item.get("registered_by"),
                   "start": start, "end": start + extent, "start_hex": f"{start:#x}",
                   "end_hex": f"{start + extent:#x}", "target_fde_bytes": extent,
                   "built_bytes": len(body), "source_offset": len(bodies),
