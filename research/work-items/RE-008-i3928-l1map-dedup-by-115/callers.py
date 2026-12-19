@@ -15,7 +15,7 @@ with path.open("rb") as f:
 rows = [l.rstrip(chr(10)).split(chr(9)) for l in gzip.open(ROOT / "research/work-items/RE-001-node115-function-owners/owners.tsv.gz", "rt")]
 owners = rows[1:]
 starts = [int(r[0], 16) for r in owners]
-for a in (0x3D98E30, 0x3D9B280, 0x3D99FF0):
+for a in (0x3D98E30, 0x3D9B280, 0x3D99FF0, 0x3D992B0):
     hits = [hex(base + m.start()) for m in re.finditer(rb"[\xe8\xe9]", data)
             if m.start() + 5 <= len(data) and base + m.start() + 5 + struct.unpack_from("<i", data, m.start() + 1)[0] == a]
     print(hex(a), "direct callers", hits)

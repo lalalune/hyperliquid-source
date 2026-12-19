@@ -1,5 +1,5 @@
-//! Vec::dedup_by bodies of node 115 at 0x3d98e30, 0x3d9b280 and 0x3d99ff0 (RE-008-i3928-l1map-dedup-by-115),
-//! built from the probe of RE-008-i3928-l1map-extend-from-iter-115 with the real 40-byte row of trigger_b.
+//! Vec::dedup_by bodies of node 115 at 0x3d98e30, 0x3d9b280, 0x3d99ff0 and 0x3d992b0 (RE-008-i3928-l1map-dedup-by-115),
+//! built from the probe of RE-008-i3928-l1map-extend-from-iter-115 with the real rows of trigger_b (40 B) and trigger_d (104 B).
 //!
 //! Independent Rust reconstruction of four complete L1Map::from_iter
 //! monomorphizations in node 115 (0x3c6d480..0x3c6d93a), owners by caller:
@@ -124,7 +124,7 @@ pub struct K2(pub u64, pub bool);
 #[unsafe(no_mangle)]
 pub fn trigger_c(s: SrcH<(Address, ()), 3>) -> L1Map<Address, ()> { L1Map::from_iter(s) }
 #[unsafe(no_mangle)]
-pub fn trigger_d(s: Src<(u64, (Vec<[u64; 9]>, [u64; 9])), 3>) -> L1Map<u64, (Vec<[u64; 9]>, [u64; 9])> { L1Map::from_iter(s) }
+pub fn trigger_d(s: Src<(Address, (Vec<[u64; 9]>, [u64; 7])), 3>) -> L1Map<Address, (Vec<[u64; 9]>, [u64; 7])> { L1Map::from_iter(s) }
 
 pub mod vecs {
     pub fn collect_extend<T, I: IntoIterator<Item = T>>(iter: I) -> Vec<T> {

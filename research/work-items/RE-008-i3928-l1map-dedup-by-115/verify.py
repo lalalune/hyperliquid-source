@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Rebuild probe.rs and compare three complete #115 Vec::dedup_by bodies called by L1Map::from_iter.
+"""Rebuild probe.rs and compare four complete #115 Vec::dedup_by bodies called by L1Map::from_iter.
 
 The callers are the L1Map::from_iter windows of RE-008-i3928-l1map-extend-from-iter-115
-(0x3c6d620, 0x3c6d480, 0x3c6d7b0). probe.rs is that packet probe with one change: the 40-byte
-row of 0x3c6d620 is (K2, BTreeSet<Address>) with a 16-byte key K2(u64, bool) instead of the
-(u64, DropN<4>) stand-in. dedup_by compares the u64 and the byte and drops the 24-byte value
+(0x3c6d620, 0x3c6d480, 0x3c6d7b0, 0x3c6d940). probe.rs is that packet probe with two changes: the
+40-byte row of 0x3c6d620 is (K2, BTreeSet<Address>) with a 16-byte key K2(u64, bool) instead of
+the (u64, DropN<4>) stand-in, and the 104-byte row of 0x3c6d940 is (Address, (Vec<[u64; 9]>,
+[u64; 7])) instead of (u64, (Vec<[u64; 9]>, [u64; 9])). dedup_by compares the u64 and the byte and drops the 24-byte value
 through 0x392ffe0, a BTreeMap<[u8; 20], SetValZST> drop. The from_iter bodies are not
 registered again here.
 
@@ -45,12 +46,15 @@ FLAGS = [
 
 MEMMOVE = 0x64DF568
 
-SLOTS = dict()
+SLOTS = dict([
+    (SDALLOCX, 0x635DE30),
+])
 
 TRIGGERS = dict(
     trigger_b="dedup_by_k16_btreeset",
     trigger_a="dedup_by_addr_pair",
     trigger_c="dedup_by_addr_set",
+    trigger_d="dedup_by_addr_vec72",
 )
 
 base.HERE = HERE
@@ -64,11 +68,16 @@ base.FUNCTIONS = dict(
     ]),
     dedup_by_addr_pair=(0x3D9B280, 0x3D9B3E5, []),
     dedup_by_addr_set=(0x3D99FF0, 0x3D9A112, []),
+    dedup_by_addr_vec72=(0x3D992B0, 0x3D995B6, [
+        (0x152, GOTPCREL, "_rjem_sdallocx", SDALLOCX, "jemalloc dealloc"),
+        (0x166, GOTPCREL, "_rjem_sdallocx", SDALLOCX, "jemalloc dealloc"),
+    ]),
 )
 
 base.SOURCE_CONTROLS = [
     ("dedup_by_k16_btreeset", "pub struct K2(pub u64, pub bool);", "pub struct K2(pub u64, pub u32);"),
     ("dedup_by_k16_btreeset", "            if a.0 == b.0 {", "            if a.0 == b.0 && black_box(true) {"),
+    ("dedup_by_addr_vec72", "Src<(Address, (Vec<[u64; 9]>, [u64; 7])), 3>) -> L1Map<Address, (Vec<[u64; 9]>, [u64; 7])>", "Src<(u64, (Vec<[u64; 9]>, [u64; 9])), 3>) -> L1Map<u64, (Vec<[u64; 9]>, [u64; 9])>"),
     ("dedup_by_addr_set", "pub fn trigger_c(s: SrcH<(Address, ()), 3>) -> L1Map<Address, ()>", "pub fn trigger_c(s: SrcH<(Address, u8), 3>) -> L1Map<Address, u8>"),
 ]
 

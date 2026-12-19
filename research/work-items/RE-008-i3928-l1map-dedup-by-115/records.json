@@ -137,6 +137,60 @@
     "raw_difference_offsets": [],
     "non_relocation_difference_offsets": []
    }
+  },
+  {
+   "name": "dedup_by_addr_vec72",
+   "start": 64590512,
+   "end": 64591286,
+   "source_offset": 1100,
+   "source_body_sha256": "b7f4b3bc7fee0a3b8ddaeda06c3839c32f6a594c18ca9e8d27341012a5ca02a7",
+   "target_body_sha256": "1be4fdc32505f3a8bb82b7d28ba22b2785c970ccdef58c4ca87f8811e24e13b4",
+   "relocations": [
+    {
+     "offset": 338,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 358,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 338,
+     "target": "0x64df4a0",
+     "role": "jemalloc dealloc"
+    },
+    {
+     "offset": 358,
+     "target": "0x64df4a0",
+     "role": "jemalloc dealloc"
+    }
+   ],
+   "comparison": {
+    "bytes": 774,
+    "raw_equal_bytes": 766,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 766,
+    "equal_non_relocation_bytes": 766,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     338,
+     339,
+     340,
+     341,
+     358,
+     359,
+     360,
+     361
+    ],
+    "non_relocation_difference_offsets": []
+   }
   }
  ]
 }
