@@ -1,0 +1,10 @@
+use tikv_jemallocator::Jemalloc;
+#[global_allocator]
+static GLOBAL: Jemalloc = Jemalloc;
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() < 2 {
+        return;
+    }
+    im_entry::run_all(args[1].as_bytes());
+}
