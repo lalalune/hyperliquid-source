@@ -36,6 +36,9 @@ impl EpochLookup<'_> {
             if address == 0 {
                 return Ok(NonMember);
             }
+            if position > 64 {
+                return Err(bounds);
+            }
             loop {
                 let node = storage(address)?;
                 let count =

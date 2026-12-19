@@ -131,6 +131,9 @@ pub fn lookup_epoch<'a>(
             return Ok(EpochLookup::Missing);
         }
         let mut height = word(map, 16);
+        if height > 64 {
+            return Err(bounds);
+        }
         loop {
             let node = storage(address)?;
             let len = u16::from_le_bytes(node.get(0x272..0x274).ok_or(bounds)?.try_into().unwrap())
