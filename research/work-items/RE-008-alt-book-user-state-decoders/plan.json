@@ -1,0 +1,38 @@
+{
+  "crate": "alt_state_decode",
+  "prefix": "node115-alt-decode16-",
+  "records": [
+    {
+      "type": "UserStateSerde",
+      "component": "orderbook",
+      "names": [
+        "struct UserStateSerde"
+      ]
+    },
+    {
+      "type": "BookUserState",
+      "component": "orderbook",
+      "names": [
+        "struct BookUserState"
+      ]
+    }
+  ],
+  "select": {
+    "UserStateSerde": [
+      "0x194c500",
+      "0x1a31200",
+      "0x3157750",
+      "0x31a8300",
+      "0x4a20980",
+      "0x4c02160"
+    ],
+    "(User, BookUserState)": [
+      "0x191f8e0",
+      "0x1925700",
+      "0x30cfe00",
+      "0x32823e0",
+      "0x4ab2f30",
+      "0x4b17350"
+    ]
+  }
+}
