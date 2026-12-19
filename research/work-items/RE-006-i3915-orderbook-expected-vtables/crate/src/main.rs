@@ -1,4 +1,4 @@
-//! Visitors whose dyn serde::de::Expected vtables node #115 keeps for orderbook types.
+//! Orderbook types whose dyn serde::de::Expected and dyn Debug vtables node #115 keeps.
 use core::fmt;
 use serde_core::de::{Expected, Visitor};
 
@@ -32,12 +32,24 @@ visitor!(OpenOrderTrackerVisitor, "struct OpenOrderTracker", expected_11);
 visitor!(SlabVisitor, "struct Slab", expected_12);
 visitor!(CloidTrackerVisitor, "struct CloidTracker", expected_13);
 
+#[derive(Debug)]
+pub enum Side {
+    Bid,
+    Ask,
+}
+
+#[inline(never)]
+pub fn debug_side() -> &'static dyn fmt::Debug {
+    &Side::Ask
+}
+
 fn main() {
     let all: [fn() -> &'static dyn Expected; 14] = [expected_0, expected_1, expected_2, expected_3, expected_4, expected_5, expected_6, expected_7, expected_8, expected_9, expected_10, expected_11, expected_12, expected_13];
     for f in all {
         let e = std::hint::black_box(f)();
         println!("{}", format_args!("{}", Wrap(e)));
     }
+    println!("{:?}", std::hint::black_box(debug_side)());
 }
 
 struct Wrap(&'static dyn Expected);
