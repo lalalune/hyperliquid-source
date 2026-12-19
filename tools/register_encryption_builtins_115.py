@@ -127,6 +127,15 @@ class GrowableVector:
 
 # --- PatternEntry ------------------------------------------------------
 
+def _flag_byte(value):
+    """The +0x48 flag as the binary reads it: one byte, so wide
+    spellings wrap (0x100 reads as 0) and bool/non-int spellings
+    refuse instead of aliasing a byte value."""
+    if type(value) is not int:
+        raise ValueError("flag must be an exact integer: %r" % (value,))
+    return value & 0xFF
+
+
 class PatternEntry:
     """0x70-byte record, vtable 0x64d8ed0.
 
@@ -139,7 +148,7 @@ class PatternEntry:
     def __init__(self, pattern, elements=(), flag=1, offset50=0):
         self.pattern = pattern
         self.elements = [(s, int(m)) for s, m in elements]
-        self.flag = flag
+        self.flag = _flag_byte(flag)
         self.offset50 = offset50
 
     def _elem_match(self, pos, query, mode, element):
@@ -183,7 +192,7 @@ class PatternEntry:
         if len(query) == len(pattern):
             # Equal lengths with a non-empty vector: exact match,
             # and the +0x48 flag must be set.
-            return query == pattern and self.flag != 0
+            return query == pattern and _flag_byte(self.flag) != 0
         if len(query) < len(pattern):
             return False
         if not query.startswith(pattern):
