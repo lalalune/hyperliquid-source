@@ -1,5 +1,5 @@
 $ git rev-parse HEAD
-d9456f998792a1f80c5fbbd9f9b78e870cc76011
+25bb38caa737df9ccfa3ac4ef88a4233ef470e3c
 $ python3 inventory.py --write
 {
  "by_rule": {
@@ -18,8 +18,8 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 20,
-   "bytes": 8295,
+   "functions": 18,
+   "bytes": 7430,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -40,8 +40,8 @@ $ python3 inventory.py --write
   }
  },
  "total_function_windows": {
-  "functions": 191,
-  "bytes": 271124,
+  "functions": 189,
+  "bytes": 270259,
   "compared": 156,
   "raw_equal": 10,
   "normalized_only": 146,
@@ -50,10 +50,10 @@ $ python3 inventory.py --write
 }
 $ python3 verify.py
 {
- "rows": 224,
+ "rows": 222,
  "counted": {
-  "functions": 191,
-  "bytes": 271124
+  "functions": 189,
+  "bytes": 270259
  },
  "failures": [],
  "failure_count": 0,
@@ -66,8 +66,8 @@ $ python3 checks.py
 closure FDEs 48 {'A': 33, 'B': 15}
 reachability classes against this inventory
   29 ('evm_rpc-referrers-only', 'A')
-  17 ('evm_rpc-referrers-only', 'C')
-  96 ('evm_rpc-referrers-only', 'not listed')
+  15 ('evm_rpc-referrers-only', 'C')
+  98 ('evm_rpc-referrers-only', 'not listed')
   1 ('evm_rpc-referrers-only', 'open')
   33 ('evm_rpc-source', 'A')
   15 ('evm_rpc-source', 'B')
