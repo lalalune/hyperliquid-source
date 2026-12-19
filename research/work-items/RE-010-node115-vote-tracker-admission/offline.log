@@ -1,0 +1,28 @@
+# offline.log: RE-010-node115-vote-tracker-admission (2026-12-19T10:18Z, base 4f7e504287)
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-010-node115-vote-tracker-admission/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE extents: 0x3691520 2964 bytes, 0x37cb3c0 554 bytes
+RELATIVE slot 0x64e79a0 -> 0x3691520; memcmp slot 0x64dfb50 is an import
+prefix 0x3691520..0x369189f: 200 instructions; direct calls 0x37cb3c0, 0x3f0ed80, 0x36dfda0
+witness instructions: 15
+control bypass_inverted            0x3691546: 0x74 -> 0x75 changes 43 rows
+control bypass_flag_0x35d          0x3691541: 0x5c -> 0x5d changes 15 rows
+control enabled_0x41_bypass_path   0x3691557: 0x40 -> 0x41 changes 2 rows
+control enabled_0x41_member_path   0x3691638: 0x40 -> 0x41 changes 1 rows
+control member_found_ignored       0x3691604: 0x75 -> 0x74 changes 11 rows
+control limit_998                  0x369185c: 0xe7 -> 0xe6 changes 10 rows
+control limit_jb                   0x369187c: 0x76 -> 0x72 changes 10 rows
+control limit_word_0x39            0x3691862: 0x38 -> 0x39 changes 7 rows
+control member_word_0x99           0x3691553: 0x98 -> 0x99 changes 2 rows
+scenarios: 45; continue 27, err:0x98 11, err:0x38 7
+cases.tsv matches
+(11 s)
+$ (cd src/action-dispatch && cargo test --offline --test vote_tracker_admission_115)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running tests/vote_tracker_admission_115.rs (../../work/target-ad/debug/deps/vote_tracker_admission_115-5f46b9abd713bea2)
+running 2 tests
+test tracker_admission_matches_interpreted_node ... ok
+test model_controls_are_detected ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
