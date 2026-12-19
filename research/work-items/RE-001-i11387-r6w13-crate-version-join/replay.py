@@ -286,14 +286,19 @@ def main():
     if out.read_bytes()!=data:
         # src/hl-node/Cargo.lock is a moving input. Everything else must still be
         # byte-identical; lock-only differences are reported, not hidden.
+        # Input digests of other moving repository files (build plan, audit) are
+        # reported too; every value derived from them must still be identical.
         LOCK='src/hl-node/Cargo.lock'
         def unlock(d):
-            d=json.loads(json.dumps(d)); d['inputs'].pop(LOCK,None)
+            d=json.loads(json.dumps(d)); d.pop('inputs')
             for row in d['rows']:row.pop('hl_node_lock_versions');row.pop('lock_assessment')
             return d
         recorded=json.loads(out.read_bytes())
         need(unlock(recorded)==unlock(result),'measurements drift')
-        print('LOCK DRIFT',recorded['inputs'][LOCK][:12],'->',result['inputs'][LOCK][:12])
+        need(set(recorded['inputs'])==set(result['inputs']),'input set drift')
+        for path in sorted(result['inputs']):
+            if recorded['inputs'][path]!=result['inputs'][path]:
+                print('LOCK DRIFT' if path==LOCK else 'INPUT DRIFT',path,recorded['inputs'][path][:12],'->',result['inputs'][path][:12])
         old={r['directory']:r for r in recorded['rows']}
         for row in result['rows']:
             o=old[row['directory']]
