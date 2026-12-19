@@ -20,6 +20,7 @@ pub mod clock;
 pub mod end_block;
 pub mod funding_settlement;
 pub mod global_actions;
+pub mod hard_policy;
 pub mod global_vote;
 pub mod halt;
 pub mod liquidation_plan;
