@@ -1,0 +1,31 @@
+"""Checks for RE-002-node115-action-dispatch-data-closure."""
+import hashlib
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / "research" / "work-items" / "RE-002-node115-action-dispatch-data-closure"
+
+
+class ActionDispatchDataClosureTest(unittest.TestCase):
+    def test_manifest(self):
+        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+            digest, name = line.split(None, 1)
+            self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
+
+    def test_fresh_run_equals_committed(self):
+        out = subprocess.run([sys.executable, str(PACKET / "data.py")], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertIn("data.py: OK", out.stdout)
+
+    def test_summary(self):
+        s = json.loads((PACKET / "data-summary.json").read_text())
+        self.assertEqual((s["windows"], s["objects"], s["object_bytes"]), (663, 109, 7109))
+        self.assertEqual((s["exclusive_bytes"], s["exclusive_equal_bytes"]), (4386, 0))
+
+
+if __name__ == "__main__":
+    unittest.main()
