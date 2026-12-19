@@ -89,5 +89,35 @@ class AbciDigestCheckTests(unittest.TestCase):
         self._rejects(self._patch(0x5a07531 + 5, b'\x50'))
 
 
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        from unittest import mock
+        class ResultDict(dict): pass
+        class FdesList(list): pass
+        gap = 0x5a07527 - 0x5a05d07
+        code = packet.COMPARE + bytes(gap - len(packet.COMPARE)) + packet.COMPARE
+        frames = {0x5a05d07: packet.WRAPPER_A, 0x5a07527: packet.WRAPPER_B,
+                  0x2d2511b: 0x2d23610, 0x5a061ff: packet.WRAPPER_A,
+                  0x5a07a54: packet.WRAPPER_B}
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+             mock.patch.object(packet, 'rip_target',
+                               lambda d, va, p, l: next(x[3] for x in packet.REFERENCES if x[0] == va)), \
+             mock.patch.object(packet, 'read_va', lambda d, va, n: packet.STRINGS[va]), \
+             mock.patch.object(packet, 'relative_relocations',
+                               lambda d: {packet.RECORD_SLOT: packet.RECORD}), \
+             mock.patch.object(packet, 'text', lambda d: (0x5a05d07, code)), \
+             mock.patch.object(packet, 'lea_refs',
+                               lambda d, t: [0x2d2511b, 0x5a061ff, 0x5a07a54]), \
+             mock.patch.object(packet, 'frame', lambda f, v: frames[v]), \
+             mock.patch.object(packet, 'direct_calls',
+                               lambda d, fn: [0x5a07fe5, 0x5a08845]):
+            self.assertEqual(packet.bind(bytes(64), [])['sha256'], packet.SHA256)
+            for args in ((bytearray(64), []), (bytes(64), FdesList())):
+                with self.assertRaises(ValueError):
+                    packet.bind(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()
