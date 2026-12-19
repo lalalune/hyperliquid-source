@@ -124,6 +124,7 @@ def main():
     print("env Vec<24-byte element> dealloc pattern present twice")
     if len(sys.argv) > 1:
         probe(Path(sys.argv[1]), target, a, tables[0x4f122c0])
+        arc(Path(sys.argv[1]) / "arc", target)
 
 
 def probe(directory, target, body, table):
@@ -147,6 +148,33 @@ def probe(directory, target, body, table):
     assert len(blocks) == 3 and x[blocks[0][1]][0] == 0x93b
     raw = sum(p == q for p, q in zip(code, body))
     print("raw-equal bytes at equal offsets", raw, "of", len(code), "(offsets shift after the residual)")
+
+
+def residual(body, code):
+    x, y = norm(body), norm(code)
+    sm = difflib.SequenceMatcher(None, [s for _, s in x], [s for _, s in y], autojunk=False)
+    blocks = [op for op in sm.get_opcodes() if op[0] != "equal"]
+    out = []
+    for tag, i1, i2, j1, j2 in blocks:
+        t = [f"{x[k][0]:#x} {x[k][1]}" for k in range(i1, i2)]
+        p = [f"{y[k][0]:#x} {y[k][1]}" for k in range(j1, j2)]
+        print("residual", tag, "target", t, "probe", p)
+        out.append((tag, [x[k][1] for k in range(i1, i2)], [y[k][1] for k in range(j1, j2)], x[i1][0]))
+    return out
+
+
+def arc(directory, target):
+    """Same harness, other environment: does 0x4f18bd0 show the same pad residual?"""
+    start = 0x4f18bd0
+    fde = target.fdes[start]
+    assert fde["end"] - start == 2602
+    name, code, rows, lsda, data = lock.extract(directory)
+    print("arc probe", name, len(code), "bytes; target", hex(start), fde["end"] - start)
+    out = residual(target.body(start), code)
+    assert out[0] == ("insert", [], ["mov rcx, r14"], 0x97d)
+    assert out[1] == ("replace", ["mov rax, qword ptr [rip+X]", "dec qword ptr fs:[rax]"],
+                      ["dec qword ptr fs:[rcx]"], 0x980)
+    print("same TLS-offset pad residual; remaining blocks are the Arc field offset and its GOT call")
 
 
 if __name__ == "__main__":

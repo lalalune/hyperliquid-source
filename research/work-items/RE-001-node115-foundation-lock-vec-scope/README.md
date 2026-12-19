@@ -8,7 +8,7 @@
   generator, as in [rpc-store-lock](../RE-001-node115-foundation-rpc-store-lock/README.md).
 - Claim status: target observations below are re-derived by [verify.py](verify.py).
   The probe is **not** a match. No window, registry change or gate change.
-- Scope: the two 2,613-byte functions. Their closures (0x4fcb590, 0x4fcac10),
+- Scope: the two 2,613-byte functions, plus a residual check of 0x4f18bd0. Their closures (0x4fcb590, 0x4fcac10),
   the element drop 0x5b0c670 and the callers are cited but not compared.
 
 ## Reproduce
@@ -87,8 +87,19 @@ Further away: a `Vec<String>` element (2,754), the Vec inside a captured struct
 and restoring `clone()` in place of the probe's `to_vec` edits (2,568 and 2,645).
 
 The same rematerialised `mov rax, -0x1180; dec fs:[rax]` follows the
-corresponding `0x64df4c0` call in 0x4f18bd0, while the matched 0x4f0f310 uses
-`dec fs:[r13]` there. The cause is unknown.
+corresponding `0x64df4c0` call in 0x4f18bd0 (FDE 2,602 bytes, called at
+0x5a34fb3 with EDX = 0), while the matched 0x4f0f310 uses `dec fs:[r13]`
+there. A second probe, [scope-4f18bd0.rs](scope-4f18bd0.rs), gives that
+function a unit result and an environment owning
+`Option<(Arc<[u64; 4]>, String, u64)>` plus two references; the target's
+unwind drop skips everything when the String capacity holds the None niche,
+then releases an Arc at env+0x20 and frees the String at env+0. That probe
+measures 2,594 bytes against 2,602. Its residual is the same pad
+(`mov rcx, r14` at +0x97a against the rematerialisation at +0x980), plus
+the Arc at env+0x18 instead of +0x20 and a direct `drop_slow` call where the
+target calls through GOT slot 0x64e5be0. So the pad residual does not depend
+on the environment type; it is a property of how this harness builds these
+instances. The cause is unknown.
 
 ## Results and limitations
 
@@ -96,6 +107,8 @@ corresponding `0x64df4c0` call in 0x4f18bd0, while the matched 0x4f0f310 uses
 - Unknown: what makes the target rematerialise the HELD offset in that pad
   (the real closure and element types, the caller crate's inlining, or another
   build input). The closure bodies, 0x5b0c670 and the result type are open.
-- Next question: does a probe for 0x4f18bd0 (tail-call bypass, Arc-owning
-  environment) show the same single-pad residual? If so the residual is a
-  property of the node build of these instances, not of the environment type.
+- Next question: which build input makes rustc 1.95.0 rematerialise the HELD
+  offset in this pad for all three instances (0x4f122c0, 0x4f152a0, 0x4f18bd0)
+  but not for 0x4f0f310 and 0x4f1c5a0? Candidates not yet tried: the caller
+  crate's codegen-unit partition and ThinLTO import set, and a PIC upstream
+  crate owning the Arc target (needed anyway for the GOT `drop_slow` call).

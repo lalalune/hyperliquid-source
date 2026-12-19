@@ -11,3 +11,9 @@ residual insert target [] probe ['0x93b mov rcx, r14']
 residual replace target ['0x93e mov rax, qword ptr [rip+X]', '0x945 dec qword ptr fs:[rax]'] probe ['0x941 dec qword ptr fs:[rcx]']
 residual replace target ['0x993 nop word ptr cs:[rax + rax]'] probe ['0x98f nop ']
 raw-equal bytes at equal offsets 2081 of 2597 (offsets shift after the residual)
+arc probe _ZN4rate7lock_id6LockId5track17hc840eb8618c323d4E 2594 bytes; target 0x4f18bd0 2602
+residual insert target [] probe ['0x97a mov rcx, r14']
+residual replace target ['0x980 mov rax, qword ptr [rip+X]', '0x987 dec qword ptr fs:[rax]'] probe ['0x980 dec qword ptr fs:[rcx]']
+residual replace target ['0x9d0 mov rax, qword ptr [rbp + 0x20]'] probe ['0x9c9 mov rax, qword ptr [rbp + 0x18]']
+residual replace target ['0x9da lea rdi, [rbp + 0x20]', '0x9de call qword ptr [rip+X]'] probe ['0x9d3 lea rdi, [rbp + 0x18]', '0x9d7 call T']
+same TLS-offset pad residual; remaining blocks are the Arc field offset and its GOT call
