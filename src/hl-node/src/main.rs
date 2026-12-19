@@ -15,7 +15,10 @@ use hl_node::wiring::workspace_health;
 use info_api::response::L4SnapshotOptions;
 use node_runtime::cli::{NODE115_BUILD_STAMP, PROGRAM_NAME};
 #[cfg(unix)]
-use node_runtime::{GossipConfigReloader, NodeError, gossip_config::GossipStartup};
+use node_runtime::{
+    GossipConfigReloader, NodeError,
+    gossip_config::{GossipStartup, StartupReport},
+};
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -252,8 +255,19 @@ fn load_gossip(cmd: &ParsedCommand) -> Result<Option<GossipConfigReloader>, Exit
     let gossip = if non_validator {
         GossipStartup::resolve(Path::new("."), cmd.chain.into(), None).map(Some)
     } else {
-        GossipConfigReloader::from_startup_override(Path::new("."), cmd.chain.into())
-            .map(|file| file.map(GossipStartup::Override))
+        // run-validator loads through #115 0x5644c40: a missing or bad file
+        // warns and leaves an empty watcher (RE-012-i3927-validator-gossip-fallback).
+        GossipStartup::for_validator(Path::new("."), cmd.chain.into()).map(|gossip| {
+            for line in &gossip.reports {
+                let level = match line {
+                    StartupReport::Error(_) => "ERROR",
+                    StartupReport::Warn(_) => "WARN",
+                    StartupReport::Log(_) => "LOG",
+                };
+                eprintln!("gossip {level}: {}", line.message());
+            }
+            Some(gossip.startup)
+        })
     };
     match gossip {
         Ok(None) => Ok(None),
