@@ -1,0 +1,34 @@
+$ git rev-parse --short HEAD
+9350371c62
+(on top of this base: RE-012-node115-transport-owner-corrections registry edits)
+$ python3 research/work-items/RE-012-node115-transport-data-references/data_refs.py
+group	targets	covered
+.data	25	0
+.data.rel.ro	46	0
+.data.rel.ro location	111	0
+.rodata	247	13
+total	429	13
+consumer windows	228	
+location crate net_utils	37	
+location crate vendored tokio	21	
+location crate base	16	
+location crate sysroot	13	
+location crate vendored serde_json	11	
+location crate vendored lz4_flex	6	
+location crate vendored rmp-serde	4	
+location crate z_forks	2	
+location crate vendored serde_core	1	
+$ python3 research/work-items/RE-012-node115-transport-data-references/data_refs.py --check
+check OK
+$ covered rows: section, data window, owner (count)
+      1 .rodata	node115-decoder-literal-94ca6b	foundation/vendored-crates
+      1 .rodata	node115-jemalloc-pool-459090	foundation/native-libraries
+      1 .rodata	node115-jemalloc-pool-4592b0	foundation/native-libraries
+      1 .rodata	node115-rocksdb-450790	foundation/native-libraries
+      1 .rodata	node115-rocksdb-459490	foundation/native-libraries
+      1 .rodata	node115-rocksdb-459538	foundation/native-libraries
+      1 .rodata	node115-rocksdb-4599a0	foundation/native-libraries
+      3 .rodata	node115-rust-dispatch-8f5f14	transport
+      1 .rodata	node115-rust-literal-468854	transport
+      1 .rodata	node115-rust-literal-7e1c28	transport
+      1 .rodata	node115-rust-literal-90fc29	transport
