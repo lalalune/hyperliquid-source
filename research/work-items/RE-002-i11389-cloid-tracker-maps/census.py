@@ -21,7 +21,10 @@ census.HERE = HERE
 census.PACKET_REL = PACKET_REL
 census.WINDOW_PREFIX = WINDOW_PREFIX
 census.CRATES = ["hl_i11389_cloid_tracker"]
-census.SEQ = re.compile(r"^_ZN(8indexmap|9hashbrown)[0-9A-Za-z_$.]*17h[0-9a-f]{16}E(\.llvm\.[0-9]+)?$")
+census.SEQ = re.compile(r"^_ZN((8indexmap|9hashbrown)[0-9A-Za-z_$.]*|23hl_i11389_cloid_tracker12CloidTracker6remove)"
+                        r"17h[0-9a-f]{16}E(\.llvm\.[0-9]+)?$")
+TRACKER = "_ZN23hl_i11389_cloid_tracker12CloidTracker6remove"
+
 
 
 def _role(symbol):
@@ -43,6 +46,7 @@ census.templates = _long_templates
 
 NAMES = [
     ("IndexMap$LT$K$C$V$C$S$GT$3get", "indexmap", "indexmap 2.7.1 IndexMap::get"),
+    ("IndexMap$LT$K$C$V$C$S$GT$11swap_remove", "indexmap", "indexmap 2.7.1 IndexMap::swap_remove"),
     ("IndexMap$LT$K$C$V$C$S$GT$4hash", "indexmap", "indexmap 2.7.1 IndexMap::hash"),
     ("swap_remove_full", "indexmap", "indexmap 2.7.1 IndexMapCore::swap_remove_full"),
     ("insert_full", "indexmap", "indexmap 2.7.1 IndexMapCore::insert_full"),
@@ -60,12 +64,28 @@ def describe(symbol):
     return crate, crate + " " + re.split(r"17h[0-9a-f]{16}E", symbol)[0]
 
 
+USES = {
+    0x4716730: ("the client order id tracker map, 16-byte fixed-hash key and 8-byte value "
+                "(stand-ins Cloid(H128) and Oid(u64); Rust names not established)"),
+    0x4715d00: ("the spot user map, 20-byte fixed-hash key and 80-byte value "
+                "(layout stand-in: two deque-or-tree stores and two u64; Rust names not established)"),
+}
+
+
 def build_delta(records, bodies_sha, census_sha):
     delta = BASE_DELTA(records, bodies_sha, census_sha)
     for w, r in zip(delta["windows"], records):
+        if r["source_symbol"].startswith(TRACKER):
+            w["component"] = "orderbook"
+            w["label"] = ("Client order id tracker remove(user, oid): get_mut of the user tracker, swap_remove of the oid "
+                          "from the Fx oid-to-cloid map, then swap_remove of that cloid from the cloid-to-oid map "
+                          "(stand-in names CloidTracker, UserCloidTracker; Rust names not established) (%#x)" % r["start"])
+            w["source_kind"] = "first-party clean-room rebuild (rustc 1.95.0, indexmap 2.7.1, rustc-hash 2.1.0)"
+            for key in ("dependency", "dependency_identity"):
+                w.pop(key, None)
+            continue
         crate, text = describe(r["source_symbol"])
-        w["label"] = ("%s for the client order id tracker key types (stand-ins: H128 cloid, H160 user, "
-                      "u64 oid; Rust names not established) (%#x)" % (text, r["start"]))
+        w["label"] = "%s for %s (%#x)" % (text, USES.get(r["start"], "an uncalled stand-in map"), r["start"])
         w["dependency_identity"] = "vendored-crates:" + crate
         w["source_kind"] = "published-crate rebuild (rustc 1.95.0, indexmap 2.7.1, hashbrown 0.15.2)"
     return delta

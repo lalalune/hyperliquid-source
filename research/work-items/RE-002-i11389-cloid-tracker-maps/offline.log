@@ -7,30 +7,66 @@ host: x86_64-unknown-linux-gnu
 release: 1.95.0
 LLVM version: 22.1.2
 $ CARGO_TARGET_DIR=<target> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path harness/Cargo.toml
-    Finished `release` profile [optimized] target(s) in 7.45s
+    Finished `release` profile [optimized] target(s) in 5.80s
 $ census.py --generate <target>/x86_64-unknown-linux-gnu/release/deps
-{'window_count': 1, 'total_bytes': 188, 'raw_equal_bytes': 174, 'unique_bodies': 1, 'callee_rows': {'equal outside relocations': 2}}
+{'window_count': 2, 'total_bytes': 738, 'raw_equal_bytes': 702, 'unique_bodies': 2, 'callee_rows': {'different length': 1, 'equal outside relocations': 4, 'not compared': 2}}
 $ census.py --verify --rebuild
     Finished `release` profile [optimized] target(s) in 0.02s
-VERIFIED: 1 FDEs, 188 B (174 raw-equal), every body rebuilt
-$ insn_diff.py 0x434ddd0 0x434dfe9 <target>/release/hl_i11389_cloid_tracker CloidTracker6insert   (tracker insert, not registered)
-_ZN23hl_i11389_cloid_tracker12CloidTracker6insert: target 537 B, built 537 B
-@@ -109,2 +109,2 @@
--cmp    DWORD PTR [rsp+0x40],0x1
--jne    T+522
-+cmp    BYTE PTR [rsp+0x40],0x0
-+je     T+522
-instructions: target 141, built 141, equal in place 139
-$ insn_diff.py 0x434dca0 0x434ddc7 <target>/release/hl_i11389_cloid_tracker CloidTracker6remove 6   (tracker remove, not registered)
-_ZN23hl_i11389_cloid_tracker12CloidTracker6remove: target 295 B, built 462 B
-@@ -0,0 +1 @@
-+push   r15
-@@ -1,0 +3,2 @@
-+push   r13
-+push   r12
-@@ -3,3 +6,39 @@
-instructions: target 77, built 117, equal in place 0
-$ insn_diff.py 0x4716730 0x47167ec <target>/release/hl_i11389_cloid_tracker IndexMap$LT$K$C$V$C$S$GT$3get17h9925   (registered)
+VERIFIED: 2 FDEs, 738 B (702 raw-equal), every body rebuilt
+$ insn_diff.py 0x4716730 0x47167ec <target>/release/hl_i11389_cloid_tracker IndexMap$LT$K$C$V$C$S$GT$3get17h9925 40   (registered)
 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get: target 188 B, built 188 B
 
 instructions: target 56, built 56, equal in place 56
+$ insn_diff.py 0x4715d00 0x4715f26 <target>/release/hl_i11389_cloid_tracker IndexMap$LT$K$C$V$C$S$GT$11swap_remove17h2980 40   (registered)
+_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11swap_remove: target 550 B, built 550 B
+
+instructions: target 111, built 111, equal in place 111
+$ insn_diff.py 0x3ed5de0 0x3ed61fb <target>/release/hl_i11389_cloid_tracker 16swap_remove_full17heb78 6   (callee of 0x4715d00, already registered elsewhere; ours inlines find) 6
+symbol not found: 16swap_remove_full17heb78
+$ insn_diff.py 0x434ddd0 0x434dfe9 <target>/release/hl_i11389_cloid_tracker CloidTracker6insert 40   (tracker insert, not registered)
+_ZN23hl_i11389_cloid_tracker12CloidTracker6insert: target 537 B, built 940 B
+@@ -7 +7 @@
+-sub    rsp,0x68
++sub    rsp,0xf8
+@@ -9,3 +9,3 @@
+-mov    rbx,rdx
+-mov    r13,rsi
+-mov    r15,rdi
++mov    QWORD PTR [rsp+0x38],rdx
++mov    r15,rsi
++mov    r12,rdi
+@@ -13,16 +13,18 @@
+-mov    rsi,QWORD PTR [r15+0x40]
+-mov    rdx,r13
+-call   EXT
+-mov    r12,rax
+-mov    eax,DWORD PTR [r13+0x10]
+-mov    DWORD PTR [rsp+0x30],eax
+-movups xmm0,XMMWORD PTR [r13+0x0]
+-movaps XMMWORD PTR [rsp+0x20],xmm0
+-movups xmm0,XMMWORD PTR [r15+0x8]
+-lea    rax,[rsp+0x20]
+-mov    QWORD PTR [rsp],rax
+-movups XMMWORD PTR [rsp+0x8],xmm0
+-lea    r13,[r15+0x18]
+-mov    rdx,rsp
+-mov    rdi,r13
+-mov    rsi,r12
++mov    rsi,QWORD PTR [r12+0x40]
++mov    rdx,r15
++call   EXT
++mov    r13,rax
++mov    eax,DWORD PTR [r15+0x10]
++mov    DWORD PTR [rsp+0x10],eax
++movups xmm0,XMMWORD PTR [r15]
++movaps XMMWORD PTR [rsp],xmm0
++mov    r15,QWORD PTR [r12+0x8]
++mov    rbp,QWORD PTR [r12+0x10]
++mov    rax,rsp
++mov    QWORD PTR [rsp+0x40],rax
++mov    QWORD PTR [rsp+0x48],r15
+instructions: target 141, built 206, equal in place 9
+$ insn_diff.py 0x434dca0 0x434ddc7 <target>/release/hl_i11389_cloid_tracker CloidTracker6remove 6   (tracker remove, not registered) 6
+_ZN23hl_i11389_cloid_tracker12CloidTracker6remove: target 295 B, built 295 B
+
+instructions: target 77, built 77, equal in place 77
