@@ -15,24 +15,27 @@ The identity gate needs a fixed list of orderbook functions. Can one be recorded
 [inventory.tsv](inventory.tsv) has one row for each function in any of five sources: the registered orderbook
 windows, functions with an `l1/src/book/` or `l1/src/slab/` `Location`, functions with a `books.rs` `Location`, the
 old inventory, and the current work list for this component. Numbers are from the registry at the time of the last
-`--write` (see [offline.log](offline.log)).
+`--write` (see [offline.log](offline.log)): 2026-12-19, after the orderbook-lead move of 71 derived decoder windows of
+orderbook types (RE-001-node115-function-owners/orderbook-lead-moves.log), with the work list
+`/home/user/parts/orderbook-lead.tsv` (537 functions; an allocation by address, input only). The universe grew from
+1,706 functions (2,703,637 B) to 1,844 (3,010,102 B); 47 rows changed review state and 138 rows were added.
 
 | Class | Functions | Bytes | Meaning |
 | --- | ---: | ---: | --- |
-| reviewed, first-party, orderbook | 1,208 | 1,307,429 | registered windows whose extent is a complete FDE |
+| reviewed, first-party, orderbook | 1,356 | 1,619,874 | registered windows whose extent is a complete FDE |
 | core file | 20 | 177,045 | not compared; names a file in `l1/src/book/` |
 | calls core | 22 | 104,610 | not compared; calls a core-file function directly, so a lead for orderbook |
 | other file, exchange `impl_*` | 39 | 304,039 | not compared; names an `l1/src/exchange/impl_*` file, so a lead for exchange |
 | other file, other component | 28 | 230,350 | not compared; names a first-party file of another component (owner column), so not orderbook |
 | dispatch callee | 19 | 68,045 | not compared; every caller is a reviewed action-dispatch window, so not orderbook (owner open) |
-| caller component | 25 | 39,444 | not compared; every caller is a reviewed first-party window of one other component, so not orderbook (owner open) |
-| accessor file | 102 | 217,935 | not compared; names only files whose code is inlined everywhere |
-| no file | 132 | 202,000 | not compared; names no first-party file |
-| reviewed, other owner or library | 111 | 52,740 | in a source list, but not orderbook code |
+| caller component | 15 | 33,704 | not compared; every caller is a reviewed first-party window of one other component, so not orderbook (owner open) |
+| accessor file | 93 | 208,035 | not compared; names only files whose code is inlined everywhere |
+| no file | 105 | 189,310 | not compared; names no first-party file |
+| reviewed, other owner or library | 147 | 75,090 | in a source list, but not orderbook code |
 
-The accessor-file and no-file rows are open: 234 functions, 419,935 bytes. Until each has an owner, a total would be a guess.
-The first three rows, 1,250 functions (1,589,084 bytes), can be named today; the 67 other-file rows (534,389 bytes) are
-leads for other components and the 44 dispatch-callee and caller-component rows (107,489 bytes) are not orderbook; all
+The accessor-file and no-file rows are open: 198 functions, 397,345 bytes. Until each has an owner, a total would be a guess.
+The first three rows, 1,398 functions (1,901,529 bytes), can be named today; the 67 other-file rows (534,389 bytes) are
+leads for other components and the 34 dispatch-callee and caller-component rows (101,749 bytes) are not orderbook; all
 of these stay out of any orderbook total.
 
 ## Why these rules and no others
@@ -42,37 +45,37 @@ of these stay out of any orderbook total.
 - **An exchange `impl_*` file is weaker.** The 15 reviewed references go to exchange, but `impl_trading.rs` and
   `impl_vault.rs` have no reviewed function at all. `research/components.json` assigns these files to exchange, also
   `impl_vault.rs`, which issue #3915 lists under vaults.
-- **A first-party file of another component excludes orderbook.** Of 1,124 reviewed windows that name a first-party
+- **A first-party file of another component excludes orderbook.** Of 1,132 reviewed windows that name a first-party
   file outside `l1/src/book/` and outside the accessor files (`books.rs`, `clearinghouses.rs`, `spot_meta.rs`,
-  `perp_dex.rs`, `perp_meta.rs`, `asset/pdi.rs`, `qtys/*`), 2 are orderbook, 1,014 belong to that file’s component and
-  108 to a third one (`other_component_file_rule` in `records.json`). So these rows are leads for the named component
+  `perp_dex.rs`, `perp_meta.rs`, `asset/pdi.rs`, `qtys/*`), 2 are orderbook, 1,020 belong to that file’s component and
+  110 to a third one (`other_component_file_rule` in `records.json`). So these rows are leads for the named component
   only; the owner column names it. The largest: three copies of a `vote_global.rs` body (135,006 B, action-wire) and
   the begin-block body 0x2bdf8f0 (46,769 B; names `begin_block.rs`, `dex_registry.rs`, `oracle.rs`, `bucket_guard.rs`).
 - **`books.rs`, `clearinghouses.rs`, `spot_meta.rs`, `perp_dex.rs` and `qtys/*` name no owner.** `books.rs` appears in 47
   reviewed orderbook functions and in 18 others. `records.json` has the counts for every file.
-- **A function that only action-dispatch windows call is not orderbook.** Of 74 reviewed windows whose every caller
+- **A function that only action-dispatch windows call is not orderbook.** Of 82 reviewed windows whose every caller
   is a reviewed action-dispatch window (dispatch windows themselves left out), 0 are orderbook: action-wire 9,
-  exchange 8, dex-registry 8, fees 4, staking 2, bridge 1, foundation 3, library 39 (`dispatch_callee_rule` in
+  exchange 8, dex-registry 8, fees 4, staking 3, bridge 1, foundation 3, library 46 (`dispatch_callee_rule` in
   `records.json`). The owner column says `elsewhere` because the rule names no single owner. The largest rows are the
   order-batch handlers 0x5561980 and 0x55650b0 (14,115 B each) and 0x2c28f20 (13,643 B); each is called only from an
   action-dispatch wrapper (0x59d68f0, 0x59d6660, 0x2e41890) and calls 0x55f8b70 (`impl_trading.rs:401`). Issue #3915
   and the exchange lead route these three to exchange (inference, not decided by this rule). A row in this class can
   return to accessor or no file if a caller's review state changes; the replay counts that as a move.
-- **A function that only one other component calls is not orderbook.** Of 23,330 reviewed windows whose every caller
+- **A function that only one other component calls is not orderbook.** Of 24,982 reviewed windows whose every caller
   is a reviewed first-party window of a single component other than orderbook (functions reached through a pointer
-  left out), 35 are orderbook (0.15%), 5,636 belong to the callers' component, 958 to a third one and 16,701 are library
+  left out), 38 are orderbook (0.15%), 5,951 belong to the callers' component, 1,035 to a third one and 17,958 are library
   code (`caller_component_rule` in `records.json`). So the rule excludes orderbook but names no owner: the owner
   column says `elsewhere`. It is applied after the core-file, other-file, dispatch and calls-core rules, so a row that
   calls a core-file function stays a calls-core lead. Like the dispatch rule, a row can move if a caller's review state
   changes.
 - **Callees help, on a small sample.** All 20 reviewed functions that call a core-file function directly, and name no
   core file themselves, are orderbook. These rows are still leads: order modification may belong to exchange.
-- **Callers do not help.** Of 1,359 reviewed functions that only orderbook functions call, 333 are orderbook, 74 belong
-  to other components and 952 are library code. Caller counts are recorded but decide nothing.
+- **Callers do not help.** Of 1,648 reviewed functions that only orderbook functions call, 427 are orderbook, 95 belong
+  to other components and 1,126 are library code. Caller counts are recorded but decide nothing.
 
 ## The old inventory is out of date
 
-Of its 749 functions, 36 are now reviewed as library code or another component, and 646 registered orderbook windows are missing from it.
+Of its 749 functions, 48 are now reviewed as library code or another component, and 793 registered orderbook windows are missing from it.
 It also took 189 functions because their neighbours were orderbook code, a rule later found right in
 [43 of 184 cases](../RE-001-node115-neighbour-attribution-test/README.md). Use this table instead for any denominator.
 

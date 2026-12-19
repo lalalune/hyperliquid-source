@@ -1,42 +1,44 @@
 $ python3 research/work-items/RE-006-i3915-orderbook-ownership-inventory/inventory.py
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-accessor-file:unresolved                        102    217935
-caller-component:elsewhere                       25     39444
+accessor-file:unresolved                         93    208035
+caller-component:elsewhere                       15     33704
 calls-core:orderbook                             22    104610
 core-file:orderbook                              20    177045
 dispatch-callee:elsewhere                        19     68045
-no-file:unresolved                              132    202000
+no-file:unresolved                              105    189310
 other-file:action-wire                            3    135006
 other-file:dex-registry/exchange/foundation/risk     1     46769
 other-file:exchange                              39    304039
 other-file:foundation                             6     14271
 other-file:risk                                  18     34304
-reviewed-first-party:abci                         3      2989
+reviewed-first-party:abci                         2      2656
 reviewed-first-party:action-dispatch             12      4410
-reviewed-first-party:action-wire                 15      4564
-reviewed-first-party:assets                       9      4881
+reviewed-first-party:action-wire                 17      5416
+reviewed-first-party:assets                      15      8484
 reviewed-first-party:consensus                    2       763
 reviewed-first-party:dex-registry                13      3140
 reviewed-first-party:evm                          1      1427
 reviewed-first-party:evm-rpc                      1       106
-reviewed-first-party:exchange                     4      3208
-reviewed-first-party:foundation                   1      1215
-reviewed-first-party:orderbook                 1208   1307429
-reviewed-first-party:risk                         5      4981
+reviewed-first-party:exchange                     6      5078
+reviewed-first-party:foundation                   2      1688
+reviewed-first-party:info-api                     7      8901
+reviewed-first-party:orderbook                 1356   1619874
+reviewed-first-party:risk                        20     10294
 reviewed-first-party:storage                      1      1268
 reviewed-first-party:vaults                       1      1649
 reviewed-library:abci                             1       256
 reviewed-library:action-wire                      1       359
 reviewed-library:evm                              1       385
+reviewed-library:evm-rpc                          1       345
 reviewed-library:fees                             1       474
-reviewed-library:foundation                      24     10651
+reviewed-library:foundation                      27     11977
 reviewed-library:orderbook                       15      6014
-universe {'functions': 1706, 'bytes': 2703637}
-all callers orderbook, reviewed owner: {'library': 952, 'orderbook': 333, 'other first-party': 74}
+universe {'functions': 1844, 'bytes': 3010102}
+all callers orderbook, reviewed owner: {'library': 1126, 'orderbook': 427, 'other first-party': 95}
 calls a core-file function, reviewed owner: {'orderbook': 20}
-names a non-accessor file outside l1/src/book, reviewed owner: {'file component': 1014, 'orderbook': 2, 'other': 108}
-all callers reviewed action-dispatch, reviewed owner: {'action-wire': 9, 'bridge': 1, 'dex-registry': 8, 'exchange': 8, 'fees': 4, 'foundation': 3, 'library': 39, 'staking': 2}
-all callers reviewed first-party of one other component, reviewed owner: {'caller component': 5636, 'library': 16701, 'orderbook': 35, 'third component': 958}
-old inventory: 749 functions, 36 now reviewed as another owner or library, 646 owned windows missing from it
-inventory.tsv 1dff75fb9d1a582573eb646f407b22802bcbc03c3361bc2cf7b77f3c6ac9230e
+names a non-accessor file outside l1/src/book, reviewed owner: {'file component': 1020, 'orderbook': 2, 'other': 110}
+all callers reviewed action-dispatch, reviewed owner: {'action-wire': 9, 'bridge': 1, 'dex-registry': 8, 'exchange': 8, 'fees': 4, 'foundation': 3, 'library': 46, 'staking': 3}
+all callers reviewed first-party of one other component, reviewed owner: {'caller component': 5951, 'library': 17958, 'orderbook': 38, 'third component': 1035}
+old inventory: 749 functions, 48 now reviewed as another owner or library, 793 owned windows missing from it
+inventory.tsv 38c093b04284003c063759aec8757f12d6efd40a0ae8b1348edc0357997f3886
 6 corruptions rejected; total_function_windows stays null
