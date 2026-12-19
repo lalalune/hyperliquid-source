@@ -174,6 +174,8 @@ CASES = {2: 0x2cde67c, 3: 0x2cdf519}
 
 
 def read_va(data, va, size):
+    if type(va) is not int or type(size) is not int:
+        raise ValueError('read_va requires exact int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -183,6 +185,8 @@ def read_va(data, va, size):
 
 
 def rip_target(data, va, prefix, length):
+    if type(va) is not int or type(prefix) is not bytes or type(length) is not int:
+        raise ValueError('rip_target requires exact int va/length and bytes prefix')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -203,6 +207,8 @@ def relative_relocations(data):
 
 
 def frame_of(fdes, va):
+    if type(fdes) is not list or type(va) is not int:
+        raise ValueError('frame_of requires exact list fdes and int va')
     for f in fdes:
         if f['start'] <= va < f['end']:
             return f['start'], f['end']
@@ -279,6 +285,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
