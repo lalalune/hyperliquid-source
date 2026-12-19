@@ -4,9 +4,10 @@
 0x44d2370(rdi=result, rsi=state, rdx=serializer) writes the 15 Bridge2 members. This script runs it
 from the pinned ELF bytes with tools/x86_115.py (the binary is read as data, never executed) on
 states that vary every member the Rust crate models (dvp, dvpd, dvs, lfd, bal,
-last_pruned_deposit_block_number, oaw, r, the four tracker names and the deposit tracker's two hsc
-f64 values), while the tracker vote maps (`i`) and the two finished maps are empty, in both empty
-forms (deque and B-tree). As in RE-011-i3917-bridge-dvp-rmp, only the allocator entry points and
+last_pruned_deposit_block_number, oaw, r, the five tracker names, the deposit tracker's two hsc
+f64 values and, from the second revision on, the rows of finished_deposits_data and
+finished_withdrawal_to_time as deques and B-trees), while the tracker vote maps (`i`) are empty, in
+both empty forms (deque and B-tree). As in RE-011-i3917-bridge-dvp-rmp, only the allocator entry points and
 libc memcpy/memmove/memset are served by Python; the run must free every block it allocates.
 
     python3 verify.py --write      # regenerate oracle.tsv, functions.tsv, controls.tsv
@@ -40,6 +41,12 @@ OUT, SER, VEC, STATE = H + 0x100, H + 0x200, H + 0x300, H + 0x800
 SIZE = 0x1E8
 TRACKERS = (0x18, 0x80, 0xB8, 0xF0, 0x128)   # name String at +0, vote map `i` at +0x18
 EMPTY_MAPS = (0x30, 0x98, 0xD0, 0x108, 0x140, 0x160, 0x1A0)  # tracker `i` maps and the finished maps
+FD, FW = 0x160, 0x1A0
+# B-tree nodes as the #115 iterators read them (found by interpretation; rows of every height-0 and
+# height-1 tree below then match): (key size, value size, keys, parent, values, parent index, length,
+# leaf size = child edges of an internal node)
+FD_NODE = (64, 40, 0x0, 0x2C0, 0x2C8, 0x480, 0x482, 0x488)   # EthEventId -> {s, t, u}, 0x68-byte rows
+FW_NODE = (32, 12, 0x0, 0x160, 0x168, 0x1EC, 0x1EE, 0x1F0)   # (u, n) -> time, 0x30-byte rows
 DVP, DVS, DVPD, BAL, LPDBN, LFD, OAW, HSC = 0x60, 0x180, 0x1C0, 0x1C8, 0x1D0, 0x1D8, 0x1E4, 0x50
 
 UINTS = [0, 1, 0x7F, 0x80, 0xFF, 0x100, 0xFFFF, 0x10000, 0xFFFFFFFF, 0x100000000, 0xFFFFFFFFFFFFFFFF]
@@ -53,7 +60,42 @@ NAMES = ['', 'a', 'eth_id_to_deposit_votes', 'x' * 31, 'y' * 32, 'z' * 255, 'w' 
 
 def base():
     return dict(r=None, names=[''] * 5, hsc=(0, 0), dvpd=0, bal=0, lpdbn=0, lfd=None, oaw=0, dvp=[],
-                dvs=('flat', []), empty='flat')
+                dvs=('flat', []), empty='flat', fd=None, fw=None)
+
+
+def event_of(n):
+    """(b, t, e, i, h) as in the dvp packet."""
+    return (UINTS[n % len(UINTS)] or 0x1234 + n, 0x60000000 + n, n % 6, UINTS[(n * 5 + 3) % len(UINTS)],
+            bytes((n * 37 + k * 11) & 0xFF for k in range(32)))
+
+
+def user_of(n):
+    return bytes(((n * 13 + k * 5) ^ 0x5A) & 0xFF for k in range(20))
+
+
+def fd_entries(n, first=0):
+    """finished_deposits_data rows (event, usd, time, user), sorted by the crate's key order."""
+    rows = [(event_of(first + j), UINTS[(first + j) % len(UINTS)], TIMES[(first + j) % len(TIMES)],
+             user_of(first + j)) for j in range(n)]
+    return sorted(rows, key=lambda r: (r[0][0], r[0][1], r[0][2], r[0][3], r[0][4]))
+
+
+def fw_entries(n, first=0):
+    """finished_withdrawal_to_time rows (user, nonce, time), sorted by address then nonce."""
+    rows = [(user_of(first + j), UINTS[(first * 3 + j) % len(UINTS)], TIMES[(first + j) % len(TIMES)])
+            for j in range(n)]
+    return sorted(rows, key=lambda r: (r[0], r[1]))
+
+
+def fd_bytes(entry):
+    (b, t, e, i, h), usd, time, user = entry
+    key = struct.pack('<QQQ', b, t, i) + h + bytes([e]) + b'\xa5' * 7
+    return key, struct.pack('<Q', usd) + time_words(time) + user
+
+
+def fw_bytes(entry):
+    user, nonce, time = entry
+    return struct.pack('<Q', nonce) + user + b'\xa5' * 4, time_words(time)
 
 
 def vectors():
@@ -86,9 +128,17 @@ def vectors():
             entries = sorted((S.key_of(500 + j), S.value_of(500 + j)) for j in range(n))
             add('dvs-flat-%d' % n, dvs=('flat', entries))
             add('dvs-tree-%d' % n, dvs=('tree', entries), empty='tree')
+        for n in (1, 3, 12, 23):
+            add('fd-flat-%d' % n, fd=('flat', 0, fd_entries(n, 20 * n)))
+            add('fd-tree-%d' % n, fd=('tree', 0, fd_entries(n, 20 * n + 1)), empty='tree')
+            add('fw-flat-%d' % n, fw=('flat', 0, fw_entries(n, 20 * n)))
+            add('fw-tree-%d' % n, fw=('tree', 0, fw_entries(n, 20 * n + 1)), empty='tree')
+        add('fd-wrapped', fd=(('flat', 7, 5), 0, fd_entries(6, 3)))
+        add('fw-wrapped', fw=(('flat', 9, 8), 0, fw_entries(7, 4)))
         add('full', r=(7, 0x1234567890), names=NAMES[1:6], hsc=(F64[2], F64[11]), dvpd=F64[3], bal=UINTS[9],
             lpdbn=UINTS[6], lfd=TIMES[1], oaw=1, dvp=[D.rec(600 + j, *TIMES[j], e=j) for j in range(3)],
-            dvs=('tree', sorted((S.key_of(700 + j), S.value_of(700 + j)) for j in range(13))))
+            dvs=('tree', sorted((S.key_of(700 + j), S.value_of(700 + j)) for j in range(13))),
+            fd=('tree', 0, fd_entries(14, 800)), fw=('flat', 0, fw_entries(5, 900)))
     return rows
 
 
@@ -102,6 +152,64 @@ def put_map(m, heap, at, form, entries):
         if entries:
             mem.put_bytes(data, b''.join(S.row_bytes(k, v) for k, v in entries))
         mem.put_bytes(at, struct.pack('<4Q', len(entries), data, 0, len(entries)))
+
+
+def build_tree(m, heap, items, node):
+    """items: (key bytes, value bytes) in key order. Height 0 up to 11 rows, else one internal root."""
+    ksz, vsz, keys, parent, vals, pidx, nlen, leaf = node
+    mem = m.memory
+
+    def make(group, internal):
+        size = leaf + (12 * 8 if internal else 0)
+        at = heap.take(size)
+        mem.put_bytes(at, b'\xa5' * size)
+        mem.write(at + parent, 8, 0)
+        for i, (k, v) in enumerate(group):
+            mem.put_bytes(at + keys + ksz * i, k)
+            mem.put_bytes(at + vals + vsz * i, v)
+        mem.write(at + nlen, 2, len(group))
+        return at
+
+    n = len(items)
+    if n <= 11:
+        return make(items, False), 0
+    leaves = -(-(n + 1) // 12)
+    per = (n - (leaves - 1)) // leaves
+    need(per >= 5, 'leaf occupancy')
+    groups, seps, i = [], [], 0
+    for k in range(leaves):
+        take = per + (1 if k < (n - (leaves - 1)) % leaves else 0)
+        groups.append(items[i:i + take])
+        i += take
+        if k < leaves - 1:
+            seps.append(items[i])
+            i += 1
+    root = make(seps, True)
+    for k, group in enumerate(groups):
+        child = make(group, False)
+        mem.write(child + parent, 8, root)
+        mem.write(child + pidx, 2, k)
+        mem.write(root + leaf + 8 * k, 8, child)
+    return root, 1
+
+
+def put_rows(m, heap, at, spec, row_bytes, node):
+    form, _, entries = spec
+    items = [row_bytes(e) for e in entries]
+    mem = m.memory
+    if form == 'tree':
+        root, height = build_tree(m, heap, items, node)
+        mem.put_bytes(at, struct.pack('<4Q', TREE_TAG, root, height, len(items)))
+        return
+    cap, head = (len(items), 0) if form == 'flat' else form[1:]
+    size = node[0] + node[1] + (-(node[0] + node[1]) % 8)
+    data = heap.take(size * cap) if cap else 8
+    if cap:
+        slots = [b'\xcc' * size] * cap
+        for k, (key, value) in enumerate(items):
+            slots[(head + k) % cap] = (key + value).ljust(size, b'\xa5')
+        mem.put_bytes(data, b''.join(slots))
+    mem.put_bytes(at, struct.pack('<4Q', cap, data, head, len(items)))
 
 
 def time_words(t):
@@ -141,6 +249,10 @@ def run(img, v, named, patches=None):
         mem.put_bytes(data, b''.join(D.record_bytes(r) for r in recs))
     mem.put_bytes(STATE + DVP, struct.pack('<4Q', len(recs), data, 0, len(recs)))
     put_map(m, heap, STATE + DVS, *v['dvs'])
+    if v['fd']:
+        put_rows(m, heap, STATE + FD, v['fd'], fd_bytes, FD_NODE)
+    if v['fw']:
+        put_rows(m, heap, STATE + FW, v['fw'], fw_bytes, FW_NODE)
     mem.put_bytes(STATE + DVPD, struct.pack('<QQQ', v['dvpd'], v['bal'], v['lpdbn']))
     mem.put_bytes(STATE + LFD, time_words(v['lfd']))
     mem.put_bytes(STATE + OAW, struct.pack('<B', v['oaw']) + b'\xee' * 3)
@@ -166,13 +278,21 @@ def cells(v):
     dvp = ','.join('%s|%s' % (time_cell(t), D.event_cell(e)) for t, e in v['dvp']) or '-'
     form, entries = v['dvs']
     dvs = form + ':' + (','.join(map(S.cell, entries)) or '-')
+    def rows_cell(spec, cell):
+        if spec is None:
+            return '-'
+        form = spec[0] if isinstance(spec[0], str) else 'flat-c%d-h%d' % spec[0][1:]
+        return form + ':' + ','.join(map(cell, spec[2]))
+    fd = rows_cell(v['fd'], lambda e: '%s|%s|%d|%s' % (D.event_cell(e[0]), e[3].hex(), e[1], time_cell(e[2])))
+    fw = rows_cell(v['fw'], lambda e: '%s|%d|%s' % (e[0].hex(), e[1], time_cell(e[2])))
     return [v['empty'], r, names, '%016x/%016x' % v['hsc'], '%016x' % v['dvpd'], str(v['bal']), str(v['lpdbn']),
-            time_cell(v['lfd']), str(v['oaw']), dvp, dvs]
+            time_cell(v['lfd']), str(v['oaw']), dvp, dvs, fd, fw]
 
 
 HEADER = ('# name\tstruct_map\tempty_maps\tr (b or c/i/a)\ttracker names (hex, +0x18 +0x80 +0xb8 +0xf0 +0x128)\t'
           'hsc q/i (f64 bits)\tdvpd (f64 bits)\tbal\tlast_pruned_deposit_block_number\tlfd\toaw\t'
-          'dvp (time|b/t/e/i/h)\tdvs (form:key|nv|ne|ms)\tsteps\tmsgpack')
+          'dvp (time|b/t/e/i/h)\tdvs (form:key|nv|ne|ms)\tfinished_deposits_data (form:b/t/e/i/h|u|s|t or -)\t'
+          'finished_withdrawal_to_time (form:u|n|time or -)\tsteps\tmsgpack')
 
 
 def table(img):
@@ -236,6 +356,8 @@ CONTROLS = [
     (0x44FB73D, 0xC2, 0xC0, 'bool marker or 0xc2 -> or 0xc0'),
     (0x44F9C16, 0x75, 0x74, 'r variant test jne -> je'),
     (0x3685A53, 0x38, 0x40, 'hsc at tracker +0x38 -> +0x40'),
+    (0x44D250A, 0x68, 0x60, 'finished_deposits_data row stride 0x68 -> 0x60'),
+    (0x44F7DD6, 0x04, 0x03, 'finished_withdrawal_to_time row stride 0x30 -> 0x18 (shl $4 -> $3)'),
 ]
 
 
