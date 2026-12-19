@@ -106,5 +106,56 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.bind(bytearray(b'xx'), fdes)
 
+
+from unittest import mock
+
+
+class TruncatedInputRegressionTests(unittest.TestCase):
+    def test_render_tree_refuses_out_of_domain_indexes(self):
+        self.assertEqual(packet.render_tree([(1, [(2, b'\xab')])]), '[[1,[[2,"0xab"]]]]')
+        self.assertEqual(packet.render_tree([((1 << 64) - 1, b'\xab')]), '[[18446744073709551615,"0xab"]]')
+        for bad in ([(-1, b'\xab')], [(1 << 64, b'\xab')]):
+            with self.assertRaises(ValueError):
+                packet.render_tree(bad)
+
+    def test_render_tree_refuses_cyclic_and_deep_trees(self):
+        cyc = []
+        cyc.append((0, cyc))
+        with self.assertRaises(ValueError):
+            packet.render_tree(cyc)
+        deep = b'\xab'
+        for _ in range(200):
+            deep = [(0, deep)]
+        with self.assertRaises(ValueError):
+            packet.render_tree(deep)
+
+    def _bind(self, fdes):
+        refs = {va: t for va, p, l, t in packet.REFERENCES}
+        calls = {packet.NODE: [0x5025ADD, 0x5025C81], packet.LEAF: []}
+        with mock.patch.object(packet, 'fixed', lambda *a: None), \
+                mock.patch.object(packet, 'rip_target', lambda d, va, p, l: refs[va]), \
+                mock.patch.object(packet, 'read_va', lambda d, va, n: b'0x' if n == 2 else b'000102'), \
+                mock.patch.object(packet, 'direct_calls', lambda d, t: calls[t]):
+            return packet.bind(b'xx', fdes)
+
+    def test_bind_validates_reached_node_fde(self):
+        good = [{'start': packet.NODE, 'end': packet.NODE + 0x1000}]
+        self.assertEqual(self._bind(good)['task'], 'RE-008')
+        self.assertEqual(self._bind(good + [{'end': 1}])['task'], 'RE-008')
+        for bad in ([{'start': 0x1000, 'end': 0x2000}], [{'end': 1}] + good,
+                    [{'start': float(packet.NODE), 'end': packet.NODE + 0x1000}], None):
+            with self.assertRaises(ValueError):
+                self._bind(bad)
+
+    def test_render_rejects_fabricated_values(self):
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+    def test_render_refuses_non_dict(self):
+        with self.assertRaises(ValueError):
+            packet.render([1])
+
 if __name__ == '__main__':
     unittest.main()
