@@ -69,6 +69,8 @@ pub fn compute_fee_history_range(
             capped = capped.saturating_sub(1);
             latest_height
         }
+        // "earliest" (raw_mode 3) resolves to block zero, not the chain tip.
+        3 => 0,
         _ => latest_height,
     };
     let end_exclusive = height
@@ -128,4 +130,62 @@ pub fn select_weighted_rewards(
         out.push(sorted_rows[cursor].effective_priority_fee);
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn selector(raw_mode: u64, number: Option<u64>) -> NumberSelector {
+        NumberSelector { raw_mode, number }
+    }
+
+    #[test]
+    fn earliest_resolves_to_block_zero_not_the_tip() {
+        // raw_mode 3 is "earliest" in node115-block-number-text.
+        assert_eq!(
+            compute_fee_history_range(5, selector(3, None), 1_000),
+            Ok(Some(FeeHistoryRange {
+                oldest_block: 0,
+                newest_block: 0,
+                count: 1,
+            }))
+        );
+        assert_eq!(
+            compute_fee_history_range(1, selector(3, None), 1_000),
+            Ok(Some(FeeHistoryRange {
+                oldest_block: 0,
+                newest_block: 0,
+                count: 1,
+            }))
+        );
+    }
+
+    #[test]
+    fn latest_pending_and_numeric_ranges_are_unchanged() {
+        assert_eq!(
+            compute_fee_history_range(5, selector(0, None), 1_000),
+            Ok(Some(FeeHistoryRange {
+                oldest_block: 996,
+                newest_block: 1_000,
+                count: 5,
+            }))
+        );
+        assert_eq!(
+            compute_fee_history_range(5, selector(4, None), 1_000),
+            Ok(Some(FeeHistoryRange {
+                oldest_block: 997,
+                newest_block: 1_000,
+                count: 4,
+            }))
+        );
+        assert_eq!(
+            compute_fee_history_range(5, selector(5, Some(10)), 1_000),
+            Ok(Some(FeeHistoryRange {
+                oldest_block: 6,
+                newest_block: 10,
+                count: 5,
+            }))
+        );
+    }
 }
