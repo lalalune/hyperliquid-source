@@ -674,7 +674,7 @@ def short_string(value, c):
     if (type(c['string_small_limit']) is not int
             or type(c['string_small_base']) is not int):
         raise ValueError('encoding constants must be exact int')
-    if not isinstance(value, bytes) or len(value) >= c['string_small_limit']:
+    if type(value) is not bytes or len(value) >= c['string_small_limit']:
         raise ValueError('expected a short byte string')
     return bytes((c['string_small_base'] | len(value),)) + value
 
@@ -754,7 +754,7 @@ def checked_selector(data, sec_rows, relocations):
 
 
 def select_suffix(key, selector):
-    if not isinstance(key, bytes):
+    if type(key) is not bytes:
         raise ValueError('key must be bytes')
     if (any(type(selector[field]) is not int for field in
             ('key_length', 'key_first_u64', 'key_last_u16'))
