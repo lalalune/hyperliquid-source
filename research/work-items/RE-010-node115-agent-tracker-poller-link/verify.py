@@ -30,9 +30,13 @@ The census and reaching-definition scans use capstone CFGs with jump tables reso
 6. audits the other side of every stated branch that is not derived (24): its CFG region up to where it meets
    the walk, and, for regions of at most AUDIT_LIMIT instructions, every path through it from a copy of the
    walk's state at the branch (calls that receive a tracked value, words holding the box that it overwrites,
-   how it ends); larger regions are other loader arms (their join definitions and drop calls are listed);
-7. compares everything with the claims below and with facts.json, and checks that each of fifty-two patches
-   (forty-nine of one byte, three of a run of bytes) breaks a claim (nineteen of them a named one), and records
+   how it ends); the three larger regions are other loader arms (their join definitions and drop calls are
+   listed). They contain the box drop call 0x2cc39a1 and reach the join, so the audit follows every path through
+   that call to the join and into the dispatch (ARM_DROP): the reaching definitions of its rdi and of the tag
+   rbp, the instructions from the call to the join, and the decoded compare and dispatch executed on ARM_TAGS,
+   under the stated assumption that the tag (a vector length) is at most isize::MAX / 4;
+7. compares everything with the claims below and with facts.json, and checks that each of fifty-six patches
+   (fifty-two of one byte, four of a run of bytes) breaks a claim (twenty-three of them a named one), and records
    the by-reference calls at a 0x1000-byte window.
 
     python3 verify.py            derive, compare and run the patch controls
@@ -189,6 +193,14 @@ PATCHES = [
      "escape writes"),
     (0x5C9B859, b"\x84\xc0", b"\x01\xd8", "0x5c9b830 test al, al -> add eax, ebx (reads the argument array)",
      "escape uses"),
+    # review of da2751c442, finding 1: every path through the other arms' box drop 0x2cc39a1 to the join
+    (0x2CC3999, 0xBB, 0xBD, "mov ebx, 1 -> mov ebp, 1 at 0x2cc3999 (a second tag definition reaches 0x2cc39a1)",
+     "arm drop"),
+    (0x2CC39EF, b"\x4c\x8b\x3c\x24", b"\x48\x8b\x2c\x24",
+     "mov r15, [rsp] -> mov rbp, [rsp] at 0x2cc39ef (redefines the tag between 0x2cc39a1 and the join)", "arm drop"),
+    (0x2CC39F8 + 1, 0x85, 0x84, "jne 0x2cc1295 -> je at 0x2cc39f8 (a length tag goes to 0x2cc9321, not the join)",
+     "arm drop"),
+    (0x2CC1477 + 2, 0x48, 0x49, "dispatch cmovs -> cmovns (a length tag selects the fresh arm 0x2cc1649)", "arm drop"),
 ]
 
 
@@ -535,6 +547,7 @@ def hops(code, audit=False):
         out[name] = drop_walk(code, flows[caller], va, callee, decisions, stop)
     if audit:
         out["off-walk"] = off_walk(code, {name: flows[name].forks for name in PATHS})
+        out["arm drop"] = arm_drop(code)
     return out
 
 
@@ -613,6 +626,63 @@ def off_walk(code, forks):
             else:
                 info["join definitions"] = ["%#x" % v for v in sorted(region) if v in JOIN_DEFINITIONS]
             out["%#x" % va] = info
+    return out
+
+
+# The other arms' box drop (review of da2751c442, finding 1). The regions on the other side of 0x2cc1d19, 0x2cc29d1 and
+# 0x2cc2be3 call the box drop 0x2ca6e30 at 0x2cc39a1 (rdi = r14 = [self+0xe0], loaded at 0x2cc37a2) and reach the join
+# 0x2cc1295. On every path through that call the tag rbp is the word loaded at 0x2cc3958, [self+0xf8]: the length of
+# the vector of 4-byte elements whose capacity word is self+0xe8 and buffer self+0xf0 (0x2cc396b..0x2cc3991 copy
+# length*4 bytes from the buffer into a new allocation; 0x2cc39b1..0x2cc39cb free capacity*4 bytes of the buffer).
+# ASSUMED, not derived from the bytes: that length is at most isize::MAX / 4 (a Rust vector of 4-byte elements cannot
+# hold more), so its bit 63 is clear. The compare 0x2cc39de..0x2cc39f8 and the dispatch are executed on ARM_TAGS,
+# which include LENGTH_BOUND and the largest word whose bit 63 is clear.
+ARM_DROP, ARM_TAG, ARM_RDI = 0x2CC39A1, 0x2CC3958, 0x2CC399E
+ARM_EXITS = (0x2CC1295, 0x2CC9321)          # the join, and 0x2cc9321 (stores tag 2 to the result, state 3)
+ARM_COMPARE = (0x2CC39DE, (0x2CC1295, 0x2CC39FE))
+TAG_STORE, PAYLOAD_STORE = 0x2CC129C, 0x2CC12A0       # the join's stores of the tag and payload into self+0x18/+0x20
+LENGTH_BOUND = ((1 << 63) - 1) // 4
+ARM_TAGS = (0, 1, 0x10, LENGTH_BOUND, (1 << 63) - 1)
+ARM_ROWS = (0x2CC3797, 0x2CC37A2, 0x2CC3843, 0x2CC3847, 0x2CC3954, 0x2CC3958, 0x2CC395F, 0x2CC3962, 0x2CC3964,
+            0x2CC396B, 0x2CC3973, 0x2CC3976, 0x2CC3985, 0x2CC3991, 0x2CC3999, 0x2CC399E, 0x2CC39A1, 0x2CC39B1,
+            0x2CC39BE, 0x2CC39C5, 0x2CC39CB, 0x2CC39DE, 0x2CC39E8, 0x2CC39EC, 0x2CC39F8, 0x2CC39FE)
+# [rsp] (self) is read at these VAs on the way from the box drop to the dispatch
+SELF_READS = (0x2CC3797, 0x2CC3954, 0x2CC39EF, DISPATCH[0])
+
+
+def arm_drop(code):
+    """Every path through the box drop call ARM_DROP: reaching definitions of its rdi (and of that register's
+    sources) and of the tag rbp, of [rsp] where self is read, the instructions from the call to ARM_EXITS (no rbp
+    writer), whether the join's tag store can run again before the dispatch, and the decoded compare (to the join or
+    0x2cc9321) and dispatch executed on each tag in ARM_TAGS."""
+    g = Cfg(code, LOADER, FDES[LOADER])
+
+    def reach(va, test):
+        defs, entry = g.reaching(va, test)
+        return dict(defs=[row(g, d) for d in defs], entry=entry)
+    after = g.forward(ARM_DROP, stop=ARM_EXITS)
+    inside = sorted(after - set(ARM_EXITS))
+    out = dict(
+        rows=[row(g, va) for va in ARM_ROWS],
+        rdi=reach(ARM_DROP, writes_reg("rdi")), r14=reach(ARM_RDI, writes_reg("r14")),
+        rdx=reach(0x2CC37A2, writes_reg("rdx")), rbp=reach(ARM_DROP, writes_reg("rbp")),
+        rax=reach(ARM_TAG, writes_reg("rax")), r12=reach(0x2CC39B1, writes_reg("r12")),
+        rsp0={"%#x" % va: reach(va, lambda i: stores_to(i, rsp_base, 0, 8)) for va in SELF_READS},
+        self_e0_writers_reaching=["%#x" % w for w in (0x2CC19F4, 0x2CC20C7) if 0x2CC37A2 in g.forward(w)],
+        after=dict(instructions=len(inside), exits=["%#x" % v for v in sorted(after) if v in ARM_EXITS],
+                   rbp_writers=[row(g, v) for v in inside if writes_reg("rbp")(g.ins(v))]),
+        join=[row(g, va) for va in (TAG_STORE, PAYLOAD_STORE)],
+        tag_store_before_dispatch=TAG_STORE in g.forward(PAYLOAD_STORE, stop={DISPATCH[0]}),
+        dispatch_after_join=DISPATCH[0] in g.forward(PAYLOAD_STORE))
+    tags = {}
+    for tag in ARM_TAGS:
+        end, _, trace = execute(code, ARM_COMPARE[0], ARM_COMPARE[1], {5: tag, 4: ("rsp", 0)},
+                                {("rsp", 0): ("self", 0), ("rsp", 8): ("at:rsp+0x8", 0)})
+        d_end, _, d_trace = execute(code, DISPATCH[0], DISPATCH_ENDS, {4: ("rsp", 0)},
+                                    {("rsp", 0): ("self", 0), ("self", 0x18): tag})
+        tags["%#x" % tag] = [{t[0]: t[1] for t in trace}, "%#x" % end, d_trace[0][2], {t[0]: t[1] for t in d_trace},
+                             "%#x" % d_end]
+    out["tags"] = tags
     return out
 
 
@@ -1579,7 +1649,7 @@ def expectations(facts):
             sorted(o) == sorted("%#x" % va for name in PATHS for va in audited(name)) and len(o) == 24
             and all(o[k]["instructions"] > AUDIT_LIMIT and o[k]["drop_calls"] == [["0x2cc39a1", "call", "%#x" % BOX_DROP]]
                     and o[k]["join definitions"] == ["0x2cc35d6", "0x2cc376f", "0x2cc3958", "0x2cc3985", "0x2cc3999",
-                                                     "0x2cc3beb"] for k in arms)
+                                                     "0x2cc3beb"] and "0x2cc1295" in o[k]["meets"] for k in arms)
             and all("paths" in v and not v["drop_calls"] and not v["moved"] and v["holders"] for v in explored.values())
             and {k for k, v in explored.items() if all(e.startswith("ud2 ") for e in v["ends"])} == traps
             and {k: v["receives"] for k, v in explored.items() if v["receives"]} == {
@@ -1588,6 +1658,37 @@ def expectations(facts):
                 "0x2cbc53e": [row + ["rsp+0x6a0+0x380", "at:rsp+0xa20"] for row in panic],
                 "0x2cb7953": [["0x2cb9c70", "*0x64df9f0", "rdx", "rsp+0x730+0x380", "at:rsp+0xab0"]]}
             and o["0x2cb777e"]["ends"] == ["ret 0x2cbb7e8"] and o["0x2cbc4c1"]["ends"] == ["meets 0x2cbdb10"])
+    # the other arms' box drop 0x2cc39a1 (review of da2751c442, finding 1): it frees [self+0xe0]; every path through it
+    # reaches the join with the tag [self+0xf8] (or 0x2cc9321), and under the stated bound on that vector length the
+    # compare goes to the join and the dispatch selects index 2 (0x2cc1489), not the walk's fresh arm 0x2cc1649
+    if "arm drop" in h:
+        a = h["arm drop"]
+        one = lambda va, m, ops: dict(defs=[[va, m, ops]], entry=False)          # noqa: E731
+        stale = [{"0x2cc39f8": "taken"}, "0x2cc1295", 2, {"0x2cc1483": "fall"}, "0x2cc1489"]
+        yield "arm drop", (
+            a["rdi"] == one("0x2cc399e", "mov", "rdi, r14")
+            and a["r14"] == one("0x2cc37a2", "mov", "r14, qword ptr [rdx + 0xe0]")
+            and a["rdx"] == one("0x2cc3797", "mov", "rdx, qword ptr [rsp]")
+            and a["rbp"] == one("0x2cc3958", "mov", "rbp, qword ptr [rax + 0xf8]")
+            and a["rax"] == one("0x2cc3954", "mov", "rax, qword ptr [rsp]")
+            and a["r12"] == one("0x2cc3847", "lea", "r12, [rax + 0xe8]")
+            and a["rsp0"] == {"%#x" % va: one("0x2cc1171", "mov", "qword ptr [rsp], rsi") for va in SELF_READS}
+            and a["self_e0_writers_reaching"] == ["0x2cc19f4"]
+            and a["after"] == dict(instructions=21, exits=["0x2cc1295", "0x2cc9321"], rbp_writers=[])
+            and a["join"] == [["0x2cc129c", "mov", "qword ptr [r15 + 0x18], rbp"],
+                              ["0x2cc12a0", "mov", "qword ptr [r15 + 0x20], rbx"]]
+            and not a["tag_store_before_dispatch"] and a["dispatch_after_join"]
+            and a["tags"] == {"%#x" % t: stale for t in ARM_TAGS}
+            and [r[1:] for r in a["rows"]] == [
+                ["mov", "rdx, qword ptr [rsp]"], ["mov", "r14, qword ptr [rdx + 0xe0]"], ["mov", "rax, qword ptr [rsp]"],
+                ["lea", "r12, [rax + 0xe8]"], ["mov", "rax, qword ptr [rsp]"], ["mov", "rbp, qword ptr [rax + 0xf8]"],
+                ["test", "rbp, rbp"], ["je", "0x2cc3999"], ["mov", "r13, qword ptr [rax + 0xf0]"],
+                ["lea", "r15, [rbp*4]"], ["mov", "rdi, r15"], ["call", "qword ptr [rip + 0x381bb04]"],
+                ["mov", "rbx, rax"], ["call", "qword ptr [rip + 0x381bb71]"], ["mov", "ebx, 1"], ["mov", "rdi, r14"],
+                ["call", "%#x" % BOX_DROP], ["mov", "rsi, qword ptr [r12]"], ["mov", "rdi, qword ptr [rax + 0xf0]"],
+                ["shl", "rsi, 2"], ["call", "qword ptr [rip + 0x381bacf]"],
+                ["movabs", "rax, 0x8000000000000000"], ["add", "rax, 4"], ["cmp", "rbp, rax"], ["jne", "0x2cc1295"],
+                ["jmp", "0x2cc9321"]])
 
 
 def main():
@@ -1611,7 +1712,8 @@ def main():
         at = image.offset(va)
         require(image.blob[at:at + len(expected)] == expected, "patch site %#x (%s)" % (va, what))
         try:
-            broken = [name for name, ok in expectations(analyse(image, patches, audit="off-walk" in must)) if not ok]
+            broken = [name for name, ok in expectations(analyse(image, patches, audit=bool({"off-walk", "arm drop"} & set(must))))
+                      if not ok]
         except (SystemExit, x.EvidenceError, KeyError) as err:
             broken = ["halt: %s" % err]
         require(broken and all(name in broken for name in must), "patch control not detected: " + what)
@@ -1628,11 +1730,13 @@ def main():
     hops = facts["hops"]
     print("verified: %d paths (%d stated branches: %d derived from tracked bytes, %d by executing decoded bytes, "
           "%d audited off the walk) and %d drop walks (%d branches, all derived), the fresh-arm tag selects variant "
-          "%d (%s) and skips the enum drop, box reaches the selector rdi through 0x2cbbbe0 and 0x2cb6500, "
-          "%d patch controls detected"
+          "%d (%s) and skips the enum drop, box reaches the selector rdi through 0x2cbbbe0 and 0x2cb6500; the other "
+          "arms' box drop 0x2cc39a1 reaches the join with the length tag [self+0xf8], which selects index %d for "
+          "%d tags up to 2^63-1 (assumed bound: length <= isize::MAX/4), %d patch controls detected"
           % (len(PATHS), sum(len(p[2]) for p in PATHS.values()), sum(len(hops[name]["derived"]) for name in PATHS),
              len(EXECUTED), len(hops["off-walk"]), len(DROPS), sum(hops[name]["branches"] for name in DROPS),
-             facts["dispatch"]["outcomes"][facts["dispatch"]["stored"]][0], facts["dispatch"]["names"][1], len(controls)))
+             facts["dispatch"]["outcomes"][facts["dispatch"]["stored"]][0], facts["dispatch"]["names"][1],
+             hops["arm drop"]["tags"]["0x0"][2], len(hops["arm drop"]["tags"]), len(controls)))
 
 
 if __name__ == "__main__":

@@ -4,7 +4,8 @@
 Each mutant weakens one condition of verify.py in memory (the file is not changed) and runs check mode. A mutant is
 killed when check mode fails: a control is no longer detected, a control fails a different condition from the one it
 names, or a record changes. VM1..VM10 are the reviewer's mutants, restated on the current code; VM11 reverts the
-review-finding-1 store decoding to Capstone's write flag alone. Every mutant must be killed.
+review-finding-1 store decoding to Capstone's write flag alone; VM12 drops the argument registers from the
+flow-based escapes (review finding 1 on b010bcb269). Every mutant must be killed.
 """
 import types
 from pathlib import Path
@@ -37,6 +38,8 @@ MUTANTS = [
      "        if op.access & capstone.CS_AC_WRITE or (k == 0 and ins.mnemonic not in READ_ONLY_FIRST\n"
      "                                                 and not ins.mnemonic.startswith(\"j\")):",
      "        if op.access & capstone.CS_AC_WRITE:"),
+    ("VM12", "frame_escapes: ignore the argument registers at calls (review finding 1 on b010bcb269)",
+     "            for carrier in ARG_REGS + (\"pushed\",):", "            for carrier in (\"pushed\",):"),
 ]
 
 

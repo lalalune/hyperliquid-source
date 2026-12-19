@@ -197,3 +197,20 @@ changes only in codegen_units and in one displayed label at 0x1696e00 offset
 150 (`.Lanon` to `anon`, same destination 0x432965 and literal). The build
 configuration remains an empirical choice; a later source change can move
 these partitions again. See [validation.txt](validation.txt).
+
+## Check-mode rerun after the rocksdb-checkpoint changes (2026-12-19)
+
+On origin/main 4f7e504287 check.sh exited 1 with `checkpoint call Checkpoint3new`. The
+twelve-unit build now inlines both rocksdb calls into creation: its 1,217-byte body calls
+rocksdb_checkpoint_object_create and rocksdb_checkpoint_create directly and has no PLT32
+relocation to Checkpoint::new. The sixteen-unit build of the same run calls Checkpoint::new and
+create_checkpoint out of line (PLT32 at offsets 32 and 292 of a 426-byte creation), and both
+bodies match 0x1697060 (331 bytes) and 0x1696e00 (608 bytes, to_cpath inside) after masking.
+The rocksdb-checkpoint sources changed after 89ad137d34 (among them the kv module and the direct
+call of create in checkpoint_evm_at); which change moved the partition was not bisected.
+
+check.sh now builds once with sixteen units and passes that binary as the creation build. All
+28 comparisons stay relocation-qualified, raw agreement stays 18,496 bytes, and rebuilt.hex,
+the inventory and the 22 windows are unchanged. records.json changes only in codegen_units of
+0x1697060 and 0x1696e00 (12 to 16). The caveat above still applies. See
+[validation.txt](validation.txt).

@@ -3,12 +3,12 @@ Python 3.12.3
 $ python3 -c "import capstone; print(capstone.__version__)"
 5.0.7
 $ git rev-parse --short HEAD
-5cc8cf90ac
+66a9542745
 $ python3 research/work-items/RE-008-node115-staking-window-destinations/verify.py
-ok: 780 staking windows ({'relocation records': 469, 'skipped extent-mismatch': 5, 'raw-equal, fields decoded from #115': 306}); 13159 fields reach their recorded destinations, calls reach FDE starts, GOT symbols match ({'destination = S': 1262, 'symbol not checkable (local destination)': 1899, 'imported symbol = dynamic symbol': 76, 'destination = E': 26}); 1488 callees, cover at 5cc8cf90ac: {'full': 1451, 'none': 37}, 67 fields reach the 37 not fully covered; 6 controls rejected by their own checks
+ok: 780 staking windows ({'relocation records': 469, 'skipped extent-mismatch': 5, 'raw-equal, fields decoded from #115': 306}); 16641 fields ({'relocation record': 11966, 'raw-equal row': 1193, 'placed without record': 3482}) reach their recorded destinations, calls reach FDE starts, GOT symbols match ({'destination = S': 1262, 'symbol not checkable (local destination)': 1899, 'imported symbol = dynamic symbol': 76, 'destination = E': 26}); fields placed without record by class: {'fn': 1994, 'got-relative-fn': 1315, 'plt-JUMP_SLOT': 85, 'got-GLOB_DAT': 48, 'data:.rodata': 12, 'data:.data.rel.ro': 28}; 2014 callees, cover at 5cc8cf90ac: {'full': 1977, 'none': 37}, 67 fields reach the 37 not fully covered; 7 controls rejected by their own checks
 exit status 0
 $ python3 research/work-items/RE-008-node115-staking-window-destinations/verify.py   # rerun
-ok: 780 staking windows ({'relocation records': 469, 'skipped extent-mismatch': 5, 'raw-equal, fields decoded from #115': 306}); 13159 fields reach their recorded destinations, calls reach FDE starts, GOT symbols match ({'destination = S': 1262, 'symbol not checkable (local destination)': 1899, 'imported symbol = dynamic symbol': 76, 'destination = E': 26}); 1488 callees, cover at 5cc8cf90ac: {'full': 1451, 'none': 37}, 67 fields reach the 37 not fully covered; 6 controls rejected by their own checks
+ok: 780 staking windows ({'relocation records': 469, 'skipped extent-mismatch': 5, 'raw-equal, fields decoded from #115': 306}); 16641 fields ({'relocation record': 11966, 'raw-equal row': 1193, 'placed without record': 3482}) reach their recorded destinations, calls reach FDE starts, GOT symbols match ({'destination = S': 1262, 'symbol not checkable (local destination)': 1899, 'imported symbol = dynamic symbol': 76, 'destination = E': 26}); fields placed without record by class: {'fn': 1994, 'got-relative-fn': 1315, 'plt-JUMP_SLOT': 85, 'got-GLOB_DAT': 48, 'data:.rodata': 12, 'data:.data.rel.ro': 28}; 2014 callees, cover at 5cc8cf90ac: {'full': 1977, 'none': 37}, 67 fields reach the 37 not fully covered; 7 controls rejected by their own checks
 exit status 0
 $ python3 -c '<print each control and the check that rejected it, from records.json>'
 got_symbol_renamed_node115-staking-cstaking-bytes-1830030 -> got
@@ -16,18 +16,31 @@ plt32_addend_plus_1_alt-state-type-1801a30 -> entries
 plt32_read_as_gotpcrel_alt-state-type-1801a30 -> got
 recorded_destination_plus_1_node115-staking-epoch-bytes-1802e30 -> destinations
 relocation_record_dropped_alt-state-type-1801a30 -> masks
+relocation_record_offset_plus_1_alt-state-type-1801a30 -> fields
 target_byte_flip_alt-state-type-1801a30 -> digests
-$ python3 -B - <<'EOF'   # the same audit at the earlier main commit aff8f536f3, without writing records
-import importlib.util, subprocess
+$ python3 -B - aff8f536f3 <<'EOF'   # the same audit at main commit aff8f536f3, without writing records
+import importlib.util, subprocess, sys
 from pathlib import Path
 spec = importlib.util.spec_from_file_location("swd", Path("research/work-items/RE-008-node115-staking-window-destinations/verify.py"))
 M = importlib.util.module_from_spec(spec); spec.loader.exec_module(M)
-c = subprocess.run(["git", "rev-parse", "aff8f536f3"], capture_output=True, text=True, check=True).stdout.strip()
+c = subprocess.run(["git", "rev-parse", sys.argv[1]], capture_output=True, text=True, check=True).stdout.strip()
 M.BLOBS = M.Blobs(c)
 img = M.L.Image(Path("artifacts/node/115/hl-node").read_bytes())
 snap = M.snapshot(img)
 res, _ = M.audit(img, snap)
-print(c[:10], snap["registry"], res["windows"], sum(res["fields"].values()), "fields", res["recorded"], res["callee_cover"])
-EOF
-aff8f536f3 {'shards': 337, 'rows': 126709, 'node115 offset-aligned rows': 126658} {'relocation records': 475, 'skipped extent-mismatch': 5, 'raw-equal, fields decoded from #115': 321} 13382 fields {'destination = S': 1262, 'symbol not checkable (local destination)': 1881, 'imported symbol = dynamic symbol': 76, 'destination = E': 26} {'full': 1452, 'none': 40}
+print(c[:10], snap["registry"], res["windows"], sum(res["fields"].values()), "fields", res["field_sources"], res["recorded"], res["callees"], "callees", res["callee_cover"])
+aff8f536f3 {'shards': 337, 'rows': 126709, 'node115 offset-aligned rows': 126658} {'relocation records': 475, 'skipped extent-mismatch': 5, 'raw-equal, fields decoded from #115': 321} 17075 fields {'relocation record': 12174, 'raw-equal row': 1208, 'placed without record': 3693} {'destination = S': 1262, 'symbol not checkable (local destination)': 1881, 'imported symbol = dynamic symbol': 76, 'destination = E': 26} 2058 callees {'full': 2018, 'none': 40}
+exit status 0
+$ python3 -B - d651bf0d8e <<'EOF'   # the same audit at main commit d651bf0d8e, without writing records
+import importlib.util, subprocess, sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("swd", Path("research/work-items/RE-008-node115-staking-window-destinations/verify.py"))
+M = importlib.util.module_from_spec(spec); spec.loader.exec_module(M)
+c = subprocess.run(["git", "rev-parse", sys.argv[1]], capture_output=True, text=True, check=True).stdout.strip()
+M.BLOBS = M.Blobs(c)
+img = M.L.Image(Path("artifacts/node/115/hl-node").read_bytes())
+snap = M.snapshot(img)
+res, _ = M.audit(img, snap)
+print(c[:10], snap["registry"], res["windows"], sum(res["fields"].values()), "fields", res["field_sources"], res["recorded"], res["callees"], "callees", res["callee_cover"])
+d651bf0d8e {'shards': 419, 'rows': 127931, 'node115 offset-aligned rows': 127877} {'relocation records': 475, 'skipped extent-mismatch': 5, 'raw-equal, fields decoded from #115': 306} 16680 fields {'relocation record': 12005, 'raw-equal row': 1193, 'placed without record': 3482} {'destination = S': 1287, 'symbol not checkable (local destination)': 1922, 'imported symbol = dynamic symbol': 78, 'destination = E': 26} 2021 callees {'full': 1989, 'none': 32}
 exit status 0

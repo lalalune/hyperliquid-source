@@ -23,11 +23,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-# (first-party source directory, dependency crate whose longest run precedes the
-#  window, dependency crate whose longest run follows it)
-WINDOWS = [("l1", "k256", "log4rs"),
-           ("base", "aurora-engine-modexp", "base64"),
-           ("node", "sys:miniz_oxide", "parking_lot_core")]
+# (window name, first-party source directory, dependency crate whose longest run
+#  precedes the window, dependency crate whose longest run follows it). node-bin is the
+#  second window with node/ sources, between h2 and httparse: the crate that sorts there
+#  (probably the binary crate) and holds node/ code.
+WINDOWS = [("l1", "l1", "k256", "log4rs"),
+           ("base", "base", "aurora-engine-modexp", "base64"),
+           ("node", "node", "sys:miniz_oxide", "parking_lot_core"),
+           ("node-bin", "node", "h2", "httparse")]
 
 
 def sections(b):
@@ -42,7 +45,7 @@ def sections(b):
     return out
 
 
-def locations(b):
+def locations(b, pointers=False):
     s = sections(b)
 
     def a2o(a):
@@ -68,7 +71,7 @@ def locations(b):
             continue
         name = b[a2o(p):a2o(p) + ln].rstrip(b"\0")
         if name.endswith(b".rs"):
-            out.append((a, name.decode("utf8", "replace"), line, col))
+            out.append((a, name.decode("utf8", "replace"), line, col) + ((p,) if pointers else ()))
     return out
 
 
@@ -99,7 +102,7 @@ def min_objects(contents):
     return len(cuts) + 1
 
 
-def census(locs):
+def census(locs, file_pointers=None):
     runs = []
     for a, f, l, c in locs:
         k = crate(f)
@@ -117,7 +120,12 @@ def census(locs):
            "global_max": [{"file": f, "line": l, "col": c, "copies": n}
                           for (f, l, c), n in sorted(content.items(), key=lambda x: (-x[1], x[0]))[:3]],
            "windows": []}
-    for fp, lo_k, hi_k in WINDOWS:
+    if file_pointers is not None:
+        # One name string per file in the whole image: the linker merged the per-object
+        # copies, so file-name pointers carry no object identity.
+        doc["file_names"] = len({f for _, f, _, _ in locs})
+        doc["file_name_pointers"] = len(file_pointers)
+    for name, fp, lo_k, hi_k in WINDOWS:
         lo, hi = longest(lo_k), longest(hi_k)
         own = [a for a, f, _, _ in locs if lo[2] < a < hi[1] and crate(f) == "FP:" + fp]
         inside = [(a, (f, l, c)) for a, f, l, c in locs if own[0] <= a <= own[-1]]
@@ -125,7 +133,7 @@ def census(locs):
         top = max(cnt.values())
         key = min(k for k, n in cnt.items() if n == top)
         doc["windows"].append({
-            "source_dir": fp,
+            "window": name, "source_dir": fp,
             "lower_anchor": {"crate": lo_k, "run": [hex(lo[1]), hex(lo[2])], "records": lo[3]},
             "upper_anchor": {"crate": hi_k, "run": [hex(hi[1]), hex(hi[2])], "records": hi[3]},
             "core": [hex(own[0]), hex(own[-1])], "own_records": len(own),
@@ -147,15 +155,17 @@ def load(path=None):
 
 def main(argv):
     args = [a for a in argv if not a.startswith("--")]
-    doc = census(locations(load(args[0] if args else None)))
+    b = load(args[0] if args else None)
+    doc = census(locations(b), {p for *_, p in locations(b, True)})
     text = json.dumps(doc, indent=1, sort_keys=True) + "\n"
     if "--write" in argv:
         (HERE / "census.json").write_text(text)
     for w in doc["windows"]:
-        print(f"{w['source_dir']:5s} core {w['core'][0]}..{w['core'][1]} records {w['records']} "
+        print(f"{w['window']:8s} core {w['core'][0]}..{w['core'][1]} records {w['records']} "
               f"max copies {w['max_copies']} ({w['max_content']['file'].split('/')[-1]}:"
               f"{w['max_content']['line']}:{w['max_content']['col']}) min objects {w['min_objects']}")
-    print(f"records {doc['records']} distinct {doc['distinct_contents']}")
+    print(f"records {doc['records']} distinct {doc['distinct_contents']}; file names {doc['file_names']}, "
+          f"name pointers {doc['file_name_pointers']}")
     return doc
 
 

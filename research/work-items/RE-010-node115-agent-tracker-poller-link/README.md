@@ -26,10 +26,13 @@
   - the drops `0x2c826a0` and `0x2ca66b0` on the walked states, and the box drop `0x2ca6e30`'s exit;
   - the loader's enum drop `0x2cc28c3..0x2cc2915`, executed on the walk's tag (Evidence 1);
   - one-level scans of the five functions that can reach a tracked value by reference (Evidence 7);
-  - the other side of each of the 24 stated branches whose outcome is not derived (Evidence 8).
+  - the other side of the 24 stated branches whose outcome is not derived (Evidence 8): 21 explored path by
+    path; the other 3 (`0x2cc1d19`, `0x2cc29d1`, `0x2cc2be3`) lead into the other arms, which free the box at
+    `0x2cc39a1` and reach the join. Every path through that call is followed to the dispatch, under a stated
+    assumption on a vector length.
 - Scope excluded:
   - the other enum arms, "network upgrade" (0), "stale" (2) and "missing" (3), apart from their definitions at
-    the join and the box drop call `0x2cc39a1` in their region;
+    the join and the paths through the box drop call `0x2cc39a1` in their region;
   - the `[rsp+0x760]` source of the result (`0x2cc6f86`);
   - the twin chain `0x2aeaef0` → `0x2af0660` beyond its first hop;
   - whether the stated branch outcomes outside the enum dispatch and the enum drop are feasible together;
@@ -58,11 +61,13 @@ python3 research/work-items/RE-010-node115-agent-tracker-poller-link/verify.py
 - checks which calls reach a tracked value by reference, and scans the five callees that do (Evidence 7);
 - explores the other side of the 24 stated branches whose outcome is not derived, from a copy of the walk's
   state at each branch (Evidence 8);
+- follows every path through the other arms' box drop call `0x2cc39a1` to the join and executes the decoded
+  compare and dispatch on the tag those paths deliver (Evidence 8, "arm drop");
 - builds the CFGs for the census;
 - compares everything with its claims and with `facts.json`;
-- reruns the analysis under fifty-two patches, forty-nine of one byte and three of a run of two or three
-  bytes. Nineteen of them must break a named check: the two receive checks, the three escape checks
-  ("escape writes", "escape stores", "escape uses"), the enum drop and the off-walk audit;
+- reruns the analysis under fifty-six patches, fifty-two of one byte and four of a run of two to four
+  bytes. Twenty-three of them must break a named check: the two receive checks, the three escape checks
+  ("escape writes", "escape stores", "escape uses"), the enum drop, the off-walk audit and the arm drop;
 - repeats the by-reference check with a 0x1000-byte window and four hops (`wide_window`).
 
 It takes under a minute (20 s on the 16-vCPU build box).
@@ -334,11 +339,38 @@ to three stored pointers. The by-reference rows are the same with a 0x100-byte w
        (RELATIVE to `0x5c87d50`) with `rdi = 0x64f01d8` and `rdx = rsp+0x730`. The by-reference row is the box
        word at `rsp+0x730+0x380`, 0x380 bytes past the argument. The region meets the walk at `0x2cb7959`.
    - The three largest regions are the other sides of `0x2cc1d19` (1,453 instructions), `0x2cc29d1` (1,525)
-     and `0x2cc2be3` (1,520). They are not explored. Each reaches the join `0x2cc1295` and contains the other
-     tag and payload definitions there (`0x2cc35d6`, `0x2cc376f`, `0x2cc3958`, `0x2cc3985`, `0x2cc3999`,
-     `0x2cc3beb`) and the box drop call `0x2cc39a1`. They are the other arms, outside this packet's scope.
+     and `0x2cc2be3` (1,520). They are the other arms and are not explored path by path. Each reaches the join
+     `0x2cc1295` and contains the other tag and payload definitions there (`0x2cc35d6`, `0x2cc376f`,
+     `0x2cc3958`, `0x2cc3985`, `0x2cc3999`, `0x2cc3beb`) and the box drop call `0x2cc39a1`. So, unlike the 21
+     explored regions, these three free the box and rejoin the walk. `verify.py` follows every path through
+     that call, over the loader's whole CFG (`arm drop` in `facts.json`):
+     - `0x2cc39a1 call 0x2ca6e30` has `rdi` only from `0x2cc399e mov rdi, r14`, `r14` only from
+       `0x2cc37a2 mov r14, [rdx+0xe0]`, and `rdx` only from `0x2cc3797 mov rdx, [rsp]`. At `0x2cc3797`,
+       `0x2cc3954`, `0x2cc39ef` and the dispatch, the only store that reaches `[rsp]` is `0x2cc1171 mov [rsp], rsi`
+       (self). Of the two `self+0xe0` writers, only the box store `0x2cc19f4` can reach `0x2cc37a2`. The call
+       frees the 0x42c8-byte box (Evidence 1).
+     - The tag `rbp` at `0x2cc39a1` has one reaching definition, `0x2cc3958 mov rbp, [rax+0xf8]`, with `rax`
+       only from `0x2cc3954 mov rax, [rsp]`. The 21 instructions from the call to `0x2cc39fe` write no `rbp`
+       and leave only to the join (`0x2cc39f8 jne 0x2cc1295`) or to `0x2cc9321` (tag 2 into the result, state 3).
+       So every path through the box drop reaches the join with `rbp = [self+0xf8]`.
+     - `[self+0xf8]` is a length (inferred from the rows): `0x2cc396b..0x2cc3991` copy `[self+0xf8]*4` bytes
+       from the buffer `[self+0xf0]` into a new allocation (the payload `0x2cc3985`, or `ebx = 1` when the
+       length is 0), and `0x2cc39b1..0x2cc39cb` free `[self+0xe8]*4` bytes of `[self+0xf0]`, with `r12` only
+       from `0x2cc3847 lea r12, [rax+0xe8]`. That is a vector of 4-byte elements with capacity at `self+0xe8`.
+     - **Assumption** (not derived from the bytes): that length is at most `isize::MAX / 4` =
+       `0x1fffffffffffffff`, as for any Rust vector of 4-byte elements, so its bit 63 is clear. The code at
+       `0x2cc396b` computes `rbp*4` with no overflow check, which fits that bound, but does not prove it.
+     - `verify.py` executes the decoded compare `0x2cc39de..0x2cc39f8` and the dispatch on the tags 0, 1,
+       0x10, `0x1fffffffffffffff` and `0x7fffffffffffffff`. Each goes to the join (`0x2cc39f8` taken), and the
+       dispatch gives index 2 and falls through `0x2cc1483` to `0x2cc1489`. The walk takes `0x2cc1483` to the
+       fresh arm `0x2cc1649`. The join stores the tag at `0x2cc129c`, the only `self+0x18` writer, and no path
+       from `0x2cc12a0` reaches `0x2cc129c` again before the dispatch.
+     - Under the assumption, then, a path that frees the box at `0x2cc39a1` leaves the walk at the dispatch
+       on index 2 ("stale"). What that arm stores at result `+0x380` is not traced here. If the tag could be
+       `2^63+1`, that path would follow the walk, and `result+0x380` would be the copy allocated at
+       `0x2cc3985` while the box is already freed.
 
-Controls (`facts.json`): fifty-two patches each break a claim. Three of them change a run of bytes; the others
+Controls (`facts.json`): fifty-six patches each break a claim. Four of them change a run of bytes; the others
 change one byte. They cover:
 - the box store and its fresh-arm read;
 - the fresh tag;
@@ -375,7 +407,11 @@ change one byte. They cover:
 - the off-walk audit (must break "off-walk"): `0x2cc2ba5` d8->30 (the deallocator call `0x2cc2bab` on the
   other side of `0x2cc2b9f` gets `[rsp+0x730]`, the box), `0x2cc3c51` d0->30 (the call `0x2cc3c5a` on the other
   side of `0x2cc1334` gets `rdx = rsp+0x730`, which holds the box) and `0x2cc1a1c` 8b->89 (the other side of
-  `0x2cc1a0e` overwrites the box word `self+0xe0`).
+  `0x2cc1a0e` overwrites the box word `self+0xe0`);
+- the arm drop (must break "arm drop"): `0x2cc3999` bb->bd (`mov ebp, 1`, a second tag definition reaches
+  `0x2cc39a1`), `0x2cc39ef` 4c8b3c24->488b2c24 (`mov rbp, [rsp]` between the call and the join), `0x2cc39f9`
+  85->84 (`je`: a length tag goes to `0x2cc9321`, not the join) and `0x2cc1479` 48->49 (`cmovns` in the
+  dispatch: a length tag selects the fresh arm `0x2cc1649`).
 
 ## Results and limitations
 
@@ -384,7 +420,8 @@ change one byte. They cover:
   2. It then goes to `self+0x20`, with the tag "fresh".
   3. It then goes to `[rsp+0x20]` and to loader result `+0x380`.
   4. It then goes to parent result `+0x380`, then to the poller's `rbp`, and then to the selector's `rdi`.
-- This answers the open question: yes, on the "fresh" arm.
+- This answers the open question: yes, on the "fresh" arm. The other arms free the box at `0x2cc39a1` and
+  rejoin at the join; that they then leave the walk at the dispatch rests on the length assumption below.
   - `RE-010-node115-agent-tracker-selector-clone` shows that the selector gives `0x548ce30` a fresh box whose
     tracker holds `0x55ea030`'s per-map results for the selector `rdi`'s `+0x3af0+0x48k`.
   - `RE-010-node115-agent-tracker-restore-link` covers A `+0x3af0` to B `+0x4660`.
@@ -401,9 +438,11 @@ change one byte. They cover:
   - Receipt by reference is checked over words the walk has stored, within 0x400 bytes and three hops.
   - Of the 28 branch outcomes outside the dispatch, the poller's three state branches are derived from the
     tracked state byte and the enum drop's `0x2cc28d8` by execution. The other 24 are stated, not proven
-    feasible together. Their other sides are audited (Evidence 8), except the three regions that are the
-    other arms. The calls on the explored sides are not followed, and paths are cut at a third visit to one
-    address.
+    feasible together. The other sides of 21 are explored path by path (Evidence 8). The other 3 are the
+    other arms: only their paths through the box drop call `0x2cc39a1` are followed, to the dispatch. The
+    calls on the explored sides are not followed, and paths are cut at a third visit to one address.
+  - The vector length `[self+0xf8]`, which those paths deliver to the join as the tag, is at most
+    `isize::MAX / 4` (only its bit 63 matters). This is assumed, not derived (Evidence 8).
   - Async state machines are traced within one invocation. Across invocations, the census shows only that
     `self+0xe0` has no other writer that reaches the fresh-arm read.
 - Not shown:
@@ -413,6 +452,17 @@ change one byte. They cover:
 - No component gate is requested. All four `l1-shared` gates stay false.
 
 ## Corrections
+
+Review of `da2751c442`:
+- Finding 1. The commit subject and the scope said that the other sides of the 24 stated branches free or
+  move no box that rejoins the walk. That is false for 3 of them, `0x2cc1d19`, `0x2cc29d1` and `0x2cc2be3`.
+  Their regions (the other arms) free the box at `0x2cc39a1` (`rdi = r14 = [self+0xe0]`, loaded at
+  `0x2cc37a2`) and reach the join `0x2cc1295`. The off-walk expectation only required those regions to
+  contain that call. `verify.py` now follows every path through the call to the join and into the dispatch
+  ("arm drop", Evidence 8). The tag on those paths is the vector length `[self+0xf8]` (`0x2cc3958`). Under
+  the stated assumption that it is at most `isize::MAX / 4`, the dispatch selects index 2, not the fresh arm.
+  Four controls must break "arm drop". The scope, Evidence 8 and the assumptions now say this. The fresh-arm
+  conclusion holds only under that assumption.
 
 Review of `32178c036d`:
 - Finding 1. The walk stated the outcome of `0x2cc28d8` (taken), the guard of the box drop call

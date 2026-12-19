@@ -1,0 +1,25 @@
+ok   FDE 0x57d1dc0..0x57d21ff (1087 B)
+ok   FDE 0x57d2200..0x57d25d4 (980 B)
+ok   FDE 0x57d25e0..0x57d27c8 (488 B)
+ok   0x57d1dc0 has one direct caller, 0x5a72115
+ok   0x57d2200 has one direct caller, 0x5644e73
+ok   0x57d25e0 is called from 0x56450c3 and from 0x57d2392 inside 0x57d2200
+ok   0x5a720f6 stores create = 1 at spec+0x18 (rsp+0x118, spec at rsp+0x100)
+ok   0x5a720fe passes Location 0x64b8d08 in rdx
+ok   Location 0x64b8d08 = node/src/consensus/heartbeat_tracker.rs:59:39
+ok   0x64b89c0 is the &str heartbeat_jailing_config
+ok   rdx (the caller Location) is kept in rbp: unwrap_failed gets it in r8, the writer in rcx
+ok   regular-file test through GOT 0x64e0950 -> 0x1500d20
+ok   modification time through GOT 0x64e0a10, report through GOT 0x64e0b18
+ok   direct calls: writer 0x50dd6e0, reader 0x50dce20 and _Unwind_Resume only (the loader is inlined; no call to 0x57d25e0)
+ok   default value 0.15 (0x3fc3333333333333) written 3 times, flag byte 1 with it
+ok   interval 5.0 (0x4014000000000000) on 3 routes
+ok   epoch stamp 0xf6401a on the two fallback routes
+ok   report Location 0x64b0c00 = base/src/file_mod_time_tracker.rs:119:17
+ok   template 0x43dc01 (could not load file, using default value. Error: ) referenced
+ok   build-mode Once state 0x64f01d8 read directly (not through the GOT) twice
+ok   three Once::call_once_force routes through GOT 0x64df9f0
+ok   error route stores: path, interval, gate, mtime, value, error (offsets 0,8,0x10,0x28,0x30,0x50,0x48,0x18,0x20,0x40)
+ok   0x57d2200 calls the loader 0x57d25e0 directly
+ok   reload 0x57d37c0 (LatencyJail) calls reader 0x50dce20 directly
+failures: 0

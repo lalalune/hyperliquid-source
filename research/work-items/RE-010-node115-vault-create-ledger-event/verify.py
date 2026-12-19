@@ -19,6 +19,10 @@ Review correction 4: stores are decoded from the opcode, not only from Capstone'
 unset on movups/movupd destinations), and frame writes through registers come from a CFG dataflow of frame
 addresses (`frame_writes`), not a straight-line scan that stopped at the first branch.
 
+Review correction 6: frame addresses that reach a callee or memory come from the frame flow (`frame_escapes`:
+argument registers and pushed arguments at calls, the frame qwords those callees can read, and stores of frame
+addresses), not from `lea r,[rsp+d]` alone, which missed addresses derived from a frame register.
+
 Static reads plus interpretation of the real #115 bytes with tools/x86_115.py. The target is never executed.
 `--write` regenerates records.json; the default mode recomputes everything and requires equality.
 """
@@ -524,28 +528,6 @@ def reads_reg(ins, family):
     return any(ins.reg_name(r) in family for r in read)
 
 
-def rsp_escapes(body):
-    """Every way an rsp-derived address leaves the stack pointer: `lea r,[rsp+d]` as (address, d), any other rsp
-    register operand (outside push/pop/call/ret and add/sub rsp,imm) as (address, None)."""
-    import capstone.x86 as x86
-    out = []
-    for ins in body:
-        if ins.mnemonic == "lea":
-            mem = ins.operands[1].mem
-            if ins.reg_name(mem.base) == "rsp" or (mem.index and ins.reg_name(mem.index) == "rsp"):
-                out.append((ins.address, mem.disp))
-            continue
-        if ins.mnemonic in ("push", "pop", "call", "ret"):
-            continue
-        ops = ins.operands
-        if (ins.mnemonic in ("add", "sub") and ops[0].type == x86.X86_OP_REG and ins.reg_name(ops[0].reg) == "rsp"
-                and ops[1].type == x86.X86_OP_IMM):
-            continue
-        if any(op.type == x86.X86_OP_REG and ins.reg_name(op.reg) == "rsp" for op in ops):
-            out.append((ins.address, None))
-    return out
-
-
 def frame(body):
     """The prologue (pushes, then `sub rsp,N`), N, and every other rsp write that is not a call, ret, or an epilogue
     (`add rsp,N`, pops, ret)."""
@@ -592,8 +574,10 @@ def outer_constant(image, name, patches=None):
     slot_writes = [h(i.address) for i in body if frame_store(i, local, ARGS_AT + FLAG_FIELD, ARGS_AT + FLAG_FIELD + 8)]
     require(flag_writes == [h(store.address)] and slot_writes == [h(slot.address)],
             name + ": the only writes to [rsp+7] and to [rsp+0x108] in the FDE are the store and the pointer")
-    low = [[h(at), d] for at, d in rsp_escapes(body) if d is None or d <= FLAG_AT]
-    require(low == [[h(lea.address), FLAG_AT]], name + ": no other rsp-derived address at or below [rsp+7]")
+    low = escape_rows(r for r in frame_escapes(body, succ) if r[2] is None or r[2] <= FLAG_AT)
+    require(low == [[h(slot.address), "store", h(FLAG_AT)], [h(call.address), "qword %s" % h(ARGS_AT + FLAG_FIELD), h(FLAG_AT)]],
+            name + ": a frame address at or below [rsp+7] reaches memory only as closure +0x88 and a callee only "
+            "through it, at the wrapper call (%r)" % low)
     dom = [h(i.address) for i in (store, slot, args) if dominates(succ, s, i.address, call.address)]
     require(len(dom) == 3, name + ": the store, the pointer and the closure lea lie on every path to the call")
     mid = [by[at] for at in between(succ, pred, args.address, call.address)]
@@ -603,7 +587,7 @@ def outer_constant(image, name, patches=None):
             "pointer": [h(lea.address), h(slot.address), "closure +%#x" % FLAG_FIELD],
             "closure": [h(args.address), args.op_str], "call": [h(call.address), h(c["wrapper"])],
             "writes_to_flag_byte": flag_writes, "writes_to_closure_slot": slot_writes,
-            "rsp_addresses_at_or_below_flag": low, "dominate_call": dom}
+            "escapes_at_or_below_flag": low, "dominate_call": dom}
 
 
 def wrapper_pass(image, name, patches=None):
@@ -637,8 +621,9 @@ def wrapper_pass(image, name, patches=None):
         want = ("mov", "rsi, qword ptr [rsp + %#x]" % ARGS_SLOT)
         writes_keep = lambda i: frame_store(i, local, ARGS_SLOT, ARGS_SLOT + 8)    # noqa: E731
         reads_keep = lambda i: rsp_load(i, ARGS_SLOT, ARGS_SLOT + 8)               # noqa: E731
-        low = [[h(at), d] for at, d in rsp_escapes(body) if d is None or d <= ARGS_SLOT]
-        require(not low, name + ": no rsp-derived address at or below the closure slot [rsp+0x20]")
+        low = escape_rows(r for r in frame_escapes(body, succ) if r[2] is None or r[2] <= ARGS_SLOT)
+        require(not low, name + ": no frame address at or below the closure slot [rsp+0x20] reaches a callee or "
+                "memory (%r)" % low)
     rows = []
     for load_at, call_at in c["calls"]:
         load, call = by[load_at], by[call_at]
@@ -714,8 +699,9 @@ def body_flag(image, name, patches=None):
     require(len(dom) == len(frame_uses) + len(reg_uses),
             name + ": the spill lies on every path to the frame byte's reads, the reload on every path to its uses")
     upto = set().union(*(leading_to(succ, pred, s, at) for at in frame_uses))
-    low = [[h(at), d] for at, d in rsp_escapes(body) if at in upto and (d is None or d <= slot)]
-    require(not low, name + ": no rsp-derived address at or below [rsp+%#x] on any path to its reads" % slot)
+    low = escape_rows(r for r in frame_escapes(body, succ) if r[0] in upto and (r[2] is None or r[2] <= slot))
+    require(not low, name + ": no frame address at or below [rsp+%#x] reaches a callee or memory on any path to its "
+            "reads (%r)" % (slot, low))
     return {"fde": [h(s), h(e)], "frame": h(alloc), "entry": [[h(i.address), i.op_str] for i in (e0, e1, e2)],
             "writes_outside_frame_before_read": foreign, "spill": [h(spill.address), spill.op_str],
             "frame_byte_reads": [h(at) for at in frame_uses], "register_uses": [h(at) for at in reg_uses],
@@ -1217,6 +1203,18 @@ def _targets(ins, st, base, index, d):
     return None
 
 
+def _stored_value(ins, st):
+    """The frame offsets the register source of a store may hold (rsp itself is offset 0), or None."""
+    import capstone.x86 as x86
+    value = None
+    for k, op in enumerate(ins.operands):
+        if k > 0 and op.type == x86.X86_OP_REG:
+            r = _fam(ins, op.reg)
+            if r in st or r == "rsp":
+                value = _join(value or frozenset(), frozenset([0]) if r == "rsp" else st[r])
+    return value
+
+
 def _transfer(ins, st, bad, returns):
     import capstone
     import capstone.x86 as x86
@@ -1231,6 +1229,11 @@ def _transfer(ins, st, bad, returns):
     if mn == "push":
         if ops[0].type == x86.X86_OP_REG and _fam(ins, ops[0].reg) in st:
             st["pushed"] = _join(st.get("pushed", frozenset()), st[_fam(ins, ops[0].reg)])
+        elif (ops[0].type == x86.X86_OP_REG and _fam(ins, ops[0].reg) == "rsp") or (
+                ops[0].type == x86.X86_OP_MEM and _targets(ins, st, ins.reg_name(ops[0].mem.base) if ops[0].mem.base
+                                                           else None, ins.reg_name(ops[0].mem.index) if ops[0].mem.index
+                                                           else None, ops[0].mem.disp) is not None):
+            bad.append([h(ins.address), "push of rsp or of a frame word (not tracked)"])
         return st
     if mn in ("add", "sub") and ops[0].type == x86.X86_OP_REG and _fam(ins, ops[0].reg) == "rsp":
         st.pop("pushed", None)
@@ -1257,11 +1260,7 @@ def _transfer(ins, st, bad, returns):
                             loaded = ANY
     # Stores: a frame address kept in a frame qword is tracked; anywhere else it is a failure. A definite store
     # (one known offset) of anything else over a tracked qword ends its tracking.
-    src = [_fam(ins, op.reg) for k, op in enumerate(ops) if k > 0 and op.type == x86.X86_OP_REG]
-    value = None
-    for r in src:
-        if r in st or r == "rsp":
-            value = _join(value or frozenset(), frozenset([0]) if r == "rsp" else st[r])
+    value = _stored_value(ins, st)
     for base, index, d, size in mem_writes(ins):
         t = _targets(ins, st, base, index, d)
         if value is not None:
@@ -1386,6 +1385,51 @@ def frame_writes(body, succ, returns=False):
     return out
 
 
+def frame_escapes(body, succ):
+    """Every way a frame address can reach code or memory outside the function's registers, from the frame flow
+    (review finding 1 on b010bcb269: the earlier `rsp_escapes` saw only `lea r,[rsp+d]`, so a derived address such
+    as `lea rdi,[r13-0x268]` passed to a call went unseen). Rows (address, carrier, frame offset or None):
+    - at each call, every argument register and pushed stack argument that may hold a frame address;
+    - at each call, the frame addresses held in frame qwords at or above the lowest frame address passed (the callee
+      can read those qwords), repeated until no new address is reached; carrier "qword <offset>";
+    - each store whose register source may hold a frame address (carrier "store").
+    Offset None (unknown) stands for any frame byte. Frame addresses stored outside a known frame qword already fail
+    the flow."""
+    state, bad = frame_flow(body, succ)
+    require(not bad, "%#x: frame addresses stay in general registers and known frame qwords: %r" % (body[0].address, bad))
+    out = []
+    for ins in body:
+        st = state.get(ins.address)
+        if st is None:
+            continue
+        if ins.mnemonic == "call":
+            reached, seen = set(), set()
+            for carrier in ARG_REGS + ("pushed",):
+                if carrier in st:
+                    offs = [None] if st[carrier] == ANY else sorted(st[carrier])
+                    out.extend((ins.address, carrier, x) for x in offs)
+                    reached.update(offs)
+            while reached:
+                low = None if None in reached else min(reached)
+                more = sorted(k for k in st if isinstance(k, int) and k not in seen and (low is None or k >= low))
+                if not more:
+                    break
+                for k in more:
+                    seen.add(k)
+                    offs = [None] if st[k] == ANY else sorted(st[k])
+                    out.extend((ins.address, "qword %s" % h(k), x) for x in offs)
+                    reached.update(offs)
+        elif mem_writes(ins):
+            value = _stored_value(ins, st)
+            if value is not None:
+                out.extend((ins.address, "store", x) for x in ([None] if value == ANY else sorted(value)))
+    return out
+
+
+def escape_rows(rows):
+    return [[h(at), via, None if d is None else h(d)] for at, via, d in rows]
+
+
 def frame_flow_record(body, succ):
     """What the frame flow found in one FDE: its register stores into the frame, and the frame qwords that receive
     a frame address."""
@@ -1449,14 +1493,14 @@ def entry_copies(body):
 
 def slot_paths(name, body, by, succ, pred, s, parts, reads, lo, hi):
     """Each read is dominated by the entry store of every part it covers; on every path from such a store to the
-    read no instruction stores to that part through rsp, rsp moves only by Vault::new's argument pushes and their
-    `add rsp,0x10`, and no rsp-derived address inside the slot or copied from rsp leaves; frame addresses below
-    the slot that leave rsp on those paths are returned."""
+    read no instruction stores to that part through rsp or a frame register, rsp moves only by Vault::new's argument
+    pushes and their `add rsp,0x10`, and no frame address inside the slot (or unknown) reaches a callee or memory
+    (`frame_escapes`); the frame addresses below the slot that do so on those paths are returned."""
     new = BODIES[name]["new_call"]
     pushes = {new - 2: ("push", "rbx"), new - 1: ("push", "rax"), new + 6: ("add", "rsp, 0x10")}
     require({at: (by[at].mnemonic, by[at].op_str) for at in pushes} == pushes and rip_target(by[new]) == 0x64E7B90,
             name + ": Vault::new is called between push rbx; push rax and add rsp,0x10")
-    escapes, low, rows, local = rsp_escapes(body), set(), [], frame_writes(body, succ)
+    escapes, low, rows, local = frame_escapes(body, succ), set(), [], frame_writes(body, succ)
     for read in reads:
         covered = [(a, b, at) for a, b, at in parts if a < read[1] and read[0] < b]
         require(covered and min(a for a, _, _ in covered) <= read[0] and read[1] <= max(b for _, b, _ in covered),
@@ -1465,13 +1509,13 @@ def slot_paths(name, body, by, succ, pred, s, parts, reads, lo, hi):
             path = on_paths(succ, pred, store, read[2])
             clobber = [h(at) for at in path if at != read[2] and frame_store(by[at], local, a, b)]
             moves = {at for at in path if writes(by[at], {"rsp"}) and by[at].mnemonic != "call"}
-            inside = [h(at) for at, d in escapes if at in path and (d is None or lo <= d < hi)]
+            inside = escape_rows(r for r in escapes if r[0] in path and (r[2] is None or lo <= r[2] < hi))
             where = name + ": [rsp+%#x,%#x) from %#x to %#x: " % (a, b, store, read[2])
             require(dominates(succ, s, store, read[2]), where + "the entry store dominates the read")
             require(not clobber, where + "no store over the slot on the paths (clobber %r)" % clobber)
             require(moves <= set(pushes), where + "rsp moves only by Vault::new's pushes (moves %r)" % sorted(map(h, moves)))
-            require(not inside, where + "no address inside the slot leaves rsp (inside %r)" % inside)
-            low |= {(at, d) for at, d in escapes if at in path and d < lo}
+            require(not inside, where + "no address inside the slot reaches a callee or memory (inside %r)" % inside)
+            low |= {r for r in escapes if r[0] in path and r[2] is not None and r[2] < lo}
         rows.append(h(read[2]))
     return rows, sorted(low)
 
@@ -1505,11 +1549,11 @@ def slot_provenance(image, name, patches=None):
             reads.append((mem[0].mem.disp, mem[0].mem.disp + mem[0].size, at))
         rows, low = slot_paths(name, body, by, succ, pred, s, parts, reads, lo, hi)
         out["slots"][slot] = {"frame": [h(lo), h(hi)], "closure_field": h(field), "entry_stores": [h(p[2]) for p in parts],
-                              "tail_reads": rows, "escapes_below": [[h(at), h(d)] for at, d in low]}
+                              "tail_reads": rows, "escapes_below": escape_rows(low)}
     esc, d, reg, call, callee = A_ESCAPE[name]
     for slot in ("amount", "vault"):
-        require(out["slots"][slot]["escapes_below"] == [[h(esc), h(d)]],
-                name + ": below the %s slot only the A copy leaves rsp" % slot)
+        require(out["slots"][slot]["escapes_below"] == [[h(call), reg, h(d)]],
+                name + ": below the %s slot only the A copy reaches a callee or memory" % slot)
     lea = by[esc]
     require((lea.mnemonic, lea.op_str) == ("lea", "%s, [rsp + %#x]" % (reg, d)) and ENTRY_COPIES[name][d][0] == 0x68
             and by[call].mnemonic == "call" and int(by[call].op_str, 16) == callee
@@ -1537,7 +1581,7 @@ def reg_kept(name, body, by, succ, pred, s, reg, define, use, spill=None, reload
             and not [at for at in first if writes(by[at], REGS[reg])]
             and not [at for at in second if frame_store(by[at], local, slot, slot + 8)
                      or (writes(by[at], {"rsp"}) and by[at].mnemonic != "call")]
-            and not [at for at, d in rsp_escapes(body) if at in second and (d is None or d < slot + 8)],
+            and not [r for r in frame_escapes(body, succ) if r[0] in second and (r[2] is None or r[2] < slot + 8)],
             name + ": %s holds its value until the spill, and [rsp+%#x] holds it until the reload" % (reg, slot))
     reuse = sorted(at for at in on_paths(succ, pred, define, use) - {use, reload} if writes(by[at], REGS[reg]))
     require(dominates(succ, s, define, use)
@@ -1634,24 +1678,33 @@ def outer_word(image, name, patches=None):
     reuse = reg_kept(name, body, by, succ, pred, s, "rbx", at["action"], at["wide"], at["spill"], at["reload"], 0x10)
     require(not [i.address for i in body for base, index, d, size in mem_writes(i) if base == "rbx" or index == "rbx"],
             name + ": the outer stores nothing through rbx")
-    rows, local, escapes = [], frame_writes(body, succ), rsp_escapes(body)
-    for store, lo, hi, own in ((at["store"], 0x120, 0x128, [(at["lea"], 0x120)]), (at["wide_store"], 0xC0, 0xC8, []),
-                               (at["ptr"], 0xF8, 0x100, [])):
+    rows, local, escapes = [], frame_writes(body, succ), frame_escapes(body, succ)
+    for store, lo, hi, own in ((at["store"], 0x120, 0x128, [[h(at["ptr"]), "store", h(0x120)]]),
+                               (at["wide_store"], 0xC0, 0xC8, []), (at["ptr"], 0xF8, 0x100, [])):
         path = on_paths(succ, pred, store, call) - {call}
-        inside = sorted((i, d) for i, d in escapes if i in path and (d is None or lo <= d < hi))
+        inside = escape_rows(r for r in escapes if r[0] in path and (r[2] is None or lo <= r[2] < hi))
         require(dominates(succ, s, store, call) and not [i for i in path if frame_store(by[i], local, lo, hi)]
                 and inside == own, name + ": [rsp+%#x] is not rewritten before the wrapper call, and only the "
-                "closure's pointer to it leaves (%r)" % (lo, [(h(i), d if d is None else h(d)) for i, d in inside]))
-        below = sorted((i, d) for i, d in escapes if i in path and d < lo)
-        rows.append({"store": h(store), "frame": h(lo), "escapes_below": [[h(i), h(d)] for i, d in below]})
+                "closure's pointer to it reaches a callee or memory (%r)" % (lo, inside))
+        below = escape_rows(r for r in escapes if r[0] in path and r[2] is not None and r[2] < lo)
+        rows.append({"store": h(store), "frame": h(lo), "escapes_below": below})
     require(not [i for i in on_paths(succ, pred, at["load"], at["store"]) - {at["store"]} if writes(by[i], REGS["rcx"])]
             and at["lea"] + by[at["lea"]].size == at["ptr"], name + ": rcx and rax carry the word and its address")
     return {"action": [h(at["action"]), "rbx = rcx"], "loads": [h(at["load"]), h(at["wide"])],
             "rbx_reuse": [[h(i), by[i].op_str] for i in reuse], "stores": rows, "closure_base": "rsp+0x80", "call": h(call)}
 
 
+def rewrite(originals, at, old, new):
+    """A control that rewrites the bytes `old` (hex) at `at` with `new`: the original bytes join `originals`
+    (asserted before any control runs) and the patch is returned."""
+    old, new = bytes.fromhex(old), bytes.fromhex(new)
+    require(len(old) == len(new), "%#x: a rewrite keeps the length" % at)
+    originals.update({at + k: v for k, v in enumerate(old)})
+    return {at + k: v for k, v in enumerate(new)}
+
+
 def slot_controls(image):
-    """Review follow-up (frame slots): each control changes one to seven bytes of the real code and must fail the
+    """Review follow-up (frame slots): each control changes one to ten bytes of the real code and must fail the
     check it targets with the condition it names."""
     originals = {0x559B7E8: 0x00, 0x559B7E9: 0x01, 0x559AD8A: 0x40, 0x559AD8B: 0x01, 0x559B803: 0x50, 0x559E93D: 0x78,
                  0x2C3D718: 0x88, 0x559B1BD: 0x10, 0x559AEB5: 0x28, 0x559AEB6: 0x02, 0x2C3D950: 0x30, 0x44AE4A9: 0xED,
@@ -1661,7 +1714,8 @@ def slot_controls(image):
                  0x44AE3FA: 0x00, 0x54A45C9: 0xF5}
     body = lambda name, patch: (lambda: slot_provenance(image, name, patch))  # noqa: E731
     clobber, moves, inside = "no store over the slot on the paths", "rsp moves only by Vault::new's pushes", \
-        "no address inside the slot leaves rsp"
+        "no address inside the slot reaches a callee or memory"
+    derived = rewrite(originals, 0x559AFA0, "488dbc2440010000", "498dbd98fdffff90")
     rows = [
         ("inner_a: movaps [rsp+0x100],xmm0 (0x559b7e4) -> [rsp+0xb0], a store over the amount slot on its path", clobber,
          body("inner_a", {0x559B7E8: 0xB0, 0x559B7E9: 0x00})),
@@ -1670,8 +1724,11 @@ def slot_controls(image):
          body("inner_a", {0x559B7E8: 0x10, 0x559B7E9: 0x02})),
         ("inner_a: lea rsi,[rsp+0x140] (0x559ad86) -> [rsp+0xb8], the amount slot's address leaves on its path", inside,
          body("inner_a", {0x559AD8A: 0xB8, 0x559AD8B: 0x00})),
-        ("inner_a: lea rdx,[rsp+0x50] (0x559b7ff) -> [rsp+0x58], not the A copy", "only the A copy leaves rsp",
-         body("inner_a", {0x559B803: 0x58})),
+        ("inner_a: lea rdx,[rsp+0x50] (0x559b7ff) -> [rsp+0x58], not the A copy",
+         "only the A copy reaches a callee or memory", body("inner_a", {0x559B803: 0x58})),
+        ("inner_a: lea rdi,[rsp+0x140] (0x559afa0) -> lea rdi,[r13-0x268]; nop. r13 = rsp+0x320 (0x559af14), so the "
+         "call at 0x559afa8 receives rsp+0xb8, the amount slot, through a derived register (review finding 1 on "
+         "b010bcb269)", inside, body("inner_a", derived)),
         ("inner_b: entry mov rdx,[rsi+0x78] (0x559e93a) reads closure +0x70, the vault pointer", "entry copies",
          body("inner_b", {0x559E93D: 0x70})),
         ("arm: entry mov [rsp+0x88],rdx (0x2c3d714) -> [rsp+0x80]", "entry copies", body("arm", {0x2C3D718: 0x80})),

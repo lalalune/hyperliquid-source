@@ -22,6 +22,15 @@ control 0x4717449=0x76 (SipHash v0 constant byte 0x75 -> 0x76 (0x4717449)): 2 of
 control 0x3ed27b5=0x00 (the stride no longer grows (0x3ed27b2: add r11, 0x10 -> 0x00; the probe re-reads its group)): 2 of 2 outcomes changed
 OK
 
+$ python3 -B research/work-items/RE-011-i3918-corewriter-user-gate/forms.py
+lookups 1156: msig present 283 absent 295, vlt present 283 absent 295
+control 0x3bf1eec=0x50 (msig edge offset 0x248 -> 0x250 (0x3bf1ee8)): 2 of 2 outcomes changed
+control 0x3cb1cd4=0xd8 (vlt edge offset 0x8d0 -> 0x8d8 (0x3cb1cd0)): 2 of 2 outcomes changed
+control 0x3bf1f18=0x42 (msig wrap `cmovae` -> `cmovb` (0x3bf1f16)): 2 of 2 outcomes changed
+control 0x45530b5=0x42 (vlt search head wrap `cmovae` -> `cmovb` (0x45530b3)): 2 of 2 outcomes changed
+control 0x3bf1edd=0x73 (msig leaf stop `jb` -> `jae` (0x3bf1edd)): 2 of 2 outcomes changed
+OK
+
 $ (cd src/evm && cargo +1.95.0 test --offline --locked --test core_writer_user_gate_115 --test core_writer_ust_hashed_115)
 running 1 test
 test every_interpreted_gate_case_matches ... ok

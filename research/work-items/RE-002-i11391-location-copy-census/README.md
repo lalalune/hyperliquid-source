@@ -5,15 +5,16 @@
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - Base: `origin/main` `5de5e7f0fb`.
 - Claim status: observation (8,475 Location records of #115; four controlled harness
-  builds) and a scoped inference (lower bounds on the number of codegen units of three
-  first-party crates). No byte window, coverage or gate is added. `profile.codegen_units`
+  builds) and a scoped inference (lower bounds on the number of codegen units of four
+  first-party crate windows). No byte window, coverage or gate is added. `profile.codegen_units`
   stays unresolved.
 - Question (#11391 "Narrow codegen-units ... look also at the order and number of
   duplicate copies per crate"; issue hypothesis: 16 fails if a large #115 crate holds
   more distinct copies of one private helper than 16 units allow).
 - Answer: the duplicate-copy test does not falsify 16. The crate that holds the `l1`
   window needs at least **11** objects, the `base` window at least 9, the `node` window
-  at least 10. No window needs more than 16. Under thin LTO each codegen unit is one
+  at least 10, the second `node/` window (`node-bin`) at least 8. No window needs more
+  than 16, and these records cannot give an upper bound (see below). Under thin LTO each codegen unit is one
   object, so `codegen-units` is at least 11 for that `l1` crate, which excludes 1, 2, 4
   and 8 there.
 
@@ -28,8 +29,12 @@ UNITS="4 8 16 64" OUT=$PWD/work/i11391-dupb \
   bash research/work-items/RE-002-i11391-codegen-units-sweep/cgu_build.sh   # about 1 min per build
 python3 -B $p/harness_control.py work/i11391-dupb/4=4 work/i11391-dupb/8=8 \
   work/i11391-dupb/16=16 work/i11391-dupb/64=64  # --write refreshes harness-control.json
+python3 -B $p/xref_control.py work/i11391-pairs/base=16   # --write refreshes xref-control.json
 python3 -B $p/verify.py                       # census, controls, harness roots if present, manifest
 ```
+
+`work/i11391-pairs/base` is the 16-unit root built by
+`RE-002-i11391-profile-flag-pairs/pair_build.sh` (same settings as `cgu_build.sh` at 16).
 
 The builds are the `RE-002-node115-deps-wave-requests` harness with thin LTO, opt-level 3,
 overflow checks and `-C save-temps`, only codegen-units changing. Nothing is executed:
@@ -74,6 +79,7 @@ depends on it, can hold its source locations. The census records the anchors:
 | `l1` | k256, 70 records, `0x6461bf0..0x6462268` | log4rs, 9, `0x6494ca8..0x6494d68` | `0x6468aa8..0x6493a00` | 175 | 639 |
 | `base` | aurora-engine-modexp, 54, `0x63f7378..0x63f7870` | base64, 9, `0x6403070..0x6403130` | `0x63f8db0..0x6401e28` | 136 | 744 |
 | `node` | miniz_oxide, 36, `0x6495c78..0x6495fc0` | parking_lot_core, 10, `0x64bd4f0..0x64bd5c8` | `0x649ba00..0x64bcad0` | 229 | 849 |
+| `node-bin` (`node/` sources) | h2, 92, `0x6430b60..0x64313e8` | httparse, 10, `0x6453d10..0x6453de8` | `0x64314e0..0x6451c70` | 228 | 1,273 |
 
 ## Results (`census.json`)
 
@@ -82,6 +88,7 @@ depends on it, can hold its source locations. The census records the anchors:
 | `l1` | `z_vendor/serde_json/src/read.rs:570:9` | 11 | **11** |
 | `base` | `library/std/src/sync/once.rs:219:20` | 8 | 9 |
 | `node` | `z_vendor/serde_json/src/ser.rs:2032:9` | 8 | 10 |
+| `node-bin` | `z_vendor/serde_json/src/ser.rs:2022:9` | 7 | 8 |
 
 The 11 `l1` copies are at `0x6468e38`, `0x646ec50`, `0x6473c00`, `0x6478240`,
 `0x6479d30`, `0x647dd08`, `0x6484240`, `0x6487a18`, `0x648c940`, `0x648f428`, `0x6493818`.
@@ -109,11 +116,28 @@ few repeated panic sites. A bound of 11 is therefore a floor, not an estimate.
   `base`, `node`) crate holds the core's source locations. Crate names are inferred from
   source paths: #115 has no symbols. `node/` sources also occur in a second window
   between the h2 and http records, apparently another crate (probably the binary). It
-  is not counted here.
+  is the `node-bin` window: it needs at least 8 objects. A binary crate named like
+  `hl_node` would sort there (after `h2` and `hex`, before `http`); its `node/src/hl_node.rs`
+  records (50) fit that, but the crate name is not shown.
 - Cross-object references created by ThinLTO promotion do not affect the bound: each
   record is still defined in exactly one object.
-- Per-package overrides remain possible. The bounds apply to these three crates only.
+- Per-package overrides remain possible. The bounds apply to these four windows only.
 
-Next question: get an upper bound by attributing duplicate *code* copies (identical
-normalized FDE bodies whose Location references fall in one window) to objects. Or find
-a window whose records need more than 16 objects.
+## Why these records give no upper bound
+
+An upper bound needs records proven to share one object. Two candidate signals fail:
+
+- **File-name strings.** The 8,475 records use 808 distinct file names and exactly 808
+  name pointers (`census.json` `file_names`, `file_name_pointers`): the linker merged the
+  per-object copies of each name (`.rodata` is `SHF_MERGE|SHF_STRINGS`), so a pointer does
+  not identify an object.
+- **Code references.** The rule "a function and the Locations it references lie in one
+  object" fails in the harness (`xref-control.json`, 16 units, 149 objects): of 2,117
+  relocations from code to a Location, 200 reach a Location of another object, through
+  17 of 77 Locations that ThinLTO promoted to globals. Attributing code copies to
+  objects through their Location references is therefore not sound.
+
+Result for `profile.codegen_units`: lower bounds only (11 / 9 / 10 / 8 in four windows),
+16 not falsified, no upper bound from Location records. Next question: an object-identity
+signal that survives linking unmerged and is never shared across objects, or a
+dependency rebuilt with the #115 feature set so that its object count can be compared.

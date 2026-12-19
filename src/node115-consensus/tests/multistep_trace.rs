@@ -2,7 +2,7 @@
 //! through one `HotStuffVoteState` and one `RoundState` per trace. Every expected value
 //! comes from interpreting the target bytes of 0x2e08750, 0x2e1fe30, 0x2cacdb0 (with its
 //! map helpers), 0x2e19920, 0x2e154e0, the vote 0x2e07a00, block registration 0x2e1da10 and
-//! the commit 0x2e157c0 (with their helpers) on one persistent state (see that packet's verify.py); this file only
+//! the commit 0x2e157c0 (with their helpers; trace G with TC-justified blocks) on one persistent state (see that packet's verify.py); this file only
 //! parses the retained trace.tsv. After every step the model
 //! state is compared with the emulated state, so a divergence at one step is reported there
 //! even when later steps would hide it.
@@ -14,11 +14,12 @@ use node115_consensus::nested_certificate::sigmap::SigMap;
 use node115_consensus::round_progression::{CertifiedMark, PackedDateTime, packed_duration_since};
 use node115_consensus::voting::commit_step::{CommitOutcome, CommitReport};
 use node115_consensus::voting::register::RegisterBlockResult;
-use node115_consensus::voting::{AncestorChainOutcome, StoredQc, VoteMembership};
+use node115_consensus::voting::{AncestorChainOutcome, StoredQc, VoteMembership, vote_data};
 use node115_consensus::{
     Address, AdvanceRoundReport, AdvanceTransitionKind, BlockJustification, BlockProposerProvider,
     BuiltTimeoutCertificate, Certificate, ConsensusBlock, HotStuffVoteState, OutboundMessageKind,
-    PendingBlockHeader, ProposerProvider, QcSummary, RoundState, TryVoteOutcome, advance_round,
+    PendingBlockHeader, ProposerProvider, QcSummary, RoundState, TryVoteOutcome,
+    VerifiableTimeoutCertificate, advance_round,
 };
 
 const TRACE: &str =
@@ -100,35 +101,78 @@ fn packed(text: &[&str]) -> PackedDateTime {
     (date, text[1].parse().unwrap(), text[2].parse().unwrap())
 }
 
-/// A block of the `block` step: QC (round q, f38 q - 1, f40 0) whose +0x48 hash is the
-/// parent (zero for genesis), projected by the model's own `PendingBlockHeader::from_block`.
-fn block_header(label: &str, q: u64, parent: [u8; 32], time: PackedDateTime) -> PendingBlockHeader {
+/// A QC of verify.py's `put_qc`: (round q, f38 q - 1, f40 0) certifying `hash`.
+fn qc_of(q: u64, hash: [u8; 32]) -> Certificate {
+    Certificate {
+        sigs: SigMap::empty_ring(),
+        pair: [0; 2],
+        f30: q,
+        f38: q.max(1) - 1,
+        f40: 0,
+        hash,
+    }
+}
+
+/// A block of the `block` and `register` steps, projected by the model's own
+/// `PendingBlockHeader::from_block`. `just` is the QC round q (its QC certifies the parent, zero
+/// for genesis), or (trace G) `tc<r>/<qh>/<high parent>[/<extra>]`: a TC for round r whose high QC
+/// (round qh) certifies the high parent, and an optional extra QC (round extra) certifying the
+/// parent.
+fn block_header(
+    label: &str,
+    just: &str,
+    parent: [u8; 32],
+    time: PackedDateTime,
+    labels: &mut BTreeMap<[u8; 32], String>,
+    blocks: &mut BTreeMap<[u8; 32], ConsensusBlock>,
+) -> PendingBlockHeader {
+    let justification = match just.strip_prefix("tc") {
+        None => BlockJustification::Qc(qc_of(num(just), parent)),
+        Some(tc) => {
+            let parts: Vec<&str> = tc.split('/').collect();
+            labels.insert(h(parts[2]), parts[2].to_string());
+            let high_qc = qc_of(num(parts[1]), h(parts[2]));
+            let extra_qc = parts.get(3).map(|extra| qc_of(num(extra), parent));
+            if extra_qc.is_none() {
+                assert_eq!(
+                    h(parts[2]),
+                    parent,
+                    "{label}: a TC block's parent is its high QC's"
+                );
+            }
+            BlockJustification::Tc {
+                tc: VerifiableTimeoutCertificate {
+                    high_qc,
+                    round: num(parts[0]),
+                    signatures: vec![],
+                },
+                extra_qc,
+            }
+        }
+    };
     let block = ConsensusBlock {
         proposer: OTHER,
         tx_hashes: vec![],
-        justification: BlockJustification::Qc(Certificate {
-            sigs: SigMap::empty_ring(),
-            pair: [0; 2],
-            f30: q,
-            f38: q.max(1) - 1,
-            f40: 0,
-            hash: parent,
-        }),
+        justification,
     };
-    PendingBlockHeader::from_block(&block, h(label), time)
+    let header = PendingBlockHeader::from_block(&block, h(label), time);
+    blocks.insert(h(label), block);
+    header
 }
 
 /// Stub effects of one 0x2e07a00 run, in the order verify.py records them, from the model's
 /// outcome, its logged stake/proposer calls and its pending map. The walk part follows the
 /// candidate (the first pending block of the round by key) through found parents: one block
 /// hash per block, then the request (reason 4) for a missing parent. The drift is the f64
-/// rebuilt from the model's duration; verify.py appends it and the queued vote last.
+/// rebuilt from the model's duration; verify.py appends it and the queued vote last, with the
+/// vote's rounds from the model's `vote_data` (0x59608b0) of the candidate block.
 fn vote_effects(
     vote: &HotStuffVoteState,
     rounds: &RoundState,
     outcome: &TryVoteOutcome<()>,
     calls: &[String],
     labels: &BTreeMap<[u8; 32], String>,
+    blocks: &BTreeMap<[u8; 32], ConsensusBlock>,
 ) -> Vec<String> {
     let exit = exit_of(outcome);
     if matches!(exit, "pacing" | "voted" | "no_block") {
@@ -193,10 +237,14 @@ fn vote_effects(
             out.push(calls[2].clone());
             out.push("drop_justification".to_string());
             out.push(drift);
+            let data = vote_data(&blocks[&candidate.block_hash], SELF);
+            assert_eq!(data.block_round, *block_round);
+            assert_eq!(data.validator_set_round, candidate.validator_set_round);
             out.push(format!(
-                "vote:{block_round}:{}:{}:b0:{}",
-                candidate.parent_round,
-                candidate.validator_set_round,
+                "vote:{}:{}:{}:b0:{}",
+                data.block_round,
+                data.certificate_round,
+                data.validator_set_round,
                 if *recipient == SELF { "self" } else { "other" }
             ));
         }
@@ -431,9 +479,10 @@ fn highest(vote: &HotStuffVoteState) -> QcSummary {
 #[test]
 fn multistep_traces_match_node115() {
     let rows = table(TRACE);
-    assert_eq!(rows.len(), 218);
+    assert_eq!(rows.len(), 248);
     let mut state: Option<(HotStuffVoteState, RoundState)> = None;
     let mut labels: BTreeMap<[u8; 32], String> = BTreeMap::new();
+    let mut blocks: BTreeMap<[u8; 32], ConsensusBlock> = BTreeMap::new();
     let mut checked = 0;
     for row in &rows {
         let id = row["id"];
@@ -563,7 +612,14 @@ fn multistep_traces_match_node115() {
                     }
                 };
                 labels.insert(h(parts[0]), parts[0].to_string());
-                let header = block_header(parts[0], num(parts[1]), parent, packed(&parts[3..]));
+                let header = block_header(
+                    parts[0],
+                    parts[1],
+                    parent,
+                    packed(&parts[3..]),
+                    &mut labels,
+                    &mut blocks,
+                );
                 if step == "block" {
                     vote.pending_blocks.insert(header.block_hash, header);
                 } else {
@@ -595,8 +651,14 @@ fn multistep_traces_match_node115() {
                 let report = vote.commit_and_vote(rounds, &stubs, &stubs, NOW);
                 assert_eq!(row["al"], exit_of(&report.vote), "{id}: vote exit");
                 expected_effects = commit_effects(&report, vote.committed_round, &labels);
-                let voted =
-                    vote_effects(vote, &before, &report.vote, &stubs.calls.borrow(), &labels);
+                let voted = vote_effects(
+                    vote,
+                    &before,
+                    &report.vote,
+                    &stubs.calls.borrow(),
+                    &labels,
+                    &blocks,
+                );
                 let tail = voted
                     .iter()
                     .position(|e| e.starts_with("drift:"))
@@ -616,8 +678,14 @@ fn multistep_traces_match_node115() {
                 let before = rounds.clone();
                 let outcome = vote.try_vote(rounds, &stubs, &stubs);
                 assert_eq!(row["al"], exit_of(&outcome), "{id}: vote exit");
-                expected_effects =
-                    vote_effects(vote, &before, &outcome, &stubs.calls.borrow(), &labels);
+                expected_effects = vote_effects(
+                    vote,
+                    &before,
+                    &outcome,
+                    &stubs.calls.borrow(),
+                    &labels,
+                    &blocks,
+                );
             }
             other => panic!("{id}: step {other}"),
         }
@@ -739,7 +807,7 @@ fn multistep_traces_match_node115() {
         );
         checked += 1;
     }
-    assert_eq!(checked, 218);
+    assert_eq!(checked, 248);
 }
 
 /// Label of a hash among the labels a row names (highest QC or certified rows).

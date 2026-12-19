@@ -30,12 +30,14 @@ one flag changes and only one value reproduces #115 bytes:
 | `opt-level` | 3 | [zmij opt/overflow matrix](../research/work-items/RE-001-i11391-r6w12-opt-overflow-matrix/README.md) |
 | `overflow-checks` | on | same matrix |
 | `lto` | thin | [LTO mode pair](../research/work-items/RE-002-i11391-lto-mode-pair/README.md) |
+| `debug-assertions` | off | [profile flag pairs](../research/work-items/RE-002-i11391-profile-flag-pairs/README.md) |
+| `panic` | `unwind` | same pairs |
 | `force-frame-pointers` | no | [frame-pointer control](../research/work-items/RE-002-node115-frame-pointer-control/README.md) |
 | `target-cpu` / features | x86-64 baseline; SIMD only in runtime-dispatched kernels | [CPU-feature census](../research/work-items/RE-002-i11391-cpu-feature-census/README.md) |
 | `strip` | `symbols`, by the linker (not GNU strip, llvm-strip or rust-objcopy afterwards) | [link layout test](../research/work-items/RE-002-i11391-link-layout/README.md) |
 
 Each covers the crates its test compiled; per-package overrides stay possible.
-`codegen-units` is not 1 for the crates the requests harness models, but 4 to 256 are not distinguished ([codegen-units sweep](../research/work-items/RE-002-i11391-codegen-units-sweep/README.md)). Duplicate panic-Location records give lower bounds of 11, 9 and 10 units for the crates holding the l1, base and node windows of #115, and no window needs more than 16, so the default 16 is consistent but not proven ([Location copy census](../research/work-items/RE-002-i11391-location-copy-census/README.md)). Other RUSTFLAGS and the dependency lock remain unresolved.
+`codegen-units` is not 1 for the crates the requests harness models, but 4 to 256 are not distinguished ([codegen-units sweep](../research/work-items/RE-002-i11391-codegen-units-sweep/README.md)). Duplicate panic-Location records give lower bounds of 11, 9, 10 and 8 units for the crates holding the l1, base, node and node-bin windows of #115, and no window needs more than 16, so the default 16 is consistent but not proven; these records cannot give an upper bound ([Location copy census](../research/work-items/RE-002-i11391-location-copy-census/README.md)). Other RUSTFLAGS and the dependency lock remain unresolved.
 The default rustc 1.95.0 link through rust-lld reproduces the #115 program headers, RELRO, dynamic flags, GNU-only hash style and 20-byte build-id without extra link arguments. The `.gcc_except_table`-before-`.rodata` order follows from the first Rust object in link order, not from a linker option ([link input order](../research/work-items/RE-002-i11391-link-input-order/README.md)).
 The clang stamp comes from Rust's precompiled compiler-builtins `popcountdi2.o` ([stamp origin](../research/work-items/RE-001-i11391-r6w11-clang-stamp-origin/README.md)),
 not from a node C/C++ build; those objects carry the GCC 13.3.0 stamp.

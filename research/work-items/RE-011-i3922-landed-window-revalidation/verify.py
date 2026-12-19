@@ -15,7 +15,9 @@ window row pinned in windows.json (copied from the registry at head_commit) it r
      references reach an allocated section;
   6. within each window, one linker symbol never resolves to two destinations.
 
---self-test applies five corruptions and requires each to be rejected.
+--self-test applies the corruptions in CORRUPTIONS, one per check that the 86 rows exercise, each to
+a copy of one pinned row, and requires each to be rejected by its own check (matched on the message).
+mutants.py disables each check in turn and requires the self-test or the data run to fail.
 """
 import argparse
 import copy
@@ -118,20 +120,21 @@ def relaxation_mask(src, tgt, off, kind, name):
 LINKER_SYMBOL = re.compile(r"^(_ZN|_R|_[A-Za-z0-9_]+$|(memcpy|memmove|memset|memcmp|bcmp|strlen|malloc|free|realloc)$)")
 
 
-def window(img, row, rels):
-    start, end = row["start"], row["end"]
-    n = end - start
-    tgt = img.raw(start, n)
-    check(sha(tgt) == row["target_body_sha256"], f"{start:#x} target digest")
+def field_kind(r):
+    return r.get("kind", r.get("type"))
+
+
+def source_body(row):
     src_all = (ROOT / row["source"]["path"]).read_bytes()
     if row["source"].get("encoding") == "hex":
         src_all = bytes.fromhex(src_all.decode())
     so = row["source"].get("offset", 0)
-    src = src_all[so:so + row["source"].get("length", n)]
-    check(len(src) == n and sha(src) == row["source"]["body_sha256"], f"{start:#x} source digest/extent")
-    check(img.fdes.get(start) == end, f"{start:#x} is not one FDE [start, end)")
+    return src_all[so:so + row["source"].get("length", row["end"] - row["start"])]
+
+
+def operands(img, start, tgt):
+    """Linear decode of tgt, and each rel32/disp32 (rip-relative or fs:) or imm32 offset -> instruction."""
     insns = list(img.md.disasm(tgt, start))
-    check(insns and insns[-1].address + insns[-1].size == end, f"{start:#x} linear decode does not end at the FDE end")
     operand = {}
     for i in insns:
         o = i.address - start
@@ -139,9 +142,22 @@ def window(img, row, rels):
             operand[o + i.disp_offset] = i
         if i.imm_size == 4 and i.imm_offset:
             operand.setdefault(o + i.imm_offset, i)
+    return insns, operand
+
+
+def window(img, row, rels):
+    start, end = row["start"], row["end"]
+    n = end - start
+    tgt = img.raw(start, n)
+    check(sha(tgt) == row["target_body_sha256"], f"{start:#x} target digest")
+    src = source_body(row)
+    check(len(src) == n and sha(src) == row["source"]["body_sha256"], f"{start:#x} source digest/extent")
+    check(img.fdes.get(start) == end, f"{start:#x} is not one FDE [start, end)")
+    insns, operand = operands(img, start, tgt)
+    check(insns and insns[-1].address + insns[-1].size == end, f"{start:#x} linear decode does not end at the FDE end")
     mask, dests, symdest = set(), [], {}
     for r in rels:
-        off, kind, add = r["offset"], r.get("kind", r.get("type")), r["addend"]
+        off, kind, add = r["offset"], field_kind(r), r["addend"]
         check(r.get("width", 4) == 4 and kind in PC_KINDS + GOT_KINDS + TLS_KINDS, f"{start:#x}+{off:#x} field kind")
         field = set(range(off, off + 4))
         if r.get("relaxation"):
@@ -202,46 +218,156 @@ def run(img, rows, cache):
     return results
 
 
+def is_call(r, i):
+    return field_kind(r) in PC_KINDS and i.mnemonic == "call" and "rip" not in i.op_str
+
+
+def is_got(r, i):
+    return field_kind(r) in GOT_KINDS and not r.get("relaxation")
+
+
+def is_rip_pc(r, i):
+    return field_kind(r) in PC_KINDS and "rip" in i.op_str
+
+
+def is_tpoff(r, i):
+    return field_kind(r) == 23 and "fs:" in i.op_str
+
+
+def is_ie_le(r, i):
+    return r.get("relaxation") == "gottpoff-ie-le"
+
+
+# Name, the field a corruption needs (None: field 0 of the first row with a linker symbol), and the
+# message of the check that must reject it. The rows use no mov->lea or call relaxation, so those two
+# byte rules are not exercised and have no corruption here.
+CORRUPTIONS = (
+    ("target_digest", None, "target digest"),
+    ("source_digest", None, "source digest/extent"),
+    ("fde_end", None, "is not one FDE"),
+    ("decode_end", None, "linear decode does not end at the FDE end"),
+    ("field_kind", None, "field kind"),
+    ("overlapping_field", None, "overlapping field"),
+    ("field_shift", None, "is not an instruction rel32/disp32"),
+    ("tls_operand", is_rip_pc, "TLS field operand"),
+    ("not_pc_relative", is_tpoff, "not PC-relative"),
+    ("relaxation_byte", is_ie_le, "IE->LE relaxation bytes"),
+    ("got_outside", is_got, "GOT field outside .got"),
+    ("got_unresolved", is_got, "GOT slot without RELATIVE/import relocation"),
+    ("outside_image", is_rip_pc, "destination outside the image"),
+    ("call_not_fde", is_call, "call not at an FDE start"),
+    ("symbol_two_destinations", None, "resolves to two destinations"),
+    ("source_byte", None, "differs outside masked fields"),
+    ("missing_field", None, "differs outside masked fields"),
+)
+
+
+def unresolved_slot(img):
+    """First .got/.got.plt slot whose dynamic relocation is neither RELATIVE nor an import."""
+    for name in (".got", ".got.plt"):
+        s = img.by[name]
+        for va in range(s["address"], s["address"] + s["size"], 8):
+            if img.slot(va)[0] == "unresolved":
+                return va
+    raise AssertionError("no unresolved GOT slot")
+
+
 def self_test(img, rows, cache):
-    rejected = []
-    base = next(w for w in rows if relocations(w, cache) and any(
+    """Apply each corruption to a copy of one pinned row; each must be rejected by its own check."""
+    default = next(w for w in rows if any(
         isinstance(r.get("symbol"), str) and LINKER_SYMBOL.match(r["symbol"]) for r in relocations(w, cache)))
-    rels = relocations(base, cache)
-    for name in ("source_byte", "field_shift", "fde_end", "symbol_two_destinations", "missing_field"):
-        w, r = copy.deepcopy(base), copy.deepcopy(rels)
-        if name == "source_byte":
-            masked = {f["offset"] + k for f in r for k in range(-3, 4)}
-            at = next(k for k in range(w["end"] - w["start"]) if k not in masked)
-            src = bytearray((ROOT / w["source"]["path"]).read_bytes())
-            src[w["source"].get("offset", 0) + at] ^= 1
-            tmp = ROOT / "work" / "validation-selftest.bin"
-            tmp.parent.mkdir(exist_ok=True)
-            tmp.write_bytes(bytes(src))
-            w["source"] = dict(w["source"], path=str(tmp.relative_to(ROOT)),
-                               body_sha256=sha(bytes(src[w["source"].get("offset", 0):][:w["end"] - w["start"]])))
-        elif name == "field_shift":
-            r[0]["offset"] += 1
-        elif name == "fde_end":
-            w["end"] -= 1
-            w["target_body_sha256"] = sha(img.raw(w["start"], w["end"] - w["start"]))
-            w["source"] = dict(w["source"], length=w["end"] - w["start"])
-        elif name == "symbol_two_destinations":
-            named = [f for f in r if isinstance(f.get("symbol"), str) and LINKER_SYMBOL.match(f["symbol"])
-                     and f.get("kind", f.get("type")) not in TLS_KINDS]
-            first = named[0]
-            other = next(f for f in r if f is not first and f.get("kind", f.get("type")) not in TLS_KINDS
-                         and f.get("symbol") != first["symbol"])
-            other["symbol"] = first["symbol"]
-        elif name == "missing_field":
-            r = r[1:]
-        try:
-            window(img, w, r)
-        except ValueError:
-            rejected.append(name)
-            continue
-        raise AssertionError("corruption accepted: " + name)
-    (ROOT / "work" / "validation-selftest.bin").unlink(missing_ok=True)
-    return base["id"], rejected
+    tmp = ROOT / "work" / "validation-selftest.bin"
+    tmp.parent.mkdir(exist_ok=True)
+
+    def pick(need):
+        for w in [default] + ([] if need is None else rows):
+            _, operand = operands(img, w["start"], img.raw(w["start"], w["end"] - w["start"]))
+            for k, r in enumerate(relocations(w, cache)):
+                if need is None or (r["offset"] in operand and need(r, operand[r["offset"]])):
+                    return w, k
+        raise AssertionError("no pinned row has the field a corruption needs")
+
+    def set_source(w, body):
+        tmp.write_bytes(bytes(body))
+        w["source"] = dict(w["source"], path=str(tmp.relative_to(ROOT)), encoding="binary", offset=0,
+                           length=len(body), body_sha256=sha(bytes(body)))
+
+    def retarget(w, r, dest):
+        """Set r's addend so that the target's field value resolves to dest."""
+        value = struct.unpack_from("<i", img.raw(w["start"] + r["offset"], 4))[0]
+        r["addend"] = w["start"] + r["offset"] + value - dest
+
+    out = []
+    try:
+        for name, need, expect in CORRUPTIONS:
+            base, k = pick(need)
+            w, r = copy.deepcopy(base), copy.deepcopy(relocations(base, cache))
+            f, n, use = r[k], base["end"] - base["start"], img
+            if name == "target_digest":
+                w["target_body_sha256"] = sha(b"")
+            elif name == "source_digest":
+                w["source"] = dict(w["source"], body_sha256=sha(b""))
+            elif name in ("fde_end", "decode_end"):
+                # fde_end: one byte short of the real FDE. decode_end: a copy of the FDE table gets an
+                # FDE that ends one byte into the window's last multi-byte instruction.
+                insns, _ = operands(img, w["start"], img.raw(w["start"], n))
+                cut = n - 1 if name == "fde_end" else next(
+                    i for i in reversed(insns) if i.size > 1).address + 1 - w["start"]
+                set_source(w, source_body(base)[:cut])
+                w["end"] = w["start"] + cut
+                w["target_body_sha256"] = sha(img.raw(w["start"], cut))
+                if name == "decode_end":
+                    use = copy.copy(img)
+                    use.fdes = dict(img.fdes)
+                    use.fdes[w["start"]] = w["end"]
+                    r = [g for g in r if g["offset"] + 4 <= cut]
+            elif name == "field_kind":
+                f["kind"] = 1                      # R_X86_64_64
+            elif name == "overlapping_field":
+                r.insert(k + 1, copy.deepcopy(f))
+            elif name == "field_shift":
+                f["offset"] += 1
+            elif name == "tls_operand":
+                f["kind"] = 23                     # TPOFF32 on a rip-relative operand
+            elif name == "not_pc_relative":
+                f["kind"] = 2                      # PC32 on an fs: displacement
+            elif name == "relaxation_byte":
+                body = bytearray(source_body(base))
+                body[f["offset"] - 3] ^= 4         # REX.R: the source mov loads another register
+                set_source(w, body)
+            elif name == "got_outside":
+                retarget(w, f, w["start"])
+            elif name == "got_unresolved":
+                retarget(w, f, unresolved_slot(img))
+            elif name == "outside_image":
+                retarget(w, f, 0)
+            elif name == "call_not_fde":
+                retarget(w, f, w["start"] + 1)     # inside this FDE, so not an FDE start
+            elif name == "symbol_two_destinations":
+                named = [g for g in r if isinstance(g.get("symbol"), str) and LINKER_SYMBOL.match(g["symbol"])
+                         and field_kind(g) not in TLS_KINDS]
+                first = named[0]
+                other = next(g for g in r if g is not first and field_kind(g) not in TLS_KINDS
+                             and g.get("symbol") != first["symbol"])
+                other["symbol"] = first["symbol"]
+            elif name == "source_byte":
+                masked = {g["offset"] + j for g in r for j in range(-3, 4)}
+                body = bytearray(source_body(base))
+                body[next(j for j in range(n) if j not in masked)] ^= 1
+                set_source(w, body)
+            elif name == "missing_field":
+                del r[k]
+            try:
+                window(use, w, r)
+            except ValueError as e:
+                if expect not in str(e):
+                    raise AssertionError(f"corruption {name} rejected by another check: {e}") from e
+                out.append((name, base["id"], str(e)))
+                continue
+            raise AssertionError("corruption accepted: " + name)
+    finally:
+        tmp.unlink(missing_ok=True)
+    return out
 
 
 def main():
@@ -265,8 +391,10 @@ def main():
     print(f"INFO: {len(rows) - len(drift)}/{len(rows)} pinned rows are unchanged in the live registry"
           + (f"; changed or removed: {', '.join(drift)}" if drift else ""))
     if args.self_test:
-        wid, rej = self_test(img, rows, cache)
-        print(f"PASS (SELF-TEST): {len(rej)}/5 corruptions of {wid} rejected: {', '.join(rej)}")
+        out = self_test(img, rows, cache)
+        print(f"PASS (SELF-TEST): {len(out)}/{len(CORRUPTIONS)} corruptions rejected, each by its own check:")
+        for name, wid, msg in out:
+            print(f"  {name} ({wid}): {msg}")
 
 
 if __name__ == "__main__":

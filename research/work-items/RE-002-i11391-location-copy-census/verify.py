@@ -12,7 +12,9 @@
    ROOT=UNITS given (default work/i11391-dupb/{4,8,16,64} when present) the control
    is recomputed and must equal the recorded entry; the linked sequence must not fit
    the reversed object order.
-4. MANIFEST.sha256.
+4. xref-control.json: code in a post-ThinLTO object references Locations of other
+   objects (recomputed from work/i11391-pairs/base, a 16-unit root, when present).
+5. MANIFEST.sha256.
 """
 import hashlib
 import json
@@ -33,11 +35,13 @@ def require(ok, msg):
 
 def main(argv):
     b = C.load()
-    doc = C.census(C.locations(b))
+    doc = C.census(C.locations(b), {p for *_, p in C.locations(b, True)})
     want = json.loads((HERE / "census.json").read_text())
     require(doc == want, "census.json differs from the pinned binary")
-    w = {x["source_dir"]: x for x in doc["windows"]}
+    w = {x["window"]: x for x in doc["windows"]}
     require((w["l1"]["max_copies"], w["l1"]["min_objects"]) == (11, 11), "l1 window bound 11")
+    require(w["node-bin"]["min_objects"] == 8, "node-bin window bound 8")
+    require(doc["file_names"] == doc["file_name_pointers"], "one name string per file")
     require(max(x["min_objects"] for x in doc["windows"]) <= 16, "no window bound above 16")
     print("#115 census reproduced:", {k: (v["max_copies"], v["min_objects"]) for k, v in w.items()})
 
@@ -48,8 +52,8 @@ def main(argv):
     o = doff + rec - da + 16
     bad = bytearray(b)
     struct.pack_into("<I", bad, o, struct.unpack_from("<I", b, o)[0] + 1)
-    d2 = C.census(C.locations(bytes(bad)))
-    w2 = {x["source_dir"]: x for x in d2["windows"]}
+    d2 = C.census(C.locations(bytes(bad)), {p for *_, p in C.locations(bytes(bad), True)})
+    w2 = {x["window"]: x for x in d2["windows"]}
     require(w2["l1"]["max_copies"] == 10 and d2 != doc, "mutation control")
     require([C.min_objects(list(x)) for x in ("abab", "aaa", "abc", "abcab")] == [2, 3, 1, 2], "min_objects control")
     print("controls: mutated l1 copy -> 10 copies; min_objects fixed cases")
@@ -74,6 +78,16 @@ def main(argv):
             print(f"harness {n}: recomputed control equal; reversed object order rejected")
     else:
         print("harness roots absent: recorded control only")
+
+    # Upper-bound rule rejected: code references Locations of other objects.
+    xc = json.loads((HERE / "xref-control.json").read_text())
+    require(all(x["cross_object_refs"] > 0 for x in xc), "cross-object Location references recorded")
+    xroot = HERE.parents[2] / "work/i11391-pairs/base"
+    if xroot.is_dir():
+        import xref_control as X
+        require(X.control(str(xroot), "16") == next(x for x in xc if x["units"] == "16"), "xref control differs")
+        print("xref control recomputed from", xroot.relative_to(HERE.parents[2]))
+    print("xref control:", [(x["units"], x["same_object_refs"], x["cross_object_refs"]) for x in xc])
 
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         h, name = line.split(maxsplit=1)

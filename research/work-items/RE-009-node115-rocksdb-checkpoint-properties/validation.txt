@@ -208,3 +208,24 @@ the checkpoint and both restored copies retained the original values at height 3
 missing shard, directory at the marker and checkpoint creation failure distinguished
 46 rejected operand, branch, property and instruction changes
 31 complete FDE decodes verified
+
+Check-mode rerun (2026-12-19T10:40Z, box b3, origin/main 4f7e504287, rustc/cargo 1.95.0,
+offline; fresh target; ROCKSDB_LIB_DIR/SNAPPY_LIB_DIR from the locked librocksdb-sys sources).
+$ bash research/work-items/RE-009-node115-rocksdb-checkpoint-properties/check.sh <fresh target>   (before this change)
+ValueError: checkpoint call Checkpoint3new
+exit=1
+$ (objects of that run) node115_rocksdb_checkpoint::create
+twelve units: 1217 bytes; PLT32 to rocksdb_checkpoint_object_create (46) and rocksdb_checkpoint_create (710); no Checkpoint::new
+sixteen units: 426 bytes; PLT32 to Checkpoint::new (32) and Checkpoint::create_checkpoint (292)
+$ python3 -B verify_properties.py <same target> <sixteen-unit binary>   (old CREATION_UNITS)
+28 comparisons True, raw agreement 18496 bytes; records.json and rebuilt.hex match
+31 complete FDE decodes verified
+exit=0
+$ (this change) check.sh builds once with sixteen units; CREATION_UNITS = 16; verify_properties.py --write
+records.json: codegen_units 12 -> 16 at 0x1697060 and 0x1696e00; nothing else; rebuilt.hex unchanged
+$ bash research/work-items/RE-009-node115-rocksdb-checkpoint-properties/check.sh <fresh target>
+31 complete FDE decodes verified (28 comparisons relocation-qualified, raw agreement 18496 bytes)
+exit=0 (30 s)
+$ (the six packets that build node115-checkpoint-hash, same run) unmodified check.sh in fresh targets after the
+offline lock refresh: exact-evm-restore, owned-evm-restore, current-evm-snapshot, checkpoint-hash-cache,
+checkpoint-hash-batches and loaded-evm-tables exit 0

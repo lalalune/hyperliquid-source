@@ -187,6 +187,38 @@ def test_header_token_cannot_be_spoofed():
     assert list_sum({"first": "n0"}, nodes, lambda p: p) == 5
 
 
+def test_exact_dicts_and_callable_per_element():
+    # A lying dict subclass is not the plain header/nodes/entry/
+    # record the walk reads.
+    class Lying(dict):
+        def __getitem__(self, key):
+            return "HEADER"
+
+    header = {"first": "n1"}
+    nodes = {"n1": {"payload": 7, "next": "HEADER"}}
+    for fn in (lambda: list_sum(Lying(header), nodes, lambda p: 1),
+               lambda: list_sum(header, Lying(nodes), lambda p: 1),
+               lambda: list_sum(header, {"n1": Lying(nodes["n1"])},
+                                lambda p: 1),
+               lambda: field_load(Lying({"field_0x18": 3}))):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("lying dict subclass accepted")
+    # The per-element callee (0x5f0e2d0 stand-in) is checked when a
+    # node is actually visited; an empty list never calls it.
+    try:
+        list_sum(header, nodes, 123)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable per_element accepted")
+    assert list_sum({"first": "HEADER"}, {}, 123) == 0
+    assert list_sum(header, nodes, lambda p: p) == 7
+
+
 TESTS = [
     test_empty_list_returns_zero,
     test_single_and_multiple_nodes_sum_in_order,
@@ -202,6 +234,7 @@ TESTS = [
     test_packet_records,
     test_pointers_and_fields_at_qword_width,
     test_header_token_cannot_be_spoofed,
+    test_exact_dicts_and_callable_per_element,
 ]
 
 

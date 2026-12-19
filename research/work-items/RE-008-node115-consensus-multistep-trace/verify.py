@@ -10,7 +10,8 @@ left. Executed as target code: the QC consumer 0x2e08750, the certified-hash
 check 0x2e1fe30, the ring search 0x24c5f50, the FIFO upsert 0x2cacdb0 with its
 map helpers, round advancement 0x2e19920 with its three date helpers, the
 local timeout 0x2e154e0, the vote 0x2e07a00 and (trace E) block registration
-0x2e1da10 with its pending-map helpers. Stubs stand in for the allocator, memcpy,
+0x2e1da10 with its pending-map helpers, the commit 0x2e157c0 (trace F) and,
+in trace G, all of them on TC-justified blocks. Stubs stand in for the allocator, memcpy,
 the conflict diagnostic, proposer selection, the round event sink, the counter,
 timers, the clock, timeout signing, TC clone/drop, the signature-map drop step,
 the new-block channel send, the event-log liner, hash strings and a lazy Once.
@@ -194,8 +195,12 @@ def qc_record(round_, label):
     return struct.pack("<4Q", NICHE, 0, 0, 0) + struct.pack("<5Q", 0x51, 0x52, round_, 0x53, 1000 + round_) + h(label)
 
 
-def tc_record(round_):
-    return struct.pack("<QQQ", 3, 0, 0) + struct.pack("<Q", round_) + bytes(range(0x70))
+def tc_record(round_, high_qc):
+    """0x90-byte TC (layout of RE-008-node115-block-rules-and-tc-verify, the same as a block's TC
+    at +0x18): the 0x68-byte high QC, an empty tree signature map at +0x68, the round at +0x88.
+    The `tc` step passes the state's highest QC as the high QC; the proposal attempt 0x2e13ea0
+    compares its round (+0x30, state +0x868) with the highest QC's (state +0x750)."""
+    return high_qc + struct.pack("<4Q", NICHE, 0, 0, 0) + struct.pack("<Q", round_)
 
 
 def leader(round_):
@@ -250,16 +255,10 @@ class local_forms:
         x.decode = SHARED_DECODE
 
 
-def put_block(mem, block, qc_rounds, parent, time):
-    """A 0x178-byte block without transactions, justified by a QC whose signature collection
-    is an empty tree; parent is the 32-byte hash in the QC (+0x48); time at +0x110 (layout of
-    RE-008-node115-vote-time-emulation)."""
+def put_qc(mem, qc, qc_rounds, parent):
+    """A 0x68-byte QC inside a block: empty tree signature map, the pair, (round, f38, f40) at
+    +0x30 and the certified hash at +0x48."""
     w = mem.write
-    w(block + 0x00, 8, 0)
-    w(block + 0x08, 8, 1)
-    w(block + 0x10, 8, 0)
-    w(block + 0x18, 8, NONE_TAG)
-    qc = block + 0x20
     w(qc + 0x00, 8, NICHE)
     for off in (0x08, 0x10, 0x18):
         w(qc + off, 8, 0)
@@ -267,10 +266,57 @@ def put_block(mem, block, qc_rounds, parent, time):
     for i, word in enumerate(qc_rounds):
         w(qc + 0x30 + 8 * i, 8, word)
     mem.put_bytes(qc + 0x48, parent)
-    w(block + 0xA8, 8, NONE_TAG)
+
+
+def qc_words(q):
+    return (q, max(q, 1) - 1, 0)
+
+
+def put_block(mem, block, just, parent, time, high_parent=None):
+    """A 0x178-byte block without transactions; time at +0x110 (layout of
+    RE-008-node115-vote-time-emulation). `just` is a QC round q: tag 0x8000000000000001 at +0x18,
+    the QC (q, q - 1, 0) at +0x20 whose +0x48 hash is `parent`. Or ("tc", r, qh, extra) (trace G,
+    layout of RE-008-node115-block-rules-and-tc-verify): the TC at +0x18 with its high QC
+    (qh, qh - 1, 0) at +0x18 certifying `high_parent`, an empty tree signature map at +0x80 and
+    the TC round r at +0xa0, then the optional extra QC at +0xa8: None (0x8000000000000001), or
+    (extra, extra - 1, 0) certifying `parent`."""
+    w = mem.write
+    w(block + 0x00, 8, 0)
+    w(block + 0x08, 8, 1)
+    w(block + 0x10, 8, 0)
+    if isinstance(just, tuple):
+        _, tc_round, qh, extra = just
+        put_qc(mem, block + 0x18, qc_words(qh), high_parent)
+        w(block + 0x80, 8, NICHE)
+        for off in (0x88, 0x90, 0x98):
+            w(block + off, 8, 0)
+        w(block + 0xA0, 8, tc_round)
+        if extra is None:
+            require(parent == high_parent, "TC block parent is its high QC's block")
+            w(block + 0xA8, 8, NONE_TAG)
+        else:
+            put_qc(mem, block + 0xA8, qc_words(extra), parent)
+    else:
+        w(block + 0x18, 8, NONE_TAG)
+        put_qc(mem, block + 0x20, qc_words(just), parent)
+        w(block + 0xA8, 8, NONE_TAG)
     for i, word in enumerate(time):
         w(block + 0x110 + 4 * i, 4, word)
     mem.put_bytes(block + 0x11C, bytes(range(0xE0, 0xF4)))
+
+
+def block_round(mem, block):
+    """Round of a pending block as 0x2e157c0 (0x2e15d06..0x2e15d1f) and 0x59d6b9a derive it: the
+    justification round (QC +0x50, or TC +0xa0 when +0x18 is not the QC tag) plus 1."""
+    return mem.read(block + (0x50 if mem.read(block + 0x18, 8) == NONE_TAG else 0xA0), 8) + 1
+
+
+def fmt_just(just):
+    """Input column form of a justification: the QC round, or tc<r>/<qh>/<high parent>[/<extra>]."""
+    if isinstance(just, tuple):
+        _, r, qh, hp, extra = just
+        return f"tc{r}/{qh}/{hp}" + ("" if extra is None else f"/{extra}")
+    return str(just)
 
 
 def fmt_time(t):
@@ -338,6 +384,7 @@ class Trace:
         self.brk = ARENA
         self.labels = {}
         self.entry = None
+        self.block_tc_clones = 0
         m = LocalMachine(img, patches)
         m.drift_bits = None
         m.step_limit = 3_000_000
@@ -518,9 +565,18 @@ class Trace:
 
     def on_clone_tc(self, cpu):
         r, mem = cpu.regs, cpu.memory
-        require(r[x.RSI] == STATE + 0x838, "TC clone source")
+        if r[x.RSI] != STATE + 0x838:
+            # Trace G: the block clone 0x2e32e60 clones a block's TC (+0x18 of the block). Its
+            # high QC and signature map are empty trees, so a byte copy is the clone; not recorded.
+            src = r[x.RSI]
+            require(mem.read(src, 8) == NICHE and mem.read(src + 0x68, 8) == NICHE
+                    and mem.read(src + 0x80, 8) == 0,
+                    "block TC clone source")
+            self.block_tc_clones += 1
+            mem.copy(r[x.RDI], src, 0x90)
+            return
         mem.copy(r[x.RDI], r[x.RSI], 0x90)
-        self.events.append(("clone_tc", mem.read(r[x.RSI] + 0x18, 8)))
+        self.events.append(("clone_tc", mem.read(r[x.RSI] + 0x88, 8)))
 
     # -------------------------------------------------------------- vote-path stubs
     def on_memcmp(self, cpu):
@@ -564,9 +620,16 @@ class Trace:
 
     # -------------------------------------------------------------- registration stubs
     def fingerprint(self, block):
-        """A block value is identified by its QC round, parent hash and time (the key is separate)."""
+        """A block value is identified by its QC round, parent hash and time (the key is separate);
+        a TC-justified block (trace G) by its TC round, both QC rounds, the parent hash and time."""
         mem = self.m.memory
-        return mem.bytes_at(block + 0x50, 8) + mem.bytes_at(block + 0x68, 32) + mem.bytes_at(block + 0x110, 12)
+        if mem.read(block + 0x18, 8) == NONE_TAG:
+            return mem.bytes_at(block + 0x50, 8) + mem.bytes_at(block + 0x68, 32) + mem.bytes_at(block + 0x110, 12)
+        extra = mem.read(block + 0xA8, 8) != NONE_TAG
+        return (b"tc" + mem.bytes_at(block + 0xA0, 8) + mem.bytes_at(block + 0x48, 8)
+                + (mem.bytes_at(block + 0xD8, 8) + mem.bytes_at(block + 0xF0, 32) if extra
+                   else mem.bytes_at(block + 0x60, 32))
+                + mem.bytes_at(block + 0x110, 12))
 
     def on_send(self, cpu):
         # 0x2cedf60(sender, message, vtable): message tag 0, the block hash at +1, the boxed
@@ -683,7 +746,7 @@ class Trace:
             at = PENDING + i * ELEMENT
             mem.put_bytes(at, k)
             q, ph, t = self.pending[k]
-            put_block(mem, at + 0x20, (q, max(q, 1) - 1, 0), ph, t)
+            put_block(mem, at + 0x20, q, ph, t)
         mem.write(STATE + 0x2D8, 8, len(self.pending))
 
     def register(self, label, qc_round, parent, time):
@@ -696,7 +759,12 @@ class Trace:
         if parent is not None:
             self.labels[parent_hash] = parent
         mem.put_bytes(REG_BLOCK, bytes(0x178))
-        put_block(mem, REG_BLOCK, (qc_round, max(qc_round, 1) - 1, 0), parent_hash, time)
+        high_parent = None
+        if isinstance(qc_round, tuple):
+            high_parent = h(qc_round[3])
+            self.labels[high_parent] = qc_round[3]
+            qc_round = ("tc", qc_round[1], qc_round[2], qc_round[4])
+        put_block(mem, REG_BLOCK, qc_round, parent_hash, time, high_parent)
         self.fingerprints[self.fingerprint(REG_BLOCK)] = label
         mem.put_bytes(REG_HASH, key)
         mem.put_bytes(REG_OUT, bytes(0x50))
@@ -777,7 +845,7 @@ class Trace:
             form = f"tree{height}"
         keys = [k for k, _ in pairs]
         require(keys == sorted(set(keys)), "pending keys not strictly ascending")
-        return f"{form}:" + (",".join(f"{self.name(k)}/{mem.read(v + 0x50, 8) + 1}" for k, v in pairs) or "-")
+        return f"{form}:" + (",".join(f"{self.name(k)}/{block_round(mem, v)}" for k, v in pairs) or "-")
 
     def fifo_view(self):
         mem = self.m.memory
@@ -827,7 +895,7 @@ class Trace:
                 mem.put_bytes(buf, qc_record(round_, label))
                 al = self.m.run(PROCESS_QC, {x.RDI: STATE, x.RSI: buf}) & 0xFF
             elif action == "tc":
-                mem.put_bytes(TCBUF, tc_record(arg))
+                mem.put_bytes(TCBUF, tc_record(arg, mem.bytes_at(STATE + 0x720, 0x68)))
                 al = self.m.run(ADVANCE, {x.RDI: STATE, x.RSI: arg, x.RDX: TCBUF}) & 0xFF
             elif action == "timeout":
                 self.m.run(LOCAL_TIMEOUT, {x.RDI: STATE})
@@ -908,7 +976,7 @@ class Trace:
         elif action == "clock":
             inp = fmt_time(arg)
         elif action in ("block", "register"):
-            inp = f"{arg[0]}:{arg[1]}:{arg[2] or 'zero'}:{fmt_time(arg[3])}"
+            inp = f"{arg[0]}:{fmt_just(arg[1])}:{arg[2] or 'zero'}:{fmt_time(arg[3])}"
         else:
             inp = str(arg) if arg is not None else "-"
         return (
@@ -917,7 +985,7 @@ class Trace:
             replaced, ",".join(map(str, order)) or "-",
             f"{form}:" + (",".join(f"{k}={self.name(v)}" for k, v in rows) or "-"),
             f"{mem.read(STATE + 0x8D0, 1)}:{mem.read(STATE + 0x8D1, 1)}", str(rd(0x8C8)),
-            "none" if last_tc == NONE_TAG else f"round={mem.read(STATE + 0x850, 8)}",
+            "none" if last_tc == NONE_TAG else f"round={mem.read(STATE + 0x8C0, 8)}",
             f"{mem.read(STATE + 0xAA0, 1)}:{mem.read(STATE + 0xAC0, 1)}",
             ":".join(f"{mem.read(STATE + 0xB90 + 4 * i, 4):#x}" if i == 0 else str(mem.read(STATE + 0xB90 + 4 * i, 4))
                      for i in range(3)),
@@ -1137,7 +1205,46 @@ def trace_f():
     ]
 
 
-TRACES = (trace_a, trace_b, trace_c, trace_d, trace_e, trace_f)
+def trace_g():
+    """TC-justified blocks (layout of RE-008-node115-block-rules-and-tc-verify) through
+    registration, votes and commits on one persistent state. A block's round is its TC's round + 1,
+    and its parent is the TC's high QC's block, or the extra QC's block when the block carries one.
+    Commits run only in rounds this node does not lead."""
+    return [
+        ("G00", "construct", LIMIT),
+        ("G01", "clock", t(100)),
+        ("G02", "register", ("b1", 0, None, t(99, 900_000_000))),
+        ("G03", "qc", (1, "b1")),                                   # 1 -> 2
+        ("G04", "register", ("b2", 1, "b1", t(100, 50_000_000))),
+        ("G05", "qc", (2, "b2")),                                   # 2 -> 3
+        ("G06", "tc", 3),                                           # round 3 times out: 3 -> 4
+        ("G07", "register", ("b4t", ("tc", 3, 2, "b2", None), "b2", t(100, 100_000_000))),
+        ("G08", "register", ("b4t", ("tc", 3, 2, "b2", None), "b2", t(100, 100_000_000))),  # not new
+        ("G09", "clock", t(100, 100_000_000)),
+        ("G10", "vote", None),                                      # round 4: b4t over b2
+        ("G11", "qc", (4, "b4t")),                                  # 4 -> 5
+        ("G12", "commit", None),                                    # b2 <- b4t skips round 3
+        ("G13", "register", ("b5", 4, "b4t", t(100, 150_000_000))),
+        ("G14", "qc", (5, "b5")),                                   # 5 -> 6
+        ("G15", "tc", 6),                                           # 6 -> 7
+        ("G16", "commit", None),                                    # b4t <- b5: commits b1, b2, b4t
+        ("G17", "register", ("b3t", ("tc", 2, 1, "b1", None), "b1", t(100, 60_000_000))),  # stale
+        ("G18", "register", ("b6", 5, "b5", t(100, 200_000_000))),
+        ("G19", "qc", (6, "b6")),                                   # late: replaces the highest QC
+        ("G20", "tc", 7),                                           # 7 -> 8
+        ("G21", "register", ("b8x", ("tc", 7, 5, "b5", 6), "b6", t(100, 250_000_000))),  # extra QC
+        ("G22", "clock", t(100, 250_000_000)),
+        ("G23", "vote", None),                                      # round 8: b8x over b6
+        ("G24", "qc", (8, "b8x")),                                  # 8 -> 9
+        ("G25", "tc", 9),                                           # 9 -> 10
+        ("G26", "commit", None),                                    # b6 <- b8x skips round 7
+        ("G27", "register", ("b9", 8, "b8x", t(100, 300_000_000))),
+        ("G28", "qc", (9, "b9")),                                   # late: replaces the highest QC
+        ("G29", "commit", None),                                    # b8x <- b9: commits b5, b6, b8x
+    ]
+
+
+TRACES = (trace_a, trace_b, trace_c, trace_d, trace_e, trace_f, trace_g)
 COLUMNS = ("id", "step", "input", "al", "round", "voted", "highest", "replaced", "fifo", "certified",
            "flags", "counter", "last_tc", "timers", "min_vote", "cell", "outbound", "effects", "pending",
            "committed")
@@ -1192,6 +1299,11 @@ CONTROLS = [
     ("K25", 0x239AE03, "0f82", "0f86", "jb->jbe: pruning also removes the block at the committed round"),
     ("K26", 0x2E165A1, "0f86", "0f82", "jbe->jb: the walk also commits the block at the committed round"),
     ("K27", 0x2E15BB7, "0f84", "0f85", "je->jne: the zero-parent test inverted"),
+    # TC-justified blocks (trace G).
+    ("K28", 0x2E15D4A, "0f85da080000", "909090909090", "the two-chain rule removed"),
+    ("K29", 0x2E1DA59, "480f45c8", "90909090", "registration takes a TC block's round from the QC field +0x50"),
+    ("K30", 0x59608F7, "4d0f45c8", "90909090", "vote data takes a TC block's round from the QC field +0x50"),
+    ("K31", 0x59608DC, "480f44f0", "480f45f0", "vote data takes the extra QC slot when it is None, the high QC when not"),
 ]
 
 

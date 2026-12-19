@@ -1,4 +1,4 @@
-# RE-011 · #3922 · Receipt replies: logs (`blockTimestamp`, `logIndex`) and the full key set
+# RE-011 · #3922 · Receipt replies: logs (`blockTimestamp`, `logIndex`), the full key set and blob gas
 
 - Component ID: `evm-rpc`
 - Target release and full SHA-256: Linux x86-64 node #115,
@@ -8,11 +8,11 @@
 - Claim status: observation for the call edges, the log map's field stores and the interpreted
   vectors; inference for the field labels of the inputs (marked).
 - Scope included and excluded: the receipt assembler `0x171f7e0` (FDE `0x171f7e0..0x171fb30`),
-  the builder `0x16c1830` (`..0x16c33e5`) as far as the vectors run it (legacy calls and
-  creations, EIP-1559 calls), the receipt log map `0x17177d0` (`..0x1717aeb`) and the receipt
-  writer `0x299db20` (`..0x299def3`). Excluded: EIP-2930, EIP-4844 (blob fields) and EIP-7702
-  transactions, `root` receipts, the signer recovery `0x1756b90` (hooked), and the reply when the
-  log-count sum overflows (a panic in #115). Byte matching of `0x171f7e0` belongs to
+  the builder `0x16c1830` (`..0x16c33e5`) as far as the vectors run it (legacy and EIP-2930
+  calls and creations, EIP-1559, EIP-4844 and EIP-7702 calls), the receipt log map `0x17177d0`
+  (`..0x1717aeb`) and the receipt writer `0x299db20` (`..0x299def3`). Excluded: `root`
+  receipts, the meaning of EIP-4844 envelope word `+0x08`, the signer recovery `0x1756b90`
+  (hooked), and the reply after a panic (log-count sum or blob gas overflow). Byte matching of `0x171f7e0` belongs to
   RE-002-i11388-receipt-assembler; this packet interprets behaviour and claims no window.
 
 Question (left open by RE-011-i3922-log-json): the `Log` writer `0x299e070` writes
@@ -28,10 +28,10 @@ From the repository root, Linux x86-64, Python 3.12.3, rustc/cargo 1.95.0, LLVM 
 ```sh
 d=research/work-items/RE-011-i3922-receipt-logs
 (cd "$d" && sha256sum -c MANIFEST.sha256)
-python3 -B "$d/verify.py"                 # 52 static checks, vectors, mutations, coverage
+python3 -B "$d/verify.py"                 # 64 static checks, vectors, mutations, coverage
 CARGO_TARGET_DIR=work/target cargo +1.95.0 test --offline --locked \
     --manifest-path src/evm-rpc/Cargo.toml --test receipt_logs_115
-python3 -B "$d/rust_mutations.py"         # optional: ten Rust mutations, each must fail the replay
+python3 -B "$d/rust_mutations.py"         # optional: 13 Rust mutations, each must fail the replay
 ```
 
 ## Evidence
@@ -39,14 +39,16 @@ python3 -B "$d/rust_mutations.py"         # optional: ten Rust mutations, each m
 - Change types: non-ui
 - Runtime logs: [offline.log](offline.log) (tool versions, digests, verifier output, the Rust
   replay and the Rust mutation results). No target execution.
-- Test results: `verify.py` 52 static checks; 18 vectors / 20 receipts equal to
-  [receipt_vectors.jsonl](receipt_vectors.jsonl); five one-byte target mutations change 10, 10,
-  5, 4 and 3 of 18 rows; `receipt_logs_115` replays the `logs` member and `gasUsed` of 19
-  receipts through the Rust functions and 19 whole replies (18 `eth_getTransactionReceipt`, one
-  `eth_getBlockReceipts`) byte for byte through `EvmRpcServer`; ten Rust mutations each fail it.
+- Test results: `verify.py` 64 static checks; 27 vectors / 29 receipts equal to
+  [receipt_vectors.jsonl](receipt_vectors.jsonl); seven one-byte target mutations change 13, 13,
+  5, 4, 4, 3 and 26 of 27 rows; `receipt_logs_115` replays the `logs` member and `gasUsed` of 27
+  receipts through the Rust functions (plus one add-overflow and one blob-gas-overflow panic) and
+  27 whole replies (26 `eth_getTransactionReceipt`, one `eth_getBlockReceipts`) byte for byte
+  through `EvmRpcServer`; 13 Rust mutations each fail it.
 - Proof of change: before this change the Rust receipt reply wrote each stored log as stored
   (no `blockTimestamp` unless stored, stored `logIndex`, stored `gasUsed`) and had no `type`,
-  `logsBloom`, `effectiveGasPrice`, `from`, `to` or `contractAddress`.
+  `logsBloom`, `effectiveGasPrice`, `from`, `to` or `contractAddress`; it had no
+  `blobGasUsed` at all.
 
 ### Static observations (ELF virtual addresses)
 
@@ -77,6 +79,21 @@ python3 -B "$d/rust_mutations.py"         # optional: ten Rust mutations, each m
    `+0xd2` = 0 (`0x1717a43`). The counter is read, then replaced by `counter + 1`, or `u64::MAX`
    when that wraps (`inc`/`cmove` at `0x1717945`).
 
+5. Blob gas (builder `0x16c1830`, before the `to` dispatch). `0x16c191d..0x16c1957` compares
+   the 16 bytes at transaction `+0x00` with the constant at `0x455730` (`03` and 15 zero bytes)
+   and skips the blob code (`jne 0x16c19d3`) otherwise. On a match it reads the blob hash count at
+   `+0xc0` (`0x16c1959`), panics through slot `0x64df870` (RELATIVE `0x1681dc0`, message bytes at
+   `0x46eaf9` "attempt to multiply with overflow", Location `0x6409608`
+   `z_vendor/alloy-consensus/src/transaction/mod.rs:215:39`) when `count >> 47 != 0`
+   (`0x16c1963`), and computes `count << 17` (`0x16c196d`, `DATA_GAS_PER_BLOB = 0x20000`). It then
+   tests bit 0 of `(%rdx) & metadata +0x10` (`0x16c1971..0x16c1978`): `%rdx` is the builder's
+   third argument, an `Option` of blob parameters. Its only caller (`0x171fa7a`; no other `call`,
+   `jmp` or RELATIVE reference to `0x16c1830` exists) passes `0xf0(%rsp)` after zeroing it
+   (`xorps`/`movaps` at `0x171fa5f`), so the test always fails and `0x16c19f8` stores
+   `blobGasUsed` `Some` (`0x16c1a02`) and `blobGasPrice` `None` (`0x16c1a07`). The writer skips
+   `blobGasUsed` when its tag at `+0x40` is zero (`0x299ddf7`) and `blobGasPrice` when the
+   first 16 bytes are zero (`0x299de29`).
+
 So every receipt log carries `blockTimestamp` (the block timestamp of the transaction
 metadata), `removed: false`, and `logIndex` = first log index + position, saturating.
 
@@ -94,13 +111,18 @@ Hooks: jemalloc, memcpy, memset, the signer recovery (returns the sender) and pa
 One instruction is adjusted: for nonce 0 the `bsr` at `0x16c2b78` has an undefined destination;
 it is unused on that path (`0x16c2b89` picks 0x17 below 0x80, `0x16c2bed` stores 0x80 for 0), so
 the vectors leave it unchanged (`BSR_NONCE` in `receipt.py`). Coverage: 96 of 204 instructions of
-`0x171f7e0` (the rest is the signer-error and unwind paths), 149 of 165 of `0x17177d0`, 368 of
+`0x171f7e0` (the rest is the signer-error and unwind paths), 149 of 165 of `0x17177d0`, 444 of
 1401 of `0x16c1830`.
 
 Transaction envelope offsets (inference from the builder's tables): tag at `+0x00`; legacy gas
-price `+0x40`, nonce `+0x70`, `to` flag/address `+0x80`/`+0x81`; EIP-1559 max fee `+0x50`,
-priority fee `+0x60`, nonce `+0x78`, `to` `+0xa0`/`+0xa1` (jump tables `0x47c428`, `0x47c43c`,
-nonce table `0x47ca98`).
+price `+0x40`, nonce `+0x70`, `to` flag/address `+0x80`/`+0x81`; EIP-2930 (tag 1) gas price
+`+0x50` (`0x16c31b1`), nonce `+0x68`, `to` `+0x90`/`+0x91`; EIP-1559 (tag 2) max fee `+0x50`,
+priority fee `+0x60`, nonce `+0x78`, `to` `+0xa0`/`+0xa1`; EIP-4844 (tag 3) and EIP-7702 (tag 4)
+the same fee fields (`0x16c314c`, `0x16c3079`) and a `to` address without a flag at `+0xc8`
+(`0x16c2ae4`) and `+0xb8` (`0x16c2ad1`), so they are never creations; EIP-4844 blob hash count
+`+0xc0` (jump tables `0x47c428`, `0x47c43c`, nonce table `0x47ca98`, whose entries for tags 3
+and 4, `0x08` and `0x10`, are unreachable). The vectors keep EIP-4844 word `+0x08` zero; its
+meaning is unresolved. A probe with it set to 1 fails the 16-byte test and loses `blobGasUsed`.
 
 | Vector | #115 result |
 | --- | --- |
@@ -120,16 +142,26 @@ nonce table `0x47ca98`).
 | max fee 12, tip 5, base fee 10 | 0xc (capped by the max fee) |
 | max fee 7, tip 5, base fee 10 | 0x7 (max fee below base fee) |
 | max fee 100, tip 3, no base fee | 0x64 (max fee) |
+| EIP-2930 call, gas price 7e9 | `"type":"0x1"`, `effectiveGasPrice` 0x1a13b8600, no blob keys |
+| EIP-2930 creation, nonce 5 | `contractAddress` `0x78f3aafa…176c` (nonce read at `+0x68`) |
+| EIP-4844, 1 blob, excess blob gas `Some(0x60000)` | `"blobGasUsed":"0x20000"` after `effectiveGasPrice`, no `blobGasPrice` |
+| EIP-4844, 6 blobs, no excess blob gas | `"blobGasUsed":"0xc0000"` |
+| EIP-4844, 0 blobs | `"blobGasUsed":"0x0"` (present) |
+| EIP-4844, `2^47 − 1` blobs | `"blobGasUsed":"0xfffffffffffe0000"` |
+| EIP-4844, `2^47` blobs | panic `mul-overflow` before any output |
+| EIP-4844 layout probe, word `+0x08` = 1 | no `blobGasUsed` (16-byte tag test fails) |
+| EIP-7702 call | `"type":"0x4"`, `effectiveGasPrice` 0xd, no blob keys |
 
 Every reply has the keys `type`, `status`, `cumulativeGasUsed`, `logs`, `logsBloom`,
 `transactionHash`, `transactionIndex`, `blockHash`, `blockNumber`, `gasUsed`,
-`effectiveGasPrice`, `from`, `to`, `contractAddress` in this order. Statically, the writer
-places `blobGasUsed` (`0x299de07`) and `blobGasPrice` (`0x299de37`, skipped when absent at
-`0x299de29`) between `effectiveGasPrice` and `from`; no vector reaches them.
+`effectiveGasPrice`, `from`, `to`, `contractAddress` in this order, with `blobGasUsed`
+(`0x299de07`) between `effectiveGasPrice` and `from` for EIP-4844 transactions. No vector
+produces `blobGasPrice` (`0x299de37`); per observation 5 no receipt reply of #115 can.
 
 Target mutations (interpreter only): timestamp tag `1→0` changes 10 rows, `removed` `0→1`
 changes 10, the log-count sum reading `+0x18` changes 5, `cmove→cmovne` changes 4, the creation
-RLP sender header `0x94→0x95` changes 3.
+RLP sender header `0x94→0x95` changes 4, `shl $0x11→$0x10` at `0x16c196d` changes 3 (the
+non-zero blob rows), and inverting the 4844 test (`jne→je` at `0x16c1957`) changes 26 of 27.
 
 ## Implementation and comparison
 
@@ -144,20 +176,25 @@ clamped at 0. Without the block the stored logs and `gasUsed` are written.
 The reply now has the #115 key set and order: `RpcReceipt` gains `tx_type` (written as `type`),
 `logs_bloom` computes the bloom with keccak-256 (`evm::keccak256`), `create_address` the
 creation address, and `from`, `to` and `effectiveGasPrice` come from the stored transaction.
+`RpcReceipt` also gains `blob_gas_used`, written as `blobGasUsed` before `blobGasPrice`;
+`receipt_blob_gas_used` gives `count << 17`, `None` from `2^47` blobs (the #115 panic).
+`blob_gas_price` stays a store field for the writer, but on #115 it is never set (observation 5).
 Assumptions, not observed: the stored transaction price is the effective price (this store keeps
 no EIP-1559 fee fields; the #115 rule is recorded in the vectors), a receipt without its stored
 transaction is absent, and the overflow case replies `Internal error` (#115 panics).
 
 `tests/receipt_logs_115.rs` compares the `logs` member and `gasUsed` of each #115 reply byte for
-byte through the functions for all 19 non-panicking receipts (the panic vector must give
-`None`), and the whole reply through `EvmRpcServer` for the 19 replies whose blocks can be stored
-(stored logs carry wrong locators, `removed: true` and no timestamp, so the reply must rebuild
-them; for the four EIP-1559 rows `effectiveGasPrice` is supplied, every other key is derived).
+byte through the functions for all 27 non-panicking receipts (the add-overflow vector must give
+`None` from `receipt_prefix`, the blob overflow `None` from `receipt_blob_gas_used`), and the whole
+reply through `EvmRpcServer` for the 27 replies whose blocks can be stored (stored logs carry
+wrong locators, `removed: true` and no timestamp, so the reply must rebuild them; for the
+EIP-1559, EIP-4844 and EIP-7702 rows `effectiveGasPrice` is supplied, every other key is
+derived).
 The Rust keccak-256 reproduces the target's bloom bits and creation addresses.
 [rust_mutations.py](rust_mutations.py): keeping the stored timestamp or `removed`, wrapping
 instead of saturating, starting at 0, summing every row, reversing the bloom byte order, header
-0x95, nonce 0 as `0x00`, a contract address for calls and keeping the stored `gasUsed` each fail
-the replay.
+0x95, nonce 0 as `0x00`, a contract address for calls, keeping the stored `gasUsed`, 0x10000 gas
+per blob, dropping `blobGasUsed` and an overflow bound of `2^48` each fail the replay.
 
 ## Results and limitations
 
@@ -166,12 +203,16 @@ the replay.
 - Answered: the receipt reply key set and order for legacy and EIP-1559 transactions, the bloom,
   the creation address and the EIP-1559 effective price rule (`min(max_fee, base + tip)`, max
   fee without a base fee).
-- Not established: EIP-2930, EIP-4844 (`blobGasUsed`, `blobGasPrice` values) and EIP-7702
-  receipts; `root` receipts; EIP-1559 fee fields in the Rust store; the jsonrpsee reply after the
-  overflow panic; whether the `eth_getBlockReceipts` mapper passes the same row slice (the call
-  edge is observed, its arguments are not interpreted here).
+- Answered: EIP-2930, EIP-4844 and EIP-7702 receipt replies. `blobGasUsed` is
+  `blob_count * 0x20000` for EIP-4844 (present for zero blobs, panics from `2^47` blobs) and
+  absent otherwise; `blobGasPrice` is never present in #115 receipt replies, because the
+  assembler passes no blob parameters. This settles the open derivation question in
+  RE-011-evm-receipt-selection-115/blob-gas-price.
+- Not established: `root` receipts; EIP-4844 envelope word `+0x08`; fee fields in the Rust
+  store; the jsonrpsee reply after a panic; whether the `eth_getBlockReceipts` mapper passes the
+  same row slice (the call edge is observed, its arguments are not interpreted here).
 - No byte window and no gate change.
 
-Next question: what does `0x16c1830` write for EIP-4844 receipts (`blobGasUsed`, `blobGasPrice`
-from the metadata's blob fields) and for EIP-2930/7702 envelopes, and which store fields does the
-Rust model need to carry the EIP-1559 fee inputs?
+Next question: which store fields does the Rust model need to carry the fee inputs (max fee,
+priority fee, blob count) so `effectiveGasPrice` and `blobGasUsed` are derived rather than
+stored, and what does the `eth_getBlockReceipts` mapper `0x294cfc0` pass as the row slice?

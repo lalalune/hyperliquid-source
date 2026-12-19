@@ -60,7 +60,9 @@ raw-equal or relocation-qualified result changed.) (Review regeneration, 2026-12
 7e74bd62a the candidates are preflight 951, restore 2,287 and sidecar copy 1,509 bytes.
 Merge ec8efcfac9 changed restore.rs and restore-copy, which moved restore from 2,467 and
 sidecar copy from 1,292; 439de00070 changed the removal retry, which moved preflight from
-939. All three remain different scopes; see validation.txt.) The String formatting helper at 0x37be6f0 agrees on 16 raw bytes
+939. All three remain different scopes; see validation.txt.) (Regeneration on 2026-12-19,
+after the rayon lock refresh: preflight 939, restore 2,287 and sidecar copy 1,200 bytes,
+still different scopes; no raw-equal or relocation-qualified result changed.) The String formatting helper at 0x37be6f0 agrees on 16 raw bytes
 and all 20 after masking one GOTPCREL operand at offset 16, addend −4.
 The slot at 0x64df720 resolves to 0x167fa70 (Formatter::pad). This
 helper already has coverage elsewhere. No new byte windows are claimed.

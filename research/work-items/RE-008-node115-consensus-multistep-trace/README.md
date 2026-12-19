@@ -1,16 +1,16 @@
-# RE-008: #115 consensus multi-step traces: certificates, votes, block registration, commits, timeouts, reordering, equivocation, eviction and restart on one persistent state
+# RE-008: #115 consensus multi-step traces: certificates, votes, block registration, commits, TC-justified blocks, timeouts, reordering, equivocation, eviction and restart on one persistent state
 
 - Component ID: `consensus` (acceptance issue #3926), task RE-008.
 - Target release and full SHA-256: Linux x86-64 node #115, `artifacts/node/115/hl-node`,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - Source commit: base `origin/main` `422622deac` (traces A..C); trace D (votes) on `16a103c42a`;
-  trace E (block registration) on `9f99720ab7`; trace F (commits) on `5de5e7f0fb`; no reference
-  source copied.
+  trace E (block registration) on `9f99720ab7`; trace F (commits) on `5de5e7f0fb`; trace G
+  (TC-justified blocks) on `24cd545fdc`; no reference source copied.
 - Claim status: observations from interpreting the target bytes with stubbed callees;
   the restart reading (item 6) and the meaning of the seed tag are inferences, and what a
   real node restart loads besides the constructor state is unresolved.
 - Scope: the multi-step trace item of #3926 for the QC, timeout and certified-hash path.
-  Six traces (218 steps) run on one interpreter memory per trace, so each step starts
+  Seven traces (248 steps) run on one interpreter memory per trace, so each step starts
   from the state bytes the previous step left. Executed as target code: QC consumption
   `0x2e08750`, the certified-hash check `0x2e1fe30`, the ring search `0x24c5f50`, the FIFO
   upsert `0x2cacdb0` and the 24 map helpers of `RE-008-node115-certified-fifo-emulation`
@@ -34,10 +34,11 @@
   difference `0x23168c0`, `0x22bfdb0`, `0x22b3b10`, `0x2387b20`, the heartbeat initialisation
   `0x5a71aa0`, the B-tree step `0x2447f90`, the outbound extension `0x2317460` with
   `0x2827540`, the committed-list drop `0x2328280` and the proposal attempt `0x2e13ea0` (only
-  up to its proposer query: commits run in rounds this node does not lead). Trace E still sets
-  the committed round `+0x380` by a harness step. Excluded: blocks with transactions or TC
-  justification (so the two-chain rule's non-consecutive branch is not reached),
-  QC, timeout and vote signature checks; the timeout quorum check `0x2e112f0` (a TC step
+  up to its proposer query: commits run in rounds this node does not lead), and (trace G) the
+  same functions on TC-justified blocks, which also reach the TC branches of the vote data
+  `0x59608b0` and the block clone's TC clone. Trace E still sets
+  the committed round `+0x380` by a harness step. Excluded: blocks with transactions,
+  QC, TC, timeout and vote signature checks; the timeout quorum check `0x2e112f0` (a TC step
   calls `0x2e19920` directly with a TC, which is the call `0x2e112f0` makes); the constructor
   body; persistence.
 
@@ -64,7 +65,9 @@ the history argument to equal the word at `state+0x760` at the time of the query
 passes the set round instead), the round event
 sink `0x4eca000`, the counter `0x57e7100` (requires its lock byte held), the timer reset
 `0x5cf1fc0`, the clock `0x5c842e0`, timeout signing `0x2786260` (records the signed round
-and the high QC it carries), TC clone `0x2e30150`, TC drop `0x2df8f70`, timeout collection
+and the high QC it carries), TC clone `0x2e30150` (the state's last TC is recorded; a block's TC,
+cloned by the block clone `0x2e32e60` in trace G, is byte-copied after checking that its high QC
+and signature map are empty trees, and not recorded), TC drop `0x2df8f70`, timeout collection
 drop `0x2dfbd90`, and the B-tree drop step `0x2448aa0` (every QC carries an empty
 signature map, so it returns None). For the vote, as in `RE-008-node115-vote-time-emulation`:
 hashing `0x57e8d40` (a constant digest per input tag: 0 block, 1 vote data), the stake set
@@ -110,6 +113,17 @@ unset shared cell; an empty pending ring (capacity 16 and buffer are harness inp
 committed and zero-hash rounds 0, and (harness) no open event-log writer (`+0x218` = niche).
 Trace B lowers the limit to 3; the node never does, so trace B shows only the order in which
 the code evicts.
+
+TC record (corrected with trace G): a `tc` step passes `0x2e19920` a 0x90-byte TC in the layout
+`RE-008-node115-block-rules-and-tc-verify` establishes for a block's TC at `+0x18` (high QC
+`+0x00..+0x68`, signature map `+0x68`, round `+0x88`), with the state's highest QC as its high QC;
+the `last_tc` column and the `clone_tc` effect read the round at `+0x88` (state `+0x8c0`). Before,
+the harness wrote the round at `+0x18` followed by filler bytes. The advance and the local timeout
+only test the TC's presence and copy it, so rows A..F are byte-identical with either record. The
+proposal attempt `0x2e13ea0` reads the TC's high QC round (state `+0x868`, compared with the
+highest QC round `+0x750` at `0x2e13ee0`); the filler made it larger than any round, and trace G
+reaches that code with a TC held. With the faithful record the rounds are equal and the attempt
+stops at its proposer query.
 
 ## Evidence
 
@@ -199,7 +213,7 @@ the pending map (form, then label/round in key order) after every step of every 
     meets a block below the committed round (E29) drops its set without the Once. A walk that
     ends at the committed round (E28) is complete.
 
-`controls.tsv`: twenty-seven single-instruction mutations of the target each change 1 to 188
+`controls.tsv`: thirty-one single-instruction mutations of the target each change 1 to 215
 trace rows: equal-round replacement, hash comparison sense, FIFO trim bound, ring-to-tree
 threshold, equal-round staleness, flag clear, local-timeout flag store, last-TC test, and for
 the vote the equal-clock pacing pass (K09), the last-voted bound (K10: double votes from
@@ -209,7 +223,9 @@ last-voted test at `0x2e19c52` (K16), and for registration the stale bound (K17)
 same-round scan (K18), the certified-hash test (K19), the displacement byte (K20), the
 duplicate search result (K21) and the committed-round test of the same-round rule (K22), and
 for the commit the two-chain rule (K23), the committed-round bound (K24: F13 commits again),
-the pruning bound (K25), the walk's stop bound (K26) and the zero-parent test (K27).
+the pruning bound (K25), the walk's stop bound (K26) and the zero-parent test (K27), and for
+TC-justified blocks the two-chain rule removed (K28: G12 commits), registration's round
+selection (K29) and the vote data's round selection (K30) and certificate choice (K31).
 `facts.tsv`: FDE extent, size, distinct executed instructions and SHA-256 of the 80 functions
 allowed to run as target code (8 are not reached), the 40 `R_X86_64_RELATIVE` slots the stubs
 replace or the executed code reads plus the growth slot, and the local decodes.
@@ -242,9 +258,31 @@ vote it calls, and the outbound column names each committed block (`0=<label>`):
     Arcs are dropped newest first, and neither the committed round nor the pending map
     changes.
 
+Trace G (30 steps) registers, votes for and commits TC-justified blocks (input `tc<r>/<qh>/<high
+parent>[/<extra>]`: TC round r, its high QC of round qh certifying the high parent, and an
+optional extra QC certifying the block's parent):
+
+24. A TC-justified block's round is the TC round + 1 in registration (`0x2e1da3e..0x2e1da6a`; G07
+    `b4t/4`, G17 `stale:3:4`), in the commit and in the vote data. Its parent is the extra QC's
+    block when it has one (G21 `b8x` over `b6`), else the TC's high QC's block (G07 `b4t` over
+    `b2`). A duplicate (G08) and a stale (G17) TC-justified block are refused and dropped like
+    QC-justified ones.
+25. The vote for a TC-justified block (G10, G23) asks for the proposer of TC round + 2 with the
+    linking QC's set round (`proposer:5:1`, `proposer:9:5`), and the vote data `0x59608b0` writes
+    the linking QC's own round at `+0x38`, not the TC round: `vote:4:2:1` (TC 3, high QC 2) and
+    `vote:8:6:5` (TC 7, high QC 5, extra QC 6).
+26. Non-consecutive branch (`jne 0x2e1662a` at `0x2e15d4a`): a certified block whose round is not
+    its parent's round + 1 commits nothing, hashes nothing and prunes nothing; only the vote and
+    the proposal attempt run (G12: `b4t`, round 4, over `b2`, round 2; G26: `b8x`, round 8, over
+    `b6`, round 6).
+27. Once a QC-justified child is certified, the TC-justified parent commits with its ancestors
+    (G16: `0=b1,0=b2,0=b4t`, committed round 4 = TC round 3 + 1, `b1` and `b2` pruned; G29:
+    `0=b5,0=b6,0=b8x`, the walk following `b8x`'s extra QC to `b6` and stopping at `b4t`, whose
+    round 4 is the committed round; committed round 8, `b4t`, `b5`, `b6` pruned).
+
 ## Implementation and comparison
 
-`src/node115-consensus/tests/multistep_trace.rs` replays all 218 steps through one
+`src/node115-consensus/tests/multistep_trace.rs` replays all 248 steps through one
 `HotStuffVoteState` and one `RoundState` per trace (`process_qc`, `advance_round` with a
 `BuiltTimeoutCertificate`, `RoundState::broadcast_local_timeout`, `try_vote` with blocks
 built by `PendingBlockHeader::from_block`, `commit_and_vote`, and the clock input) and compares, after every
@@ -287,10 +325,18 @@ proposal attempt `0x2e13ea0` is not modeled; the test expects only its proposer 
 asserts that no commit step falls in a round this node leads. The older `TwoChainCommitStore`
 in `commit.rs` is unchanged.
 
+Model addition (trace G): `voting::vote_data` and `VoteData` reconstruct `0x59608b0` (linking
+certificate choice, block round, the certificate's round at `+0x38`, set round, pair, voter).
+The trace test now takes the vote message's rounds from it; before, the test wrote the block's
+parent round (the TC round for a TC-justified block) for that field, which G10 shows is wrong
+for TC-justified blocks. `try_vote` itself is unchanged (it does not build the message). The
+commit, registration and `PendingBlockHeader::from_block` needed no change: their TC handling
+matches all 30 steps.
+
 `RoundState::broadcast_local_timeout` was private; it is now public so that a caller can
 drive `0x2e154e0` itself, as `0x2e112f0` does. Its body is unchanged.
 
-`rust_controls.py` applies twenty-seven corruptions, and each fails the test at the first step
+`rust_controls.py` applies thirty-one corruptions, and each fails the test at the first step
 that exposes it (`rust-controls.log`): a guarded local timeout (A07), keeping the previous TC
 on a QC advance (A11), leaving the timed-out flag set (A09), evicting the newest round (B04),
 trimming at length equal to the limit (B03), replacing the highest QC on an equal round
@@ -304,14 +350,14 @@ block's descendants (E12) and refusing a block with a missing ancestor (E22), an
 commit the inverted two-chain rule (F12), committing again at an equal round (F13), pruning
 the block at the committed round (F12), walking past the committed round (F20), queueing newest
 first (F12), ending the walk at a missing ancestor instead of aborting (F28) and keeping the
-first block time for histogram 0x13 (F20). Dropping the two-chain rule altogether is not
-detected: every chain of QC-justified blocks is consecutive, so that branch needs
-TC-justified blocks.
+first block time for histogram 0x13 (F20), and for trace G dropping the two-chain rule
+altogether (G12; undetected before trace G), a TC block's round taken from its high QC (G07),
+an ignored extra QC (G23) and the TC round in the vote's certificate-round field (G10).
 
 ## Results and limitations
 
-- 218/218 steps agree with the model on every compared field; 27/27 target mutations and
-  27/27 model mutations are detected. No byte-window registration or progress gate change is
+- 248/248 steps agree with the model on every compared field; 31/31 target mutations and
+  31/31 model mutations are detected. No byte-window registration or progress gate change is
   requested; #3926's behavior gate text also asks for malformed certificates and
   authenticated signatures in multi-step traces, which these traces do not cover, and the
   commits here carry no transactions and no validator-set change. Proposal
@@ -327,8 +373,12 @@ TC-justified blocks.
 - Commit stubs: the request helper `0x2e20050` returns no message (so no request is queued),
   the jailed and stake sets are equal and empty (no validator-set change, no heartbeat row),
   the gauges and histograms are recorded, not executed, and `Utc::now` is constant, so every
-  `0x14` value is 0. The round-below-committed branch (`jne 0x2e19046` at `0x2e16cb8`) and
-  the non-consecutive branch are modeled from the static code but not traced.
+  `0x14` value is 0. The round-below-committed branch (`jne 0x2e19046` at `0x2e16cb8`) is
+  modeled from the static code but not traced.
+- TC stubs: TCs carry empty signature maps and the `tc` step's TC always carries the state's
+  highest QC, so the proposal attempt's adoption of a TC's newer high QC (`0x2e13eed`, the
+  signature-map clone `0x24ed2b0`) is not reached; block-rule validation of TC-justified blocks
+  (`0x59d6b80`, extra-QC round bounds) is not executed here.
 - Next question: commits of blocks with transactions (the transaction lookups `0x2e1f740`
-  and the transaction-map pruning `0x24c3050`), or TC-justified blocks for the
-  non-consecutive branch.
+  and the transaction-map pruning `0x24c3050`), or a TC whose high QC is newer than the
+  highest QC through `0x2e13ea0`.
