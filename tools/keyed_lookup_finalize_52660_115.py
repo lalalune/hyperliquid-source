@@ -140,10 +140,23 @@ def lookup_52660(key, value1, value2, node, hooks,
     # The callees are opaque, but they must be callees: a missing
     # or non-callable hook crashes raw mid-lookup (the release in
     # the finally would mask the walk's own result).
-    for hook_name in ("aux_lookup", "aux_release", "payload"):
-        if not callable(getattr(hooks, hook_name, None)):
+    # Bind each callee exactly once and call the bound objects:
+    # validating via getattr and then re-fetching hooks.aux_lookup
+    # (etc.) at the call sites lets a hooks object whose attribute
+    # access lies -- a property returning a callable on the
+    # validation read and a non-callable or a different callee on
+    # the call read -- pass validation and then crash raw or run
+    # an unvalidated callee mid-lookup; the aux_release re-fetch
+    # in the finally could likewise mask the walk's own result.
+    aux_lookup = getattr(hooks, "aux_lookup", None)
+    aux_release = getattr(hooks, "aux_release", None)
+    payload = getattr(hooks, "payload", None)
+    for hook_name, hook in (("aux_lookup", aux_lookup),
+                            ("aux_release", aux_release),
+                            ("payload", payload)):
+        if not callable(hook):
             raise ValueError("hooks.%s is not callable" % hook_name)
-    hooks.aux_lookup(key, value1, value2, node)
+    aux_lookup(key, value1, value2, node)
     # The aux callee is the acquire half of the 0x606ca40/0x60d52f0
     # pair, so its release must run on every exit after it -- in
     # particular when the payload callee (or a node-key guard in the
@@ -170,10 +183,10 @@ def lookup_52660(key, value1, value2, node, hooks,
         if type(node.fields) is not dict:
             raise ValueError("node fields must be an exact dict")
         node.fields[OUT1_OFFSET] = candidate_key
-        hooks.payload(node, candidate)
+        payload(node, candidate)
         return 1
     finally:
-        hooks.aux_release(key)
+        aux_release(key)
 
 
 def finalize_6c680(node, value1, value2, hooks):
