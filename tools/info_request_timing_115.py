@@ -113,6 +113,8 @@ SPANS = ((0x2e3fb2a, 0x2e3fb82), (0x2e3fbbe, 0x2e3fca7))
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read va requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -122,11 +124,15 @@ def read_va(data, va, size):
 
 
 def fixed(data, va, expect):
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def rip_target(data, va, prefix, length):
+    if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
+        raise ValueError('rip target requires exact bytes data/prefix and int va/length')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -134,6 +140,8 @@ def rip_target(data, va, prefix, length):
 
 
 def relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relocations requires exact bytes data')
     rel, glob = {}, {}
     for sec in sections(data):
         if sec['type'] != 4:
@@ -147,6 +155,8 @@ def relocations(data):
 
 
 def dynamic_symbol_name(data, index):
+    if type(data) is not bytes or type(index) is not int:
+        raise ValueError('dynamic symbol name requires exact bytes data and int index')
     secs = sections(data)
     dynsym = next(s for s in secs if s['name'] == '.dynsym')
     dynstr = next(s for s in secs if s['name'] == '.dynstr')
@@ -156,17 +166,23 @@ def dynamic_symbol_name(data, index):
 
 
 def location(data, rel, va):
+    if type(data) is not bytes or type(rel) is not dict or type(va) is not int:
+        raise ValueError('location requires exact bytes data, dict rel and int va')
     path_ptr = rel[va]
     length, line, column = struct.unpack('<QII', read_va(data, va + 8, 16))
     return read_va(data, path_ptr, length).decode(), line, column
 
 
 def text(data):
+    if type(data) is not bytes:
+        raise ValueError('text requires exact bytes data')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
 def lea_refs(data, target):
+    if type(data) is not bytes or type(target) is not int:
+        raise ValueError('lea refs requires exact bytes data and int target')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
@@ -177,6 +193,8 @@ def lea_refs(data, target):
 
 
 def bind(data):
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, target in CALLS:
@@ -267,6 +285,8 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
