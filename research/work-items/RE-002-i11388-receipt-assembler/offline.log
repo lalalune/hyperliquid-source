@@ -1,0 +1,37 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 5.0.7 0.33
+db9e881af136604faa088ca5643fcc68ee317e75e38009379462be1abf5ed5d0  research/work-items/RE-002-i11388-receipt-assembler/harness/Cargo.lock
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+0x171f7e0..0x171fb30 _ZN5probe5model8assemble17h140ee713659ba9f6E cgu=4
+bytes 848 raw-equal 789 relocation fields 15 qualified True source 14dbf7dbf0356fc83cfb6c7ea6f12440101cf76180ca7c204923abb0db827a00 target 0f3ba9100174a3276edaef7b48b12d7c6bd8ce87ef5ef029beb7ae3dc906d4a5
+  +41 kind 4 0x1756b90
+  +125 kind 9 0x64df4a0 -> 0x635de30
+  +149 kind 9 0x64e2238 -> 0x5bdbf30
+  +233 kind 9 0x64df4a0 -> 0x635de30
+  +447 kind 9 0x64df4a0 -> 0x635de30
+  +667 kind 4 0x16c1830
+  +695 kind 2 0x640eb38 z_forks/reth-rpc-eth-types/src/utils.rs:19:13
+  +701 kind 9 0x64df520 -> 0x1681da0
+  +750 kind 9 0x64df4a0 -> 0x635de30
+  +763 kind 4 0x171af90
+  +771 kind 9 0x64df4c0 -> 0x1680cab
+  +798 kind 4 0x171a250
+  +830 kind 9 0x64df4a0 -> 0x635de30
+  +838 kind 4 0x63f0a50
+  +844 kind 9 0x64df4c0 -> 0x1680cab
+unwind zPLR range 848 program 63 B lsda 60 B personality 0x64efa28: CIE, program and LSDA equal
+repeat cgu=16 identical True
+control cgu=2 size 848 qualified False differences [49, 51]
+mutation bit flip at +49: qualified False
+mutation target shifted one byte: qualified False
+mutation first relocation field unmasked: qualified False
+helper 0x171af90 239 B raw-equal 215 qualified True
+Verified receipt assembler window 0x171f7e0

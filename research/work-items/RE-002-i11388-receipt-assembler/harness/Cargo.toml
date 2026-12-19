@@ -1,0 +1,16 @@
+[package]
+name = "receipt_probe"
+edition = "2021"
+version = "0.1.0"
+[dependencies]
+bytes = "=1.11.1"
+tikv-jemallocator = "=0.6.0"
+ext = { path = "ext" }
+[profile.release]
+overflow-checks = true
+lto = "thin"
+opt-level = 3
+codegen-units = 4
+[[bin]]
+name = "probe"
+path = "src/main.rs"
