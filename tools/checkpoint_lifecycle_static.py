@@ -62,7 +62,11 @@ def predicates(data):
 
 
 def command_projection(data, mode):
-    if not 0 <= mode <= 255:
+    # The mode is the input byte tested at 0x44682e6 (`test bpl, bpl`):
+    # read it exactly. A bool or float spelling would alias a real mode
+    # (True == 1), and an int subclass can lie through __bool__ so the
+    # zero/nonzero branch disagrees with the flag length it computes.
+    if type(mode) is not int or not 0 <= mode <= 255:
         raise ValueError('mode must be an input byte')
     p = predicates(data)
     _, read = mapping(data)
