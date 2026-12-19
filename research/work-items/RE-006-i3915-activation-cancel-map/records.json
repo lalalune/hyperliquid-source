@@ -1,0 +1,76 @@
+{
+ "cancel_map_sha256": "1e781076cc999f625385c84f0e136fa622b4edbd3325cd345117247e71194da6",
+ "copy_out": [
+  "0x58f3cfd",
+  "0x58f3d01",
+  "0x58f3d05",
+  "0x58f3d09"
+ ],
+ "counts": {
+  "heads": [
+   "0",
+   "3"
+  ],
+  "nonempty": 6,
+  "oids": 7,
+  "ok": 33
+ },
+ "element": {
+  "oids": "+0x18 Vec<u64> {cap, ptr, len}",
+  "owner": "+0x0 [u8;20]",
+  "size": "0x30"
+ },
+ "entry": "0x58f1c20",
+ "jump_table": {
+  "at": "0x936ee0",
+  "dispatch": "0x59033eb",
+  "targets": [
+   "0x59033ed",
+   "0x5903477",
+   "0x59034f0",
+   "0x59035f0"
+  ]
+ },
+ "mutation": {
+  "base": [
+   "limit_sell_cross\t3\t101\t0\t0\t0\t-",
+   "self_trade\t3\t102\t4\t3\t1\tA:100"
+  ],
+  "mutated": [
+   "limit_sell_cross\t3\t101\t0\t0\t0\t-",
+   "self_trade\t3\t102\t4\t3\t1\tA:-"
+  ],
+  "patch": "0x59035e9..0x59035eb -> nop"
+ },
+ "push": {
+  "entry": "0x4dcc420",
+  "length": "0x59035ec",
+  "store": "0x59035e5",
+  "value": "0x4da66e0"
+ },
+ "result_words": {
+  "+0x18": "cap",
+  "+0x20": "ptr",
+  "+0x28": "head",
+  "+0x30": "len"
+ },
+ "rust": {
+  "mutations": {
+   "no oid kept in the map": "6 of 526 operations differ",
+   "oids kept newest first": "1 of 526 operations differ"
+  },
+  "tests": {
+   "edited_activation_cancel_maps_are_detected": "ok",
+   "edited_activation_vectors_are_detected": "ok",
+   "edited_modify_vectors_are_detected": "ok",
+   "edited_trigger_vectors_are_detected": "ok",
+   "edited_vectors_are_detected": "ok",
+   "rust_engine_matches_target_call_for_call": "ok",
+   "rust_modify_matches_target_call_for_call": "ok",
+   "rust_trigger_activation_matches_target_call_for_call": "ok",
+   "rust_trigger_modify_matches_target_call_for_call": "ok"
+  }
+ },
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vectors_sha256": "a0e230f7a9726cc5962b6427face6430b0f00585a134a0ff174e0b886930a5e3"
+}

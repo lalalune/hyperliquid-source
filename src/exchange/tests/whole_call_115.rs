@@ -44,6 +44,12 @@ const TRIGGER_VECTORS: &str = include_str!("data/modify_trigger_115.tsv");
 /// Activation of stored orders (0x58f1c20), a copy of
 /// `research/work-items/RE-006-i3915-trigger-activation/vectors.tsv`.
 const ACTIVATION_VECTORS: &str = include_str!("data/activate_trigger_115.tsv");
+/// The second field of each Ok activation result (+0x18..+0x38), decoded by
+/// `research/work-items/RE-006-i3915-activation-cancel-map/verify.py`: an
+/// L1Map ring {cap, ptr, head, len} of (owner, Vec<oid>), one row per
+/// `reply activate ok` line of `ACTIVATION_VECTORS`, keyed by scenario and
+/// operation index.
+const ACTIVATION_CANCEL_MAP: &str = include_str!("data/activate_cancel_map_115.tsv");
 const ASSET: PerpAsset = PerpAsset(0);
 const EPOCH_DAY: u32 = 0xf6401a;
 
@@ -550,12 +556,15 @@ impl Replay {
                 out
             }
             Ok(PerpActivation::Executed { closed, execution }) => {
-                // The length of the second Vec of the result (+0x28) is not
-                // modelled; `differences` masks it.
+                // Result +0x18 is the engine's per-owner map of makers it
+                // cancelled (self-trade, reduce-only) or removed for
+                // capacity: `MatchProgress::removals`. `differences` puts
+                // the decoded target map in place of the ring head.
                 let mut out = vec![format!(
-                    "reply activate ok {} {} ?",
+                    "reply activate ok {} {} {}",
                     execution.entry.pending.oid,
-                    execution.sweep.fills.len()
+                    execution.sweep.fills.len(),
+                    removal_map(&execution.sweep.progress.removals)
                 )];
                 out.extend(fill_lines(&execution));
                 out.push(stored_status(&closed));
@@ -868,10 +877,39 @@ impl Replay {
     }
 }
 
+/// `A:104,111 C:102`, or `-` for an empty map.
+fn removal_map(map: &std::collections::BTreeMap<Address, Vec<u64>>) -> String {
+    let rows: Vec<String> = map
+        .iter()
+        .map(|(who, oids)| {
+            let ids: Vec<String> = oids.iter().map(u64::to_string).collect();
+            format!("{}:{}", name(who), if ids.is_empty() { "-".into() } else { ids.join(",") })
+        })
+        .collect();
+    if rows.is_empty() { "-".into() } else { rows.join(" ") }
+}
+
 /// Run every scenario and return the operations whose lines differ.
 fn differences(vectors: &str) -> (usize, Vec<String>) {
+    differences_with(vectors, ACTIVATION_CANCEL_MAP)
+}
+
+/// As `differences`, with the decoded activation maps `maps` (header, then
+/// scenario, op, oid, cap, head, len, entries). A `reply activate ok` line
+/// whose oid and last field (the ring head) equal its decoded row is
+/// compared with the decoded entries in place of the head.
+fn differences_with(vectors: &str, maps: &str) -> (usize, Vec<String>) {
+    let maps: std::collections::HashMap<(String, usize), Vec<String>> = maps
+        .lines()
+        .skip(1)
+        .map(|l| {
+            let f: Vec<String> = l.split('\t').map(str::to_owned).collect();
+            ((f[0].clone(), f[1].parse().unwrap()), f)
+        })
+        .collect();
     let mut replay: Option<Replay> = None;
     let mut scenario = "";
+    let mut op = 0usize;
     let mut operations = 0;
     let mut failed = vec![];
     let mut lines = vectors.lines().peekable();
@@ -886,23 +924,23 @@ fn differences(vectors: &str) -> (usize, Vec<String>) {
                 }
                 replay = Some(next);
                 scenario = f[1];
+                op = 0;
                 continue;
             }
-            ">" => {}
+            ">" => op += 1,
             other => panic!("unexpected line {other}"),
         }
         let mut target: Vec<String> = vec![];
         while let Some(row) = lines.next_if(|l| !l.starts_with('>') && !l.starts_with("scenario")) {
-            // Mask the length of the second Vec of an activation result
-            // (+0x28): what it holds is not established.
-            target.push(match row.strip_prefix("reply activate ok ") {
-                Some(rest) => {
-                    let mut f: Vec<&str> = rest.split(' ').collect();
-                    *f.last_mut().unwrap() = "?";
-                    format!("reply activate ok {}", f.join(" "))
-                }
-                None => row.to_owned(),
+            // The last field of an Ok activation is the ring head of the
+            // map at result +0x18; replace it by the decoded entries.
+            let decoded = row.strip_prefix("reply activate ok ").and_then(|rest| {
+                let f: Vec<&str> = rest.split(' ').collect();
+                let m = maps.get(&(scenario.to_owned(), op - 1))?;
+                (f.len() == 3 && f[0] == m[2] && f[2] == m[4])
+                    .then(|| format!("reply activate ok {} {} {}", f[0], f[1], m[6]))
             });
+            target.push(decoded.unwrap_or_else(|| row.to_owned()));
         }
         let rust = replay.as_mut().unwrap().transact(&line[2..]);
         operations += 1;
@@ -1050,6 +1088,34 @@ fn edited_activation_vectors_are_detected() {
         let (_, failed) = differences(&(edited.join("\n") + "\n"));
         assert_eq!(failed.len(), 1, "{line}: {failed:?}");
     }
+}
+
+/// Each edit of a decoded activation map, and of the ring head it must
+/// agree with, makes exactly one operation differ.
+#[test]
+fn edited_activation_cancel_maps_are_detected() {
+    let rows = [
+        ("self_trade\t3\t102\t4\t3\t1\tA:100", "A:100", "A:101"),
+        ("self_trade\t3\t102\t4\t3\t1\tA:100", "A:100", "-"),
+        ("random_10\t18\t112\t4\t3\t1\tA:104,111", "A:104,111", "A:111,104"),
+        ("random_10\t18\t112\t4\t3\t1\tA:104,111", "A:104,111", "B:104,111"),
+        ("random_7\t6\t105\t4\t3\t1\tB:100", "\t3\t1\t", "\t0\t1\t"),
+    ];
+    for (line, from, to) in rows {
+        assert_eq!(ACTIVATION_CANCEL_MAP.lines().filter(|l| *l == line).count(), 1, "{line}");
+        let edited = ACTIVATION_CANCEL_MAP.replacen(line, &line.replacen(from, to, 1), 1);
+        let (_, failed) = differences_with(ACTIVATION_VECTORS, &edited);
+        assert_eq!(failed.len(), 1, "{line}: {failed:?}");
+    }
+    // An empty decoded map on an activation that cancelled nothing.
+    let line = ACTIVATION_CANCEL_MAP.lines().find(|l| l.ends_with("\t0\t0\t0\t-")).unwrap();
+    let edited = ACTIVATION_CANCEL_MAP.replacen(line, &line.replacen("\t-", "\tA:1", 1), 1);
+    assert_eq!(differences_with(ACTIVATION_VECTORS, &edited).1.len(), 1);
+    // The ring head printed by the target must agree with the decoded row.
+    let line = "reply activate ok 102 1 3";
+    assert_eq!(ACTIVATION_VECTORS.lines().filter(|l| *l == line).count(), 1);
+    let edited = ACTIVATION_VECTORS.replacen(line, "reply activate ok 102 1 0", 1);
+    assert_eq!(differences(&edited).1.len(), 1);
 }
 
 #[test]
