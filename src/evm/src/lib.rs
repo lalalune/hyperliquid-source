@@ -14,6 +14,7 @@ pub mod system_contracts;
 pub mod u256;
 pub mod archive;
 pub mod deposit_logs;
+pub mod deposit_filter;
 pub mod fork_state;
 pub mod gas;
 pub mod lt_hash;
