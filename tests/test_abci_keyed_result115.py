@@ -37,6 +37,30 @@ def flags_mul(a, factor):
     return mask if product >> 64 else product & mask
 
 
+class ExactLocationRowTest(unittest.TestCase):
+    def test_location_row_requires_exact_int_dimensions(self):
+        class FakeInt(int):
+            pass
+        data = bytearray(0x1000)
+        struct.pack_into('<QQII', data, 0, 0, 20, 460, 78)
+        data[0x100:0x100 + 20] = b'l1/src/abci/state.rs'
+        secs = [{'name': '.rodata', 'type': 1, 'size': 0x1000,
+                 'address': 0x1000, 'flags': 2, 'offset': 0}]
+        relocs = {0x1000: (8, 0, 0x1100, 0x200)}
+        row = packet.location_row(bytes(data), secs, relocs, loc=0x1000)
+        self.assertEqual(row[4:7], (20, 460, 78))
+        self.assertEqual(row[7], 'l1/src/abci/state.rs')
+        for kwargs in ({'expected_line': 460.0},
+                       {'expected_line': FakeInt(460)},
+                       {'expected_col': 78.0},
+                       {'expected_col': FakeInt(78)},
+                       {'loc': FakeInt(0x1000)},
+                       {'loc': 4096.0}):
+            with self.assertRaises(ValueError):
+                packet.location_row(bytes(data), secs, relocs,
+                                    **{'loc': 0x1000, **kwargs})
+
+
 class PacketControls(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
