@@ -380,5 +380,29 @@ class ExactIntCursorTest(unittest.TestCase):
         self.assertEqual(m.suffix_step(b'', 0, mask), ('accept', 0))
 
 
+class SuffixMaskAndThresholdExactTest(unittest.TestCase):
+    """suffix buf/mask and the synthetic decimal threshold are exact inputs."""
+
+    def test_suffix_rejects_aliased_buf_and_mask(self):
+        mask = 0x100002600
+        for buf, bad_mask in ((b'\x00', -1), (b'\t', 1.5), (b'\x00', True),
+                              ('\t', mask), ([9, 32], mask),
+                              (bytearray(b'\t'), mask), (b'\t', 1 << 64)):
+            with self.assertRaises(ValueError):
+                m.suffix_step(buf, 0, bad_mask)
+        self.assertEqual(m.suffix_step(b'!\r', 1, mask), ('accept', 2))
+        self.assertEqual(m.suffix_step(b'\t \nX ', 0, mask), ('reject', 3))
+
+    def test_synthetic_models_rejects_malformed_threshold(self):
+        good = {'quotient': 1844674407370955161, 'remainder': 5}
+        for bad in ({}, {'quotient': 1844674407370955161}, [1, 2], None,
+                    {'quotient': 1844674407370955161.0, 'remainder': 5},
+                    {'quotient': 1844674407370955161, 'remainder': True}):
+            with self.assertRaises(ValueError):
+                m.synthetic_models(0x100002600, b'height', bad)
+        models = m.synthetic_models(0x100002600, b'height', good)
+        self.assertEqual(len(models['single_suffix_byte']), 256)
+
+
 if __name__ == '__main__':
     unittest.main()

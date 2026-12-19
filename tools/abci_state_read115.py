@@ -858,6 +858,8 @@ def selected_unwind_witnesses(unwind, pins=LSDA_WITNESSES):
 
 def suffix_step(buf, cursor, mask):
     """Synthetic model of the checked suffix branch for a valid span only."""
+    if type(buf) is not bytes or type(mask) is not int or not 0 <= mask <= MASK64:
+        raise ValueError('invalid synthetic suffix input')
     if type(cursor) is not int or not 0 <= cursor <= len(buf):
         raise ValueError('invalid synthetic cursor')
     while cursor < len(buf):
@@ -931,6 +933,9 @@ def synthetic_models(mask, field, threshold):
         for child_ok in (False, True):
             sequences.append({'count': count, 'child_ok': child_ok,
                               'decision': binary_sequence_choice(count, child_ok)})
+    if type(threshold) is not dict or type(threshold.get('quotient')) is not int \
+            or type(threshold.get('remainder')) is not int:
+        raise ValueError('invalid synthetic decimal threshold')
     quotient, remainder = threshold['quotient'], threshold['remainder']
     decimal = []
     for acc, digit in ((0, 0), (0, 9), (quotient - 1, 9), (quotient, 4),
