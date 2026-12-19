@@ -1,0 +1,100 @@
+{
+ "bodies_digest": "3c6181e4ef4c627d1b13c3da6dfe91e0824ec98c8e50c5d3fc3c4914df6add3f",
+ "entry": "0x555d440",
+ "fill_event_tail_exceptions": [
+  [
+   "fill_event_tail",
+   "0000000000000000000000000000000000000000000000000000010000000000f4010000"
+  ]
+ ],
+ "function_digest": "fcd7b59dfb3724ed7f72391ecf5ddd076a3f130abead8e7ecb21cf97d90dd500",
+ "functions": 286,
+ "instructions": 3119390,
+ "main": [
+  {
+   "at": "0x555d440",
+   "sha256": "6fe4a6a050134474658b8ae6513f7548046e55e9bb53495960770c96d0059fca",
+   "size": 7297
+  },
+  {
+   "at": "0x58f9900",
+   "sha256": "e7d6360045afd95d86ae07147e51f90d111efb81dac3e91e1e8ce25a49acceb6",
+   "size": 1672
+  }
+ ],
+ "modify_calls": 238,
+ "modify_replies": {
+  "0x1a2": 42,
+  "0x3b": 129,
+  "0x3c": 20,
+  "0x3d 1": 12,
+  "0x3d 3": 1,
+  "0x3d 5": 4,
+  "0x3d 6": 5,
+  "0x3d 8": 21,
+  "0x63": 2,
+  "0x85": 1,
+  "0xc8": 1
+ },
+ "mutations": {
+  "named": [
+   {
+    "at": "0x555d682",
+    "scenario": "replace",
+    "why": "lookup tag 3 (refused) selects the error exit"
+   },
+   {
+    "at": "0x555dcc2",
+    "scenario": "always",
+    "why": "lookup tag 2 (no old order) skips the removal"
+   },
+   {
+    "at": "0x555e02f",
+    "scenario": "alo_cross",
+    "why": "placement word 0x1a2 selects success; else the failed-placement arm"
+   },
+   {
+    "at": "0x555e23e",
+    "scenario": "alo_cross",
+    "why": "placement status 0xc8 becomes 0x3d"
+   }
+  ],
+  "swept": {
+   "0x555d440": {
+    "differs": 5,
+    "jumps": 20,
+    "stops": 14,
+    "unchanged": [
+     "0x555e07e"
+    ]
+   },
+   "0x58f9900": {
+    "differs": 13,
+    "jumps": 25,
+    "stops": 4,
+    "unchanged": [
+     "0x58f9aaa",
+     "0x58f9abc",
+     "0x58f9b02",
+     "0x58f9b82",
+     "0x58f9d89",
+     "0x58f9d96",
+     "0x58f9dd8",
+     "0x58f9e66"
+    ]
+   }
+  }
+ },
+ "operations": 537,
+ "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "stubs": {
+  "alloc": 2935,
+  "free": 785,
+  "getrandom": 38,
+  "memcmp": 1310,
+  "memcpy": 7544,
+  "memset": 338,
+  "realloc": 170
+ },
+ "vectors": "fae4316e890d079a558b256ea21be74b3a58043e4e1b857fb8c6ce2f480e9923"
+}
