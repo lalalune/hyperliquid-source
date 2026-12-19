@@ -10,7 +10,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 from mutex_wrappers_115 import (  # noqa: E402
-    ACCEPTED_RESULTS, ERROR_FORMAT, lock, lock_via_stub, unlock,
+    ACCEPTED_RESULTS, ERROR_FORMAT, lock, lock_via_stub, run_wrapper,
+    unlock,
 )
 
 CHECKS = []
@@ -82,6 +83,43 @@ def main():
         except ValueError:
             check("bool result %r refused" % (bad_result,), True)
     check("nonzero pointer spelling ok", lock(0x1000, 0) == ("ok", []))
+
+    # An int subclass must not invent the pointer value through an
+    # __and__ override: the real qword decides null vs non-null.
+    class _Invented(int):
+        def __new__(cls, real, invented):
+            obj = int.__new__(cls, real)
+            obj.invented = invented
+            return obj
+        def __and__(self, mask):
+            return self.invented
+    check("int-subclass nonzero mutex ok",
+          lock(_Invented(0x1000, 0), 0) == ("ok", []))
+    for bad_mutex in (_Invented(0, 1), _Invented(1 << 64, 1)):
+        try:
+            lock(bad_mutex, 0)
+            check("int-subclass null mutex refused", False)
+        except ValueError:
+            check("int-subclass null mutex refused", True)
+
+    # An unhashable op refuses as unknown instead of crashing
+    # the membership test, and a non-text error spelling
+    # refuses on the fatal arm instead of rendering its repr
+    # into the report; the accepted arm never reads it.
+    for bad_op in (["lock"], {"op": "lock"}, b"lock"):
+        try:
+            run_wrapper(bad_op, "m", 0)
+            check("unknown op %r refused" % (bad_op,), False)
+        except ValueError:
+            check("unknown op %r refused" % (bad_op,), True)
+    for bad_text in (b"oops", 123, None):
+        try:
+            lock("m", 1, bad_text)
+            check("non-text error %r refused" % (bad_text,), False)
+        except ValueError:
+            check("non-text error %r refused" % (bad_text,), True)
+    check("accepted arm ignores error text",
+          lock("m", 0, b"oops") == ("ok", []))
 
     print("ALL MODEL TESTS PASSED (%d checks)" % len(CHECKS))
 
