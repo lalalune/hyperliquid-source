@@ -1,0 +1,63 @@
+$ python3 -B research/work-items/RE-004-i3913-quote-residual-paths/verify.py
+0x3c15ba0 0x3c16675 2773 b0275edf64f53abdc324ad8c4fba79154245c891fa45fe3e9ea09b06ec48dab7
+0x3c154d0 0x3c15802 818 c9cc27b677740202b19fab5902b0547ce9870cd467ab9f7fc2c6d4eb32bc5037
+0x3c17390 0x3c17590 512 8be743ee86ee3da2fbad319bdb8bdf8c6a13a6243b528887528a0b8d195bd016
+0x3c15810 0x3c15b93 899 789eef1b6f86c1a111bd7604f9e2e307831c45813b772c66ea75c7120ebe91d7
+0x4561f70 0x4561fd6 102 8eee1c8e0290bb58ad98d136ddf7838edc84ba0a8ee6f9ea5d0f34d2f8a5466e
+location 0x6476588 l1/src/qtys/mod.rs 847 1
+location 0x64765d0 l1/src/qtys/mod.rs 833 1
+location 0x64935f8 l1/src/qtys/impl_ntl.rs 70 1
+call site 0x3c15ba0..0x3c160ae pad 0x0
+call site 0x3c160ae..0x3c160cb pad 0x3c16642
+call site 0x3c160cb..0x3c162d7 pad 0x0
+call site 0x3c162d7..0x3c16368 pad 0x3c16642
+call site 0x3c1659a..0x3c165a9 pad 0x3c16640
+call site 0x3c165a9..0x3c16675 pad 0x0
+0x3c15f86 unreachable: product <= 1.701412e+33, no xmm0 writer in 0x3c15dfd..0x3c15f56
+8 share cases equal their empty-list twins
+0x3c15ba0: 508/593 by the prior corpora, 579/593 with this corpus; 71 of the 85 prior gaps reached
+unvisited: 0x3c15f86 (finite product) and the 13 landing-pad instructions 0x3c16640 .. 0x3c16670
+0x3c154d0 182 of 205 helper instructions (union)
+0x3c17390 112 of 133 helper instructions (union)
+0x3c15810 207 of 231 helper instructions (union)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 41 cases 34 returns 7 diverging 22686 steps
+cd4cda7fbd002d3b3de3a46ff85f365752d62915a489485f1a517812169a82f0 residual.tsv
+detected 0x3c15cfc on case 0
+detected 0x3c16190 on case 7
+detected 0x3c15d0a on case 4
+detected 0x3c15fc7 on case 12
+detected 0x3c15fe4 on case 6
+detected 0x3c165c3 on case 28
+detected 0x3c16606 on case 34
+detected 0x3c15de6 on case 0
+detected 0x3c1626d on case 23
+detected 0x3c1653a on case 26
+detected 0x3c16462 on case 31
+11 of 11 instruction mutations detected
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.toml --lib quote_
+running 3 tests
+test fees::quote_tests::quote_residual_paths_match_the_interpreted_target ... ok
+test fees::quote_tests::netting_fee_records_match_the_interpreted_builder_path ... ok
+test fees::quote_tests::netting_fee_records_match_the_interpreted_no_builder_path ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.02s
+
+$ Rust mutants (each applied alone, then restored; panics point at the pre-rustfmt line)
+== mutant tag-0 path reads the scale word
+thread 'fees::quote_tests::quote_residual_paths_match_the_interpreted_target' (4019627) panicked at src/fees/quote_tests.rs:284:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.00s
+== mutant residual wraps
+thread 'fees::quote_tests::quote_residual_paths_match_the_interpreted_target' (4020655) panicked at src/fees/quote_tests.rs:284:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.00s
+== mutant debit wraps
+thread 'fees::quote_tests::quote_residual_paths_match_the_interpreted_target' (4021217) panicked at src/fees/quote_tests.rs:284:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.00s
+== mutant builder reward not clamped at i64::MAX
+thread 'fees::quote_tests::quote_residual_paths_match_the_interpreted_target' (4022134) panicked at src/fees/quote_tests.rs:284:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.00s
+== unmodified
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.00s
+
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+capstone 5.0.7

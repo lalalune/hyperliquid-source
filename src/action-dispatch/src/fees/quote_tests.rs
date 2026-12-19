@@ -176,3 +176,151 @@ fn netting_fee_records_match_the_interpreted_builder_path() {
     }
     assert_eq!(count, 768);
 }
+
+/// RE-004-i3913-quote-residual-paths: the paths of 0x3c15ba0 the two corpora
+/// above do not reach (absent scale option, nonempty shares, clamps, saturation).
+#[test]
+fn quote_residual_paths_match_the_interpreted_target() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../research/work-items/RE-004-i3913-quote-residual-paths/residual.tsv"
+    );
+    let input = std::fs::read_to_string(path).unwrap();
+    let (mut returns, mut stops, mut reports) = (0, 0, 0);
+    for (case, text) in input.lines().enumerate() {
+        let row = text.split('\t').collect::<Vec<_>>();
+        if row[25] == "stop" {
+            // Diverging cases: a negative notional fails the conversion, and a
+            // share clone that cannot be allocated. The Rust quote takes u64.
+            assert_eq!(row.len(), 30, "case {case}");
+            let negative = row[2].starts_with('-');
+            assert_eq!(row[26] == "unwrap_failed", negative, "case {case}");
+            stops += 1;
+            continue;
+        }
+        assert_eq!(row.len(), 36, "case {case}");
+        let n = |i: usize| row[i].parse::<u64>().unwrap();
+        let f = |i: usize| row[i].parse::<f64>().unwrap();
+        let user = [n(0) as u8; 20];
+        let other = [n(1) as u8; 20];
+        let builder_address = [8; 20];
+        let mut overrides = crate::sub_accounts::SubAccounts::default();
+        overrides.default_rates = [f(7), f(8), 0., 0.];
+        if n(6) != 0 {
+            let data = [0., 0., 0., 0., f(9), f(10), 0., 0.];
+            overrides.settings.insert(
+                user,
+                AccountSettings {
+                    rates: [f(7), f(8), 0., 0., f(11)],
+                    factor: f(13),
+                    extra: (n(6) == 2).then_some((NonZeroU32::new(1).unwrap(), data)),
+                },
+            );
+        }
+        for (address, level) in [(other, f(12)), (builder_address, f(20))] {
+            if address != user {
+                overrides.settings.insert(
+                    address,
+                    AccountSettings {
+                        rates: [0., 0., 0., 0., level],
+                        ..Default::default()
+                    },
+                );
+            }
+        }
+        let mut volumes = BTreeMap::from([(0, n(3))]);
+        if n(3) == u64::MAX {
+            volumes.insert(1, 1);
+        }
+        let quotes = Quotes {
+            parameters: &Parameters {
+                discounts: vec![[0.5, 0.125], [1., 0.25], [2., 0.375]],
+                referral_discount: f(14),
+                referrer_keep: f(15),
+                ..Default::default()
+            },
+            accounts: &overrides,
+            mode: n(5) as u8,
+            volumes: &BTreeMap::from([(user, volumes)]),
+            referred: &BTreeMap::from([(
+                user,
+                crate::set_referrer::User {
+                    referrer: (n(1) != 0).then_some(other),
+                },
+            )]),
+        };
+        let shares = (0..n(22))
+            .map(|i| action_wire::user::orders::BuilderShare {
+                builder: [0x20 + i as u8; 20],
+                share: 1000 + i,
+            })
+            .collect::<Vec<_>>();
+        let builder = action_wire::user::orders::Builder {
+            builder: builder_address,
+            fee: n(19),
+            shares: shares.clone(),
+        };
+        // An absent scale option (input +0 = 0) reads neither the scale word
+        // nor anything but the reduced byte, which a zero multiplier models.
+        let multiplier = if n(21) == 0 { 0. } else { f(16) };
+        let (actual, builder_amount) = quotes.quote_with_builder(
+            user,
+            n(2),
+            n(4) == 1,
+            Market::Perp(Scale {
+                multiplier,
+                reduced: n(17) == 1,
+            }),
+            (n(18) != 0).then_some(&builder),
+        );
+        let expected = Fees {
+            debit: n(25),
+            rebate: n(26),
+            trial: n(27),
+            distribution: [row[28].parse().unwrap(), row[29].parse().unwrap()],
+            referral: (n(30) != 0).then_some((other, n(31))),
+        };
+        let expected_builder = (n(32) != 0).then(|| n(33));
+        assert_eq!(actual, expected, "case {case}, {text}");
+        assert_eq!(
+            builder_amount, expected_builder,
+            "builder case {case}, {text}"
+        );
+        // The target clones the share list byte for byte and the quote reads no
+        // share; the Rust builder is borrowed and left unchanged.
+        if n(18) != 0 {
+            assert_eq!(row[34], "1", "case {case}");
+            assert_eq!(builder.shares, shares);
+        }
+        // Overflow reports. 0x3c165df (qtys/mod.rs:833) fires when the debit
+        // carries out of u64 and saturates. 0x3c165a3 (qtys/impl_ntl.rs:70)
+        // fires when the residual subtraction overflows; without a builder the
+        // remaining fee is recoverable from the outputs, so check it exactly.
+        let mut expected_reports = Vec::new();
+        if n(18) != 0 && actual.debit == u64::MAX {
+            expected_reports.push("0:64765d0");
+        }
+        if n(18) == 0 {
+            let fee = if actual.rebate != 0 {
+                (actual.rebate as i128).wrapping_neg()
+            } else {
+                i128::from(actual.debit - actual.trial)
+            };
+            let referral = actual.referral.map_or(0, |(_, amount)| i128::from(amount));
+            let remaining = i64::try_from(fee - referral).unwrap();
+            if remaining.checked_sub(actual.distribution[0]).is_none() {
+                expected_reports.push("0:64935f8");
+            }
+        }
+        let recorded = if row[35] == "-" {
+            vec![]
+        } else {
+            row[35].split(',').collect()
+        };
+        assert_eq!(recorded, expected_reports, "reports case {case}, {text}");
+        reports += recorded.len();
+        returns += 1;
+    }
+    assert_eq!((returns, stops), (34, 7));
+    assert_eq!(reports, 6);
+}
