@@ -260,5 +260,53 @@ class Generation(unittest.TestCase):
             tool.DIV = 1
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Buf(bytearray):
+            pass
+        with self.assertRaises(tool.ToolError):
+            tool.fail('x')
+        self.assertEqual(tool.Lcg(7).below(10), tool.Lcg(7).below(10))
+        self.assertEqual(tool.Lcg(7).pick((5,)), 5)
+        self.assertIsInstance(tool.seed_of('body'), int)
+        self.assertIsNotNone(tool.region(tool.REGIONS[0][1]))
+        self.assertEqual(tool.tsv(('a', 'b'), ['1\t2']), 'a\tb\n1\t2\n')
+        self.assertEqual(tool.sip13(1, 2, 3), tool.sip13(1, 2, 3))
+        self.assertEqual(len(tool.gen_u64_keys(tool.Lcg(3), 3)), 3)
+        self.assertEqual(tool.tree_keys_of(('leaf', [1, 2])), [1, 2])
+        for fn, args in ((tool.fail, (Text('x'),)),
+                         (tool.Lcg, (Va(7),)),
+                         (tool.Lcg, (True,)),
+                         (tool.Lcg(7).below, (Va(10),)),
+                         (tool.Lcg(7).pick, (Got((5,)),)),
+                         (tool.seed_of, (Text('body'),)),
+                         (tool.region, (Va(tool.REGIONS[0][1]),)),
+                         (tool.region, (True,)),
+                         (tool.tsv, (Got(('a',)), ['1'])),
+                         (tool.tsv, (('a',), Keys(['1']))),
+                         (tool.sip13, (Va(1), 2, 3)),
+                         (tool.sip13, (1, True, 3)),
+                         (tool.sip13, (1, 2, Va(3))),
+                         (tool.gen_u64_keys, (tool.Lcg(3), Va(3))),
+                         (tool.gen_u64_keys, (tool.Lcg(3), True)),
+                         (tool.tree_keys_of, (Got(('leaf', [1, 2])),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()

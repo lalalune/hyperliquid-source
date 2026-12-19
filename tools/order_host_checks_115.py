@@ -61,11 +61,15 @@ class ToolError(Exception):
 
 
 def fail(message):
+    if type(message) is not str:
+        raise ValueError('fail requires exact str message')
     raise ToolError(message)
 
 
 class Lcg:
     def __init__(self, seed):
+        if type(seed) is not int:
+            raise ValueError('Lcg requires exact int seed')
         self.s = seed & U64
 
     def next(self):
@@ -73,9 +77,13 @@ class Lcg:
         return self.s >> 24
 
     def below(self, n):
+        if type(n) is not int:
+            raise ValueError('below requires exact int bound')
         return self.next() % n
 
     def pick(self, items):
+        if type(items) not in (tuple, list):
+            raise ValueError('pick requires exact tuple/list items')
         return items[self.below(len(items))]
 
     def word(self):
@@ -269,6 +277,8 @@ def lea_target_at(image, va):
 # ---------------------------------------------------------------- SipHash-1-3 and hashbrown models
 
 def sip13(k0, k1, word):
+    if type(k0) is not int or type(k1) is not int or type(word) is not int:
+        raise ValueError('sip13 requires exact int keys/word')
     """Rust DefaultHasher (SipHash-1-3) of one u64 write: 8 message bytes then the length block."""
     def rol(v, n):
         return ((v << n) | (v >> (64 - n))) & U64
@@ -374,6 +384,8 @@ LAYOUT = {"set": Box(len=0x62, edge=0x68, val=None, vsz=0), "u8": Box(len=0x62, 
 
 
 def gen_u64_keys(rng, n):
+    if type(n) is not int:
+        raise ValueError('gen_u64_keys requires exact int n')
     mode = rng.below(3)
     seen = set()
     while len(seen) < n:
@@ -412,6 +424,8 @@ def build_tree(rng, pairs, height):
 
 
 def tree_keys_of(plan):
+    if type(plan) is not tuple:
+        raise ValueError('tree_keys_of requires exact tuple plan')
     if plan[0] == "leaf":
         return list(plan[1])
     out = []
@@ -891,6 +905,8 @@ FLAWS = {"sip_hash": ("key1",), "probe_a24": ("slot_off",), "probe_b160": ("slot
 
 
 def seed_of(body):
+    if type(body) is not str:
+        raise ValueError('seed_of requires exact str body')
     return int.from_bytes(hashlib.sha256(body.encode()).digest()[:8], "little")
 
 
@@ -916,6 +932,8 @@ REGIONS = (("ctx", CTX, 0x1000), ("out", OUT, 0x100), ("key", KEYP, 0x40), ("map
 
 
 def region(addr):
+    if type(addr) is not int:
+        raise ValueError('region requires exact int addr')
     for name, base, size in REGIONS:
         if base <= addr < base + size:
             off = addr - base
@@ -1068,6 +1086,8 @@ def slot_rows(image):
 
 
 def tsv(header, rows):
+    if type(header) is not tuple or type(rows) is not list:
+        raise ValueError('tsv requires exact header/rows')
     return "\t".join(header) + "\n" + "".join(row + "\n" for row in rows)
 
 
