@@ -219,6 +219,27 @@ def test_inexact_shapes_refuse():
         else:
             raise AssertionError("inexact shape accepted")
 
+
+def test_exact_documented_key_sets():
+    # Extra keys beside the documented outer/member/node shapes
+    # refuse; an unvisited next node stays unread.
+    for bad in (lambda: head_value(
+                    {"member788": {"head6b0": None}, "extra": 1}),
+                lambda: head_value(
+                    {"member788": {"head6b0": None, "extra": 1}}),
+                lambda: run_getter(
+                    outer(dict(node(SENT + 1, 7), extra=1)),
+                    0x70, [None])):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("extra key accepted")
+    winner = node(SENT + 1, 7, {"extra": 1})
+    assert run(winner) == (1, 7)
+
+
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
