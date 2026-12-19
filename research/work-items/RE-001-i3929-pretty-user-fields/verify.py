@@ -200,6 +200,29 @@ for key, parent, site, offset, s, expected in [
 print("registered", len(records), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
       sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+# ThinLTO may give both imported panic constants a different module ID.
+# Keep the original artifact, including its ordinals and sharing pattern.
+pinned = evidence.read_bytes()
+check(sha(pinned) == "c7aafba65d09e023109ced4c32b7fd0f286859c7af78681c2e05070b96666c40", evidence)
+def module_id(rows):
+    ids = set()
+    for row in rows:
+        for slot, ordinal in ((4, 9), (5, 11)):
+            symbol = row["relocations"][slot]["symbol"]
+            match = re.fullmatch(r"anon\.([0-9a-f]{32})\.(\d+)", symbol)
+            check(match and match[2] == str(ordinal), symbol)
+            ids.add(match[1])
+    check(len(ids) == 1, ids)
+    return ids.pop()
+
+
+old_id = module_id(json.loads(pinned)["records"])
+new_id = module_id(records)
+for row in records:
+    for slot in (4, 5):
+        field = row["relocations"][slot]
+        field["symbol"] = field["symbol"].replace(new_id, old_id)
+check(encode(dict(target_sha256=sha(elf), records=records)) == pinned, evidence)
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
          shard: encode(dict(schema_version=1, windows=selected))}
 db = json.loads(index.read_bytes())
