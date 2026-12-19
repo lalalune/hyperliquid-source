@@ -18,8 +18,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::block_rules::{BlockJustification, BlockProposerProvider, ConsensusBlock};
 use crate::nested_certificate::Certificate;
 use crate::round_progression::{
-    Address, AdvanceRoundReport, PACKED_UNIX_EPOCH, PackedDateTime, ProposerProvider, RoundState,
-    advance_round, packed_add_subsecond, packed_duration_since,
+    Address, AdvanceRoundReport, OutboundMessageKind, PACKED_UNIX_EPOCH, PackedDateTime,
+    ProposerProvider, RoundState, advance_round, packed_add_subsecond, packed_duration_since,
 };
 
 /// Maximum cumulative tx-batch bytes per block enforced at `0x2e082e3` (`cmp rbp, 0x4c4b40`).
@@ -955,6 +955,10 @@ impl HotStuffVoteState {
             0
         };
         round_state.min_vote_time = packed_add_subsecond(round_state.clock, pacing as u32);
+        // 0x2e086c7 calls the queue push 0x2e223f0: the vote message (tag
+        // 0x8000000000000001) joins the outbound queue at state+0x3c0 behind any timeout
+        // messages (RE-008-node115-consensus-multistep-trace, trace D).
+        round_state.outbound.push(OutboundMessageKind::Vote);
 
         TryVoteOutcome::VoteEmitted {
             block_round: block.block_round,
