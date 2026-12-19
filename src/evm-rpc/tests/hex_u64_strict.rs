@@ -38,6 +38,7 @@ fn parse_hex_u64_rejects_leading_plus_sign() {
             gas_used: 21_000,
             blob_gas_price: None,
             cumulative_gas_used: 21_000,
+            tx_type: 0,
             logs: vec![],
         },
     );

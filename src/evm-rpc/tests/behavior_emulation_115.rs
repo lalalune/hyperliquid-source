@@ -317,6 +317,7 @@ fn all_29_registered_methods_dispatch_end_to_end() {
             gas_used: 21_000,
             blob_gas_price: None,
             status: 1,
+            tx_type: 0,
             logs: vec![RpcLog {
                 address: addr,
                 topics: vec![[0xaa; 32]],

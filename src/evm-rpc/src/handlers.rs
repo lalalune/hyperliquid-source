@@ -21,7 +21,7 @@ mod storage_named;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt::Write as _;
 
-use evm::{EvmStateAdapter, BIG_BLOCK_GAS_LIMIT, SMALL_BLOCK_GAS_LIMIT};
+use evm::{keccak256, EvmStateAdapter, BIG_BLOCK_GAS_LIMIT, SMALL_BLOCK_GAS_LIMIT};
 use global_constants::ChainName;
 use node115_block_number_text::{parse_number_text, NumberSelector};
 use node115_raw_response_translation::{encode_selected, select::SelectionError, Data, Finished};
@@ -281,6 +281,9 @@ pub struct RpcReceipt {
     pub blob_gas_price: Option<u128>,
     pub cumulative_gas_used: u64,
     pub logs: Vec<RpcLog>,
+    /// Receipt type byte (`+0x21` of the 40-byte row), written first as `type`
+    /// (RE-011-i3922-receipt-logs: `0x0` legacy, `0x2` EIP-1559).
+    pub tx_type: u8,
 }
 
 /// Resolved block selector for backend queries.
@@ -811,7 +814,7 @@ impl EvmRpcServer {
             "eth_getTransactionReceipt" => {
                 let hash = parse_hash32_param(params.first())?;
                 Ok(match self.backend.receipts.get(&hash) {
-                    Some(r) => self.backend.receipt_reply(r)?,
+                    Some(r) => self.backend.receipt_reply(r)?.unwrap_or_else(|| "null".to_string()),
                     None => "null".to_string(),
                 })
             }
@@ -823,16 +826,13 @@ impl EvmRpcServer {
                 let Some(blk) = self.backend.blocks_by_number.get(&num) else {
                     return Ok("null".to_string());
                 };
-                let mut out = String::from("[");
+                let mut replies = Vec::new();
                 for h in &blk.tx_hashes {
                     if let Some(r) = self.backend.receipts.get(h) {
-                        if out.len() > 1 {
-                            out.push(',');
-                        }
-                        out.push_str(&self.backend.receipt_reply(r)?);
+                        replies.extend(self.backend.receipt_reply(r)?);
                     }
                 }
-                out.push(']');
+                let out = format!("[{}]", replies.join(","));
                 Ok(out)
             }
             "eth_getSystemTxsByBlockNumber" => {
@@ -1365,12 +1365,18 @@ impl InMemoryEvmRpcBackend {
     /// (RE-011-i3922-receipt-logs): with the receipt's block stored, `gasUsed` is the
     /// cumulative gas minus the prior row's, clamped at zero (`sub`/`cmovae` at `0x171f9b2`),
     /// and the logs come from [`receipt_rpc_logs`] with the block timestamp and the first log
-    /// index of [`receipt_prefix`]. Without the block the stored receipt is written as is.
+    /// index of [`receipt_prefix`]. Without the block the stored logs and `gasUsed` are written.
+    /// `from`, `to`, `contractAddress` and `effectiveGasPrice` come from the stored transaction;
+    /// without it the receipt is absent (`None`), as #115 assembles a receipt only from its
+    /// transaction (assumption for this store: the archive keeps both).
     /// Assumption: the log-count overflow (a panic in #115) replies `Internal error`.
-    pub fn receipt_reply(&self, r: &RpcReceipt) -> Result<String, RpcError> {
+    pub fn receipt_reply(&self, r: &RpcReceipt) -> Result<Option<String>, RpcError> {
+        let Some(tx) = self.transactions.get(&r.tx_hash) else {
+            return Ok(None);
+        };
         let Some(block) = self.blocks_by_number.get(&r.block_number).filter(|b| b.hash == r.block_hash)
         else {
-            return Ok(format_receipt_json(r, &r.logs, r.gas_used));
+            return Ok(Some(format_receipt_json(r, &r.logs, r.gas_used, tx)));
         };
         let rows: Vec<(u64, u64)> = block
             .tx_hashes
@@ -1381,11 +1387,56 @@ impl InMemoryEvmRpcBackend {
         let (prior_cumulative, first_log_index) = receipt_prefix(r.tx_index, &rows)
             .ok_or_else(|| RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR))?;
         let logs = receipt_rpc_logs(r, block.timestamp, first_log_index);
-        Ok(format_receipt_json(r, &logs, r.cumulative_gas_used.saturating_sub(prior_cumulative)))
+        Ok(Some(format_receipt_json(r, &logs, r.cumulative_gas_used.saturating_sub(prior_cumulative), tx)))
     }
 }
 
-fn format_receipt_json(r: &RpcReceipt, logs: &[RpcLog], gas_used: u64) -> String {
+/// The 2048-bit logs bloom the #115 builder accrues over a receipt's logs (`0x16c2f64`, the
+/// accrual `0x144f630` per log: the address, then each topic): three 11-bit indexes from the
+/// first six bytes of each keccak-256, bit `i` set in byte `255 - i / 8` (RE-011-i3922-receipt-logs).
+pub fn logs_bloom(logs: &[RpcLog]) -> [u8; 256] {
+    let mut bloom = [0u8; 256];
+    for log in logs {
+        for item in std::iter::once(&log.address[..]).chain(log.topics.iter().map(|t| &t[..])) {
+            let hash = keccak256(item);
+            for i in [0, 2, 4] {
+                let bit = (usize::from(hash[i]) << 8 | usize::from(hash[i + 1])) & 0x7ff;
+                bloom[255 - bit / 8] |= 1 << (bit % 8);
+            }
+        }
+    }
+    bloom
+}
+
+/// `contractAddress` of a creation (`to` absent): the last 20 bytes of keccak-256 over the RLP
+/// list `[sender, nonce]`, which the #115 builder encodes at `0x16c2b78..0x16c2d3b`.
+pub fn create_address(sender: &[u8; 20], nonce: u64) -> [u8; 20] {
+    let be = nonce.to_be_bytes();
+    let digits = &be[be.iter().take_while(|b| **b == 0).count()..];
+    let mut nonce_rlp = Vec::with_capacity(9);
+    match digits {
+        [] => nonce_rlp.push(0x80),
+        [b] if *b < 0x80 => nonce_rlp.push(*b),
+        _ => {
+            nonce_rlp.push(0x80 + digits.len() as u8);
+            nonce_rlp.extend_from_slice(digits);
+        }
+    }
+    let mut item = vec![0xc0 + (21 + nonce_rlp.len()) as u8, 0x94];
+    item.extend_from_slice(sender);
+    item.extend_from_slice(&nonce_rlp);
+    keccak256(&item)[12..].try_into().expect("20 bytes")
+}
+
+/// One receipt as the #115 writer `0x299db20` emits it for the transaction types interpreted in
+/// RE-011-i3922-receipt-logs: `type` first, the inner receipt (`0x298a370`: `status`,
+/// `cumulativeGasUsed`, `logs`, `logsBloom`), then `transactionHash`, `transactionIndex`,
+/// `blockHash`, `blockNumber`, `gasUsed`, `effectiveGasPrice`, `blobGasPrice` when present,
+/// `from`, `to` (`null` for a creation) and `contractAddress` (`null` unless a creation).
+/// `effectiveGasPrice` is the stored transaction price: for legacy transactions #115 writes the
+/// gas price; the EIP-1559 rule (`min(max_fee, base_fee + tip)`) needs fee fields this store
+/// does not keep (assumption: the stored price is already effective). `blobGasUsed` is not stored.
+fn format_receipt_json(r: &RpcReceipt, logs: &[RpcLog], gas_used: u64, tx: &RpcTransaction) -> String {
     let mut logs_json = String::from("[");
     for (i, log) in logs.iter().enumerate() {
         if i != 0 {
@@ -1399,17 +1450,27 @@ fn format_receipt_json(r: &RpcReceipt, logs: &[RpcLog], gas_used: u64) -> String
         .blob_gas_price
         .map(|price| format!(r#","blobGasPrice":"{price:#x}""#))
         .unwrap_or_default();
+    let bloom = logs_bloom(logs);
+    let to = tx.to.map(|a| json_quote(&encode_0x_bytes(&a))).unwrap_or_else(|| "null".to_owned());
+    let contract = match tx.to {
+        None => json_quote(&encode_0x_bytes(&create_address(&tx.from, tx.nonce))),
+        Some(_) => "null".to_owned(),
+    };
     // #115 0x299dcf7 serializes the inner receipt before transaction metadata.
     format!(
-        r#"{{"status":"{:#x}","cumulativeGasUsed":"{:#x}","logs":{},"transactionHash":"{}","transactionIndex":"{:#x}","blockHash":"{}","blockNumber":"{:#x}","gasUsed":"{:#x}"{blob_price}}}"#,
+        r#"{{"type":"{:#x}","status":"{:#x}","cumulativeGasUsed":"{:#x}","logs":{},"logsBloom":"{}","transactionHash":"{}","transactionIndex":"{:#x}","blockHash":"{}","blockNumber":"{:#x}","gasUsed":"{:#x}","effectiveGasPrice":"{:#x}"{blob_price},"from":"{}","to":{to},"contractAddress":{contract}}}"#,
+        r.tx_type,
         r.status,
         r.cumulative_gas_used,
         logs_json,
+        encode_0x_bytes(&bloom),
         encode_0x_bytes(&r.tx_hash),
         r.tx_index,
         encode_0x_bytes(&r.block_hash),
         r.block_number,
         gas_used,
+        tx.gas_price,
+        encode_0x_bytes(&tx.from),
     )
 }
 

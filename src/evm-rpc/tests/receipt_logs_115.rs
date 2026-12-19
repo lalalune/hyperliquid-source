@@ -1,9 +1,10 @@
 //! Replays the interpreted #115 receipt vectors
 //! (`research/work-items/RE-011-i3922-receipt-logs/receipt_vectors.jsonl`: receipt assembler
 //! `0x171f7e0`, builder `0x16c1830`, receipt log map `0x17177d0`, receipt writer `0x299db20`).
-//! Each receipt's `logs` member and `gasUsed` must equal the #115 output byte for byte, first
-//! through `receipt_prefix` / `receipt_rpc_logs` and then, where the block is small enough to
-//! store, through `eth_getTransactionReceipt` and `eth_getBlockReceipts`.
+//! Each receipt's `logs` member and `gasUsed` must equal the #115 output byte for byte through
+//! `receipt_prefix` / `receipt_rpc_logs`; where the block is small enough to store, the whole
+//! `eth_getTransactionReceipt` and `eth_getBlockReceipts` replies must equal it (for EIP-1559
+//! rows `effectiveGasPrice` is supplied, every other key is derived).
 
 use evm_rpc::{
     format_log_json, parse_json, receipt_prefix, receipt_rpc_logs, EvmRpcServer, ExpensiveCallLimiter,
@@ -76,6 +77,12 @@ struct Vector {
     timestamp: u64,
     rows: Vec<(u64, u64, bool, Vec<RpcLog>)>,
     receipts: Vec<(u64, JsonVal)>,
+    tx_type: u8,
+    sender: [u8; 20],
+    to: Option<[u8; 20]>,
+    nonce: u64,
+    /// Legacy gas price; `None` for EIP-1559 rows (the store keeps no fee fields).
+    gas_price: Option<u64>,
 }
 
 fn vectors() -> Vec<Vector> {
@@ -106,7 +113,21 @@ fn vectors() -> Vec<Vector> {
                 None => vec![u64_field(input, "index")],
             };
             let receipts = row.get_field("receipts").and_then(JsonVal::as_array).unwrap().to_vec();
+            let tx = input.get_field("tx");
+            let tx_str = |key| tx.and_then(|t| t.get_field(key));
+            let legacy = tx_str("kind").and_then(JsonVal::as_str).unwrap_or("legacy") == "legacy";
+            let to = match tx_str("to") {
+                Some(JsonVal::Null) => None,
+                Some(v) => Some(fixed(v.as_str().unwrap())),
+                None => Some([0x33; 20]),
+            };
             Vector {
+                tx_type: if legacy { 0 } else { 2 },
+                sender: input.get_field("sender").and_then(JsonVal::as_str).map_or([0x5a; 20], fixed),
+                to,
+                nonce: tx_str("nonce").and_then(JsonVal::as_u64_strict).unwrap_or(0),
+                gas_price: legacy
+                    .then(|| tx_str("gas_price").and_then(JsonVal::as_u64_strict).unwrap_or(1_000_000_000)),
                 name: row.get_field("name").and_then(JsonVal::as_str).unwrap().to_owned(),
                 block_hash: fixed(block.get_field("hash").and_then(JsonVal::as_str).unwrap()),
                 number: u64_field(block, "number"),
@@ -134,6 +155,7 @@ fn receipt(v: &Vector, index: u64) -> RpcReceipt {
         blob_gas_price: None,
         cumulative_gas_used: *cumulative,
         logs: logs.clone(),
+        tx_type: v.tx_type,
     }
 }
 
@@ -170,7 +192,7 @@ fn receipt_logs_and_gas_match_the_interpreted_builder() {
         }
     }
     assert!(differences.is_empty(), "{}", differences.join("\n"));
-    assert_eq!((replayed, overflows), (11, 1));
+    assert_eq!((replayed, overflows), (19, 1));
 }
 
 #[test]
@@ -201,17 +223,23 @@ fn receipt_replies_follow_the_interpreted_builder() {
                     .map(|_| stored_log(&parse_json(r#"{"address":"00000000000000000000000000000000000000ff","topics":[],"data":""}"#).unwrap()))
                     .collect();
             }
+            // EIP-1559 rows: the store keeps the effective price (assumption), so the #115 value is
+            // supplied; every other key is derived.
+            let effective = v.receipts.iter().find(|(i, _)| *i == index).map(|(_, out)| {
+                let text = member(want(out), "effectiveGasPrice");
+                u64::from_str_radix(&text[3..text.len() - 1], 16).unwrap()
+            });
             let tx = RpcTransaction {
                 hash: r.tx_hash,
                 block_hash: v.block_hash,
                 block_number: v.number,
                 tx_index: index,
-                from: [0x5a; 20],
-                to: Some([0x33; 20]),
+                from: v.sender,
+                to: v.to,
                 value: 0,
                 gas: 21_000,
-                gas_price: 1_000_000_000,
-                nonce: index,
+                gas_price: v.gas_price.or(effective).unwrap_or(1_000_000_000),
+                nonce: v.nonce,
                 input: Vec::new(),
             };
             backend.insert_tx_and_receipt(tx, r);
@@ -223,8 +251,7 @@ fn receipt_replies_follow_the_interpreted_builder() {
                 format!("{:02x}", 0x10 + *index as u8).repeat(32)
             );
             let (_, reply) = srv.handle_http_body(body.as_bytes());
-            assert_eq!(member(&reply, "logs"), member(want(out), "logs"), "{} #{index}", v.name);
-            assert_eq!(member(&reply, "gasUsed"), member(want(out), "gasUsed"), "{} #{index}", v.name);
+            assert_eq!(reply, format!(r#"{{"jsonrpc":"2.0","id":1,"result":{}}}"#, want(out)), "{} #{index}", v.name);
             replies += 1;
         }
         if v.receipts.len() > 1 {
@@ -233,17 +260,10 @@ fn receipt_replies_follow_the_interpreted_builder() {
                 v.number
             );
             let (_, reply) = srv.handle_http_body(body.as_bytes());
-            let result = parse_json(&reply).unwrap();
-            let list = result.get_field("result").and_then(JsonVal::as_array).unwrap();
-            assert_eq!(list.len(), v.receipts.len(), "{}", v.name);
-            let mut rest = reply.as_str();
-            for (index, out) in &v.receipts {
-                let logs = member(rest, "logs");
-                assert_eq!(logs, member(want(out), "logs"), "{} block #{index}", v.name);
-                rest = &rest[rest.find(logs).unwrap() + logs.len()..];
-            }
+            let all: Vec<&str> = v.receipts.iter().map(|(_, out)| want(out)).collect();
+            assert_eq!(reply, format!(r#"{{"jsonrpc":"2.0","id":1,"result":[{}]}}"#, all.join(",")), "{}", v.name);
             replies += 1;
         }
     }
-    assert_eq!(replies, 11);
+    assert_eq!(replies, 19);
 }

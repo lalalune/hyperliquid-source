@@ -18,6 +18,11 @@ MUTATIONS = [
     ("log-index-wraps", "src/handlers.rs", "next = next.saturating_add(1);", "next = next.wrapping_add(1);"),
     ("log-index-from-zero", "src/handlers.rs", "let mut next = first_log_index;", "let mut next = 0 & first_log_index;"),
     ("prefix-sums-every-row", "src/handlers.rs", "in rows.iter().take(take) {", "in rows.iter().skip(take.min(0)) {"),
+    ("bloom-byte-order-reversed", "src/handlers.rs", "bloom[255 - bit / 8] |=", "bloom[bit / 8] |="),
+    ("create-rlp-sender-header", "src/handlers.rs", "(21 + nonce_rlp.len()) as u8, 0x94]", "(21 + nonce_rlp.len()) as u8, 0x95]"),
+    ("create-nonce-zero-as-0x00", "src/handlers.rs", "[] => nonce_rlp.push(0x80),", "[] => nonce_rlp.push(0x00),"),
+    ("contract-address-for-calls", "src/handlers.rs", "Some(_) => \"null\".to_owned(),",
+     "Some(_) => json_quote(&encode_0x_bytes(&create_address(&tx.from, tx.nonce))),"),
     ("gas-used-stored", "src/handlers.rs", "r.cumulative_gas_used.saturating_sub(prior_cumulative)",
      "r.gas_used + 0 * prior_cumulative"),
 ]

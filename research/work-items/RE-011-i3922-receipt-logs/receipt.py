@@ -44,6 +44,7 @@ import emulate as limits  # noqa: E402
 ASSEMBLER, SIGNER, BUILDER, LOG_MAP, RECEIPT_WRITER = 0x171F7E0, 0x1756B90, 0x16C1830, 0x17177D0, 0x299DB20
 ASSEMBLER_SLOT, MEMSET_SLOT, ADD_OVERFLOW_SLOT = 0x64E2248, 0x64DF750, 0x64DF520
 RPC_LOG = 0xD8
+BSR_NONCE = 0x16C2B78
 EXPECTED_BYTES = {
     0x2A27CF5: "ff 15 4d a5 ab 03",              # call *0x64e2248 (eth_getTransactionReceipt poll)
     0x294D1DD: "ff 15 65 50 b9 03",              # call *0x64e2248 (eth_getBlockReceipts mapper)
@@ -54,6 +55,7 @@ EXPECTED_BYTES = {
     0x1717996: "48 c7 40 10 01 00 00 00",        # movq $1, 0x10(%rax): blockTimestamp Some
     0x1717A43: "c6 80 d2 00 00 00 00",           # movb $0, 0xd2(%rax): removed false
     0x1717A4D: "48 05 d8 00 00 00",              # addq $0xd8, %rax: Log stride
+    0x16C2BA5: "c6 84 24 c1 01 00 00 94",        # movb $0x94, 0x1c1(%rsp): RLP header of the sender
 }
 MUTATIONS = {
     # the timestamp tag is stored as None (movq $1 -> $0): receipt logs would omit blockTimestamp
@@ -64,6 +66,8 @@ MUTATIONS = {
     "log-count-sum-reads-cumulative": {0x171F964: 0x18},
     # log index increment without saturation (cmove -> cmovne: every later index becomes u64::MAX)
     "saturation-cmove-to-cmovne": {0x171794A: 0x45},
+    # creation address RLP: sender string header 0x94 -> 0x95
+    "create-rlp-sender-header": {0x16C2BAC: 0x95},
 }
 H = x.HEAP_BASE
 OUT, TX, META, ROWS, SELECTED, LOGS, TOPICS, DATA = (H + 0x100, H + 0x1000, H + 0x1400, H + 0x2000,
@@ -72,6 +76,18 @@ WRITER, SER, BUF = H + 0xA000, H + 0xA100, H + 0x20000
 BUF_CAP = 0x40000
 BUMP = H + 0x100000
 MEMSET_MARK = 0xFEEE0000
+
+
+# Transaction envelope offsets per tag, read off the builder's tables: `to` flag/address from
+# the jump table 0x47c428 (0x16c2ac5: +0x80, 0x16c2ad8: +0xa0), nonce from the table 0x47ca98
+# (0x70, 0x78), gas price fields from the jump table 0x47c43c (0x16c306f: +0x40; 0x16c30e4:
+# +0x50 max fee, +0x60 priority fee). Labels are inferences from these consumers.
+TX_KINDS = {
+    "legacy": {"tag": 0, "gas_price": 0x40, "to": 0x80, "nonce": 0x70},
+    "eip1559": {"tag": 2, "max_fee": 0x50, "priority_fee": 0x60, "to": 0xA0, "nonce": 0x78},
+}
+LEGACY_CALL = {"kind": "legacy", "to": "33" * 20, "nonce": 0, "gas_price": 1_000_000_000,
+               "max_fee": 0, "priority_fee": 0}
 
 
 class Receipt(limits.Run):
@@ -94,6 +110,20 @@ class Receipt(limits.Run):
         m.real = Native()
         m.step_limit = 6_000_000
         self.sender = bytes(20)
+        step = m.step
+
+        def bsr_zero_keeps_destination(row):
+            # The nonce RLP length at 0x16c2b78 runs `bsr` on the nonce before testing it. For
+            # nonce 0 the destination is architecturally undefined; it is not used on that path
+            # (0x16c2b89 picks 0x17 for any nonce below 0x80 and 0x16c2bed stores 0x80 for 0), so
+            # the vectors keep it unchanged and set ZF, as AMD documents and Intel parts do.
+            if row.va == BSR_NONCE and self.m.get(row.b, 8) == 0:
+                self.m.zf = True
+                self.m.unsupported_flags.update(("cf", "of", "sf", "pf"))
+                return row.next
+            return step(row)
+
+        m.step = bsr_zero_keeps_destination
 
     def memset(self, m):
         m.memory.put_bytes(m.regs[x.RDI], bytes([m.regs[x.RSI] & 0xFF]) * m.regs[x.RDX])
@@ -127,13 +157,21 @@ class Receipt(limits.Run):
         self.bump = BUMP
         block, rows = case["block"], case["rows"]
         self.sender = bytes.fromhex(case.get("sender", "5a" * 20))
+        spec = dict(LEGACY_CALL, **case.get("tx", {}))
+        kind = TX_KINDS[spec["kind"]]
         tx = bytearray(0x200)
-        struct.pack_into("<Q", tx, 0x40, case.get("gas_price", 1_000_000_000))
-        tx[0x80] = 1
-        tx[0x81:0x95] = bytes.fromhex(case.get("to", "33" * 20))
+        struct.pack_into("<Q", tx, 0x00, kind["tag"])
+        for key in ("gas_price", "max_fee", "priority_fee"):
+            if key in kind:
+                struct.pack_into("<QQ", tx, kind[key], spec[key] & (2**64 - 1), spec[key] >> 64)
+        struct.pack_into("<Q", tx, kind["nonce"], spec["nonce"])
+        if spec["to"] is not None:
+            tx[kind["to"]] = 1
+            tx[kind["to"] + 1:kind["to"] + 21] = bytes.fromhex(spec["to"])
         mem.put_bytes(TX, bytes(tx))
         meta = bytearray(0x78)
-        struct.pack_into("<QQQQ", meta, 0x00, 1, block.get("base_fee", 1), 0, 0)
+        base_fee = block.get("base_fee", 1)
+        struct.pack_into("<QQQQ", meta, 0x00, int(base_fee is not None), base_fee or 0, 0, 0)
         meta[0x20:0x40] = bytes.fromhex(rows[index].get("tx_hash", "%02x" % (0x10 + index) * 32))
         struct.pack_into("<Q", meta, 0x40, index)
         meta[0x48:0x68] = bytes.fromhex(block["hash"])
@@ -150,7 +188,7 @@ class Receipt(limits.Run):
             raw = bytearray(0x28)
             struct.pack_into("<QQQQ", raw, 0, count, at, count, row["cumulative"])
             raw[0x20] = int(row.get("success", True))
-            raw[0x21] = 0  # legacy
+            raw[0x21] = kind["tag"]  # receipt type byte
             packed.append(bytes(raw))
         mem.put_bytes(ROWS, b"".join(packed))
         mem.put_bytes(SELECTED, packed[index])
@@ -200,7 +238,7 @@ BLOCK = {"hash": (struct.pack(">Q", 400) * 4).hex(), "number": 400, "timestamp":
 
 def case(name, rows, index=0, **over):
     c = {"name": name, "block": dict(BLOCK), "rows": rows, "index": index}
-    for key in ("number", "timestamp", "hash"):
+    for key in ("number", "timestamp", "hash", "base_fee"):
         if key in over:
             c["block"][key] = over.pop(key)
     c.update(over)
@@ -223,6 +261,19 @@ def vectors():
                                      {"logs": [log(1), log(2), log(3)], "cumulative": 42_000}], index=1),
         case("log-count-sum-overflows", [{"log_count": 2**64 - 1, "cumulative": 21_000}, {"log_count": 1, "cumulative": 22_000},
                                          {"logs": [log(1)], "cumulative": 43_000}], index=2),
+        case("legacy-create-nonce-7", [{"logs": [log(1)], "cumulative": 53_000}], tx={"to": None, "nonce": 7}),
+        case("legacy-create-nonce-0", [{"logs": [], "cumulative": 53_000}], tx={"to": None, "nonce": 0}),
+        case("legacy-create-nonce-0x1234", [{"logs": [], "cumulative": 53_000}], tx={"to": None, "nonce": 0x1234},
+             sender="00" * 19 + "01"),
+        case("legacy-price-u64-max", [{"logs": [], "cumulative": 21_000}], tx={"gas_price": 2**64 - 1}),
+        case("eip1559-tip-below-cap", [{"logs": [log(1)], "cumulative": 21_000}],
+             tx={"kind": "eip1559", "max_fee": 100, "priority_fee": 3}, base_fee=10),
+        case("eip1559-capped-by-max-fee", [{"logs": [], "cumulative": 21_000}],
+             tx={"kind": "eip1559", "max_fee": 12, "priority_fee": 5}, base_fee=10),
+        case("eip1559-max-fee-below-base", [{"logs": [], "cumulative": 21_000}],
+             tx={"kind": "eip1559", "max_fee": 7, "priority_fee": 5}, base_fee=10),
+        case("eip1559-no-base-fee", [{"logs": [], "cumulative": 21_000}],
+             tx={"kind": "eip1559", "max_fee": 100, "priority_fee": 3}, base_fee=None),
         case("block-of-three", [{"logs": [log(1)], "cumulative": 21_000}, {"logs": [], "cumulative": 42_000},
                                 {"logs": [log(2), log(3, 2)], "cumulative": 70_000}], indexes=[0, 1, 2]),
     ]
