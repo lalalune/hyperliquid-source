@@ -23,7 +23,9 @@ def rows(proof, owners, rel):
             continue
         yield dict(
             id=f"node115-bytes-visit-seq-perpmeta-{start:x}",
-            label=f"{name}::visit_seq over a byte string, rmp-serde error type ({start:#x})",
+            label=(f"rmp-serde Deserializer::any_inner for the {name} visitor ({start:#x})"
+                   if "::any_inner::" in proof["models"][r["model"]]["role"]
+                   else f"{name}::visit_seq over a byte string, rmp-serde error type ({start:#x})"),
             component=owners[name], target="node115", start=start, end=r["end"],
             target_body_sha256=r["target_body_sha256"],
             source=dict(path=f"{rel}/bodies.bin", encoding="binary", offset=r["source_offset"],

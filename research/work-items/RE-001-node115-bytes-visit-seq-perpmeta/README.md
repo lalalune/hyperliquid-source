@@ -9,14 +9,24 @@ proximity); the owner table (RE-001-node115-function-owners) gives `component:as
 Result
 ------
 
-**1 new window, 0x18039c0..0x1803ef8, 1,336 bytes.** All 1,184 bytes outside relocation fields agree;
-1,193 bytes are equal without filling any field. All 13 functions it refers to have the body of the
-compiled function. The function states its own name (`struct PerpMeta with 5 elements`).
+**3 new windows, 22,926 bytes.** All 21,538 bytes outside relocation fields agree; 21,594 bytes are
+equal without filling any field. Each function states its own name (`struct PerpMeta with 5 elements`).
 See [offline.log](offline.log).
 
-| Start | Bytes | Struct | Builds | Component |
-| --- | ---: | --- | --- | --- |
-| `0x18039c0` | 1336 | `PerpMeta` | 2 and 12 codegen units | assets |
+| Start | Bytes | Function | Build that has it | Callees with the compiled body | Component |
+| --- | ---: | --- | --- | --- | --- |
+| `0x18039c0` | 1,336 | `PerpMeta` visitor `visit_seq` over a byte string | 2 and 12 codegen units | all 13 | assets |
+| `0x1c3a7f0` | 10,745 | rmp-serde `any_inner` for the `PerpMeta` visitor | 2 codegen units | all | assets |
+| `0x30e94a0` | 10,845 | rmp-serde `any_inner` for the `PerpMeta` visitor | 12 codegen units | all but 7 | assets |
+
+The node has two copies of the `PerpMeta` reader: 0x1c3a7f0 calls the byte-string `visit_seq` 0x18039c0,
+and 0x30e94a0 calls a second one, 0x2f88180 (1,485 B), which neither build reproduces. The 7 callees of
+0x30e94a0 that differ are that `visit_seq` and six drops of `MarginTable` containers and of `PerpMeta`
+(their bodies depend on the stand-in tier type, see below). The windows are the functions themselves;
+the callee table in records.json says which call targets have the compiled body.
+
+0x1c3a7f0 and 0x30e94a0 are on the vendored-crates part lists by address; the owner table gives
+`component:assets` (own-type PerpMeta) for both, and they are registered under assets.
 
 What changed against the harness of RE-001-node115-foundation-bytes-visit-seq-cgu
 -------------------------------------------------------------------------------
@@ -31,8 +41,9 @@ token: 24 + 32 + 8 bytes, plus the 4-byte key padded to 8), read through `#[serd
 "MarginTableSerde")]`, as in src/node115-risk-margin-table-serde. With that, the build has the same
 1,336-byte code.
 
-Inference: the `From` conversion and the tier type `MarginTierMem` are stand-ins. They are not part of
-this function (only the row size and drop are) and are not claimed.
+Inference: the `From` conversion and the tier type `MarginTierMem` are stand-ins. Their code is not
+inside the three registered functions; the callees whose bodies depend on them are marked in
+records.json, and the six of 0x30e94a0 differ.
 
 Not done
 --------
@@ -42,8 +53,8 @@ Not done
   0x269f010 (at least 20 direct callers; callers.py lists the first 20). Builds with 2 and 4 codegen
   units give 501 B, 5, 6, 8, 10, 12 and 16 give 309 B, and 3 gives
   416 B, which inlines `Time`'s call and keeps `SideMap<Token>`'s, the opposite of #115. Not registered.
-* `PerpMeta`'s rmp-serde `any_inner` 0x1c3a7f0 (10,745 B, on the vendored-crates part lists): this
-  build gives 10,845 B. Not compared here.
+* 0x2f88180 (1,485 B), the second `PerpMeta` byte-string `visit_seq`: not reproduced.
+* The in-memory tier type of `MarginTable` is a stand-in; the drops that depend on it differ.
 
 Reproduce
 ---------

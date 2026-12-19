@@ -17,6 +17,16 @@ from target import HERE, Target, base
 match, require, SHA = base.match, base.require, base.SHA
 ROLE = re.compile(r"^<<(\w+)(?:<[^>]*>)? as Deserialize>::__Visitor(<.*>)? as Visitor>"
                   r"::visit_seq::<SeqDeserializer<Copied<Iter<u8>>, Error>>$")
+ANY = re.compile(r"^<Deserializer<ReadRefReader<\[u8\]>>>::any_inner::<<(\w+)(?:<[^>]*>)? as Deserialize>::__Visitor(<.*>)?>$")
+
+
+class _Role:
+    """visit_seq over a byte string, or the rmp-serde any_inner of the same visitor."""
+    def match(self, role):
+        return ROLE_SEQ.match(role) or ANY.match(role)
+
+
+ROLE_SEQ, ROLE = ROLE, _Role()
 
 
 def digest(data):
