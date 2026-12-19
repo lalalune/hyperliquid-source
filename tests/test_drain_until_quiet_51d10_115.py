@@ -168,6 +168,24 @@ def main():
     check(trace.calls == 1 and trace.dword_reads == 1,
           "bool dword unread while qword pending")
 
+    # Exact object: a subclass spelling both pending fields as
+    # zero through properties must not read as quiet.
+    class LyingObject(DrainObject):
+        def __init__(self):
+            pass
+
+        @property
+        def pending_qword(self):
+            return 0
+
+        @property
+        def pending_dword(self):
+            return 0
+
+    expect_raises(lambda: drain_until_quiet(LyingObject(),
+                                           lambda a: None),
+                  "lying DrainObject subclass raises")
+
     print("%d checks pass" % CHECKS[0])
 
 
