@@ -1,0 +1,20 @@
+$ python3 -B research/work-items/RE-007-i3920-hip3-schema-reader/verify.py --check
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 reader FDE [0x1af49d0, 0x1af7887)
+check ok: 1792 vectors (111 ok, 1681 err) agree with oracle.tsv
+$ python3 -B research/work-items/RE-007-i3920-hip3-schema-reader/verify.py --self-test
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 reader FDE [0x1af49d0, 0x1af7887)
+mutation Ok-tag test after the name string read: cmpb $0x9 -> $0x8      changed 110 of 336 rows
+mutation invalid_length(1) argument: movl $0x1,%esi -> $0x2             changed   1 of 336 rows
+mutation short-array test: cmpl $0x3,%r12d -> $0x2                      changed   1 of 336 rows
+mutation missing-field name length: movq $0x9,0x68(%rsp) -> $0x8        changed   2 of 336 rows
+mutation duplicate-field name length: movq $0x8,0x68(%rsp) -> $0x7      changed   2 of 336 rows
+self-test ok
+$ (cd src/dex-registry && cargo +1.95.0 test --offline --locked --test hip3_schema_reader_emulated)
+
+running 3 tests
+test altered_models_are_rejected ... ok
+test oracle_covers_each_rule ... ok
+test every_oracle_row_replays ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
