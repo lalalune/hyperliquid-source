@@ -2057,6 +2057,90 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-i3924-ipv4-set-difference-next-5344140",
+   "label": "alloc (rustc 1.95.0 sysroot) <btree::set::Difference<Ipv4Addr> as Iterator>::next; only caller Vec<&Ipv4Addr>::from_iter 0x5b94720 (0x5344140)",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "target": "node115",
+   "start": 87310656,
+   "end": 87311151,
+   "target_body_sha256": "eb9f575fe643b0c3f0445cae65c0e1b858531dee3ab3881f83ae8f9204410661",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-ipv4-set-difference-next/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 495,
+    "body_sha256": "42ce9be975bb8f9f94d886ef2f394652a01d243aa6a90f1d201bca55e26ad1ab"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 sysroot monomorph (v0 symbol); 7 rel32 calls bound to FDE 0x5138db0",
+   "evidence": "research/work-items/RE-010-i3924-ipv4-set-difference-next/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-ipv4-set-difference-next/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-vote-row-clone-5152bb0",
+   "label": "core (rustc 1.95.0) clone of a vote row (Option<VoteGlobalAction>, L1Map<VoteGlobalAction, P2>) (tuple or derived struct) [P2 stand-in] (0x5152bb0)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "start": 85273520,
+   "end": 85273847,
+   "target_body_sha256": "7e6ccb86140564a8770ae45f9904e765572d1ae566a6b9c7b418cdc324a99c5f",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-vote-row-clone/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 327,
+    "body_sha256": "8a87b56b58da9fb5471b09a45e2e4ff3104c1402db757bc371ef7c801d337471"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-vote-row-clone/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-vote-row-clone/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-vote-row-clone-5230300",
+   "label": "alloc (rustc 1.95.0 sysroot) BTreeMap<VoteGlobalAction, P2> clone_subtree [P2 stand-in] (0x5230300)",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "target": "node115",
+   "start": 86180608,
+   "end": 86182212,
+   "target_body_sha256": "a92851f61477714af0ce6cd22b1a18550865bff31ce8f0916a454fead8551562",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-vote-row-clone/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 327,
+    "length": 1604,
+    "body_sha256": "2843e5c748a5b4909946089aea1916a9e6b39d82dd3492116e56d44a69ce8b66"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-vote-row-clone/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-vote-row-clone/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
   }
  ]
 }
