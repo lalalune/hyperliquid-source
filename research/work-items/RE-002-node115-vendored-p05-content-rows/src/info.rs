@@ -57,7 +57,8 @@ pub enum NodeInfoRequest {
     BoleUserState { user: User },
     #[serde(rename = "borrowLendReserveState")]
     BoleReserveState { token: Token },
-    AllBorrowLendReserveStates,
+    #[serde(rename = "allBorrowLendReserveStates")]
+    AllBoleReserveStates,
     UserAbstraction { user: User },
     PerpAnnotation { coin: Coin },
     PerpCategories,
@@ -84,6 +85,7 @@ pub enum VaultRelationship {
 pub fn json(s: &str) -> bool {
     std::hint::black_box(serde_json::from_str::<NodeInfoRequest>(s)).is_ok()
         | std::hint::black_box(serde_json::from_str::<VaultRelationship>(s)).is_ok()
+        | std::hint::black_box(serde_path_to_error::deserialize::<_, NodeInfoRequest>(&mut serde_json::Deserializer::from_str(s))).is_ok()
 }
 
 /// Same record as a payload of the action enum, so that the buffered decoders exist for both formats.

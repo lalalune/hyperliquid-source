@@ -24,12 +24,15 @@ class ContentRowsTests(unittest.TestCase):
 
     def test_records(self):
         totals = self.m["verify"](self.doc, self.blob)
-        self.assertEqual((totals["fdes"], totals["bytes"], totals["raw_equal_bytes"], totals["shapes"]), (9, 13794, 12611, 6))
-        self.assertEqual([r["start"] for r in self.doc["records"]], [0x1FB3AB0, 0x1FB6F30, 0x1FBDC20, 0x1FC14D0, 0x1FC6BB0, 0x1FC85D0, 0x5688E50, 0x5689BB0, 0x568B0A0])
+        self.assertEqual((totals["fdes"], totals["bytes"], totals["raw_equal_bytes"], totals["shapes"]), (12, 16554, 14944, 9))
+        self.assertEqual([r["start"] for r in self.doc["records"]], [0x1DD6880, 0x1FB3AB0, 0x1FB6F30, 0x1FBDC20, 0x1FC14D0, 0x1FC6BB0, 0x1FC85D0, 0x26F8A10, 0x273EBC0, 0x5688E50, 0x5689BB0, 0x568B0A0])
+        kinds = {"serde": "ContentDeserializer", "serde_json": "SeqAccess", "serde_path_to_error": "CaptureKey",
+                 "first-party": "NodeInfoRequest"}
+        self.assertEqual(sorted(r["crate"] for r in self.doc["records"]),
+                         ["first-party"] + ["serde"] * 9 + ["serde_json", "serde_path_to_error"])
         for r in self.doc["records"]:
-            self.assertIn("ContentDeserializer", r["symbol"])
-            self.assertIn("deserialize_any", r["symbol"])
-            self.assertEqual(r["crate"], "serde")
+            self.assertIn(kinds[r["crate"]], r["symbol"])
+            self.assertEqual(r["end"] - r["start"], len(self.blob[r["source_offset"]:r["source_offset"] + r["end"] - r["start"]]))
 
     def test_changed_byte_or_extent_is_rejected(self):
         row = self.doc["records"][0]
@@ -58,7 +61,11 @@ class ContentRowsTests(unittest.TestCase):
                 del w["relocations"]
         self.assertEqual(shard, built)
         for w in shard:
-            self.assertEqual((w["component"], w["dependency"]), ("foundation", "vendored-crates"))
+            if w["start"] == 0x273EBC0:
+                self.assertEqual(w["component"], "info-api")
+                self.assertNotIn("dependency", w)
+            else:
+                self.assertEqual((w["component"], w["dependency"]), ("foundation", "vendored-crates"))
         registry = json.loads((ROOT / "research/byte-windows.json").read_bytes())
         self.assertIn("research/byte-windows/vendored-p05-content-rows.json", registry["shards"])
         for name in ("bodies.bin", "census.json"):
