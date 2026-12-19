@@ -63,11 +63,16 @@ pub fn clear_named(tracker: &mut Tracker, owner: Address, name: &str, now: Momen
 }
 
 /// Primary path from the same check. Accept a validated expiry and key.
-/// Zero clears the primary. Displaced reverse bindings survive until cleanup.
 pub fn write_primary(tracker: &mut Tracker, owner: Address, next: MainAgent, now: Moment) -> u16 {
     if blocked(tracker, owner) {
         return 0x173;
     }
+    approve_primary(tracker, owner, next, now)
+}
+
+/// Apply 0x3be8990, the primary write behind the pending-owner check.
+/// Zero clears the primary. Displaced reverse bindings survive until cleanup.
+pub fn approve_primary(tracker: &mut Tracker, owner: Address, next: MainAgent, now: Moment) -> u16 {
     let primary = &mut tracker.agents.user_to_main_agent;
     let current = primary.iter().position(|row| row.0 == owner);
     let reverse = &mut tracker.agents.linked.agent_to_user;
