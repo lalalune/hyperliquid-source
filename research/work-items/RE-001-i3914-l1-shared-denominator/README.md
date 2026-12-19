@@ -29,8 +29,9 @@ has tied it to l1-shared. build.py now reads three such packets and records the 
   are address-proximity grades and are not used).
 
 An automatic copy (node115-xcopy-*, node115-dcopy-*) inherits the evidence of the window its label names as source.
-A lead row with such evidence gets state packet-proved-compared or packet-proved-uncompared and counts in the lower
-bound. A lead that the residual-ownership verdicts give to another owner (and that is not registered here) gets
+A row whose owner-table class is not proved (a lead for l1-shared or for another owner) and that has such evidence
+gets state packet-proved-compared or packet-proved-uncompared and counts in the lower bound. A proved owner elsewhere
+always wins. A lead that the residual-ownership verdicts give to another owner (and that is not registered here) gets
 state reviewed-owned-elsewhere and leaves the bounds. A registered-claim lead whose window a later review moved to another component (moved-windows.tsv) gets state
 registered-claim-moved-out and leaves the first-party bounds.
 
@@ -38,31 +39,29 @@ registered-claim-moved-out and leaves the first-party bounds.
 
 | State | Functions | Bytes |
 | --- | ---: | ---: |
-| proved-compared: owner proved l1-shared, window registered | 220 | 504,130 |
-| proved-uncompared: owner proved l1-shared, no window | 37 | 214,871 |
-| packet-proved-compared: lead, ownership packet ties it here, window registered | 191 | 131,938 |
+| proved-compared: owner proved l1-shared, window registered | 222 | 521,261 |
+| proved-uncompared: owner proved l1-shared, no window | 35 | 197,740 |
+| packet-proved-compared: not proved by the owner table, an ownership packet ties it here, window registered | 202 | 140,557 |
 | packet-proved-uncompared: same, no window | 1 | 1,811 |
 | lead-compared: owner is a lead, window registered | 96 | 61,295 |
 | lead-uncompared: owner is a lead, no window | 33 | 19,648 |
 | owned-here-registered-elsewhere | 9 | 16,059 |
 | registered-claim-moved-out (not counted) | 25 | 13,467 |
-| registered-here-owned-elsewhere (not counted) | 48 | 27,599 |
-| registered-with-dependency-tag (not first-party credit) | 45 | 28,812 |
 | reviewed-owned-elsewhere: residual-ownership verdict names another owner (not counted) | 10 | 7,820 |
+| registered-here-owned-elsewhere (not counted) | 39 | 19,258 |
+| registered-with-dependency-tag (not first-party credit) | 45 | 28,812 |
 
-First-party bounds: lower 449 functions (852,750 B: owner proved, or packet-proved);
-upper 587 functions (949,752 B: plus open leads); open leads 138 functions (97,002 B).
+First-party bounds: lower 460 functions (861,369 B: owner proved, or packet-proved);
+upper 598 functions (958,371 B: plus open leads); open leads 138 functions (97,002 B).
 
-Packet evidence used: RE-008 UniqueKeyState 59 (45,192 B), RE-008 ValueState 53 (36,592 B), RawSignatureTracker
-writers 58 (35,073 B), copies of RE-008 UniqueKeyState 5 (5,278 B) and ValueState 4 (2,855 B), residual-ownership
-prior-packet 3 (3,378 B), own-location 1 (1,811 B) and named-string 1 (380 B), RE-008 VoteTrackerItem 3 (1,719 B),
-RE-008 ConsensusTxHash 5 (1,471 B).
+Packet evidence used: RE-008 type family UniqueKeyState 62 (48,255 B), RE-008 type family ValueState 53 (36,592 B), RawSignatureTracker writer 58 (35,073 B), residual-ownership prior-packet 7 (6,460 B), copies of RE-008 type family UniqueKeyState 5 (5,278 B), copies of RE-008 type family ValueState 4 (2,855 B), RE-008 type family HardQuorumPolicy 3 (2,262 B), residual-ownership own-location 1 (1,811 B), RE-008 type family VoteTrackerItem 3 (1,719 B), RE-008 type family ConsensusTxHash 5 (1,471 B), residual-ownership named-string 1 (380 B), residual-ownership sole-caller-in-file 1 (212 B).
 
-Open leads: 138 functions (97,002 B); registered-claim 89 (53,611 B) is the largest rule.
+Open leads: 138 functions (97,002 B).
 
 Also on 2026-12-19: the three Hyperliquidity visit_seq readers 0x1826cd0, 0x2fab5b0 and 0x47fea80 (proved
 l1-shared own-type) had been put back under exchange by a family-b shard rewrite; they are registered l1-shared again
-(RE-002-node115-serde-family-b offline.log) and now count as proved-compared.
+(RE-002-node115-serde-family-b offline.log) and now count as proved-compared. Since the morning run the AgentTracker
+decoders 0x180fd00 and 0x1a59020 were registered by another session (node115-agent-seq84-*).
 
 The 2026-12-18 numbers (257 proved, 629 upper, 372 open leads) are in offline.log.
 
