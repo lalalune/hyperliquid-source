@@ -209,5 +209,28 @@ class DecimalScaleTest(unittest.TestCase):
             self.assertEqual(hashlib.sha256((WORK / name).read_bytes()).hexdigest(), digest, name)
 
 
+
+class CaseRecordControls(unittest.TestCase):
+    def test_negative_fields_wrap_to_qwords(self):
+        self.assertEqual(tool.rule_run(dict(lo=0, hi=2, x=123456789, idx=-1, target=tool.FLOOR)),
+                         (tool.KIND_PANIC, 'index'))
+        entries = [(0, 11), (3, 22), (1, 33), (2, 44), (1, 55)]
+        self.assertEqual(tool.rule_run(dict(lo=1, hi=3, flag=0, a=6, b=7, idx=-1,
+                                            target=tool.ENTRY, entries=entries)),
+                         (tool.KIND_PANIC, 'slice'))
+        self.assertEqual(tool.rule_run(dict(lo=1, hi=3, flag=0, a=6, b=7, idx=0,
+                                            target=tool.ENTRY, entries=[(-1, 11)] + entries[1:])),
+                         (tool.KIND_PANIC, 'index'))
+
+    def test_missing_reached_fields_refuse(self):
+        for case in (dict(hi=2, target=tool.POW), dict(lo=0, hi=2),
+                     dict(lo=0, hi=2, target=float(tool.POW))):
+            with self.assertRaises(ValueError):
+                tool.rule_run(case)
+        with self.assertRaises(ValueError):
+            tool.rule_run(dict(lo=0, hi=2, x=5, idx=1, target=tool.FLOOR), variant={'x': 'a'})
+        self.assertEqual(tool.rule_run(dict(lo=0, hi=2, target=tool.POW)), ('ret', 100))
+        self.assertEqual(tool.rule_run(dict(idx=0, x=7, m=3, target=tool.MULFLOOR)), ('pair', 1, 21))
+
 if __name__ == "__main__":
     unittest.main()
