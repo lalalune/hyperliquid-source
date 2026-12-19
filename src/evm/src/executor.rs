@@ -267,12 +267,23 @@ pub struct HyperEvmPrecompiles<'p> {
 }
 
 impl HyperEvmPrecompiles<'_> {
+    fn max_standard_precompile(&self) -> u8 {
+        if self.spec >= HyperEvmSpecId::Prague {
+            0x11
+        } else if self.spec.has_cancun_features() {
+            0x0a
+        } else {
+            0x09
+        }
+    }
+
     fn standard_last_byte(&self, a: &Address) -> Option<u8> {
         if a[..19] != [0u8; 19] {
             return None;
         }
-        let max = if self.spec >= HyperEvmSpecId::Prague { 0x11 } else { 0x0a };
-        (1..=max).contains(&a[19]).then_some(a[19])
+        (1..=self.max_standard_precompile())
+            .contains(&a[19])
+            .then_some(a[19])
     }
 
     fn read_suffix(&self, a: &Address) -> Option<u16> {
@@ -283,8 +294,7 @@ impl HyperEvmPrecompiles<'_> {
     /// Every precompile address that EIP-2929 pre-warms.
     pub fn warm_addresses(&self) -> Vec<Address> {
         let mut v = Vec::new();
-        let max = if self.spec >= HyperEvmSpecId::Prague { 0x11u8 } else { 0x0a };
-        for b in 1..=max {
+        for b in 1..=self.max_standard_precompile() {
             let mut a = [0u8; 20];
             a[19] = b;
             v.push(a);
