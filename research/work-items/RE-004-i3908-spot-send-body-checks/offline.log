@@ -1,0 +1,53 @@
+# RE-004-i3908-spot-send-body-checks offline log (Python 3.12.3, rustc 1.95.0)
+# target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-004-i3908-spot-send-body-checks/verify.py
+1654 body rows re-derived from #115 bytes
+control body_switch_je_to_jne          rejected
+control body_self_tag_ed_to_ee         rejected
+control body_vault_tag_1c_to_1d        rejected
+control body_kind_3_to_4               rejected
+control body_freeze_tag_16e            rejected
+control body_native_tag_1_to_2         rejected
+control body_system_prefix_20_to_21    rejected
+control body_family_tag_15f            rejected
+control body_evm_tag_27                rejected
+control body_hold_tag_106              rejected
+control fee_sender_family_1_to_4       rejected
+control fee_unpaid_je_to_jne           rejected
+control fee_amount_1e6                 rejected
+  halted: read outside every mapping: 0x0
+control fee_users_one_jne_to_je        rejected
+control hold_setbe_to_setb             rejected
+control hold_key_seta_to_setb          rejected
+16/16 byte-patch controls rejected
+verify: ok
+$ python3 -m unittest tests.test_assets_spot_send_body_checks_115 tests.test_assets_spot_send_token_row_115
+
+OK
+1654 body rows re-derived from #115 bytes
+264 lookup rows and 1980 helper rows re-derived from #115 bytes
+$ CARGO_TARGET_DIR=work/target cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib spot_send
+test spot_send::tests::a_token_is_named_with_its_identifier ... ok
+test spot_send::tests::a_send_leaves_what_is_on_hold ... ok
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test spot_send::tests::token_names_resolve_as_0x46dbba0_and_0x2c00460 ... ok
+test spot_send::tests::spot_send_amounts_reach_the_body_as_in_0x2c00460 ... ok
+test spot_send::tests::spot_send_body_checks_follow_0x2bfd360 ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 173 filtered out; finished in 0.10s
+# hl-node mutation controls (each applied alone, then reverted): work/i3908/mut.sh
+MUTANT family3_end:
+test spot_send::tests::spot_send_body_checks_follow_0x2bfd360 ... FAILED
+MUTANT family1_end:
+test spot_send::tests::spot_send_body_checks_follow_0x2bfd360 ... FAILED
+MUTANT token_system_end:
+test spot_send::tests::spot_send_body_checks_follow_0x2bfd360 ... FAILED
+MUTANT unpaid_ignored:
+test spot_send::tests::spot_send_body_checks_follow_0x2bfd360 ... FAILED
+MUTANT sender_exempt_dropped:
+test spot_send::tests::spot_send_body_checks_follow_0x2bfd360 ... FAILED
+MUTANT hold_strict:
+test spot_send::tests::spot_send_body_checks_follow_0x2bfd360 ... FAILED
+MUTANT vault_check_dropped:
+test spot_send::tests::spot_send_body_checks_follow_0x2bfd360 ... FAILED
+MUTANT exempt_after_system:
+test spot_send::tests::spot_send_body_checks_follow_0x2bfd360 ... FAILED

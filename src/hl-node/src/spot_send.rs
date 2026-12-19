@@ -498,4 +498,121 @@ mod tests {
         // 0x43099f0 refuses) the helper alone would answer 0xb0.
         assert_eq!((compared, earlier), (741, 9));
     }
+
+    /// Vectors emulated from #115 bytes: research/work-items/RE-004-i3908-spot-send-body-checks.
+    const BODY_STATES: &str =
+        include_str!("../../../research/work-items/RE-004-i3908-spot-send-body-checks/states.tsv");
+    const BODY_CASES: &str =
+        include_str!("../../../research/work-items/RE-004-i3908-spot-send-body-checks/cases.tsv");
+
+    fn address(text: &str) -> Address {
+        unhex(text).try_into().unwrap()
+    }
+
+    /// One state of the body packet over the `plain` tokens: the spot users and their
+    /// rows (the IndexMap at +0x3f0), the marks of +0x968, the vaults and the native token.
+    fn body_state(line: &str) -> (State, BTreeMap<Address, u8>, Option<usize>) {
+        let f: Vec<&str> = line.split('\t').collect();
+        let mut s = packet_state("plain");
+        s.spot.user_states.clear();
+        s.house = PerpDexClearinghouse::default();
+        for user in f[1].split(';').filter(|_| f[1] != "-") {
+            let (who, rows) = user.split_once('=').unwrap();
+            let states = s.spot.user_states.entry(address(who)).or_default();
+            for row in rows.split(',').filter(|row| !row.is_empty()) {
+                let v: Vec<u64> = row.split(':').map(|x| x.parse().unwrap()).collect();
+                states.insert(v[0] as usize, SpotBalance { total: v[1], hold: v[2], entry_ntl: 0 });
+            }
+        }
+        let marks = f[2].split(',').filter(|_| f[2] != "-");
+        let marks = marks.map(|m| m.split_once('=').unwrap()).map(|(a, m)| (address(a), m.parse().unwrap()));
+        for vault in f[3].split(',').filter(|_| f[3] != "-") {
+            s.vaults.insert(address(vault), KNOWN, "", false);
+        }
+        (s, marks.collect(), (f[4] != "-").then(|| f[4].parse().unwrap()))
+    }
+
+    /// 0x2bfd360 run from #115 bytes through 0x2c00460 until its balance check passed
+    /// (0x2bfdc01) or it returned a tag. States with fields hl-node does not store (freeze
+    /// sets, excluded or outcome tokens, the switch, the EVM limit) are counted, not compared.
+    #[test]
+    fn spot_send_body_checks_follow_0x2bfd360() {
+        let states: BTreeMap<&str, &str> =
+            BODY_STATES.lines().skip(1).map(|line| (line.split('\t').next().unwrap(), line)).collect();
+        let mut counts = BTreeMap::<&str, usize>::new();
+        for line in BODY_CASES.lines().skip(1) {
+            let f: Vec<&str> = line.split('\t').collect();
+            let state = states[f[0]];
+            if !state.ends_with("\t-") {
+                *counts.entry("not stored").or_default() += 1;
+                continue;
+            }
+            let (mut s, marks, native) = body_state(state);
+            let (sender, to) = (address(f[1]), address(f[4]));
+            let unpaid = marks.get(&sender) == Some(&1);
+            let (token, amount) = (utf8(f[2]), utf8(f[3]));
+            let context = format!("{} {} {token:?} {amount:?} -> {}: #115 {}", f[0], f[1], f[4], f[5]);
+            let fee = usd::activation_fee(&s.house, &s.spot, (sender, unpaid), to);
+            let request = Send { destination: crate::engine::format_hex_20(&to), token, amount, time: 0 };
+            let row = |s: &State, user, token| s.row(user, token).unwrap_or((0, 0));
+            let before = s.spot.user_states.clone();
+            let got = send(&s.house, &mut s.spot, &s.ids, &s.vaults, native, (sender, unpaid), &request);
+            let to_evm = matches!(&got, Err(e) if e.contains("to the EVM"));
+            let value = |field: &str| field.split_once('=').unwrap().1.parse::<u64>().unwrap();
+            let kind = match f[5].split(':').collect::<Vec<_>>()[..] {
+                ["tag", tag] => {
+                    let tag = u16::from_str_radix(tag.trim_start_matches("0x"), 16).unwrap();
+                    if to_evm && (tag == 0x106 || tag == 0x27) {
+                        // hl-node refuses a transfer to the EVM before the balance check;
+                        // 0x27 is the USDC limit of that path.
+                        "EVM refused first"
+                    } else {
+                        assert_eq!(got, Ok(Err(tag)), "{context}");
+                        "tag"
+                    }
+                }
+                ["pass", _, _, "evm"] => {
+                    assert!(to_evm, "{context}: hl-node {got:?}");
+                    "EVM refused"
+                }
+                ["pass", token, units, fee_115, _, path] => {
+                    // 0x2bfad60 against usd::activation_fee.
+                    assert_eq!(fee, value(fee_115), "{context}");
+                    if path == "path=2" {
+                        // The sender is the token's own system address: another #115 path.
+                        "fee of a system sender"
+                    } else if fee == 0 {
+                        assert_eq!(got, Ok(Ok(())), "{context}");
+                        let (token, units) = (value(token) as usize, value(units));
+                        let old = |user: Address| {
+                            before.get(&user).and_then(|rows| rows.get(&token)).map_or((0, 0), |b| (b.total, b.hold))
+                        };
+                        let (total, hold) = old(sender);
+                        assert_eq!(row(&s, sender, token), (total - units, hold), "{context}");
+                        assert_eq!(row(&s, to, token), (old(to).0 + units, old(to).1), "{context}");
+                        "passed"
+                    } else {
+                        assert!(matches!(&got, Err(e) if e.contains("fee for a new account")), "{context}: {got:?}");
+                        "fee"
+                    }
+                }
+                ["panic", ..] => {
+                    assert!(got.is_err(), "{context}: hl-node {got:?}");
+                    "panic"
+                }
+                _ => panic!("{line}"),
+            };
+            *counts.entry(kind).or_default() += 1;
+        }
+        let want = [
+            ("EVM refused", 15),
+            ("EVM refused first", 41),
+            ("fee", 217),
+            ("fee of a system sender", 2),
+            ("not stored", 546),
+            ("passed", 49),
+            ("tag", 784),
+        ];
+        assert_eq!(counts, want.into_iter().collect(), "1,654 rows, 1,108 compared");
+    }
 }
