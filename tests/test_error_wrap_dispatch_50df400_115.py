@@ -173,6 +173,27 @@ def main():
         ("cleanup", VALUE),
     ], "throwing wrap destroys the value, no drop call")
 
+    # -- Exact words and in-memory reads: a bool tag/out/value
+    # must not alias the word 1, a list-of-bytes memory is not
+    # the documented bytearray, and a value pointer outside the
+    # memory faults instead of reading as tag 0. --
+    for label, fn in (
+            ("bool tag", lambda: discriminant(True)),
+            ("bool out", lambda: build_descriptor(True, VALUE)),
+            ("bool value", lambda: build_descriptor(OUT, True)),
+            ("list mem", lambda: error_wrap(
+                list(bytearray(MEM_SIZE)), OUT, VALUE, Env(0))),
+            ("value past memory", lambda: error_wrap(
+                bytearray(MEM_SIZE), OUT, MEM_SIZE, Env(0))),
+            ("negative value", lambda: error_wrap(
+                bytearray(MEM_SIZE), OUT, -8, Env(0)))):
+        try:
+            fn()
+        except ValueError:
+            check(True, label + " refused")
+        else:
+            check(False, label + " refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
