@@ -1,353 +1,433 @@
-start_va	end_va	size	in_closure	in_registered	in_bracketed_residual	in_method_xref	reach	label
-0x14500d0	0x1450253	387	0	1	0	0	data_pointer	Ethereum RPC JSON writer: const_hex::encode_inner (0x14500d0)
-0x1454dc0	0x1454f43	387	0	1	0	0	unreached	Ethereum RPC JSON writer: const_hex::encode_inner (0x1454dc0)
-0x1474210	0x14742cb	187	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
-0x14d6070	0x14d612b	187	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
-0x15893d0	0x1589499	201	0	1	0	0	unreached	same compiled body as node115-fp-i3922-forwarder-drop-174d300 (0x174d300), but 1 of 6 callee/data referents differ: +0x7e 0x174f040->0x158bf70. Concrete type not established
-0x158c2b0	0x158c36b	187	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
-0x158c3a0	0x158c489	233	0	1	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174f7f0 (0x174f7f0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop_in_place::<tokio::time::Timeout<Pin<Box<dyn Future + Send>>>> (0x174f7f0)
-0x15a9350	0x15a9419	201	0	1	0	0	unreached	same compiled body as node115-fp-i3922-forwarder-drop-174d300 (0x174d300), but 1 of 6 callee/data referents differ: +0x7e 0x174f040->0x15ad3f0. Concrete type not established
-0x15addd0	0x15ade8b	187	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
-0x15adfb0	0x15ae099	233	0	1	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174f7f0 (0x174f7f0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop_in_place::<tokio::time::Timeout<Pin<Box<dyn Future + Send>>>> (0x174f7f0)
-0x15c0260	0x15c031b	187	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
-0x15e0970	0x15e0a2b	187	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
-0x15eeb70	0x15eec39	201	0	1	0	0	unreached	same compiled body as node115-fp-i3922-forwarder-drop-174d300 (0x174d300), but 1 of 6 callee/data referents differ: +0x7e 0x174f040->0x15f6600. Concrete type not established
-0x15f7460	0x15f751b	187	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
-0x16a3d50	0x16a3daa	90	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>> (0x174d520) [FDE twin of 0x174d520; every relocation destination equals the canonical one]
-0x16a91e0	0x16a929b	187	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
-0x16b3d20	0x16b3dcb	171	0	1	0	0	data_pointer	same compiled body as node115-i3922-register-2d03200 (0x2d03200), but 2 of 7 callee/data referents differ: +0x70 0x6450a28->0x6409150, +0x99 0x2dd6bd0->0x16ba380. Concrete type not established
-0x16b3dd0	0x16b471d	2381	1	1	0	0	data_pointer	evm-rpc write-forwarder eth_sendRawTransaction request poll (0x16b3dd0)
-0x16b60b0	0x16b6195	229	0	1	0	0	data_pointer	evm-rpc eth_sendRawTransaction FnOnce shim (0x16b60b0)
-0x16b6ef0	0x16b6f4a	90	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>> (0x174d520) [FDE twin of 0x174d520; every relocation destination equals the canonical one]
-0x16b85b0	0x16b86e7	311	0	1	0	0	data_pointer	evm-rpc eth_sendRawTransaction handler drop (0x16b85b0)
-0x16b9370	0x16b9511	417	0	1	0	0	unreached	exact copy of node115-fp-i3922-jsonrpc-result-de-17044a0 (0x17044a0); every callee and data referent is equivalent. Source window: evm-rpc drop_in_place::<serde_json::Value> (copy in this CGU) (0x17044a0)
-0x16b9760	0x16b9786	38	0	1	0	0	data_pointer	exact copy of node115-i3922-request-2df9080 (0x2df9080); every callee and data referent is equivalent. Source window: evm-rpc request id drop (0x2df9080)
-0x16b9880	0x16b98cb	75	0	1	0	0	data_pointer	evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620) [FDE twin of 0x174e620; every relocation destination equals the canonical one]
-0x16b98d0	0x16b991b	75	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620) [FDE twin of 0x174e620; every relocation destination equals the canonical one]
-0x16ba380	0x16ba4a8	296	0	1	0	0	data_pointer	same compiled body as node115-i3922-request-2dd6bd0 (0x2dd6bd0), but 2 of 14 callee/data referents differ: +0x21 0x2df5e00->0x16b85b0, +0x92 0x64e6eb8->0x64e21a0. Concrete type not established
-0x16bb1b0	0x16bb26b	187	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
-0x16c1740	0x16c182f	239	0	1	0	0	unreached	Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x16c1740)
-0x16cbdb0	0x16cbe79	201	0	1	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174d300 (0x174d300); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop_in_place::<Result<http::Response<hyper::Body>, hyper::Error>> (0x174d300)
-0x16cbf70	0x16cbfca	90	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>> (0x174d520) [FDE twin of 0x174d520; every relocation destination equals the canonical one]
-0x16cebd0	0x16cec1b	75	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620) [FDE twin of 0x174e620; every relocation destination equals the canonical one]
-0x16cfad0	0x16cfb8b	187	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
-0x16dae70	0x16daeca	90	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>> (0x174d520) [FDE twin of 0x174d520; every relocation destination equals the canonical one]
-0x16db450	0x16db519	201	0	1	0	0	unreached	same compiled body as node115-fp-i3922-forwarder-drop-174d300 (0x174d300), but 1 of 6 callee/data referents differ: +0x7e 0x174f040->0x16e08c0. Concrete type not established
-0x16ddb60	0x16ddbab	75	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620) [FDE twin of 0x174e620; every relocation destination equals the canonical one]
-0x16e0510	0x16e05cb	187	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
-0x16f1360	0x16f13be	94	0	1	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174d2a0 (0x174d2a0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop of hyper::body::to_bytes future (0x174d2a0)
-0x16f1630	0x16f168a	90	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>> (0x174d520) [FDE twin of 0x174d520; every relocation destination equals the canonical one]
-0x16f3a40	0x16f3a8b	75	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620) [FDE twin of 0x174e620; every relocation destination equals the canonical one]
-0x16f4cf0	0x16f4dab	187	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
-0x16fdba0	0x16fdf82	994	0	1	0	0	unreached	evm-rpc ContentRefDeserializer::deserialize_any, visitor of the JsonRpcResult::Result variant (0x16fdba0)
-0x16fdf90	0x16fe4d2	1346	0	1	0	0	unreached	evm-rpc ContentRefDeserializer::deserialize_any, visitor of the JsonRpcResult::Error variant (0x16fdf90)
-0x16fe920	0x16ff3b2	2706	0	1	0	0	unreached	<serde::private::de::content::ContentRefDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_struct::<<misc_state_decode::JsonRpcError as serde_core (0x16fe920)
-0x16ffb20	0x16ffc77	343	0	1	0	0	data_pointer	evm-rpc eth_sendRawTransaction named ParamsObject from_trait (0x16ffb20)
-0x1703950	0x1703a36	230	0	1	0	0	unreached	evm-rpc node115-dep-i3922-evm-rpc-serde-json-f64-1703950 (0x1703950)
-0x1703b10	0x1703b9c	140	0	1	0	0	unreached	evm-rpc node115-fp-i3922-evm-rpc-res-bytes-jsonerr-drop-1703b10 (0x1703b10)
-0x1703d20	0x1703de4	196	0	1	0	0	unreached	evm-rpc drop_in_place::<Result<JsonRpcResult, serde_json::Error>> (copy in the outer visitor CGU; 0x174d1d0 is the registered first copy) (0x1703d20)
-0x17040a0	0x17040e9	73	0	1	0	0	unreached	serde_core 1.0.229 core::ptr::drop_in_place::<Option<(serde_core::private::content::Content, Content)>> (0x17040a0)
-0x1704150	0x17041dc	140	0	1	0	0	unreached	evm-rpc node115-fp-i3922-evm-rpc-res-bytes-jsonerr-drop-1704150 (0x1704150)
-0x17041e0	0x170435b	379	0	1	0	0	unreached	evm-rpc JSON-RPC API error destructor (0x17041e0)
-0x17044a0	0x1704641	417	0	1	0	0	unreached	evm-rpc drop_in_place::<serde_json::Value> (copy in this CGU) (0x17044a0)
-0x1704650	0x1704676	38	0	1	0	0	unreached	exact copy of node115-i3922-request-2df9080 (0x2df9080); every callee and data referent is equivalent. Source window: evm-rpc request id drop (0x2df9080)
-0x17048c0	0x17048f7	55	0	1	0	0	unreached	evm-rpc drop_in_place::<JsonRpcError> (0x17048c0)
-0x1705060	0x170517c	284	0	1	0	0	unreached	evm-rpc JSON-RPC error converter (0x1705060)
-0x1714300	0x171434b	75	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620) [FDE twin of 0x174e620; every relocation destination equals the canonical one]
-0x1718b10	0x1718b59	73	0	1	0	0	unreached	serde_core 1.0.229 core::ptr::drop_in_place::<Option<(serde_core::private::content::Content, Content)>> (0x1718b10)
-0x1726490	0x1726631	417	0	1	0	0	unreached	exact copy of node115-fp-i3922-jsonrpc-result-de-17044a0 (0x17044a0); every callee and data referent is equivalent. Source window: evm-rpc drop_in_place::<serde_json::Value> (copy in this CGU) (0x17044a0)
-0x1726770	0x17267bb	75	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620) [FDE twin of 0x174e620; every relocation destination equals the canonical one]
-0x172f900	0x172f95a	90	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>> (0x174d520) [FDE twin of 0x174d520; every relocation destination equals the canonical one]
-0x1732e20	0x1732e6b	75	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620) [FDE twin of 0x174e620; every relocation destination equals the canonical one]
-0x17342f0	0x17343ab	187	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
-0x17480e0	0x174bd5e	15486	1	0	0	0	data_pointer	closure: evm_rpc/src/evm_write_forwarder.rs:85
-0x174c6f0	0x174c709	25	0	1	0	0	data_pointer	serde Visitor::expecting (struct variant JsonRpcResult::Error) (0x174c6f0)
-0x174c710	0x174c729	25	0	1	0	0	data_pointer	serde Visitor::expecting (struct JsonRpcError) (0x174c710)
-0x174c730	0x174c749	25	0	1	0	0	data_pointer	evm-rpc serde field-identifier Visitor::expecting (0x174c730)
-0x174c750	0x174c769	25	0	1	0	0	data_pointer	serde Visitor::expecting (struct variant JsonRpcResult::Success) (0x174c750)
-0x174c770	0x174c789	25	0	1	0	0	data_pointer	serde Visitor::expecting (struct JsonRpcResponse) (0x174c770)
-0x174c790	0x174c7a9	25	0	1	0	0	data_pointer	serde Visitor::expecting (struct ParamsObject) (0x174c790)
-0x174c7b0	0x174c927	375	0	1	0	0	data_pointer	evm-rpc evm_write_forwarder error message builder (0x174c7b0)
-0x174c930	0x174cbbd	653	0	1	0	0	unreached	evm-rpc API-error message builder (0x174c930)
-0x174d1d0	0x174d294	196	0	1	0	0	unreached	evm-rpc drop_in_place::<Result<JsonRpcResult, serde_json::Error>> (0x174d1d0)
-0x174d2a0	0x174d2fe	94	0	1	0	0	data_pointer	evm-rpc forwarder drop of hyper::body::to_bytes future (0x174d2a0)
-0x174d300	0x174d3c9	201	0	1	0	0	data_pointer	evm-rpc forwarder drop_in_place::<Result<http::Response<hyper::Body>, hyper::Error>> (0x174d300)
-0x174d520	0x174d57a	90	0	1	0	0	data_pointer	evm-rpc forwarder drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>> (0x174d520)
-0x174d8d0	0x174d9b2	226	0	1	0	0	data_pointer	evm-rpc forwarder drop_in_place::<tokio::time::Timeout<to_bytes future>> (0x174d8d0)
-0x174dad0	0x174db7e	174	0	1	0	0	data_pointer	evm-rpc eth_sendRawTransaction forwarder future drop (0x174dad0)
-0x174dba0	0x174dc5a	186	0	1	0	0	data_pointer	evm-rpc write-forwarder timed request drop (0x174dba0)
-0x174dc60	0x174dcf2	146	0	1	0	0	data_pointer	evm-rpc write-forwarder timed body read drop (0x174dc60)
-0x174de10	0x174dec4	180	0	1	0	0	data_pointer	evm-rpc forwarder drop_in_place::<http::request::Parts> (0x174de10)
-0x174def0	0x174df5c	108	0	1	0	0	data_pointer	evm-rpc forwarder drop_in_place::<h2::share::RecvStream> (0x174def0)
-0x174e090	0x174e346	694	0	1	0	0	data_pointer	evm-rpc forwarder drop_in_place::<hyper::Body> (0x174e090)
-0x174e3c0	0x174e561	417	0	1	0	0	data_pointer	evm-rpc drop_in_place::<serde_json::Value> (copy in this CGU) (0x174e3c0)
-0x174e5d0	0x174e61b	75	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<http::Extensions> (second identical copy) (0x174e5d0)
-0x174e620	0x174e66b	75	0	1	0	0	data_pointer	evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620)
-0x174e670	0x174e7ae	318	0	1	0	0	data_pointer	evm-rpc forwarder drop_in_place::<http::HeaderMap> (0x174e670)
-0x174eff0	0x174f032	66	0	1	0	0	data_pointer	evm-rpc forwarder drop_in_place::<http::Request<hyper::Body>> (0x174eff0)
-0x174f040	0x174f0c0	128	0	1	0	0	data_pointer	evm-rpc forwarder drop_in_place::<http::Response<hyper::Body>> (0x174f040)
-0x174f360	0x174f41b	187	0	1	0	0	data_pointer	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360)
-0x174f420	0x174f7a8	904	0	1	0	0	data_pointer	evm-rpc write-forwarder HTTP exchange cancellation (0x174f420)
-0x174f7f0	0x174f8d9	233	0	1	0	0	data_pointer	evm-rpc forwarder drop_in_place::<tokio::time::Timeout<Pin<Box<dyn Future + Send>>>> (0x174f7f0)
-0x174f8e0	0x174fcc4	996	0	1	0	0	data_pointer	evm-rpc write-forwarder timed HTTP request cancellation (0x174f8e0)
-0x174fe20	0x174ff07	231	0	1	0	0	data_pointer	evm-rpc forwarder drop_in_place::<Option<Box<hyper::body::body::Extra>>> (0x174fe20)
-0x17512c0	0x175137e	190	0	1	0	1	root	evm-rpc write-forwarder eth_sendRawTransaction module registration (0x17512c0)
-0x1751380	0x17514d6	342	0	1	0	0	unreached	evm-rpc JsonRpcResult::deserialize::<FlatMapDeserializer<serde_json::Error>> (0x1751380)
-0x1757040	0x175743a	1018	0	1	0	0	unreached	EvmRpcConfig field visitor visit_bytes_rmp (0x1757040)
-0x17577c0	0x17577d9	25	0	1	0	0	data_pointer	serde Visitor::expecting (struct EvmRpcConfig) (0x17577c0)
-0x17577e0	0x17577f9	25	0	1	0	0	data_pointer	evm-rpc serde field-identifier Visitor::expecting (0x17577e0)
-0x1757d60	0x1757dab	75	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620) [FDE twin of 0x174e620; every relocation destination equals the canonical one]
-0x175cc70	0x175cea5	565	0	1	0	0	unreached	evm-rpc struct serialize ExpensiveCallLimiterConfig (0x175cc70)
-0x175ceb0	0x175d24e	926	1	1	0	0	unreached	evm-rpc expensive_call_limiter init (0x175ceb0)
-0x175d250	0x175d4f2	674	1	1	0	0	unreached	evm-rpc expensive_call_limiter select (0x175d250)
-0x1883da0	0x1883de9	73	0	1	0	0	unreached	serde_core 1.0.229 core::ptr::drop_in_place::<Option<(serde_core::private::content::Content, Content)>> (0x1883da0)
-0x1d9c750	0x1d9c799	73	0	1	0	0	unreached	serde_core 1.0.229 core::ptr::drop_in_place::<Option<(serde_core::private::content::Content, Content)>> (0x1d9c750)
-0x1dacba0	0x1dacd41	417	0	1	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x2309610, +0xd9 0x171ef00->0x23243d0, +0x14f 0x174d170->0x1d96ba0, +0x16e 0x171a0b0->0x2309610. Concrete type not established
-0x1dae2f0	0x1dae316	38	0	1	0	0	unreached	exact copy of node115-i3922-request-2df9080 (0x2df9080); every callee and data referent is equivalent. Source window: evm-rpc request id drop (0x2df9080)
-0x1e43ca0	0x1e45296	5622	0	1	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_estimateGas (0x1e43ca0)
-0x1e52610	0x1e5327f	3183	0	1	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_feeHistory (0x1e52610)
-0x1e64540	0x1e64c72	1842	0	1	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getBlockReceipts (0x1e64540)
-0x1e6e3c0	0x1e6ead5	1813	0	1	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getSystemTxsByBlockHash (0x1e6e3c0)
-0x1e74760	0x1e74e75	1813	0	1	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getTransactionByHash (0x1e74760)
-0x1e94260	0x1e94856	1526	0	1	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getSystemTxsByBlockNumber (0x1e94260)
-0x1ebbd40	0x1ebc510	2000	0	1	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getTransactionByBlockNumberAndIndex (0x1ebbd40)
-0x1ec4460	0x1ec4b75	1813	0	1	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getBlockTransactionCountByHash (0x1ec4460)
-0x1f16510	0x1f16c25	1813	0	1	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getTransactionReceipt (0x1f16510)
-0x1f1ee60	0x1f1f78b	2347	0	1	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getTransactionByBlockHashAndIndex (0x1f1ee60)
-0x1f2ab10	0x1f2b1c0	1712	0	1	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_usingBigBlocks (0x1f2ab10)
-0x1f4cb80	0x1f4d419	2201	0	1	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getBlockByHash (0x1f4cb80)
-0x1f4f020	0x1f4fd1e	3326	0	1	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getStorageAt (0x1f4f020)
-0x1f5cc20	0x1f5d635	2581	0	1	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getBalance (0x1f5cc20)
-0x1f66f60	0x1f67889	2345	0	1	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getLogs (0x1f66f60)
-0x1f87830	0x1f88245	2581	0	1	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getCode (0x1f87830)
-0x1f8bba0	0x1f8c2eb	1867	0	1	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getBlockByNumber (0x1f8bba0)
-0x1f92200	0x1f927f6	1526	0	1	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getBlockTransactionCountByNumber (0x1f92200)
-0x1f970a0	0x1f97ab5	2581	0	1	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getTransactionCount (0x1f970a0)
-0x22cfd70	0x22cff9d	557	0	1	0	0	unreached	Ethereum RPC JSON writer: alloy_eip7702::auth_list::_::<impl serde_core::ser::Serialize for alloy_eip7702::auth_list::SignedAuthorization>::serialize (0x22cfd70)
-0x22ffec0	0x22fff09	73	0	1	0	0	unreached	serde_core 1.0.229 core::ptr::drop_in_place::<Option<(serde_core::private::content::Content, Content)>> (0x22ffec0)
-0x232df90	0x232dfee	94	1	1	0	0	data_pointer	evm-rpc evm-rpc evm_store::resolve_block_number (0x232df90) (RE-015-node115-stream-f-async-and-rpc-logic-byte-matches)
-0x232dff0	0x232e7c5	2005	1	0	0	0	data_pointer	closure: evm_rpc/src/evm_store.rs:627
-0x2331790	0x2331914	388	0	1	0	0	unreached	Ethereum RPC JSON writer: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::end (0x2331790)
-0x250e2a0	0x250e3f6	342	0	1	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250e2a0)
-0x250e400	0x250e56e	366	0	1	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250e400)
-0x250e570	0x250e627	183	0	1	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250e570)
-0x250e630	0x250e783	339	0	1	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250e630)
-0x250e790	0x250e8e9	345	0	1	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250e790)
-0x250e8f0	0x250ea55	357	0	1	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250e8f0)
-0x250ea60	0x250ebd4	372	0	1	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250ea60)
-0x250ebe0	0x250ecc4	228	0	1	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250ebe0)
-0x250ecd0	0x250ee44	372	0	1	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250ecd0)
-0x250ee50	0x250efa5	341	0	1	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250ee50)
-0x250efb0	0x250f11d	365	0	1	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250efb0)
-0x250f120	0x250f1d7	183	0	1	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250f120)
-0x25903d0	0x2590520	336	0	1	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x25903d0)
-0x2594ab0	0x2594b8c	220	0	1	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x2594ab0)
-0x2595980	0x2595afa	378	0	1	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x2595980)
-0x259a430	0x259a56c	316	0	1	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x259a430)
-0x259d7b0	0x259d88c	220	0	1	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x259d7b0)
-0x25a2fc0	0x25a30f5	309	0	1	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x25a2fc0)
-0x25a8c20	0x25a8cf9	217	0	1	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x25a8c20)
-0x25ad180	0x25ad2df	351	0	1	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x25ad180)
-0x25b3530	0x25b367f	335	0	1	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x25b3530)
-0x25b8b70	0x25b8c55	229	0	1	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x25b8b70)
-0x262d460	0x262d5bf	351	0	1	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x262d460)
-0x262d5c0	0x262d688	200	0	1	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeMap<M> as serde_core::ser::SerializeMap>::serialize_entry (0x262d5c0)
-0x262d690	0x262d7e0	336	0	1	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x262d690)
-0x262d8a0	0x262d954	180	0	1	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeMap<M> as serde_core::ser::SerializeMap>::serialize_entry (0x262d8a0)
-0x26ae950	0x26aeaf1	417	0	1	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x2309610, +0xd9 0x171ef00->0x23243d0, +0x14f 0x174d170->0x26a9ed0, +0x16e 0x171a0b0->0x2309610. Concrete type not established
-0x2762880	0x2762966	230	0	1	0	0	unreached	evm-rpc node115-dep-i3922-evm-rpc-serde-json-f64-2762880 (0x2762880)
-0x2774670	0x2774756	230	0	1	0	0	unreached	evm-rpc node115-dep-i3922-evm-rpc-serde-json-f64-2774670 (0x2774670)
-0x277e8c0	0x277ea61	417	0	1	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x2309610, +0xd9 0x171ef00->0x23243d0, +0x14f 0x174d170->0x2776a10, +0x16e 0x171a0b0->0x2309610. Concrete type not established
-0x2967920	0x29679f5	213	0	1	0	0	unreached	Ethereum RPC JSON writer: alloy_serde::quantity::opt::serialize (0x2967920)
-0x298af40	0x298b04d	269	0	1	0	0	unreached	Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x298af40)
-0x298b050	0x298b14f	255	0	1	0	0	unreached	Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x298b050)
-0x298b480	0x298b759	729	0	1	0	0	unreached	Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x298b480)
-0x298bcd0	0x298be4b	379	0	1	0	0	unreached	Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x298bcd0)
-0x298c310	0x298c3fd	237	0	1	0	0	unreached	Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x298c310)
-0x298c550	0x298c63f	239	0	1	0	0	unreached	Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x298c550)
-0x299e410	0x299e673	611	0	1	0	0	unreached	BlockOverrides field visitor visit_str_json (0x299e410)
-0x29aee50	0x29aef58	264	0	1	0	0	unreached	EthCallOverrides::FieldVisitor::visit_str (tag0)
-0x29b02f0	0x29b0309	25	0	1	0	0	data_pointer	serde Visitor::expecting (struct ParamsObject) (0x29b02f0)
-0x29e4430	0x29e44ac	124	0	1	0	0	data_pointer	same compiled body as node115-nr-w10-2a991a0 (0x2a991a0), but 1 of 9 callee/data referents differ: +0xc 0x2ac0500->0x29f5390. Owner from this copy's own callers. Concrete type not established
-0x29eab90	0x29eac13	131	0	1	0	0	data_pointer	evm-rpc eth_getLogs handler cancellation (0x29eab90)
-0x29ead00	0x29ead56	86	0	1	0	0	data_pointer	evm-rpc eth_feeHistory handler cancellation (0x29ead00)
-0x29eadd0	0x29eaf2f	351	0	1	0	0	data_pointer	evm-rpc eth_estimateGas handler cancellation (0x29eadd0)
-0x29eb250	0x29eb2bf	111	0	1	0	0	data_pointer	evm-rpc eth_getBlockByHash handler cancellation (0x29eb250)
-0x29eb2f0	0x29eb356	102	0	1	0	0	data_pointer	evm-rpc eth_getBlockReceipts handler cancellation (0x29eb2f0)
-0x29eb360	0x29eb3c6	102	0	1	0	0	data_pointer	evm-rpc eth_getBlockByNumber handler cancellation (0x29eb360)
-0x29eb5a0	0x29eb60f	111	0	1	0	0	data_pointer	evm-rpc eth_getTransactionByHash handler cancellation (0x29eb5a0)
-0x29eb610	0x29eb676	102	0	1	0	0	data_pointer	evm-rpc eth_getTransactionReceipt handler cancellation (0x29eb610)
-0x29eb740	0x29eb7af	111	0	1	0	0	data_pointer	evm-rpc eth_getSystemTxsByBlockHash handler cancellation (0x29eb740)
-0x29eb8e0	0x29eb946	102	0	1	0	0	data_pointer	evm-rpc eth_getSystemTxsByBlockNumber handler cancellation (0x29eb8e0)
-0x29eb950	0x29eb9bf	111	0	1	0	0	data_pointer	evm-rpc eth_getBlockTransactionCountByHash handler cancellation (0x29eb950)
-0x29eb9c0	0x29eba26	102	0	1	0	0	data_pointer	evm-rpc eth_getBlockTransactionCountByNumber handler cancellation (0x29eb9c0)
-0x29ebc30	0x29ebc9f	111	0	1	0	0	data_pointer	evm-rpc eth_getTransactionByBlockHashAndIndex handler cancellation (0x29ebc30)
-0x29ebe70	0x29ebed6	102	0	1	0	0	data_pointer	evm-rpc eth_getTransactionByBlockNumberAndIndex handler cancellation (0x29ebe70)
-0x29effc0	0x29f00e6	294	0	1	0	0	data_pointer	evm-rpc eth_estimateGas simulation dispatch cancellation (0x29effc0)
-0x29f1450	0x29f1576	294	0	1	0	0	data_pointer	evm-rpc eth_call simulation dispatch cancellation (0x29f1450)
-0x29f32d0	0x29f33df	271	0	1	0	0	data_pointer	evm-rpc eth_estimateGas simulation job cancellation (0x29f32d0)
-0x29f5440	0x29f554f	271	0	1	0	0	data_pointer	evm-rpc eth_call simulation job cancellation (0x29f5440)
-0x2a04070	0x2a0465c	1516	1	1	0	0	data_pointer	evm-rpc expensive_call_limiter.rs:56 permit acquisition poll (0x2a04070)
-0x2a05f60	0x2a06528	1480	0	1	0	1	root	evm-rpc core builder (0x2a05f60)
-0x2a06530	0x2a06707	471	0	1	0	0	data_pointer	evm-rpc request context with IpAddr extension (0x2a06530)
-0x2a06710	0x2a07039	2345	0	1	0	0	data_pointer	evm-rpc evm_rpc.rs:454 eth_latestBlockNumber lock-scoped handler (0x2a06710)
-0x2a0acc0	0x2a0b327	1639	1	1	0	0	data_pointer	evm-rpc evm_store.rs:465 complete archive range poll (0x2a0acc0)
-0x2a0b330	0x2a0b969	1593	1	1	0	0	data_pointer	evm-rpc evm_store.rs:258 block view poll (0x2a0b330)
-0x2a0b970	0x2a0bf44	1492	1	1	0	0	data_pointer	evm-rpc evm_store.rs:342 block system-transactions future (0x2a0b970)
-0x2a0bf50	0x2a0c2ce	894	1	1	0	0	data_pointer	evm-rpc evm_store.rs:488 block lookup poll (0x2a0bf50)
-0x2a0c2d0	0x2a0c919	1609	1	1	0	0	data_pointer	evm-rpc evm_store.rs:225 block transaction-count future poll (0x2a0c2d0)
-0x2a0c920	0x2a0ced9	1465	1	1	0	0	data_pointer	evm-rpc evm_store.rs:322 transaction by index poll (0x2a0c920)
-0x2a1a0b0	0x2a1a0fd	77	0	1	0	0	unreached	Ethereum RPC JSON writer: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::end (0x2a1a0b0)
-0x2a1f3b0	0x2a1fd1d	2413	0	1	0	1	data_pointer	evm-rpc evm_rpc.rs:454 eth_getStorageAt lock-scoped handler (0x2a1f3b0)
-0x2a1fd20	0x2a21c6d	8013	1	0	0	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:421,evm_rpc/src/evm_rpc.rs:514,evm_rpc/src/reth_rpc_helpers_copied.rs:145,evm_rpc/src/reth_rpc_helpers_copied.rs:36
-0x2a21c70	0x2a225bd	2381	0	1	0	1	data_pointer	evm-rpc evm_rpc.rs:454 eth_blockNumber lock-scoped handler (0x2a21c70)
-0x2a225c0	0x2a2334f	3471	1	0	0	1	data_pointer	closure: evm_rpc/src/evm_rpc.rs:430,evm_rpc/src/evm_rpc.rs:461
-0x2a23350	0x2a238da	1418	1	1	0	0	data_pointer	evm-rpc evm_rpc.rs:322 eth_getBlockByHash async poll (0x2a23350)
-0x2a238e0	0x2a2487f	3999	1	0	1	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:367,evm_rpc/src/evm_store.rs:406,evm_rpc/src/evm_store.rs:452
-0x2a24880	0x2a24bd8	856	1	1	0	0	data_pointer	evm-rpc evm-rpc evm_rpc.rs:332 get_block_by_number async poll (0x2a24880) (RE-015-node115-stream-f-logic-wave3-byte-matches)
-0x2a24be0	0x2a254f7	2327	0	1	1	1	data_pointer	evm-rpc evm_rpc.rs:454 eth_usingBigBlocks lock-scoped handler (0x2a24be0)
-0x2a25500	0x2a25e4a	2378	0	1	1	0	data_pointer	evm-rpc evm_rpc.rs:454 eth_transactionCount lock-scoped handler (0x2a25500)
-0x2a25e50	0x2a2679d	2381	0	1	1	1	data_pointer	evm-rpc evm_rpc.rs:454 eth_bigBlockGasPrice lock-scoped handler (0x2a25e50)
-0x2a267a0	0x2a26d3c	1436	1	1	0	0	data_pointer	evm-rpc transaction_by_hash poll (0x2a267a0)
-0x2a26d40	0x2a28300	5568	1	0	1	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:362,evm_rpc/src/evm_store.rs:356,evm_rpc/src/evm_store.rs:368,evm_rpc/src/evm_store.rs:369
-0x2a28300	0x2a288dd	1501	1	1	0	0	data_pointer	evm-rpc evm_rpc.rs:245 block-hash Vec async poll (0x2a28300)
-0x2a288e0	0x2a28c72	914	1	1	0	0	data_pointer	evm-rpc evm_rpc.rs:254 block-number Vec async poll (0x2a288e0)
-0x2a28c80	0x2a29310	1680	1	1	0	0	data_pointer	evm-rpc evm_rpc.rs:308 block-hash U256 async poll (0x2a28c80)
-0x2a29310	0x2a29754	1092	1	1	0	0	data_pointer	evm-rpc evm_rpc.rs:317 block-number U256 async poll (0x2a29310)
-0x2a29760	0x2a29d22	1474	1	1	0	0	data_pointer	evm-rpc transaction_by_block_hash poll (0x2a29760)
-0x2a29d30	0x2a2a0d3	931	1	1	0	0	data_pointer	evm-rpc evm_rpc.rs:357 eth_getTransactionByBlockNumberAndIndex async poll (0x2a29d30)
-0x2a2a0e0	0x2a2b882	6050	1	0	0	1	data_pointer	closure: evm_rpc/src/evm_rpc.rs:385,evm_rpc/src/evm_rpc.rs:461
-0x2a2b890	0x2a2c1fd	2413	0	1	0	0	data_pointer	evm-rpc evm_rpc.rs:454 eth_balance lock-scoped handler (0x2a2b890)
-0x2a2c200	0x2a2cb6d	2413	0	1	0	1	data_pointer	evm-rpc evm_rpc.rs:454 eth_getCode lock-scoped handler (0x2a2c200)
-0x2a2cb70	0x2a2f0c7	9559	1	0	0	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:280,evm_rpc/src/evm_store.rs:113,evm_rpc/src/evm_store.rs:155
-0x2a2f0d0	0x2a2fa1d	2381	0	1	0	1	data_pointer	evm-rpc evm_rpc.rs:454 eth_gasPrice lock-scoped handler (0x2a2f0d0)
-0x2a315b0	0x2a31733	387	0	1	0	0	unreached	Ethereum RPC JSON writer: const_hex::encode_inner (0x2a315b0)
-0x2a35070	0x2a3518f	287	0	1	0	0	unreached	EVM RPC profiled-mutex timed closure with an empty body (0x2a35070)
-0x2a353d0	0x2a35637	615	0	1	0	0	unreached	EVM RPC profiled-mutex closure selecting an expensive-call limiter (0x2a353d0)
-0x2a366a0	0x2a36bb2	1298	0	1	0	0	unreached	EVM RPC ProfiledRwLock compute_read closure reading a state word at +0x15a0 (0x2a366a0)
-0x2a3eb60	0x2a3f072	1298	0	1	0	0	data_pointer	EVM RPC ProfiledRwLock compute_read closure reading a state word at +0x39d8 (0x2a3eb60)
-0x2a4bed0	0x2a4c477	1447	0	1	0	0	data_pointer	evm-rpc bigBlockGasPrice read callback (0x2a4bed0)
-0x2a53630	0x2a53bd7	1447	0	1	0	0	data_pointer	evm-rpc gasPrice read callback (0x2a53630)
-0x2a92a50	0x2a92b01	177	0	1	0	0	data_pointer	once_cell OnceCell<B256>::initialize closure shim for get_or_init(|| header.hash_slow()) (alloy-consensus 2.5.0 Header RLP into a Vec, keccak256); used by evm-rpc handlers 0x2a238e0 and 0x2a26d40 through once_cell initialize 0x2b7b530 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17hc7edbef24e148de7E
-0x2a9c300	0x2a9c35e	94	0	1	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174d2a0 (0x174d2a0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop of hyper::body::to_bytes future (0x174d2a0)
-0x2a9cb20	0x2a9cbe9	201	0	1	0	0	unreached	same compiled body as node115-fp-i3922-forwarder-drop-174d300 (0x174d300), but 1 of 6 callee/data referents differ: +0x7e 0x174f040->0x2abee70. Concrete type not established
-0x2aa0cf0	0x2aa0db9	201	0	1	0	0	unreached	same compiled body as node115-fp-i3922-forwarder-drop-174d300 (0x174d300), but 1 of 6 callee/data referents differ: +0x7e 0x174f040->0x2ac8fe0. Concrete type not established
-0x2aa2f90	0x2aa3072	226	0	1	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174d8d0 (0x174d8d0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop_in_place::<tokio::time::Timeout<to_bytes future>> (0x174d8d0)
-0x2ac65f0	0x2ac66ab	187	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
-0x2ac7df0	0x2ac7ed9	233	0	1	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174f7f0 (0x174f7f0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop_in_place::<tokio::time::Timeout<Pin<Box<dyn Future + Send>>>> (0x174f7f0)
-0x2b215d0	0x2b22006	2614	1	0	0	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:466
-0x2b29f80	0x2b2a966	2534	1	0	0	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:466
-0x2c89270	0x2c892ce	94	0	1	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174d2a0 (0x174d2a0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop of hyper::body::to_bytes future (0x174d2a0)
-0x2c89b50	0x2c89c19	201	0	1	0	0	unreached	same compiled body as node115-fp-i3922-forwarder-drop-174d300 (0x174d300), but 1 of 6 callee/data referents differ: +0x7e 0x174f040->0x2ca2bc0. Concrete type not established
-0x2c8ed80	0x2c8ee62	226	0	1	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174d8d0 (0x174d8d0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop_in_place::<tokio::time::Timeout<to_bytes future>> (0x174d8d0)
-0x2ca8e60	0x2ca8f1b	187	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
-0x2caad60	0x2caae49	233	0	1	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174f7f0 (0x174f7f0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop_in_place::<tokio::time::Timeout<Pin<Box<dyn Future + Send>>>> (0x174f7f0)
-0x2cff780	0x2cffb34	948	0	1	0	0	data_pointer	evm-rpc eth_usingBigBlocks method closure (0x2cff780)
-0x2cffb40	0x2cffd4c	524	0	1	0	0	data_pointer	evm-rpc net_version method closure (chain id to decimal string) (0x2cffb40)
-0x2cffd50	0x2d0028b	1339	0	1	0	0	data_pointer	evm-rpc eth_getTransactionCount method closure (0x2cffd50)
-0x2d00290	0x2d00804	1396	0	1	0	0	data_pointer	evm-rpc eth_getCode method closure (0x2d00290)
-0x2d00810	0x2d009ef	479	0	1	0	0	data_pointer	evm-rpc U64 method closure without params (eth_blockNumber, eth_gasPrice or eth_bigBlockGasPrice) (0x2d00810)
-0x2d009f0	0x2d00f79	1417	0	1	0	0	data_pointer	evm-rpc eth_getBalance method closure (0x2d009f0)
-0x2d00f80	0x2d0108c	268	0	1	0	0	data_pointer	evm-rpc eth_syncing method closure (Ok(false)) (0x2d00f80)
-0x2d01090	0x2d011ae	286	0	1	0	0	data_pointer	evm-rpc eth_maxPriorityFeePerGas method closure (Ok(U256::ZERO)) (0x2d01090)
-0x2d011b0	0x2d0138f	479	0	1	0	0	data_pointer	evm-rpc U64 method closure without params (eth_blockNumber, eth_gasPrice or eth_bigBlockGasPrice) (0x2d011b0)
-0x2d01390	0x2d01516	390	0	1	0	0	data_pointer	evm-rpc eth_chainId method closure (0x2d01390)
-0x2d01520	0x2d016c2	418	0	1	0	0	data_pointer	evm-rpc web3_clientVersion method closure (format with Chain Display) (0x2d01520)
-0x2d016d0	0x2d018af	479	0	1	0	0	data_pointer	evm-rpc U64 method closure without params (eth_blockNumber, eth_gasPrice or eth_bigBlockGasPrice) (0x2d016d0)
-0x2d018b0	0x2d024d5	3109	0	1	0	0	data_pointer	evm-rpc eth_getStorageAt method closure (0x2d018b0)
-0x2d024e0	0x2d025bd	221	0	1	0	0	direct_call	evm-rpc eth_feeHistory registration (0x2d024e0)
-0x2d03200	0x2d032ab	171	0	1	0	0	data_pointer	evm-rpc eth_call callback (0x2d03200)
-0x2d032b0	0x2d0335b	171	0	1	0	0	data_pointer	evm-rpc eth_feeHistory callback (0x2d032b0)
-0x2d03360	0x2d0340b	171	0	1	0	0	data_pointer	evm-rpc eth_getBlockTransactionCountByNumber callback (0x2d03360)
-0x2d03410	0x2d034bb	171	0	1	0	0	data_pointer	evm-rpc eth_getBlockReceipts callback (0x2d03410)
-0x2d034c0	0x2d0356b	171	0	1	0	0	data_pointer	evm-rpc eth_getTransactionByBlockNumberAndIndex callback (0x2d034c0)
-0x2d03570	0x2d0361b	171	0	1	0	0	data_pointer	evm-rpc eth_getTransactionReceipt callback (0x2d03570)
-0x2d03620	0x2d036cb	171	0	1	0	0	data_pointer	evm-rpc eth_getTransactionByBlockHashAndIndex callback (0x2d03620)
-0x2d036d0	0x2d0377b	171	0	1	0	0	data_pointer	evm-rpc eth_getSystemTxsByBlockNumber callback (0x2d036d0)
-0x2d03780	0x2d0382b	171	0	1	0	0	data_pointer	evm-rpc eth_getTransactionByHash callback (0x2d03780)
-0x2d03830	0x2d038db	171	0	1	0	0	data_pointer	evm-rpc eth_getBlockByHash callback (0x2d03830)
-0x2d038e0	0x2d0398b	171	0	1	0	0	data_pointer	evm-rpc eth_getBlockByNumber callback (0x2d038e0)
-0x2d03990	0x2d03a3b	171	0	1	0	0	data_pointer	evm-rpc eth_getBlockTransactionCountByHash callback (0x2d03990)
-0x2d03a40	0x2d03aeb	171	0	1	0	0	data_pointer	evm-rpc eth_getLogs callback (0x2d03a40)
-0x2d03af0	0x2d03b9b	171	0	1	0	0	data_pointer	evm-rpc eth_getSystemTxsByBlockHash callback (0x2d03af0)
-0x2d03ba0	0x2d03c4b	171	0	1	0	0	data_pointer	evm-rpc eth_estimateGas callback (0x2d03ba0)
-0x2d03c50	0x2d04531	2273	1	1	0	0	data_pointer	evm-rpc eth_getBlockTransactionCountByHash request poll (0x2d03c50)
-0x2d04540	0x2d04ff8	2744	1	0	0	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:94
-0x2d05000	0x2d058a6	2214	1	1	0	0	data_pointer	evm-rpc eth_getSystemTxsByBlockNumber request poll (0x2d05000)
-0x2d058b0	0x2d062ec	2620	1	0	0	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:94
-0x2d062f0	0x2d06f86	3222	1	0	0	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:94
-0x2d06f90	0x2d07e0a	3706	1	0	0	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:94
-0x2d07e10	0x2d087d6	2502	1	0	0	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:94
-0x2d087e0	0x2d09986	4518	1	0	0	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:94
-0x2d09990	0x2d0a2d1	2369	1	1	0	0	data_pointer	evm-rpc eth_getTransactionReceipt request poll (0x2d09990)
-0x2d0a2e0	0x2d0ab86	2214	1	1	0	0	data_pointer	evm-rpc eth_getBlockTransactionCountByNumber request poll (0x2d0a2e0)
-0x2d0ab90	0x2d0b587	2551	1	0	0	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:94
-0x2d0b590	0x2d0bed1	2369	1	1	0	0	data_pointer	evm-rpc eth_getTransactionByHash request poll (0x2d0b590)
-0x2d0bee0	0x2d0d282	5026	1	1	0	0	data_pointer	evm-rpc eth_feeHistory request poll (register_async_method closure) (0x2d0bee0)
-0x2d0d290	0x2d0dfca	3386	1	1	0	0	data_pointer	evm-rpc eth_getBlockReceipts request poll (0x2d0d290)
-0x2d0dfd0	0x2d0e8ab	2267	1	1	0	0	data_pointer	evm-rpc eth_getSystemTxsByBlockHash request poll (0x2d0dfd0)
-0x2d0e8b0	0x2d0e97c	204	0	1	0	0	direct_call	evm-rpc jsonrpsee RpcModule::new for the Net or Web3 context (0x2d0e8b0)
-0x2d0e980	0x2d0ea4c	204	0	1	0	0	direct_call	evm-rpc jsonrpsee RpcModule::new for the Net or Web3 context (0x2d0e980)
-0x2d0ea50	0x2d0eb57	263	0	1	0	0	direct_call	evm-rpc jsonrpsee RpcModule::new for the eth Server context (0x2d0ea50)
-0x2d0f2e0	0x2d0f597	695	0	1	0	0	data_pointer	evm-rpc jsonrpsee ParamsSequence::next_inner (0x2d0f2e0)
-0x2d0f5a0	0x2d0f8f0	848	0	1	0	0	data_pointer	evm-rpc jsonrpsee ParamsSequence::optional_next (0x2d0f5a0)
-0x2d0f8f0	0x2d0fc5d	877	0	1	0	0	data_pointer	evm-rpc parameter reader next::<[u8; 20]> (0x2d0f8f0)
-0x2d0fc60	0x2d0ffed	909	0	1	0	0	data_pointer	evm-rpc parameter reader next::<[u8; 32]> (0x2d0fc60)
-0x2d0fff0	0x2d1030b	795	0	1	0	0	data_pointer	evm-rpc parameter reader next::<bool> (0x2d0fff0)
-0x2d10310	0x2d10743	1075	0	1	0	0	data_pointer	evm-rpc parameter reader next::<TransactionRequest> (0x2d10310)
-0x2d10750	0x2d10a51	769	0	1	0	0	data_pointer	evm-rpc parameter reader next::<Index> (0x2d10750)
-0x2d10a60	0x2d10d7e	798	0	1	0	0	data_pointer	evm-rpc parameter reader next::<BlockNumberOrTag> (0x2d10a60)
-0x2d10f30	0x2d1100a	218	0	1	0	0	data_pointer	evm-rpc parameter reader invalid_params::<String> (0x2d10f30)
-0x2dd52b0	0x2dd539a	234	0	1	0	0	data_pointer	evm-rpc eth_getTransactionReceipt FnOnce (0x2dd52b0)
-0x2dd53a0	0x2dd548a	234	0	1	0	0	data_pointer	evm-rpc eth_getLogs FnOnce (0x2dd53a0)
-0x2dd5490	0x2dd557a	234	0	1	0	0	data_pointer	evm-rpc eth_getBlockTransactionCountByNumber FnOnce (0x2dd5490)
-0x2dd5580	0x2dd566a	234	0	1	0	0	data_pointer	evm-rpc eth_getBlockByNumber FnOnce (0x2dd5580)
-0x2dd5670	0x2dd575a	234	0	1	0	0	data_pointer	evm-rpc eth_getTransactionByBlockNumberAndIndex FnOnce (0x2dd5670)
-0x2dd5900	0x2dd59ea	234	0	1	0	0	data_pointer	evm-rpc eth_getTransactionByHash FnOnce (0x2dd5900)
-0x2dd59f0	0x2dd5ada	234	0	1	0	0	data_pointer	evm-rpc eth_getBlockTransactionCountByHash FnOnce (0x2dd59f0)
-0x2dd5b70	0x2dd5c5a	234	0	1	0	0	data_pointer	evm-rpc eth_getSystemTxsByBlockHash FnOnce (0x2dd5b70)
-0x2dd5d00	0x2dd5dea	234	0	1	0	0	data_pointer	evm-rpc eth_getBlockReceipts FnOnce (0x2dd5d00)
-0x2dd5e90	0x2dd5f7a	234	0	1	0	0	data_pointer	evm-rpc eth_getTransactionByBlockHashAndIndex FnOnce (0x2dd5e90)
-0x2dd6230	0x2dd631a	234	0	1	0	0	data_pointer	evm-rpc eth_getSystemTxsByBlockNumber FnOnce (0x2dd6230)
-0x2dd6320	0x2dd640a	234	0	1	0	0	data_pointer	evm-rpc eth_getBlockByHash FnOnce (0x2dd6320)
-0x2dd65e0	0x2dd66ca	234	0	1	0	0	data_pointer	evm-rpc eth_estimateGas FnOnce (0x2dd65e0)
-0x2dd66d0	0x2dd67ba	234	0	1	0	0	data_pointer	evm-rpc eth_feeHistory FnOnce (0x2dd66d0)
-0x2dd67c0	0x2dd68aa	234	0	1	0	0	data_pointer	evm-rpc eth_call FnOnce (0x2dd67c0)
-0x2dd6bd0	0x2dd6cf8	296	0	1	0	0	data_pointer	evm-rpc simulate request wrapper drop (0x2dd6bd0)
-0x2dd71d0	0x2dd72f8	296	0	1	0	0	data_pointer	evm-rpc owned request wrapper drop (0x2dd71d0)
-0x2dd7300	0x2dd7428	296	0	1	0	0	data_pointer	evm-rpc estimate request wrapper drop (0x2dd7300)
-0x2dd7f30	0x2dd8058	296	0	1	0	0	data_pointer	evm-rpc plain request wrapper drop (0x2dd7f30)
-0x2df5910	0x2df5ae0	464	0	1	0	0	data_pointer	evm-rpc plain handler frame drop (0x2df5910)
-0x2df5ae0	0x2df5cbf	479	0	1	0	0	data_pointer	evm-rpc owned handler frame drop (0x2df5ae0)
-0x2df5cc0	0x2df5dfd	317	0	1	0	0	data_pointer	evm-rpc estimate handler frame drop (0x2df5cc0)
-0x2df5e00	0x2df5f2b	299	0	1	0	0	data_pointer	evm-rpc simulate handler frame drop (0x2df5e00)
-0x2df7c40	0x2df7de1	417	0	1	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x2309610, +0xd9 0x171ef00->0x23243d0, +0x14f 0x174d170->0x2ddb2c0, +0x16e 0x171a0b0->0x2309610. Concrete type not established
-0x2df9080	0x2df90a6	38	0	1	0	0	data_pointer	evm-rpc request id drop (0x2df9080)
-0x2e04750	0x2e0480b	187	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
-0x2e375a0	0x2e3863e	4254	1	0	0	1	root	closure: evm_rpc/src/method_router.rs:58,evm_rpc/src/method_router.rs:68,evm_rpc/src/method_router.rs:70,evm_rpc/src/method_router.rs:73
-0x2e38640	0x2e3941e	3550	1	0	0	0	data_pointer	closure: evm_rpc/src/method_router.rs:198
-0x2e3cb60	0x2e3ed03	8611	1	0	0	0	data_pointer	closure: evm_rpc/src/method_router.rs:128,evm_rpc/src/method_router.rs:157,evm_rpc/src/method_router.rs:82,evm_rpc/src/method_router.rs:96
-0x2e86f50	0x2e87019	201	0	1	0	0	unreached	same compiled body as node115-fp-i3922-forwarder-drop-174d300 (0x174d300), but 1 of 6 callee/data referents differ: +0x7e 0x174f040->0x2e87ab0. Concrete type not established
-0x2e87b30	0x2e87beb	187	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
-0x2e8fa10	0x2e8facb	187	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
-0x2e923d0	0x2e9248b	187	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
-0x2e94ee0	0x2e94f9b	187	0	1	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
-0x2f1d710	0x2f1d736	38	0	1	0	0	unreached	exact copy of node115-i3922-request-2df9080 (0x2df9080); every callee and data referent is equivalent. Source window: evm-rpc request id drop (0x2df9080)
-0x36a4070	0x36a4156	230	0	1	0	0	unreached	evm-rpc node115-dep-i3922-evm-rpc-serde-json-f64-36a4070 (0x36a4070)
-0x3d3f240	0x3d3f32f	239	0	1	0	0	unreached	Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x3d3f240)
-0x3d40850	0x3d40b29	729	0	1	0	0	unreached	Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x3d40850)
-0x3f1d2a0	0x3f1d32c	140	0	1	0	0	unreached	evm-rpc node115-fp-i3922-evm-rpc-res-bytes-jsonerr-drop-3f1d2a0 (0x3f1d2a0)
-0x3f21760	0x3f217ec	140	0	1	0	0	unreached	evm-rpc node115-fp-i3922-evm-rpc-res-bytes-jsonerr-drop-3f21760 (0x3f21760)
-0x4592490	0x4592613	387	0	1	0	0	unreached	Ethereum RPC JSON writer: const_hex::encode_inner (0x4592490)
-0x4774eb0	0x4774f96	230	0	1	0	0	unreached	evm-rpc node115-dep-i3922-evm-rpc-serde-json-f64-4774eb0 (0x4774eb0)
-0x4873760	0x4873901	417	0	1	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x5b1ca90, +0xd9 0x171ef00->0x5b4f6a0, +0x14f 0x174d170->0x4852870, +0x16e 0x171a0b0->0x5b1ca90. Concrete type not established
-0x4df4ca0	0x4df4e41	417	0	1	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x5b1ca90, +0xd9 0x171ef00->0x5b4f6a0, +0x14f 0x174d170->0x4de8830, +0x16e 0x171a0b0->0x5b1ca90. Concrete type not established
-0x4f32d70	0x4f32f11	417	0	1	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x5b1ca90, +0xd9 0x171ef00->0x5b4f6a0, +0x14f 0x174d170->0x4f2d770, +0x16e 0x171a0b0->0x5b1ca90. Concrete type not established
-0x50f0750	0x50f08f1	417	0	1	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x5b1ca90, +0xd9 0x171ef00->0x5b4f6a0, +0x14f 0x174d170->0x50eeac0, +0x16e 0x171a0b0->0x5b1ca90. Concrete type not established
-0x525be70	0x525c011	417	0	1	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x5b1ca90, +0xd9 0x171ef00->0x5b4f6a0, +0x14f 0x174d170->0x525b950, +0x16e 0x171a0b0->0x5b1ca90. Concrete type not established
-0x5495080	0x5495166	230	0	1	0	0	unreached	evm-rpc node115-dep-i3922-evm-rpc-serde-json-f64-5495080 (0x5495080)
-0x56187a0	0x5618886	230	0	1	0	0	unreached	evm-rpc node115-dep-i3922-evm-rpc-serde-json-f64-56187a0 (0x56187a0)
-0x56329b0	0x5632b51	417	0	1	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x5b1ca90, +0xd9 0x171ef00->0x5b4f6a0, +0x14f 0x174d170->0x56239c0, +0x16e 0x171a0b0->0x5b1ca90. Concrete type not established
-0x57e1bb0	0x57e1d51	417	0	1	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x5b1ca90, +0xd9 0x171ef00->0x5b4f6a0, +0x14f 0x174d170->0x57d7df0, +0x16e 0x171a0b0->0x5b1ca90. Concrete type not established
-0x58603e0	0x5860563	387	0	1	0	0	unreached	Ethereum RPC JSON writer: const_hex::encode_inner (0x58603e0)
-0x5bdb900	0x5bdba83	387	0	1	0	0	unreached	Ethereum RPC JSON writer: const_hex::encode_inner (0x5bdb900)
+start_va	end_va	size	in_closure	in_registered	in_bracketed_residual	in_method_xref	in_lock_scoped	reach	label
+0x144dcd0	0x144dced	29	0	1	0	0	0	data_pointer	Fee history Fork::name (0x144dcd0)
+0x14500d0	0x1450253	387	0	1	0	0	0	data_pointer	Ethereum RPC JSON writer: const_hex::encode_inner (0x14500d0)
+0x1454dc0	0x1454f43	387	0	1	0	0	0	unreached	Ethereum RPC JSON writer: const_hex::encode_inner (0x1454dc0)
+0x1474210	0x14742cb	187	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
+0x14d6070	0x14d612b	187	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
+0x15893d0	0x1589499	201	0	1	0	0	0	unreached	same compiled body as node115-fp-i3922-forwarder-drop-174d300 (0x174d300), but 1 of 6 callee/data referents differ: +0x7e 0x174f040->0x158bf70. Concrete type not established
+0x1589d40	0x1589dfa	186	0	1	0	0	0	unreached	exact copy of node115-fp-i3922-forwarder-cancel-174dba0 (0x174dba0); every callee and data referent is equivalent. Source window: evm-rpc write-forwarder timed request drop (0x174dba0)
+0x158c2b0	0x158c36b	187	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
+0x158c3a0	0x158c489	233	0	1	0	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174f7f0 (0x174f7f0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop_in_place::<tokio::time::Timeout<Pin<Box<dyn Future + Send>>>> (0x174f7f0)
+0x15a9350	0x15a9419	201	0	1	0	0	0	unreached	same compiled body as node115-fp-i3922-forwarder-drop-174d300 (0x174d300), but 1 of 6 callee/data referents differ: +0x7e 0x174f040->0x15ad3f0. Concrete type not established
+0x15aaa30	0x15aaaea	186	0	1	0	0	0	unreached	exact copy of node115-fp-i3922-forwarder-cancel-174dba0 (0x174dba0); every callee and data referent is equivalent. Source window: evm-rpc write-forwarder timed request drop (0x174dba0)
+0x15addd0	0x15ade8b	187	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
+0x15adfb0	0x15ae099	233	0	1	0	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174f7f0 (0x174f7f0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop_in_place::<tokio::time::Timeout<Pin<Box<dyn Future + Send>>>> (0x174f7f0)
+0x15c0260	0x15c031b	187	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
+0x15e0970	0x15e0a2b	187	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
+0x15eeb70	0x15eec39	201	0	1	0	0	0	unreached	same compiled body as node115-fp-i3922-forwarder-drop-174d300 (0x174d300), but 1 of 6 callee/data referents differ: +0x7e 0x174f040->0x15f6600. Concrete type not established
+0x15f7460	0x15f751b	187	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
+0x16a3d50	0x16a3daa	90	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>> (0x174d520) [FDE twin of 0x174d520; every relocation destination equals the canonical one]
+0x16a91e0	0x16a929b	187	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
+0x16b3d20	0x16b3dcb	171	0	1	0	0	0	data_pointer	same compiled body as node115-i3922-register-2d03200 (0x2d03200), but 2 of 7 callee/data referents differ: +0x70 0x6450a28->0x6409150, +0x99 0x2dd6bd0->0x16ba380. Concrete type not established
+0x16b3dd0	0x16b471d	2381	1	1	0	0	0	data_pointer	evm-rpc write-forwarder eth_sendRawTransaction request poll (0x16b3dd0)
+0x16b60b0	0x16b6195	229	0	1	0	0	0	data_pointer	evm-rpc eth_sendRawTransaction FnOnce shim (0x16b60b0)
+0x16b6ef0	0x16b6f4a	90	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>> (0x174d520) [FDE twin of 0x174d520; every relocation destination equals the canonical one]
+0x16b85b0	0x16b86e7	311	0	1	0	0	0	data_pointer	evm-rpc eth_sendRawTransaction handler drop (0x16b85b0)
+0x16b9370	0x16b9511	417	0	1	0	0	0	unreached	exact copy of node115-fp-i3922-jsonrpc-result-de-17044a0 (0x17044a0); every callee and data referent is equivalent. Source window: evm-rpc drop_in_place::<serde_json::Value> (copy in this CGU) (0x17044a0)
+0x16b9760	0x16b9786	38	0	1	0	0	0	data_pointer	exact copy of node115-i3922-request-2df9080 (0x2df9080); every callee and data referent is equivalent. Source window: evm-rpc request id drop (0x2df9080)
+0x16b9880	0x16b98cb	75	0	1	0	0	0	data_pointer	evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620) [FDE twin of 0x174e620; every relocation destination equals the canonical one]
+0x16b98d0	0x16b991b	75	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620) [FDE twin of 0x174e620; every relocation destination equals the canonical one]
+0x16ba380	0x16ba4a8	296	0	1	0	0	0	data_pointer	same compiled body as node115-i3922-request-2dd6bd0 (0x2dd6bd0), but 2 of 14 callee/data referents differ: +0x21 0x2df5e00->0x16b85b0, +0x92 0x64e6eb8->0x64e21a0. Concrete type not established
+0x16bb1b0	0x16bb26b	187	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
+0x16c1740	0x16c182f	239	0	1	0	0	0	unreached	Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x16c1740)
+0x16cbdb0	0x16cbe79	201	0	1	0	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174d300 (0x174d300); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop_in_place::<Result<http::Response<hyper::Body>, hyper::Error>> (0x174d300)
+0x16cbf70	0x16cbfca	90	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>> (0x174d520) [FDE twin of 0x174d520; every relocation destination equals the canonical one]
+0x16cebd0	0x16cec1b	75	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620) [FDE twin of 0x174e620; every relocation destination equals the canonical one]
+0x16cfad0	0x16cfb8b	187	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
+0x16dae70	0x16daeca	90	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>> (0x174d520) [FDE twin of 0x174d520; every relocation destination equals the canonical one]
+0x16db450	0x16db519	201	0	1	0	0	0	unreached	same compiled body as node115-fp-i3922-forwarder-drop-174d300 (0x174d300), but 1 of 6 callee/data referents differ: +0x7e 0x174f040->0x16e08c0. Concrete type not established
+0x16ddb60	0x16ddbab	75	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620) [FDE twin of 0x174e620; every relocation destination equals the canonical one]
+0x16e0510	0x16e05cb	187	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
+0x16f1360	0x16f13be	94	0	1	0	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174d2a0 (0x174d2a0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop of hyper::body::to_bytes future (0x174d2a0)
+0x16f1630	0x16f168a	90	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>> (0x174d520) [FDE twin of 0x174d520; every relocation destination equals the canonical one]
+0x16f3a40	0x16f3a8b	75	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620) [FDE twin of 0x174e620; every relocation destination equals the canonical one]
+0x16f4cf0	0x16f4dab	187	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
+0x16fdba0	0x16fdf82	994	0	1	0	0	0	unreached	evm-rpc ContentRefDeserializer::deserialize_any, visitor of the JsonRpcResult::Result variant (0x16fdba0)
+0x16fdf90	0x16fe4d2	1346	0	1	0	0	0	unreached	evm-rpc ContentRefDeserializer::deserialize_any, visitor of the JsonRpcResult::Error variant (0x16fdf90)
+0x16fe920	0x16ff3b2	2706	0	1	0	0	0	unreached	<serde::private::de::content::ContentRefDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_struct::<<misc_state_decode::JsonRpcError as serde_core (0x16fe920)
+0x16ffb20	0x16ffc77	343	0	1	0	0	0	data_pointer	evm-rpc eth_sendRawTransaction named ParamsObject from_trait (0x16ffb20)
+0x1703950	0x1703a36	230	0	1	0	0	0	unreached	evm-rpc node115-dep-i3922-evm-rpc-serde-json-f64-1703950 (0x1703950)
+0x1703b10	0x1703b9c	140	0	1	0	0	0	unreached	evm-rpc node115-fp-i3922-evm-rpc-res-bytes-jsonerr-drop-1703b10 (0x1703b10)
+0x1703d20	0x1703de4	196	0	1	0	0	0	unreached	evm-rpc drop_in_place::<Result<JsonRpcResult, serde_json::Error>> (copy in the outer visitor CGU; 0x174d1d0 is the registered first copy) (0x1703d20)
+0x17040a0	0x17040e9	73	0	1	0	0	0	unreached	serde_core 1.0.229 core::ptr::drop_in_place::<Option<(serde_core::private::content::Content, Content)>> (0x17040a0)
+0x1704150	0x17041dc	140	0	1	0	0	0	data_pointer	evm-rpc node115-fp-i3922-evm-rpc-res-bytes-jsonerr-drop-1704150 (0x1704150)
+0x17041e0	0x170435b	379	0	1	0	0	0	unreached	evm-rpc JSON-RPC API error destructor (0x17041e0)
+0x17044a0	0x1704641	417	0	1	0	0	0	unreached	evm-rpc drop_in_place::<serde_json::Value> (copy in this CGU) (0x17044a0)
+0x1704650	0x1704676	38	0	1	0	0	0	unreached	exact copy of node115-i3922-request-2df9080 (0x2df9080); every callee and data referent is equivalent. Source window: evm-rpc request id drop (0x2df9080)
+0x17048c0	0x17048f7	55	0	1	0	0	0	unreached	evm-rpc drop_in_place::<JsonRpcError> (0x17048c0)
+0x1705060	0x170517c	284	0	1	0	0	0	unreached	evm-rpc JSON-RPC error converter (0x1705060)
+0x1707920	0x17080d5	1973	0	1	0	0	0	data_pointer	eth_sendRawTransaction ParamsObject visitor for bytes (0x1707920)
+0x1714300	0x171434b	75	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620) [FDE twin of 0x174e620; every relocation destination equals the canonical one]
+0x1718b10	0x1718b59	73	0	1	0	0	0	unreached	serde_core 1.0.229 core::ptr::drop_in_place::<Option<(serde_core::private::content::Content, Content)>> (0x1718b10)
+0x1726490	0x1726631	417	0	1	0	0	0	unreached	exact copy of node115-fp-i3922-jsonrpc-result-de-17044a0 (0x17044a0); every callee and data referent is equivalent. Source window: evm-rpc drop_in_place::<serde_json::Value> (copy in this CGU) (0x17044a0)
+0x1726770	0x17267bb	75	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620) [FDE twin of 0x174e620; every relocation destination equals the canonical one]
+0x172f900	0x172f95a	90	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>> (0x174d520) [FDE twin of 0x174d520; every relocation destination equals the canonical one]
+0x1732e20	0x1732e6b	75	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620) [FDE twin of 0x174e620; every relocation destination equals the canonical one]
+0x17342f0	0x17343ab	187	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
+0x17480e0	0x174bd5e	15486	1	0	0	0	0	data_pointer	closure: evm_rpc/src/evm_write_forwarder.rs:85
+0x174c6f0	0x174c709	25	0	1	0	0	0	data_pointer	serde Visitor::expecting (struct variant JsonRpcResult::Error) (0x174c6f0)
+0x174c710	0x174c729	25	0	1	0	0	0	data_pointer	serde Visitor::expecting (struct JsonRpcError) (0x174c710)
+0x174c730	0x174c749	25	0	1	0	0	0	data_pointer	evm-rpc serde field-identifier Visitor::expecting (0x174c730)
+0x174c750	0x174c769	25	0	1	0	0	0	data_pointer	serde Visitor::expecting (struct variant JsonRpcResult::Success) (0x174c750)
+0x174c770	0x174c789	25	0	1	0	0	0	data_pointer	serde Visitor::expecting (struct JsonRpcResponse) (0x174c770)
+0x174c790	0x174c7a9	25	0	1	0	0	0	data_pointer	serde Visitor::expecting (struct ParamsObject) (0x174c790)
+0x174c7b0	0x174c927	375	0	1	0	0	0	data_pointer	evm-rpc evm_write_forwarder error message builder (0x174c7b0)
+0x174c930	0x174cbbd	653	0	1	0	0	0	unreached	evm-rpc API-error message builder (0x174c930)
+0x174d1d0	0x174d294	196	0	1	0	0	0	unreached	evm-rpc drop_in_place::<Result<JsonRpcResult, serde_json::Error>> (0x174d1d0)
+0x174d2a0	0x174d2fe	94	0	1	0	0	0	data_pointer	evm-rpc forwarder drop of hyper::body::to_bytes future (0x174d2a0)
+0x174d300	0x174d3c9	201	0	1	0	0	0	data_pointer	evm-rpc forwarder drop_in_place::<Result<http::Response<hyper::Body>, hyper::Error>> (0x174d300)
+0x174d520	0x174d57a	90	0	1	0	0	0	data_pointer	evm-rpc forwarder drop_in_place::<futures_channel::mpsc::Receiver<Result<Bytes, hyper::Error>>> (0x174d520)
+0x174d8d0	0x174d9b2	226	0	1	0	0	0	data_pointer	evm-rpc forwarder drop_in_place::<tokio::time::Timeout<to_bytes future>> (0x174d8d0)
+0x174dad0	0x174db7e	174	0	1	0	0	0	data_pointer	evm-rpc eth_sendRawTransaction forwarder future drop (0x174dad0)
+0x174dba0	0x174dc5a	186	0	1	0	0	0	data_pointer	evm-rpc write-forwarder timed request drop (0x174dba0)
+0x174dc60	0x174dcf2	146	0	1	0	0	0	data_pointer	evm-rpc write-forwarder timed body read drop (0x174dc60)
+0x174de10	0x174dec4	180	0	1	0	0	0	data_pointer	evm-rpc forwarder drop_in_place::<http::request::Parts> (0x174de10)
+0x174def0	0x174df5c	108	0	1	0	0	0	data_pointer	evm-rpc forwarder drop_in_place::<h2::share::RecvStream> (0x174def0)
+0x174e090	0x174e346	694	0	1	0	0	0	data_pointer	evm-rpc forwarder drop_in_place::<hyper::Body> (0x174e090)
+0x174e3c0	0x174e561	417	0	1	0	0	0	data_pointer	evm-rpc drop_in_place::<serde_json::Value> (copy in this CGU) (0x174e3c0)
+0x174e5d0	0x174e61b	75	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<http::Extensions> (second identical copy) (0x174e5d0)
+0x174e620	0x174e66b	75	0	1	0	0	0	data_pointer	evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620)
+0x174e670	0x174e7ae	318	0	1	0	0	0	data_pointer	evm-rpc forwarder drop_in_place::<http::HeaderMap> (0x174e670)
+0x174eff0	0x174f032	66	0	1	0	0	0	data_pointer	evm-rpc forwarder drop_in_place::<http::Request<hyper::Body>> (0x174eff0)
+0x174f040	0x174f0c0	128	0	1	0	0	0	data_pointer	evm-rpc forwarder drop_in_place::<http::Response<hyper::Body>> (0x174f040)
+0x174f360	0x174f41b	187	0	1	0	0	0	data_pointer	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360)
+0x174f420	0x174f7a8	904	0	1	0	0	0	data_pointer	evm-rpc write-forwarder HTTP exchange cancellation (0x174f420)
+0x174f7f0	0x174f8d9	233	0	1	0	0	0	data_pointer	evm-rpc forwarder drop_in_place::<tokio::time::Timeout<Pin<Box<dyn Future + Send>>>> (0x174f7f0)
+0x174f8e0	0x174fcc4	996	0	1	0	0	0	data_pointer	evm-rpc write-forwarder timed HTTP request cancellation (0x174f8e0)
+0x174fe20	0x174ff07	231	0	1	0	0	0	data_pointer	evm-rpc forwarder drop_in_place::<Option<Box<hyper::body::body::Extra>>> (0x174fe20)
+0x17512c0	0x175137e	190	0	1	0	1	0	root	evm-rpc write-forwarder eth_sendRawTransaction module registration (0x17512c0)
+0x1751380	0x17514d6	342	0	1	0	0	0	unreached	evm-rpc JsonRpcResult::deserialize::<FlatMapDeserializer<serde_json::Error>> (0x1751380)
+0x1757040	0x175743a	1018	0	1	0	0	0	unreached	EvmRpcConfig field visitor visit_bytes_rmp (0x1757040)
+0x17577c0	0x17577d9	25	0	1	0	0	0	data_pointer	serde Visitor::expecting (struct EvmRpcConfig) (0x17577c0)
+0x17577e0	0x17577f9	25	0	1	0	0	0	data_pointer	evm-rpc serde field-identifier Visitor::expecting (0x17577e0)
+0x1757b10	0x1757b39	41	0	1	0	0	0	unreached	limiter tracker cleanup model, original type unknown (second)
+0x1757d60	0x1757dab	75	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<http::Extensions> (0x174e620) [FDE twin of 0x174e620; every relocation destination equals the canonical one]
+0x175cc70	0x175cea5	565	0	1	0	0	0	unreached	evm-rpc struct serialize ExpensiveCallLimiterConfig (0x175cc70)
+0x175ceb0	0x175d24e	926	1	1	0	0	0	unreached	evm-rpc expensive_call_limiter init (0x175ceb0)
+0x175d250	0x175d4f2	674	1	1	0	0	0	unreached	evm-rpc expensive_call_limiter select (0x175d250)
+0x1883da0	0x1883de9	73	0	1	0	0	0	unreached	serde_core 1.0.229 core::ptr::drop_in_place::<Option<(serde_core::private::content::Content, Content)>> (0x1883da0)
+0x1d96d90	0x1d96e67	215	0	1	0	0	0	unreached	Option<Box<BlockOverrides>> drop (0x1d96d90)
+0x1d9c750	0x1d9c799	73	0	1	0	0	0	unreached	serde_core 1.0.229 core::ptr::drop_in_place::<Option<(serde_core::private::content::Content, Content)>> (0x1d9c750)
+0x1dacba0	0x1dacd41	417	0	1	0	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x2309610, +0xd9 0x171ef00->0x23243d0, +0x14f 0x174d170->0x1d96ba0, +0x16e 0x171a0b0->0x2309610. Concrete type not established
+0x1dae2f0	0x1dae316	38	0	1	0	0	0	unreached	exact copy of node115-i3922-request-2df9080 (0x2df9080); every callee and data referent is equivalent. Source window: evm-rpc request id drop (0x2df9080)
+0x1db10c0	0x1db12c4	516	0	1	0	0	0	unreached	eth_call ParamsObject drop (0x1db10c0)
+0x1e43ca0	0x1e45296	5622	0	1	0	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_estimateGas (0x1e43ca0)
+0x1e52610	0x1e5327f	3183	0	1	0	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_feeHistory (0x1e52610)
+0x1e64540	0x1e64c72	1842	0	1	0	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getBlockReceipts (0x1e64540)
+0x1e6e3c0	0x1e6ead5	1813	0	1	0	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getSystemTxsByBlockHash (0x1e6e3c0)
+0x1e74760	0x1e74e75	1813	0	1	0	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getTransactionByHash (0x1e74760)
+0x1e94260	0x1e94856	1526	0	1	0	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getSystemTxsByBlockNumber (0x1e94260)
+0x1ebbd40	0x1ebc510	2000	0	1	0	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getTransactionByBlockNumberAndIndex (0x1ebbd40)
+0x1ec4460	0x1ec4b75	1813	0	1	0	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getBlockTransactionCountByHash (0x1ec4460)
+0x1f16510	0x1f16c25	1813	0	1	0	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getTransactionReceipt (0x1f16510)
+0x1f1ee60	0x1f1f78b	2347	0	1	0	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getTransactionByBlockHashAndIndex (0x1f1ee60)
+0x1f2ab10	0x1f2b1c0	1712	0	1	0	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_usingBigBlocks (0x1f2ab10)
+0x1f4cb80	0x1f4d419	2201	0	1	0	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getBlockByHash (0x1f4cb80)
+0x1f4f020	0x1f4fd1e	3326	0	1	0	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getStorageAt (0x1f4f020)
+0x1f5cc20	0x1f5d635	2581	0	1	0	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getBalance (0x1f5cc20)
+0x1f66f60	0x1f67889	2345	0	1	0	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getLogs (0x1f66f60)
+0x1f82690	0x1f83eaf	6175	0	1	0	0	0	unreached	eth_call four-field ParamsObject reader (0x1f82690)
+0x1f87830	0x1f88245	2581	0	1	0	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getCode (0x1f87830)
+0x1f8bba0	0x1f8c2eb	1867	0	1	0	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getBlockByNumber (0x1f8bba0)
+0x1f92200	0x1f927f6	1526	0	1	0	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getBlockTransactionCountByNumber (0x1f92200)
+0x1f970a0	0x1f97ab5	2581	0	1	0	0	0	unreached	evm-rpc ParamsObject JSON reader of eth_getTransactionCount (0x1f970a0)
+0x22cfd70	0x22cff9d	557	0	1	0	0	0	unreached	Ethereum RPC JSON writer: alloy_eip7702::auth_list::_::<impl serde_core::ser::Serialize for alloy_eip7702::auth_list::SignedAuthorization>::serialize (0x22cfd70)
+0x22fe0f0	0x22fe120	48	0	1	0	0	0	unreached	Transaction list cleanup model, original type unknown (release)
+0x22ffec0	0x22fff09	73	0	1	0	0	0	unreached	serde_core 1.0.229 core::ptr::drop_in_place::<Option<(serde_core::private::content::Content, Content)>> (0x22ffec0)
+0x2316480	0x23164ea	106	0	1	0	0	0	data_pointer	evm-rpc optional receipt clone adapter (0x2316480)
+0x231c200	0x231c57e	894	0	1	0	0	0	data_pointer	RPC receipt spec_from_iter (0x231c200)
+0x231d650	0x231d71a	202	0	1	0	0	0	data_pointer	RPC receipt from_iter_in_place (0x231d650)
+0x232df90	0x232dfee	94	1	1	0	0	0	data_pointer	evm-rpc evm-rpc evm_store::resolve_block_number (0x232df90) (RE-015-node115-stream-f-async-and-rpc-logic-byte-matches)
+0x232dff0	0x232e7c5	2005	1	0	0	0	0	data_pointer	closure: evm_rpc/src/evm_store.rs:627
+0x2331790	0x2331914	388	0	1	0	0	0	unreached	Ethereum RPC JSON writer: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::end (0x2331790)
+0x250e2a0	0x250e3f6	342	0	1	0	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250e2a0)
+0x250e400	0x250e56e	366	0	1	0	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250e400)
+0x250e570	0x250e627	183	0	1	0	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250e570)
+0x250e630	0x250e783	339	0	1	0	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250e630)
+0x250e790	0x250e8e9	345	0	1	0	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250e790)
+0x250e8f0	0x250ea55	357	0	1	0	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250e8f0)
+0x250ea60	0x250ebd4	372	0	1	0	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250ea60)
+0x250ebe0	0x250ecc4	228	0	1	0	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250ebe0)
+0x250ecd0	0x250ee44	372	0	1	0	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250ecd0)
+0x250ee50	0x250efa5	341	0	1	0	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250ee50)
+0x250efb0	0x250f11d	365	0	1	0	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250efb0)
+0x250f120	0x250f1d7	183	0	1	0	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field (0x250f120)
+0x25903d0	0x2590520	336	0	1	0	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x25903d0)
+0x2594ab0	0x2594b8c	220	0	1	0	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x2594ab0)
+0x2595980	0x2595afa	378	0	1	0	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x2595980)
+0x259a430	0x259a56c	316	0	1	0	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x259a430)
+0x259d7b0	0x259d88c	220	0	1	0	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x259d7b0)
+0x25a2fc0	0x25a30f5	309	0	1	0	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x25a2fc0)
+0x25a8c20	0x25a8cf9	217	0	1	0	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x25a8c20)
+0x25ad180	0x25ad2df	351	0	1	0	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x25ad180)
+0x25b3530	0x25b367f	335	0	1	0	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x25b3530)
+0x25b8b70	0x25b8c55	229	0	1	0	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x25b8b70)
+0x262d460	0x262d5bf	351	0	1	0	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x262d460)
+0x262d5c0	0x262d688	200	0	1	0	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeMap<M> as serde_core::ser::SerializeMap>::serialize_entry (0x262d5c0)
+0x262d690	0x262d7e0	336	0	1	0	0	0	unreached	Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry (0x262d690)
+0x262d8a0	0x262d954	180	0	1	0	0	0	unreached	Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeMap<M> as serde_core::ser::SerializeMap>::serialize_entry (0x262d8a0)
+0x2666d20	0x2666ec2	418	0	1	0	0	0	unreached	JsonStorageKey untagged decoder for eth_getStorageAt (0x2666d20)
+0x2692260	0x2692438	472	0	1	0	0	0	data_pointer	Fee history fork_lookup (0x2692260)
+0x26ae950	0x26aeaf1	417	0	1	0	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x2309610, +0xd9 0x171ef00->0x23243d0, +0x14f 0x174d170->0x26a9ed0, +0x16e 0x171a0b0->0x2309610. Concrete type not established
+0x2762880	0x2762966	230	0	1	0	0	0	unreached	evm-rpc node115-dep-i3922-evm-rpc-serde-json-f64-2762880 (0x2762880)
+0x2774670	0x2774756	230	0	1	0	0	0	unreached	evm-rpc node115-dep-i3922-evm-rpc-serde-json-f64-2774670 (0x2774670)
+0x277e8c0	0x277ea61	417	0	1	0	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x2309610, +0xd9 0x171ef00->0x23243d0, +0x14f 0x174d170->0x2776a10, +0x16e 0x171a0b0->0x2309610. Concrete type not established
+0x2784a20	0x2784bcb	427	0	1	0	0	0	data_pointer	RPC receipt try_process (0x2784a20)
+0x27870e0	0x27872b7	471	0	1	0	0	0	data_pointer	RPC receipt forget_allocation_drop_remaining (0x27870e0)
+0x2967920	0x29679f5	213	0	1	0	0	0	unreached	Ethereum RPC JSON writer: alloy_serde::quantity::opt::serialize (0x2967920)
+0x298af40	0x298b04d	269	0	1	0	0	0	unreached	Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x298af40)
+0x298b050	0x298b14f	255	0	1	0	0	0	unreached	Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x298b050)
+0x298b480	0x298b759	729	0	1	0	0	0	unreached	Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x298b480)
+0x298bcd0	0x298be4b	379	0	1	0	0	0	unreached	Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x298bcd0)
+0x298c310	0x298c3fd	237	0	1	0	0	0	unreached	Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x298c310)
+0x298c550	0x298c63f	239	0	1	0	0	0	unreached	Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x298c550)
+0x299e410	0x299e673	611	0	1	0	0	0	unreached	BlockOverrides field visitor visit_str_json (0x299e410)
+0x29aee50	0x29aef58	264	0	1	0	0	0	unreached	EthCallOverrides::FieldVisitor::visit_str (tag0)
+0x29b02f0	0x29b0309	25	0	1	0	0	0	data_pointer	serde Visitor::expecting (struct ParamsObject) (0x29b02f0)
+0x29e1a70	0x29e1af4	132	0	1	0	0	0	data_pointer	Timed EVM RPC permit future drop (0x29e1a70)
+0x29e20e0	0x29e21b7	215	0	1	0	0	0	data_pointer	Option<Box<BlockOverrides>> drop (0x29e20e0)
+0x29e3f40	0x29e422c	748	0	1	0	0	0	data_pointer	RPC receipt envelope (0x29e3f40)
+0x29e4430	0x29e44ac	124	0	1	0	0	0	data_pointer	same compiled body as node115-nr-w10-2a991a0 (0x2a991a0), but 1 of 9 callee/data referents differ: +0xc 0x2ac0500->0x29f5390. Owner from this copy's own callers. Concrete type not established
+0x29e6200	0x29e6563	867	0	1	0	0	0	unreached	RPC receipt ControlFlow (0x29e6200)
+0x29e6570	0x29e6674	260	0	1	0	0	0	data_pointer	RPC receipt Result (0x29e6570)
+0x29e6c60	0x29e6c85	37	0	1	0	0	0	data_pointer	evm-rpc nested archive-read cleanup: cleanup_block_by_hash
+0x29e6db0	0x29e6dd5	37	0	1	0	0	0	data_pointer	evm-rpc nested archive-read cleanup: cleanup_transaction_by_hash
+0x29e7280	0x29e729d	29	0	1	0	0	0	unreached	simulation result cleanup (0x29e7280)
+0x29e7470	0x29e7495	37	0	1	0	0	0	data_pointer	evm-rpc nested archive-read cleanup: cleanup_count_by_hash
+0x29e7640	0x29e7665	37	0	1	0	0	0	data_pointer	evm-rpc nested archive-read cleanup: cleanup_indexed_by_hash
+0x29e9670	0x29e9750	224	0	1	0	0	0	data_pointer	Optional state override map drop (0x29e9670)
+0x29e99b0	0x29e9a0d	93	0	1	0	0	0	data_pointer	Fee history archive range future drop (0x29e99b0)
+0x29e9de0	0x29e9dfd	29	0	1	0	0	0	unreached	simulation result cleanup (0x29e9de0)
+0x29ea680	0x29ea8d5	597	0	1	0	0	0	data_pointer	eth_call handler future drop (0x29ea680)
+0x29eab90	0x29eac13	131	0	1	0	0	0	data_pointer	evm-rpc eth_getLogs handler cancellation (0x29eab90)
+0x29ead00	0x29ead56	86	0	1	0	0	0	data_pointer	evm-rpc eth_feeHistory handler cancellation (0x29ead00)
+0x29eadd0	0x29eaf2f	351	0	1	0	0	0	data_pointer	evm-rpc eth_estimateGas handler cancellation (0x29eadd0)
+0x29eaf30	0x29eb241	785	0	1	0	0	0	data_pointer	Fee history calculation future drop (0x29eaf30)
+0x29eb250	0x29eb2bf	111	0	1	0	0	0	data_pointer	evm-rpc eth_getBlockByHash handler cancellation (0x29eb250)
+0x29eb2f0	0x29eb356	102	0	1	0	0	0	data_pointer	evm-rpc eth_getBlockReceipts handler cancellation (0x29eb2f0)
+0x29eb360	0x29eb3c6	102	0	1	0	0	0	data_pointer	evm-rpc eth_getBlockByNumber handler cancellation (0x29eb360)
+0x29eb5a0	0x29eb60f	111	0	1	0	0	0	data_pointer	evm-rpc eth_getTransactionByHash handler cancellation (0x29eb5a0)
+0x29eb610	0x29eb676	102	0	1	0	0	0	data_pointer	evm-rpc eth_getTransactionReceipt handler cancellation (0x29eb610)
+0x29eb740	0x29eb7af	111	0	1	0	0	0	data_pointer	evm-rpc eth_getSystemTxsByBlockHash handler cancellation (0x29eb740)
+0x29eb8e0	0x29eb946	102	0	1	0	0	0	data_pointer	evm-rpc eth_getSystemTxsByBlockNumber handler cancellation (0x29eb8e0)
+0x29eb950	0x29eb9bf	111	0	1	0	0	0	data_pointer	evm-rpc eth_getBlockTransactionCountByHash handler cancellation (0x29eb950)
+0x29eb9c0	0x29eba26	102	0	1	0	0	0	data_pointer	evm-rpc eth_getBlockTransactionCountByNumber handler cancellation (0x29eb9c0)
+0x29eba30	0x29ebc2a	506	0	1	0	0	0	data_pointer	eth_call saved inputs drop (0x29eba30)
+0x29ebc30	0x29ebc9f	111	0	1	0	0	0	data_pointer	evm-rpc eth_getTransactionByBlockHashAndIndex handler cancellation (0x29ebc30)
+0x29ebe70	0x29ebed6	102	0	1	0	0	0	data_pointer	evm-rpc eth_getTransactionByBlockNumberAndIndex handler cancellation (0x29ebe70)
+0x29ebee0	0x29ec000	288	0	1	0	0	0	data_pointer	estimate input cleanup (0x29ebee0)
+0x29ec000	0x29ec01d	29	0	1	0	0	0	unreached	simulation result cleanup (0x29ec000)
+0x29effc0	0x29f00e6	294	0	1	0	0	0	data_pointer	evm-rpc eth_estimateGas simulation dispatch cancellation (0x29effc0)
+0x29f1450	0x29f1576	294	0	1	0	0	0	data_pointer	evm-rpc eth_call simulation dispatch cancellation (0x29f1450)
+0x29f32d0	0x29f33df	271	0	1	0	0	0	data_pointer	evm-rpc eth_estimateGas simulation job cancellation (0x29f32d0)
+0x29f3540	0x29f3607	199	0	1	0	0	0	unreached	eth_call boxed block override disposal (0x29f3540)
+0x29f4eb0	0x29f5225	885	0	1	0	0	0	unreached	Simulation context cleanup (0x29f4eb0)
+0x29f5440	0x29f554f	271	0	1	0	0	0	data_pointer	evm-rpc eth_call simulation job cancellation (0x29f5440)
+0x2a04070	0x2a0465c	1516	1	1	0	0	0	data_pointer	evm-rpc expensive_call_limiter.rs:56 permit acquisition poll (0x2a04070)
+0x2a05f60	0x2a06528	1480	0	1	0	1	0	root	evm-rpc core builder (0x2a05f60)
+0x2a06530	0x2a06707	471	0	1	0	0	0	data_pointer	evm-rpc request context with IpAddr extension (0x2a06530)
+0x2a06710	0x2a07039	2345	0	1	0	0	0	data_pointer	evm-rpc evm_rpc.rs:454 eth_latestBlockNumber lock-scoped handler (0x2a06710)
+0x2a07040	0x2a098a7	10343	0	0	0	0	1	unreached	lock-scoped closure: evm_rpc.rs closure 0x2b29f80 -> base lock_id helper 0x29c87b0 (abci_state) -> std shim 0x2a52d40
+0x2a098b0	0x2a0acb9	5129	0	0	0	0	1	unreached	lock-scoped closure: evm_rpc.rs closure 0x2b215d0 -> base lock_id helper 0x29c1ee0 (abci_state) -> std shim 0x2a4dc20
+0x2a0acc0	0x2a0b327	1639	1	1	0	0	0	data_pointer	evm-rpc evm_store.rs:465 complete archive range poll (0x2a0acc0)
+0x2a0b330	0x2a0b969	1593	1	1	0	0	0	data_pointer	evm-rpc evm_store.rs:258 block view poll (0x2a0b330)
+0x2a0b970	0x2a0bf44	1492	1	1	0	0	0	data_pointer	evm-rpc evm_store.rs:342 block system-transactions future (0x2a0b970)
+0x2a0bf50	0x2a0c2ce	894	1	1	0	0	0	data_pointer	evm-rpc evm_store.rs:488 block lookup poll (0x2a0bf50)
+0x2a0c2d0	0x2a0c919	1609	1	1	0	0	0	data_pointer	evm-rpc evm_store.rs:225 block transaction-count future poll (0x2a0c2d0)
+0x2a0c920	0x2a0ced9	1465	1	1	0	0	0	data_pointer	evm-rpc evm_store.rs:322 transaction by index poll (0x2a0c920)
+0x2a1a0b0	0x2a1a0fd	77	0	1	0	0	0	unreached	Ethereum RPC JSON writer: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::end (0x2a1a0b0)
+0x2a1f3b0	0x2a1fd1d	2413	0	1	0	1	0	data_pointer	evm-rpc evm_rpc.rs:454 eth_getStorageAt lock-scoped handler (0x2a1f3b0)
+0x2a1fd20	0x2a21c6d	8013	1	0	0	0	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:421,evm_rpc/src/evm_rpc.rs:514,evm_rpc/src/reth_rpc_helpers_copied.rs:145,evm_rpc/src/reth_rpc_helpers_copied.rs:36
+0x2a21c70	0x2a225bd	2381	0	1	0	1	0	data_pointer	evm-rpc evm_rpc.rs:454 eth_blockNumber lock-scoped handler (0x2a21c70)
+0x2a225c0	0x2a2334f	3471	1	0	0	1	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:430,evm_rpc/src/evm_rpc.rs:461
+0x2a23350	0x2a238da	1418	1	1	0	0	0	data_pointer	evm-rpc evm_rpc.rs:322 eth_getBlockByHash async poll (0x2a23350)
+0x2a238e0	0x2a2487f	3999	1	0	1	0	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:367,evm_rpc/src/evm_store.rs:406,evm_rpc/src/evm_store.rs:452
+0x2a24880	0x2a24bd8	856	1	1	0	0	0	data_pointer	evm-rpc evm-rpc evm_rpc.rs:332 get_block_by_number async poll (0x2a24880) (RE-015-node115-stream-f-logic-wave3-byte-matches)
+0x2a24be0	0x2a254f7	2327	0	1	1	1	0	data_pointer	evm-rpc evm_rpc.rs:454 eth_usingBigBlocks lock-scoped handler (0x2a24be0)
+0x2a25500	0x2a25e4a	2378	0	1	1	0	0	data_pointer	evm-rpc evm_rpc.rs:454 eth_transactionCount lock-scoped handler (0x2a25500)
+0x2a25e50	0x2a2679d	2381	0	1	1	1	0	data_pointer	evm-rpc evm_rpc.rs:454 eth_bigBlockGasPrice lock-scoped handler (0x2a25e50)
+0x2a267a0	0x2a26d3c	1436	1	1	0	0	0	data_pointer	evm-rpc transaction_by_hash poll (0x2a267a0)
+0x2a26d40	0x2a28300	5568	1	0	1	0	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:362,evm_rpc/src/evm_store.rs:356,evm_rpc/src/evm_store.rs:368,evm_rpc/src/evm_store.rs:369
+0x2a28300	0x2a288dd	1501	1	1	0	0	0	data_pointer	evm-rpc evm_rpc.rs:245 block-hash Vec async poll (0x2a28300)
+0x2a288e0	0x2a28c72	914	1	1	0	0	0	data_pointer	evm-rpc evm_rpc.rs:254 block-number Vec async poll (0x2a288e0)
+0x2a28c80	0x2a29310	1680	1	1	0	0	0	data_pointer	evm-rpc evm_rpc.rs:308 block-hash U256 async poll (0x2a28c80)
+0x2a29310	0x2a29754	1092	1	1	0	0	0	data_pointer	evm-rpc evm_rpc.rs:317 block-number U256 async poll (0x2a29310)
+0x2a29760	0x2a29d22	1474	1	1	0	0	0	data_pointer	evm-rpc transaction_by_block_hash poll (0x2a29760)
+0x2a29d30	0x2a2a0d3	931	1	1	0	0	0	data_pointer	evm-rpc evm_rpc.rs:357 eth_getTransactionByBlockNumberAndIndex async poll (0x2a29d30)
+0x2a2a0e0	0x2a2b882	6050	1	0	0	1	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:385,evm_rpc/src/evm_rpc.rs:461
+0x2a2b890	0x2a2c1fd	2413	0	1	0	0	0	data_pointer	evm-rpc evm_rpc.rs:454 eth_balance lock-scoped handler (0x2a2b890)
+0x2a2c200	0x2a2cb6d	2413	0	1	0	1	0	data_pointer	evm-rpc evm_rpc.rs:454 eth_getCode lock-scoped handler (0x2a2c200)
+0x2a2cb70	0x2a2f0c7	9559	1	0	0	0	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:280,evm_rpc/src/evm_store.rs:113,evm_rpc/src/evm_store.rs:155
+0x2a2f0d0	0x2a2fa1d	2381	0	1	0	1	0	data_pointer	evm-rpc evm_rpc.rs:454 eth_gasPrice lock-scoped handler (0x2a2f0d0)
+0x2a2fd10	0x2a2ffd3	707	0	1	0	0	0	unreached	Simulation gas allowance from balance and price (0x2a2fd10)
+0x2a315b0	0x2a31733	387	0	1	0	0	0	unreached	Ethereum RPC JSON writer: const_hex::encode_inner (0x2a315b0)
+0x2a35070	0x2a3518f	287	0	1	0	0	0	unreached	EVM RPC profiled-mutex timed closure with an empty body (0x2a35070)
+0x2a353d0	0x2a35637	615	0	1	0	0	0	unreached	EVM RPC profiled-mutex closure selecting an expensive-call limiter (0x2a353d0)
+0x2a366a0	0x2a36bb2	1298	0	1	0	0	0	unreached	EVM RPC ProfiledRwLock compute_read closure reading a state word at +0x15a0 (0x2a366a0)
+0x2a3eb60	0x2a3f072	1298	0	1	0	0	0	data_pointer	EVM RPC ProfiledRwLock compute_read closure reading a state word at +0x39d8 (0x2a3eb60)
+0x2a47710	0x2a47da3	1683	0	1	0	0	0	data_pointer	evm-rpc transactionCount read callback (0x2a47710)
+0x2a4bed0	0x2a4c477	1447	0	1	0	0	0	data_pointer	evm-rpc bigBlockGasPrice read callback (0x2a4bed0)
+0x2a53630	0x2a53bd7	1447	0	1	0	0	0	data_pointer	evm-rpc gasPrice read callback (0x2a53630)
+0x2a92a50	0x2a92b01	177	0	1	0	0	0	data_pointer	once_cell OnceCell<B256>::initialize closure shim for get_or_init(|| header.hash_slow()) (alloy-consensus 2.5.0 Header RLP into a Vec, keccak256); used by evm-rpc handlers 0x2a238e0 and 0x2a26d40 through once_cell initialize 0x2b7b530 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17hc7edbef24e148de7E
+0x2a93550	0x2a93628	216	0	1	0	0	0	data_pointer	Unstarted eth_call worker closure drop (0x2a93550)
+0x2a965b0	0x2a966b5	261	0	1	0	0	0	data_pointer	eth_estimateGas task stage consumption (0x2a965b0)
+0x2a97740	0x2a97818	216	0	1	0	0	0	data_pointer	eth_call task stage drop (0x2a97740)
+0x2a98b50	0x2a98c27	215	0	1	0	0	0	data_pointer	Option<Box<BlockOverrides>> drop (0x2a98b50)
+0x2a98dc0	0x2a98e91	209	0	1	0	0	0	data_pointer	eth_call task cell drop (0x2a98dc0)
+0x2a9aaa0	0x2a9aba5	261	0	1	0	0	0	data_pointer	eth_call task stage consumption (0x2a9aaa0)
+0x2a9c300	0x2a9c35e	94	0	1	0	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174d2a0 (0x174d2a0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop of hyper::body::to_bytes future (0x174d2a0)
+0x2a9cb20	0x2a9cbe9	201	0	1	0	0	0	unreached	same compiled body as node115-fp-i3922-forwarder-drop-174d300 (0x174d300), but 1 of 6 callee/data referents differ: +0x7e 0x174f040->0x2abee70. Concrete type not established
+0x2aa0cf0	0x2aa0db9	201	0	1	0	0	0	unreached	same compiled body as node115-fp-i3922-forwarder-drop-174d300 (0x174d300), but 1 of 6 callee/data referents differ: +0x7e 0x174f040->0x2ac8fe0. Concrete type not established
+0x2aa2f90	0x2aa3072	226	0	1	0	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174d8d0 (0x174d8d0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop_in_place::<tokio::time::Timeout<to_bytes future>> (0x174d8d0)
+0x2aa7cc0	0x2aa80cc	1036	0	1	0	0	0	data_pointer	eth_call Result drop (0x2aa7cc0)
+0x2aad690	0x2aad894	516	0	1	0	0	0	data_pointer	TransactionRequest and two overrides drop (0x2aad690)
+0x2aad8f0	0x2aada1a	298	0	1	0	0	0	data_pointer	TransactionRequest and state override drop (0x2aad8f0)
+0x2ab9db0	0x2ab9f34	388	0	1	0	0	0	data_pointer	exact copy of node115-info-error-cleanup-29ef330 (0x29ef330); every callee and data referent is equivalent. Owner from this copy's own callers. Source window: info result shared error cleanup node115_error_drop..Inner
+0x2ac5c70	0x2ac5e50	480	0	1	0	0	0	data_pointer	Unstarted eth_estimateGas worker drop (0x2ac5c70)
+0x2ac65f0	0x2ac66ab	187	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
+0x2ac7df0	0x2ac7ed9	233	0	1	0	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174f7f0 (0x174f7f0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop_in_place::<tokio::time::Timeout<Pin<Box<dyn Future + Send>>>> (0x174f7f0)
+0x2ac9380	0x2ac9456	214	0	1	0	0	0	data_pointer	eth_estimateGas task stage drop (0x2ac9380)
+0x2b14fd0	0x2b15157	391	0	1	0	0	0	data_pointer	Tokio try_read_output for eth_call
+0x2b15a80	0x2b15c67	487	0	1	0	0	0	data_pointer	Tokio try_read_output for eth_estimateGas
+0x2b1a8a0	0x2b1ab42	674	0	1	0	0	0	data_pointer	Tokio drop_join_handle_slow for eth_call
+0x2b1ad20	0x2b1afc2	674	0	1	0	0	0	data_pointer	Tokio drop_join_handle_slow for eth_estimateGas
+0x2b215d0	0x2b22006	2614	1	0	0	0	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:466
+0x2b29f80	0x2b2a966	2534	1	0	0	0	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:466
+0x2b31bc0	0x2b31ddf	543	0	1	0	0	0	data_pointer	Tokio cancel_task for eth_estimateGas
+0x2b32450	0x2b32679	553	0	1	0	0	0	data_pointer	Tokio cancel_task for eth_call
+0x2b33200	0x2b33588	904	0	1	0	0	0	data_pointer	Tokio complete for eth_estimateGas
+0x2b387e0	0x2b38b68	904	0	1	0	0	0	data_pointer	Tokio complete for eth_call
+0x2b3a8c0	0x2b3ab9c	732	0	1	0	0	0	data_pointer	Tokio spawn_blocking for eth_estimateGas
+0x2b3c190	0x2b3c46c	732	0	1	0	0	0	data_pointer	Tokio spawn_blocking for eth_call
+0x2b3daa0	0x2b3dda3	771	0	1	0	0	0	data_pointer	Tokio spawn_blocking for archive range
+0x2c89270	0x2c892ce	94	0	1	0	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174d2a0 (0x174d2a0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop of hyper::body::to_bytes future (0x174d2a0)
+0x2c89b50	0x2c89c19	201	0	1	0	0	0	unreached	same compiled body as node115-fp-i3922-forwarder-drop-174d300 (0x174d300), but 1 of 6 callee/data referents differ: +0x7e 0x174f040->0x2ca2bc0. Concrete type not established
+0x2c8ed80	0x2c8ee62	226	0	1	0	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174d8d0 (0x174d8d0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop_in_place::<tokio::time::Timeout<to_bytes future>> (0x174d8d0)
+0x2ca8e60	0x2ca8f1b	187	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
+0x2caad60	0x2caae49	233	0	1	0	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174f7f0 (0x174f7f0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop_in_place::<tokio::time::Timeout<Pin<Box<dyn Future + Send>>>> (0x174f7f0)
+0x2cfe450	0x2cfe4bf	111	0	1	0	0	0	data_pointer	boxed factory invocation model, original type unknown (second)
+0x2cfe4c0	0x2cfe526	102	0	1	0	0	0	data_pointer	boxed factory invocation model, original type unknown (other)
+0x2cfe6a0	0x2cfe801	353	0	1	0	0	0	data_pointer	RPC factory consume and prepare shared request (0x2cfe6a0)
+0x2cfe810	0x2cfe892	130	0	1	0	0	0	data_pointer	RPC factory clone (0x2cfe810)
+0x2cff780	0x2cffb34	948	0	1	0	0	0	data_pointer	evm-rpc eth_usingBigBlocks method closure (0x2cff780)
+0x2cffb40	0x2cffd4c	524	0	1	0	0	0	data_pointer	evm-rpc net_version method closure (chain id to decimal string) (0x2cffb40)
+0x2cffd50	0x2d0028b	1339	0	1	0	0	0	data_pointer	evm-rpc eth_getTransactionCount method closure (0x2cffd50)
+0x2d00290	0x2d00804	1396	0	1	0	0	0	data_pointer	evm-rpc eth_getCode method closure (0x2d00290)
+0x2d00810	0x2d009ef	479	0	1	0	0	0	data_pointer	evm-rpc U64 method closure without params (eth_blockNumber, eth_gasPrice or eth_bigBlockGasPrice) (0x2d00810)
+0x2d009f0	0x2d00f79	1417	0	1	0	0	0	data_pointer	evm-rpc eth_getBalance method closure (0x2d009f0)
+0x2d00f80	0x2d0108c	268	0	1	0	0	0	data_pointer	evm-rpc eth_syncing method closure (Ok(false)) (0x2d00f80)
+0x2d01090	0x2d011ae	286	0	1	0	0	0	data_pointer	evm-rpc eth_maxPriorityFeePerGas method closure (Ok(U256::ZERO)) (0x2d01090)
+0x2d011b0	0x2d0138f	479	0	1	0	0	0	data_pointer	evm-rpc U64 method closure without params (eth_blockNumber, eth_gasPrice or eth_bigBlockGasPrice) (0x2d011b0)
+0x2d01390	0x2d01516	390	0	1	0	0	0	data_pointer	evm-rpc eth_chainId method closure (0x2d01390)
+0x2d01520	0x2d016c2	418	0	1	0	0	0	data_pointer	evm-rpc web3_clientVersion method closure (format with Chain Display) (0x2d01520)
+0x2d016d0	0x2d018af	479	0	1	0	0	0	data_pointer	evm-rpc U64 method closure without params (eth_blockNumber, eth_gasPrice or eth_bigBlockGasPrice) (0x2d016d0)
+0x2d018b0	0x2d024d5	3109	0	1	0	0	0	data_pointer	evm-rpc eth_getStorageAt method closure (0x2d018b0)
+0x2d024e0	0x2d025bd	221	0	1	0	0	0	direct_call	evm-rpc eth_feeHistory registration (0x2d024e0)
+0x2d03200	0x2d032ab	171	0	1	0	0	0	data_pointer	evm-rpc eth_call callback (0x2d03200)
+0x2d032b0	0x2d0335b	171	0	1	0	0	0	data_pointer	evm-rpc eth_feeHistory callback (0x2d032b0)
+0x2d03360	0x2d0340b	171	0	1	0	0	0	data_pointer	evm-rpc eth_getBlockTransactionCountByNumber callback (0x2d03360)
+0x2d03410	0x2d034bb	171	0	1	0	0	0	data_pointer	evm-rpc eth_getBlockReceipts callback (0x2d03410)
+0x2d034c0	0x2d0356b	171	0	1	0	0	0	data_pointer	evm-rpc eth_getTransactionByBlockNumberAndIndex callback (0x2d034c0)
+0x2d03570	0x2d0361b	171	0	1	0	0	0	data_pointer	evm-rpc eth_getTransactionReceipt callback (0x2d03570)
+0x2d03620	0x2d036cb	171	0	1	0	0	0	data_pointer	evm-rpc eth_getTransactionByBlockHashAndIndex callback (0x2d03620)
+0x2d036d0	0x2d0377b	171	0	1	0	0	0	data_pointer	evm-rpc eth_getSystemTxsByBlockNumber callback (0x2d036d0)
+0x2d03780	0x2d0382b	171	0	1	0	0	0	data_pointer	evm-rpc eth_getTransactionByHash callback (0x2d03780)
+0x2d03830	0x2d038db	171	0	1	0	0	0	data_pointer	evm-rpc eth_getBlockByHash callback (0x2d03830)
+0x2d038e0	0x2d0398b	171	0	1	0	0	0	data_pointer	evm-rpc eth_getBlockByNumber callback (0x2d038e0)
+0x2d03990	0x2d03a3b	171	0	1	0	0	0	data_pointer	evm-rpc eth_getBlockTransactionCountByHash callback (0x2d03990)
+0x2d03a40	0x2d03aeb	171	0	1	0	0	0	data_pointer	evm-rpc eth_getLogs callback (0x2d03a40)
+0x2d03af0	0x2d03b9b	171	0	1	0	0	0	data_pointer	evm-rpc eth_getSystemTxsByBlockHash callback (0x2d03af0)
+0x2d03ba0	0x2d03c4b	171	0	1	0	0	0	data_pointer	evm-rpc eth_estimateGas callback (0x2d03ba0)
+0x2d03c50	0x2d04531	2273	1	1	0	0	0	data_pointer	evm-rpc eth_getBlockTransactionCountByHash request poll (0x2d03c50)
+0x2d04540	0x2d04ff8	2744	1	1	0	0	0	data_pointer	eth_getBlockByHash request poll (0x2d04540)
+0x2d05000	0x2d058a6	2214	1	1	0	0	0	data_pointer	evm-rpc eth_getSystemTxsByBlockNumber request poll (0x2d05000)
+0x2d058b0	0x2d062ec	2620	1	1	0	0	0	data_pointer	eth_getBlockByNumber request poll (0x2d058b0)
+0x2d062f0	0x2d06f86	3222	1	0	0	0	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:94
+0x2d06f90	0x2d07e0a	3706	1	0	0	0	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:94
+0x2d07e10	0x2d087d6	2502	1	1	0	0	0	data_pointer	eth_getTransactionByBlockNumberAndIndex request poll (0x2d07e10)
+0x2d087e0	0x2d09986	4518	1	0	0	0	0	data_pointer	closure: evm_rpc/src/evm_rpc.rs:94
+0x2d09990	0x2d0a2d1	2369	1	1	0	0	0	data_pointer	evm-rpc eth_getTransactionReceipt request poll (0x2d09990)
+0x2d0a2e0	0x2d0ab86	2214	1	1	0	0	0	data_pointer	evm-rpc eth_getBlockTransactionCountByNumber request poll (0x2d0a2e0)
+0x2d0ab90	0x2d0b587	2551	1	1	0	0	0	data_pointer	eth_getTransactionByBlockHashAndIndex request poll (0x2d0ab90)
+0x2d0b590	0x2d0bed1	2369	1	1	0	0	0	data_pointer	evm-rpc eth_getTransactionByHash request poll (0x2d0b590)
+0x2d0bee0	0x2d0d282	5026	1	1	0	0	0	data_pointer	evm-rpc eth_feeHistory request poll (register_async_method closure) (0x2d0bee0)
+0x2d0d290	0x2d0dfca	3386	1	1	0	0	0	data_pointer	evm-rpc eth_getBlockReceipts request poll (0x2d0d290)
+0x2d0dfd0	0x2d0e8ab	2267	1	1	0	0	0	data_pointer	evm-rpc eth_getSystemTxsByBlockHash request poll (0x2d0dfd0)
+0x2d0e8b0	0x2d0e97c	204	0	1	0	0	0	direct_call	evm-rpc jsonrpsee RpcModule::new for the Net or Web3 context (0x2d0e8b0)
+0x2d0e980	0x2d0ea4c	204	0	1	0	0	0	direct_call	evm-rpc jsonrpsee RpcModule::new for the Net or Web3 context (0x2d0e980)
+0x2d0ea50	0x2d0eb57	263	0	1	0	0	0	direct_call	evm-rpc jsonrpsee RpcModule::new for the eth Server context (0x2d0ea50)
+0x2d0f2e0	0x2d0f597	695	0	1	0	0	0	data_pointer	evm-rpc jsonrpsee ParamsSequence::next_inner (0x2d0f2e0)
+0x2d0f5a0	0x2d0f8f0	848	0	1	0	0	0	data_pointer	evm-rpc jsonrpsee ParamsSequence::optional_next (0x2d0f5a0)
+0x2d0f8f0	0x2d0fc5d	877	0	1	0	0	0	data_pointer	evm-rpc parameter reader next::<[u8; 20]> (0x2d0f8f0)
+0x2d0fc60	0x2d0ffed	909	0	1	0	0	0	data_pointer	evm-rpc parameter reader next::<[u8; 32]> (0x2d0fc60)
+0x2d0fff0	0x2d1030b	795	0	1	0	0	0	data_pointer	evm-rpc parameter reader next::<bool> (0x2d0fff0)
+0x2d10310	0x2d10743	1075	0	1	0	0	0	data_pointer	evm-rpc parameter reader next::<TransactionRequest> (0x2d10310)
+0x2d10750	0x2d10a51	769	0	1	0	0	0	data_pointer	evm-rpc parameter reader next::<Index> (0x2d10750)
+0x2d10a60	0x2d10d7e	798	0	1	0	0	0	data_pointer	evm-rpc parameter reader next::<BlockNumberOrTag> (0x2d10a60)
+0x2d10f30	0x2d1100a	218	0	1	0	0	0	data_pointer	evm-rpc parameter reader invalid_params::<String> (0x2d10f30)
+0x2dd52b0	0x2dd539a	234	0	1	0	0	0	data_pointer	evm-rpc eth_getTransactionReceipt FnOnce (0x2dd52b0)
+0x2dd53a0	0x2dd548a	234	0	1	0	0	0	data_pointer	evm-rpc eth_getLogs FnOnce (0x2dd53a0)
+0x2dd5490	0x2dd557a	234	0	1	0	0	0	data_pointer	evm-rpc eth_getBlockTransactionCountByNumber FnOnce (0x2dd5490)
+0x2dd5580	0x2dd566a	234	0	1	0	0	0	data_pointer	evm-rpc eth_getBlockByNumber FnOnce (0x2dd5580)
+0x2dd5670	0x2dd575a	234	0	1	0	0	0	data_pointer	evm-rpc eth_getTransactionByBlockNumberAndIndex FnOnce (0x2dd5670)
+0x2dd5900	0x2dd59ea	234	0	1	0	0	0	data_pointer	evm-rpc eth_getTransactionByHash FnOnce (0x2dd5900)
+0x2dd59f0	0x2dd5ada	234	0	1	0	0	0	data_pointer	evm-rpc eth_getBlockTransactionCountByHash FnOnce (0x2dd59f0)
+0x2dd5b70	0x2dd5c5a	234	0	1	0	0	0	data_pointer	evm-rpc eth_getSystemTxsByBlockHash FnOnce (0x2dd5b70)
+0x2dd5d00	0x2dd5dea	234	0	1	0	0	0	data_pointer	evm-rpc eth_getBlockReceipts FnOnce (0x2dd5d00)
+0x2dd5e90	0x2dd5f7a	234	0	1	0	0	0	data_pointer	evm-rpc eth_getTransactionByBlockHashAndIndex FnOnce (0x2dd5e90)
+0x2dd6230	0x2dd631a	234	0	1	0	0	0	data_pointer	evm-rpc eth_getSystemTxsByBlockNumber FnOnce (0x2dd6230)
+0x2dd6320	0x2dd640a	234	0	1	0	0	0	data_pointer	evm-rpc eth_getBlockByHash FnOnce (0x2dd6320)
+0x2dd65e0	0x2dd66ca	234	0	1	0	0	0	data_pointer	evm-rpc eth_estimateGas FnOnce (0x2dd65e0)
+0x2dd66d0	0x2dd67ba	234	0	1	0	0	0	data_pointer	evm-rpc eth_feeHistory FnOnce (0x2dd66d0)
+0x2dd67c0	0x2dd68aa	234	0	1	0	0	0	data_pointer	evm-rpc eth_call FnOnce (0x2dd67c0)
+0x2dd6ae0	0x2dd6b4e	110	0	1	0	0	0	unreached	RPC service constructor (0x2dd6ae0)
+0x2dd6bd0	0x2dd6cf8	296	0	1	0	0	0	data_pointer	evm-rpc simulate request wrapper drop (0x2dd6bd0)
+0x2dd71d0	0x2dd72f8	296	0	1	0	0	0	data_pointer	evm-rpc owned request wrapper drop (0x2dd71d0)
+0x2dd7300	0x2dd7428	296	0	1	0	0	0	data_pointer	evm-rpc estimate request wrapper drop (0x2dd7300)
+0x2dd7f30	0x2dd8058	296	0	1	0	0	0	data_pointer	evm-rpc plain request wrapper drop (0x2dd7f30)
+0x2ddb520	0x2ddb5f7	215	0	1	0	0	0	data_pointer	Option<Box<BlockOverrides>> drop (0x2ddb520)
+0x2deed90	0x2deee35	165	0	1	0	0	0	unreached	eth_estimateGas join poll result drop (0x2deed90)
+0x2deeea0	0x2deef48	168	0	1	0	0	0	direct_call	RPC server Inner cleanup (0x2deeea0)
+0x2df56f0	0x2df5766	118	0	1	0	0	0	direct_call	RPC capture drop (0x2df56f0)
+0x2df5910	0x2df5ae0	464	0	1	0	0	0	data_pointer	evm-rpc plain handler frame drop (0x2df5910)
+0x2df5ae0	0x2df5cbf	479	0	1	0	0	0	data_pointer	evm-rpc owned handler frame drop (0x2df5ae0)
+0x2df5cc0	0x2df5dfd	317	0	1	0	0	0	data_pointer	evm-rpc estimate handler frame drop (0x2df5cc0)
+0x2df5e00	0x2df5f2b	299	0	1	0	0	0	data_pointer	evm-rpc simulate handler frame drop (0x2df5e00)
+0x2df7c40	0x2df7de1	417	0	1	0	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x2309610, +0xd9 0x171ef00->0x23243d0, +0x14f 0x174d170->0x2ddb2c0, +0x16e 0x171a0b0->0x2309610. Concrete type not established
+0x2df9080	0x2df90a6	38	0	1	0	0	0	data_pointer	evm-rpc request id drop (0x2df9080)
+0x2dff930	0x2dffa1b	235	0	1	0	0	0	direct_call	RPC server Client cleanup (0x2dff930)
+0x2e04750	0x2e0480b	187	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
+0x2e067c0	0x2e068d2	274	0	1	0	0	0	data_pointer	RPC capture clone (0x2e067c0)
+0x2e332e0	0x2e33348	104	0	1	0	0	0	data_pointer	RPC service clone into box (0x2e332e0)
+0x2e375a0	0x2e3863e	4254	1	0	0	1	0	root	closure: evm_rpc/src/method_router.rs:58,evm_rpc/src/method_router.rs:68,evm_rpc/src/method_router.rs:70,evm_rpc/src/method_router.rs:73
+0x2e38640	0x2e3941e	3550	1	0	0	0	0	data_pointer	closure: evm_rpc/src/method_router.rs:198
+0x2e3cb60	0x2e3ed03	8611	1	0	0	0	0	data_pointer	closure: evm_rpc/src/method_router.rs:128,evm_rpc/src/method_router.rs:157,evm_rpc/src/method_router.rs:82,evm_rpc/src/method_router.rs:96
+0x2e4ac30	0x2e4adac	380	0	1	0	0	0	data_pointer	eth_call worker JoinHandle poll (0x2e4ac30)
+0x2e4c690	0x2e4c7c2	306	0	1	0	0	0	data_pointer	RPC service call and boxed future construction (0x2e4c690)
+0x2e86f50	0x2e87019	201	0	1	0	0	0	unreached	same compiled body as node115-fp-i3922-forwarder-drop-174d300 (0x174d300), but 1 of 6 callee/data referents differ: +0x7e 0x174f040->0x2e87ab0. Concrete type not established
+0x2e87b30	0x2e87beb	187	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
+0x2e8fa10	0x2e8facb	187	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
+0x2e923d0	0x2e9248b	187	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
+0x2e94ee0	0x2e94f9b	187	0	1	0	0	0	unreached	evm-rpc forwarder drop_in_place::<futures_channel::oneshot::Receiver<http::HeaderMap>> (0x174f360) [FDE twin of 0x174f360; every relocation destination equals the canonical one]
+0x2f1d710	0x2f1d736	38	0	1	0	0	0	unreached	exact copy of node115-i3922-request-2df9080 (0x2df9080); every callee and data referent is equivalent. Source window: evm-rpc request id drop (0x2df9080)
+0x36a4070	0x36a4156	230	0	1	0	0	0	unreached	evm-rpc node115-dep-i3922-evm-rpc-serde-json-f64-36a4070 (0x36a4070)
+0x3d3f240	0x3d3f32f	239	0	1	0	0	0	unreached	Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x3d3f240)
+0x3d40850	0x3d40b29	729	0	1	0	0	0	unreached	Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize (0x3d40850)
+0x3f1d2a0	0x3f1d32c	140	0	1	0	0	0	unreached	evm-rpc node115-fp-i3922-evm-rpc-res-bytes-jsonerr-drop-3f1d2a0 (0x3f1d2a0)
+0x3f21760	0x3f217ec	140	0	1	0	0	0	unreached	evm-rpc node115-fp-i3922-evm-rpc-res-bytes-jsonerr-drop-3f21760 (0x3f21760)
+0x4592490	0x4592613	387	0	1	0	0	0	unreached	Ethereum RPC JSON writer: const_hex::encode_inner (0x4592490)
+0x4774eb0	0x4774f96	230	0	1	0	0	0	unreached	evm-rpc node115-dep-i3922-evm-rpc-serde-json-f64-4774eb0 (0x4774eb0)
+0x4873760	0x4873901	417	0	1	0	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x5b1ca90, +0xd9 0x171ef00->0x5b4f6a0, +0x14f 0x174d170->0x4852870, +0x16e 0x171a0b0->0x5b1ca90. Concrete type not established
+0x4df4ca0	0x4df4e41	417	0	1	0	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x5b1ca90, +0xd9 0x171ef00->0x5b4f6a0, +0x14f 0x174d170->0x4de8830, +0x16e 0x171a0b0->0x5b1ca90. Concrete type not established
+0x4efcfc0	0x4efd67f	1727	0	1	0	0	0	unreached	REVM account map growth (0x4efcfc0)
+0x4f32d70	0x4f32f11	417	0	1	0	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x5b1ca90, +0xd9 0x171ef00->0x5b4f6a0, +0x14f 0x174d170->0x4f2d770, +0x16e 0x171a0b0->0x5b1ca90. Concrete type not established
+0x50f0750	0x50f08f1	417	0	1	0	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x5b1ca90, +0xd9 0x171ef00->0x5b4f6a0, +0x14f 0x174d170->0x50eeac0, +0x16e 0x171a0b0->0x5b1ca90. Concrete type not established
+0x525be70	0x525c011	417	0	1	0	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x5b1ca90, +0xd9 0x171ef00->0x5b4f6a0, +0x14f 0x174d170->0x525b950, +0x16e 0x171a0b0->0x5b1ca90. Concrete type not established
+0x5495080	0x5495166	230	0	1	0	0	0	unreached	evm-rpc node115-dep-i3922-evm-rpc-serde-json-f64-5495080 (0x5495080)
+0x56187a0	0x5618886	230	0	1	0	0	0	unreached	evm-rpc node115-dep-i3922-evm-rpc-serde-json-f64-56187a0 (0x56187a0)
+0x56329b0	0x5632b51	417	0	1	0	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x5b1ca90, +0xd9 0x171ef00->0x5b4f6a0, +0x14f 0x174d170->0x56239c0, +0x16e 0x171a0b0->0x5b1ca90. Concrete type not established
+0x57e1bb0	0x57e1d51	417	0	1	0	0	0	unreached	same compiled body as node115-fp-i3922-jsonrpc-result-drop-174e3c0 (0x174e3c0), but 4 of 13 callee/data referents differ: +0x72 0x171a0b0->0x5b1ca90, +0xd9 0x171ef00->0x5b4f6a0, +0x14f 0x174d170->0x57d7df0, +0x16e 0x171a0b0->0x5b1ca90. Concrete type not established
+0x58603e0	0x5860563	387	0	1	0	0	0	unreached	Ethereum RPC JSON writer: const_hex::encode_inner (0x58603e0)
+0x5a54160	0x5a5424b	235	0	1	0	0	0	unreached	RPC server Client cleanup (0x5a54160)
+0x5a8d150	0x5a8d2cb	379	0	1	0	0	0	unreached	RPC server Server cleanup (0x5a8d150)
+0x5bdb900	0x5bdba83	387	0	1	0	0	0	unreached	Ethereum RPC JSON writer: const_hex::encode_inner (0x5bdb900)

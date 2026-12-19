@@ -11,25 +11,27 @@
   },
   "source_counts": {
     "closure_location_fdes": 48,
-    "registered_evm_rpc_windows": 332,
+    "registered_evm_rpc_windows": 414,
     "bracketed_residual_fdes": 5,
     "bracketed_residual_fdes_still_unregistered": 2,
     "method_xref_fdes": 11,
-    "unified_distinct_fdes": 352,
-    "unified_total_bytes": 300053,
-    "registered_bytes_in_unified_set": 202476,
-    "unified_fdes_without_registered_window": 20,
-    "unified_bytes_without_registered_window": 97577
+    "lock_scoped_closure_fdes": 2,
+    "unified_distinct_fdes": 432,
+    "unified_total_bytes": 353095,
+    "registered_bytes_in_unified_set": 250463,
+    "unified_fdes_without_registered_window": 18,
+    "unified_bytes_without_registered_window": 102632
   },
   "category_counts": {
     "bracketed_residual": 5,
     "closure_location": 48,
+    "lock_scoped_closure": 2,
     "method_xref": 11,
-    "reach_data_pointer": 177,
-    "reach_direct_call": 4,
+    "reach_data_pointer": 233,
+    "reach_direct_call": 7,
     "reach_root": 3,
-    "reach_unreached": 168,
-    "registered_window": 332
+    "reach_unreached": 189,
+    "registered_window": 414
   },
   "bracketed_residual_extents": [
     {
@@ -61,6 +63,20 @@
       "end": "0x2a28300",
       "size": 5568,
       "registered_now": false
+    }
+  ],
+  "lock_scoped_closures": [
+    {
+      "caller": "0x2b29f80",
+      "lock_helper": "0x29c87b0",
+      "std_shim": "0x2a52d40",
+      "closure": "0x2a07040"
+    },
+    {
+      "caller": "0x2b215d0",
+      "lock_helper": "0x29c1ee0",
+      "std_shim": "0x2a4dc20",
+      "closure": "0x2a098b0"
     }
   ],
   "rpc_methods": [
@@ -306,20 +322,22 @@
   },
   "call_graph_summary": {
     "roots": 3,
-    "internal_e8_e9_edges": 292,
-    "reachable_from_roots_by_direct_branches": 7,
-    "relocated_data_pointers_to_unified_fdes": 110,
-    "reachable_with_data_pointer_seeds": 184,
-    "unified_fdes_not_reached": 168,
+    "internal_e8_e9_edges": 407,
+    "reachable_from_roots_by_direct_branches": 10,
+    "relocated_data_pointers_to_unified_fdes": 122,
+    "reachable_with_data_pointer_seeds": 243,
+    "unified_fdes_not_reached": 189,
     "outbound_edges_by_registered_component": {
-      "action-wire": 2,
-      "evm": 1,
-      "foundation": 935,
-      "info-api": 2,
-      "storage": 41,
+      "action-wire": 4,
+      "consensus": 3,
+      "evm": 5,
+      "foundation": 1078,
+      "info-api": 7,
+      "node-runtime": 1,
+      "storage": 119,
       "transport": 17
     },
-    "outbound_distinct_uncompared_callees": 119,
+    "outbound_distinct_uncompared_callees": 72,
     "note": "Edges are direct E8/E9 landings on .eh_frame FDE starts; indirect calls through vtables or dyn dispatch are not resolved. Callees outside the unified set belong to dependency or sibling components, so total_function_windows stays null for identity."
   },
   "unregistered_unified_fdes": [
@@ -332,6 +350,16 @@
       "start": "0x232dff0",
       "end": "0x232e7c5",
       "size": 2005
+    },
+    {
+      "start": "0x2a07040",
+      "end": "0x2a098a7",
+      "size": 10343
+    },
+    {
+      "start": "0x2a098b0",
+      "end": "0x2a0acb9",
+      "size": 5129
     },
     {
       "start": "0x2a1fd20",
@@ -374,16 +402,6 @@
       "size": 2534
     },
     {
-      "start": "0x2d04540",
-      "end": "0x2d04ff8",
-      "size": 2744
-    },
-    {
-      "start": "0x2d058b0",
-      "end": "0x2d062ec",
-      "size": 2620
-    },
-    {
       "start": "0x2d062f0",
       "end": "0x2d06f86",
       "size": 3222
@@ -394,19 +412,9 @@
       "size": 3706
     },
     {
-      "start": "0x2d07e10",
-      "end": "0x2d087d6",
-      "size": 2502
-    },
-    {
       "start": "0x2d087e0",
       "end": "0x2d09986",
       "size": 4518
-    },
-    {
-      "start": "0x2d0ab90",
-      "end": "0x2d0b587",
-      "size": 2551
     },
     {
       "start": "0x2e375a0",
@@ -424,5 +432,5 @@
       "size": 8611
     }
   ],
-  "inventory_tsv_sha256": "a919537ba5a8ece7d15e190fd19fec0d834a92792570c0b2a0cf365abbf6f090"
+  "inventory_tsv_sha256": "d72f41080b31aebd26b8d3f9221287ec39494b0d7de6dce5aeb947818c54646b"
 }
