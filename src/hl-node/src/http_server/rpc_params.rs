@@ -80,7 +80,12 @@ pub(super) fn nth_string(raw: Option<&[u8]>, index: usize) -> Result<Option<Stri
 
 /// The height named by a block tag, or `None` for the latest block.
 pub(super) fn block_number(text: &str) -> Result<Option<u64>, RpcError> {
-    parse_number_text(text).map(|selector| selector.number).map_err(|_| RpcError::InvalidParams)
+    parse_number_text(text)
+        .map(|selector| match selector.raw_mode {
+            3 => Some(0),
+            _ => selector.number,
+        })
+        .map_err(|_| RpcError::InvalidParams)
 }
 
 /// A storage slot may omit leading zeros.
