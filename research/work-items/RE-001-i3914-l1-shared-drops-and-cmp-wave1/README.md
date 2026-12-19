@@ -7,7 +7,7 @@ All verification is static and offline; the captured node binary is never execut
 ## Scope
 
 Independently reconstructs **8 previously uncompared, zero-overlap first-party FDEs
-(`+583 B`: 6 `l1-shared` `#3914` + 2 `action-wire` `#3912`; see Ownership correction)** in clean-room
+(`+583 B`: 5 `l1-shared` `#3914` + 3 `action-wire` `#3912`; see Ownership correction)** in clean-room
 `#![forbid(unsafe_code)]` Rust using offline-locked `tikv-jemallocator = "=0.6.0"`,
 compiled deterministically with `cargo +1.95.0 --release --offline --locked`.
 
@@ -19,9 +19,9 @@ compiled deterministically with `cargo +1.95.0 --release --offline --locked`.
 | `0x38f7430..0x38f7476` | 70 | `l1-shared` | 1/2 | `0` non-reloc diffs | `drop_in_place::<Err70>` (niche-packed `String` + `DropPtr` + 3 units) |
 | `0x3d0aa30..0x3d0aa76` | 70 | `action-wire` | 1/2 | `0` non-reloc diffs | `drop_in_place::<Err70>` (`action-wire` twin) |
 | `0x532fe30..0x532fe7a` | 74 | `action-wire` | 1/2 | `0` non-reloc diffs | `<(String, Sub) as PartialEq>::eq` |
-| `0x532ee30..0x532ee8e` | 94 | `l1-shared` | 1/2 | `0` non-reloc diffs | `<(String, Sub) as Ord>::cmp` |
+| `0x532ee30..0x532ee8e` | 94 | `action-wire` | 1/2 | `0` non-reloc diffs | `<(String, Sub) as Ord>::cmp` |
 | `0x5429c60..0x5429cc9` | 105 | `l1-shared` | 1/1 | **100.00% raw-equal** | `<(u8, u64, Option<String>) as PartialEq>::eq` |
-| **Total** | **583** | **6 `l1-shared` + 2 `action-wire`** | **11/18** | **3 newly 100% raw-equal (`209 B`), `0` non-reloc diffs** | |
+| **Total** | **583** | **5 `l1-shared` + 3 `action-wire`** | **11/18** | **3 newly 100% raw-equal (`209 B`), `0` non-reloc diffs** | |
 
 ## Zero-Peeking Relocation Placement
 
@@ -66,3 +66,14 @@ RE-001-node115-function-owners (owners.tsv.gz) shows that three placeholder name
 
 Labels now describe the layout instead of the invented names PairStrVec16, Err70 and StrSub. bodies.bin is unchanged;
 records.json changes only in labels and the one component. No window is added and no byte is newly credited.
+
+Second pass the same day, from a raw scan of .text for e8/e9 rel32 references (callers.log):
+
+- 0x532ee30 (Ord::cmp of a String plus L1Map<48B entry> struct; it tail-calls foundation's L1Map<48B> cmp 0x4e03330) is
+  reached only by the jmp at 0x542f6ea inside action-wire's OutcomeDeployOperation::cmp 0x542f600. It is now action-wire.
+- 0x5b16d00 has nine call sites: five core drop glue bodies (0x4df1d60, 0x4f30ed0, 0x51bc410, 0x594fb30, 0x5b183c0), one
+  rmp_serde body (0x5988230) and three foundation L1Map row builders and decoders (0x4db49d0, 0x59b0890, 0x59c1cf0); none is
+  l1-shared. It is drop glue of the 0x130-byte row and now carries dependency rust-core.
+- 0x5429c60 is called once, from 0x5379fb2 inside 0x5378220 (raw_signature_tracker.rs:231). It stays l1-shared.
+
+The labels no longer use the invented names PairDrop240, StrSub and OptStrU64U8.

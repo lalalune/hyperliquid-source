@@ -19,8 +19,8 @@
   },
   "summary": {
     "fdes_matched": 8,
-    "l1_shared_fdes": 6,
-    "action_wire_fdes": 2,
+    "l1_shared_fdes": 5,
+    "action_wire_fdes": 3,
     "raw_equal_fdes": 3,
     "total_bytes": 583,
     "raw_equal_bytes": 557,
@@ -108,7 +108,7 @@
     },
     {
       "id": "node115-i3914-l1-w1-5b16d00",
-      "label": "l1-shared drop_in_place<PairDrop240> at 0x5b16d00",
+      "label": "l1-shared core drop_in_place of a 0x130-byte (A, B) row, B at 0xf0; called from core drop_in_place<Vec<(A, B)>> glue at 0x5b16d00",
       "family": "pair_drop240",
       "component": "l1-shared",
       "start": 95513856,
@@ -269,9 +269,9 @@
     },
     {
       "id": "node115-i3914-l1-w1-532ee30",
-      "label": "l1-shared <StrSub as Ord>::cmp at 0x532ee30",
+      "label": "action-wire Ord::cmp of a (String, L1Map<48B entry>) struct, tail-called only from OutcomeDeployOperation::cmp 0x542f600 at 0x532ee30",
       "family": "cmp_str_sub",
-      "component": "l1-shared",
+      "component": "action-wire",
       "start": 87223856,
       "end": 87223950,
       "bytes": 94,
@@ -304,7 +304,7 @@
     },
     {
       "id": "node115-i3914-l1-w1-5429c60",
-      "label": "l1-shared <OptStrU64U8 as PartialEq>::eq at 0x5429c60",
+      "label": "l1-shared PartialEq::eq of a (u8, u64, Option<String>) record, called only from RawSignatureTracker 0x5378220 at 0x5429c60",
       "family": "eq_opt_str_u64_u8",
       "component": "l1-shared",
       "start": 88251488,

@@ -36,15 +36,15 @@ PANIC_IN_CLEANUP_VA = 0x1680CAB
 TARGETS = [
     (0x4DFA750, 52, "pair_str_vec16", "l1-shared", "core drop_in_place of a struct with a byte buffer at 0x0 and 16-byte rows at 0x18 (same code and callees as 0x148aa10), copy 1"),
     (0x51C6BC0, 52, "pair_str_vec16", "l1-shared", "core drop_in_place of a struct with a byte buffer at 0x0 and 16-byte rows at 0x18 (same code and callees as 0x148aa10), copy 2"),
-    (0x5B16D00, 66, "pair_drop240", "l1-shared", "drop_in_place<PairDrop240>"),
+    (0x5B16D00, 66, "pair_drop240", "l1-shared", "core drop_in_place of a 0x130-byte (A, B) row, B at 0xf0; called from core drop_in_place<Vec<(A, B)>> glue"),
     (0x38F7430, 70, "err70", "l1-shared", "core drop_in_place of an enum with a niche in word 0 (one variant boxed at 0x10, one owning a heap buffer); first slot of a vtable"),
     (0x3D0AA30, 70, "err70", "action-wire", "core drop_in_place of an enum with a niche in word 0 (one variant boxed at 0x10, one owning a heap buffer); first slot of a vtable, twin"),
     (0x532FE30, 74, "eq_str_sub", "action-wire", "<OutcomeDeployAction as PartialEq>::eq (same code and callee as 0x262f480)"),
-    (0x532EE30, 94, "cmp_str_sub", "l1-shared", "<StrSub as Ord>::cmp"),
-    (0x5429C60, 105, "eq_opt_str_u64_u8", "l1-shared", "<OptStrU64U8 as PartialEq>::eq"),
+    (0x532EE30, 94, "cmp_str_sub", "action-wire", "Ord::cmp of a (String, L1Map<48B entry>) struct, tail-called only from OutcomeDeployOperation::cmp 0x542f600"),
+    (0x5429C60, 105, "eq_opt_str_u64_u8", "l1-shared", "PartialEq::eq of a (u8, u64, Option<String>) record, called only from RawSignatureTracker 0x5378220"),
 ]
 
-DEPENDENCY = {0x4DFA750: "rust-core", 0x51C6BC0: "rust-core", 0x38F7430: "rust-core", 0x3D0AA30: "rust-core"}
+DEPENDENCY = {0x4DFA750: "rust-core", 0x51C6BC0: "rust-core", 0x38F7430: "rust-core", 0x3D0AA30: "rust-core", 0x5B16D00: "rust-core"}
 
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 import byte_progress as bp  # noqa: E402
