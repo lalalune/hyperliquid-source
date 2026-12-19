@@ -65,7 +65,12 @@ def nested_array_teardown(holder):
     if holder is None or (type(holder) is int
                           and holder & MASK64 == 0):
         return []
-    if not isinstance(holder, dict):
+    # Exact dict only, as the element maps already require: a
+    # dict subclass can lie through __getitem__ and change its
+    # answers between the elements/begin_nonnull reads and the
+    # buffer_bytes reload, spelling a holder the routine never
+    # held (e.g. begin_nonnull flipping on the second read).
+    if type(holder) is not dict:
         raise ValueError("holder is not a map: %r" % (holder,))
     try:
         elements = holder["elements"]
