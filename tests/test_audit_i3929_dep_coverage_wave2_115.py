@@ -126,7 +126,8 @@ class DepCoverageWave2Census115Tests(unittest.TestCase):
             staged_doc["windows"] = staged_windows
             staged_path = Path(td) / "staged.json"
             staged_path.write_text(json.dumps(staged_doc))
-            comps = [{"id": "foundation", "artifact": "node115"}]
+            # Coverage also loads the shared data registry, including non-foundation owners.
+            comps = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
             base_cov = byte_progress.load_coverage(ROOT, base_path, comps)
             staged_cov = byte_progress.load_coverage(ROOT, staged_path, comps)
             b_n = base_cov["totals"]["node115"]
