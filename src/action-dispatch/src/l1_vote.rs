@@ -278,3 +278,29 @@ pub fn tracker_record<K: Ord>(
     }
     Ok(reached)
 }
+
+/// The stake test 0x430a340 (slot 0x64e8ce8) the vote add 0x3f0e460 uses
+/// through 0x3686fc0, on a tracked vote's `weights` and `fraction`. `voted` is
+/// the checked sum of the weights of the voters found in `weights` (absent
+/// voters add nothing; 0x4351890), `total` the checked sum of all weights. An
+/// overflow of either sum gives false; otherwise the test is
+/// `voted as f64 > total as f64 * fraction` (`ucomisd`, `seta` at 0x430a569),
+/// so a NaN fraction gives false. Evidence:
+/// research/work-items/RE-010-node115-vote-quorum-weight.
+pub fn quorum_reached(
+    weights: &BTreeMap<Address, u64>,
+    fraction: f64,
+    voters: &BTreeSet<Address>,
+) -> bool {
+    let voted = voters
+        .iter()
+        .filter_map(|voter| weights.get(voter))
+        .try_fold(0u64, |sum, weight| sum.checked_add(*weight));
+    let total = weights
+        .values()
+        .try_fold(0u64, |sum, weight| sum.checked_add(*weight));
+    match (voted, total) {
+        (Some(voted), Some(total)) => voted as f64 > total as f64 * fraction,
+        _ => false,
+    }
+}
