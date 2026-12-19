@@ -15,7 +15,8 @@ use std::collections::BTreeMap;
 
 use crate::{
     disabled_state_codec::DisabledState,
-    schema::{DexKind, DexMetadata, Hip3Limits, Hip3Schema, Hip3State},
+    metadata_reader::{MetadataRead, Stamp, StateRead, EPOCH},
+    schema::{DexKind, DexMetadata, Hip3Limits, Hip3Schema, Hip3StarState, Hip3State},
     sub_deployers::{Hip3DeployAction, SetSubDeployersError, SubDeployerChange, SubDeployers},
     Address,
 };
@@ -268,6 +269,43 @@ pub struct NewPair<C> {
     pub backstop_liquidator_state: Option<Vec<u8>>,
     pub ss: Option<Vec<u8>>,
     pub df: Option<Vec<u8>>,
+}
+
+/// Metadata of a new HIP-3 row as the #115 creation constructor `0x4469de0`
+/// returns it. Row construction `0x447edf0` writes it at row `+0x378..+0x510`,
+/// the `MainOrHip3` layout that the reloader `0x17b9270` fills, and the
+/// constructor boxes the row with `0x38b4bf0`. Established on 22 creations in
+/// `research/work-items/RE-007-i3920-dex-creation-success`:
+/// - `schema` is the prepared schema, boxed at row `+0x4a0`;
+/// - `limits` is copied from the record the creation argument points to at
+///   `+0x50`;
+/// - `state`: `last_settlement_time` 1970-01-01T00:00:00 (`0xf6401a`, 0, 0),
+///   `deploy_time` the 12 bytes at creation `+0x60`, no reserve
+///   deployments, `Na`, `m` false;
+/// - no backstop deposits and no `df` entries;
+/// - `ss` is present and empty when bit 0 of the creation byte `+0x4d` is set
+///   (the `cmove` at `0x446a555`); otherwise row `+0x408` holds the absent
+///   value `0x8000000000000001`.
+pub fn created_hip3_metadata(
+    schema: Box<Hip3Schema>,
+    limits: Hip3Limits,
+    deploy_time: Stamp,
+    flag_4d: u8,
+) -> MetadataRead {
+    MetadataRead::Hip3 {
+        limits,
+        schema,
+        state: StateRead {
+            last_settlement_time: EPOCH,
+            deploy_time,
+            n_reserve_deployments_used: 0,
+            disabled_state: 0,
+            m: false,
+        },
+        backstop: Vec::new(),
+        ss: (flag_4d & 1 != 0).then(Hip3StarState::default),
+        df: Vec::new(),
+    }
 }
 
 /// External operations on the normal RegisterAsset path through 0x38b3f90.
