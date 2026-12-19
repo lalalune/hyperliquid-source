@@ -1,0 +1,11 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ git rev-parse --short=10 origin/main
+91b628ce83
+$ python3 -B research/work-items/RE-001-node115-alloc-l1map-key-extend/rebuild.py --build $TMPDIR/keb --write --discover   (cargo output omitted; search over every FDE that no other packet registers; no rejected candidates were printed)
+{"functions": 1, "windows": 2, "bytes": 584, "relocation_fields": 4, "extend_desugared": {"windows": 2, "bytes": 584}}
+$ python3 -B research/work-items/RE-001-node115-alloc-l1map-key-extend/rebuild.py   (stored bodies compared with the node again)
+{"functions": 1, "windows": 2, "bytes": 584, "relocation_fields": 4, "extend_desugared": {"windows": 2, "bytes": 584}}
+$ python3 -B research/work-items/RE-001-node115-alloc-l1map-key-extend/register.py --write
+windows 2 bytes 584 shard ok
+$ overlaps.py   (empty)
