@@ -304,3 +304,100 @@ pub fn quorum_reached(
         _ => false,
     }
 }
+
+/// The one round of signatures the raw signature tracker of a tracked vote
+/// (value +0x00, "l1_vote_tracker") holds for the l1 vote tracker. In node #115
+/// both of its L1Maps (round map at +0x18 with 0x28-byte rounds, record deque
+/// in each round with 0x40-byte records) are searched without a key compare
+/// (0x3ccc050 / 0x3ccdcb0), so there is at most one round with one record.
+/// `pending` is the round byte +0x20 (set when the round is created,
+/// 0x3f184e6); `validators` and `signers` are the record sets at +0x00 and
+/// +0x20. Evidence: research/work-items/RE-010-node115-vote-add-quorum.
+#[derive(Clone, Debug, PartialEq)]
+pub struct VoteRound {
+    pub pending: bool,
+    pub validators: BTreeSet<Address>,
+    pub signers: BTreeSet<Address>,
+}
+
+/// The second test 0x41f7c40 of 0x3686fc0. A `fraction` equal to 0.0 (also
+/// -0.0) passes. Otherwise the voters found in `signer_set` (the staking
+/// BTreeSet at +0x30) are counted and the test is
+/// `count as f64 > signer_set.len() as f64 * fraction` (`seta` at 0x41f7ff7),
+/// so NaN fails and an empty set fails for any non-zero fraction.
+pub fn signer_share_reached(
+    fraction: f64,
+    signer_set: &BTreeSet<Address>,
+    voters: &BTreeSet<Address>,
+) -> bool {
+    if fraction == 0.0 {
+        return true;
+    }
+    let count = voters
+        .iter()
+        .filter(|voter| signer_set.contains(*voter))
+        .count();
+    count as f64 > signer_set.len() as f64 * fraction
+}
+
+/// 0x3686fc0: `quorum_reached` on the validators of the round, then (only if
+/// that holds, 0x3687126) `signer_share_reached` on its signers with the raw
+/// tracker f64 at value +0x38.
+pub fn round_quorum(
+    weights: &BTreeMap<Address, u64>,
+    fraction: f64,
+    signer_fraction: f64,
+    signer_set: &BTreeSet<Address>,
+    round: &VoteRound,
+) -> bool {
+    quorum_reached(weights, fraction, &round.validators)
+        && signer_share_reached(signer_fraction, signer_set, &round.signers)
+}
+
+/// The vote add 0x3f0e460 / 0x368eeb0 as the tracker 0x3691520 calls it (the
+/// voter in both slots of the signer pair). The voter is recorded as a
+/// validator if it is a key of `weights`, then as a signer if it is in
+/// `signer_set`; each admitted slot creates the round (pending) if there is
+/// none. Around each insert the round is tested: if it was not pending, or
+/// `round_quorum` already held before the insert, nothing fires; if it fails
+/// before and holds after, the round stops pending and the add answers true.
+/// The 2,199 limit at 0x368f4aa counts pending records that already hold the
+/// voter and is evaluated only when the round has no record, so it never
+/// refuses a vote here.
+pub fn add_vote(
+    round: &mut Option<VoteRound>,
+    weights: &BTreeMap<Address, u64>,
+    fraction: f64,
+    signer_fraction: f64,
+    signer_set: &BTreeSet<Address>,
+    voter: &Address,
+) -> bool {
+    let mut fired = false;
+    for as_validator in [true, false] {
+        let admitted = if as_validator {
+            weights.contains_key(voter)
+        } else {
+            signer_set.contains(voter)
+        };
+        if !admitted {
+            continue;
+        }
+        let current = round.get_or_insert_with(|| VoteRound {
+            pending: true,
+            validators: BTreeSet::new(),
+            signers: BTreeSet::new(),
+        });
+        let before = !current.pending
+            || round_quorum(weights, fraction, signer_fraction, signer_set, current);
+        if as_validator {
+            current.validators.insert(*voter);
+        } else {
+            current.signers.insert(*voter);
+        }
+        if !before && round_quorum(weights, fraction, signer_fraction, signer_set, current) {
+            current.pending = false;
+            fired = true;
+        }
+    }
+    fired
+}

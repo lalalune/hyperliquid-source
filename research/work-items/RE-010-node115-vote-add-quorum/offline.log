@@ -1,0 +1,26 @@
+# offline.log: RE-010-node115-vote-add-quorum (2026-12-19, base a9b5a57ccc)
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-010-node115-vote-add-quorum/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RELATIVE slot 0x64e8ce8 -> 0x430a340
+interpreted (exact FDE starts, 38): 0x3f0e460:520 0x368eeb0:2943 0x3686fc0:766 0x41f7c40:1012 0x451f3b0:425 0x430a340:663 0x4351890:434 0x37c5980:534 0x4553fd0:459 0x37c4430:532 0x35be880:243 0x4351a50:909 0x3ccc050:578 0x3f184c0:280 0x4547ad0:292 0x455ffd0:155 0x43bbc60:100 0x43bd550:233 0x45750a0:725 0x3ccdcb0:578 0x36e2eb0:326 0x3e4aa90:1763 0x3f17750:346 0x45470e0:303 0x455d5a0:152 0x43bbb80:100 0x4578220:627 0x3db3ff0:856 0x39094e0:938 0x3ce23d0:998 0x4555910:492 0x454d370:251 0x4560d60:155 0x43bc600:100 0x4579b30:725 0x3547170:2121 0x436ebb0:238 0x4587ab0:1333
+witness instructions: 20
+Location 0x6468b38: l1/src/raw_signature_tracker.rs:231:9
+control add_sete                       0x3f0e63a:0x95->0x94 changes 196 rows
+control kinds_swapped                  0x368f06d:0x85->0x84 changes 21 rows
+control before_check_inverted          0x368f5cd:0x85->0x84 changes 197 rows
+control pending_kept                   0x368f5fa:0x00->0x01 changes 68 rows
+control new_round_not_pending          0x3f184ea:0x01->0x00 changes 154 rows
+control stake_short_circuit_inverted   0x3687126:0x74->0x75 changes 99 rows
+control second_zero_gives_false        0x41f7c53:0x01->0x00 changes 1 rows
+control second_seta_to_setae           0x41f7ff8:0x97->0x93 changes 8 rows
+control count_limit_0_only             0x368f4ac:0x97->0x00 0x368f4ad:0x08->0x00 changes 0 rows
+scenarios: 35; rows: 201 (votes 196: true 25, false 171; edits 5)
+cases.tsv matches
+$ (cd src/action-dispatch && cargo test --offline --test vote_add_quorum_115 -- --nocapture)
+     Running tests/vote_add_quorum_115.rs (../../work/target-ad/debug/deps/vote_add_quorum_115-14faf7494e3af402)
+test add_vote_matches_interpreted_node ... ok
+model controls (rows disagreeing): [6, 14, 15, 68, 8, 1]
+test model_controls_are_detected ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
