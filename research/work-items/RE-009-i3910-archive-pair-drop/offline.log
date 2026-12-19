@@ -1,0 +1,22 @@
+# RE-009 #3910 archive pair drop, offline run 2026-12-19T15:48:32Z on Linux x86_64, rustc 1.95.0 (59807616e 2026-04-14), Python 3.12.3
+$ python3 -B research/work-items/RE-009-i3910-archive-pair-drop/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 facts 17 direct calls 14 callers ['0x26984f8']
+vectors 156 equal to the reference; target instructions executed 116
+mutant rejected: receipt stride 0x20 (lea 0x28 -> 0x20)     78 vectors differ
+mutant rejected: wrap test inverted (cmovae -> cmovb)       84 vectors differ
+mutant rejected: Large arm on no overflow (jno -> jo)       156 vectors differ
+mutant rejected: system buffer size cap << 4                104 vectors differ
+mutant rejected: entry size 0x30 (imul 0x38 -> 0x30)        60 vectors differ
+mutant rejected: Bytes data at +0x58 (add 0x60 -> 0x58)     156 vectors differ
+$ bash research/work-items/RE-009-i3910-archive-pair-drop/rebuild.sh
+8b354310317867d768a70ae046f9e5104a0935cd4f0ce43ec6ffe9485285da7d  /home/user/cl/i3910/work/i3910-pair-rel/release/archive-pair-drop
+0x26b51d0 696 B: raw equal 608, relocation bytes 96, non-relocation differences 0; 24 fields bound to 11 destinations: 0x1680cab, 0x2310540, 0x2327e80, 0x24812e0, 0x24af750, 0x26ac2d0, 0x26ad4f0, 0x26b3210, 0x26b5ba0, 0x635de30, 0x63f0a50
+$ python3 -B research/work-items/RE-009-i3910-archive-pair-drop/match.py
+0x26b51d0 696 B: raw equal 608, relocation bytes 96, non-relocation differences 0; 24 fields bound to 11 destinations: 0x1680cab, 0x2310540, 0x2327e80, 0x24812e0, 0x24af750, 0x26ac2d0, 0x26ad4f0, 0x26b3210, 0x26b5ba0, 0x635de30, 0x63f0a50
+$ python3 -B research/work-items/RE-009-i3910-archive-pair-drop/controls.py   (output: controls.log)
+baseline                                       696 B, 177/177 insns, 177 in equal runs; 696 B, 177/177 insns, 177 in equal runs
+bytes 1.12.2 (production archive-block pin)    693 B, 181/177 insns, 118 in equal runs; 693 B, 181/177 insns, 118 in equal runs
+no TransactionWire users                       776 B, 194/177 insns, 164 in equal runs; 776 B, 194/177 insns, 164 in equal runs
+no IntoIter users                              616 B, 162/177 insns, 153 in equal runs; 616 B, 162/177 insns, 153 in equal runs
+no push user                                   no out-of-line pair glue
+rc=0

@@ -1,0 +1,54 @@
+# variants.sh run 2026-12-19, rustc 1.95.0, offline; compare.py lines for 0x231e880 (0x231ef30 identical)
+== loop base, codegen-units 6
+0x231e880 vs 17h04b380d67afef4d5E: rebuilt 777 B, target 779 B, insns 189/188, in equal runs 170
+0x231e880 vs 17h9855d53d6fd3011aE: rebuilt 777 B, target 779 B, insns 189/188, in equal runs 170
+== loop base, codegen-units 7
+0x231e880 vs 17h9ae9036f2a58ecb0E: rebuilt 777 B, target 779 B, insns 189/188, in equal runs 170
+0x231e880 vs 17heecd9d8a11ea3d3fE: rebuilt 777 B, target 779 B, insns 189/188, in equal runs 170
+== loop base, codegen-units 8
+0x231e880 vs 17hcc656b285882ee3cE: rebuilt 777 B, target 779 B, insns 189/188, in equal runs 170
+0x231e880 vs 17hec816a348b9b6964E: rebuilt 777 B, target 779 B, insns 189/188, in equal runs 170
+== loop base, codegen-units 10
+0x231e880 vs 17h2cf50fbf5301b9fdE: rebuilt 761 B, target 779 B, insns 182/188, in equal runs 155
+0x231e880 vs 17haf1ced9eb92239adE: rebuilt 761 B, target 779 B, insns 182/188, in equal runs 155
+== loop base, codegen-units 16
+no outlined collect_extended
+== loop foreach, codegen-units 6
+0x231e880 vs 17h04b380d67afef4d5E: rebuilt 791 B, target 779 B, insns 191/188, in equal runs 153
+0x231e880 vs 17h9855d53d6fd3011aE: rebuilt 791 B, target 779 B, insns 191/188, in equal runs 153
+== loop foreach, codegen-units 7
+0x231e880 vs 17h9ae9036f2a58ecb0E: rebuilt 791 B, target 779 B, insns 191/188, in equal runs 153
+0x231e880 vs 17heecd9d8a11ea3d3fE: rebuilt 791 B, target 779 B, insns 191/188, in equal runs 153
+== loop foreach, codegen-units 8
+0x231e880 vs 17hcc656b285882ee3cE: rebuilt 791 B, target 779 B, insns 191/188, in equal runs 153
+0x231e880 vs 17hec816a348b9b6964E: rebuilt 791 B, target 779 B, insns 191/188, in equal runs 153
+== loop foreach, codegen-units 10
+0x231e880 vs 17h2cf50fbf5301b9fdE: rebuilt 791 B, target 779 B, insns 191/188, in equal runs 153
+0x231e880 vs 17haf1ced9eb92239adE: rebuilt 791 B, target 779 B, insns 191/188, in equal runs 153
+== loop foreach, codegen-units 16
+no outlined collect_extended
+== loop pop, codegen-units 6
+0x231e880 vs 17h04b380d67afef4d5E: rebuilt 777 B, target 779 B, insns 189/188, in equal runs 170
+0x231e880 vs 17h9855d53d6fd3011aE: rebuilt 777 B, target 779 B, insns 189/188, in equal runs 170
+== loop pop, codegen-units 7
+0x231e880 vs 17h9ae9036f2a58ecb0E: rebuilt 777 B, target 779 B, insns 189/188, in equal runs 170
+0x231e880 vs 17heecd9d8a11ea3d3fE: rebuilt 777 B, target 779 B, insns 189/188, in equal runs 170
+== loop pop, codegen-units 8
+0x231e880 vs 17hcc656b285882ee3cE: rebuilt 777 B, target 779 B, insns 189/188, in equal runs 170
+0x231e880 vs 17hec816a348b9b6964E: rebuilt 777 B, target 779 B, insns 189/188, in equal runs 170
+== loop pop, codegen-units 10
+0x231e880 vs 17h2cf50fbf5301b9fdE: rebuilt 761 B, target 779 B, insns 182/188, in equal runs 155
+0x231e880 vs 17haf1ced9eb92239adE: rebuilt 761 B, target 779 B, insns 182/188, in equal runs 155
+== loop pop, codegen-units 16
+no outlined collect_extended
+== loop fn, codegen-units 6
+no outlined collect_extended
+== loop fn, codegen-units 7
+no outlined collect_extended
+== loop fn, codegen-units 8
+no outlined collect_extended
+== loop fn, codegen-units 10
+0x231e880 vs 17h2cf50fbf5301b9fdE: rebuilt 220 B, target 779 B, insns 55/188, in equal runs 25
+0x231e880 vs 17haf1ced9eb92239adE: rebuilt 220 B, target 779 B, insns 55/188, in equal runs 25
+== loop fn, codegen-units 16
+no outlined collect_extended
