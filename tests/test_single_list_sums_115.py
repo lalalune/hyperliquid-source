@@ -249,6 +249,33 @@ def test_exact_header_node_and_outer_types_refuse():
                      lambda arg: 5) == (6, 1)
 
 
+
+def test_missing_payload_and_record_fields_refuse():
+    # A payload or record dict missing the qword a walk sums,
+    # and a modelled record whose slot was deleted after
+    # construction, refuse with ValueError instead of crashing
+    # raw with KeyError/AttributeError.
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError for missing field")
+
+    header = Header()
+    link(header, [Node({"a78": 3})])
+    refuses(lambda: sum_a70(header))
+    node = Node({"a70": 1, "a78": 2})
+    del node.payload
+    header2 = Header()
+    link(header2, [node])
+    refuses(lambda: sum_a70(header2))
+    inner = Inner(Header(), {"a70": 1}, 0)
+    refuses(lambda: composite(Outer(inner), lambda arg: 0))
+    outer = Outer(Inner(Header(), {"a70": 1, "a78": 2}, 0))
+    del outer.inner
+    refuses(lambda: getter_a(outer))
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
